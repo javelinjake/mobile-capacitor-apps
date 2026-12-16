@@ -2,13 +2,22 @@ import type { CSSProperties, ReactNode } from 'react'
 import { useVisibleViewport } from '@ld/react-utils'
 import { Icon, IconButton } from '@ld/ui'
 import { createContext, use } from 'react'
-import { NavLink } from 'react-router'
+import { Link, useMatch } from 'react-router'
 
 export interface TabBarItem {
   to: string
   label: string
   /** A count shown on the tab, such as things waiting. Nothing is shown for 0 or when left out. */
   badge?: number
+  /** Drawn above the label. Decorative: the label names the tab. */
+  icon?: ReactNode
+  /**
+   * Why the tab cannot be opened yet ("Opens after your first move"). The tab stays in its place, dimmed with a lock,
+   * and tapping it calls the bar's `onLockedPress` instead of going anywhere, so the player learns how to open it.
+   */
+  locked?: string
+  /** Where tapping the tab goes when it is already the open one. Leave out to stay. A docked sheet uses this to close. */
+  activeTo?: string
 }
 
 /** Whether the shell around a footer keeps the bottom inset clear itself (`MobileShell` with `insetBottom`). */
@@ -218,7 +227,12 @@ export function AppBar({
  * the active label in the primary colour, larger caps labels. Use `bold` only where the primary colour passes
  * contrast on the tab bar's background.
  */
-export function BottomTabBar({ items, variant = 'default' }: { items: TabBarItem[], variant?: 'default' | 'bold' }) {
+export function BottomTabBar({ items, variant = 'default', onLockedPress }: {
+  items: TabBarItem[]
+  variant?: 'default' | 'bold'
+  /** Called when a locked tab is tapped, to say what opens it. */
+  onLockedPress?: (item: TabBarItem) => void
+}) {
   const bold = variant === 'bold'
   const insetStyle = useBottomInsetStyle()
   return (
@@ -227,27 +241,50 @@ export function BottomTabBar({ items, variant = 'default' }: { items: TabBarItem
       className={`grid border-t border-base-300 ${bold ? 'border-t-2 bg-base-100' : 'bg-base-100'}`}
       style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`, ...insetStyle }}
     >
-      {items.map(item => (
-        <NavLink
-          key={item.to}
-          to={item.to}
-          // The active tab is marked by a bar in the theme's primary colour, not by coloured text: a brand colour on
-          // the page background often fails contrast, and the bar carries no text-contrast requirement.
-          className={({ isActive }) => bold
-            // One line whatever the phone: four tabs on a 320px screen leave 80px each, so the type steps down with
-            // the width rather than a two-word label ("Past days") breaking in two and making its tab taller.
-            ? `ld-label flex min-h-16 items-center justify-center whitespace-nowrap text-[clamp(0.8125rem,4.8vw,1.125rem)] ${isActive ? 'text-primary shadow-[inset_0_var(--ld-tab-marker,4px)_0_var(--color-primary)]' : 'text-base-content/70'}`
-            : `flex min-h-11 items-center justify-center whitespace-nowrap border-t-2 text-sm ${isActive ? 'border-primary font-semibold' : 'border-transparent opacity-70'}`}
-        >
-          <span className="relative">
-            {item.label}
-            {item.badge && item.badge > 0
-              ? <span className="absolute -right-4 -top-2 min-w-4 bg-secondary px-1 text-center text-[10px] leading-4 text-secondary-content" aria-label={`${item.badge} waiting`}>{item.badge > 9 ? '9+' : item.badge}</span>
-              : null}
-          </span>
-        </NavLink>
-      ))}
+      {items.map(item => <TabBarLink key={item.to} item={item} bold={bold} onLockedPress={onLockedPress} />)}
     </nav>
+  )
+}
+
+function TabBarLink({ item, bold, onLockedPress }: { item: TabBarItem, bold: boolean, onLockedPress?: (item: TabBarItem) => void }) {
+  // Open on its own path and below it (a tab's child screens), except a tab for the root, which would match everything.
+  const active = useMatch({ path: item.to, end: item.to === '/' }) !== null
+  const content = (
+    <span className={`relative flex flex-col items-center ${item.icon ? 'gap-0.5' : ''}`}>
+      {item.icon ? <span aria-hidden="true" className="flex size-6 items-center justify-center">{item.icon}</span> : null}
+      <span className="flex items-center gap-1">
+        {item.locked ? <span aria-hidden="true" className="text-[0.8em]">🔒</span> : null}
+        {item.label}
+      </span>
+      {item.badge && item.badge > 0 && !item.locked
+        ? <span className="absolute -right-4 -top-2 min-w-4 bg-secondary px-1 text-center text-[10px] leading-4 text-secondary-content" aria-label={`${item.badge} waiting`}>{item.badge > 9 ? '9+' : item.badge}</span>
+        : null}
+    </span>
+  )
+  // The active tab is marked by a bar in the theme's primary colour, not by coloured text: a brand colour on the page
+  // background often fails contrast, and the bar carries no text-contrast requirement.
+  const look = (isActive: boolean) => bold
+    // One line whatever the phone: four tabs on a 320px screen leave 80px each, so the type steps down with the width
+    // rather than a two-word label ("Past days") breaking in two and making its tab taller.
+    ? `ld-label flex min-h-16 items-center justify-center whitespace-nowrap text-[clamp(0.8125rem,4.8vw,1.125rem)] ${isActive ? 'text-primary shadow-[inset_0_var(--ld-tab-marker,4px)_0_var(--color-primary)]' : 'text-base-content/70'}`
+    : `flex min-h-11 items-center justify-center whitespace-nowrap border-t-2 text-sm ${isActive ? 'border-primary font-semibold' : 'border-transparent opacity-70'}`
+  if (item.locked) {
+    return (
+      <button
+        type="button"
+        aria-disabled="true"
+        aria-label={`${item.label}, locked. ${item.locked}`}
+        className={`${look(false)} opacity-50`}
+        onClick={() => onLockedPress?.(item)}
+      >
+        {content}
+      </button>
+    )
+  }
+  return (
+    <Link to={active && item.activeTo !== undefined ? item.activeTo : item.to} aria-current={active ? 'page' : undefined} className={look(active)}>
+      {content}
+    </Link>
   )
 }
 

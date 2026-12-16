@@ -4,6 +4,7 @@ import { ToastProvider } from '@ld/ui'
 import { useEffect, useState } from 'react'
 import { BoxedSection } from '@/sections/BoxedSection'
 import { FormsSection } from '@/sections/FormsSection'
+import { IdleSection } from '@/sections/IdleSection'
 import { MobileSection } from '@/sections/MobileSection'
 import { MobileSectionMore } from '@/sections/MobileSectionMore'
 import { UiSection } from '@/sections/UiSection'
@@ -65,6 +66,7 @@ export function App() {
           <a className="link" href="#boxed">boxed</a>
           <a className="link" href="#forms">@ld/forms</a>
           <a className="link" href="#react-utils">@ld/react-utils</a>
+          <a className="link" href="#idle">idle games</a>
         </nav>
         <main key={replay} className="mx-auto flex max-w-xl flex-col gap-12 px-4 pb-24 pt-4">
           <UiSection />
@@ -73,6 +75,7 @@ export function App() {
           <BoxedSection />
           <FormsSection />
           <UtilsSection />
+          <IdleSection />
         </main>
       </div>
     </ToastProvider>

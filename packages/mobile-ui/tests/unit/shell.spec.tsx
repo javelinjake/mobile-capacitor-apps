@@ -61,6 +61,49 @@ describe('bottomTabBar labels', () => {
   })
 })
 
+describe('bottomTabBar states', () => {
+  it('marks the open tab, and sends a tab with somewhere to go when open there instead', () => {
+    render(
+      <MemoryRouter initialEntries={['/garage/car/3']}>
+        <BottomTabBar items={[{ to: '/garage', label: 'Garage', activeTo: '/' }, { to: '/track', label: 'Track', activeTo: '/' }]} />
+      </MemoryRouter>,
+    )
+    const garage = screen.getByRole('link', { name: 'Garage' })
+    expect(garage.getAttribute('aria-current')).toBe('page')
+    expect(garage.getAttribute('href')).toBe('/')
+    expect(screen.getByRole('link', { name: 'Track' }).getAttribute('href')).toBe('/track')
+    expect(screen.getByRole('link', { name: 'Track' }).getAttribute('aria-current')).toBeNull()
+  })
+
+  it('keeps a locked tab in place and says what opens it when tapped', () => {
+    const onLockedPress = vi.fn()
+    render(
+      <MemoryRouter>
+        <BottomTabBar
+          items={[{ to: '/garage', label: 'Garage', icon: <svg /> }, { to: '/research', label: 'Research', locked: 'Opens after your first move', badge: 2 }]}
+          onLockedPress={onLockedPress}
+        />
+      </MemoryRouter>,
+    )
+    expect(screen.queryByRole('link', { name: /Research/ })).toBeNull()
+    const locked = screen.getByRole('button', { name: 'Research, locked. Opens after your first move' })
+    expect(locked.getAttribute('aria-disabled')).toBe('true')
+    expect(screen.queryByLabelText('2 waiting')).toBeNull()
+    fireEvent.click(locked)
+    expect(onLockedPress).toHaveBeenCalledWith(expect.objectContaining({ to: '/research' }))
+  })
+
+  it('treats a root tab as open only at the root', () => {
+    render(
+      <MemoryRouter initialEntries={['/settings']}>
+        <BottomTabBar items={[{ to: '/', label: 'Home' }, { to: '/settings', label: 'Settings' }]} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Settings' }).getAttribute('aria-current')).toBe('page')
+  })
+})
+
 describe('bottomSheet and the keyboard', () => {
   it('ends at the visible height the shell sets while the keyboard is up', () => {
     render(<BottomSheet open title="Sheet" onClose={() => {}}><input aria-label="Field" /></BottomSheet>)

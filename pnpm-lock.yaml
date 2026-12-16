@@ -876,6 +876,9 @@ importers:
       '@ld/ui':
         specifier: workspace:*
         version: link:../../../packages/ui
+      '@ld/utils':
+        specifier: workspace:*
+        version: link:../../../packages/utils
       react:
         specifier: 'catalog:'
         version: 19.3.1
