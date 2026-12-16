@@ -64,6 +64,41 @@ describe('createRenderLoop', () => {
     expect(frames).toHaveLength(2)
   })
 
+  it('stays one loop when a frame asks for another while it is being drawn', () => {
+    for (const tier of ['still', 'standard'] as const) {
+      const screen = display(1000 / 60)
+      let drawn = 0
+      const renderLoop = createRenderLoop({
+        tier,
+        scheduler: screen.scheduler,
+        render: () => {
+          drawn++
+          renderLoop.invalidate()
+        },
+      })
+      renderLoop.start()
+      screen.run(200)
+      expect(screen.pending(), tier).toBe(1)
+      expect(drawn, tier).toBeLessThanOrEqual(13)
+    }
+  })
+
+  it('draws nothing more when stopped from inside a frame', () => {
+    const screen = display(1000 / 60)
+    let drawn = 0
+    const renderLoop = createRenderLoop({
+      tier: 'standard',
+      scheduler: screen.scheduler,
+      render: () => {
+        drawn++
+        renderLoop.stop()
+      },
+    })
+    renderLoop.start()
+    screen.run(200)
+    expect([drawn, screen.pending()]).toEqual([1, 0])
+  })
+
   it('steps down a tier when frames keep coming late, and no lower than eco', () => {
     const { screen, steps, renderLoop } = loop('smooth', 1000 / 60)
     renderLoop.start()

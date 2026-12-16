@@ -27,7 +27,10 @@ export interface RenderFrame {
 export interface RenderLoopOptions {
   render: (frame: RenderFrame) => void
   tier: QualityTier
-  /** Called when the loop steps itself down a tier, with the rate it measured. */
+  /**
+   * Called when the loop steps itself down a tier, with the rate it measured. It already draws less often by then: do
+   * not also resize a WebGL canvas here, which makes the phone remake its buffer while the scene moves.
+   */
   onStepDown?: (tier: QualityTier, measuredFps: number) => void
   /** Frame pacing: over each `windowMs`, below `ratio` of the tier's rate steps down, never below `floor`. */
   pacing?: { windowMs?: number, ratio?: number, floor?: QualityTier }
@@ -110,8 +113,10 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
       if (tier !== 'still')
         measure(now)
     }
+    // Drawing may have asked for the next frame itself (`invalidate`) or stopped the loop. Asking again would start a
+    // second loop beside this one, and each would start another: twice the work every frame until the phone gives out.
     if (tier !== 'still' || dirty)
-      handle = scheduler.request(frame)
+      wake()
   }
 
   function wake() {

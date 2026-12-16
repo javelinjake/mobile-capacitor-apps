@@ -1,34 +1,17 @@
+import { addTone, clipSamples, SYNTH_SAMPLE_RATE as SAMPLE_RATE, synthNoise } from '@ld/game'
+
 /**
  * Sounds made from arithmetic, because the game ships no audio files yet. They are placeholders in the handover: each is
  * a short, plain waveform that can be replaced by recorded sound without changing anything that plays them.
  */
-export const SAMPLE_RATE = 22050
-
 export type SoundName = 'snap' | 'tap' | 'bump' | 'finish' | 'count' | 'go' | 'error'
 
-const TAU = Math.PI * 2
-
-/** A seeded noise source, so a sound is the same every time it is made. */
-function noise(seed: number) {
-  let state = seed >>> 0
-  return () => {
-    state = (Math.imul(state, 1664525) + 1013904223) >>> 0
-    return state / 0x80000000 - 1
-  }
-}
-
-function tone(samples: Float32Array, start: number, seconds: number, frequency: number, gain: number, decay: number) {
-  const from = Math.floor(start * SAMPLE_RATE)
-  const count = Math.floor(seconds * SAMPLE_RATE)
-  for (let i = 0; i < count && from + i < samples.length; i++) {
-    const t = i / SAMPLE_RATE
-    const attack = Math.min(1, i / (SAMPLE_RATE * 0.004))
-    samples[from + i]! += Math.sin(TAU * frequency * t) * gain * Math.exp(-t * decay) * attack
-  }
+function tone(samples: Float32Array, at: number, seconds: number, frequency: number, gain: number, decay: number) {
+  addTone(samples, { at, seconds, frequency, gain, decay })
 }
 
 export function renderSound(name: SoundName): Float32Array {
-  const rand = noise(name.length * 7919)
+  const rand = synthNoise(name.length * 7919)
   const length = { snap: 0.09, tap: 0.05, bump: 0.22, finish: 0.7, count: 0.12, go: 0.3, error: 0.35 }[name]
   const samples = new Float32Array(Math.floor(length * SAMPLE_RATE))
   switch (name) {
@@ -61,9 +44,7 @@ export function renderSound(name: SoundName): Float32Array {
       tone(samples, 0.16, 0.19, 247, 0.5, 9)
       break
   }
-  for (let i = 0; i < samples.length; i++)
-    samples[i] = Math.max(-1, Math.min(1, samples[i]!))
-  return samples
+  return clipSamples(samples)
 }
 
 /** A soft looping backing: a slow chord arpeggio that fades at both ends so the loop is seamless. */
