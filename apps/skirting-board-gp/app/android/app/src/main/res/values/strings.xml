@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<resources>
+    <string name="app_name">Skirting Board GP</string>
+    <string name="title_activity_main">Skirting Board GP</string>
+    <string name="package_name">uk.co.lewisdigital.skirtingboardgp</string>
+    <string name="custom_url_scheme">uk.co.lewisdigital.skirtingboardgp</string>
+</resources>

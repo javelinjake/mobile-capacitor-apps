@@ -67,7 +67,14 @@ Moving the clock forward gains time; nothing competitive depends on it.
    20 pooled cars; a fixed room view, follow a car, pinch and drag. Later gates show labelled placeholders and still add
    cars. Without WebGL, a plain list of the cars.
 5. **The screen.** Wallet, goal bar, timing tower, one primary upgrade button, the dock with Garage, Track and the
-   Moving Day preview, the return summary, Settings, and playtest tools in mock builds.
+   Moving Day preview (from 500 team laps), the return summary, Settings, and playtest tools in mock builds. Android
+   Back closes the open sheet, then the followed car, then sends the app to the background (shared: `BottomTabBar
+   replace`, `useBackButton` `onExit` returning `false`).
+6. **Finish.** The icon and logo drawn in `brand/build.ts` in the blueprint look; the iOS and Android projects.
+
+**Found on the way.** On a project fresh from `cap add`, the first `native:configure` writes the two removed
+exact-alarm permissions with their own `xmlns:tools`, and the second rewrites them shorter; from then on it changes
+nothing. Harmless, but "running it twice changes nothing" holds only from the second run on a new project.
 
 **Not here:** sound, car bodies and paint, research screens, actually moving house, spectator cameras, the shop, ads,
 accounts and cloud saves.
