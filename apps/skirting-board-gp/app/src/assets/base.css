@@ -1,0 +1,127 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/ui/display.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled, never loaded from a CDN. Latin only: the game's text is English. Both SIL Open Font License. */
+@import "@fontsource/barlow-condensed/latin-500.css";
+@import "@fontsource/barlow-condensed/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-700.css";
+@import "@fontsource/ibm-plex-mono/latin-500.css";
+@import "@fontsource/ibm-plex-mono/latin-600.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+@source "../../../../../packages/game/src";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+ * Blueprint: dark navy graph paper, the house a cyan line drawing, the road charcoal, and only the acid rails, the
+ * one yellow action and the toy cars bright. Square corners; the primary button's corners are clipped (`sb-clip`).
+ * One palette, so no light/dark switch. The 3D scene takes the same colours from src/lib/race/palette.ts.
+ *
+ * Contrast: paper #F2F8FF and keyline #93DBFB on sheet #031832 pass 4.5:1; sheet on the yellow, the rail and the
+ * sector orange passes; base-content/70 on sheet passes.
+ */
+@plugin "daisyui/theme" {
+  name: "blueprint";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #031832;
+  --color-base-200: #072442;
+  --color-base-300: #0D3453;
+  --color-base-content: #F2F8FF;
+  --color-primary: #FFEC00;
+  --color-primary-content: #031832;
+  --color-secondary: #C7FA00;
+  --color-secondary-content: #031832;
+  --color-accent: #FF9D21;
+  --color-accent-content: #031832;
+  --color-neutral: #172537;
+  --color-neutral-content: #F2F8FF;
+  --color-info: #93DBFB;
+  --color-info-content: #031832;
+  --color-success: #C7FA00;
+  --color-success-content: #031832;
+  --color-warning: #FF9D21;
+  --color-warning-content: #031832;
+  --color-error: #FF857B;
+  --color-error-content: #031832;
+  --radius-selector: 0rem;
+  --radius-field: 0rem;
+  --radius-box: 0rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  /* The drawing's line colours, for outlines and the grid. */
+  --color-keyline: #93DBFB;
+  --color-construction: #4288AC;
+  --color-grid: #0D3453;
+  --color-asphalt: #172537;
+}
+
+[data-theme="blueprint"] {
+  --ld-display-style: normal;
+  --ld-display-weight: 700;
+  --ld-display-transform: none;
+  --ld-label-font: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --ld-slant: 0rem;
+  --ld-tab-marker: 3px;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    color: var(--color-base-content);
+    background-color: var(--color-base-100);
+  }
+
+  /* Every control gets the same outline when reached by keyboard. */
+  :focus-visible {
+    outline: 2px solid var(--color-keyline);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Numbers that change in place: balances, lap times and gaps never shift their neighbours. */
+  .sb-num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+    font-weight: 500;
+  }
+
+  /* A panel drawn in the house's line style: sheet fill, one keyline border, square corners. */
+  .sb-panel {
+    background-color: color-mix(in oklab, var(--color-base-100) 88%, transparent);
+    border: 2px solid var(--color-keyline);
+  }
+
+  /* The primary action's clipped corners (8 dp). */
+  .sb-clip {
+    clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+  }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-weight: 600;
+  color: var(--color-keyline);
+}

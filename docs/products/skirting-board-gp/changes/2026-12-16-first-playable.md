@@ -1,0 +1,78 @@
+# First playable: the bedroom and the hallway
+
+Status: building
+Size: large
+Summary: A playable phone build of the bedroom and hallway on the supplied numbers, to judge the look, the feel and the frame rate before the game is rebalanced.
+Priority: 1
+
+Branch: `feat/skirting-board-gp`.
+
+## Why
+
+The owner supplied a v2.0 specification ([reference/SPEC.md](../reference/SPEC.md)), concept art, a 30-second film and
+a tested economy (`economy.ts`, `balance.json`, `tests/check.mjs`, with a Godot baseline). This is the spec's M1
+("vertical slice"), agreed on 16 December 2026 with these decisions:
+
+| Question | Decision |
+| --- | --- |
+| Name | Skirting Board GP. Slug `skirting-board-gp`, ID `uk.co.lewisdigital.skirtingboardgp` |
+| First build | Bedroom and hallway, played on a phone as an APK. Later rooms are labelled placeholders |
+| Game length | Build on the supplied numbers first, then rebalance ([make it last](2026-12-16-make-it-last.md)) before drawing all eight rooms |
+| Tapping | A light optional tap boost, added in the rebalance, not here |
+
+## The supplied numbers, measured
+
+The supplied tests pass. Run forward over weeks (the same rules, in memory):
+
+| Measured | Result |
+| --- | --- |
+| Active player, house 1 | Every upgrade bought in 17.5 minutes; Moving Day at 18 |
+| One 8-hour night on a new game | The maximum 5 blueprints, and nearly every upgrade affordable |
+| Four 3-minute check-ins a day | All research finished around day 5; the bonus cap reached in 18 to 24 days |
+| Fully upgraded late house | Earns 210,600 credits a minute; every upgrade in a house costs 133,820 in total |
+
+The first 20 minutes work. After about a week credits buy nothing, which the next change fixes.
+
+## Where this build departs from the spec
+
+The spec was written without seeing this repo and says so. Where they differ, the repo wins.
+
+| Spec | Here | Why |
+| --- | --- | --- |
+| Rules in `app/src/game`, a class that changes itself | `apps/skirting-board-gp/core`, pure functions of state, config and elapsed time | The repo's rule for games. Every supplied figure is a test the port must match exactly |
+| Its own dock and sheets | The shared tab bar (with icons and locked items) and a shared docked sheet | Shared design system first |
+| Share code only after a second game | Saving, time away, the docked sheet, short numbers and the render loop are shared now. Lap rules stay in this game | More idle games are coming. The rules are what is most likely to change in the rebalance |
+| A cloud service on Node and Directus | `@ld/backend`, when cloud saves are built | It is the repo's backend |
+| Its own debug switch | `VITE_DATA_MODE=mock` is the playtest build, `live` the store build (`noApi: true`) | Keeps the existing check that fails a store build holding playtest tools |
+| Toy 0.075 m long, track 0.116 m wide, bends of 0.16 m | Toys and track drawn larger against the room (see the route in `core/src/track`) | At the spec's sizes a car is about 5 dp long on a 360 dp phone with the room in view; the concept shows about 23 dp |
+| A three.js stage host in a new `@ld/game/stage` entry | `createRenderLoop` and the quality tiers in `@ld/game`, renderer-agnostic | The shared package needs no three.js dependency |
+
+There is no server, so time away uses the phone's clock: at most 24 hours paid, never negative, no stretch paid twice.
+Moving the clock forward gains time; nothing competitive depends on it.
+
+## What is built
+
+1. **Set up.** The app scaffolded as a game, its api, sign-in and notes removed (as for Muddle Club); portrait, phone
+   only, `minimalNative`, every capability off.
+2. **Rules (`core`).** Settlement (binary search to each gate, never a loop over laps), upgrades with quotes and stale
+   quote refusal, the primary-action recommendation, Moving Day awards and the move, research, per-car laps for the
+   timing tower, the track's shape as data, and the save format with validation and migrations. `pacing` prints the
+   table above.
+3. **Shared.** `createSnapshotStore` (`@ld/offline`), `createIdleSession` and `createRenderLoop` with quality tiers
+   (`@ld/game`), `DockedSheet` and tab icons and locked tabs (`@ld/mobile-ui`), `formatCompact` (`@ld/utils`).
+4. **The race.** The bedroom drawn in code in the concept's style, the flyover at 10 laps and the hallway at 50; up to
+   20 pooled cars; a fixed room view, follow a car, pinch and drag. Later gates show labelled placeholders and still add
+   cars. Without WebGL, a plain list of the cars.
+5. **The screen.** Wallet, goal bar, timing tower, one primary upgrade button, the dock with Garage, Track and the
+   Moving Day preview, the return summary, Settings, and playtest tools in mock builds.
+
+**Not here:** sound, car bodies and paint, research screens, actually moving house, spectator cameras, the shop, ads,
+accounts and cloud saves.
+
+## Done when
+
+- The ported rules reproduce every supplied figure, and saving and time away pass their tests (49 hours away pays 24,
+  the clock moved back pays nothing, a corrupt save falls back, a newer save is never overwritten).
+- `pnpm review`, the web and native builds and the smoke test pass.
+- A playtest APK is on the owner's phone: the first 24 seconds untouched, background and return, overnight, 20 cars
+  for ten minutes, with the frame rate read from the playtest tools.
