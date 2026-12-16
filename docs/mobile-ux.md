@@ -26,6 +26,10 @@ three). `pnpm review` checks the ones marked **checked**.
 - **A tab label is one line on a 320px phone.** Four tabs leave 80px each, and a two-word label that breaks makes its
   tab taller than the rest. `BottomTabBar` keeps labels on one line and steps the `bold` type down with the width;
   measure a new label at 320px before adding a tab.
+- **On a screen whose menus open over it (a game's docked sheets), Android Back closes one layer at a time.** The tabs
+  open their sheets in place of the current history entry (`BottomTabBar replace`), so Back never walks back through
+  every sheet the player looked at. `useBackButton`'s `onExit` closes the open sheet, then whatever else is on top (a
+  followed car), and returns `false` only when there is nothing left, so the app goes to the background.
 
 ## Keyboard and inputs
 

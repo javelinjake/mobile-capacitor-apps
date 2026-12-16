@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { ActionSheet, AppBar, BottomSheet, BottomTabBar, MobileShell, ScreenContent, ScreenFooter } from '../../src'
 
@@ -91,6 +91,29 @@ describe('bottomTabBar states', () => {
     expect(screen.queryByLabelText('2 waiting')).toBeNull()
     fireEvent.click(locked)
     expect(onLockedPress).toHaveBeenCalledWith(expect.objectContaining({ to: '/research' }))
+  })
+
+  it('can replace the history entry, so Back closes a layer instead of walking back through tabs', () => {
+    function Where() {
+      const location = useLocation()
+      const navigate = useNavigate()
+      return (
+        <>
+          <output>{location.pathname}</output>
+          <button type="button" onClick={() => void navigate(-1)}>Back</button>
+        </>
+      )
+    }
+    render(
+      <MemoryRouter initialEntries={['/', '/garage']} initialIndex={1}>
+        <Where />
+        <BottomTabBar replace items={[{ to: '/garage', label: 'Garage', activeTo: '/' }, { to: '/track', label: 'Track', activeTo: '/' }]} />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('link', { name: 'Track' }))
+    expect(screen.getByRole('status').textContent).toBe('/track')
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.getByRole('status').textContent).toBe('/')
   })
 
   it('treats a root tab as open only at the root', () => {

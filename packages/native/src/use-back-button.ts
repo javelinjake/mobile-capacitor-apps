@@ -4,7 +4,25 @@ import { isAndroid } from './platform'
 
 export interface BackButtonHandlers {
   onBack: () => void
-  onExit?: () => void
+  /**
+   * Back with no history left. Return `false` when there is nothing to close, and the app goes to the background as
+   * usual; anything else means it was handled. Leave out to always go to the background.
+   */
+  onExit?: () => boolean | void
+}
+
+/**
+ * What one press of Back does: walks history while there is some, else asks `onExit`, and goes to the background
+ * when there is no `onExit` or it returns `false` (nothing left to close).
+ */
+export function handleBack(canGoBack: boolean, handlers: BackButtonHandlers): 'back' | 'handled' | 'background' {
+  if (canGoBack) {
+    handlers.onBack()
+    return 'back'
+  }
+  if (handlers.onExit && handlers.onExit() !== false)
+    return 'handled'
+  return 'background'
 }
 
 /** Android hardware back. No-op on iOS and web. Safe under Strict Mode. */
@@ -18,11 +36,7 @@ export function useBackButton(handlers: BackButtonHandlers) {
 
     let remove = () => {}
     const pending = App.addListener('backButton', ({ canGoBack }) => {
-      if (canGoBack)
-        handlersRef.current.onBack()
-      else if (handlersRef.current.onExit)
-        handlersRef.current.onExit()
-      else
+      if (handleBack(canGoBack, handlersRef.current) === 'background')
         void App.minimizeApp()
     })
 

@@ -4,6 +4,8 @@ interface ImportMetaEnv {
   /** mock: the playtest build (playtest tools in Settings). live: the store build, which may not hold playtest code. */
   readonly VITE_DATA_MODE?: 'mock' | 'live'
   readonly VITE_ALLOW_MOCK_BUILD?: string
+  /** `1` in the offline playtest build: the save stays on the phone between launches and Settings has playtest tools. */
+  readonly VITE_MOCK_PERSIST?: string
   readonly VITE_BUILD_TARGET?: 'web' | 'native'
   readonly VITE_PWA_DEV?: string
   /** `package.json` version, set by config-vite. */

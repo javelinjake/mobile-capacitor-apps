@@ -111,7 +111,8 @@ export function DockedSheet({
         {actions}
         <button type="button" className="btn btn-ghost btn-square -mr-2 min-h-11 min-w-11 text-xl" aria-label="Close" onClick={onClose}>✕</button>
       </div>
-      <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">{children}</div>
+      {/* Keyed by the title: another menu opened in the same sheet starts at its top, not where the last one was left. */}
+      <div key={title} className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4" data-testid="docked-sheet-body">{children}</div>
     </section>
   )
 }

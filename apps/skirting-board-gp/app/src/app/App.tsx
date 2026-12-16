@@ -1,40 +1,56 @@
-import type { LayoutId } from '@ld/skirting-board-gp-core'
-import { useMemo, useState } from 'react'
-import { RaceView } from '@/features/race/RaceView'
-import { renderNow } from '@/lib/clock'
+import { hideSplashScreen, isNativePlatform, setStatusBarAppearance } from '@ld/native'
+import { lockOrientation } from '@ld/native/orientation'
+import { useNativeFeel } from '@ld/native/react'
+import { ReloadPrompt, useServiceWorker } from '@ld/pwa'
+import { useReducedEffects } from '@ld/react-utils'
+import { ToastProvider } from '@ld/ui'
+import { useEffect, useState } from 'react'
+import { RouterProvider } from 'react-router'
+import { isMockBuild } from '@/lib/build'
+import { haptics } from '@/lib/feedback'
+import { game } from '@/lib/game/game'
+import { usePrefs } from '@/lib/prefs'
+import { PALETTE } from '@/lib/race'
+import { router } from '@/routes/router'
 
-const PREVIEW_INSETS = { top: 150, bottom: 170 }
-const ORDER: LayoutId[] = ['bedroom', 'flyover', 'hallway']
-const params = new URLSearchParams(globalThis.location.search)
-const count = Number(params.get('cars') ?? 5)
-const still = params.has('still')
+// Development, tests and the playtest build: a hook for moving time on (`__sbgpPlaytest.advance(ms)`). A live build
+// folds `isMockBuild` to false and drops it, and vite.config.ts fails the build if the name is left.
+if (isMockBuild)
+  Object.assign(globalThis, { __sbgpPlaytest: { advance: (ms: number) => game.advance(ms) } })
 
-/** Temporary preview of the race while the house screen is built. */
 export function App() {
-  const [layout, setLayout] = useState((params.get('layout') ?? 'bedroom') as LayoutId)
-  const [follow, setFollow] = useState<number | null>(null)
-  const field = useMemo(() => {
-    const phases = Array.from({ length: count }, (_, slot) => (slot < count - 1 ? ((slot * 0.37) % 1) * 3_600_000 : -100_000))
-    return { phases, rates: phases.map((_, slot) => (still ? 0 : slot % 2 ? 200 : 300)), lapWork: 3_600_000, at: renderNow() }
+  const prefs = usePrefs()
+  useReducedEffects(prefs.motion)
+  // Buttons sink when pressed and tick under the thumb, unless Vibration is off in Settings.
+  useNativeFeel(haptics)
+
+  useEffect(() => {
+    void lockOrientation('portrait')
+    void setStatusBarAppearance({ light: true, backgroundColor: PALETTE.background })
+    void hideSplashScreen()
   }, [])
+
   return (
-    <main className="app-shell relative h-full overflow-hidden bg-base-100">
-      <RaceView
-        layout={layout}
-        revealLayout
-        field={field}
-        tier="standard"
-        reducedMotion={false}
-        insets={PREVIEW_INSETS}
-        active
-        follow={follow}
-        onFollow={setFollow}
-        sign={layout === 'hallway' ? 'STUDY · 100 LAPS' : null}
-      />
-      <div className="absolute inset-x-0 bottom-8 flex justify-center gap-2">
-        <button type="button" className="btn btn-primary" onClick={() => setLayout(ORDER[(ORDER.indexOf(layout) + 1) % ORDER.length]!)}>{`Next: ${layout}`}</button>
-        <button type="button" className="btn" onClick={() => setFollow(null)}>{follow === null ? 'Room' : `#${follow}`}</button>
-      </div>
-    </main>
+    <ToastProvider>
+      <RouterProvider router={router} />
+      <UpdatePrompt />
+    </ToastProvider>
+  )
+}
+
+/** A new version of the web app is ready. Saves before reloading into it. */
+function UpdatePrompt() {
+  const nativeShell = isNativePlatform() || import.meta.env.VITE_BUILD_TARGET === 'native'
+  const sw = useServiceWorker({ enabled: !nativeShell })
+  const [dismissed, setDismissed] = useState(false)
+
+  return (
+    <ReloadPrompt
+      needRefresh={sw.needRefresh && !dismissed}
+      blocked={false}
+      blockedReason=""
+      onUpdate={() => void game.pause().then(() => sw.update())}
+      onDismiss={() => setDismissed(true)}
+    />
   )
 }

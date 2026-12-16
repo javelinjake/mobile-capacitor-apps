@@ -85,6 +85,8 @@ export const balanceSchema = z.object({
     fixedGateLaps: count,
     /** The most cars a house can start with from moves and Launch bays. */
     startFieldCap: positive,
+    /** The gate whose laps show Moving Day as a preview, well before a move pays. */
+    previewGate: z.string(),
   }),
 }).superRefine((balance, context) => {
   const { gates } = balance
@@ -97,6 +99,8 @@ export const balanceSchema = z.object({
     if (before && (gate.laps <= before.laps || gate.field < before.field))
       context.addIssue({ code: 'custom', message: 'Gates go up in laps, and never take a car away.', path: ['gates', index] })
   })
+  if (!gates.some(gate => gate.id === balance.moving.previewGate))
+    context.addIssue({ code: 'custom', message: 'The Moving Day preview opens at one of the gates.', path: ['moving', 'previewGate'] })
   if (balance.moving.startFieldCap > balance.maxField)
     context.addIssue({ code: 'custom', message: 'The starting field cannot be larger than the most cars.', path: ['moving', 'startFieldCap'] })
 })
@@ -151,5 +155,5 @@ export const DEFAULT_BALANCE: Balance = parseBalance({
     draft: { base: 2, cap: 4 },
     sponsor_plus: { base: 1, cap: 5 },
   },
-  moving: { maxAward: 5, houseMultiplierCap: 10, fixedGateLaps: 10, startFieldCap: 5 },
+  moving: { maxAward: 5, houseMultiplierCap: 10, fixedGateLaps: 10, startFieldCap: 5, previewGate: 'stairs' },
 })

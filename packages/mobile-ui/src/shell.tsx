@@ -227,11 +227,16 @@ export function AppBar({
  * the active label in the primary colour, larger caps labels. Use `bold` only where the primary colour passes
  * contrast on the tab bar's background.
  */
-export function BottomTabBar({ items, variant = 'default', onLockedPress }: {
+export function BottomTabBar({ items, variant = 'default', onLockedPress, replace = false }: {
   items: TabBarItem[]
   variant?: 'default' | 'bold'
   /** Called when a locked tab is tapped, to say what opens it. */
   onLockedPress?: (item: TabBarItem) => void
+  /**
+   * Tabs replace the current history entry instead of adding one. For a dock whose tabs are layers over one screen (a
+   * game's sheets), so Back closes the open layer instead of walking back through every tab tapped before.
+   */
+  replace?: boolean
 }) {
   const bold = variant === 'bold'
   const insetStyle = useBottomInsetStyle()
@@ -241,12 +246,12 @@ export function BottomTabBar({ items, variant = 'default', onLockedPress }: {
       className={`grid border-t border-base-300 ${bold ? 'border-t-2 bg-base-100' : 'bg-base-100'}`}
       style={{ gridTemplateColumns: `repeat(${items.length}, minmax(0, 1fr))`, ...insetStyle }}
     >
-      {items.map(item => <TabBarLink key={item.to} item={item} bold={bold} onLockedPress={onLockedPress} />)}
+      {items.map(item => <TabBarLink key={item.to} item={item} bold={bold} replace={replace} onLockedPress={onLockedPress} />)}
     </nav>
   )
 }
 
-function TabBarLink({ item, bold, onLockedPress }: { item: TabBarItem, bold: boolean, onLockedPress?: (item: TabBarItem) => void }) {
+function TabBarLink({ item, bold, replace, onLockedPress }: { item: TabBarItem, bold: boolean, replace: boolean, onLockedPress?: (item: TabBarItem) => void }) {
   // Open on its own path and below it (a tab's child screens), except a tab for the root, which would match everything.
   const active = useMatch({ path: item.to, end: item.to === '/' }) !== null
   const content = (
@@ -282,7 +287,7 @@ function TabBarLink({ item, bold, onLockedPress }: { item: TabBarItem, bold: boo
     )
   }
   return (
-    <Link to={active && item.activeTo !== undefined ? item.activeTo : item.to} aria-current={active ? 'page' : undefined} className={look(active)}>
+    <Link to={active && item.activeTo !== undefined ? item.activeTo : item.to} replace={replace} aria-current={active ? 'page' : undefined} className={look(active)}>
       {content}
     </Link>
   )

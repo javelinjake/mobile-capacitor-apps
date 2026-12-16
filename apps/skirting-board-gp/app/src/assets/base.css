@@ -111,9 +111,37 @@
     border: 2px solid var(--color-keyline);
   }
 
+  /* A payout rising from the wallet for 600 ms; with reduced effects it only fades. */
+  .sb-float {
+    animation: sb-float 600ms ease-out forwards;
+  }
+  .reduce-effects .sb-float {
+    animation-name: sb-fade;
+  }
+
   /* The primary action's clipped corners (8 dp). */
   .sb-clip {
     clip-path: polygon(8px 0, calc(100% - 8px) 0, 100% 8px, 100% calc(100% - 8px), calc(100% - 8px) 100%, 8px 100%, 0 calc(100% - 8px), 0 8px);
+  }
+}
+
+@keyframes sb-float {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-18px);
+  }
+}
+
+@keyframes sb-fade {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
   }
 }
 

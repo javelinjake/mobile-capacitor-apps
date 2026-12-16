@@ -25,6 +25,18 @@ function sheet(height: 'half' | 'tall' = 'half') {
 }
 
 describe('dockedSheet', () => {
+  it('opens another menu at its top, not where the last one was scrolled to', () => {
+    const noop = () => {}
+    const { rerender } = render(<DockedSheet title="Settings" height="half" onHeightChange={noop} onClose={noop}><p>Settings rows</p></DockedSheet>)
+    const settings = screen.getByTestId('docked-sheet-body')
+    settings.scrollTop = 400
+    rerender(<DockedSheet title="Settings" height="tall" onHeightChange={noop} onClose={noop}><p>Settings rows</p></DockedSheet>)
+    expect(screen.getByTestId('docked-sheet-body')).toBe(settings)
+    rerender(<DockedSheet title="Track" height="tall" onHeightChange={noop} onClose={noop}><p>Track rows</p></DockedSheet>)
+    expect(screen.getByTestId('docked-sheet-body')).not.toBe(settings)
+    expect(screen.getByTestId('docked-sheet-body').scrollTop).toBe(0)
+  })
+
   it('docks at half or most of the space, and takes focus without blocking what is above', () => {
     const { panel } = sheet()
     expect(panel.style.height).toBe('48%')
