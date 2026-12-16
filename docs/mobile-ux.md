@@ -54,6 +54,8 @@ three). `pnpm review` checks the ones marked **checked**.
 - **Countdowns build in strength, not length** (`countdownBeat`): iOS has three strengths and no durations.
 - **A button that duplicates a gesture is for mouse users only** (`pointer-coarse:hidden`): the Next button beside a
   swipeable strip is noise on a phone. Keep the gesture's dots or pips for everyone.
+- **A screen that updates many times a second opens its menus at once**: `<RouterProvider useTransitions={false}>`. By
+  default the router waits for a quiet moment, and on a slow phone Settings stayed shut until the player stopped tapping.
 - **Switching what a screen shows keeps its frame.** Changing league, tab or view swaps the body only: the header,
   the switch and the footer stay the same elements, and only the body waits (`LoadingState inline`). A full-screen
   loading panel between two leagues reads as a flash of something the player should not have seen.
@@ -61,6 +63,23 @@ three). `pnpm review` checks the ones marked **checked**.
   every other table and view that offers it (update every cached copy, not only the one on screen), and the same when
   the server says it was already used. The control locks while the write is sent and comes back only if it was not
   used.
+
+- **A button pressed again and again pays when the finger lands** (`onPointerDown`), never on `click`: a click waits for
+  the finger to lift, and with two thumbs going most of them never arrive. Keep `onClick` for keys and screen readers
+  (`event.detail === 0`), set `touch-none`, put `data-haptics="none"` on it and tick through the haptics preference
+  yourself. The numbers it throws up move outside React, from a fixed pool. See `TapSurface` in Skirting Board GP.
+
+## 3D and canvas
+
+- **Draw with one loop** (`createRenderLoop`), and play for ten minutes before calling it done, watching how many times a
+  second it really draws. A loop that could start a second copy of itself doubled its work every frame; it looked fine in a
+  short test, froze a browser after a minute of tapping, and is the likely cause of a crash on a phone.
+- **Keep the work steady while the scene is moving.** No `setPixelRatio` or `setSize` except when the screen itself changes
+  size (a slow phone gets fewer frames a second, not a smaller picture), and no switching materials between solid and
+  transparent: both make the phone rebuild its graphics mid-frame. Show or hide parts, and build the next scene and compile
+  its shaders (`renderer.compile`) before it is needed.
+- **A phone can take the graphics away at any time** (`webglcontextlost`). Build the scene again on a new canvas, keep the
+  game running meanwhile, and show something playable if it cannot be drawn at all (`RaceView`).
 
 ## First load
 
@@ -100,6 +119,10 @@ three). `pnpm review` checks the ones marked **checked**.
 
 ## Choices and safety
 
+- **Never show a place where nothing can be done.** No locked tabs, no screen of greyed-out buttons, no "coming soon".
+  Something new appears when the player can nearly use it, in a space kept for it from the start. Skirting Board GP opened
+  with five tabs, three of them locked, and the first playtest was mostly about that. An option that is close but not
+  affordable shows how near it is, and answers a press.
 - **Destructive actions ask first** (`ConfirmDialog`), with what will happen and whether it can be undone. Never
   `window.confirm` or `alert`. **Checked.**
 - **Never pick the first of several for the player.** With more than one league (or team, or save), ask which, and let

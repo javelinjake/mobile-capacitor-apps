@@ -1,11 +1,12 @@
 # First playable: the bedroom and the hallway
 
-Status: building
+Status: built
 Size: large
 Summary: A playable phone build of the bedroom and hallway on the supplied numbers, to judge the look, the feel and the frame rate before the game is rebalanced.
-Priority: 1
 
-Branch: `feat/skirting-board-gp`.
+Branch: `feat/skirting-board-gp`. Built and played on the owner's phone on 16 December 2026
+([playtest](../playtests/2026-12-16.md)). The look was kept. The gameplay was replaced by
+[tap to race](../changes/2026-12-16-tap-to-race.md): what follows describes a build that no longer exists.
 
 ## Why
 
@@ -17,7 +18,7 @@ a tested economy (`economy.ts`, `balance.json`, `tests/check.mjs`, with a Godot 
 | --- | --- |
 | Name | Skirting Board GP. Slug `skirting-board-gp`, ID `uk.co.lewisdigital.skirtingboardgp` |
 | First build | Bedroom and hallway, played on a phone as an APK. Later rooms are labelled placeholders |
-| Game length | Build on the supplied numbers first, then rebalance ([make it last](2026-12-16-make-it-last.md)) before drawing all eight rooms |
+| Game length | Build on the supplied numbers first, then rebalance ([make it last](../changes/2026-12-16-make-it-last.md)) before drawing all eight rooms |
 | Tapping | A light optional tap boost, added in the rebalance, not here |
 
 ## The supplied numbers, measured
