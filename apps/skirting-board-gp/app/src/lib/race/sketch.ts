@@ -78,27 +78,3 @@ export function disposeTree(root: THREE.Object3D) {
     }
   })
 }
-
-/**
- * Fades everything under `root` together: `set(1)` puts each material back as it was built, `set(0.5)` draws it at
- * half its own opacity. Opaque materials turn transparent only while faded, so they sort and write depth normally
- * the rest of the time.
- */
-export function fader(root: THREE.Object3D): (alpha: number) => void {
-  const built = new Map<THREE.Material, { opacity: number, transparent: boolean }>()
-  root.traverse((node) => {
-    const material = (node as THREE.Mesh).material
-    for (const each of Array.isArray(material) ? material : material ? [material] : [])
-      built.set(each, { opacity: each.opacity, transparent: each.transparent })
-  })
-  return (alpha) => {
-    for (const [material, original] of built) {
-      const transparent = original.transparent || alpha < 1
-      if (material.transparent !== transparent)
-        material.needsUpdate = true
-      material.transparent = transparent
-      material.opacity = original.opacity * alpha
-    }
-    root.visible = alpha > 0
-  }
-}

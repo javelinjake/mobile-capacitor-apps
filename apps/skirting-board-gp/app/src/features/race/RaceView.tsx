@@ -4,36 +4,40 @@ import type { FieldSnapshot, StageInsets } from '@/lib/race'
 import { HOUSE, TRACK } from '@ld/skirting-board-gp-core'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { canDrawRace, RaceStage } from '@/lib/race'
-import { carClass, carNumber } from '@/lib/roster'
+
+/** Times the race is rebuilt after the phone takes the graphics away, before settling for the plain view. */
+const MAX_REBUILDS = 4
+/** A pause before rebuilding: straight after losing its graphics a phone often refuses new ones. */
+const REBUILD_AFTER_MS = 400
+/** A race that has run this long is healthy again, and earlier losses are forgotten. */
+const HEALTHY_AFTER_MS = 60_000
 
 export interface RaceViewProps {
   layout: LayoutId
-  /** Whether a change of layout plays the drawing reveal (a room opening while watched) or cuts. */
-  revealLayout: boolean
+  /** The circuit that comes next, built ahead of time so that showing it is instant. */
+  nextLayout: LayoutId | null
   field: FieldSnapshot
   tier: QualityTier
   reducedMotion: boolean
   insets: StageInsets
   /** Whether the app is in front: the stage stops drawing while it is not. */
   active: boolean
-  /** The car the camera follows, or null for the room view. Taps on the track change it through `onFollow`. */
-  follow: number | null
-  onFollow: (slot: number | null) => void
-  /** A sign for the next room this build does not draw yet. */
-  sign: string | null
   onStepDown?: (tier: QualityTier, fps: number) => void
-  /** Hands the stage out for the playtest frame-rate readout. */
+  /** Hands the live stage out, or null while there is none. */
   onStage?: (stage: RaceStage | null) => void
 }
 
 /**
- * The race behind everything else on the house screen. Draws with three.js when it can; otherwise lists the cars, and
- * the game plays the same.
+ * The race behind everything else on the house screen, drawn with three.js. If the phone takes its graphics away the
+ * race is built again on a fresh canvas and carries on from the save; the game itself never stops. Where it cannot be
+ * drawn at all, a plain message stands in and the game plays the same.
  */
 export function RaceView(props: RaceViewProps) {
-  const { layout, field, tier, reducedMotion, insets, active, follow, sign } = props
+  const { layout, nextLayout, field, tier, reducedMotion, insets, active } = props
   const [stage, setStage] = useState<RaceStage | null>(null)
+  const [canvasKey, setCanvasKey] = useState(0)
   const [failed, setFailed] = useState(() => !canDrawRace())
+  const losses = useRef(0)
   // Callbacks change every render; the stage is built once and reads the latest through this.
   const latest = useRef(props)
   latest.current = props
@@ -42,7 +46,16 @@ export function RaceView(props: RaceViewProps) {
   const attach = useCallback((canvas: HTMLCanvasElement | null) => {
     if (!canvas)
       return
-    let built: RaceStage
+    let built: RaceStage | null = null
+    let timer: ReturnType<typeof setTimeout> | null = null
+    const lost = () => {
+      setStage(null)
+      latest.current.onStage?.(null)
+      losses.current++
+      if (timer)
+        clearTimeout(timer)
+      timer = setTimeout(() => losses.current > MAX_REBUILDS ? setFailed(true) : setCanvasKey(key => key + 1), REBUILD_AFTER_MS)
+    }
     try {
       const first = latest.current
       built = new RaceStage(canvas, {
@@ -51,55 +64,52 @@ export function RaceView(props: RaceViewProps) {
         tier: first.tier,
         reducedMotion: first.reducedMotion,
         onStepDown: (next, fps) => latest.current.onStepDown?.(next, fps),
-        onFollow: slot => latest.current.onFollow(slot),
-      })
-      built.showLayout(first.layout)
+        onLost: lost,
+      }, first.layout)
+      setStage(built)
+      first.onStage?.(built)
+      timer = setTimeout(() => {
+        losses.current = 0
+      }, HEALTHY_AFTER_MS)
     }
     catch {
-      setFailed(true)
-      return
+      lost()
     }
-    setStage(built)
-    latest.current.onStage?.(built)
     return () => {
+      if (timer)
+        clearTimeout(timer)
       latest.current.onStage?.(null)
       setStage(null)
-      built.dispose()
+      built?.dispose()
     }
   }, [])
 
   useEffect(() => stage?.setTier(tier), [stage, tier])
   useEffect(() => stage?.setReducedMotion(reducedMotion), [stage, reducedMotion])
   useEffect(() => stage?.setInsets(insets), [stage, insets])
-  useEffect(() => stage?.showLayout(layout, latest.current.revealLayout), [stage, layout])
+  useEffect(() => stage?.showLayout(layout, true), [stage, layout])
   useEffect(() => stage?.setField(field), [stage, field])
-  useEffect(() => stage?.setSign(sign), [stage, sign])
-  useEffect(() => {
-    if (stage && stage.following() !== follow)
-      stage.follow(follow)
-  }, [stage, follow])
   useEffect(() => {
     if (active)
       stage?.start()
     else
       stage?.stop()
   }, [stage, active])
+  // Built a moment after the last change, between frames that matter.
+  useEffect(() => {
+    if (!stage || !nextLayout)
+      return
+    const timer = setTimeout(() => stage.prepare(nextLayout), 2500)
+    return () => clearTimeout(timer)
+  }, [stage, nextLayout])
 
   if (failed) {
     return (
-      <div className="absolute inset-0 overflow-y-auto px-4 pt-40 pb-48" data-testid="race-fallback">
-        <p className="mb-2 text-sm text-base-content/70">This phone can't draw the track, so here are the cars. Everything else works as normal.</p>
-        <ul className="divide-y divide-base-300 border border-base-300">
-          {field.phases.map((phase, slot) => (
-            <li key={carNumber(slot)} className="flex justify-between px-3 py-2 font-mono text-sm">
-              <span>{`#${carNumber(slot)} ${carClass(slot)}`}</span>
-              <span className="text-base-content/70">{phase < 0 ? 'In the pits' : 'Racing'}</span>
-            </li>
-          ))}
-        </ul>
+      <div className="absolute inset-0 flex items-center justify-center px-8 text-center" data-testid="race-fallback">
+        <p className="text-base-content/70">{`This phone can't draw the track, but your ${field.phases.length === 1 ? 'car is' : `${field.phases.length} cars are`} racing. Keep tapping.`}</p>
       </div>
     )
   }
 
-  return <canvas ref={attach} className="absolute inset-0 block size-full touch-none" aria-label="The race track" role="img" />
+  return <canvas key={canvasKey} ref={attach} className="absolute inset-0 block size-full" aria-hidden="true" />
 }

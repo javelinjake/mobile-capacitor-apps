@@ -1,31 +1,29 @@
 import { expect, test } from '@playwright/test'
 
-// The game's clock is the browser's: Playwright's fake clock jumps it on, so a 24-second start takes no time at all.
-// fastForward rather than runFor: runFor would play every animation frame of the race on the way.
+// The game's clock is the browser's: Playwright's fake clock jumps it on. fastForward rather than runFor: runFor would
+// play every animation frame of the race on the way.
 test.beforeEach(async ({ page }) => {
   await page.clock.install()
 })
 
-test('the first laps pay, a second car joins, and a purchase is kept @smoke', async ({ page }) => {
+test('tapping the track earns coins, which buy the first upgrade, and both are kept @smoke', async ({ page }) => {
   await page.goto('/')
-  const wallet = page.getByTestId('wallet')
-  await expect(page.getByTestId('first-caption')).toContainText('Each lap earns 3 credits')
-  await expect(wallet).toContainText('0')
+  const track = page.getByTestId('tap-surface')
+  await expect(page.getByTestId('tap-prompt')).toBeVisible()
+  // Nothing is offered until it is within reach.
+  await expect(page.getByTestId('upgrade-motor')).toBeHidden()
+  await expect(page.getByTestId('next-track')).toBeHidden()
 
-  // Car #04 laps in 12 seconds: the first payout.
-  await page.clock.fastForward(12_250)
-  await expect(page.getByLabel('3 credits', { exact: true })).toBeVisible()
+  for (let taps = 0; taps < 15; taps++)
+    await track.click()
+  await expect(page.getByTestId('coins')).not.toHaveAccessibleName('0 coins')
+  await page.getByTestId('upgrade-motor').click()
+  await expect(page.getByTestId('upgrade-motor')).toHaveAccessibleName(/Motors, level 1/)
 
-  // The second lap opens the duel: car #17 joins and the timing tower appears.
-  await page.clock.fastForward(12_000)
-  await expect(page.getByRole('list', { name: 'Running order' }).getByRole('listitem')).toHaveCount(2)
-  await expect(page.getByLabel('6 credits', { exact: true }).first()).toBeVisible()
+  // The car earns by itself too: its first lap is 8 seconds.
+  await page.clock.fastForward(9000)
+  await expect(page.getByTestId('upgrade-car')).toBeHidden()
 
-  // The yellow button buys the first motor level, and the save keeps it.
-  await page.getByTestId('primary-action').click()
-  await expect(page.getByLabel('0 credits', { exact: true })).toBeVisible()
-  await expect(page.getByTestId('first-caption')).toBeHidden()
   await page.reload()
-  await page.getByRole('link', { name: 'Garage' }).click()
-  await expect(page.getByRole('heading', { name: 'Motor I', exact: true })).toBeVisible()
+  await expect(page.getByTestId('upgrade-motor')).toHaveAccessibleName(/Motors, level 1/)
 })

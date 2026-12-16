@@ -1,89 +1,89 @@
 import type { QualityTier, RenderFrame, RenderLoop } from '@ld/game'
 import type { House, LayoutId, TrackDimensions } from '@ld/skirting-board-gp-core'
-import type { CarPose } from './cars'
 import type { FieldSnapshot } from './field'
 import type { LayoutParts } from './layouts'
 import type { RoomDrawing } from './room'
 import type { Fit } from './view'
 import { createRenderLoop } from '@ld/game'
+import { pointAt } from '@ld/skirting-board-gp-core'
 import * as THREE from 'three'
 import { Fleet } from './cars'
 import { fieldPoses } from './field'
-import { buildLayout, drawTrace, signSprite } from './layouts'
+import { buildLayout, drawTrace } from './layouts'
 import { PALETTE } from './palette'
 import { drawRoom } from './room'
 import { disposeTree } from './sketch'
-import { attachGestures, blendFit, CameraView, revealMix } from './view'
+import { blendFit, dropHeight, frame, revealMix } from './view'
 
 /** The camera looks down 35° and across 45°, from the front right of the room. */
 const ELEVATION = (35 * Math.PI) / 180
 const AZIMUTH = (45 * Math.PI) / 180
 /** Room left round the track when framing it, as a fraction of its size on screen. */
 const FRAME_MARGIN = 1.06
-/** The blueprint drawing reveal when a room opens (spec: 0.8 s). */
-const REVEAL_MS = 800
+const REVEAL_MS = 1100
 /** Where the camera stands: any point near the house does, the view is orthographic. */
 const LOOK_AT = new THREE.Vector3(1.1, 0, 1.7)
+/** Sharp enough on any phone. Fixed for the life of the stage: see `size`. */
+const MAX_PIXEL_RATIO = 2
+/** How far a turbo starting pushes the camera in, and how fast it settles back. */
+const PUNCH = 0.05
 
 export interface StageOptions {
   house: House
   track: TrackDimensions
   tier: QualityTier
-  /** Cuts instead of reveals and blends, and a followed car is tracked without easing. */
+  /** Cuts instead of reveals, and no camera punch or car drops. */
   reducedMotion: boolean
   onStepDown?: (tier: QualityTier, fps: number) => void
-  /** The car the camera follows changed: a tap on a car, a drag, or Home. */
-  onFollow?: (slot: number | null) => void
+  /** The phone took the graphics away, or drawing failed. This stage is finished: dispose of it and build another. */
+  onLost?: () => void
 }
 
-/** Screen space the HUD and dock cover, in CSS pixels, so the track is framed in what is left. */
+/** Screen space the HUD and panel cover, in CSS pixels, so the track is framed in what is left. */
 export interface StageInsets {
   top: number
   bottom: number
 }
 
 interface Reveal {
-  from: LayoutParts | null
   fitFrom: Fit
-  hallFrom: number
-  hallTo: number
   start: number | null
 }
 
 /**
- * The live race: the room, the track for the current layout and the cars, drawn with an orthographic camera into the
- * given canvas. It only draws: the field it is given comes from the rules, and nothing here pays or saves anything.
+ * The live race: the room, the circuit and the cars, drawn with an orthographic camera into the given canvas. It only
+ * draws: the field it is given comes from the rules, and nothing here pays or saves anything.
+ *
+ * Nothing about the graphics changes while racing, so a phone never has to rebuild them mid-frame: the drawing buffer is resized
+ * only when the screen itself changes size (dropping to a lower tier lowers the frame rate, not the resolution),
+ * materials are never altered, and the next circuit is built and its shaders compiled well before it is shown.
  */
 export class RaceStage {
   private readonly renderer: THREE.WebGLRenderer
   private readonly scene = new THREE.Scene()
   private readonly camera = new THREE.OrthographicCamera()
-  private readonly raycaster = new THREE.Raycaster()
   private readonly room: RoomDrawing
   private readonly fleet: Fleet
   private readonly layouts = new Map<LayoutId, LayoutParts>()
   private readonly loop: RenderLoop
   private readonly resizeObserver: ResizeObserver
-  private readonly detachGestures: () => void
-  private readonly view = new CameraView()
   private current: LayoutParts
   private fit: Fit
   private reveal: Reveal | null = null
-  private hall = 0
   private field: FieldSnapshot | null = null
-  private poses: CarPose[] = []
+  /** Render time each car was dropped on, for the ones bought while watching. */
+  private readonly dropped = new Map<number, number | null>()
   private insets: StageInsets = { top: 0, bottom: 0 }
-  private size = { width: 1, height: 1 }
-  private sign: THREE.Sprite | null = null
-  private signText: string | null = null
+  private size = { width: 0, height: 0 }
+  private punch = 0
   private reducedMotion: boolean
+  private finished = false
 
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly options: StageOptions) {
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly options: StageOptions, layout: LayoutId) {
     this.reducedMotion = options.reducedMotion
-    this.view.snap = options.reducedMotion
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'default' })
     this.renderer.setClearColor(PALETTE.background)
-    this.applyTier(options.tier)
+    this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO))
 
     this.scene.add(new THREE.HemisphereLight(PALETTE.skyLight, PALETTE.groundLight, 2.2))
     const key = new THREE.DirectionalLight(PALETTE.keyLight, 1.4)
@@ -102,33 +102,25 @@ export class RaceStage {
     this.camera.far = 60
     this.camera.updateMatrixWorld()
 
-    this.current = this.parts('bedroom')
+    this.current = this.parts(layout)
     this.current.mesh.visible = true
+    this.room.openHallway(layout === 'hallway')
     this.fit = this.fitFor(this.current)
 
     this.loop = createRenderLoop({
       tier: options.tier,
       render: frame => this.draw(frame),
-      onStepDown: (tier, fps) => {
-        this.applyTier(tier)
-        options.onStepDown?.(tier, fps)
-      },
-    })
-
-    this.detachGestures = attachGestures(canvas, {
-      tap: (x, y) => this.tap(x, y),
-      drag: (dx, dy) => this.gesture(() => this.view.drag(dx, dy, this.fit)),
-      pinch: (factor, x, y) => this.gesture(() => this.view.pinch(factor, x - this.size.width / 2, y - this.anchorY(), this.fit)),
+      onStepDown: options.onStepDown,
     })
     canvas.addEventListener('webglcontextlost', this.onContextLost)
-    canvas.addEventListener('webglcontextrestored', this.onContextRestored)
     this.resizeObserver = new ResizeObserver(() => this.resize())
     this.resizeObserver.observe(canvas.parentElement ?? canvas)
     this.resize()
   }
 
   start() {
-    this.loop.start()
+    if (!this.finished)
+      this.loop.start()
   }
 
   stop() {
@@ -136,14 +128,12 @@ export class RaceStage {
   }
 
   setTier(tier: QualityTier) {
-    this.applyTier(tier)
-    this.loop.setTier(tier)
-    this.resize()
+    if (tier !== this.loop.tier())
+      this.loop.setTier(tier)
   }
 
   setReducedMotion(reduced: boolean) {
     this.reducedMotion = reduced
-    this.view.snap = reduced
   }
 
   setInsets(insets: StageInsets) {
@@ -151,64 +141,54 @@ export class RaceStage {
     this.refit()
   }
 
-  /** Shows a layout's track. With `reveal`, the new route draws itself in over 0.8 s and the camera blends to it. */
+  /** Builds a circuit and its shaders ahead of time, hidden, so showing it later costs nothing. */
+  prepare(id: LayoutId) {
+    if (this.finished || this.layouts.has(id))
+      return
+    const { mesh } = this.parts(id)
+    mesh.visible = true
+    this.renderer.compile(this.scene, this.camera)
+    mesh.visible = false
+  }
+
+  /** Shows a circuit. With `reveal`, the new route draws itself in, the track is laid on it and the camera moves over. */
   showLayout(id: LayoutId, reveal = false) {
     const next = this.parts(id)
     if (next === this.current)
       return
-    const from = this.current
+    this.endReveal()
+    this.current.mesh.visible = false
+    const fitFrom = this.fit
     this.current = next
-    const hallTo = id === 'hallway' ? 1 : 0
+    this.refit()
     if (reveal && !this.reducedMotion) {
-      this.reveal = { from, fitFrom: this.fit, hallFrom: this.hall, hallTo, start: null }
-      next.mesh.visible = true
-      next.fade(0)
+      this.reveal = { fitFrom, start: null }
+      this.fleet.group.visible = false
     }
     else {
-      this.finishReveal(from)
-      this.hall = hallTo
-      this.room.setHallway(hallTo)
+      this.lay()
     }
-    this.refit()
+    this.loop.invalidate()
   }
 
   setField(field: FieldSnapshot) {
+    const before = this.field
+    if (before && !this.reducedMotion) {
+      // Cars bought while watching drop on from above. Loading a save just puts them on the track.
+      for (let slot = before.phases.length; slot < field.phases.length; slot++)
+        this.dropped.set(slot, null)
+    }
+    if (before && before.turbo.leftMs === 0 && field.turbo.leftMs > 0 && !this.reducedMotion)
+      this.punch = 1
     this.field = field
-    if (this.view.follow !== null && this.view.follow >= field.phases.length)
-      this.follow(null)
     this.loop.invalidate()
   }
 
-  /** A sign on the hallway wall for the next room this build does not draw; null takes it down. */
-  setSign(text: string | null) {
-    if (text === this.signText)
-      return
-    this.signText = text
-    if (this.sign) {
-      this.scene.remove(this.sign)
-      disposeTree(this.sign)
-      this.sign = null
-    }
-    if (text) {
-      this.sign = signSprite(text)
-      this.scene.add(this.sign)
-    }
-    this.loop.invalidate()
-  }
-
-  /** The car the camera follows, or null in the room view. */
-  following(): number | null {
-    return this.view.follow
-  }
-
-  /** Follows a car, or with null goes back to the room view (and its home framing). */
-  follow(slot: number | null) {
-    if (slot === null)
-      this.view.home()
-    else
-      this.view.startFollowing(slot)
-    this.options.onFollow?.(slot)
-    this.loop.invalidate()
+  /** Where the finish line is on screen, in CSS pixels from the canvas's corner: where a lap's coins rise from. */
+  finishLine(): { x: number, y: number } {
+    const point = pointAt(this.current.route, 0)
+    const seen = new THREE.Vector3(point.x, point.y + 0.3, point.z).project(this.camera)
+    return { x: (seen.x + 1) / 2 * this.size.width, y: (1 - seen.y) / 2 * this.size.height }
   }
 
   fps(): number {
@@ -218,114 +198,103 @@ export class RaceStage {
   private parts(id: LayoutId): LayoutParts {
     let parts = this.layouts.get(id)
     if (!parts) {
-      parts = buildLayout(id, this.options.house, this.options.track)
-      parts.mesh.visible = false
+      parts = buildLayout(id, this.options.track)
       this.scene.add(parts.mesh, parts.trace)
       this.layouts.set(id, parts)
     }
     return parts
   }
 
-  private tap(x: number, y: number) {
-    this.raycaster.setFromCamera(new THREE.Vector2((x / this.size.width) * 2 - 1, 1 - (y / this.size.height) * 2), this.camera)
-    const slot = this.fleet.pick(this.raycaster)
-    if (slot !== null)
-      this.follow(slot === this.view.follow ? null : slot)
-  }
-
-  private gesture(change: () => void) {
-    const following = this.view.follow
-    change()
-    if (following !== null && this.view.follow === null)
-      this.options.onFollow?.(null)
-    this.loop.invalidate()
-  }
-
   private draw({ now, delta }: RenderFrame) {
-    let moving = this.stepReveal(now)
-    const fit = this.reveal ? this.blendedFit(now) : this.fit
-    if (this.field) {
-      this.poses = fieldPoses(this.field, now, this.current.route, this.options.track, this.current.pit)
-      this.fleet.update(this.poses)
+    if (this.finished)
+      return
+    try {
+      const blend = this.stepReveal(now)
+      const fit = this.reveal ? blendFit(this.reveal.fitFrom, this.fit, blend) : this.fit
+      if (this.field)
+        this.fleet.update(this.posesAt(now, this.field))
+      this.punch = this.punch > 0.01 ? this.punch * Math.exp(-delta / 180) : 0
+      frame(this.camera, { ...fit, unitsPerPx: fit.unitsPerPx * (1 - PUNCH * this.punch) }, this.size, this.anchorY())
+      this.renderer.render(this.scene, this.camera)
     }
-    const followed = this.view.follow === null ? undefined : this.poses[this.view.follow]
-    if (followed) {
-      const seen = new THREE.Vector3(followed.x, followed.y, followed.z).applyMatrix4(this.camera.matrixWorldInverse)
-      this.view.aim(seen.x - fit.midX, seen.y - fit.midY)
+    catch {
+      this.lose()
+      return
     }
-    moving = this.view.step(delta / 1000) || moving
-    this.view.apply(this.camera, fit, this.size, this.anchorY())
-    this.renderer.render(this.scene, this.camera)
-    // Keep drawing while the camera or a reveal is moving, even on the `still` tier.
-    if (moving || followed)
+    // Keep drawing while something is moving, even on the `still` tier.
+    if (this.reveal || this.punch > 0 || this.dropped.size > 0)
       this.loop.invalidate()
   }
 
-  /** Advances a reveal: old track fades, the new route traces itself in, then its track fades up. */
-  private stepReveal(now: number): boolean {
-    const reveal = this.reveal
-    if (!reveal)
-      return false
-    reveal.start ??= now
-    const t = Math.min(1, (now - reveal.start) / REVEAL_MS)
-    const mix = revealMix(t)
-    reveal.from?.fade(mix.old)
-    drawTrace(this.current.trace, mix.trace, mix.traceOpacity)
-    this.current.fade(mix.track)
-    this.hall = reveal.hallFrom + (reveal.hallTo - reveal.hallFrom) * mix.blend
-    this.room.setHallway(this.hall)
-    if (t >= 1)
-      this.finishReveal(reveal.from)
-    return true
-  }
-
-  private blendedFit(now: number): Fit {
-    const reveal = this.reveal!
-    const t = reveal.start === null ? 0 : Math.min(1, (now - reveal.start) / REVEAL_MS)
-    return blendFit(reveal.fitFrom, this.fit, revealMix(t).blend)
-  }
-
-  private finishReveal(from: LayoutParts | null) {
-    if (from && from !== this.current) {
-      from.fade(1)
-      from.mesh.visible = false
-      drawTrace(from.trace, 0, 0)
+  private posesAt(now: number, field: FieldSnapshot) {
+    const poses = fieldPoses(field, now, this.current.route, this.options.track)
+    for (const [slot, at] of this.dropped) {
+      const started = at ?? now
+      const height = dropHeight(now - started)
+      const pose = poses[slot]
+      if (!pose || (at !== null && height === 0 && now - started > 420)) {
+        this.dropped.delete(slot)
+        continue
+      }
+      this.dropped.set(slot, started)
+      pose.y += height
     }
-    this.current.fade(1)
+    return poses
+  }
+
+  /** Moves a reveal on, and returns how far the camera has come from the old circuit to the new. */
+  private stepReveal(now: number): number {
+    const { reveal } = this
+    if (!reveal)
+      return 1
+    reveal.start ??= now
+    const t = (now - reveal.start) / REVEAL_MS
+    const mix = revealMix(t)
+    if (t >= 1) {
+      this.endReveal()
+      return 1
+    }
+    drawTrace(this.current.trace, mix.trace)
+    if (mix.laid && !this.current.mesh.visible)
+      this.lay()
+    return mix.blend
+  }
+
+  /** Puts the current circuit's track, and the room it runs into, on show. */
+  private lay() {
     this.current.mesh.visible = true
-    drawTrace(this.current.trace, 0, 0)
+    this.fleet.group.visible = true
+    this.room.openHallway(this.current.id === 'hallway')
+  }
+
+  private endReveal() {
+    if (!this.reveal)
+      return
     this.reveal = null
+    drawTrace(this.current.trace, 0)
+    this.lay()
   }
 
-  private applyTier(tier: QualityTier) {
-    const ratio = globalThis.devicePixelRatio || 1
-    this.renderer.setPixelRatio(Math.min(ratio, tier === 'smooth' ? 2.5 : tier === 'standard' ? 2 : 1.5))
-  }
-
-  /** The row, in CSS pixels, at the centre of the band the HUD and dock leave free. */
+  /** The row, in CSS pixels, at the centre of the band the HUD and panel leave free. */
   private anchorY(): number {
     const usable = Math.max(1, this.size.height - this.insets.top - this.insets.bottom)
     return this.insets.top + usable / 2
   }
 
-  /** The room fit for a layout: its track's outline, as seen from the camera, fitted into the free band. */
+  /** The view that fits a circuit's outline into the free band. */
   private fitFor(parts: LayoutParts): Fit {
     const view = this.camera.matrixWorldInverse
+    const box = new THREE.Box3()
     const seen = new THREE.Vector3()
-    let left = Number.POSITIVE_INFINITY
-    let right = Number.NEGATIVE_INFINITY
-    let bottom = Number.POSITIVE_INFINITY
-    let top = Number.NEGATIVE_INFINITY
-    for (const point of parts.outline) {
-      seen.copy(point).applyMatrix4(view)
-      left = Math.min(left, seen.x)
-      right = Math.max(right, seen.x)
-      bottom = Math.min(bottom, seen.y)
-      top = Math.max(top, seen.y)
-    }
+    for (const point of parts.outline)
+      box.expandByPoint(seen.copy(point).applyMatrix4(view))
     const usable = Math.max(1, this.size.height - this.insets.top - this.insets.bottom)
-    const unitsPerPx = Math.max((right - left) * FRAME_MARGIN / this.size.width, (top - bottom) * FRAME_MARGIN / usable)
-    return { midX: (left + right) / 2, midY: (top + bottom) / 2, halfX: (right - left) / 2, halfY: (top - bottom) / 2, unitsPerPx }
+    const { min, max } = box
+    return {
+      midX: (min.x + max.x) / 2,
+      midY: (min.y + max.y) / 2,
+      unitsPerPx: Math.max((max.x - min.x) * FRAME_MARGIN / Math.max(1, this.size.width), (max.y - min.y) * FRAME_MARGIN / usable),
+    }
   }
 
   private refit() {
@@ -335,27 +304,33 @@ export class RaceStage {
 
   private resize() {
     const parent = this.canvas.parentElement ?? this.canvas
-    this.size = { width: Math.max(1, parent.clientWidth), height: Math.max(1, parent.clientHeight) }
-    this.renderer.setSize(this.size.width, this.size.height, false)
+    const width = Math.max(1, parent.clientWidth)
+    const height = Math.max(1, parent.clientHeight)
+    if (width === this.size.width && height === this.size.height)
+      return
+    this.size = { width, height }
+    this.renderer.setSize(width, height, false)
     this.refit()
   }
 
   private onContextLost = (event: Event) => {
     event.preventDefault()
-    this.loop.stop()
+    this.lose()
   }
 
-  private onContextRestored = () => {
-    this.resize()
-    this.loop.start()
+  private lose() {
+    if (this.finished)
+      return
+    this.finished = true
+    this.loop.stop()
+    this.options.onLost?.()
   }
 
   dispose() {
+    this.finished = true
     this.loop.stop()
-    this.detachGestures()
     this.resizeObserver.disconnect()
     this.canvas.removeEventListener('webglcontextlost', this.onContextLost)
-    this.canvas.removeEventListener('webglcontextrestored', this.onContextRestored)
     disposeTree(this.scene)
     this.renderer.dispose()
   }

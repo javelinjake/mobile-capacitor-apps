@@ -1,61 +1,53 @@
-import type { GameSave } from '../src'
+import type { EconomyState, GameSave } from '../src'
 import { describe, expect, it } from 'vitest'
-import { decodeSave, decodeSaveText, economyProblems, MAX_SAVE_BYTES, migrate, moveHouse, newSave, research, settle } from '../src'
-import { balance, Harness } from './helpers'
+import { play } from '../scripts/pacing'
+import { DEFAULT_BALANCE as balance, decodeSave, decodeSaveText, MAX_SAVE_BYTES, migrate, newSave } from '../src'
 
 const NOW = 1_800_000_000_000
 
 function played(): GameSave {
-  const day = new Harness()
-  day.advance(86_400_000, 'away')
-  const moved = moveHouse(day.state, balance, 0)
-  if (!moved.ok)
-    throw new Error('expected a move')
-  const researched = research(moved.state, balance, 'draft')
-  if (!researched.ok)
-    throw new Error('expected research')
-  const economy = settle(researched.state, balance, 600_000).state
-  return { ...newSave(balance, NOW), economy, pendingSummary: { awayMs: 600_000, laps: 10, credits: 40, gates: ['duel'] }, seen: ['intro'] }
+  return { ...newSave(balance, NOW), economy: play(5, 12).state, pendingSummary: { awayMs: 600_000, laps: 10, credits: 40 } }
 }
 
 describe('save', () => {
   it('reads back a new save and a played one', () => {
-    for (const save of [newSave(balance, NOW), played()]) {
-      const text = JSON.stringify(save)
-      expect(decodeSaveText(text, balance)).toEqual({ ok: true, save, migrated: false })
-    }
+    for (const save of [newSave(balance, NOW), played()])
+      expect(decodeSaveText(JSON.stringify(save), balance)).toEqual({ ok: true, save, migrated: false })
   })
 
   it('reports a save from a newer build as future, never as empty', () => {
     expect(decodeSave({ ...newSave(balance, NOW), schema: 9 }, balance)).toEqual({ ok: false, reason: 'future', schema: 9 })
   })
 
+  it('starts a save from the first playtest build afresh, to begin now', () => {
+    const first = { schema: 1, balanceVersion: 1, settledUtcMs: NOW, economy: { schema: 1, moves: 0 }, pendingSummary: null, seen: ['first-caption'] }
+    const read = decodeSave(first, balance)
+    expect(read).toMatchObject({ ok: true, migrated: true, save: { settledUtcMs: 0, economy: { coins: 0, laps: 0, track: 0 } } })
+  })
+
   it('refuses anything that is not a whole, consistent save', () => {
     const good = played()
+    const economy = (patch: Partial<EconomyState>) => ({ ...good, economy: { ...good.economy, ...patch } })
     const broken: [string, unknown][] = [
       ['not JSON', 'nope'],
       ['no format', { ...good, schema: undefined }],
       ['unknown key', { ...good, extra: true }],
       ['fraction', { ...good, settledUtcMs: 1.5 }],
-      ['negative credits', { ...good, economy: { ...good.economy, run: { ...good.economy.run, coins: -1 } } }],
-      ['credits beyond earned', { ...good, economy: { ...good.economy, run: { ...good.economy.run, coins: good.economy.run.gross + 1 } } }],
-      ['blueprints from nowhere', { ...good, economy: { ...good.economy, bank: good.economy.bank + 1 } }],
-      ['level past cap', { ...good, economy: { ...good.economy, run: { ...good.economy.run, level: { motor: 21, sponsor: 0, track: 0 } } } }],
-      ['laps that do not add up', { ...good, economy: { ...good.economy, run: { ...good.economy.run, laps: good.economy.run.laps + 1 } } }],
-      ['missing car', { ...good, economy: { ...good.economy, run: { ...good.economy.run, phase: good.economy.run.phase.slice(1), slotLaps: good.economy.run.slotLaps.slice(1) } } }],
-      ['car past the line', { ...good, economy: { ...good.economy, run: { ...good.economy.run, phase: [3_600_000, ...good.economy.run.phase.slice(1)] } } }],
-      ['other balance', { ...good, balanceVersion: 2 }],
+      ['negative coins', economy({ coins: -1 })],
+      ['coins beyond earned', economy({ coins: good.economy.gross + 1 })],
+      ['level past cap', economy({ level: { ...good.economy.level, motor: 41 } })],
+      ['missing car', economy({ phase: good.economy.phase.slice(1) })],
+      ['cars the circuit cannot hold', economy({ track: 0 })],
+      ['unknown circuit', economy({ track: 9 })],
+      ['car past the line', economy({ phase: [3_600_000, ...good.economy.phase.slice(1)] })],
+      ['turbo overfull', economy({ turbo: { charge: 40, leftMs: 0 } })],
+      ['battery long gone', economy({ battery: { serial: 0, at: 0 } })],
+      ['other balance', { ...good, balanceVersion: 1 }],
     ]
     for (const [label, raw] of broken) {
       const result = typeof raw === 'string' ? decodeSaveText(raw, balance) : decodeSave(raw, balance)
       expect(result.ok, label).toBe(false)
     }
-  })
-
-  it('refuses a gate that was passed but not opened', () => {
-    const save = newSave(balance, NOW)
-    const economy = { ...save.economy, run: { ...save.economy.run, laps: 2, slotLaps: [2] }, lifetime: { laps: 2, credits: 0 } }
-    expect(economyProblems(economy, balance)).toContain('gate passed but not opened')
   })
 
   it('refuses text that is too large before parsing it', () => {

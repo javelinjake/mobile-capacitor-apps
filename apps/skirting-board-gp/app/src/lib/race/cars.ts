@@ -150,10 +150,4 @@ export class Fleet {
     this.wheels.count = count * 4
     this.wheels.instanceMatrix.needsUpdate = true
   }
-
-  /** The slot under a ray (a tap), or null. */
-  pick(raycaster: THREE.Raycaster): number | null {
-    const hit = raycaster.intersectObjects([this.body, this.cabin, this.roof], false)[0]
-    return hit?.instanceId ?? null
-  }
 }

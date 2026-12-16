@@ -1,7 +1,7 @@
 import type { Box, House } from '@ld/skirting-board-gp-core'
 import * as THREE from 'three'
 import { PALETTE } from './palette'
-import { fader, Sketch } from './sketch'
+import { Sketch } from './sketch'
 
 /** How tall the walls are drawn: cut away well below the ceiling so the room reads from above. */
 const WALL_HEIGHT = 1.55
@@ -9,8 +9,8 @@ const WALL_THICKNESS = 0.04
 
 export interface RoomDrawing {
   group: THREE.Group
-  /** The hallway's floor and walls: faint construction lines at 0, fully drawn at 1 once its door opens. */
-  setHallway: (open: number) => void
+  /** The hallway beyond the door: a few faint construction lines until it opens, then its floor, grid and walls. */
+  openHallway: (open: boolean) => void
 }
 
 function find(house: House, id: string): Box {
@@ -273,23 +273,26 @@ export function drawRoom(house: House): RoomDrawing {
   const edge = new THREE.LineBasicMaterial({ color: PALETTE.edge })
   group.add(sketch.build(fill, edge))
 
-  // The hallway: floor, grid and far walls, faint as construction lines until its door opens.
+  // The hallway is drawn twice, as a faint plan and in full, and one or the other is shown. Nothing fades: changing a
+  // material while racing rebuilds its shader.
+  const hallGrid = grid(hallway.x0, hallway.x1, hallway.z0, hallway.z1)
+  const plan = new THREE.Group()
+  plan.add(lines(hallGrid.major, PALETTE.gridMajor, 0.35))
   const hall = new THREE.Group()
-  const hallFloor = new THREE.Mesh(new THREE.PlaneGeometry(hallway.x1 - hallway.x0, hallway.z1 - hallway.z0), new THREE.MeshBasicMaterial({ color: PALETTE.floor, transparent: true }))
+  const hallFloor = new THREE.Mesh(new THREE.PlaneGeometry(hallway.x1 - hallway.x0, hallway.z1 - hallway.z0), new THREE.MeshBasicMaterial({ color: PALETTE.floor }))
   hallFloor.rotation.x = -Math.PI / 2
   hallFloor.position.set((hallway.x0 + hallway.x1) / 2, -0.001, (hallway.z0 + hallway.z1) / 2)
-  const hallGrid = grid(hallway.x0, hallway.x1, hallway.z0, hallway.z1)
-  const hallMinor = lines(hallGrid.minor, PALETTE.gridMinor, 1)
-  const hallMajor = lines(hallGrid.major, PALETTE.gridMajor, 1)
   const hallWalls = new Sketch()
     .box(hallway.x0, 0, -WALL_THICKNESS, hallway.x1, WALL_HEIGHT, 0, PALETTE.wall)
     .box(hallway.x0 - WALL_THICKNESS, 0, 0, hallway.x0, WALL_HEIGHT, hallway.z1, PALETTE.wall)
-    .build(wallFill.clone(), wallEdge.clone())
-  hall.add(hallFloor, hallMinor, hallMajor, hallWalls)
-  group.add(hall)
+    .build(wallFill, wallEdge)
+  hall.add(hallFloor, lines(hallGrid.minor, PALETTE.gridMinor), lines(hallGrid.major, PALETTE.gridMajor), hallWalls)
+  group.add(plan, hall)
 
-  const fade = fader(hall)
-  const setHallway = (open: number) => fade(0.25 + 0.75 * open)
-  setHallway(0)
-  return { group, setHallway }
+  const openHallway = (open: boolean) => {
+    plan.visible = !open
+    hall.visible = open
+  }
+  openHallway(false)
+  return { group, openHallway }
 }

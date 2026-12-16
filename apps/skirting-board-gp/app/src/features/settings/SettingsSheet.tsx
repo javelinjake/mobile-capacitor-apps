@@ -40,12 +40,13 @@ export function SettingsSheet() {
   const [confirming, setConfirming] = useState(false)
 
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-4 pb-[var(--safe-bottom)]">
       <SettingsGroup label="Feel">
-        <SwitchRow label="Vibration" description="A light tick on presses and a buzz on a purchase." checked={vibration} onChange={setVibration} />
+        <SwitchRow label="Vibration" description="A tick on every tap and a buzz when something big happens." checked={vibration} onChange={setVibration} />
+        <SwitchRow label="Sound" checked={prefs.sound} onChange={sound => updatePrefs({ sound })} />
       </SettingsGroup>
 
-      <SettingsGroup label="Motion" footer="Auto follows your phone's setting. Reduce cuts to new rooms and camera moves instead of sliding; the cars still race.">
+      <SettingsGroup label="Motion" footer="Auto follows your phone's setting. Reduce cuts to a new track instead of drawing it in, and keeps everything but the cars still.">
         <li className="px-4 py-3">
           <SegmentedControl label="Motion" variant="blocks" options={MOTION} value={prefs.motion} onChange={value => updatePrefs({ motion: value as EffectsSetting })} />
         </li>
@@ -59,7 +60,7 @@ export function SettingsSheet() {
 
       <SettingsGroup label="Progress" footer="Your house is saved on this phone only. Deleting the app deletes it.">
         <SettingsRow label="Save" value={SAVE_STATUS[view.saveStatus]} />
-        <SettingsRow label="Start again" description="Deletes this house and every upgrade." destructive onClick={() => setConfirming(true)} />
+        <SettingsRow label="Start again" description="Deletes every track, coin and upgrade." destructive onClick={() => setConfirming(true)} />
       </SettingsGroup>
 
       {PlaytestTools
@@ -75,7 +76,7 @@ export function SettingsSheet() {
       <ConfirmDialog
         open={confirming}
         title="Start again?"
-        body="This deletes your house, credits and upgrades on this phone. It cannot be undone."
+        body="This deletes your tracks, coins and upgrades on this phone. It cannot be undone."
         confirmLabel="Delete and start again"
         onCancel={() => setConfirming(false)}
         onConfirm={() => {

@@ -1,173 +1,113 @@
 /**
- * How long the economy lasts: plays the balance forward for a few kinds of player and prints a Markdown table.
+ * Plays the opening with a pretend player and prints when each thing happens: `pnpm pacing [minutes]`.
  *
- *   pnpm --filter @ld/skirting-board-gp-core pacing
- *
- * Players follow fixed habits so a change to the balance shows up as a change in the table. "Buys everything" means
- * MAX of each upgrade, Motor then Sponsor then Track, every second they are playing.
+ * The player taps at a steady speed, catches most batteries, and buys whatever is affordable: the next track first,
+ * then the cheapest upgrade. The `active` row is the one to tune for: something new or worth buying should never be
+ * more than about half a minute away in the first ten minutes.
  */
-import type { Balance, EconomyState, ProjectId } from '../src'
+import type { EconomyState } from '../src'
 import process from 'node:process'
-import { award, buy, DEFAULT_BALANCE, moveHouse, newEconomy, PROJECT_IDS, projectPrice, research, settle, UPGRADE_IDS, upgradePrice } from '../src'
+import { DEFAULT_BALANCE as BALANCE, batteryNow, buildTrack, buy, catchBattery, creditsPerMs, newEconomy, nextTrack, offers, settle, tap, tapValue } from '../src'
 
-const SECOND = 1000
-const MINUTE = 60 * SECOND
-const HOUR = 60 * MINUTE
-const DAY = 24 * HOUR
+const STEP = 100
 
-const minutes = (ms: number) => `${(ms / MINUTE).toFixed(1)} min`
-const seconds = (ms: number) => `${Math.round(ms / SECOND)} s`
-const days = (ms: number | null) => (ms === null ? 'not within the run' : `day ${Math.ceil(ms / DAY)}`)
+interface Row { at: number, what: string }
 
-function buyEverything(state: EconomyState, balance: Balance): { state: EconomyState, bought: number } {
-  let bought = 0
-  for (const id of UPGRADE_IDS) {
-    const result = buy(state, balance, { id, quantity: 'max' })
-    if (result.ok) {
+export interface Playthrough {
+  rows: Row[]
+  purchases: number[]
+  tracks: Record<string, number>
+  state: EconomyState
+}
+
+/** `saves`: whether the player stops buying upgrades once the next track is most of the way paid for. Plenty never do. */
+export function play(tapsPerSecond: number, minutes: number, seed = 7, saves = true): Playthrough {
+  let state = newEconomy(BALANCE, seed)
+  const rows: Row[] = []
+  const purchases: number[] = []
+  const tracks: Record<string, number> = {}
+  const seen = new Set<string>()
+  let owed = 0
+  for (let at = 0; at < minutes * 60_000; at += STEP) {
+    state = settle(state, BALANCE, STEP).state
+    owed += tapsPerSecond * STEP / 1000
+    while (owed >= 1) {
+      owed--
+      const result = tap(state, BALANCE)
       state = result.state
-      bought += result.count
-    }
-  }
-  return { state, bought }
-}
-
-const allCapped = (state: EconomyState, balance: Balance) => UPGRADE_IDS.every(id => state.run.level[id] >= balance.upgrades[id].cap)
-
-/** House 1, played without a break and without moving: when purchases come, everything is bought, and Moving Day opens. */
-function activeHouse(balance: Balance) {
-  let state = newEconomy(balance)
-  let firstPurchase: number | null = null
-  let lastPurchase = 0
-  let longestWait = 0
-  let everything: number | null = null
-  let movingDay: number | null = null
-  for (let elapsed = SECOND; elapsed <= DAY && (everything === null || movingDay === null); elapsed += SECOND) {
-    state = settle(state, balance, SECOND).state
-    const result = buyEverything(state, balance)
-    state = result.state
-    if (result.bought > 0) {
-      firstPurchase ??= elapsed
-      longestWait = Math.max(longestWait, elapsed - lastPurchase)
-      lastPurchase = elapsed
-    }
-    if (everything === null && allCapped(state, balance))
-      everything = elapsed
-    if (movingDay === null && award(state, balance) > 0)
-      movingDay = elapsed
-  }
-  return { firstPurchase, longestWait, everything, movingDay }
-}
-
-/** A new game left alone for one night. */
-function oneNight(balance: Balance, hours: number) {
-  const { state } = settle(newEconomy(balance), balance, hours * HOUR, 'away')
-  return { laps: state.run.laps, credits: state.run.coins, award: award(state, balance) }
-}
-
-/** Researches the cheapest project it can, until it can afford none. */
-function researchAll(state: EconomyState, balance: Balance): EconomyState {
-  for (;;) {
-    const open = PROJECT_IDS.filter(id => state.research[id] < balance.research[id].cap && projectPrice(state, balance, id) <= state.bank)
-    if (open.length === 0)
-      return state
-    const cheapest = open.reduce<ProjectId>((best, id) => (projectPrice(state, balance, id) < projectPrice(state, balance, best) ? id : best), open[0]!)
-    const result = research(state, balance, cheapest)
-    if (!result.ok)
-      return state
-    state = result.state
-  }
-}
-
-/**
- * A player who opens the game at 08:00, 12:00, 18:00 and 22:00 for three minutes, buys everything while there, and
- * moves house whenever the award is at its most.
- */
-function checkIns(balance: Balance, maxDays: number) {
-  const visits = [8, 12, 18, 22].map(hour => hour * HOUR)
-  const visitLength = 3 * MINUTE
-  let state = newEconomy(balance)
-  let clock = visits[0]!
-  let allResearch: number | null = null
-  let hundred: number | null = null
-  let idleCheckIns = 0
-  let checkInsWithPurchase = 0
-  let total = 0
-  for (let day = 0; day < maxDays; day++) {
-    for (const visit of visits) {
-      const at = day * DAY + visit
-      state = settle(state, balance, at - clock, 'away').state
-      clock = at
-      let spent = 0
-      for (let second = 0; second < visitLength / SECOND; second++) {
-        state = settle(state, balance, SECOND).state
-        const result = buyEverything(state, balance)
-        state = result.state
-        spent += result.bought
+      if (result.turbo && !seen.has('turbo')) {
+        seen.add('turbo')
+        rows.push({ at, what: 'first turbo' })
       }
-      clock += visitLength
-      total++
-      if (spent > 0)
-        checkInsWithPurchase++
-      else
-        idleCheckIns++
-      if (award(state, balance) >= balance.moving.maxAward) {
-        const moved = moveHouse(state, balance, state.moves)
-        if (moved.ok)
-          state = researchAll(moved.state, balance)
+    }
+    const battery = batteryNow(state, BALANCE)
+    if (battery && tapsPerSecond > 0 && battery.leftMs < BALANCE.battery.staysMs - 2000)
+      state = catchBattery(state, BALANCE, battery.serial).state
+    for (const offer of offers(state, BALANCE)) {
+      if (!seen.has(offer.id)) {
+        seen.add(offer.id)
+        rows.push({ at, what: `${offer.id} shown` })
       }
-      if (allResearch === null && PROJECT_IDS.every(id => state.research[id] >= balance.research[id].cap))
-        allResearch = clock
-      if (hundred === null && state.earned >= 100)
-        hundred = clock
+    }
+    // One purchase a step: a finger buys one thing at a time.
+    const next = nextTrack(state, BALANCE)
+    if (next && !seen.has(next.id)) {
+      seen.add(next.id)
+      rows.push({ at, what: `${next.id} shown (${next.price})` })
+    }
+    const built = next ? buildTrack(state, BALANCE, next.id) : null
+    if (next && built?.ok) {
+      const income = creditsPerMs(state, BALANCE) * 1000
+      state = built.state
+      purchases.push(at)
+      tracks[next.id] = at
+      rows.push({ at, what: `BUILD ${next.id}  cars ${state.phase.length}  ${Math.round(income)}/s + tap ${tapValue(state, BALANCE)}` })
+      continue
+    }
+    // Saving for a track that is nearly in reach beats another small level.
+    if (saves && next && state.coins > next.price * 0.6)
+      continue
+    // Someone who never taps has no use for a better tap until a crew taps for them.
+    const useful = tapsPerSecond > 0 || state.track > 0
+    const cheapest = offers(state, BALANCE).filter(offer => offer.affordable && (useful || offer.id !== 'tap')).sort((a, b) => a.price! - b.price!)[0]
+    const bought = cheapest ? buy(state, BALANCE, cheapest.id, cheapest.level) : null
+    if (cheapest && bought?.ok) {
+      state = bought.state
+      purchases.push(at)
+      if (cheapest.id === 'car' || cheapest.level === 0 || BALANCE.milestones.levels.includes(cheapest.level + 1))
+        rows.push({ at, what: `${cheapest.id} ${cheapest.level + 1}` })
     }
   }
-  return { allResearch, hundred, checkInsWithPurchase, total, idleCheckIns, moves: state.moves }
+  return { rows, purchases, tracks, state }
 }
 
-/** A late house with all 20 cars, every research rank and every upgrade: what a minute earns and what the upgrades cost. */
-function lateHouse(balance: Balance) {
-  const state = newEconomy(balance)
-  const full: EconomyState = {
-    ...state,
-    earned: 100,
-    research: { launch: balance.research.launch.cap, draft: balance.research.draft.cap, sponsor_plus: balance.research.sponsor_plus.cap },
-    run: {
-      ...state.run,
-      laps: 0,
-      phase: Array.from({ length: balance.maxField }, () => 0),
-      slotLaps: Array.from({ length: balance.maxField }, () => 0),
-      level: { motor: balance.upgrades.motor.cap, sponsor: balance.upgrades.sponsor.cap, track: balance.upgrades.track.cap },
-    },
+export function longestGap(purchases: readonly number[], untilMs: number): { gap: number, at: number } {
+  let longest = { gap: 0, at: 0 }
+  let last = 0
+  for (const at of [...purchases.filter(each => each < untilMs), untilMs]) {
+    if (at - last > longest.gap)
+      longest = { gap: at - last, at: last }
+    last = at
   }
-  const minute = settle(full, balance, MINUTE).credits
-  let cost = 0
-  for (const id of UPGRADE_IDS) {
-    for (let level = 0; level < balance.upgrades[id].cap; level++)
-      cost += upgradePrice(balance, id, level)
-  }
-  return { minute, cost }
+  return longest
 }
 
-const balance = DEFAULT_BALANCE
-const maxDays = Number(process.argv[2] ?? 30)
-const active = activeHouse(balance)
-const night = oneNight(balance, 8)
-const habit = checkIns(balance, maxDays)
-const late = lateHouse(balance)
+function clock(ms: number) {
+  return `${Math.floor(ms / 60_000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, '0')}`
+}
 
-const rows: [string, string][] = [
-  ['Active player, house 1: first purchase', active.firstPurchase === null ? 'never' : seconds(active.firstPurchase)],
-  ['Active player, house 1: longest wait between purchases', seconds(active.longestWait)],
-  ['Active player, house 1: every upgrade bought', active.everything === null ? 'not within a day' : minutes(active.everything)],
-  ['Active player, house 1: Moving Day', active.movingDay === null ? 'not within a day' : minutes(active.movingDay)],
-  ['One 8-hour night on a new game', `${night.laps.toLocaleString('en-GB')} laps, ${night.credits.toLocaleString('en-GB')} credits, ${night.award} blueprints`],
-  ['Four 3-minute check-ins a day: every research rank', days(habit.allResearch)],
-  ['Four 3-minute check-ins a day: 100 blueprints earned', days(habit.hundred)],
-  [`Four 3-minute check-ins a day: check-ins with nothing to buy, over ${maxDays} days`, `${habit.idleCheckIns} of ${habit.total}`],
-  ['Fully upgraded late house, 20 cars: credits a minute', late.minute.toLocaleString('en-GB')],
-  ['Every upgrade in one house costs', late.cost.toLocaleString('en-GB')],
-]
-
-process.stdout.write(`## Pacing, balance v${balance.version}\n\n| Measured | Result |\n| --- | --- |\n`)
-for (const [label, value] of rows)
-  process.stdout.write(`| ${label} | ${value} |\n`)
+if (process.argv[1]?.endsWith('pacing.ts')) {
+  const minutes = Number(process.argv[2] ?? 15)
+  for (const [name, speed, saves] of [['active', 5, true], ['active, never saves', 5, false], ['relaxed', 2.5, true], ['frantic', 9, true], ['hands off', 0, true]] as const) {
+    const { rows, purchases, tracks, state } = play(speed, minutes, 7, saves)
+    const gap = longestGap(purchases, 600_000)
+    console.log(`\n${name}: ${speed} taps a second`)
+    console.log(`  tracks ${Object.entries(tracks).map(([id, at]) => `${id} ${clock(at)}`).join(', ') || 'none'}; ${purchases.filter(at => at < 600_000).length} purchases in 10 min, longest wait ${Math.round(gap.gap / 1000)} s from ${clock(gap.at)}`)
+    console.log(`  per minute: ${Array.from({ length: minutes }, (_, minute) => purchases.filter(at => Math.floor(at / 60_000) === minute).length).join(' ')}`)
+    console.log(`  at the end: ${JSON.stringify(state.level)} ${Math.round(creditsPerMs(state, BALANCE) * 1000)}/s, tap ${tapValue(state, BALANCE)}, gross ${state.gross}`)
+    if (speed === 5 && saves) {
+      for (const row of rows)
+        console.log(`  ${clock(row.at).padStart(6)}  ${row.what}`)
+    }
+  }
+}

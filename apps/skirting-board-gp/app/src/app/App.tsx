@@ -13,10 +13,11 @@ import { usePrefs } from '@/lib/prefs'
 import { PALETTE } from '@/lib/race'
 import { router } from '@/routes/router'
 
-// Development, tests and the playtest build: a hook for moving time on (`__sbgpPlaytest.advance(ms)`). A live build
-// folds `isMockBuild` to false and drops it, and vite.config.ts fails the build if the name is left.
+// Development, tests and the playtest build: a hook for moving time on (`__sbgpPlaytest.advance(ms)`) and handing over
+// coins (`.grant(coins)`). A live build folds `isMockBuild` to false and drops it, and vite.config.ts fails the build if
+// the name is left.
 if (isMockBuild)
-  Object.assign(globalThis, { __sbgpPlaytest: { advance: (ms: number) => game.advance(ms) } })
+  Object.assign(globalThis, { __sbgpPlaytest: { advance: (ms: number) => game.advance(ms), grant: (coins: number) => game.grant(coins) } })
 
 export function App() {
   const prefs = usePrefs()
@@ -32,7 +33,9 @@ export function App() {
 
   return (
     <ToastProvider>
-      <RouterProvider router={router} />
+      {/* At once, not as a transition: React lets the taps and ticks, many a second, go first, and on a slow phone Settings
+          would not open until the player stopped tapping. */}
+      <RouterProvider router={router} useTransitions={false} />
       <UpdatePrompt />
     </ToastProvider>
   )

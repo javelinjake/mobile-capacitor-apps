@@ -1,58 +1,40 @@
+import type { UpgradeId } from '@ld/skirting-board-gp-core'
 import type { ReactNode } from 'react'
 
 /** Line icons in the blueprint style: stroked in the text colour, square ends. Decorative; the labels name things. */
-function Line({ children }: { children: ReactNode }) {
+function Line({ children, className = 'size-6' }: { children: ReactNode, className?: string }) {
   return (
-    <svg viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true">
+    <svg viewBox="0 0 24 24" className={className} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="square" strokeLinejoin="miter" aria-hidden="true">
       {children}
     </svg>
   )
 }
 
-export function GarageIcon() {
-  return (
-    <Line>
-      <path d="M3 10 12 4l9 6v10H3z" />
-      <path d="M7 20v-6h10v6M8 17h8" />
-    </Line>
-  )
+const UPGRADE_PATHS: Record<UpgradeId, ReactNode> = {
+  motor: <path d="M13 3 5 14h6l-1 7 8-11h-6z" />,
+  tap: (
+    <>
+      <path d="M9 12V5.5a1.5 1.5 0 0 1 3 0V11l5 1.2a2 2 0 0 1 1.5 2.3L17.5 21h-7L6 15l1.5-1.5z" />
+      <path d="M6 5.5a4.5 4.5 0 0 1 9 0" />
+    </>
+  ),
+  car: (
+    <>
+      <path d="M2.5 16v-4l3-1 2.5-4h7l3 4 3.5 1v4z" />
+      <circle cx="7.5" cy="16.5" r="2" />
+      <circle cx="16.5" cy="16.5" r="2" />
+    </>
+  ),
+  sponsor: (
+    <>
+      <path d="M4 10v4h3l9 5V5l-9 5z" />
+      <path d="M19 9.5v5M7 14l1.5 6H11" />
+    </>
+  ),
 }
 
-export function TrackIcon() {
-  return (
-    <Line>
-      <path d="M7 6h10a4 4 0 0 1 0 8h-6a2 2 0 0 0 0 4h8" />
-      <path d="M7 6a4 4 0 0 0 0 8h1" />
-    </Line>
-  )
-}
-
-export function ResearchIcon() {
-  return (
-    <Line>
-      <path d="M9 3h6M10 3v6l-5 10h14l-5-10V3" />
-      <path d="M7.5 14h9" />
-    </Line>
-  )
-}
-
-export function CollectionIcon() {
-  return (
-    <Line>
-      <path d="M6 7h12v13H6z" />
-      <path d="M9 4h12v13" />
-      <path d="M8 15l2-3h4l2 3" />
-    </Line>
-  )
-}
-
-export function MovingIcon() {
-  return (
-    <Line>
-      <path d="M7 4h10v4a5 5 0 0 1-10 0z" />
-      <path d="M7 6H4a3 3 0 0 0 3 4M17 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8l-1-3H9z" />
-    </Line>
-  )
+export function UpgradeIcon({ id }: { id: UpgradeId }) {
+  return <Line className="size-5 shrink-0">{UPGRADE_PATHS[id]}</Line>
 }
 
 export function GearIcon() {
@@ -64,17 +46,18 @@ export function GearIcon() {
   )
 }
 
-export function FlagIcon() {
+export function BatteryIcon() {
   return (
-    <svg viewBox="0 0 20 20" className="size-5" aria-hidden="true">
-      {[0, 1, 2, 3].map(row => [0, 1, 2, 3].map(column => (row + column) % 2 === 0
-        ? <rect key={`${row}-${column}`} x={2 + column * 4} y={2 + row * 4} width="4" height="4" fill="currentColor" />
-        : null))}
+    <svg viewBox="0 0 44 24" className="h-7 w-12" aria-hidden="true">
+      <rect x="1.5" y="2.5" width="36" height="19" fill="var(--color-base-100)" stroke="var(--color-keyline)" strokeWidth="2" />
+      <rect x="38" y="8" width="5" height="8" fill="var(--color-keyline)" />
+      <rect x="5" y="6" width="17" height="12" fill="var(--color-accent)" />
+      <path d="M28 5l-5 8h4l-1 6 6-8h-4z" fill="var(--color-primary)" />
     </svg>
   )
 }
 
-/** The credit coin: a star in a ring, as in the concept. */
+/** The coin: a star in a ring, as in the concept. */
 export function CoinIcon({ className = 'size-5' }: { className?: string }) {
   return (
     <svg viewBox="0 0 20 20" className={className} aria-hidden="true">

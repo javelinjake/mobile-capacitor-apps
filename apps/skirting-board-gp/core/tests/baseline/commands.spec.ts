@@ -1,6 +1,6 @@
-import type { EconomyState } from '../src'
+import type { EconomyState } from '../../src/baseline'
 import { describe, expect, it } from 'vitest'
-import { buy, creditsPerMs, newEconomy, parseBalance, quote, recommend, settle, waitMs } from '../src'
+import { buy, creditsPerMs, newEconomy, parseBalance, quote, recommend, settle, waitMs } from '../../src/baseline'
 import { balance } from './helpers'
 
 function withCoins(state: EconomyState, coins: number, laps = state.run.laps): EconomyState {

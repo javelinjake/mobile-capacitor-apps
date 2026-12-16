@@ -1,6 +1,6 @@
 import type { LayoutId } from '../src'
 import { describe, expect, it } from 'vitest'
-import { buildRoute, DEFAULT_BALANCE, floorsFor, HOUSE, inspectRoute, layoutFor, LAYOUTS, pointAt, TRACK } from '../src'
+import { buildRoute, DEFAULT_BALANCE, floorsFor, HOUSE, inspectRoute, LAYOUT_IDS, LAYOUTS, pointAt, TRACK } from '../src'
 
 describe('track', () => {
   for (const id of Object.keys(LAYOUTS) as LayoutId[]) {
@@ -10,13 +10,14 @@ describe('track', () => {
     })
   }
 
-  it('raises only the flyover and hallway, at bridge height over the crossing', () => {
+  it('raises every circuit but the first, at bridge height over the crossing', () => {
     const heights = (id: LayoutId) => {
       const route = buildRoute(LAYOUTS[id])
       return Math.max(...Array.from({ length: 1000 }, (_, index) => pointAt(route, index * route.length / 1000).y))
     }
     expect(heights('bedroom')).toBe(0)
     expect(heights('flyover')).toBeCloseTo(0.14)
+    expect(heights('desk')).toBeCloseTo(0.14)
     expect(heights('hallway')).toBeCloseTo(0.14)
   })
 
@@ -26,9 +27,10 @@ describe('track', () => {
     expect(pointAt(route, -0.5)).toEqual(pointAt(route, route.length - 0.5))
   })
 
-  it('opens the flyover and the hallway at their gates and keeps the hallway after', () => {
-    const gates = DEFAULT_BALANCE.gates
-    expect([0, 1, 2, 3, 4, 10].map(stage => layoutFor(stage, gates))).toEqual(['bedroom', 'bedroom', 'flyover', 'hallway', 'hallway', 'hallway'])
+  it('has a circuit for every track in the balance, each longer than the last', () => {
+    expect(DEFAULT_BALANCE.tracks.map(track => track.id)).toEqual(LAYOUT_IDS)
+    const lengths = LAYOUT_IDS.map(id => buildRoute(LAYOUTS[id]).length)
+    expect([...lengths].sort((x, y) => x - y)).toEqual(lengths)
   })
 
   it('catches a route that breaks the rules', () => {

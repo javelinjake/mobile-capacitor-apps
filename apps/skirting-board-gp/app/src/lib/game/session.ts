@@ -1,12 +1,12 @@
 import type { IdleClocks, IdlePayMode, IdleSession } from '@ld/game'
 import type { SnapshotStatus, SnapshotStore } from '@ld/offline'
-import type { Balance, BuyResult, EconomyState, GameSave, Quantity, ReturnSummary, UpgradeId } from '@ld/skirting-board-gp-core'
+import type { Balance, BuyResult, CatchResult, EconomyState, GameSave, ReturnSummary, TapResult, UpgradeId } from '@ld/skirting-board-gp-core'
 import { createIdleSession } from '@ld/game'
-import { buy, carRate, newSave, settle } from '@ld/skirting-board-gp-core'
+import { buildTrack, buy, carRate, catchBattery, earn, newSave, settle, tap } from '@ld/skirting-board-gp-core'
 
 export type GameStatus = 'loading' | 'ready' | 'future' | 'corrupt'
 
-/** A payout seen while watching, for the "+3" that rises from the wallet. */
+/** Laps paid while watching, for the coins that rise from the finish line. */
 export interface Payout {
   credits: number
   /** Counts up with every payout, so the same amount twice still shows twice. */
@@ -17,14 +17,12 @@ export interface Payout {
 export interface GameView {
   status: GameStatus
   save: GameSave
-  /** Each car's work a millisecond, by slot. */
+  /** Each car's work a millisecond, by slot, without turbo. */
   rates: number[]
   /** Steady-clock time the economy was last settled, so the race can carry the cars on smoothly between ticks. */
   settledAt: number
   saveStatus: SnapshotStatus
   payout: Payout | null
-  /** Whether the last room or car added was earned while watching (reveal it) or while away (cut to it). */
-  gateWhileWatching: boolean
   /** The newest save could not be read and an older one was loaded. */
   fellBack: boolean
 }
@@ -41,19 +39,19 @@ const TICK_MS = 250
 const SAVE_EVERY_MS = 5000
 
 function emptySummary(): ReturnSummary {
-  return { awayMs: 0, laps: 0, credits: 0, gates: [] }
+  return { awayMs: 0, laps: 0, credits: 0 }
 }
 
 function mergeSummary(earlier: ReturnSummary | null, later: ReturnSummary): ReturnSummary {
   if (!earlier)
     return later
-  return { awayMs: earlier.awayMs + later.awayMs, laps: earlier.laps + later.laps, credits: earlier.credits + later.credits, gates: [...earlier.gates, ...later.gates] }
+  return { awayMs: earlier.awayMs + later.awayMs, laps: earlier.laps + later.laps, credits: earlier.credits + later.credits }
 }
 
 /**
  * The running game on this device: one save, one idle clock. Time is paid by the rules in `core`, in small steps
- * while the game is open and once on return. Saved every few seconds, and at once after a purchase, a new room, time
- * away, or going to the background. Nothing here decides an outcome; it only asks the rules.
+ * while the game is open and once on return. Saved every few seconds, and at once after a purchase, time away, or going
+ * to the background. Nothing here decides an outcome; it only asks the rules.
  */
 export class GameSession {
   private readonly balance: Balance
@@ -79,7 +77,7 @@ export class GameSession {
     this.save = newSave(this.balance, this.clocks.wall())
     this.economy = this.save.economy
     this.idle = createIdleSession({ clocks: this.clocks, awayCapMs: this.balance.awayCapMs, pay: (ms, mode) => this.pay(ms, mode) })
-    this.view = this.makeView('loading', { fellBack: false, payout: null, gateWhileWatching: false })
+    this.view = this.makeView('loading', { fellBack: false, payout: null })
     this.store.subscribe(() => this.publish({}))
   }
 
@@ -92,7 +90,6 @@ export class GameSession {
 
   getView = () => this.view
 
-  /** Loads the save (or starts a new game), pays the time since it was saved, and starts the clock. */
   /** Loads the save and starts the clock. Safe to call more than once: later calls wait for the first. */
   boot(): Promise<void> {
     this.booting ??= this.load()
@@ -109,7 +106,8 @@ export class GameSession {
       this.publish({ status: 'corrupt' })
       return
     }
-    const fresh = loaded.kind === 'empty'
+    // 0 is a save converted from the first playtest build, whose rules are gone: a new game, starting now.
+    const fresh = loaded.kind === 'empty' || loaded.value.settledUtcMs === 0
     this.save = fresh ? newSave(this.balance, this.clocks.wall()) : loaded.value
     this.economy = this.save.economy
     this.publish({ status: 'ready', fellBack: loaded.kind === 'loaded' && loaded.fellBack })
@@ -137,10 +135,42 @@ export class GameSession {
     await this.persist()
   }
 
-  /** Buys upgrade levels: time so far is paid at the old rate first. `expect` is the quote the player was shown. */
-  purchase(id: UpgradeId, quantity: Quantity, expect?: { fromLevel: number, total: number }): BuyResult {
+  /** One tap on the race, paid at once. Null while the game is not running. */
+  tap(): TapResult | null {
+    if (this.view.status !== 'ready' || !this.idle.running())
+      return null
     this.idle.tick()
-    const result = buy(this.economy, this.balance, { id, quantity, expect })
+    const result = tap(this.economy, this.balance)
+    this.economy = result.state
+    this.publish({})
+    return result
+  }
+
+  /** Buys one level: time so far is paid at the old rate first. `fromLevel` is the level the player was shown. */
+  purchase(id: UpgradeId, fromLevel: number): BuyResult {
+    this.idle.tick()
+    return this.spend(buy(this.economy, this.balance, id, fromLevel))
+  }
+
+  /** Builds the circuit the player was shown. */
+  build(id: string): BuyResult {
+    this.idle.tick()
+    return this.spend(buildTrack(this.economy, this.balance, id))
+  }
+
+  /** Catches the loose battery the player was shown. */
+  catchBattery(serial: number): CatchResult {
+    this.idle.tick()
+    const result = catchBattery(this.economy, this.balance, serial)
+    if (result.ok) {
+      this.economy = result.state
+      this.publish({})
+      void this.persist()
+    }
+    return result
+  }
+
+  private spend(result: BuyResult): BuyResult {
     if (result.ok) {
       this.economy = result.state
       this.publish({})
@@ -157,11 +187,9 @@ export class GameSession {
     void this.persist()
   }
 
-  /** Remembers that a one-off caption has been shown. */
-  markSeen(id: string) {
-    if (this.save.seen.includes(id))
-      return
-    this.save = { ...this.save, seen: [...this.save.seen, id] }
+  /** Playtest builds only: hands over coins, to reach a circuit without earning it. */
+  grant(credits: number) {
+    this.economy = earn(this.economy, credits)
     this.publish({})
     void this.persist()
   }
@@ -201,25 +229,14 @@ export class GameSession {
   }
 
   private pay(ms: number, mode: IdlePayMode) {
-    const result = settle(this.economy, this.balance, ms, mode)
-    if (result.state === this.economy)
-      return
+    const result = settle(this.economy, this.balance, ms)
     this.economy = result.state
-    const gates = result.events.map(event => event.id)
     if (mode === 'away' && this.away) {
       this.away.awayMs += ms
       this.away.laps += result.laps
       this.away.credits += result.credits
-      this.away.gates.push(...gates)
     }
-    const patch: Partial<GameView> = {}
-    if (mode === 'foreground' && result.credits > 0)
-      patch.payout = { credits: result.credits, serial: ++this.serial }
-    if (gates.length > 0)
-      patch.gateWhileWatching = mode === 'foreground'
-    this.publish(patch)
-    if (gates.length > 0)
-      void this.persist()
+    this.publish(mode === 'foreground' && result.laps > 0 ? { payout: { credits: result.credits, serial: ++this.serial } } : {})
   }
 
   /** Runs a catch-up, and keeps a summary of it for the player when it was long enough to be worth one. */
@@ -260,12 +277,12 @@ export class GameSession {
     await this.store.save(this.save)
   }
 
-  private makeView(status: GameStatus, extra: Pick<GameView, 'fellBack' | 'payout' | 'gateWhileWatching'>): GameView {
+  private makeView(status: GameStatus, extra: Pick<GameView, 'fellBack' | 'payout'>): GameView {
     const save = this.save.economy === this.economy ? this.save : { ...this.save, economy: this.economy }
     return {
       status,
       save,
-      rates: this.economy.run.phase.map((_, slot) => carRate(this.economy, this.balance, slot)),
+      rates: this.economy.phase.map((_, slot) => carRate(this.economy, this.balance, slot)),
       settledAt: this.clocks.steady(),
       saveStatus: this.store.status(),
       ...extra,
@@ -277,7 +294,6 @@ export class GameSession {
     const next = this.makeView(patch.status ?? previous.status, {
       fellBack: patch.fellBack ?? previous.fellBack,
       payout: patch.payout === undefined ? previous.payout : patch.payout,
-      gateWhileWatching: patch.gateWhileWatching ?? previous.gateWhileWatching,
     })
     // The race carries cars on from the last settlement; a view that settled nothing keeps its time.
     if (next.save.economy === previous.save.economy)

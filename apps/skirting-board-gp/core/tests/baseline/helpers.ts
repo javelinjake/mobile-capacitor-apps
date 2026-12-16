@@ -1,5 +1,5 @@
-import type { BuyCommand, EconomyState, Quantity, SettleMode, UpgradeId } from '../src'
-import { buy, DEFAULT_BALANCE, newEconomy, settle } from '../src'
+import type { BuyCommand, EconomyState, Quantity, SettleMode, UpgradeId } from '../../src/baseline'
+import { buy, DEFAULT_BALANCE, newEconomy, settle } from '../../src/baseline'
 
 export const balance = DEFAULT_BALANCE
 

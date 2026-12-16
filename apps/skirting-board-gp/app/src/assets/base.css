@@ -111,12 +111,80 @@
     border: 2px solid var(--color-keyline);
   }
 
-  /* A payout rising from the wallet for 600 ms; with reduced effects it only fades. */
-  .sb-float {
-    animation: sb-float 600ms ease-out forwards;
+  /* Coins rising from a tap, a lap or a battery. Moved by src/lib/floaters.ts. */
+  .sb-floater {
+    position: absolute;
+    top: 0;
+    left: 0;
+    font-family: var(--font-mono);
+    font-weight: 600;
+    font-size: 1.375rem;
+    line-height: 1;
+    color: var(--color-base-content);
+    text-shadow: 0 0 4px var(--color-base-100), 0 2px 0 var(--color-base-100);
+    will-change: transform, opacity;
   }
-  .reduce-effects .sb-float {
-    animation-name: sb-fade;
+  .sb-floater[data-kind="lucky"] {
+    font-size: 2.25rem;
+    color: var(--color-primary);
+  }
+  .sb-floater[data-kind="lap"] {
+    font-size: 1rem;
+    color: var(--color-secondary);
+  }
+  .sb-floater[data-kind="bonus"] {
+    font-size: 2.5rem;
+    color: var(--color-accent);
+  }
+
+  /* Something newly within reach. */
+  .sb-unlock {
+    animation: ld-pop 350ms ease-out;
+  }
+
+  /* The next track, affordable: a slow glow. */
+  .sb-ready {
+    animation: sb-glow 1.2s ease-in-out infinite alternate;
+  }
+
+  /* A press on something not affordable yet. */
+  .sb-refused {
+    animation: sb-shake 260ms ease-out;
+  }
+
+  .sb-celebrate {
+    animation: sb-celebrate 1.9s ease-out forwards;
+  }
+
+  /* The edges of the race while the turbo runs. */
+  .sb-boost {
+    box-shadow: inset 0 0 44px 2px color-mix(in oklab, var(--color-accent) 60%, transparent);
+    animation: ld-fade-in 180ms ease-out;
+  }
+
+  .sb-fill {
+    transition: width 90ms ease-out, clip-path 90ms ease-out;
+  }
+  /* The game settles four times a second; the bar runs down smoothly between. */
+  .sb-drain {
+    transition: width 250ms linear, clip-path 250ms linear;
+  }
+
+  /* Where to tap, until the first tap. */
+  .sb-here {
+    position: absolute;
+    left: 50%;
+    width: 5.5rem;
+    height: 5.5rem;
+    margin: -2.75rem 0 0 -2.75rem;
+    border: 3px solid var(--color-primary);
+    border-radius: 9999px;
+    animation: sb-here 1.1s ease-out infinite;
+  }
+
+  /* A loose battery crossing the race, right to left, off both edges. */
+  .sb-roll {
+    animation: sb-roll linear both;
   }
 
   /* The primary action's clipped corners (8 dp). */
@@ -125,24 +193,45 @@
   }
 }
 
-@keyframes sb-float {
-  from {
-    opacity: 1;
-    transform: translateY(0);
-  }
-  to {
-    opacity: 0;
-    transform: translateY(-18px);
-  }
+@keyframes sb-glow {
+  from { filter: brightness(1); }
+  to { filter: brightness(0.86); }
 }
 
-@keyframes sb-fade {
-  from {
-    opacity: 1;
-  }
-  to {
-    opacity: 0;
-  }
+@keyframes sb-shake {
+  0%, 100% { transform: none; }
+  25% { transform: translateX(-4px); }
+  50% { transform: translateX(4px); }
+  75% { transform: translateX(-2px); }
+}
+
+@keyframes sb-celebrate {
+  0% { opacity: 0; transform: scale(0.7); }
+  12% { opacity: 1; transform: scale(1.08); }
+  20%, 80% { opacity: 1; transform: none; }
+  100% { opacity: 0; transform: translateY(-10px); }
+}
+
+@keyframes sb-here {
+  from { opacity: 1; transform: scale(0.4); }
+  to { opacity: 0; transform: scale(1.25); }
+}
+
+@keyframes sb-roll {
+  from { transform: translateX(100%); }
+  to { transform: translateX(-4rem); }
+}
+
+/* Still, not gone: these show their resting state. */
+.reduce-effects :is(.sb-unlock, .sb-ready, .sb-refused, .sb-boost, .sb-here) {
+  animation: none;
+}
+.reduce-effects .sb-celebrate {
+  animation-name: sb-hold;
+}
+@keyframes sb-hold {
+  0%, 85% { opacity: 1; }
+  100% { opacity: 0; }
 }
 
 /* Painted from index.html before any JavaScript runs. React replaces it on mount. */

@@ -9,10 +9,11 @@ export type QualitySetting = 'auto' | Exclude<QualityTier, 'smooth'>
 export interface DevicePrefs {
   quality: QualitySetting
   motion: EffectsSetting
+  sound: boolean
 }
 
 const KEY = 'sbgp-prefs'
-const DEFAULTS: DevicePrefs = { quality: 'auto', motion: 'auto' }
+const DEFAULTS: DevicePrefs = { quality: 'auto', motion: 'auto', sound: true }
 const listeners = new Set<() => void>()
 
 function read(): DevicePrefs {
@@ -21,6 +22,7 @@ function read(): DevicePrefs {
     return {
       quality: (['auto', 'still', 'eco', 'standard'] as const).includes(parsed.quality as QualitySetting) ? parsed.quality! : DEFAULTS.quality,
       motion: (['auto', 'on', 'off'] as const).includes(parsed.motion as EffectsSetting) ? parsed.motion! : DEFAULTS.motion,
+      sound: typeof parsed.sound === 'boolean' ? parsed.sound : DEFAULTS.sound,
     }
   }
   catch {
@@ -47,6 +49,10 @@ function subscribe(listener: () => void) {
   return () => {
     listeners.delete(listener)
   }
+}
+
+export function getPrefs(): DevicePrefs {
+  return current
 }
 
 export function usePrefs(): DevicePrefs {

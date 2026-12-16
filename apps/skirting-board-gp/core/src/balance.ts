@@ -1,26 +1,16 @@
 import { z } from 'zod'
 
 /**
- * Every number the economy runs on. The defaults are the supplied v1 balance (`balance.json` in the handoff), written
- * out with names; the pure functions read only this, so a rebalance is a change here and in the tests, never in code.
+ * Every number the economy runs on. The pure functions read only this, so a rebalance is a change here and in the
+ * tests, never in code. `pnpm --filter @ld/skirting-board-gp-core pacing` plays it and prints the first fifteen minutes.
  */
-export type UpgradeId = 'motor' | 'sponsor' | 'track'
-export type ProjectId = 'launch' | 'draft' | 'sponsor_plus'
+export type UpgradeId = 'motor' | 'tap' | 'car' | 'sponsor'
 
-export const UPGRADE_IDS: readonly UpgradeId[] = ['motor', 'sponsor', 'track']
-export const PROJECT_IDS: readonly ProjectId[] = ['launch', 'draft', 'sponsor_plus']
+/** In the order they appear on screen, which is also the order they are first shown in. */
+export const UPGRADE_IDS: readonly UpgradeId[] = ['motor', 'tap', 'car', 'sponsor']
 
 const count = z.number().int().nonnegative()
 const positive = z.number().int().positive()
-
-const gateSchema = z.object({
-  /** Team laps this run to reach it, before the house multiplier. */
-  laps: count,
-  /** The field size it brings. Later gates never remove a car. */
-  field: positive,
-  /** The room or module it opens: `bedroom`, `flyover`, `hallway`, ... The last gate is Moving Day. */
-  id: z.string().min(1),
-})
 
 const upgradeSchema = z.object({
   /** Price of the first level. */
@@ -28,14 +18,23 @@ const upgradeSchema = z.object({
   /** Each level's price is the last one × this / 100, rounded half up. */
   growthPercent: z.number().int().min(100),
   cap: positive,
-  /** Team laps this run before it can be bought. */
-  unlockLaps: count,
+  /** Coins earned this run before it is shown at all: nothing is offered long before it can be bought. */
+  shownAt: count,
 })
 
-const projectSchema = z.object({
-  /** A rank costs `base` + the current rank, in blueprints. */
-  base: positive,
-  cap: positive,
+/** The circuits this build draws, in the order they are built. Each has a route in `track/house.ts`. */
+export const LAYOUT_IDS = ['bedroom', 'flyover', 'desk', 'hallway'] as const
+export type LayoutId = typeof LAYOUT_IDS[number]
+
+const trackSchema = z.object({
+  id: z.enum(LAYOUT_IDS),
+  price: count,
+  /** The most cars it holds. */
+  cars: positive,
+  /** Laps and taps are multiplied by this. */
+  pay: positive,
+  /** Taps a second the crew does for the player once it is built, open or away. Nobody has to keep tapping. */
+  crewTaps: count,
 })
 
 export const balanceSchema = z.object({
@@ -44,116 +43,78 @@ export const balanceSchema = z.object({
   lapWork: positive,
   /** The most time away that is paid on return. */
   awayCapMs: positive,
-  /** The most foreground time one settlement accepts (a guard, not a rule a player meets). */
-  foregroundCapMs: positive,
-  /** Work a new car waits in the pit lane, per slot number, so a group does not leave as one. */
-  pitStagger: positive,
-  maxField: positive,
+  maxCars: positive,
   pace: z.object({
-    /** Rate multiplier for even slots (sprinters) and odd slots (cruisers). */
+    /** Rate multiplier for even slots (sprinters, one lane) and odd slots (cruisers, the other). */
     sprinter: positive,
     cruiser: positive,
-    /** Pace points before upgrades; motor and slipstream research add to it. */
+    /** Pace points with no motor, and what each motor level adds. */
     basePoints: positive,
     motorPoints: count,
-    draftPoints: count,
   }),
   pay: z.object({
-    /** Credits a lap before the track and blueprint factors: base + sponsor levels + partner ranks. */
-    baseCredits: positive,
-    sponsorCredits: count,
-    partnerCredits: count,
-    /** The track factor in tenths: base, plus this per track level. */
-    trackTenths: positive,
-    trackTenthsPerLevel: count,
-    /** The blueprint factor in tenths: base, plus this per blueprint ever earned, up to `blueprintCap` blueprints. */
-    blueprintTenths: positive,
-    blueprintTenthsEach: count,
-    blueprintCap: count,
-    /** A flat bonus a lap once the player has moved house. */
-    movedFlat: count,
+    /** Coins a lap, before the multiplier: base + sponsor levels. */
+    lap: positive,
+    lapPerSponsor: count,
+    /** Coins a tap, before the multiplier: base + tap levels. */
+    tap: positive,
+    tapPerLevel: count,
   }),
-  gates: z.array(gateSchema).min(2),
-  upgrades: z.object({ motor: upgradeSchema, sponsor: upgradeSchema, track: upgradeSchema }),
-  research: z.object({ launch: projectSchema, draft: projectSchema, sponsor_plus: projectSchema }),
-  moving: z.object({
-    /** The most blueprints one move pays. n blueprints need n² × the Moving Day gate. */
-    maxAward: positive,
-    /** Later gates are multiplied by the house number, up to this. */
-    houseMultiplierCap: positive,
-    /** Gates at or below this many laps never scale with the house. */
-    fixedGateLaps: count,
-    /** The most cars a house can start with from moves and Launch bays. */
-    startFieldCap: positive,
-    /** The gate whose laps show Moving Day as a preview, well before a move pays. */
-    previewGate: z.string(),
-  }),
+  /** One tap in `oneIn` is lucky and pays `times` as much. */
+  lucky: z.object({ oneIn: positive, times: positive }),
+  /** Taps fill it; full, every car runs `speed` times as fast for `ms`. Taps during it pay but do not charge it. */
+  turbo: z.object({ taps: positive, ms: positive, speed: positive }),
+  /** A loose battery rolls in now and then: tap it for `seconds` of laps plus `taps` taps. */
+  battery: z.object({ firstAtMs: positive, minGapMs: positive, maxGapMs: positive, staysMs: positive, seconds: count, taps: count }),
+  /** Reaching one of these levels in one of `upgrades` doubles what that upgrade gives. */
+  milestones: z.object({ levels: z.array(positive).min(1), upgrades: z.array(z.enum(['motor', 'tap', 'car', 'sponsor'])) }),
+  upgrades: z.object({ motor: upgradeSchema, tap: upgradeSchema, car: upgradeSchema, sponsor: upgradeSchema }),
+  /** The circuits, in the order they are built. The first is free. */
+  tracks: z.array(trackSchema).min(1),
+  /** Coins earned this run before the next track is first shown. */
+  tracksShownAt: count,
 }).superRefine((balance, context) => {
-  const { gates } = balance
-  if (gates[0]!.laps !== 0)
-    context.addIssue({ code: 'custom', message: 'The first gate is at 0 laps.', path: ['gates', 0, 'laps'] })
-  gates.forEach((gate, index) => {
-    if (gate.field > balance.maxField)
-      context.addIssue({ code: 'custom', message: `A gate cannot bring more than ${balance.maxField} cars.`, path: ['gates', index, 'field'] })
-    const before = gates[index - 1]
-    if (before && (gate.laps <= before.laps || gate.field < before.field))
-      context.addIssue({ code: 'custom', message: 'Gates go up in laps, and never take a car away.', path: ['gates', index] })
+  balance.tracks.forEach((track, index) => {
+    const before = balance.tracks[index - 1]
+    if (track.cars > balance.maxCars || (before && track.cars < before.cars))
+      context.addIssue({ code: 'custom', message: 'A new track never holds fewer cars, nor more than the most.', path: ['tracks', index, 'cars'] })
+    if (before ? track.price <= before.price : track.price !== 0)
+      context.addIssue({ code: 'custom', message: 'The first track is free and each one costs more than the last.', path: ['tracks', index, 'price'] })
   })
-  if (!gates.some(gate => gate.id === balance.moving.previewGate))
-    context.addIssue({ code: 'custom', message: 'The Moving Day preview opens at one of the gates.', path: ['moving', 'previewGate'] })
-  if (balance.moving.startFieldCap > balance.maxField)
-    context.addIssue({ code: 'custom', message: 'The starting field cannot be larger than the most cars.', path: ['moving', 'startFieldCap'] })
+  if (balance.battery.maxGapMs < balance.battery.minGapMs)
+    context.addIssue({ code: 'custom', message: 'The longest gap is at least the shortest.', path: ['battery', 'maxGapMs'] })
 })
 
 export type Balance = z.infer<typeof balanceSchema>
+export type TrackStep = Balance['tracks'][number]
 
 /** Validates balance data before use: the economy accepts only a parsed balance. */
 export function parseBalance(raw: unknown): Balance {
   return balanceSchema.parse(raw)
 }
 
-/** The supplied v1 balance. Changing a number here changes every test that pins it: update both. */
 export const DEFAULT_BALANCE: Balance = parseBalance({
-  version: 1,
+  version: 2,
   lapWork: 3_600_000,
   awayCapMs: 86_400_000,
-  foregroundCapMs: 604_800_000,
-  pitStagger: 170_000,
-  maxField: 20,
-  pace: { sprinter: 3, cruiser: 2, basePoints: 100, motorPoints: 5, draftPoints: 10 },
-  pay: {
-    baseCredits: 3,
-    sponsorCredits: 1,
-    partnerCredits: 2,
-    trackTenths: 10,
-    trackTenthsPerLevel: 4,
-    blueprintTenths: 10,
-    blueprintTenthsEach: 1,
-    blueprintCap: 100,
-    movedFlat: 1,
-  },
-  gates: [
-    { laps: 0, field: 1, id: 'bedroom' },
-    { laps: 2, field: 2, id: 'duel' },
-    { laps: 10, field: 4, id: 'flyover' },
-    { laps: 50, field: 6, id: 'hallway' },
-    { laps: 100, field: 8, id: 'study' },
-    { laps: 200, field: 10, id: 'lounge' },
-    { laps: 350, field: 14, id: 'kitchen' },
-    { laps: 500, field: 16, id: 'stairs' },
-    { laps: 750, field: 18, id: 'garage' },
-    { laps: 1000, field: 20, id: 'garden' },
-    { laps: 1500, field: 20, id: 'moving_day' },
-  ],
+  maxCars: 20,
+  pace: { sprinter: 3, cruiser: 2, basePoints: 150, motorPoints: 9 },
+  pay: { lap: 10, lapPerSponsor: 4, tap: 1, tapPerLevel: 1 },
+  lucky: { oneIn: 20, times: 10 },
+  turbo: { taps: 40, ms: 8000, speed: 3 },
+  battery: { firstAtMs: 70_000, minGapMs: 45_000, maxGapMs: 75_000, staysMs: 12_000, seconds: 20, taps: 30 },
+  milestones: { levels: [10, 25, 40, 60, 80], upgrades: ['tap', 'sponsor'] },
   upgrades: {
-    motor: { base: 6, growthPercent: 145, cap: 20, unlockLaps: 0 },
-    sponsor: { base: 12, growthPercent: 150, cap: 20, unlockLaps: 2 },
-    track: { base: 45, growthPercent: 165, cap: 12, unlockLaps: 10 },
+    motor: { base: 15, growthPercent: 142, cap: 40, shownAt: 5 },
+    tap: { base: 20, growthPercent: 140, cap: 80, shownAt: 15 },
+    car: { base: 100, growthPercent: 250, cap: 19, shownAt: 60 },
+    sponsor: { base: 150, growthPercent: 142, cap: 80, shownAt: 150 },
   },
-  research: {
-    launch: { base: 1, cap: 3 },
-    draft: { base: 2, cap: 4 },
-    sponsor_plus: { base: 1, cap: 5 },
-  },
-  moving: { maxAward: 5, houseMultiplierCap: 10, fixedGateLaps: 10, startFieldCap: 5, previewGate: 'stairs' },
+  tracks: [
+    { id: 'bedroom', price: 0, cars: 3, pay: 1, crewTaps: 0 },
+    { id: 'flyover', price: 2000, cars: 6, pay: 2, crewTaps: 1 },
+    { id: 'desk', price: 36_000, cars: 10, pay: 4, crewTaps: 2 },
+    { id: 'hallway', price: 260_000, cars: 16, pay: 8, crewTaps: 3 },
+  ],
+  tracksShownAt: 700,
 })
