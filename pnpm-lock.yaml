@@ -1392,6 +1392,9 @@ importers:
       '@ld/utils':
         specifier: workspace:*
         version: link:../../../packages/utils
+      zod:
+        specifier: 'catalog:'
+        version: 4.6.7
     devDependencies:
       '@ld/config-eslint':
         specifier: workspace:*

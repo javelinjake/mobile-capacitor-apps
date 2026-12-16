@@ -11,10 +11,12 @@
     "lint": "eslint .",
     "ts": "tsc --noEmit -p tsconfig.json",
     "test:unit": "vitest run",
-    "architecture:check": "bash ../../../tooling/architecture-check/architecture-check.sh ."
+    "architecture:check": "bash ../../../tooling/architecture-check/architecture-check.sh .",
+    "pacing": "tsx scripts/pacing.ts"
   },
   "dependencies": {
-    "@ld/utils": "workspace:*"
+    "@ld/utils": "workspace:*",
+    "zod": "catalog:"
   },
   "devDependencies": {
     "@ld/config-eslint": "workspace:*",

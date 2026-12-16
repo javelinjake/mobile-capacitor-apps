@@ -9,8 +9,9 @@ Priority: 2
 
 The supplied numbers run out. Measured with the same rules ([first playable](2026-12-16-first-playable.md)): every
 upgrade in a house is bought in about 17 minutes of play, one night away earns the most blueprints a move can pay (5),
-and all research is finished in about five days of check-ins. After that, credits pile up with nothing to buy (210,600 a
-minute in a late house, against 133,820 for every upgrade there is). The owner also wants something to do with a tap
+and all research is finished in six days of check-ins. After that, credits pile up with nothing to buy (421,200 a
+minute in a late house, against 133,820 for every upgrade there is), and 95 of a player's first 120 check-ins find
+nothing to buy. The owner also wants something to do with a tap
 while watching, without turning it into a clicker.
 
 ## What is there today

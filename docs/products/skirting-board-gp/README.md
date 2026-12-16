@@ -29,6 +29,6 @@ How the documents here work: [product documents](../README.md).
 
 | Document | Date | Summary |
 | --- | --- | --- |
-| [Skirting Board GP](reference/SPEC.md) |  | The supplied v2.0 product, design and engineering specification (16 December 2026), kept as written. |
+| [Skirting Board GP: the supplied specification](reference/SPEC.md) |  | The supplied v2.0 product, design and engineering specification (16 December 2026), kept as written. |
 
 <!-- /docs:index -->

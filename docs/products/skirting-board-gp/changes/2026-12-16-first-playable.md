@@ -22,14 +22,15 @@ a tested economy (`economy.ts`, `balance.json`, `tests/check.mjs`, with a Godot 
 
 ## The supplied numbers, measured
 
-The supplied tests pass. Run forward over weeks (the same rules, in memory):
+The supplied tests pass, and the port in `core` reproduces every figure in them. Run forward over weeks with
+`pnpm --filter @ld/skirting-board-gp-core pacing` (each habit is described in `core/scripts/pacing.ts`):
 
 | Measured | Result |
 | --- | --- |
-| Active player, house 1 | Every upgrade bought in 17.5 minutes; Moving Day at 18 |
-| One 8-hour night on a new game | The maximum 5 blueprints, and nearly every upgrade affordable |
-| Four 3-minute check-ins a day | All research finished around day 5; the bonus cap reached in 18 to 24 days |
-| Fully upgraded late house | Earns 210,600 credits a minute; every upgrade in a house costs 133,820 in total |
+| Active player, house 1 | First purchase at 24 s, never more than 78 s between purchases; Moving Day at 17.2 minutes, every upgrade bought at 17.5 |
+| One 8-hour night on a new game | 39,128 laps and 117,384 credits: the maximum 5 blueprints, and most upgrades affordable |
+| Four 3-minute check-ins a day | Every research rank by day 6; 100 blueprints (the bonus cap) by day 25; 95 of the first 120 check-ins have nothing to buy |
+| Fully upgraded late house, 20 cars | Earns 421,200 credits a minute; every upgrade in a house costs 133,820 in total |
 
 The first 20 minutes work. After about a week credits buy nothing, which the next change fixes.
 
@@ -44,7 +45,9 @@ The spec was written without seeing this repo and says so. Where they differ, th
 | Share code only after a second game | Saving, time away, the docked sheet, short numbers and the render loop are shared now. Lap rules stay in this game | More idle games are coming. The rules are what is most likely to change in the rebalance |
 | A cloud service on Node and Directus | `@ld/backend`, when cloud saves are built | It is the repo's backend |
 | Its own debug switch | `VITE_DATA_MODE=mock` is the playtest build, `live` the store build (`noApi: true`) | Keeps the existing check that fails a store build holding playtest tools |
-| Toy 0.075 m long, track 0.116 m wide, bends of 0.16 m | Toys and track drawn larger against the room (see the route in `core/src/track`) | At the spec's sizes a car is about 5 dp long on a 360 dp phone with the room in view; the concept shows about 23 dp |
+| Toy 0.075 m long, track 0.116 m wide, bends of 0.16 m | A car 0.24 m long, road 0.34 m wide, bends no tighter than 0.35 m, in a 3.6 × 3.4 m bedroom (`core/src/track/house.ts`) | At the spec's sizes a car is about 5 dp long on a 360 dp phone with the room in view; the concept shows about 23 dp |
+| Routes as authored curves | Routes as waypoints joined by arc–straight–arc toy-track pieces, checked every centimetre for closure, bend radius, slope, bridge clearance, walls, furniture and cars touching a rail | Bend radii and lap length are exact, and a test fails before a car drives through a bed leg |
+| Save envelope in snake_case, with timing and lifetime beside the economy, and profile, checkpoint and cloud revision ids | camelCase; per-car laps and lifetime inside the economy; ids and cloud revision come with cloud saves; sequence and checksum belong to the shared snapshot store | One shape for the pure rules. Every validation rule in the spec is kept |
 | A three.js stage host in a new `@ld/game/stage` entry | `createRenderLoop` and the quality tiers in `@ld/game`, renderer-agnostic | The shared package needs no three.js dependency |
 
 There is no server, so time away uses the phone's clock: at most 24 hours paid, never negative, no stretch paid twice.

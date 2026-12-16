@@ -1,5 +1,13 @@
 /**
- * Skirting Board GP game rules. Pure TypeScript: no React, Capacitor or Payload, and no Math.random or Date.now().
- * The app uses it for previews and the api for outcomes, so the numbers always match.
+ * Skirting Board GP game rules. Pure TypeScript: no React or Capacitor, and no Math.random or Date.now(). There is no
+ * server yet, so the app runs these for outcomes as well as previews; a later cloud save checks them on the server.
  */
+export * from './balance'
+export * from './moving'
+export * from './save'
+export * from './settle'
+export * from './state'
+export * from './track'
+export * from './upgrades'
+
 export const GAME_ID = 'skirting-board-gp'
