@@ -32,6 +32,9 @@ export default createViteConfig({
         backgroundColor: appMeta.backgroundColor,
         devEnabled: process.env.VITE_PWA_DEV === 'true',
         orientation: appMeta.orientation,
+        // three.js is one chunk of about 580 kB, close to the 600 kB default. It must be precached or the race would not
+        // draw offline, so an upgrade that grows it must not quietly drop it from the cache.
+        maxPrecacheKb: 800,
       }
     : undefined,
 })
