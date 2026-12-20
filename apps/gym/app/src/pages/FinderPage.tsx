@@ -86,6 +86,13 @@ export function FinderPage() {
         </section>
 
         <h2 className="measure mt-6" aria-live="polite">{`${results.workouts.length} ${results.workouts.length === 1 ? 'workout' : 'workouts'}`}</h2>
+        {workout && (
+          <p className="mt-2 border border-base-300 bg-base-100 p-3 text-sm">
+            {'A workout is already in progress. '}
+            <Link className="link" to="/workout">Resume it</Link>
+            {' or finish it to start another.'}
+          </p>
+        )}
         {results.note && <p className="mt-2 border border-base-300 bg-accent/40 p-3 text-sm">{results.note}</p>}
         {message && <p role="status" className="mt-2 text-sm">{message}</p>}
         {results.workouts.map(w => (
@@ -126,14 +133,6 @@ export function FinderPage() {
           </article>
         ))}
         {!results.workouts.length && <p className="mt-3">Nothing suits that kit yet. Try another equipment answer, or start an empty workout.</p>}
-        {workout && (
-          <p className="mt-3 text-sm">
-            A workout is already in progress.
-            <Link className="link" to="/workout">Resume it</Link>
-            {' '}
-            or finish it to start another.
-          </p>
-        )}
 
         <h2 className="measure mt-6">Programmes</h2>
         {results.programmes.map(({ programme, days }) => (

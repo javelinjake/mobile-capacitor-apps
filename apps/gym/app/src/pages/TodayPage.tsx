@@ -24,46 +24,49 @@ export function TodayPage() {
         <Link className="btn btn-outline bg-base-100" to="/settings">Settings</Link>
       </header>
       <ScreenContent>
-        {programme && next && <UpNextCard programme={programme} day={next} />}
         <h1 className="headline">
-          {workout ? 'Pick up where you left off.' : 'Your workout.'}
+          {workout ? 'Pick up where you left off.' : next ? 'Ready to train.' : 'Your workout.'}
           {' '}
-          <span>{workout ? `${count} ${count === 1 ? 'set' : 'sets'} logged.` : 'Build it as you go.'}</span>
+          <span>{workout ? `${count} ${count === 1 ? 'set' : 'sets'} logged.` : next ? `${next.name} is up next.` : 'Build it as you go.'}</span>
         </h1>
-        <section aria-label="Workout" className="drawing-frame border border-base-300 bg-base-100">
-          <div className="measure title-strip">
-            <h2>{workout ? 'Quick log' : 'Today'}</h2>
-            <span>{workout ? 'In progress' : 'No plan yet'}</span>
-          </div>
-          {workout
-            ? (
-                <ol>
-                  {workout.moves.map((move, index) => (
-                    <li key={move.id} className="border-b border-dashed border-base-300 last:border-b-0">
-                      <div className="move">
-                        <div className="measure">
-                          {`Move ${index + 1} · ${equipmentLabel[move.exercise.equipment]}`}
+        {programme && next && <UpNextCard programme={programme} day={next} />}
+        {/* With a plan up next, the empty quick-log card would only repeat the Start empty workout button below. */}
+        {(workout || !next) && (
+          <section aria-label="Workout" className="drawing-frame border border-base-300 bg-base-100">
+            <div className="measure title-strip">
+              <h2>{workout ? 'Quick log' : 'Today'}</h2>
+              <span>{workout ? 'In progress' : 'No plan yet'}</span>
+            </div>
+            {workout
+              ? (
+                  <ol>
+                    {workout.moves.map((move, index) => (
+                      <li key={move.id} className="border-b border-dashed border-base-300 last:border-b-0">
+                        <div className="move">
+                          <div className="measure">
+                            {`Move ${index + 1} · ${equipmentLabel[move.exercise.equipment]}`}
+                          </div>
+                          <h3>{move.exercise.name}</h3>
+                          {move.id === activeMove(workout).id && move.pendingSetId && (
+                            <p className="measure mt-2">
+                              {`Set ${nextSetNumber(move)} ready`}
+                            </p>
+                          )}
                         </div>
-                        <h3>{move.exercise.name}</h3>
-                        {move.id === activeMove(workout).id && move.pendingSetId && (
-                          <p className="measure mt-2">
-                            {`Set ${nextSetNumber(move)} ready`}
-                          </p>
-                        )}
-                      </div>
-                      <SetRows move={move} editable />
-                    </li>
-                  ))}
-                </ol>
-              )
-            : (
-                <div className="p-5">
-                  <h3 className="text-xl font-bold">Start with one exercise.</h3>
-                  <p className="mt-2 text-sm text-base-content/80">Choose a lift, log your reps and load, then add another set or move.</p>
-                  <p className="measure mt-6 border-t border-dashed border-base-300 pt-3">Saved on this device</p>
-                </div>
-              )}
-        </section>
+                        <SetRows move={move} editable />
+                      </li>
+                    ))}
+                  </ol>
+                )
+              : (
+                  <div className="p-5">
+                    <h3 className="text-xl font-bold">Start with one exercise.</h3>
+                    <p className="mt-2 text-sm text-base-content/80">Choose a lift, log your reps and load, then add another set or move.</p>
+                    <p className="measure mt-6 border-t border-dashed border-base-300 pt-3">Saved on this device</p>
+                  </div>
+                )}
+          </section>
+        )}
         <div className="grid gap-3 mt-6">
           {workout && <Link className="btn btn-outline bg-base-100" to="/plan">Plan</Link>}
           {startNext && <Link className="btn btn-outline bg-base-100" to="/exercises">Start empty workout</Link>}

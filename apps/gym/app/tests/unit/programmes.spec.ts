@@ -20,7 +20,7 @@ async function logAll(repo: ReturnType<ReturnType<typeof fixture>['repository']>
 }
 
 describe('programme schedule', () => {
-  it('Monday, Wednesday and Friday: a missed day waits, a quick log never advances it, and finishing advances once', async () => {
+  it('monday, Wednesday and Friday: a missed day waits, a quick log never advances it, and finishing advances once', async () => {
     const db = fixture()
     const repo = db.repository()
     let lib = await repo.commitLibrary(0, { kind: 'programme-create', draft: { name: 'Three days', origin: 'mine', source: null, weekdays: [1, 3, 5], lighterEvery: null, days: ['A', 'B', 'C'].map(name => ({ name: `Day ${name}`, slots: [] })) } })

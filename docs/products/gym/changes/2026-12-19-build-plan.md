@@ -1,13 +1,13 @@
 # Gym build plan
 
-Status: proposed
+Status: building
 Size: large
 Summary: Build one editable offline session, then add personal programmes, a curated library and a workout finder in that order.
 Priority: 1
 
 ## Where to start
 
-**Stages 1A–1D are implemented.** [First set](../archive/2026-12-20-quick-log-first-set.md) and [complete quick log](../archive/2026-12-20-complete-quick-log.md). Next, test the full journey offline on Android before building personal programmes.
+**Stages 1A–1D, 2, 3 and 4 are implemented** (20 December 2026): [first set](../archive/2026-12-20-quick-log-first-set.md), [complete quick log](../archive/2026-12-20-complete-quick-log.md), [fixes from the UX review](../archive/2026-12-20-quick-log-review-fixes.md), [my programmes and suggested weights](../archive/2026-12-20-my-programmes.md), [programme library](../archive/2026-12-20-programme-library.md) and [workout finder](../archive/2026-12-20-workout-finder.md). They were built ahead of the evidence each stage asks for, so every phase exit below is still open: a month of quick log, four weeks on a programme, a second person setting up a library programme and a timed finder run. Record each in a dated playtest.
 
 The [original brief](../reference/2026-12-19-product-spec.md) and [five design references](../reference/blueprint.md) are the starting point. Everything below is open to review. Start each stage by agreeing the screen states and the example to try. End it with a working build, a short playtest and a decision to keep, revise or drop it. Record decisions here and file the dated playtest in the product folder. Promote a stage to its own change file if it needs multiple releases.
 
@@ -93,6 +93,8 @@ The [original brief](../reference/2026-12-19-product-spec.md) and [five design r
 
 ### 2A. Build and schedule
 
+**Implemented; device acceptance and the four-week trial pending.** Decisions taken are in the [stage record](../archive/2026-12-20-my-programmes.md).
+
 **Screens** · Programme builder, Schedule and Today.
 
 - Build from blank, saved workout or history. Add library copy once Phase 3 exists. Reuse the picker and editor. Default each slot to 3 sets of 8–10, with a standard progression rule and no mandatory weight entry.
@@ -102,6 +104,8 @@ The [original brief](../reference/2026-12-19-product-spec.md) and [five design r
 **Try it** · Plan Monday, Wednesday and Friday. Miss Wednesday, quick-log on Thursday and resume Wednesday's work on Friday. Finish once and see the correct day follow it.
 
 ### 2B. Suggest realistic loads
+
+**Implemented** with the starting behaviour below; see the [stage record](../archive/2026-12-20-my-programmes.md) for the choices on representative sets and the break boundary.
 
 Use pure, independently tested rules shared by all session sources. Every suggestion carries its reason and remains editable. Begin with the brief's provisional rules.
 
@@ -117,9 +121,13 @@ Use pure, independently tested rules shared by all session sources. Every sugges
 
 ### 2C. Review four weeks
 
+**Counting implemented** on the programme screen. The trial itself is pending.
+
 Run a self-built programme for four weeks. Count accepted, changed and skipped suggestions locally, excluding sets with no suggestion. Review the reasons for overrides, plate availability, missed days and the experience of returning after a gap. Aim for most suggestions accepted. Adjust the rules only after reviewing actual use.
 
 ## Phase 3 · Programme library
+
+**Implemented as drafts; coach review and an unaided set-up by a second person pending.** [Stage record](../archive/2026-12-20-programme-library.md).
 
 **Screens** · Library and programme detail, Programme setup. Reuse the builder, queue and weights engine.
 
@@ -130,6 +138,8 @@ Run a self-built programme for four weeks. Count accepted, changed and skipped s
 **Phase exit** · Six programmes are available offline. A second person can set one up without help, swap for unavailable kit, complete a day and find their next day. Test that copying and editing leaves the original intact.
 
 ## Phase 4 · Workout finder
+
+**Implemented; the timed run with a new user is pending.** [Stage record](../archive/2026-12-20-workout-finder.md).
 
 **Screen** · Finder and profile. Rank existing workouts and programmes using shared tags.
 
@@ -164,8 +174,8 @@ Introduce each record only when needed. Use stable identifiers and versioned mig
 | Before 1A | Keep kg initially and support reps-only from the start. Confirm whether dumbbell weight is per hand and whether to include timed holds in the first trial. Suggest per hand with explicit labels. |
 | Before 1B | Default the bar drawing on for barbells and remember dismissal. Pick the real gym's bars and plates. Confirm rest duration and optional background alerts. |
 | Before 1C | Start with original exercises and common aliases. Consider a licensed list only if it improves coverage or quality. |
-| Before 2 | Use a queue. Keep the proposed rules configurable. Agree partial-day completion, the usual rep target and which prior set to compare. |
-| Before 3 | Confirm the six programmes, authors and reviewer. Review accessibility and storage recovery with someone new. |
+| Before 2 | Use a queue. Keep the proposed rules configurable. Agree partial-day completion, the usual rep target and which prior set to compare. **Built with:** a finished day with any logged set counts; the top-load sets are compared; ranges default to 8–10. Confirm after the four-week trial. |
+| Before 3 | Confirm the six programmes, authors and reviewer. Review accessibility and storage recovery with someone new. **Six in-house drafts exist and are marked unreviewed on screen.** |
 | After 3 | Keep Quick log ad-free. Evaluate optional accounts, sync and any scheduled-day ad model separately. Never use training data for ad targeting. Keep level, bodyweight and history on the phone under the current brief. Revisit privacy and obtain appropriate review before proposing any transfer. |
 | Before release | Confirm the product name, bundle ID, artwork, markets, backup story, privacy information and support contact. No store, deployment or ad configuration is part of this proposal. |
 
