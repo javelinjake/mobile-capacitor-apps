@@ -90,6 +90,12 @@ export const libraryProgrammes: LibraryProgramme[] = [
   { id: 'strength-base', version: 1, name: 'Strength base', summary: 'Heavy, low-rep work on the squat, bench, deadlift and press.', author: AUTHOR, reviewed: false, levels: ['some', 'experienced'], goals: ['strength'], kit: 'gym', weeks: 8, lighterEvery: 4, variants: { 3: [strengthA, strengthB, strengthC], 4: [strengthA, strengthB, strengthC, strengthD] } },
 ]
 
+/** Single workouts for the finder that belong to no programme. Same tags, same rules. */
+export interface OneOffWorkout extends LibraryDay { id: string, levels: Level[], goals: Goal[] }
+export const oneOffWorkouts: OneOffWorkout[] = [
+  { id: 'core-circuit', name: 'Core circuit', focus: 'core', levels: ['new', 'some', 'experienced'], goals: ['general'], slots: [s('bodyweight-dead-bugs', 3, 8, 12, CORE), s('bodyweight-bird-dogs', 3, 8, 12), s('bodyweight-leg-raises', 3, 8, 12), s('bodyweight-mountain-climbers', 2, 20, 30), s('bodyweight-crunches', 2, 12, 20)] },
+]
+
 export function supportedDays(p: LibraryProgramme) {
   return (Object.keys(p.variants).map(Number) as (2 | 3 | 4 | 5)[]).sort((a, b) => a - b)
 }
