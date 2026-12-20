@@ -3,6 +3,8 @@ import { EditSetPage } from '@/pages/EditSetPage'
 import { ExercisePickerPage } from '@/pages/ExercisePickerPage'
 import { FinishPage } from '@/pages/FinishPage'
 import { HistoryDetailPage, HistoryPage } from '@/pages/HistoryPage'
+import { LibraryDetailPage } from '@/pages/LibraryDetailPage'
+import { LibraryPage } from '@/pages/LibraryPage'
 import { PlanPage } from '@/pages/PlanPage'
 import { PreviewPage } from '@/pages/PreviewPage'
 import { ProgrammePage } from '@/pages/ProgrammePage'
@@ -28,6 +30,8 @@ export const router = createBrowserRouter([
       { path: '/history/:id/add/:moveId', Component: EditSetPage },
       { path: '/programmes', Component: ProgrammesPage },
       { path: '/programmes/:id', Component: ProgrammePage },
+      { path: '/library', Component: LibraryPage },
+      { path: '/library/:id', Component: LibraryDetailPage },
       { path: '/preview', Component: PreviewPage },
       { path: '/settings', Component: SettingsPage },
       { path: '*', element: <Navigate to="/" replace /> },
