@@ -1,0 +1,79 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+@import "@fontsource/work-sans/latin-500.css";
+@import "@fontsource/work-sans/latin-700.css";
+@import "@fontsource/work-sans/latin-800.css";
+@import "./blueprint.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/forms/src";
+
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+@plugin "daisyui/theme" {
+  name: "blueprint";
+  default: true;
+  color-scheme: light;
+  --color-base-100: #fbfaf7;
+  --color-base-200: #f5f3ee;
+  --color-base-300: #c5c1b7;
+  --color-base-content: #121214;
+  --color-primary: #bd3905;
+  --color-primary-content: #fff;
+  --color-secondary: #ffc400;
+  --color-secondary-content: #121214;
+  --color-accent: #f8ebe3;
+  --color-accent-content: #121214;
+  --color-neutral: #121214;
+  --color-neutral-content: #fbfaf7;
+  --color-info: #dedad2;
+  --color-info-content: #121214;
+  --color-success: #295839;
+  --color-success-content: #fff;
+  --color-warning: #f17d00;
+  --color-warning-content: #121214;
+  --color-error: #a52209;
+  --color-error-content: #fff;
+  --radius-box: 0rem;
+  --radius-selector: 0rem;
+  --radius-field: 0rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Work Sans", Arial, sans-serif;
+}
+
+:root {
+  --pencil: #605e58;
+  --paper-line: rgb(18 18 20 / 4%);
+  --major-line: rgb(18 18 20 / 6%);
+}
+
+body {
+  background: var(--color-base-200);
+  font-weight: 500;
+}
+
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-weight: 800;
+}
+
+:focus-visible {
+  outline: 3px solid var(--color-base-content);
+  outline-offset: 3px;
+}

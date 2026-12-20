@@ -1,3 +1,5 @@
+export { type AtomicStorage, createAtomicIdbStorage } from './atomic-storage'
+
 export { type MockBuildEnv, type MockPersistence, mockPersistence } from './mock-storage'
 export {
   createOutbox,

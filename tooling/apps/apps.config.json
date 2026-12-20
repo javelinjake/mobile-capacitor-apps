@@ -96,6 +96,20 @@
         "initialJsKb": 400
       },
       "deployable": false
+    },
+    {
+      "slug": "gym",
+      "packageName": "@ld/app-gym",
+      "path": "apps/gym/app",
+      "web": "pwa",
+      "lighthousePaths": [
+        "/",
+        "/settings"
+      ],
+      "budget": {
+        "initialJsKb": 170
+      },
+      "deployable": false
     }
   ]
 }
