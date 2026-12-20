@@ -101,7 +101,7 @@ export function suggestStart({ history, exercise, range, startGrams = null, sett
   const reps = work.map(s => s.actual.reps)
   const best = Math.max(...reps)
   const worst = Math.min(...reps)
-  const daysAway = Math.floor((now - (last.endedAt ?? last.startedAt)) / DAY)
+  const daysAway = Math.floor((now - last.startedAt) / DAY)
   const away = daysAway >= ENGINE.breakDays
   const below = (w: Workout) => Math.max(...workingSets(setsIn(w, exercise.id)).map(s => s.actual.reps)) < repMin
   const belowTwice = sessions.length >= 2 && below(sessions[0]!) && below(sessions[1]!)

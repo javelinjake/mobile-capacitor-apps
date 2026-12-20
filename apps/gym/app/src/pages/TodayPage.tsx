@@ -1,15 +1,20 @@
 import { ScreenContent, ScreenFooter } from '@ld/mobile-ui'
 import { Link, useNavigate } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
+import { UpNextCard } from '@/features/programmes/UpNextCard'
 import { SaveError } from '@/features/workout/SaveError'
 import { SetRows } from '@/features/workout/SetRows'
 import { equipmentLabel } from '@/lib/workout/exercises'
 import { activeMove, nextSetNumber, setCount } from '@/lib/workout/model'
+import { upNext } from '@/lib/workout/programme'
 
 export function TodayPage() {
   const { workout, library, commit, saving, stale } = useWorkout()
   const navigate = useNavigate()
   const count = workout ? setCount(workout) : 0
+  const programme = library.programmes.find(p => p.id === library.activeProgrammeId)
+  const next = !workout && programme ? upNext(programme) : null
+  const startNext = next?.slots.length ? next : null
   return (
     <>
       <header className="plan-header">
@@ -19,6 +24,7 @@ export function TodayPage() {
         <Link className="btn btn-outline bg-base-100" to="/settings">Settings</Link>
       </header>
       <ScreenContent>
+        {programme && next && <UpNextCard programme={programme} day={next} />}
         <h1 className="headline">
           {workout ? 'Pick up where you left off.' : 'Your workout.'}
           {' '}
@@ -60,11 +66,13 @@ export function TodayPage() {
         </section>
         <div className="grid gap-3 mt-6">
           {workout && <Link className="btn btn-outline bg-base-100" to="/plan">Plan</Link>}
-          <Link className="btn btn-outline bg-base-100" to="/history">
-            History (
-            {library.history.length}
-            )
-          </Link>
+          {startNext && <Link className="btn btn-outline bg-base-100" to="/exercises">Start empty workout</Link>}
+          <div className="grid grid-cols-2 gap-3">
+            <Link className="btn btn-outline bg-base-100" to="/programmes">Programmes</Link>
+            <Link className="btn btn-outline bg-base-100" to="/history">{`History (${library.history.length})`}</Link>
+            <Link className="btn btn-outline bg-base-100" to="/library">Library</Link>
+            <Link className="btn btn-outline bg-base-100" to="/finder">Find a workout</Link>
+          </div>
           {!workout && library.saved.length > 0 && (
             <section className="drawing-frame border border-base-300 bg-base-100">
               <div className="title-strip measure">Saved workouts</div>
@@ -96,10 +104,27 @@ export function TodayPage() {
       <ScreenFooter className="plan-footer">
         <div className="w-full">
           <SaveError compact />
-          <Link className="btn btn-primary drawing-frame w-full" to={workout ? '/workout' : '/exercises'}>
-            {workout ? 'Resume workout' : 'Start empty workout'}
-            <span aria-hidden="true">→</span>
-          </Link>
+          {startNext && programme
+            ? (
+                <button
+                  type="button"
+                  className="btn btn-primary drawing-frame w-full"
+                  disabled={saving || stale}
+                  onClick={async () => {
+                    if (await commit({ kind: 'programme-start', programmeId: programme.id, dayId: startNext.id }, library.revision))
+                      navigate('/workout')
+                  }}
+                >
+                  {`Start ${startNext.name}`}
+                  <span aria-hidden="true">→</span>
+                </button>
+              )
+            : (
+                <Link className="btn btn-primary drawing-frame w-full" to={workout ? '/workout' : '/exercises'}>
+                  {workout ? 'Resume workout' : 'Start empty workout'}
+                  <span aria-hidden="true">→</span>
+                </Link>
+              )}
         </div>
       </ScreenFooter>
     </>
