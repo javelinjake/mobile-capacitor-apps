@@ -4,7 +4,7 @@ import { useWorkout } from '@/app/workout-context'
 import { SaveError } from '@/features/workout/SaveError'
 import { SetRows } from '@/features/workout/SetRows'
 import { equipmentLabel } from '@/lib/workout/exercises'
-import { activeMove, setCount } from '@/lib/workout/model'
+import { activeMove, nextSetNumber, setCount } from '@/lib/workout/model'
 
 export function TodayPage() {
   const { workout, library, commit, saving, stale } = useWorkout()
@@ -41,7 +41,7 @@ export function TodayPage() {
                         <h3>{move.exercise.name}</h3>
                         {move.id === activeMove(workout).id && move.pendingSetId && (
                           <p className="measure mt-2">
-                            {`Set ${move.sets.length + 1} ready`}
+                            {`Set ${nextSetNumber(move)} ready`}
                           </p>
                         )}
                       </div>
@@ -92,13 +92,15 @@ export function TodayPage() {
             </section>
           )}
         </div>
-        <SaveError />
       </ScreenContent>
       <ScreenFooter className="plan-footer">
-        <Link className="btn btn-primary drawing-frame w-full" to={workout ? '/workout' : '/exercises'}>
-          {workout ? 'Resume workout' : 'Start empty workout'}
-          <span aria-hidden="true">→</span>
-        </Link>
+        <div className="w-full">
+          <SaveError compact />
+          <Link className="btn btn-primary drawing-frame w-full" to={workout ? '/workout' : '/exercises'}>
+            {workout ? 'Resume workout' : 'Start empty workout'}
+            <span aria-hidden="true">→</span>
+          </Link>
+        </div>
       </ScreenFooter>
     </>
   )

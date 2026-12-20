@@ -48,9 +48,13 @@ export function FinishPage() {
             </p>
           </div>
         </section>
-        <SaveError />
       </ScreenContent>
-      <ScreenFooter className="plan-footer"><button type="button" className="btn btn-primary drawing-frame w-full" disabled={saving || stale} onClick={() => setConfirm(true)}>Finish →</button></ScreenFooter>
+      <ScreenFooter className="plan-footer">
+        <div className="w-full">
+          <SaveError compact />
+          <button type="button" className="btn btn-primary drawing-frame w-full" disabled={saving || stale} onClick={() => setConfirm(true)}>Finish →</button>
+        </div>
+      </ScreenFooter>
       <ConfirmDialog
         open={confirm}
         title="Finish this workout?"

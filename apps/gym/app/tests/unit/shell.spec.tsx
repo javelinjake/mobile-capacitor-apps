@@ -96,7 +96,7 @@ it('finishes, saves and starts a fresh draft from History', async () => {
   fireEvent.change(await screen.findByPlaceholderText('Push day'), { target: { value: 'Push day' } })
   fireEvent.click(screen.getByRole('button', { name: 'Save workout' }))
   expect(await screen.findByRole('button', { name: 'Workout saved' })).toBeTruthy()
-  fireEvent.click(screen.getByRole('link', { name: /^Finish/ }))
+  fireEvent.click(screen.getByRole('button', { name: /^Finish/ }))
   fireEvent.click(await screen.findByRole('button', { name: 'Start Push day' }))
   expect((await screen.findByRole('textbox', { name: 'Total load (kg)' }) as HTMLInputElement).value).toBe('40')
   const lib = await db.repository().readLibrary()

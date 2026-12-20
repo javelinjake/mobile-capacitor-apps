@@ -99,9 +99,13 @@ export function PlanPage() {
           <Link className="btn btn-outline bg-base-100" to="/exercises?queue=1">Add exercise</Link>
           {setCount(workout) ? <Link className="btn btn-outline bg-base-100" to="/finish">Finish workout</Link> : <button type="button" className="btn btn-outline" onClick={() => setRemove('discard')}>Discard empty workout</button>}
         </div>
-        <SaveError />
       </ScreenContent>
-      <ScreenFooter className="plan-footer"><Link className="btn btn-primary drawing-frame w-full" to="/workout">Resume workout →</Link></ScreenFooter>
+      <ScreenFooter className="plan-footer">
+        <div className="w-full">
+          <SaveError compact />
+          <Link className="btn btn-primary drawing-frame w-full" to="/workout">Resume workout →</Link>
+        </div>
+      </ScreenFooter>
       <ConfirmDialog
         open={remove !== null}
         title="Remove from workout?"

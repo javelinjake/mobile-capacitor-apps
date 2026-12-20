@@ -158,9 +158,24 @@ export function HistoryDetailPage() {
           <button type="button" className="btn btn-outline" disabled={saving || stale || !name.trim() || saved} onClick={async () => setSaved(await commit({ kind: 'save-template', workoutId: workout.id, name }, library.revision))}>{saved ? 'Workout saved' : 'Save workout'}</button>
           <button type="button" className="btn btn-outline text-error" onClick={() => setRemove(true)}>Delete session</button>
         </div>
-        <SaveError />
       </ScreenContent>
-      <ScreenFooter className="plan-footer"><Link className="btn btn-primary drawing-frame w-full" to="/">Finish →</Link></ScreenFooter>
+      <ScreenFooter className="plan-footer">
+        <div className="w-full">
+          <SaveError compact />
+          <button
+            type="button"
+            className="btn btn-primary drawing-frame w-full"
+            disabled={saving}
+            onClick={async () => {
+              // An edited note is saved on the way out. If that fails, stay here with the text intact.
+              if (note === workout.note || await commit({ kind: 'note', workoutId: workout.id, note }, library.revision))
+                navigate('/')
+            }}
+          >
+            {note === workout.note ? 'Finish →' : 'Save note and finish →'}
+          </button>
+        </div>
+      </ScreenFooter>
       <ConfirmDialog
         open={remove}
         title="Delete recorded workout?"

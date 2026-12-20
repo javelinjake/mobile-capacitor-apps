@@ -1,4 +1,4 @@
-import type { Library } from '@/lib/workout/library'
+import type { Library, TrainingSettings } from '@/lib/workout/library'
 import { AppBar, ScreenContent, SettingsGroup, SwitchRow } from '@ld/mobile-ui'
 import { exportFile } from '@ld/native'
 import { ConfirmDialog } from '@ld/ui'
@@ -13,7 +13,10 @@ export function SettingsPage() {
   const navigate = useNavigate()
   const [vibration, setVibration] = haptics.useSetting()
   const { library, commit, saving, stale } = useWorkout()
-  const [settings, setSettings] = useState(library.settings)
+  const pick = (t: TrainingSettings) => ({ restSeconds: t.restSeconds, bar: t.bar, plates: t.plates, dumbbellStep: t.dumbbellStep })
+  const [numbers, setNumbers] = useState(() => pick(library.settings))
+  const numbersValid = Number.isInteger(numbers.restSeconds) && numbers.restSeconds >= 0 && numbers.restSeconds <= 3600 && numbers.plates.every(p => Number.isInteger(p.pairs) && p.pairs >= 0 && p.pairs <= 10)
+  const numbersChanged = JSON.stringify(numbers) !== JSON.stringify(pick(library.settings))
   const [backup, setBackup] = useState<Library | null>(null)
   const [message, setMessage] = useState('')
   const [confirm, setConfirm] = useState(false)
@@ -22,51 +25,54 @@ export function SettingsPage() {
     <>
       <AppBar title="Settings" onHome={() => navigate('/', { replace: true })} />
       <ScreenContent>
+        <SaveError />
         <div className="drawing-frame border border-base-300 bg-base-100 p-4">
+          {/* Switches save the moment they change; only the numbers below wait for their own Save. */}
           <SettingsGroup label="On this device">
             <SwitchRow label="Vibration" description="A light tap when you press a button." checked={vibration} onChange={setVibration} />
-            <SwitchRow label="Rest finished vibration" description="When the timer reaches zero while Gym is open." checked={settings.restFeedback} onChange={value => setSettings(s => ({ ...s, restFeedback: value }))} />
-            <SwitchRow label="Show the bar" checked={settings.showBar} onChange={value => setSettings(s => ({ ...s, showBar: value }))} />
+            <SwitchRow label="Rest finished vibration" description="When the timer reaches zero while Gym is open." checked={library.settings.restFeedback} onChange={value => void commit({ kind: 'settings', settings: { ...library.settings, restFeedback: value } }, library.revision)} />
+            <SwitchRow label="Show the bar" description="Plates for each side on barbell lifts." checked={library.settings.showBar} onChange={value => void commit({ kind: 'settings', settings: { ...library.settings, showBar: value } }, library.revision)} />
           </SettingsGroup>
+        </div>
+        <section className="drawing-frame border border-base-300 bg-base-100 mt-6 p-4" aria-labelledby="kit-heading">
+          <h2 id="kit-heading" className="text-xl font-bold">Rest, bar and plates</h2>
           <div className="grid gap-3 mt-4">
             <label>
               Default rest (seconds)
-              <input type="number" min={0} max={3600} className="input w-full" value={settings.restSeconds} onChange={e => setSettings(s => ({ ...s, restSeconds: Number(e.target.value) }))} />
+              <input type="number" min={0} max={3600} className="input w-full" value={numbers.restSeconds} onChange={e => setNumbers(s => ({ ...s, restSeconds: Number(e.target.value) }))} />
             </label>
             <label>
               Bar weight (kg)
-              <select className="select w-full" value={settings.bar} onChange={e => setSettings(s => ({ ...s, bar: Number(e.target.value) }))}>
-                {[...new Set([5000, 10000, 15000, 20000, 25000, settings.bar])].sort((a, b) => a - b).map(g => (
-                  <option key={g} value={g}>
-                    {g / 1000}
-                    {' '}
-                    kg
-                  </option>
-                ))}
+              <select className="select w-full" value={numbers.bar} onChange={e => setNumbers(s => ({ ...s, bar: Number(e.target.value) }))}>
+                {[...new Set([5000, 10000, 15000, 20000, 25000, numbers.bar])].sort((a, b) => a - b).map(g => <option key={g} value={g}>{`${g / 1000} kg`}</option>)}
               </select>
             </label>
-            <h2 className="measure">Available plate pairs</h2>
-            {settings.plates.map((p, index) => (
+            <label>
+              Dumbbell jumps per hand (kg)
+              <select className="select w-full" value={numbers.dumbbellStep} onChange={e => setNumbers(s => ({ ...s, dumbbellStep: Number(e.target.value) }))}>
+                {[...new Set([1000, 2000, 2500, numbers.dumbbellStep])].sort((a, b) => a - b).map(g => <option key={g} value={g}>{`${g / 1000} kg`}</option>)}
+              </select>
+            </label>
+            <h3 className="measure">Available plate pairs</h3>
+            {numbers.plates.map((p, index) => (
               <label key={p.grams} className="flex items-center justify-between">
-                {p.grams / 1000}
-                {' '}
-                kg per plate
-                <input aria-label={`${p.grams / 1000} kg pairs`} className="input w-24" type="number" min={0} max={10} value={p.pairs} onChange={e => setSettings(s => ({ ...s, plates: s.plates.map((p, i) => i === index ? { ...p, pairs: Number(e.target.value) } : p) }))} />
+                {`${p.grams / 1000} kg per plate`}
+                <input aria-label={`${p.grams / 1000} kg pairs`} className="input w-24" type="number" min={0} max={10} value={p.pairs} onChange={e => setNumbers(s => ({ ...s, plates: s.plates.map((p, i) => i === index ? { ...p, pairs: Number(e.target.value) } : p) }))} />
               </label>
             ))}
             <button
               type="button"
               className="btn btn-primary"
-              disabled={busy || !Number.isInteger(settings.restSeconds) || settings.restSeconds < 0 || settings.restSeconds > 3600 || settings.plates.some(p => !Number.isInteger(p.pairs) || p.pairs < 0 || p.pairs > 10)}
+              disabled={busy || !numbersValid || !numbersChanged}
               onClick={async () => {
-                if (await commit({ kind: 'settings', settings }, library.revision))
-                  setMessage('Settings saved.')
+                if (await commit({ kind: 'settings', settings: { ...library.settings, ...numbers } }, library.revision))
+                  setMessage('Rest, bar and plates saved.')
               }}
             >
-              Save training settings
+              {numbersChanged ? 'Save rest, bar and plates' : 'Rest, bar and plates saved'}
             </button>
           </div>
-        </div>
+        </section>
         <section className="drawing-frame border border-base-300 bg-base-100 mt-6 p-4">
           <h2 className="text-xl font-bold">Backup & restore</h2>
           <p className="mt-2">Your records live on this device. Clearing app data or uninstalling may remove them. Keep a backup somewhere safe.</p>
@@ -121,7 +127,6 @@ export function SettingsPage() {
           )}
           {message && <p role="status" className="mt-3">{message}</p>}
         </section>
-        <SaveError />
       </ScreenContent>
       <ConfirmDialog
         open={confirm}
@@ -131,7 +136,7 @@ export function SettingsPage() {
         onCancel={() => setConfirm(false)}
         onConfirm={async () => {
           if (backup && await commit({ kind: 'restore', library: backup }, library.revision)) {
-            setSettings(backup.settings)
+            setNumbers(pick(backup.settings))
             setBackup(null)
             setMessage('Backup restored.')
           }

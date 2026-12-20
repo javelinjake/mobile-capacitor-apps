@@ -1,5 +1,5 @@
 import type { ComboboxOption } from '@ld/forms'
-import { Combobox, EmailInput, foldText, FormActions, LdForm, PasswordInput, SubmitButton, TextareaInput, TextInput, useFormDirty } from '@ld/forms'
+import { Combobox, EmailInput, FilterField, foldText, FormActions, LdForm, PasswordInput, SubmitButton, TextareaInput, TextInput, useFormDirty } from '@ld/forms'
 import { useToast } from '@ld/ui'
 import { useMemo, useState } from 'react'
 import * as v from 'valibot'
@@ -32,6 +32,8 @@ export function FormsSection() {
   const [query, setQuery] = useState('Kev')
   const [picked, setPicked] = useState<string | null>(null)
   const [queryAbove, setQueryAbove] = useState('')
+  const [filter, setFilter] = useState('')
+  const filtered = PLAYERS.map(player => player.label).filter(label => foldText(label).includes(foldText(filter.trim())))
   const options = useMemo(() => suggest(query), [query])
   const dirty = useFormDirty()
 
@@ -62,6 +64,16 @@ export function FormsSection() {
         <div className="flex h-72 flex-col justify-end bg-base-200 p-3">
           <p className="mb-auto text-sm text-base-content/70">The content above, which the list covers while it is open.</p>
           <Combobox id="answer-above" label="Your answer" query={queryAbove} onQueryChange={setQueryAbove} options={suggest(queryAbove)} onSelect={option => setQueryAbove(option.label)} minChars={MIN_CHARS} placement="above" inputClassName="ld-display h-14 text-3xl" />
+        </div>
+      </Sample>
+
+      <Sample name="FilterField" note="When the page is the list: the docked field filters the rows in place, with no popup to cover them. Enter picks the first match, Escape clears, the count is announced.">
+        <div className="flex h-72 flex-col bg-base-200">
+          <p className="px-3 pt-2 text-sm text-base-content/70" aria-hidden="true">{`${filtered.length} found`}</p>
+          <ul className="min-h-0 flex-1 overflow-y-auto px-3">
+            {filtered.slice(0, 30).map(player => <li key={player} className="border-b border-base-300 py-2">{player}</li>)}
+          </ul>
+          <FilterField id="filter-players" label="Search players" query={filter} onQueryChange={setFilter} onSubmit={() => setFilter(filtered[0] ?? filter)} status={`${filtered.length} found`} className="border-t border-base-300 bg-base-100 p-3" />
         </div>
       </Sample>
 

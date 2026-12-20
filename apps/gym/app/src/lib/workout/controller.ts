@@ -40,6 +40,24 @@ export function createWorkoutController(repository: WorkoutRepository) {
     }
   }
 
+  /** Pick up changes made in another window without a loading screen, so a stale tab does not lock its controls. */
+  async function refresh() {
+    if (reading || state.saving || state.status !== 'ready')
+      return
+    reading = true
+    try {
+      const library = await repository.readLibrary()
+      if (library.revision !== state.library.revision || state.stale)
+        publish({ workout: library.active, library, stale: false, error: null })
+    }
+    catch {
+      // Keep what is on screen; the next save reports the problem.
+    }
+    finally {
+      reading = false
+    }
+  }
+
   async function commit(command: WorkoutCommand, expectedRevision: number): Promise<boolean> {
     if (state.status !== 'ready' || state.saving || state.stale)
       return false
@@ -68,6 +86,7 @@ export function createWorkoutController(repository: WorkoutRepository) {
       }
     },
     load,
+    refresh,
     commit,
   }
 }

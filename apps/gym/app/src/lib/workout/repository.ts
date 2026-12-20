@@ -1,10 +1,13 @@
 import type { AtomicStorage } from '@ld/offline'
 import type { Exercise } from './exercises'
 import type { Library, TrainingSettings } from './library'
-import type { ExerciseOccurrence, SetValues, Workout } from './model'
+import type { Effort, ExerciseOccurrence, SetValues, Workout } from './model'
+import type { CommandContext, ProgrammeCommand } from './programme-commands'
 import { createAtomicIdbStorage } from '@ld/offline'
 import { readLibrary } from './library'
 import { activeMove, setCount, validValues } from './model'
+import { completeDay } from './programme'
+import { changeProgramme, resolveExercise } from './programme-commands'
 
 export const WORKOUT_KEY = 'active-workout'
 type Command
@@ -12,12 +15,12 @@ type Command
     | { kind: 'next' | 'activate' | 'done' | 'skip' | 'remove', moveId: string }
     | { kind: 'reorder', moveId: string, delta: number }
     | { kind: 'target', moveId: string, targetSets: number, target: SetValues | null }
-    | { kind: 'log' | 'edit', moveId: string, setId: string, actual: SetValues, workoutId?: string }
-    | { kind: 'append', workoutId: string, moveId: string, actual: SetValues }
+    | { kind: 'log' | 'edit', moveId: string, setId: string, actual: SetValues, workoutId?: string, effort?: Effort | null, suggested?: SetValues | null }
+    | { kind: 'append', workoutId: string, moveId: string, actual: SetValues, effort?: Effort | null }
     | { kind: 'delete-set', workoutId: string, moveId: string, setId: string }
     | { kind: 'rest-adjust', seconds: number }
     | { kind: 'rest-alert' }
-    | { kind: 'finish' }
+    | { kind: 'finish', note?: string }
     | { kind: 'discard' }
     | { kind: 'note', workoutId: string, note: string }
     | { kind: 'delete-history', workoutId: string }
@@ -26,6 +29,7 @@ type Command
     | { kind: 'settings', settings: TrainingSettings }
     | { kind: 'favourite', exerciseId: string }
     | { kind: 'restore', library: Library }
+    | ProgrammeCommand
 
 export type WorkoutCommand = Command
 export interface WorkoutRepository {
@@ -44,13 +48,17 @@ export function createWorkoutRepository(storage: AtomicStorage, { id, now }: { i
   const read = async () => readLibrary(await storage.read(WORKOUT_KEY))
   function makeMove(exercise: Exercise, pending: boolean): ExerciseOccurrence {
     const { id: exerciseId, name, equipment } = exercise
-    return { id: id(), exercise: { id: exerciseId, name, equipment }, sets: [], pendingSetId: pending ? id() : null, targetSets: 3, target: null, skipped: 0, done: false }
+    return { id: id(), exercise: { id: exerciseId, name, equipment }, sets: [], pendingSetId: pending ? id() : null, targetSets: 3, target: null, skipped: 0, done: false, lastSkipped: false, prescription: null }
   }
   function newWorkout(moves: ExerciseOccurrence[], source: Workout['source'], revision: number): Workout {
-    return { version: 1, revision, id: id(), source, startedAt: now(), moves, activeId: moves[0]!.id, endedAt: null, note: '', rest: null }
+    return { version: 1, revision, id: id(), source, scheduled: null, startedAt: now(), moves, activeId: moves[0]!.id, endedAt: null, note: '', rest: null }
   }
+  const ctx: CommandContext = { id, now, makeMove, newWorkout, changed: () => new WorkoutChanged() }
+
   function change(lib: Library, command: Command): Library {
     const active = lib.active
+    if (command.kind.startsWith('programme-') || command.kind === 'start-day' || command.kind === 'save-draft' || command.kind === 'profile')
+      return changeProgramme(lib, command as ProgrammeCommand, ctx)
     if (command.kind === 'restore')
       return readLibrary(command.library)
     if (command.kind === 'settings')
@@ -79,16 +87,7 @@ export function createWorkoutRepository(storage: AtomicStorage, { id, now }: { i
       return { ...lib, saved: [...lib.saved, { id: id(), name: command.name.trim(), moves: w.moves.filter(m => m.sets.length || m.target).map(m => ({ exercise: { ...m.exercise, aliases: [] }, targetSets: Math.min(99, Math.max(1, m.sets.length + m.skipped)), target: m.target ?? m.sets.at(-1)?.actual ?? null })) }] }
     }
     if (command.kind === 'add') {
-      let exercise = command.exercise
-      let custom = lib.custom
-      if (exercise.id === 'new-custom') {
-        if (!exercise.name.trim())
-          throw new Error('Name required.')
-        if (custom.some(e => e.name.toLowerCase() === exercise.name.trim().toLowerCase() && e.equipment === exercise.equipment))
-          throw new Error('Exercise already exists.')
-        exercise = { ...exercise, id: id(), name: exercise.name.trim() }
-        custom = [...custom, exercise]
-      }
+      const { exercise, custom } = resolveExercise(lib, command.exercise, id)
       if (!active)
         return { ...lib, custom, active: newWorkout([makeMove(exercise, true)], 'quick-log', lib.revision + 1) }
       if (!command.queue && !command.replaceId && activeMove(active).pendingSetId)
@@ -100,7 +99,8 @@ export function createWorkoutRepository(storage: AtomicStorage, { id, now }: { i
         if (!old)
           throw new WorkoutChanged()
         const index = active.moves.indexOf(old)
-        const replacement = { ...move, pendingSetId: activeMove(active).id === old.id ? id() : null, targetSets: Math.max(1, old.targetSets - old.sets.length - old.skipped) }
+        // Only the remaining targets move across. Recorded work stays under the exercise it was done on.
+        const replacement = { ...move, pendingSetId: activeMove(active).id === old.id ? id() : null, targetSets: Math.max(1, old.targetSets - old.sets.length - old.skipped), target: old.prescription ? null : old.target, prescription: old.prescription && { ...old.prescription, suggested: null, reason: 'Swapped in: no suggestion until it has history.' } }
         moves = [...active.moves]
         moves.splice(index, 1, ...(old.sets.length || old.skipped ? [{ ...old, pendingSetId: null, done: true }] : []), replacement)
         return { ...lib, custom, active: { ...active, moves, activeId: activeMove(active).id === old.id ? replacement.id : activeMove(active).id, rest: active.rest?.moveId === old.id ? null : active.rest } }
@@ -119,7 +119,11 @@ export function createWorkoutRepository(storage: AtomicStorage, { id, now }: { i
     if (command.kind === 'finish') {
       if (!setCount(workout))
         throw new Error('Log at least one set.')
-      return { ...lib, active: null, history: [...lib.history, { ...workout, endedAt: Math.max(now(), workout.startedAt), rest: null, moves: workout.moves.map(m => ({ ...m, pendingSetId: null })) }] }
+      const finished = { ...workout, endedAt: Math.max(now(), workout.startedAt), rest: null, note: command.note === undefined ? workout.note : command.note.slice(0, 4000), moves: workout.moves.map(m => ({ ...m, pendingSetId: null })) }
+      // Only the session started for a programme day advances that programme, once, in this same transaction.
+      const scheduled = workout.scheduled
+      const programmes = scheduled ? lib.programmes.map(p => p.id === scheduled.programmeId ? completeDay(p, scheduled) : p) : lib.programmes
+      return { ...lib, active: null, history: [...lib.history, finished], programmes }
     }
     if (command.kind === 'rest-adjust' || command.kind === 'rest-alert') {
       if (!workout.rest)
@@ -169,7 +173,8 @@ export function createWorkoutRepository(storage: AtomicStorage, { id, now }: { i
     else if (command.kind === 'done' || command.kind === 'skip') {
       if (command.kind === 'skip' && !move.pendingSetId)
         throw new WorkoutChanged()
-      moves[index] = { ...move, pendingSetId: null, done: command.kind === 'done', skipped: move.skipped + (command.kind === 'skip' ? 1 : 0) }
+      const skipped = move.skipped + (command.kind === 'skip' ? 1 : 0)
+      moves[index] = { ...move, pendingSetId: null, done: command.kind === 'done', skipped, lastSkipped: command.kind === 'skip' || move.lastSkipped }
       next.rest = null
     }
     else if (command.kind === 'target') {
@@ -178,15 +183,17 @@ export function createWorkoutRepository(storage: AtomicStorage, { id, now }: { i
     else if (command.kind === 'log' || command.kind === 'edit' || command.kind === 'append') {
       if (!validValues(command.actual, move))
         throw new Error('Check reps and load.')
+      const effort = command.effort ?? null
       if (command.kind === 'edit') {
         if (!move.sets.some(s => s.id === command.setId))
           throw new WorkoutChanged()
-        moves[index] = { ...move, sets: move.sets.map(s => s.id === command.setId ? { ...s, actual: command.actual } : s) }
+        moves[index] = { ...move, sets: move.sets.map(s => s.id === command.setId ? { ...s, actual: command.actual, effort: command.effort === undefined ? s.effort : effort } : s) }
       }
       else {
         if (command.kind === 'log' && move.pendingSetId !== command.setId)
           throw new WorkoutChanged()
-        moves[index] = { ...move, pendingSetId: null, sets: [...move.sets, { id: command.kind === 'log' ? command.setId : id(), actual: command.actual, planned: command.kind === 'log' ? move.target : null, loggedAt: now() }] }
+        const suggested = command.kind === 'log' ? command.suggested ?? null : null
+        moves[index] = { ...move, pendingSetId: null, lastSkipped: false, sets: [...move.sets, { id: command.kind === 'log' ? command.setId : id(), actual: command.actual, planned: command.kind === 'log' ? move.target : null, loggedAt: now(), effort, suggested }] }
         if (command.kind === 'log')
           next.rest = { moveId: move.id, startedAt: now(), deadline: now() + lib.settings.restSeconds * 1000, alerted: false }
       }

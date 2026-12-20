@@ -11,6 +11,16 @@ export function WorkoutProvider({ children, controller }: { children: ReactNode,
     void store.load()
     // Best effort only. Never substitute volatile memory for a failed durable save.
     void navigator.storage?.persist?.().catch(() => {})
+    const refresh = () => {
+      if (document.visibilityState === 'visible')
+        void store.refresh()
+    }
+    document.addEventListener('visibilitychange', refresh)
+    window.addEventListener('focus', refresh)
+    return () => {
+      document.removeEventListener('visibilitychange', refresh)
+      window.removeEventListener('focus', refresh)
+    }
   }, [store])
 
   return <WorkoutContext value={store}>{children}</WorkoutContext>

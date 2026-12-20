@@ -5,8 +5,9 @@ import { RestPanel } from '@/features/workout/RestPanel'
 import { SaveError } from '@/features/workout/SaveError'
 import { SetEditor } from '@/features/workout/SetEditor'
 import { SetRows } from '@/features/workout/SetRows'
+import { suggestNextSet } from '@/lib/workout/engine'
 import { lastActual, previousLoadChange } from '@/lib/workout/library'
-import { activeMove, setCount } from '@/lib/workout/model'
+import { activeMove, nextSetNumber, setCount } from '@/lib/workout/model'
 import { platePlan } from '@/lib/workout/plates'
 
 export function WorkoutPage() {
@@ -17,7 +18,12 @@ export function WorkoutPage() {
   const move = activeMove(workout)
   const pending = move.pendingSetId
   const last = lastActual(library, move.exercise.id)
-  const initial = move.sets.length ? move.sets.at(-1)?.actual : move.target ? { reps: move.target.reps, loadGrams: move.target.loadGrams ?? last?.loadGrams ?? null } : last
+  // A planned move follows the weights engine (first set from the plan, later sets from what was actually lifted).
+  const suggestion = move.sets.length
+    ? suggestNextSet(move, library.settings)
+    : move.prescription?.suggested ? { values: move.prescription.suggested, reason: move.prescription.reason } : null
+  const initial = suggestion?.values ?? (move.sets.length ? move.sets.at(-1)?.actual : move.target ? { reps: move.target.reps, loadGrams: move.target.loadGrams ?? last?.loadGrams ?? null } : last)
+  const done = move.sets.length + move.skipped
   const comparison = previousLoadChange(library, workout, move.exercise.id)
   const next = workout.moves.find(m => m.id !== move.id && !m.done)
   const nextLoad = next?.target?.loadGrams ?? (next ? lastActual(library, next.exercise.id)?.loadGrams : null)
@@ -27,28 +33,20 @@ export function WorkoutPage() {
     <>
       <AppBar title={`Move ${workout.moves.indexOf(move) + 1} of ${workout.moves.length}`} onHome={() => navigate('/')} end={<Link className="btn btn-outline bg-base-100" to="/plan">Plan</Link>} />
       {pending
-        ? <SetEditor key={pending} move={move} number={move.sets.length + move.skipped + 1} initial={initial} onSave={actual => commit({ kind: 'log', moveId: move.id, setId: pending, actual }, library.revision)} />
+        ? <SetEditor key={pending} move={move} number={nextSetNumber(move)} initial={initial} suggestion={suggestion} onSave={(actual, effort) => commit({ kind: 'log', moveId: move.id, setId: pending, actual, effort, suggested: move.prescription ? suggestion?.values ?? null : null }, library.revision)} />
         : (
             <>
               <ScreenContent>
                 <h2 className="headline">
-                  {reached ? `${move.exercise.name} done.` : `Set ${move.sets.length} logged.`}
+                  {reached ? `${move.exercise.name} done.` : `Set ${done} ${move.lastSkipped ? 'skipped' : 'logged'}.`}
                   {' '}
-                  <span>{reached ? next ? `${next.exercise.name} is next.` : 'Ready for another move?' : 'Take a breather.'}</span>
+                  <span>{reached ? next ? `${next.exercise.name} is next.` : 'Ready for another move?' : move.lastSkipped ? `Set ${done + 1} is next.` : 'Take a breather.'}</span>
                 </h2>
                 {workout.rest && <RestPanel rest={workout.rest} />}
                 <section className="drawing-frame border border-base-300 bg-base-100">
                   <div className="title-strip measure completed-strip">
                     <h3>{move.exercise.name}</h3>
-                    <span>
-                      {move.sets.length}
-                      {' '}
-                      of
-                      {' '}
-                      {move.targetSets}
-                      {' '}
-                      sets
-                    </span>
+                    <span>{`${move.sets.length} logged${move.skipped ? ` · ${move.skipped} skipped` : ''} · ${move.targetSets} planned`}</span>
                   </div>
                   <SetRows move={move} editable />
                   {reached && comparison !== null && (
@@ -80,7 +78,6 @@ export function WorkoutPage() {
                     </div>
                   </section>
                 )}
-                <SaveError />
                 <div className="mt-5 grid gap-2">
                   {reached && <button type="button" className="btn btn-outline bg-base-100" disabled={busy} onClick={() => void commit({ kind: 'next', moveId: move.id }, library.revision)}>Extra set</button>}
                   {!reached && <button type="button" className="btn btn-outline bg-base-100" disabled={busy} onClick={() => void commit({ kind: 'done', moveId: move.id }, library.revision)}>Finish exercise</button>}
@@ -89,23 +86,26 @@ export function WorkoutPage() {
                 </div>
               </ScreenContent>
               <ScreenFooter className="plan-footer">
-                <button
-                  type="button"
-                  className="btn btn-primary drawing-frame w-full"
-                  disabled={busy}
-                  onClick={async () => {
-                    if (!reached)
-                      await commit({ kind: 'next', moveId: move.id }, library.revision)
-                    else if (next)
-                      await commit({ kind: 'activate', moveId: next.id }, library.revision)
-                    else
-                      navigate(setCount(workout) ? '/finish' : '/exercises')
-                  }}
-                >
-                  {saving ? 'Saving…' : !reached ? 'Next set' : next ? `Start ${next.exercise.name}` : setCount(workout) ? 'Finish workout' : 'Add next exercise'}
-                  {' '}
-                  →
-                </button>
+                <div className="w-full">
+                  <SaveError compact />
+                  <button
+                    type="button"
+                    className="btn btn-primary drawing-frame w-full"
+                    disabled={busy}
+                    onClick={async () => {
+                      if (!reached)
+                        await commit({ kind: 'next', moveId: move.id }, library.revision)
+                      else if (next)
+                        await commit({ kind: 'activate', moveId: next.id }, library.revision)
+                      else
+                        navigate(setCount(workout) ? '/finish' : '/exercises')
+                    }}
+                  >
+                    {saving ? 'Saving…' : !reached ? 'Next set' : next ? `Start ${next.exercise.name}` : setCount(workout) ? 'Finish workout' : 'Add next exercise'}
+                    {' '}
+                    →
+                  </button>
+                </div>
               </ScreenFooter>
             </>
           )}

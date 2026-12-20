@@ -1,11 +1,30 @@
 export const EQUIPMENT = ['barbell', 'dumbbells', 'bodyweight'] as const
 export type Equipment = typeof EQUIPMENT[number]
 
+export const PATTERNS = ['push', 'pull', 'squat', 'hinge', 'carry', 'core'] as const
+export type Pattern = typeof PATTERNS[number]
+
 export interface Exercise {
   id: string
   name: string
   equipment: Equipment
   aliases: string[]
+}
+
+/** Movement pattern from the name. Single-leg knee work and calves count as squat; Olympic lifts as hinge. */
+export function patternOf(name: string): Pattern {
+  const n = name.toLowerCase()
+  if (/crunch|sit-up|leg raise|knee raise|mountain|burpee|bird dog|dead bug|plank/.test(n))
+    return 'core'
+  if (/carry|farmer/.test(n))
+    return 'carry'
+  if (/deadlift|good morning|hip thrust|glute bridge|clean|snatch|jerk|swing/.test(n))
+    return 'hinge'
+  if (/squat|lunge|step-up|calf|leg press/.test(n))
+    return 'squat'
+  if (/curl|row|pull|chin|shrug|reverse fly/.test(n))
+    return 'pull'
+  return 'push'
 }
 
 export const exercises: Exercise[] = [
@@ -32,6 +51,10 @@ export const equipmentLabel: Record<Equipment, string> = {
 export function searchExercises(query: string, catalogue = exercises) {
   const words = query.toLowerCase().trim().split(/[\s-]+/).filter(Boolean)
   return catalogue.filter(exercise => words.every(word => [exercise.name, equipmentLabel[exercise.equipment], ...exercise.aliases].join(' ').toLowerCase().includes(word)))
+}
+
+export function findExercise(id: string, custom: Exercise[] = []) {
+  return exercises.find(e => e.id === id) ?? custom.find(e => e.id === id)
 }
 
 const extra: Record<Equipment, string[]> = {

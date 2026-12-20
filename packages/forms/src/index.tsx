@@ -163,4 +163,5 @@ export function FormActions({ children }: { children: ReactNode }) {
 }
 
 export { Combobox, type ComboboxOption } from './combobox'
+export { FilterField } from './filter-field'
 export { foldText } from './highlight'
