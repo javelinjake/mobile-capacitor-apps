@@ -15,7 +15,23 @@
       ],
       "googleClientId": null,
       "admobAdUnits": "ca-app-pub-3940256099942544/5224354917",
-      "resources": {}
+      "resources": {
+        "vercel": {
+          "projectId": "prj_gNELAN4pNho3AbSnzrT1ocVrHORZ",
+          "teamId": "team_cLiy3ijtQTpqcoumO8CVqriX"
+        },
+        "neon": {
+          "projectId": "fragrant-night-28203768",
+          "region": "aws-eu-west-2",
+          "database": "neondb",
+          "role": "neondb_owner"
+        },
+        "vercelDomains": [
+          "staging-api.undisclosedfee.app"
+        ],
+        "resendKey": "21b07c4d-207a-4d74-8bc7-041fe91acb9e",
+        "firstDeploy": "finished"
+      }
     },
     "prod": {
       "vercelProject": "undisclosed-fee-api",
@@ -28,5 +44,42 @@
       "resources": {}
     }
   },
-  "resources": {}
+  "resources": {
+    "resend": {
+      "domainId": "3e5e76ce-8c65-48b7-83a6-12914f65b865",
+      "domain": "notifications.undisclosedfee.app"
+    },
+    "dns": [
+      {
+        "zone": "undisclosedfee.app",
+        "name": "resend._domainkey.notifications",
+        "type": "TXT",
+        "id": "613141386"
+      },
+      {
+        "zone": "undisclosedfee.app",
+        "name": "send.notifications",
+        "type": "MX",
+        "id": "613141397"
+      },
+      {
+        "zone": "undisclosedfee.app",
+        "name": "send.notifications",
+        "type": "TXT",
+        "id": "613141401"
+      },
+      {
+        "zone": "undisclosedfee.app",
+        "name": "rsend.notifications",
+        "type": "CNAME",
+        "id": "613141404"
+      },
+      {
+        "zone": "undisclosedfee.app",
+        "name": "staging-api",
+        "type": "CNAME",
+        "id": "613141407"
+      }
+    ]
+  }
 }

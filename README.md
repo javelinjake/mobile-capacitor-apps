@@ -6,11 +6,7 @@ Six products are built on it so far: a football club management game, a daily sp
 
 I designed and built all of it: product and interaction design, the client apps, the backends, the realtime server, the shared packages and the tooling. How AI coding agents fit into that work is described [below](#working-with-ai-agents).
 
-<!--
-  LIVE DEMO: none of the products is public yet. playpixelpitch.app, undisclosedfee.app and muddleclub.app are
-  registered but currently show the registrar's holding page. Once one serves the app, add a line here, e.g.:
-  **[Play Undisclosed Fee in the browser](https://undisclosedfee.app)** · **[Try Muddle Club](https://muddleclub.app)**
--->
+**Play in the browser:** [Pixel Pitch](https://playpixelpitch.app) · [Undisclosed Fee](https://undisclosedfee.app) · [Skirting Board GP](https://skirtingboardgp.lewisdigital.dev) · [Gym](https://gym.lewisdigital.dev). Pixel Pitch and Undisclosed Fee run against staging servers, so accounts and progress may be reset. Muddle Club follows once its room server is hosted.
 
 **Contents:**
 [Products](#products) ·
@@ -44,7 +40,7 @@ I designed and built all of it: product and interaction design, the client apps,
 | **Template** ([`apps/template`](apps/template)) | The starting point every new app is copied from: auth, offline-first notes, settings. | The reference wiring for every shared package, and the integration tests that prove one user cannot reach another's data. |
 | **Playground** ([`apps/playground`](apps/playground)) | Every shared component with sample data, in five themes, with a reduced-motion switch. | The design system in isolation. |
 
-**Status.** All six products are in development and playtesting at version 0.1.0. Each builds for iOS and Android through Capacitor and has been built as an Android playtest build; Pixel Pitch has [recorded device playtests](docs/products/pixel-pitch/playtests). The store release tooling is written, but no app has been published to the App Store or Google Play yet.
+**Status.** All six products are in development and playtesting at version 0.1.0. Each builds for iOS and Android through Capacitor and has been built as an Android playtest build; Pixel Pitch has [recorded device playtests](docs/products/pixel-pitch/playtests). Four run on the web as public PWAs ([links above](#lewis-digital-mobile-platform)). The store release tooling is written, but no app has been published to the App Store or Google Play yet.
 
 ## Visual overview
 
