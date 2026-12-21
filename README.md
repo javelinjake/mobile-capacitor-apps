@@ -2,7 +2,7 @@
 
 A monorepo for designing, building and running mobile apps and games from one React and TypeScript codebase per product. Each product runs as an installable PWA and as an iOS and Android app through Capacitor, on a shared foundation: a design system built for phones, an offline write queue, a typed layer over native device APIs, a backend factory for Payload and Better Auth, and tooling that scaffolds, brands, checks and provisions each new app.
 
-Four products are built on it so far: a football club management game, a daily football quiz with private leagues, a realtime party game for a room full of phones, and a 3D build-and-drive toy car game. They share the platform without depending on each other.
+Four products are built on it so far: a football club management game, a daily sports quiz with private leagues in football, rugby and motorsport editions, a realtime party game for a room full of phones, and a 3D build-and-drive toy car game. They share the platform without depending on each other.
 
 I designed and built all of it: product and interaction design, the client apps, the backends, the realtime server, the shared packages and the tooling. How AI coding agents fit into that work is described [below](#working-with-ai-agents).
 
@@ -36,7 +36,7 @@ I designed and built all of it: product and interaction design, the client apps,
 | Product | What it is | What it exercises in the platform |
 | --- | --- | --- |
 | **Pixel Pitch** ([`apps/pixel-pitch`](apps/pixel-pitch)) | A pixel-art football club game: open packs, build a squad, play a league and cups on a timer, grow a stadium, join a crew. About 40 screens and five canvas mini-games. | Deterministic match engine shared by client and server, exactly-once purchases and rewards, RevenueCat, rewarded ads, local notifications, Apple and Google sign-in, sprite atlases, replays. |
-| **Undisclosed Fee** ([`apps/undisclosed-fee`](apps/undisclosed-fee)) | A daily football quiz where the rarer answer is worth more, played in private leagues with day and week tables. | Server-owned answers and clocks (answers never reach the client), per-player locks, scheduled jobs, shareable image cards, quiet-hours notifications. |
+| **Undisclosed Fee** ([`apps/undisclosed-fee`](apps/undisclosed-fee)) | A daily quiz where the rarer answer is worth more, played in private leagues with day and week tables. One game shipped as three store apps: football, rugby and motorsport. | Server-owned answers and clocks (answers never reach the client), per-player locks, scheduled jobs, shareable image cards, quiet-hours notifications. Editions: the client, server and rules are written once and every sport word comes from the edition. A question pipeline that knows no sport, with each sport as a plug-in, and Studio, a tool for reviewing the questions it makes. |
 | **Muddle Club** ([`apps/roomsnug`](apps/roomsnug)) | Thirteen party games for up to twelve phones in one room: quiz, draw, bluff, shout and keep your tea level by tilting your phone. | A realtime room server on Cloudflare Durable Objects with hibernating WebSockets, a pure reducer for game rules, per-player redacted views, motion sensors. |
 | **Brick Car** ([`apps/brick-car`](apps/brick-car)) | Build a toy car from bricks, drive it through challenges in a kitchen and a garden, change it and drive again. Runs entirely on the device. | three.js rendering, Rapier physics with a ray-cast vehicle, a fixed-step loop, landscape lock, an app with no backend at all. |
 | **Template** ([`apps/template`](apps/template)) | The starting point every new app is copied from: auth, offline-first notes, settings. | The reference wiring for every shared package, and the integration tests that prove one user cannot reach another's data. |
@@ -178,7 +178,7 @@ flowchart TB
   subgraph Apps["apps/ (one folder per product)"]
     direction LR
     PP["Pixel Pitch<br/>app · api · core · art · brand"]
-    UF["Undisclosed Fee<br/>app · api · core · content · brand"]
+    UF["Undisclosed Fee<br/>core · client · server · pipeline · studio<br/>3 editions: app · api · content · brand"]
     MC["Muddle Club<br/>app · core · room · content · brand"]
     BC["Brick Car<br/>app · core"]
     TP["Template<br/>app · api · brand"]
@@ -369,13 +369,13 @@ No performance figures are claimed here; these are the mechanisms in the code.
 
 ## Testing and code quality
 
-**Test files:** 393 in total.
+**Test files:** 422 in total.
 
 | Kind | Files | Where |
 | --- | --- | --- |
-| Unit | 294 | Shared packages (97), game rules in each `core` (98 across Pixel Pitch, Brick Car, Undisclosed Fee and Muddle Club), app logic, the room server, tooling (21) |
-| Integration | 68 | Each api against a real Postgres (Pixel Pitch 42, Undisclosed Fee 13, Template 12) and the Muddle Club Worker (1) |
-| End-to-end | 31 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template |
+| Unit | 321 | Shared packages (99), game rules in each `core` (99 across Pixel Pitch, Brick Car, Undisclosed Fee and Muddle Club), app logic, the room server, tooling (24) |
+| Integration | 68 | Each api against a real Postgres (Pixel Pitch 42, Undisclosed Fee 13 run against each of its three edition apis, Template 12) and the Muddle Club Worker (1) |
+| End-to-end | 33 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template |
 
 **Architecture check.** [`architecture-check.sh`](tooling/architecture-check/architecture-check.sh) runs in every workspace. Its rules, by group:
 
@@ -424,6 +424,8 @@ apps/<slug>/
   api/        Payload + Better Auth backend (@ld/api-<slug>), one database per product
   core/       Games: pure, deterministic rules shared by app and api
   room/       Realtime room server, a Cloudflare Worker (Muddle Club)
+  client/, server/  One product shipped as several store apps keeps its screens and backend here, once (Undisclosed Fee)
+  pipeline/, studio/  Undisclosed Fee's question pipeline and the tool for reviewing what it makes
   content/    Questions, packs and themes as data
   art/        Source art, sprite sheets and audio
   brand/      build.ts draws the logo, icons, store images and launch screens
@@ -439,6 +441,7 @@ packages/
 tooling/
   architecture-check          The rules above, as a tested script
   create-app, brand, native   Scaffolding, icon generation, native project configuration and releases
+  editions                    A new edition of a product, and the test that keeps editions' shared files in step
   provision, deploy, cms      Hosting, database, email and DNS; Vercel build; local Postgres
   apps, ci, docs              App registry, CI helpers (affected apps, bundle budget, Lighthouse), docs index
 docs/                         Guides, and product documents under docs/products/
@@ -449,6 +452,8 @@ docs/                         Guides, and product documents under docs/products/
 | Command | What it automates |
 | --- | --- |
 | `pnpm create:app -- --name "My App" [--kind game] [--write] [--native]` | Copies the template, renames packages, writes `app.meta.ts`, creates a database and registry entry, draws placeholder icons and, with `--native`, adds iOS and Android projects. A dry run until `--write`. |
+| `pnpm create:edition --sport <id> --accent <#rrggbb> --write` | Adds an edition of Undisclosed Fee for another sport: its app, api, brand and content, from the files every edition shares. A tooling test fails when an edition's copy of a shared file drifts. |
+| `pnpm pipeline <sport> <command>`, `pnpm studio <sport>` | Build, check and review an edition's questions. Each sport keeps its working database in a git-ignored `.data/`. |
 | `pnpm --filter <app> brand:build` | Draws every logo, favicon, PWA and store icon, feature graphic, splash and notification icon from code and installs them into the web and native projects. |
 | `pnpm --filter <app> native:configure` | Writes bundle ids, permissions, entitlements, privacy manifest, push files and icons into the native projects for `APP_ENV`, after checking capabilities against dependencies. |
 | `pnpm provision:api <slug> <staging\|prod>` | Creates the Vercel project, Neon database, Resend domain, DNS records and environment variables. Plans first, asks once, never adopts an unrecorded resource, keeps account keys in the macOS Keychain. |

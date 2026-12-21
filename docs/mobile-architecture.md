@@ -151,7 +151,7 @@ Permission prompts are asked from a button, after explaining why, and the functi
 
 From the imports in each app's `src/` and each `app.meta.ts`. **Used** means an app calls it; **Wired, off** means the app has the code path but the capability is switched off; **Available** means `@ld/native` wraps it, it is type-checked and declared, but no app calls it yet.
 
-| Feature | Template | Pixel Pitch | Undisclosed Fee | Muddle Club | Brick Car |
+| Feature | Template | Pixel Pitch | Undisclosed Fee (all editions) | Muddle Club | Brick Car |
 | --- | --- | --- | --- | --- | --- |
 | Platform checks, splash, status bar | Used | Used | Used | Used | Used |
 | App state (pause, resume) | Used | Used |  | Used | Used |
@@ -180,7 +180,7 @@ Muddle Club has no Capacitor native projects committed yet; it runs as a PWA. Br
 
 ## From a tap to a device capability
 
-Sharing a league card in Undisclosed Fee, end to end. The hook is [`use-share-who-played.ts`](../apps/undisclosed-fee/app/src/hooks/use-share-who-played.ts); the native work is [`share-image.ts`](../packages/native/src/share-image.ts).
+Sharing a league card in Undisclosed Fee, end to end. The hook is [`use-share-who-played.ts`](../apps/undisclosed-fee/client/src/hooks/use-share-who-played.ts); the native work is [`share-image.ts`](../packages/native/src/share-image.ts).
 
 ```mermaid
 sequenceDiagram
@@ -216,7 +216,7 @@ sequenceDiagram
 The consuming code is short because the platform decisions are made once:
 
 ```ts
-// apps/undisclosed-fee/app/src/hooks/use-share-who-played.ts
+// apps/undisclosed-fee/client/src/hooks/use-share-who-played.ts
 const table = await client.fetchQuery({ queryKey: gameKeys.table(leagueId, 'today'), queryFn: () => gameApi.table(leagueId, 'today'), staleTime: 10_000 })
 const card = whoPlayedCard(table, inviteUrl(table.league.inviteCode))
 const blob = await drawWhoPlayedCard(card)
