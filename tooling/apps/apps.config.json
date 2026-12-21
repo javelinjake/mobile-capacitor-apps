@@ -98,6 +98,20 @@
       "deployable": false
     },
     {
+      "slug": "gym",
+      "packageName": "@ld/app-gym",
+      "path": "apps/gym/app",
+      "web": "pwa",
+      "lighthousePaths": [
+        "/",
+        "/settings"
+      ],
+      "budget": {
+        "initialJsKb": 170
+      },
+      "deployable": false
+    },
+    {
       "slug": "skirting-board-gp",
       "packageName": "@ld/app-skirting-board-gp",
       "path": "apps/skirting-board-gp/app",

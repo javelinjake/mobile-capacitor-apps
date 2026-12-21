@@ -1,0 +1,114 @@
+import type { InferOutput } from 'valibot'
+import * as v from 'valibot'
+import { EQUIPMENT } from './exercises'
+
+const id = v.pipe(v.string(), v.minLength(1))
+const name = v.pipe(v.string(), v.minLength(1), v.maxLength(120))
+const count = (max: number) => v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(max))
+const grams = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(10_000_000))
+
+export const slotExercise = v.object({ id, name, equipment: v.picklist(EQUIPMENT) })
+export const slot = v.object({
+  id,
+  exercise: slotExercise,
+  /** Exercise ids that keep this slot when swapped in (same movement, other kit). */
+  swaps: v.pipe(v.array(id), v.maxLength(20)),
+  sets: count(20),
+  repMin: count(100),
+  repMax: count(100),
+  /** A known working weight typed during setup. History, when there is any, wins. */
+  startGrams: v.nullable(grams),
+})
+export const day = v.object({ id, name: v.pipe(v.string(), v.minLength(1), v.maxLength(60)), slots: v.pipe(v.array(slot), v.maxLength(30)) })
+export const programme = v.object({
+  id,
+  name,
+  origin: v.picklist(['mine', 'library']),
+  /** The library programme and version this was set up from. A personal copy keeps it as a record of where it came from. */
+  source: v.nullable(v.object({ id, version: count(1000) })),
+  days: v.pipe(v.array(day), v.minLength(1), v.maxLength(14)),
+  /** Preferred training weekdays, 0 = Sunday. Only a hint: the queue decides what is next, not the calendar. */
+  weekdays: v.pipe(v.array(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(6))), v.maxLength(7)),
+  /** Day ids still to do in this round, in order. The first is Up next. A missed day waits here. */
+  queue: v.array(id),
+  /** Completed rounds of every day. A session records the round it was started in. */
+  cycle: v.pipe(v.number(), v.integer(), v.minValue(0)),
+  paused: v.boolean(),
+  /** Every nth round is a lighter week (about 10% less load). Null for none. */
+  lighterEvery: v.nullable(count(52)),
+  createdAt: v.pipe(v.number(), v.integer(), v.minValue(0)),
+})
+
+export type Slot = InferOutput<typeof slot>
+export type Day = InferOutput<typeof day>
+export type Programme = InferOutput<typeof programme>
+
+/** A programme before the repository gives its days and slots ids. Built by pure functions from a saved workout, a session or the library. */
+export interface SlotDraft { exercise: Slot['exercise'], swaps: string[], sets: number, repMin: number, repMax: number, startGrams: number | null }
+export interface DayDraft { name: string, slots: SlotDraft[] }
+export interface ProgrammeDraft { name: string, origin: Programme['origin'], source: Programme['source'], days: DayDraft[], weekdays: number[], lighterEvery: number | null }
+
+export const DEFAULT_SLOT = { sets: 3, repMin: 8, repMax: 10 } as const
+
+export function validProgramme(p: Programme) {
+  const ids = p.days.map(d => d.id)
+  return new Set(ids).size === ids.length
+    && new Set(p.weekdays).size === p.weekdays.length
+    && p.queue.every(q => ids.includes(q))
+    && new Set(p.queue).size === p.queue.length
+    && p.days.every(d => d.slots.every(s => s.repMin <= s.repMax))
+}
+
+export function upNext(p: Programme): Day | null {
+  if (p.paused)
+    return null
+  const dayId = p.queue[0] ?? p.days[0]?.id
+  return p.days.find(d => d.id === dayId) ?? null
+}
+
+/** A finished session for this programme's day: that day leaves the queue. An emptied queue starts the next round. */
+export function completeDay(p: Programme, scheduled: { dayId: string, cycle: number }): Programme {
+  if (scheduled.cycle !== p.cycle || !p.queue.includes(scheduled.dayId))
+    return p
+  const queue = p.queue.filter(q => q !== scheduled.dayId)
+  return queue.length ? { ...p, queue } : { ...p, queue: p.days.map(d => d.id), cycle: p.cycle + 1 }
+}
+
+/** Bring a day to the front of this round: done early, or swapped with the day that was Up next. */
+export function bringForward(p: Programme, dayId: string): Programme {
+  if (!p.days.some(d => d.id === dayId))
+    return p
+  const rest = p.queue.filter(q => q !== dayId)
+  return { ...p, queue: [dayId, ...rest] }
+}
+
+/** A day added mid-round joins this round's queue; a removed day leaves it. Keeps the queue a list of real days. */
+export function withDays(p: Programme, days: Day[]): Programme {
+  const ids = days.map(d => d.id)
+  const added = ids.filter(dayId => !p.days.some(d => d.id === dayId))
+  let queue = [...p.queue.filter(q => ids.includes(q)), ...added]
+  let cycle = p.cycle
+  if (!queue.length) {
+    queue = ids
+    cycle += 1
+  }
+  return { ...p, days, queue, cycle }
+}
+
+export function isLighterWeek(p: Programme) {
+  return p.lighterEvery !== null && (p.cycle + 1) % p.lighterEvery === 0
+}
+
+const WEEKDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const
+export const weekdayShort = WEEKDAY.map(d => d.slice(0, 3))
+
+/** The next preferred weekday on or after today, as a word ("today", "tomorrow", "Friday"), or null without weekdays. */
+export function nextTrainingDay(weekdays: number[], today: number) {
+  if (!weekdays.length)
+    return null
+  for (let ahead = 0; ahead < 7; ahead++) {
+    if (weekdays.includes((today + ahead) % 7))
+      return ahead === 0 ? 'today' : ahead === 1 ? 'tomorrow' : WEEKDAY[(today + ahead) % 7]!
+  }
+  return null
+}

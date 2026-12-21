@@ -1,0 +1,52 @@
+# Gym
+
+An offline workout logger for someone who wants to put the phone down between sets. A spontaneous workout, a personal programme, a library plan and a finder result all lead to the same editable session.
+
+**Current state** · All four ways in are built and work offline: quick log (with the [UX review fixes](archive/2026-12-20-quick-log-review-fixes.md)), [my programmes with suggested weights](archive/2026-12-20-my-programmes.md), the [programme library](archive/2026-12-20-programme-library.md) and the [workout finder](archive/2026-12-20-workout-finder.md). The library programmes are unreviewed drafts. Gym is a working title.
+
+**Next review** · Playtest the new APK on Android in airplane mode: quick-log search and skipped sets, then set up Foundations from the library, follow Up next for a few sessions and note which suggested weights you change and why. Every phase exit in the [build plan](changes/2026-12-19-build-plan.md) is still open.
+
+- [Run and test the app](../../../apps/gym/app/README.md)
+- [Original brief](reference/2026-12-19-product-spec.md) from 19 December 2026, preserved as supplied. The build plan tracks recommendations and unresolved decisions.
+- [Blueprint design notes](reference/blueprint.md)
+- [How product changes are tracked](../README.md)
+
+<!-- docs:index -->
+
+## Now
+
+| Change | Status | Size | Summary |
+| --- | --- | --- | --- |
+| [Gym build plan](changes/2026-12-19-build-plan.md) | building | large | Build one editable offline session, then add personal programmes, a curated library and a workout finder in that order. |
+
+## Playtests
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [Gym Dev · Exercise search](playtests/2026-12-20.md) | 2026-12-20 | The main list already filters as you type, so the tester wants the extra suggestions above the field removed. |
+
+## Research
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [Gym UX review · Choosing a lift and logging a workout](research/2026-12-20-quick-log-ux/report.md) | 2026-12-20 | Use one list for exercise search, protect the entered weight during rep edits and distinguish skipped sets from logged work. |
+
+## Reference
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [Gym app product spec](reference/2026-12-19-product-spec.md) | 2026-12-19 |  |
+| [Blueprint design notes](reference/blueprint.md) |  |  |
+
+## Archive
+
+| Change | Status | Date | Summary |
+| --- | --- | --- | --- |
+| [Stage 1B–1D · Complete the quick-log workflow](archive/2026-12-20-complete-quick-log.md) | built | 2026-12-20 | Add rest and plate guidance, editable exercise plans, session completion, history, reusable workouts and local backup/restore. |
+| [Stage 2 · My programmes and suggested weights](archive/2026-12-20-my-programmes.md) | built | 2026-12-20 | Build a programme, pick training days, follow a queue where a missed day waits, and get explained weight suggestions that are counted for the four-week review. |
+| [Stage 3 · Programme library](archive/2026-12-20-programme-library.md) | built | 2026-12-20 | Six original draft programmes and a set-up that fits days, kit and known weights, previews week one and starts it. |
+| [Stage 1A · Log one set and recover it](archive/2026-12-20-quick-log-first-set.md) | built | 2026-12-20 | Start a real workout, select a lift, record and correct actual sets, and resume the locally committed draft. |
+| [Quick log · Fixes from the UX review](archive/2026-12-20-quick-log-review-fixes.md) | built | 2026-12-20 | One filtered exercise list with Enter to pick, a weight that survives rep edits, named skipped sets, visible errors, and notes and switches that save on leaving. |
+| [Stage 4 · Workout finder](archive/2026-12-20-workout-finder.md) | built | 2026-12-20 | Level, goal, time, kit and focus rank single workouts and then programmes, relaxing time and then focus with a note, never equipment. |
+
+<!-- /docs:index -->

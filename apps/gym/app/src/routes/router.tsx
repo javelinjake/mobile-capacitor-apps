@@ -1,0 +1,42 @@
+import { createBrowserRouter, Navigate } from 'react-router'
+import { EditSetPage } from '@/pages/EditSetPage'
+import { ExercisePickerPage } from '@/pages/ExercisePickerPage'
+import { FinderPage } from '@/pages/FinderPage'
+import { FinishPage } from '@/pages/FinishPage'
+import { HistoryDetailPage, HistoryPage } from '@/pages/HistoryPage'
+import { LibraryDetailPage } from '@/pages/LibraryDetailPage'
+import { LibraryPage } from '@/pages/LibraryPage'
+import { PlanPage } from '@/pages/PlanPage'
+import { PreviewPage } from '@/pages/PreviewPage'
+import { ProgrammePage } from '@/pages/ProgrammePage'
+import { ProgrammesPage } from '@/pages/ProgrammesPage'
+import { SettingsPage } from '@/pages/SettingsPage'
+import { TodayPage } from '@/pages/TodayPage'
+import { WorkoutPage } from '@/pages/WorkoutPage'
+import { GymShell } from '@/routes/GymShell'
+
+export const router = createBrowserRouter([
+  {
+    Component: GymShell,
+    children: [
+      { path: '/', Component: TodayPage },
+      { path: '/exercises', Component: ExercisePickerPage },
+      { path: '/workout', Component: WorkoutPage },
+      { path: '/sets/:setId', Component: EditSetPage },
+      { path: '/plan', Component: PlanPage },
+      { path: '/finish', Component: FinishPage },
+      { path: '/history', Component: HistoryPage },
+      { path: '/history/:id', Component: HistoryDetailPage },
+      { path: '/history/:id/sets/:setId', Component: EditSetPage },
+      { path: '/history/:id/add/:moveId', Component: EditSetPage },
+      { path: '/programmes', Component: ProgrammesPage },
+      { path: '/programmes/:id', Component: ProgrammePage },
+      { path: '/library', Component: LibraryPage },
+      { path: '/library/:id', Component: LibraryDetailPage },
+      { path: '/finder', Component: FinderPage },
+      { path: '/preview', Component: PreviewPage },
+      { path: '/settings', Component: SettingsPage },
+      { path: '*', element: <Navigate to="/" replace /> },
+    ],
+  },
+])

@@ -35,6 +35,10 @@ three). `pnpm review` checks the ones marked **checked**.
 
 - **A field with suggestions is docked at the bottom, with suggestions opening upwards** (`Combobox placement="above"`).
   Suggestions under a field are under the keyboard. Best match nearest the thumb.
+- **When the page is the list, the docked field filters it and opens nothing** (`FilterField`, not `Combobox`).
+  Suggestions above the field repeated the rows underneath and covered them, stars and count included. Bring the first
+  match into view as the query changes (it may have scrolled away), keep focus in the field, and let Enter pick it.
+  Put the field early in the focus order even though it is drawn at the bottom.
 - **The web view shrinks with the keyboard on iOS too** (`keyboardResize: 'native'`, the default in
   `@ld/config-capacitor`). With `body`, the bottom half of the screen sits under the keyboard.
 - **Sheets end at the keyboard** (`BottomSheet` uses `--ld-visible-height`), so a field in a sheet is never typed into

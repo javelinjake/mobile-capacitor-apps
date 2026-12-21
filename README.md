@@ -2,7 +2,7 @@
 
 A monorepo for designing, building and running mobile apps and games from one React and TypeScript codebase per product. Each product runs as an installable PWA and as an iOS and Android app through Capacitor, on a shared foundation: a design system built for phones, an offline write queue, a typed layer over native device APIs, a backend factory for Payload and Better Auth, and tooling that scaffolds, brands, checks and provisions each new app.
 
-Five products are built on it so far: a football club management game, a daily football quiz with private leagues, a realtime party game for a room full of phones, a 3D build-and-drive toy car game, and an idle racing game. They share the platform without depending on each other.
+Six products are built on it so far: a football club management game, a daily football quiz with private leagues, a realtime party game for a room full of phones, a 3D build-and-drive toy car game, an idle racing game, and an offline workout logger. They share the platform without depending on each other.
 
 I designed and built all of it: product and interaction design, the client apps, the backends, the realtime server, the shared packages and the tooling. How AI coding agents fit into that work is described [below](#working-with-ai-agents).
 
@@ -39,11 +39,12 @@ I designed and built all of it: product and interaction design, the client apps,
 | **Undisclosed Fee** ([`apps/undisclosed-fee`](apps/undisclosed-fee)) | A daily football quiz where the rarer answer is worth more, played in private leagues with day and week tables. | Server-owned answers and clocks (answers never reach the client), per-player locks, scheduled jobs, shareable image cards, quiet-hours notifications. |
 | **Muddle Club** ([`apps/roomsnug`](apps/roomsnug)) | Thirteen party games for up to twelve phones in one room: quiz, draw, bluff, shout and keep your tea level by tilting your phone. | A realtime room server on Cloudflare Durable Objects with hibernating WebSockets, a pure reducer for game rules, per-player redacted views, motion sensors. |
 | **Brick Car** ([`apps/brick-car`](apps/brick-car)) | Build a toy car from bricks, drive it through challenges in a kitchen and a garden, change it and drive again. Runs entirely on the device. | three.js rendering, Rapier physics with a ray-cast vehicle, a fixed-step loop, landscape lock, an app with no backend at all. |
+| **Gym** ([`apps/gym`](apps/gym)) | A workout logger for putting the phone down between sets: log a quick workout, follow your own programme with suggested weights, pick one of six library programmes or answer a few questions to get one. Rest timers, plate guidance, history and backups, all on the device. | Durable data with no backend: every change is one IndexedDB transaction that fails visibly rather than silently, a filterable exercise list from the forms package, offline use from the first launch. |
 | **Skirting Board GP** ([`apps/skirting-board-gp`](apps/skirting-board-gp)) | A tapping game: toy cars race round the skirting boards of a house. Tap the race for coins, spend them on faster motors, more cars and new rooms, and the cars keep earning while you are away. No sign-in, adverts or purchases. | An idle-game clock that pays time away once and never twice, a save kept in two alternating checksummed slots, a three.js race drawn at a quality tier that steps down when the phone cannot keep up, sounds made from arithmetic rather than audio files, a game menu docked over the live game. |
 | **Template** ([`apps/template`](apps/template)) | The starting point every new app is copied from: auth, offline-first notes, settings. | The reference wiring for every shared package, and the integration tests that prove one user cannot reach another's data. |
 | **Playground** ([`apps/playground`](apps/playground)) | Every shared component with sample data, in five themes, with a reduced-motion switch. | The design system in isolation. |
 
-**Status.** All five products are in development and playtesting at version 0.1.0. Each builds for iOS and Android through Capacitor and has been built as an Android playtest build; Pixel Pitch has [recorded device playtests](docs/products/pixel-pitch/playtests). The store release tooling is written, but no app has been published to the App Store or Google Play yet.
+**Status.** All six products are in development and playtesting at version 0.1.0. Each builds for iOS and Android through Capacitor and has been built as an Android playtest build; Pixel Pitch has [recorded device playtests](docs/products/pixel-pitch/playtests). The store release tooling is written, but no app has been published to the App Store or Google Play yet.
 
 ## Visual overview
 
@@ -183,6 +184,7 @@ flowchart TB
     MC["Muddle Club<br/>app · core · room · content · brand"]
     BC["Brick Car<br/>app · core"]
     SB["Skirting Board GP<br/>app · core · art · brand"]
+    GY["Gym<br/>app · brand"]
     TP["Template<br/>app · api · brand"]
   end
 
@@ -371,13 +373,13 @@ No performance figures are claimed here; these are the mechanisms in the code.
 
 ## Testing and code quality
 
-**Test files:** 410 in total.
+**Test files:** 422 in total.
 
 | Kind | Files | Where |
 | --- | --- | --- |
-| Unit | 309 | Shared packages (103), game rules in each `core` (104 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club and Skirting Board GP), app logic, the room server, tooling (21) |
+| Unit | 319 | Shared packages (105), game rules in each `core` (104 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club and Skirting Board GP), app logic, the room server, tooling (21) |
 | Integration | 68 | Each api against a real Postgres (Pixel Pitch 42, Undisclosed Fee 13, Template 12) and the Muddle Club Worker (1) |
-| End-to-end | 33 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template |
+| End-to-end | 35 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template |
 
 **Architecture check.** [`architecture-check.sh`](tooling/architecture-check/architecture-check.sh) runs in every workspace. Its rules, by group:
 
@@ -396,7 +398,7 @@ The check has its own tests, which build throwaway workspaces and run the real s
 
 </details>
 
-**Continuous integration** ([`checks.yaml`](.github/workflows/checks.yaml)) runs only what must block a merge, on the workspaces a change affects: lint, types, unit tests and the architecture check; for each client a mock-data production build, the bundle budget and the `@smoke` end-to-end tests on the phone profile (capped at three minutes); for each api migrations on an empty Postgres, integration tests and a production build. [`native.yaml`](.github/workflows/native.yaml) builds Android for affected apps and iOS on `main`. [`security.yaml`](.github/workflows/security.yaml) runs a weekly dependency audit. The full end-to-end suite and Lighthouse run locally.
+**Continuous integration** ([`checks.yaml`](.github/workflows/checks.yaml)) runs only what must block a merge, on the workspaces a change affects: lint, types, unit tests and the architecture check; for each client a mock-data production build, the bundle budget and the `@smoke` end-to-end tests on the phone profile (capped at three minutes); for each api migrations on an empty Postgres, integration tests and a production build. [`native.yaml`](.github/workflows/native.yaml) builds Android for the apps a pull request affects, and iOS on `main` for the apps a push changed (or every app, run by hand). [`security.yaml`](.github/workflows/security.yaml) audits dependencies on every pull request, every push to `main` and weekly, and Dependabot keeps the GitHub Actions, pinned by commit, up to date. The full end-to-end suite and Lighthouse run locally.
 
 **Type safety.** TypeScript `strict` with unused locals and parameters as errors. There is no `any` and no `@ts-ignore` in shared package source; `@ts-expect-error` appears only in compile-time tests of the telemetry event map. The backend factory uses documented casts where a shared package cannot name each app's generated Payload types.
 

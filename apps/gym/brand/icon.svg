@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024" width="1024" height="1024" role="img" aria-label="Gym app icon"><title>Gym app icon</title>
+    <rect width="1024" height="1024" fill="#ffc400"/>
+    <g transform="translate(512 512) scale(1)" fill="#121214">
+      <path d="M-424 -32H424V32H-424Z M-304 -208H-190V208H-304Z M190 -208H304V208H190Z"/>
+      <path d="M-146 -152H-64V152H-146Z M64 -152H146V152H64Z"/>
+    </g></svg>
