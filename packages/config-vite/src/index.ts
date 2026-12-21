@@ -243,6 +243,9 @@ export function createViteConfig(options: CreateViteConfigOptions): UserConfig {
               return 'router'
             if (/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?@tanstack\//.test(id))
               return 'query'
+            // A 3D game's renderer: the largest library an app ships, and one that changes only on an upgrade.
+            if (/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?three\//.test(id))
+              return 'three'
             return undefined
           },
         },

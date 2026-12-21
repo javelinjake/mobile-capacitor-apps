@@ -13,6 +13,12 @@ Work on the starter itself rather than one app: shared packages, the template, t
 | --- | --- | --- | --- |
 | [Starter reliability and release checks](changes/2026-12-16-starter-reliability.md) | building | large | Protect purchases and account changes across apps, then make retries and release checks consistent. |
 
+## Reference
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [Lewis Games \| Idle and incremental games](reference/LEWIS-GAMES-MASTER-SPEC.md) |  |  |
+
 ## Archive
 
 | Change | Status | Date | Summary |

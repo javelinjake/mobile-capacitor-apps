@@ -16,6 +16,8 @@ Run `pnpm review`, and the build of any app you touched. For an api, run its int
 
 Keep every source file under 500 lines (the architecture check fails it). Split by concern well before then.
 
+`README.md` describes what is on `main`. A change that alters what it says (a new or renamed product, a new shared package or tool command, test counts, how CI runs) updates it in the same change.
+
 ## End-to-end tests and Lighthouse
 
 CI is kept to what must block a merge, and must stay quick. The only browser test it runs is each app's smoke test (`test:e2e:smoke`): the one to three happy paths tagged `@smoke`, on the Android phone in Chromium, no retries, stopping at the first failure, three minutes at most. `createPlaywrightConfig` holds CI to that whatever the command asks for. Keep `@smoke` to journeys a player cannot do without, each a few seconds; a new app tags its own (the template has one).

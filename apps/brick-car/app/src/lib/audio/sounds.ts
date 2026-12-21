@@ -1,7 +1,7 @@
 import type { PlayerPreferences } from '@ld/brick-car-core'
 import type { SoundName } from './synth'
-import { createAudioManager } from '@ld/game'
-import { renderMusic, renderSound, SAMPLE_RATE } from './synth'
+import { createAudioManager, synthBuffer } from '@ld/game'
+import { renderMusic, renderSound } from './synth'
 
 type Manager = ReturnType<typeof createAudioManager>
 
@@ -18,12 +18,7 @@ function create(): Manager | null {
     { sfx: Object.fromEntries(NAMES.map(name => [name, name])), music: { loop: 'loop' } },
     {
       // Sounds are made in memory rather than fetched, so there is nothing to download and nothing to cache.
-      loadBuffer: async (context, key) => {
-        const data = key === 'loop' ? renderMusic() : renderSound(key as SoundName)
-        const buffer = context.createBuffer(1, data.length, SAMPLE_RATE)
-        buffer.copyToChannel(data as Float32Array<ArrayBuffer>, 0)
-        return buffer
-      },
+      loadBuffer: async (context, key) => synthBuffer(context, key === 'loop' ? renderMusic() : renderSound(key as SoundName)),
     },
   )
   return manager

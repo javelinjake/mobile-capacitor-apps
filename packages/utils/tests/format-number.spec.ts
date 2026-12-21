@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatNumber, formatPercent, formatSigned, formatSignedDiff } from '../src/number/format-number'
+import { formatCompact, formatNumber, formatPercent, formatSigned, formatSignedDiff } from '../src/number/format-number'
 
 describe('formatNumber', () => {
   it('rounds away float noise', () => {
@@ -53,5 +53,25 @@ describe('formatPercent', () => {
     expect(formatPercent(0.125, { decimals: 1, trim: true })).toBe('12.5%')
     expect(formatPercent(0.05, { signed: true })).toBe('+5%')
     expect(formatPercent(0.006, { decimals: 1, signed: true })).toBe('+0.6%')
+  })
+})
+
+describe('formatCompact', () => {
+  it('keeps small numbers whole and shortens the rest to three figures', () => {
+    expect([0, 7, 999, 1000, 1150, 1239, 12_345, 123_456, 1_234_567, 98_765_432_109, 4_500_000_000_000, 9_007_199_254_740_991].map(value => formatCompact(value)))
+      .toEqual(['0', '7', '999', '1.00k', '1.15k', '1.23k', '12.3k', '123k', '1.23M', '98.7B', '4.50T', '9.00Q'])
+  })
+
+  it('rounds a balance down and a price up', () => {
+    expect(formatCompact(1249)).toBe('1.24k')
+    expect(formatCompact(1241, { round: 'up' })).toBe('1.25k')
+    expect(formatCompact(1240, { round: 'up' })).toBe('1.24k')
+    expect(formatCompact(999_999, { round: 'up' })).toBe('1.00M')
+    expect(formatCompact(999_999)).toBe('999k')
+  })
+
+  it('drops fractions and signs negatives with a true minus', () => {
+    expect(formatCompact(12.9)).toBe('12')
+    expect(formatCompact(-1249)).toBe('−1.24k')
   })
 })

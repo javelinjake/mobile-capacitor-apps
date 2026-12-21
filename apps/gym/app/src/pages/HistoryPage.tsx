@@ -1,0 +1,193 @@
+import { AppBar, ScreenContent, ScreenFooter } from '@ld/mobile-ui'
+import { ConfirmDialog } from '@ld/ui'
+import { useState } from 'react'
+import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { useWorkout } from '@/app/workout-context'
+import { SaveError } from '@/features/workout/SaveError'
+import { SetRows } from '@/features/workout/SetRows'
+import { previousLoadChange, volume } from '@/lib/workout/library'
+import { setCount } from '@/lib/workout/model'
+import { displaySet } from '@/lib/workout/set-values'
+
+function dateLabel(time: number) {
+  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(time)
+}
+export function HistoryPage() {
+  const { library } = useWorkout()
+  const navigate = useNavigate()
+  const [exercise, setExercise] = useState('')
+  const exercises = [...new Map(library.history.flatMap(w => w.moves.map(m => [m.exercise.id, m.exercise] as const))).values()]
+  return (
+    <>
+      <AppBar title="History" onHome={() => navigate('/')} />
+      <ScreenContent>
+        <h1 className="headline">
+          Work done.
+          <span>On record.</span>
+        </h1>
+        <label className="measure block mb-4">
+          Filter by exercise
+          <select className="select w-full mt-2" value={exercise} onChange={e => setExercise(e.target.value)}>
+            <option value="">All sessions</option>
+            {exercises.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
+          </select>
+        </label>
+        <section className="drawing-frame border border-base-300 bg-base-100">
+          <div className="title-strip measure">{exercise ? 'Exercise progress' : 'Sessions'}</div>
+          {[...library.history].reverse().filter(w => !exercise || w.moves.some(m => m.exercise.id === exercise)).map(w => (
+            <Link key={w.id} className="block p-4 border-b border-dashed" to={`/history/${w.id}`}>
+              <span className="measure">{dateLabel(w.startedAt)}</span>
+              <h2 className="text-xl font-bold">{w.moves.map(m => m.exercise.name).join(' · ')}</h2>
+              <p>
+                {setCount(w)}
+                {' '}
+                sets ·
+                {' '}
+                {volume(w).toLocaleString('en-GB')}
+                {' '}
+                kg
+              </p>
+              {exercise && w.moves.filter(m => m.exercise.id === exercise).flatMap(m => m.sets.map(s => <p key={s.id}>{displaySet(s.actual, m.exercise.equipment)}</p>))}
+            </Link>
+          ))}
+          {!library.history.length && <p className="p-4">Your finished workouts will appear here.</p>}
+        </section>
+      </ScreenContent>
+    </>
+  )
+}
+export function HistoryDetailPage() {
+  const { id } = useParams()
+  const { library, commit, saving, stale } = useWorkout()
+  const workout = library.history.find(w => w.id === id)
+  const navigate = useNavigate()
+  const [note, setNote] = useState(workout?.note ?? '')
+  const [name, setName] = useState('')
+  const [remove, setRemove] = useState(false)
+  const [saved, setSaved] = useState(false)
+  if (!workout)
+    return <Navigate to="/history" replace />
+  const comparison = workout.moves.map(move => ({ name: move.exercise.name, delta: previousLoadChange(library, workout, move.exercise.id) })).find(c => c.delta !== null)
+  const minutes = Math.round(((workout.endedAt ?? workout.startedAt) - workout.startedAt) / 60000)
+  return (
+    <>
+      <AppBar title={dateLabel(workout.startedAt)} onHome={() => navigate('/')} onBack={() => navigate('/history')} />
+      <ScreenContent>
+        <h1 className="headline">
+          Workout done.
+          <span>
+            {setCount(workout)}
+            {' '}
+            sets in
+            {' '}
+            {minutes}
+            {' '}
+            min.
+          </span>
+        </h1>
+        <section className="drawing-frame border border-base-300 bg-base-100">
+          <div className="title-strip measure">
+            <span>Session</span>
+            <span>As built</span>
+          </div>
+          <div className="p-4">
+            <div className="relative h-6 border bg-base-200" aria-label="Logged set timeline">
+              {workout.moves.flatMap(m => m.sets.map(s => <span key={s.id} className="absolute inset-y-0 w-1 bg-neutral" style={{ left: `${Math.min(99, Math.max(0, (s.loggedAt - workout.startedAt) / Math.max(1, workout.endedAt! - workout.startedAt) * 100))}%` }} />))}
+            </div>
+            <div className="ruler" />
+            <div className="measure flex justify-between mt-2">
+              <span>{new Intl.DateTimeFormat('en-GB', { timeStyle: 'short' }).format(workout.startedAt)}</span>
+              <span>
+                {minutes}
+                {' '}
+                min
+              </span>
+              <span>{new Intl.DateTimeFormat('en-GB', { timeStyle: 'short' }).format(workout.endedAt!)}</span>
+            </div>
+          </div>
+          {workout.moves.map(m => (
+            <div key={m.id}>
+              <h2 className="p-4 text-xl font-bold border-t border-dashed">{m.exercise.name}</h2>
+              <SetRows move={m} editable workoutId={workout.id} />
+              <div className="p-4 flex items-center justify-between">
+                <span className="measure">
+                  {`${m.skipped} skipped · ${Math.max(0, m.targetSets - m.sets.length - m.skipped)} uncompleted`}
+                </span>
+                <Link className="btn btn-outline" to={`/history/${workout.id}/add/${m.id}`}>Add set</Link>
+              </div>
+            </div>
+          ))}
+          <div className="p-4 border-t">
+            <p className="measure">Lifted · external load</p>
+            <p className="text-3xl font-bold">
+              {volume(workout).toLocaleString('en-GB')}
+              {' '}
+              kg
+            </p>
+          </div>
+        </section>
+        {comparison && (
+          <div className="drawing-frame border border-base-300 bg-accent p-4 mt-5">
+            <p className="measure">
+              {comparison.name}
+              {' '}
+              · peak load
+            </p>
+            <p className="text-xl font-bold">{comparison.delta === 0 ? 'Same as last time' : `${comparison.delta! > 0 ? 'Up' : 'Down'} ${Math.abs(comparison.delta!)} kg against last time`}</p>
+          </div>
+        )}
+        <div className="grid gap-3 mt-5">
+          <label>
+            Session note
+            <textarea className="textarea w-full" value={note} maxLength={4000} onChange={e => setNote(e.target.value)} />
+          </label>
+          <button type="button" className="btn btn-outline" disabled={saving || stale || note === workout.note} onClick={() => void commit({ kind: 'note', workoutId: workout.id, note }, library.revision)}>Save note</button>
+          <label>
+            Save as workout
+            <input
+              className="input w-full"
+              value={name}
+              maxLength={120}
+              placeholder="Push day"
+              onChange={(e) => {
+                setName(e.target.value)
+                setSaved(false)
+              }}
+            />
+          </label>
+          <button type="button" className="btn btn-outline" disabled={saving || stale || !name.trim() || saved} onClick={async () => setSaved(await commit({ kind: 'save-template', workoutId: workout.id, name }, library.revision))}>{saved ? 'Workout saved' : 'Save workout'}</button>
+          <button type="button" className="btn btn-outline text-error" onClick={() => setRemove(true)}>Delete session</button>
+        </div>
+      </ScreenContent>
+      <ScreenFooter className="plan-footer">
+        <div className="w-full">
+          <SaveError compact />
+          <button
+            type="button"
+            className="btn btn-primary drawing-frame w-full"
+            disabled={saving}
+            onClick={async () => {
+              // An edited note is saved on the way out. If that fails, stay here with the text intact.
+              if (note === workout.note || await commit({ kind: 'note', workoutId: workout.id, note }, library.revision))
+                navigate('/')
+            }}
+          >
+            {note === workout.note ? 'Finish →' : 'Save note and finish →'}
+          </button>
+        </div>
+      </ScreenFooter>
+      <ConfirmDialog
+        open={remove}
+        title="Delete recorded workout?"
+        body="This permanently removes the session and its sets from this device."
+        confirmLabel="Delete"
+        onCancel={() => setRemove(false)}
+        onConfirm={async () => {
+          if (await commit({ kind: 'delete-history', workoutId: workout.id }, library.revision))
+            navigate('/history')
+          setRemove(false)
+        }}
+      />
+    </>
+  )
+}

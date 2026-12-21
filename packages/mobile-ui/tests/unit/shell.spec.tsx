@@ -1,5 +1,5 @@
 import { fireEvent, render, screen } from '@testing-library/react'
-import { MemoryRouter } from 'react-router'
+import { MemoryRouter, useLocation, useNavigate } from 'react-router'
 import { describe, expect, it, vi } from 'vitest'
 import { ActionSheet, AppBar, BottomSheet, BottomTabBar, MobileShell, ScreenContent, ScreenFooter } from '../../src'
 
@@ -58,6 +58,72 @@ describe('bottomTabBar labels', () => {
     expect(tab.className).toContain('whitespace-nowrap')
     // Four equal columns, none wider than its share.
     expect(screen.getByRole('navigation', { name: 'Primary' }).style.gridTemplateColumns).toBe('repeat(4, minmax(0, 1fr))')
+  })
+})
+
+describe('bottomTabBar states', () => {
+  it('marks the open tab, and sends a tab with somewhere to go when open there instead', () => {
+    render(
+      <MemoryRouter initialEntries={['/garage/car/3']}>
+        <BottomTabBar items={[{ to: '/garage', label: 'Garage', activeTo: '/' }, { to: '/track', label: 'Track', activeTo: '/' }]} />
+      </MemoryRouter>,
+    )
+    const garage = screen.getByRole('link', { name: 'Garage' })
+    expect(garage.getAttribute('aria-current')).toBe('page')
+    expect(garage.getAttribute('href')).toBe('/')
+    expect(screen.getByRole('link', { name: 'Track' }).getAttribute('href')).toBe('/track')
+    expect(screen.getByRole('link', { name: 'Track' }).getAttribute('aria-current')).toBeNull()
+  })
+
+  it('keeps a locked tab in place and says what opens it when tapped', () => {
+    const onLockedPress = vi.fn()
+    render(
+      <MemoryRouter>
+        <BottomTabBar
+          items={[{ to: '/garage', label: 'Garage', icon: <svg /> }, { to: '/research', label: 'Research', locked: 'Opens after your first move', badge: 2 }]}
+          onLockedPress={onLockedPress}
+        />
+      </MemoryRouter>,
+    )
+    expect(screen.queryByRole('link', { name: /Research/ })).toBeNull()
+    const locked = screen.getByRole('button', { name: 'Research, locked. Opens after your first move' })
+    expect(locked.getAttribute('aria-disabled')).toBe('true')
+    expect(screen.queryByLabelText('2 waiting')).toBeNull()
+    fireEvent.click(locked)
+    expect(onLockedPress).toHaveBeenCalledWith(expect.objectContaining({ to: '/research' }))
+  })
+
+  it('can replace the history entry, so Back closes a layer instead of walking back through tabs', () => {
+    function Where() {
+      const location = useLocation()
+      const navigate = useNavigate()
+      return (
+        <>
+          <output>{location.pathname}</output>
+          <button type="button" onClick={() => void navigate(-1)}>Back</button>
+        </>
+      )
+    }
+    render(
+      <MemoryRouter initialEntries={['/', '/garage']} initialIndex={1}>
+        <Where />
+        <BottomTabBar replace items={[{ to: '/garage', label: 'Garage', activeTo: '/' }, { to: '/track', label: 'Track', activeTo: '/' }]} />
+      </MemoryRouter>,
+    )
+    fireEvent.click(screen.getByRole('link', { name: 'Track' }))
+    expect(screen.getByRole('status').textContent).toBe('/track')
+    fireEvent.click(screen.getByRole('button', { name: 'Back' }))
+    expect(screen.getByRole('status').textContent).toBe('/')
+  })
+
+  it('treats a root tab as open only at the root', () => {
+    render(
+      <MemoryRouter initialEntries={['/settings']}>
+        <BottomTabBar items={[{ to: '/', label: 'Home' }, { to: '/settings', label: 'Settings' }]} />
+      </MemoryRouter>,
+    )
+    expect(screen.getByRole('link', { name: 'Home' }).getAttribute('aria-current')).toBeNull()
+    expect(screen.getByRole('link', { name: 'Settings' }).getAttribute('aria-current')).toBe('page')
   })
 })
 

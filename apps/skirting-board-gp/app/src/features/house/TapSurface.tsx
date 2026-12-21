@@ -1,0 +1,108 @@
+import type { CelebrationContent } from './Celebration'
+import type { GameView } from '@/lib/game/session'
+import type { RaceStage, StageInsets } from '@/lib/race'
+import { batteryNow } from '@ld/skirting-board-gp-core'
+import { formatCompact } from '@ld/utils/number/format-number'
+import { useCallback, useEffect, useRef } from 'react'
+import { haptics } from '@/lib/feedback'
+import { Floaters } from '@/lib/floaters'
+import { BALANCE, game } from '@/lib/game/game'
+import { playSound, playTap } from '@/lib/sounds'
+import { LooseBattery } from './LooseBattery'
+
+/**
+ * The whole race is the button. Every finger that lands pays at once, where it lands, so two thumbs earn twice as fast.
+ * Over it rise the coins from taps, laps and caught batteries.
+ */
+export function TapSurface({ view, stage, insets, reducedMotion, onCelebrate }: {
+  view: GameView
+  stage: RaceStage | null
+  insets: StageInsets
+  reducedMotion: boolean
+  onCelebrate: (content: CelebrationContent) => void
+}) {
+  const { economy } = view.save
+  const floaters = useRef<Floaters | null>(null)
+  const surface = useRef<HTMLButtonElement>(null)
+  const layer = useCallback((element: HTMLDivElement | null) => {
+    if (!element)
+      return
+    const made = new Floaters(element)
+    floaters.current = made
+    return () => {
+      floaters.current = null
+      made.dispose()
+    }
+  }, [])
+
+  const tapAt = (clientX: number, clientY: number) => {
+    const box = surface.current!.getBoundingClientRect()
+    const before = game.getView().save.economy.turbo
+    const result = game.tap()
+    if (!result)
+      return
+    floaters.current?.show(clientX - box.left, clientY - box.top, `+${formatCompact(result.credits)}`, result.lucky ? 'lucky' : 'tap', reducedMotion)
+    if (result.turbo) {
+      playSound('turbo')
+      haptics.buzz('success')
+      onCelebrate({ title: 'Turbo', detail: `Every car ${BALANCE.turbo.speed}× as fast` })
+      return
+    }
+    if (result.lucky)
+      playSound('lucky')
+    else
+      playTap(before.leftMs > 0 ? 1 : before.charge / BALANCE.turbo.taps)
+    haptics.tick(result.lucky ? 'heavy' : 'light')
+  }
+
+  // A lap's coins rise from the finish line.
+  const { payout } = view
+  const seen = useRef(payout?.serial ?? 0)
+  useEffect(() => {
+    if (!payout || payout.serial === seen.current)
+      return
+    seen.current = payout.serial
+    const line = stage?.finishLine()
+    if (line)
+      floaters.current?.show(line.x, line.y, `+${formatCompact(payout.credits)}`, 'lap', reducedMotion)
+  }, [payout, stage, reducedMotion])
+
+  const battery = batteryNow(economy, BALANCE)
+  const catchIt = (serial: number, clientX: number, clientY: number) => {
+    const box = surface.current!.getBoundingClientRect()
+    const result = game.catchBattery(serial)
+    if (!result.ok)
+      return
+    playSound('battery')
+    haptics.buzz('success')
+    floaters.current?.show(Math.min(box.width - 70, Math.max(70, clientX - box.left)), clientY - box.top, `+${formatCompact(result.credits)}`, 'bonus', reducedMotion)
+  }
+
+  return (
+    <>
+      <button
+        ref={surface}
+        type="button"
+        aria-label="Tap the track to earn coins"
+        data-testid="tap-surface"
+        data-haptics="none"
+        className="absolute inset-0 touch-none outline-offset-[-4px]"
+        onPointerDown={(event) => {
+          if (event.button === 0)
+            tapAt(event.clientX, event.clientY)
+        }}
+        onClick={(event) => {
+          // A finger has been paid for already: a click with no pointer behind it is a key or a screen reader.
+          if (event.detail !== 0)
+            return
+          const box = event.currentTarget.getBoundingClientRect()
+          tapAt(box.left + box.width / 2, box.top + box.height / 2)
+        }}
+      >
+        {economy.taps === 0 ? <span className="sb-here" style={{ top: `calc(${insets.top}px + (100% - ${insets.top + insets.bottom}px) / 2)` }} aria-hidden="true" /> : null}
+      </button>
+      {battery ? <LooseBattery key={battery.serial} battery={battery} insets={insets} reducedMotion={reducedMotion} onCatch={catchIt} /> : null}
+      <div ref={layer} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden="true" />
+    </>
+  )
+}

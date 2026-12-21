@@ -154,6 +154,34 @@
         "initialJsKb": 400
       },
       "deployable": false
+    },
+    {
+      "slug": "gym",
+      "packageName": "@ld/app-gym",
+      "path": "apps/gym/app",
+      "web": "pwa",
+      "lighthousePaths": [
+        "/",
+        "/settings"
+      ],
+      "budget": {
+        "initialJsKb": 170
+      },
+      "deployable": false
+    },
+    {
+      "slug": "skirting-board-gp",
+      "packageName": "@ld/app-skirting-board-gp",
+      "path": "apps/skirting-board-gp/app",
+      "core": {
+        "packageName": "@ld/skirting-board-gp-core",
+        "path": "apps/skirting-board-gp/core"
+      },
+      "web": "playtest",
+      "budget": {
+        "initialJsKb": 400
+      },
+      "deployable": false
     }
   ]
 }
