@@ -64,6 +64,10 @@ export interface AppIdentity {
   name: string
   appId: string
   hostname: string | null
+  /** `auth.google` is on: the api needs Google's web client id (`GOOGLE_CLIENT_ID`). */
+  googleSignIn: boolean
+  /** `capabilities.ads` is on: the api needs the app's own rewarded ad units (`ADMOB_AD_UNITS`). */
+  rewardedAds: boolean
 }
 
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/
@@ -103,7 +107,10 @@ export function readIdentity(repoRoot: string, slug: string): AppIdentity {
   const appId = field('appId')
   if (!name || !appId)
     throw new Error(`Could not read name and appId from apps/${slug}/app/app.meta.ts.`)
-  return { name, appId, hostname: field('hostname') || null }
+  // Comments are left out, so a flag mentioned in one is not read as set.
+  const code = text.replace(/\/\*[\s\S]*?\*\//g, '').replace(/^\s*\/\/.*$/gm, '')
+  const flag = (key: string) => new RegExp(`\\b${key}:\\s*true\\b`).test(code)
+  return { name, appId, hostname: field('hostname') || null, googleSignIn: flag('google'), rewardedAds: flag('ads') }
 }
 
 /** The bundle id each environment's app is built with (`APP_ENV`): the store id, and `.staging` for staging. */

@@ -35,7 +35,7 @@
       "budget": {
         "initialJsKb": 400
       },
-      "deployable": false
+      "deployable": true
     },
     {
       "slug": "brick-car",
@@ -76,7 +76,7 @@
       "budget": {
         "initialJsKb": 400
       },
-      "deployable": false
+      "deployable": true
     },
     {
       "slug": "undisclosed-fee-rugby",
@@ -167,7 +167,7 @@
       "budget": {
         "initialJsKb": 170
       },
-      "deployable": false
+      "deployable": true
     },
     {
       "slug": "skirting-board-gp",
@@ -181,7 +181,7 @@
       "budget": {
         "initialJsKb": 400
       },
-      "deployable": false
+      "deployable": true
     }
   ]
 }

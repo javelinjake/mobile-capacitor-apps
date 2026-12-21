@@ -16,7 +16,7 @@ import { dnsStep } from './steps/dns.ts'
 import { vercelDomainStep } from './steps/domain.ts'
 import { neonStep } from './steps/neon.ts'
 import { resendStep } from './steps/resend.ts'
-import { adminEmail, adminPassword, FIRST_DEPLOY_KEYS, firstDeployPending, REQUIRED_KEYS, vercelEnvStep } from './steps/vercel-env.ts'
+import { adminEmail, adminPassword, FIRST_DEPLOY_KEYS, firstDeployPending, requiredKeys, vercelEnvStep } from './steps/vercel-env.ts'
 import { vercelProjectStep } from './steps/vercel-project.ts'
 
 /** Run order. Each step is planned again just before it is applied, so it sees what the earlier ones made. */
@@ -200,7 +200,7 @@ export async function run(options: Options, deps: RunDeps = {}) {
       throw new StopError(`No Vercel project recorded for ${label}. Set it up first.`)
     // The build would pass and the server would then refuse to start: say what is missing instead.
     const present = vercel.envKeys(await vercel.listEnv(ctx, projectId), 'production')
-    const missing = REQUIRED_KEYS.filter(key => !present.has(key))
+    const missing = requiredKeys(ctx.identity).filter(key => !present.has(key))
     if (missing.length)
       throw new StopError(`${label} is missing ${missing.join(', ')}, and the api will not start without them. Run pnpm provision:api ${label} to see what each waits for.`)
     const deployment = await vercel.deployBranch(ctx, projectId, PRODUCTION_BRANCH[options.env])

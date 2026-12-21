@@ -1,0 +1,32 @@
+{
+  "region": "lhr1",
+  "neonRegion": "aws-eu-west-2",
+  "dns": "porkbun",
+  "dnsZone": "undisclosedfee.app",
+  "emailFrom": "Undisclosed Fee <hello@notifications.undisclosedfee.app>",
+  "adminEmail": null,
+  "environments": {
+    "staging": {
+      "vercelProject": "undisclosed-fee-api-staging",
+      "domain": "staging-api.undisclosedfee.app",
+      "appOrigins": [
+        "https://undisclosedfee.app",
+        "https://staging.undisclosedfee.app"
+      ],
+      "googleClientId": null,
+      "admobAdUnits": "ca-app-pub-3940256099942544/5224354917",
+      "resources": {}
+    },
+    "prod": {
+      "vercelProject": "undisclosed-fee-api",
+      "domain": "api.undisclosedfee.app",
+      "appOrigins": [
+        "https://undisclosedfee.app"
+      ],
+      "googleClientId": null,
+      "admobAdUnits": null,
+      "resources": {}
+    }
+  },
+  "resources": {}
+}

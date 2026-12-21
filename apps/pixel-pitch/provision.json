@@ -10,6 +10,7 @@
       "vercelProject": "pixel-pitch-api-staging",
       "domain": "staging-api.playpixelpitch.app",
       "appOrigins": [
+        "https://playpixelpitch.app",
         "https://staging.playpixelpitch.app"
       ],
       "googleClientId": "912590417226-b7kii8mq41uq7o2rv2qfo80fmp72tfk7.apps.googleusercontent.com",

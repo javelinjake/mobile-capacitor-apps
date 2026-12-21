@@ -1,3 +1,4 @@
+import type { AppIdentity } from '../lib/config.ts'
 import type { Action, Context, Step } from '../lib/context.ts'
 import type { EnvVar } from '../providers/vercel.ts'
 import { randomBytes } from 'node:crypto'
@@ -13,20 +14,25 @@ export const DATABASE_KEYS = ['DATABASE_URL', 'DATABASE_URL_UNPOOLED']
 /** Made here and never seen by anyone: each environment has its own. */
 export const GENERATED_KEYS = ['PAYLOAD_SECRET', 'BETTER_AUTH_SECRET', 'CRON_SECRET', 'REVENUECAT_WEBHOOK_SECRET']
 
-/** Every variable the api needs before it will start in production (`@ld/backend` env and auth checks). */
-export const REQUIRED_KEYS = [
-  ...DATABASE_KEYS,
-  ...GENERATED_KEYS,
-  'EMAIL_DELIVERY_MODE',
-  'EMAIL_FROM',
-  'RESEND_API_KEY',
-  'APP_ORIGINS',
-  'MEDIA_STORAGE',
-  'SERVER_URL',
-  'APPLE_APP_BUNDLE_ID',
-  'GOOGLE_CLIENT_ID',
-  'ADMOB_AD_UNITS',
-]
+/**
+ * Every variable the api needs before it will start in production (`@ld/backend` env and auth checks). Google's
+ * client id and the ad units are needed only by an app that offers Google sign-in or rewarded ads.
+ */
+export function requiredKeys(identity: Pick<AppIdentity, 'googleSignIn' | 'rewardedAds'>) {
+  return [
+    ...DATABASE_KEYS,
+    ...GENERATED_KEYS,
+    'EMAIL_DELIVERY_MODE',
+    'EMAIL_FROM',
+    'RESEND_API_KEY',
+    'APP_ORIGINS',
+    'MEDIA_STORAGE',
+    'SERVER_URL',
+    'APPLE_APP_BUNDLE_ID',
+    ...(identity.googleSignIn ? ['GOOGLE_CLIENT_ID'] : []),
+    ...(identity.rewardedAds ? ['ADMOB_AD_UNITS'] : []),
+  ]
+}
 
 /** Set for the first deploy only: --check removes the password once the server is up and the admin exists. */
 export const FIRST_DEPLOY_KEYS = ['PAYLOAD_ADMIN_PASSWORD']
@@ -75,7 +81,7 @@ export function adminPassword(ctx: Context) {
 /** The values that are known from provision.json and app.meta.ts. A null one waits. */
 function fixedValues(ctx: Context): Array<[string, string | null, string]> {
   const target = ctx.target
-  return [
+  const values: Array<[string, string | null, string]> = [
     ['EMAIL_DELIVERY_MODE', ctx.config.emailFrom ? 'resend' : null, 'emailFrom is needed for email.'],
     ['EMAIL_FROM', ctx.config.emailFrom, 'emailFrom is not set.'],
     ['APP_ORIGINS', target.appOrigins.length ? target.appOrigins.join(',') : null, `environments.${ctx.env}.appOrigins is empty, and the api will not start without it.`],
@@ -86,6 +92,8 @@ function fixedValues(ctx: Context): Array<[string, string | null, string]> {
     ['GOOGLE_CLIENT_ID', target.googleClientId, `GOOGLE_CLIENT_ID waits for environments.${ctx.env}.googleClientId: Google Cloud's Web OAuth client id (docs/native-release.md, "Sign in with Google and Apple"). The api will not start without it.`],
     ['ADMOB_AD_UNITS', target.admobAdUnits, `ADMOB_AD_UNITS waits for environments.${ctx.env}.admobAdUnits: the app's own rewarded ad unit ids from AdMob. The api will not start without it.`],
   ]
+  const required = new Set(requiredKeys(ctx.identity))
+  return values.filter(([key]) => required.has(key) || !['GOOGLE_CLIENT_ID', 'ADMOB_AD_UNITS'].includes(key))
 }
 
 /** Every variable the api needs, on the project's Production deployments. Each is added only where it is missing. */
@@ -168,7 +176,7 @@ export const vercelEnvStep: Step = {
       plan.done.push(resources.firstDeploy === 'set' ? 'First administrator\'s variables set (--check removes the password once the server is up)' : 'First deploy finished')
     }
 
-    const set_ = REQUIRED_KEYS.filter(key => present.has(key))
+    const set_ = requiredKeys(ctx.identity).filter(key => present.has(key))
     if (set_.length)
       plan.done.push(set_.join(', '))
     if (blockers.length)

@@ -15,9 +15,9 @@ Root directory `apps/<slug>/api`. It has a `vercel.json`: Next.js, region `lhr1`
 
 ## app project
 
-Root directory `apps/<slug>/app`. Its `vercel.ts` (read at build time) sends `/api` to the backend and sets cache and security headers. Set **`API_ORIGIN`** to the api's address, for Production and for Preview (Preview can point at the production API or a preview API). For crash reports, also set `VITE_SENTRY_DSN`, and `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT` so the build uploads source maps (they are deleted from the output after upload). `build:vercel` builds a live web PWA and refuses mock data. An app with no `api` in the registry needs no `API_ORIGIN` (its `vercel.ts` forwards nothing, and its `vite.config.ts` sets `noApi`). One with a `room` server needs `VITE_ROOM_URL`, the server's https address.
+Named `<slug>-web`, root directory `apps/<slug>/app`, with **Include source files outside of the Root Directory** on (the build reads the shared packages). Its `vercel.ts` (read at build time) sends `/api` to the backend and sets cache and security headers. Set **`API_ORIGIN`** to the api's address, for Production and for Preview (Preview can point at the production API or a preview API). For crash reports, also set `VITE_SENTRY_DSN`, and `SENTRY_AUTH_TOKEN`, `SENTRY_ORG` and `SENTRY_PROJECT` so the build uploads source maps (they are deleted from the output after upload). `build:vercel` builds a live web PWA and refuses mock data. An app with no `api` in the registry needs no `API_ORIGIN` (its `vercel.ts` forwards nothing, and its `vite.config.ts` sets `noApi`). One with a `room` server needs `VITE_ROOM_URL`, the server's https address.
 
-Only the production deployment may be indexed (`robots.txt`). A game's web build is a playtest: turn on Deployment Protection.
+Only the production deployment may be indexed (`robots.txt`). A game whose web build is still a playtest (`"web": "playtest"` and `"deployable": false` in `tooling/apps/apps.config.json`) turns on Deployment Protection; one that is public is marked `"deployable": true`. The address goes on the project as its domain: an app's own `.app` domain at the apex (with `www` redirecting to it), or a subdomain of `lewisdigital.dev` for one without its own.
 
 ## Checks before you promote
 

@@ -7,7 +7,7 @@ import { afterEach, beforeEach, describe, it } from 'node:test'
 import { GOOGLE_TEST_REWARDED_UNIT, readAccounts, resolveAdminEmail, validateConfig } from './lib/config.ts'
 import { recordState } from './providers/dns.ts'
 import { parseArgs, run } from './provision.ts'
-import { REQUIRED_KEYS } from './steps/vercel-env.ts'
+import { requiredKeys } from './steps/vercel-env.ts'
 import { FakeProviders, fakeSecret } from './tests/fake-providers.ts'
 
 const SLUG = 'demo'
@@ -16,6 +16,9 @@ const META = `export const appMeta = {
   shortName: 'Demo',
   appId: 'uk.co.example.demo',
   hostname: 'demo.app',
+  // Not read: ads: true
+  auth: { emailPassword: true, anonymous: true, apple: true, google: true },
+  capabilities: { ads: true },
 } as const
 `
 
@@ -136,7 +139,7 @@ describe('provision:api', () => {
     assert.ok(fake.dns.some(record => record.name === 'resend._domainkey.notifications'))
 
     const env = Object.fromEntries(fake.vercelEnv.map(item => [item.key, item]))
-    for (const key of REQUIRED_KEYS.filter(key => key !== 'GOOGLE_CLIENT_ID'))
+    for (const key of requiredKeys({ googleSignIn: true, rewardedAds: true }).filter(key => key !== 'GOOGLE_CLIENT_ID'))
       assert.ok(env[key], `${key} is set`)
     assert.equal(env.GOOGLE_CLIENT_ID, undefined)
     assert.equal(env.APPLE_APP_BUNDLE_ID!.value, 'uk.co.example.demo.staging')
@@ -210,6 +213,21 @@ describe('provision:api', () => {
     })
     await setUp()
     await assert.rejects(run({ slug: SLUG, env: 'staging', mode: 'deploy' }, deps()), /missing GOOGLE_CLIENT_ID/)
+  })
+
+  it('needs Google\'s client id and ad units only for an app that offers Google sign-in or rewarded ads', async () => {
+    writeFileSync(join(root, 'apps', SLUG, 'app', 'app.meta.ts'), META.replace('google: true', 'google: false').replace('ads: true }', 'ads: false }'))
+    await setUp()
+    editConfig(root, (config) => {
+      config.dns = 'porkbun'
+      config.environments.staging.admobAdUnits = null
+    })
+    await setUp()
+    assert.ok(!log.some(line => line.includes('GOOGLE_CLIENT_ID waits') || line.includes('ADMOB_AD_UNITS waits')))
+    const keys = fake.vercelEnv.map(item => item.key)
+    assert.ok(!keys.includes('GOOGLE_CLIENT_ID') && !keys.includes('ADMOB_AD_UNITS'))
+    await run({ slug: SLUG, env: 'staging', mode: 'deploy' }, deps())
+    assert.ok(fake.calls.some(call => call.url.includes('/v13/deployments')))
   })
 
   it('deploys main to staging, and once it is healthy removes the admin password', async () => {

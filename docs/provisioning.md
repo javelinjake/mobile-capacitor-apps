@@ -47,7 +47,7 @@ cp tooling/provision/accounts.local.example.json tooling/provision/accounts.loca
 | `environments.<env>.admobAdUnits` | The rewarded ad units AdMob may pay for. Staging starts on Google's test unit; production needs the app's own |
 | `resources` | Written by the script: ids only |
 
-The api will not start in production without the database, its secrets, Resend, `APP_ORIGINS`, the Apple bundle id, the Google client id and the ad units (`packages/backend/src/env.ts`). The script sets every one it can, says what each missing one waits for, and `--deploy` refuses until none is missing.
+The api will not start in production without the database, its secrets, Resend, `APP_ORIGINS` and the Apple bundle id, and, for an app whose `app.meta.ts` turns on Google sign-in (`auth.google`) or rewarded ads (`capabilities.ads`), the Google client id or the ad units (`packages/backend/src/env.ts`). The script sets every one it can, says what each missing one waits for, and `--deploy` refuses until none is missing.
 
 ## Setting a server up
 
