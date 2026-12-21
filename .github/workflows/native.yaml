@@ -1,7 +1,8 @@
 # Proves the iOS and Android projects still build. Unsigned, so it needs no secrets. Signing and store upload are in
 # release-native.yaml.
-# On a pull request only the apps the change affects are built, and only for Android. iOS needs a macOS runner, which
-# costs ten times as much and is often unavailable, so it builds on main and by hand.
+# Only the apps a change affects are built. A pull request builds them for Android only. iOS needs a macOS runner, which
+# costs ten times as much and is often unavailable, so it builds on main (the apps that push changed, two at a time)
+# and by hand (every app).
 name: Native builds
 
 on:
@@ -30,13 +31,14 @@ permissions:
   contents: read
 
 env:
-  # Compare against the pull request's base, to build only the apps it affects.
-  TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha }}
+  # Compare against the pull request's base, or the previous commit on main, to build only the apps a change affects.
+  TURBO_SCM_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
 
 jobs:
   pick:
     name: Find apps with native projects
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     outputs:
       native: ${{ steps.pick.outputs.native }}
     steps:
@@ -51,10 +53,11 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - id: pick
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            node tooling/ci/affected.mjs --kind native --fallback-all
-          else
+          # A push with no previous commit (a new branch or a force push) has an all-zero `before`: build everything.
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ] || [ -z "${TURBO_SCM_BASE//0/}" ]; then
             node tooling/ci/affected.mjs --all --kind native
+          else
+            node tooling/ci/affected.mjs --kind native --fallback-all
           fi
 
   android:
@@ -98,6 +101,8 @@ jobs:
     timeout-minutes: 25
     strategy:
       fail-fast: false
+      # macOS runners are scarce: queue the rest rather than wait for many at once.
+      max-parallel: 2
       matrix:
         app: ${{ fromJSON(needs.pick.outputs.native) }}
     steps:
