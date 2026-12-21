@@ -1,0 +1,27 @@
+{
+  "name": "@ld/roomsnug-core",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "ts": "tsc --noEmit -p tsconfig.json",
+    "test:unit": "vitest run",
+    "architecture:check": "bash ../../../tooling/architecture-check/architecture-check.sh ."
+  },
+  "dependencies": {
+    "@ld/utils": "workspace:*",
+    "valibot": "catalog:"
+  },
+  "devDependencies": {
+    "@ld/config-eslint": "workspace:*",
+    "@ld/config-typescript": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

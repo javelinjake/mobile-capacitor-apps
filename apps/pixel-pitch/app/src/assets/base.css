@@ -1,0 +1,364 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled, never loaded from a CDN. Latin only: the game's text is English. SIL Open Font License. */
+@import "@fontsource/jersey-10/latin-400.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/forms/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+ * Floodlight: a night match under the lights. Deep navy ground, navy panels with a hard 2px edge, yellow for the one
+ * thing to do, cyan for the second, green/orange/red for results. Pixel art has one palette, so no light/dark switch.
+ * Muted text (#b4bdff) passes 4.5:1 on every surface here.
+ */
+@plugin "daisyui/theme" {
+  name: "floodlight";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #16204f;
+  --color-base-200: #0b1028;
+  --color-base-300: #070b1e;
+  --color-base-content: #e8ecff;
+  --color-primary: #ffd23f;
+  --color-primary-content: #0b1028;
+  --color-secondary: #ff4d6d;
+  --color-secondary-content: #0b1028;
+  --color-accent: #5ac8fa;
+  --color-accent-content: #0b1028;
+  --color-neutral: #1c2766;
+  --color-neutral-content: #e8ecff;
+  --color-info: #5ac8fa;
+  --color-info-content: #0b1028;
+  --color-success: #7bdc4a;
+  --color-success-content: #0b1028;
+  --color-warning: #ffa53d;
+  --color-warning-content: #0b1028;
+  --color-error: #ff4d6d;
+  --color-error-content: #0b1028;
+  --radius-selector: 0rem;
+  --radius-field: 0rem;
+  --radius-box: 0rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Jersey 10", ui-monospace, monospace;
+  --font-display: "Jersey 10", ui-monospace, monospace;
+  /*
+   * Jersey 10 is tall and narrow and reads small for its size, so the text scale is a step up from Tailwind's. The
+   * root stays 16px, so spacing and 44px touch targets are unchanged.
+   */
+  --text-xs: 0.9375rem;
+  --text-sm: 1.0625rem;
+  --text-base: 1.25rem;
+  --text-lg: 1.375rem;
+  --text-xl: 1.5rem;
+  --text-2xl: 1.75rem;
+  --text-3xl: 2.25rem;
+  --text-4xl: 2.75rem;
+  --text-5xl: 3.5rem;
+  --color-pitch: #23702d;
+  --color-pitch-dark: #287a32;
+  --color-slate: #2a3680;
+  --color-slate-light: #3a4799;
+  --color-raised: #1c2766;
+  --color-chrome: #121a44;
+  /* The primary yellow's shadow side: the pressed edge of a primary button, the lower edge of a full energy cell. */
+  --color-primary-shade: #c98a00;
+  --color-muted: #b4bdff;
+  --color-rarity-grassroots: #9aa3b5;
+  --color-rarity-semipro: #3fa34d;
+  --color-rarity-pro: #3f7fd6;
+  --color-rarity-star: #f2a33a;
+  --color-rarity-legend: #e2483d;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    /* Jersey 10 has one weight. A browser's made-up bold smears a pixel font, so bold is size and colour instead. */
+    font-synthesis: none;
+  }
+
+  body {
+    font-size: var(--text-base);
+    line-height: 1.25;
+  }
+
+  /* Type scale: 28 screen titles, 22 card titles, 20 body, 17 meta, 15 caps labels. */
+  h1, h2, h3 {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+    line-height: 1.1;
+  }
+
+  h1 { font-size: 1.75rem; }
+  h2 { font-size: 1.375rem; }
+  h3 { font-size: 1.25rem; }
+
+  .font-display {
+    font-family: var(--font-display);
+    letter-spacing: 0.01em;
+  }
+
+  img.pixel, canvas.pixel, .pixel {
+    image-rendering: pixelated;
+  }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-weight: 600;
+  opacity: 0.6;
+}
+
+/* Pack opening. The rip tears the top off a pack; a card flips about its vertical axis. */
+@keyframes pp-shake {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-3deg) translateY(-2px); }
+  75% { transform: rotate(3deg) translateY(-2px); }
+}
+
+@keyframes pp-tear-top {
+  to { transform: translate(70px, -90px) rotate(28deg); opacity: 0; }
+}
+
+@keyframes pp-tear-bottom {
+  to { transform: translateY(40px); opacity: 0; }
+}
+
+@keyframes pp-pop {
+  from { transform: scale(0.6); opacity: 0; }
+  to { transform: scale(1); opacity: 1; }
+}
+
+.pp-flip {
+  perspective: 800px;
+}
+
+.pp-flip-inner {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 420ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.pp-flip-inner[data-flipped="true"] {
+  transform: rotateY(180deg);
+}
+
+.pp-flip-face {
+  backface-visibility: hidden;
+}
+
+.pp-flip-back {
+  position: absolute;
+  inset: 0;
+  transform: rotateY(180deg);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pp-flip-inner { transition: none; }
+}
+
+/*
+ * A stand being built (StadiumPicture's `building`): the site (scaffold, crane, digger) shows while the server answers
+ * and for a moment after, the crane's hook and the digger go back and forth, then the site clears and the new row of
+ * seats fades in. The whole scene is PP_BUILD_MS long; the screen clears it after that.
+ */
+@keyframes pp-site {
+  0% { opacity: 0; }
+  10%, 75% { opacity: 1; }
+  100% { opacity: 0; }
+}
+@keyframes pp-built-row {
+  0%, 70% { opacity: 0; }
+  100% { opacity: 1; }
+}
+@keyframes pp-shuttle-x {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(6px); }
+}
+@keyframes pp-shuttle-y {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(6px); }
+}
+@keyframes pp-blink {
+  0%, 49% { opacity: 1; }
+  50%, 100% { opacity: 0.35; }
+}
+
+/*
+ * The tab a new player's next quest step is on (IconTabBar's `guided`): a yellow outline that breathes, so after the
+ * first match the player can see where to go. Still, with a plain outline, for reduced motion.
+ */
+@keyframes pp-guide {
+  0%, 100% { outline-color: #fff; }
+  50% { outline-color: transparent; }
+}
+/* White and inside the edge: it shows on a yellow, cyan or navy button alike, and is never cut off by a scrolling row. */
+.pp-guide {
+  outline: 3px solid #fff;
+  outline-offset: -5px;
+  animation: pp-guide 1.2s steps(2, jump-none) infinite;
+}
+
+/*
+ * The hint finger: its tip on the middle of what to press, pressing it again and again, a ring going out each time.
+ * Drawn by `HintLayer`, which moves the box; this only animates what is inside it.
+ */
+@keyframes pp-tap-press {
+  0%, 40%, 100% { transform: translate(0, 0); }
+  20% { transform: translate(-2px, -6px); }
+}
+@keyframes pp-tap-ring {
+  0%, 20% { transform: scale(0.2); opacity: 0; }
+  30% { opacity: 1; }
+  70%, 100% { transform: scale(1.6); opacity: 0; }
+}
+.pp-tap {
+  position: absolute;
+  left: -9px;
+  top: 2px;
+}
+.pp-tap-hand {
+  position: relative;
+  display: block;
+  animation: pp-tap-press 1.2s steps(4, jump-none) infinite;
+  filter: drop-shadow(2px 2px 0 rgb(0 0 0 / 0.5));
+}
+.pp-tap-ripple {
+  position: absolute;
+  left: -9px;
+  top: -16px;
+  width: 36px;
+  height: 36px;
+  border: 3px solid var(--color-primary);
+  animation: pp-tap-ring 1.2s steps(6, jump-none) infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pp-guide { animation: none; }
+  .pp-tap-hand, .pp-tap-ripple { animation: none; }
+  .pp-tap-ripple { display: none; }
+}
+
+/* A new step of the pack opening fades in instead of snapping. */
+@keyframes pp-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: none; }
+}
+
+/*
+ * Floodlight buttons: chunky and bevelled, light on the top-left edge and dark on the bottom-right, so a button looks
+ * pressable at a glance. Yellow is the one main action on a screen, cyan the second, navy the rest.
+ */
+@layer components {
+  /*
+   * A full-screen overlay's padding, kept clear of the status bar, camera and gesture bar. The app draws edge to edge
+   * (StatusBar overlaysWebView), so an overlay that only pads 1.5rem puts its top under the camera on a tall phone.
+   */
+  .pp-overlay {
+    padding: calc(1.5rem + var(--safe-top)) calc(1.5rem + var(--safe-right)) calc(1.5rem + var(--safe-bottom)) calc(1.5rem + var(--safe-left));
+  }
+  .btn {
+    font-family: var(--font-display);
+    letter-spacing: 0.02em;
+    border-width: 0;
+  }
+  .btn-primary {
+    box-shadow: inset -4px -4px 0 var(--color-primary-shade), inset 4px 4px 0 #fff1a8;
+  }
+  .btn-accent, .btn-info {
+    box-shadow: inset -4px -4px 0 #2b8fc0, inset 4px 4px 0 #c4eeff;
+  }
+  .btn-success {
+    box-shadow: inset -4px -4px 0 #4f9e2a, inset 4px 4px 0 #d3f7bd;
+  }
+  .btn-secondary, .btn-error {
+    box-shadow: inset -4px -4px 0 #c22a48, inset 4px 4px 0 #ffc2cf;
+  }
+  .btn-outline {
+    background-color: var(--color-raised);
+    color: var(--color-base-content);
+    box-shadow: inset 0 0 0 2px var(--color-slate-light);
+  }
+  .btn-outline:hover {
+    background-color: var(--color-slate);
+    color: var(--color-base-content);
+  }
+  .btn-outline.btn-error {
+    color: var(--color-error);
+  }
+  .btn:active:not(:disabled) {
+    box-shadow: inset 4px 4px 0 rgb(0 0 0 / 0.35);
+  }
+  .btn:disabled, .btn[disabled] {
+    background-color: var(--color-raised);
+    color: var(--color-muted);
+    box-shadow: inset 0 0 0 2px var(--color-slate);
+    opacity: 1;
+  }
+
+  /* The striped grass behind match cards and the pitch. */
+  .pp-grass {
+    background: repeating-linear-gradient(90deg, var(--color-pitch) 0 32px, var(--color-pitch-dark) 32px 64px);
+  }
+
+  /* A small caps label above a value: "WHILE YOU WERE AWAY". */
+  .pp-label {
+    font-size: var(--text-xs);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--color-muted);
+  }
+}
+
+/*
+ * Outside any layer on purpose, so it wins over Tailwind's size utility: the old display face was tiny at text-xs, so
+ * those labels (mostly buttons) are button-sized now.
+ */
+.font-display.text-xs { font-size: var(--text-lg); line-height: 1.1; }
+
+/* Button text sizes, through daisyUI's own variable (its button rules outrank a theme layer). A size class still wins. */
+.btn { --fontsize: var(--text-lg); font-weight: 400; }
+.btn-sm { --fontsize: var(--text-base); }
+.btn-xs { --fontsize: var(--text-sm); }
+
+/* Pack opening, eased: a gentle wobble while it waits, a card sliding in, the name rising after the flip. */
+@keyframes pp-wobble {
+  0%, 100% { transform: rotate(0deg) translateY(0); }
+  25% { transform: rotate(-2deg) translateY(-3px); }
+  75% { transform: rotate(2deg) translateY(-3px); }
+}
+
+@keyframes pp-card-in {
+  from { opacity: 0; transform: translateY(28px) scale(0.92); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes pp-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: none; }
+}
+
+/* The playtest's stand-in ad: its bar fills while it "plays". */
+@keyframes pp-ad-progress {
+  from { width: 0; }
+  to { width: 100%; }
+}

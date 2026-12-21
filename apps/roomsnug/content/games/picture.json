@@ -1,0 +1,334 @@
+{
+  "scenes": [
+    {
+      "id": "wedding-photo",
+      "text": "Wedding photo"
+    },
+    {
+      "id": "school-team-photo",
+      "text": "School team photo"
+    },
+    {
+      "id": "band-album-cover",
+      "text": "Band album cover"
+    },
+    {
+      "id": "holiday-snap-on-a-beach",
+      "text": "Holiday snap on a beach"
+    },
+    {
+      "id": "crime-scene-everyone-a-suspect",
+      "text": "Crime scene, everyone a suspect"
+    },
+    {
+      "id": "family-portrait-for-a-christmas-card",
+      "text": "Family portrait for a Christmas card"
+    },
+    {
+      "id": "office-team-building-day",
+      "text": "Office team building day"
+    },
+    {
+      "id": "rollercoaster-mid-drop",
+      "text": "Rollercoaster, mid-drop"
+    },
+    {
+      "id": "victorian-family-portrait",
+      "text": "Victorian family portrait"
+    },
+    {
+      "id": "superhero-team-poster",
+      "text": "Superhero team poster"
+    },
+    {
+      "id": "graduation-photo",
+      "text": "Graduation photo"
+    },
+    {
+      "id": "boy-band-reunion",
+      "text": "Boy band reunion"
+    },
+    {
+      "id": "lifeboat-crew-very-serious",
+      "text": "Lifeboat crew, very serious"
+    },
+    {
+      "id": "film-poster-for-an-action-movie",
+      "text": "Film poster for an action movie"
+    },
+    {
+      "id": "winners-of-the-village-bake-off",
+      "text": "Winners of the village bake-off"
+    },
+    {
+      "id": "last-photo-before-the-zombies-arrive",
+      "text": "Last photo before the zombies arrive"
+    },
+    {
+      "id": "bus-queue-in-the-rain",
+      "text": "Bus queue in the rain"
+    },
+    {
+      "id": "rock-climbers-at-the-summit",
+      "text": "Rock climbers at the summit"
+    },
+    {
+      "id": "royal-family-on-the-balcony",
+      "text": "Royal family on the balcony"
+    },
+    {
+      "id": "estate-agent-s-photo-of-a-lovely-home",
+      "text": "Estate agent's photo of a lovely home"
+    },
+    {
+      "id": "synchronised-swimming-team",
+      "text": "Synchronised swimming team"
+    },
+    {
+      "id": "jury-who-have-reached-a-verdict",
+      "text": "Jury who have reached a verdict"
+    }
+  ],
+  "briefs": [
+    {
+      "id": "get-both-feet-off-the-floor",
+      "text": "Get both feet off the floor."
+    },
+    {
+      "id": "be-the-tallest-person-in-it",
+      "text": "Be the tallest person in it."
+    },
+    {
+      "id": "be-the-shortest-person-in-it",
+      "text": "Be the shortest person in it."
+    },
+    {
+      "id": "have-your-eyes-closed",
+      "text": "Have your eyes closed."
+    },
+    {
+      "id": "be-touching-someone-s-shoulder",
+      "text": "Be touching someone's shoulder."
+    },
+    {
+      "id": "hold-something-you-d-find-in-a-kitchen",
+      "text": "Hold something you'd find in a kitchen."
+    },
+    {
+      "id": "be-pointing-at-someone",
+      "text": "Be pointing at someone."
+    },
+    {
+      "id": "have-your-hands-on-your-head",
+      "text": "Have your hands on your head."
+    },
+    {
+      "id": "be-looking-the-wrong-way",
+      "text": "Be looking the wrong way."
+    },
+    {
+      "id": "be-right-in-the-middle",
+      "text": "Be right in the middle."
+    },
+    {
+      "id": "be-right-at-the-edge",
+      "text": "Be right at the edge."
+    },
+    {
+      "id": "be-half-out-of-the-photo",
+      "text": "Be half out of the photo."
+    },
+    {
+      "id": "have-your-tongue-out",
+      "text": "Have your tongue out."
+    },
+    {
+      "id": "be-pulling-a-sad-face",
+      "text": "Be pulling a sad face."
+    },
+    {
+      "id": "be-the-only-one-laughing",
+      "text": "Be the only one laughing."
+    },
+    {
+      "id": "be-doing-a-thumbs-up",
+      "text": "Be doing a thumbs up."
+    },
+    {
+      "id": "be-holding-hands-with-someone",
+      "text": "Be holding hands with someone."
+    },
+    {
+      "id": "be-on-one-leg",
+      "text": "Be on one leg."
+    },
+    {
+      "id": "be-lying-down",
+      "text": "Be lying down."
+    },
+    {
+      "id": "be-wearing-someone-else-s-thing",
+      "text": "Be wearing someone else's thing."
+    },
+    {
+      "id": "be-doing-a-salute",
+      "text": "Be doing a salute."
+    },
+    {
+      "id": "have-your-back-to-the-camera",
+      "text": "Have your back to the camera."
+    },
+    {
+      "id": "be-in-front-of-everyone",
+      "text": "Be in front of everyone."
+    },
+    {
+      "id": "be-hiding-behind-someone",
+      "text": "Be hiding behind someone."
+    },
+    {
+      "id": "be-the-only-one-sitting-down",
+      "text": "Be the only one sitting down."
+    },
+    {
+      "id": "be-making-a-heart-with-your-hands",
+      "text": "Be making a heart with your hands."
+    },
+    {
+      "id": "be-blowing-a-kiss",
+      "text": "Be blowing a kiss."
+    },
+    {
+      "id": "have-a-hand-on-your-hip",
+      "text": "Have a hand on your hip."
+    },
+    {
+      "id": "look-absolutely-terrified",
+      "text": "Look absolutely terrified."
+    },
+    {
+      "id": "look-like-you-re-about-to-sneeze",
+      "text": "Look like you're about to sneeze."
+    },
+    {
+      "id": "be-pointing-at-the-camera",
+      "text": "Be pointing at the camera."
+    },
+    {
+      "id": "be-holding-a-cushion",
+      "text": "Be holding a cushion."
+    },
+    {
+      "id": "be-waving",
+      "text": "Be waving."
+    },
+    {
+      "id": "be-on-someone-s-back",
+      "text": "Be on someone's back."
+    },
+    {
+      "id": "be-crouching",
+      "text": "Be crouching."
+    },
+    {
+      "id": "be-looking-at-the-ceiling",
+      "text": "Be looking at the ceiling."
+    },
+    {
+      "id": "be-pretending-to-be-on-the-phone",
+      "text": "Be pretending to be on the phone."
+    },
+    {
+      "id": "be-mid-jump",
+      "text": "Be mid-jump."
+    },
+    {
+      "id": "have-your-arms-out-wide",
+      "text": "Have your arms out wide."
+    },
+    {
+      "id": "be-eating-something-or-pretending-to",
+      "text": "Be eating something, or pretending to."
+    },
+    {
+      "id": "be-the-only-one-not-smiling",
+      "text": "Be the only one not smiling."
+    },
+    {
+      "id": "be-giving-someone-bunny-ears",
+      "text": "Be giving someone bunny ears."
+    },
+    {
+      "id": "be-closer-to-the-camera-than-anyone",
+      "text": "Be closer to the camera than anyone."
+    },
+    {
+      "id": "be-furthest-from-the-camera",
+      "text": "Be furthest from the camera."
+    },
+    {
+      "id": "be-touching-your-toes",
+      "text": "Be touching your toes."
+    },
+    {
+      "id": "have-one-shoe-off",
+      "text": "Have one shoe off."
+    },
+    {
+      "id": "be-holding-the-tv-remote",
+      "text": "Be holding the TV remote."
+    },
+    {
+      "id": "have-your-hood-up-or-a-hat-on",
+      "text": "Have your hood up, or a hat on."
+    },
+    {
+      "id": "be-facing-someone-not-the-camera",
+      "text": "Be facing someone, not the camera."
+    },
+    {
+      "id": "be-pulling-a-strongman-pose",
+      "text": "Be pulling a strongman pose."
+    },
+    {
+      "id": "be-fast-asleep",
+      "text": "Be fast asleep."
+    },
+    {
+      "id": "be-doing-jazz-hands",
+      "text": "Be doing jazz hands."
+    },
+    {
+      "id": "be-pointing-up",
+      "text": "Be pointing up."
+    },
+    {
+      "id": "be-clutching-your-heart",
+      "text": "Be clutching your heart."
+    },
+    {
+      "id": "have-your-arms-folded",
+      "text": "Have your arms folded."
+    },
+    {
+      "id": "be-whispering-to-someone",
+      "text": "Be whispering to someone."
+    },
+    {
+      "id": "look-shocked-at-someone-else",
+      "text": "Look shocked at someone else."
+    },
+    {
+      "id": "be-standing-on-something",
+      "text": "Be standing on something."
+    },
+    {
+      "id": "be-holding-a-book",
+      "text": "Be holding a book."
+    },
+    {
+      "id": "have-a-hand-over-your-mouth",
+      "text": "Have a hand over your mouth."
+    }
+  ]
+}

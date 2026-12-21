@@ -1,0 +1,54 @@
+{
+  "matchdays": [
+    {
+      "slot": 1,
+      "questions": [
+        "pl-golden-boot-pre-2010",
+        "euro-96-semi-final-england",
+        "cl-final-scorer-english-club",
+        "fa-cup-winning-manager-1990-2010",
+        "lisbon-lions-1967"
+      ]
+    },
+    {
+      "slot": 2,
+      "questions": [
+        "pl-title-winning-manager",
+        "man-utd-1999-cl-final",
+        "england-world-cup-scorer-1990-2006",
+        "pfa-players-player-1990s",
+        "wimbledon-1988-fa-cup-final"
+      ]
+    },
+    {
+      "slot": 3,
+      "questions": [
+        "pl-100-goals-by-2024",
+        "world-cup-winning-manager-1966-2022",
+        "liverpool-2005-cl-final",
+        "pfa-young-player-1990s",
+        "england-sent-off-before-2024"
+      ]
+    },
+    {
+      "slot": 4,
+      "questions": [
+        "permanent-england-manager",
+        "world-cup-top-scorer-1966-2022",
+        "arsenal-invincibles-2003-04",
+        "leicester-2015-16-title",
+        "scotland-manager-1986-2025"
+      ]
+    },
+    {
+      "slot": 5,
+      "questions": [
+        "england-1966-world-cup-final",
+        "european-cup-winning-manager-english-club",
+        "liverpool-permanent-manager-1959-2025",
+        "pfa-players-player-2000s",
+        "blackburn-1994-95-title"
+      ]
+    }
+  ]
+}

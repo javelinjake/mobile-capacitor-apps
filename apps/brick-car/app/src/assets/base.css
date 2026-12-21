@@ -1,0 +1,255 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled, never loaded from a CDN. Latin only: the game's text is English. SIL Open Font License. */
+@import "@fontsource/nunito/latin-600.css";
+@import "@fontsource/nunito/latin-700.css";
+@import "@fontsource/nunito/latin-800.css";
+@import "@fontsource/nunito/latin-900.css";
+@import "@fontsource/nunito/latin-800-italic.css";
+@import "@fontsource/nunito/latin-900-italic.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/* One theme: navy panels, cyan outlines and orange action buttons. Every colour is a token, so the visual direction
+   can change without touching a screen. */
+@plugin "daisyui/theme" {
+  name: "brick";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #0f2a4a;
+  --color-base-200: #0b1f3a;
+  --color-base-300: #07152a;
+  --color-base-content: #f2f7ff;
+  --color-primary: #ff7a1a;
+  --color-primary-content: #1a0d00;
+  --color-secondary: #19c6e6;
+  --color-secondary-content: #03222b;
+  --color-accent: #ffd21f;
+  --color-accent-content: #1f1800;
+  --color-neutral: #123a63;
+  --color-neutral-content: #f2f7ff;
+  --color-info: #19c6e6;
+  --color-info-content: #03222b;
+  --color-success: #3fe27a;
+  --color-success-content: #03200f;
+  --color-warning: #ffb02e;
+  --color-warning-content: #231500;
+  --color-error: #ff5470;
+  --color-error-content: #2a0008;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
+  --font-display: "Nunito", ui-rounded, system-ui, sans-serif;
+  --color-outline: #19c6e6;
+  --color-panel: #0f2a4a;
+  --color-panel-deep: #0b1f3a;
+}
+
+@layer base {
+  :root {
+    /* Player setting: 1 is the standard size. */
+    --control-scale: 1;
+  }
+
+  html, body, #root {
+    height: 100%;
+    overflow: hidden;
+    overscroll-behavior: none;
+    background: var(--color-base-300);
+    font-family: var(--font-sans);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+    /* Pinch-zoom stays on for anyone who needs it (index.html no longer turns it off), but a quick double tap never
+       zooms the page. The play surfaces themselves (the 3D views and the driving screen) are `touch-action: none`,
+       so a two-thumb grip on the controls can never zoom or pan the game away. */
+    touch-action: manipulation;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    font-weight: 900;
+    font-style: italic;
+    text-transform: uppercase;
+    letter-spacing: 0.01em;
+  }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-weight: 800;
+  font-style: italic;
+  text-transform: uppercase;
+  color: #fff;
+  opacity: 0.7;
+}
+
+/* The play-set backdrop: a deep blue with faint studs, like a baseplate seen at an angle. */
+.studs-bg {
+  background:
+    radial-gradient(circle at 12px 12px, rgb(255 255 255 / 0.045) 5px, transparent 6px) 0 0 / 24px 24px,
+    radial-gradient(1100px 520px at 75% -10%, #1b5896 0%, #0e2d54 55%, #07152a 100%);
+}
+
+/* Runs of slanted bars either side of a title, in the colours of the buttons. */
+.chevrons {
+  display: block;
+  width: 4.5rem;
+  height: 0.9rem;
+  flex: none;
+}
+
+.chevrons-cyan {
+  background: repeating-linear-gradient(115deg, var(--color-outline) 0 0.55rem, transparent 0.55rem 0.95rem);
+}
+
+.chevrons-orange {
+  background: repeating-linear-gradient(115deg, var(--color-primary) 0 0.55rem, transparent 0.55rem 0.95rem);
+}
+
+.btn-back {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  flex: none;
+  border: 2px solid var(--color-outline);
+  border-radius: 0.8rem;
+  background: linear-gradient(180deg, #ff9a3c 0%, #ff6a00 100%);
+  color: #fff;
+  font-size: 1.6rem;
+  font-weight: 900;
+  box-shadow: 0 3px 0 #a63e00;
+}
+
+.btn-back:active {
+  transform: translateY(2px);
+  box-shadow: 0 1px 0 #a63e00;
+}
+
+/* A navy panel with a cyan outline. */
+.panel {
+  background: linear-gradient(180deg, color-mix(in oklab, var(--color-panel) 94%, white) 0%, var(--color-panel-deep) 100%);
+  border: 2px solid var(--color-outline);
+  border-radius: 0.75rem;
+  box-shadow: 0 0 0 1px rgb(0 0 0 / 0.4), 0 6px 18px rgb(0 0 0 / 0.35);
+}
+
+/* The big orange action button. */
+.btn-go {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3.5rem;
+  padding: 0 1.75rem;
+  border: 2px solid var(--color-outline);
+  border-radius: 0.9rem;
+  background: linear-gradient(180deg, #ff9a3c 0%, #ff6a00 100%);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: italic;
+  font-size: 1.4rem;
+  text-transform: uppercase;
+  text-shadow: 0 2px 0 rgb(0 0 0 / 0.3);
+  box-shadow: 0 4px 0 #a63e00, 0 8px 16px rgb(0 0 0 / 0.35);
+  transition: transform 80ms, box-shadow 80ms;
+}
+
+.btn-go:active {
+  transform: translateY(3px);
+  box-shadow: 0 1px 0 #a63e00, 0 3px 8px rgb(0 0 0 / 0.35);
+}
+
+/* A smaller navy button with a cyan outline. */
+.btn-nav {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 3rem;
+  padding: 0 1.1rem;
+  border: 2px solid var(--color-outline);
+  border-radius: 0.8rem;
+  background: linear-gradient(180deg, #14406b 0%, #0c2a4b 100%);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: italic;
+  font-size: 1rem;
+  text-transform: uppercase;
+}
+
+.btn-nav:active {
+  background: #19c6e6;
+  color: #03222b;
+}
+
+/* The driving controls: big, translucent, and easy to find without looking. */
+.hud-btn {
+  display: grid;
+  place-items: center;
+  width: calc(5.5rem * var(--control-scale));
+  height: calc(5.5rem * var(--control-scale));
+  border: 3px solid var(--color-outline);
+  border-radius: 1.4rem;
+  background: rgb(11 31 58 / 0.62);
+  color: #fff;
+  font-family: var(--font-display);
+  font-weight: 900;
+  font-style: italic;
+  font-size: calc(1.1rem * var(--control-scale));
+  text-transform: uppercase;
+  touch-action: none;
+  backdrop-filter: blur(3px);
+}
+
+.hud-btn[data-down="true"] {
+  background: rgb(25 198 230 / 0.75);
+  color: #03222b;
+  transform: scale(0.96);
+}
+
+.hud-btn.hud-go {
+  border-color: #ffb066;
+  background: rgb(255 122 26 / 0.6);
+}
+
+.hud-btn.hud-go[data-down="true"] {
+  background: rgb(255 154 60 / 0.95);
+  color: #1a0d00;
+}
+
+.hud-btn.hud-small {
+  width: calc(3.25rem * var(--control-scale));
+  height: calc(3.25rem * var(--control-scale));
+  border-radius: 1rem;
+  font-size: 0.95rem;
+}
+
+.reduce-effects .hud-btn {
+  backdrop-filter: none;
+}

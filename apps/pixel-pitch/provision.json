@@ -1,0 +1,84 @@
+{
+  "region": "lhr1",
+  "neonRegion": "aws-eu-west-2",
+  "dns": "porkbun",
+  "dnsZone": "playpixelpitch.app",
+  "emailFrom": "Pixel Pitch <hello@notifications.playpixelpitch.app>",
+  "adminEmail": null,
+  "environments": {
+    "staging": {
+      "vercelProject": "pixel-pitch-api-staging",
+      "domain": "staging-api.playpixelpitch.app",
+      "appOrigins": [
+        "https://staging.playpixelpitch.app"
+      ],
+      "googleClientId": "912590417226-b7kii8mq41uq7o2rv2qfo80fmp72tfk7.apps.googleusercontent.com",
+      "admobAdUnits": "ca-app-pub-3940256099942544/5224354917",
+      "resources": {
+        "vercel": {
+          "projectId": "prj_oNDj5jABVYGMlgjEbVk459vZ0lUy",
+          "teamId": "team_cLiy3ijtQTpqcoumO8CVqriX"
+        },
+        "neon": {
+          "projectId": "dry-mountain-43546670",
+          "region": "aws-eu-west-2",
+          "database": "neondb",
+          "role": "neondb_owner"
+        },
+        "vercelDomains": [
+          "staging-api.playpixelpitch.app"
+        ],
+        "resendKey": "7a6bc08e-34c7-4135-b18c-22f0952293a1",
+        "firstDeploy": "finished"
+      }
+    },
+    "prod": {
+      "vercelProject": "pixel-pitch-api",
+      "domain": "api.playpixelpitch.app",
+      "appOrigins": [
+        "https://playpixelpitch.app"
+      ],
+      "googleClientId": "912590417226-b7kii8mq41uq7o2rv2qfo80fmp72tfk7.apps.googleusercontent.com",
+      "admobAdUnits": null,
+      "resources": {}
+    }
+  },
+  "resources": {
+    "resend": {
+      "domainId": "454a344d-0bf4-48cf-9b46-f09e06cf75c8",
+      "domain": "notifications.playpixelpitch.app"
+    },
+    "dns": [
+      {
+        "zone": "playpixelpitch.app",
+        "name": "resend._domainkey.notifications",
+        "type": "TXT",
+        "id": "612054739"
+      },
+      {
+        "zone": "playpixelpitch.app",
+        "name": "send.notifications",
+        "type": "MX",
+        "id": "612054747"
+      },
+      {
+        "zone": "playpixelpitch.app",
+        "name": "send.notifications",
+        "type": "TXT",
+        "id": "612054768"
+      },
+      {
+        "zone": "playpixelpitch.app",
+        "name": "rsend.notifications",
+        "type": "CNAME",
+        "id": "612054771"
+      },
+      {
+        "zone": "playpixelpitch.app",
+        "name": "staging-api",
+        "type": "CNAME",
+        "id": "612054780"
+      }
+    ]
+  }
+}

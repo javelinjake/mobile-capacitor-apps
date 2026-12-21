@@ -1,0 +1,4 @@
+# Generated files: kept out of GitHub's language statistics and collapsed in diffs.
+apps/*/api/cms/migrations/** linguist-generated=true
+apps/*/api/app/(payload)/admin/importMap.js linguist-generated=true
+pnpm-lock.yaml linguist-generated=true

@@ -1,0 +1,50 @@
+{
+  "pens": [
+    {
+      "name": "Black",
+      "color": "#161616"
+    },
+    {
+      "name": "Red",
+      "color": "#D7262B"
+    },
+    {
+      "name": "Orange",
+      "color": "#E8782A"
+    },
+    {
+      "name": "Yellow",
+      "color": "#FFD23F"
+    },
+    {
+      "name": "Green",
+      "color": "#2E9B57"
+    },
+    {
+      "name": "Blue",
+      "color": "#2B5FD9"
+    },
+    {
+      "name": "Purple",
+      "color": "#7B4BC4"
+    },
+    {
+      "name": "Brown",
+      "color": "#7A4B2A"
+    }
+  ],
+  "widths": [
+    {
+      "name": "Small",
+      "size": 10
+    },
+    {
+      "name": "Medium",
+      "size": 24
+    },
+    {
+      "name": "Large",
+      "size": 48
+    }
+  ]
+}

@@ -1,0 +1,119 @@
+{
+  "id": "sky-orange",
+  "name": "Sky + Orange",
+  "default": true,
+  "ground": "#9ED8EC",
+  "pattern": {
+    "kind": "none"
+  },
+  "accent": "#F26B3A",
+  "onAccent": "#161616",
+  "tile1": "#2A9D8F",
+  "tile2": "#FFD23F",
+  "tile3": "#B79CF2",
+  "icons": [
+    {
+      "id": "sun",
+      "name": "Sun"
+    },
+    {
+      "id": "moon",
+      "name": "Moon"
+    },
+    {
+      "id": "cloud",
+      "name": "Cloud"
+    },
+    {
+      "id": "bolt",
+      "name": "Bolt"
+    },
+    {
+      "id": "rainbow",
+      "name": "Rainbow"
+    },
+    {
+      "id": "balloon",
+      "name": "Balloon"
+    },
+    {
+      "id": "plane",
+      "name": "Plane"
+    },
+    {
+      "id": "bird",
+      "name": "Bird"
+    },
+    {
+      "id": "drop",
+      "name": "Drop"
+    },
+    {
+      "id": "leaf",
+      "name": "Leaf"
+    },
+    {
+      "id": "kite",
+      "name": "Kite"
+    },
+    {
+      "id": "rocket",
+      "name": "Rocket"
+    }
+  ],
+  "swatches": [
+    {
+      "name": "Green",
+      "color": "#3FA66B"
+    },
+    {
+      "name": "Red",
+      "color": "#D7262B"
+    },
+    {
+      "name": "Gold",
+      "color": "#FFC83D"
+    },
+    {
+      "name": "Blue",
+      "color": "#5B8DEF"
+    },
+    {
+      "name": "Pink",
+      "color": "#F4A6C0"
+    },
+    {
+      "name": "Black",
+      "color": "#161616"
+    },
+    {
+      "name": "Lilac",
+      "color": "#B79CF2"
+    },
+    {
+      "name": "Orange",
+      "color": "#FF9F45"
+    },
+    {
+      "name": "Teal",
+      "color": "#2A9D8F"
+    },
+    {
+      "name": "Brown",
+      "color": "#8B5A3C"
+    },
+    {
+      "name": "Navy",
+      "color": "#1F3A8A"
+    },
+    {
+      "name": "White",
+      "color": "#FFFFFF"
+    }
+  ],
+  "emblem": null,
+  "copy": {
+    "award3": "Most artistic"
+  },
+  "featuredOffers": []
+}

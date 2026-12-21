@@ -1,0 +1,5 @@
+# wrangler's local state (the dev rooms live here) and build cache
+.wrangler
+# Local secrets for `wrangler dev`. Only the example is committed.
+.dev.vars*
+!.dev.vars.example

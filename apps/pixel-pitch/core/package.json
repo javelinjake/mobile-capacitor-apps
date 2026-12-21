@@ -1,0 +1,31 @@
+{
+  "name": "@ld/pixel-pitch-core",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "ts": "tsc --noEmit -p tsconfig.json",
+    "test:unit": "vitest run",
+    "architecture:check": "bash ../../../tooling/architecture-check/architecture-check.sh .",
+    "pacing": "tsx scripts/pacing-report.ts",
+    "crew-pacing": "tsx scripts/crew-pacing.ts",
+    "pacing:legacy": "tsx scripts/pacing-legacy.ts",
+    "save-growth": "tsx scripts/save-growth.ts"
+  },
+  "dependencies": {
+    "@ld/utils": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@ld/config-eslint": "workspace:*",
+    "@ld/config-typescript": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,5616 @@
+{
+  "note": "Fame values are estimates by the content author.",
+  "people": [
+    {
+      "id": "alan-shearer",
+      "name": "Alan Shearer",
+      "aliases": [
+        "Shearer"
+      ],
+      "kind": "player",
+      "fame": 98
+    },
+    {
+      "id": "teddy-sheringham",
+      "name": "Teddy Sheringham",
+      "aliases": [
+        "Sheringham"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "andy-cole",
+      "name": "Andy Cole",
+      "aliases": [
+        "Andrew Cole"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "chris-sutton",
+      "name": "Chris Sutton",
+      "aliases": [],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "dion-dublin",
+      "name": "Dion Dublin",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "michael-owen",
+      "name": "Michael Owen",
+      "aliases": [],
+      "kind": "player",
+      "fame": 92
+    },
+    {
+      "id": "dwight-yorke",
+      "name": "Dwight Yorke",
+      "aliases": [
+        "Yorke"
+      ],
+      "kind": "player",
+      "fame": 78
+    },
+    {
+      "id": "jimmy-floyd-hasselbaink",
+      "name": "Jimmy Floyd Hasselbaink",
+      "aliases": [
+        "Hasselbaink"
+      ],
+      "kind": "player",
+      "fame": 78
+    },
+    {
+      "id": "kevin-phillips",
+      "name": "Kevin Phillips",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "thierry-henry",
+      "name": "Thierry Henry",
+      "aliases": [
+        "Henry"
+      ],
+      "kind": "player",
+      "fame": 95
+    },
+    {
+      "id": "ruud-van-nistelrooy",
+      "name": "Ruud van Nistelrooy",
+      "aliases": [
+        "Van Nistelrooy",
+        "RVN"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "didier-drogba",
+      "name": "Didier Drogba",
+      "aliases": [
+        "Drogba"
+      ],
+      "kind": "player",
+      "fame": 90
+    },
+    {
+      "id": "cristiano-ronaldo",
+      "name": "Cristiano Ronaldo",
+      "aliases": [
+        "CR7"
+      ],
+      "kind": "player",
+      "fame": 99
+    },
+    {
+      "id": "nicolas-anelka",
+      "name": "Nicolas Anelka",
+      "aliases": [
+        "Anelka"
+      ],
+      "kind": "player",
+      "fame": 78
+    },
+    {
+      "id": "harry-kane",
+      "name": "Harry Kane",
+      "aliases": [
+        "Kane"
+      ],
+      "kind": "player",
+      "fame": 95
+    },
+    {
+      "id": "wayne-rooney",
+      "name": "Wayne Rooney",
+      "aliases": [
+        "Rooney"
+      ],
+      "kind": "player",
+      "fame": 97
+    },
+    {
+      "id": "mohamed-salah",
+      "name": "Mohamed Salah",
+      "aliases": [
+        "Salah",
+        "Mo Salah"
+      ],
+      "kind": "player",
+      "fame": 94
+    },
+    {
+      "id": "sergio-aguero",
+      "name": "Sergio Agüero",
+      "aliases": [
+        "Agüero",
+        "Kun Agüero"
+      ],
+      "kind": "player",
+      "fame": 90
+    },
+    {
+      "id": "frank-lampard",
+      "name": "Frank Lampard",
+      "aliases": [
+        "Lampard"
+      ],
+      "kind": "player",
+      "fame": 93
+    },
+    {
+      "id": "robbie-fowler",
+      "name": "Robbie Fowler",
+      "aliases": [
+        "Fowler"
+      ],
+      "kind": "player",
+      "fame": 82
+    },
+    {
+      "id": "jermain-defoe",
+      "name": "Jermain Defoe",
+      "aliases": [
+        "Defoe"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "les-ferdinand",
+      "name": "Les Ferdinand",
+      "aliases": [
+        "Sir Les"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "jamie-vardy",
+      "name": "Jamie Vardy",
+      "aliases": [
+        "Vardy"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "robin-van-persie",
+      "name": "Robin van Persie",
+      "aliases": [
+        "Van Persie",
+        "RVP"
+      ],
+      "kind": "player",
+      "fame": 82
+    },
+    {
+      "id": "son-heung-min",
+      "name": "Son Heung-min",
+      "aliases": [
+        "Son",
+        "Sonny"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "robbie-keane",
+      "name": "Robbie Keane",
+      "aliases": [],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "raheem-sterling",
+      "name": "Raheem Sterling",
+      "aliases": [
+        "Sterling"
+      ],
+      "kind": "player",
+      "fame": 82
+    },
+    {
+      "id": "romelu-lukaku",
+      "name": "Romelu Lukaku",
+      "aliases": [
+        "Lukaku"
+      ],
+      "kind": "player",
+      "fame": 82
+    },
+    {
+      "id": "steven-gerrard",
+      "name": "Steven Gerrard",
+      "aliases": [
+        "Gerrard",
+        "Stevie G"
+      ],
+      "kind": "player",
+      "fame": 95
+    },
+    {
+      "id": "ian-wright",
+      "name": "Ian Wright",
+      "aliases": [
+        "Wrighty"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "sadio-mane",
+      "name": "Sadio Mané",
+      "aliases": [
+        "Mané"
+      ],
+      "kind": "player",
+      "fame": 82
+    },
+    {
+      "id": "emile-heskey",
+      "name": "Emile Heskey",
+      "aliases": [
+        "Heskey"
+      ],
+      "kind": "player",
+      "fame": 72
+    },
+    {
+      "id": "ryan-giggs",
+      "name": "Ryan Giggs",
+      "aliases": [
+        "Giggs"
+      ],
+      "kind": "player",
+      "fame": 92
+    },
+    {
+      "id": "peter-crouch",
+      "name": "Peter Crouch",
+      "aliases": [
+        "Crouch"
+      ],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "paul-scholes",
+      "name": "Paul Scholes",
+      "aliases": [
+        "Scholes"
+      ],
+      "kind": "player",
+      "fame": 88
+    },
+    {
+      "id": "darren-bent",
+      "name": "Darren Bent",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "matt-le-tissier",
+      "name": "Matt Le Tissier",
+      "aliases": [
+        "Le Tissier",
+        "Le God",
+        "Matthew Le Tissier"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "alex-ferguson",
+      "name": "Alex Ferguson",
+      "aliases": [
+        "Sir Alex Ferguson",
+        "Fergie"
+      ],
+      "kind": "manager",
+      "fame": 97
+    },
+    {
+      "id": "arsene-wenger",
+      "name": "Arsène Wenger",
+      "aliases": [
+        "Wenger"
+      ],
+      "kind": "manager",
+      "fame": 92
+    },
+    {
+      "id": "jose-mourinho",
+      "name": "José Mourinho",
+      "aliases": [
+        "Mourinho"
+      ],
+      "kind": "manager",
+      "fame": 95
+    },
+    {
+      "id": "pep-guardiola",
+      "name": "Pep Guardiola",
+      "aliases": [
+        "Guardiola"
+      ],
+      "kind": "manager",
+      "fame": 95
+    },
+    {
+      "id": "jurgen-klopp",
+      "name": "Jürgen Klopp",
+      "aliases": [
+        "Klopp"
+      ],
+      "kind": "manager",
+      "fame": 94
+    },
+    {
+      "id": "claudio-ranieri",
+      "name": "Claudio Ranieri",
+      "aliases": [
+        "Ranieri"
+      ],
+      "kind": "manager",
+      "fame": 75
+    },
+    {
+      "id": "kenny-dalglish",
+      "name": "Kenny Dalglish",
+      "aliases": [
+        "King Kenny",
+        "Dalglish"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "carlo-ancelotti",
+      "name": "Carlo Ancelotti",
+      "aliases": [
+        "Ancelotti"
+      ],
+      "kind": "manager",
+      "fame": 85
+    },
+    {
+      "id": "roberto-mancini",
+      "name": "Roberto Mancini",
+      "aliases": [
+        "Mancini"
+      ],
+      "kind": "manager",
+      "fame": 72
+    },
+    {
+      "id": "antonio-conte",
+      "name": "Antonio Conte",
+      "aliases": [
+        "Conte"
+      ],
+      "kind": "manager",
+      "fame": 78
+    },
+    {
+      "id": "mikel-arteta",
+      "name": "Mikel Arteta",
+      "aliases": [
+        "Arteta"
+      ],
+      "kind": "manager",
+      "fame": 80
+    },
+    {
+      "id": "arne-slot",
+      "name": "Arne Slot",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 70
+    },
+    {
+      "id": "manuel-pellegrini",
+      "name": "Manuel Pellegrini",
+      "aliases": [
+        "Pellegrini"
+      ],
+      "kind": "manager",
+      "fame": 60
+    },
+    {
+      "id": "walter-winterbottom",
+      "name": "Walter Winterbottom",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 25
+    },
+    {
+      "id": "alf-ramsey",
+      "name": "Alf Ramsey",
+      "aliases": [
+        "Sir Alf Ramsey"
+      ],
+      "kind": "manager",
+      "fame": 70
+    },
+    {
+      "id": "don-revie",
+      "name": "Don Revie",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 55
+    },
+    {
+      "id": "ron-greenwood",
+      "name": "Ron Greenwood",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 35
+    },
+    {
+      "id": "bobby-robson",
+      "name": "Bobby Robson",
+      "aliases": [
+        "Sir Bobby Robson"
+      ],
+      "kind": "manager",
+      "fame": 80
+    },
+    {
+      "id": "graham-taylor",
+      "name": "Graham Taylor",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 60
+    },
+    {
+      "id": "terry-venables",
+      "name": "Terry Venables",
+      "aliases": [
+        "El Tel",
+        "Venables"
+      ],
+      "kind": "manager",
+      "fame": 70
+    },
+    {
+      "id": "glenn-hoddle",
+      "name": "Glenn Hoddle",
+      "aliases": [
+        "Hoddle"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "kevin-keegan",
+      "name": "Kevin Keegan",
+      "aliases": [
+        "Keegan",
+        "King Kev"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "sven-goran-eriksson",
+      "name": "Sven-Göran Eriksson",
+      "aliases": [
+        "Sven",
+        "Eriksson"
+      ],
+      "kind": "manager",
+      "fame": 80
+    },
+    {
+      "id": "steve-mcclaren",
+      "name": "Steve McClaren",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 60
+    },
+    {
+      "id": "fabio-capello",
+      "name": "Fabio Capello",
+      "aliases": [
+        "Capello"
+      ],
+      "kind": "manager",
+      "fame": 70
+    },
+    {
+      "id": "roy-hodgson",
+      "name": "Roy Hodgson",
+      "aliases": [
+        "Hodgson"
+      ],
+      "kind": "manager",
+      "fame": 72
+    },
+    {
+      "id": "sam-allardyce",
+      "name": "Sam Allardyce",
+      "aliases": [
+        "Big Sam",
+        "Allardyce"
+      ],
+      "kind": "manager",
+      "fame": 75
+    },
+    {
+      "id": "gareth-southgate",
+      "name": "Gareth Southgate",
+      "aliases": [
+        "Southgate"
+      ],
+      "kind": "manager",
+      "fame": 88
+    },
+    {
+      "id": "thomas-tuchel",
+      "name": "Thomas Tuchel",
+      "aliases": [
+        "Tuchel"
+      ],
+      "kind": "manager",
+      "fame": 78
+    },
+    {
+      "id": "gordon-banks",
+      "name": "Gordon Banks",
+      "aliases": [],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "george-cohen",
+      "name": "George Cohen",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "ray-wilson",
+      "name": "Ray Wilson",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "nobby-stiles",
+      "name": "Nobby Stiles",
+      "aliases": [
+        "Stiles"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "jack-charlton",
+      "name": "Jack Charlton",
+      "aliases": [
+        "Big Jack"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "bobby-moore",
+      "name": "Bobby Moore",
+      "aliases": [],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "alan-ball",
+      "name": "Alan Ball",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "bobby-charlton",
+      "name": "Bobby Charlton",
+      "aliases": [
+        "Sir Bobby Charlton"
+      ],
+      "kind": "player",
+      "fame": 88
+    },
+    {
+      "id": "martin-peters",
+      "name": "Martin Peters",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "geoff-hurst",
+      "name": "Geoff Hurst",
+      "aliases": [
+        "Sir Geoff Hurst"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "roger-hunt",
+      "name": "Roger Hunt",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "david-seaman",
+      "name": "David Seaman",
+      "aliases": [
+        "Seaman"
+      ],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "david-platt",
+      "name": "David Platt",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "tony-adams",
+      "name": "Tony Adams",
+      "aliases": [],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "stuart-pearce",
+      "name": "Stuart Pearce",
+      "aliases": [
+        "Psycho"
+      ],
+      "kind": "player",
+      "fame": 78
+    },
+    {
+      "id": "paul-ince",
+      "name": "Paul Ince",
+      "aliases": [
+        "The Guv'nor"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "darren-anderton",
+      "name": "Darren Anderton",
+      "aliases": [
+        "Sicknote"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "steve-mcmanaman",
+      "name": "Steve McManaman",
+      "aliases": [
+        "Macca",
+        "McManaman"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "paul-gascoigne",
+      "name": "Paul Gascoigne",
+      "aliases": [
+        "Gazza",
+        "Gascoigne"
+      ],
+      "kind": "player",
+      "fame": 92
+    },
+    {
+      "id": "ole-gunnar-solskjaer",
+      "name": "Ole Gunnar Solskjær",
+      "aliases": [
+        "Solskjær",
+        "Ole"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "vladimir-smicer",
+      "name": "Vladimír Šmicer",
+      "aliases": [
+        "Šmicer"
+      ],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "xabi-alonso",
+      "name": "Xabi Alonso",
+      "aliases": [],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "sol-campbell",
+      "name": "Sol Campbell",
+      "aliases": [],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "dirk-kuyt",
+      "name": "Dirk Kuyt",
+      "aliases": [
+        "Kuyt"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "divock-origi",
+      "name": "Divock Origi",
+      "aliases": [
+        "Origi"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "kai-havertz",
+      "name": "Kai Havertz",
+      "aliases": [
+        "Havertz"
+      ],
+      "kind": "player",
+      "fame": 72
+    },
+    {
+      "id": "rodri",
+      "name": "Rodri",
+      "aliases": [
+        "Rodrigo Hernández"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "george-graham",
+      "name": "George Graham",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 60
+    },
+    {
+      "id": "joe-royle",
+      "name": "Joe Royle",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 50
+    },
+    {
+      "id": "ruud-gullit",
+      "name": "Ruud Gullit",
+      "aliases": [
+        "Gullit"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "gianluca-vialli",
+      "name": "Gianluca Vialli",
+      "aliases": [
+        "Vialli"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "gerard-houllier",
+      "name": "Gérard Houllier",
+      "aliases": [
+        "Houllier"
+      ],
+      "kind": "manager",
+      "fame": 65
+    },
+    {
+      "id": "rafael-benitez",
+      "name": "Rafael Benítez",
+      "aliases": [
+        "Rafa Benítez",
+        "Benítez"
+      ],
+      "kind": "manager",
+      "fame": 78
+    },
+    {
+      "id": "harry-redknapp",
+      "name": "Harry Redknapp",
+      "aliases": [
+        "Redknapp",
+        "'Arry"
+      ],
+      "kind": "manager",
+      "fame": 80
+    },
+    {
+      "id": "guus-hiddink",
+      "name": "Guus Hiddink",
+      "aliases": [
+        "Hiddink"
+      ],
+      "kind": "manager",
+      "fame": 60
+    },
+    {
+      "id": "graeme-souness",
+      "name": "Graeme Souness",
+      "aliases": [
+        "Souness"
+      ],
+      "kind": "player",
+      "fame": 78
+    },
+    {
+      "id": "billy-mcneill",
+      "name": "Billy McNeill",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "jimmy-johnstone",
+      "name": "Jimmy Johnstone",
+      "aliases": [
+        "Jinky"
+      ],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "tommy-gemmell",
+      "name": "Tommy Gemmell",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "ronnie-simpson",
+      "name": "Ronnie Simpson",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "jim-craig",
+      "name": "Jim Craig",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "bobby-murdoch",
+      "name": "Bobby Murdoch",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "john-clark",
+      "name": "John Clark",
+      "aliases": [],
+      "kind": "player",
+      "fame": 20
+    },
+    {
+      "id": "willie-wallace",
+      "name": "Willie Wallace",
+      "aliases": [],
+      "kind": "player",
+      "fame": 20
+    },
+    {
+      "id": "stevie-chalmers",
+      "name": "Stevie Chalmers",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "bertie-auld",
+      "name": "Bertie Auld",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "bobby-lennox",
+      "name": "Bobby Lennox",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "peter-schmeichel",
+      "name": "Peter Schmeichel",
+      "aliases": [],
+      "kind": "player",
+      "fame": 88
+    },
+    {
+      "id": "gary-neville",
+      "name": "Gary Neville",
+      "aliases": [],
+      "kind": "player",
+      "fame": 88
+    },
+    {
+      "id": "ronny-johnsen",
+      "name": "Ronny Johnsen",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "jaap-stam",
+      "name": "Jaap Stam",
+      "aliases": [
+        "Stam"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "denis-irwin",
+      "name": "Denis Irwin",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "david-beckham",
+      "name": "David Beckham",
+      "aliases": [
+        "Beckham",
+        "Becks"
+      ],
+      "kind": "player",
+      "fame": 99
+    },
+    {
+      "id": "nicky-butt",
+      "name": "Nicky Butt",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "jesper-blomqvist",
+      "name": "Jesper Blomqvist",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "gary-lineker",
+      "name": "Gary Lineker",
+      "aliases": [
+        "Lineker"
+      ],
+      "kind": "player",
+      "fame": 92
+    },
+    {
+      "id": "mark-wright",
+      "name": "Mark Wright",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "rio-ferdinand",
+      "name": "Rio Ferdinand",
+      "aliases": [],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "joe-cole",
+      "name": "Joe Cole",
+      "aliases": [],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "mark-hughes",
+      "name": "Mark Hughes",
+      "aliases": [
+        "Sparky"
+      ],
+      "kind": "player",
+      "fame": 72
+    },
+    {
+      "id": "gary-pallister",
+      "name": "Gary Pallister",
+      "aliases": [
+        "Pallister"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "paul-mcgrath",
+      "name": "Paul McGrath",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "eric-cantona",
+      "name": "Eric Cantona",
+      "aliases": [
+        "Cantona",
+        "King Eric"
+      ],
+      "kind": "player",
+      "fame": 92
+    },
+    {
+      "id": "dennis-bergkamp",
+      "name": "Dennis Bergkamp",
+      "aliases": [
+        "Bergkamp"
+      ],
+      "kind": "player",
+      "fame": 90
+    },
+    {
+      "id": "david-ginola",
+      "name": "David Ginola",
+      "aliases": [
+        "Ginola"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "dave-beasant",
+      "name": "Dave Beasant",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "clive-goodyear",
+      "name": "Clive Goodyear",
+      "aliases": [],
+      "kind": "player",
+      "fame": 10
+    },
+    {
+      "id": "terry-phelan",
+      "name": "Terry Phelan",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "vinnie-jones",
+      "name": "Vinnie Jones",
+      "aliases": [],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "eric-young",
+      "name": "Eric Young",
+      "aliases": [],
+      "kind": "player",
+      "fame": 20
+    },
+    {
+      "id": "andy-thorn",
+      "name": "Andy Thorn",
+      "aliases": [],
+      "kind": "player",
+      "fame": 15
+    },
+    {
+      "id": "terry-gibson",
+      "name": "Terry Gibson",
+      "aliases": [],
+      "kind": "player",
+      "fame": 20
+    },
+    {
+      "id": "alan-cork",
+      "name": "Alan Cork",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "john-fashanu",
+      "name": "John Fashanu",
+      "aliases": [
+        "Fash",
+        "Fashanu"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "lawrie-sanchez",
+      "name": "Lawrie Sanchez",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "dennis-wise",
+      "name": "Dennis Wise",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "john-scales",
+      "name": "John Scales",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "laurie-cunningham",
+      "name": "Laurie Cunningham",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "mario-zagallo",
+      "name": "Mário Zagallo",
+      "aliases": [
+        "Zagallo"
+      ],
+      "kind": "manager",
+      "fame": 40
+    },
+    {
+      "id": "helmut-schon",
+      "name": "Helmut Schön",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 25
+    },
+    {
+      "id": "cesar-luis-menotti",
+      "name": "César Luis Menotti",
+      "aliases": [
+        "Menotti"
+      ],
+      "kind": "manager",
+      "fame": 25
+    },
+    {
+      "id": "enzo-bearzot",
+      "name": "Enzo Bearzot",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 25
+    },
+    {
+      "id": "carlos-bilardo",
+      "name": "Carlos Bilardo",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 30
+    },
+    {
+      "id": "franz-beckenbauer",
+      "name": "Franz Beckenbauer",
+      "aliases": [
+        "Beckenbauer",
+        "Der Kaiser"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "carlos-alberto-parreira",
+      "name": "Carlos Alberto Parreira",
+      "aliases": [
+        "Parreira"
+      ],
+      "kind": "manager",
+      "fame": 30
+    },
+    {
+      "id": "aime-jacquet",
+      "name": "Aimé Jacquet",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 25
+    },
+    {
+      "id": "luiz-felipe-scolari",
+      "name": "Luiz Felipe Scolari",
+      "aliases": [
+        "Big Phil",
+        "Scolari"
+      ],
+      "kind": "manager",
+      "fame": 55
+    },
+    {
+      "id": "marcello-lippi",
+      "name": "Marcello Lippi",
+      "aliases": [
+        "Lippi"
+      ],
+      "kind": "manager",
+      "fame": 50
+    },
+    {
+      "id": "vicente-del-bosque",
+      "name": "Vicente del Bosque",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 50
+    },
+    {
+      "id": "joachim-low",
+      "name": "Joachim Löw",
+      "aliases": [
+        "Jogi Löw"
+      ],
+      "kind": "manager",
+      "fame": 55
+    },
+    {
+      "id": "didier-deschamps",
+      "name": "Didier Deschamps",
+      "aliases": [
+        "Deschamps"
+      ],
+      "kind": "manager",
+      "fame": 65
+    },
+    {
+      "id": "lionel-scaloni",
+      "name": "Lionel Scaloni",
+      "aliases": [
+        "Scaloni"
+      ],
+      "kind": "manager",
+      "fame": 45
+    },
+    {
+      "id": "jerzy-dudek",
+      "name": "Jerzy Dudek",
+      "aliases": [
+        "Dudek"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "steve-finnan",
+      "name": "Steve Finnan",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "jamie-carragher",
+      "name": "Jamie Carragher",
+      "aliases": [
+        "Carragher",
+        "Carra"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "sami-hyypia",
+      "name": "Sami Hyypiä",
+      "aliases": [
+        "Hyypiä"
+      ],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "djimi-traore",
+      "name": "Djimi Traoré",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "luis-garcia",
+      "name": "Luis García",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "john-arne-riise",
+      "name": "John Arne Riise",
+      "aliases": [
+        "Riise"
+      ],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "harry-kewell",
+      "name": "Harry Kewell",
+      "aliases": [
+        "Kewell"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "milan-baros",
+      "name": "Milan Baroš",
+      "aliases": [
+        "Baroš"
+      ],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "dietmar-hamann",
+      "name": "Dietmar Hamann",
+      "aliases": [
+        "Didi Hamann"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "djibril-cisse",
+      "name": "Djibril Cissé",
+      "aliases": [
+        "Cissé"
+      ],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "lee-sharpe",
+      "name": "Lee Sharpe",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "alan-mullery",
+      "name": "Alan Mullery",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "trevor-cherry",
+      "name": "Trevor Cherry",
+      "aliases": [],
+      "kind": "player",
+      "fame": 20
+    },
+    {
+      "id": "ray-wilkins",
+      "name": "Ray Wilkins",
+      "aliases": [
+        "Butch Wilkins"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "david-batty",
+      "name": "David Batty",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "alan-smith",
+      "name": "Alan Smith",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "robert-green",
+      "name": "Robert Green",
+      "aliases": [
+        "Rob Green"
+      ],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "kyle-walker",
+      "name": "Kyle Walker",
+      "aliases": [],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "reece-james",
+      "name": "Reece James",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "harry-maguire",
+      "name": "Harry Maguire",
+      "aliases": [
+        "Maguire"
+      ],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "john-stones",
+      "name": "John Stones",
+      "aliases": [],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "luke-shaw",
+      "name": "Luke Shaw",
+      "aliases": [],
+      "kind": "player",
+      "fame": 72
+    },
+    {
+      "id": "eusebio",
+      "name": "Eusébio",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "gerd-muller",
+      "name": "Gerd Müller",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "grzegorz-lato",
+      "name": "Grzegorz Lato",
+      "aliases": [],
+      "kind": "player",
+      "fame": 15
+    },
+    {
+      "id": "mario-kempes",
+      "name": "Mario Kempes",
+      "aliases": [
+        "Kempes"
+      ],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "paolo-rossi",
+      "name": "Paolo Rossi",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "salvatore-schillaci",
+      "name": "Salvatore Schillaci",
+      "aliases": [
+        "Toto Schillaci",
+        "Schillaci"
+      ],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "oleg-salenko",
+      "name": "Oleg Salenko",
+      "aliases": [
+        "Salenko"
+      ],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "hristo-stoichkov",
+      "name": "Hristo Stoichkov",
+      "aliases": [
+        "Stoichkov"
+      ],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "davor-suker",
+      "name": "Davor Šuker",
+      "aliases": [
+        "Šuker"
+      ],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "ronaldo-nazario",
+      "name": "Ronaldo",
+      "aliases": [
+        "Ronaldo Nazário",
+        "R9"
+      ],
+      "kind": "player",
+      "fame": 92
+    },
+    {
+      "id": "miroslav-klose",
+      "name": "Miroslav Klose",
+      "aliases": [
+        "Klose"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "thomas-muller",
+      "name": "Thomas Müller",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "david-villa",
+      "name": "David Villa",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "wesley-sneijder",
+      "name": "Wesley Sneijder",
+      "aliases": [
+        "Sneijder"
+      ],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "james-rodriguez",
+      "name": "James Rodríguez",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "kylian-mbappe",
+      "name": "Kylian Mbappé",
+      "aliases": [
+        "Mbappé"
+      ],
+      "kind": "player",
+      "fame": 90
+    },
+    {
+      "id": "patrick-vieira",
+      "name": "Patrick Vieira",
+      "aliases": [
+        "Vieira"
+      ],
+      "kind": "player",
+      "fame": 88
+    },
+    {
+      "id": "robert-pires",
+      "name": "Robert Pires",
+      "aliases": [
+        "Pires"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "ashley-cole",
+      "name": "Ashley Cole",
+      "aliases": [],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "jens-lehmann",
+      "name": "Jens Lehmann",
+      "aliases": [
+        "Lehmann"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "freddie-ljungberg",
+      "name": "Freddie Ljungberg",
+      "aliases": [
+        "Ljungberg"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "lauren",
+      "name": "Lauren",
+      "aliases": [
+        "Lauren Etame Mayer"
+      ],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "kolo-toure",
+      "name": "Kolo Touré",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "gilberto-silva",
+      "name": "Gilberto Silva",
+      "aliases": [
+        "Gilberto"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "ray-parlour",
+      "name": "Ray Parlour",
+      "aliases": [
+        "Parlour"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "edu",
+      "name": "Edu",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "martin-keown",
+      "name": "Martin Keown",
+      "aliases": [
+        "Keown"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "sylvain-wiltord",
+      "name": "Sylvain Wiltord",
+      "aliases": [
+        "Wiltord"
+      ],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "nwankwo-kanu",
+      "name": "Nwankwo Kanu",
+      "aliases": [
+        "Kanu"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "jose-antonio-reyes",
+      "name": "José Antonio Reyes",
+      "aliases": [
+        "Reyes"
+      ],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "pascal-cygan",
+      "name": "Pascal Cygan",
+      "aliases": [
+        "Cygan"
+      ],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "gael-clichy",
+      "name": "Gaël Clichy",
+      "aliases": [
+        "Clichy"
+      ],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "jeremie-aliadiere",
+      "name": "Jérémie Aliadière",
+      "aliases": [
+        "Aliadière"
+      ],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "david-bentley",
+      "name": "David Bentley",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "justin-hoyte",
+      "name": "Justin Hoyte",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "riyad-mahrez",
+      "name": "Riyad Mahrez",
+      "aliases": [
+        "Mahrez"
+      ],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "ngolo-kante",
+      "name": "N'Golo Kanté",
+      "aliases": [
+        "Kanté"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "kasper-schmeichel",
+      "name": "Kasper Schmeichel",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "wes-morgan",
+      "name": "Wes Morgan",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "robert-huth",
+      "name": "Robert Huth",
+      "aliases": [
+        "Huth"
+      ],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "danny-drinkwater",
+      "name": "Danny Drinkwater",
+      "aliases": [
+        "Drinkwater"
+      ],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "marc-albrighton",
+      "name": "Marc Albrighton",
+      "aliases": [
+        "Albrighton"
+      ],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "shinji-okazaki",
+      "name": "Shinji Okazaki",
+      "aliases": [
+        "Okazaki"
+      ],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "christian-fuchs",
+      "name": "Christian Fuchs",
+      "aliases": [
+        "Fuchs"
+      ],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "danny-simpson",
+      "name": "Danny Simpson",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "leonardo-ulloa",
+      "name": "Leonardo Ulloa",
+      "aliases": [
+        "Ulloa"
+      ],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "andy-king",
+      "name": "Andy King",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "jeffrey-schlupp",
+      "name": "Jeffrey Schlupp",
+      "aliases": [
+        "Schlupp"
+      ],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "demarai-gray",
+      "name": "Demarai Gray",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "nathan-dyer",
+      "name": "Nathan Dyer",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "gokhan-inler",
+      "name": "Gökhan Inler",
+      "aliases": [
+        "Inler"
+      ],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "ritchie-de-laet",
+      "name": "Ritchie De Laet",
+      "aliases": [],
+      "kind": "player",
+      "fame": 20
+    },
+    {
+      "id": "andrej-kramaric",
+      "name": "Andrej Kramarić",
+      "aliases": [
+        "Kramarić"
+      ],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "marcin-wasilewski",
+      "name": "Marcin Wasilewski",
+      "aliases": [],
+      "kind": "player",
+      "fame": 20
+    },
+    {
+      "id": "daniel-amartey",
+      "name": "Daniel Amartey",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "yohan-benalouane",
+      "name": "Yohan Benalouane",
+      "aliases": [],
+      "kind": "player",
+      "fame": 15
+    },
+    {
+      "id": "joe-dodoo",
+      "name": "Joe Dodoo",
+      "aliases": [],
+      "kind": "player",
+      "fame": 10
+    },
+    {
+      "id": "andy-roxburgh",
+      "name": "Andy Roxburgh",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 35
+    },
+    {
+      "id": "craig-brown",
+      "name": "Craig Brown",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 50
+    },
+    {
+      "id": "berti-vogts",
+      "name": "Berti Vogts",
+      "aliases": [
+        "Vogts"
+      ],
+      "kind": "manager",
+      "fame": 45
+    },
+    {
+      "id": "walter-smith",
+      "name": "Walter Smith",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 60
+    },
+    {
+      "id": "alex-mcleish",
+      "name": "Alex McLeish",
+      "aliases": [
+        "Big Eck"
+      ],
+      "kind": "manager",
+      "fame": 60
+    },
+    {
+      "id": "george-burley",
+      "name": "George Burley",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 40
+    },
+    {
+      "id": "craig-levein",
+      "name": "Craig Levein",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 40
+    },
+    {
+      "id": "gordon-strachan",
+      "name": "Gordon Strachan",
+      "aliases": [
+        "Strachan",
+        "Wee Gordon"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "steve-clarke",
+      "name": "Steve Clarke",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 65
+    },
+    {
+      "id": "matt-busby",
+      "name": "Matt Busby",
+      "aliases": [
+        "Sir Matt Busby"
+      ],
+      "kind": "manager",
+      "fame": 65
+    },
+    {
+      "id": "bob-paisley",
+      "name": "Bob Paisley",
+      "aliases": [
+        "Paisley"
+      ],
+      "kind": "manager",
+      "fame": 65
+    },
+    {
+      "id": "joe-fagan",
+      "name": "Joe Fagan",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 35
+    },
+    {
+      "id": "brian-clough",
+      "name": "Brian Clough",
+      "aliases": [
+        "Cloughie",
+        "Old Big 'Ead"
+      ],
+      "kind": "manager",
+      "fame": 85
+    },
+    {
+      "id": "tony-barton",
+      "name": "Tony Barton",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 20
+    },
+    {
+      "id": "roberto-di-matteo",
+      "name": "Roberto Di Matteo",
+      "aliases": [
+        "Di Matteo"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "bill-shankly",
+      "name": "Bill Shankly",
+      "aliases": [
+        "Shankly"
+      ],
+      "kind": "manager",
+      "fame": 75
+    },
+    {
+      "id": "roy-evans",
+      "name": "Roy Evans",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 45
+    },
+    {
+      "id": "brendan-rodgers",
+      "name": "Brendan Rodgers",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 65
+    },
+    {
+      "id": "roy-keane",
+      "name": "Roy Keane",
+      "aliases": [
+        "Keano"
+      ],
+      "kind": "player",
+      "fame": 92
+    },
+    {
+      "id": "john-terry",
+      "name": "John Terry",
+      "aliases": [
+        "JT"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "graeme-le-saux",
+      "name": "Graeme Le Saux",
+      "aliases": [
+        "Le Saux"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "colin-hendry",
+      "name": "Colin Hendry",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "tim-flowers",
+      "name": "Tim Flowers",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "tim-sherwood",
+      "name": "Tim Sherwood",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "stuart-ripley",
+      "name": "Stuart Ripley",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "henning-berg",
+      "name": "Henning Berg",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "jason-wilcox",
+      "name": "Jason Wilcox",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "kevin-gallacher",
+      "name": "Kevin Gallacher",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "mike-newell",
+      "name": "Mike Newell",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "paul-warhurst",
+      "name": "Paul Warhurst",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "ian-pearce",
+      "name": "Ian Pearce",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "mark-atkins",
+      "name": "Mark Atkins",
+      "aliases": [],
+      "kind": "player",
+      "fame": 15
+    },
+    {
+      "id": "robbie-slater",
+      "name": "Robbie Slater",
+      "aliases": [],
+      "kind": "player",
+      "fame": 15
+    },
+    {
+      "id": "tony-gale",
+      "name": "Tony Gale",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "jeff-kenna",
+      "name": "Jeff Kenna",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "alan-wright",
+      "name": "Alan Wright",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "bobby-mimms",
+      "name": "Bobby Mimms",
+      "aliases": [],
+      "kind": "player",
+      "fame": 15
+    },
+    {
+      "id": "richard-witschge",
+      "name": "Richard Witschge",
+      "aliases": [],
+      "kind": "player",
+      "fame": 15
+    },
+    {
+      "id": "jamie-redknapp",
+      "name": "Jamie Redknapp",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "robbie-savage",
+      "name": "Robbie Savage",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "gary-speed",
+      "name": "Gary Speed",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "craig-bellamy",
+      "name": "Craig Bellamy",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "john-barnes",
+      "name": "John Barnes",
+      "aliases": [
+        "Barnesy"
+      ],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "peter-beardsley",
+      "name": "Peter Beardsley",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "ian-rush",
+      "name": "Ian Rush",
+      "aliases": [],
+      "kind": "player",
+      "fame": 78
+    },
+    {
+      "id": "chris-waddle",
+      "name": "Chris Waddle",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "des-walker",
+      "name": "Des Walker",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "terry-butcher",
+      "name": "Terry Butcher",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "peter-shilton",
+      "name": "Peter Shilton",
+      "aliases": [
+        "Shilts"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "chris-woods",
+      "name": "Chris Woods",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "nick-barmby",
+      "name": "Nick Barmby",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "gareth-barry",
+      "name": "Gareth Barry",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "gareth-bale",
+      "name": "Gareth Bale",
+      "aliases": [
+        "Bale"
+      ],
+      "kind": "player",
+      "fame": 90
+    },
+    {
+      "id": "gareth-ainsworth",
+      "name": "Gareth Ainsworth",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "gareth-mcauley",
+      "name": "Gareth McAuley",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "kevin-davies",
+      "name": "Kevin Davies",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "kevin-nolan",
+      "name": "Kevin Nolan",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "kevin-de-bruyne",
+      "name": "Kevin De Bruyne",
+      "aliases": [
+        "KDB",
+        "De Bruyne"
+      ],
+      "kind": "player",
+      "fame": 92
+    },
+    {
+      "id": "kevin-campbell",
+      "name": "Kevin Campbell",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "kevin-kilbane",
+      "name": "Kevin Kilbane",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "kevin-doyle",
+      "name": "Kevin Doyle",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "kevin-richardson",
+      "name": "Kevin Richardson",
+      "aliases": [],
+      "kind": "player",
+      "fame": 20
+    },
+    {
+      "id": "phil-neville",
+      "name": "Phil Neville",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "neville-southall",
+      "name": "Neville Southall",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "carlton-cole",
+      "name": "Carlton Cole",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "cole-palmer",
+      "name": "Cole Palmer",
+      "aliases": [],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "carlton-palmer",
+      "name": "Carlton Palmer",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "anton-ferdinand",
+      "name": "Anton Ferdinand",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "michael-carrick",
+      "name": "Michael Carrick",
+      "aliases": [
+        "Carrick"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "owen-hargreaves",
+      "name": "Owen Hargreaves",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "ledley-king",
+      "name": "Ledley King",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "jermaine-jenas",
+      "name": "Jermaine Jenas",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "jermaine-pennant",
+      "name": "Jermaine Pennant",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "shaun-wright-phillips",
+      "name": "Shaun Wright-Phillips",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "bradley-wright-phillips",
+      "name": "Bradley Wright-Phillips",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "billy-wright",
+      "name": "Billy Wright",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "theo-walcott",
+      "name": "Theo Walcott",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "aaron-lennon",
+      "name": "Aaron Lennon",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "stewart-downing",
+      "name": "Stewart Downing",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "scott-parker",
+      "name": "Scott Parker",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "joleon-lescott",
+      "name": "Joleon Lescott",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "glen-johnson",
+      "name": "Glen Johnson",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "wes-brown",
+      "name": "Wes Brown",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "jonathan-woodgate",
+      "name": "Jonathan Woodgate",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "paul-robinson",
+      "name": "Paul Robinson",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "david-james",
+      "name": "David James",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "ben-foster",
+      "name": "Ben Foster",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "joe-hart",
+      "name": "Joe Hart",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "jordan-pickford",
+      "name": "Jordan Pickford",
+      "aliases": [
+        "Pickford"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "jack-wilshere",
+      "name": "Jack Wilshere",
+      "aliases": [
+        "Wilshere"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "jack-grealish",
+      "name": "Jack Grealish",
+      "aliases": [
+        "Grealish"
+      ],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "jordan-henderson",
+      "name": "Jordan Henderson",
+      "aliases": [
+        "Hendo"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "phil-foden",
+      "name": "Phil Foden",
+      "aliases": [
+        "Foden"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "bukayo-saka",
+      "name": "Bukayo Saka",
+      "aliases": [
+        "Saka"
+      ],
+      "kind": "player",
+      "fame": 88
+    },
+    {
+      "id": "declan-rice",
+      "name": "Declan Rice",
+      "aliases": [],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "jude-bellingham",
+      "name": "Jude Bellingham",
+      "aliases": [
+        "Bellingham"
+      ],
+      "kind": "player",
+      "fame": 90
+    },
+    {
+      "id": "marcus-rashford",
+      "name": "Marcus Rashford",
+      "aliases": [
+        "Rashford"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "mason-mount",
+      "name": "Mason Mount",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "trent-alexander-arnold",
+      "name": "Trent Alexander-Arnold",
+      "aliases": [
+        "Trent"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "kieran-trippier",
+      "name": "Kieran Trippier",
+      "aliases": [
+        "Trippier"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "dele-alli",
+      "name": "Dele Alli",
+      "aliases": [
+        "Dele"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "eric-dier",
+      "name": "Eric Dier",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "jesse-lingard",
+      "name": "Jesse Lingard",
+      "aliases": [
+        "Lingard"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "danny-welbeck",
+      "name": "Danny Welbeck",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "daniel-sturridge",
+      "name": "Daniel Sturridge",
+      "aliases": [
+        "Sturridge"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "andy-carroll",
+      "name": "Andy Carroll",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "rickie-lambert",
+      "name": "Rickie Lambert",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "jay-rodriguez",
+      "name": "Jay Rodriguez",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "charlie-austin",
+      "name": "Charlie Austin",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "troy-deeney",
+      "name": "Troy Deeney",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "ollie-watkins",
+      "name": "Ollie Watkins",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "ivan-toney",
+      "name": "Ivan Toney",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "callum-wilson",
+      "name": "Callum Wilson",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "dominic-calvert-lewin",
+      "name": "Dominic Calvert-Lewin",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "tammy-abraham",
+      "name": "Tammy Abraham",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "ben-chilwell",
+      "name": "Ben Chilwell",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "ben-white",
+      "name": "Ben White",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "aaron-ramsdale",
+      "name": "Aaron Ramsdale",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "nick-pope",
+      "name": "Nick Pope",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "conor-gallagher",
+      "name": "Conor Gallagher",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "kalvin-phillips",
+      "name": "Kalvin Phillips",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "jarrod-bowen",
+      "name": "Jarrod Bowen",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "eberechi-eze",
+      "name": "Eberechi Eze",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "anthony-gordon",
+      "name": "Anthony Gordon",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "marc-guehi",
+      "name": "Marc Guéhi",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "andy-townsend",
+      "name": "Andy Townsend",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "ray-houghton",
+      "name": "Ray Houghton",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "steve-bruce",
+      "name": "Steve Bruce",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "paul-parker",
+      "name": "Paul Parker",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "lee-dixon",
+      "name": "Lee Dixon",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "nigel-winterburn",
+      "name": "Nigel Winterburn",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "steve-bould",
+      "name": "Steve Bould",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "david-rocastle",
+      "name": "David Rocastle",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "michael-thomas",
+      "name": "Michael Thomas",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "paul-merson",
+      "name": "Paul Merson",
+      "aliases": [
+        "Merse"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "mark-bosnich",
+      "name": "Mark Bosnich",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "stan-collymore",
+      "name": "Stan Collymore",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "robbie-earle",
+      "name": "Robbie Earle",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "neil-ruddock",
+      "name": "Neil Ruddock",
+      "aliases": [
+        "Razor"
+      ],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "julian-dicks",
+      "name": "Julian Dicks",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "tony-cottee",
+      "name": "Tony Cottee",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "peter-reid",
+      "name": "Peter Reid",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "duncan-ferguson",
+      "name": "Duncan Ferguson",
+      "aliases": [
+        "Big Dunc"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "lee-chapman",
+      "name": "Lee Chapman",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "andrei-kanchelskis",
+      "name": "Andrei Kanchelskis",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "juninho",
+      "name": "Juninho",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "fabrizio-ravanelli",
+      "name": "Fabrizio Ravanelli",
+      "aliases": [
+        "Ravanelli"
+      ],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "gianfranco-zola",
+      "name": "Gianfranco Zola",
+      "aliases": [
+        "Zola"
+      ],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "dan-petrescu",
+      "name": "Dan Petrescu",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "frank-leboeuf",
+      "name": "Frank Leboeuf",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "marcel-desailly",
+      "name": "Marcel Desailly",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "faustino-asprilla",
+      "name": "Faustino Asprilla",
+      "aliases": [
+        "Tino Asprilla"
+      ],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "philippe-albert",
+      "name": "Philippe Albert",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "rob-lee",
+      "name": "Rob Lee",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "john-beresford",
+      "name": "John Beresford",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "steve-watson",
+      "name": "Steve Watson",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "shaka-hislop",
+      "name": "Shaka Hislop",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "pavel-srnicek",
+      "name": "Pavel Srníček",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "warren-barton",
+      "name": "Warren Barton",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "darren-peacock",
+      "name": "Darren Peacock",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "keith-gillespie",
+      "name": "Keith Gillespie",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "nolberto-solano",
+      "name": "Nolberto Solano",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "kieron-dyer",
+      "name": "Kieron Dyer",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "shola-ameobi",
+      "name": "Shola Ameobi",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "georgi-kinkladze",
+      "name": "Georgi Kinkladze",
+      "aliases": [
+        "Kinkladze"
+      ],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "uwe-rosler",
+      "name": "Uwe Rösler",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "niall-quinn",
+      "name": "Niall Quinn",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "tony-yeboah",
+      "name": "Tony Yeboah",
+      "aliases": [
+        "Yeboah"
+      ],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "lucas-radebe",
+      "name": "Lucas Radebe",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "gary-mcallister",
+      "name": "Gary McAllister",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "gary-kelly",
+      "name": "Gary Kelly",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "ian-harte",
+      "name": "Ian Harte",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "mark-viduka",
+      "name": "Mark Viduka",
+      "aliases": [
+        "Viduka"
+      ],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "lee-bowyer",
+      "name": "Lee Bowyer",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "david-hirst",
+      "name": "David Hirst",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "benito-carbone",
+      "name": "Benito Carbone",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "paolo-di-canio",
+      "name": "Paolo Di Canio",
+      "aliases": [
+        "Di Canio"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "trevor-sinclair",
+      "name": "Trevor Sinclair",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "john-hartson",
+      "name": "John Hartson",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "eyal-berkovic",
+      "name": "Eyal Berkovic",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "steve-stone",
+      "name": "Steve Stone",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "jason-mcateer",
+      "name": "Jason McAteer",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "phil-babb",
+      "name": "Phil Babb",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "stig-inge-bjornebye",
+      "name": "Stig Inge Bjørnebye",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "patrik-berger",
+      "name": "Patrik Berger",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "karl-heinz-riedle",
+      "name": "Karl-Heinz Riedle",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "steve-harkness",
+      "name": "Steve Harkness",
+      "aliases": [],
+      "kind": "player",
+      "fame": 15
+    },
+    {
+      "id": "dominic-matteo",
+      "name": "Dominic Matteo",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "rob-jones",
+      "name": "Rob Jones",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "tugay",
+      "name": "Tugay",
+      "aliases": [
+        "Tugay Kerimoğlu"
+      ],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "jay-jay-okocha",
+      "name": "Jay-Jay Okocha",
+      "aliases": [
+        "Okocha"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "youri-djorkaeff",
+      "name": "Youri Djorkaeff",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "ivan-campo",
+      "name": "Ivan Campo",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "el-hadji-diouf",
+      "name": "El Hadji Diouf",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "bruno-ngotty",
+      "name": "Bruno N'Gotty",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "abdoulaye-faye",
+      "name": "Abdoulaye Faye",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "ricardo-fuller",
+      "name": "Ricardo Fuller",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "rory-delap",
+      "name": "Rory Delap",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "matthew-etherington",
+      "name": "Matthew Etherington",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "mido",
+      "name": "Mido",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "afonso-alves",
+      "name": "Afonso Alves",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "benjani",
+      "name": "Benjani",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "yakubu",
+      "name": "Yakubu",
+      "aliases": [
+        "The Yak"
+      ],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "ade-akinbiyi",
+      "name": "Ade Akinbiyi",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "titus-bramble",
+      "name": "Titus Bramble",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "marlon-harewood",
+      "name": "Marlon Harewood",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "bobby-zamora",
+      "name": "Bobby Zamora",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "dean-ashton",
+      "name": "Dean Ashton",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "carlos-tevez",
+      "name": "Carlos Tevez",
+      "aliases": [
+        "Tevez"
+      ],
+      "kind": "player",
+      "fame": 78
+    },
+    {
+      "id": "javier-mascherano",
+      "name": "Javier Mascherano",
+      "aliases": [
+        "Mascherano"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "ali-dia",
+      "name": "Ali Dia",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "emile-mpenza",
+      "name": "Emile Mpenza",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "tomas-brolin",
+      "name": "Tomas Brolin",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "florin-raducioiu",
+      "name": "Florin Răducioiu",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "marco-boogers",
+      "name": "Marco Boogers",
+      "aliases": [],
+      "kind": "player",
+      "fame": 20
+    },
+    {
+      "id": "bryan-roy",
+      "name": "Bryan Roy",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "pierre-van-hooijdonk",
+      "name": "Pierre van Hooijdonk",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "hamilton-ricard",
+      "name": "Hamilton Ricard",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "massimo-taibi",
+      "name": "Massimo Taibi",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "winston-bogarde",
+      "name": "Winston Bogarde",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "mario-stanic",
+      "name": "Mario Stanić",
+      "aliases": [],
+      "kind": "player",
+      "fame": 20
+    },
+    {
+      "id": "jordi-cruyff",
+      "name": "Jordi Cruyff",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "karel-poborsky",
+      "name": "Karel Poborský",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "ronny-rosenthal",
+      "name": "Ronny Rosenthal",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "egil-ostenstad",
+      "name": "Egil Østenstad",
+      "aliases": [],
+      "kind": "player",
+      "fame": 20
+    },
+    {
+      "id": "hermann-hreidarsson",
+      "name": "Hermann Hreiðarsson",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "peter-odemwingie",
+      "name": "Peter Odemwingie",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "shefki-kuqi",
+      "name": "Shefki Kuqi",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "paul-dickov",
+      "name": "Paul Dickov",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "shaun-goater",
+      "name": "Shaun Goater",
+      "aliases": [
+        "The Goat"
+      ],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "darren-huckerby",
+      "name": "Darren Huckerby",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "iain-dowie",
+      "name": "Iain Dowie",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "micky-quinn",
+      "name": "Micky Quinn",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "brian-deane",
+      "name": "Brian Deane",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "julian-joachim",
+      "name": "Julian Joachim",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "dean-saunders",
+      "name": "Dean Saunders",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "dalian-atkinson",
+      "name": "Dalian Atkinson",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "ugo-ehiogu",
+      "name": "Ugo Ehiogu",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "steve-staunton",
+      "name": "Steve Staunton",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "savo-milosevic",
+      "name": "Savo Milošević",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "lionel-messi",
+      "name": "Lionel Messi",
+      "aliases": [
+        "Messi"
+      ],
+      "kind": "player",
+      "fame": 99
+    },
+    {
+      "id": "diego-maradona",
+      "name": "Diego Maradona",
+      "aliases": [
+        "Maradona"
+      ],
+      "kind": "player",
+      "fame": 95
+    },
+    {
+      "id": "pele",
+      "name": "Pelé",
+      "aliases": [],
+      "kind": "player",
+      "fame": 95
+    },
+    {
+      "id": "zinedine-zidane",
+      "name": "Zinedine Zidane",
+      "aliases": [
+        "Zidane",
+        "Zizou"
+      ],
+      "kind": "player",
+      "fame": 95
+    },
+    {
+      "id": "ronaldinho",
+      "name": "Ronaldinho",
+      "aliases": [],
+      "kind": "player",
+      "fame": 90
+    },
+    {
+      "id": "kaka",
+      "name": "Kaká",
+      "aliases": [],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "rivaldo",
+      "name": "Rivaldo",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "luis-figo",
+      "name": "Luís Figo",
+      "aliases": [
+        "Figo"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "roberto-baggio",
+      "name": "Roberto Baggio",
+      "aliases": [
+        "Baggio"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "paolo-maldini",
+      "name": "Paolo Maldini",
+      "aliases": [
+        "Maldini"
+      ],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "franco-baresi",
+      "name": "Franco Baresi",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "alessandro-del-piero",
+      "name": "Alessandro Del Piero",
+      "aliases": [
+        "Del Piero"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "francesco-totti",
+      "name": "Francesco Totti",
+      "aliases": [
+        "Totti"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "andrea-pirlo",
+      "name": "Andrea Pirlo",
+      "aliases": [
+        "Pirlo"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "fabio-cannavaro",
+      "name": "Fabio Cannavaro",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "gianluigi-buffon",
+      "name": "Gianluigi Buffon",
+      "aliases": [
+        "Buffon",
+        "Gigi Buffon"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "filippo-inzaghi",
+      "name": "Filippo Inzaghi",
+      "aliases": [
+        "Pippo Inzaghi"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "christian-vieri",
+      "name": "Christian Vieri",
+      "aliases": [
+        "Bobo Vieri"
+      ],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "andriy-shevchenko",
+      "name": "Andriy Shevchenko",
+      "aliases": [
+        "Shevchenko"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "marco-van-basten",
+      "name": "Marco van Basten",
+      "aliases": [
+        "Van Basten"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "frank-rijkaard",
+      "name": "Frank Rijkaard",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "johan-cruyff",
+      "name": "Johan Cruyff",
+      "aliases": [
+        "Cruyff"
+      ],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "patrick-kluivert",
+      "name": "Patrick Kluivert",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "edgar-davids",
+      "name": "Edgar Davids",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "clarence-seedorf",
+      "name": "Clarence Seedorf",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "arjen-robben",
+      "name": "Arjen Robben",
+      "aliases": [
+        "Robben"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "michael-ballack",
+      "name": "Michael Ballack",
+      "aliases": [
+        "Ballack"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "oliver-kahn",
+      "name": "Oliver Kahn",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "jurgen-klinsmann",
+      "name": "Jürgen Klinsmann",
+      "aliases": [
+        "Klinsmann"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "lothar-matthaus",
+      "name": "Lothar Matthäus",
+      "aliases": [
+        "Matthäus"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "rudi-voller",
+      "name": "Rudi Völler",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "karl-heinz-rummenigge",
+      "name": "Karl-Heinz Rummenigge",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "philipp-lahm",
+      "name": "Philipp Lahm",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "bastian-schweinsteiger",
+      "name": "Bastian Schweinsteiger",
+      "aliases": [
+        "Schweinsteiger"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "manuel-neuer",
+      "name": "Manuel Neuer",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "toni-kroos",
+      "name": "Toni Kroos",
+      "aliases": [],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "mesut-ozil",
+      "name": "Mesut Özil",
+      "aliases": [
+        "Özil"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "luka-modric",
+      "name": "Luka Modrić",
+      "aliases": [
+        "Modrić"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "sergio-ramos",
+      "name": "Sergio Ramos",
+      "aliases": [],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "iker-casillas",
+      "name": "Iker Casillas",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "xavi",
+      "name": "Xavi",
+      "aliases": [
+        "Xavi Hernández"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "andres-iniesta",
+      "name": "Andrés Iniesta",
+      "aliases": [
+        "Iniesta"
+      ],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "carles-puyol",
+      "name": "Carles Puyol",
+      "aliases": [
+        "Puyol"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "fernando-torres",
+      "name": "Fernando Torres",
+      "aliases": [
+        "Torres",
+        "El Niño"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "raul",
+      "name": "Raúl",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "fernando-hierro",
+      "name": "Fernando Hierro",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "gabriel-batistuta",
+      "name": "Gabriel Batistuta",
+      "aliases": [
+        "Batistuta",
+        "Batigol"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "hernan-crespo",
+      "name": "Hernán Crespo",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "juan-sebastian-veron",
+      "name": "Juan Sebastián Verón",
+      "aliases": [
+        "Verón"
+      ],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "romario",
+      "name": "Romário",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "bebeto",
+      "name": "Bebeto",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "cafu",
+      "name": "Cafu",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "roberto-carlos",
+      "name": "Roberto Carlos",
+      "aliases": [],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "neymar",
+      "name": "Neymar",
+      "aliases": [],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "karim-benzema",
+      "name": "Karim Benzema",
+      "aliases": [
+        "Benzema"
+      ],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "antoine-griezmann",
+      "name": "Antoine Griezmann",
+      "aliases": [
+        "Griezmann"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "michel-platini",
+      "name": "Michel Platini",
+      "aliases": [
+        "Platini"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "just-fontaine",
+      "name": "Just Fontaine",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "jean-pierre-papin",
+      "name": "Jean-Pierre Papin",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "david-trezeguet",
+      "name": "David Trezeguet",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "robert-lewandowski",
+      "name": "Robert Lewandowski",
+      "aliases": [
+        "Lewandowski"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "zlatan-ibrahimovic",
+      "name": "Zlatan Ibrahimović",
+      "aliases": [
+        "Zlatan"
+      ],
+      "kind": "player",
+      "fame": 88
+    },
+    {
+      "id": "henrik-larsson",
+      "name": "Henrik Larsson",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "erling-haaland",
+      "name": "Erling Haaland",
+      "aliases": [
+        "Haaland"
+      ],
+      "kind": "player",
+      "fame": 95
+    },
+    {
+      "id": "luis-suarez",
+      "name": "Luis Suárez",
+      "aliases": [],
+      "kind": "player",
+      "fame": 88
+    },
+    {
+      "id": "edinson-cavani",
+      "name": "Edinson Cavani",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "diego-forlan",
+      "name": "Diego Forlán",
+      "aliases": [
+        "Forlán"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "george-weah",
+      "name": "George Weah",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "samuel-etoo",
+      "name": "Samuel Eto'o",
+      "aliases": [
+        "Eto'o"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "roger-milla",
+      "name": "Roger Milla",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "gheorghe-hagi",
+      "name": "Gheorghe Hagi",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "rui-costa",
+      "name": "Rui Costa",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "deco",
+      "name": "Deco",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "bruno-fernandes",
+      "name": "Bruno Fernandes",
+      "aliases": [
+        "Bruno"
+      ],
+      "kind": "player",
+      "fame": 85
+    },
+    {
+      "id": "bernardo-silva",
+      "name": "Bernardo Silva",
+      "aliases": [],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "ruben-dias",
+      "name": "Rúben Dias",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "virgil-van-dijk",
+      "name": "Virgil van Dijk",
+      "aliases": [
+        "Van Dijk"
+      ],
+      "kind": "player",
+      "fame": 90
+    },
+    {
+      "id": "alisson",
+      "name": "Alisson",
+      "aliases": [
+        "Alisson Becker"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "ederson",
+      "name": "Ederson",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "eden-hazard",
+      "name": "Eden Hazard",
+      "aliases": [
+        "Hazard"
+      ],
+      "kind": "player",
+      "fame": 88
+    },
+    {
+      "id": "vincent-kompany",
+      "name": "Vincent Kompany",
+      "aliases": [
+        "Kompany"
+      ],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "yaya-toure",
+      "name": "Yaya Touré",
+      "aliases": [],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "david-silva",
+      "name": "David Silva",
+      "aliases": [],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "fernandinho",
+      "name": "Fernandinho",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "nemanja-vidic",
+      "name": "Nemanja Vidić",
+      "aliases": [
+        "Vidić"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "patrice-evra",
+      "name": "Patrice Evra",
+      "aliases": [
+        "Evra"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "edwin-van-der-sar",
+      "name": "Edwin van der Sar",
+      "aliases": [
+        "Van der Sar"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "dimitar-berbatov",
+      "name": "Dimitar Berbatov",
+      "aliases": [
+        "Berbatov"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "park-ji-sung",
+      "name": "Park Ji-sung",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "michael-essien",
+      "name": "Michael Essien",
+      "aliases": [
+        "Essien"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "petr-cech",
+      "name": "Petr Čech",
+      "aliases": [
+        "Čech"
+      ],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "ricardo-carvalho",
+      "name": "Ricardo Carvalho",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "claude-makelele",
+      "name": "Claude Makélélé",
+      "aliases": [
+        "Makélélé"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "damien-duff",
+      "name": "Damien Duff",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "juan-mata",
+      "name": "Juan Mata",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "cesc-fabregas",
+      "name": "Cesc Fàbregas",
+      "aliases": [
+        "Fàbregas",
+        "Cesc"
+      ],
+      "kind": "player",
+      "fame": 78
+    },
+    {
+      "id": "diego-costa",
+      "name": "Diego Costa",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "ramires",
+      "name": "Ramires",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "branislav-ivanovic",
+      "name": "Branislav Ivanović",
+      "aliases": [
+        "Ivanović"
+      ],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "cesar-azpilicueta",
+      "name": "César Azpilicueta",
+      "aliases": [
+        "Azpilicueta",
+        "Azpi"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "willian",
+      "name": "Willian",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "alexis-sanchez",
+      "name": "Alexis Sánchez",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "santi-cazorla",
+      "name": "Santi Cazorla",
+      "aliases": [
+        "Cazorla"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "pierre-emerick-aubameyang",
+      "name": "Pierre-Emerick Aubameyang",
+      "aliases": [
+        "Aubameyang"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "alexandre-lacazette",
+      "name": "Alexandre Lacazette",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "martin-odegaard",
+      "name": "Martin Ødegaard",
+      "aliases": [
+        "Ødegaard"
+      ],
+      "kind": "player",
+      "fame": 80
+    },
+    {
+      "id": "gabriel-jesus",
+      "name": "Gabriel Jesus",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "william-saliba",
+      "name": "William Saliba",
+      "aliases": [
+        "Saliba"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "luis-diaz",
+      "name": "Luis Díaz",
+      "aliases": [],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "roberto-firmino",
+      "name": "Roberto Firmino",
+      "aliases": [
+        "Firmino",
+        "Bobby Firmino"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "fabinho",
+      "name": "Fabinho",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "andy-robertson",
+      "name": "Andy Robertson",
+      "aliases": [
+        "Robbo"
+      ],
+      "kind": "player",
+      "fame": 75
+    },
+    {
+      "id": "philippe-coutinho",
+      "name": "Philippe Coutinho",
+      "aliases": [
+        "Coutinho"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "pepe-reina",
+      "name": "Pepe Reina",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "daniel-agger",
+      "name": "Daniel Agger",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "martin-skrtel",
+      "name": "Martin Škrtel",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "james-milner",
+      "name": "James Milner",
+      "aliases": [
+        "Milner"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "georginio-wijnaldum",
+      "name": "Georginio Wijnaldum",
+      "aliases": [
+        "Wijnaldum",
+        "Gini Wijnaldum"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "denis-law",
+      "name": "Denis Law",
+      "aliases": [
+        "The King"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "billy-bremner",
+      "name": "Billy Bremner",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "ally-mccoist",
+      "name": "Ally McCoist",
+      "aliases": [
+        "Coisty"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "mo-johnston",
+      "name": "Mo Johnston",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "john-collins",
+      "name": "John Collins",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "paul-lambert",
+      "name": "Paul Lambert",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "darren-fletcher",
+      "name": "Darren Fletcher",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "scott-brown",
+      "name": "Scott Brown",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "john-mcginn",
+      "name": "John McGinn",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "scott-mctominay",
+      "name": "Scott McTominay",
+      "aliases": [
+        "McTominay"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "kieran-tierney",
+      "name": "Kieran Tierney",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "barry-ferguson",
+      "name": "Barry Ferguson",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "davie-cooper",
+      "name": "Davie Cooper",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "jim-baxter",
+      "name": "Jim Baxter",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "danny-mcgrain",
+      "name": "Danny McGrain",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "kenny-miller",
+      "name": "Kenny Miller",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "james-mcfadden",
+      "name": "James McFadden",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "steven-naismith",
+      "name": "Steven Naismith",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "charlie-adam",
+      "name": "Charlie Adam",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "leigh-griffiths",
+      "name": "Leigh Griffiths",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "kris-boyd",
+      "name": "Kris Boyd",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "lubo-moravcik",
+      "name": "Lubo Moravčík",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "brian-laudrup",
+      "name": "Brian Laudrup",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "jock-stein",
+      "name": "Jock Stein",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 60
+    },
+    {
+      "id": "tommy-burns",
+      "name": "Tommy Burns",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "martin-oneill",
+      "name": "Martin O'Neill",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 70
+    },
+    {
+      "id": "neil-lennon",
+      "name": "Neil Lennon",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 55
+    },
+    {
+      "id": "ange-postecoglou",
+      "name": "Ange Postecoglou",
+      "aliases": [
+        "Ange"
+      ],
+      "kind": "manager",
+      "fame": 65
+    },
+    {
+      "id": "john-toshack",
+      "name": "John Toshack",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "john-charles",
+      "name": "John Charles",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "aaron-ramsey",
+      "name": "Aaron Ramsey",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "george-best",
+      "name": "George Best",
+      "aliases": [
+        "Bestie"
+      ],
+      "kind": "player",
+      "fame": 90
+    },
+    {
+      "id": "pat-jennings",
+      "name": "Pat Jennings",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "norman-whiteside",
+      "name": "Norman Whiteside",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "david-healy",
+      "name": "David Healy",
+      "aliases": [],
+      "kind": "player",
+      "fame": 40
+    },
+    {
+      "id": "shay-given",
+      "name": "Shay Given",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "bryan-robson",
+      "name": "Bryan Robson",
+      "aliases": [
+        "Captain Marvel"
+      ],
+      "kind": "player",
+      "fame": 78
+    },
+    {
+      "id": "howard-kendall",
+      "name": "Howard Kendall",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 45
+    },
+    {
+      "id": "howard-wilkinson",
+      "name": "Howard Wilkinson",
+      "aliases": [
+        "Sergeant Wilko"
+      ],
+      "kind": "manager",
+      "fame": 45
+    },
+    {
+      "id": "joe-kinnear",
+      "name": "Joe Kinnear",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 40
+    },
+    {
+      "id": "ron-atkinson",
+      "name": "Ron Atkinson",
+      "aliases": [
+        "Big Ron"
+      ],
+      "kind": "manager",
+      "fame": 60
+    },
+    {
+      "id": "david-moyes",
+      "name": "David Moyes",
+      "aliases": [
+        "Moyes"
+      ],
+      "kind": "manager",
+      "fame": 75
+    },
+    {
+      "id": "tony-pulis",
+      "name": "Tony Pulis",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 60
+    },
+    {
+      "id": "neil-warnock",
+      "name": "Neil Warnock",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 60
+    },
+    {
+      "id": "alan-pardew",
+      "name": "Alan Pardew",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 55
+    },
+    {
+      "id": "roberto-martinez",
+      "name": "Roberto Martínez",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 60
+    },
+    {
+      "id": "mauricio-pochettino",
+      "name": "Mauricio Pochettino",
+      "aliases": [
+        "Poch",
+        "Pochettino"
+      ],
+      "kind": "manager",
+      "fame": 75
+    },
+    {
+      "id": "erik-ten-hag",
+      "name": "Erik ten Hag",
+      "aliases": [
+        "Ten Hag"
+      ],
+      "kind": "manager",
+      "fame": 70
+    },
+    {
+      "id": "louis-van-gaal",
+      "name": "Louis van Gaal",
+      "aliases": [
+        "Van Gaal"
+      ],
+      "kind": "manager",
+      "fame": 70
+    },
+    {
+      "id": "unai-emery",
+      "name": "Unai Emery",
+      "aliases": [
+        "Emery"
+      ],
+      "kind": "manager",
+      "fame": 70
+    },
+    {
+      "id": "eddie-howe",
+      "name": "Eddie Howe",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 70
+    },
+    {
+      "id": "sean-dyche",
+      "name": "Sean Dyche",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 65
+    },
+    {
+      "id": "marco-silva",
+      "name": "Marco Silva",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 50
+    },
+    {
+      "id": "nuno-espirito-santo",
+      "name": "Nuno Espírito Santo",
+      "aliases": [
+        "Nuno"
+      ],
+      "kind": "manager",
+      "fame": 55
+    },
+    {
+      "id": "graham-potter",
+      "name": "Graham Potter",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 55
+    },
+    {
+      "id": "ralph-hasenhuttl",
+      "name": "Ralph Hasenhüttl",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 45
+    },
+    {
+      "id": "avram-grant",
+      "name": "Avram Grant",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 50
+    },
+    {
+      "id": "andre-villas-boas",
+      "name": "André Villas-Boas",
+      "aliases": [
+        "AVB"
+      ],
+      "kind": "manager",
+      "fame": 55
+    },
+    {
+      "id": "maurizio-sarri",
+      "name": "Maurizio Sarri",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 60
+    },
+    {
+      "id": "christian-gross",
+      "name": "Christian Gross",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 30
+    },
+    {
+      "id": "jacques-santini",
+      "name": "Jacques Santini",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 20
+    },
+    {
+      "id": "martin-jol",
+      "name": "Martin Jol",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 40
+    },
+    {
+      "id": "juande-ramos",
+      "name": "Juande Ramos",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 30
+    },
+    {
+      "id": "bruce-rioch",
+      "name": "Bruce Rioch",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 35
+    },
+    {
+      "id": "stewart-houston",
+      "name": "Stewart Houston",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 20
+    },
+    {
+      "id": "steve-coppell",
+      "name": "Steve Coppell",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 45
+    },
+    {
+      "id": "dave-bassett",
+      "name": "Dave Bassett",
+      "aliases": [
+        "Harry Bassett"
+      ],
+      "kind": "manager",
+      "fame": 40
+    },
+    {
+      "id": "bobby-gould",
+      "name": "Bobby Gould",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 30
+    },
+    {
+      "id": "lawrie-mcmenemy",
+      "name": "Lawrie McMenemy",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 30
+    },
+    {
+      "id": "jim-smith",
+      "name": "Jim Smith",
+      "aliases": [
+        "The Bald Eagle"
+      ],
+      "kind": "manager",
+      "fame": 35
+    },
+    {
+      "id": "peter-taylor",
+      "name": "Peter Taylor",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 30
+    },
+    {
+      "id": "lee-carsley",
+      "name": "Lee Carsley",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 45
+    },
+    {
+      "id": "joe-mercer",
+      "name": "Joe Mercer",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 30
+    },
+    {
+      "id": "ronnie-moran",
+      "name": "Ronnie Moran",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 25
+    },
+    {
+      "id": "phil-thompson",
+      "name": "Phil Thompson",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "sammy-lee",
+      "name": "Sammy Lee",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "andoni-iraola",
+      "name": "Andoni Iraola",
+      "aliases": [
+        "Iraola"
+      ],
+      "kind": "manager",
+      "fame": 50
+    },
+    {
+      "id": "enzo-maresca",
+      "name": "Enzo Maresca",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 55
+    },
+    {
+      "id": "ruben-amorim",
+      "name": "Rúben Amorim",
+      "aliases": [
+        "Amorim"
+      ],
+      "kind": "manager",
+      "fame": 65
+    },
+    {
+      "id": "thomas-frank",
+      "name": "Thomas Frank",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 55
+    },
+    {
+      "id": "oliver-glasner",
+      "name": "Oliver Glasner",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 50
+    },
+    {
+      "id": "luis-enrique",
+      "name": "Luis Enrique",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 70
+    },
+    {
+      "id": "diego-simeone",
+      "name": "Diego Simeone",
+      "aliases": [
+        "Simeone"
+      ],
+      "kind": "manager",
+      "fame": 70
+    },
+    {
+      "id": "jupp-heynckes",
+      "name": "Jupp Heynckes",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 40
+    },
+    {
+      "id": "ottmar-hitzfeld",
+      "name": "Ottmar Hitzfeld",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 35
+    },
+    {
+      "id": "hansi-flick",
+      "name": "Hansi Flick",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 55
+    },
+    {
+      "id": "luis-de-la-fuente",
+      "name": "Luis de la Fuente",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 45
+    },
+    {
+      "id": "sepp-herberger",
+      "name": "Sepp Herberger",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 20
+    },
+    {
+      "id": "vittorio-pozzo",
+      "name": "Vittorio Pozzo",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 20
+    },
+    {
+      "id": "vicente-feola",
+      "name": "Vicente Feola",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 15
+    },
+    {
+      "id": "tite",
+      "name": "Tite",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 35
+    },
+    {
+      "id": "mick-mccarthy",
+      "name": "Mick McCarthy",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 50
+    },
+    {
+      "id": "otto-rehhagel",
+      "name": "Otto Rehhagel",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 35
+    },
+    {
+      "id": "rinus-michels",
+      "name": "Rinus Michels",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 35
+    },
+    {
+      "id": "dick-advocaat",
+      "name": "Dick Advocaat",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 40
+    },
+    {
+      "id": "gerry-francis",
+      "name": "Gerry Francis",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 35
+    },
+    {
+      "id": "ray-harford",
+      "name": "Ray Harford",
+      "aliases": [],
+      "kind": "manager",
+      "fame": 25
+    },
+    {
+      "id": "roy-mcfarland",
+      "name": "Roy McFarland",
+      "aliases": [],
+      "kind": "player",
+      "fame": 20
+    },
+    {
+      "id": "mark-lawrenson",
+      "name": "Mark Lawrenson",
+      "aliases": [
+        "Lawro"
+      ],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "alan-hansen",
+      "name": "Alan Hansen",
+      "aliases": [],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "bruce-grobbelaar",
+      "name": "Bruce Grobbelaar",
+      "aliases": [
+        "Grobbelaar"
+      ],
+      "kind": "player",
+      "fame": 65
+    },
+    {
+      "id": "ray-clemence",
+      "name": "Ray Clemence",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "kevin-moran",
+      "name": "Kevin Moran",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "norman-hunter",
+      "name": "Norman Hunter",
+      "aliases": [
+        "Bites Yer Legs"
+      ],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "jimmy-greaves",
+      "name": "Jimmy Greaves",
+      "aliases": [
+        "Greavsie"
+      ],
+      "kind": "player",
+      "fame": 70
+    },
+    {
+      "id": "stanley-matthews",
+      "name": "Stanley Matthews",
+      "aliases": [
+        "Sir Stanley Matthews"
+      ],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "tom-finney",
+      "name": "Tom Finney",
+      "aliases": [
+        "Sir Tom Finney"
+      ],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "emlyn-hughes",
+      "name": "Emlyn Hughes",
+      "aliases": [
+        "Crazy Horse"
+      ],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "trevor-francis",
+      "name": "Trevor Francis",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "glenn-helder",
+      "name": "Glenn Helder",
+      "aliases": [],
+      "kind": "player",
+      "fame": 15
+    },
+    {
+      "id": "jimmy-bullard",
+      "name": "Jimmy Bullard",
+      "aliases": [],
+      "kind": "player",
+      "fame": 35
+    },
+    {
+      "id": "adel-taarabt",
+      "name": "Adel Taarabt",
+      "aliases": [],
+      "kind": "player",
+      "fame": 30
+    },
+    {
+      "id": "hatem-ben-arfa",
+      "name": "Hatem Ben Arfa",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "joey-barton",
+      "name": "Joey Barton",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "nicky-summerbee",
+      "name": "Nicky Summerbee",
+      "aliases": [],
+      "kind": "player",
+      "fame": 25
+    },
+    {
+      "id": "danny-murphy",
+      "name": "Danny Murphy",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "gary-cahill",
+      "name": "Gary Cahill",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "chris-smalling",
+      "name": "Chris Smalling",
+      "aliases": [],
+      "kind": "player",
+      "fame": 55
+    },
+    {
+      "id": "phil-jones",
+      "name": "Phil Jones",
+      "aliases": [],
+      "kind": "player",
+      "fame": 50
+    },
+    {
+      "id": "ashley-young",
+      "name": "Ashley Young",
+      "aliases": [],
+      "kind": "player",
+      "fame": 60
+    },
+    {
+      "id": "danny-rose",
+      "name": "Danny Rose",
+      "aliases": [],
+      "kind": "player",
+      "fame": 45
+    },
+    {
+      "id": "kyle-naughton",
+      "name": "Kyle Naughton",
+      "aliases": [],
+      "kind": "player",
+      "fame": 20
+    }
+  ]
+}

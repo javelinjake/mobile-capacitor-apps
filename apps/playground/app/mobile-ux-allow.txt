@@ -1,0 +1,5 @@
+# Files that break a docs/mobile-ux.md rule, as "<rule> <path>".
+# The playground has no server, so its demo countdowns and clocks start from the device clock.
+clock src/sections/MobileSection.tsx
+clock src/sections/UiSection.tsx
+clock src/sections/UtilsSection.tsx

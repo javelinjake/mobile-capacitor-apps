@@ -1,0 +1,44 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/ui/display.css";
+@import "@ld/ui/boxed.css";
+@import "@ld/mobile-ui/safe-area.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@fontsource/archivo-black/400.css";
+@import "@fontsource/work-sans/500.css";
+@import "@fontsource/work-sans/600.css";
+@import "@fontsource/work-sans/700.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+@source "../../../../../packages/game/src";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+@import "./theme.css";
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    color: var(--color-base-content);
+    background-color: var(--rs-ground);
+  }
+
+  /* Every control gets the same thick outline when reached by keyboard. */
+  :focus-visible {
+    outline: 3px solid var(--color-base-content);
+    outline-offset: 2px;
+  }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-weight: 700;
+}

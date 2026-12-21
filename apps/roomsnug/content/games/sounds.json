@@ -1,0 +1,94 @@
+{
+  "families": [
+    {
+      "id": "garden-machines",
+      "title": "Garden machines",
+      "sounds": ["Lawnmower", "Strimmer", "Leaf blower", "Hedge trimmer", "Chainsaw", "Moped"]
+    },
+    {
+      "id": "kitchen",
+      "title": "In the kitchen",
+      "sounds": ["Kettle boiling", "Blender", "Microwave ping", "Toaster popping", "Frying bacon", "Dishwasher"]
+    },
+    {
+      "id": "farmyard",
+      "title": "Farmyard",
+      "sounds": ["Cow", "Sheep", "Goat", "Donkey", "Pig", "Turkey"]
+    },
+    {
+      "id": "birds",
+      "title": "Birds",
+      "sounds": ["Owl", "Pigeon", "Seagull", "Crow", "Cuckoo", "Chicken"]
+    },
+    {
+      "id": "vehicles",
+      "title": "On the road",
+      "sounds": ["Police siren", "Ambulance", "Ice cream van", "Reversing lorry", "Car alarm", "Motorbike"]
+    },
+    {
+      "id": "bathroom",
+      "title": "Bathroom",
+      "sounds": ["Toilet flushing", "Electric toothbrush", "Hairdryer", "Gargling", "Dripping tap", "Shower"]
+    },
+    {
+      "id": "instruments",
+      "title": "The band",
+      "sounds": ["Trumpet", "Bagpipes", "Violin", "Tuba", "Drum kit", "Electric guitar"]
+    },
+    {
+      "id": "office",
+      "title": "The office",
+      "sounds": ["Printer jamming", "Dial-up modem", "Phone ringing", "Stapler", "Shredder", "Keyboard typing"]
+    },
+    {
+      "id": "weather",
+      "title": "Weather",
+      "sounds": ["Thunder", "Howling wind", "Heavy rain", "Hailstorm", "Tornado", "Light drizzle"]
+    },
+    {
+      "id": "sports",
+      "title": "Sports day",
+      "sounds": ["Referee's whistle", "Tennis grunt", "Crowd cheering", "Starting pistol", "Bowling strike", "Golf clap"]
+    },
+    {
+      "id": "pets",
+      "title": "Pets",
+      "sounds": ["Small yappy dog", "Big dog", "Cat wanting food", "Hamster on a wheel", "Parrot", "Guinea pig"]
+    },
+    {
+      "id": "night",
+      "title": "Night noises",
+      "sounds": ["Snoring", "Creaky floorboard", "Fox screaming", "Mosquito", "Ticking clock", "Hooting owl"]
+    },
+    {
+      "id": "diy",
+      "title": "DIY",
+      "sounds": ["Drill", "Hammering", "Sanding", "Saw", "Angle grinder", "Tape measure snapping back"]
+    },
+    {
+      "id": "jungle",
+      "title": "Jungle",
+      "sounds": ["Monkey", "Elephant", "Lion", "Hyena", "Tropical bird", "Snake"]
+    },
+    {
+      "id": "sea",
+      "title": "At sea",
+      "sounds": ["Foghorn", "Seal", "Dolphin", "Waves crashing", "Pirate", "Whale"]
+    },
+    {
+      "id": "electronics",
+      "title": "Gadgets",
+      "sounds": ["Video game", "Robot", "Laser gun", "Phone vibrating", "Old computer starting", "Self checkout"]
+    },
+    {
+      "id": "baby",
+      "title": "Babies and toddlers",
+      "sounds": ["Baby crying", "Baby giggling", "Toddler tantrum", "Squeaky toy", "Rattle", "Baby blowing raspberries"]
+    },
+    {
+      "id": "fairground",
+      "title": "Fairground",
+      "sounds": ["Rollercoaster screams", "Dodgems", "Carousel music", "Hook-a-duck stall holler", "Ghost train", "Popcorn machine"]
+    }
+  ]
+}

@@ -1,0 +1,120 @@
+import type { GameConfig } from './config'
+import type { IdleState, WelcomeBackEvent } from './state'
+
+const MINUTE = 60_000
+const HOUR = 60 * MINUTE
+const DAY = 24 * HOUR
+
+/** Whole days since the epoch, with the day boundary moved by `dayStartOffsetMinutes`. */
+export function dayIndex(now: number, config: GameConfig) {
+  return Math.floor((now - config.daily.dayStartOffsetMinutes * MINUTE) / DAY)
+}
+
+export function shelfCapacity(state: Pick<IdleState, 'hasPass'>, config: GameConfig) {
+  return state.hasPass ? config.shelf.capacityWithPass : config.shelf.capacity
+}
+
+export interface AdvanceResult {
+  state: IdleState
+  /** What changed while the player was away, for the welcome-back summary. */
+  events: WelcomeBackEvent[]
+}
+
+/**
+ * Catches the club up to `now`: fills the shelf and grants the day's gems. Pure, and safe to call as often as you
+ * like. Calling it at t1 and then t2 gives the same state as calling it once at t2 (the property the tests check),
+ * so an idle game pays the same whether the player looks in every five minutes or once a day.
+ *
+ * Stadium coins and cabinet tokens are not touched here: they are a pile that grows with time, worked out on demand
+ * by `pendingStadiumCoins` / `pendingTrayTokens`, and only collecting changes the state.
+ */
+export function advance(state: IdleState, config: GameConfig, now: number): AdvanceResult {
+  const events: WelcomeBackEvent[] = []
+  let next = { ...state }
+
+  // A clock that goes backwards (a server restart on another node, a manual fix) never un-earns anything.
+  const at = Math.max(now, state.shelfClockAt)
+
+  // Shelf: one pack per interval, up to the capacity. A full shelf stops the clock; taking a pack restarts it.
+  const interval = config.shelf.intervalMinutes * MINUTE
+  const capacity = shelfCapacity(next, config)
+  if (next.shelfPacks >= capacity) {
+    next.shelfClockAt = at
+  }
+  else {
+    const earned = Math.floor((at - next.shelfClockAt) / interval)
+    const gained = Math.min(earned, capacity - next.shelfPacks)
+    next.shelfPacks += gained
+    // Full: the clock idles from now. Otherwise keep the leftover part of the interval.
+    next.shelfClockAt = next.shelfPacks >= capacity ? at : next.shelfClockAt + earned * interval
+    if (gained > 0)
+      events.push({ type: 'packs', gained })
+  }
+
+  // Gems: once per day.
+  const today = dayIndex(now, config)
+  if (today > next.gemsGrantedForDay) {
+    const amount = next.hasPass ? config.daily.gemsWithPass : config.daily.gems
+    next = { ...next, gems: next.gems + amount, gemsGrantedForDay: today }
+    events.push({ type: 'gems', amount })
+  }
+
+  return { state: next, events }
+}
+
+function pile(perHour: number, since: number, now: number, capHours: number) {
+  const hours = Math.min(Math.max(0, now - since) / HOUR, capHours)
+  return Math.floor(perHour * hours)
+}
+
+/** Coins an hour the stadium makes: the pitch, and every stand level built. */
+export function stadiumRate(state: Pick<IdleState, 'stands'>, config: Pick<GameConfig, 'stadium'>): number {
+  return config.stadium.stands.reduce((sum, stand, index) => sum + stand.coinsPerHour.slice(0, state.stands[index] ?? 0).reduce((all, value) => all + value, 0), config.stadium.baseCoinsPerHour)
+}
+
+/**
+ * A stadium of the old kind (one level, 1 to 10) as stands: its upgrades taken North, South, East, West in turn. With
+ * the default stands that is the same income as before.
+ */
+export function standsFromLevel(level: number, config: Pick<GameConfig, 'stadium'>): number[] {
+  const { stands } = config.stadium
+  const built = stands.map(() => 0)
+  let upgrades = Math.max(0, level - 1)
+  for (let turn = 0; upgrades > 0 && turn < 1000; turn++) {
+    const index = turn % stands.length
+    if (built[index] < stands[index].cost.length) {
+      built[index]++
+      upgrades--
+    }
+  }
+  return built
+}
+
+/** Coins waiting in the stadium. Fills at the stands' rate and stops at the cap. */
+export function pendingStadiumCoins(state: IdleState, config: GameConfig, now: number) {
+  const perHour = stadiumRate(state, config)
+  const capHours = state.hasPass ? config.stadium.capHoursWithPass : config.stadium.capHours
+  return pile(perHour, state.stadiumCollectedAt, now, capHours)
+}
+
+/** Tokens waiting in the arcade's tray. Fills at the tray's rate and stops at the cap. */
+export function pendingTrayTokens(state: IdleState, config: GameConfig, now: number) {
+  const capHours = state.hasPass ? config.cabinets.trayCapHoursWithPass : config.cabinets.trayCapHours
+  return pile(config.cabinets.tokensPerHour, state.trayCollectedAt, now, capHours)
+}
+
+/** When each alert should fire, given what the player has now. The app turns these into local notifications. */
+export function notificationTimes(state: IdleState, config: GameConfig, now: number) {
+  const { state: current } = advance(state, config, now)
+  const capacity = shelfCapacity(current, config)
+  const interval = config.shelf.intervalMinutes * MINUTE
+  const stadiumCap = (current.hasPass ? config.stadium.capHoursWithPass : config.stadium.capHours) * HOUR
+  const trayCap = (current.hasPass ? config.cabinets.trayCapHoursWithPass : config.cabinets.trayCapHours) * HOUR
+
+  return {
+    /** Null when the shelf is already full: there is nothing to wait for. */
+    shelfFullAt: current.shelfPacks >= capacity ? null : current.shelfClockAt + (capacity - current.shelfPacks) * interval,
+    stadiumFullAt: current.stadiumCollectedAt + stadiumCap,
+    traysFullAt: current.trayCollectedAt + trayCap,
+  }
+}

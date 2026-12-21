@@ -1,0 +1,61 @@
+/*
+ * Display typography and broadcast shapes for @ld/ui. Every look comes from a variable the app's theme sets, so the
+ * same component is a quiet heading in one app and an italic broadcast caption in another:
+ *
+ *   --font-display          display face (default: the page's own font)
+ *   --ld-display-style      normal | italic
+ *   --ld-display-weight     e.g. 800
+ *   --ld-display-transform  none | uppercase
+ *   --ld-slant              how far a Banner's right edge leans in, at size lg (default 1.25rem; 0 for square bars)
+ *   --ld-label-font         small caps labels (default: the display face, upright)
+ *
+ * Import it after tailwindcss: `@import "@ld/ui/display.css";`. The classes sit in the components layer, so a
+ * utility class (`font-normal`, `normal-case`) still wins.
+ */
+@layer components {
+  .ld-display {
+    font-family: var(--font-display, inherit);
+    font-style: var(--ld-display-style, normal);
+    font-weight: var(--ld-display-weight, 800);
+    text-transform: var(--ld-display-transform, none);
+    line-height: 1;
+  }
+
+  /* A small upright caps label: "WINDOW SHUTS", "TIME LEFT". */
+  .ld-label {
+    font-family: var(--ld-label-font, var(--font-display, inherit));
+    font-style: normal;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /*
+   * A slanted broadcast bar: square on the left, the right edge leaning in by --ld-banner-slant. Banner sets the
+   * slant per size from --ld-slant; anything else can use the class and set --ld-banner-slant itself.
+   */
+  .ld-banner {
+    --ld-banner-slant: var(--ld-slant, 1.25rem);
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--ld-banner-slant)) 100%, 0 100%);
+    padding-left: 1.25rem;
+    padding-right: calc(var(--ld-banner-slant) + 0.75rem);
+  }
+
+  /* The same lean with no padding change, for rows and tiles that keep their own spacing. */
+  .ld-slant-edge {
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--ld-banner-slant, var(--ld-slant, 1.25rem))) 100%, 0 100%);
+  }
+
+  .ld-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Hides a scroll bar but keeps the scrolling (carousels, tickers). */
+  .ld-no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .ld-no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+}

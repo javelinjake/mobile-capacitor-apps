@@ -1,0 +1,22 @@
+{
+  "name": "@ld/tooling-native",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "eslint .",
+    "ts": "tsc --noEmit -p tsconfig.json",
+    "test:unit": "node --import tsx --test \"**/*.spec.ts\""
+  },
+  "dependencies": {
+    "@trapezedev/project": "catalog:",
+    "@vercel/blob": "catalog:"
+  },
+  "devDependencies": {
+    "@ld/config-eslint": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:"
+  }
+}

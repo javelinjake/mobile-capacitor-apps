@@ -1,0 +1,6 @@
+{
+  "githubRepo": "javelinjake/mobile-capacitor-apps",
+  "vercelTeamId": null,
+  "neonOrgId": null,
+  "deniedForWrite": ["template", "playground"]
+}

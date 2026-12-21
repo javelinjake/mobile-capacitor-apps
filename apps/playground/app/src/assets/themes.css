@@ -1,0 +1,89 @@
+/*
+ * The apps' themes, side by side. Floodlight and Brick are copies of the colour blocks in Pixel Pitch's and Brick
+ * Car's base.css (those apps own them; update the copy when they change). Studio is imported from Undisclosed Fee.
+ * Each also sets the display variables @ld/ui reads, so a Banner looks as it would in that app.
+ */
+@plugin "daisyui/theme" {
+  name: "floodlight";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+  --color-base-100: #16204f;
+  --color-base-200: #0b1028;
+  --color-base-300: #070b1e;
+  --color-base-content: #e8ecff;
+  --color-primary: #ffd23f;
+  --color-primary-content: #0b1028;
+  --color-secondary: #ff4d6d;
+  --color-secondary-content: #0b1028;
+  --color-accent: #5ac8fa;
+  --color-accent-content: #0b1028;
+  --color-neutral: #1c2766;
+  --color-neutral-content: #e8ecff;
+  --color-info: #5ac8fa;
+  --color-info-content: #0b1028;
+  --color-success: #7bdc4a;
+  --color-success-content: #0b1028;
+  --color-warning: #ffa53d;
+  --color-warning-content: #0b1028;
+  --color-error: #ff4d6d;
+  --color-error-content: #0b1028;
+  --radius-selector: 0rem;
+  --radius-field: 0rem;
+  --radius-box: 0rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@plugin "daisyui/theme" {
+  name: "brick";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+  --color-base-100: #0f2a4a;
+  --color-base-200: #0b1f3a;
+  --color-base-300: #07152a;
+  --color-base-content: #f2f7ff;
+  --color-primary: #ff7a1a;
+  --color-primary-content: #1a0d00;
+  --color-secondary: #19c6e6;
+  --color-secondary-content: #03222b;
+  --color-accent: #ffd21f;
+  --color-accent-content: #1f1800;
+  --color-neutral: #123a63;
+  --color-neutral-content: #f2f7ff;
+  --color-info: #19c6e6;
+  --color-info-content: #03222b;
+  --color-success: #3fe27a;
+  --color-success-content: #03200f;
+  --color-warning: #ffb02e;
+  --color-warning-content: #231500;
+  --color-error: #ff5470;
+  --color-error-content: #2a0008;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+[data-theme="floodlight"] {
+  --font-sans: "Jersey 10", ui-monospace, monospace;
+  --font-display: "Jersey 10", ui-monospace, monospace;
+  --ld-display-weight: 400;
+  --ld-slant: 0rem;
+}
+
+[data-theme="brick"] {
+  --font-sans: "Nunito", ui-rounded, system-ui, sans-serif;
+  --font-display: "Nunito", ui-rounded, system-ui, sans-serif;
+  --ld-display-style: italic;
+  --ld-display-weight: 800;
+  --ld-slant: 0.75rem;
+}

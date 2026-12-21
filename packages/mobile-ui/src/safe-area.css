@@ -1,0 +1,17 @@
+/*
+ * The safe-area insets as --safe-top/bottom/left/right, for the shell, tab bar and sheets. Capacitor's SystemBars
+ * puts the real Android values in --safe-area-inset-* (older Android WebViews report env() as 0), so that is read
+ * first; iOS and browsers use env(). Needs viewport-fit=cover in index.html.
+ *
+ * --ld-visible-height is the height left above the on-screen keyboard while a text field has focus, set by
+ * useVisibleViewport (MobileShell calls it). Where the keyboard already shrinks the viewport (Android, Chrome, an
+ * iOS app with keyboardResize 'native') it equals 100dvh and changes nothing.
+ */
+@layer base {
+  :root {
+    --safe-top: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+    --safe-bottom: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+    --safe-left: var(--safe-area-inset-left, env(safe-area-inset-left, 0px));
+    --safe-right: var(--safe-area-inset-right, env(safe-area-inset-right, 0px));
+  }
+}

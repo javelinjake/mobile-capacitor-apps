@@ -1,0 +1,109 @@
+/*
+ * Box Lid: a board game box. Flat colour, thick black outlines, hard offset shadows, chunky type, square corners.
+ *
+ * Ink and the surface are fixed. Everything else is a theme, and a theme is one data file in the content package:
+ * `applyTheme` writes its colours to the --rs-* variables below when the app starts and when a room says which theme
+ * it uses. The values written here are the default theme (Sky + Orange), so the first paint is right before any
+ * script has run. This file and the theme data files are the only places a colour value is written.
+ */
+@plugin "daisyui/theme" {
+  name: "boxlid";
+  default: true;
+  prefersdark: true;
+  color-scheme: light;
+  --color-base-100: #FFFFFF;
+  --color-base-200: var(--rs-ground);
+  --color-base-300: #161616;
+  --color-base-content: #161616;
+  --color-primary: var(--rs-accent);
+  --color-primary-content: var(--rs-on-accent);
+  --color-secondary: var(--rs-tile-1);
+  --color-secondary-content: #161616;
+  --color-accent: var(--rs-tile-2);
+  --color-accent-content: #161616;
+  --color-neutral: #161616;
+  --color-neutral-content: #FFFFFF;
+  --color-info: var(--rs-tile-3);
+  --color-info-content: #161616;
+  --color-success: var(--rs-tile-1);
+  --color-success-content: #161616;
+  --color-warning: var(--rs-tile-2);
+  --color-warning-content: #161616;
+  --color-error: #FFFFFF;
+  --color-error-content: #161616;
+  --radius-selector: 0rem;
+  --radius-field: 0rem;
+  --radius-box: 0rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 3px;
+  --depth: 0;
+  --noise: 0;
+}
+
+:root {
+  --rs-ground: #9ED8EC;
+  --rs-accent: #F26B3A;
+  --rs-on-accent: #161616;
+  --rs-tile-1: #2A9D8F;
+  --rs-tile-2: #FFD23F;
+  --rs-tile-3: #B79CF2;
+  --rs-pattern: none;
+  --rs-pattern-size: auto;
+}
+
+/* The tiles and the ground as Tailwind colours: bg-tile-1, bg-ground. */
+@theme {
+  --color-ground: var(--rs-ground);
+  --color-tile-1: var(--rs-tile-1);
+  --color-tile-2: var(--rs-tile-2);
+  --color-tile-3: var(--rs-tile-3);
+}
+
+[data-theme="boxlid"] {
+  --font-sans: "Work Sans", Arial, sans-serif;
+  --font-display: "Archivo Black", Impact, sans-serif;
+  --ld-display-weight: 400;
+  --ld-display-style: normal;
+  --ld-display-transform: none;
+  --ld-box-border: 3px;
+  --ld-box-offset: 5px;
+}
+
+@layer components {
+  /* The page: the theme's ground, with its pattern when it has one. Text sits on it, so the pattern is always light. */
+  .rs-ground {
+    background-color: var(--rs-ground);
+    background-image: var(--rs-pattern);
+    background-size: var(--rs-pattern-size);
+  }
+
+  /* A small capitals label: ROOM CODE, YOUR NAME. */
+  .rs-label {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+
+  /* An underlined link with a full-height place to tap. */
+  .rs-link {
+    display: inline-flex;
+    min-height: 44px;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* The goal net: a faint grid of ink lines on the surface. */
+  .rs-net {
+    --rs-net-line: color-mix(in srgb, var(--color-base-content) 25%, transparent);
+    background-color: var(--color-base-100);
+    background-image: linear-gradient(var(--rs-net-line) 1px, transparent 1px), linear-gradient(90deg, var(--rs-net-line) 1px, transparent 1px);
+    background-size: 16px 16px;
+  }
+}

@@ -1,0 +1,124 @@
+{
+  "families": [
+    {
+      "id": "shoes",
+      "name": "Shoes",
+      "items": [
+        { "id": "trainer-left", "name": "Left trainer", "says": "My trainer. The left one. It's got an L on it, so there's no excuse." },
+        { "id": "trainer-right", "name": "Right trainer", "says": "A trainer with an R on the tongue. R for right. And for ridiculous, losing it." },
+        { "id": "wellie", "name": "Wellie", "says": "One tall rubber boot. Plain. Very plain. Like me." },
+        { "id": "spotty-wellie", "name": "Spotty wellie", "says": "A tall boot for puddles, covered in spots." },
+        { "id": "flipper", "name": "Flipper", "says": "It goes on your foot but it's mostly floppy fin. Don't ask where I've been." },
+        { "id": "bunny-slipper", "name": "Bunny slipper", "says": "A fluffy slipper with two long ears on the front. It's my grandson's. Honestly." }
+      ]
+    },
+    {
+      "id": "brollies",
+      "name": "Umbrellas",
+      "items": [
+        { "id": "brolly", "name": "Umbrella", "says": "My umbrella. Rolled up, hooked handle, nothing fancy." },
+        { "id": "stripy-brolly", "name": "Stripy umbrella", "says": "A rolled-up umbrella with stripes going round it." },
+        { "id": "open-brolly", "name": "Open umbrella", "says": "An umbrella that's still open. I left in a hurry when the sun came out." },
+        { "id": "duck-brolly", "name": "Duck umbrella", "says": "Rolled-up umbrella, and the handle's a duck's head. Quack." },
+        { "id": "golf-brolly", "name": "Golf umbrella", "says": "A great big open umbrella with every other panel striped. Room for four under it." },
+        { "id": "broken-brolly", "name": "Broken umbrella", "says": "It blew inside out and one spoke's snapped. I still love it." }
+      ]
+    },
+    {
+      "id": "gloves",
+      "name": "Gloves",
+      "items": [
+        { "id": "glove-left", "name": "Left glove", "says": "A glove with five fingers. Thumb sticking out on the right. That makes it the left. I think." },
+        { "id": "glove-right", "name": "Right glove", "says": "A five-finger glove with its thumb on the left. The right-hand one." },
+        { "id": "mitten", "name": "Mitten", "says": "No fingers, just a thumb and a big pocket for the rest. And a bobble on the cuff." },
+        { "id": "oven-glove", "name": "Oven glove", "says": "A long padded glove with stripes. Smells of roast potatoes." },
+        { "id": "boxing-glove", "name": "Boxing glove", "says": "A big round puffy one with laces at the wrist. Don't make me use it." },
+        { "id": "rubber-glove", "name": "Rubber glove", "says": "A washing-up glove. Long, with a rolled-up cuff." }
+      ]
+    },
+    {
+      "id": "hats",
+      "name": "Hats",
+      "items": [
+        { "id": "bobble-hat", "name": "Bobble hat", "says": "Woolly hat with a bobble on top and stripes round the bottom." },
+        { "id": "flat-cap", "name": "Flat cap", "says": "A flat cap with a little peak. Very Yorkshire." },
+        { "id": "top-hat", "name": "Top hat", "says": "A tall hat, like a chimney, with a band round it. I was at a wedding. Or a magic show." },
+        { "id": "party-hat", "name": "Party hat", "says": "A pointy cone hat with spots and a pompom on the tip." },
+        { "id": "sun-hat", "name": "Sun hat", "says": "A floppy hat with a wide brim and a flower on the side." },
+        { "id": "crown", "name": "Crown", "says": "A crown with five points. Paper. Probably. It's been a long day." }
+      ]
+    },
+    {
+      "id": "keys",
+      "name": "Keys",
+      "items": [
+        { "id": "house-key", "name": "House key", "says": "One ordinary key with a round top. I can't get in without it." },
+        { "id": "car-key", "name": "Car key", "says": "A chunky car key with a button on the fob." },
+        { "id": "tiny-key", "name": "Tiny key", "says": "A teeny little key. For a diary. Don't read the diary." },
+        { "id": "bunch-of-keys", "name": "Bunch of keys", "says": "Three keys on one ring. I've no idea what any of them open." },
+        { "id": "heart-key", "name": "Key with a heart", "says": "A key with a heart dangling off the ring." },
+        { "id": "old-key", "name": "Old key", "says": "A big old-fashioned key with a loopy end, like for a castle." }
+      ]
+    },
+    {
+      "id": "toys",
+      "name": "Soft toys",
+      "items": [
+        { "id": "teddy", "name": "Teddy", "says": "A teddy bear. Two ears, two eyes, round tummy. He's called Gerald." },
+        { "id": "bow-teddy", "name": "Teddy with a bow tie", "says": "A teddy, but smart. Wearing a bow tie." },
+        { "id": "one-ear-teddy", "name": "One-eared teddy", "says": "A teddy with only one ear. He's been through a lot." },
+        { "id": "toy-bunny", "name": "Toy rabbit", "says": "A soft rabbit with tall floppy ears and a fluffy tail." },
+        { "id": "toy-dinosaur", "name": "Toy dinosaur", "says": "A soft dinosaur with spikes down its back. Rawr." },
+        { "id": "sock-puppet", "name": "Sock puppet", "says": "A sock with two googly eyes and a tongue sticking out." }
+      ]
+    },
+    {
+      "id": "gadgets",
+      "name": "Gadgets",
+      "items": [
+        { "id": "phone", "name": "Phone", "says": "My phone. Nothing on the screen, no case. Please, my whole life's on it." },
+        { "id": "cracked-phone", "name": "Cracked phone", "says": "A phone with a big crack across the screen. Still works. Mostly." },
+        { "id": "stripy-phone", "name": "Phone in a case", "says": "A phone in a stripy case." },
+        { "id": "remote", "name": "TV remote", "says": "The telly remote. Long, lots of buttons, one big round one at the top." },
+        { "id": "calculator", "name": "Calculator", "says": "A calculator. Little screen at the top and a grid of buttons." },
+        { "id": "game-pad", "name": "Game controller", "says": "A game controller. Two handles, a plus on one side, buttons on the other." }
+      ]
+    },
+    {
+      "id": "glasses",
+      "name": "Glasses",
+      "items": [
+        { "id": "specs", "name": "Glasses", "says": "My reading glasses. Square lenses. I can't see a thing without them, so you'll have to look." },
+        { "id": "round-specs", "name": "Round glasses", "says": "Glasses with perfectly round lenses. Very wizardy." },
+        { "id": "sunglasses", "name": "Sunglasses", "says": "Sunglasses. Dark lenses, all filled in." },
+        { "id": "goggles", "name": "Swimming goggles", "says": "Swimming goggles. Two little lenses and a strap round the back." },
+        { "id": "3d-glasses", "name": "3D glasses", "says": "Cinema 3D glasses. One lens is filled in and the other's stripy." },
+        { "id": "monocle", "name": "Monocle", "says": "A single round lens on a chain. One lens. Just the one." }
+      ]
+    },
+    {
+      "id": "bags",
+      "name": "Bags",
+      "items": [
+        { "id": "handbag", "name": "Handbag", "says": "A handbag with a curved handle on top and a clasp. Everything's in there." },
+        { "id": "backpack", "name": "Backpack", "says": "A backpack with a pocket on the front and two straps." },
+        { "id": "bag-for-life", "name": "Bag for life", "says": "A big floppy shopping bag with two long handles. It's for life. Or it was." },
+        { "id": "bum-bag", "name": "Bum bag", "says": "A little zip-up bag on a long belt. Yes, I still wear one." },
+        { "id": "briefcase", "name": "Briefcase", "says": "A hard square case with a handle and two clasps. Very important papers." },
+        { "id": "wash-bag", "name": "Wash bag", "says": "A soft zip-up bag with spots, for a toothbrush and that." }
+      ]
+    },
+    {
+      "id": "socks",
+      "name": "Socks",
+      "items": [
+        { "id": "stripy-sock", "name": "Stripy sock", "says": "One sock, stripy all the way down. The other one's at home looking for it." },
+        { "id": "spotty-sock", "name": "Spotty sock", "says": "A sock with spots on." },
+        { "id": "holey-sock", "name": "Sock with a hole", "says": "A plain sock with a hole in the toe. My lucky sock." },
+        { "id": "football-sock", "name": "Football sock", "says": "A long sock with two bands round the top. Muddy." },
+        { "id": "baby-sock", "name": "Baby sock", "says": "A teeny-tiny sock. With a bow on it." },
+        { "id": "toe-sock", "name": "Toe sock", "says": "A sock with a separate bit for every toe. Like a glove for your foot." }
+      ]
+    }
+  ]
+}

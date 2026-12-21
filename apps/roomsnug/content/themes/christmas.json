@@ -1,0 +1,127 @@
+{
+  "id": "christmas",
+  "name": "Christmas",
+  "ground": "#BFE0C8",
+  "pattern": {
+    "kind": "dots",
+    "color": "#FFFFFF",
+    "dot": 3,
+    "gap": 34
+  },
+  "accent": "#D7262B",
+  "onAccent": "#FFFFFF",
+  "tile1": "#3FA66B",
+  "tile2": "#FFC83D",
+  "tile3": "#FFFFFF",
+  "icons": [
+    {
+      "id": "tree",
+      "name": "Tree"
+    },
+    {
+      "id": "star",
+      "name": "Star"
+    },
+    {
+      "id": "bauble",
+      "name": "Bauble"
+    },
+    {
+      "id": "bell",
+      "name": "Bell"
+    },
+    {
+      "id": "candy-cane",
+      "name": "Candy cane"
+    },
+    {
+      "id": "gift",
+      "name": "Gift"
+    },
+    {
+      "id": "snowman",
+      "name": "Snowman"
+    },
+    {
+      "id": "reindeer",
+      "name": "Reindeer"
+    },
+    {
+      "id": "stocking",
+      "name": "Stocking"
+    },
+    {
+      "id": "holly",
+      "name": "Holly"
+    },
+    {
+      "id": "gingerbread",
+      "name": "Gingerbread"
+    },
+    {
+      "id": "snowflake",
+      "name": "Snowflake"
+    }
+  ],
+  "swatches": [
+    {
+      "name": "Green",
+      "color": "#3FA66B"
+    },
+    {
+      "name": "Red",
+      "color": "#D7262B"
+    },
+    {
+      "name": "Gold",
+      "color": "#FFC83D"
+    },
+    {
+      "name": "Blue",
+      "color": "#5B8DEF"
+    },
+    {
+      "name": "Pink",
+      "color": "#F4A6C0"
+    },
+    {
+      "name": "Black",
+      "color": "#161616"
+    },
+    {
+      "name": "Lilac",
+      "color": "#B79CF2"
+    },
+    {
+      "name": "Orange",
+      "color": "#FF9F45"
+    },
+    {
+      "name": "Teal",
+      "color": "#2A9D8F"
+    },
+    {
+      "name": "Brown",
+      "color": "#8B5A3C"
+    },
+    {
+      "name": "Navy",
+      "color": "#1F3A8A"
+    },
+    {
+      "name": "White",
+      "color": "#FFFFFF"
+    }
+  ],
+  "emblem": "santa-hat",
+  "copy": {
+    "award3": "Most Christmassy"
+  },
+  "featuredOffers": [
+    "pass_christmas_2026"
+  ],
+  "schedule": {
+    "start": "2026-12-01",
+    "end": "2027-01-05"
+  }
+}

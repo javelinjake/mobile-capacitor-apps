@@ -1,0 +1,25 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "roomsnug-room",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-11-17",
+  "send_metrics": false,
+  "observability": { "enabled": true },
+  "durable_objects": {
+    "bindings": [
+      // One object per room, named by the room code.
+      { "name": "ROOMS", "class_name": "RoomObject" },
+      // One object per IP address, counting failed lookups. It deletes itself once the address has been quiet.
+      { "name": "LIMITER", "class_name": "LookupLimiter" }
+    ]
+  },
+  // SQLite-backed storage for both classes. A class cannot be moved between storage backends later.
+  "migrations": [
+    { "tag": "v1", "new_sqlite_classes": ["RoomObject", "LookupLimiter"] }
+  ],
+  "vars": {
+    // The web app, then the native shells.
+    // Secrets (DEVICE_SALT, API_SECRET) are set with `wrangler secret put`, never here.
+    "ALLOWED_ORIGINS": "https://muddleclub.app,capacitor://localhost,https://localhost"
+  }
+}

@@ -1,0 +1,20 @@
+Copyright (c) 2026 Jake Lewis (Lewis Digital). All rights reserved.
+
+This repository is published so that its code can be read and reviewed.
+No licence is granted to copy, modify, distribute, publish, sublicense or
+sell any part of it, or to build, ship or run the apps and games it
+contains, except with the copyright holder's written permission.
+
+Viewing the code on GitHub, and forking it within GitHub as GitHub's
+Terms of Service allow, does not grant any further rights.
+
+Third-party packages installed by pnpm, and the fonts listed in CREDITS.md,
+remain under their own licences.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

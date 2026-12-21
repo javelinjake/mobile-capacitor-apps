@@ -1,0 +1,153 @@
+# Mobile UX rules
+
+Every rule here came from a real bug found on a phone. The shared packages and the template already follow them, so a
+new app made with `pnpm create:app` starts with all of them solved. Keep it that way: when a playtest finds a new
+one, fix it in the shared package, wire it into the template, and add it here (the `playtest-feedback` skill does all
+three). `pnpm review` checks the ones marked **checked**.
+
+## Screen and safe areas
+
+- **Never read `env(safe-area-inset-*)` yourself; use `--safe-top/bottom/left/right`.** Older Android WebViews report
+  `env()` as 0 in edge-to-edge mode; `@ld/mobile-ui/safe-area.css` also reads Capacitor's injected values. Import it in
+  `base.css`. **Checked.**
+- **The bottom of every screen keeps clear of the home indicator or gesture bar.** `MobileShell` does this by default
+  (`insetBottom`); a tab bar paints its colour into that space with `useBottomInsetStyle()` instead of adding to it.
+  Turn it off only for a full-bleed screen that pads itself. Test with 3-button navigation on Android.
+- **Screen actions live in a footer that never scrolls** (`ScreenFooter`, after `ScreenContent`). A Share or Continue
+  button at the end of a long scroll is a button nobody finds.
+- **Size screens with the shell, never `100vh` or `h-screen`.** The shell uses the visible height, so it ends at the
+  keyboard.
+- **Every screen off the home screen has Home at the top left, after Back** (`AppBar onHome`). A few screens deep
+  (a table, its answers, its members, settings), a row of Backs is how players got lost. Leave it off the home screen,
+  off a screen with the tab bar (the tabs are already the way home), and off a screen where leaving costs something
+  (a question with its clock running). Home is an outlined button and Back a bare one the same size (the banner's full
+  height), with a gap between: side by side at 44px with no gap, players hit one for the other. A screen whose Back already
+  goes home shows Home instead of Back. The banner title steps down below 375px so it still fits beside both.
+- **A tab label is one line on a 320px phone.** Four tabs leave 80px each, and a two-word label that breaks makes its
+  tab taller than the rest. `BottomTabBar` keeps labels on one line and steps the `bold` type down with the width;
+  measure a new label at 320px before adding a tab.
+
+## Keyboard and inputs
+
+- **A field with suggestions is docked at the bottom, with suggestions opening upwards** (`Combobox placement="above"`).
+  Suggestions under a field are under the keyboard. Best match nearest the thumb.
+- **The web view shrinks with the keyboard on iOS too** (`keyboardResize: 'native'`, the default in
+  `@ld/config-capacitor`). With `body`, the bottom half of the screen sits under the keyboard.
+- **Sheets end at the keyboard** (`BottomSheet` uses `--ld-visible-height`), so a field in a sheet is never typed into
+  blind.
+- **Picking a suggestion acts at once.** No second "Submit" for a choice already made.
+
+## Feel
+
+- **Toasts stack, they never pile up down the screen** (`ToastProvider`). Only the newest shows in full, with up to
+  two older ones peeking out behind it, and the same message pushed again is one toast with a count ("×7"). Seven
+  arcade skips once filled a phone with seven identical toasts over the content.
+- **Every press is felt: buttons sink (`ld-press`) and tick (tap haptics).** The template's `App.tsx` calls
+  `useNativeFeel(haptics)`. Both are off under reduced motion or the Vibration switch.
+- **Every app has a Vibration switch in Settings** (`haptics.useSetting()` with `SwitchRow`).
+- **Screens vibrate through the app's haptics preference, never `impact()` or `notification()` directly**, or the
+  switch is ignored. **Checked.**
+- **Countdowns build in strength, not length** (`countdownBeat`): iOS has three strengths and no durations.
+- **A button that duplicates a gesture is for mouse users only** (`pointer-coarse:hidden`): the Next button beside a
+  swipeable strip is noise on a phone. Keep the gesture's dots or pips for everyone.
+- **Switching what a screen shows keeps its frame.** Changing league, tab or view swaps the body only: the header,
+  the switch and the footer stay the same elements, and only the body waits (`LoadingState inline`). A full-screen
+  loading panel between two leagues reads as a flash of something the player should not have seen.
+- **An action that can be used once goes everywhere the moment it is used.** A nudge sent from one table is gone from
+  every other table and view that offers it (update every cached copy, not only the one on screen), and the same when
+  the server says it was already used. The control locks while the write is sent and comes back only if it was not
+  used.
+
+## First load
+
+- **Work nobody is waiting for starts after the first screen has loaded** (`afterFirstLoad`): fetching the other tabs'
+  code on the first idle moment competes with the first screen's own code and data, and cost Undisclosed Fee six
+  Lighthouse performance points.
+- **Nothing sits below content that has not arrived** unless that content's space is held: actions under a loading list
+  jump down the screen when it lands.
+
+## Time
+
+- **Anything time-based on screen uses the server's clock** (`useServerNow(response.now)`, or `now` and the deadline
+  from the same response). A phone's clock can be hours out, and the playtest tools move the game's clock by days.
+  Never `Date.now()` or `new Date()` in a screen. **Checked.**
+- **Measure the offset when the response arrived**: `useServerNow(response.now, interval, query.dataUpdatedAt)`. A
+  cached response shown an hour later would otherwise put the clock an hour behind, and a deadline would look open.
+- **The server owns time**: timestamps stored, elapsed time computed on the server (see `AGENTS.md`).
+- **A cached copy from before the day closed is never drawn as today.** The cache keeps screens for a day, so last
+  night's table, or last night's answers, would open as this morning's for a moment before the fresh one lands. Hold
+  back a copy whose day has turned since it was fetched and show the pending state instead (Undisclosed Fee's
+  `useCurrent` with `dayRolledSince`). When a day closes is each game's own rule, so this lives in the app's `core`.
+
+## Lists, grids and tables
+
+- **Nothing resizes when content arrives later.** Fixed column widths, values that never wrap, badges pinned to a
+  corner (`CompareGrid` `badge`). Reacting to a cell must not move a single pixel.
+- **Sticky offsets match where the column already sits**, including table spacing, or it slides a few pixels before
+  it sticks.
+- **Your own row or column stays in view** (`pinnedColumn`, a footer with your rank in a long table).
+- **Design for 20.** A league, a group or a list of 20 must fit: compact rows past 8, two columns on share cards,
+  counts instead of squares, capped animation stagger.
+- **When a list switches what it shows (Day and Week), key it by what it shows**, so every row animates, not only the
+  ones that moved.
+- **A long or growing list gets its own page, not a sheet or menu** (members to remove, settings with many rows).
+- **A list that can reach hundreds shows the few that matter first**: yours, your group's, the most picked, then the
+  best, a dozen in all. Search covers the whole list, and "Show all 34" is one press away.
+
+## Choices and safety
+
+- **Destructive actions ask first** (`ConfirmDialog`), with what will happen and whether it can be undone. Never
+  `window.confirm` or `alert`. **Checked.**
+- **Never pick the first of several for the player.** With more than one league (or team, or save), ask which, and let
+  the destination switch between them.
+- **A choice in a sheet is a button, not a line of text** (`ActionSheet`): solid, 56px high, with a smaller second
+  line (`description`) for what it leads to ("2 of 4 played"). A plain row of text does not look pressable.
+- **A sheet or dialog is drawn at the top of the page, not where it is used** (`BottomSheet` and `ConfirmDialog` do
+  this). Inside a block that is animated or moved, `fixed` means "fixed to that block": the sheet becomes a strip of
+  it and choices are cut off. Build any new overlay with `createPortal(..., document.body)`.
+- **An icon-only button is 44px and has a name** (`IconButton`): share, settings, help. Something read once (how a
+  table is ordered, what "Pending" means) goes behind an (i) beside the thing it explains, not in a paragraph under
+  the list.
+- **Something tappable says so once** (a peek of the next card, a one-off hint), then never again
+  (`createSeenFlag` from `@ld/native`, kept on the device).
+- **A first-run explanation can be skipped, can be read again from Settings, and never starts a clock behind it**
+  (`IntroSteps`). Ask the server for the first timed thing only once the cards are done.
+- **First choices come once, before the first screen, already set** (`WelcomeSettings`). Sound, vibration, what plays
+  by itself, hints: each on the app's pick, so Continue is the only tap needed, and each also in Settings. Leave out
+  what the phone decides (reduced motion). On in the template (`welcome` in `config/app.config.ts`); an app that does
+  not want it sets `false`. Its tests mark it seen, except the one about it.
+
+## Sharing and notifications
+
+- **Nothing shared or pushed spoils the game.** No answers or scores before the reader has played; "who leads" with no
+  number is fine.
+- **Don't mark the sharer** ("(me)") on something other people read.
+- **Every countdown on a share card uses the server's clock** (same rule as above).
+- **An alert shows the app's own icon, not Android's grey "i".** Android draws a notification icon from its shape
+  alone, in white, so a full-colour logo is a blank square. `brand:build` draws `notification-96.png` and installs it
+  as `ic_stat_notify`, which `@ld/config-capacitor` names. Give `buildBrand` a `notificationIcon` whose holes say what
+  the app is (the template cuts its letter out of the tile), and pass `notificationColor` to `createCapacitorConfig`
+  in a colour that reads on a light and a dark shade.
+- **Anything the player waits for, with a time the server has set, gets an alert and a switch in Settings** (a build,
+  a training session, a new week), opening the screen where it is collected.
+
+## Screen readers, keyboards and zoom
+
+- **Never turn pinch-zoom off.** No `user-scalable=no` or `maximum-scale` in `index.html`: a player who needs to zoom
+  cannot. Where a pinch would get in the way of play, the play surface is `touch-action: none` (a game canvas, the
+  driving screen), and `touch-action: manipulation` elsewhere stops a double tap zooming.
+- **Every gesture has a button too.** A screen reader takes over swipes and cannot pull, so `PullToRefresh` has a
+  Refresh button that shows only when it has keyboard focus. An action on a row is a button that always shows
+  (`RowAction`); there is no swipe-only action.
+- **A field's error is tied to the field** (`aria-invalid`, and `aria-describedby` naming the error's id), and sits
+  outside the `label`, or it is read as part of the name. `@ld/forms` fields do this; a hand-built field does the same.
+- **Call a control what it does.** A row of options that only sets a value is a radio group (`SegmentedControl`):
+  tab roles promise tab panels, and a screen reader goes looking for them.
+- **One live region per message.** `ToastProvider` is a single polite region that is always in the page; nothing
+  inside it has `role="status"` or `aria-live` of its own, or each toast is read twice.
+- **A canvas has a name** (`role="img"` with an `aria-label` saying what it shows), or is `aria-hidden` with the same
+  in text beside it. The numbers it draws (time, speed, score) are also on screen as text.
+
+## Before you call a screen done
+
+The phone checklist in [the new app playbook](new-app-playbook.md#4-definition-of-done).

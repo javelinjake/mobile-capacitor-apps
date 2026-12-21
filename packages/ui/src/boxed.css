@@ -1,0 +1,88 @@
+/*
+ * The boxed look for @ld/ui: flat colour, thick outlines and hard offset shadows, like a board game box. Every colour
+ * is a DaisyUI theme colour, so the app's theme decides them, and the sizes read variables the theme may set:
+ *
+ *   --ld-box-border        outline width (default 3px)
+ *   --ld-box-offset        how far a hard shadow sits down and right (default 5px)
+ *   --ld-box-shadow-color  the shadow's colour (default: the text colour). Set it on an element for an accent shadow.
+ *   --ld-tilt              the lean of a tilted tag (default -3deg)
+ *
+ * Import it after tailwindcss: `@import "@ld/ui/boxed.css";`. The classes sit in the components layer, so a utility
+ * class still wins.
+ */
+@layer components {
+  .ld-box {
+    border: var(--ld-box-border, 3px) solid var(--color-base-content);
+    border-radius: 0;
+    background-color: var(--color-base-100);
+    color: var(--color-base-content);
+  }
+
+  /* Something that is not there or cannot be picked: a free seat, a taken counter, a disabled button. */
+  .ld-box-dashed {
+    border-style: dashed;
+    background-color: transparent;
+    box-shadow: none;
+  }
+
+  /* The hard shadow, with room made for it so it never hangs over the edge of the screen. */
+  .ld-box-shadow,
+  .btn.ld-box-shadow {
+    box-shadow: var(--ld-box-offset, 5px) var(--ld-box-offset, 5px) 0 var(--ld-box-shadow-color, var(--color-base-content));
+    margin-right: var(--ld-box-offset, 5px);
+    margin-bottom: var(--ld-box-offset, 5px);
+  }
+
+  /* A press pushes the thing into its shadow. */
+  .ld-box-press {
+    transition: transform 100ms ease-out, box-shadow 100ms ease-out;
+  }
+
+  .ld-box-press:active:not([aria-disabled="true"]) {
+    transform: translate(2px, 2px);
+  }
+
+  .ld-box-press.ld-box-shadow:active:not([aria-disabled="true"]),
+  .btn.ld-box-press.ld-box-shadow:active:not([aria-disabled="true"]) {
+    box-shadow: calc(var(--ld-box-offset, 5px) - 2px) calc(var(--ld-box-offset, 5px) - 2px) 0 var(--ld-box-shadow-color, var(--color-base-content));
+  }
+
+  .ld-box-focus:focus-visible,
+  .ld-box-focus:has(:focus-visible) {
+    outline: var(--ld-box-border, 3px) solid var(--color-base-content);
+    outline-offset: 2px;
+  }
+
+  .ld-tilt {
+    transform: rotate(var(--ld-tilt, -3deg));
+  }
+
+  /* One flip of a tile as an answer is shown. */
+  .ld-flip {
+    animation: ld-flip 350ms ease-out both;
+    animation-delay: var(--ld-delay, 0ms);
+  }
+}
+
+@keyframes ld-flip {
+  from { transform: rotateX(90deg); }
+  to { transform: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-box-press {
+    transition: none;
+  }
+
+  .ld-flip {
+    animation: none;
+  }
+}
+
+.reduce-effects .ld-box-press {
+  transition: none;
+}
+
+.reduce-effects .ld-flip {
+  animation: none;
+}

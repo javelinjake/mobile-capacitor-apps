@@ -1,0 +1,32 @@
+{
+  "items": [
+    { "id": "football", "name": "Football", "cells": [[0, 0]] },
+    { "id": "camping-stove", "name": "Camping stove", "cells": [[0, 0]] },
+    { "id": "wellies", "name": "Wellies", "cells": [[0, 0], [1, 0]] },
+    { "id": "cool-box", "name": "Cool box", "cells": [[0, 0], [1, 0]] },
+    { "id": "toolbox", "name": "Toolbox", "cells": [[0, 0], [1, 0]] },
+    { "id": "picnic-basket", "name": "Picnic basket", "cells": [[0, 0], [1, 0]] },
+    { "id": "shopping-bags", "name": "Shopping bags", "cells": [[0, 0], [1, 0], [2, 0]] },
+    { "id": "golf-umbrella", "name": "Golf umbrella", "cells": [[0, 0], [1, 0], [2, 0]] },
+    { "id": "dog-bed", "name": "Dog bed", "cells": [[0, 0], [1, 0], [0, 1]] },
+    { "id": "suitcase", "name": "Suitcase", "cells": [[0, 0], [1, 0], [0, 1], [1, 1]] },
+    { "id": "dog-crate", "name": "Dog crate", "cells": [[0, 0], [1, 0], [0, 1], [1, 1]] },
+    { "id": "tent", "name": "Rolled-up tent", "cells": [[0, 0], [1, 0], [2, 0], [3, 0]] },
+    { "id": "golf-bag", "name": "Golf bag", "cells": [[0, 0], [0, 1], [0, 2], [1, 2]] },
+    { "id": "guitar-case", "name": "Guitar case", "cells": [[1, 0], [1, 1], [1, 2], [0, 2]] },
+    { "id": "pushchair", "name": "Pushchair", "cells": [[0, 0], [1, 0], [2, 0], [1, 1]] },
+    { "id": "sun-lounger", "name": "Sun lounger", "cells": [[0, 0], [1, 0], [1, 1], [2, 1]] },
+    { "id": "bicycle", "name": "Bicycle", "cells": [[0, 0], [2, 0], [0, 1], [1, 1], [2, 1]] },
+    { "id": "lawnmower", "name": "Lawnmower", "cells": [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3]] },
+    { "id": "christmas-tree", "name": "Christmas tree", "cells": [[1, 0], [0, 1], [1, 1], [2, 1], [1, 2]] },
+    { "id": "drum-kit", "name": "Drum kit", "cells": [[0, 0], [1, 0], [0, 1], [1, 1], [0, 2]] },
+    { "id": "surfboard", "name": "Surfboard", "cells": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0]] },
+    { "id": "deckchair", "name": "Deckchair", "cells": [[0, 0], [1, 0], [1, 1], [1, 2], [2, 2]] },
+    { "id": "mattress", "name": "Mattress", "cells": [[0, 0], [1, 0], [2, 0], [0, 1], [1, 1], [2, 1]] },
+    { "id": "wardrobe", "name": "Flat-pack wardrobe", "cells": [[0, 0], [0, 1], [0, 2], [0, 3], [1, 3], [2, 3]] },
+    { "id": "paddling-pool", "name": "Paddling pool", "cells": [[1, 0], [2, 0], [0, 1], [1, 1], [2, 1], [3, 1]] },
+    { "id": "rowing-machine", "name": "Rowing machine", "cells": [[0, 0], [1, 0], [2, 0], [3, 0], [4, 0], [4, 1]] },
+    { "id": "sofa", "name": "Sofa", "cells": [[0, 0], [0, 1], [1, 1], [2, 1], [3, 1], [3, 0]] },
+    { "id": "trampoline", "name": "Trampoline", "cells": [[0, 0], [1, 0], [2, 0], [3, 0], [1, 1], [2, 1]] }
+  ]
+}

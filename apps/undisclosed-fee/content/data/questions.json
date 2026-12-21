@@ -1,0 +1,1823 @@
+{
+  "note": "Shares are estimates by the content author, not measured.",
+  "questions": [
+    {
+      "id": "pl-golden-boot-pre-2010",
+      "prompt": "Name a player who won the Premier League Golden Boot before 2010",
+      "topic": "premier-league",
+      "answerType": "player",
+      "difficulty": "easy",
+      "answers": [
+        {
+          "person": "alan-shearer",
+          "share": 0.3
+        },
+        {
+          "person": "thierry-henry",
+          "share": 0.17
+        },
+        {
+          "person": "andy-cole",
+          "share": 0.06
+        },
+        {
+          "person": "michael-owen",
+          "share": 0.05
+        },
+        {
+          "person": "ruud-van-nistelrooy",
+          "share": 0.05
+        },
+        {
+          "person": "didier-drogba",
+          "share": 0.04
+        },
+        {
+          "person": "cristiano-ronaldo",
+          "share": 0.04
+        },
+        {
+          "person": "teddy-sheringham",
+          "share": 0.02
+        },
+        {
+          "person": "jimmy-floyd-hasselbaink",
+          "share": 0.02
+        },
+        {
+          "person": "kevin-phillips",
+          "share": 0.015
+        },
+        {
+          "person": "nicolas-anelka",
+          "share": 0.015
+        },
+        {
+          "person": "dwight-yorke",
+          "share": 0.01
+        },
+        {
+          "person": "chris-sutton",
+          "share": 0.008
+        },
+        {
+          "person": "dion-dublin",
+          "share": 0.007
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Premier_League_Golden_Boot"
+      ],
+      "notes": "Seasons 1992–93 to 2008–09. Shared awards (1997–98: Sutton, Dublin, Owen; 1998–99: Owen, Yorke, Hasselbaink) count for every winner."
+    },
+    {
+      "id": "euro-96-semi-final-england",
+      "prompt": "Name a player who played for England in the Euro 96 semi-final against Germany",
+      "topic": "england",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "paul-gascoigne",
+          "share": 0.15
+        },
+        {
+          "person": "alan-shearer",
+          "share": 0.15
+        },
+        {
+          "person": "gareth-southgate",
+          "share": 0.12
+        },
+        {
+          "person": "tony-adams",
+          "share": 0.07
+        },
+        {
+          "person": "david-seaman",
+          "share": 0.06
+        },
+        {
+          "person": "stuart-pearce",
+          "share": 0.06
+        },
+        {
+          "person": "teddy-sheringham",
+          "share": 0.06
+        },
+        {
+          "person": "david-platt",
+          "share": 0.03
+        },
+        {
+          "person": "paul-ince",
+          "share": 0.03
+        },
+        {
+          "person": "steve-mcmanaman",
+          "share": 0.03
+        },
+        {
+          "person": "darren-anderton",
+          "share": 0.02
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/UEFA_Euro_1996_knockout_stage",
+        "https://www.uefa.com/uefaeuro/match/52916--germany-vs-england/postmatch/report/",
+        "https://www.fourfourtwo.com/features/euro-96-complete-history-england-germany-semi-final-penalty-shootout-alan-shearer-gareth-southgate"
+      ],
+      "notes": "The starting XI only: Venables made no substitutions. Gary Neville was suspended; Barmby, Fowler, Campbell and the rest stayed on the bench."
+    },
+    {
+      "id": "cl-final-scorer-english-club",
+      "prompt": "Name a player who scored for an English club in a Champions League final (1993–2026, not shoot-outs)",
+      "topic": "european-nights",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "steven-gerrard",
+          "share": 0.12
+        },
+        {
+          "person": "ole-gunnar-solskjaer",
+          "share": 0.12
+        },
+        {
+          "person": "teddy-sheringham",
+          "share": 0.1
+        },
+        {
+          "person": "didier-drogba",
+          "share": 0.08
+        },
+        {
+          "person": "cristiano-ronaldo",
+          "share": 0.06
+        },
+        {
+          "person": "frank-lampard",
+          "share": 0.05
+        },
+        {
+          "person": "xabi-alonso",
+          "share": 0.04
+        },
+        {
+          "person": "mohamed-salah",
+          "share": 0.04
+        },
+        {
+          "person": "divock-origi",
+          "share": 0.04
+        },
+        {
+          "person": "kai-havertz",
+          "share": 0.04
+        },
+        {
+          "person": "wayne-rooney",
+          "share": 0.03
+        },
+        {
+          "person": "sadio-mane",
+          "share": 0.03
+        },
+        {
+          "person": "rodri",
+          "share": 0.03
+        },
+        {
+          "person": "vladimir-smicer",
+          "share": 0.02
+        },
+        {
+          "person": "sol-campbell",
+          "share": 0.02
+        },
+        {
+          "person": "dirk-kuyt",
+          "share": 0.01
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals",
+        "https://en.wikipedia.org/wiki/1999_UEFA_Champions_League_final",
+        "https://en.wikipedia.org/wiki/2005_UEFA_Champions_League_final",
+        "https://en.wikipedia.org/wiki/2006_UEFA_Champions_League_final",
+        "https://en.wikipedia.org/wiki/2007_UEFA_Champions_League_final",
+        "https://en.wikipedia.org/wiki/2008_UEFA_Champions_League_final",
+        "https://en.wikipedia.org/wiki/2009_UEFA_Champions_League_final",
+        "https://en.wikipedia.org/wiki/2011_UEFA_Champions_League_final",
+        "https://en.wikipedia.org/wiki/2012_UEFA_Champions_League_final",
+        "https://en.wikipedia.org/wiki/2018_UEFA_Champions_League_final",
+        "https://en.wikipedia.org/wiki/2019_UEFA_Champions_League_final",
+        "https://en.wikipedia.org/wiki/2021_UEFA_Champions_League_final",
+        "https://en.wikipedia.org/wiki/2022_UEFA_Champions_League_final",
+        "https://en.wikipedia.org/wiki/2023_UEFA_Champions_League_final",
+        "https://en.wikipedia.org/wiki/2026_UEFA_Champions_League_final"
+      ],
+      "notes": "Finals with English clubs: 1999, 2005, 2006, 2007, 2008, 2009, 2011, 2012, 2018, 2019, 2021, 2022, 2023, 2026. No English goals in 2009 or 2022. Havertz scored in 2021 (Chelsea) and 2026 (Arsenal). Alonso scored the rebound from his saved penalty in 2005. Pre-1993 European Cup finals are excluded."
+    },
+    {
+      "id": "fa-cup-winning-manager-1990-2010",
+      "prompt": "Name a manager who won the FA Cup between 1990 and 2010",
+      "topic": "managers",
+      "answerType": "manager",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "alex-ferguson",
+          "share": 0.3
+        },
+        {
+          "person": "arsene-wenger",
+          "share": 0.15
+        },
+        {
+          "person": "jose-mourinho",
+          "share": 0.06
+        },
+        {
+          "person": "rafael-benitez",
+          "share": 0.05
+        },
+        {
+          "person": "harry-redknapp",
+          "share": 0.05
+        },
+        {
+          "person": "carlo-ancelotti",
+          "share": 0.03
+        },
+        {
+          "person": "gerard-houllier",
+          "share": 0.03
+        },
+        {
+          "person": "ruud-gullit",
+          "share": 0.03
+        },
+        {
+          "person": "guus-hiddink",
+          "share": 0.02
+        },
+        {
+          "person": "gianluca-vialli",
+          "share": 0.02
+        },
+        {
+          "person": "george-graham",
+          "share": 0.02
+        },
+        {
+          "person": "terry-venables",
+          "share": 0.01
+        },
+        {
+          "person": "graeme-souness",
+          "share": 0.01
+        },
+        {
+          "person": "joe-royle",
+          "share": 0.01
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_FA_Cup_winning_managers",
+        "https://en.wikipedia.org/wiki/List_of_FA_Cup_finals"
+      ],
+      "notes": "Finals 1990 to 2010 inclusive."
+    },
+    {
+      "id": "lisbon-lions-1967",
+      "prompt": "Name a Celtic player who played in the 1967 European Cup final (a Lisbon Lion)",
+      "topic": "cult-heroes",
+      "answerType": "player",
+      "difficulty": "hard",
+      "answers": [
+        {
+          "person": "billy-mcneill",
+          "share": 0.18
+        },
+        {
+          "person": "jimmy-johnstone",
+          "share": 0.18
+        },
+        {
+          "person": "tommy-gemmell",
+          "share": 0.08
+        },
+        {
+          "person": "bobby-lennox",
+          "share": 0.05
+        },
+        {
+          "person": "bobby-murdoch",
+          "share": 0.03
+        },
+        {
+          "person": "stevie-chalmers",
+          "share": 0.03
+        },
+        {
+          "person": "ronnie-simpson",
+          "share": 0.02
+        },
+        {
+          "person": "jim-craig",
+          "share": 0.02
+        },
+        {
+          "person": "bertie-auld",
+          "share": 0.02
+        },
+        {
+          "person": "john-clark",
+          "share": 0.01
+        },
+        {
+          "person": "willie-wallace",
+          "share": 0.01
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Lisbon_Lions"
+      ],
+      "notes": "The eleven who played; no substitutes were allowed. Jock Stein was the manager and is not a valid answer to this player question."
+    },
+    {
+      "id": "pl-title-winning-manager",
+      "prompt": "Name a manager who won the Premier League (up to and including 2025–26)",
+      "topic": "managers",
+      "answerType": "manager",
+      "difficulty": "easy",
+      "answers": [
+        {
+          "person": "alex-ferguson",
+          "share": 0.3
+        },
+        {
+          "person": "arsene-wenger",
+          "share": 0.12
+        },
+        {
+          "person": "jose-mourinho",
+          "share": 0.1
+        },
+        {
+          "person": "pep-guardiola",
+          "share": 0.1
+        },
+        {
+          "person": "jurgen-klopp",
+          "share": 0.07
+        },
+        {
+          "person": "claudio-ranieri",
+          "share": 0.03
+        },
+        {
+          "person": "mikel-arteta",
+          "share": 0.03
+        },
+        {
+          "person": "kenny-dalglish",
+          "share": 0.02
+        },
+        {
+          "person": "arne-slot",
+          "share": 0.02
+        },
+        {
+          "person": "carlo-ancelotti",
+          "share": 0.015
+        },
+        {
+          "person": "roberto-mancini",
+          "share": 0.015
+        },
+        {
+          "person": "antonio-conte",
+          "share": 0.01
+        },
+        {
+          "person": "manuel-pellegrini",
+          "share": 0.008
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_English_football_championship_winning_managers",
+        "https://en.wikipedia.org/wiki/List_of_Premier_League_managers"
+      ],
+      "notes": "Thirteen managers, 1992–93 to 2025–26 (Slot 2024–25, Arteta 2025–26 per the source as fetched)."
+    },
+    {
+      "id": "man-utd-1999-cl-final",
+      "prompt": "Name a Manchester United player who played in the 1999 Champions League final",
+      "topic": "european-nights",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "david-beckham",
+          "share": 0.12
+        },
+        {
+          "person": "ole-gunnar-solskjaer",
+          "share": 0.12
+        },
+        {
+          "person": "teddy-sheringham",
+          "share": 0.08
+        },
+        {
+          "person": "peter-schmeichel",
+          "share": 0.08
+        },
+        {
+          "person": "gary-neville",
+          "share": 0.06
+        },
+        {
+          "person": "ryan-giggs",
+          "share": 0.06
+        },
+        {
+          "person": "andy-cole",
+          "share": 0.05
+        },
+        {
+          "person": "jaap-stam",
+          "share": 0.04
+        },
+        {
+          "person": "dwight-yorke",
+          "share": 0.04
+        },
+        {
+          "person": "denis-irwin",
+          "share": 0.03
+        },
+        {
+          "person": "nicky-butt",
+          "share": 0.02
+        },
+        {
+          "person": "ronny-johnsen",
+          "share": 0.01
+        },
+        {
+          "person": "jesper-blomqvist",
+          "share": 0.01
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/1999_UEFA_Champions_League_final"
+      ],
+      "notes": "Starting XI plus the two substitutes used (Sheringham, Solskjær). Keane and Scholes were suspended and are wrong."
+    },
+    {
+      "id": "england-world-cup-scorer-1990-2006",
+      "prompt": "Name a player who scored for England at a World Cup between 1990 and 2006",
+      "topic": "world-cups",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "gary-lineker",
+          "share": 0.15
+        },
+        {
+          "person": "michael-owen",
+          "share": 0.15
+        },
+        {
+          "person": "david-beckham",
+          "share": 0.12
+        },
+        {
+          "person": "alan-shearer",
+          "share": 0.07
+        },
+        {
+          "person": "david-platt",
+          "share": 0.06
+        },
+        {
+          "person": "steven-gerrard",
+          "share": 0.04
+        },
+        {
+          "person": "joe-cole",
+          "share": 0.04
+        },
+        {
+          "person": "peter-crouch",
+          "share": 0.02
+        },
+        {
+          "person": "paul-scholes",
+          "share": 0.02
+        },
+        {
+          "person": "sol-campbell",
+          "share": 0.015
+        },
+        {
+          "person": "darren-anderton",
+          "share": 0.01
+        },
+        {
+          "person": "rio-ferdinand",
+          "share": 0.01
+        },
+        {
+          "person": "emile-heskey",
+          "share": 0.01
+        },
+        {
+          "person": "mark-wright",
+          "share": 0.005
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/England_at_the_FIFA_World_Cup"
+      ],
+      "notes": "Tournaments 1990, 1998, 2002 and 2006 (England did not qualify in 1994). Goals in matches only, not shoot-outs; the 2006 Paraguay own goal is excluded."
+    },
+    {
+      "id": "pfa-players-player-1990s",
+      "prompt": "Name a winner of the PFA Players' Player of the Year award in the 1990s (1990–1999)",
+      "topic": "90s-football",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "alan-shearer",
+          "share": 0.25
+        },
+        {
+          "person": "eric-cantona",
+          "share": 0.2
+        },
+        {
+          "person": "dennis-bergkamp",
+          "share": 0.1
+        },
+        {
+          "person": "david-ginola",
+          "share": 0.05
+        },
+        {
+          "person": "david-platt",
+          "share": 0.03
+        },
+        {
+          "person": "mark-hughes",
+          "share": 0.03
+        },
+        {
+          "person": "les-ferdinand",
+          "share": 0.03
+        },
+        {
+          "person": "paul-mcgrath",
+          "share": 0.02
+        },
+        {
+          "person": "gary-pallister",
+          "share": 0.01
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/PFA_Players%27_Player_of_the_Year"
+      ],
+      "notes": "Awards presented 1990 (Platt) to 1999 (Ginola). Shearer won twice (1995, 1997)."
+    },
+    {
+      "id": "wimbledon-1988-fa-cup-final",
+      "prompt": "Name a Wimbledon player who played in the 1988 FA Cup final win over Liverpool",
+      "topic": "cult-heroes",
+      "answerType": "player",
+      "difficulty": "hard",
+      "answers": [
+        {
+          "person": "vinnie-jones",
+          "share": 0.3
+        },
+        {
+          "person": "john-fashanu",
+          "share": 0.12
+        },
+        {
+          "person": "dave-beasant",
+          "share": 0.1
+        },
+        {
+          "person": "dennis-wise",
+          "share": 0.1
+        },
+        {
+          "person": "lawrie-sanchez",
+          "share": 0.08
+        },
+        {
+          "person": "terry-phelan",
+          "share": 0.02
+        },
+        {
+          "person": "alan-cork",
+          "share": 0.02
+        },
+        {
+          "person": "john-scales",
+          "share": 0.01
+        },
+        {
+          "person": "terry-gibson",
+          "share": 0.008
+        },
+        {
+          "person": "clive-goodyear",
+          "share": 0.005
+        },
+        {
+          "person": "eric-young",
+          "share": 0.005
+        },
+        {
+          "person": "andy-thorn",
+          "share": 0.005
+        },
+        {
+          "person": "laurie-cunningham",
+          "share": 0.005
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/1988_FA_Cup_final"
+      ],
+      "notes": "Starting XI plus both substitutes used (Scales, Cunningham). Manager Bobby Gould is not a valid answer."
+    },
+    {
+      "id": "pl-100-goals-by-2024",
+      "prompt": "Name a player who had scored 100 Premier League goals by the end of the 2023–24 season",
+      "topic": "premier-league",
+      "answerType": "player",
+      "difficulty": "easy",
+      "answers": [
+        {
+          "person": "alan-shearer",
+          "share": 0.2
+        },
+        {
+          "person": "harry-kane",
+          "share": 0.1
+        },
+        {
+          "person": "wayne-rooney",
+          "share": 0.1
+        },
+        {
+          "person": "thierry-henry",
+          "share": 0.06
+        },
+        {
+          "person": "sergio-aguero",
+          "share": 0.04
+        },
+        {
+          "person": "mohamed-salah",
+          "share": 0.04
+        },
+        {
+          "person": "frank-lampard",
+          "share": 0.03
+        },
+        {
+          "person": "andy-cole",
+          "share": 0.02
+        },
+        {
+          "person": "robbie-fowler",
+          "share": 0.02
+        },
+        {
+          "person": "jamie-vardy",
+          "share": 0.02
+        },
+        {
+          "person": "cristiano-ronaldo",
+          "share": 0.02
+        },
+        {
+          "person": "jermain-defoe",
+          "share": 0.015
+        },
+        {
+          "person": "michael-owen",
+          "share": 0.015
+        },
+        {
+          "person": "steven-gerrard",
+          "share": 0.015
+        },
+        {
+          "person": "les-ferdinand",
+          "share": 0.01
+        },
+        {
+          "person": "teddy-sheringham",
+          "share": 0.01
+        },
+        {
+          "person": "robin-van-persie",
+          "share": 0.01
+        },
+        {
+          "person": "son-heung-min",
+          "share": 0.01
+        },
+        {
+          "person": "ian-wright",
+          "share": 0.01
+        },
+        {
+          "person": "didier-drogba",
+          "share": 0.01
+        },
+        {
+          "person": "jimmy-floyd-hasselbaink",
+          "share": 0.008
+        },
+        {
+          "person": "raheem-sterling",
+          "share": 0.008
+        },
+        {
+          "person": "matt-le-tissier",
+          "share": 0.008
+        },
+        {
+          "person": "robbie-keane",
+          "share": 0.006
+        },
+        {
+          "person": "peter-crouch",
+          "share": 0.006
+        },
+        {
+          "person": "nicolas-anelka",
+          "share": 0.005
+        },
+        {
+          "person": "dwight-yorke",
+          "share": 0.005
+        },
+        {
+          "person": "romelu-lukaku",
+          "share": 0.005
+        },
+        {
+          "person": "sadio-mane",
+          "share": 0.005
+        },
+        {
+          "person": "ryan-giggs",
+          "share": 0.005
+        },
+        {
+          "person": "paul-scholes",
+          "share": 0.005
+        },
+        {
+          "person": "emile-heskey",
+          "share": 0.004
+        },
+        {
+          "person": "dion-dublin",
+          "share": 0.003
+        },
+        {
+          "person": "darren-bent",
+          "share": 0.003
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Premier_League_100_Club"
+      ],
+      "notes": "34 players. Erling Haaland reached 100 in December 2025 and is excluded by the cutoff."
+    },
+    {
+      "id": "world-cup-winning-manager-1966-2022",
+      "prompt": "Name a manager who won the World Cup between 1966 and 2022",
+      "topic": "managers",
+      "answerType": "manager",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "alf-ramsey",
+          "share": 0.17
+        },
+        {
+          "person": "didier-deschamps",
+          "share": 0.08
+        },
+        {
+          "person": "franz-beckenbauer",
+          "share": 0.06
+        },
+        {
+          "person": "joachim-low",
+          "share": 0.05
+        },
+        {
+          "person": "lionel-scaloni",
+          "share": 0.05
+        },
+        {
+          "person": "luiz-felipe-scolari",
+          "share": 0.04
+        },
+        {
+          "person": "marcello-lippi",
+          "share": 0.04
+        },
+        {
+          "person": "vicente-del-bosque",
+          "share": 0.04
+        },
+        {
+          "person": "mario-zagallo",
+          "share": 0.02
+        },
+        {
+          "person": "carlos-bilardo",
+          "share": 0.02
+        },
+        {
+          "person": "helmut-schon",
+          "share": 0.01
+        },
+        {
+          "person": "cesar-luis-menotti",
+          "share": 0.01
+        },
+        {
+          "person": "enzo-bearzot",
+          "share": 0.01
+        },
+        {
+          "person": "carlos-alberto-parreira",
+          "share": 0.01
+        },
+        {
+          "person": "aime-jacquet",
+          "share": 0.01
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_FIFA_World_Cup_winning_managers"
+      ],
+      "notes": "Tournaments 1966 to 2022 inclusive. The 2026 winner (Luis de la Fuente) is outside the cutoff."
+    },
+    {
+      "id": "liverpool-2005-cl-final",
+      "prompt": "Name a Liverpool player who played in the 2005 Champions League final in Istanbul",
+      "topic": "european-nights",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "steven-gerrard",
+          "share": 0.25
+        },
+        {
+          "person": "jamie-carragher",
+          "share": 0.1
+        },
+        {
+          "person": "jerzy-dudek",
+          "share": 0.07
+        },
+        {
+          "person": "xabi-alonso",
+          "share": 0.06
+        },
+        {
+          "person": "dietmar-hamann",
+          "share": 0.04
+        },
+        {
+          "person": "vladimir-smicer",
+          "share": 0.04
+        },
+        {
+          "person": "sami-hyypia",
+          "share": 0.03
+        },
+        {
+          "person": "djimi-traore",
+          "share": 0.02
+        },
+        {
+          "person": "luis-garcia",
+          "share": 0.02
+        },
+        {
+          "person": "john-arne-riise",
+          "share": 0.02
+        },
+        {
+          "person": "harry-kewell",
+          "share": 0.02
+        },
+        {
+          "person": "milan-baros",
+          "share": 0.02
+        },
+        {
+          "person": "djibril-cisse",
+          "share": 0.02
+        },
+        {
+          "person": "steve-finnan",
+          "share": 0.01
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/2005_UEFA_Champions_League_final"
+      ],
+      "notes": "Starting XI plus the three substitutes used (Šmicer, Hamann, Cissé)."
+    },
+    {
+      "id": "pfa-young-player-1990s",
+      "prompt": "Name a winner of the PFA Young Player of the Year award in the 1990s (1990–1999)",
+      "topic": "90s-football",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "ryan-giggs",
+          "share": 0.2
+        },
+        {
+          "person": "michael-owen",
+          "share": 0.15
+        },
+        {
+          "person": "david-beckham",
+          "share": 0.12
+        },
+        {
+          "person": "robbie-fowler",
+          "share": 0.06
+        },
+        {
+          "person": "nicolas-anelka",
+          "share": 0.04
+        },
+        {
+          "person": "matt-le-tissier",
+          "share": 0.03
+        },
+        {
+          "person": "andy-cole",
+          "share": 0.03
+        },
+        {
+          "person": "lee-sharpe",
+          "share": 0.02
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/PFA_Young_Player_of_the_Year"
+      ],
+      "notes": "Awards presented 1990 (Le Tissier, for 1989–90) to 1999 (Anelka). Harry Kewell (2000) is outside the cutoff."
+    },
+    {
+      "id": "england-sent-off-before-2024",
+      "prompt": "Name a man who was sent off playing for England before 2024",
+      "topic": "england",
+      "answerType": "player",
+      "difficulty": "hard",
+      "answers": [
+        {
+          "person": "david-beckham",
+          "share": 0.3
+        },
+        {
+          "person": "wayne-rooney",
+          "share": 0.15
+        },
+        {
+          "person": "ray-wilkins",
+          "share": 0.02
+        },
+        {
+          "person": "paul-scholes",
+          "share": 0.02
+        },
+        {
+          "person": "alan-smith",
+          "share": 0.02
+        },
+        {
+          "person": "harry-maguire",
+          "share": 0.02
+        },
+        {
+          "person": "alan-mullery",
+          "share": 0.02
+        },
+        {
+          "person": "steven-gerrard",
+          "share": 0.01
+        },
+        {
+          "person": "raheem-sterling",
+          "share": 0.01
+        },
+        {
+          "person": "kyle-walker",
+          "share": 0.01
+        },
+        {
+          "person": "paul-ince",
+          "share": 0.01
+        },
+        {
+          "person": "david-batty",
+          "share": 0.01
+        },
+        {
+          "person": "robert-green",
+          "share": 0.005
+        },
+        {
+          "person": "reece-james",
+          "share": 0.005
+        },
+        {
+          "person": "john-stones",
+          "share": 0.005
+        },
+        {
+          "person": "luke-shaw",
+          "share": 0.005
+        },
+        {
+          "person": "alan-ball",
+          "share": 0.005
+        },
+        {
+          "person": "trevor-cherry",
+          "share": 0.003
+        }
+      ],
+      "sources": [
+        "https://www.englandstats.com/cards.php"
+      ],
+      "notes": "Men's senior team, 1968 (Mullery) to 2023 (Shaw). Second yellows count. Later dismissals (Quansah, Anderson, 2026) are outside the cutoff."
+    },
+    {
+      "id": "permanent-england-manager",
+      "prompt": "Name a man appointed permanent England manager before 2026",
+      "topic": "england",
+      "answerType": "manager",
+      "difficulty": "easy",
+      "answers": [
+        {
+          "person": "gareth-southgate",
+          "share": 0.2
+        },
+        {
+          "person": "alf-ramsey",
+          "share": 0.08
+        },
+        {
+          "person": "sven-goran-eriksson",
+          "share": 0.08
+        },
+        {
+          "person": "fabio-capello",
+          "share": 0.07
+        },
+        {
+          "person": "thomas-tuchel",
+          "share": 0.06
+        },
+        {
+          "person": "bobby-robson",
+          "share": 0.05
+        },
+        {
+          "person": "roy-hodgson",
+          "share": 0.05
+        },
+        {
+          "person": "terry-venables",
+          "share": 0.04
+        },
+        {
+          "person": "steve-mcclaren",
+          "share": 0.04
+        },
+        {
+          "person": "sam-allardyce",
+          "share": 0.04
+        },
+        {
+          "person": "graham-taylor",
+          "share": 0.03
+        },
+        {
+          "person": "glenn-hoddle",
+          "share": 0.03
+        },
+        {
+          "person": "kevin-keegan",
+          "share": 0.03
+        },
+        {
+          "person": "don-revie",
+          "share": 0.01
+        },
+        {
+          "person": "ron-greenwood",
+          "share": 0.005
+        },
+        {
+          "person": "walter-winterbottom",
+          "share": 0.005
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/England_national_football_team_manager"
+      ],
+      "notes": "Permanent managers only. Caretakers (Mercer, Wilkinson, Peter Taylor, Pearce, Carsley) are wrong; Southgate counts because he was made permanent."
+    },
+    {
+      "id": "world-cup-top-scorer-1966-2022",
+      "prompt": "Name a player who was top scorer (including joint) at a World Cup between 1966 and 2022",
+      "topic": "world-cups",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "gary-lineker",
+          "share": 0.2
+        },
+        {
+          "person": "harry-kane",
+          "share": 0.15
+        },
+        {
+          "person": "ronaldo-nazario",
+          "share": 0.12
+        },
+        {
+          "person": "kylian-mbappe",
+          "share": 0.06
+        },
+        {
+          "person": "miroslav-klose",
+          "share": 0.05
+        },
+        {
+          "person": "salvatore-schillaci",
+          "share": 0.04
+        },
+        {
+          "person": "thomas-muller",
+          "share": 0.03
+        },
+        {
+          "person": "james-rodriguez",
+          "share": 0.03
+        },
+        {
+          "person": "eusebio",
+          "share": 0.02
+        },
+        {
+          "person": "gerd-muller",
+          "share": 0.02
+        },
+        {
+          "person": "paolo-rossi",
+          "share": 0.02
+        },
+        {
+          "person": "hristo-stoichkov",
+          "share": 0.02
+        },
+        {
+          "person": "davor-suker",
+          "share": 0.02
+        },
+        {
+          "person": "mario-kempes",
+          "share": 0.01
+        },
+        {
+          "person": "oleg-salenko",
+          "share": 0.01
+        },
+        {
+          "person": "david-villa",
+          "share": 0.01
+        },
+        {
+          "person": "wesley-sneijder",
+          "share": 0.01
+        },
+        {
+          "person": "grzegorz-lato",
+          "share": 0.003
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/FIFA_World_Cup_Golden_Boot"
+      ],
+      "notes": "Joint top scorers count: 1994 (Salenko, Stoichkov) and 2010 (Thomas Müller won the award on assists; Villa and Sneijder also scored five). Mbappé 2022 counts; 2026 is outside the cutoff."
+    },
+    {
+      "id": "arsenal-invincibles-2003-04",
+      "prompt": "Name a player who made a Premier League appearance for Arsenal in the 2003–04 Invincibles season",
+      "topic": "premier-league",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "thierry-henry",
+          "share": 0.25
+        },
+        {
+          "person": "patrick-vieira",
+          "share": 0.1
+        },
+        {
+          "person": "dennis-bergkamp",
+          "share": 0.08
+        },
+        {
+          "person": "robert-pires",
+          "share": 0.05
+        },
+        {
+          "person": "sol-campbell",
+          "share": 0.05
+        },
+        {
+          "person": "ashley-cole",
+          "share": 0.05
+        },
+        {
+          "person": "jens-lehmann",
+          "share": 0.05
+        },
+        {
+          "person": "freddie-ljungberg",
+          "share": 0.04
+        },
+        {
+          "person": "lauren",
+          "share": 0.02
+        },
+        {
+          "person": "kolo-toure",
+          "share": 0.02
+        },
+        {
+          "person": "gilberto-silva",
+          "share": 0.02
+        },
+        {
+          "person": "ray-parlour",
+          "share": 0.02
+        },
+        {
+          "person": "edu",
+          "share": 0.01
+        },
+        {
+          "person": "martin-keown",
+          "share": 0.01
+        },
+        {
+          "person": "sylvain-wiltord",
+          "share": 0.01
+        },
+        {
+          "person": "nwankwo-kanu",
+          "share": 0.01
+        },
+        {
+          "person": "jose-antonio-reyes",
+          "share": 0.01
+        },
+        {
+          "person": "pascal-cygan",
+          "share": 0.005
+        },
+        {
+          "person": "gael-clichy",
+          "share": 0.005
+        },
+        {
+          "person": "jeremie-aliadiere",
+          "share": 0.002
+        },
+        {
+          "person": "david-bentley",
+          "share": 0.002
+        },
+        {
+          "person": "justin-hoyte",
+          "share": 0.001
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/2003%E2%80%9304_Arsenal_F.C._season"
+      ],
+      "notes": "22 players with at least one league appearance (starts or substitute). Stuart Taylor, Graham Stack and others with no league games are wrong."
+    },
+    {
+      "id": "leicester-2015-16-title",
+      "prompt": "Name a player who made a Premier League appearance for Leicester in their 2015–16 title season",
+      "topic": "cult-heroes",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "jamie-vardy",
+          "share": 0.3
+        },
+        {
+          "person": "riyad-mahrez",
+          "share": 0.12
+        },
+        {
+          "person": "ngolo-kante",
+          "share": 0.1
+        },
+        {
+          "person": "kasper-schmeichel",
+          "share": 0.05
+        },
+        {
+          "person": "wes-morgan",
+          "share": 0.03
+        },
+        {
+          "person": "robert-huth",
+          "share": 0.03
+        },
+        {
+          "person": "danny-drinkwater",
+          "share": 0.03
+        },
+        {
+          "person": "marc-albrighton",
+          "share": 0.02
+        },
+        {
+          "person": "shinji-okazaki",
+          "share": 0.02
+        },
+        {
+          "person": "christian-fuchs",
+          "share": 0.02
+        },
+        {
+          "person": "danny-simpson",
+          "share": 0.01
+        },
+        {
+          "person": "leonardo-ulloa",
+          "share": 0.01
+        },
+        {
+          "person": "andy-king",
+          "share": 0.01
+        },
+        {
+          "person": "jeffrey-schlupp",
+          "share": 0.01
+        },
+        {
+          "person": "demarai-gray",
+          "share": 0.005
+        },
+        {
+          "person": "nathan-dyer",
+          "share": 0.005
+        },
+        {
+          "person": "gokhan-inler",
+          "share": 0.003
+        },
+        {
+          "person": "ritchie-de-laet",
+          "share": 0.002
+        },
+        {
+          "person": "andrej-kramaric",
+          "share": 0.002
+        },
+        {
+          "person": "marcin-wasilewski",
+          "share": 0.002
+        },
+        {
+          "person": "daniel-amartey",
+          "share": 0.001
+        },
+        {
+          "person": "yohan-benalouane",
+          "share": 0.001
+        },
+        {
+          "person": "joe-dodoo",
+          "share": 0.001
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season",
+        "https://en.wikipedia.org/wiki/Joe_Dodoo"
+      ],
+      "notes": "23 players with at least one league appearance. Ben Chilwell, Mark Schwarzer, Ben Hamer, Tom Lawrence, Matty James, Dean Hammond and Liam Moore made none."
+    },
+    {
+      "id": "scotland-manager-1986-2025",
+      "prompt": "Name a permanent Scotland manager appointed between 1986 and 2025",
+      "topic": "managers",
+      "answerType": "manager",
+      "difficulty": "hard",
+      "answers": [
+        {
+          "person": "steve-clarke",
+          "share": 0.2
+        },
+        {
+          "person": "gordon-strachan",
+          "share": 0.1
+        },
+        {
+          "person": "craig-brown",
+          "share": 0.06
+        },
+        {
+          "person": "walter-smith",
+          "share": 0.06
+        },
+        {
+          "person": "alex-mcleish",
+          "share": 0.06
+        },
+        {
+          "person": "berti-vogts",
+          "share": 0.05
+        },
+        {
+          "person": "craig-levein",
+          "share": 0.04
+        },
+        {
+          "person": "andy-roxburgh",
+          "share": 0.03
+        },
+        {
+          "person": "george-burley",
+          "share": 0.03
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Scotland_national_football_team_manager"
+      ],
+      "notes": "Roxburgh (1986) to Clarke (2019). Interim/caretakers (Ferguson 1985–86, Burns, Stark, Mackay) are wrong. Any appointment from 2026 is outside the cutoff."
+    },
+    {
+      "id": "england-1966-world-cup-final",
+      "prompt": "Name a player in England's team for the 1966 World Cup final",
+      "topic": "world-cups",
+      "answerType": "player",
+      "difficulty": "easy",
+      "answers": [
+        {
+          "person": "bobby-moore",
+          "share": 0.2
+        },
+        {
+          "person": "geoff-hurst",
+          "share": 0.17
+        },
+        {
+          "person": "bobby-charlton",
+          "share": 0.1
+        },
+        {
+          "person": "gordon-banks",
+          "share": 0.06
+        },
+        {
+          "person": "nobby-stiles",
+          "share": 0.06
+        },
+        {
+          "person": "jack-charlton",
+          "share": 0.05
+        },
+        {
+          "person": "alan-ball",
+          "share": 0.04
+        },
+        {
+          "person": "martin-peters",
+          "share": 0.04
+        },
+        {
+          "person": "george-cohen",
+          "share": 0.02
+        },
+        {
+          "person": "roger-hunt",
+          "share": 0.02
+        },
+        {
+          "person": "ray-wilson",
+          "share": 0.01
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/1966_FIFA_World_Cup_final"
+      ],
+      "notes": "The eleven who played; no substitutes were permitted. Jimmy Greaves was injured and did not play."
+    },
+    {
+      "id": "european-cup-winning-manager-english-club",
+      "prompt": "Name a manager who won the European Cup or Champions League with an English club",
+      "topic": "european-nights",
+      "answerType": "manager",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "alex-ferguson",
+          "share": 0.3
+        },
+        {
+          "person": "jurgen-klopp",
+          "share": 0.1
+        },
+        {
+          "person": "brian-clough",
+          "share": 0.08
+        },
+        {
+          "person": "pep-guardiola",
+          "share": 0.08
+        },
+        {
+          "person": "bob-paisley",
+          "share": 0.06
+        },
+        {
+          "person": "rafael-benitez",
+          "share": 0.05
+        },
+        {
+          "person": "matt-busby",
+          "share": 0.04
+        },
+        {
+          "person": "thomas-tuchel",
+          "share": 0.04
+        },
+        {
+          "person": "roberto-di-matteo",
+          "share": 0.03
+        },
+        {
+          "person": "joe-fagan",
+          "share": 0.01
+        },
+        {
+          "person": "tony-barton",
+          "share": 0.005
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_winning_managers",
+        "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals"
+      ],
+      "notes": "All English winners from 1968 to 2023; no English club won in 2024, 2025 or 2026 (Arsenal lost the 2026 final). Closed only as of the 2025–26 season; review if an English club wins a later final."
+    },
+    {
+      "id": "liverpool-permanent-manager-1959-2025",
+      "prompt": "Name a permanent Liverpool manager appointed between 1959 and 2025",
+      "topic": "managers",
+      "answerType": "manager",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "jurgen-klopp",
+          "share": 0.3
+        },
+        {
+          "person": "bill-shankly",
+          "share": 0.08
+        },
+        {
+          "person": "kenny-dalglish",
+          "share": 0.08
+        },
+        {
+          "person": "rafael-benitez",
+          "share": 0.08
+        },
+        {
+          "person": "arne-slot",
+          "share": 0.08
+        },
+        {
+          "person": "bob-paisley",
+          "share": 0.05
+        },
+        {
+          "person": "brendan-rodgers",
+          "share": 0.04
+        },
+        {
+          "person": "graeme-souness",
+          "share": 0.03
+        },
+        {
+          "person": "gerard-houllier",
+          "share": 0.03
+        },
+        {
+          "person": "roy-hodgson",
+          "share": 0.03
+        },
+        {
+          "person": "roy-evans",
+          "share": 0.02
+        },
+        {
+          "person": "joe-fagan",
+          "share": 0.01
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_Liverpool_F.C._managers"
+      ],
+      "notes": "Shankly (1959) to Slot (2024). Caretakers (Moran, Thompson, Lee) are wrong; the 2026 appointment is outside the cutoff."
+    },
+    {
+      "id": "pfa-players-player-2000s",
+      "prompt": "Name a winner of the PFA Players' Player of the Year award between 2000 and 2009",
+      "topic": "premier-league",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "cristiano-ronaldo",
+          "share": 0.2
+        },
+        {
+          "person": "thierry-henry",
+          "share": 0.15
+        },
+        {
+          "person": "steven-gerrard",
+          "share": 0.1
+        },
+        {
+          "person": "roy-keane",
+          "share": 0.08
+        },
+        {
+          "person": "ryan-giggs",
+          "share": 0.06
+        },
+        {
+          "person": "john-terry",
+          "share": 0.05
+        },
+        {
+          "person": "ruud-van-nistelrooy",
+          "share": 0.04
+        },
+        {
+          "person": "teddy-sheringham",
+          "share": 0.03
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/PFA_Players%27_Player_of_the_Year"
+      ],
+      "notes": "Awards presented 2000 (Keane) to 2009 (Giggs). Henry and Ronaldo won twice each."
+    },
+    {
+      "id": "blackburn-1994-95-title",
+      "prompt": "Name a player who made a Premier League appearance for Blackburn in their 1994–95 title season",
+      "topic": "90s-football",
+      "answerType": "player",
+      "difficulty": "hard",
+      "answers": [
+        {
+          "person": "alan-shearer",
+          "share": 0.35
+        },
+        {
+          "person": "chris-sutton",
+          "share": 0.08
+        },
+        {
+          "person": "graeme-le-saux",
+          "share": 0.04
+        },
+        {
+          "person": "colin-hendry",
+          "share": 0.04
+        },
+        {
+          "person": "tim-flowers",
+          "share": 0.04
+        },
+        {
+          "person": "tim-sherwood",
+          "share": 0.04
+        },
+        {
+          "person": "david-batty",
+          "share": 0.03
+        },
+        {
+          "person": "stuart-ripley",
+          "share": 0.02
+        },
+        {
+          "person": "henning-berg",
+          "share": 0.02
+        },
+        {
+          "person": "jason-wilcox",
+          "share": 0.02
+        },
+        {
+          "person": "kevin-gallacher",
+          "share": 0.01
+        },
+        {
+          "person": "mike-newell",
+          "share": 0.01
+        },
+        {
+          "person": "paul-warhurst",
+          "share": 0.005
+        },
+        {
+          "person": "ian-pearce",
+          "share": 0.005
+        },
+        {
+          "person": "mark-atkins",
+          "share": 0.003
+        },
+        {
+          "person": "robbie-slater",
+          "share": 0.003
+        },
+        {
+          "person": "tony-gale",
+          "share": 0.003
+        },
+        {
+          "person": "jeff-kenna",
+          "share": 0.003
+        },
+        {
+          "person": "alan-wright",
+          "share": 0.003
+        },
+        {
+          "person": "bobby-mimms",
+          "share": 0.002
+        },
+        {
+          "person": "richard-witschge",
+          "share": 0.001
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/1994%E2%80%9395_Blackburn_Rovers_F.C._season",
+        "https://www.statscrew.com/worldfootball/roster/t-BLARO297/y-1994"
+      ],
+      "notes": "21 players with at least one league appearance. Shay Given, Lee Makel, Nicky Marker, Richard Brown, Andy Morrison and Peter Thorne made none. Manager Kenny Dalglish is wrong."
+    }
+  ]
+}

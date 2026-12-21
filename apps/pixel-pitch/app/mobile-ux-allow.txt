@@ -1,0 +1,5 @@
+# Files that break a docs/mobile-ux.md rule today, as "<rule> <path>". Fix one and remove its line; never add to it.
+# Countdowns and piles follow the server's clock (lib/server-clock.ts, on the shared useServerNow). These read the
+# device clock for device things (when a prompt was last hidden, a key, a replay's time) and have not moved yet.
+clock src/features/game/components/AlertsPrompt.tsx
+clock src/features/game/components/CloudSavePrompt.tsx

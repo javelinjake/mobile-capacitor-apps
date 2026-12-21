@@ -1,0 +1,487 @@
+{
+  "id": "christmas",
+  "title": "Christmas pack",
+  "factChecked": false,
+  "questions": [
+    {
+      "id": "xm-001",
+      "text": "Which reindeer has a red nose?",
+      "options": [
+        "Dasher",
+        "Blitzen",
+        "Rudolph",
+        "Comet"
+      ],
+      "answer": 2,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-002",
+      "text": "On which date is Christmas Day?",
+      "options": [
+        "24 December",
+        "26 December",
+        "25 December",
+        "1 January"
+      ],
+      "answer": 2,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-003",
+      "text": "Which festive item holds a paper hat and a joke?",
+      "options": [
+        "Stocking",
+        "Bauble",
+        "Wreath",
+        "Cracker"
+      ],
+      "answer": 3,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-004",
+      "text": "Who wrote A Christmas Carol?",
+      "options": [
+        "Thomas Hardy",
+        "Lewis Carroll",
+        "Charles Dickens",
+        "Jane Austen"
+      ],
+      "answer": 2,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-005",
+      "text": "What was Scrooge's late business partner called?",
+      "options": [
+        "Jacob Marley",
+        "Bob Cratchit",
+        "Mr Fezziwig",
+        "Tiny Tim"
+      ],
+      "answer": 0,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-006",
+      "text": "Which film stars Will Ferrell as Buddy the Elf?",
+      "options": [
+        "Home Alone",
+        "Elf",
+        "Arthur Christmas",
+        "The Santa Clause"
+      ],
+      "answer": 1,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-007",
+      "text": "Who tries to steal Christmas from Whoville?",
+      "options": [
+        "Scrooge",
+        "The Grinch",
+        "Jack Frost",
+        "Krampus"
+      ],
+      "answer": 1,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-008",
+      "text": "Which Disney film features Olaf the snowman?",
+      "options": [
+        "Tangled",
+        "Brave",
+        "Frozen",
+        "Moana"
+      ],
+      "answer": 2,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-009",
+      "text": "What is traditionally set alight on a Christmas pudding?",
+      "options": [
+        "Brandy",
+        "Orange juice",
+        "Vinegar",
+        "Tea"
+      ],
+      "answer": 0,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-010",
+      "text": "Pigs in blankets are sausages wrapped in what?",
+      "options": [
+        "Ham",
+        "Pastry",
+        "Bacon",
+        "Cabbage"
+      ],
+      "answer": 2,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-011",
+      "text": "Which small green veg is a Christmas dinner staple?",
+      "options": [
+        "Broccoli",
+        "Brussels sprouts",
+        "Kale",
+        "Leeks"
+      ],
+      "answer": 1,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-012",
+      "text": "What fills a modern mince pie?",
+      "options": [
+        "Minced beef",
+        "Sausage meat",
+        "Fresh berries",
+        "Spiced dried fruit"
+      ],
+      "answer": 3,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-013",
+      "text": "Which country was the carol Silent Night written in?",
+      "options": [
+        "Austria",
+        "Germany",
+        "Switzerland",
+        "Poland"
+      ],
+      "answer": 0,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-014",
+      "text": "Who sang Fairytale of New York with Kirsty MacColl?",
+      "options": [
+        "U2",
+        "Oasis",
+        "The Clash",
+        "The Pogues"
+      ],
+      "answer": 3,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-015",
+      "text": "Which band released Last Christmas in 1984?",
+      "options": [
+        "Slade",
+        "Wizzard",
+        "Band Aid",
+        "Wham!"
+      ],
+      "answer": 3,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-016",
+      "text": "Which singer released All I Want for Christmas Is You?",
+      "options": [
+        "Mariah Carey",
+        "Whitney Houston",
+        "Celine Dion",
+        "Madonna"
+      ],
+      "answer": 0,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-017",
+      "text": "Which Bing Crosby song is a best-selling single ever?",
+      "options": [
+        "Jingle Bells",
+        "Silent Night",
+        "Winter Wonderland",
+        "White Christmas"
+      ],
+      "answer": 3,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-018",
+      "text": "In which country is Father Christmas called Père Noël?",
+      "options": [
+        "France",
+        "Italy",
+        "Germany",
+        "Spain"
+      ],
+      "answer": 0,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-019",
+      "text": "Which Italian witch brings gifts on Epiphany?",
+      "options": [
+        "Baba Yaga",
+        "Krampus",
+        "La Befana",
+        "La Llorona"
+      ],
+      "answer": 2,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-020",
+      "text": "Which country is linked to the first Christmas trees?",
+      "options": [
+        "Germany",
+        "Norway",
+        "Finland",
+        "Sweden"
+      ],
+      "answer": 0,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-021",
+      "text": "Which city sends a tree to Trafalgar Square?",
+      "options": [
+        "Bergen",
+        "Trondheim",
+        "Stavanger",
+        "Oslo"
+      ],
+      "answer": 3,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-022",
+      "text": "Which Victorian prince popularised Christmas trees in Britain?",
+      "options": [
+        "Prince Albert",
+        "Prince Arthur",
+        "Prince George",
+        "Prince Henry"
+      ],
+      "answer": 0,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-023",
+      "text": "On which date is Boxing Day?",
+      "options": [
+        "25 December",
+        "26 December",
+        "27 December",
+        "24 December"
+      ],
+      "answer": 1,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-024",
+      "text": "Which country celebrates Orthodox Christmas on 7 January?",
+      "options": [
+        "Poland",
+        "Spain",
+        "Ireland",
+        "Russia"
+      ],
+      "answer": 3,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-025",
+      "text": "Which food is a Christmas tradition in Japan?",
+      "options": [
+        "Sushi",
+        "Fried chicken",
+        "Ramen",
+        "Pizza"
+      ],
+      "answer": 1,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-026",
+      "text": "In which season is Christmas in Australia?",
+      "options": [
+        "Winter",
+        "Autumn",
+        "Summer",
+        "Spring"
+      ],
+      "answer": 2,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-027",
+      "text": "Which soap set in Walford is known for Christmas drama?",
+      "options": [
+        "Coronation Street",
+        "EastEnders",
+        "Emmerdale",
+        "Hollyoaks"
+      ],
+      "answer": 1,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-028",
+      "text": "Which panto has a glass slipper?",
+      "options": [
+        "Cinderella",
+        "Snow White",
+        "Aladdin",
+        "Sleeping Beauty"
+      ],
+      "answer": 0,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-029",
+      "text": "In which film is George Bailey saved by an angel?",
+      "options": [
+        "Miracle on 34th Street",
+        "White Christmas",
+        "Holiday Inn",
+        "It's a Wonderful Life"
+      ],
+      "answer": 3,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-030",
+      "text": "Where does The Polar Express take the children?",
+      "options": [
+        "Lapland",
+        "The North Pole",
+        "Antarctica",
+        "Narnia"
+      ],
+      "answer": 1,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-031",
+      "text": "In the Twelve Days carol, how many drummers drum?",
+      "options": [
+        "10",
+        "11",
+        "12",
+        "9"
+      ],
+      "answer": 2,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-032",
+      "text": "Which is one of the Three Kings' gifts?",
+      "options": [
+        "Frankincense",
+        "Silver",
+        "Amber",
+        "Sandalwood"
+      ],
+      "answer": 0,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-033",
+      "text": "How many Sundays are there in Advent?",
+      "options": [
+        "3",
+        "4",
+        "5",
+        "6"
+      ],
+      "answer": 1,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-034",
+      "text": "Which plant do people traditionally kiss under?",
+      "options": [
+        "Holly",
+        "Ivy",
+        "Mistletoe",
+        "Poinsettia"
+      ],
+      "answer": 2,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-035",
+      "text": "What colour is a classic poinsettia?",
+      "options": [
+        "Red",
+        "White",
+        "Blue",
+        "Yellow"
+      ],
+      "answer": 0,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-036",
+      "text": "Which saint is the original Santa Claus based on?",
+      "options": [
+        "Saint George",
+        "Saint Patrick",
+        "Saint Nicholas",
+        "Saint Andrew"
+      ],
+      "answer": 2,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-037",
+      "text": "Which creamy festive drink is made with eggs?",
+      "options": [
+        "Mulled wine",
+        "Eggnog",
+        "Hot toddy",
+        "Wassail"
+      ],
+      "answer": 1,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-038",
+      "text": "Which Christmas cake is shaped like a log?",
+      "options": [
+        "Stollen",
+        "Panettone",
+        "Simnel cake",
+        "Yule log"
+      ],
+      "answer": 3,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-039",
+      "text": "Which country does panettone come from?",
+      "options": [
+        "Spain",
+        "France",
+        "Portugal",
+        "Italy"
+      ],
+      "answer": 3,
+      "category": "christmas"
+    },
+    {
+      "id": "xm-040",
+      "text": "Which Roman winter festival inspired Christmas customs?",
+      "options": [
+        "Lupercalia",
+        "Saturnalia",
+        "Bacchanalia",
+        "Floralia"
+      ],
+      "answer": 1,
+      "category": "christmas"
+    }
+  ]
+}

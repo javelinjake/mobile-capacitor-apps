@@ -1,0 +1,30 @@
+{
+  "name": "@ld/roomsnug-room",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "wrangler dev --port 8787 --var \"ALLOWED_ORIGINS:*\" --var \"ALLOW_DEV_SALT:1\"",
+    "build": "wrangler deploy --dry-run --outdir dist",
+    "lint": "eslint .",
+    "ts": "tsc --noEmit -p tsconfig.json",
+    "test:unit": "vitest run",
+    "test:integration": "vitest run --config vitest.integration.config.ts",
+    "architecture:check": "bash ../../../tooling/architecture-check/architecture-check.sh ."
+  },
+  "dependencies": {
+    "@ld/roomsnug-content": "workspace:*",
+    "@ld/roomsnug-core": "workspace:*",
+    "@ld/utils": "workspace:*"
+  },
+  "devDependencies": {
+    "@cloudflare/vitest-plugin": "catalog:",
+    "@cloudflare/workers-types": "catalog:",
+    "@ld/config-eslint": "workspace:*",
+    "@ld/config-typescript": "workspace:*",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:",
+    "wrangler": "catalog:"
+  }
+}

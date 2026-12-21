@@ -1,0 +1,182 @@
+# Builds a SIGNED app and uploads it: TestFlight for iOS, the Play internal track for Android. Run it by hand.
+#
+# The supported way to release is from a Mac: `pnpm release:android` / `pnpm release:ios` in the app folder
+# (docs/native-release.md). This workflow is for when you want CI to do it instead. It has never been run, so expect
+# to fix things on the first run:
+#   - it needs the secrets below, which only you can create; the first run fails at the first missing one.
+#   - the iOS archive passes only DEVELOPMENT_TEAM. The project uses automatic signing, which a CI runner cannot do
+#     without an Apple account, so the archive step will likely need CODE_SIGN_STYLE=Manual,
+#     PROVISIONING_PROFILE_SPECIFIER and a provisioningProfiles entry in export.plist.
+# The api address comes from app.meta.ts (environments.<app_env>.apiUrl); the build fails if it is empty.
+#
+# Repository secrets
+#   Both:     (none)
+#   iOS:      APPLE_CERT_P12_BASE64        distribution certificate (.p12), base64
+#             APPLE_CERT_PASSWORD          its password
+#             APPLE_PROFILE_BASE64         App Store provisioning profile for the bundle id, base64
+#             APPLE_TEAM_ID
+#             APP_STORE_KEY_ID, APP_STORE_ISSUER_ID, APP_STORE_KEY_P8   App Store Connect API key
+#   Android:  ANDROID_KEYSTORE_BASE64      upload keystore, base64
+#             ANDROID_KEYSTORE_PASSWORD, ANDROID_KEY_ALIAS, ANDROID_KEY_PASSWORD
+#             PLAY_SERVICE_ACCOUNT_JSON    Google Play service account with release access
+#
+# Environment values (set per app under Settings > Environments, one environment per APP_ENV)
+#   Variables: ANDROID_PACKAGE_NAME   the Android application id this environment uploads to Play, as app.meta.ts
+#                                     makes it (uk.co.example.app.staging for staging, uk.co.example.app for prod)
+#   The public SDK keys the app reads (RevenueCat, PostHog, Sentry DSN). VITE_API_URL only to override app.meta.ts.
+name: Release native
+
+on:
+  workflow_dispatch:
+    inputs:
+      app:
+        description: Package name of the client app, for example @ld/app-pixel-pitch
+        required: true
+        type: string
+      path:
+        description: Folder of the app, for example apps/pixel-pitch/app
+        required: true
+        type: string
+      app_env:
+        description: Which build
+        required: true
+        default: staging
+        type: choice
+        options: [staging, prod]
+      platform:
+        description: Which store
+        required: true
+        default: both
+        type: choice
+        options: [both, ios, android]
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    if: ${{ inputs.platform != 'ios' }}
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.app_env }}
+    env:
+      APP_ENV: ${{ inputs.app_env }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - uses: actions/setup-java@cf277c60eb25467037889841efdb72551f06f6c3 # v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - run: pnpm install --frozen-lockfile
+      # One build number for every step below: the web bundle reports it and native:configure writes it into the
+      # project. Left to each step, each would derive its own. Same scheme as the Mac release (minutes since 2025).
+      - name: Pin the build number
+        run: echo "BUILD_NUMBER=$(pnpm exec tsx -e "import { deriveBuildNumber } from './tooling/native/lib/build-trapeze-config.ts'; console.log(deriveBuildNumber())")" >> "$GITHUB_ENV"
+      - name: Build the web bundle
+        run: pnpm --filter ${{ inputs.app }} build:native
+        env:
+          VITE_DATA_MODE: live
+      - name: Apply the app identity for this environment
+        run: pnpm --filter ${{ inputs.app }} native:configure
+      - run: pnpm --filter ${{ inputs.app }} exec cap sync android
+      - name: Write the upload keystore
+        run: echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 --decode > "${{ inputs.path }}/android/upload.keystore"
+      - name: Build the release bundle
+        working-directory: ${{ inputs.path }}/android
+        run: >-
+          ./gradlew bundleRelease
+          -Pandroid.injected.signing.store.file=$PWD/upload.keystore
+          -Pandroid.injected.signing.store.password=${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          -Pandroid.injected.signing.key.alias=${{ secrets.ANDROID_KEY_ALIAS }}
+          -Pandroid.injected.signing.key.password=${{ secrets.ANDROID_KEY_PASSWORD }}
+      # The public notes for this version (store-notes/<version>.md), as Play's "What's new" in en-GB. With no file the
+      # folder stays empty and the release has no notes.
+      - name: Write the Play release notes
+        env:
+          APP_PATH: ${{ inputs.path }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/whatsnew"
+          version=$(node -p "require('./$APP_PATH/package.json').version")
+          notes="$APP_PATH/store-notes/$version.md"
+          if [ -f "$notes" ]; then cp "$notes" "$RUNNER_TEMP/whatsnew/whatsnew-en-GB"; else echo "::warning::$notes is missing; the release has no notes."; fi
+      - name: Upload to the Play internal track
+        uses: r0adkll/upload-google-play@e738b9dd8f2476ea806d921b64aacd24f34515a5 # v1
+        with:
+          serviceAccountJsonPlainText: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          packageName: ${{ vars.ANDROID_PACKAGE_NAME }}
+          releaseFiles: ${{ inputs.path }}/android/app/build/outputs/bundle/release/app-release.aab
+          track: internal
+          status: draft
+          whatsNewDirectory: ${{ runner.temp }}/whatsnew
+
+  ios:
+    if: ${{ inputs.platform != 'android' }}
+    runs-on: macos-26
+    environment: ${{ inputs.app_env }}
+    env:
+      APP_ENV: ${{ inputs.app_env }}
+    steps:
+      # Capacitor 8 needs Xcode 26, and App Store uploads need the iOS 26 SDK. Pinned so a new runner default
+      # does not change the build under us; matches the Xcode used locally.
+      - name: Select Xcode
+        run: sudo xcode-select -s /Applications/Xcode_26.4.app
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      # One build number for every step below: the web bundle reports it and native:configure writes it into the
+      # project. Left to each step, each would derive its own. Same scheme as the Mac release (minutes since 2025).
+      - name: Pin the build number
+        run: echo "BUILD_NUMBER=$(pnpm exec tsx -e "import { deriveBuildNumber } from './tooling/native/lib/build-trapeze-config.ts'; console.log(deriveBuildNumber())")" >> "$GITHUB_ENV"
+      - name: Build the web bundle
+        run: pnpm --filter ${{ inputs.app }} build:native
+        env:
+          VITE_DATA_MODE: live
+      - name: Apply the app identity for this environment
+        run: pnpm --filter ${{ inputs.app }} native:configure
+      - run: pnpm --filter ${{ inputs.app }} exec cap sync ios
+      - name: Install the signing certificate and profile
+        env:
+          CERT_P12: ${{ secrets.APPLE_CERT_P12_BASE64 }}
+          CERT_PASSWORD: ${{ secrets.APPLE_CERT_PASSWORD }}
+          PROFILE: ${{ secrets.APPLE_PROFILE_BASE64 }}
+        run: |
+          KEYCHAIN="$RUNNER_TEMP/build.keychain-db"
+          security create-keychain -p "" "$KEYCHAIN"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN"
+          security unlock-keychain -p "" "$KEYCHAIN"
+          echo "$CERT_P12" | base64 --decode > "$RUNNER_TEMP/cert.p12"
+          security import "$RUNNER_TEMP/cert.p12" -P "$CERT_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN"
+          security set-key-partition-list -S apple-tool:,apple: -k "" "$KEYCHAIN"
+          security list-keychains -d user -s "$KEYCHAIN" login.keychain
+          mkdir -p ~/Library/MobileDevice/Provisioning\ Profiles
+          echo "$PROFILE" | base64 --decode > ~/Library/MobileDevice/Provisioning\ Profiles/app.mobileprovision
+      - name: Archive and export
+        working-directory: ${{ inputs.path }}/ios/App
+        run: |
+          xcodebuild -project App.xcodeproj -scheme App -configuration Release \
+            -archivePath "$RUNNER_TEMP/App.xcarchive" DEVELOPMENT_TEAM=${{ secrets.APPLE_TEAM_ID }} archive
+          cat > "$RUNNER_TEMP/export.plist" <<PLIST
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>teamID</key><string>${{ secrets.APPLE_TEAM_ID }}</string>
+          </dict></plist>
+          PLIST
+          xcodebuild -exportArchive -archivePath "$RUNNER_TEMP/App.xcarchive" \
+            -exportOptionsPlist "$RUNNER_TEMP/export.plist" -exportPath "$RUNNER_TEMP/export"
+      - name: Upload to TestFlight
+        uses: apple-actions/upload-testflight-build@54dc215b4cd5529730db39f11c84efdb71414e07 # v1
+        with:
+          app-path: ${{ runner.temp }}/export/App.ipa
+          issuer-id: ${{ secrets.APP_STORE_ISSUER_ID }}
+          api-key-id: ${{ secrets.APP_STORE_KEY_ID }}
+          api-private-key: ${{ secrets.APP_STORE_KEY_P8 }}

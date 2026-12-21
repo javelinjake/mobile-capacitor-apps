@@ -1,0 +1,487 @@
+{
+  "id": "football",
+  "title": "Football pack",
+  "factChecked": false,
+  "questions": [
+    {
+      "id": "fb-001",
+      "text": "In which year did England win the World Cup?",
+      "options": [
+        "1970",
+        "1962",
+        "1966",
+        "1974"
+      ],
+      "answer": 2,
+      "category": "football"
+    },
+    {
+      "id": "fb-002",
+      "text": "Which stadium hosted the 1966 World Cup final?",
+      "options": [
+        "Old Trafford",
+        "Highbury",
+        "Wembley",
+        "Villa Park"
+      ],
+      "answer": 2,
+      "category": "football"
+    },
+    {
+      "id": "fb-003",
+      "text": "Who scored a hat-trick in the 1966 World Cup final?",
+      "options": [
+        "Bobby Charlton",
+        "Martin Peters",
+        "Nobby Stiles",
+        "Geoff Hurst"
+      ],
+      "answer": 3,
+      "category": "football"
+    },
+    {
+      "id": "fb-004",
+      "text": "Who managed England to the 1966 World Cup win?",
+      "options": [
+        "Don Revie",
+        "Bobby Robson",
+        "Alf Ramsey",
+        "Ron Greenwood"
+      ],
+      "answer": 2,
+      "category": "football"
+    },
+    {
+      "id": "fb-005",
+      "text": "Which country hosted Euro 96?",
+      "options": [
+        "England",
+        "Germany",
+        "France",
+        "Spain"
+      ],
+      "answer": 0,
+      "category": "football"
+    },
+    {
+      "id": "fb-006",
+      "text": "How far is the penalty spot from the goal line?",
+      "options": [
+        "10 yards",
+        "12 yards",
+        "11 yards",
+        "14 yards"
+      ],
+      "answer": 1,
+      "category": "football"
+    },
+    {
+      "id": "fb-007",
+      "text": "What colour card means a player is sent off?",
+      "options": [
+        "Yellow card",
+        "Red card",
+        "Blue card",
+        "Green card"
+      ],
+      "answer": 1,
+      "category": "football"
+    },
+    {
+      "id": "fb-008",
+      "text": "How long is a standard full-time football match?",
+      "options": [
+        "80 minutes",
+        "100 minutes",
+        "90 minutes",
+        "120 minutes"
+      ],
+      "answer": 2,
+      "category": "football"
+    },
+    {
+      "id": "fb-009",
+      "text": "Which country has won the most men's World Cups?",
+      "options": [
+        "Brazil",
+        "Germany",
+        "Italy",
+        "Argentina"
+      ],
+      "answer": 0,
+      "category": "football"
+    },
+    {
+      "id": "fb-010",
+      "text": "How many men's World Cups has Brazil won?",
+      "options": [
+        "4",
+        "6",
+        "5",
+        "3"
+      ],
+      "answer": 2,
+      "category": "football"
+    },
+    {
+      "id": "fb-011",
+      "text": "Which country won the 2022 World Cup in Qatar?",
+      "options": [
+        "France",
+        "Argentina",
+        "Croatia",
+        "Morocco"
+      ],
+      "answer": 1,
+      "category": "football"
+    },
+    {
+      "id": "fb-012",
+      "text": "Which country won the 2018 World Cup?",
+      "options": [
+        "Croatia",
+        "Belgium",
+        "England",
+        "France"
+      ],
+      "answer": 3,
+      "category": "football"
+    },
+    {
+      "id": "fb-013",
+      "text": "Which club plays home games at Old Trafford?",
+      "options": [
+        "Manchester United",
+        "Manchester City",
+        "Liverpool",
+        "Everton"
+      ],
+      "answer": 0,
+      "category": "football"
+    },
+    {
+      "id": "fb-014",
+      "text": "Which club plays home games at Anfield?",
+      "options": [
+        "Everton",
+        "Aston Villa",
+        "Wolves",
+        "Liverpool"
+      ],
+      "answer": 3,
+      "category": "football"
+    },
+    {
+      "id": "fb-015",
+      "text": "Which London club plays at Stamford Bridge?",
+      "options": [
+        "Arsenal",
+        "Fulham",
+        "West Ham",
+        "Chelsea"
+      ],
+      "answer": 3,
+      "category": "football"
+    },
+    {
+      "id": "fb-016",
+      "text": "Which season did Arsenal go unbeaten in the league?",
+      "options": [
+        "2003/04",
+        "1998/99",
+        "2001/02",
+        "2005/06"
+      ],
+      "answer": 0,
+      "category": "football"
+    },
+    {
+      "id": "fb-017",
+      "text": "Who managed Manchester United from 1986 to 2013?",
+      "options": [
+        "Sir Matt Busby",
+        "Arsène Wenger",
+        "José Mourinho",
+        "Sir Alex Ferguson"
+      ],
+      "answer": 3,
+      "category": "football"
+    },
+    {
+      "id": "fb-018",
+      "text": "Who managed Arsenal from 1996 to 2018?",
+      "options": [
+        "Arsène Wenger",
+        "Unai Emery",
+        "George Graham",
+        "Bruce Rioch"
+      ],
+      "answer": 0,
+      "category": "football"
+    },
+    {
+      "id": "fb-019",
+      "text": "Which club won the Premier League in 2015/16?",
+      "options": [
+        "Tottenham Hotspur",
+        "Aston Villa",
+        "Leicester City",
+        "Southampton"
+      ],
+      "answer": 2,
+      "category": "football"
+    },
+    {
+      "id": "fb-020",
+      "text": "Who became England's all-time top scorer in 2023?",
+      "options": [
+        "Harry Kane",
+        "Wayne Rooney",
+        "Gary Lineker",
+        "Bobby Charlton"
+      ],
+      "answer": 0,
+      "category": "football"
+    },
+    {
+      "id": "fb-021",
+      "text": "Which club did Wayne Rooney begin his career at?",
+      "options": [
+        "Liverpool",
+        "Manchester City",
+        "Wigan",
+        "Everton"
+      ],
+      "answer": 3,
+      "category": "football"
+    },
+    {
+      "id": "fb-022",
+      "text": "Who captained England at the 1966 World Cup?",
+      "options": [
+        "Bobby Moore",
+        "Bobby Charlton",
+        "Jack Charlton",
+        "Gordon Banks"
+      ],
+      "answer": 0,
+      "category": "football"
+    },
+    {
+      "id": "fb-023",
+      "text": "Which country hosted the 1990 World Cup?",
+      "options": [
+        "Spain",
+        "Italy",
+        "USA",
+        "France"
+      ],
+      "answer": 1,
+      "category": "football"
+    },
+    {
+      "id": "fb-024",
+      "text": "Which two countries co-hosted the 2002 World Cup?",
+      "options": [
+        "China and Japan",
+        "Korea and China",
+        "Japan and Thailand",
+        "Japan and South Korea"
+      ],
+      "answer": 3,
+      "category": "football"
+    },
+    {
+      "id": "fb-025",
+      "text": "Which club did David Beckham join in the USA in 2007?",
+      "options": [
+        "LA FC",
+        "LA Galaxy",
+        "Inter Miami",
+        "New York Red Bulls"
+      ],
+      "answer": 1,
+      "category": "football"
+    },
+    {
+      "id": "fb-026",
+      "text": "Which Glasgow club plays at Ibrox?",
+      "options": [
+        "Celtic",
+        "Partick Thistle",
+        "Rangers",
+        "Queen's Park"
+      ],
+      "answer": 2,
+      "category": "football"
+    },
+    {
+      "id": "fb-027",
+      "text": "Which club is nicknamed The Toon?",
+      "options": [
+        "Sunderland",
+        "Newcastle United",
+        "Middlesbrough",
+        "Leeds United"
+      ],
+      "answer": 1,
+      "category": "football"
+    },
+    {
+      "id": "fb-028",
+      "text": "Which club is nicknamed The Gunners?",
+      "options": [
+        "Arsenal",
+        "Chelsea",
+        "West Ham",
+        "Tottenham"
+      ],
+      "answer": 0,
+      "category": "football"
+    },
+    {
+      "id": "fb-029",
+      "text": "Where is the FA Cup final traditionally played?",
+      "options": [
+        "Hampden Park",
+        "Villa Park",
+        "Twickenham",
+        "Wembley Stadium"
+      ],
+      "answer": 3,
+      "category": "football"
+    },
+    {
+      "id": "fb-030",
+      "text": "What is it called when a player scores three goals?",
+      "options": [
+        "Brace",
+        "Hat-trick",
+        "Double",
+        "Poker"
+      ],
+      "answer": 1,
+      "category": "football"
+    },
+    {
+      "id": "fb-031",
+      "text": "Which Italian club plays in black and white stripes?",
+      "options": [
+        "AC Milan",
+        "Inter Milan",
+        "Juventus",
+        "Napoli"
+      ],
+      "answer": 2,
+      "category": "football"
+    },
+    {
+      "id": "fb-032",
+      "text": "Camp Nou is the home of which club?",
+      "options": [
+        "Barcelona",
+        "Real Madrid",
+        "Atlético Madrid",
+        "Valencia"
+      ],
+      "answer": 0,
+      "category": "football"
+    },
+    {
+      "id": "fb-033",
+      "text": "Who managed England at the Euro 2020 final?",
+      "options": [
+        "Roy Hodgson",
+        "Gareth Southgate",
+        "Sam Allardyce",
+        "Fabio Capello"
+      ],
+      "answer": 1,
+      "category": "football"
+    },
+    {
+      "id": "fb-034",
+      "text": "Which team beat England in the Euro 2020 final?",
+      "options": [
+        "Germany",
+        "Spain",
+        "Italy",
+        "Denmark"
+      ],
+      "answer": 2,
+      "category": "football"
+    },
+    {
+      "id": "fb-035",
+      "text": "Whom did England's Lionesses beat in the Euro 2022 final?",
+      "options": [
+        "Germany",
+        "Spain",
+        "Sweden",
+        "France"
+      ],
+      "answer": 0,
+      "category": "football"
+    },
+    {
+      "id": "fb-036",
+      "text": "In which season did the Premier League begin?",
+      "options": [
+        "1990/91",
+        "1994/95",
+        "1992/93",
+        "1996/97"
+      ],
+      "answer": 2,
+      "category": "football"
+    },
+    {
+      "id": "fb-037",
+      "text": "Which club's nickname is The Hammers?",
+      "options": [
+        "Millwall",
+        "West Ham United",
+        "Fulham",
+        "Brentford"
+      ],
+      "answer": 1,
+      "category": "football"
+    },
+    {
+      "id": "fb-038",
+      "text": "Which country did Maradona's Hand of God goal come against?",
+      "options": [
+        "Belgium",
+        "West Germany",
+        "Scotland",
+        "England"
+      ],
+      "answer": 3,
+      "category": "football"
+    },
+    {
+      "id": "fb-039",
+      "text": "Which trophy is given to Euros winners?",
+      "options": [
+        "Jules Rimet Trophy",
+        "Charity Shield",
+        "Ballon d'Or",
+        "Henri Delaunay Cup"
+      ],
+      "answer": 3,
+      "category": "football"
+    },
+    {
+      "id": "fb-040",
+      "text": "Which country won Euro 2016?",
+      "options": [
+        "France",
+        "Portugal",
+        "Germany",
+        "Italy"
+      ],
+      "answer": 1,
+      "category": "football"
+    }
+  ]
+}

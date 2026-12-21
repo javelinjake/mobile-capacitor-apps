@@ -1,0 +1,41 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/forms/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+
+@plugin "daisyui" {
+  themes: cmyk --default, dracula --prefersdark;
+}
+
+/* cmyk's own red is 4.0:1 on white, too faint for error text (WCAG AA needs 4.5:1). This one is 5.6:1. */
+@plugin "daisyui/theme" {
+  name: "cmyk";
+  default: true;
+  --color-error: #c62828;
+  --color-error-content: #ffffff;
+}
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-sans);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-weight: 600;
+  opacity: 0.6;
+}

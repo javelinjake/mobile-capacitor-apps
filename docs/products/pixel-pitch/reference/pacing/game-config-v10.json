@@ -1,0 +1,2791 @@
+{
+  "version": 10,
+  "shelf": {
+    "intervalMinutes": 240,
+    "capacity": 3,
+    "capacityWithPass": 5,
+    "playersPerPack": 3,
+    "extraPackCoins": 2000,
+    "extraPacksPerDay": 1
+  },
+  "stadium": {
+    "coinsPerHour": [
+      60,
+      90,
+      130,
+      180,
+      240,
+      310,
+      390,
+      480,
+      580,
+      700
+    ],
+    "upgradeCost": [
+      1500,
+      3500,
+      7000,
+      12000,
+      20000,
+      32000,
+      50000,
+      78000,
+      120000
+    ],
+    "baseCoinsPerHour": 60,
+    "stands": [
+      {
+        "id": "north",
+        "name": "North Stand",
+        "cost": [
+          500,
+          20000,
+          120000,
+          194000,
+          314000,
+          509000,
+          825000
+        ],
+        "coinsPerHour": [
+          30,
+          70,
+          120,
+          10,
+          10,
+          10,
+          10
+        ],
+        "buildMinutes": [
+          0,
+          0,
+          0,
+          30,
+          120,
+          360,
+          720
+        ]
+      },
+      {
+        "id": "south",
+        "name": "South Stand",
+        "cost": [
+          1000,
+          32000,
+          52000,
+          84000,
+          136000,
+          220000,
+          356000
+        ],
+        "coinsPerHour": [
+          40,
+          80,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "buildMinutes": [
+          0,
+          0,
+          0,
+          30,
+          120,
+          360,
+          720
+        ]
+      },
+      {
+        "id": "east",
+        "name": "East Stand",
+        "cost": [
+          2000,
+          50000,
+          81000,
+          131000,
+          212000,
+          343000,
+          556000
+        ],
+        "coinsPerHour": [
+          50,
+          90,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "buildMinutes": [
+          0,
+          0,
+          0,
+          30,
+          120,
+          360,
+          720
+        ]
+      },
+      {
+        "id": "west",
+        "name": "West Stand",
+        "cost": [
+          3500,
+          78000,
+          126000,
+          204000,
+          330000,
+          535000,
+          867000
+        ],
+        "coinsPerHour": [
+          60,
+          100,
+          10,
+          10,
+          10,
+          10,
+          10
+        ],
+        "buildMinutes": [
+          0,
+          0,
+          0,
+          30,
+          120,
+          360,
+          720
+        ]
+      }
+    ],
+    "capHours": 8,
+    "capHoursWithPass": 12,
+    "collectPromptCoins": 100
+  },
+  "grounds": {
+    "buildings": [
+      {
+        "id": "physio",
+        "name": "Physio Room",
+        "blurb": "More arcade energy, and it comes back sooner.",
+        "unlockTier": 1,
+        "levels": [
+          {
+            "cost": 1500,
+            "buildMinutes": 0,
+            "energy": 1,
+            "slots": 0,
+            "trainMinutes": 0,
+            "discount": 0,
+            "warmup": 0,
+            "intakeHours": 0,
+            "youth": [],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          },
+          {
+            "cost": 8000,
+            "buildMinutes": 30,
+            "energy": 1,
+            "regenMinutes": 80,
+            "slots": 0,
+            "trainMinutes": 0,
+            "discount": 0,
+            "warmup": 0,
+            "intakeHours": 0,
+            "youth": [],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          },
+          {
+            "cost": 30000,
+            "buildMinutes": 120,
+            "energy": 2,
+            "regenMinutes": 80,
+            "slots": 0,
+            "trainMinutes": 0,
+            "discount": 0,
+            "warmup": 0,
+            "intakeHours": 0,
+            "youth": [],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          },
+          {
+            "cost": 90000,
+            "buildMinutes": 360,
+            "energy": 2,
+            "regenMinutes": 70,
+            "slots": 0,
+            "trainMinutes": 0,
+            "discount": 0,
+            "warmup": 0,
+            "intakeHours": 0,
+            "youth": [],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          },
+          {
+            "cost": 250000,
+            "buildMinutes": 720,
+            "energy": 3,
+            "regenMinutes": 60,
+            "slots": 0,
+            "trainMinutes": 0,
+            "discount": 0,
+            "warmup": 0,
+            "intakeHours": 0,
+            "youth": [],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          }
+        ]
+      },
+      {
+        "id": "training",
+        "name": "Training Ground",
+        "blurb": "Players train here while you are away, for less than training on the spot.",
+        "unlockTier": 2,
+        "levels": [
+          {
+            "cost": 4000,
+            "buildMinutes": 0,
+            "energy": 0,
+            "slots": 1,
+            "trainMinutes": 60,
+            "discount": 0.25,
+            "warmup": 0,
+            "intakeHours": 0,
+            "youth": [],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          },
+          {
+            "cost": 15000,
+            "buildMinutes": 60,
+            "energy": 0,
+            "slots": 1,
+            "trainMinutes": 45,
+            "discount": 0.3,
+            "warmup": 0,
+            "intakeHours": 0,
+            "youth": [],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          },
+          {
+            "cost": 50000,
+            "buildMinutes": 180,
+            "energy": 0,
+            "slots": 2,
+            "trainMinutes": 45,
+            "discount": 0.35,
+            "warmup": 0,
+            "intakeHours": 0,
+            "youth": [],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          },
+          {
+            "cost": 120000,
+            "buildMinutes": 480,
+            "energy": 0,
+            "slots": 2,
+            "trainMinutes": 30,
+            "discount": 0.4,
+            "warmup": 0,
+            "intakeHours": 0,
+            "youth": [],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          },
+          {
+            "cost": 300000,
+            "buildMinutes": 720,
+            "energy": 0,
+            "slots": 3,
+            "trainMinutes": 30,
+            "discount": 0.5,
+            "warmup": 0,
+            "intakeHours": 0,
+            "youth": [],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          }
+        ]
+      },
+      {
+        "id": "office",
+        "name": "Manager's Office",
+        "blurb": "An assistant warms the side up before every league match, even when you are away.",
+        "unlockTier": 3,
+        "levels": [
+          {
+            "cost": 8000,
+            "buildMinutes": 0,
+            "energy": 0,
+            "slots": 0,
+            "trainMinutes": 0,
+            "discount": 0,
+            "warmup": 0.02,
+            "intakeHours": 0,
+            "youth": [],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          },
+          {
+            "cost": 25000,
+            "buildMinutes": 60,
+            "energy": 0,
+            "slots": 0,
+            "trainMinutes": 0,
+            "discount": 0,
+            "warmup": 0.03,
+            "intakeHours": 0,
+            "youth": [],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          },
+          {
+            "cost": 70000,
+            "buildMinutes": 240,
+            "energy": 0,
+            "slots": 0,
+            "trainMinutes": 0,
+            "discount": 0,
+            "warmup": 0.04,
+            "intakeHours": 0,
+            "youth": [],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          },
+          {
+            "cost": 180000,
+            "buildMinutes": 600,
+            "energy": 0,
+            "slots": 0,
+            "trainMinutes": 0,
+            "discount": 0,
+            "warmup": 0.05,
+            "intakeHours": 0,
+            "youth": [],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          }
+        ]
+      },
+      {
+        "id": "academy",
+        "name": "Youth Academy",
+        "blurb": "A new intake of young players every day or so: pick one to join your squad, free.",
+        "unlockTier": 4,
+        "levels": [
+          {
+            "cost": 6000,
+            "buildMinutes": 0,
+            "energy": 0,
+            "slots": 0,
+            "trainMinutes": 0,
+            "discount": 0,
+            "warmup": 0,
+            "intakeHours": 24,
+            "youth": [
+              "grassroots",
+              "semipro"
+            ],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          },
+          {
+            "cost": 20000,
+            "buildMinutes": 60,
+            "energy": 0,
+            "slots": 0,
+            "trainMinutes": 0,
+            "discount": 0,
+            "warmup": 0,
+            "intakeHours": 20,
+            "youth": [
+              "semipro"
+            ],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          },
+          {
+            "cost": 60000,
+            "buildMinutes": 240,
+            "energy": 0,
+            "slots": 0,
+            "trainMinutes": 0,
+            "discount": 0,
+            "warmup": 0,
+            "intakeHours": 16,
+            "youth": [
+              "semipro",
+              "pro"
+            ],
+            "copyChance": 0,
+            "copyMaxRarity": "pro"
+          },
+          {
+            "cost": 150000,
+            "buildMinutes": 480,
+            "energy": 0,
+            "slots": 0,
+            "trainMinutes": 0,
+            "discount": 0,
+            "warmup": 0,
+            "intakeHours": 12,
+            "youth": [
+              "pro"
+            ],
+            "copyChance": 0.25,
+            "copyMaxRarity": "pro"
+          },
+          {
+            "cost": 350000,
+            "buildMinutes": 720,
+            "energy": 0,
+            "slots": 0,
+            "trainMinutes": 0,
+            "discount": 0,
+            "warmup": 0,
+            "intakeHours": 12,
+            "youth": [
+              "pro"
+            ],
+            "copyChance": 0.5,
+            "copyMaxRarity": "star"
+          }
+        ]
+      }
+    ]
+  },
+  "cabinets": {
+    "tokensPerHour": 24,
+    "trayCapHours": 8,
+    "trayCapHoursWithPass": 12,
+    "trayPromptTokens": 10,
+    "energy": {
+      "max": 6,
+      "maxWithPass": 7,
+      "regenMinutes": 90
+    },
+    "hotBonus": 0.5,
+    "arcadePackTokens": 450,
+    "playMaxTokens": 60,
+    "gemPlayCost": 20,
+    "gemPlayCoins": 300
+  },
+  "minigames": {
+    "endless": false,
+    "minTapGapMs": 120,
+    "clockSlack": 0.85,
+    "kick": {
+      "rounds": 5,
+      "minSpeed": 0.9,
+      "maxSpeed": 1.7,
+      "perfect": 0.04,
+      "good": 0.1,
+      "ok": 0.2,
+      "fastFactor": 1.4,
+      "narrowZone": 0.6,
+      "drift": 0.14,
+      "ramp": 0,
+      "wide": 0.08,
+      "corner": [
+        0.05,
+        0.14
+      ],
+      "yards": [
+        18,
+        24
+      ],
+      "longYards": [
+        27,
+        32
+      ]
+    },
+    "pens": {
+      "rounds": 5,
+      "goalWidth": 100,
+      "goalHeight": 40,
+      "wide": 18,
+      "over": 16,
+      "ballRadius": 4,
+      "aimPoints": 12,
+      "aimLegMinMs": 480,
+      "aimLegMaxMs": 900,
+      "aimMinJump": 30,
+      "keeperMin": 26,
+      "keeperMax": 74,
+      "keeperPoints": 8,
+      "keeperLegMinMs": 450,
+      "keeperLegMaxMs": 1300,
+      "lastPace": 0.75,
+      "spreadEnd": 1,
+      "reachX": 20,
+      "reachY": 28,
+      "reachMid": 14,
+      "cornerWidth": 22,
+      "cornerHeight": 14
+    },
+    "keepy": {
+      "gravity": 110,
+      "ramp": 0.18,
+      "easeKicks": 5,
+      "easeGravity": 0.6,
+      "minPeak": 36,
+      "maxPeak": 56,
+      "reach": 26,
+      "stumbleSteps": 30,
+      "maxKicks": 30,
+      "maxSeconds": 30,
+      "goldenEvery": 10,
+      "width": 75,
+      "ballRadius": 5,
+      "hitRadius": 12,
+      "drift": 22
+    },
+    "keeper": {
+      "shots": 10,
+      "minDelayMs": 600,
+      "maxDelayMs": 1500,
+      "firstWindowMs": 1000,
+      "lastWindowMs": 520,
+      "minReactionMs": 100,
+      "width": 100,
+      "height": 40,
+      "margin": 6,
+      "spotDepth": 46,
+      "maxCurve": 14,
+      "spotRadius": 6,
+      "lineRadius": 3.5,
+      "hitRadius": 14
+    },
+    "dribble": {
+      "lanes": 3,
+      "defenders": 32,
+      "firstAtMs": 900,
+      "firstGapMs": 950,
+      "lastGapMs": 430,
+      "gapJitterMs": 120,
+      "firstFallMs": 1700,
+      "lastFallMs": 950,
+      "tackleFrom": 0.8,
+      "tackleTo": 0.96
+    },
+    "warmup": {
+      "gold": 0.8,
+      "green": 0.45
+    },
+    "difficulty": {
+      "perLeague": 0.08,
+      "max": 0.6
+    }
+  },
+  "league": {
+    "matchIntervalHours": 3,
+    "teams": 6,
+    "promotionPoints": [
+      30,
+      65,
+      80,
+      100,
+      125
+    ],
+    "prestigeGateStep": 20,
+    "winPoints": 3,
+    "drawPoints": 1,
+    "lossPoints": 0,
+    "lossCoins": 250,
+    "winCoins": 600,
+    "drawCoins": 400,
+    "rivalBaseRating": 52,
+    "rivalStep": 9,
+    "rivalSpread": 4,
+    "maxCatchUpMatches": 56,
+    "openingGapsMinutes": [
+      5,
+      8,
+      10,
+      12,
+      15
+    ],
+    "rivalPrestigeStep": 2,
+    "rivalMaxRating": 125,
+    "openingRun": {
+      "maxMatches": 20
+    },
+    "rampGapsMinutes": [
+      15,
+      30,
+      60,
+      120
+    ],
+    "kickoffsPerDay": 2,
+    "firstMatchMinutes": 5,
+    "promotionRewards": [
+      {
+        "kind": "gems",
+        "amount": 50
+      },
+      {
+        "kind": "starPacks",
+        "amount": 1
+      }
+    ],
+    "levels": [
+      {
+        "id": "park",
+        "name": "Park League",
+        "short": "P",
+        "tiers": 3
+      },
+      {
+        "id": "floodlit",
+        "name": "Floodlit League",
+        "short": "F",
+        "tiers": 3
+      },
+      {
+        "id": "stadium",
+        "name": "Stadium League",
+        "short": "S",
+        "tiers": 5
+      },
+      {
+        "id": "grand",
+        "name": "Grand League",
+        "short": "G",
+        "tiers": 1
+      }
+    ],
+    "titleRewards": [
+      {
+        "kind": "gems",
+        "amount": 25
+      },
+      {
+        "kind": "packs",
+        "amount": 1
+      }
+    ]
+  },
+  "friendly": {
+    "winCoins": 150,
+    "drawCoins": 100,
+    "lossCoins": 60,
+    "paidPerDay": 5,
+    "maxPerDay": 5
+  },
+  "prestige": {
+    "coinBonusPerTier": 0.02
+  },
+  "skills": {
+    "unlockStars": 3,
+    "defs": {
+      "shotStopper": {
+        "name": "Shot stopper",
+        "positions": [
+          "GK"
+        ],
+        "values": [
+          0.03,
+          0.05,
+          0.08
+        ],
+        "text": "Rivals expect {v} fewer goals"
+      },
+      "sweeper": {
+        "name": "Sweeper",
+        "positions": [
+          "GK"
+        ],
+        "values": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "text": "Adds {v} of his score to attack"
+      },
+      "wall": {
+        "name": "Wall",
+        "positions": [
+          "DEF"
+        ],
+        "values": [
+          0.02,
+          0.04,
+          0.06
+        ],
+        "text": "Rivals expect {v} fewer goals"
+      },
+      "overlap": {
+        "name": "Overlap",
+        "positions": [
+          "DEF"
+        ],
+        "values": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "text": "Adds {v} of his score to attack"
+      },
+      "playmaker": {
+        "name": "Playmaker",
+        "positions": [
+          "MID"
+        ],
+        "values": [
+          1,
+          1,
+          2
+        ],
+        "text": "+{v} chemistry for the team"
+      },
+      "engine": {
+        "name": "Engine",
+        "positions": [
+          "MID"
+        ],
+        "values": [
+          0.02,
+          0.04,
+          0.06
+        ],
+        "text": "His own score +{v}"
+      },
+      "poacher": {
+        "name": "Poacher",
+        "positions": [
+          "FWD"
+        ],
+        "values": [
+          0.03,
+          0.05,
+          0.08
+        ],
+        "text": "We expect {v} more goals"
+      },
+      "clinical": {
+        "name": "Clinical",
+        "positions": [
+          "FWD"
+        ],
+        "values": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "text": "Big Chances {v} easier"
+      },
+      "captain": {
+        "name": "Captain",
+        "positions": [
+          "any"
+        ],
+        "values": [
+          0.01,
+          0.02,
+          0.03
+        ],
+        "text": "The whole team +{v}"
+      },
+      "bigGame": {
+        "name": "Big game",
+        "positions": [
+          "any"
+        ],
+        "values": [
+          0.03,
+          0.05,
+          0.08
+        ],
+        "text": "The team +{v} in cups and crew games"
+      },
+      "arcadeAce": {
+        "name": "Arcade ace",
+        "positions": [
+          "any"
+        ],
+        "values": [
+          0.1,
+          0.2,
+          0.3
+        ],
+        "text": "Arcade tokens +{v}"
+      },
+      "crowdFavourite": {
+        "name": "Crowd favourite",
+        "positions": [
+          "any"
+        ],
+        "values": [
+          0.05,
+          0.1,
+          0.15
+        ],
+        "text": "Stadium coins +{v}"
+      }
+    },
+    "byPlayer": {
+      "p200": "shotStopper",
+      "p170": "sweeper",
+      "p175": "captain",
+      "p176": "bigGame",
+      "p167": "crowdFavourite",
+      "p199": "wall",
+      "p193": "overlap",
+      "p178": "captain",
+      "p179": "bigGame",
+      "p177": "arcadeAce",
+      "p183": "wall",
+      "p189": "overlap",
+      "p188": "captain",
+      "p197": "playmaker",
+      "p195": "engine",
+      "p166": "captain",
+      "p174": "bigGame",
+      "p169": "crowdFavourite",
+      "p182": "arcadeAce",
+      "p184": "playmaker",
+      "p180": "engine",
+      "p187": "captain",
+      "p196": "poacher",
+      "p191": "clinical",
+      "p194": "bigGame",
+      "p171": "captain",
+      "p172": "arcadeAce",
+      "p186": "poacher",
+      "p173": "clinical",
+      "p181": "bigGame"
+    },
+    "pickWeight": 1
+  },
+  "market": {
+    "transfer": {
+      "pros": 2,
+      "stars": 2,
+      "legendChance": 0.1,
+      "priceMultiple": 10,
+      "buysPerDay": 2,
+      "topBuysPerWeek": 2
+    },
+    "proPack": {
+      "coins": 8000,
+      "perDay": 1
+    }
+  },
+  "cups": {
+    "allComers": {
+      "openTier": 3,
+      "fee": 5000,
+      "wins": 7,
+      "losses": 3,
+      "tiesPerDay": 2,
+      "fieldSpread": 6,
+      "rewards": [
+        [],
+        [
+          {
+            "kind": "coins",
+            "amount": 1500
+          }
+        ],
+        [
+          {
+            "kind": "coins",
+            "amount": 3500
+          }
+        ],
+        [
+          {
+            "kind": "coins",
+            "amount": 6000
+          }
+        ],
+        [
+          {
+            "kind": "coins",
+            "amount": 9000
+          },
+          {
+            "kind": "packs",
+            "amount": 1
+          }
+        ],
+        [
+          {
+            "kind": "coins",
+            "amount": 13000
+          },
+          {
+            "kind": "packs",
+            "amount": 1
+          }
+        ],
+        [
+          {
+            "kind": "coins",
+            "amount": 18000
+          },
+          {
+            "kind": "packs",
+            "amount": 2
+          }
+        ],
+        [
+          {
+            "kind": "coins",
+            "amount": 25000
+          },
+          {
+            "kind": "starPacks",
+            "amount": 1
+          }
+        ]
+      ],
+      "rules": [
+        {
+          "id": "under-85",
+          "name": "Under 85",
+          "text": "Every player rated 85 or less.",
+          "maxRating": 85
+        },
+        {
+          "id": "one-nation",
+          "name": "One nation",
+          "text": "All five from the same nation.",
+          "oneNation": true
+        },
+        {
+          "id": "no-legends",
+          "name": "No Legends",
+          "text": "Anyone but a Legend.",
+          "maxRarity": "star"
+        },
+        {
+          "id": "under-70",
+          "name": "Under 70",
+          "text": "Every player rated 70 or less.",
+          "maxRating": 70
+        },
+        {
+          "id": "album-team",
+          "name": "Album team",
+          "text": "All five from one album team.",
+          "oneTeam": true
+        },
+        {
+          "id": "semipro",
+          "name": "Semi-Pro and below",
+          "text": "Grassroots and Semi-Pro players only.",
+          "maxRarity": "semipro"
+        }
+      ]
+    },
+    "levels": [
+      {
+        "id": "park-shield",
+        "name": "Park Shield",
+        "level": "park",
+        "rounds": 3,
+        "weekly": false,
+        "startAfterDays": 0,
+        "roundCoins": 300,
+        "winner": [
+          {
+            "kind": "starPacks",
+            "amount": 1
+          },
+          {
+            "kind": "coins",
+            "amount": 1500
+          }
+        ]
+      },
+      {
+        "id": "floodlit-trophy",
+        "name": "Floodlit Trophy",
+        "level": "floodlit",
+        "rounds": 4,
+        "weekly": true,
+        "startAfterDays": 1,
+        "roundCoins": 800,
+        "winner": [
+          {
+            "kind": "starPacks",
+            "amount": 1
+          },
+          {
+            "kind": "coins",
+            "amount": 5000
+          }
+        ]
+      },
+      {
+        "id": "stadium-cup",
+        "name": "Stadium Cup",
+        "level": "stadium",
+        "rounds": 5,
+        "weekly": true,
+        "startAfterDays": 1,
+        "roundCoins": 1500,
+        "winner": [
+          {
+            "kind": "starPacks",
+            "amount": 1
+          },
+          {
+            "kind": "coins",
+            "amount": 12000
+          }
+        ]
+      },
+      {
+        "id": "grand-cup",
+        "name": "Grand Cup",
+        "level": "grand",
+        "rounds": 6,
+        "weekly": true,
+        "startAfterDays": 1,
+        "roundCoins": 2500,
+        "winner": [
+          {
+            "kind": "starPacks",
+            "amount": 2
+          },
+          {
+            "kind": "coins",
+            "amount": 25000
+          }
+        ]
+      }
+    ],
+    "firstOffset": -12,
+    "roundStep": 1.5,
+    "xp": {
+      "tie": 10,
+      "win": 10
+    },
+    "real": {
+      "within": 5,
+      "choices": 3
+    },
+    "shootout": {
+      "penalties": 5,
+      "saves": 5,
+      "perPoint": 0.03,
+      "minChance": 0.2
+    }
+  },
+  "quests": {
+    "guidedSteps": 6,
+    "steps": [
+      {
+        "id": "open-pack",
+        "kind": "packsOpened",
+        "target": 1,
+        "rewards": [
+          {
+            "kind": "coins",
+            "amount": 300
+          }
+        ],
+        "label": "Open a pack from your shelf",
+        "to": "/packs"
+      },
+      {
+        "id": "sign",
+        "kind": "squad",
+        "target": 6,
+        "rewards": [
+          {
+            "kind": "packs",
+            "amount": 1
+          }
+        ],
+        "label": "Sign a player to your squad",
+        "to": "/packs"
+      },
+      {
+        "id": "first-match",
+        "kind": "matches",
+        "target": 1,
+        "rewards": [
+          {
+            "kind": "coins",
+            "amount": 500
+          }
+        ],
+        "label": "Kick off your first league match",
+        "to": "/club"
+      },
+      {
+        "id": "arcade",
+        "kind": "playCabinets",
+        "target": 1,
+        "rewards": [
+          {
+            "kind": "energy",
+            "amount": 2
+          }
+        ],
+        "label": "Play an arcade game",
+        "to": "/arcade"
+      },
+      {
+        "id": "calendar",
+        "kind": "calendar",
+        "target": 1,
+        "rewards": [
+          {
+            "kind": "gems",
+            "amount": 20
+          }
+        ],
+        "label": "Claim your daily reward",
+        "to": "/goals"
+      },
+      {
+        "id": "first-stand",
+        "kind": "standLevels",
+        "target": 1,
+        "rewards": [
+          {
+            "kind": "coins",
+            "amount": 1000
+          }
+        ],
+        "label": "Build up a stand",
+        "to": "/stadium"
+      },
+      {
+        "id": "matches-3",
+        "kind": "matches",
+        "target": 3,
+        "rewards": [
+          {
+            "kind": "packs",
+            "amount": 1
+          }
+        ],
+        "label": "Play 3 league matches",
+        "to": "/club"
+      },
+      {
+        "id": "packs-5",
+        "kind": "packsOpened",
+        "target": 5,
+        "rewards": [
+          {
+            "kind": "coins",
+            "amount": 1500
+          }
+        ],
+        "label": "Open 5 packs",
+        "to": "/packs"
+      },
+      {
+        "id": "chance",
+        "kind": "playChances",
+        "target": 1,
+        "rewards": [
+          {
+            "kind": "gems",
+            "amount": 10
+          }
+        ],
+        "label": "Take a Big Chance",
+        "to": "/club"
+      },
+      {
+        "id": "collect",
+        "kind": "collectStadium",
+        "target": 1,
+        "rewards": [
+          {
+            "kind": "packs",
+            "amount": 1
+          }
+        ],
+        "label": "Collect your stadium's coins",
+        "to": "/stadium"
+      },
+      {
+        "id": "train",
+        "kind": "trainPlayers",
+        "target": 1,
+        "rewards": [
+          {
+            "kind": "coins",
+            "amount": 1000
+          }
+        ],
+        "label": "Train a player",
+        "to": "/squad"
+      },
+      {
+        "id": "merge",
+        "kind": "merges",
+        "target": 1,
+        "rewards": [
+          {
+            "kind": "packs",
+            "amount": 2
+          }
+        ],
+        "label": "Merge spare copies into a new star",
+        "to": "/squad"
+      },
+      {
+        "id": "stands-3",
+        "kind": "standLevels",
+        "target": 3,
+        "rewards": [
+          {
+            "kind": "coins",
+            "amount": 2000
+          }
+        ],
+        "label": "Build 3 stand levels",
+        "to": "/stadium"
+      },
+      {
+        "id": "challenge",
+        "kind": "playChallenge",
+        "target": 1,
+        "rewards": [
+          {
+            "kind": "energy",
+            "amount": 2
+          }
+        ],
+        "label": "Play today's challenge",
+        "to": "/club"
+      },
+      {
+        "id": "cup-tie",
+        "kind": "cupTies",
+        "target": 1,
+        "rewards": [
+          {
+            "kind": "gems",
+            "amount": 20
+          }
+        ],
+        "label": "Play a cup tie",
+        "to": "/league"
+      },
+      {
+        "id": "matches-8",
+        "kind": "matches",
+        "target": 8,
+        "rewards": [
+          {
+            "kind": "starPacks",
+            "amount": 1
+          }
+        ],
+        "label": "Play 8 league matches",
+        "to": "/club"
+      },
+      {
+        "id": "wins-5",
+        "kind": "winMatches",
+        "target": 5,
+        "rewards": [
+          {
+            "kind": "coins",
+            "amount": 2500
+          }
+        ],
+        "label": "Win 5 league matches",
+        "to": "/club"
+      },
+      {
+        "id": "promoted",
+        "kind": "tier",
+        "target": 2,
+        "rewards": [
+          {
+            "kind": "signing",
+            "amount": 1
+          }
+        ],
+        "label": "Win promotion",
+        "to": "/league"
+      },
+      {
+        "id": "arcade-5",
+        "kind": "playCabinets",
+        "target": 5,
+        "rewards": [
+          {
+            "kind": "tokens",
+            "amount": 30
+          }
+        ],
+        "label": "Play 5 arcade games",
+        "to": "/arcade"
+      },
+      {
+        "id": "stands-5",
+        "kind": "standLevels",
+        "target": 5,
+        "rewards": [
+          {
+            "kind": "coins",
+            "amount": 4000
+          }
+        ],
+        "label": "Build 5 stand levels",
+        "to": "/stadium"
+      },
+      {
+        "id": "squad-15",
+        "kind": "squad",
+        "target": 15,
+        "rewards": [
+          {
+            "kind": "packs",
+            "amount": 2
+          }
+        ],
+        "label": "Grow your squad to 15 players",
+        "to": "/packs"
+      },
+      {
+        "id": "medal",
+        "kind": "earnMedals",
+        "target": 1,
+        "rewards": [
+          {
+            "kind": "gems",
+            "amount": 15
+          }
+        ],
+        "label": "Earn an arcade medal",
+        "to": "/arcade"
+      },
+      {
+        "id": "cup-ties-3",
+        "kind": "cupTies",
+        "target": 3,
+        "rewards": [
+          {
+            "kind": "starPacks",
+            "amount": 1
+          }
+        ],
+        "label": "Play 3 cup ties",
+        "to": "/league"
+      },
+      {
+        "id": "matches-20",
+        "kind": "matches",
+        "target": 20,
+        "rewards": [
+          {
+            "kind": "coins",
+            "amount": 5000
+          }
+        ],
+        "label": "Play 20 league matches",
+        "to": "/club"
+      },
+      {
+        "id": "train-5",
+        "kind": "trainPlayers",
+        "target": 5,
+        "rewards": [
+          {
+            "kind": "energy",
+            "amount": 3
+          }
+        ],
+        "label": "Train players 5 times",
+        "to": "/squad"
+      },
+      {
+        "id": "promoted-2",
+        "kind": "tier",
+        "target": 3,
+        "rewards": [
+          {
+            "kind": "gems",
+            "amount": 50
+          }
+        ],
+        "label": "Reach Park League 1",
+        "to": "/league"
+      },
+      {
+        "id": "stands-8",
+        "kind": "standLevels",
+        "target": 8,
+        "rewards": [
+          {
+            "kind": "starPacks",
+            "amount": 1
+          }
+        ],
+        "label": "Build 8 stand levels",
+        "to": "/stadium"
+      },
+      {
+        "id": "floodlit",
+        "kind": "tier",
+        "target": 4,
+        "rewards": [
+          {
+            "kind": "signing",
+            "amount": 1
+          }
+        ],
+        "label": "Reach the Floodlit League",
+        "to": "/league"
+      }
+    ]
+  },
+  "chemistry": {
+    "nationPips": [
+      0,
+      1,
+      2
+    ],
+    "teamPips": 1,
+    "maxPips": 3,
+    "bonusPerPip": 0.006
+  },
+  "crews": {
+    "unlockTier": 3,
+    "minClubHours": 24,
+    "maxMembers": 20,
+    "maxOfficers": 2,
+    "minMembers": 3,
+    "nameMin": 3,
+    "nameMax": 20,
+    "mottoMax": 60,
+    "maxRequests": 20,
+    "shouts": [
+      {
+        "id": "hello",
+        "text": "Hello, crew!"
+      },
+      {
+        "id": "welcome",
+        "text": "Welcome to the crew!"
+      },
+      {
+        "id": "luck",
+        "text": "Good luck tonight!"
+      },
+      {
+        "id": "lineup",
+        "text": "Check your line-up before kick-off."
+      },
+      {
+        "id": "arcade",
+        "text": "Arcade day: play your go!"
+      },
+      {
+        "id": "super",
+        "text": "Train up for the Super Computer!"
+      },
+      {
+        "id": "played",
+        "text": "Well played, everyone!"
+      },
+      {
+        "id": "unlucky",
+        "text": "Unlucky. Next week!"
+      },
+      {
+        "id": "thanks",
+        "text": "Thanks, crew!"
+      }
+    ],
+    "wallSize": 30,
+    "shoutGapMinutes": 5,
+    "goStartSeconds": 60,
+    "clock": {
+      "standardOffsetMinutes": 0,
+      "summerOffsetMinutes": 60,
+      "summerTime": "eu"
+    },
+    "clash": {
+      "duelWeekdays": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "revealHour": 18,
+      "kickoffHour": 20,
+      "arcadeWeekdays": [
+        2,
+        5
+      ],
+      "arcadeBest": 10,
+      "arcadePoints": 0.5,
+      "fullTimeWeekday": 6,
+      "fullTimeHour": 20,
+      "winPoints": 3,
+      "drawPoints": 1,
+      "walkoverGoals": 3
+    },
+    "pairing": {
+      "closeMembers": 3,
+      "closeRating": 4,
+      "widestMembers": 6,
+      "widestRating": 10,
+      "ratingStep": 2,
+      "ghostCrews": true,
+      "houseCrews": true,
+      "houseSpread": 5,
+      "houseArcadeLow": 40,
+      "houseArcadeHigh": 85
+    },
+    "super": {
+      "weekday": 5,
+      "hour": 19,
+      "lockWeekday": 4,
+      "firstRating": 96,
+      "ratingStep": 4,
+      "firstEntry": 90,
+      "entryStep": 5,
+      "firstTarget": 280,
+      "targetGrowth": 0.15,
+      "arcadePoints": 30,
+      "extraAttempts": 1,
+      "settleMinutes": 10,
+      "styles": [
+        {
+          "id": "wall",
+          "label": "Plays Wall: deep, and every goal past it is worth more",
+          "formation": "3-1",
+          "goalPoints": 14,
+          "winPoints": 40,
+          "cabinet": "keeper"
+        },
+        {
+          "id": "blitz",
+          "label": "Plays Blitz: all out attack, so wins are worth more",
+          "formation": "1-1-2",
+          "goalPoints": 8,
+          "winPoints": 70,
+          "cabinet": "kick"
+        },
+        {
+          "id": "diamond",
+          "label": "Plays Diamond: balanced, nothing given away",
+          "formation": "1-2-1",
+          "goalPoints": 10,
+          "winPoints": 50,
+          "cabinet": "pens"
+        },
+        {
+          "id": "box",
+          "label": "Plays Box: two up, two back, and it never tires",
+          "formation": "2-2",
+          "goalPoints": 10,
+          "winPoints": 50,
+          "cabinet": "dribble"
+        }
+      ]
+    },
+    "chests": {
+      "clashWin": [
+        {
+          "kind": "coins",
+          "amount": 3000
+        },
+        {
+          "kind": "gems",
+          "amount": 25
+        },
+        {
+          "kind": "packs",
+          "amount": 1
+        }
+      ],
+      "clashDraw": [
+        {
+          "kind": "coins",
+          "amount": 2000
+        },
+        {
+          "kind": "gems",
+          "amount": 15
+        }
+      ],
+      "clashLoss": [
+        {
+          "kind": "coins",
+          "amount": 1200
+        },
+        {
+          "kind": "gems",
+          "amount": 10
+        }
+      ],
+      "perDuelWin": [
+        {
+          "kind": "coins",
+          "amount": 150
+        }
+      ],
+      "houseShare": 0.8,
+      "superBeaten": [
+        {
+          "kind": "coins",
+          "amount": 2500
+        },
+        {
+          "kind": "gems",
+          "amount": 20
+        },
+        {
+          "kind": "starPacks",
+          "amount": 1
+        }
+      ],
+      "superGrowth": 0.15
+    },
+    "treasury": {
+      "giveMin": 1000,
+      "levels": [
+        {
+          "coins": 250000,
+          "chestBonus": 0.25
+        },
+        {
+          "coins": 1000000,
+          "chestBonus": 0.5
+        },
+        {
+          "coins": 3000000,
+          "chestBonus": 1
+        }
+      ]
+    }
+  },
+  "mastery": {
+    "shares": {
+      "kick": [
+        0.4,
+        0.65,
+        0.85
+      ],
+      "keepy": [
+        0.3,
+        0.55,
+        0.8
+      ],
+      "pens": [
+        0.4,
+        0.6,
+        0.8
+      ],
+      "keeper": [
+        0.5,
+        0.7,
+        0.9
+      ],
+      "dribble": [
+        0.3,
+        0.55,
+        0.8
+      ]
+    },
+    "rewards": {
+      "bronze": {
+        "kind": "coins",
+        "amount": 500
+      },
+      "silver": {
+        "kind": "tokens",
+        "amount": 80
+      },
+      "gold": {
+        "kind": "gems",
+        "amount": 15
+      }
+    }
+  },
+  "challenge": {
+    "endless": {
+      "kickRounds": 80,
+      "kickRamp": 0.07,
+      "pensRounds": 80,
+      "pensLastPace": 0.2,
+      "pensRampRounds": 24,
+      "pensSpreadEnd": 0.4,
+      "keeperShots": 80,
+      "keeperLastWindowMs": 110,
+      "keepySeconds": 300,
+      "dribbleDefenders": 400,
+      "dribbleLastGapMs": 120,
+      "dribbleLastFallMs": 240
+    },
+    "tokens": 25,
+    "targets": {
+      "kick": [
+        12,
+        30,
+        60
+      ],
+      "keepy": [
+        15,
+        30,
+        50
+      ],
+      "pens": [
+        4,
+        10,
+        20
+      ],
+      "keeper": [
+        5,
+        12,
+        20
+      ],
+      "dribble": [
+        15,
+        35,
+        60
+      ]
+    },
+    "rewards": {
+      "bronze": {
+        "kind": "coins",
+        "amount": 400
+      },
+      "silver": {
+        "kind": "tokens",
+        "amount": 60
+      },
+      "gold": {
+        "kind": "gems",
+        "amount": 10
+      }
+    },
+    "ceiling": {
+      "kick": 300,
+      "keepy": 250,
+      "pens": 110,
+      "keeper": 70,
+      "dribble": 260
+    },
+    "regularity": 0.03,
+    "regularityMinTaps": 8,
+    "lateSeconds": 60,
+    "bestDays": 5,
+    "weekly": [
+      {
+        "id": "top3",
+        "label": "Top 3",
+        "top": 3,
+        "rewards": [
+          {
+            "kind": "starPacks",
+            "amount": 1
+          }
+        ],
+        "badge": "challenge-podium"
+      },
+      {
+        "id": "top10",
+        "label": "Top 10%",
+        "share": 0.1,
+        "rewards": [
+          {
+            "kind": "starPacks",
+            "amount": 1
+          },
+          {
+            "kind": "gems",
+            "amount": 30
+          }
+        ]
+      },
+      {
+        "id": "tophalf",
+        "label": "Top half",
+        "share": 0.5,
+        "rewards": [
+          {
+            "kind": "gems",
+            "amount": 20
+          },
+          {
+            "kind": "packs",
+            "amount": 1
+          }
+        ]
+      },
+      {
+        "id": "played",
+        "label": "Played 3 days",
+        "days": 3,
+        "rewards": [
+          {
+            "kind": "packs",
+            "amount": 1
+          }
+        ]
+      }
+    ]
+  },
+  "moments": {
+    "bank": 5,
+    "liveWindowMinutes": 5,
+    "decideSeconds": 10,
+    "freeKickPoints": 2,
+    "dribbleDefenders": 4,
+    "liveOpenMinutes": 30
+  },
+  "comeback": {
+    "streakSaveDays": 2,
+    "streakSaveGems": 30,
+    "afterDays": 3,
+    "rewards": [
+      {
+        "kind": "starPacks",
+        "amount": 1
+      },
+      {
+        "kind": "coins",
+        "amount": 500
+      }
+    ]
+  },
+  "ads": {
+    "afterMatches": 1,
+    "stadiumWindowMinutes": 10,
+    "chanceWindowMinutes": 30,
+    "perDay": {
+      "stadium": 3,
+      "arcade": 3,
+      "chance": 2,
+      "pack": 2,
+      "streak": 1
+    }
+  },
+  "match": {
+    "baseXg": 2.4,
+    "doublingGap": 20,
+    "maxXg": 8,
+    "minutes": 40,
+    "report": {
+      "maxMoments": 6,
+      "minChances": 4,
+      "incidents": 2
+    },
+    "warmupGold": 0.1,
+    "warmupGreen": 0.05,
+    "warmupMiss": 0.02
+  },
+  "formations": {
+    "edges": [
+      {
+        "formation": "3-1",
+        "over": "1-1-2",
+        "points": 5
+      },
+      {
+        "formation": "1-2-1",
+        "over": "3-1",
+        "points": 5
+      },
+      {
+        "formation": "1-1-2",
+        "over": "1-2-1",
+        "points": 5
+      },
+      {
+        "formation": "1-2-1",
+        "over": "2-2",
+        "points": 2
+      },
+      {
+        "formation": "2-1-1",
+        "over": "1-1-2",
+        "points": 2
+      },
+      {
+        "formation": "2-2",
+        "over": "2-1-1",
+        "points": 2
+      },
+      {
+        "formation": "2-2",
+        "over": "3-1",
+        "points": 1
+      },
+      {
+        "formation": "2-1-1",
+        "over": "1-2-1",
+        "points": 1
+      },
+      {
+        "formation": "1-1-2",
+        "over": "2-2",
+        "points": 1
+      },
+      {
+        "formation": "3-1",
+        "over": "2-1-1",
+        "points": 1
+      }
+    ]
+  },
+  "cards": {
+    "catalogueCounts": {
+      "grassroots": 60,
+      "semipro": 60,
+      "pro": 45,
+      "star": 25,
+      "legend": 10
+    },
+    "retired": [
+      "p062",
+      "p064",
+      "p070",
+      "p078",
+      "p091",
+      "p094",
+      "p100",
+      "p105",
+      "p108",
+      "p115",
+      "p121",
+      "p145",
+      "p153",
+      "p154",
+      "p159",
+      "p168",
+      "p185",
+      "p190",
+      "p192",
+      "p198"
+    ],
+    "ratingBands": {
+      "grassroots": [
+        44,
+        52
+      ],
+      "semipro": [
+        55,
+        63
+      ],
+      "pro": [
+        65,
+        73
+      ],
+      "star": [
+        76,
+        84
+      ],
+      "legend": [
+        86,
+        94
+      ]
+    },
+    "sellValue": {
+      "grassroots": 50,
+      "semipro": 150,
+      "pro": 600,
+      "star": 3000,
+      "legend": 20000
+    },
+    "trainingCap": {
+      "grassroots": 3,
+      "semipro": 4,
+      "pro": 5,
+      "star": 6,
+      "legend": 8
+    },
+    "trainingCost": {
+      "grassroots": 100,
+      "semipro": 250,
+      "pro": 600,
+      "star": 1500,
+      "legend": 4000
+    },
+    "trainingTokens": {
+      "grassroots": 10,
+      "semipro": 25,
+      "pro": 60,
+      "star": 150,
+      "legend": 400
+    },
+    "mergeCopies": 3,
+    "mergeBonus": 6,
+    "maxStars": 5,
+    "benchSize": 40
+  },
+  "packs": {
+    "oddsByLeague": [
+      [
+        70,
+        24,
+        5,
+        0.9,
+        0.1
+      ],
+      [
+        58.75,
+        26.75,
+        10.75,
+        3.175,
+        0.575
+      ],
+      [
+        48.919,
+        30.381,
+        16.5,
+        3.6,
+        0.6
+      ],
+      [
+        38.684,
+        34.416,
+        22.25,
+        4,
+        0.65
+      ],
+      [
+        27.833,
+        38.967,
+        28,
+        4.5,
+        0.7
+      ],
+      [
+        27.55,
+        38.57,
+        28,
+        5.05,
+        0.83
+      ],
+      [
+        27.267,
+        38.173,
+        28,
+        5.6,
+        0.96
+      ],
+      [
+        26.983,
+        37.777,
+        28,
+        6.15,
+        1.09
+      ],
+      [
+        26.7,
+        37.38,
+        28,
+        6.7,
+        1.22
+      ],
+      [
+        26.417,
+        36.983,
+        28,
+        7.25,
+        1.35
+      ],
+      [
+        26.133,
+        36.587,
+        28,
+        7.8,
+        1.48
+      ],
+      [
+        25.85,
+        36.19,
+        28,
+        8.35,
+        1.61
+      ],
+      [
+        25.567,
+        35.793,
+        28,
+        8.9,
+        1.74
+      ],
+      [
+        25.283,
+        35.397,
+        28,
+        9.45,
+        1.87
+      ],
+      [
+        25,
+        35,
+        28,
+        10,
+        2
+      ]
+    ],
+    "pityPlayers": 40
+  },
+  "onboarding": {
+    "starterPositions": [
+      "FWD",
+      "FWD",
+      "DEF",
+      "DEF",
+      "GK"
+    ],
+    "starterPros": 1,
+    "starterShelfPacks": 3,
+    "debutChanceMinute": 35,
+    "accountBonus": [
+      {
+        "kind": "gems",
+        "amount": 100
+      },
+      {
+        "kind": "starPacks",
+        "amount": 1
+      }
+    ]
+  },
+  "daily": {
+    "gems": 15,
+    "gemsWithPass": 35,
+    "dayStartOffsetMinutes": 0,
+    "goalsPerDay": 3,
+    "goals": [
+      {
+        "id": "rip",
+        "kind": "openPacks",
+        "target": 3,
+        "reward": {
+          "kind": "coins",
+          "amount": 600
+        },
+        "label": "Open {n} packs"
+      },
+      {
+        "id": "win",
+        "kind": "winMatches",
+        "target": 1,
+        "reward": {
+          "kind": "gems",
+          "amount": 10
+        },
+        "label": "Win {n} match"
+      },
+      {
+        "id": "arcade",
+        "kind": "playCabinets",
+        "target": 2,
+        "reward": {
+          "kind": "tokens",
+          "amount": 60
+        },
+        "label": "Play {n} arcade games"
+      },
+      {
+        "id": "train",
+        "kind": "trainPlayers",
+        "target": 1,
+        "reward": {
+          "kind": "coins",
+          "amount": 400
+        },
+        "label": "Train {n} player"
+      },
+      {
+        "id": "sign",
+        "kind": "signPlayers",
+        "target": 3,
+        "reward": {
+          "kind": "coins",
+          "amount": 500
+        },
+        "label": "Sign {n} players"
+      },
+      {
+        "id": "stadium",
+        "kind": "collectStadium",
+        "target": 1,
+        "reward": {
+          "kind": "coins",
+          "amount": 300
+        },
+        "label": "Collect the stadium coins"
+      },
+      {
+        "id": "chance",
+        "kind": "playChances",
+        "target": 1,
+        "reward": {
+          "kind": "coins",
+          "amount": 400
+        },
+        "label": "Take {n} Big Chance or live moment"
+      },
+      {
+        "id": "challenge",
+        "kind": "playChallenge",
+        "target": 1,
+        "reward": {
+          "kind": "tokens",
+          "amount": 60
+        },
+        "label": "Play the daily challenge"
+      },
+      {
+        "id": "medal",
+        "kind": "earnMedals",
+        "target": 1,
+        "reward": {
+          "kind": "gems",
+          "amount": 10
+        },
+        "label": "Earn {n} arcade medal"
+      }
+    ],
+    "freePackCount": 1
+  },
+  "calendar": {
+    "rewards": [
+      {
+        "kind": "coins",
+        "amount": 500
+      },
+      {
+        "kind": "gems",
+        "amount": 10
+      },
+      {
+        "kind": "packs",
+        "amount": 1
+      },
+      {
+        "kind": "coins",
+        "amount": 1500
+      },
+      {
+        "kind": "tokens",
+        "amount": 100
+      },
+      {
+        "kind": "gems",
+        "amount": 25
+      },
+      {
+        "kind": "starPacks",
+        "amount": 3
+      }
+    ]
+  },
+  "pass": {
+    "seasonDays": 28,
+    "duplicateGems": 500,
+    "xpPerTier": 100,
+    "xp": {
+      "match": 2,
+      "win": 1,
+      "pack": 2,
+      "cabinet": 3,
+      "goal": 20,
+      "challenge": 10,
+      "medal": 5
+    },
+    "free": [
+      {
+        "kind": "gems",
+        "amount": 5
+      },
+      {
+        "kind": "coins",
+        "amount": 440
+      },
+      {
+        "kind": "gems",
+        "amount": 5
+      },
+      {
+        "kind": "tokens",
+        "amount": 60
+      },
+      {
+        "kind": "gems",
+        "amount": 5
+      },
+      {
+        "kind": "packs",
+        "amount": 1
+      },
+      {
+        "kind": "gems",
+        "amount": 5
+      },
+      {
+        "kind": "coins",
+        "amount": 560
+      },
+      {
+        "kind": "gems",
+        "amount": 5
+      },
+      {
+        "kind": "tokens",
+        "amount": 60
+      },
+      {
+        "kind": "gems",
+        "amount": 5
+      },
+      {
+        "kind": "packs",
+        "amount": 1
+      },
+      {
+        "kind": "gems",
+        "amount": 5
+      },
+      {
+        "kind": "coins",
+        "amount": 680
+      },
+      null,
+      {
+        "kind": "tokens",
+        "amount": 60
+      },
+      {
+        "kind": "gems",
+        "amount": 5
+      },
+      {
+        "kind": "packs",
+        "amount": 1
+      },
+      {
+        "kind": "gems",
+        "amount": 5
+      },
+      {
+        "kind": "coins",
+        "amount": 800
+      },
+      {
+        "kind": "gems",
+        "amount": 5
+      },
+      {
+        "kind": "tokens",
+        "amount": 60
+      },
+      {
+        "kind": "gems",
+        "amount": 5
+      },
+      {
+        "kind": "packs",
+        "amount": 1
+      },
+      {
+        "kind": "gems",
+        "amount": 5
+      },
+      {
+        "kind": "coins",
+        "amount": 920
+      },
+      {
+        "kind": "gems",
+        "amount": 5
+      },
+      {
+        "kind": "tokens",
+        "amount": 60
+      },
+      {
+        "kind": "gems",
+        "amount": 5
+      },
+      {
+        "kind": "starPacks",
+        "amount": 1
+      }
+    ],
+    "premium": [
+      {
+        "kind": "gems",
+        "amount": 25
+      },
+      {
+        "kind": "coins",
+        "amount": 1080
+      },
+      {
+        "kind": "gems",
+        "amount": 25
+      },
+      {
+        "kind": "coins",
+        "amount": 1160
+      },
+      {
+        "kind": "gems",
+        "amount": 25
+      },
+      {
+        "kind": "coins",
+        "amount": 1240
+      },
+      {
+        "kind": "gems",
+        "amount": 25
+      },
+      {
+        "kind": "coins",
+        "amount": 1320
+      },
+      {
+        "kind": "gems",
+        "amount": 25
+      },
+      {
+        "kind": "kit",
+        "amount": 1,
+        "id": "season-gold"
+      },
+      {
+        "kind": "gems",
+        "amount": 25
+      },
+      {
+        "kind": "coins",
+        "amount": 1480
+      },
+      {
+        "kind": "gems",
+        "amount": 25
+      },
+      {
+        "kind": "coins",
+        "amount": 1560
+      },
+      {
+        "kind": "signing",
+        "amount": 1
+      },
+      {
+        "kind": "coins",
+        "amount": 1640
+      },
+      {
+        "kind": "gems",
+        "amount": 25
+      },
+      {
+        "kind": "coins",
+        "amount": 1720
+      },
+      {
+        "kind": "gems",
+        "amount": 25
+      },
+      {
+        "kind": "kit",
+        "amount": 1,
+        "id": "season-night"
+      },
+      {
+        "kind": "gems",
+        "amount": 25
+      },
+      {
+        "kind": "coins",
+        "amount": 1880
+      },
+      {
+        "kind": "gems",
+        "amount": 25
+      },
+      {
+        "kind": "coins",
+        "amount": 1960
+      },
+      {
+        "kind": "gems",
+        "amount": 25
+      },
+      {
+        "kind": "coins",
+        "amount": 2040
+      },
+      {
+        "kind": "gems",
+        "amount": 25
+      },
+      {
+        "kind": "coins",
+        "amount": 2120
+      },
+      {
+        "kind": "gems",
+        "amount": 25
+      },
+      {
+        "kind": "signing",
+        "amount": 1
+      }
+    ]
+  },
+  "shop": {
+    "products": [
+      {
+        "id": "pp_starter",
+        "kind": "starter",
+        "title": "Starter offer",
+        "price": "£1.99",
+        "rewards": [
+          {
+            "kind": "signing",
+            "amount": 1
+          },
+          {
+            "kind": "gems",
+            "amount": 300
+          },
+          {
+            "kind": "coins",
+            "amount": 5000
+          }
+        ]
+      },
+      {
+        "id": "pp_league_pass",
+        "kind": "pass",
+        "title": "League Pass",
+        "price": "£3.99",
+        "rewards": []
+      },
+      {
+        "id": "pp_chairman_licence",
+        "kind": "licence",
+        "title": "Chairman's Licence",
+        "price": "£2.99",
+        "rewards": []
+      },
+      {
+        "id": "pp_gems_80",
+        "kind": "gems",
+        "title": "Handful of gems",
+        "price": "£0.99",
+        "rewards": [
+          {
+            "kind": "gems",
+            "amount": 80
+          }
+        ]
+      },
+      {
+        "id": "pp_gems_500",
+        "kind": "gems",
+        "title": "Bag of gems",
+        "price": "£4.99",
+        "rewards": [
+          {
+            "kind": "gems",
+            "amount": 550
+          }
+        ],
+        "tag": "popular"
+      },
+      {
+        "id": "pp_gems_1100",
+        "kind": "gems",
+        "title": "Crate of gems",
+        "price": "£9.99",
+        "rewards": [
+          {
+            "kind": "gems",
+            "amount": 1200
+          }
+        ]
+      },
+      {
+        "id": "pp_gems_2400",
+        "kind": "gems",
+        "title": "Vault of gems",
+        "price": "£19.99",
+        "rewards": [
+          {
+            "kind": "gems",
+            "amount": 2800
+          }
+        ],
+        "tag": "best"
+      }
+    ],
+    "starterHours": 72,
+    "gems": {
+      "energyRefill": 50,
+      "benchSlots": 50,
+      "warmupRetry": 10,
+      "identityChange": 50,
+      "kickoffNow": 20
+    },
+    "benchSlotsEach": 5,
+    "benchSlotsMaxBuys": 3,
+    "licenceBenchSlots": 5
+  },
+  "cosmetics": {
+    "kits": [
+      {
+        "id": "season-gold",
+        "name": "Season gold",
+        "primary": "#d4a017",
+        "secondary": "#10122a",
+        "gems": null
+      },
+      {
+        "id": "season-night",
+        "name": "Night shift",
+        "primary": "#2b2d6e",
+        "secondary": "#5ec8ff",
+        "gems": null
+      },
+      {
+        "id": "claret",
+        "name": "Claret and sky",
+        "primary": "#7a1f3d",
+        "secondary": "#8fd3ff",
+        "gems": 150
+      },
+      {
+        "id": "tangerine",
+        "name": "Tangerine and black",
+        "primary": "#ff7a1a",
+        "secondary": "#141414",
+        "gems": 150
+      },
+      {
+        "id": "mint",
+        "name": "Mint and white",
+        "primary": "#6fe3b4",
+        "secondary": "#f4f4f4",
+        "gems": 200
+      },
+      {
+        "id": "royal",
+        "name": "Royal purple",
+        "primary": "#5a2d91",
+        "secondary": "#ffd23f",
+        "gems": 250
+      },
+      {
+        "id": "ice",
+        "name": "Ice white",
+        "primary": "#eef6ff",
+        "secondary": "#3f7fd6",
+        "gems": 300
+      }
+    ],
+    "coinLooks": [
+      {
+        "id": "pitch-checks",
+        "kind": "pitch",
+        "name": "Chequered pitch",
+        "coins": 25000,
+        "colours": [
+          "#3fa34d",
+          "#348f41"
+        ]
+      },
+      {
+        "id": "pitch-wide",
+        "kind": "pitch",
+        "name": "Wide stripes",
+        "coins": 25000,
+        "colours": [
+          "#46ad55",
+          "#2f8a3d"
+        ]
+      },
+      {
+        "id": "pitch-winter",
+        "kind": "pitch",
+        "name": "Winter pitch",
+        "coins": 60000,
+        "colours": [
+          "#7cbf86",
+          "#5fa86b"
+        ]
+      },
+      {
+        "id": "banner-club",
+        "kind": "banner",
+        "name": "Club colours banner",
+        "coins": 15000,
+        "colours": []
+      },
+      {
+        "id": "banner-gold",
+        "kind": "banner",
+        "name": "Gold banner",
+        "coins": 40000,
+        "colours": [
+          "#ffd23f",
+          "#c78a00"
+        ]
+      },
+      {
+        "id": "frame-silver",
+        "kind": "frame",
+        "name": "Silver crest frame",
+        "coins": 50000,
+        "colours": [
+          "#b8c2d6"
+        ]
+      },
+      {
+        "id": "frame-gold",
+        "kind": "frame",
+        "name": "Gold crest frame",
+        "coins": 150000,
+        "colours": [
+          "#ffd23f"
+        ]
+      },
+      {
+        "id": "frame-holo",
+        "kind": "frame",
+        "name": "Holo crest frame",
+        "coins": 400000,
+        "colours": [
+          "#5ec8ff",
+          "#b07cff"
+        ]
+      }
+    ]
+  },
+  "album": {
+    "setSize": 6,
+    "bonusPerSet": 0.01,
+    "reward": {
+      "kind": "packs",
+      "amount": 1
+    }
+  }
+}

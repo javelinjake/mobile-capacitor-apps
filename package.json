@@ -1,0 +1,47 @@
+{
+  "name": "lewis-react-mobile-platform",
+  "private": true,
+  "license": "UNLICENSED",
+  "type": "module",
+  "packageManager": "pnpm@9.15.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "turbo run dev",
+    "build": "turbo run build",
+    "build:native": "turbo run build:native",
+    "lint": "turbo run lint",
+    "ts": "turbo run ts",
+    "test": "turbo run test",
+    "test:unit": "turbo run test:unit",
+    "test:e2e": "turbo run test:e2e",
+    "test:e2e:smoke": "turbo run test:e2e:smoke",
+    "lighthouse": "node tooling/ci/lighthouse-local.mjs",
+    "architecture:check": "turbo run architecture:check",
+    "review": "turbo run lint ts test:unit architecture:check",
+    "review:push": "turbo run lint ts test:unit architecture:check build",
+    "create:app": "tsx tooling/create-app/create-app.ts",
+    "docs:index": "tsx tooling/docs/docs-index.ts",
+    "provision:api": "tsx tooling/provision/provision.ts",
+    "cap:sync": "turbo run cap:sync",
+    "test:native-tooling": "node --import tsx --test tooling/native/lib/*.spec.ts",
+    "db:up": "docker compose -f tooling/cms/docker-compose.yaml up -d --wait",
+    "db:down": "docker compose -f tooling/cms/docker-compose.yaml down",
+    "db:dev": "tsx tooling/cms/dev-db.ts",
+    "test:tooling": "node --import tsx --test \"tooling/*/lib/*.spec.ts\" \"tooling/*/*.spec.ts\""
+  },
+  "devDependencies": {
+    "@changesets/cli": "^3.1.0",
+    "embedded-postgres": "18.6.0-beta.19",
+    "tsx": "catalog:",
+    "turbo": "^2.5.4"
+  },
+  "pnpm": {
+    "overrides": {
+      "@capacitor/cli@5>tar": "7.5.22",
+      "dompurify": "^3.4.17",
+      "cross-spawn@>=7.0.0 <7.1.0": "^7.1.2"
+    }
+  }
+}

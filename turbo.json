@@ -1,0 +1,110 @@
+{
+  "$schema": "https://turborepo.com/schema.json",
+  "tasks": {
+    "dev": {
+      "cache": false,
+      "persistent": true
+    },
+    "build": {
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*"
+      ],
+      "outputs": [
+        "dist/**"
+      ],
+      "env": [
+        "APP_ENV",
+        "BUILD_NUMBER",
+        "VITE_*"
+      ],
+      "passThroughEnv": [
+        "SENTRY_AUTH_TOKEN",
+        "SENTRY_ORG",
+        "SENTRY_PROJECT"
+      ]
+    },
+    "build:native": {
+      "dependsOn": [
+        "^build"
+      ],
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        ".env*"
+      ],
+      "outputs": [
+        "dist/**"
+      ],
+      "env": [
+        "APP_ENV",
+        "BUILD_NUMBER",
+        "VITE_*"
+      ],
+      "passThroughEnv": [
+        "SENTRY_AUTH_TOKEN",
+        "SENTRY_ORG",
+        "SENTRY_PROJECT"
+      ]
+    },
+    "lint": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "ts": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "test": {
+      "dependsOn": [
+        "^build"
+      ]
+    },
+    "test:unit": {
+      "dependsOn": [
+        "^build"
+      ],
+      "outputs": [
+        "test-results/**"
+      ]
+    },
+    "test:e2e": {
+      "dependsOn": [
+        "build"
+      ],
+      "cache": false
+    },
+    "test:e2e:smoke": {
+      "dependsOn": [
+        "^build"
+      ],
+      "cache": false
+    },
+    "architecture:check": {
+      "cache": false
+    },
+    "cap:sync": {
+      "dependsOn": [
+        "build:native"
+      ],
+      "cache": false
+    },
+    "native:assets": {
+      "cache": false
+    },
+    "brand:build": {
+      "cache": false
+    },
+    "native:configure": {
+      "cache": false
+    }
+  },
+  "globalPassThroughEnv": [
+    "VERCEL_*",
+    "CI"
+  ]
+}

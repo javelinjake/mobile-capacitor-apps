@@ -1,0 +1,41 @@
+{
+  "offers": [
+    {
+      "id": "pack_football",
+      "title": "Football pack",
+      "subtitle": "Yours to keep",
+      "priceLabel": "£2.99",
+      "packs": [
+        "football"
+      ],
+      "storeProductIds": {
+        "stripe": "",
+        "ios": "pack_football",
+        "android": "pack_football"
+      },
+      "includes": [
+        "Football quiz: 40 questions",
+        "Played by the whole room"
+      ]
+    },
+    {
+      "id": "pass_christmas_2026",
+      "title": "Christmas Pass",
+      "subtitle": "Every pack until 15 January",
+      "priceLabel": "£4.99",
+      "packs": "all",
+      "storeProductIds": {
+        "stripe": "",
+        "ios": "pass_christmas_2026",
+        "android": "pass_christmas_2026"
+      },
+      "start": "2026-11-01",
+      "expires": "2027-01-15",
+      "includes": [
+        "Football quiz",
+        "Christmas quiz",
+        "Every pack we add before 15 January"
+      ]
+    }
+  ]
+}

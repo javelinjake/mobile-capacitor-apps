@@ -1,0 +1,132 @@
+/*
+ * Entrance and ambient motion for @ld/ui. Every animation reads its start delay from `--ld-delay` (set by Reveal,
+ * Stagger and Banner), and every one switches off under the operating system's reduced-motion setting or the
+ * `reduce-effects` class that `useReducedEffects` puts on <html>. Switched off, an element shows in its final state.
+ */
+@keyframes ld-fade-in {
+  from { opacity: 0; transform: translateY(4px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes ld-slide {
+  from { transform: translateX(-105%); }
+  to { transform: none; }
+}
+
+@keyframes ld-rise {
+  from { opacity: 0; transform: translateY(16px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes ld-pop {
+  0% { opacity: 0; transform: scale(0.3); }
+  70% { opacity: 1; transform: scale(1.12); }
+  100% { opacity: 1; transform: scale(1); }
+}
+
+@keyframes ld-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.25; }
+}
+
+/* One beat of a countdown: the number lands big and settles. */
+@keyframes ld-tick {
+  0% { transform: scale(1.18); }
+  100% { transform: scale(1); }
+}
+
+@keyframes ld-marquee {
+  from { transform: translateX(0); }
+  to { transform: translateX(-50%); }
+}
+
+.ld-fade-in {
+  animation: ld-fade-in 180ms ease-out;
+  animation-delay: var(--ld-delay, 0ms);
+  animation-fill-mode: both;
+}
+
+.ld-slide {
+  animation: ld-slide 450ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  animation-delay: var(--ld-delay, 0ms);
+}
+
+.ld-rise {
+  animation: ld-rise 400ms ease-out both;
+  animation-delay: var(--ld-delay, 0ms);
+}
+
+.ld-pop {
+  animation: ld-pop 450ms ease-out both;
+  animation-delay: var(--ld-delay, 0ms);
+}
+
+/* A live dot: blinks for as long as it is on screen. */
+.ld-pulse {
+  animation: ld-pulse 1s linear infinite;
+  animation-delay: var(--ld-delay, 0ms);
+}
+
+.ld-tick {
+  animation: ld-tick 260ms cubic-bezier(0.2, 0.9, 0.2, 1) both;
+  transform-origin: right bottom;
+}
+
+/*
+ * Press feel, switched on for a whole app by the `ld-press` class on <html> or the app root: a pressed button sinks
+ * a little and darkens, so a tap feels like a press. Instant, so it never delays the tap; the release eases back.
+ * Under reduced motion only the darkening stays.
+ */
+.ld-press :is(.btn, [data-press]):not(:disabled, [aria-disabled="true"]) {
+  transition: transform 160ms ease-out, filter 160ms ease-out;
+}
+
+.ld-press :is(.btn, [data-press]):not(:disabled, [aria-disabled="true"]):active {
+  transform: translateY(2px) scale(0.97);
+  filter: brightness(0.85);
+  transition-duration: 0ms;
+}
+
+/* Two copies of the content side by side; moving by half the width loops without a seam. */
+.ld-marquee {
+  animation: ld-marquee var(--ld-marquee-duration, 20s) linear infinite;
+  animation-delay: var(--ld-delay, 0ms);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ld-fade-in,
+  .ld-slide,
+  .ld-rise,
+  .ld-pop,
+  .ld-pulse,
+  .ld-tick,
+  .ld-marquee {
+    animation: none;
+  }
+
+  .ld-press :is(.btn, [data-press]):active {
+    transform: none;
+  }
+
+  /* A stopped ticker scrolls by hand instead, and shows its text once. */
+  .ld-ticker-viewport { overflow-x: auto; }
+  .ld-marquee-copy { display: none; }
+}
+
+.reduce-effects .ld-fade-in,
+.reduce-effects .ld-slide,
+.reduce-effects .ld-rise,
+.reduce-effects .ld-pop,
+.reduce-effects .ld-pulse,
+.reduce-effects .ld-tick,
+.reduce-effects .ld-marquee {
+  animation: none;
+}
+
+.reduce-effects.ld-press :is(.btn, [data-press]):active,
+.reduce-effects .ld-press :is(.btn, [data-press]):active {
+  transform: none;
+}
+
+.reduce-effects .ld-ticker-viewport { overflow-x: auto; }
+.reduce-effects .ld-marquee-copy { display: none; }

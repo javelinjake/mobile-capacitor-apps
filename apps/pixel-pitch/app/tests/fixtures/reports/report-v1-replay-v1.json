@@ -1,0 +1,4065 @@
+{
+  "league": {
+    "report": {
+      "version": 1,
+      "id": "league:12",
+      "revision": 1,
+      "competition": "league",
+      "playedAt": 1797422400000,
+      "ours": {
+        "name": "Harbour Town",
+        "crest": 1,
+        "kit": {
+          "primary": "#1b66ef",
+          "secondary": "#f2fbff"
+        },
+        "formation": "2-2",
+        "players": [
+          {
+            "slot": 0,
+            "role": "FWD",
+            "name": "Emilio Castellan",
+            "playerId": null,
+            "shirt": 2,
+            "rating": null,
+            "sprite": {
+              "skin": 2,
+              "hairStyle": 1,
+              "hairColour": 5
+            }
+          },
+          {
+            "slot": 1,
+            "role": "FWD",
+            "name": "Jasper Wrenfield",
+            "playerId": null,
+            "shirt": 3,
+            "rating": null,
+            "sprite": {
+              "skin": 2,
+              "hairStyle": 3,
+              "hairColour": 5
+            }
+          },
+          {
+            "slot": 2,
+            "role": "DEF",
+            "name": "Fenn Dunmere",
+            "playerId": null,
+            "shirt": 4,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 6,
+              "hairColour": 0
+            }
+          },
+          {
+            "slot": 3,
+            "role": "DEF",
+            "name": "Benito Solano",
+            "playerId": null,
+            "shirt": 5,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 6,
+              "hairColour": 0
+            }
+          },
+          {
+            "slot": 4,
+            "role": "GK",
+            "name": "Ivar Halvane",
+            "playerId": null,
+            "shirt": 1,
+            "rating": null,
+            "sprite": {
+              "skin": 1,
+              "hairStyle": 3,
+              "hairColour": 1
+            }
+          }
+        ],
+        "rating": null,
+        "att": null,
+        "def": null
+      },
+      "theirs": {
+        "name": "Emberland",
+        "crest": 5,
+        "kit": {
+          "primary": "#f33a50",
+          "secondary": "#24284a"
+        },
+        "formation": "1-2-1",
+        "players": [
+          {
+            "slot": 0,
+            "role": "FWD",
+            "name": "Garrick Cinderfield",
+            "playerId": null,
+            "shirt": 2,
+            "rating": null,
+            "sprite": {
+              "skin": 2,
+              "hairStyle": 4,
+              "hairColour": 4
+            }
+          },
+          {
+            "slot": 1,
+            "role": "MID",
+            "name": "Dorian Rushworth",
+            "playerId": null,
+            "shirt": 3,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 2,
+              "hairColour": 2
+            }
+          },
+          {
+            "slot": 2,
+            "role": "MID",
+            "name": "Cael Cinderfield",
+            "playerId": null,
+            "shirt": 4,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 0,
+              "hairColour": 3
+            }
+          },
+          {
+            "slot": 3,
+            "role": "DEF",
+            "name": "Emrys Kilbrae",
+            "playerId": null,
+            "shirt": 5,
+            "rating": null,
+            "sprite": {
+              "skin": 1,
+              "hairStyle": 5,
+              "hairColour": 1
+            }
+          },
+          {
+            "slot": 4,
+            "role": "GK",
+            "name": "Nico Solano",
+            "playerId": null,
+            "shirt": 1,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 3,
+              "hairColour": 5
+            }
+          }
+        ],
+        "rating": 70,
+        "att": 70,
+        "def": 70
+      },
+      "score": [
+        2,
+        2
+      ],
+      "result": "draw",
+      "decidedBy": null,
+      "shootout": null,
+      "advanced": null,
+      "rewards": {
+        "coins": 0,
+        "points": 0,
+        "promotedTo": null
+      },
+      "odds": null,
+      "expected": null,
+      "warmupBonus": 0,
+      "seed": "-16647:1797422400000",
+      "events": [
+        {
+          "minute": 7,
+          "side": "against",
+          "kind": "save",
+          "slot": 0
+        },
+        {
+          "minute": 25,
+          "side": "for",
+          "kind": "goal",
+          "slot": 0
+        },
+        {
+          "minute": 28,
+          "side": "against",
+          "kind": "goal",
+          "slot": 2
+        },
+        {
+          "minute": 31,
+          "side": "against",
+          "kind": "save",
+          "slot": 2
+        },
+        {
+          "minute": 36,
+          "side": "for",
+          "kind": "goal",
+          "slot": 0
+        },
+        {
+          "minute": 38,
+          "side": "against",
+          "kind": "goal",
+          "slot": 2
+        }
+      ],
+      "moments": [
+        {
+          "id": "kickoff:0",
+          "minute": 0,
+          "kind": "kickoff",
+          "side": null,
+          "setup": "Harbour Town v Emberland: two halves of 20 minutes and no room to hide.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "incident:4",
+          "minute": 4,
+          "kind": "incident",
+          "side": "against",
+          "setup": "Both sides trade possession in the middle with no real chances. The intensity is high.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "against:7:0:save",
+          "minute": 7,
+          "kind": "save",
+          "side": "against",
+          "setup": "Garrick Cinderfield nips in behind the defence.",
+          "outcome": "Ivar Halvane gets there first and gathers at Garrick Cinderfield's feet.",
+          "score": [
+            0,
+            0
+          ],
+          "play": {
+            "family": "smother",
+            "setup": 2,
+            "outcome": 2
+          },
+          "cast": {
+            "p": 0,
+            "q": 1,
+            "d": 1,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "smother",
+            "variation": "C",
+            "finish": "save",
+            "attacking": "against",
+            "mirrored": false,
+            "cast": {
+              "p": 0,
+              "q": 1,
+              "d": 1,
+              "gk": 4
+            },
+            "seed": "-16647:1797422400000:against:7:0:save",
+            "params": {
+              "pace": 0.421,
+              "aim": 0.219,
+              "height": -0.538,
+              "angle": 0.055
+            }
+          }
+        },
+        {
+          "id": "halftime:20",
+          "minute": 20,
+          "kind": "halftime",
+          "side": null,
+          "setup": "Half-time, and it is goalless. Plenty of effort, not much end product.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "incident:22",
+          "minute": 22,
+          "kind": "incident",
+          "side": "for",
+          "setup": "Ivar Halvane rolls it out quickly and Harbour Town are away on the counter, but it comes to nothing.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "for:25:0:goal",
+          "minute": 25,
+          "kind": "goal",
+          "side": "for",
+          "setup": "Harbour Town have a corner, and Jasper Wrenfield plays it back to Emilio Castellan on the edge.",
+          "outcome": "That's in! The ball ricochets through the crowd, and Emilio Castellan bundles it over the line. Harbour Town take the lead. (1–0)",
+          "score": [
+            1,
+            0
+          ],
+          "play": {
+            "family": "corner",
+            "setup": 2,
+            "outcome": 2
+          },
+          "cast": {
+            "p": 0,
+            "q": 1,
+            "d": 3,
+            "gk": 4
+          },
+          "goalText": "That's in! The ball ricochets through the crowd, and Emilio Castellan bundles it over the line.",
+          "replay": {
+            "version": 1,
+            "family": "corner",
+            "variation": "C",
+            "finish": "goal",
+            "attacking": "for",
+            "mirrored": true,
+            "cast": {
+              "p": 0,
+              "q": 1,
+              "d": 3,
+              "gk": 4
+            },
+            "seed": "-16647:1797422400000:for:25:0:goal",
+            "params": {
+              "pace": -0.541,
+              "aim": -0.633,
+              "height": -0.734,
+              "angle": 0.556
+            }
+          }
+        },
+        {
+          "id": "against:28:2:goal",
+          "minute": 28,
+          "kind": "goal",
+          "side": "against",
+          "setup": "A corner for Emberland, with Emrys Kilbrae swinging it in.",
+          "outcome": "Emberland have it. Cael Cinderfield lashes it into the bottom corner from the edge of the area. That levels it at 1–1. (1–1)",
+          "score": [
+            1,
+            1
+          ],
+          "play": {
+            "family": "corner",
+            "setup": 1,
+            "outcome": 0
+          },
+          "cast": {
+            "p": 2,
+            "q": 3,
+            "d": 2,
+            "gk": 4
+          },
+          "goalText": "Emberland have it. Cael Cinderfield lashes it into the bottom corner from the edge of the area.",
+          "replay": {
+            "version": 1,
+            "family": "corner",
+            "variation": "B",
+            "finish": "goal",
+            "attacking": "against",
+            "mirrored": true,
+            "cast": {
+              "p": 2,
+              "q": 3,
+              "d": 2,
+              "gk": 4
+            },
+            "seed": "-16647:1797422400000:against:28:2:goal",
+            "params": {
+              "pace": -0.634,
+              "aim": 0.309,
+              "height": -0.04,
+              "angle": 0.281
+            }
+          }
+        },
+        {
+          "id": "against:31:2:save",
+          "minute": 31,
+          "kind": "save",
+          "side": "against",
+          "setup": "Cael Cinderfield shoots from close range.",
+          "outcome": "Ivar Halvane gets down twice in two seconds to keep it out.",
+          "score": [
+            1,
+            1
+          ],
+          "play": {
+            "family": "double",
+            "setup": 1,
+            "outcome": 1
+          },
+          "cast": {
+            "p": 2,
+            "q": 1,
+            "d": 1,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "double",
+            "variation": "C",
+            "finish": "save",
+            "attacking": "against",
+            "mirrored": true,
+            "cast": {
+              "p": 2,
+              "q": 1,
+              "d": 1,
+              "gk": 4
+            },
+            "seed": "-16647:1797422400000:against:31:2:save",
+            "params": {
+              "pace": -0.285,
+              "aim": -0.227,
+              "height": -0.23,
+              "angle": -0.526
+            }
+          }
+        },
+        {
+          "id": "for:36:0:goal",
+          "minute": 36,
+          "kind": "goal",
+          "side": "for",
+          "setup": "The ball drops invitingly at the edge of the area.",
+          "outcome": "Goal! Emilio Castellan hits it first time. Into the roof of the net. Harbour Town take the lead. (2–1)",
+          "score": [
+            2,
+            1
+          ],
+          "play": {
+            "family": "volley",
+            "setup": 1,
+            "outcome": 2
+          },
+          "cast": {
+            "p": 0,
+            "q": 1,
+            "d": 1,
+            "gk": 4
+          },
+          "goalText": "Goal! Emilio Castellan hits it first time. Into the roof of the net.",
+          "replay": {
+            "version": 1,
+            "family": "volley",
+            "variation": "B",
+            "finish": "goal",
+            "attacking": "for",
+            "mirrored": false,
+            "cast": {
+              "p": 0,
+              "q": 1,
+              "d": 1,
+              "gk": 4
+            },
+            "seed": "-16647:1797422400000:for:36:0:goal",
+            "params": {
+              "pace": 0.891,
+              "aim": -0.652,
+              "height": -0.61,
+              "angle": -0.542
+            }
+          }
+        },
+        {
+          "id": "against:38:2:goal",
+          "minute": 38,
+          "kind": "goal",
+          "side": "against",
+          "setup": "Dorian Rushworth whips a dangerous ball across the area.",
+          "outcome": "They've scored. Benito Solano tries to clear it and puts it into their own net! An own goal. That levels it at 2–2. (2–2)",
+          "score": [
+            2,
+            2
+          ],
+          "play": {
+            "family": "ownGoal",
+            "setup": 0,
+            "outcome": 0
+          },
+          "cast": {
+            "p": 2,
+            "q": 1,
+            "d": 3,
+            "gk": 4
+          },
+          "goalText": "They've scored. Benito Solano tries to clear it and puts it into their own net! An own goal.",
+          "replay": {
+            "version": 1,
+            "family": "ownGoal",
+            "variation": "A",
+            "finish": "goal",
+            "attacking": "against",
+            "mirrored": true,
+            "cast": {
+              "p": 2,
+              "q": 1,
+              "d": 3,
+              "gk": 4
+            },
+            "seed": "-16647:1797422400000:against:38:2:goal",
+            "params": {
+              "pace": -0.163,
+              "aim": -0.866,
+              "height": -0.789,
+              "angle": 0.776
+            }
+          }
+        },
+        {
+          "id": "fulltime:40",
+          "minute": 40,
+          "kind": "fulltime",
+          "side": null,
+          "setup": "The whistle goes. 2–2, a fair result in the end.",
+          "outcome": null,
+          "score": [
+            2,
+            2
+          ],
+          "replay": null
+        }
+      ]
+    },
+    "favourite": false
+  },
+  "league-pinned": {
+    "report": {
+      "version": 1,
+      "id": "league:4",
+      "revision": 1,
+      "competition": "league",
+      "playedAt": 1797422400000,
+      "ours": {
+        "name": "Harbour Town",
+        "crest": 1,
+        "kit": {
+          "primary": "#1b66ef",
+          "secondary": "#f2fbff"
+        },
+        "formation": "2-2",
+        "players": [
+          {
+            "slot": 0,
+            "role": "FWD",
+            "name": "Jasper Bracken",
+            "playerId": null,
+            "shirt": 2,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 2,
+              "hairColour": 3
+            }
+          },
+          {
+            "slot": 1,
+            "role": "FWD",
+            "name": "Orrin Peatley",
+            "playerId": null,
+            "shirt": 3,
+            "rating": null,
+            "sprite": {
+              "skin": 1,
+              "hairStyle": 7,
+              "hairColour": 1
+            }
+          },
+          {
+            "slot": 2,
+            "role": "DEF",
+            "name": "Linus Heathcote",
+            "playerId": null,
+            "shirt": 4,
+            "rating": null,
+            "sprite": {
+              "skin": 0,
+              "hairStyle": 5,
+              "hairColour": 4
+            }
+          },
+          {
+            "slot": 3,
+            "role": "DEF",
+            "name": "Gaspar Valdora",
+            "playerId": null,
+            "shirt": 5,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 4,
+              "hairColour": 4
+            }
+          },
+          {
+            "slot": 4,
+            "role": "GK",
+            "name": "Lorcan Ashgrove",
+            "playerId": null,
+            "shirt": 1,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 1,
+              "hairColour": 0
+            }
+          }
+        ],
+        "rating": null,
+        "att": null,
+        "def": null
+      },
+      "theirs": {
+        "name": "Emberland",
+        "crest": 5,
+        "kit": {
+          "primary": "#f33a50",
+          "secondary": "#24284a"
+        },
+        "formation": "1-2-1",
+        "players": [
+          {
+            "slot": 0,
+            "role": "FWD",
+            "name": "Garrick Cinderfield",
+            "playerId": null,
+            "shirt": 2,
+            "rating": null,
+            "sprite": {
+              "skin": 2,
+              "hairStyle": 4,
+              "hairColour": 4
+            }
+          },
+          {
+            "slot": 1,
+            "role": "MID",
+            "name": "Dorian Rushworth",
+            "playerId": null,
+            "shirt": 3,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 2,
+              "hairColour": 2
+            }
+          },
+          {
+            "slot": 2,
+            "role": "MID",
+            "name": "Cael Cinderfield",
+            "playerId": null,
+            "shirt": 4,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 0,
+              "hairColour": 3
+            }
+          },
+          {
+            "slot": 3,
+            "role": "DEF",
+            "name": "Emrys Kilbrae",
+            "playerId": null,
+            "shirt": 5,
+            "rating": null,
+            "sprite": {
+              "skin": 1,
+              "hairStyle": 5,
+              "hairColour": 1
+            }
+          },
+          {
+            "slot": 4,
+            "role": "GK",
+            "name": "Nico Solano",
+            "playerId": null,
+            "shirt": 1,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 3,
+              "hairColour": 5
+            }
+          }
+        ],
+        "rating": 70,
+        "att": 70,
+        "def": 70
+      },
+      "score": [
+        1,
+        1
+      ],
+      "result": "draw",
+      "decidedBy": null,
+      "shootout": null,
+      "advanced": null,
+      "rewards": {
+        "coins": 0,
+        "points": 0,
+        "promotedTo": null
+      },
+      "odds": null,
+      "expected": null,
+      "warmupBonus": 0,
+      "seed": "-589400:1797422400000",
+      "events": [
+        {
+          "minute": 10,
+          "side": "against",
+          "kind": "save",
+          "slot": 3
+        },
+        {
+          "minute": 16,
+          "side": "against",
+          "kind": "save",
+          "slot": 0
+        },
+        {
+          "minute": 18,
+          "side": "against",
+          "kind": "goal",
+          "slot": 2
+        },
+        {
+          "minute": 20,
+          "side": "for",
+          "kind": "miss",
+          "slot": 0
+        },
+        {
+          "minute": 37,
+          "side": "against",
+          "kind": "save",
+          "slot": 2
+        },
+        {
+          "minute": 39,
+          "side": "for",
+          "kind": "goal",
+          "slot": 0
+        }
+      ],
+      "moments": [
+        {
+          "id": "kickoff:0",
+          "minute": 0,
+          "kind": "kickoff",
+          "side": null,
+          "setup": "We are underway! Harbour Town against Emberland, five a side.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "against:10:3:save",
+          "minute": 10,
+          "kind": "save",
+          "side": "against",
+          "setup": "Emrys Kilbrae is clean through on goal.",
+          "outcome": "Lorcan Ashgrove rushes out and smothers it at the feet of Emrys Kilbrae.",
+          "score": [
+            0,
+            0
+          ],
+          "play": {
+            "family": "smother",
+            "setup": 0,
+            "outcome": 0
+          },
+          "cast": {
+            "p": 3,
+            "q": 1,
+            "d": 2,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "smother",
+            "variation": "C",
+            "finish": "save",
+            "attacking": "against",
+            "mirrored": true,
+            "cast": {
+              "p": 3,
+              "q": 1,
+              "d": 2,
+              "gk": 4
+            },
+            "seed": "-589400:1797422400000:against:10:3:save",
+            "params": {
+              "pace": 0.881,
+              "aim": 0.523,
+              "height": 0.619,
+              "angle": -0.333
+            }
+          }
+        },
+        {
+          "id": "against:16:0:save",
+          "minute": 16,
+          "kind": "save",
+          "side": "against",
+          "setup": "Cael Cinderfield lays it off for Garrick Cinderfield in space.",
+          "outcome": "Lorcan Ashgrove spreads themselves big and blocks it with the body.",
+          "score": [
+            0,
+            0
+          ],
+          "play": {
+            "family": "smother",
+            "setup": 1,
+            "outcome": 1
+          },
+          "cast": {
+            "p": 0,
+            "q": 2,
+            "d": 1,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "smother",
+            "variation": "A",
+            "finish": "save",
+            "attacking": "against",
+            "mirrored": true,
+            "cast": {
+              "p": 0,
+              "q": 2,
+              "d": 1,
+              "gk": 4
+            },
+            "seed": "-589400:1797422400000:against:16:0:save",
+            "params": {
+              "pace": -0.464,
+              "aim": 0.381,
+              "height": -0.113,
+              "angle": -0.677
+            }
+          }
+        },
+        {
+          "id": "against:18:2:goal",
+          "minute": 18,
+          "kind": "goal",
+          "side": "against",
+          "setup": "A foul by Orrin Peatley. Cael Cinderfield stands over the ball.",
+          "outcome": "Ouch. Conceded. Cael Cinderfield takes it quickly and catches Lorcan Ashgrove out at the near post. Emberland take the lead. (0–1)",
+          "score": [
+            0,
+            1
+          ],
+          "play": {
+            "family": "freeKick",
+            "setup": 2,
+            "outcome": 1
+          },
+          "cast": {
+            "p": 2,
+            "q": 0,
+            "d": 1,
+            "gk": 4
+          },
+          "goalText": "Ouch. Conceded. Cael Cinderfield takes it quickly and catches Lorcan Ashgrove out at the near post.",
+          "replay": {
+            "version": 1,
+            "family": "freeKick",
+            "variation": "B",
+            "finish": "goal",
+            "attacking": "against",
+            "mirrored": true,
+            "cast": {
+              "p": 2,
+              "q": 0,
+              "d": 1,
+              "gk": 4
+            },
+            "seed": "-589400:1797422400000:against:18:2:goal",
+            "params": {
+              "pace": 0.815,
+              "aim": 0.427,
+              "height": 0.262,
+              "angle": 0.561
+            }
+          }
+        },
+        {
+          "id": "for:20:0:miss",
+          "minute": 20,
+          "kind": "miss",
+          "side": "for",
+          "setup": "Jasper Bracken takes the ball past the onrushing Nico Solano.",
+          "outcome": "Jasper Bracken takes it past the keeper but puts it into the side netting.",
+          "score": [
+            0,
+            1
+          ],
+          "play": {
+            "family": "rounded",
+            "setup": 1,
+            "outcome": 1
+          },
+          "cast": {
+            "p": 0,
+            "q": 2,
+            "d": 0,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "rounded",
+            "variation": "B",
+            "finish": "miss",
+            "attacking": "for",
+            "mirrored": false,
+            "cast": {
+              "p": 0,
+              "q": 2,
+              "d": 0,
+              "gk": 4
+            },
+            "seed": "-589400:1797422400000:for:20:0:miss",
+            "params": {
+              "pace": -0.247,
+              "aim": 0.951,
+              "height": 0.023,
+              "angle": 0.79
+            }
+          }
+        },
+        {
+          "id": "halftime:20",
+          "minute": 20,
+          "kind": "halftime",
+          "side": null,
+          "setup": "Break in play. Harbour Town are behind, 0–1, and have 20 minutes to turn it around.",
+          "outcome": null,
+          "score": [
+            0,
+            1
+          ],
+          "replay": null
+        },
+        {
+          "id": "incident:30",
+          "minute": 30,
+          "kind": "incident",
+          "side": "against",
+          "setup": "Emberland make a tactical switch, with Emrys Kilbrae pushing up to join Garrick Cinderfield in attack.",
+          "outcome": null,
+          "score": [
+            0,
+            1
+          ],
+          "replay": null
+        },
+        {
+          "id": "incident:34",
+          "minute": 34,
+          "kind": "incident",
+          "side": "against",
+          "setup": "The ball runs out for a kick-in. Emberland take it short.",
+          "outcome": null,
+          "score": [
+            0,
+            1
+          ],
+          "replay": null
+        },
+        {
+          "id": "against:37:2:save",
+          "minute": 37,
+          "kind": "save",
+          "side": "against",
+          "setup": "Cael Cinderfield nips in behind the defence.",
+          "outcome": "Lorcan Ashgrove gets there first and gathers at Cael Cinderfield's feet.",
+          "score": [
+            0,
+            1
+          ],
+          "play": {
+            "family": "smother",
+            "setup": 2,
+            "outcome": 2
+          },
+          "cast": {
+            "p": 2,
+            "q": 0,
+            "d": 3,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "smother",
+            "variation": "B",
+            "finish": "save",
+            "attacking": "against",
+            "mirrored": false,
+            "cast": {
+              "p": 2,
+              "q": 0,
+              "d": 3,
+              "gk": 4
+            },
+            "seed": "-589400:1797422400000:against:37:2:save",
+            "params": {
+              "pace": -0.374,
+              "aim": -0.458,
+              "height": 0.87,
+              "angle": -0.495
+            }
+          }
+        },
+        {
+          "id": "for:39:0:goal",
+          "minute": 39,
+          "kind": "goal",
+          "side": "for",
+          "setup": "Jasper Bracken takes it off Cael Cinderfield and drives forward.",
+          "outcome": "Goal! Jasper Bracken goes past Cael Cinderfield, then Nico Solano, and rolls it into the empty net. That levels it at 1–1. (1–1)",
+          "score": [
+            1,
+            1
+          ],
+          "play": {
+            "family": "solo",
+            "setup": 1,
+            "outcome": 0
+          },
+          "cast": {
+            "p": 0,
+            "q": 1,
+            "d": 2,
+            "gk": 4
+          },
+          "goalText": "Goal! Jasper Bracken goes past Cael Cinderfield, then Nico Solano, and rolls it into the empty net.",
+          "replay": {
+            "version": 1,
+            "family": "solo",
+            "variation": "C",
+            "finish": "goal",
+            "attacking": "for",
+            "mirrored": false,
+            "cast": {
+              "p": 0,
+              "q": 1,
+              "d": 2,
+              "gk": 4
+            },
+            "seed": "-589400:1797422400000:for:39:0:goal",
+            "params": {
+              "pace": -0.332,
+              "aim": 0.664,
+              "height": 0.46,
+              "angle": 0.195
+            }
+          }
+        },
+        {
+          "id": "fulltime:40",
+          "minute": 40,
+          "kind": "fulltime",
+          "side": null,
+          "setup": "Full time. It finishes 1–1, and the points are shared.",
+          "outcome": null,
+          "score": [
+            1,
+            1
+          ],
+          "replay": null
+        }
+      ]
+    },
+    "favourite": true
+  },
+  "league-revised": {
+    "report": {
+      "version": 1,
+      "id": "league:12",
+      "revision": 2,
+      "competition": "league",
+      "playedAt": 1797422400000,
+      "ours": {
+        "name": "Harbour Town",
+        "crest": 1,
+        "kit": {
+          "primary": "#1b66ef",
+          "secondary": "#f2fbff"
+        },
+        "formation": "2-2",
+        "players": [
+          {
+            "slot": 0,
+            "role": "FWD",
+            "name": "Emilio Castellan",
+            "playerId": null,
+            "shirt": 2,
+            "rating": null,
+            "sprite": {
+              "skin": 2,
+              "hairStyle": 1,
+              "hairColour": 5
+            }
+          },
+          {
+            "slot": 1,
+            "role": "FWD",
+            "name": "Jasper Wrenfield",
+            "playerId": null,
+            "shirt": 3,
+            "rating": null,
+            "sprite": {
+              "skin": 2,
+              "hairStyle": 3,
+              "hairColour": 5
+            }
+          },
+          {
+            "slot": 2,
+            "role": "DEF",
+            "name": "Fenn Dunmere",
+            "playerId": null,
+            "shirt": 4,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 6,
+              "hairColour": 0
+            }
+          },
+          {
+            "slot": 3,
+            "role": "DEF",
+            "name": "Benito Solano",
+            "playerId": null,
+            "shirt": 5,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 6,
+              "hairColour": 0
+            }
+          },
+          {
+            "slot": 4,
+            "role": "GK",
+            "name": "Ivar Halvane",
+            "playerId": null,
+            "shirt": 1,
+            "rating": null,
+            "sprite": {
+              "skin": 1,
+              "hairStyle": 3,
+              "hairColour": 1
+            }
+          }
+        ],
+        "rating": null,
+        "att": null,
+        "def": null
+      },
+      "theirs": {
+        "name": "Emberland",
+        "crest": 5,
+        "kit": {
+          "primary": "#f33a50",
+          "secondary": "#24284a"
+        },
+        "formation": "1-2-1",
+        "players": [
+          {
+            "slot": 0,
+            "role": "FWD",
+            "name": "Garrick Cinderfield",
+            "playerId": null,
+            "shirt": 2,
+            "rating": null,
+            "sprite": {
+              "skin": 2,
+              "hairStyle": 4,
+              "hairColour": 4
+            }
+          },
+          {
+            "slot": 1,
+            "role": "MID",
+            "name": "Dorian Rushworth",
+            "playerId": null,
+            "shirt": 3,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 2,
+              "hairColour": 2
+            }
+          },
+          {
+            "slot": 2,
+            "role": "MID",
+            "name": "Cael Cinderfield",
+            "playerId": null,
+            "shirt": 4,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 0,
+              "hairColour": 3
+            }
+          },
+          {
+            "slot": 3,
+            "role": "DEF",
+            "name": "Emrys Kilbrae",
+            "playerId": null,
+            "shirt": 5,
+            "rating": null,
+            "sprite": {
+              "skin": 1,
+              "hairStyle": 5,
+              "hairColour": 1
+            }
+          },
+          {
+            "slot": 4,
+            "role": "GK",
+            "name": "Nico Solano",
+            "playerId": null,
+            "shirt": 1,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 3,
+              "hairColour": 5
+            }
+          }
+        ],
+        "rating": 70,
+        "att": 70,
+        "def": 70
+      },
+      "score": [
+        3,
+        2
+      ],
+      "result": "win",
+      "decidedBy": null,
+      "shootout": null,
+      "advanced": null,
+      "rewards": {
+        "coins": 0,
+        "points": 0,
+        "promotedTo": null
+      },
+      "odds": null,
+      "expected": null,
+      "warmupBonus": 0,
+      "seed": "-16647:1797422400000",
+      "events": [
+        {
+          "minute": 7,
+          "side": "against",
+          "kind": "save",
+          "slot": 0
+        },
+        {
+          "minute": 25,
+          "side": "for",
+          "kind": "goal",
+          "slot": 0
+        },
+        {
+          "minute": 28,
+          "side": "against",
+          "kind": "goal",
+          "slot": 2
+        },
+        {
+          "minute": 31,
+          "side": "against",
+          "kind": "save",
+          "slot": 2
+        },
+        {
+          "minute": 36,
+          "side": "for",
+          "kind": "goal",
+          "slot": 0
+        },
+        {
+          "minute": 38,
+          "side": "against",
+          "kind": "goal",
+          "slot": 2
+        }
+      ],
+      "moments": [
+        {
+          "id": "kickoff:0",
+          "minute": 0,
+          "kind": "kickoff",
+          "side": null,
+          "setup": "Harbour Town v Emberland: two halves of 20 minutes and no room to hide.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "incident:4",
+          "minute": 4,
+          "kind": "incident",
+          "side": "against",
+          "setup": "Both sides trade possession in the middle with no real chances. The intensity is high.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "against:7:0:save",
+          "minute": 7,
+          "kind": "save",
+          "side": "against",
+          "setup": "Garrick Cinderfield nips in behind the defence.",
+          "outcome": "Ivar Halvane gets there first and gathers at Garrick Cinderfield's feet.",
+          "score": [
+            0,
+            0
+          ],
+          "play": {
+            "family": "smother",
+            "setup": 2,
+            "outcome": 2
+          },
+          "cast": {
+            "p": 0,
+            "q": 1,
+            "d": 1,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "smother",
+            "variation": "C",
+            "finish": "save",
+            "attacking": "against",
+            "mirrored": false,
+            "cast": {
+              "p": 0,
+              "q": 1,
+              "d": 1,
+              "gk": 4
+            },
+            "seed": "-16647:1797422400000:against:7:0:save",
+            "params": {
+              "pace": 0.421,
+              "aim": 0.219,
+              "height": -0.538,
+              "angle": 0.055
+            }
+          }
+        },
+        {
+          "id": "halftime:20",
+          "minute": 20,
+          "kind": "halftime",
+          "side": null,
+          "setup": "Half-time, and it is goalless. Plenty of effort, not much end product.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "incident:22",
+          "minute": 22,
+          "kind": "incident",
+          "side": "for",
+          "setup": "Ivar Halvane rolls it out quickly and Harbour Town are away on the counter, but it comes to nothing.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "for:25:0:goal",
+          "minute": 25,
+          "kind": "goal",
+          "side": "for",
+          "setup": "Harbour Town have a corner, and Jasper Wrenfield plays it back to Emilio Castellan on the edge.",
+          "outcome": "That's in! The ball ricochets through the crowd, and Emilio Castellan bundles it over the line. Harbour Town take the lead. (1–0)",
+          "score": [
+            1,
+            0
+          ],
+          "play": {
+            "family": "corner",
+            "setup": 2,
+            "outcome": 2
+          },
+          "cast": {
+            "p": 0,
+            "q": 1,
+            "d": 3,
+            "gk": 4
+          },
+          "goalText": "That's in! The ball ricochets through the crowd, and Emilio Castellan bundles it over the line.",
+          "replay": {
+            "version": 1,
+            "family": "corner",
+            "variation": "C",
+            "finish": "goal",
+            "attacking": "for",
+            "mirrored": true,
+            "cast": {
+              "p": 0,
+              "q": 1,
+              "d": 3,
+              "gk": 4
+            },
+            "seed": "-16647:1797422400000:for:25:0:goal",
+            "params": {
+              "pace": -0.541,
+              "aim": -0.633,
+              "height": -0.734,
+              "angle": 0.556
+            }
+          }
+        },
+        {
+          "id": "against:28:2:goal",
+          "minute": 28,
+          "kind": "goal",
+          "side": "against",
+          "setup": "A corner for Emberland, with Emrys Kilbrae swinging it in.",
+          "outcome": "Emberland have it. Cael Cinderfield lashes it into the bottom corner from the edge of the area. That levels it at 1–1. (1–1)",
+          "score": [
+            1,
+            1
+          ],
+          "play": {
+            "family": "corner",
+            "setup": 1,
+            "outcome": 0
+          },
+          "cast": {
+            "p": 2,
+            "q": 3,
+            "d": 2,
+            "gk": 4
+          },
+          "goalText": "Emberland have it. Cael Cinderfield lashes it into the bottom corner from the edge of the area.",
+          "replay": {
+            "version": 1,
+            "family": "corner",
+            "variation": "B",
+            "finish": "goal",
+            "attacking": "against",
+            "mirrored": true,
+            "cast": {
+              "p": 2,
+              "q": 3,
+              "d": 2,
+              "gk": 4
+            },
+            "seed": "-16647:1797422400000:against:28:2:goal",
+            "params": {
+              "pace": -0.634,
+              "aim": 0.309,
+              "height": -0.04,
+              "angle": 0.281
+            }
+          }
+        },
+        {
+          "id": "against:31:2:save",
+          "minute": 31,
+          "kind": "save",
+          "side": "against",
+          "setup": "Cael Cinderfield shoots from close range.",
+          "outcome": "Ivar Halvane gets down twice in two seconds to keep it out.",
+          "score": [
+            1,
+            1
+          ],
+          "play": {
+            "family": "double",
+            "setup": 1,
+            "outcome": 1
+          },
+          "cast": {
+            "p": 2,
+            "q": 1,
+            "d": 1,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "double",
+            "variation": "C",
+            "finish": "save",
+            "attacking": "against",
+            "mirrored": true,
+            "cast": {
+              "p": 2,
+              "q": 1,
+              "d": 1,
+              "gk": 4
+            },
+            "seed": "-16647:1797422400000:against:31:2:save",
+            "params": {
+              "pace": -0.285,
+              "aim": -0.227,
+              "height": -0.23,
+              "angle": -0.526
+            }
+          }
+        },
+        {
+          "id": "for:36:0:goal",
+          "minute": 36,
+          "kind": "goal",
+          "side": "for",
+          "setup": "The ball drops invitingly at the edge of the area.",
+          "outcome": "Goal! Emilio Castellan hits it first time. Into the roof of the net. Harbour Town take the lead. (2–1)",
+          "score": [
+            2,
+            1
+          ],
+          "play": {
+            "family": "volley",
+            "setup": 1,
+            "outcome": 2
+          },
+          "cast": {
+            "p": 0,
+            "q": 1,
+            "d": 1,
+            "gk": 4
+          },
+          "goalText": "Goal! Emilio Castellan hits it first time. Into the roof of the net.",
+          "replay": {
+            "version": 1,
+            "family": "volley",
+            "variation": "B",
+            "finish": "goal",
+            "attacking": "for",
+            "mirrored": false,
+            "cast": {
+              "p": 0,
+              "q": 1,
+              "d": 1,
+              "gk": 4
+            },
+            "seed": "-16647:1797422400000:for:36:0:goal",
+            "params": {
+              "pace": 0.891,
+              "aim": -0.652,
+              "height": -0.61,
+              "angle": -0.542
+            }
+          }
+        },
+        {
+          "id": "against:38:2:goal",
+          "minute": 38,
+          "kind": "goal",
+          "side": "against",
+          "setup": "Dorian Rushworth whips a dangerous ball across the area.",
+          "outcome": "They've scored. Benito Solano tries to clear it and puts it into their own net! An own goal. That levels it at 2–2. (2–2)",
+          "score": [
+            2,
+            2
+          ],
+          "play": {
+            "family": "ownGoal",
+            "setup": 0,
+            "outcome": 0
+          },
+          "cast": {
+            "p": 2,
+            "q": 1,
+            "d": 3,
+            "gk": 4
+          },
+          "goalText": "They've scored. Benito Solano tries to clear it and puts it into their own net! An own goal.",
+          "replay": {
+            "version": 1,
+            "family": "ownGoal",
+            "variation": "A",
+            "finish": "goal",
+            "attacking": "against",
+            "mirrored": true,
+            "cast": {
+              "p": 2,
+              "q": 1,
+              "d": 3,
+              "gk": 4
+            },
+            "seed": "-16647:1797422400000:against:38:2:goal",
+            "params": {
+              "pace": -0.163,
+              "aim": -0.866,
+              "height": -0.789,
+              "angle": 0.776
+            }
+          }
+        },
+        {
+          "id": "fulltime:40",
+          "minute": 40,
+          "kind": "fulltime",
+          "side": null,
+          "setup": "The whistle goes. 2–2, a fair result in the end.",
+          "outcome": null,
+          "score": [
+            2,
+            2
+          ],
+          "replay": null
+        }
+      ]
+    },
+    "favourite": false
+  },
+  "debut": {
+    "report": {
+      "version": 1,
+      "id": "debut",
+      "revision": 1,
+      "competition": "debut",
+      "playedAt": 1797422400000,
+      "ours": {
+        "name": "Harbour Town",
+        "crest": 1,
+        "kit": {
+          "primary": "#1b66ef",
+          "secondary": "#f2fbff"
+        },
+        "formation": "2-2",
+        "players": [
+          {
+            "slot": 0,
+            "role": "FWD",
+            "name": "Rhys Glenmoss",
+            "playerId": null,
+            "shirt": 2,
+            "rating": null,
+            "sprite": {
+              "skin": 2,
+              "hairStyle": 0,
+              "hairColour": 1
+            }
+          },
+          {
+            "slot": 1,
+            "role": "FWD",
+            "name": "Leif Ellmark",
+            "playerId": null,
+            "shirt": 3,
+            "rating": null,
+            "sprite": {
+              "skin": 0,
+              "hairStyle": 2,
+              "hairColour": 1
+            }
+          },
+          {
+            "slot": 2,
+            "role": "DEF",
+            "name": "Aldric Ironvale",
+            "playerId": null,
+            "shirt": 4,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 7,
+              "hairColour": 4
+            }
+          },
+          {
+            "slot": 3,
+            "role": "DEF",
+            "name": "Ivar Dovrek",
+            "playerId": null,
+            "shirt": 5,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 7,
+              "hairColour": 2
+            }
+          },
+          {
+            "slot": 4,
+            "role": "GK",
+            "name": "Bram Grimholt",
+            "playerId": null,
+            "shirt": 1,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 0,
+              "hairColour": 5
+            }
+          }
+        ],
+        "rating": null,
+        "att": null,
+        "def": null
+      },
+      "theirs": {
+        "name": "Emberland",
+        "crest": 5,
+        "kit": {
+          "primary": "#f33a50",
+          "secondary": "#24284a"
+        },
+        "formation": "1-2-1",
+        "players": [
+          {
+            "slot": 0,
+            "role": "FWD",
+            "name": "Garrick Cinderfield",
+            "playerId": null,
+            "shirt": 2,
+            "rating": null,
+            "sprite": {
+              "skin": 2,
+              "hairStyle": 4,
+              "hairColour": 4
+            }
+          },
+          {
+            "slot": 1,
+            "role": "MID",
+            "name": "Dorian Rushworth",
+            "playerId": null,
+            "shirt": 3,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 2,
+              "hairColour": 2
+            }
+          },
+          {
+            "slot": 2,
+            "role": "MID",
+            "name": "Cael Cinderfield",
+            "playerId": null,
+            "shirt": 4,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 0,
+              "hairColour": 3
+            }
+          },
+          {
+            "slot": 3,
+            "role": "DEF",
+            "name": "Emrys Kilbrae",
+            "playerId": null,
+            "shirt": 5,
+            "rating": null,
+            "sprite": {
+              "skin": 1,
+              "hairStyle": 5,
+              "hairColour": 1
+            }
+          },
+          {
+            "slot": 4,
+            "role": "GK",
+            "name": "Nico Solano",
+            "playerId": null,
+            "shirt": 1,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 3,
+              "hairColour": 5
+            }
+          }
+        ],
+        "rating": 70,
+        "att": 70,
+        "def": 70
+      },
+      "score": [
+        0,
+        2
+      ],
+      "result": "loss",
+      "decidedBy": null,
+      "shootout": null,
+      "advanced": null,
+      "rewards": {
+        "coins": 0,
+        "points": 0,
+        "promotedTo": null
+      },
+      "odds": null,
+      "expected": null,
+      "warmupBonus": 0,
+      "seed": "-384960:1797422400000",
+      "events": [
+        {
+          "minute": 3,
+          "side": "against",
+          "kind": "goal",
+          "slot": 2
+        },
+        {
+          "minute": 4,
+          "side": "against",
+          "kind": "save",
+          "slot": 1
+        },
+        {
+          "minute": 6,
+          "side": "for",
+          "kind": "miss",
+          "slot": 0
+        },
+        {
+          "minute": 11,
+          "side": "against",
+          "kind": "goal",
+          "slot": 2
+        },
+        {
+          "minute": 40,
+          "side": "for",
+          "kind": "miss",
+          "slot": 1
+        }
+      ],
+      "moments": [
+        {
+          "id": "kickoff:0",
+          "minute": 0,
+          "kind": "kickoff",
+          "side": null,
+          "setup": "Harbour Town v Emberland: two halves of 20 minutes and no room to hide.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "against:3:2:goal",
+          "minute": 3,
+          "kind": "goal",
+          "side": "against",
+          "setup": "Garrick Cinderfield sends in a looping cross.",
+          "outcome": "Ouch. Conceded. Cael Cinderfield hits it first time. Into the roof of the net. Emberland take the lead. (0–1)",
+          "score": [
+            0,
+            1
+          ],
+          "play": {
+            "family": "volley",
+            "setup": 0,
+            "outcome": 2
+          },
+          "cast": {
+            "p": 2,
+            "q": 0,
+            "d": 0,
+            "gk": 4
+          },
+          "goalText": "Ouch. Conceded. Cael Cinderfield hits it first time. Into the roof of the net.",
+          "replay": {
+            "version": 1,
+            "family": "volley",
+            "variation": "A",
+            "finish": "goal",
+            "attacking": "against",
+            "mirrored": false,
+            "cast": {
+              "p": 2,
+              "q": 0,
+              "d": 0,
+              "gk": 4
+            },
+            "seed": "-384960:1797422400000:against:3:2:goal",
+            "params": {
+              "pace": -0.774,
+              "aim": -0.724,
+              "height": 0.55,
+              "angle": 0.545
+            }
+          }
+        },
+        {
+          "id": "against:4:1:save",
+          "minute": 4,
+          "kind": "save",
+          "side": "against",
+          "setup": "A flurry in the area, with shots coming from everywhere.",
+          "outcome": "Bram Grimholt gets down twice in two seconds to keep it out.",
+          "score": [
+            0,
+            1
+          ],
+          "play": {
+            "family": "double",
+            "setup": 2,
+            "outcome": 1
+          },
+          "cast": {
+            "p": 1,
+            "q": 3,
+            "d": 2,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "double",
+            "variation": "A",
+            "finish": "save",
+            "attacking": "against",
+            "mirrored": false,
+            "cast": {
+              "p": 1,
+              "q": 3,
+              "d": 2,
+              "gk": 4
+            },
+            "seed": "-384960:1797422400000:against:4:1:save",
+            "params": {
+              "pace": 0.257,
+              "aim": -0.641,
+              "height": 0.946,
+              "angle": 0.973
+            }
+          }
+        },
+        {
+          "id": "for:6:0:miss",
+          "minute": 6,
+          "kind": "miss",
+          "side": "for",
+          "setup": "Rhys Glenmoss gets the ball onto the left foot.",
+          "outcome": "Emrys Kilbrae throws a body in the way, and the shot is charged down.",
+          "score": [
+            0,
+            1
+          ],
+          "play": {
+            "family": "blocked",
+            "setup": 1,
+            "outcome": 1
+          },
+          "cast": {
+            "p": 0,
+            "q": 3,
+            "d": 3,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "blocked",
+            "variation": "B",
+            "finish": "miss",
+            "attacking": "for",
+            "mirrored": true,
+            "cast": {
+              "p": 0,
+              "q": 3,
+              "d": 3,
+              "gk": 4
+            },
+            "seed": "-384960:1797422400000:for:6:0:miss",
+            "params": {
+              "pace": 0.356,
+              "aim": 0.441,
+              "height": -0.565,
+              "angle": -0.074
+            }
+          }
+        },
+        {
+          "id": "incident:8",
+          "minute": 8,
+          "kind": "incident",
+          "side": "for",
+          "setup": "Both sides trade possession in the middle with no real chances. The intensity is high.",
+          "outcome": null,
+          "score": [
+            0,
+            1
+          ],
+          "replay": null
+        },
+        {
+          "id": "against:11:2:goal",
+          "minute": 11,
+          "kind": "goal",
+          "side": "against",
+          "setup": "Cael Cinderfield takes it on the turn, with a yard of space.",
+          "outcome": "That's in at the other end. Cael Cinderfield bends it round Bram Grimholt into the far corner. (0–2)",
+          "score": [
+            0,
+            2
+          ],
+          "play": {
+            "family": "curler",
+            "setup": 1,
+            "outcome": 0
+          },
+          "cast": {
+            "p": 2,
+            "q": 0,
+            "d": 0,
+            "gk": 4
+          },
+          "goalText": "That's in at the other end. Cael Cinderfield bends it round Bram Grimholt into the far corner.",
+          "replay": {
+            "version": 1,
+            "family": "curler",
+            "variation": "B",
+            "finish": "goal",
+            "attacking": "against",
+            "mirrored": false,
+            "cast": {
+              "p": 2,
+              "q": 0,
+              "d": 0,
+              "gk": 4
+            },
+            "seed": "-384960:1797422400000:against:11:2:goal",
+            "params": {
+              "pace": -0.239,
+              "aim": -0.317,
+              "height": -0.57,
+              "angle": -0.07
+            }
+          }
+        },
+        {
+          "id": "incident:15",
+          "minute": 15,
+          "kind": "incident",
+          "side": "against",
+          "setup": "A quick kick-in from Garrick Cinderfield catches Harbour Town off guard, but Cael Cinderfield cannot make it count.",
+          "outcome": null,
+          "score": [
+            0,
+            2
+          ],
+          "replay": null
+        },
+        {
+          "id": "halftime:20",
+          "minute": 20,
+          "kind": "halftime",
+          "side": null,
+          "setup": "Half-time, and Harbour Town trail 0–2. A word from the manager is needed.",
+          "outcome": null,
+          "score": [
+            0,
+            2
+          ],
+          "replay": null
+        },
+        {
+          "id": "for:40:1:miss",
+          "minute": 40,
+          "kind": "miss",
+          "side": "for",
+          "setup": "Aldric Ironvale rolls it into the path of Leif Ellmark.",
+          "outcome": "Leif Ellmark mis-hits it completely. Not a clean contact.",
+          "score": [
+            0,
+            2
+          ],
+          "play": {
+            "family": "scuffed",
+            "setup": 1,
+            "outcome": 2
+          },
+          "cast": {
+            "p": 1,
+            "q": 2,
+            "d": 2,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "scuffed",
+            "variation": "A",
+            "finish": "miss",
+            "attacking": "for",
+            "mirrored": true,
+            "cast": {
+              "p": 1,
+              "q": 2,
+              "d": 2,
+              "gk": 4
+            },
+            "seed": "-384960:1797422400000:for:40:1:miss",
+            "params": {
+              "pace": 0.199,
+              "aim": 0.444,
+              "height": 0.58,
+              "angle": -0.587
+            }
+          }
+        },
+        {
+          "id": "fulltime:40",
+          "minute": 40,
+          "kind": "fulltime",
+          "side": null,
+          "setup": "It is over. 0–2, and Emberland take the points.",
+          "outcome": null,
+          "score": [
+            0,
+            2
+          ],
+          "replay": null
+        }
+      ]
+    },
+    "favourite": false
+  },
+  "friendly": {
+    "report": {
+      "version": 1,
+      "id": "friendly:-3",
+      "revision": 1,
+      "competition": "friendly",
+      "playedAt": 1797422400000,
+      "ours": {
+        "name": "Harbour Town",
+        "crest": 1,
+        "kit": {
+          "primary": "#1b66ef",
+          "secondary": "#f2fbff"
+        },
+        "formation": "2-2",
+        "players": [
+          {
+            "slot": 0,
+            "role": "FWD",
+            "name": "Jasper Heathcote",
+            "playerId": null,
+            "shirt": 2,
+            "rating": null,
+            "sprite": {
+              "skin": 2,
+              "hairStyle": 3,
+              "hairColour": 0
+            }
+          },
+          {
+            "slot": 1,
+            "role": "FWD",
+            "name": "Orrin Heathcote",
+            "playerId": null,
+            "shirt": 3,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 2,
+              "hairColour": 4
+            }
+          },
+          {
+            "slot": 2,
+            "role": "DEF",
+            "name": "Ivar Dovrek",
+            "playerId": null,
+            "shirt": 4,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 7,
+              "hairColour": 2
+            }
+          },
+          {
+            "slot": 3,
+            "role": "DEF",
+            "name": "Kasper Skarn",
+            "playerId": null,
+            "shirt": 5,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 5,
+              "hairColour": 3
+            }
+          },
+          {
+            "slot": 4,
+            "role": "GK",
+            "name": "Cael Emberly",
+            "playerId": null,
+            "shirt": 1,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 5,
+              "hairColour": 1
+            }
+          }
+        ],
+        "rating": null,
+        "att": null,
+        "def": null
+      },
+      "theirs": {
+        "name": "Emberland",
+        "crest": 5,
+        "kit": {
+          "primary": "#f33a50",
+          "secondary": "#24284a"
+        },
+        "formation": "1-2-1",
+        "players": [
+          {
+            "slot": 0,
+            "role": "FWD",
+            "name": "Garrick Cinderfield",
+            "playerId": null,
+            "shirt": 2,
+            "rating": null,
+            "sprite": {
+              "skin": 2,
+              "hairStyle": 4,
+              "hairColour": 4
+            }
+          },
+          {
+            "slot": 1,
+            "role": "MID",
+            "name": "Dorian Rushworth",
+            "playerId": null,
+            "shirt": 3,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 2,
+              "hairColour": 2
+            }
+          },
+          {
+            "slot": 2,
+            "role": "MID",
+            "name": "Cael Cinderfield",
+            "playerId": null,
+            "shirt": 4,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 0,
+              "hairColour": 3
+            }
+          },
+          {
+            "slot": 3,
+            "role": "DEF",
+            "name": "Emrys Kilbrae",
+            "playerId": null,
+            "shirt": 5,
+            "rating": null,
+            "sprite": {
+              "skin": 1,
+              "hairStyle": 5,
+              "hairColour": 1
+            }
+          },
+          {
+            "slot": 4,
+            "role": "GK",
+            "name": "Nico Solano",
+            "playerId": null,
+            "shirt": 1,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 3,
+              "hairColour": 5
+            }
+          }
+        ],
+        "rating": 70,
+        "att": 70,
+        "def": 70
+      },
+      "score": [
+        3,
+        1
+      ],
+      "result": "win",
+      "decidedBy": null,
+      "shootout": null,
+      "advanced": null,
+      "rewards": {
+        "coins": 0,
+        "points": 0,
+        "promotedTo": null
+      },
+      "odds": null,
+      "expected": null,
+      "warmupBonus": 0,
+      "seed": "-261421:1797422400000",
+      "events": [
+        {
+          "minute": 5,
+          "side": "against",
+          "kind": "miss",
+          "slot": 1
+        },
+        {
+          "minute": 15,
+          "side": "for",
+          "kind": "goal",
+          "slot": 3
+        },
+        {
+          "minute": 16,
+          "side": "for",
+          "kind": "goal",
+          "slot": 0
+        },
+        {
+          "minute": 23,
+          "side": "for",
+          "kind": "goal",
+          "slot": 1
+        },
+        {
+          "minute": 32,
+          "side": "against",
+          "kind": "goal",
+          "slot": 2
+        },
+        {
+          "minute": 39,
+          "side": "against",
+          "kind": "save",
+          "slot": 1
+        }
+      ],
+      "moments": [
+        {
+          "id": "kickoff:0",
+          "minute": 0,
+          "kind": "kickoff",
+          "side": null,
+          "setup": "Harbour Town v Emberland: two halves of 20 minutes and no room to hide.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "against:5:1:miss",
+          "minute": 5,
+          "kind": "miss",
+          "side": "against",
+          "setup": "The ball sits up nicely for Dorian Rushworth.",
+          "outcome": "Dorian Rushworth mis-hits it completely. Not a clean contact.",
+          "score": [
+            0,
+            0
+          ],
+          "play": {
+            "family": "scuffed",
+            "setup": 2,
+            "outcome": 2
+          },
+          "cast": {
+            "p": 1,
+            "q": 2,
+            "d": 2,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "scuffed",
+            "variation": "B",
+            "finish": "miss",
+            "attacking": "against",
+            "mirrored": false,
+            "cast": {
+              "p": 1,
+              "q": 2,
+              "d": 2,
+              "gk": 4
+            },
+            "seed": "-261421:1797422400000:against:5:1:miss",
+            "params": {
+              "pace": 0.862,
+              "aim": -0.74,
+              "height": 0.934,
+              "angle": -0.227
+            }
+          }
+        },
+        {
+          "id": "incident:13",
+          "minute": 13,
+          "kind": "incident",
+          "side": "against",
+          "setup": "Jasper Heathcote is sent to the sin bin for two minutes. Emberland have the extra player.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "for:15:3:goal",
+          "minute": 15,
+          "kind": "goal",
+          "side": "for",
+          "setup": "Ivar Dovrek is bundled over in the box. Penalty to Harbour Town.",
+          "outcome": "GOAL! Kasper Skarn steps up and sweeps it into the bottom corner. Harbour Town take the lead. (1–0)",
+          "score": [
+            1,
+            0
+          ],
+          "play": {
+            "family": "penalty",
+            "setup": 2,
+            "outcome": 2
+          },
+          "cast": {
+            "p": 3,
+            "q": 2,
+            "d": 1,
+            "gk": 4
+          },
+          "goalText": "GOAL! Kasper Skarn steps up and sweeps it into the bottom corner.",
+          "replay": {
+            "version": 1,
+            "family": "penalty",
+            "variation": "A",
+            "finish": "goal",
+            "attacking": "for",
+            "mirrored": true,
+            "cast": {
+              "p": 3,
+              "q": 2,
+              "d": 1,
+              "gk": 4
+            },
+            "seed": "-261421:1797422400000:for:15:3:goal",
+            "params": {
+              "pace": 0.043,
+              "aim": 0.525,
+              "height": -0.877,
+              "angle": -0.279
+            }
+          }
+        },
+        {
+          "id": "for:16:0:goal",
+          "minute": 16,
+          "kind": "goal",
+          "side": "for",
+          "setup": "Kasper Skarn plays it into a crowd in the area.",
+          "outcome": "Scored! Jasper Heathcote improvises a backheel, and Nico Solano is wrong-footed. (2–0)",
+          "score": [
+            2,
+            0
+          ],
+          "play": {
+            "family": "backHeel",
+            "setup": 0,
+            "outcome": 2
+          },
+          "cast": {
+            "p": 0,
+            "q": 3,
+            "d": 1,
+            "gk": 4
+          },
+          "goalText": "Scored! Jasper Heathcote improvises a backheel, and Nico Solano is wrong-footed.",
+          "replay": {
+            "version": 1,
+            "family": "backHeel",
+            "variation": "C",
+            "finish": "goal",
+            "attacking": "for",
+            "mirrored": true,
+            "cast": {
+              "p": 0,
+              "q": 3,
+              "d": 1,
+              "gk": 4
+            },
+            "seed": "-261421:1797422400000:for:16:0:goal",
+            "params": {
+              "pace": -0.619,
+              "aim": -0.052,
+              "height": -0.687,
+              "angle": 0.616
+            }
+          }
+        },
+        {
+          "id": "halftime:20",
+          "minute": 20,
+          "kind": "halftime",
+          "side": null,
+          "setup": "The whistle goes for half-time with Harbour Town ahead, 2–0.",
+          "outcome": null,
+          "score": [
+            2,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "for:23:1:goal",
+          "minute": 23,
+          "kind": "goal",
+          "side": "for",
+          "setup": "Orrin Heathcote is through, one on one.",
+          "outcome": "Yes! Orrin Heathcote waits, waits, then lifts it over the stranded Nico Solano. That is 3 in front now. (3–0)",
+          "score": [
+            3,
+            0
+          ],
+          "play": {
+            "family": "chip",
+            "setup": 1,
+            "outcome": 0
+          },
+          "cast": {
+            "p": 1,
+            "q": 0,
+            "d": 3,
+            "gk": 4
+          },
+          "goalText": "Yes! Orrin Heathcote waits, waits, then lifts it over the stranded Nico Solano.",
+          "replay": {
+            "version": 1,
+            "family": "chip",
+            "variation": "B",
+            "finish": "goal",
+            "attacking": "for",
+            "mirrored": true,
+            "cast": {
+              "p": 1,
+              "q": 0,
+              "d": 3,
+              "gk": 4
+            },
+            "seed": "-261421:1797422400000:for:23:1:goal",
+            "params": {
+              "pace": 0.607,
+              "aim": 0.34,
+              "height": -0.02,
+              "angle": -0.366
+            }
+          }
+        },
+        {
+          "id": "against:32:2:goal",
+          "minute": 32,
+          "kind": "goal",
+          "side": "against",
+          "setup": "Cael Cinderfield hits the post, and it bounces straight back out.",
+          "outcome": "Emberland have it. The loose ball sits up for Cael Cinderfield, who finishes at the second attempt. A goal back. Game on. (3–1)",
+          "score": [
+            3,
+            1
+          ],
+          "play": {
+            "family": "rebound",
+            "setup": 3,
+            "outcome": 1
+          },
+          "cast": {
+            "p": 2,
+            "q": 3,
+            "d": 0,
+            "gk": 4
+          },
+          "goalText": "Emberland have it. The loose ball sits up for Cael Cinderfield, who finishes at the second attempt.",
+          "replay": {
+            "version": 1,
+            "family": "rebound",
+            "variation": "B",
+            "finish": "goal",
+            "attacking": "against",
+            "mirrored": false,
+            "cast": {
+              "p": 2,
+              "q": 3,
+              "d": 0,
+              "gk": 4
+            },
+            "seed": "-261421:1797422400000:against:32:2:goal",
+            "params": {
+              "pace": 0.962,
+              "aim": -0.201,
+              "height": 0.027,
+              "angle": 0.053
+            }
+          }
+        },
+        {
+          "id": "against:39:1:save",
+          "minute": 39,
+          "kind": "save",
+          "side": "against",
+          "setup": "Dorian Rushworth gets the ball out of their feet and fires at the far post.",
+          "outcome": "Cael Emberly tips it onto the post and it bounces clear.",
+          "score": [
+            3,
+            1
+          ],
+          "play": {
+            "family": "fingertip",
+            "setup": 1,
+            "outcome": 2
+          },
+          "cast": {
+            "p": 1,
+            "q": 0,
+            "d": 2,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "fingertip",
+            "variation": "C",
+            "finish": "save",
+            "attacking": "against",
+            "mirrored": true,
+            "cast": {
+              "p": 1,
+              "q": 0,
+              "d": 2,
+              "gk": 4
+            },
+            "seed": "-261421:1797422400000:against:39:1:save",
+            "params": {
+              "pace": -0.211,
+              "aim": 0.577,
+              "height": 0.494,
+              "angle": -0.066
+            }
+          }
+        },
+        {
+          "id": "fulltime:40",
+          "minute": 40,
+          "kind": "fulltime",
+          "side": null,
+          "setup": "The final whistle goes and Harbour Town have the three points, 3–1.",
+          "outcome": null,
+          "score": [
+            3,
+            1
+          ],
+          "replay": null
+        }
+      ]
+    },
+    "favourite": false
+  },
+  "cup-shootout": {
+    "report": {
+      "version": 1,
+      "id": "cup:park-shield:2",
+      "revision": 1,
+      "competition": "cup",
+      "playedAt": 1797422400000,
+      "ours": {
+        "name": "Harbour Town",
+        "crest": 1,
+        "kit": {
+          "primary": "#1b66ef",
+          "secondary": "#f2fbff"
+        },
+        "formation": "2-2",
+        "players": [
+          {
+            "slot": 0,
+            "role": "FWD",
+            "name": "Rhys Ashgrove",
+            "playerId": null,
+            "shirt": 2,
+            "rating": null,
+            "sprite": {
+              "skin": 1,
+              "hairStyle": 5,
+              "hairColour": 1
+            }
+          },
+          {
+            "slot": 1,
+            "role": "FWD",
+            "name": "Hollis Peatley",
+            "playerId": null,
+            "shirt": 3,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 3,
+              "hairColour": 3
+            }
+          },
+          {
+            "slot": 2,
+            "role": "DEF",
+            "name": "Aldric Fjeldan",
+            "playerId": null,
+            "shirt": 4,
+            "rating": null,
+            "sprite": {
+              "skin": 0,
+              "hairStyle": 2,
+              "hairColour": 5
+            }
+          },
+          {
+            "slot": 3,
+            "role": "DEF",
+            "name": "Benito Valdora",
+            "playerId": null,
+            "shirt": 5,
+            "rating": null,
+            "sprite": {
+              "skin": 0,
+              "hairStyle": 2,
+              "hairColour": 3
+            }
+          },
+          {
+            "slot": 4,
+            "role": "GK",
+            "name": "Corvin Fjeldan",
+            "playerId": null,
+            "shirt": 1,
+            "rating": null,
+            "sprite": {
+              "skin": 2,
+              "hairStyle": 5,
+              "hairColour": 5
+            }
+          }
+        ],
+        "rating": null,
+        "att": null,
+        "def": null
+      },
+      "theirs": {
+        "name": "Emberland",
+        "crest": 5,
+        "kit": {
+          "primary": "#f33a50",
+          "secondary": "#24284a"
+        },
+        "formation": "1-2-1",
+        "players": [
+          {
+            "slot": 0,
+            "role": "FWD",
+            "name": "Garrick Cinderfield",
+            "playerId": null,
+            "shirt": 2,
+            "rating": null,
+            "sprite": {
+              "skin": 2,
+              "hairStyle": 4,
+              "hairColour": 4
+            }
+          },
+          {
+            "slot": 1,
+            "role": "MID",
+            "name": "Dorian Rushworth",
+            "playerId": null,
+            "shirt": 3,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 2,
+              "hairColour": 2
+            }
+          },
+          {
+            "slot": 2,
+            "role": "MID",
+            "name": "Cael Cinderfield",
+            "playerId": null,
+            "shirt": 4,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 0,
+              "hairColour": 3
+            }
+          },
+          {
+            "slot": 3,
+            "role": "DEF",
+            "name": "Emrys Kilbrae",
+            "playerId": null,
+            "shirt": 5,
+            "rating": null,
+            "sprite": {
+              "skin": 1,
+              "hairStyle": 5,
+              "hairColour": 1
+            }
+          },
+          {
+            "slot": 4,
+            "role": "GK",
+            "name": "Nico Solano",
+            "playerId": null,
+            "shirt": 1,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 3,
+              "hairColour": 5
+            }
+          }
+        ],
+        "rating": 70,
+        "att": 70,
+        "def": 70
+      },
+      "score": [
+        1,
+        1
+      ],
+      "result": "draw",
+      "decidedBy": "shootout",
+      "shootout": [
+        4,
+        3
+      ],
+      "advanced": true,
+      "rewards": {
+        "coins": 0,
+        "points": 0,
+        "promotedTo": null
+      },
+      "odds": null,
+      "expected": null,
+      "warmupBonus": 0,
+      "seed": "-625863:1797422400000",
+      "events": [
+        {
+          "minute": 6,
+          "side": "for",
+          "kind": "goal",
+          "slot": 1
+        },
+        {
+          "minute": 15,
+          "side": "against",
+          "kind": "goal",
+          "slot": 0
+        },
+        {
+          "minute": 22,
+          "side": "for",
+          "kind": "miss",
+          "slot": 0
+        }
+      ],
+      "moments": [
+        {
+          "id": "kickoff:0",
+          "minute": 0,
+          "kind": "kickoff",
+          "side": null,
+          "setup": "The whistle goes and Harbour Town get us started.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "fill:3",
+          "minute": 3,
+          "kind": "miss",
+          "side": "for",
+          "setup": "Hollis Peatley is through and goes round Nico Solano.",
+          "outcome": "Hollis Peatley rounds Nico Solano, but the angle is gone, and it rolls wide.",
+          "score": [
+            0,
+            0
+          ],
+          "play": {
+            "family": "rounded",
+            "setup": 0,
+            "outcome": 0
+          },
+          "cast": {
+            "p": 1,
+            "q": 2,
+            "d": 1,
+            "gk": 4
+          },
+          "filler": true,
+          "replay": {
+            "version": 1,
+            "family": "rounded",
+            "variation": "A",
+            "finish": "miss",
+            "attacking": "for",
+            "mirrored": true,
+            "cast": {
+              "p": 1,
+              "q": 2,
+              "d": 1,
+              "gk": 4
+            },
+            "seed": "-625863:1797422400000:fill:3",
+            "params": {
+              "pace": -0.047,
+              "aim": 0.81,
+              "height": -0.517,
+              "angle": 0.292
+            }
+          }
+        },
+        {
+          "id": "for:6:1:goal",
+          "minute": 6,
+          "kind": "goal",
+          "side": "for",
+          "setup": "A long ball forward is knocked down by Aldric Fjeldan.",
+          "outcome": "That's in! Hollis Peatley hits it first time. Into the roof of the net. Harbour Town take the lead. (1–0)",
+          "score": [
+            1,
+            0
+          ],
+          "play": {
+            "family": "volley",
+            "setup": 2,
+            "outcome": 2
+          },
+          "cast": {
+            "p": 1,
+            "q": 2,
+            "d": 3,
+            "gk": 4
+          },
+          "goalText": "That's in! Hollis Peatley hits it first time. Into the roof of the net.",
+          "replay": {
+            "version": 1,
+            "family": "volley",
+            "variation": "B",
+            "finish": "goal",
+            "attacking": "for",
+            "mirrored": true,
+            "cast": {
+              "p": 1,
+              "q": 2,
+              "d": 3,
+              "gk": 4
+            },
+            "seed": "-625863:1797422400000:for:6:1:goal",
+            "params": {
+              "pace": 0.253,
+              "aim": -0.249,
+              "height": 0.189,
+              "angle": 0.431
+            }
+          }
+        },
+        {
+          "id": "against:15:0:goal",
+          "minute": 15,
+          "kind": "goal",
+          "side": "against",
+          "setup": "Cael Cinderfield gets to the byline and looks up.",
+          "outcome": "Emberland score. Cael Cinderfield cuts it back and Garrick Cinderfield taps in from a yard. That levels it at 1–1. (1–1)",
+          "score": [
+            1,
+            1
+          ],
+          "play": {
+            "family": "tapIn",
+            "setup": 1,
+            "outcome": 0
+          },
+          "cast": {
+            "p": 0,
+            "q": 2,
+            "d": 0,
+            "gk": 4
+          },
+          "goalText": "Emberland score. Cael Cinderfield cuts it back and Garrick Cinderfield taps in from a yard.",
+          "replay": {
+            "version": 1,
+            "family": "tapIn",
+            "variation": "A",
+            "finish": "goal",
+            "attacking": "against",
+            "mirrored": false,
+            "cast": {
+              "p": 0,
+              "q": 2,
+              "d": 0,
+              "gk": 4
+            },
+            "seed": "-625863:1797422400000:against:15:0:goal",
+            "params": {
+              "pace": -0.243,
+              "aim": 0.555,
+              "height": -0.95,
+              "angle": 0.461
+            }
+          }
+        },
+        {
+          "id": "halftime:20",
+          "minute": 20,
+          "kind": "halftime",
+          "side": null,
+          "setup": "Half-time: 1–1. Nothing in it so far.",
+          "outcome": null,
+          "score": [
+            1,
+            1
+          ],
+          "replay": null
+        },
+        {
+          "id": "for:22:0:miss",
+          "minute": 22,
+          "kind": "miss",
+          "side": "for",
+          "setup": "Rhys Ashgrove finds space in the area.",
+          "outcome": "Rhys Ashgrove scuffs the shot and it dribbles wide.",
+          "score": [
+            1,
+            1
+          ],
+          "play": {
+            "family": "scuffed",
+            "setup": 0,
+            "outcome": 0
+          },
+          "cast": {
+            "p": 0,
+            "q": 2,
+            "d": 2,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "scuffed",
+            "variation": "C",
+            "finish": "miss",
+            "attacking": "for",
+            "mirrored": false,
+            "cast": {
+              "p": 0,
+              "q": 2,
+              "d": 2,
+              "gk": 4
+            },
+            "seed": "-625863:1797422400000:for:22:0:miss",
+            "params": {
+              "pace": 0.904,
+              "aim": 0.586,
+              "height": -0.302,
+              "angle": 0.381
+            }
+          }
+        },
+        {
+          "id": "fulltime:40",
+          "minute": 40,
+          "kind": "fulltime",
+          "side": null,
+          "setup": "Full time. It finishes 1–1, and the points are shared.",
+          "outcome": null,
+          "score": [
+            1,
+            1
+          ],
+          "replay": null
+        }
+      ]
+    },
+    "favourite": true
+  },
+  "all-comers": {
+    "report": {
+      "version": 1,
+      "id": "all-comers:2026-50:1",
+      "revision": 1,
+      "competition": "all-comers",
+      "playedAt": 1797422400000,
+      "ours": {
+        "name": "Harbour Town",
+        "crest": 1,
+        "kit": {
+          "primary": "#1b66ef",
+          "secondary": "#f2fbff"
+        },
+        "formation": "2-2",
+        "players": [
+          {
+            "slot": 0,
+            "role": "FWD",
+            "name": "Cedric Wrenfield",
+            "playerId": null,
+            "shirt": 2,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 2,
+              "hairColour": 1
+            }
+          },
+          {
+            "slot": 1,
+            "role": "FWD",
+            "name": "Frode Dovrek",
+            "playerId": null,
+            "shirt": 3,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 7,
+              "hairColour": 5
+            }
+          },
+          {
+            "slot": 2,
+            "role": "DEF",
+            "name": "Kasper Jarlsen",
+            "playerId": null,
+            "shirt": 4,
+            "rating": null,
+            "sprite": {
+              "skin": 0,
+              "hairStyle": 0,
+              "hairColour": 1
+            }
+          },
+          {
+            "slot": 3,
+            "role": "DEF",
+            "name": "Halden Halvane",
+            "playerId": null,
+            "shirt": 5,
+            "rating": null,
+            "sprite": {
+              "skin": 0,
+              "hairStyle": 1,
+              "hairColour": 0
+            }
+          },
+          {
+            "slot": 4,
+            "role": "GK",
+            "name": "Aldric Skarn",
+            "playerId": null,
+            "shirt": 1,
+            "rating": null,
+            "sprite": {
+              "skin": 0,
+              "hairStyle": 6,
+              "hairColour": 1
+            }
+          }
+        ],
+        "rating": null,
+        "att": null,
+        "def": null
+      },
+      "theirs": {
+        "name": "Emberland",
+        "crest": 5,
+        "kit": {
+          "primary": "#f33a50",
+          "secondary": "#24284a"
+        },
+        "formation": "1-2-1",
+        "players": [
+          {
+            "slot": 0,
+            "role": "FWD",
+            "name": "Garrick Cinderfield",
+            "playerId": null,
+            "shirt": 2,
+            "rating": null,
+            "sprite": {
+              "skin": 2,
+              "hairStyle": 4,
+              "hairColour": 4
+            }
+          },
+          {
+            "slot": 1,
+            "role": "MID",
+            "name": "Dorian Rushworth",
+            "playerId": null,
+            "shirt": 3,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 2,
+              "hairColour": 2
+            }
+          },
+          {
+            "slot": 2,
+            "role": "MID",
+            "name": "Cael Cinderfield",
+            "playerId": null,
+            "shirt": 4,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 0,
+              "hairColour": 3
+            }
+          },
+          {
+            "slot": 3,
+            "role": "DEF",
+            "name": "Emrys Kilbrae",
+            "playerId": null,
+            "shirt": 5,
+            "rating": null,
+            "sprite": {
+              "skin": 1,
+              "hairStyle": 5,
+              "hairColour": 1
+            }
+          },
+          {
+            "slot": 4,
+            "role": "GK",
+            "name": "Nico Solano",
+            "playerId": null,
+            "shirt": 1,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 3,
+              "hairColour": 5
+            }
+          }
+        ],
+        "rating": 70,
+        "att": 70,
+        "def": 70
+      },
+      "score": [
+        1,
+        0
+      ],
+      "result": "win",
+      "decidedBy": null,
+      "shootout": null,
+      "advanced": null,
+      "rewards": {
+        "coins": 0,
+        "points": 0,
+        "promotedTo": null
+      },
+      "odds": null,
+      "expected": null,
+      "warmupBonus": 0,
+      "seed": "-774907:1797422400000",
+      "events": [
+        {
+          "minute": 8,
+          "side": "for",
+          "kind": "save",
+          "slot": 0
+        },
+        {
+          "minute": 28,
+          "side": "for",
+          "kind": "goal",
+          "slot": 0
+        }
+      ],
+      "moments": [
+        {
+          "id": "kickoff:0",
+          "minute": 0,
+          "kind": "kickoff",
+          "side": null,
+          "setup": "Harbour Town v Emberland: two halves of 20 minutes and no room to hide.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "for:8:0:save",
+          "minute": 8,
+          "kind": "save",
+          "side": "for",
+          "setup": "Kasper Jarlsen lays it off, and Cedric Wrenfield hits it hard.",
+          "outcome": "Nico Solano gets down low and turns it behind for a corner.",
+          "score": [
+            0,
+            0
+          ],
+          "play": {
+            "family": "dive",
+            "setup": 2,
+            "outcome": 2
+          },
+          "cast": {
+            "p": 0,
+            "q": 2,
+            "d": 0,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "dive",
+            "variation": "A",
+            "finish": "save",
+            "attacking": "for",
+            "mirrored": true,
+            "cast": {
+              "p": 0,
+              "q": 2,
+              "d": 0,
+              "gk": 4
+            },
+            "seed": "-774907:1797422400000:for:8:0:save",
+            "params": {
+              "pace": 0.926,
+              "aim": -0.399,
+              "height": 0.619,
+              "angle": -0.094
+            }
+          }
+        },
+        {
+          "id": "halftime:20",
+          "minute": 20,
+          "kind": "halftime",
+          "side": null,
+          "setup": "Half-time, and it is goalless. Plenty of effort, not much end product.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "fill:23",
+          "minute": 23,
+          "kind": "save",
+          "side": "for",
+          "setup": "A high ball comes in towards Frode Dovrek.",
+          "outcome": "Nico Solano rises and claims it above Frode Dovrek.",
+          "score": [
+            0,
+            0
+          ],
+          "play": {
+            "family": "claim",
+            "setup": 1,
+            "outcome": 0
+          },
+          "cast": {
+            "p": 1,
+            "q": 0,
+            "d": 1,
+            "gk": 4
+          },
+          "filler": true,
+          "replay": {
+            "version": 1,
+            "family": "claim",
+            "variation": "A",
+            "finish": "save",
+            "attacking": "for",
+            "mirrored": false,
+            "cast": {
+              "p": 1,
+              "q": 0,
+              "d": 1,
+              "gk": 4
+            },
+            "seed": "-774907:1797422400000:fill:23",
+            "params": {
+              "pace": -0.642,
+              "aim": -0.274,
+              "height": -0.321,
+              "angle": -0.274
+            }
+          }
+        },
+        {
+          "id": "incident:25",
+          "minute": 25,
+          "kind": "incident",
+          "side": "for",
+          "setup": "Cedric Wrenfield and Kasper Jarlsen swap wings, and Emberland have to rethink their marking.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "for:28:0:goal",
+          "minute": 28,
+          "kind": "goal",
+          "side": "for",
+          "setup": "Kasper Jarlsen whips a dangerous ball across the area.",
+          "outcome": "Back of the net! Cael Cinderfield tries to clear it and puts it into their own net! An own goal. Harbour Town take the lead. (1–0)",
+          "score": [
+            1,
+            0
+          ],
+          "play": {
+            "family": "ownGoal",
+            "setup": 0,
+            "outcome": 0
+          },
+          "cast": {
+            "p": 0,
+            "q": 2,
+            "d": 2,
+            "gk": 4
+          },
+          "goalText": "Back of the net! Cael Cinderfield tries to clear it and puts it into their own net! An own goal.",
+          "replay": {
+            "version": 1,
+            "family": "ownGoal",
+            "variation": "A",
+            "finish": "goal",
+            "attacking": "for",
+            "mirrored": true,
+            "cast": {
+              "p": 0,
+              "q": 2,
+              "d": 2,
+              "gk": 4
+            },
+            "seed": "-774907:1797422400000:for:28:0:goal",
+            "params": {
+              "pace": -0.335,
+              "aim": 0.02,
+              "height": 0.143,
+              "angle": 0.942
+            }
+          }
+        },
+        {
+          "id": "fill:32",
+          "minute": 32,
+          "kind": "save",
+          "side": "for",
+          "setup": "Kasper Jarlsen is clean through on goal.",
+          "outcome": "Nico Solano rushes out and smothers it at the feet of Kasper Jarlsen.",
+          "score": [
+            1,
+            0
+          ],
+          "play": {
+            "family": "smother",
+            "setup": 0,
+            "outcome": 0
+          },
+          "cast": {
+            "p": 2,
+            "q": 3,
+            "d": 0,
+            "gk": 4
+          },
+          "filler": true,
+          "replay": {
+            "version": 1,
+            "family": "smother",
+            "variation": "C",
+            "finish": "save",
+            "attacking": "for",
+            "mirrored": false,
+            "cast": {
+              "p": 2,
+              "q": 3,
+              "d": 0,
+              "gk": 4
+            },
+            "seed": "-774907:1797422400000:fill:32",
+            "params": {
+              "pace": -0.187,
+              "aim": -0.63,
+              "height": -0.914,
+              "angle": 0.402
+            }
+          }
+        },
+        {
+          "id": "fulltime:40",
+          "minute": 40,
+          "kind": "fulltime",
+          "side": null,
+          "setup": "Full time. Harbour Town take the win, 1–0.",
+          "outcome": null,
+          "score": [
+            1,
+            0
+          ],
+          "replay": null
+        }
+      ]
+    },
+    "favourite": false
+  },
+  "gauntlet": {
+    "report": {
+      "version": 1,
+      "id": "gauntlet:2026-50:bronze:0",
+      "revision": 1,
+      "competition": "gauntlet",
+      "playedAt": 1797422400000,
+      "ours": {
+        "name": "Harbour Town",
+        "crest": 1,
+        "kit": {
+          "primary": "#1b66ef",
+          "secondary": "#f2fbff"
+        },
+        "formation": "2-2",
+        "players": [
+          {
+            "slot": 0,
+            "role": "FWD",
+            "name": "Livio Giralda",
+            "playerId": null,
+            "shirt": 2,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 1,
+              "hairColour": 4
+            }
+          },
+          {
+            "slot": 1,
+            "role": "FWD",
+            "name": "Nico Castellan",
+            "playerId": null,
+            "shirt": 3,
+            "rating": null,
+            "sprite": {
+              "skin": 2,
+              "hairStyle": 4,
+              "hairColour": 3
+            }
+          },
+          {
+            "slot": 2,
+            "role": "DEF",
+            "name": "Garrick Lochran",
+            "playerId": null,
+            "shirt": 4,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 7,
+              "hairColour": 5
+            }
+          },
+          {
+            "slot": 3,
+            "role": "DEF",
+            "name": "Frode Ironvale",
+            "playerId": null,
+            "shirt": 5,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 7,
+              "hairColour": 3
+            }
+          },
+          {
+            "slot": 4,
+            "role": "GK",
+            "name": "Alonzo Solano",
+            "playerId": null,
+            "shirt": 1,
+            "rating": null,
+            "sprite": {
+              "skin": 0,
+              "hairStyle": 5,
+              "hairColour": 0
+            }
+          }
+        ],
+        "rating": null,
+        "att": null,
+        "def": null
+      },
+      "theirs": {
+        "name": "Emberland",
+        "crest": 5,
+        "kit": {
+          "primary": "#f33a50",
+          "secondary": "#24284a"
+        },
+        "formation": "1-2-1",
+        "players": [
+          {
+            "slot": 0,
+            "role": "FWD",
+            "name": "Garrick Cinderfield",
+            "playerId": null,
+            "shirt": 2,
+            "rating": null,
+            "sprite": {
+              "skin": 2,
+              "hairStyle": 4,
+              "hairColour": 4
+            }
+          },
+          {
+            "slot": 1,
+            "role": "MID",
+            "name": "Dorian Rushworth",
+            "playerId": null,
+            "shirt": 3,
+            "rating": null,
+            "sprite": {
+              "skin": 3,
+              "hairStyle": 2,
+              "hairColour": 2
+            }
+          },
+          {
+            "slot": 2,
+            "role": "MID",
+            "name": "Cael Cinderfield",
+            "playerId": null,
+            "shirt": 4,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 0,
+              "hairColour": 3
+            }
+          },
+          {
+            "slot": 3,
+            "role": "DEF",
+            "name": "Emrys Kilbrae",
+            "playerId": null,
+            "shirt": 5,
+            "rating": null,
+            "sprite": {
+              "skin": 1,
+              "hairStyle": 5,
+              "hairColour": 1
+            }
+          },
+          {
+            "slot": 4,
+            "role": "GK",
+            "name": "Nico Solano",
+            "playerId": null,
+            "shirt": 1,
+            "rating": null,
+            "sprite": {
+              "skin": 4,
+              "hairStyle": 3,
+              "hairColour": 5
+            }
+          }
+        ],
+        "rating": 70,
+        "att": 70,
+        "def": 70
+      },
+      "score": [
+        1,
+        1
+      ],
+      "result": "draw",
+      "decidedBy": null,
+      "shootout": null,
+      "advanced": null,
+      "rewards": {
+        "coins": 0,
+        "points": 0,
+        "promotedTo": null
+      },
+      "odds": null,
+      "expected": null,
+      "warmupBonus": 0,
+      "seed": "-395964:1797422400000",
+      "events": [
+        {
+          "minute": 1,
+          "side": "against",
+          "kind": "goal",
+          "slot": 0
+        },
+        {
+          "minute": 2,
+          "side": "for",
+          "kind": "goal",
+          "slot": 1
+        },
+        {
+          "minute": 19,
+          "side": "against",
+          "kind": "miss",
+          "slot": 0
+        },
+        {
+          "minute": 31,
+          "side": "against",
+          "kind": "miss",
+          "slot": 0
+        },
+        {
+          "minute": 35,
+          "side": "against",
+          "kind": "miss",
+          "slot": 2
+        }
+      ],
+      "moments": [
+        {
+          "id": "kickoff:0",
+          "minute": 0,
+          "kind": "kickoff",
+          "side": null,
+          "setup": "Kick-off. A small pitch, a fast ball and five players each. Here we go.",
+          "outcome": null,
+          "score": [
+            0,
+            0
+          ],
+          "replay": null
+        },
+        {
+          "id": "against:1:0:goal",
+          "minute": 1,
+          "kind": "goal",
+          "side": "against",
+          "setup": "A shot comes in from Garrick Cinderfield, heading just wide.",
+          "outcome": "Emberland have it. Garrick Lochran sticks out a leg, and it spins into the corner. Straight from the start! (0–1)",
+          "score": [
+            0,
+            1
+          ],
+          "play": {
+            "family": "deflection",
+            "setup": 2,
+            "outcome": 1
+          },
+          "cast": {
+            "p": 0,
+            "q": 3,
+            "d": 2,
+            "gk": 4
+          },
+          "goalText": "Emberland have it. Garrick Lochran sticks out a leg, and it spins into the corner.",
+          "replay": {
+            "version": 1,
+            "family": "deflection",
+            "variation": "A",
+            "finish": "goal",
+            "attacking": "against",
+            "mirrored": false,
+            "cast": {
+              "p": 0,
+              "q": 3,
+              "d": 2,
+              "gk": 4
+            },
+            "seed": "-395964:1797422400000:against:1:0:goal",
+            "params": {
+              "pace": 0.509,
+              "aim": -0.138,
+              "height": 0.122,
+              "angle": -0.133
+            }
+          }
+        },
+        {
+          "id": "for:2:1:goal",
+          "minute": 2,
+          "kind": "goal",
+          "side": "for",
+          "setup": "A low cross comes in from Frode Ironvale.",
+          "outcome": "That's in! Emrys Kilbrae tries to clear it and puts it into their own net! An own goal. Straight from the start! (1–1)",
+          "score": [
+            1,
+            1
+          ],
+          "play": {
+            "family": "ownGoal",
+            "setup": 2,
+            "outcome": 0
+          },
+          "cast": {
+            "p": 1,
+            "q": 3,
+            "d": 3,
+            "gk": 4
+          },
+          "goalText": "That's in! Emrys Kilbrae tries to clear it and puts it into their own net! An own goal.",
+          "replay": {
+            "version": 1,
+            "family": "ownGoal",
+            "variation": "A",
+            "finish": "goal",
+            "attacking": "for",
+            "mirrored": true,
+            "cast": {
+              "p": 1,
+              "q": 3,
+              "d": 3,
+              "gk": 4
+            },
+            "seed": "-395964:1797422400000:for:2:1:goal",
+            "params": {
+              "pace": 0.067,
+              "aim": -0.507,
+              "height": 0.872,
+              "angle": -0.7
+            }
+          }
+        },
+        {
+          "id": "against:19:0:miss",
+          "minute": 19,
+          "kind": "miss",
+          "side": "against",
+          "setup": "Garrick Cinderfield takes aim from just outside the area.",
+          "outcome": "It cannons off the crossbar and away to safety.",
+          "score": [
+            1,
+            1
+          ],
+          "play": {
+            "family": "bar",
+            "setup": 1,
+            "outcome": 2
+          },
+          "cast": {
+            "p": 0,
+            "q": 3,
+            "d": 1,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "bar",
+            "variation": "B",
+            "finish": "miss",
+            "attacking": "against",
+            "mirrored": true,
+            "cast": {
+              "p": 0,
+              "q": 3,
+              "d": 1,
+              "gk": 4
+            },
+            "seed": "-395964:1797422400000:against:19:0:miss",
+            "params": {
+              "pace": -0.367,
+              "aim": -0.946,
+              "height": -0.196,
+              "angle": -0.496
+            }
+          }
+        },
+        {
+          "id": "halftime:20",
+          "minute": 20,
+          "kind": "halftime",
+          "side": null,
+          "setup": "All square at the break, 1–1. Both keepers have been busy.",
+          "outcome": null,
+          "score": [
+            1,
+            1
+          ],
+          "replay": null
+        },
+        {
+          "id": "against:31:0:miss",
+          "minute": 31,
+          "kind": "miss",
+          "side": "against",
+          "setup": "Dorian Rushworth drops the ball into the path of Garrick Cinderfield.",
+          "outcome": "Over the top! Garrick Cinderfield gets underneath it.",
+          "score": [
+            1,
+            1
+          ],
+          "play": {
+            "family": "over",
+            "setup": 1,
+            "outcome": 1
+          },
+          "cast": {
+            "p": 0,
+            "q": 1,
+            "d": 3,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "over",
+            "variation": "B",
+            "finish": "miss",
+            "attacking": "against",
+            "mirrored": true,
+            "cast": {
+              "p": 0,
+              "q": 1,
+              "d": 3,
+              "gk": 4
+            },
+            "seed": "-395964:1797422400000:against:31:0:miss",
+            "params": {
+              "pace": 0.295,
+              "aim": -0.224,
+              "height": -0.341,
+              "angle": -0.733
+            }
+          }
+        },
+        {
+          "id": "against:35:2:miss",
+          "minute": 35,
+          "kind": "miss",
+          "side": "against",
+          "setup": "Cael Cinderfield has the keeper beaten and an open goal in sight.",
+          "outcome": "Cael Cinderfield rounds Alonzo Solano, but the angle is gone, and it rolls wide.",
+          "score": [
+            1,
+            1
+          ],
+          "play": {
+            "family": "rounded",
+            "setup": 2,
+            "outcome": 0
+          },
+          "cast": {
+            "p": 2,
+            "q": 3,
+            "d": 1,
+            "gk": 4
+          },
+          "replay": {
+            "version": 1,
+            "family": "rounded",
+            "variation": "A",
+            "finish": "miss",
+            "attacking": "against",
+            "mirrored": true,
+            "cast": {
+              "p": 2,
+              "q": 3,
+              "d": 1,
+              "gk": 4
+            },
+            "seed": "-395964:1797422400000:against:35:2:miss",
+            "params": {
+              "pace": -0.596,
+              "aim": 0.923,
+              "height": 0.193,
+              "angle": 0.893
+            }
+          }
+        },
+        {
+          "id": "fulltime:40",
+          "minute": 40,
+          "kind": "fulltime",
+          "side": null,
+          "setup": "Full time. It finishes 1–1, and the points are shared.",
+          "outcome": null,
+          "score": [
+            1,
+            1
+          ],
+          "replay": null
+        }
+      ]
+    },
+    "favourite": false
+  }
+}

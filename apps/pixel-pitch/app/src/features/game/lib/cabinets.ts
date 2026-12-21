@@ -1,0 +1,30 @@
+import type { Cabinet, GameConfig } from '@ld/pixel-pitch-core'
+import { CABINETS as CABINET_IDS, cabinetMax } from '@ld/pixel-pitch-core'
+
+export interface CabinetInfo {
+  cabinet: Cabinet
+  name: string
+  /** One line for the arcade's list. */
+  blurb: string
+  /** How to play, on the screen before a play starts. */
+  how: string
+}
+
+/** Every arcade game, in the order the arcade lists them. */
+export const CABINETS: CabinetInfo[] = [
+  { cabinet: 'kick', name: 'Free Kick', blurb: 'Five free kicks over the wall. Time the aim into the top corner. A kick after a top corner counts double.', how: 'Tap KICK! when the aim is over the yellow, inside the post: the top corner. Close to it still beats the keeper; further off, the keeper or the wall; past the post, wide. Each kick has its own distance: long range means a small target, and some aims are fast or targets move. A kick after a top corner counts double.' },
+  { cabinet: 'keepy', name: 'Keepy-Uppy', blurb: 'Tap the ball to keep it up. It drifts about and gets faster. Every tenth ball is gold.', how: 'Tap the ball to kick it up when it drops into the shaded zone. Each kick sends it off to one side, so follow it. Tap too early, or miss the ball, and you stumble. 30 seconds; every tenth ball is gold and counts double.' },
+  { cabinet: 'pens', name: 'Penalty Shootout', blurb: 'Five penalties. Beat the keeper: the corners are worth double.', how: 'The ball wanders about the goal, over the bar and wide of the posts, and the keeper moves along the line. Tap when the ball is where you want to shoot, away from the keeper. A goal is 1 point, a corner 2.' },
+  { cabinet: 'keeper', name: 'Keeper Reflex', blurb: 'You are in goal. Tap the ball to save it.', how: 'A shot flies from the spot at the goal. Tap the ball before it crosses the line and your keeper dives to save it. Tap before it is struck and you are beaten. Ten shots, each quicker.' },
+  { cabinet: 'dribble', name: 'Dribble Dash', blurb: 'Run the pitch, round the defenders.', how: 'Defenders come down three lanes. Tap left or right to switch lane and go round them. It gets faster. One tackle ends it.' },
+]
+
+/** The best score a play of each game can reach, for "best 12 / 27". */
+export function topScore(cabinet: Cabinet, config: GameConfig) {
+  return cabinetMax(cabinet, config)
+}
+
+/** Whether a route parameter names a cabinet that exists. */
+export function isCabinet(value: string | undefined): value is Cabinet {
+  return CABINET_IDS.includes(value as Cabinet)
+}

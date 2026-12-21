@@ -1,0 +1,5 @@
+# Files that break a docs/mobile-ux.md rule today, as "<rule> <path>". Fix one and remove its line; never add to it.
+# Brick Car has no server: these are local save timestamps and run timings, not countdowns.
+clock src/pages/HomePage.tsx
+clock src/pages/RunPage.tsx
+clock src/pages/StarterPage.tsx

@@ -1,0 +1,90 @@
+import type { PluginOption } from 'vite'
+import type { ManifestOptions, VitePWAOptions } from 'vite-plugin-pwa'
+import { VitePWA } from 'vite-plugin-pwa'
+
+export interface PwaConfigOptions {
+  name: string
+  shortName: string
+  description?: string
+  themeColor?: string
+  backgroundColor?: string
+  devEnabled?: boolean
+  /** `any` omits the lock so the manifest follows the device. */
+  orientation?: 'portrait' | 'landscape' | 'any'
+  /**
+   * An SVG for vite-plugin-pwa to make the install icons from. Off by default: `brand:build` puts the icons in
+   * `public/` (docs/brand.md) and they are listed by themselves. To use it, add `@vite-pwa/assets-generator` to the app.
+   */
+  iconSource?: string | false
+  /** Largest file the service worker precaches, in KB. 600 by default; a game with a physics engine needs more. */
+  maxPrecacheKb?: number
+  /**
+   * The app's own icons, already in `public/`, when they are not the brand set (pixel art that must not be
+   * resampled). Use with `iconSource: false`. Listed in the manifest and precached with the shell.
+   */
+  icons?: ManifestOptions['icons']
+  /** More of the app shell to precache, as globs (for example `'**\/*.m4a'` for sound effects). */
+  extraGlobPatterns?: string[]
+}
+
+/**
+ * The service worker caches the app shell only. It never touches `/api`: responses there belong to one signed-in
+ * user, and a cache keyed by URL is shared by everyone who uses the device (two users can both own
+ * `/api/private-media/file/photo.png`). Offline data comes from the per-user IndexedDB cache in `@ld/react-utils`.
+ */
+export function createPwaPlugin(options: PwaConfigOptions): PluginOption {
+  return VitePWA(pwaOptions(options))
+}
+
+/** What `createPwaPlugin` hands to vite-plugin-pwa. Separate so the choices can be tested without a build. */
+export function pwaOptions(options: PwaConfigOptions): Partial<VitePWAOptions> {
+  const {
+    name,
+    shortName,
+    description = '',
+    themeColor = '#ffffff',
+    backgroundColor = themeColor,
+    devEnabled = false,
+    orientation = 'portrait',
+    iconSource = false,
+    icons,
+    extraGlobPatterns = [],
+    maxPrecacheKb = 600,
+  } = options
+
+  return {
+    injectRegister: false,
+    registerType: 'prompt',
+    includeAssets: ['favicon.svg', ...(icons ?? []).map(icon => icon.src.replace(/^\//, ''))],
+    manifest: {
+      name,
+      short_name: shortName,
+      description,
+      theme_color: themeColor,
+      background_color: backgroundColor,
+      display: 'standalone',
+      ...(orientation === 'any' ? {} : { orientation }),
+      start_url: '/',
+      scope: '/',
+      ...(icons ? { icons } : {}),
+    },
+    pwaAssets: iconSource === false
+      ? { disabled: true }
+      : { preset: 'minimal-2023', image: iconSource },
+    workbox: {
+      globPatterns: ['**/*.{js,css,html,ico,png,svg,woff2}', ...extraGlobPatterns],
+      // Only link previews fetch it, never the app.
+      globIgnores: ['**/og-image.png'],
+      cleanupOutdatedCaches: true,
+      clientsClaim: true,
+      navigateFallbackDenylist: [/^\/api\//],
+      // Large lazy chunks load on demand instead of bloating the first install.
+      maximumFileSizeToCacheInBytes: maxPrecacheKb * 1024,
+      runtimeCaching: [],
+    },
+    devOptions: {
+      enabled: devEnabled,
+      type: 'module',
+    },
+  }
+}

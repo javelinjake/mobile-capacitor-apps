@@ -1,0 +1,14 @@
+{
+  "extends": "../../../packages/config-typescript/backend.json",
+  "compilerOptions": {
+    "types": []
+  },
+  "include": [
+    "src/**/*.ts",
+    "themes/*.json",
+    "packs/*.json",
+    "*.json",
+    "tests/**/*.ts",
+    "vitest.config.ts"
+  ]
+}

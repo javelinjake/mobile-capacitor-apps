@@ -1,0 +1,45 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/ui/display.css";
+@import "@ld/ui/boxed.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled fonts for the themes on show. SIL Open Font License. */
+@import "@fontsource/barlow-condensed/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-800.css";
+@import "@fontsource/barlow-condensed/latin-800-italic.css";
+@import "@fontsource/jersey-10/latin-400.css";
+@import "@fontsource/nunito/latin-600.css";
+@import "@fontsource/nunito/latin-800.css";
+@import "@fontsource/nunito/latin-800-italic.css";
+/* Undisclosed Fee's own theme file, so the playground shows exactly what the app ships. */
+@import "../../../../undisclosed-fee/app/src/assets/theme.css";
+@import "./themes.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/forms/src";
+@source "../../../../../packages/mobile-ui/src";
+
+@plugin "daisyui" {
+  themes: cmyk, dracula;
+}
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-display: var(--font-sans);
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background: var(--color-base-100);
+  }
+}
+
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-weight: 600;
+  opacity: 0.6;
+}
