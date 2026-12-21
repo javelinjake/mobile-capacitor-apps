@@ -182,6 +182,7 @@ flowchart TB
     UF["Undisclosed Fee<br/>app · api · core · content · brand"]
     MC["Muddle Club<br/>app · core · room · content · brand"]
     BC["Brick Car<br/>app · core"]
+    SB["Skirting Board GP<br/>app · core · art · brand"]
     TP["Template<br/>app · api · brand"]
   end
 
