@@ -2,7 +2,7 @@
 
 A monorepo for designing, building and running mobile apps and games from one React and TypeScript codebase per product. Each product runs as an installable PWA and as an iOS and Android app through Capacitor, on a shared foundation: a design system built for phones, an offline write queue, a typed layer over native device APIs, a backend factory for Payload and Better Auth, and tooling that scaffolds, brands, checks and provisions each new app.
 
-Four products are built on it so far: a football club management game, a daily football quiz with private leagues, a realtime party game for a room full of phones, and a 3D build-and-drive toy car game. They share the platform without depending on each other.
+Five products are built on it so far: a football club management game, a daily football quiz with private leagues, a realtime party game for a room full of phones, a 3D build-and-drive toy car game, and an idle racing game. They share the platform without depending on each other.
 
 I designed and built all of it: product and interaction design, the client apps, the backends, the realtime server, the shared packages and the tooling. How AI coding agents fit into that work is described [below](#working-with-ai-agents).
 
@@ -39,10 +39,11 @@ I designed and built all of it: product and interaction design, the client apps,
 | **Undisclosed Fee** ([`apps/undisclosed-fee`](apps/undisclosed-fee)) | A daily football quiz where the rarer answer is worth more, played in private leagues with day and week tables. | Server-owned answers and clocks (answers never reach the client), per-player locks, scheduled jobs, shareable image cards, quiet-hours notifications. |
 | **Muddle Club** ([`apps/roomsnug`](apps/roomsnug)) | Thirteen party games for up to twelve phones in one room: quiz, draw, bluff, shout and keep your tea level by tilting your phone. | A realtime room server on Cloudflare Durable Objects with hibernating WebSockets, a pure reducer for game rules, per-player redacted views, motion sensors. |
 | **Brick Car** ([`apps/brick-car`](apps/brick-car)) | Build a toy car from bricks, drive it through challenges in a kitchen and a garden, change it and drive again. Runs entirely on the device. | three.js rendering, Rapier physics with a ray-cast vehicle, a fixed-step loop, landscape lock, an app with no backend at all. |
+| **Skirting Board GP** ([`apps/skirting-board-gp`](apps/skirting-board-gp)) | A tapping game: toy cars race round the skirting boards of a house. Tap the race for coins, spend them on faster motors, more cars and new rooms, and the cars keep earning while you are away. No sign-in, adverts or purchases. | An idle-game clock that pays time away once and never twice, a save kept in two alternating checksummed slots, a three.js race drawn at a quality tier that steps down when the phone cannot keep up, sounds made from arithmetic rather than audio files, a game menu docked over the live game. |
 | **Template** ([`apps/template`](apps/template)) | The starting point every new app is copied from: auth, offline-first notes, settings. | The reference wiring for every shared package, and the integration tests that prove one user cannot reach another's data. |
 | **Playground** ([`apps/playground`](apps/playground)) | Every shared component with sample data, in five themes, with a reduced-motion switch. | The design system in isolation. |
 
-**Status.** All four products are in development and playtesting at version 0.1.0. Each builds for iOS and Android through Capacitor and has been built as an Android playtest build; Pixel Pitch has [recorded device playtests](docs/products/pixel-pitch/playtests). The store release tooling is written, but no app has been published to the App Store or Google Play yet.
+**Status.** All five products are in development and playtesting at version 0.1.0. Each builds for iOS and Android through Capacitor and has been built as an Android playtest build; Pixel Pitch has [recorded device playtests](docs/products/pixel-pitch/playtests). The store release tooling is written, but no app has been published to the App Store or Google Play yet.
 
 ## Visual overview
 
@@ -216,7 +217,7 @@ flowchart TB
 **How products stay independent.**
 
 - **Apps own product; packages own mechanism.** Routes, screens, themes, copy, game rules, database collections, which writes are queued, push handling and deep-link targets live in the app. Storage, the outbox, the app shell, dialogs, native wrappers and the backend factory live in packages. Packages never import from `apps/`.
-- **Shared components are themed, not styled.** They use DaisyUI tokens and CSS variables that each app's theme sets (display font, banner slant, label font), so the same `ConfirmDialog`, settings rows and toasts, used by all five apps, take on each app's look.
+- **Shared components are themed, not styled.** They use DaisyUI tokens and CSS variables that each app's theme sets (display font, banner slant, label font), so the same `ConfirmDialog`, settings rows and toasts, take on each app's look in every app that uses them.
 - **Opt-in by entry point.** `@ld/native` has 17 subpath exports and `@ld/utils` one per helper, so an app bundles only what it imports.
 - **One backend and database per product.** Products share account, privacy and purchase code through `@ld/backend`, but never data ([why](docs/backend.md#why-one-backend-per-app)).
 - **Lifting, not copying.** A component another app could use is moved into a package, themed by tokens, given tests and a playground page, and the app it came from is switched to it in the same change.
@@ -329,7 +330,7 @@ Capacitor adds and removes listeners asynchronously, and React Strict Mode mount
 The design system and the products were designed together, and most of the platform's UX rules came from watching people play on real phones.
 
 - **A rulebook written from bugs.** [`docs/mobile-ux.md`](docs/mobile-ux.md) records each rule with the problem that caused it: Home sits after Back on every off-home screen because players got lost several screens deep; repeated toasts collapse into one with a count, after seven arcade skips once stacked seven identical toasts on screen; overlays render into `document.body` because a sheet inside an animated block became a clipped strip. Several of these are enforced by the architecture check.
-- **Components that cannot drift.** Shared components use theme tokens only. Display type and shapes (`--font-display`, `--ld-slant`, `--ld-label-font`) come from each app's theme, so five visually distinct apps share one component set: confirmations, settings rows and toasts are the same code in all five, and the app shell and sheets in four. The [playground](apps/playground) shows every component in five themes.
+- **Components that cannot drift.** Shared components use theme tokens only. Display type and shapes (`--font-display`, `--ld-slant`, `--ld-label-font`) come from each app's theme, so visually distinct apps share one component set: confirmations, settings rows, toasts, the app shell and sheets are the same code in every app that uses them. The [playground](apps/playground) shows every component in five themes.
 - **Every screen has a state for every moment.** Screens render cached data, a pending state or an empty state, never a blank page waiting for the network. In the template, only the list waits; a note written offline shows as pending and syncs later ([`NotesScreen.tsx`](apps/template/app/src/features/notes/components/NotesScreen.tsx)).
 - **Layout that respects the device.** The app shell is a fixed-height column that ends at the on-screen keyboard and keeps clear of the notch and home indicator through `--safe-*` variables. Actions that must stay in reach sit in a `ScreenFooter` outside the scroll. Lists and grids reserve their space so nothing jumps when data arrives.
 - **Feedback you can feel.** Buttons sink when pressed and tick under the thumb, through one per-app vibration switch. Countdowns build from a light to a heavy tick over their last ten seconds. Destructive actions confirm with a dialog, never `window.confirm`.
@@ -369,13 +370,13 @@ No performance figures are claimed here; these are the mechanisms in the code.
 
 ## Testing and code quality
 
-**Test files:** 393 in total.
+**Test files:** 410 in total.
 
 | Kind | Files | Where |
 | --- | --- | --- |
-| Unit | 294 | Shared packages (97), game rules in each `core` (98 across Pixel Pitch, Brick Car, Undisclosed Fee and Muddle Club), app logic, the room server, tooling (21) |
+| Unit | 309 | Shared packages (103), game rules in each `core` (104 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club and Skirting Board GP), app logic, the room server, tooling (21) |
 | Integration | 68 | Each api against a real Postgres (Pixel Pitch 42, Undisclosed Fee 13, Template 12) and the Muddle Club Worker (1) |
-| End-to-end | 31 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template |
+| End-to-end | 33 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template |
 
 **Architecture check.** [`architecture-check.sh`](tooling/architecture-check/architecture-check.sh) runs in every workspace. Its rules, by group:
 
