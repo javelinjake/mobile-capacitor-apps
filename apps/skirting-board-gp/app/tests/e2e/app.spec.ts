@@ -10,6 +10,8 @@ test('tapping the track earns coins, which buy the first upgrade, and both are k
   await page.goto('/')
   const track = page.getByTestId('tap-surface')
   await expect(page.getByTestId('tap-prompt')).toBeVisible()
+  // Hold the clock while tapping: otherwise a slow machine's taps take long enough for the cars to earn more.
+  await page.clock.pauseAt(await page.evaluate(() => Date.now()) + 1000)
   // Nothing is offered until it is within reach.
   await expect(page.getByTestId('upgrade-motor')).toBeHidden()
   await expect(page.getByTestId('next-track')).toBeHidden()
