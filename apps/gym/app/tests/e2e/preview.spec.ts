@@ -89,7 +89,7 @@ test('set up a library programme for dumbbells and start Up next with a suggeste
   await page.getByRole('button', { name: 'Dumbbells only' }).click()
   await expect(page.getByText('Swapped from Back squat for your kit').first()).toBeVisible()
   await page.getByRole('button', { name: 'Start Foundations →' }).click()
-  await expect(page.getByRole('heading', { name: 'Full body A' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Full body A', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Start Full body A' }).click()
   await expect(page.getByTestId('suggestion')).toContainText('Start light')
   await expect(page.getByRole('textbox', { name: 'Load per hand (kg)' })).toHaveValue('2.5')

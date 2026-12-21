@@ -54,18 +54,23 @@ Every logo, icon, favicon, store graphic and launch screen above is drawn from c
 
 *Pixel Pitch match replays, rendered in the app from the same seeded match the server plays.*
 
-### The games in motion
+### The apps in motion
 
 | Pixel Pitch | Undisclosed Fee | Muddle Club |
 | --- | --- | --- |
 | ![Pixel Pitch: founding a club, the first match's penalty, the squad, then tearing open a pack and turning over three player cards](docs/media/pixel-pitch.gif) | ![Undisclosed Fee: the how-to-play cards, five timed questions answered from the suggestion list, then the day's window of signings and every valid answer](docs/media/undisclosed-fee.gif) | ![Muddle Club: creating a room, pretend players taking seats, a Quick Quiz countdown and questions, the winner and the room's scores](docs/media/muddle-club.gif) |
 | Found a club, play the first match, open a pack | Today's five questions, then the window | Start a room and play a Quick Quiz |
 
+| Skirting Board GP | Gym |
+| --- | --- |
+| ![Skirting Board GP: toy cars racing round a bedroom skirting board, the oval rebuilt as a figure-eight flyover, then a track under the desk and one out into the hallway, the coins and earnings per second climbing with each](docs/media/skirting-board-gp.gif) | ![Gym: logging a set of bench press with the plates drawn on the bar, finishing and saving the workout as Push day, then setting up the Foundations programme for dumbbells only and starting Full body A with a suggested weight](docs/media/gym.gif) |
+| Build every track while the race keeps running | Log and save a workout, then start a library programme |
+
 ![Brick Car: choosing the Racer, picking a brick, colour and mirror in the builder, then a countdown and a run down the kitchen ramp to the results](docs/media/brick-car.gif)
 
 *Brick Car: change the car in the builder, then drive it.*
 
-Each clip is one of the app's own Playwright journeys, recorded in Chromium on the Android phone profile with mock data and slowed to a readable pace. The Undisclosed Fee journey gives the same name to every question on purpose, so each answer comes out as a £50m panic buy. Muddle Club's other players are the practice room's pretend players.
+Each clip is one of the app's own Playwright journeys, recorded in Chromium on the Android phone profile with mock data and slowed to a readable pace. The Undisclosed Fee journey gives the same name to every question on purpose, so each answer comes out as a £50m panic buy. Muddle Club's other players are the practice room's pretend players. Skirting Board GP's journey is handed the coins for each track through its playtest tools, so the whole house is built in ten seconds rather than an evening of tapping. Gym's clip is two journeys, one after the other.
 
 <!--
   STILL TO CAPTURE (save under docs/media/):
