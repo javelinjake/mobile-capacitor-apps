@@ -1,0 +1,1581 @@
+{
+  "note": "Shares are estimates by the content author, not measured.",
+  "questions": [
+    {
+      "id": "england-2003-final-xv",
+      "prompt": "Name a player who started the 2003 World Cup final for England",
+      "topic": "england",
+      "answerType": "player",
+      "difficulty": "easy",
+      "answers": [
+        {
+          "person": "jonny-wilkinson",
+          "share": 0.22
+        },
+        {
+          "person": "martin-johnson",
+          "share": 0.14
+        },
+        {
+          "person": "jason-robinson",
+          "share": 0.09
+        },
+        {
+          "person": "lawrence-dallaglio",
+          "share": 0.08
+        },
+        {
+          "person": "matt-dawson",
+          "share": 0.05
+        },
+        {
+          "person": "will-greenwood",
+          "share": 0.05
+        },
+        {
+          "person": "mike-tindall",
+          "share": 0.04
+        },
+        {
+          "person": "ben-cohen",
+          "share": 0.03
+        },
+        {
+          "person": "josh-lewsey",
+          "share": 0.03
+        },
+        {
+          "person": "phil-vickery",
+          "share": 0.03
+        },
+        {
+          "person": "richard-hill",
+          "share": 0.025
+        },
+        {
+          "person": "neil-back",
+          "share": 0.025
+        },
+        {
+          "person": "steve-thompson",
+          "share": 0.02
+        },
+        {
+          "person": "ben-kay",
+          "share": 0.012
+        },
+        {
+          "person": "trevor-woodman",
+          "share": 0.008
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/2003_Rugby_World_Cup_final"
+      ],
+      "notes": "The starting fifteen. Leonard, Moody, Catt and Balshaw came off the bench and are not valid; West, Corry and Bracken stayed on it."
+    },
+    {
+      "id": "rwc-winning-coach",
+      "prompt": "Name a head coach who has won the men's Rugby World Cup (1987–2023)",
+      "topic": "coaches",
+      "answerType": "coach",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "clive-woodward",
+          "share": 0.28
+        },
+        {
+          "person": "rassie-erasmus",
+          "share": 0.16
+        },
+        {
+          "person": "steve-hansen",
+          "share": 0.1
+        },
+        {
+          "person": "graham-henry",
+          "share": 0.1
+        },
+        {
+          "person": "jake-white",
+          "share": 0.05
+        },
+        {
+          "person": "jacques-nienaber",
+          "share": 0.03
+        },
+        {
+          "person": "kitch-christie",
+          "share": 0.02
+        },
+        {
+          "person": "bob-dwyer",
+          "share": 0.015
+        },
+        {
+          "person": "rod-macqueen",
+          "share": 0.015
+        },
+        {
+          "person": "brian-lochore",
+          "share": 0.01
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Rugby_World_Cup_records"
+      ],
+      "notes": "Ten coaches for ten tournaments. Nienaber was head coach in 2023, with Erasmus as director of rugby: only Nienaber counts for 2023."
+    },
+    {
+      "id": "premiership-top-ten-tries",
+      "prompt": "Name one of the ten highest try scorers in Premiership history",
+      "topic": "premiership",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "chris-ashton",
+          "share": 0.25
+        },
+        {
+          "person": "christian-wade",
+          "share": 0.1
+        },
+        {
+          "person": "danny-care",
+          "share": 0.08
+        },
+        {
+          "person": "jonny-may",
+          "share": 0.08
+        },
+        {
+          "person": "mark-cueto",
+          "share": 0.06
+        },
+        {
+          "person": "tom-varndell",
+          "share": 0.05
+        },
+        {
+          "person": "mike-brown",
+          "share": 0.04
+        },
+        {
+          "person": "matt-banahan",
+          "share": 0.025
+        },
+        {
+          "person": "paul-sackey",
+          "share": 0.02
+        },
+        {
+          "person": "steve-hanley",
+          "share": 0.01
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Premiership_Rugby"
+      ],
+      "notes": "The table as it stood on 5 December 2026: Ashton 101, Wade 100, Varndell 92, Cueto 90, Care 85, May 78, Hanley 75, Brown 72, Banahan 71, Sackey 69. Wade is still playing, so the order can change."
+    },
+    {
+      "id": "six-nations-player-of-championship",
+      "prompt": "Name a Six Nations Player of the Championship (2004–2026)",
+      "topic": "six-nations",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "antoine-dupont",
+          "share": 0.2
+        },
+        {
+          "person": "brian-odriscoll",
+          "share": 0.14
+        },
+        {
+          "person": "stuart-hogg",
+          "share": 0.07
+        },
+        {
+          "person": "alun-wyn-jones",
+          "share": 0.05
+        },
+        {
+          "person": "shane-williams",
+          "share": 0.05
+        },
+        {
+          "person": "paul-oconnell",
+          "share": 0.04
+        },
+        {
+          "person": "louis-bielle-biarrey",
+          "share": 0.04
+        },
+        {
+          "person": "leigh-halfpenny",
+          "share": 0.03
+        },
+        {
+          "person": "tommy-bowe",
+          "share": 0.015
+        },
+        {
+          "person": "mike-brown",
+          "share": 0.015
+        },
+        {
+          "person": "martyn-williams",
+          "share": 0.012
+        },
+        {
+          "person": "dan-lydiate",
+          "share": 0.01
+        },
+        {
+          "person": "jacob-stockdale",
+          "share": 0.01
+        },
+        {
+          "person": "hamish-watson",
+          "share": 0.01
+        },
+        {
+          "person": "gordon-darcy",
+          "share": 0.008
+        },
+        {
+          "person": "tommaso-menoncello",
+          "share": 0.008
+        },
+        {
+          "person": "andrea-masi",
+          "share": 0.003
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Six_Nations_Championship",
+        "https://en.wikipedia.org/wiki/Six_Nations_Player_of_the_Championship"
+      ],
+      "notes": "Seventeen winners in 23 years: O'Driscoll and Dupont three times each, Hogg and Bielle-Biarrey twice."
+    },
+    {
+      "id": "munster-2006-final-xv",
+      "prompt": "Name a player who started the 2006 Heineken Cup final for Munster",
+      "topic": "european-cup",
+      "answerType": "player",
+      "difficulty": "hard",
+      "answers": [
+        {
+          "person": "ronan-ogara",
+          "share": 0.16
+        },
+        {
+          "person": "paul-oconnell",
+          "share": 0.15
+        },
+        {
+          "person": "peter-stringer",
+          "share": 0.1
+        },
+        {
+          "person": "anthony-foley",
+          "share": 0.07
+        },
+        {
+          "person": "donncha-ocallaghan",
+          "share": 0.04
+        },
+        {
+          "person": "john-hayes",
+          "share": 0.04
+        },
+        {
+          "person": "david-wallace",
+          "share": 0.03
+        },
+        {
+          "person": "jerry-flannery",
+          "share": 0.03
+        },
+        {
+          "person": "denis-leamy",
+          "share": 0.02
+        },
+        {
+          "person": "marcus-horan",
+          "share": 0.02
+        },
+        {
+          "person": "trevor-halstead",
+          "share": 0.015
+        },
+        {
+          "person": "shaun-payne",
+          "share": 0.008
+        },
+        {
+          "person": "ian-dowling",
+          "share": 0.006
+        },
+        {
+          "person": "anthony-horgan",
+          "share": 0.005
+        },
+        {
+          "person": "john-kelly",
+          "share": 0.004
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/2006_Heineken_Cup_final"
+      ],
+      "notes": "Munster 23–19 Biarritz, Cardiff. The starting fifteen: Quinlan, Mick O'Driscoll and Pucciariello came on and are not valid."
+    },
+    {
+      "id": "rwc-winning-captain",
+      "prompt": "Name a captain who has lifted the men's Rugby World Cup (1987–2023)",
+      "topic": "world-cups",
+      "answerType": "player",
+      "difficulty": "easy",
+      "answers": [
+        {
+          "person": "richie-mccaw",
+          "share": 0.28
+        },
+        {
+          "person": "martin-johnson",
+          "share": 0.2
+        },
+        {
+          "person": "siya-kolisi",
+          "share": 0.16
+        },
+        {
+          "person": "francois-pienaar",
+          "share": 0.1
+        },
+        {
+          "person": "john-smit",
+          "share": 0.04
+        },
+        {
+          "person": "john-eales",
+          "share": 0.04
+        },
+        {
+          "person": "david-kirk",
+          "share": 0.015
+        },
+        {
+          "person": "nick-farr-jones",
+          "share": 0.015
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Rugby_World_Cup_records"
+      ],
+      "notes": "Eight captains for ten tournaments: McCaw (2011, 2015) and Kolisi (2019, 2023) twice each."
+    },
+    {
+      "id": "lions-2013-third-test-xv",
+      "prompt": "Name a player who started the Lions' series-winning third Test against Australia in 2013",
+      "topic": "lions",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "leigh-halfpenny",
+          "share": 0.16
+        },
+        {
+          "person": "george-north",
+          "share": 0.13
+        },
+        {
+          "person": "johnny-sexton",
+          "share": 0.1
+        },
+        {
+          "person": "alun-wyn-jones",
+          "share": 0.09
+        },
+        {
+          "person": "jamie-roberts",
+          "share": 0.06
+        },
+        {
+          "person": "jonathan-davies",
+          "share": 0.05
+        },
+        {
+          "person": "adam-jones",
+          "share": 0.04
+        },
+        {
+          "person": "mike-phillips",
+          "share": 0.035
+        },
+        {
+          "person": "tommy-bowe",
+          "share": 0.03
+        },
+        {
+          "person": "sean-obrien",
+          "share": 0.03
+        },
+        {
+          "person": "taulupe-faletau",
+          "share": 0.03
+        },
+        {
+          "person": "alex-corbisiero",
+          "share": 0.02
+        },
+        {
+          "person": "dan-lydiate",
+          "share": 0.015
+        },
+        {
+          "person": "richard-hibbard",
+          "share": 0.012
+        },
+        {
+          "person": "geoff-parling",
+          "share": 0.008
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/2013_British_%26_Irish_Lions_tour_to_Australia"
+      ],
+      "notes": "Lions 41–16, Sydney, 6 July 2013. Brian O'Driscoll was left out of the 23 and Sam Warburton was injured, so neither is valid; Alun Wyn Jones was captain."
+    },
+    {
+      "id": "england-head-coach-since-1988",
+      "prompt": "Name a head coach of the England men's team since 1988",
+      "topic": "coaches",
+      "answerType": "coach",
+      "difficulty": "easy",
+      "answers": [
+        {
+          "person": "eddie-jones",
+          "share": 0.25
+        },
+        {
+          "person": "clive-woodward",
+          "share": 0.2
+        },
+        {
+          "person": "steve-borthwick",
+          "share": 0.12
+        },
+        {
+          "person": "martin-johnson",
+          "share": 0.08
+        },
+        {
+          "person": "stuart-lancaster",
+          "share": 0.08
+        },
+        {
+          "person": "andy-robinson",
+          "share": 0.03
+        },
+        {
+          "person": "brian-ashton",
+          "share": 0.025
+        },
+        {
+          "person": "jack-rowell",
+          "share": 0.015
+        },
+        {
+          "person": "geoff-cooke",
+          "share": 0.012
+        },
+        {
+          "person": "rob-andrew",
+          "share": 0.003
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/England_national_rugby_union_team"
+      ],
+      "notes": "Cooke (1988) to Borthwick. Johnson was team manager, which the source lists with the head coaches. Rob Andrew took the two Tests in New Zealand in 2008 and is on the list, so he counts."
+    },
+    {
+      "id": "european-cup-top-ten-points",
+      "prompt": "Name one of the ten highest points scorers in European Cup history",
+      "topic": "european-cup",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "ronan-ogara",
+          "share": 0.3
+        },
+        {
+          "person": "owen-farrell",
+          "share": 0.14
+        },
+        {
+          "person": "johnny-sexton",
+          "share": 0.14
+        },
+        {
+          "person": "dan-biggar",
+          "share": 0.04
+        },
+        {
+          "person": "stephen-jones",
+          "share": 0.03
+        },
+        {
+          "person": "leigh-halfpenny",
+          "share": 0.03
+        },
+        {
+          "person": "morgan-parra",
+          "share": 0.015
+        },
+        {
+          "person": "dimitri-yachvili",
+          "share": 0.012
+        },
+        {
+          "person": "diego-dominguez",
+          "share": 0.01
+        },
+        {
+          "person": "david-humphreys",
+          "share": 0.008
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/European_Rugby_Champions_Cup"
+      ],
+      "notes": "The Heineken Cup and Champions Cup together. The table as it stood on 5 December 2026: O'Gara 1,365, Farrell 874, Stephen Jones 869, Sexton 784, Yachvili 661, Domínguez 645, Biggar 634, Parra 569, Humphreys 564, Halfpenny 523."
+    },
+    {
+      "id": "japan-2015-beat-south-africa",
+      "prompt": "Name a player who played for Japan in the win over South Africa at the 2015 World Cup",
+      "topic": "cult-heroes",
+      "answerType": "player",
+      "difficulty": "hard",
+      "answers": [
+        {
+          "person": "ayumu-goromaru",
+          "share": 0.14
+        },
+        {
+          "person": "michael-leitch",
+          "share": 0.12
+        },
+        {
+          "person": "karne-hesketh",
+          "share": 0.08
+        },
+        {
+          "person": "amanaki-mafi",
+          "share": 0.03
+        },
+        {
+          "person": "kotaro-matsushima",
+          "share": 0.025
+        },
+        {
+          "person": "fumiaki-tanaka",
+          "share": 0.015
+        },
+        {
+          "person": "shota-horie",
+          "share": 0.015
+        },
+        {
+          "person": "luke-thompson",
+          "share": 0.012
+        },
+        {
+          "person": "yu-tamura",
+          "share": 0.01
+        },
+        {
+          "person": "keita-inagaki",
+          "share": 0.003
+        },
+        {
+          "person": "male-sau",
+          "share": 0.005
+        },
+        {
+          "person": "akihito-yamada",
+          "share": 0.005
+        },
+        {
+          "person": "harumichi-tatekawa",
+          "share": 0.004
+        },
+        {
+          "person": "kosei-ono",
+          "share": 0.003
+        },
+        {
+          "person": "hitoshi-ono",
+          "share": 0.003
+        },
+        {
+          "person": "hendrik-tui",
+          "share": 0.003
+        },
+        {
+          "person": "michael-broadhurst",
+          "share": 0.003
+        },
+        {
+          "person": "kensuke-hatakeyama",
+          "share": 0.002
+        },
+        {
+          "person": "masataka-mikami",
+          "share": 0.002
+        },
+        {
+          "person": "takeshi-kizu",
+          "share": 0.002
+        },
+        {
+          "person": "hiroshi-yamashita",
+          "share": 0.002
+        },
+        {
+          "person": "shinya-makabe",
+          "share": 0.002
+        },
+        {
+          "person": "atsushi-hiwasa",
+          "share": 0.002
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/2015_Rugby_World_Cup_Pool_B",
+        "https://en.wikipedia.org/wiki/Japan_v_South_Africa_(2015_Rugby_World_Cup)"
+      ],
+      "notes": "Japan 34–32 South Africa, Brighton, 19 September 2015. All 23 took the field: the fifteen who started and all eight replacements."
+    },
+    {
+      "id": "wales-100-caps",
+      "prompt": "Name a player with 100 or more caps for the Wales men's team",
+      "topic": "celtic-nations",
+      "answerType": "player",
+      "difficulty": "easy",
+      "answers": [
+        {
+          "person": "alun-wyn-jones",
+          "share": 0.3
+        },
+        {
+          "person": "george-north",
+          "share": 0.1
+        },
+        {
+          "person": "dan-biggar",
+          "share": 0.08
+        },
+        {
+          "person": "leigh-halfpenny",
+          "share": 0.06
+        },
+        {
+          "person": "gethin-jenkins",
+          "share": 0.05
+        },
+        {
+          "person": "taulupe-faletau",
+          "share": 0.04
+        },
+        {
+          "person": "gareth-thomas",
+          "share": 0.04
+        },
+        {
+          "person": "stephen-jones",
+          "share": 0.03
+        },
+        {
+          "person": "martyn-williams",
+          "share": 0.025
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Wales_national_rugby_union_team",
+        "https://en.wikipedia.org/wiki/List_of_Wales_national_rugby_union_players"
+      ],
+      "notes": "Caps for Wales only, not Lions Tests. Nine players as the source stood on 5 December 2026. Adam Jones (95), Jonathan Davies (96) and Ken Owens (91) fell short."
+    },
+    {
+      "id": "rwc-seven-tries-one-tournament",
+      "prompt": "Name a player who scored seven or more tries at one men's Rugby World Cup",
+      "topic": "world-cups",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "jonah-lomu",
+          "share": 0.34
+        },
+        {
+          "person": "bryan-habana",
+          "share": 0.14
+        },
+        {
+          "person": "julian-savea",
+          "share": 0.08
+        },
+        {
+          "person": "will-jordan",
+          "share": 0.07
+        },
+        {
+          "person": "doug-howlett",
+          "share": 0.04
+        },
+        {
+          "person": "josh-adams",
+          "share": 0.035
+        },
+        {
+          "person": "drew-mitchell",
+          "share": 0.02
+        },
+        {
+          "person": "mils-muliaina",
+          "share": 0.012
+        },
+        {
+          "person": "marc-ellis",
+          "share": 0.008
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Rugby_World_Cup_records"
+      ],
+      "notes": "Eight: Lomu 1999, Habana 2007, Savea 2015, Jordan 2023. Seven: Ellis 1995, Lomu 1995, Howlett 2003, Muliaina 2003, Mitchell 2007, Adams 2019."
+    },
+    {
+      "id": "premiership-top-ten-points",
+      "prompt": "Name one of the ten highest points scorers in Premiership history",
+      "topic": "premiership",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "owen-farrell",
+          "share": 0.2
+        },
+        {
+          "person": "charlie-hodgson",
+          "share": 0.12
+        },
+        {
+          "person": "george-ford",
+          "share": 0.12
+        },
+        {
+          "person": "andy-goode",
+          "share": 0.07
+        },
+        {
+          "person": "nick-evans",
+          "share": 0.04
+        },
+        {
+          "person": "freddie-burns",
+          "share": 0.03
+        },
+        {
+          "person": "stephen-myler",
+          "share": 0.025
+        },
+        {
+          "person": "olly-barkley",
+          "share": 0.02
+        },
+        {
+          "person": "jimmy-gopperth",
+          "share": 0.015
+        },
+        {
+          "person": "gareth-steenson",
+          "share": 0.01
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Premiership_Rugby"
+      ],
+      "notes": "The table as it stood on 5 December 2026: Hodgson 2,625, Goode 2,285, Ford 2,065, Farrell 1,860, Myler 1,778, Gopperth 1,737, Evans 1,656, Steenson 1,651, Barkley 1,605, Burns 1,532. Jonny Wilkinson is not in the ten. Ford and Farrell are still playing."
+    },
+    {
+      "id": "lions-1997-first-test-xv",
+      "prompt": "Name a player who started the Lions' first Test against South Africa in 1997",
+      "topic": "lions",
+      "answerType": "player",
+      "difficulty": "hard",
+      "answers": [
+        {
+          "person": "martin-johnson",
+          "share": 0.16
+        },
+        {
+          "person": "jeremy-guscott",
+          "share": 0.12
+        },
+        {
+          "person": "neil-jenkins",
+          "share": 0.09
+        },
+        {
+          "person": "scott-gibbs",
+          "share": 0.09
+        },
+        {
+          "person": "matt-dawson",
+          "share": 0.08
+        },
+        {
+          "person": "lawrence-dallaglio",
+          "share": 0.06
+        },
+        {
+          "person": "keith-wood",
+          "share": 0.06
+        },
+        {
+          "person": "gregor-townsend",
+          "share": 0.04
+        },
+        {
+          "person": "ieuan-evans",
+          "share": 0.03
+        },
+        {
+          "person": "richard-hill",
+          "share": 0.02
+        },
+        {
+          "person": "tom-smith",
+          "share": 0.015
+        },
+        {
+          "person": "alan-tait",
+          "share": 0.015
+        },
+        {
+          "person": "paul-wallace",
+          "share": 0.01
+        },
+        {
+          "person": "jeremy-davidson",
+          "share": 0.008
+        },
+        {
+          "person": "tim-rodber",
+          "share": 0.008
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/1997_British_Lions_tour_to_South_Africa"
+      ],
+      "notes": "Lions 25–16, Cape Town, 21 June 1997. The starting fifteen: Leonard came on. John Bentley and Neil Back started later Tests, not this one."
+    },
+    {
+      "id": "european-cup-winning-coach",
+      "prompt": "Name a head coach who has won the European Cup (1996–2026)",
+      "topic": "coaches",
+      "answerType": "coach",
+      "difficulty": "hard",
+      "answers": [
+        {
+          "person": "ronan-ogara",
+          "share": 0.12
+        },
+        {
+          "person": "leo-cullen",
+          "share": 0.1
+        },
+        {
+          "person": "mark-mccall",
+          "share": 0.1
+        },
+        {
+          "person": "joe-schmidt",
+          "share": 0.08
+        },
+        {
+          "person": "warren-gatland",
+          "share": 0.05
+        },
+        {
+          "person": "guy-noves",
+          "share": 0.05
+        },
+        {
+          "person": "dean-richards",
+          "share": 0.05
+        },
+        {
+          "person": "declan-kidney",
+          "share": 0.04
+        },
+        {
+          "person": "rob-baxter",
+          "share": 0.04
+        },
+        {
+          "person": "michael-cheika",
+          "share": 0.03
+        },
+        {
+          "person": "ian-mcgeechan",
+          "share": 0.03
+        },
+        {
+          "person": "bernard-laporte",
+          "share": 0.03
+        },
+        {
+          "person": "ugo-mola",
+          "share": 0.02
+        },
+        {
+          "person": "andy-robinson",
+          "share": 0.012
+        },
+        {
+          "person": "yannick-bru",
+          "share": 0.008
+        },
+        {
+          "person": "harry-williams",
+          "share": 0.004
+        },
+        {
+          "person": "john-steele",
+          "share": 0.003
+        },
+        {
+          "person": "laurent-seigne",
+          "share": 0.002
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/European_Rugby_Champions_Cup"
+      ],
+      "notes": "The Heineken Cup and Champions Cup together, as the source's list of title-winning coaches stood on 5 December 2026: Novès 4; Laporte and McCall 3; Richards, Kidney, Schmidt, O'Gara, Mola and Bru 2; Seigne, Robinson, Harry Williams, Steele, Gatland, McGeechan, Cheika, Cullen and Baxter 1."
+    },
+    {
+      "id": "six-nations-top-ten-points",
+      "prompt": "Name one of the ten highest points scorers in the Six Nations (since 2000)",
+      "topic": "six-nations",
+      "answerType": "player",
+      "difficulty": "easy",
+      "answers": [
+        {
+          "person": "jonny-wilkinson",
+          "share": 0.25
+        },
+        {
+          "person": "johnny-sexton",
+          "share": 0.17
+        },
+        {
+          "person": "ronan-ogara",
+          "share": 0.12
+        },
+        {
+          "person": "owen-farrell",
+          "share": 0.1
+        },
+        {
+          "person": "neil-jenkins",
+          "share": 0.03
+        },
+        {
+          "person": "leigh-halfpenny",
+          "share": 0.03
+        },
+        {
+          "person": "stephen-jones",
+          "share": 0.025
+        },
+        {
+          "person": "chris-paterson",
+          "share": 0.02
+        },
+        {
+          "person": "finn-russell",
+          "share": 0.02
+        },
+        {
+          "person": "thomas-ramos",
+          "share": 0.012
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_Six_Nations_Championship_records"
+      ],
+      "notes": "The table as it stood on 5 December 2026: Sexton 566, O'Gara 557, Wilkinson 546, Farrell 528, Stephen Jones 467, Halfpenny 424, Neil Jenkins 406, Paterson 403, Ramos 313, Russell 309. Check before launch whether the source counts Five Nations points for Jenkins. Ramos and Russell are still playing."
+    },
+    {
+      "id": "england-20-tries",
+      "prompt": "Name a player who has scored 20 or more tries for the England men's team",
+      "topic": "england",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "rory-underwood",
+          "share": 0.18
+        },
+        {
+          "person": "jonny-may",
+          "share": 0.12
+        },
+        {
+          "person": "jason-robinson",
+          "share": 0.12
+        },
+        {
+          "person": "jeremy-guscott",
+          "share": 0.06
+        },
+        {
+          "person": "will-greenwood",
+          "share": 0.05
+        },
+        {
+          "person": "ben-cohen",
+          "share": 0.05
+        },
+        {
+          "person": "chris-ashton",
+          "share": 0.05
+        },
+        {
+          "person": "josh-lewsey",
+          "share": 0.03
+        },
+        {
+          "person": "anthony-watson",
+          "share": 0.03
+        },
+        {
+          "person": "mark-cueto",
+          "share": 0.025
+        },
+        {
+          "person": "dan-luger",
+          "share": 0.012
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_England_national_rugby_union_team_records"
+      ],
+      "notes": "Eleven players as the source stood on 5 December 2026: Underwood 49, May 36, Greenwood 31, Cohen 31, Guscott 30, Robinson 28, Luger 24, Watson 23, Lewsey 22, Ashton 20, Cueto 20."
+    },
+    {
+      "id": "ireland-2009-grand-slam-xv",
+      "prompt": "Name a player who started for Ireland against Wales when they won the 2009 Grand Slam",
+      "topic": "celtic-nations",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "brian-odriscoll",
+          "share": 0.2
+        },
+        {
+          "person": "ronan-ogara",
+          "share": 0.15
+        },
+        {
+          "person": "paul-oconnell",
+          "share": 0.12
+        },
+        {
+          "person": "tommy-bowe",
+          "share": 0.06
+        },
+        {
+          "person": "jamie-heaslip",
+          "share": 0.04
+        },
+        {
+          "person": "rob-kearney",
+          "share": 0.04
+        },
+        {
+          "person": "john-hayes",
+          "share": 0.02
+        },
+        {
+          "person": "stephen-ferris",
+          "share": 0.02
+        },
+        {
+          "person": "gordon-darcy",
+          "share": 0.02
+        },
+        {
+          "person": "donncha-ocallaghan",
+          "share": 0.02
+        },
+        {
+          "person": "david-wallace",
+          "share": 0.015
+        },
+        {
+          "person": "jerry-flannery",
+          "share": 0.012
+        },
+        {
+          "person": "luke-fitzgerald",
+          "share": 0.012
+        },
+        {
+          "person": "marcus-horan",
+          "share": 0.01
+        },
+        {
+          "person": "tomas-oleary",
+          "share": 0.008
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/2009_Six_Nations_Championship"
+      ],
+      "notes": "Wales 15–17 Ireland, Cardiff, 21 March 2009. The starting fifteen: Best, Court, Leamy, Stringer, Paddy Wallace and Geordan Murphy came on and are not valid."
+    },
+    {
+      "id": "rwc-final-try-scorer",
+      "prompt": "Name a player who has scored a try in a men's Rugby World Cup final (1987–2023)",
+      "topic": "world-cups",
+      "answerType": "player",
+      "difficulty": "hard",
+      "answers": [
+        {
+          "person": "beauden-barrett",
+          "share": 0.08
+        },
+        {
+          "person": "jason-robinson",
+          "share": 0.08
+        },
+        {
+          "person": "cheslin-kolbe",
+          "share": 0.08
+        },
+        {
+          "person": "makazole-mapimpi",
+          "share": 0.06
+        },
+        {
+          "person": "john-kirwan",
+          "share": 0.03
+        },
+        {
+          "person": "tony-woodcock",
+          "share": 0.03
+        },
+        {
+          "person": "maa-nonu",
+          "share": 0.03
+        },
+        {
+          "person": "thierry-dusautoir",
+          "share": 0.02
+        },
+        {
+          "person": "lote-tuqiri",
+          "share": 0.02
+        },
+        {
+          "person": "david-kirk",
+          "share": 0.015
+        },
+        {
+          "person": "michael-jones",
+          "share": 0.015
+        },
+        {
+          "person": "david-pocock",
+          "share": 0.012
+        },
+        {
+          "person": "nehe-milner-skudder",
+          "share": 0.012
+        },
+        {
+          "person": "tevita-kuridrani",
+          "share": 0.006
+        },
+        {
+          "person": "ben-tune",
+          "share": 0.006
+        },
+        {
+          "person": "owen-finegan",
+          "share": 0.005
+        },
+        {
+          "person": "tony-daly",
+          "share": 0.005
+        },
+        {
+          "person": "pierre-berbizier",
+          "share": 0.003
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_Rugby_World_Cup_finals",
+        "https://en.wikipedia.org/wiki/1987_Rugby_World_Cup_final",
+        "https://en.wikipedia.org/wiki/1991_Rugby_World_Cup_final",
+        "https://en.wikipedia.org/wiki/1999_Rugby_World_Cup_final",
+        "https://en.wikipedia.org/wiki/2003_Rugby_World_Cup_final",
+        "https://en.wikipedia.org/wiki/2011_Rugby_World_Cup_final",
+        "https://en.wikipedia.org/wiki/2015_Rugby_World_Cup_final",
+        "https://en.wikipedia.org/wiki/2019_Rugby_World_Cup_final",
+        "https://en.wikipedia.org/wiki/2023_Rugby_World_Cup_final"
+      ],
+      "notes": "1987 Jones, Kirk, Kirwan, Berbizier. 1991 Daly. 1999 Tune, Finegan. 2003 Tuqiri, Robinson. 2011 Woodcock, Dusautoir. 2015 Milner-Skudder, Nonu, Barrett, Pocock, Kuridrani. 2019 Mapimpi, Kolbe. 2023 Barrett. No tries in 1995 or 2007."
+    },
+    {
+      "id": "premiership-top-ten-appearances",
+      "prompt": "Name one of the ten players with the most Premiership appearances",
+      "topic": "premiership",
+      "answerType": "player",
+      "difficulty": "hard",
+      "answers": [
+        {
+          "person": "danny-care",
+          "share": 0.16
+        },
+        {
+          "person": "richard-wigglesworth",
+          "share": 0.1
+        },
+        {
+          "person": "mike-brown",
+          "share": 0.1
+        },
+        {
+          "person": "dan-cole",
+          "share": 0.1
+        },
+        {
+          "person": "alex-goode",
+          "share": 0.07
+        },
+        {
+          "person": "steve-borthwick",
+          "share": 0.04
+        },
+        {
+          "person": "charlie-hodgson",
+          "share": 0.04
+        },
+        {
+          "person": "george-chuter",
+          "share": 0.012
+        },
+        {
+          "person": "alex-waller",
+          "share": 0.01
+        },
+        {
+          "person": "phil-dowson",
+          "share": 0.008
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Premiership_Rugby"
+      ],
+      "notes": "The table as it stood on 5 December 2026: Wigglesworth 322, Care 294, Goode 282, Brown 281, Waller 273, Borthwick 265, Chuter 262, Dowson 262, Hodgson 254, Cole 254."
+    },
+    {
+      "id": "lions-coach-or-captain",
+      "prompt": "Name a head coach or tour captain of the Lions (1989–2025)",
+      "topic": "lions",
+      "answerType": "any",
+      "difficulty": "easy",
+      "answers": [
+        {
+          "person": "warren-gatland",
+          "share": 0.14
+        },
+        {
+          "person": "sam-warburton",
+          "share": 0.12
+        },
+        {
+          "person": "martin-johnson",
+          "share": 0.1
+        },
+        {
+          "person": "ian-mcgeechan",
+          "share": 0.07
+        },
+        {
+          "person": "brian-odriscoll",
+          "share": 0.07
+        },
+        {
+          "person": "maro-itoje",
+          "share": 0.07
+        },
+        {
+          "person": "paul-oconnell",
+          "share": 0.05
+        },
+        {
+          "person": "alun-wyn-jones",
+          "share": 0.05
+        },
+        {
+          "person": "andy-farrell",
+          "share": 0.05
+        },
+        {
+          "person": "clive-woodward",
+          "share": 0.03
+        },
+        {
+          "person": "gavin-hastings",
+          "share": 0.02
+        },
+        {
+          "person": "graham-henry",
+          "share": 0.015
+        },
+        {
+          "person": "finlay-calder",
+          "share": 0.008
+        },
+        {
+          "person": "gareth-thomas",
+          "share": 0.004
+        },
+        {
+          "person": "conor-murray",
+          "share": 0.004
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/British_%26_Irish_Lions"
+      ],
+      "notes": "Coaches: McGeechan (1989, 1993, 1997, 2009), Henry (2001), Woodward (2005), Gatland (2013, 2017, 2021), Farrell (2025). Captains: Calder, Hastings, Johnson (1997, 2001), O'Driscoll, O'Connell, Warburton (2013, 2017), Alun Wyn Jones, Itoje. Gareth Thomas took over the 2005 tour when O'Driscoll was injured, and Conor Murray was named tour captain in 2021 while Jones was injured: both count. A captain for one Test only (Peter O'Mahony, 2017) does not. Check before launch: the source page does not mention Murray's 2021 appointment, so it rests on the author's memory."
+    },
+    {
+      "id": "rwc-final-drop-goal",
+      "prompt": "Name a player who has kicked a drop goal in a men's Rugby World Cup final",
+      "topic": "cult-heroes",
+      "answerType": "player",
+      "difficulty": "easy",
+      "answers": [
+        {
+          "person": "jonny-wilkinson",
+          "share": 0.45
+        },
+        {
+          "person": "joel-stransky",
+          "share": 0.12
+        },
+        {
+          "person": "dan-carter",
+          "share": 0.08
+        },
+        {
+          "person": "andrew-mehrtens",
+          "share": 0.012
+        },
+        {
+          "person": "grant-fox",
+          "share": 0.008
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/1987_Rugby_World_Cup_final",
+        "https://en.wikipedia.org/wiki/1995_Rugby_World_Cup_final",
+        "https://en.wikipedia.org/wiki/2003_Rugby_World_Cup_final",
+        "https://en.wikipedia.org/wiki/2015_Rugby_World_Cup_final",
+        "https://en.wikipedia.org/wiki/List_of_Rugby_World_Cup_finals"
+      ],
+      "notes": "Fox 1987, Stransky (two) and Mehrtens 1995, Wilkinson 2003, Carter 2015. None in the other finals."
+    },
+    {
+      "id": "england-100-caps",
+      "prompt": "Name a player with 100 or more caps for the England men's team",
+      "topic": "england",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "ben-youngs",
+          "share": 0.14
+        },
+        {
+          "person": "owen-farrell",
+          "share": 0.12
+        },
+        {
+          "person": "jason-leonard",
+          "share": 0.12
+        },
+        {
+          "person": "maro-itoje",
+          "share": 0.1
+        },
+        {
+          "person": "dan-cole",
+          "share": 0.08
+        },
+        {
+          "person": "jamie-george",
+          "share": 0.06
+        },
+        {
+          "person": "george-ford",
+          "share": 0.05
+        },
+        {
+          "person": "courtney-lawes",
+          "share": 0.05
+        },
+        {
+          "person": "danny-care",
+          "share": 0.04
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/List_of_England_national_rugby_union_team_records"
+      ],
+      "notes": "Caps for England only. Nine players as the source stood on 5 December 2026: Youngs 127, Cole 118, George 116, Leonard 114, Farrell 112, Ford 109, Itoje 106, Lawes 105, Care 101. Hartley (97), Marler (95) and Wilkinson (91) fell short."
+    },
+    {
+      "id": "scotland-ten-most-capped",
+      "prompt": "Name one of the ten most-capped players for the Scotland men's team",
+      "topic": "celtic-nations",
+      "answerType": "player",
+      "difficulty": "medium",
+      "answers": [
+        {
+          "person": "stuart-hogg",
+          "share": 0.2
+        },
+        {
+          "person": "finn-russell",
+          "share": 0.16
+        },
+        {
+          "person": "chris-paterson",
+          "share": 0.1
+        },
+        {
+          "person": "ross-ford",
+          "share": 0.05
+        },
+        {
+          "person": "sean-lamont",
+          "share": 0.04
+        },
+        {
+          "person": "jonny-gray",
+          "share": 0.035
+        },
+        {
+          "person": "mike-blair",
+          "share": 0.025
+        },
+        {
+          "person": "zander-fagerson",
+          "share": 0.025
+        },
+        {
+          "person": "grant-gilchrist",
+          "share": 0.015
+        },
+        {
+          "person": "scott-murray",
+          "share": 0.012
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/Scotland_national_rugby_union_team"
+      ],
+      "notes": "The table as it stood on 5 December 2026: Ford 110, Paterson 109, Lamont 105, Hogg 100, Russell 98, Fagerson 88, Gilchrist 87, Murray 87, Blair 85, Jonny Gray 85. Four are still playing."
+    },
+    {
+      "id": "european-cup-27-tries",
+      "prompt": "Name a player who has scored 27 or more tries in the European Cup",
+      "topic": "european-cup",
+      "answerType": "player",
+      "difficulty": "hard",
+      "answers": [
+        {
+          "person": "chris-ashton",
+          "share": 0.14
+        },
+        {
+          "person": "brian-odriscoll",
+          "share": 0.14
+        },
+        {
+          "person": "antoine-dupont",
+          "share": 0.08
+        },
+        {
+          "person": "simon-zebo",
+          "share": 0.06
+        },
+        {
+          "person": "vincent-clerc",
+          "share": 0.05
+        },
+        {
+          "person": "james-lowe",
+          "share": 0.05
+        },
+        {
+          "person": "tommy-bowe",
+          "share": 0.04
+        },
+        {
+          "person": "shane-horgan",
+          "share": 0.025
+        },
+        {
+          "person": "damian-penaud",
+          "share": 0.025
+        },
+        {
+          "person": "andrew-trimble",
+          "share": 0.012
+        },
+        {
+          "person": "juan-imhoff",
+          "share": 0.01
+        },
+        {
+          "person": "dafydd-james",
+          "share": 0.006
+        }
+      ],
+      "sources": [
+        "https://en.wikipedia.org/wiki/European_Rugby_Champions_Cup"
+      ],
+      "notes": "The Heineken Cup and Champions Cup together. Twelve players as the source stood on 5 December 2026: Ashton 41, Clerc 36, Zebo 35, O'Driscoll 33, Imhoff 33, Lowe 31, Bowe 29, Dafydd James 29, Trimble 27, Horgan 27, Dupont 27, Penaud 27. Gordon D'Arcy has 26."
+    }
+  ]
+}

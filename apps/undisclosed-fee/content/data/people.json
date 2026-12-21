@@ -619,7 +619,8 @@
       "id": "jack-charlton",
       "name": "Jack Charlton",
       "aliases": [
-        "Big Jack"
+        "Big Jack",
+        "Jack"
       ],
       "kind": "player",
       "fame": 70
@@ -1517,7 +1518,9 @@
     {
       "id": "gerd-muller",
       "name": "Gerd Müller",
-      "aliases": [],
+      "aliases": [
+        "Gerd"
+      ],
       "kind": "player",
       "fame": 65
     },

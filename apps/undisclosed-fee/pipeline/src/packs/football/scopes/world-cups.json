@@ -1,0 +1,95 @@
+{
+  "name": "world-cups",
+  "nationalTeams": [
+    {
+      "id": "Q83459",
+      "name": "Brazil men's national football team",
+      "country": "Q155"
+    },
+    {
+      "id": "Q79800",
+      "name": "Argentina national football team",
+      "country": "Q414"
+    },
+    {
+      "id": "Q43310",
+      "name": "Germany men's national association football team",
+      "country": "Q183"
+    },
+    {
+      "id": "Q676899",
+      "name": "Italy men's national association football team",
+      "country": "Q38"
+    },
+    {
+      "id": "Q47774",
+      "name": "France men's national association football team",
+      "country": "Q142"
+    },
+    {
+      "id": "Q42267",
+      "name": "Spain men's national football team",
+      "country": "Q29"
+    },
+    {
+      "id": "Q47050",
+      "name": "Netherlands national association football team",
+      "country": "Q55"
+    },
+    {
+      "id": "Q134916",
+      "name": "Uruguay men's national football team",
+      "country": "Q77"
+    },
+    {
+      "id": "Q166776",
+      "name": "Belgium men's national football team",
+      "country": "Q31"
+    },
+    {
+      "id": "Q160826",
+      "name": "Sweden men's national football team",
+      "country": "Q34"
+    },
+    {
+      "id": "Q166196",
+      "name": "Poland men's national football team",
+      "country": "Q36"
+    },
+    {
+      "id": "Q164089",
+      "name": "Mexico men's national football team",
+      "country": "Q96"
+    },
+    {
+      "id": "Q164134",
+      "name": "United States men's national soccer team",
+      "country": "Q30"
+    },
+    {
+      "id": "Q181930",
+      "name": "Nigeria men's national football team",
+      "country": "Q1033"
+    },
+    {
+      "id": "Q175309",
+      "name": "Cameroon men's national football team",
+      "country": "Q1009"
+    },
+    {
+      "id": "Q170566",
+      "name": "Japan men's national football team",
+      "country": "Q17"
+    },
+    {
+      "id": "Q543842",
+      "name": "South Korea men's national football team",
+      "country": "Q884"
+    },
+    {
+      "id": "Q212564",
+      "name": "Colombia men's national football team",
+      "country": "Q739"
+    }
+  ]
+}

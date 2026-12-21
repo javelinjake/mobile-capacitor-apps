@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_CONFIG as config, parseConfig } from '../src/config'
+import { parseConfig } from '../src/config'
+import { football } from '../src/editions/football'
 import { describeMiss, jointBids, MISS_KINDS, missKey, missKind, missView } from '../src/misses'
+
+const config = football.config
 
 const player = (id: string, fame = 50) => ({ id, kind: 'player' as const, fame })
 const playerQuestion = { answerType: 'player' as const, answers: [{ person: 'kane', share: 0.4 }] }
@@ -23,13 +26,16 @@ describe('kinds of miss', () => {
 
   it('keeps the intern\'s jokes when a saved config was written before skips existed', () => {
     const { intern: _intern, ...older } = config.misses.copy
-    expect(parseConfig({ misses: { copy: older } }).misses.copy.intern.tag).toBe('Intern')
+    expect(parseConfig({ misses: { copy: older } }, football).misses.copy.intern.tag).toBe('Intern')
   })
 
   it('calls a manager for a player question the wrong job, and says which way round', () => {
     const found = missKind({ panic: 'wrong', person: { id: 'fergie', kind: 'manager', fame: 99 }, question: playerQuestion, config })
     expect(found).toEqual({ kind: 'wrong-job', vars: { picked: 'manager', wanted: 'player' } })
     expect(missView('wrong-job', 'k', config, found!.vars).line).not.toMatch(/\{/)
+    const roles = [{ id: 'boss', singular: 'team boss' }, { id: 'engineer', singular: 'engineer' }]
+    const said = missView('wrong-job', 'k', { ...config, misses: { ...config.misses, copy: { ...config.misses.copy, 'wrong-job': { tag: 'Wrong job', lines: ['That is {picked}, not {wanted}.'] } } } }, { picked: 'boss', wanted: 'engineer' }, roles)
+    expect(said.line).toBe('That is a team boss, not an engineer.')
     expect(missKind({ panic: 'wrong', person: { id: 'fergie', kind: 'manager', fame: 99 }, question: { answerType: 'any' }, config })?.kind).toBe('big-name')
   })
 
@@ -79,7 +85,7 @@ describe('the joke', () => {
 
   it('refuses a config with a kind left out', () => {
     const copy = { ...config.misses.copy, flop: { tag: 'Flop', lines: [] } }
-    expect(() => parseConfig({ ...config, misses: { ...config.misses, copy } })).toThrow(/misses\.copy\.flop/)
+    expect(() => parseConfig({ ...config, misses: { ...config.misses, copy } }, football)).toThrow(/misses\.copy\.flop/)
   })
 })
 

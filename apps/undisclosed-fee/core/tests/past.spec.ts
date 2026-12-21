@@ -1,7 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_CONFIG as config, parseConfig } from '../src/config'
+import { parseConfig } from '../src/config'
 import { dayCloses, gameDeadline, slotForDay } from '../src/day'
+import { football } from '../src/editions/football'
 import { liveDays, pastDaysOpen, pastDaysShown, pastDayWindow, pastDeadline } from '../src/past'
+
+const config = football.config
 
 const MINUTE = 60_000
 const noon = Date.parse('2026-12-10T12:00:00Z')
@@ -46,11 +49,11 @@ describe('which days can be played as a past day', () => {
   })
 
   it('takes pastDays from the config, 0 to 14 whole days', () => {
-    expect(parseConfig({}).pastDays).toBe(7)
-    expect(parseConfig({ pastDays: 0 }).pastDays).toBe(0)
-    expect(() => parseConfig({ pastDays: 15 })).toThrow(/pastDays/)
-    expect(() => parseConfig({ pastDays: 1.5 })).toThrow(/pastDays/)
-    expect(() => parseConfig({ pastDays: -1 })).toThrow(/pastDays/)
+    expect(parseConfig({}, football).pastDays).toBe(7)
+    expect(parseConfig({ pastDays: 0 }, football).pastDays).toBe(0)
+    expect(() => parseConfig({ pastDays: 15 }, football)).toThrow(/pastDays/)
+    expect(() => parseConfig({ pastDays: 1.5 }, football)).toThrow(/pastDays/)
+    expect(() => parseConfig({ pastDays: -1 }, football)).toThrow(/pastDays/)
   })
 })
 

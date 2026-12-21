@@ -1,7 +1,10 @@
 import type { DayPlay, Signing } from '../src/play'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_CONFIG as config, parseConfig } from '../src/config'
+import { parseConfig } from '../src/config'
+import { football } from '../src/editions/football'
 import { answerDeadline, dayTotals, feeForShare, nextIndex, openSigning, scoreAnswer, settle, worstDay } from '../src/play'
+
+const config = football.config
 
 const served = (index: number, servedAt: number): Signing => ({ index, servedAt, answeredAt: null, personId: null, band: null, fee: null, share: null, panic: null })
 const shares = new Map([['kane', 0.4], ['phillips', 0.02], ['tugay', 0.004], ['obscure', 0.0005]])
@@ -23,9 +26,9 @@ describe('fees', () => {
   })
 
   it('refuses a config where skipping would pay', () => {
-    expect(() => parseConfig({ ...config, missedDayFee: 100 })).toThrow(/missed day/)
-    expect(() => parseConfig({ ...config, panicFee: 30 })).toThrow(/panic buy/)
-    expect(parseConfig({})).toEqual(config)
+    expect(() => parseConfig({ ...config, missedDayFee: 100 }, football)).toThrow(/missed day/)
+    expect(() => parseConfig({ ...config, panicFee: 30 }, football)).toThrow(/panic buy/)
+    expect(parseConfig({}, football)).toEqual(config)
   })
 })
 

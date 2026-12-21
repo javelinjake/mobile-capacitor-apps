@@ -1,0 +1,76 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/ui/display.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/forms/src";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+ * Desk: Undisclosed Fee's broadcast colours (near-black, charcoal, one yellow for the thing to do, red for mistakes)
+ * for a screen read at a desk for hours: the system's own sans-serif, small type, slight corners, thin rules.
+ * Contrast is the game's: white and base-content/70 on #0E0E0E and #1C1C1C pass 4.5:1, #0E0E0E on the yellow passes.
+ */
+@plugin "daisyui/theme" {
+  name: "desk";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #141414;
+  --color-base-200: #0E0E0E;
+  --color-base-300: #2A2A2A;
+  --color-base-content: #F2F2F2;
+  --color-primary: #FFD600;
+  --color-primary-content: #0E0E0E;
+  --color-secondary: #2A2A2A;
+  --color-secondary-content: #FFFFFF;
+  --color-accent: #4FC3F7;
+  --color-accent-content: #0E0E0E;
+  --color-neutral: #262626;
+  --color-neutral-content: #F2F2F2;
+  --color-info: #4FC3F7;
+  --color-info-content: #0E0E0E;
+  --color-success: #2ECC71;
+  --color-success-content: #0E0E0E;
+  --color-warning: #FF9F1C;
+  --color-warning-content: #0E0E0E;
+  --color-error: #F0414C;
+  --color-error-content: #0E0E0E;
+  --radius-selector: 0.25rem;
+  --radius-field: 0.25rem;
+  --radius-box: 0.375rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 1px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-mono: ui-monospace, "SF Mono", Menlo, monospace;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    background: var(--color-base-200);
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 2px;
+  }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-weight: 600;
+  opacity: 0.6;
+}

@@ -1,0 +1,162 @@
+{
+  "id": "england-1990-squad",
+  "title": "England's 1990 World Cup squad",
+  "templateId": "famous-squad",
+  "subject": "England's 1990 World Cup squad",
+  "topic": "england",
+  "memberKind": "person",
+  "sourceUrl": "https://en.wikipedia.org/wiki/1990_FIFA_World_Cup_squads",
+  "checkedOn": null,
+  "notes": "Anyone in the squad counts. Includes David Seaman and his replacement.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "differences",
+    "findings": [
+      "All 23 members are right (the 22 plus Dave Beasant, who replaced the injured David Seaman).",
+      "Paul Parker's article 'Paul Parker (footballer, born 1964)' does not exist on Wikipedia; the source links 'Paul Parker (footballer)'."
+    ]
+  },
+  "members": [
+    {
+      "name": "Peter Shilton",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Gary Stevens",
+      "detail": {
+        "relevance": 2,
+        "article": "Gary Stevens (footballer, born 1963)"
+      }
+    },
+    {
+      "name": "Stuart Pearce",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Neil Webb",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Des Walker",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Terry Butcher",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Bryan Robson",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Chris Waddle",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Peter Beardsley",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Gary Lineker",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "John Barnes",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Paul Parker",
+      "detail": {
+        "relevance": 3,
+        "article": "Paul Parker (footballer, born 1964)"
+      }
+    },
+    {
+      "name": "Chris Woods",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Mark Wright",
+      "detail": {
+        "relevance": 3,
+        "article": "Mark Wright (footballer, born 1963)"
+      }
+    },
+    {
+      "name": "Tony Dorigo",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Steve McMahon",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "David Platt",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Steve Hodge",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Paul Gascoigne",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Trevor Steven",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Steve Bull",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "David Seaman",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Dave Beasant",
+      "detail": {
+        "relevance": 1
+      }
+    }
+  ]
+}

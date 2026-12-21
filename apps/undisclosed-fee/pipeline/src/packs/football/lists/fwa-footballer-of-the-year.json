@@ -1,0 +1,434 @@
+{
+  "id": "fwa-footballer-of-the-year",
+  "title": "FWA Footballer of the Year",
+  "templateId": "award-winners",
+  "subject": "Football Writers' Footballer of the Year award",
+  "topic": "england",
+  "memberKind": "person",
+  "sourceUrl": "https://en.wikipedia.org/wiki/FWA_Footballer_of_the_Year",
+  "checkedOn": null,
+  "notes": "Any season.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "differences",
+    "findings": [
+      "Missing Bruno Fernandes, the 2025–26 winner.",
+      "The other 67 match. The list has no women, which is right for the men's award, but the subject and notes do not say it is the men's award."
+    ]
+  },
+  "members": [
+    {
+      "name": "Stanley Matthews",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Johnny Carey",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Joe Mercer",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Harry Johnston",
+      "detail": {
+        "relevance": 1,
+        "article": "Harry Johnston (footballer, born 1919)"
+      }
+    },
+    {
+      "name": "Billy Wright",
+      "detail": {
+        "relevance": 2,
+        "article": "Billy Wright (footballer, born 1924)"
+      }
+    },
+    {
+      "name": "Nat Lofthouse",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Tom Finney",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Don Revie",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Bert Trautmann",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Danny Blanchflower",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Syd Owen",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Bill Slater",
+      "detail": {
+        "relevance": 1,
+        "article": "Bill Slater"
+      }
+    },
+    {
+      "name": "Jimmy Adamson",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Bobby Moore",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Bobby Collins",
+      "detail": {
+        "relevance": 1,
+        "article": "Bobby Collins (footballer, born 1931)"
+      }
+    },
+    {
+      "name": "Bobby Charlton",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Jack Charlton",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "George Best",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Dave Mackay",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Tony Book",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Billy Bremner",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Frank McLintock",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Gordon Banks",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Pat Jennings",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Ian Callaghan",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Alan Mullery",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Kevin Keegan",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Emlyn Hughes",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Kenny Burns",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Kenny Dalglish",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Terry McDermott",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Frans Thijssen",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Steve Perryman",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Ian Rush",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Neville Southall",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Gary Lineker",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Clive Allen",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "John Barnes",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Steve Nicol",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Gordon Strachan",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Chris Waddle",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Alan Shearer",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Jürgen Klinsmann",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Eric Cantona",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Gianfranco Zola",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Dennis Bergkamp",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "David Ginola",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Roy Keane",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Teddy Sheringham",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Robert Pires",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Thierry Henry",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Frank Lampard",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Cristiano Ronaldo",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Steven Gerrard",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Wayne Rooney",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Scott Parker",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Robin van Persie",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Gareth Bale",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Luis Suárez",
+      "detail": {
+        "relevance": 3,
+        "article": "Luis Suárez (Uruguayan footballer)"
+      }
+    },
+    {
+      "name": "Eden Hazard",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Jamie Vardy",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "N'Golo Kanté",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Mohamed Salah",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Raheem Sterling",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Jordan Henderson",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Rúben Dias",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Erling Haaland",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Phil Foden",
+      "detail": {
+        "relevance": 2
+      }
+    }
+  ]
+}

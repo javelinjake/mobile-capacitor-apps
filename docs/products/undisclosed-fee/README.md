@@ -9,6 +9,12 @@ The daily football rarity game.
 
 <!-- docs:index -->
 
+## Research
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [Wikipedia fills gaps no paid API reaches](research/2026-12-04-football-data-sources/report.md) | 2026-12-04 |  |
+
 ## Reference
 
 | Document | Date | Summary |

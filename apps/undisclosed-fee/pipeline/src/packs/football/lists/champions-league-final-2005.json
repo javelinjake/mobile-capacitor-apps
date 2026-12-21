@@ -1,0 +1,190 @@
+{
+  "id": "champions-league-final-2005",
+  "title": "2005 Champions League final",
+  "templateId": "famous-lineup",
+  "subject": "the 2005 Champions League final",
+  "topic": "european-nights",
+  "memberKind": "person",
+  "sourceUrl": "https://en.wikipedia.org/wiki/2005_UEFA_Champions_League_final",
+  "checkedOn": null,
+  "notes": "Starters and substitutes who came on.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "matches",
+    "findings": [
+      "All 28 confirmed: both starting elevens and the substitutes who came on (Hamann, Šmicer, Cissé; Serginho, Tomasson, Rui Costa). Unused substitutes are rightly left out."
+    ]
+  },
+  "members": [
+    {
+      "name": "Jerzy Dudek",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Steve Finnan",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Jamie Carragher",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Sami Hyypiä",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Djimi Traoré",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Luis García",
+      "detail": {
+        "relevance": 4,
+        "article": "Luis García (footballer, born 1978)"
+      }
+    },
+    {
+      "name": "Steven Gerrard",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Xabi Alonso",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "John Arne Riise",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Harry Kewell",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Milan Baroš",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Dietmar Hamann",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Vladimír Šmicer",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Djibril Cissé",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Dida",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Cafu",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Jaap Stam",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Alessandro Nesta",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Paolo Maldini",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Andrea Pirlo",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Gennaro Gattuso",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Clarence Seedorf",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Kaká",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Andriy Shevchenko",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Hernán Crespo",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Serginho",
+      "detail": {
+        "relevance": 1,
+        "article": "Serginho (footballer, born June 1971)"
+      }
+    },
+    {
+      "name": "Jon Dahl Tomasson",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Rui Costa",
+      "detail": {
+        "relevance": 1
+      }
+    }
+  ]
+}

@@ -102,6 +102,20 @@ Plans, specs, playtest notes, reviews, research and handovers live in `docs/prod
 - Playtest notes go in `playtests/YYYY-MM-DD.md`. A research run's report and notes go in `research/YYYY-MM-DD-name/` straight after it finishes (the deep-research skill writes to `reports/` and `research_notes/`; leave nothing there).
 - Do it in the same commit as the work, then run `pnpm docs:index`. `pnpm review` fails on a stale index or a malformed change file.
 
+## Editions
+
+One product can ship as more than one store app: Undisclosed Fee is a football app (`apps/undisclosed-fee`), a rugby app (`apps/undisclosed-fee-rugby`) and a motorsport app (`apps/undisclosed-fee-motorsport`). The game is written once, in packages beside the first edition: `core` (rules, and one `editions/<sport>.ts` per edition holding every sport-flavoured word and topic), `client` (screens, features, hooks, the mock) and `server` (collections, actions, timed jobs, the integration tests).
+
+An edition's folder holds only what differs: `app` (`app.meta.ts`, theme, `main.tsx` calling `startClient`, native projects, store notes), `api` (`payload.config.ts` calling `quizServer`, its own database and migrations), `brand` and `content`. Each edition has its own accounts and leagues.
+
+Never copy a screen, action or collection into an edition's folder. A change to the game goes in the shared package and must work for every edition; a word that differs by sport goes in `EditionCopy`, a number in the config. A screen must not name a sport, a role ("manager") or the app: read them from the edition and `app.meta`. Core's tests run over every edition; the server's integration tests run once per api.
+
+The architecture check treats `client` as an app (feature isolation, no `navigator.onLine`, Capacitor only through `@ld/native`) and `server` as an api (`ownedCollection`).
+
+Add an edition with `pnpm create:edition --sport <id> --accent <#rrggbb> --write`, then fill in its words, questions and ball (see "Add an edition" in `docs/new-app-playbook.md`). Do not copy an edition folder by hand. The files every edition shares are rugby's with the sport's names, and a tooling test (`tooling/editions/lib/drift.spec.ts`) fails when one drifts: a fix to a shared file goes into every edition in the same change.
+
+Questions are made and checked by one question pipeline and Studio (`apps/undisclosed-fee/{pipeline,studio}`), which know no sport. Each sport is a plug-in (`SportPack`): football's is `pipeline/src/packs/football`, every other sport's is its `content/pipeline/pack.ts`. Sport-specific sources, templates, words and rules go in the plug-in, never in the engine. Run them with `pnpm pipeline <sport> <command>` and `pnpm studio <sport>`; each sport keeps its database in its own `.data/`, which is never committed.
+
 ## Test APKs
 
 When asked for an APK to test on an Android device, build the offline playtest build and copy it to `playtest/<slug>-playtest.apk` at the repo root of the main checkout, overwriting the last one. That folder and `*.apk` are git-ignored. Never commit an APK, and never `git add -f` one.

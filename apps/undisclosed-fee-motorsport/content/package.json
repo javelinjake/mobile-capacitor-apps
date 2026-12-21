@@ -1,0 +1,35 @@
+{
+  "name": "@ld/undisclosed-fee-motorsport-content",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "ts": "tsc --noEmit -p tsconfig.json",
+    "test:unit": "vitest run",
+    "fetch:pages": "tsx generator/fetch.ts",
+    "facts": "tsx generator/facts.ts",
+    "fame": "tsx generator/fame.ts",
+    "build:seed": "tsx generator/build.ts",
+    "pipeline": "tsx pipeline/cli.ts",
+    "studio": "tsx pipeline/studio.ts"
+  },
+  "dependencies": {
+    "@ld/undisclosed-fee-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@ld/config-eslint": "workspace:*",
+    "@ld/config-typescript": "workspace:*",
+    "@ld/ingest": "workspace:*",
+    "@ld/undisclosed-fee-pipeline": "workspace:*",
+    "@ld/undisclosed-fee-studio": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,222 @@
+{
+  "name": "england",
+  "leagues": [
+    {
+      "id": "Q9448",
+      "name": "Premier League"
+    }
+  ],
+  "clubs": [
+    {
+      "id": "Q9617",
+      "name": "Arsenal"
+    },
+    {
+      "id": "Q18711",
+      "name": "Aston Villa"
+    },
+    {
+      "id": "Q19442",
+      "name": "Barnsley"
+    },
+    {
+      "id": "Q19444",
+      "name": "Birmingham City"
+    },
+    {
+      "id": "Q19446",
+      "name": "Blackburn Rovers"
+    },
+    {
+      "id": "Q19449",
+      "name": "Blackpool"
+    },
+    {
+      "id": "Q19451",
+      "name": "Bolton Wanderers"
+    },
+    {
+      "id": "Q19568",
+      "name": "Bournemouth"
+    },
+    {
+      "id": "Q48879",
+      "name": "Bradford City"
+    },
+    {
+      "id": "Q19571",
+      "name": "Brentford"
+    },
+    {
+      "id": "Q19453",
+      "name": "Brighton & Hove Albion"
+    },
+    {
+      "id": "Q19458",
+      "name": "Burnley"
+    },
+    {
+      "id": "Q18662",
+      "name": "Cardiff City"
+    },
+    {
+      "id": "Q19462",
+      "name": "Charlton Athletic"
+    },
+    {
+      "id": "Q9616",
+      "name": "Chelsea"
+    },
+    {
+      "id": "Q19580",
+      "name": "Coventry City"
+    },
+    {
+      "id": "Q19467",
+      "name": "Crystal Palace"
+    },
+    {
+      "id": "Q19470",
+      "name": "Derby County"
+    },
+    {
+      "id": "Q5794",
+      "name": "Everton"
+    },
+    {
+      "id": "Q18708",
+      "name": "Fulham"
+    },
+    {
+      "id": "Q19473",
+      "name": "Huddersfield Town"
+    },
+    {
+      "id": "Q19477",
+      "name": "Hull City"
+    },
+    {
+      "id": "Q9653",
+      "name": "Ipswich Town"
+    },
+    {
+      "id": "Q1128631",
+      "name": "Leeds United"
+    },
+    {
+      "id": "Q19481",
+      "name": "Leicester City"
+    },
+    {
+      "id": "Q1130849",
+      "name": "Liverpool"
+    },
+    {
+      "id": "Q18520",
+      "name": "Luton Town"
+    },
+    {
+      "id": "Q50602",
+      "name": "Manchester City"
+    },
+    {
+      "id": "Q18656",
+      "name": "Manchester United"
+    },
+    {
+      "id": "Q18661",
+      "name": "Middlesbrough"
+    },
+    {
+      "id": "Q18716",
+      "name": "Newcastle United"
+    },
+    {
+      "id": "Q18721",
+      "name": "Norwich City"
+    },
+    {
+      "id": "Q19490",
+      "name": "Nottingham Forest"
+    },
+    {
+      "id": "Q19601",
+      "name": "Oldham Athletic"
+    },
+    {
+      "id": "Q19604",
+      "name": "Portsmouth"
+    },
+    {
+      "id": "Q18723",
+      "name": "Queens Park Rangers"
+    },
+    {
+      "id": "Q18729",
+      "name": "Reading"
+    },
+    {
+      "id": "Q19607",
+      "name": "Sheffield United"
+    },
+    {
+      "id": "Q19498",
+      "name": "Sheffield Wednesday"
+    },
+    {
+      "id": "Q18732",
+      "name": "Southampton"
+    },
+    {
+      "id": "Q18736",
+      "name": "Stoke City"
+    },
+    {
+      "id": "Q18739",
+      "name": "Sunderland"
+    },
+    {
+      "id": "Q18659",
+      "name": "Swansea City"
+    },
+    {
+      "id": "Q19634",
+      "name": "Swindon Town"
+    },
+    {
+      "id": "Q18741",
+      "name": "Tottenham Hotspur"
+    },
+    {
+      "id": "Q2714",
+      "name": "Watford"
+    },
+    {
+      "id": "Q18744",
+      "name": "West Bromwich Albion"
+    },
+    {
+      "id": "Q18747",
+      "name": "West Ham United"
+    },
+    {
+      "id": "Q18750",
+      "name": "Wigan Athletic"
+    },
+    {
+      "id": "Q19482",
+      "name": "Wimbledon"
+    },
+    {
+      "id": "Q19500",
+      "name": "Wolverhampton Wanderers"
+    }
+  ],
+  "nationalTeams": [
+    {
+      "id": "Q47762",
+      "name": "England",
+      "country": "Q21"
+    }
+  ]
+}

@@ -1,0 +1,75 @@
+{
+  "name": "euros",
+  "nationalTeams": [
+    {
+      "id": "Q190978",
+      "name": "Northern Ireland men's national association football team",
+      "country": "Q26"
+    },
+    {
+      "id": "Q163547",
+      "name": "Republic of Ireland men's national association football team",
+      "country": "Q27"
+    },
+    {
+      "id": "Q267245",
+      "name": "Portugal men's national football team",
+      "country": "Q45"
+    },
+    {
+      "id": "Q134479",
+      "name": "Croatia men's national football team",
+      "country": "Q224"
+    },
+    {
+      "id": "Q131785",
+      "name": "Denmark men's national football team",
+      "country": "Q35"
+    },
+    {
+      "id": "Q184387",
+      "name": "Norway men's national association football team",
+      "country": "Q20"
+    },
+    {
+      "id": "Q165141",
+      "name": "Switzerland men's national football team",
+      "country": "Q39"
+    },
+    {
+      "id": "Q483868",
+      "name": "Czechia men's national football team",
+      "country": "Q213"
+    },
+    {
+      "id": "Q134925",
+      "name": "Greece men's national football team",
+      "country": "Q41"
+    },
+    {
+      "id": "Q483856",
+      "name": "Turkey men's national football team",
+      "country": "Q43"
+    },
+    {
+      "id": "Q168397",
+      "name": "Romania men's national association football team",
+      "country": "Q218"
+    },
+    {
+      "id": "Q163534",
+      "name": "Austria men's national football team",
+      "country": "Q40"
+    },
+    {
+      "id": "Q34044",
+      "name": "Scotland national football team",
+      "country": "Q22"
+    },
+    {
+      "id": "Q180857",
+      "name": "Wales national football team",
+      "country": "Q25"
+    }
+  ]
+}

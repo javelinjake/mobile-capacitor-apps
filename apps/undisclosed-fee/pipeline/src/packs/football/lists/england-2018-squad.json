@@ -1,0 +1,161 @@
+{
+  "id": "england-2018-squad",
+  "title": "England's 2018 World Cup squad",
+  "templateId": "famous-squad",
+  "subject": "England's 2018 World Cup squad",
+  "topic": "world-cups",
+  "memberKind": "person",
+  "sourceUrl": "https://en.wikipedia.org/wiki/2018_FIFA_World_Cup_squads",
+  "checkedOn": null,
+  "notes": "Anyone in the squad counts.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "matches",
+    "findings": [
+      "All 23 confirmed (the final squad of 16 May 2018, no replacements)."
+    ]
+  },
+  "members": [
+    {
+      "name": "Jordan Pickford",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Kyle Walker",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Danny Rose",
+      "detail": {
+        "relevance": 2,
+        "article": "Danny Rose (footballer, born 1990)"
+      }
+    },
+    {
+      "name": "Eric Dier",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "John Stones",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Harry Maguire",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Jesse Lingard",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Jordan Henderson",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Harry Kane",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Raheem Sterling",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Jamie Vardy",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Kieran Trippier",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Jack Butland",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Danny Welbeck",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Gary Cahill",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Phil Jones",
+      "detail": {
+        "relevance": 1,
+        "article": "Phil Jones (footballer, born 1992)"
+      }
+    },
+    {
+      "name": "Fabian Delph",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Ashley Young",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Marcus Rashford",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Ruben Loftus-Cheek",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Trent Alexander-Arnold",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Dele Alli",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Nick Pope",
+      "detail": {
+        "relevance": 1,
+        "article": "Nick Pope (footballer)"
+      }
+    }
+  ]
+}

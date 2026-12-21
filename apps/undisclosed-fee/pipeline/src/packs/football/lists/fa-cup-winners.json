@@ -1,0 +1,291 @@
+{
+  "id": "fa-cup-winners",
+  "title": "FA Cup winners",
+  "templateId": "competition-winners",
+  "subject": "FA Cup",
+  "topic": "england",
+  "memberKind": "club",
+  "sourceUrl": "https://en.wikipedia.org/wiki/List_of_FA_Cup_finals",
+  "checkedOn": null,
+  "notes": "Any season.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "matches",
+    "findings": [
+      "All 45 winning clubs confirmed, up to Manchester City in 2025–26. 'Wimbledon' rightly points at Wimbledon F.C., not AFC Wimbledon."
+    ]
+  },
+  "members": [
+    {
+      "name": "Wanderers",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Oxford University",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Royal Engineers",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Old Etonians",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Clapham Rovers",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Old Carthusians",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Blackburn Olympic",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Blackburn Rovers",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Aston Villa",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "West Bromwich Albion",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Preston North End",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Wolverhampton Wanderers",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Notts County",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Sheffield United",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Nottingham Forest",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Bury",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Tottenham Hotspur",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Manchester City",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Sheffield Wednesday",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Everton",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Manchester United",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Newcastle United",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Bradford City",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Barnsley",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Burnley",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Huddersfield Town",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Bolton Wanderers",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Cardiff City",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Arsenal",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Sunderland",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Portsmouth",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Derby County",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Charlton Athletic",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Blackpool",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "West Ham United",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Liverpool",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Leeds United",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Chelsea",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Southampton",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Ipswich Town",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Coventry City",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Wimbledon",
+      "detail": {
+        "relevance": 3,
+        "article": "Wimbledon F.C."
+      }
+    },
+    {
+      "name": "Wigan Athletic",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Leicester City",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Crystal Palace",
+      "detail": {
+        "relevance": 3
+      }
+    }
+  ]
+}

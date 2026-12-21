@@ -6,6 +6,7 @@ import * as migration_20261202_024133_game from './20261202_024133_game';
 import * as migration_20261203_050328_account_deletion from './20261203_050328_account_deletion';
 import * as migration_20261203_110350_past_plays from './20261203_110350_past_plays';
 import * as migration_20261203_183313_skip_panic from './20261203_183313_skip_panic';
+import * as migration_20261205_112116_question_topic_text from './20261205_112116_question_topic_text';
 
 export const migrations = [
   {
@@ -46,6 +47,11 @@ export const migrations = [
   {
     up: migration_20261203_183313_skip_panic.up,
     down: migration_20261203_183313_skip_panic.down,
-    name: '20261203_183313_skip_panic'
+    name: '20261203_183313_skip_panic',
+  },
+  {
+    up: migration_20261205_112116_question_topic_text.up,
+    down: migration_20261205_112116_question_topic_text.down,
+    name: '20261205_112116_question_topic_text',
   },
 ];

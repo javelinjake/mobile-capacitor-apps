@@ -1,0 +1,4 @@
+{
+  "extends": "../../../packages/config-typescript/backend.json",
+  "include": ["pipeline.config.ts", "src/**/*.ts", "src/**/*.json", "scopes/*.json", "tests/**/*.ts", "vitest.config.ts"]
+}

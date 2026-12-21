@@ -1,0 +1,231 @@
+{
+  "id": "world-cup-final-2022",
+  "title": "2022 World Cup final",
+  "templateId": "famous-lineup",
+  "subject": "the 2022 World Cup final",
+  "topic": "world-cups",
+  "memberKind": "person",
+  "sourceUrl": "https://en.wikipedia.org/wiki/2022_FIFA_World_Cup_final",
+  "checkedOn": null,
+  "notes": "Starters and substitutes who came on.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "differences",
+    "findings": [
+      "All 35 players are right (starters and every substitute who came on).",
+      "Spelling: the source has 'Julián Alvarez' (no accent on the A) and 'Théo Hernandez' where the list has 'Julián Álvarez' and 'Theo Hernández'. Matching uses the data's names, so this only matters for how the answer is shown."
+    ]
+  },
+  "members": [
+    {
+      "name": "Emiliano Martínez",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Nahuel Molina",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Cristian Romero",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Nicolás Otamendi",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Nicolás Tagliafico",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Rodrigo De Paul",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Enzo Fernández",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Alexis Mac Allister",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Lionel Messi",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Julián Álvarez",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Ángel Di María",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Marcos Acuña",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Gonzalo Montiel",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Leandro Paredes",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Germán Pezzella",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Lautaro Martínez",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Paulo Dybala",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Hugo Lloris",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Jules Koundé",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Raphaël Varane",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Dayot Upamecano",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Theo Hernández",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Aurélien Tchouaméni",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Adrien Rabiot",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Ousmane Dembélé",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Antoine Griezmann",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Kylian Mbappé",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Olivier Giroud",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Marcus Thuram",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Randal Kolo Muani",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Kingsley Coman",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Eduardo Camavinga",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Youssouf Fofana",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Ibrahima Konaté",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Axel Disasi",
+      "detail": {
+        "relevance": 1
+      }
+    }
+  ]
+}

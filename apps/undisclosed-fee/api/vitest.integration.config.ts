@@ -2,12 +2,14 @@ import path from 'node:path'
 import process from 'node:process'
 import { defineConfig } from 'vitest/config'
 
-// These tests need Postgres (`pnpm db:up`). They run against the `template_test` database, which is wiped each run.
+// These tests need Postgres (`pnpm db:dev`). They run against the `undisclosed_fee_test` database, which is wiped each
+// run. The tests are the server package's, shared by every sport: each api runs them against its own config,
+// migrations and seed (`tests/fixture.ts`).
 export default defineConfig({
-  resolve: { alias: { '@payload-config': path.resolve('payload.config.ts') } },
+  resolve: { alias: { '@payload-config': path.resolve('payload.config.ts'), '@quiz-fixture': path.resolve('tests/fixture.ts') } },
   test: {
     environment: 'node',
-    include: ['tests/integration/**/*.spec.ts'],
+    include: ['../server/tests/integration/**/*.spec.ts'],
     // One shared database, so files run one after another.
     fileParallelism: false,
     testTimeout: 60_000,

@@ -1,0 +1,43 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/ui/display.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled, never loaded from a CDN. Latin only: the app's text is English. SIL Open Font License. */
+@import "@fontsource/barlow-condensed/latin-600.css";
+@import "@fontsource/barlow-condensed/latin-800.css";
+@import "@fontsource/barlow-condensed/latin-800-italic.css";
+/* The studio theme (colours and display typography). Its own file so the playground can show it too. */
+@import "./theme.css";
+
+/* The screens live in the shared client package: Tailwind must read its class names too. */
+@source "../../../../undisclosed-fee/client/src";
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/forms/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+
+@theme {
+  --font-sans: "Barlow Condensed", "Arial Narrow", sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+  }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-weight: 600;
+  opacity: 0.6;
+}

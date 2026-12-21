@@ -8,3 +8,7 @@ CREATE DATABASE pixel_pitch;
 CREATE DATABASE pixel_pitch_test;
 CREATE DATABASE undisclosed_fee;
 CREATE DATABASE undisclosed_fee_test;
+CREATE DATABASE undisclosed_fee_rugby;
+CREATE DATABASE undisclosed_fee_rugby_test;
+CREATE DATABASE undisclosed_fee_motorsport;
+CREATE DATABASE undisclosed_fee_motorsport_test;

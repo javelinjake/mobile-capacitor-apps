@@ -1,0 +1,161 @@
+{
+  "id": "leicester-title-2016",
+  "title": "Leicester City's 2015-16 title squad",
+  "templateId": "famous-squad",
+  "subject": "Leicester City's 2015–16 title-winning squad",
+  "topic": "premier-league",
+  "memberKind": "person",
+  "sourceUrl": "https://en.wikipedia.org/wiki/2015%E2%80%9316_Leicester_City_F.C._season",
+  "checkedOn": null,
+  "notes": "Played in the Premier League that season.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "differences",
+    "findings": [
+      "Missing Joe Dodoo: 0+1 Premier League appearances.",
+      "Mark Schwarzer made no Premier League appearances (League Cup only), so he does not meet the rule: remove him, or widen the rule to every competition (which would also bring in Dean Hammond, Liam Moore and Ben Chilwell).",
+      "The other 22 are confirmed."
+    ]
+  },
+  "members": [
+    {
+      "name": "Kasper Schmeichel",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Danny Simpson",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Wes Morgan",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Robert Huth",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Christian Fuchs",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Riyad Mahrez",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Danny Drinkwater",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "N'Golo Kanté",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Marc Albrighton",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Shinji Okazaki",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Jamie Vardy",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Leonardo Ulloa",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Andy King",
+      "detail": {
+        "relevance": 3,
+        "article": "Andy King (footballer, born 1988)"
+      }
+    },
+    {
+      "name": "Jeffrey Schlupp",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Daniel Amartey",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Demarai Gray",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Marcin Wasilewski",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Gökhan Inler",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Nathan Dyer",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Yohan Benalouane",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Ritchie De Laet",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Andrej Kramarić",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Mark Schwarzer",
+      "detail": {
+        "relevance": 2
+      }
+    }
+  ]
+}

@@ -1,8 +1,9 @@
 /// <reference types="node" />
 import { readFileSync } from 'node:fs'
+import { LOGO_INK, LOGO_PAPER, SPORTS } from '@ld/undisclosed-fee-client/sport'
+import { football } from '@ld/undisclosed-fee-core/editions/football'
 import { describe, expect, it } from 'vitest'
 import { appMeta } from '../../app.meta'
-import { LOGO_INK, LOGO_PAPER, SPORT, SPORTS } from '../../src/config/sport'
 
 // Read as text: Vitest hands a test an empty string for an imported stylesheet.
 const theme = readFileSync(`${import.meta.dirname}/../../src/assets/theme.css`, 'utf8')
@@ -11,8 +12,8 @@ const token = (name: string) => theme.match(new RegExp(`--color-${name}:\\s*(#[0
 describe('the sport', () => {
   // The logo's accent bar, the icons (brand/build.ts) and the app's highlight colour are one colour.
   it('gives the theme, the app colour and the logo the same accent', () => {
-    expect(token('primary')).toBe(SPORTS[SPORT].accent)
-    expect(appMeta.themeColor.toUpperCase()).toBe(SPORTS[SPORT].accent)
+    expect(token('primary')).toBe(SPORTS[football.id as keyof typeof SPORTS].accent)
+    expect(appMeta.themeColor.toUpperCase()).toBe(SPORTS[football.id as keyof typeof SPORTS].accent)
   })
 
   it('draws the logo in the theme\'s ink and white, so the app and the icons match', () => {

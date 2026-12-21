@@ -8,7 +8,7 @@ import { apiDatabases, databaseName, readRegistry } from './registry'
 const root = resolve(import.meta.dirname, '../../..')
 const apps = readRegistry(root)
 
-/** Every absolute `path: '/…'` in the app's route files. */
+/** Every absolute `path: '/…'` in the route files of an app, or of the shared client package its screens are in. */
 function routePaths(appPath: string) {
   const dir = join(root, appPath, 'src/routes')
   const paths = new Set<string>()
@@ -24,10 +24,11 @@ function routePaths(appPath: string) {
 describe('apps.config.json', () => {
   it('gives every web app its own Lighthouse pages, each a route the app has', () => {
     for (const app of apps.filter(entry => entry.web === 'pwa')) {
-      const routes = routePaths(app.path)
+      const routesIn = app.client?.path ?? app.path
+      const routes = routePaths(routesIn)
       for (const path of lighthousePathsFor(apps, app.packageName)) {
         const pathname = path.split('?')[0]
-        assert.ok(routes.has(pathname), `${app.packageName}: Lighthouse would measure ${pathname}, which is not a route in ${app.path}/src/routes, so it would score the not-found page.`)
+        assert.ok(routes.has(pathname), `${app.packageName}: Lighthouse would measure ${pathname}, which is not a route in ${routesIn}/src/routes, so it would score the not-found page.`)
       }
     }
   })

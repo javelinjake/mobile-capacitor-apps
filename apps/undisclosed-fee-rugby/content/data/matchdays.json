@@ -1,0 +1,54 @@
+{
+  "matchdays": [
+    {
+      "slot": 1,
+      "questions": [
+        "england-2003-final-xv",
+        "rwc-winning-coach",
+        "premiership-top-ten-tries",
+        "six-nations-player-of-championship",
+        "munster-2006-final-xv"
+      ]
+    },
+    {
+      "slot": 2,
+      "questions": [
+        "rwc-winning-captain",
+        "lions-2013-third-test-xv",
+        "england-head-coach-since-1988",
+        "european-cup-top-ten-points",
+        "japan-2015-beat-south-africa"
+      ]
+    },
+    {
+      "slot": 3,
+      "questions": [
+        "wales-100-caps",
+        "rwc-seven-tries-one-tournament",
+        "premiership-top-ten-points",
+        "lions-1997-first-test-xv",
+        "european-cup-winning-coach"
+      ]
+    },
+    {
+      "slot": 4,
+      "questions": [
+        "six-nations-top-ten-points",
+        "england-20-tries",
+        "ireland-2009-grand-slam-xv",
+        "rwc-final-try-scorer",
+        "premiership-top-ten-appearances"
+      ]
+    },
+    {
+      "slot": 5,
+      "questions": [
+        "lions-coach-or-captain",
+        "rwc-final-drop-goal",
+        "england-100-caps",
+        "scotland-ten-most-capped",
+        "european-cup-27-tries"
+      ]
+    }
+  ]
+}

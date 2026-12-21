@@ -179,7 +179,7 @@ export function MobileSectionMore() {
         </SettingsGroup>
       </Sample>
 
-      <Sample name="AboutSettings" note="Ends every app's Settings. A link shows only once its address is set (Terms has none here), then the version.">
+      <Sample name="AboutSettings" note="Ends every app's Settings. A link shows only once its address is set (Terms has none here), then the version and any notes.">
         <AboutSettings
           links={[
             { label: 'Privacy policy', url: 'https://example.com/privacy' },
@@ -189,6 +189,7 @@ export function MobileSectionMore() {
           version="1.4.0"
           build="37"
           platform="web"
+          notes={['Facts from Wikipedia, CC BY-SA 4.0.']}
           onOpen={url => toast.push(`Open ${url}`)}
         />
       </Sample>

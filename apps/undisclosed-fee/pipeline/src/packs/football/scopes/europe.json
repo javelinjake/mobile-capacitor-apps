@@ -1,0 +1,125 @@
+{
+  "name": "europe",
+  "clubs": [
+    {
+      "id": "Q1543",
+      "name": "AC Milan"
+    },
+    {
+      "id": "Q81888",
+      "name": "Ajax"
+    },
+    {
+      "id": "Q187528",
+      "name": "Anderlecht"
+    },
+    {
+      "id": "Q8701",
+      "name": "Atlético Madrid"
+    },
+    {
+      "id": "Q7156",
+      "name": "Barcelona"
+    },
+    {
+      "id": "Q15789",
+      "name": "Bayern Munich"
+    },
+    {
+      "id": "Q131499",
+      "name": "Benfica"
+    },
+    {
+      "id": "Q41420",
+      "name": "Borussia Dortmund"
+    },
+    {
+      "id": "Q19593",
+      "name": "Celtic"
+    },
+    {
+      "id": "Q6601875",
+      "name": "Fenerbahçe"
+    },
+    {
+      "id": "Q134241",
+      "name": "Feyenoord"
+    },
+    {
+      "id": "Q495299",
+      "name": "Galatasaray"
+    },
+    {
+      "id": "Q51974",
+      "name": "Hamburg"
+    },
+    {
+      "id": "Q631",
+      "name": "Inter Milan"
+    },
+    {
+      "id": "Q1422",
+      "name": "Juventus"
+    },
+    {
+      "id": "Q2609",
+      "name": "Lazio"
+    },
+    {
+      "id": "Q704",
+      "name": "Lyon"
+    },
+    {
+      "id": "Q132885",
+      "name": "Marseille"
+    },
+    {
+      "id": "Q180305",
+      "name": "Monaco"
+    },
+    {
+      "id": "Q2641",
+      "name": "Napoli"
+    },
+    {
+      "id": "Q11938",
+      "name": "PSV Eindhoven"
+    },
+    {
+      "id": "Q483020",
+      "name": "Paris Saint-Germain"
+    },
+    {
+      "id": "Q128446",
+      "name": "Porto"
+    },
+    {
+      "id": "Q19597",
+      "name": "Rangers"
+    },
+    {
+      "id": "Q8682",
+      "name": "Real Madrid"
+    },
+    {
+      "id": "Q173009",
+      "name": "Red Star Belgrade"
+    },
+    {
+      "id": "Q2739",
+      "name": "Roma"
+    },
+    {
+      "id": "Q10329",
+      "name": "Sevilla"
+    },
+    {
+      "id": "Q75729",
+      "name": "Sporting Lisbon"
+    },
+    {
+      "id": "Q10333",
+      "name": "Valencia"
+    }
+  ]
+}

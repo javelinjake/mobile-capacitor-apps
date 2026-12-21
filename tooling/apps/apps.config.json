@@ -63,6 +63,64 @@
         "packageName": "@ld/undisclosed-fee-core",
         "path": "apps/undisclosed-fee/core"
       },
+      "client": {
+        "packageName": "@ld/undisclosed-fee-client",
+        "path": "apps/undisclosed-fee/client"
+      },
+      "web": "pwa",
+      "lighthousePaths": [
+        "/login",
+        "/today?mock-user=ada",
+        "/leagues?mock-user=ada"
+      ],
+      "budget": {
+        "initialJsKb": 400
+      },
+      "deployable": false
+    },
+    {
+      "slug": "undisclosed-fee-rugby",
+      "packageName": "@ld/app-undisclosed-fee-rugby",
+      "path": "apps/undisclosed-fee-rugby/app",
+      "api": {
+        "packageName": "@ld/api-undisclosed-fee-rugby",
+        "path": "apps/undisclosed-fee-rugby/api"
+      },
+      "core": {
+        "packageName": "@ld/undisclosed-fee-core",
+        "path": "apps/undisclosed-fee/core"
+      },
+      "client": {
+        "packageName": "@ld/undisclosed-fee-client",
+        "path": "apps/undisclosed-fee/client"
+      },
+      "web": "pwa",
+      "lighthousePaths": [
+        "/login",
+        "/today?mock-user=ada",
+        "/leagues?mock-user=ada"
+      ],
+      "budget": {
+        "initialJsKb": 400
+      },
+      "deployable": false
+    },
+    {
+      "slug": "undisclosed-fee-motorsport",
+      "packageName": "@ld/app-undisclosed-fee-motorsport",
+      "path": "apps/undisclosed-fee-motorsport/app",
+      "api": {
+        "packageName": "@ld/api-undisclosed-fee-motorsport",
+        "path": "apps/undisclosed-fee-motorsport/api"
+      },
+      "core": {
+        "packageName": "@ld/undisclosed-fee-core",
+        "path": "apps/undisclosed-fee/core"
+      },
+      "client": {
+        "packageName": "@ld/undisclosed-fee-client",
+        "path": "apps/undisclosed-fee/client"
+      },
       "web": "pwa",
       "lighthousePaths": [
         "/login",

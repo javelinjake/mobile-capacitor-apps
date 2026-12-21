@@ -1,0 +1,31 @@
+{
+  "name": "@ld/undisclosed-fee-rugby-content",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "lint": "eslint .",
+    "ts": "tsc --noEmit -p tsconfig.json",
+    "test:unit": "vitest run",
+    "build:seed": "node generator/build-seed.cjs data",
+    "pipeline": "tsx pipeline/cli.ts",
+    "studio": "tsx pipeline/studio.ts"
+  },
+  "dependencies": {
+    "@ld/undisclosed-fee-core": "workspace:*"
+  },
+  "devDependencies": {
+    "@ld/config-eslint": "workspace:*",
+    "@ld/config-typescript": "workspace:*",
+    "@ld/undisclosed-fee-pipeline": "workspace:*",
+    "@ld/undisclosed-fee-studio": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

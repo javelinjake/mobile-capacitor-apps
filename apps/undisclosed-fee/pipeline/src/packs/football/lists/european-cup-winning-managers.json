@@ -1,0 +1,278 @@
+{
+  "id": "european-cup-winning-managers",
+  "title": "European Cup and Champions League winning managers",
+  "templateId": "manager-winners",
+  "subject": "European Cup or Champions League",
+  "topic": "managers",
+  "memberKind": "person",
+  "sourceUrl": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_winning_managers",
+  "checkedOn": null,
+  "notes": "Winning in either name of the competition.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "matches",
+    "findings": [
+      "All 43 managers confirmed, up to Luis Enrique in 2026. Dettmar Cramer and Ljupko Petrović are right but are not in the data yet, so the list does not load: add them from Wikidata on the People screen."
+    ]
+  },
+  "members": [
+    {
+      "name": "José Villalonga",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Luis Carniglia",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Miguel Muñoz",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Béla Guttmann",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Nereo Rocco",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Helenio Herrera",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Jock Stein",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Matt Busby",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Rinus Michels",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Ștefan Kovács",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Udo Lattek",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Dettmar Cramer",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Bob Paisley",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Brian Clough",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Tony Barton",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Joe Fagan",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Giovanni Trapattoni",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Emerich Jenei",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Artur Jorge",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Guus Hiddink",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Arrigo Sacchi",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Ljupko Petrović",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Johan Cruyff",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Raymond Goethals",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Fabio Capello",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Louis van Gaal",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Marcello Lippi",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Ottmar Hitzfeld",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Jupp Heynckes",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Alex Ferguson",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Vicente del Bosque",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Carlo Ancelotti",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "José Mourinho",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Frank Rijkaard",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Rafael Benítez",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Pep Guardiola",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Roberto Di Matteo",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Luis Enrique",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Zinedine Zidane",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Jürgen Klopp",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Hansi Flick",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Thomas Tuchel",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Ernst Happel",
+      "detail": {
+        "relevance": 1
+      }
+    }
+  ]
+}

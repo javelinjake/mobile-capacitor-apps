@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_CONFIG as config } from '../src/config'
 import { dayCloses, dayRolledSince, daysLeftInWeek, gameDay, gameDeadline, gameWeek, slotForDay, weekSoFar } from '../src/day'
+import { football } from '../src/editions/football'
+
+const config = football.config
 
 describe('the game calendar', () => {
   it('turns the day at midnight UK time, in winter and in summer', () => {

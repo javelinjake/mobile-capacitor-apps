@@ -22,12 +22,14 @@
     "cms:migrate": "tsx scripts/with-migration-uri.ts migrate",
     "cms:migrate:status": "tsx scripts/with-migration-uri.ts migrate:status",
     "cms:bootstrap-admin": "tsx scripts/cms-bootstrap-admin.ts",
-    "cms:seed": "tsx scripts/seed-content.ts"
+    "cms:seed": "tsx scripts/seed-content.ts",
+    "cms:import": "tsx scripts/import-content.ts"
   },
   "dependencies": {
     "@delmaredigital/payload-better-auth": "catalog:",
     "@ld/backend": "workspace:*",
     "@ld/undisclosed-fee-core": "workspace:*",
+    "@ld/undisclosed-fee-server": "workspace:*",
     "@ld/utils": "workspace:*",
     "@payloadcms/db-postgres": "catalog:",
     "@payloadcms/next": "catalog:",

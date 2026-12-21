@@ -1,0 +1,157 @@
+{
+  "id": "england-1966-squad",
+  "title": "England's 1966 World Cup squad",
+  "templateId": "famous-squad",
+  "subject": "England's 1966 World Cup squad",
+  "topic": "england",
+  "memberKind": "person",
+  "sourceUrl": "https://en.wikipedia.org/wiki/1966_FIFA_World_Cup_squads",
+  "checkedOn": null,
+  "notes": "Anyone in the squad counts.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "matches",
+    "findings": [
+      "All 22 confirmed and spelled as the source does."
+    ]
+  },
+  "members": [
+    {
+      "name": "Gordon Banks",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Ron Springett",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Peter Bonetti",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "George Cohen",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Ray Wilson",
+      "detail": {
+        "relevance": 3,
+        "article": "Ray Wilson (English footballer)"
+      }
+    },
+    {
+      "name": "Nobby Stiles",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Jack Charlton",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Bobby Moore",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Alan Ball",
+      "detail": {
+        "relevance": 4,
+        "article": "Alan Ball Jr."
+      }
+    },
+    {
+      "name": "Jimmy Greaves",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Bobby Charlton",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "John Connelly",
+      "detail": {
+        "relevance": 1,
+        "article": "John Connelly (footballer, born 1938)"
+      }
+    },
+    {
+      "name": "Martin Peters",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "George Eastham",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Geoff Hurst",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Roger Hunt",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Ron Flowers",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Norman Hunter",
+      "detail": {
+        "relevance": 2,
+        "article": "Norman Hunter (footballer)"
+      }
+    },
+    {
+      "name": "Terry Paine",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Ian Callaghan",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Gerry Byrne",
+      "detail": {
+        "relevance": 1,
+        "article": "Gerry Byrne (footballer, born 1938)"
+      }
+    },
+    {
+      "name": "Jimmy Armfield",
+      "detail": {
+        "relevance": 2
+      }
+    }
+  ]
+}

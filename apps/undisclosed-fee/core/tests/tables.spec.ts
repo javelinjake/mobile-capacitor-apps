@@ -1,7 +1,9 @@
 import type { DayTotals } from '../src/play'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_CONFIG as config } from '../src/config'
+import { football } from '../src/editions/football'
 import { dayWinners, percentBeaten, rankDay, rankWeek } from '../src/tables'
+
+const config = football.config
 
 function day(totalSpend: number, panicBuys = 0, totalTimeMs = 50_000, finished = true): DayTotals {
   return { totalSpend, panicBuys, totalTimeMs, answered: finished ? 5 : 2, finished }

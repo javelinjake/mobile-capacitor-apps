@@ -10,6 +10,8 @@
 /* The studio theme (colours and display typography). Its own file so the playground can show it too. */
 @import "./theme.css";
 
+/* The screens live in the shared client package: Tailwind must read its class names too. */
+@source "../../../client/src";
 @source "../../../../../packages/ui/src";
 @source "../../../../../packages/forms/src";
 @source "../../../../../packages/mobile-ui/src";

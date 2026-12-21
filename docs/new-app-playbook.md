@@ -63,3 +63,23 @@ Commit `ios/` and `android/`. See [native apps](native.md) for plugins and capab
 
 - Web and api: [deployment](deployment.md).
 - Stores, from a Mac: [native release](native-release.md). `pnpm release:android` and `pnpm release:ios`.
+
+## Add an edition
+
+A second sport (or region) of a product that already has shared `core`, `client` and `server` packages. For Undisclosed Fee it is one command:
+
+```bash
+pnpm create:edition --sport cricket --accent "#7FDBFF" --write
+```
+
+Without `--write` it prints the plan. It makes `apps/undisclosed-fee-<sport>/{app,api,brand,content}` from the rugby edition (every shared file is rugby's with the sport's names), the edition's words (`core/src/editions/<sport>.ts`, rugby's renamed, with neutral topics), placeholder questions and a smoke e2e. It registers the sport in the client's `SPORTS`, core's exports and `all-editions.ts`, `tooling/apps/apps.config.json` and `init-databases.sql`; then installs, draws the brand, and writes the first migration, the Payload types and import map, and the iOS and Android projects (`--skip-native` to leave them). It ends by saying how to create its databases. `--glyph` takes the ball as SVG path data or an .svg file; `--rotate=-30` turns it. The accent must be light enough for the logo's ink and not another sport's.
+
+The new sport plays at once, on made-up people. Then:
+
+1. **Words and topics.** `apps/undisclosed-fee/core/src/editions/<sport>.ts`: roles, topics, and every word that differs (band labels, miss jokes, story lines, push bodies, welcome copy). Numbers come from `editions/base.ts` unless the sport needs its own. Each role has a `singular` ("team boss") for sentences, and `sayWhole` when its answers are not people (teams, circuits), so story cards say "Red Bull", not "Bull". A one-word alias is how a person is said when two answers would otherwise share a surname. Changing the roles changes the api's enums: run `cms:migrate:create` and `cms:types` again.
+2. **Questions.** Replace `content/data/*.json` (the `ContentBundle` format) by hand, or with a generator as motorsport does (`apps/undisclosed-fee-motorsport/content/generator`). Every question lists its sources. Rotate at least five matchdays: a missed day can be played late only once its questions are not today's again. `pnpm pipeline <sport> run` loads them into the sport's pipeline database, `pnpm studio <sport>` reviews and schedules them, and `pnpm pipeline <sport> export` writes what `cms:import` loads. The plug-in is `content/pipeline/pack.ts`; a sport with its own fact sources and templates follows football's (`apps/undisclosed-fee/pipeline/src/packs/football`).
+3. **Ball.** Draw it in `SPORTS` (`client/src/config/sport.ts`), then `brand:build`.
+4. **Before launch.** `app.meta.ts` (api addresses, sign-in methods), store notes, the Vercel projects ([deployment](deployment.md)), and section 5 above for the stores.
+5. **Prove it.** `pnpm review`, `pnpm test:tooling`, the new api's `cms:migrate` on an empty database and `test:integration`, the app's build and e2e.
+
+A change to a file every edition shares goes into all of them: `tooling/editions/lib/drift.spec.ts` fails otherwise. Rugby is the edition new ones are made from, so keep it the plainest.

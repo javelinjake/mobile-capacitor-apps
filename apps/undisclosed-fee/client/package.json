@@ -1,0 +1,57 @@
+{
+  "name": "@ld/undisclosed-fee-client",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.tsx",
+    "./sport": "./src/config/sport.ts",
+    "./env": "./src/types/env.d.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "ts": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest",
+    "test:unit": "vitest run",
+    "architecture:check": "bash ../../../tooling/architecture-check/architecture-check.sh ."
+  },
+  "dependencies": {
+    "@ld/api-client": "workspace:*",
+    "@ld/app-kit": "workspace:*",
+    "@ld/forms": "workspace:*",
+    "@ld/mobile-ui": "workspace:*",
+    "@ld/native": "workspace:*",
+    "@ld/offline": "workspace:*",
+    "@ld/pwa": "workspace:*",
+    "@ld/react-utils": "workspace:*",
+    "@ld/telemetry": "workspace:*",
+    "@ld/ui": "workspace:*",
+    "@ld/undisclosed-fee-core": "workspace:*",
+    "@ld/utils": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-router": "catalog:",
+    "valibot": "catalog:",
+    "zustand": "catalog:"
+  },
+  "devDependencies": {
+    "@fontsource/barlow-condensed": "catalog:",
+    "@ld/config-eslint": "workspace:*",
+    "@ld/config-typescript": "workspace:*",
+    "@ld/config-vitest": "workspace:*",
+    "@ld/undisclosed-fee-content": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "eslint": "catalog:",
+    "jsdom": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

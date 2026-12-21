@@ -1,0 +1,47 @@
+{
+  "name": "@ld/undisclosed-fee-studio",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Studio: the local review screen for Undisclosed Fee's question pipeline.",
+  "exports": {
+    "./server": "./server/start.ts"
+  },
+  "scripts": {
+    "studio": "tsx server/main.ts",
+    "build": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json && vite build",
+    "lint": "eslint .",
+    "lint:fix": "eslint . --fix",
+    "ts": "tsc --noEmit -p tsconfig.json && tsc --noEmit -p tsconfig.node.json",
+    "test:unit": "vitest run",
+    "architecture:check": "bash ../../../tooling/architecture-check/architecture-check.sh ."
+  },
+  "dependencies": {
+    "@ld/forms": "workspace:*",
+    "@ld/react-utils": "workspace:*",
+    "@ld/ui": "workspace:*",
+    "@ld/undisclosed-fee-core": "workspace:*",
+    "@ld/undisclosed-fee-pipeline": "workspace:*",
+    "@tanstack/react-query": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "react-router": "catalog:"
+  },
+  "devDependencies": {
+    "@ld/config-eslint": "workspace:*",
+    "@ld/config-typescript": "workspace:*",
+    "@ld/config-vite": "workspace:*",
+    "@tailwindcss/vite": "catalog:",
+    "@types/node": "catalog:",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "daisyui": "catalog:",
+    "eslint": "catalog:",
+    "tailwindcss": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vitest": "catalog:"
+  }
+}

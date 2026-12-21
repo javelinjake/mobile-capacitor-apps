@@ -81,6 +81,29 @@ describe('architecture check: client apps', () => {
   })
 })
 
+describe('architecture check: a shared client package', () => {
+  // apps/<slug>/client: the screens every edition's app is built from. No vite.config.ts, and relative imports.
+  const client = (files: Record<string, string>) => check('client', files)
+
+  it('holds a package with src/features to the client rules', () => {
+    const output = client({
+      'src/features/quiz/components/Play.tsx': `import { getApi } from '../../../lib/api/client'\nconst at = Date.now()\n`,
+      'src/features/quiz/lib/online.ts': `export const online = () => navigator.onLine\n`,
+      'src/lib/share.ts': `import { Share } from '@capacitor/share'\n`,
+      'src/features/leagues/lib/rows.ts': `import { x } from '../../quiz/lib/online'\n`,
+    })
+    assert.match(output, /API or auth client imported inside a component/)
+    assert.match(output, /Device clock read in a screen/)
+    assert.match(output, /Raw connectivity check in app code/)
+    assert.match(output, /Capacitor imported directly in app code/)
+    assert.match(output, /imports features\/quiz from features\/leagues/)
+  })
+
+  it('leaves a package with no features alone', () => {
+    assert.doesNotMatch(client({ 'src/online.ts': `export const online = () => navigator.onLine\n` }), /Raw connectivity check/)
+  })
+})
+
 describe('architecture check: core packages', () => {
   it('fails every source of randomness and the clock, called or passed as a function', () => {
     const output = check('core', {
@@ -166,5 +189,20 @@ describe('architecture check: CI workflows', () => {
       '',
     ].join('\n'))
     assert.equal(result.status, 0, result.stdout)
+  })
+})
+
+describe('architecture check: collections', () => {
+  const unmarked = 'export const scores = { slug: \'scores\', fields: [] }\n'
+  const marked = `// architecture: public-data\n${unmarked}`
+
+  it('checks an api app\'s collections', () => {
+    assert.match(check('api', { 'payload.config.ts': 'export default {}\n', 'cms/collections/scores.ts': unmarked }), /Collection must use ownedCollection[\s\S]*cms\/collections\/scores\.ts/)
+    assert.doesNotMatch(check('api', { 'payload.config.ts': 'export default {}\n', 'cms/collections/scores.ts': marked }), /Collection must use/)
+  })
+
+  it('checks a shared server package\'s collections, which has no payload.config.ts of its own', () => {
+    assert.match(check('server', { 'cms/collections/scores.ts': unmarked }), /Collection must use ownedCollection[\s\S]*cms\/collections\/scores\.ts/)
+    assert.doesNotMatch(check('server', { 'cms/collections/scores.ts': marked }), /Collection must use/)
   })
 })

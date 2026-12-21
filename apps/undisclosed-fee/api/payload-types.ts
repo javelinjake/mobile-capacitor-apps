@@ -421,7 +421,10 @@ export interface Question {
   id: number;
   questionId: string;
   prompt: string;
-  topic: 'premier-league' | '90s-football' | 'world-cups' | 'european-nights' | 'england' | 'managers' | 'cult-heroes';
+  /**
+   * One of: premier-league, 90s-football, world-cups, european-nights, england, managers, cult-heroes.
+   */
+  topic: string;
   answerType: 'player' | 'manager' | 'any';
   difficulty?: ('easy' | 'medium' | 'hard') | null;
   /**

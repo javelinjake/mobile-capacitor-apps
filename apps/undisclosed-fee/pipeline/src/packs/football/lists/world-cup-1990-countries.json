@@ -1,0 +1,164 @@
+{
+  "id": "world-cup-1990-countries",
+  "title": "Countries at the 1990 World Cup",
+  "templateId": "tournament-countries",
+  "subject": "1990 World Cup",
+  "topic": "world-cups",
+  "memberKind": "country",
+  "sourceUrl": "https://en.wikipedia.org/wiki/1990_FIFA_World_Cup",
+  "checkedOn": null,
+  "notes": "The countries as they were then.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "matches",
+    "findings": [
+      "All 24 teams confirmed, under their 1990 names (West Germany, Soviet Union, Czechoslovakia, Yugoslavia) as the source has them."
+    ]
+  },
+  "members": [
+    {
+      "name": "Italy",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Czechoslovakia",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Austria",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "United States",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Cameroon",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Romania",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Argentina",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Soviet Union",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Brazil",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Costa Rica",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Scotland",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Sweden",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "West Germany",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Yugoslavia",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Colombia",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "United Arab Emirates",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Belgium",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Spain",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Uruguay",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "South Korea",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "England",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Republic of Ireland",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Netherlands",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Egypt",
+      "detail": {
+        "relevance": 2
+      }
+    }
+  ]
+}

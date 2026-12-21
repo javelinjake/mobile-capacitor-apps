@@ -1,10 +1,15 @@
-import type { GameConfig, SigningBand, StoryCardType } from './config'
+import type { GameConfig, SigningBand, StoryCardType, StoryLineId } from './config'
 import type { MissView } from './misses'
 import type { PanicReason } from './play'
+import { fillGaps } from './edition'
 
 // The full-time story cards: short lines about the day, made from simple rules over the league's signings. Only
 // members who have finished are looked at, so the cards change as mates finish and never give away an answer to
 // someone yet to play (the reveal is locked for them anyway).
+//
+// The rules are here; the words are `config.storyCards.copy`, so each sport has its own. A line may use: `{name}` or
+// `{names}` (the members), `{short}` and `{person}` (who was signed: "Shearer", "Alan Shearer"), `{fee}`, `{count}`
+// (as a word), `{question}` (its number), `{tag}` (the joint-bid tag) and `{joke}` (the miss's line).
 
 export interface CardSigning {
   index: number
@@ -61,8 +66,13 @@ export function joinNames(names: string[]): string {
   return `${names.slice(0, -1).join(', ')} and ${names.at(-1)}`
 }
 
-function card(type: StoryCardType, lines: [string, string], people: string[], config: GameConfig): StoryCard {
-  return { type, priority: config.storyCards.priority[type], lines, people }
+type Vars = Record<string, string | number | null | undefined>
+
+function card(type: StoryCardType, wording: StoryLineId, vars: Vars, people: string[], config: GameConfig): StoryCard {
+  // A gap may be empty (a panic buy with no joke): close up the space it leaves.
+  const fill = (line: string) => fillGaps(line, vars).replace(/ {2,}/g, ' ').trim()
+  const [first, second] = config.storyCards.copy[wording]
+  return { type, priority: config.storyCards.priority[type], lines: [fill(first), fill(second)], people }
 }
 
 function sameAnswers(finished: CardMember[], index: number): Map<string, CardMember[]> {
@@ -93,13 +103,12 @@ function shoutCards(input: StoryInput): StoryCard[] {
   }
   const cards: StoryCard[] = []
   if (same) {
-    const names = joinNames(same.members.map(m => m.name))
-    const verb = same.members.length === 2 ? 'both' : 'all'
-    const tail = same.signing.band === 'panic' ? `${input.config.misses.copy['joint-bid'].tag}. ${formatFee(same.signing.fee)} each.` : `${formatFee(same.signing.fee)} each.`
-    cards.push(card('same-shout', [`${names} ${verb}`, `went ${same.signing.personShort}. ${tail}`], same.members.map(m => m.userId), config))
+    const wording = `same-${same.signing.band === 'panic' ? 'miss' : 'shout'}-${same.members.length === 2 ? 'two' : 'many'}` as const
+    const vars = { names: joinNames(same.members.map(m => m.name)), short: same.signing.personShort, fee: formatFee(same.signing.fee), tag: config.misses.copy['joint-bid'].tag }
+    cards.push(card('same-shout', wording, vars, same.members.map(m => m.userId), config))
   }
   if (minds)
-    cards.push(card('great-minds', [`All ${word(minds.members.length)} of you`, `said ${minds.signing.personShort}. Nobody is special.`], minds.members.map(m => m.userId), config))
+    cards.push(card('great-minds', 'great-minds', { count: word(minds.members.length), short: minds.signing.personShort }, minds.members.map(m => m.userId), config))
   return cards
 }
 
@@ -110,19 +119,19 @@ function moneyCards(input: StoryInput): StoryCard[] {
 
   const free = valid.find(({ signing }) => signing.fee === 0)
   if (free)
-    cards.push(card('free-transfer', [`${free.member.name}. Free transfer.`, `${free.signing.personShort}. Nobody saw that coming.`], [free.member.userId], config))
+    cards.push(card('free-transfer', 'free-transfer', { name: free.member.name, short: free.signing.personShort }, [free.member.userId], config))
 
   const paid = valid.filter(({ signing }) => signing.fee > 0 && signing.fee < config.bands[0]!.fee)
   paid.sort((a, b) => a.signing.fee - b.signing.fee)
   const bargain = paid[0]
   if (bargain && (!free || bargain.member.userId !== free.member.userId))
-    cards.push(card('bargain', [`${bargain.member.name} found`, `${bargain.signing.personName} for ${formatFee(bargain.signing.fee)}.`], [bargain.member.userId], config))
+    cards.push(card('bargain', 'bargain', { name: bargain.member.name, person: bargain.signing.personName, fee: formatFee(bargain.signing.fee) }, [bargain.member.userId], config))
 
   if (finished.length >= 2) {
     const big = [...finished].sort((a, b) => b.totalSpend - a.totalSpend)[0]!
     const second = [...finished].sort((a, b) => b.totalSpend - a.totalSpend)[1]!
     if (big.totalSpend > second.totalSpend)
-      cards.push(card('splashed', [`${big.name} spent ${formatFee(big.totalSpend)}.`, 'Someone hide the chequebook.'], [big.userId], config))
+      cards.push(card('splashed', 'splashed', { name: big.name, fee: formatFee(big.totalSpend) }, [big.userId], config))
   }
 
   const panicky = finished
@@ -132,15 +141,16 @@ function moneyCards(input: StoryInput): StoryCard[] {
   if (panicky) {
     const first = panicky.panics[0]!
     const count = panicky.panics.length
-    const joke = first.miss?.line ?? (first.panic === 'wrong' ? 'Wrong.' : '')
-    const lines: [string, string] = count > 1
-      ? [`${panicky.member.name} made ${word(count)} panic buys.`, `${formatFee(count * config.panicFee)} on nothing.`]
-      : first.panic === 'skip'
-        ? [`${panicky.member.name} let the intern sign question ${first.index + 1}.`, `${joke} ${formatFee(config.panicFee)} panic buy.`.trim()]
-        : first.panic === 'timeout'
-          ? [`${panicky.member.name} froze on question ${first.index + 1}.`, `${joke} ${formatFee(config.panicFee)} panic buy.`.trim()]
-          : [`${panicky.member.name} went ${first.personShort} on question ${first.index + 1}.`, `${joke} ${formatFee(config.panicFee)}.`]
-    cards.push(card('panic-buy', lines, [panicky.member.userId], config))
+    const wording = count > 1 ? 'panic-many' : first.panic === 'skip' ? 'panic-skip' : first.panic === 'timeout' ? 'panic-timeout' : 'panic-wrong'
+    const vars = {
+      name: panicky.member.name,
+      count: word(count),
+      short: first.personShort,
+      question: first.index + 1,
+      joke: first.miss?.line ?? (first.panic === 'wrong' ? 'Wrong.' : ''),
+      fee: formatFee(count * config.panicFee),
+    }
+    cards.push(card('panic-buy', wording, vars, [panicky.member.userId], config))
   }
   return cards
 }
@@ -152,7 +162,7 @@ function loneWolf(input: StoryInput): StoryCard | null {
   for (let index = 0; index < questionsPerDay; index++) {
     const right = finished.filter(member => member.signings.some(s => s.index === index && s.band !== 'panic'))
     if (right.length === 1)
-      return card('lone-wolf', [`Only ${right[0]!.name}`, `had an answer for question ${index + 1}.`], [right[0]!.userId], config)
+      return card('lone-wolf', 'lone-wolf', { name: right[0]!.name, question: index + 1 }, [right[0]!.userId], config)
   }
   return null
 }
@@ -163,13 +173,13 @@ function tableCards(input: StoryInput): StoryCard[] {
   const names = new Map(finished.map(member => [member.userId, member.name]))
   if (weekLeader?.after && weekLeader.after !== weekLeader.before && names.has(weekLeader.after)) {
     const left = weekLeader.daysLeft
-    const when = left === 0 ? 'on the last day.' : left === 1 ? 'with a day left.' : `with ${word(left)} days left.`
-    cards.push(card('table-move', [`${names.get(weekLeader.after)} goes top`, when], [weekLeader.after], config))
+    const wording = left === 0 ? 'top-last-day' : left === 1 ? 'top-day-left' : 'top-days-left'
+    cards.push(card('table-move', wording, { name: names.get(weekLeader.after), count: word(left) }, [weekLeader.after], config))
   }
   if (streaks) {
     const best = [...streaks.entries()].filter(([id, count]) => count >= config.storyCards.runLength && names.has(id)).sort((a, b) => b[1] - a[1])[0]
     if (best)
-      cards.push(card('on-a-run', [`${names.get(best[0])} has won`, `${word(best[1])} days running.`], [best[0]], config))
+      cards.push(card('on-a-run', 'on-a-run', { name: names.get(best[0]), count: word(best[1]) }, [best[0]], config))
   }
   return cards
 }

@@ -1,10 +1,11 @@
-import { DEFAULT_CONFIG, validateContent } from '@ld/undisclosed-fee-core'
+import { validateContent } from '@ld/undisclosed-fee-core'
+import { football } from '@ld/undisclosed-fee-core/editions/football'
 import { describe, expect, it } from 'vitest'
 import { seedContent } from '../src'
 
 describe('seed content', () => {
   it('passes the import checks', () => {
-    expect(validateContent(seedContent, DEFAULT_CONFIG)).toEqual([])
+    expect(validateContent(seedContent, football)).toEqual([])
   })
 
   it('has five matchdays of five', () => {

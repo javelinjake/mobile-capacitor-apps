@@ -1,0 +1,2434 @@
+{
+  "name": "leagues",
+  "leagues": [
+    {
+      "id": "Q9448",
+      "name": "Premier League"
+    },
+    {
+      "id": "Q19510",
+      "name": "EFL Championship"
+    },
+    {
+      "id": "Q19565",
+      "name": "EFL League One"
+    },
+    {
+      "id": "Q48837",
+      "name": "EFL League Two"
+    },
+    {
+      "id": "Q18504",
+      "name": "National League"
+    },
+    {
+      "id": "Q14377162",
+      "name": "Scottish Premiership"
+    },
+    {
+      "id": "Q324867",
+      "name": "La Liga"
+    },
+    {
+      "id": "Q15804",
+      "name": "Serie A"
+    },
+    {
+      "id": "Q82595",
+      "name": "Bundesliga"
+    },
+    {
+      "id": "Q13394",
+      "name": "Ligue 1"
+    },
+    {
+      "id": "Q167541",
+      "name": "Eredivisie"
+    },
+    {
+      "id": "Q182994",
+      "name": "Primeira Liga"
+    },
+    {
+      "id": "Q216022",
+      "name": "Belgian Pro League"
+    },
+    {
+      "id": "Q485568",
+      "name": "Süper Lig"
+    },
+    {
+      "id": "Q18543",
+      "name": "Major League Soccer"
+    },
+    {
+      "id": "Q206813",
+      "name": "Brazilian Série A"
+    },
+    {
+      "id": "Q223170",
+      "name": "Argentine Primera División"
+    }
+  ],
+  "clubs": [
+    {
+      "id": "Q9617",
+      "name": "Arsenal"
+    },
+    {
+      "id": "Q18711",
+      "name": "Aston Villa"
+    },
+    {
+      "id": "Q19568",
+      "name": "Bournemouth"
+    },
+    {
+      "id": "Q19571",
+      "name": "Brentford"
+    },
+    {
+      "id": "Q19453",
+      "name": "Brighton & Hove Albion"
+    },
+    {
+      "id": "Q9616",
+      "name": "Chelsea"
+    },
+    {
+      "id": "Q19580",
+      "name": "Coventry City"
+    },
+    {
+      "id": "Q19467",
+      "name": "Crystal Palace"
+    },
+    {
+      "id": "Q5794",
+      "name": "Everton"
+    },
+    {
+      "id": "Q18708",
+      "name": "Fulham"
+    },
+    {
+      "id": "Q19477",
+      "name": "Hull City"
+    },
+    {
+      "id": "Q9653",
+      "name": "Ipswich Town"
+    },
+    {
+      "id": "Q1128631",
+      "name": "Leeds United"
+    },
+    {
+      "id": "Q1130849",
+      "name": "Liverpool"
+    },
+    {
+      "id": "Q50602",
+      "name": "Manchester City"
+    },
+    {
+      "id": "Q18656",
+      "name": "Manchester United"
+    },
+    {
+      "id": "Q18716",
+      "name": "Newcastle United"
+    },
+    {
+      "id": "Q19490",
+      "name": "Nottingham Forest"
+    },
+    {
+      "id": "Q18739",
+      "name": "Sunderland"
+    },
+    {
+      "id": "Q18741",
+      "name": "Tottenham Hotspur"
+    },
+    {
+      "id": "Q19444",
+      "name": "Birmingham City"
+    },
+    {
+      "id": "Q19446",
+      "name": "Blackburn Rovers"
+    },
+    {
+      "id": "Q19451",
+      "name": "Bolton Wanderers"
+    },
+    {
+      "id": "Q19456",
+      "name": "Bristol City"
+    },
+    {
+      "id": "Q19458",
+      "name": "Burnley"
+    },
+    {
+      "id": "Q18662",
+      "name": "Cardiff City"
+    },
+    {
+      "id": "Q19462",
+      "name": "Charlton Athletic"
+    },
+    {
+      "id": "Q19470",
+      "name": "Derby County"
+    },
+    {
+      "id": "Q18519",
+      "name": "Lincoln City"
+    },
+    {
+      "id": "Q18661",
+      "name": "Middlesbrough"
+    },
+    {
+      "id": "Q19487",
+      "name": "Millwall"
+    },
+    {
+      "id": "Q18721",
+      "name": "Norwich City"
+    },
+    {
+      "id": "Q19604",
+      "name": "Portsmouth"
+    },
+    {
+      "id": "Q19612",
+      "name": "Preston North End"
+    },
+    {
+      "id": "Q18723",
+      "name": "Queens Park Rangers"
+    },
+    {
+      "id": "Q19607",
+      "name": "Sheffield United"
+    },
+    {
+      "id": "Q18732",
+      "name": "Southampton"
+    },
+    {
+      "id": "Q18736",
+      "name": "Stoke City"
+    },
+    {
+      "id": "Q18659",
+      "name": "Swansea City"
+    },
+    {
+      "id": "Q2714",
+      "name": "Watford"
+    },
+    {
+      "id": "Q18744",
+      "name": "West Bromwich Albion"
+    },
+    {
+      "id": "Q18747",
+      "name": "West Ham United"
+    },
+    {
+      "id": "Q19500",
+      "name": "Wolverhampton Wanderers"
+    },
+    {
+      "id": "Q18529",
+      "name": "Wrexham"
+    },
+    {
+      "id": "Q48851",
+      "name": "AFC Wimbledon"
+    },
+    {
+      "id": "Q19442",
+      "name": "Barnsley"
+    },
+    {
+      "id": "Q19449",
+      "name": "Blackpool"
+    },
+    {
+      "id": "Q48879",
+      "name": "Bradford City"
+    },
+    {
+      "id": "Q1584552",
+      "name": "Bromley"
+    },
+    {
+      "id": "Q48929",
+      "name": "Burton Albion"
+    },
+    {
+      "id": "Q18509",
+      "name": "Cambridge United"
+    },
+    {
+      "id": "Q19589",
+      "name": "Doncaster Rovers"
+    },
+    {
+      "id": "Q19473",
+      "name": "Huddersfield Town"
+    },
+    {
+      "id": "Q19481",
+      "name": "Leicester City"
+    },
+    {
+      "id": "Q19595",
+      "name": "Leyton Orient"
+    },
+    {
+      "id": "Q18520",
+      "name": "Luton Town"
+    },
+    {
+      "id": "Q18522",
+      "name": "Mansfield Town"
+    },
+    {
+      "id": "Q248188",
+      "name": "Milton Keynes Dons"
+    },
+    {
+      "id": "Q19598",
+      "name": "Notts County"
+    },
+    {
+      "id": "Q48946",
+      "name": "Oxford United"
+    },
+    {
+      "id": "Q19495",
+      "name": "Peterborough United"
+    },
+    {
+      "id": "Q48947",
+      "name": "Plymouth Argyle"
+    },
+    {
+      "id": "Q18729",
+      "name": "Reading"
+    },
+    {
+      "id": "Q19498",
+      "name": "Sheffield Wednesday"
+    },
+    {
+      "id": "Q9426",
+      "name": "Stevenage"
+    },
+    {
+      "id": "Q18526",
+      "name": "Stockport County"
+    },
+    {
+      "id": "Q18750",
+      "name": "Wigan Athletic"
+    },
+    {
+      "id": "Q48953",
+      "name": "Wycombe Wanderers"
+    },
+    {
+      "id": "Q48843",
+      "name": "Accrington Stanley"
+    },
+    {
+      "id": "Q9408",
+      "name": "Barnet"
+    },
+    {
+      "id": "Q48925",
+      "name": "Bristol Rovers"
+    },
+    {
+      "id": "Q48932",
+      "name": "Cheltenham Town"
+    },
+    {
+      "id": "Q48935",
+      "name": "Chesterfield"
+    },
+    {
+      "id": "Q19578",
+      "name": "Colchester United"
+    },
+    {
+      "id": "Q19584",
+      "name": "Crawley Town"
+    },
+    {
+      "id": "Q19587",
+      "name": "Crewe Alexandra"
+    },
+    {
+      "id": "Q48939",
+      "name": "Exeter City"
+    },
+    {
+      "id": "Q48941",
+      "name": "Fleetwood Town"
+    },
+    {
+      "id": "Q48943",
+      "name": "Gillingham"
+    },
+    {
+      "id": "Q18515",
+      "name": "Grimsby Town"
+    },
+    {
+      "id": "Q18523",
+      "name": "Newport County"
+    },
+    {
+      "id": "Q48945",
+      "name": "Northampton Town"
+    },
+    {
+      "id": "Q19601",
+      "name": "Oldham Athletic"
+    },
+    {
+      "id": "Q48948",
+      "name": "Port Vale"
+    },
+    {
+      "id": "Q48949",
+      "name": "Rochdale"
+    },
+    {
+      "id": "Q48950",
+      "name": "Rotherham United"
+    },
+    {
+      "id": "Q18460",
+      "name": "Salford City"
+    },
+    {
+      "id": "Q19626",
+      "name": "Shrewsbury Town"
+    },
+    {
+      "id": "Q19634",
+      "name": "Swindon Town"
+    },
+    {
+      "id": "Q19637",
+      "name": "Tranmere Rovers"
+    },
+    {
+      "id": "Q19644",
+      "name": "Walsall"
+    },
+    {
+      "id": "Q48954",
+      "name": "York City"
+    },
+    {
+      "id": "Q18280",
+      "name": "AFC Fylde"
+    },
+    {
+      "id": "Q48862",
+      "name": "Aldershot Town"
+    },
+    {
+      "id": "Q18660",
+      "name": "Altrincham"
+    },
+    {
+      "id": "Q18507",
+      "name": "Barrow"
+    },
+    {
+      "id": "Q4094837",
+      "name": "Boreham Wood"
+    },
+    {
+      "id": "Q894605",
+      "name": "Boston United"
+    },
+    {
+      "id": "Q19575",
+      "name": "Carlisle United"
+    },
+    {
+      "id": "Q2303493",
+      "name": "Eastleigh"
+    },
+    {
+      "id": "Q5214935",
+      "name": "FC Halifax Town"
+    },
+    {
+      "id": "Q18512",
+      "name": "Forest Green Rovers"
+    },
+    {
+      "id": "Q18513",
+      "name": "Gateshead"
+    },
+    {
+      "id": "Q2219286",
+      "name": "Harrogate Town"
+    },
+    {
+      "id": "Q19592",
+      "name": "Hartlepool United"
+    },
+    {
+      "id": "Q4500008",
+      "name": "Hornchurch"
+    },
+    {
+      "id": "Q18518",
+      "name": "Kidderminster Harriers"
+    },
+    {
+      "id": "Q19615",
+      "name": "Scunthorpe United"
+    },
+    {
+      "id": "Q2975959",
+      "name": "Solihull Moors"
+    },
+    {
+      "id": "Q48951",
+      "name": "Southend United"
+    },
+    {
+      "id": "Q2454929",
+      "name": "Sutton United"
+    },
+    {
+      "id": "Q18527",
+      "name": "Tamworth"
+    },
+    {
+      "id": "Q9437",
+      "name": "Wealdstone"
+    },
+    {
+      "id": "Q18528",
+      "name": "Woking"
+    },
+    {
+      "id": "Q2676506",
+      "name": "Worthing"
+    },
+    {
+      "id": "Q19651",
+      "name": "Yeovil Town"
+    },
+    {
+      "id": "Q187326",
+      "name": "Aberdeen"
+    },
+    {
+      "id": "Q19593",
+      "name": "Celtic"
+    },
+    {
+      "id": "Q335483",
+      "name": "Dundee"
+    },
+    {
+      "id": "Q192873",
+      "name": "Dundee United"
+    },
+    {
+      "id": "Q219241",
+      "name": "Falkirk"
+    },
+    {
+      "id": "Q202093",
+      "name": "Heart of Midlothian"
+    },
+    {
+      "id": "Q192597",
+      "name": "Hibernian"
+    },
+    {
+      "id": "Q210961",
+      "name": "Kilmarnock"
+    },
+    {
+      "id": "Q216523",
+      "name": "Motherwell"
+    },
+    {
+      "id": "Q19597",
+      "name": "Rangers"
+    },
+    {
+      "id": "Q268776",
+      "name": "St Johnstone"
+    },
+    {
+      "id": "Q319136",
+      "name": "St Mirren"
+    },
+    {
+      "id": "Q223620",
+      "name": "Alavés"
+    },
+    {
+      "id": "Q8687",
+      "name": "Athletic Bilbao"
+    },
+    {
+      "id": "Q8701",
+      "name": "Atlético Madrid"
+    },
+    {
+      "id": "Q7156",
+      "name": "Barcelona"
+    },
+    {
+      "id": "Q8749",
+      "name": "Celta Vigo"
+    },
+    {
+      "id": "Q8760",
+      "name": "Deportivo La Coruña"
+    },
+    {
+      "id": "Q10512",
+      "name": "Elche"
+    },
+    {
+      "id": "Q8780",
+      "name": "Espanyol"
+    },
+    {
+      "id": "Q8806",
+      "name": "Getafe"
+    },
+    {
+      "id": "Q8823",
+      "name": "Levante"
+    },
+    {
+      "id": "Q8857",
+      "name": "Málaga"
+    },
+    {
+      "id": "Q10286",
+      "name": "Osasuna"
+    },
+    {
+      "id": "Q12236",
+      "name": "Racing Santander"
+    },
+    {
+      "id": "Q10300",
+      "name": "Rayo Vallecano"
+    },
+    {
+      "id": "Q8723",
+      "name": "Real Betis"
+    },
+    {
+      "id": "Q8682",
+      "name": "Real Madrid"
+    },
+    {
+      "id": "Q10315",
+      "name": "Real Sociedad"
+    },
+    {
+      "id": "Q10329",
+      "name": "Sevilla"
+    },
+    {
+      "id": "Q10333",
+      "name": "Valencia"
+    },
+    {
+      "id": "Q12297",
+      "name": "Villarreal"
+    },
+    {
+      "id": "Q1886",
+      "name": "Atalanta"
+    },
+    {
+      "id": "Q1893",
+      "name": "Bologna"
+    },
+    {
+      "id": "Q1900",
+      "name": "Cagliari"
+    },
+    {
+      "id": "Q1120838",
+      "name": "Como"
+    },
+    {
+      "id": "Q2052",
+      "name": "Fiorentina"
+    },
+    {
+      "id": "Q845043",
+      "name": "Frosinone"
+    },
+    {
+      "id": "Q2074",
+      "name": "Genoa"
+    },
+    {
+      "id": "Q631",
+      "name": "Inter Milan"
+    },
+    {
+      "id": "Q1422",
+      "name": "Juventus"
+    },
+    {
+      "id": "Q2609",
+      "name": "Lazio"
+    },
+    {
+      "id": "Q13391",
+      "name": "Lecce"
+    },
+    {
+      "id": "Q1543",
+      "name": "AC Milan"
+    },
+    {
+      "id": "Q289482",
+      "name": "Monza"
+    },
+    {
+      "id": "Q2641",
+      "name": "Napoli"
+    },
+    {
+      "id": "Q2693",
+      "name": "Parma"
+    },
+    {
+      "id": "Q2739",
+      "name": "Roma"
+    },
+    {
+      "id": "Q8603",
+      "name": "Sassuolo"
+    },
+    {
+      "id": "Q2768",
+      "name": "Torino"
+    },
+    {
+      "id": "Q2798",
+      "name": "Udinese"
+    },
+    {
+      "id": "Q501245",
+      "name": "Venezia"
+    },
+    {
+      "id": "Q15755",
+      "name": "FC Augsburg"
+    },
+    {
+      "id": "Q141971",
+      "name": "Union Berlin"
+    },
+    {
+      "id": "Q51976",
+      "name": "Werder Bremen"
+    },
+    {
+      "id": "Q41420",
+      "name": "Borussia Dortmund"
+    },
+    {
+      "id": "Q692691",
+      "name": "SV Elversberg"
+    },
+    {
+      "id": "Q38245",
+      "name": "Eintracht Frankfurt"
+    },
+    {
+      "id": "Q106394",
+      "name": "SC Freiburg"
+    },
+    {
+      "id": "Q51974",
+      "name": "Hamburg"
+    },
+    {
+      "id": "Q22707",
+      "name": "TSG Hoffenheim"
+    },
+    {
+      "id": "Q104770",
+      "name": "1. FC Köln"
+    },
+    {
+      "id": "Q702455",
+      "name": "RB Leipzig"
+    },
+    {
+      "id": "Q104761",
+      "name": "Bayer Leverkusen"
+    },
+    {
+      "id": "Q105254",
+      "name": "Mainz 05"
+    },
+    {
+      "id": "Q101959",
+      "name": "Borussia Mönchengladbach"
+    },
+    {
+      "id": "Q15789",
+      "name": "Bayern Munich"
+    },
+    {
+      "id": "Q160532",
+      "name": "SC Paderborn"
+    },
+    {
+      "id": "Q32494",
+      "name": "Schalke 04"
+    },
+    {
+      "id": "Q4512",
+      "name": "VfB Stuttgart"
+    },
+    {
+      "id": "Q845137",
+      "name": "Angers"
+    },
+    {
+      "id": "Q182876",
+      "name": "Auxerre"
+    },
+    {
+      "id": "Q218372",
+      "name": "Brest"
+    },
+    {
+      "id": "Q328658",
+      "name": "Le Havre"
+    },
+    {
+      "id": "Q210864",
+      "name": "Le Mans"
+    },
+    {
+      "id": "Q191843",
+      "name": "Lens"
+    },
+    {
+      "id": "Q19516",
+      "name": "Lille"
+    },
+    {
+      "id": "Q48911",
+      "name": "Lorient"
+    },
+    {
+      "id": "Q704",
+      "name": "Lyon"
+    },
+    {
+      "id": "Q132885",
+      "name": "Marseille"
+    },
+    {
+      "id": "Q180305",
+      "name": "Monaco"
+    },
+    {
+      "id": "Q185163",
+      "name": "Nice"
+    },
+    {
+      "id": "Q1051013",
+      "name": "Paris FC"
+    },
+    {
+      "id": "Q483020",
+      "name": "Paris Saint-Germain"
+    },
+    {
+      "id": "Q19509",
+      "name": "Rennes"
+    },
+    {
+      "id": "Q126334",
+      "name": "Strasbourg"
+    },
+    {
+      "id": "Q19518",
+      "name": "Toulouse"
+    },
+    {
+      "id": "Q501693",
+      "name": "Troyes"
+    },
+    {
+      "id": "Q24904",
+      "name": "ADO Den Haag"
+    },
+    {
+      "id": "Q81888",
+      "name": "Ajax"
+    },
+    {
+      "id": "Q191264",
+      "name": "AZ Alkmaar"
+    },
+    {
+      "id": "Q875120",
+      "name": "SC Cambuur"
+    },
+    {
+      "id": "Q370712",
+      "name": "Excelsior Rotterdam"
+    },
+    {
+      "id": "Q134241",
+      "name": "Feyenoord"
+    },
+    {
+      "id": "Q854167",
+      "name": "Fortuna Sittard"
+    },
+    {
+      "id": "Q749589",
+      "name": "Go Ahead Eagles"
+    },
+    {
+      "id": "Q24711",
+      "name": "FC Groningen"
+    },
+    {
+      "id": "Q200321",
+      "name": "Heerenveen"
+    },
+    {
+      "id": "Q318348",
+      "name": "NEC Nijmegen"
+    },
+    {
+      "id": "Q269151",
+      "name": "PEC Zwolle"
+    },
+    {
+      "id": "Q11938",
+      "name": "PSV Eindhoven"
+    },
+    {
+      "id": "Q209895",
+      "name": "Sparta Rotterdam"
+    },
+    {
+      "id": "Q1071713",
+      "name": "SC Telstar"
+    },
+    {
+      "id": "Q19603",
+      "name": "FC Twente"
+    },
+    {
+      "id": "Q24680",
+      "name": "FC Utrecht"
+    },
+    {
+      "id": "Q332664",
+      "name": "Willem II"
+    },
+    {
+      "id": "Q2410944",
+      "name": "Académico de Viseu"
+    },
+    {
+      "id": "Q1386850",
+      "name": "Alverca"
+    },
+    {
+      "id": "Q1386869",
+      "name": "Arouca"
+    },
+    {
+      "id": "Q131499",
+      "name": "Benfica"
+    },
+    {
+      "id": "Q75684",
+      "name": "Braga"
+    },
+    {
+      "id": "Q1046440",
+      "name": "Casa Pia"
+    },
+    {
+      "id": "Q634829",
+      "name": "Estoril Praia"
+    },
+    {
+      "id": "Q838134",
+      "name": "Estrela da Amadora"
+    },
+    {
+      "id": "Q1387105",
+      "name": "Famalicão"
+    },
+    {
+      "id": "Q926438",
+      "name": "Gil Vicente"
+    },
+    {
+      "id": "Q216503",
+      "name": "Marítimo"
+    },
+    {
+      "id": "Q1346314",
+      "name": "Moreirense"
+    },
+    {
+      "id": "Q216459",
+      "name": "CD Nacional"
+    },
+    {
+      "id": "Q128446",
+      "name": "Porto"
+    },
+    {
+      "id": "Q622432",
+      "name": "Rio Ave"
+    },
+    {
+      "id": "Q740637",
+      "name": "CD Santa Clara"
+    },
+    {
+      "id": "Q75729",
+      "name": "Sporting Lisbon"
+    },
+    {
+      "id": "Q223450",
+      "name": "Vitória de Guimarães"
+    },
+    {
+      "id": "Q187528",
+      "name": "Anderlecht"
+    },
+    {
+      "id": "Q732002",
+      "name": "Royal Antwerp"
+    },
+    {
+      "id": "Q509170",
+      "name": "SK Beveren"
+    },
+    {
+      "id": "Q364698",
+      "name": "Cercle Brugge"
+    },
+    {
+      "id": "Q19585",
+      "name": "Charleroi"
+    },
+    {
+      "id": "Q190916",
+      "name": "Club Brugge"
+    },
+    {
+      "id": "Q216032",
+      "name": "Genk"
+    },
+    {
+      "id": "Q18232",
+      "name": "KAA Gent"
+    },
+    {
+      "id": "Q618620",
+      "name": "Kortrijk"
+    },
+    {
+      "id": "Q1668203",
+      "name": "Lommel SK"
+    },
+    {
+      "id": "Q113000",
+      "name": "Mechelen"
+    },
+    {
+      "id": "Q916199",
+      "name": "OH Leuven"
+    },
+    {
+      "id": "Q138248",
+      "name": "Sint-Truiden"
+    },
+    {
+      "id": "Q190561",
+      "name": "Standard Liège"
+    },
+    {
+      "id": "Q196160",
+      "name": "Union SG"
+    },
+    {
+      "id": "Q849544",
+      "name": "Westerlo"
+    },
+    {
+      "id": "Q376635",
+      "name": "Zulte Waregem"
+    },
+    {
+      "id": "Q1636019",
+      "name": "Alanyaspor"
+    },
+    {
+      "id": "Q1231804",
+      "name": "Amedspor"
+    },
+    {
+      "id": "Q857938",
+      "name": "Başakşehir"
+    },
+    {
+      "id": "Q172567",
+      "name": "Beşiktaş"
+    },
+    {
+      "id": "Q19613395",
+      "name": "Çorum FK"
+    },
+    {
+      "id": "Q2426819",
+      "name": "Erzurumspor"
+    },
+    {
+      "id": "Q118919",
+      "name": "Eyüpspor"
+    },
+    {
+      "id": "Q6601875",
+      "name": "Fenerbahçe"
+    },
+    {
+      "id": "Q495299",
+      "name": "Galatasaray"
+    },
+    {
+      "id": "Q824850",
+      "name": "Gaziantep FK"
+    },
+    {
+      "id": "Q641373",
+      "name": "Gençlerbirliği"
+    },
+    {
+      "id": "Q1423118",
+      "name": "Göztepe"
+    },
+    {
+      "id": "Q138230",
+      "name": "Kasımpaşa"
+    },
+    {
+      "id": "Q513237",
+      "name": "Kocaelispor"
+    },
+    {
+      "id": "Q513840",
+      "name": "Konyaspor"
+    },
+    {
+      "id": "Q272712",
+      "name": "Rizespor"
+    },
+    {
+      "id": "Q430107",
+      "name": "Samsunspor"
+    },
+    {
+      "id": "Q192641",
+      "name": "Trabzonspor"
+    },
+    {
+      "id": "Q16836317",
+      "name": "Atlanta United FC"
+    },
+    {
+      "id": "Q60643348",
+      "name": "Austin FC"
+    },
+    {
+      "id": "Q167615",
+      "name": "CF Montréal"
+    },
+    {
+      "id": "Q78944434",
+      "name": "Charlotte FC"
+    },
+    {
+      "id": "Q308683",
+      "name": "Chicago Fire FC"
+    },
+    {
+      "id": "Q642408",
+      "name": "Colorado Rapids"
+    },
+    {
+      "id": "Q457163",
+      "name": "Columbus Crew"
+    },
+    {
+      "id": "Q238593",
+      "name": "D.C. United"
+    },
+    {
+      "id": "Q20855983",
+      "name": "FC Cincinnati"
+    },
+    {
+      "id": "Q642291",
+      "name": "FC Dallas"
+    },
+    {
+      "id": "Q328313",
+      "name": "Houston Dynamo FC"
+    },
+    {
+      "id": "Q16844931",
+      "name": "Inter Miami CF"
+    },
+    {
+      "id": "Q204357",
+      "name": "LA Galaxy"
+    },
+    {
+      "id": "Q18380286",
+      "name": "Los Angeles FC"
+    },
+    {
+      "id": "Q19828435",
+      "name": "Minnesota United FC"
+    },
+    {
+      "id": "Q47518754",
+      "name": "Nashville SC"
+    },
+    {
+      "id": "Q309095",
+      "name": "New England Revolution"
+    },
+    {
+      "id": "Q13361030",
+      "name": "New York City FC"
+    },
+    {
+      "id": "Q204220",
+      "name": "New York Red Bulls"
+    },
+    {
+      "id": "Q15214308",
+      "name": "Orlando City SC"
+    },
+    {
+      "id": "Q689874",
+      "name": "Philadelphia Union"
+    },
+    {
+      "id": "Q1031200",
+      "name": "Portland Timbers"
+    },
+    {
+      "id": "Q391353",
+      "name": "Real Salt Lake"
+    },
+    {
+      "id": "Q118945347",
+      "name": "San Diego FC"
+    },
+    {
+      "id": "Q575370",
+      "name": "San Jose Earthquakes"
+    },
+    {
+      "id": "Q632511",
+      "name": "Seattle Sounders FC"
+    },
+    {
+      "id": "Q329812",
+      "name": "Sporting Kansas City"
+    },
+    {
+      "id": "Q66642491",
+      "name": "St. Louis City SC"
+    },
+    {
+      "id": "Q327238",
+      "name": "Toronto FC"
+    },
+    {
+      "id": "Q196107",
+      "name": "Vancouver Whitecaps FC"
+    },
+    {
+      "id": "Q506832",
+      "name": "Athletico Paranaense"
+    },
+    {
+      "id": "Q270995",
+      "name": "Atlético Mineiro"
+    },
+    {
+      "id": "Q198032",
+      "name": "Bahia"
+    },
+    {
+      "id": "Q80958",
+      "name": "Botafogo"
+    },
+    {
+      "id": "Q2536715",
+      "name": "Chapecoense"
+    },
+    {
+      "id": "Q35933",
+      "name": "Corinthians"
+    },
+    {
+      "id": "Q478317",
+      "name": "Coritiba"
+    },
+    {
+      "id": "Q188277",
+      "name": "Cruzeiro"
+    },
+    {
+      "id": "Q17479",
+      "name": "Flamengo"
+    },
+    {
+      "id": "Q80987",
+      "name": "Fluminense"
+    },
+    {
+      "id": "Q221695",
+      "name": "Grêmio"
+    },
+    {
+      "id": "Q80845",
+      "name": "Internacional"
+    },
+    {
+      "id": "Q2622870",
+      "name": "Mirassol"
+    },
+    {
+      "id": "Q80964",
+      "name": "Palmeiras"
+    },
+    {
+      "id": "Q541744",
+      "name": "Red Bull Bragantino"
+    },
+    {
+      "id": "Q2552872",
+      "name": "Remo"
+    },
+    {
+      "id": "Q80955",
+      "name": "Santos"
+    },
+    {
+      "id": "Q38568",
+      "name": "São Paulo"
+    },
+    {
+      "id": "Q5014111",
+      "name": "Vasco da Gama"
+    },
+    {
+      "id": "Q274465",
+      "name": "EC Vitória"
+    },
+    {
+      "id": "Q971490",
+      "name": "Aldosivi"
+    },
+    {
+      "id": "Q220621",
+      "name": "Argentinos Juniors"
+    },
+    {
+      "id": "Q757470",
+      "name": "Atlético Tucumán"
+    },
+    {
+      "id": "Q692646",
+      "name": "Banfield"
+    },
+    {
+      "id": "Q2469894",
+      "name": "Barracas Central"
+    },
+    {
+      "id": "Q59962",
+      "name": "Belgrano"
+    },
+    {
+      "id": "Q170703",
+      "name": "Boca Juniors"
+    },
+    {
+      "id": "Q5060684",
+      "name": "Central Córdoba"
+    },
+    {
+      "id": "Q1024338",
+      "name": "Defensa y Justicia"
+    },
+    {
+      "id": "Q4382304",
+      "name": "Deportivo Riestra"
+    },
+    {
+      "id": "Q214940",
+      "name": "Estudiantes de La Plata"
+    },
+    {
+      "id": "Q8206935",
+      "name": "Estudiantes de Río Cuarto"
+    },
+    {
+      "id": "Q18640",
+      "name": "Gimnasia La Plata"
+    },
+    {
+      "id": "Q2707037",
+      "name": "Gimnasia de Mendoza"
+    },
+    {
+      "id": "Q327172",
+      "name": "Huracán"
+    },
+    {
+      "id": "Q214978",
+      "name": "Independiente"
+    },
+    {
+      "id": "Q2454482",
+      "name": "Independiente Rivadavia"
+    },
+    {
+      "id": "Q1421829",
+      "name": "Instituto de Córdoba"
+    },
+    {
+      "id": "Q324589",
+      "name": "Lanús"
+    },
+    {
+      "id": "Q221882",
+      "name": "Newell's Old Boys"
+    },
+    {
+      "id": "Q151907",
+      "name": "Platense"
+    },
+    {
+      "id": "Q276533",
+      "name": "Racing Club"
+    },
+    {
+      "id": "Q15799",
+      "name": "River Plate"
+    },
+    {
+      "id": "Q318307",
+      "name": "Rosario Central"
+    },
+    {
+      "id": "Q218282",
+      "name": "San Lorenzo"
+    },
+    {
+      "id": "Q519966",
+      "name": "Sarmiento de Junín"
+    },
+    {
+      "id": "Q1022939",
+      "name": "Talleres de Córdoba"
+    },
+    {
+      "id": "Q80886",
+      "name": "Tigre"
+    },
+    {
+      "id": "Q80899",
+      "name": "Unión de Santa Fe"
+    },
+    {
+      "id": "Q215163",
+      "name": "Vélez Sarsfield"
+    },
+    {
+      "id": "Q19573",
+      "name": "Bury"
+    },
+    {
+      "id": "Q180420",
+      "name": "Ross County"
+    },
+    {
+      "id": "Q822722",
+      "name": "Partick Thistle"
+    },
+    {
+      "id": "Q390256",
+      "name": "Dunfermline Athletic"
+    },
+    {
+      "id": "Q867921",
+      "name": "Livingston"
+    },
+    {
+      "id": "Q309059",
+      "name": "Inverness Caledonian Thistle"
+    },
+    {
+      "id": "Q498473",
+      "name": "Hamilton Academical"
+    },
+    {
+      "id": "Q1046939",
+      "name": "Raith Rovers"
+    },
+    {
+      "id": "Q867876",
+      "name": "Greenock Morton"
+    },
+    {
+      "id": "Q793241",
+      "name": "Ayr United"
+    },
+    {
+      "id": "Q10308",
+      "name": "Real Zaragoza"
+    },
+    {
+      "id": "Q12278",
+      "name": "Sporting Gijón"
+    },
+    {
+      "id": "Q10319",
+      "name": "Real Valladolid"
+    },
+    {
+      "id": "Q11979",
+      "name": "Las Palmas"
+    },
+    {
+      "id": "Q8812",
+      "name": "Granada"
+    },
+    {
+      "id": "Q10407",
+      "name": "Almería"
+    },
+    {
+      "id": "Q460448",
+      "name": "Cádiz"
+    },
+    {
+      "id": "Q271574",
+      "name": "Real Oviedo"
+    },
+    {
+      "id": "Q8835",
+      "name": "Mallorca"
+    },
+    {
+      "id": "Q11945",
+      "name": "Girona"
+    },
+    {
+      "id": "Q856119",
+      "name": "Leganés"
+    },
+    {
+      "id": "Q770740",
+      "name": "Eibar"
+    },
+    {
+      "id": "Q216661",
+      "name": "Tenerife"
+    },
+    {
+      "id": "Q12249",
+      "name": "Recreativo Huelva"
+    },
+    {
+      "id": "Q12230",
+      "name": "Real Murcia"
+    },
+    {
+      "id": "Q576285",
+      "name": "Albacete"
+    },
+    {
+      "id": "Q12158",
+      "name": "Numancia"
+    },
+    {
+      "id": "Q10499",
+      "name": "Córdoba"
+    },
+    {
+      "id": "Q11963",
+      "name": "Hércules"
+    },
+    {
+      "id": "Q8639",
+      "name": "Hellas Verona"
+    },
+    {
+      "id": "Q1457",
+      "name": "Sampdoria"
+    },
+    {
+      "id": "Q2674",
+      "name": "Palermo"
+    },
+    {
+      "id": "Q6641",
+      "name": "Bari"
+    },
+    {
+      "id": "Q6703",
+      "name": "Empoli"
+    },
+    {
+      "id": "Q6651",
+      "name": "Brescia"
+    },
+    {
+      "id": "Q16344",
+      "name": "Perugia"
+    },
+    {
+      "id": "Q8476",
+      "name": "Reggina"
+    },
+    {
+      "id": "Q2037",
+      "name": "Chievo"
+    },
+    {
+      "id": "Q8615",
+      "name": "Spezia"
+    },
+    {
+      "id": "Q847587",
+      "name": "Salernitana"
+    },
+    {
+      "id": "Q759482",
+      "name": "Cremonese"
+    },
+    {
+      "id": "Q289613",
+      "name": "Pisa"
+    },
+    {
+      "id": "Q56542463",
+      "name": "Vicenza"
+    },
+    {
+      "id": "Q459794",
+      "name": "Piacenza"
+    },
+    {
+      "id": "Q2018",
+      "name": "Catania"
+    },
+    {
+      "id": "Q8408",
+      "name": "Modena"
+    },
+    {
+      "id": "Q8428",
+      "name": "Padova"
+    },
+    {
+      "id": "Q6767",
+      "name": "Livorno"
+    },
+    {
+      "id": "Q2756",
+      "name": "Siena"
+    },
+    {
+      "id": "Q29390",
+      "name": "Messina"
+    },
+    {
+      "id": "Q139399",
+      "name": "Foggia"
+    },
+    {
+      "id": "Q6630",
+      "name": "Ascoli"
+    },
+    {
+      "id": "Q298217",
+      "name": "Avellino"
+    },
+    {
+      "id": "Q102720",
+      "name": "Hertha BSC"
+    },
+    {
+      "id": "Q8466",
+      "name": "Kaiserslautern"
+    },
+    {
+      "id": "Q15786",
+      "name": "Nuremberg"
+    },
+    {
+      "id": "Q33748",
+      "name": "Hannover 96"
+    },
+    {
+      "id": "Q151747",
+      "name": "Fortuna Düsseldorf"
+    },
+    {
+      "id": "Q105861",
+      "name": "Bochum"
+    },
+    {
+      "id": "Q105853",
+      "name": "Karlsruher SC"
+    },
+    {
+      "id": "Q131603",
+      "name": "1860 Munich"
+    },
+    {
+      "id": "Q154053",
+      "name": "Eintracht Braunschweig"
+    },
+    {
+      "id": "Q105844",
+      "name": "Arminia Bielefeld"
+    },
+    {
+      "id": "Q101859",
+      "name": "Wolfsburg"
+    },
+    {
+      "id": "Q479351",
+      "name": "Darmstadt"
+    },
+    {
+      "id": "Q141931",
+      "name": "Dynamo Dresden"
+    },
+    {
+      "id": "Q142005",
+      "name": "Hansa Rostock"
+    },
+    {
+      "id": "Q154293",
+      "name": "MSV Duisburg"
+    },
+    {
+      "id": "Q6463",
+      "name": "St. Pauli"
+    },
+    {
+      "id": "Q157828",
+      "name": "Holstein Kiel"
+    },
+    {
+      "id": "Q157464",
+      "name": "Bayer Uerdingen"
+    },
+    {
+      "id": "Q192071",
+      "name": "Nantes"
+    },
+    {
+      "id": "Q19521",
+      "name": "Saint-Étienne"
+    },
+    {
+      "id": "Q172476",
+      "name": "Bordeaux"
+    },
+    {
+      "id": "Q19513",
+      "name": "Montpellier"
+    },
+    {
+      "id": "Q208228",
+      "name": "Reims"
+    },
+    {
+      "id": "Q19512",
+      "name": "Sochaux"
+    },
+    {
+      "id": "Q221525",
+      "name": "Metz"
+    },
+    {
+      "id": "Q208399",
+      "name": "Bastia"
+    },
+    {
+      "id": "Q193377",
+      "name": "Caen"
+    },
+    {
+      "id": "Q459148",
+      "name": "Guingamp"
+    },
+    {
+      "id": "Q19523",
+      "name": "Nancy"
+    },
+    {
+      "id": "Q503317",
+      "name": "Dijon"
+    },
+    {
+      "id": "Q270051",
+      "name": "Ajaccio"
+    },
+    {
+      "id": "Q212269",
+      "name": "Valenciennes"
+    },
+    {
+      "id": "Q608988",
+      "name": "Sedan"
+    },
+    {
+      "id": "Q298267",
+      "name": "Cannes"
+    },
+    {
+      "id": "Q219233",
+      "name": "Vitesse"
+    },
+    {
+      "id": "Q11961",
+      "name": "Heracles Almelo"
+    },
+    {
+      "id": "Q332642",
+      "name": "NAC Breda"
+    },
+    {
+      "id": "Q24699",
+      "name": "RKC Waalwijk"
+    },
+    {
+      "id": "Q24719",
+      "name": "Roda JC"
+    },
+    {
+      "id": "Q221927",
+      "name": "De Graafschap"
+    },
+    {
+      "id": "Q24689",
+      "name": "VVV-Venlo"
+    },
+    {
+      "id": "Q1061627",
+      "name": "Emmen"
+    },
+    {
+      "id": "Q219703",
+      "name": "Boavista"
+    },
+    {
+      "id": "Q208585",
+      "name": "Vitória de Setúbal"
+    },
+    {
+      "id": "Q216510",
+      "name": "Belenenses"
+    },
+    {
+      "id": "Q243235",
+      "name": "Académica de Coimbra"
+    },
+    {
+      "id": "Q371136",
+      "name": "Paços de Ferreira"
+    },
+    {
+      "id": "Q621120",
+      "name": "Portimonense"
+    },
+    {
+      "id": "Q543467",
+      "name": "Chaves"
+    },
+    {
+      "id": "Q744353",
+      "name": "Farense"
+    },
+    {
+      "id": "Q20979061",
+      "name": "RWDM"
+    },
+    {
+      "id": "Q221940",
+      "name": "Lokeren"
+    },
+    {
+      "id": "Q2268833",
+      "name": "Beerschot"
+    },
+    {
+      "id": "Q1423718",
+      "name": "Eupen"
+    },
+    {
+      "id": "Q2195773",
+      "name": "Mouscron"
+    },
+    {
+      "id": "Q203573",
+      "name": "Bursaspor"
+    },
+    {
+      "id": "Q372599",
+      "name": "Sivasspor"
+    },
+    {
+      "id": "Q43710",
+      "name": "Antalyaspor"
+    },
+    {
+      "id": "Q608122",
+      "name": "Kayserispor"
+    },
+    {
+      "id": "Q492826",
+      "name": "Ankaragücü"
+    },
+    {
+      "id": "Q352251",
+      "name": "Adana Demirspor"
+    },
+    {
+      "id": "Q1110567",
+      "name": "Hatayspor"
+    },
+    {
+      "id": "Q646135",
+      "name": "New York Cosmos"
+    },
+    {
+      "id": "Q219098",
+      "name": "Sport Recife"
+    },
+    {
+      "id": "Q188841",
+      "name": "Fortaleza"
+    },
+    {
+      "id": "Q1052219",
+      "name": "Ceará"
+    },
+    {
+      "id": "Q816779",
+      "name": "Goiás"
+    },
+    {
+      "id": "Q1133475",
+      "name": "Guarani"
+    },
+    {
+      "id": "Q219120",
+      "name": "Ponte Preta"
+    },
+    {
+      "id": "Q338285",
+      "name": "América Mineiro"
+    },
+    {
+      "id": "Q2945011",
+      "name": "Cuiabá"
+    },
+    {
+      "id": "Q910453",
+      "name": "Juventude"
+    },
+    {
+      "id": "Q204675",
+      "name": "Portuguesa"
+    },
+    {
+      "id": "Q374069",
+      "name": "Avaí"
+    },
+    {
+      "id": "Q80897",
+      "name": "Colón"
+    },
+    {
+      "id": "Q476836",
+      "name": "Arsenal de Sarandí"
+    },
+    {
+      "id": "Q775966",
+      "name": "Quilmes"
+    },
+    {
+      "id": "Q910444",
+      "name": "Ferro Carril Oeste"
+    },
+    {
+      "id": "Q853053",
+      "name": "Chacarita Juniors"
+    },
+    {
+      "id": "Q744555",
+      "name": "Nueva Chicago"
+    },
+    {
+      "id": "Q80882",
+      "name": "Godoy Cruz"
+    },
+    {
+      "id": "Q80921",
+      "name": "San Martín de San Juan"
+    },
+    {
+      "id": "Q536651",
+      "name": "La Louvière"
+    },
+    {
+      "id": "Q19482",
+      "name": "Wimbledon"
+    },
+    {
+      "id": "Q173009",
+      "name": "Red Star Belgrade"
+    }
+  ],
+  "nationalTeams": [
+    {
+      "id": "Q79800",
+      "name": "Argentina national football team",
+      "country": "Q414"
+    },
+    {
+      "id": "Q172025",
+      "name": "Chile national football team",
+      "country": "Q298"
+    },
+    {
+      "id": "Q47774",
+      "name": "France national football team",
+      "country": "Q142"
+    },
+    {
+      "id": "Q164089",
+      "name": "Mexico national football team",
+      "country": "Q96"
+    },
+    {
+      "id": "Q188363",
+      "name": "Yugoslavia national football team",
+      "country": "Q36704"
+    },
+    {
+      "id": "Q83459",
+      "name": "Brazil national football team",
+      "country": "Q155"
+    },
+    {
+      "id": "Q193386",
+      "name": "Bolivia national football team",
+      "country": "Q750"
+    },
+    {
+      "id": "Q134916",
+      "name": "Uruguay national football team",
+      "country": "Q77"
+    },
+    {
+      "id": "Q168397",
+      "name": "Romania national football team",
+      "country": "Q218"
+    },
+    {
+      "id": "Q212166",
+      "name": "Peru national football team",
+      "country": "Q419"
+    },
+    {
+      "id": "Q164134",
+      "name": "United States men's national soccer team",
+      "country": "Q30"
+    },
+    {
+      "id": "Q172020",
+      "name": "Paraguay national football team",
+      "country": "Q733"
+    },
+    {
+      "id": "Q166776",
+      "name": "Belgium national football team",
+      "country": "Q31"
+    },
+    {
+      "id": "Q163534",
+      "name": "Austria national football team",
+      "country": "Q40"
+    },
+    {
+      "id": "Q182072",
+      "name": "Czechoslovakia national football team",
+      "country": "Q33946"
+    },
+    {
+      "id": "Q28089",
+      "name": "Egypt national football team",
+      "country": "Q79"
+    },
+    {
+      "id": "Q43310",
+      "name": "Germany national football team",
+      "country": "Q183"
+    },
+    {
+      "id": "Q170561",
+      "name": "Hungary national football team",
+      "country": "Q28"
+    },
+    {
+      "id": "Q676899",
+      "name": "Italy national football team",
+      "country": "Q38"
+    },
+    {
+      "id": "Q47050",
+      "name": "Netherlands national football team",
+      "country": "Q55"
+    },
+    {
+      "id": "Q42267",
+      "name": "Spain national football team",
+      "country": "Q29"
+    },
+    {
+      "id": "Q160826",
+      "name": "Sweden national football team",
+      "country": "Q34"
+    },
+    {
+      "id": "Q165141",
+      "name": "Switzerland national football team",
+      "country": "Q39"
+    },
+    {
+      "id": "Q166196",
+      "name": "Poland national football team",
+      "country": "Q36"
+    },
+    {
+      "id": "Q184387",
+      "name": "Norway national football team",
+      "country": "Q20"
+    },
+    {
+      "id": "Q47762",
+      "name": "England national football team",
+      "country": "Q21"
+    },
+    {
+      "id": "Q483856",
+      "name": "Turkey national football team",
+      "country": "Q43"
+    },
+    {
+      "id": "Q543842",
+      "name": "South Korea national football team",
+      "country": "Q884"
+    },
+    {
+      "id": "Q34044",
+      "name": "Scotland national football team",
+      "country": "Q22"
+    },
+    {
+      "id": "Q190978",
+      "name": "Northern Ireland national football team",
+      "country": "Q26"
+    },
+    {
+      "id": "Q180857",
+      "name": "Wales national football team",
+      "country": "Q25"
+    },
+    {
+      "id": "Q189275",
+      "name": "Soviet Union national football team",
+      "country": "Q15180"
+    },
+    {
+      "id": "Q212564",
+      "name": "Colombia national football team",
+      "country": "Q739"
+    },
+    {
+      "id": "Q180845",
+      "name": "Bulgaria national football team",
+      "country": "Q219"
+    },
+    {
+      "id": "Q267245",
+      "name": "Portugal national football team",
+      "country": "Q45"
+    },
+    {
+      "id": "Q207337",
+      "name": "Morocco national football team",
+      "country": "Q1028"
+    },
+    {
+      "id": "Q268208",
+      "name": "Australia men's national soccer team",
+      "country": "Q408"
+    },
+    {
+      "id": "Q27971",
+      "name": "Tunisia national football team",
+      "country": "Q948"
+    },
+    {
+      "id": "Q184602",
+      "name": "Iran national football team",
+      "country": "Q794"
+    },
+    {
+      "id": "Q175309",
+      "name": "Cameroon national football team",
+      "country": "Q1009"
+    },
+    {
+      "id": "Q181903",
+      "name": "Algeria national football team",
+      "country": "Q262"
+    },
+    {
+      "id": "Q180187",
+      "name": "Honduras national football team",
+      "country": "Q783"
+    },
+    {
+      "id": "Q175315",
+      "name": "New Zealand national football team",
+      "country": "Q664"
+    },
+    {
+      "id": "Q208635",
+      "name": "Canada men's national soccer team",
+      "country": "Q16"
+    },
+    {
+      "id": "Q131785",
+      "name": "Denmark national football team",
+      "country": "Q35"
+    },
+    {
+      "id": "Q194387",
+      "name": "Costa Rica national football team",
+      "country": "Q800"
+    },
+    {
+      "id": "Q163547",
+      "name": "Republic of Ireland national football team",
+      "country": "Q27"
+    },
+    {
+      "id": "Q726080",
+      "name": "Russia national football team",
+      "country": "Q159"
+    },
+    {
+      "id": "Q134925",
+      "name": "Greece national football team",
+      "country": "Q41"
+    },
+    {
+      "id": "Q181930",
+      "name": "Nigeria national football team",
+      "country": "Q1033"
+    },
+    {
+      "id": "Q189723",
+      "name": "Saudi Arabia national football team",
+      "country": "Q851"
+    },
+    {
+      "id": "Q170327",
+      "name": "South Africa national soccer team",
+      "country": "Q258"
+    },
+    {
+      "id": "Q134479",
+      "name": "Croatia national football team",
+      "country": "Q224"
+    },
+    {
+      "id": "Q170566",
+      "name": "Japan national football team",
+      "country": "Q17"
+    },
+    {
+      "id": "Q207441",
+      "name": "Senegal national football team",
+      "country": "Q1041"
+    },
+    {
+      "id": "Q172221",
+      "name": "Slovenia national football team",
+      "country": "Q215"
+    },
+    {
+      "id": "Q987584",
+      "name": "Ecuador national football team",
+      "country": "Q736"
+    },
+    {
+      "id": "Q175145",
+      "name": "Ivory Coast national football team",
+      "country": "Q1008"
+    },
+    {
+      "id": "Q483868",
+      "name": "Czech Republic national football team",
+      "country": "Q213"
+    },
+    {
+      "id": "Q172014",
+      "name": "Ghana national football team",
+      "country": "Q117"
+    },
+    {
+      "id": "Q170403",
+      "name": "Ukraine national football team",
+      "country": "Q212"
+    },
+    {
+      "id": "Q182740",
+      "name": "Serbia national football team",
+      "country": "Q403"
+    },
+    {
+      "id": "Q174512",
+      "name": "Slovakia national football team",
+      "country": "Q214"
+    },
+    {
+      "id": "Q189198",
+      "name": "Iceland national football team",
+      "country": "Q189"
+    },
+    {
+      "id": "Q181190",
+      "name": "Bosnia and Herzegovina national football team",
+      "country": "Q225"
+    },
+    {
+      "id": "Q223748",
+      "name": "Panama national football team",
+      "country": "Q804"
+    },
+    {
+      "id": "Q186243",
+      "name": "Iraq national football team",
+      "country": "Q796"
+    },
+    {
+      "id": "Q232731",
+      "name": "Qatar national football team",
+      "country": "Q846"
+    },
+    {
+      "id": "Q191406",
+      "name": "Israel national football team",
+      "country": "Q801"
+    },
+    {
+      "id": "Q235399",
+      "name": "Jamaica national football team",
+      "country": "Q766"
+    },
+    {
+      "id": "Q270080",
+      "name": "DR Congo national football team",
+      "country": "Q974"
+    },
+    {
+      "id": "Q130582",
+      "name": "China national football team",
+      "country": "Q148"
+    },
+    {
+      "id": "Q186532",
+      "name": "Finland national football team",
+      "country": "Q33"
+    },
+    {
+      "id": "Q186268",
+      "name": "Georgia national football team",
+      "country": "Q230"
+    },
+    {
+      "id": "Q186262",
+      "name": "Albania national football team",
+      "country": "Q222"
+    },
+    {
+      "id": "Q214151",
+      "name": "Venezuela national football team",
+      "country": "Q717"
+    },
+    {
+      "id": "Q152424",
+      "name": "East Germany national football team",
+      "country": "Q16957"
+    }
+  ]
+}

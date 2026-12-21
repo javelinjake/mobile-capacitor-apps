@@ -1,7 +1,9 @@
 import type { CardMember, CardSigning } from '../src/story-cards'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_CONFIG as config } from '../src/config'
+import { football } from '../src/editions/football'
 import { formatFee, joinNames, storyCards, winStreak } from '../src/story-cards'
+
+const config = football.config
 
 function signing(index: number, person: string | null, fee: number, band: CardSigning['band'] = 'solid'): CardSigning {
   const panic = band === 'panic' ? (person ? 'wrong' : 'timeout') : null

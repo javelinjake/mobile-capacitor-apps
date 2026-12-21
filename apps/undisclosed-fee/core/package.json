@@ -4,7 +4,10 @@
   "version": "0.1.0",
   "private": true,
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./editions/football": "./src/editions/football.ts",
+    "./editions/motorsport": "./src/editions/motorsport.ts",
+    "./editions/rugby": "./src/editions/rugby.ts"
   },
   "scripts": {
     "build": "tsc --noEmit -p tsconfig.json",

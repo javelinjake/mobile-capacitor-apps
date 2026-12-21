@@ -12,7 +12,8 @@ export interface ServedQuestion {
   index: number
   prompt: string
   topic: Topic
-  answerType: 'player' | 'manager' | 'any'
+  /** The role the answer must have, or `any`. */
+  answerType: string
   servedAt: number
   /** When the answer clock runs out (without the server's allowance for slow connections). */
   endsAt: number

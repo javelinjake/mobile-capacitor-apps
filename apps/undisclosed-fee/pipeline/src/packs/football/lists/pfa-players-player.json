@@ -1,0 +1,289 @@
+{
+  "id": "pfa-players-player",
+  "title": "PFA Players' Player of the Year",
+  "templateId": "award-winners",
+  "subject": "PFA Players' Player of the Year award",
+  "topic": "premier-league",
+  "memberKind": "person",
+  "sourceUrl": "https://en.wikipedia.org/wiki/PFA_Players%27_Player_of_the_Year",
+  "checkedOn": null,
+  "notes": "Any season.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "differences",
+    "findings": [
+      "Missing Bruno Fernandes, the 2025–26 winner.",
+      "The other 44 match. The list has no women, which is right for the men's award, but the notes do not say so."
+    ]
+  },
+  "members": [
+    {
+      "name": "Norman Hunter",
+      "detail": {
+        "relevance": 1,
+        "article": "Norman Hunter (footballer)"
+      }
+    },
+    {
+      "name": "Colin Todd",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Pat Jennings",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Andy Gray",
+      "detail": {
+        "relevance": 1,
+        "article": "Andy Gray (footballer, born 1955)"
+      }
+    },
+    {
+      "name": "Peter Shilton",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Liam Brady",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Terry McDermott",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "John Wark",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Kevin Keegan",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Kenny Dalglish",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Ian Rush",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Peter Reid",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Gary Lineker",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Clive Allen",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "John Barnes",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Mark Hughes",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "David Platt",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Gary Pallister",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Paul McGrath",
+      "detail": {
+        "relevance": 2,
+        "article": "Paul McGrath (footballer)"
+      }
+    },
+    {
+      "name": "Eric Cantona",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Alan Shearer",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Les Ferdinand",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Dennis Bergkamp",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "David Ginola",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Roy Keane",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Teddy Sheringham",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Ruud van Nistelrooy",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Thierry Henry",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "John Terry",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Steven Gerrard",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Cristiano Ronaldo",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Ryan Giggs",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Wayne Rooney",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Gareth Bale",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Robin van Persie",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Luis Suárez",
+      "detail": {
+        "relevance": 4,
+        "article": "Luis Suárez (Uruguayan footballer)"
+      }
+    },
+    {
+      "name": "Eden Hazard",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Riyad Mahrez",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "N'Golo Kanté",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Mohamed Salah",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Virgil van Dijk",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Kevin De Bruyne",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Erling Haaland",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Phil Foden",
+      "detail": {
+        "relevance": 2
+      }
+    }
+  ]
+}

@@ -1,0 +1,5 @@
+{
+  "extends": "@ld/config-typescript/backend.json",
+  "include": ["cms/**/*.ts"],
+  "exclude": ["node_modules"]
+}

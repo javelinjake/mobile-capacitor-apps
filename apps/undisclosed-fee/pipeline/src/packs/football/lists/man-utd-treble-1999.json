@@ -1,0 +1,156 @@
+{
+  "id": "man-utd-treble-1999",
+  "title": "Manchester United's 1998-99 treble squad",
+  "templateId": "famous-squad",
+  "subject": "Manchester United's 1998–99 treble squad",
+  "topic": "90s-football",
+  "memberKind": "person",
+  "sourceUrl": "https://en.wikipedia.org/wiki/1998%E2%80%9399_Manchester_United_F.C._season",
+  "checkedOn": null,
+  "notes": "Played for the first team that season.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "differences",
+    "findings": [
+      "The notes say anyone who played for the first team that season. Under that rule seven are missing: Jordi Cruyff, Erik Nevland, Michael Clegg, Philip Mulryne, Alex Notman, Ronnie Wallwork and Mark Wilson (mostly League Cup).",
+      "Under a Premier League-only rule just Jordi Cruyff (five league substitute appearances) is missing. Either add the seven or narrow the notes and add Cruyff.",
+      "All 22 members are in the source."
+    ]
+  },
+  "members": [
+    {
+      "name": "Peter Schmeichel",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Gary Neville",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Denis Irwin",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Jaap Stam",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Ronny Johnsen",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "David Beckham",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Nicky Butt",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Paul Scholes",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Roy Keane",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Ryan Giggs",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Dwight Yorke",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Andy Cole",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Teddy Sheringham",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Ole Gunnar Solskjær",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Jesper Blomqvist",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Phil Neville",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Henning Berg",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "David May",
+      "detail": {
+        "relevance": 1,
+        "article": "David May (footballer)"
+      }
+    },
+    {
+      "name": "Wes Brown",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Raimond van der Gouw",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Jonathan Greening",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "John Curtis",
+      "detail": {
+        "relevance": 1,
+        "article": "John Curtis (footballer, born 1978)"
+      }
+    }
+  ]
+}

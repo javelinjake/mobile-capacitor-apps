@@ -1,0 +1,99 @@
+{
+  "id": "world-cup-final-countries",
+  "title": "Countries that have played in a World Cup final",
+  "templateId": "finalist-countries",
+  "subject": "World Cup",
+  "topic": "world-cups",
+  "memberKind": "country",
+  "sourceUrl": "https://en.wikipedia.org/wiki/List_of_FIFA_World_Cup_finals",
+  "checkedOn": null,
+  "notes": "West Germany counts as Germany. 1950 had no final.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "matches",
+    "findings": [
+      "All 13 confirmed; West Germany is counted as Germany, as the notes say, and as the source does.",
+      "The note '1950 had no final' is not quite right: FIFA treats Uruguay v Brazil as the de facto final. It changes nobody on the list."
+    ]
+  },
+  "members": [
+    {
+      "name": "Uruguay",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Argentina",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Italy",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Czechoslovakia",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Hungary",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Brazil",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Sweden",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Germany",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "England",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Netherlands",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "France",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Spain",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Croatia",
+      "detail": {
+        "relevance": 3
+      }
+    }
+  ]
+}

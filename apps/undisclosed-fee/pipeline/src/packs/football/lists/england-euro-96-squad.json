@@ -1,0 +1,155 @@
+{
+  "id": "england-euro-96-squad",
+  "title": "England's Euro 96 squad",
+  "templateId": "famous-squad",
+  "subject": "England's Euro 96 squad",
+  "topic": "england",
+  "memberKind": "person",
+  "sourceUrl": "https://en.wikipedia.org/wiki/UEFA_Euro_1996_squads",
+  "checkedOn": null,
+  "notes": "Anyone in the squad counts.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "differences",
+    "findings": [
+      "All 22 members are right.",
+      "Steve Howey has no article, and 'Steve Howey' on Wikipedia is a disambiguation page; the source links 'Steve Howey (footballer)'."
+    ]
+  },
+  "members": [
+    {
+      "name": "David Seaman",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Gary Neville",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Stuart Pearce",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Paul Ince",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Tony Adams",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Gareth Southgate",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "David Platt",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Paul Gascoigne",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Alan Shearer",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Teddy Sheringham",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Darren Anderton",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Steve Howey",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Tim Flowers",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Nick Barmby",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Jamie Redknapp",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Sol Campbell",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Steve McManaman",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Les Ferdinand",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Phil Neville",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Steve Stone",
+      "detail": {
+        "relevance": 1,
+        "article": "Steve Stone (footballer)"
+      }
+    },
+    {
+      "name": "Robbie Fowler",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Ian Walker",
+      "detail": {
+        "relevance": 1,
+        "article": "Ian Walker (footballer)"
+      }
+    }
+  ]
+}

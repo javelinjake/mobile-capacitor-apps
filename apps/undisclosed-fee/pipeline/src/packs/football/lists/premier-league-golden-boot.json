@@ -1,0 +1,173 @@
+{
+  "id": "premier-league-golden-boot",
+  "title": "Premier League top scorers",
+  "templateId": "award-winners",
+  "subject": "Premier League Golden Boot",
+  "topic": "premier-league",
+  "memberKind": "person",
+  "sourceUrl": "https://en.wikipedia.org/wiki/Premier_League_Golden_Boot",
+  "checkedOn": null,
+  "notes": "Shared awards count.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "differences",
+    "findings": [
+      "Missing Dwight Yorke, who shared the 1998–99 award with Michael Owen and Jimmy Floyd Hasselbaink. The notes say shared awards count.",
+      "The other 25 winners match, up to Haaland in 2025–26."
+    ]
+  },
+  "members": [
+    {
+      "name": "Teddy Sheringham",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Andy Cole",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Alan Shearer",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Chris Sutton",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Dion Dublin",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Michael Owen",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Jimmy Floyd Hasselbaink",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Kevin Phillips",
+      "detail": {
+        "relevance": 4,
+        "article": "Kevin Phillips (footballer, born 1973)"
+      }
+    },
+    {
+      "name": "Thierry Henry",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Ruud van Nistelrooy",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Didier Drogba",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Cristiano Ronaldo",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Nicolas Anelka",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Dimitar Berbatov",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Carlos Tevez",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Robin van Persie",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Luis Suárez",
+      "detail": {
+        "relevance": 3,
+        "article": "Luis Suárez (Uruguayan footballer)"
+      }
+    },
+    {
+      "name": "Sergio Agüero",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Harry Kane",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Mohamed Salah",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Sadio Mané",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Pierre-Emerick Aubameyang",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Jamie Vardy",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Son Heung-min",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Erling Haaland",
+      "detail": {
+        "relevance": 5
+      }
+    }
+  ]
+}

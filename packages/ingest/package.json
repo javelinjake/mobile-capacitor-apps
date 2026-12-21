@@ -1,0 +1,35 @@
+{
+  "name": "@ld/ingest",
+  "type": "module",
+  "version": "0.0.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./testing": "./src/testing/index.ts",
+    "./wikipedia": "./src/wikipedia/index.ts",
+    "./wikipedia/html": "./src/wikipedia/html-tables.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit -p tsconfig.json",
+    "ts": "tsc --noEmit -p tsconfig.json",
+    "test:unit": "vitest run",
+    "lint": "eslint .",
+    "architecture:check": "bash ../../tooling/architecture-check/architecture-check.sh ."
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "catalog:",
+    "@electric-sql/pglite": "catalog:",
+    "@ld/utils": "workspace:*",
+    "jsdom": "catalog:",
+    "pg": "catalog:"
+  },
+  "devDependencies": {
+    "@ld/config-eslint": "workspace:*",
+    "@ld/config-typescript": "workspace:*",
+    "@types/node": "catalog:",
+    "@types/pg": "catalog:",
+    "eslint": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

@@ -1,0 +1,3 @@
+generator/*.local.ts
+# What the pipeline writes: an export.
+out/

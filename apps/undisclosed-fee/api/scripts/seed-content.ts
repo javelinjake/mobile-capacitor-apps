@@ -1,6 +1,6 @@
 import process from 'node:process'
 import { seedContent } from '@ld/undisclosed-fee-content'
-import { importContent } from '../cms/quiz/import-content'
+import { importContent } from '@ld/undisclosed-fee-server'
 import config from '../payload.config'
 
 /**

@@ -8,6 +8,8 @@ export interface AppEntry {
   path: string
   api?: { packageName: string, path: string }
   core?: { packageName: string, path: string }
+  /** A product's shared client package, when the app's screens and routes live there and not in the app (an edition). */
+  client?: { packageName: string, path: string }
   room?: { packageName: string, path: string }
   /** pwa: deployed to the web; playtest: a protected web build; none: native only. */
   web: 'pwa' | 'playtest' | 'none'

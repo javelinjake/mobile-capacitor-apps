@@ -31,4 +31,9 @@ describe('aboutSettings', () => {
     expect(screen.getByText('0.1.0 · web')).toBeTruthy()
     expect(screen.getAllByRole('listitem')).toHaveLength(1)
   })
+
+  it('shows notes under the block, such as a credit for the app\'s data', () => {
+    render(<AboutSettings links={[]} version="0.1.0" notes={['Facts from Wikipedia, CC BY-SA 4.0.']} onOpen={vi.fn()} />)
+    expect(screen.getByText('Facts from Wikipedia, CC BY-SA 4.0.')).toBeTruthy()
+  })
 })

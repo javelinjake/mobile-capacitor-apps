@@ -1,0 +1,13 @@
+{
+  "extends": "@ld/config-typescript/next-app.json",
+  "compilerOptions": {
+    "plugins": [{ "name": "next" }],
+    "baseUrl": ".",
+    "paths": {
+      "@payload-config": ["./payload.config.ts"],
+      "@quiz-fixture": ["./tests/fixture.ts"]
+    }
+  },
+  "include": ["next-env.d.ts", "**/*.ts", "**/*.tsx", ".next/types/**/*.ts", "../../undisclosed-fee/server/tests/**/*.ts"],
+  "exclude": ["node_modules", ".next"]
+}

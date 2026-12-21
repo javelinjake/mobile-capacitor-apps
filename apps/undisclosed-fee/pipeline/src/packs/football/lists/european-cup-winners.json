@@ -1,0 +1,165 @@
+{
+  "id": "european-cup-winners",
+  "title": "European Cup and Champions League winners",
+  "templateId": "competition-winners",
+  "subject": "European Cup or Champions League",
+  "topic": "european-nights",
+  "memberKind": "club",
+  "sourceUrl": "https://en.wikipedia.org/wiki/List_of_European_Cup_and_UEFA_Champions_League_finals",
+  "checkedOn": null,
+  "notes": "Any season.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "matches",
+    "findings": [
+      "All 24 winning clubs confirmed, up to Paris Saint-Germain in 2026.",
+      "The source writes 'Hamburger SV' and 'Milan' where the list has 'Hamburg' and 'AC Milan': both fine as they are."
+    ]
+  },
+  "members": [
+    {
+      "name": "Real Madrid",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Benfica",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "AC Milan",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Inter Milan",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Celtic",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Manchester United",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Feyenoord",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Ajax",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Bayern Munich",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Liverpool",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Nottingham Forest",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Aston Villa",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Hamburg",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Juventus",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Steaua București",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Porto",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "PSV Eindhoven",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Red Star Belgrade",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Barcelona",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Marseille",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Borussia Dortmund",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Chelsea",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Manchester City",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Paris Saint-Germain",
+      "detail": {
+        "relevance": 3
+      }
+    }
+  ]
+}

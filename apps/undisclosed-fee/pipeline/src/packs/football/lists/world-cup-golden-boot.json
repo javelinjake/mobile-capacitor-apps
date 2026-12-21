@@ -1,0 +1,193 @@
+{
+  "id": "world-cup-golden-boot",
+  "title": "World Cup top scorers",
+  "templateId": "award-winners",
+  "subject": "World Cup Golden Boot",
+  "topic": "world-cups",
+  "memberKind": "person",
+  "sourceUrl": "https://en.wikipedia.org/wiki/FIFA_World_Cup_awards",
+  "checkedOn": null,
+  "notes": "Shared awards count.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "matches",
+    "findings": [
+      "All 28 confirmed, 1930 to 2026, including the six joint 1962 winners.",
+      "Oldřich Nejedlý, Leonel Sánchez, Flórián Albert and Valentin Ivanov are right but are not in the data yet, so the list does not load: add them from Wikidata on the People screen.",
+      "The list follows the award: in 2010 Villa, Sneijder and Forlán scored as many as Müller but lost on the tiebreak, so the prompt must say Golden Boot, not top scorer."
+    ]
+  },
+  "members": [
+    {
+      "name": "Guillermo Stábile",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Oldřich Nejedlý",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Leônidas",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Ademir",
+      "detail": {
+        "relevance": 1,
+        "article": "Ademir de Menezes"
+      }
+    },
+    {
+      "name": "Sándor Kocsis",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Just Fontaine",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Garrincha",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Vavá",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Leonel Sánchez",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Flórián Albert",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Valentin Ivanov",
+      "detail": {
+        "relevance": 1,
+        "article": "Valentin Ivanov (footballer, born 1934)"
+      }
+    },
+    {
+      "name": "Dražan Jerković",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Eusébio",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Gerd Müller",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Grzegorz Lato",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Mario Kempes",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Paolo Rossi",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Gary Lineker",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Salvatore Schillaci",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Oleg Salenko",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Hristo Stoichkov",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Davor Šuker",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Ronaldo",
+      "detail": {
+        "relevance": 5,
+        "article": "Ronaldo (Brazilian footballer)"
+      }
+    },
+    {
+      "name": "Miroslav Klose",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Thomas Müller",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "James Rodríguez",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Harry Kane",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Kylian Mbappé",
+      "detail": {
+        "relevance": 5
+      }
+    }
+  ]
+}

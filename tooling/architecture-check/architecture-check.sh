@@ -110,10 +110,12 @@ normalize_path() {
 }
 
 # ---------------------------------------------------------------------------
-# Client apps (Vite + React + Capacitor): anything with a src/ and a vite.config.ts
+# Client apps (Vite + React + Capacitor): anything with a src/ and a vite.config.ts. Also a product's shared client
+# package (apps/<slug>/client), which holds the screens and features every edition's app is built from: it has no
+# vite.config.ts of its own, but it has src/features, and it imports by relative path where an app writes `@/`.
 # ---------------------------------------------------------------------------
-if [[ -f vite.config.ts && -d src ]]; then
-  { grep -rnE "@/lib/api/client|@ld/api-client|better-auth" src --include='*.tsx' "${EXCLUDES[@]}" 2>/dev/null | grep -vE "import type" || true; } \
+if [[ -d src && ( -f vite.config.ts || -d src/features ) ]]; then
+  { grep -rnE "@/lib/api/client|lib/api/client['\"]|@ld/api-client|better-auth" src --include='*.tsx' "${EXCLUDES[@]}" 2>/dev/null | grep -vE "import type" || true; } \
     | report "API or auth client imported inside a component (go through a feature api/ or lib/ module)"
 
   for dir in src/components src/hooks src/config src/lib src/schemas src/stores src/types src/utils src/testing; do
@@ -271,20 +273,24 @@ if [[ -f vite.config.ts && -d src ]]; then
 fi
 
 # ---------------------------------------------------------------------------
+# Collections: an api app's, or a product's shared server package (apps/<slug>/server), which holds the collections
+# every edition's api is built from. Either way they are in cms/collections.
+# ---------------------------------------------------------------------------
+if [[ -d cms/collections ]]; then
+  for file in cms/collections/*.ts; do
+    [[ -f "$file" ]] || continue
+    if ! grep -qE "ownedCollection\(|groupCollection\(|architecture: public-data" "$file"; then
+      echo "❌ Collection must use ownedCollection() (one user's data), groupCollection() (a group's shared data), or carry the marker '// architecture: public-data' if it holds no user data:"
+      echo "$file"
+      FAILED=1
+    fi
+  done
+fi
+
+# ---------------------------------------------------------------------------
 # API apps (Next + Payload): anything with a payload.config.ts
 # ---------------------------------------------------------------------------
 if [[ -f payload.config.ts ]]; then
-  if [[ -d cms/collections ]]; then
-    for file in cms/collections/*.ts; do
-      [[ -f "$file" ]] || continue
-      if ! grep -qE "ownedCollection\(|groupCollection\(|architecture: public-data" "$file"; then
-        echo "❌ Collection must use ownedCollection() (one user's data), groupCollection() (a group's shared data), or carry the marker '// architecture: public-data' if it holds no user data:"
-        echo "$file"
-        FAILED=1
-      fi
-    done
-  fi
-
   { grep -rlE "'use client'|\"use client\"" app --include='*.ts' --include='*.tsx' "${EXCLUDES[@]}" 2>/dev/null \
       | xargs -r grep -lE "from ['\"](payload|@payloadcms/db-|@ld/backend)" 2>/dev/null \
       | xargs -r grep -L "architecture: admin-only" 2>/dev/null || true; } \

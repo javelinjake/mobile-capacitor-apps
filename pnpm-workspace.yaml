@@ -63,6 +63,12 @@ catalog:
   opentype.js: 1.3.4
   "@types/opentype.js": 1.3.10
   tsx: ^4.20.3
+  # Data pipelines (@ld/ingest). PGlite runs Postgres in-process, so pipeline tests need no server.
+  pg: ^8.23.1
+  "@types/pg": ^8.23.1
+  "@electric-sql/pglite": 0.5.17
+  # The AI check of the question pipeline; only runs when a provider is set in the environment.
+  "@anthropic-ai/sdk": 1.11.0
   zod: ^4.6.7
   "@vercel/config": 0.14.1
 

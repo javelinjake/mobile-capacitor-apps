@@ -1,0 +1,21 @@
+{
+  "extends": "../../../packages/config-typescript/backend.json",
+  "compilerOptions": {
+    "lib": [
+      "ESNext",
+      "DOM",
+      "DOM.Iterable"
+    ],
+    "types": [
+      "node"
+    ]
+  },
+  "include": [
+    "src/**/*.ts",
+    "data/*.json",
+    "pipeline/**/*.ts",
+    "tests/**/*.ts",
+    "generator/**/*.ts",
+    "vitest.config.ts"
+  ]
+}

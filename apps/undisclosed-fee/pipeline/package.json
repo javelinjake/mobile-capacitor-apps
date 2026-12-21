@@ -1,0 +1,33 @@
+{
+  "name": "@ld/undisclosed-fee-pipeline",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "pipeline": "tsx src/football.ts",
+    "build": "tsc --noEmit -p tsconfig.json",
+    "ts": "tsc --noEmit -p tsconfig.json",
+    "test:unit": "vitest run",
+    "lint": "eslint .",
+    "architecture:check": "bash ../../../tooling/architecture-check/architecture-check.sh ."
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "catalog:",
+    "@ld/ingest": "workspace:*",
+    "@ld/undisclosed-fee-content": "workspace:*",
+    "@ld/undisclosed-fee-core": "workspace:*",
+    "@ld/utils": "workspace:*"
+  },
+  "devDependencies": {
+    "@ld/config-eslint": "workspace:*",
+    "@ld/config-typescript": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

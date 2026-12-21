@@ -1,0 +1,149 @@
+{
+  "id": "arsenal-invincibles",
+  "title": "Arsenal's unbeaten league season, 2003-04",
+  "templateId": "famous-squad",
+  "subject": "Arsenal's unbeaten 2003–04 league season",
+  "topic": "premier-league",
+  "memberKind": "person",
+  "sourceUrl": "https://en.wikipedia.org/wiki/2003%E2%80%9304_Arsenal_F.C._season",
+  "checkedOn": null,
+  "notes": "Played in the Premier League that season.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "differences",
+    "findings": [
+      "Missing Justin Hoyte: one league appearance as a substitute (0+1), so he meets the rule 'played in the Premier League that season'.",
+      "The other 21 match the source's appearances table and are spelled the same.",
+      "'Invincibles' may be read as medal winners (10+ games), which would drop Bentley and Hoyte. The notes say 'played', so Hoyte belongs as written."
+    ]
+  },
+  "members": [
+    {
+      "name": "Jens Lehmann",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Lauren",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Kolo Touré",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Sol Campbell",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Ashley Cole",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Freddie Ljungberg",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Patrick Vieira",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Gilberto Silva",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Robert Pires",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Dennis Bergkamp",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Thierry Henry",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Sylvain Wiltord",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "José Antonio Reyes",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Edu",
+      "detail": {
+        "relevance": 3,
+        "article": "Edu (footballer, born 1978)"
+      }
+    },
+    {
+      "name": "Ray Parlour",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Martin Keown",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Nwankwo Kanu",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Pascal Cygan",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Gaël Clichy",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Jérémie Aliadière",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "David Bentley",
+      "detail": {
+        "relevance": 1
+      }
+    }
+  ]
+}

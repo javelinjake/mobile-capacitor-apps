@@ -1,0 +1,8 @@
+{
+  "extends": "../config-typescript/backend.json",
+  "compilerOptions": {
+    // The DOM types are for jsdom's document in `src/wikipedia/html-tables.ts`; nothing here runs in a browser.
+    "lib": ["ESNext", "DOM", "DOM.Iterable"]
+  },
+  "include": ["src/**/*.ts", "tests/**/*.ts", "vitest.config.ts"]
+}

@@ -1,0 +1,12 @@
+{
+  "name": "trial",
+  "leagues": [{ "id": "Q9448", "name": "Premier League" }],
+  "clubs": [
+    { "id": "Q9617", "name": "Arsenal" },
+    { "id": "Q1130849", "name": "Liverpool" },
+    { "id": "Q18656", "name": "Manchester United" },
+    { "id": "Q5794", "name": "Everton" },
+    { "id": "Q18741", "name": "Tottenham Hotspur" }
+  ],
+  "nationalTeams": [{ "id": "Q47762", "name": "England", "country": "Q21" }]
+}

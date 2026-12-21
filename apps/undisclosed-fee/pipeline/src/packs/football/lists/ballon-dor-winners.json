@@ -1,0 +1,307 @@
+{
+  "id": "ballon-dor-winners",
+  "title": "Ballon d'Or winners",
+  "templateId": "award-winners",
+  "subject": "Ballon d'Or",
+  "topic": "european-nights",
+  "memberKind": "person",
+  "sourceUrl": "https://en.wikipedia.org/wiki/Ballon_d%27Or",
+  "checkedOn": null,
+  "notes": "Winners of the men's award.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "differences",
+    "findings": [
+      "Missing Harry Kane, the 2026 winner on the source page.",
+      "The other 46 winners match. Lev Yashin, Josef Masopust, Flórián Albert, Oleg Blokhin and Igor Belanov are right but are not in the data yet, so the list does not load: add them from Wikidata on the People screen.",
+      "The source writes 'Luis Suárez' for the 1960 winner; the list's 'Luis Suárez Miramontes' tells him apart from the Uruguayan."
+    ]
+  },
+  "members": [
+    {
+      "name": "Stanley Matthews",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Alfredo Di Stéfano",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Raymond Kopa",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Luis Suárez Miramontes",
+      "detail": {
+        "relevance": 1,
+        "article": "Luis Suárez (footballer, born 1935)"
+      }
+    },
+    {
+      "name": "Omar Sívori",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Josef Masopust",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Lev Yashin",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Denis Law",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Eusébio",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Bobby Charlton",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Flórián Albert",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "George Best",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Gianni Rivera",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Gerd Müller",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Johan Cruyff",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Franz Beckenbauer",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Oleg Blokhin",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Allan Simonsen",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Kevin Keegan",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Karl-Heinz Rummenigge",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Paolo Rossi",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Michel Platini",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Igor Belanov",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Ruud Gullit",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Marco van Basten",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Lothar Matthäus",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Jean-Pierre Papin",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Roberto Baggio",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Hristo Stoichkov",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "George Weah",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Matthias Sammer",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Ronaldo",
+      "detail": {
+        "relevance": 5,
+        "article": "Ronaldo (Brazilian footballer)"
+      }
+    },
+    {
+      "name": "Zinedine Zidane",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Rivaldo",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Luís Figo",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Michael Owen",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Pavel Nedvěd",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Andriy Shevchenko",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Ronaldinho",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Fabio Cannavaro",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Kaká",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Cristiano Ronaldo",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Lionel Messi",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Luka Modrić",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Karim Benzema",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Rodri",
+      "detail": {
+        "relevance": 4,
+        "article": "Rodri (footballer, born 1996)"
+      }
+    },
+    {
+      "name": "Ousmane Dembélé",
+      "detail": {
+        "relevance": 3
+      }
+    }
+  ]
+}

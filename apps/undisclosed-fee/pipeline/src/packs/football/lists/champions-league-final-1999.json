@@ -1,0 +1,182 @@
+{
+  "id": "champions-league-final-1999",
+  "title": "1999 Champions League final",
+  "templateId": "famous-lineup",
+  "subject": "the 1999 Champions League final",
+  "topic": "european-nights",
+  "memberKind": "person",
+  "sourceUrl": "https://en.wikipedia.org/wiki/1999_UEFA_Champions_League_final",
+  "checkedOn": null,
+  "notes": "Starters and substitutes who came on.",
+  "precheck": {
+    "on": "2026-12-04",
+    "verdict": "matches",
+    "findings": [
+      "All 27 confirmed: both starting elevens and the substitutes who came on (Sheringham, Solskjær; Scholl, Fink, Salihamidžić). Unused substitutes are rightly left out."
+    ]
+  },
+  "members": [
+    {
+      "name": "Peter Schmeichel",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Gary Neville",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Ronny Johnsen",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Jaap Stam",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Denis Irwin",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Ryan Giggs",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "David Beckham",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Nicky Butt",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Jesper Blomqvist",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Dwight Yorke",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Andy Cole",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Teddy Sheringham",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Ole Gunnar Solskjær",
+      "detail": {
+        "relevance": 5
+      }
+    },
+    {
+      "name": "Oliver Kahn",
+      "detail": {
+        "relevance": 4
+      }
+    },
+    {
+      "name": "Lothar Matthäus",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Thomas Linke",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Samuel Kuffour",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Markus Babbel",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Michael Tarnat",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Jens Jeremies",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Stefan Effenberg",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Mario Basler",
+      "detail": {
+        "relevance": 3
+      }
+    },
+    {
+      "name": "Carsten Jancker",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Alexander Zickler",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Thorsten Fink",
+      "detail": {
+        "relevance": 1
+      }
+    },
+    {
+      "name": "Mehmet Scholl",
+      "detail": {
+        "relevance": 2
+      }
+    },
+    {
+      "name": "Hasan Salihamidžić",
+      "detail": {
+        "relevance": 1
+      }
+    }
+  ]
+}

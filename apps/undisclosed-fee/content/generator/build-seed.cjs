@@ -81,7 +81,7 @@ Gordon Banks|75|p|
 George Cohen|40|p|
 Ray Wilson|35|p|
 Nobby Stiles|60|p|Stiles
-Jack Charlton|70|p|Big Jack
+Jack Charlton|70|p|Big Jack;Jack
 Bobby Moore|85|p|
 Alan Ball|60|p|
 Bobby Charlton|88|p|Sir Bobby Charlton
@@ -193,7 +193,7 @@ Harry Maguire|80|p|Maguire
 John Stones|75|p|
 Luke Shaw|72|p|
 Eusébio|70|p|
-Gerd Müller|65|p|
+Gerd Müller|65|p|Gerd
 Grzegorz Lato|15|p|
 Mario Kempes|40|p|Kempes
 Paolo Rossi|55|p|
