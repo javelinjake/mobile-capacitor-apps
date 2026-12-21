@@ -1,3 +1,4 @@
+import type { Sharp } from 'sharp'
 import { Buffer } from 'node:buffer'
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs'
 import path from 'node:path'
@@ -59,7 +60,7 @@ const resized = (file: string, px: number) => sharp(file).resize(px, px).png({ c
 
 /** Each launch image Capacitor made, at its own size and shape: the square splash, cropped from the centre. */
 async function splashImages(files: string[], splash: string) {
-  const images: [string, sharp.Sharp][] = []
+  const images: [string, Sharp][] = []
   for (const file of files) {
     const { width, height } = await sharp(file).metadata()
     images.push([file, sharp(splash).resize(width, height, { fit: 'cover' }).removeAlpha().png({ compressionLevel: 9 })])
@@ -77,7 +78,7 @@ export async function installNativeIcons(appDir: string, brandDir: string): Prom
     throw new Error(`The brand folder ${brandDir} has no ${missing.join(', ')}. Run the app's brand:build first.`)
   const source = (file: string) => path.join(brandDir, file)
   const written: string[] = []
-  const put = async (file: string, contents: string | Buffer | sharp.Sharp) => {
+  const put = async (file: string, contents: string | Buffer | Sharp) => {
     write(file, typeof contents === 'string' || Buffer.isBuffer(contents) ? contents : await contents.toBuffer())
     written.push(path.relative(appDir, file))
   }

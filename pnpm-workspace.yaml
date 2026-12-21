@@ -13,13 +13,13 @@ catalog:
   react-dom: ^19.3.1
   "@types/react": ^19.3.0
   "@types/react-dom": ^19.3.0
-  react-router: ^7.9.4
+  react-router: ^7.18.5
   "@tanstack/react-query": ^5.90.2
   "@tanstack/react-query-persist-client": ^5.90.2
   zustand: ^5.0.8
   react-hook-form: ^7.63.0
   "@hookform/resolvers": ^5.2.2
-  vite: ^7.0.0
+  vite: ^7.3.8
   typescript: ^5.8.3
   tailwindcss: ^4.1.11
   "@tailwindcss/vite": ^4.1.11
@@ -58,13 +58,13 @@ catalog:
   "@delmaredigital/payload-better-auth": 0.14.0
   better-auth: 1.7.12
   graphql: 16.11.0
-  sharp: 0.34.4
+  sharp: 0.35.6
   # Turns a font's letters into SVG outlines, for every app's logo and icons (tooling/brand).
   opentype.js: 1.3.4
   "@types/opentype.js": 1.3.10
   tsx: ^4.20.3
   zod: ^4.6.7
-  "@vercel/config": 0.14.1
+  "@vercel/config": 0.16.4
 
   # Telemetry. @sentry/capacitor needs @sentry/react at exactly the same version.
   posthog-js: 1.447.3
@@ -78,10 +78,10 @@ catalog:
   workbox-window: ^7.4.1
 
   # Capacitor runtime
-  "@capacitor/core": ^8.5.1
-  "@capacitor/cli": ^8.5.1
-  "@capacitor/ios": ^8.5.1
-  "@capacitor/android": ^8.5.1
+  "@capacitor/core": ^8.7.1
+  "@capacitor/cli": ^8.7.1
+  "@capacitor/ios": ^8.7.1
+  "@capacitor/android": ^8.7.1
 
   # Capacitor plugins
   "@capacitor/app": ^8.1.1
