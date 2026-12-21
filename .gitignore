@@ -86,3 +86,6 @@ next-env.d.ts
 .claude/scheduled_tasks.lock
 .claude/launch.json
 CLAUDE.local.md
+
+# Vercel build output, written by build:vercel
+.vercel/

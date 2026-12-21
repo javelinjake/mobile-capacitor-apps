@@ -8,6 +8,7 @@ import { relative, resolve } from 'node:path'
 import process from 'node:process'
 import { readRegistry } from '../apps/lib/registry'
 import { checkRoomUrl, registryHasApi, registryHasRoom } from '../native/lib/release'
+import { writeBuildOutput } from './lib/build-output'
 
 const appDir = process.cwd()
 const repoRoot = resolve(appDir, '../../..')
@@ -29,7 +30,7 @@ delete env.VITE_ALLOW_MOCK_BUILD
 const registry = readRegistry(repoRoot)
 const appPath = relative(repoRoot, appDir)
 const hasApi = registryHasApi(registry, appPath)
-// vercel.ts sends /api to the api app, so the browser stays on one origin and the session cookie is first-party.
+// The build output sends /api to the api app, so the browser stays on one origin and the session cookie is first-party.
 if (hasApi && !env.API_ORIGIN)
   fail('API_ORIGIN is not set. Set it to the api app\'s address (e.g. https://api.example.com) for Production and Preview in the Vercel project settings.')
 const roomProblem = registryHasRoom(registry, appPath) ? checkRoomUrl(env.VITE_ROOM_URL) : undefined
@@ -62,3 +63,6 @@ writeFileSync(
   resolve(dist, 'robots.txt'),
   isProduction ? 'User-agent: *\nAllow: /\nDisallow: /api/\n' : 'User-agent: *\nDisallow: /\n',
 )
+
+// Headers, the /api forward and the app fallback, as Vercel's Build Output: vercel.ts cannot hold the api's address.
+writeBuildOutput(appDir, hasApi ? env.API_ORIGIN : undefined)
