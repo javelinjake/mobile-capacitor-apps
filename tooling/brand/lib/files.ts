@@ -1,3 +1,4 @@
+import type { Sharp } from 'sharp'
 import type { IconArt, IconOptions, LogoArt } from './art'
 import { Buffer } from 'node:buffer'
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
@@ -77,7 +78,7 @@ export async function buildBrand(spec: BrandSpec): Promise<string[]> {
   const { appDir, brandDir, name, icon, iconGround, logo, banner, splash } = spec
   const root = path.dirname(brandDir)
   const written: string[] = []
-  const put = async (file: string, contents: string | Buffer | sharp.Sharp) => {
+  const put = async (file: string, contents: string | Buffer | Sharp) => {
     write(file, typeof contents === 'string' || Buffer.isBuffer(contents) ? contents : await contents.toBuffer())
     written.push(path.relative(root, file))
   }
