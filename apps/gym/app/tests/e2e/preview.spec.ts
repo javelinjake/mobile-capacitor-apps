@@ -94,5 +94,5 @@ test('set up a library programme for dumbbells and start Up next with a suggeste
   await expect(page.getByTestId('suggestion')).toContainText('Start light')
   await expect(page.getByRole('textbox', { name: 'Load per hand (kg)' })).toHaveValue('2.5')
   await page.getByRole('button', { name: 'Log set 1' }).click()
-  await expect(page.getByText('10 × 2.5 kg each')).toBeVisible()
+  await expect(page.getByRole('list', { name: /logged sets$/ }).getByText('10 × 2.5 kg each', { exact: true })).toBeVisible()
 })
