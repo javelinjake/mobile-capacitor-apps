@@ -1,4 +1,4 @@
-# Lewis Digital mobile platform
+# Mobile app platform
 
 A monorepo for designing, building and running mobile apps and games from one React and TypeScript codebase per product. Each product runs as an installable PWA and as an iOS and Android app through Capacitor, on a shared foundation: a design system built for phones, an offline write queue, a typed layer over native device APIs, a backend factory for Payload and Better Auth, and tooling that scaffolds, brands, checks and provisions each new app.
 
@@ -532,7 +532,7 @@ Not yet done, in rough order:
 
 ## Author
 
-**Jake Lewis**, Lewis Digital · GitHub [@javelinjake](https://github.com/javelinjake)
+**Jake Lewis** · GitHub [@javelinjake](https://github.com/javelinjake)
 
 I work where design, front-end engineering and product meet: shaping how a product should feel, then building the system that makes it work on real devices, from the interaction details down to the infrastructure.
 
