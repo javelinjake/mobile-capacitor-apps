@@ -54,10 +54,12 @@ export function PassScreen({ game }: { game: GameResponse }) {
   }
   const [all, setAll] = useState(false)
   // Where the list starts is settled when the screen opens: a tier claimed here stays, so nothing moves under a tap.
-  const [from] = useState(() => {
+  const [opened] = useState(() => {
     const first = Array.from({ length: reached }, (_, index) => index + 1).find(tier => canClaim('free', tier) || canClaim('premium', tier))
     return first ?? Math.max(1, reached)
   })
+  // A new season that starts while the screen is open begins again at tier 1.
+  const from = Math.min(opened, Math.max(1, reached))
   const listed = Array.from({ length: tiers }, (_, index) => index + 1).filter(tier => all || (tier >= from && tier <= reached + AHEAD))
 
   return (

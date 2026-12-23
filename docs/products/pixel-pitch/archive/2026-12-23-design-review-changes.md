@@ -6,6 +6,10 @@ Summary: A new home screen (Collect, the match, one To do list), the result firs
 
 From the [design and UX review](../research/2026-12-23-design-ux-review/report.md) of 23 December 2026, which has the reasons, the measurements and the pictures. Jake asked for all of it on the same day. App and shared packages only: no rule, number or api changed.
 
+![The home screen before and after, with the same club back after a night away](../research/2026-12-23-design-ux-review/images/home-built.png)
+
+*The same club, back after a night away. Before on the left, now on the right.*
+
 ## A decision that changed
 
 The [return session](2026-12-11-return-session.md) work of December left the stadium's coins, the login streak and goals out of the "Ready now" list, so that **each reward was collected where it is earned**. The review found that this is why the coins were hard to find: a returning player scrolled 2.5 screens to them while the list at the top could say "All caught up". Now:
