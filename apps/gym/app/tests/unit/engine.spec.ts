@@ -25,7 +25,7 @@ function session(daysAgo: number, sets: [number, number | null][], exercise: typ
     rest: null,
     timer: null,
     activeId: null,
-    moves: [{ id: `m${n}`, exercise, sets: sets.map(([reps, loadGrams], i) => ({ id: `s${n}-${i}`, planned: null, actual: { reps, loadGrams }, loggedAt: startedAt, effort: null, suggested: null })), pendingSetId: null, targetSets: 3, target: null, skipped: 0, done: true, lastSkipped: false, prescription: null, group: null, ...extra }],
+    moves: [{ id: `m${n}`, exercise, sets: sets.map(([reps, loadGrams], i) => ({ id: `s${n}-${i}`, planned: null, actual: { reps, loadGrams }, loggedAt: startedAt, effort: null, suggested: null, reason: null })), pendingSetId: null, targetSets: 3, target: null, skipped: 0, done: true, lastSkipped: false, prescription: null, group: null, warmups: [], ...extra }],
   }
 }
 
@@ -133,6 +133,6 @@ describe('suggestion review', () => {
     const w = session(2, [[8, 40_000], [8, 42_500], [8, 40_000]], bench, { skipped: 1, prescription: { slotId: 'x', min: 8, max: 10, reason: '', suggested: null } })
     w.moves[0]!.sets[0]!.suggested = { reps: 8, loadGrams: 40_000 }
     w.moves[0]!.sets[1]!.suggested = { reps: 8, loadGrams: 40_000 }
-    expect(suggestionStats([w], { since: T0 - 28 * DAY })).toEqual({ sessions: 1, accepted: 1, changed: 1, skipped: 1 })
+    expect(suggestionStats([w], { since: T0 - 28 * DAY })).toMatchObject({ sessions: 1, accepted: 1, changed: 1, skipped: 1 })
   })
 })

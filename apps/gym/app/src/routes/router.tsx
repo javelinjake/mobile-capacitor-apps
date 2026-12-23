@@ -13,6 +13,7 @@ import { PreviewPage } from '@/pages/PreviewPage'
 import { ProgrammePage } from '@/pages/ProgrammePage'
 import { ProgrammesPage } from '@/pages/ProgrammesPage'
 import { ProgressPage } from '@/pages/ProgressPage'
+import { RoundUpPage } from '@/pages/RoundUpPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { TodayPage } from '@/pages/TodayPage'
 import { WorkoutPage } from '@/pages/WorkoutPage'
@@ -37,6 +38,7 @@ export const router = createBrowserRouter([
       { path: '/progress/:exerciseId', Component: ExerciseProgressPage },
       { path: '/programmes', Component: ProgrammesPage },
       { path: '/programmes/:id', Component: ProgrammePage },
+      { path: '/programmes/:id/round-up', Component: RoundUpPage },
       { path: '/library', Component: LibraryPage },
       { path: '/library/:id', Component: LibraryDetailPage },
       { path: '/finder', Component: FinderPage },

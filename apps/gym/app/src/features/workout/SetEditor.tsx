@@ -9,10 +9,12 @@ import { BarDrawing } from '@/features/workout/BarDrawing'
 import { LoadField } from '@/features/workout/LoadField'
 import { SaveError } from '@/features/workout/SaveError'
 import { SetClock } from '@/features/workout/SetClock'
+import { WarmUp } from '@/features/workout/WarmUp'
 import { isLoaded, isTimed, measureLabel, takesAddedWeight } from '@/lib/workout/measures'
 import { supersetNote } from '@/lib/workout/rounds'
 import { displaySet, gramsText, parseLoad, parseReps, parseSet, parseTime, timeFields } from '@/lib/workout/set-values'
 import { readTimer } from '@/lib/workout/timer'
+import { wantsWarmup } from '@/lib/workout/warmups'
 
 const EFFORT_LABEL: Record<Effort, string> = { easy: 'Easy', right: 'Just right', hard: 'Too hard' }
 
@@ -111,6 +113,7 @@ export function SetEditor({ move, initial, initialEffort = null, number, editing
               {suggestion.reason}
             </p>
           )}
+          {workout && !editing && wantsWarmup(workout, move) && <WarmUp move={move} load={load} />}
           {timed && !editing && move.pendingSetId && (
             <SetClock timer={timer} exercise={exercise} disabled={busy} onStart={() => void commit({ kind: 'timer-start', setId: move.pendingSetId!, targetSeconds: target }, library.revision)} />
           )}

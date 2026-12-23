@@ -1,6 +1,7 @@
 import type { ExerciseOccurrence, Workout } from '@/lib/workout/model'
 import { useWorkout } from '@/app/workout-context'
 import { SetRows } from '@/features/workout/SetRows'
+import { WhyChanged } from '@/features/workout/WhyChanged'
 import { groupLabel } from '@/lib/workout/groups'
 import { previousLoadChange } from '@/lib/workout/library'
 import { reached } from '@/lib/workout/model'
@@ -17,6 +18,7 @@ export function LoggedMove({ workout, move }: { workout: Workout, move: Exercise
         <span>{[superset, `${move.sets.length} logged`, move.skipped && `${move.skipped} skipped`, `${move.targetSets} planned`].filter(Boolean).join(' · ')}</span>
       </div>
       <SetRows move={move} editable />
+      <WhyChanged move={move} />
       {change !== null && (
         <div className="p-4 border-t border-dashed flex items-center justify-between">
           <span className="measure">Against last time · peak load</span>

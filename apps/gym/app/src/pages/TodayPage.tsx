@@ -1,13 +1,14 @@
 import { ScreenContent, ScreenFooter } from '@ld/mobile-ui'
 import { Link, useNavigate } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
+import { FinishedCard } from '@/features/programmes/FinishedCard'
 import { UpNextCard } from '@/features/programmes/UpNextCard'
 import { SaveError } from '@/features/workout/SaveError'
 import { SetRows } from '@/features/workout/SetRows'
 import { groupLabel } from '@/lib/workout/groups'
 import { equipmentLabel } from '@/lib/workout/measures'
 import { activeMove, nextSetNumber, setCount } from '@/lib/workout/model'
-import { upNext } from '@/lib/workout/programme'
+import { isFinished, upNext } from '@/lib/workout/programme'
 
 export function TodayPage() {
   const { workout, library, commit, saving, stale } = useWorkout()
@@ -15,6 +16,7 @@ export function TodayPage() {
   const count = workout ? setCount(workout) : 0
   const programme = library.programmes.find(p => p.id === library.activeProgrammeId)
   const next = !workout && programme ? upNext(programme) : null
+  const finished = !workout && programme && isFinished(programme) ? programme : null
   const startNext = next?.slots.length ? next : null
   return (
     <>
@@ -26,13 +28,14 @@ export function TodayPage() {
       </header>
       <ScreenContent>
         <h1 className="headline">
-          {workout ? 'Pick up where you left off.' : next ? 'Ready to train.' : 'Your workout.'}
+          {workout ? 'Pick up where you left off.' : finished ? 'That’s the lot.' : next ? 'Ready to train.' : 'Your workout.'}
           {' '}
-          <span>{workout ? `${count} ${count === 1 ? 'set' : 'sets'} logged.` : next ? `${next.name} is up next.` : 'Build it as you go.'}</span>
+          <span>{workout ? `${count} ${count === 1 ? 'set' : 'sets'} logged.` : finished ? `${finished.name} is finished.` : next ? `${next.name} is up next.` : 'Build it as you go.'}</span>
         </h1>
         {programme && next && <UpNextCard programme={programme} day={next} />}
+        {finished && <FinishedCard programme={finished} />}
         {/* With a plan up next, the empty quick-log card would only repeat the Start empty workout button below. */}
-        {(workout || !next) && (
+        {(workout || (!next && !finished)) && (
           <section aria-label="Workout" className="drawing-frame border border-base-300 bg-base-100">
             <div className="measure title-strip">
               <h2>{workout ? 'Quick log' : 'Today'}</h2>
@@ -70,7 +73,7 @@ export function TodayPage() {
         )}
         <div className="grid gap-3 mt-6">
           {workout && <Link className="btn btn-outline bg-base-100" to="/plan">Plan</Link>}
-          {startNext && <Link className="btn btn-outline bg-base-100" to="/exercises">Start empty workout</Link>}
+          {(startNext || finished) && <Link className="btn btn-outline bg-base-100" to="/exercises">Start empty workout</Link>}
           <div className="grid grid-cols-2 gap-3">
             <Link className="btn btn-outline bg-base-100" to="/programmes">Programmes</Link>
             <Link className="btn btn-outline bg-base-100" to="/library">Library</Link>
@@ -125,12 +128,14 @@ export function TodayPage() {
                   <span aria-hidden="true">→</span>
                 </button>
               )
-            : (
-                <Link className="btn btn-primary drawing-frame w-full" to={workout ? '/workout' : '/exercises'}>
-                  {workout ? 'Resume workout' : 'Start empty workout'}
-                  <span aria-hidden="true">→</span>
-                </Link>
-              )}
+            : finished
+              ? <Link className="btn btn-primary drawing-frame w-full" to={`/programmes/${finished.id}/round-up`}>See your round-up →</Link>
+              : (
+                  <Link className="btn btn-primary drawing-frame w-full" to={workout ? '/workout' : '/exercises'}>
+                    {workout ? 'Resume workout' : 'Start empty workout'}
+                    <span aria-hidden="true">→</span>
+                  </Link>
+                )}
         </div>
       </ScreenFooter>
     </>

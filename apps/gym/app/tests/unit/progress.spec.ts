@@ -27,7 +27,7 @@ function session(at: number, ...moves: [ExerciseRef, SetValues[]][]): Workout {
     rest: null,
     timer: null,
     activeId: null,
-    moves: moves.map(([exercise, sets], m) => ({ id: `${id}-${m}`, exercise, sets: sets.map((actual, i) => ({ id: `${id}-${m}-${i}`, planned: null, actual, loggedAt: at + i, effort: null, suggested: null })), pendingSetId: null, targetSets: 3, target: null, skipped: 0, done: true, lastSkipped: false, prescription: null, group: null })),
+    moves: moves.map(([exercise, sets], m) => ({ id: `${id}-${m}`, exercise, sets: sets.map((actual, i) => ({ id: `${id}-${m}-${i}`, planned: null, actual, loggedAt: at + i, effort: null, suggested: null, reason: null })), pendingSetId: null, targetSets: 3, target: null, skipped: 0, done: true, lastSkipped: false, prescription: null, group: null, warmups: [] })),
   }
 }
 const lift = (reps: number, kg: number): SetValues => ({ reps, loadGrams: kg * 1000 })

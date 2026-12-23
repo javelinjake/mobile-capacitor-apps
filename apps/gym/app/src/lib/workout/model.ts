@@ -18,6 +18,10 @@ export const exerciseRef = v.object({ id, name: id, equipment: v.picklist(EQUIPM
 export const values = v.object({ reps: v.nullable(reps), loadGrams: v.nullable(grams), seconds: v.optional(seconds) })
 export const EFFORTS = ['easy', 'right', 'hard'] as const
 export type Effort = typeof EFFORTS[number]
+/** Why a suggested weight, count or time was not used. Asked after the set is saved, answered in one tap or not at all. */
+export const CHANGE_REASONS = ['hard', 'easy', 'kit', 'off-day'] as const
+export type ChangeReason = typeof CHANGE_REASONS[number]
+export const reasonLabel: Record<ChangeReason, string> = { 'hard': 'Too hard', 'easy': 'Too easy', 'kit': 'Kit not free', 'off-day': 'Off day' }
 const recordedSet = v.object({
   id,
   planned: v.nullable(values),
@@ -27,7 +31,10 @@ const recordedSet = v.object({
   effort: v.optional(v.nullable(v.picklist(EFFORTS)), null),
   /** What the weights engine put in the form when this set was logged, so accepted and changed suggestions can be counted. */
   suggested: v.optional(v.nullable(values), null),
+  reason: v.optional(v.nullable(v.picklist(CHANGE_REASONS)), null),
 })
+/** A warm-up that was ticked off. Kept apart from `sets`, so totals, records and the weights engine never see it. */
+const warmupSet = v.object({ reps, loadGrams: grams, loggedAt: timestamp })
 /** One end of a target range, in the exercise's own unit: reps, or seconds when it is timed. */
 export const rangeEnd = v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(MAX_SECONDS))
 export const MAX_REPS_TARGET = 100
@@ -54,6 +61,7 @@ export const occurrence = v.object({
   prescription: v.optional(v.nullable(prescription), null),
   /** Neighbouring moves that share a name are a superset (`groups.ts`). It only means something inside this workout. */
   group: v.optional(v.nullable(id), null),
+  warmups: v.optional(v.pipe(v.array(warmupSet), v.maxLength(20)), []),
 })
 /**
  * The clock for one open timed set. It is a start time, never a counter, so it is right after a lock, a relaunch or

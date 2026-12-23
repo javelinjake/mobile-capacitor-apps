@@ -1,6 +1,6 @@
 import type { TrainingSettings } from './library'
 import type { ExerciseRef } from './measures'
-import type { Effort, ExerciseOccurrence, SetValues, Workout } from './model'
+import type { ChangeReason, Effort, ExerciseOccurrence, SetValues, Workout } from './model'
 import { refOf } from './exercises'
 import { blockOf, joinNext, moveInBlocks, splitAfter, tidyGroups } from './groups'
 import { sameUnit } from './measures'
@@ -21,6 +21,8 @@ export type SessionCommand
     | { kind: 'target', moveId: string, targetSets: number, target: SetValues | null }
     | { kind: 'log' | 'edit', moveId: string, setId: string, actual: SetValues, workoutId?: string, effort?: Effort | null, suggested?: SetValues | null }
     | { kind: 'append', workoutId: string, moveId: string, actual: SetValues, effort?: Effort | null }
+    | { kind: 'warmup', moveId: string, reps: number, loadGrams: number, done: boolean }
+    | { kind: 'reason', workoutId?: string, moveId: string, setId: string, reason: ChangeReason | null }
     | { kind: 'delete-set', workoutId: string, moveId: string, setId: string }
     | { kind: 'note', workoutId: string, note: string }
     | RestCommand
@@ -40,7 +42,7 @@ const MAX_REST = 3_600_000
 const DOUBLE_TAP = 600
 
 export function newMove(exercise: ExerciseRef, pending: boolean, ctx: SessionContext): ExerciseOccurrence {
-  return { id: ctx.id(), exercise: refOf(exercise), sets: [], pendingSetId: pending ? ctx.id() : null, targetSets: exercise.equipment === 'cardio' ? 1 : 3, target: null, skipped: 0, done: false, lastSkipped: false, prescription: null, group: null }
+  return { id: ctx.id(), exercise: refOf(exercise), sets: [], pendingSetId: pending ? ctx.id() : null, targetSets: exercise.equipment === 'cardio' ? 1 : 3, target: null, skipped: 0, done: false, lastSkipped: false, prescription: null, group: null, warmups: [] }
 }
 
 export function newWorkout(moves: ExerciseOccurrence[], source: Workout['source'], revision: number, ctx: SessionContext): Workout {
@@ -180,6 +182,14 @@ export function changeSession(workout: Workout, command: SessionCommand, setting
       return { ...base, rest: null, moves: put({ ...move, pendingSetId: null, done: false, skipped: move.skipped + 1, lastSkipped: true }) }
     case 'target':
       return { ...base, moves: put({ ...move, targetSets: command.targetSets, target: command.target }) }
+    case 'warmup': {
+      const others = move.warmups.filter(w => w.reps !== command.reps || w.loadGrams !== command.loadGrams)
+      return { ...base, moves: put({ ...move, warmups: command.done ? [...others, { reps: command.reps, loadGrams: command.loadGrams, loggedAt: ctx.now() }].sort((a, b) => a.loadGrams - b.loadGrams) : others }) }
+    }
+    case 'reason':
+      if (!move.sets.some(s => s.id === command.setId))
+        throw ctx.changed()
+      return { ...base, moves: put({ ...move, sets: move.sets.map(s => s.id === command.setId ? { ...s, reason: command.reason } : s) }) }
     case 'delete-set':
       if (workout.endedAt === null || !move.sets.some(s => s.id === command.setId) || setCount(workout) <= 1)
         throw new Error('Delete the session to remove its last recorded set.')
@@ -195,7 +205,7 @@ export function changeSession(workout: Workout, command: SessionCommand, setting
   }
   const effort = command.effort ?? null
   if (command.kind === 'append')
-    return { ...base, moves: put({ ...move, sets: [...move.sets, { id: ctx.id(), actual: command.actual, planned: null, loggedAt: ctx.now(), effort, suggested: null }] }) }
+    return { ...base, moves: put({ ...move, sets: [...move.sets, { id: ctx.id(), actual: command.actual, planned: null, loggedAt: ctx.now(), effort, suggested: null, reason: null }] }) }
   if (move.pendingSetId !== command.setId)
     throw ctx.changed()
   const now = ctx.now()
@@ -205,7 +215,7 @@ export function changeSession(workout: Workout, command: SessionCommand, setting
   const logged: Workout = {
     ...base,
     rest: { moveId: move.id, startedAt: now, deadline: now + settings.restSeconds * 1000, alerted: false },
-    moves: put({ ...move, pendingSetId: null, lastSkipped: false, sets: [...move.sets, { id: command.setId, actual: command.actual, planned: move.target, loggedAt: now, effort, suggested: command.suggested ?? null }] }),
+    moves: put({ ...move, pendingSetId: null, lastSkipped: false, sets: [...move.sets, { id: command.setId, actual: command.actual, planned: move.target, loggedAt: now, effort, suggested: command.suggested ?? null, reason: null }] }),
   }
   // Inside a round there is no rest: the next move opens straight away.
   const next = nextInGroup(logged, activeMove(logged))

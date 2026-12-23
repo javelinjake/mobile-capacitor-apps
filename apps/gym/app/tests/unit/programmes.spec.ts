@@ -23,7 +23,7 @@ describe('programme schedule', () => {
   it('monday, Wednesday and Friday: a missed day waits, a quick log never advances it, and finishing advances once', async () => {
     const db = fixture()
     const repo = db.repository()
-    let lib = await repo.commitLibrary(0, { kind: 'programme-create', draft: { name: 'Three days', origin: 'mine', source: null, weekdays: [1, 3, 5], lighterEvery: null, days: ['A', 'B', 'C'].map(name => ({ name: `Day ${name}`, slots: [] })) } })
+    let lib = await repo.commitLibrary(0, { kind: 'programme-create', draft: { name: 'Three days', origin: 'mine', source: null, weekdays: [1, 3, 5], lighterEvery: null, weeks: null, days: ['A', 'B', 'C'].map(name => ({ name: `Day ${name}`, slots: [] })) } })
     const programme = lib.programmes[0]!
     expect(lib.activeProgrammeId).toBe(programme.id)
     const [a, b, c] = programme.days
@@ -67,7 +67,7 @@ describe('programme schedule', () => {
   it('a day done early or swapped leaves the rest waiting; a cancelled draft does not advance', async () => {
     const db = fixture()
     const repo = db.repository()
-    let lib = await repo.commitLibrary(0, { kind: 'programme-create', draft: { name: 'P', origin: 'mine', source: null, weekdays: [], lighterEvery: null, days: [{ name: 'A', slots: [] }, { name: 'B', slots: [] }] } })
+    let lib = await repo.commitLibrary(0, { kind: 'programme-create', draft: { name: 'P', origin: 'mine', source: null, weekdays: [], lighterEvery: null, weeks: null, days: [{ name: 'A', slots: [] }, { name: 'B', slots: [] }] } })
     const p = lib.programmes[0]!
     lib = await repo.commitLibrary(lib.revision, { kind: 'programme-bring-forward', programmeId: p.id, dayId: p.days[1]!.id })
     expect(upNext(lib.programmes[0]!)?.name).toBe('B')
@@ -80,7 +80,7 @@ describe('programme schedule', () => {
   it('library programmes keep their structure until copied, but allow swaps', async () => {
     const db = fixture()
     const repo = db.repository()
-    let lib = await repo.commitLibrary(0, { kind: 'programme-create', draft: { name: 'Lib', origin: 'library', source: { id: 'x', version: 1 }, weekdays: [], lighterEvery: 4, days: [{ name: 'A', slots: [{ exercise: find('back-squat'), swaps: ['dumbbells-goblet-squat'], sets: 3, min: 5, max: 8, startGrams: null }] }] } })
+    let lib = await repo.commitLibrary(0, { kind: 'programme-create', draft: { name: 'Lib', origin: 'library', source: { id: 'x', version: 1 }, weekdays: [], lighterEvery: 4, weeks: null, days: [{ name: 'A', slots: [{ exercise: find('back-squat'), swaps: ['dumbbells-goblet-squat'], sets: 3, min: 5, max: 8, startGrams: null }] }] } })
     const p = lib.programmes[0]!
     const slot = p.days[0]!.slots[0]!
     await expect(repo.commitLibrary(lib.revision, { kind: 'programme-slot-update', programmeId: p.id, dayId: p.days[0]!.id, slotId: slot.id, sets: 4, min: 5, max: 8 })).rejects.toThrow(/own copy/)

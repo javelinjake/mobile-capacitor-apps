@@ -12,12 +12,14 @@ export function SetRows({ move, editable = false, workoutId }: { move: ExerciseO
   const { library, workout, commit, saving, stale } = useWorkout()
   const [remove, setRemove] = useState<string | null>(null)
   const { pathname } = useLocation()
+  const warmups = move.warmups.length > 0 && <p className="px-4 py-3 text-sm">{`Warm-up: ${move.warmups.map(w => displaySet({ reps: w.reps, loadGrams: w.loadGrams }, move.exercise)).join(' · ')}`}</p>
   if (!move.sets.length)
-    return null
+    return warmups || null
   const session = workoutId ? library.history.find(w => w.id === workoutId) : workout
   const records = session ? brokenRecords(library.history, session, move.exercise) : []
   return (
     <>
+      {warmups}
       <ol aria-label={`${move.exercise.name} logged sets`}>
         {move.sets.map((set, index) => (
           <li key={set.id} className="recorded-row">

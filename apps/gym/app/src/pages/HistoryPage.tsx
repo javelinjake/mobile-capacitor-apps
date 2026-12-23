@@ -11,6 +11,7 @@ import { dateLabel, timeLabel } from '@/lib/dates'
 import { groupLabel } from '@/lib/workout/groups'
 import { previousLoadChange, sessionTotals } from '@/lib/workout/library'
 import { setCount } from '@/lib/workout/model'
+import { isFinished } from '@/lib/workout/programme'
 import { displaySet } from '@/lib/workout/set-values'
 
 export function HistoryPage() {
@@ -64,6 +65,7 @@ export function HistoryDetailPage() {
   if (!workout)
     return <Navigate to="/history" replace />
   const comparison = workout.moves.map(move => ({ name: move.exercise.name, delta: previousLoadChange(library, workout, move.exercise.id) })).find(c => c.delta !== null)
+  const ended = library.programmes.find(p => p.id === workout.scheduled?.programmeId && isFinished(p) && workout.scheduled.cycle === p.cycle - 1)
   const minutes = Math.round(((workout.endedAt ?? workout.startedAt) - workout.startedAt) / 60000)
   return (
     <>
@@ -76,6 +78,12 @@ export function HistoryDetailPage() {
             {`${setCount(workout)} ${setCount(workout) === 1 ? 'set' : 'sets'} in ${minutes} min.`}
           </span>
         </h1>
+        {ended && (
+          <Link className="drawing-frame mb-5 block border border-base-300 bg-accent p-4" to={`/programmes/${ended.id}/round-up`}>
+            <span className="measure block">Programme finished</span>
+            <strong className="text-xl">{`See your ${ended.name} round-up →`}</strong>
+          </Link>
+        )}
         <SessionRecords workout={workout} />
         <section className="drawing-frame border border-base-300 bg-base-100">
           <div className="title-strip measure">

@@ -198,7 +198,7 @@ describe('supersets in saved workouts and programmes', () => {
   it('can be paired and split in a day, and a shorter session keeps only whole pairs', async () => {
     const db = fixture()
     const repo = db.repository()
-    let lib = await repo.commitLibrary(0, { kind: 'programme-create', draft: { name: 'Mine', origin: 'mine', source: null, weekdays: [], lighterEvery: null, days: [{ name: 'A', slots: [] }] } })
+    let lib = await repo.commitLibrary(0, { kind: 'programme-create', draft: { name: 'Mine', origin: 'mine', source: null, weekdays: [], lighterEvery: null, weeks: null, days: [{ name: 'A', slots: [] }] } })
     const ids = () => ({ programmeId: lib.programmes[0]!.id, dayId: lib.programmes[0]!.days[0]!.id })
     for (const id of ['bench-press', 'barbell-row', 'push-up'])
       lib = await repo.commitLibrary(lib.revision, { kind: 'programme-slot-add', ...ids(), exercise: find(id) })

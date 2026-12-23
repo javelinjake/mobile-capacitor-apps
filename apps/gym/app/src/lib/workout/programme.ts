@@ -40,6 +40,10 @@ export const programme = v.object({
   /** Completed rounds of every day. A session records the round it was started in. */
   cycle: v.pipe(v.number(), v.integer(), v.minValue(0)),
   paused: v.boolean(),
+  /** Rounds in this block, about one a week. Null runs with no end. */
+  weeks: v.optional(v.nullable(count(104)), null),
+  /** The round this block began on. Going round again starts a new block; `cycle` itself only ever goes up. */
+  blockStart: v.optional(v.pipe(v.number(), v.integer(), v.minValue(0)), 0),
   /** Every nth round is a lighter week (about 10% less load). Null for none. */
   lighterEvery: v.nullable(count(52)),
   createdAt: v.pipe(v.number(), v.integer(), v.minValue(0)),
@@ -52,7 +56,7 @@ export type Programme = InferOutput<typeof programme>
 /** A programme before the repository gives its days and slots ids. Built by pure functions from a saved workout, a session or the library. */
 export interface SlotDraft { exercise: Slot['exercise'], swaps: string[], sets: number, min: number, max: number, startGrams: number | null, group?: string | null }
 export interface DayDraft { name: string, slots: SlotDraft[] }
-export interface ProgrammeDraft { name: string, origin: Programme['origin'], source: Programme['source'], days: DayDraft[], weekdays: number[], lighterEvery: number | null }
+export interface ProgrammeDraft { name: string, origin: Programme['origin'], source: Programme['source'], days: DayDraft[], weekdays: number[], lighterEvery: number | null, weeks: number | null }
 
 export const DEFAULT_SLOT = { sets: 3, min: 8, max: 10 } as const
 const DEFAULT_TIMED = { sets: 3, min: 20, max: 40 } as const
@@ -74,13 +78,30 @@ export function validProgramme(p: Programme) {
   const ids = p.days.map(d => d.id)
   return new Set(ids).size === ids.length
     && new Set(p.weekdays).size === p.weekdays.length
+    && p.blockStart <= p.cycle
     && p.queue.every(q => ids.includes(q))
     && new Set(p.queue).size === p.queue.length
     && p.days.every(d => d.slots.every(s => validRange(s, s.exercise)))
 }
 
+/** Rounds finished in this block. */
+export function roundsDone(p: Programme) {
+  return p.cycle - p.blockStart
+}
+
+/** Every round of the block is done: time for the round-up, and a choice of what next. */
+export function isFinished(p: Programme) {
+  return p.weeks !== null && roundsDone(p) >= p.weeks
+}
+
+export function roundLabel(p: Programme) {
+  if (isFinished(p))
+    return 'Finished'
+  return `Round ${roundsDone(p) + 1}${p.weeks === null ? '' : ` of ${p.weeks}`}`
+}
+
 export function upNext(p: Programme): Day | null {
-  if (p.paused)
+  if (p.paused || isFinished(p))
     return null
   const dayId = p.queue[0] ?? p.days[0]?.id
   return p.days.find(d => d.id === dayId) ?? null
@@ -116,7 +137,7 @@ export function withDays(p: Programme, days: Day[]): Programme {
 }
 
 export function isLighterWeek(p: Programme) {
-  return p.lighterEvery !== null && (p.cycle + 1) % p.lighterEvery === 0
+  return p.lighterEvery !== null && !isFinished(p) && (roundsDone(p) + 1) % p.lighterEvery === 0
 }
 
 const WEEKDAY = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'] as const

@@ -50,6 +50,7 @@ export function draftFromLibrary(p: LibraryProgramme, answers: { daysPerWeek: nu
     source: { id: p.id, version: p.version },
     weekdays: answers.weekdays,
     lighterEvery: p.lighterEvery,
+    weeks: p.weeks,
     days: days.map((day) => {
       const resolved = resolveDay(day, answers.kit)
       return { name: resolved.name, slots: resolved.slots.map(({ swappedFrom: _from, missing: _missing, ...slot }) => ({ ...slot, startGrams: answers.startGrams[slot.exercise.id] ?? null })) }

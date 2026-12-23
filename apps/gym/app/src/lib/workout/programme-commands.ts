@@ -14,7 +14,9 @@ import { newMove, newWorkout } from './session'
 
 export type ProgrammeCommand
   = | { kind: 'programme-create', draft: ProgrammeDraft, activate?: boolean }
-    | { kind: 'programme-update', programmeId: string, patch: Partial<Pick<Programme, 'name' | 'weekdays' | 'paused' | 'lighterEvery'>> }
+    | { kind: 'programme-update', programmeId: string, patch: Partial<Pick<Programme, 'name' | 'weekdays' | 'paused' | 'lighterEvery' | 'weeks'>> }
+    /** After the last round: another block of the same length, or off Today with nothing in its place. */
+    | { kind: 'programme-again' | 'programme-put-away', programmeId: string }
     | { kind: 'programme-activate' | 'programme-delete' | 'programme-own', programmeId: string }
     | { kind: 'programme-day-add', programmeId: string, name: string }
     | { kind: 'programme-day-rename', programmeId: string, dayId: string, name: string }
@@ -92,7 +94,7 @@ export function changeProgramme(lib: Library, command: ProgrammeCommand, ctx: Se
     const days: Day[] = command.draft.days.map(d => ({ id: ctx.id(), name: d.name.slice(0, 60) || 'Day', slots: tidyGroups(d.slots.map(s => ({ ...s, group: s.group ?? null, id: ctx.id() }))) }))
     if (!days.length)
       throw new Error('A programme needs at least one day.')
-    const programme: Programme = { id: ctx.id(), name: command.draft.name.trim().slice(0, 120) || 'My programme', origin: command.draft.origin, source: command.draft.source, days, weekdays: [...new Set(command.draft.weekdays)].sort(), queue: days.map(d => d.id), cycle: 0, paused: false, lighterEvery: command.draft.lighterEvery, createdAt: ctx.now() }
+    const programme: Programme = { id: ctx.id(), name: command.draft.name.trim().slice(0, 120) || 'My programme', origin: command.draft.origin, source: command.draft.source, days, weekdays: [...new Set(command.draft.weekdays)].sort(), queue: days.map(d => d.id), cycle: 0, paused: false, lighterEvery: command.draft.lighterEvery, weeks: command.draft.weeks, blockStart: 0, createdAt: ctx.now() }
     return { ...lib, programmes: [...lib.programmes, programme], activeProgrammeId: command.activate || !lib.activeProgrammeId ? programme.id : lib.activeProgrammeId }
   }
   if (command.kind === 'start-day' || command.kind === 'save-draft') {
@@ -119,7 +121,7 @@ export function changeProgramme(lib: Library, command: ProgrammeCommand, ctx: Se
 
   switch (command.kind) {
     case 'programme-update': {
-      const { name, weekdays, paused, lighterEvery } = command.patch
+      const { name, weekdays, paused, lighterEvery, weeks } = command.patch
       if (name !== undefined && !name.trim())
         throw new Error('Choose a name.')
       return save({
@@ -128,10 +130,15 @@ export function changeProgramme(lib: Library, command: ProgrammeCommand, ctx: Se
         ...(weekdays !== undefined && { weekdays: [...new Set(weekdays)].sort() }),
         ...(paused !== undefined && { paused }),
         ...(lighterEvery !== undefined && { lighterEvery }),
+        ...(weeks !== undefined && { weeks }),
       })
     }
     case 'programme-activate':
       return { ...lib, activeProgrammeId: programme.id, programmes: lib.programmes.map(p => p.id === programme.id ? { ...p, paused: false } : p) }
+    case 'programme-again':
+      return save({ ...programme, blockStart: programme.cycle, paused: false })
+    case 'programme-put-away':
+      return { ...lib, activeProgrammeId: lib.activeProgrammeId === programme.id ? null : lib.activeProgrammeId }
     case 'programme-delete':
       // Finished and active sessions keep their own snapshot of the plan; only the plan goes.
       return { ...lib, programmes: lib.programmes.filter(p => p.id !== programme.id), activeProgrammeId: lib.activeProgrammeId === programme.id ? null : lib.activeProgrammeId }

@@ -1,6 +1,6 @@
 import type { TrainingSettings } from './library'
 import type { Equipment, ExerciseRef } from './measures'
-import type { ExerciseOccurrence, RecordedSet, SetValues, Workout } from './model'
+import type { ChangeReason, ExerciseOccurrence, RecordedSet, SetValues, Workout } from './model'
 import { ADDED_STEP, kg, lightest, roundDown, stepDown, stepUp } from './loads'
 import { isLoaded, isTimed } from './measures'
 import { amountOf, amountText, makeValues, rangeText } from './set-values'
@@ -222,6 +222,7 @@ export function suggestionStats(history: Workout[], { since, programmeId }: { si
   let accepted = 0
   let changed = 0
   let skipped = 0
+  const reasons = new Map<ChangeReason, number>()
   const sessions = history.filter(w => w.endedAt !== null && w.startedAt >= since && (!programmeId || w.scheduled?.programmeId === programmeId))
   for (const w of sessions) {
     for (const move of w.moves) {
@@ -234,10 +235,12 @@ export function suggestionStats(history: Workout[], { since, programmeId }: { si
           accepted++
         else
           changed++
+        if (set.reason && !tookSuggestion(set))
+          reasons.set(set.reason, (reasons.get(set.reason) ?? 0) + 1)
       }
     }
   }
-  return { sessions: sessions.length, accepted, changed, skipped }
+  return { sessions: sessions.length, accepted, changed, skipped, reasons: [...reasons].sort((a, b) => b[1] - a[1]) }
 }
 
 /** Loaded work is about the weight; without one, reaching the suggested reps or time counts as taking it. */

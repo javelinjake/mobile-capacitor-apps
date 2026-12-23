@@ -25,7 +25,7 @@ export function rangeForTarget(target: SetValues | null, exercise: ExerciseRef) 
 }
 
 export function blankDraft(name = 'My programme'): ProgrammeDraft {
-  return { name, origin: 'mine', source: null, days: [{ name: 'Day A', slots: [] }], weekdays: [], lighterEvery: null }
+  return { name, origin: 'mine', source: null, days: [{ name: 'Day A', slots: [] }], weekdays: [], lighterEvery: null, weeks: null }
 }
 
 /** A saved workout becomes one day. Its target reps or time start the range; its target weight is the known starting weight. */
