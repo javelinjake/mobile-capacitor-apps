@@ -2,6 +2,7 @@ import type { ExerciseOccurrence, Workout } from '@/lib/workout/model'
 import { AppBar, ScreenContent, ScreenFooter } from '@ld/mobile-ui'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
+import { HowTo } from '@/components/GuideSheet'
 import { LoggedMove } from '@/features/workout/LoggedMove'
 import { NextMove } from '@/features/workout/NextMove'
 import { RestPanel } from '@/features/workout/RestPanel'
@@ -59,11 +60,15 @@ export function WorkoutPage() {
         : (
             <>
               <ScreenContent>
-                <h2 className="headline">
-                  {title}
-                  {' '}
-                  <span>{then}</span>
-                </h2>
+                <div className="headline-row">
+                  <h2 className="headline">
+                    {title}
+                    {' '}
+                    <span>{then}</span>
+                  </h2>
+                  {/* About what comes next: that is what there is time to read up on while resting. */}
+                  {up && <HowTo exercise={up.move.exercise} />}
+                </div>
                 {workout.rest && <RestPanel rest={workout.rest} />}
                 <div>{block.filter(m => m === move || m.sets.length || m.skipped).map(m => <LoggedMove key={m.id} workout={workout} move={m} />)}</div>
                 <p className="mt-3 measure" role="status">{`${sets} ${sets === 1 ? 'set' : 'sets'} saved on this device`}</p>

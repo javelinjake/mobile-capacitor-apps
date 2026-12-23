@@ -75,6 +75,7 @@ export function TodayPage() {
             <Link className="btn btn-outline bg-base-100" to="/programmes">Programmes</Link>
             <Link className="btn btn-outline bg-base-100" to="/library">Library</Link>
             <Link className="btn btn-outline bg-base-100" to="/finder">Find a workout</Link>
+            <Link className="btn btn-outline bg-base-100" to="/guide">Exercise guide</Link>
             <Link className="btn btn-outline bg-base-100" to="/progress">Progress</Link>
             <Link className="btn btn-outline bg-base-100" to="/history">{`History (${library.history.length})`}</Link>
           </div>

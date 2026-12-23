@@ -4,6 +4,7 @@ import { ExercisePickerPage } from '@/pages/ExercisePickerPage'
 import { ExerciseProgressPage } from '@/pages/ExerciseProgressPage'
 import { FinderPage } from '@/pages/FinderPage'
 import { FinishPage } from '@/pages/FinishPage'
+import { GuidePage } from '@/pages/GuidePage'
 import { HistoryDetailPage, HistoryPage } from '@/pages/HistoryPage'
 import { LibraryDetailPage } from '@/pages/LibraryDetailPage'
 import { LibraryPage } from '@/pages/LibraryPage'
@@ -31,6 +32,7 @@ export const router = createBrowserRouter([
       { path: '/history/:id', Component: HistoryDetailPage },
       { path: '/history/:id/sets/:setId', Component: EditSetPage },
       { path: '/history/:id/add/:moveId', Component: EditSetPage },
+      { path: '/guide', Component: GuidePage },
       { path: '/progress', Component: ProgressPage },
       { path: '/progress/:exerciseId', Component: ExerciseProgressPage },
       { path: '/programmes', Component: ProgrammesPage },

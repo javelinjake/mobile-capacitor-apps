@@ -5,10 +5,13 @@ import { AppBar, ScreenContent, ScreenFooter } from '@ld/mobile-ui'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
+import { GuideSheet } from '@/components/GuideSheet'
 import { CustomExerciseForm } from '@/features/exercises/CustomExerciseForm'
+import { EquipmentChips } from '@/features/exercises/EquipmentChips'
 import { SaveError } from '@/features/workout/SaveError'
 import { exercises, searchExercises } from '@/lib/workout/exercises'
-import { EQUIPMENT, equipmentLabel } from '@/lib/workout/measures'
+import { guideFor } from '@/lib/workout/guide'
+import { equipmentLabel } from '@/lib/workout/measures'
 
 /**
  * One list. The docked field filters the page itself (no suggestions over it), the first match is brought into view
@@ -26,6 +29,7 @@ export function ExercisePickerPage() {
   const back = slot ? `/programmes/${slot.programmeId}` : queue || replaceId ? '/plan' : workout ? '/workout' : '/'
   const [kit, setKit] = useState<Equipment | null>(null)
   const [expanded, setExpanded] = useState(false)
+  const [guide, setGuide] = useState<Exercise | null>(null)
   const firstMatch = useRef<HTMLLIElement>(null)
   const recent = [...library.history, ...(workout ? [workout] : [])].flatMap(w => w.moves.map(m => m.exercise.id)).reverse()
   const catalogue = [...exercises, ...library.custom]
@@ -80,9 +84,7 @@ export function ExercisePickerPage() {
           {' '}
           <span>Pick a move.</span>
         </h1>
-        <div role="group" aria-label="Equipment" className="chip-strip mb-4">
-          {[null, ...EQUIPMENT].map(e => <button key={e ?? 'all'} type="button" className={`btn shrink-0 px-3 ${kit === e ? 'btn-neutral' : 'btn-outline bg-base-100'}`} aria-pressed={kit === e} onClick={() => setKit(e)}>{e ? equipmentLabel[e] : 'All'}</button>)}
-        </div>
+        <EquipmentChips value={kit} onChange={setKit} />
         <section aria-label="Exercises" className="drawing-frame border border-base-300 bg-base-100">
           <div className="title-strip measure">
             <h2>Exercises</h2>
@@ -98,8 +100,8 @@ export function ExercisePickerPage() {
                           <span className="measure block">{equipmentLabel[exercise.equipment]}</span>
                           <strong className="text-lg">{exercise.name}</strong>
                         </span>
-                        <span aria-hidden="true">→</span>
                       </button>
+                      {guideFor(exercise.id) && <button type="button" className="btn btn-ghost btn-square text-lg" aria-label={`How to do ${exercise.name}`} onClick={() => setGuide(exercise)}>?</button>}
                       <button type="button" className="btn btn-ghost btn-square" disabled={busy} aria-label={`Favourite ${exercise.name}`} aria-pressed={library.favourites.includes(exercise.id)} onClick={() => void commit({ kind: 'favourite', exerciseId: exercise.id }, library.revision)}>{library.favourites.includes(exercise.id) ? '★' : '☆'}</button>
                     </li>
                   ))}
@@ -114,6 +116,7 @@ export function ExercisePickerPage() {
         )}
         <CustomExerciseForm query={query} busy={busy} taken={(name, equipment) => catalogue.some(e => e.name.toLowerCase() === name.toLowerCase() && e.equipment === equipment)} onAdd={exercise => void choose(exercise)} />
       </ScreenContent>
+      <GuideSheet exercise={guide} onClose={() => setGuide(null)} />
     </>
   )
 }

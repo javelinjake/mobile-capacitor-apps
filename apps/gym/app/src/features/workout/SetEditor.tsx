@@ -3,6 +3,7 @@ import type { Effort, ExerciseOccurrence, SetValues } from '@/lib/workout/model'
 import { ScreenContent, ScreenFooter } from '@ld/mobile-ui'
 import { useId, useRef, useState } from 'react'
 import { useWorkout } from '@/app/workout-context'
+import { HowTo } from '@/components/GuideSheet'
 import { RepsField, TimeField } from '@/features/workout/AmountField'
 import { BarDrawing } from '@/features/workout/BarDrawing'
 import { LoadField } from '@/features/workout/LoadField'
@@ -65,12 +66,15 @@ export function SetEditor({ move, initial, initialEffort = null, number, editing
   return (
     <>
       <ScreenContent>
-        <h2 className="headline">
-          {exercise.name}
-          .
-          {' '}
-          <span>{editing ? `Edit set ${number}.` : `Set ${number}.`}</span>
-        </h2>
+        <div className="headline-row">
+          <h2 className="headline">
+            {exercise.name}
+            .
+            {' '}
+            <span>{editing ? `Edit set ${number}.` : `Set ${number}.`}</span>
+          </h2>
+          <HowTo exercise={exercise} />
+        </div>
         <form
           id={formId}
           noValidate

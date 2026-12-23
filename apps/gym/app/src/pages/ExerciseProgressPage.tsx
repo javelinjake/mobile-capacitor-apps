@@ -2,6 +2,7 @@ import { AppBar, ScreenContent } from '@ld/mobile-ui'
 import { useState } from 'react'
 import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
+import { HowTo } from '@/components/GuideSheet'
 import { RecordMark } from '@/components/RecordMark'
 import { ExerciseChart } from '@/features/progress/ExerciseChart'
 import { dateLabel } from '@/lib/dates'
@@ -29,11 +30,14 @@ export function ExerciseProgressPage() {
     <>
       <AppBar title="Exercise progress" onHome={() => navigate('/')} onBack={() => navigate(state?.from ?? '/progress')} />
       <ScreenContent>
-        <h1 className="headline">
-          {`${exercise.name}.`}
-          {' '}
-          <span>{top ? `${kind === 'estimate' ? 'Estimated max' : 'Best'} ${scoreText(kind, top.value)}.` : 'On record.'}</span>
-        </h1>
+        <div className="headline-row">
+          <h1 className="headline">
+            {`${exercise.name}.`}
+            {' '}
+            <span>{top ? `${kind === 'estimate' ? 'Estimated max' : 'Best'} ${scoreText(kind, top.value)}.` : 'On record.'}</span>
+          </h1>
+          <HowTo exercise={exercise} />
+        </div>
         <ExerciseChart exercise={exercise} kind={kind} sessions={sessions} />
         <section className="drawing-frame mt-5 border border-base-300 bg-base-100" aria-labelledby="records-heading">
           <div className="title-strip measure"><h2 id="records-heading">Records</h2></div>

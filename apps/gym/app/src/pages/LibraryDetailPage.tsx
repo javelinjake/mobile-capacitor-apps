@@ -4,6 +4,7 @@ import { useServerNow } from '@ld/react-utils'
 import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
+import { DraftNote } from '@/components/DraftNote'
 import { SaveError } from '@/features/workout/SaveError'
 import { suggestStart } from '@/lib/workout/engine'
 import { libraryProgrammes, supportedDays } from '@/lib/workout/library-programmes'
@@ -59,7 +60,7 @@ export function LibraryDetailPage() {
         </h1>
         <p>{programme.summary}</p>
         <p className="measure mt-2">{`${programme.levels.map(l => levelLabel[l]).join(' · ')} · ${programme.weeks} weeks · by ${programme.author}`}</p>
-        {!programme.reviewed && <p className="mt-2 border border-warning bg-base-100 p-3 text-sm">Draft programme. It has not yet been reviewed by a qualified coach. Train within your limits and stop if anything hurts.</p>}
+        {!programme.reviewed && <DraftNote what="programme" className="mt-2" />}
 
         <section className="mt-5 border border-base-300 bg-base-100 p-4">
           <h2 className="font-bold">1. Days a week</h2>
