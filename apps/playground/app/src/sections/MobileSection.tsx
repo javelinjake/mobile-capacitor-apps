@@ -166,6 +166,8 @@ export function MobileSection() {
         </Frame>
       </Sample>
 
+      <Sample name="MobileShell keepPlace / TAB_LINK_STATE" note="With keepPlace, Back and the tab bar open a screen where it was left; any other link opens it at the top. A tab bar of your own passes TAB_LINK_STATE as its links' state. Tapping the open tab goes to the top." />
+
       <Sample name="ScreenFooter" note="The screen's actions under the scroll, never in it: a long table scrolls above them and nothing passes behind.">
         <Frame>
           <SafeAreaView className="flex h-56 flex-col bg-base-200">

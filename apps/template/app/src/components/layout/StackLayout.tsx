@@ -9,7 +9,7 @@ export function StackLayout() {
   const { offline, pendingCount } = useConnectivity()
 
   return (
-    <MobileShell footer={<OfflineBanner offline={offline} pendingCount={pendingCount} />}>
+    <MobileShell keepPlace footer={<OfflineBanner offline={offline} pendingCount={pendingCount} />}>
       <AppBar title={title} onBack={() => navigate(-1)} />
       <Outlet />
     </MobileShell>

@@ -186,6 +186,8 @@ export interface SheetAction {
   description?: string
   onSelect: () => void
   destructive?: boolean
+  /** Shown but not to be picked now; `description` says why. */
+  disabled?: boolean
 }
 
 /**
@@ -211,6 +213,7 @@ export function ActionSheet({
           <button
             key={action.label}
             type="button"
+            disabled={action.disabled}
             className={`btn h-auto min-h-14 flex-col items-stretch justify-center gap-0.5 py-2 text-left ${action.destructive ? 'btn-error' : 'btn-neutral'}`}
             onClick={() => {
               action.onSelect()

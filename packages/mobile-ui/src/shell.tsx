@@ -1,8 +1,9 @@
 import type { CSSProperties, ReactNode } from 'react'
 import { useVisibleViewport } from '@ld/react-utils'
 import { Icon, IconButton } from '@ld/ui'
-import { createContext, use } from 'react'
+import { createContext, use, useRef } from 'react'
 import { Link, useMatch } from 'react-router'
+import { KeepPlaceContext, TAB_LINK_STATE, useKeptPlace } from './kept-place'
 
 export interface TabBarItem {
   to: string
@@ -53,23 +54,28 @@ export function useBottomInsetStyle(): CSSProperties {
  * screen, tab bar or not. `BottomTabBar` (and anything using `useBottomInsetStyle`) paints its own colour into that
  * space instead of adding to it. Pass `false` only for a screen that handles the bottom inset itself: a full-bleed
  * canvas, or a footer that already pads by `--safe-bottom`.
+ *
+ * `keepPlace`: a screen left part-way down opens there again on Back or on a return to its tab, instead of at the top
+ * (`useKeptPlace`). Set it on both the tabs' shell and the stack's.
  */
-export function MobileShell({ children, footer, column = false, background = 'bg-base-200', insetBottom = true }: {
+export function MobileShell({ children, footer, column = false, background = 'bg-base-200', insetBottom = true, keepPlace = false }: {
   children: ReactNode
   footer?: ReactNode
   column?: boolean
   /** The page colour class. Default `bg-base-200`; a theme whose page is its darkest colour can pass `bg-base-100`. */
   background?: string
   insetBottom?: boolean
+  keepPlace?: boolean
 }) {
   useVisibleViewport()
   const height = { height: 'var(--ld-visible-height, 100dvh)' }
+  const content = <KeepPlaceContext value={keepPlace}>{children}</KeepPlaceContext>
   const bar = <ShellInsetContext value={insetBottom}>{footer}</ShellInsetContext>
   const inset = insetBottom ? <div aria-hidden="true" className="shrink-0" style={{ height: 'var(--safe-bottom)' }} /> : null
   if (!column) {
     return (
       <div className={`relative flex flex-col overflow-hidden ${background}`} style={height}>
-        <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+        <div className="flex min-h-0 flex-1 flex-col">{content}</div>
         {bar}
         {inset}
       </div>
@@ -78,7 +84,7 @@ export function MobileShell({ children, footer, column = false, background = 'bg
   return (
     <div className="relative overflow-hidden bg-base-300" style={height}>
       <div className={`mx-auto flex h-full w-full max-w-xl flex-col ${background} sm:border-x sm:border-base-content/10`}>
-        <div className="flex min-h-0 flex-1 flex-col">{children}</div>
+        <div className="flex min-h-0 flex-1 flex-col">{content}</div>
         {bar}
         {inset}
       </div>
@@ -102,9 +108,20 @@ export function SafeAreaView({ children, className = '' }: { children: ReactNode
   )
 }
 
-/** The part of a screen that scrolls. A scroll that reaches its end stops there instead of passing to the page. */
+const SCREEN_CONTENT = 'relative flex-1 overflow-y-auto overscroll-contain px-4 py-4'
+
+function KeptScreenContent({ children }: { children: ReactNode }) {
+  const screen = useRef<HTMLElement>(null)
+  useKeptPlace(screen)
+  return <main ref={screen} className={SCREEN_CONTENT}>{children}</main>
+}
+
+/**
+ * The part of a screen that scrolls. A scroll that reaches its end stops there instead of passing to the page. In a
+ * `MobileShell` with `keepPlace` it opens where it was left on Back or on a return to its tab.
+ */
 export function ScreenContent({ children }: { children: ReactNode }) {
-  return <main className="relative flex-1 overflow-y-auto overscroll-contain px-4 py-4">{children}</main>
+  return use(KeepPlaceContext) ? <KeptScreenContent>{children}</KeptScreenContent> : <main className={SCREEN_CONTENT}>{children}</main>
 }
 
 /**
@@ -287,7 +304,7 @@ function TabBarLink({ item, bold, replace, onLockedPress }: { item: TabBarItem, 
     )
   }
   return (
-    <Link to={active && item.activeTo !== undefined ? item.activeTo : item.to} replace={replace} aria-current={active ? 'page' : undefined} className={look(active)}>
+    <Link to={active && item.activeTo !== undefined ? item.activeTo : item.to} replace={replace} state={TAB_LINK_STATE} aria-current={active ? 'page' : undefined} className={look(active)}>
       {content}
     </Link>
   )

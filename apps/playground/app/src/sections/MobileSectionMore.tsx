@@ -273,6 +273,7 @@ export function MobileSectionMore() {
           actions={[
             { label: 'Invite', description: 'Send the link to a mate', onSelect: () => toast.push('Invite') },
             { label: 'Members', onSelect: () => toast.push('Members') },
+            { label: 'Start the season', description: 'Needs two more mates', disabled: true, onSelect: () => {} },
             { label: 'Leave league', onSelect: () => toast.push('Left'), destructive: true },
           ]}
         />

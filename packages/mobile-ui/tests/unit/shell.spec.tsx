@@ -172,6 +172,17 @@ describe('actionSheet', () => {
     expect(onSelect).toHaveBeenCalledOnce()
     expect(onClose).toHaveBeenCalledOnce()
   })
+
+  it('keeps a choice that cannot be made in its place, saying why, and does nothing on a tap', () => {
+    const onSelect = vi.fn()
+    const onClose = vi.fn()
+    render(<ActionSheet open title="Before the match" onClose={onClose} actions={[{ label: 'Scout them', description: 'Done for this match', disabled: true, onSelect }]} />)
+    const scout = screen.getByRole<HTMLButtonElement>('button', { name: 'Scout them Done for this match' })
+    expect(scout.disabled).toBe(true)
+    fireEvent.click(scout)
+    expect(onSelect).not.toHaveBeenCalled()
+    expect(onClose).not.toHaveBeenCalled()
+  })
 })
 
 describe('screenFooter', () => {
