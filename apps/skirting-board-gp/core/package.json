@@ -12,7 +12,9 @@
     "ts": "tsc --noEmit -p tsconfig.json",
     "test:unit": "vitest run",
     "architecture:check": "bash ../../../tooling/architecture-check/architecture-check.sh .",
-    "pacing": "tsx scripts/pacing.ts"
+    "pacing": "tsx scripts/pacing.ts",
+    "season": "tsx scripts/season.ts",
+    "races": "tsx scripts/races.ts"
   },
   "dependencies": {
     "@ld/utils": "workspace:*",

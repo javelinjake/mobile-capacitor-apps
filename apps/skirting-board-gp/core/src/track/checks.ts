@@ -1,4 +1,4 @@
-import type { Box, Floor, House, TrackDimensions } from './house'
+import type { Box, Floor, TrackDimensions } from './house'
 import type { Route, RoutePoint } from './route'
 import { loopDelta, offsetPoint, pointAt } from './route'
 
@@ -24,7 +24,7 @@ function overlaps(box: Box, x: number, z: number, y0: number, y1: number) {
 }
 
 /**
- * Checks a route against the house and the track's own limits, every `step` metres along it:
+ * Checks a route against its room and the track's own limits, every `step` metres along it:
  *
  * - it closes: the end meets the start in position and heading;
  * - no bend is tighter than `minRadius`, and no slope steeper than `maxGrade`;
@@ -34,7 +34,7 @@ function overlaps(box: Box, x: number, z: number, y0: number, y1: number) {
  *   height of a car for anything above (the bed frame);
  * - a car in either lane, with its corners swinging out on bends, stays off the rails.
  */
-export function inspectRoute(route: Route, house: House, floors: readonly Floor[], track: TrackDimensions, step = 0.01): TrackProblem[] {
+export function inspectRoute(route: Route, house: { obstacles: readonly Box[] }, floors: readonly Floor[], track: TrackDimensions, step = 0.01): TrackProblem[] {
   const problems: TrackProblem[] = []
   const points = sample(route, step)
   const report = (rule: TrackProblem['rule'], at: number, detail: string) => {

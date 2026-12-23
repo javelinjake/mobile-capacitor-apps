@@ -1,6 +1,7 @@
 import type { Balance } from './balance'
 import type { EconomyState } from './state'
 import { createRng, hashSeed } from '@ld/utils/random/rng'
+import { rulesFor } from './perks'
 import { earn, tapValue } from './settle'
 
 export interface TapResult {
@@ -13,9 +14,9 @@ export interface TapResult {
 
 /** One tap on the race: pays at once, now and then luckily, and charges the turbo, which starts by itself when full. */
 export function tap(state: EconomyState, balance: Balance): TapResult {
-  const { lucky: luck, turbo: boost } = balance
-  const lucky = createRng(hashSeed(state.seed, 'tap', state.taps)).int(1, luck.oneIn) === 1
-  const credits = tapValue(state, balance) * (lucky ? luck.times : 1)
+  const { luckyOneIn, turbo: boost } = rulesFor(state, balance)
+  const lucky = createRng(hashSeed(state.seed, 'tap', state.taps)).int(1, luckyOneIn) === 1
+  const credits = tapValue(state, balance) * (lucky ? balance.lucky.times : 1)
   const running = state.turbo.leftMs > 0
   const charge = running ? state.turbo.charge : state.turbo.charge + 1
   const turbo = charge >= boost.taps

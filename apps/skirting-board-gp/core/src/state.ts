@@ -1,5 +1,19 @@
-import type { Balance, TrackStep, UpgradeId } from './balance'
+import type { Balance, RoomId, TrackStep, UpgradeId } from './balance'
 import { batteryGap } from './battery'
+
+/** A room has three races, numbered in the order they are met. The first is the one that opens the next room. */
+export type RaceId = `${RoomId}-${1 | 2 | 3}`
+
+/** 1 bronze, 2 silver, 3 gold: the better the higher. */
+export type Medal = 1 | 2 | 3
+
+export type SetupId = 'speed' | 'control' | 'range'
+
+/** What the player chose before a race: how the car is set up, and the room's own decision where it has one. */
+export interface Plan {
+  setup: SetupId
+  option: string | null
+}
 
 /** The game in progress. */
 export interface EconomyState {
@@ -31,7 +45,24 @@ export interface EconomyState {
     /** `elapsed` at which the next one appears. */
     at: number
   }
+  /** The best medal in each race. They are never lost, and everything a medal gives is worked out from them. */
+  medals: Partial<Record<RaceId, Medal>>
+  /** The plan last raced with, to start from next time. */
+  plans: Partial<Record<RaceId, Plan>>
+  /** Races run, won or lost. */
+  races: number
+  /** Blueprints in use, each making everything pay more. They come from moving house. */
+  blueprints: number
+  /** Times moved house. */
+  moves: number
+  /** Percent of what is in hand the crew may spend on parts. 0 is off. */
+  crewShare: number
+  /** How the player's own car looks. */
+  look: { paint: string, body: string }
 }
+
+/** The look a new game starts with: the first of each in the app's garage. */
+export const FIRST_LOOK = { paint: 'house', body: 'racer' } as const
 
 export function newEconomy(balance: Balance, seed: number): EconomyState {
   return {
@@ -46,6 +77,13 @@ export function newEconomy(balance: Balance, seed: number): EconomyState {
     level: { motor: 0, tap: 0, car: 0, sponsor: 0 },
     turbo: { charge: 0, leftMs: 0 },
     battery: { serial: 0, at: balance.battery.firstAtMs + batteryGap(balance, seed, 0) - balance.battery.minGapMs },
+    medals: {},
+    plans: {},
+    races: 0,
+    blueprints: 0,
+    moves: 0,
+    crewShare: 0,
+    look: { ...FIRST_LOOK },
   }
 }
 

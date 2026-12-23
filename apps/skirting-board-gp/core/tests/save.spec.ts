@@ -1,7 +1,7 @@
 import type { EconomyState, GameSave } from '../src'
 import { describe, expect, it } from 'vitest'
 import { play } from '../scripts/pacing'
-import { DEFAULT_BALANCE as balance, decodeSave, decodeSaveText, MAX_SAVE_BYTES, migrate, newSave } from '../src'
+import { DEFAULT_BALANCE as balance, creditsPerMs, decodeSave, decodeSaveText, MAX_SAVE_BYTES, migrate, newSave } from '../src'
 
 const NOW = 1_800_000_000_000
 
@@ -25,6 +25,26 @@ describe('save', () => {
     expect(read).toMatchObject({ ok: true, migrated: true, save: { settledUtcMs: 0, economy: { coins: 0, laps: 0, track: 0 } } })
   })
 
+  it('carries a player on from the format before the season, with everything they had', () => {
+    const { economy } = played()
+    const { medals: _medals, plans: _plans, races: _races, blueprints: _blueprints, moves: _moves, crewShare: _crewShare, look: _look, ...before } = economy
+    const old = { schema: 2, balanceVersion: 2, settledUtcMs: NOW, economy: before, pendingSummary: null }
+    const read = decodeSave(old, balance)
+    if (!read.ok)
+      throw new Error(JSON.stringify(read))
+    expect(read.migrated).toBe(true)
+    expect(read.save.settledUtcMs).toBe(NOW)
+    expect(read.save.economy).toMatchObject(before)
+    expect(read.save.economy).toMatchObject({ medals: {}, plans: {}, races: 0, blueprints: 0, moves: 0, crewShare: 0 })
+    expect(creditsPerMs(read.save.economy, balance)).toBe(creditsPerMs(economy, balance))
+  })
+
+  it('reads back a season with medals, plans and a move', () => {
+    const economy: EconomyState = { ...played().economy, laps: 30_000, medals: { 'bedroom-1': 3, 'study-2': 1 }, plans: { 'study-2': { setup: 'range', option: 'short-way' } }, races: 9, blueprints: 2, moves: 1, crewShare: 10 }
+    const save = { ...newSave(balance, NOW), economy: { ...economy, turbo: { charge: 0, leftMs: 0 } }, seasonSeen: true }
+    expect(decodeSaveText(JSON.stringify(save), balance)).toEqual({ ok: true, save, migrated: false })
+  })
+
   it('refuses anything that is not a whole, consistent save', () => {
     const good = played()
     const economy = (patch: Partial<EconomyState>) => ({ ...good, economy: { ...good.economy, ...patch } })
@@ -38,7 +58,11 @@ describe('save', () => {
       ['level past cap', economy({ level: { ...good.economy.level, motor: 41 } })],
       ['missing car', economy({ phase: good.economy.phase.slice(1) })],
       ['cars the circuit cannot hold', economy({ track: 0 })],
-      ['unknown circuit', economy({ track: 9 })],
+      ['unknown circuit', economy({ track: 15 })],
+      ['a race that does not exist', economy({ medals: { 'bedroom-4': 3 } as never })],
+      ['a medal that does not exist', economy({ medals: { 'bedroom-1': 4 } as never })],
+      ['blueprints nobody earned', economy({ blueprints: 40 })],
+      ['a crew share that is not offered', economy({ crewShare: 90 })],
       ['car past the line', economy({ phase: [3_600_000, ...good.economy.phase.slice(1)] })],
       ['turbo overfull', economy({ turbo: { charge: 40, leftMs: 0 } })],
       ['battery long gone', economy({ battery: { serial: 0, at: 0 } })],

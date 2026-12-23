@@ -1,6 +1,7 @@
 import type { Balance } from './balance'
 import type { EconomyState } from './state'
 import { createRng, hashSeed } from '@ld/utils/random/rng'
+import { rulesFor } from './perks'
 import { creditsPerMs, earn, tapValue } from './settle'
 
 /** Milliseconds between battery `serial` going and the next one coming. */
@@ -34,7 +35,8 @@ export function catchBattery(state: EconomyState, balance: Balance, serial: numb
   if (batteryNow(state, balance)?.serial !== serial)
     return { ok: false, state }
   const { seconds, taps } = balance.battery
-  const credits = Math.round(creditsPerMs(state, balance) * 1000 * seconds) + tapValue(state, balance) * taps
+  const plain = Math.round(creditsPerMs(state, balance) * 1000 * seconds) + tapValue(state, balance) * taps
+  const credits = plain * rulesFor(state, balance).batteryTimes
   const next = serial + 1
   return {
     ok: true,

@@ -1,11 +1,14 @@
 import type { Balance } from './balance'
 import type { EconomyState } from './state'
 import { z } from 'zod'
-import { DEFAULT_BALANCE, UPGRADE_IDS } from './balance'
-import { newEconomy } from './state'
+import { ROOM_IDS, UPGRADE_IDS } from './balance'
+import { SETUP_IDS } from './career'
+import { blueprintsFor } from './moving'
+import { rulesFor } from './perks'
+import { FIRST_LOOK, newEconomy } from './state'
 
 /** The newest save format this build writes. A save with a higher number came from a newer build. */
-export const SAVE_SCHEMA = 2 as const
+export const SAVE_SCHEMA = 3 as const
 /** Saves larger than this are refused before parsing. */
 export const MAX_SAVE_BYTES = 256 * 1024
 
@@ -24,14 +27,18 @@ export interface GameSave {
   settledUtcMs: number
   economy: EconomyState
   pendingSummary: ReturnSummary | null
+  /** The end of the season has been shown: it comes up by itself once. */
+  seasonSeen: boolean
 }
 
 /** A new game. Its seed comes from the moment it starts. */
 export function newSave(balance: Balance, nowUtcMs: number): GameSave {
-  return { schema: SAVE_SCHEMA, balanceVersion: balance.version, settledUtcMs: nowUtcMs, economy: newEconomy(balance, nowUtcMs % 0x7FFFFFFF), pendingSummary: null }
+  return { schema: SAVE_SCHEMA, balanceVersion: balance.version, settledUtcMs: nowUtcMs, economy: newEconomy(balance, nowUtcMs % 0x7FFFFFFF), pendingSummary: null, seasonSeen: false }
 }
 
 const int = z.number().int().nonnegative().refine(Number.isSafeInteger, 'Expected a safe integer')
+
+const raceId = z.templateLiteral([z.enum(ROOM_IDS), '-', z.literal([1, 2, 3])])
 
 const economySchema = z.strictObject({
   seed: int,
@@ -45,6 +52,13 @@ const economySchema = z.strictObject({
   level: z.strictObject({ motor: int, tap: int, car: int, sponsor: int }),
   turbo: z.strictObject({ charge: int, leftMs: int }),
   battery: z.strictObject({ serial: int, at: int }),
+  medals: z.partialRecord(raceId, z.literal([1, 2, 3])),
+  plans: z.partialRecord(raceId, z.strictObject({ setup: z.enum(SETUP_IDS), option: z.string().nullable() })),
+  races: int,
+  blueprints: int,
+  moves: int,
+  crewShare: int,
+  look: z.strictObject({ paint: z.string(), body: z.string() }),
 })
 
 const saveSchema = z.strictObject({
@@ -53,6 +67,7 @@ const saveSchema = z.strictObject({
   settledUtcMs: int,
   economy: economySchema,
   pendingSummary: z.strictObject({ awayMs: int, laps: int, credits: int }).nullable(),
+  seasonSeen: z.boolean(),
 })
 
 /** Every rule a valid economy keeps. Returns the broken ones, empty when it is valid. */
@@ -71,22 +86,61 @@ export function economyProblems(state: EconomyState, balance: Balance): string[]
   }
   if (state.coins > state.gross)
     problems.push('more coins than earned')
-  if (state.turbo.charge >= balance.turbo.taps || state.turbo.leftMs > balance.turbo.ms)
+  const { turbo } = rulesFor(state, balance)
+  if (state.turbo.charge >= turbo.taps || state.turbo.leftMs > turbo.ms)
     problems.push('turbo out of range')
   if (state.battery.at + balance.battery.staysMs <= state.elapsed)
     problems.push('battery overdue')
+  if (state.blueprints > blueprintsFor(balance, state.laps))
+    problems.push('more blueprints than laps')
+  if (!balance.crewShares.includes(state.crewShare))
+    problems.push('unknown crew share')
   return problems
 }
 
 export type Migration = (save: Record<string, unknown>) => Record<string, unknown>
 
+/** A new game as format 2 wrote it. */
+const NEW_IN_FORMAT_2 = {
+  schema: 2,
+  balanceVersion: 2,
+  settledUtcMs: 0,
+  economy: {
+    seed: 0,
+    coins: 0,
+    gross: 0,
+    laps: 0,
+    taps: 0,
+    elapsed: 0,
+    track: 0,
+    phase: [0],
+    level: { motor: 0, tap: 0, car: 0, sponsor: 0 },
+    turbo: { charge: 0, leftMs: 0 },
+    battery: { serial: 0, at: 70_000 },
+  },
+  pendingSummary: null,
+}
+
 /**
- * Each format's step to the next, keyed by the format it reads. Format 1 was the first playtest build, whose rules had
- * nothing in common with these (no taps, cars that came by themselves): a save from it starts a new game. `settledUtcMs`
- * of 0 means "starts now", so the new game is not paid for the time since.
+ * Each format's step to the next, keyed by the format it reads.
+ *
+ * Format 1 was the first playtest build, whose rules had nothing in common with these (no taps, cars that came by
+ * themselves): a save from it starts a new game. `settledUtcMs` of 0 means "starts now", so the new game is not paid
+ * for the time since.
+ *
+ * Format 2 was the four bedroom circuits, with no races. Everything in it means the same in format 3, which adds the
+ * season: the player carries on exactly where they were, with no medals yet.
  */
 export const MIGRATIONS: Readonly<Record<number, Migration>> = {
-  1: () => ({ ...newSave(DEFAULT_BALANCE, 0) }),
+  1: () => structuredClone(NEW_IN_FORMAT_2),
+  2: save => ({
+    ...save,
+    schema: 3,
+    // Balance 3 left every price and payment of balance 2 as it was.
+    balanceVersion: save.balanceVersion === 2 ? 3 : save.balanceVersion,
+    seasonSeen: false,
+    economy: { ...save.economy as object, medals: {}, plans: {}, races: 0, blueprints: 0, moves: 0, crewShare: 0, look: { ...FIRST_LOOK } },
+  }),
 }
 
 export type DecodeRefusal = { ok: false, reason: 'future', schema: number } | { ok: false, reason: 'invalid', problems: string[] }
