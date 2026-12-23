@@ -120,10 +120,13 @@ export function runRace(career: CareerConfig, race: Race, plan: Plan, pace = 100
     const number = Math.floor(index / career.slices) + 1
     // A car takes a moment to gather speed and to lose it: each slice runs at the average of its neighbours.
     const speed = ((speeds[index - 1] ?? speeds[index]!) + 2 * speeds[index]! + (speeds[index + 1] ?? speeds[index]!)) / 4
-    const ms = slice.metres / speed * 1000 + (number === race.laps ? passMs / career.slices : 0)
+    const ms = slice.metres / speed * 1000
+    const passing = number === race.laps ? passMs / career.slices : 0
     const at = (index % career.slices + 0.5) / career.slices
-    run.sectors[SECTOR_FRACTIONS.findIndex(end => at < end) as 0 | 1 | 2] += ms
+    run.sectors[SECTOR_FRACTIONS.findIndex(end => at < end) as 0 | 1 | 2] += ms + passing
     spend(number <= (race.traffic ?? 0) ? 'traffic' : slice.surface ?? slice.slope ?? slice.kind, ms)
+    if (passing > 0)
+      spend('pass', passing)
     if ((index + 1) % career.slices === 0 && number < race.laps && number % lapsEach === 0) {
       run.stops.push(number)
       spend('swap', swapMs)

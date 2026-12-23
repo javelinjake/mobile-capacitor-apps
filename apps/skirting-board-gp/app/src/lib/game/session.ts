@@ -2,7 +2,7 @@ import type { IdleClocks, IdlePayMode, IdleSession } from '@ld/game'
 import type { SnapshotStatus, SnapshotStore } from '@ld/offline'
 import type { Balance, BodyId, BuyResult, CareerConfig, CatchResult, EconomyState, GameSave, MoveResult, PaintId, Plan, RaceId, RaceResult, ReturnSummary, TapResult, UpgradeId } from '@ld/skirting-board-gp-core'
 import { createIdleSession } from '@ld/game'
-import { buildTrack, buy, carRate, catchBattery, changeLook, crewBuy, earn, finishRace, moveHouse, newSave, rulesFor, settle, tap } from '@ld/skirting-board-gp-core'
+import { buildTrack, buy, carRate, catchBattery, changeLook, crewBuy, earn, finishRace, MAX_COINS, moveHouse, newSave, rulesFor, settle, tap } from '@ld/skirting-board-gp-core'
 
 export type GameStatus = 'loading' | 'ready' | 'future' | 'corrupt'
 
@@ -48,7 +48,8 @@ function emptySummary(): ReturnSummary {
 function mergeSummary(earlier: ReturnSummary | null, later: ReturnSummary): ReturnSummary {
   if (!earlier)
     return later
-  return { awayMs: earlier.awayMs + later.awayMs, laps: earlier.laps + later.laps, credits: earlier.credits + later.credits }
+  // Held to the most coins there can be: past it, the sum is no longer a whole number the save can be read back with.
+  return { awayMs: earlier.awayMs + later.awayMs, laps: earlier.laps + later.laps, credits: Math.min(MAX_COINS, earlier.credits + later.credits) }
 }
 
 /**
@@ -279,7 +280,7 @@ export class GameSession {
     if (mode === 'away' && this.away) {
       this.away.awayMs += ms
       this.away.laps += result.laps
-      this.away.credits += result.credits
+      this.away.credits = Math.min(MAX_COINS, this.away.credits + result.credits)
     }
     this.publish(mode === 'foreground' && result.laps > 0 ? { payout: { credits: result.credits, serial: ++this.serial } } : {})
   }

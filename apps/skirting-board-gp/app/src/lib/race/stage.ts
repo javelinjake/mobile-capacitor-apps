@@ -336,8 +336,9 @@ export class RaceStage {
       this.lose()
       return
     }
-    // Keep drawing while something is moving, even on the `still` tier.
-    if (this.race || this.reveal || this.punch > 0 || this.dropped.size > 0)
+    // Keep drawing while something is moving, even on the `still` tier. The other tiers draw a race by themselves, and
+    // asking for every frame of it would undo the limit a slow phone was stepped down to.
+    if ((this.race && this.loop.tier() === 'still') || this.reveal || this.punch > 0 || this.dropped.size > 0)
       this.loop.invalidate()
   }
 

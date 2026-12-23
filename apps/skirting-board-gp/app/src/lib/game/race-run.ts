@@ -89,10 +89,12 @@ export class RaceRun {
     this.timer = setInterval(() => this.tick(), TICK_MS)
   }
 
-  /** Stops the clock: the app is in the background. */
+  /** Stops the clock: the app is in the background. Past the flag the race is run, so it is settled before the app goes. */
   pause() {
     if (this.since === null)
       return
+    if (!this.over && this.finished())
+      return this.finish()
     this.base = this.time()
     this.since = null
     this.stop()
@@ -111,8 +113,10 @@ export class RaceRun {
     this.finish()
   }
 
-  /** Walks away: no result, and nothing lost. */
+  /** Walks away: no result, and nothing lost. Past the flag there is a result already, and it stands. */
   leave() {
+    if (!this.over && this.finished())
+      return this.finish()
     this.over = true
     this.stop()
   }

@@ -76,6 +76,20 @@ describe('a race as it is watched', () => {
     expect(left.finished).toEqual([])
   })
 
+  it('keeps a result won before leaving, or before the app goes away: past the flag the race is run', () => {
+    for (const walkAway of ['leave', 'pause'] as const) {
+      const { run, finished } = started()
+      pass(2250)
+      pass(run.run.ms - 100)
+      expect(finished).toEqual([])
+      pass(200)
+      run[walkAway]()
+      expect(finished, walkAway).toEqual([0])
+      pass(60_000)
+      expect(finished).toHaveLength(1)
+    }
+  })
+
   it('shows the places at the flag that the result will give, for every race and its best and worst plan', () => {
     for (const race of CAREER.races) {
       const ranked = rankPlans(CAREER, race)

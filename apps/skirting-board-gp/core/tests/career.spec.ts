@@ -149,6 +149,19 @@ describe('results', () => {
   })
 })
 
+describe('a tow in the front hall', () => {
+  it('blames the time lost getting past on getting past, not on the road it happened on', () => {
+    const race = CAREER.races.find(each => each.id === 'hall-1')!
+    const { passMs } = CAREER.options.hall.find(option => option.id === 'tow')!.effect
+    const towed = runRace(CAREER, race, { setup: 'control', option: 'tow' })
+    expect(towed.by.pass).toBeCloseTo(passMs!, 6)
+    expect(runRace(CAREER, race, { setup: 'control', option: 'lead' }).by.pass).toBeUndefined()
+    const total = Object.values(towed.by).reduce((sum, ms) => sum + ms, 0)
+    expect(total).toBeCloseTo(towed.ms, 6)
+    expect(towed.sectors.reduce((sum, ms) => sum + ms, 0) + (towed.by.swap ?? 0)).toBeCloseTo(towed.ms, 6)
+  })
+})
+
 describe('medals', () => {
   const ready = state({ level: levels(110) })
 

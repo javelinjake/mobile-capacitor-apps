@@ -81,6 +81,8 @@ describe('skipping to a room, for playtests', () => {
       const save = newSave(BALANCE, 1)
       const economy: EconomyState = atRoom(save.economy, BALANCE, CAREER, room)
       expect(decodeSave({ ...save, economy }, BALANCE).ok, room).toBe(true)
+      const charged = { ...save.economy, turbo: { ...save.economy.turbo, charge: BALANCE.turbo.taps - 1 } }
+      expect(decodeSave({ ...save, economy: atRoom(charged, BALANCE, CAREER, room) }, BALANCE).ok, `${room}, turbo nearly full`).toBe(true)
       expect(teamLevel(economy), room).toBe(CAREER.races.find(race => race.id === `${room}-1`)!.level)
     }
   })

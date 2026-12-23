@@ -60,11 +60,9 @@ export function useRaceDay(active: boolean) {
   }, [run, active])
 
   const leave = useCallback(() => {
-    setRun((current) => {
-      current?.leave()
-      return null
-    })
-  }, [])
+    run?.leave()
+    setRun(null)
+  }, [run])
   const dismiss = useCallback(() => setResult(null), [])
 
   const scene: RaceScene | null = useMemo(() => run && { layout: run.race.layout, patches: patchesOf(run.race), laps: run.race.laps, cars: now => run.cars(now) }, [run])

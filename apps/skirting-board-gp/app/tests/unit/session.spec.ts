@@ -1,5 +1,5 @@
 import type { SnapshotStorage } from '@ld/offline'
-import { DEFAULT_BALANCE as BALANCE, DEFAULT_CAREER, ROOM_IDS } from '@ld/skirting-board-gp-core'
+import { DEFAULT_BALANCE as BALANCE, DEFAULT_CAREER, lapsForBlueprint, MAX_COINS, ROOM_IDS } from '@ld/skirting-board-gp-core'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { atRoom } from '@/lib/game/playtest'
 import { GameSession } from '@/lib/game/session'
@@ -219,6 +219,25 @@ describe('game session', () => {
     time.wall += 90 * HOUR
     await session.resume()
     expect(session.getView().save.pendingSummary!.awayMs).toBe(48 * HOUR)
+  })
+
+  it('can still read a save with several long times away unread, however rich the team', async () => {
+    const { session, storage, time } = await booted()
+    session.replace((now) => {
+      const cup = atRoom(now, BALANCE, DEFAULT_CAREER, 'cup')
+      const level = Object.fromEntries(Object.entries(BALANCE.upgrades).map(([id, { cap }]) => [id, id === 'car' ? cup.level.car : cap])) as typeof cup.level
+      return { ...cup, level, laps: lapsForBlueprint(BALANCE, 400), blueprints: 400, moves: 1, medals: { ...cup.medals, 'cup-1': 3 } }
+    })
+    for (let visit = 0; visit < 4; visit++) {
+      await session.pause()
+      time.wall += 48 * HOUR
+      await session.resume()
+    }
+    expect(session.getView().save.pendingSummary!.credits).toBe(MAX_COINS)
+    await session.pause()
+    const again = await booted(storage, time.wall)
+    expect(again.session.getView()).toMatchObject({ status: 'ready', fellBack: false })
+    expect(again.economy().moves).toBe(1)
   })
 
   it('lets the crew buy parts only when told to, and never for more than their share', async () => {

@@ -1,5 +1,5 @@
 import type { Balance, CareerConfig, EconomyState, RaceId, RoomId } from '@ld/skirting-board-gp-core'
-import { raceById, ROOM_IDS, roomOf, UPGRADE_IDS } from '@ld/skirting-board-gp-core'
+import { raceById, ROOM_IDS, roomOf, rulesFor, UPGRADE_IDS } from '@ld/skirting-board-gp-core'
 
 /**
  * Playtest builds and tests only: the game as it would be on arriving in `room`, with a bronze in every first race so
@@ -19,7 +19,7 @@ export function atRoom(economy: EconomyState, balance: Balance, career: CareerCo
       level[id]++
   }
   const won = ROOM_IDS.slice(0, ROOM_IDS.indexOf(room)).map(each => [`${each}-1` as RaceId, 1 as const])
-  return {
+  const arrived: EconomyState = {
     ...economy,
     track,
     level,
@@ -28,4 +28,7 @@ export function atRoom(economy: EconomyState, balance: Balance, career: CareerCo
     phase: Array.from({ length: cars }, (_, slot) => economy.phase[slot] ?? Math.floor(slot / cars * balance.lapWork)),
     medals: { ...Object.fromEntries(won), ...economy.medals },
   }
+  // A perk can make the turbo bar shorter than what is already in it.
+  const { taps } = rulesFor(arrived, balance).turbo
+  return { ...arrived, turbo: { ...arrived.turbo, charge: Math.min(arrived.turbo.charge, taps - 1) } }
 }
