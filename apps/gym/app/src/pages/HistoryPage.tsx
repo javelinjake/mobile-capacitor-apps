@@ -1,19 +1,18 @@
 import { AppBar, ScreenContent, ScreenFooter } from '@ld/mobile-ui'
 import { ConfirmDialog } from '@ld/ui'
 import { useState } from 'react'
-import { Link, Navigate, useNavigate, useParams } from 'react-router'
+import { Link, Navigate, useLocation, useNavigate, useParams } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
 import { SaveError } from '@/features/workout/SaveError'
+import { SessionRecords } from '@/features/workout/SessionRecords'
 import { SessionTotals } from '@/features/workout/SessionTotals'
 import { SetRows } from '@/features/workout/SetRows'
+import { dateLabel, timeLabel } from '@/lib/dates'
 import { groupLabel } from '@/lib/workout/groups'
 import { previousLoadChange, sessionTotals } from '@/lib/workout/library'
 import { setCount } from '@/lib/workout/model'
 import { displaySet } from '@/lib/workout/set-values'
 
-function dateLabel(time: number) {
-  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(time)
-}
 export function HistoryPage() {
   const { library } = useWorkout()
   const navigate = useNavigate()
@@ -35,6 +34,7 @@ export function HistoryPage() {
             {exercises.map(e => <option key={e.id} value={e.id}>{e.name}</option>)}
           </select>
         </label>
+        {exercise && <Link className="btn btn-outline mb-5 w-full bg-base-100" to={`/progress/${exercise}`} state={{ from: '/history' }}>Chart and records →</Link>}
         <section className="drawing-frame border border-base-300 bg-base-100">
           <div className="title-strip measure">{exercise ? 'Exercise progress' : 'Sessions'}</div>
           {[...library.history].reverse().filter(w => !exercise || w.moves.some(m => m.exercise.id === exercise)).map(w => (
@@ -56,6 +56,7 @@ export function HistoryDetailPage() {
   const { library, commit, saving, stale } = useWorkout()
   const workout = library.history.find(w => w.id === id)
   const navigate = useNavigate()
+  const from = (useLocation().state as { from?: string } | null)?.from
   const [note, setNote] = useState(workout?.note ?? '')
   const [name, setName] = useState('')
   const [remove, setRemove] = useState(false)
@@ -66,21 +67,16 @@ export function HistoryDetailPage() {
   const minutes = Math.round(((workout.endedAt ?? workout.startedAt) - workout.startedAt) / 60000)
   return (
     <>
-      <AppBar title={dateLabel(workout.startedAt)} onHome={() => navigate('/')} onBack={() => navigate('/history')} />
+      <AppBar title={dateLabel(workout.startedAt)} onHome={() => navigate('/')} onBack={() => navigate(from ?? '/history')} />
       <ScreenContent>
         <h1 className="headline">
           Workout done.
           {' '}
           <span>
-            {setCount(workout)}
-            {' '}
-            sets in
-            {' '}
-            {minutes}
-            {' '}
-            min.
+            {`${setCount(workout)} ${setCount(workout) === 1 ? 'set' : 'sets'} in ${minutes} min.`}
           </span>
         </h1>
+        <SessionRecords workout={workout} />
         <section className="drawing-frame border border-base-300 bg-base-100">
           <div className="title-strip measure">
             <span>Session</span>
@@ -92,13 +88,13 @@ export function HistoryDetailPage() {
             </div>
             <div className="ruler" />
             <div className="measure flex justify-between mt-2">
-              <span>{new Intl.DateTimeFormat('en-GB', { timeStyle: 'short' }).format(workout.startedAt)}</span>
+              <span>{timeLabel(workout.startedAt)}</span>
               <span>
                 {minutes}
                 {' '}
                 min
               </span>
-              <span>{new Intl.DateTimeFormat('en-GB', { timeStyle: 'short' }).format(workout.endedAt!)}</span>
+              <span>{timeLabel(workout.endedAt!)}</span>
             </div>
           </div>
           {workout.moves.map(m => (

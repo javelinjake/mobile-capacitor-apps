@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
 import { SaveError } from '@/features/workout/SaveError'
+import { SessionRecords } from '@/features/workout/SessionRecords'
 import { SessionTotals } from '@/features/workout/SessionTotals'
 import { SetRows } from '@/features/workout/SetRows'
 import { groupLabel } from '@/lib/workout/groups'
@@ -15,6 +16,7 @@ export function FinishPage() {
   const [confirm, setConfirm] = useState(false)
   if (!workout || !setCount(workout))
     return <Navigate to="/" replace />
+  const sets = setCount(workout)
   return (
     <>
       <AppBar title="Finish workout" onHome={() => navigate('/')} onBack={() => navigate('/workout')} />
@@ -23,11 +25,10 @@ export function FinishPage() {
           All done?
           {' '}
           <span>
-            {setCount(workout)}
-            {' '}
-            sets logged.
+            {`${sets} ${sets === 1 ? 'set' : 'sets'} logged.`}
           </span>
         </h1>
+        <SessionRecords workout={workout} />
         <section className="drawing-frame border border-base-300 bg-base-100">
           <div className="title-strip measure">Session · As built</div>
           {workout.moves.map(move => (

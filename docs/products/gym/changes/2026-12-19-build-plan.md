@@ -158,7 +158,7 @@ Asked for on 23 December 2026: build the app out in full before the evidence abo
 | --- | --- |
 | 5 · [Every kind of exercise](../archive/2026-12-23-every-kind-of-exercise.md) | Implemented |
 | 6 · [Supersets](../archive/2026-12-23-supersets.md) | Implemented |
-| 7 · Progress and records | To do |
+| 7 · [Progress and records](../archive/2026-12-23-progress-and-records.md) | Implemented |
 | 8 · Exercise guide | To do |
 | 9 · Rest alerts and reminders with the phone locked | To do |
 | 10 · Warm-ups and finishing a programme | To do |

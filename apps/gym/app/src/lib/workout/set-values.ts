@@ -65,6 +65,13 @@ export function timeText(total: number) {
   return [hours && `${hours} h`, minutes && `${minutes} min`, (seconds || !total) && `${seconds} s`].filter(Boolean).join(' ')
 }
 
+/** A running clock or a chart's scale: "0:45", "12:30", "1:05:00". */
+export function clockText(total: number) {
+  const seconds = String(total % 60).padStart(2, '0')
+  const minutes = Math.floor(total / 60)
+  return minutes < 60 ? `${minutes}:${seconds}` : `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}:${seconds}`
+}
+
 export function amountText(amount: number, exercise: Pick<ExerciseRef, 'measure'>) {
   return isTimed(exercise) ? timeText(amount) : `${amount} ${amount === 1 ? 'rep' : 'reps'}`
 }

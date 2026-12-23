@@ -12,17 +12,19 @@ import { blockOf } from '@/lib/workout/groups'
 import { lastActual } from '@/lib/workout/library'
 import { isLoaded } from '@/lib/workout/measures'
 import { activeMove, nextSetNumber, reached, setCount } from '@/lib/workout/model'
+import { brokenRecords } from '@/lib/workout/records'
 import { nextUp } from '@/lib/workout/rounds'
 
 /** Between sets: what just happened, and what the button below does next. */
-function heading(workout: Workout, move: ExerciseOccurrence): [string, string] {
+function heading(workout: Workout, move: ExerciseOccurrence, record: boolean): [string, string] {
   const up = nextUp(workout)
   const block = blockOf(workout.moves, move)
+  const breather = record ? 'A new record.' : 'Take a breather.'
   const count = move.sets.length + move.skipped
   if (up?.kind === 'move' && block.includes(up.move))
-    return [move.done ? `${move.exercise.name} done.` : move.lastSkipped ? `Set ${count} skipped.` : `Round ${count} done.`, move.lastSkipped || move.done ? `${up.move.exercise.name} is next.` : 'Take a breather.']
+    return [move.done ? `${move.exercise.name} done.` : move.lastSkipped ? `Set ${count} skipped.` : `Round ${count} done.`, move.lastSkipped || move.done ? `${up.move.exercise.name} is next.` : breather]
   if (up?.kind === 'set')
-    return [`Set ${count} ${move.lastSkipped ? 'skipped' : 'logged'}.`, move.lastSkipped ? `Set ${count + 1} is next.` : 'Take a breather.']
+    return [`Set ${count} ${move.lastSkipped ? 'skipped' : 'logged'}.`, move.lastSkipped ? `Set ${count + 1} is next.` : breather]
   return [`${block.length > 1 ? 'Superset' : move.exercise.name} done.`, up ? `${up.move.exercise.name} is next.` : 'Ready for another move?']
 }
 
@@ -42,10 +44,12 @@ export function WorkoutPage() {
   const initial = suggestion?.values ?? (move.sets.length ? move.sets.at(-1)?.actual : target ?? last)
   const block = blockOf(workout.moves, move)
   const up = nextUp(workout)
+  // The set just logged, or the last one of each move in a superset's round.
+  const record = block.some(m => brokenRecords(library.history, workout, m.exercise).some(r => r.setId === m.sets.at(-1)?.id))
   const over = reached(move) || move.done
   const sets = setCount(workout)
   const busy = saving || stale
-  const [title, then] = heading(workout, move)
+  const [title, then] = heading(workout, move, record)
   const action = !up ? sets ? 'Finish workout' : 'Add next exercise' : up.kind === 'set' ? 'Next set' : `${block.includes(up.move) ? 'Next:' : 'Start'} ${up.move.exercise.name}`
   return (
     <>

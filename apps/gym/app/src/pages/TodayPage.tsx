@@ -73,9 +73,10 @@ export function TodayPage() {
           {startNext && <Link className="btn btn-outline bg-base-100" to="/exercises">Start empty workout</Link>}
           <div className="grid grid-cols-2 gap-3">
             <Link className="btn btn-outline bg-base-100" to="/programmes">Programmes</Link>
-            <Link className="btn btn-outline bg-base-100" to="/history">{`History (${library.history.length})`}</Link>
             <Link className="btn btn-outline bg-base-100" to="/library">Library</Link>
             <Link className="btn btn-outline bg-base-100" to="/finder">Find a workout</Link>
+            <Link className="btn btn-outline bg-base-100" to="/progress">Progress</Link>
+            <Link className="btn btn-outline bg-base-100" to="/history">{`History (${library.history.length})`}</Link>
           </div>
           {!workout && library.saved.length > 0 && (
             <section className="drawing-frame border border-base-300 bg-base-100">

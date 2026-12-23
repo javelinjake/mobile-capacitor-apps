@@ -20,7 +20,7 @@ export function LoggedMove({ workout, move }: { workout: Workout, move: Exercise
       {change !== null && (
         <div className="p-4 border-t border-dashed flex items-center justify-between">
           <span className="measure">Against last time · peak load</span>
-          <strong>{change === 0 ? 'Same load' : `${change > 0 ? 'Up' : 'Down'} ${Math.abs(change)} kg`}</strong>
+          <strong className="text-right">{change === 0 ? 'Same load' : `${change > 0 ? 'Up' : 'Down'} ${Math.abs(change)} kg`}</strong>
         </div>
       )}
     </section>

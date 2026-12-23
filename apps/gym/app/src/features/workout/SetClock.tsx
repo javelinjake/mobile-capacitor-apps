@@ -3,14 +3,8 @@ import type { ExerciseRef } from '@/lib/workout/measures'
 import type { SetTimer } from '@/lib/workout/model'
 import { useServerNow } from '@ld/react-utils'
 import { useDeadlineBuzz } from '@/features/workout/use-deadline-buzz'
-import { timeText } from '@/lib/workout/set-values'
+import { clockText, timeText } from '@/lib/workout/set-values'
 import { leadIn, readTimer } from '@/lib/workout/timer'
-
-function clockText(total: number) {
-  const seconds = String(total % 60).padStart(2, '0')
-  const minutes = Math.floor(total / 60)
-  return minutes < 60 ? `${minutes}:${seconds}` : `${Math.floor(minutes / 60)}:${String(minutes % 60).padStart(2, '0')}:${seconds}`
-}
 
 /** The same height and one line of words whether it runs or not, so the fields under it never move. */
 function ClockFace({ value, label, share, action }: { value: string, label: string, share: number, action?: ReactNode }) {

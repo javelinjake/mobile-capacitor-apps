@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from 'react-router'
 import { EditSetPage } from '@/pages/EditSetPage'
 import { ExercisePickerPage } from '@/pages/ExercisePickerPage'
+import { ExerciseProgressPage } from '@/pages/ExerciseProgressPage'
 import { FinderPage } from '@/pages/FinderPage'
 import { FinishPage } from '@/pages/FinishPage'
 import { HistoryDetailPage, HistoryPage } from '@/pages/HistoryPage'
@@ -10,6 +11,7 @@ import { PlanPage } from '@/pages/PlanPage'
 import { PreviewPage } from '@/pages/PreviewPage'
 import { ProgrammePage } from '@/pages/ProgrammePage'
 import { ProgrammesPage } from '@/pages/ProgrammesPage'
+import { ProgressPage } from '@/pages/ProgressPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { TodayPage } from '@/pages/TodayPage'
 import { WorkoutPage } from '@/pages/WorkoutPage'
@@ -29,6 +31,8 @@ export const router = createBrowserRouter([
       { path: '/history/:id', Component: HistoryDetailPage },
       { path: '/history/:id/sets/:setId', Component: EditSetPage },
       { path: '/history/:id/add/:moveId', Component: EditSetPage },
+      { path: '/progress', Component: ProgressPage },
+      { path: '/progress/:exerciseId', Component: ExerciseProgressPage },
       { path: '/programmes', Component: ProgrammesPage },
       { path: '/programmes/:id', Component: ProgrammePage },
       { path: '/library', Component: LibraryPage },
