@@ -32,7 +32,7 @@ describe('the club screen, a step at a time', () => {
     expect(shown(state => state, T0 + DAY)).toEqual(Object.keys(HUB_STEP))
     expect(shown(state => ({ ...state, quests: { claimed: [], skipped: true } }))).toEqual(Object.keys(HUB_STEP))
   })
-  it('leads a new club\'s first day with the guided step and the card it is about, and returning clubs with Ready now', () => {
+  it('leads a new club\'s first day with the guided step and the card it is about, and returning clubs with Collect', () => {
     const lead = (patch: (state: State) => State, now = T0) => firstVisit({ now, club: { state: patch({ ...founded.state, cups: { ...founded.state.cups, firstDay: today } }) }, cards: founded.cards } as never, config)
     const at = (claimed: string[]) => (state: State) => ({ ...state, quests: { claimed, skipped: false } })
     expect(lead(at(['open-pack', 'sign']))).toEqual({ focus: 'match' })

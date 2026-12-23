@@ -26,19 +26,24 @@ function PretendAd() {
   )
 }
 
+/** Whether an ad reward is on offer now, with a way to take it (an ad, or the League Pass), and how many are left today. */
+export function useAdOffer(game: GameResponse, reward: AdReward) {
+  const config = useGameConfig()
+  const now = useServerNow(game)
+  const offer = adOffers(game.club.state, config, now)[reward]
+  const pass = game.club.state.idle.hasPass && passSkipsAd(reward)
+  return { shown: offer.open && (pass || adMode() !== 'unavailable'), left: offer.left, pass }
+}
+
 /**
  * One opt-in ad reward: a button the player chooses to press, never an ad on its own. It shows only while the reward
  * is on offer (and there is a way to watch, or the League Pass), with how many are left today. A League Pass holder
  * gets it with no ad, except a pack, which is random and so always needs the ad (`passSkipsAd`). `onDone` runs once the
- * reward is paid.
+ * reward is paid. `compact` keeps it to two short lines, for a narrow place.
  */
-export function AdRewardButton({ game, reward, label, onDone, className = '' }: { game: GameResponse, reward: AdReward, label: string, onDone?: () => void, className?: string }) {
-  const config = useGameConfig()
+export function AdRewardButton({ game, reward, label, onDone, compact = false, className = '' }: { game: GameResponse, reward: AdReward, label: string, onDone?: () => void, compact?: boolean, className?: string }) {
   const toast = useToast()
-  const now = useServerNow(game)
-  const offer = adOffers(game.club.state, config, now)[reward]
-  const pass = game.club.state.idle.hasPass && passSkipsAd(reward)
-  const shown = offer.open && (pass || adMode() !== 'unavailable')
+  const { shown, left, pass } = useAdOffer(game, reward)
   const { run, busy, pretending, stage } = useAdReward(game, reward)
   useEffect(() => {
     if (shown)
@@ -60,13 +65,13 @@ export function AdRewardButton({ game, reward, label, onDone, className = '' }: 
 
   return (
     <>
-      <button type="button" data-sound="none" className={`btn btn-outline btn-accent h-auto min-h-11 py-2 leading-snug ${className}`} disabled={busy} onClick={press}>
+      <button type="button" data-sound="none" className={`btn btn-outline btn-accent ${compact ? '' : 'h-auto min-h-11 py-2'} leading-snug ${className}`} disabled={busy} onClick={press}>
         <span className="flex flex-col items-center">
-          <span>{pass ? `${label} · League Pass` : `▶ ${label} · watch an ad`}</span>
+          <span>{compact ? `${pass ? '' : '▶ '}${label}` : pass ? `${label} · League Pass` : `▶ ${label} · watch an ad`}</span>
           {/* An ad takes a few seconds to fetch after the tap, and the server a few more to pay: say so, so a
               greyed-out button does not look broken. */}
           <span className="text-xs font-normal opacity-80" aria-live="polite">
-            {stage === 'loading' ? 'Finding an ad…' : stage === 'confirming' ? 'Adding your reward…' : offer.left === 0 ? 'The last one today' : `${offer.left} more today after this`}
+            {stage === 'loading' ? 'Finding an ad…' : stage === 'confirming' ? 'Adding your reward…' : compact ? (pass ? 'With your League Pass' : 'Watch an ad') : left === 0 ? 'The last one today' : `${left} more today after this`}
           </span>
         </span>
       </button>

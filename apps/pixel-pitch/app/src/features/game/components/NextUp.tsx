@@ -20,7 +20,7 @@ function Row({ label, children }: { label: string, children: ReactNode }) {
   )
 }
 
-/** A cup's next tie and its countdown. Once a tie can be played it is in "Ready now" instead. */
+/** A cup's next tie and its countdown. Once a tie can be played it is in the To do list instead. */
 function CupRow({ label, tie, now }: { label: string, tie: CupTieState, now: number }) {
   if (tie.ready)
     return null
@@ -29,8 +29,8 @@ function CupRow({ label, tie, now }: { label: string, tie: CupTieState, now: num
 
 /**
  * What is coming, at the foot of the club screen, each with its countdown: the next match, the stadium filling, the
- * next pack, the next cup ties and the next day of the
- * login streak. A reason to come back, and when.
+ * next pack, the next cup ties and the next day of the login streak. A reason to come back, and when. Only what has a
+ * countdown: a full shelf or a full stadium is something to do, and is in the To do list or on the Collect button.
  */
 export function NextUp({ game }: { game: GameResponse }) {
   const config = useGameConfig()
@@ -52,8 +52,8 @@ export function NextUp({ game }: { game: GameResponse }) {
       <span className="pp-label">Coming up</span>
       <ul className="flex flex-col bg-base-100 py-1 shadow-[inset_0_0_0_2px_var(--color-slate)] [&>li+li]:border-t-2 [&>li+li]:border-slate">
         <Row label={`Next match v ${rival.name}`}><Countdown to={state.league.nextKickoffAt} now={now} /></Row>
-        <Row label="Stadium full">{now >= stadiumFullAt ? 'Now' : <Countdown to={stadiumFullAt} now={now} />}</Row>
-        <Row label={shelfFull ? 'Pack shelf' : 'Next pack'}>{shelfFull ? 'Full' : <Countdown to={nextPackAt} now={now} />}</Row>
+        {now < stadiumFullAt ? <Row label="Stadium full"><Countdown to={stadiumFullAt} now={now} /></Row> : null}
+        {shelfFull ? null : <Row label="Next pack"><Countdown to={nextPackAt} now={now} /></Row>}
         {cups?.level ? <CupRow label="cup tie" tie={cups.level} now={now} /> : null}
         {cups?.allComers ? <CupRow label="All-Comers tie" tie={cups.allComers} now={now} /> : null}
         {streakDone ? <Row label={`Streak day ${(state.calendar.streak % 7) + 1}`}><Countdown to={tomorrow} now={now} /></Row> : null}

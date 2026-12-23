@@ -26,7 +26,7 @@ export type FirstVisit = { focus: 'match' | 'streak' | 'stadium' | null } | null
  * Whether the club screen leads with the step to do now, and which card that step is about (the match for a league
  * match step, the streak for the daily reward, the stadium for a stand), to put straight under the quest card so its
  * one action is on the first screen. Null for a returning club (from the second day), past the guided steps, or for a
- * club that skipped the chain: those get the usual order, Ready now first.
+ * club that skipped the chain: those get the usual order, Collect first.
  */
 export function firstVisit(game: GameResponse, config: GameConfig): FirstVisit {
   const { state } = game.club

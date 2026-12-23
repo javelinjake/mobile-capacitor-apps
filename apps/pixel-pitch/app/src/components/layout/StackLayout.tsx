@@ -16,7 +16,7 @@ export function StackLayout() {
   const end = use(StackHeaderEnd)
 
   return (
-    <MobileShell column footer={<OfflineBanner offline={offline && !isPlaytestBuild} pendingCount={0} />}>
+    <MobileShell column keepPlace footer={<OfflineBanner offline={offline && !isPlaytestBuild} pendingCount={0} />}>
       <ScreenHeader
         title={title}
         onBack={() => (backTo ? navigate(backTo, { replace: true }) : navigate(-1))}

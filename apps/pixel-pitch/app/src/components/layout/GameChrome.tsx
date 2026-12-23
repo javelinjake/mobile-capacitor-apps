@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { TAB_LINK_STATE } from '@ld/mobile-ui'
 import { Link, NavLink } from 'react-router'
 
 /** A 10×10 pixel icon drawn in the text colour, so it follows the active and muted states. */
@@ -27,24 +28,20 @@ export type IconName = keyof typeof ICONS
 
 const COUNT_CLASS = 'min-w-5 bg-error px-1 text-center text-xs font-bold leading-5 text-error-content'
 
-/** A red count on an icon: things waiting there. Nothing for 0. */
-function Badge({ count, labelled = false }: { count: number, labelled?: boolean }) {
-  if (count <= 0)
-    return null
+/** A red dot on an icon: something to take there, or a go that is lost if it is not played today. */
+function Dot({ labelled = false }: { labelled?: boolean }) {
   return (
     <span
-      className={`absolute -right-1 -top-1 ${COUNT_CLASS}`}
+      className="absolute -top-1 -right-1.5 h-2.5 w-2.5 bg-error"
       style={{ boxShadow: '0 0 0 2px var(--color-chrome)' }}
-      {...(labelled ? { 'aria-label': `${count} waiting` } : { 'aria-hidden': true })}
-    >
-      {count > 9 ? '9+' : count}
-    </span>
+      {...(labelled ? { 'role': 'img', 'aria-label': 'something waiting' } : { 'aria-hidden': true })}
+    />
   )
 }
 
 /**
- * The same red count, in a line of text: beside a link, it says that something behind it is waiting, so the count on
- * the header button above it has an answer on this screen too. Nothing for 0.
+ * A red count in a line of text: beside a link, it says how much behind it is waiting, so the dot on the header button
+ * above it has an answer on this screen too. Nothing for 0.
  */
 export function WaitingCount({ count, label }: { count: number, label: string }) {
   if (count <= 0)
@@ -56,17 +53,17 @@ const HEADER_BUTTON = 'relative flex h-11 w-11 shrink-0 items-center justify-cen
 const HEADER_BEVEL = { boxShadow: 'inset -3px -3px 0 var(--color-base-200), inset 3px 3px 0 var(--color-slate-light)' }
 
 /** A square bevelled button in the header, for Goals and Settings. */
-export function HeaderButton({ to, label, icon, count = 0 }: { to: string, label: string, icon: IconName, count?: number }) {
+export function HeaderButton({ to, label, icon, waiting = false }: { to: string, label: string, icon: IconName, waiting?: boolean }) {
   return (
     <Link
       to={to}
       data-hint={`header-${icon}`}
-      aria-label={count > 0 ? `${label}, ${count} waiting` : label}
+      aria-label={waiting ? `${label}, something waiting` : label}
       className={HEADER_BUTTON}
       style={HEADER_BEVEL}
     >
       <PixelIcon d={ICONS[icon].d} viewBox={ICONS[icon].viewBox} size={20} />
-      <Badge count={count} />
+      {waiting ? <Dot /> : null}
     </Link>
   )
 }
@@ -124,8 +121,8 @@ export interface IconTab {
   to: string
   label: string
   icon: IconName
-  /** Things waiting on that tab. */
-  badge?: number
+  /** Something to take on that tab, or a go lost if it is not played today. */
+  waiting?: boolean
   /** The tab a new player's next step is on: outlined and pulsing until they go there. */
   guided?: boolean
 }
@@ -138,13 +135,14 @@ export function IconTabBar({ items }: { items: IconTab[] }) {
         <NavLink
           key={item.to}
           to={item.to}
+          state={TAB_LINK_STATE}
           data-tap
           data-hint={`nav:${item.to}`}
           className={({ isActive }) => `flex min-h-16 flex-1 flex-col items-center justify-center gap-1 text-sm font-semibold ${isActive ? 'bg-raised text-primary shadow-[inset_0_4px_0_var(--color-primary)]' : item.guided ? 'text-primary' : 'text-muted'}`}
         >
           <span className="relative">
             <PixelIcon d={ICONS[item.icon].d} viewBox={ICONS[item.icon].viewBox} />
-            <Badge count={item.badge ?? 0} labelled />
+            {item.waiting ? <Dot labelled /> : null}
           </span>
           <span>
             {item.label}

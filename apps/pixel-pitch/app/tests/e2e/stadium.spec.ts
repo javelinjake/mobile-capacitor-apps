@@ -5,15 +5,18 @@ test.describe('Stadium, warm-up and arcade @game', () => {
     await foundClub(page)
     await advanceClock(page, 3 * HOUR + 60_000)
     await page.goto('/club')
+    // One button takes the stadium's coins and the arcade tray's tokens, on the first screen without a scroll.
     const away = page.getByRole('region', { name: 'While you were away' })
-    await expect(away.getByText(/^Stadium · 60 coins an hour/)).toBeVisible()
-    // Both stores say how full they are and when they stop; one button takes both.
-    await expect(away.getByText(/^18\d of 480 coins · full at/)).toBeVisible()
-    await expect(away.getByText(/^7\d of 192 tokens · full at/)).toBeVisible()
     const collect = away.getByRole('button', { name: /^Collect 18\d coins and 7\d tokens$/ })
-    await expect(collect).toBeEnabled()
+    await expect(collect).toBeInViewport()
     await collect.click()
-    await expect(away.getByRole('button', { name: 'Nothing to collect yet' })).toBeDisabled()
+    // The card stays where it is, so nothing under it moves.
+    await expect(away.getByRole('button', { name: /^(Nothing to collect yet|▶ Double it)/ })).toBeVisible()
+    // Next time there is no news: a slim row, with how full the stadium is.
+    await page.reload()
+    const row = page.getByRole('region', { name: 'Collect' })
+    await expect(row.getByRole('progressbar', { name: 'Stadium: how full' })).toBeVisible()
+    await expect(row.getByText(/^Full in \dh \d{2}m$/)).toBeVisible()
     await page.goto('/arcade')
     await expect(page.getByRole('region', { name: 'Token tray' }).getByText(/^You have 7\d\./)).toBeVisible()
   })
@@ -22,7 +25,7 @@ test.describe('Stadium, warm-up and arcade @game', () => {
     await foundClub(page)
     await advanceClock(page, 4 * 24 * HOUR)
     await page.goto('/club')
-    await page.getByRole('link', { name: 'Your stadium: build the stands' }).click()
+    await page.getByRole('navigation', { name: 'More to do' }).getByRole('link', { name: /^Stadium/ }).click()
     await expect(page).toHaveURL(/\/stadium$/)
     const stands = page.getByRole('region', { name: 'Stands' })
     const north = stands.getByRole('button', { name: /^Build the North Stand to level 1 for 500 coins$/ })
@@ -82,6 +85,7 @@ test.describe('Stadium, warm-up and arcade @game', () => {
     // Half an hour later the server has finished it, and the club news says so.
     await advanceClock(page, 31 * 60_000)
     await page.goto('/club')
+    await page.getByRole('button', { name: /^See all/ }).click()
     await expect(page.getByRole('region', { name: 'Club news' }).getByRole('group', { name: 'Built' })).toContainText('Physio Room level 2')
     await page.goto('/stadium?tab=grounds')
     await expect(page.getByRole('status', { name: 'Build under way' })).toHaveCount(0)
@@ -119,7 +123,7 @@ test.describe('Stadium, warm-up and arcade @game', () => {
     await office.getByRole('button', { name: /^Build the Manager's Office to level 1 for 8,000 coins$/ }).click()
     await expect(page.getByText('Manager\'s Office level 1 built')).toBeVisible()
     await page.goto('/club')
-    await expect(page.getByRole('region', { name: 'Next match' }).getByText('Your assistant warms the side up: +2% attack unless your own warm-up is better.')).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Next match' }).getByText('Your assistant warms the side up: +2% attack.')).toBeVisible()
   })
 
   test('the Youth Academy signs one of its intake free, then the next intake is on its way', async ({ page }) => {

@@ -4,8 +4,8 @@ import { energyAt, waitingToClaim } from '@ld/pixel-pitch-core'
 const HOUR = 60 * 60 * 1000
 
 /**
- * How full the stadium or the arcade tray must be before the Club tab shows a count for it. A single coin is not worth
- * a red badge: it comes back a minute after collecting and sends the player looking for nothing.
+ * How full the stadium or the arcade tray must be before the Club tab shows a dot for it. A single coin is not worth
+ * one: it comes back a minute after collecting and sends the player looking for nothing.
  */
 export const BADGE_WHEN_FULL = 0.25
 
@@ -13,7 +13,7 @@ export interface ReadyItem {
   id: 'stadium' | 'tray' | 'calendar' | 'freePack' | 'goals' | 'pass' | 'album' | 'packs' | 'arcade'
   /** Taken on the Club screen (the stadium card, the daily pack and album tiles). */
   club: boolean
-  /** Worth a red count on its tab. */
+  /** Worth a red dot on its tab. */
   badge: boolean
   label: string
   /** The screen that has it. */
@@ -59,6 +59,3 @@ export function readyItems(game: GameResponse, config: GameConfig, catalogue: re
     items.push({ id: 'arcade', club: false, badge: false, label: `Arcade: ${energy} energy to spend`, to: '/arcade' })
   return items
 }
-
-/** The Club tab's count of what its screen has waiting: only things worth the trip, each with a place on that screen. */
-export const clubBadgeCount = (items: readonly ReadyItem[]) => items.filter(item => item.club && item.badge).length

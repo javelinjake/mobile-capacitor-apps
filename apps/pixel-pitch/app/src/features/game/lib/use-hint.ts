@@ -5,7 +5,6 @@ import { useHintSettings } from '@/hooks/use-hint-settings'
 import { useClub, useGameConfig } from '../queries/use-game'
 import { useFollowedHint } from './followed-hint'
 import { currentHint, hintTargets } from './hints'
-import { useServerMinute } from './server-clock'
 
 /**
  * The hint now, and the elements to press for it from this screen, best first. Nothing while hints are off or the
@@ -14,7 +13,6 @@ import { useServerMinute } from './server-clock'
 export function useHint(): { hint: Hint | null, targets: readonly string[] } {
   const { data: game } = useClub()
   const config = useGameConfig()
-  const now = useServerMinute(game)
   const saved = useHintSettings()
   const { pathname } = useLocation()
   const [search] = useSearchParams()
@@ -23,7 +21,7 @@ export function useHint(): { hint: Hint | null, targets: readonly string[] } {
   return useMemo(() => {
     if (!game || saved.off)
       return { hint: null, targets: [] }
-    const hint = currentHint({ game, config, now, tapped, followed })
+    const hint = currentHint({ game, config, tapped, followed })
     return { hint, targets: hint ? hintTargets(hint, pathname, search) : [] }
-  }, [game, config, now, tapped, followed, saved.off, pathname, search])
+  }, [game, config, tapped, followed, saved.off, pathname, search])
 }

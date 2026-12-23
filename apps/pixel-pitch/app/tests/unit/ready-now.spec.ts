@@ -1,10 +1,12 @@
 import { DEFAULT_CONFIG, foundClub, generateCatalogue, syncClub } from '@ld/pixel-pitch-core'
 import { describe, expect, it } from 'vitest'
-import { BADGE_WHEN_FULL, clubBadgeCount, readyItems } from '@/features/game/lib/ready-now'
+import { BADGE_WHEN_FULL, readyItems } from '@/features/game/lib/ready-now'
 
 const config = DEFAULT_CONFIG
 const T0 = Date.UTC(2026, 10, 9, 12)
 const catalogue = generateCatalogue(config, 'pixel-pitch-catalogue')
+/** What the Club tab's dot is for: things its screen takes that are worth the trip. */
+const worthATrip = (items: ReturnType<typeof readyItems>) => items.filter(item => item.club && item.badge).length
 const founded = foundClub({ clubId: 'ready-1', now: T0, config, catalogue, players: id => catalogue.find(player => player.id === id) })
 
 /** The answer the app holds for a club, as it would be `later` after being founded. */
@@ -19,7 +21,7 @@ describe('what is ready now', () => {
     const items = readyItems(game(), config, catalogue)
     expect(items.map(item => item.id)).toEqual(['freePack', 'calendar', 'packs', 'arcade'])
     // The free pack and the login streak's day are both taken on the Club screen.
-    expect(clubBadgeCount(items)).toBe(2)
+    expect(worthATrip(items)).toBe(2)
     expect(items.find(item => item.id === 'arcade')!.label).toBe(`Arcade: ${DEFAULT_CONFIG.cabinets.energy.max} energy to spend`)
   })
 
@@ -33,20 +35,20 @@ describe('what is ready now', () => {
     expect(items.find(item => item.id === 'packs')!.label).toMatch(/^\d+ packs? to open$/)
   })
 
-  it('counts on the Club tab only what the Club screen has, and the stadium and tray only once they are worth the trip', () => {
-    // Everything with a red count on the Club tab is taken on the Club screen (its idle card and its tiles).
+  it('marks the Club tab only for what the Club screen has, and the stadium and tray only once they are worth the trip', () => {
+    // Everything the Club tab is marked for is taken on the Club screen (its Collect button and its To do list).
     const later = readyItems(game(5 * 3_600_000), config, catalogue)
     expect(later.filter(item => item.badge).every(item => item.club)).toBe(true)
-    expect(clubBadgeCount(later)).toBe(4)
+    expect(worthATrip(later)).toBe(4)
 
-    // A few minutes' coins and tokens are listed, but are not worth a red count.
+    // A few minutes' coins and tokens are listed, but are not worth a red dot.
     const quarter = config.stadium.capHours * BADGE_WHEN_FULL * 3_600_000
     const claimedToday = (state: typeof founded.state) => ({ ...state, daily: { ...state.daily, freePackClaimed: true }, calendar: { streak: 1, lastClaimDay: Math.floor(T0 / 86_400_000) } })
     const soon = readyItems(game(quarter - 10 * 60_000, claimedToday), config, catalogue)
     expect(soon.map(item => item.id)).toEqual(expect.arrayContaining(['stadium', 'tray']))
-    expect(clubBadgeCount(soon)).toBe(0)
+    expect(worthATrip(soon)).toBe(0)
     const filled = readyItems(game(quarter + 10 * 60_000, claimedToday), config, catalogue)
-    expect(clubBadgeCount(filled)).toBe(2)
+    expect(worthATrip(filled)).toBe(2)
   })
 
   it('says nothing is ready when everything has been taken and the energy is spent', () => {

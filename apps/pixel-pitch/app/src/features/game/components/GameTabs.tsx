@@ -2,21 +2,22 @@ import type { GameResponse } from '@ld/pixel-pitch-core'
 import type { ReactNode } from 'react'
 import type { Hint } from '../lib/hints'
 import type { IconTab } from '@/components/layout/GameChrome'
-import { canUpgrade, challengePlayed, crewsUnlocked, energyAt, grandTitles, leagueName, promotionGate } from '@ld/pixel-pitch-core'
+import { grandTitles, leagueName, promotionGate } from '@ld/pixel-pitch-core'
+import { useCountUp, useReducedEffects } from '@ld/react-utils'
 import { Link, useLocation } from 'react-router'
 import { HeaderButton, ScreenHeader } from '@/components/layout/GameChrome'
 import { TabsLayout } from '@/components/layout/TabsLayout'
 import { markHintTapped } from '@/hooks/use-hint-settings'
-import { claimable } from '../lib/claimable'
 import { kitOf, nextRival } from '../lib/club'
+import { useCrewJobs } from '../lib/crew-jobs'
 import { useCupTies } from '../lib/cup-ties'
 import { useFollowedHint } from '../lib/followed-hint'
 import { wornLook } from '../lib/looks'
-import { guidedTab, questNow } from '../lib/quests'
-import { clubBadgeCount, readyItems } from '../lib/ready-now'
+import { questNow } from '../lib/quests'
+import { readyItems } from '../lib/ready-now'
 import { useServerMinute, useServerNow } from '../lib/server-clock'
+import { tabDots } from '../lib/tab-dots'
 import { useHint } from '../lib/use-hint'
-import { useCrewStatus, useCrewWaiting } from '../queries/use-crew'
 import { useCatalogue, useClub, useGameConfig } from '../queries/use-game'
 import { Countdown } from './Countdown'
 import { ScreenHelpButton } from './ScreenHelp'
@@ -25,20 +26,25 @@ import { Crest, Icon } from './sprites'
 /** Coins, gems and tokens, always in sight at the top of the club and the shops. Tapping it opens the Shop. */
 function Wallet({ game }: { game: GameResponse }) {
   const { state } = game.club
+  // What was just collected counts up into the balance, so the player sees where it went.
+  const jump = useReducedEffects()
+  const coins = useCountUp(state.coins, { jump })
+  const gems = useCountUp(state.idle.gems, { jump })
+  const tokens = useCountUp(state.tokens, { jump })
   const cells = [
-    { icon: 'icons/currency_coin.png', label: 'Coins', value: state.coins.toLocaleString('en-GB') },
-    { icon: 'icons/currency_gem.png', label: 'Gems', value: String(state.idle.gems) },
-    { icon: 'icons/currency_token.png', label: 'Tokens', value: String(state.tokens) },
+    { icon: 'icons/currency_coin.png', label: 'Coins', value: state.coins, shown: coins },
+    { icon: 'icons/currency_gem.png', label: 'Gems', value: state.idle.gems, shown: gems },
+    { icon: 'icons/currency_token.png', label: 'Tokens', value: state.tokens, shown: tokens },
   ]
   return (
-    <Link to="/shop?from=wallet" className="grid grid-cols-[1fr_1fr_1fr_auto] gap-2" aria-label={`Wallet: ${cells.map(cell => `${cell.value} ${cell.label.toLowerCase()}`).join(', ')}. Open the shop`}>
+    <Link to="/shop?from=wallet" className="grid grid-cols-[1.35fr_1fr_1fr_auto] gap-1.5" aria-label={`Wallet: ${cells.map(cell => `${cell.value.toLocaleString('en-GB')} ${cell.label.toLowerCase()}`).join(', ')}. Open the shop`}>
       {cells.map(cell => (
-        <span key={cell.label} className="flex h-9 items-center gap-1.5 bg-base-200 px-2 shadow-[inset_0_0_0_2px_var(--color-slate)]">
-          <Icon path={cell.icon} label={cell.label} />
-          <span className="font-semibold tabular-nums">{cell.value}</span>
+        <span key={cell.label} className="flex h-11 min-w-0 items-center gap-1.5 bg-base-200 px-1.5 shadow-[inset_0_0_0_2px_var(--color-slate)]">
+          <span className="shrink-0"><Icon path={cell.icon} label={cell.label} /></span>
+          <span className="font-semibold tabular-nums">{cell.shown.toLocaleString('en-GB')}</span>
         </span>
       ))}
-      <span className="flex h-9 items-center bg-primary px-2 font-display text-xs text-primary-content" aria-hidden="true">SHOP</span>
+      <span className="flex h-11 items-center bg-raised px-2 font-display text-xs shadow-[inset_0_0_0_2px_var(--color-slate-light)]" aria-hidden="true">SHOP</span>
     </Link>
   )
 }
@@ -80,30 +86,16 @@ export function GameTabs() {
   // would not move until the next one.
   const now = useServerMinute(game)
 
-  const items = game ? readyItems(game, config, catalogue ?? [], now) : []
-  // A chest from the crew games: asked about only once crews are open and the player is in one.
-  const crews = useCrewStatus()
-  const inCrew = Boolean(game && crewsUnlocked(game.club.state.league.tier, config) && crews.data?.crew)
-  const crewWaiting = useCrewWaiting(inCrew)
-  const waiting = game ? claimable(game, config, catalogue ?? []) : { goals: 0, pass: 0, album: 0 }
   const { state } = game?.club ?? {}
-  // The club tab counts what there is to collect and what there is to play: Big Chances and today's challenge.
-  const toPlay = game && state ? state.chances.length + (challengePlayed(state, now, config) ? 0 : 1) : 0
-  // Players with the spare copies for their next star: merging is free and only ever helps, so it is worth a badge.
-  const merges = game ? game.cards.filter(card => canUpgrade(card, config)).length : 0
-  // Cup ties that can be played now: today's level-cup tie (or its shoot-out) and the All-Comers ties left today.
-  const cupTie = useCupTies(game, now, config)?.ready ?? 0
-  // While the quest chain is on its first (guided) steps, only the tab the step leads to has a badge: one thing to do,
-  // not three. Once the step is done, that is the club screen, where it is claimed.
-  const quest = game ? questNow(game, config) : null
-  const guided = guidedTab(quest)
-  const only = (to: string, count: number) => (guided === null || guided === to ? count : 0)
+  const cups = useCupTies(game, now, config)
+  const crew = useCrewJobs(game, config, now)
+  const dots = game ? tabDots({ game, config, now, items: readyItems(game, config, catalogue ?? [], now), cups, crew, quest: questNow(game, config) }) : null
   const all: IconTab[] = [
-    { to: '/club', label: 'Club', icon: 'club', badge: only('/club', clubBadgeCount(items) + toPlay) },
-    { to: '/packs', label: 'Packs', icon: 'packs', badge: only('/packs', state ? state.idle.shelfPacks + state.starPacks : 0) },
-    { to: '/squad', label: 'Squad', icon: 'squad', badge: only('/squad', merges) },
-    { to: '/arcade', label: 'Arcade', icon: 'arcade', badge: only('/arcade', game && state ? energyAt(state, config, now) : 0) },
-    { to: '/league', label: 'Leagues', icon: 'league', badge: only('/league', (inCrew && crewWaiting.any ? 1 : 0) + cupTie) },
+    { to: '/club', label: 'Club', icon: 'club', waiting: dots?.['/club'] },
+    { to: '/packs', label: 'Packs', icon: 'packs', waiting: dots?.['/packs'] },
+    { to: '/squad', label: 'Squad', icon: 'squad' },
+    { to: '/arcade', label: 'Arcade', icon: 'arcade' },
+    { to: '/league', label: 'Leagues', icon: 'league', waiting: dots?.['/league'] },
   ]
   // The tab the next hint goes through pulses (the hint layer puts its finger on it), and says so to a screen reader.
   const { hint, targets } = useHint()
@@ -115,7 +107,7 @@ export function GameTabs() {
   const end = (
     <>
       {help}
-      <HeaderButton to="/goals" label="Goals and League Pass" icon="goals" count={only('/goals', waiting.goals + waiting.pass)} />
+      <HeaderButton to="/goals" label="Goals and League Pass" icon="goals" waiting={dots?.['/goals']} />
       <HeaderButton to="/settings" label="Settings" icon="settings" />
     </>
   )

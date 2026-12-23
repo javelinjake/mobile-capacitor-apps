@@ -1,14 +1,7 @@
 import { useEffect, useRef } from 'react'
+import { countdownWords } from '../lib/time-words'
 
 const RETRY = 30_000
-
-function format(ms: number) {
-  const total = Math.max(0, Math.ceil(ms / 1000))
-  const hours = Math.floor(total / 3600)
-  const minutes = Math.floor((total % 3600) / 60)
-  const seconds = total % 60
-  return hours > 0 ? `${hours}h ${String(minutes).padStart(2, '0')}m` : `${minutes}:${String(seconds).padStart(2, '0')}`
-}
 
 /**
  * Counts down to a server time. `now` is the server's clock (`useServerNow`), so a phone with a wrong clock still
@@ -30,5 +23,5 @@ export function Countdown({ to, now, onDone }: { to: number, now: number, onDone
     return () => clearInterval(retry)
   }, [done])
 
-  return <span className="tabular-nums">{done ? 'Now' : format(to - now)}</span>
+  return <span className="tabular-nums">{done ? 'Now' : countdownWords(to - now)}</span>
 }

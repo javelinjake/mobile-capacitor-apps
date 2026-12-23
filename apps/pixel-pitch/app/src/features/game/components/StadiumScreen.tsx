@@ -16,6 +16,7 @@ import { BuildButton } from './grounds/BuildButton'
 import { BuildStatus } from './grounds/BuildStatus'
 import { ClubProjects } from './grounds/ClubProjects'
 import { GroundsSection } from './grounds/GroundsSection'
+import { CollectButton } from './home/CollectButton'
 import { PP_BUILD_MS, StadiumPicture } from './StadiumPicture'
 import { SubTabs } from './SubTabs'
 
@@ -92,11 +93,10 @@ export function StadiumScreen({ game }: { game: GameResponse }) {
             <span className="font-bold">{`${amount(rate)} coins an hour`}</span>
             <span className="text-sm text-muted">{`${built} of ${most} levels built`}</span>
           </div>
-          {pile > 0 ? <span className="w-full text-sm text-muted">{`${amount(pile)} coins waiting: building collects them first.`}</span> : null}
+          <CollectButton game={game} wide />
         </section>
 
         <section className="flex flex-col gap-2" aria-label="Stands">
-          <p className="text-sm text-muted">Build the stands in any order. The corners fill in by themselves between two stands.</p>
           {config.stadium.stands.map((stand, index) => {
             const level = state.idle.stands[index] ?? 0
             const next = nextStandLevel(state, index, config)

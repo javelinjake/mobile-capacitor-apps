@@ -5,12 +5,19 @@ test.describe('The login streak @game', () => {
     await foundClub(page)
     await page.goto('/club')
     // A new club's first streak day is claimed right on the Club screen; its free pack is on the Packs tile.
-    const streak = page.getByRole('region', { name: 'Login streak' })
-    await expect(streak.getByRole('button', { name: /^Claim day 1/ })).toBeVisible()
+    const todo = page.getByRole('region', { name: 'To do' })
+    const claim = todo.getByRole('button', { name: 'Claim: Login streak' })
+    await expect(claim).toBeVisible()
     await expect(page.getByRole('navigation', { name: 'More to do' }).getByRole('button', { name: /Daily pack/ })).toBeVisible()
-    await streak.getByRole('button', { name: /^Claim day 1/ }).click()
-    // Claimed, it leaves the Club screen; what comes next is in Coming up.
-    await expect(page.getByRole('region', { name: 'Login streak' })).toHaveCount(0)
+    // The seven days are behind the row.
+    await todo.getByRole('button', { name: /^Login streak/ }).click()
+    const sheet = page.getByRole('dialog', { name: 'Login streak' })
+    await expect(sheet.getByLabel('Day 1, ready')).toBeVisible()
+    await sheet.getByRole('button', { name: 'Close' }).click()
+    await claim.click()
+    // Claimed, the row says what it paid, then goes; what comes next is in Coming up.
+    await expect(todo.getByText('Claimed: 500 coins')).toBeVisible()
+    await expect(todo.getByText('Login streak')).toHaveCount(0)
     await expect(page.getByRole('region', { name: 'Coming up' }).getByText('Streak day 2')).toBeVisible()
   })
 

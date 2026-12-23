@@ -1,4 +1,4 @@
-import { advanceClock, expect, foundClub, HOUR, tab, test } from './helpers'
+import { advanceClock, expect, foundClub, HOUR, tab, test, todoList } from './helpers'
 
 test.describe('Time away @game', () => {
   test('nine hours away plays the quick opening and then a match every three hours, and shows them in the table and the summary', async ({ page }) => {
@@ -7,12 +7,15 @@ test.describe('Time away @game', () => {
     // 50 points that promote, which would start the table's count again.
     await advanceClock(page, 9 * HOUR + 5 * 60_000)
     await page.goto('/club')
+    // The short card says how it went; See all has the matches.
+    const away = page.getByRole('region', { name: 'While you were away' })
+    await expect(away.getByText(/^7 matches: \d W · \d D · \d L$/)).toBeVisible()
+    await away.getByRole('button', { name: /^See all/ }).click()
     const news = page.getByRole('region', { name: 'Club news' })
-    await expect(news).toBeVisible()
     await expect(news.getByText(/^7 matches · \d W · \d D · \d L$/)).toBeVisible()
     // The latest matches are listed, each opening its report.
     await expect(news.getByRole('region', { name: 'Matches played' }).getByRole('link')).toHaveCount(3)
-    await news.getByRole('button', { name: 'Got it' }).click()
+    await page.getByRole('dialog', { name: 'While you were away' }).getByRole('button', { name: 'Close' }).click()
     await expect(news).toBeHidden()
 
     await tab(page, 'Leagues').click()
@@ -45,6 +48,7 @@ test.describe('Time away @game', () => {
     // The first match kicks off 5 minutes in; 12 minutes in it was well before the player looked, so it was missed.
     await advanceClock(page, 12 * 60_000)
     await page.goto('/club')
+    await page.getByRole('button', { name: /^See all/ }).click()
     await page.getByRole('region', { name: 'Club news' }).getByRole('link', { name: 'Watch the match' }).click()
     await expect(page).toHaveURL(/\/match\/0$/)
     await expect(page.getByText('Park League 3 · Match 1')).toBeVisible()
@@ -62,9 +66,9 @@ test.describe('Time away @game', () => {
     // A minute after the first kick-off: the player was there for it.
     await advanceClock(page, 6 * 60_000)
     await page.goto('/club')
-    // It is not news: the player was there. The last result offers it.
-    await expect(page.getByRole('region', { name: 'Club news' })).toHaveCount(0)
-    await page.getByRole('link', { name: /New result · watch the match/ }).click()
+    // It is not news: the player was there. The To do list offers it.
+    await expect(page.getByRole('region', { name: 'While you were away' })).toHaveCount(0)
+    await (await todoList(page)).getByRole('link', { name: /^Match 1 is in/ }).click()
     await expect(page).toHaveURL(/\/match\/0$/)
     const moment = page.getByRole('region', { name: 'Live moment' })
     // An early moment stops the report on its own; otherwise Skip to full time stops at it.
@@ -171,7 +175,8 @@ test.describe('Time away @game', () => {
   test('a friendly plays now, pays coins and no league points', async ({ page }) => {
     await foundClub(page)
     await page.goto('/club')
-    await page.getByRole('button', { name: 'Play a friendly' }).click()
+    await page.getByRole('button', { name: 'More for this match' }).click()
+    await page.getByRole('dialog', { name: 'Before the match' }).getByRole('button', { name: /^Play a friendly/ }).click()
     await page.getByRole('dialog', { name: 'Your line-up for the friendly' }).getByRole('button', { name: 'Kick off' }).click()
     await expect(page).toHaveURL(/\/match\/-2$/)
     await expect(page.getByText('Friendly · no league points')).toBeVisible()
@@ -189,6 +194,6 @@ test.describe('Time away @game', () => {
     await foundClub(page)
     await advanceClock(page, 7 * 24 * HOUR)
     await page.goto('/club')
-    await expect(page.getByRole('region', { name: 'Club news' }).getByText(/Up to (Park League [12]|Floodlit League [1-3])!/)).toBeVisible()
+    await expect(page.getByRole('region', { name: 'While you were away' }).getByText(/Up to (Park League [12]|Floodlit League [1-3])!/)).toBeVisible()
   })
 })

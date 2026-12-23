@@ -2,25 +2,34 @@ import { useEffect, useRef } from 'react'
 import { createPortal } from 'react-dom'
 import { Outlet } from 'react-router'
 import { StackHeaderEnd } from '@/components/layout/stack-header'
-import { markHintTapped } from '@/hooks/use-hint-settings'
 import { useHint } from '../lib/use-hint'
 import { ScreenHelpButton, ScreenIntros } from './ScreenHelp'
 
 const shown = (element: HTMLElement | null): element is HTMLElement => element != null && element.getClientRects().length > 0
 
+/** How far inside the visible part of the screen the finger stays when what it points at is off it. */
+const EDGE = 28
+
 /**
- * In a bar fixed to the screen (the tab bar, a screen's bottom buttons), where scrolling never brings it nearer. Inside
- * something that scrolls first (a sheet's body), it is not.
+ * Where the finger goes for an element: on its middle, or, when it is scrolled out of sight, at the edge of the
+ * scrolling area it is beyond, pointing that way. The page is never scrolled for the player: they were looking at it.
  */
-function pinned(element: HTMLElement) {
-  for (let node: HTMLElement | null = element; node; node = node.parentElement) {
+function aim(element: HTMLElement) {
+  const rect = element.getBoundingClientRect()
+  const x = rect.left + rect.width / 2
+  const y = rect.top + rect.height / 2
+  for (let node = element.parentElement; node; node = node.parentElement) {
     const { position, overflowY } = getComputedStyle(node)
-    if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight)
-      return false
+    if ((overflowY === 'auto' || overflowY === 'scroll') && node.scrollHeight > node.clientHeight) {
+      const box = node.getBoundingClientRect()
+      if (y > box.bottom - 8)
+        return { x, y: box.bottom - EDGE, down: true }
+      return { x, y: Math.max(y, box.top + 8), down: false }
+    }
     if (position === 'fixed' || position === 'sticky')
-      return true
+      break
   }
-  return false
+  return { x, y, down: false }
 }
 
 /**
@@ -44,12 +53,11 @@ function find(targets: readonly string[], steps: boolean) {
 /**
  * The finger that shows the next tap: on the element the hint wants pressed (its `data-hint`), pressing it again and
  * again until it is pressed, with the element outlined. It follows the element as the page moves, sits above sheets,
- * and never takes a tap itself. A hint done by a tap is marked done when that element is pressed.
+ * and never takes a tap itself. When the element is scrolled out of sight the finger waits at that edge, pointing to it.
  */
 export function HintLayer() {
   const { hint, targets } = useHint()
   const finger = useRef<HTMLDivElement>(null)
-  const scrolled = useRef<string | null>(null)
   const key = targets.join('|')
 
   useEffect(() => {
@@ -63,23 +71,13 @@ export function HintLayer() {
         current?.classList.remove('pp-guide')
         current = element
         current?.classList.add('pp-guide')
-        // Brought into view once, the first time it is shown on this screen.
-        const mark = `${hint.id}:${element?.dataset.hint ?? ''}:${location.pathname}`
-        if (element && scrolled.current !== mark) {
-          scrolled.current = mark
-          // Clear of the header and the tab bar (and the Next strip), not only somewhere on the screen.
-          const rect = element.getBoundingClientRect()
-          // No long animated scroll for someone whose phone asks for reduced motion: it jumps there.
-          if (!pinned(element) && (rect.top < 80 || rect.bottom > window.innerHeight - 150))
-            element.scrollIntoView({ block: 'center', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth' })
-        }
       }
       const box = finger.current
       if (box) {
-        const rect = element?.getBoundingClientRect()
-        if (rect && rect.width > 0) {
+        if (element && element.getBoundingClientRect().width > 0) {
+          const { x, y, down } = aim(element)
           box.style.display = 'block'
-          box.style.transform = `translate(${Math.round(rect.left + rect.width / 2)}px, ${Math.round(rect.top + rect.height / 2)}px)`
+          box.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)${down ? ' rotate(180deg)' : ''}`
         }
         else {
           box.style.display = 'none'
@@ -88,19 +86,13 @@ export function HintLayer() {
       frame = requestAnimationFrame(place)
     }
     place()
-    const onTap = (event: Event) => {
-      if (hint.tapDone && current && event.target instanceof Node && current.contains(event.target) && hint.targets.includes(current.dataset.hint ?? ''))
-        markHintTapped(hint.id)
-    }
-    document.addEventListener('click', onTap, true)
     return () => {
       cancelAnimationFrame(frame)
-      document.removeEventListener('click', onTap, true)
       current?.classList.remove('pp-guide')
     }
     // `key` stands for the targets: a new array each render with the same ids is the same hint.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hint?.id, hint?.tapDone, hint?.steps, key])
+  }, [hint?.id, hint?.steps, key])
 
   if (!hint || targets.length === 0)
     return null

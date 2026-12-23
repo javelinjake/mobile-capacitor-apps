@@ -57,7 +57,7 @@ test.describe('The Gauntlet @game', () => {
     await foundClub(page)
     await intoGauntletLeague(page)
     await page.goto('/club')
-    await page.getByRole('link', { name: /The Gauntlet/ }).click()
+    await page.getByRole('navigation', { name: 'More to do' }).getByRole('link', { name: /^The Gauntlet/ }).click()
     await expect(page.getByRole('region', { name: 'This week' })).toBeVisible()
     await page.getByRole('link', { name: 'Mixed ladder' }).click()
     await expect(page.getByText('Mixed · rung 1')).toBeVisible()

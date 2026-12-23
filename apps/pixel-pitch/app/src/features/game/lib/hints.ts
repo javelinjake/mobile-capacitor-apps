@@ -1,7 +1,7 @@
-import type { ClubState, GameConfig, GameResponse, GroundId } from '@ld/pixel-pitch-core'
+import type { GameConfig, GameResponse } from '@ld/pixel-pitch-core'
 import type { Followed } from './followed-hint'
 import type { Quest } from './quests'
-import { allComersOpen, canUpgrade, crewsUnlocked, cupView, groundLevel, nextGroundLevel, openBuildings, stadiumPile } from '@ld/pixel-pitch-core'
+import { firstStepsDone } from './new-parts'
 import { questNow } from './quests'
 
 /**
@@ -16,8 +16,6 @@ export interface Hint {
   tab?: string
   targets: readonly string[]
   label: string
-  /** Done once the target is tapped (a look, not a deed the club records). */
-  tapDone?: boolean
   /** A first-session step: inside a modal with none of its targets, the finger follows the modal's own next step. */
   steps?: boolean
 }
@@ -25,8 +23,7 @@ export interface Hint {
 interface HintInput {
   game: GameResponse
   config: GameConfig
-  now: number
-  /** Hints tapped once, or skipped on the Next strip: kept on the device, and not shown again. */
+  /** Hints skipped on the Next strip: kept on the device, and not shown again. */
   tapped: ReadonlySet<string>
   /** The quest step or daily goal the player set off to do from its Go button, if any. */
   followed?: Followed | null
@@ -79,55 +76,13 @@ export function followedHint(followed: Followed | null | undefined, game: GameRe
   return { id: `follow-${followed.from}-${followed.id}`, ...where, label: followed.label }
 }
 
-/** Whether the coins in hand and the stadium's pile pay for a building's next level, with the build slot free. */
-function canBuild(state: ClubState, config: GameConfig, now: number, id: GroundId) {
-  const building = openBuildings(config).find(entry => entry.id === id)
-  if (!building || state.league.tier < building.unlockTier || state.grounds.build)
-    return false
-  const next = nextGroundLevel(state, building.id, config)
-  return next !== null && next.cost <= state.coins + stadiumPile(state, config, now)
-}
-
-/** A first level of a building, once its plot is open and the club can pay: the hint stays until it is built. */
-function firstBuild(id: GroundId, name: string, state: ClubState, config: GameConfig, now: number): Hint | null {
-  if (groundLevel(state, id) > 0 || !canBuild(state, config, now, id))
-    return null
-  return { id: `build-${id}`, path: '/stadium', tab: 'grounds', targets: [`build-${id}`], label: `Build the ${name}` }
-}
-
-/** The guided first steps are claimed, or were skipped. */
-function firstStepsDone(game: GameResponse, config: GameConfig) {
-  const { quests } = game.club.state
-  return quests.skipped || quests.claimed.length >= config.quests.guidedSteps
-}
-
 /**
- * The parts of the game a player meets after the first steps, each once, when it is their time: a merge ready, a Big
- * Chance banked, a cup tie today, the grounds, the transfer list, and what opens up the leagues (crews, the All-Comers
- * Cup, more buildings). Never before the stage they belong to.
+ * The quest chain's hint, while the player is on the guided first steps: the button that does the step, then the one
+ * that claims it. A later step is pointed at only once the player has set off to do it (its Go button), and then to
+ * its claim too.
  */
-function featureHints({ game, config, now, tapped }: HintInput): Hint | null {
-  const { state } = game.club
-  if (!firstStepsDone(game, config))
-    return null
-  const candidates: Array<Hint | null> = [
-    game.cards.some(card => canUpgrade(card, config)) ? { id: 'merge', path: '/packs', targets: ['merge-link'], label: 'A player is ready to merge into a new star', tapDone: true } : null,
-    state.chances.length > 0 ? { id: 'big-chance', path: '/club', targets: ['chances-link'], label: 'A Big Chance is waiting: play it to change a result', tapDone: true } : null,
-    cupView(state, now, config).today ? { id: 'cup-tie', path: '/league', tab: 'cups', targets: ['cup-play'], label: 'Today\'s cup tie is ready', tapDone: true } : null,
-    firstBuild('physio', 'Physio Room', state, config, now),
-    { id: 'transfers', path: '/packs', targets: ['transfers-link'], label: 'Buy the player you want on the transfer list', tapDone: true },
-    firstBuild('training', 'Training Ground', state, config, now),
-    crewsUnlocked(state.league.tier, config) ? { id: 'crews', path: '/league', targets: ['crew-switch'], label: 'Crews are open: team up with friends', tapDone: true } : null,
-    allComersOpen(state.league.tier, config) ? { id: 'all-comers', path: '/league', tab: 'cups', targets: ['all-comers'], label: 'The All-Comers Cup is open', tapDone: true } : null,
-    firstBuild('office', 'Manager\'s Office', state, config, now),
-    firstBuild('academy', 'Youth Academy', state, config, now),
-  ]
-  return candidates.find(hint => hint !== null && !tapped.has(hint.id)) ?? null
-}
-
-/** The quest chain's hint: a reward to claim (on any step), or on a guided step, the button that does it. */
-function questHint(quest: Quest | null): Hint | null {
-  if (!quest)
+function questHint(quest: Quest | null, followed: Followed | null | undefined): Hint | null {
+  if (!quest || !(quest.guided || (followed?.from === 'quest' && followed.id === quest.step.id)))
     return null
   if (quest.done)
     return { id: `claim-${quest.step.id}`, path: '/club', targets: ['quest-claim'], label: 'Claim your reward on the Club screen', steps: true }
@@ -137,14 +92,17 @@ function questHint(quest: Quest | null): Hint | null {
   return { id: `quest-${quest.step.id}`, ...where, label: quest.step.label, steps: true }
 }
 
-/** The hint to show now, or null: the quest chain first, then the parts of the game not yet met. */
-export function currentHint(input: HintInput): Hint | null {
-  const unless = (hint: Hint | null) => (hint && input.tapped.has(hint.id) ? null : hint)
+/**
+ * The hint to show now, or null: the guided first steps, then only what the player has set off to do. The rest of the
+ * game is met from the To do list (`newParts`), so nothing pulses once the first steps are done.
+ */
+export function currentHint({ game, config, tapped, followed }: HintInput): Hint | null {
+  const unless = (hint: Hint | null) => (hint && tapped.has(hint.id) ? null : hint)
   // An opened pack is finished before anything else in the first session: the players in it are the squad.
-  const pending: Hint | null = input.game.club.state.pendingPack !== null && !firstStepsDone(input.game, input.config)
+  const pending: Hint | null = game.club.state.pendingPack !== null && !firstStepsDone(game, config)
     ? { id: 'pending-pack', path: '/packs', targets: ['reveal-next', 'sign-confirm', 'open-pending'], label: 'Finish opening your pack', steps: true }
     : null
-  return unless(pending) ?? unless(questHint(questNow(input.game, input.config))) ?? followedHint(input.followed, input.game, input.config) ?? featureHints(input)
+  return unless(pending) ?? unless(questHint(questNow(game, config), followed)) ?? followedHint(followed, game, config)
 }
 
 /** The sub-tab a screen opens on with no `?tab=`. */
@@ -154,8 +112,6 @@ const FIRST_TAB: Record<string, string> = { '/stadium': 'stadium', '/league': 'f
 const ENTRIES: Record<string, { via: string | null, target: string }> = {
   '/stadium': { via: '/club', target: 'stadium-link' },
   '/goals': { via: null, target: 'header-goals' },
-  '/chances': { via: '/club', target: 'chances-link' },
-  '/transfers': { via: '/packs', target: 'transfers-link' },
 }
 
 /**

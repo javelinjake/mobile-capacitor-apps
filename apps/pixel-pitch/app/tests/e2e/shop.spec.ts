@@ -1,4 +1,4 @@
-import { expect, foundClub, test } from './helpers'
+import { expect, foundClub, test, todoList } from './helpers'
 
 test.describe('Shop @shop', () => {
   test('shows what money buys before it is bought, and the League Pass turns on the premium track', async ({ page }) => {
@@ -21,7 +21,7 @@ test.describe('Shop @shop', () => {
     await page.getByRole('button', { name: /^Buy Starter offer/ }).click()
     await expect(page.getByRole('region', { name: 'Starter offer' })).toBeHidden()
     await page.goto('/club')
-    await page.getByRole('link', { name: /Star Signing is waiting/ }).click()
+    await (await todoList(page)).getByRole('link', { name: /^Star Signing/ }).click()
     await expect(page.getByRole('button', { name: 'Sign' })).toHaveCount(3)
     // Each says what they would do for this club, so the pick is an informed one.
     await expect(page.getByText(/^(New to your club|You have them)/)).toHaveCount(3)

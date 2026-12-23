@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, foundClub, test } from './helpers'
+import { expect, foundClub, test, todoList } from './helpers'
 
 const tools = (page: Page, tool: 'cupNow' | 'cupDraw' | 'endCupDay' | 'fillBench') => page.evaluate(name => window.__pixelPitchPlaytest![name](), tool)
 
@@ -23,10 +23,10 @@ test.describe('Level cups @game', () => {
   test('a cup tie ready shows on the club screen, and the next one counts down once it is played', async ({ page }) => {
     await foundClub(page)
     await page.goto('/club')
-    // Ready, it is in Ready now, not in Coming up: never in both.
+    // Ready, it is in To do, not in Coming up: never in both.
     const coming = page.getByRole('region', { name: 'Coming up' })
     await expect(coming.getByText(/cup tie/i)).toHaveCount(0)
-    await page.getByRole('region', { name: 'Ready now' }).getByRole('link', { name: 'Cup tie to play' }).click()
+    await (await todoList(page)).getByRole('link', { name: /^Cup tie/ }).click()
     await expect(page).toHaveURL(/\/league\?tab=cups$/)
     const shield = page.getByRole('region', { name: 'Park Shield' })
     await shield.getByRole('button', { name: 'Play the tie' }).click()
@@ -49,7 +49,7 @@ test.describe('Level cups @game', () => {
     await expect(status.getByText(/^Next tie in (\d+h \d{2}m|\d+:\d{2})$/)).toBeVisible()
     await page.goto('/club')
     await expect(coming.getByText('Next cup tie')).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Ready now' }).getByText(/cup tie/i)).toHaveCount(0)
+    await expect((await todoList(page)).getByText(/cup tie/i)).toHaveCount(0)
   })
 
   test('a tie left for the day is played for the club at midnight', async ({ page }) => {
