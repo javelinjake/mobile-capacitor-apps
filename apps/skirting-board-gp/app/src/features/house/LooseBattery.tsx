@@ -1,7 +1,7 @@
 import type { StageInsets } from '@/lib/race'
 import { useState } from 'react'
 import { BALANCE } from '@/lib/game/game'
-import { BatteryIcon } from './icons'
+import { BatteryIcon } from '@/lib/icons'
 
 /**
  * A battery that has come loose and rolls across the race: press it before it goes for a bonus. With reduced motion it

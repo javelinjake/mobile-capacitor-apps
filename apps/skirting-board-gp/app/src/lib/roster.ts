@@ -9,3 +9,10 @@ export function carNumber(slot: number): string {
 export function carClass(slot: number): 'Sprinter' | 'Cruiser' {
   return slot % 2 === 0 ? 'Sprinter' : 'Cruiser'
 }
+
+/** The three cars raced against on race day, quickest first: the same three all season, and the first is the one to beat. */
+export const RIVALS = [
+  { name: 'Dot', number: '71' },
+  { name: 'Marlow', number: '88' },
+  { name: 'Pip', number: '05' },
+] as const

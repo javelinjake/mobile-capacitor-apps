@@ -1,6 +1,7 @@
 import type { SnapshotStorage } from '@ld/offline'
-import { DEFAULT_BALANCE as BALANCE } from '@ld/skirting-board-gp-core'
-import { afterEach, describe, expect, it } from 'vitest'
+import { DEFAULT_BALANCE as BALANCE, DEFAULT_CAREER, ROOM_IDS } from '@ld/skirting-board-gp-core'
+import { afterEach, describe, expect, it, vi } from 'vitest'
+import { atRoom } from '@/lib/game/playtest'
 import { GameSession } from '@/lib/game/session'
 import { createSaveStore } from '@/lib/game/store'
 
@@ -26,6 +27,7 @@ function harness(storage = memoryStorage(), wallStart = START) {
   const time = { steady: 0, wall: wallStart }
   const session = new GameSession({
     balance: BALANCE,
+    career: DEFAULT_CAREER,
     store: createSaveStore(storage, BALANCE),
     clocks: { steady: () => time.steady, wall: () => time.wall },
   })
@@ -123,9 +125,10 @@ describe('game session', () => {
 
   it('builds every track in turn from one save to the next', async () => {
     const { session, storage, time } = await booted()
+    session.replace(economy => ({ ...economy, medals: Object.fromEntries(ROOM_IDS.map(room => [`${room}-1`, 1])) }))
     for (const track of BALANCE.tracks.slice(1)) {
       session.grant(track.price)
-      expect(session.build(track.id).ok).toBe(true)
+      expect(session.build(track.id).ok, track.id).toBe(true)
     }
     await session.pause()
     const again = await booted(storage, time.wall)
@@ -182,5 +185,83 @@ describe('game session', () => {
     await session.advance(HOUR)
     expect(economy().elapsed).toBe(HOUR)
     expect(session.getView().save.pendingSummary?.awayMs).toBe(HOUR)
+  })
+
+  it('settles a race at the flag, and an app closed there keeps the medal, the prize and the plan', async () => {
+    const { session, storage, time, economy } = await booted()
+    session.replace(now => atRoom(now, BALANCE, DEFAULT_CAREER, 'bedroom'))
+    const before = economy().coins
+    const plan = { setup: 'speed', option: null } as const
+    const result = session.finishRace('bedroom-1', plan, 78, 40)
+    expect(result).toMatchObject({ ok: true, outcome: { medal: 3 }, better: true })
+    expect(economy().coins).toBe(before + (result.ok ? result.prize : 0))
+    await vi.waitFor(() => expect(session.getView().saveStatus).toBe('saved'))
+    session.dispose()
+
+    const again = await booted(storage, time.wall)
+    expect(again.economy()).toMatchObject({ medals: { 'bedroom-1': 3 }, plans: { 'bedroom-1': plan }, races: 1 })
+    // The same medal again pays nothing.
+    const { coins } = again.economy()
+    expect(again.session.finishRace('bedroom-1', plan, 78, 40)).toMatchObject({ ok: true, prize: 0, better: false })
+    expect(again.economy().coins).toBe(coins)
+  })
+
+  it('refuses a race the player has not got to', async () => {
+    const { session, economy } = await booted()
+    expect(session.finishRace('cup-1', { setup: 'speed', option: 'dry' }, 999, 40).ok).toBe(false)
+    expect(economy().races).toBe(0)
+  })
+
+  it('pays two days away once the club night has been won, and one until then', async () => {
+    const { session, time } = await booted()
+    session.replace(now => atRoom(now, BALANCE, DEFAULT_CAREER, 'cup'))
+    await session.pause()
+    time.wall += 90 * HOUR
+    await session.resume()
+    expect(session.getView().save.pendingSummary!.awayMs).toBe(48 * HOUR)
+  })
+
+  it('lets the crew buy parts only when told to, and never for more than their share', async () => {
+    vi.useFakeTimers()
+    try {
+      const { session, pass, economy } = await booted()
+      session.replace(now => atRoom(now, BALANCE, DEFAULT_CAREER, 'study'))
+      session.grant(1e9)
+      const parts = () => Object.values(economy().level).reduce((sum, level) => sum + level, 0)
+      const start = parts()
+      const second = () => {
+        pass(1000)
+        vi.advanceTimersByTime(1000)
+      }
+      second()
+      expect(parts()).toBe(start)
+      session.setCrewShare(10)
+      const { coins } = economy()
+      second()
+      expect(parts()).toBe(start + 1)
+      expect(economy().coins).toBeGreaterThan(coins * 0.9)
+      // Only a share the game offers.
+      session.setCrewShare(99)
+      expect(economy().crewShare).toBe(10)
+    }
+    finally {
+      vi.useRealTimers()
+    }
+  })
+
+  it('moves house for what was shown, keeps the rooms, and says the season\'s story once', async () => {
+    const { session, storage, time, economy } = await booted()
+    session.replace(now => ({ ...atRoom(now, BALANCE, DEFAULT_CAREER, 'garden'), laps: 35_000 }))
+    expect(session.moveHouse(5)).toMatchObject({ ok: false, reason: 'stale' })
+    expect(session.moveHouse(2).ok).toBe(true)
+    expect(economy()).toMatchObject({ coins: 0, blueprints: 2, moves: 1, phase: [0] })
+    expect(Object.keys(economy().medals)).toHaveLength(7)
+    session.setLook({ paint: 'rose' })
+    session.markSeasonSeen()
+    await session.pause()
+
+    const again = await booted(storage, time.wall)
+    expect(again.economy()).toMatchObject({ moves: 1, look: { paint: 'rose', body: 'racer' } })
+    expect(again.session.getView().save.seasonSeen).toBe(true)
   })
 })

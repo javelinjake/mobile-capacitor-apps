@@ -1,18 +1,20 @@
 import type { QualityTier, RenderFrame, RenderLoop } from '@ld/game'
-import type { House, LayoutId, TrackDimensions } from '@ld/skirting-board-gp-core'
+import type { BodyId, LayoutId, Patch, TrackDimensions } from '@ld/skirting-board-gp-core'
 import type { FieldSnapshot } from './field'
 import type { LayoutParts } from './layouts'
-import type { RoomDrawing } from './room'
 import type { Fit } from './view'
 import { createRenderLoop } from '@ld/game'
-import { pointAt } from '@ld/skirting-board-gp-core'
+import { pointAt, roomOf } from '@ld/skirting-board-gp-core'
 import * as THREE from 'three'
+import { RIVALS, ROSTER } from '../roster'
 import { Fleet } from './cars'
 import { fieldPoses } from './field'
-import { buildLayout, drawTrace } from './layouts'
+import { RaceGrid } from './grid'
+import { drawTrace } from './layouts'
 import { PALETTE } from './palette'
-import { drawRoom } from './room'
+import { Scenery } from './scenery'
 import { disposeTree } from './sketch'
+import { drawPatches } from './surfaces'
 import { blendFit, dropHeight, frame, revealMix } from './view'
 
 /** The camera looks down 35° and across 45°, from the front right of the room. */
@@ -28,10 +30,26 @@ const MAX_PIXEL_RATIO = 2
 /** How far a turbo starting pushes the camera in, and how fast it settles back. */
 const PUNCH = 0.05
 
+/** How the player's own car looks. */
+export interface CarLook {
+  /** A colour from `PALETTE.paints`. */
+  colour: string
+  body: BodyId
+}
+
+/** A race to draw: where it is, what is on the road, and how far round each car is at a moment on the render clock. */
+export interface RaceScene {
+  layout: LayoutId
+  patches: readonly Patch[]
+  laps: number
+  /** The player's car first, then the other three. */
+  cars: (now: number) => { laps: number, other: boolean }[]
+}
+
 export interface StageOptions {
-  house: House
   track: TrackDimensions
   tier: QualityTier
+  look: CarLook
   /** Cuts instead of reveals, and no camera punch or car drops. */
   reducedMotion: boolean
   onStepDown?: (tier: QualityTier, fps: number) => void
@@ -62,15 +80,25 @@ export class RaceStage {
   private readonly renderer: THREE.WebGLRenderer
   private readonly scene = new THREE.Scene()
   private readonly camera = new THREE.OrthographicCamera()
-  private readonly room: RoomDrawing
-  private readonly fleet: Fleet
-  private readonly layouts = new Map<LayoutId, LayoutParts>()
+  private readonly scenery: Scenery
+  /** The team's cars but for the player's own, which is `hero`. Together they are the field. */
+  private readonly team: Fleet
+  private hero: Fleet
+  private readonly rivals: Fleet
+  /** An arrow over the player's car on race day. */
+  private readonly marker: THREE.Mesh
+  private readonly grid: RaceGrid
   private readonly loop: RenderLoop
   private readonly resizeObserver: ResizeObserver
   private current: LayoutParts
   private fit: Fit
   private reveal: Reveal | null = null
   private field: FieldSnapshot | null = null
+  /** The race on now, with what it laid on the road. The day-to-day circuit waits in `after`. */
+  private race: { scene: RaceScene, patches: THREE.Group, after: LayoutId } | null = null
+  private look: CarLook
+  /** The circuit built ahead of time. */
+  private coming: LayoutId | null = null
   /** Render time each car was dropped on, for the ones bought while watching. */
   private readonly dropped = new Map<number, number | null>()
   private insets: StageInsets = { top: 0, bottom: 0 }
@@ -81,6 +109,7 @@ export class RaceStage {
 
   constructor(private readonly canvas: HTMLCanvasElement, private readonly options: StageOptions, layout: LayoutId) {
     this.reducedMotion = options.reducedMotion
+    this.look = options.look
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'default' })
     this.renderer.setClearColor(PALETTE.background)
     this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio || 1, MAX_PIXEL_RATIO))
@@ -90,10 +119,16 @@ export class RaceStage {
     key.position.set(3, 6, 4)
     this.scene.add(key)
 
-    this.room = drawRoom(options.house)
-    this.scene.add(this.room.group)
-    this.fleet = new Fleet(options.track)
-    this.scene.add(this.fleet.group)
+    this.scenery = new Scenery(this.scene, options.track)
+    this.team = new Fleet(options.track, { numbers: ROSTER.slice(1), liveries: PALETTE.liveries.slice(1), body: 'racer' })
+    this.hero = this.buildHero()
+    this.rivals = new Fleet(options.track, { numbers: RIVALS.map(rival => rival.number), liveries: PALETTE.rivals, body: 'racer' })
+    this.grid = new RaceGrid(options.track, 1 + RIVALS.length)
+    const arrow = new THREE.ConeGeometry(0.045, 0.08, 4)
+    arrow.rotateX(Math.PI)
+    this.marker = new THREE.Mesh(arrow, new THREE.MeshBasicMaterial({ color: PALETTE.accents[1] }))
+    this.marker.visible = false
+    this.scene.add(this.team.group, this.rivals.group, this.marker)
 
     const forward = new THREE.Vector3(-Math.cos(ELEVATION) * Math.sin(AZIMUTH), -Math.sin(ELEVATION), -Math.cos(ELEVATION) * Math.cos(AZIMUTH))
     this.camera.position.copy(LOOK_AT).addScaledVector(forward, -20)
@@ -102,9 +137,9 @@ export class RaceStage {
     this.camera.far = 60
     this.camera.updateMatrixWorld()
 
-    this.current = this.parts(layout)
+    this.current = this.scenery.layout(layout)
     this.current.mesh.visible = true
-    this.room.openHallway(layout === 'hallway')
+    this.scenery.showRoom(layout)
     this.fit = this.fitFor(this.current)
 
     this.loop = createRenderLoop({
@@ -141,34 +176,122 @@ export class RaceStage {
     this.refit()
   }
 
-  /** Builds a circuit and its shaders ahead of time, hidden, so showing it later costs nothing. */
+  /** Repaints or rebuilds the player's own car. */
+  setLook(look: CarLook) {
+    if (look.body !== this.look.body) {
+      this.scene.remove(this.hero.group)
+      disposeTree(this.hero.group)
+      this.look = look
+      this.hero = this.buildHero()
+    }
+    else if (look.colour !== this.look.colour) {
+      this.look = look
+      this.hero.paint([look.colour])
+    }
+    this.loop.invalidate()
+  }
+
+  private buildHero(): Fleet {
+    const hero = new Fleet(this.options.track, { numbers: ROSTER.slice(0, 1), liveries: [this.look.colour], body: this.look.body })
+    this.scene.add(hero.group)
+    return hero
+  }
+
+  /** Builds a circuit and its room ahead of time, hidden, with their shaders, so showing it later costs nothing. */
   prepare(id: LayoutId) {
-    if (this.finished || this.layouts.has(id))
+    if (this.finished)
       return
-    const { mesh } = this.parts(id)
-    mesh.visible = true
+    this.coming = id
+    this.tidy()
+    if (this.scenery.has(id))
+      return
+    const hide = this.scenery.reveal(id)
     this.renderer.compile(this.scene, this.camera)
-    mesh.visible = false
+    hide()
   }
 
   /** Shows a circuit. With `reveal`, the new route draws itself in, the track is laid on it and the camera moves over. */
   showLayout(id: LayoutId, reveal = false) {
-    const next = this.parts(id)
+    if (this.race) {
+      this.race.after = id
+      return
+    }
+    const next = this.scenery.layout(id)
     if (next === this.current)
       return
     this.endReveal()
-    this.current.mesh.visible = false
-    const fitFrom = this.fit
-    this.current = next
-    this.refit()
+    const before = this.fit
+    const sameRoom = roomOf(id) === roomOf(this.current.id)
+    this.swap(next)
     if (reveal && !this.reducedMotion) {
-      this.reveal = { fitFrom, start: null }
-      this.fleet.group.visible = false
+      // A new room is a cut, then the track is drawn in it: panning from one room to another would show neither.
+      this.reveal = { fitFrom: sameRoom ? before : this.fit, start: null }
+      this.showCars(false)
     }
     else {
       this.lay()
     }
+    this.tidy()
     this.loop.invalidate()
+  }
+
+  /** Puts one circuit in place of another, leaving the new one's track hidden. */
+  private swap(next: LayoutParts) {
+    const newRoom = roomOf(next.id) !== roomOf(this.current.id)
+    this.current.mesh.visible = false
+    this.current = next
+    if (newRoom)
+      this.scenery.showRoom(next.id)
+    this.refit()
+  }
+
+  /** Lets go of rooms that are neither in view nor coming next. */
+  private tidy() {
+    this.scenery.keep([this.current.id, ...(this.coming ? [this.coming] : []), ...(this.race ? [this.race.after] : [])])
+  }
+
+  /** Starts drawing a race instead of the day's running, until `endRace`. */
+  startRace(scene: RaceScene) {
+    if (this.finished)
+      return
+    this.endReveal()
+    const after = this.race?.after ?? this.current.id
+    this.clearRace()
+    const parts = this.scenery.layout(scene.layout)
+    if (parts !== this.current)
+      this.swap(parts)
+    this.lay()
+    const patches = drawPatches(parts.route, this.options.track, scene.patches)
+    parts.patches.visible = false
+    this.scene.add(patches)
+    this.race = { scene, patches, after }
+    this.grid.reset(1 + RIVALS.length)
+    this.team.update([])
+    this.renderer.compile(this.scene, this.camera)
+    this.loop.invalidate()
+  }
+
+  /** Back to the day's running. */
+  endRace() {
+    if (this.finished)
+      return
+    const after = this.race?.after
+    this.clearRace()
+    if (after !== undefined)
+      this.showLayout(after)
+    this.tidy()
+    this.loop.invalidate()
+  }
+
+  private clearRace() {
+    if (!this.race)
+      return
+    this.scene.remove(this.race.patches)
+    disposeTree(this.race.patches)
+    this.current.patches.visible = true
+    this.race = null
+    this.marker.visible = false
+    this.rivals.update([])
   }
 
   setField(field: FieldSnapshot) {
@@ -178,7 +301,7 @@ export class RaceStage {
       for (let slot = before.phases.length; slot < field.phases.length; slot++)
         this.dropped.set(slot, null)
     }
-    if (before && before.turbo.leftMs === 0 && field.turbo.leftMs > 0 && !this.reducedMotion)
+    if (before && before.turbo.leftMs === 0 && field.turbo.leftMs > 0 && !this.reducedMotion && !this.race)
       this.punch = 1
     this.field = field
     this.loop.invalidate()
@@ -195,24 +318,16 @@ export class RaceStage {
     return this.loop.fps()
   }
 
-  private parts(id: LayoutId): LayoutParts {
-    let parts = this.layouts.get(id)
-    if (!parts) {
-      parts = buildLayout(id, this.options.track)
-      this.scene.add(parts.mesh, parts.trace)
-      this.layouts.set(id, parts)
-    }
-    return parts
-  }
-
   private draw({ now, delta }: RenderFrame) {
     if (this.finished)
       return
     try {
       const blend = this.stepReveal(now)
       const fit = this.reveal ? blendFit(this.reveal.fitFrom, this.fit, blend) : this.fit
-      if (this.field)
-        this.fleet.update(this.posesAt(now, this.field))
+      if (this.race)
+        this.drawRace(this.race.scene, now, delta)
+      else if (this.field)
+        this.drawField(now, this.field)
       this.punch = this.punch > 0.01 ? this.punch * Math.exp(-delta / 180) : 0
       frame(this.camera, { ...fit, unitsPerPx: fit.unitsPerPx * (1 - PUNCH * this.punch) }, this.size, this.anchorY())
       this.renderer.render(this.scene, this.camera)
@@ -222,8 +337,25 @@ export class RaceStage {
       return
     }
     // Keep drawing while something is moving, even on the `still` tier.
-    if (this.reveal || this.punch > 0 || this.dropped.size > 0)
+    if (this.race || this.reveal || this.punch > 0 || this.dropped.size > 0)
       this.loop.invalidate()
+  }
+
+  private drawRace(scene: RaceScene, now: number, delta: number) {
+    const { route, other } = this.current
+    const cars = scene.cars(now).map(car => ({ route: car.other && other ? other : route, laps: car.laps }))
+    const [mine, ...others] = this.grid.place(cars, scene.laps, delta)
+    this.hero.update(mine ? [mine] : [])
+    this.rivals.update(others)
+    this.marker.visible = mine !== undefined
+    if (mine)
+      this.marker.position.set(mine.x, mine.y + 0.2, mine.z)
+  }
+
+  private drawField(now: number, field: FieldSnapshot) {
+    const [mine, ...others] = this.posesAt(now, field)
+    this.hero.update(mine ? [mine] : [])
+    this.team.update(others)
   }
 
   private posesAt(now: number, field: FieldSnapshot) {
@@ -263,8 +395,13 @@ export class RaceStage {
   /** Puts the current circuit's track, and the room it runs into, on show. */
   private lay() {
     this.current.mesh.visible = true
-    this.fleet.group.visible = true
-    this.room.openHallway(this.current.id === 'hallway')
+    this.scenery.showRoom(this.current.id)
+    this.showCars(true)
+  }
+
+  private showCars(visible: boolean) {
+    this.hero.group.visible = visible
+    this.team.group.visible = visible
   }
 
   private endReveal() {

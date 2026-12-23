@@ -1,45 +1,15 @@
 import type { Box, House } from '@ld/skirting-board-gp-core'
+import type { RoomDrawing } from './kit'
 import * as THREE from 'three'
-import { PALETTE } from './palette'
-import { Sketch } from './sketch'
-
-/** How tall the walls are drawn: cut away well below the ceiling so the room reads from above. */
-const WALL_HEIGHT = 1.55
-const WALL_THICKNESS = 0.04
-
-export interface RoomDrawing {
-  group: THREE.Group
-  /** The hallway beyond the door: a few faint construction lines until it opens, then its floor, grid and walls. */
-  openHallway: (open: boolean) => void
-}
+import { PALETTE } from '../palette'
+import { Sketch } from '../sketch'
+import { floorMesh, grid, lines, paper, WALL_HEIGHT, WALL_THICKNESS } from './kit'
 
 function find(house: House, id: string): Box {
   const box = house.obstacles.find(each => each.id === id)
   if (!box)
     throw new Error(`No ${id} in the house`)
   return box
-}
-
-/** Floor grid lines over a rectangle: minor every 0.1 m, major every 0.5 m. */
-function grid(x0: number, x1: number, z0: number, z1: number): { minor: number[], major: number[] } {
-  const minor: number[] = []
-  const major: number[] = []
-  const y = 0.001
-  for (let step = Math.ceil(x0 * 10); step <= Math.floor(x1 * 10); step++) {
-    const target = step % 5 === 0 ? major : minor
-    target.push(step / 10, y, z0, step / 10, y, z1)
-  }
-  for (let step = Math.ceil(z0 * 10); step <= Math.floor(z1 * 10); step++) {
-    const target = step % 5 === 0 ? major : minor
-    target.push(x0, y, step / 10, x1, y, step / 10)
-  }
-  return { minor, major }
-}
-
-function lines(points: number[], colour: string, opacity = 1): THREE.LineSegments {
-  const geometry = new THREE.BufferGeometry()
-  geometry.setAttribute('position', new THREE.Float32BufferAttribute(points, 3))
-  return new THREE.LineSegments(geometry, new THREE.LineBasicMaterial({ color: colour, transparent: opacity < 1, opacity }))
 }
 
 function bed(sketch: Sketch, house: House) {
@@ -238,23 +208,12 @@ function poster(sketch: Sketch, x: number) {
 }
 
 /** The bedroom drawn in blueprint style: dark filled shapes with crisp edges, on a gridded floor. */
-export function drawRoom(house: House): RoomDrawing {
+export function drawBedroom(house: House): RoomDrawing {
   const group = new THREE.Group()
   const { bedroom, hallway } = house.floors
 
-  // Graph paper beyond the house, so the drawing never ends in a hard edge.
-  const paper: number[] = []
-  for (let step = -12; step <= 16; step += 0.25) {
-    paper.push(step, -0.004, -12, step, -0.004, 16)
-    paper.push(-12, -0.004, step, 16, -0.004, step)
-  }
-  group.add(lines(paper, PALETTE.gridMinor, 0.7))
-
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(bedroom.x1 - bedroom.x0, bedroom.z1 - bedroom.z0), new THREE.MeshBasicMaterial({ color: PALETTE.floor }))
-  floor.rotation.x = -Math.PI / 2
-  floor.position.set((bedroom.x0 + bedroom.x1) / 2, 0, (bedroom.z0 + bedroom.z1) / 2)
-  group.add(floor)
-  const bedroomGrid = grid(bedroom.x0, bedroom.x1, bedroom.z0, bedroom.z1)
+  group.add(paper(), floorMesh(bedroom, PALETTE.floor))
+  const bedroomGrid = grid(bedroom)
   group.add(lines(bedroomGrid.minor, PALETTE.gridMinor), lines(bedroomGrid.major, PALETTE.gridMajor))
 
   // Walls are see-through: the hallway and cars behind them stay in view.
@@ -275,18 +234,15 @@ export function drawRoom(house: House): RoomDrawing {
 
   // The hallway is drawn twice, as a faint plan and in full, and one or the other is shown. Nothing fades: changing a
   // material while racing rebuilds its shader.
-  const hallGrid = grid(hallway.x0, hallway.x1, hallway.z0, hallway.z1)
+  const hallGrid = grid(hallway)
   const plan = new THREE.Group()
   plan.add(lines(hallGrid.major, PALETTE.gridMajor, 0.35))
   const hall = new THREE.Group()
-  const hallFloor = new THREE.Mesh(new THREE.PlaneGeometry(hallway.x1 - hallway.x0, hallway.z1 - hallway.z0), new THREE.MeshBasicMaterial({ color: PALETTE.floor }))
-  hallFloor.rotation.x = -Math.PI / 2
-  hallFloor.position.set((hallway.x0 + hallway.x1) / 2, -0.001, (hallway.z0 + hallway.z1) / 2)
   const hallWalls = new Sketch()
     .box(hallway.x0, 0, -WALL_THICKNESS, hallway.x1, WALL_HEIGHT, 0, PALETTE.wall)
     .box(hallway.x0 - WALL_THICKNESS, 0, 0, hallway.x0, WALL_HEIGHT, hallway.z1, PALETTE.wall)
     .build(wallFill, wallEdge)
-  hall.add(hallFloor, lines(hallGrid.minor, PALETTE.gridMinor), lines(hallGrid.major, PALETTE.gridMajor), hallWalls)
+  hall.add(floorMesh(hallway, PALETTE.floor, -0.001), lines(hallGrid.minor, PALETTE.gridMinor), lines(hallGrid.major, PALETTE.gridMajor), hallWalls)
   group.add(plan, hall)
 
   const openHallway = (open: boolean) => {

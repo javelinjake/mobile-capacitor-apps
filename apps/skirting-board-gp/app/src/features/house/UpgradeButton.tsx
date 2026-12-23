@@ -3,7 +3,7 @@ import { formatCompact, formatNumber } from '@ld/utils/number/format-number'
 import { useState } from 'react'
 import { effectOf, fullLabel, milestoneLabel, UPGRADE_LABEL } from '@/lib/game/display'
 import { BALANCE } from '@/lib/game/game'
-import { CoinIcon, UpgradeIcon } from './icons'
+import { CoinIcon, UpgradeIcon } from '@/lib/icons'
 
 /**
  * One upgrade: what it is, what the next level does and its price. Bright when it can be bought. Until then a bar shows

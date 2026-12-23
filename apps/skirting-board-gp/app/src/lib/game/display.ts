@@ -1,14 +1,9 @@
-import type { Balance, EconomyState, LayoutId, TrackStep, UpgradeId } from '@ld/skirting-board-gp-core'
-import { carRate, currentTrack, lapValue, nextMilestone, tapValue, upgradeCap } from '@ld/skirting-board-gp-core'
+import type { Balance, EconomyState, TrackStep, UpgradeId } from '@ld/skirting-board-gp-core'
+import { carRate, currentTrack, lapValue, nextMilestone, roomOf, rulesFor, tapValue, upgradeCap } from '@ld/skirting-board-gp-core'
 import { formatCompact, formatNumber } from '@ld/utils/number/format-number'
 import { carNumber } from '../roster'
 
 export const UPGRADE_LABEL: Record<UpgradeId, string> = { motor: 'Motors', tap: 'Tap power', car: 'New car', sponsor: 'Sponsors' }
-
-export const LAYOUT_LABEL: Record<LayoutId, string> = { bedroom: 'Bedroom oval', flyover: 'Flyover', desk: 'Under the desk', hallway: 'Hallway' }
-
-/** What the button that builds each circuit says. The first is there from the start. */
-export const BUILD_LABEL: Record<LayoutId, string> = { bedroom: 'Bedroom oval', flyover: 'Build the flyover', desk: 'Go under the desk', hallway: 'Open the hallway' }
 
 function withLevel(state: EconomyState, id: UpgradeId, level: number): EconomyState {
   return { ...state, level: { ...state.level, [id]: level } }
@@ -44,11 +39,16 @@ export function milestoneLabel(balance: Balance, id: UpgradeId, level: number): 
   return at === level + 1 ? { text: '×2 next', next: true } : { text: `×2 at ${at}`, next: false }
 }
 
-/** What a circuit brings over the one in use. */
+/** What a circuit brings over the one in use: only what changes. */
 export function trackPerks(state: EconomyState, balance: Balance, next: TrackStep): string {
   const now = currentTrack(state, balance)
-  const crew = now.crewTaps === 0 ? 'A crew taps for you' : `${next.crewTaps} crew taps a second`
-  return `Pay ×${formatNumber(next.pay / now.pay)}  ·  ${next.cars} cars  ·  ${crew}`
+  const { extraCrewTaps } = rulesFor(state, balance)
+  return [
+    `Pay ×${formatNumber(next.pay / now.pay)}`,
+    next.cars > now.cars ? `${next.cars} cars` : null,
+    now.crewTaps === 0 ? 'A crew taps for you' : next.crewTaps > now.crewTaps ? `${next.crewTaps + extraCrewTaps} crew taps a second` : null,
+    roomOf(next.id) !== roomOf(now.id) ? '3 new races' : null,
+  ].filter(Boolean).join('  ·  ')
 }
 
 /** Time away, plainly: 45 s, 12 min, 2 h 14 min. */

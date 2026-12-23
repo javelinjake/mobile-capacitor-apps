@@ -3,11 +3,12 @@ import { expect, test } from '@playwright/test'
 
 const HOUR = 3_600_000
 
-interface Hook { __sbgpPlaytest: { advance: (ms: number) => Promise<void>, grant: (coins: number) => void } }
+interface Hook { __sbgpPlaytest: { advance: (ms: number) => Promise<void>, grant: (coins: number) => void, room: (room: string) => void } }
 const advance = (page: Page, ms: number) => page.evaluate(time => (globalThis as unknown as Hook).__sbgpPlaytest.advance(time), ms)
 const grant = (page: Page, coins: number) => page.evaluate(sum => (globalThis as unknown as Hook).__sbgpPlaytest.grant(sum), coins)
+const skipTo = (page: Page, room: string) => page.evaluate(id => (globalThis as unknown as Hook).__sbgpPlaytest.room(id), room)
 
-test('every track can be built, one after another, and the race survives each change', async ({ page }) => {
+test('every bedroom track can be built, one after another, up to the first race', async ({ page }) => {
   const errors: string[] = []
   page.on('pageerror', error => errors.push(error.message))
   await page.goto('/')
@@ -19,11 +20,91 @@ test('every track can be built, one after another, and the race survives each ch
     await build.click()
     await page.getByTestId('tap-surface').click()
   }
-  // Nothing left to build: it says so, and no button pretends otherwise.
-  await expect(page.getByTestId('all-built')).toBeVisible()
+  // The next room waits on a race, and that is what the button offers.
+  await expect(page.getByTestId('race-day')).toContainText('Race day: Straight sprint')
   await expect(page.getByTestId('build-track')).toBeHidden()
   await expect(page.locator('canvas')).toBeVisible()
   expect(errors).toEqual([])
+})
+
+test('winning a race pays its prize, gives the perk and opens the next room', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByTestId('hud')).toBeVisible()
+  await skipTo(page, 'bedroom')
+  await page.getByTestId('race-day').click()
+  const sheet = page.getByRole('region', { name: 'Straight sprint' })
+  await sheet.getByRole('radio', { name: /^Speed/ }).check({ force: true })
+  await page.getByTestId('start-race').click()
+  await expect(sheet).toBeHidden()
+  await expect(page.getByTestId('race-hud')).toContainText('Lap 1/2')
+  // Taps push the car once the lights are out.
+  await expect(page.getByTestId('start-lights')).toBeHidden()
+  await page.getByTestId('tap-surface').click()
+  await expect(page.getByTestId('push')).not.toHaveAttribute('aria-valuenow', '0')
+  await page.getByRole('button', { name: 'Skip to finish' }).click()
+
+  const result = page.getByTestId('race-result')
+  await expect(result).toContainText('1st, gold')
+  await expect(result.getByTestId('perk')).toContainText('Quick charge')
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByTestId('next-track').or(page.getByTestId('build-track'))).toContainText('Landing')
+
+  // Kept: the season lists the medal, and the room's other two races are open now.
+  await page.reload()
+  await page.getByTestId('season').click()
+  await expect(page.getByTestId('race-bedroom-1')).toContainText('Gold')
+  await expect(page.getByTestId('race-bedroom-2')).toBeVisible()
+})
+
+test('a race can be left, and nothing is lost or kept', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByTestId('hud')).toBeVisible()
+  await skipTo(page, 'kitchen')
+  await page.getByTestId('race-day').click()
+  await page.getByTestId('start-race').click()
+  await expect(page.getByTestId('race-panel')).toBeVisible()
+  // The panel is as tall as the one it covers: the track does not move.
+  const [race, build] = [await page.getByTestId('race-panel').boundingBox(), await page.getByTestId('build-panel').boundingBox()]
+  expect(race).toEqual(build)
+  await page.getByRole('button', { name: 'Leave race' }).click()
+  await expect(page.getByTestId('race-panel')).toBeHidden()
+  await expect(page.getByTestId('race-result')).toBeHidden()
+  await expect(page.getByTestId('race-day')).toContainText('Tile sprint')
+})
+
+test('a link to a race that is not open goes back to the house', async ({ page }) => {
+  await page.goto('/race/cup-1')
+  await expect(page).toHaveURL(/\/$/)
+  await expect(page.getByTestId('hud')).toBeVisible()
+})
+
+test('the house cup ends the season once, and moving day asks first', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByTestId('hud')).toBeVisible()
+  await skipTo(page, 'cup')
+  await page.getByTestId('race-day').click()
+  await page.getByTestId('start-race').click()
+  await page.getByRole('button', { name: 'Skip to finish' }).click()
+  await expect(page.getByTestId('season-end')).toBeHidden()
+  await page.getByRole('button', { name: 'Continue' }).click()
+  await expect(page.getByTestId('season-end')).toContainText('House cup')
+  await page.getByRole('button', { name: 'Keep racing' }).click()
+  await expect(page.getByTestId('season-end')).toBeHidden()
+  await page.reload()
+  await expect(page.getByTestId('hud')).toBeVisible()
+  await expect(page.getByTestId('season-end')).toBeHidden()
+
+  await advance(page, 24 * HOUR)
+  await page.getByRole('button', { name: 'Keep racing' }).click()
+  await page.getByTestId('season').click()
+  await page.getByRole('radio', { name: 'House', exact: true }).click()
+  const move = page.getByRole('button', { name: /^Move for/ })
+  await move.click()
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await expect(move).toBeVisible()
+  await move.click()
+  await page.getByRole('button', { name: 'Move house' }).click()
+  await expect(page.getByTestId('upgrade-motor')).toHaveAccessibleName(/level 0/)
 })
 
 test('things appear in their own places: nothing moves', async ({ page }) => {

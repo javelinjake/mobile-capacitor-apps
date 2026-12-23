@@ -1,6 +1,9 @@
 import { SettingsGroup, SettingsRow } from '@ld/mobile-ui'
+import { nextTrack, ROOM_IDS, roomsReached } from '@ld/skirting-board-gp-core'
 import { useEffect, useState } from 'react'
-import { BALANCE, game } from '@/lib/game/game'
+import { ROOM_LABEL } from '@/lib/career/words'
+import { BALANCE, CAREER, game } from '@/lib/game/game'
+import { atRoom } from '@/lib/game/playtest'
 import { useGame } from '@/lib/game/use-game'
 import { useHouse } from '@/lib/house-context'
 
@@ -17,7 +20,8 @@ export default function PlaytestTools() {
   }, [stage])
 
   const { economy } = useGame().save
-  const next = BALANCE.tracks[economy.track + 1]
+  const next = nextTrack(economy, BALANCE)
+  const room = ROOM_IDS[roomsReached(economy, BALANCE).length]
 
   return (
     <SettingsGroup label="Playtest tools" footer="Only in the playtest build. Time added here is paid like time away.">
@@ -26,6 +30,7 @@ export default function PlaytestTools() {
       <SettingsRow label="Add 1 hour" onClick={() => void game.advance(HOUR)} />
       <SettingsRow label="Add 24 hours" onClick={() => void game.advance(24 * HOUR)} />
       {next ? <SettingsRow label="Coins for the next track" description="Then build it yourself." onClick={() => game.grant(Math.max(0, next.price - economy.coins))} /> : null}
+      {room ? <SettingsRow label={`Skip to the ${ROOM_LABEL[room].toLowerCase()}`} description="With a team ready for its first race." onClick={() => game.replace(now => atRoom(now, BALANCE, CAREER, room))} /> : null}
     </SettingsGroup>
   )
 }

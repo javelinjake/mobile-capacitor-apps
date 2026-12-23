@@ -1,13 +1,18 @@
 import type { LayoutId, Route, TrackDimensions } from '@ld/skirting-board-gp-core'
-import { buildRoute, LAYOUTS, offsetPoint, pointAt } from '@ld/skirting-board-gp-core'
+import { buildRoute, CIRCUITS, offsetPoint, pointAt } from '@ld/skirting-board-gp-core'
 import * as THREE from 'three'
 import { PALETTE } from './palette'
+import { drawPatches } from './surfaces'
 import { drawTrack } from './track-mesh'
 
 export interface LayoutParts {
   id: LayoutId
   route: Route
+  /** The second way round, on a circuit that has one. */
+  other: Route | null
   mesh: THREE.Group
+  /** What is on the road day to day. Hidden while a race lays its own. */
+  patches: THREE.Group
   /** Points round the outside of the track, low and high, that the camera keeps on screen. */
   outline: THREE.Vector3[]
   /** The route's centreline as a blueprint line, drawn in when the circuit is revealed. */
@@ -48,10 +53,16 @@ function traceOf(route: Route): THREE.Line {
 
 /** Builds a circuit's track, outline and reveal line, hidden. Built once each. */
 export function buildLayout(id: LayoutId, track: TrackDimensions): LayoutParts {
-  const route = buildRoute(LAYOUTS[id])
-  const mesh = drawTrack(route, track)
+  const circuit = CIRCUITS[id]
+  const route = buildRoute(circuit.route)
+  const other = circuit.other ? buildRoute(circuit.other) : null
+  const mesh = drawTrack(route, track, other ?? undefined)
+  if (other)
+    mesh.add(drawTrack(other, track, route, true))
+  const patches = drawPatches(route, track, circuit.patches)
+  mesh.add(patches)
   mesh.visible = false
-  return { id, route, mesh, outline: outlineOf(route, track), trace: traceOf(route) }
+  return { id, route, other, mesh, patches, outline: outlineOf(route, track), trace: traceOf(route) }
 }
 
 /** Shows the first `fraction` of a reveal line; 0 hides it. */

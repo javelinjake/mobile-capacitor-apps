@@ -1,8 +1,8 @@
 import type { IdleClocks, IdlePayMode, IdleSession } from '@ld/game'
 import type { SnapshotStatus, SnapshotStore } from '@ld/offline'
-import type { Balance, BuyResult, CatchResult, EconomyState, GameSave, ReturnSummary, TapResult, UpgradeId } from '@ld/skirting-board-gp-core'
+import type { Balance, BodyId, BuyResult, CareerConfig, CatchResult, EconomyState, GameSave, MoveResult, PaintId, Plan, RaceId, RaceResult, ReturnSummary, TapResult, UpgradeId } from '@ld/skirting-board-gp-core'
 import { createIdleSession } from '@ld/game'
-import { buildTrack, buy, carRate, catchBattery, earn, newSave, settle, tap } from '@ld/skirting-board-gp-core'
+import { buildTrack, buy, carRate, catchBattery, changeLook, crewBuy, earn, finishRace, moveHouse, newSave, rulesFor, settle, tap } from '@ld/skirting-board-gp-core'
 
 export type GameStatus = 'loading' | 'ready' | 'future' | 'corrupt'
 
@@ -29,6 +29,7 @@ export interface GameView {
 
 export interface SessionOptions {
   balance: Balance
+  career: CareerConfig
   store: SnapshotStore<GameSave>
   clocks: IdleClocks
   /** Time away shorter than this is paid without a summary. */
@@ -37,6 +38,8 @@ export interface SessionOptions {
 
 const TICK_MS = 250
 const SAVE_EVERY_MS = 5000
+/** How often the crew look for a part to buy. */
+const CREW_EVERY_MS = 1000
 
 function emptySummary(): ReturnSummary {
   return { awayMs: 0, laps: 0, credits: 0 }
@@ -55,6 +58,7 @@ function mergeSummary(earlier: ReturnSummary | null, later: ReturnSummary): Retu
  */
 export class GameSession {
   private readonly balance: Balance
+  private readonly career: CareerConfig
   private readonly store: SnapshotStore<GameSave>
   private readonly clocks: IdleClocks
   private readonly summaryAfterMs: number
@@ -66,17 +70,21 @@ export class GameSession {
   private away: ReturnSummary | null = null
   private timer: ReturnType<typeof setInterval> | null = null
   private lastSaved = 0
+  private crewLooked = 0
   private serial = 0
   private booting: Promise<void> | null = null
 
   constructor(options: SessionOptions) {
     this.balance = options.balance
+    this.career = options.career
     this.store = options.store
     this.clocks = options.clocks
     this.summaryAfterMs = options.summaryAfterMs ?? 60_000
     this.save = newSave(this.balance, this.clocks.wall())
     this.economy = this.save.economy
-    this.idle = createIdleSession({ clocks: this.clocks, awayCapMs: this.balance.awayCapMs, pay: (ms, mode) => this.pay(ms, mode) })
+    // The longest any player can be paid for. `pay` holds each one to what they have won.
+    const awayCapMs = Math.max(this.balance.awayCapMs, this.balance.perks.away.value)
+    this.idle = createIdleSession({ clocks: this.clocks, awayCapMs, pay: (ms, mode) => this.pay(ms, mode) })
     this.view = this.makeView('loading', { fellBack: false, payout: null })
     this.store.subscribe(() => this.publish({}))
   }
@@ -161,16 +169,37 @@ export class GameSession {
   /** Catches the loose battery the player was shown. */
   catchBattery(serial: number): CatchResult {
     this.idle.tick()
-    const result = catchBattery(this.economy, this.balance, serial)
-    if (result.ok) {
-      this.economy = result.state
-      this.publish({})
-      void this.persist()
-    }
-    return result
+    return this.spend(catchBattery(this.economy, this.balance, serial))
   }
 
-  private spend(result: BuyResult): BuyResult {
+  /** Settles a race at the flag: the medal and its prize, paid and saved before the result is shown. */
+  finishRace(id: RaceId, plan: Plan, level: number, taps: number): RaceResult {
+    this.idle.tick()
+    return this.spend(finishRace(this.economy, this.balance, this.career, id, plan, level, taps))
+  }
+
+  /** Moves house for the blueprints the player was shown. */
+  moveHouse(earned: number): MoveResult {
+    this.idle.tick()
+    return this.spend(moveHouse(this.economy, this.balance, earned))
+  }
+
+  /** Sets how much of what is in hand the crew may spend on parts, percent. */
+  setCrewShare(crewShare: number) {
+    if (this.balance.crewShares.includes(crewShare))
+      this.change({ ...this.economy, crewShare })
+  }
+
+  setLook(look: { paint?: PaintId, body?: BodyId }) {
+    this.change(changeLook(this.economy, look))
+  }
+
+  private change(economy: EconomyState) {
+    if (economy !== this.economy)
+      this.spend({ ok: true, state: economy })
+  }
+
+  private spend<Result extends { ok: true, state: EconomyState } | { ok: false }>(result: Result): Result {
     if (result.ok) {
       this.economy = result.state
       this.publish({})
@@ -185,6 +214,21 @@ export class GameSession {
     this.save = { ...this.save, pendingSummary: null }
     this.publish({})
     void this.persist()
+  }
+
+  /** The story of the season has been shown, and does not come up by itself again. */
+  markSeasonSeen() {
+    if (this.save.seasonSeen)
+      return
+    this.save = { ...this.save, seasonSeen: true }
+    this.publish({})
+    void this.persist()
+  }
+
+  /** Playtest builds only: puts the game somewhere else. */
+  replace(change: (economy: EconomyState) => EconomyState) {
+    this.idle.tick()
+    this.change(change(this.economy))
   }
 
   /** Playtest builds only: hands over coins, to reach a circuit without earning it. */
@@ -202,7 +246,7 @@ export class GameSession {
     this.collectAway(() => {
       let left = ms
       while (left > 0) {
-        const step = Math.min(left, this.balance.awayCapMs)
+        const step = Math.min(left, rulesFor(this.economy, this.balance).awayCapMs)
         this.pay(step, 'away')
         left -= step
       }
@@ -228,7 +272,8 @@ export class GameSession {
     this.listeners.clear()
   }
 
-  private pay(ms: number, mode: IdlePayMode) {
+  private pay(asked: number, mode: IdlePayMode) {
+    const ms = mode === 'away' ? Math.min(asked, rulesFor(this.economy, this.balance).awayCapMs) : asked
     const result = settle(this.economy, this.balance, ms)
     this.economy = result.state
     if (mode === 'away' && this.away) {
@@ -253,7 +298,16 @@ export class GameSession {
 
   private tick = () => {
     this.idle.tick()
-    if (this.clocks.steady() - this.lastSaved >= SAVE_EVERY_MS)
+    const now = this.clocks.steady()
+    if (now - this.crewLooked >= CREW_EVERY_MS) {
+      this.crewLooked = now
+      const economy = crewBuy(this.economy, this.balance)
+      if (economy !== this.economy) {
+        this.economy = economy
+        this.publish({})
+      }
+    }
+    if (now - this.lastSaved >= SAVE_EVERY_MS)
       void this.persist()
   }
 

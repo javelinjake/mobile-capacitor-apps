@@ -1,12 +1,14 @@
-import type { EconomyState, TrackStep, UpgradeId } from '@ld/skirting-board-gp-core'
+import type { EconomyState, RaceId, TrackStep, UpgradeId } from '@ld/skirting-board-gp-core'
 import type { CelebrationContent } from './Celebration'
-import { nextMilestone, nextTrack, offers, UPGRADE_IDS } from '@ld/skirting-board-gp-core'
+import { nextMilestone, nextStep, offers, raceById, ROOM_IDS, roomWon, rulesFor, teamLevel, UPGRADE_IDS } from '@ld/skirting-board-gp-core'
 import { formatCompact, formatNumber } from '@ld/utils/number/format-number'
+import { Link } from 'react-router'
+import { buildLabel, LAYOUT_LABEL, RACE_LABEL, ROOM_LABEL } from '@/lib/career/words'
 import { haptics } from '@/lib/feedback'
-import { BUILD_LABEL, LAYOUT_LABEL, trackPerks, UPGRADE_LABEL } from '@/lib/game/display'
-import { BALANCE, game } from '@/lib/game/game'
+import { trackPerks, UPGRADE_LABEL } from '@/lib/game/display'
+import { BALANCE, CAREER, game } from '@/lib/game/game'
+import { CoinIcon } from '@/lib/icons'
 import { playSound } from '@/lib/sounds'
-import { CoinIcon } from './icons'
 import { UpgradeButton } from './UpgradeButton'
 
 /** Taps after which the player has plainly understood, and the prompt goes. */
@@ -55,12 +57,15 @@ export function BuildPanel({ economy, onCelebrate }: { economy: EconomyState, on
   )
 }
 
-/** The next circuit: how near it is, and then the one yellow button on the screen. */
+/** The one thing to go for next: the next circuit, how near it is and then the one yellow button on the screen, or race day. */
 function NextTrack({ economy, onBuild }: { economy: EconomyState, onBuild: (step: TrackStep) => void }) {
-  const step = nextTrack(economy, BALANCE)
+  const next = nextStep(economy, BALANCE, CAREER)
+  if (next?.kind === 'race')
+    return <RaceDay economy={economy} race={next.race} />
+  const step = next?.track
   if (!step) {
     if (economy.track > 0)
-      return <p className="sb-panel px-3 py-2 text-center text-base" data-testid="all-built">Every track built. More rooms are on the way.</p>
+      return <p className="sb-panel px-3 py-2 text-center text-lg font-bold" data-testid="all-won">Every race won in gold. The house is yours.</p>
     return economy.taps < PROMPT_TAPS
       ? <p className="pb-2 text-center text-2xl font-bold" data-testid="tap-prompt">Tap the track to earn coins</p>
       : null
@@ -71,7 +76,7 @@ function NextTrack({ economy, onBuild }: { economy: EconomyState, onBuild: (step
   const content = (
     <>
       <span className="flex items-center justify-between gap-2">
-        <span className="truncate text-xl font-bold leading-none">{BUILD_LABEL[step.id]}</span>
+        <span className="truncate text-xl font-bold leading-none">{ready ? buildLabel(step.id) : LAYOUT_LABEL[step.id]}</span>
         <span className="flex shrink-0 items-center gap-1">
           <CoinIcon className="size-5" />
           <span className="sb-num text-base font-semibold leading-none">{ready ? price : `${formatCompact(economy.coins)} / ${price}`}</span>
@@ -92,7 +97,7 @@ function NextTrack({ economy, onBuild }: { economy: EconomyState, onBuild: (step
     <div
       className="sb-unlock relative flex h-full flex-col justify-center gap-1 overflow-hidden border-2 border-construction bg-base-100/90 px-3 pb-1"
       role="progressbar"
-      aria-label={`${BUILD_LABEL[step.id]}, ${formatNumber(step.price)} coins`}
+      aria-label={`${LAYOUT_LABEL[step.id]}, ${formatNumber(step.price)} coins`}
       aria-valuemin={0}
       aria-valuemax={step.price}
       aria-valuenow={Math.min(economy.coins, step.price)}
@@ -104,10 +109,31 @@ function NextTrack({ economy, onBuild }: { economy: EconomyState, onBuild: (step
   )
 }
 
+/** The way into the next race. Yellow while the next room waits on it; quieter once only better medals are left. */
+function RaceDay({ economy, race }: { economy: EconomyState, race: RaceId }) {
+  const { room, level } = raceById(CAREER, race)
+  const opens = !roomWon(economy, room)
+  const beyond = ROOM_IDS[ROOM_IDS.indexOf(room) + 1]
+  const short = level - teamLevel(economy)
+  const goal = !opens ? 'Gold still to win' : beyond ? `Any medal opens the ${ROOM_LABEL[beyond].toLowerCase()}` : 'Any medal finishes the season'
+  return (
+    <Link
+      to={`/race/${race}`}
+      replace
+      data-press
+      data-testid="race-day"
+      className={`flex h-full w-full flex-col justify-center gap-1 px-3 text-left ${opens ? 'sb-clip sb-ready bg-primary text-primary-content' : 'border-2 border-primary bg-base-100/90'}`}
+    >
+      <span className="truncate text-xl font-bold leading-none">{`Race day: ${RACE_LABEL[race]}`}</span>
+      <span className="block truncate text-sm leading-tight">{short > 0 ? `${goal}  ·  ${formatNumber(short)} ${short === 1 ? 'level' : 'levels'} short` : goal}</span>
+    </Link>
+  )
+}
+
 /** Fills with taps; full, it sets itself off and drains while the cars run faster. */
 function TurboBar({ economy }: { economy: EconomyState }) {
   const { charge, leftMs } = economy.turbo
-  const { taps, ms, speed } = BALANCE.turbo
+  const { taps, ms, speed } = rulesFor(economy, BALANCE).turbo
   const running = leftMs > 0
   const share = running ? leftMs / ms : charge / taps
   return (
