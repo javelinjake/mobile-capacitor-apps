@@ -26,6 +26,7 @@ import { KickoffSheet } from './KickoffSheet'
 import { LeagueScreen } from './LeagueScreen'
 import { LiveMoment } from './LiveMoment'
 import { MatchTextReplay } from './MatchTextReplay'
+import { NextSteps } from './NextSteps'
 import { PlayerRequests } from './packs/PlayerRequests'
 import { TransferList } from './packs/TransferList'
 import { PacksScreen } from './PacksScreen'
@@ -211,6 +212,8 @@ export function MatchView() {
   // Straight on to the next league match, when one can be kicked off now: the run goes match after match.
   const another = !debut && fixture.no >= 0 && club.data != null && canKickOff(club.data, config, serverNow)
   const nextPrice = club.data ? kickoffPrice(club.data.club.state, config, serverNow) : null
+  // Paid for with gems, it is never the main button: Continue, which is free, is.
+  const paid = nextPrice !== null && !nextPrice.free
   // After a friendly, another one, while today's allow it.
   const anotherFriendly = !debut && fixture.no < 0 && club.data != null && friendliesLeft(club.data.club.state, config, serverNow) > 0
 
@@ -234,8 +237,9 @@ export function MatchView() {
         onHold={hold}
         result={(
           <>
-            {report ? <FullTimeCard report={report} favourite={saved.data?.favourite} context={context} /> : null}
             <ResultPanel fixture={fixture} clubName={clubName} />
+            {report ? <FullTimeCard report={report} favourite={saved.data?.favourite} context={context} /> : null}
+            {fixture.no >= 0 ? <NextSteps /> : null}
           </>
         )}
       />
@@ -275,15 +279,15 @@ export function MatchView() {
                 <div className="flex gap-2.5">
                   {another
                     ? (
-                        <button type="button" className="btn btn-warning h-13 flex-1 flex-col gap-0 text-lg leading-tight" onClick={() => setChecking('league')}>
+                        <button type="button" className={`btn h-13 flex-1 flex-col gap-0 text-lg leading-tight ${paid ? 'btn-outline' : 'btn-primary'}`} onClick={() => setChecking('league')}>
                           <span>Next match</span>
-                          {nextPrice && !nextPrice.free ? <span className="text-sm">{`${nextPrice.gems} gems`}</span> : null}
+                          {paid ? <span className="text-sm">{`${nextPrice!.gems} gems`}</span> : null}
                         </button>
                       )
                     : anotherFriendly
-                      ? <button type="button" className="btn btn-warning h-13 flex-1 text-lg" onClick={() => setChecking('friendly')}>Play another</button>
+                      ? <button type="button" className="btn btn-primary h-13 flex-1 text-lg" onClick={() => setChecking('friendly')}>Play another</button>
                       : null}
-                  <button type="button" className={`btn h-13 flex-1 text-lg ${another || anotherFriendly ? 'btn-outline' : 'btn-primary'}`} data-hint={debut ? undefined : 'nav:/club'} onClick={onDone}>{debut ? 'Meet your squad' : 'Continue'}</button>
+                  <button type="button" className={`btn h-13 flex-1 text-lg ${(another && !paid) || anotherFriendly ? 'btn-outline' : 'btn-primary'}`} data-hint={debut ? undefined : 'nav:/club'} onClick={onDone}>{debut ? 'Meet your squad' : 'Continue'}</button>
                 </div>
               )
             : (
