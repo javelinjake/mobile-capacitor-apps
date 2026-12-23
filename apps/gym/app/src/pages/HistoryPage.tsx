@@ -63,7 +63,8 @@ export function HistoryDetailPage() {
   const { library, commit, saving, stale } = useWorkout()
   const workout = library.history.find(w => w.id === id)
   const navigate = useNavigate()
-  const { from, finished = false } = (useLocation().state ?? {}) as { from?: string, finished?: boolean }
+  const { state, pathname } = useLocation()
+  const { from, finished = false } = (state ?? {}) as { from?: string, finished?: boolean }
   const [note, setNote] = useState(workout?.note ?? '')
   const [name, setName] = useState('')
   const [remove, setRemove] = useState(false)
@@ -121,7 +122,7 @@ export function HistoryDetailPage() {
                 <span className="measure">
                   {[m.skipped && `${m.skipped} skipped`, m.targetSets > m.sets.length + m.skipped && `${m.targetSets - m.sets.length - m.skipped} not done`].filter(Boolean).join(' · ')}
                 </span>
-                <Link className="btn btn-outline" to={`/history/${workout.id}/add/${m.id}`}>Add set</Link>
+                <Link className="btn btn-outline" to={`/history/${workout.id}/add/${m.id}`} state={{ from: pathname, back: state }}>Add set</Link>
               </div>
             </div>
           ))}

@@ -49,7 +49,7 @@ test('warm up, say why a weight changed, and reach the end of a programme', asyn
   await page.goto('/')
   await page.getByRole('link', { name: 'See your round-up' }).click()
   await expect(page.getByText('First to last')).toBeVisible()
-  await page.getByRole('button', { name: 'Go round again, 4 more' }).click()
+  await page.getByRole('button', { name: 'Go round again, 4 more rounds' }).click()
   await expect(page.getByText('Round 1 of 4')).toBeVisible()
   await page.getByRole('link', { name: 'Another day' }).click()
   await expect(page.getByText(/^Why you changed them: too easy 1\.$/)).toBeVisible()

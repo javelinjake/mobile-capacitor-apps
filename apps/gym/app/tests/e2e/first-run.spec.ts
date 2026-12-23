@@ -30,6 +30,10 @@ test('repeat a past session from History and export every set', async ({ page })
   await page.getByRole('link', { name: 'Finish workout' }).click()
   await page.getByRole('button', { name: /^Finish/ }).click()
   await page.getByRole('dialog').getByRole('button', { name: 'Finish' }).click()
+  // Correcting a set just after finishing comes back to the same screen, not to an old session.
+  await page.getByRole('link', { name: 'Edit set 1, Bench press' }).click()
+  await page.getByRole('button', { name: 'Save changes' }).click()
+  await expect(page.getByText('Workout done.')).toBeVisible()
   await page.getByRole('button', { name: 'Finish →' }).click()
 
   await page.getByRole('link', { name: 'History (1)' }).click()

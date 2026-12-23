@@ -11,7 +11,7 @@ import { displaySet } from '@/lib/workout/set-values'
 export function SetRows({ move, editable = false, workoutId }: { move: ExerciseOccurrence, editable?: boolean, workoutId?: string }) {
   const { library, workout, commit, saving, stale } = useWorkout()
   const [remove, setRemove] = useState<string | null>(null)
-  const { pathname } = useLocation()
+  const { pathname, state } = useLocation()
   const warmups = move.warmups.length > 0 && <p className="px-4 py-3 text-sm">{`Warm-up: ${move.warmups.map(w => displaySet({ reps: w.reps, loadGrams: w.loadGrams }, move.exercise)).join(' · ')}`}</p>
   if (!move.sets.length)
     return warmups || null
@@ -29,7 +29,7 @@ export function SetRows({ move, editable = false, workoutId }: { move: ExerciseO
               {records.some(r => r.setId === set.id) && <RecordMark>{`Record: ${records.filter(r => r.setId === set.id).map(r => recordLabel(r.kind, move.exercise).toLowerCase()).join(', ')}`}</RecordMark>}
             </div>
             <div className="flex flex-wrap justify-end gap-2">
-              {editable && <Link className="btn btn-outline bg-base-100" to={workoutId ? `/history/${workoutId}/sets/${set.id}` : `/sets/${set.id}`} state={{ from: pathname }} aria-label={`Edit set ${index + 1}, ${move.exercise.name}`}>Edit</Link>}
+              {editable && <Link className="btn btn-outline bg-base-100" to={workoutId ? `/history/${workoutId}/sets/${set.id}` : `/sets/${set.id}`} state={{ from: pathname, back: state }} aria-label={`Edit set ${index + 1}, ${move.exercise.name}`}>Edit</Link>}
               {workoutId && session && setCount(session) > 1 && <button type="button" className="btn btn-outline" disabled={saving || stale} aria-label={`Delete set ${index + 1}, ${move.exercise.name}`} onClick={() => setRemove(set.id)}>Delete</button>}
             </div>
           </li>

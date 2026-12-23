@@ -67,7 +67,7 @@ export function RoundUpPage() {
           <h2 id="next-heading" className="mb-3 text-xl font-bold">What next?</h2>
           <SaveError />
           <div className="grid gap-3">
-            <button type="button" className="btn btn-primary h-auto py-3" disabled={busy} onClick={() => void choose({ kind: 'programme-again', programmeId: programme.id }, '/')}>{`Go round again, ${programme.weeks} more`}</button>
+            <button type="button" className="btn btn-primary h-auto py-3" disabled={busy} onClick={() => void choose({ kind: 'programme-again', programmeId: programme.id }, '/')}>{`Go round again, ${programme.weeks} more rounds`}</button>
             <Link className="btn btn-outline h-auto bg-base-100 py-3" to="/library">Choose another programme</Link>
             <button type="button" className="btn btn-outline h-auto bg-base-100 py-3" disabled={busy} onClick={() => void choose({ kind: 'programme-update', programmeId: programme.id, patch: { weeks: null } }, '/')}>Keep going with no end</button>
             <button type="button" className="btn btn-outline h-auto bg-base-100 py-3" disabled={busy} onClick={() => void choose({ kind: 'programme-put-away', programmeId: programme.id }, '/')}>Nothing for now</button>
