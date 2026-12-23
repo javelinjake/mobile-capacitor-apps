@@ -1,0 +1,268 @@
+{
+  "version": 2,
+  "revision": 20,
+  "active": {
+    "version": 1,
+    "revision": 20,
+    "id": "two-15",
+    "source": "quick-log",
+    "startedAt": 1798173820000,
+    "moves": [
+      {
+        "id": "two-13",
+        "exercise": {
+          "id": "two-12",
+          "name": "Landmine press",
+          "equipment": "barbell"
+        },
+        "sets": [
+          {
+            "id": "two-14",
+            "planned": null,
+            "actual": {
+              "reps": 8,
+              "loadGrams": 30000
+            },
+            "loggedAt": 1798173940000
+          }
+        ],
+        "pendingSetId": null,
+        "targetSets": 3,
+        "target": null,
+        "skipped": 0,
+        "done": false
+      },
+      {
+        "id": "two-16",
+        "exercise": {
+          "id": "dip",
+          "name": "Tricep dips",
+          "equipment": "bodyweight"
+        },
+        "sets": [],
+        "pendingSetId": null,
+        "targetSets": 3,
+        "target": null,
+        "skipped": 0,
+        "done": false
+      }
+    ],
+    "activeId": "two-13",
+    "endedAt": null,
+    "note": "",
+    "rest": {
+      "moveId": "two-13",
+      "startedAt": 1798173940000,
+      "deadline": 1798174060000,
+      "alerted": false
+    }
+  },
+  "history": [
+    {
+      "version": 1,
+      "revision": 12,
+      "id": "two-3",
+      "source": "quick-log",
+      "startedAt": 1798000000000,
+      "moves": [
+        {
+          "id": "two-1",
+          "exercise": {
+            "id": "bench-press",
+            "name": "Bench press",
+            "equipment": "barbell"
+          },
+          "sets": [
+            {
+              "id": "two-2",
+              "planned": null,
+              "actual": {
+                "reps": 8,
+                "loadGrams": 40000
+              },
+              "loggedAt": 1798000120000
+            },
+            {
+              "id": "two-4",
+              "planned": null,
+              "actual": {
+                "reps": 8,
+                "loadGrams": 40000
+              },
+              "loggedAt": 1798000240000
+            },
+            {
+              "id": "two-5",
+              "planned": null,
+              "actual": {
+                "reps": 7,
+                "loadGrams": 40000
+              },
+              "loggedAt": 1798000360000
+            }
+          ],
+          "pendingSetId": null,
+          "targetSets": 3,
+          "target": null,
+          "skipped": 0,
+          "done": true
+        },
+        {
+          "id": "two-6",
+          "exercise": {
+            "id": "push-up",
+            "name": "Push-ups",
+            "equipment": "bodyweight"
+          },
+          "sets": [
+            {
+              "id": "two-7",
+              "planned": null,
+              "actual": {
+                "reps": 12,
+                "loadGrams": null
+              },
+              "loggedAt": 1798000480000
+            },
+            {
+              "id": "two-8",
+              "planned": null,
+              "actual": {
+                "reps": 10,
+                "loadGrams": null
+              },
+              "loggedAt": 1798000600000
+            }
+          ],
+          "pendingSetId": null,
+          "targetSets": 3,
+          "target": null,
+          "skipped": 0,
+          "done": false
+        },
+        {
+          "id": "two-9",
+          "exercise": {
+            "id": "dumbbells-goblet-squat",
+            "name": "Goblet squat",
+            "equipment": "dumbbells"
+          },
+          "sets": [
+            {
+              "id": "two-10",
+              "planned": null,
+              "actual": {
+                "reps": 10,
+                "loadGrams": 12500
+              },
+              "loggedAt": 1798000720000
+            }
+          ],
+          "pendingSetId": null,
+          "targetSets": 3,
+          "target": null,
+          "skipped": 0,
+          "done": false
+        }
+      ],
+      "activeId": "two-9",
+      "endedAt": 1798001020000,
+      "note": "First one, \"easy\" start",
+      "rest": null
+    }
+  ],
+  "saved": [
+    {
+      "id": "two-11",
+      "name": "Push day",
+      "moves": [
+        {
+          "exercise": {
+            "id": "bench-press",
+            "name": "Bench press",
+            "equipment": "barbell",
+            "aliases": []
+          },
+          "targetSets": 3,
+          "target": {
+            "reps": 7,
+            "loadGrams": 40000
+          }
+        },
+        {
+          "exercise": {
+            "id": "push-up",
+            "name": "Push-ups",
+            "equipment": "bodyweight",
+            "aliases": []
+          },
+          "targetSets": 2,
+          "target": {
+            "reps": 10,
+            "loadGrams": null
+          }
+        },
+        {
+          "exercise": {
+            "id": "dumbbells-goblet-squat",
+            "name": "Goblet squat",
+            "equipment": "dumbbells",
+            "aliases": []
+          },
+          "targetSets": 1,
+          "target": {
+            "reps": 10,
+            "loadGrams": 12500
+          }
+        }
+      ]
+    }
+  ],
+  "custom": [
+    {
+      "id": "two-12",
+      "name": "Landmine press",
+      "equipment": "barbell",
+      "aliases": []
+    }
+  ],
+  "favourites": [
+    "bench-press"
+  ],
+  "settings": {
+    "bar": 15000,
+    "plates": [
+      {
+        "grams": 25000,
+        "pairs": 2
+      },
+      {
+        "grams": 20000,
+        "pairs": 2
+      },
+      {
+        "grams": 15000,
+        "pairs": 2
+      },
+      {
+        "grams": 10000,
+        "pairs": 2
+      },
+      {
+        "grams": 5000,
+        "pairs": 2
+      },
+      {
+        "grams": 2500,
+        "pairs": 2
+      },
+      {
+        "grams": 1250,
+        "pairs": 2
+      }
+    ],
+    "restSeconds": 120,
+    "showBar": true,
+    "restFeedback": true
+  }
+}

@@ -9,7 +9,7 @@ import { fixture } from './workout-fixtures'
 // Findings from the 20 December quick-log UX review, each reproduced as it was found.
 
 beforeEach(() => {
-  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} })
+  vi.stubGlobal('localStorage', { getItem: (key: string) => key === 'gym-welcome' ? 'seen' : null, setItem: () => {} })
 })
 
 afterEach(() => {

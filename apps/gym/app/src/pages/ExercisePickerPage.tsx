@@ -1,11 +1,17 @@
-import type { Equipment, Exercise } from '@/lib/workout/exercises'
+import type { Exercise } from '@/lib/workout/exercises'
+import type { Equipment } from '@/lib/workout/measures'
 import { FilterField } from '@ld/forms'
 import { AppBar, ScreenContent, ScreenFooter } from '@ld/mobile-ui'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
+import { GuideSheet } from '@/components/GuideSheet'
+import { CustomExerciseForm } from '@/features/exercises/CustomExerciseForm'
+import { EquipmentChips } from '@/features/exercises/EquipmentChips'
 import { SaveError } from '@/features/workout/SaveError'
-import { EQUIPMENT, equipmentLabel, exercises, searchExercises } from '@/lib/workout/exercises'
+import { exercises, searchExercises } from '@/lib/workout/exercises'
+import { guideFor } from '@/lib/workout/guide'
+import { equipmentLabel } from '@/lib/workout/measures'
 
 /**
  * One list. The docked field filters the page itself (no suggestions over it), the first match is brought into view
@@ -21,21 +27,21 @@ export function ExercisePickerPage() {
   const replaceId = params.get('replace') ?? undefined
   const slot = params.get('programme') && params.get('day') ? { programmeId: params.get('programme')!, dayId: params.get('day')! } : null
   const back = slot ? `/programmes/${slot.programmeId}` : queue || replaceId ? '/plan' : workout ? '/workout' : '/'
-  const [customName, setCustomName] = useState('')
-  const [equipment, setEquipment] = useState<Equipment>('barbell')
+  const [kit, setKit] = useState<Equipment | null>(null)
   const [expanded, setExpanded] = useState(false)
+  const [guide, setGuide] = useState<Exercise | null>(null)
   const firstMatch = useRef<HTMLLIElement>(null)
   const recent = [...library.history, ...(workout ? [workout] : [])].flatMap(w => w.moves.map(m => m.exercise.id)).reverse()
   const catalogue = [...exercises, ...library.custom]
-  const matches = searchExercises(query, catalogue).sort((a, b) => Number(library.favourites.includes(b.id)) - Number(library.favourites.includes(a.id)) || Number(recent.includes(b.id)) - Number(recent.includes(a.id)))
-  const shown = query || expanded ? matches : matches.slice(0, 12)
+  const matches = searchExercises(query, kit ? catalogue.filter(e => e.equipment === kit) : catalogue).sort((a, b) => Number(library.favourites.includes(b.id)) - Number(library.favourites.includes(a.id)) || Number(recent.includes(b.id)) - Number(recent.includes(a.id)))
+  const shown = query || kit || expanded ? matches : matches.slice(0, 12)
   const busy = saving || stale
   const count = `${matches.length} found`
 
   useEffect(() => {
     // The list may be scrolled far down (after Show all); the best match must not stay out of sight.
     firstMatch.current?.scrollIntoView?.({ block: 'nearest' })
-  }, [query])
+  }, [query, kit])
 
   async function choose(exercise: Exercise) {
     if (busy)
@@ -78,6 +84,7 @@ export function ExercisePickerPage() {
           {' '}
           <span>Pick a move.</span>
         </h1>
+        <EquipmentChips value={kit} onChange={setKit} />
         <section aria-label="Exercises" className="drawing-frame border border-base-300 bg-base-100">
           <div className="title-strip measure">
             <h2>Exercises</h2>
@@ -93,33 +100,23 @@ export function ExercisePickerPage() {
                           <span className="measure block">{equipmentLabel[exercise.equipment]}</span>
                           <strong className="text-lg">{exercise.name}</strong>
                         </span>
-                        <span aria-hidden="true">→</span>
                       </button>
+                      {guideFor(exercise.id) && <button type="button" className="btn btn-ghost btn-square text-lg" aria-label={`How to do ${exercise.name}`} onClick={() => setGuide(exercise)}>?</button>}
                       <button type="button" className="btn btn-ghost btn-square" disabled={busy} aria-label={`Favourite ${exercise.name}`} aria-pressed={library.favourites.includes(exercise.id)} onClick={() => void commit({ kind: 'favourite', exerciseId: exercise.id }, library.revision)}>{library.favourites.includes(exercise.id) ? '★' : '☆'}</button>
                     </li>
                   ))}
                 </ul>
               )
-            : <p className="p-4">No exercises match. Try a different name, or add it below.</p>}
+            : <p className="p-4">{kit ? `No ${equipmentLabel[kit].toLowerCase()} exercises match. Try All, or add it below.` : 'No exercises match. Try a different name, or add it below.'}</p>}
         </section>
-        {!query && !expanded && matches.length > 12 && (
+        {!query && !kit && !expanded && matches.length > 12 && (
           <button type="button" className="btn btn-outline w-full mt-4" onClick={() => setExpanded(true)}>
             {`Show all ${matches.length}`}
           </button>
         )}
-        <section className="mt-5 border border-base-300 bg-base-100 p-4">
-          <h2 className="font-bold text-lg">Custom exercise</h2>
-          <label className="measure block mt-3">
-            Name
-            <input className="input w-full mt-1" value={customName} maxLength={120} onChange={event => setCustomName(event.target.value)} />
-          </label>
-          <label className="measure block mt-3">
-            Equipment
-            <select className="select w-full mt-1" value={equipment} onChange={event => setEquipment(event.target.value as Equipment)}>{EQUIPMENT.map(e => <option key={e} value={e}>{equipmentLabel[e]}</option>)}</select>
-          </label>
-          <button type="button" className="btn btn-outline w-full mt-3" disabled={busy || !customName.trim() || catalogue.some(e => e.name.toLowerCase() === customName.trim().toLowerCase() && e.equipment === equipment)} onClick={() => void choose({ id: 'new-custom', name: customName, equipment, aliases: [] })}>Add custom exercise</button>
-        </section>
+        <CustomExerciseForm query={query} busy={busy} taken={(name, equipment) => catalogue.some(e => e.name.toLowerCase() === name.toLowerCase() && e.equipment === equipment)} onAdd={exercise => void choose(exercise)} />
       </ScreenContent>
+      <GuideSheet exercise={guide} onClose={() => setGuide(null)} />
     </>
   )
 }

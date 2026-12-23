@@ -8,7 +8,7 @@ export function EditSetPage() {
   const { workout: active, library, commit } = useWorkout()
   const workout = id ? library.history.find(w => w.id === id) : active
   const navigate = useNavigate()
-  const { state } = useLocation() as { state: { from?: string } | null }
+  const { state } = useLocation() as { state: { from?: string, back?: unknown } | null }
   // Back to the screen the correction started from (Finish, the logger, Today), with its totals redrawn.
   const back = state?.from ?? (id ? `/history/${id}` : '/workout')
   const move = workout?.moves.find(entry => moveId ? entry.id === moveId : entry.sets.some(set => set.id === setId))
@@ -19,7 +19,7 @@ export function EditSetPage() {
 
   return (
     <>
-      <AppBar title="Edit logged set" onBack={() => navigate(back)} onHome={() => navigate('/')} />
+      <AppBar title="Edit logged set" onBack={() => navigate(back, { state: state?.back })} onHome={() => navigate('/')} />
       <SetEditor
         key={set?.id ?? move.id}
         move={move}
@@ -30,7 +30,7 @@ export function EditSetPage() {
         onSave={async (actual, effort) => {
           const saved = await commit(set ? { kind: 'edit', moveId: move.id, setId: set.id, actual, workoutId: id, effort } : { kind: 'append', moveId: move.id, workoutId: workout.id, actual, effort }, library.revision)
           if (saved)
-            navigate(back, { replace: true })
+            navigate(back, { replace: true, state: state?.back })
           return saved
         }}
       />

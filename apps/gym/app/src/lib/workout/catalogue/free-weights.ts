@@ -1,0 +1,98 @@
+import type { Exercise } from './entry'
+import { entry, idFor } from './entry'
+
+type Rest = Parameters<typeof entry> extends [unknown, unknown, unknown, ...infer R] ? R : never
+const bar = (name: string, ...rest: Rest) => entry('barbell', idFor('barbell', name), name, ...rest)
+const db = (name: string, ...rest: Rest) => entry('dumbbells', idFor('dumbbells', name), name, ...rest)
+
+/** A single dumbbell held in both hands: its weight is counted once. */
+const ONE = { hands: 1 } as const
+
+export const barbell: Exercise[] = [
+  bar('Front squat', 'squat'),
+  bar('Romanian deadlift', 'hinge', 'rdl|stiff leg'),
+  bar('Sumo deadlift', 'hinge', 'wide stance'),
+  bar('Incline bench press', 'push', 'incline chest press'),
+  bar('Decline bench press', 'push'),
+  bar('Close grip bench press', 'push', 'tricep bench'),
+  bar('Floor press', 'push'),
+  bar('Push press', 'push'),
+  bar('Pendlay row', 'pull', 'dead stop row'),
+  bar('High pull', 'hinge'),
+  bar('Power clean', 'hinge'),
+  bar('Hang clean', 'hinge'),
+  bar('Clean and jerk', 'hinge'),
+  bar('Power snatch', 'hinge'),
+  bar('Hang snatch', 'hinge'),
+  bar('Snatch', 'hinge'),
+  bar('Good morning', 'hinge'),
+  bar('Hip thrust', 'hinge', 'glutes'),
+  bar('Glute bridge', 'hinge'),
+  bar('Barbell curl', 'pull', 'biceps curl|ez bar curl'),
+  bar('Reverse curl', 'pull', 'forearm'),
+  bar('Skull crusher', 'push', 'lying tricep extension|french press'),
+  bar('Upright row', 'pull'),
+  bar('Shrug', 'pull', 'traps'),
+  bar('Zercher squat', 'squat'),
+  bar('Paused squat', 'squat', 'pause squat'),
+  bar('Box squat', 'squat'),
+  bar('Barbell lunge', 'squat'),
+  bar('Split squat', 'squat'),
+  bar('Calf raise', 'squat'),
+]
+
+export const dumbbells: Exercise[] = [
+  db('Incline dumbbell press', 'push', 'incline chest press'),
+  db('Decline dumbbell press', 'push'),
+  db('Dumbbell floor press', 'push'),
+  db('Dumbbell fly', 'push', 'chest fly|flye'),
+  db('Incline fly', 'push', 'flye'),
+  db('Dumbbell pullover', 'pull', 'lats', ONE),
+  db('Dumbbell shoulder press', 'push', 'overhead press|seated press'),
+  db('Arnold press', 'push', 'shoulder press'),
+  db('Lateral raise', 'push', 'side raise|side delts'),
+  db('Front raise', 'push'),
+  db('Reverse fly', 'pull', 'rear delt|bent over raise'),
+  db('Hammer curl', 'pull', 'biceps'),
+  db('Incline curl', 'pull', 'biceps'),
+  db('Concentration curl', 'pull', 'biceps'),
+  db('Preacher curl', 'pull', 'biceps'),
+  db('Zottman curl', 'pull', 'forearm'),
+  db('Dumbbell tricep extension', 'push', 'overhead extension|french press'),
+  db('Tricep kickback', 'push'),
+  db('Dumbbell shrug', 'pull', 'traps'),
+  db('Renegade row', 'pull', 'plank row'),
+  db('Chest supported row', 'pull', 'incline row'),
+  db('Dumbbell squat', 'squat'),
+  db('Goblet squat', 'squat', '', ONE),
+  db('Dumbbell Romanian deadlift', 'hinge', 'rdl'),
+  db('Dumbbell deadlift', 'hinge'),
+  db('Dumbbell lunge', 'squat'),
+  db('Dumbbell step-up', 'squat', 'box step'),
+  db('Bulgarian split squat', 'squat', 'rear foot elevated'),
+  db('Dumbbell calf raise', 'squat'),
+  db('Dumbbell hip thrust', 'hinge', 'glutes', ONE),
+  db('Dumbbell clean', 'hinge'),
+  db('Dumbbell snatch', 'hinge'),
+  entry('dumbbells', 'dumbbells-farmers-carry', 'Farmer\'s carry', 'carry', 'farmers walk|loaded carry|grip', { measure: 'load-time' }),
+  entry('dumbbells', 'dumbbells-suitcase-carry', 'Suitcase carry', 'carry', 'one arm carry|side carry', { measure: 'load-time', hands: 1 }),
+]
+
+export const kettlebells: Exercise[] = [
+  entry('kettlebell', 'kettlebell-swing', 'Kettlebell swing', 'hinge', 'kb swing|russian swing'),
+  entry('kettlebell', 'kettlebell-goblet-squat', 'Kettlebell goblet squat', 'squat', 'kb squat'),
+  entry('kettlebell', 'kettlebell-deadlift', 'Kettlebell deadlift', 'hinge', 'kb deadlift'),
+  entry('kettlebell', 'kettlebell-single-leg-deadlift', 'Kettlebell single leg deadlift', 'hinge', 'kb rdl|one leg deadlift'),
+  entry('kettlebell', 'kettlebell-clean', 'Kettlebell clean', 'hinge', 'kb clean'),
+  entry('kettlebell', 'kettlebell-press', 'Kettlebell press', 'push', 'kb press|shoulder press|overhead press'),
+  entry('kettlebell', 'kettlebell-clean-and-press', 'Kettlebell clean and press', 'push', 'kb clean press'),
+  entry('kettlebell', 'kettlebell-snatch', 'Kettlebell snatch', 'hinge', 'kb snatch'),
+  entry('kettlebell', 'kettlebell-row', 'Kettlebell row', 'pull', 'kb row|one arm row'),
+  entry('kettlebell', 'kettlebell-front-rack-squat', 'Double kettlebell front squat', 'squat', 'kb rack squat', { hands: 2 }),
+  entry('kettlebell', 'kettlebell-lunge', 'Kettlebell lunge', 'squat', 'kb lunge'),
+  entry('kettlebell', 'kettlebell-turkish-get-up', 'Turkish get-up', 'core', 'tgu|getup'),
+  entry('kettlebell', 'kettlebell-windmill', 'Kettlebell windmill', 'core', 'kb windmill'),
+  entry('kettlebell', 'kettlebell-farmers-carry', 'Kettlebell farmer\'s carry', 'carry', 'kb farmers walk|loaded carry', { measure: 'load-time', hands: 2 }),
+  entry('kettlebell', 'kettlebell-overhead-carry', 'Overhead carry', 'carry', 'waiter walk|kb overhead', { measure: 'load-time' }),
+  entry('kettlebell', 'kettlebell-front-rack-carry', 'Front rack carry', 'carry', 'kb rack walk', { measure: 'load-time', hands: 2 }),
+]

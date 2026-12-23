@@ -1,10 +1,10 @@
-import type { Exercise } from './exercises'
 import type { LibraryDay, LibraryProgramme, LibrarySlot } from './library-programmes'
 import type { Kit } from './profile'
 import type { ProgrammeDraft, SlotDraft } from './programme'
-import { findExercise } from './exercises'
+import { findExercise, refOf } from './exercises'
 import { supportedDays } from './library-programmes'
 import { kitAllows } from './profile'
+import { slotAfterSwap } from './programme'
 
 export interface ResolvedSlot extends SlotDraft {
   /** The written exercise this slot was swapped away from for the person's kit, if any. */
@@ -13,22 +13,18 @@ export interface ResolvedSlot extends SlotDraft {
   missing: boolean
 }
 
-function exerciseRef(e: Exercise) {
-  return { id: e.id, name: e.name, equipment: e.equipment }
-}
-
-/** Keep the written exercise if the kit allows it, else the first allowed swap. A swap keeps the slot's sets and range. */
+/** Keep the written exercise if the kit allows it, else the first allowed swap. A swap keeps the slot's sets and range while the unit is the same. */
 export function resolveSlot(slot: LibrarySlot, kit: Kit): ResolvedSlot {
   const written = findExercise(slot.exercise)
   if (!written)
     throw new Error(`Unknown library exercise ${slot.exercise}`)
-  const base = { sets: slot.sets, repMin: slot.repMin, repMax: slot.repMax, startGrams: null }
-  if (kitAllows(kit, written.equipment))
-    return { ...base, exercise: exerciseRef(written), swaps: slot.swaps, swappedFrom: null, missing: false }
-  const alternative = slot.swaps.map(id => findExercise(id)).find(e => e && kitAllows(kit, e.equipment))
+  const base = { sets: slot.sets, min: slot.min, max: slot.max, startGrams: null }
+  if (kitAllows(kit, written))
+    return { ...base, exercise: refOf(written), swaps: slot.swaps, swappedFrom: null, missing: false }
+  const alternative = slot.swaps.map(id => findExercise(id)).find(e => e && kitAllows(kit, e))
   if (!alternative)
-    return { ...base, exercise: exerciseRef(written), swaps: slot.swaps, swappedFrom: null, missing: true }
-  return { ...base, exercise: exerciseRef(alternative), swaps: [written.id, ...slot.swaps.filter(id => id !== alternative.id)], swappedFrom: written.name, missing: false }
+    return { ...base, exercise: refOf(written), swaps: slot.swaps, swappedFrom: null, missing: true }
+  return { ...base, ...slotAfterSwap(base, written, alternative), exercise: refOf(alternative), swaps: [written.id, ...slot.swaps.filter(id => id !== alternative.id)], swappedFrom: written.name, missing: false }
 }
 
 export function resolveDay(day: LibraryDay, kit: Kit): { name: string, slots: ResolvedSlot[] } {
@@ -54,6 +50,7 @@ export function draftFromLibrary(p: LibraryProgramme, answers: { daysPerWeek: nu
     source: { id: p.id, version: p.version },
     weekdays: answers.weekdays,
     lighterEvery: p.lighterEvery,
+    weeks: p.weeks,
     days: days.map((day) => {
       const resolved = resolveDay(day, answers.kit)
       return { name: resolved.name, slots: resolved.slots.map(({ swappedFrom: _from, missing: _missing, ...slot }) => ({ ...slot, startGrams: answers.startGrams[slot.exercise.id] ?? null })) }
