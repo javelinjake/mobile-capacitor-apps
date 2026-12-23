@@ -86,6 +86,7 @@ Start with the [15 December review of main and the proposals](research/2026-12-1
 
 | Change | Status | Date | Summary |
 | --- | --- | --- | --- |
+| [The design review's five steps](archive/2026-12-23-design-review-changes.md) | built | 2026-12-23 | A new home screen (Collect, the match, one To do list), the result first at full time, calmer screens, and the bugs found by the 23 December design review. |
 | [M8 · Repeatable club projects](archive/2026-12-15-club-projects.md) | built | 2026-12-15 | Repeatable club projects. |
 | [Keep Gauntlet finishes separate when switching clubs](archive/2026-12-15-gauntlet-finish-scope.md) | built | 2026-12-15 | Keep the original taps and retry key for one club’s match without reusing them for the next account on the device. |
 | [Gauntlet fixes from the 15 December review](archive/2026-12-15-gauntlet-review-fixes.md) | built | 2026-12-15 | A lost finish never strands a match, nothing kicks off while hidden, one match at a time, the moment under reduced motion, Monday's new week, and the Tactics Room link. |

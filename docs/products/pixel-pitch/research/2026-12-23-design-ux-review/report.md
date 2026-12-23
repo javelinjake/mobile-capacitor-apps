@@ -2,6 +2,8 @@
 
 Summary: The home screen puts Collect under eight other cards and outlines 13 at once; one collect card, one match card and one To do list fit on the first screen. Also seven bugs, including button styles that are overridden.
 
+All five steps in section 7 were built the same day: see [what was built](../../archive/2026-12-23-design-review-changes.md). The text below describes the app as it was before them.
+
 ## The short version
 
 1. **Collect is hard to find because of where it sits and because nothing points to it.** A returning player scrolls 2.5 screens to reach it. The "Ready now" list at the top leaves the coins out on purpose, and can say "All caught up for now" while the stadium is full and earning nothing.
