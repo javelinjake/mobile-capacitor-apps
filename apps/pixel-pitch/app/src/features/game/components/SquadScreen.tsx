@@ -59,7 +59,7 @@ export function SquadScreen({ game }: { game: GameResponse }) {
   const odds = matchOdds(sideOf(state.formation, score), rivalSide(rival), config, warmup)
   const bonus = albumPower(state, config)
   const fielded = state.lineup.map(id => (id ? byId.get(id)?.fielded ?? null : null))
-  const { best, isBest } = useBestFormation(game)
+  const { best, gain } = useBestFormation(game)
 
   // New signings since the squad was last looked at on this phone. Worked out once on arrival, then all marked seen.
   const [unseen] = useState(() => unseenCards(game.cards.map(card => card.id)))
@@ -162,16 +162,13 @@ export function SquadScreen({ game }: { game: GameResponse }) {
                 ))}
               </div>
 
-              <Matchup score={score} rival={rival} odds={odds} formation={state.formation} best={best} isBest={isBest} warmup={warmup} onSwitch={option => save(option.formation, option.ids)} />
+              <Matchup score={score} rival={rival} odds={odds} formation={state.formation} best={best} gain={gain} warmup={warmup} onSwitch={option => save(option.formation, option.ids)} />
 
               <LineupPitch formation={state.formation} lineup={state.lineup} byId={byId} score={score} kit={kit} onSlot={slot => setSheet({ kind: 'slot', slot })} />
 
               {gap && requestsOpen(state, config) && (
                 <Link className="btn btn-outline min-h-12 h-auto whitespace-normal" to={`/transfers?request=position&target=${gap.role}`}>
-                  {gap.fit === 0 ? 'Empty position' : 'Playing out of position'}
-                  {' '}
-                  · Find a
-                  {gap.role}
+                  {`${gap.fit === 0 ? 'Empty position' : 'Playing out of position'} · Find a ${gap.role}`}
                 </Link>
               )}
               <SavedSides

@@ -34,10 +34,17 @@ describe('the Ready now list', () => {
       grounds: { ...state.grounds, build: { kind: 'ground', id: 'training', level: 2, readyAt: T0 - 1 }, training: [{ cardId: '1', readyAt: T0 - 1 }, { cardId: '2', readyAt: T0 + 60_000 }] },
     }), { toWatch: 14, cups: { level: { ready: true, left: 1 }, allComers: { ready: false, at: T0 + 1 }, ready: 1 } })
     expect(keys(lines).slice(0, 4)).toEqual(['watch:14', 'cup', 'build:training:2', 'training'])
-    expect(lines.map(line => line.label)).toEqual(expect.arrayContaining(['Match 14 to watch', 'Cup tie to play', 'Training Ground done', 'Training session done']))
+    expect(lines.map(line => line.label)).toEqual(expect.arrayContaining(['Match 15 to watch', 'Cup tie to play', 'Training Ground done', 'Training session done']))
     expect(lines.find(line => line.key === 'cup')!.to).toBe('/league?tab=cups')
     // A tie with a countdown stays in Coming up.
     expect(keys(lines)).not.toContain('all-comers')
+  })
+
+  it('names a match by the number every other screen gives it, the first one included', () => {
+    const label = (toWatch: number) => list(undefined, { toWatch }).find(line => line.key === `watch:${toWatch}`)!.label
+    expect(label(0)).toBe('Match 1 to watch')
+    expect(label(21)).toBe('Match 22 to watch')
+    expect(label(-3)).toBe('A match to watch')
   })
 
   it('always has a Gauntlet line once it is open: the new week, then the furthest rung', () => {

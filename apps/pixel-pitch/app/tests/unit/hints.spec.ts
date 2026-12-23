@@ -62,6 +62,17 @@ describe('the next tap', () => {
     expect(skipped?.id.startsWith('quest-')).toBe(false)
   })
 
+  it('puts away only the hint that was skipped, on a guided step too, and comes back for the next step', () => {
+    const first = hint(game())!
+    expect(hint(game(), [first.id])).toBeNull()
+    // The step is done: its claim is a hint of its own.
+    expect(hint(game(state => ({ ...state, packsOpened: 1 })), [first.id])?.id).toBe('claim-open-pack')
+    const physio = game(state => pastGuided({ ...state, coins: 1_000_000 }))
+    const before = ['merge', 'big-chance', 'cup-tie']
+    expect(hint(physio, before)?.id).toBe('build-physio')
+    expect(hint(physio, [...before, 'build-physio'])?.id).toBe('transfers')
+  })
+
   it('never points at crews or the All-Comers Cup before they open', () => {
     const tapped: string[] = []
     const seen: string[] = []

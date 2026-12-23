@@ -20,13 +20,14 @@ function Bar({ label, value, max, colour }: { label: string, value: number, max:
  * The next match at a glance, above the pitch: your lineup's score against the rival's rating, the odds, and, when
  * another formation would do better, one clear button to switch to it with your best five.
  */
-export function Matchup({ score, rival, odds, formation, best, isBest, warmup, onSwitch }: {
+export function Matchup({ score, rival, odds, formation, best, gain, warmup, onSwitch }: {
   score: LineupScore
   rival: Rival
   odds: Odds
   formation: FormationId
   best: FormationOption | undefined
-  isBest: boolean
+  /** What switching to `best` changes (`visibleGain`), or null when the formation picked is as good. */
+  gain: string | null
   warmup: number
   onSwitch: (option: FormationOption) => void
 }) {
@@ -42,7 +43,7 @@ export function Matchup({ score, rival, odds, formation, best, isBest, warmup, o
           <span className="pp-label truncate underline decoration-slate-light underline-offset-2">{`${rival.name} · ${FORMATIONS[rival.formation].name}`}</span>
           <span className="text-3xl leading-none font-bold tabular-nums">{rival.rating}</span>
         </Link>
-        {isBest ? <span className="mb-1 bg-success px-1.5 text-sm font-bold text-success-content" title={`${FORMATIONS[formation].name} is your best formation against them.`}>BEST</span> : null}
+        {gain === null ? <span className="mb-1 bg-success px-1.5 text-sm font-bold text-success-content" title={`${FORMATIONS[formation].name} is your best formation against them.`}>BEST</span> : null}
       </div>
       <div className="flex h-2.5 gap-0.5" aria-hidden="true">
         <span className="bg-success" style={{ width: formatPercent(odds.win) }} />
@@ -51,38 +52,29 @@ export function Matchup({ score, rival, odds, formation, best, isBest, warmup, o
       </div>
       <span className="text-sm tabular-nums">{`Win ${formatPercent(odds.win)} · Draw ${formatPercent(odds.draw)} · Loss ${formatPercent(odds.loss)}`}</span>
       {warmup > 0 ? <span className="text-sm text-success">{`Includes your warm-up: ${formatPercent(warmup, { signed: true })} attack.`}</span> : null}
-      {isBest || !best
+      {gain === null || !best
         ? best ? <span className="text-sm text-success">{`${FORMATIONS[formation].name} is your best formation against them.`}</span> : null
         : (
             <div className="flex flex-col gap-2">
-              <table className="table table-sm text-center tabular-nums">
-                <caption>
-                  Against
-                  {rival.name}
-                </caption>
-                <thead>
+              <table className="w-full text-right text-sm tabular-nums [&_td]:border-t-2 [&_td]:border-slate [&_td]:py-1.5 [&_tbody_th]:border-t-2 [&_tbody_th]:border-slate [&_tbody_th]:text-left [&_th]:font-normal">
+                <caption className="pb-1 text-left text-muted">{`Against ${rival.name}`}</caption>
+                <thead className="text-muted">
                   <tr>
-                    <th>Five</th>
-                    <th>ATT</th>
-                    <th>DEF</th>
-                    <th>Win</th>
+                    <th scope="col" className="text-left">Five</th>
+                    <th scope="col">ATT</th>
+                    <th scope="col">DEF</th>
+                    <th scope="col">Win</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <th>
-                      Current
-                      {formation}
-                    </th>
+                    <th scope="row">{`Now · ${FORMATIONS[formation].name}`}</th>
                     <td>{Math.round(score.att)}</td>
                     <td>{Math.round(score.def)}</td>
                     <td>{formatPercent(odds.win)}</td>
                   </tr>
                   <tr>
-                    <th>
-                      Best
-                      {best.formation}
-                    </th>
+                    <th scope="row">{`Best · ${FORMATIONS[best.formation].name}`}</th>
                     <td>{Math.round(best.att)}</td>
                     <td>{Math.round(best.def)}</td>
                     <td>{formatPercent(best.odds.win)}</td>
@@ -90,7 +82,7 @@ export function Matchup({ score, rival, odds, formation, best, isBest, warmup, o
                 </tbody>
               </table>
               <button type="button" data-sound="swap" className="btn btn-primary h-auto min-h-12 px-3 py-2 leading-snug whitespace-normal" onClick={() => onSwitch(best)}>
-                {`Switch to ${FORMATIONS[best.formation].name} with your best five: win ${formatPercent(best.odds.win)}`}
+                {`Switch to ${FORMATIONS[best.formation].name} with your best five: ${gain}`}
               </button>
             </div>
           )}

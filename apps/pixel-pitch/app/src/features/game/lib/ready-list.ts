@@ -40,7 +40,7 @@ export function readyList({ game, config, catalogue, now, cups, toWatch, gauntle
   const lines: ReadyLine[] = []
 
   if (toWatch !== null)
-    lines.push({ key: `watch:${toWatch}`, label: toWatch > 0 ? `Match ${toWatch} to watch` : 'A match to watch', to: `/match/${toWatch}` })
+    lines.push({ key: `watch:${toWatch}`, label: toWatch >= 0 ? `Match ${toWatch + 1} to watch` : 'A match to watch', to: `/match/${toWatch}` })
   if (cups?.level?.ready)
     lines.push({ key: 'cup', label: cups.level.left > 1 ? `${cups.level.left} cup ties to play` : 'Cup tie to play', to: '/league?tab=cups' })
   if (cups?.allComers?.ready)

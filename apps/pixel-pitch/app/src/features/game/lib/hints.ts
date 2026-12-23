@@ -26,7 +26,7 @@ interface HintInput {
   game: GameResponse
   config: GameConfig
   now: number
-  /** Hints tapped once, kept on the device. */
+  /** Hints tapped once, or skipped on the Next strip: kept on the device, and not shown again. */
   tapped: ReadonlySet<string>
   /** The quest step or daily goal the player set off to do from its Go button, if any. */
   followed?: Followed | null
@@ -122,7 +122,7 @@ function featureHints({ game, config, now, tapped }: HintInput): Hint | null {
     firstBuild('office', 'Manager\'s Office', state, config, now),
     firstBuild('academy', 'Youth Academy', state, config, now),
   ]
-  return candidates.find(hint => hint !== null && !(hint.tapDone && tapped.has(hint.id))) ?? null
+  return candidates.find(hint => hint !== null && !tapped.has(hint.id)) ?? null
 }
 
 /** The quest chain's hint: a reward to claim (on any step), or on a guided step, the button that does it. */
@@ -139,10 +139,12 @@ function questHint(quest: Quest | null): Hint | null {
 
 /** The hint to show now, or null: the quest chain first, then the parts of the game not yet met. */
 export function currentHint(input: HintInput): Hint | null {
+  const unless = (hint: Hint | null) => (hint && input.tapped.has(hint.id) ? null : hint)
   // An opened pack is finished before anything else in the first session: the players in it are the squad.
-  if (input.game.club.state.pendingPack !== null && !firstStepsDone(input.game, input.config))
-    return { id: 'pending-pack', path: '/packs', targets: ['reveal-next', 'sign-confirm', 'open-pending'], label: 'Finish opening your pack', steps: true }
-  return questHint(questNow(input.game, input.config)) ?? followedHint(input.followed, input.game, input.config) ?? featureHints(input)
+  const pending: Hint | null = input.game.club.state.pendingPack !== null && !firstStepsDone(input.game, input.config)
+    ? { id: 'pending-pack', path: '/packs', targets: ['reveal-next', 'sign-confirm', 'open-pending'], label: 'Finish opening your pack', steps: true }
+    : null
+  return unless(pending) ?? unless(questHint(questNow(input.game, input.config))) ?? followedHint(input.followed, input.game, input.config) ?? featureHints(input)
 }
 
 /** The sub-tab a screen opens on with no `?tab=`. */

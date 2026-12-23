@@ -6,10 +6,11 @@ import { canUpgrade, challengePlayed, crewsUnlocked, energyAt, grandTitles, leag
 import { Link, useLocation } from 'react-router'
 import { HeaderButton, ScreenHeader } from '@/components/layout/GameChrome'
 import { TabsLayout } from '@/components/layout/TabsLayout'
-import { setHintsOn } from '@/hooks/use-hint-settings'
+import { markHintTapped } from '@/hooks/use-hint-settings'
 import { claimable } from '../lib/claimable'
 import { kitOf, nextRival } from '../lib/club'
 import { useCupTies } from '../lib/cup-ties'
+import { useFollowedHint } from '../lib/followed-hint'
 import { wornLook } from '../lib/looks'
 import { guidedTab, questNow } from '../lib/quests'
 import { clubBadgeCount, readyItems } from '../lib/ready-now'
@@ -42,14 +43,18 @@ function Wallet({ game }: { game: GameResponse }) {
   )
 }
 
-/** A strip above the tab bar with the next hint, a button to the screen it is on, and a way to turn hints off. */
+/**
+ * A strip above the tab bar with the next hint and a button to the screen it is on. Skip puts this one hint away; the
+ * next one still comes. Turning them all off is in Settings and on each screen's first pop-up, where it says so.
+ */
 function NextStep({ hint }: { hint: Hint }) {
+  const stopFollowing = useFollowedHint(store => store.clear)
   const to = hint.tab ? `${hint.path}?tab=${hint.tab}` : hint.path
   return (
     <aside aria-label="Next step" className="flex items-center gap-2 border-t-4 border-slate bg-base-100 px-4 py-2">
       <span className="font-display text-xs text-primary">NEXT</span>
       <span className="min-w-0 flex-1 text-sm">{hint.label}</span>
-      <button type="button" className="btn btn-ghost btn-sm min-h-11 px-2 text-muted" aria-label="Skip all hints" onClick={() => setHintsOn(false)}>Skip</button>
+      <button type="button" className="btn btn-ghost btn-sm min-h-11 px-2 text-muted" aria-label="Skip this hint" onClick={() => (hint.id.startsWith('follow-') ? stopFollowing() : markHintTapped(hint.id))}>Skip</button>
       <Link to={to} className="btn btn-primary btn-sm min-h-11">Go</Link>
     </aside>
   )
