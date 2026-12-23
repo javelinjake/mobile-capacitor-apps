@@ -20,7 +20,8 @@ test('warm up, say why a weight changed, and reach the end of a programme', asyn
   await page.getByRole('textbox', { name: 'Total load (kg)' }).fill('60')
   await page.getByRole('button', { name: /^Warm-up/ }).click()
   const sheet = page.getByRole('dialog', { name: 'Warm-up' })
-  await sheet.getByRole('checkbox', { name: /^5 × 30 kg/ }).check()
+  // Ticked once it is saved, a moment after the tap, so the next line waits for it.
+  await sheet.getByRole('checkbox', { name: /^5 × 30 kg/ }).click()
   await expect(sheet.getByRole('checkbox', { name: /^5 × 30 kg/ })).toBeChecked()
   await sheet.getByRole('button', { name: 'Back to the set' }).click()
   await expect(page.getByRole('button', { name: 'Warm-up 1 of 3 done' })).toBeVisible()

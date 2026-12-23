@@ -157,8 +157,14 @@
   padding: 1rem 1.25rem 1.5rem;
 }
 
+/* Grows with a long day name, which people write themselves, instead of letting it spill out. */
 .plan-footer .btn-primary {
+  height: auto;
   min-height: 3.25rem;
+  padding: 0.5rem 0.75rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   font-weight: 700;
   font-size: 1.125rem;
   letter-spacing: -0.025em;

@@ -69,7 +69,7 @@ export function RoundUpPage() {
           <div className="grid gap-3">
             <button type="button" className="btn btn-primary h-auto py-3" disabled={busy} onClick={() => void choose({ kind: 'programme-again', programmeId: programme.id }, '/')}>{`Go round again, ${programme.weeks} more rounds`}</button>
             <Link className="btn btn-outline h-auto bg-base-100 py-3" to="/library">Choose another programme</Link>
-            <button type="button" className="btn btn-outline h-auto bg-base-100 py-3" disabled={busy} onClick={() => void choose({ kind: 'programme-update', programmeId: programme.id, patch: { weeks: null } }, '/')}>Keep going with no end</button>
+            <button type="button" className="btn btn-outline h-auto bg-base-100 py-3" disabled={busy} onClick={() => void choose({ kind: 'programme-keep-going', programmeId: programme.id }, '/')}>Keep going with no end</button>
             <button type="button" className="btn btn-outline h-auto bg-base-100 py-3" disabled={busy} onClick={() => void choose({ kind: 'programme-put-away', programmeId: programme.id }, '/')}>Nothing for now</button>
           </div>
           <p className="mt-3 text-sm">Your weights carry on from your history whichever you pick. The programme stays in Programmes.</p>

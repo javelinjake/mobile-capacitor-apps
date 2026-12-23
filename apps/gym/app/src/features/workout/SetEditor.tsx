@@ -36,7 +36,7 @@ export function SetEditor({ move, initial, initialEffort = null, number, editing
   const timed = isTimed(exercise)
   const weighed = isLoaded(exercise) || takesAddedWeight(exercise)
   // The clock belongs to the open set of the workout under way, never to a correction.
-  const timer = timed && move.pendingSetId && workout?.timer?.setId === move.pendingSetId ? workout.timer : null
+  const timer = !editing && timed && move.pendingSetId && workout?.timer?.setId === move.pendingSetId ? workout.timer : null
   const running = timer !== null && timer.stoppedAt === null
   const [reps, setReps] = useState(String(initial?.reps ?? 8))
   const [time, setTime] = useState(() => timeFields(timer?.stoppedAt ? readTimer(timer, timer.stoppedAt).elapsed : initial?.seconds ?? null))

@@ -7,9 +7,9 @@ Summary: Three cards and three switches on a new phone, history as a spreadsheet
 ## What it does
 
 - **First run** · Three cards (log a set, follow a plan or don't, it stays on this phone), each skippable, then Vibration, Show the bar and Keep the screen on, already set. It appears only when nothing has ever been saved, so an existing record never sees it. Settings → How Gym works shows the cards again.
-- **History as a spreadsheet** · One row for each set, with date, exercise, reps, load, what the load means (total, each hand or added), time, effort and note. Warm-ups are marked. Names and notes can never be read as a formula. Gym cannot import it, and the screen says so.
+- **History as a spreadsheet** · One row for each set, with date, exercise, reps, load, what the load means (total, each hand or added, by how many are held), time, effort and note. Warm-ups are marked. Names and notes can never be read as a formula. Gym cannot import it, and the screen says so.
 - **About and privacy** · What Gym keeps, that nothing leaves the phone unless exported, how alerts work, what phone backups include, how to delete it, and that the training advice is an unreviewed draft.
-- **Do this workout again** · The main action when a past session is opened from History. It starts a fresh session with the same exercises, sets and targets, and never moves a programme on.
+- **Do this workout again** · The main action when a past session is opened from History. It starts a fresh session with the same exercises, sets and targets, and never moves a programme on. An exercise that was planned but never reached keeps all its planned sets.
 
 ## Today, History and Settings reviewed
 

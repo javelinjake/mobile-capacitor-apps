@@ -87,7 +87,8 @@ export function measuresFor(equipment: Equipment): Measure[] {
 /** The measurement a new custom exercise starts with, from its equipment and what its name says. */
 export function defaultMeasure(equipment: Equipment, name = ''): Measure {
   const options = measuresFor(equipment)
-  if (options.includes('time') && /\b(?:plank|hold|hang|wall sit|l-sit)\b/i.test(name))
+  // A "hang" is a hold on a bar, except in a barbell lift, where it is where the lift starts: a hang clean has weight and reps.
+  if (options.includes('time') && (/\b(?:plank|hold|dead hang|wall sit|l-sit)\b/i.test(name) || (equipment === 'bodyweight' && /\bhang\b/i.test(name))))
     return 'time'
   if (options.includes('load-time') && /\b(?:carry|carries|farmer'?s?|yoke|walks?)\b/i.test(name))
     return 'load-time'

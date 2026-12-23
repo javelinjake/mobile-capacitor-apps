@@ -3,7 +3,7 @@ import type { ExerciseRef } from './measures'
 import type { SetValues, Workout } from './model'
 import type { ProgrammeDraft } from './programme'
 import { amountStep } from './engine'
-import { refOf } from './exercises'
+import { planRefOf, refOf } from './exercises'
 import { tidyGroups } from './groups'
 import { isTimed } from './measures'
 import { MAX_REPS_TARGET, MAX_SECONDS } from './model'
@@ -54,7 +54,7 @@ export function draftFromHistory(workout: Workout, name: string): ProgrammeDraft
       name: name.slice(0, 60),
       slots: tidyGroups(workout.moves.filter(m => m.sets.length).map((m) => {
         const amounts = m.sets.map(s => amountOf(s.actual))
-        return { exercise: refOf(m.exercise), swaps: [], sets: Math.min(20, Math.max(1, m.sets.length + m.skipped)), ...rangeFrom(Math.min(...amounts), m.exercise, Math.max(...amounts)), startGrams: null, group: m.group }
+        return { exercise: planRefOf(m.exercise), swaps: [], sets: Math.min(20, Math.max(1, m.sets.length + m.skipped)), ...rangeFrom(Math.min(...amounts), m.exercise, Math.max(...amounts)), startGrams: null, group: m.group }
       })),
     }],
   }

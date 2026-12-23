@@ -40,6 +40,38 @@ test('reminders are set from Settings, and a blocked phone says so', async ({ pa
   await expect(blocked.getByText(/^Your phone is blocking alerts from Gym/)).toBeVisible()
 })
 
+test('a new reminder time is kept without leaving the field', async ({ page }) => {
+  const phone = await fakePhone(page)
+  await page.goto('/settings')
+  await page.getByRole('switch', { name: 'Training reminders' }).click()
+  const hours = async () => [...new Set((await phone.waiting()).map(n => new Date(n.schedule.at).getHours()))]
+  await page.getByLabel('Time', { exact: true }).fill('07:10')
+  await expect.poll(hours).toEqual([7])
+  await page.reload()
+  await expect(page.getByLabel('Time', { exact: true })).toHaveValue('07:10')
+})
+
+test('alerts that came with a backup ask a phone that has not been asked', async ({ page }) => {
+  const phone = await fakePhone(page)
+  await page.goto('/settings')
+  await page.getByRole('switch', { name: 'Rest and timer alerts' }).click()
+  await expect.poll(async () => (await phone.state()).asked).toBe(1)
+  // The same library on another phone.
+  await page.evaluate(() => localStorage.removeItem('fake-phone'))
+  await page.reload()
+  await expect(page.getByText(/^This phone has not been asked/)).toBeVisible()
+
+  await page.goto('/exercises')
+  await page.getByRole('button', { name: 'Barbell Bench press', exact: true }).click()
+  await page.getByRole('textbox', { name: 'Total load (kg)' }).fill('40')
+  await page.getByRole('button', { name: 'Log set 1' }).click()
+  await page.getByRole('button', { name: 'Alert me' }).click()
+  await expect.poll(phone.waiting).toHaveLength(1)
+  await page.goto('/settings')
+  await expect(page.getByRole('switch', { name: 'Rest and timer alerts' })).toBeChecked()
+  await expect(page.getByText(/^This phone has not been asked/)).toHaveCount(0)
+})
+
 test('a browser, which cannot alert, is not offered it', async ({ page }) => {
   await page.goto('/settings')
   await expect(page.getByRole('switch', { name: 'Keep the screen on' })).toBeVisible()

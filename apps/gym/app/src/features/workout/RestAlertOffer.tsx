@@ -1,17 +1,29 @@
 import { isAndroid } from '@ld/native'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useWorkout } from '@/app/workout-context'
-import { askForAlerts, canAlert, phoneAlerts } from '@/lib/alerts'
+import { alertPermission, askForAlerts, canAlert, phoneAlerts } from '@/lib/alerts'
 
-/** Asked once, in the first rest, when it is plain what the alert is for. Either answer puts it away for good. */
+/**
+ * Asked once, in the first rest, when it is plain what the alert is for. Either answer puts it away for good, unless
+ * alerts came on with a restored backup and this phone has never been asked.
+ */
 export function RestAlertOffer() {
   const { library, latest, commit, saving, stale } = useWorkout()
   const [blocked, setBlocked] = useState(false)
-  if (!canAlert() || (library.settings.restNotify !== null && !blocked))
+  const [unasked, setUnasked] = useState(false)
+  const { restNotify } = library.settings
+
+  useEffect(() => {
+    if (canAlert() && restNotify)
+      void alertPermission().then(permission => setUnasked(permission === 'prompt'))
+  }, [restNotify])
+
+  if (!canAlert() || (restNotify !== null && !(restNotify && unasked) && !blocked))
     return null
 
   async function answer(yes: boolean) {
     const allowed = yes && await askForAlerts()
+    setUnasked(false)
     if (yes && !allowed)
       setBlocked(true)
     if (await commit({ kind: 'settings', settings: { ...latest().library.settings, restNotify: yes } }, latest().library.revision) && allowed)

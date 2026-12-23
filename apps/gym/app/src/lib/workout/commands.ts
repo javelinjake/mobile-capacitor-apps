@@ -3,7 +3,7 @@ import type { Library, TrainingSettings } from './library'
 import type { Workout } from './model'
 import type { ProgrammeCommand } from './programme-commands'
 import type { SessionCommand, SessionContext } from './session'
-import { refOf } from './exercises'
+import { planRefOf } from './exercises'
 import { tidyGroups } from './groups'
 import { readLibrary } from './library'
 import { setCount } from './model'
@@ -25,11 +25,11 @@ export type WorkoutCommand
     | SessionCommand
     | ProgrammeCommand
 
-/** A finished session as a plan: each exercise with the sets that were planned or done, the target it was working to and its superset. */
+/** A finished session as a plan: each exercise with the sets done, or planned if it was never reached, the target it was working to and its superset. */
 function templateMoves(workout: Workout) {
   return tidyGroups(workout.moves
     .filter(m => m.sets.length || m.target)
-    .map(m => ({ exercise: refOf(m.exercise), targetSets: Math.min(99, Math.max(1, m.sets.length + m.skipped)), target: m.target ?? m.sets.at(-1)?.actual ?? null, group: m.group })))
+    .map(m => ({ exercise: planRefOf(m.exercise), targetSets: Math.min(99, m.sets.length + m.skipped || m.targetSets), target: m.target ?? m.sets.at(-1)?.actual ?? null, group: m.group })))
 }
 
 /** A fresh workout from a plan. It never belongs to a programme, so it cannot move one on. */

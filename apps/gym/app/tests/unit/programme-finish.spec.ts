@@ -73,12 +73,25 @@ describe('a programme with an end', () => {
     const p = await start(1)
     await p.train()
     await p.train()
-    await p.run({ kind: 'programme-update', programmeId: p.programme().id, patch: { weeks: null } })
+    await p.run({ kind: 'programme-keep-going', programmeId: p.programme().id })
     expect(roundLabel(p.programme())).toBe('Round 2')
     expect(upNext(p.programme())?.name).toBe('A')
     await p.run({ kind: 'programme-put-away', programmeId: p.programme().id })
     expect(p.lib.activeProgrammeId).toBeNull()
     expect(p.lib.programmes).toHaveLength(1)
+  })
+
+  it('comes back to Today when it is picked up again later', async () => {
+    for (const kind of ['programme-again', 'programme-keep-going'] as const) {
+      const p = await start(1)
+      await p.train()
+      await p.train()
+      const programmeId = p.programme().id
+      await p.run({ kind: 'programme-put-away', programmeId })
+      await p.run({ kind, programmeId })
+      expect(p.lib.activeProgrammeId).toBe(programmeId)
+      expect(upNext(p.programme())?.name).toBe('A')
+    }
   })
 
   it('takes its length from the library, and a programme without one never ends', async () => {

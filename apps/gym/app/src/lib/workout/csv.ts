@@ -1,3 +1,4 @@
+import type { ExerciseRef } from './measures'
 import type { Effort, SetValues, Workout } from './model'
 import { isoDay, timeLabel } from '@/lib/dates'
 import { equipmentLabel } from './measures'
@@ -15,8 +16,9 @@ function cell(value: string | number | null) {
   return /[",\r\n]/.test(safe) ? `"${safe.replaceAll('"', '""')}"` : safe
 }
 
-function loadIs({ equipment }: { equipment: string }) {
-  return equipment === 'dumbbells' ? 'Each hand' : equipment === 'bodyweight' ? 'Added' : 'Total'
+/** By how many are held, not by the equipment, so doubling a row marked "Each hand" gives the totals Gym shows. */
+function loadIs({ equipment, hands }: ExerciseRef) {
+  return equipment === 'bodyweight' ? 'Added' : hands === 2 ? 'Each hand' : 'Total'
 }
 
 /** Every finished set, one a row, oldest first. Warm-ups are rows of their own, marked, so a sum can leave them out. */

@@ -16,7 +16,7 @@ Summary: Suggested warm-up sets for the first barbell lift, a round-up with a cl
 
 - A programme now has a length in rounds, about one a week. Library programmes bring theirs; your own have no end until you set one under Schedule.
 - After the last round, Today and the finished session link to a round-up: workouts, sets, hours, and each exercise from first session to last.
-- Then four choices: go round again, choose another programme, keep going with no end, or nothing for now. Weights carry on from history in every case.
+- Then four choices: go round again, choose another programme, keep going with no end, or nothing for now. Weights carry on from history in every case. Going round again and keeping going both put the programme back on Today, even when the round-up is opened later from Programmes.
 - Programmes set up before this have no length, so nothing ends without warning.
 
 ## Why a suggestion was changed

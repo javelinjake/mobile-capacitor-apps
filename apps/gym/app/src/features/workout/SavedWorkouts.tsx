@@ -15,24 +15,27 @@ export function SavedWorkouts() {
       <div className="title-strip measure"><h2 id="saved-heading">Saved workouts</h2></div>
       <ul>
         {library.saved.map(t => (
-          <li key={t.id} className="flex items-center gap-2 border-b border-dashed border-base-300 p-4 last:border-b-0">
-            <span className="min-w-0 flex-1">
+          <li key={t.id} className="flex flex-wrap items-center justify-end gap-2 border-b border-dashed border-base-300 p-4 last:border-b-0">
+            {/* On a narrow phone the buttons go under the name, rather than squeezing it to a word a line. */}
+            <span className="min-w-0 grow basis-28">
               <strong className="block text-lg leading-tight wrap-anywhere">{t.name}</strong>
               <span className="measure">{`${t.moves.length} ${t.moves.length === 1 ? 'move' : 'moves'}`}</span>
             </span>
-            <button type="button" className="btn btn-ghost min-h-11 px-2" aria-label={`Delete ${t.name}`} disabled={busy} onClick={() => setRemove(t)}>Delete</button>
-            <button
-              type="button"
-              className="btn btn-outline min-h-11"
-              aria-label={`Start ${t.name}`}
-              disabled={busy}
-              onClick={async () => {
-                if (await commit({ kind: 'repeat', templateId: t.id }, library.revision))
-                  navigate('/workout')
-              }}
-            >
-              Start
-            </button>
+            <span className="flex items-center gap-2">
+              <button type="button" className="btn btn-ghost min-h-11 px-2" aria-label={`Delete ${t.name}`} disabled={busy} onClick={() => setRemove(t)}>Delete</button>
+              <button
+                type="button"
+                className="btn btn-outline min-h-11"
+                aria-label={`Start ${t.name}`}
+                disabled={busy}
+                onClick={async () => {
+                  if (await commit({ kind: 'repeat', templateId: t.id }, library.revision))
+                    navigate('/workout')
+                }}
+              >
+                Start
+              </button>
+            </span>
           </li>
         ))}
       </ul>

@@ -17,6 +17,8 @@ Tapping a rest alert opens the workout. Tapping a reminder opens Today.
 ## Rules
 
 - The phone's permission is asked for when someone turns an alert on, never at launch. If the phone blocks it, the app says so and where to allow it.
+- A restored backup can bring alerts switched on to a phone that has never been asked. Settings then shows an Allow alerts button, and the next rest offers them again.
+- A new reminder time is saved as it is picked, because Android's Back can close the screen with the field still focused.
 - Alerts are rebuilt from the saved workout on every change (`src/lib/workout/alerts.ts`), so adjusting, ending or finishing always moves or removes them.
 - The alert is set as soon as rest starts, not when the phone locks. It is taken back just before it is due if Gym is on screen, where the countdown and vibration already cover it.
 - Reminders cover the next four weeks and are renewed each time the app opens. Someone who stops opening it stops hearing from it.

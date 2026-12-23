@@ -15,8 +15,8 @@ import { newMove, newWorkout } from './session'
 export type ProgrammeCommand
   = | { kind: 'programme-create', draft: ProgrammeDraft, activate?: boolean }
     | { kind: 'programme-update', programmeId: string, patch: Partial<Pick<Programme, 'name' | 'weekdays' | 'paused' | 'lighterEvery' | 'weeks'>> }
-    /** After the last round: another block of the same length, or off Today with nothing in its place. */
-    | { kind: 'programme-again' | 'programme-put-away', programmeId: string }
+    /** After the last round: another block of the same length, on with no end, or off Today with nothing in its place. The first two put it on Today. */
+    | { kind: 'programme-again' | 'programme-keep-going' | 'programme-put-away', programmeId: string }
     | { kind: 'programme-activate' | 'programme-delete' | 'programme-own', programmeId: string }
     | { kind: 'programme-day-add', programmeId: string, name: string }
     | { kind: 'programme-day-rename', programmeId: string, dayId: string, name: string }
@@ -136,7 +136,9 @@ export function changeProgramme(lib: Library, command: ProgrammeCommand, ctx: Se
     case 'programme-activate':
       return { ...lib, activeProgrammeId: programme.id, programmes: lib.programmes.map(p => p.id === programme.id ? { ...p, paused: false } : p) }
     case 'programme-again':
-      return save({ ...programme, blockStart: programme.cycle, paused: false })
+      return { ...save({ ...programme, blockStart: programme.cycle, paused: false }), activeProgrammeId: programme.id }
+    case 'programme-keep-going':
+      return { ...save({ ...programme, weeks: null, paused: false }), activeProgrammeId: programme.id }
     case 'programme-put-away':
       return { ...lib, activeProgrammeId: lib.activeProgrammeId === programme.id ? null : lib.activeProgrammeId }
     case 'programme-delete':

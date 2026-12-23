@@ -46,6 +46,14 @@ export function refOf({ id, name, equipment, measure, hands }: ExerciseRef): Exe
   return { id, name, equipment, measure, hands }
 }
 
+/**
+ * A logged exercise as future work. An old session keeps two hands on a goblet squat so its totals stay as they were,
+ * but anything planned from it takes the catalogue's word on how it is held.
+ */
+export function planRefOf(exercise: ExerciseRef): ExerciseRef {
+  return { ...refOf(exercise), hands: findExercise(exercise.id)?.hands ?? exercise.hands }
+}
+
 /** The movement an exercise trains: from the catalogue, else the person's own choice, else its name. Null when unknown. */
 export function patternOf(exercise: Pick<ExerciseRef, 'id' | 'name' | 'equipment'>, custom: Exercise[] = []): Pattern | null {
   const known = findExercise(exercise.id, custom)

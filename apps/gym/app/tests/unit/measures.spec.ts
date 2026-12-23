@@ -80,6 +80,9 @@ describe('measurement', () => {
     expect(defaultMeasure('cardio')).toBe('time')
     expect(defaultMeasure('bodyweight', 'Copenhagen plank')).toBe('time')
     expect(defaultMeasure('kettlebell', 'Bottoms up carry')).toBe('load-time')
+    expect(defaultMeasure('bodyweight', 'One arm hang')).toBe('time')
+    for (const lift of ['Hang power clean', 'Hang snatch', 'Snatch pull from the hang'])
+      expect(defaultMeasure('barbell', lift)).toBe('load-reps')
   })
 
   it('accepts only the values an exercise is measured in', () => {
