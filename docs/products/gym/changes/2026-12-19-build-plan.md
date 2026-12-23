@@ -160,7 +160,7 @@ Asked for on 23 December 2026: build the app out in full before the evidence abo
 | 6 · [Supersets](../archive/2026-12-23-supersets.md) | Implemented |
 | 7 · [Progress and records](../archive/2026-12-23-progress-and-records.md) | Implemented |
 | 8 · [Exercise guide](../archive/2026-12-23-exercise-guide.md) | Implemented. Text awaiting a qualified coach. |
-| 9 · Rest alerts and reminders with the phone locked | To do |
+| 9 · [Rest alerts and reminders with the phone locked](../archive/2026-12-23-alerts-and-reminders.md) | Implemented. Not yet tried on a phone. |
 | 10 · Warm-ups and finishing a programme | To do |
 | 11 · First run, export and privacy | To do |
 

@@ -1,12 +1,13 @@
 import type { InferOutput } from 'valibot'
 import type { SetValues, Workout } from './model'
+import { isClockTime } from '@ld/utils/notifications/policy'
 import { formatNumber } from '@ld/utils/number/format-number'
 import * as v from 'valibot'
 import { isLoaded, PATTERNS } from './measures'
 import { LIBRARY_VERSION, migrateLibrary, migrateWorkout } from './migrate'
 import { checkWorkout, document, exerciseRef, validTarget, values } from './model'
 import { profile } from './profile'
-import { programme, validProgramme } from './programme'
+import { programme, validProgramme, weekdays } from './programme'
 import { timeText } from './set-values'
 
 const name = v.pipe(v.string(), v.minLength(1), v.maxLength(120))
@@ -25,6 +26,11 @@ const settings = v.object({
   machineStep: step(5000),
   cableStep: step(2500),
   kettlebellStep: step(4000),
+  /** Alerts for a finished rest or timed set while Gym is not on screen. Null until the person has been asked. */
+  restNotify: v.optional(v.nullable(v.boolean()), null),
+  reminders: v.optional(v.object({ on: v.boolean(), weekdays, time: v.pipe(v.string(), v.check(text => isClockTime(text))) }), { on: false, weekdays: [], time: '18:00' }),
+  /** Hold the screen on while a workout is under way. */
+  keepAwake: v.optional(v.boolean(), false),
 })
 const template = v.object({
   id: name,
@@ -58,6 +64,9 @@ export const defaultSettings: TrainingSettings = {
   machineStep: 5000,
   cableStep: 2500,
   kettlebellStep: 4000,
+  restNotify: null,
+  reminders: { on: false, weekdays: [], time: '18:00' },
+  keepAwake: false,
 }
 export function emptyLibrary(): Library {
   return { version: LIBRARY_VERSION, revision: 0, active: null, history: [], saved: [], custom: [], favourites: [], settings: defaultSettings, programmes: [], activeProgrammeId: null, profile: null }

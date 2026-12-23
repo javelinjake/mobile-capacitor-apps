@@ -5,12 +5,12 @@ import { useState } from 'react'
 import { Navigate, useNavigate, useParams } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
 import { DraftNote } from '@/components/DraftNote'
+import { WeekdayPicker } from '@/components/WeekdayPicker'
 import { SaveError } from '@/features/workout/SaveError'
 import { suggestStart } from '@/lib/workout/engine'
 import { libraryProgrammes, supportedDays } from '@/lib/workout/library-programmes'
 import { equipmentLabel, isLoaded } from '@/lib/workout/measures'
 import { defaultProfile, KIT, kitLabel, levelLabel } from '@/lib/workout/profile'
-import { weekdayShort } from '@/lib/workout/programme'
 import { displaySet, parseLoad, rangeText } from '@/lib/workout/set-values'
 import { daysLabel, draftFromLibrary, resolveDay, variantFor } from '@/lib/workout/setup'
 
@@ -86,12 +86,7 @@ export function LibraryDetailPage() {
         </section>
         <section className="mt-4 border border-base-300 bg-base-100 p-4">
           <h2 className="font-bold">4. Training days</h2>
-          <div className="mt-2 grid grid-cols-7 gap-1" role="group" aria-label="Training days">
-            {weekdayShort.map((label, day) => {
-              const on = weekdays.includes(day)
-              return <button key={label} type="button" className={`btn btn-sm px-0 ${on ? 'btn-neutral' : 'btn-outline'}`} aria-pressed={on} onClick={() => setWeekdays(w => on ? w.filter(d => d !== day) : [...w, day])}>{label}</button>
-            })}
-          </div>
+          <div className="mt-2"><WeekdayPicker label="Training days" value={weekdays} onChange={setWeekdays} /></div>
           <p className="mt-2 text-sm">{weekdays.length && weekdays.length !== variant.daysPerWeek ? `You picked ${weekdays.length} days for a ${variant.daysPerWeek}-day programme. That is fine: days run in order whenever you train.` : 'A missed day waits for you; nothing is skipped.'}</p>
         </section>
 

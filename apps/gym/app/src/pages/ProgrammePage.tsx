@@ -4,10 +4,11 @@ import { ConfirmDialog } from '@ld/ui'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
+import { WeekdayPicker } from '@/components/WeekdayPicker'
 import { DayEditor } from '@/features/programmes/DayEditor'
 import { SaveError } from '@/features/workout/SaveError'
 import { suggestionStats } from '@/lib/workout/engine'
-import { isLighterWeek, nextTrainingDay, upNext, weekdayShort } from '@/lib/workout/programme'
+import { isLighterWeek, nextTrainingDay, upNext } from '@/lib/workout/programme'
 
 const REVIEW_DAYS = 28
 const DAY = 86_400_000
@@ -54,12 +55,7 @@ export function ProgrammePage() {
           </div>
           <div className="p-4">
             <p className="measure">Training days</p>
-            <div className="mt-2 grid grid-cols-7 gap-1" role="group" aria-label="Training days">
-              {weekdayShort.map((label, day) => {
-                const on = programme.weekdays.includes(day)
-                return <button key={label} type="button" className={`btn btn-sm px-0 ${on ? 'btn-neutral' : 'btn-outline'}`} aria-pressed={on} disabled={busy} onClick={() => void commit({ kind: 'programme-update', programmeId: programme.id, patch: { weekdays: on ? programme.weekdays.filter(d => d !== day) : [...programme.weekdays, day] } }, library.revision)}>{label}</button>
-              })}
-            </div>
+            <div className="mt-2"><WeekdayPicker label="Training days" value={programme.weekdays} disabled={busy} onChange={weekdays => void commit({ kind: 'programme-update', programmeId: programme.id, patch: { weekdays } }, library.revision)} /></div>
             <p className="mt-3 text-sm">{when ? `Next training day: ${when}. A missed day waits; nothing is skipped.` : 'Pick your usual days. The next unfinished day is always up next, whatever the date.'}</p>
             <label className="measure mt-4 block">
               Lighter weeks

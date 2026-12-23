@@ -2,6 +2,7 @@ import type { Workout } from '@/lib/workout/model'
 import { useServerNow } from '@ld/react-utils'
 import { Countdown } from '@ld/ui'
 import { useWorkout } from '@/app/workout-context'
+import { RestAlertOffer } from '@/features/workout/RestAlertOffer'
 import { useDeadlineBuzz } from '@/features/workout/use-deadline-buzz'
 
 export function RestPanel({ rest }: { rest: NonNullable<Workout['rest']> }) {
@@ -41,6 +42,7 @@ export function RestPanel({ rest }: { rest: NonNullable<Workout['rest']> }) {
           ))}
         </div>
       </div>
+      <RestAlertOffer />
     </section>
   )
 }

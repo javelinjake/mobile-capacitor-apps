@@ -154,7 +154,7 @@ From the imports in each app's `src/` and each `app.meta.ts`. **Used** means an 
 | Feature | Template | Pixel Pitch | Undisclosed Fee (all editions) | Muddle Club | Brick Car | Gym | Skirting Board GP |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | Platform checks, splash, status bar | Used | Used | Used | Used | Used | Used | Used |
-| App state (pause, resume) | Used | Used |  | Used | Used | | Used |
+| App state (pause, resume) | Used | Used |  | Used | Used | Used | Used |
 | Network status | Used | Used | Used |  |  | | |
 | Deep links, Android back button | Used | Used | Used | Used |  | Back button | Back button |
 | Haptics through the app's preference | Used | Used | Used | Used | Used | Used | Used |
@@ -162,14 +162,14 @@ From the imports in each app's `src/` and each `app.meta.ts`. **Used** means an 
 | Share an image | | | Used | | | | |
 | Secure credential storage | Used | Used | Used |  |  | | |
 | In-app browser, file export | Used | Used | Used |  |  | File export | |
-| Keep screen awake | | Used |  | Used |  | | |
+| Keep screen awake | | Used |  | Used |  | Used | |
 | Clipboard | | Used |  | Used |  | | |
 | Orientation lock | | | | | Used | | Used |
 | Tilt (motion sensor) | | | | Used |  | | |
 | Finish writes in the background | Used | | | | | | |
 | Apple and Google sign-in | | Used | | | | | |
 | In-app purchases (RevenueCat) | | Used | | | | | |
-| Local notifications | | Used | | | | | |
+| Local notifications | | Used | | | | Used | |
 | Rewarded ads (AdMob) | | Used (capability on) | | | | | |
 | Push (FCM) | Wired, off | Wired, off | Wired, off | | | | |
 | Live updates (OTA) | Wired, off | Wired, off | Wired, off | Wired, off | | | |

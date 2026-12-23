@@ -24,6 +24,8 @@ export const slot = v.object({
   group: v.optional(v.nullable(id), null),
 })
 export const day = v.object({ id, name: v.pipe(v.string(), v.minLength(1), v.maxLength(60)), slots: v.pipe(v.array(slot), v.maxLength(30)) })
+/** 0 = Sunday. */
+export const weekdays = v.pipe(v.array(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(6))), v.maxLength(7))
 export const programme = v.object({
   id,
   name,
@@ -32,7 +34,7 @@ export const programme = v.object({
   source: v.nullable(v.object({ id, version: count(1000) })),
   days: v.pipe(v.array(day), v.minLength(1), v.maxLength(14)),
   /** Preferred training weekdays, 0 = Sunday. Only a hint: the queue decides what is next, not the calendar. */
-  weekdays: v.pipe(v.array(v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(6))), v.maxLength(7)),
+  weekdays,
   /** Day ids still to do in this round, in order. The first is Up next. A missed day waits here. */
   queue: v.array(id),
   /** Completed rounds of every day. A session records the round it was started in. */
