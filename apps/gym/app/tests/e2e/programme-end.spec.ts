@@ -35,6 +35,8 @@ test('warm up, say why a weight changed, and reach the end of a programme', asyn
   await page.goto('/programmes')
   await page.getByRole('button', { name: 'Use this session' }).click()
   await page.getByRole('combobox', { name: 'Length' }).selectOption('4')
+  // It shows the new length once that is saved, and the next line leaves the page.
+  await expect(page.getByRole('combobox', { name: 'Length' })).toHaveValue('4')
   for (let round = 1; round <= 4; round++) {
     await page.goto('/')
     await expect(page.getByText(`Round ${round} of 4`)).toBeVisible()

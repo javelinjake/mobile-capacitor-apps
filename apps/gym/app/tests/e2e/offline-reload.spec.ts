@@ -23,4 +23,7 @@ test('installed web shell reopens a saved workout without a connection', async (
   await reopened.getByRole('button', { name: 'Save changes' }).click()
   await reopened.reload()
   await expect(reopened.getByText('7 × 40 kg')).toHaveCount(1)
+  // A screen that is not in the first download opens from what the service worker kept.
+  await reopened.goto('/progress')
+  await expect(reopened.getByRole('heading', { name: /^Your progress/ })).toBeVisible()
 })
