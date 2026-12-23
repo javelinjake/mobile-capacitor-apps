@@ -53,6 +53,7 @@ Start with the [15 December review of main and the proposals](research/2026-12-1
 
 | Document | Date | Summary |
 | --- | --- | --- |
+| [Pixel Pitch design and UX review, 23 December 2026](research/2026-12-23-design-ux-review/report.md) | 2026-12-23 | The home screen puts Collect under eight other cards and outlines 13 at once; one collect card, one match card and one To do list fit on the first screen. Also seven bugs, including button styles that are overridden. |
 | [Pixel Pitch and starter code review — 16 December 2026](research/2026-12-16-code-review.md) | 2026-12-16 |  |
 | [Pixel Pitch save growth, new to five years](research/2026-12-16-save-growth/report.md) | 2026-12-16 |  |
 | [Pixel Pitch review of main and the December proposals](research/2026-12-15-main-review/report.md) | 2026-12-15 | The earlier fixes are on main. Separate Gauntlet taps across clubs, settle the remaining paid rewards and try an optional replay alongside the full-time summary. |
