@@ -1,9 +1,13 @@
+import type { Exercise } from './exercises'
 import type { Library } from './library'
 import type { LibraryProgramme } from './library-programmes'
+import type { ExerciseRef, Pattern } from './measures'
 import type { Focus, Goal, Level, Profile } from './profile'
 import type { ResolvedSlot } from './setup'
-import { patternOf } from './exercises'
+import { rangeForTarget } from './drafts'
+import { findExercise, patternOf, refOf } from './exercises'
 import { libraryProgrammes, oneOffWorkouts, supportedDays } from './library-programmes'
+import { isTimed } from './measures'
 import { focusLabel, kitAllows, levelRank, LEVELS } from './profile'
 import { resolveSlot } from './setup'
 
@@ -32,15 +36,22 @@ export interface WorkoutResult {
 export interface ProgrammeResult { programme: LibraryProgramme, days: number[] }
 export interface FinderResults { workouts: WorkoutResult[], programmes: ProgrammeResult[], relaxed: 'none' | 'time' | 'focus', note: string }
 
-export function estimateMinutes(slots: { sets: number }[], goal: Goal) {
-  const sets = slots.reduce((n, s) => n + s.sets, 0)
-  return FINDER.warmupMinutes + Math.ceil(sets * (FINDER.secondsPerSet + FINDER.restSeconds[goal]) / 60)
+type Timed = Pick<ResolvedSlot, 'exercise' | 'sets' | 'min' | 'max'>
+
+/** Reps take about the same time whatever they are; a timed set takes the middle of its range. Cardio rests only between bouts. */
+function slotSeconds({ exercise, sets, min, max }: Timed, goal: Goal) {
+  const work = isTimed(exercise) ? (min + max) / 2 : FINDER.secondsPerSet
+  return sets * work + (exercise.equipment === 'cardio' ? sets - 1 : sets) * FINDER.restSeconds[goal]
 }
 
-/** Loaded slots take the goal's rep range; bodyweight slots keep the range they were written with. */
+export function estimateMinutes(slots: Timed[], goal: Goal) {
+  return FINDER.warmupMinutes + Math.ceil(slots.reduce((n, s) => n + slotSeconds(s, goal), 0) / 60)
+}
+
+/** Weight-and-reps slots take the goal's rep range; everything else keeps the range it was written with. */
 function forGoal(slots: ResolvedSlot[], goal: Goal): ResolvedSlot[] {
-  const [repMin, repMax] = FINDER.repRange[goal]
-  return slots.map(s => s.exercise.equipment === 'bodyweight' ? s : { ...s, repMin, repMax })
+  const [min, max] = FINDER.repRange[goal]
+  return slots.map(s => s.exercise.measure === 'load-reps' ? { ...s, min, max } : s)
 }
 
 /** Trim to fit the time: two sets each first, then drop moves from the end, never below three moves. */
@@ -53,10 +64,14 @@ export function fitToTime(slots: ResolvedSlot[], minutes: number, goal: Goal) {
   return { slots: fitted, minutes: estimateMinutes(fitted, goal), trimmed: fitted !== slots, fits: estimateMinutes(fitted, goal) <= minutes }
 }
 
-/** A saved workout's focus from its movement patterns. */
-export function focusOf(names: string[]): Focus {
-  const patterns = new Set(names.map(patternOf))
-  const only = (...allowed: string[]) => [...patterns].every(p => allowed.includes(p))
+/** A saved workout's focus from the movements its exercises train. One nobody has classified could be anything, so: full body. */
+export function focusOf(moves: Pick<ExerciseRef, 'id' | 'name' | 'equipment'>[], custom: Exercise[] = []): Focus {
+  const trained = new Set(moves.map(m => patternOf(m, custom)))
+  // A bike before a leg day is a warm-up: it does not turn the day into something else.
+  const patterns = [...trained].filter(p => p !== 'cardio')
+  if (!patterns.length)
+    return 'cardio'
+  const only = (...allowed: (Pattern | null)[]) => patterns.every(p => allowed.includes(p))
   if (only('core'))
     return 'core'
   if (only('push'))
@@ -91,8 +106,8 @@ function candidates(lib: Library, profile: Profile) {
       from: 'Your saved workouts',
       levels: [...LEVELS],
       goals: [],
-      focus: focusOf(saved.moves.map(m => m.exercise.name)),
-      slots: saved.moves.map(m => ({ exercise: { id: m.exercise.id, name: m.exercise.name, equipment: m.exercise.equipment }, swaps: [], sets: m.targetSets, repMin: m.target?.reps ?? 8, repMax: (m.target?.reps ?? 8) + 2, startGrams: m.target?.loadGrams ?? null, swappedFrom: null, missing: !kitAllows(profile.kit, m.exercise.equipment) })),
+      focus: focusOf(saved.moves.map(m => m.exercise), lib.custom),
+      slots: saved.moves.map(m => ({ exercise: refOf(m.exercise), swaps: [], sets: m.targetSets, ...rangeForTarget(m.target, m.exercise), startGrams: m.target?.loadGrams ?? null, swappedFrom: null, missing: !kitAllows(profile.kit, findExercise(m.exercise.id) ?? m.exercise) })),
     })
   }
   return out

@@ -29,7 +29,7 @@ describe('programme schedule', () => {
     const [a, b, c] = programme.days
     for (const [day, exercise] of [[a, 'bench-press'], [b, 'back-squat'], [c, 'push-up']] as const)
       lib = await repo.commitLibrary(lib.revision, { kind: 'programme-slot-add', programmeId: programme.id, dayId: day!.id, exercise: find(exercise) })
-    expect(lib.programmes[0]!.days[0]!.slots[0]).toMatchObject({ sets: 3, repMin: 8, repMax: 10, startGrams: null })
+    expect(lib.programmes[0]!.days[0]!.slots[0]).toMatchObject({ sets: 3, min: 8, max: 10, startGrams: null })
 
     // Monday: day A.
     lib = await repo.commitLibrary(lib.revision, { kind: 'programme-start', programmeId: programme.id, dayId: a!.id })
@@ -80,25 +80,25 @@ describe('programme schedule', () => {
   it('library programmes keep their structure until copied, but allow swaps', async () => {
     const db = fixture()
     const repo = db.repository()
-    let lib = await repo.commitLibrary(0, { kind: 'programme-create', draft: { name: 'Lib', origin: 'library', source: { id: 'x', version: 1 }, weekdays: [], lighterEvery: 4, days: [{ name: 'A', slots: [{ exercise: find('back-squat'), swaps: ['dumbbells-goblet-squat'], sets: 3, repMin: 5, repMax: 8, startGrams: null }] }] } })
+    let lib = await repo.commitLibrary(0, { kind: 'programme-create', draft: { name: 'Lib', origin: 'library', source: { id: 'x', version: 1 }, weekdays: [], lighterEvery: 4, days: [{ name: 'A', slots: [{ exercise: find('back-squat'), swaps: ['dumbbells-goblet-squat'], sets: 3, min: 5, max: 8, startGrams: null }] }] } })
     const p = lib.programmes[0]!
     const slot = p.days[0]!.slots[0]!
-    await expect(repo.commitLibrary(lib.revision, { kind: 'programme-slot-update', programmeId: p.id, dayId: p.days[0]!.id, slotId: slot.id, sets: 4, repMin: 5, repMax: 8 })).rejects.toThrow(/own copy/)
+    await expect(repo.commitLibrary(lib.revision, { kind: 'programme-slot-update', programmeId: p.id, dayId: p.days[0]!.id, slotId: slot.id, sets: 4, min: 5, max: 8 })).rejects.toThrow(/own copy/)
     await expect(repo.commitLibrary(lib.revision, { kind: 'programme-slot-swap', programmeId: p.id, dayId: p.days[0]!.id, slotId: slot.id, exerciseId: 'deadlift' })).rejects.toThrow(/allowed swap/)
     lib = await repo.commitLibrary(lib.revision, { kind: 'programme-slot-swap', programmeId: p.id, dayId: p.days[0]!.id, slotId: slot.id, exerciseId: 'dumbbells-goblet-squat' })
     expect(lib.programmes[0]!.days[0]!.slots[0]).toMatchObject({ id: slot.id, exercise: { id: 'dumbbells-goblet-squat' }, swaps: ['back-squat'], sets: 3 })
     lib = await repo.commitLibrary(lib.revision, { kind: 'programme-own', programmeId: p.id })
-    lib = await repo.commitLibrary(lib.revision, { kind: 'programme-slot-update', programmeId: p.id, dayId: p.days[0]!.id, slotId: slot.id, sets: 4, repMin: 5, repMax: 8 })
+    lib = await repo.commitLibrary(lib.revision, { kind: 'programme-slot-update', programmeId: p.id, dayId: p.days[0]!.id, slotId: slot.id, sets: 4, min: 5, max: 8 })
     expect(lib.programmes[0]).toMatchObject({ origin: 'mine', name: 'Lib (my copy)', source: { id: 'x', version: 1 } })
   })
 
   it('builds drafts from saved workouts and sessions, and names the next training day', () => {
     const draft = draftFromSaved({ id: 't', name: 'Push', moves: [{ exercise: { ...find('bench-press') }, targetSets: 3, target: { reps: 8, loadGrams: 40_000 } }] })
-    expect(draft.days[0]!.slots[0]).toMatchObject({ repMin: 8, repMax: 10, startGrams: 40_000 })
+    expect(draft.days[0]!.slots[0]).toMatchObject({ min: 8, max: 10, startGrams: 40_000 })
     expect(nextTrainingDay([1, 3, 5], 2)).toBe('tomorrow')
     expect(nextTrainingDay([1], 1)).toBe('today')
     expect(nextTrainingDay([1], 3)).toBe('Monday')
     expect(nextTrainingDay([], 3)).toBeNull()
-    expect(draftFromHistory({ version: 1, revision: 1, id: 'w', source: 'quick-log', scheduled: null, startedAt: 0, endedAt: 1, note: '', rest: null, activeId: null, moves: [] }, 'X').days[0]!.slots).toEqual([])
+    expect(draftFromHistory({ version: 1, revision: 1, id: 'w', source: 'quick-log', scheduled: null, startedAt: 0, endedAt: 1, note: '', rest: null, timer: null, activeId: null, moves: [] }, 'X').days[0]!.slots).toEqual([])
   })
 })

@@ -1,11 +1,15 @@
 import type { Exercise } from './exercises'
 import type { Library } from './library'
-import type { ExerciseOccurrence, Workout } from './model'
+import type { ExerciseOccurrence } from './model'
 import type { Profile } from './profile'
 import type { Day, DayDraft, Programme, ProgrammeDraft, Slot, SlotDraft } from './programme'
+import type { SessionContext } from './session'
 import { suggestStart } from './engine'
-import { findExercise } from './exercises'
-import { bringForward, DEFAULT_SLOT, isLighterWeek, withDays } from './programme'
+import { findExercise, refOf } from './exercises'
+import { guessPattern } from './measures'
+import { validRange } from './model'
+import { bringForward, defaultSlot, isLighterWeek, slotAfterSwap, withDays } from './programme'
+import { newMove, newWorkout } from './session'
 
 export type ProgrammeCommand
   = | { kind: 'programme-create', draft: ProgrammeDraft, activate?: boolean }
@@ -17,7 +21,7 @@ export type ProgrammeCommand
     | { kind: 'programme-bring-forward', programmeId: string, dayId: string }
     | { kind: 'programme-day-move', programmeId: string, dayId: string, delta: number }
     | { kind: 'programme-slot-add', programmeId: string, dayId: string, exercise: Exercise }
-    | { kind: 'programme-slot-update', programmeId: string, dayId: string, slotId: string, sets: number, repMin: number, repMax: number }
+    | { kind: 'programme-slot-update', programmeId: string, dayId: string, slotId: string, sets: number, min: number, max: number }
     | { kind: 'programme-slot-remove', programmeId: string, dayId: string, slotId: string }
     | { kind: 'programme-slot-move', programmeId: string, dayId: string, slotId: string, delta: number }
     | { kind: 'programme-slot-swap', programmeId: string, dayId: string, slotId: string, exerciseId: string }
@@ -26,12 +30,9 @@ export type ProgrammeCommand
     | { kind: 'save-draft', name: string, day: DayDraft }
     | { kind: 'profile', profile: Profile }
 
-export interface CommandContext {
-  id: () => string
-  now: () => number
-  makeMove: (exercise: Exercise, pending: boolean) => ExerciseOccurrence
-  newWorkout: (moves: ExerciseOccurrence[], source: Workout['source'], revision: number) => Workout
-  changed: () => Error
+const OTHER_KINDS = new Set(['start-day', 'save-draft', 'profile'])
+export function isProgrammeCommand(command: { kind: string }): command is ProgrammeCommand {
+  return command.kind.startsWith('programme-') || OTHER_KINDS.has(command.kind)
 }
 
 const STRUCTURE = new Set(['programme-day-add', 'programme-day-rename', 'programme-day-remove', 'programme-day-move', 'programme-slot-add', 'programme-slot-update', 'programme-slot-remove', 'programme-slot-move'])
@@ -45,7 +46,7 @@ export function resolveExercise(lib: Library, exercise: Exercise, id: () => stri
     throw new Error('Name required.')
   if (lib.custom.some(e => e.name.toLowerCase() === name.toLowerCase() && e.equipment === exercise.equipment))
     throw new Error('Exercise already exists.')
-  const created = { ...exercise, id: id(), name }
+  const created: Exercise = { ...exercise, id: id(), name, pattern: exercise.pattern ?? guessPattern(name) }
   return { exercise: created, custom: [...lib.custom, created] }
 }
 
@@ -59,19 +60,19 @@ function move<T>(list: T[], index: number, delta: number) {
   return next
 }
 
-function validRange(sets: number, repMin: number, repMax: number) {
-  return [sets, repMin, repMax].every(Number.isInteger) && sets >= 1 && sets <= 20 && repMin >= 1 && repMax <= 100 && repMin <= repMax
+function validPlan(plan: { sets: number, min: number, max: number }, exercise: Slot['exercise']) {
+  return Number.isInteger(plan.sets) && plan.sets >= 1 && plan.sets <= 20 && validRange(plan, exercise)
 }
 
 /** Planned moves with the engine's first-set suggestion as each target, and the reason kept with it. */
-export function movesFromSlots(lib: Library, slots: (SlotDraft & { id?: string })[], ctx: CommandContext, lighter = false): ExerciseOccurrence[] {
+export function movesFromSlots(lib: Library, slots: (SlotDraft & { id?: string })[], ctx: SessionContext, lighter = false): ExerciseOccurrence[] {
   return slots.map((s, i) => {
     const suggestion = suggestStart({ history: lib.history, exercise: s.exercise, range: s, startGrams: s.startGrams, settings: lib.settings, now: ctx.now(), lighter })
     return {
-      ...ctx.makeMove({ ...s.exercise, aliases: [] }, i === 0),
+      ...newMove(s.exercise, i === 0, ctx),
       targetSets: s.sets,
       target: suggestion.values,
-      prescription: { slotId: s.id ?? null, repMin: s.repMin, repMax: s.repMax, reason: suggestion.reason, suggested: suggestion.values },
+      prescription: { slotId: s.id ?? null, min: s.min, max: s.max, reason: suggestion.reason, suggested: suggestion.values },
     }
   })
 }
@@ -81,7 +82,7 @@ export function shortened<T extends { sets: number }>(slots: T[]): T[] {
   return slots.slice(0, 4).map(s => ({ ...s, sets: Math.min(s.sets, Math.max(2, s.sets - 1)) }))
 }
 
-export function changeProgramme(lib: Library, command: ProgrammeCommand, ctx: CommandContext): Library {
+export function changeProgramme(lib: Library, command: ProgrammeCommand, ctx: SessionContext): Library {
   if (command.kind === 'profile')
     return { ...lib, profile: command.profile }
   if (command.kind === 'programme-create') {
@@ -99,11 +100,11 @@ export function changeProgramme(lib: Library, command: ProgrammeCommand, ctx: Co
       const name = command.name.trim()
       if (!name)
         throw new Error('Choose a name.')
-      return { ...lib, saved: [...lib.saved, { id: ctx.id(), name: name.slice(0, 120), moves: moves.map(m => ({ exercise: { ...m.exercise, aliases: [] }, targetSets: m.targetSets, target: m.target })) }] }
+      return { ...lib, saved: [...lib.saved, { id: ctx.id(), name: name.slice(0, 120), moves: moves.map(m => ({ exercise: refOf(m.exercise), targetSets: m.targetSets, target: m.target })) }] }
     }
     if (lib.active)
       throw ctx.changed()
-    return { ...lib, active: ctx.newWorkout(moves, 'finder', lib.revision + 1) }
+    return { ...lib, active: newWorkout(moves, 'finder', lib.revision + 1, ctx) }
   }
 
   const programme = lib.programmes.find(p => p.id === command.programmeId)
@@ -144,7 +145,7 @@ export function changeProgramme(lib: Library, command: ProgrammeCommand, ctx: Co
       if (!dayToRun?.slots.length)
         throw new Error('Add an exercise to this day first.')
       const slots = command.short ? shortened(dayToRun.slots) : dayToRun.slots
-      const workout = ctx.newWorkout(movesFromSlots(lib, slots, ctx, isLighterWeek(programme)), 'programme', lib.revision + 1)
+      const workout = newWorkout(movesFromSlots(lib, slots, ctx, isLighterWeek(programme)), 'programme', lib.revision + 1, ctx)
       return { ...lib, active: { ...workout, scheduled: { programmeId: programme.id, dayId: dayToRun.id, cycle: programme.cycle } } }
     }
   }
@@ -166,7 +167,7 @@ export function changeProgramme(lib: Library, command: ProgrammeCommand, ctx: Co
       return save({ ...programme, days: move(programme.days, programme.days.indexOf(day), command.delta) })
     case 'programme-slot-add': {
       const { exercise, custom } = resolveExercise(lib, command.exercise, ctx.id)
-      const slot: Slot = { id: ctx.id(), exercise: { id: exercise.id, name: exercise.name, equipment: exercise.equipment }, swaps: [], ...DEFAULT_SLOT, startGrams: null }
+      const slot: Slot = { id: ctx.id(), exercise: refOf(exercise), swaps: [], ...defaultSlot(exercise), startGrams: null }
       return { ...saveDay({ ...day, slots: [...day.slots, slot] }), custom }
     }
   }
@@ -176,20 +177,20 @@ export function changeProgramme(lib: Library, command: ProgrammeCommand, ctx: Co
     throw ctx.changed()
   switch (command.kind) {
     case 'programme-slot-update':
-      if (!validRange(command.sets, command.repMin, command.repMax))
-        throw new Error('Sets from 1 to 20, and a rep range from low to high.')
-      return saveDay({ ...day, slots: day.slots.map(s => s.id === slot.id ? { ...s, sets: command.sets, repMin: command.repMin, repMax: command.repMax } : s) })
+      if (!validPlan(command, slot.exercise))
+        throw new Error('Sets from 1 to 20, and a range from low to high.')
+      return saveDay({ ...day, slots: day.slots.map(s => s.id === slot.id ? { ...s, sets: command.sets, min: command.min, max: command.max } : s) })
     case 'programme-slot-remove':
       return saveDay({ ...day, slots: day.slots.filter(s => s.id !== slot.id) })
     case 'programme-slot-move':
       return saveDay({ ...day, slots: move(day.slots, day.slots.indexOf(slot), command.delta) })
     case 'programme-slot-swap': {
-      // A swap keeps the slot: its sets, range and identity. Progression follows the exercise actually used.
+      // A swap keeps the slot: its identity, and its sets and range while the unit is the same. Progression follows the exercise used.
       const exercise = findExercise(command.exerciseId, lib.custom)
       if (!exercise || (programme.origin === 'library' && !slot.swaps.includes(exercise.id) && exercise.id !== slot.exercise.id))
         throw new Error('That exercise is not an allowed swap here.')
       const swaps = [...new Set([slot.exercise.id, ...slot.swaps])].filter(e => e !== exercise.id)
-      return saveDay({ ...day, slots: day.slots.map(s => s.id === slot.id ? { ...s, exercise: { id: exercise.id, name: exercise.name, equipment: exercise.equipment }, swaps, startGrams: null } : s) })
+      return saveDay({ ...day, slots: day.slots.map(s => s.id === slot.id ? { ...s, ...slotAfterSwap(s, s.exercise, exercise), exercise: refOf(exercise), swaps, startGrams: null } : s) })
     }
   }
 }

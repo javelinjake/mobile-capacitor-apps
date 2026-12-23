@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createWorkoutController } from '@/lib/workout/controller'
-import { exercises, searchExercises } from '@/lib/workout/exercises'
+import { exercises, findExercise, searchExercises } from '@/lib/workout/exercises'
 import { activeMove, setCount } from '@/lib/workout/model'
 import { WorkoutChanged } from '@/lib/workout/repository'
 import { displaySet, parseSet } from '@/lib/workout/set-values'
@@ -43,7 +43,8 @@ describe('workout repository', () => {
     const added = await repo.commit(second.revision, { kind: 'add', exercise: pushups })
     const bodyweight = activeMove(added)
     const command = { kind: 'log', moveId: bodyweight.id, setId: bodyweight.pendingSetId! } as const
-    await expect(repo.commit(added.revision, { ...command, actual })).rejects.toThrow()
+    // A push-up may carry extra weight, but it is never a length of time.
+    await expect(repo.commit(added.revision, { ...command, actual: { reps: null, loadGrams: null, seconds: 40 } })).rejects.toThrow()
     const finished = await repo.commit(added.revision, { ...command, actual: { reps: 12, loadGrams: null } })
     expect(finished.moves[0]).toEqual(second.moves[0])
     expect(setCount(finished)).toBe(3)
@@ -97,11 +98,12 @@ describe('inputs', () => {
   })
 
   it('keeps kg precise and describes dumbbells per hand', () => {
-    expect(parseSet('8', '2,125', 'dumbbells')).toEqual({ reps: 8, loadGrams: 2125 })
-    expect(displaySet({ reps: 8, loadGrams: 2125 }, 'dumbbells')).toBe('8 × 2.125 kg each')
-    expect(parseSet('12', '', 'bodyweight')).toEqual({ reps: 12, loadGrams: null })
-    expect(parseSet('1', '0', 'barbell')).toEqual({ reps: 1, loadGrams: 0 })
+    const curl = findExercise('dumbbell-curl')!
+    expect(parseSet({ reps: '8', kg: '2,125' }, curl)).toEqual({ reps: 8, loadGrams: 2125 })
+    expect(displaySet({ reps: 8, loadGrams: 2125 }, curl)).toBe('8 × 2.125 kg each')
+    expect(parseSet({ reps: '12', kg: '' }, pushups)).toEqual({ reps: 12, loadGrams: null })
+    expect(parseSet({ reps: '1', kg: '0' }, bench)).toEqual({ reps: 1, loadGrams: 0 })
     for (const [reps, load] of [['', '40'], ['2.5', '40'], ['0', '40'], ['8', ''], ['8', '-5'], ['8', '1e3'], ['8', '2.1234']])
-      expect(parseSet(reps!, load!, 'barbell')).toBeNull()
+      expect(parseSet({ reps, kg: load }, bench)).toBeNull()
   })
 })

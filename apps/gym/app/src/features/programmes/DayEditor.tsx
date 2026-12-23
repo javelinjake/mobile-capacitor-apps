@@ -4,49 +4,21 @@ import { ConfirmDialog } from '@ld/ui'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
+import { RangeEditor } from '@/features/programmes/RangeEditor'
 import { suggestStart } from '@/lib/workout/engine'
-import { equipmentLabel, exercises, findExercise, patternOf } from '@/lib/workout/exercises'
-import { displaySet } from '@/lib/workout/set-values'
-
-function RangeEditor({ programme, day, slot, locked }: { programme: Programme, day: Day, slot: Slot, locked: boolean }) {
-  const { library, commit, saving, stale } = useWorkout()
-  const [sets, setSets] = useState(String(slot.sets))
-  const [low, setLow] = useState(String(slot.repMin))
-  const [high, setHigh] = useState(String(slot.repMax))
-  const valid = [sets, low, high].every(v => /^\d+$/.test(v)) && Number(sets) >= 1 && Number(sets) <= 20 && Number(low) >= 1 && Number(high) <= 100 && Number(low) <= Number(high)
-  const changed = Number(sets) !== slot.sets || Number(low) !== slot.repMin || Number(high) !== slot.repMax
-  if (locked)
-    return null
-  return (
-    <details className="mt-2">
-      <summary className="btn btn-ghost btn-sm">{`Sets and reps for ${slot.exercise.name}`}</summary>
-      <div className="mt-2 grid grid-cols-3 gap-2">
-        <label className="measure">
-          Sets
-          <input className="input w-full" inputMode="numeric" value={sets} onChange={e => setSets(e.target.value)} />
-        </label>
-        <label className="measure">
-          Reps from
-          <input className="input w-full" inputMode="numeric" value={low} onChange={e => setLow(e.target.value)} />
-        </label>
-        <label className="measure">
-          to
-          <input className="input w-full" inputMode="numeric" value={high} onChange={e => setHigh(e.target.value)} />
-        </label>
-      </div>
-      {!valid && <p className="mt-1 text-sm text-error">Sets from 1 to 20 and a rep range from low to high.</p>}
-      <button type="button" className="btn btn-outline btn-sm mt-2" disabled={saving || stale || !valid || !changed} onClick={() => void commit({ kind: 'programme-slot-update', programmeId: programme.id, dayId: day.id, slotId: slot.id, sets: Number(sets), repMin: Number(low), repMax: Number(high) }, library.revision)}>Save sets and reps</button>
-    </details>
-  )
-}
+import { exercises, findExercise, patternOf } from '@/lib/workout/exercises'
+import { equipmentLabel } from '@/lib/workout/measures'
+import { displaySet, rangeText } from '@/lib/workout/set-values'
 
 /** Allowed swaps first; a personal programme may also swap within the same movement pattern. */
 function swapOptions(programme: Programme, slot: Slot, custom: Exercise[]) {
   const allowed = slot.swaps.map(id => findExercise(id, custom)).filter(e => e !== undefined)
   if (programme.origin === 'library')
     return allowed
-  const pattern = patternOf(slot.exercise.name)
-  const same = [...exercises, ...custom].filter(e => e.id !== slot.exercise.id && !slot.swaps.includes(e.id) && patternOf(e.name) === pattern)
+  const pattern = patternOf(slot.exercise, custom)
+  if (!pattern)
+    return allowed
+  const same = [...exercises, ...custom].filter(e => e.id !== slot.exercise.id && !slot.swaps.includes(e.id) && patternOf(e, custom) === pattern)
   return [...allowed, ...same]
 }
 
@@ -96,10 +68,10 @@ export function DayEditor({ programme, day, index, now }: { programme: Programme
           const options = swapOptions(programme, slot, library.custom)
           return (
             <li key={slot.id} className="border-t border-dashed border-base-300 p-4">
-              <div className="measure">{`${equipmentLabel[slot.exercise.equipment]} · ${slot.sets} × ${slot.repMin === slot.repMax ? slot.repMin : `${slot.repMin}–${slot.repMax}`}`}</div>
+              <div className="measure">{`${equipmentLabel[slot.exercise.equipment]} · ${slot.sets} × ${rangeText(slot, slot.exercise)}`}</div>
               <h4 className="text-lg font-bold">{slot.exercise.name}</h4>
               <p className="text-sm">
-                <span className="measure">{`Next · ${displaySet(suggestion.values, slot.exercise.equipment)} · `}</span>
+                <span className="measure">{`Next · ${displaySet(suggestion.values, slot.exercise)} · `}</span>
                 {suggestion.reason}
               </p>
               <div className="mt-2 flex flex-wrap gap-2">
@@ -116,12 +88,12 @@ export function DayEditor({ programme, day, index, now }: { programme: Programme
                   </select>
                 </label>
               )}
-              <RangeEditor key={`${slot.sets}-${slot.repMin}-${slot.repMax}`} programme={programme} day={day} slot={slot} locked={locked} />
+              {!locked && <RangeEditor key={`${slot.sets}-${slot.min}-${slot.max}`} programmeId={programme.id} dayId={day.id} slot={slot} />}
             </li>
           )
         })}
       </ol>
-      {!day.slots.length && <p className="border-t border-dashed border-base-300 p-4">No moves yet. Pick exercises; each starts at 3 sets of 8–10.</p>}
+      {!day.slots.length && <p className="border-t border-dashed border-base-300 p-4">No moves yet. Pick exercises; most start at 3 sets of 8–10.</p>}
       {!locked && (
         <div className="border-t border-dashed border-base-300 p-4">
           <Link className="btn btn-outline w-full" to={`/exercises?programme=${programme.id}&day=${day.id}`}>{`Add exercise to ${day.name}`}</Link>

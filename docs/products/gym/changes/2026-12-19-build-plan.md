@@ -18,6 +18,7 @@ The [original brief](../reference/2026-12-19-product-spec.md) and [five design r
 | 2A–2C · My programmes | Build a routine, miss a day and get a sensible next load | Four weeks on a self-built programme, generally accepting suggestions |
 | 3 · Programme library | Choose and adapt a routine without help | Six reviewed programmes and an unaided setup by a second person |
 | 4 · Workout finder | Get a suitable workout from a few answers | A new user reaches a usable workout in under one minute |
+| 5–11 · Build-out | Log anything in a gym, pair moves, see progress, read how a lift is done and train with the phone locked | The checks in each stage record, on a real phone |
 | Separate review after 3 | Decide whether accounts, sync or ads solve a real need | Agree privacy, offline behaviour and commercial rules before implementation |
 
 ## Initial base project (19 December 2026)
@@ -148,6 +149,22 @@ Run a self-built programme for four weeks. Count accepted, changed and skipped s
 - Test exact, partial and empty results. Starting or saving must use the same session or workout path as earlier phases. Ensure changing finder answers cannot rewrite prior history.
 
 **Phase exit** · Time a new user from opening Finder to a usable workout with the equipment they actually have. Aim for less than a minute without assistance or bodyweight entry.
+
+## Phase 5 · Build-out
+
+Asked for on 23 December 2026: build the app out in full before the evidence above is in. Each stage has its own record.
+
+| Stage | Status |
+| --- | --- |
+| 5 · [Every kind of exercise](../archive/2026-12-23-every-kind-of-exercise.md) | Implemented |
+| 6 · Supersets | To do |
+| 7 · Progress and records | To do |
+| 8 · Exercise guide | To do |
+| 9 · Rest alerts and reminders with the phone locked | To do |
+| 10 · Warm-ups and finishing a programme | To do |
+| 11 · First run, export and privacy | To do |
+
+Left out on purpose: accounts, sync, ads, analytics, deployment, store identity, pounds, and any load worked out from bodyweight.
 
 ## Shared implementation decisions
 

@@ -7,6 +7,7 @@ import { SetEditor } from '@/features/workout/SetEditor'
 import { SetRows } from '@/features/workout/SetRows'
 import { suggestNextSet } from '@/lib/workout/engine'
 import { lastActual, previousLoadChange } from '@/lib/workout/library'
+import { isLoaded } from '@/lib/workout/measures'
 import { activeMove, nextSetNumber, setCount } from '@/lib/workout/model'
 import { platePlan } from '@/lib/workout/plates'
 
@@ -22,7 +23,8 @@ export function WorkoutPage() {
   const suggestion = move.sets.length
     ? suggestNextSet(move, library.settings)
     : move.prescription?.suggested ? { values: move.prescription.suggested, reason: move.prescription.reason } : null
-  const initial = suggestion?.values ?? (move.sets.length ? move.sets.at(-1)?.actual : move.target ? { reps: move.target.reps, loadGrams: move.target.loadGrams ?? last?.loadGrams ?? null } : last)
+  const target = move.target && isLoaded(move.exercise) ? { ...move.target, loadGrams: move.target.loadGrams ?? last?.loadGrams ?? null } : move.target
+  const initial = suggestion?.values ?? (move.sets.length ? move.sets.at(-1)?.actual : target ?? last)
   const done = move.sets.length + move.skipped
   const comparison = previousLoadChange(library, workout, move.exercise.id)
   const next = workout.moves.find(m => m.id !== move.id && !m.done)
@@ -56,9 +58,7 @@ export function WorkoutPage() {
                     </div>
                   )}
                   <div className="p-4 measure" role="status">
-                    {setCount(workout)}
-                    {' '}
-                    sets saved on this device
+                    {`${setCount(workout)} ${setCount(workout) === 1 ? 'set' : 'sets'} saved on this device`}
                   </div>
                 </section>
                 {next && (
@@ -66,12 +66,8 @@ export function WorkoutPage() {
                     <div className="title-strip measure">Next</div>
                     <div className="p-4">
                       <h3 className="text-xl font-bold">{next.exercise.name}</h3>
-                      <p className="measure">
-                        {next.targetSets}
-                        {' '}
-                        sets
-                      </p>
-                      {next.exercise.equipment === 'barbell' && nextLoad != null && (() => {
+                      <p className="measure">{`${next.targetSets} ${next.targetSets === 1 ? 'set' : 'sets'}`}</p>
+                      {next.exercise.equipment === 'barbell' && isLoaded(next.exercise) && nextLoad != null && (() => {
                         const plan = platePlan(nextLoad, library.settings)
                         return <p className="mt-2">{plan.exact ? `Use the ${library.settings.bar / 1000} kg bar${plan.plates.length ? `. Add ${plan.plates.map(p => p / 1000).join(' + ')} kg each side.` : ' without plates.'}` : 'Check available plates for your next load.'}</p>
                       })()}

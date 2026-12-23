@@ -4,8 +4,9 @@ import { useState } from 'react'
 import { Link, Navigate, useNavigate, useParams } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
 import { SaveError } from '@/features/workout/SaveError'
+import { SessionTotals } from '@/features/workout/SessionTotals'
 import { SetRows } from '@/features/workout/SetRows'
-import { previousLoadChange, volume } from '@/lib/workout/library'
+import { previousLoadChange, sessionTotals } from '@/lib/workout/library'
 import { setCount } from '@/lib/workout/model'
 import { displaySet } from '@/lib/workout/set-values'
 
@@ -23,6 +24,7 @@ export function HistoryPage() {
       <ScreenContent>
         <h1 className="headline">
           Work done.
+          {' '}
           <span>On record.</span>
         </h1>
         <label className="measure block mb-4">
@@ -38,16 +40,8 @@ export function HistoryPage() {
             <Link key={w.id} className="block p-4 border-b border-dashed" to={`/history/${w.id}`}>
               <span className="measure">{dateLabel(w.startedAt)}</span>
               <h2 className="text-xl font-bold">{w.moves.map(m => m.exercise.name).join(' · ')}</h2>
-              <p>
-                {setCount(w)}
-                {' '}
-                sets ·
-                {' '}
-                {volume(w).toLocaleString('en-GB')}
-                {' '}
-                kg
-              </p>
-              {exercise && w.moves.filter(m => m.exercise.id === exercise).flatMap(m => m.sets.map(s => <p key={s.id}>{displaySet(s.actual, m.exercise.equipment)}</p>))}
+              <p>{[`${setCount(w)} ${setCount(w) === 1 ? 'set' : 'sets'}`, ...sessionTotals(w)].join(' · ')}</p>
+              {exercise && w.moves.filter(m => m.exercise.id === exercise).flatMap(m => m.sets.map(s => <p key={s.id}>{displaySet(s.actual, m.exercise)}</p>))}
             </Link>
           ))}
           {!library.history.length && <p className="p-4">Your finished workouts will appear here.</p>}
@@ -75,6 +69,7 @@ export function HistoryDetailPage() {
       <ScreenContent>
         <h1 className="headline">
           Workout done.
+          {' '}
           <span>
             {setCount(workout)}
             {' '}
@@ -111,20 +106,13 @@ export function HistoryDetailPage() {
               <SetRows move={m} editable workoutId={workout.id} />
               <div className="p-4 flex items-center justify-between">
                 <span className="measure">
-                  {`${m.skipped} skipped · ${Math.max(0, m.targetSets - m.sets.length - m.skipped)} uncompleted`}
+                  {[m.skipped && `${m.skipped} skipped`, m.targetSets > m.sets.length + m.skipped && `${m.targetSets - m.sets.length - m.skipped} not done`].filter(Boolean).join(' · ')}
                 </span>
                 <Link className="btn btn-outline" to={`/history/${workout.id}/add/${m.id}`}>Add set</Link>
               </div>
             </div>
           ))}
-          <div className="p-4 border-t">
-            <p className="measure">Lifted · external load</p>
-            <p className="text-3xl font-bold">
-              {volume(workout).toLocaleString('en-GB')}
-              {' '}
-              kg
-            </p>
-          </div>
+          <SessionTotals workout={workout} />
         </section>
         {comparison && (
           <div className="drawing-frame border border-base-300 bg-accent p-4 mt-5">

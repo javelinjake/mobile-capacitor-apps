@@ -2,7 +2,7 @@
 
 An offline workout logger for someone who wants to put the phone down between sets. A spontaneous workout, a personal programme, a library plan and a finder result all lead to the same editable session.
 
-**Current state** · All four ways in are built and work offline: quick log (with the [UX review fixes](archive/2026-12-20-quick-log-review-fixes.md)), [my programmes with suggested weights](archive/2026-12-20-my-programmes.md), the [programme library](archive/2026-12-20-programme-library.md) and the [workout finder](archive/2026-12-20-workout-finder.md). The library programmes are unreviewed drafts. Gym is a working title.
+**Current state** · All four ways in are built and work offline: quick log (with the [UX review fixes](archive/2026-12-20-quick-log-review-fixes.md)), [my programmes with suggested weights](archive/2026-12-20-my-programmes.md), the [programme library](archive/2026-12-20-programme-library.md) and the [workout finder](archive/2026-12-20-workout-finder.md). [Every kind of exercise](archive/2026-12-23-every-kind-of-exercise.md) can be logged: weights, machines, holds, carries and cardio. The library programmes are unreviewed drafts. Gym is a working title.
 
 **Next review** · Playtest the new APK on Android in airplane mode: quick-log search and skipped sets, then set up Foundations from the library, follow Up next for a few sessions and note which suggested weights you change and why. Every phase exit in the [build plan](changes/2026-12-19-build-plan.md) is still open.
 
@@ -42,6 +42,7 @@ An offline workout logger for someone who wants to put the phone down between se
 
 | Change | Status | Date | Summary |
 | --- | --- | --- | --- |
+| [Stage 5 · Every kind of exercise](archive/2026-12-23-every-kind-of-exercise.md) | built | 2026-12-23 | Machines, cables, kettlebells and cardio join the list, sets are logged as weight, reps, time or weight and time, and a timer that survives a locked phone times holds. |
 | [Stage 1B–1D · Complete the quick-log workflow](archive/2026-12-20-complete-quick-log.md) | built | 2026-12-20 | Add rest and plate guidance, editable exercise plans, session completion, history, reusable workouts and local backup/restore. |
 | [Stage 2 · My programmes and suggested weights](archive/2026-12-20-my-programmes.md) | built | 2026-12-20 | Build a programme, pick training days, follow a queue where a missed day waits, and get explained weight suggestions that are counted for the four-week review. |
 | [Stage 3 · Programme library](archive/2026-12-20-programme-library.md) | built | 2026-12-20 | Six original draft programmes and a set-up that fits days, kit and known weights, previews week one and starts it. |

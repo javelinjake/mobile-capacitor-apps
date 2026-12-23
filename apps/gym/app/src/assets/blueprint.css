@@ -211,3 +211,13 @@
 .bar-shaft { position: absolute; top: 50%; left: 0; right: 0; height: 6px; border: 2px solid currentColor; }
 .bar-plate { position: absolute; top: 50%; transform: translateY(-50%); border: 1px solid currentColor; background: repeating-linear-gradient(135deg, var(--color-base-100) 0 5px, var(--color-base-300) 5px 6px); }
 .rest-strip { background: var(--color-warning); color: var(--color-warning-content); }
+
+/* One row of choices that scrolls sideways, out to the paper's edges, with the last one cut off so it reads as a strip. */
+.chip-strip {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  margin-inline: -1.25rem;
+  padding: 0.125rem 1.25rem;
+  scrollbar-width: none;
+}

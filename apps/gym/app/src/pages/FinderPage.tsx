@@ -5,10 +5,10 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
 import { SaveError } from '@/features/workout/SaveError'
-import { equipmentLabel } from '@/lib/workout/exercises'
 import { findWorkouts } from '@/lib/workout/finder'
+import { equipmentLabel } from '@/lib/workout/measures'
 import { defaultProfile, FOCUS, focusLabel, goalLabel, GOALS, KIT, kitLabel, levelLabel, LEVELS, MINUTES } from '@/lib/workout/profile'
-import { gramsText, parseLoad } from '@/lib/workout/set-values'
+import { gramsText, parseLoad, rangeText } from '@/lib/workout/set-values'
 import { daysLabel, draftFromLibrary } from '@/lib/workout/setup'
 
 function Choice<T extends string | number>({ label, options, value, onChange, format }: { label: string, options: readonly T[], value: T, onChange: (v: T) => void, format: (v: T) => string }) {
@@ -103,7 +103,7 @@ export function FinderPage() {
             </div>
             <div className="p-4">
               <h3 className="text-xl font-bold">{w.name}</h3>
-              <p className="text-sm">{w.slots.map(s => `${s.exercise.name} ${s.sets}×${s.repMin}–${s.repMax}`).join(' · ')}</p>
+              <p className="text-sm">{w.slots.map(s => `${s.exercise.name} ${s.sets} × ${rangeText(s, s.exercise)}`).join(' · ')}</p>
               <p className="measure mt-1">{`${[...new Set(w.slots.map(s => equipmentLabel[s.exercise.equipment]))].join(', ')}${w.trimmed ? ' · trimmed to fit' : ''}`}</p>
               <div className="mt-3 grid grid-cols-2 gap-2">
                 <button

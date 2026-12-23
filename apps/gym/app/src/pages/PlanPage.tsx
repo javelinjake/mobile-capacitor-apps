@@ -1,42 +1,12 @@
-import type { ExerciseOccurrence } from '@/lib/workout/model'
 import { AppBar, ScreenContent, ScreenFooter } from '@ld/mobile-ui'
 import { ConfirmDialog } from '@ld/ui'
 import { useState } from 'react'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
 import { SaveError } from '@/features/workout/SaveError'
+import { TargetEditor } from '@/features/workout/TargetEditor'
 import { activeMove, setCount } from '@/lib/workout/model'
-import { parseSet } from '@/lib/workout/set-values'
 
-function TargetEditor({ move }: { move: ExerciseOccurrence }) {
-  const { library, commit, saving, stale } = useWorkout()
-  const [count, setCount] = useState(String(move.targetSets))
-  const [reps, setReps] = useState(String(move.target?.reps ?? 8))
-  const [kg, setKg] = useState(move.target?.loadGrams == null ? '' : String(move.target.loadGrams / 1000))
-  const target = parseSet(reps, kg, kg.trim() ? move.exercise.equipment : 'bodyweight')
-  return (
-    <details className="mt-2">
-      <summary className="btn btn-ghost">Targets</summary>
-      <div className="grid gap-2 mt-2">
-        <label>
-          Sets
-          <input className="input w-full" type="number" min={1} max={99} value={count} onChange={e => setCount(e.target.value)} />
-        </label>
-        <label>
-          Reps
-          <input className="input w-full" inputMode="numeric" value={reps} onChange={e => setReps(e.target.value)} />
-        </label>
-        {move.exercise.equipment !== 'bodyweight' && (
-          <label>
-            Target kg (optional)
-            <input className="input w-full" inputMode="decimal" value={kg} onChange={e => setKg(e.target.value)} />
-          </label>
-        )}
-        <button type="button" className="btn btn-outline" disabled={saving || stale || !/^\d+$/.test(count) || Number(count) < 1 || Number(count) > 99 || !target} onClick={() => void commit({ kind: 'target', moveId: move.id, targetSets: Number(count), target }, library.revision)}>Save targets</button>
-      </div>
-    </details>
-  )
-}
 export function PlanPage() {
   const { workout, library, commit, saving, stale } = useWorkout()
   const navigate = useNavigate()
@@ -51,6 +21,7 @@ export function PlanPage() {
       <ScreenContent>
         <h1 className="headline">
           Your plan.
+          {' '}
           <span>Make it work for you.</span>
         </h1>
         <section className="drawing-frame border border-base-300 bg-base-100">
@@ -62,15 +33,7 @@ export function PlanPage() {
             <div key={move.id} className="p-4 border-b border-dashed border-base-300">
               <div className="measure">
                 {move.id === current.id ? 'Current · ' : move.done ? 'Done · ' : ''}
-                {move.sets.length}
-                {' '}
-                logged ·
-                {move.skipped}
-                {' '}
-                skipped ·
-                {move.targetSets}
-                {' '}
-                target
+                {`${move.sets.length} logged${move.skipped ? ` · ${move.skipped} skipped` : ''} · ${move.targetSets} planned`}
               </div>
               <h2 className="text-xl font-bold">{move.exercise.name}</h2>
               <div className="flex flex-wrap gap-2 mt-3">

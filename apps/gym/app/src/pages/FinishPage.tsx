@@ -4,8 +4,8 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
 import { SaveError } from '@/features/workout/SaveError'
+import { SessionTotals } from '@/features/workout/SessionTotals'
 import { SetRows } from '@/features/workout/SetRows'
-import { volume } from '@/lib/workout/library'
 import { setCount } from '@/lib/workout/model'
 
 export function FinishPage() {
@@ -20,6 +20,7 @@ export function FinishPage() {
       <ScreenContent>
         <h1 className="headline">
           All done?
+          {' '}
           <span>
             {setCount(workout)}
             {' '}
@@ -32,21 +33,10 @@ export function FinishPage() {
             <div key={move.id}>
               <h2 className="p-4 text-xl font-bold">{move.exercise.name}</h2>
               <SetRows move={move} editable />
-              <p className="measure px-4 pb-3">
-                {move.skipped}
-                {' '}
-                skipped
-              </p>
+              {move.skipped > 0 && <p className="measure px-4 py-3">{`${move.skipped} skipped`}</p>}
             </div>
           ))}
-          <div className="p-4 border-t">
-            <span className="measure">External load lifted</span>
-            <p className="text-3xl font-bold">
-              {volume(workout).toLocaleString('en-GB')}
-              {' '}
-              kg
-            </p>
-          </div>
+          <SessionTotals workout={workout} />
         </section>
       </ScreenContent>
       <ScreenFooter className="plan-footer">

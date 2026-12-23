@@ -1,21 +1,23 @@
 import type { InferOutput } from 'valibot'
+import type { ExerciseRef } from './measures'
 import * as v from 'valibot'
-import { EQUIPMENT } from './exercises'
+import { isTimed, sameUnit } from './measures'
+import { exerciseRef, rangeEnd, validRange } from './model'
 
 const id = v.pipe(v.string(), v.minLength(1))
 const name = v.pipe(v.string(), v.minLength(1), v.maxLength(120))
 const count = (max: number) => v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(max))
 const grams = v.pipe(v.number(), v.integer(), v.minValue(0), v.maxValue(10_000_000))
 
-export const slotExercise = v.object({ id, name, equipment: v.picklist(EQUIPMENT) })
 export const slot = v.object({
   id,
-  exercise: slotExercise,
+  exercise: v.object({ ...exerciseRef.entries, name }),
   /** Exercise ids that keep this slot when swapped in (same movement, other kit). */
   swaps: v.pipe(v.array(id), v.maxLength(20)),
   sets: count(20),
-  repMin: count(100),
-  repMax: count(100),
+  /** The target range, in the exercise's own unit: reps, or seconds when it is timed. */
+  min: rangeEnd,
+  max: rangeEnd,
   /** A known working weight typed during setup. History, when there is any, wins. */
   startGrams: v.nullable(grams),
 })
@@ -44,11 +46,25 @@ export type Day = InferOutput<typeof day>
 export type Programme = InferOutput<typeof programme>
 
 /** A programme before the repository gives its days and slots ids. Built by pure functions from a saved workout, a session or the library. */
-export interface SlotDraft { exercise: Slot['exercise'], swaps: string[], sets: number, repMin: number, repMax: number, startGrams: number | null }
+export interface SlotDraft { exercise: Slot['exercise'], swaps: string[], sets: number, min: number, max: number, startGrams: number | null }
 export interface DayDraft { name: string, slots: SlotDraft[] }
 export interface ProgrammeDraft { name: string, origin: Programme['origin'], source: Programme['source'], days: DayDraft[], weekdays: number[], lighterEvery: number | null }
 
-export const DEFAULT_SLOT = { sets: 3, repMin: 8, repMax: 10 } as const
+export const DEFAULT_SLOT = { sets: 3, min: 8, max: 10 } as const
+const DEFAULT_TIMED = { sets: 3, min: 20, max: 40 } as const
+const DEFAULT_CARDIO = { sets: 1, min: 600, max: 1200 } as const
+
+/** Where a new slot starts before anyone changes it: 3 × 8–10, 3 × 20–40 s for holds and carries, 10–20 min of cardio. */
+export function defaultSlot(exercise: Pick<ExerciseRef, 'equipment' | 'measure'>): { sets: number, min: number, max: number } {
+  if (!isTimed(exercise))
+    return DEFAULT_SLOT
+  return exercise.equipment === 'cardio' ? DEFAULT_CARDIO : DEFAULT_TIMED
+}
+
+/** A swap keeps the slot's sets and range while they still mean something: 8–12 reps cannot become 8–12 seconds. */
+export function slotAfterSwap(slot: { sets: number, min: number, max: number }, from: Pick<ExerciseRef, 'equipment' | 'measure'>, to: Pick<ExerciseRef, 'equipment' | 'measure'>) {
+  return sameUnit(from, to) ? { sets: slot.sets, min: slot.min, max: slot.max } : { ...defaultSlot(to) }
+}
 
 export function validProgramme(p: Programme) {
   const ids = p.days.map(d => d.id)
@@ -56,7 +72,7 @@ export function validProgramme(p: Programme) {
     && new Set(p.weekdays).size === p.weekdays.length
     && p.queue.every(q => ids.includes(q))
     && new Set(p.queue).size === p.queue.length
-    && p.days.every(d => d.slots.every(s => s.repMin <= s.repMax))
+    && p.days.every(d => d.slots.every(s => validRange(s, s.exercise)))
 }
 
 export function upNext(p: Programme): Day | null {

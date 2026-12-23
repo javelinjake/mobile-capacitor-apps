@@ -92,7 +92,8 @@ test('set up a library programme for dumbbells and start Up next with a suggeste
   await expect(page.getByRole('heading', { name: 'Full body A', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Start Full body A' }).click()
   await expect(page.getByTestId('suggestion')).toContainText('Start light')
-  await expect(page.getByRole('textbox', { name: 'Load per hand (kg)' })).toHaveValue('2.5')
+  // A goblet squat is one dumbbell, so its load is not per hand.
+  await expect(page.getByRole('textbox', { name: 'Load (kg)', exact: true })).toHaveValue('2.5')
   await page.getByRole('button', { name: 'Log set 1' }).click()
-  await expect(page.getByRole('list', { name: /logged sets$/ }).getByText('10 × 2.5 kg each', { exact: true })).toBeVisible()
+  await expect(page.getByRole('list', { name: /logged sets$/ }).getByText('10 × 2.5 kg', { exact: true })).toBeVisible()
 })

@@ -4,7 +4,7 @@ import { useWorkout } from '@/app/workout-context'
 import { UpNextCard } from '@/features/programmes/UpNextCard'
 import { SaveError } from '@/features/workout/SaveError'
 import { SetRows } from '@/features/workout/SetRows'
-import { equipmentLabel } from '@/lib/workout/exercises'
+import { equipmentLabel } from '@/lib/workout/measures'
 import { activeMove, nextSetNumber, setCount } from '@/lib/workout/model'
 import { upNext } from '@/lib/workout/programme'
 

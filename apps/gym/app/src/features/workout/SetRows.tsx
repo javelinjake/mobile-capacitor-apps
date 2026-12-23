@@ -18,7 +18,7 @@ export function SetRows({ move, editable = false, workoutId }: { move: ExerciseO
           <li key={set.id} className="recorded-row">
             <div className="min-w-0">
               <div className="measure">{`Set ${index + 1} · Logged${set.effort ? ` · ${set.effort === 'right' ? 'Just right' : set.effort === 'easy' ? 'Easy' : 'Too hard'}` : ''}`}</div>
-              <div className="text-xl font-bold tabular-nums">{displaySet(set.actual, move.exercise.equipment)}</div>
+              <div className="text-xl font-bold tabular-nums">{displaySet(set.actual, move.exercise)}</div>
             </div>
             <div className="flex flex-wrap justify-end gap-2">
               {editable && <Link className="btn btn-outline bg-base-100" to={workoutId ? `/history/${workoutId}/sets/${set.id}` : `/sets/${set.id}`} state={{ from: pathname }} aria-label={`Edit set ${index + 1}, ${move.exercise.name}`}>Edit</Link>}

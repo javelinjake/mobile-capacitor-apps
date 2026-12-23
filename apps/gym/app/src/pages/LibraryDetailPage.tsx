@@ -6,11 +6,11 @@ import { Navigate, useNavigate, useParams } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
 import { SaveError } from '@/features/workout/SaveError'
 import { suggestStart } from '@/lib/workout/engine'
-import { equipmentLabel } from '@/lib/workout/exercises'
 import { libraryProgrammes, supportedDays } from '@/lib/workout/library-programmes'
+import { equipmentLabel, isLoaded } from '@/lib/workout/measures'
 import { defaultProfile, KIT, kitLabel, levelLabel } from '@/lib/workout/profile'
 import { weekdayShort } from '@/lib/workout/programme'
-import { displaySet, parseLoad } from '@/lib/workout/set-values'
+import { displaySet, parseLoad, rangeText } from '@/lib/workout/set-values'
 import { daysLabel, draftFromLibrary, resolveDay, variantFor } from '@/lib/workout/setup'
 
 function Choice<T extends string | number>({ label, options, value, onChange, format }: { label: string, options: readonly T[], value: T, onChange: (v: T) => void, format: (v: T) => string }) {
@@ -40,7 +40,7 @@ export function LibraryDetailPage() {
   const week = variant.days.map(day => resolveDay(day, kit))
   const missing = week.flatMap(d => d.slots.filter(s => s.missing).map(s => s.exercise.name))
   const hasHistory = (exerciseId: string) => library.history.some(w => w.moves.some(m => m.exercise.id === exerciseId && m.sets.length))
-  const loaded = [...new Map(week.flatMap(d => d.slots).filter(s => s.exercise.equipment !== 'bodyweight' && !hasHistory(s.exercise.id)).map(s => [s.exercise.id, s.exercise])).values()]
+  const loaded = [...new Map(week.flatMap(d => d.slots).filter(s => isLoaded(s.exercise) && !hasHistory(s.exercise.id)).map(s => [s.exercise.id, s.exercise])).values()]
   const startGrams = Object.fromEntries(Object.entries(known).flatMap(([exerciseId, text]) => {
     const grams = parseLoad(text)
     return grams ? [[exerciseId, grams]] : []
@@ -76,7 +76,7 @@ export function LibraryDetailPage() {
           <p className="text-sm">A weight you can lift for the top of the range. Leave it blank to start light and work up in week one.</p>
           {loaded.map(e => (
             <label key={e.id} className="mt-2 flex items-center justify-between gap-2">
-              <span>{`${e.name}${e.equipment === 'dumbbells' ? ' (per hand)' : ''}`}</span>
+              <span>{`${e.name}${e.hands === 2 ? ' (per hand)' : ''}`}</span>
               <input className="input w-28" inputMode="decimal" placeholder="kg" aria-label={`${e.name} known weight in kg`} value={known[e.id] ?? ''} onChange={ev => setKnown(k => ({ ...k, [e.id]: ev.target.value }))} />
             </label>
           ))}
@@ -103,11 +103,11 @@ export function LibraryDetailPage() {
                 const suggestion = suggestStart({ history: library.history, exercise: slot.exercise, range: slot, startGrams: startGrams[slot.exercise.id] ?? null, settings: library.settings, now })
                 return (
                   <li key={`${day.name}-${slot.exercise.id}`} className="border-t border-dashed border-base-300 px-4 py-3 first:border-t-0">
-                    <span className="measure block">{`${equipmentLabel[slot.exercise.equipment]} · ${slot.sets} × ${slot.repMin}–${slot.repMax}`}</span>
+                    <span className="measure block">{`${equipmentLabel[slot.exercise.equipment]} · ${slot.sets} × ${rangeText(slot, slot.exercise)}`}</span>
                     <strong>{slot.exercise.name}</strong>
                     {slot.swappedFrom && <span className="block text-sm">{`Swapped from ${slot.swappedFrom} for your kit`}</span>}
                     {slot.missing && <span className="block text-sm text-error">Needs kit you do not have</span>}
-                    <span className="block text-sm">{`Start · ${displaySet(suggestion.values, slot.exercise.equipment)}`}</span>
+                    <span className="block text-sm">{`Start · ${displaySet(suggestion.values, slot.exercise)}`}</span>
                   </li>
                 )
               })}
