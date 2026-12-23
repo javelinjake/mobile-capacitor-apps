@@ -68,7 +68,7 @@ export function MatchHero({ game, last, onKickoff }: { game: GameResponse, last?
       <div className="flex items-center justify-between">
         <Side ours name={game.club.name} rating={score.overall} crest={<Crest crest={game.club.crest} kit={kitOf(game)} scale={2} />} />
         <div className="text-center">
-          <div className="text-3xl leading-none font-bold whitespace-nowrap text-white [text-shadow:3px_3px_0_var(--color-base-200)]">
+          <div className="text-3xl leading-none font-bold whitespace-nowrap max-[359px]:text-2xl text-white [text-shadow:3px_3px_0_var(--color-base-200)]">
             <Countdown to={state.league.nextKickoffAt} now={now} onDone={onKickoff} />
           </div>
         </div>
@@ -102,9 +102,9 @@ export function MatchHero({ game, last, onKickoff }: { game: GameResponse, last?
           )
         : price.free
           ? (
-              <button type="button" className="btn btn-primary h-13 justify-between text-lg" data-hint="kickoff" onClick={() => setChecking('league')}>
-                <span>Kick off now</span>
-                <span className="text-sm font-semibold">Free until your first promotion</span>
+              <button type="button" className="btn btn-primary h-auto min-h-13 flex-wrap justify-between gap-x-3 gap-y-0.5 py-2 text-lg" data-hint="kickoff" onClick={() => setChecking('league')}>
+                <span className="whitespace-nowrap">Kick off now</span>
+                <span className="text-sm font-semibold whitespace-nowrap">Free until your first promotion</span>
               </button>
             )
           : null}
