@@ -9,6 +9,7 @@ import { LoadField } from '@/features/workout/LoadField'
 import { SaveError } from '@/features/workout/SaveError'
 import { SetClock } from '@/features/workout/SetClock'
 import { isLoaded, isTimed, measureLabel, takesAddedWeight } from '@/lib/workout/measures'
+import { supersetNote } from '@/lib/workout/rounds'
 import { displaySet, gramsText, parseLoad, parseReps, parseSet, parseTime, timeFields } from '@/lib/workout/set-values'
 import { readTimer } from '@/lib/workout/timer'
 
@@ -45,6 +46,7 @@ export function SetEditor({ move, initial, initialEffort = null, number, editing
   const actual = parseSet({ reps, ...time, kg }, exercise)
   const label = editing ? 'Save changes' : `Log set ${number}`
   const busy = saving || stale
+  const superset = workout && supersetNote(workout, move)
   const target = move.target?.seconds ?? initial?.seconds ?? null
 
   function reveal(input: HTMLInputElement | null) {
@@ -90,6 +92,15 @@ export function SetEditor({ move, initial, initialEffort = null, number, editing
             <span>{editing ? 'Correction' : 'This set'}</span>
             <span>{move.target && !editing ? `Target ${displaySet(move.target, exercise)}` : measureLabel[exercise.measure]}</span>
           </div>
+          {superset && !editing && (
+            <div className="superset-note">
+              <p className="measure">{superset.label}</p>
+              <p className="text-sm">
+                {superset.logged && <strong role="status">{`${superset.logged} `}</strong>}
+                {superset.then}
+              </p>
+            </div>
+          )}
           {suggestion && !editing && (
             <p className="border-b border-dashed border-base-300 bg-accent/40 px-4 py-2 text-sm" data-testid="suggestion">
               <span className="measure block">{`Suggested · ${displaySet(suggestion.values, exercise)}`}</span>

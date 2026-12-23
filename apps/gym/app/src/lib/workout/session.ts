@@ -2,8 +2,10 @@ import type { TrainingSettings } from './library'
 import type { ExerciseRef } from './measures'
 import type { Effort, ExerciseOccurrence, SetValues, Workout } from './model'
 import { refOf } from './exercises'
+import { blockOf, joinNext, moveInBlocks, splitAfter, tidyGroups } from './groups'
 import { sameUnit } from './measures'
 import { activeMove, setCount, validValues } from './model'
+import { leave, nextInGroup, unfinished } from './rounds'
 import { amountOf, makeValues } from './set-values'
 import { startTimer } from './timer'
 
@@ -13,6 +15,8 @@ import { startTimer } from './timer'
  */
 export type SessionCommand
   = | { kind: 'next' | 'activate' | 'done' | 'skip' | 'remove', moveId: string }
+    /** Superset this move with the next one, or split the superset after it. */
+    | { kind: 'pair' | 'unpair', moveId: string }
     | { kind: 'reorder', moveId: string, delta: number }
     | { kind: 'target', moveId: string, targetSets: number, target: SetValues | null }
     | { kind: 'log' | 'edit', moveId: string, setId: string, actual: SetValues, workoutId?: string, effort?: Effort | null, suggested?: SetValues | null }
@@ -32,27 +36,26 @@ export interface SessionContext {
 }
 
 const MAX_REST = 3_600_000
+/** In a superset, logging one move opens the next in the same place. A second tap this soon is still the first one. */
+const DOUBLE_TAP = 600
 
 export function newMove(exercise: ExerciseRef, pending: boolean, ctx: SessionContext): ExerciseOccurrence {
-  return { id: ctx.id(), exercise: refOf(exercise), sets: [], pendingSetId: pending ? ctx.id() : null, targetSets: exercise.equipment === 'cardio' ? 1 : 3, target: null, skipped: 0, done: false, lastSkipped: false, prescription: null }
+  return { id: ctx.id(), exercise: refOf(exercise), sets: [], pendingSetId: pending ? ctx.id() : null, targetSets: exercise.equipment === 'cardio' ? 1 : 3, target: null, skipped: 0, done: false, lastSkipped: false, prescription: null, group: null }
 }
 
 export function newWorkout(moves: ExerciseOccurrence[], source: Workout['source'], revision: number, ctx: SessionContext): Workout {
   return { version: 1, revision, id: ctx.id(), source, scheduled: null, startedAt: ctx.now(), moves, activeId: moves[0]!.id, endedAt: null, note: '', rest: null, timer: null }
 }
 
-/** A clock belongs to the open set it was started for, and a rest to a move that is still in the plan. */
+/** A clock belongs to the open set it was started for, a rest to a move still in the plan, and a superset needs two. */
 export function settle(workout: Workout): Workout {
   const { timer, rest } = workout
   return {
     ...workout,
+    moves: tidyGroups(workout.moves),
     timer: timer && workout.moves.some(m => m.pendingSetId === timer.setId) ? timer : null,
     rest: rest && workout.moves.some(m => m.id === rest.moveId) ? rest : null,
   }
-}
-
-function reached(move: ExerciseOccurrence) {
-  return move.sets.length + move.skipped >= move.targetSets
 }
 
 export function addMove(workout: Workout, exercise: ExerciseRef, { queue = false, replaceId }: { queue?: boolean, replaceId?: string }, ctx: SessionContext): Workout {
@@ -62,7 +65,7 @@ export function addMove(workout: Workout, exercise: ExerciseRef, { queue = false
   const move = newMove(exercise, !queue, ctx)
   if (replaceId)
     return replaceMove(workout, replaceId, move, ctx)
-  const moves = workout.moves.map(m => !queue && m.id === current.id && reached(m) ? { ...m, done: true } : m)
+  const moves = queue ? workout.moves : leave(workout)
   return { ...workout, moves: [...moves, move], activeId: queue ? current.id : move.id, rest: queue ? workout.rest : null }
 }
 
@@ -80,6 +83,7 @@ function replaceMove(workout: Workout, replaceId: string, move: ExerciseOccurren
   const fits = sameUnit(old.exercise, move.exercise)
   const replacement: ExerciseOccurrence = {
     ...move,
+    group: old.group,
     pendingSetId: current.id === old.id ? ctx.id() : null,
     targetSets: Math.max(1, old.targetSets - old.sets.length - old.skipped),
     target: fits && !prescription && old.target ? makeValues(amountOf(old.target), null, move.exercise) : null,
@@ -148,29 +152,26 @@ export function changeSession(workout: Workout, command: SessionCommand, setting
   const base = { ...workout, activeId: current.id }
 
   switch (command.kind) {
-    case 'reorder': {
-      const index = workout.moves.indexOf(move)
-      const to = index + command.delta
-      if (to < 0 || to >= workout.moves.length)
-        return base
-      const moves = workout.moves.filter(m => m.id !== move.id)
-      moves.splice(to, 0, move)
-      return { ...base, moves }
-    }
+    case 'reorder':
+      return { ...base, moves: moveInBlocks(workout.moves, workout.moves.indexOf(move), command.delta) }
+    case 'pair':
+      return { ...base, moves: joinNext(workout.moves, move, ctx.id()) }
+    case 'unpair':
+      return { ...base, moves: splitAfter(workout.moves, move, ctx.id()) }
     case 'remove': {
       if (move.sets.length || move.skipped || workout.moves.length === 1)
         throw new Error('Recorded work cannot be removed here.')
       const moves = workout.moves.filter(m => m.id !== move.id)
       if (current.id !== move.id)
         return { ...base, moves }
-      const first = moves[0]!
+      const first = moves.find(unfinished) ?? moves[0]!
       return { ...base, activeId: first.id, rest: null, moves: moves.map(m => m.id === first.id ? { ...m, pendingSetId: ctx.id(), done: false } : m) }
     }
     case 'activate':
     case 'next':
       if (command.kind === 'next' && (current.id !== move.id || move.pendingSetId))
         throw ctx.changed()
-      return { ...base, activeId: move.id, rest: null, moves: workout.moves.map(m => m.id === move.id ? { ...m, pendingSetId: m.pendingSetId ?? ctx.id(), done: false } : { ...m, pendingSetId: null, done: m.done || (m.id === current.id && reached(m)) }) }
+      return { ...base, activeId: move.id, rest: null, moves: leave(workout, move.id).map(m => m.id === move.id ? { ...m, pendingSetId: m.pendingSetId ?? ctx.id(), done: false } : { ...m, pendingSetId: null }) }
     case 'done':
       return { ...base, rest: null, moves: put({ ...move, pendingSetId: null, done: true }) }
     case 'skip':
@@ -198,9 +199,17 @@ export function changeSession(workout: Workout, command: SessionCommand, setting
   if (move.pendingSetId !== command.setId)
     throw ctx.changed()
   const now = ctx.now()
-  return {
+  const others = blockOf(workout.moves, move).filter(m => m.id !== move.id)
+  if (others.some(m => m.sets.some(s => Math.abs(now - s.loggedAt) < DOUBLE_TAP)))
+    return workout
+  const logged: Workout = {
     ...base,
     rest: { moveId: move.id, startedAt: now, deadline: now + settings.restSeconds * 1000, alerted: false },
     moves: put({ ...move, pendingSetId: null, lastSkipped: false, sets: [...move.sets, { id: command.setId, actual: command.actual, planned: move.target, loggedAt: now, effort, suggested: command.suggested ?? null }] }),
   }
+  // Inside a round there is no rest: the next move opens straight away.
+  const next = nextInGroup(logged, activeMove(logged))
+  return next && !next.newRound
+    ? { ...logged, rest: null, activeId: next.move.id, moves: logged.moves.map(m => m.id === next.move.id ? { ...m, pendingSetId: ctx.id() } : m) }
+    : logged
 }

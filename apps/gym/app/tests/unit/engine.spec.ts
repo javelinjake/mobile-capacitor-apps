@@ -25,7 +25,7 @@ function session(daysAgo: number, sets: [number, number | null][], exercise: typ
     rest: null,
     timer: null,
     activeId: null,
-    moves: [{ id: `m${n}`, exercise, sets: sets.map(([reps, loadGrams], i) => ({ id: `s${n}-${i}`, planned: null, actual: { reps, loadGrams }, loggedAt: startedAt, effort: null, suggested: null })), pendingSetId: null, targetSets: 3, target: null, skipped: 0, done: true, lastSkipped: false, prescription: null, ...extra }],
+    moves: [{ id: `m${n}`, exercise, sets: sets.map(([reps, loadGrams], i) => ({ id: `s${n}-${i}`, planned: null, actual: { reps, loadGrams }, loggedAt: startedAt, effort: null, suggested: null })), pendingSetId: null, targetSets: 3, target: null, skipped: 0, done: true, lastSkipped: false, prescription: null, group: null, ...extra }],
   }
 }
 

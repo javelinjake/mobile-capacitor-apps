@@ -29,7 +29,7 @@ const settings = v.object({
 const template = v.object({
   id: name,
   name,
-  moves: v.pipe(v.array(v.object({ exercise: exerciseRef, targetSets: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(99)), target: v.nullable(values) })), v.minLength(1)),
+  moves: v.pipe(v.array(v.object({ exercise: exerciseRef, targetSets: v.pipe(v.number(), v.integer(), v.minValue(1), v.maxValue(99)), target: v.nullable(values), group: v.optional(v.nullable(name), null) })), v.minLength(1)),
 })
 const schema = v.object({
   // Older versions are brought up to this one by `migrateLibrary` before they are checked, and written back as it.

@@ -7,6 +7,7 @@ import { useWorkout } from '@/app/workout-context'
 import { RangeEditor } from '@/features/programmes/RangeEditor'
 import { suggestStart } from '@/lib/workout/engine'
 import { exercises, findExercise, patternOf } from '@/lib/workout/exercises'
+import { blockOf, canJoin, groupLabel } from '@/lib/workout/groups'
 import { equipmentLabel } from '@/lib/workout/measures'
 import { displaySet, rangeText } from '@/lib/workout/set-values'
 
@@ -65,9 +66,13 @@ export function DayEditor({ programme, day, index, now }: { programme: Programme
       <ol>
         {day.slots.map((slot, i) => {
           const suggestion = suggestStart({ history: library.history, exercise: slot.exercise, range: slot, startGrams: slot.startGrams, settings: library.settings, now })
+          const block = blockOf(day.slots, slot)
+          const splits = block[block.indexOf(slot) + 1]
+          const joins = canJoin(day.slots, slot)
           const options = swapOptions(programme, slot, library.custom)
           return (
-            <li key={slot.id} className="border-t border-dashed border-base-300 p-4">
+            <li key={slot.id} className={`border-t border-dashed border-base-300 p-4 ${slot.group ? 'superset' : ''}`}>
+              {slot.group && <p className="measure superset-label">{groupLabel(day.slots, slot)}</p>}
               <div className="measure">{`${equipmentLabel[slot.exercise.equipment]} · ${slot.sets} × ${rangeText(slot, slot.exercise)}`}</div>
               <h4 className="text-lg font-bold">{slot.exercise.name}</h4>
               <p className="text-sm">
@@ -78,6 +83,8 @@ export function DayEditor({ programme, day, index, now }: { programme: Programme
                 {!locked && <button type="button" className="btn btn-outline btn-sm" aria-label={`Move ${slot.exercise.name} up`} disabled={busy || i === 0} onClick={() => void commit({ kind: 'programme-slot-move', ...base, slotId: slot.id, delta: -1 }, library.revision)}>↑</button>}
                 {!locked && <button type="button" className="btn btn-outline btn-sm" aria-label={`Move ${slot.exercise.name} down`} disabled={busy || i === day.slots.length - 1} onClick={() => void commit({ kind: 'programme-slot-move', ...base, slotId: slot.id, delta: 1 }, library.revision)}>↓</button>}
                 {!locked && <button type="button" className="btn btn-outline btn-sm" disabled={busy} onClick={() => setRemove({ kind: 'slot', slot })}>Remove</button>}
+                {!locked && joins && <button type="button" className="btn btn-outline btn-sm" aria-label={`Superset ${slot.exercise.name} with ${joins.exercise.name}`} disabled={busy} onClick={() => void commit({ kind: 'programme-slot-pair', ...base, slotId: slot.id }, library.revision)}>Superset with next</button>}
+                {!locked && splits && <button type="button" className="btn btn-outline btn-sm" aria-label={`Split ${slot.exercise.name} from ${splits.exercise.name}`} disabled={busy} onClick={() => void commit({ kind: 'programme-slot-unpair', ...base, slotId: slot.id }, library.revision)}>Split superset</button>}
               </div>
               {options.length > 0 && (
                 <label className="measure mt-3 block">

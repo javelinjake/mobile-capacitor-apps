@@ -6,6 +6,7 @@ import type { Focus, Goal, Level, Profile } from './profile'
 import type { ResolvedSlot } from './setup'
 import { rangeForTarget } from './drafts'
 import { findExercise, patternOf, refOf } from './exercises'
+import { tidyGroups } from './groups'
 import { libraryProgrammes, oneOffWorkouts, supportedDays } from './library-programmes'
 import { isTimed } from './measures'
 import { focusLabel, kitAllows, levelRank, LEVELS } from './profile'
@@ -36,16 +37,20 @@ export interface WorkoutResult {
 export interface ProgrammeResult { programme: LibraryProgramme, days: number[] }
 export interface FinderResults { workouts: WorkoutResult[], programmes: ProgrammeResult[], relaxed: 'none' | 'time' | 'focus', note: string }
 
-type Timed = Pick<ResolvedSlot, 'exercise' | 'sets' | 'min' | 'max'>
+type Timed = Pick<ResolvedSlot, 'exercise' | 'sets' | 'min' | 'max' | 'group'>
 
-/** Reps take about the same time whatever they are; a timed set takes the middle of its range. Cardio rests only between bouts. */
-function slotSeconds({ exercise, sets, min, max }: Timed, goal: Goal) {
+/**
+ * Reps take about the same time whatever they are; a timed set takes the middle of its range. Cardio rests only
+ * between bouts, and a superset only after its last move.
+ */
+function slotSeconds({ exercise, sets, min, max, group }: Timed, next: Timed | undefined, goal: Goal) {
   const work = isTimed(exercise) ? (min + max) / 2 : FINDER.secondsPerSet
-  return sets * work + (exercise.equipment === 'cardio' ? sets - 1 : sets) * FINDER.restSeconds[goal]
+  const rests = group && next?.group === group ? 0 : exercise.equipment === 'cardio' ? sets - 1 : sets
+  return sets * work + rests * FINDER.restSeconds[goal]
 }
 
 export function estimateMinutes(slots: Timed[], goal: Goal) {
-  return FINDER.warmupMinutes + Math.ceil(slots.reduce((n, s) => n + slotSeconds(s, goal), 0) / 60)
+  return FINDER.warmupMinutes + Math.ceil(slots.reduce((n, s, i) => n + slotSeconds(s, slots[i + 1], goal), 0) / 60)
 }
 
 /** Weight-and-reps slots take the goal's rep range; everything else keeps the range it was written with. */
@@ -60,7 +65,7 @@ export function fitToTime(slots: ResolvedSlot[], minutes: number, goal: Goal) {
   if (estimateMinutes(fitted, goal) > minutes)
     fitted = fitted.map(s => ({ ...s, sets: Math.min(s.sets, FINDER.minSets) }))
   while (estimateMinutes(fitted, goal) > minutes && fitted.length > FINDER.minSlots)
-    fitted = fitted.slice(0, -1)
+    fitted = tidyGroups(fitted.slice(0, -1))
   return { slots: fitted, minutes: estimateMinutes(fitted, goal), trimmed: fitted !== slots, fits: estimateMinutes(fitted, goal) <= minutes }
 }
 
@@ -107,7 +112,7 @@ function candidates(lib: Library, profile: Profile) {
       levels: [...LEVELS],
       goals: [],
       focus: focusOf(saved.moves.map(m => m.exercise), lib.custom),
-      slots: saved.moves.map(m => ({ exercise: refOf(m.exercise), swaps: [], sets: m.targetSets, ...rangeForTarget(m.target, m.exercise), startGrams: m.target?.loadGrams ?? null, swappedFrom: null, missing: !kitAllows(profile.kit, findExercise(m.exercise.id) ?? m.exercise) })),
+      slots: saved.moves.map(m => ({ exercise: refOf(m.exercise), swaps: [], sets: m.targetSets, ...rangeForTarget(m.target, m.exercise), startGrams: m.target?.loadGrams ?? null, group: m.group, swappedFrom: null, missing: !kitAllows(profile.kit, findExercise(m.exercise.id) ?? m.exercise) })),
     })
   }
   return out

@@ -17,29 +17,26 @@ export function TargetEditor({ move }: { move: ExerciseOccurrence }) {
   const next = parseSet({ reps, ...time, kg }, exercise, { optionalLoad: true })
   const validCount = /^\d+$/.test(count) && Number(count) >= 1 && Number(count) <= 99
   return (
-    <details className="mt-2">
-      <summary className="btn btn-ghost">Targets</summary>
-      <div className="mt-2 grid gap-2">
+    <div className="grid gap-2 border-t border-dashed border-base-300 pt-3" role="group" aria-label={`Targets for ${exercise.name}`}>
+      <label>
+        Sets
+        <input className="input w-full" type="number" min={1} max={99} value={count} onChange={e => setCount(e.target.value)} />
+      </label>
+      {isTimed(exercise)
+        ? <TimeInputs id={`${id}-time`} legend="Target time" value={time} onChange={setTime} />
+        : (
+            <label>
+              Reps
+              <input className="input w-full" inputMode="numeric" value={reps} onChange={e => setReps(e.target.value)} />
+            </label>
+          )}
+      {(isLoaded(exercise) || takesAddedWeight(exercise)) && (
         <label>
-          Sets
-          <input className="input w-full" type="number" min={1} max={99} value={count} onChange={e => setCount(e.target.value)} />
+          {isLoaded(exercise) ? 'Target kg (optional)' : 'Added kg (optional)'}
+          <input className="input w-full" inputMode="decimal" value={kg} onChange={e => setKg(e.target.value)} />
         </label>
-        {isTimed(exercise)
-          ? <TimeInputs id={`${id}-time`} legend="Target time" value={time} onChange={setTime} />
-          : (
-              <label>
-                Reps
-                <input className="input w-full" inputMode="numeric" value={reps} onChange={e => setReps(e.target.value)} />
-              </label>
-            )}
-        {(isLoaded(exercise) || takesAddedWeight(exercise)) && (
-          <label>
-            {isLoaded(exercise) ? 'Target kg (optional)' : 'Added kg (optional)'}
-            <input className="input w-full" inputMode="decimal" value={kg} onChange={e => setKg(e.target.value)} />
-          </label>
-        )}
-        <button type="button" className="btn btn-outline" disabled={saving || stale || !validCount || !next} onClick={() => void commit({ kind: 'target', moveId: move.id, targetSets: Number(count), target: next }, library.revision)}>Save targets</button>
-      </div>
-    </details>
+      )}
+      <button type="button" className="btn btn-outline" disabled={saving || stale || !validCount || !next} onClick={() => void commit({ kind: 'target', moveId: move.id, targetSets: Number(count), target: next }, library.revision)}>Save targets</button>
+    </div>
   )
 }

@@ -52,6 +52,8 @@ export const occurrence = v.object({
   /** The last thing that happened to this move was a skipped set, so the screen says so instead of "Set 0 logged". */
   lastSkipped: v.optional(v.boolean(), false),
   prescription: v.optional(v.nullable(prescription), null),
+  /** Neighbouring moves that share a name are a superset (`groups.ts`). It only means something inside this workout. */
+  group: v.optional(v.nullable(id), null),
 })
 /**
  * The clock for one open timed set. It is a start time, never a counter, so it is right after a lock, a relaunch or
@@ -140,6 +142,10 @@ export function activeMove(workout: Workout) {
 
 export function setCount(workout: Workout) {
   return workout.moves.reduce((sum, move) => sum + move.sets.length, 0)
+}
+
+export function reached(move: ExerciseOccurrence) {
+  return move.sets.length + move.skipped >= move.targetSets
 }
 
 /** The position of the next set in the plan, counting skipped sets, so Today and the logger agree. */

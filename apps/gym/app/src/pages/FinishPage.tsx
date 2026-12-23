@@ -6,6 +6,7 @@ import { useWorkout } from '@/app/workout-context'
 import { SaveError } from '@/features/workout/SaveError'
 import { SessionTotals } from '@/features/workout/SessionTotals'
 import { SetRows } from '@/features/workout/SetRows'
+import { groupLabel } from '@/lib/workout/groups'
 import { setCount } from '@/lib/workout/model'
 
 export function FinishPage() {
@@ -30,7 +31,8 @@ export function FinishPage() {
         <section className="drawing-frame border border-base-300 bg-base-100">
           <div className="title-strip measure">Session · As built</div>
           {workout.moves.map(move => (
-            <div key={move.id}>
+            <div key={move.id} className={move.group ? 'superset' : ''}>
+              {move.group && <p className="measure px-4 pt-3 -mb-3">{groupLabel(workout.moves, move)}</p>}
               <h2 className="p-4 text-xl font-bold">{move.exercise.name}</h2>
               <SetRows move={move} editable />
               {move.skipped > 0 && <p className="measure px-4 py-3">{`${move.skipped} skipped`}</p>}

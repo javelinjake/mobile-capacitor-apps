@@ -93,7 +93,7 @@ describe('programme schedule', () => {
   })
 
   it('builds drafts from saved workouts and sessions, and names the next training day', () => {
-    const draft = draftFromSaved({ id: 't', name: 'Push', moves: [{ exercise: { ...find('bench-press') }, targetSets: 3, target: { reps: 8, loadGrams: 40_000 } }] })
+    const draft = draftFromSaved({ id: 't', name: 'Push', moves: [{ exercise: { ...find('bench-press') }, targetSets: 3, target: { reps: 8, loadGrams: 40_000 }, group: null }] })
     expect(draft.days[0]!.slots[0]).toMatchObject({ min: 8, max: 10, startGrams: 40_000 })
     expect(nextTrainingDay([1, 3, 5], 2)).toBe('tomorrow')
     expect(nextTrainingDay([1], 1)).toBe('today')

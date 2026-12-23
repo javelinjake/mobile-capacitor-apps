@@ -4,6 +4,7 @@ import type { Workout } from './model'
 import type { ProgrammeCommand } from './programme-commands'
 import type { SessionCommand, SessionContext } from './session'
 import { refOf } from './exercises'
+import { tidyGroups } from './groups'
 import { readLibrary } from './library'
 import { setCount } from './model'
 import { completeDay } from './programme'
@@ -23,11 +24,11 @@ export type WorkoutCommand
     | SessionCommand
     | ProgrammeCommand
 
-/** A finished session as a plan: each exercise with the sets that were planned or done, and the target it was working to. */
+/** A finished session as a plan: each exercise with the sets that were planned or done, the target it was working to and its superset. */
 function templateMoves(workout: Workout) {
-  return workout.moves
+  return tidyGroups(workout.moves
     .filter(m => m.sets.length || m.target)
-    .map(m => ({ exercise: refOf(m.exercise), targetSets: Math.min(99, Math.max(1, m.sets.length + m.skipped)), target: m.target ?? m.sets.at(-1)?.actual ?? null }))
+    .map(m => ({ exercise: refOf(m.exercise), targetSets: Math.min(99, Math.max(1, m.sets.length + m.skipped)), target: m.target ?? m.sets.at(-1)?.actual ?? null, group: m.group })))
 }
 
 /** One command applied to the whole library. Pure: ids and the clock come from the context. */
@@ -54,7 +55,7 @@ export function changeLibrary(lib: Library, command: WorkoutCommand, ctx: Sessio
       const template = lib.saved.find(t => t.id === command.templateId)
       if (!template || active)
         throw ctx.changed()
-      return { ...lib, active: newWorkout(template.moves.map((m, i) => ({ ...newMove(m.exercise, !i, ctx), targetSets: m.targetSets, target: m.target })), 'saved-workout', lib.revision + 1, ctx) }
+      return { ...lib, active: newWorkout(template.moves.map((m, i) => ({ ...newMove(m.exercise, !i, ctx), targetSets: m.targetSets, target: m.target, group: m.group })), 'saved-workout', lib.revision + 1, ctx) }
     }
     case 'save-template': {
       const workout = lib.history.find(w => w.id === command.workoutId)

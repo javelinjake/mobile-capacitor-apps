@@ -41,7 +41,7 @@ export function LoadField({ id, value, onChange, exercise, settings, invalid, in
     <div className="border-b border-dashed border-base-300 p-4">
       <label className="measure block" htmlFor={id}>{loadLabel(exercise)}</label>
       <div className="mt-2 flex flex-wrap items-center gap-2">
-        <input ref={inputRef} id={id} inputMode="decimal" type="text" placeholder={loaded ? 'Enter weight' : 'None'} value={value} aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined} className="input h-14 min-w-[6rem] flex-1 text-2xl font-bold tabular-nums" onChange={event => onChange(event.target.value)} />
+        <input ref={inputRef} id={id} inputMode="decimal" type="text" placeholder={loaded ? 'Enter weight' : 'None'} value={value} aria-invalid={invalid} aria-describedby={invalid ? `${id}-error` : undefined} className="input h-14 min-w-[6rem] flex-1 text-2xl font-bold tabular-nums placeholder:text-sm placeholder:font-normal" onChange={event => onChange(event.target.value)} />
         <span className="text-xl font-bold">kg</span>
         <button type="button" className="btn btn-outline btn-square min-h-11 min-w-11" aria-label="Decrease load" disabled={unreadable || (!loaded && value.trim() === '')} onClick={() => step(-1)}>−</button>
         <button type="button" className="btn btn-outline btn-square min-h-11 min-w-11" aria-label="Increase load" disabled={unreadable} onClick={() => step(1)}>+</button>

@@ -6,6 +6,7 @@ import { useWorkout } from '@/app/workout-context'
 import { SaveError } from '@/features/workout/SaveError'
 import { SessionTotals } from '@/features/workout/SessionTotals'
 import { SetRows } from '@/features/workout/SetRows'
+import { groupLabel } from '@/lib/workout/groups'
 import { previousLoadChange, sessionTotals } from '@/lib/workout/library'
 import { setCount } from '@/lib/workout/model'
 import { displaySet } from '@/lib/workout/set-values'
@@ -101,8 +102,9 @@ export function HistoryDetailPage() {
             </div>
           </div>
           {workout.moves.map(m => (
-            <div key={m.id}>
-              <h2 className="p-4 text-xl font-bold border-t border-dashed">{m.exercise.name}</h2>
+            <div key={m.id} className={`border-t border-dashed ${m.group ? 'superset' : ''}`}>
+              {m.group && <p className="measure px-4 pt-3 -mb-3">{groupLabel(workout.moves, m)}</p>}
+              <h2 className="p-4 text-xl font-bold">{m.exercise.name}</h2>
               <SetRows move={m} editable workoutId={workout.id} />
               <div className="p-4 flex items-center justify-between">
                 <span className="measure">

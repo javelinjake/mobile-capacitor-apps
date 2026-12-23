@@ -4,6 +4,7 @@ import type { SetValues, Workout } from './model'
 import type { ProgrammeDraft } from './programme'
 import { amountStep } from './engine'
 import { refOf } from './exercises'
+import { tidyGroups } from './groups'
 import { isTimed } from './measures'
 import { MAX_REPS_TARGET, MAX_SECONDS } from './model'
 import { defaultSlot } from './programme'
@@ -39,6 +40,7 @@ export function draftFromSaved(saved: SavedWorkout): ProgrammeDraft {
         sets: Math.min(20, m.targetSets),
         ...rangeForTarget(m.target, m.exercise),
         startGrams: m.target?.loadGrams ?? null,
+        group: m.group,
       })),
     }],
   }
@@ -50,10 +52,10 @@ export function draftFromHistory(workout: Workout, name: string): ProgrammeDraft
     ...blankDraft(name),
     days: [{
       name: name.slice(0, 60),
-      slots: workout.moves.filter(m => m.sets.length).map((m) => {
+      slots: tidyGroups(workout.moves.filter(m => m.sets.length).map((m) => {
         const amounts = m.sets.map(s => amountOf(s.actual))
-        return { exercise: refOf(m.exercise), swaps: [], sets: Math.min(20, Math.max(1, m.sets.length + m.skipped)), ...rangeFrom(Math.min(...amounts), m.exercise, Math.max(...amounts)), startGrams: null }
-      }),
+        return { exercise: refOf(m.exercise), swaps: [], sets: Math.min(20, Math.max(1, m.sets.length + m.skipped)), ...rangeFrom(Math.min(...amounts), m.exercise, Math.max(...amounts)), startGrams: null, group: m.group }
+      })),
     }],
   }
 }

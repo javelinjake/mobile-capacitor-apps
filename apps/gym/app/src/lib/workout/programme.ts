@@ -20,6 +20,8 @@ export const slot = v.object({
   max: rangeEnd,
   /** A known working weight typed during setup. History, when there is any, wins. */
   startGrams: v.nullable(grams),
+  /** Neighbouring slots that share a name are a superset (`groups.ts`). */
+  group: v.optional(v.nullable(id), null),
 })
 export const day = v.object({ id, name: v.pipe(v.string(), v.minLength(1), v.maxLength(60)), slots: v.pipe(v.array(slot), v.maxLength(30)) })
 export const programme = v.object({
@@ -46,7 +48,7 @@ export type Day = InferOutput<typeof day>
 export type Programme = InferOutput<typeof programme>
 
 /** A programme before the repository gives its days and slots ids. Built by pure functions from a saved workout, a session or the library. */
-export interface SlotDraft { exercise: Slot['exercise'], swaps: string[], sets: number, min: number, max: number, startGrams: number | null }
+export interface SlotDraft { exercise: Slot['exercise'], swaps: string[], sets: number, min: number, max: number, startGrams: number | null, group?: string | null }
 export interface DayDraft { name: string, slots: SlotDraft[] }
 export interface ProgrammeDraft { name: string, origin: Programme['origin'], source: Programme['source'], days: DayDraft[], weekdays: number[], lighterEvery: number | null }
 

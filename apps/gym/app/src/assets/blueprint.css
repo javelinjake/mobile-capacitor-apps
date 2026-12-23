@@ -221,3 +221,9 @@
   padding: 0.125rem 1.25rem;
   scrollbar-width: none;
 }
+
+/* A superset: a solid edge down the side, joined across its moves, and never colour alone (each move says "Superset 1 of 2"). */
+.superset { position: relative; }
+.superset::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--color-neutral); }
+.superset-label { color: var(--color-primary); }
+.superset-note { border-bottom: 1px dashed var(--color-base-300); padding: 0.625rem 1rem; box-shadow: inset 4px 0 0 var(--color-neutral); }

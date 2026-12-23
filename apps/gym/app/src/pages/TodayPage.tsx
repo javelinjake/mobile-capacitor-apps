@@ -4,6 +4,7 @@ import { useWorkout } from '@/app/workout-context'
 import { UpNextCard } from '@/features/programmes/UpNextCard'
 import { SaveError } from '@/features/workout/SaveError'
 import { SetRows } from '@/features/workout/SetRows'
+import { groupLabel } from '@/lib/workout/groups'
 import { equipmentLabel } from '@/lib/workout/measures'
 import { activeMove, nextSetNumber, setCount } from '@/lib/workout/model'
 import { upNext } from '@/lib/workout/programme'
@@ -41,10 +42,10 @@ export function TodayPage() {
               ? (
                   <ol>
                     {workout.moves.map((move, index) => (
-                      <li key={move.id} className="border-b border-dashed border-base-300 last:border-b-0">
+                      <li key={move.id} className={`border-b border-dashed border-base-300 last:border-b-0 ${move.group ? 'superset' : ''}`}>
                         <div className="move">
                           <div className="measure">
-                            {`Move ${index + 1} · ${equipmentLabel[move.exercise.equipment]}`}
+                            {[`Move ${index + 1}`, equipmentLabel[move.exercise.equipment], groupLabel(workout.moves, move)].filter(Boolean).join(' · ')}
                           </div>
                           <h3>{move.exercise.name}</h3>
                           {move.id === activeMove(workout).id && move.pendingSetId && (
