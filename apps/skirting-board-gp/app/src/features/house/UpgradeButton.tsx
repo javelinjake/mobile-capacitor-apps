@@ -28,7 +28,7 @@ export function UpgradeButton({ economy, offer, onBuy }: { economy: EconomyState
     >
       <span className="flex items-center gap-1.5">
         <UpgradeIcon id={id} />
-        <span className="min-w-0 flex-1 truncate text-lg font-bold leading-none">{UPGRADE_LABEL[id]}</span>
+        <span className="min-w-0 flex-1 truncate text-lg font-bold leading-none -my-0.5 py-0.5">{UPGRADE_LABEL[id]}</span>
         {level > 0 ? <span className="sb-num text-xs text-base-content/80">{level}</span> : null}
       </span>
       <span className="truncate text-sm leading-tight text-base-content/80">{effect}</span>

@@ -72,6 +72,18 @@ test('a race can be left, and nothing is lost or kept', async ({ page }) => {
   await expect(page.getByTestId('race-day')).toContainText('Tile sprint')
 })
 
+test('choosing the last answer on the race sheet moves nothing behind it', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 700 })
+  await page.goto('/')
+  await expect(page.getByTestId('hud')).toBeVisible()
+  await skipTo(page, 'study')
+  const before = await page.getByTestId('hud').boundingBox()
+  await page.getByTestId('race-day').click()
+  await page.getByText('Short cut', { exact: true }).click()
+  await expect(page.getByRole('radio', { name: /^Short cut/ })).toBeChecked()
+  expect(await page.getByTestId('hud').boundingBox()).toEqual(before)
+})
+
 test('a link to a race that is not open goes back to the house', async ({ page }) => {
   await page.goto('/race/cup-1')
   await expect(page).toHaveURL(/\/$/)

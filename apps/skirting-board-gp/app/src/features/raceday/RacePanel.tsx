@@ -55,7 +55,7 @@ export function RacePanel({ run, onLeave }: { run: RaceRun, onLeave: () => void 
         {cars.map((car, index) => (
           <li key={car.name} className={`grid h-8 grid-cols-[2.25rem_4.75rem_1fr] items-center gap-2 ${index === 0 ? 'text-primary' : ''}`}>
             <span className="sb-num text-sm">{PLACE_LABEL[view.places[index]! - 1]}</span>
-            <span className="flex items-center gap-1.5 truncate text-lg font-bold leading-none">
+            <span className="flex items-center gap-1.5 truncate text-lg font-bold leading-none -my-0.5 py-0.5">
               <span className={`h-4 w-1.5 shrink-0 ${car.colour ? '' : 'bg-primary'}`} style={car.colour ? { backgroundColor: car.colour } : undefined} aria-hidden="true" />
               {car.name}
             </span>

@@ -124,7 +124,8 @@ function Choices({ title, choices, value, onChange }: { title: string, choices: 
         {choices.map(({ id, label, detail }) => {
           const chosen = id === value
           return (
-            <label key={id} className={`flex min-h-14 cursor-pointer items-center gap-3 border-2 px-3 py-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-keyline ${chosen ? 'border-primary bg-base-300' : 'border-construction'}`}>
+            // `relative` keeps the hidden radio inside its card: outside it, choosing one scrolled the whole screen.
+            <label key={id} className={`relative flex min-h-14 cursor-pointer items-center gap-3 border-2 px-3 py-2 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-keyline ${chosen ? 'border-primary bg-base-300' : 'border-construction'}`}>
               <input type="radio" name={title} value={id} checked={chosen} onChange={() => onChange(id)} className="sr-only" />
               <span className={`flex size-5 shrink-0 items-center justify-center rounded-full border-2 ${chosen ? 'border-primary' : 'border-construction'}`} aria-hidden="true">
                 {chosen ? <span className="size-2.5 rounded-full bg-primary" /> : null}

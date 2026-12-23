@@ -31,7 +31,8 @@ That turns a near miss into a win and does not save a bad plan. A player who doe
 
 - Whether anyone enjoys it. Nobody has played it on a phone yet.
 - Whether, on their third race, a player can say what they want to try next.
-- The frame rate on a real phone in the fuller rooms (the House cup and the garden draw the most).
+- The frame rate on a real phone. Counted in a browser, every room takes 24 to 29 drawing calls a frame, and the fullest
+  (the House cup) draws 8% more than the bedroom that has already been played.
 
 ## Left out
 

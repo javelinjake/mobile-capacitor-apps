@@ -54,7 +54,7 @@ function RacesTab({ economy }: { economy: EconomyState }) {
                 <li key={race.id}>
                   <Link to={`/race/${race.id}`} replace data-press className="flex min-h-12 items-center gap-3 border-2 border-construction px-3 py-1" data-testid={`race-${race.id}`}>
                     <MedalIcon medal={medal} className="size-7 shrink-0" />
-                    <span className="min-w-0 flex-1 truncate text-lg font-bold leading-none">{RACE_LABEL[race.id]}</span>
+                    <span className="min-w-0 flex-1 truncate text-lg font-bold leading-none -my-0.5 py-0.5">{RACE_LABEL[race.id]}</span>
                     <span className="text-sm text-base-content/80">{medal ? MEDAL_LABEL[medal] : `Level ${formatNumber(race.level)}`}</span>
                   </Link>
                 </li>

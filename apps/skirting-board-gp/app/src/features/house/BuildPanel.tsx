@@ -76,7 +76,7 @@ function NextTrack({ economy, onBuild }: { economy: EconomyState, onBuild: (step
   const content = (
     <>
       <span className="flex items-center justify-between gap-2">
-        <span className="truncate text-xl font-bold leading-none">{ready ? buildLabel(step.id) : LAYOUT_LABEL[step.id]}</span>
+        <span className="truncate text-xl font-bold leading-none -my-0.5 py-0.5">{ready ? buildLabel(step.id) : LAYOUT_LABEL[step.id]}</span>
         <span className="flex shrink-0 items-center gap-1">
           <CoinIcon className="size-5" />
           <span className="sb-num text-base font-semibold leading-none">{ready ? price : `${formatCompact(economy.coins)} / ${price}`}</span>
@@ -124,7 +124,7 @@ function RaceDay({ economy, race }: { economy: EconomyState, race: RaceId }) {
       data-testid="race-day"
       className={`flex h-full w-full flex-col justify-center gap-1 px-3 text-left ${opens ? 'sb-clip sb-ready bg-primary text-primary-content' : 'border-2 border-primary bg-base-100/90'}`}
     >
-      <span className="truncate text-xl font-bold leading-none">{`Race day: ${RACE_LABEL[race]}`}</span>
+      <span className="truncate text-xl font-bold leading-none -my-0.5 py-0.5">{`Race day: ${RACE_LABEL[race]}`}</span>
       <span className="block truncate text-sm leading-tight">{short > 0 ? `${goal}  ·  ${formatNumber(short)} ${short === 1 ? 'level' : 'levels'} short` : goal}</span>
     </Link>
   )
