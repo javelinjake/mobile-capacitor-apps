@@ -11,6 +11,7 @@ import { useServerNow } from '../../lib/server-clock'
 import { useGameAction } from '../../mutations/use-game-action'
 import { useCatalogue, useGameConfig } from '../../queries/use-game'
 import { RewardText } from '../RewardText'
+import { ScreenHelpRow } from '../ScreenHelp'
 import { AllComersCard } from './AllComersCard'
 import { NextTieIn } from './NextTieIn'
 
@@ -166,11 +167,7 @@ export function CupsTab({ game }: { game: GameResponse }) {
 
       <AllComersCard game={game} />
 
-      <section className="flex flex-col gap-1 bg-base-100 p-3 text-sm shadow-[inset_0_0_0_2px_var(--color-slate)]" aria-label="How cups work">
-        <span className="pp-label">How cups work</span>
-        <span>{`Each league level has a cup: ${config.cups.levels.map(entry => `the ${entry.name}${entry.weekly ? '' : ' (once)'}`).join(', ')}. Weekly cups start on Monday. One tie a day, each side a little stronger: other players' clubs where there are some near your strength, computer sides where not. Skills count, as in crew games.`}</span>
-        <span>A level game goes to penalties you take yourself: five kicks, then five saves. Still level, the stronger side goes through.</span>
-      </section>
+      <ScreenHelpRow id="cups" label="How cups work" />
     </div>
   )
 }

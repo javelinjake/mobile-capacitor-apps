@@ -17,8 +17,8 @@ export function GauntletBoard({ ladder }: { ladder: GauntletLadderView }) {
       <div className="flex items-baseline justify-between gap-2">
         <span className="pp-label">This week's table</span>
         <div className="join" role="radiogroup" aria-label="Table">
-          <button type="button" role="radio" aria-checked={!crew} className={`btn join-item btn-xs min-h-9 ${crew ? 'btn-ghost' : 'btn-primary'}`} onClick={() => setCrew(false)}>Everyone</button>
-          <button type="button" role="radio" aria-checked={crew} className={`btn join-item btn-xs min-h-9 ${crew ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setCrew(true)}>Crew</button>
+          <button type="button" role="radio" aria-checked={!crew} className={`btn join-item btn-xs min-h-11 ${crew ? 'btn-ghost' : 'btn-primary'}`} onClick={() => setCrew(false)}>Everyone</button>
+          <button type="button" role="radio" aria-checked={crew} className={`btn join-item btn-xs min-h-11 ${crew ? 'btn-primary' : 'btn-ghost'}`} onClick={() => setCrew(true)}>Crew</button>
         </div>
       </div>
       {crew && ladder.crew === null

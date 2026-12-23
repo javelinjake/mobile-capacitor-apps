@@ -124,7 +124,7 @@ function Duel({ duel, game, revealAt, kickoffAt, now }: { duel: ClashTodayDuel, 
                 {reply
                   ? <span className="text-sm text-accent" role="note">{`${FORMATIONS[reply.formation].name} is your best reply to their ${FORMATIONS[duel.lineup.formation].name}.`}</span>
                   : <span className="text-sm text-success">Your formation is already a good reply.</span>}
-                <Link to="/squad" className="btn btn-outline btn-sm min-h-10">Change your line-up</Link>
+                <Link to="/squad" className="btn btn-outline btn-sm min-h-11">Change your line-up</Link>
               </>
             )
           : <span className="text-sm text-muted">{`Their line-up is shown at ${clock(revealAt)}, two hours before kick-off at ${clock(kickoffAt)}. Your line-up then is the one that plays.`}</span>}
@@ -180,7 +180,7 @@ export function ClashCard({ game }: { game: GameResponse }) {
       <h2 className="text-primary">{`v ${view.them.name}`}</h2>
       <span className="text-sm text-muted">{opponentWords(view)}</span>
       {view.kind !== 'house'
-        ? <button type="button" className="btn btn-ghost btn-xs min-h-9 self-start text-muted" onClick={() => setReporting(true)}>Report their name</button>
+        ? <button type="button" className="btn btn-ghost btn-xs min-h-11 self-start text-muted" onClick={() => setReporting(true)}>Report their name</button>
         : null}
       <ReportSheet key={reporting ? view.them.id : 'closed'} target={reporting ? { crewId: view.them.id, crewName: view.them.name, members: [] } : null} onClose={() => setReporting(false)} />
       <div className="flex items-center justify-center gap-3" aria-label="Score">

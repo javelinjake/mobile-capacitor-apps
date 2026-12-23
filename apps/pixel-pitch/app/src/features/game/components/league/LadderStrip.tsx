@@ -38,7 +38,7 @@ export function LadderStrip({ tier, config }: { tier: number, config: GameConfig
           return (
             <li key={step} className={`flex flex-col items-center gap-0.5 py-1 ${isHere ? 'bg-raised shadow-[inset_0_0_0_3px_var(--color-primary)]' : passed ? 'bg-base-200' : 'bg-base-100 shadow-[inset_0_0_0_2px_var(--color-slate)]'}`}>
               <span className={`font-display text-xs ${isHere ? 'text-primary' : passed ? 'text-success' : 'text-muted'}`}>{shortOf(step, config)}</span>
-              <span className={`text-[0.625rem] leading-none ${step === tier + 1 ? 'text-accent' : 'text-muted'}`}>{isHere ? 'YOU' : passed ? '✓' : step === tier + 1 ? 'next' : ''}</span>
+              <span className={`text-xs leading-none ${step === tier + 1 ? 'text-accent' : 'text-muted'}`}>{isHere ? 'YOU' : passed ? '✓' : step === tier + 1 ? 'next' : ''}</span>
             </li>
           )
         })}

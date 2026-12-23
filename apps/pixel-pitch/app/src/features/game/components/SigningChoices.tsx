@@ -38,7 +38,7 @@ export function SigningChoices({ game, offer, busy, label, onChoose }: { game: G
       <ul className="flex flex-col gap-3">
         {offer.map(player => (
           <li key={player.id} className={`relative flex items-center gap-3 border-2 bg-base-100 p-3 ${player.id === best ? 'border-success' : 'border-slate'}`}>
-            {player.id === best ? <span className="absolute -top-2.5 right-2 bg-success px-1.5 font-display text-[0.6rem] text-success-content">BEST FIT</span> : null}
+            {player.id === best ? <span className="absolute -top-2.5 right-2 bg-success px-1.5 text-xs font-bold text-success-content">BEST FIT</span> : null}
             <PlayerCard player={player} rating={player.rating} kit={kitOf(game)} scale={2} />
             <div className="flex flex-1 flex-col gap-1">
               <span className="text-xl">{player.name}</span>

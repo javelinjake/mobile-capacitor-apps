@@ -30,7 +30,7 @@ export function YourRoad({ game }: { game: GameResponse }) {
         {[...steps, { key: 6, label: `${leagueLabel(6, config).short}+`, note: 'up to G', here: false }].map(step => (
           <li key={step.key} className={`flex flex-col items-center gap-0.5 py-1 ${step.here ? 'bg-raised shadow-[inset_0_0_0_3px_var(--color-primary)]' : 'bg-base-200'}`}>
             <span className={`font-display text-xs ${step.here ? 'text-primary' : 'text-muted'}`}>{step.label}</span>
-            <span className={`text-[0.625rem] leading-none ${step.note === 'crews' ? 'text-accent' : 'text-muted'}`}>{step.note}</span>
+            <span className={`text-xs leading-none ${step.note === 'crews' ? 'text-accent' : 'text-muted'}`}>{step.note}</span>
           </li>
         ))}
       </ol>

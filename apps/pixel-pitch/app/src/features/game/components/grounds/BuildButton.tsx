@@ -35,7 +35,7 @@ export function BuildButton({ label, level, cost, details, short, busy, pending,
     <div className="flex flex-col gap-1">
       <button
         type="button"
-        className="btn btn-outline min-h-11 gap-1.5"
+        className="btn btn-outline h-auto min-h-11 flex-wrap gap-x-1.5 gap-y-0.5 px-2 py-1.5 leading-tight"
         aria-label={`Build ${label} to level ${level} for ${amount(cost)} coins`}
         aria-describedby={reason ? reasonId : undefined}
         data-hint={hint}

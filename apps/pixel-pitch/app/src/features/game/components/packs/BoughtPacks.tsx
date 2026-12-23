@@ -85,7 +85,7 @@ export function BoughtPacks({ game, disabled, onBuy }: { game: GameResponse, dis
           {boughtLeft > 0 ? <OfferPlayers game={game} players={extra} label="In today's offer" /> : null}
           <button
             type="button"
-            className="btn btn-accent mt-auto h-11 w-full gap-1.5"
+            className="btn btn-outline mt-auto h-11 w-full gap-1.5"
             aria-label={`Sign these three for ${coinPrice(config.shelf.extraPackCoins)} coins`}
             disabled={disabled || !extra || boughtLeft < 1 || state.coins < config.shelf.extraPackCoins}
             onClick={() => onBuy('buy', ids(extra))}
@@ -96,7 +96,7 @@ export function BoughtPacks({ game, disabled, onBuy }: { game: GameResponse, dis
         </div>
         <div className="flex flex-col items-center gap-1 bg-base-100 p-3 text-center shadow-[inset_0_0_0_2px_var(--color-slate)]">
           <div className="text-lg font-bold">By position</div>
-          <div role="radiogroup" aria-label="Offer position" className="grid w-full grid-cols-4 gap-1">
+          <div role="radiogroup" aria-label="Offer position" className="grid w-full grid-cols-2 gap-1">
             {POSITIONS.map(entry => (
               <button
                 key={entry.position}
@@ -114,7 +114,7 @@ export function BoughtPacks({ game, disabled, onBuy }: { game: GameResponse, dis
           <OfferPlayers game={game} players={positioned} label={`Three ${positionLabel}s`} />
           <button
             type="button"
-            className="btn btn-accent mt-auto h-11 w-full gap-1.5"
+            className="btn btn-outline mt-auto h-11 w-full gap-1.5"
             aria-label={`Sign these three ${positionLabel}s for ${config.cabinets.arcadePackTokens} tokens`}
             disabled={disabled || !positioned || state.tokens < config.cabinets.arcadePackTokens}
             onClick={() => onBuy('arcade', ids(positioned), position)}
@@ -134,7 +134,7 @@ export function BoughtPacks({ game, disabled, onBuy }: { game: GameResponse, dis
           </div>
           <button
             type="button"
-            className="btn btn-accent h-11 w-28 shrink-0 gap-1.5"
+            className="btn btn-outline h-11 w-28 shrink-0 gap-1.5"
             aria-label={`Sign the Pro offer for ${coinPrice(config.market.proPack.coins)} coins`}
             disabled={disabled || !pro || prosLeft < 1 || state.coins < config.market.proPack.coins}
             onClick={() => onBuy('pro', ids(pro))}

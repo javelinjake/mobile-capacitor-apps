@@ -11,7 +11,7 @@ import { useGameConfig } from '../../queries/use-game'
  * go to the Shop and lose their place. Shows the gem balance; hidden once the gem buys are used up. Gems are slow to
  * earn, so it asks first: the price, and the gems left after.
  */
-export function BenchBuyButton({ game, onBought, className = 'btn btn-outline btn-sm min-h-11', label }: { game: GameResponse, onBought?: () => void, className?: string, /** In place of the full wording, where the row around it says what it buys (the Shop). */ label?: string }) {
+export function BenchBuyButton({ game, onBought, className = 'btn btn-outline btn-sm h-auto min-h-11 max-w-full py-1.5 leading-tight whitespace-normal', label }: { game: GameResponse, onBought?: () => void, className?: string, /** In place of the full wording, where the row around it says what it buys (the Shop). */ label?: string }) {
   const config = useGameConfig()
   const toast = useToast()
   const buy = useGameAction(() => gameApi.buyBenchSlots())

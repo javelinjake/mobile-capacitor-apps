@@ -110,7 +110,7 @@ export function PlayersView({ game, squad, unseen, initialFilter, onOpen, onBack
   return (
     <>
       <div className="flex items-center gap-3">
-        <button type="button" data-sound="back" className="btn btn-outline btn-sm min-h-11" onClick={onBack}>‹ Lineup</button>
+        <button type="button" data-sound="back" className="btn btn-outline btn-sm min-h-11" onClick={onBack}>‹ Line-up</button>
         <h2 className="flex-1">{`Players (${squad.length})`}</h2>
         <button type="button" className="flex h-11 w-11 shrink-0 items-center justify-center bg-raised text-muted" aria-label="How the squad works" onClick={() => setHelpOpen(true)}>
           <PixelIcon d={ICONS.info.d} viewBox={ICONS.info.viewBox} size={20} />
@@ -168,12 +168,12 @@ export function PlayersView({ game, squad, unseen, initialFilter, onOpen, onBack
               <div className="flex flex-wrap items-center gap-1.5 bg-raised px-2 py-1.5" role="status" aria-label="Filters on">
                 <span className="pl-1 text-sm">{`Showing ${shown.length}:`}</span>
                 {on.map(entry => (
-                  <button key={entry.key} type="button" className="flex min-h-9 items-center gap-1 bg-base-100 px-2 text-sm shadow-[inset_0_0_0_2px_var(--color-primary)]" aria-label={`Remove filter ${entry.label}`} onClick={() => setFilters({ ...filters, ...entry.clear })}>
+                  <button key={entry.key} type="button" className="flex min-h-11 items-center gap-1 bg-base-100 px-2 text-sm shadow-[inset_0_0_0_2px_var(--color-primary)]" aria-label={`Remove filter ${entry.label}`} onClick={() => setFilters({ ...filters, ...entry.clear })}>
                     {entry.label}
                     <span aria-hidden="true">✕</span>
                   </button>
                 ))}
-                <button type="button" className="btn btn-ghost btn-sm ml-auto min-h-9" onClick={() => setFilters(filtersFor('all'))}>Clear</button>
+                <button type="button" className="btn btn-ghost btn-sm ml-auto min-h-11" onClick={() => setFilters(filtersFor('all'))}>Clear</button>
               </div>
             )
           : null}
@@ -190,7 +190,7 @@ export function PlayersView({ game, squad, unseen, initialFilter, onOpen, onBack
                   ? (
                       <div className="flex items-center gap-2 bg-raised px-2 py-1.5">
                         <span className="flex-1 pl-1 text-sm">{`Showing the ${only.size} picked. Untick any to keep.`}</span>
-                        <button type="button" className="btn btn-ghost btn-sm min-h-9" onClick={() => setOnly(null)}>Show everyone</button>
+                        <button type="button" className="btn btn-ghost btn-sm min-h-11" onClick={() => setOnly(null)}>Show everyone</button>
                       </div>
                     )
                   : null}

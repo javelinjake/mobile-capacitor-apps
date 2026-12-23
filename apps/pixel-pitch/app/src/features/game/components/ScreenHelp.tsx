@@ -21,7 +21,7 @@ export function ScreenHelpBody({ id }: { id: ScreenId }) {
   return (
     <div className="flex flex-col gap-3 pb-2">
       <span>{help.short}</span>
-      {help.more.map(section => (
+      {[...help.more, ...(id === 'cups' ? [{ heading: 'The cups', text: `Each league level has a cup: ${config.cups.levels.map(entry => `the ${entry.name}${entry.weekly ? '' : ' (once)'}`).join(', ')}. Weekly cups start on Monday.` }] : [])].map(section => (
         <section key={section.heading} className="flex flex-col gap-1">
           <h3 className="text-primary">{section.heading}</h3>
           <span>{section.text}</span>

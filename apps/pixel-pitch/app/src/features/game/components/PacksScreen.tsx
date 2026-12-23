@@ -187,7 +187,7 @@ export function PacksScreen({ game }: { game: GameResponse }) {
           </div>
           <button
             type="button"
-            className="btn btn-primary h-12 w-24 shrink-0"
+            className={`btn h-12 w-24 shrink-0 ${state.daily.freePackClaimed ? 'btn-primary' : 'btn-outline'}`}
             data-hint="open-pack"
             aria-label="Open a pack"
             disabled={packs < 1 || waiting || busy}

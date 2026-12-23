@@ -289,6 +289,8 @@
       font-family: var(--font-display);
       letter-spacing: 0.02em;
       border-width: 0;
+      /* A label that wraps on a small phone stays inside its button. */
+      line-height: 1.15;
     }
     .btn-primary {
       box-shadow: inset -4px -4px 0 var(--color-primary-shade), inset 4px 4px 0 #fff1a8;
@@ -316,6 +318,13 @@
     }
     .btn-outline.btn-error {
       color: #ff8ba0;
+    }
+    /* The small tag is 12px in daisyUI: the game's smallest text is --text-xs. */
+    .badge-sm {
+      height: auto;
+      padding-block: 0;
+      font-size: var(--text-xs);
+      line-height: 1.3;
     }
     .btn:not(.btn-ghost):active:not(:disabled) {
       box-shadow: inset 4px 4px 0 rgb(0 0 0 / 0.35);
