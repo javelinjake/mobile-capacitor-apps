@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './gym-test'
 
 test('time a plank: the clock survives a reload, stops into the form and logs a length of time', async ({ page }) => {
   await page.goto('/')

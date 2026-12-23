@@ -1,5 +1,5 @@
 import type { Page } from '@playwright/test'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './gym-test'
 
 async function logAndFinish(page: Page, kg?: string) {
   if (kg)

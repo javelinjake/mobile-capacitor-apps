@@ -34,7 +34,7 @@ export function BackupSettings() {
   }
 
   return (
-    <section className="drawing-frame border border-base-300 bg-base-100 mt-6 p-4" aria-labelledby="backup-heading">
+    <section className="drawing-frame border border-base-300 bg-base-100 p-4" aria-labelledby="backup-heading">
       <h2 id="backup-heading" className="text-xl font-bold">Backup & restore</h2>
       <p className="mt-2">Your records live on this device. Clearing app data or uninstalling may remove them. Keep a backup somewhere safe.</p>
       <button type="button" className="btn btn-outline w-full mt-4" onClick={() => void exportBackup()}>Export backup</button>

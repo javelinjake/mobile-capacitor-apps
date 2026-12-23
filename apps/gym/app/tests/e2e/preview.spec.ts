@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './gym-test'
 
 test('log a set, reopen the workout and correct it @smoke', async ({ page }) => {
   await page.goto('/')
@@ -79,6 +79,16 @@ test('finish a workout, save it and repeat without changing history', async ({ p
   await page.getByRole('button', { name: /^Finish/ }).click()
   await page.getByRole('button', { name: 'Start Push day' }).click()
   await expect(page.getByRole('textbox', { name: 'Total load (kg)' })).toHaveValue('40')
+  await page.getByRole('button', { name: 'Log set 1' }).click()
+  await page.getByRole('button', { name: 'Finish workout' }).click()
+  await page.getByText('All done?').waitFor()
+  await page.getByRole('button', { name: /^Finish/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Finish' }).click()
+  await page.getByRole('button', { name: 'Finish →' }).click()
+  await page.getByRole('button', { name: 'Delete Push day' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+  await expect(page.getByText('Saved workouts')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'History (2)' })).toBeVisible()
 })
 
 test('set up a library programme for dumbbells and start Up next with a suggested weight', async ({ page }) => {

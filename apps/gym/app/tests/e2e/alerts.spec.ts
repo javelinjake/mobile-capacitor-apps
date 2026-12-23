@@ -1,5 +1,5 @@
-import { expect, test } from '@playwright/test'
 import { fakePhone } from './fake-phone'
+import { expect, test } from './gym-test'
 
 test('asked in the first rest, then the alert follows the rest', async ({ page }) => {
   const phone = await fakePhone(page)

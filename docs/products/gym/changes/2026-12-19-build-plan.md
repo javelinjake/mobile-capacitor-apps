@@ -162,7 +162,7 @@ Asked for on 23 December 2026: build the app out in full before the evidence abo
 | 8 · [Exercise guide](../archive/2026-12-23-exercise-guide.md) | Implemented. Text awaiting a qualified coach. |
 | 9 · [Rest alerts and reminders with the phone locked](../archive/2026-12-23-alerts-and-reminders.md) | Implemented. Not yet tried on a phone. |
 | 10 · [Warm-ups and finishing a programme](../archive/2026-12-23-warm-ups-and-programme-end.md) | Implemented. Warm-up steps awaiting a qualified coach. |
-| 11 · First run, export and privacy | To do |
+| 11 · [First run, export and privacy](../archive/2026-12-23-first-run-export-and-privacy.md) | Implemented. |
 
 Left out on purpose: accounts, sync, ads, analytics, deployment, store identity, pounds, and any load worked out from bodyweight.
 

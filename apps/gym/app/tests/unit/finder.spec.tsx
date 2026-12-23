@@ -69,7 +69,7 @@ describe('finder rules', () => {
 })
 
 describe('finder screen', () => {
-  beforeEach(() => vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} }))
+  beforeEach(() => vi.stubGlobal('localStorage', { getItem: (key: string) => key === 'gym-welcome' ? 'seen' : null, setItem: () => {} }))
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()

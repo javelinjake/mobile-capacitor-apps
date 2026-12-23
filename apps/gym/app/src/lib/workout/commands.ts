@@ -18,6 +18,7 @@ export type WorkoutCommand
     | { kind: 'delete-history', workoutId: string }
     | { kind: 'save-template', workoutId: string, name: string }
     | { kind: 'repeat' | 'delete-template', templateId: string }
+    | { kind: 'repeat-session', workoutId: string }
     | { kind: 'settings', settings: TrainingSettings }
     | { kind: 'favourite', exerciseId: string }
     | { kind: 'restore', library: Library }
@@ -29,6 +30,11 @@ function templateMoves(workout: Workout) {
   return tidyGroups(workout.moves
     .filter(m => m.sets.length || m.target)
     .map(m => ({ exercise: refOf(m.exercise), targetSets: Math.min(99, Math.max(1, m.sets.length + m.skipped)), target: m.target ?? m.sets.at(-1)?.actual ?? null, group: m.group })))
+}
+
+/** A fresh workout from a plan. It never belongs to a programme, so it cannot move one on. */
+function fromTemplate(moves: ReturnType<typeof templateMoves>, lib: Library, ctx: SessionContext) {
+  return newWorkout(moves.map((m, i) => ({ ...newMove(m.exercise, !i, ctx), targetSets: m.targetSets, target: m.target, group: m.group })), 'saved-workout', lib.revision + 1, ctx)
 }
 
 /** One command applied to the whole library. Pure: ids and the clock come from the context. */
@@ -55,7 +61,13 @@ export function changeLibrary(lib: Library, command: WorkoutCommand, ctx: Sessio
       const template = lib.saved.find(t => t.id === command.templateId)
       if (!template || active)
         throw ctx.changed()
-      return { ...lib, active: newWorkout(template.moves.map((m, i) => ({ ...newMove(m.exercise, !i, ctx), targetSets: m.targetSets, target: m.target, group: m.group })), 'saved-workout', lib.revision + 1, ctx) }
+      return { ...lib, active: fromTemplate(template.moves, lib, ctx) }
+    }
+    case 'repeat-session': {
+      const workout = lib.history.find(w => w.id === command.workoutId)
+      if (!workout || active)
+        throw ctx.changed()
+      return { ...lib, active: fromTemplate(templateMoves(workout), lib, ctx) }
     }
     case 'save-template': {
       const workout = lib.history.find(w => w.id === command.workoutId)

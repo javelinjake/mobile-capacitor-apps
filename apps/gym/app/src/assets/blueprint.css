@@ -22,6 +22,8 @@
   color: var(--pencil);
 }
 
+.ld-display { font-weight: 800; line-height: 1.02; letter-spacing: -0.05em; }
+
 .plan-header {
   display: flex;
   flex: none;

@@ -1,10 +1,7 @@
-import { AppBar, ScreenContent, SettingsGroup, SwitchRow } from '@ld/mobile-ui'
+import { AppBar, ScreenContent, SettingsGroup, SettingsRow, SwitchRow } from '@ld/mobile-ui'
 import { useNavigate } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
 import { AlertSettings } from '@/features/settings/AlertSettings'
-import { BackupSettings } from '@/features/settings/BackupSettings'
-import { kitKey } from '@/features/settings/kit'
-import { KitSettings } from '@/features/settings/KitSettings'
 import { SaveError } from '@/features/workout/SaveError'
 import { canAlert } from '@/lib/alerts'
 import { haptics } from '@/lib/feedback/haptics'
@@ -19,7 +16,6 @@ export function SettingsPage() {
       <ScreenContent>
         <SaveError />
         <div className="drawing-frame border border-base-300 bg-base-100 p-4">
-          {/* Switches save the moment they change; only the numbers below wait for their own Save. */}
           <SettingsGroup label="On this device">
             <SwitchRow label="Vibration" description="A light tap when you press a button." checked={vibration} onChange={setVibration} />
             <SwitchRow label="Rest finished vibration" description="When the timer reaches zero while Gym is open." checked={library.settings.restFeedback} onChange={value => void commit({ kind: 'settings', settings: { ...library.settings, restFeedback: value } }, library.revision)} />
@@ -28,8 +24,18 @@ export function SettingsPage() {
           </SettingsGroup>
         </div>
         {canAlert() && <AlertSettings />}
-        <KitSettings key={kitKey(library.settings)} />
-        <BackupSettings />
+        <div className="drawing-frame mt-6 border border-base-300 bg-base-100 p-4">
+          <SettingsGroup label="Training and data">
+            <SettingsRow label="Rest, bar and weights" description="What your gym has. Suggestions use it." onClick={() => navigate('/settings/kit')} />
+            <SettingsRow label="Backup and export" description="A backup to restore, or your history as a spreadsheet." onClick={() => navigate('/settings/backup')} />
+          </SettingsGroup>
+        </div>
+        <div className="drawing-frame mt-6 border border-base-300 bg-base-100 p-4">
+          <SettingsGroup label="About">
+            <SettingsRow label="How Gym works" onClick={() => navigate('/welcome')} />
+            <SettingsRow label="About and privacy" onClick={() => navigate('/about')} />
+          </SettingsGroup>
+        </div>
       </ScreenContent>
     </>
   )

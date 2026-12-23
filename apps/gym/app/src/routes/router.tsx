@@ -1,4 +1,6 @@
 import { createBrowserRouter, Navigate } from 'react-router'
+import { AboutPage } from '@/pages/AboutPage'
+import { BackupPage } from '@/pages/BackupPage'
 import { EditSetPage } from '@/pages/EditSetPage'
 import { ExercisePickerPage } from '@/pages/ExercisePickerPage'
 import { ExerciseProgressPage } from '@/pages/ExerciseProgressPage'
@@ -6,6 +8,7 @@ import { FinderPage } from '@/pages/FinderPage'
 import { FinishPage } from '@/pages/FinishPage'
 import { GuidePage } from '@/pages/GuidePage'
 import { HistoryDetailPage, HistoryPage } from '@/pages/HistoryPage'
+import { KitPage } from '@/pages/KitPage'
 import { LibraryDetailPage } from '@/pages/LibraryDetailPage'
 import { LibraryPage } from '@/pages/LibraryPage'
 import { PlanPage } from '@/pages/PlanPage'
@@ -16,6 +19,7 @@ import { ProgressPage } from '@/pages/ProgressPage'
 import { RoundUpPage } from '@/pages/RoundUpPage'
 import { SettingsPage } from '@/pages/SettingsPage'
 import { TodayPage } from '@/pages/TodayPage'
+import { WelcomePage } from '@/pages/WelcomePage'
 import { WorkoutPage } from '@/pages/WorkoutPage'
 import { GymShell } from '@/routes/GymShell'
 
@@ -44,6 +48,10 @@ export const router = createBrowserRouter([
       { path: '/finder', Component: FinderPage },
       { path: '/preview', Component: PreviewPage },
       { path: '/settings', Component: SettingsPage },
+      { path: '/settings/kit', Component: KitPage },
+      { path: '/settings/backup', Component: BackupPage },
+      { path: '/about', Component: AboutPage },
+      { path: '/welcome', Component: WelcomePage },
       { path: '*', element: <Navigate to="/" replace /> },
     ],
   },

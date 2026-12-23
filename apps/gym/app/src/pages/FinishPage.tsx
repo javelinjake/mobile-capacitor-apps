@@ -56,7 +56,7 @@ export function FinishPage() {
         onCancel={() => setConfirm(false)}
         onConfirm={async () => {
           if (await commit({ kind: 'finish' }, library.revision))
-            navigate(`/history/${workout.id}`, { replace: true })
+            navigate(`/history/${workout.id}`, { replace: true, state: { finished: true } })
           setConfirm(false)
         }}
       />
