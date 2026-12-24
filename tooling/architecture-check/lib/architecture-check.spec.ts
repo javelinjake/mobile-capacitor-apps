@@ -105,6 +105,20 @@ describe('architecture check: a shared client package', () => {
 })
 
 describe('architecture check: core packages', () => {
+  it('keeps the screen out of the rules: no React and no Phaser', () => {
+    // 1. Set up: a rules file that imports both, and one that imports neither
+    const drawing = 'import { useState } from \'react\'\nimport { Scene } from \'phaser\'\nexport const rules = [useState, Scene]\n'
+    const plain = 'export const rules = []\n'
+
+    // 2. Do one thing: check each
+    const caught = check('core', { 'src/rules.ts': drawing })
+    const passed = check('core', { 'src/rules.ts': plain })
+
+    // 3. Check: both lines are named, and the plain one is let through
+    assert.match(caught, /core packages are pure TypeScript[\s\S]*src\/rules\.ts:1:[\s\S]*src\/rules\.ts:2:/)
+    assert.doesNotMatch(passed, /core packages are pure TypeScript/)
+  })
+
   it('fails every source of randomness and the clock, called or passed as a function', () => {
     const output = check('core', {
       'src/rules.ts': [

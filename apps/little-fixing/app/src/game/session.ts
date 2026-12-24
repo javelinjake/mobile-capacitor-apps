@@ -1,0 +1,422 @@
+import type { Direction, Door, Line, Outcome, PlasticId, Room, Save, ThingId, Tile, Village } from '@ld/little-fixing-core'
+import {
+  ahead,
+  BEDSIDE,
+  clockWords,
+  doorOn,
+  firstMorning,
+  goal,
+  HOME,
+  isFree,
+  labelFor,
+  lines,
+  newSave,
+  notebook,
+  passTime,
+  press,
+  printerBeeps,
+  printIn,
+  rooms,
+  thingOn,
+  walkTo,
+  whereIsBex,
+} from '@ld/little-fixing-core'
+import { createThumbs } from './thumbs'
+import { createWalker } from './walker'
+
+/** Village minutes to one real second: walking about, and sitting on the bed. */
+export const CLOCK_SPEED = 2
+export const BED_SPEED = 45
+/** Seconds to fade out through a door, and the same again to fade in. */
+const FADE = 0.2
+/** Seconds after a part goes in before anyone speaks, so the click has the moment to itself. */
+export const CLICK_PAUSE = 0.7
+/** One frame never counts for more, so coming back to the app does not jump time. */
+const LONGEST_FRAME = 0.05
+
+/** What React draws. A new object only when something in it has changed. */
+export interface Shown {
+  save: Save
+  room: Room['id']
+  at: Tile
+  facing: Direction
+  line: Line | null
+  /** What A will do, or null when there is nothing in front of you. */
+  hint: string | null
+  goal: string
+  panel: 'plastic' | 'controls' | null
+  isSitting: boolean
+  /** You have walked out to the high street, which is as far as the village goes. */
+  isOut: boolean
+}
+
+export interface SessionOptions {
+  village: Village
+  /** The dice for how soon a wrong plastic cracks, from 0 up to 1. */
+  roll: () => number
+  /** A part has just gone in: the click and the buzz. */
+  onFit: () => void
+}
+
+/**
+ * The game while it runs. It holds the one save, and changes it only by calling the rules. Phaser calls `tick` every
+ * frame and reads where everyone is; React subscribes to `shown` and passes on the buttons. Neither changes the save.
+ */
+export function createSession({ village, roll, onFit }: SessionOptions) {
+  const thumbs = createThumbs()
+  const listeners = new Set<() => void>()
+
+  let save: Save
+  let room: Room
+  let bexIsHere: boolean
+  let talk: Line[] = []
+  /** Lines held back until the click has been heard. */
+  let soon: { lines: Line[], wait: number } | null = null
+  let panel: Shown['panel'] = null
+  /** What Controls was opened on top of, to go back to. */
+  let panelBeforeControls: Shown['panel'] = null
+  let isSitting = false
+  let isOut = false
+  let hint: string | null = null
+  /** Part of a village minute not passed yet. */
+  let spare = 0
+  let fade: { along: number, halfway: (() => void) | null } | null = null
+  let sinceFit = Number.POSITIVE_INFINITY
+  let wantsPress = false
+  let shown: Shown
+
+  const walker = createWalker(HOME, {
+    isFree: tile => isFree(room, save, tile, bexIsHere),
+    goThrough: (tile) => {
+      const door = doorOn(room, tile)
+      if (door)
+        fadeThrough(() => enter(door.to))
+      return door !== null
+    },
+    arrived: look,
+    press: () => pressA(),
+  })
+
+  function begin() {
+    const morning = firstMorning(village, newSave())
+    save = morning.save
+    room = rooms[HOME.room]
+    bexIsHere = whereIsBex(save) === room.id
+    talk = morning.says
+    soon = null
+    panel = null
+    isSitting = false
+    isOut = false
+    spare = 0
+    fade = null
+    sinceFit = Number.POSITIVE_INFINITY
+    wantsPress = false
+    thumbs.letGo()
+    walker.put(HOME)
+    look()
+  }
+
+  /** Nothing else is going on: you can walk, and A does what you are facing. */
+  function isFreeToAct(): boolean {
+    return talk.length === 0 && !soon && !panel && !isSitting && !isOut && !fade
+  }
+
+  function thingAhead(): ThingId | null {
+    return thingOn(room, ahead(walker.at, walker.facing), bexIsHere)
+  }
+
+  function look() {
+    const thing = thingAhead()
+    hint = thing ? labelFor(save, thing) : null
+  }
+
+  function fadeThrough(halfway: () => void) {
+    walker.stopFollowing()
+    fade = { along: 0, halfway }
+  }
+
+  function enter(to: Door['to']) {
+    if (to === 'street') {
+      isOut = true
+      return
+    }
+    goTo(to)
+  }
+
+  function goTo(place: { room: Room['id'], at: Tile, facing: Direction }) {
+    room = rooms[place.room]
+    bexIsHere = whereIsBex(save) === room.id
+    walker.put(place)
+    look()
+  }
+
+  /** Someone speaks. Whatever else was going on stops. */
+  function say(says: Line[]) {
+    talk = says
+    walker.stopFollowing()
+  }
+
+  function apply(outcome: Outcome) {
+    save = outcome.save
+    if (outcome.fitted) {
+      sinceFit = 0
+      soon = { lines: outcome.says, wait: CLICK_PAUSE }
+      onFit()
+    }
+    else if (outcome.then === 'wake') {
+      fadeThrough(() => {
+        goTo(BEDSIDE)
+        say(outcome.says)
+      })
+    }
+    else {
+      say(outcome.says)
+    }
+    if (outcome.then === 'choose')
+      panel = 'plastic'
+    if (outcome.then === 'sit')
+      isSitting = true
+    look()
+  }
+
+  function pressA() {
+    if (fade || soon || isOut)
+      return
+    if (panel) {
+      if (panel === 'controls')
+        panel = panelBeforeControls
+      return
+    }
+    if (talk.length > 0) {
+      talk = talk.slice(1)
+      return
+    }
+    if (isSitting) {
+      isSitting = false
+      return
+    }
+    if (walker.isMoving) {
+      wantsPress = true
+      return
+    }
+    const thing = thingAhead()
+    if (thing)
+      apply(press(village, save, thing, roll()))
+  }
+
+  /** Back out of whatever is open. With nothing open, the notebook. */
+  function pressB() {
+    if (fade || soon || isOut)
+      return
+    if (!closeTop())
+      say(notebook(village, save))
+  }
+
+  /** Closes whatever is on top. False when nothing is open. */
+  function closeTop(): boolean {
+    if (panel)
+      panel = panel === 'controls' ? panelBeforeControls : null
+    else if (talk.length > 0)
+      talk = []
+    else if (isSitting)
+      isSitting = false
+    else if (isOut)
+      isOut = false
+    else
+      return false
+    return true
+  }
+
+  /** The village clock, in whole minutes. Stops early when a print finishes while you sit and wait. */
+  function passClock(minutes: number) {
+    spare += minutes
+    while (spare >= 1) {
+      spare--
+      const before = save
+      save = passTime(village, save, 1)
+      if (save.day !== before.day) {
+        spare = 0
+        isSitting = false
+        fadeThrough(() => {
+          goTo(BEDSIDE)
+          say(lines.noddedOff)
+        })
+        return
+      }
+      if (save.shelf.length > before.shelf.length) {
+        look()
+        if (isSitting) {
+          spare = 0
+          isSitting = false
+          say(printerBeeps(clockWords(save.minute)))
+          return
+        }
+      }
+    }
+  }
+
+  function moveFade(seconds: number) {
+    if (!fade)
+      return
+    fade.along += seconds / FADE
+    if (fade.along >= 1 && fade.halfway) {
+      const { halfway } = fade
+      fade.halfway = null
+      halfway()
+    }
+    if (fade.along >= 2)
+      fade = null
+  }
+
+  function publish() {
+    const next: Shown = {
+      save,
+      room: room.id,
+      at: walker.at,
+      facing: walker.facing,
+      line: talk[0] ?? null,
+      hint: talk.length > 0 ? null : isSitting ? 'Stand up' : hint,
+      goal: goal(village, save),
+      panel,
+      isSitting,
+      isOut,
+    }
+    if (shown && (Object.keys(next) as (keyof Shown)[]).every(key => next[key] === shown[key]))
+      return
+    shown = next
+    for (const listener of listeners)
+      listener()
+  }
+
+  begin()
+  publish()
+
+  return {
+    // For the world, read every frame.
+    get room() { return room },
+    get save() { return save },
+    get walker() { return walker },
+    get bexIsHere() { return bexIsHere },
+    /** Something in front of you that A works on, right now. */
+    get canPress() { return hint !== null && !walker.isMoving && isFreeToAct() },
+    /** How dark the screen is, from 0 to 1. */
+    get dark() { return fade ? 1 - Math.abs(1 - fade.along) : isSitting ? 0.55 : 0 },
+    /** Seconds since a part last went in. */
+    get sinceFit() { return sinceFit },
+    get isTalking() { return talk.length > 0 },
+
+    tick(elapsed: number) {
+      const seconds = Math.min(elapsed, LONGEST_FRAME)
+      sinceFit += seconds
+      if (panel !== 'controls') {
+        moveFade(seconds)
+        if (soon) {
+          soon.wait -= seconds
+          if (soon.wait <= 0) {
+            const { lines: held } = soon
+            soon = null
+            say(held)
+          }
+        }
+        if (isFreeToAct()) {
+          passClock(seconds * CLOCK_SPEED)
+          if (wantsPress && !walker.isMoving) {
+            wantsPress = false
+            pressA()
+          }
+          walker.advance(seconds, () => isFreeToAct() ? thumbs.next() : null)
+        }
+        else {
+          // A direction pressed while someone is talking does not walk you off once they stop.
+          thumbs.forgetFlick()
+          if (isSitting && talk.length === 0)
+            passClock(seconds * BED_SPEED)
+        }
+      }
+      publish()
+    },
+
+    hold(who: string, direction: Direction | null) {
+      thumbs.hold(who, direction)
+    },
+
+    /** Lets go of every held button, and stops a tapped walk. */
+    letGo() {
+      thumbs.letGo()
+      walker.stopFollowing()
+      wantsPress = false
+    },
+
+    pressA() {
+      pressA()
+      publish()
+    },
+
+    pressB() {
+      pressB()
+      publish()
+    },
+
+    /** Android's Back: closes one thing. False when there was nothing to close, and the app goes away. */
+    goBack(): boolean {
+      const did = closeTop()
+      publish()
+      return did
+    },
+
+    /** A tap on the village. While someone talks it moves the talk on. */
+    tap(tile: Tile) {
+      if (talk.length > 0 || isSitting)
+        pressA()
+      else if (isFreeToAct())
+        walker.follow(walkTo(room, save, walker.at, tile, bexIsHere))
+      publish()
+    },
+
+    choosePlastic(plastic: PlasticId) {
+      if (panel !== 'plastic')
+        return
+      panel = null
+      apply(printIn(village, save, plastic))
+      publish()
+    },
+
+    openControls() {
+      if (isOut)
+        return
+      if (panel !== 'controls')
+        panelBeforeControls = panel
+      thumbs.letGo()
+      walker.stopFollowing()
+      panel = 'controls'
+      publish()
+    },
+
+    closeControls() {
+      thumbs.letGo()
+      if (panel === 'controls')
+        panel = panelBeforeControls
+      publish()
+    },
+
+    /** From the end card: back up the lane to carry on, or the first morning again. */
+    stayHere() {
+      isOut = false
+      publish()
+    },
+    startAgain() {
+      begin()
+      publish()
+    },
+
+    getShown: () => shown,
+    subscribe(listener: () => void) {
+      listeners.add(listener)
+      return () => {
+        listeners.delete(listener)
+      }
+    },
+  }
+}
+
+export type Session = ReturnType<typeof createSession>

@@ -246,6 +246,9 @@ export function createViteConfig(options: CreateViteConfigOptions): UserConfig {
             // A 3D game's renderer: the largest library an app ships, and one that changes only on an upgrade.
             if (/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?three\//.test(id))
               return 'three'
+            // A 2D game's engine, for the same reason.
+            if (/node_modules\/(?:\.pnpm\/[^/]+\/node_modules\/)?phaser\//.test(id))
+              return 'phaser'
             return undefined
           },
         },

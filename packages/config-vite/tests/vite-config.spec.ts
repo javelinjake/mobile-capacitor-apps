@@ -137,6 +137,7 @@ describe('createViteConfig', () => {
     assert.equal(output.manualChunks('/repo/node_modules/.pnpm/react-dom@19.0.0/node_modules/react-dom/index.js'), 'react')
     assert.equal(output.manualChunks('/repo/node_modules/react-router/dist/index.js'), 'router')
     assert.equal(output.manualChunks('/repo/node_modules/@tanstack/react-query/build/index.js'), 'query')
+    assert.equal(output.manualChunks('/repo/node_modules/.pnpm/phaser@4.3.0/node_modules/phaser/dist/phaser.esm.js'), 'phaser')
     assert.equal(output.manualChunks('/repo/node_modules/zustand/index.js'), undefined)
     assert.equal(output.manualChunks('/repo/src/app/App.tsx'), undefined)
   })

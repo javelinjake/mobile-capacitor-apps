@@ -1,0 +1,68 @@
+import type { WorldOptions } from '@/world/world'
+import { act, cleanup, render, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { VillageWindow } from '@/features/village/VillageWindow'
+import { newGame } from './play'
+
+/** Stands in for Phaser: remembers each picture that was started, and what became of it. */
+const pictures = vi.hoisted(() => [] as { options: WorldOptions, resize: ReturnType<typeof vi.fn>, destroy: ReturnType<typeof vi.fn> }[])
+vi.mock('@/world/world', () => ({
+  createWorld: (options: WorldOptions) => {
+    const picture = { options, resize: vi.fn(), destroy: vi.fn(), tileAt: () => null }
+    pictures.push(picture)
+    return picture
+  },
+}))
+
+const upright = { shape: 'upright', pixel: 6, scale: 2, width: 179, height: 170, nameplate: true } as const
+const sideways = { ...upright, shape: 'sideways', width: 422, height: 195 } as const
+const { session } = newGame()
+function Village({ view }: { view: typeof upright | typeof sideways }) {
+  return <VillageWindow ref={null} session={session} box={{ left: 0, top: 0, width: 358, height: 340 }} view={view} bottomRoom={0} isCalm={false} label="Your room" />
+}
+
+beforeEach(() => {
+  pictures.length = 0
+  vi.useFakeTimers()
+})
+afterEach(() => {
+  cleanup()
+  vi.useRealTimers()
+})
+const wait = (seconds: number) => act(() => vi.advanceTimersByTimeAsync(seconds * 1000))
+
+describe('the picture of the village', () => {
+  it('is the same picture when the phone is turned, only a different size', async () => {
+    // 1. Set up: the village, upright
+    const { rerender } = render(<Village view={upright} />)
+    await wait(0.1)
+
+    // 2. Do one thing: turn the phone
+    rerender(<Village view={sideways} />)
+
+    // 3. Check: one picture, resized, and never taken down
+    expect(pictures).toHaveLength(1)
+    expect(pictures[0]!.resize).toHaveBeenLastCalledWith(sideways)
+    expect(pictures[0]!.destroy).not.toHaveBeenCalled()
+  })
+
+  it('waits a moment for the phone to give its graphics back, then draws a new picture', async () => {
+    // 1. Set up: the graphics go, and come straight back
+    render(<Village view={upright} />)
+    await wait(0.1)
+    act(() => pictures[0]!.options.onLost(true))
+    const covered = screen.queryByText('Printing the village…') !== null
+    act(() => pictures[0]!.options.onLost(false))
+    await wait(5)
+    const afterAMoment = pictures.length
+
+    // 2. Do one thing: lose them again, and this time they stay gone
+    act(() => pictures[0]!.options.onLost(true))
+    await wait(5)
+
+    // 3. Check: the same picture the first time, one new one the second, and nothing left covering it
+    expect([covered, afterAMoment, pictures.length]).toEqual([true, 1, 2])
+    expect(pictures[0]!.destroy).toHaveBeenCalledTimes(1)
+    expect(screen.queryByText('Printing the village…')).toBeNull()
+  })
+})

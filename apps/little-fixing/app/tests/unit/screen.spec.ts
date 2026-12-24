@@ -1,0 +1,133 @@
+import type { Screen } from '@ld/little-fixing-core'
+import { describe, expect, it } from 'vitest'
+import { layoutFor, LEAST_SCALE, PAD, PAIR } from '@/lib/layout'
+import { DEFAULTS, readPrefs, scaleOf, toSolid } from '@/lib/prefs'
+import { cameraAt } from '@/world/camera'
+
+const NONE = { top: 0, bottom: 0, left: 0, right: 0 }
+const upright: Record<string, Screen> = {
+  'a small old iPhone': { width: 320, height: 568, density: 2, safe: NONE },
+  'an iPhone': { width: 390, height: 844, density: 3, safe: { ...NONE, top: 47, bottom: 34 } },
+  'an Android phone': { width: 412, height: 915, density: 2.625, safe: { ...NONE, top: 24, bottom: 24 } },
+  'a tablet': { width: 834, height: 1194, density: 2, safe: { ...NONE, top: 24, bottom: 20 } },
+}
+const sideways: Record<string, Screen> = {
+  'a small old iPhone': { width: 568, height: 320, density: 2, safe: NONE },
+  'an iPhone': { width: 844, height: 390, density: 3, safe: { top: 0, bottom: 21, left: 47, right: 47 } },
+  'an Android phone': { width: 915, height: 412, density: 2.625, safe: { ...NONE, left: 32 } },
+}
+const isWhole = (points: number, density: number) => Math.abs(points * density - Math.round(points * density)) < 1e-6
+
+describe('laying out the screen', () => {
+  it.each(Object.entries(upright))('starts the village on a whole pixel, inside the handheld, on %s', (_, screen) => {
+    // 1. Set up: this phone, held upright
+
+    // 2. Do one thing: lay it out
+    const { village, frame, view } = layoutFor(screen)
+
+    // 3. Check: every art pixel is the same square, and the frame is on the screen
+    expect([village.left, village.top, view.scale].every(points => isWhole(points, screen.density))).toBe(true)
+    expect(frame.left).toBeGreaterThanOrEqual(0)
+    expect(frame.left + frame.width).toBeLessThanOrEqual(screen.width)
+    expect(frame.top).toBeGreaterThanOrEqual(screen.safe.top)
+  })
+
+  it.each(Object.entries(upright))('fits the arrows and A and B side by side on %s', (_, screen) => {
+    // 1. Set up: this phone, held upright
+
+    // 2. Do one thing: lay it out
+    const { edge, fit } = layoutFor(screen)
+
+    // 3. Check: they fit between the edges, and an arrow is never under 44 points
+    expect(edge.left + (PAD + PAIR) * fit + edge.right).toBeLessThanOrEqual(screen.width)
+    expect(fit).toBeGreaterThanOrEqual(LEAST_SCALE)
+  })
+
+  it.each(Object.entries(sideways))('fills %s from edge to edge when it is sideways', (_, screen) => {
+    // 1. Set up: this phone, on its side
+
+    // 2. Do one thing: lay it out
+    const { village, edge } = layoutFor(screen)
+
+    // 3. Check: no gap down any side, and the buttons keep clear of the camera
+    expect(village.width).toBeGreaterThanOrEqual(screen.width)
+    expect(village.height).toBeGreaterThanOrEqual(screen.height)
+    expect(edge.left).toBeGreaterThanOrEqual(screen.safe.left)
+  })
+})
+
+describe('the camera', () => {
+  const map = { x: 0, y: 0, width: 400, height: 300 }
+
+  it('keeps you in the middle, and stops at the edge of the map', () => {
+    // 1. Set up: a map bigger than the screen
+    const view = { width: 180, height: 170 }
+
+    // 2. Do one thing: look at you in the middle of it, and then in its corner
+    const looked = [cameraAt(map, view, { x: 200, y: 150 }), cameraAt(map, view, { x: 399, y: 299 })]
+
+    // 3. Check: centred, then stopped with nothing past the edge
+    expect(looked).toEqual([{ x: 110, y: 65 }, { x: 220, y: 130 }])
+  })
+
+  it('puts a map smaller than the screen in the middle of it', () => {
+    // 1. Set up: a screen wider than the map
+    const view = { width: 500, height: 170 }
+
+    // 2. Do one thing: look at you anywhere on it
+    const { x } = cameraAt(map, view, { x: 20, y: 150 })
+
+    // 3. Check: 50 empty either side
+    expect(x).toBe(-50)
+  })
+})
+
+describe('what you chose on the Controls page', () => {
+  it('comes back as you left it, each way up with its own', () => {
+    // 1. Set up: a joystick sideways, arrows upright
+    const chosen = { ...DEFAULTS, sideways: { walk: 'joystick', size: 'large' }, isSwapped: true, solid: 45 }
+
+    // 2. Do one thing: store it and read it back
+    const read = readPrefs(JSON.stringify(chosen))
+
+    // 3. Check: the same
+    expect(read).toEqual(chosen)
+  })
+
+  it.each([
+    ['nothing', null],
+    ['something broken', '{"upright":'],
+    ['a list', '[]'],
+    ['values from another version', '{"upright":{"walk":"wings","size":9},"solid":"very","wayUp":"diagonal"}'],
+  ])('falls back to the defaults when the phone has stored %s', (_, stored) => {
+    // 1. Set up: what was stored
+
+    // 2. Do one thing: read it
+    const read = readPrefs(stored)
+
+    // 3. Check: a game you can play
+    expect(read).toEqual(DEFAULTS)
+  })
+
+  it('keeps the see-through buttons between 25% and 100%, in fives', () => {
+    // 1. Set up: values off the end of the slider and between two steps
+    const values = [0, 25, 62, 63, 100, 300]
+
+    // 2. Do one thing: round them
+    const rounded = values.map(toSolid)
+
+    // 3. Check: never invisible, never past solid
+    expect(rounded).toEqual([25, 25, 60, 65, 100, 100])
+  })
+
+  it('makes large larger sideways, where there is room for it', () => {
+    // 1. Set up: the three sizes
+    const sizes = ['small', 'medium', 'large'] as const
+
+    // 2. Do one thing: ask how big each is, both ways up
+    const scales = [sizes.map(size => scaleOf(size, 'upright')), sizes.map(size => scaleOf(size, 'sideways'))]
+
+    // 3. Check
+    expect(scales).toEqual([[0.85, 1, 1.08], [0.85, 1, 1.15]])
+  })
+})

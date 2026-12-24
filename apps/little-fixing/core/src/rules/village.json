@@ -1,0 +1,1638 @@
+{
+  "areas": [
+    {
+      "id": "home",
+      "name": "Your place"
+    },
+    {
+      "id": "street",
+      "name": "High street"
+    },
+    {
+      "id": "harbour",
+      "name": "The harbour"
+    },
+    {
+      "id": "allotments",
+      "name": "The allotments"
+    },
+    {
+      "id": "pier",
+      "name": "The pier"
+    },
+    {
+      "id": "station",
+      "name": "The old station"
+    },
+    {
+      "id": "works",
+      "name": "The old works"
+    },
+    {
+      "id": "observatory",
+      "name": "The observatory"
+    },
+    {
+      "id": "lighthouse",
+      "name": "The lighthouse"
+    }
+  ],
+  "places": [
+    {
+      "id": "box-room",
+      "name": "Box room",
+      "costs": 0,
+      "printers": 2
+    },
+    {
+      "id": "garage",
+      "name": "Garage",
+      "costs": 120,
+      "printers": 4
+    },
+    {
+      "id": "shop",
+      "name": "Your shop",
+      "costs": 500,
+      "printers": 8
+    },
+    {
+      "id": "works-1",
+      "name": "The works, bay 1",
+      "costs": 500,
+      "printers": 12
+    },
+    {
+      "id": "works-2",
+      "name": "The works, bay 2",
+      "costs": 700,
+      "printers": 18
+    },
+    {
+      "id": "works-3",
+      "name": "The works, bay 3",
+      "costs": 900,
+      "printers": 24
+    }
+  ],
+  "plastics": [
+    {
+      "id": "PLA",
+      "costs": 14,
+      "goodFor": "Dry, indoors, gentle use"
+    },
+    {
+      "id": "PETG",
+      "costs": 16,
+      "goodFor": "Water, knocks and hard pulling"
+    },
+    {
+      "id": "TPU",
+      "costs": 22,
+      "goodFor": "Bending, gripping, soaking up knocks"
+    },
+    {
+      "id": "ASA",
+      "costs": 20,
+      "goodFor": "Outdoors in sun and weather"
+    },
+    {
+      "id": "Nylon",
+      "costs": 34,
+      "goodFor": "Gears, rubbing, boiling heat, heavy loads"
+    }
+  ],
+  "parts": [
+    {
+      "id": "gate-handle",
+      "number": 1,
+      "name": "Gate handle",
+      "who": "Bex",
+      "area": "home",
+      "clue": "It lives outside, in the sun and the rain",
+      "plastic": "ASA",
+      "sizes": [
+        {
+          "name": "square hole",
+          "mm": 8
+        }
+      ],
+      "minutes": 40,
+      "big": false,
+      "pays": 5,
+      "sells": 7,
+      "needs": [],
+      "opens": "street"
+    },
+    {
+      "id": "printer-feet",
+      "number": 2,
+      "name": "Printer feet",
+      "who": "Bex",
+      "area": "home",
+      "clue": "Something soft, so it stops the rattle through her wall",
+      "plastic": "TPU",
+      "sizes": [
+        {
+          "name": "foot recess",
+          "mm": 12
+        }
+      ],
+      "minutes": 35,
+      "big": false,
+      "pays": 0,
+      "sells": 8,
+      "needs": [
+        "radio-knob"
+      ]
+    },
+    {
+      "id": "shelf-pegs",
+      "number": 3,
+      "name": "Shelf pegs",
+      "count": 4,
+      "who": "Bex",
+      "area": "home",
+      "clue": "Inside a cupboard, holding up jumpers. Dry as anything",
+      "plastic": "PLA",
+      "sizes": [
+        {
+          "name": "peg hole",
+          "mm": 5
+        }
+      ],
+      "minutes": 30,
+      "big": false,
+      "pays": 8,
+      "sells": 5,
+      "needs": [
+        "gate-handle"
+      ]
+    },
+    {
+      "id": "shower-bracket",
+      "number": 4,
+      "name": "Shower bracket",
+      "who": "Bex",
+      "area": "home",
+      "clue": "Hot steam twice a day, and it always gets wet",
+      "plastic": "PETG",
+      "sizes": [
+        {
+          "name": "rail",
+          "mm": 25
+        },
+        {
+          "name": "shower hose",
+          "mm": 14
+        }
+      ],
+      "minutes": 55,
+      "big": false,
+      "pays": 12,
+      "sells": 9,
+      "needs": [
+        "radio-knob"
+      ]
+    },
+    {
+      "id": "radio-knob",
+      "number": 5,
+      "name": "Radio knob",
+      "who": "Len",
+      "area": "street",
+      "clue": "On the kitchen windowsill, sun on it all day",
+      "plastic": "ASA",
+      "sizes": [
+        {
+          "name": "shaft",
+          "mm": 6
+        },
+        {
+          "name": "flat side",
+          "mm": 4.5
+        }
+      ],
+      "minutes": 45,
+      "big": false,
+      "pays": 8,
+      "sells": 11,
+      "needs": [
+        "gate-handle"
+      ]
+    },
+    {
+      "id": "digger-wheel",
+      "number": 6,
+      "name": "Digger wheel",
+      "who": "Marta",
+      "area": "street",
+      "clue": "Wren takes it in the bath every night",
+      "plastic": "PETG",
+      "sizes": [
+        {
+          "name": "axle",
+          "mm": 4
+        },
+        {
+          "name": "wheel",
+          "mm": 38
+        }
+      ],
+      "minutes": 50,
+      "big": false,
+      "pays": 9,
+      "sells": 14,
+      "needs": [
+        "gate-handle"
+      ]
+    },
+    {
+      "id": "washing-machine-foot",
+      "number": 7,
+      "name": "Washing machine foot",
+      "who": "Dev",
+      "area": "street",
+      "clue": "The whole machine shakes and walks across the floor",
+      "plastic": "TPU",
+      "sizes": [
+        {
+          "name": "bolt",
+          "mm": 10
+        },
+        {
+          "name": "foot",
+          "mm": 45
+        }
+      ],
+      "minutes": 60,
+      "big": false,
+      "pays": 14,
+      "sells": 19,
+      "needs": [
+        "radio-knob"
+      ]
+    },
+    {
+      "id": "music-box-key",
+      "number": 8,
+      "name": "Music box key",
+      "who": "Mrs Lall",
+      "area": "street",
+      "clue": "Kept in a drawer, used once a year, indoors",
+      "plastic": "PLA",
+      "sizes": [
+        {
+          "name": "stem",
+          "mm": 5
+        },
+        {
+          "name": "slot",
+          "mm": 2.5
+        }
+      ],
+      "minutes": 35,
+      "big": false,
+      "pays": 10,
+      "sells": 22,
+      "needs": [
+        "radio-knob"
+      ]
+    },
+    {
+      "id": "cup-hooks",
+      "number": 9,
+      "name": "Cup hooks",
+      "count": 12,
+      "who": "Sunita",
+      "area": "street",
+      "clue": "On a dry shelf behind the counter, indoors",
+      "plastic": "PLA",
+      "sizes": [
+        {
+          "name": "hook hole",
+          "mm": 4
+        }
+      ],
+      "minutes": 50,
+      "big": false,
+      "pays": 12,
+      "sells": 6,
+      "needs": [
+        "gate-handle"
+      ]
+    },
+    {
+      "id": "steam-tap-knob",
+      "number": 10,
+      "name": "Steam tap knob",
+      "who": "Sunita",
+      "area": "street",
+      "clue": "On the coffee machine, in steam all morning",
+      "plastic": "PETG",
+      "sizes": [
+        {
+          "name": "valve stem",
+          "mm": 9
+        },
+        {
+          "name": "grip",
+          "mm": 40
+        }
+      ],
+      "minutes": 45,
+      "big": false,
+      "pays": 15,
+      "sells": 13,
+      "needs": [
+        "cup-hooks"
+      ]
+    },
+    {
+      "id": "letterbox-flap",
+      "number": 11,
+      "name": "Letterbox flap",
+      "who": "Pat",
+      "area": "street",
+      "clue": "On the front door, facing south, in all weather",
+      "plastic": "ASA",
+      "sizes": [
+        {
+          "name": "slot width",
+          "mm": 240
+        },
+        {
+          "name": "slot height",
+          "mm": 40
+        }
+      ],
+      "minutes": 55,
+      "big": false,
+      "pays": 12,
+      "sells": 12,
+      "needs": [
+        "gate-handle"
+      ]
+    },
+    {
+      "id": "parcel-scale-feet",
+      "number": 12,
+      "name": "Parcel scale feet",
+      "who": "Pat",
+      "area": "street",
+      "clue": "They must grip the counter and never slip",
+      "plastic": "TPU",
+      "sizes": [
+        {
+          "name": "screw",
+          "mm": 6
+        }
+      ],
+      "minutes": 30,
+      "big": false,
+      "pays": 8,
+      "sells": 7,
+      "needs": [
+        "letterbox-flap"
+      ]
+    },
+    {
+      "id": "missing-f",
+      "number": 13,
+      "name": "The missing F",
+      "who": "Wren",
+      "area": "street",
+      "clue": "Up a pole outside, in all weather. The sign says LITTLE IXING",
+      "plastic": "ASA",
+      "sizes": [
+        {
+          "name": "letter height",
+          "mm": 180
+        },
+        {
+          "name": "screw hole",
+          "mm": 5
+        }
+      ],
+      "minutes": 65,
+      "big": false,
+      "pays": 10,
+      "sells": 9,
+      "needs": [
+        "digger-wheel"
+      ]
+    },
+    {
+      "id": "tram-lever",
+      "number": 14,
+      "name": "Tram lever",
+      "who": "Len",
+      "area": "street",
+      "clue": "It gets pulled hard, hundreds of times a day",
+      "plastic": "PETG",
+      "sizes": [
+        {
+          "name": "across",
+          "mm": 14
+        },
+        {
+          "name": "front to back",
+          "mm": 9
+        }
+      ],
+      "minutes": 90,
+      "big": false,
+      "pays": 40,
+      "sells": 18,
+      "needs": [
+        "radio-knob"
+      ],
+      "opens": "harbour"
+    },
+    {
+      "id": "vent-clips",
+      "number": 15,
+      "name": "Vent clips",
+      "count": 8,
+      "who": "Pat",
+      "area": "street",
+      "clue": "On a greenhouse roof, in full sun all summer",
+      "plastic": "ASA",
+      "sizes": [
+        {
+          "name": "glass edge",
+          "mm": 4
+        },
+        {
+          "name": "frame",
+          "mm": 18
+        }
+      ],
+      "minutes": 70,
+      "big": false,
+      "pays": 20,
+      "sells": 6,
+      "needs": [
+        "letterbox-flap"
+      ],
+      "opens": "allotments"
+    },
+    {
+      "id": "hatch-catch",
+      "number": 16,
+      "name": "Hatch catch",
+      "who": "Mags",
+      "area": "harbour",
+      "clue": "Up on deck, outside, sun and sea wind",
+      "plastic": "ASA",
+      "sizes": [
+        {
+          "name": "pin",
+          "mm": 10
+        },
+        {
+          "name": "lip",
+          "mm": 22
+        }
+      ],
+      "minutes": 75,
+      "big": false,
+      "pays": 22,
+      "sells": 20,
+      "needs": [
+        "tram-lever"
+      ]
+    },
+    {
+      "id": "net-floats",
+      "number": 17,
+      "name": "Net floats",
+      "count": 10,
+      "who": "Mags",
+      "area": "harbour",
+      "clue": "Under water or bobbing in it, all week",
+      "plastic": "PETG",
+      "sizes": [
+        {
+          "name": "rope hole",
+          "mm": 12
+        }
+      ],
+      "minutes": 120,
+      "big": false,
+      "pays": 30,
+      "sells": 8,
+      "needs": [
+        "hatch-catch"
+      ]
+    },
+    {
+      "id": "fog-bell-pad",
+      "number": 18,
+      "name": "Fog bell pad",
+      "who": "Mags",
+      "area": "harbour",
+      "clue": "Soft enough to be hit against a bell all night",
+      "plastic": "TPU",
+      "sizes": [
+        {
+          "name": "clapper",
+          "mm": 30
+        }
+      ],
+      "minutes": 40,
+      "big": false,
+      "pays": 18,
+      "sells": 11,
+      "needs": [
+        "hatch-catch"
+      ]
+    },
+    {
+      "id": "crane-switch",
+      "number": 19,
+      "name": "Crane switch",
+      "who": "Noor",
+      "area": "harbour",
+      "clue": "In the cab, indoors, worked gently with gloves on",
+      "plastic": "PLA",
+      "sizes": [
+        {
+          "name": "stalk",
+          "mm": 7
+        },
+        {
+          "name": "slot",
+          "mm": 3
+        }
+      ],
+      "minutes": 40,
+      "big": false,
+      "pays": 18,
+      "sells": 10,
+      "needs": [
+        "tram-lever"
+      ]
+    },
+    {
+      "id": "fender-plugs",
+      "number": 20,
+      "name": "Fender plugs",
+      "who": "Noor",
+      "area": "harbour",
+      "clue": "They squash between the boat and the wall",
+      "plastic": "TPU",
+      "sizes": [
+        {
+          "name": "tube",
+          "mm": 32
+        }
+      ],
+      "minutes": 60,
+      "big": false,
+      "pays": 20,
+      "sells": 12,
+      "needs": [
+        "crane-switch"
+      ]
+    },
+    {
+      "id": "tide-clock-hand",
+      "number": 21,
+      "name": "Tide clock hand",
+      "who": "Noor",
+      "area": "harbour",
+      "clue": "On the harbour wall, outside in all weather",
+      "plastic": "ASA",
+      "sizes": [
+        {
+          "name": "spindle",
+          "mm": 8
+        },
+        {
+          "name": "hand length",
+          "mm": 210
+        }
+      ],
+      "minutes": 60,
+      "big": false,
+      "pays": 24,
+      "sells": 16,
+      "needs": [
+        "crane-switch"
+      ]
+    },
+    {
+      "id": "lantern-clips",
+      "number": 22,
+      "name": "Lantern clips",
+      "count": 20,
+      "who": "Noor",
+      "area": "harbour",
+      "clue": "Strung over the quay in winter, always wet",
+      "plastic": "PETG",
+      "sizes": [
+        {
+          "name": "cable",
+          "mm": 9
+        }
+      ],
+      "minutes": 90,
+      "big": true,
+      "pays": 36,
+      "sells": 7,
+      "needs": [
+        "tide-clock-hand"
+      ]
+    },
+    {
+      "id": "reel-handle",
+      "number": 23,
+      "name": "Reel handle",
+      "who": "Dov",
+      "area": "harbour",
+      "clue": "Wet hands and salt water, every day",
+      "plastic": "PETG",
+      "sizes": [
+        {
+          "name": "square shaft",
+          "mm": 11
+        },
+        {
+          "name": "grip",
+          "mm": 28
+        }
+      ],
+      "minutes": 50,
+      "big": false,
+      "pays": 20,
+      "sells": 17,
+      "needs": [
+        "tram-lever"
+      ]
+    },
+    {
+      "id": "salt-shaker-lid",
+      "number": 24,
+      "name": "Salt shaker lid",
+      "who": "Kit",
+      "area": "harbour",
+      "clue": "Washed in hot water every night",
+      "plastic": "PETG",
+      "sizes": [
+        {
+          "name": "rim",
+          "mm": 41
+        }
+      ],
+      "minutes": 35,
+      "big": false,
+      "pays": 10,
+      "sells": 6,
+      "needs": [
+        "tram-lever"
+      ]
+    },
+    {
+      "id": "queue-post-tops",
+      "number": 25,
+      "name": "Queue post tops",
+      "who": "Kit",
+      "area": "harbour",
+      "clue": "People hit them with their elbows, so something soft",
+      "plastic": "TPU",
+      "sizes": [
+        {
+          "name": "post",
+          "mm": 50
+        }
+      ],
+      "minutes": 45,
+      "big": false,
+      "pays": 14,
+      "sells": 9,
+      "needs": [
+        "salt-shaker-lid"
+      ]
+    },
+    {
+      "id": "big-wheel-gear",
+      "number": 26,
+      "name": "Big wheel gear",
+      "who": "Olwen",
+      "area": "harbour",
+      "clue": "It carries the whole wheel, and the teeth rub all day",
+      "plastic": "Nylon",
+      "sizes": [
+        {
+          "name": "bore",
+          "mm": 24
+        },
+        {
+          "name": "outside",
+          "mm": 310
+        },
+        {
+          "name": "teeth",
+          "mm": 36
+        }
+      ],
+      "minutes": 240,
+      "big": true,
+      "pays": 90,
+      "sells": 40,
+      "needs": [
+        "crane-switch",
+        "reel-handle"
+      ],
+      "opens": "pier",
+      "place": "garage"
+    },
+    {
+      "id": "hose-joint",
+      "number": 27,
+      "name": "Hose joint",
+      "who": "Fitz",
+      "area": "allotments",
+      "clue": "Always wet, and the water pushes hard",
+      "plastic": "PETG",
+      "sizes": [
+        {
+          "name": "hose",
+          "mm": 13
+        },
+        {
+          "name": "tap thread",
+          "mm": 21
+        }
+      ],
+      "minutes": 45,
+      "big": false,
+      "pays": 14,
+      "sells": 9,
+      "needs": [
+        "vent-clips"
+      ]
+    },
+    {
+      "id": "marrow-cradle",
+      "number": 28,
+      "name": "Marrow cradle",
+      "who": "Fitz",
+      "area": "allotments",
+      "clue": "It must bend round forty kilos of marrow and leave it soft",
+      "plastic": "TPU",
+      "sizes": [
+        {
+          "name": "width",
+          "mm": 310
+        },
+        {
+          "name": "depth",
+          "mm": 190
+        },
+        {
+          "name": "rail",
+          "mm": 40
+        }
+      ],
+      "minutes": 130,
+      "big": true,
+      "pays": 28,
+      "sells": 21,
+      "needs": [
+        "water-butt-tap"
+      ]
+    },
+    {
+      "id": "water-butt-tap",
+      "number": 29,
+      "name": "Water butt tap",
+      "who": "Fitz",
+      "area": "allotments",
+      "clue": "Wet from one end of the year to the other",
+      "plastic": "PETG",
+      "sizes": [
+        {
+          "name": "thread",
+          "mm": 26
+        },
+        {
+          "name": "spout",
+          "mm": 15
+        }
+      ],
+      "minutes": 55,
+      "big": false,
+      "pays": 16,
+      "sells": 11,
+      "needs": [
+        "hose-joint"
+      ]
+    },
+    {
+      "id": "hive-spacers",
+      "number": 30,
+      "name": "Hive spacers",
+      "count": 10,
+      "who": "Joyce",
+      "area": "allotments",
+      "clue": "Inside the hive, dry and in the dark",
+      "plastic": "PLA",
+      "sizes": [
+        {
+          "name": "frame",
+          "mm": 9.5
+        }
+      ],
+      "minutes": 80,
+      "big": false,
+      "pays": 22,
+      "sells": 12,
+      "needs": [
+        "vent-clips"
+      ]
+    },
+    {
+      "id": "hive-roof-catch",
+      "number": 31,
+      "name": "Hive roof catch",
+      "who": "Joyce",
+      "area": "allotments",
+      "clue": "On top of the hive, in the sun",
+      "plastic": "ASA",
+      "sizes": [
+        {
+          "name": "lip",
+          "mm": 18
+        },
+        {
+          "name": "hook",
+          "mm": 7
+        }
+      ],
+      "minutes": 40,
+      "big": false,
+      "pays": 14,
+      "sells": 10,
+      "needs": [
+        "hive-spacers"
+      ]
+    },
+    {
+      "id": "seed-drill-wheel",
+      "number": 32,
+      "name": "Seed drill wheel",
+      "who": "Pat",
+      "area": "allotments",
+      "clue": "It grinds through grit in every row",
+      "plastic": "Nylon",
+      "sizes": [
+        {
+          "name": "axle",
+          "mm": 12
+        },
+        {
+          "name": "wheel",
+          "mm": 140
+        }
+      ],
+      "minutes": 95,
+      "big": false,
+      "pays": 26,
+      "sells": 18,
+      "needs": [
+        "vent-clips",
+        "reel-handle"
+      ]
+    },
+    {
+      "id": "scarecrow-hand",
+      "number": 33,
+      "name": "Scarecrow hand",
+      "who": "Wren",
+      "area": "allotments",
+      "clue": "Outside in all weather, waving",
+      "plastic": "ASA",
+      "sizes": [
+        {
+          "name": "sleeve",
+          "mm": 60
+        }
+      ],
+      "minutes": 85,
+      "big": false,
+      "pays": 15,
+      "sells": 13,
+      "needs": [
+        "vent-clips"
+      ]
+    },
+    {
+      "id": "station-clock-hand",
+      "number": 34,
+      "name": "Station clock hand",
+      "who": "Joyce",
+      "area": "allotments",
+      "clue": "High up outside, in the sun and the wind",
+      "plastic": "ASA",
+      "sizes": [
+        {
+          "name": "boss",
+          "mm": 30
+        },
+        {
+          "name": "length",
+          "mm": 240
+        },
+        {
+          "name": "pin",
+          "mm": 8
+        }
+      ],
+      "minutes": 110,
+      "big": false,
+      "pays": 60,
+      "sells": 20,
+      "needs": [
+        "hive-spacers"
+      ],
+      "opens": "station"
+    },
+    {
+      "id": "coin-scoop",
+      "number": 35,
+      "name": "Coin scoop",
+      "who": "Mr Cole",
+      "area": "pier",
+      "clue": "Pennies rub along it from noon till ten",
+      "plastic": "Nylon",
+      "sizes": [
+        {
+          "name": "shelf",
+          "mm": 200
+        }
+      ],
+      "minutes": 70,
+      "big": false,
+      "pays": 24,
+      "sells": 14,
+      "needs": [
+        "big-wheel-gear"
+      ]
+    },
+    {
+      "id": "claw-finger",
+      "number": 36,
+      "name": "Claw finger",
+      "who": "Mr Cole",
+      "area": "pier",
+      "clue": "It has to bend and never snap",
+      "plastic": "TPU",
+      "sizes": [
+        {
+          "name": "knuckle pin",
+          "mm": 4
+        },
+        {
+          "name": "finger",
+          "mm": 95
+        }
+      ],
+      "minutes": 65,
+      "big": false,
+      "pays": 24,
+      "sells": 15,
+      "needs": [
+        "coin-scoop"
+      ]
+    },
+    {
+      "id": "ghost-train-jaw",
+      "number": 37,
+      "name": "Ghost train jaw",
+      "who": "Mr Cole",
+      "area": "pier",
+      "clue": "Indoors, in the dark, dropped gently once a minute",
+      "plastic": "PLA",
+      "sizes": [
+        {
+          "name": "hinge",
+          "mm": 6
+        },
+        {
+          "name": "jaw width",
+          "mm": 110
+        },
+        {
+          "name": "tooth",
+          "mm": 14
+        }
+      ],
+      "minutes": 95,
+      "big": false,
+      "pays": 26,
+      "sells": 24,
+      "needs": [
+        "coin-scoop"
+      ]
+    },
+    {
+      "id": "hook-a-duck-rings",
+      "number": 38,
+      "name": "Hook-a-duck rings",
+      "count": 30,
+      "who": "Olwen",
+      "area": "pier",
+      "clue": "It floats about in the water all day",
+      "plastic": "PETG",
+      "sizes": [
+        {
+          "name": "ring",
+          "mm": 62
+        }
+      ],
+      "minutes": 100,
+      "big": false,
+      "pays": 30,
+      "sells": 5,
+      "needs": [
+        "big-wheel-gear"
+      ]
+    },
+    {
+      "id": "fair-organ-keys",
+      "number": 39,
+      "name": "Fair organ keys",
+      "count": 6,
+      "who": "Olwen",
+      "area": "pier",
+      "clue": "Indoors, dry, pressed gently",
+      "plastic": "PLA",
+      "sizes": [
+        {
+          "name": "key",
+          "mm": 23
+        },
+        {
+          "name": "pivot",
+          "mm": 5
+        }
+      ],
+      "minutes": 75,
+      "big": false,
+      "pays": 34,
+      "sells": 16,
+      "needs": [
+        "hook-a-duck-rings"
+      ]
+    },
+    {
+      "id": "dodgem-corner",
+      "number": 40,
+      "name": "Dodgem corner",
+      "who": "Olwen",
+      "area": "pier",
+      "clue": "It gets hit for a living",
+      "plastic": "TPU",
+      "sizes": [
+        {
+          "name": "corner",
+          "mm": 260
+        },
+        {
+          "name": "depth",
+          "mm": 90
+        },
+        {
+          "name": "bolt",
+          "mm": 12
+        }
+      ],
+      "minutes": 140,
+      "big": true,
+      "pays": 38,
+      "sells": 26,
+      "needs": [
+        "big-wheel-gear"
+      ]
+    },
+    {
+      "id": "candyfloss-guard",
+      "number": 41,
+      "name": "Candyfloss guard",
+      "who": "Kit",
+      "area": "pier",
+      "clue": "Sticky, so it is washed every hour",
+      "plastic": "PETG",
+      "sizes": [
+        {
+          "name": "height",
+          "mm": 120
+        },
+        {
+          "name": "clip",
+          "mm": 11
+        }
+      ],
+      "minutes": 60,
+      "big": false,
+      "pays": 22,
+      "sells": 12,
+      "needs": [
+        "salt-shaker-lid",
+        "big-wheel-gear"
+      ]
+    },
+    {
+      "id": "helter-skelter-hooks",
+      "number": 42,
+      "name": "Helter-skelter hooks",
+      "who": "Olwen",
+      "area": "pier",
+      "clue": "Outside at the top of the tower, in the sun",
+      "plastic": "ASA",
+      "sizes": [
+        {
+          "name": "rail",
+          "mm": 19
+        }
+      ],
+      "minutes": 50,
+      "big": false,
+      "pays": 18,
+      "sells": 8,
+      "needs": [
+        "big-wheel-gear"
+      ]
+    },
+    {
+      "id": "stall-pegs",
+      "number": 43,
+      "name": "Stall pegs",
+      "who": "Bex",
+      "area": "pier",
+      "clue": "Holding your awning down in sun and sea wind",
+      "plastic": "ASA",
+      "sizes": [
+        {
+          "name": "pole",
+          "mm": 34
+        }
+      ],
+      "minutes": 45,
+      "big": false,
+      "pays": 0,
+      "sells": 9,
+      "needs": [
+        "big-wheel-gear"
+      ]
+    },
+    {
+      "id": "guards-whistle",
+      "number": 44,
+      "name": "Guard’s whistle",
+      "who": "Tomasz",
+      "area": "station",
+      "clue": "In a back pocket, so it gets sat on",
+      "plastic": "PETG",
+      "sizes": [
+        {
+          "name": "slot",
+          "mm": 6
+        }
+      ],
+      "minutes": 40,
+      "big": false,
+      "pays": 18,
+      "sells": 9,
+      "needs": [
+        "station-clock-hand"
+      ]
+    },
+    {
+      "id": "signal-lever-cap",
+      "number": 45,
+      "name": "Signal lever cap",
+      "who": "Arthur",
+      "area": "station",
+      "clue": "Pulled by hand, all day, when there are trains",
+      "plastic": "PETG",
+      "sizes": [
+        {
+          "name": "lever",
+          "mm": 28
+        },
+        {
+          "name": "pin",
+          "mm": 6
+        }
+      ],
+      "minutes": 60,
+      "big": false,
+      "pays": 26,
+      "sells": 15,
+      "needs": [
+        "station-clock-hand"
+      ]
+    },
+    {
+      "id": "ticket-machine-gear",
+      "number": 46,
+      "name": "Ticket machine gear",
+      "who": "Arthur",
+      "area": "station",
+      "clue": "Little teeth that rub all day",
+      "plastic": "Nylon",
+      "sizes": [
+        {
+          "name": "bore",
+          "mm": 6
+        },
+        {
+          "name": "outside",
+          "mm": 38
+        },
+        {
+          "name": "teeth",
+          "mm": 18
+        }
+      ],
+      "minutes": 85,
+      "big": false,
+      "pays": 40,
+      "sells": 22,
+      "needs": [
+        "reel-handle",
+        "signal-lever-cap"
+      ]
+    },
+    {
+      "id": "bench-end-caps",
+      "number": 47,
+      "name": "Bench end caps",
+      "who": "Arthur",
+      "area": "station",
+      "clue": "Outside on the platform, in all weather",
+      "plastic": "ASA",
+      "sizes": [
+        {
+          "name": "tube",
+          "mm": 40
+        }
+      ],
+      "minutes": 50,
+      "big": false,
+      "pays": 18,
+      "sells": 7,
+      "needs": [
+        "station-clock-hand"
+      ]
+    },
+    {
+      "id": "suitcase-wheel",
+      "number": 48,
+      "name": "Suitcase wheel",
+      "who": "Ines",
+      "area": "station",
+      "clue": "Cobbles. It wants to be soft, or it rattles her arm off",
+      "plastic": "TPU",
+      "sizes": [
+        {
+          "name": "axle",
+          "mm": 5
+        },
+        {
+          "name": "wheel",
+          "mm": 50
+        }
+      ],
+      "minutes": 55,
+      "big": false,
+      "pays": 24,
+      "sells": 17,
+      "needs": [
+        "ticket-machine-gear"
+      ]
+    },
+    {
+      "id": "model-train-coupling",
+      "number": 49,
+      "name": "Model train coupling",
+      "who": "Arthur",
+      "area": "station",
+      "clue": "In a glass case, never touched",
+      "plastic": "PLA",
+      "sizes": [
+        {
+          "name": "hook",
+          "mm": 3
+        },
+        {
+          "name": "bar",
+          "mm": 11
+        }
+      ],
+      "minutes": 25,
+      "big": false,
+      "pays": 20,
+      "sells": 14,
+      "needs": [
+        "signal-lever-cap"
+      ]
+    },
+    {
+      "id": "works-door-crank",
+      "number": 50,
+      "name": "Works door crank",
+      "who": "Tomasz",
+      "area": "station",
+      "clue": "You put your full weight on it",
+      "plastic": "Nylon",
+      "sizes": [
+        {
+          "name": "square",
+          "mm": 19
+        },
+        {
+          "name": "arm",
+          "mm": 240
+        },
+        {
+          "name": "grip",
+          "mm": 32
+        }
+      ],
+      "minutes": 150,
+      "big": true,
+      "pays": 70,
+      "sells": 28,
+      "needs": [
+        "big-wheel-gear",
+        "ticket-machine-gear"
+      ],
+      "opens": "works",
+      "place": "shop"
+    },
+    {
+      "id": "pattern-drawer-pulls",
+      "number": 51,
+      "name": "Pattern drawer pulls",
+      "count": 12,
+      "who": "Bex",
+      "area": "works",
+      "clue": "Indoors, on a dry old cabinet",
+      "plastic": "PLA",
+      "sizes": [
+        {
+          "name": "screw spacing",
+          "mm": 64
+        }
+      ],
+      "minutes": 70,
+      "big": false,
+      "pays": 0,
+      "sells": 10,
+      "needs": [
+        "works-door-crank"
+      ]
+    },
+    {
+      "id": "skylight-catch",
+      "number": 52,
+      "name": "Skylight catch",
+      "who": "Bex",
+      "area": "works",
+      "clue": "Up on the roof, in the sun",
+      "plastic": "ASA",
+      "sizes": [
+        {
+          "name": "bar",
+          "mm": 14
+        },
+        {
+          "name": "lip",
+          "mm": 20
+        }
+      ],
+      "minutes": 60,
+      "big": false,
+      "pays": 0,
+      "sells": 12,
+      "needs": [
+        "works-door-crank"
+      ]
+    },
+    {
+      "id": "canteen-urn-tap",
+      "number": 53,
+      "name": "Canteen urn tap",
+      "who": "Sunita",
+      "area": "works",
+      "clue": "Boiling water, all shift",
+      "plastic": "Nylon",
+      "sizes": [
+        {
+          "name": "thread",
+          "mm": 27
+        },
+        {
+          "name": "barrel",
+          "mm": 16
+        }
+      ],
+      "minutes": 65,
+      "big": false,
+      "pays": 30,
+      "sells": 15,
+      "needs": [
+        "steam-tap-knob",
+        "works-door-crank"
+      ]
+    },
+    {
+      "id": "belt-roller",
+      "number": 54,
+      "name": "Belt roller",
+      "who": "Tomasz",
+      "area": "works",
+      "clue": "It turns all shift with boxes on it",
+      "plastic": "Nylon",
+      "sizes": [
+        {
+          "name": "bore",
+          "mm": 20
+        },
+        {
+          "name": "length",
+          "mm": 380
+        }
+      ],
+      "minutes": 160,
+      "big": true,
+      "pays": 0,
+      "sells": 30,
+      "needs": [
+        "works-door-crank"
+      ]
+    },
+    {
+      "id": "telescope-focus-knob",
+      "number": 55,
+      "name": "Telescope focus knob",
+      "who": "Ida",
+      "area": "works",
+      "clue": "Indoors, dry, turned gently in the cold",
+      "plastic": "PLA",
+      "sizes": [
+        {
+          "name": "shaft",
+          "mm": 8
+        },
+        {
+          "name": "flat side",
+          "mm": 6.5
+        }
+      ],
+      "minutes": 55,
+      "big": false,
+      "pays": 50,
+      "sells": 25,
+      "needs": [
+        "pattern-drawer-pulls"
+      ],
+      "opens": "observatory"
+    },
+    {
+      "id": "dome-wheel",
+      "number": 56,
+      "name": "Dome wheel",
+      "who": "Ida",
+      "area": "observatory",
+      "clue": "It carries the dome round, one of four",
+      "plastic": "Nylon",
+      "sizes": [
+        {
+          "name": "axle",
+          "mm": 30
+        },
+        {
+          "name": "wheel",
+          "mm": 180
+        },
+        {
+          "name": "flange",
+          "mm": 12
+        }
+      ],
+      "minutes": 170,
+      "big": true,
+      "pays": 60,
+      "sells": 32,
+      "needs": [
+        "telescope-focus-knob"
+      ]
+    },
+    {
+      "id": "star-map-pins",
+      "number": 57,
+      "name": "Star map pins",
+      "count": 40,
+      "who": "Wren",
+      "area": "observatory",
+      "clue": "In a cork board, indoors",
+      "plastic": "PLA",
+      "sizes": [
+        {
+          "name": "pin hole",
+          "mm": 1.5
+        }
+      ],
+      "minutes": 60,
+      "big": false,
+      "pays": 20,
+      "sells": 5,
+      "needs": [
+        "missing-f",
+        "telescope-focus-knob"
+      ]
+    },
+    {
+      "id": "walking-stick-foot",
+      "number": 58,
+      "name": "Walking stick foot",
+      "who": "Ida",
+      "area": "observatory",
+      "clue": "It has to grip a steep path all the way down the hill",
+      "plastic": "TPU",
+      "sizes": [
+        {
+          "name": "stick",
+          "mm": 22
+        }
+      ],
+      "minutes": 45,
+      "big": false,
+      "pays": 25,
+      "sells": 13,
+      "needs": [
+        "dome-wheel"
+      ]
+    },
+    {
+      "id": "lighthouse-door-handle",
+      "number": 59,
+      "name": "Lighthouse door handle",
+      "who": "Bex",
+      "area": "lighthouse",
+      "clue": "Outside, sun, salt and weather. Square hole, 8 mm across",
+      "plastic": "ASA",
+      "sizes": [],
+      "minutes": 40,
+      "big": false,
+      "pays": 0,
+      "sells": 7,
+      "needs": [
+        "walking-stick-foot"
+      ],
+      "opens": "lighthouse",
+      "askAt": "home"
+    },
+    {
+      "id": "lens-gear",
+      "number": 60,
+      "name": "Lens gear",
+      "who": "Ida",
+      "area": "lighthouse",
+      "clue": "It carries a ton of glass, and turns all night",
+      "plastic": "Nylon",
+      "sizes": [
+        {
+          "name": "bore",
+          "mm": 60
+        },
+        {
+          "name": "outside",
+          "mm": 1400
+        },
+        {
+          "name": "tooth",
+          "mm": 25
+        }
+      ],
+      "minutes": 240,
+      "big": true,
+      "pays": 0,
+      "sells": 60,
+      "needs": [
+        "tram-lever",
+        "lantern-clips",
+        "fair-organ-keys",
+        "ticket-machine-gear",
+        "lighthouse-door-handle"
+      ],
+      "pieces": 8,
+      "place": "works-2"
+    }
+  ]
+}
