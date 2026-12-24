@@ -1,0 +1,142 @@
+[
+  {
+    "id": "dove-organ",
+    "regular": "dove",
+    "text": "The organ only plays one note now, but it’s a good note. We’ve rewritten all the hymns around it.",
+    "title": "The organ",
+    "aside": "We held it for four verses.",
+    "weight": 1,
+    "yes": { "label": "Mend the organ", "moves": { "residents": 9, "budget": -21 } },
+    "no": { "label": "Sing the note", "moves": { "residents": -9, "budget": 19, "echo": 10 } }
+  },
+  {
+    "id": "dove-sermon",
+    "regular": "dove",
+    "text": "People say the sermons are long. Last Sunday’s isn’t finished. I just popped out to vote.",
+    "title": "The length of sermons",
+    "aside": "He was back in time for the middle.",
+    "weight": 1,
+    "yes": { "label": "Bring a cushion", "moves": { "residents": -9, "budget": -6, "ducks": 9 } },
+    "no": { "label": "Time him, politely", "moves": { "residents": 7, "ducks": -18 } }
+  },
+  {
+    "id": "dove-bats",
+    "regular": "dove",
+    "text": "We’ve bats in the belfry. They’re protected. They’ve asked if we could keep the singing down.",
+    "title": "The bats",
+    "aside": "They prefer the earlier service.",
+    "weight": 1,
+    "yes": { "label": "Sing more quietly", "moves": { "budget": -20, "ducks": 6 } },
+    "no": { "label": "Bats can join in", "moves": { "residents": 8, "budget": -5, "echo": 8 } }
+  },
+  {
+    "id": "dove-wine",
+    "regular": "dove",
+    "text": "Attendance is up. So is the wine bill. I’m trying not to join the two things up.",
+    "title": "The wine bill",
+    "aside": "It’s mostly the sopranos.",
+    "weight": 1,
+    "yes": { "label": "Pour smaller", "moves": { "budget": 19, "echo": -6, "ducks": 20 } },
+    "no": { "label": "God is generous", "moves": { "residents": 6, "budget": -19, "ducks": 10 } }
+  },
+  {
+    "id": "dove-bell-ringers",
+    "regular": "dove",
+    "text": "The bell-ringers have had a year of lessons. They’d like to show you. All of it. On Sunday.",
+    "title": "A year of bells",
+    "aside": "It lasted five hours. There was a request.",
+    "weight": 1,
+    "yes": { "label": "Let them ring", "moves": { "residents": -6, "echo": 8, "ducks": 19 }, "sets": "loud-bells" },
+    "no": { "label": "A minute’s silence", "moves": { "residents": 6, "echo": -6, "ducks": 15 }, "sets": "silent-bells" }
+  },
+  {
+    "id": "dove-pews",
+    "regular": "dove",
+    "text": "We’ve sold the pews and bought beanbags. The young love it. The old can’t get up.",
+    "title": "Beanbags",
+    "aside": "Two of the choir are still in there.",
+    "weight": 1,
+    "yes": { "label": "Bring a crane", "moves": { "residents": 6, "budget": -10 } },
+    "no": { "label": "Bring back pews", "moves": { "residents": -10, "budget": -21 } }
+  },
+  {
+    "id": "dove-graveyard",
+    "regular": "dove",
+    "text": "The graveyard’s full. There’s been some interest in the allotments. I haven’t told the leeks.",
+    "title": "Room in the graveyard",
+    "aside": "Gerald asked about the soil.",
+    "weight": 1,
+    "yes": { "label": "Ask the leeks", "moves": { "budget": 8, "echo": 9 } },
+    "no": { "label": "Nobody else may die", "moves": { "residents": 7, "budget": -8, "echo": 10 } }
+  },
+  {
+    "id": "dove-candles",
+    "regular": "dove",
+    "text": "Four hundred candles for the evening service. It was beautiful. We do now need a new curtain.",
+    "title": "The candles",
+    "aside": "And a new alto.",
+    "weight": 1,
+    "yes": { "label": "Buy the curtain", "moves": { "residents": 9, "echo": -9 } },
+    "no": { "label": "Torches only", "moves": { "residents": -9, "budget": 6, "echo": -5 } }
+  },
+  {
+    "id": "dove-cat",
+    "regular": "dove",
+    "text": "The church cat sits in the front row and stares. I’ve started writing the sermons for her.",
+    "title": "The church cat",
+    "aside": "She left during the third point.",
+    "weight": 1,
+    "yes": { "label": "Make her a deacon", "moves": { "residents": -7, "echo": 7, "ducks": -20 } },
+    "no": { "label": "Back a row, puss", "moves": { "residents": 7, "echo": -9, "ducks": 20 } }
+  },
+  {
+    "id": "dove-nativity",
+    "regular": "dove",
+    "text": "We need a new donkey. The old one’s retired. He didn’t like the travel.",
+    "title": "The donkey",
+    "aside": "He’s seeing friends.",
+    "weight": 1,
+    "yes": { "label": "Hire a donkey", "moves": { "residents": 6, "budget": -6, "echo": 10 } },
+    "no": { "label": "Clive can do it", "moves": { "residents": -7, "echo": 6 } }
+  },
+  {
+    "id": "dove-miracle",
+    "regular": "dove",
+    "text": "There’s a potato in the vestry that looks like St Drake. It also looks like you. People are queuing.",
+    "title": "The potato",
+    "aside": "It had to be turned to its good side.",
+    "weight": 1,
+    "yes": { "label": "Charge for a look", "moves": { "residents": -8, "budget": 18 } },
+    "no": { "label": "Make chips", "moves": { "residents": 10, "budget": -7, "echo": -17 } }
+  },
+  {
+    "id": "dove-confession",
+    "regular": "dove",
+    "text": "Somebody’s confessed to the biscuits. I can’t say who. I can say they’re in this room, and they’re chewing.",
+    "title": "The biscuits",
+    "aside": "Everyone stopped chewing.",
+    "weight": 1,
+    "yes": { "label": "We forgive them", "moves": { "residents": 9, "ducks": -21 } },
+    "no": { "label": "Everyone show wings", "moves": { "residents": -8, "ducks": -21 } }
+  },
+  {
+    "id": "dove-wifi",
+    "regular": "dove",
+    "text": "We’ve put wifi in the church. The password’s in the sermon. Attendance has doubled, facing down.",
+    "title": "Wifi in the church",
+    "aside": "It’s “Leviticus”. You still have to spell it.",
+    "weight": 1,
+    "yes": { "label": "Faster wifi", "moves": { "residents": 10, "budget": -19 } },
+    "no": { "label": "Pull the plug", "moves": { "residents": -6, "budget": 21 } }
+  },
+  {
+    "id": "dove-doves",
+    "regular": "dove",
+    "text": "People keep releasing doves at weddings. I’m a dove. I’d like them to know we have to walk home.",
+    "title": "Doves at weddings",
+    "aside": "He was let go twice last weekend.",
+    "weight": 1,
+    "yes": { "label": "Send a taxi", "moves": { "residents": 6, "budget": -8, "echo": 9 } },
+    "no": { "label": "Release balloons", "moves": { "residents": -9, "budget": -5, "ducks": -9 } }
+  }
+]

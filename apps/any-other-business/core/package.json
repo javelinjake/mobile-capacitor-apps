@@ -1,0 +1,33 @@
+{
+  "name": "@ld/any-other-business-core",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts",
+    "./check": "./src/check/index.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "ts": "tsc --noEmit -p tsconfig.json",
+    "test:unit": "vitest run",
+    "architecture:check": "bash ../../../tooling/architecture-check/architecture-check.sh .",
+    "check:content": "tsx scripts/check-content.ts",
+    "simulate": "tsx scripts/simulate.ts",
+    "read-aloud": "tsx scripts/read-aloud.ts"
+  },
+  "dependencies": {
+    "@ld/utils": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@ld/config-eslint": "workspace:*",
+    "@ld/config-typescript": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

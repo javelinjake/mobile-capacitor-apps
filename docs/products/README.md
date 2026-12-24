@@ -59,6 +59,7 @@ It rebuilds the index in each app's README and the table below. `pnpm review` fa
 
 | App | Last health check | Building or agreed | Proposed | Playtests | Research | Reference | Archived |
 | --- | --- | --- | --- | --- | --- | --- | --- |
+| [any-other-business](any-other-business/README.md) | none | 0 | 0 | 0 | 0 | 2 | 1 |
 | [brick-car](brick-car/README.md) | none | 0 | 0 | 0 | 0 | 1 | 0 |
 | [gym](gym/README.md) | none | 1 | 0 | 1 | 1 | 2 | 13 |
 | [pixel-pitch](pixel-pitch/README.md) | 2026-12-16 | 8 | 7 | 2 | 8 | 15 | 18 |

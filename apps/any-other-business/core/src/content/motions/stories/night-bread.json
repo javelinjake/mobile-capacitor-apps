@@ -1,0 +1,47 @@
+[
+  {
+    "id": "night-bread",
+    "regular": "brenda",
+    "text": "Someone’s been feeding the ducks after dark. I’ve drawn a picture. It’s you. Ban it.",
+    "title": "Bread after dark",
+    "aside": "The likeness was very good.",
+    "without": ["no-night-bread"],
+    "weight": 2,
+    "yes": { "label": "Ban night bread", "moves": { "residents": 9, "echo": -8, "ducks": -18 }, "sets": "no-night-bread", "followUp": { "motion": "bread-gang", "inMonths": 1 } },
+    "no": { "label": "Keep the picture", "moves": { "residents": -9, "budget": -6, "echo": 8, "ducks": 10 } }
+  },
+  {
+    "id": "bread-gang",
+    "regular": "brenda",
+    "text": "There’s bread changing wings behind the hall. Some of it’s seeded. I’ve got a whistle.",
+    "title": "Bread behind the hall",
+    "aside": "It was a wholemeal operation.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Blow the whistle", "moves": { "residents": -9, "ducks": -9 }, "followUp": { "motion": "bread-box", "inMonths": 1 } },
+    "no": { "label": "Let them eat", "moves": { "residents": 14, "ducks": 21 }, "followUp": { "motion": "bread-box", "inMonths": 1 } }
+  },
+  {
+    "id": "bread-box",
+    "regular": "brenda",
+    "text": "I put a box out so people could hand in bread, no questions asked. I’ve got questions.",
+    "title": "The bread amnesty",
+    "aside": "Nineteen loaves and a bagel.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Ask away", "moves": { "residents": -17, "echo": 6, "ducks": -7 }, "followUp": { "motion": "bread-licence", "inMonths": 2 } },
+    "no": { "label": "Toast the lot", "moves": { "residents": 7, "ducks": -8 }, "followUp": { "motion": "bread-licence", "inMonths": 2 } }
+  },
+  {
+    "id": "bread-licence",
+    "regular": "gerald",
+    "text": "Make night bread legal, and tax it. We’d pay in crusts.",
+    "title": "Licensed bread",
+    "aside": "The treasurer can’t bank crusts.",
+    "needs": ["no-night-bread"],
+    "without": ["bread-licence"],
+    "weight": 2,
+    "yes": { "label": "License the bread", "moves": { "residents": -9, "budget": 6, "ducks": 13 }, "sets": "bread-licence" },
+    "no": { "label": "Crusts aren’t money", "moves": { "residents": -7, "budget": -16, "ducks": -17 } }
+  }
+]

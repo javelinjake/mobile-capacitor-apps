@@ -1,0 +1,35 @@
+[
+  {
+    "id": "kerb",
+    "regular": "nigel",
+    "text": "I measured every kerb. One is four millimetres out. I’d like £9,000 and a week alone with it.",
+    "title": "Four millimetres of kerb",
+    "aside": "He asked for privacy.",
+    "without": ["level-kerb"],
+    "weight": 2,
+    "yes": { "label": "Fix the kerb", "moves": { "residents": -6, "budget": -18, "echo": 8 }, "sets": "level-kerb", "followUp": { "motion": "kerb-next", "inMonths": 2 } },
+    "no": { "label": "Live with it", "moves": { "residents": -9, "budget": -5, "echo": -7 } }
+  },
+  {
+    "id": "kerb-next",
+    "regular": "nigel",
+    "text": "The kerb’s perfect. It’s shown up the kerb next door. I can feel it from my bed.",
+    "title": "The kerb next door",
+    "aside": "He’s moved his bed.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Do that one too", "moves": { "residents": -10, "budget": -13 }, "followUp": { "motion": "kerb-tour", "inMonths": 2 } },
+    "no": { "label": "Buy a thicker mattress", "moves": { "residents": 9, "budget": -9, "echo": -6 }, "followUp": { "motion": "kerb-tour", "inMonths": 2 } }
+  },
+  {
+    "id": "kerb-tour",
+    "regular": "nigel",
+    "text": "People would pay to see that kerb. I’d give the tour. It’s four hours, with an interval.",
+    "title": "Kerb tours",
+    "aside": "Sold out. Nigel bought both tickets.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Open the kerb", "moves": { "residents": -7, "budget": 21, "echo": 16 } },
+    "no": { "label": "Close the kerb", "moves": { "residents": 10, "echo": -16, "ducks": 21 } }
+  }
+]

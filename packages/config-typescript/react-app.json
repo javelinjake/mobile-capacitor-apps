@@ -16,6 +16,7 @@
       "@ld/native/orientation": ["../native/src/screen-orientation.ts"],
       "@ld/native/social": ["../native/src/social-sign-in.ts"],
       "@ld/native/purchases": ["../native/src/purchases.ts"],
+      "@ld/native/one-off-purchase": ["../native/src/one-off-purchase.ts"],
       "@ld/offline": ["../offline/src/index.ts"],
       "@ld/pwa": ["../pwa/src/index.tsx"]
     }

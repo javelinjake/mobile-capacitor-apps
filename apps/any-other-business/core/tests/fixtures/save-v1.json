@@ -1,0 +1,358 @@
+{
+  "version": 1,
+  "bought": true,
+  "freeTermUsed": true,
+  "termsPlayed": 8,
+  "bestMonths": 8,
+  "endings": [
+    "ducks-majority",
+    "budget-empty",
+    "echo-full",
+    "budget-full",
+    "residents-full"
+  ],
+  "regularsMet": [
+    "rook",
+    "gerald",
+    "anand",
+    "clive",
+    "quentin",
+    "pike",
+    "dove",
+    "maureen",
+    "dot",
+    "brenda",
+    "nigel",
+    "kev",
+    "olive",
+    "sandra",
+    "featherstone"
+  ],
+  "byLaws": [
+    "loud-bells",
+    "quiet-hours",
+    "olive-report"
+  ],
+  "lastSeen": {
+    "welcome": 1,
+    "gerald-swan": 4,
+    "anand-dialect": 9,
+    "clive-lawnmower": 1,
+    "quentin-correction": 4,
+    "blue-door": 1,
+    "dove-organ": 1,
+    "rook-quorum": 1,
+    "anand-moon": 1,
+    "yoga": 6,
+    "dot-speech": 1,
+    "night-bread": 1,
+    "bread-gang": 1,
+    "nigel-double": 1,
+    "dot-raffle": 7,
+    "quentin-ducks": 1,
+    "gerald-frisbee": 5,
+    "kev-van": 2,
+    "quentin-ad": 2,
+    "key": 2,
+    "key-duster": 2,
+    "olive-football": 2,
+    "bus-stop": 5,
+    "quentin-spelling": 2,
+    "bus-shelter": 2,
+    "boundary": 2,
+    "kev-tax": 2,
+    "capsule": 8,
+    "key-safe": 2,
+    "hedge": 2,
+    "rook-chairs": 2,
+    "kev-queue": 2,
+    "bus-came": 5,
+    "capsule-new": 8,
+    "olive-clock": 3,
+    "quentin-delivery": 7,
+    "brenda-window": 8,
+    "sandra-ring": 3,
+    "lake": 6,
+    "quentin-anniversary": 3,
+    "featherstone-dinner": 3,
+    "gerald-bread-white": 3,
+    "lifeguard": 6,
+    "kev-award": 3,
+    "quentin-photo": 9,
+    "statue": 9,
+    "olive-visit": 8,
+    "clive-choir": 4,
+    "rook-agenda": 4,
+    "olive-question": 8,
+    "maureen-chairs": 4,
+    "calendar": 4,
+    "olive-cold": 4,
+    "olive-report": 8,
+    "nigel-walkers": 4,
+    "quentin-drone": 7,
+    "anand-meadow": 4,
+    "brenda-stranger": 7,
+    "kev-fork": 4,
+    "kerb": 4,
+    "dove-nativity": 5,
+    "quiet-hours": 6,
+    "quentin-crossword": 5,
+    "twin": 5,
+    "brenda-dog": 5,
+    "clive-wind": 5,
+    "noise-meter": 5,
+    "pothole": 5,
+    "featherstone-bill": 8,
+    "bus-driver": 5,
+    "pothole-garden": 5,
+    "car": 5,
+    "maureen-dance": 5,
+    "pothole-listed": 5,
+    "fine-2": 5,
+    "paper": 5,
+    "olive-slowly": 6,
+    "rook-crossed": 9,
+    "maureen-badminton": 6,
+    "clive-weathervane": 6,
+    "kev-healthy": 6,
+    "sandra-sponsor": 6,
+    "featherstone-view": 6,
+    "pike-colour": 6,
+    "maureen-smell": 6,
+    "sandra-chain": 6,
+    "gerald-uniform": 6,
+    "anand-bypass": 6,
+    "nigel-lines": 6,
+    "ferry": 6,
+    "clive-children": 6,
+    "anand-photo": 6,
+    "dove-sermon": 6,
+    "featherstone-gate": 6,
+    "bells": 6,
+    "maureen-mouse": 6,
+    "dove-cat": 6,
+    "olive-tree-club": 9,
+    "featherstone-rent": 6,
+    "sandra-foil": 6,
+    "gerald-allotment": 6,
+    "sandra-lottery": 7,
+    "olive-pencils": 7,
+    "rook-tea": 7,
+    "nigel-meter": 7,
+    "kev-gravy": 7,
+    "featherstone-title": 7,
+    "clive-crisps": 7,
+    "sandra-chandelier": 7,
+    "light-manor": 7,
+    "gerald-pond-heat": 7,
+    "nigel-cobble": 8,
+    "kev-smell": 8,
+    "anand-tree": 8,
+    "nigel-roundabout": 8,
+    "featherstone-portrait": 9,
+    "sandra-coins": 9,
+    "featherstone-visitors": 9,
+    "pike-lamp": 9,
+    "rook-pen": 9,
+    "nigel-breadcrumb": 9,
+    "dove-graveyard": 9,
+    "pike-treehouse": 9,
+    "statue-tail": 9,
+    "shiny-sign": 9
+  },
+  "settings": {
+    "buttonsOnly": false,
+    "largePrint": true,
+    "lessMovement": null,
+    "showChanges": false,
+    "sound": true,
+    "shareCounts": false
+  },
+  "launches": 9,
+  "term": {
+    "number": 9,
+    "seed": 1008,
+    "count": 14,
+    "meters": {
+      "residents": 89,
+      "budget": 9,
+      "echo": 60,
+      "ducks": 58
+    },
+    "facts": [
+      "loud-bells",
+      "quiet-hours",
+      "olive-report",
+      "statue",
+      "shiny-sign"
+    ],
+    "due": [
+      {
+        "motion": "statue-seat",
+        "month": 4
+      },
+      {
+        "motion": "sign-glare",
+        "month": 4
+      }
+    ],
+    "decisions": [
+      {
+        "motion": "featherstone-portrait",
+        "regular": "featherstone",
+        "side": "yes",
+        "after": {
+          "residents": 45,
+          "budget": 34,
+          "echo": 56,
+          "ducks": 50
+        }
+      },
+      {
+        "motion": "rook-crossed",
+        "regular": "rook",
+        "side": "yes",
+        "after": {
+          "residents": 51,
+          "budget": 34,
+          "echo": 63,
+          "ducks": 50
+        }
+      },
+      {
+        "motion": "sandra-coins",
+        "regular": "sandra",
+        "side": "no",
+        "after": {
+          "residents": 58,
+          "budget": 34,
+          "echo": 47,
+          "ducks": 66
+        }
+      },
+      {
+        "motion": "featherstone-visitors",
+        "regular": "featherstone",
+        "side": "yes",
+        "after": {
+          "residents": 51,
+          "budget": 42,
+          "echo": 47,
+          "ducks": 56
+        }
+      },
+      {
+        "motion": "pike-lamp",
+        "regular": "pike",
+        "side": "no",
+        "after": {
+          "residents": 58,
+          "budget": 36,
+          "echo": 47,
+          "ducks": 56
+        }
+      },
+      {
+        "motion": "rook-pen",
+        "regular": "rook",
+        "side": "yes",
+        "after": {
+          "residents": 67,
+          "budget": 28,
+          "echo": 41,
+          "ducks": 56
+        }
+      },
+      {
+        "motion": "nigel-breadcrumb",
+        "regular": "nigel",
+        "side": "yes",
+        "after": {
+          "residents": 62,
+          "budget": 28,
+          "echo": 27,
+          "ducks": 50
+        }
+      },
+      {
+        "motion": "dove-graveyard",
+        "regular": "dove",
+        "side": "no",
+        "after": {
+          "residents": 68,
+          "budget": 21,
+          "echo": 36,
+          "ducks": 50
+        }
+      },
+      {
+        "motion": "statue",
+        "regular": "featherstone",
+        "side": "yes",
+        "after": {
+          "residents": 59,
+          "budget": 21,
+          "echo": 43,
+          "ducks": 50
+        }
+      },
+      {
+        "motion": "quentin-photo",
+        "regular": "quentin",
+        "side": "no",
+        "after": {
+          "residents": 67,
+          "budget": 21,
+          "echo": 43,
+          "ducks": 58
+        }
+      },
+      {
+        "motion": "pike-treehouse",
+        "regular": "pike",
+        "side": "yes",
+        "after": {
+          "residents": 67,
+          "budget": 13,
+          "echo": 57,
+          "ducks": 58
+        }
+      },
+      {
+        "motion": "anand-dialect",
+        "regular": "anand",
+        "side": "yes",
+        "after": {
+          "residents": 73,
+          "budget": 13,
+          "echo": 63,
+          "ducks": 58
+        }
+      },
+      {
+        "motion": "statue-tail",
+        "regular": "featherstone",
+        "side": "no",
+        "after": {
+          "residents": 81,
+          "budget": 20,
+          "echo": 54,
+          "ducks": 58
+        }
+      },
+      {
+        "motion": "shiny-sign",
+        "regular": "sandra",
+        "side": "yes",
+        "after": {
+          "residents": 89,
+          "budget": 9,
+          "echo": 60,
+          "ducks": 58
+        }
+      }
+    ],
+    "current": "olive-tree-club",
+    "showing": "motion"
+  }
+}

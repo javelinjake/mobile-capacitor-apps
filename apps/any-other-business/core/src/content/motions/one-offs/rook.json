@@ -1,0 +1,134 @@
+[
+  {
+    "id": "welcome",
+    "regular": "rook",
+    "text": "Motion to confirm the new chair. That’s you. Do keep up.",
+    "title": "The new chair",
+    "aside": "Nobody else stood.",
+    "waits": true,
+    "weight": 0,
+    "yes": { "label": "It’s an honour", "moves": {} },
+    "no": { "label": "It’s a mistake", "moves": {} }
+  },
+  {
+    "id": "rook-pen",
+    "regular": "rook",
+    "text": "Someone’s borrowed my pen. I’ll be reading the minutes from memory until it’s returned. All of them. Ever.",
+    "title": "The clerk’s pen",
+    "aside": "We’d got to 1953 when it turned up.",
+    "weight": 1,
+    "yes": { "label": "Buy him a pen", "moves": { "residents": 10, "budget": -10, "echo": -7 } },
+    "no": { "label": "Pass the biscuits", "moves": { "residents": -10, "echo": 7 } }
+  },
+  {
+    "id": "rook-comma",
+    "regular": "rook",
+    "text": "There’s a comma missing in the 1987 minutes. Strictly speaking, we all agreed to eat, Maureen.",
+    "title": "A missing comma",
+    "aside": "She’s been very good about it.",
+    "weight": 1,
+    "yes": { "label": "Add the comma", "moves": { "residents": 9, "echo": -8, "ducks": -13 } },
+    "no": { "label": "Let it stand", "moves": { "residents": -8, "echo": 9, "ducks": -5 } }
+  },
+  {
+    "id": "rook-chairs",
+    "regular": "rook",
+    "text": "Under standing order nine, we should all be standing. I’ve let it go for thirty years. It’s been eating at me.",
+    "title": "Standing order nine",
+    "aside": "He stood for the rest of the evening. He glowed.",
+    "weight": 1,
+    "yes": { "label": "All stand", "moves": { "residents": -6, "ducks": -20 } },
+    "no": { "label": "Sit down, Mr Rook", "moves": { "residents": 7, "echo": -8, "ducks": -8 } }
+  },
+  {
+    "id": "rook-quorum",
+    "regular": "rook",
+    "text": "We need five for a quorum. We’ve got four and a coat. I’m prepared to count the coat.",
+    "title": "The coat",
+    "aside": "It abstained.",
+    "weight": 1,
+    "yes": { "label": "Count the coat", "moves": { "residents": -7, "echo": 10 } },
+    "no": { "label": "Fetch a passer-by", "moves": { "residents": 10, "echo": -19 } }
+  },
+  {
+    "id": "rook-archive",
+    "regular": "rook",
+    "text": "The archive’s in my house. My house is the archive. I’ve been sleeping in the 1960s, under planning.",
+    "title": "The archive",
+    "aside": "He says drainage is softer.",
+    "weight": 1,
+    "yes": { "label": "Build an archive", "moves": { "residents": 7, "budget": -17, "echo": -9 } },
+    "no": { "label": "Try the seventies", "moves": { "residents": -10, "budget": 7, "echo": 10 } }
+  },
+  {
+    "id": "rook-tea",
+    "regular": "rook",
+    "text": "The tea break is minuted as eleven minutes. Last month it was fourteen. I’ve brought the missing three.",
+    "title": "Three minutes",
+    "aside": "We sat through them in silence.",
+    "weight": 1,
+    "yes": { "label": "Repay the minutes", "moves": { "residents": -8, "budget": 9, "ducks": 20 } },
+    "no": { "label": "Have another tea", "moves": { "residents": 9, "ducks": 8 } }
+  },
+  {
+    "id": "rook-stamp",
+    "regular": "rook",
+    "text": "The rubber stamp only says “Carried” now. I’ve had to carry some things that I’d rather not have.",
+    "title": "The stamp",
+    "aside": "It’s why there’s a zip wire.",
+    "weight": 1,
+    "yes": { "label": "Buy a new stamp", "moves": { "residents": 9, "echo": -16, "ducks": 7 } },
+    "no": { "label": "Carry on carrying", "moves": { "residents": -10, "echo": 8, "ducks": 19 } }
+  },
+  {
+    "id": "rook-crossed",
+    "regular": "rook",
+    "text": "You signed last month’s minutes with a smiley face. I’ve had it looked at. It’s legally binding.",
+    "title": "Your signature",
+    "aside": "It’s now the council’s official seal.",
+    "weight": 1,
+    "yes": { "label": "Smile again", "moves": { "residents": 7, "echo": 9 } },
+    "no": { "label": "Sign it properly", "moves": { "residents": -8, "budget": 19, "echo": -10 } }
+  },
+  {
+    "id": "rook-email",
+    "regular": "rook",
+    "text": "The county would like us to use email. I’ve printed it out so you can see what it’s like.",
+    "title": "Email",
+    "aside": "He’s replied, second class.",
+    "weight": 1,
+    "yes": { "label": "Try the email", "moves": { "residents": 7, "budget": -20, "echo": -17 } },
+    "no": { "label": "Frame the email", "moves": { "residents": -7, "budget": 20, "echo": -10 } }
+  },
+  {
+    "id": "point-of-order",
+    "regular": "rook",
+    "text": "One of your by-laws says we must. Another says we mustn’t. Point of order, chair.",
+    "title": "A point of order",
+    "aside": "He’d been saving it since 1994.",
+    "clash": true,
+    "weight": 6,
+    "yes": { "label": "Point taken", "moves": { "residents": -8, "echo": 6 }, "ends": "point-of-order" },
+    "no": { "label": "Read one at a time", "moves": { "residents": 7, "echo": -9 } }
+  },
+  {
+    "id": "rook-lamp",
+    "regular": "rook",
+    "text": "Item six was “the lamp”. Nobody knows what it means. We’ve been carrying it forward since 1981.",
+    "title": "The lamp",
+    "aside": "It was carried forward.",
+    "weight": 1,
+    "yes": { "label": "Pass “the lamp”", "moves": { "residents": 6, "ducks": -9 } },
+    "no": { "label": "Carry it forward", "moves": { "residents": -6, "echo": -6, "ducks": -5 } }
+  },
+  {
+    "id": "rook-agenda",
+    "regular": "rook",
+    "text": "You skipped item four. I won’t make a scene. I’ll just say “item four” every so often.",
+    "title": "Item four",
+    "aside": "Item four.",
+    "weight": 1,
+    "yes": { "label": "Go back to four", "moves": { "residents": 6, "echo": -9, "ducks": -9 } },
+    "no": { "label": "Item five", "moves": { "residents": -6, "ducks": -17 } }
+  }
+]

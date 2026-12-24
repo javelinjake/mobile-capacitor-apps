@@ -1,0 +1,202 @@
+[
+  {
+    "id": "rare-meteor",
+    "regular": "anand",
+    "text": "A small meteor’s landed on the green. It’s warm, it’s humming, and it’s knocked out the 1974 plaque.",
+    "title": "A meteor",
+    "aside": "It’s been moved to a cooler shelf.",
+    "weight": 0.1,
+    "yes": { "label": "Ring a scientist", "moves": { "residents": 6, "budget": -7, "echo": 14 } },
+    "no": { "label": "Ring Kev", "moves": { "residents": -6, "budget": 21, "echo": 10 } }
+  },
+  {
+    "id": "rare-treasure",
+    "regular": "sandra",
+    "text": "I’ve found Roman treasure under my own floor. I put it there last night, but it’s still very old.",
+    "title": "Roman treasure",
+    "aside": "It had a car boot sticker on it.",
+    "weight": 0.1,
+    "yes": { "label": "Call the museum", "moves": { "residents": 7, "echo": 19 } },
+    "no": { "label": "Dig deeper", "moves": { "residents": -8, "budget": 13 } }
+  },
+  {
+    "id": "rare-royal",
+    "regular": "featherstone",
+    "text": "A royal visitor is coming on Thursday. I’ve told them it’s me they’re visiting. Please don’t correct anyone.",
+    "title": "A royal visit",
+    "aside": "They waved. He waved for longer.",
+    "weight": 0.1,
+    "yes": { "label": "Bow to them both", "moves": { "residents": 10, "echo": 20, "ducks": -5 } },
+    "no": { "label": "Tell the truth", "moves": { "residents": -8, "ducks": -21 } }
+  },
+  {
+    "id": "rare-tea",
+    "regular": "rook",
+    "text": "I’ve finished the minutes. All of them. There’s nothing left to write down. I don’t know what to do.",
+    "title": "Nothing to write down",
+    "aside": "We argued about a stool, to help.",
+    "weight": 0.1,
+    "yes": { "label": "Start an argument", "moves": { "residents": -7, "budget": 10 } },
+    "no": { "label": "Take the day off", "moves": { "residents": 8, "echo": -9 } }
+  },
+  {
+    "id": "rare-dot-sorry",
+    "regular": "dot",
+    "text": "I was wrong about something, dear. I won’t say what, and I’d like the windows closed.",
+    "title": "Something Dot said",
+    "aside": "The windows were closed. She was in 1968.",
+    "weight": 0.1,
+    "yes": { "label": "Close the windows", "moves": { "residents": 7, "echo": -8, "ducks": 10 } },
+    "no": { "label": "Ring The Echo", "moves": { "residents": -13, "echo": 17, "ducks": 17 } }
+  },
+  {
+    "id": "rare-duck-poem",
+    "regular": "gerald",
+    "text": "I’ve written a poem. “Pond. Oh, pond. Pond.” There’s another verse, but it’s more political.",
+    "title": "A poem",
+    "aside": "There wasn’t a dry eye. We’re ducks.",
+    "weight": 0.1,
+    "yes": { "label": "Read verse two", "moves": { "residents": -7, "echo": 9, "ducks": 19 } },
+    "no": { "label": "Lovely, thank you", "moves": { "residents": 10, "echo": -17, "ducks": -19 } }
+  },
+  {
+    "id": "rare-clive-quiet",
+    "regular": "clive",
+    "text": "I woke up today and I’d nothing to say. I’ve come to report it. I found it very loud.",
+    "title": "Nothing from Clive",
+    "aside": "We listened to it together.",
+    "weight": 0.1,
+    "yes": { "label": "Enjoy the quiet", "moves": { "echo": -9, "ducks": 15 } },
+    "no": { "label": "Shout for him", "moves": { "residents": -7, "ducks": -18 } }
+  },
+  {
+    "id": "rare-nigel-curve",
+    "regular": "nigel",
+    "text": "I saw a curve today and I didn’t mind it. I thought you should know, in case it’s the start of something.",
+    "title": "A curve",
+    "aside": "He’s been told to rest.",
+    "weight": 0.1,
+    "yes": { "label": "Hang on to it", "moves": { "residents": 6, "echo": -19 } },
+    "no": { "label": "Straighten him out", "moves": { "residents": -16, "echo": 9 } }
+  },
+  {
+    "id": "rare-kev-chef",
+    "regular": "kev",
+    "text": "I’ve been offered a job in a posh restaurant. One chip each, on a slate. I start on Monday if you say so.",
+    "title": "One chip on a slate",
+    "aside": "He cried when they took the vinegar away.",
+    "weight": 0.1,
+    "yes": { "label": "Follow your dream", "moves": { "residents": -15, "budget": -7, "ducks": 8 } },
+    "no": { "label": "Two for one, Kev", "moves": { "residents": 6, "budget": 8, "ducks": 15 } }
+  },
+  {
+    "id": "rare-olive-tooth",
+    "regular": "olive",
+    "text": "My tooth’s come out. The going rate’s two pounds. The council owes me, because it was one of your toffees.",
+    "title": "A tooth",
+    "aside": "It’s been filed under T.",
+    "weight": 0.1,
+    "yes": { "label": "Pay the child", "moves": { "budget": -13, "echo": 8 } },
+    "no": { "label": "Ask for the toffee", "moves": { "residents": -6, "echo": -9 } }
+  },
+  {
+    "id": "rare-maureen-hall",
+    "regular": "maureen",
+    "text": "I went on holiday. It was lovely. I thought about the hall the whole time, and it hadn’t thought about me.",
+    "title": "Maureen’s holiday",
+    "aside": "She’s brought it back a magnet.",
+    "weight": 0.1,
+    "yes": { "label": "Buy her a cake", "moves": { "residents": 7, "budget": -7, "echo": -6 } },
+    "no": { "label": "Tell the hall off", "moves": { "residents": -6, "echo": 9, "ducks": 13 } }
+  },
+  {
+    "id": "rare-pike-yes",
+    "regular": "pike",
+    "text": "I said yes to something this morning. It just came out. The applicant had to sit down.",
+    "title": "Something Cllr Pike allowed",
+    "aside": "It was a bird table.",
+    "weight": 0.1,
+    "yes": { "label": "Do it again", "moves": { "residents": 18, "budget": -7 } },
+    "no": { "label": "Lie down, Pike", "moves": { "residents": -9, "budget": 10 } }
+  },
+  {
+    "id": "rare-dove-lottery",
+    "regular": "dove",
+    "text": "The parish has won the lottery. I haven’t told the roof yet. I thought I’d have one quiet night.",
+    "title": "The parish’s winnings",
+    "aside": "The roof knew.",
+    "weight": 0.1,
+    "yes": { "label": "Share it out", "moves": { "residents": 16, "echo": 7 } },
+    "no": { "label": "Tell the roof", "moves": { "residents": -7, "budget": 21 } }
+  },
+  {
+    "id": "rare-brenda-missed",
+    "regular": "brenda",
+    "text": "Something happened on Tuesday and I didn’t see it. Everyone else did. Please don’t tell me what it was.",
+    "title": "Something on Tuesday",
+    "aside": "It was a parade. It went round twice.",
+    "weight": 0.1,
+    "yes": { "label": "We’ll say nothing", "moves": { "residents": 21, "echo": -21, "ducks": -21 } },
+    "no": { "label": "It was a parade", "moves": { "residents": -6, "echo": 20, "ducks": 20 } }
+  },
+  {
+    "id": "rare-quentin-good",
+    "regular": "quentin",
+    "text": "I’d like to print some good news. I’ve looked for the button and I don’t think we’ve got one.",
+    "title": "Good news",
+    "aside": "It ran on page nine, under “Errors”.",
+    "weight": 0.1,
+    "yes": { "label": "Print a kitten", "moves": { "residents": 7, "echo": -8 } },
+    "no": { "label": "Print the drains", "moves": { "residents": -7, "budget": 20 } }
+  },
+  {
+    "id": "rare-time-chair",
+    "regular": "rook",
+    "text": "There’s a man outside who says he’s the chair from next year. He’d like you to stop doing that. Yes, that.",
+    "title": "A visitor from next year",
+    "aside": "He took the good biscuits. He knew.",
+    "weight": 0.1,
+    "yes": { "label": "Stop doing that", "moves": { "residents": -9, "budget": -8, "echo": 5 } },
+    "no": { "label": "Do it more", "moves": { "residents": 7, "echo": 14 } }
+  },
+  {
+    "id": "rare-goose-vote",
+    "regular": "brenda",
+    "text": "I’ve followed myself for a week, to be fair to everyone. I’m in a lot. I don’t like what I’ve seen.",
+    "title": "Brenda, on Brenda",
+    "aside": "She’s been told she’s free to go.",
+    "weight": 0.1,
+    "yes": { "label": "Case closed", "moves": { "residents": 9, "budget": 13, "echo": -6 } },
+    "no": { "label": "Follow her some more", "moves": { "residents": -6, "echo": 8 } }
+  },
+  {
+    "id": "rare-ducks-thanks",
+    "regular": "gerald",
+    "text": "We’ve nothing to ask for. The pond’s nice, and so are you. We just thought someone should say it.",
+    "title": "Nothing at all",
+    "aside": "It was the only applause of the year.",
+    "weight": 0.1,
+    "yes": { "label": "Thank the ducks", "moves": { "residents": -6, "ducks": 17 } },
+    "no": { "label": "What do you want?", "moves": { "residents": 10, "echo": 19, "ducks": -15 } }
+  },
+  {
+    "id": "rare-featherstone-tail",
+    "regular": "featherstone",
+    "text": "I’ve moulted. I’d like the meeting held in the dark until spring, and I’d like nobody to ask why.",
+    "title": "A meeting in the dark",
+    "aside": "We all knew. It crunched.",
+    "weight": 0.1,
+    "yes": { "label": "Lights off", "moves": { "residents": -7, "budget": 10, "echo": -9 } },
+    "no": { "label": "Lend him a coat", "moves": { "residents": 8, "budget": -9, "echo": -10 } }
+  },
+  {
+    "id": "rare-swap",
+    "regular": "sandra",
+    "text": "I’ve swapped the council’s chairs for a single, perfect teaspoon. Hold it up to the light. Go on.",
+    "title": "A teaspoon",
+    "aside": "Everyone stood. Everyone understood.",
+    "weight": 0.1,
+    "yes": { "label": "Hold it up", "moves": { "residents": -10, "budget": -5 } },
+    "no": { "label": "Swap it back", "moves": { "residents": 9, "budget": -9, "echo": -10 } }
+  }
+]

@@ -1,0 +1,46 @@
+[
+  {
+    "id": "shed",
+    "regular": "pike",
+    "text": "Clive wants a shed. I’ve written ninety pages on why not. Please adopt all ninety.",
+    "title": "A shed for Clive",
+    "aside": "90 pages against.",
+    "without": ["shed"],
+    "weight": 2,
+    "yes": { "label": "Adopt the pages", "moves": { "residents": -10, "budget": -7, "echo": -5 } },
+    "no": { "label": "Let him shed", "moves": { "residents": 16, "budget": -6, "echo": -8, "ducks": -7 }, "sets": "shed", "followUp": { "motion": "shed-2", "inMonths": 1 } }
+  },
+  {
+    "id": "shed-2",
+    "regular": "clive",
+    "text": "The shed’s perfect, so I need somewhere else to put the lawnmower. A smaller shed.",
+    "title": "A shed for the shed",
+    "aside": "It’ll share a wall.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Shed the shed", "moves": { "residents": 9, "budget": -9, "echo": 7 }, "followUp": { "motion": "shed-3", "inMonths": 1 } },
+    "no": { "label": "One shed, Clive", "moves": { "residents": -7, "budget": 18, "echo": -14 }, "followUp": { "motion": "shed-3", "inMonths": 1 } }
+  },
+  {
+    "id": "shed-3",
+    "regular": "pike",
+    "text": "The shed now has a porch, a doorbell and a guest. I’ve written a hundred and eighty pages.",
+    "title": "The guest in the shed",
+    "aside": "He’s stayed before.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Evict the guest", "moves": { "budget": -9, "echo": 7 } },
+    "no": { "label": "Leave a review", "moves": { "residents": 6, "budget": 7, "echo": 10 }, "followUp": { "motion": "shed-4", "inMonths": 2 } }
+  },
+  {
+    "id": "shed-4",
+    "regular": "clive",
+    "text": "My shed’s the third-best place to stay in the county. I’d like a brown sign.",
+    "title": "A brown sign for the shed",
+    "aside": "Breakfast’s at five. Everyone’s up.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Sign the shed", "moves": { "residents": 10, "budget": -7, "echo": 14 } },
+    "no": { "label": "Stay humble, Clive", "moves": { "residents": -10, "budget": 16 } }
+  }
+]

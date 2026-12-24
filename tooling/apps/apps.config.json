@@ -182,6 +182,25 @@
         "initialJsKb": 400
       },
       "deployable": true
+    },
+    {
+      "slug": "any-other-business",
+      "packageName": "@ld/app-any-other-business",
+      "path": "apps/any-other-business/app",
+      "core": {
+        "packageName": "@ld/any-other-business-core",
+        "path": "apps/any-other-business/core"
+      },
+      "web": "pwa",
+      "lighthousePaths": [
+        "/",
+        "/endings",
+        "/settings"
+      ],
+      "budget": {
+        "initialJsKb": 190
+      },
+      "deployable": false
     }
   ]
 }

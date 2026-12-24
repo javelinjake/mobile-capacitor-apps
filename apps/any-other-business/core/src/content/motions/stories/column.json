@@ -1,0 +1,46 @@
+[
+  {
+    "id": "column",
+    "regular": "quentin",
+    "text": "The Echo would like a weekly column from the chair. Readers want the real you, or a recipe.",
+    "title": "A column in The Echo",
+    "aside": "The soup had too many carrots.",
+    "without": ["echo-column"],
+    "weight": 2,
+    "yes": { "label": "Give them me", "moves": { "residents": -8, "echo": 14, "ducks": -10 }, "sets": "echo-column", "followUp": { "motion": "letters", "inMonths": 1 } },
+    "no": { "label": "Give them soup", "moves": { "residents": 10, "echo": -10, "ducks": -20 }, "sets": "echo-column", "followUp": { "motion": "letters", "inMonths": 1 } }
+  },
+  {
+    "id": "letters",
+    "regular": "quentin",
+    "text": "Your column’s had forty letters. They’re all from Brenda. Shall we print the lot?",
+    "title": "Letters to the chair",
+    "aside": "“I saw this,” begins each one.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Print the lot", "moves": { "residents": -9, "budget": -6, "echo": 6 }, "followUp": { "motion": "obituary", "inMonths": 2 } },
+    "no": { "label": "Print the nice one", "moves": { "residents": 8, "echo": -6 }, "followUp": { "motion": "obituary", "inMonths": 2 } }
+  },
+  {
+    "id": "obituary",
+    "regular": "quentin",
+    "text": "We’ve printed that you’re dead. You seem fine. Correction, or would you like to keep it?",
+    "title": "A correction",
+    "aside": "It was a kind piece, on the whole.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Keep the obituary", "moves": { "budget": 8, "echo": -21 }, "followUp": { "motion": "award", "inMonths": 1 } },
+    "no": { "label": "I’m quite alive", "moves": { "residents": -7, "budget": -7, "echo": -9 }, "followUp": { "motion": "award", "inMonths": 1 } }
+  },
+  {
+    "id": "award",
+    "regular": "quentin",
+    "text": "We’re up for a prize for our reporting on you. Could you do something dreadful by Friday?",
+    "title": "Something dreadful by Friday",
+    "aside": "They came second, to a dog.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "I’ll have a think", "moves": { "budget": 10, "echo": 18, "ducks": -5 } },
+    "no": { "label": "I’ll be good", "moves": { "residents": 8, "echo": -17, "ducks": -19 } }
+  }
+]

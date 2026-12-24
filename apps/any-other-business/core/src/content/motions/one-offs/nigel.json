@@ -1,0 +1,122 @@
+[
+  {
+    "id": "nigel-lines",
+    "regular": "nigel",
+    "text": "The lines in the car park aren’t parallel. If you carried them on, they’d meet. In Wales.",
+    "title": "The car park lines",
+    "aside": "He’s written to Wales.",
+    "weight": 1,
+    "yes": { "label": "Repaint every line", "moves": { "residents": -7, "ducks": -16 } },
+    "no": { "label": "See you in Wales", "moves": { "residents": 21, "echo": 10, "ducks": -20 } }
+  },
+  {
+    "id": "nigel-space",
+    "regular": "nigel",
+    "text": "We’ve got twelve spaces and thirteen cars. I’ve had an idea. It’s a sad one, for somebody.",
+    "title": "The thirteenth car",
+    "aside": "It was a very small lottery.",
+    "weight": 1,
+    "yes": { "label": "Tow the thirteenth", "moves": { "budget": 19, "echo": 8 } },
+    "no": { "label": "Paint a smaller space", "moves": { "residents": 7, "echo": -20 } }
+  },
+  {
+    "id": "nigel-walkers",
+    "regular": "nigel",
+    "text": "I’d like everyone to have a parking permit. Including people who walk. Especially them.",
+    "title": "Permits for walking",
+    "aside": "He’d issued himself number one.",
+    "weight": 1,
+    "yes": { "label": "Permits for all", "moves": { "budget": 19, "echo": 9 } },
+    "no": { "label": "Let them walk", "moves": { "residents": 7, "budget": -7, "echo": -10 } }
+  },
+  {
+    "id": "nigel-bollard",
+    "regular": "nigel",
+    "text": "There’s a bollard that people keep hitting. It’s never moved. I’d like to give it a medal.",
+    "title": "A medal for the bollard",
+    "aside": "It received it standing.",
+    "weight": 1,
+    "yes": { "label": "Pin it on", "moves": { "residents": -8, "budget": -7 } },
+    "no": { "label": "Move the bollard", "moves": { "residents": 7, "budget": -17, "echo": -8 } }
+  },
+  {
+    "id": "nigel-cobble",
+    "regular": "nigel",
+    "text": "The lane’s got 4,112 cobbles. There were 4,113 on Friday. I’m trying to stay calm.",
+    "title": "A missing cobble",
+    "aside": "It was in Sandra’s bag.",
+    "weight": 1,
+    "yes": { "label": "Search the village", "moves": { "residents": -15, "budget": -5, "echo": 10 } },
+    "no": { "label": "Buy him a cobble", "moves": { "residents": 9, "budget": -8, "echo": -15 } }
+  },
+  {
+    "id": "nigel-meter",
+    "regular": "nigel",
+    "text": "I’d like a parking meter on the green. Nobody parks there. That’ll teach them.",
+    "title": "A parking meter",
+    "aside": "It’s made 20p. He put it in.",
+    "weight": 1,
+    "yes": { "label": "Plant the meter", "moves": { "residents": -10, "budget": 21, "ducks": -20 } },
+    "no": { "label": "Green means green", "moves": { "residents": 8, "budget": -10, "ducks": 10 } }
+  },
+  {
+    "id": "nigel-roundabout",
+    "regular": "nigel",
+    "text": "The county’s offered us a roundabout. We’ve only got the one road. I said yes before they finished.",
+    "title": "A roundabout",
+    "aside": "You come out where you went in.",
+    "weight": 1,
+    "yes": { "label": "Take the roundabout", "moves": { "residents": -8, "budget": 21, "echo": 15 } },
+    "no": { "label": "Straight on, Nigel", "moves": { "residents": 7, "budget": -16, "echo": -21 } }
+  },
+  {
+    "id": "nigel-breadcrumb",
+    "regular": "nigel",
+    "text": "People drop crumbs by the bench. I’m told pigeons like that. I’d like it stopped, except on Sundays.",
+    "title": "Crumbs by the bench",
+    "aside": "He declared an interest.",
+    "weight": 1,
+    "yes": { "label": "Sundays only", "moves": { "residents": -6, "echo": -17, "ducks": -7 } },
+    "no": { "label": "Crumbs for everyone", "moves": { "residents": 9, "echo": -8, "ducks": 19 } }
+  },
+  {
+    "id": "nigel-speed",
+    "regular": "nigel",
+    "text": "Somebody did 31 in Church Lane. I ran alongside to be sure.",
+    "title": "Speed in Church Lane",
+    "aside": "He’s still getting his breath back.",
+    "weight": 1,
+    "yes": { "label": "Put up a hump", "moves": { "residents": -15, "budget": -7, "echo": 7 } },
+    "no": { "label": "Buy him a stopwatch", "moves": { "residents": 6, "echo": -16 } }
+  },
+  {
+    "id": "nigel-double",
+    "regular": "nigel",
+    "text": "I dreamt the whole village was double yellow lines. I woke up very rested.",
+    "title": "Double yellow lines",
+    "aside": "He described the dream for some time.",
+    "weight": 1,
+    "yes": { "label": "Make it real", "moves": { "residents": -17, "budget": 19, "ducks": 8 } },
+    "no": { "label": "Sleep on it", "moves": { "residents": 10, "budget": -6, "ducks": 8 } }
+  },
+  {
+    "id": "nigel-level",
+    "regular": "nigel",
+    "text": "This table isn’t level. I put a marble on it at the start. I haven’t looked at anything else since.",
+    "title": "The table",
+    "aside": "The marble was found in the kitchen.",
+    "weight": 1,
+    "yes": { "label": "Fold a beer mat", "moves": { "residents": 8, "budget": 8, "echo": -10 } },
+    "no": { "label": "Order a new table", "moves": { "residents": -6, "budget": -21, "echo": 8 } }
+  },
+  {
+    "id": "nigel-trolley",
+    "regular": "nigel",
+    "text": "There’s a shopping trolley in the stream. The nearest shop’s nine miles. It’s parked beautifully.",
+    "title": "The trolley in the stream",
+    "aside": "He straightened it.",
+    "weight": 1,
+    "yes": { "label": "Fish it out", "moves": { "residents": 9, "ducks": -18 } },
+    "no": { "label": "Issue a permit", "moves": { "residents": -6, "ducks": 21 } }
+  }
+]

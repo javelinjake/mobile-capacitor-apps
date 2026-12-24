@@ -1,0 +1,48 @@
+[
+  {
+    "id": "kev-van",
+    "regular": "kev",
+    "text": "I’d like to park the van by the pond. The ducks are fine with it. I asked.",
+    "title": "A van by the pond",
+    "aside": "The ducks were consulted.",
+    "without": ["kev-van"],
+    "weight": 2,
+    "yes": { "label": "Chips at last", "moves": { "residents": 10, "budget": 14, "echo": -7, "ducks": 9 }, "sets": "kev-van", "followUp": { "motion": "inspector", "inMonths": 1 } },
+    "no": { "label": "Protect the view", "moves": { "residents": -10, "budget": -6, "ducks": -8 } }
+  },
+  {
+    "id": "lake-fish",
+    "regular": "kev",
+    "text": "Tourists keep asking for lake fish. We’ve got none. I’ve got frozen.",
+    "title": "Local fish",
+    "aside": "It came in a lorry.",
+    "needs": ["lake"],
+    "without": ["lake-fish"],
+    "weight": 2,
+    "yes": { "label": "Close enough", "moves": { "residents": 8, "budget": 14, "echo": 8, "ducks": -9 }, "sets": "lake-fish" },
+    "no": { "label": "That’s a lie, Kev", "moves": { "residents": -9, "budget": -8, "echo": -7, "ducks": 9 } }
+  },
+  {
+    "id": "inspector",
+    "regular": "kev",
+    "text": "There’s a food inspector coming. I’ve told her you do the washing-up.",
+    "title": "A visit from the inspector",
+    "aside": "The apron was a loan.",
+    "needs": ["kev-van"],
+    "without": ["kev-passed"],
+    "weight": 2,
+    "yes": { "label": "Find an apron", "moves": { "residents": 7, "budget": -9 }, "sets": "kev-passed", "followUp": { "motion": "kev-chair", "inMonths": 2 } },
+    "no": { "label": "Tell her the truth", "moves": { "budget": -5, "echo": 8 } }
+  },
+  {
+    "id": "kev-chair",
+    "regular": "kev",
+    "text": "People keep asking if I’d run for chair. I keep asking them to ask me.",
+    "title": "Kev for chair",
+    "aside": "He’d brought samples.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Go on, then", "moves": { "residents": 13, "echo": 6, "ducks": -7 }, "ends": "kev-chair" },
+    "no": { "label": "We’ve got a chair", "moves": { "residents": -6, "echo": -16, "ducks": -10 } }
+  }
+]

@@ -22,9 +22,12 @@ function RowText({ label, description, labelId, descriptionId }: { label: ReactN
   )
 }
 
+const LOOKS = { switch: 'toggle toggle-primary', tick: 'checkbox checkbox-primary checkbox-lg' } as const
+
 /**
  * A setting that is on or off: a native checkbox styled as a switch, inside its label, so a tap anywhere on the row
- * flips it and a screen reader says "switch, on".
+ * flips it and a screen reader says "switch, on". `look="tick"` draws a tick box instead, for settings made to look
+ * like a paper form. It still reads out as a switch.
  */
 export function SwitchRow({
   label,
@@ -32,12 +35,14 @@ export function SwitchRow({
   checked,
   onChange,
   disabled = false,
+  look = 'switch',
 }: {
   label: string
   description?: string
   checked: boolean
   onChange: (checked: boolean) => void
   disabled?: boolean
+  look?: keyof typeof LOOKS
 }) {
   const id = useId()
   const labelId = `${id}-label`
@@ -50,7 +55,7 @@ export function SwitchRow({
           id={id}
           type="checkbox"
           role="switch"
-          className="toggle toggle-primary shrink-0"
+          className={`shrink-0 ${LOOKS[look]}`}
           checked={checked}
           disabled={disabled}
           // Named by the label text alone; the description is read after it, not as part of the name.

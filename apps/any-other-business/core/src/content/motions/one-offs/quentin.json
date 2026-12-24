@@ -1,0 +1,132 @@
+[
+  {
+    "id": "quentin-ducks",
+    "regular": "quentin",
+    "text": "Off the record, is it true the council’s run by ducks?",
+    "title": "Who runs the council",
+    "aside": "It was minuted, so it was on the record.",
+    "weight": 1,
+    "yes": { "label": "Yes", "moves": { "residents": -8, "echo": 17, "ducks": 14 } },
+    "no": { "label": "No comment", "moves": { "residents": 7, "echo": 9, "ducks": -10 } }
+  },
+  {
+    "id": "quentin-slow",
+    "regular": "quentin",
+    "text": "It’s been a slow week. The front page is a picture of a wall. Could you fall over or something?",
+    "title": "A slow week",
+    "aside": "It was a good wall.",
+    "weight": 1,
+    "yes": { "label": "Fall over", "moves": { "residents": 7, "budget": -8, "echo": 18 } },
+    "no": { "label": "Nice wall", "moves": { "residents": -6, "budget": 9, "echo": -7 } }
+  },
+  {
+    "id": "quentin-photo",
+    "regular": "quentin",
+    "text": "We need a photo of you pointing at something. It doesn’t matter what. Could you look let down by it?",
+    "title": "A photograph",
+    "aside": "You pointed at the drains. They’d let you down.",
+    "weight": 1,
+    "yes": { "label": "Point at a drain", "moves": { "residents": -9, "ducks": 6 } },
+    "no": { "label": "Point at Quentin", "moves": { "residents": 9, "ducks": 9 } }
+  },
+  {
+    "id": "quentin-spelling",
+    "regular": "quentin",
+    "text": "We’ve spelt your name wrong for nine years. We’d rather not change it now. Could you?",
+    "title": "The spelling of your name",
+    "aside": "It’s on the door now.",
+    "weight": 1,
+    "yes": { "label": "Change my name", "moves": { "residents": -9, "budget": -9 } },
+    "no": { "label": "Change the paper", "moves": { "residents": 9, "budget": -8, "echo": -9 } }
+  },
+  {
+    "id": "quentin-ad",
+    "regular": "quentin",
+    "text": "The Echo would like the council to buy a full-page advert. Otherwise there’s a full page about the council.",
+    "title": "A full page",
+    "aside": "It was put very nicely.",
+    "weight": 1,
+    "yes": { "label": "Buy the page", "moves": { "budget": -14, "echo": -7 } },
+    "no": { "label": "Print it, then", "moves": { "residents": 7, "budget": 8, "echo": 15 } }
+  },
+  {
+    "id": "quentin-poll",
+    "regular": "quentin",
+    "text": "Our poll says 60 per cent of people haven’t heard of you. The rest asked if you were a pub.",
+    "title": "A poll",
+    "aside": "You’d get four stars for the garden.",
+    "weight": 1,
+    "yes": { "label": "Open a pub", "moves": { "residents": 6, "budget": -10, "echo": 20 } },
+    "no": { "label": "Ask fewer people", "moves": { "residents": -8, "budget": 19 } }
+  },
+  {
+    "id": "quentin-horoscope",
+    "regular": "quentin",
+    "text": "Our astrologer’s left. She didn’t see it coming. Could the council do the horoscopes?",
+    "title": "The horoscopes",
+    "aside": "Everyone’s having a quiet week. Pisces has bins.",
+    "weight": 1,
+    "yes": { "label": "Bins for Pisces", "moves": { "residents": 9, "echo": 10 } },
+    "no": { "label": "The stars say no", "moves": { "residents": -7, "echo": -18 } }
+  },
+  {
+    "id": "quentin-scoop",
+    "regular": "quentin",
+    "text": "I’ve got a source inside the council. I can’t name them. They’re in the room and they’ve just waved.",
+    "title": "The leak",
+    "aside": "It was Gerald. He waved with both.",
+    "weight": 1,
+    "yes": { "label": "Find the leak", "moves": { "residents": -10, "ducks": -19 } },
+    "no": { "label": "Wave back", "moves": { "residents": 10, "ducks": 17 } }
+  },
+  {
+    "id": "quentin-crossword",
+    "regular": "quentin",
+    "text": "Someone’s written to say the crossword’s too hard. They wrote it in the squares. It fitted.",
+    "title": "The crossword",
+    "aside": "Seven letters, “unhappy”. It was Clive.",
+    "weight": 1,
+    "yes": { "label": "Make it easier", "moves": { "residents": 8, "echo": -6 } },
+    "no": { "label": "What’s four down?", "moves": { "residents": -8, "budget": 20, "echo": -20 } }
+  },
+  {
+    "id": "quentin-correction",
+    "regular": "quentin",
+    "text": "We said the bring-and-buy raised £9. It was £90. We’d like to say sorry, but the space costs £200.",
+    "title": "A correction",
+    "aside": "It’s on page 30. There are 28 pages.",
+    "weight": 1,
+    "yes": { "label": "Pay for the space", "moves": { "residents": -7, "budget": -9, "echo": -7 } },
+    "no": { "label": "Raise another £9", "moves": { "residents": 7, "budget": 9 } }
+  },
+  {
+    "id": "quentin-drone",
+    "regular": "quentin",
+    "text": "We’ve bought a drone. It’s in the pond. There’s some lovely footage of the pond.",
+    "title": "The drone",
+    "aside": "The ducks have worked out the controls.",
+    "weight": 1,
+    "yes": { "label": "Fish it out", "moves": { "residents": 9, "budget": -14, "ducks": -10 } },
+    "no": { "label": "Finders, keepers", "moves": { "residents": -6, "echo": 9, "ducks": 20 } }
+  },
+  {
+    "id": "quentin-delivery",
+    "regular": "quentin",
+    "text": "Our paper boy’s 61 and he’d like to retire. Could the council push the papers through?",
+    "title": "The paper round",
+    "aside": "He’s saving up for a bike.",
+    "weight": 1,
+    "yes": { "label": "Do the round", "moves": { "residents": 6, "budget": -8, "echo": 9 } },
+    "no": { "label": "Pass one round", "moves": { "residents": -6, "budget": 8, "echo": -18 } }
+  },
+  {
+    "id": "quentin-anniversary",
+    "regular": "quentin",
+    "text": "The Echo’s two hundred years old. In all that time we’ve never been sued. Do you want to be first?",
+    "title": "Two hundred years of The Echo",
+    "aside": "The first issue was also about parking.",
+    "weight": 1,
+    "yes": { "label": "Bake them a cake", "moves": { "residents": 7, "budget": -19 } },
+    "no": { "label": "See you in court", "moves": { "residents": -8, "budget": -17, "echo": 13 } }
+  }
+]

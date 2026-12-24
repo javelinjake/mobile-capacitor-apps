@@ -1,0 +1,132 @@
+[
+  {
+    "id": "dot-rug",
+    "regular": "dot",
+    "text": "There’s a new rug in the chamber, dear. You’ll have noticed your shoes are by the door.",
+    "title": "A rug",
+    "aside": "They were polished when you got them back.",
+    "weight": 0.6,
+    "yes": { "label": "Lovely rug, Dot", "moves": { "residents": 8, "echo": -19 } },
+    "no": { "label": "I’d like my shoes", "moves": { "residents": -14, "echo": 10 } }
+  },
+  {
+    "id": "dot-jam",
+    "regular": "dot",
+    "text": "The jam’s gone up to four pounds. I’ve told everyone you did it. It’s for the best.",
+    "title": "The price of jam",
+    "aside": "They took it better from you.",
+    "weight": 0.6,
+    "yes": { "label": "I did it", "moves": { "residents": -10, "budget": 15 } },
+    "no": { "label": "Three pounds, Dot", "moves": { "residents": 9, "budget": -9, "echo": 10 } }
+  },
+  {
+    "id": "dot-date",
+    "regular": "dot",
+    "text": "I’ve moved the next meeting to Wednesday. It clashed with me.",
+    "title": "Moving the meeting",
+    "aside": "It’s always been Wednesday, apparently.",
+    "weight": 0.6,
+    "yes": { "label": "Wednesday’s lovely", "moves": { "residents": 7, "ducks": 14 } },
+    "no": { "label": "It’s on Tuesday", "moves": { "residents": -6, "budget": -8, "ducks": 7 } }
+  },
+  {
+    "id": "dot-raffle",
+    "regular": "dot",
+    "text": "You’ve won the raffle, dear. You didn’t enter. It’s a ham, and it’s a thank-you in advance.",
+    "title": "The raffle",
+    "aside": "She didn’t say what for.",
+    "weight": 0.6,
+    "yes": { "label": "What a lovely ham", "moves": { "residents": 9, "ducks": -9 } },
+    "no": { "label": "In advance of what?", "moves": { "residents": -21, "ducks": 8 } }
+  },
+  {
+    "id": "dot-scarecrow",
+    "regular": "dot",
+    "text": "The scarecrow contest’s on Saturday. Yours is finished. It’s got your coat on. You’ll be cold.",
+    "title": "The scarecrow contest",
+    "aside": "Yours came third. You weren’t there.",
+    "weight": 0.6,
+    "yes": { "label": "Give it my hat", "moves": { "residents": 6, "echo": 8 } },
+    "no": { "label": "Give me my coat", "moves": { "residents": -6, "echo": -13 } }
+  },
+  {
+    "id": "dot-tea",
+    "regular": "dot",
+    "text": "The urn’s on its last legs, dear. The WI’s been on its last legs since 1960, and we’ve managed.",
+    "title": "A new urn",
+    "aside": "It hissed when it was mentioned.",
+    "weight": 0.6,
+    "yes": { "label": "Buy a new urn", "moves": { "residents": 10, "budget": -18, "echo": -8 } },
+    "no": { "label": "Oil the old one", "moves": { "residents": -8, "budget": 21, "echo": 6 } }
+  },
+  {
+    "id": "dot-knitting",
+    "regular": "dot",
+    "text": "We’ve knitted a cover for the postbox. We got carried away. It’s a cover for the post office.",
+    "title": "The knitted post office",
+    "aside": "There’s a hole for parcels.",
+    "weight": 0.6,
+    "yes": { "label": "Button it up", "moves": { "residents": 6, "budget": -7, "echo": 18 } },
+    "no": { "label": "Unpick the door", "moves": { "residents": -6, "budget": 8, "echo": -17 } }
+  },
+  {
+    "id": "dot-flowers",
+    "regular": "dot",
+    "text": "The front step’s bare, dear. I’ve ordered six hundred marigolds. They’re behind you.",
+    "title": "Marigolds",
+    "aside": "Two members haven’t been seen since.",
+    "weight": 0.6,
+    "yes": { "label": "Plant the marigolds", "moves": { "residents": 9, "budget": -21, "ducks": 10 } },
+    "no": { "label": "Six would do", "moves": { "residents": -10, "budget": 10, "ducks": 5 } }
+  },
+  {
+    "id": "dot-chutney",
+    "regular": "dot",
+    "text": "There’s chutney from 1998 to use up. I’ve put it in the visitor packs. We’ll soon know.",
+    "title": "The 1998 chutney",
+    "aside": "It’s now against the law to post it.",
+    "weight": 0.6,
+    "yes": { "label": "Hand out the packs", "moves": { "residents": -7, "budget": 19, "ducks": -20 } },
+    "no": { "label": "Bury it deep", "moves": { "residents": 6, "budget": -7, "ducks": -9 } }
+  },
+  {
+    "id": "dot-choir",
+    "regular": "dot",
+    "text": "The choir needs a tenor, and you hum. I’ve heard you on the stairs. It’s Thursdays, dear.",
+    "title": "A tenor",
+    "aside": "You’re in the second row now.",
+    "weight": 0.6,
+    "yes": { "label": "Hum on Thursdays", "moves": { "residents": 7, "ducks": -9 } },
+    "no": { "label": "I’ll use the lift", "moves": { "residents": -10, "echo": -9, "ducks": 15 } }
+  },
+  {
+    "id": "dot-bunting",
+    "regular": "dot",
+    "text": "The bunting’s up. It’ll stay up. I don’t need a reason, but I’ve written some down.",
+    "title": "Bunting",
+    "aside": "Nobody asked to see the reasons.",
+    "weight": 0.6,
+    "yes": { "label": "Leave it up", "moves": { "residents": 6, "echo": -10 } },
+    "no": { "label": "What’s it for?", "moves": { "residents": -6, "echo": 7 } }
+  },
+  {
+    "id": "dot-speech",
+    "regular": "dot",
+    "text": "I’ve written your speech for Saturday, dear. You’re very funny in it, and then you’re sorry.",
+    "title": "Your speech",
+    "aside": "You were. Then you were.",
+    "weight": 0.6,
+    "yes": { "label": "Read it out", "moves": { "residents": 9, "echo": 6, "ducks": 5 } },
+    "no": { "label": "I’ll write my own", "moves": { "residents": -10, "ducks": 9 } }
+  },
+  {
+    "id": "dot-recipe",
+    "regular": "dot",
+    "text": "Someone’s used my recipe and said it was theirs. I’m not angry. I’d just like the hall for an hour.",
+    "title": "Dot’s recipe",
+    "aside": "It was over in ten minutes.",
+    "weight": 0.6,
+    "yes": { "label": "Lend her the hall", "moves": { "residents": -8, "budget": 6, "echo": 10 } },
+    "no": { "label": "Lock the hall", "moves": { "residents": -7, "budget": -7, "echo": -10 } }
+  }
+]

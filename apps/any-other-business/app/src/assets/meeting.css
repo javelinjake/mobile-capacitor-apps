@@ -1,0 +1,109 @@
+/*
+ * What moves on the council table: the card, the stamp and the meters. A vote takes about two thirds of a second. The
+ * card goes at once (180 ms), the stamp lands with it, the meters slide (300 ms), and the next card is up by 350 ms.
+ *
+ * With `reduce-effects` on <html> (Less movement, or the phone's own setting) nothing tilts, flies or thuds: a card
+ * that has been voted on fades where it is.
+ */
+
+.motion-card {
+  transform: translateX(calc(var(--drag, 0) * 1px)) rotate(calc(var(--drag, 0) / 14 * 1deg));
+  transition: transform 220ms cubic-bezier(0.2, 1.4, 0.5, 1);
+  touch-action: pan-y;
+}
+
+.motion-card[data-held] {
+  transition: none;
+}
+
+.motion-card[data-gone] {
+  pointer-events: none;
+  transition: transform 180ms ease-in 60ms, opacity 120ms ease-in 200ms;
+  opacity: 0;
+}
+
+.motion-card[data-gone="yes"] {
+  transform: translateX(130%) rotate(24deg);
+}
+
+.motion-card[data-gone="no"] {
+  transform: translateX(-130%) rotate(-24deg);
+}
+
+/* The next card was lying behind at an angle. It straightens up as the last one leaves. */
+.motion-card[data-arriving] {
+  animation: card-arrives 200ms ease-out 150ms backwards;
+}
+
+@keyframes card-arrives {
+  from {
+    transform: rotate(-3deg) scale(0.98);
+    opacity: 0.5;
+  }
+}
+
+/* Fades in as the card is dragged, solid once letting go would count. */
+.vote-stamp {
+  opacity: var(--stamp, 0);
+}
+
+.motion-card[data-gone] .vote-stamp {
+  opacity: 1;
+  animation: stamp-lands 140ms ease-out;
+}
+
+@keyframes stamp-lands {
+  from {
+    transform: rotate(-7deg) scale(1.5);
+    opacity: 0;
+  }
+}
+
+.meter-marker {
+  left: calc(0.5rem + (100% - 1rem) * var(--level));
+  transition: left 300ms ease-out;
+}
+
+/* On the welcome, a hand shows how it's done, twice, then leaves it to them. */
+.welcome-hand {
+  animation: hand-drags 1.8s ease-in-out 700ms 2 both;
+}
+
+@keyframes hand-drags {
+  0%,
+  10% {
+    transform: translateX(0);
+  }
+  45%,
+  60% {
+    transform: translateX(5.5rem);
+  }
+  100% {
+    transform: translateX(0);
+  }
+}
+
+/* The paper lands on the doormat. */
+.echo-lands {
+  animation: echo-lands 260ms cubic-bezier(0.2, 1.3, 0.5, 1) both;
+}
+
+@keyframes echo-lands {
+  from {
+    transform: translateY(-2.5rem) rotate(-4deg);
+    opacity: 0;
+  }
+}
+
+.reduce-effects .motion-card {
+  transform: translateX(calc(var(--drag, 0) * 1px));
+}
+
+.reduce-effects .motion-card[data-gone] {
+  transform: translateX(calc(var(--drag, 0) * 1px));
+  transition: opacity 180ms linear;
+}
+
+.reduce-effects :is(.motion-card[data-arriving], .motion-card[data-gone] .vote-stamp, .welcome-hand, .echo-lands) {
+  animation: none;
+}

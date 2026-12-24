@@ -1,0 +1,45 @@
+[
+  {
+    "id": "olive-visit",
+    "regular": "olive",
+    "text": "My class would like to come and see what the council actually does.",
+    "title": "A school visit",
+    "aside": "They asked where the rest was.",
+    "weight": 2,
+    "yes": { "label": "Show them round", "moves": { "residents": 16, "budget": -7, "echo": -9 }, "followUp": { "motion": "olive-question", "inMonths": 1 } },
+    "no": { "label": "Good question", "moves": { "residents": -10, "echo": -5 } }
+  },
+  {
+    "id": "olive-question",
+    "regular": "olive",
+    "text": "Why’s your chair nicer than everyone else’s chair? Mine at school’s got gum on it.",
+    "title": "Whose chair is nicest",
+    "aside": "She’d tried them all.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Swap chairs", "moves": { "residents": 10, "echo": 20 }, "followUp": { "motion": "olive-report", "inMonths": 1 } },
+    "no": { "label": "I’m the chair", "moves": { "residents": -10, "budget": 20, "echo": 6 } }
+  },
+  {
+    "id": "olive-report",
+    "regular": "olive",
+    "text": "I’ve written a report about the council. It’s four pages, and two of them are you.",
+    "title": "Olive’s report",
+    "aside": "There were graphs.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Read it out", "moves": { "residents": 13, "echo": 8 }, "sets": "olive-report", "followUp": { "motion": "olive-meeting", "inMonths": 2 } },
+    "no": { "label": "File it", "moves": { "residents": -9, "echo": -8 } }
+  },
+  {
+    "id": "olive-meeting",
+    "regular": "olive",
+    "text": "I’m having my own meeting on Tuesday. There’s an agenda and squash. Can I borrow your gavel?",
+    "title": "A different meeting",
+    "aside": "Hers has a waiting list.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Lend her the gavel", "moves": { "residents": 8, "ducks": 13 } },
+    "no": { "label": "It’s my gavel", "moves": { "echo": -10, "ducks": 20 } }
+  }
+]

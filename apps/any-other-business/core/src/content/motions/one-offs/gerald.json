@@ -1,0 +1,112 @@
+[
+  {
+    "id": "gerald-dive",
+    "regular": "gerald",
+    "text": "The new sign says “No diving”. We don’t know another way to eat.",
+    "title": "The “No diving” sign",
+    "aside": "He demonstrated, in the jug.",
+    "weight": 1,
+    "yes": { "label": "Take it down", "moves": { "residents": -7, "ducks": 8 } },
+    "no": { "label": "Dive at the back", "moves": { "residents": 6, "ducks": -19 } }
+  },
+  {
+    "id": "gerald-bread-white",
+    "regular": "gerald",
+    "text": "We’ve been getting brown bread. Nobody asked us. We’re not on a health kick.",
+    "title": "Brown bread",
+    "aside": "They’d like to speak to the baker.",
+    "weight": 1,
+    "yes": { "label": "White bread for ducks", "moves": { "residents": -10, "budget": -10, "ducks": 19 } },
+    "no": { "label": "Brown’s good for you", "moves": { "residents": 8, "budget": 20, "ducks": -8 } }
+  },
+  {
+    "id": "gerald-crossing",
+    "regular": "gerald",
+    "text": "We cross the road in a line. It takes eleven minutes. We’d like that respected, with a sign.",
+    "title": "A duck crossing",
+    "aside": "The tail of the line is still arriving.",
+    "weight": 1,
+    "yes": { "label": "Give them a sign", "moves": { "residents": -9, "ducks": 14 } },
+    "no": { "label": "Walk faster", "moves": { "residents": 6, "echo": -8, "ducks": -21 } }
+  },
+  {
+    "id": "gerald-pond-heat",
+    "regular": "gerald",
+    "text": "The pond’s cold in the mornings. We’d take it at twenty-eight degrees.",
+    "title": "Heating the pond",
+    "aside": "They’d settle for bubbles.",
+    "weight": 1,
+    "yes": { "label": "Heat the pond", "moves": { "residents": -7, "budget": -13, "ducks": 19 } },
+    "no": { "label": "It’s a pond", "moves": { "residents": 7, "budget": 18, "ducks": -21 } }
+  },
+  {
+    "id": "gerald-swan",
+    "regular": "gerald",
+    "text": "A swan’s moved in. We’ve no complaints. We’d just like everyone to know what it’s really like.",
+    "title": "The swan",
+    "aside": "It wasn’t invited to reply.",
+    "weight": 1,
+    "yes": { "label": "Move the swan on", "moves": { "residents": -15, "echo": -7, "ducks": 21 } },
+    "no": { "label": "Hear the swan out", "moves": { "residents": 6, "ducks": -18 } }
+  },
+  {
+    "id": "gerald-allotment",
+    "regular": "gerald",
+    "text": "Plot nine keeps growing prize leeks. We’ve been eating them. Can plot nine grow more?",
+    "title": "Plot nine’s leeks",
+    "aside": "Plot nine left in tears.",
+    "weight": 1,
+    "yes": { "label": "Grow more leeks", "moves": { "residents": -10, "budget": -6, "ducks": 20 } },
+    "no": { "label": "Hands off plot nine", "moves": { "residents": 9, "budget": 21, "ducks": -18 } }
+  },
+  {
+    "id": "gerald-uniform",
+    "regular": "gerald",
+    "text": "The committee needs a uniform. We’ve got the feathers. We’re thinking of a small hat.",
+    "title": "Hats for the committee",
+    "aside": "They’d already been measured.",
+    "weight": 1,
+    "yes": { "label": "Forty small hats", "moves": { "residents": -9, "budget": -21, "ducks": 16 } },
+    "no": { "label": "Feathers will do", "moves": { "residents": -10, "budget": 10, "ducks": -7 } }
+  },
+  {
+    "id": "gerald-quack",
+    "regular": "gerald",
+    "text": "The minutes say I “quacked”. I made a point of information.",
+    "title": "A point of information",
+    "aside": "It was, on reflection, a good point.",
+    "weight": 1,
+    "yes": { "label": "Correct the minutes", "moves": { "residents": -9, "echo": -7, "ducks": 21 } },
+    "no": { "label": "It was a quack", "moves": { "residents": 7, "echo": 7, "ducks": -19 } }
+  },
+  {
+    "id": "gerald-frisbee",
+    "regular": "gerald",
+    "text": "Someone threw a frisbee in the pond. We’ve kept it. We’d like another one, for balance.",
+    "title": "The frisbee",
+    "aside": "It’s in a glass case.",
+    "weight": 1,
+    "yes": { "label": "Throw them another", "moves": { "residents": 8, "echo": -21, "ducks": 18 } },
+    "no": { "label": "Give it back, Gerald", "moves": { "residents": -6, "echo": -17, "ducks": -21 } }
+  },
+  {
+    "id": "gerald-geese",
+    "regular": "gerald",
+    "text": "We’d like it on record that geese aren’t large ducks. Brenda keeps coming to our socials.",
+    "title": "Geese and ducks",
+    "aside": "Brenda has asked for her deposit back.",
+    "weight": 1,
+    "yes": { "label": "Put it on record", "moves": { "residents": -8, "echo": 10, "ducks": 10 } },
+    "no": { "label": "All waterfowl are one", "moves": { "residents": 10, "echo": -20, "ducks": -19 } }
+  },
+  {
+    "id": "gerald-seat",
+    "regular": "gerald",
+    "text": "I’ve sat on this committee since the egg. I’d like a higher chair. I can only see knees.",
+    "title": "A higher chair",
+    "aside": "He described the knees.",
+    "weight": 1,
+    "yes": { "label": "Raise the chair", "moves": { "budget": -7, "echo": -15, "ducks": 6 } },
+    "no": { "label": "Nice view, is it?", "moves": { "residents": -7, "budget": 10, "ducks": -8 } }
+  }
+]

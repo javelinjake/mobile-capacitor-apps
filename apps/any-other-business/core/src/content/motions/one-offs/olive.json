@@ -1,0 +1,152 @@
+[
+  {
+    "id": "olive-why",
+    "regular": "olive",
+    "text": "Why do you say “any other business” at the end? Isn’t it all other business?",
+    "title": "Any other business",
+    "aside": "Mr Rook had to go and stand outside.",
+    "weight": 1,
+    "yes": { "label": "Change the name", "moves": { "residents": 7, "echo": -9 } },
+    "no": { "label": "Because we do", "moves": { "residents": -10, "echo": -14 } }
+  },
+  {
+    "id": "olive-pencils",
+    "regular": "olive",
+    "text": "Our class has nine pencils and thirty people. We’ve made a rota. Could we have some more?",
+    "title": "Pencils",
+    "aside": "They sharpen on Fridays.",
+    "weight": 1,
+    "yes": { "label": "Pencils for all", "moves": { "residents": 20, "budget": -8, "echo": -15 } },
+    "no": { "label": "Use the short ones", "moves": { "residents": -16, "budget": 15, "echo": -7 } }
+  },
+  {
+    "id": "olive-cold",
+    "regular": "olive",
+    "text": "It’s so cold in our classroom that the hamster’s got a scarf. Can we have a heater?",
+    "title": "The hamster’s scarf",
+    "aside": "The hamster has asked for gloves.",
+    "weight": 1,
+    "yes": { "label": "Heat the school", "moves": { "residents": 7, "budget": -21, "echo": 19 } },
+    "no": { "label": "Knit another scarf", "moves": { "residents": -9, "budget": 20, "echo": 6 } }
+  },
+  {
+    "id": "olive-duck-survey",
+    "regular": "olive",
+    "text": "We did a survey. Nine out of ten ducks said “quack”. The other one didn’t want to talk about it.",
+    "title": "The duck survey",
+    "aside": "Someone’s checking on the tenth one.",
+    "weight": 1,
+    "yes": { "label": "Publish the survey", "moves": { "residents": 8, "echo": 15 } },
+    "no": { "label": "Ask them again", "moves": { "residents": -10, "budget": -10, "ducks": -20 } }
+  },
+  {
+    "id": "olive-crossing",
+    "regular": "olive",
+    "text": "The lollipop lady’s retired. We’ve been crossing in a big coat. Can we have a new one?",
+    "title": "The school crossing",
+    "aside": "It’s a very big coat. Six fit.",
+    "weight": 1,
+    "yes": { "label": "Hire someone tall", "moves": { "residents": 8, "echo": -13 } },
+    "no": { "label": "Buy a bigger coat", "moves": { "residents": -9, "echo": 8 } }
+  },
+  {
+    "id": "olive-vote",
+    "regular": "olive",
+    "text": "Why can’t children vote? We’ve got to live here longer than you.",
+    "title": "Votes for children",
+    "aside": "Nobody had an answer. One of us coughed.",
+    "weight": 1,
+    "yes": { "label": "Good point, vote", "moves": { "residents": -6, "budget": 15, "echo": 21 } },
+    "no": { "label": "When you’re taller", "moves": { "residents": -15, "echo": -16 } }
+  },
+  {
+    "id": "olive-litter",
+    "regular": "olive",
+    "text": "We picked up all the litter. It took three days. It’s in your garden, because it’s yours.",
+    "title": "The litter",
+    "aside": "It had been sorted by councillor.",
+    "weight": 1,
+    "yes": { "label": "Say thank you", "moves": { "residents": 9, "ducks": 8 } },
+    "no": { "label": "Put it back", "moves": { "residents": -7, "echo": 8, "ducks": -17 } }
+  },
+  {
+    "id": "olive-swing",
+    "regular": "olive",
+    "text": "There are two swings and forty of us. The rota goes to 2031. Can we have another swing?",
+    "title": "A third swing",
+    "aside": "Somebody’s turn is on their eighteenth birthday.",
+    "weight": 1,
+    "yes": { "label": "Three swings", "moves": { "residents": 10, "budget": -21, "ducks": -21 } },
+    "no": { "label": "See you in 2031", "moves": { "residents": -8, "budget": 6, "echo": 18 } }
+  },
+  {
+    "id": "olive-book",
+    "regular": "olive",
+    "text": "The library’s only got the last page of our favourite book. Everyone knows how it ends. Nobody knows why.",
+    "title": "The missing pages",
+    "aside": "It was the butler. No idea what he did.",
+    "weight": 1,
+    "yes": { "label": "Buy the whole book", "moves": { "residents": 7, "echo": -6 } },
+    "no": { "label": "Make up the start", "moves": { "budget": 19, "echo": -6 } }
+  },
+  {
+    "id": "olive-lunch",
+    "regular": "olive",
+    "text": "On Tuesdays lunch is beige. Nobody knows what it is. We’ve started giving it to the bin, and the bin’s ill.",
+    "title": "Beige Tuesday",
+    "aside": "The bin’s home and resting.",
+    "weight": 1,
+    "yes": { "label": "Ask the cook", "moves": { "residents": 7, "budget": -19, "echo": 8 } },
+    "no": { "label": "Try some yourself", "moves": { "residents": -6, "echo": 5 } }
+  },
+  {
+    "id": "olive-clock",
+    "regular": "olive",
+    "text": "Our school clock’s an hour slow, so we get out an hour late. We’ve asked Mum. We’ve asked physics.",
+    "title": "The school clock",
+    "aside": "It’s right once we stop looking.",
+    "weight": 1,
+    "yes": { "label": "Mend the clock", "moves": { "residents": 7, "echo": -10 } },
+    "no": { "label": "Move the lunch", "moves": { "residents": -6, "budget": 20, "echo": -6 } }
+  },
+  {
+    "id": "olive-slowly",
+    "regular": "olive",
+    "text": "Do you know what you’re doing, or do you just say it slowly?",
+    "title": "How the council works",
+    "aside": "It was minuted slowly.",
+    "weight": 1,
+    "yes": { "label": "Just say it slowly", "moves": { "residents": 8, "echo": 10, "ducks": 19 } },
+    "no": { "label": "Next question", "moves": { "residents": -9, "echo": 5 } }
+  },
+  {
+    "id": "olive-football",
+    "regular": "olive",
+    "text": "Our football went over the manor wall. Then the next six did. Mr Featherstone’s made them into a display.",
+    "title": "Seven footballs",
+    "aside": "He calls it “Spheres”.",
+    "weight": 1,
+    "yes": { "label": "Send Mr Rook over", "moves": { "residents": 6, "ducks": -21 } },
+    "no": { "label": "Learn chess", "moves": { "residents": -9, "budget": 10, "ducks": -20 } }
+  },
+  {
+    "id": "olive-tree-club",
+    "regular": "olive",
+    "text": "We want to start a club for things that aren’t clubs. There’d be no meetings. You can be president.",
+    "title": "A club",
+    "aside": "It’s got the best attendance in the village.",
+    "weight": 1,
+    "yes": { "label": "Accept the honour", "moves": { "residents": 6, "echo": 10 } },
+    "no": { "label": "Hold a meeting", "moves": { "residents": -8, "budget": 9 } }
+  },
+  {
+    "id": "olive-nap",
+    "regular": "olive",
+    "text": "In Reception you get a nap and a biscuit. Then they stop. Who decided that?",
+    "title": "Naps",
+    "aside": "The council was asleep for the vote.",
+    "weight": 1,
+    "yes": { "label": "Naps for everyone", "moves": { "residents": 15, "echo": 10 } },
+    "no": { "label": "Biscuits only", "moves": { "residents": 5, "budget": -14, "echo": -13 } }
+  }
+]

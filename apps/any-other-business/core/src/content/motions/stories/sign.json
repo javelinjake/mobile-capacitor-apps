@@ -1,0 +1,46 @@
+[
+  {
+    "id": "shiny-sign",
+    "regular": "sandra",
+    "text": "There’s £212 left over, and I’ve seen a very shiny sign.",
+    "title": "A very shiny sign",
+    "aside": "She’d brought it with her.",
+    "without": ["shiny-sign"],
+    "weight": 2,
+    "yes": { "label": "Buy the sign", "moves": { "residents": 8, "budget": -12, "echo": 6 }, "sets": "shiny-sign", "followUp": { "motion": "sign-glare", "inMonths": 1 } },
+    "no": { "label": "Save it", "moves": { "residents": -8, "budget": 16, "echo": -9 } }
+  },
+  {
+    "id": "sign-glare",
+    "regular": "nigel",
+    "text": "The new sign throws the sun straight at the junction. Everyone’s driving at four miles an hour.",
+    "title": "Glare from the sign",
+    "aside": "He’d never been happier.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Paper over it", "moves": { "residents": -8, "echo": -10 }, "followUp": { "motion": "sign-gold", "inMonths": 1 } },
+    "no": { "label": "Four’s a good speed", "moves": { "residents": -6, "ducks": 21 }, "followUp": { "motion": "sign-gold", "inMonths": 1 } }
+  },
+  {
+    "id": "sign-gold",
+    "regular": "sandra",
+    "text": "The sign’s gone a bit dull. Have you ever thought about gold? I have, on and off, since birth.",
+    "title": "A gold sign",
+    "aside": "Off was a Tuesday.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Go for gold", "moves": { "residents": 6, "budget": -16, "echo": 10 }, "followUp": { "motion": "sign-typo", "inMonths": 1 } },
+    "no": { "label": "Buy some polish", "moves": { "residents": -8, "budget": -6 } }
+  },
+  {
+    "id": "sign-typo",
+    "regular": "anand",
+    "text": "The gold sign says “Grate Dabbling”. Changing the village would be cheaper.",
+    "title": "The spelling of the village",
+    "aside": "It was Grate once, in 1974.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "We’re Grate now", "moves": { "budget": 16, "echo": 15 }, "sets": "grate" },
+    "no": { "label": "Fix the sign", "moves": { "residents": 6, "budget": -8, "echo": -7 } }
+  }
+]

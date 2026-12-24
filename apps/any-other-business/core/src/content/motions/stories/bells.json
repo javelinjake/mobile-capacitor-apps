@@ -1,0 +1,34 @@
+[
+  {
+    "id": "bells",
+    "regular": "clive",
+    "text": "The church bells wake me at seven. I’d been up two hours by then, shouting. Silence them.",
+    "title": "The seven o’clock bells",
+    "aside": "He shouted his reasons.",
+    "weight": 2,
+    "yes": { "label": "Silence the bells", "moves": { "residents": -14, "budget": -6, "ducks": 7 }, "sets": "silent-bells", "followUp": { "motion": "quiet-hours", "inMonths": 1 } },
+    "no": { "label": "Ring them louder", "moves": { "residents": 18, "echo": -8, "ducks": -9 }, "sets": "loud-bells", "followUp": { "motion": "quiet-hours", "inMonths": 1 } }
+  },
+  {
+    "id": "quiet-hours",
+    "regular": "clive",
+    "text": "I propose silence before nine o’clock. Except from five until nine, when I’m on.",
+    "title": "Silence before nine",
+    "aside": "He’d brought a poster of himself.",
+    "without": ["quiet-hours"],
+    "weight": 1,
+    "yes": { "label": "Quiet, except Clive", "moves": { "budget": 16, "ducks": -21 }, "sets": "quiet-hours", "followUp": { "motion": "noise-meter", "inMonths": 2 } },
+    "no": { "label": "Quiet, Clive", "moves": { "budget": -9, "ducks": -20 }, "followUp": { "motion": "noise-meter", "inMonths": 2 } }
+  },
+  {
+    "id": "noise-meter",
+    "regular": "clive",
+    "text": "I’ve bought a machine to find the noisiest thing in the village. It says it’s me. It’s faulty.",
+    "title": "A noise machine",
+    "aside": "It was tested during the vote.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Buy a better one", "moves": { "residents": -7, "budget": -5 } },
+    "no": { "label": "Trust the machine", "moves": { "residents": 8, "budget": -13 } }
+  }
+]

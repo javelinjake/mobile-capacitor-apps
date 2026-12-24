@@ -1,0 +1,56 @@
+[
+  {
+    "id": "roof",
+    "regular": "dove",
+    "text": "The church roof needs £14,000. The Lord will provide. He suggested I ask you.",
+    "title": "A new church roof",
+    "aside": "He was very sure about it.",
+    "weight": 2,
+    "yes": { "label": "Pay up", "moves": { "residents": 12, "budget": -19, "echo": -7, "ducks": -6 }, "sets": "church-roof", "followUp": { "motion": "walls", "inMonths": 2 } },
+    "no": { "label": "Hand out buckets", "moves": { "residents": -14, "budget": -6, "ducks": 8 }, "sets": "buckets", "followUp": { "motion": "raffle", "inMonths": 1 } }
+  },
+  {
+    "id": "walls",
+    "regular": "dove",
+    "text": "The new roof’s too heavy for the old walls. He moves in expensive ways.",
+    "title": "New church walls",
+    "aside": "The organ has been moved, twice.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Buy new walls", "moves": { "residents": 13, "budget": -17 }, "followUp": { "motion": "spire", "inMonths": 2 } },
+    "no": { "label": "Prop them up", "moves": { "residents": -7, "budget": -6 } }
+  },
+  {
+    "id": "spire",
+    "regular": "dove",
+    "text": "With the new walls, the spire looks shy. £20,000 would bring it out of itself.",
+    "title": "A taller spire",
+    "aside": "He’d done a drawing. It didn’t fit.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Bring it out", "moves": { "residents": 7, "budget": -16, "echo": 10 }, "ends": "cathedral" },
+    "no": { "label": "Shy is fine", "moves": { "residents": -8, "echo": -18 } }
+  },
+  {
+    "id": "raffle",
+    "regular": "dove",
+    "text": "The buckets are full. I’d like to raffle them for a new roof. First prize is a bucket.",
+    "title": "A raffle for the roof",
+    "aside": "Second prize was two buckets.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Buy five tickets", "moves": { "residents": 7, "echo": 10 }, "followUp": { "motion": "big-roof", "inMonths": 2 } },
+    "no": { "label": "Pray for sun", "moves": { "residents": -6, "budget": 21, "echo": -7 } }
+  },
+  {
+    "id": "big-roof",
+    "regular": "dove",
+    "text": "A much bigger church has sent us its old roof. It covers us, the graveyard and a bus stop.",
+    "title": "A roof, donated",
+    "aside": "It arrived on nine lorries.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Put it on", "moves": { "residents": -6, "budget": 17, "echo": 10 }, "sets": "big-roof" },
+    "no": { "label": "Send it back", "moves": { "residents": 7, "budget": -17, "echo": -7 } }
+  }
+]

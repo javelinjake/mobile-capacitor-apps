@@ -1,0 +1,45 @@
+[
+  {
+    "id": "capsule",
+    "regular": "anand",
+    "text": "We buried a time capsule in 1974. We buried the map as well. It’s in the capsule.",
+    "title": "The time capsule",
+    "aside": "He remembers it as “somewhere”.",
+    "weight": 2,
+    "yes": { "label": "Dig everywhere", "moves": { "residents": -14, "budget": -8, "echo": 16 }, "followUp": { "motion": "capsule-found", "inMonths": 1 } },
+    "no": { "label": "Leave it down there", "moves": { "residents": 7, "budget": 17, "echo": -10 }, "followUp": { "motion": "capsule-new", "inMonths": 2 } }
+  },
+  {
+    "id": "capsule-found",
+    "regular": "anand",
+    "text": "We’ve found it! It holds a pound note, a biscuit and a motion about a kerb.",
+    "title": "What was in the capsule",
+    "aside": "Nigel asked to be alone.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Pass the motion", "moves": { "residents": -7, "echo": -20 }, "followUp": { "motion": "capsule-note", "inMonths": 1 } },
+    "no": { "label": "Eat the biscuit", "moves": { "residents": 9, "echo": 8 }, "followUp": { "motion": "capsule-note", "inMonths": 1 } }
+  },
+  {
+    "id": "capsule-note",
+    "regular": "rook",
+    "text": "There’s also a note from the 1974 chair, to you. It says, “Don’t let them rename the pond.”",
+    "title": "A note from 1974",
+    "aside": "The ducks asked to see it.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Frame the note", "moves": { "residents": 6, "budget": -6, "ducks": -19 }, "followUp": { "motion": "capsule-new", "inMonths": 2 } },
+    "no": { "label": "Lose the note", "moves": { "residents": -7, "ducks": 17 }, "followUp": { "motion": "capsule-new", "inMonths": 2 } }
+  },
+  {
+    "id": "capsule-new",
+    "regular": "sandra",
+    "text": "We need things for a new time capsule. I’d like it minuted that I offered to choose.",
+    "title": "A new time capsule",
+    "aside": "It rattled when she left.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Let her choose", "moves": { "residents": -8, "budget": -21 } },
+    "no": { "label": "Bury the agenda", "moves": { "residents": 7, "budget": 17, "echo": -9 } }
+  }
+]

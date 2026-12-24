@@ -174,6 +174,7 @@ export function MobileSectionMore() {
         <SettingsGroup label="Game" footer="Sounds play only while the app is open.">
           <SwitchRow label="Sounds" description="Whistles and the crowd." checked={sounds} onChange={setSounds} />
           <SwitchRow label="Vibration" description="In an app, createHapticsPreference (@ld/native) keeps this switch." checked={vibration} onChange={setVibration} />
+          <SwitchRow look="tick" label="Sounds, as a tick box" description={'look="tick", for settings made to look like a paper form.'} checked={sounds} onChange={setSounds} />
           <SettingsRow label="Language" value="English" onClick={() => toast.push('Language')} />
           <SettingsRow label="Delete account" destructive onClick={() => toast.push('Delete')} />
         </SettingsGroup>

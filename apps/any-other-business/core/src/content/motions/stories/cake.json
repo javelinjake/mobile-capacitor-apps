@@ -1,0 +1,35 @@
+[
+  {
+    "id": "cake-table",
+    "regular": "dot",
+    "text": "The cake stall needs a second table. This isn’t a motion, dear. I’m letting you know.",
+    "title": "A second cake table",
+    "aside": "She’d already moved it.",
+    "without": ["cake-tables"],
+    "weight": 1,
+    "yes": { "label": "Yes, Dot", "moves": { "residents": 14, "budget": -9, "echo": -8 }, "sets": "cake-tables", "followUp": { "motion": "cake-road", "inMonths": 1 } },
+    "no": { "label": "No, Dot", "moves": { "residents": -19, "echo": 9 } }
+  },
+  {
+    "id": "cake-road",
+    "regular": "dot",
+    "text": "The stall’s across the road now. Cars can go round, dear, or they can have a slice.",
+    "title": "The cake stall and the road",
+    "aside": "Eleven cars had a slice.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Close the road", "moves": { "residents": 19, "budget": 21, "echo": 6 }, "followUp": { "motion": "cake-border", "inMonths": 2 } },
+    "no": { "label": "Move the sponge", "moves": { "budget": -9, "echo": -17 } }
+  },
+  {
+    "id": "cake-border",
+    "regular": "dot",
+    "text": "The stall’s reached Little Dabbling. They asked if it’s an invasion. I said it’s a sponge.",
+    "title": "The eastern end of the stall",
+    "aside": "They surrendered to the lemon one.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Advance the sponge", "moves": { "residents": 14, "budget": 17, "echo": 6 }, "sets": "sponge-land" },
+    "no": { "label": "Fall back", "moves": { "residents": -7, "echo": -21 } }
+  }
+]
