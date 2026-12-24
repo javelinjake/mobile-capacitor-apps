@@ -94,7 +94,7 @@ jobs:
       # Not setup-java's `cache: gradle`: the key must be read after the sync, which writes the installed plugin versions
       # into capacitor.settings.gradle (the committed copy can lag behind the lockfile), and once node_modules exists
       # that option searches all of it for wrapper files and does not finish.
-      # Only the downloads (200 to 430 MB an app), not all of ~/.gradle/caches, to stay inside the repository's 10 GB.
+      # Only the downloads (210 to 450 MB an app), not all of ~/.gradle/caches, to stay inside the repository's 10 GB.
       - name: Gradle dependency cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
