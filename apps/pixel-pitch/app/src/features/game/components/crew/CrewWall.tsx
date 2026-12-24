@@ -49,7 +49,7 @@ export function CrewWall({ crew, now }: { crew: MyCrew, now: number }) {
                 <button
                   key={entry.id}
                   type="button"
-                  className="btn btn-outline btn-xs min-h-9"
+                  className="btn btn-outline btn-xs min-h-11"
                   disabled={shout.isPending}
                   onClick={() => shout.mutate(entry.id, {
                     onError: error => toast.push(formatError(error), 'error'),

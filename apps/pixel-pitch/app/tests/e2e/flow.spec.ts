@@ -14,46 +14,55 @@ test.describe('The next tap is always on screen @flow', () => {
     await expect(page).toHaveURL(/\/squad|\/club/)
   })
 
-  test('the tabs say what is waiting: one at a time while Getting started is open, then claims, packs and energy', async ({ page }) => {
+  test('the tabs say what is waiting: one at a time while Getting started is open, then where something waits, and never for energy', async ({ page }) => {
     await foundClub(page)
     const nav = page.getByRole('navigation', { name: 'Primary' })
-    // A new club: only the tab Getting started leads to next (open a pack) has a count.
-    await expect(nav.getByRole('link', { name: /Packs/ }).getByLabel(/waiting$/)).toBeVisible()
-    await expect(nav.getByRole('link', { name: /Arcade/ }).getByLabel(/waiting$/)).toHaveCount(0)
+    // A new club: only the tab Getting started leads to next (open a pack) has a dot.
+    await expect(nav.getByRole('link', { name: /Packs/ }).getByLabel('something waiting')).toBeVisible()
+    await expect(nav.getByRole('link', { name: /Arcade/ }).getByLabel('something waiting')).toHaveCount(0)
     await finishFirstSteps(page)
     await advanceClock(page, 5 * HOUR)
     await page.goto('/club')
-    await expect(nav.getByRole('link', { name: /Club/ }).getByLabel(/waiting$/)).toBeVisible()
-    await expect(nav.getByRole('link', { name: /Packs/ }).getByLabel(/waiting$/)).toBeVisible()
-    await expect(nav.getByRole('link', { name: /Arcade/ }).getByLabel('6 waiting')).toBeVisible()
+    await expect(nav.getByRole('link', { name: /Club/ }).getByLabel('something waiting')).toBeVisible()
+    await expect(nav.getByRole('link', { name: /Packs/ }).getByLabel('something waiting')).toBeVisible()
+    // Six arcade plays wait too, but they keep: a dot that is always there would say nothing.
+    await expect(nav.getByRole('link', { name: /Arcade/ }).getByLabel('something waiting')).toHaveCount(0)
     // The Arcade is a tab now, with its own screen.
     await arcadeTab(page).click()
     await expect(page).toHaveURL(/\/arcade$/)
     await expect(page.getByRole('region', { name: 'Energy' })).toBeVisible()
   })
 
-  test('the club hub has no Claim all: each reward is collected where it is, and what to play is at the top', async ({ page }) => {
+  test('the club screen opens on Collect, the match and one list of what to do', async ({ page }) => {
     await foundClub(page)
     await finishFirstSteps(page)
     await advanceClock(page, 5 * HOUR)
     await page.goto('/club')
-    await expect(page.getByRole('button', { name: /^Claim all/ })).toHaveCount(0)
-    // Today's challenge waits at the top of the screen, not at the bottom of the tiles.
-    await expect(page.getByRole('region', { name: 'Play now' }).getByRole('link', { name: /Daily challenge/ })).toBeVisible()
-    // The stadium's coins and the arcade tray's tokens are collected together on one card, and the Club tab's count goes.
+    // The stadium's coins and the arcade tray's tokens are one tap, on the first screen.
     const away = page.getByRole('region', { name: 'While you were away' })
-    const club = page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: /Club/ })
-    const waiting = async () => Number.parseInt((await club.getByLabel(/waiting$/).getAttribute('aria-label')) ?? '0')
-    const before = await waiting()
-    await away.getByRole('button', { name: /^Collect [1-9][\d,]* coins and \d+ tokens$/ }).click()
-    await expect(away.getByRole('button', { name: 'Nothing to collect yet' })).toBeDisabled()
-    // The stadium and the tray each counted once; the daily pack and today's challenge still count, each on this screen.
-    await expect(club.getByLabel(`${before - 2} waiting`)).toBeVisible()
-    // The things to go and do are on the tiles under the match card, the Shop among them.
+    const collect = away.getByRole('button', { name: /^Collect [1-9][\d,]* coins and \d+ tokens$/ })
+    await expect(collect).toBeInViewport()
+    const match = page.getByRole('region', { name: 'Next match' })
+    const before = (await match.boundingBox())!.y
+    await collect.click()
+    await expect(collect).toHaveCount(0)
+    // Collecting moves nothing: the next tap lands where the player was aiming.
+    expect((await match.boundingBox())!.y).toBe(before)
+    // One list, four rows until it is opened out.
+    const todo = page.getByRole('region', { name: 'To do' })
+    await expect(todo.getByRole('listitem')).toHaveCount(4)
+    await todo.getByRole('button', { name: /^Show all \d+$/ }).click()
+    await expect(todo.getByRole('link', { name: /^Daily challenge/ })).toBeVisible()
+    await expect(todo.getByRole('link', { name: /^6 arcade plays/ })).toBeVisible()
+    // The rest of the game is on the tiles under it, the Shop among them.
     const tiles = page.getByRole('navigation', { name: 'More to do' })
     await expect(tiles.getByText('6 plays ready')).toBeVisible()
     await tiles.getByRole('link', { name: /^Shop/ }).click()
     await expect(page).toHaveURL(/\/shop/)
+    // Back finds the list as it was left, and the screen where it was.
+    await page.goBack()
+    await expect(todo.getByRole('button', { name: 'Show fewer' })).toBeVisible()
+    await expect(tiles.getByRole('link', { name: /^Shop/ })).toBeInViewport()
   })
 
   test('the wallet opens the shop', async ({ page }) => {
@@ -63,25 +72,22 @@ test.describe('The next tap is always on screen @flow', () => {
     await expect(page).toHaveURL(/\/shop/)
   })
 
-  test('club news says what happened while away, leaves collecting to the stadium card, and stays gone once seen', async ({ page }) => {
+  test('the news from while away is a short card, with the rest behind See all, and stays gone once seen', async ({ page }) => {
     await foundClub(page)
     await advanceClock(page, 6 * HOUR)
     await page.goto('/club')
-    const news = page.getByRole('region', { name: 'Club news' })
-    const matches = news.getByRole('region', { name: 'Matches played' })
-    await expect(matches.getByText(/^\d+ matches · \d+ W · \d+ D · \d+ L$/)).toBeVisible()
-    await expect(matches.getByText(/^\+[\d,]+ coins, already in your wallet$/)).toBeVisible()
-    await expect(page.getByRole('button', { name: /^Claim all/ })).toHaveCount(0)
-    // Collecting is the stadium card's, below the news.
     const away = page.getByRole('region', { name: 'While you were away' })
+    await expect(away.getByText(/^\d+ matches: \d+ W · \d+ D · \d+ L$/)).toBeVisible()
+    await away.getByRole('button', { name: /^See all/ }).click()
+    const sheet = page.getByRole('dialog', { name: 'While you were away' })
+    await expect(sheet.getByRole('region', { name: 'Matches played' }).getByText(/^\+[\d,]+ coins, already in your wallet$/)).toBeVisible()
+    await sheet.getByRole('button', { name: 'Close' }).click()
+    // Seen, but still there to collect from until the player leaves.
     await away.getByRole('button', { name: /^Collect [\d,]+ coins and \d+ tokens$/ }).click()
-    await expect(away.getByRole('button', { name: 'Nothing to collect yet' })).toBeDisabled()
-    await expect(news).toBeVisible()
-    await news.getByRole('button', { name: 'Got it' }).click()
-    await expect(news).toBeHidden()
+    await expect(away).toBeVisible()
     await page.reload()
-    await expect(page.getByRole('region', { name: 'While you were away' })).toBeVisible()
-    await expect(news).toHaveCount(0)
+    await expect(page.getByRole('region', { name: 'Collect' })).toBeVisible()
+    await expect(away).toHaveCount(0)
   })
 
   test('club news waits for the player, even when they come back on another screen and do something there first', async ({ page }) => {
@@ -93,7 +99,7 @@ test.describe('The next tap is always on screen @flow', () => {
     // The players wait to be signed or sold; the player leaves them for later and goes to the club.
     await page.getByRole('button', { name: 'Later' }).click()
     await tab(page, 'Club').click()
-    await expect(page.getByRole('region', { name: 'Club news' }).getByRole('region', { name: 'Matches played' })).toBeVisible()
+    await expect(page.getByRole('region', { name: 'While you were away' }).getByText(/^\d+ matches: /)).toBeVisible()
   })
 
   test('the quest chain shows one step at a time, leads to it, and is claimed on the club screen for its reward', async ({ page }) => {
@@ -106,9 +112,9 @@ test.describe('The next tap is always on screen @flow', () => {
     await expect(page).toHaveURL(/\/packs/)
     await page.getByRole('button', { name: 'Open a pack' }).click()
     await page.getByRole('button', { name: 'Later' }).click()
-    // Done: only the Club tab has a count now, where the step is claimed.
+    // Done: only the Club tab has a dot now, where the step is claimed.
     const nav = page.getByRole('navigation', { name: 'Primary' })
-    await expect(nav.getByRole('link', { name: /Packs/ }).getByLabel(/waiting$/)).toHaveCount(0)
+    await expect(nav.getByRole('link', { name: /Packs/ }).getByLabel('something waiting')).toHaveCount(0)
     await tab(page, 'Club').click()
     await quests.getByRole('button', { name: 'Claim' }).click()
     await expect(page.getByText('Claimed: 300 coins')).toBeVisible()
@@ -137,7 +143,7 @@ test.describe('The next tap is always on screen @flow', () => {
     await row.click()
     await expect(page.locator('[data-hint="train-confirm"]')).toHaveClass(/pp-guide/)
     await page.locator('[data-hint="train-confirm"]').click()
-    // Done: the finger moves on to claiming it.
+    // Done: the finger moves on to claiming it, in the To do list.
     await expect(page.locator('[data-hint="train-confirm"].pp-guide')).toHaveCount(0)
   })
 
@@ -235,7 +241,7 @@ test.describe('The next tap is always on screen @flow', () => {
     await match.getByRole('button', { name: 'Warm up' }).click()
     const warmup = await playWarmup(page)
     await warmup.getByRole('button', { name: 'Done' }).click()
-    await match.getByRole('link', { name: 'Set lineup' }).click()
+    await match.getByRole('link', { name: 'Line-up' }).click()
     await expect(page).toHaveURL(/\/squad/)
   })
 })

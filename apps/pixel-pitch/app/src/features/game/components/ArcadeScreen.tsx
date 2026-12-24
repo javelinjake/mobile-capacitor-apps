@@ -57,14 +57,14 @@ function CabinetCard({ info, kit, best, medal, max, hot, bonus, hasEnergy, gemCo
         <span className={`text-sm text-muted ${wide ? '' : 'line-clamp-2'}`}>{info.blurb}</span>
         <div className="mt-auto flex gap-1.5">
           {hasEnergy
-            ? <Link to={`/arcade/${info.cabinet}`} data-hint="cabinet-play" className="btn btn-primary min-h-11 flex-1" aria-label="Play · 1 energy">{wide ? 'Play · 1 energy' : 'Play'}</Link>
+            ? <Link to={`/arcade/${info.cabinet}`} data-hint="cabinet-play" className={`btn min-h-11 flex-1 ${hot ? 'btn-primary' : 'btn-outline'}`} aria-label="Play · 1 energy">{wide ? 'Play · 1 energy' : 'Play'}</Link>
             : <Link to={`/arcade/${info.cabinet}?paid=1`} className="btn btn-outline min-h-11 flex-1" aria-label={`Extra play · ${gemCost} gems`}>{`${gemCost} gems`}</Link>}
           {canSkip
             ? (
                 <button
                   type="button"
                   data-sound="collect"
-                  className="btn btn-outline btn-primary min-h-11 shrink-0 px-2.5"
+                  className="btn btn-outline min-h-11 shrink-0 px-2.5"
                   disabled={skipping}
                   aria-label={`Skip · 1 energy for ${skipTokens} tokens, your best score`}
                   onClick={onSkip}
@@ -81,7 +81,8 @@ function CabinetCard({ info, kit, best, medal, max, hot, bonus, hasEnergy, gemCo
 
 /**
  * The arcade: one energy bar for every game and one token tray at the top, then the games. Today's game, which pays
- * extra tokens, comes first and wide; the rest sit two to a row.
+ * extra tokens, comes first and wide, with the one yellow Play; the rest sit two to a row. How it all works is behind the
+ * header's "i".
  */
 export function ArcadeScreen({ game }: { game: GameResponse }) {
   const config = useGameConfig()
@@ -139,8 +140,6 @@ export function ArcadeScreen({ game }: { game: GameResponse }) {
           Collect
         </button>
       </section>
-
-      <span className="text-sm text-muted">Bests and medals are for this league. Each league the games get quicker, and there are medals to win again. Skip a game you have scored in to take your best score's tokens without playing it.</span>
 
       {hasEnergy ? null : <span className="text-sm text-muted">Out of energy. An extra play pays coins and Pass XP, not tokens.</span>}
 

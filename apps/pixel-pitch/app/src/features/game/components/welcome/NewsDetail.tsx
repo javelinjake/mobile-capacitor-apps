@@ -1,17 +1,8 @@
 import type { ClubNews, GameResponse, Reward } from '@ld/pixel-pitch-core'
-import { useQueryClient } from '@tanstack/react-query'
-import { useEffect, useRef } from 'react'
 import { Link } from 'react-router'
-import { play } from '@/lib/sound/sound'
-import { telemetry } from '@/lib/telemetry/telemetry'
-import { gameApi } from '../../api/game-api'
-import { art } from '../../lib/art'
 import { buildName } from '../../lib/grounds'
 import { promotionWords } from '../../lib/league-names'
-import { reportPromotion } from '../../lib/promoted'
 import { wasWatched } from '../../lib/watched'
-import { useGameAction } from '../../mutations/use-game-action'
-import { gameKeys } from '../../queries/game.keys'
 import { useFixtures, useGameConfig } from '../../queries/use-game'
 import { Milestones } from '../full-time/Milestones'
 import { RewardText } from '../RewardText'
@@ -28,7 +19,7 @@ function totalRewards(rewards: readonly Reward[]): Reward[] {
   return [...totals.values()]
 }
 
-function RewardLine({ rewards }: { rewards: readonly Reward[] }) {
+export function RewardLine({ rewards }: { rewards: readonly Reward[] }) {
   return (
     <span className="flex flex-wrap gap-x-3">
       {totalRewards(rewards).map(reward => <RewardText key={`${reward.kind}-${reward.id ?? ''}`} reward={reward} />)}
@@ -37,27 +28,14 @@ function RewardLine({ rewards }: { rewards: readonly Reward[] }) {
 }
 
 /**
- * What happened while the player was away, at the top of the club screen until they say they have seen it: the
- * return gift, promotions, the matches played (each opening its report), cup ties, the end of a season and Big
- * Chances banked. It lives on the club (`state.news`), so no later answer can lose it, and it is the same on every
- * device. What waits to be collected is in the stadium card below; this is only what has already happened.
+ * Everything that happened while the player was away: the return gift, promotions, the matches played (each opening its
+ * report), cup ties, the end of a season and Big Chances banked. It opens from the short card on the club screen
+ * (`CollectCard`), so nobody has to scroll past it to get to the game.
  */
-export function NewsCard({ game }: { game: GameResponse }) {
-  const news = game.club.state.news
-  return news ? <News key={news.since} game={game} news={news} /> : null
-}
-
-function News({ game, news }: { game: GameResponse, news: ClubNews }) {
+export function NewsDetail({ game, news, onOpen }: { game: GameResponse, news: ClubNews, onOpen: () => void }) {
   const config = useGameConfig()
-  const client = useQueryClient()
   const fixtures = useFixtures(10)
   const { state } = game.club
-  const seen = useGameAction(() => gameApi.markNewsSeen(news.at))
-  // Gone at once: the server is told, and news that arrives meanwhile comes back with its answer.
-  const dismiss = () => {
-    client.setQueryData<GameResponse | null>(gameKeys.club(), current => current ? { ...current, club: { ...current.club, state: { ...current.club.state, news: null } } } : current)
-    seen.mutate(undefined)
-  }
 
   const { matches, promotions, cup, comeback, seasonEnd } = news
   const built = news.built ?? []
@@ -66,21 +44,8 @@ function News({ game, news }: { game: GameResponse, news: ClubNews }) {
   const chances = state.chances.length
   const champion = promotions.some(promotion => promotion.champion)
 
-  const shown = useRef(false)
-  useEffect(() => {
-    if (shown.current)
-      return
-    shown.current = true
-    play(promotions.length > 0 ? 'promoted' : 'notification', 0.7)
-    telemetry.track('welcome_back_shown', { awayHours: Math.round((news.at - news.since) / 3_600_000), gift: Boolean(comeback) })
-    for (const promotion of promotions)
-      reportPromotion(promotion.tier)
-  }, [promotions, comeback, news.at, news.since])
-
   return (
-    <section className="flex flex-col items-center gap-3 border-2 border-primary bg-base-100 p-4" aria-label="Club news">
-      <img src={art('text/banner_welcome_back.png')} alt="Welcome back" className="pixel h-auto w-40" />
-
+    <section className="flex flex-col items-center gap-3" aria-label="Club news">
       {comeback
         ? (
             <div className="flex w-full flex-col gap-1 bg-raised p-3 shadow-[inset_0_0_0_3px_var(--color-warning)]" role="group" aria-label="Welcome-back gift">
@@ -101,9 +66,9 @@ function News({ game, news }: { game: GameResponse, news: ClubNews }) {
           )
         : null}
 
-      {matches ? <WelcomeMatches fixtures={played} chances={state.chances} event={matches} onOpen={dismiss} /> : null}
+      {matches ? <WelcomeMatches fixtures={played} chances={state.chances} event={matches} onOpen={onOpen} /> : null}
 
-      <Milestones milestones={news.milestones ?? []} onOpen={dismiss} />
+      <Milestones milestones={news.milestones ?? []} onOpen={onOpen} />
 
       {cup
         ? (
@@ -135,15 +100,14 @@ function News({ game, news }: { game: GameResponse, news: ClubNews }) {
       {chances > 0
         ? (
             <div className="flex w-full flex-col gap-2">
-              <Link to="/chances" onClick={dismiss} className="btn btn-accent min-h-12 w-full font-display text-xs">{chances === 1 ? 'Play the Big Chance' : `Play ${chances} Big Chances`}</Link>
+              <Link to="/chances" onClick={onOpen} className="btn btn-accent min-h-12 w-full font-display text-xs">{chances === 1 ? 'Play the Big Chance' : `Play ${chances} Big Chances`}</Link>
               <span className="text-center text-sm text-muted">A draw or a one-goal loss leaves a Big Chance. Score it to move the result up.</span>
             </div>
           )
         : null}
       {toWatch
-        ? <Link to={`/match/${toWatch.no}`} onClick={dismiss} className={`btn min-h-12 w-full ${chances > 0 ? 'btn-outline' : 'btn-primary font-display text-xs'}`}>{played.length === 1 ? 'Watch the match' : 'Watch the latest match'}</Link>
+        ? <Link to={`/match/${toWatch.no}`} onClick={onOpen} className={`btn min-h-12 w-full ${chances > 0 ? 'btn-outline' : 'btn-primary font-display text-xs'}`}>{played.length === 1 ? 'Watch the match' : 'Watch the latest match'}</Link>
         : null}
-      <button type="button" className={`btn min-h-11 w-full ${chances > 0 || toWatch ? 'btn-ghost' : 'btn-primary font-display text-xs'}`} onClick={dismiss}>Got it</button>
     </section>
   )
 }

@@ -47,7 +47,7 @@ export function LeagueTableView({ rows }: { rows: readonly TableRow[] }) {
                   {row.isClub
                     ? <span className="block truncate py-1">{row.name}</span>
                     : (
-                        <Link to={`/league/team/${row.index}`} className="flex min-h-9 items-center gap-1.5" aria-label={`${row.name}: see their team`}>
+                        <Link to={`/league/team/${row.index}`} className="flex min-h-11 items-center gap-1.5" aria-label={`${row.name}: see their team`}>
                           <RivalShield index={row.index} size={14} />
                           <span className="truncate underline decoration-slate-light underline-offset-2">{row.name}</span>
                         </Link>

@@ -9,7 +9,7 @@ import { useGameConfig } from '../../queries/use-game'
 import { PlayerSprite } from '../sprites'
 import { NationFlag } from './Chemistry'
 
-const chip = (on: boolean) => `flex min-h-10 shrink-0 items-center gap-1 px-2.5 text-sm font-semibold ${on ? 'bg-raised text-primary shadow-[inset_0_0_0_3px_var(--color-primary)]' : 'bg-base-100 shadow-[inset_0_0_0_2px_var(--color-slate)]'}`
+const chip = (on: boolean) => `flex min-h-11 shrink-0 items-center gap-1 px-2.5 text-sm font-semibold ${on ? 'bg-raised text-primary shadow-[inset_0_0_0_3px_var(--color-primary)]' : 'bg-base-100 shadow-[inset_0_0_0_2px_var(--color-slate)]'}`
 
 /**
  * Picking a player for one slot. Every row says who is playing here now and who is already in the line-up elsewhere

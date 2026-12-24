@@ -30,7 +30,7 @@ export function LiveMoments({ report, chances, onWatch }: { report: MatchReport,
             <span className="text-muted">{`${trace.minute}′ `}</span>
             {liveLine(trace)}
           </p>
-          {watch ? <button type="button" className="btn btn-outline btn-sm h-10 text-base" onClick={() => onWatch(watch.moments, watch.start)}>Watch</button> : null}
+          {watch ? <button type="button" className="btn btn-outline btn-sm h-11 text-base" onClick={() => onWatch(watch.moments, watch.start)}>Watch</button> : null}
         </div>
       ))}
     </div>

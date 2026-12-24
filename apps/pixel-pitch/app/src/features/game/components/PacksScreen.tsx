@@ -172,7 +172,8 @@ export function PacksScreen({ game }: { game: GameResponse }) {
           <PackPicture tier={state.league.tier} config={config} scale={1.25} />
           <div className="min-w-0 flex-1">
             <div className="font-bold">Club packs</div>
-            <div className="text-lg" aria-label={`${packs} of ${capacity} packs`}>{`${packs} of ${capacity} on the shelf`}</div>
+            {/* Free and reward packs go on past the limit; only the clock stops there. */}
+            <div className="text-lg" aria-label={packs > capacity ? `${packs} packs` : `${packs} of ${capacity} packs`}>{packs > capacity ? `${packs} on the shelf` : `${packs} of ${capacity} on the shelf`}</div>
             <div className="text-sm text-muted">
               {packs >= capacity
                 ? 'Full. Open one to start the clock again.'
@@ -186,7 +187,7 @@ export function PacksScreen({ game }: { game: GameResponse }) {
           </div>
           <button
             type="button"
-            className="btn btn-primary h-12 w-24 shrink-0"
+            className={`btn h-12 w-24 shrink-0 ${state.daily.freePackClaimed ? 'btn-primary' : 'btn-outline'}`}
             data-hint="open-pack"
             aria-label="Open a pack"
             disabled={packs < 1 || waiting || busy}

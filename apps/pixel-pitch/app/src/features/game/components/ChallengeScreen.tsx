@@ -24,7 +24,7 @@ const BOARDS = [{ value: 'today', label: 'Today' }, { value: 'week', label: 'Thi
 
 const DAY = 24 * 60 * 60_000
 
-function Rows({ rows, unit, label }: { rows: BoardEntry[], unit: string, label: string }) {
+function Rows({ rows, label }: { rows: BoardEntry[], label: string }) {
   if (rows.length === 0)
     return <span className="text-muted">Nobody on the board yet.</span>
   return (
@@ -38,7 +38,7 @@ function Rows({ rows, unit, label }: { rows: BoardEntry[], unit: string, label: 
           <Crest crest={row.crest} kit={[row.kitPrimary, row.kitSecondary]} scale={1} />
           <span className="min-w-0 flex-1 truncate">{row.clubName}</span>
           {row.days !== undefined ? <span className="text-sm text-muted tabular-nums">{`${row.days}d`}</span> : null}
-          <span className="tabular-nums">{`${row.score.toLocaleString('en-GB')} ${unit}`}</span>
+          <span className="tabular-nums">{`${row.score.toLocaleString('en-GB')} ${row.score === 1 ? 'pt' : 'pts'}`}</span>
         </li>
       ))}
     </ol>
@@ -178,14 +178,14 @@ function Challenge({ game }: { game: GameResponse }) {
                   {board.data.you
                     ? <span>{board.data.you.held ? `Your ${board.data.you.score} is being checked.` : `You are ${board.data.you.rank} of ${board.data.players}.`}</span>
                     : null}
-                  <Rows rows={board.data.daily} unit="pts" label="Today's board" />
+                  <Rows rows={board.data.daily} label="Today's board" />
                 </>
               )
             : (
                 <>
                   <span className="text-sm text-muted">Each day is worth up to 100 by where you finish; your best five days count. Top 3 win a Star pack and a crest badge, the top 10% a Star pack and gems, the top half gems and a pack, and three days played a pack.</span>
                   {board.data.yourWeek ? <span>{`You are ${board.data.yourWeek.rank} of ${board.data.weekPlayers} this week.`}</span> : null}
-                  <Rows rows={board.data.weekly} unit="pts" label="This week's board" />
+                  <Rows rows={board.data.weekly} label="This week's board" />
                 </>
               )
           : board.isPending

@@ -50,3 +50,20 @@ test.describe('Copies and merging @game', () => {
     await expect(page.getByRole('region', { name: 'Bench' })).toContainText('0 / 60')
   })
 })
+
+test.describe('The line-up @game', () => {
+  test('says whether the line-up is good above the pitch, and why on a tap', async ({ page }) => {
+    await foundClub(page)
+    await page.goto('/squad')
+    const match = page.getByRole('region', { name: 'Next match' })
+    await expect(match.getByText(/^Win \d+% · Draw \d+% · Loss \d+%$/)).toBeVisible()
+    await expect(page.getByRole('region', { name: 'Pitch' })).toBeInViewport()
+    await expect(page.getByRole('region', { name: 'Chemistry' })).toHaveCount(0)
+    await match.getByRole('button', { name: /^Why this score/ }).click()
+    const why = page.getByRole('dialog', { name: /^Why \d+$/ })
+    await expect(why.getByRole('region', { name: 'Chemistry' })).toBeVisible()
+    await expect(why.getByRole('region', { name: 'Line-up strength' })).toBeVisible()
+    await why.getByRole('button', { name: 'Close' }).click()
+    await expect(why).toHaveCount(0)
+  })
+})

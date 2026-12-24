@@ -1,30 +1,30 @@
-import { advanceClock, expect, finishFirstSteps, foundClub, HOUR, test } from './helpers'
+import { advanceClock, expect, finishFirstSteps, foundClub, HOUR, test, todoList } from './helpers'
 
-// The club screen's Ready now list, back after a gap: what can be done this second, one tap each, nothing also in
-// Coming up, and a line gone once it is done.
+// The club screen's To do list, back after a gap: what can be done now, one tap each, nothing also in Coming up, and a
+// row gone once it is done.
 
-test.describe('Ready now @game', () => {
+test.describe('To do @game', () => {
   test('lists what is ready after a gap, opens each in one tap, and drops what is done', async ({ page }) => {
     await foundClub(page)
     await finishFirstSteps(page)
     await advanceClock(page, 5 * HOUR)
     await page.goto('/club')
 
-    const ready = page.getByRole('region', { name: 'Ready now' })
+    const todo = await todoList(page)
     const coming = page.getByRole('region', { name: 'Coming up' })
-    await expect(ready.getByRole('link', { name: /^\d+ packs? to open/ })).toBeVisible()
-    await expect(ready.getByRole('link', { name: /^Arcade: \d+ energy to spend/ })).toBeVisible()
-    await expect(ready.getByText(/0 of \d+ done/)).toBeVisible()
+    await expect(todo.getByRole('link', { name: /^\d+ packs? to open/ })).toBeVisible()
+    await expect(todo.getByRole('link', { name: /^\d+ arcade plays/ })).toBeVisible()
     // Coming up holds only countdowns: nothing in it says it can be done now.
-    await expect(coming.getByText(/to play|to open|to claim|to watch/)).toHaveCount(0)
+    await expect(coming.getByText(/^(Now|Full)$/)).toHaveCount(0)
 
-    // One tap to the arcade, and back.
-    await ready.getByRole('link', { name: /^Arcade:/ }).click()
+    // One tap to the arcade, and back to the same place.
+    await todo.getByRole('link', { name: /arcade plays/ }).click()
     await expect(page).toHaveURL(/\/arcade$/)
     await page.goBack()
+    await expect(todo.getByRole('link', { name: /arcade plays/ })).toBeInViewport()
 
-    // Open every pack: the line goes, and the visit's bar counts it.
-    await ready.getByRole('link', { name: /packs? to open/ }).click()
+    // Every pack opened: the row goes.
+    await todo.getByRole('link', { name: /packs? to open/ }).click()
     await expect(page).toHaveURL(/\/packs$/)
     await page.evaluate(() => {
       const store = [sessionStorage, localStorage].find(entry => Object.keys(entry).some(key => key.startsWith('pp-mock-club:')))!
@@ -37,6 +37,6 @@ test.describe('Ready now @game', () => {
     })
     await page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name: /Club/ }).click()
     await page.reload()
-    await expect(ready.getByRole('link', { name: /packs? to open/ })).toHaveCount(0)
+    await expect((await todoList(page)).getByRole('link', { name: /packs? to open/ })).toHaveCount(0)
   })
 })

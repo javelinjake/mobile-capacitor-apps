@@ -1,114 +1,94 @@
 import type { GameResponse } from '@ld/pixel-pitch-core'
-import { canBuy, dayIndex, nextCalendarDay } from '@ld/pixel-pitch-core'
+import { canBuy, kickoffIsFree } from '@ld/pixel-pitch-core'
 import { useQueryClient } from '@tanstack/react-query'
-import { Fragment, useCallback } from 'react'
+import { useCallback, useState } from 'react'
 import { Link } from 'react-router'
 import { firstVisit, hubShows } from '../lib/hub-stage'
-import { wasWatched } from '../lib/watched'
 import { gameKeys } from '../queries/game.keys'
 import { useFixtures, useGameConfig } from '../queries/use-game'
-import { AccountGiftCard } from './AccountGift'
 import { AlertsPrompt } from './AlertsPrompt'
 import { CloudSavePrompt } from './CloudSavePrompt'
 import { ConsentCard } from './ConsentCard'
+import { CollectCard } from './home/CollectCard'
+import { TodoList } from './home/TodoList'
 import { HubTiles } from './HubTiles'
 import { MatchHero } from './MatchHero'
 import { NextUp } from './NextUp'
-import { PlayNow } from './PlayNow'
-import { QuestCard } from './QuestCard'
-import { ReadyNow } from './ReadyNow'
+import { QuestCard, QuestRow } from './QuestCard'
 import { ScreenHelpRow } from './ScreenHelp'
-import { StadiumCard } from './StadiumCard'
 import { StreakStrip } from './StreakStrip'
-import { NewsCard } from './welcome/NewsCard'
 import { YourRoad } from './YourRoad'
 
+function StarterOffer({ game }: { game: GameResponse }) {
+  const config = useGameConfig()
+  const { state } = game.club
+  const starter = config.shop.products.find(product => product.kind === 'starter')
+  if (!starter || state.league.fixtureNo <= 0 || !hubShows(game, config)('shop') || !canBuy(state, starter, config, game.now))
+    return null
+  return (
+    <Link to="/shop?from=starter-banner" className="flex items-center justify-between gap-3 bg-base-100 p-3 shadow-[inset_0_0_0_2px_var(--color-slate)]">
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="font-semibold">Starter offer</span>
+        <span className="text-sm text-muted">A Star player of your choice, 300 gems and 5,000 coins. Once only.</span>
+      </span>
+      <span className="shrink-0 text-accent" aria-hidden="true">See ›</span>
+    </Link>
+  )
+}
+
 /**
- * The home screen, in the order a returning player wants it: the club news from while they were away, what there is
- * to play now (Big Chances, today's challenge), what the stadium earned, the next match (the biggest thing on screen),
- * the other things to do, and the last result. Each reward is collected where it is earned; there is no Claim all.
+ * The questions the game has for the player, one at a time and never above what there is to do: alerts, saving the club,
+ * usage data, and last the starter offer, which waits until the others have been answered. Each decides for itself
+ * whether it is wanted; the first that is shows, and the rest stay out of the way.
+ */
+function Prompts({ game }: { game: GameResponse }) {
+  return (
+    <div className="empty:hidden [&>*:not(:first-child)]:hidden">
+      <AlertsPrompt game={game} />
+      <CloudSavePrompt game={game} />
+      <ConsentCard />
+      <StarterOffer game={game} />
+    </div>
+  )
+}
+
+/**
+ * The home screen, one job to each part: what the club earned (one button, always first), the next match, and one list
+ * of everything there is to do. Under them, quietly, the quest, one question at a time, the rest of the game and what
+ * is coming. One button on the screen is filled yellow: Collect, or Kick off now while that is free.
  */
 export function ClubHub({ game }: { game: GameResponse }) {
   const client = useQueryClient()
   const config = useGameConfig()
-  const fixtures = useFixtures(1)
-  const last = fixtures.data?.[0]
-  const unwatched = last ? !wasWatched(last) : false
-  const { state } = game.club
-  const starter = config.shop.products.find(product => product.kind === 'starter')
-  // A new club's first day brings the screen in a step at a time (`hubShows`).
-  const shows = hubShows(game, config)
+  const last = useFixtures(1).data?.[0]
   const first = firstVisit(game, config)
+  // What happened while away keeps its place at the top for as long as this screen is open, seen or not.
+  const [away, setAway] = useState(false)
+  if (game.club.state.news !== null && !away)
+    setAway(true)
 
   const sync = useCallback(() => {
     void client.invalidateQueries({ queryKey: gameKeys.club() })
   }, [client])
 
-  const signingCard = state.signings.pending > 0
-    ? (
-        <Link to="/signing" className="flex items-center justify-between gap-3 border-2 border-accent bg-base-100 p-3">
-          <span className="min-w-0 flex-1 text-lg">{state.signings.pending === 1 ? 'A Star Signing is waiting: pick your player' : `${state.signings.pending} Star Signings are waiting`}</span>
-          <span className="shrink-0 font-display text-xs whitespace-nowrap text-accent">Choose ›</span>
-        </Link>
-      )
-    : null
-  const starterOffer = starter && state.league.fixtureNo > 0 && shows('shop') && canBuy(state, starter, config, game.now)
-    ? (
-        <Link to="/shop?from=starter-banner" className="flex items-center justify-between gap-3 border-2 border-warning bg-base-100 p-3">
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className="text-lg text-warning">Starter offer</span>
-            <span className="text-muted">A Star player of your choice, 300 gems and 5,000 coins. Once only.</span>
-          </span>
-          <span className="shrink-0 font-display text-xs whitespace-nowrap">See offer ›</span>
-        </Link>
-      )
-    : null
-  const lastResult = last
-    ? (
-        <Link to={`/match/${last.no}`} className={`flex min-h-14 items-center gap-3 bg-base-100 px-3 py-2 ${unwatched ? 'shadow-[inset_0_0_0_3px_var(--color-primary)]' : 'shadow-[inset_0_0_0_2px_var(--color-slate)]'}`}>
-          <span className={`w-7 py-0.5 text-center font-bold ${last.result === 'win' ? 'bg-success text-success-content' : last.result === 'loss' ? 'bg-error text-error-content' : 'bg-warning text-warning-content'}`} aria-label={last.result}>
-            {last.result[0].toUpperCase()}
-          </span>
-          <span className="flex min-w-0 flex-1 flex-col">
-            <span className={`text-sm ${unwatched ? 'text-primary' : 'text-muted'}`}>{unwatched ? 'New result · watch the match' : last.no === -1 ? 'First match' : last.no < 0 ? 'Last match: a friendly' : 'Last result · report'}</span>
-            <span className="truncate">{`${last.goalsFor}–${last.goalsAgainst} v ${last.rival.name}`}</span>
-          </span>
-          <span className="text-muted" aria-hidden="true">›</span>
-        </Link>
-      )
-    : null
-  const readyNow = <ReadyNow game={game} toWatch={last && unwatched ? last.no : null} />
-  const streak = nextCalendarDay(state.calendar, dayIndex(game.now, config)) !== null ? <StreakStrip game={game} compact /> : null
-  const stadium = <StadiumCard game={game} />
-  const match = <MatchHero game={game} onKickoff={sync} />
-  const prompts = (
-    <>
-      <AlertsPrompt game={game} />
-      <CloudSavePrompt game={game} />
-      <ConsentCard />
-    </>
-  )
+  const collect = <CollectCard key="collect" game={game} tone={kickoffIsFree(game.club.state, config) ? 'btn-accent' : 'btn-primary'} />
+  const match = <MatchHero key="match" game={game} last={last} onKickoff={sync} />
 
   if (first) {
-    // A new club on the guided steps: the step first, the card it is about straight under it, then the match, so the
-    // one thing to do is on the first screen. The rest follows, all still reachable.
-    const focused = { match, streak, stadium }
-    const rest = (['match', 'streak', 'stadium'] as const).filter(key => key !== first.focus)
+    // A new club on the guided steps: the step first, the card it is about straight under it, then the rest, so the
+    // one thing to do is on the first screen. What happened while away comes before even that, once, after a gap.
+    const streak = first.focus === 'streak'
+    const rest = first.focus === 'stadium' ? [collect, match] : [match, collect]
     return (
       <div className="flex flex-col gap-3">
-        <NewsCard game={game} />
-        {signingCard}
-        <AccountGiftCard game={game} />
+        {away ? collect : null}
         <QuestCard game={game} />
-        {first.focus ? focused[first.focus] : null}
-        {rest.map(key => <Fragment key={key}>{focused[key]}</Fragment>)}
-        {readyNow}
-        <PlayNow game={game} />
+        {streak ? <StreakStrip game={game} compact /> : null}
+        {away ? match : rest}
+        <TodoList game={game} last={last} questCard streakCard={streak} />
         <YourRoad game={game} />
-        {starterOffer}
-        {prompts}
+        <Prompts game={game} />
         <HubTiles game={game} />
-        {lastResult}
         <NextUp game={game} />
         <ScreenHelpRow id="club" label="How your club works" />
       </div>
@@ -117,22 +97,14 @@ export function ClubHub({ game }: { game: GameResponse }) {
 
   return (
     <div className="flex flex-col gap-3">
-      <NewsCard game={game} />
-      {readyNow}
-      {signingCard}
-      <AccountGiftCard game={game} />
-      <QuestCard game={game} />
-      <PlayNow game={game} />
-      <YourRoad game={game} />
-      {streak}
-      {starterOffer}
-      {prompts}
-      {stadium}
+      {collect}
       {match}
+      <TodoList game={game} last={last} />
+      <QuestRow game={game} />
+      <Prompts game={game} />
+      <YourRoad game={game} />
       <HubTiles game={game} />
-      {lastResult}
       <NextUp game={game} />
-
       <ScreenHelpRow id="club" label="How your club works" />
     </div>
   )

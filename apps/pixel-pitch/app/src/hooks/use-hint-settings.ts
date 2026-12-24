@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 
-// Hints, kept on this device: whether they are on, the ones done by a tap (a look, which the club does not record),
-// and the screens whose first-visit pop-up has been seen. A reinstall shows them again, which costs nothing.
+// Hints, kept on this device: whether they are on, the ones done by a tap (a look, which the club does not record) or
+// skipped, and the screens whose first-visit pop-up has been seen. A reinstall shows them again, which costs nothing.
 
 const KEY = 'pp-hints'
 const listeners = new Set<() => void>()
@@ -67,7 +67,7 @@ export function setHintsOn(on: boolean) {
   write({ ...read(), off: !on })
 }
 
-/** A tap-done hint, done. */
+/** A hint done by a tap, or skipped: not shown again. */
 export function markHintTapped(id: string) {
   const saved = read()
   if (!saved.tapped.includes(id))

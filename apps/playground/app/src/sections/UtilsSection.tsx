@@ -1,4 +1,4 @@
-import { useCountdown, useGameClock, useNow, useServerNow } from '@ld/react-utils'
+import { useCountdown, useCountUp, useGameClock, useNow, useReducedEffects, useServerNow } from '@ld/react-utils'
 import { formatClock, formatShort } from '@ld/ui'
 import { useState } from 'react'
 import { PackageSection, Sample } from '@/components/Showcase'
@@ -34,6 +34,18 @@ function GameClockDemo() {
   )
 }
 
+function CountUpDemo() {
+  const [coins, setCoins] = useState(1200)
+  const shown = useCountUp(coins, { jump: useReducedEffects() })
+  return (
+    <div className="flex items-center gap-3">
+      <span className="ld-display ld-tabular w-28 text-3xl" aria-label={`${coins} coins`}>{shown.toLocaleString('en-GB')}</span>
+      <button type="button" className="btn btn-sm" onClick={() => setCoins(value => value + 750)}>Earn 750</button>
+      <button type="button" className="btn btn-sm" onClick={() => setCoins(value => Math.max(0, value - 500))}>Spend 500</button>
+    </div>
+  )
+}
+
 export function UtilsSection() {
   const device = useNow()
   const server = useServerNow(useFakeServerTime())
@@ -54,6 +66,9 @@ export function UtilsSection() {
         <p className="ld-tabular text-sm">
           {done ? 'Done' : `${formatClock(remainingMs)} left on the server's clock`}
         </p>
+      </Sample>
+      <Sample name="useCountUp" note="A balance counts up when it grows. Spending, the first render and reduced motion are at once.">
+        <CountUpDemo />
       </Sample>
       <Sample name="createGameClock / useGameClock">
         <GameClockDemo />

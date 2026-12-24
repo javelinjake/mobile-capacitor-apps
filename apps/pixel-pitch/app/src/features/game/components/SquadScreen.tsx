@@ -20,15 +20,14 @@ import { useGameAction } from '../mutations/use-game-action'
 import { useCatalogue, useGameConfig } from '../queries/use-game'
 import { MergedPop } from './MergedPop'
 import { CardSheet } from './squad/CardSheet'
-import { ChemistryPanel } from './squad/Chemistry'
 import { LineupPitch } from './squad/LineupPitch'
-import { LineupDetail, Matchup } from './squad/LineupStrength'
+import { Matchup, WhyThisScore } from './squad/LineupStrength'
 import { PlayersView } from './squad/PlayersView'
 import { SavedSides } from './squad/SavedSides'
 import { SidePicker } from './squad/SidePicker'
 import { SlotPicker } from './squad/SlotPicker'
 
-type Sheet = { kind: 'slot', slot: number } | { kind: 'card', cardId: string } | { kind: 'side' } | null
+type Sheet = { kind: 'slot', slot: number } | { kind: 'card', cardId: string } | { kind: 'side' } | { kind: 'why' } | null
 type View = 'lineup' | 'players'
 
 export function SquadScreen({ game }: { game: GameResponse }) {
@@ -59,7 +58,7 @@ export function SquadScreen({ game }: { game: GameResponse }) {
   const odds = matchOdds(sideOf(state.formation, score), rivalSide(rival), config, warmup)
   const bonus = albumPower(state, config)
   const fielded = state.lineup.map(id => (id ? byId.get(id)?.fielded ?? null : null))
-  const { best, isBest } = useBestFormation(game)
+  const { best, gain } = useBestFormation(game)
 
   // New signings since the squad was last looked at on this phone. Worked out once on arrival, then all marked seen.
   const [unseen] = useState(() => unseenCards(game.cards.map(card => card.id)))
@@ -162,16 +161,13 @@ export function SquadScreen({ game }: { game: GameResponse }) {
                 ))}
               </div>
 
-              <Matchup score={score} rival={rival} odds={odds} formation={state.formation} best={best} isBest={isBest} warmup={warmup} onSwitch={option => save(option.formation, option.ids)} />
+              <Matchup score={score} rival={rival} odds={odds} formation={state.formation} best={best} gain={gain} warmup={warmup} onSwitch={option => save(option.formation, option.ids)} onWhy={() => setSheet({ kind: 'why' })} />
 
-              <LineupPitch formation={state.formation} lineup={state.lineup} byId={byId} score={score} kit={kit} onSlot={slot => setSheet({ kind: 'slot', slot })} />
+              <LineupPitch formation={state.formation} lineup={state.lineup} byId={byId} score={score} kit={kit} legend={false} onSlot={slot => setSheet({ kind: 'slot', slot })} />
 
               {gap && requestsOpen(state, config) && (
                 <Link className="btn btn-outline min-h-12 h-auto whitespace-normal" to={`/transfers?request=position&target=${gap.role}`}>
-                  {gap.fit === 0 ? 'Empty position' : 'Playing out of position'}
-                  {' '}
-                  · Find a
-                  {gap.role}
+                  {`${gap.fit === 0 ? 'Empty position' : 'Playing out of position'} · Find a ${gap.role}`}
                 </Link>
               )}
               <SavedSides
@@ -180,10 +176,6 @@ export function SquadScreen({ game }: { game: GameResponse }) {
                 onLoad={save}
                 onSave={saveAs => lineup.mutate({ formation: state.formation, lineup: state.lineup, saveAs }, { onError, onSuccess: () => toast.push(`${saveAs} saved.`, 'success') })}
               />
-
-              <ChemistryPanel score={score} players={fielded} />
-
-              <LineupDetail score={score} album={bonus} />
 
               <BottomActions>
                 <div className="flex gap-2.5">
@@ -206,6 +198,10 @@ export function SquadScreen({ game }: { game: GameResponse }) {
         {sheet?.kind === 'slot'
           ? <SlotPicker formation={state.formation} lineup={state.lineup} slot={sheet.slot} squad={squad} byId={byId} bonus={bonus} kit={kit} onPlace={cardId => place(sheet.slot, cardId)} />
           : null}
+      </BottomSheet>
+
+      <BottomSheet open={sheet?.kind === 'why'} title={`Why ${score.overall}`} onClose={() => setSheet(null)}>
+        {sheet?.kind === 'why' ? <WhyThisScore score={score} odds={odds} rival={rival} formation={state.formation} best={best} gain={gain} players={fielded} album={bonus} /> : null}
       </BottomSheet>
 
       <BottomSheet open={sheet?.kind === 'side'} title="Pick a side" onClose={() => setSheet(null)}>

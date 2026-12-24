@@ -2,18 +2,16 @@ import type { FixtureResult } from '@ld/pixel-pitch-core'
 import { formatPercent } from '@ld/utils/number/format-number'
 import { useEffect } from 'react'
 import { art } from '../lib/art'
-
 import { scorersOf } from '../lib/fixture'
 import { promotionWords } from '../lib/league-names'
 import { reportPromotion } from '../lib/promoted'
 import { useClub, useGameConfig } from '../queries/use-game'
-import { NextSteps } from './NextSteps'
 import { RewardText } from './RewardText'
 
 /**
- * What a match paid and who scored, shown when it ends: coins and points (already paid, nothing to claim), and on
- * promotion what going up paid too. Shared by the pitch and text views. The way on (Continue) is pinned to the bottom
- * of the screen by the match view.
+ * How a match ended and what it paid, straight under the score: win, draw or loss, coins and points (already paid,
+ * nothing to claim), on promotion what going up paid too, and who scored. It comes before the highlights: the payoff is
+ * never below the fold. The way on (Continue) is pinned to the bottom of the screen by the match view.
  */
 export function ResultPanel({ fixture, clubName }: { fixture: FixtureResult, clubName: string }) {
   const config = useGameConfig()
@@ -29,7 +27,7 @@ export function ResultPanel({ fixture, clubName }: { fixture: FixtureResult, clu
       reportPromotion(fixture.promotedTo)
   }, [fixture.promotedTo])
   return (
-    <div className="flex flex-col items-center gap-2 border-2 border-primary bg-base-100 p-4">
+    <section className="flex flex-col items-center gap-1.5 border-2 border-primary bg-base-100 p-3" aria-label="Result">
       <img src={art(`text/banner_${fixture.result}.png`)} alt={fixture.result} className="pixel h-auto w-40" />
       <span className="text-xl" aria-label="Paid">{`+${fixture.coins} coins${fixture.points ? ` · +${fixture.points} pts` : ''}`}</span>
       {friendly ? null : <span className="text-sm text-muted">Paid into your club already.</span>}
@@ -61,7 +59,6 @@ export function ResultPanel({ fixture, clubName }: { fixture: FixtureResult, clu
             </div>
           )
         : <span className="text-muted">No goals.</span>}
-      {friendly ? null : <div className="w-full"><NextSteps /></div>}
-    </div>
+    </section>
   )
 }

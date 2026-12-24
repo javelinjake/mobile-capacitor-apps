@@ -70,6 +70,16 @@
   --text-3xl: 2.25rem;
   --text-4xl: 2.75rem;
   --text-5xl: 3.5rem;
+  /* Each size keeps Tailwind's own line height (made for a smaller, wider face) unless it is set here too. */
+  --text-xs--line-height: 1.2;
+  --text-sm--line-height: 1.2;
+  --text-base--line-height: 1.25;
+  --text-lg--line-height: 1.2;
+  --text-xl--line-height: 1.2;
+  --text-2xl--line-height: 1.15;
+  --text-3xl--line-height: 1.1;
+  --text-4xl--line-height: 1.1;
+  --text-5xl--line-height: 1;
   --color-pitch: #23702d;
   --color-pitch-dark: #287a32;
   --color-slate: #2a3680;
@@ -79,11 +89,12 @@
   /* The primary yellow's shadow side: the pressed edge of a primary button, the lower edge of a full energy cell. */
   --color-primary-shade: #c98a00;
   --color-muted: #b4bdff;
+  /* Written as words on panels, so each passes 4.5:1 on base-100 and raised. */
   --color-rarity-grassroots: #9aa3b5;
-  --color-rarity-semipro: #3fa34d;
-  --color-rarity-pro: #3f7fd6;
+  --color-rarity-semipro: #4ab35a;
+  --color-rarity-pro: #639df0;
   --color-rarity-star: #f2a33a;
-  --color-rarity-legend: #e2483d;
+  --color-rarity-legend: #f46c62;
 }
 
 @layer base {
@@ -267,7 +278,68 @@
 /*
  * Floodlight buttons: chunky and bevelled, light on the top-left edge and dark on the bottom-right, so a button looks
  * pressable at a glance. Yellow is the one main action on a screen, cyan the second, navy the rest.
+ *
+ * daisyUI writes its button rules inside the `utilities` layer, which beats `components` whatever the selector. This
+ * layer sits in `utilities` too and is declared after daisyUI's, so it wins over daisyUI, and a Tailwind class on one
+ * button still wins over it.
  */
+@layer utilities {
+  @layer floodlight {
+    .btn {
+      font-family: var(--font-display);
+      letter-spacing: 0.02em;
+      border-width: 0;
+      /* A label that wraps on a small phone stays inside its button. */
+      line-height: 1.15;
+    }
+    .btn-primary {
+      box-shadow: inset -4px -4px 0 var(--color-primary-shade), inset 4px 4px 0 #fff1a8;
+    }
+    .btn-accent, .btn-info {
+      box-shadow: inset -4px -4px 0 #2b8fc0, inset 4px 4px 0 #c4eeff;
+    }
+    .btn-success {
+      box-shadow: inset -4px -4px 0 #4f9e2a, inset 4px 4px 0 #d3f7bd;
+    }
+    .btn-warning {
+      box-shadow: inset -4px -4px 0 #b86a12, inset 4px 4px 0 #ffdcae;
+    }
+    .btn-secondary, .btn-error {
+      box-shadow: inset -4px -4px 0 #c22a48, inset 4px 4px 0 #ffc2cf;
+    }
+    .btn-outline {
+      background-color: var(--color-raised);
+      color: var(--color-base-content);
+      box-shadow: inset 0 0 0 2px var(--color-slate-light);
+    }
+    .btn-outline:hover {
+      background-color: var(--color-slate);
+      color: var(--color-base-content);
+    }
+    .btn-outline.btn-error {
+      color: #ff8ba0;
+    }
+    /* The small tag is 12px in daisyUI: the game's smallest text is --text-xs. */
+    .badge-sm {
+      height: auto;
+      padding-block: 0;
+      font-size: var(--text-xs);
+      line-height: 1.3;
+    }
+    .btn:not(.btn-ghost):active:not(:disabled) {
+      box-shadow: inset 4px 4px 0 rgb(0 0 0 / 0.35);
+    }
+    .btn:disabled {
+      color: var(--color-muted);
+      opacity: 1;
+    }
+    .btn:not(.btn-ghost):disabled {
+      background-color: var(--color-base-100);
+      box-shadow: inset 0 0 0 2px var(--color-slate);
+    }
+  }
+}
+
 @layer components {
   /*
    * A full-screen overlay's padding, kept clear of the status bar, camera and gesture bar. The app draws edge to edge
@@ -275,44 +347,6 @@
    */
   .pp-overlay {
     padding: calc(1.5rem + var(--safe-top)) calc(1.5rem + var(--safe-right)) calc(1.5rem + var(--safe-bottom)) calc(1.5rem + var(--safe-left));
-  }
-  .btn {
-    font-family: var(--font-display);
-    letter-spacing: 0.02em;
-    border-width: 0;
-  }
-  .btn-primary {
-    box-shadow: inset -4px -4px 0 var(--color-primary-shade), inset 4px 4px 0 #fff1a8;
-  }
-  .btn-accent, .btn-info {
-    box-shadow: inset -4px -4px 0 #2b8fc0, inset 4px 4px 0 #c4eeff;
-  }
-  .btn-success {
-    box-shadow: inset -4px -4px 0 #4f9e2a, inset 4px 4px 0 #d3f7bd;
-  }
-  .btn-secondary, .btn-error {
-    box-shadow: inset -4px -4px 0 #c22a48, inset 4px 4px 0 #ffc2cf;
-  }
-  .btn-outline {
-    background-color: var(--color-raised);
-    color: var(--color-base-content);
-    box-shadow: inset 0 0 0 2px var(--color-slate-light);
-  }
-  .btn-outline:hover {
-    background-color: var(--color-slate);
-    color: var(--color-base-content);
-  }
-  .btn-outline.btn-error {
-    color: var(--color-error);
-  }
-  .btn:active:not(:disabled) {
-    box-shadow: inset 4px 4px 0 rgb(0 0 0 / 0.35);
-  }
-  .btn:disabled, .btn[disabled] {
-    background-color: var(--color-raised);
-    color: var(--color-muted);
-    box-shadow: inset 0 0 0 2px var(--color-slate);
-    opacity: 1;
   }
 
   /* The striped grass behind match cards and the pitch. */

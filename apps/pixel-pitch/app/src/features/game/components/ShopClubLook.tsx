@@ -112,7 +112,7 @@ export function ClubLook({ game, onError, initialKit }: { game: GameResponse, on
               <span className="flex-1" style={{ background: kit.secondary }} />
             </span>
             <span className={`line-clamp-2 text-center text-xs leading-tight ${kit.id === chosenKit?.id ? 'text-primary' : 'text-muted'}`}>{kit.name}</span>
-            {isNew(kit.id) ? <span className="absolute -top-1.5 -right-1 bg-warning px-1 font-display text-[0.55rem] text-warning-content" aria-hidden="true">NEW</span> : null}
+            {isNew(kit.id) ? <span className="absolute -top-1.5 -right-1 bg-warning px-1 text-xs font-bold text-warning-content" aria-hidden="true">NEW</span> : null}
           </button>
         ))}
       </div>

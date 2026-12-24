@@ -18,11 +18,12 @@ export interface ScreenHelp {
 export const SCREEN_HELP: Record<ScreenId, ScreenHelp> = {
   club: {
     title: 'Your club',
-    short: 'Your home screen: the next match, what is ready to collect, and the quest with your next reward.',
+    short: 'Your home screen: collect what your club earned, get ready for the next match, and see everything there is to do.',
     more: [
-      { heading: 'Matches', text: 'League matches kick off on a timer and play themselves with the line-up you leave. Kick off now plays the next one straight away when it is free.' },
-      { heading: 'Quests', text: 'One quest at a time. Do it, then claim it here for coins, gems or packs.' },
-      { heading: 'While you are away', text: 'Your stadium earns coins and the arcade tray fills with tokens. Collect them here.' },
+      { heading: 'Collect', text: 'Your stadium earns coins and the arcade tray fills with tokens while you are away, up to a limit. One button at the top takes both.' },
+      { heading: 'Matches', text: 'League matches kick off on a timer and play themselves with the line-up you leave. Kick off now plays the next one straight away while it is free. Later on, an early kick-off and friendlies are behind the three dots.' },
+      { heading: 'To do', text: 'Rewards to claim, games to play and choices to make, in one list. What runs out first is at the top.' },
+      { heading: 'Quests', text: 'One quest at a time. Do it, then claim it in To do for coins, gems or packs.' },
       { heading: 'Login streak', text: 'A reward for each day you come back, seven days in a row.' },
     ],
   },
@@ -47,8 +48,9 @@ export const SCREEN_HELP: Record<ScreenId, ScreenHelp> = {
     more: [
       { heading: 'Energy', text: 'Each play costs one energy, and energy comes back one at a time.' },
       { heading: 'Today\'s game', text: 'One game a day pays extra tokens.' },
-      { heading: 'Medals', text: 'Bronze, silver and gold each pay once in every league: coins, tokens, then gems.' },
-      { heading: 'The tray', text: 'Tokens also fill the arcade tray while you are away. Collect them on the Club screen.' },
+      { heading: 'Medals', text: 'Bronze, silver and gold each pay once in every league: coins, tokens, then gems. Your bests and medals are for the league you are in: each one makes the games quicker, with medals to win again.' },
+      { heading: 'Skip', text: 'Once you have scored in a game, Skip takes your best score\'s tokens for one energy without playing it.' },
+      { heading: 'The tray', text: 'Tokens also fill the arcade tray while you are away. Collect at the top of the Club screen takes them.' },
     ],
   },
   league: {
@@ -60,7 +62,9 @@ export const SCREEN_HELP: Record<ScreenId, ScreenHelp> = {
     title: 'Cups',
     short: 'Knockout cups beside the league: a tie a day. Win every round to lift the cup and its rewards.',
     more: [
-      { heading: 'Ties', text: 'Play today\'s tie when you like. Not played today, it is played for you tonight.' },
+      { heading: 'Ties', text: 'One tie a day, each side a little stronger. Play today\'s tie when you like. Not played today, it is played for you tonight.' },
+      { heading: 'Who you meet', text: 'Other players\' clubs where there are some near your strength, computer sides where not. Skills count, as in crew games.' },
+      { heading: 'Penalties', text: 'A level game goes to penalties you take yourself: five kicks, then five saves. Still level, the stronger side goes through.' },
       { heading: 'The All-Comers Cup', text: 'A cup with its own rule for the line-up, open from the higher leagues.' },
     ],
   },
@@ -78,7 +82,7 @@ export const SCREEN_HELP: Record<ScreenId, ScreenHelp> = {
     more: [
       { heading: 'Stands', text: 'Build them in any order. Each level adds coins an hour.' },
       { heading: 'Corners', text: 'The corners fill in by themselves between two stands.' },
-      { heading: 'Collecting', text: 'Coins pile up while you are away, up to a limit. A build collects them first and spends them.' },
+      { heading: 'Collecting', text: 'Coins pile up while you are away, up to a limit. Collect them here or on the Club screen. A build collects them first and spends them.' },
     ],
   },
   grounds: {

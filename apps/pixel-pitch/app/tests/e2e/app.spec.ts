@@ -53,7 +53,7 @@ test.describe('First session @game', () => {
     await expect(page.getByText(/^Win \d+% · Draw \d+% · Loss \d+%$/)).toBeVisible()
     // The squad is longer than the screen: the tab bar and Auto-pick stay on screen while it scrolls.
     await expect(page.getByRole('navigation', { name: 'Primary' })).toBeInViewport()
-    await page.getByText('Lineup score').scrollIntoViewIfNeeded()
+    await page.getByRole('button', { name: /^GK: / }).scrollIntoViewIfNeeded()
     await expect(page.getByRole('navigation', { name: 'Primary' })).toBeInViewport()
     await expect(page.getByRole('button', { name: 'Auto-pick best' })).toBeInViewport()
   })
@@ -351,7 +351,12 @@ test.describe('Goals, Pass and album @game', () => {
     await passCard.click()
     await expect(page).toHaveURL(/\/pass$/)
     await expect(page.getByText(/^Tier [1-9]\d? \/ 30$/)).toBeVisible()
-    await expect(page.getByRole('list', { name: 'Tiers' }).getByRole('listitem')).toHaveCount(30)
+    // The tiers with something to claim and the next few, then all of them on a tap.
+    const tiers = page.getByRole('list', { name: 'Tiers' }).getByRole('listitem')
+    await expect(tiers.first()).toBeVisible()
+    expect(await tiers.count()).toBeLessThan(15)
+    await page.getByRole('button', { name: 'All 30 tiers' }).click()
+    await expect(tiers).toHaveCount(30)
     await expect(page.getByLabel('Tier 1 League Pass reward').getByText('Needs the League Pass')).toBeVisible()
     // The free track pays every tier but 15 (a few gems on the odd ones); the premium track pays every one.
     await expect(page.getByLabel(/^Tier \d+ free reward$/).getByText('None')).toHaveCount(1)
@@ -368,7 +373,12 @@ test.describe('Goals, Pass and album @game', () => {
     await page.goto('/album')
     await expect(page.getByText(/^0 \/ \d+ teams$/)).toBeVisible()
     await expect(page.getByText('Team power 0%')).toBeVisible()
-    await expect(page.getByRole('region', { name: 'Northvale' })).toBeVisible()
+    // The teams with a player in them first; the rest are folded by nation.
+    await expect(page.getByRole('region', { name: 'Teams you have started' }).getByRole('listitem').first()).toBeVisible()
+    const nation = page.getByRole('region', { name: 'Teams to start' }).getByRole('button', { name: /^Northvale/ })
+    await nation.click()
+    await expect(nation).toHaveAttribute('aria-expanded', 'true')
+    await expect(page.getByRole('list', { name: 'Northvale' })).toBeVisible()
     // The starter players are collected. A few of the weakest players are in no team, so up to five slots are filled in.
     await expect(page.locator('[aria-label="Not collected yet"]').first()).toBeVisible()
     const collected = await page.locator('li[aria-label]:not([aria-label="Not collected yet"])').evaluateAll(items => items.filter(item => item.closest('ul')?.className.includes('grid-cols-6')).length)

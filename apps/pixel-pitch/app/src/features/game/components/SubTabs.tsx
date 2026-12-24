@@ -29,7 +29,8 @@ export function SubTabs<T extends string>({ tabs, value, onChange, label }: { ta
           className={`relative min-h-11 flex-1 shrink-0 px-3 text-sm font-semibold whitespace-nowrap ${tab.value === value ? 'bg-raised text-primary shadow-[inset_0_-3px_0_var(--color-primary)]' : 'bg-base-100 text-muted shadow-[inset_0_0_0_2px_var(--color-slate)]'}`}
           onClick={() => onChange(tab.value)}
         >
-          {tab.label}
+          {/* Wide enough that the shortest label ("All") is still a full-size target. */}
+          <span className="inline-block min-w-5">{tab.label}</span>
           {tab.waiting ? <span className="absolute top-1.5 right-1.5 h-2 w-2 bg-error" aria-hidden="true" /> : null}
         </button>
       ))}

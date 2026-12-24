@@ -33,7 +33,7 @@ export function KickoffSheet({ game, open, kind, onClose }: { game: GameResponse
     (input: { formation: FormationId, lineup: Array<string | null> }) => gameApi.setLineup(input.formation, input.lineup),
     (current, input) => ({ ...current, club: { ...current.club, state: { ...current.club.state, formation: input.formation, lineup: input.lineup } } }),
   )
-  const { best, isBest } = useBestFormation(game)
+  const { best, gain } = useBestFormation(game)
   const now = useServerNow(game)
   const { state } = game.club
   const price = kickoffPrice(state, config, now)
@@ -88,13 +88,13 @@ export function KickoffSheet({ game, open, kind, onClose }: { game: GameResponse
         </div>
         <LineupPitch formation={state.formation} lineup={state.lineup} byId={byId} score={score} kit={kitOf(game)} onSlot={toSquad} />
         {kind === 'league' ? <span className="text-sm tabular-nums">{`Win ${formatPercent(odds.win)} · Draw ${formatPercent(odds.draw)} · Loss ${formatPercent(odds.loss)}`}</span> : null}
-        {kind === 'league' && !isBest && best
+        {kind === 'league' && gain !== null && best
           ? (
               // Another formation, with its best five, gives better odds against this rival: one tap to switch, here.
               <div className="flex flex-col gap-1.5 border-2 border-primary p-2.5" aria-label="Better formation">
                 <span className="text-sm">{`${FORMATIONS[best.formation].name} gives you better odds against ${rival.name}.`}</span>
                 <button type="button" data-sound="swap" className="btn btn-primary h-auto min-h-12 px-3 py-2 leading-snug whitespace-normal" disabled={pending} onClick={() => switchTo(best)}>
-                  {`Switch to ${FORMATIONS[best.formation].name} with your best five: win ${formatPercent(best.odds.win)}`}
+                  {`Switch to ${FORMATIONS[best.formation].name} with your best five: ${gain}`}
                 </button>
               </div>
             )

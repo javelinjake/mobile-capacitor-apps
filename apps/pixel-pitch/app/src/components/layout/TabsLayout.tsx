@@ -21,6 +21,7 @@ export function TabsLayout({ items, header, above }: { items: IconTab[], header:
   return (
     <MobileShell
       column
+      keepPlace
       // The game's own tab bar pads itself by the bottom inset.
       insetBottom={false}
       footer={(

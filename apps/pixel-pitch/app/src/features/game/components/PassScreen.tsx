@@ -1,6 +1,7 @@
 import type { GameResponse, PassTrack, Reward } from '@ld/pixel-pitch-core'
 import { maxXp, seasonDaysLeft, tierReached } from '@ld/pixel-pitch-core'
 import { useToast } from '@ld/ui'
+import { useState } from 'react'
 import { Link } from 'react-router'
 import { telemetry } from '@/lib/telemetry/telemetry'
 import { formatError } from '@/utils/format-error'
@@ -30,7 +31,13 @@ function premiumSummary(rewards: Reward[]) {
   return SUMMARY_ORDER.filter(kind => totals.has(kind)).map(kind => plural(totals.get(kind)!, ...SUMMARY_WORDS[kind])).join(', ')
 }
 
-/** The four-week League Pass season: 30 tiers earned with XP, a free reward track and a premium one. */
+/** Tiers past the one reached that are listed before "All 30": what is coming, without a wall of it. */
+const AHEAD = 5
+
+/**
+ * The four-week League Pass season: 30 tiers earned with XP, a free reward track and a premium one. The list opens on
+ * the first tier with something to claim (or the one just reached) and the next few; the rest is behind "All 30".
+ */
 export function PassScreen({ game }: { game: GameResponse }) {
   const config = useGameConfig()
   const toast = useToast()
@@ -40,6 +47,20 @@ export function PassScreen({ game }: { game: GameResponse }) {
   const tiers = config.pass.premium.length
   const daysLeft = seasonDaysLeft(game.now, config)
   const hasPass = state.idle.hasPass
+  const canClaim = (track: PassTrack, tier: number) => {
+    const reward = track === 'free' ? config.pass.free[tier - 1] : config.pass.premium[tier - 1]
+    const claimed = track === 'free' ? state.pass.claimedFree : state.pass.claimedPremium
+    return Boolean(reward) && tier <= reached && !claimed.includes(tier) && (track === 'free' || hasPass)
+  }
+  const [all, setAll] = useState(false)
+  // Where the list starts is settled when the screen opens: a tier claimed here stays, so nothing moves under a tap.
+  const [opened] = useState(() => {
+    const first = Array.from({ length: reached }, (_, index) => index + 1).find(tier => canClaim('free', tier) || canClaim('premium', tier))
+    return first ?? Math.max(1, reached)
+  })
+  // A new season that starts while the screen is open begins again at tier 1.
+  const from = Math.min(opened, Math.max(1, reached))
+  const listed = Array.from({ length: tiers }, (_, index) => index + 1).filter(tier => all || (tier >= from && tier <= reached + AHEAD))
 
   return (
     <div className="flex flex-col gap-4">
@@ -70,15 +91,14 @@ export function PassScreen({ game }: { game: GameResponse }) {
         <span className="text-accent">League Pass</span>
       </div>
       <ol className="-mt-3 flex flex-col gap-1" aria-label="Tiers">
-        {Array.from({ length: tiers }, (_, index) => {
-          const tier = index + 1
+        {listed.map((tier) => {
+          const index = tier - 1
           const unlocked = tier <= reached
           const cell = (track: PassTrack) => {
             const reward = track === 'free' ? config.pass.free[index] : config.pass.premium[index]
             const claimed = (track === 'free' ? state.pass.claimedFree : state.pass.claimedPremium).includes(tier)
             if (!reward)
               return <span className="flex min-h-11 items-center text-muted">None</span>
-            const canClaim = unlocked && !claimed && (track === 'free' || hasPass)
             return (
               <div className="flex flex-col items-start gap-1">
                 <RewardText reward={reward} />
@@ -87,14 +107,14 @@ export function PassScreen({ game }: { game: GameResponse }) {
                   ? reward.kind === 'kit'
                     ? <Link to={`/club/look?kit=${reward.id ?? ''}`} className="btn btn-xs btn-outline min-h-11 px-3">Wear it now</Link>
                     : <span className="flex min-h-11 items-center text-success">Claimed</span>
-                  : canClaim
+                  : canClaim(track, tier)
                     ? <button type="button" data-sound="collect" className="btn btn-xs btn-primary min-h-11 px-3" aria-label={`Claim ${track} tier ${tier}`} disabled={claim.isPending} onClick={() => claim.mutate({ track, tier }, { onSuccess: () => telemetry.track('pass_tier_claimed', { track, tier }), onError: error => toast.push(formatError(error), 'error') })}>Claim</button>
-                    : <span className="flex min-h-11 items-center leading-tight text-muted">{!unlocked ? 'Locked' : 'Needs the League Pass'}</span>}
+                    : unlocked ? <span className="flex min-h-11 items-center leading-tight text-muted">Needs the League Pass</span> : null}
               </div>
             )
           }
           return (
-            <li key={tier} className={`grid grid-cols-[3rem_1fr_1fr] items-center gap-2 border-2 p-2 ${unlocked ? 'border-slate bg-base-100' : 'border-base-300 opacity-70'}`} aria-label={`Tier ${tier}${unlocked ? ', reached' : ''}`}>
+            <li key={tier} className={`grid grid-cols-[3rem_1fr_1fr] items-center gap-2 border-2 p-2 ${unlocked ? 'border-slate bg-base-100' : 'border-base-300 opacity-70'}`} aria-label={`Tier ${tier}, ${unlocked ? 'reached' : 'not reached yet'}`}>
               <span className="font-display text-xs">{tier}</span>
               <div aria-label={`Tier ${tier} free reward`}>{cell('free')}</div>
               <div className={`-my-2 -mr-2 self-stretch border-l-2 border-accent/60 p-2 ${hasPass ? '' : 'bg-accent/10'}`} aria-label={`Tier ${tier} League Pass reward`}>{cell('premium')}</div>
@@ -102,6 +122,7 @@ export function PassScreen({ game }: { game: GameResponse }) {
           )
         })}
       </ol>
+      {all || listed.length === tiers ? null : <button type="button" className="btn btn-outline min-h-11" onClick={() => setAll(true)}>{`All ${tiers} tiers`}</button>}
     </div>
   )
 }

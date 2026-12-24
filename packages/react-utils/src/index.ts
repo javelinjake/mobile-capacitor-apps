@@ -1,4 +1,5 @@
 export { countdownState, type CountdownState, serverOffset, useCountdown, useNow, useServerNow } from './clock'
+export { useCountUp } from './count-up'
 export { useDialogFocus } from './dialog-focus'
 export { createGameClock, type GameClock, useGameClock, type UseGameClockOptions } from './game-clock'
 export { usePaginationState } from './pagination'

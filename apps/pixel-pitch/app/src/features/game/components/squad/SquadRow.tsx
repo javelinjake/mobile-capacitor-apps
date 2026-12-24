@@ -47,6 +47,12 @@ export function SquadRow({ entry, kit, starter, locked = false, fresh, trainable
   const { player, card, fielded } = entry
   const progress = mergeProgress(entry, config)
   const blocked = selecting && (starter || locked)
+  // One tag beside the name, the most useful one: with two, a small phone has no room left for the name.
+  const tag = progress.ready && !progress.top
+    ? { text: 'MERGE', tone: 'badge-success' }
+    : fresh
+      ? { text: 'NEW', tone: 'badge-secondary' }
+      : progress.short === 1 && card.copies > 0 ? { text: '1 TO MERGE', tone: 'badge-warning' } : null
   return (
     <button
       type="button"
@@ -62,15 +68,13 @@ export function SquadRow({ entry, kit, starter, locked = false, fresh, trainable
         : <span className="w-0" aria-hidden="true" />}
       <span className="relative">
         <PlayerSprite player={player} kit={kit} scale={compact ? 1 : 2} shirt={entry.shirt} />
-        {starter ? <span className="absolute -top-1.5 -left-1.5 bg-primary px-0.5 text-[0.5rem] leading-3 font-bold text-primary-content">START</span> : null}
+        {starter ? <span className="absolute -top-1.5 -left-1.5 bg-primary px-0.5 text-xs leading-4 font-bold text-primary-content">START</span> : null}
       </span>
       <span className="flex min-w-0 flex-col gap-0.5 leading-tight">
         <span className="flex min-w-0 items-center gap-1.5">
           <NationFlag nation={player.nation} />
           <span className="truncate">{player.name}</span>
-          {fresh ? <span className="badge badge-secondary badge-sm shrink-0">NEW</span> : null}
-          {progress.ready && !progress.top ? <span className="badge badge-success badge-sm shrink-0">MERGE</span> : null}
-          {progress.short === 1 && card.copies > 0 ? <span className="badge badge-warning badge-sm shrink-0">1 TO MERGE</span> : null}
+          {tag ? <span className={`badge badge-sm shrink-0 ${tag.tone}`}>{tag.text}</span> : null}
           {locked ? <span className="badge badge-sm shrink-0">LOCKED</span> : null}
           {compact ? <span className="shrink-0 text-sm text-muted">{player.position}</span> : null}
           {compact && !progress.top && !progress.ready && card.copies > 0 ? <span className="shrink-0 text-sm text-muted tabular-nums" aria-label={`${progress.have} of ${progress.need} copies`}>{`${progress.have}/${progress.need}`}</span> : null}
@@ -91,7 +95,7 @@ export function SquadRow({ entry, kit, starter, locked = false, fresh, trainable
                     ? <span className="text-muted">top</span>
                     : progress.ready
                       ? <span className="font-bold text-success">Ready to merge</span>
-                      : <span className="text-muted tabular-nums">{`${progress.have}/${progress.need} copies`}</span>)}
+                      : <span className="whitespace-nowrap text-muted tabular-nums">{`${progress.have}/${progress.need} copies`}</span>)}
                 </span>
               </>
             )}

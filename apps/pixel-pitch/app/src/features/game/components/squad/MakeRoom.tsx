@@ -72,7 +72,7 @@ export function MakeRoom({ game, onDone }: { game: GameResponse, onDone: () => v
         ? (
             <div className="flex items-center gap-2 bg-raised px-2 py-1.5">
               <span className="flex-1 pl-1 text-sm">{`Showing the ${only.size} picked. Untick any to keep.`}</span>
-              <button type="button" className="btn btn-ghost btn-sm min-h-9" onClick={() => setOnly(null)}>Show everyone</button>
+              <button type="button" className="btn btn-ghost btn-sm min-h-11" onClick={() => setOnly(null)}>Show everyone</button>
             </div>
           )
         : null}

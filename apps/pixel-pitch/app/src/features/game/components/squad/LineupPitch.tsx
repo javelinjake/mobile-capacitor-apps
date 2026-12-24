@@ -19,16 +19,43 @@ function slotPositions(formation: FormationId) {
   })
 }
 
+/** What the colours and pips on the pitch mean. */
+export function PitchKey() {
+  const { chemistry: rules } = useGameConfig()
+  return (
+    <div className="flex flex-wrap gap-x-3 gap-y-1.5 text-sm" aria-label="What the colours mean">
+      <span>
+        <span className="bg-success px-1 font-bold text-success-content">70</span>
+        {' own position'}
+      </span>
+      <span>
+        <span className="bg-warning px-1 font-bold text-warning-content">63</span>
+        {' near their position: 90% or 75%'}
+      </span>
+      <span>
+        <span className="bg-error px-1 font-bold text-error-content">39</span>
+        {' out of position: 55%'}
+      </span>
+      <span className="flex items-center gap-1">
+        <ChemPips pips={2} max={rules.maxPips} />
+        {' chemistry'}
+      </span>
+    </div>
+  )
+}
+
 /**
  * The five on the half pitch. Each shirt carries what they play at in this slot (coloured by how well they suit it),
- * their flag, their initial and surname (two players can share a surname), and their chemistry pips underneath.
+ * their flag, their initial and surname (two players can share a surname), and their chemistry pips underneath. The key to
+ * the colours goes under it unless the screen keeps it elsewhere (`legend`).
  */
-export function LineupPitch({ formation, lineup, byId, score, kit, onSlot }: {
+export function LineupPitch({ formation, lineup, byId, score, kit, legend = true, onSlot }: {
   formation: FormationId
   lineup: ReadonlyArray<string | null>
   byId: ReadonlyMap<string, SquadCard>
   score: LineupScore
   kit: readonly [string, string]
+  legend?: boolean
   onSlot: (slot: number) => void
 }) {
   const { chemistry: rules } = useGameConfig()
@@ -79,24 +106,7 @@ export function LineupPitch({ formation, lineup, byId, score, kit, onSlot }: {
           )
         })}
       </section>
-      <div className="flex flex-wrap gap-x-3 gap-y-1 text-xs" aria-label="What the colours mean">
-        <span>
-          <span className="bg-success px-1 font-bold text-success-content">70</span>
-          {' own position'}
-        </span>
-        <span>
-          <span className="bg-warning px-1 font-bold text-warning-content">63</span>
-          {' near their position: 90% or 75%'}
-        </span>
-        <span>
-          <span className="bg-error px-1 font-bold text-error-content">39</span>
-          {' out of position: 55%'}
-        </span>
-        <span className="flex items-center gap-1">
-          <ChemPips pips={2} max={rules.maxPips} />
-          {' chemistry'}
-        </span>
-      </div>
+      {legend ? <PitchKey /> : null}
     </>
   )
 }

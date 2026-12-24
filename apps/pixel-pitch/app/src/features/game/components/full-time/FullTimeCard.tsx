@@ -50,8 +50,8 @@ function FeaturedStill({ report, moment, onPlay }: { report: MatchReport, moment
 
 /**
  * Full time from the saved report: the headline, the moment that mattered (tap to watch), the highlights, a timeline
- * of what was recorded and what made the difference, with one thing to do next. Shown above the rewards; Continue
- * stays pinned below, so none of this has to be watched. A match from the history leaves the advice out (`advice`):
+ * of what was recorded and what made the difference, with one thing to do next. Shown under the result and what it paid;
+ * Continue stays pinned below, so none of this has to be watched. A match from the history leaves the advice out (`advice`):
  * it is about the club as it is now.
  */
 export function FullTimeCard({ report, favourite, context, headline = true, advice: advise = true }: { report: MatchReport, favourite?: boolean, context?: FullTimeContext, headline?: boolean, advice?: boolean }) {
@@ -118,7 +118,7 @@ export function FullTimeCard({ report, favourite, context, headline = true, advi
                 ? (
                     <button
                       type="button"
-                      className="btn btn-primary mt-1 h-12 text-lg"
+                      className="btn btn-outline mt-1 h-12 text-lg"
                       onClick={() => {
                         telemetry.track('full_time_action', { action: advice.action!.kind })
                         void navigate(ROUTE[advice.action!.kind])

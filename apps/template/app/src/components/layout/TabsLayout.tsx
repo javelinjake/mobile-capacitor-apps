@@ -18,6 +18,7 @@ export function TabsLayout() {
 
   return (
     <MobileShell
+      keepPlace
       footer={(
         <>
           <OfflineBanner offline={offline} pendingCount={pendingCount} />

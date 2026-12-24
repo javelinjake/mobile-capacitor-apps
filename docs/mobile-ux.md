@@ -23,6 +23,12 @@ three). `pnpm review` checks the ones marked **checked**.
   (a question with its clock running). Home is an outlined button and Back a bare one the same size (the banner's full
   height), with a gap between: side by side at 44px with no gap, players hit one for the other. A screen whose Back already
   goes home shows Home instead of Back. The banner title steps down below 375px so it still fits beside both.
+- **Back and the tab bar open a screen where it was left** (`MobileShell keepPlace`, on in the template); any other link
+  opens it at the top. A player halfway down a list who looks at one row and comes back should not have to find their
+  place again. A tab bar of your own passes `TAB_LINK_STATE` as its links' state. Tapping the tab already open scrolls
+  to the top.
+- **Nothing scrolls the page but the player.** A hint whose target is out of view points the way from the edge of the
+  screen. Scrolling to the target takes the card being read off the screen.
 - **A tab label is one line on a 320px phone.** Four tabs leave 80px each, and a two-word label that breaks makes its
   tab taller than the rest. `BottomTabBar` keeps labels on one line and steps the `bold` type down with the width;
   measure a new label at 320px before adding a tab.
@@ -120,6 +126,21 @@ three). `pnpm review` checks the ones marked **checked**.
 - **A long or growing list gets its own page, not a sheet or menu** (members to remove, settings with many rows).
 - **A list that can reach hundreds shows the few that matter first**: yours, your group's, the most picked, then the
   best, a dozen in all. Search covers the whole list, and "Show all 34" is one press away.
+
+## What stands out
+
+- **What the player came back for is the first thing on the home screen**, with its button, on the first screen of the
+  smallest phone. Pixel Pitch had its coins 2.5 screens down, and players scrolled to find them.
+- **One filled main button on a screen.** The second is quieter, the rest are outlined. Thirteen outlined cards and
+  eleven filled buttons on one home screen meant nothing stood out.
+- **One list of what there is to do**, what runs out first at the top, not a card for each. A claimed row stays put for
+  a moment and says what it paid.
+- **A badge means there is something to take now.** A dot that is always lit (energy to spend, items that can wait)
+  teaches the player to ignore all of them.
+- **Ask one question at a time** (alerts, saving the account, usage data, an offer), below what there is to do.
+- **A theme's button styles go in a layer inside `utilities`, declared after daisyUI's.** daisyUI writes its rules in
+  `utilities`, which beats `components` whatever the selector, so styles in `components` are silently ignored. Check
+  a themed button, a disabled one included, in the browser's computed styles.
 
 ## Choices and safety
 

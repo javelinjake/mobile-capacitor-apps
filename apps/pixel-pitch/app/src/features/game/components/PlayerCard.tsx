@@ -47,8 +47,8 @@ export function PlayerCard({ player, rating, stars = 1, kit, scale = 2, tag = nu
       </div>
       <img src={art(`badges/pos_${player.position.toLowerCase()}.png`)} alt="" className="pixel absolute" style={{ left: u(5), top: u(13), width: u(19), height: u(9) }} />
       <img src={art(`flags/flag_${NATIONS[player.nation].toLowerCase()}.png`)} alt="" className="pixel absolute" style={{ left: u(29), top: u(29), width: u(14), height: u(10) }} />
-      <span className="absolute block truncate text-center text-base-content leading-none" style={{ left: u(4), top: u(43), width: u(40), fontSize: u(5.5) }}>{surname(player.name)}</span>
-      <span className="absolute block text-center font-display leading-none text-primary" style={{ left: u(4), top: u(49.5), width: u(40), fontSize: u(5) }}>{rating}</span>
+      <span className="absolute block truncate text-center text-base-content leading-none" style={{ left: u(4), top: u(43), width: u(40), fontSize: u(6.5) }}>{surname(player.name)}</span>
+      <span className="absolute block text-center font-display leading-none text-primary" style={{ left: u(4), top: u(49.75), width: u(40), fontSize: u(6.5) }}>{rating}</span>
       {Array.from({ length: 5 }, (_, pip) => (
         <span key={pip} className="absolute block" style={{ left: u(5 + pip * 4), top: u(57), width: u(2), height: u(2), background: pip < stars ? 'var(--color-primary)' : '#3a3f72' }} />
       ))}

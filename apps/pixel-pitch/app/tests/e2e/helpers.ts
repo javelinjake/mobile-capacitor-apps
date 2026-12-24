@@ -122,6 +122,16 @@ export async function advanceClock(page: Page, ms: number) {
 
 export const tab = (page: Page, name: string) => page.getByRole('navigation', { name: 'Primary' }).getByRole('link', { name })
 
+/** The club screen's To do list, opened out so every row is there whatever else is waiting. */
+export async function todoList(page: Page) {
+  const list = page.getByRole('region', { name: 'To do' })
+  await expect(list.getByRole('listitem').first()).toBeVisible()
+  const all = list.getByRole('button', { name: /^Show all/ })
+  if (await all.isVisible())
+    await all.click()
+  return list
+}
+
 /** Settings is behind the button in the header of the tab screens, not a tab of its own. */
 export async function openSettings(page: Page) {
   await page.getByRole('link', { name: 'Settings' }).click()
