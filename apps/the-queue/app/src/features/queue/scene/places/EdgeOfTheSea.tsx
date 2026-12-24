@@ -1,4 +1,4 @@
-import { WAVE } from './Coast'
+import { WAVE } from '@/components/places/Coast'
 
 const WAVES = [0, 1, 2, 3, 4, 5, 6].map(index => `M${-11 + index * 56} ${index % 2 === 0 ? -126 : -104}${WAVE}`).join('')
 

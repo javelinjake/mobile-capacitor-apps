@@ -12,7 +12,8 @@ export interface NumberStyle {
   plain?: boolean
 }
 
-function inFull(value: number): string {
+/** 70,000,001 */
+export function inFull(value: number): string {
   return Math.floor(value).toLocaleString('en-GB')
 }
 

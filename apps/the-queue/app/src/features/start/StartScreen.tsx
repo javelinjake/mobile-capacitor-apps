@@ -5,7 +5,7 @@ import { game } from '@/lib/game/game'
 export function StartScreen() {
   return (
     <FrontDoor label="A red door with three people waiting outside it" line="Three people are waiting outside a door." answer="Nobody’s asked what for.">
-      <button type="button" className="btn btn-primary btn-main mt-10 min-h-17.5 w-full" onClick={() => game.join()}>Join the back</button>
+      <button type="button" className="btn btn-primary btn-main mt-10 min-h-17.5 w-full short:mt-6" onClick={() => game.join()}>Join the back</button>
       <p className="pt-5 text-center text-base font-semibold leading-[1.35]">About five hours, and it ends</p>
     </FrontDoor>
   )

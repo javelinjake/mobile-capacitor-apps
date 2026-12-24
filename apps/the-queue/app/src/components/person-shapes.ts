@@ -57,6 +57,9 @@ export function lookOf(index: number): Look {
   return FIRST_THREE[index] ?? CROWD[(index + 13) % CROWD.length]!
 }
 
+/** The eleven along the bottom of the ticket. */
+export const ON_THE_TICKET: Look[] = ['hat', 'plain', 'tea', 'plain', 'bag', 'plain', 'bobble', 'plain', 'brolly', 'plain', 'chair']
+
 /** The door: a frame, the door, its handle and its letterbox. Its bottom middle is at 0. */
 export const DOOR: Shape[] = [
   { d: 'M-34 -112H34V0H-34Z', fill: 'white' },

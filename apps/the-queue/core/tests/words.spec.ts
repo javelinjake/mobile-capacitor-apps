@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { LINES, nextLine, nextLineAfter, PLACES, RUMOURS, sayDuration, UPGRADES, writeArrivals, writeClaims, writeDuration, writeMoney, writePeople, writePlaceLine, writePrice, writeReminder, writeSummary, writeThoughts, writeTimes } from '../src'
+import { LINES, nextLine, nextLineAfter, PLACES, RUMOURS, sayDuration, ticketRows, UPGRADES, writeArrivals, writeClaims, writeDuration, writeMoney, writePeople, writePlaceLine, writePrice, writeReminder, writeSummary, writeThoughts, writeTicketNumber, writeTimes } from '../src'
 import { queueAt } from './queue-at'
 
 const SPEC = readFileSync(new URL('../../../../docs/the-queue/spec.md', import.meta.url), 'utf8')
@@ -103,6 +103,24 @@ describe('sentences', () => {
       '9,000 people, 18 minutes in',
       '160,000 people, you’re here',
       '3.2 million people',
+    ])
+  })
+})
+
+describe('the ticket', () => {
+  it('says what they wanted, how long they waited, and every rumour they spread', () => {
+    expect(writeTicketNumber()).toBe('No. 70,000,001')
+    expect(ticketRows({ wanted: 'A sit down', waited: 17_820, rumours: ['bus', 'cheese', 'free', 'closing'] })).toEqual([
+      { label: 'Wanted', value: 'A sit down' },
+      { label: 'Waited', value: '4 hours 57 minutes' },
+      { label: 'Thought it was', value: 'A bus, cheese, free, closing' },
+    ])
+  })
+
+  it('says Nothing, thanks if they typed nothing, and leaves out rumours they never spread', () => {
+    expect(ticketRows({ wanted: '', waited: 60, rumours: [] })).toEqual([
+      { label: 'Wanted', value: 'Nothing, thanks' },
+      { label: 'Waited', value: '1 minute' },
     ])
   })
 })

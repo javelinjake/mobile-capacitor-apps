@@ -18,7 +18,7 @@ export function FrontDoor({ withYou = false, label, line, answer, children }: { 
     <Screen>
       <main className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain">
         <header className="z-10 flex shrink-0 items-start justify-between pl-5.5 pr-4" style={{ paddingTop: 'calc(var(--safe-top) + 1rem)' }}>
-          <h1 className="pt-4 text-[3.875rem] font-black leading-[.88] tracking-[-0.045em]">
+          <h1 className="pt-4 text-[3.875rem] font-black leading-[.88] tracking-[-0.045em] short:pt-1 short:text-5xl">
             The
             <br />
             Queue
@@ -43,8 +43,8 @@ export function FrontDoor({ withYou = false, label, line, answer, children }: { 
               : null}
           </svg>
         </div>
-        <div className="z-10 flex shrink-0 flex-col px-5 pb-[max(1rem,3.8dvh)]">
-          <p className="px-1 pt-6.5 text-2xl font-extrabold leading-[1.2] tracking-[-0.02em]">{line}</p>
+        <div className={`z-10 flex shrink-0 flex-col px-5 ${withYou ? 'pb-[max(1rem,2.6dvh)]' : 'pb-[max(1rem,3.8dvh)]'}`}>
+          <p className="px-1 pt-6.5 text-2xl short:pt-3 font-extrabold leading-[1.2] tracking-[-0.02em]">{line}</p>
           <p className="px-1 pt-2 text-xl font-medium leading-[1.35]">{answer}</p>
           {children}
         </div>
