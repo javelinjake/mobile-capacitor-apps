@@ -1,5 +1,5 @@
 import type { Profile } from '@/lib/workout/profile'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { RouterProvider } from 'react-router'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { WorkoutProvider } from '@/app/WorkoutProvider'
@@ -82,8 +82,13 @@ describe('finder screen', () => {
     fireEvent.click(await screen.findByRole('link', { name: 'Find a workout' }))
     fireEvent.click(await screen.findByRole('button', { name: 'Bodyweight only' }))
     fireEvent.click(screen.getByRole('button', { name: '20 min' }))
-    const first = (await screen.findAllByRole('article'))[0]!
-    fireEvent.click(within(first).getByRole('button', { name: 'Start now' }))
+    // The answer just tapped is being saved, and Start now is locked until that ends: a tap before then does nothing.
+    const start = () => within(screen.getAllByRole('article')[0]!).getByRole<HTMLButtonElement>('button', { name: 'Start now' })
+    await waitFor(async () => {
+      expect((await db.repository().readLibrary()).profile).toMatchObject({ kit: 'bodyweight', minutes: 20 })
+      expect(start().disabled).toBe(false)
+    })
+    fireEvent.click(start())
     expect(await screen.findByRole('button', { name: 'Log set 1' })).toBeTruthy()
     expect(screen.getByTestId('suggestion').textContent).toMatch(/First time/)
     const lib = await db.repository().readLibrary()
