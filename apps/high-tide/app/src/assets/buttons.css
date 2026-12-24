@@ -1,0 +1,56 @@
+/*
+ * In the utilities layer so they beat daisyUI's own button rules, which are in a layer inside it. `:where` keeps them
+ * weaker than a Tailwind class on the button itself.
+ */
+@layer utilities {
+  :where(.btn) {
+    min-height: 3.75rem;
+    border-color: transparent;
+    border-radius: 1.25rem;
+    font-family: var(--font-big);
+    font-size: 1.25rem;
+    font-weight: 400;
+  }
+  /* Words with a line under them: the second choice, always there and never shouting. */
+  :where(.btn-link) {
+    min-height: 2.875rem;
+    padding-inline: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  /* White lines round nothing, for the two ways off the home screen. */
+  :where(.btn-outline) {
+    min-height: 3.25rem;
+    border-color: currentColor;
+    border-width: 3px;
+    background: transparent;
+    color: inherit;
+    font-family: var(--font-sans);
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  :where(.btn-ghost) {
+    min-height: 3rem;
+    color: inherit;
+  }
+  /* Still the button it was, only faded: what it says while it waits has to be readable on a dark panel. */
+  :where(.btn-primary:disabled) {
+    background-color: var(--color-primary);
+    color: var(--color-primary-content);
+    opacity: 0.6;
+  }
+  :where(.btn-secondary:disabled) {
+    background-color: var(--color-secondary);
+    color: var(--color-secondary-content);
+    opacity: 0.6;
+  }
+  :where(.btn-link:disabled) {
+    color: inherit;
+    opacity: 0.6;
+  }
+}

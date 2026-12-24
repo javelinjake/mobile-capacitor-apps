@@ -15,7 +15,7 @@ export { getPlatform, isAndroid, isIos, isNativePlatform, isPluginAvailable, typ
 export { requestStoreReview } from './review'
 export { createSeenFlag, type SeenFlag } from './seen-flag'
 export { share, type SharePayload } from './share'
-export { shareImage, type ShareImageOptions, type ShareImageResult } from './share-image'
+export { type FileToShare, shareFiles, shareImage, type ShareImageOptions, type ShareImageResult, type ShareWords } from './share-image'
 export { hideSplashScreen } from './splash-screen'
 export { setStatusBarAppearance, type StatusBarAppearance } from './status-bar'
 export { checkStoreUpdate, installStoreUpdate, openStorePage, type StoreUpdateInfo } from './store-update'

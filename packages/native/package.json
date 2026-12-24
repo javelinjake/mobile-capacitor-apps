@@ -10,6 +10,7 @@
     "./orientation": "./src/screen-orientation.ts",
     "./social": "./src/social-sign-in.ts",
     "./purchases": "./src/purchases.ts",
+    "./unlock": "./src/unlock.ts",
     "./notification-plan": "./src/notification-plan.ts",
     "./location": "./src/location.ts",
     "./biometrics": "./src/biometrics.ts",

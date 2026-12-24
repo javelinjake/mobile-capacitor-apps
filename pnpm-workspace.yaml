@@ -47,6 +47,9 @@ catalog:
   "@types/three": 0.187.0
   "@dimforge/rapier3d-compat": 0.21.0
   "@fontsource/nunito": ^5.3.0
+  "@fontsource/titan-one": ^5.3.1
+  "@fontsource-variable/quicksand": ^5.3.1
+  "@fontsource/quicksand": ^5.3.1
 
   # Backend (one Payload + Better Auth app per product; versions match lewis-digital-next-starter)
   next: ^16.4.2
