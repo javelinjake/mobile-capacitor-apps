@@ -48,11 +48,13 @@ export interface NativeCapabilities {
   ota?: boolean
   /** Rewarded ads through Google AdMob, which the player chooses to watch. Needs `admob` app ids (test ids until then). */
   ads?: boolean
+  /** Words read aloud by the phone's own voice, for an app that offers to. No permission. */
+  speech?: boolean
 }
 
 export type NativeCapability = keyof NativeCapabilities
 
-export const NATIVE_CAPABILITIES: readonly NativeCapability[] = ['push', 'location', 'biometrics', 'barcode', 'audio', 'filePicker', 'ota', 'ads']
+export const NATIVE_CAPABILITIES: readonly NativeCapability[] = ['push', 'location', 'biometrics', 'barcode', 'audio', 'filePicker', 'ota', 'ads', 'speech']
 
 /** AdMob app ids, one per store, from the AdMob console (Apps > App settings). */
 export interface AdMobIds {

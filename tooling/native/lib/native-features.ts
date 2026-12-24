@@ -16,6 +16,7 @@ export const NATIVE_FEATURES: Record<NativeCapability, { entry: string, plugins:
   audio: { entry: '@ld/native/audio', plugins: ['@capacitor-community/native-audio'] },
   filePicker: { entry: '@ld/native/file-picker', plugins: ['@capawesome/capacitor-file-picker'] },
   ota: { entry: '@ld/native/updates', plugins: ['@capgo/capacitor-updater'] },
+  speech: { entry: '@ld/native/speech', plugins: ['@capacitor-community/text-to-speech'] },
   ads: { entry: '@ld/native/ads', plugins: ['@capacitor-community/admob'] },
 }
 

@@ -2,6 +2,7 @@ export { countdownState, type CountdownState, serverOffset, useCountdown, useNow
 export { useCountUp } from './count-up'
 export { useDialogFocus } from './dialog-focus'
 export { createGameClock, type GameClock, useGameClock, type UseGameClockOptions } from './game-clock'
+export { useMediaQuery } from './media-query'
 export { usePaginationState } from './pagination'
 export { type EffectsSetting, useReducedEffects } from './reduced-effects'
 export { useSecondTick } from './second-tick'

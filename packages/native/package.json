@@ -22,7 +22,8 @@
     "./updates": "./src/updates.ts",
     "./live-updates": "./src/live-updates.ts",
     "./ads": "./src/ads.ts",
-    "./tilt": "./src/tilt.ts"
+    "./tilt": "./src/tilt.ts",
+    "./speech": "./src/speech.ts"
   },
   "scripts": {
     "build": "tsc --noEmit -p tsconfig.json",
@@ -37,6 +38,7 @@
     "@capacitor-community/in-app-review": "catalog:",
     "@capacitor-community/keep-awake": "catalog:",
     "@capacitor-community/native-audio": "catalog:",
+    "@capacitor-community/text-to-speech": "catalog:",
     "@capacitor-firebase/messaging": "catalog:",
     "@capacitor/app": "catalog:",
     "@capacitor/barcode-scanner": "catalog:",
@@ -75,6 +77,9 @@
     "@capacitor-community/native-audio": {
       "optional": true
     },
+    "@capacitor-community/text-to-speech": {
+      "optional": true
+    },
     "@capacitor-firebase/messaging": {
       "optional": true
     },
@@ -101,6 +106,7 @@
     "@capacitor-community/in-app-review": "catalog:",
     "@capacitor-community/keep-awake": "catalog:",
     "@capacitor-community/native-audio": "catalog:",
+    "@capacitor-community/text-to-speech": "catalog:",
     "@capacitor-firebase/messaging": "catalog:",
     "@capacitor/app": "catalog:",
     "@capacitor/barcode-scanner": "catalog:",
