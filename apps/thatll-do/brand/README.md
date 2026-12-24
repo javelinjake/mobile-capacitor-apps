@@ -6,4 +6,6 @@ Every logo, icon, favicon, store image and launch screen for this app, drawn by 
 pnpm --filter @ld/app-thatll-do brand:build
 ```
 
-This is the placeholder brand every new app starts with. What each file is for, how to draw your own, and how the files reach the web app and the stores: [docs/brand.md](../../../docs/brand.md).
+The icon is the collie from the design canvas. The logo is measured the same way as the app's `Logo` component, and shares its sheep.
+
+`logo.svg` is dark green, for grass or a white page. `logo-on-hedge.svg` is white, for a dark one. What the other files are for, and how they reach the web app and the stores: [docs/brand.md](../../../docs/brand.md).

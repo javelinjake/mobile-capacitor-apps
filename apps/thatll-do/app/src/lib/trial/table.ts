@@ -61,7 +61,7 @@ async function goBackOn(): Promise<TrialTable> {
   }
 }
 
-async function readTable(): Promise<TrialTable> {
+export async function readTable(): Promise<TrialTable> {
   if (!await knownPlayer())
     return learn(await goBackOn())
   try {

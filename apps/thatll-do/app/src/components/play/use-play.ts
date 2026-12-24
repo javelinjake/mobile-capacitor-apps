@@ -188,7 +188,8 @@ export function usePlay(round: Round, { canvas, room, onBegin, onOver }: {
           const { home, ending } = loop.getTally()
           if (want)
             ran.current += played
-          if (ran.current >= LEARNT_AFTER && !game.getView().save.seen.howToRun)
+          // With one home there is nothing left to teach, and That’ll do has to be there to press.
+          if ((ran.current >= LEARNT_AFTER || home > 0) && !game.getView().save.seen.howToRun)
             game.change(save => ({ ...save, seen: { ...save.seen, howToRun: true } }))
           if (ending) {
             enter('over')

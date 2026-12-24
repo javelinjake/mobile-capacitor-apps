@@ -43,6 +43,7 @@ No permission prompt or store privacy answer until the app calls them.
 | `@ld/native/react` | network, app state, back button, deep links, keyboard, `useKeepAwake` |
 | `@ld/native/notifications` | local notifications through a tested policy (quiet hours, daily cap, enabled types) |
 | `@ld/native/social`, `/purchases`, `/orientation` | Apple and Google sign-in, RevenueCat, orientation lock |
+| `@ld/native/shop` | A few things to buy, once each, in a game with no server for them: prices, buying, restoring, checking at launch, and a pretend shop for mock builds |
 
 ### Opt-in: turn on a capability first
 
