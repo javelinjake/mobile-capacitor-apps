@@ -1,0 +1,33 @@
+{
+  "name": "@ld/high-tide-core",
+  "type": "module",
+  "version": "0.1.0",
+  "private": true,
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "build": "tsc --noEmit -p tsconfig.json",
+    "lint": "eslint .",
+    "ts": "tsc --noEmit -p tsconfig.json",
+    "test:unit": "vitest run",
+    "architecture:check": "bash ../../../tooling/architecture-check/architecture-check.sh .",
+    "solve": "tsx scripts/solve.ts",
+    "survey": "tsx scripts/survey.ts",
+    "tune": "tsx scripts/tune.ts",
+    "make:dailies": "tsx scripts/make-dailies.ts"
+  },
+  "dependencies": {
+    "@ld/utils": "workspace:*",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@ld/config-eslint": "workspace:*",
+    "@ld/config-typescript": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}
