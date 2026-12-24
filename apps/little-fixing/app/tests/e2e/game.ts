@@ -15,7 +15,7 @@ export function player(page: Page) {
     await page.getByRole('button', { name: /^A(?::|$)/ }).click()
   }
 
-  return {
+  const phone = {
     main,
     speech,
 
@@ -36,6 +36,8 @@ export function player(page: Page) {
     /** Turns to face something there is no walking into. */
     async face(direction: Direction, hint: string) {
       await arrow(direction).click()
+      // The words alone are not enough: what to do next can say the same before you have turned.
+      await expect(main).toHaveAttribute('data-facing', direction)
       await expect(page.getByTestId('action')).toContainText(hint)
     },
 
@@ -52,6 +54,18 @@ export function player(page: Page) {
       }
     },
 
+    /** Out to the gate and back, to stand at the printer with everything it needs. */
+    async goToThePrinter() {
+      await phone.holdUntil('down', '13,10')
+      await pressA('Look at the gate')
+      await phone.listen()
+      await phone.holdUntil('up', '5,0')
+      await phone.step('down', '5,1')
+      await phone.step('right', '6,1')
+      await phone.step('right', '7,1')
+      await phone.face('up', 'Use the printer')
+    },
+
     /** Turns the phone on its side, or back. */
     async turn() {
       const { width, height } = page.viewportSize()!
@@ -59,4 +73,5 @@ export function player(page: Page) {
       await expect(main).toHaveAttribute('data-shape', height > width ? 'sideways' : 'upright')
     },
   }
+  return phone
 }

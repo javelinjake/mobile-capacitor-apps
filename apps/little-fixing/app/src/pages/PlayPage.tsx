@@ -5,8 +5,8 @@ import { lightAt, village } from '@ld/little-fixing-core'
 import { isNativePlatform, setStatusBarAppearance } from '@ld/native'
 import { useReducedEffects } from '@ld/react-utils'
 import { useEffect, useMemo, useRef } from 'react'
+import { useFingers } from '@/features/buttons/fingers'
 import { Pair } from '@/features/buttons/Pair'
-import { useSecondThumb } from '@/features/buttons/second-thumb'
 import { useKeys } from '@/features/buttons/use-keys'
 import { WalkPad } from '@/features/buttons/WalkPad'
 import { Bolt, Nameplate } from '@/features/handheld/Nameplate'
@@ -17,7 +17,7 @@ import { PlasticPanel } from '@/features/panels/PlasticPanel'
 import { SpeechBox } from '@/features/panels/SpeechBox'
 import { VillageWindow } from '@/features/village/VillageWindow'
 import { session, useShown } from '@/game/game'
-import { layoutFor, LEAST_SCALE, PAD, PAIR } from '@/lib/layout'
+import { canLockWayUp, layoutFor, LEAST_SCALE, PAD, PAIR } from '@/lib/layout'
 import { scaleOf, usePrefs } from '@/lib/prefs'
 import { PROBE, useScreen } from '@/lib/use-screen'
 
@@ -28,8 +28,6 @@ const CONTROLS = 112
 const LEAST_PAGE = 340
 /** Upright: shorter than this, and all five plastics cannot be in sight on the little screen. */
 const LEAST_HIGH = 300
-/** Where Android and iPadOS start to call a screen large, and stop letting an app choose which way up it goes. */
-const LARGE = 600
 
 export function PlayPage() {
   const probe = useRef<HTMLDivElement>(null)
@@ -51,7 +49,7 @@ function Play({ screen }: { screen: Screen }) {
   const { shape } = layout.view
   const isUpright = shape === 'upright'
   const { walk } = prefs[shape]
-  const secondThumb = useSecondThumb()
+  const fingers = useFingers()
   useKeys(session)
 
   // The phone's own clock and battery are dark, except over a dark picture: your room's walls, and the garden at night.
@@ -68,13 +66,13 @@ function Play({ screen }: { screen: Screen }) {
     : <WalkPad key={`${shape} ${walk}`} walk={walk} hold={session.hold} isGlass={!isUpright} onTap={(x, y) => picture.current?.tapAt(x, y)} />
   const pair = <Pair isSwapped={prefs.isSwapped} isGlass={!isUpright} hint={shown.hint} onA={session.pressA} onB={session.pressB} />
   const page = pageBox(layout, screen)
-  const canLock = isNativePlatform() && Math.min(window.screen.width, window.screen.height) < LARGE
+  const canLock = isNativePlatform() && canLockWayUp(window.screen)
   // Sideways the plastics are on the right, and the picture slides over so you can still see yourself.
   const side = !isUpright && shown.panel === 'plastic' ? sideBox(layout, screen) : null
   const plasticPage = side ?? (page.height < LEAST_HIGH ? wholeBox(layout, screen) : page)
 
   return (
-    <main className={`fixed inset-0 overflow-hidden ${isUpright ? 'lf-shell' : 'bg-neutral'}`} data-shape={shape} data-room={shown.room} data-at={`${shown.at.x},${shown.at.y}`} data-facing={shown.facing} {...secondThumb}>
+    <main className={`fixed inset-0 overflow-hidden ${isUpright ? 'lf-shell' : 'bg-neutral'}`} data-shape={shape} data-room={shown.room} data-at={`${shown.at.x},${shown.at.y}`} data-facing={shown.facing} {...fingers}>
       {isUpright
         ? (
             <div key="frame" className="lf-frame absolute flex flex-col justify-between" style={layout.frame}>
@@ -122,7 +120,7 @@ function Play({ screen }: { screen: Screen }) {
         onNext={session.pressA}
         style={isUpright
           ? { left: layout.village.left + 6, width: layout.village.width - 12, bottom: screen.height - layout.village.top - layout.village.height + 6 }
-          : { left: (screen.width - layout.middle) / 2, width: layout.middle, bottom: layout.low }}
+          : { left: (screen.width - layout.middle) / 2, width: layout.middle, top: screen.safe.top + 8, bottom: layout.low }}
       />
       {shown.panel === 'plastic' ? <PlasticPanel village={village} save={shown.save} style={plasticPage} onChoose={session.choosePlastic} onClose={session.pressB} /> : null}
       {shown.panel === 'controls' ? <ControlsPanel prefs={prefs} shape={shape} canLock={canLock} style={page} onClose={session.closeControls} /> : null}
@@ -139,10 +137,10 @@ function pageBox({ village: box, view, middle, edge }: Layout, screen: Screen) {
   return { left: (screen.width - middle) / 2, top, width: middle, height: screen.height - top - Math.max(8, edge.bottom - 14) }
 }
 
-/** Sideways: the right half, from top to bottom, or a little more of a small phone. */
-function sideBox({ edge }: Layout, { width, safe }: Screen) {
+/** Sideways: the right half, or a little more of a small phone. Below the phone's own clock and battery, which are light. */
+function sideBox({ edge }: Layout, { width, height, safe }: Screen) {
   const page = Math.min(width, Math.max(width / 2, LEAST_PAGE))
-  return { left: width - page, top: 0, width: page, height: '100%', borderRadius: 0, paddingTop: safe.top, paddingRight: Math.max(0, edge.right - 14), paddingBottom: Math.max(0, safe.bottom - 14) }
+  return { left: width - page, top: safe.top, width: page, height: height - safe.top, borderRadius: 0, paddingRight: Math.max(0, edge.right - 14), paddingBottom: Math.max(0, safe.bottom - 14) }
 }
 
 /** Upright on the smallest phones: the whole handheld, buttons and all. */
@@ -190,7 +188,7 @@ function Handheld({ layout, scale, isSwapped, pad, pair }: Around) {
   )
 }
 
-/** Sideways: everything floats over the village, and a tap between two buttons still lands on it. */
+/** Sideways: everything floats over the village, and a tap beside a button still lands on it. */
 function Overlay({ layout, safeTop, scale, isSwapped, isFollow, solid, pad, pair, page, tags, action }: Around & {
   safeTop: number
   /** A page over the right half. The buttons go away under it, so nothing is left half covered. */

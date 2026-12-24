@@ -1,6 +1,6 @@
 import type { Screen } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
-import { layoutFor, LEAST_SCALE, PAD, PAIR } from '@/lib/layout'
+import { canLockWayUp, layoutFor, LEAST_SCALE, PAD, PAIR } from '@/lib/layout'
 import { DEFAULTS, readPrefs, scaleOf, toSolid } from '@/lib/prefs'
 import { cameraAt, slide } from '@/world/camera'
 
@@ -53,6 +53,37 @@ describe('laying out the screen', () => {
     expect(village.width).toBeGreaterThanOrEqual(screen.width)
     expect(village.height).toBeGreaterThanOrEqual(screen.height)
     expect(edge.left).toBeGreaterThanOrEqual(screen.safe.left)
+  })
+})
+
+describe('half of a split screen', () => {
+  it.each([
+    [360, 386, 28],
+    [412, 457, 24],
+  ])('has the buttons side by side and the words above them at %s by %s', (width, height, top) => {
+    // 1. Set up: the top half of an Android phone
+    const screen: Screen = { width, height, density: 3, safe: { ...NONE, top } }
+
+    // 2. Do one thing: lay it out
+    const { edge, fit, low } = layoutFor(screen)
+
+    // 3. Check: both sets fit, no arrow is under 44 points, and the words clear the top of the buttons
+    expect(edge.left + (PAD + PAIR) * fit + edge.right).toBeLessThanOrEqual(width)
+    expect(fit).toBeGreaterThanOrEqual(LEAST_SCALE)
+    expect(low).toBeGreaterThanOrEqual(edge.bottom + PAD)
+  })
+})
+
+describe('which way up', () => {
+  it('can be held on a phone and not on a tablet, whichever way each is turned', () => {
+    // 1. Set up: a phone, a small tablet, and both on their sides
+    const screens = [[412, 915], [915, 412], [744, 1133], [1133, 744]] as const
+
+    // 2. Do one thing: ask about each
+    const can = screens.map(([width, height]) => canLockWayUp({ width, height }))
+
+    // 3. Check
+    expect(can).toEqual([true, true, false, false])
   })
 })
 

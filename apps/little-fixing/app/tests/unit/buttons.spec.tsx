@@ -2,8 +2,8 @@ import type { Direction } from '@ld/little-fixing-core'
 import type { Walk } from '@/lib/prefs'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { useFingers } from '@/features/buttons/fingers'
 import { Pair } from '@/features/buttons/Pair'
-import { useSecondThumb } from '@/features/buttons/second-thumb'
 import { useKeys } from '@/features/buttons/use-keys'
 import { WalkPad } from '@/features/buttons/WalkPad'
 
@@ -155,6 +155,22 @@ describe('walking with a thumb', () => {
   })
 })
 
+/** A page with a button on it, with the arrows and A beside it, as they are upright. */
+function pageWithTwoThumbs() {
+  const onPrint = vi.fn()
+  function Page() {
+    return (
+      <main {...useFingers()}>
+        <button type="button" onClick={onPrint}>Print it</button>
+        <WalkPad walk="arrows" isGlass={false} hold={() => {}} />
+        <Pair isSwapped={false} isGlass={false} hint={null} onA={() => {}} onB={() => {}} />
+      </main>
+    )
+  }
+  render(<Page />)
+  return { onPrint }
+}
+
 describe('a second thumb', () => {
   it('can press a button on a page while the first holds an arrow', () => {
     // 1. Set up: a page with a button on it, and A beside it
@@ -162,7 +178,7 @@ describe('a second thumb', () => {
     const onA = vi.fn()
     function Page() {
       return (
-        <main {...useSecondThumb()}>
+        <main {...useFingers()}>
           <button type="button" onClick={onPrint}>Print it</button>
           <Pair isSwapped={false} isGlass={false} hint={null} onA={onA} onB={() => {}} />
         </main>
@@ -185,25 +201,50 @@ describe('a second thumb', () => {
     expect(onA).toHaveBeenCalledTimes(2)
   })
 
-  it('does not press a button it slid off', () => {
-    // 1. Set up: two buttons on a page
-    const pressed = vi.fn()
-    function Page() {
-      return (
-        <main {...useSecondThumb()}>
-          <button type="button" onClick={pressed}>Not now</button>
-          <button type="button" onClick={pressed}>Print it</button>
-        </main>
-      )
-    }
-    render(<Page />)
+  it('presses with the first finger too, when the second lands before it lifts', () => {
+    // 1. Set up: a page with one button, and an arrow pad beside it
+    const { onPrint } = pageWithTwoThumbs()
+    const print = screen.getByRole('button', { name: 'Print it' })
+    const up = screen.getByRole('button', { name: 'Walk up' })
 
-    // 2. Do one thing: land on one and lift on the other
-    fireEvent.pointerDown(screen.getByRole('button', { name: 'Not now' }), { ...thumb(150, 150, 2), isPrimary: false })
-    fireEvent.pointerUp(screen.getByRole('button', { name: 'Print it' }), { ...thumb(190, 150, 2), isPrimary: false })
+    // 2. Do one thing: a finger on the button, another on the arrow, and then the first one lifts
+    fireEvent.pointerDown(print, { ...thumb(150, 150, 1), isPrimary: true })
+    fireEvent.pointerDown(up, { ...thumb(181, 120, 2), isPrimary: false })
+    fireEvent.pointerUp(print, { ...thumb(151, 150, 1), isPrimary: true })
 
-    // 3. Check: neither
-    expect(pressed).not.toHaveBeenCalled()
+    // 3. Check: pressed, once
+    expect(onPrint).toHaveBeenCalledTimes(1)
+  })
+
+  it('does not press what it was only swiping over', () => {
+    // 1. Set up: the same page, with a thumb already on the arrow
+    const { onPrint } = pageWithTwoThumbs()
+    const print = screen.getByRole('button', { name: 'Print it' })
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Walk up' }), { ...thumb(181, 120, 1), isPrimary: true })
+
+    // 2. Do one thing: come down on the button, move 30 points up it, and lift
+    fireEvent.pointerDown(print, { ...thumb(150, 150, 2), isPrimary: false })
+    fireEvent.pointerUp(print, { ...thumb(150, 120, 2), isPrimary: false })
+
+    // 3. Check: nothing was pressed
+    expect(onPrint).not.toHaveBeenCalled()
+  })
+
+  it('never lets the click of one tap press a second thing', () => {
+    // 1. Set up: the same page, and a tap that came down on A
+    const { onPrint } = pageWithTwoThumbs()
+    const print = screen.getByRole('button', { name: 'Print it' })
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'A' }), { ...thumb(150, 150), isPrimary: true })
+
+    // 2. Do one thing: the browser clicks what is under the finger by then, and later a real tap comes, and a keyboard
+    fireEvent.click(print, { detail: 1 })
+    const afterGhost = onPrint.mock.calls.length
+    fireEvent.pointerDown(print, { ...thumb(150, 150), isPrimary: true })
+    fireEvent.click(print, { detail: 1 })
+    fireEvent.click(print, { detail: 0 })
+
+    // 3. Check: the left-over click did nothing, and the real ones each pressed
+    expect([afterGhost, onPrint.mock.calls.length]).toEqual([0, 2])
   })
 })
 
@@ -243,5 +284,23 @@ describe('a and B', () => {
     // 3. Check: one hold, one letting go, one A, one B
     expect(session.hold.mock.calls).toEqual([['key arrowup', 'up'], ['key arrowup', null]])
     expect([session.pressA.mock.calls.length, session.pressB.mock.calls.length]).toEqual([1, 1])
+  })
+
+  it('work from a keyboard while a page is open, and the arrows are left to the page', () => {
+    // 1. Set up: an open page with the focus on it
+    const session = { hold: vi.fn(), pressA: vi.fn(), pressB: vi.fn() }
+    function Page() {
+      useKeys(session)
+      return <section role="dialog"><button type="button">Stay here</button></section>
+    }
+    render(<Page />)
+    const button = screen.getByRole('button', { name: 'Stay here' })
+
+    // 2. Do one thing: press Z, X, an arrow, Enter and Escape
+    for (const key of ['z', 'x', 'ArrowDown', 'Enter', 'Escape'])
+      fireEvent.keyDown(button, { key })
+
+    // 3. Check: one A, one B, and nothing walked
+    expect([session.pressA.mock.calls.length, session.pressB.mock.calls.length, session.hold.mock.calls.length]).toEqual([1, 1, 0])
   })
 })

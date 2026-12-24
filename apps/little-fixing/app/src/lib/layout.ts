@@ -25,6 +25,9 @@ export const PAIR = 174
 /** An arrow is 54 points, and nothing you press is ever under 44. */
 export const LEAST_SCALE = 44 / 54
 
+/** Where Android and iPadOS start to call a screen large, and stop letting an app choose which way up it goes. */
+const LARGE = 600
+
 const MOST_ABOVE = 8
 const NARROW = 700
 
@@ -66,6 +69,11 @@ export function layoutFor(screen: Screen): Layout {
     low: 0,
     fit: fitOf(width - edge.left - edge.right),
   }
+}
+
+/** Whether this is a phone, by its smaller side, whichever way up it is. A tablet keeps turning whatever an app asks. */
+export function canLockWayUp({ width, height }: { width: number, height: number }): boolean {
+  return Math.min(width, height) < LARGE
 }
 
 function fitOf(room: number): number {

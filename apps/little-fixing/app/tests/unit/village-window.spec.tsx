@@ -17,8 +17,8 @@ vi.mock('@/world/world', () => ({
 const upright = { shape: 'upright', pixel: 6, scale: 2, width: 179, height: 170, nameplate: true } as const
 const sideways = { ...upright, shape: 'sideways', width: 422, height: 195 } as const
 const { session } = newGame()
-function Village({ view }: { view: typeof upright | typeof sideways }) {
-  return <VillageWindow ref={null} session={session} box={{ left: 0, top: 0, width: 358, height: 340 }} view={view} bottomRoom={0} aside={0} isCalm={false} label="Your room" />
+function Village({ view, aside = 0 }: { view: typeof upright | typeof sideways, aside?: number }) {
+  return <VillageWindow ref={null} session={session} box={{ left: 0, top: 0, width: 358, height: 340 }} view={view} bottomRoom={0} aside={aside} isCalm={false} label="Your room" />
 }
 
 beforeEach(() => {
@@ -44,6 +44,19 @@ describe('the picture of the village', () => {
     expect(pictures).toHaveLength(1)
     expect(pictures[0]!.resize).toHaveBeenLastCalledWith(sideways)
     expect(pictures[0]!.destroy).not.toHaveBeenCalled()
+  })
+
+  it('slides out from under a page, by the same distance on the screen whatever the size of the art', async () => {
+    // 1. Set up: sideways, with two points to an art pixel
+    const { rerender } = render(<Village view={sideways} />)
+    await wait(0.1)
+    const before = pictures[0]!.options.aside()
+
+    // 2. Do one thing: a page takes 420 points on the right, so the middle of what is left is 210 along
+    rerender(<Village view={sideways} aside={210} />)
+
+    // 3. Check: 210 points is 105 art pixels
+    expect([before, pictures[0]!.options.aside()]).toEqual([0, 105])
   })
 
   it('acts as a finger lands, and leaves nothing behind for the page it opens', async () => {

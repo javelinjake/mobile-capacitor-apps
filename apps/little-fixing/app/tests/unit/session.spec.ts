@@ -1,4 +1,4 @@
-import { gateIsOpen } from '@ld/little-fixing-core'
+import { gateIsOpen, lines } from '@ld/little-fixing-core'
 import { describe, expect, it, vi } from 'vitest'
 import { BED_SPEED, CLICK_PAUSE, CLOCK_SPEED } from '@/game/session'
 import { atTheGateWithTheHandle, BED, DOORMAT, FRONT_DOOR, GATE, HIGH_STREET, newGame, PRINTER } from './play'
@@ -235,12 +235,62 @@ describe('the buttons', () => {
     expect([shown().at, session.walker.isMoving]).toEqual([at, false])
   })
 
+  it('walks on with an arrow you never let go of, once Controls is closed', () => {
+    // 1. Set up: one thumb holds left, and the other opens Controls
+    const { session, pass, listen, shown } = newGame()
+    listen()
+    session.hold('pad', 'left')
+    pass(0.05)
+    session.openControls()
+    pass(0.5)
+    const { at } = shown()
+
+    // 2. Do one thing: close it with the first thumb still down
+    session.closeControls()
+    pass(0.5)
+
+    // 3. Check: still walking left
+    expect(shown().at.x).toBeLessThan(at.x)
+  })
+
+  it('lets go of everything when the app goes away', () => {
+    // 1. Set up: a held arrow, and an A waiting for the next tile
+    const { session, pass, listen, goTo, shown } = newGame()
+    listen()
+    goTo({ x: 2, y: 9 })
+    session.hold('pad', 'left')
+    pass(0.05)
+    session.pressA()
+
+    // 2. Do one thing: the app goes away
+    session.stop()
+    pass(1)
+
+    // 3. Check: you finish the step beside the plant, and nothing is said about it
+    expect([shown().at, shown().line]).toEqual([{ x: 1, y: 9 }, null])
+  })
+
+  it('will not open Controls before the click has been heard', () => {
+    // 1. Set up: the handle has just gone in
+    const { session, pass, shown } = atTheGateWithTheHandle()
+    session.pressA()
+
+    // 2. Do one thing: press Controls
+    session.openControls()
+    const early = shown().panel
+    pass(CLICK_PAUSE + 0.1)
+
+    // 3. Check: not yet, and the words came when they should
+    expect(early).toBeNull()
+    expect(shown().line?.words).toBe('Click. It fits.')
+  })
+
   it('will not open Controls half way through a door', () => {
     // 1. Set up: just stepping out of the front door
     const { session, pass, listen, shown } = newGame()
     listen()
     session.tap(DOORMAT)
-    while (session.dark === 0)
+    for (let frame = 0; frame < 600 && session.dark === 0; frame++)
       pass(1 / 60)
 
     // 2. Do one thing: press Controls
@@ -288,6 +338,45 @@ describe('the buttons', () => {
     expect(partWay).toBeNull()
     expect(shown().at).toEqual({ x: 1, y: 9 })
     expect(shown().line).not.toBeNull()
+  })
+
+  it.each([0, 3, 6, 9])('turns first and then presses, when you do both in the same step, %s frames apart', (frames) => {
+    // 1. Set up: walking right along the front of the printer
+    const { session, pass, listen, goTo, shown } = newGame()
+    listen()
+    goTo({ x: 5, y: 1 })
+    session.hold('pad', 'right')
+    pass(0.2)
+    expect([shown().at, session.walker.isMoving]).toEqual([{ x: 7, y: 1 }, true])
+
+    // 2. Do one thing: steer up, and press A before the step is over
+    session.hold('pad', 'up')
+    for (let frame = 0; frame < frames; frame++)
+      pass(1 / 60)
+    expect(session.walker.isMoving).toBe(true)
+    session.pressA()
+    pass(0.5)
+
+    // 3. Check: you face the printer, and hear about it
+    expect([shown().at, shown().facing]).toEqual([{ x: 7, y: 1 }, 'up'])
+    expect(shown().line).toEqual(lines.printerFirst[0])
+  })
+
+  it('presses once when A comes during the last step of a walk you tapped', () => {
+    // 1. Set up: tap the printer, and walk to the last step
+    const { session, pass, listen, shown } = newGame()
+    listen()
+    session.tap(PRINTER)
+    for (let frame = 0; frame < 600 && !(shown().at.x === 7 && shown().at.y === 1); frame++)
+      pass(1 / 60)
+    expect(session.walker.isMoving).toBe(true)
+
+    // 2. Do one thing: press A as well
+    session.pressA()
+    pass(1)
+
+    // 3. Check: the line about the printer is up, and was not skipped by a second press
+    expect(shown().line).toEqual(lines.printerFirst[0])
   })
 
   it('forgets that press when there is nothing on the next tile', () => {

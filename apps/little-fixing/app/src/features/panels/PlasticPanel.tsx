@@ -27,8 +27,8 @@ export function PlasticPanel({ village, save, style, onChoose, onClose }: {
       onClose={onClose}
       footer={(
         <>
-          <button type="button" className="btn flex-1" onClick={onClose}>Not now</button>
-          <button type="button" className="btn btn-primary flex-[2]" disabled={!chosen} onClick={() => chosen && onChoose(chosen)}>Print it</button>
+          <button type="button" className="btn flex-1 whitespace-nowrap" onClick={onClose}>Not now</button>
+          <button type="button" className="btn btn-primary flex-[2] whitespace-nowrap" disabled={!chosen} onClick={() => chosen && onChoose(chosen)}>Print it</button>
         </>
       )}
     >

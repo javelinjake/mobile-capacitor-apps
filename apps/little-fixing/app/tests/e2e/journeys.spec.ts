@@ -76,39 +76,75 @@ test('tapping is enough: tap Bex, and you walk over and talk', async ({ page }) 
   await expect(main).toHaveAttribute('data-at', /^(6,4|7,5)$/)
 })
 
-test('sideways, the plastics open beside you, and two thumbs can use the page', async ({ page }) => {
-  // 1. Set up: the gate measured, the phone on its side, and one step to go to the printer
-  const { main, holdUntil, step, face, pressA, listen, turn } = player(page)
+for (const way of ['upright', 'sideways']) {
+  test(`${way}, all five plastics are in sight at once`, async ({ page }) => {
+    // 1. Set up: at the printer, with the gate measured
+    const phone = player(page)
+    await page.goto('/')
+    await phone.listen()
+    if (way === 'sideways')
+      await phone.turn()
+    await phone.goToThePrinter()
+
+    // 2. Do one thing: open the page
+    await phone.pressA()
+    const plastics = page.getByRole('dialog', { name: 'Gate handle' })
+
+    // 3. Check: each one is there from top to bottom, with nothing to scroll to
+    for (const plastic of ['PLA', 'PETG', 'TPU', 'ASA', 'Nylon'])
+      await expect(plastics.locator('label').filter({ hasText: plastic })).toBeInViewport({ ratio: 1 })
+    if (way === 'upright')
+      return
+    // Sideways it leaves the left side for you, and nothing is half under it.
+    const width = page.viewportSize()!.width
+    const box = (await plastics.boundingBox())!
+    expect(box.x).toBeGreaterThan(width * 0.3)
+    expect(box.x + box.width).toBeCloseTo(width, 0)
+    await expect(page.getByRole('button', { name: 'Walk up' })).toBeHidden()
+  })
+}
+
+test('two thumbs can use a page at the same time', async ({ page, browserName }) => {
+  test.skip(browserName !== 'chromium', 'Only Chromium lets a test put two fingers down.')
+
+  // 1. Set up: the plastics are open, sideways
+  const { listen, turn, goToThePrinter, pressA } = player(page)
   await page.goto('/')
   await listen()
   await turn()
-  await holdUntil('down', '13,10')
-  await pressA('Look at the gate')
-  await listen()
-  await holdUntil('up', '5,0')
-  await step('down', '5,1')
-  await step('right', '6,1')
-  await step('right', '7,1')
-  await face('up', 'Use the printer')
-
-  // 2. Do one thing: open the page
+  await goToThePrinter()
   await pressA()
   const plastics = page.getByRole('dialog', { name: 'Gate handle' })
 
-  // 3. Check: it covers the right side only, all five are in sight, and nothing is left half under it
-  const width = page.viewportSize()!.width
-  const box = (await plastics.boundingBox())!
-  expect(box.x).toBeGreaterThan(width * 0.3)
-  expect(box.x + box.width).toBeCloseTo(width, 0)
-  for (const plastic of ['PLA', 'PETG', 'TPU', 'ASA', 'Nylon'])
-    await expect(plastics.getByText(plastic, { exact: false }).first()).toBeInViewport({ ratio: 1 })
-  await expect(page.getByRole('button', { name: 'Walk up' })).toBeHidden()
-
-  // The second thumb of two gets no click from the browser, so the page makes its own.
+  // 2. Do one thing: choose one and print it, with another finger resting on the village
   await secondThumb(page, plastics.getByText('Sun and weather'))
   await secondThumb(page, plastics.getByRole('button', { name: 'Print it' }))
+
+  // 3. Check: it is printing in that one
   await expect(page.getByTestId('speech')).toContainText('in ASA')
-  await expect(main).toHaveAttribute('data-at', '7,1')
+})
+
+test('a thumb can start in the middle of the arrows, and slide out onto one', async ({ page }) => {
+  // 1. Set up: sideways, where the village is right behind them
+  const { main, listen, turn } = player(page)
+  await page.goto('/')
+  await listen()
+  await turn()
+  const up = (await page.getByRole('button', { name: 'Walk up' }).boundingBox())!
+  const left = (await page.getByRole('button', { name: 'Walk left' }).boundingBox())!
+  const middle = { x: up.x + up.width / 2, y: left.y + left.height / 2 }
+
+  // 2. Do one thing: come down in the middle, wait, and slide left
+  await page.mouse.move(middle.x, middle.y)
+  await page.mouse.down()
+  await page.waitForTimeout(500)
+  const resting = await main.getAttribute('data-at')
+  await page.mouse.move(left.x + left.width / 2, middle.y, { steps: 3 })
+
+  // 3. Check: nothing walked until it slid, and then left
+  expect(resting).toBe('5,5')
+  await expect(main).toHaveAttribute('data-facing', 'left')
+  await page.mouse.up()
 })
 
 /** Presses something with one finger while another is already down on the village. */

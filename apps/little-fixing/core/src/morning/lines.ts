@@ -44,6 +44,7 @@ export const lines = {
   bedSit: [tell('You sit down for a minute.')],
   morningAgain: [tell('You sleep like a box of bolts. It’s 7:00am.')],
   noddedOff: [tell('You nod off where you stand, and wake up in your own bed. It’s 7:00am.')],
+  noddedOffSitting: [tell('You nod off sitting up, on top of the covers. It’s 7:00am.')],
 
   handleCracked: [bex('The gate handle’s cracked. No harm done. Could you print us another?')],
 

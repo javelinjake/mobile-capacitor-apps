@@ -30,6 +30,8 @@ export const CLOCK_SPEED = 2
 export const BED_SPEED = 45
 /** Seconds to fade out through a door, and the same again to fade in. */
 const FADE = 0.2
+/** How dark it is while you sit with your eyes shut, from 0 to 1. */
+const SITTING_DARK = 0.55
 /** Seconds after a part goes in before anyone speaks, so the click has the moment to itself. */
 export const CLICK_PAUSE = 0.7
 /** One frame never counts for more, so coming back to the app does not jump time. */
@@ -141,6 +143,12 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
     if (!wantsPress)
       return
     wantsPress = false
+    // Along to the printer, up, A, all before the step is over: the turn comes first, as you pressed them.
+    const steering = thumbs.now()
+    if (steering && thingOn(room, ahead(walker.at, steering), bexIsHere)) {
+      walker.face(steering)
+      look()
+    }
     if (thingAhead()) {
       walker.stopFollowing()
       pressA()
@@ -149,7 +157,9 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
 
   function fadeThrough(halfway: () => void) {
     walker.stopFollowing()
-    fade = { along: 0, halfway }
+    // From as dark as it already is, or the room would light up for a moment first.
+    fade = { along: isSitting ? SITTING_DARK : 0, halfway }
+    isSitting = false
   }
 
   function enter(to: Door['to']) {
@@ -268,8 +278,7 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
       const after = passTime(village, before, 1)
       if (after.day !== before.day) {
         spare = 0
-        isSitting = false
-        wakeUp(after, [...lines.noddedOff, ...morningNews(village, before, after)])
+        wakeUp(after, [...(isSitting ? lines.noddedOffSitting : lines.noddedOff), ...morningNews(village, before, after)])
         return
       }
       save = after
@@ -331,7 +340,7 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
     /** Something in front of you that A works on, right now. */
     get canPress() { return hint !== null && !walker.isMoving && isFreeToAct() },
     /** How dark the screen is, from 0 to 1. */
-    get dark() { return fade ? 1 - Math.abs(1 - fade.along) : isSitting ? 0.55 : 0 },
+    get dark() { return fade ? 1 - Math.abs(1 - fade.along) : isSitting ? SITTING_DARK : 0 },
     /** Seconds since a part last went in. */
     get sinceFit() { return sinceFit },
     get isTalking() { return talk.length > 0 },
@@ -424,14 +433,12 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
         return
       if (panel !== 'controls')
         panelBeforeControls = panel
-      thumbs.letGo()
       walker.stopFollowing()
       panel = 'controls'
       publish()
     },
 
     closeControls() {
-      thumbs.letGo()
       if (panel === 'controls')
         panel = panelBeforeControls
       publish()

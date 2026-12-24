@@ -18,9 +18,11 @@ export function useKeys(session: Pick<Session, 'hold' | 'pressA' | 'pressB'>) {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const target = event.target instanceof Element ? event.target : null
-      if (event.ctrlKey || event.metaKey || event.altKey || target?.closest('[role="dialog"]'))
-        return
       const key = event.key.toLowerCase()
+      // An open page has the arrows, Enter and Escape to itself. A and B still work on it.
+      const isForThePage = key !== 'z' && key !== 'x' && target?.closest('[role="dialog"]')
+      if (event.ctrlKey || event.metaKey || event.altKey || isForThePage)
+        return
       const direction = WALK[key]
       if (direction) {
         event.preventDefault()

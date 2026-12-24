@@ -27,9 +27,9 @@ The game rests on two things nobody can judge from a drawing: whether walking ab
 
 ## Choices made while building
 
-- The arrows are four separate keys with nothing in the middle, rather than one joined plus.
+- The arrows are four separate keys with nothing drawn in the middle, rather than one joined plus. A thumb can still start there and slide out onto one.
 - One frame never counts for more than a twentieth of a second, so coming back to the app does not jump the clock.
-- A press of A half way between two tiles waits for the tile.
+- A press of A half way between two tiles waits for the tile. If you are steering towards something from there, you turn to it first.
 - On the smallest phones both sets of buttons shrink to fit, and no arrow goes under 44 points.
 - All five plastics are in sight at once, with a few words each. On the smallest phones that page covers the buttons too. Sideways it takes the right half, and the picture slides left so you can still see yourself.
 - Turning the phone does not stop a walk you tapped. Leaving the app does.

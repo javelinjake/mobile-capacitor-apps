@@ -8,6 +8,7 @@ export function createThumbs() {
   const held = new Map<string, Direction>()
   /** A press too quick to be seen between two frames still walks one tile. */
   let flick: Direction | null = null
+  const now = () => [...held.values()].at(-1) ?? flick
 
   return {
     hold(who: string, direction: Direction | null) {
@@ -31,9 +32,12 @@ export function createThumbs() {
       flick = null
     },
 
+    /** The way you are steering, or null. */
+    now,
+
     /** The way to walk now, or null to stand still. Taking it uses up a flick. */
     next(): Direction | null {
-      const direction = [...held.values()].at(-1) ?? flick
+      const direction = now()
       flick = null
       return direction
     },

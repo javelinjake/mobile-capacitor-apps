@@ -88,6 +88,10 @@ export function createWalker(start: { at: Tile, facing: Direction }, rules: Walk
       walk = null
     },
 
+    face(direction: Direction) {
+      facingNow = direction
+    },
+
     put(place: { at: Tile, facing: Direction }) {
       at = place.at
       from = place.at

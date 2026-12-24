@@ -82,10 +82,34 @@ describe('bedtime', () => {
   })
 })
 
+describe('nodding off on the bed', () => {
+  it('only ever gets darker until it is morning', () => {
+    // 1. Set up: sitting on the bed at a few minutes to one, with your eyes shut
+    const { session, pass, listen, goTo, waitUntil, shown } = newGame()
+    listen()
+    goTo(BED)
+    listen()
+    waitUntil(24 * 60 + 58)
+    const darkness = [session.dark]
+
+    // 2. Do one thing: stay there until the day changes
+    for (let frame = 0; frame < 120 && shown().save.day === 1; frame++) {
+      pass(1 / 60)
+      darkness.push(session.dark)
+    }
+    darkness.pop()
+
+    // 3. Check: no flash of light on the way, and it knows you were sitting
+    expect(shown().save.day).toBe(2)
+    expect(darkness.every((dark, index) => index === 0 || dark >= darkness[index - 1]!)).toBe(true)
+    expect(shown().line).toEqual(lines.noddedOffSitting[0])
+  })
+})
+
 describe('the wrong plastic', () => {
   it.each([
     ['sleep', EIGHT, 2, lines.morningAgain],
-    ['stay up until you nod off', 24 * 60 + 59, 0, lines.noddedOff],
+    ['stay up until you nod off', 24 * 60 + 59, 0, lines.noddedOffSitting],
   ])('cracks days later, Bex says so when you %s, and a tap on the open gate fits the new one', (_, until, presses, wake) => {
     // 1. Set up: a PLA handle on the gate, the dice at their lowest, and night after night until something is said
     const game = bringTheHandle(newGame({ roll: () => 0 }), 'PLA')
@@ -95,7 +119,8 @@ describe('the wrong plastic', () => {
     listen()
     goTo(FRONT_DOOR)
     let heard: string[] = []
-    while (shown().save.asked.length === 0) {
+    // Twenty nights is more than any handle lasts.
+    for (let night = 0; night < 20 && shown().save.asked.length === 0; night++) {
       goTo(BED)
       listen()
       waitUntil(until)

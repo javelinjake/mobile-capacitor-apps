@@ -4,11 +4,11 @@ import type { CSSProperties } from 'react'
 /** Someone talking, or the game telling you something. A, or a tap anywhere on it, goes on. */
 export function SpeechBox({ line, style, onNext }: { line: Line | null, style: CSSProperties, onNext: () => void }) {
   return (
-    // Always in the page, so a screen reader hears each new line.
-    <div className="absolute z-20" style={style} role="status">
+    // Always in the page, so a screen reader hears each new line. At the bottom of its space, unless it needs all of it.
+    <div className="pointer-events-none absolute z-20 flex flex-col" style={style} role="status">
       {line
         ? (
-            <div data-testid="speech" className="lf-speech min-h-[124px] touch-none text-2xl" onPointerDown={onNext}>
+            <div data-testid="speech" className="lf-speech pointer-events-auto mt-auto min-h-[124px] shrink-0 touch-none text-2xl" onPointerDown={onNext}>
               {line.who ? <p className="text-xl leading-6 text-speaker">{line.who}</p> : null}
               <p>
                 {line.words}

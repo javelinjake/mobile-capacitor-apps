@@ -35,7 +35,7 @@ export function Panel({ title, beside, style, onClose, children, footer }: {
         </div>
         {children}
       </div>
-      <div className="flex gap-2 px-3.5 pt-1 pb-3.5 whitespace-nowrap">{footer}</div>
+      <div className="lf-foot flex gap-2 px-3.5 pt-1 pb-3.5">{footer}</div>
     </section>
   )
 }
