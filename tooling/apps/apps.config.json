@@ -182,6 +182,25 @@
         "initialJsKb": 400
       },
       "deployable": true
+    },
+    {
+      "slug": "half-time",
+      "packageName": "@ld/app-half-time",
+      "path": "apps/half-time/app",
+      "core": {
+        "packageName": "@ld/half-time-core",
+        "path": "apps/half-time/core"
+      },
+      "web": "pwa",
+      "lighthousePaths": [
+        "/",
+        "/unlock",
+        "/settings"
+      ],
+      "budget": {
+        "initialJsKb": 190
+      },
+      "deployable": false
     }
   ]
 }
