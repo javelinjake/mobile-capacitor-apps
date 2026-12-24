@@ -38,11 +38,14 @@ export const lines = {
   bexPrinting: [bex('I can hear that thing through the wall, you know. It’s quite soothing.')],
   bexReady: [bex('It’s stopped humming. Is that good? I got used to it.')],
   bexWatching: [bex('Go on, then. I’m not holding my breath. I am a bit.')],
+  bexCracked: [bex('Another handle, when you’ve got a minute. The gate will wait. It’s good at that.')],
   bexFree: [bex('Off you go. Tell me who’s out there. Tell me if they’ve eaten.')],
 
   bedSit: [tell('You sit down for a minute.')],
   morningAgain: [tell('You sleep like a box of bolts. It’s 7:00am.')],
   noddedOff: [tell('You nod off where you stand, and wake up in your own bed. It’s 7:00am.')],
+
+  handleCracked: [bex('The gate handle’s cracked. No harm done. Could you print us another?')],
 
   pegboard: [tell('A pegboard, waiting for things to hang on it.')],
   pegboardStarted: [tell('One gate handle, on the first hook. 59 hooks to go.')],

@@ -79,27 +79,32 @@
     {
       "id": "PLA",
       "costs": 14,
-      "goodFor": "Dry, indoors, gentle use"
+      "goodFor": "Dry, indoors, gentle use",
+      "inShort": "Cheap, dry places"
     },
     {
       "id": "PETG",
       "costs": 16,
-      "goodFor": "Water, knocks and hard pulling"
+      "goodFor": "Water, knocks and hard pulling",
+      "inShort": "Water and pulling"
     },
     {
       "id": "TPU",
       "costs": 22,
-      "goodFor": "Bending, gripping, soaking up knocks"
+      "goodFor": "Bending, gripping, soaking up knocks",
+      "inShort": "Bends and grips"
     },
     {
       "id": "ASA",
       "costs": 20,
-      "goodFor": "Outdoors in sun and weather"
+      "goodFor": "Outdoors in sun and weather",
+      "inShort": "Sun and weather"
     },
     {
       "id": "Nylon",
       "costs": 34,
-      "goodFor": "Gears, rubbing, boiling heat, heavy loads"
+      "goodFor": "Gears, rubbing, boiling heat, heavy loads",
+      "inShort": "Gears, loads"
     }
   ],
   "parts": [

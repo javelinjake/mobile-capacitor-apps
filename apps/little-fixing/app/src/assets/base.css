@@ -199,9 +199,16 @@
     line-height: 1;
   }
 
+  /* A page over the village. Its size is always given, so what is on it can close up when there is little room. */
+  .lf-page {
+    container: page / size;
+  }
   /* A page longer than its space fades out at the bottom, so you can see there is more. */
   .lf-more {
-    padding-bottom: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    padding: 0.875rem 0.875rem 1.5rem;
     mask-image: linear-gradient(to bottom, black calc(100% - 1.25rem), transparent);
   }
 
@@ -232,6 +239,19 @@
     box-shadow: inset 0 0 0 2px var(--color-base-300);
     color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
     cursor: default;
+  }
+
+  @container page (max-height: 380px) {
+    .lf-more {
+      gap: 0.5rem;
+      padding-top: 0.625rem;
+      padding-bottom: 1rem;
+      mask-image: linear-gradient(to bottom, black calc(100% - 0.75rem), transparent);
+    }
+    .lf-plastic {
+      min-height: 2.75rem;
+      padding-block: 0.125rem;
+    }
   }
 
   /* The speaker: holes the shape of a nut. */

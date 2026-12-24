@@ -10,6 +10,7 @@ import {
   isFree,
   labelFor,
   lines,
+  morningNews,
   newSave,
   notebook,
   passTime,
@@ -48,6 +49,8 @@ export interface Shown {
   isSitting: boolean
   /** You have walked out to the high street, which is as far as the village goes. */
   isOut: boolean
+  /** On top of that: "Start again?" */
+  isAskingAgain: boolean
 }
 
 export interface SessionOptions {
@@ -77,11 +80,13 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
   let panelBeforeControls: Shown['panel'] = null
   let isSitting = false
   let isOut = false
+  let isAskingAgain = false
   let hint: string | null = null
   /** Part of a village minute not passed yet. */
   let spare = 0
   let fade: { along: number, halfway: (() => void) | null } | null = null
   let sinceFit = Number.POSITIVE_INFINITY
+  /** A was pressed part way to a tile. It counts on that tile, and no later. */
   let wantsPress = false
   let shown: Shown
 
@@ -93,7 +98,7 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
         fadeThrough(() => enter(door.to))
       return door !== null
     },
-    arrived: look,
+    arrived,
     press: () => pressA(),
   })
 
@@ -107,6 +112,7 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
     panel = null
     isSitting = false
     isOut = false
+    isAskingAgain = false
     spare = 0
     fade = null
     sinceFit = Number.POSITIVE_INFINITY
@@ -128,6 +134,17 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
   function look() {
     const thing = thingAhead()
     hint = thing ? labelFor(save, thing) : null
+  }
+
+  function arrived() {
+    look()
+    if (!wantsPress)
+      return
+    wantsPress = false
+    if (thingAhead()) {
+      walker.stopFollowing()
+      pressA()
+    }
   }
 
   function fadeThrough(halfway: () => void) {
@@ -156,18 +173,25 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
     walker.stopFollowing()
   }
 
+  /** The night goes by while the screen is dark, so nobody sees it turn into morning. */
+  function wakeUp(morning: Save, says: Line[]) {
+    fadeThrough(() => {
+      save = morning
+      goTo(BEDSIDE)
+      say(says)
+    })
+  }
+
   function apply(outcome: Outcome) {
+    if (outcome.then === 'wake') {
+      wakeUp(outcome.save, outcome.says)
+      return
+    }
     save = outcome.save
     if (outcome.fitted) {
       sinceFit = 0
       soon = { lines: outcome.says, wait: CLICK_PAUSE }
       onFit()
-    }
-    else if (outcome.then === 'wake') {
-      fadeThrough(() => {
-        goTo(BEDSIDE)
-        say(outcome.says)
-      })
     }
     else {
       say(outcome.says)
@@ -180,8 +204,14 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
   }
 
   function pressA() {
-    if (fade || soon || isOut)
+    if (fade || soon)
       return
+    if (isOut) {
+      // The filled button on the card. Not the question on top of it: that one is worth a look first.
+      if (!isAskingAgain)
+        isOut = false
+      return
+    }
     if (panel) {
       if (panel === 'controls')
         panel = panelBeforeControls
@@ -206,7 +236,7 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
 
   /** Back out of whatever is open. With nothing open, the notebook. */
   function pressB() {
-    if (fade || soon || isOut)
+    if (fade || soon)
       return
     if (!closeTop())
       say(notebook(village, save))
@@ -220,6 +250,8 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
       talk = []
     else if (isSitting)
       isSitting = false
+    else if (isAskingAgain)
+      isAskingAgain = false
     else if (isOut)
       isOut = false
     else
@@ -233,24 +265,22 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
     while (spare >= 1) {
       spare--
       const before = save
-      save = passTime(village, save, 1)
-      if (save.day !== before.day) {
+      const after = passTime(village, before, 1)
+      if (after.day !== before.day) {
         spare = 0
         isSitting = false
-        fadeThrough(() => {
-          goTo(BEDSIDE)
-          say(lines.noddedOff)
-        })
+        wakeUp(after, [...lines.noddedOff, ...morningNews(village, before, after)])
         return
       }
-      if (save.shelf.length > before.shelf.length) {
+      save = after
+      // What A does can change by itself: a print finishes, or it is late enough to go to bed.
+      if (!walker.isMoving)
         look()
-        if (isSitting) {
-          spare = 0
-          isSitting = false
-          say(printerBeeps(clockWords(save.minute)))
-          return
-        }
+      if (isSitting && after.shelf.length > before.shelf.length) {
+        spare = 0
+        isSitting = false
+        say(printerBeeps(clockWords(after.minute)))
+        return
       }
     }
   }
@@ -280,6 +310,7 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
       panel,
       isSitting,
       isOut,
+      isAskingAgain,
     }
     if (shown && (Object.keys(next) as (keyof Shown)[]).every(key => next[key] === shown[key]))
       return
@@ -320,10 +351,6 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
         }
         if (isFreeToAct()) {
           passClock(seconds * CLOCK_SPEED)
-          if (wantsPress && !walker.isMoving) {
-            wantsPress = false
-            pressA()
-          }
           walker.advance(seconds, () => isFreeToAct() ? thumbs.next() : null)
         }
         else {
@@ -333,6 +360,10 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
             passClock(seconds * BED_SPEED)
         }
       }
+      else {
+        // Nor does one pressed to try it out while Controls is open.
+        thumbs.forgetFlick()
+      }
       publish()
     },
 
@@ -340,11 +371,17 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
       thumbs.hold(who, direction)
     },
 
-    /** Lets go of every held button, and stops a tapped walk. */
+    /** Lets go of every held button. A tapped walk carries on: nobody is holding that. */
     letGo() {
       thumbs.letGo()
-      walker.stopFollowing()
       wantsPress = false
+    },
+
+    /** The app has gone away: whatever you were doing stops. */
+    stop() {
+      thumbs.letGo()
+      wantsPress = false
+      walker.stopFollowing()
     },
 
     pressA() {
@@ -382,7 +419,8 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
     },
 
     openControls() {
-      if (isOut)
+      // Not half way through a door, or before the click has been heard. Both are over in a moment.
+      if (isOut || fade || soon)
         return
       if (panel !== 'controls')
         panelBeforeControls = panel
@@ -399,9 +437,14 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
       publish()
     },
 
-    /** From the end card: back up the lane to carry on, or the first morning again. */
+    /** From the end card: back to the lane to carry on, or the first morning again, which asks first. */
     stayHere() {
       isOut = false
+      isAskingAgain = false
+      publish()
+    },
+    askAgain() {
+      isAskingAgain = isOut
       publish()
     },
     startAgain() {

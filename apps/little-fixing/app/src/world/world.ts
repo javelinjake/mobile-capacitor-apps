@@ -12,13 +12,15 @@ export interface WorldOptions {
   isCalm: () => boolean
   /** Art pixels kept free under the map for the words along the bottom of a sideways screen. */
   bottomRoom: () => number
+  /** Art pixels to slide the picture left, out from under a page on the right. */
+  aside: () => number
   /** The phone took the graphics away (true) or gave them back (false). The game itself carries on either way. */
   onLost: (isLost: boolean) => void
 }
 
 /** Starts Phaser. The only file the rest of the app loads it through, and only when the village is on screen. */
-export function createWorld({ host, session, size, isCalm, bottomRoom, onLost }: WorldOptions) {
-  const scene = new VillageScene(session, { isCalm, bottomRoom })
+export function createWorld({ host, session, size, isCalm, bottomRoom, aside, onLost }: WorldOptions) {
+  const scene = new VillageScene(session, { isCalm, bottomRoom, aside })
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: host,

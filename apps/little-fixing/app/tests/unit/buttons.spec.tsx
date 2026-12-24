@@ -3,15 +3,18 @@ import type { Walk } from '@/lib/prefs'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Pair } from '@/features/buttons/Pair'
+import { useSecondThumb } from '@/features/buttons/second-thumb'
 import { useKeys } from '@/features/buttons/use-keys'
 import { WalkPad } from '@/features/buttons/WalkPad'
 
 /** The test page has no pointer events of its own: a mouse event that also says which finger it is. */
 class FingerEvent extends MouseEvent {
   readonly pointerId: number
+  readonly isPrimary: boolean
   constructor(type: string, options: PointerEventInit = {}) {
     super(type, options)
     this.pointerId = options.pointerId ?? 0
+    this.isPrimary = options.isPrimary ?? true
   }
 }
 
@@ -110,6 +113,35 @@ describe('walking with a thumb', () => {
     expect(held).toEqual(['right', null])
   })
 
+  it('gives a still tap to nobody when the pad is on the handheld, with no village behind it', () => {
+    // 1. Set up: the same zone, upright
+    const { held, onTap } = pad('follow')
+    const zone = screen.getByTestId('follow')
+
+    // 2. Do one thing: tap it without moving
+    fireEvent.pointerDown(zone, thumb(150, 150))
+    fireEvent.pointerUp(zone, thumb(151, 150))
+
+    // 3. Check: nothing walked and nothing was tapped
+    expect(onTap).not.toHaveBeenCalled()
+    expect(held.filter(Boolean)).toEqual([])
+  })
+
+  it('starts from the middle of the arrows as well', () => {
+    // 1. Set up: a thumb down between the four arrows
+    const { held } = pad('arrows', true)
+    const middle = screen.getByTestId('middle')
+    fireEvent.pointerDown(middle, thumb(181, 181))
+    const resting = held.filter(Boolean)
+
+    // 2. Do one thing: slide out onto the left arrow
+    fireEvent.pointerMove(middle, thumb(120, 181))
+
+    // 3. Check: nothing, then left
+    expect(resting).toEqual([])
+    expect(held.at(-1)).toBe('left')
+  })
+
   it('lets go when the pad is taken away under your thumb', () => {
     // 1. Set up: walking up
     const { held, unmount } = pad('arrows')
@@ -120,6 +152,58 @@ describe('walking with a thumb', () => {
 
     // 3. Check: nothing is held
     expect(held.at(-1)).toBeNull()
+  })
+})
+
+describe('a second thumb', () => {
+  it('can press a button on a page while the first holds an arrow', () => {
+    // 1. Set up: a page with a button on it, and A beside it
+    const onPrint = vi.fn()
+    const onA = vi.fn()
+    function Page() {
+      return (
+        <main {...useSecondThumb()}>
+          <button type="button" onClick={onPrint}>Print it</button>
+          <Pair isSwapped={false} isGlass={false} hint={null} onA={onA} onB={() => {}} />
+        </main>
+      )
+    }
+    render(<Page />)
+    const print = screen.getByRole('button', { name: 'Print it' })
+    const a = screen.getByRole('button', { name: 'A' })
+
+    // 2. Do one thing: press each with the first finger, and then with a second, which gets no click from the browser
+    for (const button of [print, a]) {
+      for (const isPrimary of [true, false]) {
+        fireEvent.pointerDown(button, { ...thumb(150, 150, isPrimary ? 1 : 2), isPrimary })
+        fireEvent.pointerUp(button, { ...thumb(150, 150, isPrimary ? 1 : 2), isPrimary })
+      }
+    }
+
+    // 3. Check: the page’s button took the second thumb, once, and A took each thumb once as it landed
+    expect(onPrint).toHaveBeenCalledTimes(1)
+    expect(onA).toHaveBeenCalledTimes(2)
+  })
+
+  it('does not press a button it slid off', () => {
+    // 1. Set up: two buttons on a page
+    const pressed = vi.fn()
+    function Page() {
+      return (
+        <main {...useSecondThumb()}>
+          <button type="button" onClick={pressed}>Not now</button>
+          <button type="button" onClick={pressed}>Print it</button>
+        </main>
+      )
+    }
+    render(<Page />)
+
+    // 2. Do one thing: land on one and lift on the other
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Not now' }), { ...thumb(150, 150, 2), isPrimary: false })
+    fireEvent.pointerUp(screen.getByRole('button', { name: 'Print it' }), { ...thumb(190, 150, 2), isPrimary: false })
+
+    // 3. Check: neither
+    expect(pressed).not.toHaveBeenCalled()
   })
 })
 

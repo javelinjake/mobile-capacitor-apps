@@ -1,20 +1,21 @@
-import { village } from '@ld/little-fixing-core'
+import { gateIsOpen, village } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { useSyncExternalStore } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ControlsPanel } from '@/features/panels/ControlsPanel'
 import { EndPanel } from '@/features/panels/EndPanel'
 import { PlasticPanel } from '@/features/panels/PlasticPanel'
 import { SpeechBox } from '@/features/panels/SpeechBox'
 import { DEFAULTS, getPrefs, updatePrefs, usePrefs } from '@/lib/prefs'
-import { newGame } from './play'
+import { atTheGateWithTheHandle, HIGH_STREET, newGame } from './play'
 
 afterEach(() => {
   cleanup()
   updatePrefs(DEFAULTS)
 })
 
-function Controls({ shape }: { shape: 'upright' | 'sideways' }) {
-  return <ControlsPanel prefs={usePrefs()} shape={shape} style={{}} onClose={() => {}} />
+function Controls({ shape, canLock = false }: { shape: 'upright' | 'sideways', canLock?: boolean }) {
+  return <ControlsPanel prefs={usePrefs()} shape={shape} canLock={canLock} style={{}} onClose={() => {}} />
 }
 
 describe('the Controls page', () => {
@@ -42,6 +43,20 @@ describe('the Controls page', () => {
     // 3. Check: no slider upright, and 45% sideways
     expect(upright).toBeNull()
     expect(getPrefs().solid).toBe(45)
+  })
+
+  it('offers which way up only where the phone will listen', () => {
+    // 1. Set up: the page in a browser, which does not let a page choose
+    const { rerender } = render(<Controls shape="upright" />)
+    const inBrowser = screen.queryByText('Which way up')
+
+    // 2. Do one thing: open it in the app on a phone, and choose sideways
+    rerender(<Controls shape="upright" canLock />)
+    fireEvent.click(within(screen.getByRole('group', { name: 'Which way up' })).getAllByRole('radio')[2]!)
+
+    // 3. Check: not offered, then offered and kept
+    expect(inBrowser).toBeNull()
+    expect(getPrefs().wayUp).toBe('landscape')
   })
 
   it('swaps A and B to the other hand, and back', () => {
@@ -92,16 +107,25 @@ describe('someone talking', () => {
 
 describe('the card at the end of the lane', () => {
   it('asks before it throws your morning away', () => {
-    // 1. Set up: the card
-    const onAgain = vi.fn()
-    render(<EndPanel style={{}} onStay={() => {}} onAgain={onAgain} />)
+    // 1. Set up: a real game, out on the high street
+    const { session, pass, listen, goTo } = atTheGateWithTheHandle()
+    session.pressA()
+    pass(1)
+    listen()
+    goTo(HIGH_STREET)
+    function Card() {
+      const shown = useSyncExternalStore(session.subscribe, session.getShown)
+      return shown.isOut ? <EndPanel style={{}} isAsking={shown.isAskingAgain} onStay={session.stayHere} onAsk={session.askAgain} onCancel={session.goBack} onAgain={session.startAgain} /> : null
+    }
+    render(<Card />)
 
     // 2. Do one thing: start again, and say yes
     fireEvent.click(screen.getByRole('button', { name: 'Start again' }))
-    const asked = onAgain.mock.calls.length
+    const { save: whileAsking } = session.getShown()
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Start again?' })).getByRole('button', { name: 'Start again' }))
 
-    // 3. Check: nothing until the yes, then once
-    expect([asked, onAgain.mock.calls.length]).toEqual([0, 1])
+    // 3. Check: the gate was still open while it asked, and only the yes shut it
+    expect([gateIsOpen(whileAsking), gateIsOpen(session.getShown().save)]).toEqual([true, false])
+    expect(screen.queryByRole('dialog')).toBeNull()
   })
 })

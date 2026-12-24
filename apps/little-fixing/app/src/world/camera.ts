@@ -17,3 +17,12 @@ function along(start: number, length: number, seen: number, you: number): number
     return start - Math.floor((seen - length) / 2)
   return Math.max(start, Math.min(start + length - seen, you - Math.floor(seen / 2)))
 }
+
+/** Seconds for a slide to cover two thirds of what is left. */
+const SLIDE = 0.08
+
+/** Moves towards where it is wanted, quickly at first and then gently, and the same on a fast screen as on a slow one. */
+export function slide(from: number, to: number, seconds: number): number {
+  const next = to + (from - to) * Math.exp(-seconds / SLIDE)
+  return Math.abs(next - to) < 0.5 ? to : next
+}

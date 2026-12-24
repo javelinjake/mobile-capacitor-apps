@@ -41,7 +41,7 @@ export function WalkPad({ walk, hold, isGlass, onTap }: {
   walk: Exclude<Walk, 'tap'>
   hold: Hold
   isGlass: boolean
-  /** Sideways the "follows thumb" zone lies over the village, so a still tap on it goes through. */
+  /** Sideways the "follows thumb" zone lies over the village, so a still tap on it goes through to this. */
   onTap?: (x: number, y: number) => void
 }) {
   if (walk === 'arrows')
@@ -51,12 +51,16 @@ export function WalkPad({ walk, hold, isGlass, onTap }: {
   return <Follow hold={hold} isGlass={isGlass} onTap={onTap} />
 }
 
-/** Four separate keys. A thumb can slide from one to the next, and the corners between them are not part of the pad. */
+/**
+ * Four separate keys. A thumb can slide from one to the next, and from the middle out onto any of them. The corners are not
+ * part of the pad, so sideways a tap there still lands on the village.
+ */
 function Arrows({ hold, isGlass }: { hold: Hold, isGlass: boolean }) {
   const { direction, onLean } = useWalking(hold)
   const { handlers } = useThumb({ from: 'pad', onLean })
   return (
     <div className="pointer-events-none relative size-[162px]" data-haptics="none" {...handlers}>
+      <div data-testid="middle" className="pointer-events-auto absolute top-[54px] left-[54px] size-[54px] touch-none" />
       {KEYS.map(key => (
         <button
           key={key.direction}
@@ -95,7 +99,8 @@ function Joystick({ hold, isGlass }: { hold: Hold, isGlass: boolean }) {
 
 function Follow({ hold, isGlass, onTap }: { hold: Hold, isGlass: boolean, onTap?: (x: number, y: number) => void }) {
   const { onLean } = useWalking(hold)
-  const { thumb, handlers } = useThumb({ from: 'thumb', onLean, onTap })
+  // Upright the pad is on the shell, with no village behind it.
+  const { thumb, handlers } = useThumb({ from: 'thumb', onLean, onTap: isGlass ? onTap : undefined })
   if (isGlass) {
     return (
       <div data-testid="follow" className="relative size-full touch-none" aria-hidden="true" {...handlers}>

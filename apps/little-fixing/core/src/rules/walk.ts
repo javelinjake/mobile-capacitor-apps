@@ -119,15 +119,25 @@ export const HANDHELD = {
 } as const
 
 const FEWEST_TILES = 8
+/** Points to an art pixel. Smaller than this in the handheld, and nobody could see what is going on. */
+const LEAST_SCALE = 1.3
 
-/** How much of the village to draw on this screen, and how big. */
+/**
+ * How much of the village to draw on this screen, and how big. Half of a split screen is taller than it is wide but too
+ * short for a handheld with a village in it, so it gets the village edge to edge as well.
+ */
 export function viewFor(screen: Screen): View {
-  return screen.width > screen.height ? sidewaysView(screen) : uprightView(screen)
+  if (screen.width > screen.height)
+    return sidewaysView(screen)
+  const upright = uprightView(screen)
+  return upright.scale < LEAST_SCALE ? sidewaysView(screen) : upright
 }
 
 /** Edge to edge, about twelve tiles high. Rounded up, so no line of nothing shows down one side. */
 function sidewaysView(screen: Screen): View {
-  const pixel = wholePixel(Math.round(screen.height / (12 * TILE)), screen.density)
+  const high = Math.round(screen.height * screen.density / (12 * TILE))
+  const wide = Math.floor(screen.width * screen.density / (FEWEST_TILES * TILE))
+  const pixel = Math.max(1, Math.min(high, wide))
   const scale = pixel / screen.density
   return { shape: 'sideways', pixel, scale, width: Math.ceil(screen.width / scale), height: Math.ceil(screen.height / scale), nameplate: false }
 }

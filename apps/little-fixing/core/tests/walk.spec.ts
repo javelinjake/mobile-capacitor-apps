@@ -7,28 +7,29 @@ const tiles = (length: number) => length / TILE
 
 describe('aim', () => {
   it('ignores a resting thumb', () => {
-    // 1. Set up: a thumb ten points off centre
-    const lean = { x: 8, y: 6 }
+    // 1. Set up: a thumb ten points off centre, and one twelve points off
+    const resting = { x: 8, y: 6 }
+    const leaning = { x: 12, y: 0 }
 
-    // 2. Do one thing: aim with it
-    const direction = aim(lean, null)
+    // 2. Do one thing: aim with each
+    const directions = [resting, leaning].map(lean => aim(lean, null))
 
-    // 3. Check: you stand still
-    expect(direction).toBeNull()
+    // 3. Check: you stand still, then set off
+    expect(directions).toEqual([null, 'right'])
   })
 
   it('does not twitch on the diagonal', () => {
-    // 1. Set up: walking right, with a thumb that wobbles either side of the diagonal, then leans well down
-    const wobble = [{ x: 30, y: 29 }, { x: 30, y: 33 }, { x: 30, y: 36 }]
-    const down = { x: 30, y: 38 }
+    // 1. Set up: a thumb that wobbles either side of the diagonal, then leans well over the other way
+    const wobble = [[30, 29], [30, 33], [30, 36]] as const
+    const [far, near] = [38, 30]
 
-    // 2. Do one thing: aim with each
-    const wobbled = wobble.map(lean => aim(lean, 'right'))
-    const turned = aim(down, 'right')
+    // 2. Do one thing: aim with it while walking right, and the same on its side while walking down
+    const right = [...wobble.map(([x, y]) => aim({ x, y }, 'right')), aim({ x: near, y: far }, 'right')]
+    const down = [...wobble.map(([y, x]) => aim({ x, y }, 'down')), aim({ x: far, y: near }, 'down')]
 
     // 3. Check: only a lean a quarter further changes direction
-    expect(wobbled).toEqual(['right', 'right', 'right'])
-    expect(turned).toBe('down')
+    expect(right).toEqual(['right', 'right', 'right', 'down'])
+    expect(down).toEqual(['down', 'down', 'down', 'right'])
   })
 })
 
@@ -63,6 +64,35 @@ describe('viewFor', () => {
     for (const view of views) {
       expect(Number.isInteger(view.pixel)).toBe(true)
       expect(Math.min(tiles(view.width), tiles(view.height))).toBeGreaterThanOrEqual(8)
+    }
+  })
+
+  it('gives half of a split screen the village edge to edge', () => {
+    // 1. Set up: the top half of two Android phones, both a little taller than wide, and a small whole phone
+    const halves = [screen(360, 386, 3, 28), screen(412, 457, 2.625, 24)]
+    const whole = screen(320, 568, 2, 20)
+
+    // 2. Do one thing: see what each one gets
+    const views = halves.map(viewFor)
+
+    // 3. Check: no handheld with a sliver of village in it, still eight tiles, and the small phone keeps its handheld
+    expect(views.map(view => view.shape)).toEqual(['sideways', 'sideways'])
+    for (const view of views)
+      expect(Math.min(tiles(view.width), tiles(view.height))).toBeGreaterThanOrEqual(8)
+    expect(viewFor(whole).shape).toBe('upright')
+  })
+
+  it('changes size gently as a sideways window gets shorter', () => {
+    // 1. Set up: a phone on its side in a browser, with the address bar taking more and more of it
+    const heights = [360, 320, 290, 285, 280]
+
+    // 2. Do one thing: see how many tiles high each one is
+    const high = heights.map(height => tiles(viewFor(screen(780, height, 3)).height))
+
+    // 3. Check: about twelve every time, and never half the size from one to the next
+    for (const count of high) {
+      expect(count).toBeGreaterThan(10)
+      expect(count).toBeLessThan(14.5)
     }
   })
 })

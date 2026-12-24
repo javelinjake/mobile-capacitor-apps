@@ -1,5 +1,5 @@
 import type { WorldOptions } from '@/world/world'
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { VillageWindow } from '@/features/village/VillageWindow'
 import { newGame } from './play'
@@ -8,7 +8,7 @@ import { newGame } from './play'
 const pictures = vi.hoisted(() => [] as { options: WorldOptions, resize: ReturnType<typeof vi.fn>, destroy: ReturnType<typeof vi.fn> }[])
 vi.mock('@/world/world', () => ({
   createWorld: (options: WorldOptions) => {
-    const picture = { options, resize: vi.fn(), destroy: vi.fn(), tileAt: () => null }
+    const picture = { options, resize: vi.fn(), destroy: vi.fn(), tileAt: () => ({ x: 9, y: 8 }) }
     pictures.push(picture)
     return picture
   },
@@ -18,7 +18,7 @@ const upright = { shape: 'upright', pixel: 6, scale: 2, width: 179, height: 170,
 const sideways = { ...upright, shape: 'sideways', width: 422, height: 195 } as const
 const { session } = newGame()
 function Village({ view }: { view: typeof upright | typeof sideways }) {
-  return <VillageWindow ref={null} session={session} box={{ left: 0, top: 0, width: 358, height: 340 }} view={view} bottomRoom={0} isCalm={false} label="Your room" />
+  return <VillageWindow ref={null} session={session} box={{ left: 0, top: 0, width: 358, height: 340 }} view={view} bottomRoom={0} aside={0} isCalm={false} label="Your room" />
 }
 
 beforeEach(() => {
@@ -44,6 +44,23 @@ describe('the picture of the village', () => {
     expect(pictures).toHaveLength(1)
     expect(pictures[0]!.resize).toHaveBeenLastCalledWith(sideways)
     expect(pictures[0]!.destroy).not.toHaveBeenCalled()
+  })
+
+  it('acts as a finger lands, and leaves nothing behind for the page it opens', async () => {
+    // 1. Set up: the village, with Bex on her first line
+    render(<Village view={upright} />)
+    await wait(0.1)
+    const { line } = session.getShown()
+    const village = screen.getByTestId('village')
+
+    // 2. Do one thing: tap it
+    fireEvent.pointerDown(village, { clientX: 50, clientY: 50 })
+    const lifted = createEvent.touchEnd(village)
+    fireEvent(village, lifted)
+
+    // 3. Check: she went on at once, and the browser was told not to click as well
+    expect(session.getShown().line).not.toBe(line)
+    expect(lifted.defaultPrevented).toBe(true)
   })
 
   it('waits a moment for the phone to give its graphics back, then draws a new picture', async () => {

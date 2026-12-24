@@ -17,13 +17,15 @@ const WAIT_FOR_GRAPHICS = 1
  * The village itself: a small canvas Phaser draws on, stretched so each art pixel is a square of whole device pixels. It
  * stays the same element whichever way up the phone is, so turning it never starts the game again.
  */
-export function VillageWindow({ ref, session, box, view, bottomRoom, isCalm, label }: {
+export function VillageWindow({ ref, session, box, view, bottomRoom, aside, isCalm, label }: {
   ref: Ref<VillageHandle>
   session: Session
   box: Box
   view: View
   /** Points kept clear under the map for the words along the bottom. */
   bottomRoom: number
+  /** Points the picture slides to the left, out from under a page on the right. */
+  aside: number
   isCalm: boolean
   label: string
 }) {
@@ -31,12 +33,12 @@ export function VillageWindow({ ref, session, box, view, bottomRoom, isCalm, lab
   const world = useRef<World | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'lost' | 'failed'>('loading')
   const [tries, setTries] = useState(0)
-  const latest = useRef({ view, isCalm, bottomRoom })
+  const latest = useRef({ view, isCalm, bottomRoom, aside })
 
   useEffect(() => {
-    latest.current = { view, isCalm, bottomRoom }
+    latest.current = { view, isCalm, bottomRoom, aside }
     world.current?.resize(view)
-  }, [view, isCalm, bottomRoom])
+  }, [view, isCalm, bottomRoom, aside])
 
   useEffect(() => {
     let isCancelled = false
@@ -49,6 +51,7 @@ export function VillageWindow({ ref, session, box, view, bottomRoom, isCalm, lab
         size: latest.current.view,
         isCalm: () => latest.current.isCalm,
         bottomRoom: () => Math.ceil(latest.current.bottomRoom / latest.current.view.scale),
+        aside: () => latest.current.aside / latest.current.view.scale,
         onLost: (isLost) => {
           if (!isCancelled)
             setState(isLost ? 'lost' : 'ready')
@@ -91,6 +94,8 @@ export function VillageWindow({ ref, session, box, view, bottomRoom, isCalm, lab
         data-testid="village"
         className="lf-village size-full touch-none"
         onPointerDown={event => tapAt(event.clientX, event.clientY)}
+        // The tap has done its work. Without this the browser clicks as the finger lifts, on whatever page it opened.
+        onTouchEnd={event => event.preventDefault()}
       />
       {state === 'loading' || state === 'lost' ? <p className="absolute inset-0 grid place-items-center bg-neutral text-neutral-content">Printing the village…</p> : null}
       {state === 'failed'

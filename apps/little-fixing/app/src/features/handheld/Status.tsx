@@ -33,7 +33,7 @@ export function StatusLine({ save }: { save: Save }) {
 /** The same three as tags floating over the village. */
 export function StatusTags({ save }: { save: Save }) {
   return (
-    <div className="pointer-events-none flex gap-2 text-lg">
+    <div className="pointer-events-none flex flex-wrap gap-2 text-lg whitespace-nowrap">
       <span className="lf-tag px-3 py-1" data-testid="clock">{clockWords(save.minute)}</span>
       <span className="lf-tag px-3 py-1">{`£${save.cash}`}</span>
       <span className="lf-tag px-3 py-1"><PrinterLight save={save} /></span>

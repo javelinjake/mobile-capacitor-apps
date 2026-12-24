@@ -59,8 +59,8 @@ export function walkTo(room: Room, save: Save, from: Tile, tapped: Tile, bexIsHe
   }
 
   const id = thingOn(room, tapped, bexIsHere) ?? (tapsBex(room, tapped, bexIsHere) ? 'bex' : tallThingOn(room, tapped))
-  // An open gate is just the way through.
-  if (id && !(id === 'gate' && gateIsOpen(save))) {
+  // An open gate is just the way through, until its handle cracks and Bex wants a new one.
+  if (id && !(id === 'gate' && gateIsOpen(save) && !save.asked.includes('gate-handle'))) {
     const at = id === 'bex' ? [room.bex] : room.things.filter(thing => thing.id === id).flatMap(thing => thing.at)
     const walk = nearestBeside(room, free, from, at)
     if (walk)

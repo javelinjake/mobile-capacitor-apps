@@ -1,5 +1,5 @@
-import type { Tile } from '@ld/little-fixing-core'
-import type { SessionOptions } from '@/game/session'
+import type { PlasticId, Tile } from '@ld/little-fixing-core'
+import type { Session, SessionOptions } from '@/game/session'
 import { village } from '@ld/little-fixing-core'
 import { createSession } from '@/game/session'
 
@@ -14,8 +14,11 @@ const FRAME = 1 / 60
 
 /** A game with no screen, no sound and no luck in it, and the few things a test does to one. */
 export function newGame(options: Partial<SessionOptions> = {}) {
-  const session = createSession({ village, roll: () => 0.5, onFit: () => {}, ...options })
+  return playerOf(createSession({ village, roll: () => 0.5, onFit: () => {}, ...options }))
+}
 
+/** The same few things, done to a game that is already there. */
+export function playerOf(session: Session) {
   /** Lets this many seconds go by, a frame at a time, as Phaser would. */
   function pass(seconds: number) {
     for (let frame = 0; frame < Math.round(seconds / FRAME); frame++)
@@ -42,19 +45,27 @@ export function newGame(options: Partial<SessionOptions> = {}) {
     pass(1.5)
     return listen()
   }
-  return { session, pass, listen, goTo, waitOnTheBed, shown: session.getShown }
+  /** Lets the clock run, from wherever you are, to this minute of the village's day. */
+  function waitUntil(minute: number) {
+    for (let frame = 0; frame < 60 * 600 && session.getShown().save.minute < minute; frame++)
+      session.tick(FRAME)
+  }
+  return { session, pass, listen, goTo, waitOnTheBed, waitUntil, shown: session.getShown }
 }
 
 /** A game where the handle is printed and in your pocket, and you are standing at the gate. */
 export function atTheGateWithTheHandle(options: Partial<SessionOptions> = {}) {
-  const game = newGame(options)
+  return bringTheHandle(newGame(options))
+}
+
+export function bringTheHandle(game: ReturnType<typeof playerOf>, plastic: PlasticId = 'ASA') {
   game.listen()
   game.goTo(DOORMAT)
   game.goTo(GATE)
   game.listen()
   game.goTo(FRONT_DOOR)
   game.goTo(PRINTER)
-  game.session.choosePlastic('ASA')
+  game.session.choosePlastic(plastic)
   game.listen()
   game.waitOnTheBed()
   game.goTo(PRINTER)

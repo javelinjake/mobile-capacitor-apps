@@ -37,7 +37,8 @@ export interface Village {
   areas: { id: AreaId, name: string }[]
   /** Smallest first. */
   places: { id: PlaceId, name: string, costs: number, printers: number }[]
-  plastics: { id: PlasticId, costs: number, goodFor: string }[]
+  /** `inShort` is what fits on a button. */
+  plastics: { id: PlasticId, costs: number, goodFor: string, inShort: string }[]
   parts: Part[]
 }
 

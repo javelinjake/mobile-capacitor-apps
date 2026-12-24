@@ -5,7 +5,7 @@
  */
 export * from './morning/clock'
 export * from './morning/job'
-export { type Line, lines, LONGEST_LINE, printerBeeps } from './morning/lines'
+export { type Line, lines, LONGEST_LINE, printerBeeps, printerRunning, printStarted } from './morning/lines'
 export * from './places/looking'
 export * from './places/rooms'
 export * from './places/types'

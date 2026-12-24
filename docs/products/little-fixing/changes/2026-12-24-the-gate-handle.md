@@ -31,6 +31,12 @@ The game rests on two things nobody can judge from a drawing: whether walking ab
 - One frame never counts for more than a twentieth of a second, so coming back to the app does not jump the clock.
 - A press of A half way between two tiles waits for the tile.
 - On the smallest phones both sets of buttons shrink to fit, and no arrow goes under 44 points.
+- All five plastics are in sight at once, with a few words each. On the smallest phones that page covers the buttons too. Sideways it takes the right half, and the picture slides left so you can still see yourself.
+- Turning the phone does not stop a walk you tapped. Leaving the app does.
+- When a handle in the wrong plastic cracks, Bex says so as you wake. The gate stays open, and mending it again pays nothing.
+- At the end of the lane, "Start again" asks first.
+- Half of a split screen gets the village edge to edge: there is no room in it for a handheld.
+- "Which way up" is on the Controls page only in the app on a phone. Browsers and tablets do not let a game choose.
 
 ## Not in it yet
 

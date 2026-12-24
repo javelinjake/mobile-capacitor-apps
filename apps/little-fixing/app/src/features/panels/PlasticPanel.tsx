@@ -5,7 +5,10 @@ import { useState } from 'react'
 import { haptics } from '@/lib/feedback'
 import { Panel } from './Panel'
 
-/** Choosing what to print it in. It shows the clue and what each plastic is good for, and never says which one is right. */
+/**
+ * Choosing what to print it in. It shows the clue and what each plastic is good for, and never says which one is right.
+ * All five are in sight at once: a choice you had to scroll to would look like a choice you do not have.
+ */
 export function PlasticPanel({ village, save, style, onChoose, onClose }: {
   village: Village
   save: Save
@@ -19,6 +22,7 @@ export function PlasticPanel({ village, save, style, onChoose, onClose }: {
   return (
     <Panel
       title={part.name}
+      beside={`${minutes} minutes`}
       style={style}
       onClose={onClose}
       footer={(
@@ -32,12 +36,12 @@ export function PlasticPanel({ village, save, style, onChoose, onClose }: {
         {part.clue}
         .
       </p>
-      <fieldset className="flex flex-col gap-1.5">
-        <legend className="mb-1.5">{`${minutes} minutes. Print it in:`}</legend>
-        {village.plastics.map(({ id, goodFor }) => {
+      <fieldset className="grid grid-cols-2 gap-1.5">
+        <legend className="sr-only">Print it in</legend>
+        {village.plastics.map(({ id, inShort }) => {
           const left = save.spools[id]
           return (
-            <label key={id} className="lf-choice justify-start gap-3 text-left">
+            <label key={id} className="lf-choice lf-plastic flex-col px-1 last:col-span-2">
               <input
                 type="radio"
                 name="plastic"
@@ -49,11 +53,8 @@ export function PlasticPanel({ village, save, style, onChoose, onClose }: {
                   setChosen(id)
                 }}
               />
-              <span className="w-16 shrink-0 text-xl leading-5">
-                {id}
-                <span className="block text-sm">{`${left} left`}</span>
-              </span>
-              <span className="leading-5">{left === 0 ? `${goodFor}. Sold at the harbour` : goodFor}</span>
+              <span className="text-xl leading-5">{left === 0 ? id : `${id}, ${left} left`}</span>
+              <span className="text-sm leading-5">{left === 0 ? `${inShort}. Sold at the harbour` : inShort}</span>
             </label>
           )
         })}

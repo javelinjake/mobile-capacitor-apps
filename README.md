@@ -37,7 +37,7 @@ I designed and built all of it: product and interaction design, the client apps,
 | **Brick Car** ([`apps/brick-car`](apps/brick-car)) | Build a toy car from bricks, drive it through challenges in a kitchen and a garden, change it and drive again. Runs entirely on the device. | three.js rendering, Rapier physics with a ray-cast vehicle, a fixed-step loop, landscape lock, an app with no backend at all. |
 | **Gym** ([`apps/gym`](apps/gym)) | A workout logger for putting the phone down between sets: log a quick workout, follow your own programme with suggested weights, pick one of seven library programmes or answer a few questions to get one. Free weights, machines, holds, carries, cardio and supersets, with set and rest timers, warm-ups, plate guidance, a guide to every exercise, progress charts, records and backups, all on the device. | Durable data with no backend: every change is one IndexedDB transaction that fails visibly rather than silently, a filterable exercise list from the forms package, offline use from the first launch. |
 | **Skirting Board GP** ([`apps/skirting-board-gp`](apps/skirting-board-gp)) | A tapping game: toy cars race round the skirting boards of a house. Tap the race for coins, spend them on faster motors and more cars, then plan and win races through twelve rooms to the House cup, and go on tour round 36 more houses for about three years of play. The cars keep earning while you are away. No sign-in, adverts or purchases. | An idle-game clock that pays time away once and never twice, a save kept in two alternating checksummed slots, a three.js race drawn at a quality tier that steps down when the phone cannot keep up, sounds made from arithmetic rather than audio files, a game menu docked over the live game. |
-| **Little Fixing** ([`apps/little-fixing`](apps/little-fixing)) | A walk-around game: everything in the village is missing a small part, and you have a 3D printer. The first morning is playable: your room, the garden and the gate handle. Upright it is a handheld with solid buttons; sideways the village fills the screen. | Phaser drawing a world that React's buttons drive, one game that carries on through a turn of the phone, pixel art painted in code and always drawn at whole device pixels, four ways to walk that all become one held direction. |
+| **Little Fixing** ([`apps/little-fixing`](apps/little-fixing)) | A walk-around game: everything in the village is missing a small part, and you have a 3D printer. The first morning is playable: your room, the garden and the gate handle. Upright it is a handheld with solid buttons; sideways the village fills the screen. | Phaser drawing a world that React's buttons drive, one game that carries on through a turn of the phone, pixel art painted in code and always drawn at whole device pixels, three kinds of pad that all become one held direction, or just a tap. |
 | **Template** ([`apps/template`](apps/template)) | The starting point every new app is copied from: auth, offline-first notes, settings. | The reference wiring for every shared package, and the integration tests that prove one user cannot reach another's data. |
 | **Playground** ([`apps/playground`](apps/playground)) | Every shared component with sample data, in five themes, with a reduced-motion switch. | The design system in isolation. |
 
@@ -377,11 +377,11 @@ No performance figures are claimed here; these are the mechanisms in the code.
 
 ## Testing and code quality
 
-**Test files:** 493 in total.
+**Test files:** 496 in total.
 
 | Kind | Files | Where |
 | --- | --- | --- |
-| Unit | 379 | Shared packages (109), game rules in each `core` (114 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club, Skirting Board GP and Little Fixing), app logic, the room server, tooling (24) |
+| Unit | 382 | Shared packages (109), game rules in each `core` (115 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club, Skirting Board GP and Little Fixing), app logic, the room server, tooling (24) |
 | Integration | 68 | Each api against a real Postgres (Pixel Pitch 42, Undisclosed Fee 13 run against each of its three edition apis, Template 12) and the Muddle Club Worker (1) |
 | End-to-end | 46 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template |
 

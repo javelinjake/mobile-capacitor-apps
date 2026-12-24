@@ -95,6 +95,38 @@ describe('the clock', () => {
     expect(shown().line).not.toBeNull()
   })
 
+  it('stops while you choose a plastic, and on the card at the end of the lane', () => {
+    // 1. Set up: the plastic page is open
+    const { session, pass, listen, goTo, waitOnTheBed, shown } = newGame()
+    listen()
+    goTo(DOORMAT)
+    goTo(GATE)
+    listen()
+    goTo(FRONT_DOOR)
+    goTo(PRINTER)
+    const choosing = shown().save.minute
+    pass(5)
+    const chose = shown().save.minute
+
+    // 2. Do one thing: play on to the high street, and stand on the card
+    session.choosePlastic('ASA')
+    listen()
+    waitOnTheBed()
+    goTo(PRINTER)
+    listen()
+    goTo(DOORMAT)
+    goTo(GATE)
+    pass(1)
+    listen()
+    goTo(HIGH_STREET)
+    const out = shown().save.minute
+    pass(5)
+
+    // 3. Check: neither moved
+    expect(shown().isOut).toBe(true)
+    expect([chose, shown().save.minute]).toEqual([choosing, out])
+  })
+
   it('does not jump when you come back to the app', () => {
     // 1. Set up: standing about
     const { session, listen, shown } = newGame()
@@ -127,6 +159,98 @@ describe('the buttons', () => {
     // 3. Check: the very same picture, and you have not walked off
     expect(turned).toBe(before)
     expect(shown().at).toEqual(before.at)
+  })
+
+  it('finishes a walk you tapped when the phone is turned, and drops it when the app goes away', () => {
+    // 1. Set up: the same tap across the room in two games, one step into the walk
+    const games = [newGame(), newGame()] as const
+    const to = { x: 9, y: 8 }
+    for (const { session, pass, listen } of games) {
+      listen()
+      session.tap(to)
+      pass(0.2)
+    }
+
+    // 2. Do one thing: turn one phone, and take a call on the other
+    games[0].session.letGo()
+    games[1].session.stop()
+    for (const { pass } of games)
+      pass(4)
+
+    // 3. Check: the first got there, and the second stopped on the next tile
+    expect(games[0].shown().at).toEqual(to)
+    expect(games[1].shown().at).not.toEqual(to)
+    expect(games[1].session.walker.isMoving).toBe(false)
+  })
+
+  it('moves the talk on when you tap the village, and does not walk there', () => {
+    // 1. Set up: Bex is on her first line
+    const { session, pass, shown } = newGame()
+    const { at, line } = shown()
+
+    // 2. Do one thing: tap the floor
+    session.tap({ x: 9, y: 8 })
+    pass(1)
+
+    // 3. Check: her second line, and you have not moved
+    expect(shown().line).not.toBeNull()
+    expect(shown().line).not.toBe(line)
+    expect(shown().at).toEqual(at)
+  })
+
+  it('shows the little A only when there is something to press, and you are free to press it', () => {
+    // 1. Set up: facing nothing, once Bex is done
+    const { session, listen, goTo } = newGame()
+    const talking = session.canPress
+    listen()
+    const facingNothing = session.canPress
+
+    // 2. Do one thing: go and look at the plant, then hear about it
+    goTo({ x: 0, y: 9 })
+    const reading = session.canPress
+    listen()
+
+    // 3. Check: only at the end
+    expect([talking, facingNothing, reading, session.canPress]).toEqual([false, false, false, true])
+  })
+
+  it('does not walk you off with an arrow you tried while Controls was open', () => {
+    // 1. Set up: an arrow is held as Controls opens
+    const { session, pass, listen, shown } = newGame()
+    listen()
+    session.hold('pad', 'left')
+    pass(0.05)
+    session.openControls()
+    pass(1)
+    const { at } = shown()
+
+    // 2. Do one thing: press another one there and let go, then close Controls with B
+    session.hold('pad', 'up')
+    session.hold('pad', null)
+    pass(0.1)
+    session.pressB()
+    pass(1)
+
+    // 3. Check: you finished the step you were on, and took no other
+    expect([shown().at, session.walker.isMoving]).toEqual([at, false])
+  })
+
+  it('will not open Controls half way through a door', () => {
+    // 1. Set up: just stepping out of the front door
+    const { session, pass, listen, shown } = newGame()
+    listen()
+    session.tap(DOORMAT)
+    while (session.dark === 0)
+      pass(1 / 60)
+
+    // 2. Do one thing: press Controls
+    session.openControls()
+    const inTheDoor = shown().panel
+    pass(1)
+
+    // 3. Check: nothing, and you are outside as if you had not
+    expect(inTheDoor).toBeNull()
+    expect([shown().room, session.dark]).toEqual(['garden', 0])
   })
 
   it('does not walk you off with a press you made while someone was talking', () => {
@@ -164,6 +288,23 @@ describe('the buttons', () => {
     expect(partWay).toBeNull()
     expect(shown().at).toEqual({ x: 1, y: 9 })
     expect(shown().line).not.toBeNull()
+  })
+
+  it('forgets that press when there is nothing on the next tile', () => {
+    // 1. Set up: three steps from the pot plant, with left held down
+    const { session, pass, listen, goTo, shown } = newGame()
+    listen()
+    goTo({ x: 4, y: 9 })
+    session.hold('pad', 'left')
+    pass(0.05)
+
+    // 2. Do one thing: press A in the middle of the first step, and walk on to the plant
+    session.pressA()
+    pass(1.5)
+
+    // 3. Check: you are at the plant, and nobody has said a word
+    expect(shown().at).toEqual({ x: 1, y: 9 })
+    expect([shown().hint, shown().line]).toEqual(['Look at the plant', null])
   })
 
   it('backs out of one thing at a time with B, and opens the notebook when nothing is open', () => {
@@ -204,6 +345,48 @@ describe('the buttons', () => {
 })
 
 describe('the end of the lane', () => {
+  it('goes back one thing at a time: the question, then the card, then the phone', () => {
+    // 1. Set up: out on the high street, being asked whether to start again
+    const { session, pass, listen, goTo, shown } = atTheGateWithTheHandle()
+    session.pressA()
+    pass(1)
+    listen()
+    goTo(HIGH_STREET)
+    session.askAgain()
+    const seen = [[shown().isOut, shown().isAskingAgain]]
+
+    // 2. Do one thing: press Back three times
+    const did = [1, 2, 3].map(() => {
+      const closed = session.goBack()
+      seen.push([shown().isOut, shown().isAskingAgain])
+      return closed
+    })
+
+    // 3. Check: one at a time, and the third is the phone’s
+    expect(seen).toEqual([[true, true], [true, false], [false, false], [false, false]])
+    expect(did).toEqual([true, true, false])
+  })
+
+  it.each(['pressA', 'pressB'] as const)('closes the card with %s, but never answers the question for you with A', (press) => {
+    // 1. Set up: out on the high street
+    const { session, pass, listen, goTo, shown } = atTheGateWithTheHandle()
+    session.pressA()
+    pass(1)
+    listen()
+    goTo(HIGH_STREET)
+    session.askAgain()
+    session.pressA()
+    const stillAsking = shown().isOut && shown().isAskingAgain
+    session.goBack()
+
+    // 2. Do one thing: press it
+    session[press]()
+
+    // 3. Check: the question waited, and the card is gone with the gate still open
+    expect(stillAsking).toBe(true)
+    expect([shown().isOut, gateIsOpen(shown().save)]).toEqual([false, true])
+  })
+
   it('lets you stay with everything you have done, or start the morning again', () => {
     // 1. Set up: out on the high street
     const { session, pass, listen, goTo, shown } = atTheGateWithTheHandle()

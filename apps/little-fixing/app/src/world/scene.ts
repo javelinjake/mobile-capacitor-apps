@@ -1,6 +1,7 @@
 import type { Direction, RoomId, Tile } from '@ld/little-fixing-core'
 import type { PrinterLook } from './art/bits'
 import type { Look, Person, Step } from './art/people'
+import type { WorldOptions } from './world'
 import type { Session } from '@/game/session'
 import { facing, gateIsOpen, lightAt, TILE } from '@ld/little-fixing-core'
 import * as Phaser from 'phaser'
@@ -10,7 +11,7 @@ import { paintLight } from './art/light'
 import { DARK, picture } from './art/paint'
 import { paintBex, paintPlayer } from './art/people'
 import { paintSunbeam } from './art/room'
-import { cameraAt } from './camera'
+import { cameraAt, slide } from './camera'
 import { places } from './places'
 
 type Image = Phaser.GameObjects.Image
@@ -39,8 +40,10 @@ export class VillageScene extends Phaser.Scene {
   private sunbeam!: Image
   private dust: Image[] = []
   private fade!: Phaser.GameObjects.Rectangle
+  /** How far the picture has slid out from under a page, in art pixels. */
+  private aside = 0
 
-  constructor(private readonly session: Session, private readonly options: { isCalm: () => boolean, bottomRoom: () => number }) {
+  constructor(private readonly session: Session, private readonly options: Pick<WorldOptions, 'isCalm' | 'bottomRoom' | 'aside'>) {
     super('village')
   }
 
@@ -79,6 +82,7 @@ export class VillageScene extends Phaser.Scene {
 
   override update(time: number, delta: number) {
     this.session.tick(delta / 1000)
+    this.aside = slide(this.aside, this.options.aside(), this.options.isCalm() ? Number.POSITIVE_INFINITY : delta / 1000)
     this.draw(time / 1000)
   }
 
@@ -98,7 +102,7 @@ export class VillageScene extends Phaser.Scene {
     const { bounds, hasWayOutBelow } = places[session.room.id]
     const { width, height } = this.scale
     const look = cameraAt({ ...bounds, height: bounds.height + (hasWayOutBelow ? this.options.bottomRoom() : 0) }, { width, height }, { x: you.x, y: you.y - 12 })
-    this.cameras.main.setScroll(look.x, look.y)
+    this.cameras.main.setScroll(look.x + Math.round(this.aside), look.y)
   }
 
   private drawYou(now: number, stretch: number) {

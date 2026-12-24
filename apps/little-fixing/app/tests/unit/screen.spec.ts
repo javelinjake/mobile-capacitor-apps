@@ -2,7 +2,7 @@ import type { Screen } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { layoutFor, LEAST_SCALE, PAD, PAIR } from '@/lib/layout'
 import { DEFAULTS, readPrefs, scaleOf, toSolid } from '@/lib/prefs'
-import { cameraAt } from '@/world/camera'
+import { cameraAt, slide } from '@/world/camera'
 
 const NONE = { top: 0, bottom: 0, left: 0, right: 0 }
 const upright: Record<string, Screen> = {
@@ -79,6 +79,31 @@ describe('the camera', () => {
 
     // 3. Check: 50 empty either side
     expect(x).toBe(-50)
+  })
+})
+
+describe('sliding out from under a page', () => {
+  it('takes the same time on a slow phone and a fast one, and gets all the way', () => {
+    // 1. Set up: a tenth of a second, cut into two frames and into twelve
+    const slide100 = (frames: number, seconds: number) => Array.from({ length: frames }).reduce<number>(at => slide(at, 100, seconds / frames), 0)
+
+    // 2. Do one thing: slide 100 across in each, and then for a whole second
+    const [slow, fast] = [slide100(2, 0.1), slide100(12, 0.1)]
+    const after = slide100(60, 1)
+
+    // 3. Check: level part of the way, and there in the end
+    expect(slow).toBeCloseTo(fast, 5)
+    expect([slow > 50, slow < 90, after]).toEqual([true, true, 100])
+  })
+
+  it('is there at once when the phone asks for less movement', () => {
+    // 1. Set up: a page has just opened
+
+    // 2. Do one thing: slide with no time to take
+    const at = slide(0, 100, Number.POSITIVE_INFINITY)
+
+    // 3. Check: all the way in one frame
+    expect(at).toBe(100)
   })
 })
 

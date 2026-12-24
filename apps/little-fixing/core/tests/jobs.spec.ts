@@ -19,8 +19,9 @@ describe('the first morning', () => {
     // 2. Do one thing: see who needs something
     const asking = ids(asksToday(village, save))
 
-    // 3. Check: only the gate handle
+    // 3. Check: only the gate handle, with £22 and four prints of everything but Nylon to do it with
     expect(asking).toEqual(['gate-handle'])
+    expect([save.cash, save.spools]).toEqual([22, { PLA: 4, PETG: 4, TPU: 4, ASA: 4, Nylon: 0 }])
   })
 })
 
@@ -46,6 +47,17 @@ describe('fit', () => {
 
     // 3. Check: the very same save comes back
     expect(after).toBe(save)
+  })
+
+  it('only counts what somebody has asked for', () => {
+    // 1. Set up: a handle in your hands, and nobody has asked for anything
+    const save = saveWith({ carrying: [{ part: 'gate-handle', plastic: 'ASA' }] })
+
+    // 2. Do one thing: fit it, measure it, and ask for something nobody can want yet
+    const after = [fit(village, save, 'gate-handle', 0), measure(save, 'gate-handle'), ask(village, save, 'lens-gear')]
+
+    // 3. Check: the very same save comes back, three times
+    expect(after.every(result => result === save)).toBe(true)
   })
 
   it('still opens the way in the wrong plastic', () => {
@@ -125,6 +137,19 @@ describe('plastic', () => {
     // 3. Check: Bex never asks again
     expect(day).toBeNull()
   })
+
+  it('waits to crack while the same person already wants something else', () => {
+    // 1. Set up: the handle is due to crack tomorrow, and Bex is waiting for feet for the printer
+    const save = saveWith({ day: 5, open: ['home', 'street'], asked: ['printer-feet'], fitted: { 'gate-handle': { day: 1, plastic: 'PLA', pieces: 1 } }, cracks: [{ part: 'gate-handle', day: 6 }] })
+
+    // 2. Do one thing: let two nights go by, and give her the feet in between
+    const busy = passTime(village, save, 24 * 60)
+    const free = passTime(village, { ...busy, asked: [] }, 24 * 60)
+
+    // 3. Check: still only the feet on day 6, and the handle on day 7
+    expect([busy.day, busy.asked, busy.cracks.length]).toEqual([6, ['printer-feet'], 1])
+    expect([free.day, free.asked, free.cracks.length]).toEqual([7, ['gate-handle'], 0])
+  })
 })
 
 describe('who asks', () => {
@@ -142,14 +167,14 @@ describe('who asks', () => {
   })
 
   it('leaves three mornings between one person’s requests', () => {
-    // 1. Set up: you fitted something for Bex on day 4
-    const on = (day: number) => saveWith({ day, open: ['home', 'street'], fitted: fitted('gate-handle'), lastFitted: { Bex: 4 } })
+    // 1. Set up: you fit the gate handle for Bex on day 1
+    const save = fit(village, holdingHandle('ASA'), 'gate-handle', 0)
 
-    // 2. Do one thing: look at day 6 and at day 7
-    const asks = [6, 7].map(day => asksToday(village, on(day)).some(part => part.who === 'Bex'))
+    // 2. Do one thing: see whether she asks for anything on each of the next days
+    const asks = [1, 2, 3, 4].map(day => asksToday(village, { ...save, day }).some(part => part.who === 'Bex'))
 
-    // 3. Check: not on the second morning, yes on the third
-    expect(asks).toEqual([false, true])
+    // 3. Check: not until the third morning after
+    expect(asks).toEqual([false, false, false, true])
   })
 
   it('keeps the big wheel waiting until you have the garage', () => {
@@ -177,7 +202,7 @@ describe('who asks', () => {
 })
 
 describe('the whole village', () => {
-  it('can be finished, from the gate handle to the light', () => {
+  it('can be finished, all 60 parts of it', () => {
     // 1. Set up: a new game with money no object: every printer, and plenty of plastic
     let save: Save = saveWith({
       place: 'works-2',
@@ -201,9 +226,9 @@ describe('the whole village', () => {
       save = sleep(village, { ...save, minute: 22 * 60 })
     }
 
-    // 3. Check: all 60 are fitted, all nine places are open, and the light came last
+    // 3. Check: all 60 are fitted, all nine places are open, and part 60 came last
     expect(village.parts.every(part => isDone(village, save, part.id))).toBe(true)
     expect([...save.open].sort()).toEqual([...everywhere].sort())
-    expect(order.at(-1)).toBe('lens-gear')
+    expect(order.at(-1)).toBe(village.parts.at(-1)!.id)
   })
 })

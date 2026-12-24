@@ -11,9 +11,10 @@ export interface Layout {
   frame: Box
   /** Sideways: how far the buttons keep from each end, for the camera and for a thumb to reach round. */
   edge: { left: number, right: number, bottom: number }
-  /** Sideways: how wide a thing between the two thumbs can be. */
+  /** Sideways: how wide a thing between the two thumbs can be, and how far up it sits. */
   middle: number
-  /** Upright: how far both sets of buttons shrink so they fit side by side. 1 unless the phone is narrow. */
+  low: number
+  /** How far both sets of buttons shrink so they fit side by side. 1 unless the screen is narrow. */
   fit: number
 }
 
@@ -37,13 +38,16 @@ export function layoutFor(screen: Screen): Layout {
   if (view.shape === 'sideways') {
     const least = width < NARROW ? 24 : 54
     const edge = { left: Math.max(least, safe.left), right: Math.max(least, safe.right), bottom: Math.max(22, safe.bottom) }
+    const between = width - 2 * (Math.max(edge.left, edge.right) + PAIR)
     return {
       view,
       village: { left: 0, top: 0, ...village },
       frame: { left: 0, top: 0, ...village },
       edge,
-      middle: Math.max(240, Math.min(368, width - 2 * (Math.max(edge.left, edge.right) + PAIR))),
-      fit: 1,
+      middle: Math.max(240, Math.min(368, between)),
+      // In half of a split screen there is nothing between the thumbs, so it goes above them.
+      low: between < 160 ? edge.bottom + PAD + 8 : Math.max(14, edge.bottom - 6),
+      fit: fitOf(width - edge.left - edge.right),
     }
   }
 
@@ -59,6 +63,11 @@ export function layoutFor(screen: Screen): Layout {
     frame: { left: left - 10, top: frameTop, width: village.width + 20, height: top + village.height + bottom },
     edge,
     middle: village.width,
-    fit: Math.min(1, (width - edge.left - edge.right) / (PAD + PAIR)),
+    low: 0,
+    fit: fitOf(width - edge.left - edge.right),
   }
+}
+
+function fitOf(room: number): number {
+  return Math.min(1, room / (PAD + PAIR))
 }

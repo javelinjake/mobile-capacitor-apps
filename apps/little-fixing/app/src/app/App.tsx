@@ -1,4 +1,4 @@
-import { hideSplashScreen, isNativePlatform, setStatusBarAppearance } from '@ld/native'
+import { hideSplashScreen, isNativePlatform } from '@ld/native'
 import { lockOrientation } from '@ld/native/orientation'
 import { useBackButton, useNativeFeel } from '@ld/native/react'
 import { ReloadPrompt, useServiceWorker } from '@ld/pwa'
@@ -17,7 +17,6 @@ export function App() {
   useBackButton({ onBack: session.goBack, onExit: session.goBack })
 
   useEffect(() => {
-    void setStatusBarAppearance({ light: false })
     void hideSplashScreen()
   }, [])
 
@@ -26,16 +25,16 @@ export function App() {
   }, [wayUp])
 
   useEffect(() => {
-    const letGo = () => session.letGo()
+    const stop = () => session.stop()
     window.addEventListener('pointerup', wakeSound)
     window.addEventListener('keydown', wakeSound)
-    window.addEventListener('blur', letGo)
-    document.addEventListener('visibilitychange', letGo)
+    window.addEventListener('blur', stop)
+    document.addEventListener('visibilitychange', stop)
     return () => {
       window.removeEventListener('pointerup', wakeSound)
       window.removeEventListener('keydown', wakeSound)
-      window.removeEventListener('blur', letGo)
-      document.removeEventListener('visibilitychange', letGo)
+      window.removeEventListener('blur', stop)
+      document.removeEventListener('visibilitychange', stop)
     }
   }, [])
 

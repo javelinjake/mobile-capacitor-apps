@@ -1,7 +1,6 @@
 import type { CSSProperties } from 'react'
 import type { Buttons, Prefs, Shape } from '@/lib/prefs'
 import { SwitchRow } from '@ld/mobile-ui'
-import { isNativePlatform } from '@ld/native'
 import { haptics } from '@/lib/feedback'
 import { SIZES, SOLID, toSolid, updatePrefs, WALKS, WAYS_UP } from '@/lib/prefs'
 import { Panel } from './Panel'
@@ -11,7 +10,14 @@ const SIZE_WORDS = { small: 'Small', medium: 'Medium', large: 'Large' } as const
 const WAY_WORDS = { any: 'Either', portrait: 'Upright', landscape: 'Sideways' } as const
 
 /** Every choice about the buttons. The buttons stay in sight round it, and change as you choose. */
-export function ControlsPanel({ prefs, shape, style, onClose }: { prefs: Prefs, shape: Shape, style: CSSProperties, onClose: () => void }) {
+export function ControlsPanel({ prefs, shape, canLock, style, onClose }: {
+  prefs: Prefs
+  shape: Shape
+  /** Whether this is a phone that lets a game choose which way up it goes. A browser does not, nor does a tablet. */
+  canLock: boolean
+  style: CSSProperties
+  onClose: () => void
+}) {
   const [hasBuzz, setBuzz] = haptics.useSetting()
   const mine = prefs[shape]
   const change = (patch: Partial<Buttons>) => updatePrefs({ [shape]: { ...mine, ...patch } })
@@ -47,8 +53,8 @@ export function ControlsPanel({ prefs, shape, style, onClose }: { prefs: Prefs, 
             </label>
           )
         : <p className="text-base-content/80">Turn your phone sideways to choose how solid the buttons are.</p>}
-      {isNativePlatform()
-        ? <Choice label="Which way up" columns="grid-cols-3" options={WAYS_UP} words={WAY_WORDS} value={prefs.wayUp} onChange={wayUp => updatePrefs({ wayUp })} />
+      {canLock
+        ? <Choice label="Which way up" columns="grid-cols-[repeat(auto-fit,minmax(5.75rem,1fr))]" options={WAYS_UP} words={WAY_WORDS} value={prefs.wayUp} onChange={wayUp => updatePrefs({ wayUp })} />
         : null}
       <ul className="flex flex-col divide-y divide-base-300 rounded-box bg-base-200">
         <SwitchRow label="Sound" checked={prefs.hasSound} onChange={hasSound => updatePrefs({ hasSound })} />

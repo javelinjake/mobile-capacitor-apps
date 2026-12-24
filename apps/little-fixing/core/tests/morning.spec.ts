@@ -1,6 +1,6 @@
 import type { PlasticId, Save, ThingId, Tile } from '../src'
 import { describe, expect, it } from 'vitest'
-import { BEDSIDE, clockWords, doorOn, findPath, firstMorning, goal, HOME, isFree, labelFor, lightAt, lines, LONGEST_LINE, newSave, notebook, passTime, press, printerBeeps, printIn, rooms, village, walkTo, whereIsBex } from '../src'
+import { BEDSIDE, clockWords, doorOn, findPath, firstMorning, goal, HOME, isFree, labelFor, lightAt, lines, LONGEST_LINE, newSave, notebook, passTime, press, printerBeeps, printerRunning, printIn, printStarted, rooms, thingOn, village, walkTo, whereIsBex, WHY_NOT_WORDS } from '../src'
 import { saveWith } from './save-with'
 
 const { room, garden } = rooms
@@ -69,11 +69,18 @@ describe('the gate handle, start to finish', () => {
   })
 
   it('keeps every line short enough for the speech box', () => {
-    // 1. Set up: everything anyone can say
-    const everything = [...Object.values(lines).flat(), ...printerBeeps('12:47pm'), ...notebook(village, saveWith({ asked: ['gate-handle'] }))]
+    // 1. Set up: everything anyone can say about the gate handle, at its longest
+    const book = [saveWith(), saveWith({ asked: ['gate-handle'] }), saveWith({ asked: ['gate-handle'], measured: ['gate-handle'] })]
+    const everything = [
+      ...Object.values(lines).flat(),
+      ...printerBeeps('12:47pm'),
+      ...printerRunning('Gate handle', 40),
+      ...printStarted('Gate handle', 'Nylon', 40),
+      ...book.flatMap(save => notebook(village, save)),
+    ].map(line => line.words).concat(Object.values(WHY_NOT_WORDS))
 
     // 2. Do one thing: find the ones that are too long
-    const tooLong = everything.filter(line => line.words.length > LONGEST_LINE)
+    const tooLong = everything.filter(words => words.length > LONGEST_LINE)
 
     // 3. Check: there are none
     expect(tooLong).toEqual([])
@@ -105,6 +112,32 @@ describe('walkTo', () => {
     // 3. Check: it goes straight through
     expect(walk.path).toContainEqual(gate)
     expect(walk.path.at(-1)).toEqual(lane)
+  })
+
+  it('walks up to an open gate too, when its handle has cracked and Bex wants another', () => {
+    // 1. Set up: the gate is open, and she has asked for a second handle
+    const save = saveWith({ open: ['home', 'street'], asked: ['gate-handle'] })
+
+    // 2. Do one thing: tap the gate from inside, and from the lane
+    const walks = [frontDoor, lane].map(from => walkTo(garden, save, from, gate, false))
+
+    // 3. Check: both times you stop beside it, facing it, and A is pressed
+    expect(walks.map(walk => [walk.path.at(-1) ?? lane, walk.turn, walk.then])).toEqual([
+      [{ x: 13, y: 10 }, 'down', 'press'],
+      [lane, 'up', 'press'],
+    ])
+  })
+
+  it('uses the printer when you tap the top of it, up on the wall', () => {
+    // 1. Set up: in the middle of your room
+    const save = newSave()
+
+    // 2. Do one thing: tap the tile above the printer’s own
+    const walk = walkTo(room, save, HOME.at, { x: 7, y: -1 }, true)
+
+    // 3. Check: you stand in front of it, facing it, and A is pressed
+    expect(walk.path.at(-1)).toEqual({ x: 7, y: 1 })
+    expect([walk.turn, walk.then]).toEqual(['up', 'press'])
   })
 
   it('turns to a person and talks, from whichever side is nearest', () => {
@@ -139,6 +172,8 @@ describe('the maps', () => {
   it('has a way to everything, and no way out until the gate opens', () => {
     // 1. Set up: every thing in both rooms, and the end of the lane
     const inRoom = room.things.map(thing => walkTo(room, newSave(), HOME.at, thing.at[0]!, true).then)
+    const inGarden = garden.things.map(thing => walkTo(garden, open, frontDoor, thing.at[0]!, true).then)
+    const shutGate = walkTo(garden, newSave(), frontDoor, gate, true).then
     const end: Tile = { x: 25, y: 13 }
 
     // 2. Do one thing: try the lane with the gate shut, then open
@@ -146,9 +181,10 @@ describe('the maps', () => {
     const through = canReach(garden, open, frontDoor, end, true)
 
     // 3. Check: everything can be used, and the gate is the only way out
-    expect(inRoom.every(then => then === 'press')).toBe(true)
+    expect(new Set(inRoom)).toEqual(new Set(['press']))
+    expect(garden.things.filter((_, index) => inGarden[index] !== 'press').map(thing => thing.id)).toEqual(['gate'])
+    expect(shutGate).toBe('press')
     expect([shut, through]).toEqual([false, true])
-    expect(garden.things.every(thing => walkTo(garden, open, frontDoor, thing.at[0]!, true).path.length > 0)).toBe(true)
   })
 
   it('never leaves Bex standing in a doorway', () => {
@@ -166,6 +202,19 @@ describe('the maps', () => {
     expect(inside.every(([place, at]) => isFree(place, newSave(), at, true))).toBe(true)
     expect(places.every(place => place.blocked.length === place.height && place.blocked.every(row => row.length === place.width))).toBe(true)
     expect(doorOn(room, { x: 5, y: 10 })?.to).not.toBe('street')
+  })
+
+  it('does not let you walk through Bex, only where she stood', () => {
+    // 1. Set up: her tile in your room
+    const save = newSave()
+
+    // 2. Do one thing: try it while she is there, and while she is out
+    const free = [true, false].map(isHere => isFree(room, save, room.bex, isHere))
+    const found = [true, false].map(isHere => thingOn(room, room.bex, isHere))
+
+    // 3. Check: a person, and then bare floor
+    expect(free).toEqual([false, true])
+    expect(found).toEqual(['bex', null])
   })
 
   it('brings Bex out to watch only while you carry the handle', () => {
@@ -205,6 +254,22 @@ describe('the time of day', () => {
     expect(lights[4]!.colour).toEqual([0x78, 0x7E, 0xC4])
     expect(lights.map(light => light.lamps)).toEqual([0, 0, 0, 1, 1])
     expect(new Set(lights.map(light => light.colour.join())).size).toBe(5)
+  })
+
+  it('starts to change on the hour and not before: orange at four, lamps at seven', () => {
+    // 1. Set up: the minutes around 4pm and 7pm
+    const four = [15 * 60 + 59, 16 * 60, 16 * 60 + 1]
+    const seven = [18 * 60 + 59, 19 * 60, 19 * 60 + 1, 19 * 60 + 20]
+
+    // 2. Do one thing: look at the light at each
+    const plain = four.map(minute => lightAt(minute).colour.join() === '255,255,255')
+    const lamps = seven.map(minute => lightAt(minute).lamps)
+
+    // 3. Check: plain until four, dark until seven, all lit twenty minutes later, and long shadows only in between
+    expect(plain).toEqual([true, true, false])
+    expect(lamps.map(lit => lit > 0)).toEqual([false, false, true, true])
+    expect([lamps[2]! < 0.1, lamps[3]]).toEqual([true, 1])
+    expect([12, 17, 20].map(hour => lightAt(hour * 60).shadows)).toEqual([1, 2, 1])
   })
 
   it('changes gently, never in one jump', () => {

@@ -17,7 +17,7 @@ export const PRINTER = 'printer-1'
 export interface Outcome {
   save: Save
   says: Line[]
-  /** What the screen does next: choose a plastic, sit on the bed, or wake up tomorrow. */
+  /** What the screen does next: choose a plastic, sit on the bed, or wake up tomorrow (`save` is already the morning). */
   then?: 'choose' | 'sit' | 'wake'
   /** A part has just gone in: the squash, the dust and the click. */
   fitted?: string
@@ -77,15 +77,23 @@ export function press(village: Village, save: Save, thing: ThingId, roll: number
   switch (thing) {
     case 'gate': return atTheGate(village, save, roll)
     case 'printer': return atThePrinter(village, save)
-    case 'bed': return save.minute >= BEDTIME
-      ? { save: sleep(village, save), says: lines.morningAgain, then: 'wake' }
-      : { save, says: lines.bedSit, then: 'sit' }
+    case 'bed': return save.minute >= BEDTIME ? asleep(village, save) : { save, says: lines.bedSit, then: 'sit' }
     case 'bex': return { save, says: bexSays(village, save) }
     case 'pegboard': return { save, says: isDone(village, save, JOB) ? lines.pegboardStarted : lines.pegboard }
     case 'parcel': return { save, says: gateIsOpen(save) ? lines.parcelOpen : lines.parcelShut }
     case 'street-lamp': return { save, says: lines.streetLamp }
     default: return { save, says: lines[thing] }
   }
+}
+
+function asleep(village: Village, save: Save): Outcome {
+  const morning = sleep(village, save)
+  return { save: morning, says: [...lines.morningAgain, ...morningNews(village, save, morning)], then: 'wake' }
+}
+
+/** What Bex has to tell you when you wake: only that the handle cracked in the night, for now. */
+export function morningNews(village: Village, evening: Save, morning: Save): Line[] {
+  return isDone(village, morning, JOB) && isAsked(morning) && !isAsked(evening) ? lines.handleCracked : []
 }
 
 function atTheGate(village: Village, save: Save, roll: number): Outcome {
@@ -118,6 +126,8 @@ function bexSays(village: Village, save: Save): Line[] {
     return lines.bexPrinting
   if (!isAsked(save))
     return isDone(village, save, JOB) ? lines.bexFree : lines.morning
+  if (isDone(village, save, JOB))
+    return lines.bexCracked
   return isMeasured(save) ? lines.bexMeasured : lines.bexBeforeLooking
 }
 
