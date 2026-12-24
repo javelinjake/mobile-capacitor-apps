@@ -98,5 +98,5 @@ The order still matters. Put field 30 on a cheap phone first: a playtest build h
 ## Not tested
 
 It has been played in Chromium only, at phone and iPad sizes. It has not run on a phone, in Safari, with a screen reader,
-or with a real advert or purchase. The native projects have not been compiled. Nobody has listened to the sounds: they
+or with a real advert or purchase. The Android project compiles; the iOS one has not been tried. Nobody has listened to the sounds: they
 were checked by their numbers.
