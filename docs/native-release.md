@@ -321,5 +321,7 @@ Install with `adb install -r app-debug.apk`, or copy the file to the phone and o
 
 ## Workflows
 
-- `native.yaml` builds unsigned apps on native changes: Android for the apps a pull request affects, and the iOS simulator on `main` or by hand.
+- `native.yaml` builds unsigned apps on native changes: Android for the apps a pull request affects, and the iOS simulator on `main` or by hand. Each app's Gradle downloads are cached between runs, so a build rarely needs Maven Central.
+  - A pull request can use its own caches and `main`'s, not another pull request's. `main` only saves a cache when it builds, and GitHub deletes one that nothing has used for seven days. If pull requests keep starting without one, run **Native builds** by hand on `main`: it builds every app.
+  - A build with no cache can still fail with `429 Too Many Requests` from `repo.maven.apache.org`. Nothing is wrong with the change: re-run the failed job.
 - `release-native.yaml` (manual) is a CI alternative to the release scripts. It has never been run, and its header lists what it needs and what will likely need fixing first.
