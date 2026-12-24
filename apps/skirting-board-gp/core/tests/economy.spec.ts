@@ -1,6 +1,6 @@
 import type { EconomyState } from '../src'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT_BALANCE as BALANCE, batteryNow, buildTrack, buy, carRate, catchBattery, creditsPerMs, entryPhase, isShown, lapValue, newEconomy, nextMilestone, nextTrack, offers, parseBalance, settle, tap, tapValue, upgradeCap, upgradePrice } from '../src'
+import { DEFAULT_BALANCE as BALANCE, batteryNow, buildTrack, buy, carRate, catchBattery, creditsPerMs, entryPhase, isShown, lapValue, newEconomy, nextMilestone, nextTrack, offers, parseBalance, ROOM_IDS, settle, tap, tapValue, upgradeCap, upgradePrice } from '../src'
 
 const SEED = 7
 const fresh = (patch: Partial<EconomyState> = {}): EconomyState => ({ ...newEconomy(BALANCE, SEED), ...patch })
@@ -49,7 +49,7 @@ describe('tapping', () => {
     expect(at(1, 1)).toBe(4)
     expect(nextMilestone(BALANCE, 'tap', 9)).toBe(10)
     expect(nextMilestone(BALANCE, 'tap', 10)).toBe(25)
-    expect(nextMilestone(BALANCE, 'tap', 80)).toBeNull()
+    expect(nextMilestone(BALANCE, 'tap', 90)).toBeNull()
     expect(nextMilestone(BALANCE, 'motor', 0)).toBeNull()
   })
 })
@@ -137,7 +137,7 @@ describe('buying', () => {
 
   it('builds the circuits in order, each lifting what laps and taps pay and how many cars fit', () => {
     let state = rich()
-    for (const track of BALANCE.tracks.slice(1)) {
+    for (const track of BALANCE.tracks.slice(1, 4)) {
       const before = { lap: lapValue(state, BALANCE), tap: tapValue(state, BALANCE), cars: upgradeCap(state, BALANCE, 'car') }
       expect(buildTrack(state, BALANCE, 'bedroom')).toEqual({ ok: false, reason: 'stale' })
       const built = buildTrack(state, BALANCE, track.id)
@@ -150,8 +150,27 @@ describe('buying', () => {
       expect(tapValue(state, BALANCE)).toBe(before.tap * 2)
       expect(upgradeCap(state, BALANCE, 'car')).toBeGreaterThan(before.cars)
     }
-    expect(nextTrack(state, BALANCE)).toBeNull()
     expect(buildTrack(fresh({ coins: 1999, gross: 5000 }), BALANCE, 'flyover')).toEqual({ ok: false, reason: 'insufficient' })
+  })
+
+  it('opens each new room with a medal in the first race of the one before, never with coins alone', () => {
+    let state = rich({ track: 3, coins: 9_000_000_000_000_000, gross: 9_000_000_000_000_000 })
+    for (const [index, room] of ROOM_IDS.entries()) {
+      expect(nextTrack(state, BALANCE)).toBeNull()
+      state = { ...state, medals: { ...state.medals, [`${room}-2`]: 3 } }
+      expect(nextTrack(state, BALANCE)).toBeNull()
+      state = { ...state, medals: { ...state.medals, [`${room}-1`]: 1 } }
+      const next = ROOM_IDS[index + 1]
+      expect(nextTrack(state, BALANCE)?.id).toBe(next)
+      if (!next)
+        continue
+      const before = lapValue({ ...state, medals: {} }, BALANCE)
+      const built = buildTrack(state, BALANCE, next)
+      if (!built.ok)
+        throw new Error(built.reason)
+      state = built.state
+      expect(lapValue({ ...state, medals: {} }, BALANCE)).toBe(before * 2)
+    }
   })
 
   it('never offers an upgrade that changes nothing', () => {

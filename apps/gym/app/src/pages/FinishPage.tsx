@@ -4,8 +4,10 @@ import { useState } from 'react'
 import { Navigate, useNavigate } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
 import { SaveError } from '@/features/workout/SaveError'
+import { SessionRecords } from '@/features/workout/SessionRecords'
+import { SessionTotals } from '@/features/workout/SessionTotals'
 import { SetRows } from '@/features/workout/SetRows'
-import { volume } from '@/lib/workout/library'
+import { groupLabel } from '@/lib/workout/groups'
 import { setCount } from '@/lib/workout/model'
 
 export function FinishPage() {
@@ -14,39 +16,30 @@ export function FinishPage() {
   const [confirm, setConfirm] = useState(false)
   if (!workout || !setCount(workout))
     return <Navigate to="/" replace />
+  const sets = setCount(workout)
   return (
     <>
       <AppBar title="Finish workout" onHome={() => navigate('/')} onBack={() => navigate('/workout')} />
       <ScreenContent>
         <h1 className="headline">
           All done?
+          {' '}
           <span>
-            {setCount(workout)}
-            {' '}
-            sets logged.
+            {`${sets} ${sets === 1 ? 'set' : 'sets'} logged.`}
           </span>
         </h1>
+        <SessionRecords workout={workout} />
         <section className="drawing-frame border border-base-300 bg-base-100">
           <div className="title-strip measure">Session · As built</div>
           {workout.moves.map(move => (
-            <div key={move.id}>
+            <div key={move.id} className={move.group ? 'superset' : ''}>
+              {move.group && <p className="measure px-4 pt-3 -mb-3">{groupLabel(workout.moves, move)}</p>}
               <h2 className="p-4 text-xl font-bold">{move.exercise.name}</h2>
               <SetRows move={move} editable />
-              <p className="measure px-4 pb-3">
-                {move.skipped}
-                {' '}
-                skipped
-              </p>
+              {move.skipped > 0 && <p className="measure px-4 py-3">{`${move.skipped} skipped`}</p>}
             </div>
           ))}
-          <div className="p-4 border-t">
-            <span className="measure">External load lifted</span>
-            <p className="text-3xl font-bold">
-              {volume(workout).toLocaleString('en-GB')}
-              {' '}
-              kg
-            </p>
-          </div>
+          <SessionTotals workout={workout} />
         </section>
       </ScreenContent>
       <ScreenFooter className="plan-footer">
@@ -63,7 +56,7 @@ export function FinishPage() {
         onCancel={() => setConfirm(false)}
         onConfirm={async () => {
           if (await commit({ kind: 'finish' }, library.revision))
-            navigate(`/history/${workout.id}`, { replace: true })
+            navigate(`/history/${workout.id}`, { replace: true, state: { finished: true } })
           setConfirm(false)
         }}
       />

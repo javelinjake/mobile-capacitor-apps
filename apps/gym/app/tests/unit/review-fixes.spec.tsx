@@ -3,13 +3,14 @@ import { RouterProvider } from 'react-router'
 import { afterEach, beforeEach, expect, it, vi } from 'vitest'
 import { WorkoutProvider } from '@/app/WorkoutProvider'
 import { createWorkoutController } from '@/lib/workout/controller'
+import { findExercise } from '@/lib/workout/exercises'
 import { router } from '@/routes/router'
 import { fixture } from './workout-fixtures'
 
 // Findings from the 20 December quick-log UX review, each reproduced as it was found.
 
 beforeEach(() => {
-  vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} })
+  vi.stubGlobal('localStorage', { getItem: (key: string) => key === 'gym-welcome' ? 'seen' : null, setItem: () => {} })
 })
 
 afterEach(() => {
@@ -116,4 +117,26 @@ it('returns to Finish after correcting a set from there', async () => {
   fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
   expect(await screen.findByRole('heading', { name: /All done/ })).toBeTruthy()
   expect(screen.getByText('9 reps')).toBeTruthy()
+})
+
+it('corrects an earlier timed set with its own time, not the clock of the open one', async () => {
+  const db = fixture()
+  const repo = db.repository()
+  let lib = await repo.commitLibrary(0, { kind: 'add', exercise: findExercise('bodyweight-plank')! })
+  const open1 = () => lib.active!.moves[0]!
+  const setId = open1().pendingSetId!
+  lib = await repo.commitLibrary(lib.revision, { kind: 'log', moveId: open1().id, setId, actual: { reps: null, loadGrams: null, seconds: 45 } })
+  lib = await repo.commitLibrary(lib.revision, { kind: 'next', moveId: open1().id })
+  lib = await repo.commitLibrary(lib.revision, { kind: 'timer-start', setId: open1().pendingSetId!, targetSeconds: null })
+  db.advance(25_000)
+
+  await router.navigate(`/sets/${setId}`)
+  open(db)
+  expect(await screen.findByRole('button', { name: 'Save changes' })).toHaveProperty('disabled', false)
+  expect(screen.queryByRole('button', { name: 'Stop timer' })).toBeNull()
+  expect(screen.getByRole('textbox', { name: /Seconds/i })).toHaveProperty('value', '45')
+  fireEvent.click(screen.getByRole('button', { name: 'Too hard' }))
+  fireEvent.click(screen.getByRole('button', { name: 'Save changes' }))
+  await vi.waitFor(async () => expect((await repo.readLibrary()).active!.moves[0]!.sets[0]).toMatchObject({ actual: { seconds: 45 }, effort: 'hard' }))
+  expect((await repo.readLibrary()).active!.timer).not.toBeNull()
 })

@@ -1,5 +1,5 @@
 import process from 'node:process'
-import { expect, test } from '@playwright/test'
+import { expect, test } from './gym-test'
 
 test('installed web shell reopens a saved workout without a connection', async ({ context, page, browserName }) => {
   test.skip(process.env.GYM_E2E_PRODUCTION !== '1' || browserName !== 'chromium', 'Run against the production service worker on Chromium.')
@@ -23,4 +23,7 @@ test('installed web shell reopens a saved workout without a connection', async (
   await reopened.getByRole('button', { name: 'Save changes' }).click()
   await reopened.reload()
   await expect(reopened.getByText('7 × 40 kg')).toHaveCount(1)
+  // A screen that is not in the first download opens from what the service worker kept.
+  await reopened.goto('/progress')
+  await expect(reopened.getByRole('heading', { name: /^Your progress/ })).toBeVisible()
 })

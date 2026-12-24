@@ -71,6 +71,9 @@
   --color-construction: #4288AC;
   --color-grid: #0D3453;
   --color-asphalt: #172537;
+  --color-medal-bronze: #D08A4E;
+  --color-medal-silver: #C6D3DE;
+  --color-medal-gold: #FFD23F;
 }
 
 [data-theme="blueprint"] {
@@ -164,6 +167,10 @@
 
   .sb-fill {
     transition: width 90ms ease-out, clip-path 90ms ease-out;
+  }
+  /* A race's progress bars: the panel is renewed ten times a second. */
+  .sb-run {
+    transition: width 110ms linear;
   }
   /* The game settles four times a second; the bar runs down smoothly between. */
   .sb-drain {

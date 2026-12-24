@@ -18,6 +18,11 @@ export interface FieldSnapshot {
 /** Bank on the tightest bend, in radians (5°), scaled down for gentler ones. */
 const MAX_BANK = (5 * Math.PI) / 180
 
+/** How far a car leans on a bend of this curvature. */
+export function bankAt(curvature: number, track: TrackDimensions): number {
+  return Math.max(-MAX_BANK, Math.min(MAX_BANK, curvature * track.minRadius * MAX_BANK))
+}
+
 /**
  * Where each car is drawn at render time `now`: its settled progress carried on at its rate (and the turbo's, for as
  * long as it lasts, so a car never jumps back when it ends), placed on the route as a fraction of the lap. The
@@ -38,7 +43,7 @@ export function fieldPoses(snapshot: FieldSnapshot, now: number, route: Route, t
       z: place.z,
       heading: point.heading,
       pitch: Math.atan(point.grade),
-      bank: Math.max(-MAX_BANK, Math.min(MAX_BANK, point.curvature * track.minRadius * MAX_BANK)),
+      bank: bankAt(point.curvature, track),
       travelled: (phase / snapshot.lapWork) * route.length,
     }
   })

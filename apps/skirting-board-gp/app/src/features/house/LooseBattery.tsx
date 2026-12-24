@@ -1,19 +1,19 @@
 import type { StageInsets } from '@/lib/race'
 import { useState } from 'react'
-import { BALANCE } from '@/lib/game/game'
-import { BatteryIcon } from './icons'
+import { BatteryIcon } from '@/lib/icons'
 
 /**
  * A battery that has come loose and rolls across the race: press it before it goes for a bonus. With reduced motion it
  * stays in one place. Its path is set once, so a render never moves it.
  */
-export function LooseBattery({ battery, insets, reducedMotion, onCatch }: {
+export function LooseBattery({ battery, staysMs, insets, reducedMotion, onCatch }: {
   battery: { serial: number, leftMs: number, from: number }
+  /** How long it takes to cross. */
+  staysMs: number
   insets: StageInsets
   reducedMotion: boolean
   onCatch: (serial: number, clientX: number, clientY: number) => void
 }) {
-  const { staysMs } = BALANCE.battery
   const [path] = useState(() => ({ delay: battery.leftMs - staysMs, share: 0.15 + 0.55 * battery.from }))
   return (
     <div

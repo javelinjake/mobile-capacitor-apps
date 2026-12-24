@@ -4,12 +4,9 @@ import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
 import { SaveError } from '@/features/workout/SaveError'
+import { dateLabel } from '@/lib/dates'
 import { blankDraft, draftFromHistory, draftFromSaved } from '@/lib/workout/drafts'
-import { upNext, weekdayShort } from '@/lib/workout/programme'
-
-function dateLabel(time: number) {
-  return new Intl.DateTimeFormat('en-GB', { dateStyle: 'medium' }).format(time)
-}
+import { isFinished, upNext, weekdayShort } from '@/lib/workout/programme'
 
 export function ProgrammesPage() {
   const { library, commit, saving, stale, latest } = useWorkout()
@@ -63,7 +60,7 @@ export function ProgrammesPage() {
                   {[library.activeProgrammeId === p.id ? 'On Today' : null, p.origin === 'library' ? 'From the library' : 'Your own', `${p.days.length} ${p.days.length === 1 ? 'day' : 'days'}`, p.weekdays.length ? p.weekdays.map(d => weekdayShort[d]).join(' ') : null].filter(Boolean).join(' · ')}
                 </span>
                 <strong className="text-xl">{p.name}</strong>
-                <span className="block text-sm">{p.paused ? 'Paused' : next ? `Up next: ${next.name}` : ''}</span>
+                <span className="block text-sm">{isFinished(p) ? 'Finished' : p.paused ? 'Paused' : next ? `Up next: ${next.name}` : ''}</span>
               </Link>
             )
           })}

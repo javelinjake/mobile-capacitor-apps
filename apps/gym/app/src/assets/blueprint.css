@@ -22,6 +22,8 @@
   color: var(--pencil);
 }
 
+.ld-display { font-weight: 800; line-height: 1.02; letter-spacing: -0.05em; }
+
 .plan-header {
   display: flex;
   flex: none;
@@ -45,6 +47,17 @@
   font-weight: 800;
   line-height: 1.03;
   letter-spacing: -0.06em;
+}
+
+.headline-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.headline-row > .btn {
+  margin-top: -0.5rem;
 }
 
 .headline span {
@@ -144,8 +157,14 @@
   padding: 1rem 1.25rem 1.5rem;
 }
 
+/* Grows with a long day name, which people write themselves, instead of letting it spill out. */
 .plan-footer .btn-primary {
+  height: auto;
   min-height: 3.25rem;
+  padding: 0.5rem 0.75rem;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
   font-weight: 700;
   font-size: 1.125rem;
   letter-spacing: -0.025em;
@@ -211,3 +230,45 @@
 .bar-shaft { position: absolute; top: 50%; left: 0; right: 0; height: 6px; border: 2px solid currentColor; }
 .bar-plate { position: absolute; top: 50%; transform: translateY(-50%); border: 1px solid currentColor; background: repeating-linear-gradient(135deg, var(--color-base-100) 0 5px, var(--color-base-300) 5px 6px); }
 .rest-strip { background: var(--color-warning); color: var(--color-warning-content); }
+
+/* One row of choices that scrolls sideways, out to the paper's edges, with the last one cut off so it reads as a strip. */
+.chip-strip {
+  display: flex;
+  gap: 0.5rem;
+  overflow-x: auto;
+  margin-inline: -1.25rem;
+  padding: 0.125rem 1.25rem;
+  scrollbar-width: none;
+}
+
+/* A superset: a solid edge down the side, joined across its moves, and never colour alone (each move says "Superset 1 of 2"). */
+.superset { position: relative; }
+.superset::before { content: ""; position: absolute; inset: 0 auto 0 0; width: 4px; background: var(--color-neutral); }
+.superset-label { color: var(--color-primary); }
+.superset-note { border-bottom: 1px dashed var(--color-base-300); padding: 0.625rem 1rem; box-shadow: inset 4px 0 0 var(--color-neutral); }
+
+/* Charts. Ink for the data, rust for the best, hairlines for the scale. No chart library: plain HTML and one polyline. */
+.chart { display: grid; grid-template-columns: auto 1fr; gap: 0.5rem; padding-top: 1.75rem; }
+.chart-scale { position: relative; font-size: 0.75rem; font-variant-numeric: tabular-nums; color: var(--pencil); }
+.chart-scale span { position: absolute; right: 0; transform: translateY(-50%); white-space: nowrap; }
+.chart-plot { position: relative; height: 10rem; margin-inline: 0.375rem; touch-action: pan-y; cursor: crosshair; }
+.chart-plot svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.chart-plot polyline { fill: none; stroke: var(--color-neutral); stroke-width: 2px; stroke-linejoin: round; stroke-linecap: round; }
+.chart-line { position: absolute; inset-inline: -0.375rem; border-top: 1px solid var(--color-base-300); }
+.chart-cursor { position: absolute; inset-block: 0; border-left: 1px solid var(--pencil); }
+.chart-dot { position: absolute; width: 8px; height: 8px; transform: translate(-50%, -50%); background: var(--color-neutral); box-shadow: 0 0 0 2px var(--color-base-100); }
+.chart-best { background: var(--color-primary); }
+.chart-current { width: 12px; height: 12px; }
+.chart-label { position: absolute; font-size: 0.75rem; font-weight: 700; white-space: nowrap; background: var(--color-base-100); padding-inline: 0.125rem; pointer-events: none; }
+.chart-dates { display: flex; justify-content: space-between; gap: 0.5rem; margin-top: 0.625rem; }
+
+.week-columns { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; padding: 1rem 0.75rem; }
+.week-column { display: flex; flex-direction: column; align-items: center; gap: 0.375rem; min-width: 0; cursor: pointer; }
+.week-bar-space { display: flex; flex-direction: column; justify-content: flex-end; align-items: center; width: 100%; height: 6.5rem; font-size: 0.875rem; font-weight: 700; border-bottom: 1px solid var(--color-neutral); }
+.week-bar { width: min(1.5rem, 70%); border: 1px solid var(--color-neutral); border-bottom: 0; background: repeating-linear-gradient(135deg, var(--color-base-100) 0 5px, var(--color-base-300) 5px 6px); }
+.week-name { width: min-content; text-align: center; font-size: 0.75rem; line-height: 1.15; color: var(--pencil); }
+.week-column[aria-pressed="true"] .week-bar { background: var(--color-neutral); }
+.week-column[aria-pressed="true"] .week-name { color: var(--color-base-content); font-weight: 800; }
+.pattern-bar { height: 1rem; background: var(--color-neutral); }
+
+.record-mark { display: inline-block; border: 2px solid currentColor; padding: 0.125rem 0.375rem; color: var(--color-success); font-weight: 800; }

@@ -15,7 +15,7 @@ One screen: the coins on top, the race in the middle, and what the coins buy und
 - **Turbo.** Forty taps fill it. It sets itself off and every car runs three times as fast for 8 seconds.
 - **The cars earn on their own** every lap, with the app open or closed (up to 24 hours).
 - **Four upgrades:** Motors (faster laps), Tap power, New car, Sponsors (lap pay). Tap power and Sponsors double at levels
-  10, 25, 40, 60 and 80. Each appears when the player can nearly afford it, in a place kept for it, so nothing moves.
+  10, 25, 40, 60, 80 and 90. Each appears when the player can nearly afford it, in a place kept for it, so nothing moves.
 - **Three tracks to build:** the flyover, under the desk and the hallway. Each doubles all pay, holds more cars and adds a
   crew that taps for the player. The player presses the button, so a track never changes by surprise.
 - **A loose battery** rolls across the race about once a minute. Catch it for a bonus.
@@ -48,4 +48,5 @@ The [master specification](../../platform/reference/LEWIS-GAMES-MASTER-SPEC.md) 
 
 ## Not here
 
-Moving house, research, car bodies and paint, careers, a shop, ads, accounts and cloud saves.
+What happens after the hallway: that is [the season](../reference/season.md), built since. No research, shop, ads, accounts or cloud
+saves.

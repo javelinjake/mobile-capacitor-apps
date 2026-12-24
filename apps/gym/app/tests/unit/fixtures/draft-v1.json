@@ -1,0 +1,29 @@
+{
+  "version": 1,
+  "revision": 20,
+  "id": "two-15",
+  "source": "quick-log",
+  "startedAt": 1798173820000,
+  "moves": [
+    {
+      "id": "two-13",
+      "exercise": {
+        "id": "bench-press",
+        "name": "Bench press",
+        "equipment": "barbell"
+      },
+      "sets": [
+        {
+          "id": "two-14",
+          "planned": null,
+          "actual": {
+            "reps": 8,
+            "loadGrams": 30000
+          },
+          "loggedAt": 1798173940000
+        }
+      ],
+      "pendingSetId": null
+    }
+  ]
+}

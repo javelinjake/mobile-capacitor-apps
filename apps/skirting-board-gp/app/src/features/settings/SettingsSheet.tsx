@@ -60,7 +60,7 @@ export function SettingsSheet() {
 
       <SettingsGroup label="Progress" footer="Your house is saved on this phone only. Deleting the app deletes it.">
         <SettingsRow label="Save" value={SAVE_STATUS[view.saveStatus]} />
-        <SettingsRow label="Start again" description="Deletes every track, coin and upgrade." destructive onClick={() => setConfirming(true)} />
+        <SettingsRow label="Start again" description="Deletes every room, medal, coin and part." destructive onClick={() => setConfirming(true)} />
       </SettingsGroup>
 
       {PlaytestTools
@@ -76,7 +76,7 @@ export function SettingsSheet() {
       <ConfirmDialog
         open={confirming}
         title="Start again?"
-        body="This deletes your tracks, coins and upgrades on this phone. It cannot be undone."
+        body="This deletes your rooms, medals, coins and parts on this phone. It cannot be undone."
         confirmLabel="Delete and start again"
         onCancel={() => setConfirming(false)}
         onConfirm={() => {
