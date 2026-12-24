@@ -2,7 +2,7 @@
 
 A monorepo for designing, building and running mobile apps and games from one React and TypeScript codebase per product. Each product runs as an installable PWA and as an iOS and Android app through Capacitor, on a shared foundation: a design system built for phones, an offline write queue, a typed layer over native device APIs, a backend factory for Payload and Better Auth, and tooling that scaffolds, brands, checks and provisions each new app.
 
-Six products are built on it so far: a football club management game, a daily sports quiz with private leagues in football, rugby and motorsport editions, a realtime party game for a room full of phones, a 3D build-and-drive toy car game, an idle racing game, and an offline workout logger. They share the platform without depending on each other.
+Seven products are built on it so far: a football club management game, a daily sports quiz with private leagues in football, rugby and motorsport editions, a realtime party game for a room full of phones, a 3D build-and-drive toy car game, an idle racing game, a darts game that breaks its own rules, and an offline workout logger. They share the platform without depending on each other.
 
 I designed and built all of it: product and interaction design, the client apps, the backends, the realtime server, the shared packages and the tooling. How AI coding agents fit into that work is described [below](#working-with-ai-agents).
 
@@ -37,10 +37,11 @@ I designed and built all of it: product and interaction design, the client apps,
 | **Brick Car** ([`apps/brick-car`](apps/brick-car)) | Build a toy car from bricks, drive it through challenges in a kitchen and a garden, change it and drive again. Runs entirely on the device. | three.js rendering, Rapier physics with a ray-cast vehicle, a fixed-step loop, landscape lock, an app with no backend at all. |
 | **Gym** ([`apps/gym`](apps/gym)) | A workout logger for putting the phone down between sets: log a quick workout, follow your own programme with suggested weights, pick one of seven library programmes or answer a few questions to get one. Free weights, machines, holds, carries, cardio and supersets, with set and rest timers, warm-ups, plate guidance, a guide to every exercise, progress charts, records and backups, all on the device. | Durable data with no backend: every change is one IndexedDB transaction that fails visibly rather than silently, a filterable exercise list from the forms package, offline use from the first launch. |
 | **Skirting Board GP** ([`apps/skirting-board-gp`](apps/skirting-board-gp)) | A tapping game: toy cars race round the skirting boards of a house. Tap the race for coins, spend them on faster motors and more cars, then plan and win races through twelve rooms to the House cup, and go on tour round 36 more houses for about three years of play. The cars keep earning while you are away. No sign-in, adverts or purchases. | An idle-game clock that pays time away once and never twice, a save kept in two alternating checksummed slots, a three.js race drawn at a quality tier that steps down when the phone cannot keep up, sounds made from arithmetic rather than audio files, a game menu docked over the live game. |
+| **Treble Top** ([`apps/treble-top`](apps/treble-top)) | Flick real darts with your thumb through three pubs, nine matches a run. Every win is a beer mat that breaks a rule of the board, every pub ends in a landlord with a rule of their own, and one shared run a night goes on a table with your mates. | A finger's path read into a throw, the same on every size of screen; 40 rule-changing upgrades as data, applied in one fixed order; simulated players who check the balance; a run saved after every dart; a server that replays a night's darts by the same rules before it takes a score; one purchase; every sound made in code. |
 | **Template** ([`apps/template`](apps/template)) | The starting point every new app is copied from: auth, offline-first notes, settings. | The reference wiring for every shared package, and the integration tests that prove one user cannot reach another's data. |
 | **Playground** ([`apps/playground`](apps/playground)) | Every shared component with sample data, in five themes, with a reduced-motion switch. | The design system in isolation. |
 
-**Status.** All six products are in development and playtesting at version 0.1.0. Each builds for iOS and Android through Capacitor and has been built as an Android playtest build; Pixel Pitch has [recorded device playtests](docs/products/pixel-pitch/playtests). Four run on the web as public PWAs ([links above](#lewis-digital-mobile-platform)). The store release tooling is written, but no app has been published to the App Store or Google Play yet.
+**Status.** All seven products are in development at version 0.1.0. Each builds for iOS and Android through Capacitor and has been built as an Android playtest build, except Treble Top: its native projects are ready but have not been compiled yet; Pixel Pitch has [recorded device playtests](docs/products/pixel-pitch/playtests). Four run on the web as public PWAs ([links above](#lewis-digital-mobile-platform)). The store release tooling is written, but no app has been published to the App Store or Google Play yet.
 
 ## Visual overview
 
@@ -186,6 +187,7 @@ flowchart TB
     BC["Brick Car<br/>app · core"]
     SB["Skirting Board GP<br/>app · core · art · brand"]
     GY["Gym<br/>app · brand"]
+    TT["Treble Top<br/>app · api · core · brand"]
     TP["Template<br/>app · api · brand"]
   end
 
@@ -356,7 +358,7 @@ What is implemented, with no claim of formal WCAG conformance (no audit has been
 
 Known gaps, listed so they are not mistaken for oversights:
 
-- The axe checks cover the template only, and like the rest of the full suite they run on a developer's machine, not in CI. The products' screens have not had them yet.
+- The axe checks cover the template and Treble Top only, and like the rest of the full suite they run on a developer's machine, not in CI. The other products' screens have not had them yet.
 - Pixel Pitch's own sub-tabs use tab roles without tab panels.
 - Some gesture shortcuts (such as the card stepper's Next button) are hidden on touch screens, which hides them from phone screen-reader users too.
 
@@ -374,13 +376,13 @@ No performance figures are claimed here; these are the mechanisms in the code.
 
 ## Testing and code quality
 
-**Test files:** 475 in total.
+**Test files:** 508 in total.
 
 | Kind | Files | Where |
 | --- | --- | --- |
-| Unit | 363 | Shared packages (107), game rules in each `core` (110 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club and Skirting Board GP), app logic, the room server, tooling (24) |
-| Integration | 68 | Each api against a real Postgres (Pixel Pitch 42, Undisclosed Fee 13 run against each of its three edition apis, Template 12) and the Muddle Club Worker (1) |
-| End-to-end | 44 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template |
+| Unit | 388 | Shared packages (116), game rules in each `core` (119 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club, Skirting Board GP and Treble Top), app logic, the room server, tooling (24) |
+| Integration | 73 | Each api against a real Postgres (Pixel Pitch 42, Undisclosed Fee 13 run against each of its three edition apis, Template 12, Treble Top 5) and the Muddle Club Worker (1) |
+| End-to-end | 47 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template and Treble Top |
 
 **Architecture check.** [`architecture-check.sh`](tooling/architecture-check/architecture-check.sh) runs in every workspace. Its rules, by group:
 

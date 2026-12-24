@@ -65,6 +65,7 @@ It rebuilds the index in each app's README and the table below. `pnpm review` fa
 | [platform](platform/README.md) | none | 1 | 0 | 0 | 0 | 1 | 1 |
 | [roomsnug](roomsnug/README.md) | none | 0 | 0 | 0 | 0 | 0 | 0 |
 | [skirting-board-gp](skirting-board-gp/README.md) | none | 1 | 0 | 1 | 0 | 4 | 3 |
+| [treble-top](treble-top/README.md) | none | 0 | 0 | 0 | 0 | 2 | 1 |
 | [undisclosed-fee](undisclosed-fee/README.md) | none | 0 | 0 | 0 | 1 | 1 | 0 |
 
 <!-- /docs:index -->

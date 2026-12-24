@@ -8,8 +8,10 @@ Every font is installed from [Fontsource](https://fontsource.org) through npm an
 | --- | --- |
 | Archivo Black | `@fontsource/archivo-black` |
 | Barlow Condensed | `@fontsource/barlow-condensed` |
+| Bowlby One | `@fontsource/bowlby-one` |
 | Jersey 10 | `@fontsource/jersey-10` |
 | Nunito | `@fontsource/nunito` |
+| Rubik | `@fontsource-variable/rubik` |
 | Work Sans | `@fontsource/work-sans` |
 
 ## Art and sound
