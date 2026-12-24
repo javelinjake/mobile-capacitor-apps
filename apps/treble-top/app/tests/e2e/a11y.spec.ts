@@ -1,7 +1,7 @@
 import type { Page } from '@playwright/test'
 import AxeBuilder from '@axe-core/playwright'
 import { expect, test } from '@playwright/test'
-import { finishMatch, openGame, readSave, skipToTheLastDart, startRun, throwDart } from './player'
+import { finishMatch, openGame, readSave, skipToCertainDefeat, skipToTheLastDart, startRun, throwDart } from './player'
 
 /** What a machine can catch: names, roles, labels and contrast. Somebody still has to play it with a screen reader. */
 async function expectNoProblems(page: Page, where: string) {
@@ -57,10 +57,8 @@ test('a run passes the accessibility check at every stage @a11y', async ({ page 
   await expect(page.getByRole('button', { name: 'Step up to the oche' })).toBeVisible()
   await expectNoProblems(page, 'a landlord')
   await page.getByRole('button', { name: 'Step up to the oche' }).click()
-  // As far from the numbers that score as it goes, so that nobody wins.
-  for (let i = 0; i < 27; i++)
-    await page.keyboard.press('ArrowDown')
-  await finishMatch(page)
+  await skipToCertainDefeat(page)
+  await throwDart(page)
   await expect(page.getByRole('heading', { name: 'Barred for the night' })).toBeVisible()
   await expectNoProblems(page, 'the end')
 })

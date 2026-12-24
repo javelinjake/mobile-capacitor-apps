@@ -95,3 +95,13 @@ export async function skipToTheLastDart(page: Page) {
   const { game } = play!
   await changeSave(page, { play: { ...play!, game: { ...game, match: { ...game.match, score: game.match.target - 1 } } } })
 }
+
+/**
+ * One dart left and everything still to get, holding nothing that could save it. Mats are dealt by chance, and Dog leg
+ * wins a match on misses alone, so nobody can be sure of losing with whatever they happened to pick.
+ */
+export async function skipToCertainDefeat(page: Page) {
+  const { play } = await readSave(page)
+  const { game } = play!
+  await changeSave(page, { play: { ...play!, game: { ...game, run: { ...game.run, mats: ['fat', 'heavy'] }, match: { ...game.match, score: 0, dartsLeft: 1 } } } })
+}
