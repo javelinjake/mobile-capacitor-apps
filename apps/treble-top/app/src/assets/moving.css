@@ -1,0 +1,42 @@
+/*
+ * Everything that moves on the board. With less movement asked for (the phone's own setting), darts are simply there
+ * and the board is simply turned.
+ */
+
+/* Thrown from near the player's thumb, and in the board a fifth of a second later. `--to` is where. */
+@keyframes throw {
+  from { transform: translate(195px, 560px) scale(2); }
+  to { transform: var(--to); }
+}
+.flying { animation: throw 210ms cubic-bezier(0.3, 0.6, 0.5, 1) both; }
+
+/* Spinning Norm turns it a fifth of a second after a dart lands. */
+.turning {
+  transform-origin: 195px 195px;
+  transition: transform 450ms cubic-bezier(0.4, 0, 0.2, 1) 200ms;
+}
+
+/* Dim Dot's lights. Always a fade, never a flash. */
+.lights { transition: opacity 250ms ease-out; }
+
+@keyframes rise {
+  from { transform: translateY(100%); }
+  to { transform: none; }
+}
+.rising { animation: rise 260ms cubic-bezier(0.2, 0.8, 0.3, 1) both; }
+
+/* The hand on the first screen: across slowly, then up. */
+@keyframes show-throw {
+  0%, 12% { transform: translate(-46px, 22px); opacity: 0; }
+  20% { transform: translate(-46px, 22px); opacity: 1; }
+  60%, 68% { transform: none; opacity: 1; }
+  78%, 86% { transform: translate(0, -64px); opacity: 1; }
+  96%, 100% { transform: translate(0, -64px); opacity: 0; }
+}
+.showing-throw { animation: show-throw 3.4s ease-in-out infinite; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .flying, .rising, .showing-throw { animation: none; }
+  .turning { transition: none; }
+}

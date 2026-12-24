@@ -51,7 +51,7 @@ The boundaries that keep products independent:
 
 - **Apps own product; packages own mechanism.** Routes, screens, themes, copy, game rules, collections, push handling, deep-link targets and which writes are queued live in the app. Storage, the outbox, the shell, dialogs, native wrappers and the backend factory live in packages. A package never imports from `apps/` (enforced, see below).
 - **Packages are themed, not styled.** Shared components use DaisyUI tokens (`bg-primary`, `rounded-box`) and CSS variables the app's theme sets (`--font-display`, `--ld-slant`), never colours. `ConfirmDialog`, `SettingsGroup` and toasts are used by all five apps, and each looks native to its own theme (pixel type in Pixel Pitch, rounded type in Brick Car).
-- **Opt-in by entry point.** `@ld/native` has 17 subpath exports; `@ld/utils` has one per helper. An app that never imports `@ld/native/purchases` never bundles RevenueCat.
+- **Opt-in by entry point.** `@ld/native` has 19 subpath exports; `@ld/utils` has one per helper. An app that never imports `@ld/native/purchases` never bundles RevenueCat.
 - **Each product has its own backend and database.** `@ld/backend`'s `createAppBackend` gives every api the same accounts, privacy model, actions and purchases, but no two products share data. See [backend](backend.md#why-one-backend-per-app).
 - **Rules are checked, not just written.** The [architecture check](../tooling/architecture-check/architecture-check.sh) runs in every workspace on every pull request.
 
@@ -106,6 +106,7 @@ capabilities: {
 | `filePicker` | `@ld/native/file-picker` | `@capawesome/capacitor-file-picker` |
 | `ota` | `@ld/native/updates` | `@capgo/capacitor-updater` |
 | `ads` | `@ld/native/ads` | `@capacitor-community/admob` |
+| `speech` | `@ld/native/speech` | `@capacitor-community/text-to-speech` |
 
 Opt-in entry points are imported lazily from code that only runs when the capability is on, so an app without push never downloads Firebase. The shared push registration (`@ld/native/push-registration`, which each app wires up in a few lines) does this:
 
@@ -151,32 +152,33 @@ Permission prompts are asked from a button, after explaining why, and the functi
 
 From the imports in each app's `src/` and each `app.meta.ts`. **Used** means an app calls it; **Wired, off** means the app has the code path but the capability is switched off; **Available** means `@ld/native` wraps it, it is type-checked and declared, but no app calls it yet.
 
-| Feature | Template | Pixel Pitch | Undisclosed Fee (all editions) | Muddle Club | Brick Car | Gym | Skirting Board GP |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| Platform checks, splash, status bar | Used | Used | Used | Used | Used | Used | Used |
-| App state (pause, resume) | Used | Used |  | Used | Used | Used | Used |
-| Network status | Used | Used | Used |  |  | | |
-| Deep links, Android back button | Used | Used | Used | Used |  | Back button | Back button |
-| Haptics through the app's preference | Used | Used | Used | Used | Used | Used | Used |
-| Share (text and links) | Used | Used | Used | Used |  | | |
-| Share an image | | | Used | | | | |
-| Secure credential storage | Used | Used | Used |  |  | | |
-| In-app browser, file export | Used | Used | Used |  |  | File export | |
-| Keep screen awake | | Used |  | Used |  | Used | |
-| Clipboard | | Used |  | Used |  | | |
-| Orientation lock | | | | | Used | | Used |
-| Tilt (motion sensor) | | | | Used |  | | |
-| Finish writes in the background | Used | | | | | | |
-| Apple and Google sign-in | | Used | | | | | |
-| In-app purchases (RevenueCat) | | Used | | | | | |
-| Local notifications | | Used | | | | Used | |
-| Rewarded ads (AdMob) | | Used (capability on) | | | | | |
-| Push (FCM) | Wired, off | Wired, off | Wired, off | | | | |
-| Live updates (OTA) | Wired, off | Wired, off | Wired, off | Wired, off | | | |
+| Feature | Template | Pixel Pitch | Undisclosed Fee (all editions) | Muddle Club | Brick Car | Gym | Skirting Board GP | Treble Top |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Platform checks, splash, status bar | Used | Used | Used | Used | Used | Used | Used | Used |
+| App state (pause, resume) | Used | Used |  | Used | Used | Used | Used | Used |
+| Network status | Used | Used | Used |  |  | | | Used |
+| Deep links, Android back button | Used | Used | Used | Used |  | Back button | Back button | Back button |
+| Haptics through the app's preference | Used | Used | Used | Used | Used | Used | Used | Used |
+| Share (text and links) | Used | Used | Used | Used |  | | | Used |
+| Share an image | | | Used | | | | | Used |
+| Secure credential storage | Used | Used | Used |  |  | | | Used |
+| In-app browser, file export | Used | Used | Used |  |  | File export | | Used |
+| Keep screen awake | | Used |  | Used |  | Used | | |
+| Clipboard | | Used |  | Used |  | | | Used |
+| Orientation lock | | | | | Used | | Used | Used |
+| Tilt (motion sensor) | | | | Used |  | | | |
+| Finish writes in the background | Used | | | | | | | |
+| Apple and Google sign-in | | Used | | | | | | |
+| In-app purchases (RevenueCat) | | Used | | | | | | Used |
+| Local notifications | | Used | | | | Used | | |
+| Rewarded ads (AdMob) | | Used (capability on) | | | | | | |
+| Speaking aloud (text to speech) | | | | | | | | Used (capability on) |
+| Push (FCM) | Wired, off | Wired, off | Wired, off | | | | | |
+| Live updates (OTA) | Wired, off | Wired, off | Wired, off | Wired, off | | | | |
 
 **Available, not yet used by any app:** camera and photo picker, location, biometrics, barcode scanning, native audio, file picker, store review prompt, store update check, app badge, device summary.
 
-Muddle Club has no Capacitor native projects committed yet; it runs as a PWA. Brick Car, Gym and Skirting Board GP declare only the plugins they call (`minimalNative: true`). No app has been published to the App Store or Google Play; the [release workflow](../.github/workflows/release-native.yaml) is written but notes that it has not been run.
+Muddle Club has no Capacitor native projects committed yet; it runs as a PWA. Brick Car, Gym, Skirting Board GP and Treble Top declare only the plugins they call (`minimalNative: true`). No app has been published to the App Store or Google Play; the [release workflow](../.github/workflows/release-native.yaml) is written but notes that it has not been run.
 
 ## From a tap to a device capability
 

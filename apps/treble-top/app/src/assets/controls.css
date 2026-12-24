@@ -1,0 +1,54 @@
+/*
+ * In the utilities layer so they beat daisyUI's own rules, which are in a layer inside it. `:where` keeps them weaker
+ * than a Tailwind class on the control itself.
+ */
+@layer utilities {
+  :where(.btn) {
+    min-height: 3.25rem;
+    border-radius: 1.125rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  /* The one main button on a screen: gold on the wall, red on a card, standing a little way off it. */
+  :where(.btn-main) {
+    min-height: 3.75rem;
+    border-color: transparent;
+    font-family: var(--font-display);
+    font-synthesis: none;
+    font-size: 1.25rem;
+    box-shadow: 0 5px 0 var(--color-gold-edge);
+  }
+  :where([data-theme="card"] .btn-main) { box-shadow: 0 5px 0 var(--color-wall-edge); }
+  :where(.btn-main:active) { box-shadow: none; }
+
+  :where(.btn-ghost) { color: inherit; }
+
+  /* A button that is only words. */
+  :where(.btn-words) {
+    min-height: 3rem;
+    padding-inline: 0.75rem;
+    font-weight: 700;
+    color: inherit;
+  }
+
+  /* Two choices side by side: the one that’s on is a cream card on the dark track. */
+  :where([data-theme="wall"]) [role="radio"][aria-checked="true"] {
+    background-color: var(--color-cream);
+    color: var(--color-ink);
+  }
+
+  /* Switches: a dark track with a white knob, green when it's on. */
+  :where([data-theme="wall"] .toggle) {
+    --size: 2rem;
+    width: 3.5rem;
+    border-color: transparent;
+    background-color: var(--color-panel);
+    color: var(--color-base-content);
+  }
+  :where([data-theme="wall"] .toggle:checked) {
+    background-color: var(--color-bed-green);
+    color: var(--color-base-content);
+  }
+}
