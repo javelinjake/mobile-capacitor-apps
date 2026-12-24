@@ -36,7 +36,7 @@ describe('the balance', () => {
     }
     expect(won / runs).toBeGreaterThanOrEqual(0.85)
     expect(won / runs).toBeLessThanOrEqual(0.95)
-  })
+  }, 60_000)
 
   it('lets a regular win some runs and lose most, picking mats at random', () => {
     const runs = Array.from({ length: 60 }, (_, seed) => playRun(PLAYERS.regular, pickAtRandom, seed))

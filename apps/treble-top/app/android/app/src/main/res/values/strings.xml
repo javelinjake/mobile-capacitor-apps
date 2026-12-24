@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<resources>
+    <string name="app_name">Treble Top Dev</string>
+    <string name="title_activity_main">Treble Top Dev</string>
+    <string name="package_name">uk.co.lewisdigital.trebletop.dev</string>
+    <string name="custom_url_scheme">uk.co.lewisdigital.trebletop.dev</string>
+</resources>

@@ -182,6 +182,29 @@
         "initialJsKb": 400
       },
       "deployable": true
+    },
+    {
+      "slug": "treble-top",
+      "packageName": "@ld/app-treble-top",
+      "path": "apps/treble-top/app",
+      "api": {
+        "packageName": "@ld/api-treble-top",
+        "path": "apps/treble-top/api"
+      },
+      "core": {
+        "packageName": "@ld/treble-top-core",
+        "path": "apps/treble-top/core"
+      },
+      "web": "pwa",
+      "lighthousePaths": [
+        "/",
+        "/settings",
+        "/unlock"
+      ],
+      "budget": {
+        "initialJsKb": 210
+      },
+      "deployable": false
     }
   ]
 }

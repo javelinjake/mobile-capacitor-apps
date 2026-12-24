@@ -1,0 +1,206 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/ui/display.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled, never loaded from a CDN. Both SIL Open Font License. */
+@import "@fontsource/bowlby-one/latin-400.css";
+@import "@fontsource-variable/rubik/wght.css";
+@import "./controls.css";
+@import "./moving.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+
+/* A small phone, such as an iPhone SE, where a screen has to be drawn a little tighter to fit. */
+@custom-variant short (@media (max-height: 45rem));
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+ * Card: cream with ink on it. Sheets, dialogs and anything else laid over the pub. Red is its one main button.
+ *
+ * Contrast: ink on cream and on gold, and white on red, all pass 4.5:1.
+ */
+@plugin "daisyui/theme" {
+  name: "card";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #FFF6E3;
+  --color-base-200: #FFFFFF;
+  --color-base-300: #E2D2AE;
+  --color-base-content: #1C1215;
+  --color-primary: #C4152F;
+  --color-primary-content: #FFFFFF;
+  --color-secondary: #FFD23F;
+  --color-secondary-content: #1C1215;
+  --color-accent: #0B7A52;
+  --color-accent-content: #FFFFFF;
+  --color-neutral: #5E0715;
+  --color-neutral-content: #FFFFFF;
+  --color-info: #1D5FC4;
+  --color-info-content: #FFFFFF;
+  --color-success: #0B7A52;
+  --color-success-content: #FFFFFF;
+  --color-warning: #FFD23F;
+  --color-warning-content: #1C1215;
+  --color-error: #A80F26;
+  --color-error-content: #FFFFFF;
+  --radius-selector: 1rem;
+  --radius-field: 1.125rem;
+  --radius-box: 1.375rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/*
+ * Wall: the pub itself. White on striped red, dark panels, and gold for the one main button on a screen. Every screen
+ * sets it, and a card laid over the wall sets `card` again.
+ *
+ * Contrast on the lighter stripe: white 6:1, the soft pink 5:1. Gold is 4.2:1, so it is only used for big, heavy words.
+ */
+@plugin "daisyui/theme" {
+  name: "wall";
+  default: false;
+  prefersdark: false;
+  color-scheme: dark;
+  --color-base-100: #C4152F;
+  --color-base-200: #5E0715;
+  --color-base-300: #A31227;
+  --color-base-content: #FFFFFF;
+  --color-primary: #FFD23F;
+  --color-primary-content: #1C1215;
+  --color-secondary: #FFF6E3;
+  --color-secondary-content: #1C1215;
+  --color-accent: #0E9A68;
+  --color-accent-content: #FFFFFF;
+  --color-neutral: #5E0715;
+  --color-neutral-content: #FFFFFF;
+  --color-info: #1D5FC4;
+  --color-info-content: #FFFFFF;
+  --color-success: #0E9A68;
+  --color-success-content: #FFFFFF;
+  --color-warning: #FFD23F;
+  --color-warning-content: #1C1215;
+  --color-error: #FFF6E3;
+  --color-error-content: #A80F26;
+  --radius-selector: 1rem;
+  --radius-field: 1.125rem;
+  --radius-box: 1.375rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* `static`: the share picture is drawn on a canvas, which reads these by name, so every one has to be in the page. */
+@theme static {
+  --font-sans: "Rubik Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bowlby One", Impact, ui-sans-serif, sans-serif;
+
+  --color-wall: #C4152F;
+  --color-stripe: #AE1128;
+  --color-panel: #5E0715;
+  --color-groove: #A31227;
+  --color-wall-edge: #7E0A1D;
+  --color-soft: #FFE3E6;
+  --color-gold: #FFD23F;
+  --color-gold-edge: #B98A00;
+  --color-cream: #FFF6E3;
+  --color-card-edge: #E2D2AE;
+  --color-ink: #1C1215;
+
+  /* The board. */
+  --color-rim: #141417;
+  --color-bed-light: #F4E4C4;
+  --color-bed-dark: #26262B;
+  --color-bed-green: #0E9A68;
+  --color-bed-red: #E8304A;
+  --color-lights-out: #0B0A0D;
+
+  /* Darts: the barrel, then the flights of the four sets. */
+  --color-steel: #DDE2EA;
+  --color-steel-line: #8A93A3;
+  --color-flight-brass: #FFD23F;
+  --color-flight-brass-far: #E6A800;
+  --color-flight-union: #E8304A;
+  --color-flight-union-far: #1D5FC4;
+  --color-flight-feather: #FFF6E3;
+  --color-flight-feather-far: #C9BFA6;
+  --color-flight-disco: #C08BF2;
+  --color-flight-disco-far: #1FB6A6;
+
+  /* Beer mats, by kind. */
+  --color-mat-board: #0E9A68;
+  --color-mat-dart: #1D5FC4;
+  --color-mat-score: #FFD23F;
+  --color-mat-luck: #7E3BC4;
+}
+
+:root {
+  --ld-display-font: var(--font-display);
+  --ld-display-weight: 700;
+  --ld-label-font: var(--font-sans);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-wall);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    line-height: 1.35;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-gold);
+    outline-offset: 2px;
+  }
+
+  /* On cream, a gold outline can't be seen. */
+  [data-theme="card"] :focus-visible,
+  [role="dialog"] :focus-visible {
+    outline-color: var(--color-ink);
+  }
+}
+
+@layer utilities {
+  /* Big words. It comes in one weight and it is heavy, so nothing is allowed to fake a heavier one. */
+  .big-words {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-synthesis: none;
+    line-height: 1.12;
+  }
+
+  /* The game's name, with the board's three colours behind it. */
+  .logo {
+    transform: skewY(-5deg);
+    text-shadow: 0.06em 0.06em 0 var(--color-bed-red), 0.12em 0.12em 0 var(--color-gold), 0.18em 0.18em 0 var(--color-bed-green);
+  }
+
+  /* The striped paper every screen is on. */
+  .striped {
+    background-color: var(--color-wall);
+    background-image: repeating-linear-gradient(90deg, var(--color-stripe) 0 1.625rem, var(--color-wall) 1.625rem 3.25rem);
+  }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  background-color: var(--color-wall);
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--color-cream);
+}
