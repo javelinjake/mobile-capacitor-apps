@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { addTone, clipSamples, SYNTH_SAMPLE_RATE, synthNoise } from '../src'
+import { addNoise, addTone, clipSamples, SYNTH_SAMPLE_RATE, synthNoise } from '../src'
 
 const peak = (samples: Float32Array) => samples.reduce((most, value) => Math.max(most, Math.abs(value)), 0)
 
@@ -32,5 +32,18 @@ describe('synth', () => {
     const draw = () => Array.from({ length: 5 }, synthNoise(7))
     expect(draw()).toEqual(draw())
     expect(Math.max(...draw().map(Math.abs))).toBeLessThanOrEqual(1)
+  })
+
+  it('writes a burst of noise where it is asked to, softer the more it is muffled', () => {
+    const burst = (muffle: number) => {
+      const samples = new Float32Array(SYNTH_SAMPLE_RATE)
+      addNoise(samples, { at: 0.5, seconds: 0.25, gain: 1, muffle, seed: 3 })
+      return samples
+    }
+    const hiss = burst(0)
+    expect(peak(hiss.subarray(0, SYNTH_SAMPLE_RATE / 2))).toBe(0)
+    expect(peak(hiss.subarray(SYNTH_SAMPLE_RATE * 0.76))).toBe(0)
+    expect(peak(hiss)).toBeGreaterThan(peak(burst(0.9)))
+    expect(burst(0.5)).toEqual(burst(0.5))
   })
 })
