@@ -4,14 +4,19 @@ import { isCancellation } from './errors'
 import { toBase64 } from './files'
 import { isNativePlatform } from './platform'
 
-export interface ShareImageOptions {
-  /** The picture, e.g. from `canvas.toBlob` or a rendered results card. */
+export interface FileToShare {
+  /** The bytes, e.g. from `canvas.toBlob` or a `MediaRecorder`. Its type is the file's type. */
   blob: Blob
   /** File name with its extension, e.g. `my-score.png`. */
   filename: string
+}
+
+export interface ShareWords {
   title?: string
   text?: string
 }
+
+export interface ShareImageOptions extends FileToShare, ShareWords {}
 
 export type ShareImageResult = 'shared' | 'cancelled' | 'unavailable' | 'downloaded'
 
@@ -25,17 +30,20 @@ function download(blob: Blob, filename: string) {
 }
 
 /**
- * Shares a picture (a score card, a results grid) with the share sheet: on native the file is written to the cache
- * directory (which the OS clears) and its uri shared; on the web it goes through the Web Share API when the browser
- * can share files, and is downloaded otherwise. Never throws.
+ * Shares files somebody made (a clip, a few pictures) with the share sheet: on native they are written to the cache
+ * directory (which the OS clears) and their uris shared; on the web they go through the Web Share API when the browser
+ * can share files, and are downloaded otherwise. On an iPhone the sheet offers to save a picture or a video to the photo
+ * library, with no permission asked for beforehand. Never throws.
  */
-export async function shareImage(options: ShareImageOptions): Promise<ShareImageResult> {
-  const { blob, filename, title, text } = options
-
+export async function shareFiles(files: readonly FileToShare[], { title, text }: ShareWords = {}): Promise<ShareImageResult> {
   if (isNativePlatform()) {
     try {
-      const { uri } = await Filesystem.writeFile({ path: filename, data: await toBase64(blob), directory: Directory.Cache })
-      await Share.share({ title, text, files: [uri], dialogTitle: title })
+      const uris: string[] = []
+      for (const { blob, filename } of files) {
+        const { uri } = await Filesystem.writeFile({ path: filename, data: await toBase64(blob), directory: Directory.Cache })
+        uris.push(uri)
+      }
+      await Share.share({ title, text, files: uris, dialogTitle: title })
       return 'shared'
     }
     catch (error) {
@@ -45,9 +53,12 @@ export async function shareImage(options: ShareImageOptions): Promise<ShareImage
 
   const nav = typeof navigator === 'undefined' ? undefined : navigator
   if (nav?.share && nav.canShare && typeof File !== 'undefined') {
-    const file = new File([blob], filename, { type: blob.type || 'image/png' })
-    const data: ShareData = { files: [file], ...(title ? { title } : {}), ...(text ? { text } : {}) }
-    if (nav.canShare({ files: [file] })) {
+    const data: ShareData = {
+      files: files.map(({ blob, filename }) => new File([blob], filename, { type: blob.type || 'image/png' })),
+      ...(title ? { title } : {}),
+      ...(text ? { text } : {}),
+    }
+    if (nav.canShare({ files: data.files })) {
       try {
         await nav.share(data)
         return 'shared'
@@ -61,10 +72,16 @@ export async function shareImage(options: ShareImageOptions): Promise<ShareImage
   }
 
   try {
-    download(blob, filename)
+    for (const { blob, filename } of files)
+      download(blob, filename)
     return 'downloaded'
   }
   catch {
     return 'unavailable'
   }
+}
+
+/** Shares one picture (a score card, a results grid): `shareFiles` with a single file. */
+export function shareImage({ blob, filename, title, text }: ShareImageOptions): Promise<ShareImageResult> {
+  return shareFiles([{ blob, filename }], { title, text })
 }
