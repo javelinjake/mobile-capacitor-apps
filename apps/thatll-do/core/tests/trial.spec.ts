@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { bestGo, goesLeft, lastDayOf, newSave, placeRows, thisWeek, trialBegun, trialDone, trialScore, trialWeekOf, winnersOf } from '../src'
+import { bestGo, goesLeft, isPossible, lastDayOf, newSave, placeRows, thisWeek, tidyName, trialBegun, trialDone, trialFor, trialScore, trialsWon, trialWeekOf, winnersOf } from '../src'
 
 const WEEK = '2026-12-21'
 
@@ -56,5 +56,29 @@ describe('the table', () => {
   it('has no winner until two people have had a go', () => {
     expect(winnersOf([marcus, dad])).toEqual([])
     expect(winnersOf([marcus, leah, dad])).toEqual(['1'])
+  })
+})
+
+describe('what the table takes', () => {
+  it('takes any go that could have happened, and nothing else', () => {
+    const go = { week: WEEK, go: 1, seconds: 63.3, lost: 0 }
+    expect(isPossible(go)).toBe(true)
+    expect(isPossible({ ...go, seconds: trialFor(WEEK).seconds, lost: 60 })).toBe(true)
+    for (const wrong of [{ go: 0 }, { go: 4 }, { go: 1.5 }, { lost: -1 }, { lost: 61 }, { seconds: 1 }, { seconds: 63.33 }, { seconds: 4000 }, { seconds: Number.NaN }])
+      expect(isPossible({ ...go, ...wrong }), JSON.stringify(wrong)).toBe(false)
+  })
+
+  it('takes first names from anywhere', () => {
+    for (const name of ['Jo', 'Siân', 'Anne-Marie', 'O’Neil', 'Mary Ann', 'Łukasz', '美咲', 'प्रिया'])
+      expect(tidyName(` ${name}  `), name).toBe(name)
+    for (const name of ['', '   ', '4', 'jo@example.com', '<b>', '-Jo', 'Bartholomew the Third', null, 7])
+      expect(tidyName(name), String(name)).toBeUndefined()
+  })
+
+  it('adds each trial won once, and never takes one away', () => {
+    const save = trialsWon(newSave(), ['2027-01-11', '2027-01-04'])
+    expect(save.trialsWon).toEqual(['2027-01-04', '2027-01-11'])
+    expect(trialsWon(save, ['2027-01-04'])).toBe(save)
+    expect(trialsWon(save, [])).toBe(save)
   })
 })

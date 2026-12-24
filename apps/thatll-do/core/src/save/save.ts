@@ -81,7 +81,8 @@ export interface Save {
   neighbour: { uses: number, freeUsedOn?: string, offered: boolean }
   trial?: TrialWeek
   entry?: TrialEntry
-  trialsWon: number
+  /** The weeks of the trials won. Kept here as well as on the server, so they outlast a deleted table. */
+  trialsWon: string[]
   seen: { howToRun: boolean, distance: boolean }
   settings: Settings
 }
@@ -95,7 +96,7 @@ export function newSave(): Save {
     dog: 'bess',
     owned: [],
     neighbour: { uses: 0, offered: false },
-    trialsWon: 0,
+    trialsWon: [],
     seen: { howToRun: false, distance: false },
     settings: FIRST_SETTINGS,
   }
@@ -131,7 +132,7 @@ const saveSchema = z.object({
     goes: z.array(z.object({ go: count.positive(), seconds, lost: count })),
   }).optional(),
   entry: z.object({ name: z.string(), code: z.string() }).optional(),
-  trialsWon: count,
+  trialsWon: z.array(z.string()),
   seen: z.object({ howToRun: z.boolean(), distance: z.boolean() }),
   settings: z.object({
     steering: z.enum(['drag', 'finger']),

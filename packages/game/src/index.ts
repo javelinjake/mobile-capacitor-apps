@@ -1,5 +1,5 @@
 export { type Atlas, type FrameRect, getAnimation, getFrame, loadAtlas, type LoadedAtlas, loadImage, parseAtlas } from './atlas'
-export { type AudioManager, type AudioManagerOptions, type AudioSources, createAudioManager } from './audio'
+export { type AudioManager, type AudioManagerOptions, type AudioSources, createAudioManager, type SfxShape } from './audio'
 export { DrawingPad, DrawingView } from './Drawing'
 export { type DrawnStroke } from './drawing-path'
 export { createFixedStep, type FixedStep } from './fixed-step'

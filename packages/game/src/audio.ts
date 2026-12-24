@@ -8,6 +8,14 @@ export interface AudioSources {
   music: Readonly<Record<string, string>>
 }
 
+/** How one play of an effect differs from the last, so many of the same thing do not sound like one thing. */
+export interface SfxShape {
+  /** Where it comes from: -1 is hard left, 1 hard right. */
+  pan?: number
+  /** How fast it plays, which moves its pitch as well: 1.1 is a little higher and shorter. */
+  rate?: number
+}
+
 export interface AudioManagerOptions {
   context?: AudioContext
   /** How a file becomes a buffer. Replaced in tests. */
@@ -83,14 +91,23 @@ export function createAudioManager(sources: AudioSources, options: AudioManagerO
       ])
     },
 
-    async playSfx(name: string, volume = 1) {
+    async playSfx(name: string, volume = 1, { pan = 0, rate = 1 }: SfxShape = {}) {
       if (!sfxEnabled)
         return
       const source = context.createBufferSource()
       source.buffer = await buffer('sfx', name)
       const gain = context.createGain()
       gain.gain.value = volume
-      source.connect(gain).connect(sfxGain)
+      if (rate !== 1)
+        source.playbackRate.value = rate
+      if (pan === 0) {
+        source.connect(gain).connect(sfxGain)
+      }
+      else {
+        const panner = context.createStereoPanner()
+        panner.pan.value = Math.min(1, Math.max(-1, pan))
+        source.connect(gain).connect(panner).connect(sfxGain)
+      }
       source.start()
     },
 

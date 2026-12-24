@@ -50,7 +50,7 @@ export function hasDog(save: Save, id: DogId): boolean {
       // Mist moves in with No ads as well.
       return save.owned.includes(how.product) || (id === 'mist' && hasNoAds(save))
     case 'trials':
-      return save.trialsWon >= how.wins
+      return save.trialsWon.length >= how.wins
   }
 }
 

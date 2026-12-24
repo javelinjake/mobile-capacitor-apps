@@ -30,6 +30,12 @@ export function trialBegun(save: Save, week: string): Save {
   return { ...save, trial: { ...trial, begun: trial.begun + 1 } }
 }
 
+/** Adds the trials the server says were won to the ones already known. A win is never taken away. */
+export function trialsWon(save: Save, weeks: readonly string[]): Save {
+  const all = [...new Set([...save.trialsWon, ...weeks])].sort()
+  return all.length === save.trialsWon.length ? save : { ...save, trialsWon: all }
+}
+
 /** Keeps the result of the go under way. A second result for the same go is ignored. */
 export function trialDone(save: Save, week: string, result: Omit<TrialGo, 'go'>): { save: Save, go?: TrialGo } {
   const trial = thisWeek(save, week)

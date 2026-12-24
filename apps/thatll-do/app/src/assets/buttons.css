@@ -1,0 +1,51 @@
+/*
+ * In the utilities layer so they beat daisyUI's own button rules, which are in a layer inside it. `:where` keeps them
+ * weaker than a Tailwind class on the button itself.
+ */
+@layer utilities {
+  /* A quiet button, and the size of the smaller ones. */
+  :where(.btn) {
+    min-height: 3.75rem;
+    border-color: transparent;
+    border-radius: 1.875rem;
+    font-size: 1.1875rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+  /* The one main button on a screen. */
+  :where(.btn-main) {
+    min-height: 3.875rem;
+    border-radius: 2rem;
+    font-size: 1.4375rem;
+    font-weight: 700;
+  }
+  /* A link's look on a button, tall enough for a thumb. */
+  :where(.btn-plain) {
+    min-height: 2.75rem;
+    background-color: transparent;
+    color: inherit;
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.25em;
+  }
+  /* A field to type in, and the table's code. */
+  :where(.input) {
+    min-height: 3.25rem;
+    border-radius: 1.25rem;
+    font-size: 1.1875rem;
+  }
+  /* The switches on the boards: leaf when they are on, and still easy to see when they are off. */
+  :where(.toggle) {
+    --size: 2rem;
+    border-color: var(--color-off);
+    background-color: var(--color-off);
+    color: var(--color-base-100);
+  }
+  :where(.toggle:checked) {
+    border-color: var(--color-leaf);
+    background-color: var(--color-leaf);
+    color: var(--color-base-100);
+  }
+}

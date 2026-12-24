@@ -1,6 +1,6 @@
 import type { Field, Flock } from './types'
 import { zoneAt } from './crossings'
-import { EWE, LAMB, RAM } from './numbers'
+import { EWE, FLOCK, LAMB, RAM } from './numbers'
 
 /** Where a group of sheep starts, as a share of the field's width and height. */
 export interface Lot { x: number, y: number }
@@ -88,4 +88,16 @@ export function lastZone(flock: Flock, field: Field): number {
       last = Math.max(last, zoneAt(field, flock.y[i]))
   }
   return last
+}
+
+/** How many sheep the dog is right on top of: inside the ring that "Show the fear ring" draws. They will scatter. */
+export function countPanicked({ count, x, y, home, dog }: Flock): number {
+  let panicked = 0
+  for (let i = 0; i < count; i++) {
+    const dx = x[i] - dog.x
+    const dy = y[i] - dog.y
+    if (!home[i] && dx * dx + dy * dy < FLOCK.panic * FLOCK.panic)
+      panicked++
+  }
+  return panicked
 }

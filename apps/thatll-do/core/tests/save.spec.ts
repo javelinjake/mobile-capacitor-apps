@@ -98,8 +98,8 @@ describe('the flock you own', () => {
   })
 
   it('starts again with ten, and keeps what was bought and chosen', () => {
-    const save: Save = { ...upTo(12), owned: ['mop'], dog: 'mop', trialsWon: 2 }
-    expect(startAgain(save)).toEqual({ ...newSave(), owned: ['mop'], dog: 'mop', trialsWon: 2 })
+    const save: Save = { ...upTo(12), owned: ['mop'], dog: 'mop', trialsWon: ['2027-01-04', '2027-01-11'] }
+    expect(startAgain(save)).toEqual({ ...newSave(), owned: ['mop'], dog: 'mop', trialsWon: ['2027-01-04', '2027-01-11'] })
   })
 })
 
@@ -146,8 +146,8 @@ describe('the dogs', () => {
     expect(hasDog(upTo(5), 'rusty')).toBe(true)
     expect(hasDog({ ...save, owned: ['no_ads'] }, 'mist')).toBe(true)
     expect(hasDog({ ...save, owned: ['no_ads'] }, 'mop')).toBe(false)
-    expect(hasDog({ ...save, trialsWon: 3 }, 'midnight')).toBe(false)
-    expect(hasDog({ ...save, trialsWon: 4 }, 'midnight')).toBe(true)
+    expect(hasDog({ ...save, trialsWon: ['a', 'b', 'c'] }, 'midnight')).toBe(false)
+    expect(hasDog({ ...save, trialsWon: ['a', 'b', 'c', 'd'] }, 'midnight')).toBe(true)
   })
 
   it('falls back to Bess when a dog was refunded', () => {
