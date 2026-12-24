@@ -1,0 +1,142 @@
+[
+  {
+    "id": "featherstone-lawn",
+    "regular": "featherstone",
+    "text": "The village grass is lowering the tone of mine. I’d like it cut to eleven millimetres. With scissors.",
+    "title": "The length of the grass",
+    "aside": "His was measured first. It blushed.",
+    "weight": 1,
+    "yes": { "label": "Pass the scissors", "moves": { "residents": -8, "budget": -13, "echo": 9 }, "sets": "short-grass" },
+    "no": { "label": "Leave it long", "moves": { "residents": 6, "ducks": 21 }, "sets": "long-grass" }
+  },
+  {
+    "id": "featherstone-mirror",
+    "regular": "featherstone",
+    "text": "There’s nothing to look at in the village. I propose a mirror on the green, facing the manor.",
+    "title": "A mirror on the green",
+    "aside": "He voted for it twice, once each side.",
+    "weight": 1,
+    "yes": { "label": "Put up the mirror", "moves": { "residents": -6, "budget": -6 } },
+    "no": { "label": "Face it at the bins", "moves": { "residents": 6, "budget": -7 } }
+  },
+  {
+    "id": "featherstone-portrait",
+    "regular": "featherstone",
+    "text": "I’ve had my portrait done for the hall. It’s nine feet tall. You’ll need to take the roof off.",
+    "title": "A portrait",
+    "aside": "It’s mostly tail.",
+    "weight": 1,
+    "yes": { "label": "Raise the roof", "moves": { "residents": -6, "budget": -20, "echo": 8 } },
+    "no": { "label": "Fold him in half", "moves": { "residents": 6, "budget": 9 } }
+  },
+  {
+    "id": "featherstone-title",
+    "regular": "featherstone",
+    "text": "People call me Mr Featherstone. It’s a bit plain. I’d be happy with “Your Shimmer”.",
+    "title": "A new title",
+    "aside": "Nobody’s managed it with a straight face.",
+    "weight": 1,
+    "yes": { "label": "As you wish, Shimmer", "moves": { "residents": -6, "ducks": -9 } },
+    "no": { "label": "Mister will do", "moves": { "residents": 6, "echo": -19, "ducks": 21 } }
+  },
+  {
+    "id": "featherstone-gate",
+    "regular": "featherstone",
+    "text": "I’m giving the village my old gates. They’re solid gold on the outside. The gates outside are yours.",
+    "title": "The old gates",
+    "aside": "Sandra carried them home herself.",
+    "weight": 1,
+    "yes": { "label": "Hang the gates", "moves": { "residents": 7, "budget": -8, "echo": 7 } },
+    "no": { "label": "Melt them down", "moves": { "residents": -6, "budget": 14 } }
+  },
+  {
+    "id": "featherstone-visitors",
+    "regular": "featherstone",
+    "text": "Visitors come to see the ducks. They walk straight past me. I’d like the ducks to face the other way.",
+    "title": "Which way the ducks face",
+    "aside": "He walked past the window six times.",
+    "weight": 1,
+    "yes": { "label": "Turn the ducks", "moves": { "residents": -9, "budget": 10, "ducks": -13 } },
+    "no": { "label": "Turn the peacock", "moves": { "residents": 6, "echo": 8, "ducks": 10 } }
+  },
+  {
+    "id": "featherstone-bill",
+    "regular": "featherstone",
+    "text": "I’ve found a scroll that says the village owes me one goose a year. It’s been six hundred years.",
+    "title": "Six hundred geese",
+    "aside": "Brenda left by the back door.",
+    "weight": 1,
+    "yes": { "label": "Send him an egg", "moves": { "residents": 6, "budget": -6, "echo": 19 } },
+    "no": { "label": "Hide Brenda", "moves": { "residents": -8, "echo": 5 } }
+  },
+  {
+    "id": "featherstone-dinner",
+    "regular": "featherstone",
+    "text": "I’m having the whole village to dinner. I’ll need the village to bring the dinner.",
+    "title": "Dinner at the manor",
+    "aside": "There was a spoon each, to look at.",
+    "weight": 1,
+    "yes": { "label": "Bring a dish", "moves": { "residents": 9, "echo": 6 } },
+    "no": { "label": "Eat before you go", "moves": { "residents": -7, "echo": 8, "ducks": -10 } }
+  },
+  {
+    "id": "featherstone-rent",
+    "regular": "featherstone",
+    "text": "It seems I own the road outside your house. I don’t want to be difficult. I’d like to be paid.",
+    "title": "The road outside your house",
+    "aside": "It’s a very short road.",
+    "weight": 1,
+    "yes": { "label": "Pay the man", "moves": { "residents": -10, "budget": -15 } },
+    "no": { "label": "Walk on the verge", "moves": { "residents": 6, "budget": 7 } }
+  },
+  {
+    "id": "featherstone-hour",
+    "regular": "featherstone",
+    "text": "I’d like a village holiday on my birthday. I have two. I’ve had them moved to the summer.",
+    "title": "A village holiday",
+    "aside": "He’s 45. And 45.",
+    "weight": 1,
+    "yes": { "label": "Have the day off", "moves": { "residents": 10, "ducks": -20 } },
+    "no": { "label": "One birthday, please", "moves": { "residents": -6, "ducks": -8 } }
+  },
+  {
+    "id": "featherstone-shriek",
+    "regular": "featherstone",
+    "text": "Some of you have mentioned the shrieking. That’s not a complaint I recognise. That’s a recital.",
+    "title": "The recital",
+    "aside": "He gave an encore.",
+    "weight": 1,
+    "yes": { "label": "Print a programme", "moves": { "residents": -9, "echo": 8, "ducks": -10 } },
+    "no": { "label": "Shut the window", "moves": { "residents": 9, "echo": 18, "ducks": 21 } }
+  },
+  {
+    "id": "featherstone-hat",
+    "regular": "featherstone",
+    "text": "I’ve shed a feather. It’s the best thing that’ll ever happen to this village. Where will you put it?",
+    "title": "A feather",
+    "aside": "It has its own insurance.",
+    "weight": 1,
+    "yes": { "label": "In a glass case", "moves": { "budget": -18, "echo": 10, "ducks": -8 } },
+    "no": { "label": "In a hat", "moves": { "residents": 7, "budget": 7, "echo": 6 } }
+  },
+  {
+    "id": "featherstone-loan",
+    "regular": "featherstone",
+    "text": "I’m between fortunes. Could the council lend me something? I’ll pay it back in glances.",
+    "title": "A loan",
+    "aside": "He gave us a glance on account.",
+    "weight": 1,
+    "yes": { "label": "Lend him some", "moves": { "residents": -6, "budget": -15, "echo": 10 } },
+    "no": { "label": "Take a glance", "moves": { "residents": 9, "budget": 19, "echo": 5 } }
+  },
+  {
+    "id": "featherstone-view",
+    "regular": "featherstone",
+    "text": "The new houses block my view of the old houses, which I had built so I’d have something to look down on.",
+    "title": "The view from the manor",
+    "aside": "He’s had steps put in.",
+    "weight": 1,
+    "yes": { "label": "Lower the houses", "moves": { "budget": -20, "echo": 6 } },
+    "no": { "label": "Raise the manor", "moves": { "residents": -8, "budget": 19, "echo": 7 } }
+  }
+]

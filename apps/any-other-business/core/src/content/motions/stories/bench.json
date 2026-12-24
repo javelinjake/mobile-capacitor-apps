@@ -1,0 +1,46 @@
+[
+  {
+    "id": "bench-turn",
+    "regular": "anand",
+    "text": "The memorial bench has faced the wrong way since 1974. I’ve mentioned it monthly.",
+    "title": "Turning the bench",
+    "aside": "Mentioned, monthly, since 1974.",
+    "without": ["bench-turned"],
+    "weight": 2,
+    "yes": { "label": "Turn it round", "moves": { "residents": 14, "budget": -9, "echo": -8 }, "sets": "bench-turned", "followUp": { "motion": "bench-back", "inMonths": 2 } },
+    "no": { "label": "It likes the bins", "moves": { "residents": -8, "budget": 16, "ducks": 8 }, "followUp": { "motion": "bench-plaque", "inMonths": 1 } }
+  },
+  {
+    "id": "bench-back",
+    "regular": "anand",
+    "text": "About the bench. I’ve found the original plans. It turns out it was right before.",
+    "title": "Turning the bench back",
+    "aside": "He apologised to the bench.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Turn it back", "moves": { "residents": -9, "echo": 9 }, "clears": "bench-turned", "followUp": { "motion": "bench-spin", "inMonths": 2 } },
+    "no": { "label": "Nobody needs to know", "moves": { "residents": 10, "echo": -7 }, "followUp": { "motion": "bench-spin", "inMonths": 2 } }
+  },
+  {
+    "id": "bench-spin",
+    "regular": "anand",
+    "text": "Half the society wants the view and half wants the bins. A bench that turns would settle it.",
+    "title": "A bench that turns",
+    "aside": "One lap takes an hour.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Make it spin", "moves": { "budget": -16, "echo": 15, "ducks": -8 }, "sets": "spinning-bench" },
+    "no": { "label": "Bring a cushion", "moves": { "residents": -6, "budget": 20, "ducks": -19 } }
+  },
+  {
+    "id": "bench-plaque",
+    "regular": "sandra",
+    "text": "The bench needs a new plaque. Something plain. Brass, polished, and about the size of the bench.",
+    "title": "A plaque for the bench",
+    "aside": "It says “Bench”.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Polish it up", "moves": { "residents": 8, "echo": 10 } },
+    "no": { "label": "A small one", "moves": { "residents": -9, "budget": 14 } }
+  }
+]

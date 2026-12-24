@@ -1,0 +1,142 @@
+[
+  {
+    "id": "sandra-biscuit-tin",
+    "regular": "sandra",
+    "text": "I’d like to keep the council’s money in a tin. I’ve seen the tin. It’s got a mirror for a lid.",
+    "title": "The council’s tin",
+    "aside": "She visits it.",
+    "weight": 1,
+    "yes": { "label": "Buy the tin", "moves": { "residents": -9, "ducks": -14 } },
+    "no": { "label": "Use the bank", "moves": { "residents": 10, "ducks": -20 } }
+  },
+  {
+    "id": "sandra-audit",
+    "regular": "sandra",
+    "text": "The auditor’s coming on Monday. I’d like her to have a nice time, and I’d like her to have it elsewhere.",
+    "title": "The auditor",
+    "aside": "She’s had a lovely day at the coast.",
+    "weight": 1,
+    "yes": { "label": "Book her a donkey", "moves": { "residents": -7, "budget": -20 } },
+    "no": { "label": "Open the books", "moves": { "residents": 7, "budget": 9 } }
+  },
+  {
+    "id": "sandra-chandelier",
+    "regular": "sandra",
+    "text": "The hall could do with a chandelier. It’s only the badminton that’s against it.",
+    "title": "A chandelier",
+    "aside": "The badminton asked for it to be noted.",
+    "weight": 1,
+    "yes": { "label": "Hang it low", "moves": { "residents": -6, "budget": -16, "echo": 6 } },
+    "no": { "label": "Back the badminton", "moves": { "residents": 10, "budget": 9, "echo": -17 } }
+  },
+  {
+    "id": "sandra-coins",
+    "regular": "sandra",
+    "text": "There’s £31 in the wishing well. I’d say that’s council money. The wishes can stay.",
+    "title": "The wishing well",
+    "aside": "One of the wishes was for a new treasurer.",
+    "weight": 1,
+    "yes": { "label": "Empty the well", "moves": { "residents": -14, "ducks": 21 } },
+    "no": { "label": "Leave the wishes be", "moves": { "residents": 9, "echo": -20, "ducks": 20 } }
+  },
+  {
+    "id": "sandra-chain",
+    "regular": "sandra",
+    "text": "Your chain of office looks tired. I could take it home, give it a clean, and keep it.",
+    "title": "The chain of office",
+    "aside": "She breathed on it.",
+    "weight": 1,
+    "yes": { "label": "Take the chain", "moves": { "residents": 7, "echo": 16 } },
+    "no": { "label": "I’ll keep it on", "moves": { "residents": -9, "budget": 19 } }
+  },
+  {
+    "id": "sandra-foil",
+    "regular": "sandra",
+    "text": "I’d like everyone’s bottle tops. I don’t have to say why. They’re just so good.",
+    "title": "Bottle tops",
+    "aside": "She’s got one from every year.",
+    "weight": 1,
+    "yes": { "label": "Collect the lot", "moves": { "residents": -6, "budget": 6, "echo": 9 } },
+    "no": { "label": "Ask her why", "moves": { "residents": 9, "echo": -6, "ducks": 9 } }
+  },
+  {
+    "id": "sandra-tax",
+    "regular": "sandra",
+    "text": "We’re a bit short. We could put up the rates, or we could put up a fountain and charge to look away.",
+    "title": "Raising the rates",
+    "aside": "The fountain is still on the table.",
+    "weight": 1,
+    "yes": { "label": "Put up the rates", "moves": { "residents": -16, "budget": 20 } },
+    "no": { "label": "Hope it sorts itself", "moves": { "residents": 9, "budget": -17, "echo": -10 } }
+  },
+  {
+    "id": "sandra-gift",
+    "regular": "sandra",
+    "text": "The county’s sent a cheque for a thousand pounds. It’s made out to Little Dabbling. It’s only one word.",
+    "title": "A cheque",
+    "aside": "She’s a very neat hand.",
+    "weight": 1,
+    "yes": { "label": "Lose one word", "moves": { "residents": 8, "budget": 21 } },
+    "no": { "label": "Post it on", "moves": { "residents": -6, "budget": -20 } }
+  },
+  {
+    "id": "sandra-receipt",
+    "regular": "sandra",
+    "text": "I need a receipt for the biscuits. You ate them, so in a way you’re the receipt.",
+    "title": "Receipts for biscuits",
+    "aside": "You’re filed under B.",
+    "weight": 1,
+    "yes": { "label": "File the chair", "moves": { "residents": 7, "ducks": -16 } },
+    "no": { "label": "Buy more biscuits", "moves": { "residents": -9, "budget": -16, "ducks": -21 } }
+  },
+  {
+    "id": "sandra-sponsor",
+    "regular": "sandra",
+    "text": "A double-glazing firm wants to sponsor the village. We’d be Great Dabbling, With Free Fitting.",
+    "title": "A sponsor",
+    "aside": "They’ve asked for the church windows.",
+    "weight": 1,
+    "yes": { "label": "Free fitting it is", "moves": { "residents": -15, "budget": 13 } },
+    "no": { "label": "We’re not for sale", "moves": { "residents": 9, "budget": -21 } }
+  },
+  {
+    "id": "sandra-float",
+    "regular": "sandra",
+    "text": "The petty cash has gone. It was never very petty. I’d like to start again with more of it.",
+    "title": "The petty cash",
+    "aside": "She called it “quite grand cash”.",
+    "weight": 1,
+    "yes": { "label": "Fill it up", "moves": { "residents": -10, "budget": -14 } },
+    "no": { "label": "Count to ten first", "moves": { "residents": 8, "budget": 19, "echo": -16 } }
+  },
+  {
+    "id": "sandra-ring",
+    "regular": "sandra",
+    "text": "I found a diamond ring in the car park. It fits. I think that’s how you know.",
+    "title": "A ring in the car park",
+    "aside": "It came off in the end. With butter.",
+    "weight": 1,
+    "yes": { "label": "Put up a notice", "moves": { "residents": 10, "echo": -8 } },
+    "no": { "label": "It does suit you", "moves": { "residents": -14, "echo": 10 } }
+  },
+  {
+    "id": "sandra-lottery",
+    "regular": "sandra",
+    "text": "A village lottery would bring in a fortune. I’d draw it, I’d run it, and I’ve got a good feeling.",
+    "title": "A village lottery",
+    "aside": "She’s chosen her numbers. And the winning ones.",
+    "weight": 1,
+    "yes": { "label": "Sell the tickets", "moves": { "residents": 7, "echo": 19 } },
+    "no": { "label": "Let Dot draw it", "moves": { "residents": 9, "echo": -16 } }
+  },
+  {
+    "id": "sandra-leads",
+    "regular": "sandra",
+    "text": "If the dogs were off their leads, somebody could look after the leads. Some of them have studs.",
+    "title": "Looking after the leads",
+    "aside": "She’s wearing one as a belt.",
+    "weight": 1,
+    "yes": { "label": "Free the dogs", "moves": { "residents": 6, "budget": 18 }, "sets": "dogs-off-leads" },
+    "no": { "label": "Leads stay on", "moves": { "residents": -7, "budget": -10, "ducks": 9 }, "sets": "dogs-on-leads" }
+  }
+]

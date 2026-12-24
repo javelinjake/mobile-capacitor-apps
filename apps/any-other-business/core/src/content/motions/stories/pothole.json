@@ -1,0 +1,46 @@
+[
+  {
+    "id": "pothole",
+    "regular": "nigel",
+    "text": "There’s a hole in Duck Lane so deep it’s got an echo. I’d like to fill it. I’ll miss it.",
+    "title": "The hole in Duck Lane",
+    "aside": "It was given a name. Alan.",
+    "without": ["pothole"],
+    "weight": 2,
+    "yes": { "label": "Fill the hole", "moves": { "residents": 9, "budget": -18 } },
+    "no": { "label": "Fence it off", "moves": { "residents": -6, "budget": -5, "echo": 8 }, "sets": "pothole", "followUp": { "motion": "pothole-garden", "inMonths": 1 } }
+  },
+  {
+    "id": "pothole-garden",
+    "regular": "dove",
+    "text": "Somebody’s planted the pothole up, and it’s the best garden in the village. It’s up for a ribbon.",
+    "title": "The pothole’s garden",
+    "aside": "First in class. The class was potholes.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Water the pothole", "moves": { "residents": 7, "ducks": 16 }, "followUp": { "motion": "pothole-listed", "inMonths": 1 } },
+    "no": { "label": "It’s still a hole", "moves": { "residents": -14, "ducks": 19 }, "followUp": { "motion": "pothole-listed", "inMonths": 1 } }
+  },
+  {
+    "id": "pothole-listed",
+    "regular": "anand",
+    "text": "The pothole’s now old enough to be listed, so I’ve listed it. You’ll need a permit to look in.",
+    "title": "Listing the pothole",
+    "aside": "He looked in. He had a permit.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Protect the hole", "moves": { "residents": -5, "budget": -7, "echo": 21 }, "followUp": { "motion": "pothole-party", "inMonths": 2 } },
+    "no": { "label": "Print more permits", "moves": { "residents": -6, "budget": 17, "echo": -6 } }
+  },
+  {
+    "id": "pothole-party",
+    "regular": "quentin",
+    "text": "The pothole’s a year old on Friday. We’ve ordered a cake. Will the chair be saying a few words?",
+    "title": "A few words for the pothole",
+    "aside": "“It’s deep,” said the chair.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Say a few words", "moves": { "residents": 9, "echo": 21, "ducks": 9 } },
+    "no": { "label": "Send a wreath", "moves": { "residents": -8, "echo": -10, "ducks": 8 } }
+  }
+]

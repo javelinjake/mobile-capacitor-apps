@@ -1,0 +1,122 @@
+[
+  {
+    "id": "brenda-bin",
+    "regular": "brenda",
+    "text": "Someone put a bag in someone else’s bin. I won’t say who. I’ve got it on film, with music.",
+    "title": "The wrong bin",
+    "aside": "It’s twenty minutes, with credits.",
+    "weight": 1,
+    "yes": { "label": "Play the film", "moves": { "residents": -16, "echo": 14 } },
+    "no": { "label": "Close the lid", "moves": { "residents": 7, "echo": -20 } }
+  },
+  {
+    "id": "brenda-window",
+    "regular": "brenda",
+    "text": "A light was on in Church Lane at three in the morning. I know because mine was on as well.",
+    "title": "A light in Church Lane",
+    "aside": "They wave at each other now.",
+    "weight": 1,
+    "yes": { "label": "Investigate the light", "moves": { "residents": -6, "echo": 6 } },
+    "no": { "label": "Lights out, Brenda", "moves": { "residents": 10, "echo": -10 } }
+  },
+  {
+    "id": "brenda-cone",
+    "regular": "brenda",
+    "text": "There’s a traffic cone on the green. It wasn’t there before. It’s been there two days, just standing.",
+    "title": "The cone",
+    "aside": "It gave nothing away.",
+    "weight": 1,
+    "yes": { "label": "Question the cone", "moves": { "residents": -6, "echo": 19, "ducks": -7 } },
+    "no": { "label": "Leave the cone be", "moves": { "residents": 9, "echo": -10, "ducks": 10 } }
+  },
+  {
+    "id": "brenda-binoculars",
+    "regular": "brenda",
+    "text": "My binoculars have gone. I’d normally look for them with my binoculars.",
+    "title": "New binoculars",
+    "aside": "They were round her neck.",
+    "weight": 1,
+    "yes": { "label": "Buy her new ones", "moves": { "residents": -6, "echo": 14 } },
+    "no": { "label": "Round your neck", "moves": { "residents": 7, "echo": -7, "ducks": 20 } }
+  },
+  {
+    "id": "brenda-stranger",
+    "regular": "brenda",
+    "text": "There’s a stranger in the village. He said good morning. Who says that to someone they don’t know?",
+    "title": "The stranger",
+    "aside": "He’s the postman.",
+    "weight": 1,
+    "yes": { "label": "Ask for his papers", "moves": { "residents": -21, "echo": 8 } },
+    "no": { "label": "Say good morning back", "moves": { "residents": 14, "echo": -18 } }
+  },
+  {
+    "id": "brenda-gate",
+    "regular": "brenda",
+    "text": "The gate on the footpath was open. I shut it. When I went back, it was open. This is day nine.",
+    "title": "The gate",
+    "aside": "The other party has asked not to be named.",
+    "weight": 1,
+    "yes": { "label": "Lock the gate", "moves": { "residents": -6, "echo": -8, "ducks": 20 } },
+    "no": { "label": "Take the gate off", "moves": { "residents": 17, "echo": 6, "ducks": 17 } }
+  },
+  {
+    "id": "brenda-rota",
+    "regular": "brenda",
+    "text": "The neighbourhood watch needs a second member. I watch everyone, but nobody’s watching me.",
+    "title": "A second watcher",
+    "aside": "She’s been watching the applicants.",
+    "weight": 1,
+    "yes": { "label": "Watch Brenda", "moves": { "residents": -7, "ducks": -5 } },
+    "no": { "label": "One’s enough", "moves": { "residents": 7, "ducks": -18 } }
+  },
+  {
+    "id": "brenda-noticeboard",
+    "regular": "brenda",
+    "text": "There’s a notice on the noticeboard that isn’t about notices. It’s a cat. It isn’t even lost.",
+    "title": "The cat on the noticeboard",
+    "aside": "It’s a very good cat.",
+    "weight": 1,
+    "yes": { "label": "Take down the cat", "moves": { "budget": 21, "echo": -7 } },
+    "no": { "label": "Get a bigger board", "moves": { "residents": 9, "budget": -6, "echo": 8 } }
+  },
+  {
+    "id": "brenda-hedge-eyes",
+    "regular": "brenda",
+    "text": "I’d like the hedge outside my window six inches lower. For the hedge’s own safety.",
+    "title": "Six inches of hedge",
+    "aside": "She’d brought shears.",
+    "weight": 1,
+    "yes": { "label": "Trim the hedge", "moves": { "residents": -15, "echo": 9, "ducks": 6 } },
+    "no": { "label": "Let it grow", "moves": { "residents": 7, "ducks": 16 } }
+  },
+  {
+    "id": "brenda-van",
+    "regular": "brenda",
+    "text": "A van drove through at a normal speed. That’s exactly how I’d do it, if I were up to something.",
+    "title": "A van",
+    "aside": "It was the library.",
+    "weight": 1,
+    "yes": { "label": "Stop all vans", "moves": { "residents": -15, "budget": -6 } },
+    "no": { "label": "It’s the library van", "moves": { "residents": 6, "budget": 9 } }
+  },
+  {
+    "id": "brenda-dog",
+    "regular": "brenda",
+    "text": "There was a dog on the green with no lead. I’ve put one on it. Now I’ve got a dog.",
+    "title": "A dog with no lead",
+    "aside": "It’s called Admiral. He’s settling in.",
+    "weight": 1,
+    "yes": { "label": "Dogs on leads", "moves": { "residents": -6, "echo": 8, "ducks": -5 }, "sets": "dogs-on-leads" },
+    "no": { "label": "Give back the dog", "moves": { "residents": 6, "echo": -8, "ducks": -16 }, "sets": "dogs-off-leads" }
+  },
+  {
+    "id": "brenda-camera",
+    "regular": "brenda",
+    "text": "I’d like cameras on every lamp post. If that’s too many, I’d like more lamp posts.",
+    "title": "Cameras",
+    "aside": "She smiled at the one we’ve got.",
+    "weight": 1,
+    "yes": { "label": "One each", "moves": { "budget": -20, "ducks": -9 } },
+    "no": { "label": "Smile at her window", "moves": { "residents": 6, "budget": 10, "ducks": -14 } }
+  }
+]

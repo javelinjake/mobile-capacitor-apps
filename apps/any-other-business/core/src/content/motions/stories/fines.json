@@ -1,0 +1,45 @@
+[
+  {
+    "id": "car",
+    "regular": "nigel",
+    "text": "There’s a car on the green that hasn’t moved since May. I’d like to fine it. It’s yours.",
+    "title": "Fine the car on the green",
+    "aside": "It was yours.",
+    "weight": 2,
+    "yes": { "label": "Fine me", "moves": { "residents": 18, "budget": 12, "echo": -7 }, "sets": "fined", "followUp": { "motion": "fine-2", "inMonths": 1 } },
+    "no": { "label": "What car?", "moves": { "residents": -15, "echo": 16 } }
+  },
+  {
+    "id": "fine-2",
+    "regular": "nigel",
+    "text": "You parked at the council to come to the council. That’s a fine. I’m sorry. I’m not, actually.",
+    "title": "A second fine",
+    "aside": "He’d filled it in already.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Fine me again", "moves": { "residents": 6, "budget": 10, "echo": -14 }, "followUp": { "motion": "fine-3", "inMonths": 1 } },
+    "no": { "label": "I am the council", "moves": { "residents": -8, "budget": -6, "echo": 18 } }
+  },
+  {
+    "id": "fine-3",
+    "regular": "nigel",
+    "text": "Your parking’s perfect. It’s made everyone else’s look bad. There’s a fine for that.",
+    "title": "A third fine",
+    "aside": "For excellence.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "How much?", "moves": { "residents": 9, "ducks": -18 }, "followUp": { "motion": "fine-4", "inMonths": 2 } },
+    "no": { "label": "That’s not a rule", "moves": { "residents": -8, "ducks": -14 } }
+  },
+  {
+    "id": "fine-4",
+    "regular": "nigel",
+    "text": "This is your fourth. I’ve never got to do a fourth. I’ve brought the good clamp.",
+    "title": "A fourth fine",
+    "aside": "His hands were shaking.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Go on, Nigel", "moves": { "residents": 7, "budget": 9 }, "ends": "clamped" },
+    "no": { "label": "Move the car", "moves": { "residents": -8, "budget": -20, "ducks": 7 } }
+  }
+]

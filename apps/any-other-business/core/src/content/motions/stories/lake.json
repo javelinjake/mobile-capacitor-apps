@@ -1,0 +1,81 @@
+[
+  {
+    "id": "lake",
+    "regular": "gerald",
+    "text": "Motion to rename the pond a “lake”. The signs have already been printed.",
+    "title": "Rename the pond",
+    "aside": "All 400 signs were present.",
+    "without": ["lake"],
+    "weight": 3,
+    "yes": { "label": "It’s a lake now", "moves": { "residents": -8, "budget": -7, "echo": 9, "ducks": 18 }, "sets": "lake", "followUp": { "motion": "lifeguard", "inMonths": 1 } },
+    "no": { "label": "Bin 400 signs", "moves": { "residents": 12, "budget": -10, "ducks": -18 } }
+  },
+  {
+    "id": "lifeguard",
+    "regular": "brenda",
+    "text": "It’s a lake now, so it needs a lifeguard. I’ve bought the shorts.",
+    "title": "A lifeguard for the lake",
+    "aside": "The shorts were shown.",
+    "needs": ["lake"],
+    "weight": 2,
+    "yes": { "label": "Hire Brenda", "moves": { "residents": 8, "budget": -17, "ducks": -9 }, "sets": "lifeguard", "followUp": { "motion": "ferry", "inMonths": 1 } },
+    "no": { "label": "It’s two feet deep", "moves": { "residents": -8, "budget": -5, "echo": 10, "ducks": 8 }, "followUp": { "motion": "ferry", "inMonths": 1 } }
+  },
+  {
+    "id": "ferry",
+    "regular": "gerald",
+    "text": "A lake needs a ferry. I’ve found a captain. He’s a duck.",
+    "title": "A ferry",
+    "aside": "The captain saluted.",
+    "needs": ["lake"],
+    "without": ["ferry"],
+    "weight": 3,
+    "yes": { "label": "Launch it", "moves": { "residents": 16, "budget": -18, "echo": 9, "ducks": 18 }, "sets": "ferry", "followUp": { "motion": "ferry-2", "inMonths": 1 } },
+    "no": { "label": "They can swim", "moves": { "residents": -8, "budget": 8, "echo": -8, "ducks": -17 } }
+  },
+  {
+    "id": "ferry-2",
+    "regular": "gerald",
+    "text": "The ferry’s full. It’s mostly the captain’s family. We’ll need a second.",
+    "title": "A second ferry",
+    "aside": "It’s smaller, for contrast.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Launch another", "moves": { "residents": 7, "ducks": 19 }, "sets": "fleet", "followUp": { "motion": "ferry-3", "inMonths": 2 } },
+    "no": { "label": "Take turns", "moves": { "residents": -9, "budget": 20, "ducks": -13 } }
+  },
+  {
+    "id": "ferry-3",
+    "regular": "gerald",
+    "text": "Two ferries met in the middle and neither would reverse. A third could sort it out.",
+    "title": "A third ferry",
+    "aside": "To direct the other two.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Three it is", "moves": { "residents": 8, "echo": 9, "ducks": 20 }, "ends": "admiral" },
+    "no": { "label": "Buy a whistle", "moves": { "residents": 8, "ducks": -10 } }
+  },
+  {
+    "id": "sea",
+    "regular": "gerald",
+    "text": "A lake with a ferry is a sea. I looked it up, and then I wrote it in.",
+    "title": "Rename the lake",
+    "aside": "He’d brought his own atlas.",
+    "needs": ["ferry"],
+    "without": ["sea"],
+    "weight": 3,
+    "yes": { "label": "Fine, it’s a sea", "moves": { "budget": -7, "ducks": 18 }, "sets": "sea", "followUp": { "motion": "tide", "inMonths": 1 } },
+    "no": { "label": "It’s a wet field", "moves": { "residents": 8, "ducks": -19 } }
+  },
+  {
+    "id": "tide",
+    "regular": "gerald",
+    "text": "Every sea has a tide. Ours would go out at six and be back for breakfast.",
+    "title": "A tide",
+    "aside": "Seconded by the moon.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Vote in the tide", "moves": { "echo": 19, "ducks": 16 }, "ends": "sea-now" },
+    "no": { "label": "No tides", "moves": { "residents": 6, "budget": 9, "echo": 5 } }
+  }
+]

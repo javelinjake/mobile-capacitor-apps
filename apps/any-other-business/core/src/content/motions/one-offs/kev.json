@@ -1,0 +1,142 @@
+[
+  {
+    "id": "kev-seagull",
+    "regular": "kev",
+    "text": "People say gulls keep stealing their chips. I’d like to say, as a business, that’s a second sale.",
+    "title": "Stolen chips",
+    "aside": "He declared an interest.",
+    "weight": 1,
+    "yes": { "label": "Sell guarded chips", "moves": { "residents": 7, "budget": 6, "ducks": -17 } },
+    "no": { "label": "Ask the gulls nicely", "moves": { "residents": -7, "budget": -6, "ducks": -10 } }
+  },
+  {
+    "id": "kev-vinegar",
+    "regular": "kev",
+    "text": "I’m out of vinegar. The church has got loads of wine that’s nearly there.",
+    "title": "Vinegar",
+    "aside": "The vicar’s thinking about it.",
+    "weight": 1,
+    "yes": { "label": "Ask the vicar", "moves": { "residents": -10, "budget": 9, "echo": 7 } },
+    "no": { "label": "Buy real vinegar", "moves": { "residents": 10, "budget": -7 } }
+  },
+  {
+    "id": "kev-smell",
+    "regular": "kev",
+    "text": "There’s been a complaint about the smell. I’d like to know who, so I can ask what they liked.",
+    "title": "The smell",
+    "aside": "It was minuted as “warm”.",
+    "weight": 1,
+    "yes": { "label": "Bottle the smell", "moves": { "residents": -7, "ducks": -7 } },
+    "no": { "label": "Fit a chimney", "moves": { "residents": 7, "ducks": -10 } }
+  },
+  {
+    "id": "kev-portion",
+    "regular": "kev",
+    "text": "A large used to be large. Now it’s medium. I’d like the council to look into what happened.",
+    "title": "The size of a large",
+    "aside": "He’s the one who serves them.",
+    "weight": 1,
+    "yes": { "label": "Bring back the large", "moves": { "residents": 10, "budget": -7, "ducks": 19 } },
+    "no": { "label": "Call it extra large", "moves": { "residents": -16, "budget": 9, "ducks": 21 } }
+  },
+  {
+    "id": "kev-fork",
+    "regular": "kev",
+    "text": "I need two thousand wooden forks. The green’s got that big old tree on it.",
+    "title": "Two thousand forks",
+    "aside": "The tree heard everything.",
+    "weight": 1,
+    "yes": { "label": "Ask the tree", "moves": { "residents": -13, "echo": 6, "ducks": 20 } },
+    "no": { "label": "Use your fingers", "moves": { "residents": 7, "echo": -17, "ducks": 15 } }
+  },
+  {
+    "id": "kev-award",
+    "regular": "kev",
+    "text": "I’ve won best chips in the village. There’s one chip van. I beat it by a mile.",
+    "title": "Best chips in the village",
+    "aside": "He thanked the runner-up.",
+    "weight": 1,
+    "yes": { "label": "Ring the bells", "moves": { "residents": 7, "ducks": -19 } },
+    "no": { "label": "Ask for a recount", "moves": { "residents": -7, "echo": -19, "ducks": -21 } }
+  },
+  {
+    "id": "kev-healthy",
+    "regular": "kev",
+    "text": "The school wants a healthy option. I’ve taken the salt off the salad. There’s no salad.",
+    "title": "A healthy option",
+    "aside": "It’s a smaller fork.",
+    "weight": 1,
+    "yes": { "label": "Fund a lettuce", "moves": { "residents": 17, "echo": -15, "ducks": 5 } },
+    "no": { "label": "Count the ketchup", "moves": { "residents": -6, "echo": 10, "ducks": 13 } }
+  },
+  {
+    "id": "kev-hours",
+    "regular": "kev",
+    "text": "I’d like to open till midnight. That’s when the big decisions get made about chips.",
+    "title": "Late chips",
+    "aside": "Nobody spoke against. They were eating.",
+    "weight": 1,
+    "yes": { "label": "Chips till midnight", "moves": { "residents": -9, "echo": -19 } },
+    "no": { "label": "Bed by ten", "moves": { "residents": 6, "echo": -10 } }
+  },
+  {
+    "id": "kev-gravy",
+    "regular": "kev",
+    "text": "Someone up north rang to ask if we do gravy. I said yes. I panicked. We need gravy.",
+    "title": "Gravy",
+    "aside": "He’s been practising the voice.",
+    "weight": 1,
+    "yes": { "label": "Vote for gravy", "moves": { "residents": 9, "ducks": -7 } },
+    "no": { "label": "Pretend we’re out", "moves": { "residents": -6, "ducks": -16 } }
+  },
+  {
+    "id": "kev-queue",
+    "regular": "kev",
+    "text": "The queue’s blocking the war of the roses. It’s a flower bed. The two sides aren’t speaking.",
+    "title": "The queue and the flower bed",
+    "aside": "It’s two gardeners and one hose.",
+    "weight": 1,
+    "yes": { "label": "Move the queue", "moves": { "residents": 8, "budget": -9, "ducks": -8 } },
+    "no": { "label": "Move the roses", "moves": { "residents": -6, "budget": -9, "echo": 10 } }
+  },
+  {
+    "id": "kev-battered",
+    "regular": "kev",
+    "text": "I’ve started battering things. Last week a scone. Dot’s heard. I might need somewhere to sleep.",
+    "title": "The battered scone",
+    "aside": "It was, sadly, delicious.",
+    "weight": 1,
+    "yes": { "label": "Hide Kev", "moves": { "residents": -7, "ducks": 10 } },
+    "no": { "label": "Hand him to Dot", "moves": { "residents": 9, "ducks": -21 } }
+  },
+  {
+    "id": "kev-music",
+    "regular": "kev",
+    "text": "The van’s got a new horn. It plays eight tunes. Seven of them are the same tune.",
+    "title": "The van’s horn",
+    "aside": "We heard all eight.",
+    "weight": 1,
+    "yes": { "label": "Play the eighth", "moves": { "residents": -6, "budget": 17 } },
+    "no": { "label": "Beep and be done", "moves": { "residents": 7, "budget": -6, "echo": -17 } }
+  },
+  {
+    "id": "kev-loyalty",
+    "regular": "kev",
+    "text": "I’ve done a loyalty card. Ten chips and you get a chip. I mean one chip.",
+    "title": "A loyalty card",
+    "aside": "He’s already stamped yours.",
+    "weight": 1,
+    "yes": { "label": "Give out the cards", "moves": { "residents": -8, "ducks": 21 } },
+    "no": { "label": "Make it a portion", "moves": { "residents": 7, "ducks": 8 } }
+  },
+  {
+    "id": "kev-tax",
+    "regular": "kev",
+    "text": "Do I pay business rates if the van’s moving? Because I can just keep driving round.",
+    "title": "Rates on a moving van",
+    "aside": "He went round eleven times.",
+    "weight": 1,
+    "yes": { "label": "Tax it at lights", "moves": { "residents": -7, "budget": 19, "echo": 21 } },
+    "no": { "label": "Let him circle", "moves": { "residents": 8, "budget": -16, "echo": -20 } }
+  }
+]

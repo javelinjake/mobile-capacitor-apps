@@ -1,0 +1,36 @@
+[
+  {
+    "id": "buy-lake",
+    "regular": "featherstone",
+    "text": "I’d like to buy the lake. Name a price. Not that one.",
+    "title": "Selling the lake",
+    "aside": "He’d brought a small flag.",
+    "needs": ["lake"],
+    "without": ["lake-sold"],
+    "weight": 2,
+    "yes": { "label": "Sell it", "moves": { "residents": -14, "budget": 19, "echo": 9, "ducks": -19 }, "sets": "lake-sold", "followUp": { "motion": "lake-lights", "inMonths": 1 } },
+    "no": { "label": "It’s not for sale", "moves": { "residents": -7, "budget": -7, "echo": -8, "ducks": 14 } }
+  },
+  {
+    "id": "light-manor",
+    "regular": "featherstone",
+    "text": "I propose lighting the manor from dusk, at the council’s expense. People enjoy looking at me.",
+    "title": "Light up the manor",
+    "aside": "At your cost.",
+    "without": ["manor-lit"],
+    "weight": 1,
+    "yes": { "label": "Light him up", "moves": { "residents": -10, "budget": -14, "echo": 8, "ducks": -7 }, "sets": "manor-lit" },
+    "no": { "label": "Leave him dark", "moves": { "residents": -5, "budget": 16, "echo": -9 } }
+  },
+  {
+    "id": "lake-lights",
+    "regular": "featherstone",
+    "text": "My lake’s terribly dark at night. Light the manor and there’d be two of me.",
+    "title": "Light up the manor and lake",
+    "aside": "He counted the reflection.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Light them both", "moves": { "residents": -8, "budget": -15 }, "sets": "manor-lit" },
+    "no": { "label": "Buy him a torch", "moves": { "residents": 9, "budget": -8, "ducks": 9 } }
+  }
+]

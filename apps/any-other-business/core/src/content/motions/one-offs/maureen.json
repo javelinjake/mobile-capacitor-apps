@@ -1,0 +1,142 @@
+[
+  {
+    "id": "yoga",
+    "regular": "maureen",
+    "text": "Yoga and karate have both booked the hall for six. I say let them sort it out.",
+    "title": "Six o’clock in the hall",
+    "aside": "Yoga won.",
+    "weight": 1,
+    "yes": { "label": "Let them", "moves": { "residents": -9, "echo": 18 } },
+    "no": { "label": "Hire a second hall", "moves": { "residents": 8, "budget": -16, "echo": 5 } }
+  },
+  {
+    "id": "maureen-heating",
+    "regular": "maureen",
+    "text": "The heating’s got two settings, off and August. I’ve gone with August.",
+    "title": "The heating",
+    "aside": "Three members voted from the car park.",
+    "weight": 1,
+    "yes": { "label": "Leave it on August", "moves": { "residents": -6, "budget": -13 } },
+    "no": { "label": "Bring a blanket", "moves": { "residents": -9, "budget": 10, "echo": -13 } }
+  },
+  {
+    "id": "maureen-chairs",
+    "regular": "maureen",
+    "text": "Someone’s stacked the chairs in sevens. They go in sixes. I had to sit down, and I couldn’t.",
+    "title": "Stacks of seven",
+    "aside": "It took all of us to get one down.",
+    "weight": 1,
+    "yes": { "label": "Sixes only", "moves": { "residents": -10, "echo": -9, "ducks": 10 } },
+    "no": { "label": "Live a little", "moves": { "residents": 6, "echo": 10, "ducks": 6 } }
+  },
+  {
+    "id": "maureen-badminton",
+    "regular": "maureen",
+    "text": "There’s a shuttlecock on the roof beam. It’s been there since 1988. I don’t like how it looks at me.",
+    "title": "The shuttlecock",
+    "aside": "It’s seen a lot of meetings.",
+    "weight": 1,
+    "yes": { "label": "Hire a ladder", "moves": { "residents": 10, "budget": -8 } },
+    "no": { "label": "Look away", "moves": { "residents": -7, "budget": 10, "echo": 6 } }
+  },
+  {
+    "id": "maureen-kettle",
+    "regular": "maureen",
+    "text": "I’ve put a sign on the kettle. Then one on the sign. People don’t read the second one.",
+    "title": "Signs on the kettle",
+    "aside": "There’s now a sign at the gate.",
+    "weight": 1,
+    "yes": { "label": "Add a third sign", "moves": { "residents": -8, "budget": -9 } },
+    "no": { "label": "Just use the kettle", "moves": { "residents": 9, "budget": -16, "echo": 9 } }
+  },
+  {
+    "id": "maureen-wedding",
+    "regular": "maureen",
+    "text": "There’s a wedding on Saturday and a wake as well. Same hall, same time, and I think the same family.",
+    "title": "Two bookings",
+    "aside": "They shared the sandwiches.",
+    "weight": 1,
+    "yes": { "label": "Do both at once", "moves": { "residents": -10, "echo": 14 } },
+    "no": { "label": "Move the wake", "moves": { "residents": 6, "echo": -8 } }
+  },
+  {
+    "id": "maureen-tables",
+    "regular": "maureen",
+    "text": "Someone wants to borrow the good tables. I said we haven’t got good tables. Now they know we have.",
+    "title": "The good tables",
+    "aside": "They’re under a sheet marked “Not tables”.",
+    "weight": 1,
+    "yes": { "label": "Lend the tables", "moves": { "residents": 7, "echo": -8 } },
+    "no": { "label": "What tables?", "moves": { "residents": -9, "echo": 9 } }
+  },
+  {
+    "id": "maureen-smell",
+    "regular": "maureen",
+    "text": "There’s a smell in the hall. I’ve had it since Easter. I’ve narrowed it down to the hall.",
+    "title": "The smell in the hall",
+    "aside": "It was an egg. It was always an egg.",
+    "weight": 1,
+    "yes": { "label": "Open a window", "moves": { "residents": 8, "budget": -8 } },
+    "no": { "label": "Close the hall", "moves": { "residents": -8, "budget": -5 } }
+  },
+  {
+    "id": "maureen-dance",
+    "regular": "maureen",
+    "text": "The over-sixties want a disco. Last time they were here until four and I had to ring their children.",
+    "title": "A disco",
+    "aside": "Dr Anand requested something from 1974.",
+    "weight": 1,
+    "yes": { "label": "Turn it up", "moves": { "residents": 7, "budget": 10, "ducks": -15 } },
+    "no": { "label": "Home by nine", "moves": { "residents": -6, "echo": -10, "ducks": -7 } }
+  },
+  {
+    "id": "maureen-mouse",
+    "regular": "maureen",
+    "text": "We’ve a mouse. It’s very tidy. It’s tidier than the Scouts. I’d like to keep the mouse.",
+    "title": "The mouse",
+    "aside": "It’s on the cleaning rota.",
+    "weight": 1,
+    "yes": { "label": "Keep the mouse", "moves": { "residents": -6, "echo": 7, "ducks": 6 } },
+    "no": { "label": "Keep the Scouts", "moves": { "residents": 9, "budget": -8, "ducks": 8 } }
+  },
+  {
+    "id": "maureen-lost",
+    "regular": "maureen",
+    "text": "Lost property’s full. There are nine umbrellas, a tooth, and a trombone. I don’t want to meet whoever it is.",
+    "title": "Lost property",
+    "aside": "It’s one person. They came for the trombone.",
+    "weight": 1,
+    "yes": { "label": "Hold a sale", "moves": { "residents": -10, "budget": 7, "echo": 9 } },
+    "no": { "label": "Wait for the owner", "moves": { "residents": 10, "budget": -7, "echo": -21 } }
+  },
+  {
+    "id": "maureen-play",
+    "regular": "maureen",
+    "text": "The drama group’s doing a murder mystery. They won’t tell me who did it. I’ve got to clean the carpet.",
+    "title": "The drama group",
+    "aside": "It was the narrator. She’d like that kept quiet.",
+    "weight": 1,
+    "yes": { "label": "Demand a name", "moves": { "echo": 8, "ducks": 7 } },
+    "no": { "label": "Buy a dark carpet", "moves": { "residents": 6, "ducks": 18 } }
+  },
+  {
+    "id": "maureen-stage",
+    "regular": "maureen",
+    "text": "There’s a trapdoor in the stage. I’ve always kept a piano on it. I’d rather not say why.",
+    "title": "The trapdoor",
+    "aside": "The piano’s staying.",
+    "weight": 1,
+    "yes": { "label": "Move the piano", "moves": { "residents": -6, "echo": 14, "ducks": -7 } },
+    "no": { "label": "Leave it shut", "moves": { "residents": 6, "echo": -10, "ducks": -17 } }
+  },
+  {
+    "id": "maureen-band",
+    "regular": "maureen",
+    "text": "A brass band’s asked for somewhere to practise. I told them the hall’s delicate. They said so are they.",
+    "title": "A brass band",
+    "aside": "The plaster has been swept up.",
+    "weight": 1,
+    "yes": { "label": "Let them blow", "moves": { "residents": -9, "echo": 9, "ducks": -21 }, "sets": "brass-band" },
+    "no": { "label": "Hum it instead", "moves": { "residents": 6, "ducks": -6 } }
+  }
+]

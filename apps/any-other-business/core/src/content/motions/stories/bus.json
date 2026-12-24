@@ -1,0 +1,46 @@
+[
+  {
+    "id": "bus-stop",
+    "regular": "maureen",
+    "text": "We’ve got a bus stop and no bus. People have been queuing since March. They’re very good about it.",
+    "title": "The bus stop",
+    "aside": "Some have married.",
+    "without": ["bus-shelter"],
+    "weight": 2,
+    "yes": { "label": "Ask for a bus", "moves": { "residents": 7, "budget": -8, "echo": -20 }, "followUp": { "motion": "bus-came", "inMonths": 2 } },
+    "no": { "label": "Move the queue indoors", "moves": { "residents": -6, "budget": -5, "echo": 16 }, "followUp": { "motion": "bus-shelter", "inMonths": 1 } }
+  },
+  {
+    "id": "bus-shelter",
+    "regular": "pike",
+    "text": "The people waiting for the bus want a shelter. I’ve refused. It would only encourage a bus.",
+    "title": "A shelter",
+    "aside": "He held his own umbrella.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Build a shelter", "moves": { "budget": -15, "echo": -17 }, "sets": "bus-shelter", "followUp": { "motion": "bus-came", "inMonths": 2 } },
+    "no": { "label": "Encourage nothing", "moves": { "budget": 21, "echo": -9 }, "followUp": { "motion": "bus-came", "inMonths": 2 } }
+  },
+  {
+    "id": "bus-came",
+    "regular": "brenda",
+    "text": "A bus came. Nobody got on. They said it wasn’t how they’d pictured it.",
+    "title": "The bus",
+    "aside": "It was green. They’d pictured red.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Ask it back", "moves": { "residents": 6, "budget": -6 }, "followUp": { "motion": "bus-driver", "inMonths": 1 } },
+    "no": { "label": "Wave it off", "moves": { "residents": -9, "budget": 18 }, "followUp": { "motion": "bus-driver", "inMonths": 1 } }
+  },
+  {
+    "id": "bus-driver",
+    "regular": "kev",
+    "text": "The bus driver stopped for chips and he’s not getting back on. He says he’s home.",
+    "title": "The bus driver",
+    "aside": "He’s joined the choir.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Welcome home", "moves": { "residents": 7, "budget": -7, "ducks": 14 } },
+    "no": { "label": "Lock up the vinegar", "moves": { "residents": -10, "budget": -6 } }
+  }
+]

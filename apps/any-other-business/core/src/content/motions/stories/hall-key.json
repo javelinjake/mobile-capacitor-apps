@@ -1,0 +1,46 @@
+[
+  {
+    "id": "key",
+    "regular": "maureen",
+    "text": "I’ve got the only key to the hall. Someone wants a second one cut. I’d call that a burglar.",
+    "title": "A second key",
+    "aside": "She held the first one throughout.",
+    "without": ["spare-key"],
+    "weight": 2,
+    "yes": { "label": "One key only", "moves": { "budget": 8, "echo": -10 }, "followUp": { "motion": "key-lost", "inMonths": 1 } },
+    "no": { "label": "Cut a second", "moves": { "residents": 8, "budget": -8, "echo": -18 }, "sets": "spare-key", "followUp": { "motion": "key-duster", "inMonths": 1 } }
+  },
+  {
+    "id": "key-lost",
+    "regular": "maureen",
+    "text": "I’ve lost the key. I know exactly where it is. It’s on its hook, in the hall, which is locked.",
+    "title": "The lost key",
+    "aside": "You could see it from the window.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Break a window", "moves": { "residents": 7, "echo": 21 }, "followUp": { "motion": "key-safe", "inMonths": 2 } },
+    "no": { "label": "Wave at it", "moves": { "residents": -9, "echo": 10 }, "followUp": { "motion": "key-safe", "inMonths": 2 } }
+  },
+  {
+    "id": "key-duster",
+    "regular": "brenda",
+    "text": "Someone was in the hall at midnight with a key. They dusted. They did the skirting boards.",
+    "title": "The midnight duster",
+    "aside": "Nothing was taken. It was added to.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Catch the duster", "moves": { "residents": -7, "budget": -8 }, "followUp": { "motion": "key-safe", "inMonths": 2 } },
+    "no": { "label": "Leave out polish", "moves": { "residents": 8, "budget": -8, "echo": -17 }, "followUp": { "motion": "key-safe", "inMonths": 2 } }
+  },
+  {
+    "id": "key-safe",
+    "regular": "maureen",
+    "text": "I’d like a safe to keep the hall key in. It’s a good one. It comes with a key.",
+    "title": "A safe for the key",
+    "aside": "And a hook for that one.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Buy the safe", "moves": { "residents": 9, "budget": -20, "echo": -9 } },
+    "no": { "label": "Where does it end?", "moves": { "residents": -8, "budget": 19, "echo": 8 } }
+  }
+]

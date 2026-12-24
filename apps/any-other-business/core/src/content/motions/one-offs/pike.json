@@ -1,0 +1,142 @@
+[
+  {
+    "id": "pike-conservatory",
+    "regular": "pike",
+    "text": "Someone wants a conservatory. I’ve asked for a drawing, a model, and a written apology.",
+    "title": "A conservatory",
+    "aside": "The apology ran to two pages.",
+    "weight": 1,
+    "yes": { "label": "Demand the apology", "moves": { "residents": -10, "budget": 15 } },
+    "no": { "label": "Let there be light", "moves": { "residents": 8, "budget": 7 } }
+  },
+  {
+    "id": "pike-gnome",
+    "regular": "pike",
+    "text": "There’s a gnome on Mill Lane that’s forty centimetres tall. Our limit’s thirty-eight. It’s smirking.",
+    "title": "An oversized gnome",
+    "aside": "It’s been told to kneel.",
+    "weight": 1,
+    "yes": { "label": "Shorten the gnome", "moves": { "residents": -13, "echo": 9, "ducks": 7 } },
+    "no": { "label": "Raise the limit", "moves": { "residents": 8, "ducks": 16 } }
+  },
+  {
+    "id": "pike-treehouse",
+    "regular": "pike",
+    "text": "A child’s built a treehouse with no planning permission. The craftsmanship’s excellent. I’m very worried.",
+    "title": "The treehouse",
+    "aside": "The child has offered him a job.",
+    "weight": 1,
+    "yes": { "label": "Knock it down", "moves": { "budget": -6, "echo": 15 } },
+    "no": { "label": "Take the job", "moves": { "budget": -9, "echo": -7 } }
+  },
+  {
+    "id": "pike-lamp",
+    "regular": "pike",
+    "text": "The lamp post outside my house flickers. It’s Morse code. It says “no”. I’ve never felt so understood.",
+    "title": "The lamp post",
+    "aside": "It’s been given a seat on planning.",
+    "weight": 1,
+    "yes": { "label": "Leave it flickering", "moves": { "residents": -8, "budget": 8 } },
+    "no": { "label": "Mend the lamp", "moves": { "residents": 8, "budget": -7 } }
+  },
+  {
+    "id": "pike-colour",
+    "regular": "pike",
+    "text": "I’ve approved a colour. It’s called Reasonable Grey. I’d like to see it on everything by summer.",
+    "title": "Reasonable Grey",
+    "aside": "It’s the exact colour of Cllr Pike.",
+    "weight": 1,
+    "yes": { "label": "Paint it all grey", "moves": { "residents": -18, "budget": -19 } },
+    "no": { "label": "Keep some colours", "moves": { "residents": 10, "budget": -6 } }
+  },
+  {
+    "id": "pike-paper",
+    "regular": "pike",
+    "text": "I’ve said no to everything on the list. There’s a mistake. One of them was my own extension.",
+    "title": "Cllr Pike’s extension",
+    "aside": "He respects himself more for it.",
+    "weight": 1,
+    "yes": { "label": "Let him have it", "moves": { "residents": -8, "echo": 9, "ducks": -10 } },
+    "no": { "label": "No means no, Pike", "moves": { "residents": 8, "ducks": -19 } }
+  },
+  {
+    "id": "pike-swing",
+    "regular": "pike",
+    "text": "A resident wants a swing in their garden. Today it’s a swing. By August it’s a fairground.",
+    "title": "A swing",
+    "aside": "He tried it. He was on it an hour.",
+    "weight": 1,
+    "yes": { "label": "Ban the swing", "moves": { "residents": -21, "echo": 9 } },
+    "no": { "label": "Push him higher", "moves": { "residents": 7, "echo": 10 } }
+  },
+  {
+    "id": "pike-windmill",
+    "regular": "pike",
+    "text": "Someone’s proposed a wind turbine. I’m against it. I’m also against the wind. I’ve written to it.",
+    "title": "A wind turbine",
+    "aside": "No reply yet, but it’s dropped.",
+    "weight": 1,
+    "yes": { "label": "Build the turbine", "moves": { "residents": -14, "budget": 21, "echo": 7 } },
+    "no": { "label": "Stand with Pike", "moves": { "residents": 6, "budget": -8, "echo": -15 } }
+  },
+  {
+    "id": "pike-window",
+    "regular": "pike",
+    "text": "Maureen wants a bigger bedroom window. I’ve said it’s overdevelopment of a view.",
+    "title": "A bigger window",
+    "aside": "She’s asked him to come and look.",
+    "weight": 1,
+    "yes": { "label": "Refuse the window", "moves": { "residents": -8, "budget": 6, "echo": 9 } },
+    "no": { "label": "Give her a view", "moves": { "residents": 6, "echo": -9 } }
+  },
+  {
+    "id": "pike-form",
+    "regular": "pike",
+    "text": "I’ve made a new form. You’ll need it to ask for the old form. I’ve never been happier.",
+    "title": "A new form",
+    "aside": "He read it to us as a bedtime story.",
+    "weight": 1,
+    "yes": { "label": "Adopt the form", "moves": { "budget": 19, "echo": -7 } },
+    "no": { "label": "Bin the form", "moves": { "residents": 7, "budget": -9 } }
+  },
+  {
+    "id": "pike-supermarket",
+    "regular": "pike",
+    "text": "A supermarket wants to build on the football pitch. I’ve only read as far as the word “super”.",
+    "title": "A supermarket",
+    "aside": "They’ve offered a roof garden for the goalposts.",
+    "weight": 1,
+    "yes": { "label": "Let them build", "moves": { "budget": 20, "echo": 6 } },
+    "no": { "label": "Save the pitch", "moves": { "residents": 6, "budget": -17, "echo": -10 } }
+  },
+  {
+    "id": "pike-solar",
+    "regular": "pike",
+    "text": "The school wants solar panels. I’ve nothing against the sun. I just don’t want it encouraged.",
+    "title": "Solar panels",
+    "aside": "He wore a hat throughout.",
+    "weight": 1,
+    "yes": { "label": "Encourage the sun", "moves": { "residents": 7, "budget": -16, "echo": 10 } },
+    "no": { "label": "Draw the curtains", "moves": { "residents": -9, "budget": 7, "echo": -13 } }
+  },
+  {
+    "id": "pike-aerial",
+    "regular": "pike",
+    "text": "Someone’s put up an aerial that’s taller than the church. God hasn’t complained. I’m doing it for Him.",
+    "title": "A very tall aerial",
+    "aside": "It picks up Wales.",
+    "weight": 1,
+    "yes": { "label": "Saw it off", "moves": { "residents": -10, "echo": -21 } },
+    "no": { "label": "Ask what’s on", "moves": { "residents": 6, "echo": 6, "ducks": -19 } }
+  },
+  {
+    "id": "pike-footpath",
+    "regular": "pike",
+    "text": "A footpath runs through somebody’s kitchen. They want it moved. It’s been there since before kitchens.",
+    "title": "A footpath through a kitchen",
+    "aside": "Walkers rate the toast.",
+    "weight": 1,
+    "yes": { "label": "Keep on walking", "moves": { "residents": -8, "ducks": -7 } },
+    "no": { "label": "Go round the kitchen", "moves": { "residents": 6, "ducks": -19 } }
+  }
+]

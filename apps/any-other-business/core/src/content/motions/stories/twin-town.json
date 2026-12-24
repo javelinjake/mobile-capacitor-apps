@@ -1,0 +1,46 @@
+[
+  {
+    "id": "twin",
+    "regular": "anand",
+    "text": "We’ve been twinned with a town in France since 1974. I think it’s time we told them.",
+    "title": "Telling our twin town",
+    "aside": "He’d started the letter in 1975.",
+    "without": ["twinned"],
+    "weight": 2,
+    "yes": { "label": "Post the letter", "moves": { "residents": 13, "echo": 8 }, "sets": "twinned", "followUp": { "motion": "twin-visit", "inMonths": 2 } },
+    "no": { "label": "Let them wonder", "moves": { "residents": -9, "budget": 9, "echo": -9 } }
+  },
+  {
+    "id": "twin-visit",
+    "regular": "maureen",
+    "text": "There are forty French visitors in my hall. They’ve brought cheese. They think there’s a programme.",
+    "title": "Forty visitors",
+    "aside": "They stayed for the parking item.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Invent a programme", "moves": { "residents": 9, "budget": -13, "echo": 8 }, "followUp": { "motion": "twin-swan", "inMonths": 1 } },
+    "no": { "label": "Eat the cheese", "moves": { "residents": -10, "budget": 18, "echo": 14 }, "followUp": { "motion": "twin-swan", "inMonths": 1 } }
+  },
+  {
+    "id": "twin-swan",
+    "regular": "sandra",
+    "text": "Our twin town’s sent us a solid silver swan. I’ve sent them a tea towel. Shall we call it even?",
+    "title": "A silver swan",
+    "aside": "She’s looking after it.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "It’s a nice towel", "moves": { "budget": 13, "echo": -15, "ducks": 10 }, "followUp": { "motion": "twin-goodbye", "inMonths": 2 } },
+    "no": { "label": "Send the swan back", "moves": { "budget": -17, "ducks": 21 }, "followUp": { "motion": "twin-goodbye", "inMonths": 2 } }
+  },
+  {
+    "id": "twin-goodbye",
+    "regular": "rook",
+    "text": "A letter from our twin town. It isn’t us, it’s them. They’ve met a larger village.",
+    "title": "Losing our twin town",
+    "aside": "Read aloud, twice, quietly.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Let them go", "moves": { "residents": -8, "budget": 9 }, "clears": "twinned" },
+    "no": { "label": "Send flowers", "moves": { "residents": 8, "budget": -10 } }
+  }
+]

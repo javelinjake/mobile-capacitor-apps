@@ -1,0 +1,142 @@
+[
+  {
+    "id": "clive-owl",
+    "regular": "clive",
+    "text": "There’s an owl hooting all night. I’ve nothing against Dr Anand. I’d just like it done in the day.",
+    "title": "The hooting",
+    "aside": "He said it was research.",
+    "weight": 1,
+    "yes": { "label": "Hoot by day", "moves": { "residents": -6, "echo": -16, "ducks": 5 } },
+    "no": { "label": "Close the window", "moves": { "residents": 8, "ducks": 19 } }
+  },
+  {
+    "id": "clive-children",
+    "regular": "clive",
+    "text": "The children come out to play at three. Shouting. I don’t know where they get it from.",
+    "title": "Shouting at three",
+    "aside": "He had to raise his voice to say so.",
+    "weight": 1,
+    "yes": { "label": "Play more quietly", "moves": { "echo": 15, "ducks": 8 } },
+    "no": { "label": "Out to play, Clive", "moves": { "residents": 10, "budget": -7, "ducks": -19 } }
+  },
+  {
+    "id": "clive-lawnmower",
+    "regular": "clive",
+    "text": "Next door mows on a Sunday. I was having a lie-in. I’d only been up for six hours.",
+    "title": "Sunday mowing",
+    "aside": "The lawnmower has asked for mediation.",
+    "weight": 1,
+    "yes": { "label": "No Sunday mowing", "moves": { "residents": -10, "budget": -7 }, "sets": "quiet-hours" },
+    "no": { "label": "Mow round him", "moves": { "residents": 9, "budget": -6 } }
+  },
+  {
+    "id": "clive-dawn",
+    "regular": "clive",
+    "text": "The sun’s been coming up without me. I was a minute late on Friday and it had just gone ahead.",
+    "title": "The sunrise",
+    "aside": "He’d like it to wait to be called.",
+    "weight": 1,
+    "yes": { "label": "Write to the sun", "moves": { "residents": -7, "budget": 18, "echo": 18 } },
+    "no": { "label": "Get him a clock", "moves": { "residents": 7, "budget": -6, "echo": -17 } }
+  },
+  {
+    "id": "clive-weathervane",
+    "regular": "clive",
+    "text": "There’s a brass cockerel on the church. He never says a word. People keep telling me he’s wonderful.",
+    "title": "The other cockerel",
+    "aside": "They’ve agreed not to speak.",
+    "weight": 1,
+    "yes": { "label": "Take him down", "moves": { "residents": -6, "ducks": 13 } },
+    "no": { "label": "Learn from him", "moves": { "residents": 9, "echo": -7, "ducks": 15 } }
+  },
+  {
+    "id": "clive-snoring",
+    "regular": "clive",
+    "text": "I can hear someone snoring from my garden. It’s you. I’ve recorded it. I’ve set it as my alarm.",
+    "title": "The snoring",
+    "aside": "It’s got a nice rhythm to it.",
+    "weight": 1,
+    "yes": { "label": "Buy a new pillow", "moves": { "residents": 6, "echo": -10 } },
+    "no": { "label": "Play it to us", "moves": { "residents": -7, "echo": 15 } }
+  },
+  {
+    "id": "clive-crisps",
+    "regular": "clive",
+    "text": "Somebody opened crisps during my silence. It was a big bag, and they took their time.",
+    "title": "The crisps",
+    "aside": "Cheese and onion. That came up twice.",
+    "weight": 1,
+    "yes": { "label": "Ban the crunch", "moves": { "residents": -6, "echo": -7, "ducks": 10 } },
+    "no": { "label": "Hand them round", "moves": { "residents": 9, "budget": -8, "ducks": 20 } }
+  },
+  {
+    "id": "clive-letter",
+    "regular": "clive",
+    "text": "I’ve written you two hundred letters. You’ve answered one, and it was a leaflet.",
+    "title": "Two hundred letters",
+    "aside": "He’s read the leaflet very closely.",
+    "weight": 1,
+    "yes": { "label": "Answer them all", "moves": { "residents": 8, "budget": -8 } },
+    "no": { "label": "Send another leaflet", "moves": { "residents": -10, "budget": 21 } }
+  },
+  {
+    "id": "clive-wind",
+    "regular": "clive",
+    "text": "The wind chimes at number nine never stop. I’d like the wind moved.",
+    "title": "The wind",
+    "aside": "He’s suggested Little Dabbling.",
+    "weight": 1,
+    "yes": { "label": "Take the chimes", "moves": { "residents": -7, "budget": -10 } },
+    "no": { "label": "Move the wind", "moves": { "residents": 10, "budget": -6, "echo": 6 } }
+  },
+  {
+    "id": "clive-fence",
+    "regular": "clive",
+    "text": "I want a taller fence. My neighbours can see me, and I can see them seeing me.",
+    "title": "A taller fence",
+    "aside": "They’ve been waving. It’s got to stop.",
+    "weight": 1,
+    "yes": { "label": "Eight foot of fence", "moves": { "residents": -9, "budget": 18, "echo": -7 } },
+    "no": { "label": "Wave back", "moves": { "residents": 9, "echo": -10, "ducks": 18 } }
+  },
+  {
+    "id": "clive-dog",
+    "regular": "clive",
+    "text": "The dog at number four barks when I crow. He started it. I’ve been crowing since before he was born.",
+    "title": "The dog at number four",
+    "aside": "They’re doing it in harmony now.",
+    "weight": 1,
+    "yes": { "label": "Fine the dog", "moves": { "residents": -6, "echo": -9 } },
+    "no": { "label": "Record the album", "moves": { "residents": 7, "echo": 18 } }
+  },
+  {
+    "id": "clive-hum",
+    "regular": "clive",
+    "text": "There’s a hum. Nobody else can hear it. I’ve turned off my fridge, my lights, and the street’s.",
+    "title": "The hum",
+    "aside": "It was his own opinion, idling.",
+    "weight": 1,
+    "yes": { "label": "Find the hum", "moves": { "residents": -6, "budget": -19, "echo": 8 } },
+    "no": { "label": "Turn the street on", "moves": { "residents": 7, "budget": -9, "echo": -16 } }
+  },
+  {
+    "id": "clive-party",
+    "regular": "clive",
+    "text": "There was a party on Saturday. I wasn’t invited. I heard every word, and nobody mentioned me.",
+    "title": "The party",
+    "aside": "He’d ironed a shirt.",
+    "weight": 1,
+    "yes": { "label": "Ban the party", "moves": { "echo": -5, "ducks": 8 } },
+    "no": { "label": "Invite Clive", "moves": { "residents": 9, "echo": -8, "ducks": -9 } }
+  },
+  {
+    "id": "clive-choir",
+    "regular": "clive",
+    "text": "I’ve started a silent choir. We meet on Mondays. It’s going well, as far as I know.",
+    "title": "The silent choir",
+    "aside": "They’ve been asked to tour.",
+    "weight": 1,
+    "yes": { "label": "Book the hall", "moves": { "residents": 7, "budget": -6, "echo": 14 } },
+    "no": { "label": "Can’t hear you", "moves": { "residents": -6, "budget": 15 } }
+  }
+]

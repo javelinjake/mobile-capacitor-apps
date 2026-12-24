@@ -1,0 +1,48 @@
+[
+  {
+    "id": "paper",
+    "regular": "rook",
+    "text": "We’ve run out of paper for the minutes. I’ll need your approval in writing.",
+    "title": "More paper",
+    "aside": "Approved on his left wing.",
+    "without": ["no-minutes"],
+    "weight": 2,
+    "yes": { "label": "Sign his wing", "moves": { "residents": 8, "budget": -8, "echo": -7, "ducks": 7 } },
+    "no": { "label": "Stop the minutes", "moves": { "residents": -8, "budget": 10, "echo": -18 }, "sets": "no-minutes", "followUp": { "motion": "minutes-ask", "inMonths": 1 } }
+  },
+  {
+    "id": "minutes-ask",
+    "regular": "rook",
+    "text": "It’s been a month without minutes. I’ve been remembering things. May I write again?",
+    "title": "Restarting the minutes",
+    "aside": "He’d kept a pen warm.",
+    "needs": ["no-minutes"],
+    "weight": 3,
+    "yes": { "label": "Write it down", "moves": { "residents": 10, "echo": 19, "ducks": -9 }, "clears": "no-minutes" },
+    "no": { "label": "Not yet", "moves": { "residents": -8, "echo": -10, "ducks": -9 }, "followUp": { "motion": "minutes-dream", "inMonths": 1 } }
+  },
+  {
+    "id": "minutes-dream",
+    "regular": "rook",
+    "text": "Last night I minuted my supper. It was carried. Please let me come back to work.",
+    "title": "Restarting the minutes, again",
+    "aside": "He showed us the supper.",
+    "needs": ["no-minutes"],
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Welcome back", "moves": { "residents": 8, "budget": 10, "echo": 6 }, "clears": "no-minutes" },
+    "no": { "label": "Enjoy your supper", "moves": { "residents": -10, "budget": 18, "echo": -19 }, "followUp": { "motion": "minutes-last", "inMonths": 1 } }
+  },
+  {
+    "id": "minutes-last",
+    "regular": "rook",
+    "text": "With no minutes, I can’t prove we’ve ever met. I’m not certain we have. Shall I start?",
+    "title": "Restarting the minutes, please",
+    "aside": "He’d stopped blinking.",
+    "needs": ["no-minutes"],
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Please start", "moves": { "residents": 10, "budget": -6, "echo": 10 }, "clears": "no-minutes" },
+    "no": { "label": "Start what?", "moves": { "residents": -10, "budget": -9, "echo": -7 }, "ends": "no-record" }
+  }
+]

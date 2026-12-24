@@ -1,0 +1,132 @@
+[
+  {
+    "id": "anand-phonebox",
+    "regular": "anand",
+    "text": "The county wants to remove our phone box. It doesn’t work. It’s never worked. That’s its history.",
+    "title": "The phone box",
+    "aside": "It rang during the vote. Nobody moved.",
+    "weight": 1,
+    "yes": { "label": "Save the phone box", "moves": { "residents": 6, "budget": -7, "echo": -6 } },
+    "no": { "label": "Let it go", "moves": { "residents": -14, "budget": 13 } }
+  },
+  {
+    "id": "anand-meadow",
+    "regular": "anand",
+    "text": "In 1974 the green was a meadow. If we all stopped mowing, it’d be 1974 by August.",
+    "title": "Not mowing the green",
+    "aside": "Two people have already been lost in it.",
+    "weight": 1,
+    "yes": { "label": "Let it grow", "moves": { "residents": -6, "budget": 21, "ducks": 19 }, "sets": "long-grass" },
+    "no": { "label": "Mow it properly", "moves": { "residents": 6, "budget": -8, "ducks": -8 }, "sets": "short-grass" }
+  },
+  {
+    "id": "anand-photo",
+    "regular": "anand",
+    "text": "I’ve found a photo of the village from 1974. There’s a man in it nobody knows. He’s looking at you.",
+    "title": "The man in the photograph",
+    "aside": "He’s in the 1975 one as well.",
+    "weight": 1,
+    "yes": { "label": "Hang it up", "moves": { "residents": -7, "ducks": -18 } },
+    "no": { "label": "Put it back", "moves": { "residents": 6, "ducks": 10 } }
+  },
+  {
+    "id": "anand-plaque",
+    "regular": "anand",
+    "text": "A king once nearly stopped here. I’d like a plaque that says “He carried on”.",
+    "title": "A royal plaque",
+    "aside": "He’d have liked it, we think.",
+    "weight": 1,
+    "yes": { "label": "Mark the spot", "moves": { "residents": 7, "budget": -10, "echo": 9 } },
+    "no": { "label": "Which king?", "moves": { "residents": -8, "budget": 20, "echo": -19 } }
+  },
+  {
+    "id": "anand-dialect",
+    "regular": "anand",
+    "text": "We’ve lost forty local words. I’ve brought them all back. Would you mind being called a “nubbin”?",
+    "title": "Forty old words",
+    "aside": "It means “chair”. It also means “nubbin”.",
+    "weight": 1,
+    "yes": { "label": "Call me a nubbin", "moves": { "residents": 7, "echo": 7 } },
+    "no": { "label": "I would mind", "moves": { "residents": -8, "echo": -20 } }
+  },
+  {
+    "id": "anand-well",
+    "regular": "anand",
+    "text": "The old well’s still there under the car park. I’ve heard it. It sounds disappointed.",
+    "title": "The old well",
+    "aside": "Nigel would like it noted that it’s level.",
+    "weight": 1,
+    "yes": { "label": "Dig it up", "moves": { "budget": -10, "echo": 9 } },
+    "no": { "label": "Whisper sorry", "moves": { "residents": 16, "echo": -10 } }
+  },
+  {
+    "id": "anand-bypass",
+    "regular": "anand",
+    "text": "There were plans for a bypass in 1974. I hid them. I still think it was the right thing to do.",
+    "title": "The lost bypass",
+    "aside": "They were in his hat.",
+    "weight": 1,
+    "yes": { "label": "Keep them hidden", "moves": { "residents": 9, "budget": -8, "echo": -18 } },
+    "no": { "label": "Build the bypass", "moves": { "budget": 18, "echo": 6 } }
+  },
+  {
+    "id": "anand-museum",
+    "regular": "anand",
+    "text": "I’ve opened a museum in my spare room. It’s mostly the spare room, as it was.",
+    "title": "The spare room museum",
+    "aside": "Closed on days with visitors.",
+    "weight": 1,
+    "yes": { "label": "Fund the spare room", "moves": { "residents": 7, "budget": -10, "echo": -21 } },
+    "no": { "label": "Ask for a ticket", "moves": { "residents": -6, "budget": 21, "echo": 10 } }
+  },
+  {
+    "id": "anand-old-money",
+    "regular": "anand",
+    "text": "I think we should go back to shillings. I never left. It’s made shopping very difficult.",
+    "title": "Shillings",
+    "aside": "Sandra asked how shiny.",
+    "weight": 1,
+    "yes": { "label": "Bring them back", "moves": { "residents": -16, "echo": 18 } },
+    "no": { "label": "Lend him a tenner", "moves": { "residents": 13, "echo": 8 } }
+  },
+  {
+    "id": "anand-tree",
+    "regular": "anand",
+    "text": "The oak on the green is six hundred years old. I’d like us all to be quieter around it.",
+    "title": "The old oak",
+    "aside": "Clive left the room, which helped.",
+    "weight": 1,
+    "yes": { "label": "Whisper by the oak", "moves": { "residents": -6, "echo": -9 } },
+    "no": { "label": "Throw it a party", "moves": { "residents": 7, "echo": 16 } }
+  },
+  {
+    "id": "anand-moon",
+    "regular": "anand",
+    "text": "We’ve got the only village hall from before the moon landing with the original curtains.",
+    "title": "The hall curtains",
+    "aside": "They came down during the discussion.",
+    "weight": 1,
+    "yes": { "label": "List the curtains", "moves": { "residents": -7, "budget": -15 } },
+    "no": { "label": "Buy a blind", "moves": { "residents": 8, "budget": -8 } }
+  },
+  {
+    "id": "anand-ghost",
+    "regular": "anand",
+    "text": "The manor’s ghost has moved into the library. It’s been putting the books back in the wrong decade.",
+    "title": "The library ghost",
+    "aside": "It’s renewed the same book since 1802.",
+    "weight": 1,
+    "yes": { "label": "Give it a card", "moves": { "residents": 8, "ducks": -13 } },
+    "no": { "label": "Read it the rules", "moves": { "residents": -10, "echo": -9, "ducks": -9 } }
+  },
+  {
+    "id": "anand-war",
+    "regular": "anand",
+    "text": "The last battle of Dabbling was in 1311. Both sides went to the wrong field. I’d like to act it out.",
+    "title": "The battle of 1311",
+    "aside": "Both sides went to the wrong field.",
+    "weight": 1,
+    "yes": { "label": "Bring a helmet", "moves": { "residents": 10, "echo": 8 } },
+    "no": { "label": "We’ve moved on", "moves": { "residents": -6, "budget": 9, "echo": -17 } }
+  }
+]

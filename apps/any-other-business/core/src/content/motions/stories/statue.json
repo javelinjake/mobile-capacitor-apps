@@ -1,0 +1,46 @@
+[
+  {
+    "id": "statue",
+    "regular": "featherstone",
+    "text": "The village needs a statue. I’ve a subject in mind, and he’s free all week.",
+    "title": "A statue",
+    "aside": "He held the pose until we voted.",
+    "without": ["statue"],
+    "weight": 2,
+    "yes": { "label": "Carve him", "moves": { "residents": -10, "echo": 8 }, "sets": "statue", "followUp": { "motion": "statue-tail", "inMonths": 1 } },
+    "no": { "label": "Carve a duck", "moves": { "residents": -5, "ducks": 13 } }
+  },
+  {
+    "id": "statue-tail",
+    "regular": "featherstone",
+    "text": "My statue’s tail is shut. I’m never shut. It’ll need to be forty feet wide.",
+    "title": "The statue’s tail",
+    "aside": "He demonstrated. Two lamps were lost.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Open the tail", "moves": { "residents": -19, "echo": 17 }, "followUp": { "motion": "statue-seat", "inMonths": 1 } },
+    "no": { "label": "Imagine it open", "moves": { "residents": 8, "budget": 7, "echo": -10 }, "followUp": { "motion": "statue-seat", "inMonths": 1 } }
+  },
+  {
+    "id": "statue-seat",
+    "regular": "nigel",
+    "text": "I’ve been sitting on the statue’s head. I’m told that’s rude. It’s the only level thing here.",
+    "title": "Sitting on the statue",
+    "aside": "He’s measured it. It is level.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Sit where you like", "moves": { "residents": 8, "budget": -8, "ducks": -16 }, "followUp": { "motion": "statue-look", "inMonths": 2 } },
+    "no": { "label": "Get off his head", "moves": { "residents": -8, "budget": 15, "ducks": -11 }, "followUp": { "motion": "statue-look", "inMonths": 2 } }
+  },
+  {
+    "id": "statue-look",
+    "regular": "clive",
+    "text": "The statue looks straight into my bathroom. It isn’t the looking. It’s the expression.",
+    "title": "The statue’s expression",
+    "aside": "It was described as “knowing”.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Turn it round", "moves": { "residents": 8, "budget": -7, "echo": -7 } },
+    "no": { "label": "Buy a blind, Clive", "moves": { "residents": -10, "budget": 6 } }
+  }
+]

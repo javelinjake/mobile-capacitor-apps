@@ -1,0 +1,45 @@
+[
+  {
+    "id": "duck-votes",
+    "regular": "gerald",
+    "text": "Ducks get one vote between them. We’d like one each.",
+    "title": "Votes for ducks",
+    "aside": "The one vote was cast in favour.",
+    "weight": 2,
+    "yes": { "label": "One each", "moves": { "residents": -12, "echo": 8, "ducks": 19 }, "sets": "ducks-vote", "followUp": { "motion": "duck-count", "inMonths": 1 } },
+    "no": { "label": "One is plenty", "moves": { "residents": 9, "budget": 16, "echo": -8, "ducks": -19 }, "sets": "one-duck-vote" }
+  },
+  {
+    "id": "duck-count",
+    "regular": "rook",
+    "text": "Forty ducks voted. I’ve counted ninety votes. Several were for bread, which wasn’t standing.",
+    "title": "Counting the ducks",
+    "aside": "Bread came second.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Count them all", "moves": { "residents": -9, "ducks": 14 }, "followUp": { "motion": "duck-booth", "inMonths": 1 } },
+    "no": { "label": "Bread isn’t standing", "moves": { "residents": 9, "budget": -20, "ducks": -20 }, "followUp": { "motion": "duck-booth", "inMonths": 1 } }
+  },
+  {
+    "id": "duck-booth",
+    "regular": "gerald",
+    "text": "The slot in the ballot box is too high for us. We’d like it moved. Into the pond.",
+    "title": "Moving the ballot box",
+    "aside": "It floats, for now.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Sink the box", "moves": { "residents": -8, "budget": -9, "ducks": 9 }, "followUp": { "motion": "duck-recess", "inMonths": 2 } },
+    "no": { "label": "Fetch a step", "moves": { "residents": 10, "budget": -9, "ducks": -16 }, "followUp": { "motion": "duck-recess", "inMonths": 2 } }
+  },
+  {
+    "id": "duck-recess",
+    "regular": "gerald",
+    "text": "No ducks can vote in winter. We fly south. Well, we talk about it. Move all votes to spring.",
+    "title": "Voting in spring",
+    "aside": "They got as far as the car park.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Wait for spring", "moves": { "residents": -8, "budget": 19, "ducks": 21 } },
+    "no": { "label": "Pack a bag, Gerald", "moves": { "residents": 8, "ducks": -15 } }
+  }
+]

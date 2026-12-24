@@ -1,0 +1,46 @@
+[
+  {
+    "id": "calendar",
+    "regular": "dot",
+    "text": "The WI needs the council chamber for its calendar. Bring your own scone.",
+    "title": "The WI calendar",
+    "aside": "The scones were a decoy.",
+    "without": ["mr-june"],
+    "weight": 1,
+    "yes": { "label": "I’ll be Mr June", "moves": { "residents": 16, "budget": 16, "echo": 16 }, "sets": "mr-june", "followUp": { "motion": "reprint", "inMonths": 1 } },
+    "no": { "label": "Is there another way?", "moves": { "residents": -16, "echo": 5 } }
+  },
+  {
+    "id": "reprint",
+    "regular": "dot",
+    "text": "We’ve sold out, dear. The printers would like a bigger June. I’ve said yes for you.",
+    "title": "A second printing",
+    "aside": "June is now a double page.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Print more", "moves": { "residents": 7, "budget": 9 }, "followUp": { "motion": "signing", "inMonths": 1 } },
+    "no": { "label": "Once was enough", "moves": { "residents": -14, "budget": -10 } }
+  },
+  {
+    "id": "signing",
+    "regular": "dot",
+    "text": "There’s a queue outside for you, dear. Two coaches. Put the scarf on and mind the step.",
+    "title": "A signing",
+    "aside": "Several people cried.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Fetch the scarf", "moves": { "residents": 6, "echo": 20, "ducks": 7 }, "followUp": { "motion": "june-tv", "inMonths": 2 } },
+    "no": { "label": "Hide in the hall", "moves": { "residents": -7, "ducks": 21 } }
+  },
+  {
+    "id": "june-tv",
+    "regular": "quentin",
+    "text": "Breakfast television wants Mr June, live, at seven. Do you have a quote? Do you have a robe?",
+    "title": "Mr June, live",
+    "aside": "He has a robe.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "I have a robe", "moves": { "residents": 6, "budget": 5 }, "ends": "mr-june" },
+    "no": { "label": "I have a meeting", "moves": { "residents": -6, "budget": 18, "echo": -14 } }
+  }
+]

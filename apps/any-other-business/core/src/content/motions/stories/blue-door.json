@@ -1,0 +1,47 @@
+[
+  {
+    "id": "blue-door",
+    "regular": "pike",
+    "text": "Someone has painted their front door blue. The approved blue is a different blue. Make them repaint.",
+    "title": "The wrong blue",
+    "aside": "He’d brought both blues.",
+    "without": ["blue-door"],
+    "weight": 2,
+    "yes": { "label": "Rules are rules", "moves": { "residents": -16, "budget": 9, "echo": 7 } },
+    "no": { "label": "It’s just blue", "moves": { "residents": -5, "budget": 9, "echo": -9 }, "sets": "blue-door", "followUp": { "motion": "blue-street", "inMonths": 1 } }
+  },
+  {
+    "id": "blue-street",
+    "regular": "pike",
+    "text": "The whole street’s painted its doors blue. One of them hasn’t even got a house.",
+    "title": "A blue street",
+    "aside": "He read out the numbers.",
+    "needs": ["blue-door"],
+    "without": ["blue-street"],
+    "weight": 2,
+    "yes": { "label": "Send ninety letters", "moves": { "residents": -6, "echo": 8, "ducks": -19 } },
+    "no": { "label": "It’s rather nice", "moves": { "residents": 9, "echo": -9, "ducks": -9 }, "sets": "blue-street", "followUp": { "motion": "blue-party", "inMonths": 2 } }
+  },
+  {
+    "id": "blue-party",
+    "regular": "brenda",
+    "text": "The blue doors have started having meetings. They’ve got badges. Guess what colour.",
+    "title": "Badges",
+    "aside": "Blue. They were blue.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Ban the badges", "moves": { "residents": -16, "echo": 10 } },
+    "no": { "label": "Ask for a badge", "moves": { "residents": 7, "echo": 7 }, "sets": "blue-party", "followUp": { "motion": "blue-vote", "inMonths": 2 } }
+  },
+  {
+    "id": "blue-vote",
+    "regular": "quentin",
+    "text": "The blue party’s got nine candidates for nine seats. They’d like to borrow the ballot box.",
+    "title": "Lending the ballot box",
+    "aside": "They’d brought paint.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Lend them the box", "moves": { "residents": 6, "echo": 13 }, "ends": "blue-party" },
+    "no": { "label": "It’s being painted", "moves": { "residents": -8, "echo": 6 } }
+  }
+]

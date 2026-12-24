@@ -1,0 +1,46 @@
+[
+  {
+    "id": "boundary",
+    "regular": "brenda",
+    "text": "Little Dabbling has moved its sign two feet into us. I’ve been standing in the gap since Tuesday.",
+    "title": "The sign for Little Dabbling",
+    "aside": "She’s asked for a stool.",
+    "without": ["treaty"],
+    "weight": 2,
+    "yes": { "label": "Push it back", "moves": { "residents": 7, "budget": -14, "echo": 6 }, "followUp": { "motion": "hedge", "inMonths": 1 } },
+    "no": { "label": "Let them have it", "moves": { "residents": -19, "budget": 9, "echo": -10 }, "followUp": { "motion": "hedge", "inMonths": 1 } }
+  },
+  {
+    "id": "hedge",
+    "regular": "pike",
+    "text": "Little Dabbling has planted a hedge on our side. Worse, it’s a better hedge than ours.",
+    "title": "A foreign hedge",
+    "aside": "He couldn’t stop touching it.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Cut it down", "moves": { "residents": 6, "budget": -9 }, "followUp": { "motion": "peace-talks", "inMonths": 1 } },
+    "no": { "label": "Water it", "moves": { "residents": -6, "budget": -17, "ducks": 6 }, "followUp": { "motion": "peace-talks", "inMonths": 1 } }
+  },
+  {
+    "id": "peace-talks",
+    "regular": "maureen",
+    "text": "Little Dabbling wants peace talks in my hall. They’d like biscuits. They said “the good ones”.",
+    "title": "Biscuits for the talks",
+    "aside": "Both sides counted them.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "The good ones", "moves": { "residents": 9, "budget": -10, "echo": -8 }, "followUp": { "motion": "treaty", "inMonths": 1 } },
+    "no": { "label": "Plain, on a plate", "moves": { "residents": -7, "budget": 20 }, "followUp": { "motion": "treaty", "inMonths": 1 } }
+  },
+  {
+    "id": "treaty",
+    "regular": "rook",
+    "text": "The treaty’s ready. We get the hedge. They get Clive on alternate weekends.",
+    "title": "The Treaty of the Hedge",
+    "aside": "Clive was not present.",
+    "waits": true,
+    "weight": 1,
+    "yes": { "label": "Sign it", "moves": { "budget": 10, "echo": -16 }, "sets": "treaty" },
+    "no": { "label": "We’re keeping Clive", "moves": { "residents": -7, "echo": 10 } }
+  }
+]
