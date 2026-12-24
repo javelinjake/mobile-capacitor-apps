@@ -117,6 +117,52 @@ describe('revenueCat webhook', () => {
   })
 })
 
+describe('restoring a purchase as somebody else', () => {
+  const forever = { type: 'NON_RENEWING_PURCHASE', product_id: 'club_pass_for_good', expiration_at_ms: null }
+  const transfer = (id: string, from: string, to: Session) => ({ id, type: 'TRANSFER', store: 'APP_STORE', transferred_from: [from], transferred_to: [String(to.user!.id)] })
+  const holds = async (user: Session) => (await entitlementsOf(user)).docs.filter(doc => doc.active).map(doc => doc.entitlement)
+
+  it('moves what was bought to the user who restored it, once', async () => {
+    const [old, fresh] = [await guest(), await guest()]
+    await webhook(purchase(old, 'evt-forever', { ...forever, transaction_id: 'tx-forever' }))
+    expect(await holds(old)).toEqual(['club_pass'])
+
+    expect((await webhook(transfer('evt-transfer', String(old.user!.id), fresh))).json).toMatchObject({ ok: true, result: 'transferred' })
+    expect((await webhook(transfer('evt-transfer', String(old.user!.id), fresh))).json).toMatchObject({ duplicate: true })
+
+    expect(await holds(fresh)).toEqual(['club_pass'])
+    expect(await holds(old)).toEqual([])
+  })
+
+  it('brings it back after the account that paid was deleted', async () => {
+    const [old, fresh] = [await guest(), await guest()]
+    const oldId = String(old.user!.id)
+    await webhook(purchase(old, 'evt-then-gone', { ...forever, transaction_id: 'tx-then-gone' }))
+    await old.delete('/api/account')
+
+    await webhook(transfer('evt-back', oldId, fresh))
+    expect(await holds(fresh)).toEqual(['club_pass'])
+
+    // And again from there, to a third phone.
+    const third = await guest()
+    const freshId = String(fresh.user!.id)
+    await fresh.delete('/api/account')
+    await webhook(transfer('evt-back-again', freshId, third))
+    expect(await holds(third)).toEqual(['club_pass'])
+  })
+
+  it('leaves coins where they were spent, and does nothing for a user it does not know', async () => {
+    const [old, fresh] = [await guest(), await guest()]
+    await webhook(purchase(old, 'evt-coins', { type: 'NON_RENEWING_PURCHASE', product_id: 'coins', entitlement_ids: null, transaction_id: 'tx-coins' }))
+    await webhook(transfer('evt-coins-transfer', String(old.user!.id), fresh))
+    const carried = await payload.count({ collection: 'purchase-events', where: { eventId: { like: 'carry:' }, transactionId: { equals: 'tx-coins' } }, overrideAccess: true })
+    expect(carried.totalDocs).toBe(0)
+
+    expect((await webhook({ ...transfer('evt-nobody', String(old.user!.id), fresh), transferred_to: ['$RCAnonymousID:x', '99999999'] })).json).toMatchObject({ ok: true, result: 'ignored' })
+    expect((await webhook({ id: 'evt-empty', type: 'TRANSFER', transferred_from: [], transferred_to: [] })).status).toBe(400)
+  })
+})
+
 describe('entitlement visibility', () => {
   it('lets a user read their own entitlements and nobody else\'s', async () => {
     const mine = await alice.get('/api/entitlements?depth=0')

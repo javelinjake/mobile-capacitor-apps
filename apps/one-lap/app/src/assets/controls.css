@@ -1,0 +1,85 @@
+/*
+ * The three buttons, the switch and the either-or. daisyUI writes its rules in `utilities`, which beats `components` whatever the selector, so these go
+ * in a layer inside it (docs/mobile-ux.md, "What stands out").
+ */
+@layer utilities.one-lap {
+  /* The one main button on a screen: Drive, Again, Got it. */
+  .btn.btn-go {
+    width: 100%;
+    height: auto;
+    min-height: 3.875rem;
+    padding: 0.25rem 1rem;
+    border-width: 0;
+    box-shadow: none;
+    font-family: var(--font-race);
+    font-size: 1.875rem;
+    font-weight: 800;
+    line-height: 1;
+  }
+
+  /* The ones beside or under it: an outline in the colour of the words. */
+  .btn.btn-side {
+    flex: 1 1 0;
+    height: auto;
+    min-height: 3.375rem;
+    padding: 0.25rem 0.5rem;
+    border: 3px solid currentColor;
+    background-color: transparent;
+    box-shadow: none;
+    color: inherit;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  /* Words you can press. */
+  .btn.btn-words {
+    height: auto;
+    min-height: 3rem;
+    padding: 0 0.5rem;
+    border-width: 0;
+    background-color: transparent;
+    box-shadow: none;
+    color: inherit;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .btn:is(.btn-go, .btn-side, .btn-words):disabled {
+    opacity: 0.55;
+  }
+
+  /* On is green, and off is the colour of the page. */
+  .toggle {
+    --size: 2rem;
+    --radius-selector: 2rem;
+    border-width: 0;
+    padding: 4px;
+    background-color: var(--color-off);
+    box-shadow: none;
+    color: var(--color-paper);
+  }
+
+  .toggle:checked {
+    background-color: var(--color-up);
+  }
+
+  /* The shared rows, at the size of everything else here. */
+  .settings-list {
+    --text-base: 1.1875rem;
+    --text-sm: 1rem;
+  }
+}
+
+/* Not in a layer, because the shared control is painted with plain utilities. */
+[role="radiogroup"] {
+  background-color: var(--color-line);
+}
+
+[role="radiogroup"] > [aria-checked="true"] {
+  background-color: var(--color-you);
+  color: var(--color-tarmac);
+  font-weight: 700;
+}

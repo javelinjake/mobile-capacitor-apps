@@ -1,7 +1,10 @@
 import type { Endpoint, Payload, PayloadRequest, TypedUser } from 'payload'
-import type { EntitlementRow, PurchaseRecord } from '../purchases/ledger'
+import type { PurchaseRecord } from '../purchases/ledger'
+import type { TransferEvent } from '../purchases/transfer'
 import { isPayloadId, toPayloadId } from '../loose'
-import { decidePurchase, entitlementAfter, isRefund, sameTransaction, transactionKey, transactionState } from '../purchases/ledger'
+import { upsertEntitlement } from '../purchases/entitlements'
+import { decidePurchase, isRefund, sameTransaction, transactionKey, transactionState } from '../purchases/ledger'
+import { parseTransfer, transferPurchases } from '../purchases/transfer'
 import { bearerValue, secretMatches } from '../secret'
 import { lockName, withTransaction } from '../transactions'
 
@@ -67,8 +70,9 @@ const REVOKING = new Set(['EXPIRATION'])
 
 export { isRefund }
 
-function parseEvent(body: unknown): RevenueCatEvent | undefined {
-  const event = (body as { event?: unknown } | null)?.event as Partial<RevenueCatEvent> | undefined
+const eventIn = (body: unknown) => (body as { event?: unknown } | null)?.event as Partial<RevenueCatEvent> | undefined
+
+function parseEvent(event: Partial<RevenueCatEvent> | undefined): RevenueCatEvent | undefined {
   if (!event || typeof event.id !== 'string' || typeof event.type !== 'string' || typeof event.app_user_id !== 'string')
     return undefined
   return event as RevenueCatEvent
@@ -114,7 +118,9 @@ export function createRevenueCatEndpoint(options: PurchaseOptions): Endpoint {
       if (!secretMatches(bearerValue(req.headers.get('authorization')), options.secret))
         return Response.json({ errors: [{ message: 'Unauthorized.' }] }, { status: 401 })
 
-      const event = parseEvent(await req.json!().catch(() => undefined))
+      const body = eventIn(await req.json!().catch(() => undefined))
+      const transfer = body && parseTransfer(body)
+      const event = transfer ?? parseEvent(body)
       if (!event)
         return Response.json({ errors: [{ message: 'Unrecognised event.' }] }, { status: 400 })
 
@@ -122,7 +128,7 @@ export function createRevenueCatEndpoint(options: PurchaseOptions): Endpoint {
       if (await seenEvent(payload, event.id))
         return Response.json({ ok: true, duplicate: true })
 
-      const outcome = await withTransaction(req, () => applyEvent(payload, req, event, options))
+      const outcome = await withTransaction(req, () => transfer ? applyTransfer(payload, req, transfer, options) : applyEvent(payload, req, event as RevenueCatEvent, options))
       return Response.json(outcome === 'duplicate' ? { ok: true, duplicate: true } : { ok: true, result: outcome })
     },
   }
@@ -190,21 +196,36 @@ async function applyEvent(payload: Payload, req: PayloadRequest, event: RevenueC
   return result
 }
 
-async function upsertEntitlement(payload: Payload, req: PayloadRequest, owner: string | number, entitlement: string, event: RevenueCatEvent, active: boolean) {
-  const existing = (await payload.find({
-    collection: 'entitlements',
-    where: { and: [{ owner: { equals: owner } }, { entitlement: { equals: entitlement } }] },
-    limit: 1,
-    depth: 0,
+/** Restoring as somebody else. Nothing new was paid, so the app's own grants (`onEvent`) are not run. */
+async function applyTransfer(payload: Payload, req: PayloadRequest, event: TransferEvent, options: PurchaseOptions): Promise<string> {
+  await lockName(req, `purchase-event:${event.id}`)
+  if (await seenEvent(payload, event.id, req))
+    return 'duplicate'
+
+  let result = 'ignored'
+  let owner = event.transferred_to[0]!
+  if (event.environment === 'SANDBOX' && options.sandbox === 'refuse') {
+    result = 'sandbox-refused'
+  }
+  else {
+    for (const id of [...new Set([...event.transferred_from, ...event.transferred_to])].sort())
+      await lockName(req, `purchase-user:${id}`)
+    for (const id of event.transferred_to) {
+      const user = await findUser(payload, req, id)
+      if (!user)
+        continue
+      owner = id
+      for (const from of event.transferred_from.filter(other => other !== id))
+        await transferPurchases(payload, req, { appUserId: from, userId: (await findUser(payload, req, from))?.id }, user.id)
+      result = 'transferred'
+      break
+    }
+  }
+  await payload.create({
+    collection: 'purchase-events',
     overrideAccess: true,
     req,
-  })).docs[0]
-  const next = entitlementAfter(existing as unknown as EntitlementRow | undefined, event, active)
-  if (!next)
-    return
-  const data = { owner, entitlement, ...next, productId: event.product_id ?? null, store: event.store ?? null, lastEventId: event.id }
-  if (existing)
-    await payload.update({ collection: 'entitlements', id: existing.id, data: data as never, overrideAccess: true, req })
-  else
-    await payload.create({ collection: 'entitlements', data: data as never, overrideAccess: true, req })
+    data: { eventId: event.id, type: event.type, appUserId: owner, environment: event.environment ?? null, result, payload: event as Record<string, unknown> },
+  })
+  return result
 }
