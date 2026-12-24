@@ -73,5 +73,5 @@ test('somebody speaks, one at a time', async ({ page }) => {
   await expect(line).toBeVisible({ timeout: 8_000 })
   // 3. One of the lines for outside the door, and only one
   expect(await line.count()).toBe(1)
-  expect(LINES[0]).toContain(await line.innerText())
+  expect(LINES[0]).toContain(await line.textContent())
 })

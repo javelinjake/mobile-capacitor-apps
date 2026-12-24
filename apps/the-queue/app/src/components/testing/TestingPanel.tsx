@@ -59,6 +59,7 @@ export default function TestingPanel() {
             toQueue()
           }}
         />
+        <SettingsRow label="Pay for the rest" onClick={() => game.setPaid()} />
         <SettingsRow label="Hand the purchase back" onClick={() => game.replace(save => ({ ...save, paid: false, offered: false }))} />
         <SettingsRow
           label="Start from the very beginning"

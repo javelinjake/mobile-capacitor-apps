@@ -1,0 +1,60 @@
+import { placeAt, RUMOUR, rumourHere, RUMOURS, worth, writeTimes } from '@ld/the-queue-core'
+import { useEffect } from 'react'
+import { Navigate } from 'react-router'
+import { Screen, ScreenBody } from '@/components/Screen'
+import { game, useQueue } from '@/lib/game/game'
+import { HOME } from '@/lib/places'
+import { useGoBack } from '@/lib/use-go-back'
+import { Photo } from './Photo'
+
+/** The one big choice, in the evening paper. It says exactly what they'll lose. The queue waits while it's being read. */
+export function RumourScreen() {
+  const goBack = useGoBack()
+  const id = useQueue(rumourHere)
+  const place = useQueue(queue => queue.place)
+  const times = useQueue(queue => writeTimes(worth(queue)))
+  useEffect(() => game.cover(), [])
+
+  // It has been spread, or the queue has moved on without it.
+  if (!id)
+    return <Navigate to={HOME} replace />
+
+  const { headline, story } = RUMOURS[id]
+  const backTo = placeAt(place).peopleInWords.replace(' people', '')
+  const isWorthWaitingFor = times !== writeTimes(RUMOUR.most)
+  return (
+    <Screen isDark onBack={goBack}>
+      <ScreenBody className="justify-between gap-6 text-white short:justify-start">
+        <article className="lands flex -rotate-[1.5deg] flex-col bg-white p-5 pt-4.5 text-ink" style={{ marginTop: 'calc(var(--safe-top) + clamp(1rem, 7dvh, 3.75rem))' }}>
+          <header className="flex items-baseline justify-between border-b-[5px] border-ink pb-2">
+            <p className="text-2xl font-black leading-none">The Evening Wait</p>
+            <p className="font-bold">20p</p>
+          </header>
+          <h1 className="py-3 text-[2.8125rem] font-black leading-[.95] short:text-4xl tracking-[-0.04em]">{headline}</h1>
+          <div className="short:hidden"><Photo /></div>
+          <p className="pt-3 text-lg font-medium leading-[1.4]">{story}</p>
+        </article>
+        <div>
+          <h2 className="text-3xl font-black leading-[1.1] text-queue">A new rumour</h2>
+          <p className="pt-2 text-[1.1875rem] font-medium leading-[1.4]">
+            {`The queue drops back to ${backTo}. After that, people arrive ${times} times faster, for good.`}
+            {isWorthWaitingFor ? ' Wait, and it’ll be worth more.' : null}
+          </p>
+        </div>
+      </ScreenBody>
+      <div className="flex shrink-0 flex-col gap-2.5 px-5 pb-3.5">
+        <button
+          type="button"
+          className="btn btn-accent btn-main"
+          onClick={() => {
+            game.spread()
+            goBack()
+          }}
+        >
+          Spread it
+        </button>
+        <button type="button" className="btn bg-dusk text-white" onClick={goBack}>Not yet</button>
+      </div>
+    </Screen>
+  )
+}

@@ -1,2 +1,5 @@
-/** The status bar's colours, as the phone wants them: hex strings, not tokens. */
-export const STATUS_BAR = { queue: '#FFC72C', dark: '#141414' }
+/** The status bar on a yellow page and on a dark one. `light` is the colour of its words. Phones want hex, not tokens. */
+export const STATUS_BAR = {
+  yellow: { light: false, backgroundColor: '#FFC72C' },
+  dark: { light: true, backgroundColor: '#141414' },
+}

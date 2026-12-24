@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 import { MobileShell } from '@ld/mobile-ui'
+import { setStatusBarAppearance } from '@ld/native'
 import { useBackButton } from '@ld/native/react'
+import { useEffect } from 'react'
+import { STATUS_BAR } from '@/config/theme.config'
 import { BackIcon } from './icons'
 
 /** A round white button with a picture on it: Settings, Back, Close. */
@@ -16,20 +19,21 @@ function closeTopDialog(): boolean {
 }
 
 /**
- * A whole screen, no wider than a phone. Android's Back button closes an open dialog first, then does the same as the one
+ * A whole screen, no wider than a phone, on yellow or on ink. Android's Back button closes an open dialog first, then does the same as the one
  * at the top. With nowhere to go back to, the app goes to the background.
  */
-export function Screen({ children, onBack, background = 'bg-queue', insetBottom = true }: { children: ReactNode, onBack?: () => void, background?: string, insetBottom?: boolean }) {
+export function Screen({ children, onBack, isDark = false }: { children: ReactNode, onBack?: () => void, isDark?: boolean }) {
   function goBack() {
     if (closeTopDialog())
       return true
     onBack?.()
     return onBack !== undefined
   }
+  useEffect(() => void setStatusBarAppearance(isDark ? STATUS_BAR.dark : STATUS_BAR.yellow), [isDark])
   useBackButton({ onBack: () => void goBack(), onExit: goBack })
 
   return (
-    <MobileShell background={background} insetBottom={insetBottom}>
+    <MobileShell background={isDark ? 'bg-ink' : 'bg-queue'}>
       <div className="relative mx-auto flex min-h-0 w-full max-w-[30rem] flex-1 flex-col">{children}</div>
     </MobileShell>
   )

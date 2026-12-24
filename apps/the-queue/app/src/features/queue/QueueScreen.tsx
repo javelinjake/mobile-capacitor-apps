@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router'
 import { SettingsIcon } from '@/components/icons'
 import { RoundButton, Screen } from '@/components/Screen'
-import { game, useQueue } from '@/lib/game/game'
+import { game, useGame, useQueue } from '@/lib/game/game'
 import { SETTINGS } from '@/lib/places'
+import { AwayPanel } from './AwayPanel'
 import { MainButton } from './MainButton'
 import { NumbersCard } from './NumbersCard'
 import { PlaceBar } from './PlaceBar'
@@ -26,10 +27,34 @@ function useJustArrived(place: number): boolean {
   return settled !== place
 }
 
+/** Outside the door, the big button is in the middle, with a line about what to do. */
+function OutsideControls() {
+  const hint = useQueue(queue => HINTS[queue.bought.length] ?? '')
+  return (
+    <>
+      <MainButton className="min-h-19" />
+      <p className="flex min-h-12 items-center justify-center py-2 text-center text-base font-semibold leading-[1.35]">{hint}</p>
+      <Upgrades />
+    </>
+  )
+}
+
+/** Everywhere else, it's at the bottom, under a thumb. */
+function Controls() {
+  return (
+    <>
+      <PlaceBar />
+      <Upgrades />
+      <MainButton className="mt-3 min-h-14.5 text-xl" />
+    </>
+  )
+}
+
+/** The queue, and what to do about it. */
 export function QueueScreen() {
   const navigate = useNavigate()
   const place = useQueue(queue => queue.place)
-  const hint = useQueue(queue => HINTS[queue.bought.length] ?? '')
+  const away = useGame(view => view.save.away)
   const justArrived = useJustArrived(place)
   const isOutside = place === 0
 
@@ -43,27 +68,11 @@ export function QueueScreen() {
           <RoundButton label="Settings" onPress={() => void navigate(SETTINGS)}><SettingsIcon /></RoundButton>
         </header>
         {/* The picture is as tall as there's room for, and lined up with the bottom. The rest of it goes behind the numbers. */}
-        <main className={`relative min-h-44 flex-1 ${isOutside ? '' : '-mb-3'}`}>
+        <main className={`relative min-h-44 flex-1 ${isOutside || away ? '' : '-mb-3'}`}>
           <Scene />
         </main>
-        <div className={`z-10 flex shrink-0 flex-col bg-queue px-3.5 ${justArrived ? 'pointer-events-none' : ''} ${isOutside ? 'pb-[max(1rem,8dvh)]' : 'gap-3 pb-6 pt-1.5'}`}>
-          {isOutside
-            ? (
-                <>
-                  <MainButton className="min-h-19" />
-                  <p className="flex min-h-12 items-center justify-center py-2 text-center text-base font-semibold leading-[1.35]">{hint}</p>
-                  <Upgrades />
-                </>
-              )
-            : (
-                <>
-                  <div>
-                    <PlaceBar />
-                    <Upgrades />
-                  </div>
-                  <MainButton className="min-h-14.5 text-xl" />
-                </>
-              )}
+        <div className={`z-10 flex shrink-0 flex-col bg-queue px-3.5 ${justArrived ? 'pointer-events-none' : ''} ${away ? 'pb-[max(1rem,6.6dvh)]' : isOutside ? 'pb-[max(1rem,8dvh)]' : 'pb-6 pt-1.5'}`}>
+          {away ? <AwayPanel away={away} /> : isOutside ? <OutsideControls /> : <Controls />}
         </div>
       </div>
     </Screen>
