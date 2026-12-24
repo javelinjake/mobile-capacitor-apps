@@ -12,6 +12,7 @@ export {
   type OutboxSnapshot,
   runOrQueue,
 } from './outbox'
+export { createSaveKeeper, type SaveKeeper, type SaveKeeperOptions, type SaveKeeperStatus, type SaveView } from './save-keeper'
 export { OUTBOX_STORAGE_VERSION, QUERY_CACHE_STORAGE_VERSION, type ScopedStore, scopeStorageKey } from './scope'
 export {
   checksum,

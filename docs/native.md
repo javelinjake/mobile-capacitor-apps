@@ -42,7 +42,7 @@ No permission prompt or store privacy answer until the app calls them.
 | `@ld/native` | `requestStoreReview` (the OS decides if it shows), `checkStoreUpdate` / `installStoreUpdate`, `setAppBadge`, `keepScreenAwake`, `finishInBackground` |
 | `@ld/native/react` | network, app state, back button, deep links, keyboard, `useKeepAwake` |
 | `@ld/native/notifications` | local notifications through a tested policy (quiet hours, daily cap, enabled types) |
-| `@ld/native/social`, `/purchases`, `/orientation` | Apple and Google sign-in, RevenueCat, orientation lock |
+| `@ld/native/social`, `/purchases`, `/one-off-purchase`, `/orientation` | Apple and Google sign-in, RevenueCat, one thing bought once with no server, orientation lock |
 
 ### Opt-in: turn on a capability first
 
