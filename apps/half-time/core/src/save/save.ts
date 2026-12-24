@@ -63,6 +63,8 @@ export interface Save {
   dailies: Record<string, Result>
   /** A daily grid put down half way through. It is the only kind that is kept, because it is the only go there is. */
   underWay?: { date: string, evening: Evening }
+  /** What the share picture of the newest daily grid needs. Older ones keep only their result. */
+  latest?: { date: string, hertz: number[], townsLost: number[] }
   /** The purchase has been offered after Cup final. It only happens once. */
   offered: boolean
   settings: Settings
@@ -129,6 +131,7 @@ const saveSchema = z.object({
   })),
   dailies: z.record(z.string(), resultSchema),
   underWay: z.object({ date: z.string(), evening: eveningSchema }).optional(),
+  latest: z.object({ date: z.string(), hertz: amounts, townsLost: amounts }).optional(),
   offered: z.boolean(),
   settings: z.object({
     colourSafe: z.boolean(),

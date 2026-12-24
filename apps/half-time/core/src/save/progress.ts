@@ -63,12 +63,18 @@ export function dailyPutDown(save: Save, date: string, evening: Evening): Save {
 }
 
 /** There is one go at each daily grid, so a second result for the same date is ignored. */
-export function dailyFinished(save: Save, date: string, report: Report): Save {
+export function dailyFinished(save: Save, date: string, report: Report, evening: Evening): Save {
   const { underWay, ...rest } = save
   const kept = underWay && underWay.date !== date ? { underWay } : {}
   if (save.dailies[date])
     return { ...rest, ...kept }
-  return { ...rest, ...kept, dailies: { ...save.dailies, [date]: resultOf(report) } }
+  const isNewest = !save.latest || date > save.latest.date
+  return {
+    ...rest,
+    ...kept,
+    dailies: { ...save.dailies, [date]: resultOf(report) },
+    ...(isNewest ? { latest: { date, hertz: evening.diary.hertz, townsLost: evening.diary.townsLost } } : {}),
+  }
 }
 
 /** Today's grid is free. One that was missed needs the purchase. Nobody can play tomorrow's. */

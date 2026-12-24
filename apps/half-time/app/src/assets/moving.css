@@ -1,0 +1,47 @@
+/*
+ * Everything on the map and the dial that moves. All of it stops for "Less movement", which puts `reduce-effects` on the
+ * page (as does the phone's own reduced motion setting), and holds still while the day is paused.
+ */
+@keyframes flow {
+  to { stroke-dashoffset: -48; }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes steam {
+  0%, 100% { opacity: 0.35; }
+  50% { opacity: 1; }
+}
+
+@keyframes alarm {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+/* How fast these two go is set from the grid (use-speed.ts): lines by demand, the turbine by the wind. */
+.flowing { animation: flow 2.4s linear infinite; }
+.turning {
+  transform-box: view-box;
+  animation: spin 3s linear infinite;
+}
+.steaming { animation: steam 900ms ease-in-out infinite; }
+.pulsing { animation: alarm 700ms ease-in-out infinite; }
+
+.held-still :is(.flowing, .turning, .steaming, .pulsing) { animation-play-state: paused; }
+
+/* The grid moves ten times a second. This fills in between, so the needle and the line glide. */
+.gliding { transition: transform 100ms linear; }
+
+/* A town goes dark in 120 ms and comes back over 600. */
+.town-light { transition: opacity 600ms ease-in; }
+.town-light[data-dark] { transition: opacity 120ms linear; }
+
+.reduce-effects :is(.flowing, .turning, .steaming, .pulsing) { animation: none; }
+.reduce-effects .gliding { transition: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .flowing, .turning, .steaming, .pulsing { animation: none; }
+  .gliding { transition: none; }
+}

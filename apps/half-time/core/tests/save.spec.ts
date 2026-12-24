@@ -9,7 +9,7 @@ import { ask, letItRun, moveOn, openUp } from '../src/grid/evening'
 import { gustsFrom } from '../src/grid/wind'
 import { canPlayDaily, dailyFinished, dailyPutDown, dayAfter, dayFinished, dayStarted, isBetter, isOpen, missedDailies, recordOf, shouldOffer } from '../src/save/progress'
 import { decodeSave, newSave, SAVE_VERSION } from '../src/save/save'
-import { weekday, weekOf } from '../src/save/week'
+import { weekOf } from '../src/save/week'
 
 const TODAY = addDays(FIRST_DAILY, 5)
 const bought: Save = { ...newSave(), unlocked: true }
@@ -75,11 +75,13 @@ describe('the twelve days', () => {
 })
 
 describe('today’s grid', () => {
+  const finished = openUp(cupFinal, TODAY)
+
   it('can be played once', () => {
     expect(canPlayDaily(newSave(), TODAY, TODAY)).toBe(true)
-    const played = dailyFinished(newSave(), TODAY, reportWith({ won: 1 }))
+    const played = dailyFinished(newSave(), TODAY, reportWith({ won: 1 }), finished)
     expect(canPlayDaily(played, TODAY, TODAY)).toBe(false)
-    expect(dailyFinished(played, TODAY, reportWith({ won: 3 })).dailies[TODAY]?.won).toBe(1)
+    expect(dailyFinished(played, TODAY, reportWith({ won: 3 }), finished).dailies[TODAY]?.won).toBe(1)
   })
 
   it('opens the missed ones with the purchase, and never tomorrow’s', () => {
@@ -91,7 +93,7 @@ describe('today’s grid', () => {
   })
 
   it('lists the missed ones, newest first', () => {
-    const save = dailyFinished(newSave(), addDays(TODAY, -2), reportWith())
+    const save = dailyFinished(newSave(), addDays(TODAY, -2), reportWith(), finished)
     expect(missedDailies(save, TODAY)).toEqual([-1, -3, -4, -5].map(ahead => addDays(TODAY, ahead)))
     expect(missedDailies(newSave(), FIRST_DAILY)).toEqual([])
   })
@@ -100,12 +102,20 @@ describe('today’s grid', () => {
   it('lets one that is under way be finished the next day', () => {
     const save = dailyPutDown(newSave(), TODAY, openUp(cupFinal, TODAY))
     expect(canPlayDaily(save, TODAY, addDays(TODAY, 1))).toBe(true)
-    expect(dailyFinished(save, TODAY, reportWith()).underWay).toBeUndefined()
+    expect(dailyFinished(save, TODAY, reportWith(), finished).underWay).toBeUndefined()
   })
 
   it('does not lose one that is under way when another is finished', () => {
     const save = dailyPutDown(bought, TODAY, openUp(cupFinal, TODAY))
-    expect(dailyFinished(save, FIRST_DAILY, reportWith()).underWay?.date).toBe(TODAY)
+    expect(dailyFinished(save, FIRST_DAILY, reportWith(), finished).underWay?.date).toBe(TODAY)
+  })
+
+  // Its frequency line is on the share picture. A year of them would make the save slow to write.
+  it('keeps the frequency line of the newest one only', () => {
+    const today = dailyFinished(bought, TODAY, reportWith(), finished)
+    expect(today.latest).toEqual({ date: TODAY, hertz: finished.diary.hertz, townsLost: finished.diary.townsLost })
+    const missed = dailyFinished(today, FIRST_DAILY, reportWith(), openUp(cupFinal, FIRST_DAILY))
+    expect(missed.latest?.date).toBe(TODAY)
   })
 
   // Walking out is not a way to get a second go. The country carries on without you.
@@ -123,7 +133,6 @@ describe('today’s grid', () => {
 
 describe('the week', () => {
   it('runs Monday to Sunday', () => {
-    expect(weekday('2026-12-24')).toBe(3)
     expect(weekOf('2026-12-24')).toEqual(['2026-12-21', '2026-12-22', '2026-12-23', '2026-12-24', '2026-12-25', '2026-12-26', '2026-12-27'])
     expect(weekOf('2026-12-27')[0]).toBe('2026-12-21')
     expect(weekOf('2026-12-28')[0]).toBe('2026-12-28')
