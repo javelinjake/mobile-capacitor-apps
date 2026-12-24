@@ -57,7 +57,7 @@ Each of these needs a permission string, an entitlement or a config file. Turn i
 | `audio` | `@ld/native/audio` | `@capacitor-community/native-audio` | Sound effects without the WebView's delay. |
 | `filePicker` | `@ld/native/file-picker` | `@capawesome/capacitor-file-picker` | Documents. Photos use `pickPhoto`. |
 | `ota` | `@ld/native/updates` | `@capgo/capacitor-updater` | Live updates of the web bundle; see [OTA](ota.md). |
-| `ads` | `@ld/native/ads` | `@capacitor-community/admob` | Rewarded ads the person chooses to watch. Needs `admob` app ids (Google's test ids until set) and a server-side verification callback; see [Native release](native-release.md). |
+| `ads` | `@ld/native/ads` | `@capacitor-community/admob` | Rewarded ads the person chooses to watch (`showRewardedAd`), and a full-screen ad between things (`loadInterstitialAd`). Needs `admob` app ids (Google's test ids until set), and a server-side verification callback where a reward is worth cheating for; see [Native release](native-release.md). |
 
 Load an opt-in entry lazily (`await import('@ld/native/push')`) from code that only runs when the capability is on. The template's `src/lib/push/` does this, so an app without push never bundles Firebase.
 
