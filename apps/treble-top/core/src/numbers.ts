@@ -40,11 +40,24 @@ export const SIGHT = {
   startLeftHanded: { x: 47, y: -65 },
   /** How far it moves for each millimetre the finger does. */
   gain: 0.8,
-  /** Quicker than this is a flick, not a slide, so the sight stays where it is. */
+  /**
+   * The sight is locked until a finger is clearly sliding, which is this far from where it rested. Going up it could be a
+   * flick, which starts slowly too, so then it also has to be going no quicker than this, this long after it first moved.
+   */
+  slideFrom: 8,
+  slideAfterMs: 110,
+  slideUpSpeed: 0.35,
+  /** What it missed while waiting is made up over about this long, rather than in a jump. */
+  catchUpMs: 60,
+  /** Quicker than this is a flick, not a slide. Measured over a few points, as one alone can be a jump. */
   slideSpeed: 0.55,
+  speedOverMs: 20,
+  /** A finger is resting while it goes no further than this. Rest this long after a slide and the sight locks again. */
+  restWithin: 3,
+  restMs: 260,
   furthest: 165,
-  /** A flick drags the sight, so the throw uses where it was this long before the finger lifted. */
-  lookBackMs: 130,
+  /** A flick straight out of a slide has already dragged the sight, so it goes back to where it was this long before. */
+  lookBackMs: 110,
   /** Points of the finger’s path kept. */
   keep: 60,
   /** Arrow keys. */

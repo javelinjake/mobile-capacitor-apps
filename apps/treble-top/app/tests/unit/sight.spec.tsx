@@ -53,6 +53,21 @@ describe('one finger, two moves', () => {
     expect(thrown.speed).toBeCloseTo(THROW.goodSpeed)
   })
 
+  it('holds the sight still through a slow flick, and for the next dart', () => {
+    const pad = screen.getByTestId('pad')
+    const { x, y } = SIGHT.start
+    for (const start of [1000, 3000, 5000]) {
+      finger('pointerDown', pad, 195, 500, start)
+      for (let ms = 10; ms <= 220; ms += 10) {
+        finger('pointerMove', pad, 195, 500 - 150 * (ms / 220) ** 2, start + ms)
+        expect(screen.getByRole('status').textContent).toBe(`${x},${y}`)
+      }
+      finger('pointerUp', pad, 195, 350, start + 225)
+      expect(screen.getByRole('status').textContent).toBe(`${x},${y}`)
+    }
+    expect(onFlick.mock.calls.map(([aim]) => aim)).toEqual([SIGHT.start, SIGHT.start, SIGHT.start])
+  })
+
   it('reads the same flick as no harder on a tablet', () => {
     padWidth = 780
     flick(screen.getByTestId('pad'), 2)
