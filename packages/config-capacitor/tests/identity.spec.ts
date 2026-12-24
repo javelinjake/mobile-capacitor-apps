@@ -38,7 +38,7 @@ describe('resolveIdentity', () => {
 
   it('turns every capability off unless the app turns it on', () => {
     const { capabilities } = resolveIdentity({ ...meta, capabilities: { push: true } })
-    expect(capabilities).toEqual({ push: true, location: false, biometrics: false, barcode: false, audio: false, filePicker: false, ota: false, ads: false })
+    expect(capabilities).toEqual({ push: true, location: false, biometrics: false, barcode: false, audio: false, filePicker: false, ota: false, ads: false, speech: false })
   })
 
   it('uses the app\'s AdMob ids, or Google\'s test ids until they are set', () => {

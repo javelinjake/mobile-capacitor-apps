@@ -1,0 +1,152 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/ui/display.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled, never loaded from a CDN. One file holds every weight. SIL Open Font License. */
+@import "@fontsource-variable/lexend/wght.css";
+@import "./buttons.css";
+@import "./moving.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+
+/* A small phone, such as an iPhone SE, where a day has to be drawn a little tighter to fit. */
+@custom-variant short (@media (max-height: 43.75rem) and (max-width: 56.24rem));
+/* An iPad on its side: the map on the left, the controls on the right. */
+@custom-variant wide (@media (min-width: 56.25rem) and (min-aspect-ratio: 1/1));
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+ * Island: a mint sea, white land, navy lines. The page is mint (`bg-mint`) and cards are white. Filament yellow is the
+ * one main button on a screen. Night is every line, every word and the panel under the map.
+ *
+ * Contrast: night on mint, on white and on filament, muted on white, and white on night all pass 4.5:1.
+ */
+@plugin "daisyui/theme" {
+  name: "island";
+  default: true;
+  prefersdark: true;
+  color-scheme: light;
+  --color-base-100: #FFFFFF;
+  --color-base-200: #C9F0DE;
+  --color-base-300: #D8E1F5;
+  --color-base-content: #14295A;
+  --color-primary: #14295A;
+  --color-primary-content: #FFFFFF;
+  --color-secondary: #FFD23F;
+  --color-secondary-content: #14295A;
+  --color-accent: #FFD23F;
+  --color-accent-content: #14295A;
+  --color-neutral: #14295A;
+  --color-neutral-content: #FFFFFF;
+  --color-info: #E3F3FF;
+  --color-info-content: #14295A;
+  --color-success: #C9F0DE;
+  --color-success-content: #14295A;
+  --color-warning: #FFD23F;
+  --color-warning-content: #14295A;
+  --color-error: #C9281D;
+  --color-error-content: #FFFFFF;
+  --radius-selector: 1rem;
+  --radius-field: 1.125rem;
+  --radius-box: 1.625rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* `static`: the share picture is drawn on a canvas, which reads these by name, so every one has to be in the page. */
+@theme static {
+  --font-sans: "Lexend Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-night: #14295A;
+  --color-mint: #C9F0DE;
+  --color-filament: #FFD23F;
+  --color-filament-edge: #FFF3C4;
+  --color-reservoir: #8FD6FF;
+  --color-flow: #49B3F5;
+  --color-muted: #3B4C78;
+
+  /* What says how it is going: the dial, the towns, the kettles and the charts. The colour-safe set below swaps these. */
+  --color-alarm: #FF4B3E;
+  --color-drifting: #FFD23F;
+  --color-filling: #F2A100;
+  --color-steady: #1FA56E;
+  --color-steady-ink: #06251A;
+  --color-steady-band: #9BDDBF;
+  --color-too-far: #C9281D;
+
+  /* Charts, sliders, and things that are switched off. */
+  --color-hill: #23397A;
+  --color-forecast: #9FB4EC;
+  --color-paper: #E9F1FB;
+  --color-track: #D8E1F5;
+  --color-bar: #D3DDEE;
+  --color-tank: #E3F3FF;
+  --color-unlit: #B9CBE0;
+  --color-unlit-night: #5B73AE;
+  --color-unplayed: #9FB4CF;
+  --color-locked: #BDEBD6;
+  --color-locked-edge: #7FB8A1;
+  --color-pudding: #6E3B2B;
+}
+
+/* The usual colours again, for the choice in Settings to show inside a page that is already colour-safe. */
+[data-colours="classic"] {
+  --color-alarm: #FF4B3E;
+  --color-drifting: #FFD23F;
+  --color-steady: #1FA56E;
+}
+
+/* Colour-safe: blue and orange in place of green and red, everywhere at once. */
+[data-colours="safe"] {
+  --color-alarm: #C44A00;
+  --color-drifting: #FFC266;
+  --color-filling: #FFC266;
+  --color-steady: #1D72C9;
+  --color-steady-ink: #FFFFFF;
+  --color-steady-band: #A9CDF2;
+  --color-too-far: #C44A00;
+}
+
+:root {
+  --ld-display-weight: 800;
+  --ld-label-font: var(--font-sans);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-mint);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    /* Figures never change width, so the clock does not jitter. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-night);
+    outline-offset: 2px;
+  }
+
+  /* On navy, a navy outline cannot be seen. */
+  :is(.bg-night, .bg-hill) :focus-visible {
+    outline-color: var(--color-filament);
+  }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-weight: 700;
+  color: var(--color-night);
+}

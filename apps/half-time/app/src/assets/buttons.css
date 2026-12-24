@@ -1,0 +1,25 @@
+/*
+ * In the utilities layer so they beat daisyUI's own button rules, which are in a layer inside it. `:where` keeps them
+ * weaker than a Tailwind class on the button itself.
+ */
+@layer utilities {
+  /* The second kind of button, navy, and the size of the smaller ones. */
+  :where(.btn) {
+    min-height: 3.375rem;
+    border-color: transparent;
+    border-radius: 1.125rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+  }
+  /* The one main button on a screen. */
+  :where(.btn-main) {
+    min-height: 3.875rem;
+    border-radius: 1.25rem;
+    font-size: 1.3125rem;
+    font-weight: 800;
+  }
+  :where(.btn-ghost) {
+    min-height: 3rem;
+    color: inherit;
+  }
+}
