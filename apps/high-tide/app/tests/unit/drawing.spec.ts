@@ -2,7 +2,7 @@ import type { Field } from '@/lib/drawing/contours'
 import { BEACHES, LONG, SHORE, WIDE } from '@ld/high-tide-core'
 import { describe, expect, it } from 'vitest'
 import { traceContours } from '@/lib/drawing/contours'
-import { fitBeach, liftFor, toBeach } from '@/lib/drawing/view'
+import { cropToCastle, fitBeach, liftFor, toBeach } from '@/lib/drawing/view'
 
 const field = (rows: number[][]): Field => ({ values: rows.flat(), columns: rows[0]!.length, rows: rows.length })
 
@@ -49,6 +49,13 @@ describe('fitting the beach to a screen', () => {
     expect(bottom).toBeCloseTo(room.height - room.panel)
     expect(view.left).toBeGreaterThanOrEqual(-0.01)
     expect(view.left + WIDE * view.scale).toBeLessThanOrEqual(room.width + 0.01)
+  })
+
+  it.each([[390, 320], [320, 153], [1024, 290]])('crops a picture %i by %i to the castle, with all of it above the panel', (width, height) => {
+    const view = cropToCastle({ width, height, castleBottom: furthest, covered: 28 })
+    expect(view.top + furthest * view.scale).toBeLessThan(height - 28)
+    expect(view.top + (furthest - 200) * view.scale).toBeGreaterThanOrEqual(0)
+    expect(view.left).toBeGreaterThanOrEqual(-0.01)
   })
 
   it('finds the same place under a finger that it was drawn at', () => {

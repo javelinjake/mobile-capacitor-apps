@@ -43,7 +43,7 @@ export function MoreScreen({ from }: { from: OfferedFrom }) {
   return (
     <Screen background="bg-cream text-ink" onBack={goBack}>
       <div className="relative -mb-7 h-[20.5rem] max-h-[38dvh] shrink-0 short:max-h-[27dvh]">
-        <BeachPicture beach={PICTURED} steps={MOMENT} className="absolute inset-0" />
+        <BeachPicture beach={PICTURED} steps={MOMENT} covered={28} className="absolute inset-0" />
         <div className="absolute left-3" style={{ top: 'calc(var(--safe-top) + 0.75rem)' }}><RoundButton label="Back" onPress={goBack}><BackIcon /></RoundButton></div>
       </div>
       <main className="relative flex min-h-0 flex-1 flex-col overflow-y-auto rounded-t-[1.75rem] bg-cream">

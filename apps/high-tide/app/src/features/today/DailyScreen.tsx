@@ -53,7 +53,7 @@ export function DailyScreen({ ground }: { ground: Extract<Ground, { kind: 'daily
   return (
     <Screen onBack={goBack}>
       <div className="relative -mb-7 h-[20.5rem] max-h-[38dvh] shrink-0 short:max-h-[27dvh]">
-        <BeachPicture beach={beach} scoops={shown.scoops} steps={shown.steps} className="absolute inset-0" />
+        <BeachPicture beach={beach} scoops={shown.scoops} steps={shown.steps} covered={28} className="absolute inset-0" />
         <div className="absolute left-3" style={{ top: 'calc(var(--safe-top) + 0.75rem)' }}><RoundButton label="Back" onPress={goBack}><BackIcon /></RoundButton></div>
       </div>
       <main className="relative flex min-h-0 flex-1 flex-col rounded-t-[1.75rem] bg-panel">

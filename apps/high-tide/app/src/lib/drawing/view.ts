@@ -36,6 +36,20 @@ export function fitBeach({ width, height, title, panel }: Room): View {
   return { scale, left: (width - WIDE * scale) / 2, top, width, height, hasCrests: title === 0 || top + HIGHEST_CREST * scale > title }
 }
 
+/** What a cropped picture shows, in units down the beach: the castle, and enough above it for the digging. */
+const CROPPED = 240
+const UNDER_CASTLE = 10
+
+/**
+ * A picture of the part of a beach that matters, as wide as the box if it can be: the sand down to the castle's bottom,
+ * which sits just above whatever covers the bottom of the picture.
+ */
+export function cropToCastle({ width, height, castleBottom, covered }: { width: number, height: number, castleBottom: number, covered: number }): View {
+  const seen = height - covered
+  const scale = Math.max(0.3, Math.min(width / WIDE, seen / CROPPED))
+  return { scale, left: (width - WIDE * scale) / 2, top: seen - (castleBottom + UNDER_CASTLE) * scale, width, height, hasCrests: true }
+}
+
 export const toBeach = ({ scale, left, top }: View, x: number, y: number): Place => ({ x: (x - left) / scale, y: (y - top) / scale })
 
 /** Squares to add at the edges so the canvas is covered. */

@@ -53,6 +53,7 @@ beach stops people, lower its last wave and solve it again: [how](../reference/m
 | Group opens at 15, 40 and 60 stars | The same, and a beach also opens the next when it is skipped | The spec has skipping, free after five tries |
 | Nothing shows where a river will come up | A little spring is there from the start | The forty paid beaches are not on the canvas. Without it the first go at one is a guess |
 | The sides of the beach on an iPad | The sea carries on past them, in a mirror. Nothing can be dug there | Every iPad plays the same beach as a phone |
+| The pictures on the daily and buying screens show the sea, with the castle behind the panel | The same width, moved down to the castle | Whether it is still standing is the thing to see there |
 | Settings on the canvas | The same, with Vibration, counts, restore and an About group | Every app here has them |
 | Safari, Chrome and Node agree to the last digit | Chrome and Node are tested. Safari is not | There is no Safari where this was built |
 
