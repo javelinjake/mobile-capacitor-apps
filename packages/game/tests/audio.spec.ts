@@ -2,7 +2,8 @@ import { describe, expect, it, vi } from 'vitest'
 import { createAudioManager } from '../src'
 
 function fakeContext() {
-  const sources: Array<{ buffer: unknown, loop: boolean, started: number, stopped: number }> = []
+  const sources: Array<{ buffer: unknown, loop: boolean, started: number, stopped: number, playbackRate: { value: number } }> = []
+  const panners: Array<{ pan: { value: number } }> = []
   const gains: Array<{ gain: { value: number } }> = []
   const context = {
     state: 'suspended',
@@ -13,8 +14,14 @@ function fakeContext() {
       gains.push(node)
       return node
     },
+    createStereoPanner: () => {
+      const node = { pan: { value: 0 }, connect: (target: unknown) => target }
+      panners.push(node)
+      return node
+    },
     createBufferSource: () => {
       const node = {
+        playbackRate: { value: 1 },
         buffer: null as unknown,
         loop: false,
         started: 0,
@@ -31,7 +38,7 @@ function fakeContext() {
       return node
     },
   }
-  return { context: context as unknown as AudioContext, sources, gains, resume: context.resume }
+  return { context: context as unknown as AudioContext, sources, gains, panners, resume: context.resume }
 }
 
 const sources = { sfx: { tap: '/tap.m4a', goal: '/goal.m4a' }, music: { menu: '/menu.m4a', match: '/match.m4a' } }
@@ -58,6 +65,17 @@ describe('audio manager', () => {
     await manager.playSfx('tap')
     expect(nodes.filter(node => node.started === 1)).toHaveLength(2)
     expect(loadBuffer).toHaveBeenCalledTimes(1)
+  })
+
+  it('plays an effect from one side, and at another pitch', async () => {
+    const { manager, sources: nodes, panners } = setup()
+    await manager.playSfx('tap', 0.5, { pan: -0.4, rate: 1.2 })
+    expect(panners.map(({ pan }) => pan.value)).toEqual([-0.4])
+    expect(nodes[0]!.playbackRate.value).toBe(1.2)
+    await manager.playSfx('tap', 1, { pan: 7 })
+    expect(panners.at(-1)!.pan.value).toBe(1)
+    await manager.playSfx('tap')
+    expect(panners).toHaveLength(2)
   })
 
   it('plays nothing while sound effects are off, and silences the channel', async () => {

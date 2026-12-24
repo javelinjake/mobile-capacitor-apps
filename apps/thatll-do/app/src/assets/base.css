@@ -1,0 +1,177 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/ui/display.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled, never loaded from a CDN. One file holds every weight. SIL Open Font License. */
+@import "@fontsource-variable/grandstander/wght.css";
+@import "./buttons.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+
+/* A small phone, such as an iPhone SE, where a screen has to be drawn a little tighter to fit. */
+@custom-variant short (@media (max-height: 43.75rem));
+/* And a thin one, such as the first iPhone SE. */
+@custom-variant thin (@media (max-width: 22.4rem));
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+ * Meadow: grass, white panels and one dark green for every word and every main button. Star yellow is for stars and for
+ * you: your row in a table, the field you are up to. It never carries a word on white.
+ *
+ * Contrast: ink on white, leaf, quiet, meadow, locked and star, white on ink, and late on white all pass 4.5:1.
+ */
+@plugin "daisyui/theme" {
+  name: "meadow";
+  default: true;
+  prefersdark: true;
+  color-scheme: light;
+  --color-base-100: #FFFFFF;
+  --color-base-200: #DDF3C9;
+  --color-base-300: #BFE3A6;
+  --color-base-content: #123A12;
+  --color-primary: #123A12;
+  --color-primary-content: #FFFFFF;
+  --color-secondary: #DDF3C9;
+  --color-secondary-content: #123A12;
+  --color-accent: #FFD23F;
+  --color-accent-content: #123A12;
+  --color-neutral: #123A12;
+  --color-neutral-content: #FFFFFF;
+  --color-info: #DDF3C9;
+  --color-info-content: #123A12;
+  --color-success: #2F7A2B;
+  --color-success-content: #FFFFFF;
+  --color-warning: #FFD23F;
+  --color-warning-content: #123A12;
+  --color-error: #B3230A;
+  --color-error-content: #FFFFFF;
+  --radius-selector: 2rem;
+  --radius-field: 2rem;
+  --radius-box: 1.875rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Grandstander Variable", ui-rounded, ui-sans-serif, system-ui, sans-serif;
+
+  --color-ink: #123A12;
+  /* The far field, which is also the page. */
+  --color-meadow: #7CC568;
+  --color-meadow-light: #8CD077;
+  --color-meadow-deep: #6DBB5C;
+  --color-grass: #5BAA4E;
+  --color-stripe: #66B658;
+  --color-leaf: #2F7A2B;
+  --color-quiet: #DDF3C9;
+  --color-star: #FFD23F;
+  --color-no-star: #BFE3A6;
+  --color-locked: #A9D792;
+  --color-off: #8FB383;
+  /* The clock, when there is not much of it left. */
+  --color-late: #B3230A;
+  --color-night: #2B4A5E;
+  --color-night-hill: #3A6478;
+  --color-moon: #FFF3C4;
+}
+
+:root {
+  --ld-display-weight: 800;
+  --ld-label-font: var(--font-sans);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-meadow);
+    font-family: var(--font-sans);
+    font-weight: 500;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  /* On the dark page, a dark outline cannot be seen. */
+  .bg-ink :focus-visible {
+    outline-color: var(--color-star);
+  }
+}
+
+/* The hand that shows how to run: it drags up, lets go, and starts again. */
+@keyframes show-drag {
+  0%, 12% { transform: translateY(0); }
+  55%, 80% { transform: translateY(-2.25rem); }
+  100% { transform: translateY(0); }
+}
+
+.showing-drag { animation: show-drag 1.8s ease-in-out infinite; }
+.reduce-effects .showing-drag { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .showing-drag { animation: none; }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-size: 1.5rem;
+  font-weight: 800;
+  color: var(--color-ink);
+}
+
+/* Three stars, one at a time, when a field has just been won. */
+@keyframes star-in {
+  from { transform: scale(0); }
+  70% { transform: scale(1.25); }
+  to { transform: scale(1); }
+}
+
+.stars-arriving .star-won {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: star-in 320ms ease-out both;
+}
+
+.reduce-effects .stars-arriving .star-won { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .stars-arriving .star-won { animation: none; }
+}
+
+/* Settings on one white page, not in boxes: rows as wide as the page, and the words a size up. */
+.settings-rows > li > label {
+  min-height: 4.375rem;
+  padding: 0.625rem 0;
+}
+
+.settings-rows > li > label > span > span {
+  color: inherit;
+  font-size: 1.0625rem;
+  line-height: 1.3;
+}
+
+.settings-rows > li > label > span > span:first-child {
+  font-size: 1.1875rem;
+  font-weight: 700;
+}
+
+/* The picked one is dark, as on the boards. */
+.steering [aria-checked="true"] {
+  background-color: var(--color-ink);
+  color: var(--color-base-100);
+}
+
+.steering button { font-size: 1.0625rem; font-weight: 600; }

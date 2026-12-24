@@ -43,6 +43,7 @@ No permission prompt or store privacy answer until the app calls them.
 | `@ld/native/react` | network, app state, back button, deep links, keyboard, `useKeepAwake` |
 | `@ld/native/notifications` | local notifications through a tested policy (quiet hours, daily cap, enabled types) |
 | `@ld/native/social`, `/purchases`, `/orientation` | Apple and Google sign-in, RevenueCat, orientation lock |
+| `@ld/native/shop` | A few things to buy, once each, in a game with no server for them: prices, buying, restoring, checking at launch, and a pretend shop for mock builds |
 
 ### Opt-in: turn on a capability first
 
@@ -57,7 +58,7 @@ Each of these needs a permission string, an entitlement or a config file. Turn i
 | `audio` | `@ld/native/audio` | `@capacitor-community/native-audio` | Sound effects without the WebView's delay. |
 | `filePicker` | `@ld/native/file-picker` | `@capawesome/capacitor-file-picker` | Documents. Photos use `pickPhoto`. |
 | `ota` | `@ld/native/updates` | `@capgo/capacitor-updater` | Live updates of the web bundle; see [OTA](ota.md). |
-| `ads` | `@ld/native/ads` | `@capacitor-community/admob` | Rewarded ads the person chooses to watch. Needs `admob` app ids (Google's test ids until set) and a server-side verification callback; see [Native release](native-release.md). |
+| `ads` | `@ld/native/ads` | `@capacitor-community/admob` | Rewarded ads the person chooses to watch (`showRewardedAd`), and a full-screen ad between things (`loadInterstitialAd`). Needs `admob` app ids (Google's test ids until set), and a server-side verification callback where a reward is worth cheating for; see [Native release](native-release.md). |
 
 Load an opt-in entry lazily (`await import('@ld/native/push')`) from code that only runs when the capability is on. The template's `src/lib/push/` does this, so an app without push never bundles Firebase.
 
