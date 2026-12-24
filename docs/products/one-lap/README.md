@@ -1,0 +1,31 @@
+# One Lap
+
+One new track a day, the same for everyone. Two thumbs, no brake, as many goes as you like, and only your best lap counts.
+Your mates’ ghosts are on the track with you, and the group’s table starts again every Monday.
+
+- Code: `apps/one-lap/` (`app`, `api`, `core`, `content`, `brand`)
+- What was built and what is still to do: [version one](archive/2026-12-24-version-one.md)
+- Putting it live, and making the next season: [going live](reference/GO-LIVE.md)
+- The supplied specification: [reference/SPEC.md](reference/SPEC.md)
+- The words for the stores: [reference/store-page.md](reference/store-page.md)
+- How to run, build and release: `apps/one-lap/app/README.md`, [native release](../../native-release.md)
+
+How the documents here work: [product documents](../README.md).
+
+<!-- docs:index -->
+
+## Reference
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [Going live, and the next season](reference/GO-LIVE.md) |  | What has to be set up before One Lap can go live, how to turn on messages, and how to make a season’s tracks. |
+| [One Lap: the supplied build spec](reference/SPEC.md) |  | The supplied build specification (24 December 2026), kept as written. |
+| [The store page](reference/store-page.md) |  | The words for the App Store and Google Play, the pictures to take, and what each store asks about privacy. |
+
+## Archive
+
+| Change | Status | Date | Summary |
+| --- | --- | --- | --- |
+| [Version one: a track a day, ghosts, groups and a winter season](archive/2026-12-24-version-one.md) | built | 2026-12-24 | The whole game in the spec: 90 named tracks, the car and its ghosts, laps the server drives again to check, groups by link, the day’s and the week’s tables, the share picture, eight car colours, the season purchase and the comfort settings. |
+
+<!-- /docs:index -->

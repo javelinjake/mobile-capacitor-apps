@@ -2,7 +2,7 @@
 
 A monorepo for designing, building and running mobile apps and games from one React and TypeScript codebase per product. Each product runs as an installable PWA and as an iOS and Android app through Capacitor, on a shared foundation: a design system built for phones, an offline write queue, a typed layer over native device APIs, a backend factory for Payload and Better Auth, and tooling that scaffolds, brands, checks and provisions each new app.
 
-Six products are built on it so far: a football club management game, a daily sports quiz with private leagues in football, rugby and motorsport editions, a realtime party game for a room full of phones, a 3D build-and-drive toy car game, an idle racing game, and an offline workout logger. They share the platform without depending on each other.
+Seven products are built on it so far: a football club management game, a daily sports quiz with private leagues in football, rugby and motorsport editions, a realtime party game for a room full of phones, a 3D build-and-drive toy car game, an idle racing game, a daily racing game with one new track a day, and an offline workout logger. They share the platform without depending on each other.
 
 I designed and built all of it: product and interaction design, the client apps, the backends, the realtime server, the shared packages and the tooling. How AI coding agents fit into that work is described [below](#working-with-ai-agents).
 
@@ -37,10 +37,11 @@ I designed and built all of it: product and interaction design, the client apps,
 | **Brick Car** ([`apps/brick-car`](apps/brick-car)) | Build a toy car from bricks, drive it through challenges in a kitchen and a garden, change it and drive again. Runs entirely on the device. | three.js rendering, Rapier physics with a ray-cast vehicle, a fixed-step loop, landscape lock, an app with no backend at all. |
 | **Gym** ([`apps/gym`](apps/gym)) | A workout logger for putting the phone down between sets: log a quick workout, follow your own programme with suggested weights, pick one of seven library programmes or answer a few questions to get one. Free weights, machines, holds, carries, cardio and supersets, with set and rest timers, warm-ups, plate guidance, a guide to every exercise, progress charts, records and backups, all on the device. | Durable data with no backend: every change is one IndexedDB transaction that fails visibly rather than silently, a filterable exercise list from the forms package, offline use from the first launch. |
 | **Skirting Board GP** ([`apps/skirting-board-gp`](apps/skirting-board-gp)) | A tapping game: toy cars race round the skirting boards of a house. Tap the race for coins, spend them on faster motors and more cars, then plan and win races through twelve rooms to the House cup, and go on tour round 36 more houses for about three years of play. The cars keep earning while you are away. No sign-in, adverts or purchases. | An idle-game clock that pays time away once and never twice, a save kept in two alternating checksummed slots, a three.js race drawn at a quality tier that steps down when the phone cannot keep up, sounds made from arithmetic rather than audio files, a game menu docked over the live game. |
+| **One Lap** ([`apps/one-lap`](apps/one-lap)) | One new track a day, the same for everyone, and two thumbs to drive it. Your best lap counts, your mates' ghosts are on the road with you, and a group's table starts again every Monday. A season pass opens the days you missed. | Laps nobody can fake: the phone sends only its steering, and the server drives the lap again with the same code to work out the time. Tracks made by code and checked by robot drivers, ghosts rebuilt from a mate's steering, an account with no sign-up, laps kept offline and sent later, a canvas drawn 60 or 120 times a second over a simulation that always runs at 120. |
 | **Template** ([`apps/template`](apps/template)) | The starting point every new app is copied from: auth, offline-first notes, settings. | The reference wiring for every shared package, and the integration tests that prove one user cannot reach another's data. |
 | **Playground** ([`apps/playground`](apps/playground)) | Every shared component with sample data, in five themes, with a reduced-motion switch. | The design system in isolation. |
 
-**Status.** All six products are in development and playtesting at version 0.1.0. Each builds for iOS and Android through Capacitor and has been built as an Android playtest build; Pixel Pitch has [recorded device playtests](docs/products/pixel-pitch/playtests). Four run on the web as public PWAs ([links above](#lewis-digital-mobile-platform)). The store release tooling is written, but no app has been published to the App Store or Google Play yet.
+**Status.** All seven products are in development at version 0.1.0, and all but One Lap in playtesting. Each has its iOS and Android projects through Capacitor, and all but One Lap have been built as an Android playtest build. Pixel Pitch has [recorded device playtests](docs/products/pixel-pitch/playtests). Four run on the web as public PWAs ([links above](#lewis-digital-mobile-platform)). The store release tooling is written, but no app has been published to the App Store or Google Play yet.
 
 ## Visual overview
 
@@ -185,6 +186,7 @@ flowchart TB
     MC["Muddle Club<br/>app · core · room · content · brand"]
     BC["Brick Car<br/>app · core"]
     SB["Skirting Board GP<br/>app · core · art · brand"]
+    OL["One Lap<br/>app · api · core · content · brand"]
     GY["Gym<br/>app · brand"]
     TP["Template<br/>app · api · brand"]
   end
@@ -374,13 +376,13 @@ No performance figures are claimed here; these are the mechanisms in the code.
 
 ## Testing and code quality
 
-**Test files:** 475 in total.
+**Test files:** 501 in total.
 
 | Kind | Files | Where |
 | --- | --- | --- |
-| Unit | 363 | Shared packages (107), game rules in each `core` (110 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club and Skirting Board GP), app logic, the room server, tooling (24) |
-| Integration | 68 | Each api against a real Postgres (Pixel Pitch 42, Undisclosed Fee 13 run against each of its three edition apis, Template 12) and the Muddle Club Worker (1) |
-| End-to-end | 44 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template |
+| Unit | 372 | Shared packages (107), game rules in each `core` (114 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club, Skirting Board GP and One Lap), app logic, the room server, tooling (24) |
+| Integration | 80 | Each api against a real Postgres (Pixel Pitch 42, Undisclosed Fee 13 run against each of its three edition apis, One Lap 12, Template 12) and the Muddle Club Worker (1) |
+| End-to-end | 49 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template and One Lap |
 
 **Architecture check.** [`architecture-check.sh`](tooling/architecture-check/architecture-check.sh) runs in every workspace. Its rules, by group:
 

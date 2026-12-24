@@ -1,0 +1,142 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled, never loaded from a CDN, and only the letters and weights used. SIL Open Font License. */
+@import "@fontsource/saira/latin-500.css";
+@import "@fontsource/saira/latin-600.css";
+@import "@fontsource/saira/latin-700.css";
+@import "@fontsource/saira-extra-condensed/latin-800.css";
+@import "./controls.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+@source "../../../../../packages/app-kit/src";
+
+/* A small phone, such as an iPhone SE, where a screen has to be drawn a little tighter to fit. */
+@custom-variant short (@media (max-height: 44rem));
+/* Shorter still: the picture and the button, and not much else. */
+@custom-variant tiny (@media (max-height: 37rem));
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+ * One look, day and night: navy pages, orange sand, white panels. Yellow is you, and the one main button on a screen.
+ *
+ * Contrast: white on navy, navy on yellow, navy on white, navy on sand, white on up (green) and white on down (red) all
+ * pass 4.5:1.
+ */
+@plugin "daisyui/theme" {
+  name: "tarmac";
+  default: true;
+  prefersdark: true;
+  color-scheme: dark;
+  --color-base-100: #14323C;
+  --color-base-200: #1F4653;
+  --color-base-300: #2C5563;
+  --color-base-content: #FFFFFF;
+  --color-primary: #FFD84A;
+  --color-primary-content: #14323C;
+  --color-secondary: #FF6A13;
+  --color-secondary-content: #14323C;
+  --color-accent: #FFD84A;
+  --color-accent-content: #14323C;
+  --color-neutral: #14323C;
+  --color-neutral-content: #FFD84A;
+  --color-info: #2C5563;
+  --color-info-content: #FFFFFF;
+  --color-success: #0B7A4B;
+  --color-success-content: #FFFFFF;
+  --color-warning: #FFD84A;
+  --color-warning-content: #14323C;
+  --color-error: #B51E13;
+  --color-error-content: #FFFFFF;
+  --radius-selector: 0.5rem;
+  --radius-field: 0.625rem;
+  --radius-box: 0.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 3px;
+  --depth: 0;
+  --noise: 0;
+}
+
+/* `static`: the track is drawn on a canvas, which reads these by name, so every one has to be in the page. */
+@theme static {
+  --font-sans: "Saira", ui-sans-serif, system-ui, sans-serif;
+  --font-race: "Saira Extra Condensed", "Arial Narrow", sans-serif;
+
+  --color-tarmac: #14323C;
+  --color-you: #FFD84A;
+  --color-paper: #FFFFFF;
+  --color-sand: #FF6A13;
+  --color-sand-stripe: #F55C00;
+  --color-sand-shadow: #C24300;
+  --color-skid: #0B2028;
+  --color-tyre: #000000;
+  --color-up: #0B7A4B;
+  --color-down: #B51E13;
+
+  /* The edge of the road. Settings swaps these for black and yellow. */
+  --color-kerb: #D4261A;
+  --color-kerb-gap: #FFFFFF;
+
+  /* On navy: a tile, a line, a switch that is off, and a track nobody has driven. */
+  --color-tile: #1F4653;
+  --color-line: #2C5563;
+  --color-off: #54808F;
+  --color-quiet: #7FA3AD;
+}
+
+[data-kerbs="clear"] {
+  --color-kerb: #000000;
+  --color-kerb-gap: #FFD84A;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-tarmac);
+    color: var(--color-paper);
+    font-family: var(--font-sans);
+    font-weight: 500;
+    /* Figures never change width, so the clock does not jitter. */
+    font-variant-numeric: tabular-nums;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-you);
+    outline-offset: 2px;
+  }
+
+  /* On white, yellow and sand, a yellow outline cannot be seen. */
+  :is(.bg-paper, .bg-you, .bg-sand) :focus-visible {
+    outline-color: var(--color-tarmac);
+  }
+
+  :is(.bg-paper, .bg-you, .bg-sand) :is(.bg-tarmac):focus-visible {
+    outline-offset: 3px;
+  }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-weight: 700;
+}
+
+/* The sand, wherever it is not being driven on. */
+.sand-stripes {
+  background-color: var(--color-sand);
+  background-image: repeating-linear-gradient(208.3deg, transparent 0 70px, var(--color-sand-stripe) 70px 141px);
+}
+
+/* Two kerbs seen from above, down the sides of whatever is between them. */
+.kerbs {
+  background-image: repeating-linear-gradient(180deg, var(--color-kerb) 0 22px, var(--color-kerb-gap) 22px 44px);
+}
