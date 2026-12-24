@@ -176,7 +176,7 @@ From the imports in each app's `src/` and each `app.meta.ts`. **Used** means an 
 
 **Available, not yet used by any app:** camera and photo picker, location, biometrics, barcode scanning, native audio, file picker, store review prompt, store update check, app badge, device summary.
 
-Muddle Club has no Capacitor native projects committed yet; it runs as a PWA. Brick Car, Gym and Skirting Board GP declare only the plugins they call (`minimalNative: true`). No app has been published to the App Store or Google Play; the [release workflow](../.github/workflows/release-native.yaml) is written but notes that it has not been run.
+Muddle Club has no Capacitor native projects committed yet; it runs as a PWA. Brick Car, Gym, One Lap and Skirting Board GP declare only the plugins they use (`minimalNative: true`). No app has been published to the App Store or Google Play; the [release workflow](../.github/workflows/release-native.yaml) is written but notes that it has not been run.
 
 ## From a tap to a device capability
 

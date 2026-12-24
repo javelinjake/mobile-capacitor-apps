@@ -23,6 +23,12 @@ export const appMeta = {
     staging: { apiUrl: '', androidSha256: [] },
     prod: { apiUrl: '', androidSha256: [] },
   },
+  /**
+   * It declares only the plugins it uses: no advertising id, camera or badge permissions for features it never has.
+   * `@capacitor/keyboard` is one of them though no code calls it: the shell's settings use it to shrink the screen
+   * while someone types.
+   */
+  minimalNative: true,
   themeColor: '#14323C',
   backgroundColor: '#FF6A13',
   /** Sign-in methods this app offers. Google needs Apple as well: the App Store requires it. */

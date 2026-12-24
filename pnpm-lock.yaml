@@ -796,9 +796,6 @@ importers:
       '@aparajita/capacitor-secure-storage':
         specifier: 'catalog:'
         version: 8.0.1
-      '@capacitor-community/in-app-review':
-        specifier: 'catalog:'
-        version: 8.0.0(@capacitor/core@8.7.1)
       '@capacitor-community/keep-awake':
         specifier: 'catalog:'
         version: 8.0.1(@capacitor/core@8.7.1)
@@ -808,18 +805,12 @@ importers:
       '@capacitor/browser':
         specifier: 'catalog:'
         version: 8.0.5(@capacitor/core@8.7.1)
-      '@capacitor/camera':
-        specifier: 'catalog:'
-        version: 8.2.4(@capacitor/core@8.7.1)
       '@capacitor/clipboard':
         specifier: 'catalog:'
         version: 8.0.1(@capacitor/core@8.7.1)
       '@capacitor/core':
         specifier: 'catalog:'
         version: 8.7.1
-      '@capacitor/device':
-        specifier: 'catalog:'
-        version: 8.0.3(@capacitor/core@8.7.1)
       '@capacitor/filesystem':
         specifier: 'catalog:'
         version: 8.1.5(@capacitor/core@8.7.1)
@@ -829,18 +820,12 @@ importers:
       '@capacitor/keyboard':
         specifier: 'catalog:'
         version: 8.0.5(@capacitor/core@8.7.1)
-      '@capacitor/local-notifications':
-        specifier: 'catalog:'
-        version: 8.3.1(@capacitor/core@8.7.1)
       '@capacitor/network':
         specifier: 'catalog:'
         version: 8.0.1(@capacitor/core@8.7.1)
       '@capacitor/preferences':
         specifier: 'catalog:'
         version: 8.0.1(@capacitor/core@8.7.1)
-      '@capacitor/screen-orientation':
-        specifier: 'catalog:'
-        version: 8.0.2(@capacitor/core@8.7.1)
       '@capacitor/share':
         specifier: 'catalog:'
         version: 8.0.2(@capacitor/core@8.7.1)
@@ -850,18 +835,9 @@ importers:
       '@capacitor/status-bar':
         specifier: 'catalog:'
         version: 8.0.3(@capacitor/core@8.7.1)
-      '@capawesome/capacitor-app-update':
-        specifier: 'catalog:'
-        version: 8.1.1(@capacitor/core@8.7.1)
       '@capawesome/capacitor-background-task':
         specifier: 'catalog:'
         version: 8.0.3(@capacitor/core@8.7.1)
-      '@capawesome/capacitor-badge':
-        specifier: 'catalog:'
-        version: 8.0.4(@capacitor/core@8.7.1)
-      '@capgo/capacitor-social-login':
-        specifier: 'catalog:'
-        version: 8.7.7(@capacitor/core@8.7.1)
       '@fontsource/saira':
         specifier: 'catalog:'
         version: 5.3.1
