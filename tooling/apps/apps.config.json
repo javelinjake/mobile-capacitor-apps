@@ -182,6 +182,25 @@
         "initialJsKb": 400
       },
       "deployable": true
+    },
+    {
+      "slug": "high-tide",
+      "packageName": "@ld/app-high-tide",
+      "path": "apps/high-tide/app",
+      "core": {
+        "packageName": "@ld/high-tide-core",
+        "path": "apps/high-tide/core"
+      },
+      "web": "pwa",
+      "lighthousePaths": [
+        "/",
+        "/beaches",
+        "/settings"
+      ],
+      "budget": {
+        "initialJsKb": 190
+      },
+      "deployable": false
     }
   ]
 }

@@ -1,0 +1,225 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/ui/display.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled, never loaded from a CDN. Both SIL Open Font License. */
+@import "@fontsource/titan-one/latin-400.css";
+@import "@fontsource-variable/quicksand/wght.css";
+@import "./beach-colours.css";
+@import "./buttons.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+
+/* A small phone, such as an iPhone SE, where the panel is drawn a little tighter so the beach keeps its room. */
+@custom-variant short (@media (max-height: 45rem));
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+ * Seaside: the beach fills the screen, and a deep blue panel at the bottom holds everything that can be pressed.
+ * Bucket yellow is the one main button. Ink is every word on something light, white every word on the panel.
+ *
+ * Contrast: white on the panel and on its raised parts, ink on sand, cream, white and yellow all pass 4.5:1. White on
+ * the sea passes 3:1, so it is only ever used large.
+ */
+@plugin "daisyui/theme" {
+  name: "seaside";
+  default: true;
+  prefersdark: true;
+  color-scheme: light;
+  --color-base-100: #FFFFFF;
+  --color-base-200: #FFF2D8;
+  --color-base-300: #E2B760;
+  --color-base-content: #0B3E52;
+  --color-primary: #0E5570;
+  --color-primary-content: #FFFFFF;
+  --color-secondary: #FFD23F;
+  --color-secondary-content: #0B3E52;
+  --color-accent: #FFD23F;
+  --color-accent-content: #0B3E52;
+  --color-neutral: #17667F;
+  --color-neutral-content: #FFFFFF;
+  --color-info: #B4E8EE;
+  --color-info-content: #0B3E52;
+  --color-success: #1FA588;
+  --color-success-content: #06251A;
+  --color-warning: #FFD23F;
+  --color-warning-content: #0B3E52;
+  --color-error: #B3261E;
+  --color-error-content: #FFFFFF;
+  --radius-selector: 1rem;
+  --radius-field: 1.25rem;
+  --radius-box: 1.75rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme static {
+  --font-sans: "Quicksand Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-big: "Titan One", "Quicksand Variable", ui-sans-serif, sans-serif;
+
+  --color-ink: #0B3E52;
+  --color-panel: #0E5570;
+  --color-panel-deep: #0A4055;
+  --color-panel-raised: #17667F;
+  --color-panel-line: #1E708A;
+  --color-go: #FFD23F;
+  --color-star-edge: #C98A2A;
+  --color-star-off: #3C7C93;
+  --color-scoop-used: #4C8CA3;
+  --color-cream: #FFF2D8;
+  --color-tile-shut: #EAC983;
+  --color-switch-on: #1FA588;
+}
+
+:root {
+  --ld-display-weight: 400;
+  --ld-display-font: var(--font-big);
+  --ld-label-font: var(--font-sans);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-sea-middle);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-big);
+    font-weight: 400;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  /* On the panel, an ink outline cannot be seen. */
+  .bg-panel :focus-visible {
+    outline-color: var(--color-go);
+  }
+}
+
+/* The shared switches, rows and pairs of options, on the panel's blue instead of on a pale page. */
+.on-panel,
+.tools {
+  --color-base-100: #FFFFFF;
+  --color-base-200: var(--color-panel);
+  --color-base-300: var(--color-panel-line);
+  --color-base-content: #FFFFFF;
+  color: #FFFFFF;
+}
+
+.tools {
+  --color-base-200: var(--color-panel-deep);
+  font-weight: 700;
+
+  [role="radio"] {
+    font-size: 1.125rem;
+  }
+
+  [aria-checked="true"] {
+    color: var(--color-ink);
+  }
+}
+
+.on-panel .toggle {
+  border-color: transparent;
+  background-color: var(--color-panel-deep);
+  color: #FFFFFF;
+
+  &:checked {
+    background-color: var(--color-switch-on);
+  }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-family: var(--font-big);
+  font-size: 2rem;
+  color: white;
+}
+
+/* Dry sand behind the list of beaches. */
+.specks {
+  background-image:
+    radial-gradient(circle at 22px 31px, var(--color-sand-speck) 1.5px, transparent 2px),
+    radial-gradient(circle at 131px 87px, var(--color-sand-speck) 1.5px, transparent 2px),
+    radial-gradient(circle at 78px 152px, var(--color-sand-speck) 1.5px, transparent 2px),
+    radial-gradient(circle at 167px 203px, var(--color-sand-speck) 1.5px, transparent 2px);
+  background-size: 190px 230px;
+}
+
+/* The beach slides up out of the way when the panel under it grows. */
+.lift {
+  transition: transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.star-pop {
+  animation: star-pop 420ms cubic-bezier(0.34, 1.56, 0.64, 1) backwards;
+}
+
+@keyframes star-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.2) rotate(-30deg);
+  }
+}
+
+.rise {
+  animation: rise 280ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(0.75rem);
+  }
+}
+
+/* The hand on the first beach, showing a drag. */
+.show-how {
+  animation: show-how 2.6s ease-in-out infinite;
+}
+
+@keyframes show-how {
+  0%,
+  15% {
+    transform: translateX(-50%);
+  }
+  60%,
+  85% {
+    transform: translateX(40%);
+  }
+  100% {
+    opacity: 0;
+    transform: translateX(40%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .lift {
+    transition: none;
+  }
+  .star-pop,
+  .rise,
+  .show-how {
+    animation: none;
+  }
+}

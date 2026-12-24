@@ -1,0 +1,71 @@
+/*
+ * What the beach is painted with. The canvas reads these by name (lib/drawing/palette.ts), so every one has to be in the
+ * page. Water, wet sand and channels differ in lightness as well as colour, so they still read in greyscale.
+ */
+@theme static {
+  --color-sand: #FFDF9B;
+  --color-sand-speck: #E9BE6C;
+  --color-sand-rise: #FFE9B8;
+  --color-sand-dip: #F2C97C;
+  --color-sand-hollow: #E7B862;
+  --color-sand-damp: #F3CF8C;
+  --color-sand-wet: #E2B760;
+  --color-wall: #F2C76C;
+  --color-wall-side: #C98A2A;
+  --color-wall-light: #FFE7B0;
+  --color-channel: #9A6618;
+  --color-channel-edge: #B9812A;
+  --color-channel-rim: #FFF0C9;
+  --color-sea-thin: #B4E8EE;
+  --color-sea-shallow: #4CC3D9;
+  --color-sea-middle: #1E9CBC;
+  --color-sea-deep: #1583A6;
+  --color-foam: #FFFFFF;
+  --color-castle: #EDBB5E;
+  --color-castle-side: #C98A2A;
+  --color-castle-shade: #B9812A;
+  --color-castle-yard: #DDA13E;
+  --color-castle-heap: #D9A447;
+  --color-castle-ground: #E2B25A;
+  --color-rock: #98928B;
+  --color-rock-side: #6E6A66;
+  --color-rock-light: #C4BEB6;
+  --color-pole: #7A4A16;
+  --color-flag: #E5383B;
+  --color-scoop-pile: #FFF6DC;
+  --color-scoop-dig: #9A6618;
+  --color-line: #0B3E52;
+}
+
+/* The same beach by moonlight, for Night tides. */
+[data-light="night"] {
+  --color-sand: #B7A78E;
+  --color-sand-speck: #998868;
+  --color-sand-rise: #C8BAA2;
+  --color-sand-dip: #A39277;
+  --color-sand-hollow: #8F7E63;
+  --color-sand-damp: #A59478;
+  --color-sand-wet: #84745A;
+  --color-wall: #CDB88F;
+  --color-wall-side: #75603C;
+  --color-wall-light: #E9DBBB;
+  --color-channel: #4A3A22;
+  --color-channel-edge: #67532F;
+  --color-channel-rim: #D8CBB2;
+  --color-sea-thin: #86B6CC;
+  --color-sea-shallow: #3F83A6;
+  --color-sea-middle: #1F587F;
+  --color-sea-deep: #143F63;
+  --color-foam: #EAF6FF;
+  --color-castle: #CDB283;
+  --color-castle-side: #8A6D40;
+  --color-castle-shade: #6E5633;
+  --color-castle-yard: #B4955F;
+  --color-castle-heap: #A98E62;
+  --color-castle-ground: #927D59;
+  --color-rock: #6F7480;
+  --color-rock-side: #474B57;
+  --color-rock-light: #A3AAB8;
+  --color-scoop-pile: #F1E7D0;
+  --color-scoop-dig: #4A3A22;
+}
