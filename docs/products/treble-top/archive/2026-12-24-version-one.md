@@ -130,6 +130,7 @@ a player can be on five.
 
 ## Not tested
 
-It has been played in Chromium only, at phone, small phone and iPad sizes. It has not run on a phone, in Safari, with a
-screen reader or with a real purchase. Nobody has listened to the sounds or felt the buzz, and a flick has only been
+It has been played in Chromium only, at phone, small phone and iPad sizes. An Android playtest build has been made, but
+it has not been opened on a phone, and the iOS project has not been compiled. Nor has it run in Safari, with a screen
+reader or with a real purchase. Nobody has listened to the sounds or felt the buzz, and a flick has only been
 thrown by a test, never by a thumb.
