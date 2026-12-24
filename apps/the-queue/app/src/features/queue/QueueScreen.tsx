@@ -43,7 +43,7 @@ export function QueueScreen() {
           <RoundButton label="Settings" onPress={() => void navigate(SETTINGS)}><SettingsIcon /></RoundButton>
         </header>
         {/* The picture is as tall as there's room for, and lined up with the bottom. The rest of it goes behind the numbers. */}
-        <main className="relative min-h-44 flex-1">
+        <main className={`relative min-h-44 flex-1 ${isOutside ? '' : '-mb-3'}`}>
           <Scene />
         </main>
         <div className={`z-10 flex shrink-0 flex-col bg-queue px-3.5 ${justArrived ? 'pointer-events-none' : ''} ${isOutside ? 'pb-[max(1rem,8dvh)]' : 'gap-3 pb-6 pt-1.5'}`}>

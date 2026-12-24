@@ -11,9 +11,9 @@ export function NumbersCard() {
   const numbers = [{ label: 'waiting', value: waiting }, { label: 'joining', value: joining }, { label: 'takings', value: takings }]
 
   return (
-    <dl className="flex min-h-14 min-w-0 flex-1 items-center justify-between gap-1 rounded-field bg-white px-3 py-1">
+    <dl className="flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-field bg-white px-3 py-1">
       {numbers.map(({ label, value }) => (
-        <div key={label} className="flex min-w-[4.75rem] flex-col-reverse items-center">
+        <div key={label} className="flex flex-auto flex-col-reverse items-center">
           <dt className="text-[0.9375rem] font-semibold leading-[1.2]">{label}</dt>
           <dd className="flex h-[1.625rem] items-center whitespace-nowrap font-black leading-none tracking-[-0.03em]" style={{ fontSize: `${size}rem` }}>{value}</dd>
         </div>

@@ -44,7 +44,7 @@ const LINE_BELOW = 3
 const PAST_THE_EDGE = 400
 
 /** How many rows there are on getting to each place, and by the time they leave. */
-const ROWS_AT: { from: number, to: number }[] = [{ from: 1, to: 3 }, { from: 1, to: 3 }, { from: 2, to: 5 }, { from: 3, to: 6 }, { from: 2, to: 5 }, { from: 1, to: 4 }]
+const ROWS_AT: { from: number, to: number }[] = [{ from: 1, to: 3 }, { from: 1, to: 3 }, { from: 2, to: 5 }, { from: 3, to: 6 }, { from: 2, to: 4 }, { from: 1, to: 3 }]
 /** The highest the furthest row may stand at each place, so what's behind it still shows. */
 const TOP_AT = [0, 238, 141, 96, 196, 252]
 /** Round the corner, the corner itself: how far across it is, and how far above the first row the door is. */

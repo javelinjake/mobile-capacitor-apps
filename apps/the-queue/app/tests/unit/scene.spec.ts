@@ -63,10 +63,10 @@ describe('the numbers at the top', () => {
     const long = ['999,999', '999 / s', '£999,999']
     // 2. Do one thing: find a size for each
     const sizes = [sizeFor(small), sizeFor(long)]
-    // 3. Check: the long ones are smaller, still 15 pixels or more, and fit in 264
+    // 3. Check: the long ones are smaller, still 15 pixels or more, and fit in 248
     expect(sizes[0]).toBe(1.5625)
     expect(sizes[1]).toBeLessThan(1.5625)
     expect(sizes[1]).toBeGreaterThanOrEqual(0.9375)
-    expect(long.reduce((sum, number) => sum + widthInEms(number), 0) * sizes[1]! * 16).toBeLessThanOrEqual(264)
+    expect(long.reduce((sum, number) => sum + widthInEms(number), 0) * sizes[1]! * 16).toBeLessThanOrEqual(248)
   })
 })
