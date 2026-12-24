@@ -31,8 +31,8 @@ function untilNextSitting(clock: number, startAt: number[]): number {
   return starts.find(start => start > clock)! - clock
 }
 
-/** Plays the whole game, from three people to all the way round. `step` is how often the rules run, in seconds. */
-export function playThrough(player: Player, step = 0.5): PlayThrough {
+/** Plays from three people to all the way round, or to an earlier place. `step` is how often the rules run, in seconds. */
+export function playThrough(player: Player, step = 0.5, until = LAST_PLACE): PlayThrough {
   const sittings = player.sittings
   const firstDay = (sittings?.startAt[0] ?? 0) * HOUR
   let clock = firstDay
@@ -42,7 +42,7 @@ export function playThrough(player: Player, step = 0.5): PlayThrough {
   let longestWait = 0
   let q = newQueue(0)
 
-  while (q.place < LAST_PLACE && q.played < GIVE_UP_AFTER) {
+  while (q.place < until && q.played < GIVE_UP_AFTER) {
     q = play(q, step, PAID)
     clock += step
     sittingFor += step
@@ -59,7 +59,7 @@ export function playThrough(player: Player, step = 0.5): PlayThrough {
       longestWait = Math.max(longestWait, q.played - lastBought)
       lastBought = q.played
     }
-    if (sittings && sittingFor >= sittings.minutes * 60 && q.place < LAST_PLACE) {
+    if (sittings && sittingFor >= sittings.minutes * 60 && q.place < until) {
       const away = untilNextSitting(clock, sittings.startAt)
       q = waveOn(comeBack(q, away), PAID)
       clock += away

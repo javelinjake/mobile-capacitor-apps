@@ -182,6 +182,20 @@
         "initialJsKb": 400
       },
       "deployable": true
+    },
+    {
+      "slug": "the-queue",
+      "packageName": "@ld/app-the-queue",
+      "path": "apps/the-queue/app",
+      "core": {
+        "packageName": "@ld/the-queue-core",
+        "path": "apps/the-queue/core"
+      },
+      "web": "playtest",
+      "budget": {
+        "initialJsKb": 200
+      },
+      "deployable": false
     }
   ]
 }

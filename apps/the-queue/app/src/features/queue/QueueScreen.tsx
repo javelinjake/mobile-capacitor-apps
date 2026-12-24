@@ -1,0 +1,71 @@
+import { useEffect, useState } from 'react'
+import { useNavigate } from 'react-router'
+import { SettingsIcon } from '@/components/icons'
+import { RoundButton, Screen } from '@/components/Screen'
+import { game, useQueue } from '@/lib/game/game'
+import { SETTINGS } from '@/lib/places'
+import { MainButton } from './MainButton'
+import { NumbersCard } from './NumbersCard'
+import { PlaceBar } from './PlaceBar'
+import { Scene } from './scene/Scene'
+import { Upgrades } from './Upgrades'
+
+/** The line under the button, until they've got the idea. */
+const HINTS = ['Say it, and more people join', 'Two people: faster. A cup: more money.', 'Two people: faster. A cup: more money.']
+
+/** How long the buttons ignore touches after they've moved, so a thumb that was tapping one doesn't press another. */
+const SETTLES_IN = 700
+
+/** True for a moment after getting somewhere new. */
+function useJustArrived(place: number): boolean {
+  const [settled, setSettled] = useState(place)
+  useEffect(() => {
+    const timer = setTimeout(() => setSettled(place), SETTLES_IN)
+    return () => clearTimeout(timer)
+  }, [place])
+  return settled !== place
+}
+
+export function QueueScreen() {
+  const navigate = useNavigate()
+  const place = useQueue(queue => queue.place)
+  const hint = useQueue(queue => HINTS[queue.bought.length] ?? '')
+  const justArrived = useJustArrived(place)
+  const isOutside = place === 0
+
+  useEffect(() => game.watch(), [])
+
+  return (
+    <Screen>
+      <div className="flex min-h-0 flex-1 flex-col overflow-y-auto overflow-x-hidden overscroll-contain">
+        <header className="z-10 flex shrink-0 items-center gap-3 px-3.5" style={{ paddingTop: 'calc(var(--safe-top) + 1rem)' }}>
+          <NumbersCard />
+          <RoundButton label="Settings" onPress={() => void navigate(SETTINGS)}><SettingsIcon /></RoundButton>
+        </header>
+        {/* The picture is as tall as there's room for, and lined up with the bottom. The rest of it goes behind the numbers. */}
+        <main className="relative min-h-44 flex-1">
+          <Scene />
+        </main>
+        <div className={`z-10 flex shrink-0 flex-col bg-queue px-3.5 ${justArrived ? 'pointer-events-none' : ''} ${isOutside ? 'pb-[max(1rem,8dvh)]' : 'gap-3 pb-6 pt-1.5'}`}>
+          {isOutside
+            ? (
+                <>
+                  <MainButton className="min-h-19" />
+                  <p className="flex min-h-12 items-center justify-center py-2 text-center text-base font-semibold leading-[1.35]">{hint}</p>
+                  <Upgrades />
+                </>
+              )
+            : (
+                <>
+                  <div>
+                    <PlaceBar />
+                    <Upgrades />
+                  </div>
+                  <MainButton className="min-h-14.5 text-xl" />
+                </>
+              )}
+        </div>
+      </div>
+    </Screen>
+  )
+}
