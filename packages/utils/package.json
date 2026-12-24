@@ -14,6 +14,7 @@
     "./date/is-valid-date": "./src/date/is-valid-date.ts",
     "./errors/get-error-message": "./src/errors/get-error-message.ts",
     "./errors/normalise-error": "./src/errors/normalise-error.ts",
+    "./image/picture": "./src/image/picture.ts",
     "./money/format-money": "./src/money/format-money.ts",
     "./number/clamp": "./src/number/clamp.ts",
     "./number/round-to": "./src/number/round-to.ts",
