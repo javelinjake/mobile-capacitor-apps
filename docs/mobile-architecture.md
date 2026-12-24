@@ -51,7 +51,7 @@ The boundaries that keep products independent:
 
 - **Apps own product; packages own mechanism.** Routes, screens, themes, copy, game rules, collections, push handling, deep-link targets and which writes are queued live in the app. Storage, the outbox, the shell, dialogs, native wrappers and the backend factory live in packages. A package never imports from `apps/` (enforced, see below).
 - **Packages are themed, not styled.** Shared components use DaisyUI tokens (`bg-primary`, `rounded-box`) and CSS variables the app's theme sets (`--font-display`, `--ld-slant`), never colours. `ConfirmDialog`, `SettingsGroup` and toasts are used by all five apps, and each looks native to its own theme (pixel type in Pixel Pitch, rounded type in Brick Car).
-- **Opt-in by entry point.** `@ld/native` has 17 subpath exports; `@ld/utils` has one per helper. An app that never imports `@ld/native/purchases` never bundles RevenueCat.
+- **Opt-in by entry point.** `@ld/native` has 19 subpath exports; `@ld/utils` has one per helper. An app that never imports `@ld/native/purchases` never bundles RevenueCat.
 - **Each product has its own backend and database.** `@ld/backend`'s `createAppBackend` gives every api the same accounts, privacy model, actions and purchases, but no two products share data. See [backend](backend.md#why-one-backend-per-app).
 - **Rules are checked, not just written.** The [architecture check](../tooling/architecture-check/architecture-check.sh) runs in every workspace on every pull request.
 
@@ -106,6 +106,7 @@ capabilities: {
 | `filePicker` | `@ld/native/file-picker` | `@capawesome/capacitor-file-picker` |
 | `ota` | `@ld/native/updates` | `@capgo/capacitor-updater` |
 | `ads` | `@ld/native/ads` | `@capacitor-community/admob` |
+| `speech` | `@ld/native/speech` | `@capacitor-community/text-to-speech` |
 
 Opt-in entry points are imported lazily from code that only runs when the capability is on, so an app without push never downloads Firebase. The shared push registration (`@ld/native/push-registration`, which each app wires up in a few lines) does this:
 

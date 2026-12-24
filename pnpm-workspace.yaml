@@ -47,6 +47,7 @@ catalog:
   "@types/three": 0.187.0
   "@dimforge/rapier3d-compat": 0.21.0
   "@fontsource/nunito": ^5.3.0
+  "@fontsource-variable/lexend": ^5.3.1
 
   # Backend (one Payload + Better Auth app per product; versions match lewis-digital-next-starter)
   next: ^16.4.2
@@ -128,6 +129,8 @@ catalog:
   "@capgo/capacitor-updater": 8.54.2
   # Rewarded ads (AdMob). Ships the Google Mobile Ads SDK and a Swift Package.
   "@capacitor-community/admob": 8.3.0
+  # Words read aloud by the phone's own voice (Half-Time). No permission; its own manifest asks Android for the voice.
+  "@capacitor-community/text-to-speech": 8.0.2
 
   # Native project tooling
   "@trapezedev/configure": ^7.1.10

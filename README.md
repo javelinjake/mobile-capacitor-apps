@@ -222,7 +222,7 @@ flowchart TB
 
 - **Apps own product; packages own mechanism.** Routes, screens, themes, copy, game rules, database collections, which writes are queued, push handling and deep-link targets live in the app. Storage, the outbox, the app shell, dialogs, native wrappers and the backend factory live in packages. Packages never import from `apps/`.
 - **Shared components are themed, not styled.** They use DaisyUI tokens and CSS variables that each app's theme sets (display font, banner slant, label font), so the same `ConfirmDialog`, settings rows and toasts, take on each app's look in every app that uses them.
-- **Opt-in by entry point.** `@ld/native` has 17 subpath exports and `@ld/utils` one per helper, so an app bundles only what it imports.
+- **Opt-in by entry point.** `@ld/native` has 19 subpath exports and `@ld/utils` one per helper, so an app bundles only what it imports.
 - **One backend and database per product.** Products share account, privacy and purchase code through `@ld/backend`, but never data ([why](docs/backend.md#why-one-backend-per-app)).
 - **Lifting, not copying.** A component another app could use is moved into a package, themed by tokens, given tests and a playground page, and the app it came from is switched to it in the same change.
 
