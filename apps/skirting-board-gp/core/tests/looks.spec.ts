@@ -1,6 +1,6 @@
 import type { EconomyState, Medal, RaceId } from '../src'
 import { describe, expect, it } from 'vitest'
-import { BODIES, changeLook, DEFAULT_BALANCE, DEFAULT_CAREER, garageOf, lookOf, newEconomy, PAINTS, ROOM_IDS } from '../src'
+import { BODIES, changeLook, DEFAULT_BALANCE, DEFAULT_CAREER, garageOf, HOUSES, lookOf, newEconomy, PAINTS, ROOM_IDS } from '../src'
 
 function withMedals(count: number, medal: Medal, only: (id: RaceId) => boolean = () => true): EconomyState {
   const ids = DEFAULT_CAREER.races.map(race => race.id).filter(only).slice(0, count)
@@ -12,7 +12,7 @@ const firsts = (id: RaceId) => id.endsWith('-1')
 describe('the player\'s own car', () => {
   it('starts with one paint and one body, and says what is next', () => {
     const garage = garageOf(newEconomy(DEFAULT_BALANCE, 1))
-    expect(garage).toEqual({ paints: ['house'], bodies: ['racer'], nextPaint: { id: 'amber', rooms: 1 }, nextBody: { id: 'hatch', golds: 3 } })
+    expect(garage).toEqual({ paints: ['house'], bodies: ['racer'], nextPaint: { id: 'amber', by: 'rooms', count: 1 }, nextBody: { id: 'hatch', by: 'golds', count: 3 } })
   })
 
   it('gives paint for rooms won and bodies for golds', () => {
@@ -21,13 +21,14 @@ describe('the player\'s own car', () => {
     expect(garageOf(withMedals(3, 3)).bodies).toEqual(['racer', 'hatch'])
   })
 
-  it('can all be won, and nothing asks for more than there is', () => {
-    const garage = garageOf(withMedals(36, 3))
-    expect(garage.paints).toHaveLength(PAINTS.length)
-    expect(garage.bodies).toHaveLength(BODIES.length)
-    expect([garage.nextPaint, garage.nextBody]).toEqual([null, null])
-    expect(Math.max(...PAINTS.map(paint => paint.rooms))).toBe(ROOM_IDS.length)
-    expect(Math.max(...BODIES.map(body => body.golds))).toBe(DEFAULT_CAREER.races.length)
+  it('can all be won, the season\'s at home and the rest on tour, and nothing asks for more than there is', () => {
+    const season = withMedals(36, 3)
+    const most = (by: string) => Math.max(...[...PAINTS, ...BODIES].filter(look => look.by === by).map(look => look.count))
+    expect([most('rooms'), most('golds'), most('houses')]).toEqual([ROOM_IDS.length, DEFAULT_CAREER.races.length, HOUSES.length])
+    expect(garageOf(season)).toMatchObject({ nextPaint: { by: 'houses', count: 1 }, nextBody: { by: 'houses', count: 2 } })
+    const toured = garageOf({ ...season, tour: { ...season.tour, house: HOUSES.length + 1, golds: HOUSES.map(() => 0) } })
+    expect(toured).toMatchObject({ nextPaint: null, nextBody: null })
+    expect([toured.paints.length, toured.bodies.length]).toEqual([PAINTS.length, BODIES.length])
   })
 
   it('changes only to something won, and returns the same state when nothing changes', () => {

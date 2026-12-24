@@ -30,9 +30,9 @@ export interface MovingOffer {
   lapsToNext: number
 }
 
-/** What moving house would give now, or null until the player has won the right to. */
+/** What moving house would give now, or null until the player has won the right to. On tour the next house does it instead. */
 export function movingOffer(state: EconomyState, balance: Balance): MovingOffer | null {
-  if (!hasPerk(state, balance, 'moving'))
+  if (state.tour.house > 0 || !hasPerk(state, balance, 'moving'))
     return null
   const total = blueprintsFor(balance, state.laps)
   return {
@@ -58,19 +58,20 @@ export function moveHouse(state: EconomyState, balance: Balance, earned: number)
   // More laps may have gone by while the player was reading: they never get less than they were shown.
   if (offer.earned < earned)
     return { ok: false, reason: 'stale' }
+  return { ok: true, state: { ...startAgain(state, balance), moves: state.moves + 1 } }
+}
+
+/** A house with nothing in it yet: no coins or parts, one car, and every blueprint the laps so far are worth. */
+export function startAgain(state: EconomyState, balance: Balance): EconomyState {
   const serial = state.battery.serial + 1
   return {
-    ok: true,
-    state: {
-      ...state,
-      coins: 0,
-      gross: 0,
-      phase: [0],
-      level: { motor: 0, tap: 0, car: 0, sponsor: 0 },
-      turbo: { charge: 0, leftMs: 0 },
-      battery: { serial, at: state.elapsed + batteryGap(balance, state.seed, serial) },
-      blueprints: state.blueprints + offer.earned,
-      moves: state.moves + 1,
-    },
+    ...state,
+    coins: 0,
+    gross: 0,
+    phase: [0],
+    level: { motor: 0, tap: 0, car: 0, sponsor: 0 },
+    turbo: { charge: 0, leftMs: 0 },
+    battery: { serial, at: state.elapsed + batteryGap(balance, state.seed, serial) },
+    blueprints: Math.max(state.blueprints, blueprintsFor(balance, state.laps)),
   }
 }

@@ -10,6 +10,8 @@ export interface HouseContext {
   startRace: (race: RaceId, plan: Plan) => void
   /** Shows the story of the season again. */
   showSeason: () => void
+  /** Shows how a year of the tour went again, from 1. */
+  showYear: (year: number) => void
 }
 
 export function useHouse(): HouseContext {

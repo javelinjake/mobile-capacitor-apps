@@ -1,10 +1,10 @@
-import type { EconomyState, PerkKind, RaceId } from '../src'
+import type { EconomyState, PerkKind } from '../src'
 import { describe, expect, it } from 'vitest'
 import { HABITS, HOUR, playSeason } from '../scripts/season'
 import { DEFAULT_BALANCE as BALANCE, blueprintsFor, crewBuy, crewTaps, economyProblems, lapsForBlueprint, lapValue, MAX_COINS, moveHouse, movingOffer, newEconomy, PERK_KINDS, perkOf, ROOM_IDS, rulesFor, settle, tap, tapValue } from '../src'
 
 const state = (patch: Partial<EconomyState> = {}): EconomyState => ({ ...newEconomy(BALANCE, 7), track: 4, coins: 1_000_000, gross: 1_000_000, ...patch })
-const withPerk = (kind: PerkKind, patch: Partial<EconomyState> = {}) => state({ medals: { [`${BALANCE.perks[kind].room}-1` as RaceId]: 1 }, ...patch })
+const withPerk = (kind: PerkKind, patch: Partial<EconomyState> = {}) => state({ medals: { [`${BALANCE.perks[kind].room}-1`]: 1 } as EconomyState['medals'], ...patch })
 
 describe('the season', () => {
   it('keeps new rooms coming for someone who will not put it down', () => {

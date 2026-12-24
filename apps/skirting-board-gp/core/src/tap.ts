@@ -3,6 +3,7 @@ import type { EconomyState } from './state'
 import { createRng, hashSeed } from '@ld/utils/random/rng'
 import { rulesFor } from './perks'
 import { earn, tapValue } from './settle'
+import { counted } from './tour/state'
 
 export interface TapResult {
   state: EconomyState
@@ -25,7 +26,7 @@ export function tap(state: EconomyState, balance: Balance): TapResult {
     lucky,
     turbo,
     state: {
-      ...earn(state, credits),
+      ...earn(turbo ? counted(state, 'turbos') : state, credits),
       taps: state.taps + 1,
       turbo: turbo ? { charge: 0, leftMs: boost.ms } : running ? state.turbo : { charge, leftMs: 0 },
     },

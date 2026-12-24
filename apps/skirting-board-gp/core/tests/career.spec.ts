@@ -181,19 +181,20 @@ describe('medals', () => {
 
   it('pay each prize once, and only the difference for a better one', () => {
     const plan = best('bedroom-1')
+    const race = raceById(CAREER, 'bedroom-1')
     const third = finishRace(ready, BALANCE, CAREER, 'bedroom-1', { setup: 'range', option: null }, 74, 0)
     if (!third.ok)
       throw new Error(third.reason)
     expect(third.outcome.medal).toBe(1)
-    expect(third.prize).toBe(prizeFor(ready, BALANCE, 'bedroom-1', 1))
+    expect(third.prize).toBe(prizeFor(ready, BALANCE, race, 1))
     const first = finishRace(third.state, BALANCE, CAREER, 'bedroom-1', plan, 110, 0)
     if (!first.ok)
       throw new Error(first.reason)
-    expect(third.prize + first.prize).toBe(prizeFor(ready, BALANCE, 'bedroom-1', 3))
+    expect(third.prize + first.prize).toBe(prizeFor(ready, BALANCE, race, 3))
     expect(first.state.coins).toBe(third.prize + first.prize)
     const again = finishRace(first.state, BALANCE, CAREER, 'bedroom-1', plan, 110, 0)
     expect(again).toMatchObject({ ok: true, prize: 0, better: false, state: { races: 3, medals: { 'bedroom-1': 3 } } })
-    expect(prizeNow(first.state, BALANCE, 'bedroom-1', 2)).toBe(0)
+    expect(prizeNow(first.state, BALANCE, race, 2)).toBe(0)
     expect(goldCount(first.state)).toBe(1)
   })
 
@@ -213,13 +214,13 @@ describe('medals', () => {
     expect(won.ok && settle(won.state, BALANCE, 0).state).toBe(won.ok && won.state)
   })
 
-  it('point at the best medal still to win once every room is open, then at nothing', () => {
-    const all = Object.fromEntries(CAREER.races.map(race => [race.id, 3 as Medal]))
+  it('point on to the tour once the House cup is won, whatever is left to win at home', () => {
+    const all = Object.fromEntries(CAREER.races.map(race => [race.id, 3])) as Record<RaceId, Medal>
     const done = state({ track: BALANCE.tracks.length - 1, medals: all, level: levels(100) })
-    expect(nextStep(done, BALANCE, CAREER)).toBeNull()
-    expect(nextStep({ ...done, medals: { ...all, 'study-2': 2 } }, BALANCE, CAREER)).toEqual({ kind: 'race', race: 'study-2' })
-    const { 'loft-3': _gone, ...rest } = all as Record<string, Medal>
-    expect(nextStep({ ...done, medals: { ...rest, 'study-2': 2 } }, BALANCE, CAREER)).toEqual({ kind: 'race', race: 'loft-3' })
+    expect(nextStep(done, BALANCE, CAREER)).toEqual({ kind: 'move-on', house: 0 })
+    expect(nextStep({ ...done, medals: { ...all, 'study-2': 2 } }, BALANCE, CAREER)).toEqual({ kind: 'move-on', house: 0 })
+    const { 'cup-1': _gone, ...rest } = all
+    expect(nextStep({ ...done, medals: rest }, BALANCE, CAREER)).toEqual({ kind: 'race', race: 'cup-1' })
     expect(teamLevel(done)).toBe(100)
   })
 })

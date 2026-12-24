@@ -1,28 +1,32 @@
-import type { EconomyState, MovingOffer } from '@ld/skirting-board-gp-core'
+import type { Balance, EconomyState, MovingOffer } from '@ld/skirting-board-gp-core'
 import { SegmentedControl, SettingsGroup, SettingsRow } from '@ld/mobile-ui'
-import { hasPerk, movingOffer, perkOf, ROOM_IDS, roomWon } from '@ld/skirting-board-gp-core'
+import { hasPerk, movingOffer, perkOf, placeFor, placeOf, ROOM_IDS, roomWon, yearsWon } from '@ld/skirting-board-gp-core'
 import { ConfirmDialog } from '@ld/ui'
 import { formatCompact, formatNumber } from '@ld/utils/number/format-number'
 import { useState } from 'react'
 import { perkWords, ROOM_LABEL } from '@/lib/career/words'
 import { haptics } from '@/lib/feedback'
-import { BALANCE, game } from '@/lib/game/game'
+import { game } from '@/lib/game/game'
 import { useHouse } from '@/lib/house-context'
 import { playSound } from '@/lib/sounds'
+import { Shelf } from './Shelf'
 
-const SHARES = BALANCE.crewShares.map(share => ({ value: String(share), label: share === 0 ? 'Off' : `${formatNumber(share)}%` }))
+const sharesOf = ({ crewShares }: Balance) => crewShares.map(share => ({ value: String(share), label: share === 0 ? 'Off' : `${formatNumber(share)}%` }))
 
-/** What the medals have done for the house: the crew's shopping, moving day and every perk so far. */
+/** What the medals have done: the crew's shopping, moving day, the houses won on tour and every perk so far. */
 export function HouseTab({ economy }: { economy: EconomyState }) {
-  const { showSeason } = useHouse()
-  const offer = movingOffer(economy, BALANCE)
+  const { showSeason, showYear } = useHouse()
+  const { house, balance } = placeOf(economy)
+  const offer = movingOffer(economy, balance)
+  // As they were won: a house on tour mixes its own rules into its perks, and says so on its own card.
+  const home = placeFor(0).balance
   return (
     <>
-      {hasPerk(economy, BALANCE, 'crew-buy')
+      {hasPerk(economy, balance, 'crew-buy')
         ? (
             <section aria-label="Crew shopping" className="flex flex-col gap-1">
               <h3 className="text-lg font-bold">Crew shopping</h3>
-              <SegmentedControl label="What the crew may spend" variant="blocks" options={SHARES} value={String(economy.crewShare)} onChange={value => game.setCrewShare(Number(value))} />
+              <SegmentedControl label="What the crew may spend" variant="blocks" options={sharesOf(balance)} value={String(economy.crewShare)} onChange={value => game.setCrewShare(Number(value))} />
               <p className="text-sm leading-snug text-base-content/80">The crew buy the cheapest part while you play, when it costs no more than this much of your coins.</p>
             </section>
           )
@@ -30,11 +34,13 @@ export function HouseTab({ economy }: { economy: EconomyState }) {
 
       {offer ? <MovingDay economy={economy} offer={offer} /> : null}
 
+      {house > 0 ? <Shelf economy={economy} /> : null}
+
       <section aria-label="Won so far">
-        <h3 className="text-lg font-bold">Won so far</h3>
+        <h3 className="text-lg font-bold">{house > 0 ? 'Won at home' : 'Won so far'}</h3>
         <ul className="mt-1 flex flex-col gap-1">
           {ROOM_IDS.filter(room => roomWon(economy, room)).map((room) => {
-            const { label, detail } = perkWords(BALANCE, perkOf(BALANCE, room))
+            const { label, detail } = perkWords(home, perkOf(home, room))
             return (
               <li key={room} className="border-2 border-construction px-3 py-2">
                 <p className="flex items-baseline justify-between gap-2">
@@ -50,8 +56,9 @@ export function HouseTab({ economy }: { economy: EconomyState }) {
 
       {roomWon(economy, 'cup')
         ? (
-            <SettingsGroup label="The season">
+            <SettingsGroup label="The story so far">
               <SettingsRow label="How the season went" onClick={showSeason} />
+              {Array.from({ length: yearsWon(economy) }, (_, index) => <SettingsRow key={index} label={`How year ${formatNumber(index + 1)} went`} onClick={() => showYear(index + 1)} />)}
             </SettingsGroup>
           )
         : null}

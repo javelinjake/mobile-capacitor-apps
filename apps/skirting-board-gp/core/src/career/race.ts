@@ -1,12 +1,15 @@
-import type { Balance, RoomId, TrackStep } from '../balance'
-import type { EconomyState, Medal, Plan, RaceId } from '../state'
+import type { Balance, RaceId, RoomId, TrackStep } from '../balance'
+import type { EconomyState, Medal, Plan } from '../state'
 import type { CareerConfig, Race } from './config'
 import type { Cause, Run } from './run'
-import { ROOM_IDS, roomOf, UPGRADE_IDS } from '../balance'
-import { roomWon, rulesFor } from '../perks'
+import { isTourRace, roomOf, UPGRADE_IDS } from '../balance'
+import { rulesFor } from '../perks'
 import { earn } from '../settle'
+import { DEFAULT_TOUR } from '../tour/config'
+import { counted } from '../tour/state'
+import { canFit } from '../tour/toolbox'
 import { nextTrack } from '../upgrades'
-import { raceById, racesIn } from './config'
+import { findRace, raceById } from './config'
 import { plansFor, runRace } from './run'
 
 /** What the team brings to a race: every part it has fitted. Any part helps. */
@@ -22,9 +25,9 @@ export function teamPace(career: CareerConfig, race: Race, level: number): numbe
 
 const finish = (career: CareerConfig, race: Race, plan: Plan, pace: number) => runRace(career, race, plan, pace).ms
 
-/** Every plan for a race, quickest first, at `pace`. */
-export function rankPlans(career: CareerConfig, race: Race, pace = 100): { plan: Plan, ms: number }[] {
-  return plansFor(career, race).map(plan => ({ plan, ms: finish(career, race, plan, pace) })).sort((a, b) => a.ms - b.ms)
+/** Every plan for a race, quickest first, at `pace`, with `parts` on the car. */
+export function rankPlans(career: CareerConfig, race: Race, pace = 100, parts?: Plan['parts']): { plan: Plan, ms: number }[] {
+  return plansFor(career, race, parts).map(plan => ({ plan, ms: finish(career, race, plan, pace) })).sort((a, b) => a.ms - b.ms)
 }
 
 export interface Rival {
@@ -42,7 +45,7 @@ export function rivalsFor(career: CareerConfig, race: Race): Rival[] {
   const ranked = rankPlans(career, race)
   const best = ranked[0]!.ms
   const styles = [ranked[0]!, ranked.find(each => each.plan.setup !== ranked[0]!.plan.setup)!, ranked.at(-1)!]
-  return career.rivals.map((percent, index) => {
+  return (race.rivals ?? career.rivals).map((percent, index) => {
     const { plan } = styles[index]!
     return { index, plan, run: stretched(runRace(career, race, plan), best * percent / 100) }
   })
@@ -94,7 +97,7 @@ export function raceOutcome(career: CareerConfig, id: RaceId, plan: Plan, level:
   // Rivals are quickest first, so the first is the winner, or the car the player held off.
   const against = rivals[0]!
   const gains = run.sectors.map((each, index) => (against.run.sectors[index]! - each * ms / run.ms) * (place === 1 ? 1 : -1))
-  const best = rankPlans(career, race, pace)[0]!
+  const best = rankPlans(career, race, pace, plan.parts)[0]!
   return {
     race: id,
     plan,
@@ -121,71 +124,110 @@ function roomTrack(balance: Balance, room: RoomId): number {
   return balance.tracks.findLastIndex(track => roomOf(track.id) === room)
 }
 
-/** Whether the player can run `id` now: its circuit is up, and the first race of the room has a medal. */
+/** A race of the season run again from a house on tour: there for the medal, and always open. */
+const isOldRace = (state: EconomyState, id: RaceId) => state.tour.house > 0 && !isTourRace(id)
+
+/** Whether the player can run `id` now: its circuit is up, and the race before it has a medal. */
 export function isRaceOpen(state: EconomyState, balance: Balance, career: CareerConfig, id: RaceId): boolean {
-  const race = raceById(career, id)
-  return state.track >= roomTrack(balance, race.room) && (id === `${race.room}-1` || roomWon(state, race.room))
+  const race = findRace(career, id)
+  if (!race)
+    return false
+  if (isOldRace(state, id))
+    return true
+  return state.track >= roomTrack(balance, race.room) && (race.needs === null || state.medals[race.needs] !== undefined)
+}
+
+/** The rooms of this house, in the order they are built. */
+export function roomsHere(balance: Balance): RoomId[] {
+  return [...new Set(balance.tracks.map(track => roomOf(track.id)))]
 }
 
 /** The rooms the player has got to, in order. */
 export function roomsReached(state: EconomyState, balance: Balance): RoomId[] {
-  return ROOM_IDS.filter(room => state.track >= roomTrack(balance, room))
+  return roomsHere(balance).filter(room => state.track >= roomTrack(balance, room))
 }
 
-/** The most `id` can pay for a medal, before what an earlier medal already paid. */
-export function prizeFor(state: EconomyState, balance: Balance, id: RaceId, medal: Medal): number {
-  const [room, number] = id.split('-') as [RoomId, string]
+/** The most `race` can pay for a medal, before what an earlier medal already paid. An old race pays nothing. */
+export function prizeFor(state: EconomyState, balance: Balance, race: Pick<Race, 'id' | 'room' | 'number'>, medal: Medal): number {
+  if (isOldRace(state, race.id))
+    return 0
   const { prizes } = balance
-  const price = room === 'bedroom' ? prizes.firstRoom : balance.tracks[roomTrack(balance, room)]!.price
+  const price = race.room === roomOf(balance.tracks[0]!.id) ? prizes.firstRoom : balance.tracks[roomTrack(balance, race.room)]!.price
   const share = [prizes.bronze, prizes.silver, prizes.gold][medal - 1]!
-  return Math.round(price * share / 100 * prizes.races[Number(number) - 1]! / 100) * rulesFor(state, balance).prizeTimes
+  return Math.round(price * share / 100 * prizes.races[race.number - 1]! / 100) * rulesFor(state, balance).prizeTimes
 }
 
 /** What winning `medal` in `id` would pay now: nothing for one already won, the difference for a better one. */
-export function prizeNow(state: EconomyState, balance: Balance, id: RaceId, medal: Medal): number {
-  const had = state.medals[id]
-  return had && had >= medal ? 0 : prizeFor(state, balance, id, medal) - (had ? prizeFor(state, balance, id, had) : 0)
+export function prizeNow(state: EconomyState, balance: Balance, race: Pick<Race, 'id' | 'room' | 'number'>, medal: Medal): number {
+  const had = state.medals[race.id]
+  return had && had >= medal ? 0 : prizeFor(state, balance, race, medal) - (had ? prizeFor(state, balance, race, had) : 0)
 }
 
-export type RaceResult = { ok: true, state: EconomyState, outcome: Outcome, prize: number, better: boolean } | { ok: false, reason: 'hidden' | 'plan' }
+/** Cogs for `medal` in a race on tour, less what an earlier medal already gave. */
+export function cogsNow(state: EconomyState, id: RaceId, medal: Medal): number {
+  if (!isTourRace(id))
+    return 0
+  const worth = [0, 0, DEFAULT_TOUR.cogs.silver, DEFAULT_TOUR.cogs.gold]
+  return Math.max(0, worth[medal]! - worth[state.medals[id] ?? 0]!)
+}
+
+export type RaceResult = { ok: true, state: EconomyState, outcome: Outcome, prize: number, cogs: number, better: boolean } | { ok: false, reason: 'hidden' | 'plan' }
 
 /** Settles a finished race: the medal if it is a better one, and its prize, paid once each. Losing costs nothing. */
 export function finishRace(state: EconomyState, balance: Balance, career: CareerConfig, id: RaceId, plan: Plan, level: number, taps: number): RaceResult {
   if (!isRaceOpen(state, balance, career, id))
     return { ok: false, reason: 'hidden' }
-  if (!plansFor(career, raceById(career, id)).some(each => each.setup === plan.setup && each.option === plan.option))
+  const race = raceById(career, id)
+  if (!plansFor(career, race).some(each => each.setup === plan.setup && each.option === plan.option) || !canFit(state, plan.parts ?? []))
     return { ok: false, reason: 'plan' }
   const outcome = raceOutcome(career, id, plan, level, taps)
   const { medal } = outcome
   const better = medal !== null && medal > (state.medals[id] ?? 0)
-  const prize = medal && better ? prizeNow(state, balance, id, medal) : 0
+  const prize = medal && better ? prizeNow(state, balance, race, medal) : 0
+  const cogs = medal && better ? cogsNow(state, id, medal) : 0
+  // Any medal counts towards a job, new or not: that is a reason to run a race again.
+  const tallied = counted(state, ...(medal ? ['medals' as const, plan.setup] : []), ...(medal === 3 ? ['golds' as const] : []))
   const next: EconomyState = {
-    ...earn(state, prize),
+    ...earn(tallied, prize),
     races: state.races + 1,
-    plans: { ...state.plans, [id]: plan },
+    plans: { ...state.plans, [id]: { setup: plan.setup, option: plan.option } },
     medals: better ? { ...state.medals, [id]: medal } : state.medals,
+    tour: cogs > 0 ? { ...tallied.tour, cogs: tallied.tour.cogs + cogs } : tallied.tour,
   }
   // A perk can shorten the turbo bar: it never leaves it fuller than it can be.
   const most = rulesFor(next, balance).turbo.taps - 1
-  return { ok: true, outcome, prize, better, state: next.turbo.charge > most ? { ...next, turbo: { ...next.turbo, charge: most } } : next }
+  return { ok: true, outcome, prize, cogs, better, state: next.turbo.charge > most ? { ...next, turbo: { ...next.turbo, charge: most } } : next }
 }
 
-export type NextStep = { kind: 'build', track: TrackStep } | { kind: 'race', race: RaceId } | null
+export type NextStep = { kind: 'build', track: TrackStep } | { kind: 'race', race: RaceId } | { kind: 'move-on', house: number } | null
 
-/** The one thing to go for next: the next circuit, or the race that has to be won before there is one. */
+/**
+ * The one thing to go for next: the next circuit, the race that has to be won before there is one, or the next house
+ * once this one is won. `house` is the one that would be left.
+ */
 export function nextStep(state: EconomyState, balance: Balance, career: CareerConfig): NextStep {
   const track = nextTrack(state, balance)
   if (track)
     return { kind: 'build', track }
-  if (!balance.tracks[state.track] || state.track < roomTrack(balance, 'bedroom'))
+  const here = roomOf(balance.tracks[state.track]!.id)
+  // The first room grows circuit by circuit before it has any races.
+  if (state.track < roomTrack(balance, here))
     return null
-  const reached = roomsReached(state, balance)
-  // With every room open, what is left is the best medal still to win, in the order the rooms come.
-  const open = [`${reached.at(-1)!}-1` as RaceId, ...reached.flatMap(room => racesIn(career, room).map(race => race.id))]
-  const race = open.find(id => state.medals[id] === undefined) ?? open.find(id => state.medals[id] !== 3)
-  return race ? { kind: 'race', race } : null
+  const last = state.track === balance.tracks.length - 1
+  // At home a room's first race opens the next room, so its other two can wait. On tour every race opens the next one.
+  const touring = state.tour.house > 0
+  const races = career.races.filter(race => race.room === here && isTourRace(race.id) === touring)
+  const race = (touring ? races : races.slice(0, 1)).find(each => state.medals[each.id] === undefined)
+  if (race)
+    return { kind: 'race', race: race.id }
+  return last ? { kind: 'move-on', house: state.tour.house } : null
 }
 
-export function goldCount(state: Pick<EconomyState, 'medals'>): number {
-  return Object.values(state.medals).filter(medal => medal === 3).length
+/** Gold medals ever won, here and in every house left behind. */
+export function goldsIn({ medals }: Pick<EconomyState, 'medals'>, races: readonly Race[]): number {
+  return races.filter(race => medals[race.id] === 3).length
+}
+
+export function goldCount(state: Pick<EconomyState, 'medals' | 'tour'>): number {
+  return Object.values(state.medals).filter(medal => medal === 3).length + state.tour.golds.reduce((sum, golds) => sum + golds, 0)
 }

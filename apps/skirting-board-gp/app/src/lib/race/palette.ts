@@ -19,6 +19,12 @@ export const PALETTE = {
     conservatory: '#0C3638',
     club: '#1E2136',
     cup: '#251C3E',
+    bathroom: '#07364A',
+    playroom: '#231F4A',
+    cellar: '#1A1B2B',
+    utility: '#0B2F45',
+    shed: '#25231F',
+    terrace: '#12304A',
   },
   gridMinor: '#0B3156',
   gridMajor: '#155081',
@@ -59,7 +65,29 @@ export const PALETTE = {
   /** The three cars raced against on race day. */
   rivals: ['#FF5A5F', '#38B6FF', '#B388FF'],
   /** What the player can paint their own car. */
-  paints: { house: '#F2F4F7', amber: '#FF9D21', acid: '#C7FA00', sky: '#5CC8FF', rose: '#FF6F91', leaf: '#37B679', plum: '#9B6BFF', signal: '#FF4B3E', gold: '#E8C15A' },
+  paints: {
+    house: '#F2F4F7',
+    amber: '#FF9D21',
+    acid: '#C7FA00',
+    sky: '#5CC8FF',
+    rose: '#FF6F91',
+    leaf: '#37B679',
+    plum: '#9B6BFF',
+    signal: '#FF4B3E',
+    gold: '#E8C15A',
+    mint: '#8FF0C4',
+    coral: '#FF9A7B',
+    navy: '#3557C9',
+    lemon: '#FFF27A',
+    cherry: '#D11F4A',
+    teal: '#17A6A6',
+    lilac: '#D3B4FF',
+    copper: '#C9743C',
+    snow: '#FFFFFF',
+    midnight: '#26305E',
+    silver: '#AEBBC9',
+    champion: '#FFC400',
+  },
   stripe: '#031832',
   /** Car paint is white, tinted per car by its instance colour. */
   paintBase: '#FFFFFF',
@@ -68,3 +96,26 @@ export const PALETTE = {
   groundLight: '#0A1A2E',
   keyLight: '#FFFFFF',
 } as const
+
+/** How a house is drawn: the blueprint's blues turned `hue` degrees round the colour wheel, `strength` times as strong. */
+export interface Ink {
+  hue: number
+  strength: number
+}
+
+/** The first house is plain blueprint. Each house on tour has its own ink, and the twelve come round every year. */
+export const INKS: readonly Ink[] = [
+  { hue: 0, strength: 1 },
+  { hue: -52, strength: 0.75 },
+  { hue: 178, strength: 0.6 },
+  { hue: 56, strength: 0.8 },
+  { hue: -22, strength: 0.9 },
+  { hue: 138, strength: 0.7 },
+  { hue: -122, strength: 0.6 },
+  { hue: 96, strength: 0.7 },
+  { hue: 8, strength: 0.3 },
+  { hue: -78, strength: 0.7 },
+  { hue: 162, strength: 0.75 },
+  { hue: 30, strength: 0.95 },
+  { hue: -164, strength: 0.75 },
+]

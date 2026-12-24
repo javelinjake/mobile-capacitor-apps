@@ -1,5 +1,6 @@
-import type { LayoutId, RoomId } from '../balance'
-import type { RaceId, SetupId } from '../state'
+import type { LayoutId, RaceId, RoomId, SeasonRoomId } from '../balance'
+import type { SetupId } from '../state'
+import type { TourRaceKind } from '../tour/config'
 import type { Patch, Surface } from '../track'
 
 /**
@@ -36,6 +37,10 @@ export interface Option {
 
 export interface Race {
   id: RaceId
+  /** What sort of race it is, on tour. The season's have names of their own. */
+  kind?: TourRaceKind
+  /** Which of the room's races it is, from 1. */
+  number: number
   room: RoomId
   layout: LayoutId
   laps: number
@@ -45,6 +50,10 @@ export interface Race {
   traffic?: number
   /** The team level it is pitched at. */
   level: number
+  /** The race that has to have a medal first, or null when being in the room is enough. */
+  needs: RaceId | null
+  /** The other three cars, in place of `CareerConfig.rivals`. */
+  rivals?: readonly number[]
 }
 
 export interface CareerConfig {
@@ -67,7 +76,7 @@ export interface CareerConfig {
   /** The other three cars: how long each takes, percent of the best plan at the race's level, quickest first. */
   rivals: readonly number[]
   setups: Record<SetupId, Effect>
-  /** Each room's own decision. The first room has none. */
+  /** Each room's own decision. The bedroom has none. */
   options: Record<RoomId, readonly Option[]>
   races: readonly Race[]
 }
@@ -75,9 +84,11 @@ export interface CareerConfig {
 const patch = (surface: Surface, from: number, to: number): Patch => ({ surface, from, to })
 
 /** A room's three races: laps for each, and whatever is particular to one of them. */
-function races(room: RoomId, level: number, rows: readonly [Partial<Race>, Partial<Race>, Partial<Race>]): Race[] {
+function races(room: SeasonRoomId, level: number, rows: readonly [Partial<Race>, Partial<Race>, Partial<Race>]): Race[] {
   return rows.map((row, index) => ({
     id: `${room}-${index + 1 as 1 | 2 | 3}`,
+    number: index + 1,
+    needs: index === 0 ? null : `${room}-1` as const,
     room,
     layout: room === 'bedroom' ? 'hallway' : room,
     laps: 5,
@@ -151,6 +162,30 @@ export const DEFAULT_CAREER: CareerConfig = {
       { id: 'all-round', effect: { surfaces: { wet: 112, rug: 110, dust: 106 } } },
       { id: 'long-run', effect: { range: 190, surfaces: { wet: 107, rug: 106, dust: 104 } } },
     ],
+    bathroom: [
+      { id: 'bath-mat', effect: { straight: 99, surfaces: { wet: 113 } } },
+      { id: 'slide', effect: { straight: 101, bend: 103, surfaces: { wet: 95 } } },
+    ],
+    playroom: [
+      { id: 'run-up', effect: { climb: 119, straight: 98 } },
+      { id: 'roll-down', effect: { descent: 112, straight: 103, climb: 96 } },
+    ],
+    cellar: [
+      { id: 'lamp', effect: { bend: 103, straight: 98 } },
+      { id: 'by-heart', effect: { straight: 104, bend: 99 } },
+    ],
+    utility: [
+      { id: 'wait-for-spin', effect: { straight: 104, bend: 104, passMs: 900 } },
+      { id: 'through-spin', effect: {} },
+    ],
+    shed: [
+      { id: 'knobbly', effect: { straight: 98, surfaces: { gravel: 116 } } },
+      { id: 'smooth', effect: { straight: 102, bend: 102, surfaces: { gravel: 90 } } },
+    ],
+    terrace: [
+      { id: 'sail-up', effect: { straight: 107, climb: 92 } },
+      { id: 'sail-down', effect: { bend: 102, climb: 110 } },
+    ],
   },
   races: [
     ...races('bedroom', 78, [
@@ -216,8 +251,13 @@ export const DEFAULT_CAREER: CareerConfig = {
   ],
 }
 
+/** A race by its id, or undefined when there is none here: a link to a race in another house. */
+export function findRace(career: CareerConfig, id: string): Race | undefined {
+  return career.races.find(each => each.id === id)
+}
+
 export function raceById(career: CareerConfig, id: RaceId): Race {
-  const race = career.races.find(each => each.id === id)
+  const race = findRace(career, id)
   if (!race)
     throw new Error(`No race ${id}`)
   return race

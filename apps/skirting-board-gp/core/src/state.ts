@@ -1,8 +1,8 @@
-import type { Balance, RoomId, TrackStep, UpgradeId } from './balance'
+import type { Balance, RaceId, TrackStep, UpgradeId } from './balance'
+import type { FittedPart } from './tour/parts'
+import type { TourState } from './tour/state'
 import { batteryGap } from './battery'
-
-/** A room has three races, numbered in the order they are met. The first is the one that opens the next room. */
-export type RaceId = `${RoomId}-${1 | 2 | 3}`
+import { newTour } from './tour/state'
 
 /** 1 bronze, 2 silver, 3 gold: the better the higher. */
 export type Medal = 1 | 2 | 3
@@ -13,6 +13,8 @@ export type SetupId = 'speed' | 'control' | 'range'
 export interface Plan {
   setup: SetupId
   option: string | null
+  /** The race parts on the car, on tour. Kept with a race being run, never in a save: see `tour.fitted`. */
+  parts?: readonly FittedPart[]
 }
 
 /** The game in progress. */
@@ -45,7 +47,10 @@ export interface EconomyState {
     /** `elapsed` at which the next one appears. */
     at: number
   }
-  /** The best medal in each race. They are never lost, and everything a medal gives is worked out from them. */
+  /**
+   * The best medal in each race of the season, and of the house on tour now. They are never lost, and everything a medal
+   * gives is worked out from them. A house left behind is kept as one number: see `tour.golds`.
+   */
   medals: Partial<Record<RaceId, Medal>>
   /** The plan last raced with, to start from next time. */
   plans: Partial<Record<RaceId, Plan>>
@@ -59,6 +64,8 @@ export interface EconomyState {
   crewShare: number
   /** How the player's own car looks. */
   look: { paint: string, body: string }
+  /** The tour: which house the team is in, and what it has won on the way. */
+  tour: TourState
 }
 
 /** The look a new game starts with: the first of each in the app's garage. */
@@ -84,6 +91,7 @@ export function newEconomy(balance: Balance, seed: number): EconomyState {
     moves: 0,
     crewShare: 0,
     look: { ...FIRST_LOOK },
+    tour: newTour(),
   }
 }
 

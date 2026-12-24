@@ -1,11 +1,11 @@
-import type { Balance, PerkKind, RoomId } from './balance'
+import type { Balance, PerkKind, SeasonRoomId } from './balance'
 import type { EconomyState } from './state'
 import { PERK_KINDS } from './balance'
 
 type WithMedals = Pick<EconomyState, 'medals'>
 
 /** Whether a room's first race has a medal: what opens the next room and gives the room's perk. */
-export function roomWon(state: WithMedals, room: RoomId): boolean {
+export function roomWon(state: WithMedals, room: SeasonRoomId): boolean {
   return state.medals[`${room}-1`] !== undefined
 }
 
@@ -19,7 +19,7 @@ function perk(state: WithMedals, balance: Balance, kind: PerkKind, without: numb
 }
 
 /** The perk a room's first race gives. */
-export function perkOf(balance: Balance, room: RoomId): PerkKind {
+export function perkOf(balance: Balance, room: SeasonRoomId): PerkKind {
   const kind = PERK_KINDS.find(each => balance.perks[each].room === room)
   if (!kind)
     throw new Error(`No perk for ${room}`)

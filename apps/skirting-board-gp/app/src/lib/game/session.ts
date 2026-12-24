@@ -1,8 +1,8 @@
 import type { IdleClocks, IdlePayMode, IdleSession } from '@ld/game'
 import type { SnapshotStatus, SnapshotStore } from '@ld/offline'
-import type { Balance, BodyId, BuyResult, CareerConfig, CatchResult, EconomyState, GameSave, MoveResult, PaintId, Plan, RaceId, RaceResult, ReturnSummary, TapResult, UpgradeId } from '@ld/skirting-board-gp-core'
+import type { Balance, BodyId, BuyResult, CatchResult, ClaimResult, EconomyState, GameSave, ImproveResult, MoveOnResult, MoveResult, PaintId, PartId, Place, Plan, RaceId, RaceResult, ReturnSummary, TapResult, UpgradeId } from '@ld/skirting-board-gp-core'
 import { createIdleSession } from '@ld/game'
-import { buildTrack, buy, carRate, catchBattery, changeLook, crewBuy, earn, finishRace, MAX_COINS, moveHouse, newSave, rulesFor, settle, tap } from '@ld/skirting-board-gp-core'
+import { buildTrack, buy, carRate, catchBattery, changeLook, claimJob, crewBuy, earn, finishRace, improvePart, MAX_COINS, moveHouse, moveOn, newSave, placeFor, placeOf, rulesFor, settle, tap, togglePart } from '@ld/skirting-board-gp-core'
 
 export type GameStatus = 'loading' | 'ready' | 'future' | 'corrupt'
 
@@ -28,8 +28,6 @@ export interface GameView {
 }
 
 export interface SessionOptions {
-  balance: Balance
-  career: CareerConfig
   store: SnapshotStore<GameSave>
   clocks: IdleClocks
   /** Time away shorter than this is paid without a summary. */
@@ -58,8 +56,6 @@ function mergeSummary(earlier: ReturnSummary | null, later: ReturnSummary): Retu
  * to the background. Nothing here decides an outcome; it only asks the rules.
  */
 export class GameSession {
-  private readonly balance: Balance
-  private readonly career: CareerConfig
   private readonly store: SnapshotStore<GameSave>
   private readonly clocks: IdleClocks
   private readonly summaryAfterMs: number
@@ -76,18 +72,30 @@ export class GameSession {
   private booting: Promise<void> | null = null
 
   constructor(options: SessionOptions) {
-    this.balance = options.balance
-    this.career = options.career
     this.store = options.store
     this.clocks = options.clocks
     this.summaryAfterMs = options.summaryAfterMs ?? 60_000
-    this.save = newSave(this.balance, this.clocks.wall())
+    this.save = this.newGame()
     this.economy = this.save.economy
+    const home = placeFor(0).balance
     // The longest any player can be paid for. `pay` holds each one to what they have won.
-    const awayCapMs = Math.max(this.balance.awayCapMs, this.balance.perks.away.value)
+    const awayCapMs = Math.max(home.awayCapMs, home.perks.away.value)
     this.idle = createIdleSession({ clocks: this.clocks, awayCapMs, pay: (ms, mode) => this.pay(ms, mode) })
     this.view = this.makeView('loading', { fellBack: false, payout: null })
     this.store.subscribe(() => this.publish({}))
+  }
+
+  /** Where the team is: every number the rules run on comes from the house it is in. */
+  private get place(): Place {
+    return placeOf(this.economy)
+  }
+
+  private get balance(): Balance {
+    return this.place.balance
+  }
+
+  private newGame(): GameSave {
+    return newSave(placeFor(0).balance, this.clocks.wall())
   }
 
   subscribe = (listener: () => void) => {
@@ -117,7 +125,7 @@ export class GameSession {
     }
     // 0 is a save converted from the first playtest build, whose rules are gone: a new game, starting now.
     const fresh = loaded.kind === 'empty' || loaded.value.settledUtcMs === 0
-    this.save = fresh ? newSave(this.balance, this.clocks.wall()) : loaded.value
+    this.save = fresh ? this.newGame() : loaded.value
     this.economy = this.save.economy
     this.publish({ status: 'ready', fellBack: loaded.kind === 'loaded' && loaded.fellBack })
     this.collectAway(() => this.idle.start(this.save.settledUtcMs))
@@ -176,13 +184,35 @@ export class GameSession {
   /** Settles a race at the flag: the medal and its prize, paid and saved before the result is shown. */
   finishRace(id: RaceId, plan: Plan, level: number, taps: number): RaceResult {
     this.idle.tick()
-    return this.spend(finishRace(this.economy, this.balance, this.career, id, plan, level, taps))
+    return this.spend(finishRace(this.economy, this.balance, this.place.career, id, plan, level, taps))
   }
 
   /** Moves house for the blueprints the player was shown. */
   moveHouse(earned: number): MoveResult {
     this.idle.tick()
     return this.spend(moveHouse(this.economy, this.balance, earned))
+  }
+
+  /** Goes on to the next house. `from` is the one the player was told they were leaving. */
+  moveOn(from: number): MoveOnResult {
+    this.idle.tick()
+    return this.spend(moveOn(this.economy, from))
+  }
+
+  /** Takes a finished job off the board for its cogs. `serial` is the job the player was shown. */
+  claimJob(serial: number): ClaimResult<EconomyState> {
+    this.idle.tick()
+    return this.spend(claimJob(this.economy, serial))
+  }
+
+  /** Makes a gadget one level better for cogs. `fromLevel` is the level the player was shown. */
+  improvePart(id: PartId, fromLevel: number): ImproveResult<EconomyState> {
+    return this.spend(improvePart(this.economy, id, fromLevel))
+  }
+
+  /** Puts a gadget on the car, or takes it off. */
+  togglePart(id: PartId) {
+    this.change(togglePart(this.economy, id))
   }
 
   /** Sets how much of what is in hand the crew may spend on parts, percent. */
@@ -226,6 +256,15 @@ export class GameSession {
     void this.persist()
   }
 
+  /** How a year of the tour went has been shown, and does not come up by itself again. */
+  markYearSeen(year: number) {
+    if (this.save.yearsSeen >= year)
+      return
+    this.save = { ...this.save, yearsSeen: year }
+    this.publish({})
+    void this.persist()
+  }
+
   /** Playtest builds only: puts the game somewhere else. */
   replace(change: (economy: EconomyState) => EconomyState) {
     this.idle.tick()
@@ -260,7 +299,7 @@ export class GameSession {
   async reset() {
     this.stopTimer()
     await this.store.reset()
-    this.save = newSave(this.balance, this.clocks.wall())
+    this.save = this.newGame()
     this.economy = this.save.economy
     this.publish({ status: 'ready', fellBack: false, payout: null })
     this.idle.start(this.save.settledUtcMs)

@@ -1,4 +1,7 @@
 import { z } from 'zod'
+import { LAYOUT_IDS, raceIdSchema, ROOM_IDS } from './ids'
+
+export * from './ids'
 
 /**
  * Every number the economy runs on. The pure functions read only this, so a rebalance is a change here and in the
@@ -22,27 +25,6 @@ const upgradeSchema = z.object({
   shownAt: count,
 })
 
-/** The four circuits of the first room, which grow into one another. Each has a route in `track/house.ts`. */
-export const HOUSE_LAYOUT_IDS = ['bedroom', 'flyover', 'desk', 'hallway'] as const
-export type HouseLayoutId = typeof HOUSE_LAYOUT_IDS[number]
-
-/** The rooms after it, one circuit each. Each has a route in `track/rooms.ts`. */
-export const VENUE_LAYOUT_IDS = ['landing', 'study', 'kitchen', 'lounge', 'hall', 'garage', 'garden', 'loft', 'conservatory', 'club', 'cup'] as const
-export type VenueLayoutId = typeof VENUE_LAYOUT_IDS[number]
-
-/** Every circuit this build draws, in the order they are built. */
-export const LAYOUT_IDS = [...HOUSE_LAYOUT_IDS, ...VENUE_LAYOUT_IDS] as const
-export type LayoutId = typeof LAYOUT_IDS[number]
-
-/** The twelve rooms of the season, in order. The first has four circuits, every other one has its own. */
-export const ROOM_IDS = ['bedroom', ...VENUE_LAYOUT_IDS] as const
-export type RoomId = typeof ROOM_IDS[number]
-
-/** The room a circuit is in. */
-export function roomOf(layout: LayoutId): RoomId {
-  return (HOUSE_LAYOUT_IDS as readonly LayoutId[]).includes(layout) ? 'bedroom' : layout as VenueLayoutId
-}
-
 const trackSchema = z.object({
   id: z.enum(LAYOUT_IDS),
   price: count,
@@ -52,6 +34,8 @@ const trackSchema = z.object({
   pay: positive,
   /** Taps a second the crew does for the player once it is built, open or away. Nobody has to keep tapping. */
   crewTaps: count,
+  /** The race that has to have a medal before it can be built, or null when coins are enough. */
+  needs: raceIdSchema.nullable(),
 })
 
 /** What winning a medal in a room's first race gives for good. One each, in `balance.perks`. */
@@ -91,6 +75,8 @@ export const balanceSchema = z.object({
     /** Coins a tap, before the multiplier: base + tap levels. */
     tap: positive,
     tapPerLevel: count,
+    /** What a tap pays once everything else is counted, percent. A house on tour can change it. */
+    tapPercent: positive,
   }),
   /** One tap in `oneIn` is lucky and pays `times` as much. */
   lucky: z.object({ oneIn: positive, times: positive }),
@@ -113,8 +99,8 @@ export const balanceSchema = z.object({
    * adds `percent` to everything that pays.
    */
   moving: z.object({ laps: positive, percent: positive }),
-  /** Prize for each medal as a percentage of the room's price, and what a room's second and third races pay of that. */
-  prizes: z.object({ bronze: positive, silver: positive, gold: positive, races: z.array(positive).length(3), firstRoom: positive }),
+  /** Prize for each medal as a percentage of the room's price, and what each of a room's races pays of that, in order. */
+  prizes: z.object({ bronze: positive, silver: positive, gold: positive, races: z.array(positive).min(1), firstRoom: positive }),
 }).superRefine((balance, context) => {
   balance.tracks.forEach((track, index) => {
     const before = balance.tracks[index - 1]
@@ -141,7 +127,7 @@ export const DEFAULT_BALANCE: Balance = parseBalance({
   awayCapMs: 86_400_000,
   maxCars: 20,
   pace: { sprinter: 3, cruiser: 2, basePoints: 150, motorPoints: 9 },
-  pay: { lap: 10, lapPerSponsor: 4, tap: 1, tapPerLevel: 1 },
+  pay: { lap: 10, lapPerSponsor: 4, tap: 1, tapPerLevel: 1, tapPercent: 100 },
   lucky: { oneIn: 20, times: 10 },
   turbo: { taps: 40, ms: 8000, speed: 3 },
   battery: { firstAtMs: 70_000, minGapMs: 45_000, maxGapMs: 75_000, staysMs: 12_000, seconds: 20, taps: 30 },
@@ -153,21 +139,21 @@ export const DEFAULT_BALANCE: Balance = parseBalance({
     sponsor: { base: 150, growthPercent: 142, cap: 90, shownAt: 150 },
   },
   tracks: [
-    { id: 'bedroom', price: 0, cars: 3, pay: 1, crewTaps: 0 },
-    { id: 'flyover', price: 2000, cars: 6, pay: 2, crewTaps: 1 },
-    { id: 'desk', price: 36_000, cars: 10, pay: 4, crewTaps: 2 },
-    { id: 'hallway', price: 260_000, cars: 16, pay: 8, crewTaps: 3 },
-    { id: 'landing', price: 2_000_000, cars: 16, pay: 16, crewTaps: 3 },
-    { id: 'study', price: 12_000_000, cars: 17, pay: 32, crewTaps: 4 },
-    { id: 'kitchen', price: 80_000_000, cars: 17, pay: 64, crewTaps: 4 },
-    { id: 'lounge', price: 600_000_000, cars: 18, pay: 128, crewTaps: 5 },
-    { id: 'hall', price: 5_000_000_000, cars: 18, pay: 256, crewTaps: 5 },
-    { id: 'garage', price: 40_000_000_000, cars: 19, pay: 512, crewTaps: 6 },
-    { id: 'garden', price: 320_000_000_000, cars: 19, pay: 1024, crewTaps: 6 },
-    { id: 'loft', price: 2_400_000_000_000, cars: 20, pay: 2048, crewTaps: 7 },
-    { id: 'conservatory', price: 16_000_000_000_000, cars: 20, pay: 4096, crewTaps: 7 },
-    { id: 'club', price: 70_000_000_000_000, cars: 20, pay: 8192, crewTaps: 8 },
-    { id: 'cup', price: 300_000_000_000_000, cars: 20, pay: 16_384, crewTaps: 8 },
+    { id: 'bedroom', price: 0, cars: 3, pay: 1, crewTaps: 0, needs: null },
+    { id: 'flyover', price: 2000, cars: 6, pay: 2, crewTaps: 1, needs: null },
+    { id: 'desk', price: 36_000, cars: 10, pay: 4, crewTaps: 2, needs: null },
+    { id: 'hallway', price: 260_000, cars: 16, pay: 8, crewTaps: 3, needs: null },
+    { id: 'landing', price: 2_000_000, cars: 16, pay: 16, crewTaps: 3, needs: 'bedroom-1' },
+    { id: 'study', price: 12_000_000, cars: 17, pay: 32, crewTaps: 4, needs: 'landing-1' },
+    { id: 'kitchen', price: 80_000_000, cars: 17, pay: 64, crewTaps: 4, needs: 'study-1' },
+    { id: 'lounge', price: 600_000_000, cars: 18, pay: 128, crewTaps: 5, needs: 'kitchen-1' },
+    { id: 'hall', price: 5_000_000_000, cars: 18, pay: 256, crewTaps: 5, needs: 'lounge-1' },
+    { id: 'garage', price: 40_000_000_000, cars: 19, pay: 512, crewTaps: 6, needs: 'hall-1' },
+    { id: 'garden', price: 320_000_000_000, cars: 19, pay: 1024, crewTaps: 6, needs: 'garage-1' },
+    { id: 'loft', price: 2_400_000_000_000, cars: 20, pay: 2048, crewTaps: 7, needs: 'garden-1' },
+    { id: 'conservatory', price: 16_000_000_000_000, cars: 20, pay: 4096, crewTaps: 7, needs: 'loft-1' },
+    { id: 'club', price: 70_000_000_000_000, cars: 20, pay: 8192, crewTaps: 8, needs: 'conservatory-1' },
+    { id: 'cup', price: 300_000_000_000_000, cars: 20, pay: 16_384, crewTaps: 8, needs: 'club-1' },
   ],
   tracksShownAt: 700,
   perks: {

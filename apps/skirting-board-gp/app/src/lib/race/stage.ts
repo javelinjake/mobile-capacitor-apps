@@ -1,7 +1,8 @@
 import type { QualityTier, RenderFrame, RenderLoop } from '@ld/game'
-import type { BodyId, LayoutId, Patch, TrackDimensions } from '@ld/skirting-board-gp-core'
+import type { BodyId, Patch, TrackDimensions } from '@ld/skirting-board-gp-core'
 import type { FieldSnapshot } from './field'
 import type { LayoutParts } from './layouts'
+import type { Spot } from './scenery'
 import type { Fit } from './view'
 import { createRenderLoop } from '@ld/game'
 import { pointAt, roomOf } from '@ld/skirting-board-gp-core'
@@ -12,7 +13,7 @@ import { fieldPoses } from './field'
 import { RaceGrid } from './grid'
 import { drawTrace } from './layouts'
 import { PALETTE } from './palette'
-import { Scenery } from './scenery'
+import { sameSpot, Scenery } from './scenery'
 import { disposeTree } from './sketch'
 import { drawPatches } from './surfaces'
 import { blendFit, dropHeight, frame, revealMix } from './view'
@@ -39,7 +40,7 @@ export interface CarLook {
 
 /** A race to draw: where it is, what is on the road, and how far round each car is at a moment on the render clock. */
 export interface RaceScene {
-  layout: LayoutId
+  spot: Spot
   patches: readonly Patch[]
   laps: number
   /** The player's car first, then the other three. */
@@ -91,14 +92,16 @@ export class RaceStage {
   private readonly loop: RenderLoop
   private readonly resizeObserver: ResizeObserver
   private current: LayoutParts
+  /** Where `current` is. */
+  private spot: Spot
   private fit: Fit
   private reveal: Reveal | null = null
   private field: FieldSnapshot | null = null
   /** The race on now, with what it laid on the road. The day-to-day circuit waits in `after`. */
-  private race: { scene: RaceScene, patches: THREE.Group, after: LayoutId } | null = null
+  private race: { scene: RaceScene, patches: THREE.Group, after: Spot } | null = null
   private look: CarLook
   /** The circuit built ahead of time. */
-  private coming: LayoutId | null = null
+  private coming: Spot | null = null
   /** Render time each car was dropped on, for the ones bought while watching. */
   private readonly dropped = new Map<number, number | null>()
   private insets: StageInsets = { top: 0, bottom: 0 }
@@ -107,7 +110,7 @@ export class RaceStage {
   private reducedMotion: boolean
   private finished = false
 
-  constructor(private readonly canvas: HTMLCanvasElement, private readonly options: StageOptions, layout: LayoutId) {
+  constructor(private readonly canvas: HTMLCanvasElement, private readonly options: StageOptions, spot: Spot) {
     this.reducedMotion = options.reducedMotion
     this.look = options.look
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'default' })
@@ -137,9 +140,10 @@ export class RaceStage {
     this.camera.far = 60
     this.camera.updateMatrixWorld()
 
-    this.current = this.scenery.layout(layout)
+    this.spot = spot
+    this.current = this.scenery.layout(spot)
     this.current.mesh.visible = true
-    this.scenery.showRoom(layout)
+    this.scenery.showRoom(spot)
     this.fit = this.fitFor(this.current)
 
     this.loop = createRenderLoop({
@@ -198,31 +202,30 @@ export class RaceStage {
   }
 
   /** Builds a circuit and its room ahead of time, hidden, with their shaders, so showing it later costs nothing. */
-  prepare(id: LayoutId) {
+  prepare(spot: Spot) {
     if (this.finished)
       return
-    this.coming = id
+    this.coming = spot
     this.tidy()
-    if (this.scenery.has(id))
+    if (this.scenery.has(spot))
       return
-    const hide = this.scenery.reveal(id)
+    const hide = this.scenery.reveal(spot)
     this.renderer.compile(this.scene, this.camera)
     hide()
   }
 
   /** Shows a circuit. With `reveal`, the new route draws itself in, the track is laid on it and the camera moves over. */
-  showLayout(id: LayoutId, reveal = false) {
+  show(spot: Spot, reveal = false) {
     if (this.race) {
-      this.race.after = id
+      this.race.after = spot
       return
     }
-    const next = this.scenery.layout(id)
-    if (next === this.current)
+    if (sameSpot(spot, this.spot))
       return
     this.endReveal()
     const before = this.fit
-    const sameRoom = roomOf(id) === roomOf(this.current.id)
-    this.swap(next)
+    const sameRoom = this.inRoom(spot)
+    this.swap(spot)
     if (reveal && !this.reducedMotion) {
       // A new room is a cut, then the track is drawn in it: panning from one room to another would show neither.
       this.reveal = { fitFrom: sameRoom ? before : this.fit, start: null }
@@ -236,18 +239,24 @@ export class RaceStage {
   }
 
   /** Puts one circuit in place of another, leaving the new one's track hidden. */
-  private swap(next: LayoutParts) {
-    const newRoom = roomOf(next.id) !== roomOf(this.current.id)
+  private swap(spot: Spot) {
+    const newRoom = !this.inRoom(spot)
     this.current.mesh.visible = false
-    this.current = next
+    this.current = this.scenery.layout(spot)
+    this.spot = spot
     if (newRoom)
-      this.scenery.showRoom(next.id)
+      this.scenery.showRoom(spot)
     this.refit()
+  }
+
+  /** Whether a circuit is in the room on show now. */
+  private inRoom(spot: Spot): boolean {
+    return spot.ink === this.spot.ink && roomOf(spot.layout) === roomOf(this.spot.layout)
   }
 
   /** Lets go of rooms that are neither in view nor coming next. */
   private tidy() {
-    this.scenery.keep([this.current.id, ...(this.coming ? [this.coming] : []), ...(this.race ? [this.race.after] : [])])
+    this.scenery.keep([this.spot, ...(this.coming ? [this.coming] : []), ...(this.race ? [this.race.after] : [])])
   }
 
   /** Starts drawing a race instead of the day's running, until `endRace`. */
@@ -255,12 +264,12 @@ export class RaceStage {
     if (this.finished)
       return
     this.endReveal()
-    const after = this.race?.after ?? this.current.id
+    const after = this.race?.after ?? this.spot
     this.clearRace()
-    const parts = this.scenery.layout(scene.layout)
-    if (parts !== this.current)
-      this.swap(parts)
+    if (!sameSpot(scene.spot, this.spot))
+      this.swap(scene.spot)
     this.lay()
+    const parts = this.current
     const patches = drawPatches(parts.route, this.options.track, scene.patches)
     parts.patches.visible = false
     this.scene.add(patches)
@@ -278,7 +287,7 @@ export class RaceStage {
     const after = this.race?.after
     this.clearRace()
     if (after !== undefined)
-      this.showLayout(after)
+      this.show(after)
     this.tidy()
     this.loop.invalidate()
   }
@@ -396,7 +405,7 @@ export class RaceStage {
   /** Puts the current circuit's track, and the room it runs into, on show. */
   private lay() {
     this.current.mesh.visible = true
-    this.scenery.showRoom(this.current.id)
+    this.scenery.showRoom(this.spot)
     this.showCars(true)
   }
 

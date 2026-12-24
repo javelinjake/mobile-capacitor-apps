@@ -36,7 +36,7 @@ I designed and built all of it: product and interaction design, the client apps,
 | **Muddle Club** ([`apps/roomsnug`](apps/roomsnug)) | Thirteen party games for up to twelve phones in one room: quiz, draw, bluff, shout and keep your tea level by tilting your phone. | A realtime room server on Cloudflare Durable Objects with hibernating WebSockets, a pure reducer for game rules, per-player redacted views, motion sensors. |
 | **Brick Car** ([`apps/brick-car`](apps/brick-car)) | Build a toy car from bricks, drive it through challenges in a kitchen and a garden, change it and drive again. Runs entirely on the device. | three.js rendering, Rapier physics with a ray-cast vehicle, a fixed-step loop, landscape lock, an app with no backend at all. |
 | **Gym** ([`apps/gym`](apps/gym)) | A workout logger for putting the phone down between sets: log a quick workout, follow your own programme with suggested weights, pick one of seven library programmes or answer a few questions to get one. Free weights, machines, holds, carries, cardio and supersets, with set and rest timers, warm-ups, plate guidance, a guide to every exercise, progress charts, records and backups, all on the device. | Durable data with no backend: every change is one IndexedDB transaction that fails visibly rather than silently, a filterable exercise list from the forms package, offline use from the first launch. |
-| **Skirting Board GP** ([`apps/skirting-board-gp`](apps/skirting-board-gp)) | A tapping game: toy cars race round the skirting boards of a house. Tap the race for coins, spend them on faster motors and more cars, then plan and win races through twelve rooms to the House cup. The cars keep earning while you are away. No sign-in, adverts or purchases. | An idle-game clock that pays time away once and never twice, a save kept in two alternating checksummed slots, a three.js race drawn at a quality tier that steps down when the phone cannot keep up, sounds made from arithmetic rather than audio files, a game menu docked over the live game. |
+| **Skirting Board GP** ([`apps/skirting-board-gp`](apps/skirting-board-gp)) | A tapping game: toy cars race round the skirting boards of a house. Tap the race for coins, spend them on faster motors and more cars, then plan and win races through twelve rooms to the House cup, and go on tour round 36 more houses for about three years of play. The cars keep earning while you are away. No sign-in, adverts or purchases. | An idle-game clock that pays time away once and never twice, a save kept in two alternating checksummed slots, a three.js race drawn at a quality tier that steps down when the phone cannot keep up, sounds made from arithmetic rather than audio files, a game menu docked over the live game. |
 | **Template** ([`apps/template`](apps/template)) | The starting point every new app is copied from: auth, offline-first notes, settings. | The reference wiring for every shared package, and the integration tests that prove one user cannot reach another's data. |
 | **Playground** ([`apps/playground`](apps/playground)) | Every shared component with sample data, in five themes, with a reduced-motion switch. | The design system in isolation. |
 
@@ -374,11 +374,11 @@ No performance figures are claimed here; these are the mechanisms in the code.
 
 ## Testing and code quality
 
-**Test files:** 472 in total.
+**Test files:** 475 in total.
 
 | Kind | Files | Where |
 | --- | --- | --- |
-| Unit | 360 | Shared packages (107), game rules in each `core` (108 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club and Skirting Board GP), app logic, the room server, tooling (24) |
+| Unit | 363 | Shared packages (107), game rules in each `core` (110 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club and Skirting Board GP), app logic, the room server, tooling (24) |
 | Integration | 68 | Each api against a real Postgres (Pixel Pitch 42, Undisclosed Fee 13 run against each of its three edition apis, Template 12) and the Muddle Club Worker (1) |
 | End-to-end | 44 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template |
 

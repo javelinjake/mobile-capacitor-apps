@@ -9,21 +9,23 @@ import { useEffect, useState } from 'react'
 import { RouterProvider } from 'react-router'
 import { isMockBuild } from '@/lib/build'
 import { haptics } from '@/lib/feedback'
-import { BALANCE, CAREER, game } from '@/lib/game/game'
-import { atRoom } from '@/lib/game/playtest'
+import { game } from '@/lib/game/game'
+import { atLastRace, atRoom } from '@/lib/game/playtest'
 import { usePrefs } from '@/lib/prefs'
 import { PALETTE } from '@/lib/race'
 import { router } from '@/routes/router'
 
 // Development, tests and the playtest build: a hook for moving time on (`__sbgpPlaytest.advance(ms)`), handing over
-// coins (`.grant(coins)`) and skipping to a room (`.room('kitchen')`). A live build folds `isMockBuild` to false and drops it, and vite.config.ts fails the build if
-// the name is left.
+// coins (`.grant(coins)`), skipping to a room of the house the team is in (`.room('kitchen')`) and winning everything in
+// it (`.house()`). A live build folds `isMockBuild` to false and drops it, and vite.config.ts fails the build if the name
+// is left.
 if (isMockBuild) {
   Object.assign(globalThis, {
     __sbgpPlaytest: {
       advance: (ms: number) => game.advance(ms),
       grant: (coins: number) => game.grant(coins),
-      room: (room: RoomId) => game.replace(economy => atRoom(economy, BALANCE, CAREER, room)),
+      room: (room: RoomId) => game.replace(economy => atRoom(economy, room)),
+      house: () => game.replace(atLastRace),
     },
   })
 }

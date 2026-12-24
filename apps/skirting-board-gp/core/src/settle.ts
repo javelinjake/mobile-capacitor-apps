@@ -3,6 +3,7 @@ import type { EconomyState } from './state'
 import { rollBatteries } from './battery'
 import { payPercent, rulesFor } from './perks'
 import { currentTrack } from './state'
+import { nextJobMs, rollJobs } from './tour/jobs'
 
 /** Coins stop here: the largest round number below what a whole number can hold exactly. */
 export const MAX_COINS = 9_000_000_000_000_000
@@ -41,7 +42,7 @@ export function lapValue(state: Paying, balance: Balance): number {
 export function tapValue(state: Paying, balance: Balance): number {
   const { tap } = state.level
   const plain = (balance.pay.tap + balance.pay.tapPerLevel * tap) * milestoneFactor(balance, 'tap', tap) * currentTrack(state, balance).pay
-  return Math.floor(plain * payPercent(state, balance) / 100)
+  return Math.floor(plain * payPercent(state, balance) / 100 * balance.pay.tapPercent / 100)
 }
 
 /** Taps a second the crew does. */
@@ -78,6 +79,13 @@ export function settle(state: EconomyState, balance: Balance, ms: number): Settl
     throw new RangeError('Expected whole milliseconds')
   if (ms <= 0)
     return { state, laps: 0, credits: 0 }
+  // A job counts the laps run after it went up, so the time up to each one that is due is settled by itself.
+  const due = state.tour.house > 0 ? nextJobMs(state) : null
+  if (due !== null && due > 0 && due < ms) {
+    const first = settle(state, balance, due)
+    const rest = settle(first.state, balance, ms - due)
+    return { state: rest.state, laps: first.laps + rest.laps, credits: Math.min(MAX_COINS, first.credits + rest.credits) }
+  }
   const boosted = Math.min(ms, state.turbo.leftMs)
   const work = ms + boosted * (rulesFor(state, balance).turbo.speed - 1)
   let laps = 0
@@ -97,5 +105,5 @@ export function settle(state: EconomyState, balance: Balance, ms: number): Settl
     elapsed: state.elapsed + ms,
     turbo: boosted > 0 ? { ...state.turbo, leftMs: state.turbo.leftMs - boosted } : state.turbo,
   }
-  return { state: rollBatteries(raced, balance), laps, credits }
+  return { state: rollJobs(rollBatteries(raced, balance)), laps, credits }
 }

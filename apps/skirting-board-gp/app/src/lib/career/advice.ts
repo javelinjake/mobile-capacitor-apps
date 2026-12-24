@@ -1,11 +1,13 @@
 import type { CareerConfig, Cause, Outcome, Plan, Race } from '@ld/skirting-board-gp-core'
+import type { GadgetSaving } from './gadgets'
 import { pushMs, raceById, runRace, teamPace } from '@ld/skirting-board-gp-core'
 import { formatNumber } from '@ld/utils/number/format-number'
+import { PART_LABEL } from './tour-words'
 import { CAUSE_LABEL, LOST_WHERE } from './words'
 
-/** Seconds to a tenth, or a hundredth when that would say nothing: "1.4 s", "0.03 s". */
+/** Seconds to a tenth, or a hundredth when that would say nothing: "1.4 s", "0.03 s". Never none at all: somebody was ahead. */
 export function formatGap(ms: number): string {
-  return `${formatNumber(ms / 1000, { decimals: ms < 100 ? 2 : 1 })} s`
+  return `${formatNumber(Math.max(10, ms) / 1000, { decimals: ms < 100 ? 2 : 1 })} s`
 }
 
 /** A race time: "23.41 s", "1:04.20". */
@@ -18,14 +20,17 @@ export function formatRaceTime(ms: number): string {
 }
 
 /**
- * The one thing worth changing after a race that was not won: the part of the plan that cost the most, or a team that is
- * short of what the race asks, whichever lost more time. Null after a gold: there is nothing better to win.
+ * The one thing worth changing after a race that was not won: the part of the plan that cost the most, a gadget left at
+ * home, or a team that is short of what the race asks, whichever lost the most time. Null after a gold: there is nothing
+ * better to win.
  */
-export function adviceFor(career: CareerConfig, outcome: Outcome): string | null {
+export function adviceFor(career: CareerConfig, outcome: Outcome, gadget: Pick<GadgetSaving, 'id' | 'ms'> | null = null): string | null {
   if (outcome.medal === 3)
     return null
   const short = outcome.ms * outcome.levelsShort * career.team.perLevel / 100
   const { cost } = outcome
+  if (gadget && gadget.ms > Math.max(short, cost?.ms ?? 0))
+    return `The ${PART_LABEL[gadget.id].toLowerCase()} would have saved ${formatGap(gadget.ms)} here.`
   if (cost && cost.ms > short)
     return `Another plan would be quicker: this one lost ${formatGap(cost.ms)} ${LOST_WHERE[cost.cause]}.`
   if (outcome.levelsShort > 0)

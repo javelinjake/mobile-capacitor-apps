@@ -1,15 +1,23 @@
-import type { BodyId, EconomyState } from '@ld/skirting-board-gp-core'
-import { garageOf, goldCount, lookOf, roomsWon } from '@ld/skirting-board-gp-core'
+import type { BodyId, EconomyState, LookGoal, NextLook } from '@ld/skirting-board-gp-core'
+import { garageOf, lookOf, lookProgress } from '@ld/skirting-board-gp-core'
 import { formatNumber } from '@ld/utils/number/format-number'
 import { BODY_LABEL, PAINT_LABEL } from '@/lib/career/words'
 import { game } from '@/lib/game/game'
 import { bodySide, PALETTE } from '@/lib/race'
 import { ROSTER } from '@/lib/roster'
 
-/** The player's own car, number 04: paint for rooms won, body shapes for golds. Looks only. */
+const GOAL: Record<LookGoal, [one: string, many: string]> = { rooms: ['room won', 'rooms won'], golds: ['gold', 'golds'], houses: ['house won on tour', 'houses won on tour'] }
+
+/** What the next look is, what it takes, and how far off it is. */
+function nextWords(label: string, { by, count }: Pick<NextLook<string>, 'by' | 'count'>, progress: Record<LookGoal, number>): string {
+  return `Next: ${label}, with ${formatNumber(count)} ${GOAL[by][count === 1 ? 0 : 1]}. You have ${formatNumber(progress[by])}.`
+}
+
+/** The player's own car, number 04: paint for rooms and houses won, body shapes for golds and houses. Looks only. */
 export function CarTab({ economy }: { economy: EconomyState }) {
   const { paints, bodies, nextPaint, nextBody } = garageOf(economy)
   const look = lookOf(economy)
+  const progress = lookProgress(economy)
   return (
     <>
       <div className="flex flex-col items-center border-2 border-construction py-3">
@@ -34,7 +42,7 @@ export function CarTab({ economy }: { economy: EconomyState }) {
           ))}
         </div>
         {nextPaint
-          ? <p className="mt-1 text-sm text-base-content/80">{`Next: ${PAINT_LABEL[nextPaint.id]}, with ${formatNumber(nextPaint.rooms)} rooms won. You have ${formatNumber(roomsWon(economy))}.`}</p>
+          ? <p className="mt-1 text-sm text-base-content/80">{nextWords(PAINT_LABEL[nextPaint.id], nextPaint, progress)}</p>
           : <p className="mt-1 text-sm text-base-content/80">Every paint is yours.</p>}
       </section>
       <section aria-label="Body">
@@ -56,7 +64,7 @@ export function CarTab({ economy }: { economy: EconomyState }) {
           ))}
         </div>
         {nextBody
-          ? <p className="mt-1 text-sm text-base-content/80">{`Next: ${BODY_LABEL[nextBody.id]}, with ${formatNumber(nextBody.golds)} golds. You have ${formatNumber(goldCount(economy))}.`}</p>
+          ? <p className="mt-1 text-sm text-base-content/80">{nextWords(BODY_LABEL[nextBody.id], nextBody, progress)}</p>
           : <p className="mt-1 text-sm text-base-content/80">Every body is yours.</p>}
       </section>
     </>
@@ -69,7 +77,7 @@ function BodyDrawing({ body, colour, className }: { body: BodyId, colour: string
   return (
     <svg viewBox="0 0 100 45" className={className} aria-hidden="true">
       <g fill={colour} className="stroke-base-100" strokeWidth="0.8">
-        {extras.map(points => <polygon key={points} points={points} />)}
+        {[...new Set(extras)].map(points => <polygon key={points} points={points} />)}
         <polygon points={hull} />
       </g>
       {cabin ? <polygon points={cabin} className="fill-asphalt stroke-keyline" strokeWidth="0.8" /> : null}

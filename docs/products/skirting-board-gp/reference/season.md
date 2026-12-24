@@ -8,7 +8,7 @@ Earn coins, build the next circuit, win its first race, move in to the next room
 always shows the one next step: a circuit to save for, or race day.
 
 Rooms in order: bedroom (four circuits, ending in the hallway), landing, study, kitchen, lounge, front hall, garage,
-garden, loft, conservatory, club night, House cup.
+garden, loft, conservatory, club night, House cup. After the cup: [the tour](tour.md).
 
 ## Race day
 
@@ -48,7 +48,7 @@ best plan. `pnpm --filter @ld/skirting-board-gp-core races` prints every plan fo
 | Club night | Two days of earnings while away, not one |
 | House cup | Everything pays ×2 |
 
-- **Looks for the player's own car:** nine paints for rooms won, seven bodies for golds. None is quicker.
+- **Looks for the player's own car:** nine paints for rooms won, seven bodies for golds. None is quicker. The tour has more.
 
 ## Moving day
 
@@ -81,4 +81,4 @@ needed: a player who never moves still wins the cup.
 ## Trying it quickly
 
 The playtest build has "Skip to the …" in Settings, under Playtest tools. It puts the game at the next room with a team
-ready for its first race.
+ready for its first race. "Win this house" wins the season.

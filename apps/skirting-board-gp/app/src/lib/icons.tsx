@@ -67,6 +67,16 @@ export function CoinIcon({ className = 'size-5' }: { className?: string }) {
   )
 }
 
+/** A cog: what jobs and good medals on tour pay, and what makes gadgets better. */
+export function CogIcon({ className = 'size-5 text-medal-silver' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 20 20" className={className} aria-hidden="true">
+      {[0, 45, 90, 135, 180, 225, 270, 315].map(turn => <rect key={turn} x="8.2" y="1" width="3.6" height="4" fill="currentColor" transform={`rotate(${turn} 10 10)`} />)}
+      <circle cx="10" cy="10" r="4.5" fill="none" stroke="currentColor" strokeWidth="3.8" />
+    </svg>
+  )
+}
+
 export function TrophyIcon() {
   return (
     <Line>

@@ -1,4 +1,4 @@
-import type { LayoutId, RoomId } from '../balance'
+import type { LayoutId, RoomId } from '../ids'
 import type { Box, Floor } from './house'
 import type { RouteDefinition } from './route'
 

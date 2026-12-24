@@ -1,5 +1,5 @@
 import type { Balance, EconomyState, TrackStep, UpgradeId } from '@ld/skirting-board-gp-core'
-import { carRate, currentTrack, lapValue, nextMilestone, roomOf, rulesFor, tapValue, upgradeCap } from '@ld/skirting-board-gp-core'
+import { carRate, currentTrack, lapValue, nextMilestone, placeOf, racesHere, roomOf, rulesFor, tapValue, upgradeCap } from '@ld/skirting-board-gp-core'
 import { formatCompact, formatNumber } from '@ld/utils/number/format-number'
 import { carNumber } from '../roster'
 
@@ -43,11 +43,13 @@ export function milestoneLabel(balance: Balance, id: UpgradeId, level: number): 
 export function trackPerks(state: EconomyState, balance: Balance, next: TrackStep): string {
   const now = currentTrack(state, balance)
   const { extraCrewTaps } = rulesFor(state, balance)
+  const room = roomOf(next.id)
+  const races = racesHere(placeOf(state)).filter(race => race.room === room).length
   return [
     `Pay ×${formatNumber(next.pay / now.pay)}`,
     next.cars > now.cars ? `${next.cars} cars` : null,
     now.crewTaps === 0 ? 'A crew taps for you' : next.crewTaps > now.crewTaps ? `${next.crewTaps + extraCrewTaps} crew taps a second` : null,
-    roomOf(next.id) !== roomOf(now.id) ? '3 new races' : null,
+    room !== roomOf(now.id) ? `${races} new races` : null,
   ].filter(Boolean).join('  ·  ')
 }
 

@@ -3,10 +3,11 @@ import { expect, test } from '@playwright/test'
 
 const HOUR = 3_600_000
 
-interface Hook { __sbgpPlaytest: { advance: (ms: number) => Promise<void>, grant: (coins: number) => void, room: (room: string) => void } }
+interface Hook { __sbgpPlaytest: { advance: (ms: number) => Promise<void>, grant: (coins: number) => void, room: (room: string) => void, house: () => void } }
 const advance = (page: Page, ms: number) => page.evaluate(time => (globalThis as unknown as Hook).__sbgpPlaytest.advance(time), ms)
 const grant = (page: Page, coins: number) => page.evaluate(sum => (globalThis as unknown as Hook).__sbgpPlaytest.grant(sum), coins)
 const skipTo = (page: Page, room: string) => page.evaluate(id => (globalThis as unknown as Hook).__sbgpPlaytest.room(id), room)
+const winHouse = (page: Page) => page.evaluate(() => (globalThis as unknown as Hook).__sbgpPlaytest.house())
 
 test('every bedroom track can be built, one after another, up to the first race', async ({ page }) => {
   const errors: string[] = []
@@ -117,6 +118,52 @@ test('the house cup ends the season once, and moving day asks first', async ({ p
   await move.click()
   await page.getByRole('button', { name: 'Move house' }).click()
   await expect(page.getByTestId('upgrade-motor')).toHaveAccessibleName(/level 0/)
+})
+
+test('the tour goes from home to the first house, with a gadget on the car, and on to the next', async ({ page }) => {
+  await page.goto('/')
+  await expect(page.getByTestId('hud')).toBeVisible()
+  await winHouse(page)
+  await page.getByRole('button', { name: 'Keep racing' }).click()
+
+  // Asked first, and Cancel leaves everything where it was.
+  await page.getByTestId('move-on').click()
+  await page.getByRole('button', { name: 'Cancel' }).click()
+  await page.getByTestId('move-on').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Go on tour' }).click()
+  const arrival = page.getByTestId('arrival')
+  await expect(arrival).toContainText('Number 12')
+  await expect(arrival.getByTestId('reward')).toContainText('Wide tyres')
+  await page.getByRole('button', { name: 'Start racing' }).click()
+  await expect(page.getByTestId('upgrade-motor')).toHaveAccessibleName(/level 0/)
+
+  // A race there is against whoever lives in the house, and any medal counts.
+  await skipTo(page, 'club')
+  await page.getByTestId('race-day').click()
+  const gadget = page.getByTestId('gadgets').getByRole('checkbox', { name: /Wide tyres/ })
+  await expect(gadget).toBeChecked()
+  await gadget.uncheck({ force: true })
+  await gadget.check({ force: true })
+  await page.getByTestId('start-race').click()
+  await expect(page.getByTestId('race-panel')).toContainText('Nell')
+  await page.getByRole('button', { name: 'Skip to finish' }).click()
+  await expect(page.getByTestId('race-result')).toContainText('Games room sprint')
+  await page.getByRole('button', { name: 'Continue' }).click()
+
+  // Kept over a reload, with the jobs and the gadget behind the trophy.
+  await page.reload()
+  await page.getByTestId('season').click()
+  await expect(page.getByTestId('house-card')).toContainText('House 1 of 36')
+  await page.getByRole('radio', { name: 'Tools' }).check({ force: true })
+  await expect(page.getByTestId('job')).toHaveCount(3)
+  await expect(page.getByTestId('gadget-wide-tyres')).toContainText('On the car')
+  await page.getByRole('button', { name: 'Close' }).click()
+
+  await winHouse(page)
+  await page.getByTestId('move-on').click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Move on' }).click()
+  await expect(arrival).toContainText('House 2 of 36')
+  await expect(arrival.getByTestId('reward')).toContainText('Hill gear')
 })
 
 test('things appear in their own places: nothing moves', async ({ page }) => {

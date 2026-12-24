@@ -1,6 +1,8 @@
 import type { Plan } from '../state'
+import type { FittedPart } from '../tour/parts'
 import type { Route, Surface } from '../track'
 import type { CareerConfig, Effect, Race } from './config'
+import { PART_GAINS } from '../tour/parts'
 import { buildRoute, CIRCUITS, pointAt, SECTOR_FRACTIONS } from '../track'
 import { SETUP_IDS } from './config'
 
@@ -48,7 +50,17 @@ export function patchesOf(race: Race) {
   return race.patches ?? CIRCUITS[race.layout].patches
 }
 
+const lapsWorkedOut = new WeakMap<Race, [Slice[]?, Slice[]?]>()
+
+/** A race's lap in slices. Kept for as long as the race is: comparing plans asks for the same lap many times over. */
 function lapSlices(career: CareerConfig, race: Race, other: boolean): Slice[] {
+  let ways = lapsWorkedOut.get(race)
+  if (!ways)
+    lapsWorkedOut.set(race, ways = [])
+  return ways[other ? 1 : 0] ??= workOutLap(career, race, other)
+}
+
+function workOutLap(career: CareerConfig, race: Race, other: boolean): Slice[] {
   const route = routeOf(race, other)
   const { bend, slope } = career
   return Array.from({ length: career.slices }, (_, index) => {
@@ -68,10 +80,20 @@ function lapSlices(career: CareerConfig, race: Race, other: boolean): Slice[] {
   })
 }
 
-/** What a plan does to the car: its set-up and the room's decision, one on top of the other. */
+/** What a race part does at its level, as an effect: what each level adds, that many times. */
+export function partEffect({ id, level }: FittedPart): Effect {
+  const { surfaces, ...gains } = PART_GAINS[id]
+  const at = (gain: number) => 100 + gain * level
+  return {
+    ...Object.fromEntries(Object.entries(gains).map(([key, gain]) => [key, at(gain)])),
+    ...(surfaces ? { surfaces: Object.fromEntries(Object.entries(surfaces).map(([key, gain]) => [key, at(gain)])) } : {}),
+  }
+}
+
+/** What a plan does to the car: its set-up, the room's decision and the race parts, one on top of the other. */
 function effectsOf(career: CareerConfig, race: Race, plan: Plan): Effect[] {
   const option = career.options[race.room].find(each => each.id === plan.option)
-  return option ? [career.setups[plan.setup], option.effect] : [career.setups[plan.setup]]
+  return [career.setups[plan.setup], ...(option ? [option.effect] : []), ...(plan.parts ?? []).map(partEffect)]
 }
 
 const share = (percent: number | undefined) => (percent ?? 100) / 100
@@ -136,11 +158,11 @@ export function runRace(career: CareerConfig, race: Race, plan: Plan, pace = 100
   return run
 }
 
-/** Every plan a race can be run with. */
-export function plansFor(career: CareerConfig, race: Race): Plan[] {
+/** Every plan a race can be run with, all with the same race parts on the car. */
+export function plansFor(career: CareerConfig, race: Race, parts?: Plan['parts']): Plan[] {
   const options = career.options[race.room]
   const choices = options.length > 0 ? options.map(option => option.id) : [null]
-  return SETUP_IDS.flatMap(setup => choices.map(option => ({ setup, option })))
+  return SETUP_IDS.flatMap(setup => choices.map(option => ({ setup, option, ...(parts ? { parts } : {}) })))
 }
 
 /** Laps done by a run `ms` after the start, from 0 to its number of laps. Stands still during a stop. */

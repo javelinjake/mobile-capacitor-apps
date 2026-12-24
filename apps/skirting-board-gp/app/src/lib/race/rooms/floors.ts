@@ -78,6 +78,18 @@ export function floorPattern(room: RoomId, floor: Floor): number[] {
       return tiles(floor, 0.5)
     case 'garage':
       return tiles(floor, 1.2)
+    case 'bathroom':
+      return tiles(floor, 0.2)
+    case 'utility':
+      return tiles(floor, 0.4)
+    case 'playroom':
+      return tiles(floor, 0.65)
+    case 'cellar':
+      return tiles(floor, 0.6)
+    case 'shed':
+      return boards(floor, 0.26, 'z')
+    case 'terrace':
+      return boards(floor, 0.12, 'x')
     case 'garden':
       return grass(floor)
     case 'club':

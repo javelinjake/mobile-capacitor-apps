@@ -3,6 +3,7 @@ import type { EconomyState } from './state'
 import { createRng, hashSeed } from '@ld/utils/random/rng'
 import { rulesFor } from './perks'
 import { creditsPerMs, earn, tapValue } from './settle'
+import { counted } from './tour/state'
 
 /** Milliseconds between battery `serial` going and the next one coming. */
 export function batteryGap(balance: Balance, seed: number, serial: number): number {
@@ -41,6 +42,6 @@ export function catchBattery(state: EconomyState, balance: Balance, serial: numb
   return {
     ok: true,
     credits,
-    state: { ...earn(state, credits), battery: { serial: next, at: state.elapsed + batteryGap(balance, state.seed, next) } },
+    state: { ...earn(counted(state, 'caught'), credits), battery: { serial: next, at: state.elapsed + batteryGap(balance, state.seed, next) } },
   }
 }

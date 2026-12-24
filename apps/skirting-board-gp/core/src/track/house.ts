@@ -1,4 +1,4 @@
-import type { HouseLayoutId } from '../balance'
+import type { HouseLayoutId } from '../ids'
 import type { RouteDefinition, Waypoint } from './route'
 import { onLegs } from './furniture'
 

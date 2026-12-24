@@ -1,22 +1,18 @@
-import type { RoomId, VenueLayoutId } from '../balance'
+import type { RoomId, VenueLayoutId } from '../ids'
 import type { Corner } from './loop'
 import type { Room } from './room'
-import type { Rise, RouteDefinition } from './route'
+import type { RouteDefinition } from './route'
 import { block, onLegs } from './furniture'
 import { HOUSE } from './house'
-import { loop } from './loop'
+import { backAndLeft, circuit, ramp, START, WALL } from './rooms-kit'
+import { TOUR_ROOMS } from './tour-rooms'
 
 /**
  * The rooms beyond the first house as data: floors, the furniture a car must miss, and the shape of each circuit. As in
  * `house.ts`, the renderer draws from these numbers and the track tests check against them. Metres; see `geometry.ts`.
  */
-const WALL = 0.04
-
-function backAndLeft(width: number, depth: number, height = 2.4) {
-  return [block('back-wall', 0, width, -WALL, 0, height), block('left-wall', -WALL, 0, 0, depth, height)]
-}
-
 export const ROOMS: Record<RoomId, Room> = {
+  ...TOUR_ROOMS,
   bedroom: { id: 'bedroom', edge: 'walls', floors: [HOUSE.floors.bedroom, HOUSE.floors.hallway], obstacles: HOUSE.obstacles },
   landing: {
     id: 'landing',
@@ -160,14 +156,6 @@ export const ROOMS: Record<RoomId, Room> = {
     ],
   },
 }
-
-const ramp = (at: string, height: number, plateau = 0.2): Rise => ({ at, height, plateau, ramp: height * 5.2 })
-
-function circuit(id: string, corners: Corner[], rises: Rise[] = []): RouteDefinition {
-  return { id, start: 'start', rises, waypoints: loop(corners) }
-}
-
-const START = { name: 'start', at: 0.35 }
 
 /** The back half of the study, shared by both ways round. */
 const STUDY_BACK: Corner[] = [

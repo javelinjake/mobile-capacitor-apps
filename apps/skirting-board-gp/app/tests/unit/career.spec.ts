@@ -26,12 +26,12 @@ describe('the words of the season', () => {
   })
 
   it('says what building does: a verb for the bedroom, moving in for a room', () => {
-    expect([buildLabel('flyover'), buildLabel('conservatory')]).toEqual(['Build the flyover', 'Move in: Conservatory'])
+    expect([buildLabel('flyover', 0), buildLabel('conservatory', 0), buildLabel('cup', 24)]).toEqual(['Build the flyover', 'Move in: Conservatory', 'Move in: Dining room'])
   })
 
   it('writes times and gaps', () => {
     expect([18_340, 64_200, 125_040].map(formatRaceTime)).toEqual(['18.34 s', '1:04.20', '2:05.04'])
-    expect([70, 1400].map(formatGap)).toEqual(['0.07 s', '1.4 s'])
+    expect([2, 70, 1400].map(formatGap)).toEqual(['0.01 s', '0.07 s', '1.4 s'])
   })
 })
 
@@ -79,10 +79,10 @@ describe('skipping to a room, for playtests', () => {
   it('leaves a save the game accepts, with a team ready for the first race', () => {
     for (const room of ROOM_IDS as readonly RoomId[]) {
       const save = newSave(BALANCE, 1)
-      const economy: EconomyState = atRoom(save.economy, BALANCE, CAREER, room)
+      const economy: EconomyState = atRoom(save.economy, room)
       expect(decodeSave({ ...save, economy }, BALANCE).ok, room).toBe(true)
       const charged = { ...save.economy, turbo: { ...save.economy.turbo, charge: BALANCE.turbo.taps - 1 } }
-      expect(decodeSave({ ...save, economy: atRoom(charged, BALANCE, CAREER, room) }, BALANCE).ok, `${room}, turbo nearly full`).toBe(true)
+      expect(decodeSave({ ...save, economy: atRoom(charged, room) }, BALANCE).ok, `${room}, turbo nearly full`).toBe(true)
       expect(teamLevel(economy), room).toBe(CAREER.races.find(race => race.id === `${room}-1`)!.level)
     }
   })

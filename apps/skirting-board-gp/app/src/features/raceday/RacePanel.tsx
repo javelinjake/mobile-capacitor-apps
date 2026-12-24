@@ -1,10 +1,13 @@
 import type { RaceRun } from '@/lib/game/race-run'
+import { houseOfRace } from '@ld/skirting-board-gp-core'
 import { formatNumber } from '@ld/utils/number/format-number'
 import { useSyncExternalStore } from 'react'
-import { PLACE_LABEL, RACE_LABEL, ROOM_LABEL, SETUP } from '@/lib/career/words'
+import { houseWords } from '@/lib/career/houses'
+import { raceLabel } from '@/lib/career/tour-words'
+import { PLACE_LABEL, ROOM_LABEL, SETUP } from '@/lib/career/words'
 import { LIGHTS } from '@/lib/game/race-run'
 import { PALETTE } from '@/lib/race'
-import { RIVALS, ROSTER } from '@/lib/roster'
+import { rivalNames } from '@/lib/roster'
 
 function useRaceView(run: RaceRun) {
   return useSyncExternalStore(run.subscribe, run.getView, run.getView)
@@ -14,13 +17,14 @@ function useRaceView(run: RaceRun) {
 export function RaceHud({ run }: { run: RaceRun }) {
   const view = useRaceView(run)
   const { race } = run
+  const house = houseOfRace(race.id)
   return (
     <header className="flex h-full flex-col items-center bg-linear-to-b from-base-100 via-base-100/80 to-transparent px-4 pt-[calc(var(--safe-top)+0.5rem)]" data-testid="race-hud">
       <div className="flex items-baseline gap-3">
         <span className="text-5xl font-bold leading-none" data-testid="race-place">{view.phase === 'lights' ? 'Ready' : PLACE_LABEL[view.places[0]! - 1]}</span>
         <span className="sb-num text-lg">{`Lap ${view.lap}/${race.laps}`}</span>
       </div>
-      <p className="mt-1 truncate text-sm">{`${ROOM_LABEL[race.room]}  ·  ${RACE_LABEL[race.id]}`}</p>
+      <p className="mt-1 truncate text-sm">{`${house > 0 ? houseWords(house).name : ROOM_LABEL[race.room]}  ·  ${raceLabel(race)}`}</p>
     </header>
   )
 }
@@ -45,8 +49,8 @@ export function StartLights({ run, top }: { run: RaceRun, top: number }) {
 export function RacePanel({ run, onLeave }: { run: RaceRun, onLeave: () => void }) {
   const view = useRaceView(run)
   const cars = [
-    { name: 'You', number: ROSTER[0], colour: null, setup: run.plan.setup },
-    ...RIVALS.map((rival, index) => ({ ...rival, colour: PALETTE.rivals[index]!, setup: run.rivals[index]!.plan.setup })),
+    { name: 'You', colour: null, setup: run.plan.setup },
+    ...rivalNames(houseOfRace(run.race.id)).map((name, index) => ({ name, colour: PALETTE.rivals[index]!, setup: run.rivals[index]!.plan.setup })),
   ]
   const { taps } = run.options.career.push
   return (

@@ -1,4 +1,4 @@
-import type { Balance, BodyId, Cause, LayoutId, Medal, PaintId, PerkKind, RaceId, RoomId, SetupId, Surface } from '@ld/skirting-board-gp-core'
+import type { Balance, BodyId, Cause, LayoutId, Medal, PaintId, PerkKind, RoomId, SeasonRaceId, SetupId, Surface } from '@ld/skirting-board-gp-core'
 import { formatNumber } from '@ld/utils/number/format-number'
 
 /** What everything in the season is called. The rules know only ids; every word a player reads about them is here. */
@@ -15,6 +15,12 @@ export const ROOM_LABEL: Record<RoomId, string> = {
   conservatory: 'Conservatory',
   club: 'Club night',
   cup: 'House cup',
+  bathroom: 'Bathroom',
+  playroom: 'Playroom',
+  cellar: 'Cellar',
+  utility: 'Utility room',
+  shed: 'Shed',
+  terrace: 'Roof terrace',
 }
 
 /** Each circuit's name: a room's own, once past the bedroom. */
@@ -26,13 +32,22 @@ export const LAYOUT_LABEL: Record<LayoutId, string> = {
   hallway: 'Hallway',
 }
 
-/** What that button says once it can be pressed. */
-export function buildLabel(id: LayoutId): string {
-  const verbs: Partial<Record<LayoutId, string>> = { flyover: 'Build the flyover', desk: 'Go under the desk', hallway: 'Open the hallway' }
-  return verbs[id] ?? `Move in: ${LAYOUT_LABEL[id]}`
+/** Two rooms of the season are named for what happened in them; in somebody else's house they are only rooms. */
+const ON_TOUR: Partial<Record<LayoutId | RoomId, string>> = { bedroom: 'Bedroom', club: 'Games room', cup: 'Dining room' }
+
+/** A room or a circuit as it is called in a house: 0 is home. */
+export function placeLabel(id: LayoutId | RoomId, house: number): string {
+  return (house > 0 ? ON_TOUR[id] : undefined) ?? LAYOUT_LABEL[id]
 }
 
-export const RACE_LABEL: Record<RaceId, string> = {
+/** What the next circuit's button says once it can be pressed. */
+export function buildLabel(id: LayoutId, house: number): string {
+  const verbs: Partial<Record<LayoutId, string>> = { flyover: 'Build the flyover', desk: 'Go under the desk', hallway: 'Open the hallway' }
+  return verbs[id] ?? `Move in: ${placeLabel(id, house)}`
+}
+
+/** The season's races. Those on tour are named by `raceLabel` in `tour-words.ts`. */
+export const RACE_LABEL: Record<SeasonRaceId, string> = {
   'bedroom-1': 'Straight sprint',
   'bedroom-2': 'Chair slalom',
   'bedroom-3': 'Toy train relay',
@@ -164,6 +179,48 @@ export const DECISION: Record<RoomId, { title: string, options: Record<string, C
       'long-run': { label: 'Long run', detail: 'Some grip, and the battery goes much further' },
     },
   },
+  bathroom: {
+    title: 'Under the bath',
+    options: {
+      'bath-mat': { label: 'Bath mat', detail: 'Grip in the wet, a touch slower on the straights' },
+      'slide': { label: 'Slide', detail: 'Quicker on dry floor, slips in the wet' },
+    },
+  },
+  playroom: {
+    title: 'The ramp',
+    options: {
+      'run-up': { label: 'Run-up', detail: 'Strong up the ramp, slower on the flat' },
+      'roll-down': { label: 'Roll down', detail: 'Fast on the flat and downhill, slow up the ramp' },
+    },
+  },
+  cellar: {
+    title: 'In the dark',
+    options: {
+      'lamp': { label: 'Lamp on', detail: 'Quicker in the bends, slower on the straights' },
+      'by-heart': { label: 'By heart', detail: 'Lamp off: quick on the straights, careful in the bends' },
+    },
+  },
+  utility: {
+    title: 'The spin cycle',
+    options: {
+      'wait-for-spin': { label: 'Wait for it', detail: 'Loses a moment at the start, then quicker everywhere' },
+      'through-spin': { label: 'Go through it', detail: 'No waiting, but shaken about all the way round' },
+    },
+  },
+  shed: {
+    title: 'Tyres',
+    options: {
+      knobbly: { label: 'Knobbly', detail: 'Grip on gravel, slower on boards' },
+      smooth: { label: 'Smooth', detail: 'Quick on boards, slow on gravel' },
+    },
+  },
+  terrace: {
+    title: 'The wind',
+    options: {
+      'sail-up': { label: 'Sail up', detail: 'Fast on the straights, held back on the climb' },
+      'sail-down': { label: 'Sail down', detail: 'Quick up the climb and steady in the bends' },
+    },
+  },
 }
 
 export const SURFACE_LABEL: Record<Surface, string> = { wet: 'Wet', rug: 'Rug', oil: 'Oil', gravel: 'Gravel', dust: 'Dust', sun: 'Hot sun', cones: 'Cones' }
@@ -196,7 +253,7 @@ export function perkWords(balance: Balance, kind: PerkKind): Choice {
     case 'turbo-taps':
       return { label: 'Quick charge', detail: `The turbo fills in ${number} taps` }
     case 'crew-buy':
-      return { label: 'Crew shopping', detail: 'The crew can buy parts for you. Set it in Season, under House' }
+      return { label: 'Crew shopping', detail: 'The crew can buy parts for you. Set it behind the trophy at the top' }
     case 'moving':
       return { label: 'Moving day', detail: 'Start the parts again for blueprints that raise all pay' }
     case 'battery':
@@ -220,5 +277,41 @@ export function perkWords(balance: Balance, kind: PerkKind): Choice {
   }
 }
 
-export const PAINT_LABEL: Record<PaintId, string> = { house: 'House white', amber: 'Amber', sky: 'Sky', rose: 'Rose', leaf: 'Leaf', acid: 'Acid', plum: 'Plum', signal: 'Signal red', gold: 'Cup gold' }
-export const BODY_LABEL: Record<BodyId, string> = { racer: 'Racer', hatch: 'Hatchback', roadster: 'Roadster', pickup: 'Pickup', wedge: 'Wedge', float: 'Milk float', engine: 'Fire engine' }
+export const PAINT_LABEL: Record<PaintId, string> = {
+  house: 'House white',
+  amber: 'Amber',
+  sky: 'Sky',
+  rose: 'Rose',
+  leaf: 'Leaf',
+  acid: 'Acid',
+  plum: 'Plum',
+  signal: 'Signal red',
+  gold: 'Cup gold',
+  mint: 'Mint',
+  coral: 'Coral',
+  navy: 'Navy',
+  lemon: 'Lemon',
+  cherry: 'Cherry',
+  teal: 'Teal',
+  lilac: 'Lilac',
+  copper: 'Copper',
+  snow: 'Snow',
+  midnight: 'Midnight',
+  silver: 'Silver',
+  champion: 'Champion yellow',
+}
+export const BODY_LABEL: Record<BodyId, string> = {
+  racer: 'Racer',
+  hatch: 'Hatchback',
+  roadster: 'Roadster',
+  pickup: 'Pickup',
+  wedge: 'Wedge',
+  float: 'Milk float',
+  engine: 'Fire engine',
+  camper: 'Camper van',
+  bus: 'Double-decker',
+  dragster: 'Dragster',
+  bubble: 'Bubble car',
+  rocket: 'Rocket',
+  cup: 'The cup itself',
+}

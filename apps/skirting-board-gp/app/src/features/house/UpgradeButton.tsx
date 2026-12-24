@@ -1,19 +1,18 @@
-import type { EconomyState, Offer } from '@ld/skirting-board-gp-core'
+import type { Balance, EconomyState, Offer } from '@ld/skirting-board-gp-core'
 import { formatCompact, formatNumber } from '@ld/utils/number/format-number'
 import { useState } from 'react'
 import { effectOf, fullLabel, milestoneLabel, UPGRADE_LABEL } from '@/lib/game/display'
-import { BALANCE } from '@/lib/game/game'
 import { CoinIcon, UpgradeIcon } from '@/lib/icons'
 
 /**
  * One upgrade: what it is, what the next level does and its price. Bright when it can be bought. Until then a bar shows
  * how near it is, and a press shakes the price instead of doing nothing.
  */
-export function UpgradeButton({ economy, offer, onBuy }: { economy: EconomyState, offer: Offer, onBuy: () => void }) {
+export function UpgradeButton({ economy, balance, offer, onBuy }: { economy: EconomyState, balance: Balance, offer: Offer, onBuy: () => void }) {
   const { id, level, price, affordable } = offer
   const [refused, setRefused] = useState(0)
-  const milestone = price === null ? null : milestoneLabel(BALANCE, id, level)
-  const effect = price === null ? fullLabel(economy, BALANCE, id) : effectOf(economy, BALANCE, id)
+  const milestone = price === null ? null : milestoneLabel(balance, id, level)
+  const effect = price === null ? fullLabel(economy, balance, id) : effectOf(economy, balance, id)
   const progress = price === null ? 0 : Math.min(1, economy.coins / price)
 
   return (

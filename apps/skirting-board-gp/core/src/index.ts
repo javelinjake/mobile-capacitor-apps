@@ -12,6 +12,7 @@ export * from './save'
 export * from './settle'
 export * from './state'
 export * from './tap'
+export * from './tour'
 export * from './track'
 export * from './upgrades'
 

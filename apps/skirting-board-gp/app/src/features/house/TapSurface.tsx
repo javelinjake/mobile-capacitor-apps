@@ -2,12 +2,12 @@ import type { CelebrationContent } from './Celebration'
 import type { RaceRun } from '@/lib/game/race-run'
 import type { GameView } from '@/lib/game/session'
 import type { RaceStage, StageInsets } from '@/lib/race'
-import { batteryNow, rulesFor } from '@ld/skirting-board-gp-core'
+import { batteryNow, placeOf, rulesFor } from '@ld/skirting-board-gp-core'
 import { formatCompact } from '@ld/utils/number/format-number'
 import { useCallback, useEffect, useRef } from 'react'
 import { haptics } from '@/lib/feedback'
 import { Floaters } from '@/lib/floaters'
-import { BALANCE, game } from '@/lib/game/game'
+import { game } from '@/lib/game/game'
 import { playSound, playTap } from '@/lib/sounds'
 import { LooseBattery } from './LooseBattery'
 
@@ -25,6 +25,7 @@ export function TapSurface({ view, run, stage, insets, reducedMotion, onCelebrat
   onCelebrate: (content: CelebrationContent) => void
 }) {
   const { economy } = view.save
+  const { balance } = placeOf(economy)
   const floaters = useRef<Floaters | null>(null)
   const surface = useRef<HTMLButtonElement>(null)
   const layer = useCallback((element: HTMLDivElement | null) => {
@@ -51,7 +52,7 @@ export function TapSurface({ view, run, stage, insets, reducedMotion, onCelebrat
       haptics.tick(result.lucky ? 'heavy' : 'light')
       return
     }
-    const { turbo } = rulesFor(result.state, BALANCE)
+    const { turbo } = rulesFor(result.state, balance)
     if (result.turbo) {
       playSound('turbo')
       haptics.buzz('success')
@@ -79,7 +80,7 @@ export function TapSurface({ view, run, stage, insets, reducedMotion, onCelebrat
       floaters.current?.show(line.x, line.y, `+${formatCompact(payout.credits)}`, 'lap', reducedMotion)
   }, [payout, run, stage, reducedMotion])
 
-  const battery = run ? null : batteryNow(economy, BALANCE)
+  const battery = run ? null : batteryNow(economy, balance)
   const catchIt = (serial: number, clientX: number, clientY: number) => {
     const box = surface.current!.getBoundingClientRect()
     const result = game.catchBattery(serial)
@@ -113,7 +114,7 @@ export function TapSurface({ view, run, stage, insets, reducedMotion, onCelebrat
       >
         {economy.taps === 0 ? <span className="sb-here" style={{ top: `calc(${insets.top}px + (100% - ${insets.top + insets.bottom}px) / 2)` }} aria-hidden="true" /> : null}
       </button>
-      {battery ? <LooseBattery key={battery.serial} battery={battery} insets={insets} reducedMotion={reducedMotion} onCatch={catchIt} /> : null}
+      {battery ? <LooseBattery key={battery.serial} battery={battery} staysMs={balance.battery.staysMs} insets={insets} reducedMotion={reducedMotion} onCatch={catchIt} /> : null}
       <div ref={layer} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden="true" />
     </>
   )

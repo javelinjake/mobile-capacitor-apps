@@ -6,7 +6,7 @@ import { path, WALL_HEIGHT } from './kit'
 const { fill, fillLight, fillDark, accents, leaf, leafDark, terracotta } = PALETTE
 
 /** A plant in a pot that fills `x, z`, as wide as `radius`. */
-function plant(kit: Kit, x: number, z: number, radius: number, kind: 'bush' | 'palm' | 'cactus') {
+export function plant(kit: Kit, x: number, z: number, radius: number, kind: 'bush' | 'palm' | 'cactus') {
   const pot = radius * 0.95
   kit.cylinder(x, 0, z, radius, radius * 0.72, pot, terracotta)
   if (kind === 'bush') {
