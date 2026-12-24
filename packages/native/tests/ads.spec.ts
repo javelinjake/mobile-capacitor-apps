@@ -10,6 +10,8 @@ const plugin = vi.hoisted(() => ({
   prepareError: undefined as unknown,
   showError: undefined as unknown,
   shown: 0,
+  /** What the last rewarded ad was asked for with. */
+  prepared: undefined as unknown,
   earn: undefined as undefined | (() => void),
   emit(event: string) {
     for (const listener of plugin.listeners.get(event) ?? [])
@@ -22,6 +24,7 @@ vi.mock('../src/platform', () => ({ isNativePlatform: () => true }))
 vi.mock('@capacitor-community/admob', () => ({
   MaxAdContentRating: { General: 'General' },
   RewardAdPluginEvents: { Rewarded: 'rewarded', Showed: 'showed', Dismissed: 'dismissed', FailedToShow: 'failedToShow' },
+  InterstitialAdPluginEvents: { Dismissed: 'interstitialDismissed', FailedToShow: 'interstitialFailedToShow' },
   AdMob: {
     requestConsentInfo: async () => ({ canRequestAds: plugin.canRequestAds, isConsentFormAvailable: false }),
     showConsentForm: async () => ({ canRequestAds: plugin.canRequestAds }),
@@ -32,9 +35,19 @@ vi.mock('@capacitor-community/admob', () => ({
       plugin.listeners.set(event, set)
       return { remove: async () => void set.delete(listener) }
     },
-    prepareRewardVideoAd: async () => {
+    prepareRewardVideoAd: async (asked: unknown) => {
+      plugin.prepared = asked
       if (plugin.prepareError)
         throw plugin.prepareError
+    },
+    prepareInterstitial: async () => {
+      if (plugin.prepareError)
+        throw plugin.prepareError
+    },
+    showInterstitial: async () => {
+      plugin.shown++
+      if (plugin.showError)
+        throw plugin.showError
     },
     showRewardVideoAd: () => {
       plugin.shown++
@@ -54,17 +67,18 @@ const options = { adId: 'unit', user: '7', note: 'stadium.1.sig', testing: true 
 const settle = () => new Promise(resolve => setTimeout(resolve, 0))
 const listenerCount = () => [...plugin.listeners.values()].reduce((sum, set) => sum + set.size, 0)
 
-describe('showRewardedAd', () => {
-  beforeEach(() => {
-    vi.resetModules()
-    plugin.listeners.clear()
-    plugin.canRequestAds = true
-    plugin.prepareError = undefined
-    plugin.showError = undefined
-    plugin.shown = 0
-    plugin.earn = undefined
-  })
+beforeEach(() => {
+  vi.resetModules()
+  plugin.listeners.clear()
+  plugin.canRequestAds = true
+  plugin.prepareError = undefined
+  plugin.showError = undefined
+  plugin.prepared = undefined
+  plugin.shown = 0
+  plugin.earn = undefined
+})
 
+describe('showRewardedAd', () => {
   it('answers "closed" when the ad is closed before the reward, instead of waiting for ever', async () => {
     const { showRewardedAd } = await import('../src/ads')
     const outcome = showRewardedAd(options)
@@ -118,5 +132,57 @@ describe('showRewardedAd', () => {
 
     expect(await showRewardedAd(options)).toBe('unavailable')
     expect(plugin.shown).toBe(0)
+  })
+
+  it('asks Google to tell the server only when the app has one', async () => {
+    const { showRewardedAd } = await import('../src/ads')
+    plugin.prepareError = new Error('no fill')
+
+    await showRewardedAd(options)
+    expect(plugin.prepared).toMatchObject({ ssv: { userId: '7', customData: 'stadium.1.sig' } })
+
+    await showRewardedAd({ adId: 'unit', testing: true })
+    expect(plugin.prepared).not.toHaveProperty('ssv')
+  })
+})
+
+describe('loadInterstitialAd', () => {
+  const unit = { adId: 'unit', testing: true }
+
+  it('shows nothing until asked, then answers once the ad has been closed', async () => {
+    const { loadInterstitialAd } = await import('../src/ads')
+    const show = await loadInterstitialAd(unit)
+    expect(plugin.shown).toBe(0)
+
+    let done: string | undefined
+    const outcome = show!().then(result => (done = result))
+    await settle()
+    expect(plugin.shown).toBe(1)
+    expect(done).toBeUndefined()
+
+    plugin.emit('interstitialDismissed')
+    expect(await outcome).toBe('closed')
+    expect(listenerCount()).toBe(0)
+  })
+
+  it('answers with nothing when there is no ad or ads were refused', async () => {
+    const { loadInterstitialAd } = await import('../src/ads')
+    plugin.prepareError = new Error('no fill')
+    expect(await loadInterstitialAd(unit)).toBeNull()
+
+    vi.resetModules()
+    plugin.prepareError = undefined
+    plugin.canRequestAds = false
+    const refused = await import('../src/ads')
+    expect(await refused.loadInterstitialAd(unit)).toBeNull()
+  })
+
+  it('answers "unavailable" when the ad will not show after all', async () => {
+    const { loadInterstitialAd } = await import('../src/ads')
+    const show = await loadInterstitialAd(unit)
+    plugin.showError = new Error('expired')
+
+    expect(await show!()).toBe('unavailable')
+    expect(listenerCount()).toBe(0)
   })
 })

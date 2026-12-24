@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<resources>
+    <string name="app_name">Not Next to Keith Dev</string>
+    <string name="title_activity_main">Not Next to Keith Dev</string>
+    <string name="package_name">uk.co.lewisdigital.notnexttokeith.dev</string>
+    <string name="custom_url_scheme">uk.co.lewisdigital.notnexttokeith.dev</string>
+</resources>

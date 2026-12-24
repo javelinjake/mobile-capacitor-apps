@@ -1,0 +1,78 @@
+/* How things move at the table, and the confetti. Everything here is still under Less movement, never gone. */
+
+/* A guest sliding to another chair. Swapped guests cross over at the same time. */
+.keith-guest {
+  transition: transform 220ms ease-out;
+}
+
+/* The red zigzag, drawn from one end to the other. */
+.keith-zigzag path {
+  stroke-dasharray: 1;
+  animation: keith-draw 160ms linear both;
+}
+@keyframes keith-draw {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* A chair Nan is pointing at, or the one that would be dropped into. */
+.keith-lit {
+  animation: keith-breathe 900ms ease-in-out infinite alternate;
+}
+@keyframes keith-breathe {
+  from { stroke-width: 3; }
+  to { stroke-width: 6; }
+}
+
+/* Broken clues are striped as well as red, for anyone who does not see the red. */
+.keith-stripes {
+  background-image: repeating-linear-gradient(135deg, transparent 0 8px, color-mix(in oklab, var(--color-error-content) 9%, transparent) 8px 12px);
+}
+
+.keith-confetti {
+  position: absolute;
+  top: -5%;
+  width: 0.75rem;
+  height: 0.5rem;
+  border-radius: 2px;
+  animation: keith-fall linear both;
+}
+@keyframes keith-fall {
+  0% { opacity: 0; transform: translateY(0) rotate(0deg); }
+  8% { opacity: 1; }
+  85% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(60dvh) rotate(620deg); }
+}
+
+.reduce-effects .keith-guest {
+  transition: none;
+}
+.reduce-effects :is(.keith-zigzag path, .keith-lit) {
+  animation: none;
+}
+/* The keyframes are off, so the dashes that hide the line before it is drawn go too. */
+.reduce-effects .keith-zigzag path {
+  stroke-dasharray: none;
+}
+.reduce-effects .keith-confetti {
+  display: none;
+}
+
+/* The first wedding: Keith cannot wait. */
+.keith-hop {
+  animation: keith-hop 1.6s ease-in-out infinite;
+}
+@keyframes keith-hop {
+  0%, 60%, 100% { transform: none; }
+  72% { transform: translateY(-9px); }
+  84% { transform: none; }
+  90% { transform: translateY(-4px); }
+}
+.reduce-effects .keith-hop {
+  animation: none;
+}
+
+/* Switches that are on are green, like the ticks. Coral is kept for the one main button on a screen. */
+.toggle-primary:checked {
+  --input-color: var(--color-neutral);
+}

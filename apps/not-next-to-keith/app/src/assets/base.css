@@ -1,0 +1,152 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/ui/display.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled, never loaded from a CDN. Latin only: the game's text is English. Both SIL Open Font License. */
+@import "@fontsource/rozha-one/latin-400.css";
+@import "@fontsource/dm-sans/latin-400.css";
+@import "@fontsource/dm-sans/latin-500.css";
+@import "@fontsource/dm-sans/latin-700.css";
+@import "@fontsource/dm-sans/latin-800.css";
+@import "./table.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+
+/* A small phone, such as an iPhone SE, where a screen has to be a little tighter to fit. */
+@custom-variant short (@media (max-height: 43.75rem));
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+ * Marquee: a dark green marquee with cream tablecloths on it. The page is green (`bg-marquee`); cards, sheets and
+ * dialogs are cream, which is what daisyUI's base colours are here. Coral is for the one main button on a screen.
+ *
+ * Contrast: green on cream and on candle, coral text on coral, ink on cream, mint and cream on green all pass 4.5:1.
+ */
+@plugin "daisyui/theme" {
+  name: "marquee";
+  default: true;
+  prefersdark: true;
+  color-scheme: light;
+  --color-base-100: #FFF6EC;
+  --color-base-200: #F6EEE4;
+  --color-base-300: #F0E2D2;
+  --color-base-content: #14483B;
+  --color-primary: #F0705F;
+  --color-primary-content: #3A0E07;
+  --color-secondary: #FFE08A;
+  --color-secondary-content: #14483B;
+  --color-accent: #F6B9AE;
+  --color-accent-content: #3A0E07;
+  --color-neutral: #14483B;
+  --color-neutral-content: #FFF6EC;
+  --color-info: #FFE08A;
+  --color-info-content: #14483B;
+  --color-success: #DDEFE6;
+  --color-success-content: #14483B;
+  --color-warning: #FFE08A;
+  --color-warning-content: #14483B;
+  --color-error: #FFE3DE;
+  --color-error-content: #8E1F12;
+  --radius-selector: 1rem;
+  --radius-field: 1.125rem;
+  --radius-box: 1.625rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "DM Sans", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Rozha One", "Times New Roman", serif;
+  /* The room. The pictures use the same values from components/faces/palette.ts, and a test keeps them the same. */
+  --color-marquee: #14483B;
+  --color-light-marquee: #1C5A4A;
+  --color-evening: #0D352B;
+  --color-tablecloth: #FFF6EC;
+  --color-coral: #F0705F;
+  --color-candle: #FFE08A;
+  --color-blush: #F6B9AE;
+  --color-mint: #CFE3DA;
+  --color-clash: #FF4A38;
+  --color-ink: #4A4038;
+  --color-frame: #C98F55;
+  --color-dashes: #B8A894;
+}
+
+:root {
+  --ld-display-weight: 400;
+  --ld-label-font: var(--font-sans);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-marquee);
+    font-family: var(--font-sans);
+    font-weight: 500;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-candle);
+    outline-offset: 2px;
+  }
+
+  /* On cream, a candle outline is too faint to see. */
+  :is(.bg-base-100, .bg-base-200) :focus-visible {
+    outline-color: var(--color-marquee);
+  }
+}
+
+/*
+ * In the utilities layer so they beat daisyUI's own button rules, which are in a layer inside it. `:where` keeps them
+ * weaker than a Tailwind class on the button itself.
+ */
+@layer utilities {
+  /* Every button is at least 48 high, with words big enough to read at arm's length over a coffee. */
+  :where(.btn) {
+    min-height: 3rem;
+    font-size: 1.125rem;
+    font-weight: 700;
+    border-color: transparent;
+  }
+  :where(.btn-main) {
+    min-height: 3.5rem;
+    font-size: 1.25rem;
+    font-weight: 800;
+  }
+  /* The same colour as the words around it, on green or on cream. */
+  :where(.btn-ghost) {
+    color: inherit;
+  }
+  /* For a second choice on a cream card. */
+  :where(.btn-quiet) {
+    background-color: var(--color-base-300);
+    color: var(--color-base-content);
+  }
+  /* The shared switches write their small print in a paler shade of the words. From the darker green it is still readable. */
+  .settings-paper {
+    --color-base-content: var(--color-evening);
+  }
+  /* For a button on the green page. */
+  :where(.btn-evening) {
+    background-color: var(--color-evening);
+    color: var(--color-tablecloth);
+  }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-weight: 600;
+  color: var(--color-mint);
+}

@@ -182,6 +182,25 @@
         "initialJsKb": 400
       },
       "deployable": true
+    },
+    {
+      "slug": "not-next-to-keith",
+      "packageName": "@ld/app-not-next-to-keith",
+      "path": "apps/not-next-to-keith/app",
+      "core": {
+        "packageName": "@ld/not-next-to-keith-core",
+        "path": "apps/not-next-to-keith/core"
+      },
+      "web": "pwa",
+      "lighthousePaths": [
+        "/",
+        "/archive",
+        "/settings"
+      ],
+      "budget": {
+        "initialJsKb": 190
+      },
+      "deployable": false
     }
   ]
 }
