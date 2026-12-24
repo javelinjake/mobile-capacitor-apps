@@ -70,7 +70,18 @@ describe('dELETE /api/account', () => {
   })
 
   it('leaves the old session useless', async () => {
-    const response = await leaver.get('/api/notes')
+    // By its token: the browser's cookie went with the account.
+    expect(leaver.token).toBeTruthy()
+    const response = await call('GET', '/api/notes', { headers: { authorization: `Bearer ${leaver.token}` } })
     expect([401, 403]).toContain(response.status)
+  })
+
+  it('lets the same browser start again as a guest straight away', async () => {
+    const browser = await guest()
+    const before = browser.user!.id
+    await browser.delete('/api/account')
+    await browser.signInAnonymously()
+    expect(browser.user?.id).toBeGreaterThan(before)
+    expect((await browser.get('/api/notes')).status).toBe(200)
   })
 })
