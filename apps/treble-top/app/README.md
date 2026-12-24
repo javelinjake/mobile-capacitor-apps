@@ -32,7 +32,7 @@ Every number is in `../core/src/numbers.ts`: the throw, the board, the targets a
 
 ## The purchase
 
-One purchase, an entitlement called `whole_game`: the other two pubs, all 40 mats, and tonight’s run every night. The price on the button is the store’s. A live build with no RevenueCat key does not offer it (`.env.example`).
+One purchase, an entitlement called `whole_game`: the last pub, all 40 mats, and tonight’s run every night. The price on the button is the store’s. A live build with no RevenueCat key does not offer it (`.env.example`).
 
 ## Builds
 

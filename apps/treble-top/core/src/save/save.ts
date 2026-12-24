@@ -49,7 +49,7 @@ export interface Save {
   freeNight: string | null
   /** The one purchase. */
   unlocked: boolean
-  /** The buy screen has come up by itself after The Anchor’s landlord. It only does that once. */
+  /** The buy screen has come up by itself at the door of the last pub. It only does that once. */
   offered: boolean
   /** The throw has been taught, and three thrown to warm up. */
   warmedUp: boolean

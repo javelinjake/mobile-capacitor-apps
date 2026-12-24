@@ -65,7 +65,7 @@ export function SettingsScreen() {
         </ul>
         <div className="flex flex-col gap-3">
           <button type="button" className="btn btn-neutral w-full" onClick={() => void navigate(WARM_UP_AGAIN)}>Warm up again</button>
-          {isForSale && !save.unlocked ? <button type="button" className="btn btn-primary w-full" onClick={() => void navigate(unlockPlace('settings'))}>Get the other two pubs</button> : null}
+          {isForSale && !save.unlocked ? <button type="button" className="btn btn-primary w-full" onClick={() => void navigate(unlockPlace('settings'))}>Get the last pub and every mat</button> : null}
           {isForSale ? <RestoreButton className="btn btn-neutral w-full">Restore my purchase</RestoreButton> : null}
         </div>
         <MyTables />

@@ -14,6 +14,12 @@ How the documents here work: [product documents](../README.md).
 
 <!-- docs:index -->
 
+## Playtests
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [Treble Top playtest, 24 December 2026](playtests/2026-12-24.md) | 2026-12-24 |  |
+
 ## Reference
 
 | Document | Date | Summary |

@@ -12,8 +12,8 @@ Built on 24 December 2026 from the supplied [specification](../reference/SPEC.md
 - **The rules**, in `core`: the playable run’s own rules, ported to plain functions. 40,000 matches (348,570 darts)
   thrown through both gave the same answer every time. Copycat, and Free sample held with Boomerang, were left out of
   that check, because they were changed on purpose (below).
-- **The throw**: the last 90 ms of the finger, the sight where it was 130 ms before the lift, and speeds divided by the
-  size of the board on the screen, so a tablet does not throw harder than a phone.
+- **The throw**: the last 90 ms of the finger, a sight that is locked unless the finger is clearly sliding, and speeds
+  divided by the size of the board on the screen, so a tablet does not throw harder than a phone.
 - **Every screen on the canvas**, the icon and logo from code, and the iOS and Android projects.
 - **Tonight’s run**: the date is the seed. Mates’ tables are a small server (`apps/treble-top/api`): a code, a first
   name, matches won and darts used.
@@ -92,6 +92,8 @@ here is polished.
 | The offers come from one stream of chance | They depend only on the seed and the match, less what is held | Otherwise a dart thrown differently would change what your mates are offered |
 | Copycat copies the last mat picked before it | It looks past mats a second one would do nothing for, and its card says what it copies | A Copycat that does nothing looks broken |
 | Free sample with Boomerang | A dart comes back once at most | The two together gave a dart back twice |
+| The throw uses where the sight was 130 ms before the finger lifted | The sight does not move in a flick at all. It follows a finger only once that is clearly sliding, and locks again when the finger rests | On a phone it could be seen to move, and a slow flick threw from the wrong place. See [the first playtest](../playtests/2026-12-24.md) |
+| The Anchor is free | **The Lamb and Flag is free too**, so six matches of the nine. The £4.99 opens The Crooked Arm, the other 20 mats and tonight’s run | Asked for after the first playtest. `free` on each pub in `core/src/landlords/landlords.ts` |
 | Any flick counts | A finger that has stopped for 90 ms before it lifts does not throw | Changing your mind should not cost a dart |
 | A dart won for each pub cleared without a miss | One set a pub: Union, Feather, Disco, in that order | |
 | A mat is found when it is seen | When it is picked | “What you’ve found” is then what you’ve played with |
@@ -130,7 +132,6 @@ a player can be on five.
 
 ## Not tested
 
-It has been played in Chromium only, at phone, small phone and iPad sizes. An Android playtest build has been made, but
-it has not been opened on a phone, and the iOS project has not been compiled. Nor has it run in Safari, with a screen
-reader or with a real purchase. Nobody has listened to the sounds or felt the buzz, and a flick has only been
-thrown by a test, never by a thumb.
+It has been played in Chromium only, at phone, small phone and iPad sizes, and by the owner on an Android phone with the
+playtest build ([notes](../playtests/2026-12-24.md)). The iOS project has not been compiled. Nor has it run in Safari,
+with a screen reader or with a real purchase.

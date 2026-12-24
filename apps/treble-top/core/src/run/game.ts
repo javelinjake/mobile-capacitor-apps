@@ -100,7 +100,7 @@ export function stepUp(game: Game): Game {
   return { ...game, run, match: newMatch(run), stage: 'throwing' }
 }
 
-/** Waiting at the door of a pub that has not been paid for. */
+/** Waiting at the door of a pub that has not been paid for, which is the last one. */
 export const isAtTheDoor = (game: Game) => game.shelf === 'free' && !isOver(game) && !pubOf(game.run.match).free
 
 /** The game has been bought: the run carries on, and every mat can turn up from here. */

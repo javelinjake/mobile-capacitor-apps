@@ -8,7 +8,7 @@ export const CABINET = '/cabinet'
 export const ALL_MATS = '/mats'
 export const SETTINGS = '/settings'
 
-/** Where the game was offered from, which is all it counts about that. `door` is the end of The Anchor. */
+/** Where the game was offered from, which is all it counts about that. `door` is the last pub’s, after the free ones. */
 export const OFFERED_FROM = ['door', 'tonight', 'settings'] as const
 export type OfferedFrom = typeof OFFERED_FROM[number]
 

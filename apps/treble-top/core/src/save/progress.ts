@@ -48,7 +48,7 @@ export function nightPlayed(save: Save, date: string, game: Game): Save {
   return { ...save, nights: { ...save.nights, [date]: { ...night, game } }, cabinet: takeHome(save.cabinet, game) }
 }
 
-/** Paid for. The run waiting at the door of the second pub carries on, with the mats it had. */
+/** Paid for. The run waiting at the door of the last pub carries on, with the mats it had. */
 export function unlock(save: Save): Save {
   if (save.unlocked)
     return save

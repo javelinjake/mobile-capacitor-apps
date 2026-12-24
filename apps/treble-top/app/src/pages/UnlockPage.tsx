@@ -15,7 +15,7 @@ export function UnlockPage() {
       from={from}
       // The run waiting at the door carries on, with the mats it had.
       onOpen={from === 'door' ? () => void navigate(RUN, { replace: true }) : goBack}
-      onPlayTheAnchor={() => {
+      onStartAgain={() => {
         startRun()
         void navigate(RUN, { replace: true })
       }}

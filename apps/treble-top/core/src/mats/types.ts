@@ -46,7 +46,7 @@ export interface MatDetails extends Effect {
   /** One line, for the card. */
   text: string
   kind: MatKind
-  /** Turns up in the free pub. The rest come with the game. */
+  /** Turns up before the game is bought. The rest come with it. */
   free: boolean
   /** A second one would do nothing, so Copycat looks past it to the mat before. */
   oneIsPlenty?: true

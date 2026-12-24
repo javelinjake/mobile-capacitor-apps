@@ -57,7 +57,7 @@ describe('a run', () => {
     }
   })
 
-  it('offers only free mats in the free pub, and a Copycat only when there is something to copy', () => {
+  it('offers only free mats before the game is bought, and a Copycat only when there is something to copy', () => {
     for (let seed = 0; seed < 300; seed++) {
       expect(offerFor(newRun(seed), 'free').every(id => matById(id).free)).toBe(true)
       expect(offerFor(newRun(seed), 'all')).not.toContain('copy')
@@ -123,18 +123,23 @@ describe('a run', () => {
   })
 })
 
-describe('the free pub', () => {
-  /** Somebody who has just picked a mat after beating The Anchor. */
-  function atTheDoor(): Game {
+describe('the free pubs', () => {
+  /** Somebody who has just picked a mat after beating a pub’s landlord. The first pub is 0. */
+  function outOf(pub: number): Game {
     const game = newGame(4, 'free')
-    const landlordMatch = { ...game, run: { ...game.run, match: 2 }, stage: 'throwing' as const, match: { ...game.match, score: 149 } }
+    const landlordMatch = { ...game, run: { ...game.run, match: pub * 3 + 2 }, stage: 'throwing' as const, match: { ...game.match, score: 149 } }
     const won = throwInto(landlordMatch, S20)!.game
     return pickMat(won, won.offer[0]!)
   }
 
-  it('stops at the door of the next one, and carries on with the same mats once it is bought', () => {
-    const game = atTheDoor()
-    expect([game.run.match, isAtTheDoor(game)]).toEqual([3, true])
+  it('are the first two, with nobody stopped between them', () => {
+    const game = outOf(0)
+    expect([game.run.match, game.stage, isAtTheDoor(game)]).toEqual([3, 'throwing', false])
+  })
+
+  it('stop at the door of the last one, and carry on with the same mats once it is bought', () => {
+    const game = outOf(1)
+    expect([game.run.match, isAtTheDoor(game)]).toEqual([6, true])
     const opened = openTheDoor(game)
     expect(isAtTheDoor(opened)).toBe(false)
     expect(opened.run).toBe(game.run)
@@ -142,7 +147,7 @@ describe('the free pub', () => {
   })
 
   it('notes a pub won without a miss', () => {
-    expect(atTheDoor().cleanPubs).toEqual(['anchor'])
+    expect(outOf(0).cleanPubs).toEqual(['anchor'])
   })
 })
 

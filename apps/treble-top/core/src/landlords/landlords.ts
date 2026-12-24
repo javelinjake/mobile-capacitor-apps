@@ -56,7 +56,7 @@ const BY_ID = new Map(LANDLORDS.map(landlord => [landlord.id as string, landlord
 
 export const PUBS: readonly Pub[] = [
   { id: 'anchor', name: 'The Anchor', free: true, landlords: ['sheila', 'twins'] },
-  { id: 'lamb', name: 'The Lamb and Flag', free: false, landlords: ['norm', 'dot'] },
+  { id: 'lamb', name: 'The Lamb and Flag', free: true, landlords: ['norm', 'dot'] },
   { id: 'crooked', name: 'The Crooked Arm', free: false, landlords: ['stan', 'trev'] },
 ]
 

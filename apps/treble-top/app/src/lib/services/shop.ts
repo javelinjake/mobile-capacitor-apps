@@ -4,7 +4,7 @@ import { isMockBuild } from '@/lib/build'
 import { game } from '@/lib/save/game'
 
 /**
- * The one purchase: the other two pubs, every mat, and tonight's run every night. In RevenueCat it is an entitlement
+ * The one purchase: the last pub, every mat, and tonight's run every night. In RevenueCat it is an entitlement
  * called `whole_game`. Outside a live build the shop is a pretend one, which charges nothing and says yes.
  */
 export const { shopMode, useOffer, buy, restore, checkWhatIsOwned } = createUnlock({

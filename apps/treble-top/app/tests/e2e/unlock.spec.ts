@@ -6,33 +6,33 @@ import { openGame, readSave, skipDays } from './player'
 
 type Run = Game['run']
 
-/** Home, with a run waiting at the door of the second pub. */
+/** Home, with a run waiting at the door of the last pub. */
 async function openAtTheDoor(page: Page) {
   await openGame(page)
   const { cabinet } = await readSave(page)
   const game = newGame(7, 'free')
-  const run: Run = { ...game.run, match: 3, mats: ['fat', 'heavy', 'dog'] }
+  const run: Run = { ...game.run, match: 6, mats: ['fat', 'heavy', 'dog'] }
   await openGame(page, {
     warmedUp: true,
-    cabinet: { ...cabinet, landlords: ['sheila'] },
+    cabinet: { ...cabinet, landlords: ['sheila', 'dot'] },
     play: { game: { ...game, run, match: newMatch(run) }, cabinetBefore: cabinet },
   })
 }
 
-test('the game is offered at the second pub’s door, and the run goes on once it is paid for', async ({ page }) => {
+test('the game is offered at the last pub’s door, and the run goes on once it is paid for', async ({ page }) => {
   await openAtTheDoor(page)
   await page.getByRole('button', { name: 'Carry on your run' }).click()
-  await expect(page.getByRole('heading', { name: 'The Anchor’s beaten. Two pubs to go.' })).toBeVisible()
+  await expect(page.getByRole('heading', { name: 'Two pubs beaten. One to go.' })).toBeVisible()
   await page.getByRole('button', { name: 'Buy it for £4.99' }).click()
 
-  await expect(page.getByRole('heading', { name: 'The Lamb and Flag' })).toBeVisible()
-  expect(await readSave(page)).toMatchObject({ unlocked: true, play: { game: { run: { match: 3, mats: ['fat', 'heavy', 'dog'] } } } })
+  await expect(page.getByRole('heading', { name: 'The Crooked Arm' })).toBeVisible()
+  expect(await readSave(page)).toMatchObject({ unlocked: true, play: { game: { run: { match: 6, mats: ['fat', 'heavy', 'dog'] } } } })
 })
 
-test('The Anchor can be played for ever without paying', async ({ page }) => {
+test('the free pubs can be played for ever without paying', async ({ page }) => {
   await openAtTheDoor(page)
   await page.getByRole('button', { name: 'Carry on your run' }).click()
-  await page.getByRole('button', { name: 'Play The Anchor again' }).click()
+  await page.getByRole('button', { name: 'Start again at The Anchor' }).click()
   await expect(page.getByRole('heading', { name: 'The Anchor' })).toBeVisible()
   expect((await readSave(page)).unlocked).toBe(false)
 })

@@ -29,7 +29,7 @@ description and the long one, which were written with the game.
 > • Tonight’s run: the same landlords and the same mats for everybody, one go, and a table for your mates
 > • Tap to throw, a flick strength that suits your thumb, left-handed play, and a score that reads itself out
 >
-> The first pub is free for as long as you like. One payment opens the rest. No adverts, no coins, no paid darts.
+> The first two pubs are free for as long as you like. One payment opens the rest. No adverts, no coins, no paid darts.
 
 ## Pictures
 
