@@ -33,6 +33,8 @@ export default createViteConfig({
         backgroundColor: appMeta.backgroundColor,
         devEnabled: process.env.VITE_PWA_DEV === 'true',
         orientation: appMeta.orientation,
+        // The pretend server holds the whole season's tracks (about 700 KB). The live app never does, so it keeps the usual limit.
+        maxPrecacheKb: process.env.VITE_DATA_MODE === 'mock' ? 900 : undefined,
       }
     : undefined,
 })
