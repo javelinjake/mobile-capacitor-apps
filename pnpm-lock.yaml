@@ -153,6 +153,9 @@ catalogs:
     '@fontsource/jersey-10':
       specifier: ^5.3.0
       version: 5.3.0
+    '@fontsource/lexend':
+      specifier: ^5.3.1
+      version: 5.3.1
     '@fontsource/nunito':
       specifier: ^5.3.0
       version: 5.3.0
@@ -814,6 +817,9 @@ importers:
       '@capacitor/ios':
         specifier: 'catalog:'
         version: 8.7.1(@capacitor/core@8.7.1)
+      '@fontsource/lexend':
+        specifier: 'catalog:'
+        version: 5.3.1
       '@ld/config-capacitor':
         specifier: workspace:*
         version: link:../../../packages/config-capacitor
@@ -6061,6 +6067,9 @@ packages:
 
   '@fontsource/jersey-10@5.3.0':
     resolution: {integrity: sha512-1dOTUg3JXm/Ls6j4BEPLRF5DHGadCGQy/sIHS7L0SWauB2rEd2W6614Xufxoc+TVXtrt8kVR6IWh3RFkXmy/Cw==}
+
+  '@fontsource/lexend@5.3.1':
+    resolution: {integrity: sha512-gaHeY5TWiquQA/t7G7fixNChNdzQkUv3/EV9NeqyvvYRMb0b3Bh7SrKFzwDiDV5Ln06a7LlbhMrpNTXo4C/+EA==}
 
   '@fontsource/nunito@5.3.0':
     resolution: {integrity: sha512-vw9TaTQJ/zpEpKrsODuPmOvaVjXgdda6B+xXA4YqjrdeJ62MLgVoDerdRXFQHyBnSCt2yQ2nHKCHPP/Pv7Xq4Q==}
@@ -13594,6 +13603,8 @@ snapshots:
   '@fontsource/ibm-plex-mono@5.3.2': {}
 
   '@fontsource/jersey-10@5.3.0': {}
+
+  '@fontsource/lexend@5.3.1': {}
 
   '@fontsource/nunito@5.3.0': {}
 

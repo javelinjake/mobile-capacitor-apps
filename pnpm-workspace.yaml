@@ -48,6 +48,7 @@ catalog:
   "@dimforge/rapier3d-compat": 0.21.0
   "@fontsource/nunito": ^5.3.0
   "@fontsource-variable/lexend": ^5.3.1
+  "@fontsource/lexend": ^5.3.1
 
   # Backend (one Payload + Better Auth app per product; versions match lewis-digital-next-starter)
   next: ^16.4.2

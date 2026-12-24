@@ -67,6 +67,7 @@
     "@capacitor/android": "catalog:",
     "@capacitor/cli": "catalog:",
     "@capacitor/ios": "catalog:",
+    "@fontsource/lexend": "catalog:",
     "@ld/config-capacitor": "workspace:*",
     "@ld/config-eslint": "workspace:*",
     "@ld/config-playwright": "workspace:*",

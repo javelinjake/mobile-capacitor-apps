@@ -2,7 +2,7 @@ import type { Boast } from './boast'
 import { NUMBERS } from '@ld/half-time-core'
 import { BULB_CAP, BULB_OUTLINE, LIGHTS } from '@/components/Bulbs'
 import { hertzPath, hertzY } from '@/components/charts/scale'
-import { BOLT } from '@/components/Logo'
+import { BOLT } from '@/components/logo-bolt'
 
 /** The picture is the card on the daily screen, three times the size and with a navy border instead of round corners. */
 const WIDTH = 390

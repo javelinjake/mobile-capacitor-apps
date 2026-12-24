@@ -1,5 +1,4 @@
-/** Drawn on a board 40 wide and 60 high. */
-export const BOLT = 'M26 0L2 34H18L12 60L38 24H22Z'
+import { BOLT } from './logo-bolt'
 
 /** The name, with a bolt where the hyphen goes. Its size is the size of the text around it. */
 export function Logo({ className = '' }: { className?: string }) {
