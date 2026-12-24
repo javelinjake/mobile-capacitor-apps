@@ -50,6 +50,7 @@ const NO_CAPABILITIES: Required<NativeCapabilities> = {
   filePicker: false,
   ota: false,
   ads: false,
+  speech: false,
 }
 
 function iosOrientations(orientation: NativeIdentity['orientation'], tablet: boolean) {
