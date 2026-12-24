@@ -1,7 +1,7 @@
 import type { FieldResult } from '@ld/thatll-do-core'
 import { placeRows } from '@ld/thatll-do-core'
 import { describe, expect, it } from 'vitest'
-import { allHomeWords, fetchedWords, lambsWords, leftOutWords, tooManyWords } from '@/features/fields/result-words'
+import { allHomeWords, fetchedWords, lambsWords, leftOutWords, shutWords, tooManyWords } from '@/features/fields/result-words'
 import { bestWords, goWords, lostWords, nextGoWords, timeWords } from '@/features/trial/trial-words'
 import { clockWords, secondsWords } from '@/lib/words'
 
@@ -36,6 +36,10 @@ describe('when a field is over', () => {
     expect(leftOutWords({ lost: 3, flock: 169, isNew: true })).toBe('Three got left out overnight, so you’re down to 169.')
     expect(leftOutWords({ lost: 1, flock: 172, isNew: false })).toBe('One got left out overnight. This one’s only practice, so you’ve still got 172.')
     expect(tooManyWords({ count: 10, lost: 4 })).toContain('the most you can leave here is one')
+  })
+
+  it('says why the Fell is shut', () => {
+    expect(shutWords(184)).toBe('The Fell wants 200 sheep, and you’ve got 184. Three stars at an old field bring lambs.')
   })
 
   it('counts lambs and strays properly', () => {

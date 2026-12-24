@@ -8,7 +8,7 @@ import { Panel } from '@/components/Panel'
 import { Stars } from '@/components/Stars'
 import { useSave } from '@/lib/save/game'
 import { playSound } from '@/lib/sounds/sounds'
-import { allHomeWords, fetchedWords, lambsWords, leftOutWords, tooManyWords } from './result-words'
+import { allHomeWords, fetchedWords, lambsWords, leftOutWords, shutWords, tooManyWords } from './result-words'
 import { useNeighbour } from './use-neighbour'
 
 /** Rusty moves in after this one. */
@@ -74,11 +74,7 @@ function AllHome({ result, noDusk, onNext, onAgain, onFields }: { result: FieldR
       {result.isNew && result.id === FIELDS.length ? <p className="text-lg font-medium leading-snug">That’s every field there is. There’s a new trial every Monday.</p> : null}
       {next && isShut
         ? (
-            <p className="text-lg font-medium leading-snug">
-              The Fell wants 200 sheep, and you’ve got
-              {result.flock}
-              . Three stars at an old field bring lambs.
-            </p>
+            <p className="text-lg font-medium leading-snug">{shutWords(result.flock)}</p>
           )
         : null}
       <NextButton result={result} onNext={onNext} onFields={onFields} />

@@ -37,3 +37,8 @@ export function tooManyWords({ count, lost }: Pick<FieldResult, 'count' | 'lost'
   const most = count - Math.ceil(count * 9 / 10)
   return `${lost} still out, and the most you can leave here is ${inWords(most)}. They’re all still yours, so have another go.`
 }
+
+/** When the next field is the Fell's first, and there are not enough of them. */
+export function shutWords(flock: number): string {
+  return `The Fell wants 200 sheep, and you’ve got ${flock}. Three stars at an old field bring lambs.`
+}

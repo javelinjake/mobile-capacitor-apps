@@ -70,6 +70,7 @@ The order still matters. Put field 30 on a cheap phone first: a playtest build h
 | Keep your distance shows the first time they scatter | After the first field’s first real charge: six at once, fewer in a small flock | One sheep strays inside 40 on most goes, and the card would mean nothing |
 | The how-to card is in the middle, over the dog | Moved to one side | You could not see the dog it was about |
 | No dusk takes the clock away | Not in the weekly trial | The time is the score |
+| Three stars bring lambs | The first time at each field. After that, only while the flock is smaller than if it had never lost one | Otherwise one easy field played over and over makes 300, or a careless Lowland shuts the Fell for good |
 | “8 quicker than last time” | “8 quicker than your best” | Only the best is kept |
 | Settings’ rows | Also Vibration, Less movement, No ads, Take me off the trial table, and About | Every app here has the first two; the stores and the law want the others |
 | No way to Settings on Home’s board | A small round button | There was no other way in |
