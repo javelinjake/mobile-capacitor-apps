@@ -33,7 +33,7 @@ export const lines = {
   printerHandsFull: [tell('Your hands are full. Take that where it goes first.')],
   pickedUp: [tell('You pick up the gate handle. It’s still warm.')],
 
-  bexBeforeLooking: [bex('The gate’s out of the front door and down the path.')],
+  bexBeforeLooking: [bex('The gate? Down the stairs, out of the front door, and it’s at the end of the path.')],
   bexMeasured: [bex('It lives outside, that handle. Sun and rain. I’d be cross as well.')],
   bexPrinting: [bex('I can hear that thing through the wall, you know. It’s quite soothing.')],
   bexReady: [bex('It’s stopped humming. Is that good? I got used to it.')],
@@ -54,6 +54,9 @@ export const lines = {
   plant: [tell('Bex says it’s thriving. Bex is being kind.')],
   parcelShut: [tell('A parcel to post. You can’t get out of the garden yet.')],
   parcelOpen: [tell('A parcel to post. The post office is on the high street.')],
+  kettle: [tell('The kettle. It has either just boiled or is just about to.')],
+  table: [tell('Two people live here. There are five mugs on the table.')],
+  wellies: [tell('Bex’s wellies. The left one has a seedling in it.')],
   butt: [tell('The water butt. Full of rain, and one very calm frog.')],
   beans: [tell('Runner beans. They’ve already run as far as the top.')],
   sign: [tell('Right: the high street. Left: the allotments. Somebody has added “ha”.')],

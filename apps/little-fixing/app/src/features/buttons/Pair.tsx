@@ -22,7 +22,7 @@ export function Pair({ isSwapped, isGlass, hint, onA, onB }: {
   })
   const round = 'pointer-events-auto absolute touch-none rounded-full leading-none'
   return (
-    <div className="pointer-events-none relative h-[162px] w-[174px]" data-haptics="none">
+    <div className="pointer-events-none relative h-[162px] w-[174px]" data-hold data-haptics="none">
       <button
         type="button"
         data-press

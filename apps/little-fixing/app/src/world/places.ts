@@ -2,6 +2,7 @@ import type { RoomId } from '@ld/little-fixing-core'
 import type { Glow } from './art/light'
 import type { Area } from './camera'
 import { GARDEN_PICTURE, paintBeans, paintButt, paintGarden, paintGardenLit, paintSign, paintStreetLamp } from './art/garden'
+import { KITCHEN_PICTURE, paintKitchen, paintKitchenLit, paintTable, paintWellies } from './art/kitchen'
 import { paintParcel, paintPlant, paintRoom, paintRoomLit, ROOM_PICTURE } from './art/room'
 
 /** A thing that stands on the ground: you can be in front of it or behind it. */
@@ -28,6 +29,7 @@ export interface Place {
 }
 
 const inRoom = (x: number, y: number) => ({ x: x + ROOM_PICTURE.left, y: y + ROOM_PICTURE.top })
+const inKitchen = (x: number, y: number) => ({ x: x + KITCHEN_PICTURE.left, y: y + KITCHEN_PICTURE.top })
 const inGarden = (x: number, y: number) => ({ x: x + GARDEN_PICTURE.left, y })
 
 export const places: Record<RoomId, Place> = {
@@ -44,6 +46,20 @@ export const places: Record<RoomId, Place> = {
     glows: [
       { ...inRoom(73, 0), reach: { x: 72, y: 58 } },
       { ...inRoom(129, -8), reach: { x: 40, y: 34 } },
+    ],
+  },
+  kitchen: {
+    paint: paintKitchen,
+    paintLit: paintKitchenLit,
+    hasWayOutBelow: true,
+    picture: { x: -KITCHEN_PICTURE.left, y: -KITCHEN_PICTURE.top, width: KITCHEN_PICTURE.width, height: KITCHEN_PICTURE.height },
+    bounds: { x: -KITCHEN_PICTURE.left, y: -KITCHEN_PICTURE.top, width: KITCHEN_PICTURE.width, height: KITCHEN_PICTURE.height },
+    standing: [
+      { name: 'table', paint: paintTable, x: 104, feet: 65 },
+      { name: 'wellies', paint: paintWellies, x: 160, feet: 111 },
+    ],
+    glows: [
+      { ...inKitchen(148, -10), reach: { x: 92, y: 74 } },
     ],
   },
   garden: {

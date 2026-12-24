@@ -1,9 +1,9 @@
-import { act, cleanup, render, screen } from '@testing-library/react'
+import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '@/app/App'
 import { session } from '@/game/game'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
-import { BED, DOORMAT, FRONT_DOOR, GATE, playerOf, PRINTER } from './play'
+import { BED, GATE, playerOf, PRINTER } from './play'
 
 /** The whole app on a pretend phone: no Phaser, and a phone that writes down which colour its clock was asked to be. */
 const phone = vi.hoisted(() => ({ clock: [] as string[] }))
@@ -45,10 +45,10 @@ afterEach(() => {
 function openThePlastics() {
   play(() => {
     game.listen()
-    game.goTo(DOORMAT)
+    game.goOut()
     game.goTo(GATE)
     game.listen()
-    game.goTo(FRONT_DOOR)
+    game.goUp()
     game.goTo(PRINTER)
   })
   return screen.getByRole('dialog', { name: 'Gate handle' })
@@ -79,6 +79,39 @@ describe('leaving the app', () => {
   })
 })
 
+describe('a thumb resting on the game', () => {
+  /** Puts a finger down, and says whether the phone was told it is not a long press. */
+  function isLeftAlone(on: Element) {
+    const touch = createEvent.touchStart(on)
+    fireEvent(on, touch)
+    return touch.defaultPrevented
+  }
+
+  it('is never taken for a long press, so holding an arrow does not buzz a second time', () => {
+    // 1. Set up: Bex talking, and then the buttons for each way of walking, upright and sideways
+    turnTo(390, 844)
+    render(<App />)
+    const held = [screen.getByTestId('speech'), screen.getByTestId('village')].map(isLeftAlone)
+    play(() => game.listen())
+
+    // 2. Do one thing: rest a thumb on every one of them
+    for (const [width, height] of [[390, 844], [844, 390]] as const) {
+      turnTo(width, height)
+      for (const [walk, pad] of [['arrows', 'middle'], ['joystick', 'joystick'], ['follow', 'follow']] as const) {
+        act(() => updatePrefs({ upright: { walk, size: 'medium' }, sideways: { walk, size: 'medium' } }))
+        held.push(isLeftAlone(screen.getByTestId(pad)))
+      }
+      act(() => updatePrefs(DEFAULTS))
+      held.push(...['Walk up', 'Walk down', 'Walk left', 'Walk right', 'A', /^B:/].map(name => isLeftAlone(screen.getByRole('button', { name }))))
+    }
+
+    // 3. Check: all of them, and an ordinary button is still an ordinary button
+    expect(held).not.toContain(false)
+    expect(held).toHaveLength(20)
+    expect(isLeftAlone(screen.getByRole('button', { name: 'Controls' }))).toBe(false)
+  })
+})
+
 describe('the phone’s own clock and battery', () => {
   it('are light over your room and the night, and dark over the handheld and the garden by day', () => {
     // 1. Set up: upright, in your room in the morning
@@ -91,7 +124,7 @@ describe('the phone’s own clock and battery', () => {
     // 2. Do one thing: turn the phone, go outside, stay out until dark, and turn it back
     turnTo(844, 390)
     seen.push(now())
-    play(() => game.goTo(DOORMAT))
+    play(() => game.goOut())
     seen.push(now())
     play(() => game.waitUntil(22 * 60))
     seen.push(now())

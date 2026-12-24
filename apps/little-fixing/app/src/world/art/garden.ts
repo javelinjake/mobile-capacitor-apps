@@ -105,26 +105,47 @@ export function paintSea(frame: number) {
   })
 }
 
+/** How far along the house the windows over the door are. */
+const UPSTAIRS = [20, 76]
+
 function house(brush: Brush, x: number, y: number) {
   shade(brush, x - 3, y + 102, 116, 7, 0.3)
-  // Brick, 104 wide, under a roof that is wider at the bottom.
-  box(brush, PLUM, x + 3, y + 40, 106, 65)
-  courses(brush, { x: x + 4, y: y + 40, width: 104, height: 64 }, { width: 10, height: 4 }, '#A9543D', ['#C46A50'])
-  for (const [brickX, brickY] of [[8, 54], [31, 55], [54, 56], [78, 57]] as const)
+  // Two floors of brick, 104 wide, under a roof that is wider at the bottom.
+  box(brush, PLUM, x + 3, y + 26, 106, 79)
+  courses(brush, { x: x + 4, y: y + 26, width: 104, height: 78 }, { width: 10, height: 4 }, '#A9543D', ['#C46A50'])
+  for (const [brickX, brickY] of [[8, 38], [46, 36], [58, 44], [98, 46], [36, 70], [72, 62], [40, 88], [8, 92], [88, 96]] as const)
     box(brush, '#DB8468', x + brickX, y + brickY, 5, 2)
   roof(brush, x, y)
-  windowBox(brush, x + 12, y + 58)
-  windowBox(brush, x + 82, y + 58)
+  // Upstairs is your room, with the curtains it has inside.
+  for (const across of UPSTAIRS)
+    upstairsWindow(brush, x + across, y + 34)
+  box(brush, '#8C4433', x + 4, y + 54, 104, 1)
+  box(brush, '#DB8468', x + 4, y + 55, 104, 2)
+  windowBox(brush, x + 12, y + 65)
+  windowBox(brush, x + 82, y + 65)
   frontDoor(brush, x + 46, y + 75)
 }
 
+function upstairsWindow(brush: Brush, x: number, y: number) {
+  box(brush, '#FFF3DC', x, y, 16, 15)
+  box(brush, '#6FA9C9', x + 2, y + 2, 12, 11)
+  box(brush, '#A9D6E8', x + 2, y + 2, 7, 4)
+  box(brush, '#FFF3DC', x + 7, y + 2, 2, 11)
+  for (const curtain of [x + 2, x + 12])
+    box(brush, CORAL, curtain, y + 2, 2, 9)
+  box(brush, '#D8C9AC', x - 1, y + 15, 18, 2)
+}
+
+/** How tall the roof is. */
+const ROOF = 28
+
 function roof(brush: Brush, x: number, y: number) {
-  for (let row = 0; row < 42; row++) {
-    const inset = Math.max(0, 7 - Math.floor(row / 5))
+  for (let row = 0; row < ROOF; row++) {
+    const inset = Math.max(0, 7 - Math.floor(row / 3))
     box(brush, PLUM, x + inset - 1, y + row, 114 - inset * 2, 1)
     const tile = row % 6
-    box(brush, row > 38 ? '#41538A' : tile === 0 ? '#7F95CC' : tile === 5 ? '#41538A' : '#5A6FA8', x + inset, y + row, 112 - inset * 2, 1)
-    if (tile > 0 && tile < 5 && row < 39) {
+    box(brush, row > ROOF - 4 ? '#41538A' : tile === 0 ? '#7F95CC' : tile === 5 ? '#41538A' : '#5A6FA8', x + inset, y + row, 112 - inset * 2, 1)
+    if (tile > 0 && tile < 5 && row < ROOF - 3) {
       for (let seam = 8 - (Math.floor(row / 6) % 2) * 4; seam < 112 - inset; seam += 8) {
         if (seam > inset)
           box(brush, '#41538A', x + seam, y + row, 1, 1)
@@ -132,7 +153,7 @@ function roof(brush: Brush, x: number, y: number) {
     }
   }
   box(brush, PLUM, x + 6, y - 1, 100, 1)
-  box(brush, PLUM, x, y + 42, 112, 1)
+  box(brush, PLUM, x, y + ROOF, 112, 1)
   // A chimney, and somebody's nest.
   outlined(brush, '#C46A50', x + 84, y - 6, 13, 13)
   box(brush, '#A9543D', x + 85, y - 1, 11, 1)
@@ -310,8 +331,14 @@ export function paintGardenLit() {
     brush.translate(GARDEN_PICTURE.left, 0)
     for (const x of [172, 242]) {
       for (const pane of [x + 2, x + 10]) {
-        box(brush, '#FFD98A', pane, 68, 6, 11)
-        box(brush, '#FFF3C4', pane, 68, 3, 4)
+        box(brush, '#FFD98A', pane, 75, 6, 11)
+        box(brush, '#FFF3C4', pane, 75, 3, 4)
+      }
+    }
+    for (const x of UPSTAIRS) {
+      for (const pane of [164, 169]) {
+        box(brush, '#FFD98A', x + pane, 44, 3, 11)
+        box(brush, '#FFF3C4', x + pane, 44, 2, 4)
       }
     }
     for (const x of [113, 321]) {

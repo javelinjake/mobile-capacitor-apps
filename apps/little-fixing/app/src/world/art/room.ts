@@ -1,8 +1,8 @@
 import type { Brush } from './paint'
 import { box, CORAL, CREAM, outlined, picture, PLUM, scatter, shade, TEAL, YELLOW } from './paint'
 
-/** Your room: 196 by 224, with 10 pixels of wall at the left and the back wall 52 pixels tall. */
-export const ROOM_PICTURE = { left: 10, top: 52, width: 196, height: 224 }
+/** Your bedroom: 196 by 232, with 10 pixels of wall at the left and the back wall 52 pixels tall. */
+export const ROOM_PICTURE = { left: 10, top: 52, width: 196, height: 232 }
 
 const WALL = '#5B3426'
 
@@ -18,7 +18,7 @@ export function paintRoom() {
     pegboard(brush, 114, 6)
     desk(brush, 106, 37)
     bed(brush, 10, 62)
-    wayOut(brush)
+    stairsDown(brush)
     floorLamp(brush, 77, 24)
   })
 }
@@ -51,17 +51,27 @@ function floor(brush: Brush) {
   shade(brush, 10, 52, 176, 5, 0.2)
 }
 
-/** Down through the bottom wall, with a mat. The tile you walk into is the gap itself. */
-function wayOut(brush: Brush) {
-  box(brush, '#C98B56', 89, 212, 18, 12)
-  box(brush, '#B27843', 89, 219, 18, 1)
-  box(brush, PLUM, 88, 212, 1, 12)
-  box(brush, PLUM, 107, 212, 1, 12)
-  outlined(brush, TEAL, 86, 199, 24, 11)
-  box(brush, '#5FD0C2', 88, 201, 20, 1)
-  box(brush, '#137A78', 88, 207, 20, 1)
-  for (let x = 89; x < 107; x += 4)
-    box(brush, '#5FD0C2', x, 204, 2, 1)
+/** Down through the bottom wall to the kitchen, a post at each side. The tile you walk into is the top step. */
+function stairsDown(brush: Brush) {
+  box(brush, PLUM, 87, 211, 22, 21)
+  const treads = ['#E0A968', '#C08A52', '#99683F', '#6F482F', '#4A2F28']
+  treads.forEach((tread, step) => {
+    box(brush, tread, 88, 212 + step * 4, 20, 3)
+    // The same runner as at the bottom.
+    box(brush, step < 2 ? CORAL : step < 4 ? '#B23F3A' : '#7E2B30', 94, 212 + step * 4, 8, 3)
+  })
+  for (const post of [83, 108]) {
+    outlined(brush, '#A2683A', post, 197, 5, 17)
+    outlined(brush, '#D6995E', post - 1, 194, 7, 5)
+  }
+}
+
+export function doormat(brush: Brush, x: number, y: number) {
+  outlined(brush, TEAL, x, y, 24, 11)
+  box(brush, '#5FD0C2', x + 2, y + 2, 20, 1)
+  box(brush, '#137A78', x + 2, y + 8, 20, 1)
+  for (let bristle = x + 3; bristle < x + 21; bristle += 4)
+    box(brush, '#5FD0C2', bristle, y + 5, 2, 1)
 }
 
 /** The sun through the window, on its own so it can go in when the lamps come on. */

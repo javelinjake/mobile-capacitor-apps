@@ -377,11 +377,11 @@ No performance figures are claimed here; these are the mechanisms in the code.
 
 ## Testing and code quality
 
-**Test files:** 497 in total.
+**Test files:** 499 in total.
 
 | Kind | Files | Where |
 | --- | --- | --- |
-| Unit | 383 | Shared packages (109), game rules in each `core` (115 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club, Skirting Board GP and Little Fixing), app logic, the room server, tooling (24) |
+| Unit | 385 | Shared packages (110), game rules in each `core` (115 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club, Skirting Board GP and Little Fixing), app logic, the room server, tooling (24) |
 | Integration | 68 | Each api against a real Postgres (Pixel Pitch 42, Undisclosed Fee 13 run against each of its three edition apis, Template 12) and the Muddle Club Worker (1) |
 | End-to-end | 46 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template |
 

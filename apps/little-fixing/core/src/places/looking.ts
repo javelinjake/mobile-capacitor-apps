@@ -11,11 +11,13 @@ export function gateIsOpen(save: Save): boolean {
 }
 
 /**
- * Bex is in your room, except while you are carrying the handle: then she comes out to watch. Asked only as you walk into
- * a place, so nobody vanishes in front of you.
+ * Bex is in your room, until you are carrying the handle: then she comes out to watch. Once the gate is mended she is
+ * downstairs, putting the kettle on. Asked only as you walk into a place, so nobody vanishes in front of you.
  */
 export function whereIsBex(save: Save): RoomId {
-  return save.carrying.some(print => print.part === 'gate-handle') ? 'garden' : 'room'
+  if (save.carrying.some(print => print.part === 'gate-handle'))
+    return 'garden'
+  return gateIsOpen(save) ? 'kitchen' : 'room'
 }
 
 /** What is on a tile, or null. */

@@ -15,5 +15,12 @@ How the documents here work: [product documents](../README.md).
 | Change | Status | Size | Summary |
 | --- | --- | --- | --- |
 | [The gate handle: one room, the garden, and both ways up](changes/2026-12-24-the-gate-handle.md) | building | medium | The first morning is playable: hear Bex out, look at the gate, print a handle, fit it and walk out, with the phone upright or sideways. |
+| [The whole village: 60 parts, nine places and the story](changes/2026-12-24-the-whole-village.md) | building | large | Steps 2 to 8 of the build order: every place, person and part, the shop, the story to its end, sound, and comfort and access. |
+
+## Playtests
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [Little Fixing playtest, 24 December 2026](playtests/2026-12-24.md) | 2026-12-24 | First play of the gate handle on an Android phone: a bedroom upstairs, one buzz instead of two, and the go-ahead for the whole village. |
 
 <!-- /docs:index -->

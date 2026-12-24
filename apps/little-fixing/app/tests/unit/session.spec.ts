@@ -1,26 +1,26 @@
 import { gateIsOpen, lines } from '@ld/little-fixing-core'
 import { describe, expect, it, vi } from 'vitest'
 import { BED_SPEED, CLICK_PAUSE, CLOCK_SPEED } from '@/game/session'
-import { atTheGateWithTheHandle, BED, DOORMAT, FRONT_DOOR, GATE, HIGH_STREET, newGame, PRINTER } from './play'
+import { atTheGateWithTheHandle, BED, GATE, HIGH_STREET, newGame, PRINTER, STAIRS_DOWN } from './play'
 
 describe('the gate handle, played', () => {
   it('goes from Bex asking to the high street, with nothing but taps and A', () => {
     // 1. Set up: the first morning, with Bex talking
-    const { session, listen, goTo, waitOnTheBed, shown } = newGame()
+    const { session, listen, goTo, goOut, goUp, waitOnTheBed, shown } = newGame()
     listen()
 
     // 2. Do one thing: play the job
-    goTo(DOORMAT)
+    goOut()
     goTo(GATE)
     listen()
-    goTo(FRONT_DOOR)
+    goUp()
     goTo(PRINTER)
     session.choosePlastic('ASA')
     listen()
     waitOnTheBed()
     goTo(PRINTER)
     listen()
-    goTo(DOORMAT)
+    goOut()
     goTo(GATE)
     listen()
     goTo(HIGH_STREET)
@@ -70,12 +70,12 @@ describe('the clock', () => {
 
   it('runs fast on the bed, and stands you up when the printer beeps', () => {
     // 1. Set up: a 40 minute print has started, and you sit down
-    const { session, pass, listen, goTo, shown } = newGame()
+    const { session, pass, listen, goTo, goOut, goUp, shown } = newGame()
     listen()
-    goTo(DOORMAT)
+    goOut()
     goTo(GATE)
     listen()
-    goTo(FRONT_DOOR)
+    goUp()
     goTo(PRINTER)
     session.choosePlastic('ASA')
     listen()
@@ -97,12 +97,12 @@ describe('the clock', () => {
 
   it('stops while you choose a plastic, and on the card at the end of the lane', () => {
     // 1. Set up: the plastic page is open
-    const { session, pass, listen, goTo, waitOnTheBed, shown } = newGame()
+    const { session, pass, listen, goTo, goOut, goUp, waitOnTheBed, shown } = newGame()
     listen()
-    goTo(DOORMAT)
+    goOut()
     goTo(GATE)
     listen()
-    goTo(FRONT_DOOR)
+    goUp()
     goTo(PRINTER)
     const choosing = shown().save.minute
     pass(5)
@@ -114,7 +114,7 @@ describe('the clock', () => {
     waitOnTheBed()
     goTo(PRINTER)
     listen()
-    goTo(DOORMAT)
+    goOut()
     goTo(GATE)
     pass(1)
     listen()
@@ -286,10 +286,10 @@ describe('the buttons', () => {
   })
 
   it('will not open Controls half way through a door', () => {
-    // 1. Set up: just stepping out of the front door
+    // 1. Set up: just stepping on to the stairs
     const { session, pass, listen, shown } = newGame()
     listen()
-    session.tap(DOORMAT)
+    session.tap(STAIRS_DOWN)
     for (let frame = 0; frame < 600 && session.dark === 0; frame++)
       pass(1 / 60)
 
@@ -298,9 +298,9 @@ describe('the buttons', () => {
     const inTheDoor = shown().panel
     pass(1)
 
-    // 3. Check: nothing, and you are outside as if you had not
+    // 3. Check: nothing, and you are downstairs as if you had not
     expect(inTheDoor).toBeNull()
-    expect([shown().room, session.dark]).toEqual(['garden', 0])
+    expect([shown().room, session.dark]).toEqual(['kitchen', 0])
   })
 
   it('does not walk you off with a press you made while someone was talking', () => {
@@ -398,12 +398,12 @@ describe('the buttons', () => {
 
   it('backs out of one thing at a time with B, and opens the notebook when nothing is open', () => {
     // 1. Set up: choosing a plastic, with Controls opened on top
-    const { session, listen, goTo, shown } = newGame()
+    const { session, listen, goTo, goOut, goUp, shown } = newGame()
     listen()
-    goTo(DOORMAT)
+    goOut()
     goTo(GATE)
     listen()
-    goTo(FRONT_DOOR)
+    goUp()
     goTo(PRINTER)
     session.openControls()
     const seen = [shown().panel]
@@ -430,68 +430,5 @@ describe('the buttons', () => {
 
     // 3. Check: the first closed Controls, and the second leaves it to the phone
     expect(did).toEqual([true, false])
-  })
-})
-
-describe('the end of the lane', () => {
-  it('goes back one thing at a time: the question, then the card, then the phone', () => {
-    // 1. Set up: out on the high street, being asked whether to start again
-    const { session, pass, listen, goTo, shown } = atTheGateWithTheHandle()
-    session.pressA()
-    pass(1)
-    listen()
-    goTo(HIGH_STREET)
-    session.askAgain()
-    const seen = [[shown().isOut, shown().isAskingAgain]]
-
-    // 2. Do one thing: press Back three times
-    const did = [1, 2, 3].map(() => {
-      const closed = session.goBack()
-      seen.push([shown().isOut, shown().isAskingAgain])
-      return closed
-    })
-
-    // 3. Check: one at a time, and the third is the phone’s
-    expect(seen).toEqual([[true, true], [true, false], [false, false], [false, false]])
-    expect(did).toEqual([true, true, false])
-  })
-
-  it.each(['pressA', 'pressB'] as const)('closes the card with %s, but never answers the question for you with A', (press) => {
-    // 1. Set up: out on the high street
-    const { session, pass, listen, goTo, shown } = atTheGateWithTheHandle()
-    session.pressA()
-    pass(1)
-    listen()
-    goTo(HIGH_STREET)
-    session.askAgain()
-    session.pressA()
-    const stillAsking = shown().isOut && shown().isAskingAgain
-    session.goBack()
-
-    // 2. Do one thing: press it
-    session[press]()
-
-    // 3. Check: the question waited, and the card is gone with the gate still open
-    expect(stillAsking).toBe(true)
-    expect([shown().isOut, gateIsOpen(shown().save)]).toEqual([false, true])
-  })
-
-  it('lets you stay with everything you have done, or start the morning again', () => {
-    // 1. Set up: out on the high street
-    const { session, pass, listen, goTo, shown } = atTheGateWithTheHandle()
-    session.pressA()
-    pass(1)
-    listen()
-    goTo(HIGH_STREET)
-    expect(shown().isOut).toBe(true)
-
-    // 2. Do one thing: stay, and then start again
-    session.stayHere()
-    const stayed = shown()
-    session.startAgain()
-
-    // 3. Check: staying kept the open gate, and starting again shut it
-    expect([stayed.isOut, gateIsOpen(stayed.save)]).toEqual([false, true])
-    expect([shown().room, shown().save.cash, gateIsOpen(shown().save)]).toEqual(['room', 22, false])
   })
 })

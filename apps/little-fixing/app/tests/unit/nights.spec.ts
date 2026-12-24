@@ -1,6 +1,6 @@
 import { BEDSIDE, gateIsOpen, lines } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
-import { BED, bringTheHandle, DOORMAT, FRONT_DOOR, GATE, newGame, PRINTER } from './play'
+import { BED, bringTheHandle, GATE, newGame, PRINTER } from './play'
 
 const EIGHT = 20 * 60
 
@@ -66,9 +66,9 @@ describe('bedtime', () => {
 
   it('finds you at 1am, wherever you are, and takes you home', () => {
     // 1. Set up: standing in the garden at five to one in the morning
-    const { pass, listen, goTo, waitUntil, shown } = newGame()
+    const { pass, listen, goOut, waitUntil, shown } = newGame()
     listen()
-    goTo(DOORMAT)
+    goOut()
     waitUntil(24 * 60 + 55)
     const { room } = shown()
 
@@ -113,11 +113,11 @@ describe('the wrong plastic', () => {
   ])('cracks days later, Bex says so when you %s, and a tap on the open gate fits the new one', (_, until, presses, wake) => {
     // 1. Set up: a PLA handle on the gate, the dice at their lowest, and night after night until something is said
     const game = bringTheHandle(newGame({ roll: () => 0 }), 'PLA')
-    const { session, pass, listen, goTo, waitUntil, shown } = game
+    const { session, pass, listen, goTo, goOut, goUp, waitUntil, shown } = game
     session.pressA()
     pass(1)
     listen()
-    goTo(FRONT_DOOR)
+    goUp()
     let heard: string[] = []
     // Twenty nights is more than any handle lasts.
     for (let night = 0; night < 20 && shown().save.asked.length === 0; night++) {
@@ -138,7 +138,7 @@ describe('the wrong plastic', () => {
     game.waitOnTheBed()
     goTo(PRINTER)
     listen()
-    goTo(DOORMAT)
+    goOut()
     goTo(GATE)
     pass(1)
 

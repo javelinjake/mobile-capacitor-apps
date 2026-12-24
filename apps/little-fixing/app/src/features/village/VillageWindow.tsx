@@ -92,10 +92,10 @@ export function VillageWindow({ ref, session, box, view, bottomRoom, aside, isCa
         role="img"
         aria-label={label}
         data-testid="village"
+        // The tap works as the finger lands. Held, so the browser does not also click as it lifts, on whatever page it opened.
+        data-hold
         className="lf-village size-full touch-none"
         onPointerDown={event => tapAt(event.clientX, event.clientY)}
-        // The tap has done its work. Without this the browser clicks as the finger lifts, on whatever page it opened.
-        onTouchEnd={event => event.preventDefault()}
       />
       {state === 'loading' || state === 'lost' ? <p className="absolute inset-0 grid place-items-center bg-neutral text-neutral-content">Printing the village…</p> : null}
       {state === 'failed'

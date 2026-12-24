@@ -1,8 +1,8 @@
 import type { Direction, Tile } from '../rules/walk'
 
-/** Somewhere you can walk about. Both of these are the area the rules call `home`. */
-export type RoomId = 'room' | 'garden'
-export type ThingId = 'printer' | 'pegboard' | 'bed' | 'lamp' | 'plant' | 'parcel' | 'gate' | 'bex' | 'sign' | 'cat' | 'butt' | 'beans' | 'street-lamp'
+/** Somewhere you can walk about: your bedroom, the kitchen under it, and the garden. All of it is the area the rules call `home`. */
+export type RoomId = 'room' | 'kitchen' | 'garden'
+export type ThingId = 'printer' | 'pegboard' | 'bed' | 'lamp' | 'plant' | 'parcel' | 'kettle' | 'table' | 'wellies' | 'gate' | 'bex' | 'sign' | 'cat' | 'butt' | 'beans' | 'street-lamp'
 
 export interface Thing {
   id: ThingId

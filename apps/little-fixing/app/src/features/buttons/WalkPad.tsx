@@ -59,7 +59,7 @@ function Arrows({ hold, isGlass }: { hold: Hold, isGlass: boolean }) {
   const { direction, onLean } = useWalking(hold)
   const { handlers } = useThumb({ from: 'pad', onLean })
   return (
-    <div className="pointer-events-none relative size-[162px]" data-haptics="none" {...handlers}>
+    <div className="pointer-events-none relative size-[162px]" data-hold data-haptics="none" {...handlers}>
       <div data-testid="middle" className="pointer-events-auto absolute top-[54px] left-[54px] size-[54px] touch-none" />
       {KEYS.map(key => (
         <button
@@ -90,7 +90,7 @@ function Joystick({ hold, isGlass }: { hold: Hold, isGlass: boolean }) {
   const { onLean } = useWalking(hold)
   const { thumb, handlers } = useThumb({ from: 'pad', onLean })
   return (
-    <div className="pointer-events-none relative size-[162px]" aria-hidden="true" {...handlers}>
+    <div className="pointer-events-none relative size-[162px]" data-hold aria-hidden="true" {...handlers}>
       <div data-testid="joystick" className={`pointer-events-auto absolute inset-1.5 touch-none rounded-full ${isGlass ? 'lf-glass' : 'lf-solid-pad'}`} />
       <Knob centre={{ x: 81, y: 81 }} lean={thumb?.lean ?? { x: 0, y: 0 }} isGlass={isGlass} />
     </div>
@@ -103,14 +103,14 @@ function Follow({ hold, isGlass, onTap }: { hold: Hold, isGlass: boolean, onTap?
   const { thumb, handlers } = useThumb({ from: 'thumb', onLean, onTap: isGlass ? onTap : undefined })
   if (isGlass) {
     return (
-      <div data-testid="follow" className="relative size-full touch-none" aria-hidden="true" {...handlers}>
+      <div data-testid="follow" data-hold className="relative size-full touch-none" aria-hidden="true" {...handlers}>
         {thumb ? <Ring centre={thumb.centre} /> : null}
         {thumb ? <Knob {...thumb} isGlass /> : null}
       </div>
     )
   }
   return (
-    <div data-testid="follow" className="lf-solid-pad relative flex size-[162px] touch-none items-center justify-center rounded-3xl p-3 text-center text-neutral-content" aria-hidden="true" {...handlers}>
+    <div data-testid="follow" data-hold className="lf-solid-pad relative flex size-[162px] touch-none items-center justify-center rounded-3xl p-3 text-center text-neutral-content" aria-hidden="true" {...handlers}>
       {thumb ? <Knob {...thumb} isGlass={false} /> : 'Thumb down anywhere here'}
     </div>
   )

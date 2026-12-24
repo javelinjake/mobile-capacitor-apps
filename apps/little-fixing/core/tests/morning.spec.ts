@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { BEDSIDE, clockWords, doorOn, findPath, firstMorning, goal, HOME, isFree, labelFor, lightAt, lines, LONGEST_LINE, newSave, notebook, passTime, press, printerBeeps, printerRunning, printIn, printStarted, rooms, thingOn, village, walkTo, whereIsBex, WHY_NOT_WORDS } from '../src'
 import { saveWith } from './save-with'
 
-const { room, garden } = rooms
+const { room, kitchen, garden } = rooms
 const frontDoor: Tile = { x: 13, y: 7 }
 const gate: Tile = { x: 13, y: 11 }
 const lane: Tile = { x: 13, y: 12 }
@@ -153,14 +153,14 @@ describe('walkTo', () => {
     expect([walk.turn, walk.then]).toEqual(['right', 'press'])
   })
 
-  it('goes out through a door you tap', () => {
+  it('goes down stairs you tap', () => {
     // 1. Set up: in your room
     const save = newSave()
 
-    // 2. Do one thing: tap the doormat’s doorway
+    // 2. Do one thing: tap the stairs
     const walk = walkTo(room, save, HOME.at, { x: 5, y: 10 }, true)
 
-    // 3. Check: up to the door, then one step more
+    // 3. Check: up to them, then one step more
     expect(walk.path.at(-1)).toEqual({ x: 5, y: 9 })
     expect([walk.turn, walk.then]).toEqual(['down', 'step'])
   })
@@ -170,8 +170,9 @@ describe('the maps', () => {
   const canReach = (place: typeof room, save: Save, from: Tile, to: Tile, bex: boolean) => findPath(place, tile => isFree(place, save, tile, bex), from, to) !== null
 
   it('has a way to everything, and no way out until the gate opens', () => {
-    // 1. Set up: every thing in both rooms, and the end of the lane
+    // 1. Set up: every thing in all three rooms, and the end of the lane
     const inRoom = room.things.map(thing => walkTo(room, newSave(), HOME.at, thing.at[0]!, true).then)
+    const inKitchen = kitchen.things.map(thing => walkTo(kitchen, newSave(), { x: 5, y: 0 }, thing.at[0]!, true).then)
     const inGarden = garden.things.map(thing => walkTo(garden, open, frontDoor, thing.at[0]!, true).then)
     const shutGate = walkTo(garden, newSave(), frontDoor, gate, true).then
     const end: Tile = { x: 25, y: 13 }
@@ -181,15 +182,15 @@ describe('the maps', () => {
     const through = canReach(garden, open, frontDoor, end, true)
 
     // 3. Check: everything can be used, and the gate is the only way out
-    expect(new Set(inRoom)).toEqual(new Set(['press']))
+    expect(new Set([...inRoom, ...inKitchen])).toEqual(new Set(['press']))
     expect(garden.things.filter((_, index) => inGarden[index] !== 'press').map(thing => thing.id)).toEqual(['gate'])
     expect(shutGate).toBe('press')
     expect([shut, through]).toEqual([false, true])
   })
 
   it('never leaves Bex standing in a doorway', () => {
-    // 1. Set up: both rooms, with Bex in her place
-    const places = [room, garden]
+    // 1. Set up: every room, with Bex in her place
+    const places = Object.values(rooms)
 
     // 2. Do one thing: look at the tile inside every door, and the ones where you start and wake up
     const inside = [
@@ -198,7 +199,7 @@ describe('the maps', () => {
       [room, BEDSIDE.at] as const,
     ]
 
-    // 3. Check: you can stand on all of them, and every row of both maps is the right length
+    // 3. Check: you can stand on all of them, and every row of every map is the right length
     expect(inside.every(([place, at]) => isFree(place, newSave(), at, true))).toBe(true)
     expect(places.every(place => place.blocked.length === place.height && place.blocked.every(row => row.length === place.width))).toBe(true)
     expect(doorOn(room, { x: 5, y: 10 })?.to).not.toBe('street')
@@ -217,16 +218,16 @@ describe('the maps', () => {
     expect(found).toEqual(['bex', null])
   })
 
-  it('brings Bex out to watch only while you carry the handle', () => {
-    // 1. Set up: empty hands, then a handle in them
+  it('brings Bex out to watch while you carry the handle, and down to the kettle once it is on', () => {
+    // 1. Set up: empty hands, then a handle in them, then a gate that opens
     const empty = newSave()
     const carrying = saveWith({ carrying: [{ part: 'gate-handle', plastic: 'ASA' }] })
 
     // 2. Do one thing: ask where she is
-    const where = [empty, carrying].map(whereIsBex)
+    const where = [empty, carrying, open].map(whereIsBex)
 
-    // 3. Check: indoors, then in the garden
-    expect(where).toEqual(['room', 'garden'])
+    // 3. Check: your bedroom, the garden, the kitchen
+    expect(where).toEqual(['room', 'garden', 'kitchen'])
   })
 })
 

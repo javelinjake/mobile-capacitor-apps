@@ -4,7 +4,9 @@ import { village } from '@ld/little-fixing-core'
 import { createSession } from '@/game/session'
 
 export const PRINTER: Tile = { x: 7, y: 0 }
-export const DOORMAT: Tile = { x: 5, y: 10 }
+export const STAIRS_DOWN: Tile = { x: 5, y: 10 }
+export const STAIRS_UP: Tile = { x: 5, y: -1 }
+export const INSIDE_THE_FRONT_DOOR: Tile = { x: 5, y: 7 }
 export const BED: Tile = { x: 1, y: 3 }
 export const FRONT_DOOR: Tile = { x: 13, y: 6 }
 export const GATE: Tile = { x: 13, y: 11 }
@@ -38,6 +40,16 @@ export function playerOf(session: Session) {
     session.tap(tile)
     pass(6)
   }
+  /** From your bedroom, down the stairs and out into the garden. */
+  function goOut() {
+    goTo(STAIRS_DOWN)
+    goTo(INSIDE_THE_FRONT_DOOR)
+  }
+  /** From the garden, in and up to your bedroom. */
+  function goUp() {
+    goTo(FRONT_DOOR)
+    goTo(STAIRS_UP)
+  }
   /** Sits on the bed until the printer beeps. */
   function waitOnTheBed() {
     goTo(BED)
@@ -50,7 +62,7 @@ export function playerOf(session: Session) {
     for (let frame = 0; frame < 60 * 600 && session.getShown().save.minute < minute; frame++)
       session.tick(FRAME)
   }
-  return { session, pass, listen, goTo, waitOnTheBed, waitUntil, shown: session.getShown }
+  return { session, pass, listen, goTo, goOut, goUp, waitOnTheBed, waitUntil, shown: session.getShown }
 }
 
 /** A game where the handle is printed and in your pocket, and you are standing at the gate. */
@@ -60,17 +72,17 @@ export function atTheGateWithTheHandle(options: Partial<SessionOptions> = {}) {
 
 export function bringTheHandle(game: ReturnType<typeof playerOf>, plastic: PlasticId = 'ASA') {
   game.listen()
-  game.goTo(DOORMAT)
+  game.goOut()
   game.goTo(GATE)
   game.listen()
-  game.goTo(FRONT_DOOR)
+  game.goUp()
   game.goTo(PRINTER)
   game.session.choosePlastic(plastic)
   game.listen()
   game.waitOnTheBed()
   game.goTo(PRINTER)
   game.listen()
-  game.goTo(DOORMAT)
+  game.goOut()
   // Walked rather than tapped: a tap on the gate would fit the handle by itself.
   game.session.hold('test', 'down')
   game.pass(1.5)

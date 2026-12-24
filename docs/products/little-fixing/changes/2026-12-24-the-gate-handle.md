@@ -12,7 +12,7 @@ The game rests on two things nobody can judge from a drawing: whether walking ab
 
 ## What is there
 
-- **Two places.** Your room and the front garden, with the lane outside the gate. Bex is in both, wherever the job needs her words.
+- **Three places.** Your bedroom, the kitchen under it, and the front garden with the lane outside the gate. Bex is wherever the job needs her words.
 - **One job.** The gate handle: look at the hole, choose a plastic, wait or sit on the bed, pick it up, fit it. The wrong plastic fits too, and cracks later.
 - **Both ways up.** Upright the village is a small screen in a printed handheld with solid buttons. Sideways it fills the phone, with see-through buttons over it.
 - **Controls.** Arrows, a joystick, a joystick that follows the thumb, or just tapping; three sizes; A and B on either side; how solid the sideways buttons are. Each way up remembers its own way of walking and size.

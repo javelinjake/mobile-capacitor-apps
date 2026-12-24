@@ -8,7 +8,7 @@ export function SpeechBox({ line, style, onNext }: { line: Line | null, style: C
     <div className="pointer-events-none absolute z-20 flex flex-col" style={style} role="status">
       {line
         ? (
-            <div data-testid="speech" className="lf-speech pointer-events-auto mt-auto min-h-[124px] shrink-0 touch-none text-2xl" onPointerDown={onNext}>
+            <div data-testid="speech" data-hold className="lf-speech pointer-events-auto mt-auto min-h-[124px] shrink-0 touch-none text-2xl" onPointerDown={onNext}>
               {line.who ? <p className="text-xl leading-6 text-speaker">{line.who}</p> : null}
               <p>
                 {line.words}

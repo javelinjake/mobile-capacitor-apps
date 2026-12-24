@@ -27,7 +27,7 @@ const DUST_SECONDS = 0.45
  */
 export class VillageScene extends Phaser.Scene {
   private shownRoom: RoomId | null = null
-  private inRoom: Record<RoomId, Image[]> = { room: [], garden: [] }
+  private inRoom: Record<RoomId, Image[]> = { room: [], kitchen: [], garden: [] }
   private lightOver!: Record<RoomId, { image: Image, lit: Image, texture: Phaser.Textures.CanvasTexture, drawn: string }>
   private you!: { body: Image, shadow: Image }
   private bex!: { body: Image, shadow: Image }
@@ -48,9 +48,9 @@ export class VillageScene extends Phaser.Scene {
   }
 
   create() {
-    this.addPlace('room')
-    this.addPlace('garden')
-    this.lightOver = { room: this.addLight('room'), garden: this.addLight('garden') }
+    for (const id of ['room', 'kitchen', 'garden'] as const)
+      this.addPlace(id)
+    this.lightOver = { room: this.addLight('room'), kitchen: this.addLight('kitchen'), garden: this.addLight('garden') }
 
     this.addPerson('you', paintPlayer())
     this.addPerson('bex', paintBex())
@@ -144,8 +144,9 @@ export class VillageScene extends Phaser.Scene {
       const made = job ? Math.floor((1 - job.left / job.takes) * PRINT_STAGES) : look === 'ready' ? PRINT_STAGES : 0
       const head = look === 'printing' ? [0, 3, 6, 9, 6, 3][Math.floor(now * 6) % 6]! : 0
       this.printer.setTexture(this.printerPicture(look, made, head))
-      return
     }
+    if (room.id !== 'garden')
+      return
     this.gate.setTexture(gateIsOpen(save) ? 'gate-open' : 'gate-shut')
     this.cat.setTexture(`cat-${now % 5 < 0.18 ? 2 : Math.floor(now / 1.4) % 2}`)
     this.sea.setTexture(`sea-${this.options.isCalm() ? 0 : Math.floor(now / 0.9) % 2}`)

@@ -1,5 +1,5 @@
 import type { WorldOptions } from '@/world/world'
-import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { VillageWindow } from '@/features/village/VillageWindow'
 import { newGame } from './play'
@@ -59,7 +59,7 @@ describe('the picture of the village', () => {
     expect([before, pictures[0]!.options.aside()]).toEqual([0, 105])
   })
 
-  it('acts as a finger lands, and leaves nothing behind for the page it opens', async () => {
+  it('acts as a finger lands', async () => {
     // 1. Set up: the village, with Bex on her first line
     render(<Village view={upright} />)
     await wait(0.1)
@@ -68,12 +68,9 @@ describe('the picture of the village', () => {
 
     // 2. Do one thing: tap it
     fireEvent.pointerDown(village, { clientX: 50, clientY: 50 })
-    const lifted = createEvent.touchEnd(village)
-    fireEvent(village, lifted)
 
-    // 3. Check: she went on at once, and the browser was told not to click as well
+    // 3. Check: she went on at once
     expect(session.getShown().line).not.toBe(line)
-    expect(lifted.defaultPrevented).toBe(true)
   })
 
   it('waits a moment for the phone to give its graphics back, then draws a new picture', async () => {
