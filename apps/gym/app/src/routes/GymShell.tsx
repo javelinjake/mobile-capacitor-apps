@@ -4,16 +4,18 @@ import { useBackButton } from '@ld/native/react'
 import { ReloadPrompt, useServiceWorker } from '@ld/pwa'
 import { useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
+import { usePhone } from '@/app/use-phone'
 import { useWorkout } from '@/app/workout-context'
 
 export function GymShell() {
   const navigate = useNavigate()
   const { pathname } = useLocation()
-  const { status, error, reload, saving } = useWorkout()
+  const { status, error, reload, saving, library } = useWorkout()
   const updates = useServiceWorker({ enabled: !isNativePlatform() })
   const [dismissed, setDismissed] = useState(false)
   const canReload = status === 'ready' && !saving && (pathname === '/' || pathname === '/settings')
   useBackButton({ onBack: () => navigate(-1) })
+  usePhone(status === 'ready' ? library : null, navigate)
 
   return (
     <MobileShell column background="drawing-paper">

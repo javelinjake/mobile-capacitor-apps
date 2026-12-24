@@ -1,14 +1,33 @@
+import type { ExerciseOccurrence, Workout } from '@/lib/workout/model'
 import { AppBar, ScreenContent, ScreenFooter } from '@ld/mobile-ui'
 import { Link, Navigate, useNavigate } from 'react-router'
 import { useWorkout } from '@/app/workout-context'
+import { HowTo } from '@/components/GuideSheet'
+import { LoggedMove } from '@/features/workout/LoggedMove'
+import { NextMove } from '@/features/workout/NextMove'
 import { RestPanel } from '@/features/workout/RestPanel'
 import { SaveError } from '@/features/workout/SaveError'
 import { SetEditor } from '@/features/workout/SetEditor'
-import { SetRows } from '@/features/workout/SetRows'
 import { suggestNextSet } from '@/lib/workout/engine'
-import { lastActual, previousLoadChange } from '@/lib/workout/library'
-import { activeMove, nextSetNumber, setCount } from '@/lib/workout/model'
-import { platePlan } from '@/lib/workout/plates'
+import { blockOf } from '@/lib/workout/groups'
+import { lastActual } from '@/lib/workout/library'
+import { isLoaded } from '@/lib/workout/measures'
+import { activeMove, nextSetNumber, reached, setCount } from '@/lib/workout/model'
+import { brokenRecords } from '@/lib/workout/records'
+import { nextUp } from '@/lib/workout/rounds'
+
+/** Between sets: what just happened, and what the button below does next. */
+function heading(workout: Workout, move: ExerciseOccurrence, record: boolean): [string, string] {
+  const up = nextUp(workout)
+  const block = blockOf(workout.moves, move)
+  const breather = record ? 'A new record.' : 'Take a breather.'
+  const count = move.sets.length + move.skipped
+  if (up?.kind === 'move' && block.includes(up.move))
+    return [move.done ? `${move.exercise.name} done.` : move.lastSkipped ? `Set ${count} skipped.` : `Round ${count} done.`, move.lastSkipped || move.done ? `${up.move.exercise.name} is next.` : breather]
+  if (up?.kind === 'set')
+    return [`Set ${count} ${move.lastSkipped ? 'skipped' : 'logged'}.`, move.lastSkipped ? `Set ${count + 1} is next.` : breather]
+  return [`${block.length > 1 ? 'Superset' : move.exercise.name} done.`, up ? `${up.move.exercise.name} is next.` : 'Ready for another move?']
+}
 
 export function WorkoutPage() {
   const { workout, library, saving, stale, commit } = useWorkout()
@@ -22,13 +41,17 @@ export function WorkoutPage() {
   const suggestion = move.sets.length
     ? suggestNextSet(move, library.settings)
     : move.prescription?.suggested ? { values: move.prescription.suggested, reason: move.prescription.reason } : null
-  const initial = suggestion?.values ?? (move.sets.length ? move.sets.at(-1)?.actual : move.target ? { reps: move.target.reps, loadGrams: move.target.loadGrams ?? last?.loadGrams ?? null } : last)
-  const done = move.sets.length + move.skipped
-  const comparison = previousLoadChange(library, workout, move.exercise.id)
-  const next = workout.moves.find(m => m.id !== move.id && !m.done)
-  const nextLoad = next?.target?.loadGrams ?? (next ? lastActual(library, next.exercise.id)?.loadGrams : null)
-  const reached = move.sets.length + move.skipped >= move.targetSets || move.done
+  const target = move.target && isLoaded(move.exercise) ? { ...move.target, loadGrams: move.target.loadGrams ?? last?.loadGrams ?? null } : move.target
+  const initial = suggestion?.values ?? (move.sets.length ? move.sets.at(-1)?.actual : target ?? last)
+  const block = blockOf(workout.moves, move)
+  const up = nextUp(workout)
+  // The set just logged, or the last one of each move in a superset's round.
+  const record = block.some(m => brokenRecords(library.history, workout, m.exercise).some(r => r.setId === m.sets.at(-1)?.id))
+  const over = reached(move) || move.done
+  const sets = setCount(workout)
   const busy = saving || stale
+  const [title, then] = heading(workout, move, record)
+  const action = !up ? sets ? 'Finish workout' : 'Add next exercise' : up.kind === 'set' ? 'Next set' : `${block.includes(up.move) ? 'Next:' : 'Start'} ${up.move.exercise.name}`
   return (
     <>
       <AppBar title={`Move ${workout.moves.indexOf(move) + 1} of ${workout.moves.length}`} onHome={() => navigate('/')} end={<Link className="btn btn-outline bg-base-100" to="/plan">Plan</Link>} />
@@ -37,52 +60,25 @@ export function WorkoutPage() {
         : (
             <>
               <ScreenContent>
-                <h2 className="headline">
-                  {reached ? `${move.exercise.name} done.` : `Set ${done} ${move.lastSkipped ? 'skipped' : 'logged'}.`}
-                  {' '}
-                  <span>{reached ? next ? `${next.exercise.name} is next.` : 'Ready for another move?' : move.lastSkipped ? `Set ${done + 1} is next.` : 'Take a breather.'}</span>
-                </h2>
-                {workout.rest && <RestPanel rest={workout.rest} />}
-                <section className="drawing-frame border border-base-300 bg-base-100">
-                  <div className="title-strip measure completed-strip">
-                    <h3>{move.exercise.name}</h3>
-                    <span>{`${move.sets.length} logged${move.skipped ? ` · ${move.skipped} skipped` : ''} · ${move.targetSets} planned`}</span>
-                  </div>
-                  <SetRows move={move} editable />
-                  {reached && comparison !== null && (
-                    <div className="p-4 border-t border-dashed flex items-center justify-between">
-                      <span className="measure">Against last time · peak load</span>
-                      <strong>{comparison === 0 ? 'Same load' : `${comparison > 0 ? 'Up' : 'Down'} ${Math.abs(comparison)} kg`}</strong>
-                    </div>
-                  )}
-                  <div className="p-4 measure" role="status">
-                    {setCount(workout)}
+                <div className="headline-row">
+                  <h2 className="headline">
+                    {title}
                     {' '}
-                    sets saved on this device
-                  </div>
-                </section>
-                {next && (
-                  <section className="mt-5 drawing-frame border border-base-300 bg-base-100">
-                    <div className="title-strip measure">Next</div>
-                    <div className="p-4">
-                      <h3 className="text-xl font-bold">{next.exercise.name}</h3>
-                      <p className="measure">
-                        {next.targetSets}
-                        {' '}
-                        sets
-                      </p>
-                      {next.exercise.equipment === 'barbell' && nextLoad != null && (() => {
-                        const plan = platePlan(nextLoad, library.settings)
-                        return <p className="mt-2">{plan.exact ? `Use the ${library.settings.bar / 1000} kg bar${plan.plates.length ? `. Add ${plan.plates.map(p => p / 1000).join(' + ')} kg each side.` : ' without plates.'}` : 'Check available plates for your next load.'}</p>
-                      })()}
-                    </div>
-                  </section>
-                )}
+                    <span>{then}</span>
+                  </h2>
+                  {/* About what comes next: that is what there is time to read up on while resting. */}
+                  {up && <HowTo exercise={up.move.exercise} />}
+                </div>
+                {workout.rest && <RestPanel rest={workout.rest} />}
+                <div>{block.filter(m => m === move || m.sets.length || m.skipped).map(m => <LoggedMove key={m.id} workout={workout} move={m} />)}</div>
+                <p className="mt-3 measure" role="status">{`${sets} ${sets === 1 ? 'set' : 'sets'} saved on this device`}</p>
+                {up?.kind === 'move' && <NextMove move={up.move} />}
                 <div className="mt-5 grid gap-2">
-                  {reached && <button type="button" className="btn btn-outline bg-base-100" disabled={busy} onClick={() => void commit({ kind: 'next', moveId: move.id }, library.revision)}>Extra set</button>}
-                  {!reached && <button type="button" className="btn btn-outline bg-base-100" disabled={busy} onClick={() => void commit({ kind: 'done', moveId: move.id }, library.revision)}>Finish exercise</button>}
+                  {over
+                    ? <button type="button" className="btn btn-outline bg-base-100" disabled={busy} onClick={() => void commit({ kind: 'next', moveId: move.id }, library.revision)}>Extra set</button>
+                    : <button type="button" className="btn btn-outline bg-base-100" disabled={busy} onClick={() => void commit({ kind: 'done', moveId: move.id }, library.revision)}>Finish exercise</button>}
                   <Link className="btn btn-outline bg-base-100" to="/exercises">Add exercise →</Link>
-                  {(!reached || next) && setCount(workout) > 0 && <Link className="btn btn-outline bg-base-100" to="/finish">Finish workout</Link>}
+                  {up && sets > 0 && <Link className="btn btn-outline bg-base-100" to="/finish">Finish workout</Link>}
                 </div>
               </ScreenContent>
               <ScreenFooter className="plan-footer">
@@ -93,15 +89,13 @@ export function WorkoutPage() {
                     className="btn btn-primary drawing-frame w-full"
                     disabled={busy}
                     onClick={async () => {
-                      if (!reached)
-                        await commit({ kind: 'next', moveId: move.id }, library.revision)
-                      else if (next)
-                        await commit({ kind: 'activate', moveId: next.id }, library.revision)
+                      if (up)
+                        await commit({ kind: up.kind === 'set' ? 'next' : 'activate', moveId: up.move.id }, library.revision)
                       else
-                        navigate(setCount(workout) ? '/finish' : '/exercises')
+                        navigate(sets ? '/finish' : '/exercises')
                     }}
                   >
-                    {saving ? 'Saving…' : !reached ? 'Next set' : next ? `Start ${next.exercise.name}` : setCount(workout) ? 'Finish workout' : 'Add next exercise'}
+                    {saving ? 'Saving…' : action}
                     {' '}
                     →
                   </button>

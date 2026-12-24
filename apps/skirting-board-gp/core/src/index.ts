@@ -4,10 +4,15 @@
  */
 export * from './balance'
 export * from './battery'
+export * from './career'
+export * from './looks'
+export * from './moving'
+export * from './perks'
 export * from './save'
 export * from './settle'
 export * from './state'
 export * from './tap'
+export * from './tour'
 export * from './track'
 export * from './upgrades'
 

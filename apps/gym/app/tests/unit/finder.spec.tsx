@@ -25,7 +25,7 @@ describe('finder rules', () => {
   })
 
   it('trims to fit before relaxing, then relaxes time first and says so', () => {
-    const slots = [1, 2, 3, 4, 5].map(() => resolveSlot({ exercise: 'bench-press', swaps: [], sets: 4, repMin: 8, repMax: 10 }, 'gym'))
+    const slots = [1, 2, 3, 4, 5].map(() => resolveSlot({ exercise: 'bench-press', swaps: [], sets: 4, min: 8, max: 10 }, 'gym'))
     const fit = fitToTime(slots, 20, 'muscle')
     expect(fit.slots.length).toBeGreaterThanOrEqual(3)
     expect(fit.slots.every(s => s.sets <= 2)).toBe(true)
@@ -40,7 +40,7 @@ describe('finder rules', () => {
     const r = findWorkouts(emptyLibrary(), answers({ level: 'new', kit: 'bodyweight', focus: 'push', minutes: 30 }))
     expect(r.relaxed).toBe('focus')
     expect(r.note).toMatch(/No push workout/)
-    expect(r.workouts.flatMap(w => w.slots).every(s => kitAllows('bodyweight', s.exercise.equipment))).toBe(true)
+    expect(r.workouts.flatMap(w => w.slots).every(s => kitAllows('bodyweight', findExercise(s.exercise.id)!))).toBe(true)
     // Foundations has a bodyweight swap for every slot; the dumbbell programme's lateral raises have none.
     expect(r.programmes.map(p => p.programme.id)).toEqual(['bodyweight-basics', 'foundations'])
   })
@@ -50,10 +50,14 @@ describe('finder rules', () => {
     expect(core.workouts[0]!.name).toBe('Core circuit')
     const a = findWorkouts(emptyLibrary(), answers({ level: 'experienced' }))
     expect(findWorkouts(emptyLibrary(), answers({ level: 'experienced' })).workouts.map(w => w.key)).toEqual(a.workouts.map(w => w.key))
-    expect(focusOf(['Bench press', 'Overhead press'])).toBe('push')
-    expect(focusOf(['Bench press', 'Barbell row'])).toBe('upper')
-    expect(focusOf(['Back squat', 'Deadlift'])).toBe('lower')
-    expect(focusOf(['Back squat', 'Bench press'])).toBe('full')
+    const focus = (...ids: string[]) => focusOf(ids.map(id => findExercise(id)!))
+    expect(focus('bench-press', 'overhead-press')).toBe('push')
+    expect(focus('bench-press', 'barbell-row')).toBe('upper')
+    expect(focus('back-squat', 'deadlift')).toBe('lower')
+    expect(focus('back-squat', 'bench-press')).toBe('full')
+    expect(focus('cardio-exercise-bike', 'back-squat')).toBe('lower')
+    expect(focus('cardio-exercise-bike')).toBe('cardio')
+    expect(focusOf([{ id: 'mine', name: 'Sled thing', equipment: 'machine' }])).toBe('full')
     for (const slot of oneOffWorkouts.flatMap(w => w.slots))
       expect(findExercise(slot.exercise)).toBeDefined()
   })
@@ -65,7 +69,7 @@ describe('finder rules', () => {
 })
 
 describe('finder screen', () => {
-  beforeEach(() => vi.stubGlobal('localStorage', { getItem: () => null, setItem: () => {} }))
+  beforeEach(() => vi.stubGlobal('localStorage', { getItem: (key: string) => key === 'gym-welcome' ? 'seen' : null, setItem: () => {} }))
   afterEach(() => {
     cleanup()
     vi.unstubAllGlobals()

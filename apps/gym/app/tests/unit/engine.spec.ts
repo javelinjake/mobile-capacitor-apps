@@ -6,9 +6,9 @@ import { feasibleLoads, roundDown, stepUp } from '@/lib/workout/loads'
 
 const DAY = 86_400_000
 const T0 = 1_798_000_000_000
-const bench = { id: 'bench-press', name: 'Bench press', equipment: 'barbell' } as const
-const pushups = { id: 'push-up', name: 'Push-ups', equipment: 'bodyweight' } as const
-const range = { repMin: 8, repMax: 10 }
+const bench = { id: 'bench-press', name: 'Bench press', equipment: 'barbell', measure: 'load-reps', hands: 1 } as const
+const pushups = { id: 'push-up', name: 'Push-ups', equipment: 'bodyweight', measure: 'reps', hands: 1 } as const
+const range = { min: 8, max: 10 }
 let n = 0
 
 function session(daysAgo: number, sets: [number, number | null][], exercise: typeof bench | typeof pushups = bench, extra: Partial<ExerciseOccurrence> = {}): Workout {
@@ -23,8 +23,9 @@ function session(daysAgo: number, sets: [number, number | null][], exercise: typ
     endedAt: startedAt + 3_600_000,
     note: '',
     rest: null,
+    timer: null,
     activeId: null,
-    moves: [{ id: `m${n}`, exercise, sets: sets.map(([reps, loadGrams], i) => ({ id: `s${n}-${i}`, planned: null, actual: { reps, loadGrams }, loggedAt: startedAt, effort: null, suggested: null })), pendingSetId: null, targetSets: 3, target: null, skipped: 0, done: true, lastSkipped: false, prescription: null, ...extra }],
+    moves: [{ id: `m${n}`, exercise, sets: sets.map(([reps, loadGrams], i) => ({ id: `s${n}-${i}`, planned: null, actual: { reps, loadGrams }, loggedAt: startedAt, effort: null, suggested: null, reason: null })), pendingSetId: null, targetSets: 3, target: null, skipped: 0, done: true, lastSkipped: false, prescription: null, group: null, warmups: [], ...extra }],
   }
 }
 
@@ -51,6 +52,7 @@ describe('first load', () => {
     expect(start([]).reason).toMatch(/Start light/)
     expect(start([], { startGrams: 43_000 }).values.loadGrams).toBe(42_500)
     expect(start([session(3, [[9, 40_000], [9, 40_000], [8, 40_000]])], { startGrams: 60_000 }).values.loadGrams).toBe(40_000)
+    expect(start([], { startGrams: 43_000 }).reason).toMatch(/your plates make/)
     expect(start([], { exercise: pushups }).values).toEqual({ reps: 8, loadGrams: null })
   })
 })
@@ -96,7 +98,7 @@ describe('between sessions', () => {
     expect(epley(100_000, 5)).toBeCloseTo(116_666.67, 1)
     const history = [session(3, [[3, 100_000], [3, 100_000]])]
     expect(estimateOneRepMax(history, bench.id)).toBeCloseTo(110_000, 3)
-    const s = start(history, { range: { repMin: 10, repMax: 12 } })
+    const s = start(history, { range: { min: 10, max: 12 } })
     expect(s.values.loadGrams).toBe(77_500)
     expect(s.reason).toMatch(/estimated best single/)
   })
@@ -113,7 +115,7 @@ describe('between sessions', () => {
 
 describe('next set', () => {
   function move(last: SetValues, effort: 'easy' | 'right' | 'hard' | null, target = 8): ExerciseOccurrence {
-    return session(0, [[last.reps, last.loadGrams]], bench, { target: { reps: target, loadGrams: 40_000 } }).moves.map(m => ({ ...m, sets: m.sets.map(s => ({ ...s, effort })) }))[0]!
+    return session(0, [[last.reps!, last.loadGrams]], bench, { target: { reps: target, loadGrams: 40_000 } }).moves.map(m => ({ ...m, sets: m.sets.map(s => ({ ...s, effort })) }))[0]!
   }
   it('over target and easy adds a step; missing effort holds; short or hard removes one; overrides count', () => {
     expect(suggestNextSet(move({ reps: 10, loadGrams: 40_000 }, 'easy'), defaultSettings)?.values.loadGrams).toBe(42_500)
@@ -128,9 +130,9 @@ describe('next set', () => {
 
 describe('suggestion review', () => {
   it('counts only sets that had a suggestion', () => {
-    const w = session(2, [[8, 40_000], [8, 42_500], [8, 40_000]], bench, { skipped: 1, prescription: { slotId: 'x', repMin: 8, repMax: 10, reason: '', suggested: null } })
+    const w = session(2, [[8, 40_000], [8, 42_500], [8, 40_000]], bench, { skipped: 1, prescription: { slotId: 'x', min: 8, max: 10, reason: '', suggested: null } })
     w.moves[0]!.sets[0]!.suggested = { reps: 8, loadGrams: 40_000 }
     w.moves[0]!.sets[1]!.suggested = { reps: 8, loadGrams: 40_000 }
-    expect(suggestionStats([w], { since: T0 - 28 * DAY })).toEqual({ sessions: 1, accepted: 1, changed: 1, skipped: 1 })
+    expect(suggestionStats([w], { since: T0 - 28 * DAY })).toMatchObject({ sessions: 1, accepted: 1, changed: 1, skipped: 1 })
   })
 })

@@ -1,28 +1,18 @@
 import type { Workout } from '@/lib/workout/model'
 import { useServerNow } from '@ld/react-utils'
 import { Countdown } from '@ld/ui'
-import { useEffect, useRef } from 'react'
 import { useWorkout } from '@/app/workout-context'
-import { haptics } from '@/lib/feedback/haptics'
+import { RestAlertOffer } from '@/features/workout/RestAlertOffer'
+import { useDeadlineBuzz } from '@/features/workout/use-deadline-buzz'
 
 export function RestPanel({ rest }: { rest: NonNullable<Workout['rest']> }) {
   const { library, commit, saving, stale } = useWorkout()
   // Personal offline sessions have no server; the repository and this clock share device epoch time.
-  const now = useServerNow()
+  // A tick from just before the rest was stored must not show more than the whole rest.
+  const now = Math.max(useServerNow(), rest.startedAt)
   const total = Math.max(1, rest.deadline - rest.startedAt)
   const remaining = Math.max(0, rest.deadline - now)
-  const wasRunning = useRef(remaining > 0)
-  useEffect(() => {
-    if (remaining > 0)
-      wasRunning.current = true
-    if (wasRunning.current && remaining === 0 && !rest.alerted && !saving && !stale) {
-      wasRunning.current = false
-      void commit({ kind: 'rest-alert' }, library.revision).then((saved) => {
-        if (saved && library.settings.restFeedback)
-          haptics.buzz('success')
-      })
-    }
-  }, [remaining, rest.alerted, saving, stale, commit, library.revision, library.settings.restFeedback])
+  useDeadlineBuzz(remaining === 0, rest.alerted, 'rest-alert')
   return (
     <section className="drawing-frame border border-base-300 bg-base-100 mb-5">
       <div className="title-strip measure rest-strip">
@@ -52,6 +42,7 @@ export function RestPanel({ rest }: { rest: NonNullable<Workout['rest']> }) {
           ))}
         </div>
       </div>
+      <RestAlertOffer />
     </section>
   )
 }

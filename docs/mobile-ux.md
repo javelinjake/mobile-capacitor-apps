@@ -195,6 +195,9 @@ three). `pnpm review` checks the ones marked **checked**.
   outside the `label`, or it is read as part of the name. `@ld/forms` fields do this; a hand-built field does the same.
 - **Call a control what it does.** A row of options that only sets a value is a radio group (`SegmentedControl`):
   tab roles promise tab panels, and a screen reader goes looking for them.
+- **A hidden input sits inside its own card.** Give the label around an `sr-only` radio or checkbox `relative`. Without it
+  the input is placed against the page, and choosing the card scrolls the whole screen by a few pixels. See the race sheet
+  in Skirting Board GP.
 - **One live region per message.** `ToastProvider` is a single polite region that is always in the page; nothing
   inside it has `role="status"` or `aria-live` of its own, or each toast is read twice.
 - **A canvas has a name** (`role="img"` with an `aria-label` saying what it shows), or is `aria-hidden` with the same

@@ -28,6 +28,10 @@ const SOUNDS: Record<string, { seconds: number, draw: (samples: Float32Array) =>
     },
   },
   build: { seconds: 1.3, draw: s => [392, 523, 659, 784, 1047].forEach((frequency, index) => addTone(s, { at: index * 0.13, seconds: 0.6, frequency, gain: 0.4, decay: 5 })) },
+  light: { seconds: 0.25, draw: s => addTone(s, { at: 0, seconds: 0.2, frequency: 440, gain: 0.45, decay: 14 }) },
+  go: { seconds: 0.6, draw: s => [880, 1320].forEach(frequency => addTone(s, { at: 0, seconds: 0.55, frequency, gain: 0.35, decay: 6 })) },
+  medal: { seconds: 1.6, draw: s => [523, 659, 784, 1047, 784, 1047].forEach((frequency, index) => addTone(s, { at: index * 0.14, seconds: index === 5 ? 0.8 : 0.3, frequency, gain: 0.4, decay: index === 5 ? 3.5 : 9 })) },
+  flag: { seconds: 0.5, draw: s => [392, 330].forEach((frequency, index) => addTone(s, { at: index * 0.16, seconds: 0.3, frequency, gain: 0.4, decay: 9 })) },
   battery: { seconds: 0.4, draw: s => addTone(s, { at: 0, seconds: 0.35, frequency: 440, slideTo: 1320, gain: 0.5, decay: 6 }) },
 }
 TAP_NOTES.forEach((frequency, step) => {
@@ -40,7 +44,7 @@ TAP_NOTES.forEach((frequency, step) => {
   }
 })
 
-export type SoundName = 'lucky' | 'buy' | 'turbo' | 'build' | 'battery'
+export type SoundName = 'lucky' | 'buy' | 'turbo' | 'build' | 'battery' | 'light' | 'go' | 'medal' | 'flag'
 
 let manager: ReturnType<typeof createAudioManager> | null = null
 
@@ -66,7 +70,7 @@ function playNamed(name: string) {
   const player = audio()
   if (!player)
     return
-  // Every sound answers a touch, so this also wakes audio the phone has put to sleep. One that could not start at once
+  // Nearly every sound answers a touch, so this also wakes audio the phone has put to sleep. One that could not start at once
   // is dropped: played late, a run of taps would come out as a burst.
   const asked = renderNow()
   void player.unlock().then(() => renderNow() - asked < LATE_MS ? player.playSfx(name) : undefined).catch(() => {})

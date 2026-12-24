@@ -1,4 +1,4 @@
-import { expect, test } from '@playwright/test'
+import { expect, test } from './gym-test'
 
 test('log a set, reopen the workout and correct it @smoke', async ({ page }) => {
   await page.goto('/')
@@ -79,6 +79,16 @@ test('finish a workout, save it and repeat without changing history', async ({ p
   await page.getByRole('button', { name: /^Finish/ }).click()
   await page.getByRole('button', { name: 'Start Push day' }).click()
   await expect(page.getByRole('textbox', { name: 'Total load (kg)' })).toHaveValue('40')
+  await page.getByRole('button', { name: 'Log set 1' }).click()
+  await page.getByRole('button', { name: 'Finish workout' }).click()
+  await page.getByText('All done?').waitFor()
+  await page.getByRole('button', { name: /^Finish/ }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Finish' }).click()
+  await page.getByRole('button', { name: 'Finish →' }).click()
+  await page.getByRole('button', { name: 'Delete Push day' }).click()
+  await page.getByRole('dialog').getByRole('button', { name: 'Delete' }).click()
+  await expect(page.getByText('Saved workouts')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: 'History (2)' })).toBeVisible()
 })
 
 test('set up a library programme for dumbbells and start Up next with a suggested weight', async ({ page }) => {
@@ -92,7 +102,8 @@ test('set up a library programme for dumbbells and start Up next with a suggeste
   await expect(page.getByRole('heading', { name: 'Full body A', exact: true })).toBeVisible()
   await page.getByRole('button', { name: 'Start Full body A' }).click()
   await expect(page.getByTestId('suggestion')).toContainText('Start light')
-  await expect(page.getByRole('textbox', { name: 'Load per hand (kg)' })).toHaveValue('2.5')
+  // A goblet squat is one dumbbell, so its load is not per hand.
+  await expect(page.getByRole('textbox', { name: 'Load (kg)', exact: true })).toHaveValue('2.5')
   await page.getByRole('button', { name: 'Log set 1' }).click()
-  await expect(page.getByRole('list', { name: /logged sets$/ }).getByText('10 × 2.5 kg each', { exact: true })).toBeVisible()
+  await expect(page.getByRole('list', { name: /logged sets$/ }).getByText('10 × 2.5 kg', { exact: true })).toBeVisible()
 })

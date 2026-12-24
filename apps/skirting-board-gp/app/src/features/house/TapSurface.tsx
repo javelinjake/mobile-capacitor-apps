@@ -1,27 +1,31 @@
 import type { CelebrationContent } from './Celebration'
+import type { RaceRun } from '@/lib/game/race-run'
 import type { GameView } from '@/lib/game/session'
 import type { RaceStage, StageInsets } from '@/lib/race'
-import { batteryNow } from '@ld/skirting-board-gp-core'
+import { batteryNow, placeOf, rulesFor } from '@ld/skirting-board-gp-core'
 import { formatCompact } from '@ld/utils/number/format-number'
 import { useCallback, useEffect, useRef } from 'react'
 import { haptics } from '@/lib/feedback'
 import { Floaters } from '@/lib/floaters'
-import { BALANCE, game } from '@/lib/game/game'
+import { game } from '@/lib/game/game'
 import { playSound, playTap } from '@/lib/sounds'
 import { LooseBattery } from './LooseBattery'
 
 /**
  * The whole race is the button. Every finger that lands pays at once, where it lands, so two thumbs earn twice as fast.
- * Over it rise the coins from taps, laps and caught batteries.
+ * Over it rise the coins from taps, laps and caught batteries. During a race it pushes the player's car too.
  */
-export function TapSurface({ view, stage, insets, reducedMotion, onCelebrate }: {
+export function TapSurface({ view, run, stage, insets, reducedMotion, onCelebrate }: {
   view: GameView
+  /** The race on now: taps push the player's car as well as paying. */
+  run: RaceRun | null
   stage: RaceStage | null
   insets: StageInsets
   reducedMotion: boolean
   onCelebrate: (content: CelebrationContent) => void
 }) {
   const { economy } = view.save
+  const { balance } = placeOf(economy)
   const floaters = useRef<Floaters | null>(null)
   const surface = useRef<HTMLButtonElement>(null)
   const layer = useCallback((element: HTMLDivElement | null) => {
@@ -42,16 +46,23 @@ export function TapSurface({ view, stage, insets, reducedMotion, onCelebrate }: 
     if (!result)
       return
     floaters.current?.show(clientX - box.left, clientY - box.top, `+${formatCompact(result.credits)}`, result.lucky ? 'lucky' : 'tap', reducedMotion)
+    if (run) {
+      if (run.push())
+        playTap(run.getView().push)
+      haptics.tick(result.lucky ? 'heavy' : 'light')
+      return
+    }
+    const { turbo } = rulesFor(result.state, balance)
     if (result.turbo) {
       playSound('turbo')
       haptics.buzz('success')
-      onCelebrate({ title: 'Turbo', detail: `Every car ${BALANCE.turbo.speed}× as fast` })
+      onCelebrate({ title: 'Turbo', detail: `Every car ${turbo.speed}× as fast` })
       return
     }
     if (result.lucky)
       playSound('lucky')
     else
-      playTap(before.leftMs > 0 ? 1 : before.charge / BALANCE.turbo.taps)
+      playTap(before.leftMs > 0 ? 1 : before.charge / turbo.taps)
     haptics.tick(result.lucky ? 'heavy' : 'light')
   }
 
@@ -62,12 +73,14 @@ export function TapSurface({ view, stage, insets, reducedMotion, onCelebrate }: 
     if (!payout || payout.serial === seen.current)
       return
     seen.current = payout.serial
+    if (run)
+      return
     const line = stage?.finishLine()
     if (line)
       floaters.current?.show(line.x, line.y, `+${formatCompact(payout.credits)}`, 'lap', reducedMotion)
-  }, [payout, stage, reducedMotion])
+  }, [payout, run, stage, reducedMotion])
 
-  const battery = batteryNow(economy, BALANCE)
+  const battery = run ? null : batteryNow(economy, balance)
   const catchIt = (serial: number, clientX: number, clientY: number) => {
     const box = surface.current!.getBoundingClientRect()
     const result = game.catchBattery(serial)
@@ -83,7 +96,7 @@ export function TapSurface({ view, stage, insets, reducedMotion, onCelebrate }: 
       <button
         ref={surface}
         type="button"
-        aria-label="Tap the track to earn coins"
+        aria-label={run ? 'Tap the track to push your car' : 'Tap the track to earn coins'}
         data-testid="tap-surface"
         data-haptics="none"
         className="absolute inset-0 touch-none outline-offset-[-4px]"
@@ -101,7 +114,7 @@ export function TapSurface({ view, stage, insets, reducedMotion, onCelebrate }: 
       >
         {economy.taps === 0 ? <span className="sb-here" style={{ top: `calc(${insets.top}px + (100% - ${insets.top + insets.bottom}px) / 2)` }} aria-hidden="true" /> : null}
       </button>
-      {battery ? <LooseBattery key={battery.serial} battery={battery} insets={insets} reducedMotion={reducedMotion} onCatch={catchIt} /> : null}
+      {battery ? <LooseBattery key={battery.serial} battery={battery} staysMs={balance.battery.staysMs} insets={insets} reducedMotion={reducedMotion} onCatch={catchIt} /> : null}
       <div ref={layer} className="pointer-events-none absolute inset-0 z-10 overflow-hidden" aria-hidden="true" />
     </>
   )

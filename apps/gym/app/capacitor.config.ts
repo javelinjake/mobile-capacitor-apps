@@ -10,6 +10,8 @@ export default createCapacitorConfig({
   appName: identity.name,
   backgroundColor: appMeta.backgroundColor,
   hostname: identity.hostname,
+  // The rust of the theme: Android tints the small notification icon with it.
+  notificationColor: '#bd3905',
   capabilities: identity.capabilities,
   apiUrl: process.env.VITE_API_URL?.trim() || identity.apiUrl,
 })

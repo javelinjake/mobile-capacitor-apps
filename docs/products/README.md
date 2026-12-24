@@ -60,11 +60,11 @@ It rebuilds the index in each app's README and the table below. `pnpm review` fa
 | App | Last health check | Building or agreed | Proposed | Playtests | Research | Reference | Archived |
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | [brick-car](brick-car/README.md) | none | 0 | 0 | 0 | 0 | 1 | 0 |
-| [gym](gym/README.md) | none | 1 | 0 | 1 | 1 | 2 | 6 |
+| [gym](gym/README.md) | none | 1 | 0 | 1 | 1 | 2 | 13 |
 | [pixel-pitch](pixel-pitch/README.md) | 2026-12-16 | 8 | 7 | 2 | 8 | 15 | 18 |
 | [platform](platform/README.md) | none | 1 | 0 | 0 | 0 | 1 | 1 |
 | [roomsnug](roomsnug/README.md) | none | 0 | 0 | 0 | 0 | 0 | 0 |
-| [skirting-board-gp](skirting-board-gp/README.md) | none | 1 | 1 | 1 | 0 | 2 | 1 |
+| [skirting-board-gp](skirting-board-gp/README.md) | none | 1 | 0 | 1 | 0 | 4 | 3 |
 | [undisclosed-fee](undisclosed-fee/README.md) | none | 0 | 0 | 0 | 1 | 1 | 0 |
 
 <!-- /docs:index -->

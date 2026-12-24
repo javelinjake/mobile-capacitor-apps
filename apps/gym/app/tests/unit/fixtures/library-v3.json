@@ -1,0 +1,799 @@
+{
+  "version": 3,
+  "revision": 24,
+  "active": {
+    "version": 1,
+    "revision": 24,
+    "id": "three-42",
+    "source": "programme",
+    "scheduled": {
+      "programmeId": "three-24",
+      "dayId": "three-13",
+      "cycle": 0
+    },
+    "startedAt": 1798432360000,
+    "moves": [
+      {
+        "id": "three-37",
+        "exercise": {
+          "id": "barbell-romanian-deadlift",
+          "name": "Romanian deadlift",
+          "equipment": "barbell"
+        },
+        "sets": [
+          {
+            "id": "three-38",
+            "planned": {
+              "reps": 10,
+              "loadGrams": 20000
+            },
+            "actual": {
+              "reps": 10,
+              "loadGrams": 50000
+            },
+            "loggedAt": 1798432360000,
+            "effort": null,
+            "suggested": {
+              "reps": 10,
+              "loadGrams": 20000
+            }
+          }
+        ],
+        "pendingSetId": null,
+        "targetSets": 3,
+        "target": {
+          "reps": 10,
+          "loadGrams": 20000
+        },
+        "skipped": 1,
+        "done": false,
+        "lastSkipped": true,
+        "prescription": {
+          "slotId": "three-14",
+          "repMin": 8,
+          "repMax": 10,
+          "reason": "No history yet. Start light and add weight each set until it feels just right.",
+          "suggested": {
+            "reps": 10,
+            "loadGrams": 20000
+          }
+        }
+      },
+      {
+        "id": "three-39",
+        "exercise": {
+          "id": "overhead-press",
+          "name": "Overhead press",
+          "equipment": "barbell"
+        },
+        "sets": [],
+        "pendingSetId": null,
+        "targetSets": 3,
+        "target": {
+          "reps": 10,
+          "loadGrams": 20000
+        },
+        "skipped": 0,
+        "done": false,
+        "lastSkipped": false,
+        "prescription": {
+          "slotId": "three-15",
+          "repMin": 8,
+          "repMax": 10,
+          "reason": "No history yet. Start light and add weight each set until it feels just right.",
+          "suggested": {
+            "reps": 10,
+            "loadGrams": 20000
+          }
+        }
+      },
+      {
+        "id": "three-40",
+        "exercise": {
+          "id": "bodyweight-inverted-row",
+          "name": "Inverted row",
+          "equipment": "bodyweight"
+        },
+        "sets": [],
+        "pendingSetId": null,
+        "targetSets": 3,
+        "target": {
+          "reps": 8,
+          "loadGrams": null
+        },
+        "skipped": 0,
+        "done": false,
+        "lastSkipped": false,
+        "prescription": {
+          "slotId": "three-16",
+          "repMin": 8,
+          "repMax": 12,
+          "reason": "First time: aim for 8–12 reps.",
+          "suggested": {
+            "reps": 8,
+            "loadGrams": null
+          }
+        }
+      },
+      {
+        "id": "three-41",
+        "exercise": {
+          "id": "dumbbells-dumbbell-lunge",
+          "name": "Dumbbell lunge",
+          "equipment": "dumbbells"
+        },
+        "sets": [],
+        "pendingSetId": null,
+        "targetSets": 2,
+        "target": {
+          "reps": 10,
+          "loadGrams": 2500
+        },
+        "skipped": 0,
+        "done": false,
+        "lastSkipped": false,
+        "prescription": {
+          "slotId": "three-17",
+          "repMin": 8,
+          "repMax": 10,
+          "reason": "No history yet. Start light and add weight each set until it feels just right.",
+          "suggested": {
+            "reps": 10,
+            "loadGrams": 2500
+          }
+        }
+      }
+    ],
+    "activeId": "three-37",
+    "endedAt": null,
+    "note": "",
+    "rest": null
+  },
+  "history": [
+    {
+      "version": 1,
+      "revision": 6,
+      "id": "three-3",
+      "source": "quick-log",
+      "scheduled": null,
+      "startedAt": 1798000000000,
+      "moves": [
+        {
+          "id": "three-1",
+          "exercise": {
+            "id": "back-squat",
+            "name": "Back squat",
+            "equipment": "barbell"
+          },
+          "sets": [
+            {
+              "id": "three-2",
+              "planned": null,
+              "actual": {
+                "reps": 8,
+                "loadGrams": 60000
+              },
+              "loggedAt": 1798000120000,
+              "effort": "easy",
+              "suggested": null
+            },
+            {
+              "id": "three-4",
+              "planned": null,
+              "actual": {
+                "reps": 8,
+                "loadGrams": 60000
+              },
+              "loggedAt": 1798000240000,
+              "effort": "right",
+              "suggested": null
+            }
+          ],
+          "pendingSetId": null,
+          "targetSets": 3,
+          "target": null,
+          "skipped": 0,
+          "done": false,
+          "lastSkipped": false,
+          "prescription": null
+        },
+        {
+          "id": "three-5",
+          "exercise": {
+            "id": "pull-up",
+            "name": "Pull-ups",
+            "equipment": "bodyweight"
+          },
+          "sets": [
+            {
+              "id": "three-6",
+              "planned": null,
+              "actual": {
+                "reps": 6,
+                "loadGrams": null
+              },
+              "loggedAt": 1798000360000,
+              "effort": "easy",
+              "suggested": null
+            }
+          ],
+          "pendingSetId": null,
+          "targetSets": 3,
+          "target": null,
+          "skipped": 0,
+          "done": false,
+          "lastSkipped": false,
+          "prescription": null
+        }
+      ],
+      "activeId": "three-5",
+      "endedAt": 1798000360000,
+      "note": "",
+      "rest": null
+    },
+    {
+      "version": 1,
+      "revision": 19,
+      "id": "three-34",
+      "source": "programme",
+      "scheduled": {
+        "programmeId": "three-24",
+        "dayId": "three-8",
+        "cycle": 0
+      },
+      "startedAt": 1798259560000,
+      "moves": [
+        {
+          "id": "three-29",
+          "exercise": {
+            "id": "back-squat",
+            "name": "Back squat",
+            "equipment": "barbell"
+          },
+          "sets": [
+            {
+              "id": "three-30",
+              "planned": {
+                "reps": 9,
+                "loadGrams": 60000
+              },
+              "actual": {
+                "reps": 9,
+                "loadGrams": 60000
+              },
+              "loggedAt": 1798259560000,
+              "effort": "hard",
+              "suggested": {
+                "reps": 9,
+                "loadGrams": 60000
+              }
+            }
+          ],
+          "pendingSetId": null,
+          "targetSets": 3,
+          "target": {
+            "reps": 9,
+            "loadGrams": 60000
+          },
+          "skipped": 0,
+          "done": false,
+          "lastSkipped": false,
+          "prescription": {
+            "slotId": "three-9",
+            "repMin": 8,
+            "repMax": 10,
+            "reason": "Same weight as last time, aim for 9 reps.",
+            "suggested": {
+              "reps": 9,
+              "loadGrams": 60000
+            }
+          }
+        },
+        {
+          "id": "three-31",
+          "exercise": {
+            "id": "bench-press",
+            "name": "Bench press",
+            "equipment": "barbell"
+          },
+          "sets": [
+            {
+              "id": "three-35",
+              "planned": {
+                "reps": 8,
+                "loadGrams": 45000
+              },
+              "actual": {
+                "reps": 8,
+                "loadGrams": 45000
+              },
+              "loggedAt": 1798259560000,
+              "effort": "hard",
+              "suggested": {
+                "reps": 8,
+                "loadGrams": 45000
+              }
+            }
+          ],
+          "pendingSetId": null,
+          "targetSets": 3,
+          "target": {
+            "reps": 8,
+            "loadGrams": 45000
+          },
+          "skipped": 0,
+          "done": false,
+          "lastSkipped": false,
+          "prescription": {
+            "slotId": "three-10",
+            "repMin": 8,
+            "repMax": 10,
+            "reason": "From the 45 kg you entered.",
+            "suggested": {
+              "reps": 8,
+              "loadGrams": 45000
+            }
+          }
+        },
+        {
+          "id": "three-32",
+          "exercise": {
+            "id": "barbell-row",
+            "name": "Barbell row",
+            "equipment": "barbell"
+          },
+          "sets": [
+            {
+              "id": "three-36",
+              "planned": {
+                "reps": 10,
+                "loadGrams": 20000
+              },
+              "actual": {
+                "reps": 10,
+                "loadGrams": 20000
+              },
+              "loggedAt": 1798259560000,
+              "effort": "hard",
+              "suggested": {
+                "reps": 10,
+                "loadGrams": 20000
+              }
+            }
+          ],
+          "pendingSetId": null,
+          "targetSets": 3,
+          "target": {
+            "reps": 10,
+            "loadGrams": 20000
+          },
+          "skipped": 0,
+          "done": false,
+          "lastSkipped": false,
+          "prescription": {
+            "slotId": "three-11",
+            "repMin": 8,
+            "repMax": 10,
+            "reason": "No history yet. Start light and add weight each set until it feels just right.",
+            "suggested": {
+              "reps": 10,
+              "loadGrams": 20000
+            }
+          }
+        },
+        {
+          "id": "three-33",
+          "exercise": {
+            "id": "bodyweight-dead-bugs",
+            "name": "Dead bugs",
+            "equipment": "bodyweight"
+          },
+          "sets": [],
+          "pendingSetId": null,
+          "targetSets": 2,
+          "target": {
+            "reps": 8,
+            "loadGrams": null
+          },
+          "skipped": 0,
+          "done": false,
+          "lastSkipped": false,
+          "prescription": {
+            "slotId": "three-12",
+            "repMin": 8,
+            "repMax": 12,
+            "reason": "First time: aim for 8–12 reps.",
+            "suggested": {
+              "reps": 8,
+              "loadGrams": null
+            }
+          }
+        }
+      ],
+      "activeId": "three-32",
+      "endedAt": 1798259560000,
+      "note": "",
+      "rest": null
+    }
+  ],
+  "saved": [
+    {
+      "id": "three-7",
+      "name": "Legs and pulls",
+      "moves": [
+        {
+          "exercise": {
+            "id": "back-squat",
+            "name": "Back squat",
+            "equipment": "barbell",
+            "aliases": []
+          },
+          "targetSets": 2,
+          "target": {
+            "reps": 8,
+            "loadGrams": 60000
+          }
+        },
+        {
+          "exercise": {
+            "id": "pull-up",
+            "name": "Pull-ups",
+            "equipment": "bodyweight",
+            "aliases": []
+          },
+          "targetSets": 1,
+          "target": {
+            "reps": 6,
+            "loadGrams": null
+          }
+        }
+      ]
+    }
+  ],
+  "custom": [
+    {
+      "id": "three-27",
+      "name": "Sled drag",
+      "equipment": "bodyweight",
+      "aliases": []
+    }
+  ],
+  "favourites": [],
+  "settings": {
+    "bar": 20000,
+    "plates": [
+      {
+        "grams": 25000,
+        "pairs": 2
+      },
+      {
+        "grams": 20000,
+        "pairs": 2
+      },
+      {
+        "grams": 15000,
+        "pairs": 2
+      },
+      {
+        "grams": 10000,
+        "pairs": 2
+      },
+      {
+        "grams": 5000,
+        "pairs": 2
+      },
+      {
+        "grams": 2500,
+        "pairs": 2
+      },
+      {
+        "grams": 1250,
+        "pairs": 2
+      }
+    ],
+    "restSeconds": 90,
+    "showBar": true,
+    "restFeedback": true,
+    "dumbbellStep": 2500
+  },
+  "programmes": [
+    {
+      "id": "three-24",
+      "name": "Foundations",
+      "origin": "library",
+      "source": {
+        "id": "foundations",
+        "version": 1
+      },
+      "days": [
+        {
+          "id": "three-8",
+          "name": "Full body A",
+          "slots": [
+            {
+              "id": "three-9",
+              "exercise": {
+                "id": "back-squat",
+                "name": "Back squat",
+                "equipment": "barbell"
+              },
+              "swaps": [
+                "barbell-front-squat",
+                "dumbbells-goblet-squat",
+                "bodyweight-squats"
+              ],
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 10,
+              "startGrams": null
+            },
+            {
+              "id": "three-10",
+              "exercise": {
+                "id": "bench-press",
+                "name": "Bench press",
+                "equipment": "barbell"
+              },
+              "swaps": [
+                "dumbbell-press",
+                "dumbbells-dumbbell-floor-press",
+                "push-up"
+              ],
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 10,
+              "startGrams": 45000
+            },
+            {
+              "id": "three-11",
+              "exercise": {
+                "id": "barbell-row",
+                "name": "Barbell row",
+                "equipment": "barbell"
+              },
+              "swaps": [
+                "dumbbell-row",
+                "dumbbells-chest-supported-row",
+                "bodyweight-inverted-row"
+              ],
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 10,
+              "startGrams": null
+            },
+            {
+              "id": "three-12",
+              "exercise": {
+                "id": "bodyweight-dead-bugs",
+                "name": "Dead bugs",
+                "equipment": "bodyweight"
+              },
+              "swaps": [
+                "bodyweight-bird-dogs",
+                "bodyweight-leg-raises"
+              ],
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "startGrams": null
+            }
+          ]
+        },
+        {
+          "id": "three-13",
+          "name": "Full body B",
+          "slots": [
+            {
+              "id": "three-14",
+              "exercise": {
+                "id": "barbell-romanian-deadlift",
+                "name": "Romanian deadlift",
+                "equipment": "barbell"
+              },
+              "swaps": [
+                "dumbbells-dumbbell-romanian-deadlift",
+                "bodyweight-single-leg-glute-bridge"
+              ],
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 10,
+              "startGrams": null
+            },
+            {
+              "id": "three-15",
+              "exercise": {
+                "id": "overhead-press",
+                "name": "Overhead press",
+                "equipment": "barbell"
+              },
+              "swaps": [
+                "dumbbells-dumbbell-shoulder-press",
+                "bodyweight-pike-push-ups"
+              ],
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 10,
+              "startGrams": null
+            },
+            {
+              "id": "three-16",
+              "exercise": {
+                "id": "bodyweight-inverted-row",
+                "name": "Inverted row",
+                "equipment": "bodyweight"
+              },
+              "swaps": [
+                "pull-up",
+                "dumbbell-row",
+                "barbell-row"
+              ],
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 12,
+              "startGrams": null
+            },
+            {
+              "id": "three-17",
+              "exercise": {
+                "id": "dumbbells-dumbbell-lunge",
+                "name": "Dumbbell lunge",
+                "equipment": "dumbbells"
+              },
+              "swaps": [
+                "bodyweight-reverse-lunges",
+                "barbell-barbell-lunge"
+              ],
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 10,
+              "startGrams": null
+            }
+          ]
+        },
+        {
+          "id": "three-18",
+          "name": "Full body C",
+          "slots": [
+            {
+              "id": "three-19",
+              "exercise": {
+                "id": "dumbbells-goblet-squat",
+                "name": "Goblet squat",
+                "equipment": "dumbbells"
+              },
+              "swaps": [
+                "back-squat",
+                "bodyweight-squats"
+              ],
+              "sets": 3,
+              "repMin": 10,
+              "repMax": 12,
+              "startGrams": null
+            },
+            {
+              "id": "three-20",
+              "exercise": {
+                "id": "dumbbell-press",
+                "name": "Dumbbell bench press",
+                "equipment": "dumbbells"
+              },
+              "swaps": [
+                "bench-press",
+                "dumbbells-dumbbell-floor-press",
+                "push-up"
+              ],
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 12,
+              "startGrams": null
+            },
+            {
+              "id": "three-21",
+              "exercise": {
+                "id": "dumbbell-row",
+                "name": "Dumbbell row",
+                "equipment": "dumbbells"
+              },
+              "swaps": [
+                "barbell-row",
+                "dumbbells-chest-supported-row",
+                "bodyweight-inverted-row"
+              ],
+              "sets": 3,
+              "repMin": 10,
+              "repMax": 12,
+              "startGrams": null
+            },
+            {
+              "id": "three-22",
+              "exercise": {
+                "id": "bodyweight-glute-bridges",
+                "name": "Glute bridges",
+                "equipment": "bodyweight"
+              },
+              "swaps": [
+                "barbell-hip-thrust"
+              ],
+              "sets": 3,
+              "repMin": 10,
+              "repMax": 15,
+              "startGrams": null
+            },
+            {
+              "id": "three-23",
+              "exercise": {
+                "id": "bodyweight-leg-raises",
+                "name": "Leg raises",
+                "equipment": "bodyweight"
+              },
+              "swaps": [
+                "bodyweight-bird-dogs"
+              ],
+              "sets": 2,
+              "repMin": 8,
+              "repMax": 12,
+              "startGrams": null
+            }
+          ]
+        }
+      ],
+      "weekdays": [
+        1,
+        3,
+        5
+      ],
+      "queue": [
+        "three-13",
+        "three-18"
+      ],
+      "cycle": 0,
+      "paused": false,
+      "lighterEvery": 4,
+      "createdAt": 1798000360000
+    },
+    {
+      "id": "three-26",
+      "name": "Mine",
+      "origin": "mine",
+      "source": null,
+      "days": [
+        {
+          "id": "three-25",
+          "name": "Day A",
+          "slots": [
+            {
+              "id": "three-28",
+              "exercise": {
+                "id": "three-27",
+                "name": "Sled drag",
+                "equipment": "bodyweight"
+              },
+              "swaps": [],
+              "sets": 3,
+              "repMin": 8,
+              "repMax": 10,
+              "startGrams": null
+            }
+          ]
+        }
+      ],
+      "weekdays": [],
+      "queue": [
+        "three-25"
+      ],
+      "cycle": 0,
+      "paused": false,
+      "lighterEvery": null,
+      "createdAt": 1798000360000
+    }
+  ],
+  "activeProgrammeId": "three-24",
+  "profile": {
+    "level": "some",
+    "goal": "muscle",
+    "minutes": 45,
+    "kit": "gym",
+    "focus": "upper",
+    "bodyweightGrams": 80500
+  }
+}

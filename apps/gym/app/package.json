@@ -31,11 +31,13 @@
     "brand:build": "tsx ../brand/build.ts"
   },
   "dependencies": {
+    "@capacitor-community/keep-awake": "catalog:",
     "@capacitor/app": "catalog:",
     "@capacitor/core": "catalog:",
     "@capacitor/filesystem": "catalog:",
     "@capacitor/haptics": "catalog:",
     "@capacitor/keyboard": "catalog:",
+    "@capacitor/local-notifications": "catalog:",
     "@capacitor/preferences": "catalog:",
     "@capacitor/share": "catalog:",
     "@capacitor/splash-screen": "catalog:",

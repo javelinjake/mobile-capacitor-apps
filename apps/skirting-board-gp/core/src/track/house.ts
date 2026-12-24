@@ -1,5 +1,6 @@
-import type { LayoutId } from '../balance'
+import type { HouseLayoutId } from '../ids'
 import type { RouteDefinition, Waypoint } from './route'
+import { onLegs } from './furniture'
 
 /**
  * The first house as data: the bedroom's floor and furniture footprints, the hallway beyond its door, and the
@@ -69,21 +70,6 @@ export interface House {
   obstacles: Box[]
 }
 
-function leg(id: string, x: number, z: number, size: number, height: number): Box {
-  return { id, x0: x, x1: x + size, z0: z, z1: z + size, y0: 0, y1: height }
-}
-
-/** Four legs inset at the corners of a footprint, and the raised body they carry. */
-function onLegs(id: string, x0: number, x1: number, z0: number, z1: number, under: number, top: number, size: number): Box[] {
-  return [
-    { id, x0, x1, z0, z1, y0: under, y1: top },
-    leg(`${id}-leg`, x0, z0, size, under),
-    leg(`${id}-leg`, x1 - size, z0, size, under),
-    leg(`${id}-leg`, x0, z1 - size, size, under),
-    leg(`${id}-leg`, x1 - size, z1 - size, size, under),
-  ]
-}
-
 const WALL = 0.04
 
 export const HOUSE: House = {
@@ -144,7 +130,7 @@ const DESK_LOOP: Waypoint[] = [
   { name: 'cross-over', ...CROSS, heading: Math.PI + DIAGONAL, radius: LOBE_RADIUS, word: 'RSR' },
 ]
 
-export const LAYOUTS: Record<LayoutId, RouteDefinition> = {
+export const HOUSE_ROUTES: Record<HouseLayoutId, RouteDefinition> = {
   /** A plain oval whose left end runs under the foot of the bed. */
   bedroom: {
     id: 'bedroom',
@@ -196,8 +182,3 @@ export const LAYOUTS: Record<LayoutId, RouteDefinition> = {
 
 /** Timing lines as fractions of the lap: the end of each sector. The last is the start and finish line. */
 export const SECTOR_FRACTIONS = [0.32, 0.66, 1] as const
-
-/** The floors a layout may use: the hallway only once its door is open. */
-export function floorsFor(layout: LayoutId, house: House = HOUSE): Floor[] {
-  return layout === 'hallway' ? [house.floors.bedroom, house.floors.hallway] : [house.floors.bedroom]
-}

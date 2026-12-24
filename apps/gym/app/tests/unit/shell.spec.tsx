@@ -8,7 +8,9 @@ import { fixture } from './workout-fixtures'
 
 const saved = new Map<string, string>()
 
+// The first-run cards, seen already, except in the test about them.
 beforeEach(() => {
+  saved.set('gym-welcome', 'seen')
   vi.stubGlobal('localStorage', {
     getItem: (key: string) => saved.get(key) ?? null,
     setItem: (key: string, value: string) => saved.set(key, value),
@@ -77,7 +79,7 @@ it('keeps the device preference separate from other apps', async () => {
   open()
   fireEvent.click(await screen.findByRole('switch', { name: 'Vibration' }))
   expect(saved.get('gym-haptics')).toBe('off')
-  expect(saved.size).toBe(1)
+  expect([...saved.keys()]).toEqual(['gym-welcome', 'gym-haptics'])
 })
 
 it('finishes, saves and starts a fresh draft from History', async () => {

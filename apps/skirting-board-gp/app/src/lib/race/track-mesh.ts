@@ -53,13 +53,31 @@ function label(text: string): THREE.Sprite {
   return sprite
 }
 
-/** Draws a route: road, rails, centre dashes, bridge decks and supports, the start gantry and sector marks. */
-export function drawTrack(route: Route, track: TrackDimensions): THREE.Group {
+/** Whether a place on the plan is on another route's road: where two ways round share the road, neither has a rail. */
+function onRoad(route: Route, track: TrackDimensions): (x: number, z: number) => boolean {
+  const points = Array.from({ length: Math.ceil(route.length / 0.03) }, (_, index) => pointAt(route, index * 0.03))
+  const reach = (track.halfWidth * 0.98) ** 2
+  return (x, z) => points.some(point => (point.x - x) ** 2 + (point.z - z) ** 2 < reach)
+}
+
+/**
+ * Draws a route: road, rails, centre dashes, bridge decks and supports, the start gantry and sector marks. `other` is
+ * the circuit's second way round, if it has one; `branch` draws only that way's road and rails.
+ */
+export function drawTrack(route: Route, track: TrackDimensions, other?: Route, branch = false): THREE.Group {
   const count = Math.ceil(route.length / STEP)
   const samples = Array.from({ length: count + 1 }, (_, index) => pointAt(route, index * route.length / count))
   const { halfWidth, rail, deck } = track
   const outer = halfWidth + rail.width
   const raised = (point: RoutePoint) => point.y > 0.002
+  const shared = other ? onRoad(other, track) : null
+  /** Whether the rail on `side` is there: not where the other way round comes in. */
+  const railed = (side: number) => (point: RoutePoint) => {
+    if (!shared)
+      return true
+    const place = offsetPoint(point, side * (halfWidth + rail.width / 2))
+    return !shared(place.x, place.z)
+  }
   const sketch = new Sketch()
   const add = (geometry: THREE.BufferGeometry | null, colour: string) => {
     if (geometry)
@@ -70,9 +88,9 @@ export function drawTrack(route: Route, track: TrackDimensions): THREE.Group {
   for (const side of [-1, 1]) {
     const inner = side * halfWidth
     const out = side * outer
-    add(ribbon(samples, point => [at(point, inner, point.y + LIFT + rail.height), at(point, out, point.y + LIFT + rail.height)]), PALETTE.rail)
-    add(ribbon(samples, point => [at(point, inner, point.y + LIFT), at(point, inner, point.y + LIFT + rail.height)]), PALETTE.rail)
-    add(ribbon(samples, point => [at(point, out, point.y + LIFT + rail.height), at(point, out, raised(point) ? point.y - deck : 0)]), PALETTE.rail)
+    add(ribbon(samples, point => [at(point, inner, point.y + LIFT + rail.height), at(point, out, point.y + LIFT + rail.height)], railed(side)), PALETTE.rail)
+    add(ribbon(samples, point => [at(point, inner, point.y + LIFT), at(point, inner, point.y + LIFT + rail.height)], railed(side)), PALETTE.rail)
+    add(ribbon(samples, point => [at(point, out, point.y + LIFT + rail.height), at(point, out, raised(point) ? point.y - deck : 0)], railed(side)), PALETTE.rail)
     // A raised deck's side, below the rail.
     add(ribbon(samples, point => [at(point, side * halfWidth * 0.98, point.y - deck), at(point, out, point.y - deck)], raised), PALETTE.support)
   }
@@ -106,11 +124,14 @@ export function drawTrack(route: Route, track: TrackDimensions): THREE.Group {
     }
   }
 
-  chequers(sketch, route, track)
+  if (!branch)
+    chequers(sketch, route, track)
   const group = new THREE.Group()
   const material = new THREE.MeshLambertMaterial({ vertexColors: true, side: THREE.DoubleSide })
   group.add(sketch.build(material, new THREE.LineBasicMaterial({ color: PALETTE.edge })))
 
+  if (branch)
+    return group
   SECTOR_FRACTIONS.slice(0, -1).forEach((fraction, index) => {
     const point = pointAt(route, fraction * route.length)
     const mark = label(`S${index + 1}`)
