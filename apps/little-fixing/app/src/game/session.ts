@@ -4,7 +4,7 @@ import type { Kept } from './kept'
 import type { AppPage } from './pages'
 import type { Stop } from './ride'
 import type { SessionOptions } from './shown'
-import { ahead, describe, doorOn, endingOver, isFree, isLastTramWaiting, labelFor, passTime, playScene, press, rooms, sceneIn, sleep, STALL_CLOSES, starOf, stepAside, targetOn, TILES_A_SECOND, told, wake, walkTo, wantsYou, whoCarries } from '@ld/little-fixing-core'
+import { ahead, describe, doorOn, endingOver, isFree, isLastTramWaiting, labelFor, passTime, playScene, press, rooms, sceneIn, sleep, sleepIn, STALL_CLOSES, starOf, stepAside, targetOn, TILES_A_SECOND, told, wake, walkTo, wantsYou, whoCarries } from '@ld/little-fixing-core'
 import { createCast } from './cast'
 import { createStall } from './evening'
 import { createFade } from './fade'
@@ -465,8 +465,8 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
       publish()
     },
 
-    goToBed() {
-      wakeUp(evening => sleep(village, evening), 'slept')
+    goToBed(night: 'slept' | 'slept-in' = 'slept') {
+      wakeUp(evening => (night === 'slept' ? sleep : sleepIn)(village, evening), night)
       publish()
     },
 

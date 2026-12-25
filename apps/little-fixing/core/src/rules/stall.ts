@@ -46,6 +46,11 @@ function isStallDay(save: Save): boolean {
   return hasStall(save) && isSaturday(save.day) && save.lastStall !== save.day
 }
 
+/** There is one today, now or later on, and something in the box to put on it. */
+export function hasStallToCome(save: Save): boolean {
+  return isStallDay(save) && save.minute < STALL_CLOSES && Object.keys(save.stock).length > 0
+}
+
 /** From five until ten on a Saturday, once a week, as soon as the awning has its pegs. */
 export function stallIsOn(save: Save): boolean {
   return isStallDay(save) && save.minute >= STALL_OPENS && save.minute < STALL_CLOSES

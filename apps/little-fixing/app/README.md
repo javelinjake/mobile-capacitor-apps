@@ -10,7 +10,7 @@ pnpm --filter @ld/app-little-fixing test:unit
 pnpm --filter @ld/little-fixing-core test:unit
 pnpm --filter @ld/app-little-fixing test:e2e     # the full suite, on your machine
 
-pnpm --filter @ld/little-fixing-core simulate    # five kinds of player, 200 games each, against the targets
+pnpm --filter @ld/little-fixing-core simulate    # seven kinds of player, 200 games each, against the targets
 pnpm --filter @ld/little-fixing-core check       # the writing: does each clue point at one plastic, and does each part fit a printer
 ```
 

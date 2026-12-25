@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
-import { clockWords, dayName, pounds, weekday } from '@ld/little-fixing-core'
+import { BEDTIME, clockWords, dayName, pounds, sitDown, sleepsInUntil, told, village, weekday } from '@ld/little-fixing-core'
 import { useCallback } from 'react'
 import { printingWords, takingsLines, worthKnowing } from '@/features/board/bedtime-words'
 import { MovingPicture } from '@/features/board/MovingPicture'
@@ -9,13 +9,17 @@ import { PicturePage } from '@/features/board/PicturePage'
 /** The bedroom’s picture, in art pixels: the same as `ROOM_PICTURE`, which comes with the art. */
 const BEDROOM = { width: 196, height: 232 }
 
-/** A reason to stop, or not: what today came to, and what will be ready when you wake. */
+/**
+ * A reason to stop, or not: what today came to, and what will be ready when you wake. When nobody needs anything for a
+ * while the bed offers to sleep in until they do, and then the page is there by day as well.
+ */
 export function BedtimePanel({ shown: { save }, style, play }: PageProps<'bedtime'>) {
-  const takings = takingsLines(save)
+  const until = sleepsInUntil(village, save)
+  const isLate = save.minute >= BEDTIME
   return (
     <PicturePage
       name="bedroom"
-      title={`That’s ${dayName(save.day)} done.`}
+      title={isLate ? `That’s ${dayName(save.day)} done.` : 'Nothing on today.'}
       picture={(
         <>
           <Bedroom save={save} />
@@ -30,10 +34,24 @@ export function BedtimePanel({ shown: { save }, style, play }: PageProps<'bedtim
       footer={(
         <>
           <button type="button" className="btn btn-outline" onClick={play.closePage}>Not yet</button>
-          <button type="button" className="btn btn-primary flex-1" onClick={() => play.goToBed()}>Sleep until 7</button>
+          {isLate
+            ? <button type="button" className={`btn flex-1 ${until ? 'btn-outline' : 'btn-primary'}`} onClick={() => play.goToBed()}>Sleep until 7</button>
+            : <button type="button" className="btn btn-outline flex-1" onClick={() => play.act(sitDown)}>Just sit down</button>}
+          {until ? <button type="button" className="btn btn-primary w-full" onClick={() => play.goToBed('slept-in')}>{`Sleep in until ${told.untilWhen(save.day, until)}`}</button> : null}
         </>
       )}
     >
+      {until ? <p className="text-lg">{told.sleepInUntil(save.day, until)}</p> : null}
+      {isLate ? <Today save={save} /> : null}
+    </PicturePage>
+  )
+}
+
+/** What today came to, and what the night will bring. */
+function Today({ save }: { save: Save }) {
+  const takings = takingsLines(save)
+  return (
+    <>
       {takings.length > 0
         ? (
             <ul aria-label="Today’s money" className="divide-y-2 divide-base-300 border-b-2 border-base-300 text-lg">
@@ -48,7 +66,7 @@ export function BedtimePanel({ shown: { save }, style, play }: PageProps<'bedtim
         : <p className="text-lg">Nothing in and nothing out. Some days are for walking about.</p>}
       <p className="text-lg text-primary">{printingWords(save)}</p>
       {worthKnowing(save).map(words => <p key={words} className="text-lg">{words}</p>)}
-    </PicturePage>
+    </>
   )
 }
 

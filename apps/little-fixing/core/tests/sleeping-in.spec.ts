@@ -107,6 +107,17 @@ describe('sleeping in', () => {
     expect(after.map((save, index) => save === saves[index])).toEqual([true, true, true, true])
   })
 
+  it('gets you up for the stall when there is something in the box, and lets you lie when there is not', () => {
+    // 1. Set up: a Sunday in March, when Saturday is only the stall, with a dragon egg in the box and with nothing
+    const saves = [{ 'dragon-eggs': 1 }, {}].map(stock => quiet(71, [], { stock }))
+
+    // 2. Do one thing: see how far the bed would go
+    const until = saves.map(save => sleepsInUntil(village, save))
+
+    // 3. Check: up on Saturday, or on Sunday, when the clocks go forward
+    expect(until).toEqual([76, 77])
+  })
+
   it('leaves the last night of a wait to going to bed as usual', () => {
     // 1. Set up: after eight, on the night before Kit asks and on the one before that
     const late = { minute: BEDTIME }

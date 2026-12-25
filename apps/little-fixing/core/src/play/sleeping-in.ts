@@ -2,6 +2,7 @@ import type { Save, Village } from '../rules/types'
 import { bigDayOn } from '../rules/big-days'
 import { BEDTIME, DAY_STARTS } from '../rules/calendar'
 import { passTime, sleep, withNewJobs } from '../rules/day'
+import { hasStallToCome } from '../rules/stall'
 import { lit, seen } from '../story/when'
 import { isLastTramWaiting, noteWaiting, sceneAhead, sceneIn } from './scenes'
 import { isInReach, wantsYou } from './talk'
@@ -20,10 +21,11 @@ function isBigDayOn({ day, minute }: Save): boolean {
   return big !== null && minute < big.closes
 }
 
-/** Something to get up for: a job in the notebook, somebody after a word, the next part of the story, or a big day. */
+/** Something to get up for: a job in the notebook, somebody after a word, the next part of the story, a big day, or a stall with something to sell on it. */
 function hasSomethingOn(village: Village, save: Save): boolean {
   return save.asked.length > 0
     || isBigDayOn(save)
+    || hasStallToCome(save)
     || sceneIn(village, save, 'bedroom') !== null
     || sceneAhead(village, save) !== null
     || noteWaiting(village, save) !== null
