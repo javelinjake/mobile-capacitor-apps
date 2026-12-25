@@ -166,15 +166,41 @@ describe('who asks', () => {
     expect(bex(after)).toEqual([])
   })
 
-  it('leaves three mornings between one person’s requests', () => {
-    // 1. Set up: you fit the gate handle for Bex on day 1
+  it('leaves one, two or three mornings between one person’s requests, and never none', () => {
+    // 1. Set up: you fit the gate handle for Bex on day 1, in thirty villages
+    const saves = Array.from({ length: 30 }, (_, seed) => fit(village, { ...holdingHandle('ASA'), seed }, 'gate-handle', 0))
+
+    // 2. Do one thing: find the first day she asks for something in each
+    const first = saves.map(save => [1, 2, 3, 4, 5].find(day => asksToday(village, { ...save, day }).some(part => part.who === 'Bex')))
+
+    // 3. Check: the next morning in some, the third in others, and never the same day or later than that
+    expect([...new Set(first)].sort()).toEqual([2, 3, 4])
+  })
+
+  it('does not always have two people back on the same morning', () => {
+    // 1. Set up: Bex, Len and Pat all seen to on day 3, in thirty villages
+    const everybody = { Bex: 3, Len: 3, Pat: 3 }
+    const saves = Array.from({ length: 30 }, (_, seed) => saveWith({ seed, open: ['home', 'street'], fitted: fitted('gate-handle'), lastFitted: everybody }))
+    const backOn = (save: Save, who: string) => [4, 5, 6].find(day => asksToday(village, { ...save, day }).some(part => part.who === who))
+
+    // 2. Do one thing: find the morning each of them is back
+    const mornings = saves.map(save => Object.keys(everybody).map(who => backOn(save, who)))
+
+    // 3. Check: in most villages they are not all back at once, and everybody is back by the third
+    expect(mornings.filter(days => new Set(days).size > 1).length).toBeGreaterThan(15)
+    expect(mornings.flat()).not.toContain(undefined)
+  })
+
+  it('makes up its mind once, however often the village is opened again', () => {
+    // 1. Set up: a village with the handle just fitted, and the same one read back from the phone
     const save = fit(village, holdingHandle('ASA'), 'gate-handle', 0)
+    const opened = JSON.parse(JSON.stringify(save)) as Save
 
-    // 2. Do one thing: see whether she asks for anything on each of the next days
-    const asks = [1, 2, 3, 4].map(day => asksToday(village, { ...save, day }).some(part => part.who === 'Bex'))
+    // 2. Do one thing: see who asks on each of the next three days, twice over
+    const [before, after] = [save, opened].map(one => [2, 3, 4].map(day => ids(asksToday(village, { ...one, day }))))
 
-    // 3. Check: not until the third morning after
-    expect(asks).toEqual([false, false, false, true])
+    // 3. Check: the same people, on the same days
+    expect(after).toEqual(before)
   })
 
   it('keeps the big wheel waiting until you have the garage', () => {

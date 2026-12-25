@@ -11,8 +11,8 @@ import { setStill } from './still'
 
 /** Your bedroom at night with you asleep in it, for the end of the day. */
 
-/** However early you go up, it is dark once you are asleep. */
-const NIGHT = 23 * 60
+/** However early you go up, it is dark once you are asleep, and as blue as this in every month. */
+const NIGHT = lightAt(23 * 60, 'May')
 /** Your head on the pillow, from the bed’s own tile. */
 const PILLOW = { x: 8, feet: 31 }
 const RUG = { x: 50, feet: 70 }
@@ -42,9 +42,8 @@ const snores = SNORES.map(({ x, y }, index): Sprite => ({
 export function setBedroom() {
   const { bedroom } = places
   const hasCat = bedroom.sprites.some(({ name }) => name === 'cat')
-  const light = lightAt(NIGHT)
   const window: Sprite = { name: 'night-sky', x: bedroom.picture.x + WINDOW.x, feet: bedroom.picture.y + WINDOW.y + WINDOW.height, isLit: true, looks: { plain: paintNightWindow } }
-  const paint = setStill({ ...bedroom, sprites: [...bedroom.sprites, window, asleep, ...snores, ...(hasCat ? [] : [catSprite(RUG.x, RUG.feet)])] }, light)
+  const paint = setStill({ ...bedroom, sprites: [...bedroom.sprites, window, asleep, ...snores, ...(hasCat ? [] : [catSprite(RUG.x, RUG.feet)])] }, NIGHT)
   return (brush: CanvasRenderingContext2D, save: Save, now: number, isCalm: boolean) =>
-    paint(brush, { save, now, isCalm, lamps: light.lamps, you: { x: 0, y: 0 } })
+    paint(brush, { save, now, isCalm, lamps: NIGHT.lamps, you: { x: 0, y: 0 } })
 }

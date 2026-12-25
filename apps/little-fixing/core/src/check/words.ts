@@ -43,7 +43,7 @@ export function villageWords(village: Village): Words {
   const longestThing = [...village.parts, ...village.everyday].map(aThing).reduce((best, thing) => thing.length > best.length ? thing : best)
   const people = Object.keys(idle)
   const longestName = people.reduce((best, name) => name.length > best.length ? name : best)
-  const { first, changes, placeBought, gearBought, ...rest } = told
+  const { first, changes, placeBought, gearBought, weatherLines, ...rest } = told
   return {
     people,
     lines: [
@@ -53,7 +53,7 @@ export function villageWords(village: Village): Words {
       ...scenes.flatMap(({ id, leads }) => leads ? each(id, [leads]) : []),
       ...customers.flatMap(({ id, ...says }) => each(id, Object.values(says).map(words => fill(words, { thing: longestThing, price: '£999', who: longestName })))),
       ...orderNotes.flatMap(({ from, note }) => each(from, note ? [from, note] : [from])),
-      ...[first, changes, placeBought, gearBought].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
+      ...[first, changes, placeBought, gearBought, weatherLines].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
       ...Object.entries(rest).flatMap(([id, says]) => isLines(says) ? lines(id, says) : []),
       ...onTheMaps(village),
     ],

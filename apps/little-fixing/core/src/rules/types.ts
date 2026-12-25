@@ -98,6 +98,16 @@ export interface Gear {
   needs?: string
 }
 
+/** One month's light, in minutes since midnight: gold in the morning, then plain, orange, rose with the lamps lit, and blue. */
+export interface Daylight {
+  /** Only in the months when it is still dark at seven. In the others the sun is up before you are. */
+  firstLight?: number
+  goldUntil: number
+  orangeFrom: number
+  roseFrom: number
+  blueFrom: number
+}
+
 /**
  * The numbers that set the pace: how many, how often and how soon. Prices and print times are with the thing they belong
  * to. Times of day are minutes since midnight, so 420 is 7am, and anything that is a share of something is out of 100.
@@ -107,9 +117,9 @@ export interface Rules {
   /** What you have on the first morning. */
   start: { cash: number, canCarry: number, spools: Record<PlasticId, number> }
   /** `quietFrom` is when Bex goes home, and when a printer with hard feet has to stop. `nodOff` is 1am, as 1,500. */
-  day: { starts: number, bedtime: number, quietFrom: number, nodOff: number, /** The last of the first days that are sure to be dry. */ dryUntil: number }
-  /** Mornings between one thing being fitted for somebody and the next thing they ask for. */
-  asking: { morningsBetween: number }
+  day: { starts: number, bedtime: number, quietFrom: number, nodOff: number, /** The last of the first days that are sure to be dry. */ dryUntil: number, /** Nights in a row, when nobody needs anything. */ longestSleepIn: number }
+  /** Mornings between one thing being fitted for somebody and the next thing they ask for: anywhere from the one to the other. */
+  asking: { fewestMornings: number, mostMornings: number }
   /** A print in the wrong plastic gives way after this many days: anywhere from the one to the other. */
   plastic: { printsInASpool: number, printsForABigPart: number, wrongOneCracksFrom: number, wrongOneCracksBy: number }
   /** How many things you can carry, once you have one. */
@@ -135,6 +145,8 @@ export interface Rules {
   helpers: { devAtPrinters: number, martaAtParts: number, patternsSave: number }
   /** What the sky does, out of 100, by month. What is not there never happens in that month. */
   weather: Record<Month, Partial<Record<Weather, number>>>
+  /** When the light changes, by month. */
+  daylight: Record<Month, Daylight>
   /** Things fitted in a plastic before the handheld can be printed in it. */
   shells: { partsForOne: number }
 }

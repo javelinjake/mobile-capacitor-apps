@@ -1,0 +1,60 @@
+import type { Save, Village } from '../rules/types'
+import { bigDayOn } from '../rules/big-days'
+import { BEDTIME, DAY_STARTS } from '../rules/calendar'
+import { passTime, sleep, withNewJobs } from '../rules/day'
+import { lit, seen } from '../story/when'
+import { isLastTramWaiting, noteWaiting, sceneAhead, sceneIn } from './scenes'
+import { isInReach, wantsYou } from './talk'
+
+/** Sleeping in: the bed goes past the days when nobody needs anything, one night at a time. */
+
+/** Somebody has something to say to you, and there is still an hour of today when you could walk up to them and hear it. */
+function isAnybodyAfterAWord(village: Village, save: Save): boolean {
+  const hours = Array.from({ length: Math.max(0, Math.ceil((BEDTIME - save.minute) / 60)) }, (_, hour) => save.minute + hour * 60)
+  return wantsYou(village, save).some(who => hours.some(minute => isInReach(village, { ...save, minute }, who)))
+}
+
+/** A big day that has not finished yet. It comes round once a year, so nobody sleeps through it by accident. */
+function isBigDayOn({ day, minute }: Save): boolean {
+  const big = bigDayOn(day)
+  return big !== null && minute < big.closes
+}
+
+/** Something to get up for: a job in the notebook, somebody after a word, the next part of the story, or a big day. */
+function hasSomethingOn(village: Village, save: Save): boolean {
+  return save.asked.length > 0
+    || isBigDayOn(save)
+    || sceneIn(village, save, 'bedroom') !== null
+    || sceneAhead(village, save) !== null
+    || noteWaiting(village, save) !== null
+    || isAnybodyAfterAWord(village, save)
+}
+
+/**
+ * The day the bed offers to sleep in until: the first morning with something on, and a week away at most. Nothing when it
+ * has no lie-in to offer, because there is something on today, or because it is late and tomorrow is only the usual night
+ * away. Asked every village minute, so it looks at each morning without playing through the nights: what the printers do
+ * in between never changes who needs you.
+ */
+export function sleepsInUntil(village: Village, save: Save): number | null {
+  const isTheLightWaiting = lit(village, save) && !seen('the-light')(village, save)
+  if (isTheLightWaiting || isLastTramWaiting(village, save) || hasSomethingOn(village, save))
+    return null
+  const last = save.day + village.rules.day.longestSleepIn
+  let day = save.day + 1
+  while (day < last && !hasSomethingOn(village, withNewJobs(village, { ...save, day, minute: DAY_STARTS })))
+    day++
+  return save.minute >= BEDTIME && day === save.day + 1 ? null : day
+}
+
+/**
+ * Sleeps in until then, night by night: prints finish, orders come and whoever helps gets on with it, exactly as if you had
+ * sat on the bed until it was late enough each time. The very same save when the bed is not offering.
+ */
+export function sleepIn(village: Village, save: Save): Save {
+  const until = sleepsInUntil(village, save)
+  let morning = save
+  while (until !== null && morning.day < until)
+    morning = sleep(village, passTime(village, morning, BEDTIME - morning.minute))
+  return morning
+}

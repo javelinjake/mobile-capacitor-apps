@@ -1,6 +1,6 @@
 import type { Colour, Light, RoomId, Save } from '@ld/little-fixing-core'
 import type { Moment, Place, Sprite } from './types'
-import { find, TILE, village } from '@ld/little-fixing-core'
+import { find, monthOf, skyAt, TILE, village } from '@ld/little-fixing-core'
 import { atNight, paintDusk } from '../art/tram/dark'
 import { FAR, paintGull, paintHills, paintHillsLit, paintNightSky, paintSky, SKY_DEEP } from '../art/tram/hills'
 import { GLOBES, paintInside, paintInsideLit } from '../art/tram/inside'
@@ -31,11 +31,10 @@ function goingPast(name: string, lap: number, speed: number, copies: number, spr
   }))
 }
 
-const NIGHT = { from: 21 * 60, by: 21 * 60 + 20 }
 type When = Pick<Moment, 'save' | 'lamps'>
 const byLamps = ({ lamps }: When) => lamps
 /** How far it is from dusk to properly dark, from 0 to 1. */
-const darkness = ({ save, lamps }: When) => Math.min(1, Math.max(0, (save.minute - NIGHT.from) / (NIGHT.by - NIGHT.from))) * lamps
+const darkness = ({ save, lamps }: When) => skyAt(save.minute, monthOf(save.day)).night * lamps
 /** There as much as `share` says, and not there at all when it says nothing. */
 function fadesIn(share: (when: When) => number, look: (when: When) => string = () => 'plain'): Pick<Sprite, 'now' | 'alpha'> {
   return { now: moment => share(moment) > 0 ? look(moment) : null, alpha: share }
@@ -86,7 +85,7 @@ const beam: Sprite = {
   x: -90,
   feet: FLOOR.height,
   looks: { plain: paintBeam },
-  now: ({ save, now, isCalm }) => isLit(save) && !isCalm && save.minute >= NIGHT.from && now % ROUND.seconds < ROUND.passes ? 'plain' : null,
+  now: ({ save, now, isCalm }) => isLit(save) && !isCalm && skyAt(save.minute, monthOf(save.day)).night > 0 && now % ROUND.seconds < ROUND.passes ? 'plain' : null,
   at: ({ now, isCalm }) => ({ x: isCalm ? 0 : Math.round(now % ROUND.seconds / ROUND.passes * (FLOOR.width + 90)), y: 0 }),
 }
 

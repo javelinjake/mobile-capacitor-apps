@@ -10,6 +10,7 @@ import { LONGEST_LINE } from './types'
  * knob"), except where it says `carry`: that one is already in a sentence ("the knob").
  */
 
+export * from './mornings'
 export { whoCarries } from './stairs'
 
 const pat = voice('Pat')

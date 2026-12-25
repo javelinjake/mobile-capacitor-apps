@@ -5,7 +5,7 @@ import type { Stage } from './stage'
 import type { WorldOptions } from './world'
 import type { Actor } from '@/game/cast'
 import type { Session } from '@/game/session'
-import { facing, lightAt } from '@ld/little-fixing-core'
+import { facing, lightAt, monthOf } from '@ld/little-fixing-core'
 import * as Phaser from 'phaser'
 import { paintDust, paintFootprint } from './art/bits'
 import { icon } from './art/icons'
@@ -88,7 +88,7 @@ export class VillageScene extends Phaser.Scene {
     }
     const { stage } = this
     const isCalm = this.options.isCalm()
-    const outside = lightAt(session.save.minute)
+    const outside = lightAt(session.save.minute, monthOf(session.save.day))
     const light = stage.place.light?.(session.save, outside) ?? outside
     const moment: Moment = { save: session.save, now, isCalm, lamps: light.lamps, you: session.walker.at }
     stage.draw(moment, session.fitted)

@@ -21,7 +21,7 @@ import { paintDoorDay, paintDrawers, paintDrawingBoard, paintHillDoor, paintPinn
 import { BELT, CANTEEN, CHALK, GEAR, HILL_DOOR, INNER, PASSAGE, SKYLIGHT, TOP, TRUCK } from '../art/works/shape'
 import { paintLandlord, paintSkylight } from '../art/works/windows'
 import { takeTurns, untilMended } from './types'
-import { hasBay, isIn, skyAt } from './works-light'
+import { hasBay, isIn, windowsAt } from './works-light'
 
 /** Everything in Unit 4 that is not a printer: the pattern room, the hall, the canteen and the belt. */
 
@@ -48,7 +48,7 @@ const patternRoom: Sprite[] = [
   { name: 'pinned-up', layer: 'floor', x: 1, feet: TOP + 47, looks: { plain: paintPinnedUp }, now: whileIt(hasGotRound('pattern-drawer-pulls')) },
   { name: 'pattern-drawer-pulls', part: 'pattern-drawer-pulls', x: 17, feet: 14, looks: look => paintDrawers(look as Drawers), now: ({ save }) => drawersLook(save) },
   { name: 'telescope-focus-knob', part: 'telescope-focus-knob', x: HILL_DOOR.x, feet: 12, looks: { broken: () => paintHillDoor(false), mended: () => paintHillDoor(true), cracked: () => paintHillDoor(true, true) }, now: untilMended('telescope-focus-knob'), cracked: () => 'cracked' },
-  { name: 'door-day', layer: 'floor', x: HILL_DOOR.x - 8, feet: 34, looks: { plain: paintDoorDay }, now: whileIt(isIn('telescope-focus-knob')), alpha: ({ save }) => skyAt(save) === 'night' ? 0.3 : 0.9 },
+  { name: 'door-day', layer: 'floor', x: HILL_DOOR.x - 8, feet: 34, looks: { plain: paintDoorDay }, now: whileIt(isIn('telescope-focus-knob')), alpha: ({ save }) => windowsAt(save) === 'night' ? 0.3 : 0.9 },
   { name: 'rolls', x: 146, feet: 16, looks: { plain: paintRolls } },
   { name: 'drawing-board', x: 15, feet: 80, looks: { empty: () => paintDrawingBoard(false), used: () => paintDrawingBoard(true) }, now: ({ save }) => hasGotRound('pattern-drawer-pulls')(save) ? 'used' : 'empty' },
 ]
@@ -96,7 +96,7 @@ const passage: Sprite[] = [
     looks: { still: () => paintBucket(false), splash: () => paintBucket(true) },
     now: moment => isLeaking(moment.save) ? takeTurns({ ...moment, now: moment.now + index * 0.7 }, 4, 0.35) === 1 ? 'splash' : 'still' : null,
   })),
-  { name: 'sun-square', layer: 'floor', x: PASSAGE.x - 6, feet: 112, looks: { plain: paintSunSquare }, now: whileIt(isIn('skylight-catch')), alpha: ({ save }) => skyAt(save) === 'night' ? 0.25 : 0.7 },
+  { name: 'sun-square', layer: 'floor', x: PASSAGE.x - 6, feet: 112, looks: { plain: paintSunSquare }, now: whileIt(isIn('skylight-catch')), alpha: ({ save }) => windowsAt(save) === 'night' ? 0.25 : 0.7 },
   { name: 'sky-beam', isLit: true, x: PASSAGE.x + 2, feet: TOP + 188, looks: { plain: paintSkyBeam }, now: whileIt(isIn('skylight-catch')) },
   { name: 'deckchair', x: 174, feet: 81, looks: { plain: paintDeckchair }, now: whileIt(hasGotRound('skylight-catch')) },
 ]

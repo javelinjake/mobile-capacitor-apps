@@ -1,12 +1,14 @@
 import type { Save, Village, Who } from '../rules/types'
 import type { Outcome } from './outcome'
+import { whereIs } from '../places/people'
+import { rooms } from '../places/rooms'
 import { find } from '../rules/items'
-import { ask, asksToday, fit, hasCracked, isForJob, wantsAnother } from '../rules/jobs'
+import { ask, asksToday, canGo, fit, hasCracked, isForJob, wantsAnother } from '../rules/jobs'
 import { partWords } from '../story/parts'
 import { idle } from '../story/people'
 import { scenes } from '../story/scenes'
 import * as told from '../story/told'
-import { jobState } from './guide'
+import { jobState } from './job-state'
 import { playScene, sceneWith } from './scenes'
 
 /** Talking to somebody: a scene that is due, what they are waiting for, what they would like mended, or the weather. */
@@ -64,6 +66,12 @@ function reminder(village: Village, save: Save, id: string): string {
   if (hasCracked(village, save, id))
     return cracked
   return jobState(save, id) === 'asked' ? waiting : measured
+}
+
+/** Somewhere you could walk to, as the day stands. */
+export function isInReach(village: Village, save: Save, who: Who): boolean {
+  const place = whereIs(village, save, who)
+  return place !== null && canGo(save, rooms[place.room].area)
 }
 
 /** Whoever has something to tell you or to ask you: they have a little bubble over their head. */

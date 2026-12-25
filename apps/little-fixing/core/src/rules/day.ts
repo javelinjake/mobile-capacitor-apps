@@ -48,8 +48,12 @@ function untilNext(save: Save): number {
 function toMorning(village: Village, save: Save): Save {
   const night = run(village, save, FULL_DAY + DAY_STARTS - save.minute)
   const morning = { ...night, day: save.day + 1, minute: DAY_STARTS, today: [] }
-  const asked = somebodyWantsAnother(village, crackWrongOnes(village, morning))
-  return letThemHelp(village, morningOrders(village, asked))
+  return letThemHelp(village, morningOrders(village, withNewJobs(village, morning)))
+}
+
+/** What a morning puts in the notebook by itself: whatever has given way, and after the ending, another of something. */
+export function withNewJobs(village: Village, morning: Save): Save {
+  return somebodyWantsAnother(village, crackWrongOnes(village, morning))
 }
 
 /** A cracked part goes back in the notebook. It waits while its person already wants something else. */
@@ -68,7 +72,7 @@ function crackWrongOnes(village: Village, save: Save): Save {
 /**
  * The mornings after the ending. Somebody you have already mended something for wants another one, just the same: you
  * print it, take it to them, and they pay what it sells for. One of these waits at a time, so there is always somewhere
- * to walk to and never a pile of it, and the usual three mornings between one person's requests send you round everybody.
+ * to walk to and never a pile of it, and the usual few mornings between one person's requests send you round everybody.
  */
 function somebodyWantsAnother(village: Village, save: Save): Save {
   if (!isDone(village, save, 'lens-gear') || save.asked.some(id => wantsAnother(village, save, id)))

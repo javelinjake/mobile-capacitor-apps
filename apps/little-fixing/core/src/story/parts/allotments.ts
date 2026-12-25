@@ -25,6 +25,7 @@ export const allotmentParts: Record<string, PartWords> = {
     carry: 'the cradle',
     where: 'on Fitz’s plot',
     broken: 'A marrow as long as a bench. Somebody has tucked a blanket round it.',
+    notYet: 'She’s still growing. There’s no sense measuring her until she’s stopped.',
     asks: [
       fitz('She’s forty kilos.'),
       fitz('If she touches bare wood she bruises, and if she bruises, Pat wins.'),
@@ -71,6 +72,7 @@ export const allotmentParts: Record<string, PartWords> = {
     carry: 'the catch',
     where: 'by Joyce’s hedge',
     broken: 'The hive roof, with a brick on it. There’s a cushion under the brick, so it doesn’t wake anybody.',
+    notYet: 'The brick’s holding. The bees would sooner you left it until the wind gets up.',
     asks: [
       joyce('The wind takes the hive roof off.'),
       joyce('Then I run about apologising to forty thousand bees.'),
@@ -101,6 +103,7 @@ export const allotmentParts: Record<string, PartWords> = {
     carry: 'the hand',
     where: 'in the cabbages',
     broken: 'A scarecrow with one hand. A crow is holding it.',
+    notYet: 'The crow isn’t done with it. Give them a bit longer together.',
     asks: [wren('Our scarecrow lost his hand and now the crows shake the other one.')],
     waiting: 'He’s the one with the crows. You have to say hello to him first. Everyone does.',
     measured: 'One empty sleeve. He’s out in all weathers. He didn’t even come in for the snow.',
@@ -113,6 +116,7 @@ export const allotmentParts: Record<string, PartWords> = {
     carry: 'the hand',
     where: 'over the station gates',
     broken: 'The station clock has one hand. It’s right about something, but it won’t say what.',
+    notYet: 'There’s no train for it to be late for. It can wait.',
     asks: [
       joyce('I was eleven years in the station buffet.'),
       joyce('When the clock stopped, I kept its other hand. It’s in my shed.'),

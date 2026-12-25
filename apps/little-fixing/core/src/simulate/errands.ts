@@ -19,7 +19,12 @@ export interface Errand {
   act: (save: Save) => Save
   /** The part that goes in. */
   fits?: string
+  /** It gets something mended, and is not only for the money. */
+  isRepair?: true
 }
+
+/** How fast anybody reads. */
+export const LETTERS_A_SECOND = 15
 
 /**
  * Real seconds for each thing. Reading is about 15 letters a second, and most people say one or two boxes of 85. A
@@ -34,9 +39,9 @@ export function errands(village: Village, save: Save, kind: Kind, asking: readon
   const isWithParcels = save.carrying.some(print => print.for)
   return [
     ...save.carrying.filter(print => !print.for).map(({ part }) => fitting(village, part)),
-    ...asking.map(({ id }): Errand => ({ at: `ask-${id}`, seconds: TAKES.ask, act: now => ask(village, now, id) })),
-    ...(kind.finds ? village.parts.filter(({ id }) => canFind(village, save, id)) : []).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, act: now => takeOn(village, now, id) })),
-    ...save.asked.filter(id => !save.measured.includes(id)).map((id): Errand => ({ at: `part-${id}`, seconds: TAKES.measure, act: now => measure(now, id) })),
+    ...asking.map(({ id }): Errand => ({ at: `ask-${id}`, seconds: TAKES.ask, act: now => ask(village, now, id), isRepair: true })),
+    ...(kind.finds ? village.parts.filter(({ id }) => canFind(village, save, id)) : []).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, act: now => takeOn(village, now, id), isRepair: true })),
+    ...save.asked.filter(id => !save.measured.includes(id)).map((id): Errand => ({ at: `part-${id}`, seconds: TAKES.measure, act: now => measure(now, id), isRepair: true })),
     ...atTheBench(village, save, kind),
     ...atTheStall(village, save),
     ...isWithParcels ? [{ at: 'Pat' as const, seconds: TAKES.post, act: postParcels }] : [],
@@ -75,6 +80,7 @@ function fitting(village: Village, id: string): Errand {
     at: `part-${id}`,
     seconds: TAKES.fit,
     fits: id,
+    isRepair: true,
     act: (now) => {
       const after = fit(village, now, id, createDice(now, `fit ${id}`).next())
       return isDone(village, after, 'tram-lever') ? giveTicket(after) : after
@@ -91,7 +97,7 @@ function atTheBench(village: Village, save: Save, kind: Kind): Errand[] {
   if (inUse) {
     const made = save.shelf.filter(print => print.bench === inUse && !save.carrying.some(isForJob(print.part)))
     return made.length > 0 && save.carrying.length < save.canCarry
-      ? [{ at: `bench-${inUse}`, seconds: TAKES.collect, act: now => made.reduce((after, { part }) => pickUp(after, part, inUse), now) }]
+      ? [{ at: `bench-${inUse}`, seconds: TAKES.collect, act: now => made.reduce((after, { part }) => pickUp(after, part, inUse), now), isRepair: true }]
       : []
   }
   return save.asked.flatMap((id): Errand[] => {
@@ -99,7 +105,7 @@ function atTheBench(village: Village, save: Save, kind: Kind): Errand[] {
     const plastic = plasticFor(village, kind, id)
     if (!BENCHES.includes(bench) || stillToPrint(village, save, id) === 0 || whyNot(village, save, travelling.id, id, plastic, bench))
       return []
-    return [{ at: `bench-${bench}`, seconds: TAKES.start, act: now => startPrint(village, now, travelling.id, id, plastic, bench) }]
+    return [{ at: `bench-${bench}`, seconds: TAKES.start, act: now => startPrint(village, now, travelling.id, id, plastic, bench), isRepair: true }]
   })
 }
 

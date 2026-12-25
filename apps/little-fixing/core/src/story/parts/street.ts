@@ -150,6 +150,7 @@ export const streetParts: Record<string, PartWords> = {
     carry: 'the clips',
     where: 'on the high street',
     broken: 'A greenhouse with its roof shut. It’s very warm in there. A tomato looks at you.',
+    notYet: 'It’s not too warm for them yet. It will be, once the sun means it.',
     asks: [pat('My greenhouse roof won’t stay open. The tomatoes are poaching.')],
     waiting: 'Look at the roof, not the tomatoes. They don’t like being seen like this.',
     measured: 'The edge of the glass, and the frame. There’s full sun up there all summer. Ask a tomato.',

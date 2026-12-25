@@ -2,12 +2,14 @@ import type { AreaId, PlaceId, Save, Village } from '../rules/types'
 import type { Errand } from './errands'
 import type { Kind } from './kinds'
 import type { Spot, Walk } from './walks'
-import { BEDTIME, isSaturday } from '../rules/calendar'
+import { sleepIn, sleepsInUntil } from '../play/sleeping-in'
+import { BEDTIME, DAYS_IN_A_MONTH, DAYS_IN_A_YEAR, isSaturday } from '../rules/calendar'
 import { passTime, sleep } from '../rules/day'
 import { isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
 import { newSave } from '../rules/save'
 import { STALL_OPENS } from '../rules/stall'
+import { scenes } from '../story/scenes'
 import { errands, TAKES, whoAsks } from './errands'
 import { partsFor } from './kinds'
 import { countStarted, isWorthGoing, workHere } from './printing'
@@ -34,17 +36,31 @@ export interface Played {
   /** The day they could first go to each place, and the day they moved in to each place of work. */
   opened: Partial<Record<AreaId, number>>
   moved: Partial<Record<PlaceId, number>>
+  /** Real seconds in the first May, before the harbour. */
+  may: number
+  /** The most mornings running with nobody needing anything, and nothing to be done but wait. Sleeping in is what ends it. */
+  emptyMornings: number
 }
 
-export function playThrough(village: Village, walk: Walk, kind: Kind, seed: number, lastDay = 120): Played {
+/** They know the story already, so no scene keeps them from sleeping in. Only the ones where somebody asks for something still count. */
+const HEARD_IT_ALL = scenes.filter(({ asks }) => !asks).map(({ id }) => id)
+
+/** A year, and that is how long they have got. */
+export function playThrough(village: Village, walk: Walk, kind: Kind, seed: number, lastDay = DAYS_IN_A_YEAR): Played {
   const parts = partsFor(village, kind)
-  const played: Omit<Played, 'save' | 'finished'> = { seconds: 0, walking: 0, walks: 0, between: 0, longestWait: 0, waitedFor: '', opened: {}, moved: {} }
+  const played: Omit<Played, 'save' | 'finished'> = { seconds: 0, walking: 0, walks: 0, between: 0, longestWait: 0, waitedFor: '', opened: {}, moved: {}, may: 0, emptyMornings: 0 }
   const asks = whoAsks(village, parts)
-  let save = newSave(seed)
+  /** What anybody at all would like, whoever this player came for. A day of that is not an empty one, only one they let go by. */
+  const wants = whoAsks(village, new Set(village.parts.map(({ id }) => id)))
+  let save: Save = { ...newSave(seed), seen: HEARD_IT_ALL }
   let at = 'bed' as Spot
   let lastFitted = 0
   /** Part of a village minute not passed yet: the village only counts whole ones. */
   let spare = 0
+  let today = save.day
+  /** Whether anything came of today: a repair moved on, or the bed said they could sleep in. */
+  let isEmpty = false
+  let empty = 0
 
   const away = (to: Spot, from = at) => secondsTo(village, save, walk, kind.takesTram, from, to)
   const isFinished = () => isDone(village, save, 'lens-gear') && [...parts].every(id => isDone(village, save, id))
@@ -87,7 +103,20 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
     played.moved[save.place] ??= save.day
   }
 
-  function run({ at: spot, act, seconds, fits }: Errand) {
+  /** A new day: how long May was, and how many empty ones there have been in a row. */
+  function turnThePage() {
+    if (save.day === today)
+      return
+    empty = isEmpty ? empty + 1 : 0
+    played.emptyMornings = Math.max(played.emptyMornings, empty)
+    today = save.day
+    isEmpty = true
+    if (today > DAYS_IN_A_MONTH && played.may === 0)
+      played.may = played.seconds
+  }
+
+  function run({ at: spot, act, seconds, fits, isRepair }: Errand) {
+    isEmpty &&= !isRepair
     if (!goTo(spot))
       return
     if (fits) {
@@ -99,8 +128,14 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
     doIt(act(save), seconds)
   }
 
-  /** Nothing to do until something finishes: stand about when it nearly has, or else go and sit on the bed. */
+  /** Nothing to do until something finishes: stand about when it nearly has, or else go and sit on the bed. When nobody needs anything they sleep in. */
   function wait() {
+    if (sleepsInUntil(village, save) !== null) {
+      isEmpty = false
+      if (goTo('bed'))
+        doIt(sleepIn(village, save), TAKES.bedtime + TAKES.morning)
+      return
+    }
     if (save.minute >= BEDTIME) {
       if (goTo('bed'))
         doIt(sleep(village, save), TAKES.bedtime + TAKES.morning)
@@ -118,6 +153,9 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
 
   doIt(save, 0)
   while (!isFinished() && save.day <= lastDay) {
+    turnThePage()
+    // A repair on the printer is something to wait for.
+    isEmpty &&= !save.printers.some(({ job }) => job && !job.for) && wants(save).length === 0
     const worked = at === save.place ? workHere(village, save, kind) : save
     if (worked !== save) {
       doIt(worked, TAKES.collect + countStarted(save, worked) * TAKES.start)

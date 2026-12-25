@@ -35,18 +35,18 @@ describe('the last piece of the lens gear', () => {
 
 describe('the light', () => {
   it('waits until dark before it turns, and never turns the clock back', () => {
-    // 1. Set up: the last piece just in, at two in the afternoon and at half past eleven at night
-    const times = [14 * 60, 23 * 60 + 30]
+    // 1. Set up: the last piece just in, at two in the afternoon in May and in November, and at half past eleven at night
+    const times = [{ day: 5, minute: 14 * 60 }, { day: 45, minute: 14 * 60 }, { day: 45, minute: 23 * 60 + 30 }]
 
     // 2. Do one thing: play the scene at each
-    const after = times.map((minute) => {
-      const save = nearly(8, { minute })
+    const after = times.map((time) => {
+      const save = nearly(8, time)
       return playScene(village, save, sceneIn(village, save, 'lens-room')!)
     })
 
-    // 3. Check: half past nine, and still half past eleven, on the same day, and then the lens turns
-    expect(after.map(({ save }) => [save.day, save.minute])).toEqual([[26, 21 * 60 + 30], [26, 23 * 60 + 30]])
-    expect(after.map(({ then }) => then)).toEqual([{ kind: 'ending' }, { kind: 'ending' }])
+    // 3. Check: half past nine in May, half past five in November, and still half past eleven, on the same day, and then the lens turns
+    expect(after.map(({ save }) => [save.day, save.minute])).toEqual([[5, 21 * 60 + 30], [45, 17 * 60 + 30], [45, 23 * 60 + 30]])
+    expect(after.map(({ then }) => then)).toEqual([{ kind: 'ending' }, { kind: 'ending' }, { kind: 'ending' }])
   })
 
   it('only counts as seen once it is over, so it can come round again', () => {
@@ -96,6 +96,18 @@ describe('the light', () => {
     ])
   })
 
+  it('gets you home on the last tram in time for bed, however early it was dark', () => {
+    // 1. Set up: the light round at half past five one November, and at eleven one night
+    const nights = [17 * 60 + 30, 23 * 60].map(minute => nearly(8, { day: 45, minute, seen: ['the-light'] }))
+    const saves = nights.map(save => ({ ...save, fitted: { ...save.fitted, 'lens-gear': { day: 45, plastic: 'Nylon' as const, pieces: 8 } } }))
+
+    // 2. Do one thing: ride it, both times
+    const after = saves.map(save => playScene(village, save, sceneIn(village, save, 'tram')!).save)
+
+    // 3. Check: half past nine, when the bed will have you, and never earlier than it was
+    expect(after.map(({ minute }) => minute)).toEqual([21 * 60 + 30, 23 * 60])
+  })
+
   it('sends you to the last tram that night, and lets you get on with things the next day', () => {
     // 1. Set up: the light has turned
     const night = nearly(8, { seen: ['the-light'], minute: 22 * 60 })
@@ -116,13 +128,14 @@ describe('the night of the light', () => {
   const ridden = { ...waiting, seen: ['the-light', 'last-tram'] }
   const late = [21.5, 22, 23, 24, 24.9].map(hour => hour * 60)
   /** Every room you could walk into and find them, at any hour of the night. */
-  const seenIn = (save: Save, who: Who) => (Object.keys(rooms) as RoomId[]).filter(room => late.some(minute => whoIsIn(village, { ...save, minute }, room).some(person => person.who === who)))
+  const seenIn = (save: Save, who: Who, hours = late) => (Object.keys(rooms) as RoomId[]).filter(room => hours.some(minute => whoIsIn(village, { ...save, minute }, room).some(person => person.who === who)))
 
   it('has everybody who is on the last tram on it, and nowhere else', () => {
-    // 1. Set up: coming down from the light, with the tram waiting
+    // 1. Set up: coming down from the light, with the tram waiting, from as early as it is dark in November
+    const hours = [17.5 * 60, 19 * 60, ...late]
 
     // 2. Do one thing: look for each of them in every room
-    const found = onTheTram.map(who => seenIn(waiting, who))
+    const found = onTheTram.map(who => seenIn(waiting, who, hours))
 
     // 3. Check: only the tram
     expect(found).toEqual(onTheTram.map(() => ['tram']))

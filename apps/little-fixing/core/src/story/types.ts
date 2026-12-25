@@ -21,6 +21,8 @@ export interface PartWords {
   where: string
   /** Looking at it before anybody has asked. */
   broken: string
+  /** Why it can wait, for one that nobody would thank you for yet: anything with a `from` in the table. The tram lever says what it always has. */
+  notYet?: string
   /** Asking you to mend it. */
   asks: Line[]
   /** Talking to them again while you have not measured it. */
@@ -50,8 +52,8 @@ export interface Scene {
   opens?: Page
   /** It is somebody asking: this part goes in the notebook. */
   asks?: string
-  /** The clock goes on to this minute of the day while it plays, if it is not as late as that already. */
-  lastsUntil?: number
+  /** The clock goes on to this minute of the day while it plays, if it is not as late as that already. When it gets dark depends on the month. */
+  lastsUntil?: (day: number) => number
   /** Who has to be there. They come to the spot called `scene-<id>`, or `scene-<id>-2` and so on. */
   cast?: Who[]
   /** What the line at the bottom says while it waits. Only for the few that nobody in the village would send you to. */

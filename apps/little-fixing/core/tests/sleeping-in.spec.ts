@@ -1,0 +1,186 @@
+import type { Target } from '../src/places/looking'
+import type { Save } from '../src/rules/types'
+import { describe, expect, it } from 'vitest'
+import { rooms } from '../src/places/rooms'
+import { labelFor, press } from '../src/play/press'
+import { sleepIn, sleepsInUntil } from '../src/play/sleeping-in'
+import { wake } from '../src/play/waking'
+import { bigDayOn } from '../src/rules/big-days'
+import { BEDTIME, DAY_STARTS, DAYS_IN_A_YEAR } from '../src/rules/calendar'
+import { passTime, sleep } from '../src/rules/day'
+import { asksToday } from '../src/rules/jobs'
+import { newSave } from '../src/rules/save'
+import { village } from '../src/rules/village'
+import { scenes } from '../src/story/scenes'
+import * as told from '../src/story/told'
+import { play, SENSIBLE } from './player'
+import { everywhere, fitted, printers, saveWith } from './save-with'
+
+/** Every scene there is, but the two that put something in the notebook. */
+const everyScene = scenes.filter(({ asks }) => !asks).map(({ id }) => id)
+const bed: Target = { thing: rooms.bedroom.things.find(({ use }) => use.kind === 'bed')! }
+/**
+ * Everything mended long ago but these, and everything heard. The lens gear is still to do, or people would start to want
+ * another of things, and nobody can ask for that from the first works bay.
+ */
+function quiet(day: number, unmended: string[] = [], changes: Partial<Save> = {}): Save {
+  const mended = village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear' && !unmended.includes(id))
+  return saveWith({ day, hasTicket: true, open: everywhere, place: 'works-1', fitted: fitted(...mended), seen: everyScene, ...changes })
+}
+/** Monday in June, and nobody needs anything until Kit’s queue on Thursday. */
+const monday = (changes: Partial<Save> = {}) => quiet(8, ['queue-post-tops'], changes)
+
+describe('sleeping in', () => {
+  it('stops on the first morning that somebody needs you', () => {
+    // 1. Set up: Monday, with only the queue posts left, which can wait until Thursday
+    const save = monday()
+
+    // 2. Do one thing: sleep in
+    const after = sleepIn(village, save)
+
+    // 3. Check: Thursday, first thing, and Kit is asking
+    expect([sleepsInUntil(village, save), after.day, after.minute]).toEqual([11, 11, DAY_STARTS])
+    expect([8, 9, 10].flatMap(day => asksToday(village, { ...save, day }))).toEqual([])
+    expect(asksToday(village, after).map(({ id }) => id)).toEqual(['queue-post-tops'])
+  })
+
+  it('goes through every night on the way, just as if you had sat them all out', () => {
+    // 1. Set up: a long print on for an order, and the same village for somebody who sits on the bed until eight each day
+    const order = { id: 'order-900', item: 'gate-handle', price: 9, note: 1 }
+    const job = { part: 'gate-handle', plastic: 'ASA' as const, left: 1500, takes: 1500, for: order.id }
+    const save = monday({ orders: [order], printers: [{ id: 'printer-1', kind: 'small', job }, ...printers(3).slice(1)] })
+    let satThrough = save
+    while (satThrough.day < 11)
+      satThrough = sleep(village, passTime(village, satThrough, BEDTIME - satThrough.minute))
+
+    // 2. Do one thing: sleep in
+    const after = sleepIn(village, save)
+
+    // 3. Check: the same village to the last screw, with the print made, packed by Marta and paid for, and new orders in
+    expect(after).toEqual(satThrough)
+    expect(after.orders.some(({ id }) => id === order.id)).toBe(false)
+    expect(after.cash).toBe(save.cash + order.price)
+    expect(after.orders.length).toBeGreaterThan(save.orders.length)
+  })
+
+  it('never goes past a big day, nor further than a week, on any day of the year', () => {
+    // 1. Set up: a village with nothing left to mend, at breakfast on every day of two years
+    const days = Array.from({ length: 2 * DAYS_IN_A_YEAR }, (_, index) => index + 1)
+
+    // 2. Do one thing: see how far the bed would go on each
+    const offers = days.map(day => ({ day, until: sleepsInUntil(village, quiet(day)) }))
+
+    // 3. Check: nothing is slept through, a week is the most, and the only days with no lie-in are the big ones
+    const sleptThrough = offers.filter(({ day, until }) => until && days.some(other => other > day && other < until && bigDayOn(other)))
+    expect(sleptThrough).toEqual([])
+    expect(Math.max(...offers.map(({ day, until }) => (until ?? day) - day))).toBeLessThanOrEqual(village.rules.day.longestSleepIn)
+    expect(offers.filter(({ until }) => !until).map(({ day }) => day)).toEqual(days.filter(day => bigDayOn(day)))
+  })
+
+  it('is there again on a big day once it is over', () => {
+    // 1. Set up: the Long Table, from six until nine on a Saturday in June, for somebody nobody else needs
+    const { closes } = bigDayOn(13)!
+    const minutes = [600, closes - 1]
+
+    // 2. Do one thing: look at the bed that morning, a minute before the end, and the morning after
+    const [morning, nearly] = minutes.map(minute => sleepsInUntil(village, quiet(13, [], { minute })))
+    const after = sleepsInUntil(village, quiet(14))
+
+    // 3. Check: not until it has finished
+    expect([morning, nearly]).toEqual([null, null])
+    expect(after).toBeGreaterThan(14)
+  })
+
+  it('is not offered when there is anything on, and then it changes nothing', () => {
+    // 1. Set up: a job in the notebook, somebody asking, a scene you have not had, and the light about to come on
+    const saves = [
+      monday({ asked: ['queue-post-tops'] }),
+      quiet(11, ['queue-post-tops']),
+      quiet(44, [], { seen: everyScene.filter(id => id !== 'the-dark-lens') }),
+      quiet(46, [], { fitted: fitted(...village.parts.map(({ id }) => id)), seen: everyScene.filter(id => id !== 'the-light') }),
+    ]
+
+    // 2. Do one thing: try to sleep in on each
+    const after = saves.map(save => sleepIn(village, save))
+
+    // 3. Check: the very same village back
+    expect(after.map((save, index) => save === saves[index])).toEqual([true, true, true, true])
+  })
+
+  it('leaves the last night of a wait to going to bed as usual', () => {
+    // 1. Set up: after eight, on the night before Kit asks and on the one before that
+    const late = { minute: BEDTIME }
+    const saves = [quiet(10, ['queue-post-tops'], late), quiet(9, ['queue-post-tops'], late)]
+
+    // 2. Do one thing: see what the bed offers
+    const until = saves.map(save => sleepsInUntil(village, save))
+
+    // 3. Check: nothing but bed, and then Thursday
+    expect(until).toEqual([null, 11])
+  })
+
+  it('says the day it will really stop on, all through a game', () => {
+    // 1. Set up: a whole game by somebody sensible, who has heard everything
+    let offers = 0
+    const wrong: number[] = []
+    const lookAtTheBed = (save: Save) => {
+      const until = sleepsInUntil(village, save)
+      if (until === null)
+        return
+      offers++
+      const { day } = sleepIn(village, save)
+      if (day !== until || Array.from({ length: until - save.day - 1 }, (_, index) => save.day + 1 + index).some(between => asksToday(village, { ...save, day: between }).length > 0))
+        wrong.push(save.day)
+    }
+
+    // 2. Do one thing: look at the bed after every trip, and try it whenever it offers
+    play({ ...newSave(6), seen: everyScene }, () => false, 50, SENSIBLE, lookAtTheBed)
+
+    // 3. Check: it offered often enough, and it was right every time
+    expect(offers).toBeGreaterThan(50)
+    expect(wrong).toEqual([])
+  })
+})
+
+describe('the bed by day', () => {
+  it('offers a lie-in when nobody needs you, and is only somewhere to sit when they do', () => {
+    // 1. Set up: an empty Monday, and one with a job in the notebook
+    const saves = [monday(), monday({ asked: ['queue-post-tops'] })]
+
+    // 2. Do one thing: walk up to the bed, and press A
+    const labels = saves.map(save => labelFor(village, save, bed))
+    const pages = saves.map(save => press(village, save, bed, 0).then)
+
+    // 3. Check: the bedtime page, and then the bed
+    expect(labels).toEqual(['Sleep in', 'Sit on the bed'])
+    expect(pages).toEqual([{ kind: 'bedtime' }, 'sit'])
+  })
+
+  it('asks in words that say how long it is', () => {
+    // 1. Set up: a Monday, and somebody who needs you tomorrow, on Thursday, or not for a whole week
+    const mornings = [9, 11, 15]
+
+    // 2. Do one thing: read what the bed says
+    const words = mornings.map(until => told.sleepInUntil(8, until))
+
+    // 3. Check: tomorrow, the day, and next Monday, because today is Monday too
+    expect(words).toEqual([
+      'Nobody needs anything until tomorrow. Sleep in until then?',
+      'Nobody needs anything until Thursday. Sleep in until then?',
+      'Nobody needs anything until next Monday. Sleep in until then?',
+    ])
+  })
+
+  it('says which day it is when you wake up', () => {
+    // 1. Set up: an empty Monday, slept through to Thursday
+    const evening = monday()
+    const morning = sleepIn(village, evening)
+
+    // 2. Do one thing: wake up
+    const { says } = wake(village, evening, morning, 'slept-in')
+
+    // 3. Check: Thursday, before anything else
+    expect(says.slice(0, 1)).toEqual(told.sleptIn(11))
+    expect(says[0]!.words).toContain('Thursday')
+  })
+})

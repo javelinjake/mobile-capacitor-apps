@@ -14,9 +14,10 @@ import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
 import { daysAfter } from '../story/when'
 import { isBeside, lookInto } from './finding'
-import { jobState } from './guide'
+import { jobState } from './job-state'
 import { tell } from './outcome'
 import { isLastTramWaiting } from './scenes'
+import { sleepsInUntil } from './sleeping-in'
 import { talkLabel, talkTo } from './talk'
 import { firstTime } from './waking'
 
@@ -60,11 +61,17 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'bench': return benchLabel(save, use.bench)
     case 'counter': return use.seller === 'Pat' && save.carrying.some(print => print.for) ? 'Post the parcels' : 'See what’s for sale'
     case 'for-sale': return `Look at ${village.places.find(({ id }) => id === use.place)!.name.toLowerCase()}`
-    case 'bed': return save.minute >= BEDTIME ? 'Go to bed' : 'Sit on the bed'
+    case 'bed': return bedLabel(village, save)
     case 'pegboard': return 'Look at the pegboard'
     case 'tram-stop': return save.fitted['tram-lever'] ? 'Catch the tram' : 'Look at the tram stop'
     case 'stall': return stallIsOn(save) ? 'Open the stall' : 'Look at the stall'
   }
+}
+
+function bedLabel(village: Village, save: Save): string {
+  if (save.minute >= BEDTIME)
+    return 'Go to bed'
+  return sleepsInUntil(village, save) ? 'Sleep in' : 'Sit on the bed'
 }
 
 function doorLabel(save: Save, door: Door): string {
@@ -127,10 +134,14 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
   }
 }
 
+/** Onto the bed, where the time goes by quicker. */
+export const sitDown = (save: Save): Outcome => ({ save, says: told.bedSit, then: 'sit' })
+
 function atTheBed(village: Village, save: Save): Outcome {
   if (isLastTramWaiting(village, save))
     return { save, says: told.tramFirst }
-  return save.minute >= BEDTIME ? { save, says: [], then: { kind: 'bedtime' } } : { save, says: told.bedSit, then: 'sit' }
+  // By day it is the same page, when there is a lie-in to offer. Sitting down is on it too.
+  return save.minute >= BEDTIME || sleepsInUntil(village, save) ? { save, says: [], then: { kind: 'bedtime' } } : sitDown(save)
 }
 
 function atTheStall(save: Save): Outcome {

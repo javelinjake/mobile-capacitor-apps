@@ -3,7 +3,7 @@ import type { Thing } from '../places/types'
 import type { Part, Save, Village } from '../rules/types'
 import type { Outcome } from './outcome'
 import { isDone } from '../rules/items'
-import { asksToday, canFind, takeOn } from '../rules/jobs'
+import { asksToday, canFind, isTooEarly, takeOn } from '../rules/jobs'
 import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
 import { tell } from './outcome'
@@ -18,15 +18,18 @@ export const isBeside = ({ at: tiles }: Thing) => ({ at }: Neighbour) => tiles.s
 
 /**
  * Most things go straight in your notebook, and whoever it belongs to speaks up if they are standing there (`beside`). A
- * big one that the story turns on does not, and you are told why.
+ * big one that the story turns on does not, nor does one whose day has not come round yet, and you are told why.
  */
-export function lookInto(village: Village, save: Save, { id, who }: Part, beside: readonly Neighbour[]): Outcome {
-  const { broken } = partWords[id]!
+export function lookInto(village: Village, save: Save, part: Part, beside: readonly Neighbour[]): Outcome {
+  const { id, who } = part
+  const { broken, notYet } = partWords[id]!
   if (canFind(village, save, id)) {
     const taken = takeOn(village, save, id)
     const said = beside.some(person => person.who === who) ? hearAbout(taken, id) : firstTime(taken, 'find')
     return { save: said.save, says: [...tell(broken), ...(said.says.length > 0 ? said.says : told.found)] }
   }
+  if (notYet && isTooEarly(save, part) && isDone(village, save, 'gate-handle'))
+    return { save, says: [...tell(broken), ...tell(notYet)] }
   // Who is behind the small door, and that anybody is, comes out with the note and not before.
   if (isUnsigned(save, id))
     return { save, says: tell(broken) }

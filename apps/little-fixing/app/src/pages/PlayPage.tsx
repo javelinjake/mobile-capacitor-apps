@@ -4,7 +4,7 @@ import type { VillageHandle } from '@/features/village/VillageWindow'
 import type { Session } from '@/game/session'
 import type { Layout } from '@/lib/layout'
 import type { Prefs } from '@/lib/prefs'
-import { lightAt, rooms } from '@ld/little-fixing-core'
+import { lightAt, monthOf, rooms } from '@ld/little-fixing-core'
 import { setStatusBarAppearance } from '@ld/native'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SpeechBox } from '@/components/SpeechBox'
@@ -77,7 +77,7 @@ function Play({ screen, session }: { screen: Screen, session: Session }) {
   useKeys({ hold: session.hold, pressA, pressB: session.pressB })
 
   // The phone's own clock and battery are dark, except over a dark picture: a room's walls, and outside at night.
-  const isDarkBehind = !isUpright && (!rooms[shown.room].outside || lightAt(shown.save.minute).lamps > 0.5)
+  const isDarkBehind = !isUpright && (!rooms[shown.room].outside || lightAt(shown.save.minute, monthOf(shown.save.day)).lamps > 0.5)
   useEffect(() => {
     void setStatusBarAppearance({ light: isDarkBehind })
   }, [isDarkBehind])
