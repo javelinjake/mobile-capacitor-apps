@@ -132,6 +132,10 @@ function shopGuard(shopKeys: readonly string[]): Plugin {
     name: 'ld-shop-guard',
     apply: 'build',
     configResolved(config) {
+      // CI compiles the phone projects with made-up settings to see that they build, and never ships one. It names no
+      // environment; the release script always does.
+      if (process.env.CI && !process.env.APP_ENV)
+        return
       const problem = shopProblem(shopKeys, config.env as Record<string, string | undefined>, process.env.APP_ENV?.trim())
       if (problem)
         throw new Error(problem)
