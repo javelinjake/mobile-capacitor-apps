@@ -117,7 +117,7 @@
       "answers": ["moor", "bees"],
       "things": [
         { "id": "humming-shed", "room": "allotments", "at": [36, 8, 3, 1], "tap": [36, 5, 3, 3], "until": 1 },
-        { "id": "owl-box", "room": "allotments", "at": [33, 8, 1, 1], "tap": [33, 6, 1, 2], "part": "owl-box-front" }
+        { "id": "owl-box", "room": "allotments", "at": [32, 8, 1, 1], "tap": [32, 6, 1, 2], "part": "owl-box-front" }
       ],
       "stands": { "owl-box-front": { "x": 34, "y": 9, "facing": "left" } },
       "gives": { "finish": "wood" }
@@ -135,7 +135,7 @@
       "answers": ["fair", "inch"],
       "things": [
         { "id": "fitz-certificates", "room": "allotments", "at": [8, 15, 4, 1], "tap": [8, 12, 4, 3], "until": 1 },
-        { "id": "judging-table", "room": "allotments", "at": [25, 15, 1, 1], "tap": [25, 14, 1, 1], "part": "marrow-callipers" }
+        { "id": "judging-table", "room": "allotments", "at": [24, 15, 3, 1], "tap": [24, 14, 3, 1], "part": "marrow-callipers" }
       ],
       "stands": { "marrow-callipers": { "x": 26, "y": 16, "facing": "left" } },
       "gives": { "design": "second-place-cup" }
@@ -160,8 +160,19 @@
       "from": 36,
       "steps": [{ "kind": "hear" }, { "kind": "look", "at": "dark-stop" }, { "kind": "choose" }, { "kind": "make", "part": "stop-lamp-shade" }],
       "answers": ["bench", "path"],
-      "things": [{ "id": "dark-stop", "room": "street", "at": [37, 12, 1, 1], "tap": [37, 10, 1, 2], "part": "stop-lamp-shade" }],
-      "stands": { "stop-lamp-shade": { "x": 36, "y": 13, "facing": "up" } },
+      "things": [
+        { "id": "dark-stop", "room": "street", "at": [37, 12, 1, 1], "tap": [37, 10, 1, 2], "part": "stop-lamp-shade" },
+        {
+          "id": "lit-bench",
+          "room": "street",
+          "at": [38, 12, 2, 1],
+          "tap": [38, 11, 2, 1],
+          "part": "stop-lamp-shade",
+          "from": 4,
+          "answer": "bench"
+        }
+      ],
+      "stands": { "stop-lamp-shade": { "x": 36, "y": 13, "facing": "right" } },
       "gives": { "finish": "glow" }
     },
     {

@@ -67,16 +67,16 @@ function brought(id: string, x: number, feet: number, paint: () => HTMLCanvasEle
   return { name: `quest-${id}`, x, feet, looks: { plain: paint }, now: ({ save }) => stage(save), ...more }
 }
 
-/** What comes of one answer, somewhere near the thing. It goes if the part cracks, and is back when there is a new one. */
-function comesOf(questId: string, answer: string, name: string, x: number, feet: number, paint: Paint, { turn, ...more }: { turn?: readonly [number, number] } & Partial<Sprite> = {}): Sprite {
+/** What comes of one answer, somewhere near the thing. It goes if the part cracks, and is back when there is a new one, unless it `stays`. */
+function comesOf(questId: string, answer: string, name: string, x: number, feet: number, paint: Paint, { turn, stays = false, ...more }: { turn?: readonly [number, number], stays?: boolean } & Partial<Sprite> = {}): Sprite {
   const quest = findQuest(village, questId)!
   const [part] = quest.steps.flatMap(step => step.kind === 'make' ? [step.part] : [])
-  const isSo = (save: Save) => isOver(save, quest) && answerTo(save, questId) === answer && isDone(village, save, part!)
+  const isSo = (save: Save) => isOver(save, quest) && answerTo(save, questId) === answer && (stays || isDone(village, save, part!))
   return {
     name: `quest-${name}`,
     x,
     feet,
-    breaksWith: part,
+    ...(stays ? {} : { breaksWith: part }),
     looks: look => paint(Number(look)),
     now: (moment: Moment) => isSo(moment.save) ? String(turn ? takeTurns(moment, ...turn) : 0) : null,
     ...more,
@@ -101,7 +101,7 @@ const SPRITES: Partial<Record<RoomId, Sprite[]>> = {
     brought('message-bottle', 172, 366, paintBottleOnSand),
     made('dark-stop', 588, 207, { broken: frame => paintStopLamp('broken', frame), bench: () => paintStopLamp('bench'), path: () => paintStopLamp('path') }, { turns: { broken: [4, 0.3] } }),
     { ...made('dark-stop', 588, 207, { broken: () => paintStopLampLit('broken'), bench: () => paintStopLampLit('bench'), path: () => paintStopLampLit('path') }), name: 'quest-stop-lamp-lit', isLit: true },
-    comesOf('dark-stop', 'bench', 'lit-bench', 608, 207, paintLitBench),
+    comesOf('dark-stop', 'bench', 'lit-bench', 608, 207, paintLitBench, { stays: true }),
     comesOf('dark-stop', 'bench', 'bench-light', 572, 213, () => paintStopLight('bench'), { isLit: true }),
     comesOf('dark-stop', 'path', 'path-light', 602, 206, () => paintStopLight('path'), { isLit: true }),
     made('sledge', 442, 159, { broken: () => paintSledge('broken'), fast: () => paintSledge('fast'), steers: () => paintSledge('steers') }),
@@ -136,7 +136,7 @@ const SPRITES: Partial<Record<RoomId, Sprite[]>> = {
   ],
   dome: [
     made('postcard-drawer', 0, 113, { 'broken': () => paintPostcardRack('broken'), 'in-order': () => paintPostcardRack('in-order'), 'on-the-wall': () => paintPostcardRack('on-the-wall') }, { at: () => ({ x: 0, y: -26 }) }),
-    comesOf('postcards', 'on-the-wall', 'postcard-wall', 12, -12, paintPostcardWall, { layer: 'floor' }),
+    comesOf('postcards', 'on-the-wall', 'postcard-wall', 12, -12, paintPostcardWall, { layer: 'floor', stays: true }),
   ],
 }
 
