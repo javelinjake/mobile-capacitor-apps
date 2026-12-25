@@ -1,7 +1,9 @@
 import type { GearId, PlaceId, PlasticId, RoomId, Save, Tile, Who } from '@ld/little-fixing-core'
+import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Session } from '@/game/session'
 import { canFind, doorTowards, find, gearBought, guide, isForJob, measured, orderStage, ownPrinters, placeBought, printCopy, printJob, ROOM_OF, rooms, salePlastic, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { createHand } from './hand'
 
 const FRAME = 1 / 20
 /** The last thing the story does, the morning after the light comes back. */
@@ -20,11 +22,12 @@ const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: str
 /**
  * Plays the whole game through the same few things a person has: tapping, A, and what is on a page. It knows no more
  * than `guide` would tell it, and buys what the pages say is missing. One that `looksIntoThings` goes up to anything broken
- * it can get to first, without waiting for anybody to ask.
+ * it can get to first, without waiting for anybody to ask. Its `hand` is how good it is at the bench.
  */
-export function createRobot(session: Session, { looksIntoThings = false } = {}) {
+export function createRobot(session: Session, { looksIntoThings = false, hand = 'neat' }: { looksIntoThings?: boolean, hand?: Hand } = {}) {
   const shown = () => session.getShown()
   const save = (): Save => shown().save
+  const bench = createHand(session, hand)
   /** What a page said was missing. */
   let list: (PlasticId | GearId)[] = []
   const visited = new Set<RoomId>()
@@ -60,7 +63,11 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
   function fillIn(page: AppPage) {
     switch (page.kind) {
       case 'title': return session.begin()
-      case 'measure': return session.act(before => measured(before, page.part))
+      case 'measure': {
+        session.act(before => measured(before, page.part))
+        talkOver()
+        return bench.settleAt('measuring', page.part)
+      }
       case 'printer': return print(page.printer)
       case 'ticket': return session.act(ticketBought)
       case 'place': return session.act(before => placeBought(village, before, page.place))
@@ -91,8 +98,10 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
     for (const id of before.asked.filter(job => before.measured.includes(job) && stillToPrint(village, before, job) > 0)) {
       const plastic = plasticFor(before, id)
       const reason = whyNot(village, before, printer, id, plastic)
-      if (!reason)
-        return session.act(from => printJob(village, from, printer, id, plastic))
+      if (!reason) {
+        bench.settleAt('before', id, printer)
+        return bench.layFirst(printer, id, plastic) || session.act(from => printJob(village, from, printer, id, plastic))
+      }
     }
     const order = before.orders.find(({ id, item }) => orderStage(before, id) === 'not-started' && !whyNotSale(village, before, printer, item))
     if (order)
@@ -277,7 +286,7 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
 }
 
 /** Plays until the morning after the light comes back, and says how it went. If the robot gets stuck, so does this, with the last few things it did. */
-export function playToTheEnd(session: Session, options: { looksIntoThings?: boolean } = {}) {
+export function playToTheEnd(session: Session, options: { looksIntoThings?: boolean, hand?: Hand } = {}) {
   const robot = createRobot(session, options)
   const { save, diary, visited, wanting } = robot
   const mended = () => village.parts.filter(({ id, pieces = 1 }) => (save().fitted[id]?.pieces ?? 0) >= pieces).length

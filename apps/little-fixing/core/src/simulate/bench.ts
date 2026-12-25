@@ -1,5 +1,4 @@
-import type { BenchResult } from '../bench'
-import type { BenchId, PlasticId, Save, SkillId, Village } from '../rules/types'
+import type { BenchId, BenchResult, PlasticId, Save, SkillId, Village } from '../rules/types'
 import type { Kind } from './kinds'
 import { FIT_STOPS, fitAt, fitSkill, loseLayer, settle, toSettle } from '../bench'
 import { createDice } from '../rules/dice'

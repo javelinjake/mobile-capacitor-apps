@@ -42,7 +42,7 @@ describe('what a job asks for', () => {
 
   it('is a different thing for each piece of the lens gear, and nothing for the last', () => {
     // 1. Set up: from none to seven of its pieces in
-    const saves = Array.from({ length: 8 }, (_, pieces) => ({ ...jobs('lens-gear'), fitted: pieces === 0 ? {} : { 'lens-gear': { day: 1, plastic: 'Nylon' as const, pieces } } }))
+    const saves = Array.from({ length: 8 }, (_, pieces): Save => ({ ...jobs('lens-gear'), fitted: pieces === 0 ? {} : { 'lens-gear': { day: 1, plastic: 'Nylon', pieces } } }))
 
     // 2. Do one thing: read what each piece is down for, and ask what comes up
     const pieces = find(village, 'lens-gear').eachPiece!
