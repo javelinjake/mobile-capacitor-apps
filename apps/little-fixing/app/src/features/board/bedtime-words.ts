@@ -1,5 +1,5 @@
 import type { Entry, Print, Save } from '@ld/little-fixing-core'
-import { clockWords, DAY_STARTS, findItem, FULL_DAY, hasStall, isFriday, isMonday, isNightOfTheLight, isSaturday, partWords, pounds, stallIsOn, village } from '@ld/little-fixing-core'
+import { clockWords, DAY_STARTS, dayName, findItem, FULL_DAY, hasPierStall, isFriday, isMonday, isNightOfTheLight, isSaturday, partWords, pounds, stallIsOn, stallsDownTheLine, village, villages } from '@ld/little-fixing-core'
 
 /** The end of the day in words: what came in, what is still printing, and what tomorrow is. */
 
@@ -69,10 +69,12 @@ export function worthKnowing(save: Save): string[] {
   const tomorrow = save.day + 1
   const inTheBox = Object.values(save.stock).reduce((sum, count) => sum + count, 0)
   const parcels = save.carrying.filter(print => print.for).length
+  const away = villages.find(({ id }) => stallsDownTheLine(save).some(({ area, day }) => area === id && day === dayName(tomorrow)))
   const known: [boolean, string][] = [
     [stallIsOn(save) && inTheBox > 0, 'The stall’s still open, until ten. Going to bed shuts it for this week.'],
     [parcels > 0, `You’ve still got ${number(parcels, 'parcel', 'parcels')} to post. ${parcels === 1 ? 'It’ll' : 'They’ll'} keep.`],
-    [isSaturday(tomorrow) && hasStall(save), inTheBox > 0 ? `Tomorrow’s Saturday. ${inTheBox === 1 ? 'There’s' : 'There are'} ${number(inTheBox, 'thing', 'things')} in the box for the stall.` : 'Tomorrow’s Saturday, and there’s nothing in the box for the stall yet.'],
+    [isSaturday(tomorrow) && hasPierStall(save), inTheBox > 0 ? `Tomorrow’s Saturday. ${inTheBox === 1 ? 'There’s' : 'There are'} ${number(inTheBox, 'thing', 'things')} in the box for the stall.` : 'Tomorrow’s Saturday, and there’s nothing in the box for the stall yet.'],
+    [away !== undefined, inTheBox > 0 ? `Tomorrow’s ${dayName(tomorrow)}. ${inTheBox === 1 ? 'There’s' : 'There are'} ${number(inTheBox, 'thing', 'things')} in the box for your table at ${away?.name}.` : `Tomorrow’s ${dayName(tomorrow)}, and there’s nothing in the box for your table at ${away?.name} yet.`],
     [isFriday(tomorrow) && save.fitted['lantern-clips'] !== undefined, 'Tomorrow’s Friday. The market’s on, so there’ll be more orders.'],
     [isMonday(tomorrow) && save.friends.length > 0, 'Tomorrow’s Monday. Somebody’s friend from the stall will be wanting one too.'],
   ]

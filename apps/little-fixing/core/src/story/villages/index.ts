@@ -1,6 +1,6 @@
 import type { VillageId, VillagePerson, Who } from '../../rules/types'
 import type { Idle } from '../people'
-import type { PartWords, Scene } from '../types'
+import type { Customer, PartWords, Scene } from '../types'
 import type { VillageStory } from './types'
 import { muchRattling } from './much-rattling'
 
@@ -15,6 +15,8 @@ const stories = Object.values(villageStories)
 
 export const villageParts: Record<string, PartWords> = Object.assign({}, ...stories.map(({ parts }) => parts))
 export const villageScenes: Scene[] = stories.flatMap(({ scenes }) => scenes)
+/** Everybody who only ever stops at a table down the line. */
+export const villageCustomers: Customer[] = stories.flatMap(({ customers = [] }) => customers)
 /** The check says so if anybody who lives down the line is missing. */
 export const villagePeople = Object.assign({}, ...stories.map(({ people }) => people)) as Record<VillagePerson, Idle[]>
 

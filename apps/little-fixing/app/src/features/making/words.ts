@@ -1,6 +1,6 @@
 import type { BenchId, PlasticId, Save, Village, WhyNot } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { areaName, benchInUse, clockWords, find, findItem, hasCracked, isUnsigned, NOD_OFF, noteFor, ownPrinters, partWords, pounds, ROOM_OF, salePlastic, told, TRAVELLING_LIMIT, uses, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
+import { areaName, benchInUse, clockWords, everyPart, find, findItem, hasCracked, isUnsigned, nextStallDay, NOD_OFF, noteFor, ownPrinters, partWords, pounds, ROOM_OF, salePlastic, told, TRAVELLING_LIMIT, uses, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
 
 /** What the printer page says that is not part of the story. */
 
@@ -24,7 +24,7 @@ export function whoWants(village: Village, save: Save, { item, for: whoFor, orde
     return isUnsigned(save, item) ? `“${clue}.” It isn’t signed.` : `“${clue}.” ${who}`
   }
   if (!order)
-    return `For the stall on Saturday. ${count === 0 ? 'None in the box yet.' : `${count} in the box already.`}`
+    return `For the stall on ${nextStallDay(save) ?? 'Saturday'}. ${count === 0 ? 'None in the box yet.' : `${count} in the box already.`}`
   const { from, note } = noteFor(order)
   return note ? `“${note}” ${from}` : `Ordered by ${lower(from)}.`
 }
@@ -41,7 +41,7 @@ export function andAlso(village: Village, save: Save, { item, for: whoFor, order
 
 /** "Takes 1 hour 10 minutes", how much of a spool when it is a lot, and which piece when there are eight. */
 export function takes(village: Village, minutes: number, { item, for: whoFor, count }: Wanted): string {
-  const { pieces } = village.parts.find(({ id }) => id === item) ?? {}
+  const { pieces } = everyPart(village).find(({ id }) => id === item) ?? {}
   const piece = whoFor === 'job' && pieces ? `Piece ${pieces - count + 1} of ${pieces}. ` : ''
   const plastic = uses(findItem(village, item))
   return `${piece}Takes ${told.howLong(minutes)}${plastic > 1 ? `, and ${plastic} prints’ worth` : ''}.`
@@ -126,6 +126,7 @@ const BY_BENCH: Record<BenchId, string> = {
   allotments: 'the marrow',
   station: 'the platform',
   observatory: 'the dome',
+  'much-rattling': 'the viaduct',
 }
 
 /** What you are standing next to: the broken thing itself, when it is out here with you. */

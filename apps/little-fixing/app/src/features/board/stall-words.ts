@@ -1,8 +1,19 @@
-import type { Answer, Customer, Talker } from '@ld/little-fixing-core'
+import type { Answer, Customer, Pitch, Talker } from '@ld/little-fixing-core'
 import type { Evening } from '@/game/evening'
-import { answer, aThing, fill, find, findItem, hasStory, pounds, village } from '@ld/little-fixing-core'
+import { answer, aThing, dayName, fill, find, findItem, hasStory, isSaturday, pounds, village } from '@ld/little-fixing-core'
 
 /** The evening in words. What people say is the story’s; this puts the things and the prices in. */
+
+/** Where it is, for somebody who cannot see the picture. */
+export const SEEN: Partial<Record<Pitch['area'], string>> = {
+  'pier': 'Your stall on the pier with the lights on.',
+  'much-rattling': 'Your table in the lane at Much Rattling, outside the tea room.',
+}
+
+/** When nobody wanted anything. It has not happened to anyone yet. */
+export function unsold(day: number): { title: string, words: string } {
+  return { title: isSaturday(day) ? 'Nobody, tonight.' : 'Nobody, today.', words: `It all goes back in the box for next ${dayName(day)}.` }
+}
 
 /** What they say as they pick it up, and what you see them do. */
 export function asking({ says, does }: Customer, { item, price }: Talker): { says: string, does: string } {

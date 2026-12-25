@@ -7,7 +7,7 @@ import { paintAsleep } from '@/world/art/people'
 import { places } from '@/world/places'
 import { catSprite } from '@/world/places/common'
 import { takeTurns } from '@/world/places/types'
-import { setStill } from './still'
+import { setStill } from '@/world/still'
 
 /** Your bedroom at night with you asleep in it, for the end of the day. */
 

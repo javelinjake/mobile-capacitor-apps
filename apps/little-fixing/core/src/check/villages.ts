@@ -2,7 +2,7 @@ import type { RoomId } from '../places/types'
 import type { Village } from '../rules/types'
 import type { OtherVillage } from '../rules/villages'
 import { rooms } from '../places/rooms'
-import { arriving, partsOf } from '../rules/villages'
+import { arriving, partsOf, villageOfPerson } from '../rules/villages'
 import { partWords } from '../story/parts'
 import { idle } from '../story/people'
 import { villageStories } from '../story/villages'
@@ -27,7 +27,7 @@ function theJobs({ extras }: Village, one: OtherVillage): string[] {
     ...listed.filter(id => !written.some(part => part.id === id)).map(id => `${id} is in villages.json and not in rules/parts/${one.id}.json`),
     ...written.filter(({ id }) => !listed.includes(id)).map(({ id }) => `${id} is in rules/parts/${one.id}.json and in no list in villages.json`),
     ...written.filter(({ area }) => area !== one.id).map(({ id }) => `${id} is mended in ${one.name}, so its area should be “${one.id}”`),
-    ...written.filter(({ who }) => !one.people.some(person => person === who)).map(({ id, who }) => `${id} is for ${who}, who does not live there`),
+    ...written.filter(({ who }) => villageOfPerson(who)?.id !== one.id).map(({ id, who }) => `${id} is for ${who}, who does not live there`),
     ...one.people.filter(person => !written.some(({ who }) => who === person)).map(person => `${person} has nothing to ask for`),
   ]
 }

@@ -43,8 +43,8 @@ export function paintHoldingCup(width: number, height: number, x: number, y: num
 function hand(brush: Brush, x: number, y: number, side: number) {
   const { fair, fairDark } = SKIN
   // A sleeve coming in from the side, rolled up to the elbow.
-  line(brush, PLUM, x + side * 70, y + 44, x + side * 8, y + 8, 30)
-  line(brush, fair, x + side * 70, y + 44, x + side * 8, y + 8, 27)
+  line(brush, PLUM, x + side * 250, y + 148, x + side * 8, y + 8, 30)
+  line(brush, fair, x + side * 250, y + 148, x + side * 8, y + 8, 27)
   roundThing(brush, fair, x - 18, y - 12, 36, 34)
   for (const finger of [0, 1, 2])
     roundThing(brush, finger === 2 ? fairDark : fair, x - 16 - side * 6, y + 6 + finger * 7, 26, 9)
@@ -378,13 +378,14 @@ function sizes(brush: Brush) {
   writeMiddle(brush, '7', 118, 86, 14, ink)
 }
 
-/** Whoever is holding it: a purple sleeve and four fingers at a bottom corner, 44 by 40. */
+/** Whoever is holding it: four fingers at a bottom corner, and a purple sleeve going down out of the picture. 52 wide. */
 export function paintSmallHand(side: number) {
   const { bea, beaDark } = SKIN
-  return picture(52, 46, (brush) => {
-    const inner = side < 0 ? 30 : 22
-    line(brush, PLUM, side < 0 ? 2 : 50, 44, inner - side * -4, 26, 26)
-    line(brush, '#8E5BB0', side < 0 ? 2 : 50, 44, inner - side * -4, 26, 23)
+  return picture(52, 160, (brush) => {
+    const inner = side < 0 ? 25 : 27
+    line(brush, PLUM, inner + side * 6, 170, inner, 34, 22)
+    line(brush, '#8E5BB0', inner + side * 6, 170, inner, 34, 19)
+    outlined(brush, '#A674C8', inner - 11, 26, 24, 9)
     for (const finger of [0, 1, 2, 3])
       roundThing(brush, finger === 3 ? beaDark : bea, side < 0 ? 24 : 8, 4 + finger * 7, 21, 9)
   })

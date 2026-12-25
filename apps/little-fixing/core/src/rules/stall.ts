@@ -1,3 +1,4 @@
+import type { DayName } from './calendar'
 import type { Answer, Save, Village, VillageId } from './types'
 import { dayName, isSaturday } from './calendar'
 import { createDice } from './dice'
@@ -59,6 +60,18 @@ export function pitchToday(save: Save): Pitch | null {
 export function openPitch(save: Save): Pitch | null {
   const pitch = pitchToday(save)
   return pitch && save.lastStall !== save.day && save.minute >= pitch.opens && save.minute < pitch.closes ? pitch : null
+}
+
+/** What day your next stall is, for whatever you are printing to put on it: today, as long as there is some of it left. */
+export function nextStallDay(save: Save): DayName | null {
+  for (let day = save.day; day < save.day + 7; day++) {
+    const pitch = pitchToday({ ...save, day })
+    const isOver = day === save.day && pitch !== null && (save.lastStall === day || save.minute >= pitch.closes)
+    if (pitch && !isOver)
+      return dayName(day)
+  }
+  // Only the one, and it has just been: the same day next week.
+  return pitchToday(save) ? dayName(save.day) : null
 }
 
 /** On the pier: from five until ten on a Saturday, once a week, as soon as the awning has its pegs. */

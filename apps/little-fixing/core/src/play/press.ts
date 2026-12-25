@@ -34,6 +34,9 @@ const ordersReady = (save: Save) => save.shelf.filter(print => print.for && !pri
 /** After that you know the way, and Pat has said it. */
 const isFirstPostToday = (save: Save) => !save.today.some(({ what }) => what === 'posted')
 
+/** The one on the pier, unless it says which village. */
+const isPitchOpen = (save: Save, village?: VillageId) => openPitch(save)?.area === (village ?? 'pier')
+
 function printerLabel(save: Save, printer: Printer): string {
   if (partsToTake(save).length > 0)
     return 'Pick it up'
@@ -136,8 +139,6 @@ function atTheBed(village: Village, save: Save): Outcome {
     return { save, says: told.tramFirst }
   return save.minute >= BEDTIME ? { save, says: [], then: { kind: 'bedtime' } } : { save, says: told.bedSit, then: 'sit' }
 }
-
-const isPitchOpen = (save: Save, village?: VillageId) => openPitch(save)?.area === (village ?? 'pier')
 
 function atTheStall(save: Save): Outcome {
   if (!isPitchOpen(save))

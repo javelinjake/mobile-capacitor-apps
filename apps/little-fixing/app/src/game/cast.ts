@@ -1,5 +1,5 @@
 import type { Direction, Neighbour, RoomId, Save, Tile, Village, Who } from '@ld/little-fixing-core'
-import { ahead, comesByTrain, doorTowards, facing, isFree, rooms, waysFrom, whereIs, whoIsIn } from '@ld/little-fixing-core'
+import { ahead, comesByTrain, doorTowards, facing, isFree, railcarRuns, rooms, waysFrom, whereIs, whoIsIn } from '@ld/little-fixing-core'
 
 /** Tiles a second. They are in no hurry. */
 const STROLL = 2.6
@@ -10,11 +10,11 @@ const isSame = (tile: Tile | undefined, other: Tile) => tile?.x === other.x && t
 
 const shortest = (paths: (Tile[] | null | undefined)[]): Tile[] | undefined => paths.filter(path => path != null).sort((a, b) => a.length - b.length)[0]
 
-/** Where people come in and go out of a room: just inside each door that is open, and off the tram once it runs. */
+/** Where people come in and go out of a room: just inside each door that is open, and off whatever runs from it. */
 function waysInAndOut(id: RoomId, save: Save): Tile[] {
   const { doors, entrances } = rooms[id]
   const open = doors.filter(({ shut }) => !shut?.(save)).map(({ to }) => `from-${to.room}`)
-  const names = save.fitted['tram-lever'] ? [...open, 'off-the-tram'] : open
+  const names = [...open, ...(save.fitted['tram-lever'] ? ['off-the-tram'] : []), ...(railcarRuns(save) ? ['off-the-railcar'] : [])]
   return names.flatMap(name => entrances[name]?.at ?? [])
 }
 

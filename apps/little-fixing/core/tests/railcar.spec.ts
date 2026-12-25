@@ -1,6 +1,6 @@
 import type { RoomId, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { announcements, arriving, canGo, canRide, dayOut, guide, idle, labelFor, NOD_OFF, pageOver, partsOf, passTime, playScene, press, railcarRuns, rideTakes, roomOf, rooms, sceneIn, scenes, stageOf, talkTo, towards, village, villageCalled, villages, wake, whereIs, whoElse } from '../src'
+import { announcements, arriving, canGo, canRide, dayOut, guide, idle, isRattling, isTrainOver, labelFor, NOD_OFF, pageOver, partsOf, passTime, playScene, press, railcarRuns, rideTakes, roomOf, rooms, sceneIn, scenes, stageOf, talkTo, towards, village, villageCalled, villages, wake, whereIs, whoElse } from '../src'
 import { downTheLine, everywhere, fitted, saveWith } from './save-with'
 
 const RATTLING = villageCalled('much-rattling')
@@ -10,7 +10,6 @@ const railcarIn = (room: RoomId) => ({ thing: rooms[room].things.find(({ use }) 
 function later(done: readonly string[] = [], more: Partial<Save> = {}): Save {
   return saveWith({ day: 32, minute: at(12), open: everywhere, hasTicket: true, place: 'works-2', canCarry: 4, fitted: fitted(...village.parts.map(({ id }) => id), ...done), seen: scenes.filter(({ id }) => !id.startsWith('much-') && !['did-it-strike', 'that-was-it', arriving('much-rattling')].includes(id)).map(({ id }) => id), ...more })
 }
-const sceneCalled = (id: string) => scenes.find(scene => scene.id === id)!
 
 describe('the railcar', () => {
   it('is under its sheet the day the ticket machine gear goes in, and out the morning after', () => {
@@ -165,7 +164,7 @@ describe('the line at the bottom, with a railway in it', () => {
   })
 })
 
-describe('Much Rattling', () => {
+describe('the village at the other end', () => {
   it('has nobody in it, and lets nobody in, before the railcar goes there', () => {
     // 1. Set up: the day before its first day
     const early = saveWith({ day: RATTLING.from - 1, open: everywhere, hasTicket: true, fitted: fitted('ticket-machine-gear') })
@@ -228,6 +227,21 @@ describe('Much Rattling', () => {
     expect(scene.cast!.toSorted()).toEqual(RATTLING.people.toSorted())
     expect([half.save.minute, half.then]).toEqual([at(16), { kind: 'finale', village: 'much-rattling' }])
     expect([sceneIn(village, half.save, 'much-rattling')?.id, sceneIn(village, over, 'much-rattling')]).toEqual(['much-rattling-mended', null])
+  })
+
+  it('shakes for as long as a train is going over, on every hour, until the pads are in', () => {
+    // 1. Set up: just before the hour, on it, and well after it, with everything loose, with the pads in, and with one split
+    const minutes = [at(15) - 1, at(15), at(15) + 7, at(15) + 8]
+    const pads = later(['viaduct-pads'])
+    const split = { ...pads, asked: ['viaduct-pads'], fitted: { ...pads.fitted, 'viaduct-pads': { ...pads.fitted['viaduct-pads']!, plastic: 'PLA' as const } }, cracks: [{ part: 'viaduct-pads', day: pads.day }] }
+
+    // 2. Do one thing: look at each of the three at each of those times
+    const found = [later(), pads, split].map(save => minutes.map(minute => [isTrainOver({ minute }), isRattling({ ...save, minute })]))
+
+    // 3. Check: the trains never stop, and the rattling does
+    expect(found[0]).toEqual([[false, false], [true, true], [true, true], [false, false]])
+    expect(found[1]).toEqual([[false, false], [true, false], [true, false], [false, false]])
+    expect(found[2]).toEqual(found[0])
   })
 
   it('says nothing about the pegboard at home when a job goes in', () => {

@@ -1,31 +1,21 @@
 import type { Part } from '@ld/little-fixing-core'
-import type { Shape } from './art/carve'
+import type { Thing } from './how'
 import { bands, fang, finger, grain, jaw, lip, seam, shine, slab, square, teeth, thread, tooth } from './art/blocks'
 import { STUFF } from './art/carve'
 import { frames, grained, hole, hook, screws, starry } from './art/holes'
 import { arm, bumper, hand, letter, letterSlot, marrow, marrowEnd, roller, shelf } from './art/longs'
 import { cross, flatted, gripped, hollow, rings, round, slotted, snapped, toothed, tyred, wires } from './art/rounds'
+import { inside, lying, outside } from './how'
+import { VILLAGE_THINGS } from './villages'
 
-/** How something is measured: closing the jaws on it, opening them inside it, or running a tape along it. */
-export type How = 'outside' | 'inside' | 'tape'
+export type { How, Thing } from './how'
 
 /** The most millimetres a pair of callipers will open to. */
 export const JAWS_OPEN_TO = 150
 
 export type Size = Part['sizes'][number]
 
-export interface Thing {
-  how: How
-  shape: Shape
-  /** Where a tape goes: along the top of something flat, or across the middle of something round. */
-  along: 'top' | 'middle'
-}
-
 const { steel, brass, wood, rubber, glass, red, ivory, leaf, blue, night } = STUFF
-
-const outside = (shape: Shape): Thing => ({ how: 'outside', shape, along: 'middle' })
-const inside = (shape: Shape): Thing => ({ how: 'inside', shape, along: 'middle' })
-const lying = (shape: Shape): Thing => ({ how: 'tape', shape, along: 'top' })
 
 const pin = outside(round(steel))
 const gearHole = inside(hole({ in: 'round', stuff: brass, cut: 'round', mark: toothed(14, 0) }))
@@ -127,6 +117,7 @@ const EXCEPT: Record<string, Thing> = {
   'ghost-train-jaw tooth': outside(fang),
   'telescope-focus-knob shaft': outside(flatted(steel, 'top')),
   'telescope-focus-knob flat side': outside(flatted(steel, 'side')),
+  ...VILLAGE_THINGS,
 }
 
 /** A plain block, for a size nobody has drawn yet. */

@@ -1,8 +1,8 @@
 import type { Light } from '@ld/little-fixing-core'
-import type { Moment, Place, Sprite } from '@/world/places/types'
-import { paintLight } from '@/world/art/light'
-import { picture } from '@/world/art/paint'
-import { poseOf } from '@/world/cracked'
+import type { Moment, Place, Sprite } from './places/types'
+import { paintLight } from './art/light'
+import { picture } from './art/paint'
+import { poseOf } from './cracked'
 
 /** One of the village’s places as a picture for a page: the same art as the village, with nobody walking about. */
 

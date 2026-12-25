@@ -1,6 +1,6 @@
 import type { Line, Save, Scene, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { announcements, aThing, chats, customers, everyPart, fill, find, hasStory, idle, LONGEST_LINE, noteFor, orderNotes, partWords, playScene, scenes, stallDay, theLight, told, village, villageOfPerson, villageStories, whoStops } from '../src'
+import { announcements, aThing, chats, customers, everyPart, fill, find, hasStory, idle, LONGEST_LINE, noteFor, orderNotes, partWords, playScene, scenes, stallDay, theLight, told, village, villageCustomers, villageOfPerson, villageStories, whoStops } from '../src'
 import { everywhere, fitted, printers, saveWith } from './save-with'
 import { script } from './story-script'
 
@@ -72,7 +72,7 @@ function everything(): { from: string, words: string }[] {
     ...scenes.flatMap(({ id, says, leads }) => [...lines(id, says), ...from(id, leads ? [leads] : [])]),
     ...[...chats, ...announcements].flatMap(({ id, says }) => lines(id, says)),
     ...Object.entries(villageStories).flatMap(([id, { known, finale }]) => [...from(id, Object.values(known)), ...lines(id, finale)]),
-    ...customers.flatMap(({ id, ...says }) => from(id, Object.values(says).map(words => fill(words, { thing: longest(things), price: '£999', who })))),
+    ...[...customers, ...villageCustomers].flatMap(({ id, ...says }) => from(id, Object.values(says).map(words => fill(words, { thing: longest(things), price: '£999', who })))),
     ...orderNotes.flatMap(({ from: sender, note }) => from(sender, [sender, note ?? sender])),
     ...[first, changes, placeBought, gearBought].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
     ...Object.entries(rest).flatMap(([id, says]) => Array.isArray(says) ? lines(id, says) : []),
@@ -171,10 +171,10 @@ describe('every line', () => {
     const remembered = [...scenes, ...chats].map(({ id }) => id)
 
     // 2. Do one thing: take out the repeats, there and among the customers
-    const unique = [new Set(remembered).size, new Set(customers.map(({ id }) => id)).size]
+    const unique = [new Set(remembered).size, new Set([...customers, ...villageCustomers].map(({ id }) => id)).size]
 
     // 3. Check: there were none
-    expect(unique).toEqual([remembered.length, customers.length])
+    expect(unique).toEqual([remembered.length, customers.length + villageCustomers.length])
   })
 })
 

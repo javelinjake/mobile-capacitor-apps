@@ -1,4 +1,4 @@
-import type { AreaId } from '@ld/little-fixing-core'
+import type { NearbyId } from '@ld/little-fixing-core'
 
 /**
  * Where everything is on the map, in art pixels: across from the middle of the picture, and down from the top. The
@@ -20,7 +20,7 @@ export interface Spot {
   name: { y: number, side: 'left' | 'middle' | 'right' }
 }
 
-export const SPOTS: Record<AreaId, Spot> = {
+export const SPOTS: Record<NearbyId, Spot> = {
   station: { x: -44, y: 41, you: { x: -14, y: 44 }, name: { y: 44, side: 'left' } },
   observatory: { x: 44, y: 38, you: { x: 14, y: 44 }, name: { y: 44, side: 'right' } },
   allotments: { x: -52, y: 98, you: { x: -2, y: 101 }, name: { y: 101, side: 'left' } },

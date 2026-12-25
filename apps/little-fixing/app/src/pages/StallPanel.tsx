@@ -1,18 +1,18 @@
-import type { Answer, Save } from '@ld/little-fixing-core'
+import type { Answer, Pitch, Save } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
 import type { Evening } from '@/game/evening'
-import { clockWords, fifthOff, hasStory, pounds, stallClosed, village, weekday } from '@ld/little-fixing-core'
+import { clockWords, dayName, fifthOff, hasStory, pitchToday, pounds, stallClosed, village, weekday, whoMinds } from '@ld/little-fixing-core'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { MovingPicture } from '@/features/board/MovingPicture'
 import { PicturePage } from '@/features/board/PicturePage'
 import { STALL } from '@/features/board/stall-size'
-import { asking, onTheTable, replying, tableWords, tally } from '@/features/board/stall-words'
+import { asking, onTheTable, replying, SEEN, tableWords, tally, unsold } from '@/features/board/stall-words'
 
 /** What you are looking at: somebody asking, what they said to your answer, or the evening added up. */
 type Step = 'asking' | 'said' | 'over'
 
-/** Saturday evening on the pier: three or four people, one at a time, and three things you can say to them. */
+/** Saturday evening on the pier, or Wednesday in a lane down the line: three or four people, one at a time, and three things you can say to them. */
 export function StallPanel({ shown: { save }, style, play }: PageProps<'stall'>) {
   const [evening, setEvening] = useState(() => play.stall.tonight(save))
   const [step, setStep] = useState<Step>('asking')
@@ -26,7 +26,7 @@ export function StallPanel({ shown: { save }, style, play }: PageProps<'stall'>)
   if (!evening)
     return <Shut style={style} onClose={play.closePage} />
 
-  /** The last answer, or leaving it to Bex, ends the evening: that is when it all goes in the save, and only then. */
+  /** The last answer, or leaving it to whoever minds it, ends the evening: that is when it all goes in the save, and only then. */
   function goOn(next: Evening, to: Step) {
     play.stall.keep(next)
     setEvening(next)
@@ -43,11 +43,11 @@ export function StallPanel({ shown: { save }, style, play }: PageProps<'stall'>)
     isSpoken: true,
     style,
     onClose: play.closePage,
-    picture: <Stall save={save} evening={evening} at={at} step={step} />,
+    picture: <Stall save={save} evening={evening} at={at} step={step} area={pitchToday(save)?.area ?? 'pier'} />,
   }
 
   if (step === 'over' || !talker || !customer)
-    return <Over page={page} evening={evening} main={main} onClose={play.closePage} />
+    return <Over page={page} day={save.day} evening={evening} main={main} onClose={play.closePage} />
 
   const over = { left: customer.name, right: `${at + 1} of ${evening.people.length}` }
   if (step === 'said') {
@@ -89,7 +89,7 @@ export function StallPanel({ shown: { save }, style, play }: PageProps<'stall'>)
       <p className="text-lg">{does}</p>
       <div className="flex justify-between gap-2">
         <button type="button" className="lf-aside" onClick={play.closePage}>Back soon</button>
-        <button type="button" className="lf-aside" onClick={() => goOn(play.stall.closed(evening, save), 'over')}>Leave it to Bex</button>
+        <button type="button" className="lf-aside" onClick={() => goOn(play.stall.closed(evening, save), 'over')}>{`Leave it to ${whoMinds(save)}`}</button>
       </div>
     </PicturePage>
   )
@@ -98,15 +98,15 @@ export function StallPanel({ shown: { save }, style, play }: PageProps<'stall'>)
 type PageParts = Pick<Parameters<typeof PicturePage>[0], 'name' | 'isSpoken' | 'style' | 'onClose' | 'picture'>
 
 /** What the evening came to, a line for everybody who stopped. */
-function Over({ page, evening, main, onClose }: { page: PageParts, evening: Evening, main: React.RefObject<HTMLButtonElement | null>, onClose: () => void }) {
+function Over({ page, day, evening, main, onClose }: { page: PageParts, day: number, evening: Evening, main: React.RefObject<HTMLButtonElement | null>, onClose: () => void }) {
   const { sold, money } = evening.takings ?? { sold: 0, money: 0 }
   return (
     <PicturePage
       {...page}
-      title={sold > 0 ? `${pounds(money)} in the tin.` : 'Nobody, tonight.'}
+      title={sold > 0 ? `${pounds(money)} in the tin.` : unsold(day).title}
       footer={<button ref={main} type="button" className="btn btn-primary flex-1" onClick={onClose}>Pack up</button>}
     >
-      <p className="text-lg">{sold > 0 ? `${sold} sold. What’s left goes back in the box.` : 'It all goes back in the box for next Saturday.'}</p>
+      <p className="text-lg">{sold > 0 ? `${sold} sold. What’s left goes back in the box.` : unsold(day).words}</p>
       <ul aria-label="What sold" className="divide-y-2 divide-base-300 border-y-2 border-base-300 text-lg">
         {tally(evening).map(({ id, words, money: paid }) => (
           <li key={id} className="flex justify-between gap-3 py-1">
@@ -129,18 +129,18 @@ function Shut({ style, onClose }: { style: PageParts['style'], onClose: () => vo
 }
 
 /** They hold it up while they ask. Once you have answered it is theirs, or back on the table. */
-function Stall({ save, evening, at, step }: { save: Save, evening: Evening, at: number, step: Step }) {
+function Stall({ save, evening, at, step, area }: { save: Save, evening: Evening, at: number, step: Step, area: Pitch['area'] }) {
   const customer = step === 'over' ? null : evening.people[at] ?? null
   const held = step === 'asking' && customer ? at : null
   const table = useMemo(() => onTheTable(evening, held), [evening, held])
   const holds = held === null ? null : evening.stall.talkers[held]!.item
   const getPaint = useCallback(async () => {
-    const { setStall } = await import('@/features/board/stall-picture')
-    return setStall({ save, table, customer, holds })
-  }, [save, table, customer, holds])
+    const { stallPictures } = await import('@/features/board/villages')
+    return stallPictures[area]!({ save, table, customer, holds })
+  }, [save, table, customer, holds, area])
   return (
     <>
-      <MovingPicture {...STALL} label={`Your stall on the pier with the lights on. On the table: ${tableWords(table)}`} getPaint={getPaint} />
+      <MovingPicture {...STALL} label={`${SEEN[area]} On the table: ${tableWords(table)}`} getPaint={getPaint} />
       <div className="lf-pictured-tags absolute inset-x-3 top-3 justify-between text-lg">
         <span className="lf-tag px-3 py-1">{`${weekday(save.day)} ${clockWords(save.minute)}`}</span>
         <span className="lf-tag px-3 py-1">{pounds(save.cash)}</span>

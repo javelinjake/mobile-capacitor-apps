@@ -1,6 +1,6 @@
 import type { Who } from '../../rules/types'
 import type { Idle } from '../people'
-import type { Line, PartWords, Scene } from '../types'
+import type { Customer, Line, PartWords, Scene } from '../types'
 
 /** One box of a village’s last scene, and the picture it is said over. The app draws a picture for every name used here. */
 export interface FinaleLine extends Line {
@@ -21,4 +21,6 @@ export interface VillageStory {
   scenes: Scene[]
   /** Everybody, when the eleventh is in. */
   finale: FinaleLine[]
+  /** Who stops at your table there, if it gives you one. Visitors come as well, and nobody you know from home. */
+  customers?: Customer[]
 }

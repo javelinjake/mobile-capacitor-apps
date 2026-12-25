@@ -1,6 +1,6 @@
 import type { Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { answer, asksToday, canFind, closeStall, countFitted, fit, isItsTurn, isVillageOpen, openPitch, partsOf, pitchToday, stageOf, stallDay, stallIsOn, village, villageCalled, villageOf, villages, whatIsNext, whoMinds } from '../src'
+import { answer, asksToday, canFind, closeStall, countFitted, fit, isItsTurn, isVillageOpen, nextStallDay, openPitch, partsOf, pitchToday, stageOf, stallDay, stallIsOn, village, villageCalled, villageOf, villages, whatIsNext, whoMinds, whoStops } from '../src'
 import { checkOtherVillage } from '../src/check'
 import { GOES_DOWN_THE_LINE, KINDS, LOOKS_INTO_EVERYTHING, playThrough, roughWalks } from '../src/simulate'
 import { everywhere, fitted, plenty, saveWith } from './save-with'
@@ -110,6 +110,33 @@ describe('what a village gives you', () => {
 
 describe('the stall in the lane', () => {
   const withBoth = (more: Partial<Save> = {}) => downThere(ALL, { rewards: ['lane-stall'], day: WEDNESDAY, minute: at(12), stock: { 'gate-handle': 3 }, ...more, fitted: fitted('gate-handle', 'stall-pegs', ...ALL) })
+
+  it('is the day you are printing for next, unless the pier comes first', () => {
+    // 1. Set up: every day of a week with both stalls, and a Wednesday and a Saturday once they have packed up
+    const week = Array.from({ length: 7 }, (_, index) => withBoth({ day: WEDNESDAY - 2 + index }))
+    const over = [withBoth({ minute: at(17) }), withBoth({ day: WEDNESDAY + 3, minute: at(18), lastStall: WEDNESDAY + 3 })]
+
+    // 2. Do one thing: ask what day the next one is, with both of them, with the one in the lane, and with none
+    const days = [...week, ...over].map(nextStallDay)
+    const onlyOne = nextStallDay({ ...over[0]!, fitted: fitted(...ALL) })
+
+    // 3. Check: whichever comes first, not one that is over, and a week on when there is only the one
+    expect(days).toEqual(['Wednesday', 'Wednesday', 'Wednesday', 'Saturday', 'Saturday', 'Saturday', 'Wednesday', 'Saturday', 'Wednesday'])
+    expect([onlyOne, nextStallDay(downThere([]))]).toEqual(['Wednesday', null])
+  })
+
+  it('has visitors at it, and Cyril and Bea, and nobody who lives at home', () => {
+    // 1. Set up: a hundred different Wednesdays, and a hundred Saturdays on the pier, with a full box
+    const stock = Object.fromEntries(village.parts.filter(({ pieces }) => !pieces).map(({ id }) => [id, 1]))
+    const days = [WEDNESDAY, WEDNESDAY + 3].map(day => Array.from({ length: 100 }, (_, seed) => withBoth({ day, seed, stock })))
+
+    // 2. Do one thing: see who stops at each
+    const [lane, pier] = days.map(saves => new Set(saves.flatMap(save => whoStops(village, save, stallDay(village, save).talkers).map(({ name }) => name))))
+
+    // 3. Check: the two of them, and nobody else with a name, and neither of them has ever been to the pier
+    expect([...lane!].filter(name => !name.startsWith('A ')).toSorted()).toEqual(['Bea', 'Cyril'])
+    expect([...pier!].filter(name => ['Bea', 'Cyril', 'Hilda'].includes(name))).toEqual([])
+  })
 
   it('is on Wednesdays from eleven until five, once you have been given it', () => {
     // 1. Set up: a Wednesday without it, and with it from before eleven until five, and a Thursday

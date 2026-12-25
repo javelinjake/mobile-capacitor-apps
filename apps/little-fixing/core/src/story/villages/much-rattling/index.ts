@@ -1,7 +1,8 @@
 import type { VillageStory } from '../types'
+import { customers } from './customers'
 import { finale } from './finale'
-import { atHome, people } from './people'
 import { parts } from './parts'
+import { atHome, people } from './people'
 import { scenes } from './scenes'
 
 /** Everything said in Much Rattling, and everything said about it at home. */
@@ -16,4 +17,5 @@ export const muchRattling: VillageStory = {
   atHome,
   scenes,
   finale,
+  customers,
 }

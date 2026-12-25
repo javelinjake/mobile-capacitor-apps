@@ -2,7 +2,7 @@ import type { Village } from '../rules/types'
 import type { Line } from '../story'
 import { rooms } from '../places/rooms'
 import { newSave } from '../rules/save'
-import { announcements, aThing, chats, customers, fill, idle, orderNotes, partWords, scenes, told, villageStories } from '../story'
+import { announcements, aThing, chats, customers, fill, idle, orderNotes, partWords, scenes, told, villageCustomers, villageStories } from '../story'
 
 /** One thing somebody says, and where it was written. */
 export interface Said {
@@ -52,7 +52,7 @@ export function villageWords(village: Village): Words {
       ...[...scenes, ...chats, ...announcements].flatMap(({ id, says }) => lines(id, says)),
       ...scenes.flatMap(({ id, leads }) => leads ? each(id, [leads]) : []),
       ...Object.entries(villageStories).flatMap(([id, { known, finale }]) => [...each(id, Object.values(known)), ...lines(id, finale)]),
-      ...customers.flatMap(({ id, ...says }) => each(id, Object.values(says).map(words => fill(words, { thing: longestThing, price: '£999', who: longestName })))),
+      ...[...customers, ...villageCustomers].flatMap(({ id, ...says }) => each(id, Object.values(says).map(words => fill(words, { thing: longestThing, price: '£999', who: longestName })))),
       ...orderNotes.flatMap(({ from, note }) => each(from, note ? [from, note] : [from])),
       ...[first, changes, placeBought, gearBought].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
       ...Object.entries(rest).flatMap(([id, says]) => isLines(says) ? lines(id, says) : []),

@@ -53,6 +53,7 @@ export const villages = rows
 export const RAILCAR_HOME = 'station'
 
 const BY_ID = new Map<AreaId, OtherVillage>(villages.map(one => [one.id, one]))
+const BY_PERSON = new Map<string, OtherVillage>(villages.flatMap(one => one.people.map(person => [person, one] as const)))
 const BY_PART = new Map(villages.flatMap(one => partsOf(one).map(part => [part, one] as const)))
 
 /** All eleven, in the order they come up. */
@@ -75,7 +76,7 @@ export function villageOf(partId: string): OtherVillage | null {
 
 /** Where somebody lives, if that is down the line. */
 export function villageOfPerson(who: string): OtherVillage | null {
-  return villages.find(({ people }) => people.some(person => person === who)) ?? null
+  return BY_PERSON.get(who) ?? null
 }
 
 /** Out from under its sheet: the morning after the ticket machine works, and not before there is somewhere for it to go. */

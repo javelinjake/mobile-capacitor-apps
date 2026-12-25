@@ -1,11 +1,11 @@
-import { village } from '@ld/little-fixing-core'
+import { everyPart, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { ICON_SIZE, ICONS, iconUrl, outlinedRows, silhouetteUrl } from '@/world/art/icons'
 import { INK } from '@/world/art/icons/ink'
 
 const HANDED_TO_YOU = ['parcel', 'coin', 'ticket', 'drawing-quarter', 'lens-gear-piece']
 const everything = [
-  ...village.parts.map(({ id }) => id),
+  ...everyPart(village).map(({ id }) => id),
   ...village.everyday.map(({ id }) => id),
   ...village.gear.map(({ id }) => id),
   ...village.plastics.map(({ id }) => `spool-${id}`),

@@ -4,11 +4,13 @@ import { BedtimePanel } from './BedtimePanel'
 import { ControlsPanel } from './ControlsPanel'
 import { CounterPanel } from './CounterPanel'
 import { EndingPanel } from './EndingPanel'
+import { FinalePanel } from './FinalePanel'
 import { MeasurePanel } from './MeasurePanel'
 import { NotebookPanel } from './NotebookPanel'
 import { PegboardPanel } from './PegboardPanel'
 import { PlacePanel } from './PlacePanel'
 import { PrinterPanel } from './PrinterPanel'
+import { RailcarPanel } from './RailcarPanel'
 import { SettingsPanel } from './SettingsPanel'
 import { ShellsPanel } from './ShellsPanel'
 import { StallPanel } from './StallPanel'
@@ -28,7 +30,9 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   stall: { room: 'whole', Page: StallPanel },
   ticket: { room: 'whole', Page: TicketPanel },
   tram: { room: 'side', Page: TramPanel },
+  railcar: { room: 'side', Page: RailcarPanel },
   ending: { room: 'whole', Page: EndingPanel },
+  finale: { room: 'whole', Page: FinalePanel },
   title: { room: 'whole', Page: TitlePanel },
   settings: { room: 'whole', Page: SettingsPanel },
   controls: { room: 'screen', Page: ControlsPanel },
