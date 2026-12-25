@@ -24,6 +24,7 @@
   /* The shared settings rows, with their words as big and as dark as the drawing's, and lines that stop short of the edge. */
   .settings-panel {
     --text-base: 1.125rem;
+    --text-base--line-height: 1.2;
     --font-weight-semibold: 700;
   }
   .settings-panel :is(label, button) {

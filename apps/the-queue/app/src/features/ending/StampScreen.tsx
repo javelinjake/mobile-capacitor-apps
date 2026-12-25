@@ -4,6 +4,7 @@ import { useState } from 'react'
 import { TicketScreen } from '@/components/TicketScreen'
 import { game } from '@/lib/game/game'
 import { haptics } from '@/lib/haptics'
+import { playStamp } from '@/lib/sounds/sounds'
 import { useWait } from '@/lib/use-wait'
 
 /** She doesn't comment on it. She stamps it, once, with the only big sound in the game. */
@@ -17,6 +18,7 @@ export function StampScreen({ ticket, isStamped }: { ticket: Ticket, isStamped: 
   const [wasStamped] = useState(isStamped)
 
   function stamp() {
+    playStamp()
     haptics.tick('heavy')
     game.goOn('stamp', 'ticket')
   }

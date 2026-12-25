@@ -45,7 +45,7 @@ function Controls() {
     <>
       <PlaceBar />
       <Upgrades />
-      <MainButton className="mt-3 min-h-14.5 text-xl" />
+      <MainButton className="mt-3 min-h-14.5 text-[min(1.25rem,6vw)]" />
     </>
   )
 }
@@ -68,7 +68,7 @@ export function QueueScreen() {
           <RoundButton label="Settings" onPress={() => void navigate(SETTINGS)}><SettingsIcon /></RoundButton>
         </header>
         {/* The picture is as tall as there's room for, and lined up with the bottom. The rest of it goes behind the numbers. */}
-        <main className={`relative min-h-44 flex-1 ${isOutside || away ? '' : '-mb-3'}`}>
+        <main className={`relative min-h-[176px] flex-1 ${isOutside || away ? '' : '-mb-3'}`}>
           <Scene />
         </main>
         <div className={`z-10 flex shrink-0 flex-col bg-queue px-3.5 ${justArrived ? 'pointer-events-none' : ''} ${away ? 'pb-[max(1rem,6.6dvh)]' : isOutside ? 'pb-[max(1rem,8dvh)]' : 'pb-6 pt-1.5'}`}>

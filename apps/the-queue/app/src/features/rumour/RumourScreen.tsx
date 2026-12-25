@@ -30,7 +30,7 @@ export function RumourScreen() {
             <p className="text-2xl font-black leading-none">The Evening Wait</p>
             <p className="font-bold">20p</p>
           </header>
-          <h1 className="py-3 text-[2.8125rem] font-black leading-[.95] short:text-4xl tracking-[-0.04em]">{headline}</h1>
+          <h1 className="py-3 text-[min(2.8125rem,11.6vw)] font-black leading-[.95] short:text-[min(2.25rem,9.6vw)] tracking-[-0.04em]">{headline}</h1>
           <div className="short:hidden"><Photo /></div>
           <p className="pt-3 text-lg font-medium leading-[1.4]">{story}</p>
         </article>

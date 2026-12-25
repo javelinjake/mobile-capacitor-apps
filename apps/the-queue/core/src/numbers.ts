@@ -88,7 +88,8 @@ export const REMINDER = { mostADay: 2, quietFrom: 21, quietUntil: 8 }
 export const SOUND = {
   atTheDoor: 1,
   allTheWayRound: 0.15,
-  /** Seconds between tuts, and between boils of the urn: the soonest and the latest. */
-  tuts: [9, 26],
-  urn: [18, 45],
+  /** Seconds between one and the next: the soonest and the latest. People only shuffle when somebody has joined. */
+  shuffle: { soonest: 1.6, latest: 3.2 },
+  tut: { soonest: 9, latest: 26 },
+  urn: { soonest: 18, latest: 45 },
 }

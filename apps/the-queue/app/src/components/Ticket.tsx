@@ -27,7 +27,7 @@ export function Ticket({ ticket, stamp }: { ticket: TicketDetails, stamp: 'none'
       {stamp === 'none'
         ? null
         : (
-            <p className={`absolute -bottom-7 right-7.5 w-59 -rotate-[7.5deg] rounded-[0.625rem] border-[7px] border-door bg-white/90 px-1.5 pb-1.25 pt-2.25 text-center text-[1.9375rem] font-black uppercase leading-none tracking-[-0.02em] text-door ${stamp === 'coming-down' ? 'stamps' : ''}`}>
+            <p className={`absolute -bottom-7 right-7.5 w-[min(14.75rem,80%)] -rotate-[7.5deg] rounded-[0.625rem] border-[7px] border-door bg-white/90 px-1.5 pb-1.25 pt-2.25 text-center text-[min(1.9375rem,8.5vw)] font-black uppercase leading-none tracking-[-0.02em] text-door ${stamp === 'coming-down' ? 'stamps' : ''}`}>
               Join the back
             </p>
           )}
