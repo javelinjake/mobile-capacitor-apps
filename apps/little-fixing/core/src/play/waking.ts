@@ -4,6 +4,7 @@ import { isSaturday } from '../rules/calendar'
 import { hasCracked } from '../rules/jobs'
 import { hasPierStall } from '../rules/printing'
 import { pitchToday } from '../rules/stall'
+import { hasBeenTo, railcarRuns, villages } from '../rules/villages'
 import * as told from '../story/told'
 import { sceneIn } from './scenes'
 
@@ -42,9 +43,13 @@ export function wake(village: Village, evening: Save, morning: Save, night: Nigh
   return { save, says: [...how, ...says, ...(ready > 0 && isRoom ? told.readyThisMorning(ready) : [])] }
 }
 
+const hasBeenOut = (save: Save) => villages.some(({ id }) => hasBeenTo(save, id))
+
 function somethingNew(village: Village, save: Save): Outcome {
   if (save.asked.some(id => hasCracked(village, save, id)) && !save.seen.includes('first-crack'))
     return firstTime(save, 'crack')
+  if (railcarRuns(save) && !hasBeenOut(save) && !save.seen.includes('first-sheet'))
+    return firstTime(save, 'sheet')
   if (isSaturday(save.day) && hasPierStall(save) && !save.seen.includes('first-stall'))
     return firstTime(save, 'stall')
   const pitch = pitchToday(save)

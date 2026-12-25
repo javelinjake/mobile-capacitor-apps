@@ -1,4 +1,5 @@
 import type { AreaId, PlaceId, Save, Village } from '../rules/types'
+import type { OtherVillage } from '../rules/villages'
 import type { Errand } from './errands'
 import type { Kind } from './kinds'
 import type { Spot, Walk } from './walks'
@@ -8,9 +9,11 @@ import { isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
 import { newSave } from '../rules/save'
 import { STALL_OPENS } from '../rules/stall'
+import { isVillage, RAILCAR_HOME, rideTakes, villages } from '../rules/villages'
 import { errands, TAKES, whoAsks } from './errands'
 import { partsFor } from './kinds'
 import { countStarted, isWorthGoing, workHere } from './printing'
+import { haltAt, packFor, RIDE_SECONDS, whereTo } from './trips'
 import { areaOf, secondsTo } from './walks'
 
 /** One game, from the first morning to the last piece of the lens, by somebody who knows where everything is. */
@@ -80,7 +83,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
   function doIt(after: Save, seconds: number) {
     save = after
     played.seconds += seconds
-    for (const { id } of village.areas) {
+    for (const { id } of [...village.areas, ...villages]) {
       if (canGo(save, id))
         played.opened[id] ??= save.day
     }
@@ -97,6 +100,26 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
       lastFitted = played.seconds
     }
     doIt(act(save), seconds)
+  }
+
+  /** An hour on the railcar, and a minute of anybody's evening. False when they nodded off on the way. */
+  function ride(to: AreaId): boolean {
+    if (!goTo(haltAt(areaOf(village, at))))
+      return false
+    const { day } = save
+    save = passTime(village, save, rideTakes(save))
+    played.seconds += RIDE_SECONDS
+    at = save.day === day ? haltAt(to) : 'bed'
+    return save.day === day
+  }
+
+  /** Down the line, with everything that is ready for there. */
+  function setOff(one: OtherVillage) {
+    const packed = packFor(save, one)
+    if (packed === save)
+      ride(one.id)
+    else if (goTo(save.place))
+      doIt(packFor(save, one), TAKES.collect)
   }
 
   /** Nothing to do until something finishes: stand about when it nearly has, or else go and sit on the bed. */
@@ -123,11 +146,17 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
       doIt(worked, TAKES.collect + countStarted(save, worked) * TAKES.start)
       continue
     }
-    const nearest = nearestOf(errands(village, save, kind, asks(save)), away)
+    const toDo = errands(village, save, kind, asks(save))
+    const nearest = nearestOf(toDo, away)
+    const trip = nearest || !kind.travels ? null : whereTo(save, toDo, spot => areaOf(village, spot))
     if (nearest)
       run(nearest)
+    else if (isVillage(areaOf(village, at)))
+      ride(RAILCAR_HOME)
     else if (isWorthGoing(village, save, kind))
       goTo(save.place)
+    else if (trip)
+      setOff(trip)
     else
       wait()
   }

@@ -1,0 +1,216 @@
+import type { Save } from '../src'
+import { describe, expect, it } from 'vitest'
+import { answer, asksToday, canFind, closeStall, countFitted, fit, isItsTurn, isVillageOpen, openPitch, partsOf, pitchToday, stageOf, stallDay, stallIsOn, village, villageCalled, villageOf, villages, whatIsNext, whoMinds } from '../src'
+import { checkOtherVillage } from '../src/check'
+import { GOES_DOWN_THE_LINE, KINDS, LOOKS_INTO_EVERYTHING, playThrough, roughWalks } from '../src/simulate'
+import { everywhere, fitted, plenty, saveWith } from './save-with'
+
+const RATTLING = villageCalled('much-rattling')
+const ALL = partsOf(RATTLING)
+/** Noon on a Thursday, long after the railcar came out, with these done in the village. */
+function downThere(done: readonly string[], more: Partial<Save> = {}): Save {
+  return saveWith({ day: 32, minute: 720, open: everywhere, hasTicket: true, spools: plenty, fitted: fitted('ticket-machine-gear', 'reel-handle', ...done), ...more })
+}
+/** Fits one in the right plastic, straight out of your hands. */
+function mend(save: Save, id: string): Save {
+  const { plastic } = village.extras.find(part => part.id === id)!
+  return fit(village, { ...save, asked: [...save.asked, id], carrying: [{ part: id, plastic }] }, id, 0)
+}
+const WEDNESDAY = 31
+const at = (hour: number) => hour * 60
+
+describe('a village down the line', () => {
+  it('has six jobs, a side quest of three and a big one of two, all of its own', () => {
+    // 1. Set up: every village there is
+    // 2. Do one thing: count what is on its three lists, and look for anything it shares with another, or with the pegboard
+    const counts = villages.map(({ jobs, side, big }) => [jobs.length, side.length, big.length])
+    const everyOne = villages.flatMap(partsOf)
+    const shared = everyOne.filter((id, index) => everyOne.indexOf(id) !== index || village.parts.some(part => part.id === id))
+
+    // 3. Check: eleven each, nothing twice, and the pegboard still has its sixty
+    expect(counts).toEqual(villages.map(() => [6, 3, 2]))
+    expect(shared).toEqual([])
+    expect(village.parts).toHaveLength(60)
+  })
+
+  it('opens the side quest at four jobs, and not at three', () => {
+    // 1. Set up: the first three done, and the first four
+    const [three, four] = [3, 4].map(many => downThere(RATTLING.jobs.slice(0, many)))
+
+    // 2. Do one thing: ask how far it has got, and whether the ear trumpet could be asked for
+    const found = [three!, four!].map(save => [stageOf(save, RATTLING), isItsTurn(save, 'ear-trumpet'), asksToday(village, save).some(({ id }) => id === 'ear-trumpet')])
+
+    // 3. Check: not yet, and then yes. And any four will do
+    expect(found).toEqual([['jobs', false, false], ['side', true, true]])
+    expect(stageOf(downThere(RATTLING.jobs.slice(2)), RATTLING)).toBe('side')
+  })
+
+  it('has its side quest one job at a time, and the big one after the third', () => {
+    // 1. Set up: four jobs done, and then each of the three in turn
+    const four = RATTLING.jobs.slice(0, 4)
+    const saves = [0, 1, 2, 3].map(many => downThere([...four, ...RATTLING.side.slice(0, many)]))
+
+    // 2. Do one thing: see what is next each time, less the two ordinary jobs that are left
+    const next = saves.map(save => whatIsNext(save, RATTLING).filter(id => !RATTLING.jobs.includes(id)))
+
+    // 3. Check: one, one, one, and then both of the big one at once
+    expect(next).toEqual([['ear-trumpet'], ['bell-rope-guide'], ['drumstick-tips'], ['bell-clapper-collar', 'viaduct-pads']])
+  })
+
+  it('never lets you take on a job early by looking at the broken thing', () => {
+    // 1. Set up: a village with nothing done, and one with four jobs done
+    const saves = [downThere([]), downThere(RATTLING.jobs.slice(0, 4))]
+
+    // 2. Do one thing: look into everything there
+    const found = saves.map(save => ALL.filter(id => canFind(village, save, id)))
+
+    // 3. Check: the six, and then the last two of those and the first of the side quest
+    expect(found).toEqual([RATTLING.jobs, [...RATTLING.jobs.slice(4), 'ear-trumpet']])
+  })
+
+  it('is not open before its day, or before there is a railcar', () => {
+    // 1. Set up: the day before the first day and the day itself, with the ticket machine mended long ago, and never
+    const mended = { fitted: fitted('ticket-machine-gear') }
+    const saves = [saveWith({ day: RATTLING.from - 1, ...mended }), saveWith({ day: RATTLING.from, ...mended }), saveWith({ day: 60 })]
+
+    // 2. Do one thing: ask if it is open
+    const isOpen = saves.map(save => isVillageOpen(save, 'much-rattling'))
+
+    // 3. Check: only the second
+    expect(isOpen).toEqual([false, true, false])
+  })
+})
+
+describe('what a village gives you', () => {
+  it('comes once, with the eleventh, whichever goes in last', () => {
+    // 1. Set up: ten of the eleven in, less the pads, and less the lamp post collar
+    const almost = ['viaduct-pads', 'lamp-post-collar'].map(last => ({ last, save: downThere(ALL.filter(id => id !== last)) }))
+
+    // 2. Do one thing: fit the last one, and then the same one again, as you would if it cracked
+    const after = almost.map(({ last, save }) => mend(save, last))
+    const again = after.map((save, index) => mend(save, almost[index]!.last))
+
+    // 3. Check: nothing before it, the stall and the horse with it, and no more of either after
+    expect(almost.map(({ save }) => [save.rewards, save.designs])).toEqual([[[], []], [[], []]])
+    expect(after.map(({ rewards, designs }) => [rewards, designs])).toEqual([[['lane-stall'], ['rocking-horse']], [['lane-stall'], ['rocking-horse']]])
+    expect(again.map(({ rewards, designs }) => [rewards, designs])).toEqual(after.map(({ rewards, designs }) => [rewards, designs]))
+  })
+
+  it('leaves the pegboard at sixty', () => {
+    // 1. Set up: everything down the line in, and nothing at home but the two that got you there
+    const save = downThere(ALL)
+
+    // 2. Do one thing: count the hooks
+    const count = countFitted(village, save)
+
+    // 3. Check: two
+    expect(count).toBe(2)
+  })
+})
+
+describe('the stall in the lane', () => {
+  const withBoth = (more: Partial<Save> = {}) => downThere(ALL, { rewards: ['lane-stall'], day: WEDNESDAY, minute: at(12), stock: { 'gate-handle': 3 }, ...more, fitted: fitted('gate-handle', 'stall-pegs', ...ALL) })
+
+  it('is on Wednesdays from eleven until five, once you have been given it', () => {
+    // 1. Set up: a Wednesday without it, and with it from before eleven until five, and a Thursday
+    const saves = [withBoth({ rewards: [] }), ...[10.9, 11, 16.9, 17].map(hour => withBoth({ minute: at(hour) })), withBoth({ day: WEDNESDAY + 1 })]
+
+    // 2. Do one thing: ask where the stall is
+    const places = saves.map(save => openPitch(save)?.area ?? null)
+
+    // 3. Check: in the lane, on the day and at the time, and nowhere else
+    expect(places).toEqual([null, null, 'much-rattling', 'much-rattling', null, null])
+  })
+
+  it('leaves Saturday on the pier as it was', () => {
+    // 1. Set up: a Saturday evening, with both stalls to your name
+    const saturday = withBoth({ day: WEDNESDAY + 3, minute: at(18) })
+
+    // 2. Do one thing: ask where it is, and who minds it, there and in the lane
+    const found = [saturday, withBoth()].map(save => [stallIsOn(save), pitchToday(save)!.area, whoMinds(save)])
+
+    // 3. Check: Bex on the pier, and Hilda in the lane
+    expect(found).toEqual([[true, 'pier', 'Bex'], [false, 'much-rattling', 'Hilda']])
+  })
+
+  it('sells out of the same box, by the same rules, and once a day', () => {
+    // 1. Set up: three gate handles in the box on a Wednesday
+    const save = withBoth()
+    const day = stallDay(village, save)
+
+    // 2. Do one thing: tell everybody whose it was, pack up, and try to open again
+    const after = closeStall(village, save, day, day.talkers.map(() => 'whose' as const))
+
+    // 3. Check: paid for all three, an empty box, and nothing more today
+    const paid = day.talkers.reduce((sum, talker) => sum + answer(village, talker, 'whose').paid, 0)
+    expect(day.talkers.length + day.quietly.length).toBe(3)
+    expect(after.cash - save.cash).toBeGreaterThanOrEqual(paid)
+    expect(after.stock).toEqual({})
+    expect(openPitch(after)).toBeNull()
+  })
+})
+
+describe('somebody playing the whole game', () => {
+  const walk = roughWalks(village)
+
+  it.each([GOES_DOWN_THE_LINE, LOOKS_INTO_EVERYTHING])('finishes every village: $name', (kind) => {
+    // 1. Set up: three different villages at home
+    const seeds = [1, 2, 3]
+
+    // 2. Do one thing: play each to the end
+    const games = seeds.map(seed => playThrough(village, walk, kind, seed))
+
+    // 3. Check: everything down the line is mended in every one, with all it gives, and home is as well
+    expect(games.map(({ finished }) => finished)).toEqual([true, true, true])
+    expect(games.map(({ save }) => save.rewards)).toEqual(seeds.map(() => villages.map(({ gives }) => gives.reward)))
+    expect(games.flatMap(({ save }) => villages.flatMap(partsOf).filter(id => !save.fitted[id]))).toEqual([])
+  })
+
+  it('gets to the ending on the same day if they never once go down the line', () => {
+    // 1. Set up: the game as it is, and the same one with nothing down the line at all
+    const without = { ...village, extras: village.extras.filter(({ id }) => !villageOf(id)) }
+    const [everything] = KINDS
+
+    // 2. Do one thing: play three games of each, by somebody who stays at home
+    const [withThem, withoutThem] = [village, without].map(which => [1, 2, 3].map(seed => playThrough(which, walk, everything!, seed)))
+
+    // 3. Check: the light comes back on the same day, to the minute, and not a thing about the game is different
+    expect(withThem!.map(({ finished }) => finished)).toEqual([true, true, true])
+    expect(withThem!.map(({ save }) => save)).toEqual(withoutThem!.map(({ save }) => save))
+  })
+})
+
+describe('the check', () => {
+  it('says what a village is still missing, by name', () => {
+    // 1. Set up: Much Rattling with a job nobody has written, one for a stranger, and one put in the wrong place
+    const extras = village.extras.filter(({ id }) => id !== 'drum-foot').map((part) => {
+      if (part.id === 'window-wedges')
+        return { ...part, who: 'Pat' as const }
+      return part.id === 'ear-trumpet' ? { ...part, area: 'street' as const } : part
+    })
+
+    // 2. Do one thing: check it, and the real one
+    const [found, real] = [{ ...village, extras }, village].map(which => checkOtherVillage(which, RATTLING))
+
+    // 3. Check: a line each, in plain words, and nothing at all wrong with the real one
+    expect(found).toEqual([
+      'Much Rattling: drum-foot is in villages.json and not in rules/parts/much-rattling.json',
+      'Much Rattling: ear-trumpet is mended in Much Rattling, so its area should be “much-rattling”',
+      'Much Rattling: window-wedges is for Pat, who does not live there',
+    ])
+    expect(real).toEqual([])
+  })
+
+  it('says so when there are too few jobs, or nobody has drawn a map', () => {
+    // 1. Set up: a village with five jobs, and one with a fourth room
+    const short = { ...RATTLING, jobs: RATTLING.jobs.slice(0, 5) }
+    const roomy = { ...RATTLING, rooms: [...RATTLING.rooms, 'signal-box'] }
+
+    // 2. Do one thing: check them
+    const found = [short, roomy].map(one => checkOtherVillage(village, one))
+
+    // 3. Check: how many there should be, and which room it is
+    expect(found[0]![0]).toBe('Much Rattling: “jobs” in villages.json has 5 in it, and it should be 6')
+    expect(found[1]).toEqual(['Much Rattling: there is no map of signal-box in places/villages'])
+  })
+})

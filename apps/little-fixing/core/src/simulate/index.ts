@@ -13,6 +13,7 @@ export * from './kinds'
 export * from './map-walks'
 export * from './play'
 export * from './table'
+export * from './trips'
 export * from './walks'
 
 /** One kind of player, once in each of this many villages. */

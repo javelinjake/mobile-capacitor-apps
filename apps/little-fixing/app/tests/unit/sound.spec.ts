@@ -78,14 +78,14 @@ describe('a small sound', () => {
 
 describe('a voice', () => {
   it('has a pitch nobody else has', () => {
-    // 1. Set up: all twenty people
+    // 1. Set up: everybody, at home and down the line
     const keys = EVERYBODY.map(who => VOICES[who].key)
 
     // 2. Do one thing: put them in order
     const inOrder = keys.toSorted((one, other) => one - other)
 
-    // 3. Check: twenty of them, at least half a step apart, and the child is the highest
-    expect(inOrder).toHaveLength(20)
+    // 3. Check: one each, at least half a step apart, and the youngest is the highest
+    expect(new Set(inOrder).size).toBe(EVERYBODY.length)
     expect(inOrder.every((key, index) => index === 0 || key - inOrder[index - 1]! >= 1)).toBe(true)
     expect(inOrder.at(-1)).toBe(VOICES.Wren.key)
   })

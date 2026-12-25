@@ -7,7 +7,7 @@ import { village } from '../src/rules/village'
 import { TILES_A_SECOND } from '../src/rules/walk'
 import { atTheEnd, balanceTable, BIKE_TILES_A_SECOND, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, median, placeOn, playThrough, roughWalks, secondsTo, simulate, storyParts, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
 import { whoAsks } from '../src/simulate/errands'
-import { everywhere, fitted, saveWith } from './save-with'
+import { downTheLine, everywhere, fitted, saveWith } from './save-with'
 
 const walk = roughWalks(village)
 const [everything, storyOnly, noTravelling, noWheels, nothing] = KINDS as [Kind, Kind, Kind, Kind, Kind]
@@ -185,9 +185,9 @@ describe('the five kinds of player', () => {
     // 2. Do one thing: play three villages of each
     const [asked, found] = kinds.map(kind => simulate(village, walk, kind, 3))
 
-    // 3. Check: all 60 parts, sooner, and all five targets, the 20 days included
+    // 3. Check: all 60 parts and everything down the line, sooner, and all five targets, the 20 days included
     expect(targets(found!).filter(({ isHeld }) => !isHeld)).toEqual([])
-    expect([found!.parts, found!.days < asked!.days]).toEqual([60, true])
+    expect([found!.parts, found!.days < asked!.days]).toEqual([60 + downTheLine.length, true])
   })
 })
 

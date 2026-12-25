@@ -221,6 +221,7 @@ export const first = {
   tram: [tell('The tram goes to every stop with a sign. Pick one and sit down. People talk on it.')],
   ticket: [tell('One ticket, for good. It’s for the harbour and everywhere past it. The high street stays free.')],
   stall: [tell('It’s Saturday. Put some prints in the box, and find Bex on the pier this evening.')],
+  sheet: [tell('An engine, over by the station. It coughs, and keeps going. A loudspeaker says “I repeat: it has started.”')],
   railcar: [tell('An hour there, and an hour back. It goes from eight until six, and the last one home always waits.')],
   lane: [tell('It’s Wednesday. There’s a table for you in the lane at Much Rattling. Bring the box, on the railcar.')],
   haggle: [tell('Stick to the ticket, knock a bit off, or tell them whose it was. There’s no wrong answer.')],

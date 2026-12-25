@@ -3,6 +3,7 @@ import type { Instrument } from './instruments'
 import { synthNoise } from '@ld/game'
 import { evenOvertones } from './instruments'
 import { toHertz } from './notes'
+import { villageVoices } from './villages'
 
 /** How somebody sounds. Nobody says a word: they mumble, and you know who it is. */
 export interface Voice {
@@ -57,6 +58,7 @@ export const VOICES: Record<Who, Voice> = {
   'Ines': { key: 61, pace: 0.12, lilt: 2.8, size: 1.14 },
   // A child, asking the question everyone else is avoiding.
   'Wren': { key: 66, pace: 0.1, lilt: 3.6, size: 1.3 },
+  ...villageVoices,
 }
 
 /** Where the mouth puts its two loud places, in hertz: mostly shut, as you would hear it through a wall. */

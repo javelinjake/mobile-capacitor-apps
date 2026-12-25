@@ -1,7 +1,8 @@
 import type { AreaId, GearId, Village } from '../rules/types'
 import type { Kind } from './kinds'
 import type { Played } from './play'
-import { countFitted, isDone } from '../rules/items'
+import { everyPart, isDone } from '../rules/items'
+import { villages } from '../rules/villages'
 import { partsFor } from './kinds'
 
 /** What two hundred games come to, as the tables in the spec. */
@@ -9,7 +10,7 @@ import { partsFor } from './kinds'
 export interface Summary {
   kind: Kind
   games: number
-  /** The fewest parts anybody fitted, and how many there are in the village. */
+  /** The fewest parts anybody fitted, and how many there are: the 60, and what is down the line for somebody who goes. */
   parts: number
   outOf: number
   /** The names of any fitted in that game which this player had no use for, but was asked for first. */
@@ -41,16 +42,17 @@ const ALL_OF_IT: GearId[] = ['backpack', 'large-printer', 'bike', 'travelling-pr
 
 export function summarise(village: Village, kind: Kind, games: readonly Played[]): Summary {
   const middle = (measure: (game: Played) => number) => median(games.map(measure))
-  const fewest = games.reduce((least, game) => countFitted(village, game.save) < countFitted(village, least.save) ? game : least)
+  const count = ({ save }: Played) => everyPart(village).filter(({ id }) => isDone(village, save, id)).length
+  const fewest = games.reduce((least, game) => count(game) < count(least) ? game : least)
   const wanted = partsFor(village, kind)
   const longest = games.reduce((most, game) => game.longestWait > most.longestWait ? game : most)
-  const areas = village.areas.map(({ id }) => id).filter(id => games.every(({ opened }) => opened[id] !== undefined))
+  const areas = [...village.areas, ...villages].map(({ id }) => id).filter(id => games.every(({ opened }) => opened[id] !== undefined))
   return {
     kind,
     games: games.length,
-    parts: countFitted(village, fewest.save),
-    outOf: village.parts.length,
-    extras: village.parts.filter(({ id }) => isDone(village, fewest.save, id) && !wanted.has(id)).map(({ name }) => name),
+    parts: count(fewest),
+    outOf: partsFor(village, { ...kind, parts: 'all' }).size,
+    extras: everyPart(village).filter(({ id }) => isDone(village, fewest.save, id) && !wanted.has(id)).map(({ name }) => name),
     days: middle(({ save }) => save.day),
     hours: middle(({ seconds }) => seconds / 3600),
     walking: middle(({ walking, seconds }) => walking / seconds),
@@ -104,7 +106,7 @@ export function balanceTable(summaries: readonly Summary[]): string {
 }
 
 export function openedTable(village: Village, summaries: readonly Summary[]): string {
-  const areas = village.areas.filter(({ id }) => id !== 'home')
+  const areas = [...village.areas, ...villages].filter(({ id }) => id !== 'home')
   return grid([
     ['The day each place opens', ...areas.map(({ name }) => name.replace(/^The (?:old )?/, ''))],
     ...summaries.map(({ kind, opened }) => [kind.name, ...areas.map(({ id }) => opened[id] === undefined ? 'never' : round(opened[id]))]),

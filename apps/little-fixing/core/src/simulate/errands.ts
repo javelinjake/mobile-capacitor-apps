@@ -2,12 +2,13 @@ import type { BenchId, Part, Save, Village } from '../rules/types'
 import type { Kind } from './kinds'
 import type { Spot } from './walks'
 import { createDice } from '../rules/dice'
-import { find, isDone } from '../rules/items'
+import { everyPart, find, isDone } from '../rules/items'
 import { ask, asksToday, canFind, fit, giveTicket, isForJob, measure, pickUp, stillToPrint, takeOn } from '../rules/jobs'
 import { postParcels } from '../rules/orders'
 import { benchInUse, startPrint, whyNot } from '../rules/printing'
-import { closeStall, hasStory, stallDay, stallIsOn } from '../rules/stall'
-import { plasticFor } from './kinds'
+import { closeStall, hasStory, openPitch, stallDay } from '../rules/stall'
+import { villages } from '../rules/villages'
+import { partsFor, plasticFor } from './kinds'
 import { toBuy } from './shopping'
 
 /** Everything there is to do away from the printers, and what doing it changes. */
@@ -27,7 +28,7 @@ export interface Errand {
  */
 export const TAKES = { ask: 8, find: 6, measure: 18, fit: 9, collect: 2, start: 7, post: 4, buy: 8, stall: 50, bedtime: 10, morning: 10 }
 
-const BENCHES: string[] = ['harbour', 'allotments', 'station', 'observatory'] satisfies BenchId[]
+const BENCHES: string[] = ['harbour', 'allotments', 'station', 'observatory', ...villages.map(({ id }) => id)] satisfies BenchId[]
 
 /** `asking` is what `whoAsks` says: the first thing everybody would like. */
 export function errands(village: Village, save: Save, kind: Kind, asking: readonly Part[]): Errand[] {
@@ -35,13 +36,21 @@ export function errands(village: Village, save: Save, kind: Kind, asking: readon
   return [
     ...save.carrying.filter(print => !print.for).map(({ part }) => fitting(village, part)),
     ...asking.map(({ id }): Errand => ({ at: `ask-${id}`, seconds: TAKES.ask, act: now => ask(village, now, id) })),
-    ...(kind.finds ? village.parts.filter(({ id }) => canFind(village, save, id)) : []).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, act: now => takeOn(village, now, id) })),
+    ...findable(village, save, kind).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, act: now => takeOn(village, now, id) })),
     ...save.asked.filter(id => !save.measured.includes(id)).map((id): Errand => ({ at: `part-${id}`, seconds: TAKES.measure, act: now => measure(now, id) })),
     ...atTheBench(village, save, kind),
     ...atTheStall(village, save),
     ...isWithParcels ? [{ at: 'Pat' as const, seconds: TAKES.post, act: postParcels }] : [],
     ...toBuy(village, save, kind).map(({ at, buy }) => ({ at, seconds: TAKES.buy, act: buy })),
   ]
+}
+
+/** Everything broken that they could take on without being asked. */
+function findable(village: Village, save: Save, kind: Kind): Part[] {
+  if (!kind.finds)
+    return []
+  const parts = partsFor(village, kind)
+  return everyPart(village).filter(({ id }) => parts.has(id) && canFind(village, save, id))
 }
 
 /** One this player is after, or one the same person will always ask for before one of those. */
@@ -105,10 +114,11 @@ function atTheBench(village: Village, save: Save, kind: Kind): Errand[] {
 
 /** Whose it was, for anything that was somebody's, and a fifth off for a dragon egg. */
 function atTheStall(village: Village, save: Save): Errand[] {
-  if (!stallIsOn(save) || Object.keys(save.stock).length === 0)
+  const pitch = openPitch(save)
+  if (!pitch || Object.keys(save.stock).length === 0)
     return []
   return [{
-    at: 'stall',
+    at: pitch.area === 'pier' ? 'stall' : `stall-${pitch.area}`,
     seconds: TAKES.stall,
     act: (now) => {
       const evening = stallDay(village, now)

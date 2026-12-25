@@ -74,6 +74,41 @@ function drawStamp(samples: Float32Array) {
   addHush(samples, { at: 0.11, seconds: 0.07, gain: 0.05, seed: 42, middle: () => 2400, narrow: 0.8 })
 }
 
+/** Two notes, one after the other, from something that was very pleased to be asked. */
+function drawHorn(samples: Float32Array) {
+  for (const [at, hertz] of [[0, 311], [0.3, 392]] as const)
+    addCall(samples, { at, seconds: 0.42, gain: 0.07, hertz: () => hertz, overtones: [0.6, 1, 0.7, 0.5, 0.25, 0.12], level: through => Math.min(1, through * 14) * Math.min(1, (1 - through) * 6) })
+}
+
+/** Joints in the rail: two and then two, as each pair of wheels goes over. */
+const WHEELS = [0.35, 0.47, 0.95, 1.07, 1.5, 1.62, 2.05, 2.17, 2.62, 2.74] as const
+
+/** A whole train going over the top of you. It comes, and it goes, and there is a good deal of it in the middle. */
+function drawTrain(samples: Float32Array) {
+  addHush(samples, { at: 0, seconds: 3.4, gain: 0.7, seed: 61, middle: () => 210, narrow: 1.1 })
+  addHush(samples, { at: 0.2, seconds: 3, gain: 0.12, seed: 62, middle: through => 900 - 250 * through, narrow: 0.8 })
+  for (const at of WHEELS)
+    addTone(samples, { at, seconds: 0.16, frequency: 132, slideTo: 84, gain: 0.2 * Math.sin(Math.PI * at / 3.2), decay: 28 })
+}
+
+/** Cups, spoons, a window, and a gnome. Everything that can. */
+function drawRattle(samples: Float32Array) {
+  for (let shake = 0; shake < 34; shake++) {
+    const at = 0.3 + shake * 0.075
+    const hertz = [2350, 3120, 1780, 2790, 4010][shake % 5]!
+    const isNear = Math.sin(Math.PI * shake / 34)
+    addTone(samples, { at, seconds: 0.08, frequency: hertz, gain: 0.045 * isNear, decay: 60 })
+    addTone(samples, { at: at + 0.02, seconds: 0.05, frequency: hertz * 0.31, gain: 0.05 * isNear, decay: 90 })
+  }
+}
+
+/** The clock at Much Rattling: big, round and golden, and it goes on. Its overtones are a bell’s, and lower than the tram’s. */
+function drawBong(samples: Float32Array) {
+  for (const [multiple, level, decay] of [[0.5, 0.1, 0.9], [1, 0.16, 1.1], [1.19, 0.07, 1.6], [1.5, 0.06, 1.8], [2, 0.09, 2.1], [2.74, 0.04, 3.4], [4.07, 0.02, 6]] as const)
+    addTone(samples, { at: 0, seconds: 3.6, frequency: 262 * multiple, gain: level, decay })
+  addTone(samples, { at: 0, seconds: 0.08, frequency: 520, slideTo: 300, gain: 0.12, decay: 60 })
+}
+
 /** Barely there. The second foot is a shade lower than the first. */
 function step(knock: { hertz: number, gain: number }, hush: { hertz: number, gain: number, seconds: number }, foot: number): Drawing {
   return {
@@ -95,7 +130,7 @@ const STEPS: Record<Ground, (foot: number) => Drawing> = {
   planks: foot => step({ hertz: 330, gain: 0.07 }, { hertz: 700, gain: 0.05, seconds: 0.04 }, foot),
 }
 
-export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'stamp' | `step-${Ground}`
+export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'stamp' | 'horn' | 'train' | 'rattle' | 'bong' | `step-${Ground}`
 
 /** What there is to load, by name. A step has two, one for each foot. */
 export const DRAWINGS: Readonly<Record<string, Drawing>> = {
@@ -108,6 +143,10 @@ export const DRAWINGS: Readonly<Record<string, Drawing>> = {
   'drawer': { seconds: 0.37, draw: drawDrawer },
   'callipers': { seconds: 0.11, draw: drawCallipers },
   'stamp': { seconds: 0.2, draw: drawStamp },
+  'horn': { seconds: 0.75, draw: drawHorn },
+  'train': { seconds: 3.5, draw: drawTrain },
+  'rattle': { seconds: 3, draw: drawRattle },
+  'bong': { seconds: 3.6, draw: drawBong },
   ...Object.fromEntries(GROUNDS.flatMap(ground => [0, 1].map(foot => [footstep(ground, foot), STEPS[ground](foot)]))),
 }
 

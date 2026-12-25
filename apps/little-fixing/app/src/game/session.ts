@@ -2,9 +2,9 @@ import type { Direction, Door, Line, Night, Outcome, RoomId, Save, Standing, Tar
 import type { Stall } from './evening'
 import type { Kept } from './kept'
 import type { AppPage } from './pages'
-import type { Stop } from './ride'
+import type { Halt, Stop } from './ride'
 import type { SessionOptions } from './shown'
-import { ahead, describe, doorOn, endingOver, isFree, isLastTramWaiting, labelFor, passTime, playScene, press, rooms, sceneIn, sleep, STALL_CLOSES, starOf, stepAside, targetOn, TILES_A_SECOND, told, wake, walkTo, wantsYou, whoCarries } from '@ld/little-fixing-core'
+import { ahead, describe, doorOn, isFree, isLastTramWaiting, labelFor, pageOver, passTime, playScene, press, rooms, sceneIn, sleep, starOf, stepAside, targetOn, TILES_A_SECOND, told, wake, walkTo, wantsYou, whoCarries } from '@ld/little-fixing-core'
 import { createCast } from './cast'
 import { createStall } from './evening'
 import { createFade } from './fade'
@@ -204,15 +204,8 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
     }
     const target = targetAhead()
     if (target)
-      apply(beforeBed(press(village, save, target, roll(), cast.actors)))
+      apply(stall.beforeBed(press(village, save, target, roll(), cast.actors)))
     return true
-  }
-
-  /** What the stall took goes in with the rest of the day's money, before you see what it came to. */
-  function beforeBed(outcome: Outcome): Outcome {
-    const { then } = outcome
-    const packed = typeof then === 'object' && then.kind === 'bedtime' ? stall.packUp(outcome.save) : null
-    return packed ? { ...packed, then } : outcome
   }
 
   /** Closes whatever is on top. False when nothing is open, or what is open is not for backing out of. */
@@ -258,7 +251,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
       // What A does can change by itself: a print finishes, or it is late enough to go to bed.
       if (!walker.isMoving)
         look()
-      const packed = save.minute === STALL_CLOSES ? stall.packUp(save) : null
+      const packed = stall.packUpIfOver(before, save)
       const isReady = isSitting && isYoursDone(before, after)
       if (packed || isReady) {
         spare = 0
@@ -272,11 +265,18 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
   function moveRide(seconds: number) {
     const now = fade.isOn ? null : tram.advance(seconds, talk.isOn)
     if (now === 'there') {
-      const room = tram.to!
+      const { landing, takes } = tram
+      const later = passTime(village, save, takes)
+      if (later.day !== save.day)
+        return wakeUp(() => later, 'nodded-off-riding')
       fadeThrough(() => {
         // Off it only once it is dark: a game kept before then puts you down at the stop.
         tram.getOff()
-        enter({ room, entrance: 'off-the-tram' })
+        const packed = stall.packUpIfOver(save, later)
+        save = later
+        enter(landing)
+        if (packed)
+          apply(packed)
       })
     }
     else if (now) {
@@ -285,10 +285,15 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
     }
   }
 
+  function board(inside: RoomId) {
+    pages.clear()
+    fadeThrough(() => goTo(inside, rooms[inside].entrances.aboard!))
+    publish()
+  }
+
   const kept = (): Kept => ({
     save: tram.toKeep(save, talk.isOn),
-    // Half way along the line there is nowhere to come back to, so you get off where you were going.
-    here: tram.to ? { room: tram.to, ...rooms[tram.to].entrances['off-the-tram']! } : { room: room.id, at: walker.at, facing: walker.facing },
+    here: tram.keeps ?? { room: room.id, at: walker.at, facing: walker.facing },
     following: way.following,
     played,
   })
@@ -435,8 +440,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
 
     /** A page's own button. The ending counts as seen only now: until here, closing the app brings all of it round again. */
     closePage() {
-      if (pages.top?.kind === 'ending')
-        save = endingOver(save)
+      save = pageOver(save, pages.top)
       pages.close()
       look()
       playDue()
@@ -470,12 +474,8 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
       publish()
     },
 
-    catchTram(to: Stop) {
-      pages.clear()
-      tram.getOn(save, to)
-      fadeThrough(() => goTo('tram', rooms.tram.entrances.aboard!))
-      publish()
-    },
+    catchTram: (to: Stop) => board(tram.getOn(save, to)),
+    catchRailcar: (to: Halt) => board(tram.catchRailcar(save, room.id, to)),
 
     /** "Show me": the footprints lead to this job until it is done, or until you send them away. */
     follow(part: string | null) {
@@ -486,7 +486,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
     },
 
     kept,
-    /** Saturday evening on the pier, for the page about it. */
+    /** Saturday evening on the pier, or Wednesday in the lane, for the page about it. */
     stall: stall as Stall,
     getShown: () => screen.now!,
     subscribe: screen.subscribe,
