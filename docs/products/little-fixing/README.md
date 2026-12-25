@@ -10,11 +10,27 @@ How the documents here work: [product documents](../README.md).
 
 <!-- docs:index -->
 
+## Proposed
+
+| Change | Status | Size | Summary |
+| --- | --- | --- | --- |
+| [The full game: the 3D printer of the village](changes/2026-12-25-the-full-game.md) | proposed | large | The whole plan. A year in the village, printing you play, a house to finish, side quests, filament to order, and three more villages down the line. |
+| [Step 1: room round the buttons](changes/2026-12-25-step-01-room-round-the-buttons.md) | proposed | small | Sideways, a thumb that just misses an arrow or A walks you somewhere else. Give the buttons quiet corners, where a near miss counts as the button and anything else does nothing. |
+| [Step 2: the year](changes/2026-12-25-step-02-the-year.md) | proposed | medium | Four seasons of 14 days, repairs spread across them, weather, a calendar, and a bed that skips the empty days. |
+| [Step 3: the bench](changes/2026-12-25-step-03-the-bench.md) | proposed | large | Printing becomes something you play. The first layer on the high street, the fit in the harbour, neat jobs, mistakes you can see, and prints that grow a layer at a time. |
+| [Step 4: filament and boxes](changes/2026-12-25-step-04-filament-and-boxes.md) | proposed | large | Filament comes from a shop today or on the doorstep tomorrow. Online orders come as boxes of several things, and filling the plate well gets a box done in far less time. |
+| [Step 5: three more skills](changes/2026-12-25-step-05-three-more-skills.md) | proposed | large | Which way up on the pier, no hole to measure at the station, and things that move at the works. Then the lens gear, which uses everything. |
+| [Step 6: the house, sets and side quests](changes/2026-12-25-step-06-house-sets-and-side-quests.md) | proposed | large | Eight more jobs for your own house, 19 side quests with choices you can see, a notice board, a present for everybody, and a reward for finishing each set. |
+| [Step 7: out and about](changes/2026-12-25-step-07-out-and-about.md) | proposed | large | Four small games away from the bench: sorting the beach into filament, taking things apart, hook a duck and the claw. And a stall where every answer is right for somebody. |
+| [Step 8: three villages down the line](changes/2026-12-25-step-08-three-villages.md) | proposed | large | A railcar from the station to three small villages, each with its own kind of trouble, 11 things to mend, a side quest that opens when you have helped, and a reward for finishing it. |
+| [Step 9: seasons and big days](changes/2026-12-25-step-09-seasons-and-big-days.md) | proposed | large | The village changes colour four times a year, every day of the week has something of its own, and each season has one day everybody turns up for. |
+| [Step 10: finishing](changes/2026-12-25-step-10-finishing.md) | proposed | medium | Balance the whole year with the simulator, check it for everybody, listen to it, play it on phones, and get it ready for the stores. |
+
 ## Playtests
 
 | Document | Date | Summary |
 | --- | --- | --- |
-| [Little Fixing playtest, 25 December 2026](playtests/2026-12-25.md) | 2026-12-25 | First play of the whole village: loved, but too much of a straight line. The footprints now come only when you ask, and you can find jobs yourself. |
+| [Little Fixing playtest, 25 December 2026](playtests/2026-12-25.md) | 2026-12-25 | First play of the whole village: loved, but too much of a straight line. The footprints now come only when you ask, and you can find jobs yourself. Later: sideways, a near miss on the arrows walks you off, and the start is great, so keep it. |
 | [Little Fixing playtest, 24 December 2026](playtests/2026-12-24.md) | 2026-12-24 | First play of the gate handle on an Android phone: a bedroom upstairs, one buzz instead of two, and the go-ahead for the whole village. |
 
 ## Research

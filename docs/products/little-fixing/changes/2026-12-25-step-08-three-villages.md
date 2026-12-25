@@ -1,0 +1,124 @@
+# Step 8: three villages down the line
+
+Status: proposed
+Size: large
+Priority: 9
+Summary: A railcar from the station to three small villages, each with its own kind of trouble, 11 things to mend, a side quest that opens when you have helped, and a reward for finishing it.
+
+From the owner, 25 December 2026: "going to different villages and fixing certain bits unlocks new side quests", and "maybe fixing a certain thing in each village, that's another reward".
+
+## Getting there
+
+- **The railcar.** One carriage, under a sheet in Arthur's yard. It comes out the morning after the ticket machine gear is in. The big train still comes once a day, as it does now.
+- An hour each way, from eight until six, whenever you are ready. The last one home waits for you, whatever the time. You can never be stranded.
+- **Planning is the game here.** Each village has one workbench, which takes the travelling printer: small jobs only, an hour at most. Everything else is measured on one trip, printed at home overnight, several on one plate, and brought back on the next. How much you can carry counts.
+- Each village opens on its own. None needs another, and the ending needs none of them.
+
+## How each one goes
+
+1. **Six jobs** anybody will tell you about.
+2. When four are done, people start to trust you, and **its side quest** opens: three jobs, one after the other, that turn out to be about the same thing.
+3. That opens **the big one**: two jobs that put right what is wrong with the whole village.
+4. All 11 done: a scene with everybody in it, a design, and **a reward that changes how you play at home**.
+
+Two trips open the side quest. Four or five finish a village.
+
+| Village | From | The trouble | Teaches more of | Reward |
+| --- | --- | --- | --- | --- |
+| Much Rattling | day 22 | It is under a viaduct. Everything shakes loose | The fit | A second stall, on Wednesdays, in the lane |
+| Nether Creak | day 31 | A mill, a wood and a lot of old wheels | Things that move | **Mill power**: a wire over the hill, and one of your printers runs twice as fast |
+| Great Wobbling | day 43 | On stilts up a mountain, by cable car | Which way up | **Post by cable car**: order by five and it comes at seven the same evening |
+
+The first day also needs the ticket machine gear in. Each has three rooms (outdoors, and two to go into) and three people. All nine people are new, drawn from the same kit as the rest.
+
+## Much Rattling
+
+The lane, the tea room, the clock tower. **Hilda** runs the tea room and speaks up because of the trains. **Cyril** winds the clock and has never once heard it strike. **Bea** is nine and plays the drum, since nobody can tell.
+
+| | Job | Who | Plastic, and why | Uses | Minutes | Pays |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Cup rail caps | Hilda | PLA, dry and light | The fit: stays | 40 | 18 |
+| 2 | Teapot lid ring | Hilda | PETG, hot and wet | The fit: slides | 35 | 18 |
+| 3 | Window wedges | Cyril | TPU, soaks up the shaking | The fit: stays | 45 | 20 |
+| 4 | Drum foot | Bea | TPU, grips the floor | | 30 | 14 |
+| 5 | Lamp post collar | Cyril | ASA, out in all weathers | The fit: stays | 60 | 24 |
+| 6 | Shop sign hook | Hilda | ASA, out in all weathers | Which way up: pull length, props width | 50 | 22 |
+| Side 1 | Ear trumpet | Cyril | PLA, dry and light | First layer | 70 | 26 |
+| Side 2 | Bell rope guide | Cyril | Nylon, a rope runs through it | The fit: slides | 65 | 30 |
+| Side 3 | Drumstick tips | Bea | TPU, soft where it lands | The fit: stays | 30 | 18 |
+| Big 1 | Bell clapper collar | Cyril | Nylon, heavy and always rubbing | The fit: turns, first layer | 150, big | 60 |
+| Big 2 | Viaduct pads | Hilda | TPU, soaks up a whole train | Filling the plate | 120 | 50 |
+
+**The side quest: did it strike?** Cyril has wound the clock for forty years and never heard it, because a train goes over on the hour. Bea says she will drum on the step when it goes, so he will know.
+
+**The big one.** With the pads in, a train goes over and nothing rattles. A teacup sits still. Then the clock strikes, and Cyril hears it. The design is the rocking horse, from Bea.
+
+## Nether Creak
+
+The mill pond, the mill, the ferry house. **Perpetua** keeps the mill and is not on speaking terms with it. **Osk** works the ferry, eleven yards each way. **Jory** weaves, and finishes other people's sentences wrongly.
+
+| | Job | Who | Plastic, and why | Uses | Minutes | Pays |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Sluice handle | Perpetua | Nylon, gears in it | Things that move | 90 | 36 |
+| 2 | Ferry bell bracket | Osk | ASA, out in all weathers | Which way up: pull height, props length | 55 | 24 |
+| 3 | Bobbin ends | Jory | PLA, dry and light | Filling the plate | 60 | 22 |
+| 4 | Butter churn | Perpetua | Nylon, gears in it | Things that move | 85 | 36 |
+| 5 | Oar collar | Osk | PETG, in the water all day | The fit: turns | 50 | 24 |
+| 6 | Shutter dog | Jory | ASA, out in all weathers | No hole to measure: the other half | 45 | 22 |
+| Side 1 | Ferry winder | Osk | Nylon, gears in it | Things that move | 95 | 40 |
+| Side 2 | Loom | Jory | Nylon, gears in it | Things that move, no hole to measure: the smudged drawing | 100 | 42 |
+| Side 3 | Flag clips | Perpetua | PETG, hard pulling in the wind | | 40 | 20 |
+| Big 1 | Mill wheel paddles | Perpetua | PETG, water and knocks | Filling the plate | 130 | 50 |
+| Big 2 | The mill wheel | Perpetua | Nylon, gears and a heavy load | Things that move, the fit: turns | 170, big | 70 |
+
+**The side quest: the other bank.** Osk and Perpetua fell out over a gate in 1998 and Osk has not landed on her side since. The ferry winds, Jory weaves a flag, and it goes up on the mill where Osk can see it.
+
+**The big one.** The wheel turns, and every other thing in the village that ever turned joins in, one after another. The design is the counting frog, from Osk, who has been counting them.
+
+## Great Wobbling
+
+The platform, the café, the top station. **Morwenna** drives the cable car and hums when it sways. **Stan and Dot** run the café and are twins, and each says the other is the nervous one.
+
+| | Job | Who | Plastic, and why | Uses | Minutes | Pays |
+| --- | --- | --- | --- | --- | --- | --- |
+| 1 | Table feet | Dot | TPU, grips and squashes | Filling the plate | 60 | 28 |
+| 2 | Coat hooks | Stan | PETG, hard pulling | Which way up: pull length, props height | 55 | 28 |
+| 3 | Ski lift gate | Morwenna | Nylon, gears in it | Things that move | 90 | 40 |
+| 4 | Handrail joints | Dot | ASA, out in all weathers | Which way up: pull width, props height | 70 | 32 |
+| 5 | Snow shovel edge | Stan | PETG, knocks and wet | First layer | 80 | 30 |
+| 6 | Cocoa tap | Dot | Nylon, boiling heat | The fit: turns | 60 | 32 |
+| Side 1 | Telescope clamp | Stan | ASA, out in all weathers | Which way up: pull height, props width | 65 | 34 |
+| Side 2 | Cable car strap | Morwenna | TPU, bends and grips | Which way up: pull length, props width | 50 | 30 |
+| Side 3 | Picnic box latch | Dot | PETG, knocks and wet | No hole to measure: the photograph | 45 | 26 |
+| Big 1 | Stilt braces | Stan | Nylon, a heavy load | Which way up: pull height, props length, first layer | 180, big | 70 |
+| Big 2 | The cable car | Morwenna | Nylon, gears and a heavy load | Things that move, the fit: turns | 170, big | 80 |
+
+**The side quest: the view.** The twins have run a café on a mountain for thirty years and neither has been to the top, because of the other. The clamp, the strap and the latch get all three of them up there with sandwiches.
+
+**The big one.** The whole village stands still. From the top station you can see your own lighthouse, lit if you have lit it. The design is the fold-up boat, from Stan and Dot, who have never seen the sea closer than this.
+
+## In code
+
+- `villages.json`: `id`, `from`, `rooms`, `opensSideAt`, the three lists, `gives`. The jobs are ordinary parts, with `village` where the 60 have an area, so asking, measuring, printing, fitting, neat jobs and mistakes all work without new rules.
+- The pegboard's 60 stay 60. Each village has its own row of 11.
+- `core/src/rules/villages.ts` (what is open, what is next), `core/src/places/villages/<id>.ts`, `core/src/story/villages/<id>.ts`, `app/src/world/art/villages/<id>/`.
+- The railcar is a page like the tram's: three stops, and what you know about each.
+- People at home notice. One line each from Bex, Arthur and Pat for each village.
+
+About 700 lines of writing for the three. Build Much Rattling first and play it on a phone before drawing the other two.
+
+## Tests
+
+- No railcar the day the ticket machine gear goes in, and one the morning after.
+- However late it gets, there is a way home, and nodding off in a village wakes you up at home.
+- The side quest opens at four jobs and not three, and the big one after its third job.
+- Each reward comes once, with the eleventh.
+- The printer on mill power takes half the time, for a plate as well as a single print.
+- Ordered at 16:59 with the cable car running, it is on the step at seven that evening. At 17:00 it comes tomorrow evening.
+- The ending comes on the same day for somebody who never gets on the railcar.
+- Every clue points at one plastic (`check`, as for the 60).
+- The robot that looks into everything finishes all three.
+
+## Done when
+
+A playtester comes home from Much Rattling and plans what to print for going back.
