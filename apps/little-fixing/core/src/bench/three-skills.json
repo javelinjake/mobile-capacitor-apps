@@ -1,0 +1,25 @@
+{
+  "way": {
+    "propsTake": 133
+  },
+  "shape": {
+    "wrongStillFine": 2
+  },
+  "newBoards": {
+    "gearsToUse": {
+      "2": 35,
+      "3": 45,
+      "4": 20
+    },
+    "fewestPegs": 5,
+    "mostPegs": 6,
+    "fewestInTheTray": 4,
+    "mostInTheTray": 5
+  },
+  "newDrawings": {
+    "fewestParts": 3,
+    "mostParts": 5,
+    "shortest": 8,
+    "longest": 10
+  }
+}

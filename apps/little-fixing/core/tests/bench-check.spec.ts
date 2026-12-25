@@ -1,0 +1,132 @@
+import type { Board } from '../src/bench/boards'
+import type { Drawing } from '../src/bench/drawing'
+import type { Part, Village } from '../src/rules/types'
+import { describe, expect, it } from 'vitest'
+import { boards } from '../src/bench/boards'
+import { drawings } from '../src/bench/shapes'
+import { checkBoard, checkDrawing, checkPartAtTheBench, checkVillage, villageWords } from '../src/check'
+import { find } from '../src/rules/items'
+import { village } from '../src/rules/village'
+
+const roller = boards['belt-roller']!
+const coupling = drawings['model-train-coupling']!
+const board = (changes: Partial<Board>) => checkBoard({ ...roller, ...changes })
+const drawing = (changes: Partial<Drawing>) => checkDrawing({ ...coupling, ...changes })
+const part = (changes: Partial<Part>) => checkPartAtTheBench({ ...find(village, 'claw-finger'), ...changes })
+
+describe('a part that asks for a skill', () => {
+  it('is caught when nobody has written down what the skill needs', () => {
+    // 1. Set up: a claw finger that needs drawing, one that is drawn from nothing, and one with a way up it never asks for
+    const wrong: Partial<Part>[] = [{ skills: ['shape'], way: undefined }, { shape: 'a-claw' }, { gears: 'a-claw' }, { skills: ['fit'] }]
+
+    // 2. Do one thing: check each, and the real one
+    const found = wrong.map(part)
+
+    // 3. Check: one problem each, in words, and none with the real one
+    expect(found).toEqual([
+      ['Claw finger uses the skill “shape”, and nothing says what the answer is'],
+      ['Claw finger waits for a drawing called a-claw, which does not exist'],
+      ['Claw finger waits for a board called a-claw, which does not exist'],
+      ['Claw finger has an answer for “way”, and never asks for it'],
+    ])
+    expect(part({ skills: ['way'] })).toEqual([])
+  })
+
+  it('is caught when it has two neat ways up', () => {
+    // 1. Set up: one that is pulled along its length, and overhangs on its length too
+    const both = { way: { pull: 'length', props: 'length' } } as const
+
+    // 2. Do one thing: check it
+    const found = part(both)
+
+    // 3. Check: there would be two right answers, and it says so
+    expect(found).toEqual(['Claw finger does not have one way up that is neat, one that is fine and one that snaps'])
+  })
+})
+
+describe('a board of pegs', () => {
+  it('is caught when it has no answer, two, a shorter one, or none that goes backwards', () => {
+    // 1. Set up: a roller with nothing big enough in the tray, a dome wheel with a peg that one gear does it from, and a roller with no peg to go wrong on
+    const dome = boards['dome-wheel']!
+    const wrong: Board[] = [
+      { ...roller, tray: [1, 2] },
+      { ...dome, pegs: [...dome.pegs, { across: 6, down: 5 }] },
+      { ...roller, pegs: roller.answer.map(({ across, down }) => ({ across, down })) },
+    ]
+
+    // 2. Do one thing: check each
+    const found = wrong.map(checkBoard)
+
+    // 3. Check: each is caught, in words, and the real ones are not
+    expect(found).toEqual([
+      ['The board belt-roller has an answer that its own pegs and tray cannot make', 'The board belt-roller is not turned the right way by the answer it was given'],
+      ['The board dome-wheel has 2 right answers', 'The board dome-wheel has a shorter answer than the one it was given'],
+      ['The board belt-roller cannot be made to go backwards'],
+    ])
+    expect([roller, dome].flatMap(checkBoard)).toEqual([])
+  })
+
+  it('is caught when a peg is off the edge, or a gear is too big for the page', () => {
+    // 1. Set up: a peg ten across, and a gear four squares wide
+    const wrong = [{ pegs: [...roller.pegs, { across: 10, down: 1 }] }, { tray: [1, 2, 3, 3, 4] }]
+
+    // 2. Do one thing: check each
+    const found = wrong.map(board)
+
+    // 3. Check: the peg and the gear
+    expect(found).toEqual([['The board belt-roller has a peg off the edge'], ['The board belt-roller has a gear there is no room for']])
+  })
+})
+
+describe('a drawing', () => {
+  it('is caught when it cannot be worked out, or would come out in bits', () => {
+    // 1. Set up: numbers that do not match, two numbers gone, a loose square, a lopsided wheel, and a row too short
+    const { rows } = coupling
+    const smudge = (squares: (number | null)[]) => ({ clue: { kind: 'smudged', runs: 'across', whole: 9, parts: squares.map((size, index) => ({ name: `part ${index}`, squares: size })) } }) as Partial<Drawing>
+    const wheel = drawings['suitcase-wheel']!
+    const wrong = [
+      drawing(smudge([3, null, 2])),
+      drawing(smudge([2, null, null])),
+      drawing({ rows: rows.with(9, '.........#') }),
+      checkDrawing({ ...wheel, rows: wheel.rows.with(0, '..#####...') }),
+      drawing({ rows: rows.with(9, '...') }),
+    ]
+
+    // 2. Do one thing: look for the problem in each
+    const expected = [
+      'The drawing model-train-coupling cannot be worked out from its clue',
+      'The drawing model-train-coupling should have one number gone and no more',
+      'The drawing model-train-coupling would come out in bits',
+      'The drawing suitcase-wheel cannot be worked out from its clue',
+      'The drawing model-train-coupling is not ten rows of ten dots and hashes',
+    ]
+
+    // 3. Check: each is caught, and the real one is not
+    expect(wrong.map((problems, index) => problems.includes(expected[index]!))).toEqual(expected.map(() => true))
+    expect(drawing({})).toEqual([])
+  })
+})
+
+describe('the check of the whole village', () => {
+  it('reads the bench as well, on the pegboard and off it', () => {
+    // 1. Set up: a village where the claw finger has two neat ways up, and one more job, for the house, with no board of pegs
+    const airer: Part = { ...find(village, 'gate-handle'), id: 'clothes-airer', name: 'Clothes airer', set: 'house', gears: 'an-airer' }
+    const changed: Village = {
+      ...village,
+      parts: village.parts.map(one => one.id === 'claw-finger' ? { ...one, way: { pull: 'width', props: 'width' } } : one),
+      extras: [airer],
+    }
+
+    // 2. Do one thing: check it all, and take away what it says about the real one
+    const words = villageWords(village)
+    const known = checkVillage(village, words)
+    const news = checkVillage(changed, words).filter(problem => !known.includes(problem))
+
+    // 3. Check: those two, and nothing about the bench in the real village
+    expect(news).toEqual([
+      'Claw finger does not have one way up that is neat, one that is fine and one that snaps',
+      'Clothes airer waits for a board called an-airer, which does not exist',
+    ])
+    expect(known.filter(problem => /board|drawing|skill/.test(problem))).toEqual([])
+  })
+})

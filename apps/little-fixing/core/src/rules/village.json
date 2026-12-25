@@ -1199,6 +1199,7 @@
       "needs": [
         "coin-scoop"
       ],
+      "way": { "pull": "length", "props": "width" },
       "findAfter": []
     },
     {
@@ -1230,6 +1231,7 @@
       "needs": [
         "coin-scoop"
       ],
+      "way": { "pull": "height", "props": "length" },
       "findAfter": []
     },
     {
@@ -1340,6 +1342,7 @@
         "salt-shaker-lid",
         "big-wheel-gear"
       ],
+      "way": { "pull": "width", "props": "length" },
       "findAfter": []
     },
     {
@@ -1363,6 +1366,7 @@
       "needs": [
         "big-wheel-gear"
       ],
+      "way": { "pull": "length", "props": "height" },
       "findAfter": []
     },
     {
@@ -1385,7 +1389,8 @@
       "sells": 9,
       "needs": [
         "big-wheel-gear"
-      ]
+      ],
+      "way": { "pull": "length", "props": "width" }
     },
     {
       "id": "guards-whistle",
@@ -1408,6 +1413,7 @@
       "needs": [
         "station-clock-hand"
       ],
+      "shape": "guards-whistle",
       "findAfter": []
     },
     {
@@ -1435,6 +1441,7 @@
       "needs": [
         "station-clock-hand"
       ],
+      "way": { "pull": "height", "props": "width" },
       "findAfter": []
     },
     {
@@ -1466,7 +1473,8 @@
       "needs": [
         "reel-handle",
         "signal-lever-cap"
-      ]
+      ],
+      "shape": "ticket-machine-gear"
     },
     {
       "id": "bench-end-caps",
@@ -1516,6 +1524,7 @@
       "needs": [
         "ticket-machine-gear"
       ],
+      "shape": "suitcase-wheel",
       "findAfter": [
         "ticket-machine-gear"
       ]
@@ -1545,6 +1554,7 @@
       "needs": [
         "signal-lever-cap"
       ],
+      "shape": "model-train-coupling",
       "findAfter": []
     },
     {
@@ -1577,6 +1587,7 @@
         "big-wheel-gear",
         "ticket-machine-gear"
       ],
+      "way": { "pull": "length", "props": "height" },
       "opens": "works",
       "place": "shop"
     },
@@ -1601,7 +1612,8 @@
       "sells": 10,
       "needs": [
         "works-door-crank"
-      ]
+      ],
+      "shape": "pattern-drawer-pulls"
     },
     {
       "id": "skylight-catch",
@@ -1683,6 +1695,7 @@
       "needs": [
         "works-door-crank"
       ],
+      "gears": "belt-roller",
       "findAfter": []
     },
     {
@@ -1740,7 +1753,8 @@
       "sells": 32,
       "needs": [
         "telescope-focus-knob"
-      ]
+      ],
+      "gears": "dome-wheel"
     },
     {
       "id": "star-map-pins",

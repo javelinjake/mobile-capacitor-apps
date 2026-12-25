@@ -3,6 +3,16 @@
  * Date.now(). `rules` is what can happen; `places` is where; `story` is what everybody says; `play` is what a press of A
  * does with all three.
  */
+export * from './bench/aloud'
+export * from './bench/board-maker'
+export * from './bench/boards'
+export * from './bench/drawing'
+export * from './bench/drawing-maker'
+export * from './bench/gears'
+export * from './bench/lens-pieces'
+export * from './bench/shape'
+export * from './bench/shapes'
+export * from './bench/way'
 export * from './clock'
 export * from './money'
 export * from './places/describe'
@@ -42,4 +52,5 @@ export * from './rules/village'
 export * from './rules/walk'
 export * from './rules/weather'
 export * from './story'
+export { goesBackwards, propsOff, teachesMore, wentWrongMore } from './story/bench-more'
 export { hasGotRound, isMusicOut, isNightOfTheLight, wrenIsAsleep } from './story/when'

@@ -3,6 +3,7 @@ import type { Line } from '../story'
 import { rooms } from '../places/rooms'
 import { newSave } from '../rules/save'
 import { aThing, chats, customers, fill, idle, orderNotes, partWords, scenes, told } from '../story'
+import { goesBackwards, propsOff, teachesMore, wentWrongMore } from '../story/bench-more'
 
 /** One thing somebody says, and where it was written. */
 export interface Said {
@@ -55,6 +56,10 @@ export function villageWords(village: Village): Words {
       ...orderNotes.flatMap(({ from, note }) => each(from, note ? [from, note] : [from])),
       ...[first, changes, placeBought, gearBought].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
       ...Object.entries(rest).flatMap(([id, says]) => isLines(says) ? lines(id, says) : []),
+      ...Object.entries(teachesMore).flatMap(([id, says]) => lines(id, says)),
+      ...Object.entries(wentWrongMore).flatMap(([id, says]) => lines(id, Object.values(says))),
+      ...Object.entries(goesBackwards).flatMap(([id, line]) => lines(id, [line])),
+      ...lines('props', propsOff),
       ...onTheMaps(village),
     ],
   }
