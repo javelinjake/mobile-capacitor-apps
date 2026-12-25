@@ -54,6 +54,17 @@ describe('the pegboard', () => {
     expect(screen.getByText('Price').nextSibling!.textContent).toBe(`£${village.parts.find(({ id }) => id === 'tram-lever')!.sells}`)
   })
 
+  it('counts the ones in a finish with the plain ones in the box', () => {
+    // 1. Set up: two plain radio knobs in the box for the stall, one in silk, and four handles in glow
+    const stock = { 'radio-knob': 2, 'radio-knob in silk': 1, 'gate-handle in glow': 4 }
+
+    // 2. Do one thing: look at the knob
+    openPegboard({ day: 4, fitted: { 'radio-knob': made(2) }, stock })
+
+    // 3. Check: three of them
+    expect(screen.getByText('In stock').nextSibling!.textContent).toBe('3')
+  })
+
   it('says so when you choose a hook with nothing on it', () => {
     // 1. Set up: a board with two things on it
     openPegboard({ day: 4, fitted: GATE_AND_TRAM })

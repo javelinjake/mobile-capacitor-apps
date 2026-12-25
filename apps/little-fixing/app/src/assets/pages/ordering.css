@@ -4,6 +4,17 @@
   .lf-shelf.lf-how-many {
     grid-template-columns: auto minmax(0, 1fr) 7.75rem;
   }
+  /* On the narrowest phones the spool is drawn smaller, so that what you have and what it costs keep a line each. */
+  @container page (max-width: 320px) {
+    .lf-shelf.lf-how-many {
+      grid-template-columns: auto minmax(0, 1fr) 7.25rem;
+      column-gap: 0.5rem;
+    }
+    .lf-how-many > img {
+      width: 28px;
+      height: 28px;
+    }
+  }
 
   .lf-parcel {
     display: grid;

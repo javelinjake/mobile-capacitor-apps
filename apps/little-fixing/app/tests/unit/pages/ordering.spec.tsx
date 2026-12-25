@@ -43,14 +43,14 @@ describe('a slip for the van', () => {
   it('says when it will come before you press anything', () => {
     // 1. Set up: a minute to five
     openSlip({ minute: 16 * 60 + 59 })
-    screen.getByText('Order by five, and it’s on your step at seven tomorrow.')
+    screen.getByText('Order by five and it’s here tomorrow.')
     cleanup()
 
     // 2. Do one thing: the same page a minute later
     openSlip({ minute: 17 * 60 })
 
     // 3. Check: the morning after next is a Thursday, and it says so by name
-    screen.getByText('The van’s gone for today. Order now, and it’s on your step at seven on Thursday.')
+    screen.getByText('The van’s gone for today. Order now and it’s here on Thursday.')
   })
 
   it('adds up the spools, the van and what you save', () => {
@@ -65,6 +65,22 @@ describe('a slip for the van', () => {
     // 3. Check: £12, £12 and £14, and £44 at Pat’s would be £2 more than all of it
     expect(blank).toBe('Spools go in threes, any mix. The van’s £4, however many.')
     expect(bill()).toBe('3 spools, £38, and £4 for the van. That’s £2 less than over a counter.')
+  })
+
+  it('never says a finish saves you anything, because no counter sells one', () => {
+    // 1. Set up: a blank slip
+    openSlip()
+
+    // 2. Do one thing: ask for two silk and a PLA, and then for a third silk and no PLA
+    more('Silk', 2)
+    more('PLA')
+    const mixed = bill()
+    press('One fewer PLA')
+    more('Silk')
+
+    // 3. Check: only the PLA has a saving, and then nothing does
+    expect(mixed).toBe('3 spools, £60, and £4 for the van. The plain one’s £2 less than over a counter.')
+    expect(bill()).toBe('3 spools, £72, and £4 for the van. No counter sells these.')
   })
 
   it('only goes in threes, and says how many more it needs', () => {
@@ -83,7 +99,7 @@ describe('a slip for the van', () => {
       ['Pick three Any mix', true],
       ['Two more make three', true],
       ['One more makes three', true],
-      ['Order, £45 On your step tomorrow', false],
+      ['Order, £45 Comes tomorrow', false],
     ])
   })
 

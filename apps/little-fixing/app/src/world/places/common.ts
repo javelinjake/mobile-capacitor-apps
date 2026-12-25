@@ -1,8 +1,9 @@
 import type { BenchId, Print, Printer, Save } from '@ld/little-fixing-core'
 import type { PrinterLook } from '../art/printer'
 import type { Moment, Sprite } from './types'
-import { copyKey, onTheBed, ownPrinters } from '@ld/little-fixing-core'
+import { copyKey, finishesLeft, onTheBed, ownPrinters, village } from '@ld/little-fixing-core'
 import { paintCat } from '../art/bits'
+import { paintFinishes, paintGlowing } from '../art/home/filament'
 import { paintNozzle, paintPrinter, PRINT_STAGES } from '../art/printer'
 import { paintBench, paintShelf } from '../art/workshop'
 import { takeTurns } from './types'
@@ -83,6 +84,18 @@ export function shelfSprite(x: number, feet: number, isHere: (save: Save) => boo
     looks: name => paintShelf(name.split('/').filter(Boolean)),
     now: ({ save }) => isHere(save) ? save.shelf.filter(({ bench, printer }) => !bench && !printer).slice(0, 4).map(pictureOf).join('/') : null,
   }
+}
+
+/** How tall the shelf is, so its top is where the finishes stand. */
+const SHELF_TALL = 36
+
+/** The spools in a finish, along the top of that shelf while there is anything left on them. The one that glows is a light at night. */
+export function finishSprites(x: number, feet: number, isHere: (save: Save) => boolean): Sprite[] {
+  const row = ({ save }: Moment) => isHere(save) ? finishesLeft(village, save).map(({ id }) => id).join('/') || null : null
+  return [
+    { name: 'finishes', x, feet: feet + 0.1, looks: paintFinishes, now: row, at: () => ({ x: 0, y: -SHELF_TALL }) },
+    { name: 'finishes-glow', isLit: true, x: x - 6, feet: feet + 0.1, looks: paintGlowing, now: moment => row(moment)?.includes('glow') ? row(moment) : null, at: () => ({ x: 0, y: 6 - SHELF_TALL }) },
+  ]
 }
 
 /** A workbench with somewhere to plug the travelling printer in. It stands there once you have one. 40 wide. */

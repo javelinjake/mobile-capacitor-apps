@@ -24,7 +24,7 @@ export function ParcelPanel({ page: { parcel }, shown: { save }, style, play }: 
       <ul className={`lf-parcel ${isCalm ? '' : 'lf-sliding'}`}>
         {spoolsIn(village, parcel).map(({ icon, name, prints }, index) => (
           <li key={index} style={{ '--lf-turn': index } as CSSProperties}>
-            <Icon id={icon} times={4} />
+            <Icon id={icon} />
             <span>{name}</span>
             <span className="text-sm">{`${prints} prints`}</span>
           </li>

@@ -5,7 +5,7 @@ import { paintPegs, PEGBOARD } from '../art/home/pegboard'
 import { paintBenchSpool, paintCoverUp, paintLittleFixings, paintNightCrate, paintNightLampLit, paintPackingTable, paintPrinterBoxes, paintShop, paintShopCounter, paintShopLamp, paintShopLit, paintTin, SHOP_BENCHES, SHOP_LAMP, SHOP_PEGS, SHOP_PICTURE } from '../art/insides/shop'
 import { paintChair } from '../art/kit/furniture'
 import { paintHousePlant } from '../art/kit/small-things'
-import { catSprite, printerSprites, shelfSprite } from './common'
+import { catSprite, finishSprites, printerSprites, shelfSprite } from './common'
 import { still, whileIt } from './harbour-helpers'
 
 /** Your shop. It fills up as the printers come, and it is still a shop when they have gone to the works. */
@@ -58,6 +58,7 @@ export const shop: Place = {
     ...printers,
     ...fixings,
     shelfSprite(176, 20, isYourWorkshop),
+    ...finishSprites(176, 20, isYourWorkshop),
     still('counter', 176, 80, paintShopCounter),
     { name: 'packing-table', x: 175, feet: 132, looks: { bare: () => paintPackingTable(false), busy: () => paintPackingTable(true) }, now: ({ save }) => isMartaIn(save) ? 'busy' : 'bare' },
     still('chair', 65, 159, () => paintChair({ facing: 'down', seat: 'teal' })),

@@ -2,7 +2,7 @@ import type { RoomId, Save } from '@ld/little-fixing-core'
 import type { Place } from './types'
 import { paintWorks } from '../art/works/ground'
 import { SHELF, WORKS_PICTURE } from '../art/works/shape'
-import { catSprite, shelfSprite } from './common'
+import { catSprite, finishSprites, shelfSprite } from './common'
 import { baySprites } from './works-bays'
 import { daylight, worksGlows, worksLight } from './works-light'
 import { roomSprites } from './works-rooms'
@@ -23,6 +23,7 @@ const unitFour: Place = {
     ...roomSprites,
     ...baySprites,
     shelfSprite(SHELF.x, SHELF.feet, isYourWorkshop),
+    ...finishSprites(SHELF.x, SHELF.feet, isYourWorkshop),
     catSprite(525, 334),
   ],
   glows: worksGlows,

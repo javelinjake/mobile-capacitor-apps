@@ -37,7 +37,7 @@ export function OrderingPanel({ shown: { save }, style, play }: PageProps<'order
         {alreadyOrdered(village, save).map((line, index) => <p key={index} className="mt-1.5 text-sm text-primary">{line}</p>)}
       </div>
       <section>
-        <h2 className="text-xl text-primary">Plastic</h2>
+        <h2 className="sr-only">Plastic</h2>
         <ul>
           {plasticsByVan(village, save).map(({ id }) => (
             <HowMany

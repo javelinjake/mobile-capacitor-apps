@@ -40,8 +40,8 @@ export function contents(village: Village, delivery: Delivery): string {
 export function whenItComes(village: Village, save: Save): string {
   const day = comesOn(village, save)
   return day === save.day + 1
-    ? 'Order by five, and it’s on your step at seven tomorrow.'
-    : `The van’s gone for today. Order now, and it’s on your step at seven on ${dayName(day)}.`
+    ? 'Order by five and it’s here tomorrow.'
+    : `The van’s gone for today. Order now and it’s here on ${dayName(day)}.`
 }
 
 /** What has come and what is still to, so that nobody orders it twice. */
@@ -52,14 +52,18 @@ export function alreadyOrdered(village: Village, save: Save): string[] {
   ]
 }
 
-/** What it leaves you better off by, or not. */
+/** What it leaves you better off by. Nothing until there are enough to order, and a finish has no other price to be less than. */
 function savingWords(village: Village, slip: Slip): string {
-  const { saves } = billFor(village, slip)
-  if (Object.values(slip.spools).every(count => !count))
-    return 'No counter sells these.'
-  if (saves === 0)
-    return 'The same as over a counter.'
-  return saves > 0 ? `That’s ${pounds(saves)} less than over a counter.` : `That’s ${pounds(-saves)} more than over a counter.`
+  const { saves, van } = billFor(village, slip)
+  const isEnough = spoolsOn(slip) % village.rules.deliveries.spoolsGoIn === 0
+  const plain = Object.values(slip.spools).reduce((sum, some) => sum + some, 0)
+  if (!isEnough)
+    return ''
+  if (plain === 0)
+    return ' No counter sells these.'
+  if (plain < spoolsOn(slip))
+    return ` The plain ${plain === 1 ? 'one’s' : 'ones are'} ${pounds(saves + van)} less than over a counter.`
+  return saves > 0 ? ` That’s ${pounds(saves)} less than over a counter.` : ''
 }
 
 /** The bill, over the buttons. Nothing asked for yet, it says how the van works. */
@@ -70,7 +74,7 @@ export function billWords(village: Village, slip: Slip): string {
     return `Spools go in ${spoolsGoIn === 3 ? 'threes' : `lots of ${spoolsGoIn}`}, any mix. The van’s ${pounds(vanCosts)}, however many.`
   const bill = billFor(village, slip)
   const full = count === mostSpools ? ' That’s all it has room for.' : ''
-  return `${spools(count)}, ${pounds(bill.spools)}, and ${pounds(bill.van)} for the van. ${savingWords(village, slip)}${full}`
+  return `${spools(count)}, ${pounds(bill.spools)}, and ${pounds(bill.van)} for the van.${savingWords(village, slip)}${full}`
 }
 
 const NUMBERS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
@@ -83,7 +87,7 @@ export function orderButton(village: Village, save: Save, slip: Slip): { words: 
   const count = spoolsOn(slip)
   const { altogether } = billFor(village, slip)
   switch (reason) {
-    case null: return { words: `Order, ${pounds(altogether)}`, under: `On your step ${whichMorning(save.day, comesOn(village, save))}`, isReady: true }
+    case null: return { words: `Order, ${pounds(altogether)}`, under: `Comes ${whichMorning(save.day, comesOn(village, save))}`, isReady: true }
     case 'not-in-threes': {
       const more = spoolsGoIn - count % spoolsGoIn
       return { words: `${more === 1 ? 'One' : 'Two'} more`, under: `${more === 1 ? 'makes' : 'make'} ${inWords(count + more)}`, isReady: false }

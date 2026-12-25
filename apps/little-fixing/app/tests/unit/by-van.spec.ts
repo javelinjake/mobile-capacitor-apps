@@ -1,0 +1,92 @@
+import type { Save } from '@ld/little-fixing-core'
+import type { Kept } from '@/game/kept'
+import { PATS_VAN, rooms, village } from '@ld/little-fixing-core'
+import { beforeEach, describe, expect, it } from 'vitest'
+import { createSession } from '@/game/session'
+import { newGame } from '@/game/store'
+import { places } from '@/world/places'
+import { standInCanvas } from './canvas'
+import { gameFrom } from './play'
+import { playToTheEnd } from './robot'
+
+const GARDEN: Kept['here'] = { room: 'garden', at: { x: 13, y: 8 }, facing: 'down' }
+const PARCEL = rooms.garden.things.find(({ id }) => id === 'parcel')!.at[0]!
+
+describe('a parcel on your step', () => {
+  beforeEach(() => standInCanvas())
+
+  it('is drawn once it has come, for as long as it is there, and a second goes on top', () => {
+    // 1. Set up: nothing ordered, one for tomorrow, one this morning, one a week ago, and two
+    const { save } = newGame(1)
+    const parcel = (id: string, day: number) => ({ id, day, spools: { PLA: 3 as const } })
+    const saves = [[], [parcel('van-1', 9)], [parcel('van-1', 8)], [parcel('van-1', 1)], [parcel('van-1', 7), parcel('van-2', 8)]].map(deliveries => ({ ...save, day: 8, deliveries }))
+    const sprite = places.garden.sprites.find(({ name }) => name === 'parcel')!
+
+    // 2. Do one thing: look at the step each time
+    const looks = saves.map(now => sprite.now!({ save: now, now: 0, isCalm: false, lamps: 0, you: { x: 0, y: 0 } }))
+
+    // 3. Check: not there, not there, one, still one, and two
+    expect(looks).toEqual([null, null, '1', '1', '2'])
+  })
+
+  it('is walked over to and opened with one tap, and then it is gone and everything is on the rack', () => {
+    // 1. Set up: at the front door, with a parcel along from it
+    const { session, pass } = gameFrom({ day: 3, seen: [PATS_VAN], deliveries: [{ id: 'van-1', day: 3, spools: { PLA: 1, TPU: 2 } }] }, GARDEN)
+    const before = session.getShown().save.spools
+
+    // 2. Do one thing: tap it
+    session.tap(PARCEL)
+    pass(4)
+
+    // 3. Check: its page is open, nine prints more of PLA and eighteen of TPU, and nothing on the step
+    const { page, save } = session.getShown()
+    expect(page).toMatchObject({ kind: 'parcel', parcel: { spools: { PLA: 1, TPU: 2 } } })
+    expect([save.spools.PLA - before.PLA, save.spools.TPU - before.TPU, save.deliveries]).toEqual([9, 18, []])
+  })
+})
+
+describe('the finishes on your shelf', () => {
+  beforeEach(() => standInCanvas())
+  const { save } = newGame(1)
+  const rack = { silk: 3, wood: 0, glow: 1, beach: 0 }
+  const lookOf = (room: keyof typeof places, name: string, now: Save) => places[room].sprites.find(sprite => sprite.name === name)!.now!({ save: now, now: 0, isCalm: false, lamps: 1, you: { x: 0, y: 0 } })
+
+  it('stand wherever your printers are now, and only the ones with something left on them', () => {
+    // 1. Set up: some silk and some glow, with your printers in each of the four places in turn
+    const homes = [['box-room', 'bedroom'], ['garage', 'garage'], ['shop', 'shop'], ['works-1', 'works']] as const
+
+    // 2. Do one thing: look at all four shelves each time
+    const seen = homes.map(([place]) => homes.map(([, room]) => lookOf(room, 'finishes', { ...save, place, finishes: rack })))
+
+    // 3. Check: on the one shelf, and no wood or beach
+    expect(seen).toEqual(homes.map(([place]) => homes.map(([other]) => other === place ? 'silk/glow' : null)))
+  })
+
+  it('light up at night when one of them is glow, and not when it has gone', () => {
+    // 1. Set up: silk and glow, and then silk alone
+    const saves = [rack, { ...rack, glow: 0 }].map(finishes => ({ ...save, finishes }))
+
+    // 2. Do one thing: look for the light
+    const lights = saves.map(now => lookOf('bedroom', 'finishes-glow', now))
+
+    // 3. Check: only the first
+    expect(lights).toEqual(['silk/glow', null])
+  })
+})
+
+describe('the whole game, by van', () => {
+  it('can be finished by somebody who sends for their filament and waits for the morning', { timeout: 120_000 }, () => {
+    // 1. Set up: the first morning, and somebody who would sooner fill in a slip than walk to a counter
+    const session = createSession(newGame(6), { village, roll: () => 0.5, onFit: () => {} })
+
+    // 2. Do one thing: play, until the morning after the light comes back
+    const { save, mended, leastCash, parcels, lately } = playToTheEnd(session, { ordersByVan: true })
+
+    // 3. Check: all 60, never in debt, a good few parcels, and all of them opened
+    expect(mended, lately).toBe(60)
+    expect(leastCash).toBeGreaterThanOrEqual(0)
+    expect(parcels).toBeGreaterThanOrEqual(5)
+    expect(save.deliveries.length).toBeLessThanOrEqual(1)
+    expect(save.day).toBeLessThan(45)
+  })
+})

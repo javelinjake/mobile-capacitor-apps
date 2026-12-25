@@ -3,7 +3,7 @@ import { PLUM } from '../paint'
 import { INK } from './ink'
 
 /** A thing printed in a finish is every shade of that one spool: the brightest places first, then down to the darkest. */
-const TONES: Record<FinishId, readonly [string, string, string, string]> = {
+export const FINISH_TONES: Record<FinishId, readonly [string, string, string, string]> = {
   silk: ['#FFF0FA', '#F0B4DC', '#CC7FC4', '#8E4F9C'],
   wood: ['#F0C48C', '#CF9558', '#A2683A', '#6E4530'],
   glow: ['#FBFFE0', '#DDF7A0', '#A9DE74', '#5FA04E'],
@@ -23,6 +23,6 @@ export function inkIn(finish?: FinishId): Record<string, string> {
     return INK
   return Object.fromEntries(Object.entries(INK).map(([letter, colour]) => {
     const tone = LEAST.findIndex(least => lightness(colour) >= least)
-    return [letter, colour === PLUM ? PLUM : TONES[finish].at(tone)!]
+    return [letter, colour === PLUM ? PLUM : FINISH_TONES[finish].at(tone)!]
   }))
 }

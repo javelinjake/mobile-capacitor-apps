@@ -1,7 +1,7 @@
-import type { GearId, PlaceId, PlasticId, RoomId, Save, Tile, Who } from '@ld/little-fixing-core'
+import type { GearId, PlaceId, PlasticId, RoomId, Save, Slip, Tile, Who } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
 import type { Session } from '@/game/session'
-import { canFind, doorTowards, find, gearBought, guide, isForJob, measured, orderStage, ownPrinters, placeBought, printCopy, printJob, ROOM_OF, rooms, salePlastic, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { canFind, canOrder, doorTowards, find, gearBought, guide, isForJob, measured, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, ROOM_OF, rooms, salePlastic, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
 
 const FRAME = 1 / 20
 /** The last thing the story does, the morning after the light comes back. */
@@ -20,9 +20,10 @@ const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: str
 /**
  * Plays the whole game through the same few things a person has: tapping, A, and what is on a page. It knows no more
  * than `guide` would tell it, and buys what the pages say is missing. One that `looksIntoThings` goes up to anything broken
- * it can get to first, without waiting for anybody to ask.
+ * it can get to first, without waiting for anybody to ask. One that `ordersByVan` sends for its filament and waits for the
+ * morning, and only goes to a counter for what it cannot pay the van for.
  */
-export function createRobot(session: Session, { looksIntoThings = false } = {}) {
+export function createRobot(session: Session, { looksIntoThings = false, ordersByVan = false } = {}) {
   const shown = () => session.getShown()
   const save = (): Save => shown().save
   /** What a page said was missing. */
@@ -65,6 +66,7 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
       case 'ticket': return session.act(ticketBought)
       case 'place': return session.act(before => placeBought(village, before, page.place))
       case 'counter': return shop()
+      case 'ordering': return session.act(before => orderPlaced(village, before, slipFor(before)))
       case 'bedtime': return session.goToBed()
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
       default: return session.closePage()
@@ -117,6 +119,33 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
   function talkOver() {
     while (shown().line)
       session.pressA()
+  }
+
+  /** What is wanted, and not coming already or sitting on the step. */
+  const toSendFor = (now: Save): PlasticId[] => ordersByVan && canOrder(now)
+    ? plasticsByVan(village, now).map(({ id }) => id).filter(id => list.includes(id) && !now.deliveries.some(({ spools }) => spools[id]))
+    : []
+  /** Threes, going round what is wanted until there are enough. */
+  function slipFor(now: Save): Slip {
+    const wanted = toSendFor(now)
+    const count = Math.ceil(wanted.length / 3) * 3
+    const spools: Slip['spools'] = {}
+    for (let spool = 0; spool < count; spool++) {
+      const id = wanted[spool % wanted.length]!
+      spools[id] = (spools[id] ?? 0) + 1
+    }
+    return { spools, finishes: {} }
+  }
+  /** Fills in a slip, from wherever it is standing. False when there is nothing to send for, or no money to send with it. */
+  function sendForIt(): boolean {
+    const now = save()
+    if (toSendFor(now).length === 0 || whyNotOrder(village, now, slipFor(now)))
+      return false
+    session.open({ kind: 'ordering' })
+    deal()
+    if (save().deliveries.length === now.deliveries.length)
+      throw new Error('Filled in a slip, and nothing is on its way')
+    return true
   }
 
   const around = () => session.actors.map(({ who, at }) => `${who} on ${at.x},${at.y}`).join(', ')
@@ -240,7 +269,12 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
       if (orderStage(now, id) === 'not-started' && ownPrinters(now).some(printer => whyNotSale(village, now, printer.id, item) === 'no-plastic'))
         list = [...new Set([...list, salePlastic(village, now, item)])]
     }
-    const { to, words } = guide(village, now, null, shown().room)
+    if (sendForIt())
+      diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room}: sends for ${list.join()}`)
+    // What is on its way is nothing to buy.
+    if (ordersByVan)
+      list = list.filter(item => !save().deliveries.some(({ spools }) => spools[item as PlasticId]))
+    const { to, words } = guide(village, save(), null, shown().room)
     if (words.includes('backpack'))
       list = ['backpack', ...list]
     const isAtThePrinter = to && 'thing' in to && rooms[to.room].things.find(({ id }) => id === to.thing)!.use.kind === 'printer'
@@ -277,12 +311,13 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
 }
 
 /** Plays until the morning after the light comes back, and says how it went. If the robot gets stuck, so does this, with the last few things it did. */
-export function playToTheEnd(session: Session, options: { looksIntoThings?: boolean } = {}) {
+export function playToTheEnd(session: Session, options: { looksIntoThings?: boolean, ordersByVan?: boolean } = {}) {
   const robot = createRobot(session, options)
   const { save, diary, visited, wanting } = robot
   const mended = () => village.parts.filter(({ id, pieces = 1 }) => (save().fitted[id]?.pieces ?? 0) >= pieces).length
   let leastCash = Number.POSITIVE_INFINITY
   let mostJobs = 0
+  const parcels = new Set<string>()
   for (let turn = 0; turn < 6000 && !save().seen.includes(THE_END) && save().day < 60; turn++) {
     try {
       robot.doSomething()
@@ -292,6 +327,7 @@ export function playToTheEnd(session: Session, options: { looksIntoThings?: bool
     }
     leastCash = Math.min(leastCash, save().cash)
     mostJobs = Math.max(mostJobs, save().asked.length)
+    save().deliveries.forEach(({ id, day }) => parcels.add(`${id} ${day}`))
   }
-  return { save: save(), mended: mended(), leastCash, mostJobs, visited, lately: `${diary.slice(-12).join('\n')}\nbuying ${wanting().join()}\n` }
+  return { save: save(), mended: mended(), leastCash, mostJobs, visited, parcels: parcels.size, lately: `${diary.slice(-12).join('\n')}\nbuying ${wanting().join()}\n` }
 }

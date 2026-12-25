@@ -1,5 +1,6 @@
+import type { FinishId } from '@ld/little-fixing-core'
 import type { Brush } from '../paint'
-import { icon } from '../icons'
+import { FINISH_TONES } from '../icons/finished'
 import { oval } from '../kit/shapes'
 import { box, CREAM, outlined, picture, PLUM, shade } from '../paint'
 
@@ -34,14 +35,38 @@ export function paintDelivery(count: number) {
   })
 }
 
-/** How far apart they stand on the rail. */
-const APART = 12
-/** The spools in a finish, standing on a rail of their own, 14 for each. `finishes` are their ids, and nothing has one that is used up. */
-export function paintFinishRack(finishes: string[]) {
-  const wide = APART * finishes.length + 4
-  return picture(wide, 17, (brush) => {
-    outlined(brush, '#A2683A', 0, 12, wide, 4)
-    box(brush, '#D6995E', 1, 13, wide - 2, 1)
-    finishes.forEach((finish, index) => brush.drawImage(icon(`spool-${finish}`), 1 + index * APART, 0))
+/** How far apart they stand, and how wide a full row is: the same as the shelf they are on top of. */
+const APART = 8
+const ROW = { wide: 32, tall: 10 }
+/** Round the row, for the light to spill into. */
+const SPILL = 6
+
+function smallSpool(brush: Brush, finish: FinishId, x: number, y: number) {
+  const [bright, light, main, dark] = FINISH_TONES[finish]
+  outlined(brush, dark, x, y, APART, ROW.tall)
+  box(brush, main, x + 1, y + 1, 6, 8)
+  box(brush, light, x + 2, y + 1, 4, 8)
+  // A shine, a grain, nothing at all, and a few bits of shell.
+  if (finish === 'silk')
+    box(brush, bright, x + 2, y + 1, 1, 8)
+  if (finish === 'wood')
+    [2, 5, 7].forEach(row => box(brush, main, x + 2, y + row, 4, 1))
+  if (finish === 'beach')
+    [[2, 2], [5, 4], [3, 7]].forEach(([across, down]) => box(brush, main, x + across!, y + down!, 1, 1))
+  box(brush, PLUM, x + 3, y + 4, 2, 3)
+}
+
+const readRow = (row: string) => row.split('/') as FinishId[]
+
+/** The spools in a finish, in a row along the top of the shelf by your printers. `row` is their ids with a stroke between. 32 by 10. */
+export const paintFinishes = (row: string) => picture(ROW.wide, ROW.tall, brush => readRow(row).forEach((finish, index) => smallSpool(brush, finish, index * APART, 0)))
+
+/** The one that glows, and the light it gives. 6 bigger all round than the row. */
+export function paintGlowing(row: string) {
+  return picture(ROW.wide + SPILL * 2, ROW.tall + SPILL * 2, (brush) => {
+    const x = SPILL + readRow(row).indexOf('glow') * APART
+    for (const [out, strength] of [[6, 0.14], [4, 0.18], [2, 0.26]] as const)
+      oval(brush, `rgba(201, 245, 140, ${strength})`, x - out, SPILL - out, APART + out * 2, ROW.tall + out * 2)
+    smallSpool(brush, 'glow', x, SPILL)
   })
 }
