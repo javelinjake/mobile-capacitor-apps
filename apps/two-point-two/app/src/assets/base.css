@@ -1,0 +1,170 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/ui/display.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled, never loaded from a CDN. Both SIL Open Font License. */
+@import "@fontsource/chakra-petch/latin-700.css";
+@import "@fontsource-variable/ibm-plex-sans/wght.css";
+@import "./buttons.css";
+@import "./motion.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/pwa/src";
+
+/* A small phone, such as an iPhone SE, where things are drawn a little tighter so the main button stays on screen. */
+@custom-variant short (@media (max-height: 45rem));
+/* The smallest there is, such as the first iPhone SE. */
+@custom-variant tiny (@media (max-height: 38rem));
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+ * Pit lane: white cards on pale concrete, and tar for every word. Hot pink is the main button and a pad being held.
+ * Purple is only ever a best time. Nut lime is only ever a nut that is tight.
+ *
+ * Contrast: tar on white, pit, pink and lime, white on tar and on purple, and purple on white and pit all pass 4.5:1.
+ * Nothing is ever written in pink or lime.
+ */
+@plugin "daisyui/theme" {
+  name: "pit-lane";
+  default: true;
+  prefersdark: true;
+  color-scheme: light;
+  --color-base-100: #FFFFFF;
+  --color-base-200: #F2F3F5;
+  --color-base-300: #D9DCE1;
+  --color-base-content: #101114;
+  --color-primary: #FF2E63;
+  --color-primary-content: #101114;
+  --color-secondary: #FFFFFF;
+  --color-secondary-content: #101114;
+  --color-accent: #7A2BF0;
+  --color-accent-content: #FFFFFF;
+  --color-neutral: #101114;
+  --color-neutral-content: #FFFFFF;
+  --color-info: #D9DCE1;
+  --color-info-content: #101114;
+  --color-success: #C6F000;
+  --color-success-content: #101114;
+  --color-warning: #FFD166;
+  --color-warning-content: #101114;
+  --color-error: #B3143C;
+  --color-error-content: #FFFFFF;
+  --radius-selector: 1rem;
+  --radius-field: 0.5rem;
+  --radius-box: 0.5rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme static {
+  --font-sans: "IBM Plex Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-big: "Chakra Petch", "Arial Narrow", ui-sans-serif, sans-serif;
+
+  --color-pit: #F2F3F5;
+  --color-tar: #101114;
+  --color-pink: #FF2E63;
+  --color-best: #7A2BF0;
+  --color-lime: #C6F000;
+  --color-line: #D9DCE1;
+  --color-road: #C9CDD4;
+  --color-tyre: #17181C;
+  --color-rim: #2A2C33;
+  --color-spoke: #B9BEC8;
+  --color-hub: #3A3D46;
+  --color-worn: #8A8F9A;
+  --color-switch-off: #8A8F98;
+}
+
+:root {
+  --ld-display-weight: 700;
+  --ld-display-font: var(--font-big);
+  --ld-label-font: var(--font-sans);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-pit);
+    color: var(--color-tar);
+    font-family: var(--font-sans);
+    font-weight: 500;
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-big);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-tar);
+    outline-offset: 2px;
+  }
+}
+
+@layer components {
+  /* Every time and score: see components/Figure.tsx. */
+  .figure {
+    font-family: var(--font-big);
+    font-weight: 700;
+    line-height: 0.95;
+    white-space: nowrap;
+  }
+
+  .slot,
+  .slot-point {
+    display: inline-block;
+    width: 0.63em;
+    text-align: center;
+  }
+
+  .slot-point {
+    width: 0.26em;
+  }
+}
+
+/* The shared switches, on white. Off is a grey that still shows where it is, and on is the pink of a held pad. */
+.toggle {
+  border-color: transparent;
+  background-color: var(--color-switch-off);
+  color: #FFFFFF;
+
+  &:checked {
+    background-color: var(--color-pink);
+  }
+}
+
+/* The shared rows say what each switch does in the same ink as everything else, not a paler one. */
+.rows {
+  --color-base-200: #FFFFFF;
+
+  .text-sm {
+    font-size: 0.9375rem;
+    color: var(--color-tar);
+  }
+
+  .font-semibold {
+    font-size: 1.125rem;
+    font-weight: 700;
+    line-height: 1.25;
+  }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  font-family: var(--font-big);
+  font-size: 2rem;
+  font-weight: 700;
+}
