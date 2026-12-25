@@ -164,9 +164,11 @@ describe('the people in the notebook', () => {
   })
 
   it('leave a note, when nobody is there to tell you about it', () => {
-    // 1. Set up: the works are open, and somebody has pushed a note under the door at the back
-    const drawers = { 'pattern-drawer-pulls': { day: 2, plastic: 'PETG', pieces: 1 } } as const
-    const save: Partial<Save> = { day: 2, hasTicket: true, open: ['home', 'street', 'works'], fitted: drawers, lastFitted: { ...ALL_MENDED_TODAY, Ida: undefined } }
+    // 1. Set up: October, the works are open, and somebody has pushed a note under the door at the back
+    const today = 36
+    const drawers = { 'pattern-drawer-pulls': { day: today, plastic: 'PETG', pieces: 1 } } as const
+    const mended = Object.fromEntries(Object.keys(ALL_MENDED_TODAY).filter(who => who !== 'Ida').map(who => [who, today]))
+    const save: Partial<Save> = { day: today, hasTicket: true, open: ['home', 'street', 'works'], fitted: drawers, lastFitted: mended }
 
     // 2. Do one thing: open the notebook
     openPage(NOTEBOOK, { save })

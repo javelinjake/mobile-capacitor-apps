@@ -41,7 +41,8 @@ describe('the lighthouse, once its door has a handle', () => {
     pass(1)
     const atTheTop = listen()
 
-    // 3. Check: the line led there, Bex said it all beside the lens, and goes once you are out of the way of the stairs
+    // 3. Check: the line led there, Bex said it all beside the lens, and goes once you are out of the way of the stairs. Then
+    // there is only the wait for Ida
     expect(atTheBottom).toContain(partWords['lighthouse-door-handle']!.fitted[0]!.words)
     expect(goal).toBe('Bex wants to see the lens')
     expect(shown().room).toBe('lens-room')
@@ -49,6 +50,6 @@ describe('the lighthouse, once its door has a handle', () => {
     expect(isBexHere()).toBe(true)
     goTo({ x: 3, y: 7 })
     pass(10)
-    expect([isBexHere(), shown().goal]).toEqual([false, 'Nobody needs anything. Have a wander'])
+    expect([isBexHere(), shown().goal]).toEqual([false, 'Nobody needs you until Saturday. There’s bed'])
   })
 })

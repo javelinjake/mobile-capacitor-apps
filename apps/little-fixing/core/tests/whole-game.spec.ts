@@ -6,7 +6,7 @@ import { canGo } from '../src/rules/jobs'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { play, SENSIBLE } from './player'
-import { saveWith } from './save-with'
+import { fitted, saveWith } from './save-with'
 
 const isAllFitted = (save: Save) => countFitted(village, save) === village.parts.length
 
@@ -24,6 +24,20 @@ describe('the whole game', () => {
     expect(ends.map(({ day }) => monthOf(day))).toEqual(['November', 'November', 'November'])
     expect(ends.map(({ place }) => place)).toEqual(['works-2', 'works-2', 'works-2'])
     expect(leastCash).toBeGreaterThanOrEqual(0)
+  })
+
+  it('can be finished from a village that had got well ahead before there were months', () => {
+    // 1. Set up: day 17 in the old game, with the works open already and two jobs in the notebook that nobody would have yet
+    const early = village.parts.filter(({ number }) => number <= 50).map(({ id }) => id)
+    const save = saveWith({ day: 17, cash: 300, hasTicket: true, open: village.areas.map(({ id }) => id), place: 'shop', canCarry: 4, gear: ['backpack'], fitted: fitted(...early), asked: ['skylight-catch', 'canteen-urn-tap'], measured: ['skylight-catch', 'canteen-urn-tap'] })
+
+    // 2. Do one thing: carry on to the end
+    const end = play(save, isAllFitted, 60)
+
+    // 3. Check: what they had is done straight away, everything else waits for its day, and it still ends in November
+    expect(end.fitted['skylight-catch']!.day).toBeLessThan(21)
+    expect(end.fitted['telescope-focus-knob']!.day).toBeGreaterThanOrEqual(36)
+    expect([isAllFitted(end), monthOf(end.day)]).toEqual([true, 'November'])
   })
 
   it('can still be finished by somebody who only ever wants more small printers', () => {
