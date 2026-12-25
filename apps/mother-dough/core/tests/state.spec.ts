@@ -81,6 +81,11 @@ describe('feeding him', () => {
     expect(feed(jar(), USUAL, monday + MINUTE, MONDAY)).toEqual(jar())
   })
 
+  it('isn’t done twice because a screen’s clock is a moment behind', () => {
+    expect(feedProblem(jar(), monday - 999)).toBe('tooSoon')
+    expect(feedProblem(jar(), monday - HOUR)).toBeNull()
+  })
+
   it('starts him again, whatever he was doing', () => {
     const fed = feed(jar({ halfTaken: true }), { flour: 6, water: 1 }, monday + 9 * HOUR, MONDAY)
     expect(fed).toMatchObject({ flour: 6, water: 1, fedAt: monday + 9 * HOUR, halfTaken: false })

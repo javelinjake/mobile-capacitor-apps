@@ -37,6 +37,8 @@ export const WARMTH = { coldest: 0.9, usual: 1, warmest: 1.1, feelsDifferent: 0.
 export const FEED = { mostSteps: 7, flour: 3, water: 4, /** From this much water it counts as extra. */ extraWater: 5 } as const
 
 export const SLOW_PACE = 2
+/** Clocks that differ by less than this agree: a screen's ticks in whole seconds, and the server's isn't quite the phone's. */
+export const CLOCKS_AGREE_WITHIN = MINUTE
 export const FEEDS_TO_FORGIVE = 2
 export const LONGEST_IN_THE_FRIDGE = 8 * 7 * DAY
 

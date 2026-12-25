@@ -2,7 +2,7 @@ import type { MockSessionStorage } from '@ld/api-client'
 import type { Gift, KeptStarter, Piece, Refusal, Relative } from '@ld/mother-dough-core'
 import type { FamilyApi } from './family-api'
 import { ApiError } from '@ld/api-client'
-import { DAY, FIRST_LOOK, GIVING, livingUntil, MINUTE, nameProblem, newJar, NO_BAKES, readRecord, tidyName } from '@ld/mother-dough-core'
+import { DAY, FIRST_LOOK, GIVING, HOUR, livingUntil, MINUTE, nameProblem, newJar, NO_BAKES, readRecord, tidyName } from '@ld/mother-dough-core'
 import { timeNow } from '@/lib/clock'
 import { ME, readMoiras } from './moiras.mock'
 
@@ -35,7 +35,7 @@ export function createMockFamily(storage: () => MockSessionStorage): FamilyApi {
     return stored as Stored & { mine: KeptStarter }
   }
 
-  const relatives = (): Relative[] => moiras.map(({ daysOld, ...relative }) => ({ ...relative, born: timeNow() - daysOld * DAY, isMine: false }))
+  const relatives = (): Relative[] => moiras.map(({ daysOld, ...relative }) => ({ ...relative, born: timeNow() - daysOld * DAY - HOUR, isMine: false }))
   const pieceOf = (id: string, ref: string): Piece => {
     const from = moiras.find(relative => relative.id === id)!
     return { ref, isOpened: ref === OPENED_CODE, from: { id, name: from.name, look: from.look }, founder: 'moira', generation: from.generation + 1, living: moiras.filter(({ living }) => living).length }

@@ -2,8 +2,8 @@ import type { Save } from '@ld/mother-dough-core'
 import type { Page } from '@playwright/test'
 import { expect } from '@playwright/test'
 
-/** The morning every test starts on. */
-const BOXING_DAY = new Date(2026, 11, 26, 9, 20)
+/** The morning every test starts on. Late in a second, when a clock on the screen, which ticks in whole ones, is furthest behind. */
+const BOXING_DAY = new Date(2026, 11, 26, 9, 20, 0, 900)
 export const HOUR = 3_600_000
 export const DAY = 24 * HOUR
 /** The one link the pretend server has a piece behind. */

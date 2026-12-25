@@ -65,5 +65,5 @@ need people or phones has been crossed:**
 
 - Two pretend players in a browser against the real api and database: one adopted an orphan and split him, the other
   opened the link, fed him, lost their save and got him back, then deleted him. The first one's tree kept the jar.
-- Every screen and every mood, with axe (WCAG 2.1 A and AA), for 44 px buttons and for 15 px words.
+- Every screen and every mood, in the browser at three sizes (Chromium, not Safari), with axe (WCAG 2.1 A and AA), for 44 px buttons and for 15 px words.
 - Not checked: any real phone, a screen reader used by a person, sound by ear, and the purchase against a real store.

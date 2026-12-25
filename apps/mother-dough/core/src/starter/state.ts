@@ -1,7 +1,7 @@
 import type { Feed, Jar, State } from './types'
 import { clamp } from '@ld/utils/number/clamp'
 import { warmthOn } from '../kitchen'
-import { DAY, DOUBLING, FEED, FEEDS_TO_FORGIVE, HOUR, LEVELS, LONGEST_IN_THE_FRIDGE, SLOW_PACE, TIMES, WARMTH } from '../numbers'
+import { CLOCKS_AGREE_WITHIN, DAY, DOUBLING, FEED, FEEDS_TO_FORGIVE, HOUR, LEVELS, LONGEST_IN_THE_FRIDGE, SLOW_PACE, TIMES, WARMTH } from '../numbers'
 
 /** From -1 for the least on a slider to 1 for the most. */
 const lean = (step: number) => clamp(step / FEED.mostSteps, 0, 1) * 2 - 1
@@ -88,7 +88,7 @@ export type FeedProblem = 'inTheFridge' | 'tooSoon'
 export function feedProblem(jar: Jar, now: number): FeedProblem | null {
   if (jar.fridgeSince !== undefined)
     return 'inTheFridge'
-  return now >= jar.fedAt && now < timesOf(jar, kitchenOf(jar)).wakesAt ? 'tooSoon' : null
+  return now >= jar.fedAt - CLOCKS_AGREE_WITHIN && now < timesOf(jar, kitchenOf(jar)).wakesAt ? 'tooSoon' : null
 }
 
 /** Feeds until he is himself again, counting the next one. 0 when he isn't sulking. */
