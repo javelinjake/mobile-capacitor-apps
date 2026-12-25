@@ -1,8 +1,10 @@
 import { createBrowserRouter, Navigate } from 'react-router'
+import { PrivacyScreen } from '@/features/privacy/PrivacyScreen'
 import { RumourScreen } from '@/features/rumour/RumourScreen'
 import { SettingsScreen } from '@/features/settings/SettingsScreen'
+import { UnlockScreen } from '@/features/unlock/UnlockScreen'
 import { WhereItGoesScreen } from '@/features/where/WhereItGoesScreen'
-import { HOME, RUMOUR, SETTINGS, TICKET, WHERE_IT_GOES } from '@/lib/places'
+import { HOME, PRIVACY, RUMOUR, SETTINGS, TICKET, UNLOCK, WHERE_IT_GOES } from '@/lib/places'
 import { HomePage } from '@/pages/HomePage'
 import { TicketPage } from '@/pages/TicketPage'
 
@@ -12,6 +14,8 @@ export const router = createBrowserRouter([
   { path: WHERE_IT_GOES, Component: WhereItGoesScreen },
   { path: RUMOUR, Component: RumourScreen },
   { path: SETTINGS, Component: SettingsScreen },
+  { path: PRIVACY, Component: PrivacyScreen },
+  { path: UNLOCK, Component: UnlockScreen },
   { path: TICKET, Component: TicketPage },
   { path: '*', element: <Navigate to={HOME} replace /> },
 ])

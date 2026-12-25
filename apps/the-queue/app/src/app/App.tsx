@@ -9,6 +9,7 @@ import { game, useGame } from '@/lib/game/game'
 import { haptics } from '@/lib/haptics'
 import { useLessMovement } from '@/lib/less-movement'
 import { clearReminders, setReminders } from '@/lib/reminders'
+import { checkForAYes } from '@/lib/services/shop'
 import { startSounds } from '@/lib/sounds/sounds'
 import { router } from '@/routes/router'
 import { SaveProblem } from './SaveProblem'
@@ -37,6 +38,7 @@ function useLeaving() {
     }
     void game.resume()
     void clearReminders(clocks.wall())
+    void game.boot().then(checkForAYes)
     return startSounds()
   }, [isActive])
 

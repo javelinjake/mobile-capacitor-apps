@@ -15,6 +15,7 @@
     "test": "vitest",
     "test:unit": "vitest run",
     "test:e2e": "playwright test",
+    "pictures": "playwright test --config playwright.pictures.config.ts",
     "test:e2e:smoke": "playwright test --grep @smoke --project=phone",
     "architecture:check": "bash ../../../tooling/architecture-check/architecture-check.sh .",
     "cap:sync": "cap sync",

@@ -16,7 +16,7 @@ export default function TestingPanel() {
   const toQueue = () => void navigate(HOME)
 
   return (
-    <section aria-label="Testing" className="rounded-box bg-white px-4 py-3">
+    <section data-testing aria-label="Testing" className="rounded-box bg-white px-4 py-3">
       <h2 className="text-lg font-bold">Testing</h2>
       <p className="text-[0.9375rem]">Only in test builds. Time goes back to normal when the app’s closed.</p>
       <div role="group" aria-label="How fast time goes" className="grid grid-cols-3 gap-2 py-3">

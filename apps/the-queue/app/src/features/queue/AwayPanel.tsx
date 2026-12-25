@@ -1,8 +1,7 @@
 import type { AwayCard } from '@ld/the-queue-core'
 import { placeAt, writeDuration, writeMoney, writePeople } from '@ld/the-queue-core'
-import { useNavigate } from 'react-router'
 import { game, useQueue } from '@/lib/game/game'
-import { UNLOCK } from '@/lib/places'
+import { useOpenPurchase } from '@/lib/use-open-purchase'
 
 function Gain({ amount, of }: { amount: string, of: string }) {
   return (
@@ -15,14 +14,14 @@ function Gain({ amount, of }: { amount: string, of: string }) {
 
 /** While you were away. It takes the place of the buttons until it has been read. */
 export function AwayPanel({ away }: { away: AwayCard }) {
-  const navigate = useNavigate()
+  const openPurchase = useOpenPurchase()
   const next = useQueue(queue => placeAt(queue.place + 1).reached)
 
   function carryOn() {
     game.readAway()
     // Waved on, and still there: the coast has to be paid for.
     if (away.onDoorstep && game.isStopped())
-      void navigate(UNLOCK)
+      openPurchase()
   }
 
   return (

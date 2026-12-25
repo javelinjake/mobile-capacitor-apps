@@ -1,24 +1,21 @@
 import type { Settings } from '@ld/the-queue-core'
-import type { ReactNode } from 'react'
 import { SwitchRow } from '@ld/mobile-ui'
 import { useToast } from '@ld/ui'
 import { lazy, Suspense } from 'react'
 import { useNavigate } from 'react-router'
+import { Panel } from '@/components/Panel'
+import { RestoreButton } from '@/components/RestoreButton'
 import { Screen, ScreenBody, TitleBar } from '@/components/Screen'
 import { isTestBuild } from '@/lib/build'
 import { game, useGame, useSettings } from '@/lib/game/game'
 import { haptics } from '@/lib/haptics'
 import { useLessMovement } from '@/lib/less-movement'
-import { TICKET } from '@/lib/places'
+import { PRIVACY, TICKET } from '@/lib/places'
 import { askToRemind } from '@/lib/reminders'
 import { useGoBack } from '@/lib/use-go-back'
 
 // Not in a release build at all: `isTestBuild` folds to false there, and the import goes with it.
 const TestingPanel = isTestBuild ? lazy(() => import('@/components/testing/TestingPanel')) : null
-
-function Panel({ children }: { children: ReactNode }) {
-  return <ul className="settings-panel divide-y divide-ink/20 rounded-box bg-white px-4.5 py-1.5">{children}</ul>
-}
 
 const BUTTON = 'btn btn-secondary min-h-12 justify-start px-4.5 text-[1.0625rem]'
 
@@ -56,7 +53,9 @@ export function SettingsScreen() {
         </Panel>
         {hasTicket ? <button type="button" className={BUTTON} onClick={() => void navigate(TICKET)}>My ticket</button> : null}
         {TestingPanel ? <Suspense fallback={null}><TestingPanel /></Suspense> : null}
-        <p className="mt-auto pt-2 text-center text-[0.9375rem] font-medium leading-[1.35]">{`Version ${import.meta.env.VITE_APP_VERSION}`}</p>
+        <RestoreButton className={`mt-auto ${BUTTON}`} />
+        <button type="button" className={BUTTON} onClick={() => void navigate(PRIVACY)}>{settings.counts ? 'Privacy: anonymous counts are on' : 'Privacy: nothing leaves your phone'}</button>
+        <p className=" text-center text-[0.9375rem] font-medium leading-[1.35]">{`Version ${import.meta.env.VITE_APP_VERSION}`}</p>
       </ScreenBody>
     </Screen>
   )

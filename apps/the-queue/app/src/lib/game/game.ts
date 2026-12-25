@@ -5,6 +5,7 @@ import { createSnapshotStore } from '@ld/offline'
 import { readSave } from '@ld/the-queue-core'
 import { useSyncExternalStore } from 'react'
 import { clocks } from '@/lib/clock'
+import { count } from '@/lib/services/counts'
 import { GameSession } from './session'
 
 /** The one queue on this phone. Preferences storage: UserDefaults / SharedPreferences natively, localStorage on the web. */
@@ -12,6 +13,7 @@ export const game = new GameSession({
   store: createSnapshotStore<Save>({ storage: createKeyValueStorage('the-queue'), key: 'save', decode: readSave }),
   clocks,
   random: Math.random,
+  onEvent: count,
 })
 
 /**

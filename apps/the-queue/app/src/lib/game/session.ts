@@ -4,7 +4,7 @@ import type { Going, Queue, Save, Settings, Step, UpgradeId } from '@ld/the-queu
 import type { GameEvent } from './events'
 import { createIdleSession } from '@ld/game'
 import { AWAY, awayCard, buy, CLOCK, comeBack, goOn, isWaitingToBePaidFor, LAST_PLACE, newSave, nextLine, nextLineAfter, play, reachTheFront, sayNextLast, spread, startAgain, TALK, tap, tellTheClerk, waveOn } from '@ld/the-queue-core'
-import { eventsBetween } from './events'
+import { eventsBetween, minutesPlayed } from './events'
 
 export type GameStatus = 'loading' | 'ready' | 'future' | 'corrupt'
 
@@ -155,6 +155,10 @@ export class GameSession {
   /** Waiting at the coast for the rest to be bought. */
   isStopped(): boolean {
     return isWaitingToBePaidFor(this.view.save.queue, this.view.save.paid)
+  }
+
+  minutesPlayed(): number {
+    return minutesPlayed(this.view.save)
   }
 
   /** You've come this far has opened by itself, and doesn't again. */

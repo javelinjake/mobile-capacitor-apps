@@ -17,6 +17,8 @@ const SCREENS: Shown[] = [
   { name: 'A rumour', path: '/rumour', save: { queue: COAST }, words: 'A new rumour' },
   { name: 'Where it goes', path: '/where', save: { queue: COAST }, words: 'What people think it’s for' },
   { name: 'Settings', path: '/settings', save: { queue: COAST, ticket: TICKET }, words: 'Buttons on the left' },
+  { name: 'Privacy', path: '/privacy', save: { queue: COAST }, words: 'Send anonymous counts' },
+  { name: 'You’ve come this far', path: '/unlock', save: { paid: false, offered: true, queue: { ...COAST, place: 3, people: 159_999, reached: [0, 60, 360, 1080] } }, words: '£2.99, once' },
   { name: 'While you were away', save: { queue: COAST, away: { seconds: 28_800, people: 97_430, money: 2_400_000, onDoorstep: true } }, words: 'While you were away, 8 hours' },
   { name: 'All the way round', save: { step: 'round', said: [0], queue: ROUND }, words: 'All the way round' },
   { name: 'You’re next', save: { step: 'next', queue: ROUND }, words: 'You’re next' },
@@ -116,7 +118,7 @@ test('the settings do what they say', async ({ page }) => {
 })
 
 test('a screen reader hears how things are, and not every person', async ({ page }) => {
-  await show(page, { name: 'The queue', save: { queue: { ...COAST, people: 200_000, arrivals: 0.001, money: 10, bought: ['urn'] } }, words: 'To the coast' })
+  await show(page, { name: 'The queue', save: { queue: { ...COAST, people: 200_000, arrivals: 0.0001, takings: 0.000_001, money: 10, bought: ['urn'] } }, words: 'To the coast' })
   await expect(page.getByRole('img', { name: '200,000 waiting. You can afford the rope and two posts.' })).toBeVisible()
   expect(await page.getByRole('img').count()).toBeLessThan(8)
 })

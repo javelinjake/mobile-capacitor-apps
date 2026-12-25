@@ -8,7 +8,7 @@ function Stop({ place, here }: { place: number, here: number }) {
   const isLast = place === PLACES.length - 1
   const dot = place < here ? 'bg-ink' : place === here ? 'bg-white' : 'bg-queue'
   return (
-    <li className="flex min-h-23 gap-3.5 last:min-h-0" aria-current={place === here ? 'step' : undefined}>
+    <li className="flex h-23 min-h-15 gap-3.5 last:h-auto last:min-h-0 last:shrink-0" aria-current={place === here ? 'step' : undefined}>
       <span aria-hidden="true" className="flex w-8.5 shrink-0 flex-col items-center">
         <span className={`h-8.5 w-8.5 shrink-0 rounded-full border-[6px] border-ink ${dot}`} />
         {isLast ? null : <span className={`w-1.5 flex-1 bg-ink ${place < here ? '' : 'opacity-30'}`} />}
@@ -29,10 +29,11 @@ export function WhereItGoesScreen() {
     <Screen onBack={goBack}>
       <TitleBar title="Where it goes" onBack={goBack} />
       <ScreenBody className="justify-between gap-4 pt-4">
-        <ol className="flex flex-col">
+        {/* The stops close up on a shorter phone, so what people think it’s for is always in sight. */}
+        <ol className="flex min-h-88 shrink flex-col">
           {PLACES.slice(1).map((place, index) => <Stop key={place.name} place={index + 1} here={queue.place} />)}
         </ol>
-        <section className="flex flex-col gap-0.5 rounded-field bg-white px-4 py-3.5">
+        <section className="flex shrink-0 flex-col gap-0.5 rounded-field bg-white px-4 py-3.5">
           <h2 className="text-base font-bold leading-[1.35]">What people think it’s for</h2>
           <p className="text-[1.3125rem] font-extrabold leading-[1.35]">{writeClaims(queue.rumours)}</p>
         </section>

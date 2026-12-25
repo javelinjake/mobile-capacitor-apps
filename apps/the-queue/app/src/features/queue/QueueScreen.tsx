@@ -4,6 +4,7 @@ import { SettingsIcon } from '@/components/icons'
 import { RoundButton, Screen } from '@/components/Screen'
 import { game, useGame, useQueue } from '@/lib/game/game'
 import { SETTINGS } from '@/lib/places'
+import { useOpenPurchase } from '@/lib/use-open-purchase'
 import { AwayPanel } from './AwayPanel'
 import { MainButton } from './MainButton'
 import { NumbersCard } from './NumbersCard'
@@ -50,6 +51,16 @@ function Controls() {
   )
 }
 
+/** The purchase opens by itself once, the first time the queue stops at the coast with nothing over it. */
+function useOfferOnce() {
+  const openPurchase = useOpenPurchase()
+  const isTime = useGame(({ save }) => game.isStopped() && !save.offered && !save.away)
+  useEffect(() => {
+    if (isTime && !game.getView().save.offered)
+      openPurchase()
+  })
+}
+
 /** The queue, and what to do about it. */
 export function QueueScreen() {
   const navigate = useNavigate()
@@ -59,6 +70,7 @@ export function QueueScreen() {
   const isOutside = place === 0
 
   useEffect(() => game.watch(), [])
+  useOfferOnce()
 
   return (
     <Screen>

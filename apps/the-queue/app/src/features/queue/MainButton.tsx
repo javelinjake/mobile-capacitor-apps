@@ -1,8 +1,7 @@
 import { tapWorth, writePeople } from '@ld/the-queue-core'
-import { useNavigate } from 'react-router'
 import { game, useGame, useQueue } from '@/lib/game/game'
 import { haptics } from '@/lib/haptics'
-import { UNLOCK } from '@/lib/places'
+import { useOpenPurchase } from '@/lib/use-open-purchase'
 
 function say() {
   if (game.tap())
@@ -14,12 +13,12 @@ function say() {
  * ticks. Waiting at the coast it's "Wave them on" instead, and opens the purchase.
  */
 export function MainButton({ className = '' }: { className?: string }) {
-  const navigate = useNavigate()
+  const openPurchase = useOpenPurchase()
   const isStopped = useGame(() => game.isStopped())
   const brings = useQueue(queue => Math.floor(tapWorth(queue)))
 
   if (isStopped)
-    return <button type="button" className={`btn btn-primary btn-main w-full ${className}`} onClick={() => void navigate(UNLOCK)}>Wave them on</button>
+    return <button type="button" className={`btn btn-primary btn-main w-full ${className}`} onClick={openPurchase}>Wave them on</button>
   return (
     <button
       type="button"

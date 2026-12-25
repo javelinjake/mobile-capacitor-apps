@@ -59,6 +59,11 @@ export interface CreateViteConfigOptions {
    * build that still holds one fails (`devOnlyGuard`), so a mock clock or test reward cannot ship to players.
    */
   devOnly?: string[]
+  /**
+   * For an app that sells something with no server behind it: the variables with its RevenueCat keys. A native release
+   * then fails to build without them, or with mock data, whose shop is a pretend one (`shopProblem`).
+   */
+  shopKeys?: string[]
 }
 
 /**
@@ -106,6 +111,30 @@ function dataModeGuard(): Plugin {
       if (env.VITE_DATA_MODE === 'live' || env.VITE_ALLOW_MOCK_BUILD === '1')
         return
       throw new Error('Production builds need VITE_DATA_MODE=live. For a mock-data build (tests, Lighthouse) also set VITE_ALLOW_MOCK_BUILD=1; never deploy it.')
+    },
+  }
+}
+
+/**
+ * Why a native build of an app that sells something must stop, or null if it may go on. A release (live, or for staging
+ * or prod) needs the keys of the real shop. Anything else has a pretend one, which charges nothing and says yes.
+ */
+export function shopProblem(shopKeys: readonly string[], env: Record<string, string | undefined>, appEnv: string | undefined): string | null {
+  const isLive = env.VITE_DATA_MODE === 'live'
+  if (!isLive && (appEnv === 'staging' || appEnv === 'prod'))
+    return `A ${appEnv} build can't have the pretend shop: build it with VITE_DATA_MODE=live. The playtest build is APP_ENV=dev.`
+  const missing = isLive ? shopKeys.filter(key => !env[key]?.trim()) : []
+  return missing.length > 0 ? `A live build has no shop without ${missing.join(' and ')}, so nobody could buy anything. Set them in .env.production or the shell.` : null
+}
+
+function shopGuard(shopKeys: readonly string[]): Plugin {
+  return {
+    name: 'ld-shop-guard',
+    apply: 'build',
+    configResolved(config) {
+      const problem = shopProblem(shopKeys, config.env as Record<string, string | undefined>, process.env.APP_ENV?.trim())
+      if (problem)
+        throw new Error(problem)
     },
   }
 }
@@ -199,7 +228,7 @@ export function withBrandIcons(pwa: PwaConfigOptions, brand: Pick<BrandAssets, '
 }
 
 export function createViteConfig(options: CreateViteConfigOptions): UserConfig {
-  const { root, port = 5173, pwa, buildTarget = 'web', apiProxy, meta, nativeApiUrl, version, appLinks, offlineOnly = false, noApi = false, devOnly = [] } = options
+  const { root, port = 5173, pwa, buildTarget = 'web', apiProxy, meta, nativeApiUrl, version, appLinks, offlineOnly = false, noApi = false, devOnly = [], shopKeys = [] } = options
   const brand = findBrandAssets(root, meta?.hostname || undefined)
   const plugins: PluginOption[] = [
     react(),
@@ -207,6 +236,7 @@ export function createViteConfig(options: CreateViteConfigOptions): UserConfig {
     // An app with no backend saves everything on the device, so it has no data mode to guard.
     ...(offlineOnly ? [] : [dataModeGuard(), devOnlyGuard(devOnly)]),
     buildInfo(root, buildTarget, nativeApiUrl, noApi, meta?.hostname, version),
+    ...(buildTarget === 'native' && shopKeys.length > 0 ? [shopGuard(shopKeys)] : []),
     ...(meta ? [htmlMeta(meta, brand)] : []),
     ...(buildTarget === 'web' && appLinks ? [emitFiles(appLinks)] : []),
     ...sentrySourceMaps(version),
