@@ -1,4 +1,5 @@
-import type { AreaId, Part, PlaceId, Print, Save, Village } from './types'
+import type { AreaId, Fitted, Part, PlaceId, Print, Save, Village } from './types'
+import { NEAT_PAYS_MORE } from '../bench/numbers'
 import { everyPart, find, forSale, isDone } from './items'
 import { bank } from './takings'
 
@@ -95,15 +96,20 @@ export function stillToPrint(village: Village, save: Save, partId: string): numb
   return Math.max(0, wanted - copies.length)
 }
 
+/** In the notebook again because you want to do it better. Nobody asked, it pays nothing, and the one that is in still works. */
+export function isDoingAgain(village: Village, save: Save, partId: string): boolean {
+  return save.asked.includes(partId) && save.found.includes(partId) && isDone(village, save, partId)
+}
+
 /** Asked for again though the first is as good as new: after the ending, somebody wants another. They pay for it. */
 export function wantsAnother(village: Village, save: Save, partId: string): boolean {
   const { plastic, pieces } = find(village, partId)
-  return !pieces && save.asked.includes(partId) && isDone(village, save, partId) && save.fitted[partId]!.plastic === plastic
+  return !pieces && save.asked.includes(partId) && !save.found.includes(partId) && isDone(village, save, partId) && save.fitted[partId]!.plastic === plastic
 }
 
 /** Asked for again because the first was the wrong plastic. Mending it a second time pays nothing. */
 export function hasCracked(village: Village, save: Save, partId: string): boolean {
-  return save.asked.includes(partId) && isDone(village, save, partId) && !wantsAnother(village, save, partId)
+  return save.asked.includes(partId) && isDone(village, save, partId) && !save.found.includes(partId) && !wantsAnother(village, save, partId)
 }
 
 /** Takes one finished part for a job, if you have a hand free: from your printers, or from the workbench you are at. */
@@ -132,9 +138,26 @@ function waitsFrom(village: Village, save: Save, { id, who }: Part): Save['lastF
   return isExtra || hasCracked(village, save, id) ? save.lastFitted : { ...save.lastFitted, [who]: save.day }
 }
 
+/** What a neat job pays, out of what the job pays. */
+export const neatPay = (money: number): number => Math.round(money * (100 + NEAT_PAYS_MORE) / 100)
+
+/** The right plastic, and everything it asked of you at the bench was right as well. */
+export const isMadeNeatly = (part: Part, { plastic, skills, isNeat }: Print): boolean => plastic === part.plastic && (isNeat === true || !skills)
+
+/**
+ * How it is remembered. All eight pieces of the lens gear have to be neat for that one to be, and any mistake in them
+ * shows. A hook that has turned brass stays brass.
+ */
+function howItWent(before: Fitted | undefined, isAgain: boolean, isNeat: boolean, mistake: Print['mistake']): Pick<Fitted, 'isNeat' | 'mistake'> {
+  const isBrass = isAgain ? isNeat || before?.isNeat : isNeat && (!before || before.isNeat)
+  const shows = mistake ?? (isAgain ? undefined : before?.mistake)
+  return { ...(isBrass ? { isNeat: true } : {}), ...(shows ? { mistake: shows } : {}) }
+}
+
 /**
  * Fits a part you are holding where somebody asked for it. The wrong plastic fits, pays and opens the way just the same,
- * then cracks some days later. `roll` is the dice for how soon, from 0 up to 1. Mending it a second time pays nothing.
+ * then droops, and cracks some days later. `roll` is the dice for how soon, from 0 up to 1. Mending it a second time pays
+ * nothing. A neat one that asked anything of you at the bench pays a quarter more, and you are that much better at it.
  */
 export function fit(village: Village, save: Save, partId: string, roll: number): Save {
   const index = save.carrying.findIndex(isForJob(partId))
@@ -142,28 +165,33 @@ export function fit(village: Village, save: Save, partId: string, roll: number):
     return save
   const part = find(village, partId)
   const { wrongOneCracksFrom, wrongOneCracksBy } = village.rules.plastic
-  const { plastic } = save.carrying[index]!
+  const print = save.carrying[index]!
+  const { plastic, skills = [], mistake } = print
+  const isNeat = isMadeNeatly(part, print)
   const again = isDone(village, save, partId)
   const pieces = again ? save.fitted[partId]!.pieces : (save.fitted[partId]?.pieces ?? 0) + 1
   const finished = pieces >= (part.pieces ?? 1)
   const first = finished && !again
   // The pegboard says the day it was first mended, however often it is done again.
   const day = again ? save.fitted[partId]!.day : save.day
+  // The one that was drooping has just come out.
+  const cracks = again ? save.cracks.filter(crack => crack.part !== partId) : save.cracks
 
   const after: Save = {
     ...save,
     carrying: save.carrying.filter((_, position) => position !== index),
     asked: finished ? save.asked.filter(id => id !== partId) : save.asked,
-    fitted: { ...save.fitted, [partId]: { day, plastic, pieces } },
+    fitted: { ...save.fitted, [partId]: { day, plastic, pieces, ...howItWent(save.fitted[partId], again, isNeat, mistake) } },
+    skills: isNeat ? { ...save.skills, ...Object.fromEntries(skills.map(skill => [skill, (save.skills[skill] ?? 0) + 1])) } : save.skills,
     found: finished ? save.found.filter(id => id !== partId) : save.found,
     lastFitted: finished ? waitsFrom(village, save, part) : save.lastFitted,
-    cracks: plastic === part.plastic ? save.cracks : [...save.cracks, { part: partId, day: save.day + wrongOneCracksFrom + Math.floor(roll * (wrongOneCracksBy - wrongOneCracksFrom + 1)) }],
+    cracks: plastic === part.plastic ? cracks : [...cracks, { part: partId, day: save.day + wrongOneCracksFrom + Math.floor(roll * (wrongOneCracksBy - wrongOneCracksFrom + 1)), since: save.day }],
     open: first && part.opens && !save.open.includes(part.opens) ? [...save.open, part.opens] : save.open,
   }
   if (!finished)
     return after
   const money = first ? part.pays : wantsAnother(village, save, partId) ? part.sells : 0
-  return bank(putSparesAway(village, after, partId), { what: 'mended', count: 1, money })
+  return bank(putSparesAway(village, after, partId), { what: 'mended', count: 1, money: isNeat && skills.length > 0 ? neatPay(money) : money })
 }
 
 /** Printed one too many: once the job is done, the copies still on the shelf go in the box for the stall. */

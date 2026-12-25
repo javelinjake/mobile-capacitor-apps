@@ -115,7 +115,7 @@ describe('plastic', () => {
     return null
   }
 
-  it('cracks 5 to 9 days later when it was the wrong one', () => {
+  it('cracks 2 to 4 days later when it was the wrong one', () => {
     // 1. Set up: a PLA handle, fitted on day one with the lowest and the highest roll of the dice
     const soonest = fit(village, holdingHandle('PLA'), 'gate-handle', 0)
     const latest = fit(village, holdingHandle('PLA'), 'gate-handle', 0.999)
@@ -123,8 +123,8 @@ describe('plastic', () => {
     // 2. Do one thing: let the days go by
     const days = [crackDay(soonest), crackDay(latest)]
 
-    // 3. Check: five days after day one is day 6, nine days after is day 10
-    expect(days).toEqual([6, 10])
+    // 3. Check: two days after day one is day 3, four days after is day 5
+    expect(days).toEqual([3, 5])
   })
 
   it('never cracks when it was the right one', () => {

@@ -1,5 +1,6 @@
 import type { Item } from './items'
 import type { BenchId, PlasticId, Print, Printer, Save, Village, WhyNot } from './types'
+import { cameOut } from '../bench/settling'
 import { QUIET_FROM } from './calendar'
 import { find, findItem, forSale, isDone, salePlastic, uses } from './items'
 import { intoTheBox, isForJob, lifted } from './jobs'
@@ -82,11 +83,24 @@ export const WHY_NOT_WORDS: Record<WhyNot, string> = {
   'quiet': 'Not after ten. It rattles through Bex’s wall.',
 }
 
+/** Prints it for whoever asked. What you settled at the bench goes with it, and is asked afresh for the next one. */
 export function startPrint(village: Village, save: Save, printerId: string, partId: string, plastic: PlasticId, bench?: BenchId): Save {
   if (whyNot(village, save, printerId, partId, plastic, bench))
     return save
   const takes = printMinutes(village, printerCalled(save, printerId), partId)
-  return start(village, save, printerId, { part: partId, plastic, ...(bench ? { bench } : {}) }, takes)
+  const print: Print = { part: partId, plastic, ...(bench ? { bench } : {}), ...cameOut(village, save, partId, printerId) }
+  const { [partId]: _, ...settled } = save.settled
+  return start(village, { ...save, settled, printers: seenTo(save.printers, printerId, print) }, printerId, print, takes)
+}
+
+/** A printer is not new any more once somebody has seen to a first layer on it. */
+function seenTo(printers: Printer[], printerId: string, { skills }: Print): Printer[] {
+  if (!skills?.includes('layer'))
+    return printers
+  return printers.map((printer) => {
+    const { isNew: _, ...used } = printer
+    return printer.id === printerId ? used : printer
+  })
 }
 
 /** Why a copy to sell cannot start on this printer. The travelling one is only for jobs, next to the job. */

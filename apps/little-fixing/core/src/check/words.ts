@@ -2,7 +2,7 @@ import type { Village } from '../rules/types'
 import type { Line } from '../story'
 import { rooms } from '../places/rooms'
 import { newSave } from '../rules/save'
-import { aThing, chats, customers, fill, idle, orderNotes, partWords, scenes, told } from '../story'
+import { aThing, chats, customers, doingItAgain, fill, idle, kindWords, mistakeWords, neatNote, neatWords, nest, noRing, orderNotes, partWords, ringPrinted, scenes, settleIt, teaches, told } from '../story'
 
 /** One thing somebody says, and where it was written. */
 export interface Said {
@@ -35,6 +35,18 @@ function onTheMaps(village: Village): Said[] {
   ]))
 }
 
+/** Everything said about the bench, and about how a thing came out. */
+function atTheBench(village: Village): Said[] {
+  const everything = village.parts.map(({ id }) => partWords[id]!.carry)
+  return [
+    ...Object.entries(mistakeWords).flatMap(([id, looks]) => each(id, Object.values(looks))),
+    ...[teaches, { neatNote, nest, ringPrinted }].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
+    ...[neatWords, kindWords, { doingItAgain }].flatMap(group => Object.entries(group)).flatMap(([id, says]) => each(id, says)),
+    ...each('noRing', Object.values(noRing)),
+    ...Object.entries(settleIt).flatMap(([id, words]) => each(id, everything.map(words))),
+  ]
+}
+
 /**
  * Everything that is written down. What the game says with a name or a number put in ("The radio knob: done.") is made as
  * it is said, so `tests/story.spec.ts` measures those, with the longest name there is.
@@ -56,6 +68,7 @@ export function villageWords(village: Village): Words {
       ...[first, changes, placeBought, gearBought].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
       ...Object.entries(rest).flatMap(([id, says]) => isLines(says) ? lines(id, says) : []),
       ...onTheMaps(village),
+      ...atTheBench(village),
     ],
   }
 }

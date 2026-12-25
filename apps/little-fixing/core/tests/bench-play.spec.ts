@@ -1,0 +1,245 @@
+import type { PlasticId, Print, Save, Showing, SkillId, Target, Who } from '../src'
+import { describe, expect, it } from 'vitest'
+import { fit, guide, kindWords, layerDown, lookOf, measured, neatWords, partWords, press, printAgain, ringMade, ROOM_OF, rooms, settled, talkTo, taught, teaches, thingOf, told, usualWay, village } from '../src'
+import { everywhere, fitted, saveWith } from './save-with'
+
+/** At the works end of the day, with one job in the notebook, measured. */
+function job(id: string, more: Partial<Save> = {}): Save {
+  return saveWith({ day: 3, open: everywhere, hasTicket: true, fitted: fitted('gate-handle', 'radio-knob', 'tram-lever'), asked: [id], measured: [id], seen: ['first-morning', 'len-ticket', 'len-aboard', 'first-tram', 'first-bed'], ...more })
+}
+const thing = (id: string): Target => ({ thing: rooms[ROOM_OF[id]!].things.find(one => one.id === thingOf(id))! })
+/** Fits what is in your hands, with whoever it is for standing there. */
+function goesIn(id: string, print: Partial<Print>, who: Who) {
+  const { plastic } = village.parts.find(part => part.id === id)!
+  const save = job(id, { carrying: [{ part: id, plastic, ...print }] })
+  const { at } = rooms[ROOM_OF[id]!].things.find(one => one.id === thingOf(id))!
+  return { before: save, ...press(village, save, thing(id), 0.5, [{ who, at: at[0]! }]) }
+}
+const words = (says: { words: string }[]) => says.map(line => line.words)
+
+describe('meeting a skill', () => {
+  it('is three lines from one person, the first time and never again', () => {
+    // 1. Set up: somebody who has never been asked about a fit, or a first layer
+    const save = job('hatch-catch')
+
+    // 2. Do one thing: open each page, and open it again
+    const [fits, layer] = [taught(save, 'fit'), taught(save, 'layer')]
+    const again = taught(fits.save, 'fit')
+
+    // 3. Check: Dov for the fit, Pat for the layer, and nothing the second time
+    expect([fits, layer].map(({ says }) => says.map(({ who }) => who))).toEqual([['Dov', 'Dov', 'Dov'], ['Pat', 'Pat', 'Pat']])
+    expect(again).toEqual({ save: fits.save, says: [] })
+  })
+
+  it('has three lines ready for all six, so switching one on is one line', () => {
+    // 1. Set up: every skill there will be
+    const skills: SkillId[] = ['layer', 'fit', 'plate', 'way', 'shape', 'gears']
+
+    // 2. Do one thing: read what teaches each
+    const lessons = skills.map(skill => teaches[skill])
+
+    // 3. Check: three lines each, all from the same person, and six different people
+    expect(lessons.map(says => says.length)).toEqual([3, 3, 3, 3, 3, 3])
+    expect(lessons.map(says => new Set(says.map(({ who }) => who)).size)).toEqual([1, 1, 1, 1, 1, 1])
+    expect(new Set(lessons.map(([first]) => first!.who)).size).toBe(6)
+  })
+})
+
+describe('the first layer, at the printer', () => {
+  const save = job('letterbox-flap')
+
+  it('starts the print when it holds, with how it went', () => {
+    // 1. Set up: the flap, with the plastic chosen
+    // 2. Do one thing: lay it down neatly
+    const { save: after, says } = layerDown(village, save, 'printer-1', 'letterbox-flap', 'ASA', 'neat')
+
+    // 3. Check: it is printing, it is neat, and you are told when it will be ready, the same as for any other
+    expect(after.printers[0]!.job).toMatchObject({ part: 'letterbox-flap', plastic: 'ASA', skills: ['layer'], isNeat: true })
+    expect(says).toEqual(told.printStarted('Letterbox flap', 'ASA', 55))
+  })
+
+  it('is a nest when it does not, and then you have another go', () => {
+    // 1. Set up: the flap, with four prints of ASA
+    // 2. Do one thing: lose the first layer, and lay the next one down
+    const lost = layerDown(village, save, 'printer-1', 'letterbox-flap', 'ASA', 'lost')
+    const next = layerDown(village, lost.save, 'printer-1', 'letterbox-flap', 'ASA', 'fine')
+
+    // 3. Check: one print of plastic gone, nothing on the printer and the job still there. Then it prints
+    expect([lost.save.spools.ASA, lost.save.printers[0]!.job, lost.save.asked]).toEqual([3, null, ['letterbox-flap']])
+    expect(lost.says).toHaveLength(2)
+    expect(next.save.printers[0]!.job!.part).toBe('letterbox-flap')
+  })
+
+  it('takes nothing when the print could not have started anyway', () => {
+    // 1. Set up: half past ten at night, with the printer still on its hard feet
+    const late = { ...save, minute: 22 * 60 + 30 }
+
+    // 2. Do one thing: lose a first layer
+    const after = layerDown(village, late, 'printer-1', 'letterbox-flap', 'ASA', 'lost')
+
+    // 3. Check: the very same save
+    expect(after).toEqual({ save: late, says: [] })
+  })
+})
+
+describe('the other pages', () => {
+  it('settle one, print a ring for one, and do one the usual way', () => {
+    // 1. Set up: the hatch catch, measured, for somebody who is still learning and somebody who is not
+    const learning = job('hatch-catch')
+    const good = { ...learning, skills: { fit: 8 } }
+
+    // 2. Do one thing: the three buttons
+    const [settles, ring, usual] = [settled(village, learning, 'hatch-catch', 'fit', 'too-tight'), ringMade(village, learning, 'hatch-catch'), usualWay(village, good, 'hatch-catch', 'fit')]
+
+    // 3. Check: each has done its one thing, and only the ring has anything to say
+    expect(settles.save.settled).toEqual({ 'hatch-catch': { fit: 'too-tight' } })
+    expect(ring.save.minute - learning.minute).toBe(15)
+    expect(usual.save.settled).toEqual({ 'hatch-catch': { fit: 'neat' } })
+    expect([settles, ring, usual].map(({ says }) => says.length)).toEqual([0, 1, 0])
+  })
+})
+
+describe('fitting it', () => {
+  it('says so when it could not be better: more money, a word from whoever it was for, and the hook goes brass', () => {
+    // 1. Set up: Mags beside her hatch, and a neat catch
+    // 2. Do one thing: fit it
+    const { before, save, says } = goesIn('hatch-catch', { skills: ['fit'], isNeat: true }, 'Mags')
+
+    // 3. Check: a quarter more, said out loud, then Mags, then what brass means, the once
+    expect(save.cash - before.cash).toBe(28)
+    expect(words(says)).toEqual([...words(partWords['hatch-catch']!.fitted), 'Mags pays you £28.', neatWords.Mags[0], told.first.neat[0]!.words])
+    expect(save.seen).toContain('first-neat')
+  })
+
+  it('says what went wrong as well, in the words you get when you look at it, and still pays', () => {
+    // 1. Set up: the same catch, a long way too tight
+    // 2. Do one thing: fit it, and look at it
+    const { save, says } = goesIn('hatch-catch', { skills: ['fit'], mistake: 'too-tight' }, 'Mags')
+    const look = press(village, save, thing('hatch-catch'), 0)
+
+    // 3. Check: the squeak and the mallet, both times
+    expect(words(says).slice(-2)).toEqual([expect.stringMatching(/squeaks.*mallet/), 'Mags pays you £22.'])
+    expect(words(look.says)).toEqual([lookOf(village, save, 'hatch-catch')])
+  })
+
+  it('says nothing about it when it was only fine', () => {
+    // 1. Set up: one stop out
+    // 2. Do one thing: fit it, and look at it
+    const { save, says } = goesIn('hatch-catch', { skills: ['fit'] }, 'Mags')
+    const look = press(village, save, thing('hatch-catch'), 0)
+
+    // 3. Check: just what was said before there was a bench
+    expect(words(says)).toEqual([...words(partWords['hatch-catch']!.fitted), 'Mags pays you £22.'])
+    expect(words(look.says)).toEqual([partWords['hatch-catch']!.mended])
+  })
+
+  it('is a note and a toffee from somebody you have not met', () => {
+    // 1. Set up: the knob from the note under the door, neat, with nobody there. Only the right plastic and the fit
+    const save = job('telescope-focus-knob', { carrying: [{ part: 'telescope-focus-knob', plastic: 'PLA', skills: ['fit'], isNeat: true }] })
+
+    // 2. Do one thing: fit it
+    const { says } = press(village, save, thing('telescope-focus-knob'), 0)
+
+    // 3. Check: it never says who
+    expect(words(says)).toEqual(expect.arrayContaining([expect.stringContaining('toffee')]))
+    expect(says.some(({ who }) => who === 'Ida')).toBe(false)
+  })
+})
+
+describe('doing one again', () => {
+  const squeaking = goesIn('hatch-catch', { skills: ['fit'], mistake: 'too-tight' }, 'Mags').save
+
+  it('puts it in the notebook, and the line at the bottom takes you through it', () => {
+    // 1. Set up: a squeaking catch, and everybody else quiet for now
+    const quiet = { ...squeaking, lastFitted: Object.fromEntries(village.parts.map(({ who }) => [who, 3])) }
+
+    // 2. Do one thing: ask to print it again
+    const { save, says } = printAgain(village, quiet, 'hatch-catch')
+
+    // 3. Check: it says so, and there is a fit to decide first
+    expect(words(says)).toEqual(['It goes in your notebook.'])
+    expect(guide(village, save, 'hatch-catch').words).toBe('Decide how much room the catch needs')
+  })
+
+  it('does not have them ask you for it from the beginning, or say it is broken', () => {
+    // 1. Set up: Mags, who has nothing else to ask for yet, and a catch you are doing again
+    const { save } = printAgain(village, squeaking, 'hatch-catch')
+
+    // 2. Do one thing: talk to her
+    const { says } = talkTo(village, save, 'Mags')
+
+    // 3. Check: she knows it works, and says you need not
+    expect(words(says)).toEqual([expect.stringMatching(/again|Another go/)])
+    expect(words(says)).not.toEqual([partWords['hatch-catch']!.cracked])
+  })
+})
+
+describe('a thing that did not come out right', () => {
+  it('is mentioned now and then by whoever has it, kindly, and never while they are waiting for something', () => {
+    // 1. Set up: Len with a drooping knob, all through a morning, and the same with a job of his in the notebook
+    const drooping = saveWith({ day: 3, fitted: { ...fitted('gate-handle'), 'radio-knob': { day: 1, plastic: 'PLA', pieces: 1 } }, lastFitted: { Len: 2 }, cracks: [{ part: 'radio-knob', day: 5, since: 1 }], seen: ['first-morning'] })
+    const minutes = Array.from({ length: 60 }, (_, index) => 7 * 60 + index * 7)
+    const hears = (save: Save) => minutes.flatMap(minute => words(talkTo(village, { ...save, minute }, 'Len').says))
+
+    // 2. Do one thing: talk to him sixty times
+    const [idle, waiting] = [hears(drooping), hears({ ...drooping, asked: ['tram-lever'] })]
+
+    // 3. Check: a third of the time, and otherwise what he always says
+    const isKind = (line: string) => kindWords.droops.includes(line)
+    expect(idle.filter(isKind).length).toBe(20)
+    expect(waiting.filter(isKind)).toEqual([])
+  })
+})
+
+describe('the line at the bottom', () => {
+  it('knows a job is waiting to be settled, and goes on to printing once it is', () => {
+    // 1. Set up: a catch that has just been measured, and the fit still to say
+    const save = measured(job('hatch-catch', { measured: [] }), 'hatch-catch').save
+
+    // 2. Do one thing: read the line, settle the fit, and read it again
+    const before = guide(village, save, 'hatch-catch')
+    const after = guide(village, settled(village, save, 'hatch-catch', 'fit', 'fine').save, 'hatch-catch')
+
+    // 3. Check: two things to do, and both at the printer
+    expect([before.words, after.words]).toEqual(['Decide how much room the catch needs', 'Print the catch'])
+    expect(before.to).toEqual({ room: 'bedroom', thing: 'printer-0' })
+    expect(after.to).toEqual(before.to)
+  })
+
+  it('says only to print it when the first layer is all there is', () => {
+    // 1. Set up: the letterbox flap, which asks nothing until the print starts
+    const save = job('letterbox-flap')
+
+    // 2. Do one thing: read the line
+    const next = guide(village, save, 'letterbox-flap')
+
+    // 3. Check: the same as ever
+    expect(next.words).toBe('Print the flap')
+  })
+
+  it('sends you for plastic before it says a word about the fit', () => {
+    // 1. Set up: the catch, and no plastic of any kind
+    const save = job('hatch-catch', { spools: { PLA: 0, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 } })
+
+    // 2. Do one thing: read the line
+    const next = guide(village, save, 'hatch-catch')
+
+    // 3. Check: Pat first
+    expect(next.words).toContain('out of plastic')
+  })
+})
+
+describe('every way it can go', () => {
+  it('leaves a repair mended, whatever plastic and whatever mistake', () => {
+    // 1. Set up: a big wheel gear in all five plastics, with each mistake there is and with none
+    const plastics: PlasticId[] = ['PLA', 'PETG', 'TPU', 'ASA', 'Nylon']
+    const mistakes: (Exclude<Showing, 'droops'> | undefined)[] = [undefined, 'too-tight', 'too-loose', 'snapped', 'sticks-out']
+    const prints = plastics.flatMap(plastic => mistakes.map((mistake): Print => ({ part: 'big-wheel-gear', plastic, skills: ['fit', 'layer'], ...(mistake ? { mistake } : {}) })))
+
+    // 2. Do one thing: fit every one of them
+    const after = prints.map(print => fit(village, job('big-wheel-gear', { open: ['home', 'street', 'harbour'], carrying: [print] }), 'big-wheel-gear', 0.5))
+
+    // 3. Check: twenty-five gears in, twenty-five piers open, and £90 each
+    expect(after.filter(save => save.open.includes('pier') && save.cash === 22 + 90 && save.asked.length === 0)).toHaveLength(25)
+  })
+})

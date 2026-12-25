@@ -6,7 +6,8 @@ import { ownPrinters, STALL_SELLS } from '../rules/helpers'
 import { find, findItem, forSale, salePlastic, uses } from '../rules/items'
 import { pickUp, stillToPrint } from '../rules/jobs'
 import { boxUp } from '../rules/orders'
-import { FOR_THE_STALL, hasStall, startPrint, startSale, whyNotSale } from '../rules/printing'
+import { FOR_THE_STALL, hasStall, startSale, whyNotSale } from '../rules/printing'
+import { startJob } from './bench'
 import { plasticFor } from './kinds'
 
 /** What the player does by their printers: take what is ready, put the next things on, and box up the orders. */
@@ -36,7 +37,7 @@ function startJobs(village: Village, save: Save, kind: Kind): Save {
     const printers = wanted === 0 ? [] : idlePrinters(after).toSorted((a, b) => Number(a.kind === 'large') - Number(b.kind === 'large'))
     const able = isBig(village, id) ? printers.filter(printer => printer.kind === 'large') : printers
     for (const printer of able.slice(0, wanted))
-      after = startPrint(village, after, printer.id, id, plasticFor(village, kind, id))
+      after = startJob(village, after, kind, { printer: printer.id, id, plastic: plasticFor(village, kind, id) })
   }
   return after
 }

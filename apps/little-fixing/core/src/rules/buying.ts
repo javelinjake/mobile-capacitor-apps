@@ -143,7 +143,7 @@ export function buyGear(village: Village, save: Save, id: GearId): Save {
   const kind = PRINTER_KINDS[id]
   return bank({
     ...save,
-    printers: kind ? [...save.printers, { id: `printer-${save.printers.length + 1}`, kind, job: null }] : save.printers,
+    printers: kind ? [...save.printers, { id: `printer-${save.printers.length + 1}`, kind, isNew: true, job: null }] : save.printers,
     canCarry: Math.max(save.canCarry, village.rules.carrying[id] ?? 0),
     gear: id === 'small-printer' || save.gear.includes(id) ? save.gear : [...save.gear, id],
   }, { what: 'bought', name, count: 1, money: -gearCosts(village, save, id) })

@@ -211,10 +211,10 @@ describe('talking to somebody', () => {
     const label = labelFor(village, save, person('Len'))
     const { save: after } = press(village, save, person('Len'), 0)
 
-    // 3. Check: given and paid for, and the pegboard still says the day you first mended it
+    // 3. Check: given and paid for, and the pegboard still says the day you first mended it, on a brass hook now
     expect(label).toBe('Give Len the knob')
     expect([after.cash - save.cash, after.carrying, after.asked]).toEqual([sells, [], []])
-    expect(after.fitted['radio-knob']).toEqual(everything['radio-knob'])
+    expect(after.fitted['radio-knob']).toEqual({ ...everything['radio-knob'], isNeat: true })
   })
 })
 

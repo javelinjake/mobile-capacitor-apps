@@ -31,7 +31,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
   const isArea = oneOf(village.areas.map(({ id }) => id))
   const isPlasticCount: Check = value => recordOf(isCount)(value) && Object.keys(value as object).every(isPlastic)
   const cameOut = { isNeat: maybe(oneOf([true])), mistake: maybe(oneOf(MISTAKES)) }
-  const print = { part: isText, plastic: isPlastic, for: maybe(isText), bench: maybe(oneOf(BENCHES)), printer: maybe(isText), ...cameOut, finish: maybe(oneOf(FINISHES)) }
+  const print = { part: isText, plastic: isPlastic, for: maybe(isText), bench: maybe(oneOf(BENCHES)), printer: maybe(isText), skills: maybe(listOf(oneOf(SKILLS))), ...cameOut, finish: maybe(oneOf(FINISHES)) }
   const isPrint = shapeOf(print)
   const isJob = shapeOf({ ...print, left: isMore, takes: isMore })
 
@@ -49,8 +49,8 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     found: listOf(isText),
     fitted: recordOf(shapeOf({ day: isCount, plastic: isPlastic, pieces: isCount, ...cameOut })),
     lastFitted: recordOf(isCount),
-    cracks: listOf(shapeOf({ part: isText, day: isCount })),
-    printers: listOf(shapeOf({ id: isText, kind: oneOf(['small', 'large', 'travelling']), job: value => value === null || isJob(value) })),
+    cracks: listOf(shapeOf({ part: isText, day: isCount, since: maybe(isCount) })),
+    printers: listOf(shapeOf({ id: isText, kind: oneOf(['small', 'large', 'travelling']), isNew: maybe(oneOf([true])), job: value => value === null || isJob(value) })),
     spools: isPlasticCount,
     shelf: listOf(isPrint),
     carrying: listOf(isPrint),

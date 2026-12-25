@@ -1,7 +1,7 @@
 import type { GearId, PlasticId, Village } from '../rules/types'
 import { find } from '../rules/items'
 
-/** The five kinds of player in the spec's table, and one who came along since. */
+/** The five kinds of player in the spec's table, and the ones who came along since. */
 
 export interface Kind {
   name: string
@@ -14,9 +14,11 @@ export interface Kind {
   picks: 'right' | 'wrong'
   /** Looks into everything broken they can get to, and never waits to be asked. */
   finds: boolean
+  /** How they are at the bench: always right, whatever happens to come out, or whichever button gets it over with. */
+  bench: 'neat' | 'careless' | 'lazy'
 }
 
-const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, picks: 'right', finds: false }
+const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, picks: 'right', finds: false, bench: 'neat' }
 
 export const KINDS: Kind[] = [
   everything,
@@ -28,6 +30,12 @@ export const KINDS: Kind[] = [
 
 /** Takes on everything they can find, the minute they can get to it. Nobody gets to the end sooner. */
 export const LOOKS_INTO_EVERYTHING: Kind = { ...everything, name: 'Looks into everything', finds: true }
+
+/** Does everything, and leaves the bench to luck: a loose one here, a nest there, now and then a neat one. */
+export const CARELESS: Kind = { ...everything, name: 'Careless at the bench', bench: 'careless' }
+
+/** Does everything, and settles for whatever the page opened on. */
+export const LAZY: Kind = { ...everything, name: 'Always takes the lazy way out', bench: 'lazy' }
 
 /** Does everything, and never once picks the right plastic. For testing that being wrong blocks nobody. */
 export const ALWAYS_WRONG: Kind = { ...everything, name: 'Always picks the wrong plastic', picks: 'wrong' }

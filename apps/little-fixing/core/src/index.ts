@@ -3,6 +3,7 @@
  * Date.now(). `rules` is what can happen; `places` is where; `story` is what everybody says; `play` is what a press of A
  * does with all three.
  */
+export * from './bench'
 export * from './clock'
 export * from './money'
 export * from './places/describe'
@@ -14,6 +15,7 @@ export * from './places/rooms'
 export * from './places/route'
 export { comesByTrain } from './places/station'
 export * from './places/types'
+export * from './play/bench'
 export * from './play/doing'
 export * from './play/glance'
 export * from './play/guide'
@@ -30,6 +32,7 @@ export * from './rules/dice'
 export * from './rules/helpers'
 export * from './rules/items'
 export * from './rules/jobs'
+export * from './rules/neat'
 export * from './rules/order-book'
 export * from './rules/orders'
 export * from './rules/printing'

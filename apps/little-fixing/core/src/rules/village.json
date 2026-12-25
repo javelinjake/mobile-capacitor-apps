@@ -204,8 +204,8 @@
     "plastic": {
       "printsInASpool": 9,
       "printsForABigPart": 3,
-      "wrongOneCracksFrom": 5,
-      "wrongOneCracksBy": 9
+      "wrongOneCracksFrom": 2,
+      "wrongOneCracksBy": 4
     },
     "carrying": {
       "backpack": 4,
@@ -541,6 +541,7 @@
       "big": false,
       "pays": 12,
       "sells": 12,
+      "skills": ["layer"],
       "needs": [
         "gate-handle"
       ],
@@ -591,6 +592,7 @@
       "big": false,
       "pays": 10,
       "sells": 9,
+      "skills": ["layer"],
       "needs": [
         "digger-wheel"
       ],
@@ -620,6 +622,7 @@
       "big": false,
       "pays": 40,
       "sells": 18,
+      "skills": ["layer"],
       "needs": [
         "radio-knob"
       ],
@@ -675,6 +678,9 @@
       "big": false,
       "pays": 22,
       "sells": 20,
+      "skills": ["fit"],
+      "fit": "turns",
+      "fitClue": "It swings round on that pin a hundred times a day! Let it swing!",
       "needs": [
         "tram-lever"
       ],
@@ -749,6 +755,9 @@
       "big": false,
       "pays": 18,
       "sells": 10,
+      "skills": ["fit"],
+      "fit": "stays",
+      "fitClue": "Once it’s on, it stays on. There is no form for a switch that comes loose.",
       "needs": [
         "tram-lever"
       ],
@@ -772,6 +781,9 @@
       "big": false,
       "pays": 20,
       "sells": 12,
+      "skills": ["fit"],
+      "fit": "stays",
+      "fitClue": "They go in for good. A plug that comes out is, strictly speaking, not a plug.",
       "needs": [
         "crane-switch"
       ],
@@ -799,6 +811,9 @@
       "big": false,
       "pays": 24,
       "sells": 16,
+      "skills": ["fit"],
+      "fit": "stays",
+      "fitClue": "I shall push it on once. I’d like it to stay put, unlike everything else out there.",
       "needs": [
         "crane-switch"
       ],
@@ -849,6 +864,9 @@
       "big": false,
       "pays": 20,
       "sells": 17,
+      "skills": ["fit"],
+      "fit": "slides",
+      "fitClue": "I take it off at night. A handle left on a reel is an invitation.",
       "needs": [
         "tram-lever"
       ],
@@ -872,6 +890,9 @@
       "big": false,
       "pays": 10,
       "sells": 6,
+      "skills": ["fit"],
+      "fit": "slides",
+      "fitClue": "Off for the wash, on for the chips, off for the wash. That’s its whole life.",
       "needs": [
         "tram-lever"
       ],
@@ -895,6 +916,9 @@
       "big": false,
       "pays": 14,
       "sells": 9,
+      "skills": ["fit"],
+      "fit": "stays",
+      "fitClue": "Once they’re on, they stay put. People in a queue pick at things.",
       "needs": [
         "salt-shaker-lid"
       ],
@@ -926,6 +950,9 @@
       "big": true,
       "pays": 90,
       "sells": 40,
+      "skills": ["fit", "layer"],
+      "fit": "turns",
+      "fitClue": "Round and round, all day, all summer. That’s the whole act!",
       "needs": [
         "crane-switch",
         "reel-handle"
@@ -955,6 +982,9 @@
       "big": false,
       "pays": 14,
       "sells": 9,
+      "skills": ["fit"],
+      "fit": "slides",
+      "fitClue": "I take it off every evening and put her hose to bed. She likes things put away.",
       "needs": [
         "vent-clips"
       ],
@@ -986,6 +1016,7 @@
       "big": true,
       "pays": 28,
       "sells": 21,
+      "skills": ["layer"],
       "needs": [
         "water-butt-tap"
       ],
@@ -1013,6 +1044,9 @@
       "big": false,
       "pays": 16,
       "sells": 11,
+      "skills": ["fit"],
+      "fit": "turns",
+      "fitClue": "It must turn with one finger. I’ll be holding her hand with the others.",
       "needs": [
         "hose-joint"
       ],
@@ -1037,6 +1071,7 @@
       "big": false,
       "pays": 22,
       "sells": 12,
+      "skills": ["plate"],
       "needs": [
         "vent-clips"
       ],
@@ -1091,6 +1126,9 @@
       "big": false,
       "pays": 26,
       "sells": 18,
+      "skills": ["fit"],
+      "fit": "turns",
+      "fitClue": "It goes round and round behind me all the way up the row. Like news.",
       "needs": [
         "vent-clips",
         "reel-handle"
@@ -1115,6 +1153,7 @@
       "big": false,
       "pays": 15,
       "sells": 13,
+      "skills": ["plate"],
       "needs": [
         "vent-clips"
       ],
@@ -1146,6 +1185,7 @@
       "big": false,
       "pays": 60,
       "sells": 20,
+      "skills": ["layer"],
       "needs": [
         "hive-spacers"
       ],
@@ -1196,6 +1236,7 @@
       "big": false,
       "pays": 24,
       "sells": 15,
+      "skills": ["way"],
       "needs": [
         "coin-scoop"
       ],
@@ -1227,6 +1268,9 @@
       "big": false,
       "pays": 26,
       "sells": 24,
+      "skills": ["fit", "way"],
+      "fit": "turns",
+      "fitClue": "It swings open, and it swings shut. It’s the only thing he looks forward to.",
       "needs": [
         "coin-scoop"
       ],
@@ -1251,6 +1295,7 @@
       "big": false,
       "pays": 30,
       "sells": 5,
+      "skills": ["plate"],
       "needs": [
         "big-wheel-gear"
       ],
@@ -1279,6 +1324,7 @@
       "big": false,
       "pays": 34,
       "sells": 16,
+      "skills": ["plate"],
       "needs": [
         "hook-a-duck-rings"
       ]
@@ -1309,6 +1355,7 @@
       "big": true,
       "pays": 38,
       "sells": 26,
+      "skills": ["layer"],
       "needs": [
         "big-wheel-gear"
       ],
@@ -1336,6 +1383,7 @@
       "big": false,
       "pays": 22,
       "sells": 12,
+      "skills": ["way"],
       "needs": [
         "salt-shaker-lid",
         "big-wheel-gear"
@@ -1360,6 +1408,7 @@
       "big": false,
       "pays": 18,
       "sells": 8,
+      "skills": ["way"],
       "needs": [
         "big-wheel-gear"
       ],
@@ -1383,6 +1432,7 @@
       "big": false,
       "pays": 0,
       "sells": 9,
+      "skills": ["way"],
       "needs": [
         "big-wheel-gear"
       ]
@@ -1405,6 +1455,7 @@
       "big": false,
       "pays": 18,
       "sells": 9,
+      "skills": ["shape"],
       "needs": [
         "station-clock-hand"
       ],
@@ -1432,6 +1483,7 @@
       "big": false,
       "pays": 26,
       "sells": 15,
+      "skills": ["way"],
       "needs": [
         "station-clock-hand"
       ],
@@ -1463,6 +1515,7 @@
       "big": false,
       "pays": 40,
       "sells": 22,
+      "skills": ["shape"],
       "needs": [
         "reel-handle",
         "signal-lever-cap"
@@ -1486,6 +1539,9 @@
       "big": false,
       "pays": 18,
       "sells": 7,
+      "skills": ["fit"],
+      "fit": "stays",
+      "fitClue": "They go on for good, please. Children collect anything that comes loose. I did.",
       "needs": [
         "station-clock-hand"
       ],
@@ -1513,6 +1569,7 @@
       "big": false,
       "pays": 24,
       "sells": 17,
+      "skills": ["shape"],
       "needs": [
         "ticket-machine-gear"
       ],
@@ -1542,6 +1599,7 @@
       "big": false,
       "pays": 20,
       "sells": 14,
+      "skills": ["shape"],
       "needs": [
         "signal-lever-cap"
       ],
@@ -1573,6 +1631,7 @@
       "big": true,
       "pays": 70,
       "sells": 28,
+      "skills": ["way", "layer"],
       "needs": [
         "big-wheel-gear",
         "ticket-machine-gear"
@@ -1599,6 +1658,7 @@
       "big": false,
       "pays": 0,
       "sells": 10,
+      "skills": ["shape"],
       "needs": [
         "works-door-crank"
       ]
@@ -1625,6 +1685,9 @@
       "big": false,
       "pays": 0,
       "sells": 12,
+      "skills": ["fit"],
+      "fit": "slides",
+      "fitClue": "It slides open when it’s hot and shut when it isn’t. Twice a day. Three times, with that pigeon.",
       "needs": [
         "works-door-crank"
       ],
@@ -1652,6 +1715,9 @@
       "big": false,
       "pays": 30,
       "sells": 15,
+      "skills": ["fit"],
+      "fit": "turns",
+      "fitClue": "Somebody turns that tap every ten seconds, from ten until quarter past.",
       "needs": [
         "steam-tap-knob",
         "works-door-crank"
@@ -1680,6 +1746,7 @@
       "big": true,
       "pays": 0,
       "sells": 30,
+      "skills": ["gears"],
       "needs": [
         "works-door-crank"
       ],
@@ -1707,6 +1774,9 @@
       "big": false,
       "pays": 50,
       "sells": 25,
+      "skills": ["fit"],
+      "fit": "slides",
+      "fitClue": "It comes off when I’ve finished looking. It lives in my pocket, with the toffees.",
       "needs": [
         "pattern-drawer-pulls"
       ],
@@ -1738,6 +1808,7 @@
       "big": true,
       "pays": 60,
       "sells": 32,
+      "skills": ["gears", "layer"],
       "needs": [
         "telescope-focus-knob"
       ]
@@ -1761,6 +1832,7 @@
       "big": false,
       "pays": 20,
       "sells": 5,
+      "skills": ["plate"],
       "needs": [
         "missing-f",
         "telescope-focus-knob"
@@ -1785,6 +1857,9 @@
       "big": false,
       "pays": 25,
       "sells": 13,
+      "skills": ["fit"],
+      "fit": "stays",
+      "fitClue": "Once it’s on, I never want to think about it again. I’ll be thinking about the hill.",
       "needs": [
         "dome-wheel"
       ]
@@ -1834,6 +1909,9 @@
       "big": true,
       "pays": 0,
       "sells": 60,
+      "eachPiece": [[], ["layer"], ["fit"], ["plate"], ["way"], ["shape"], ["gears"], []],
+      "fit": "turns",
+      "fitClue": "It goes round all night, every night, and nobody should ever have to hear it.",
       "needs": [
         "tram-lever",
         "lantern-clips",
