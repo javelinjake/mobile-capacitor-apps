@@ -1,5 +1,5 @@
-import type { BenchId, Order, Save, Village, WhyNot } from '@ld/little-fixing-core'
-import { findItem, forSale, hasStall, orderStage, printMinutes, saleMinutes, stillToPrint, whyNot, whyNotSale } from '@ld/little-fixing-core'
+import type { BenchId, FinishId, Order, Save, Village, WhyNot } from '@ld/little-fixing-core'
+import { canHaveAFinish, countInTheBox, findItem, finishesLeft, FOR_THE_STALL, forSale, hasStall, orderStage, printMinutes, saleMinutes, stillToPrint, whyNot, whyNotSale } from '@ld/little-fixing-core'
 
 /** What there is to print, and why a thing cannot be. The rules decide all of it; this only asks them. */
 
@@ -47,14 +47,24 @@ function forTheBox(village: Village, save: Save): Wanted[] {
   if (!hasStall(save))
     return []
   return forSale(village, save)
-    .map(({ id }): Wanted => ({ id: `stall ${id}`, item: id, for: 'stall', count: save.stock[id] ?? 0 }))
+    .map(({ id }): Wanted => ({ id: `stall ${id}`, item: id, for: 'stall', count: countInTheBox(save, id) }))
     .sort((a, b) => a.count - b.count)
 }
 
+/** The finishes a copy for the stall could be printed in, on this printer, with what is left of them. */
+export function finishesFor(village: Village, save: Save, { printer }: At, item: string): FinishId[] {
+  if (!canHaveAFinish(village, save, item, FOR_THE_STALL))
+    return []
+  return finishesLeft(village, save).map(({ id }) => id).filter(id => whyNotSale(village, save, printer, item, id) === null)
+}
+
 /** Why it cannot be printed here now, whatever it is made in. Being out of one plastic is not a reason while another would do. */
-export function whyNotPrint(village: Village, save: Save, { printer, bench }: At, { item, for: whoFor }: Wanted): WhyNot | null {
-  if (whoFor !== 'job')
-    return whyNotSale(village, save, printer, item)
+export function whyNotPrint(village: Village, save: Save, at: At, { item, for: whoFor }: Wanted): WhyNot | null {
+  const { printer, bench } = at
+  if (whoFor !== 'job') {
+    const reason = whyNotSale(village, save, printer, item)
+    return whoFor === 'stall' && finishesFor(village, save, at, item).length > 0 ? null : reason
+  }
   const reasons = village.plastics.map(({ id }) => whyNot(village, save, printer, item, id, bench))
   return reasons.includes(null) ? null : reasons.find(reason => reason !== 'no-plastic') ?? 'no-plastic'
 }

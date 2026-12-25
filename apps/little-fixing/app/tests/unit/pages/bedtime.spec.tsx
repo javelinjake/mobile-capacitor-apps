@@ -78,6 +78,18 @@ describe('bedtime', () => {
     screen.getByText('Tomorrow’s Saturday. There are 3 things in the box for the stall.')
   })
 
+  it('says what the van is bringing in the morning, and nothing about a later one', () => {
+    // 1. Set up: three spools and one of silk for tomorrow, and three more for the day after
+    const deliveries = [{ id: 'van-1', day: 3, spools: { PLA: 2 }, finishes: { silk: 1 } }, { id: 'van-2', day: 4, spools: { ASA: 3 } }]
+
+    // 2. Do one thing: go to bed
+    openBedtime({ deliveries, today: [{ what: 'bought', name: 'Spool by van', count: 3, money: -52 }] })
+
+    // 3. Check: three, and what they cost is in the day’s money
+    screen.getByText('The van’s bringing 3 spools in the morning.')
+    expect(money()).toEqual(['3 spools by van−£52'])
+  })
+
   it('says nothing about the stall or parcels on the night the light comes back', () => {
     // 1. Set up: a Saturday with the stall still open, things in the box and a parcel in your hand
     const saturday: Partial<Save> = { day: 27, minute: 21 * 60 + 30, stock: { 'vent-clips': 2 }, carrying: [{ part: 'gate-handle', plastic: 'ASA', for: 'order-1' }] }

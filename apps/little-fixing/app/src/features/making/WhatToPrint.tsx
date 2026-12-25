@@ -1,7 +1,7 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
 import { find, findItem, isUnsigned, pounds, village } from '@ld/little-fixing-core'
-import { Icon } from './Icon'
+import { Icon } from '@/components/Icon'
 import { nameOf, whyNotPrint } from './wanted'
 import { shortReason } from './words'
 

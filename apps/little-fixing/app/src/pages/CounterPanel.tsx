@@ -4,6 +4,7 @@ import { BIG_USES, gearBought, hasOneSpare, pounds, PRINTS_A_SPOOL, rooms, spare
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { Gear, Spare, Spool } from '@/features/making/ForSale'
+import { StampCard } from '@/features/making/StampCard'
 
 const SHOP: Record<Seller, RoomId> = { Pat: 'post-office', Dov: 'chandlery' }
 
@@ -57,6 +58,7 @@ export function CounterPanel({ page: { seller }, shown: { save }, style, play }:
     >
       <section>
         <h2 className="text-xl text-primary">Plastic</h2>
+        <StampCard save={save} />
         <ul>
           {seller === 'Pat' && hasOneSpare(village, save) ? <Spare save={save} onTake={() => buy(before => spareTaken(village, before))} /> : null}
           {spools.map(({ id }) => <Spool key={id} save={save} plastic={id} onBuy={() => buy(before => spoolBought(village, before, id))} onShort={onShort} />)}

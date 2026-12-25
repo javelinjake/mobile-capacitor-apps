@@ -1,7 +1,7 @@
 import type { Room, Save, Tile } from '@ld/little-fixing-core'
 import type { Shown } from './shown'
 import type { sound } from '@/lib/sound'
-import { ownPrinters, rooms, underfoot } from '@ld/little-fixing-core'
+import { onTheStep, ownPrinters, rooms, underfoot } from '@ld/little-fixing-core'
 import { isYoursDone } from './noticing'
 
 /** What of the sound the village needs, so a test can stand in for it. */
@@ -58,6 +58,8 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
       speakers.play('beep')
     if (save.cash > before.save.cash)
       speakers.play('coin')
+    if (save !== before.save && onTheStep(save).length > onTheStep(before.save).length)
+      speakers.play('van')
     if (page && page !== before.page)
       turnTo(page)
   }
@@ -70,8 +72,10 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
       speakers.play('organ-broken')
     else if (page.kind === 'pegboard')
       speakers.play('drawer')
-    else if (page.kind === 'notebook')
+    else if (page.kind === 'notebook' || page.kind === 'ordering')
       speakers.play('page')
+    else if (page.kind === 'parcel')
+      speakers.play('parcel')
   }
 
   arrive(before)

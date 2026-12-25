@@ -1,6 +1,6 @@
 import type { Part } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
-import { countFitted, nextFor, pounds, village } from '@ld/little-fixing-core'
+import { countFitted, countInTheBox, nextFor, pounds, village } from '@ld/little-fixing-core'
 import { useState } from 'react'
 import { Hooks } from '@/features/board/Hooks'
 import { newestPeg, pegState, pegStory, pegTitle, soldSoFar } from '@/features/board/peg-words'
@@ -49,7 +49,7 @@ export function PegboardPanel({ shown: { save, room }, style, play }: PageProps<
       )}
     >
       <p className="text-lg" aria-live="polite">{part ? pegStory(save, part) : 'Sixty hooks. Everything you mend goes up here, and then you can print more of it to sell.'}</p>
-      {part && state === 'made' ? <Numbers part={part} made={save.fitted[part.id]!.plastic} sold={soldSoFar(save, part.id)} inTheBox={save.stock[part.id] ?? 0} /> : null}
+      {part && state === 'made' ? <Numbers part={part} made={save.fitted[part.id]!.plastic} sold={soldSoFar(save, part.id)} inTheBox={countInTheBox(save, part.id)} /> : null}
     </PicturePage>
   )
 }

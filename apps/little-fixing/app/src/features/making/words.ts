@@ -1,6 +1,6 @@
 import type { BenchId, PlasticId, Save, Village, WhyNot } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { areaName, benchInUse, clockWords, find, findItem, hasCracked, isUnsigned, NOD_OFF, noteFor, ownPrinters, partWords, pounds, ROOM_OF, salePlastic, told, TRAVELLING_LIMIT, uses, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
+import { areaName, benchInUse, canHaveAFinish, clockWords, copySells, find, findItem, finishesLeft, FOR_THE_STALL, hasCracked, isUnsigned, NOD_OFF, noteFor, ownPrinters, partWords, pounds, ROOM_OF, salePlastic, told, TRAVELLING_LIMIT, uses, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
 
 /** What the printer page says that is not part of the story. */
 
@@ -34,9 +34,16 @@ export function andAlso(village: Village, save: Save, { item, for: whoFor, order
   if (whoFor === 'job')
     return hasCracked(village, save, item) ? `${save.fitted[item]!.plastic} cracked, last time.` : null
   if (!order)
-    return `They sell for ${pounds(findItem(village, item).sells)}.`
+    return sellsFor(village, save, item)
   const more = count > 2 ? ` ${count - 1} more people want the same.` : count === 2 ? ' One more person wants the same.' : ''
   return `${pounds(order.price)} once it’s posted.${more}`
+}
+
+/** What goes on the ticket, and what a third more would be when there is something on the rack to print it in. */
+function sellsFor(village: Village, save: Save, item: string): string {
+  const [finish] = canHaveAFinish(village, save, item, FOR_THE_STALL) ? finishesLeft(village, save) : []
+  const inAFinish = finish ? `, or ${pounds(copySells(village, { item, finish: finish.id }))} in a finish` : ''
+  return `They sell for ${pounds(findItem(village, item).sells)}${inAFinish}.`
 }
 
 /** "Takes 1 hour 10 minutes", how much of a spool when it is a lot, and which piece when there are eight. */

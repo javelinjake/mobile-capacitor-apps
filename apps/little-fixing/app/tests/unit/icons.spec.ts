@@ -9,6 +9,7 @@ const everything = [
   ...village.everyday.map(({ id }) => id),
   ...village.gear.map(({ id }) => id),
   ...village.plastics.map(({ id }) => `spool-${id}`),
+  ...village.finishes.map(({ id }) => `spool-${id}`),
   ...HANDED_TO_YOU,
 ]
 
@@ -55,6 +56,23 @@ describe('the icons', () => {
 
     // 3. Check: nothing was thrown away
     expect(different.size).toBe(drawings.length)
+  })
+})
+
+describe('a thing in a finish', () => {
+  it('is the same shape in other colours, with the same plum outline', () => {
+    // 1. Set up: the plain dragon eggs
+    const plain = squaresOf(iconUrl('dragon-eggs'))
+    const shapeOf = (id: string) => outlinedRows(id).map(row => row.replace(/[^.]/g, 'K'))
+
+    // 2. Do one thing: draw them in all four
+    const drawn = village.finishes.map(({ id }) => `dragon-eggs in ${id}`)
+
+    // 3. Check: the shape never changes, the outline stays, and no two of the five look alike
+    expect(drawn.map(shapeOf)).toEqual(drawn.map(() => shapeOf('dragon-eggs')))
+    expect(new Set([iconUrl('dragon-eggs'), ...drawn.map(iconUrl)]).size).toBe(5)
+    const outline = (squares: typeof plain) => squares.filter(({ colour }) => colour === INK.K).length
+    expect(outline(squaresOf(iconUrl(drawn[0]!)))).toBeGreaterThan(0)
   })
 })
 

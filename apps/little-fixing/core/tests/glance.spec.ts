@@ -4,6 +4,7 @@ import { rooms } from '../src/places/rooms'
 import { wayOn } from '../src/play/glance'
 import { guide, thingOf } from '../src/play/guide'
 import { press } from '../src/play/press'
+import { PATS_VAN } from '../src/rules/deliveries'
 import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
 import * as told from '../src/story/told'
@@ -13,7 +14,8 @@ const allParts = village.parts.map(({ id }) => id)
 const everyScene = scenes.map(({ id }) => id)
 /** Left to find your own way, unless a test says otherwise. */
 const way = (save: Save, changes: Partial<{ following: string | null, isLed: boolean }> = {}) => wayOn(village, save, { following: null, isLed: false, here: null, ...changes })
-const outOfTheGate = (changes: Partial<Save> = {}) => saveWith({ day: 2, minute: 600, open: ['home', 'street'], fitted: fitted('gate-handle'), lastFitted: { Bex: 1 }, seen: ['first-morning'], ...changes })
+/** Day 2, and Pat has already told you about the van. */
+const outOfTheGate = (changes: Partial<Save> = {}) => saveWith({ day: 2, minute: 600, open: ['home', 'street'], fitted: fitted('gate-handle'), lastFitted: { Bex: 1 }, seen: ['first-morning', PATS_VAN], ...changes })
 /** Everything mended but these, every scene played but those, and nobody ready to ask again. */
 function lateOn(unmended: string[], unseen: string[], changes: Partial<Save> = {}) {
   return saveWith({
@@ -99,6 +101,17 @@ describe('the line at the bottom, when you are finding your own way', () => {
       '3 things to mend, 1 printed, 1 person after a word',
       '3 things to mend, 1 printed, or there’s bed',
     ])
+  })
+
+  it('counts Pat, who wants to tell you about the van, until you have heard about it', () => {
+    // 1. Set up: day 2, with Pat’s letterbox already in the notebook
+    const before = outOfTheGate({ asked: ['letterbox-flap'], seen: ['first-morning'] })
+
+    // 2. Do one thing: read it before and after hearing about the van
+    const words = [before, { ...before, seen: [...before.seen, PATS_VAN] }].map(save => way(save).words)
+
+    // 3. Check: one person fewer
+    expect(words).toEqual(['1 thing to mend, 4 people after a word', '1 thing to mend, 3 people after a word'])
   })
 
   it('names the one thing you are carrying, because you picked it up', () => {

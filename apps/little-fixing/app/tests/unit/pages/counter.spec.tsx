@@ -106,6 +106,36 @@ describe('a shop counter', () => {
   })
 })
 
+describe('the stamp card on the counter', () => {
+  it('says how far it is to a free spool, and counts up as you buy', () => {
+    // 1. Set up: two stamps, and enough for a spool
+    atPats({ cash: 100, stamps: 2 })
+    screen.getByText('Pat’s card. 2 more, then one free.')
+
+    // 2. Do one thing: buy one
+    press('Buy a spool of PLA, £14')
+
+    // 3. Check: three of the four, in words and for a screen reader
+    screen.getByText('Pat’s card. 1 more, then one free.')
+    screen.getByRole('img', { name: '3 of 4 stamps' })
+  })
+
+  it('makes every spool free when it is full, until you have taken one', () => {
+    // 1. Set up: a full card, and not a penny
+    const { shown } = atPats({ cash: 0, stamps: 4, spools: { ...NONE, PLA: 4 } })
+    screen.getByText('Your card’s full. The next spool’s free.')
+
+    // 2. Do one thing: take the dearest one Pat has
+    press('Take a spool of TPU, Free')
+
+    // 3. Check: it is yours for nothing, it says what for, and the prices are back
+    const { save } = shown()
+    expect([save.spools.TPU, save.cash, save.stamps]).toEqual([9, 0, 0])
+    expect(screen.getByRole('status').textContent).toMatch(/^A spool of TPU, for one full card\./)
+    screen.getByRole('button', { name: 'Buy a spool of TPU, £22 £22 short' })
+  })
+})
+
 describe('pat’s spare spool', () => {
   const stuck: Partial<Save> = { cash: 3, spools: NONE, asked: ['gate-handle'], measured: ['gate-handle'] }
 

@@ -1,6 +1,6 @@
 import type { Order, Printer, Save } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
-import { find, village } from '@ld/little-fixing-core'
+import { find, PATS_VAN, village } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
@@ -280,6 +280,118 @@ describe('a copy to sell', () => {
 
     // 3. Check: the printer is busy with a copy for the box
     expect(shown().save.printers[0]!.job).toMatchObject({ part: 'stall-pegs', for: 'stall' })
+  })
+})
+
+describe('a plastic that has run out', () => {
+  const heard: Partial<Save> = { day: 2, cash: 100, open: ['home', 'street'], seen: [PATS_VAN], fitted: done('gate-handle') }
+  const outOfASA: Partial<Save> = { ...heard, spools: { ...FULL, ASA: 0 }, orders: [order('order-1', 'gate-handle', 9)] }
+  const SOME = /^Order some for/
+
+  it('can be ordered for the morning from the printer, and you come back to the same page', () => {
+    // 1. Set up: an order for something in ASA, no ASA, and Pat has told you about the van
+    const { shown } = openPage(PRINTER, { save: outOfASA })
+
+    // 2. Do one thing: order some, and then think better of it
+    press('Order some for the morning')
+    const opened = shown().page
+    press('Not now')
+
+    // 3. Check: a slip, and then the gate handle again
+    expect(opened).toEqual({ kind: 'ordering' })
+    screen.getByRole('heading', { name: 'Gate handle' })
+  })
+
+  it('says which day instead, once the van has gone', () => {
+    // 1. Set up: the same, at ten past five on a Tuesday
+    openPage(PRINTER, { save: { ...outOfASA, minute: 17 * 60 + 10 } })
+
+    // 2. Do one thing: read the button
+    const button = screen.getByRole('button', { name: SOME })
+
+    // 3. Check: Thursday
+    expect(button.textContent).toBe('Order some for Thursday')
+  })
+
+  it('says when more is coming, if you have ordered it already', () => {
+    // 1. Set up: three spools of ASA for the morning
+    openPage(PRINTER, { save: { ...outOfASA, deliveries: [{ id: 'van-1', day: 3, spools: { ASA: 3 } }] } })
+
+    // 2. Do one thing: look for the words
+    const words = screen.getByText(/^More/)
+
+    // 3. Check: tomorrow
+    expect(words.textContent).toBe('More ASA comes tomorrow.')
+  })
+
+  it('has no such button before Pat has told you, or while you have enough of everything', () => {
+    // 1. Set up: out of ASA on a day before the van, and a full rack on a day after
+    openPage(PRINTER, { save: { ...outOfASA, seen: [] } })
+    const before = screen.queryByRole('button', { name: SOME })
+    cleanup()
+
+    // 2. Do one thing: the full rack
+    openPage(PRINTER, { save: { ...outOfASA, spools: FULL } })
+
+    // 3. Check: neither
+    expect([before, screen.queryByRole('button', { name: SOME })]).toEqual([null, null])
+  })
+})
+
+describe('a finish on the printer page', () => {
+  const silky: Partial<Save> = { day: 6, spools: FULL, fitted: done('stall-pegs'), finishes: { silk: 5, wood: 0, glow: 0, beach: 0 } }
+  const at = (item: string): AppPage => ({ kind: 'printer', printer: 'printer-1', item })
+
+  it('can be chosen for a copy for the stall, with what is left and what it sells for', () => {
+    // 1. Set up: dragon eggs for the stall, and five prints of silk
+    const { shown } = openPage(at('dragon-eggs'), { save: silky })
+    const plain = screen.getByRole<HTMLInputElement>('radio', { name: /^PLA/ })
+    const before = plain.checked
+
+    // 2. Do one thing: pick the silk, and print them
+    pick(/^Silk, 5 left ?Sells for £32$/)
+    press(/^Print/)
+
+    // 3. Check: it was going to be plain until you said, and it is silk that has been used
+    expect(before).toBe(true)
+    const { save } = shown()
+    expect(save.printers[0]!.job).toMatchObject({ part: 'dragon-eggs', for: 'stall', finish: 'silk' })
+    expect([save.finishes.silk, save.spools]).toEqual([4, FULL])
+  })
+
+  it('is never offered for a repair, for an order, or for a copy of something that is not PLA', () => {
+    // 1. Set up: the silk, and one of each of those
+    const saves: [string, Partial<Save>][] = [
+      ['gate-handle', wants('gate-handle')],
+      ['dragon-eggs', { orders: [order('order-1', 'dragon-eggs', 24)] }],
+      ['plant-pots', {}],
+    ]
+
+    // 2. Do one thing: look for silk on each page
+    const found = saves.map(([item, more]) => {
+      openPage(at(item), { save: { ...silky, ...more, spools: FULL } })
+      const silk = screen.queryByText(/Silk/)
+      cleanup()
+      return silk
+    })
+
+    // 3. Check: nowhere
+    expect(found).toEqual([null, null, null])
+  })
+
+  it('will do when the plain PLA has run out, and then it asks you to pick', () => {
+    // 1. Set up: no PLA, and the silk
+    const { shown } = openPage(at('dragon-eggs'), { save: { ...silky, spools: { ...FULL, PLA: 0 } } })
+    const button = screen.getByRole<HTMLButtonElement>('button', { name: /^Pick a spool/ })
+    const before = [button.disabled, screen.getByRole<HTMLInputElement>('radio', { name: /^PLA, none left/ }).disabled]
+
+    // 2. Do one thing: pick it, and print
+    pick(/^Silk/)
+    press(/^Print/)
+
+    // 3. Check: nothing was chosen for you, and it is printing in silk
+    expect(before).toEqual([true, true])
+    expect(shown().save.printers[0]!.job).toMatchObject({ finish: 'silk' })
   })
 })
 

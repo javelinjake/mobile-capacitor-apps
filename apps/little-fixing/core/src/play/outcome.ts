@@ -8,7 +8,7 @@ export type Page
     | { kind: 'printer', printer: string, bench?: BenchId, item?: string }
     | { kind: 'counter', seller: Seller }
     | { kind: 'place', place: PlaceId }
-    | { kind: 'notebook' }
+    | { kind: 'notebook', tab?: 'orders' }
     /** A slip for Pat's van. */
     | { kind: 'ordering' }
     /** What was in the parcel you have just opened. */

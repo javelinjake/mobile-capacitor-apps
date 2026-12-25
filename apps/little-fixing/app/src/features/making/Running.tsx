@@ -1,6 +1,6 @@
 import type { Printer, Save } from '@ld/little-fixing-core'
-import { told, village } from '@ld/little-fixing-core'
-import { Icon } from './Icon'
+import { copyKey, finishCalled, told, village } from '@ld/little-fixing-core'
+import { Icon } from '@/components/Icon'
 import { nameOf } from './wanted'
 import { readyAt } from './words'
 
@@ -9,11 +9,11 @@ export function Running({ save, job }: { save: Save, job: NonNullable<Printer['j
   return (
     <>
       <div className="flex items-center gap-3">
-        <Icon id={job.part} times={4} />
+        <Icon id={copyKey({ item: job.part, finish: job.finish })} times={4} />
         <p>{told.printerRunning(nameOf(village, job.part), job.left)[0]!.words}</p>
       </div>
       <progress className="progress h-4 progress-primary" aria-label="How far it has got" max={job.takes} value={job.takes - job.left} />
-      <p>{`In ${job.plastic}. Ready at ${readyAt(save, job.left)}.`}</p>
+      <p>{`In ${job.finish ? finishCalled(village, job.finish).name.toLowerCase() : job.plastic}. Ready at ${readyAt(save, job.left)}.`}</p>
     </>
   )
 }

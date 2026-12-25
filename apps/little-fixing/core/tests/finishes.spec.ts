@@ -1,5 +1,6 @@
 import type { Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
+import { printCopy } from '../src/play/doing'
 import { passTime } from '../src/rules/day'
 import { addFinish, copyKey, copySells, countInTheBox, finishesLeft, readCopy } from '../src/rules/finishes'
 import { canHaveAFinish, FOR_THE_STALL, startSale, whyNotSale } from '../src/rules/printing'
@@ -51,6 +52,19 @@ describe('a finish', () => {
     expect(whyNotSale(village, save, 'printer-1', 'dragon-eggs', 'beach')).toBe('no-plastic')
     expect(after).toBe(save)
     expect(finishesLeft(village, save).map(({ id }) => id)).toEqual(['silk'])
+  })
+})
+
+describe('starting a print in a finish', () => {
+  it('says the finish, and not the plastic it is made of', () => {
+    // 1. Set up: silk on the rack
+    const save = withSilk
+
+    // 2. Do one thing: start dragon eggs in it, from the page
+    const { says } = printCopy(village, save, 'printer-1', 'dragon-eggs', FOR_THE_STALL, 'silk')
+
+    // 3. Check: silk
+    expect(says[0]!.words).toMatch(/^Dragon eggs, in silk\. /)
   })
 })
 

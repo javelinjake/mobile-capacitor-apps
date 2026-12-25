@@ -181,6 +181,27 @@ describe('the stall', () => {
     expect(screen.getByRole('img').getAttribute('aria-label')).toBe('Your stall on the pier with the lights on. On the table: nothing left')
   })
 
+  it('names the finish a thing is in, while they hold it up and when it has sold', () => {
+    // 1. Set up: one box of dragon eggs in silk, on a Saturday when whoever stops will pay what is on the ticket
+    const stock = { 'dragon-eggs in silk': 1 }
+    const { save } = gameWith({ ...SATURDAY, stock }).getShown()
+    const day = Array.from({ length: 50 }, (_, week) => 6 + week * 7).find((saturday) => {
+      const [talker] = stallDay(village, { ...save, day: saturday }).talkers
+      return talker!.limit >= talker!.price
+    })!
+    openStall(stock, { day })
+    const asked = screen.getByRole('dialog').textContent
+
+    // 2. Do one thing: keep to the ticket
+    press('Keep to £32')
+    press(NEXT)
+
+    // 3. Check: £32 is a third more than £24, and the line for it says silk
+    expect(EGGS).toBe(24)
+    expect(asked).toContain('£32')
+    expect(lines()).toEqual(['Dragon eggs, silk£32'])
+  })
+
   it('is only a table once the evening is over', () => {
     // 1. Set up: this Saturday’s stall has been and gone
     const { shown } = openStall({ 'vent-clips': 10 }, { lastStall: 6 })

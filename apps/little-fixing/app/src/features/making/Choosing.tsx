@@ -2,7 +2,7 @@ import type { PlasticId, Save } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
 import { find, salePlastic, uses, village } from '@ld/little-fixing-core'
 import { haptics } from '@/lib/feedback'
-import { Icon } from './Icon'
+import { Icon } from '@/components/Icon'
 import { minutesFor } from './wanted'
 import { andAlso, samePlastic, takes, whereSold, whoWants } from './words'
 

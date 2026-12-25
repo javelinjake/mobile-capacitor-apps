@@ -6,6 +6,8 @@ import { CounterPanel } from './CounterPanel'
 import { EndingPanel } from './EndingPanel'
 import { MeasurePanel } from './MeasurePanel'
 import { NotebookPanel } from './NotebookPanel'
+import { OrderingPanel } from './OrderingPanel'
+import { ParcelPanel } from './ParcelPanel'
 import { PegboardPanel } from './PegboardPanel'
 import { PlacePanel } from './PlacePanel'
 import { PrinterPanel } from './PrinterPanel'
@@ -23,6 +25,8 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   counter: { room: 'side', Page: CounterPanel },
   place: { room: 'side', Page: PlacePanel },
   notebook: { room: 'side', Page: NotebookPanel },
+  ordering: { room: 'side', Page: OrderingPanel },
+  parcel: { room: 'side', Page: ParcelPanel },
   pegboard: { room: 'whole', Page: PegboardPanel },
   bedtime: { room: 'whole', Page: BedtimePanel },
   stall: { room: 'whole', Page: StallPanel },

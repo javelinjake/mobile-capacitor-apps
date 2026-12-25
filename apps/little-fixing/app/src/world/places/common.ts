@@ -1,7 +1,7 @@
-import type { BenchId, Printer, Save } from '@ld/little-fixing-core'
+import type { BenchId, Print, Printer, Save } from '@ld/little-fixing-core'
 import type { PrinterLook } from '../art/printer'
 import type { Moment, Sprite } from './types'
-import { onTheBed, ownPrinters } from '@ld/little-fixing-core'
+import { copyKey, onTheBed, ownPrinters } from '@ld/little-fixing-core'
 import { paintCat } from '../art/bits'
 import { paintNozzle, paintPrinter, PRINT_STAGES } from '../art/printer'
 import { paintBench, paintShelf } from '../art/workshop'
@@ -9,6 +9,9 @@ import { takeTurns } from './types'
 
 /** How many rows of a print are done. */
 const rowsMade = ({ left, takes }: { left: number, takes: number }) => Math.floor((1 - left / takes) * PRINT_STAGES)
+
+/** The icon for a print, in whatever finish it is in. */
+const pictureOf = (print?: Print) => print ? copyKey({ item: print.part, finish: print.finish }) : ''
 
 /** Things that turn up in more than one place, so they are drawn once. `x` is the left edge and `feet` the bottom. */
 
@@ -31,7 +34,7 @@ export function printerSprites(slot: number, x: number, feet: number, isHere: (s
           return null
         const { kind, job } = printer
         const ready = onTheBed(save, printer)
-        return `${kind}/${job ? 'printing' : ready ? 'ready' : 'idle'}/${job?.part ?? ready?.part ?? ''}/${job ? rowsMade(job) : ready ? PRINT_STAGES : 0}`
+        return `${kind}/${job ? 'printing' : ready ? 'ready' : 'idle'}/${pictureOf(job ?? ready)}/${job ? rowsMade(job) : ready ? PRINT_STAGES : 0}`
       },
     },
     {
@@ -78,7 +81,7 @@ export function shelfSprite(x: number, feet: number, isHere: (save: Save) => boo
     x,
     feet,
     looks: name => paintShelf(name.split('/').filter(Boolean)),
-    now: ({ save }) => isHere(save) ? save.shelf.filter(({ bench, printer }) => !bench && !printer).slice(0, 4).map(({ part }) => part).join('/') : null,
+    now: ({ save }) => isHere(save) ? save.shelf.filter(({ bench, printer }) => !bench && !printer).slice(0, 4).map(pictureOf).join('/') : null,
   }
 }
 
