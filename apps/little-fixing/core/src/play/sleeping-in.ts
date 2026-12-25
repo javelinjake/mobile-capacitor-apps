@@ -42,11 +42,12 @@ export function sleepsInUntil(village: Village, save: Save): number | null {
   const isTheLightWaiting = lit(village, save) && !seen('the-light')(village, save)
   if (isTheLightWaiting || isLastTramWaiting(village, save) || hasSomethingOn(village, save))
     return null
+  const tomorrow = save.day + 1
   const last = save.day + village.rules.day.longestSleepIn
-  let day = save.day + 1
-  while (day < last && !hasSomethingOn(village, withNewJobs(village, { ...save, day, minute: DAY_STARTS })))
-    day++
-  return save.minute >= BEDTIME && day === save.day + 1 ? null : day
+  let until = tomorrow
+  while (until < last && !hasSomethingOn(village, withNewJobs(village, { ...save, day: until, minute: DAY_STARTS })))
+    until++
+  return save.minute >= BEDTIME && until === tomorrow ? null : until
 }
 
 /**
@@ -54,9 +55,7 @@ export function sleepsInUntil(village: Village, save: Save): number | null {
  * sat on the bed until it was late enough each time. The very same save when the bed is not offering.
  */
 export function sleepIn(village: Village, save: Save): Save {
-  const until = sleepsInUntil(village, save)
-  let morning = save
-  while (until !== null && morning.day < until)
-    morning = sleep(village, passTime(village, morning, BEDTIME - morning.minute))
-  return morning
+  const until = sleepsInUntil(village, save) ?? save.day
+  const nights = Array.from({ length: until - save.day })
+  return nights.reduce<Save>(morning => sleep(village, passTime(village, morning, BEDTIME - morning.minute)), save)
 }

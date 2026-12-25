@@ -268,16 +268,16 @@ describe('what to do next', () => {
     expect(whereIs(village, save, 'Ida')).toBeNull()
   })
 
-  it('says how long you have got when nobody needs anything, and leads to bed', () => {
+  it('says what you are saving up for when nobody needs anything, and leads to bed', () => {
     // 1. Set up: day two, too soon for Bex to ask again, and then past bedtime
     const quiet = saveWith({ day: 2, open: ['home'], fitted: fitted('gate-handle'), lastFitted: { Bex: 1 } })
 
     // 2. Do one thing: ask in the morning, and at 9 at night
     const [morning, night] = [quiet, { ...quiet, minute: 21 * 60 }].map(save => guide(village, save))
 
-    // 3. Check: the day she will ask, and the bed both times, because there is nowhere else to go round to
+    // 3. Check: what the wait is for, and bed both times, because there is nowhere else to go round to
     const bed = { room: 'bedroom', thing: 'bed' }
-    expect(morning).toEqual({ words: 'Nobody needs you until tomorrow. There’s bed', to: bed })
+    expect(morning).toEqual({ words: 'Saving up for the garage, £120', to: bed })
     expect(night).toEqual({ words: 'Bed, whenever you like', to: bed })
   })
 })

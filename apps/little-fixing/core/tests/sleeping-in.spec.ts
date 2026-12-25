@@ -109,7 +109,8 @@ describe('sleeping in', () => {
 
   it('gets you up for the stall when there is something in the box, and lets you lie when there is not', () => {
     // 1. Set up: a Sunday in March, when Saturday is only the stall, with a dragon egg in the box and with nothing
-    const saves = [{ 'dragon-eggs': 1 }, {}].map(stock => quiet(71, [], { stock }))
+    const boxes: Save['stock'][] = [{ 'dragon-eggs': 1 }, {}]
+    const saves = boxes.map(stock => quiet(71, [], { stock }))
 
     // 2. Do one thing: see how far the bed would go
     const until = saves.map(save => sleepsInUntil(village, save))
