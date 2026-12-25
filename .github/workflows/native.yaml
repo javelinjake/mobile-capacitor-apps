@@ -92,6 +92,8 @@ jobs:
 
       # Every app builds at once, and Maven Central refuses a runner that asks for too much ("429 Too Many Requests").
       # So keep what Gradle downloads between runs: Gradle itself, the same for every app, then the libraries.
+      # Do not raise Gradle's number of tries instead: it waits again for every file, so a refused runner hangs until the
+      # time limit rather than failing in a minute.
       - name: Gradle cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
@@ -110,10 +112,6 @@ jobs:
       - name: Assemble debug
         working-directory: ${{ matrix.app.path }}/android
         run: ./gradlew assembleDebug
-        env:
-          # Gradle gives a server that refuses it three tries over three seconds. Allow eight, each waiting twice as long
-          # as the last: about two minutes.
-          GRADLE_OPTS: -Dorg.gradle.internal.repository.max.tentatives=8
 
   ios:
     name: ${{ matrix.app.slug }} (iOS simulator)
