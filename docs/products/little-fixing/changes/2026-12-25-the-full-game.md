@@ -121,9 +121,9 @@ As now: every number in `village.json` or a file beside it, none in code. Each n
 
 ### Parts
 
-`village.parts` is every part there is. The sixty repairs have no `set`. Everything else says which set it belongs to, and lives in a file of its own under `core/src/rules/parts/`. Anything that counts hooks counts `theSixty(village)`, so a new set never moves the ending or the pegboard.
+`village.parts` stays the sixty on the pegboard. `village.extras` is everything else to mend or make, a file to a set under `core/src/rules/parts/`. `everyPart(village)` is both. The pegboard, the ending and the helpers go by the sixty, so a new set never moves any of them.
 
-New fields on a part, all optional: `from`, `skills`, `fit`, `block`, `way`, `shape`, `gears`, `set`. New fields on a save, all filled in when they are missing. Both are in `core/src/rules/types.ts`, with a sentence each.
+New fields on a part, all optional: `from`, `skills`, `fit`, `block`, `way`, `shape`, `gears`, `set`, `comesFrom`. New fields on a save, all filled in when they are missing. Both are in `core/src/rules/types.ts`, with a sentence each.
 
 **Step 4 changes the shape of an order, so it raises `SAVE_VERSION` to 2** and writes the upgrade. A village somebody has already started carries on: its day decides its month, and nothing mended comes undone.
 
@@ -132,7 +132,7 @@ New fields on a part, all optional: `from`, `skills`, `fit`, `block`, `way`, `sh
 - `session.ts` is split before anything is added to it.
 - Every small game is a rule file in `core/src/bench/` or `core/src/games/` (state in, state out, the dice passed in) and a page in `app/src/pages/`. The page draws and listens. It never decides.
 - Every small game works with a thumb, a keyboard and a screen reader, and has a way with no timing in it.
-- Every new rule has a test with the three parts marked (`// Arrange`, `// Act`, `// Assert`), and the hand-over explains each in a sentence.
+- Every new rule has a test with the three parts marked (`// 1. Set up`, `// 2. Do one thing`, `// 3. Check`), and the hand-over explains each in a sentence.
 - Every step adds its kinds of job to `simulate`, `check` and the two robots that play the whole game.
 - Every step brings a changeset, and moves its own page here to `archive/` when it is built.
 - **New content is data and words.** If adding the next quest, village or chapter would need a new rule, the engine is not finished.

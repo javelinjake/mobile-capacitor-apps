@@ -195,7 +195,8 @@
       "starts": 420,
       "bedtime": 1200,
       "quietFrom": 1320,
-      "nodOff": 1500
+      "nodOff": 1500,
+      "dryUntil": 2
     },
     "asking": {
       "morningsBetween": 3
@@ -238,6 +239,20 @@
       "devAtPrinters": 8,
       "martaAtParts": 30,
       "patternsSave": 20
+    },
+    "weather": {
+      "May": { "dry": 65, "wind": 10, "rain": 25 },
+      "June": { "dry": 75, "wind": 5, "rain": 20 },
+      "July": { "dry": 75, "wind": 5, "rain": 20 },
+      "August": { "dry": 65, "wind": 10, "rain": 25 },
+      "September": { "dry": 55, "wind": 20, "rain": 20, "fog": 5 },
+      "October": { "dry": 40, "wind": 25, "rain": 25, "fog": 10 },
+      "November": { "dry": 35, "wind": 20, "rain": 25, "fog": 20 },
+      "December": { "dry": 45, "wind": 15, "rain": 20, "fog": 10, "snow": 10 },
+      "January": { "dry": 40, "wind": 15, "rain": 15, "fog": 10, "snow": 20 },
+      "February": { "dry": 40, "wind": 20, "rain": 20, "fog": 5, "snow": 15 },
+      "March": { "dry": 40, "wind": 30, "rain": 25, "fog": 5 },
+      "April": { "dry": 45, "wind": 10, "rain": 45 }
     },
     "shells": {
       "partsForOne": 5

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { dayName, isDaytime, isFriday, isMonday, isSaturday, weekday } from '../src/rules/calendar'
+import { bigDayOn, bigDays } from '../src/rules/big-days'
+import { dayName, DAYS_IN_A_YEAR, firstOfTheMonth, isDaytime, isFriday, isMonday, isSaturday, monthOf, MONTHS, weekday, yearOf } from '../src/rules/calendar'
 
 const upTo = (days: number) => Array.from({ length: days }, (_, index) => index + 1)
 
@@ -36,5 +37,29 @@ describe('the calendar', () => {
 
     // 3. Check: from seven, until ten
     expect(answers).toEqual([false, true, true, false])
+  })
+
+  it('has twelve months of a week each, from May to April', () => {
+    // 1. Set up: the last day of one and the first of the next, at each place it could go wrong
+    const days = [1, 7, 8, 56, 57, 84, 85]
+
+    // 2. Do one thing: say which month and which year each is in
+    const found = days.map(day => [monthOf(day), yearOf(day), firstOfTheMonth(day)])
+
+    // 3. Check: the year turns over in May, when the game began, and not in January
+    expect(found).toEqual([['May', 1, 1], ['May', 1, 1], ['June', 1, 8], ['December', 1, 50], ['January', 1, 57], ['April', 1, 78], ['May', 2, 85]])
+  })
+
+  it('has a big day in every month, at the same time every year', () => {
+    // 1. Set up: every day of two years
+    const days = upTo(DAYS_IN_A_YEAR * 2)
+
+    // 2. Do one thing: find the big ones
+    const found = days.flatMap(day => bigDayOn(day) ? [{ day, id: bigDayOn(day)!.id, month: monthOf(day) }] : [])
+
+    // 3. Check: none missing, no month without one, and the second year the same as the first
+    expect(found.slice(0, bigDays.length).map(({ id }) => id)).toEqual(bigDays.map(({ id }) => id))
+    expect(new Set(found.map(({ month }) => month))).toEqual(new Set(MONTHS))
+    expect(found.slice(bigDays.length).map(({ day }) => day - DAYS_IN_A_YEAR)).toEqual(found.slice(0, bigDays.length).map(({ day }) => day))
   })
 })

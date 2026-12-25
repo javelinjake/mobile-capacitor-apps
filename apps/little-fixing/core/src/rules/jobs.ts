@@ -1,5 +1,5 @@
 import type { AreaId, Part, PlaceId, Print, Save, Village } from './types'
-import { find, forSale, isDone } from './items'
+import { everyPart, find, forSale, isDone } from './items'
 import { bank } from './takings'
 
 /**
@@ -37,8 +37,9 @@ function isToMend(village: Village, save: Save, part: Part): boolean {
 
 /** Who can ask for something today. */
 export function asksToday(village: Village, save: Save): Part[] {
-  return village.parts.filter(part =>
-    isToMend(village, save, part)
+  return everyPart(village).filter(part =>
+    !part.comesFrom
+    && isToMend(village, save, part)
     && canGo(save, part.askAt ?? part.area)
     && part.needs.every(id => isDone(village, save, id))
     && isFreeToAsk(village, save, part))

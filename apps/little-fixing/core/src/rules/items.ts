@@ -1,7 +1,7 @@
 import type { Part, PlasticId, Save, Village } from './types'
 import { rules } from './village'
 
-/** Everything that can come off a printer: the 60 parts, and the everyday things that are only ever sold. */
+/** Everything that can come off a printer: the 60 parts, the other sets, and the everyday things that are only ever sold. */
 export interface Item {
   id: string
   name: string
@@ -15,8 +15,14 @@ export const PRINTS_A_SPOOL = rules.plastic.printsInASpool
 /** Prints' worth of plastic in a big part. */
 export const BIG_USES = rules.plastic.printsForABigPart
 
+/** Every job there is: the sixty on the pegboard first, then everything that is not on it. */
+export function everyPart({ parts, extras }: Village): Part[] {
+  return [...parts, ...extras]
+}
+
 export function find(village: Village, id: string): Part {
-  const part = village.parts.find(candidate => candidate.id === id)
+  const isIt = (candidate: Part) => candidate.id === id
+  const part = village.parts.find(isIt) ?? village.extras.find(isIt)
   if (!part)
     throw new Error(`No part called ${id}`)
   return part

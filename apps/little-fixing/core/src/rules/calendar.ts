@@ -1,6 +1,6 @@
 import { rules } from './village'
 
-/** The days of the week and the times of day the rules turn on. Day 1 is a Monday, and minutes count from midnight. */
+/** The days of the week, the months, and the times of day the rules turn on. Day 1 is a Monday in May, and minutes count from midnight. */
 
 export const DAY_STARTS = rules.day.starts
 export const BEDTIME = rules.day.bedtime
@@ -24,6 +24,26 @@ export function weekday(day: number): string {
 export const isMonday = (day: number) => dayName(day) === 'Monday'
 export const isFriday = (day: number) => dayName(day) === 'Friday'
 export const isSaturday = (day: number) => dayName(day) === 'Saturday'
+
+/** A month is one week long, Monday to Sunday, and a year is twelve of them. It begins in May, because the game does. */
+export const MONTHS = ['May', 'June', 'July', 'August', 'September', 'October', 'November', 'December', 'January', 'February', 'March', 'April'] as const
+export type Month = typeof MONTHS[number]
+export const DAYS_IN_A_MONTH = 7
+export const DAYS_IN_A_YEAR = DAYS_IN_A_MONTH * MONTHS.length
+
+export function monthOf(day: number): Month {
+  return MONTHS[Math.floor((day - 1) / DAYS_IN_A_MONTH) % MONTHS.length]!
+}
+
+/** 1 for the first year, May to April. */
+export function yearOf(day: number): number {
+  return Math.floor((day - 1) / DAYS_IN_A_YEAR) + 1
+}
+
+/** The day this month began. */
+export function firstOfTheMonth(day: number): number {
+  return day - (day - 1) % DAYS_IN_A_MONTH
+}
 
 /** From when you get up until it goes quiet: when Bex, Tomasz and Wren are about. After that it is Dev’s night shift. */
 export function isDaytime(minute: number): boolean {

@@ -30,6 +30,24 @@ function livedIn(): Save {
     friends: ['radio-knob'],
     lastStall: 13,
     seen: ['tram-runs'],
+    skills: { layer: 2, fit: 1 },
+    settled: { 'hose-joint': { fit: 'neat' } },
+    deliveries: [{ id: 'parcel-1', day: 14, spools: { PLA: 2, ASA: 1 }, finishes: { silk: 1 } }],
+    finishes: { silk: 6, wood: 0, glow: 0, beach: 3 },
+    stamps: 4,
+    quests: { 'wobbly-table': { step: 2, day: 5, answer: 'level' } },
+    presents: { Bex: 12 },
+    rewards: ['shelf'],
+    designs: ['toast-rack'],
+    finds: { goose: 1 },
+    beach: { day: 13, taken: ['bit-1'], bits: 7 },
+    homeShelf: ['dragon-eggs', null],
+    cards: [{ id: 'card-1', who: 'Pat', item: 'gate-handle', count: 2, finish: 'silk', day: 12, pays: 14, note: 3 }],
+    bigDays: { 'mending-morning': { year: 1, place: 8 }, 'marrow-show': { year: 1, answer: 'said so' } },
+    lantern: '0123'.repeat(25),
+    plans: { bench: { money: 40, prints: 2 } },
+    letters: [{ id: 'away-1', day: 13 }, { id: 'away-0', day: 6, isRead: true }],
+    daily: { date: '2026-12-25', count: 3 },
   })
   save = buyGear(village, save, 'travelling-printer')
   save = startPrint(village, sleep(village, save), 'printer-2', 'hose-joint', 'PETG', 'allotments')
@@ -115,6 +133,20 @@ describe('reading a stored save', () => {
     expect(bare).toEqual({ ...newSave(0), day: 4, spools: { PLA: 3, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 } })
   })
 
+  it('opens a village from before the bench, the parcels and the months, with none of them started', () => {
+    // 1. Set up: a village as it was stored before any of those were there
+    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'rewards', 'designs', 'finds', 'beach', 'homeShelf', 'cards', 'bigDays', 'lantern', 'plans', 'letters', 'daily'] as const
+    const before = without(livedIn(), ...NEW)
+
+    // 2. Do one thing: read it
+    const back = read(before)
+
+    // 3. Check: everything it had, and an empty page for everything else
+    const fresh = newSave(77)
+    expect(back).toMatchObject(before)
+    expect(NEW.map(field => back[field])).toEqual(NEW.map(field => fresh[field]))
+  })
+
   it('lets go of a part the game no longer has, and keeps the rest', () => {
     // 1. Set up: a village with a part in every list that is not one of the 60
     const save = saveWith({
@@ -127,6 +159,8 @@ describe('reading a stored save', () => {
       orders: [{ id: 'order-1', item: 'cat-flap', price: 5, note: 0 }],
       stock: { 'cat-flap': 1 },
       friends: ['cat-flap'],
+      settled: { 'cat-flap': { way: 'neat' } },
+      cards: [{ id: 'card-1', who: 'Bex', item: 'cat-flap', count: 1, day: 1, pays: 5, note: 0 }],
     })
 
     // 2. Do one thing: read it, and sleep on it
@@ -179,6 +213,24 @@ describe('reading a stored save', () => {
       lastStall: 'Saturday',
       today: [{ what: 'stolen', count: 1, money: 5 }],
       seen: [1],
+      skills: { juggling: 2 },
+      settled: { 'gate-handle': { fit: 'marvellous' } },
+      deliveries: [{ id: 'parcel-1', day: 2, spools: { cheese: 1 } }],
+      finishes: { silk: -1 },
+      stamps: 1.5,
+      quests: { 'wobbly-table': { step: 'two', day: 1 } },
+      presents: { Bex: 'yes' },
+      rewards: 'garden',
+      designs: [4],
+      finds: { goose: 'one' },
+      beach: { day: 1, taken: 'goose', bits: 0 },
+      homeShelf: [7],
+      cards: [{ id: 'card-1', who: 'Pat', item: 'gate-handle', count: 1, day: 3, pays: '9', note: 0 }],
+      bigDays: { regatta: 1 },
+      lantern: 100,
+      plans: { bench: { money: 40 } },
+      letters: [{ id: 'hello', day: 'Monday' }],
+      daily: { date: 20261225, count: 1 },
     }
 
     // 2. Do one thing: read it with each one wrong in turn

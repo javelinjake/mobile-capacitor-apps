@@ -18,7 +18,7 @@ import { fitted, printers, saveWith } from './save-with'
 vi.mock('../src/rules/village.json', async (original) => {
   const rules: Rules = {
     start: { cash: 31, canCarry: 2, spools: { PLA: 6, PETG: 7, TPU: 8, ASA: 9, Nylon: 1 } },
-    day: { starts: 480, bedtime: 1140, quietFrom: 1260, nodOff: 1440 },
+    day: { starts: 480, bedtime: 1140, quietFrom: 1260, nodOff: 1440, dryUntil: 2 },
     asking: { morningsBetween: 5 },
     plastic: { printsInASpool: 12, printsForABigPart: 2, wrongOneCracksFrom: 2, wrongOneCracksBy: 4 },
     carrying: { backpack: 3, bike: 6 },
