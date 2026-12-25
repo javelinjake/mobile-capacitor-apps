@@ -6,6 +6,10 @@ import type { Mood } from '@ld/mother-dough-core'
  */
 export const VIEW = '-88 -38 176 256'
 export const FLOOR = 208
+export const GLASS = 'M-72 14H72V196Q72 214 54 214H-54Q-72 214 -72 196Z'
+/** A cloth, gathered over the rim, and the stripes on one. The icon has it too (brand/build.ts). */
+export const CLOTH = 'M-80 16Q-84 4 -74 0Q-60 -26 0 -26Q60 -26 74 0Q84 4 80 16Q40 8 0 8Q-40 8 -80 16Z'
+export const STRIPES = 'M-60 -8l12 12M-34 -18l22 24M-4 -24l28 30M30 -22l24 24'
 /** The red line. He is at it a moment before he doubles, and over the top a moment after. */
 const RED_LINE = 110
 const BRIM = 13

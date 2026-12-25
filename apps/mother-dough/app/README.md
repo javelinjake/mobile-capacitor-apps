@@ -1,38 +1,58 @@
-This app is the starter template for new React mobile apps.
+# Mother Dough
 
-Copy it with `pnpm create:app`. Existing apps do not inherit later template edits. Shared code belongs in `packages/*`.
+Feed a sourdough starter, name him, and give half of him away. What it is and why:
+[docs/products/mother-dough](../../../docs/products/mother-dough/README.md).
 
-## Identity
+## Run it
 
-`app.meta.ts` feeds the web manifest, `capacitor.config.ts`, and `pnpm native:configure`.
-
-## Run
+From the repo root, with nothing else running (a made-up family, and a pretend shop that charges nothing):
 
 ```bash
-pnpm dev
-pnpm cap:dev:android
-pnpm cap:dev:ios
-pnpm test:e2e         # the full suite, on your machine
-pnpm test:e2e:smoke   # the @smoke happy paths, as CI runs them
+pnpm --filter @ld/app-mother-dough dev
 ```
 
-`ios/` and `android/` are added with `cap add` and are not committed in the template until you generate them.
+`/gift/DOUGHLNE` is a friend's link with a piece behind it. `/gift/TOOLATE2` is one somebody has already opened.
 
-## Offline demo
+Against the real server, in three terminals:
 
-`features/notes` persists creates through the outbox. The in-memory API (`notes.mock.ts`) upserts on the client id;
-`notes.live.ts` sends the same writes to the api app (`apps/<slug>/api`, Payload + Better Auth), whose `notes`
-collection is an `ownedCollection` with an idempotent create. Build a real feature the same way: a collection or a
-`defineAction` on the api, a `*.live.ts` and a `*.mock.ts` with the same signatures in the app, and the handler
-idempotent on the server as well.
+```bash
+pnpm db:dev
+pnpm --filter @ld/api-mother-dough dev
+VITE_DATA_MODE=live pnpm --filter @ld/app-mother-dough dev
+```
+
+Set `ALLOW_TIME_TRAVEL=1` on the api and it takes the time from an `x-debug-now` header, so nobody has to wait for him to
+double.
+
+## Where things are
+
+| Part | Where |
+| --- | --- |
+| The rules and every number | `../core` (`numbers.ts`) |
+| The jar | `src/components/art`. The icon is drawn from the same outlines (`../brand/build.ts`) |
+| His save, on this phone | `src/lib/save/game.ts` |
+| The copy the server keeps | `src/lib/family/jar-copies.ts`, through the outbox |
+| The real family and the made-up one | `src/lib/family/family.live.ts`, `family.mock.ts` |
+| The game's clock | `src/lib/clock.ts`. Nothing else reads the time |
+
+## Check it
+
+| Check | Command from the root |
+| --- | --- |
+| Unit tests | `pnpm --filter @ld/app-mother-dough test:unit` |
+| Phone smoke journey, as CI runs it | `pnpm --filter @ld/app-mother-dough test:e2e:smoke` |
+| Every browser test, with accessibility, on three sizes | `pnpm --filter @ld/app-mother-dough test:e2e` |
+| Regenerate artwork | `pnpm --filter @ld/app-mother-dough brand:build` |
+
+## Playtest build
+
+The offline build (see "Test APKs" in the repo's `AGENTS.md`) keeps his jar on the phone and adds playtest tools to
+Settings, which skip time on.
 
 ## Before a store release
 
-- `store-notes/<version>.md` for each version (see `store-notes/README.md`). A prod release refuses to start without it.
-- `VITE_PRIVACY_URL` and `VITE_TERMS_URL` in `.env.production` (see `.env.example`). Settings links to them under
-  About, and a prod release refuses to build without them.
-
-## Offline playtest build
-
-`VITE_DATA_MODE=mock VITE_MOCK_PERSIST=1` (with `VITE_ALLOW_MOCK_BUILD=1` for a native build) keeps the mock's data in
-localStorage, so it survives the app being closed. See "Test APKs" in the repo's `AGENTS.md`.
+- The web address, as `hostname` in `app.meta.ts`: a gift is a link to it.
+- The api's address for each environment in `app.meta.ts`, and the store pages, RevenueCat keys and privacy and terms
+  pages in `.env.production` (see `.env.example`).
+- The eleven founders that are still drafts, in `../core/src/family/founders.ts`.
+- `store-notes/<version>.md` (see `store-notes/README.md`).

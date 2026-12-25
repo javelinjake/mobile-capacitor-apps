@@ -61,7 +61,8 @@ type PretendRelative = Omit<Relative, 'born' | 'isMine'> & { daysOld: number }
 
 const MOIRA: PretendRelative = { id: 'moira', parent: null, generation: 0, founder: 'moira', name: 'Old Faithful', town: 'leeds', daysOld: 120, look: 'green', living: false }
 
-function readFamily(): PretendRelative[] {
+/** Called, not worked out on loading: a live build then has no reason to carry any of them. */
+export function readMoiras(): readonly PretendRelative[] {
   const found = [MOIRA]
   for (const line of FAMILY.trim().split('\n')) {
     const [name, parent, town, days, look, isGone] = line.split('|') as [string, string, string, string, LookId, string]
@@ -70,5 +71,3 @@ function readFamily(): PretendRelative[] {
   }
   return found
 }
-
-export const MOIRAS: readonly PretendRelative[] = readFamily()

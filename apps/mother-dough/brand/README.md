@@ -6,4 +6,4 @@ Every logo, icon, favicon, store image and launch screen for this app, drawn by 
 pnpm --filter @ld/app-mother-dough brand:build
 ```
 
-This is the placeholder brand every new app starts with. What each file is for, how to draw your own, and how the files reach the web app and the stores: [docs/brand.md](../../../docs/brand.md).
+The jar comes from the same outlines as the one in the app (`app/src/components/art/jar-shape.ts`), and the design is board ten of the owner's canvas. What each file is for, and how the files reach the web app and the stores: [docs/brand.md](../../../docs/brand.md).

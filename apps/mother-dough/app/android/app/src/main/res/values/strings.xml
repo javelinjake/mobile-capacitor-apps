@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8' ?>
+<resources>
+    <string name="app_name">Mother Dough</string>
+    <string name="title_activity_main">Mother Dough</string>
+    <string name="package_name">uk.co.lewisdigital.motherdough</string>
+    <string name="custom_url_scheme">uk.co.lewisdigital.motherdough</string>
+</resources>

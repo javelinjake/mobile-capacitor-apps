@@ -1,9 +1,8 @@
 import type { LookId, Mood } from '@ld/mother-dough-core'
 import { Around, Cover } from './Cover'
 import { Face } from './Face'
-import { bubblesIn, doughPath, FACES, fitLabel, isOverTheTop, LABEL, placeFace, topOf, VIEW } from './jar-shape'
+import { bubblesIn, doughPath, FACES, fitLabel, GLASS, isOverTheTop, LABEL, placeFace, topOf, VIEW } from './jar-shape'
 
-const GLASS = 'M-72 14H72V196Q72 214 54 214H-54Q-72 214 -72 196Z'
 /** Out over the rim and down the sides. */
 const SPILLING = 'M-70 24Q-60 -34 0 -36Q62 -34 72 22L78 60Q82 72 74 74Q66 72 66 56L62 30H-62L-68 70Q-72 84 -80 80Q-88 74 -82 56Z'
 

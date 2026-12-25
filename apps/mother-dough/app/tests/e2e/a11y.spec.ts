@@ -54,19 +54,19 @@ test('the way in passes the accessibility check @a11y', async ({ page }) => {
   }
 })
 
-test('every screen about him passes the accessibility check @a11y', async ({ page }) => {
-  await takeHimHome(page)
-  await noQuestions(page)
-  await expect(page.getByText('41 living')).toBeVisible()
-  // Fed two hours ago, in the save itself, so that he still was when the next page opens.
-  const { starter } = await readSave(page)
-  await changeSave(page, { starter: { ...starter!, fedAt: starter!.fedAt - 2 * HOUR } })
-  for (const [place, heading] of SCREENS) {
+for (const [place, heading] of SCREENS) {
+  test(`${place} passes the accessibility check once he is home @a11y`, async ({ page }) => {
+    await takeHimHome(page)
+    await noQuestions(page)
+    await expect(page.getByText('41 living')).toBeVisible()
+    // Fed two hours ago, in the save itself, so that he still was when the next page opens.
+    const { starter } = await readSave(page)
+    await changeSave(page, { starter: { ...starter!, fedAt: starter!.fedAt - 2 * HOUR } })
     await open(page, place)
     await expect(page.getByRole('heading', { name: heading, level: 1 })).toBeVisible()
     await check(page, place)
-  }
-})
+  })
+}
 
 test('every state he can be in passes the accessibility check @a11y', async ({ page }) => {
   await takeHimHome(page)
@@ -90,4 +90,16 @@ test('every state he can be in passes the accessibility check @a11y', async ({ p
   await page.getByRole('button', { name: /^Family/ }).click()
   await page.getByRole('button', { name: /^Bubbles/ }).click()
   await check(page, 'a relative')
+})
+
+test('sinking back and in the fridge pass the accessibility check @a11y', async ({ page }) => {
+  await takeHimHome(page)
+  await noQuestions(page)
+  await skipTime(page, 17 * HOUR)
+  await expect(page.getByRole('heading', { name: 'Sunk back' })).toBeVisible()
+  await check(page, 'settled')
+  await page.getByRole('button', { name: 'Settings' }).click()
+  await page.getByRole('switch', { name: 'Holiday fridge' }).check()
+  await page.getByRole('button', { name: 'Back' }).click()
+  await check(page, 'in the fridge')
 })

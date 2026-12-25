@@ -1,6 +1,5 @@
 import type { FamilyResponse, JarRecord, KeptStarter, Piece, SplitResponse } from '@ld/mother-dough-core'
 import { getApi } from '@/lib/api/client'
-import { isMockBuild } from '@/lib/build'
 import { mockStorage } from '@/lib/platform/mock-storage'
 import { createLiveFamily } from './family.live'
 import { createMockFamily } from './family.mock'
@@ -27,5 +26,5 @@ export interface FamilyApi {
   report: (starter: string, key: string) => Promise<void>
 }
 
-/** A compile-time constant, so a build only carries one of them. */
-export const familyApi: FamilyApi = isMockBuild ? createMockFamily(mockStorage) : createLiveFamily(getApi)
+/** Decided the same way as the sign-in, or one would be real and the other made up. A compile-time constant, so a build only carries one. */
+export const familyApi: FamilyApi = import.meta.env.VITE_DATA_MODE === 'live' ? createLiveFamily(getApi) : createMockFamily(mockStorage)

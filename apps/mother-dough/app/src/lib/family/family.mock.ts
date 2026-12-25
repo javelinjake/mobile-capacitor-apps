@@ -4,7 +4,7 @@ import type { FamilyApi } from './family-api'
 import { ApiError } from '@ld/api-client'
 import { DAY, FIRST_LOOK, GIVING, livingUntil, MINUTE, nameProblem, newJar, NO_BAKES, readRecord, tidyName } from '@ld/mother-dough-core'
 import { timeNow } from '@/lib/clock'
-import { ME, MOIRAS } from './moiras.mock'
+import { ME, readMoiras } from './moiras.mock'
 
 /** The one link there is a piece behind, and one that somebody else got to first. */
 export const MOCK_CODE = 'DOUGHLNE'
@@ -23,6 +23,7 @@ function refuse(status: number, code: Refusal): ApiError {
 
 /** An in-memory stand-in for the api, with the same rules and the same refusals, and a family of 41 to join. */
 export function createMockFamily(storage: () => MockSessionStorage): FamilyApi {
+  const moiras = readMoiras()
   const read = (): Stored => JSON.parse(storage().getItem(KEY) ?? 'null') as Stored | null ?? NOTHING
   const write = (stored: Stored) => storage().setItem(KEY, JSON.stringify(stored))
 
@@ -34,10 +35,10 @@ export function createMockFamily(storage: () => MockSessionStorage): FamilyApi {
     return stored as Stored & { mine: KeptStarter }
   }
 
-  const relatives = (): Relative[] => MOIRAS.map(({ daysOld, ...relative }) => ({ ...relative, born: timeNow() - daysOld * DAY, isMine: false }))
+  const relatives = (): Relative[] => moiras.map(({ daysOld, ...relative }) => ({ ...relative, born: timeNow() - daysOld * DAY, isMine: false }))
   const pieceOf = (id: string, ref: string): Piece => {
-    const from = MOIRAS.find(relative => relative.id === id)!
-    return { ref, isOpened: ref === OPENED_CODE, from: { id, name: from.name, look: from.look }, founder: 'moira', generation: from.generation + 1, living: MOIRAS.filter(({ living }) => living).length }
+    const from = moiras.find(relative => relative.id === id)!
+    return { ref, isOpened: ref === OPENED_CODE, from: { id, name: from.name, look: from.look }, founder: 'moira', generation: from.generation + 1, living: moiras.filter(({ living }) => living).length }
   }
   const parentFor = (ref: string) => ref === MOCK_CODE || ref === OPENED_CODE ? ME.parent : ref === 'shelf-1' ? ME.shelf : null
 
@@ -116,7 +117,7 @@ export function createMockFamily(storage: () => MockSessionStorage): FamilyApi {
       write({ ...stored, mine: { ...stored.mine, name: tidyName(name) } })
     },
     async report(starter) {
-      if (!MOIRAS.some(({ id }) => id === starter))
+      if (!moiras.some(({ id }) => id === starter))
         throw refuse(404, 'not-family')
     },
   }

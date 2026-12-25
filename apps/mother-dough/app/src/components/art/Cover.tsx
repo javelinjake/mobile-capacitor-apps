@@ -1,10 +1,8 @@
 import type { LookId } from '@ld/mother-dough-core'
 import type { ReactNode } from 'react'
 import { useId } from 'react'
+import { CLOTH, STRIPES } from './jar-shape'
 
-/** A cloth, gathered over the rim. */
-const CLOTH = 'M-80 16Q-84 4 -74 0Q-60 -26 0 -26Q60 -26 74 0Q84 4 80 16Q40 8 0 8Q-40 8 -80 16Z'
-const STRIPES = 'M-60 -8l12 12M-34 -18l22 24M-4 -24l28 30M30 -22l24 24'
 const String = () => <path d="M-70 10Q0 0 70 10" className="stroke-string" strokeWidth="5" fill="none" />
 
 function Striped({ colour }: { colour: string }) {

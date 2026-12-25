@@ -147,6 +147,9 @@ catalogs:
     '@fontsource/barlow-condensed':
       specifier: ^5.3.0
       version: 5.3.0
+    '@fontsource/fredoka':
+      specifier: ^5.3.1
+      version: 5.3.1
     '@fontsource/ibm-plex-mono':
       specifier: ^5.3.0
       version: 5.3.2
@@ -914,6 +917,9 @@ importers:
       '@capacitor/ios':
         specifier: 'catalog:'
         version: 8.7.1(@capacitor/core@8.7.1)
+      '@fontsource/fredoka':
+        specifier: 'catalog:'
+        version: 5.3.1
       '@ld/config-capacitor':
         specifier: workspace:*
         version: link:../../../packages/config-capacitor
@@ -6150,6 +6156,9 @@ packages:
 
   '@fontsource/barlow-condensed@5.3.0':
     resolution: {integrity: sha512-RA7MmIx0v3eQ6Gcf74qLVLOwLB0GpPOzx+eU9iG/AmCnSJGcIWYeU8y6CEMGZ210MGwGg5CZhzLkkvyZdTTk1g==}
+
+  '@fontsource/fredoka@5.3.1':
+    resolution: {integrity: sha512-SlxQ/5ycMIup/ydXYrXJylo2b1Mw9h4efFKtbJQc2HsKtJDz0229qr5wY7McOiwIxpY5xJKBk6y+sLyOAf1E+g==}
 
   '@fontsource/ibm-plex-mono@5.3.2':
     resolution: {integrity: sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w==}
@@ -13683,6 +13692,8 @@ snapshots:
   '@fontsource/archivo-black@5.3.0': {}
 
   '@fontsource/barlow-condensed@5.3.0': {}
+
+  '@fontsource/fredoka@5.3.1': {}
 
   '@fontsource/ibm-plex-mono@5.3.2': {}
 

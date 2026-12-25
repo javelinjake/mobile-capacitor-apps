@@ -33,6 +33,9 @@ interface ImportMetaEnv {
   readonly VITE_PRIVACY_URL?: string
   readonly VITE_TERMS_URL?: string
   readonly VITE_SUPPORT_URL?: string
+  /** The app's pages in the two stores, for the web page a gift opens on. Each is shown once it is set. */
+  readonly VITE_APP_STORE_URL?: string
+  readonly VITE_PLAY_STORE_URL?: string
 }
 
 interface ImportMeta {

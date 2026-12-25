@@ -74,6 +74,7 @@
     "@capacitor/android": "catalog:",
     "@capacitor/cli": "catalog:",
     "@capacitor/ios": "catalog:",
+    "@fontsource/fredoka": "catalog:",
     "@ld/config-capacitor": "workspace:*",
     "@ld/config-eslint": "workspace:*",
     "@ld/config-playwright": "workspace:*",
