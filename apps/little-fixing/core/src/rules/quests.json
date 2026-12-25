@@ -1,0 +1,262 @@
+{
+  "atOnce": 2,
+  "asksAgainAfter": 3,
+  "printsInAFinish": 6,
+  "insteadOfADesign": {
+    "finish": "silk"
+  },
+  "list": [
+    {
+      "id": "wobbly-table",
+      "who": "Sunita",
+      "from": 3,
+      "steps": [{ "kind": "hear" }, { "kind": "look", "at": "wobbly-table" }, { "kind": "choose" }, { "kind": "make", "part": "table-foot" }],
+      "answers": ["level", "tall"],
+      "things": [{ "id": "wobbly-table", "room": "cafe", "at": [10, 7, 3, 1], "part": "table-foot" }],
+      "stands": { "table-foot": { "x": 9, "y": 6, "facing": "right" } },
+      "gives": { "spool": "PLA" }
+    },
+    {
+      "id": "missing-knight",
+      "who": "Dev",
+      "from": 5,
+      "steps": [{ "kind": "hear" }, { "kind": "look", "at": "chess-set" }, { "kind": "choose" }, { "kind": "make", "part": "chess-knight" }],
+      "answers": ["copy", "cat"],
+      "things": [{ "id": "chess-set", "room": "flats", "at": [2, 8, 1, 1], "tap": [2, 7, 1, 1], "part": "chess-knight" }],
+      "stands": { "chess-knight": { "x": 3, "y": 9, "facing": "left" } },
+      "gives": { "finish": "wood" }
+    },
+    {
+      "id": "swap-shelf",
+      "who": "Pat",
+      "from": 11,
+      "steps": [{ "kind": "hear" }, { "kind": "look", "at": "box-of-books" }, { "kind": "choose" }, { "kind": "make", "part": "shelf-brackets" }],
+      "answers": ["post-office", "gate"],
+      "things": [
+        { "id": "box-of-books", "room": "street", "at": [1, 9, 1, 1], "until": 2 },
+        {
+          "id": "swap-shelf",
+          "room": "street",
+          "at": [1, 9, 2, 1],
+          "tap": [1, 8, 2, 1],
+          "part": "shelf-brackets",
+          "from": 3,
+          "answer": "post-office"
+        },
+        {
+          "id": "swap-shelf-lane",
+          "room": "street",
+          "at": [5, 6, 1, 1],
+          "tap": [4, 5, 2, 1],
+          "part": "shelf-brackets",
+          "from": 3,
+          "answer": "gate"
+        }
+      ],
+      "stands": { "shelf-brackets": { "x": 5, "y": 10, "facing": "up" } },
+      "gives": { "stamps": 3 }
+    },
+    {
+      "id": "the-gull",
+      "who": "Kit",
+      "from": 16,
+      "steps": [{ "kind": "hear" }, { "kind": "look", "at": "gull-at-work" }, { "kind": "choose" }, { "kind": "make", "part": "decoy-bird" }],
+      "answers": ["owl", "gull"],
+      "things": [
+        { "id": "gull-at-work", "room": "harbour", "at": [17, 18, 1, 1], "tap": [16, 14, 2, 2], "until": 1 },
+        { "id": "chip-perch", "room": "harbour", "at": [14, 18, 1, 1], "tap": [14, 16, 1, 2], "part": "decoy-bird" }
+      ],
+      "stands": { "decoy-bird": { "x": 13, "y": 19, "facing": "right" } },
+      "gives": { "spool": "ASA" }
+    },
+    {
+      "id": "the-bottle",
+      "who": "Mags",
+      "from": 19,
+      "steps": [
+        { "kind": "hear" },
+        { "kind": "find", "at": "message-bottle" },
+        { "kind": "give" },
+        { "kind": "make", "part": "bottle-stopper" },
+        { "kind": "choose" }
+      ],
+      "answers": ["send", "keep"],
+      "things": [
+        { "id": "message-bottle", "room": "street", "at": [11, 22, 1, 1], "until": 1 },
+        { "id": "mags-bottle", "room": "harbour", "at": [8, 17, 1, 1], "tap": [8, 16, 1, 1], "part": "bottle-stopper", "from": 3 }
+      ],
+      "stands": { "bottle-stopper": { "x": 9, "y": 17, "facing": "left" } },
+      "gives": { "spool": "TPU" }
+    },
+    {
+      "id": "hello",
+      "who": "Arthur",
+      "from": 23,
+      "steps": [{ "kind": "hear" }, { "kind": "look", "at": "white-stones" }, { "kind": "choose" }, { "kind": "make", "part": "platform-letters" }],
+      "answers": ["hello", "stay"],
+      "things": [{ "id": "white-stones", "room": "station", "at": [15, 19, 6, 1], "tap": [15, 17, 6, 2], "part": "platform-letters" }],
+      "stands": { "platform-letters": { "x": 14, "y": 20, "facing": "up" } },
+      "gives": { "stamps": 3 }
+    },
+    {
+      "id": "quiet-bell",
+      "who": "Dov",
+      "from": 25,
+      "needs": ["reel-handle"],
+      "steps": [{ "kind": "hear" }, { "kind": "choose" }, { "kind": "make", "part": "bell-clapper" }],
+      "answers": ["hush", "tune"],
+      "things": [{ "id": "shop-bell", "room": "chandlery", "at": [6, 8, 1, 1], "tap": [6, 7, 1, 1], "part": "bell-clapper" }],
+      "stands": { "bell-clapper": { "x": 7, "y": 1, "facing": "down" } },
+      "gives": { "spool": "Nylon" }
+    },
+    {
+      "id": "owl-box",
+      "who": "Joyce",
+      "from": 30,
+      "steps": [{ "kind": "hear" }, { "kind": "look", "at": "humming-shed" }, { "kind": "choose" }, { "kind": "make", "part": "owl-box-front" }],
+      "answers": ["moor", "bees"],
+      "things": [
+        { "id": "humming-shed", "room": "allotments", "at": [36, 8, 3, 1], "tap": [36, 5, 3, 3], "until": 1 },
+        { "id": "owl-box", "room": "allotments", "at": [33, 8, 1, 1], "tap": [33, 6, 1, 2], "part": "owl-box-front" }
+      ],
+      "stands": { "owl-box-front": { "x": 34, "y": 9, "facing": "left" } },
+      "gives": { "finish": "wood" }
+    },
+    {
+      "id": "fairs-fair",
+      "who": "Fitz",
+      "from": 30,
+      "steps": [
+        { "kind": "hear" },
+        { "kind": "look", "at": "fitz-certificates" },
+        { "kind": "choose" },
+        { "kind": "make", "part": "marrow-callipers" }
+      ],
+      "answers": ["fair", "inch"],
+      "things": [
+        { "id": "fitz-certificates", "room": "allotments", "at": [8, 15, 4, 1], "tap": [8, 12, 4, 3], "until": 1 },
+        { "id": "judging-table", "room": "allotments", "at": [25, 15, 1, 1], "tap": [25, 14, 1, 1], "part": "marrow-callipers" }
+      ],
+      "stands": { "marrow-callipers": { "x": 26, "y": 16, "facing": "left" } },
+      "gives": { "design": "second-place-cup" }
+    },
+    {
+      "id": "lost-tune",
+      "who": "Olwen",
+      "from": 32,
+      "needs": ["fair-organ-keys"],
+      "steps": [{ "kind": "hear" }, { "kind": "find", "at": "toffee-tin" }, { "kind": "choose" }, { "kind": "make", "part": "organ-card" }],
+      "answers": ["slow", "silly"],
+      "things": [
+        { "id": "toffee-tin", "room": "pier", "at": [53, 9, 1, 2], "tap": [53, 8, 1, 1], "until": 1 },
+        { "id": "organ-slot", "room": "pier", "at": [29, 7, 1, 1], "part": "organ-card" }
+      ],
+      "stands": { "organ-card": { "x": 30, "y": 7, "facing": "left" } },
+      "gives": { "finish": "silk" }
+    },
+    {
+      "id": "dark-stop",
+      "who": "Dev",
+      "from": 36,
+      "steps": [{ "kind": "hear" }, { "kind": "look", "at": "dark-stop" }, { "kind": "choose" }, { "kind": "make", "part": "stop-lamp-shade" }],
+      "answers": ["bench", "path"],
+      "things": [{ "id": "dark-stop", "room": "street", "at": [37, 12, 1, 1], "tap": [37, 10, 1, 2], "part": "stop-lamp-shade" }],
+      "stands": { "stop-lamp-shade": { "x": 36, "y": 13, "facing": "up" } },
+      "gives": { "finish": "glow" }
+    },
+    {
+      "id": "second-tune",
+      "who": "Mrs Lall",
+      "from": 38,
+      "needs": ["music-box-key", "reel-handle"],
+      "steps": [{ "kind": "hear" }, { "kind": "hear", "who": "Dov" }, { "kind": "make", "part": "drum-gears" }, { "kind": "choose" }],
+      "answers": ["street", "wren"],
+      "things": [{ "id": "second-drum", "room": "flats", "at": [13, 1, 1, 1], "tap": [13, 0, 1, 1], "part": "drum-gears", "from": 2 }],
+      "stands": { "drum-gears": { "x": 11, "y": 2, "facing": "right" } },
+      "gives": { "finish": "silk" }
+    },
+    {
+      "id": "ghosts-friend",
+      "who": "Mr Cole",
+      "from": 40,
+      "needs": ["ghost-train-jaw"],
+      "steps": [{ "kind": "hear" }, { "kind": "look", "at": "dark-corner" }, { "kind": "choose" }, { "kind": "make", "part": "second-ghost" }],
+      "answers": ["frightening", "frightened"],
+      "things": [{ "id": "dark-corner", "room": "arcade", "at": [13, 2, 1, 1], "tap": [13, 0, 1, 2], "part": "second-ghost" }],
+      "stands": { "second-ghost": { "x": 12, "y": 3, "facing": "right" } },
+      "gives": { "finish": "glow" }
+    },
+    {
+      "id": "postcards",
+      "who": "Ida",
+      "from": 52,
+      "needs": ["dome-wheel"],
+      "seen": ["meeting-ida"],
+      "steps": [{ "kind": "hear" }, { "kind": "look", "at": "postcard-drawer" }, { "kind": "choose" }, { "kind": "make", "part": "postcard-rack" }],
+      "answers": ["in-order", "on-the-wall"],
+      "things": [{ "id": "postcard-drawer", "room": "dome", "at": [0, 6, 2, 1], "tap": [0, 4, 2, 2], "part": "postcard-rack" }],
+      "stands": { "postcard-rack": { "x": 3, "y": 5, "facing": "left" }, "postcard-rack-2": { "x": 3, "y": 7, "facing": "left" } },
+      "gives": { "finish": "wood" }
+    },
+    {
+      "id": "the-sledge",
+      "who": "Marta",
+      "from": 57,
+      "month": "January",
+      "steps": [{ "kind": "hear" }, { "kind": "look", "at": "sledge" }, { "kind": "choose" }, { "kind": "make", "part": "sledge-runner" }],
+      "answers": ["fast", "steers"],
+      "things": [{ "id": "sledge", "room": "street", "at": [28, 9, 1, 1], "tap": [28, 8, 1, 1], "part": "sledge-runner" }],
+      "stands": { "sledge-runner": { "x": 27, "y": 11, "facing": "right" }, "sledge-runner-2": { "x": 26, "y": 11, "facing": "right" } },
+      "gives": { "spool": "TPU" }
+    },
+    {
+      "id": "icy-steps",
+      "who": "Noor",
+      "from": 59,
+      "month": "January",
+      "steps": [{ "kind": "hear" }, { "kind": "look", "at": "harbour-steps" }, { "kind": "choose" }, { "kind": "make", "part": "step-grips" }],
+      "answers": ["waves", "fish"],
+      "things": [{ "id": "harbour-steps", "room": "harbour", "at": [4, 14, 1, 1], "part": "step-grips" }],
+      "stands": { "step-grips": { "x": 5, "y": 11, "facing": "left" } },
+      "gives": { "design": "giant-paper-clip" }
+    },
+    {
+      "id": "guest-book",
+      "who": "Ines",
+      "from": 65,
+      "needs": ["suitcase-wheel"],
+      "seen": ["ines-writes"],
+      "steps": [{ "kind": "hear" }, { "kind": "find", "at": "page-nine" }, { "kind": "make", "part": "book-rings" }, { "kind": "choose" }],
+      "answers": ["visitor", "blank"],
+      "things": [
+        { "id": "page-nine", "room": "harbour", "at": [34, 9, 1, 1], "until": 1 },
+        { "id": "visitors-book", "room": "cafe", "at": [12, 5, 1, 1], "tap": [12, 4, 1, 1], "part": "book-rings", "from": 2 }
+      ],
+      "stands": { "book-rings": { "x": 11, "y": 6, "facing": "up" } },
+      "gives": { "finish": "silk" }
+    },
+    {
+      "id": "five-minutes",
+      "who": "Tomasz",
+      "from": 71,
+      "month": "March",
+      "needs": ["guards-whistle"],
+      "steps": [{ "kind": "hear" }, { "kind": "make", "part": "watch-buckle" }, { "kind": "choose" }],
+      "answers": ["right", "early"],
+      "things": [{ "id": "watch", "room": "station", "at": [25, 10, 1, 1], "part": "watch-buckle" }],
+      "stands": { "watch-buckle": { "x": 23, "y": 9, "facing": "right" } },
+      "gives": { "stamps": 5 }
+    },
+    {
+      "id": "last-ticket",
+      "who": "Len",
+      "from": 78,
+      "needs": ["lens-gear"],
+      "steps": [{ "kind": "hear" }, { "kind": "choose" }, { "kind": "make", "part": "ticket-punch" }, { "kind": "give", "who": "Ida" }],
+      "answers": ["tram", "lighthouse"],
+      "things": [{ "id": "ticket-punch", "room": "street", "at": [33, 17, 1, 1], "tap": [33, 16, 1, 1], "part": "ticket-punch" }],
+      "stands": { "ticket-punch": { "x": 32, "y": 18, "facing": "up" } },
+      "gives": { "finish": "wood" }
+    }
+  ]
+}

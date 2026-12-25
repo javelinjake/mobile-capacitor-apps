@@ -28,7 +28,7 @@ export function bigEnough(village: Village, save: Save, place: PlaceId | undefin
 }
 
 /** Broken, not in the notebook, and with what it takes to mend it: somewhere big enough to work, and a plastic you can buy. */
-function isToMend(village: Village, save: Save, part: Part): boolean {
+export function isToMend(village: Village, save: Save, part: Part): boolean {
   return !isDone(village, save, part.id)
     && !save.asked.includes(part.id)
     && bigEnough(village, save, part.place)
@@ -45,9 +45,9 @@ export function asksToday(village: Village, save: Save): Part[] {
     && isFreeToAsk(village, save, part))
 }
 
-/** One request open at a time, and a few mornings between them. What you found yourself is not a request, so it never holds one up. */
+/** One request open at a time, and a few mornings between them. What you found yourself is not a request, so it never holds one up, and nor does a side quest. */
 export function isFreeToAsk(village: Village, save: Save, { who }: Part): boolean {
-  return !save.asked.some(id => find(village, id).who === who && !save.found.includes(id))
+  return !save.asked.map(id => find(village, id)).some(part => part.who === who && !part.comesFrom && !save.found.includes(part.id))
     && save.day >= (save.lastFitted[who] ?? -99) + village.rules.asking.morningsBetween
 }
 
@@ -125,10 +125,10 @@ export function lifted({ bench: _bench, printer: _printer, ...print }: Print): P
 /**
  * When each person’s wait for their next request counts from. Putting right one that cracked is not a new job, so it does
  * not start the wait again. Nor does anything you found yourself, unless it is the first thing you ever did for them: the
- * more you look into, the sooner things happen, and never the later.
+ * more you look into, the sooner things happen, and never the later. A side quest never makes a repair wait.
  */
-function waitsFrom(village: Village, save: Save, { id, who }: Part): Save['lastFitted'] {
-  const isExtra = save.found.includes(id) && save.lastFitted[who] !== undefined
+function waitsFrom(village: Village, save: Save, { id, who, comesFrom }: Part): Save['lastFitted'] {
+  const isExtra = comesFrom !== undefined || (save.found.includes(id) && save.lastFitted[who] !== undefined)
   return isExtra || hasCracked(village, save, id) ? save.lastFitted : { ...save.lastFitted, [who]: save.day }
 }
 

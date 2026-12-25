@@ -1,5 +1,6 @@
 import type { Print, Save, Village } from './types'
 import { everyPart } from './items'
+import { tidyQuests } from './quests'
 
 /** What each field of a stored save has to look like. Kept apart from `save.ts`, which says what to do about it. */
 
@@ -105,6 +106,7 @@ export function tidy(village: Village, save: Save): Save {
     stock: keep(save.stock, isItem),
     friends: save.friends.filter(isItem),
     settled: keep(save.settled, isPart),
+    quests: tidyQuests(village, save),
     finishes: { ...NO_FINISH, ...save.finishes },
     cards: save.cards.filter(({ item }) => isItem(item)),
   }

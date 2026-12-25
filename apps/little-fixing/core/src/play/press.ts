@@ -15,7 +15,8 @@ import * as told from '../story/told'
 import { daysAfter } from '../story/when'
 import { isBeside, lookInto } from './finding'
 import { jobState } from './guide'
-import { tell } from './outcome'
+import { heard, tell } from './outcome'
+import { pressQuestThing, questFitted, questThingLabel } from './quests'
 import { isLastTramWaiting } from './scenes'
 import { talkLabel, talkTo } from './talk'
 import { firstTime } from './waking'
@@ -52,6 +53,9 @@ export function labelFor(village: Village, save: Save, target: Target): string {
   if ('door' in target)
     return doorLabel(save, target.door)
   const { use } = target.thing
+  const quest = questThingLabel(village, save, target.thing)
+  if (quest)
+    return quest
   switch (use.kind) {
     case 'look': return use.label
     case 'part': return partLabel(village, save, use.part)
@@ -64,6 +68,7 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'pegboard': return 'Look at the pegboard'
     case 'tram-stop': return save.fitted['tram-lever'] ? 'Catch the tram' : 'Look at the tram stop'
     case 'stall': return stallIsOn(save) ? 'Open the stall' : 'Look at the stall'
+    case 'quest': return 'Have a look'
   }
 }
 
@@ -109,6 +114,9 @@ function atTheDoor(save: Save, door: Door): Outcome {
 
 function pressThing(village: Village, save: Save, thing: Thing, roll: number, people: readonly Neighbour[]): Outcome {
   const { use } = thing
+  const quest = pressQuestThing(village, save, thing, people)
+  if (quest)
+    return quest
   switch (use.kind) {
     case 'look': {
       const later = use.later?.findLast(({ after, nextDay }) => daysAfter(after, nextDay ? 1 : 0)(village, save))
@@ -124,6 +132,7 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'pegboard': return { save, says: [], then: { kind: 'pegboard' } }
     case 'tram-stop': return atTheStop(save)
     case 'stall': return atTheStall(save)
+    case 'quest': return { save, says: [] }
   }
 }
 
@@ -157,7 +166,7 @@ function atThePart(village: Village, save: Save, thing: Thing, part: Part, roll:
   return { save, says: tell(words.measured) }
 }
 
-function fitIt(village: Village, save: Save, { id, who, pays, pieces = 1 }: Part, roll: number, people: readonly Neighbour[]): Outcome {
+function fitIt(village: Village, save: Save, { id, who, pays, pieces = 1, comesFrom }: Part, roll: number, people: readonly Neighbour[]): Outcome {
   const { carry, fitted } = partWords[id]!
   const after = fit(village, save, id, roll)
   if (isDone(village, save, id))
@@ -168,15 +177,11 @@ function fitIt(village: Village, save: Save, { id, who, pays, pieces = 1 }: Part
   // The hooks are only counted out loud at the start and the end. The pegboard itself says the rest. And nothing comes
   // between Ida’s words about the last piece of the lens gear and what Len says next.
   const isTheLight = pieces > 1
-  const board = !isTheLight && (left === 0 || left === village.parts.length - 1) ? told.onThePegboard(left) : []
+  const board = !isTheLight && !comesFrom && (left === 0 || left === village.parts.length - 1) ? told.onThePegboard(left) : []
   const money = isUnsigned(save, id) ? told.leftForYou(pays) : told.paid(who, pays)
   const free = id === 'gate-handle' ? firstTime(after, 'wander') : { save: after, says: [] }
-  return { save: free.save, says: [...heard(fitted, people), ...(pays > 0 ? money : []), ...board, ...free.says], fitted: id }
-}
-
-/** Somebody who is not in the room cannot be heard, so a line of theirs goes to nobody rather than to an empty room. */
-function heard(says: Outcome['says'], people: readonly Neighbour[]): Outcome['says'] {
-  return people.length === 0 ? says : says.filter(({ who }) => !who || people.some(person => person.who === who))
+  const { save: now, says, then } = questFitted(village, free.save, id, people)
+  return { save: now, says: [...heard(fitted, people), ...(pays > 0 ? money : []), ...board, ...free.says, ...says], fitted: id, ...(then ? { then } : {}) }
 }
 
 function pickUpAll(save: Save, bench?: BenchId): Outcome {

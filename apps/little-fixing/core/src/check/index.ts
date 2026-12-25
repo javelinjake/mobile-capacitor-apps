@@ -1,8 +1,10 @@
 import type { Part, Village } from '../rules/types'
 import type { Said, Words } from './words'
+import { everyPart } from '../rules/items'
 import { LONGEST_LINE } from '../story/types'
 import { suits } from './clues'
 import largest from './printers.json'
+import { checkQuests } from './quests'
 import { reach, waitsFor } from './reach'
 
 export { suits } from './clues'
@@ -17,13 +19,14 @@ export type { Said, Words } from './words'
 export function checkVillage(village: Village, words: Words): string[] {
   const reached = reach(village)
   return [
-    ...village.parts.flatMap(part => checkClue(part)),
-    ...village.parts.flatMap(part => checkSizes(part)),
+    ...everyPart(village).flatMap(part => checkClue(part)),
+    ...everyPart(village).flatMap(part => checkSizes(part)),
     ...[...words.lines, ...writtenInTheVillage(village)].flatMap(checkLine),
     ...words.people.filter(who => !village.parts.some(part => part.who === who)).map(who => `${who} has nothing to ask for`),
     ...village.parts.filter(({ id }) => !reached.parts.has(id)).map(({ id, name }) => `${name} can never be mended. It waits for ${waitsFor(village, reached, id)}`),
     ...village.areas.filter(({ id }) => !reached.areas.has(id)).map(({ name }) => `${name} can never be reached`),
     ...village.places.filter(({ area }) => !reached.areas.has(area)).map(({ name }) => `${name} can never be bought`),
+    ...checkQuests(village, reached),
   ]
 }
 
@@ -42,7 +45,8 @@ function checkSizes({ name, sizes, big, pieces }: Part): string[] {
 }
 
 /** Everything the village itself puts on the screen. */
-function writtenInTheVillage({ parts, everyday, areas, places, plastics, gear }: Village): Said[] {
+function writtenInTheVillage({ parts: sixty, extras, everyday, areas, places, plastics, gear }: Village): Said[] {
+  const parts = [...sixty, ...extras]
   return [
     ...[...parts, ...everyday, ...areas, ...places, ...gear].map(({ id, name }) => ({ from: id, words: name })),
     ...[...plastics, ...gear].map(({ id, goodFor }) => ({ from: id, words: goodFor })),

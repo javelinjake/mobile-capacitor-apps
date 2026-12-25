@@ -6,8 +6,10 @@ import { find, isDone } from '../rules/items'
 import { ask, asksToday, canFind, fit, giveTicket, isForJob, measure, pickUp, stillToPrint, takeOn } from '../rules/jobs'
 import { postParcels } from '../rules/orders'
 import { benchInUse, startPrint, whyNot } from '../rules/printing'
+import { finishMaking } from '../rules/quests'
 import { closeStall, hasStory, stallDay, stallIsOn } from '../rules/stall'
 import { plasticFor } from './kinds'
+import { questErrands } from './quests'
 import { toBuy } from './shopping'
 
 /** Everything there is to do away from the printers, and what doing it changes. */
@@ -36,6 +38,7 @@ export function errands(village: Village, save: Save, kind: Kind, asking: readon
     ...save.carrying.filter(print => !print.for).map(({ part }) => fitting(village, part)),
     ...asking.map(({ id }): Errand => ({ at: `ask-${id}`, seconds: TAKES.ask, act: now => ask(village, now, id) })),
     ...(kind.finds ? village.parts.filter(({ id }) => canFind(village, save, id)) : []).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, act: now => takeOn(village, now, id) })),
+    ...questErrands(village, save, kind),
     ...save.asked.filter(id => !save.measured.includes(id)).map((id): Errand => ({ at: `part-${id}`, seconds: TAKES.measure, act: now => measure(now, id) })),
     ...atTheBench(village, save, kind),
     ...atTheStall(village, save),
@@ -76,7 +79,7 @@ function fitting(village: Village, id: string): Errand {
     seconds: TAKES.fit,
     fits: id,
     act: (now) => {
-      const after = fit(village, now, id, createDice(now, `fit ${id}`).next())
+      const after = finishMaking(village, fit(village, now, id, createDice(now, `fit ${id}`).next()), id)
       return isDone(village, after, 'tram-lever') ? giveTicket(after) : after
     },
   }

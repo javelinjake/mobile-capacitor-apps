@@ -2,7 +2,8 @@ import type { Village } from '../rules/types'
 import type { Line } from '../story'
 import { rooms } from '../places/rooms'
 import { newSave } from '../rules/save'
-import { aThing, chats, customers, fill, idle, orderNotes, partWords, scenes, told } from '../story'
+import { aThing, chats, customers, fill, idle, orderNotes, partWords, questWords, scenes, told } from '../story'
+import { given } from '../story/quests/gifts'
 
 /** One thing somebody says, and where it was written. */
 export interface Said {
@@ -35,6 +36,22 @@ function onTheMaps(village: Village): Said[] {
   ]))
 }
 
+/** A quest’s own words. What it says about the part to make is in `partWords` with the rest. */
+function inTheQuests({ quests }: Village): Said[] {
+  return [
+    ...Object.entries(questWords).flatMap(([id, { name, asks, about, yes, notNow, steps, answers }]) => [
+      ...lines(id, [...asks, ...yes, ...notNow]),
+      ...each(id, [name, about]),
+      ...steps.filter(step => step.kind !== 'make').flatMap(step => [
+        ...each(id, [step.next, step.waiting, ...'label' in step ? [step.label] : [], ...'question' in step ? [step.question] : []]),
+        ...'says' in step ? lines(id, step.says) : [],
+      ]),
+      ...Object.values(answers).flatMap(({ label, about: what, says, ends, after }) => [...each(id, [label, what, after]), ...lines(id, [...says, ...ends])]),
+    ]),
+    ...quests.list.flatMap(({ id, who, gives }) => lines(id, given(who, gives))),
+  ]
+}
+
 /**
  * Everything that is written down. What the game says with a name or a number put in ("The radio knob: done.") is made as
  * it is said, so `tests/story.spec.ts` measures those, with the longest name there is.
@@ -56,6 +73,7 @@ export function villageWords(village: Village): Words {
       ...[first, changes, placeBought, gearBought].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
       ...Object.entries(rest).flatMap(([id, says]) => isLines(says) ? lines(id, says) : []),
       ...onTheMaps(village),
+      ...inTheQuests(village),
     ],
   }
 }

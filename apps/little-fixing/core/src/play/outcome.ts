@@ -1,3 +1,4 @@
+import type { Neighbour } from '../places/looking'
 import type { BenchId, PlaceId, Save, Seller } from '../rules/types'
 import type { Line } from '../story/types'
 
@@ -15,6 +16,8 @@ export type Page
     | { kind: 'ticket' }
     | { kind: 'tram' }
     | { kind: 'ending' }
+    /** Somebody asking for something nobody needs, or the choice half way through it. */
+    | { kind: 'quest', quest: string }
 
 /** What a press of A gives back. */
 export interface Outcome {
@@ -27,3 +30,8 @@ export interface Outcome {
 }
 
 export const tell = (...words: string[]): Line[] => words.map(entry => ({ who: null, words: entry }))
+
+/** Somebody who is not in the room cannot be heard, so a line of theirs goes to nobody rather than to an empty room. */
+export function heard(says: Line[], people: readonly Neighbour[]): Line[] {
+  return people.length === 0 ? says : says.filter(({ who }) => !who || people.some(person => person.who === who))
+}

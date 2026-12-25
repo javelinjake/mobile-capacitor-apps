@@ -1,6 +1,6 @@
 import type { Line, Save, Scene, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { aThing, chats, customers, fill, find, hasStory, idle, LONGEST_LINE, noteFor, orderNotes, partWords, playScene, scenes, stallDay, theLight, told, village, whoStops } from '../src'
+import { aThing, chats, customers, everyPart, fill, find, hasStory, idle, LONGEST_LINE, noteFor, orderNotes, partWords, playScene, scenes, stallDay, theLight, told, village, whoStops } from '../src'
 import { everywhere, fitted, printers, saveWith } from './save-with'
 import { script } from './story-script'
 
@@ -77,7 +77,7 @@ function everything(): { from: string, words: string }[] {
 }
 
 describe('the words for the 60 parts', () => {
-  it('are the spec’s own, for asking and for when it goes in', () => {
+  it('are the spec’s own, for asking and for when it goes in, and every other part has some too', () => {
     // 1. Set up: the script, less Ida's first words, which she says when you walk into the dome
     const { 'telescope-focus-knob': knob, ...others } = script
 
@@ -85,7 +85,7 @@ describe('the words for the 60 parts', () => {
     const wrong = Object.entries(others).filter(([id, [asks, goesIn]]) => !joined(partWords[id]!.asks).startsWith(asks) || !joined(partWords[id]!.fitted).includes(goesIn))
 
     // 3. Check: nobody is missing and nothing has drifted
-    expect(Object.keys(partWords).sort()).toEqual([...allParts].sort())
+    expect(Object.keys(partWords).sort()).toEqual(everyPart(village).map(({ id }) => id).sort())
     expect(Object.keys(script).sort()).toEqual([...allParts].sort())
     expect(wrong).toEqual([])
     expect(joined(partWords['telescope-focus-knob']!.asks)).toContain(knob![0])

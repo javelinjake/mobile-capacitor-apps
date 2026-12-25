@@ -2,6 +2,8 @@
 export * from './orders'
 export * from './parts'
 export * from './people'
+export * from './quests'
+export { giftName } from './quests/gifts'
 export * from './scenes'
 export { theLight } from './scenes/ending'
 export * from './stall'

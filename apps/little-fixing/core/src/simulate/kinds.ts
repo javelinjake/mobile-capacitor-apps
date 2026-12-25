@@ -14,6 +14,8 @@ export interface Kind {
   picks: 'right' | 'wrong'
   /** Looks into everything broken they can get to, and never waits to be asked. */
   finds: boolean
+  /** Does every side quest, and always gives the first of the two answers, or always the second. Nobody else does any. */
+  quests?: 'first' | 'second'
 }
 
 const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, picks: 'right', finds: false }
@@ -28,6 +30,12 @@ export const KINDS: Kind[] = [
 
 /** Takes on everything they can find, the minute they can get to it. Nobody gets to the end sooner. */
 export const LOOKS_INTO_EVERYTHING: Kind = { ...everything, name: 'Looks into everything', finds: true }
+
+/** Everything, and every side quest as well: one who always gives the first answer, and one who always gives the second. */
+export const DOES_EVERY_QUEST: Kind[] = [
+  { ...everything, name: 'Every side quest, first answer', quests: 'first' },
+  { ...everything, name: 'Every side quest, second answer', quests: 'second' },
+]
 
 /** Does everything, and never once picks the right plastic. For testing that being wrong blocks nobody. */
 export const ALWAYS_WRONG: Kind = { ...everything, name: 'Always picks the wrong plastic', picks: 'wrong' }

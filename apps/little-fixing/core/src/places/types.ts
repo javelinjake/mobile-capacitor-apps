@@ -38,6 +38,8 @@ export type Use
     | { kind: 'counter', seller: Seller }
   /** A bigger place to work, with its price on it. Gone once it is yours. */
     | { kind: 'for-sale', place: PlaceId }
+  /** Something to look at or pick up for a side quest, by the quest it is in. */
+    | { kind: 'quest', quest: string }
     | { kind: 'bed' } | { kind: 'pegboard' } | { kind: 'tram-stop' } | { kind: 'stall' }
 
 export interface Thing {

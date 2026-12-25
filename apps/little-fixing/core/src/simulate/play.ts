@@ -11,6 +11,7 @@ import { STALL_OPENS } from '../rules/stall'
 import { errands, TAKES, whoAsks } from './errands'
 import { partsFor } from './kinds'
 import { countStarted, isWorthGoing, workHere } from './printing'
+import { hasQuestsLeft } from './quests'
 import { areaOf, secondsTo } from './walks'
 
 /** One game, from the first morning to the last piece of the lens, by somebody who knows where everything is. */
@@ -47,7 +48,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
   let spare = 0
 
   const away = (to: Spot, from = at) => secondsTo(village, save, walk, kind.takesTram, from, to)
-  const isFinished = () => isDone(village, save, 'lens-gear') && [...parts].every(id => isDone(village, save, id))
+  const isFinished = () => isDone(village, save, 'lens-gear') && [...parts].every(id => isDone(village, save, id)) && !hasQuestsLeft(village, save, kind)
 
   /** Time goes by. False when they nodded off, and woke up at home. */
   function pass(seconds: number, speed = CLOCK_SPEED): boolean {
