@@ -1,0 +1,178 @@
+@import "tailwindcss" source("..");
+@import "@ld/ui/motion.css";
+@import "@ld/ui/display.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled, never loaded from a CDN. Both SIL Open Font License. */
+@import "@fontsource-variable/fredoka/wght.css";
+@import "@fontsource-variable/nunito/wght.css";
+@import "./controls.css";
+@import "./moving.css";
+
+@source "../../../../../packages/ui/src";
+@source "../../../../../packages/mobile-ui/src";
+@source "../../../../../packages/forms/src";
+@source "../../../../../packages/pwa/src";
+
+/* A small phone, such as an iPhone SE, where a screen has to be drawn a little tighter to fit. */
+@custom-variant short (@media (max-height: 45rem));
+
+@plugin "daisyui" {
+  themes: false;
+}
+
+/*
+ * The kitchen: white cards on the gingham's blue, brown words, and jam for the one main button on a screen.
+ *
+ * Contrast: crust on gingham 9.9:1, on white 13:1. White on jam 6.2:1. White on the "off" grey is only ever a knob.
+ */
+@plugin "daisyui/theme" {
+  name: "kitchen";
+  default: true;
+  prefersdark: false;
+  color-scheme: light;
+  --color-base-100: #FFFFFF;
+  --color-base-200: #FFFFFF;
+  --color-base-300: #D9DEE3;
+  --color-base-content: #43250F;
+  --color-primary: #B8352A;
+  --color-primary-content: #FFFFFF;
+  --color-secondary: #CFE3F2;
+  --color-secondary-content: #43250F;
+  --color-accent: #2F6EA5;
+  --color-accent-content: #FFFFFF;
+  --color-neutral: #43250F;
+  --color-neutral-content: #FFFFFF;
+  --color-info: #2F6EA5;
+  --color-info-content: #FFFFFF;
+  --color-success: #4F6E2A;
+  --color-success-content: #FFFFFF;
+  --color-warning: #F6E2BC;
+  --color-warning-content: #43250F;
+  --color-error: #B8352A;
+  --color-error-content: #FFFFFF;
+  --radius-selector: 1rem;
+  --radius-field: 1.125rem;
+  --radius-box: 1.25rem;
+  --size-selector: 0.25rem;
+  --size-field: 0.25rem;
+  --border: 2px;
+  --depth: 0;
+  --noise: 0;
+}
+
+@theme {
+  --font-sans: "Nunito Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Fredoka Variable", "Arial Rounded MT Bold", ui-sans-serif, sans-serif;
+
+  /* Nothing is written smaller than this, in here or in a shared component. */
+  --text-xs: 0.9375rem;
+  --text-sm: 0.9375rem;
+
+  --color-gingham: #CFE3F2;
+  --color-check: #8FBADB;
+  --color-jam: #B8352A;
+  --color-crust: #43250F;
+  --color-shelf: #D9A566;
+  --color-shelf-edge: #B07E42;
+  --color-track: #EBDDC4;
+  --color-switch-off: #8A8F98;
+
+  /* He's doubled: the kitchen goes pink. */
+  --color-blush: #F7C9B4;
+  --color-blush-check: #E98F6C;
+
+  /* What's in the jar, by how he is. */
+  --color-dough: #F6E2BC;
+  --color-dough-hungry: #DCC79E;
+  --color-dough-neglected: #B9B2A2;
+  --color-cheek: #F0A58A;
+
+  /* What's over the top of it, and beside it. */
+  --color-cloth-red: #B8352A;
+  --color-cloth-blue: #2F6EA5;
+  --color-cloth-green: #6A8F3C;
+  --color-cloth-mustard: #E0A021;
+  --color-cloth-blackout: #2B2B2B;
+  --color-cloth-paper: #B98B57;
+  --color-cloth-pale: #8FBADB;
+  --color-string: #8A5528;
+  --color-steel: #A9B2BD;
+  --color-loaf: #C98A45;
+  --color-water: #6CB4E0;
+  --color-flour-fold: #E6DCC8;
+}
+
+:root {
+  --ld-display-font: var(--font-display);
+  --ld-display-weight: 700;
+  --ld-label-font: var(--font-sans);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--color-gingham);
+    font-family: var(--font-sans);
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--color-crust);
+  }
+
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-crust);
+    outline-offset: 2px;
+  }
+}
+
+@layer utilities {
+  .big-words {
+    font-family: var(--font-display);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+
+  /* A tablecloth: a stripe each way, darker where they cross. */
+  .gingham {
+    --check: color-mix(in srgb, var(--color-check) 45%, transparent);
+    background-color: var(--color-gingham);
+    background-image:
+      repeating-linear-gradient(90deg, var(--check) 0 15px, transparent 15px 30px),
+      repeating-linear-gradient(0deg, var(--check) 0 15px, transparent 15px 30px);
+  }
+  .gingham-blush {
+    --check: color-mix(in srgb, var(--color-blush-check) 45%, transparent);
+    background-color: var(--color-blush);
+  }
+}
+
+/* A label is written the way everything else is, not in small capitals. */
+@layer components {
+  .ld-label {
+    text-transform: none;
+    letter-spacing: normal;
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--color-crust);
+  }
+}
+
+/* Painted from index.html before any JavaScript runs. React replaces it on mount. */
+.app-shell {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  background-color: var(--color-gingham);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+  color: var(--color-jam);
+}

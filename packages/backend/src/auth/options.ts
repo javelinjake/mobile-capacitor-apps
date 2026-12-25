@@ -24,7 +24,12 @@ export interface AuthSetup {
   trustedOrigins: string[]
   /** What a guest's data does when they sign in to an account. Default: it moves to the account. */
   guestLink?: GuestLinkPolicy
+  /** How long a sign-in lasts with nobody using it, in days. Default: 30. */
+  sessionDays?: number
 }
+
+const DAY_IN_SECONDS = 60 * 60 * 24
+const SESSION_DAYS = 30
 
 /**
  * Apple's App Store rules require Sign in with Apple whenever another social sign-in is offered, so an app that
@@ -104,8 +109,8 @@ export function buildAuthOptions(setup: AuthSetup, payload?: () => Payload | und
       defaultCookieAttributes: { sameSite: 'lax', httpOnly: true },
     },
     session: {
-      expiresIn: 60 * 60 * 24 * 30,
-      updateAge: 60 * 60 * 24,
+      expiresIn: DAY_IN_SECONDS * (setup.sessionDays ?? SESSION_DAYS),
+      updateAge: DAY_IN_SECONDS,
     },
     rateLimit: {
       enabled: env.authRateLimit,

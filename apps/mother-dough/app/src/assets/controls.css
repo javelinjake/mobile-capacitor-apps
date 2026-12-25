@@ -1,0 +1,117 @@
+/*
+ * In the utilities layer so they beat daisyUI's own rules, which are in a layer inside it. `:where` keeps them weaker
+ * than a Tailwind class on the control itself.
+ */
+@layer utilities {
+  :where(.btn) {
+    min-height: 3.25rem;
+    border-radius: 1.125rem;
+    font-size: 1.125rem;
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  /* The one main button on a screen. */
+  :where(.btn-main) {
+    border-color: transparent;
+    min-height: 4rem;
+    border-radius: 1.25rem;
+    font-family: var(--font-display);
+    font-size: 1.5rem;
+    font-weight: 700;
+  }
+
+  /* The other thing that can be done here. */
+  :where(.btn-plain) {
+    border-color: transparent;
+    min-height: 3.625rem;
+    background-color: var(--color-base-100);
+    color: var(--color-crust);
+  }
+  :where(.btn-plain:disabled, .btn-main:disabled) {
+    background-color: var(--color-track);
+    color: var(--color-crust);
+    opacity: 1;
+  }
+
+  /* A button that is only words. */
+  :where(.btn-words) {
+    border-color: transparent;
+    min-height: 3rem;
+    padding-inline: 0.75rem;
+    background-color: transparent;
+    font-size: 1.0625rem;
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 0.2em;
+  }
+
+  /* A round white button in a corner. */
+  :where(.btn-corner) {
+    border-color: transparent;
+    width: 3rem;
+    min-height: 3rem;
+    height: 3rem;
+    padding: 0;
+    border-radius: 1.5rem;
+    background-color: var(--color-base-100);
+    color: var(--color-crust);
+  }
+
+  /* Switches: a white knob on grey, and on jam when it's on. */
+  :where(.toggle) {
+    --size: 2rem;
+    width: 3.625rem;
+    border-color: transparent;
+    background-color: var(--color-switch-off);
+    color: var(--color-base-100);
+  }
+  :where(.toggle:checked) {
+    background-color: var(--color-jam);
+    color: var(--color-base-100);
+  }
+
+  /*
+   * A feeding slider: a rail that fills with jam, and a white knob with a ring round it. `--full` is how far along it
+   * is, from 0 to 1. A native range, so a screen reader and the arrow keys work it as usual.
+   */
+  .spoonful {
+    --knob: 2.125rem;
+    --rail: 0.875rem;
+    --filled: linear-gradient(to right, var(--color-jam) calc(var(--knob) / 2 + var(--full) * (100% - var(--knob))), var(--color-track) 0);
+    display: block;
+    width: 100%;
+    height: 2.75rem;
+    appearance: none;
+    cursor: pointer;
+    background: transparent;
+    touch-action: pan-y;
+  }
+  .spoonful::-webkit-slider-runnable-track {
+    height: var(--rail);
+    border-radius: var(--rail);
+    background: var(--filled);
+  }
+  .spoonful::-moz-range-track {
+    height: var(--rail);
+    border-radius: var(--rail);
+    background: var(--filled);
+  }
+  .spoonful::-webkit-slider-thumb {
+    width: var(--knob);
+    height: var(--knob);
+    margin-top: calc((var(--rail) - var(--knob)) / 2);
+    appearance: none;
+    border: 5px solid var(--color-jam);
+    border-radius: 50%;
+    background: var(--color-base-100);
+  }
+  .spoonful::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--knob);
+    height: var(--knob);
+    border: 5px solid var(--color-jam);
+    border-radius: 50%;
+    background: var(--color-base-100);
+  }
+}

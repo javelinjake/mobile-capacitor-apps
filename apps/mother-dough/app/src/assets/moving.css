@@ -1,0 +1,49 @@
+/*
+ * Everything that moves. With "Less movement" on, or the phone asking for it, the bubbles stay where they are and the
+ * jar simply is the way it is.
+ */
+
+/* A bubble works its way up a bit, and settles. */
+@keyframes bubble {
+  0%, 100% { transform: none; }
+  50% { transform: translateY(-5px) scale(1.12); }
+}
+.bubble {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: bubble 3.2s ease-in-out infinite;
+}
+
+/* Breathing, for somebody asleep. */
+@keyframes breathe {
+  0%, 100% { transform: none; }
+  50% { transform: scaleY(1.03); }
+}
+.breathing {
+  transform-origin: 0 208px;
+  animation: breathe 4s ease-in-out infinite;
+}
+
+/* Poked. */
+@keyframes wobble {
+  0%, 100% { transform: none; }
+  25% { transform: rotate(-2.5deg) scale(1.02, 0.98); }
+  60% { transform: rotate(2deg) scale(0.99, 1.02); }
+}
+.wobbling {
+  transform-origin: 50% 100%;
+  animation: wobble 420ms ease-in-out;
+}
+
+@keyframes pop-in {
+  from { transform: scale(0.8); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+.popping-in { animation: pop-in 180ms cubic-bezier(0.3, 1.4, 0.6, 1) both; }
+
+
+.less-movement :is(.bubble, .breathing, .wobbling, .popping-in) { animation: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bubble, .breathing, .wobbling, .popping-in { animation: none; }
+}

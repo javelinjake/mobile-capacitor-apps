@@ -1,0 +1,26 @@
+{
+  "version": 1,
+  "starter": {
+    "id": "42",
+    "name": "Gerald",
+    "parent": "7",
+    "born": 1788768000000,
+    "flour": 3,
+    "water": 5,
+    "fedAt": 1788854400000,
+    "fedOn": "2026-09-08",
+    "slow": false,
+    "feedsOwed": 0,
+    "halfTaken": true,
+    "wetDays": 2,
+    "town": "leeds"
+  },
+  "roots": { "founder": "moira", "generation": 5 },
+  "look": "teapot",
+  "bakes": { "pancakes": 1, "loaf": 2, "pizza": 0, "focaccia": 0, "crumpets": 0 },
+  "feeds": 4,
+  "lastFedAt": 1788854400000,
+  "ownsJars": true,
+  "reported": ["9"],
+  "settings": { "reminders": "on", "sound": true, "lessMovement": false, "shareCounts": false }
+}
