@@ -1,0 +1,187 @@
+# Step 9: months and big days
+
+Status: building
+Size: large
+Priority: 10
+Summary: The village changes with the month, every day of the week has something of its own, and each month has one day everybody turns up for.
+
+The dates, the daylight, the weather and the calendar page are in from step 2. This is what you see, and twelve days to look forward to.
+
+## What the months look like
+
+Two layers, so that 67 drawings of grass and trees are not made again:
+
+1. **Colours.** A table in `world/art/kit/months.ts` changes the greens, the leaves and the ground for each month. Everything painted through `kit/colours.ts` follows. **May is exactly what is drawn now.**
+2. **Things.** Each outdoor place gets two or three things of its own for a month, or for a run of months.
+
+| Month | Colours | On the ground | In the air |
+| --- | --- | --- | --- |
+| May | As it is now | Bunting, bluebells | Blossom |
+| June | Deeper green | Foxgloves, strawberries for sale | Swifts |
+| July | Yellower grass | Deckchairs, windbreaks | Bees, heat over the road |
+| August | Dry grass | Sunflowers, ice cream sign, puddles | Gulls |
+| September | First gold | Apples in crates, conkers | Spiders' threads |
+| October | Rust and gold | Leaves to walk through, pumpkins | Leaves, mist in the morning |
+| November | Brown and grey | Bare trees, a bonfire being built | Smoke, breath |
+| December | Blue and grey | A tree on the green, lights over the street | Breath |
+| January | White on the high ground | Snow on roofs and ledges, a snowman that shrinks | Snow |
+| February | Grey green | Snowdrops, ice on the pond | Rain |
+| March | First green | Daffodils, washing on every line | Wind |
+| April | Bright green | Tulips, lambs on the hill, umbrellas | Showers and sun |
+
+- Rain, wind, fog and snow from step 2 are painted here. Rain has a sound on each kind of roof.
+- "Steady lights" stops leaves, petals, rain and snow from moving.
+- The indoors change by one thing each: a jug of whatever is out.
+- Go through the lines there now for any that name a season or the weather, and give each the months it is true in.
+
+## What each day of the week has
+
+| Day | What |
+| --- | --- |
+| Monday | Friends of people from the stall order. Fitz's spool, once you have it. A letter from away, after the light |
+| Tuesday | Mrs Lall's music box. Something new at the tip, from August |
+| Wednesday | Kerb day. The Much Rattling stall, once you have it |
+| Thursday | Two cards on the notice board |
+| Friday | The harbour market by lantern light. The night boat, once you have it |
+| Saturday | The stall, or a big day |
+| Sunday | Nobody asks for anything. Everybody is somewhere they are not in the week, and says something new |
+
+## The big days
+
+One in every month. The calendar shows it from the first, somebody mentions it two days before, and it is dry. **You can walk past it.** Nothing is lost, and it comes again next year with different things in it.
+
+Every one has something you printed in it. Every one is a rule file in `core/src/games/` and words in `core/src/story/big-days/`, run by one engine (`core/src/rules/big-days.ts`): the day, the hours, the place, who comes, what is asked, what you get.
+
+### May. Mending Morning (Saturday, high street, 9 until noon)
+
+Free to everybody. Tables out, and eight people with something broken in a bag.
+
+- You turn the thing over and look at the break. **Worn, snapped, melted, or a bit missing?** Then say what to print it in this time.
+- No clock. It ends when you have seen all eight, or when you wander off.
+- This is where a player learns to read a break, which the bench asks for all year.
+- A spool for every two you read right, and everybody gets their thing mended either way.
+- Twenty broken things to draw eight from, so the second year is different.
+
+### June. The Long Table (Saturday, harbour, 6 until 9)
+
+The longest evening of the year, and supper for everybody down the middle of the quay. Eight tables, no two the same height, and a quay that slopes.
+
+- **Level the row.** Each table needs feet of 0, 1, 2, 3 or 4 rings. You see the row from the side. A marble tells you which way it runs when you let it go.
+- Feet come out of one print of 12 rings, so you cannot just make everything the tallest. There is always a way that uses them all or fewer.
+- "Close enough" is always there: Mags folds a beer mat.
+- Level all the way and the gravy gets from one end to the other. Kit has a bet on it.
+
+### July. The Fete (Saturday, high street, 1 until 5)
+
+Three stalls with something you printed on each.
+
+- **Guess the length.** A thing on a cushion, no callipers. Slide to what you think. Somebody who has measured fifty things turns out to be good at it.
+- **Hoopla.** Rings you printed on pegs you can see: choose how hard and how far left. Three goes. "Lean in" gives a steady line and takes the timing out.
+- **Name the bear.** Pick from nine. Whatever you pick, somebody else picked it as well.
+
+### August. The Regatta (Saturday, harbour, 11 until 3)
+
+Toy boats down the harbour, one from everybody who has a reason.
+
+- In the week before, print a boat: **three hulls** (wide, long, two side by side), and where the weight goes.
+- Three heats. Before each, a flag shows the wind: set the sail in, half out or out. Then let go, and watch. No steering and no timing.
+- The right hull depends on the water that day, and Mags will tell you if you ask.
+- First to sixth. Kit gives whoever is last a bag of chips, and says it is the better prize.
+- The cup, if you win it, goes on your shelf.
+
+### September. The Marrow Show (Saturday, allotments, 10 until 2)
+
+You are the judge, because you own the callipers.
+
+- Six marrows. Measure what you like: length, middle, stalk end. Then put them in order.
+- Two of them have been helped. A bung, a bit of filler, a sleeve somebody printed. **The numbers do not add up**, and that is how you find out.
+- Say so, or say nothing. Both are remembered.
+- Fitz comes where Fitz comes.
+
+### October. The Lantern Walk (Saturday, allotments to the harbour, from 5)
+
+Everybody carries a lantern with a picture in it, printed. **Thin plastic lets the light through and thick plastic does not**, so the picture only shows when it is lit. People really make these.
+
+- You draw it: 10 squares by 10, four thicknesses. Twelve pictures to start from, or an empty one.
+- "Light it" shows it glowing. Change it as often as you like. There is no right one.
+- When it is dark everybody walks, with their own, and yours at the front. Yours hangs outside your house from then on.
+
+This is the only thing in the game the player draws. It is saved on the phone and goes nowhere. On Sunday the clocks go back, and nobody agrees which way.
+
+### November. Bonfire Night (Friday, harbour beach, from 6)
+
+- **You choose the order.** Ten fireworks, seven to pick from (a fountain, a wheel, one that only whistles), put in a row. Printed nose cones, one colour each.
+- Then it is dark and they go up, in your order, over the water, with everybody watching and saying what they think.
+- The guy's hat was printed. It is always kept back at the last minute because it is a good hat.
+
+### December. The Longest Night (Saturday, everywhere, from 4) and Christmas dinner (Sunday)
+
+Everybody in one place, and everything you have mended working at once.
+
+- No game. You walk through the village, in the dark, and it is all lit: the wheel, the clock, the lanterns, the organ playing the tune you chose.
+- One line from each of the 20 about something **you** did, picked from the save: the side quest you answered, the present you gave, the job you did neatly.
+- With the lighthouse lit, it ends on the hill with the light going round. Without it, Ida says "Next year, then", and means it kindly.
+- On Sunday, dinner is in the café, in printed paper hats that are not paper. Crackers: ten jokes, all of them bad.
+
+### January. Waking the Trees (Saturday, allotments, from 5)
+
+A real thing people do to apple trees in January: make a noise at them until they wake up.
+
+- Print a rattle. **Copy the beat** that Fitz taps out: four beats, then six, then eight. Tap, or with no timing, choose the pattern you heard from three.
+- Each tree lights a lantern when it is awake. Joyce pours it a drink.
+- Bea comes on the railcar with her drum, if you have helped Much Rattling.
+
+### February. The Pancake Race (Tuesday, high street, 11 until noon)
+
+- You print the pan's grip: **thick is slow and safe, thin is quick and it slides**. Then flip at five marks along the street. Tap as it comes down, or choose "Walk it": five choices of high or low, and no timing.
+- Everybody drops one. Marta has never lost and will not start now.
+
+### March. The Clocks Go Forward (Sunday, everywhere, all day)
+
+Every clock in the village is wrong by an hour, and there are nine of them.
+
+- Find them. Each needs its hands put on by an hour, and each is a different sort: hands, flaps, a sundial with an opinion, one that runs backwards since 1987.
+- You printed the key that winds them. Arthur has a list and has lost it.
+- All nine by bedtime, and it is light at tea time. Miss some, and they are an hour out till October, which Tomasz enjoys.
+
+### April. The Egg Hunt (Saturday, high street and garden, 10 until 1)
+
+**You hide, they look.** Print twelve eggs, or as many as you have made.
+
+- Choose where each one goes from thirty places. Each place says how hard it is.
+- Then Wren, Bea and Kit go looking, one after another, and you watch. Too easy and it is over in a minute. Too hard and nobody finds the last one until June.
+- Best is when each of the three finds some. One is always still there next year.
+
+## The second year
+
+May comes round again. Everything carries on: boxes, cards, the kerb, the beach, and whatever you had left to do.
+
+- The big days come back with different things in them, and remember how you did.
+- Side quests and presents you missed can still be done.
+- Nobody pretends the story starts again. There are 20 new idle lines, one for each person, a year on.
+
+## Where
+
+- `core/src/rules/big-days.ts`, one file each in `core/src/games/`, `core/src/story/big-days/`.
+- `app/src/pages/BigDayPanel.tsx` picks the page for the day, and each game's drawing and controls are in `app/src/features/big-days/<id>/`.
+- Save: `bigDays`, `lantern`.
+
+## Tests
+
+- The same place in May and in January draws different colours, and nothing you can walk on moves.
+- May is drawn exactly as it was before this step.
+- Leaves, rain and snow hold still with "Steady lights" on.
+- Each big day falls on the day in the table, is dry, and shows on the calendar from the first of its month.
+- Missing one loses nothing you had.
+- For each game: a best result can be reached, the way with no timing can reach it too, and the worst result still ends kindly.
+- Mending Morning: each of the 20 broken things points at one kind of break and one plastic.
+- The Long Table can always be levelled with the rings there are.
+- The Regatta: every kind of water has a hull that does best, and none of the three is best on all of them.
+- The Marrow Show: the two that were helped can always be found from the numbers.
+- A lantern is the same after closing the app.
+- On the Longest Night every person has a line, for a player who did everything and one who did almost nothing.
+- Day 85 is May, and nothing in the save is undone.
+
+## Done when
+
+You can tell the month, or the one next to it, from a screenshot with the words covered up, in every outdoor place.

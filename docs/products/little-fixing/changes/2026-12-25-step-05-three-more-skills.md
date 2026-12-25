@@ -1,6 +1,6 @@
 # Step 5: three more skills
 
-Status: proposed
+Status: building
 Size: large
 Priority: 6
 Summary: Which way up on the pier, no hole to measure at the station, and things that move at the works. Then the lens gear, which uses everything.

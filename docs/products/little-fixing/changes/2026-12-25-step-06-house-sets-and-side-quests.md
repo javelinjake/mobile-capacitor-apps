@@ -1,6 +1,6 @@
 # Step 6: the house, sets and side quests
 
-Status: proposed
+Status: building
 Size: large
 Priority: 7
 Summary: Eight more jobs for your own house, 19 side quests with choices you can see, a notice board, a present for everybody, and a reward for finishing each set.
@@ -34,12 +34,12 @@ The cat flap brings the cat in. It sleeps on the end of the bed.
 
 ## Side quests
 
-19 of them, one or two things to do each, mostly with two good answers. **The village shows which you chose for ever, and nobody ever says the other would have been better.** None is needed for the story, and one that follows from the story waits for it: the postcards for meeting Ida, the last ticket for the light. You can say "Not now" and they ask again another day. "From" is the first day it can come up.
+19 of them, one or two things to do each, mostly with two good answers. **The village shows which you chose for ever, and nobody ever says the other would have been better.** The first two are in May, which is free. None is needed for the story, and one that follows from the story waits for it: the postcards for meeting Ida, the last ticket for the light. You can say "Not now" and they ask again another day. "From" is the first day it can come up.
 
 | Side quest | Who | From | What goes on | You make | The choice |
 | --- | --- | --- | --- | --- | --- |
-| The wobbly table | Sunita | 4 | One table leg has always been short | A foot. TPU | Level the table, or give all four a foot and make it the tallest in the room |
-| The missing knight | Dev | 8 | His chess set has a knight missing and nobody knows what it looked like | A knight. PLA. First layer | Copy the other one, or make it a cat |
+| The wobbly table | Sunita | 3 | One table leg has always been short | A foot. TPU | Level the table, or give all four a foot and make it the tallest in the room |
+| The missing knight | Dev | 5 | His chess set has a knight missing and nobody knows what it looked like | A knight. PLA. First layer | Copy the other one, or make it a cat |
 | The swap shelf | Pat | 11 | Books people have finished with, in a wet box | Brackets. ASA | By the post office, or by the allotment gate |
 | The gull | Kit | 16 | A gull is stealing chips, and it has a system | A bird. ASA | An owl to frighten it, or another gull for company |
 | The bottle | Mags | 19 | A bottle on the sand with a letter in it, and the stopper gone | A stopper. TPU. The fit: stays | Send it on its way, or keep it on the boat |
@@ -47,16 +47,16 @@ The cat flap brings the cat in. It sleeps on the end of the bed.
 | The quiet bell | Dov | 25 | His shop bell goes off when the wind blows | A clapper. TPU | Hush it, or tune it |
 | The owl box | Joyce | 30 | Something is living in the hive shed | A front for a box. ASA. Which way up: pull width, props length | Facing the moor, or facing the bees |
 | The lost tune | Olwen | 32 | The organ has a tune nobody has a card for | A card. PETG. No hole to measure: the smudged drawing | The slow one, or the silly one |
-| Fair's fair | Fitz | 34 | He wants callipers for the marrow show, for reasons | Callipers. PLA. The fit: slides | Fair ones, or a pair that adds an inch to everybody's |
+| Fair's fair | Fitz | 30 | He wants callipers for the marrow show, for reasons | Callipers. PLA. The fit: slides | Fair ones, or a pair that adds an inch to everybody's |
 | The dark stop | Dev | 36 | The last bus stop has no light | A shade. ASA | Over the bench, or along the path |
 | The second tune | Mrs Lall | 38 | The music box has another drum, and it will not turn | Gears. Nylon. Things that move | Play it for the street, or teach it to Wren |
 | The ghost's friend | Mr Cole | 40 | His ghost is lonely. He denies saying so | A second ghost. PLA in Glow. First layer | A frightening one, or a frightened one |
-| Twenty two years of postcards | Ida | 44 | One a week to Bex, never sent, in a drawer | A rack. PLA. Filling the plate | In order for Bex to read, or all over the wall |
-| The icy steps | Noor | 45 | The harbour steps are lethal and there is a form about it | Grips. TPU. Filling the plate | Waves, or fish |
-| The sledge | Marta | 47 | One runner gone, and it has just snowed | A runner. Nylon. Which way up: pull length, props width | Fast, or one that steers |
-| Five minutes | Tomasz | 48 | A new strap for the watch he never looks at | A buckle. Nylon. The fit: turns | Set it right, or five minutes fast |
-| The guest book | Ines | 50 | Her visitor's book has come apart | Rings. PETG. The fit: turns | Her page says VISITOR, or it does not |
-| The last ticket | Len | 52 | A punch for one last ticket | A punch. Nylon. First layer | The hole is a tram, or a lighthouse |
+| Twenty two years of postcards | Ida | 52 | One a week to Bex, never sent, in a drawer | A rack. PLA. Filling the plate | In order for Bex to read, or all over the wall |
+| The icy steps | Noor | 59 | The harbour steps are lethal and there is a form about it | Grips. TPU. Filling the plate | Waves, or fish |
+| The sledge | Marta | 57 | One runner gone, and it has just snowed | A runner. Nylon. Which way up: pull length, props width | Fast, or one that steers |
+| Five minutes | Tomasz | 71 | A new strap for the watch he never looks at | A buckle. Nylon. The fit: turns | Set it right, or five minutes fast |
+| The guest book | Ines | 65 | Her visitor's book has come apart | Rings. PETG. The fit: turns | Her page says VISITOR, or it does not |
+| The last ticket | Len | 78 | A punch for one last ticket | A punch. Nylon. First layer | The hole is a tram, or a lighthouse |
 
 A side quest is a list of steps in `quests.json`, and the words are in `story/quests/`. Six kinds of step, and no others: **hear** (a person says something), **look** (at a thing), **find** (something out in the world), **make**, **choose**, **give**. One runner in `core/src/play/quests.ts` does them all, so the next one is words and a drawing and no code.
 

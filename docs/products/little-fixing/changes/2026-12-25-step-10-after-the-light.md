@@ -1,0 +1,131 @@
+# Step 10: after the light
+
+Status: building
+Size: large
+Priority: 11
+Summary: The story ends properly in November, and then the game stays open: a short new story that runs to April, a village to improve with the money you have, a letter from away every Monday, a new puzzle every day, one book that adds it all up, and a way to add chapters for years.
+
+From the owner, 25 December 2026: the story "still needs to be big enough but open ended so that we can continue", with "a solid ending", and "there needs to be enough things to continue doing after the ending", for "people who have completed it all" who are "waiting for the next add-ons".
+
+## The ending stays the ending
+
+The lighthouse is lit, everybody is there, and that story is over. Nothing here changes a word of it. What comes after is a new story and not a longer goodbye.
+
+## Chapters
+
+`core/src/chapters/`: a list, in order. A chapter is data and words.
+
+```ts
+interface Chapter {
+  id: string
+  name: string            // "The Other Light"
+  /** The version of the game it came with, so a new one can be announced. */
+  since: string
+  when: When              // when it can begin
+  isDone: When
+  /** The letter on the mat the morning it can begin. Nothing for the ones that were always there. */
+  letter?: Letter
+  /** One line for the story page: before, during and after. */
+  words: { before: string, during: string, after: string }
+}
+```
+
+- The story so far is written as chapters too: The Gate, The High Street, The Harbour, The Allotments, The Pier, The Station, The Works, The Hill, The Light, the three villages, and The Other Light.
+- **A story page** in the notebook lists the ones you have started, the one you are on, and always one line at the end about what is not here yet: "There's more track being laid past Great Wobbling. Arthur says it'll be ready when it's ready."
+- **The map has an edge.** Past the last station the line goes on and the paper runs out. Out to sea there is half an island, drawn in pencil.
+- **When an update brings a new chapter**, the next morning there is a letter on the mat about it, for everybody who can begin it, whatever they have finished. `save.chapters` remembers which letters have come.
+- How to add one is written down in `docs/products/little-fixing/reference/adding-a-chapter.md`: the files, in order, and the one command that says what is missing.
+
+## The mat
+
+Letters come through the door and wait on the mat in the garden doorway: chapters, letters from away, and invitations to big days. One page shows any of them. Press A on the mat to read. Never more than two waiting.
+
+## The Other Light (January to April)
+
+The first chapter made the new way. It begins in January, or three mornings after the light, whichever is later.
+
+**What happens.** On a clear night Wren, up too late in the lens room, sees another light, a long way out. It goes on and off. Somebody is answering. Ida knows what it is: the Skerry light, across the water, dark for thirty years. On the old charts there is a thumbprint over it.
+
+Eight jobs. The first of each month starts with something the light says.
+
+| | Job | Who | From | Plastic, and why | Uses | Minutes | Pays |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| 1 | Shutter slats | Ida | January | PETG, hot from the lamp | Filling the plate | 90 | 40 |
+| 2 | Shutter handle | Arthur | January | Nylon, gears in it | Things that move | 95 | 45 |
+| 3 | Code wheel | Dev | February | PLA, indoors and light | No hole to measure: the smudged drawing | 60 | 34 |
+| 4 | Chart clips | Mags | February | PETG, hard pulling in the wind | The fit: slides | 45 | 30 |
+| 5 | Pump flap | Mags | March | TPU, squashes shut | The fit: turns | 50 | 36 |
+| 6 | Fog horn reed | Wren | March | ASA, out in all weathers | First layer, which way up: pull length, props width | 70 | 40 |
+| 7 | Mooring ring | Noor | April | ASA, out in all weathers | Which way up: pull height, props length | 80 | 44 |
+| 8 | A gate handle | nobody asks | April | ASA | Nothing. It is the gate handle again, and you know who it is for by then | 40 | 0 |
+
+**Talking to a light.** Each month it says something, in long and short flashes, and once you have the code wheel you can read it. The page shows the light and a row of letters to fill in, with the wheel beside it. The flashes are written down as well, as dots and dashes, so nothing has to be caught in time. The four messages: HELLO. WHO IS THAT. OURS BROKE. COMING OVER. You answer from three choices, and it answers back.
+
+**The end of it.** On the last Saturday morning in April a small boat comes in. **Merrin** from the Skerry light, who has never met anybody here, is holding half a gate handle. "I heard you've got a printer." You give them the one you made. They look at it for some time. "We've got a few more things," they say. "Quite a few."
+
+That is the end of the chapter and the way into the next one. After it, Merrin ties up at the harbour on Fridays and has things to say about the island, and nothing there can be visited yet.
+
+## The village plans
+
+By now you have more money than there are things to buy. Twelve plans, on a board in the post office from the morning after the light. Each needs money and some printing, a bit at a time, and each stays in the village for good.
+
+| Plan | Where | Money | Printing |
+| --- | --- | --- | --- |
+| A bench that faces the sea | Harbour | 120 | 6 PETG |
+| A weather vane | Post office roof | 150 | 4 ASA |
+| Lights over the street | High street | 200 | 12 PETG |
+| A roof for the last bus stop | High street | 220 | 8 ASA |
+| Raised beds anybody can reach | Allotments | 260 | 10 PETG |
+| A new coat for the tram | Tram | 300 | 6 ASA |
+| A slide by the flats | High street | 350 | 10 TPU |
+| Stepping stones to the sandbank | Harbour | 400 | 12 ASA |
+| A bandstand | Pier | 500 | 16 ASA |
+| A footpath over the hill | Observatory | 600 | 14 PETG |
+| The village, very small | High street green | 900 | 24 PLA |
+| Something for the empty plinth | Harbour | 1,500 | 30 Nylon |
+
+- You choose the order. Money and prints go in whenever you pass, and what is there is drawn as it grows: pegs and string, half built, done.
+- The small village has a tiny one of every place you have finished. It gets a new one when you finish another.
+- The plinth: you choose what goes on it, from a gate handle, a tram and a cat.
+
+## Letters from away
+
+Word gets about. From the first Monday after the light, a letter a week from somewhere else with something broken in it.
+
+- **24 of them, each a job like any other**, with a clue, sizes and up to two skills. You print it, and post it at Pat's. No fitting.
+- The Monday after, a postcard comes back with what happened. 24 postcards, on the wall of your room.
+- When all 24 have been, they start again with somebody else's name on and a different thing wrong, so there is always one.
+
+## The puzzle of the day
+
+One small bench puzzle for each real day, the same for everybody, from the morning after the light.
+
+- Three kinds in turn: a plate to pack, a gear board, a drawing with a number missing. Made from the date by the rules, and checked by the rules, so there is always one right answer and nothing is fetched.
+- **It turns over at midnight in London**, wherever you are. The app asks the phone for the date in `Europe/London` and passes it in. Core never reads a clock.
+- On the workbench in your room, in a tin. Done, it says how many you have ever done. **There is no streak, and missing one is never mentioned.**
+- Every tenth gives a finish. Every thirtieth gives a tin of something nobody can name, for the stall.
+
+## The book
+
+One page that adds it all up, in the notebook: repairs, neat repairs, your house, side quests, the three villages, presents, designs, finds, ducks, big days, postcards, plans, chapters. Each has its count and what you get for finishing it.
+
+- It counts only what this version of the game has, so when a chapter is added it goes down from full, and says so kindly: "There's more now."
+- A quarter, half, three quarters and all of it each give a new plastic for the handheld: **wood, silk, glow, brass**. Never sold.
+- **All of it**: everybody is at the garden gate in the morning. Pat has counted. "That's everything," says Pat. "So far." Then the page says plainly what is coming next and what still changes meanwhile: the letter on Monday, the puzzle every day, the big days, and whatever Dov has washed up.
+
+## Tests
+
+- Every chapter can be reached, begun and finished by a robot, in order, and none needs a later one.
+- A chapter added to a finished village brings one letter the next morning, and never a second.
+- A save made before a chapter existed opens, and the book goes from full to not full.
+- The Other Light never begins before the ending, nor before January.
+- Each message can be read with the wheel, and with the flashes written down.
+- A plan takes money and prints a bit at a time, never more than it needs, and is built for good.
+- No letter from away comes twice before all 24 have come once.
+- The puzzle is the same for two phones on the same date, different the day after, and has exactly one best answer for each of 400 dates.
+- 23:59 in London and 00:00 in London are two puzzles, in winter time and in summer time, on a phone set to Tokyo.
+- The book reaches all of it, and only when all of it is done.
+
+## Done when
+
+A robot that has done everything still has something new to do on six days out of seven, for ever.

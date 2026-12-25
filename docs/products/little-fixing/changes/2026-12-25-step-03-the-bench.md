@@ -1,6 +1,6 @@
 # Step 3: the bench
 
-Status: proposed
+Status: building
 Size: large
 Priority: 4
 Summary: Printing becomes something you play. The first layer on the high street, the fit in the harbour, neat jobs, mistakes you can see, and prints that grow a layer at a time.

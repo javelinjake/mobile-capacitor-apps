@@ -1,6 +1,6 @@
 # Step 8: three villages down the line
 
-Status: proposed
+Status: building
 Size: large
 Priority: 9
 Summary: A railcar from the station to three small villages, each with its own kind of trouble, 11 things to mend, a side quest that opens when you have helped, and a reward for finishing it.

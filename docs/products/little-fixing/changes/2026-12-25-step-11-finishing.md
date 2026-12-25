@@ -1,8 +1,8 @@
-# Step 10: finishing
+# Step 11: finishing
 
-Status: proposed
+Status: building
 Size: medium
-Priority: 11
+Priority: 12
 Summary: Balance the whole year with the simulator, check it for everybody, listen to it, play it on phones, and get it ready for the stores.
 
 Every step checks itself. This is the whole thing at once.
@@ -13,7 +13,8 @@ Every step checks itself. This is the whole thing at once.
 
 | What | Target |
 | --- | --- |
-| The light comes on | Day 43 to 52, for every kind of player |
+| The free month | 50 to 75 minutes for somebody new, with something to do on all seven days |
+| The light comes on | In November, days 43 to 52, for every kind of player |
 | Every game finishes | 200 of 200, for every kind |
 | Days with something new to do, up to the ending | 9 in 10, and never two empty ones running |
 | Repairs, house jobs, side quests and village jobs open at once | 3 to 9, on 8 days out of 10 |
@@ -26,7 +27,7 @@ Every step checks itself. This is the whole thing at once.
 | Always pressing the lazy button | Still finishes, no more than 6 days later |
 | Doing every side quest | No later than doing none, by more than 3 days |
 
-A real person takes longer than the simulator, which never gets lost. Time five real players for one season and use that to say how long the game is. Do not guess it for the stores.
+A real person takes longer than the simulator, which never gets lost. Time five real players for May, and for one month after it, and use that to say how long the game is. Do not guess it for the stores.
 
 ## For everybody
 
@@ -41,7 +42,7 @@ Go through each new page with this list, and write down what was checked in `hea
 
 ## Sound
 
-Made from arithmetic, as the rest is. New: the nozzle on the bed, a gear turning and one jamming, a block going down, a parcel being opened, rain on four roofs, the railcar, the mill, the cable car, and a tune for each season made from the one there is.
+Made from arithmetic, as the rest is. New: the nozzle on the bed, a gear turning and one jamming, a block going down, a parcel being opened, rain on four roofs, the railcar, the mill, the cable car, and the tunes a little slower and lower in the dark months, made from the ones there are.
 
 ## Checks
 
@@ -50,7 +51,7 @@ Made from arithmetic, as the rest is. New: the nozzle on the bed, a gear turning
 - The two robots play all of year one, from a new save and from a save made before step 2.
 - `pnpm lighthouse little-fixing`.
 - On a real Android phone and a real iPhone: heat and battery over half an hour, how fast it opens with a full save, and the size of the app.
-- **Watch the size of the picture sheets.** Seasons and nine rooms are the most new art. Only the place you are in, this season, is painted.
+- **Watch the size of the picture sheets.** Months and nine rooms are the most new art. Only the place you are in, this month, is painted.
 
 ## For the stores
 
@@ -60,4 +61,4 @@ Made from arithmetic, as the rest is. New: the nozzle on the bed, a gear turning
 
 ## Done when
 
-Every target holds, the health check says `pass`, and five people who have never seen it have played a season and each talked about a different part of it.
+Every target holds, the health check says `pass`, and five people who have never seen it have played May and each talked about a different part of it.

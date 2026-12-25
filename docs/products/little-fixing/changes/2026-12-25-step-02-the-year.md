@@ -1,11 +1,11 @@
 # Step 2: the year
 
-Status: proposed
+Status: building
 Size: medium
 Priority: 3
-Summary: Four seasons of 14 days, repairs spread across them, weather, a calendar, and a bed that skips the empty days.
+Summary: Twelve English months of a week each, real English daylight, repairs spread through the year, weather, a calendar, a bed that skips the empty days, and a first month that is free.
 
-Rules and pages only. How the seasons look is step 9.
+Rules and pages only. How the months look is step 9.
 
 ## Why
 
@@ -13,9 +13,32 @@ Everybody waits three mornings between requests, and everybody starts on day 1, 
 
 ## The calendar
 
-`core/src/rules/calendar.ts`: `season(day)`, `dayOfSeason(day)`, `year(day)`. A season is 14 days and starts on a Monday. A year is 56. Day 57 is spring again.
+`core/src/rules/calendar.ts`: `monthOf(day)`, `yearOf(day)`, `isFirstOfTheMonth(day)`. A month is 7 days and starts on a Monday. A year is 84. Day 1 is a Monday in May, year one. Day 85 is May again.
 
-**A calendar page** in the notebook: this season as two rows of seven. It marks today, the stall, the market, the big day, when a place opens if you know about it, and parcels due. Tap a day to read what is on it.
+The clock shows "Tue, June" and the time. There are no dates by number anywhere.
+
+**A calendar page** in the notebook: this month as a row of seven, and next month under it. It marks today, the stall, the market, the big day, when a place opens if you know about it, and parcels due. Tap a day to read what is on it. The twelve months are along the top, and one that is over shows its big day if you went.
+
+## England's daylight
+
+`lightAt(minute)` becomes `lightAt(minute, month)`. The five lights stay as they are. What changes is when they come. In village.json as `daylight`, one row a month, by the clock people use, so the changes in March and October are in it.
+
+| Month | First light | Gold until | Orange from | Rose, and lamps, from | Blue from |
+| --- | --- | --- | --- | --- | --- |
+| May | before you are up | 10:00 | 16:00 | 19:00 | 21:00 |
+| June | before | 9:30 | 18:00 | 20:30 | 22:00 |
+| July | before | 9:30 | 18:00 | 20:15 | 21:45 |
+| August | before | 10:00 | 17:00 | 19:15 | 20:45 |
+| September | before | 10:00 | 16:00 | 18:15 | 19:45 |
+| October | 7:15 | 10:15 | 15:00 | 17:00 | 18:30 |
+| November | 7:15 | 10:15 | 14:00 | 15:45 | 17:00 |
+| December | 7:50 | 10:30 | 13:45 | 15:30 | 16:30 |
+| January | 7:50 | 10:30 | 14:00 | 15:45 | 17:00 |
+| February | 7:10 | 10:15 | 14:45 | 16:45 | 18:00 |
+| March | before | 10:00 | 15:30 | 17:45 | 19:00 |
+| April | before | 10:00 | 16:00 | 18:45 | 20:30 |
+
+**May is exactly today's light**, so the start does not change. Where first light comes after seven, you get up in the blue with the lamps on.
 
 ## Who asks when
 
@@ -24,29 +47,46 @@ Everybody waits three mornings between requests, and everybody starts on day 1, 
 
 | From day | Repairs |
 | --- | --- |
-| 13 | Big wheel gear |
-| 15 to 18 | Tide clock hand 15, queue post tops 15, hive roof catch 16, fender plugs 17, scarecrow's hand 18 |
-| 20 to 22 | Station clock hand 20, marrow cradle 22 |
-| 27 to 30 | Works door crank 27, lantern clips 29, suitcase wheel 29, fog bell pad 30, skylight catch 30 |
-| 31 to 38 | Ghost train jaw 31, canteen urn tap 32, fair organ keys 33, telescope focus knob 34, belt roller 36, dome wheel 38 |
+| 6 | Tram lever |
+| 8 | Vent clips |
+| 16 | Big wheel gear, tide clock hand, queue post tops, hive roof catch |
+| 17 to 18 | Fender plugs 17, scarecrow's hand 18 |
+| 21 to 22 | Station clock hand 21, marrow cradle 22 |
+| 28 to 30 | Works door crank 28, lantern clips 29, suitcase wheel 29, fog bell pad 30, skylight catch 30 |
+| 31 to 38 | Ghost train jaw 31, canteen urn tap 32, fair organ keys 33, telescope focus knob 35, belt roller 36, dome wheel 39 |
 | 43 to 44 | Star map pins 43, walking stick foot 43, model train coupling 44 |
 
-Looking at one of these too early says why in one line, in the voice of the place: the queue posts are fine until there is a queue. That is 22 new lines, a `notYet` in `story/parts/`.
+Looking at one of these too early says why in one line, in the voice of the place: the queue posts are fine until there is a queue. A `notYet` in `story/parts/` for each. Looking at the tram stop before day 6 says what it says today.
 
-Tried on 12 simulated games for each kind of player: places open on days 3, 7, 13, 20, 27, 34 and 43, the ending comes on about day 47, and the repairs fall 28, 17, 10 and 5 to a season.
+The numbers are a first go. The build tunes them with the simulator until the months in the map page come out right: harbour at the turn of June, pier in July, station in August, works in September, observatory in October, lighthouse and the ending in November.
+
+## The free month
+
+- The tram lever comes on day 6, so the ticket comes up as May ends. `canGo` is unchanged: home and the high street are free for good.
+- The ticket page says: it opens the harbour and everywhere past it, **and every new chapter we add**. One price, once. Settings says the same.
+- Len's words when he offers it say "for good" already. They gain one line: it will still be good for whatever is built next.
+- `simulate` prints how long May takes, with its new things in: 50 to 75 minutes with a first-time player's reading time added.
 
 ## Weather
 
-`weather(seed, day)`: dry, wind, rain or fog, out of 100.
+`weather(seed, day)`: dry, wind, rain, fog or snow, out of 100.
 
-| | Dry | Wind | Rain | Fog |
-| --- | --- | --- | --- | --- |
-| Spring | 60 | 15 | 20 | 5 |
-| Summer | 80 | 10 | 10 | 0 |
-| Autumn | 35 | 25 | 25 | 15 |
-| Winter | 45 | 20 | 20 | 15 |
+| | Dry | Wind | Rain | Fog | Snow |
+| --- | --- | --- | --- | --- | --- |
+| May | 65 | 10 | 25 | 0 | 0 |
+| June | 75 | 5 | 20 | 0 | 0 |
+| July | 75 | 5 | 20 | 0 | 0 |
+| August | 65 | 10 | 25 | 0 | 0 |
+| September | 55 | 20 | 20 | 5 | 0 |
+| October | 40 | 25 | 25 | 10 | 0 |
+| November | 35 | 20 | 25 | 20 | 0 |
+| December | 45 | 15 | 20 | 10 | 10 |
+| January | 40 | 15 | 15 | 10 | 20 |
+| February | 40 | 20 | 20 | 5 | 15 |
+| March | 40 | 30 | 25 | 5 | 0 |
+| April | 45 | 10 | 45 | 0 | 0 |
 
-The first two days and every big day are dry. In this step it changes one line of the morning. Step 7 puts more on the beach after a windy night, and step 9 paints it.
+The first two days and every big day are dry. August's Monday is a bank holiday, so it rains, and somebody says so. In this step weather changes one line of the morning. Step 7 puts more on the beach after a windy night, and step 9 paints it.
 
 ## Sleeping in
 
@@ -58,13 +98,16 @@ It is 496 lines long. Take out `doors.ts` (coming and going between rooms) and `
 
 ## Tests
 
-- Day 14 is spring, day 15 is summer, day 57 is spring of the second year.
+- Day 7 is May, day 8 is June, day 56 is December, day 57 is January, day 85 is May of the second year.
+- At half past four it is light in June, orange in May and dark in December.
+- Every May light is what it was before this step, minute by minute.
 - Two people finished on the same day do not always ask again on the same day.
 - A repair with a `from` cannot be asked for or found the day before, and can on the day.
-- The same save has the same weather however often it is opened.
+- The same save has the same weather however often it is opened, and it never snows in July.
 - Sleeping in stops on the first morning somebody asks, prints finish on the way, and it never goes past a big day.
-- A save from before this step opens, keeps everything, and is in the season its day says.
+- A save from before this step opens, keeps everything, and is in the month its day says.
+- Without a ticket, every part that can be reached is in the house or on the high street, and there is something to do on every day of May.
 
 ## Done when
 
-`simulate` holds the opening days above to within two days, and no kind of player waits more than two mornings running before sleeping in is offered.
+`simulate` holds the months in the map page to within three days, and no kind of player waits more than two mornings running before sleeping in is offered.

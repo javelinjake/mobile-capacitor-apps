@@ -1,6 +1,6 @@
 # Step 4: filament and boxes
 
-Status: proposed
+Status: building
 Size: large
 Priority: 5
 Summary: Filament comes from a shop today or on the doorstep tomorrow. Online orders come as boxes of several things, and filling the plate well gets a box done in far less time.

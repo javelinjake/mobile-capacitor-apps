@@ -1,6 +1,6 @@
 # Step 1: room round the buttons
 
-Status: proposed
+Status: building
 Size: small
 Priority: 2
 Summary: Sideways, a thumb that just misses an arrow or A walks you somewhere else. Give the buttons quiet corners, where a near miss counts as the button and anything else does nothing.

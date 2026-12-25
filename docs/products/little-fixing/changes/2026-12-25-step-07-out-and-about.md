@@ -1,6 +1,6 @@
 # Step 7: out and about
 
-Status: proposed
+Status: building
 Size: large
 Priority: 8
 Summary: Four small games away from the bench: sorting the beach into filament, taking things apart, hook a duck and the claw. And a stall where every answer is right for somebody.
@@ -37,7 +37,7 @@ Now and then the tide leaves something that is not for melting. There are 24, an
 - In the middle is the one bit that failed. Tap it, and pick why from three pictures: worn, snapped or melted. It is the same reading of a break that Mending Morning asks for (step 9).
 - You get its design, and 3 screws or springs that a few side quests can use in place of a print.
 
-Eight Wednesdays, and one a week at the tip by the works from day 28, makes twelve in a year: toaster, desk lamp, cassette player, wind-up mouse, alarm clock, electric whisk, toy train, bread bin, bath toy, reading light, joke box, radio in the shape of a bee. They give the twelve designs in step 6, in that order.
+One each Wednesday, and one a week at the tip by the works from day 28, until there have been twelve: toaster, desk lamp, cassette player, wind-up mouse, alarm clock, electric whisk, toy train, bread bin, bath toy, reading light, joke box, radio in the shape of a bee. They give the twelve designs in step 6, in that order.
 
 Each is a list of layers in `core/src/games/apart.ts`. `check` proves each one can be taken to bits.
 
