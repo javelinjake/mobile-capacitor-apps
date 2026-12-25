@@ -36,9 +36,11 @@ export function stageOf(id: string): (save: Save) => string | null {
 }
 
 /** `look` for something that keeps still, `look/2` for the third picture of something that does not. */
-const paintsOf = (looks: Looks) => (look: string) => {
-  const [stage, frame = '0'] = look.split('/') as [string, string?]
-  return looks[stage]!(Number(frame))
+function paintsOf(looks: Looks) {
+  return (look: string) => {
+    const [stage, frame = '0'] = look.split('/') as [string, string?]
+    return looks[stage]!(Number(frame))
+  }
 }
 
 /** The thing itself: broken, mended, and one look for each answer. */

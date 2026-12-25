@@ -1,6 +1,6 @@
 import type { Brush } from '../paint'
-import { oval, roundThing } from '../kit/shapes'
 import { paintGhost } from '../kit/arcade'
+import { oval, roundThing } from '../kit/shapes'
 import { box, CORAL, CREAM, outlined, picture, PLUM, scatter, shade, stamp, YELLOW } from '../paint'
 
 /** Mr Cole’s second ghost, and what twenty-two years of postcards looks like. */
@@ -78,7 +78,7 @@ export function paintGhostGlow(look: 'frightening' | 'frightened') {
 }
 
 const CARDS = ['#9FD3E6', '#F78E7C', '#FFE09A', '#7FD48E', '#A9B9F8', '#FFF3DC', '#F6A8C6'] as const
-const card = (brush: Brush, x: number, y: number, salt: number) => {
+function card(brush: Brush, x: number, y: number, salt: number) {
   box(brush, PLUM, x, y, 6, 5)
   box(brush, CREAM, x + 1, y + 1, 4, 3)
   box(brush, CARDS[Math.floor(scatter(x, y, salt) * CARDS.length)]!, x + 1, y + 1, 4, 2)

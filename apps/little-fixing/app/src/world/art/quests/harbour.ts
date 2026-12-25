@@ -1,12 +1,12 @@
 import type { Brush } from '../paint'
-import { line, oval, roundThing, sprinkle } from '../kit/shapes'
 import { paintGull } from '../harbour/chips'
+import { line, oval, roundThing, sprinkle } from '../kit/shapes'
 import { box, CORAL, CREAM, outlined, picture, PLUM, shade, stamp, YELLOW } from '../paint'
 import { note } from './bits'
 
 /** What the side quests leave on the quay, on Mags’s bollard and by Dov’s door. */
 
-/** The gull at work, 19 by 11: one chip, from a counter with a lot of chips on it. */
+/** The gull at work, 19 by 13: one chip, from a counter with a lot of chips on it. */
 export function paintGullAtWork() {
   return picture(19, 13, (brush) => {
     brush.drawImage(paintGull('standing'), 0, 2)
@@ -92,7 +92,7 @@ function bottle(brush: Brush, x: number, y: number) {
   box(brush, '#B98F3E', x + 4, y + 12, 2, 2)
 }
 
-/** On its side in the sand, 24 by 11, with a letter in it. */
+/** On its side in the sand, 24 by 12, with a letter in it. */
 export function paintBottleOnSand() {
   return picture(24, 12, (brush) => {
     shade(brush, 1, 9, 22, 3)
@@ -175,7 +175,7 @@ export function paintSteps(look: 'broken' | 'waves' | 'fish') {
   })
 }
 
-/** Page nine, 16 by 11, under a very clean stone. */
+/** Page nine, 16 by 12, under a very clean stone. */
 export function paintPageNine() {
   return picture(16, 12, (brush) => {
     shade(brush, 1, 9, 14, 3)

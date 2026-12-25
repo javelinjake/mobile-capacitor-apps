@@ -121,7 +121,7 @@ export function paintStopLampLit(look: 'broken' | 'bench' | 'path') {
   })
 }
 
-/** Beside it, 34 by 24, with a cushion, a book, and half a scarf still on its needles. */
+/** Beside it, 34 by 26, with a cushion, a book, and half a scarf still on its needles. */
 export function paintLitBench() {
   return picture(34, 26, (brush) => {
     shade(brush, 2, 23, 30, 3)
@@ -160,7 +160,7 @@ export function paintStopLight(look: 'bench' | 'path') {
   })
 }
 
-/** THE FAST ONE, 26 by 34, leaning on the wall. With its two new runners on it stands on the pavement, ready. */
+/** THE FAST ONE, 34 by 36, leaning on the wall. With its two new runners on it stands on the pavement, ready. */
 export function paintSledge(look: 'broken' | 'fast' | 'steers') {
   return picture(34, 36, (brush) => {
     if (look === 'broken') {
@@ -201,12 +201,14 @@ export function paintSledge(look: 'broken' | 'fast' | 'steers') {
   })
 }
 
+/** Where the punched ones lie. */
+const LEAVES = [[1, 32], [24, 31], [5, 27], [28, 26]] as const
 const HOLES = {
   tram: ['.######.', '#.##.##.', '########', '.#....#.'],
   lighthouse: ['..##..', '.####.', '..##..', '.####.', '######'],
 } as const
 
-/** A brass stand by the tram stop, 30 by 38. Then the punch on its chain, what its hole is, and leaves for a yard round it. */
+/** A brass stand by the tram stop, 34 by 38. Then the punch on its chain, what its hole is, and leaves for a yard round it. */
 export function paintPunch(look: 'broken' | 'tram' | 'lighthouse') {
   return picture(34, 38, (brush) => {
     shade(brush, 8, 35, 16, 3)
@@ -236,8 +238,6 @@ export function paintPunch(look: 'broken' | 'tram' | 'lighthouse') {
     }
   })
 }
-
-const LEAVES = [[1, 32], [24, 31], [5, 27], [28, 26]] as const
 
 /** After dark, a very small light in every leaf. */
 export function paintLeavesLit(frame: number) {

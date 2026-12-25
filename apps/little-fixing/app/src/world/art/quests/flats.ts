@@ -1,10 +1,10 @@
 import type { Brush } from '../paint'
-import { paintNotes } from '../street/things'
 import { box, CORAL, CREAM, outlined, picture, PLUM, shade, TEAL, YELLOW } from '../paint'
+import { paintNotes } from '../street/things'
 
 /** Dev’s chess set, and the other half of Mrs Lall’s music box. */
 
-const man = (brush: Brush, colour: string, x: number, feet: number, tall = 5) => {
+function man(brush: Brush, colour: string, x: number, feet: number, tall = 5) {
   box(brush, PLUM, x - 1, feet - tall - 1, 5, tall + 2)
   box(brush, colour, x, feet - 2, 3, 2)
   box(brush, colour, x + 1, feet - tall, 1, tall)
@@ -59,7 +59,7 @@ export function paintChessSet(look: 'broken' | 'copy' | 'cat') {
   })
 }
 
-/** The second drum on a little round table, 34 by 30. Mended it turns, in two frames. Then it has the window to play to, or a small chair beside it. */
+/** The second drum on a little round table, 34 by 34. Mended it turns, in two frames. Then it has the window to play to, or a small chair beside it. */
 export function paintSecondDrum(look: 'broken' | 'mended' | 'street' | 'wren', frame = 0) {
   return picture(34, 34, (brush) => {
     shade(brush, 14, 31, 18, 3)

@@ -166,21 +166,23 @@ export const runner: Shape = (span, tall) => {
 }
 
 /** A slot with a brass lip all round it, in something red or something wooden. */
-export const slotIn = (stuff: Stuff): Shape => (span, tall) => {
-  const around = 11
-  const width = span + 1 + 2 * around
-  const height = Math.min(tall - 2, 62)
-  const [top, bottom] = [Math.round(height * 0.26), Math.round(height * 0.74)]
-  return carve(width, height, (x, y) => {
-    const fromEdge = Math.min(x - around, width - 1 - around - x, y - top, bottom - y)
-    if (fromEdge > 0)
-      return DEEP
-    if (fromEdge === 0)
-      return PLUM
-    if (fromEdge > -4)
-      return y < height / 2 ? STUFF.brass[0] : STUFF.brass[2]
-    return x < 2 || y < 2 ? stuff[0] : stuff[1]
-  }, around + 1)
+export function slotIn(stuff: Stuff): Shape {
+  return (span, tall) => {
+    const around = 11
+    const width = span + 1 + 2 * around
+    const height = Math.min(tall - 2, 62)
+    const [top, bottom] = [Math.round(height * 0.26), Math.round(height * 0.74)]
+    return carve(width, height, (x, y) => {
+      const fromEdge = Math.min(x - around, width - 1 - around - x, y - top, bottom - y)
+      if (fromEdge > 0)
+        return DEEP
+      if (fromEdge === 0)
+        return PLUM
+      if (fromEdge > -4)
+        return y < height / 2 ? STUFF.brass[0] : STUFF.brass[2]
+      return x < 2 || y < 2 ? stuff[0] : stuff[1]
+    }, around + 1)
+  }
 }
 
 /** A slot in a red front door, with the weather coming through it. */

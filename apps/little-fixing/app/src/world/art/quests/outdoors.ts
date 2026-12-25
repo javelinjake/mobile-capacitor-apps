@@ -1,6 +1,6 @@
 import type { Brush } from '../paint'
-import { paintMarrow } from '../kit/vegetables'
 import { line, oval, roundThing } from '../kit/shapes'
+import { paintMarrow } from '../kit/vegetables'
 import { box, CORAL, CREAM, outlined, picture, PLUM, shade, stamp, TEAL, YELLOW } from '../paint'
 import { bigWords } from './bits'
 
@@ -14,7 +14,7 @@ function mound(brush: Brush, y: number, wide: number, tall: number) {
     box(brush, '#8BDB7C', blade, y + 4 + (blade * 3) % (tall - 9), 2, 1)
 }
 
-/** Under the signals, 104 by 40. The stones, one of them mostly moss, with an old photograph in a jar. Then letters you can read from the bend. */
+/** Under the signals, 104 by 42. The stones, one of them mostly moss, with an old photograph in a jar. Then letters you can read from the bend. */
 export function paintPlatformLetters(look: 'broken' | 'hello' | 'stay') {
   return picture(104, 42, (brush) => {
     if (look === 'broken') {
@@ -108,14 +108,16 @@ const OWL = [
 ]
 const FEATHERS = { b: '#A2683A', Y: YELLOW, K: PLUM, O: '#E8641C', L: '#F6E7C8' }
 
-/** Two round eyes in the dark of the hive shed, 12 by 6. Every so often there are none. */
-export const paintEyes = () => picture(14, 8, (brush) => {
-  box(brush, '#1E1A2E', 0, 0, 14, 8)
-  for (const x of [1, 8]) {
-    outlined(brush, YELLOW, x, 1, 5, 5)
-    box(brush, PLUM, x + 2, 2, 1, 3)
-  }
-})
+/** Two round eyes in the dark of the hive shed, 14 by 8. Every so often there are none. */
+export function paintEyes() {
+  return picture(14, 8, (brush) => {
+    box(brush, '#1E1A2E', 0, 0, 14, 8)
+    for (const x of [1, 8]) {
+      outlined(brush, YELLOW, x, 1, 5, 5)
+      box(brush, PLUM, x + 2, 2, 1, 3)
+    }
+  })
+}
 
 /** Up a pole, 28 by 54. No front on it, or a front with a round door: looking off at the moor with a glove hung out to dry, or at the hives with somebody in. */
 export function paintOwlBox(look: 'broken' | 'moor' | 'bees', isBlinking = false) {
@@ -153,7 +155,7 @@ export function paintOwlBox(look: 'broken' | 'moor' | 'bees', isBlinking = false
   })
 }
 
-/** Nineteen of them. These are the three he likes. 40 by 14, propped along the front of the shed. */
+/** Nineteen of them. These are the three he likes. 40 by 15, propped along the front of the shed. */
 export function paintCertificates() {
   return picture(40, 15, (brush) => {
     for (const x of [0, 13, 26]) {
@@ -167,7 +169,7 @@ export function paintCertificates() {
   })
 }
 
-/** Where the marrows are judged, 40 by 34. A very stretchy bit of string, or callipers: a fair pair, or a kind one. */
+/** Where the marrows are judged, 40 by 36. A very stretchy bit of string, or callipers: a fair pair, or a kind one. */
 export function paintJudgingTable(look: 'broken' | 'fair' | 'inch') {
   return picture(40, 36, (brush) => {
     shade(brush, 4, 33, 32, 3)
@@ -205,7 +207,7 @@ function rosette(brush: Brush, x: number, y: number) {
   box(brush, CREAM, x + 2, y + 2, 2, 2)
 }
 
-/** Stuck under a bench with a toffee, 14 by 11. */
+/** Stuck under a bench with a toffee, 16 by 12. */
 export function paintToffeeTin() {
   return picture(16, 12, (brush) => {
     shade(brush, 1, 9, 14, 3)
@@ -218,7 +220,7 @@ export function paintToffeeTin() {
 
 const DUCK = ['..YY...', '..KYOO.', '..YYO..', 'YYYYYY.', 'YYYyYY.', '.YYYY..']
 
-/** Twelve cards in a rack, 22 by 28, with one gap. The last is the slow one, with a moon on it, or the one for Gerald. */
+/** Twelve cards in a rack, 22 by 30, with one gap. The last is the slow one, with a moon on it, or the one for Gerald. */
 export function paintOrganCards(look: 'broken' | 'slow' | 'silly') {
   return picture(22, 30, (brush) => {
     shade(brush, 1, 27, 20, 3)

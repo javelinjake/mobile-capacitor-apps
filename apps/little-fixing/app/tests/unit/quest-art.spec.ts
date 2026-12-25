@@ -12,7 +12,7 @@ import { onlyQuest } from './side-quests'
 const { list } = village.quests
 const late: Save = { ...newGame(1).save, day: 60, minute: 21 * 60, open: village.areas.map(({ id }) => id), seen: ['the-light'] }
 const over = (quest: Quest, which: 0 | 1) => onlyQuest(late, quest, quest.steps.length, which)
-const roomsOf = ({ things }: Quest): RoomId[] => [...new Set(things.map(({ room }) => room))]
+const roomsOf = ({ things }: Quest): RoomId[] => [...new Set(things.map(({ room }) => room as RoomId))]
 
 /** Everything there is to see in the rooms it happens in, with the lamps lit, by name and look. */
 function seenIn(rooms: RoomId[], save: Save): string[] {
@@ -76,7 +76,7 @@ describe.each(list.map(quest => [quest.id, quest] as const))('the side quest %s 
 
     // 2. Do one thing: look for each thing that should be there
     const missing = steps.flatMap(save => shown(save).filter(({ id, room }) => {
-      const names = seenIn([room], save).map(name => name.split(': ')[0])
+      const names = seenIn([room as RoomId], save).map(name => name.split(': ')[0])
       return !names.includes(id === 'wobbly-table' ? 'corner-table' : `quest-${id}`)
     }).map(({ id }) => `${id} at ${save.quests[quest.id]!.step}`))
 

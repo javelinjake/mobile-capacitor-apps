@@ -2,22 +2,22 @@ import type { Brush } from '../paint'
 import { wordsWide, write } from '../kit/letters'
 import { box, CREAM, picture, PLUM } from '../paint'
 
-/** Said in more than one of the side quests’ files. */
+/** Small things that the side quests’ pictures are made of. */
 
 /** Our own alphabet, `size` times as big, standing up: a plum line round every letter and a shaded side to it. */
-export function bigWords(brush: Brush, words: string, x: number, y: number, size: number, { face = CREAM, side = '#C9B78E' }: { face?: string, side?: string } = {}) {
+export function bigWords(brush: Brush, words: string, x: number, y: number, size: number) {
   const flat = (colour: string) => picture(wordsWide(words), 5, small => write(small, words, 0, 0, colour))
   const put = (canvas: HTMLCanvasElement, across: number, down: number) => brush.drawImage(canvas, 0, 0, canvas.width, 5, x + across, y + down, canvas.width * size, 5 * size)
   const outline = flat(PLUM)
   for (const [across, down] of [[-1, 0], [1, 0], [0, -1], [0, 1], [0, 2], [1, 2], [2, 1]] as const)
     put(outline, across, down)
-  put(flat(side), 0, 1)
-  put(flat(face), 0, 0)
+  put(flat('#C9B78E'), 0, 1)
+  put(flat(CREAM), 0, 0)
 }
 
-/** Books standing up, or lying in a pile when `isPiled`. */
 const SPINES = ['#4F6FD0', '#E8604E', '#F2B53A', '#48BDAA', '#8B83B0', '#F093B4', '#48B06E'] as const
 
+/** Books on a shelf that ends at `base`, no two alike. */
 export function standingBooks(brush: Brush, x: number, base: number, count: number, salt = 0) {
   let across = x
   for (let index = 0; index < count; index++) {
@@ -29,6 +29,7 @@ export function standingBooks(brush: Brush, x: number, base: number, count: numb
   }
 }
 
+/** Books in a pile, on their sides. */
 export function piledBooks(brush: Brush, x: number, base: number, count: number, salt = 0) {
   for (let index = 0; index < count; index++) {
     const lean = (index * 7 + salt) % 3
