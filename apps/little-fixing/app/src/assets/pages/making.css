@@ -51,6 +51,12 @@
   .btn.lf-order-some {
     height: auto;
   }
+  /* Where the last row is cut short it stays at the top of its place, so that all of its words are in sight. */
+  @container page (max-height: 400px) {
+    .btn.lf-order-some {
+      align-self: start;
+    }
+  }
   /* The usual spool and what else there is on the rack, each with the thing as it would come out. Two fill a row between them. */
   .lf-choice.lf-plastic.lf-finish {
     flex-direction: row;
