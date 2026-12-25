@@ -1,4 +1,4 @@
-import type { AreaId, BenchId, PlaceId, Save, Seller } from '../rules/types'
+import type { AreaId, BenchId, PlaceId, Save, Seller, Village, VillageId } from '../rules/types'
 import type { Direction, Tile } from '../rules/walk'
 
 /** Everywhere you can walk about. An area of the rules is one of these, or an outside and its insides. */
@@ -12,6 +12,8 @@ export type RoomId
     | 'works'
     | 'observatory' | 'dome'
     | 'lighthouse' | 'lens-room'
+    | 'railcar'
+    | 'much-rattling' | 'tea-room' | 'clock-tower'
 
 /**
  * What a thing says once a part is fitted: at once, or from the `nextDay` when it is about what people have done since.
@@ -38,7 +40,9 @@ export type Use
     | { kind: 'counter', seller: Seller }
   /** A bigger place to work, with its price on it. Gone once it is yours. */
     | { kind: 'for-sale', place: PlaceId }
-    | { kind: 'bed' } | { kind: 'pegboard' } | { kind: 'tram-stop' } | { kind: 'stall' }
+    | { kind: 'bed' } | { kind: 'pegboard' } | { kind: 'tram-stop' } | { kind: 'railcar' }
+    /** Yours. The one on the pier, unless it says which village it is in. */
+    | { kind: 'stall', village?: VillageId }
 
 export interface Thing {
   /** Its own in this room. */
@@ -96,6 +100,15 @@ export interface Room {
   entrances: Record<string, Standing>
   /** Where people stand, by name. `people.ts` says who, and when. */
   spots: Record<string, Standing>
+}
+
+/** Where somebody is from a time of day, for as long as `when` is so. */
+export interface Stay {
+  /** Village minutes since midnight. */
+  from: number
+  room: RoomId
+  spot: string
+  when?: (save: Save, village: Village) => boolean
 }
 
 /** A rectangle of tiles, row by row. */

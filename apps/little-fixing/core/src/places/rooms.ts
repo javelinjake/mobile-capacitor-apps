@@ -6,10 +6,12 @@ import { bedroom, garden, kitchen } from './home'
 import { bathroom, garage } from './home-more'
 import { lensRoom, lighthouse } from './lighthouse'
 import { arcade, pier } from './pier'
+import { railcarInside } from './railcar'
 import { station } from './station'
 import { street } from './street'
 import { cafe, cottage, flats, postOffice, shop } from './street-insides'
 import { tramInside } from './tram'
+import { villageRooms } from './villages'
 import { works } from './works'
 
 /** Everywhere there is. */
@@ -37,4 +39,6 @@ export const rooms: Record<RoomId, Room> = {
   dome,
   lighthouse,
   'lens-room': lensRoom,
+  'railcar': railcarInside,
+  ...villageRooms,
 }

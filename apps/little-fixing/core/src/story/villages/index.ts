@@ -1,0 +1,22 @@
+import type { VillageId, VillagePerson, Who } from '../../rules/types'
+import type { Idle } from '../people'
+import type { PartWords, Scene } from '../types'
+import type { VillageStory } from './types'
+import { muchRattling } from './much-rattling'
+
+export type { FinaleLine, VillageStory } from './types'
+
+/** The words of every village down the line. A new one is a folder beside this, and a line here. */
+export const villageStories: Record<VillageId, VillageStory> = {
+  'much-rattling': muchRattling,
+}
+
+const stories = Object.values(villageStories)
+
+export const villageParts: Record<string, PartWords> = Object.assign({}, ...stories.map(({ parts }) => parts))
+export const villageScenes: Scene[] = stories.flatMap(({ scenes }) => scenes)
+/** The check says so if anybody who lives down the line is missing. */
+export const villagePeople = Object.assign({}, ...stories.map(({ people }) => people)) as Record<VillagePerson, Idle[]>
+
+/** What somebody at home has to say about each village, in the order of the villages. */
+export const aboutTheVillages = (who: Who): Idle[] => stories.flatMap(({ atHome }) => atHome[who] ?? [])

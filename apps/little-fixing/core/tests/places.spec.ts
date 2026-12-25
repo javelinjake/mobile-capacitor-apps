@@ -1,14 +1,15 @@
 import type { Room, RoomId, Save, Tile, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { ahead, canGo, doorOn, isFree, isThere, rooms, scenes, village, waysFrom, whereIs, whoIsIn } from '../src'
+import { ahead, canGo, doorOn, everyPart, isFree, isThere, rooms, scenes, village, villages, waysFrom, whereIs, whoIsIn } from '../src'
 import { everywhere, fitted, printers, saveWith } from './save-with'
 
-/** The village before anything is mended, half way, and with every one of the 60 in: a map has to work in all three. */
+const everyJob = everyPart(village)
+/** The village before anything is mended, half way, and with every one of the 60 in, and the villages': a map has to work in all three. */
 const half = village.parts.slice(0, 30).map(({ id }) => id)
 const moments: Record<string, Save> = {
   'on the first morning': saveWith(),
   'half way': saveWith({ fitted: fitted(...half), open: ['home', 'street', 'harbour', 'allotments'], hasTicket: true, place: 'garage', printers: printers(4), day: 20 }),
-  'with everything mended': saveWith({ fitted: fitted(...village.parts.map(({ id }) => id)), open: everywhere, hasTicket: true, place: 'works-3', printers: printers(24), day: 60 }),
+  'with everything mended': saveWith({ fitted: fitted(...everyJob.map(({ id }) => id)), open: everywhere, hasTicket: true, place: 'works-3', printers: printers(24), day: 60 }),
 }
 const everyRoom = Object.values(rooms)
 const show = (room: Room, tile: Tile) => `${room.id} ${tile.x},${tile.y}`
@@ -101,16 +102,16 @@ describe.each(everyRoom.map(room => [room.id, room] as const))('the map of %s', 
 })
 
 describe('the village as a whole', () => {
-  it('has each of the 60 broken things in one room, in the place the village says', () => {
+  it('has every broken thing in one room, in the place its job says', () => {
     // 1. Set up: every broken thing on every map
     const found = everyRoom.flatMap(room => room.things.flatMap(({ use }) => use.kind === 'part' ? [[use.part, room.area] as const] : []))
 
     // 2. Do one thing: put them in the order of the pegboard
-    const areas = village.parts.map(({ id }) => found.filter(([part]) => part === id).map(([, area]) => area))
+    const areas = everyJob.map(({ id }) => found.filter(([part]) => part === id).map(([, area]) => area))
 
     // 3. Check: each is there once, where it should be. The lighthouse door has its handle on the harbour side.
-    expect(areas).toEqual(village.parts.map(({ id, area }) => [id === 'lighthouse-door-handle' ? 'harbour' : area]))
-    expect(found).toHaveLength(60)
+    expect(areas).toEqual(everyJob.map(({ id, area }) => [id === 'lighthouse-door-handle' ? 'harbour' : area]))
+    expect(found).toHaveLength(60 + village.extras.length)
   })
 
   it('leaves room for whoever asked to come and watch it go in', () => {
@@ -183,9 +184,9 @@ describe('the village as a whole', () => {
       counts.add(all.size)
     }
 
-    // 3. Check: nobody shares a spot, and everybody is somewhere, except Ines before there is a train
+    // 3. Check: nobody shares a spot, and everybody is somewhere, except Ines before there is a train, and whoever lives down the line before the railcar goes there
     expect([...clashes]).toEqual([])
-    expect([...counts].sort()).toEqual([18, 20])
+    expect([...counts].sort()).toEqual([18, 20 + villages.flatMap(({ people }) => people).length])
   })
 })
 

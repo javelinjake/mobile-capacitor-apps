@@ -1,6 +1,7 @@
 import type { AreaId, Part, PlaceId, Print, Save, Village } from './types'
 import { everyPart, find, forSale, isDone } from './items'
 import { bank } from './takings'
+import { isItsTurn, isVillage, isVillageOpen, thanks, villageCalled, villageOf } from './villages'
 
 /**
  * Who asks for what, and what happens when it goes in. Every action is a save going in and a new save coming out:
@@ -11,8 +12,10 @@ import { bank } from './takings'
 /** Your own place and the high street, for as long as you like. The ticket is for everywhere past them. */
 const FREE_AREAS: AreaId[] = ['home', 'street']
 
-/** You can walk there: the way in is mended, and past the high street you hold the ticket. */
+/** You can walk there: the way in is mended, and past the high street you hold the ticket. Down the line, the railcar goes there. */
 export function canGo(save: Save, area: AreaId): boolean {
+  if (isVillage(area))
+    return save.hasTicket && isVillageOpen(save, area)
   return save.open.includes(area) && (save.hasTicket || FREE_AREAS.includes(area))
 }
 
@@ -32,6 +35,7 @@ function isToMend(village: Village, save: Save, part: Part): boolean {
   return !isDone(village, save, part.id)
     && !save.asked.includes(part.id)
     && bigEnough(village, save, part.place)
+    && isItsTurn(save, part.id)
     && (part.plastic !== 'Nylon' || isDone(village, save, 'reel-handle'))
 }
 
@@ -45,9 +49,14 @@ export function asksToday(village: Village, save: Save): Part[] {
     && isFreeToAsk(village, save, part))
 }
 
-/** One request open at a time, and a few mornings between them. What you found yourself is not a request, so it never holds one up. */
-export function isFreeToAsk(village: Village, save: Save, { who }: Part): boolean {
-  return !save.asked.some(id => find(village, id).who === who && !save.found.includes(id))
+/**
+ * One request open at a time, and a few mornings between them. What you found yourself is not a request, so it never holds
+ * one up. Down the line there is no waiting at all: you have come an hour, and they tell you all of it.
+ */
+export function isFreeToAsk(village: Village, save: Save, { id, who }: Part): boolean {
+  if (villageOf(id))
+    return true
+  return !save.asked.some(other => find(village, other).who === who && !save.found.includes(other))
     && save.day >= (save.lastFitted[who] ?? -99) + village.rules.asking.morningsBetween
 }
 
@@ -135,6 +144,7 @@ function waitsFrom(village: Village, save: Save, { id, who }: Part): Save['lastF
 /**
  * Fits a part you are holding where somebody asked for it. The wrong plastic fits, pays and opens the way just the same,
  * then cracks some days later. `roll` is the dice for how soon, from 0 up to 1. Mending it a second time pays nothing.
+ * The eleventh in a village down the line brings what the village gives you.
  */
 export function fit(village: Village, save: Save, partId: string, roll: number): Save {
   const index = save.carrying.findIndex(isForJob(partId))
@@ -163,7 +173,7 @@ export function fit(village: Village, save: Save, partId: string, roll: number):
   if (!finished)
     return after
   const money = first ? part.pays : wantsAnother(village, save, partId) ? part.sells : 0
-  return bank(putSparesAway(village, after, partId), { what: 'mended', count: 1, money })
+  return bank(thanks(putSparesAway(village, after, partId), partId), { what: 'mended', count: 1, money })
 }
 
 /** Printed one too many: once the job is done, the copies still on the shelf go in the box for the stall. */
@@ -184,5 +194,5 @@ export function intoTheBox(village: Village, save: Save, prints: readonly Print[
 
 /** The place's name, for a screen or a sentence. */
 export function areaName(village: Village, id: AreaId): string {
-  return village.areas.find(area => area.id === id)!.name
+  return isVillage(id) ? villageCalled(id).name : village.areas.find(area => area.id === id)!.name
 }

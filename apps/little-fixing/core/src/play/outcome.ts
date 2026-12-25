@@ -1,4 +1,4 @@
-import type { BenchId, PlaceId, Save, Seller } from '../rules/types'
+import type { BenchId, PlaceId, Save, Seller, VillageId } from '../rules/types'
 import type { Line } from '../story/types'
 
 /** A page over the village. */
@@ -14,6 +14,9 @@ export type Page
     | { kind: 'stall' }
     | { kind: 'ticket' }
     | { kind: 'tram' }
+    | { kind: 'railcar' }
+    /** A village down the line, with everything mended. */
+    | { kind: 'finale', village: VillageId }
     | { kind: 'ending' }
 
 /** What a press of A gives back. */

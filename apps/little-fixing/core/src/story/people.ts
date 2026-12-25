@@ -1,5 +1,6 @@
 import type { Who } from '../rules/types'
 import type { When } from './when'
+import { aboutTheVillages, villagePeople } from './villages'
 import { after, all, any, asked, before, between, daysAfter, hasTicket, isDay, lit, not, seen } from './when'
 
 /** Something said when nobody needs you. */
@@ -25,6 +26,7 @@ export const idle: Record<Who, Idle[]> = {
     // He sleeps once the machine stays put, so there is nothing to ask after that.
     { when: all(asked('washing-machine-foot'), before('washing-machine-foot')), says: 'I’m fine. Has Dev slept? Dev said good morning to a bollard.' },
     { when: after('pattern-drawer-pulls'), says: 'I found the drawing for our bath plug. There’s a note on it. “Good plug.”' },
+    ...aboutTheVillages('Bex'),
     // By the time Ida asks for the wheel there have been a few evenings to read in.
     { when: after('dome-wheel'), says: 'I’ve read as far as 2009. She’d got into soup.' },
     { when: daysAfter('lens-gear', 1), says: 'I keep getting up to look out of the window. It keeps coming round.' },
@@ -44,6 +46,7 @@ export const idle: Record<Who, Idle[]> = {
     { says: 'I don’t read the postcards. I turn them over to check for damage.' },
     { says: 'Somebody’s mum is having a lovely time in Tenerife. I couldn’t say whose. It’s Kit’s.' },
     { when: after('vent-clips'), says: 'Fitz has bought new string. I’m saying nothing. It’s very good string.' },
+    ...aboutTheVillages('Pat'),
     { when: all(seen('pat-knew'), before('walking-stick-foot')), says: 'I’ve one going up the hill today. I’ve put a biscuit in it. It’s flat, so it’s a letter.' },
     { when: all(seen('coming-down'), daysAfter('walking-stick-foot', 1)), says: 'She’s had four cups, and she’s told me off about the teapot. Best week I’ve had.' },
     { when: lit, says: 'You could read a postcard by it now, at midnight. If you read postcards.' },
@@ -135,6 +138,7 @@ export const idle: Record<Who, Idle[]> = {
     { says: 'Please keep your things with you. I looked after a hat for nine years. It never got over it.' },
     { when: before('ticket-machine-gear'), says: 'No trains today. No trains yesterday. You can’t say we’re not reliable.' },
     { when: daysAfter('ticket-machine-gear', 1), says: 'One train a day. It’s always the same one. I still stand up for it.' },
+    ...aboutTheVillages('Arthur'),
     { when: daysAfter('suitcase-wheel', 1), says: 'A passenger has asked to stay. I looked for the form. There’s no form. I said yes.' },
   ],
   'Tomasz': [
@@ -175,4 +179,5 @@ export const idle: Record<Who, Idle[]> = {
     { when: daysAfter('walking-stick-foot', 1), says: 'I walked past eleven things I made this morning. They’re all still up. I counted twice.' },
     { when: lit, says: 'A drop of oil on Thursdays. Otherwise, leave it be. It knows what it’s doing.' },
   ],
+  ...villagePeople,
 }

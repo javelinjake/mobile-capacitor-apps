@@ -4,6 +4,7 @@ import { QUIET_FROM } from './calendar'
 import { find, findItem, forSale, isDone, salePlastic, uses } from './items'
 import { intoTheBox, isForJob, lifted } from './jobs'
 import { rules } from './village'
+import { stallsDownTheLine } from './villages'
 
 /** Starting a print, why one cannot start, and what comes off the printers when it is done. */
 
@@ -126,8 +127,13 @@ function start(village: Village, save: Save, printerId: string, print: Print, ta
 }
 
 /** Your stall on the pier is up, and there is one every Saturday. */
-export function hasStall(save: Save): boolean {
+export function hasPierStall(save: Save): boolean {
   return save.fitted['stall-pegs'] !== undefined
+}
+
+/** Somewhere to sell things from: on the pier, or down the line. What you put by goes in the one box either way. */
+export function hasStall(save: Save): boolean {
+  return hasPierStall(save) || stallsDownTheLine(save).length > 0
 }
 
 export type OrderStage = 'not-started' | 'printing' | 'ready' | 'with-you'

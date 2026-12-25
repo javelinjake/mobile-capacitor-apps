@@ -1,7 +1,8 @@
 import type { Neighbour, Target } from '../places/looking'
 import type { Door, Thing } from '../places/types'
-import type { BenchId, Part, Printer, Save, Seller, Village } from '../rules/types'
+import type { BenchId, Part, Printer, Save, Seller, Village, VillageId } from '../rules/types'
 import type { Outcome } from './outcome'
+import { clockWords } from '../clock'
 import { doorName } from '../places/looking'
 import { inASentence } from '../places/names'
 import { BEDTIME } from '../rules/calendar'
@@ -9,7 +10,8 @@ import { ownPrinters, packsItself } from '../rules/helpers'
 import { countFitted, find, findItem, isDone } from '../rules/items'
 import { fit, measure, pickUp, wantsAnother } from '../rules/jobs'
 import { boxUp, postParcels } from '../rules/orders'
-import { stallIsOn } from '../rules/stall'
+import { openPitch } from '../rules/stall'
+import { railcarRuns, villageCalled } from '../rules/villages'
 import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
 import { daysAfter } from '../story/when'
@@ -63,7 +65,8 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'bed': return save.minute >= BEDTIME ? 'Go to bed' : 'Sit on the bed'
     case 'pegboard': return 'Look at the pegboard'
     case 'tram-stop': return save.fitted['tram-lever'] ? 'Catch the tram' : 'Look at the tram stop'
-    case 'stall': return stallIsOn(save) ? 'Open the stall' : 'Look at the stall'
+    case 'railcar': return railcarRuns(save) ? 'Catch the railcar' : 'Look under the sheet'
+    case 'stall': return isPitchOpen(save, use.village) ? 'Open the stall' : 'Look at the stall'
   }
 }
 
@@ -123,7 +126,8 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'bed': return atTheBed(village, save)
     case 'pegboard': return { save, says: [], then: { kind: 'pegboard' } }
     case 'tram-stop': return atTheStop(save)
-    case 'stall': return atTheStall(save)
+    case 'railcar': return atTheRailcar(save)
+    case 'stall': return use.village ? atTheTable(save, use.village) : atTheStall(save)
   }
 }
 
@@ -133,12 +137,29 @@ function atTheBed(village: Village, save: Save): Outcome {
   return save.minute >= BEDTIME ? { save, says: [], then: { kind: 'bedtime' } } : { save, says: told.bedSit, then: 'sit' }
 }
 
+const isPitchOpen = (save: Save, village?: VillageId) => openPitch(save)?.area === (village ?? 'pier')
+
 function atTheStall(save: Save): Outcome {
-  if (!stallIsOn(save))
+  if (!isPitchOpen(save))
     return { save, says: told.stallShut }
   if (Object.keys(save.stock).length === 0)
     return { save, says: told.stallEmpty }
   return { ...firstTime(save, 'haggle'), then: { kind: 'stall' } }
+}
+
+/** The same as the one on the pier, on a day of its own, with somebody else minding it. */
+function atTheTable(save: Save, id: VillageId): Outcome {
+  const { gives, people: [minder] } = villageCalled(id)
+  const { day, opens, closes } = gives.stall!
+  if (!isPitchOpen(save, id))
+    return { save, says: told.laneShut(day, `${clockWords(opens)} to ${clockWords(closes)}`) }
+  if (Object.keys(save.stock).length === 0)
+    return { save, says: told.laneEmpty(minder!) }
+  return { ...firstTime(save, 'haggle'), then: { kind: 'stall' } }
+}
+
+function atTheRailcar(save: Save): Outcome {
+  return railcarRuns(save) ? { ...firstTime(save, 'railcar'), then: { kind: 'railcar' } } : { save, says: told.railcarSheeted }
 }
 
 function atThePart(village: Village, save: Save, thing: Thing, part: Part, roll: number, people: readonly Neighbour[]): Outcome {
@@ -165,10 +186,11 @@ function fitIt(village: Village, save: Save, { id, who, pays, pieces = 1 }: Part
   if (!isDone(village, after, id))
     return { save: after, says: told.pieceIn(pieces - after.fitted[id]!.pieces), fitted: id }
   const left = village.parts.length - countFitted(village, after)
+  const isOnAHook = village.parts.some(part => part.id === id)
   // The hooks are only counted out loud at the start and the end. The pegboard itself says the rest. And nothing comes
   // between Ida’s words about the last piece of the lens gear and what Len says next.
   const isTheLight = pieces > 1
-  const board = !isTheLight && (left === 0 || left === village.parts.length - 1) ? told.onThePegboard(left) : []
+  const board = isOnAHook && !isTheLight && (left === 0 || left === village.parts.length - 1) ? told.onThePegboard(left) : []
   const money = isUnsigned(save, id) ? told.leftForYou(pays) : told.paid(who, pays)
   const free = id === 'gate-handle' ? firstTime(after, 'wander') : { save: after, says: [] }
   return { save: free.save, says: [...heard(fitted, people), ...(pays > 0 ? money : []), ...board, ...free.says], fitted: id }

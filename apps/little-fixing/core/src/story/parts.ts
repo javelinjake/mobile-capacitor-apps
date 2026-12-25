@@ -8,8 +8,9 @@ import { pierParts } from './parts/pier'
 import { stationParts } from './parts/station'
 import { streetParts } from './parts/street'
 import { worksParts } from './parts/works'
+import { villageParts } from './villages'
 
-/** Everything said about each of the 60 parts, by part. */
+/** Everything said about each of the 60 parts, and about each one down the line, by part. */
 export const partWords: Record<string, PartWords> = {
   ...homeParts,
   ...streetParts,
@@ -19,6 +20,7 @@ export const partWords: Record<string, PartWords> = {
   ...stationParts,
   ...worksParts,
   ...hillParts,
+  ...villageParts,
 }
 
 /**

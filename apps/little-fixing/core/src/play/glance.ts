@@ -8,28 +8,29 @@ import { BEDTIME } from '../rules/calendar'
 import { isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
 import { lit, seen, today } from '../story/when'
+import { isInReach, isNear } from './down-the-line'
 import { guide, isStuck, jobState, nextFor } from './guide'
 import { isLastTramWaiting, noteWaiting, sceneAhead } from './scenes'
 import { wantsYou } from './talk'
 
 /** The line at the bottom for somebody finding their own way: how much there is to do, and never which of it to do first. */
 
-/** Whoever has something to say to you, somewhere you can walk to. */
-export function whoElse(village: Village, save: Save): Who[] {
+/** Whoever has something to say to you, somewhere you can walk to. `here` is the room you are in, and nothing means home. */
+export function whoElse(village: Village, save: Save, here: RoomId | null = null): Who[] {
   return wantsYou(village, save).filter((who) => {
     const place = whereIs(village, save, who)
-    return place && canGo(save, rooms[place.room].area)
+    return place && canGo(save, rooms[place.room].area) && isNear(here, rooms[place.room].area)
   })
 }
 
 const some = (count: number, one: string, many: string) => count === 0 ? [] : [`${count} ${count === 1 ? one : many}`]
 
 /** "3 things to mend, 1 printed, 2 people after a word". */
-function counted(village: Village, save: Save): string {
+function counted(village: Village, save: Save, here: RoomId | null): string {
   const isLate = save.minute >= BEDTIME
   const printed = save.asked.filter(id => jobState(save, id) === 'ready').length
-  const people = isLate ? 0 : whoElse(village, save).length
-  const jobs = save.asked.every(id => isStuck(village, save, id)) ? 0 : save.asked.length
+  const people = isLate ? 0 : whoElse(village, save, here).length
+  const jobs = save.asked.every(id => isStuck(village, save, id) || !isInReach(village, save, here, nextFor(village, save, id).to)) ? 0 : save.asked.length
   // Bed is only ever offered: nobody has to go.
   const bed = isLate && jobs > 0 ? ['or there’s bed'] : []
   return [...some(jobs, 'thing to mend', 'things to mend'), ...jobs > 0 && printed > 0 ? [`${printed} printed`] : [], ...some(people, 'person after a word', 'people after a word'), ...bed].join(', ')
@@ -51,7 +52,7 @@ function glance(village: Village, save: Save, here: RoomId | null): string {
   const held = save.asked.filter(id => jobState(save, id) === 'held')
   if (held.length === 1)
     return nextFor(village, save, held[0]!).words
-  return counted(village, save) || words
+  return counted(village, save, here) || words
 }
 
 /**

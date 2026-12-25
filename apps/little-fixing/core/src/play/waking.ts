@@ -2,18 +2,20 @@ import type { Save, Village } from '../rules/types'
 import type { Outcome } from './outcome'
 import { isSaturday } from '../rules/calendar'
 import { hasCracked } from '../rules/jobs'
-import { hasStall } from '../rules/printing'
+import { hasPierStall } from '../rules/printing'
+import { pitchToday } from '../rules/stall'
 import * as told from '../story/told'
 import { sceneIn } from './scenes'
 
 /** What you are told as you wake up. */
 
-export type Night = 'slept' | 'nodded-off' | 'nodded-off-sitting'
+export type Night = 'slept' | 'nodded-off' | 'nodded-off-sitting' | 'nodded-off-riding'
 
 const HOW: Record<Night, typeof told.morning> = {
   'slept': told.morning,
   'nodded-off': told.noddedOff,
   'nodded-off-sitting': told.noddedOffSitting,
+  'nodded-off-riding': told.noddedOffRiding,
 }
 
 /** Explains something new, the first time only. */
@@ -43,7 +45,10 @@ export function wake(village: Village, evening: Save, morning: Save, night: Nigh
 function somethingNew(village: Village, save: Save): Outcome {
   if (save.asked.some(id => hasCracked(village, save, id)) && !save.seen.includes('first-crack'))
     return firstTime(save, 'crack')
-  if (isSaturday(save.day) && hasStall(save) && !save.seen.includes('first-stall'))
+  if (isSaturday(save.day) && hasPierStall(save) && !save.seen.includes('first-stall'))
     return firstTime(save, 'stall')
+  const pitch = pitchToday(save)
+  if (pitch && pitch.area !== 'pier' && !save.seen.includes('first-lane'))
+    return firstTime(save, 'lane')
   return save.orders.length > 0 ? firstTime(save, 'order') : { save, says: [] }
 }

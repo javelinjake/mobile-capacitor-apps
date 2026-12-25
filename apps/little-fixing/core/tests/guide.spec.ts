@@ -1,7 +1,7 @@
 import type { Print, Save } from '../src'
 import { describe, expect, it } from 'vitest'
 import { guide, nextFor, scenes, village, whereIs } from '../src'
-import { everywhere, fitted, printers, saveWith } from './save-with'
+import { downTheLine, everywhere, fitted, printers, saveWith } from './save-with'
 
 const early = ['gate-handle', 'radio-knob', 'tram-lever', 'crane-switch', 'reel-handle', 'printer-feet']
 /** The wheel gear measured, which takes a large printer. Nobody else has anything to ask today. */
@@ -10,7 +10,7 @@ function wheelGear(more: Partial<Save> = {}): Save {
   return saveWith({ day: 9, minute: 600, hasTicket: true, open: everywhere.slice(0, 4), place: 'garage', fitted: fitted(...early), lastFitted: everybody, seen: ['first-morning', 'len-ticket', 'len-aboard', 'first-tram'], asked: ['big-wheel-gear'], measured: ['big-wheel-gear'], cash: 90, ...more })
 }
 const sold = (id: string): Print => ({ part: 'gate-handle', plastic: 'ASA', for: id })
-/** Two in the afternoon, late on: all of these still to mend and the rest long done, and every scene but these has played. */
+/** Two in the afternoon, late on: all of these still to mend and the rest long done, down the line as well, and every scene but these has played. */
 function lateOn(unmended: string[], unseen: string[], more: Partial<Save> = {}): Save {
   return saveWith({
     day: 24,
@@ -19,7 +19,7 @@ function lateOn(unmended: string[], unseen: string[], more: Partial<Save> = {}):
     open: everywhere,
     place: 'works-2',
     canCarry: 4,
-    fitted: fitted(...village.parts.map(({ id }) => id).filter(id => !unmended.includes(id))),
+    fitted: fitted(...village.parts.map(({ id }) => id).filter(id => !unmended.includes(id)), ...downTheLine),
     seen: scenes.map(({ id }) => id).filter(id => !unseen.includes(id)),
     ...more,
   })
