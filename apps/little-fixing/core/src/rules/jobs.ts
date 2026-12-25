@@ -1,4 +1,5 @@
 import type { AreaId, Part, PlaceId, Print, Save, Village } from './types'
+import { copyKey } from './finishes'
 import { everyPart, find, forSale, isDone } from './items'
 import { bank } from './takings'
 
@@ -175,9 +176,10 @@ function putSparesAway(village: Village, save: Save, partId: string): Save {
 /** Into the box for the Saturday stall. A spare piece of the lens gear is no use to anybody, so it is just gone. */
 export function intoTheBox(village: Village, save: Save, prints: readonly Print[]): Save {
   const stock = { ...save.stock }
-  for (const { part } of prints) {
+  for (const { part, finish } of prints) {
+    const key = copyKey({ item: part, finish })
     if (forSale(village, save).some(({ id }) => id === part))
-      stock[part] = (stock[part] ?? 0) + 1
+      stock[key] = (stock[key] ?? 0) + 1
   }
   return { ...save, stock }
 }

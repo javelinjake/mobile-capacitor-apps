@@ -1,7 +1,10 @@
+import type { Slip } from '../src/rules/deliveries'
 import type { Rules, Save, Village } from '../src/rules/types'
 import { describe, expect, it, vi } from 'vitest'
-import { buyGear, buySpool, gearCosts } from '../src/rules/buying'
+import { buyGear, buySpool, gearCosts, spoolCosts } from '../src/rules/buying'
 import { passTime, sleep } from '../src/rules/day'
+import { openParcel, PATS_VAN, placeOrder } from '../src/rules/deliveries'
+import { copySells } from '../src/rules/finishes'
 import { helpers, STALL_SELLS } from '../src/rules/helpers'
 import { uses } from '../src/rules/items'
 import { fit, isFreeToAsk } from '../src/rules/jobs'
@@ -28,6 +31,9 @@ vi.mock('../src/rules/village.json', async (original) => {
     stall: { opens: 1000, closes: 1100, sells: 6, fewestToTalk: 2, mostToTalk: 2, paysFrom: 50, paysTo: 50, knocksOff: 50 },
     helpers: { devAtPrinters: 3, martaAtParts: 2, patternsSave: 50 },
     shells: { partsForOne: 2 },
+    deliveries: { fromDay: 4, spoolsGoIn: 2, mostSpools: 4, percentOff: 50, vanCosts: 7, vanGoes: 600 },
+    stamps: { freeSpoolEvery: 3 },
+    finishes: { printsInASpool: 2, dearerBy: 100 },
     weather: real.rules.weather,
   }
   return { default: { ...real, rules } }
@@ -146,5 +152,21 @@ describe('a number changed in village.json', () => {
 
     // 3. Check: both of them, half of 310 minutes, and coral, which is TPU
     expect(answers).toEqual([['Dev', 'Marta'], 155, ['sand', 'coral']])
+  })
+
+  it('changes the van, the stamp card and the finishes', () => {
+    // 1. Set up: £500, Pat has told you about the van, and it is a minute before it goes, and then the minute it does
+    const save = saveWith({ ...street, day: 4, seen: [PATS_VAN] })
+    const slip: Slip = { spools: { PLA: 1 }, finishes: { silk: 1 } }
+
+    // 2. Do one thing: order two spools at each, buy three over the counter, and ask the price of a thing in silk
+    const [before, after] = [599, 600].map(minute => placeOrder(village, { ...save, minute }, slip))
+    const bought = buySpool(village, buySpool(village, save, 'PLA'), 'PLA')
+    const opened = openParcel(village, { ...before!, day: 5 })
+
+    // 3. Check: half price and £7, on day 5 or 6. The third spool is free, silk is two prints, and it doubles the ticket
+    expect([before!.deliveries[0]!.day, after!.deliveries[0]!.day, 500 - before!.cash]).toEqual([5, 6, 7 + 24 + 7])
+    expect([spoolCosts(village, save, 'PLA'), spoolCosts(village, bought, 'PLA')]).toEqual([14, 0])
+    expect([opened.finishes.silk, copySells(village, { item: 'dragon-eggs', finish: 'silk' })]).toEqual([2, 48])
   })
 })

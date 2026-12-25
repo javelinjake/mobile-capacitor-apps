@@ -118,6 +118,31 @@
       "inShort": "Gears, loads"
     }
   ],
+  "finishes": [
+    {
+      "id": "silk",
+      "name": "Silk",
+      "costs": 24,
+      "inShort": "Shiny"
+    },
+    {
+      "id": "wood",
+      "name": "Wood",
+      "costs": 24,
+      "inShort": "Looks like a shed and smells of one"
+    },
+    {
+      "id": "glow",
+      "name": "Glow",
+      "costs": 24,
+      "inShort": "Glows after dark"
+    },
+    {
+      "id": "beach",
+      "name": "Beach",
+      "inShort": "Speckled. Only ever your own"
+    }
+  ],
   "gear": [
     {
       "id": "small-printer",
@@ -253,6 +278,21 @@
       "February": { "dry": 40, "wind": 20, "rain": 20, "fog": 5, "snow": 15 },
       "March": { "dry": 40, "wind": 30, "rain": 25, "fog": 5 },
       "April": { "dry": 45, "wind": 10, "rain": 45 }
+    },
+    "deliveries": {
+      "fromDay": 2,
+      "spoolsGoIn": 3,
+      "mostSpools": 12,
+      "percentOff": 15,
+      "vanCosts": 4,
+      "vanGoes": 1020
+    },
+    "stamps": {
+      "freeSpoolEvery": 5
+    },
+    "finishes": {
+      "printsInASpool": 6,
+      "dearerBy": 33
     },
     "shells": {
       "partsForOne": 5

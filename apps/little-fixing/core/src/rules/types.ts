@@ -137,6 +137,22 @@ export interface Rules {
   weather: Record<Month, Partial<Record<Weather, number>>>
   /** Things fitted in a plastic before the handheld can be printed in it. */
   shells: { partsForOne: number }
+  /** Filament by van. `percentOff` is off what a spool costs over the counter. An order before `vanGoes` comes the next morning. */
+  deliveries: { fromDay: number, spoolsGoIn: number, mostSpools: number, percentOff: number, vanCosts: number, /** Minutes since midnight. */ vanGoes: number }
+  /** One spool in every so many over a counter is free. */
+  stamps: { freeSpoolEvery: number }
+  /** What a spool in a finish does, and how much more, out of 100, a thing in one sells for. */
+  finishes: { printsInASpool: number, dearerBy: number }
+}
+
+/** A finish as it is sold. */
+export interface Finish {
+  id: FinishId
+  name: string
+  /** A spool of it, by van. Nothing here for one that nobody sells. */
+  costs?: number
+  /** What it is like, in a few words. */
+  inShort: string
 }
 
 export interface Village {
@@ -145,6 +161,7 @@ export interface Village {
   places: { id: PlaceId, name: string, costs: number, printers: number, /** The area that has to be open. */ area: AreaId }[]
   /** `inShort` is what fits on a button. */
   plastics: { id: PlasticId, costs: number, soldBy: Seller, goodFor: string, inShort: string }[]
+  finishes: Finish[]
   gear: Gear[]
   everyday: Everyday[]
   rules: Rules
@@ -286,11 +303,11 @@ export interface Save {
   skills: Partial<Record<SkillId, number>>
   /** What you settled at the bench for a job, until it is fitted. */
   settled: Record<string, Partial<Record<SkillId, BenchResult>>>
-  /** Filament you ordered. */
+  /** Filament you ordered, until you open it. */
   deliveries: Delivery[]
   /** Prints left of each finish. */
   finishes: Record<FinishId, number>
-  /** On Pat’s card, towards a free spool. */
+  /** On Pat’s card, towards a free spool: `rules/stamp-card.ts`. */
   stamps: number
   /** Side quests you have heard about: how far, since when, and what you chose. */
   quests: Record<string, { step: number, day: number, answer?: string }>

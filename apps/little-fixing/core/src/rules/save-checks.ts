@@ -1,4 +1,5 @@
 import type { Print, Save, Village } from './types'
+import { readCopy } from './finishes'
 import { everyPart } from './items'
 
 /** What each field of a stored save has to look like. Kept apart from `save.ts`, which says what to do about it. */
@@ -102,7 +103,7 @@ export function tidy(village: Village, save: Save): Save {
     shelf: save.shelf.filter(isKnown),
     carrying: save.carrying.filter(isKnown),
     orders: save.orders.filter(({ item }) => isItem(item)),
-    stock: keep(save.stock, isItem),
+    stock: keep(save.stock, key => isItem(readCopy(key).item)),
     friends: save.friends.filter(isItem),
     settled: keep(save.settled, isPart),
     finishes: { ...NO_FINISH, ...save.finishes },
