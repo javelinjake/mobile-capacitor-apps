@@ -1,13 +1,13 @@
 import type { Lay } from '../src/bench/way'
 import { describe, expect, it } from 'vitest'
-import { LAYS, laysThatHold, minutesLaid, rightLay, way } from '../src/bench/way'
+import { LAYS, litLays, lying, minutesLaid, rightLay, waySkill } from '../src/bench/way'
 import { find, isDone } from '../src/rules/items'
 import { fit } from '../src/rules/jobs'
 import { village } from '../src/rules/village'
 import { atTheBench, playing } from './bench-start'
 import { saveWith } from './save-with'
 
-const laid = (id: string, lay: Lay) => way.result(playing(way.move, way.begin(atTheBench(id)), [{ kind: 'lay', lay }, { kind: 'done' }]))
+const laid = (id: string, lay: Lay) => waySkill.result(playing(waySkill.move, waySkill.begin(atTheBench(id)), [{ do: 'lay', lay }, { do: 'settle' }]))
 /** As the plan has it: the way to lay each of the seven. */
 const RIGHT: Record<string, Lay> = {
   'claw-finger': 'flat',
@@ -21,8 +21,8 @@ const RIGHT: Record<string, Lay> = {
 
 describe('which way up', () => {
   it('has one way that is neat, one that is fine and one that snaps, for each of the seven repairs', () => {
-    // 1. Set up: every repair in the village with a way up
-    const repairs = village.parts.filter(part => part.way).map(({ id }) => id)
+    // 1. Set up: every repair in the village with a way up, less the lens gear, which has one for its fifth piece
+    const repairs = village.parts.filter(part => part.way && !part.pieces).map(({ id }) => id)
 
     // 2. Do one thing: print each of them all three ways
     const results = repairs.map(id => LAYS.map(lay => laid(id, lay)).sort())
@@ -47,24 +47,24 @@ describe('which way up', () => {
 
   it('lets you bend one and see, for nothing, before you choose', () => {
     // 1. Set up: a stall peg, put down each way in turn
-    const start = way.begin(atTheBench('stall-pegs'))
+    const start = waySkill.begin(atTheBench('stall-pegs'))
 
     // 2. Do one thing: bend one every time
-    const after = playing(way.move, start, LAYS.flatMap(lay => [{ kind: 'lay', lay } as const, { kind: 'bend' } as const]))
+    const after = playing(waySkill.move, start, LAYS.flatMap(lay => [{ do: 'lay', lay } as const, { do: 'bend' } as const]))
 
-    // 3. Check: it remembers which you have bent, two of them hold, and nothing is settled by trying
+    // 3. Check: it remembers which you have bent, one of them snaps, and nothing is settled by trying
     expect(after.bent).toEqual(['flat', 'side', 'standing'])
-    expect(laysThatHold(after.way)).toEqual(['flat', 'side'])
-    expect(way.result(after)).toBeNull()
+    expect(after.bent.map(lay => lying(after.way, lay).holds)).toEqual([true, true, false])
+    expect(waySkill.result(after)).toBeNull()
   })
 
   it('does nothing until it has been put down, and nothing once it is printed', () => {
     // 1. Set up: one still in your hand, and one that is done
-    const inHand = way.begin(atTheBench('claw-finger'))
-    const printed = playing(way.move, inHand, [{ kind: 'lay', lay: 'side' }, { kind: 'done' }])
+    const inHand = waySkill.begin(atTheBench('claw-finger'))
+    const printed = playing(waySkill.move, inHand, [{ do: 'lay', lay: 'side' }, { do: 'settle' }])
 
     // 2. Do one thing: bend and print the first, and turn the second over
-    const after = [way.move(inHand, { kind: 'bend' }), way.move(inHand, { kind: 'done' }), way.move(printed, { kind: 'lay', lay: 'flat' })]
+    const after = [waySkill.move(inHand, { do: 'bend' }), waySkill.move(inHand, { do: 'settle' }), waySkill.move(printed, { do: 'lay', lay: 'flat' })]
 
     // 3. Check: the very same thing comes back
     expect(after[0]).toBe(inHand)
@@ -72,16 +72,16 @@ describe('which way up', () => {
     expect(after[2]).toBe(printed)
   })
 
-  it('is neat in one press the usual way', () => {
-    // 1. Set up: all seven, from somebody who has done this before
-    const starts = Object.keys(RIGHT).map(id => way.begin(atTheBench(id)))
+  it('lights the right one the first time, and the two that hold once you have a feel for it', () => {
+    // 1. Set up: the works door crank, which snaps standing up and goes on its side
+    const facts = find(village, 'works-door-crank').way!
 
-    // 2. Do one thing: press “The usual way”
-    const after = starts.map(start => way.move(start, { kind: 'usual' }))
+    // 2. Do one thing: look at what is lit, from never having met this to having done it for months
+    const lit = (['new', 'learning', 'hint', 'usual'] as const).map(knack => litLays(facts, knack))
 
-    // 3. Check: every one is neat, and lying the right way
-    expect(after.map(way.result)).toEqual(starts.map(() => 'neat'))
-    expect(after.map(({ lay }) => lay)).toEqual(starts.map(({ way: facts }) => rightLay(facts)))
+    // 3. Check: the answer, nothing, and then only the one that snaps is left out
+    expect(rightLay(facts)).toBe('side')
+    expect(lit).toEqual([['side'], [], ['flat', 'side'], ['flat', 'side']])
   })
 
   it('takes a third longer with props, and no longer without', () => {

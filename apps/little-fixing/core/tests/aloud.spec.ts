@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { bentAloud, boardAloud, clueAloud, layAloud, pegAloud, rowAloud, tooCloseAloud, touchingAloud, turningAloud, wrongAloud } from '../src/bench/aloud'
 import { boards } from '../src/bench/boards'
-import { gears, onThePegs } from '../src/bench/gears'
+import { gearsSkill, onThePegs } from '../src/bench/gears'
 import { drawings } from '../src/bench/shapes'
 import { find } from '../src/rules/items'
 import { village } from '../src/rules/village'
@@ -100,7 +100,7 @@ describe('what a screen reader is told at the bench', () => {
     // 1. Set up: the belt roller, with one gear on that sends it backwards
     const board = boards['belt-roller']!
     const start = onThePegs(board)
-    const after = playing(gears.move, start, [{ kind: 'put', peg: { across: 5, down: 1 }, size: 3 }, { kind: 'take', peg: { across: 5, down: 1 } }, { kind: 'put', peg: { across: 2, down: 5 }, size: 2 }, { kind: 'turn' }])
+    const after = playing(gearsSkill.move, start, [{ do: 'put', peg: { across: 5, down: 1 }, size: 3 }, { do: 'take', peg: { across: 5, down: 1 } }, { do: 'put', peg: { across: 2, down: 5 }, size: 2 }, { do: 'turn' }])
 
     // 2. Do one thing: read out the board, two pegs, one that will not go on, and the turning
     const words = [boardAloud(start), [pegAloud(after, { across: 2, down: 5 }), pegAloud(after, { across: 4, down: 3 }), tooCloseAloud(board.turns)], turningAloud(board, after.turned!)]

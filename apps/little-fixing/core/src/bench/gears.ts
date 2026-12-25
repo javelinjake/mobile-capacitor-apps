@@ -1,5 +1,5 @@
 import type { Board, Cog, Peg } from './boards'
-import type { BenchSkill } from './types'
+import type { BenchSkill, Knack } from './types'
 import { boards } from './boards'
 
 /**
@@ -27,21 +27,19 @@ export interface GearsState {
   turned: Turning | null
   /** You asked to be shown one, so it will be fine and not neat. */
   wasShown: boolean
-  isDone: boolean
+  isSettled: boolean
 }
 
 export type GearsMove
   /** From the tray to a peg. What was there goes back in the tray. */
-  = | { kind: 'put', peg: Peg, size: number }
-    | { kind: 'take', peg: Peg }
+  = | { do: 'put', peg: Peg, size: number }
+    | { do: 'take', peg: Peg }
     /** "Turn it", as often as you like. */
-    | { kind: 'turn' }
+    | { do: 'turn' }
     /** "Show me one". */
-    | { kind: 'show' }
+    | { do: 'show' }
     /** It goes round, and that will do. */
-    | { kind: 'done' }
-    /** "The usual way", for somebody who knows how. */
-    | { kind: 'usual' }
+    | { do: 'settle' }
 
 /** The first gear always goes the same way as the clock. */
 const FIRST: Clock = 'clockwise'
@@ -97,14 +95,17 @@ export function nextRightOne({ board, on }: Pick<GearsState, 'board' | 'on'>): C
   return board.answer.find(gear => !on.some(other => isSameCog(gear, other))) ?? null
 }
 
-/** For somebody who is nearly there: the pegs to use, and not what goes on them. */
-export function pegsToUse({ answer }: Pick<Board, 'answer'>): Peg[] {
-  return answer.map(({ across, down }) => ({ across, down }))
+/** What to light: the next peg and what goes on it the first time, and once you have a feel for it just the pegs to use. */
+export function litPegs(state: Pick<GearsState, 'board' | 'on'>, knack: Knack): (Peg & { size?: number })[] {
+  if (knack === 'learning')
+    return []
+  const next = nextRightOne(state)
+  return knack === 'new' ? (next ? [next] : []) : state.board.answer.map(({ across, down }) => ({ across, down }))
 }
 
 const withGears = (state: GearsState, on: Cog[]): GearsState => ({ ...state, on, turned: null })
 
-function put(state: GearsState, { peg, size }: Extract<GearsMove, { kind: 'put' }>): GearsState {
+function put(state: GearsState, { peg, size }: Extract<GearsMove, { do: 'put' }>): GearsState {
   const gear = { across: peg.across, down: peg.down, size }
   const others = state.on.filter(other => !isAt(other, peg))
   const canGoOn = state.board.pegs.some(one => isAt(one, peg))
@@ -131,10 +132,10 @@ function showOne(state: GearsState): GearsState {
 
 /** A board on the mat, whoever it is for: a repair, or the puzzle of the day. */
 export function onThePegs(board: Board): GearsState {
-  return { board, on: [], turned: null, wasShown: false, isDone: false }
+  return { board, on: [], turned: null, wasShown: false, isSettled: false }
 }
 
-export const gears: BenchSkill<GearsState, GearsMove> = {
+export const gearsSkill: BenchSkill<GearsState, GearsMove> = {
   id: 'gears',
 
   begin: ({ part }) => {
@@ -145,10 +146,10 @@ export const gears: BenchSkill<GearsState, GearsMove> = {
   },
 
   move: (state, move) => {
-    if (state.isDone)
+    if (state.isSettled)
       return state
     const { board, on, turned } = state
-    switch (move.kind) {
+    switch (move.do) {
       case 'put':
         return put(state, move)
       case 'take':
@@ -157,15 +158,13 @@ export const gears: BenchSkill<GearsState, GearsMove> = {
         return turned ? state : { ...state, turned: turnIt(board, on) }
       case 'show':
         return showOne(state)
-      case 'done':
-        return turned && turned.goes !== 'still' ? { ...state, isDone: true } : state
-      case 'usual':
-        return { ...state, on: board.answer, turned: turnIt(board, board.answer), wasShown: false, isDone: true }
+      case 'settle':
+        return turned && turned.goes !== 'still' ? { ...state, isSettled: true } : state
     }
   },
 
-  result: ({ isDone, turned, wasShown }) => {
-    if (!isDone)
+  result: ({ isSettled, turned, wasShown }) => {
+    if (!isSettled)
       return null
     return turned?.goes === 'right' && !wasShown ? 'neat' : 'fine'
   },

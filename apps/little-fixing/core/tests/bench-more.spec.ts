@@ -19,8 +19,8 @@ describe('the words for the three skills', () => {
 
   it('have something for every repair that can snap or stick out, from whoever asked for it', () => {
     // 1. Set up: the repairs with a way up or a drawing, and the lens gear, which has both
-    const snaps = village.parts.filter(({ way, pieces }) => way || pieces)
-    const sticksOut = village.parts.filter(({ shape, pieces }) => shape || pieces)
+    const snaps = village.parts.filter(({ way }) => way)
+    const sticksOut = village.parts.filter(({ shape }) => shape)
 
     // 2. Do one thing: find who says it
     const said = [...snaps.map(({ id }) => wentWrongMore[id]?.snapped?.who), ...sticksOut.map(({ id }) => wentWrongMore[id]?.['sticks-out']?.who)]

@@ -1855,6 +1855,9 @@
         "ticket-machine-gear",
         "lighthouse-door-handle"
       ],
+      "way": { "pull": "width", "props": "height" },
+      "shape": "lens-corner",
+      "gears": "lens-gear",
       "pieces": 8,
       "place": "works-2"
     }

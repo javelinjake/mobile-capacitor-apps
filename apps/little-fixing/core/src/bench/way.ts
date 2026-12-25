@@ -1,5 +1,5 @@
 import type { Axis, BenchResult, Part } from '../rules/types'
-import type { BenchSkill } from './types'
+import type { BenchSkill, Knack } from './types'
 import numbers from './three-skills.json'
 
 /**
@@ -20,17 +20,15 @@ export interface WayState {
   lay: Lay | null
   /** The ways you have bent one and seen. */
   bent: Lay[]
-  isDone: boolean
+  isSettled: boolean
 }
 
 export type WayMove
-  = | { kind: 'lay', lay: Lay }
-    /** The free test, as often as you like. */
-    | { kind: 'bend' }
+  = | { do: 'lay', lay: Lay }
+    /** "Bend one and see", as often as you like. */
+    | { do: 'bend' }
     /** Print it like this. */
-    | { kind: 'done' }
-    /** "The usual way", for somebody who knows how. */
-    | { kind: 'usual' }
+    | { do: 'settle' }
 
 /** What there is to see once it is down: which side points up, whether it holds when it is pulled, and whether it overhangs. */
 export function lying({ pull, props }: WayFacts, lay: Lay): { up: Axis, holds: boolean, needsProps: boolean } {
@@ -46,9 +44,11 @@ export function rightLay(way: WayFacts): Lay {
   })!
 }
 
-/** For somebody who is nearly there: the ones that hold, so the one that snaps can be crossed out. */
-export function laysThatHold(way: WayFacts): Lay[] {
-  return LAYS.filter(lay => lying(way, lay).holds)
+/** What to light: the right one the first time, and once you have a feel for it the two that hold. */
+export function litLays(way: WayFacts, knack: Knack): Lay[] {
+  if (knack === 'learning')
+    return []
+  return knack === 'new' ? [rightLay(way)] : LAYS.filter(lay => lying(way, lay).holds)
 }
 
 export function howItLay(way: WayFacts, lay: Lay): BenchResult {
@@ -63,29 +63,27 @@ export function minutesLaid(minutes: number, result: BenchResult | undefined): n
   return result === 'fine' ? Math.ceil(minutes * numbers.way.propsTake / 100) : minutes
 }
 
-export const way: BenchSkill<WayState, WayMove> = {
+export const waySkill: BenchSkill<WayState, WayMove> = {
   id: 'way',
 
   begin: ({ part }) => {
     if (!part.way)
       throw new Error(`Nobody has said which way up ${part.id} goes`)
-    return { way: part.way, lay: null, bent: [], isDone: false }
+    return { way: part.way, lay: null, bent: [], isSettled: false }
   },
 
   move: (state, move) => {
-    if (state.isDone)
+    if (state.isSettled)
       return state
-    switch (move.kind) {
+    switch (move.do) {
       case 'lay':
         return move.lay === state.lay ? state : { ...state, lay: move.lay }
       case 'bend':
         return state.lay === null || state.bent.includes(state.lay) ? state : { ...state, bent: [...state.bent, state.lay] }
-      case 'done':
-        return state.lay === null ? state : { ...state, isDone: true }
-      case 'usual':
-        return { ...state, lay: rightLay(state.way), isDone: true }
+      case 'settle':
+        return state.lay === null ? state : { ...state, isSettled: true }
     }
   },
 
-  result: ({ way: facts, lay, isDone }) => isDone && lay ? howItLay(facts, lay) : null,
+  result: ({ way, lay, isSettled }) => isSettled && lay ? howItLay(way, lay) : null,
 }

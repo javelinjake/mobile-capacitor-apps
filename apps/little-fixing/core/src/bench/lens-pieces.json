@@ -1,10 +1,1 @@
-[
-  { "uses": "plastic" },
-  { "uses": "layer" },
-  { "uses": "fit", "fit": "turns" },
-  { "uses": "plate", "count": 7, "block": [4, 2, 2] },
-  { "uses": "way", "way": { "pull": "width", "props": "height" } },
-  { "uses": "shape", "shape": "lens-corner" },
-  { "uses": "gears", "gears": "lens-gear" },
-  { "uses": null }
-]
+["plastic", "layer", "fit", "plate", "way", "shape", "gears", null]

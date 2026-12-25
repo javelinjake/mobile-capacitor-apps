@@ -4,7 +4,7 @@ import type { Part, Village } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { boards } from '../src/bench/boards'
 import { drawings } from '../src/bench/shapes'
-import { checkBoard, checkDrawing, checkPartAtTheBench, checkVillage, villageWords } from '../src/check'
+import { checkAnswer, checkBoard, checkDrawing, checkVillage, villageWords } from '../src/check'
 import { find } from '../src/rules/items'
 import { village } from '../src/rules/village'
 
@@ -12,19 +12,18 @@ const roller = boards['belt-roller']!
 const coupling = drawings['model-train-coupling']!
 const board = (changes: Partial<Board>) => checkBoard({ ...roller, ...changes })
 const drawing = (changes: Partial<Drawing>) => checkDrawing({ ...coupling, ...changes })
-const part = (changes: Partial<Part>) => checkPartAtTheBench({ ...find(village, 'claw-finger'), ...changes })
+const part = (changes: Partial<Part>) => checkAnswer({ ...find(village, 'claw-finger'), ...changes })
 
 describe('a part that asks for a skill', () => {
-  it('is caught when nobody has written down what the skill needs', () => {
-    // 1. Set up: a claw finger that needs drawing, one that is drawn from nothing, and one with a way up it never asks for
-    const wrong: Partial<Part>[] = [{ skills: ['shape'], way: undefined }, { shape: 'a-claw' }, { gears: 'a-claw' }, { skills: ['fit'] }]
+  it('is caught when it waits for something that is not there, or has an answer it never asks for', () => {
+    // 1. Set up: a claw finger that is drawn from nothing, one with no board of pegs, and one that only ever asks about the fit
+    const wrong: Partial<Part>[] = [{ shape: 'a-claw' }, { gears: 'a-claw' }, { skills: ['fit'] }]
 
     // 2. Do one thing: check each, and the real one
     const found = wrong.map(part)
 
     // 3. Check: one problem each, in words, and none with the real one
     expect(found).toEqual([
-      ['Claw finger uses the skill “shape”, and nothing says what the answer is'],
       ['Claw finger waits for a drawing called a-claw, which does not exist'],
       ['Claw finger waits for a board called a-claw, which does not exist'],
       ['Claw finger has an answer for “way”, and never asks for it'],

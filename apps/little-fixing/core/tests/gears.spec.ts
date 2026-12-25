@@ -3,15 +3,15 @@ import type { GearsMove } from '../src/bench/gears'
 import { describe, expect, it } from 'vitest'
 import { solve } from '../src/bench/board-maker'
 import { boards } from '../src/bench/boards'
-import { gears, inTheTray, inTheWay, onThePegs, pegsToUse, turnIt } from '../src/bench/gears'
+import { gearsSkill, inTheTray, inTheWay, litPegs, onThePegs, turnIt } from '../src/bench/gears'
 import { village } from '../src/rules/village'
 import { atTheBench, playing } from './bench-start'
 
 const roller = boards['belt-roller']!
 const every = Object.values(boards)
-const puts = (cogs: Cog[]): GearsMove[] => cogs.map(({ across, down, size }) => ({ kind: 'put', peg: { across, down }, size }))
-const turned = (board: Board, cogs: Cog[]) => playing(gears.move, onThePegs(board), [...puts(cogs), { kind: 'turn' }])
-const settled = (board: Board, cogs: Cog[]) => gears.result(gears.move(turned(board, cogs), { kind: 'done' }))
+const puts = (cogs: Cog[]): GearsMove[] => cogs.map(({ across, down, size }) => ({ do: 'put', peg: { across, down }, size }))
+const turned = (board: Board, cogs: Cog[]) => playing(gearsSkill.move, onThePegs(board), [...puts(cogs), { do: 'turn' }])
+const settled = (board: Board, cogs: Cog[]) => gearsSkill.result(gearsSkill.move(turned(board, cogs), { do: 'settle' }))
 const cog = (across: number, down: number, size: number): Cog => ({ across, down, size })
 
 /** A gear of 2, one of 1 and one of 3 that all touch each other. */
@@ -49,7 +49,7 @@ describe('things that move', () => {
     const tooBig = cog(4, 3, 3)
 
     // 2. Do one thing: try it there
-    const after = gears.move(start, puts([tooBig])[0]!)
+    const after = gearsSkill.move(start, puts([tooBig])[0]!)
 
     // 3. Check: the very same board, and it is the first gear that is in the way
     expect(after).toBe(start)
@@ -66,7 +66,7 @@ describe('things that move', () => {
     // 3. Check: nothing is settled by it, and the one that sticks is one of the three
     expect(after.turned!.goes).toBe('still')
     expect([ring.turns, ...both]).toContainEqual(after.turned!.stuck)
-    expect(gears.move(after, { kind: 'done' })).toBe(after)
+    expect(gearsSkill.move(after, { do: 'settle' })).toBe(after)
   })
 
   it('stay still when nothing reaches them', () => {
@@ -74,7 +74,7 @@ describe('things that move', () => {
     const half = turned(roller, roller.answer.slice(0, 1))
 
     // 2. Do one thing: say that will do
-    const after = gears.move(half, { kind: 'done' })
+    const after = gearsSkill.move(half, { do: 'settle' })
 
     // 3. Check: two gears go round, the roller is not one of them, and you are not finished
     expect(half.turned).toMatchObject({ stuck: null, goes: 'still' })
@@ -85,15 +85,15 @@ describe('things that move', () => {
   it('come out of the tray and go back in it', () => {
     // 1. Set up: a gear of size 2 on a peg
     const peg = { across: 2, down: 5 }
-    const one = gears.move(onThePegs(roller), { kind: 'put', peg, size: 2 })
+    const one = gearsSkill.move(onThePegs(roller), { do: 'put', peg, size: 2 })
 
     // 2. Do one thing: put a small one there in its place, and then take that off
-    const swapped = gears.move(one, { kind: 'put', peg, size: 1 })
-    const empty = gears.move(swapped, { kind: 'take', peg })
+    const swapped = gearsSkill.move(one, { do: 'put', peg, size: 1 })
+    const empty = gearsSkill.move(swapped, { do: 'take', peg })
 
     // 3. Check: nothing is ever lost, and there is no second gear of size 2 to put on
     expect([one, swapped, empty].map(inTheTray)).toEqual([[1, 3, 3], [2, 3, 3], [1, 2, 3, 3]])
-    expect(gears.move(one, { kind: 'put', peg: { across: 5, down: 1 }, size: 2 })).toBe(one)
+    expect(gearsSkill.move(one, { do: 'put', peg: { across: 5, down: 1 }, size: 2 })).toBe(one)
   })
 
   it('forget how it went as soon as a gear moves', () => {
@@ -101,26 +101,26 @@ describe('things that move', () => {
     const after = turned(roller, roller.answer)
 
     // 2. Do one thing: take one off
-    const less = gears.move(after, { kind: 'take', peg: roller.answer[0]! })
+    const less = gearsSkill.move(after, { do: 'take', peg: roller.answer[0]! })
 
     // 3. Check: it has to be turned again before you can be done
     expect(less.turned).toBeNull()
-    expect(gears.move(less, { kind: 'done' })).toBe(less)
+    expect(gearsSkill.move(less, { do: 'settle' })).toBe(less)
   })
 })
 
 describe('“Show me one”', () => {
   it('gets you to one that works on every board, from nothing or from a muddle, and is never neat', () => {
     // 1. Set up: every board, empty, and with a row on it that goes backwards
-    const starts = every.flatMap(board => [onThePegs(board), playing(gears.move, onThePegs(board), puts(solve(board).backwards[0]!))])
+    const starts = every.flatMap(board => [onThePegs(board), playing(gearsSkill.move, onThePegs(board), puts(solve(board).backwards[0]!))])
 
     // 2. Do one thing: ask to be shown one as many times as there are gears in the answer, and turn it
-    const shown = starts.map(start => playing(gears.move, start, [...pegsToUse(start.board).map((): GearsMove => ({ kind: 'show' })), { kind: 'turn' }, { kind: 'done' }]))
+    const shown = starts.map(start => playing(gearsSkill.move, start, [...start.board.answer.map((): GearsMove => ({ do: 'show' })), { do: 'turn' }, { do: 'settle' }]))
 
     // 3. Check: the right answer and nothing else, turning the right way, and fine
     expect(shown.map(({ on, board }) => turnIt(board, on).goes)).toEqual(shown.map(() => 'right'))
     expect(shown.map(({ on }) => on.length)).toEqual(shown.map(({ board }) => board.answer.length))
-    expect(shown.map(gears.result)).toEqual(shown.map(() => 'fine'))
+    expect(shown.map(gearsSkill.result)).toEqual(shown.map(() => 'fine'))
   })
 
   it('does nothing when they are all on already, so it costs you nothing', () => {
@@ -128,25 +128,41 @@ describe('“Show me one”', () => {
     const done = turned(roller, roller.answer)
 
     // 2. Do one thing: ask to be shown one
-    const after = gears.move(done, { kind: 'show' })
+    const after = gearsSkill.move(done, { do: 'show' })
 
     // 3. Check: the very same board, and still neat
     expect(after).toBe(done)
-    expect(gears.result(gears.move(after, { kind: 'done' }))).toBe('neat')
+    expect(gearsSkill.result(gearsSkill.move(after, { do: 'settle' }))).toBe('neat')
   })
 })
 
-describe('the usual way with gears', () => {
-  it('is neat in one press, for both repairs that use them', () => {
-    // 1. Set up: the two repairs with a board of pegs
-    const repairs = village.parts.filter(part => part.gears).map(({ id }) => id)
+describe('what is lit on a board of pegs', () => {
+  it('is the next gear the first time, and only the pegs once you have a feel for it', () => {
+    // 1. Set up: the belt roller, empty, half done and done
+    const boardsSoFar = [0, 1, 2].map(count => ({ board: roller, on: roller.answer.slice(0, count) }))
 
-    // 2. Do one thing: press “The usual way”, even after being shown one
-    const after = repairs.map(id => playing(gears.move, gears.begin(atTheBench(id)), [{ kind: 'show' }, { kind: 'usual' }]))
+    // 2. Do one thing: look at what is lit, from never having met this to knowing it well
+    const [asNew, learning, hint] = (['new', 'learning', 'hint'] as const).map(knack => boardsSoFar.map(state => litPegs(state, knack)))
 
-    // 3. Check: both are neat, and turning
+    // 3. Check: one at a time with its size, then nothing, and then both pegs with no sizes
+    expect(asNew).toEqual([[cog(2, 5, 2)], [cog(7, 5, 3)], []])
+    expect(learning).toEqual([[], [], []])
+    expect(hint![0]).toEqual([{ across: 2, down: 5 }, { across: 7, down: 5 }])
+  })
+
+  it('leads to a neat job for both repairs that use gears', () => {
+    // 1. Set up: the two repairs with a board of pegs, less the lens gear, which has one for its seventh piece
+    const repairs = village.parts.filter(part => part.gears && !part.pieces).map(({ id }) => id)
+
+    // 2. Do one thing: put on what is lit until nothing is, turn it, and settle for that
+    const after = repairs.map((id) => {
+      const start = gearsSkill.begin(atTheBench(id))
+      const full = start.board.answer.reduce(state => gearsSkill.move(state, puts(litPegs(state, 'new') as Cog[])[0]!), start)
+      return playing(gearsSkill.move, full, [{ do: 'turn' }, { do: 'settle' }])
+    })
+
+    // 3. Check: both are neat
     expect(repairs).toEqual(['belt-roller', 'dome-wheel'])
-    expect(after.map(gears.result)).toEqual(['neat', 'neat'])
-    expect(after.map(state => state.turned!.goes)).toEqual(['right', 'right'])
+    expect(after.map(gearsSkill.result)).toEqual(['neat', 'neat'])
   })
 })

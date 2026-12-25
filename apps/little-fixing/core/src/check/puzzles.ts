@@ -5,18 +5,14 @@ import { isSameRow, solve } from '../bench/board-maker'
 import { boards, PEGS_ACROSS, PEGS_DOWN } from '../bench/boards'
 import { ACROSS, isInOnePiece, NOT_THERE, shownOf, THERE, underTheSmudge, workOut } from '../bench/drawing'
 import { inTheTray, isAt } from '../bench/gears'
-import { asPiece, lensPieces } from '../bench/lens-pieces'
 import { drawings } from '../bench/shapes'
 import { howItLay, LAYS } from '../bench/way'
 import { everyPart } from '../rules/items'
 
-/** The lens gear goes to the bench eight times, so each piece is read as a part of its own. */
-const piecesOf = (part: Part): Part[] => lensPieces.map((_, index) => ({ ...asPiece(part, index + 1), name: `${part.name}, piece ${index + 1}` }))
-
 /** Checks which way up everything goes, every drawing and every board of pegs: one right answer each, and it can be found. */
-export function checkBench(village: Village): string[] {
+export function checkPuzzles(village: Village): string[] {
   return [
-    ...everyPart(village).flatMap(part => part.pieces ? piecesOf(part) : [part]).flatMap(checkPartAtTheBench),
+    ...everyPart(village).flatMap(checkAnswer),
     ...Object.values(boards).flatMap(checkBoard),
     ...Object.values(drawings).flatMap(checkDrawing),
   ]
@@ -25,10 +21,9 @@ export function checkBench(village: Village): string[] {
 /** The skills that need an answer written down with the part. It goes by the same name as the skill. */
 const ANSWERED = ['way', 'shape', 'gears'] as const
 
-export function checkPartAtTheBench(part: Part): string[] {
+export function checkAnswer(part: Part): string[] {
   const { name, way, shape, gears, skills } = part
   return [
-    ...ANSWERED.filter(skill => skills?.includes(skill) && part[skill] === undefined).map(skill => `${name} uses the skill “${skill}”, and nothing says what the answer is`),
     ...ANSWERED.filter(skill => skills && !skills.includes(skill) && part[skill] !== undefined).map(skill => `${name} has an answer for “${skill}”, and never asks for it`),
     // Pulled along one of its sides and overhanging on another, so the third is the one neat way.
     ...way && new Set(LAYS.map(lay => howItLay(way, lay))).size !== LAYS.length ? [`${name} does not have one way up that is neat, one that is fine and one that snaps`] : [],

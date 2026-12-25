@@ -2,7 +2,7 @@ import type { ShapeMove, Square } from '../src/bench/shape'
 import { describe, expect, it } from 'vitest'
 import { ACROSS, isInOnePiece, shownOf, THERE, underTheSmudge, workOut } from '../src/bench/drawing'
 import { makeDrawing } from '../src/bench/drawing-maker'
-import { countWrong, isYours, onTheMat, rowsToLookAt, shape } from '../src/bench/shape'
+import { countWrong, isYours, litSquares, onTheMat, shapeSkill } from '../src/bench/shape'
 import { drawings } from '../src/bench/shapes'
 import { village } from '../src/rules/village'
 import { atTheBench, playing } from './bench-start'
@@ -10,13 +10,13 @@ import { atTheBench, playing } from './bench-start'
 const all = Object.values(drawings)
 const SQUARES: Square[] = Array.from({ length: ACROSS * ACROSS }, (_, index) => ({ across: index % ACROSS, down: Math.floor(index / ACROSS) }))
 const isDrawn = (rows: string[], { across, down }: Square) => rows[down]![across] === THERE
-const just = (square: Square, isThere: boolean): ShapeMove => ({ kind: 'draw', from: square, to: square, isThere })
+const just = (square: Square, isThere: boolean): ShapeMove => ({ do: 'draw', from: square, to: square, isThere })
 
 /** Drawn a square at a time, all but the last few of the ones that can be got wrong. */
 function drawnWith(id: string, wrong: number) {
   const start = onTheMat(drawings[id]!)
   const yours = SQUARES.filter(square => isYours(start, square))
-  return playing(shape.move, start, yours.map((square, index) => just(square, isDrawn(start.drawing.rows, square) !== (index < wrong))))
+  return playing(shapeSkill.move, start, yours.map((square, index) => just(square, isDrawn(start.drawing.rows, square) !== (index < wrong))))
 }
 
 describe('drawing one that has gone', () => {
@@ -25,7 +25,7 @@ describe('drawing one that has gone', () => {
     const drawn = [0, 1, 2, 3].map(wrong => drawnWith('model-train-coupling', wrong))
 
     // 2. Do one thing: print each
-    const results = drawn.map(state => shape.result(shape.move(state, { kind: 'done' })))
+    const results = drawn.map(state => shapeSkill.result(shapeSkill.move(state, { do: 'settle' })))
 
     // 3. Check: two is the most you get away with
     expect(results).toEqual(['neat', 'fine', 'fine', 'sticks-out'])
@@ -35,24 +35,23 @@ describe('drawing one that has gone', () => {
     // 1. Set up: the same wheel with two squares wrong at the top, and with two wrong at the bottom
     const right = drawnWith('suitcase-wheel', 0)
     const yours = SQUARES.filter(square => isYours(right, square))
-    const [top, bottom] = [yours.slice(0, 2), yours.slice(-2)].map(squares => playing(shape.move, right, squares.map(square => just(square, !isDrawn(right.rows, square)))))
+    const [top, bottom] = [yours.slice(0, 2), yours.slice(-2)].map(squares => playing(shapeSkill.move, right, squares.map(square => just(square, !isDrawn(right.rows, square)))))
 
     // 2. Do one thing: hold each up
-    const held = [top!, bottom!].map(state => shape.move(state, { kind: 'hold-up' }))
+    const held = [top!, bottom!].map(state => shapeSkill.move(state, { do: 'hold-up' }))
 
     // 3. Check: two, both times. All that is new is the number, and nothing is settled
     expect(held.map(({ wrong }) => wrong)).toEqual([2, 2])
     expect(held[0]).toEqual({ ...top, wrong: 2 })
-    expect(held.map(shape.result)).toEqual([null, null])
-    expect(held.map(rowsToLookAt)).toEqual([[0], [9]])
+    expect(held.map(shapeSkill.result)).toEqual([null, null])
   })
 
   it('forgets how many were wrong as soon as you change one', () => {
     // 1. Set up: one that has been held up
-    const held = shape.move(drawnWith('hello-letter', 1), { kind: 'hold-up' })
+    const held = shapeSkill.move(drawnWith('hello-letter', 1), { do: 'hold-up' })
 
     // 2. Do one thing: rub out a corner
-    const after = shape.move(held, just({ across: 9, down: 9 }, false))
+    const after = shapeSkill.move(held, just({ across: 9, down: 9 }, false))
 
     // 3. Check: the old number would be a lie, so it has gone
     expect([held.wrong, after.wrong]).toEqual([1, null])
@@ -61,10 +60,10 @@ describe('drawing one that has gone', () => {
 
   it('leaves alone the half that is still there', () => {
     // 1. Set up: the whistle, with its top half left
-    const start = shape.begin(atTheBench('guards-whistle'))
+    const start = shapeSkill.begin(atTheBench('guards-whistle'))
 
     // 2. Do one thing: rub out the whole page
-    const after = shape.move(start, { kind: 'draw', from: { across: 0, down: 0 }, to: { across: 9, down: 9 }, isThere: false })
+    const after = shapeSkill.move(start, { do: 'draw', from: { across: 0, down: 0 }, to: { across: 9, down: 9 }, isThere: false })
 
     // 3. Check: nothing has changed, because none of what was there was yours
     expect(start.rows.slice(0, 5)).toEqual(start.drawing.rows.slice(0, 5))
@@ -77,7 +76,7 @@ describe('drawing one that has gone', () => {
     const [one, other] = [{ across: 7, down: 5 }, { across: 2, down: 4 }]
 
     // 2. Do one thing: go from corner to corner, and then the other way round
-    const [there, back] = [[one, other], [other, one]].map(([from, to]) => shape.move(start, { kind: 'draw', from: from!, to: to!, isThere: true }))
+    const [there, back] = [[one, other], [other, one]].map(([from, to]) => shapeSkill.move(start, { do: 'draw', from: from!, to: to!, isThere: true }))
 
     // 3. Check: the bar of the letter, both times
     expect(there!.rows.slice(3, 7)).toEqual(['..........', '..######..', '..######..', '..........'])
@@ -87,22 +86,40 @@ describe('drawing one that has gone', () => {
   it('does not print an empty page, and starts again when asked', () => {
     // 1. Set up: an empty page, and one with a line on it
     const start = onTheMat(drawings['ticket-machine-gear']!)
-    const drawn = shape.move(start, just({ across: 3, down: 3 }, true))
+    const drawn = shapeSkill.move(start, just({ across: 3, down: 3 }, true))
 
     // 2. Do one thing: print the first, and start the second again
-    const after = [shape.move(start, { kind: 'done' }), shape.move(drawn, { kind: 'start-again' })]
+    const after = [shapeSkill.move(start, { do: 'settle' }), shapeSkill.move(drawn, { do: 'start-again' })]
 
     // 3. Check: there was nothing to print, and the line has gone
     expect(after[0]).toBe(start)
     expect(after[1]).toEqual(start)
   })
 
-  it('is neat in one press the usual way, for every repair that uses it', () => {
-    // 1. Set up: the five repairs with a drawing
-    const repairs = village.parts.filter(part => part.shape).map(({ id }) => id)
+  it('lights the squares to change the first time, and just the row once you have a feel for it', () => {
+    // 1. Set up: a wheel with one square wrong, in the corner of the top row
+    const [first] = SQUARES.filter(square => isYours({ drawing: drawings['suitcase-wheel']! }, square))
+    const almost = drawnWith('suitcase-wheel', 1)
 
-    // 2. Do one thing: press “The usual way” for each
-    const results = repairs.map(id => shape.result(shape.move(shape.begin(atTheBench(id)), { kind: 'usual' })))
+    // 2. Do one thing: look at what is lit, from never having met this to knowing it well
+    const [asNew, learning, hint] = (['new', 'learning', 'hint'] as const).map(knack => litSquares(almost, knack))
+
+    // 3. Check: that square, nothing, and then all ten in its row, so you still have to find it
+    expect(asNew).toEqual([first])
+    expect(learning).toEqual([])
+    expect(hint).toEqual(SQUARES.filter(({ down }) => down === first!.down))
+  })
+
+  it('can be made neat for every repair that uses it, by filling in what is lit', () => {
+    // 1. Set up: the five repairs with a drawing, less the lens gear, which has one for its sixth piece
+    const repairs = village.parts.filter(part => part.shape && !part.pieces).map(({ id }) => id)
+
+    // 2. Do one thing: change every square that is lit the first time, and print it
+    const results = repairs.map((id) => {
+      const start = shapeSkill.begin(atTheBench(id))
+      const moves = litSquares(start, 'new').map(square => just(square, isDrawn(start.drawing.rows, square)))
+      return shapeSkill.result(playing(shapeSkill.move, start, [...moves, { do: 'settle' }]))
+    })
 
     // 3. Check: all five are neat
     expect(repairs.sort()).toEqual(['guards-whistle', 'model-train-coupling', 'pattern-drawer-pulls', 'suitcase-wheel', 'ticket-machine-gear'])

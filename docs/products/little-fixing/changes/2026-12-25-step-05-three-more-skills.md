@@ -100,18 +100,17 @@ Eight pieces, carried up by eight people. Each piece uses one thing you have lea
 | 7 | Things that move |
 | 8 | Nothing. You just put it in |
 
-They are in `core/src/bench/lens-pieces.json`. `asPiece(part, pieceToMake(village, save, part))` gives the gear as its next piece asks for it, and the bench plays that like any other part.
+They are in `core/src/bench/lens-pieces.json`: `pieceUses(pieceToMake(village, save, part))` says what the next one asks for. No skill comes up twice, so the way up, the drawing and the board of pegs are written with the part in `village.json`, as they are for anybody else's.
 
 ## For whoever builds the pages
 
 | | Which way up | No hole to measure | Things that move |
 | --- | --- | --- | --- |
-| The rules | `way.ts` | `shape.ts`, `drawing.ts` | `gears.ts`, `board-maker.ts` |
+| The skill | `waySkill` in `way.ts` | `shapeSkill` in `shape.ts` | `gearsSkill` in `gears.ts` |
 | What to draw | `lying(way, lay)`: which side is up, and whether there are props | `shownOf(drawing)`, and never `drawing.rows` | `state.board`, `state.on`, `inTheTray(state)` |
 | The free help | `bend` | `hold-up` | `turn`, and `show` for one right gear |
-| After four neat ones | `laysThatHold(way)` | `rowsToLookAt(state)` | `pegsToUse(board)` |
-| The first time, lit already | `rightLay(way)` | `drawing.rows` | `nextRightOne(state)` |
-| "The usual way" | The move `usual`, always neat | The same | The same |
+| What to light, by how well you know it | `litLays(way, knack)` | `litSquares(state, knack)` | `litPegs(state, knack)` |
+| The answer | `rightLay(way)` | `drawing.rows` | `board.answer` |
 | For a screen reader | `layAloud`, `bentAloud` | `clueAloud`, `rowAloud`, `wrongAloud` | `boardAloud`, `pegAloud`, `touchingAloud`, `tooCloseAloud`, `turningAloud` |
 | Its words | `teachesMore`, `wentWrongMore`, `propsOff` in `core/src/story/bench-more.ts` | `teachesMore`, `wentWrongMore` | `teachesMore`, `goesBackwards` |
 

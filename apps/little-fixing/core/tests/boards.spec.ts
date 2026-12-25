@@ -23,7 +23,7 @@ describe('the boards of pegs', () => {
 
   it('are solved the way they turn', () => {
     // 1. Set up: every row of gears the solver finds, and which way it says each goes
-    const found = every.flatMap(board => {
+    const found = every.flatMap((board) => {
       const { right, backwards } = solve(board)
       return [...right.map(row => ({ board, row, goes: 'right' })), ...backwards.map(row => ({ board, row, goes: 'backwards' }))]
     })

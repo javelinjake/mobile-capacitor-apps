@@ -1,3 +1,4 @@
+import type { Mistake } from '../rules/types'
 import type { Line } from './types'
 import { tell, voice } from './say'
 
@@ -38,7 +39,7 @@ export const teachesMore: Record<'way' | 'shape' | 'gears', Line[]> = {
  * What whoever asked says when it goes in with something wrong with it, by part. It is mended all the same, so nobody asks
  * for it again. One that snapped is tied up with string.
  */
-export const wentWrongMore: Record<string, { 'snapped'?: Line, 'sticks-out'?: Line }> = {
+export const wentWrongMore: Record<string, Partial<Record<Mistake, Line>>> = {
   // The pier. The layers came apart.
   'claw-finger': { snapped: cole('It snapped, on the bear. I’ve tied it up with string. The bear looks almost interested.') },
   'ghost-train-jaw': { snapped: cole('His jaw snapped on the first drop. He’s tied up with string now. He’s never looked worse. Thank you.') },
@@ -52,7 +53,7 @@ export const wentWrongMore: Record<string, { 'snapped'?: Line, 'sticks-out'?: Li
   'guards-whistle': { 'sticks-out': tomasz('There’s a bit sticking out, so it catches on my pocket. I’ll never lose this one. PEEP!') },
   'ticket-machine-gear': { 'sticks-out': arthur('A bit of the gear sticks out. Every ninth ticket will come with a small cough. This is normal.') },
   'suitcase-wheel': { 'sticks-out': ines('There’s a bit sticking out. It clicks, once every time round. I’ve started walking in time to it.') },
-  'model-train-coupling': { 'sticks-out': arthur('A bit of the coupling sticks out. The tiny man has looked up from his tiny paper. He’ll settle.') },
+  'model-train-coupling': { 'sticks-out': arthur('A bit of the coupling sticks out. The passengers have been told it’s a feature. They took it well.') },
   'pattern-drawer-pulls': { 'sticks-out': bex('There’s a bit sticking out of this one. It’s just where your thumb goes. I’d have put one there.') },
   // The fifth piece and the sixth.
   'lens-gear': {
