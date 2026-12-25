@@ -147,6 +147,22 @@ describe('an empty day', () => {
     expect(asksToday(village, save).map(({ who }) => who)).toContain('Bex')
   })
 
+  it('has a picture of the room by day, and of you asleep in it once it is late', () => {
+    // 1. Set up: the same empty day, at ten in the morning and at a quarter to eleven at night
+    const times = [10 * 60, QUARTER_TO_ELEVEN]
+
+    // 2. Do one thing: open the page at each
+    const pictures = times.map((minute) => {
+      openBedtime({ ...empty, minute })
+      const label = screen.getByRole('img').getAttribute('aria-label')
+      cleanup()
+      return label
+    })
+
+    // 3. Check: nobody is in bed at ten in the morning
+    expect(pictures).toEqual(['Your room by day, with the bed made and the cat on the rug', 'You, asleep in your room, with the lamp on and the cat on the rug'])
+  })
+
   it('can be sat out instead, on the edge of the bed', () => {
     // 1. Set up: the same page
     const { shown } = openBedtime(empty)

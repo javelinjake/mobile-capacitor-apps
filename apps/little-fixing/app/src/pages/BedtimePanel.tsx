@@ -73,8 +73,9 @@ function Today({ save }: { save: Save }) {
 function Bedroom({ save }: { save: Save }) {
   const getPaint = useCallback(async () => {
     const { setBedroom } = await import('@/features/board/bedroom')
-    const paint = setBedroom()
+    const paint = setBedroom(save)
     return (brush: CanvasRenderingContext2D, now: number, isCalm: boolean) => paint(brush, save, now, isCalm)
   }, [save])
-  return <MovingPicture {...BEDROOM} label="You, asleep in your room, with the lamp on and the cat on the rug" getPaint={getPaint} />
+  const label = save.minute >= BEDTIME ? 'You, asleep in your room, with the lamp on and the cat on the rug' : 'Your room by day, with the bed made and the cat on the rug'
+  return <MovingPicture {...BEDROOM} label={label} getPaint={getPaint} />
 }
