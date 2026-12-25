@@ -244,7 +244,7 @@
     "area": "observatory",
     "clue": "Inside, where it’s dry, holding eleven hundred postcards",
     "plastic": "PLA",
-    "sizes": [{ "name": "width", "mm": 150 }, { "name": "slot height", "mm": 12 }],
+    "sizes": [{ "name": "width", "mm": 150 }, { "name": "bundle", "mm": 12 }],
     "minutes": 110,
     "big": false,
     "pays": 28,

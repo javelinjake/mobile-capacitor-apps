@@ -1,6 +1,6 @@
 import type { Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { answerTo, decodeSave, find, findQuest, guide, isOver, labelFor, nextForQuest, partWords, press, questAnswered, questLeft, questsOffered, questTaken, questWords, rooms, sleep, stepOf, talkLabel, talkTo, village, wantsYou, wayOn } from '../src'
+import { answerTo, decodeSave, find, findQuest, guide, isOver, labelFor, nextForQuest, partWords, press, questAnswered, questLeft, questsOffered, questTaken, questWords, repairsIn, rooms, sleep, stepOf, talkLabel, talkTo, village, wantsYou, wayOn } from '../src'
 import { doQuest, quiet, readyFor } from './quest-player'
 import { fitted } from './save-with'
 
@@ -143,6 +143,30 @@ describe('the line at the bottom', () => {
     expect(mending).toContain(partWords['radio-knob']!.thing)
     expect(watching).toBe('Watch the gull, by Kit’s chips')
     expect(shown).toEqual({ words: 'Watch the gull, by Kit’s chips', to: { room: 'harbour', thing: 'gull-at-work' } })
+  })
+
+  it('mentions a new one only when there is nothing better to do', () => {
+    // 1. Set up: Kit after a word about the gull, with an order to print, and with nothing at all
+    const free = readyFor('the-gull')
+    const busy = { ...free, orders: [{ id: 'order-1', item: 'gate-handle', price: 7, note: 1 }] }
+
+    // 2. Do one thing: ask what is next
+    const next = [busy, free].map(save => guide(village, save).words)
+
+    // 3. Check: the order first, and then Kit
+    expect(next).toEqual(['1 order to print', 'Kit is after a word'])
+  })
+
+  it('takes one of its parts that cracked, after it was all over, for a repair like any other', () => {
+    // 1. Set up: Sunita’s table, all done in PLA, and the foot cracked
+    const save = readyFor('missing-knight', { asked: ['table-foot'], cracks: [], fitted: { ...quiet(9).fitted, 'table-foot': { day: 4, plastic: 'PLA', pieces: 1 } } })
+
+    // 2. Do one thing: ask what is there to mend, and what is next
+    const [repairs, next] = [repairsIn(village, save), guide(village, save)]
+
+    // 3. Check: the table, straight away
+    expect(repairs).toEqual(['table-foot'])
+    expect(next).toEqual({ words: 'Measure the corner table, in The Chipped Mug', to: { room: 'cafe', thing: 'wobbly-table' } })
   })
 
   it('counts side quests by themselves, and never as something to mend', () => {

@@ -5,8 +5,8 @@ import type { PlaceId, Save, Village } from '../rules/types'
 import { clockWords } from '../clock'
 import { pounds } from '../money'
 import { inASentence } from '../places/names'
-import { ROOM_OF, whereIs } from '../places/people'
 import { isThere } from '../places/looking'
+import { ROOM_OF, whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
 import { gearCosts, whyNotGear } from '../rules/buying'
 import { BEDTIME, QUIET_FROM } from '../rules/calendar'
@@ -94,8 +94,11 @@ export function isFollowed(village: Village, save: Save, following: string | nul
   return following !== null && (save.asked.includes(following) || (quest !== null && isUnderWay(save, quest)))
 }
 
-/** The jobs in the notebook that something in the village is waiting for. What a side quest wants made is not one of them. */
-export const repairsIn = (village: Village, save: Save) => save.asked.filter(id => find(village, id).comesFrom !== 'quest')
+/** What the step a side quest is on wants made. */
+const isForAStep = (village: Village, save: Save, id: string) => underWay(village, save).map(quest => stepOf(save, quest)!).some(step => step.kind === 'make' && step.part === id)
+
+/** The jobs in the notebook, without what a side quest is waiting for. One of its parts that cracked later on is a repair like any other. */
+export const repairsIn = (village: Village, save: Save) => save.asked.filter(id => !isForAStep(village, save, id))
 
 /** The name in its room of the thing a part belongs to. A shelf can be in one of two places, so it is the one that is there. */
 export function thingOf(id: string, save?: Save): string {
@@ -124,8 +127,8 @@ const BED: Next = { words: 'Bed, whenever you like', to: { room: 'bedroom', thin
 
 /**
  * The next thing to do. The job you asked to be shown comes first, then whatever is nearest to finished, then parcels,
- * then the next part of the story, then somebody who has something to ask, then a side quest, then what sells. Only a suggestion: nothing
- * waits for it. `here` is the room you are in, which only matters at night.
+ * then the next part of the story, then somebody who has something to ask, then a side quest you have said yes to, then
+ * what sells, then somebody with a new one. Only a suggestion: nothing waits for it. `here` is the room you are in, which only matters at night.
  */
 export function guide(village: Village, save: Save, following: string | null = null, here: RoomId | null = null): Next {
   if (lit(village, save) && !seen('the-light')(village, save))
@@ -155,22 +158,18 @@ export function guide(village: Village, save: Save, following: string | null = n
   const note = noteWaiting(village, save)
   if (note)
     return { words: `There’s something at ${inASentence(rooms[note.rooms![0]!].name)}`, to: { who: starOf(note)! } }
-  const quest = isLate ? null : questToDo(village, save)
+  const quest = isLate ? undefined : underWay(village, save).find(one => canGetOn(village, save, one))
   if (quest)
-    return quest
+    return nextForQuest(village, save, quest)
   // One that is ready, with no hand free for it, is nowhere to send you.
   const stuck = save.asked.filter(id => jobState(save, id) !== 'ready').map(id => nextFor(village, save, id))
   return whileYouWait(village, save, stuck, isLate, here)
 }
 
-/** One you have said yes to that something can be done about now, and then somebody new. Never before a repair: nobody needs one. */
-function questToDo(village: Village, save: Save): Next | null {
-  const next = underWay(village, save).find((quest) => {
-    const step = stepOf(save, quest)!
-    return step.kind !== 'make' || !isStuck(village, save, step.part)
-  })
-  const somebody = questsOffered(village, save).find(({ who }) => whereIs(village, save, who))
-  return next ? nextForQuest(village, save, next) : somebody ? { words: `${somebody.who} is after a word`, to: { who: somebody.who } } : null
+/** Something can be done about it now. */
+function canGetOn(village: Village, save: Save, quest: Quest): boolean {
+  const step = stepOf(save, quest)!
+  return step.kind !== 'make' || !isStuck(village, save, step.part)
 }
 
 /** Nothing that anybody is waiting for can be done this minute, so whatever can: a snag to see to, what sells, or bed. */
@@ -188,6 +187,10 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   const orders = save.minute < QUIET_FROM && ordersToPrint(village, save, slot => ({ room: WORK_ROOM[save.place], thing: `printer-${slot}` }))
   if (orders && (!isLate || (orders.to && 'room' in orders.to && orders.to.room === here)))
     return orders
+  // A new side quest is for when there is nothing better to do. Nobody who never wants one is told about it all day.
+  const offered = isLate ? undefined : questsOffered(village, save).find(({ who }) => whereIs(village, save, who))
+  if (offered)
+    return { words: `${offered.who} is after a word`, to: { who: offered.who } }
   // A print on its way is worth waiting up for until ten. One that takes longer has you nodding off on the lighthouse stairs.
   const [printing] = save.asked.filter(id => jobState(save, id) === 'printing')
   if (printing && !(isLate && readyAt(save, printing) >= QUIET_FROM))

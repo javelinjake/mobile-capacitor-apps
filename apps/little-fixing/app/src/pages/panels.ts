@@ -9,6 +9,7 @@ import { NotebookPanel } from './NotebookPanel'
 import { PegboardPanel } from './PegboardPanel'
 import { PlacePanel } from './PlacePanel'
 import { PrinterPanel } from './PrinterPanel'
+import { QuestPanel } from './QuestPanel'
 import { SettingsPanel } from './SettingsPanel'
 import { ShellsPanel } from './ShellsPanel'
 import { StallPanel } from './StallPanel'
@@ -28,6 +29,7 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   stall: { room: 'whole', Page: StallPanel },
   ticket: { room: 'whole', Page: TicketPanel },
   tram: { room: 'side', Page: TramPanel },
+  quest: { room: 'side', Page: QuestPanel },
   ending: { room: 'whole', Page: EndingPanel },
   title: { room: 'whole', Page: TitlePanel },
   settings: { room: 'whole', Page: SettingsPanel },

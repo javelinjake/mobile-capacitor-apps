@@ -29,6 +29,9 @@ export function checkQuests(village: Village, reached: Reach, words: Record<stri
   ]
 }
 
+const nameOf = (step: { kind: string, part?: string }) => step.part ? `${step.kind} ${step.part}` : step.kind
+const wanted = (step: Step) => step.kind === 'make' ? step.part : 'at' in step ? step.at : step.kind
+
 /** The asking is the first step, and its words are the quest’s own. After that they go in pairs. */
 function checkSteps({ steps }: Quest, words: QuestWords): string[] {
   const [first, ...rest] = steps
@@ -41,8 +44,6 @@ function checkSteps({ steps }: Quest, words: QuestWords): string[] {
     return isSame ? [] : [`step ${index + 2} is “${nameOf(step)}”, and its words are for “${nameOf(said)}”`]
   })]
 }
-
-const nameOf = (step: { kind: string, part?: string }) => step.part ? `${step.kind} ${step.part}` : step.kind
 
 function checkAnswers({ steps, answers: both }: Quest, words: QuestWords): string[] {
   const answers: string[] = both ?? []
@@ -59,8 +60,9 @@ function answersBy({ steps, answers }: Quest, step: number): (string | undefined
   return steps.slice(0, step).some(({ kind }) => kind === 'choose') ? [...answers ?? []] : [undefined]
 }
 
-const isThere = (quest: Quest, { from = 1, until = quest.steps.length, answer }: QuestThing, step: number, given: string | undefined) =>
-  step >= from && step <= until && (answer === undefined || answer === given)
+function isThere(quest: Quest, { from = 1, until = quest.steps.length, answer }: QuestThing, step: number, given: string | undefined): boolean {
+  return step >= from && step <= until && (answer === undefined || answer === given)
+}
 
 /** Whatever a step sends you to is on its map by then, whichever way you answered. */
 function checkThings(quest: Quest): string[] {
@@ -77,8 +79,6 @@ function checkThings(quest: Quest): string[] {
     ...steps.flatMap(step => step.kind === 'make' && !stands[step.part] ? [`nobody has anywhere to stand to watch ${step.part} go in`] : []),
   ]
 }
-
-const wanted = (step: Step) => step.kind === 'make' ? step.part : 'at' in step ? step.at : step.kind
 
 /** Nothing it waits for is missing, and its day can come. */
 function checkWaits(village: Village, { from, month, needs = [], seen = [], steps }: Quest, { parts, areas }: Reach): string[] {
@@ -110,7 +110,8 @@ function checkParts(village: Village, { who, steps }: Quest): string[] {
 /** A skill and the fact it goes by come together. */
 function checkSkills({ skills = [], fit, way, shape, gears, block }: Part): string[] {
   const facts = { fit, way, shape, gears, plate: block }
-  return Object.entries(facts).filter(([skill, fact]) => skills.some(known => known === skill) !== (fact !== undefined)).map(([skill, fact]) => fact === undefined ? `asks for the skill “${skill}”, and does not say how` : `says how for “${skill}”, and does not ask for the skill`)
+  const asked: readonly string[] = skills
+  return Object.entries(facts).filter(([skill, fact]) => asked.includes(skill) !== (fact !== undefined)).map(([skill, fact]) => fact === undefined ? `asks for the skill “${skill}”, and does not say how` : `says how for “${skill}”, and does not ask for the skill`)
 }
 
 /** The colour called Beach only ever comes from your own bottle tops. */

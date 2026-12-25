@@ -1,7 +1,7 @@
 import type { Goal, Line, Outcome, Save, Target } from '../src'
 import { expect } from 'vitest'
 import { find, findQuest, isThere, isUnderWay, labelFor, measured, nextForQuest, press, questAnswered, questTaken, rooms, scenes, stepOf, talkTo, village, whoIsIn } from '../src'
-import { everywhere, fitted, plenty, saveWith } from './save-with'
+import { everywhere, fitted, plenty, questsOver, saveWith } from './save-with'
 
 /** Somebody who does side quests with nothing but A and the pages, going only where the line at the bottom sends them. */
 
@@ -23,8 +23,8 @@ export function quiet(day: number, changes: Partial<Save> = {}): Save {
 
 /** The day this one comes up, with the others all done long ago, so it is the only one there is. */
 export function readyFor(id: string, changes: Partial<Save> = {}): Save {
-  const others = village.quests.list.filter(quest => quest.id !== id).map(({ id: other, steps, answers }) => [other, { step: steps.length, day: 1, answer: answers![0] }])
-  return quiet(findQuest(village, id)!.from, { ...changes, quests: { ...Object.fromEntries(others), ...changes.quests } })
+  const { [id]: _this, ...others } = questsOver
+  return quiet(findQuest(village, id)!.from, { ...changes, quests: { ...others, ...changes.quests } })
 }
 
 /** Whatever is where the footprints lead. It has to be there. */

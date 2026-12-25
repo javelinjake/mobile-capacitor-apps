@@ -35,7 +35,7 @@ function livedIn(): Save {
     deliveries: [{ id: 'parcel-1', day: 14, spools: { PLA: 2, ASA: 1 }, finishes: { silk: 1 } }],
     finishes: { silk: 6, wood: 0, glow: 0, beach: 3 },
     stamps: 4,
-    quests: { 'wobbly-table': { step: 2, day: 5, answer: 'level' } },
+    quests: { 'wobbly-table': { step: 4, day: 5, answer: 'level' } },
     presents: { Bex: 12 },
     rewards: ['shelf'],
     designs: ['toast-rack'],

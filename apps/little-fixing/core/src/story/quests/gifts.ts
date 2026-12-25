@@ -1,5 +1,5 @@
-import type { FinishId, Who } from '../../rules/types'
 import type { Reward } from '../../rules/quests'
+import type { FinishId, Who } from '../../rules/types'
 import type { Line } from '../types'
 import { tell } from '../say'
 
@@ -33,7 +33,7 @@ export function giftName(gift: Reward): string {
   return `${inWords[gift.stamps] ?? gift.stamps} ${gift.stamps === 1 ? 'stamp' : 'stamps'} for your post office card`
 }
 
-const aboutIt = (gift: Reward): string => {
+function aboutIt(gift: Reward): string {
   if ('finish' in gift)
     return FINISHES[gift.finish].about
   if ('design' in gift)

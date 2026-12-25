@@ -46,8 +46,8 @@
         {
           "id": "swap-shelf-lane",
           "room": "street",
-          "at": [5, 6, 1, 1],
-          "tap": [4, 5, 2, 1],
+          "at": [8, 6, 1, 1],
+          "tap": [8, 5, 1, 1],
           "part": "shelf-brackets",
           "from": 3,
           "answer": "gate"

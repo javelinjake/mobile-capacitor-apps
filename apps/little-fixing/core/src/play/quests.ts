@@ -62,6 +62,8 @@ function aboutThing(village: Village, save: Save, { id, use }: Thing): { quest: 
   return { quest, isNow: now !== null && 'at' in now && now.at === id, looked: hasLooked || (now && index === stepsDone(save, quest.id)) ? wordsAt(quest, index) : undefined }
 }
 
+const hasPart = (save: Save, { use }: Thing) => use.kind === 'part' && save.fitted[use.part] !== undefined
+
 /** What A does to one of their things, or null for something that is not theirs, or is waiting for a part like any other. */
 export function questThingLabel(village: Village, save: Save, thing: Thing): string | null {
   const about = aboutThing(village, save, thing)
@@ -71,8 +73,6 @@ export function questThingLabel(village: Village, save: Save, thing: Thing): str
     return about.looked.label
   return thing.use.kind === 'part' ? `Look at ${partWords[thing.use.part]!.thing}` : 'Have a look'
 }
-
-const hasPart = (save: Save, { use }: Thing) => use.kind === 'part' && save.fitted[use.part] !== undefined
 
 /** A was pressed on one of their things. */
 export function pressQuestThing(village: Village, save: Save, thing: Thing, people: readonly Neighbour[]): Outcome | null {

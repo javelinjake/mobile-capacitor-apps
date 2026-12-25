@@ -1,6 +1,6 @@
 import type { Quest, Save, Village } from '../src'
 import { describe, expect, it } from 'vitest'
-import { answerQuest, answerTo, asksToday, find, findQuest, finishMaking, finishStep, fit, giftFor, isFreeToAsk, isOver, leaveQuest, monthOf, PRINTS_A_SPOOL, questsOffered, decodeSave, sleep, stepOf, stepsDone, takeQuest, underWay, village } from '../src'
+import { answerQuest, answerTo, asksToday, decodeSave, find, findQuest, finishMaking, finishStep, fit, giftFor, isFreeToAsk, isOver, leaveQuest, monthOf, PRINTS_A_SPOOL, questsOffered, sleep, stepOf, stepsDone, takeQuest, underWay, village } from '../src'
 import { quiet, readyFor } from './quest-player'
 import { everywhere, fitted, plenty, saveWith } from './save-with'
 
@@ -18,7 +18,7 @@ describe('who has a side quest to ask about', () => {
   it('is never more than two people, however many are due, and none once two are on the go', () => {
     // 1. Set up: a late day with nearly all of them due, and the same day with one and with two begun
     const none = quiet(50)
-    const one = { ...none, quests: { 'hello': { step: 1, day: 40 } } }
+    const one = { ...none, quests: { hello: { step: 1, day: 40 } } }
     const two = { ...one, quests: { ...one.quests, 'owl-box': { step: 1, day: 41 } } }
 
     // 2. Do one thing: see who would like a word on each

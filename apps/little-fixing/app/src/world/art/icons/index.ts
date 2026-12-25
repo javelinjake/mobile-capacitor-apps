@@ -3,12 +3,13 @@ import { HARBOUR_AND_ALLOTMENTS } from './harbour-and-allotments'
 import { HOME_AND_STREET } from './home-and-street'
 import { INK } from './ink'
 import { PIER_AND_STATION } from './pier-and-station'
+import { QUESTS } from './quests'
 import { SPOOLS } from './spools'
 import { THINGS } from './things'
 import { WORKS_TO_LIGHTHOUSE } from './works-to-lighthouse'
 
 /**
- * A small picture of everything you can make, buy or be handed. Ids are the ones in `village.json`, and these:
+ * A small picture of everything you can make, buy or be handed. Ids are the ones in `core/src/rules`, and these:
  * `parcel`, `coin`, `ticket`, `drawing-quarter`, `lens-gear-piece`, and `spool-PLA` with one for each other plastic.
  */
 export const ICONS: Record<string, readonly string[]> = {
@@ -16,6 +17,7 @@ export const ICONS: Record<string, readonly string[]> = {
   ...HARBOUR_AND_ALLOTMENTS,
   ...PIER_AND_STATION,
   ...WORKS_TO_LIGHTHOUSE,
+  ...QUESTS,
   ...THINGS,
   ...SPOOLS,
 }

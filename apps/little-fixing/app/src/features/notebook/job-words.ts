@@ -1,9 +1,9 @@
-import type { Save, Village, Who } from '@ld/little-fixing-core'
+import type { Quest, Save, Village, Who } from '@ld/little-fixing-core'
 import type { Shown } from '@/game/shown'
-import { canFind, find, hasCracked, inASentence, isUnsigned, jobState, nextFor, noteWaiting, rooms, sceneAhead, wantsAnother, whoElse } from '@ld/little-fixing-core'
+import { canFind, find, hasCracked, inASentence, isUnsigned, jobState, nextFor, nextForQuest, noteWaiting, questWords, repairsIn, rooms, sceneAhead, stepOf, underWay, wantsAnother, whoElse } from '@ld/little-fixing-core'
 import { lowerFirst } from './places'
 
-/** One job as the notebook has it. */
+/** One job, or one side quest, as the notebook has it. */
 export interface Job {
   id: string
   /** Nobody when they did not sign it. */
@@ -22,14 +22,35 @@ export interface Job {
   isFollowed: boolean
 }
 
-/** Every job there is, the first to ask first. */
-export function jobsIn(village: Village, { save, goal, following }: Pick<Shown, 'save' | 'goal' | 'following'>): Job[] {
-  const jobs = save.asked.map(id => jobWords(village, save, id))
-  if (following && save.asked.includes(following))
-    return jobs.map(job => job.id === following ? { ...job, isShown: true, isFollowed: true } : job)
+/** Every job there is, the first to ask first, and the side quests you have said yes to in a list of their own. */
+export function jobsIn(village: Village, { save, goal, following }: Pick<Shown, 'save' | 'goal' | 'following'>): { jobs: Job[], quests: Job[] } {
+  const jobs = repairsIn(village, save).map(id => jobWords(village, save, id))
+  const quests = underWay(village, save).map(quest => questRow(village, save, quest))
+  const all = [...jobs, ...quests]
   // "You’re out of plastic" can be the next step of three jobs at once, and then it is about none of them in particular.
-  const onIt = jobs.filter(({ next }) => next === goal)
-  return onIt.length === 1 ? jobs.map(job => ({ ...job, isShown: job === onIt[0] })) : jobs
+  const onIt = all.filter(({ next }) => next === goal)
+  const followed = all.find(({ id }) => id === following)
+  const shown = followed ?? (onIt.length === 1 ? onIt[0] : undefined)
+  const marked = (job: Job) => job === shown ? { ...job, isShown: true, isFollowed: job === followed } : job
+  return { jobs: jobs.map(marked), quests: quests.map(marked) }
+}
+
+function questRow(village: Village, save: Save, quest: Quest): Job {
+  const { name, about } = questWords[quest.id]!
+  const { words, to } = nextForQuest(village, save, quest)
+  const step = stepOf(save, quest)!
+  return {
+    id: quest.id,
+    who: quest.who,
+    title: name,
+    // What it is up against is what tells you which plastic.
+    clue: step.kind === 'make' ? clueFor(village, save, step.part) : about,
+    next: words,
+    isToStart: step.kind !== 'make' || jobState(save, step.part) === 'asked',
+    canShow: to !== null,
+    isShown: false,
+    isFollowed: false,
+  }
 }
 
 function jobWords(village: Village, save: Save, id: string): Job {

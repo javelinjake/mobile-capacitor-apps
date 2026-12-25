@@ -1,5 +1,5 @@
 import type { Moment, Place } from './types'
-import { hasGotRound } from '@ld/little-fixing-core'
+import { answerTo, hasGotRound } from '@ld/little-fixing-core'
 import { CAFE_LAMP, CAFE_PICTURE, paintBackCounter, paintCafe, paintCafeLamp, paintCafeLit, paintCornerTable, paintCupHeap, paintCupsUp, paintJet, paintLowCakeCase, paintSaucer, paintSteamer, paintSun, paintSunitasCounter, paintTeaTable, paintUmbrellas } from '../art/insides/cafe'
 import { paintChair } from '../art/kit/furniture'
 import { paintHousePlant } from '../art/kit/small-things'
@@ -59,7 +59,29 @@ export const cafe: Place = {
     { name: 'steam-too', x: 97, feet: 64.2, breaksWith: 'steam-tap-knob', looks: puff => paintJet(Number(puff)), now: moment => hasKnob(moment.save) ? null : escaping({ ...moment, now: moment.now + 1.1 }, 2.2), at: () => ({ x: 0, y: -56 }) },
     { name: 'tea-table', x: 16, feet: 97, alpha: seeThrough(1, 3, [4]), looks: { crumbs: () => paintTeaTable(false), tidy: () => paintTeaTable(true) }, now: ({ save }) => hasMrsLall(save) ? 'tidy' : 'crumbs' },
     still('tea-chair', 33, 79, () => paintChair({ facing: 'down', seat: 'coral' })),
-    { name: 'corner-table', x: 162, feet: 128, alpha: seeThrough(10, 12, [6]), looks: { left: () => paintCornerTable({ hasInes: false, down: 'left' }), right: () => paintCornerTable({ hasInes: false, down: 'right' }), steady: () => paintCornerTable({ hasInes: true }) }, now: moment => hasInes(moment.save) ? 'steady' : isByCorner(moment) && takeTurns(moment, 2, 0.35) ? 'right' : 'left' },
+    {
+      name: 'corner-table',
+      x: 162,
+      feet: 128,
+      part: 'table-foot',
+      alpha: seeThrough(10, 12, [6]),
+      looks: {
+        'left': () => paintCornerTable({ hasInes: false, down: 'left' }),
+        'right': () => paintCornerTable({ hasInes: false, down: 'right' }),
+        'steady': () => paintCornerTable({ hasInes: true }),
+        'level': () => paintCornerTable({ hasInes: false, feet: 'level' }),
+        'tall': () => paintCornerTable({ hasInes: false, feet: 'tall' }),
+        'level-hers': () => paintCornerTable({ hasInes: true, feet: 'level' }),
+        'tall-hers': () => paintCornerTable({ hasInes: true, feet: 'tall' }),
+      },
+      now: (moment) => {
+        // Sunita's side quest gives it feet of its own, for good.
+        const feet = moment.save.fitted['table-foot'] && answerTo(moment.save, 'wobbly-table')
+        if (feet)
+          return hasInes(moment.save) ? `${feet}-hers` : feet
+        return hasInes(moment.save) ? 'steady' : isByCorner(moment) && takeTurns(moment, 2, 0.35) ? 'right' : 'left'
+      },
+    },
     still('corner-chair', 177, 111, () => paintChair({ facing: 'down', tone: 'chestnut', seat: 'teal' })),
     still('saucer', 50, 143, paintSaucer, { layer: 'floor' }),
     catSprite(30, 143),
