@@ -48,6 +48,12 @@ export interface AppBackendOptions {
    */
   guestLink?: GuestLinkPolicy
   /**
+   * How long a sign-in lasts with nobody using it, in days. Default: 30. It starts again on a day the app is used. A
+   * guest whose sign-in runs out can never get back to what was theirs, so an app for guests that lets people stay away
+   * for longer than a month asks for longer.
+   */
+  sessionDays?: number
+  /**
    * The app's leave rules, run before a user's owned data is deleted (account deletion, or a guest's data discarded
    * on sign-in). Use it when other people's data depends on that user: a group that needs a new admin, a count.
    */
@@ -96,6 +102,7 @@ export function createAppBackend(options: AppBackendOptions) {
     methods: options.auth,
     trustedOrigins: origins,
     guestLink: options.guestLink,
+    sessionDays: options.sessionDays,
   }, () => ready)
 
   const notifications = options.notifications ? resolveNotificationSettings(options.notifications) : undefined

@@ -1,0 +1,25 @@
+/**
+ * Mother Dough's rules. Pure TypeScript: no React, Capacitor or Payload, and no Math.random or Date.now(). The app and
+ * the api both use it, so the numbers always match.
+ */
+export { type Bake, BAKE_IDS, bakeById, type BakeCounts, type BakeId, BAKES, bakesMade, canBake, NO_BAKES } from './bakes/bakes'
+export { beenGoingSince, factsAbout, type FamilyFacts, generationWords, labelOf, livingUntil, type Relative, sayFacts, SOMEONE, startedBy } from './family/family'
+export { belongingTo, type Founder, founderById, type FounderId, FOUNDERS, isFounderId } from './family/founders'
+export { type FamilyIndex, indexFamily, piecesOf, treeAround, type TreeRow, type TreeView } from './family/tree'
+export { FIRST_LOOK, type Look, LOOK_IDS, lookById, type LookId, LOOKS, looksOwned, SOLD_LOOKS } from './jars/jars'
+export { kitchenFeels, warmthOn } from './kitchen'
+export { DAY, FAMILY, FEED, GIVING, HOUR, LEVELS, LONGEST_IN_THE_FRIDGE, MINUTE, NAME, QUIET_HOURS, REPORTS_TO_HIDE, SLOW_PACE, TIMES } from './numbers'
+export { decodeSave } from './save/decode'
+export { type JarRecord, readRecord } from './save/record'
+export { bakeWithHim, bringHome, buyJars, dressHim, emptyJar, feedHim, giveHalfAway, hideName, moveHim, nameHim, newSave, recordOf, type Roots, type Save, SAVE_VERSION, setFridge, type Settings, slowHim } from './save/save'
+export type { FamilyResponse, Gift, KeptStarter, MineResponse, Piece, Refusal, SplitResponse } from './server/messages'
+export { feed, isExtraWater, newJar, putInFridge, setSlow, takeHalf, takeOutOfFridge } from './starter/changes'
+export { isStillTrue, type Reminder, type ReminderKind, REMINDERS, remindersFor } from './starter/reminders'
+export { daysNeglected, feedProblem, feedsToForgive, hoursToDouble, kitchenOf, paceOf, progressNow, stateAt, stateNow, timesOf } from './starter/state'
+export type { Feed, Jar, Mood, Starter, State } from './starter/types'
+export { howFar, isTownId, SOMEWHERE, type Town, townById, townName, TOWNS } from './towns/towns'
+export { describe, howLongHeIsFine } from './words/describe'
+export { feedingGuess, FLOUR_WORDS, WATER_WORDS, waterHint } from './words/feeding'
+export { lineFor, type LineMood, LINES, quirkOf } from './words/lines'
+export { lettersIn, nameProblem, sayNameProblem, tidyName } from './words/names'
+export { aboutHowLong, type LocalTime, numberWord, sayWhen } from './words/times'

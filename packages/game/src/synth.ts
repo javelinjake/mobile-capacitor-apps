@@ -37,6 +37,30 @@ export function addTone(samples: Float32Array, { at, seconds, frequency, gain, d
   }
 }
 
+export interface SynthNoise {
+  /** Seconds from the start of the sound. */
+  at: number
+  seconds: number
+  gain: number
+  /** From 0, a hiss, to nearly 1, a thud. */
+  muffle: number
+  seed: number
+}
+
+/** Adds a burst of noise that swells quickly and dies away: paper, a door, a cough. Samples past the end are dropped. */
+export function addNoise(samples: Float32Array, { at, seconds, gain, muffle, seed }: SynthNoise) {
+  const noise = synthNoise(seed)
+  const from = Math.floor(at * SYNTH_SAMPLE_RATE)
+  const count = Math.floor(seconds * SYNTH_SAMPLE_RATE)
+  let muffled = 0
+  for (let i = 0; i < count && from + i < samples.length; i++) {
+    muffled = muffled * muffle + noise() * (1 - muffle)
+    const progress = i / count
+    const swell = Math.min(1, progress * 12) * (1 - progress) ** 2
+    samples[from + i]! += muffled * gain * swell
+  }
+}
+
 /** Keeps every sample within what a speaker can play. Call it last. */
 export function clipSamples(samples: Float32Array): Float32Array {
   for (let i = 0; i < samples.length; i++)
