@@ -134,7 +134,7 @@ Each wrapper decides once what the web should do, and returns a union the screen
 | Function | iOS and Android | Web |
 | --- | --- | --- |
 | `impact`, `notification` ([haptics.ts](../packages/native/src/haptics.ts)) | Capacitor Haptics | `navigator.vibrate` where it exists; silently nothing elsewhere |
-| `shareImage` ([share-image.ts](../packages/native/src/share-image.ts)) | Writes to the cache directory, shares the file uri | Web Share with files if `canShare` allows, otherwise downloads the image |
+| `shareImage` ([share-image.ts](../packages/native/src/share-image.ts)) | Writes to the cache directory, shares the file uri. `shareFiles` does the same for several files, or a video | Web Share with files if `canShare` allows, otherwise downloads the image |
 | `takePhoto` ([camera.ts](../packages/native/src/camera.ts)) | Camera | Camera through the PWA element when registered, otherwise the photo picker |
 | `createCredentialStorage` ([credential-storage.ts](../packages/native/src/credential-storage.ts)) | Keychain / Keystore | Throws by design: the web uses an HTTP-only cookie |
 | `enablePush` ([push.ts](../packages/native/src/push.ts)) | Firebase Messaging (APNs on iOS) | `{ permission: 'unsupported' }` |

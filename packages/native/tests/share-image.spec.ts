@@ -30,7 +30,7 @@ vi.mock('@capacitor/share', () => ({
   },
 }))
 
-const { shareImage } = await import('../src/share-image')
+const { shareFiles, shareImage } = await import('../src/share-image')
 
 const blob = new Blob([new Uint8Array([137, 80, 78, 71])], { type: 'image/png' })
 const options = { blob, filename: 'score.png', title: 'My score', text: '7/10 today' }
@@ -118,5 +118,32 @@ describe('shareImage on native', () => {
     device.native = true
     device.shareError = new Error('Share canceled')
     expect(await shareImage(options)).toBe('cancelled')
+  })
+})
+
+describe('shareFiles', () => {
+  const clip = { blob: new Blob([new Uint8Array([1])], { type: 'video/mp4' }), filename: 'clip.mp4' }
+  const files = [clip, { blob, filename: 'after.png' }]
+
+  it('shares several at once, each as what it is', async () => {
+    const web = browser({ canShareFiles: true, share: async () => undefined })
+    expect(await shareFiles(files, { text: 'Four scoops.' })).toBe('shared')
+    expect(web.shared).toHaveLength(1)
+    expect(web.shared[0]!.files!.map(({ name, type }) => [name, type])).toEqual([['clip.mp4', 'video/mp4'], ['after.png', 'image/png']])
+    expect(web.shared[0]!.text).toBe('Four scoops.')
+  })
+
+  it('downloads every one of them when files cannot be shared', async () => {
+    const web = browser({})
+    expect(await shareFiles(files)).toBe('downloaded')
+    expect(web.clicked).toEqual(['clip.mp4', 'after.png'])
+  })
+
+  it('writes them all to the cache on native, then opens the sheet once', async () => {
+    device.native = true
+    expect(await shareFiles(files)).toBe('shared')
+    expect(device.written).toHaveLength(2)
+    expect(device.shared).toHaveLength(1)
+    expect(device.shared[0]).toMatchObject({ files: ['file:///cache/clip.mp4', 'file:///cache/after.png'] })
   })
 })

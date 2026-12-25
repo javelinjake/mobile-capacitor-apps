@@ -1,0 +1,57 @@
+/*
+ * In the utilities layer so they beat daisyUI's own button rules, which are in a layer inside it. `:where` keeps them
+ * weaker than a Tailwind class on the button itself.
+ */
+@layer utilities {
+  :where(.btn) {
+    min-height: 3.5rem;
+    border-color: transparent;
+    border-radius: 0.5rem;
+    box-shadow: none;
+    font-family: var(--font-big);
+    /* Two of them side by side still say it all in one line on the narrowest phone. */
+    padding-inline: 0.5rem;
+    font-size: min(1.25rem, 5vw);
+    font-weight: 700;
+    line-height: 1.1;
+  }
+  :where(.btn-primary) {
+    min-height: 3.875rem;
+    font-size: min(1.5rem, 7vw);
+  }
+  /* Words with a line under them. */
+  :where(.btn-link) {
+    min-height: 2.75rem;
+    padding-inline: 0.75rem;
+    font-family: var(--font-sans);
+    font-size: 1rem;
+    font-weight: 700;
+    color: inherit;
+    text-decoration-line: underline;
+    text-decoration-thickness: 2px;
+    text-underline-offset: 4px;
+  }
+  /* The quieter white buttons under the main one. */
+  :where(.btn-quiet) {
+    min-height: 3.125rem;
+    background-color: #FFFFFF;
+    font-family: var(--font-sans);
+    font-size: min(1.125rem, 5vw);
+    font-weight: 600;
+    color: var(--color-tar);
+  }
+  :where(.btn-ghost) {
+    min-height: 3rem;
+    color: inherit;
+  }
+  /* Still the button it was, only faded: what it says while it waits has to be readable. */
+  :where(.btn-primary:disabled) {
+    background-color: var(--color-line);
+    color: var(--color-tar);
+  }
+  :where(.btn-quiet:disabled),
+  :where(.btn-link:disabled) {
+    color: inherit;
+    opacity: 0.6;
+  }
+}

@@ -182,6 +182,25 @@
         "initialJsKb": 400
       },
       "deployable": true
+    },
+    {
+      "slug": "two-point-two",
+      "packageName": "@ld/app-two-point-two",
+      "path": "apps/two-point-two/app",
+      "core": {
+        "packageName": "@ld/two-point-two-core",
+        "path": "apps/two-point-two/core"
+      },
+      "web": "pwa",
+      "lighthousePaths": [
+        "/",
+        "/times",
+        "/settings"
+      ],
+      "budget": {
+        "initialJsKb": 190
+      },
+      "deployable": false
     }
   ]
 }
