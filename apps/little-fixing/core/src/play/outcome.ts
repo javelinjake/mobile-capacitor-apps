@@ -1,4 +1,4 @@
-import type { BenchId, PlaceId, Save, Seller } from '../rules/types'
+import type { BenchId, Delivery, PlaceId, Save, Seller } from '../rules/types'
 import type { Line } from '../story/types'
 
 /** A page over the village. */
@@ -9,6 +9,10 @@ export type Page
     | { kind: 'counter', seller: Seller }
     | { kind: 'place', place: PlaceId }
     | { kind: 'notebook' }
+    /** A slip for Pat's van. */
+    | { kind: 'ordering' }
+    /** What was in the parcel you have just opened. */
+    | { kind: 'parcel', parcel: Delivery }
     | { kind: 'pegboard' }
     | { kind: 'bedtime' }
     | { kind: 'stall' }

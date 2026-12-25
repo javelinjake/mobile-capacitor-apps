@@ -52,6 +52,7 @@ const tries: Record<string, () => Line[][]> = {
   stallPacked: () => [0, 9999].map(told.stallPacked),
   onThePegboard: () => [0, 1, 59].map(told.onThePegboard),
   spoolBought: () => [told.spoolBought('Nylon', 9)],
+  ordered: () => ['tomorrow', 'on Wednesday'].map(told.ordered),
   cannotAfford: () => [told.cannotAfford(name)],
   isAsking: () => [told.isAsking(who)],
 }

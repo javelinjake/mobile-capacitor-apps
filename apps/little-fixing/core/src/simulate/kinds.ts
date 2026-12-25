@@ -1,7 +1,7 @@
 import type { GearId, PlasticId, Village } from '../rules/types'
 import { find } from '../rules/items'
 
-/** The five kinds of player in the spec's table, and one who came along since. */
+/** The five kinds of player in the spec's table, and the ones who came along since. */
 
 export interface Kind {
   name: string
@@ -14,9 +14,11 @@ export interface Kind {
   picks: 'right' | 'wrong'
   /** Looks into everything broken they can get to, and never waits to be asked. */
   finds: boolean
+  /** Orders filament by van the day before, once Pat has told them how. */
+  ordersAhead: boolean
 }
 
-const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, picks: 'right', finds: false }
+const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, picks: 'right', finds: false, ordersAhead: false }
 
 export const KINDS: Kind[] = [
   everything,
@@ -28,6 +30,9 @@ export const KINDS: Kind[] = [
 
 /** Takes on everything they can find, the minute they can get to it. Nobody gets to the end sooner. */
 export const LOOKS_INTO_EVERYTHING: Kind = { ...everything, name: 'Looks into everything', finds: true }
+
+/** Never goes out for a spool that could be on the step in the morning. */
+export const ORDERS_THE_NIGHT_BEFORE: Kind = { ...everything, name: 'Orders filament the night before', ordersAhead: true }
 
 /** Does everything, and never once picks the right plastic. For testing that being wrong blocks nobody. */
 export const ALWAYS_WRONG: Kind = { ...everything, name: 'Always picks the wrong plastic', picks: 'wrong' }

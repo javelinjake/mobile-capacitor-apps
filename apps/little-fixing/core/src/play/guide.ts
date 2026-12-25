@@ -8,12 +8,14 @@ import { ROOM_OF, whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
 import { gearCosts, whyNotGear } from '../rules/buying'
 import { BEDTIME, QUIET_FROM } from '../rules/calendar'
+import { onTheStep } from '../rules/deliveries'
 import { ownPrinters, packsItself } from '../rules/helpers'
 import { find } from '../rules/items'
 import { asksToday, bigEnough, isForJob, pickUp, wantsAnother } from '../rules/jobs'
 import { partWords } from '../story/parts'
 import { isOrAre } from '../story/told'
 import { lit, seen, today } from '../story/when'
+import { PARCEL_WAITING } from './ordering'
 import { isLastTramWaiting, noteWaiting, sceneAhead, starOf } from './scenes'
 import { counterOf, isPatIn, nextPlace, ordersToPrint, snag } from './snags'
 
@@ -144,6 +146,8 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
     return { words: `Pat sells backpacks, ${pounds(gearCosts(village, save, 'backpack'))}`, to: counterOf('Pat') }
   if (sold.length > 0)
     return { words: packsItself(village, save) ? 'Pick up the parcels' : 'Box up what you’ve sold', to: { room: WORK_ROOM[save.place], thing: 'shelf' } }
+  if (!isLate && onTheStep(save).length > 0)
+    return PARCEL_WAITING
   // Some to put on before bed is worth doing while you are beside the printers, and never worth going back to them for: one
   // or another of them comes free all evening. After ten it is only bed, though with its soft feet on a printer would let you.
   const orders = save.minute < QUIET_FROM && ordersToPrint(village, save, slot => ({ room: WORK_ROOM[save.place], thing: `printer-${slot}` }))

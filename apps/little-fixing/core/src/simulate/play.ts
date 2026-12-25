@@ -8,6 +8,7 @@ import { isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
 import { newSave } from '../rules/save'
 import { STALL_OPENS } from '../rules/stall'
+import { orderAhead, VAN_TAKES } from './by-van'
 import { errands, TAKES, whoAsks } from './errands'
 import { partsFor } from './kinds'
 import { countStarted, isWorthGoing, workHere } from './printing'
@@ -121,6 +122,11 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
     const worked = at === save.place ? workHere(village, save, kind) : save
     if (worked !== save) {
       doIt(worked, TAKES.collect + countStarted(save, worked) * TAKES.start)
+      continue
+    }
+    const ordered = orderAhead(village, save, kind)
+    if (ordered !== save) {
+      doIt(ordered, VAN_TAKES.order)
       continue
     }
     const nearest = nearestOf(errands(village, save, kind, asks(save)), away)

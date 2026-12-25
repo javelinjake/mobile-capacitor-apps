@@ -42,11 +42,11 @@ function checkSizes({ name, sizes, big, pieces }: Part): string[] {
 }
 
 /** Everything the village itself puts on the screen. */
-function writtenInTheVillage({ parts, everyday, areas, places, plastics, gear }: Village): Said[] {
+function writtenInTheVillage({ parts, everyday, areas, places, plastics, finishes, gear }: Village): Said[] {
   return [
-    ...[...parts, ...everyday, ...areas, ...places, ...gear].map(({ id, name }) => ({ from: id, words: name })),
+    ...[...parts, ...everyday, ...areas, ...places, ...finishes, ...gear].map(({ id, name }) => ({ from: id, words: name })),
     ...[...plastics, ...gear].map(({ id, goodFor }) => ({ from: id, words: goodFor })),
-    ...plastics.map(({ id, inShort }) => ({ from: id, words: inShort })),
+    ...[...plastics, ...finishes].map(({ id, inShort }) => ({ from: id, words: inShort })),
     ...parts.map(({ id, clue }) => ({ from: id, words: clue })),
   ]
 }
