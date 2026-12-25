@@ -11,7 +11,7 @@ type Image = Phaser.GameObjects.Image
 
 interface Figure { body: Image, shadow: Image, want: Image }
 
-/** You, and whoever is in the room. A person is painted the first time they are seen, and kept: there are only twenty. */
+/** You, and whoever is in the room. A person is painted the first time they are seen, and kept: there are never many. */
 export function createCrowd(scene: Phaser.Scene) {
   const figures = new Map<Who | 'you', Figure>()
   /** Steady lights, or a phone that asks for less motion. `draw` hears it every frame, and then nobody blinks: you neither. */

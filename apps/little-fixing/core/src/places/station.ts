@@ -105,7 +105,7 @@ export const station: Room = {
     // The yard of the old works.
     look('buddleia', tiles(34, 5), tiles(34, 3, 1, 2), 'Look at the buddleia', ['Buddleia. Nobody planted it. It moved in when everybody else went home.']),
     // Under a sheet, until there is a railway for it to go on.
-    { id: 'railcar', at: tiles(34, 10, 6), tap: tiles(34, 8, 6, 2), use: { kind: 'railcar' } },
+    { id: 'railcar', at: tiles(34, 10, 6), tap: tiles(34, 11, 6, 2), use: { kind: 'railcar' } },
     look('bricks', tiles(35, 5), [], 'Look at the bricks', ['Bricks, stacked by somebody who was coming straight back after lunch.']),
     look('truck', tiles(40, 10, 3), tiles(40, 9, 3), 'Look at the truck', ['A truck, full of daisies. It was waiting for a load of hinges, and something else came.'], { 'works-door-crank': { nextDay: 'The daisies have moved up to the front. The truck has boxes in the back. They’ve come to an arrangement.' } }),
     { id: 'works-door-crank', at: tiles(41, 4), tap: tiles(41, 2, 1, 2), use: { kind: 'part', part: 'works-door-crank' } },

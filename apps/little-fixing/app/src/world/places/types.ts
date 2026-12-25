@@ -65,6 +65,8 @@ export interface Place {
   paintLit?: () => HTMLCanvasElement
   /** Its own light instead of the time of day's: a works with its lamps out. */
   light?: (save: Save, outside: Light) => Light
+  /** When all of it is shaking, by a pixel. Never with things calm. */
+  shakes?: (save: Save) => boolean
 }
 
 /** Takes turns between looks, `seconds` each. Still when things should be calm. */

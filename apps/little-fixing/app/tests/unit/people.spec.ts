@@ -1,5 +1,6 @@
 import type { Who } from '@ld/little-fixing-core'
 import type { Figure, View } from '@/world/art/people/draw'
+import { villages } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { paintPerson, paintPlayer, paintVisitor, PEOPLE, PERSON, PLAYER_PORTRAIT, portrait, PORTRAIT, portraitUrl, VISITORS } from '@/world/art/people'
 import { bodyRows, legsFor, shutEyes } from '@/world/art/people/draw'
@@ -34,9 +35,9 @@ function pixelsOf(canvas: HTMLCanvasElement): [number, number][] {
 }
 
 describe('the drawings of people', () => {
-  it('has all twenty', () => {
+  it('has all twenty, and everybody down the line', () => {
     // 1. Set up: the cast, as the rules name them
-    const cast: Who[] = ['Bex', 'Len', 'Pat', 'Wren', 'Marta', 'Dev', 'Mrs Lall', 'Sunita', 'Noor', 'Mags', 'Dov', 'Kit', 'Fitz', 'Joyce', 'Arthur', 'Tomasz', 'Ines', 'Olwen', 'Mr Cole', 'Ida']
+    const cast: Who[] = ['Bex', 'Len', 'Pat', 'Wren', 'Marta', 'Dev', 'Mrs Lall', 'Sunita', 'Noor', 'Mags', 'Dov', 'Kit', 'Fitz', 'Joyce', 'Arthur', 'Tomasz', 'Ines', 'Olwen', 'Mr Cole', 'Ida', ...villages.flatMap(({ people }) => people)]
 
     // 2. Do one thing: list who is drawn
     const drawn = Object.keys(PEOPLE)
@@ -85,7 +86,7 @@ describe('the drawings of people', () => {
   })
 
   it('tells people apart by their colours alone, when they are walking away', () => {
-    // 1. Set up: what is seen of each of the twenty from behind
+    // 1. Set up: what is seen of each of them from behind
     const backs = Object.values(PEOPLE).map(({ colours }) => [colours.T ?? colours.H ?? colours.B, colours.Y].join())
 
     // 2. Do one thing: throw away any that are the same as another
@@ -139,15 +140,15 @@ describe('painting people', () => {
     }
   })
 
-  it('draws a child shorter than everybody else', () => {
+  it.each(['Wren', 'Bea'] as const)('draws a child shorter than everybody else: %s', (child) => {
     // 1. Set up: the top of a head
     const top = (who: Who) => Math.min(...pixelsOf(paintPerson(who).down.stand).map(([, y]) => y))
 
-    // 2. Do one thing: measure Wren, and whoever is next shortest
-    const others = (Object.keys(PEOPLE) as Who[]).filter(who => who !== 'Wren').map(top)
+    // 2. Do one thing: measure her, and the shortest of the grown-ups
+    const others = (Object.keys(PEOPLE) as Who[]).filter(who => who !== 'Wren' && who !== 'Bea').map(top)
 
     // 3. Check: she is at least two pixels nearer the ground
-    expect(top('Wren')).toBeGreaterThanOrEqual(Math.max(...others) + 2)
+    expect(top(child)).toBeGreaterThanOrEqual(Math.max(...others) + 2)
   })
 
   it('paints each of them once, and keeps it', () => {

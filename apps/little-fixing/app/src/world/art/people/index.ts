@@ -5,17 +5,18 @@ import { dov, kit, mags, noor } from './cast/harbour'
 import { arthur, fitz, ida, ines, joyce, tomasz } from './cast/hill'
 import { mrCole, olwen } from './cast/pier'
 import { dev, len, marta, mrsLall, pat, sunita, wren } from './cast/street'
+import { villagers } from './cast/villages'
 import { visitors } from './cast/visitors'
 import { kept, paintFigure, paintPortrait } from './draw'
 import { ASLEEP, bex, LAP, player, PLAYER_COLOURS, SITTING } from './player'
 
-/** Everybody in the village. Nothing here is painted until somebody asks for it, and then only once. */
+/** Everybody in the village, and down the line from it. Nothing here is painted until somebody asks for it, and then only once. */
 
 export { PERSON, PORTRAIT } from './draw'
 export type { Look, Person, Step } from './draw'
 export { PLAYER_COLOURS, PLAYER_PORTRAIT } from './player'
 
-/** The twenty, as rows of letters. */
+/** The twenty and the ones down the line, as rows of letters. */
 export const PEOPLE: Record<Who, Figure> = {
   'Bex': bex,
   'Len': len,
@@ -37,6 +38,7 @@ export const PEOPLE: Record<Who, Figure> = {
   'Olwen': olwen,
   'Mr Cole': mrCole,
   'Ida': ida,
+  ...villagers,
 }
 
 export const VISITORS = visitors

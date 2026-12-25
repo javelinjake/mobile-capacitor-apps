@@ -1,6 +1,6 @@
 import type { RoomId, Save } from '@ld/little-fixing-core'
 import type { Moment, Place, Sprite } from '@/world/places/types'
-import { rooms, village } from '@ld/little-fixing-core'
+import { everyPart, rooms, village, villages } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
 import { places } from '@/world/places'
@@ -13,7 +13,9 @@ const done: Save = {
   day: 60,
   hasTicket: true,
   place: 'works-3',
-  fitted: Object.fromEntries(village.parts.map(({ id, plastic, pieces = 1 }) => [id, { day: 1, plastic, pieces }])),
+  fitted: Object.fromEntries(everyPart(village).map(({ id, plastic, pieces = 1 }) => [id, { day: 1, plastic, pieces }])),
+  // What you get for a village is standing in it.
+  rewards: villages.map(({ gives }) => gives.reward),
   // The lens only turns once the light has been round.
   seen: ['the-light'],
 }

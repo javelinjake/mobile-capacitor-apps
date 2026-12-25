@@ -61,7 +61,7 @@ export const muchRattling: VillageSound<'Hilda' | 'Cyril' | 'Bea', 'much-rattlin
     Hilda: { key: 62, pace: 0.125, lilt: 4.4, size: 1.12 },
     // Quiet, and in no hurry. He has eighty-eight turns to do.
     Cyril: { key: 42, pace: 0.175, lilt: 1.6, size: 0.94 },
-    // Nine, and a little lower than Wren, who is seven.
+    // Nine, and a little lower than Wren: she has been shouting over trains.
     Bea: { key: 65, pace: 0.098, lilt: 3.9, size: 1.28 },
   },
   tune,

@@ -10,7 +10,7 @@ import * as Phaser from 'phaser'
 import { paintDust, paintFootprint } from './art/bits'
 import { icon } from './art/icons'
 import { DARK } from './art/paint'
-import { cameraAt, liftFor, slide } from './camera'
+import { cameraAt, liftFor, shakeAt, slide } from './camera'
 import { createCrowd, feetOn, isBlinking, stepOf, tileUnder } from './crowd'
 import { OVER, setStage } from './stage'
 
@@ -103,7 +103,7 @@ export class VillageScene extends Phaser.Scene {
     const { width, height } = this.scale
     const look = cameraAt({ ...bounds, height: bounds.height + (hasWayOutBelow ? this.options.bottomRoom() : 0) }, { width, height }, { x: you.x, y: you.y - 12 })
     this.lift.to = session.isTalking ? this.liftNow(you.y - look.y, look.y, height) : 0
-    this.cameras.main.setScroll(look.x + Math.round(this.aside), look.y + Math.round(this.lift.now))
+    this.cameras.main.setScroll(look.x + Math.round(this.aside), look.y + Math.round(this.lift.now) + shakeAt(now, !isCalm && !!stage.place.shakes?.(session.save)))
   }
 
   /** Up, clear of the words, for the lower of you and whoever they are about, who stays in the picture. */

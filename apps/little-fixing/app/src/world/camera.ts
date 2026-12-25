@@ -37,3 +37,11 @@ export function slide(from: number, to: number, seconds: number): number {
   const next = to + (from - to) * Math.exp(-seconds / SLIDE)
   return Math.abs(next - to) < 0.5 ? to : next
 }
+
+/** How many times a second the picture jumps when a place shakes: enough to feel, and not enough to spill anything. */
+const SHAKES = 9
+
+/** Down a pixel and back again while something very big goes over, and nothing at all the rest of the time. */
+export function shakeAt(now: number, isShaking: boolean): number {
+  return isShaking ? Math.floor(now * SHAKES) % 2 : 0
+}
