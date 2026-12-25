@@ -64,9 +64,9 @@
 	<key>NSCameraUsageDescription</key>
 	<string>The Queue uses the camera to take photos and scan codes you choose to add.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
-	<string>The Queue accesses your photo library so you can attach existing photos.</string>
+	<string>So your ticket can be saved to your photos.</string>
 	<key>NSPhotoLibraryAddUsageDescription</key>
-	<string>The Queue accesses your photo library so you can attach existing photos.</string>
+	<string>So your ticket can be saved to your photos.</string>
 	<key>UIStatusBarStyle</key>
 	<string>UIStatusBarStyleDefault</string>
 	<key>ITSAppUsesNonExemptEncryption</key>

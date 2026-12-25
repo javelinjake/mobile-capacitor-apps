@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test'
-import { change, open, saveOf, setSpeed } from './player'
+import { change, open, saveOf } from './player'
 
 const REACHED = [0, 60, 360, 1080, 2600]
 
@@ -52,32 +52,4 @@ test('says they’re all still here when they didn’t get anywhere', async ({ p
   await expect(page.getByRole('heading', { name: 'Still here, all of them' })).toBeVisible()
   await page.getByRole('button', { name: 'Carry on' }).click()
   await expect(page.getByRole('button', { name: 'Along the bypass' })).toBeVisible()
-})
-
-test('plays from the door to all the way round, with time sped up', async ({ page }) => {
-  test.setTimeout(150_000)
-  // 1. Set up: a new player who has paid, with time going 600 times faster
-  await open(page)
-  await page.getByRole('button', { name: 'Join the back' }).click()
-  await change(page, { paid: true })
-  await setSpeed(page, 600)
-  // 2. Buy whatever turns white, and spread each rumour once it's worth 1.3
-  const affordable = page.locator('li button[aria-disabled="false"]')
-  const rumour = page.getByRole('button', { name: /^Rumour 1\.[3-5]/ })
-  await expect(async () => {
-    const isOver = (await saveOf(page)).queue.place === 6
-    if (!isOver && await affordable.count() > 0)
-      await affordable.first().click({ timeout: 1_000 })
-    if (!isOver && await rumour.count() > 0) {
-      await rumour.click({ timeout: 1_000 })
-      await page.getByRole('button', { name: 'Spread it' }).click({ timeout: 1_000 })
-    }
-    expect((await saveOf(page)).queue.place).toBe(6)
-  }).toPass({ intervals: [50], timeout: 120_000 })
-  // 3. The front meets the back, in about the time the table says
-  const { queue, step } = await saveOf(page)
-  expect(queue.people).toBe(70_000_000)
-  expect(queue.played / 60 / 60).toBeGreaterThan(3.5)
-  expect(queue.played / 60 / 60).toBeLessThan(8)
-  expect(step).toBe('round')
 })

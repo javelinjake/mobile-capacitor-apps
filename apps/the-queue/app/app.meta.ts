@@ -24,6 +24,8 @@ export const appMeta = {
   minimalNative: true,
   themeColor: '#FFC72C',
   backgroundColor: '#FFC72C',
+  /** What an iPhone says the first time a ticket is saved to Photos from the share sheet. Nothing else here is asked for. */
+  usage: { photos: 'So your ticket can be saved to your photos.' },
   /** No accounts: the queue is saved on the phone. */
   auth: {
     emailPassword: false,

@@ -8,6 +8,7 @@ import base from './playwright.config'
 export default defineConfig({
   ...base,
   testDir: './tests/pictures',
+  testMatch: '**/*.pictures.ts',
   projects: [{ name: 'pictures' }],
   use: { ...base.use, hasTouch: true, trace: 'off' },
 })
