@@ -40,8 +40,8 @@ export function contents(village: Village, delivery: Delivery): string {
 export function whenItComes(village: Village, save: Save): string {
   const day = comesOn(village, save)
   return day === save.day + 1
-    ? 'Order by five and it’s here tomorrow.'
-    : `The van’s gone for today. Order now and it’s here on ${dayName(day)}.`
+    ? 'Order by five, and it’s on your step at seven tomorrow.'
+    : `The van’s gone for today. Order now, and it’s on your step at seven on ${dayName(day)}.`
 }
 
 /** What has come and what is still to, so that nobody orders it twice. */

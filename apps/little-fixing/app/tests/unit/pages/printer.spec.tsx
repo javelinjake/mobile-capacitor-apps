@@ -313,8 +313,24 @@ describe('a plastic that has run out', () => {
     expect(button.textContent).toBe('Order some for Thursday')
   })
 
-  it('says when more is coming, if you have ordered it already', () => {
-    // 1. Set up: three spools of ASA for the morning
+  it('says when more is coming under its own name, and that it is on the step once it is', () => {
+    // 1. Set up: a job to print and no ASA, with three spools coming tomorrow, then on Thursday, then come this morning
+    const job: Partial<Save> = { ...outOfASA, orders: [], fitted: {}, asked: ['gate-handle'], measured: ['gate-handle'] }
+    const words = [3, 4, 2].map((day) => {
+      openPage(PRINTER, { save: { ...job, deliveries: [{ id: 'van-1', day, spools: { ASA: 3 } }] } })
+
+      // 2. Do one thing: read what is under ASA
+      const { textContent } = screen.getByRole('radio', { name: /^ASA/ }).closest('label')!
+      cleanup()
+      return textContent
+    })
+
+    // 3. Check: which morning, and then where it is, and nobody is sent to Pat for it
+    expect(words).toEqual(['Comes tomorrow', 'Comes on Thursday', 'On your step'].map(when => `ASA, none leftSun and weather.${when}`))
+  })
+
+  it('says when more is coming beside a copy to sell, which has only the one plastic', () => {
+    // 1. Set up: three spools of ASA for the morning, and an order for something in it
     openPage(PRINTER, { save: { ...outOfASA, deliveries: [{ id: 'van-1', day: 3, spools: { ASA: 3 } }] } })
 
     // 2. Do one thing: look for the words

@@ -1,10 +1,11 @@
 import type { PlasticId, Save } from '@ld/little-fixing-core'
+import type { ReactNode } from 'react'
 import type { At, Wanted } from './wanted'
 import { find, salePlastic, uses, village } from '@ld/little-fixing-core'
 import { haptics } from '@/lib/feedback'
 import { Icon } from '@/components/Icon'
 import { minutesFor } from './wanted'
-import { andAlso, samePlastic, takes, whereSold, whoWants } from './words'
+import { andAlso, samePlastic, takes, whereMore, whoWants } from './words'
 
 /** What it takes, a way to something else, and who wants it: the top of the printer page, under its name. */
 export function AboutIt({ save, at, wanted, onOther }: { save: Save, at: At, wanted: Wanted, onOther: (() => void) | null }) {
@@ -24,13 +25,15 @@ export function AboutIt({ save, at, wanted, onOther }: { save: Save, at: At, wan
 
 /**
  * The five plastics, all in sight at once: a choice you had to scroll to would look like a choice you do not have. It
- * says what each is good for and never which one is right, unless "Name the plastic" is on.
+ * says what each is good for and never which one is right, unless "Name the plastic" is on. `beside` goes in the sixth
+ * place, next to Nylon, which has the whole row without it.
  */
-export function Plastics({ save, item, chosen, namesPlastic, onChoose }: {
+export function Plastics({ save, item, chosen, namesPlastic, beside, onChoose }: {
   save: Save
   item: string
   chosen: PlasticId | null
   namesPlastic: boolean
+  beside?: ReactNode
   onChoose: (plastic: PlasticId) => void
 }) {
   const part = find(village, item)
@@ -60,15 +63,16 @@ export function Plastics({ save, item, chosen, namesPlastic, onChoose }: {
               {left > 0 ? <span className="sr-only">{left === 1 ? 'print ' : 'prints '}</span> : null}
               left
             </span>
-            {/* Nylon has the width of two, and says it all on one line. */}
+            {/* With the width of two, Nylon says it all on one line. */}
             <span className="flex flex-wrap justify-center gap-x-2 text-sm">
               <span>{isShort ? `${inShort}.` : inShort}</span>
-              {isShort ? <span>{left > 0 ? `Needs ${needed}` : whereSold(village, save, id)}</span> : null}
+              {isShort ? <span>{left > 0 ? `Needs ${needed}` : whereMore(village, save, id)}</span> : null}
             </span>
             {suits ? <span className="text-sm">Suits this job</span> : null}
           </label>
         )
       })}
+      {beside}
     </fieldset>
   )
 }

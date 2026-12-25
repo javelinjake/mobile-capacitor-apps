@@ -112,13 +112,13 @@ function OneThing({ page: at, shown: { save }, style, play, wanted, onOther }: P
           : (
               <>
                 {isJob
-                  ? <Plastics save={save} item={item} chosen={plastic} namesPlastic={namesPlastic} onChoose={setPlastic} />
+                  ? <Plastics save={save} item={item} chosen={plastic} namesPlastic={namesPlastic} beside={<OrderSome save={save} wanted={wanted} isTile onOrder={orderSome} />} onChoose={setPlastic} />
                   : hasALook
                     ? <Finishes save={save} at={at} item={item} chosen={look} onChoose={setLook} />
                     : <SamePlastic save={save} item={item} />}
                 {bench ? <p>{`Slower than the ones at home, but you are standing next to ${nextTo(bench, item)}.`}</p> : null}
                 {busy ? <p>{busy}</p> : null}
-                <OrderSome save={save} wanted={wanted} onOrder={orderSome} />
+                {isJob ? null : <OrderSome save={save} wanted={wanted} onOrder={orderSome} />}
               </>
             )}
       </div>

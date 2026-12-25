@@ -47,6 +47,10 @@
   .lf-choice.lf-plastic:last-child {
     grid-column: 1 / -1;
   }
+  /* A way to order some has the sixth place, as tall as the plastic beside it. */
+  .btn.lf-order-some {
+    height: auto;
+  }
   /* The usual spool and what else there is on the rack, each with the thing as it would come out. Two fill a row between them. */
   .lf-choice.lf-plastic.lf-finish {
     flex-direction: row;

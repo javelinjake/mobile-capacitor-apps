@@ -43,14 +43,14 @@ describe('a slip for the van', () => {
   it('says when it will come before you press anything', () => {
     // 1. Set up: a minute to five
     openSlip({ minute: 16 * 60 + 59 })
-    screen.getByText('Order by five and it’s here tomorrow.')
+    screen.getByText('Order by five, and it’s on your step at seven tomorrow.')
     cleanup()
 
     // 2. Do one thing: the same page a minute later
     openSlip({ minute: 17 * 60 })
 
     // 3. Check: the morning after next is a Thursday, and it says so by name
-    screen.getByText('The van’s gone for today. Order now and it’s here on Thursday.')
+    screen.getByText('The van’s gone for today. Order now, and it’s on your step at seven on Thursday.')
   })
 
   it('adds up the spools, the van and what you save', () => {
