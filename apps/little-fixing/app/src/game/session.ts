@@ -4,7 +4,7 @@ import type { Kept } from './kept'
 import type { AppPage } from './pages'
 import type { Stop } from './ride'
 import type { SessionOptions } from './shown'
-import { ahead, describe, doorOn, endingOver, isFree, isLastTramWaiting, labelFor, passTime, playScene, press, rooms, sceneIn, sleep, STALL_CLOSES, starOf, stepAside, targetOn, TILES_A_SECOND, told, wake, walkTo, wantsYou, whoCarries } from '@ld/little-fixing-core'
+import { ahead, describe, doorOn, endingOver, isFree, isLastTramWaiting, isOpenGround, labelFor, passTime, playScene, press, rooms, sceneIn, sleep, STALL_CLOSES, starOf, stepAside, targetOn, TILES_A_SECOND, told, wake, walkTo, wantsYou, whoCarries } from '@ld/little-fixing-core'
 import { createCast } from './cast'
 import { createStall } from './evening'
 import { createFade } from './fade'
@@ -415,11 +415,11 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
       return did
     },
 
-    /** A tap on the village. While someone talks it moves the talk on. */
-    tap(tile: Tile) {
+    /** A tap on the village. While someone talks it moves the talk on. Open ground is left out for a player who asked for that. */
+    tap(tile: Tile, tapsGround = true) {
       if (talk.isOn || isSitting)
         pressA()
-      else if (isFreeToAct())
+      else if (isFreeToAct() && (tapsGround || !isOpenGround(room, save, tile, cast.people)))
         headFor(tile)
       publish()
     },

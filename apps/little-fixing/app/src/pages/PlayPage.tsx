@@ -20,8 +20,8 @@ import { useReachable } from '@/features/phone/use-reachable'
 import { Listening } from '@/features/village/Listening'
 import { VillageWindow } from '@/features/village/VillageWindow'
 import { useGame, useShown } from '@/game/game'
-import { layoutFor } from '@/lib/layout'
-import { scaleOf, usePrefs } from '@/lib/prefs'
+import { layoutFor, quietCorners } from '@/lib/layout'
+import { scaleOf, tapsGround, usePrefs } from '@/lib/prefs'
 import { useCalm } from '@/lib/use-calm'
 import { PROBE, useScreen } from '@/lib/use-screen'
 import { PAGES } from './panels'
@@ -85,10 +85,12 @@ function Play({ screen, session }: { screen: Screen, session: Session }) {
   // Turning the phone, or changing how you walk, lets go of whatever was held. Nothing else changes.
   useEffect(() => () => session.letGo(), [session, shape, walk, prefs.isSwapped])
 
+  // Sideways the buttons lie over the village, so each set keeps the ground round it.
+  const quiet = isUpright ? undefined : quietCorners(layout, scaleOf(prefs.sideways.size, shape), prefs.isSwapped)
   const pad = walk === 'tap'
     ? null
-    : <WalkPad key={`${shape} ${walk}`} walk={walk} hold={session.hold} isGlass={!isUpright} onTap={(x, y) => picture.current?.tapAt(x, y)} />
-  const pair = <Pair isSwapped={prefs.isSwapped} isGlass={!isUpright} hint={line ? 'go on' : page ? null : shown.hint} onA={pressA} onB={session.pressB} />
+    : <WalkPad key={`${shape} ${walk}`} walk={walk} hold={session.hold} isGlass={!isUpright} quiet={quiet?.walk} onTap={(x, y) => picture.current?.tapAt(x, y)} />
+  const pair = <Pair isSwapped={prefs.isSwapped} isGlass={!isUpright} quiet={quiet?.press} hint={line ? 'go on' : page ? null : shown.hint} onA={pressA} onB={session.pressB} />
   const room = page && PAGES[page.kind].room
   // Sideways some pages are on the right, and the picture slides over so you can still see yourself.
   const side = !isUpright && room === 'side' ? sideBox(layout, screen) : null
@@ -126,6 +128,7 @@ function Play({ screen, session }: { screen: Screen, session: Session }) {
         wordsRoom={Math.max(SPEECH, tallest + UNDER_SPEECH) + (isUpright ? 0 : layout.low)}
         aside={side ? side.width / 2 : 0}
         isCalm={isCalm}
+        tapsGround={tapsGround(prefs, shape)}
       />
       <Listening key="listening" shown={shown} />
 

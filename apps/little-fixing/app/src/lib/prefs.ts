@@ -30,6 +30,8 @@ export interface Prefs {
   isSwapped: boolean
   /** How solid the sideways buttons are, as a percentage. */
   solid: number
+  /** Sideways, a tap on open ground walks you there. Off, only a tap on a person, a door or a thing does. */
+  tapsToWalk: boolean
   wayUp: OrientationLock
   hasSound: boolean
   hasMusic: boolean
@@ -52,6 +54,7 @@ export const DEFAULTS: Prefs = {
   sideways: { walk: 'arrows', size: 'medium' },
   isSwapped: false,
   solid: 80,
+  tapsToWalk: true,
   wayUp: 'any',
   hasSound: true,
   hasMusic: true,
@@ -72,6 +75,7 @@ export function readPrefs(stored: string | null): Prefs {
       sideways: buttons(found?.sideways, DEFAULTS.sideways),
       isSwapped: found?.isSwapped === true,
       solid: typeof found?.solid === 'number' ? toSolid(found.solid) : DEFAULTS.solid,
+      tapsToWalk: found?.tapsToWalk !== false,
       wayUp: oneOf(WAYS_UP, found?.wayUp, DEFAULTS.wayUp),
       hasSound: found?.hasSound !== false,
       hasMusic: found?.hasMusic !== false,
@@ -140,6 +144,11 @@ export function onPrefs(listener: () => void) {
 
 export function usePrefs(): Prefs {
   return useSyncExternalStore(onPrefs, getPrefs, getPrefs)
+}
+
+/** Whether a tap on open ground walks you there. Upright no button is near it, and with "Just tap" there is no other way. */
+export function tapsGround({ sideways, tapsToWalk }: Prefs, shape: Shape): boolean {
+  return shape === 'upright' || sideways.walk === 'tap' || tapsToWalk
 }
 
 /** How much bigger or smaller a button is drawn. Sideways there is room for a larger large. */

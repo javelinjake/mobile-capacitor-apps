@@ -4,11 +4,12 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '@/app/App'
 import { getGame, openGame, startAgain } from '@/game/game'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
+import { FingerEvent } from './finger-event'
 import { BED, playerOf, PRINTER } from './play'
 
 /** The whole app on a pretend phone: no Phaser, and a phone that writes down which colour its clock was asked to be. */
 const phone = vi.hoisted(() => ({ clock: [] as string[] }))
-vi.mock('@/world/world', () => ({ createWorld: () => ({ resize: () => {}, destroy: () => {}, tileAt: () => null }) }))
+vi.mock('@/world/world', () => ({ createWorld: () => ({ resize: () => {}, destroy: () => {}, tileAt: () => ({ x: 9, y: 8 }) }) }))
 vi.mock('@ld/native', async original => ({
   ...await original<typeof import('@ld/native')>(),
   setStatusBarAppearance: async ({ light }: { light: boolean }) => void phone.clock.push(light ? 'light' : 'dark'),
@@ -119,13 +120,61 @@ describe('a thumb resting on the game', () => {
         held.push(isLeftAlone(screen.getByTestId(pad)))
       }
       act(() => updatePrefs(DEFAULTS))
+      held.push(...screen.queryAllByTestId(/^(quiet|round-controls)$/).map(isLeftAlone))
       held.push(...['Walk up', 'Walk down', 'Walk left', 'Walk right', 'A', /^B:/].map(name => isLeftAlone(screen.getByRole('button', { name }))))
     }
 
-    // 3. Check: all of them, and an ordinary button is still an ordinary button
+    // 3. Check: all of them, with the ground kept round the sideways ones, and an ordinary button is still an ordinary button
     expect(held).not.toContain(false)
-    expect(held).toHaveLength(20)
+    expect(held).toHaveLength(23)
     expect(isLeftAlone(screen.getByRole('button', { name: 'Controls' }))).toBe(false)
+  })
+})
+
+describe('the ground round the buttons, sideways', () => {
+  it.each([
+    ['arrows', 2],
+    ['joystick', 2],
+    ['follow', 1],
+    ['tap', 1],
+  ] as const)('walks you nowhere when you walk with %s, and the rest of the village still does', async (walk, corners) => {
+    // 1. Set up: sideways in your room, walking this way
+    vi.stubGlobal('PointerEvent', FingerEvent)
+    turnTo(844, 390)
+    act(() => updatePrefs({ sideways: { walk, size: 'medium' } }))
+    render(<App />)
+    await vi.waitFor(() => expect(screen.queryByText('Printing the village…')).toBeNull())
+    play(() => game.listen())
+    const tap = (on: Element) => {
+      fireEvent.pointerDown(on, { clientX: 400, clientY: 300 })
+      fireEvent.pointerUp(on, { clientX: 400, clientY: 300 })
+      play(() => game.pass(3))
+      return session.getShown().at
+    }
+    const { at } = session.getShown()
+
+    // 2. Do one thing: tap each quiet corner and round the Controls button, and then the village
+    const quiet = screen.getAllByTestId('quiet')
+    const after = [...quiet, screen.getByTestId('round-controls')].map(tap)
+    const last = tap(screen.getByTestId('village'))
+
+    // 3. Check: a corner for each set of buttons there is, none of them moved you, and the village did
+    expect(quiet).toHaveLength(corners)
+    expect(after.filter(({ x, y }) => x !== at.x || y !== at.y)).toEqual([])
+    expect(last).toEqual({ x: 9, y: 8 })
+  })
+
+  it('is not there upright, where the buttons are on the handheld', () => {
+    // 1. Set up: sideways, with two corners
+    turnTo(844, 390)
+    render(<App />)
+    const sideways = screen.getAllByTestId('quiet').length
+
+    // 2. Do one thing: turn the phone
+    turnTo(390, 844)
+
+    // 3. Check: two, and then none
+    expect([sideways, screen.queryAllByTestId(/^(quiet|round-controls)$/).length]).toEqual([2, 0])
   })
 })
 

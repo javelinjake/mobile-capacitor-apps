@@ -82,6 +82,11 @@ three). `pnpm review` checks the ones marked **checked**.
   held finger for a long press and adds a buzz of its own, so walking in Little Fixing buzzed twice: once on the press and
   again once you were moving. `useNativeFeel` stops that for anything marked. A marked control gets no `click` from a touch,
   so it works, and ticks, from `onPointerDown`. See `WalkPad` in Little Fixing.
+- **Buttons that float over something you can tap need a quiet corner.** The arrows in Little Fixing lay over a village you
+  walk about by tapping, so a thumb that missed one by 10 points set off somewhere else, every time. Each set of buttons
+  has the ground round it to itself: 32 points out, and on to the edges of the screen it sits against. A near miss counts
+  as the button (24 points for a pad, 14 for a button), and anything further out does nothing. Keep the way through the
+  middle wide enough to tap on the smallest phone. See `quietCorners` and `QuietCorner` in Little Fixing.
 
 ## 3D and canvas
 

@@ -17,7 +17,7 @@ const WAIT_FOR_GRAPHICS = 1
  * The village itself: a small canvas Phaser draws on, stretched so each art pixel is a square of whole device pixels. It
  * stays the same element whichever way up the phone is, so turning it never starts the game again.
  */
-export function VillageWindow({ ref, session, box, view, bottomRoom, wordsRoom, aside, isCalm }: {
+export function VillageWindow({ ref, session, box, view, bottomRoom, wordsRoom, aside, isCalm, tapsGround }: {
   ref: Ref<VillageHandle>
   session: Session
   box: Box
@@ -29,6 +29,8 @@ export function VillageWindow({ ref, session, box, view, bottomRoom, wordsRoom, 
   /** Points the picture slides to the left, out from under a page on the right. */
   aside: number
   isCalm: boolean
+  /** Whether a tap on open ground walks you there. One on a person, a door or a thing always does. */
+  tapsGround: boolean
 }) {
   const host = useRef<HTMLDivElement>(null)
   const world = useRef<World | null>(null)
@@ -87,7 +89,7 @@ export function VillageWindow({ ref, session, box, view, bottomRoom, wordsRoom, 
     const rect = host.current?.getBoundingClientRect()
     const tile = rect && world.current?.tileAt((x - rect.left) / view.scale, (y - rect.top) / view.scale)
     if (tile)
-      session.tap(tile)
+      session.tap(tile, tapsGround)
   }
   useImperativeHandle(ref, () => ({ tapAt }))
 

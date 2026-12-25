@@ -6,17 +6,7 @@ import { useFingers } from '@/features/buttons/fingers'
 import { Pair } from '@/features/buttons/Pair'
 import { useKeys } from '@/features/buttons/use-keys'
 import { WalkPad } from '@/features/buttons/WalkPad'
-
-/** The test page has no pointer events of its own: a mouse event that also says which finger it is. */
-class FingerEvent extends MouseEvent {
-  readonly pointerId: number
-  readonly isPrimary: boolean
-  constructor(type: string, options: PointerEventInit = {}) {
-    super(type, options)
-    this.pointerId = options.pointerId ?? 0
-    this.isPrimary = options.isPrimary ?? true
-  }
-}
+import { FingerEvent } from './finger-event'
 
 /** The pad drawn on a page 162 points across, with its top left at 100, 100. */
 beforeEach(() => {
