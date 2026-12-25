@@ -16,6 +16,7 @@ import { fitted, printers, saveWith } from './save-with'
 
 /** A village where not one of the numbers is the real one, so a number left in the code gives itself away. */
 vi.mock('../src/rules/village.json', async (original) => {
+  const { default: real } = await original<{ default: Village }>()
   const rules: Rules = {
     start: { cash: 31, canCarry: 2, spools: { PLA: 6, PETG: 7, TPU: 8, ASA: 9, Nylon: 1 } },
     day: { starts: 480, bedtime: 1140, quietFrom: 1260, nodOff: 1440, dryUntil: 2 },
@@ -27,8 +28,8 @@ vi.mock('../src/rules/village.json', async (original) => {
     stall: { opens: 1000, closes: 1100, sells: 6, fewestToTalk: 2, mostToTalk: 2, paysFrom: 50, paysTo: 50, knocksOff: 50 },
     helpers: { devAtPrinters: 3, martaAtParts: 2, patternsSave: 50 },
     shells: { partsForOne: 2 },
+    weather: real.rules.weather,
   }
-  const { default: real } = await original<{ default: Village }>()
   return { default: { ...real, rules } }
 })
 
