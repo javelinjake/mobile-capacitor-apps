@@ -1,0 +1,100 @@
+import type { Print, Save } from '../src/rules/types'
+import { describe, expect, it } from 'vitest'
+import { fit, pickUp } from '../src/rules/jobs'
+import { runPrinters } from '../src/rules/printing'
+import { village } from '../src/rules/village'
+import { fitted, saveWith } from './save-with'
+
+const handle: Print = { part: 'gate-handle', plastic: 'ASA' }
+const knob: Print = { part: 'radio-knob', plastic: 'ASA' }
+const piece: Print = { part: 'lens-gear', plastic: 'Nylon' }
+
+describe('carrying', () => {
+  it('stops at what you can carry', () => {
+    // 1. Set up: two finished parts on the shelf, and room for one
+    const save = saveWith({ asked: ['gate-handle', 'radio-knob'], shelf: [handle, knob], canCarry: 1 })
+
+    // 2. Do one thing: try to pick up both
+    const one = pickUp(save, 'gate-handle')
+    const two = pickUp(one, 'radio-knob')
+
+    // 3. Check: the second stays where it is until you have a backpack
+    expect(two).toBe(one)
+    expect(pickUp({ ...one, canCarry: 4 }, 'radio-knob').carrying).toHaveLength(2)
+  })
+
+  it('takes the lens gear up one piece at a time, however big your backpack', () => {
+    // 1. Set up: eight pieces finished, and room for eight things
+    const save = saveWith({ asked: ['lens-gear'], shelf: Array.from({ length: 8 }, () => piece), canCarry: 8 })
+
+    // 2. Do one thing: pick up one, try for another, then fit the first and try again
+    const one = pickUp(save, 'lens-gear')
+    const two = pickUp(one, 'lens-gear')
+    const next = pickUp(fit(village, one, 'lens-gear', 0), 'lens-gear')
+
+    // 3. Check: the second waits until the first is in
+    expect([one.carrying.length, two === one, next.carrying.length, next.shelf.length]).toEqual([1, true, 1, 6])
+  })
+
+  it('leaves behind anything nobody is waiting for, so your hands are never stuck full', () => {
+    // 1. Set up: a finished handle, and nobody asking for one
+    const save = saveWith({ shelf: [handle] })
+
+    // 2. Do one thing: try to pick it up
+    const after = pickUp(save, 'gate-handle')
+
+    // 3. Check: the very same save
+    expect(after).toBe(save)
+  })
+
+  it('gives you the newest when you changed your mind and printed it twice', () => {
+    // 1. Set up: a handle in PLA, and then one in ASA
+    const save = saveWith({ asked: ['gate-handle'], shelf: [{ ...handle, plastic: 'PLA' }, handle] })
+
+    // 2. Do one thing: pick it up
+    const after = pickUp(save, 'gate-handle')
+
+    // 3. Check: the second one is in your hands
+    expect(after.carrying).toEqual([handle])
+  })
+
+  it('leaves the parcels to the counter when you fit something', () => {
+    // 1. Set up: Len wants a new knob, and the only one you have is boxed up for somebody else
+    const save = saveWith({ asked: ['radio-knob'], fitted: { 'radio-knob': { day: 1, plastic: 'PLA', pieces: 1 } }, carrying: [{ ...knob, for: 'order-3' }] })
+
+    // 2. Do one thing: try to fit it
+    const after = fit(village, save, 'radio-knob', 0)
+
+    // 3. Check: the very same save
+    expect(after).toBe(save)
+  })
+})
+
+describe('a spare copy', () => {
+  const twoHandles = saveWith({ asked: ['gate-handle'], shelf: [{ ...handle, plastic: 'PLA' }], carrying: [handle] })
+
+  it('goes in the box for the stall once the job is done', () => {
+    // 1. Set up: one handle in your hands and another on the shelf
+    const save = twoHandles
+
+    // 2. Do one thing: fit the one you are holding
+    const after = fit(village, save, 'gate-handle', 0)
+
+    // 3. Check: nothing is left on the shelf, and there is one to sell
+    expect([after.shelf, after.stock]).toEqual([[], { 'gate-handle': 1 }])
+  })
+
+  it('goes in the box as well when it was still printing', () => {
+    // 1. Set up: the job was finished while a second handle was on the printer
+    const save: Save = saveWith({
+      fitted: fitted('gate-handle'),
+      printers: [{ id: 'printer-1', kind: 'small', job: { ...handle, left: 5, takes: 40 } }],
+    })
+
+    // 2. Do one thing: let it finish
+    const after = runPrinters(village, save, 5)
+
+    // 3. Check: straight in the box
+    expect([after.shelf, after.stock]).toEqual([[], { 'gate-handle': 1 }])
+  })
+})

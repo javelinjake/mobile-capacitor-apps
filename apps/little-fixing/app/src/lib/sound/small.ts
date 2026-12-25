@@ -1,0 +1,125 @@
+import { addTone, clipSamples, SYNTH_SAMPLE_RATE, synthNoise } from '@ld/game'
+import { addCall, addHush, away } from './draw'
+
+/** Every short sound, drawn from arithmetic, so there is no file to load. None is as good as the click, on purpose. */
+interface Drawing {
+  seconds: number
+  draw: (samples: Float32Array) => void
+}
+
+/** A soft snap: a tick of noise as the plastic gives, then a small wooden knock as it lands. */
+export function drawClick(samples: Float32Array) {
+  const noise = synthNoise(7)
+  const snap = Math.floor(0.012 * SYNTH_SAMPLE_RATE)
+  for (let index = 0; index < snap; index++)
+    samples[index]! += noise() * 0.28 * (1 - index / snap)
+  addTone(samples, { at: 0.004, seconds: 0.05, frequency: 1450, slideTo: 900, gain: 0.3, decay: 90 })
+  addTone(samples, { at: 0.03, seconds: 0.12, frequency: 330, slideTo: 210, gain: 0.55, decay: 42 })
+  return clipSamples(samples)
+}
+
+/** Two soft notes, a fifth apart, from anywhere in the village. */
+function drawBeep(samples: Float32Array) {
+  for (const [at, frequency] of [[0, 740], [0.15, 1109]] as const) {
+    addTone(samples, { at, seconds: 0.24, frequency, gain: 0.1, decay: 13 })
+    addTone(samples, { at, seconds: 0.24, frequency: frequency * 3, gain: 0.013, decay: 24 })
+  }
+}
+
+function drawPage(samples: Float32Array) {
+  addHush(samples, { at: 0, seconds: 0.2, gain: 0.07, seed: 11, middle: through => 1400 + 1900 * through, narrow: 0.9 })
+  addHush(samples, { at: 0.17, seconds: 0.09, gain: 0.05, seed: 12, middle: () => 2600, narrow: 0.7, level: away })
+}
+
+/** Two pound coins meeting: no tune in it. */
+function drawCoin(samples: Float32Array) {
+  for (const [at, gain] of [[0, 1], [0.075, 0.6]] as const) {
+    addTone(samples, { at, seconds: 0.22, frequency: 2310, gain: 0.08 * gain, decay: 26 })
+    addTone(samples, { at, seconds: 0.2, frequency: 3470, gain: 0.06 * gain, decay: 32 })
+    addTone(samples, { at, seconds: 0.1, frequency: 5230, gain: 0.03 * gain, decay: 60 })
+  }
+}
+
+function drawDoor(samples: Float32Array) {
+  addTone(samples, { at: 0, seconds: 0.03, frequency: 1900, slideTo: 1300, gain: 0.12, decay: 150 })
+  addCall(samples, { at: 0.03, seconds: 0.2, gain: 0.025, hertz: through => 330 + 90 * through, overtones: [1, 0.6, 0.5, 0.3] })
+  addTone(samples, { at: 0.25, seconds: 0.14, frequency: 190, slideTo: 120, gain: 0.26, decay: 34 })
+  addHush(samples, { at: 0.25, seconds: 0.06, gain: 0.3, seed: 21, middle: () => 700, narrow: 0.8, level: away })
+}
+
+/** Struck twice, as you would to clear somebody off the rails. */
+function drawTramBell(samples: Float32Array) {
+  for (const [at, gain] of [[0, 1], [0.27, 0.85]] as const) {
+    // A bell's overtones are not in tune with it, which is how you know it is a bell.
+    for (const [multiple, level, decay] of [[1, 0.075, 5], [2.01, 0.037, 7], [2.76, 0.03, 10], [5.4, 0.01, 20]] as const)
+      addTone(samples, { at, seconds: 0.95, frequency: 1046 * multiple, gain: level * gain, decay })
+  }
+}
+
+function drawDrawer(samples: Float32Array) {
+  addHush(samples, { at: 0, seconds: 0.26, gain: 0.36, seed: 31, middle: through => 420 + 260 * through, narrow: 1.1, level: through => through * (1 - through ** 8) })
+  addTone(samples, { at: 0.25, seconds: 0.1, frequency: 230, slideTo: 170, gain: 0.2, decay: 48 })
+}
+
+function drawCallipers(samples: Float32Array) {
+  for (const [at, frequency, gain] of [[0, 2900, 0.1], [0.045, 4100, 0.16]] as const) {
+    addTone(samples, { at, seconds: 0.05, frequency, gain, decay: 95 })
+    addTone(samples, { at, seconds: 0.03, frequency: frequency * 0.37, gain: gain * 0.8, decay: 130 })
+  }
+}
+
+function drawStamp(samples: Float32Array) {
+  addTone(samples, { at: 0, seconds: 0.12, frequency: 260, slideTo: 130, gain: 0.34, decay: 40 })
+  addHush(samples, { at: 0, seconds: 0.05, gain: 0.3, seed: 41, middle: () => 1100, narrow: 0.7, level: away })
+  addHush(samples, { at: 0.11, seconds: 0.07, gain: 0.05, seed: 42, middle: () => 2400, narrow: 0.8 })
+}
+
+/** Barely there. The second foot is a shade lower than the first. */
+function step(knock: { hertz: number, gain: number }, hush: { hertz: number, gain: number, seconds: number }, foot: number): Drawing {
+  return {
+    seconds: 0.1,
+    draw(samples) {
+      addTone(samples, { at: 0, seconds: 0.07, frequency: knock.hertz * (foot ? 0.9 : 1), slideTo: knock.hertz * 0.7, gain: knock.gain, decay: 60 })
+      addHush(samples, { at: 0, seconds: hush.seconds, gain: hush.gain, seed: 51 + foot, middle: () => hush.hertz * (foot ? 0.88 : 1), narrow: 0.8, level: away })
+    },
+  }
+}
+
+export const GROUNDS = ['indoors', 'path', 'grass', 'planks'] as const
+export type Ground = typeof GROUNDS[number]
+
+const STEPS: Record<Ground, (foot: number) => Drawing> = {
+  indoors: foot => step({ hertz: 230, gain: 0.05 }, { hertz: 900, gain: 0.07, seconds: 0.035 }, foot),
+  path: foot => step({ hertz: 160, gain: 0.02 }, { hertz: 1900, gain: 0.04, seconds: 0.055 }, foot),
+  grass: foot => step({ hertz: 130, gain: 0.01 }, { hertz: 2700, gain: 0.02, seconds: 0.09 }, foot),
+  planks: foot => step({ hertz: 330, gain: 0.07 }, { hertz: 700, gain: 0.05, seconds: 0.04 }, foot),
+}
+
+export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'stamp' | `step-${Ground}`
+
+/** What there is to load, by name. A step has two, one for each foot. */
+export const DRAWINGS: Readonly<Record<string, Drawing>> = {
+  'click': { seconds: 0.16, draw: drawClick },
+  'beep': { seconds: 0.42, draw: drawBeep },
+  'page': { seconds: 0.28, draw: drawPage },
+  'coin': { seconds: 0.32, draw: drawCoin },
+  'door': { seconds: 0.42, draw: drawDoor },
+  'tram-bell': { seconds: 1.25, draw: drawTramBell },
+  'drawer': { seconds: 0.37, draw: drawDrawer },
+  'callipers': { seconds: 0.11, draw: drawCallipers },
+  'stamp': { seconds: 0.2, draw: drawStamp },
+  ...Object.fromEntries(GROUNDS.flatMap(ground => [0, 1].map(foot => [footstep(ground, foot), STEPS[ground](foot)]))),
+}
+
+export function footstep(ground: Ground, foot: number): string {
+  return `step-${ground} ${foot}`
+}
+
+export function drawSmall(name: string): Float32Array {
+  const drawing = DRAWINGS[name]
+  if (!drawing)
+    throw new Error(`No sound called "${name}".`)
+  const samples = new Float32Array(Math.floor(drawing.seconds * SYNTH_SAMPLE_RATE))
+  drawing.draw(samples)
+  return clipSamples(samples)
+}

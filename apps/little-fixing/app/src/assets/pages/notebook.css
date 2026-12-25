@@ -1,0 +1,216 @@
+/* The notebook, the map and the tram. */
+@layer components {
+  /* The tabs stay at the top, from edge to edge, while the rest goes by under them. */
+  .lf-tabs {
+    position: sticky;
+    top: -0.875rem;
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 0.5rem;
+    margin-inline: -0.875rem;
+    padding: 0.5rem 0.875rem;
+    background-color: var(--color-base-100);
+  }
+  @container page (max-height: 380px) {
+    .lf-tabs {
+      top: -0.625rem;
+    }
+  }
+  /* A short page closes up at the top, so the first person is all in sight, "Show me" as well. */
+  @container page (max-height: 380px) {
+    .lf-tabs {
+      margin-top: -0.375rem;
+      padding-block: 0.25rem;
+    }
+    .lf-tabs > .lf-choice {
+      min-height: 2.75rem;
+    }
+  }
+  /* With this little room the page itself needs all of it. */
+  @container page (max-height: 330px) {
+    .lf-tabs {
+      position: static;
+      margin-top: 0.125rem;
+      padding-block: 0;
+    }
+  }
+
+  /* One person, or one order. */
+  .lf-row {
+    display: grid;
+    grid-template-columns: 3.5rem minmax(0, 1fr);
+    gap: 0.125rem 0.75rem;
+    padding-block: 0.625rem;
+    border-bottom: 2px solid var(--color-base-300);
+  }
+  .lf-row img {
+    image-rendering: pixelated;
+  }
+  .lf-face {
+    display: grid;
+    grid-row: span 2;
+    height: 3.5rem;
+    place-items: end center;
+    border-radius: var(--radius-field);
+    background-color: color-mix(in oklab, var(--color-primary) 24%, var(--color-base-100));
+  }
+  .lf-thing {
+    align-self: start;
+    border-radius: var(--radius-field);
+    background-color: var(--color-base-300);
+  }
+  /* What to do next, with "Show me" beside it. It starts level with the button, however many lines it takes. */
+  .lf-next {
+    display: flex;
+    grid-column: 2;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+  .lf-next > p:not(:last-child) {
+    display: grid;
+    min-height: 3rem;
+    align-content: center;
+  }
+  /* Without the room for that beside the face, it goes under it. */
+  @container page (max-width: 350px) or (max-height: 380px) {
+    .lf-face {
+      grid-row: auto;
+    }
+    .lf-next {
+      grid-column: 1 / -1;
+    }
+  }
+  /* The one the footprints lead to. */
+  .lf-mark {
+    align-self: start;
+    border-radius: 0.375rem;
+    background-color: var(--color-accent);
+    padding: 0 0.5rem;
+    font-size: var(--text-sm);
+    line-height: var(--text-sm--line-height);
+  }
+
+  /* Edge to edge, with more sea on a wider page. The picture is always the same size, so its pixels stay square. */
+  .lf-map {
+    /* How far the names are from the middle. Large words need more, or two side by side would meet. */
+    --lf-map-reach: 9.25rem;
+    /* Sideways the page keeps clear of the camera. The sea does not, but the names do. */
+    --lf-map-middle: calc((100% - var(--bleed-right, 0px)) / 2);
+    position: relative;
+    overflow: hidden;
+    margin-inline: -0.875rem calc(-0.875rem - var(--bleed-right, 0px));
+    background-color: var(--color-primary);
+  }
+  .lf-more:has(.lf-map) {
+    margin-right: calc(-1 * var(--bleed-right, 0px));
+    padding-right: calc(0.875rem + var(--bleed-right, 0px));
+  }
+  .lf-tabs:has(~ .lf-map) {
+    margin-right: calc(-0.875rem - var(--bleed-right, 0px));
+    padding-right: calc(0.875rem + var(--bleed-right, 0px));
+  }
+  .lf-map-picture {
+    position: absolute;
+    left: var(--lf-map-middle);
+    max-width: none;
+    transform: translateX(-50%);
+    image-rendering: pixelated;
+  }
+  .lf-map-name {
+    position: absolute;
+    max-width: calc(var(--lf-map-middle) - 0.25rem);
+    border-radius: 0.5rem;
+    background-color: var(--color-base-100);
+    padding: 0.125rem 0.375rem;
+    font-size: var(--text-sm);
+    line-height: 1.3125rem;
+  }
+  .lf-map-name[data-side="left"] {
+    left: max(0.125rem, calc(var(--lf-map-middle) - var(--lf-map-reach)));
+  }
+  .lf-map-name[data-side="right"] {
+    right: calc(var(--bleed-right, 0px) + max(0.125rem, var(--lf-map-middle) - var(--lf-map-reach)));
+  }
+  .lf-map-name[data-side="middle"] {
+    left: var(--lf-map-middle);
+    transform: translateX(-50%);
+  }
+  .lf-map-name[data-shut] {
+    background-color: var(--color-base-content);
+    color: var(--color-neutral-content);
+  }
+  /* A tram stop: a dot by the name, and all of it, with room round it for a thumb, is the button. */
+  .lf-map-stop {
+    display: inline-block;
+    width: 0.625rem;
+    height: 0.625rem;
+    margin-right: 0.3125rem;
+    border: 2px solid var(--color-base-content);
+    border-radius: 9999px;
+    background-color: var(--color-button-a);
+  }
+  .lf-map-ride {
+    position: absolute;
+    inset: -0.25rem;
+    border-radius: 0.625rem;
+    cursor: pointer;
+  }
+  .lf-map-small {
+    display: block;
+    color: var(--color-primary);
+  }
+  [data-shut] .lf-map-small {
+    color: var(--color-accent);
+  }
+  [data-words="large"] .lf-map {
+    --lf-map-reach: 10.75rem;
+  }
+  [data-words="large"] .lf-map-name {
+    line-height: 1.5rem;
+  }
+
+  /* The tram line down the page, with a stop at each name. */
+  .lf-stop {
+    position: relative;
+    display: flex;
+    min-height: 3.75rem;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: 0.25rem;
+    padding-left: 2.25rem;
+  }
+  .lf-stop::before {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0.625rem;
+    width: 0.375rem;
+    background-color: var(--color-primary);
+    content: "";
+  }
+  .lf-stop:first-child::before {
+    top: 50%;
+  }
+  .lf-stop:last-child::before {
+    bottom: 50%;
+  }
+  .lf-stop::after {
+    position: absolute;
+    top: calc(50% - 0.75rem);
+    left: 0.0625rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    border: 0.25rem solid var(--color-primary);
+    border-radius: 9999px;
+    background-color: var(--color-base-100);
+    content: "";
+  }
+  .lf-stop[data-here]::after {
+    background-color: var(--color-accent);
+  }
+  .lf-stop[data-shut]::after {
+    border-color: var(--color-base-300);
+  }
+}

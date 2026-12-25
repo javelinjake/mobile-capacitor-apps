@@ -1,0 +1,118 @@
+import type { Goal } from '../places/route'
+import type { RoomId } from '../places/types'
+import type { PlaceId, PlasticId, Save, Seller, Village } from '../rules/types'
+import type { Next } from './guide'
+import { clockWords } from '../clock'
+import { pounds } from '../money'
+import { inASentence } from '../places/names'
+import { whereIs } from '../places/people'
+import { rooms } from '../places/rooms'
+import { gearCosts, hasOneSpare, whyNotGear, whyNotPlace, whyNotSpool } from '../rules/buying'
+import { FULL_DAY } from '../rules/calendar'
+import { ownPrinters } from '../rules/helpers'
+import { find, salePlastic, uses } from '../rules/items'
+import { isQuiet, orderStage, whyNotSale } from '../rules/printing'
+import { partWords } from '../story/parts'
+
+/** What stands between you and a print, and what to do about it: a bigger printer, more room, plastic, or waiting. */
+
+const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
+const COUNTERS: Record<Seller, RoomId> = { Pat: 'post-office', Dov: 'chandlery' }
+export const counterOf = (seller: Seller): Goal => ({ room: COUNTERS[seller], thing: 'counter' })
+/** Behind the counter, and not up at the greenhouse with Fitz. The post office is open all the same. */
+export const isPatIn = (village: Village, save: Save) => whereIs(village, save, 'Pat', COUNTERS.Pat)?.room === COUNTERS.Pat
+
+/** Where a bigger place is for sale: its own shut door, or the chain across a bay. */
+export function whereToBuy(place: PlaceId): Goal | null {
+  for (const room of Object.values(rooms)) {
+    const chain = room.things.find(({ use }) => use.kind === 'for-sale' && use.place === place)
+    if (chain)
+      return { room: room.id, thing: chain.id }
+  }
+  const outside: Partial<Record<PlaceId, Goal>> = { garage: { room: 'garden', door: 'garage' }, shop: { room: 'street', door: 'shop' } }
+  return outside[place] ?? null
+}
+
+/** The next place up, with its price: to buy if you have the money, to save for if not, or nothing if you cannot get to it. */
+export function nextPlace(village: Village, save: Save): Next | null {
+  const next = village.places[village.places.findIndex(({ id }) => id === save.place) + 1]
+  const reason = next ? whyNotPlace(village, save, next.id) : 'got-it'
+  if (!next || (reason && reason !== 'money'))
+    return null
+  const name = inASentence(next.id === 'garage' ? 'The garage' : next.name)
+  return reason ? { words: `Saving up for ${name}, ${pounds(next.costs)}`, to: null } : { words: `You could buy ${name} now, ${pounds(next.costs)}`, to: whereToBuy(next.id) }
+}
+
+/** Why a job you have measured cannot be printed this minute, as the thing to do instead. Null when it can. */
+export function snag(village: Village, save: Save, id: string): Next | null {
+  const part = find(village, id)
+  if (part.big && !save.printers.some(({ kind }) => kind === 'large'))
+    return needsLargePrinter(village, save, id)
+  if (Math.max(...Object.values(save.spools)) < uses(part))
+    return outOfPlastic(village, save)
+  const again = moreOfTheSame(village, save, id)
+  if (again)
+    return again
+  const fits = ownPrinters(save).filter(({ kind }) => !part.big || kind === 'large')
+  if (!fits.some(({ job }) => !job)) {
+    const left = Math.min(...fits.map(({ job }) => job!.left))
+    return { words: `The next printer’s free at ${clockWords((save.minute + left) % FULL_DAY)}`, to: null }
+  }
+  if (isQuiet(village, save))
+    return { words: `Bed. Print ${partWords[id]!.carry} in the morning`, to: { room: 'bedroom', thing: 'bed' } }
+  return null
+}
+
+/** Dov sells them, once his reel is mended and there is room for one. */
+function needsLargePrinter(village: Village, save: Save, id: string): Next {
+  const { thing } = partWords[id]!
+  const reason = whyNotGear(village, save, 'large-printer')
+  if (!reason)
+    return { words: 'You could buy a large printer from Dov now', to: counterOf('Dov') }
+  if (reason === 'money')
+    return { words: `Saving up for a large printer, ${pounds(gearCosts(village, save, 'large-printer'))}`, to: null }
+  return (reason === 'no-room' ? nextPlace(village, save) : null) ?? { words: `${capital(thing)} needs a large printer. Dov will know`, to: { who: 'Dov' } }
+}
+
+/** For anybody who could not print a thing without it. */
+const PATS_SPARE: Next = { words: 'Pat has a spool going spare', to: counterOf('Pat') }
+
+/** The next piece of something, with none left of what the ones already in it are made of. By now that is no secret. */
+function moreOfTheSame(village: Village, save: Save, id: string): Next | null {
+  const part = find(village, id)
+  const isPartWay = save.asked.includes(id) && save.fitted[id] && save.fitted[id].pieces < (part.pieces ?? 1)
+  if (!isPartWay || save.fitted[id]!.plastic !== part.plastic || save.spools[part.plastic] >= uses(part))
+    return null
+  const { soldBy } = village.plastics.find(plastic => plastic.id === part.plastic)!
+  return whyNotSpool(village, save, part.plastic) ? null : { words: `You need more ${part.plastic}. ${soldBy} sells it`, to: counterOf(soldBy) }
+}
+
+/**
+ * Never which one: that is for you to work out. With no money for any and none going spare, there is still something else
+ * to print, so nothing here sends you anywhere.
+ */
+function outOfPlastic(village: Village, save: Save): Next {
+  const spool = village.plastics.find(({ id }) => !whyNotSpool(village, save, id))
+  if (spool)
+    return { words: `You’re out of plastic. ${spool.soldBy} sells it`, to: counterOf(spool.soldBy) }
+  return hasOneSpare(village, save) ? PATS_SPARE : { words: 'Saving up for more plastic', to: null }
+}
+
+/** What the orders in the book need next: printing, or the plastic to print them in, which everybody knows. */
+export function ordersToPrint(village: Village, save: Save, workshop: (slot: number) => Goal): Next | null {
+  const waiting = save.orders.filter(({ id }) => orderStage(save, id) === 'not-started')
+  const lacking = new Set<PlasticId>()
+  for (const { item } of waiting) {
+    for (const [slot, { id }] of ownPrinters(save).entries()) {
+      const reason = whyNotSale(village, save, id, item)
+      if (!reason)
+        return { words: `${waiting.length} ${waiting.length === 1 ? 'order' : 'orders'} to print`, to: workshop(slot) }
+      if (reason === 'no-plastic')
+        lacking.add(salePlastic(village, save, item))
+    }
+  }
+  const spool = village.plastics.find(({ id }) => lacking.has(id) && !whyNotSpool(village, save, id))
+  if (spool)
+    return { words: `You need more ${spool.id} for the orders`, to: counterOf(spool.soldBy) }
+  return hasOneSpare(village, save) ? PATS_SPARE : null
+}

@@ -1,0 +1,41 @@
+import type { PageProps } from '@/components/page-props'
+import type { Tab } from '@/features/notebook/Tabs'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { Panel } from '@/components/Panel'
+import { Orders } from '@/features/notebook/Orders'
+import { People } from '@/features/notebook/People'
+import { Tabs } from '@/features/notebook/Tabs'
+import { VillageMap } from '@/features/notebook/VillageMap'
+
+/** Who needs what, what has been ordered, and where everything is. The clock stops while it is open. */
+export function NotebookPanel({ shown, style, play }: PageProps<'notebook'>) {
+  const [tab, setTab] = useState<Tab>('people')
+  const page = useRef<HTMLDivElement>(null)
+
+  // Each tab starts at the top. The map starts at you, like any map.
+  useLayoutEffect(() => {
+    const scroller = page.current?.parentElement
+    if (!scroller)
+      return
+    scroller.scrollTop = 0
+    const you = page.current!.querySelector('[aria-current="location"]')
+    if (you)
+      scroller.scrollTop = you.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientHeight * 0.58
+  }, [tab])
+
+  return (
+    <Panel
+      title="Notebook"
+      style={style}
+      onClose={play.closePage}
+      footer={<button type="button" className="btn btn-primary flex-1" onClick={play.closePage}>Close the notebook</button>}
+    >
+      <div ref={page}>
+        <Tabs value={tab} onChange={setTab} />
+        {tab === 'people' ? <People shown={shown} onShow={play.follow} /> : null}
+        {tab === 'orders' ? <Orders save={shown.save} /> : null}
+        {tab === 'map' ? <VillageMap shown={shown} onRide={play.catchTram} /> : null}
+      </div>
+    </Panel>
+  )
+}

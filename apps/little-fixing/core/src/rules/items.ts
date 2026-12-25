@@ -1,0 +1,63 @@
+import type { Part, PlasticId, Save, Village } from './types'
+import { rules } from './village'
+
+/** Everything that can come off a printer: the 60 parts, and the everyday things that are only ever sold. */
+export interface Item {
+  id: string
+  name: string
+  plastic: PlasticId
+  minutes: number
+  sells: number
+  big: boolean
+}
+
+export const PRINTS_A_SPOOL = rules.plastic.printsInASpool
+/** Prints' worth of plastic in a big part. */
+export const BIG_USES = rules.plastic.printsForABigPart
+
+export function find(village: Village, id: string): Part {
+  const part = village.parts.find(candidate => candidate.id === id)
+  if (!part)
+    throw new Error(`No part called ${id}`)
+  return part
+}
+
+export function findItem(village: Village, id: string): Item {
+  const everyday = village.everyday.find(candidate => candidate.id === id)
+  return everyday ? { ...everyday, big: false } : find(village, id)
+}
+
+/** Prints' worth of plastic one print uses. */
+export function uses(item: { big: boolean }): number {
+  return item.big ? BIG_USES : 1
+}
+
+function isFinished(save: Save, part: Part): boolean {
+  return (save.fitted[part.id]?.pieces ?? 0) >= (part.pieces ?? 1)
+}
+
+/** Fitted, with every piece in place. A part that later cracks still counts, so a wrong plastic never shuts anything. */
+export function isDone(village: Village, save: Save, id: string): boolean {
+  return isFinished(save, find(village, id))
+}
+
+/** How many of the 60 are fitted. */
+export function countFitted(village: Village, save: Save): number {
+  return village.parts.filter(part => isFinished(save, part)).length
+}
+
+/** The parts on your pegboard you can sell copies of. Never the lens gear: there is one lighthouse. */
+export function pegboard(village: Village, save: Save): Part[] {
+  return village.parts.filter(part => !part.pieces && isFinished(save, part))
+}
+
+/** Everything you can sell today: the pegboard and the everyday things. Big ones only with a printer that can make them. */
+export function forSale(village: Village, save: Save): Item[] {
+  const hasLarge = save.printers.some(({ kind }) => kind === 'large')
+  return [...pegboard(village, save).filter(({ big }) => !big || hasLarge), ...village.everyday.map(({ id }) => findItem(village, id))]
+}
+
+/** What a copy is made in: whatever it was last fitted in, right or wrong, or the everyday thing's own. */
+export function salePlastic(village: Village, save: Save, id: string): PlasticId {
+  return save.fitted[id]?.plastic ?? findItem(village, id).plastic
+}

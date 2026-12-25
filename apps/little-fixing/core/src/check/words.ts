@@ -1,0 +1,61 @@
+import type { Village } from '../rules/types'
+import type { Line } from '../story'
+import { rooms } from '../places/rooms'
+import { newSave } from '../rules/save'
+import { aThing, chats, customers, fill, idle, orderNotes, partWords, scenes, told } from '../story'
+
+/** One thing somebody says, and where it was written. */
+export interface Said {
+  from: string
+  words: string
+}
+
+export interface Words {
+  /** Everybody who lives here. Each has to have something for you to mend. */
+  people: string[]
+  lines: Said[]
+}
+
+const each = (from: string, words: readonly string[]): Said[] => words.map(one => ({ from, words: one }))
+const lines = (from: string, says: readonly Line[]) => each(from, says.map(({ words }) => words))
+const isLines = (value: unknown): value is Line[] => Array.isArray(value)
+
+/** What is written on the maps: things to look at, names of places and doors, and all that is ever in the way of a shut one. */
+function onTheMaps(village: Village): Said[] {
+  const first = newSave(0)
+  // Some doors have something else to say once their own part is fitted.
+  const saves = [first, { ...first, open: village.areas.map(({ id }) => id) }]
+  return Object.values(rooms).flatMap(({ id, name, things, doors }) => each(id, [
+    name,
+    ...things.flatMap(({ use }) => use.kind === 'look' ? [use.label, ...use.says, ...(use.later ?? []).flatMap(({ says }) => says)] : []),
+    ...doors.flatMap(({ name: door, shut }) => [door, ...saves.flatMap((save) => {
+      const reason = shut?.(save)
+      return reason && 'says' in reason ? reason.says : []
+    })]),
+  ]))
+}
+
+/**
+ * Everything that is written down. What the game says with a name or a number put in ("The radio knob: done.") is made as
+ * it is said, so `tests/story.spec.ts` measures those, with the longest name there is.
+ */
+export function villageWords(village: Village): Words {
+  const longestThing = [...village.parts, ...village.everyday].map(aThing).reduce((best, thing) => thing.length > best.length ? thing : best)
+  const people = Object.keys(idle)
+  const longestName = people.reduce((best, name) => name.length > best.length ? name : best)
+  const { first, changes, placeBought, gearBought, ...rest } = told
+  return {
+    people,
+    lines: [
+      ...Object.entries(partWords).flatMap(([id, { asks, fitted, watching: _, ...others }]) => [...lines(id, asks), ...lines(id, fitted), ...each(id, Object.values(others))]),
+      ...Object.entries(idle).flatMap(([who, says]) => each(who, says.map(line => line.says))),
+      ...[...scenes, ...chats].flatMap(({ id, says }) => lines(id, says)),
+      ...scenes.flatMap(({ id, leads }) => leads ? each(id, [leads]) : []),
+      ...customers.flatMap(({ id, ...says }) => each(id, Object.values(says).map(words => fill(words, { thing: longestThing, price: '£999', who: longestName })))),
+      ...orderNotes.flatMap(({ from, note }) => each(from, note ? [from, note] : [from])),
+      ...[first, changes, placeBought, gearBought].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
+      ...Object.entries(rest).flatMap(([id, says]) => isLines(says) ? lines(id, says) : []),
+      ...onTheMaps(village),
+    ],
+  }
+}

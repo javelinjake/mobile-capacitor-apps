@@ -1,0 +1,73 @@
+import type { Save, Village, Who } from '../rules/types'
+import type { Outcome } from './outcome'
+import { find } from '../rules/items'
+import { ask, asksToday, fit, hasCracked, isForJob, wantsAnother } from '../rules/jobs'
+import { partWords } from '../story/parts'
+import { idle } from '../story/people'
+import { scenes } from '../story/scenes'
+import * as told from '../story/told'
+import { jobState } from './guide'
+import { playScene, sceneWith } from './scenes'
+
+/** Talking to somebody: a scene that is due, what they are waiting for, what they would like mended, or the weather. */
+
+/** Another of something you mended long ago, which you hand over rather than fit. */
+export function handingOver(village: Village, save: Save, who: Who): string | null {
+  return save.asked.find(id => find(village, id).who === who && wantsAnother(village, save, id) && save.carrying.some(isForJob(id))) ?? null
+}
+
+export function talkLabel(village: Village, save: Save, who: Who): string {
+  const gift = handingOver(village, save, who)
+  return gift ? `Give ${who} ${partWords[gift]!.carry}` : `Talk to ${who}`
+}
+
+const aboutIt = (id: string) => `about-${id}`
+
+/** Whoever it belongs to tells you about something you found for yourself. They would have asked in the same words. */
+export function hearAbout(save: Save, id: string): Outcome {
+  return { save: { ...save, seen: [...save.seen, aboutIt(id)] }, says: partWords[id]!.asks }
+}
+
+export function talkTo(village: Village, save: Save, who: Who): Outcome {
+  const gift = handingOver(village, save, who)
+  if (gift)
+    return { save: fit(village, save, gift, 0), says: [{ who, words: told.anotherGiven(save.day) }, ...told.paid(who, find(village, gift).sells)] }
+
+  const scene = sceneWith(village, save, who)
+  if (scene)
+    return playScene(village, save, scene)
+
+  // Before anything you took on yourself: what they have to ask is news, and that is not.
+  const [next] = asksToday(village, save).filter(part => part.who === who)
+  if (next)
+    return { save: ask(village, save, next.id), says: partWords[next.id]!.asks }
+
+  const jobs = save.asked.filter(id => find(village, id).who === who)
+  const untold = jobs.find(id => save.found.includes(id) && !save.seen.includes(aboutIt(id)))
+  if (untold)
+    return hearAbout(save, untold)
+
+  const turn = save.day * 5 + Math.floor(save.minute / 7)
+  if (jobs.length > 0)
+    return { save, says: [{ who, words: reminder(village, save, jobs[turn % jobs.length]!) }] }
+
+  const lines = idle[who].filter(({ when }) => !when || when(village, save))
+  // The newest thing they have to say comes round more often than the rest.
+  const line = turn % 2 === 0 ? lines.at(-1)! : lines[Math.floor(turn / 2) % lines.length]!
+  return { save, says: [{ who, words: line.says }] }
+}
+
+function reminder(village: Village, save: Save, id: string): string {
+  const { carry, cracked, waiting, measured } = partWords[id]!
+  if (wantsAnother(village, save, id))
+    return told.anotherPlease(carry, save.day)
+  if (hasCracked(village, save, id))
+    return cracked
+  return jobState(save, id) === 'asked' ? waiting : measured
+}
+
+/** Whoever has something to tell you or to ask you: they have a little bubble over their head. */
+export function wantsYou(village: Village, save: Save): Who[] {
+  const waiting = scenes.flatMap(({ with: whom }) => whom && sceneWith(village, save, whom) ? [whom] : [])
+  return [...new Set([...waiting, ...asksToday(village, save).map(({ who }) => who)])]
+}

@@ -1,0 +1,84 @@
+import type { Save, Village } from './types'
+import { BEDTIME, DAY_STARTS, FULL_DAY, NOD_OFF } from './calendar'
+import { createDice } from './dice'
+import { letThemHelp } from './helpers'
+import { find, isDone, pegboard } from './items'
+import { isFreeToAsk, wantsAnother } from './jobs'
+import { morningOrders } from './order-book'
+import { runPrinters } from './printing'
+
+/** Time only ever passes here, in village minutes: never from the phone's own clock. */
+
+/** The clock moves on. At 1am you nod off and wake up at home. */
+export function passTime(village: Village, save: Save, minutes: number): Save {
+  if (minutes <= 0)
+    return save
+  const later = run(village, save, Math.min(minutes, NOD_OFF - save.minute))
+  return later.minute >= NOD_OFF ? toMorning(village, later) : later
+}
+
+/** Bed, any time from 8pm. */
+export function sleep(village: Village, save: Save): Save {
+  return save.minute < BEDTIME ? save : toMorning(village, save)
+}
+
+/**
+ * Goes from one print finishing to the next, rather than minute by minute, so a whole night costs little more than a
+ * minute. Nothing else happens by itself, and whoever helps does it the moment they can.
+ */
+function run(village: Village, save: Save, minutes: number): Save {
+  const until = save.minute + minutes
+  let now = letThemHelp(village, save)
+  while (now.minute < until) {
+    const step = Math.min(until - now.minute, untilNext(now))
+    now = letThemHelp(village, { ...runPrinters(village, now, step), minute: now.minute + step })
+  }
+  return now
+}
+
+/** Village minutes until a print finishes. */
+function untilNext(save: Save): number {
+  return Math.min(...save.printers.flatMap(({ job }) => job ? [job.left] : []))
+}
+
+/**
+ * 7am tomorrow. Prints finish overnight, with Dev starting more as they do. A part in the wrong plastic may have given
+ * way, the day's orders are in, and whoever helps by day is already at it.
+ */
+function toMorning(village: Village, save: Save): Save {
+  const night = run(village, save, FULL_DAY + DAY_STARTS - save.minute)
+  const morning = { ...night, day: save.day + 1, minute: DAY_STARTS, today: [] }
+  const asked = somebodyWantsAnother(village, crackWrongOnes(village, morning))
+  return letThemHelp(village, morningOrders(village, asked))
+}
+
+/** A cracked part goes back in the notebook. It waits while its person already wants something else. */
+function crackWrongOnes(village: Village, save: Save): Save {
+  let { asked } = save
+  const waiting = save.cracks.filter((crack) => {
+    const { who } = find(village, crack.part)
+    if (crack.day > save.day || asked.some(id => find(village, id).who === who))
+      return true
+    asked = [...asked, crack.part]
+    return false
+  })
+  return asked === save.asked ? save : { ...save, asked, cracks: waiting }
+}
+
+/**
+ * The mornings after the ending. Somebody you have already mended something for wants another one, just the same: you
+ * print it, take it to them, and they pay what it sells for. One of these waits at a time, so there is always somewhere
+ * to walk to and never a pile of it, and the usual three mornings between one person's requests send you round everybody.
+ */
+function somebodyWantsAnother(village: Village, save: Save): Save {
+  if (!isDone(village, save, 'lens-gear') || save.asked.some(id => wantsAnother(village, save, id)))
+    return save
+  const parts = pegboard(village, save).filter(part => save.fitted[part.id]!.plastic === part.plastic && isFreeToAsk(village, save, part))
+  if (parts.length === 0)
+    return save
+  // Somebody first, then one of their things, so the people with one part each come up as often as Bex.
+  const dice = createDice(save, 'another')
+  const who = dice.pick([...new Set(parts.map(part => part.who))])
+  const { id } = dice.pick(parts.filter(part => part.who === who))
+  return { ...save, asked: [...save.asked, id], measured: save.measured.includes(id) ? save.measured : [...save.measured, id] }
+}

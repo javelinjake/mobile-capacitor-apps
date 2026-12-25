@@ -89,6 +89,26 @@ jobs:
           VITE_API_URL: https://api.example.com
       - name: Sync Capacitor
         run: pnpm --filter ${{ matrix.app.name }} exec cap sync android
+
+      # Every app builds at once, and Maven Central refuses a runner that asks for too much ("429 Too Many Requests").
+      # So keep what Gradle downloads between runs: Gradle itself, the same for every app, then the libraries.
+      # Do not raise Gradle's number of tries instead: it waits again for every file, so a refused runner hangs until the
+      # time limit rather than failing in a minute.
+      - name: Gradle cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/wrapper
+          key: gradle-${{ runner.os }}-${{ hashFiles(format('{0}/android/gradle/wrapper/gradle-wrapper.properties', matrix.app.path)) }}
+      # The libraries follow from the plugins, which `cap sync` has just written to capacitor.settings.gradle with their
+      # versions, so this must stay after it. Apps with the same plugins share one copy. A new set of plugins starts from
+      # the newest copy and fetches only what is missing; a new Android toolchain starts afresh, so old ones do not pile up.
+      - name: Android libraries cache
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.gradle/caches/modules-2
+          key: android-libraries-${{ runner.os }}-${{ hashFiles(format('{0}/android/build.gradle', matrix.app.path), format('{0}/android/variables.gradle', matrix.app.path)) }}-${{ hashFiles(format('{0}/android/capacitor.settings.gradle', matrix.app.path)) }}
+          restore-keys: android-libraries-${{ runner.os }}-${{ hashFiles(format('{0}/android/build.gradle', matrix.app.path), format('{0}/android/variables.gradle', matrix.app.path)) }}-
+
       - name: Assemble debug
         working-directory: ${{ matrix.app.path }}/android
         run: ./gradlew assembleDebug

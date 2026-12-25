@@ -321,5 +321,5 @@ Install with `adb install -r app-debug.apk`, or copy the file to the phone and o
 
 ## Workflows
 
-- `native.yaml` builds unsigned apps on native changes: Android for the apps a pull request affects, and the iOS simulator on `main` or by hand.
+- `native.yaml` builds unsigned apps on native changes: Android for the apps a pull request affects, and the iOS simulator on `main` or by hand. The Android builds keep Gradle and its libraries between runs, one copy for each set of plugins. If one still fails with `429 Too Many Requests` from Maven Central, it had to download something and the server refused that runner: re-run the failed job, which gets another runner and whatever the other jobs have saved.
 - `release-native.yaml` (manual) is a CI alternative to the release scripts. It has never been run, and its header lists what it needs and what will likely need fixing first.

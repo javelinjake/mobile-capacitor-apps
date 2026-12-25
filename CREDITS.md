@@ -9,6 +9,7 @@ Every font is installed from [Fontsource](https://fontsource.org) through npm an
 | Archivo Black | `@fontsource/archivo-black` |
 | Barlow Condensed | `@fontsource/barlow-condensed` |
 | Jersey 10 | `@fontsource/jersey-10` |
+| Jersey 15 | `@fontsource/jersey-15` |
 | Nunito | `@fontsource/nunito` |
 | Work Sans | `@fontsource/work-sans` |
 

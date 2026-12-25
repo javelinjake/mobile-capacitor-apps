@@ -1,0 +1,104 @@
+import type { AreaId, BenchId, PlaceId, Save, Seller } from '../rules/types'
+import type { Direction, Tile } from '../rules/walk'
+
+/** Everywhere you can walk about. An area of the rules is one of these, or an outside and its insides. */
+export type RoomId
+  = | 'bedroom' | 'bathroom' | 'kitchen' | 'garden' | 'garage'
+    | 'street' | 'post-office' | 'cafe' | 'cottage' | 'flats' | 'shop'
+    | 'harbour' | 'chandlery'
+    | 'allotments'
+    | 'station' | 'tram'
+    | 'pier' | 'arcade'
+    | 'works'
+    | 'observatory' | 'dome'
+    | 'lighthouse' | 'lens-room'
+
+/**
+ * What a thing says once a part is fitted: at once, or from the `nextDay` when it is about what people have done since.
+ * `says` has to be true in the minute it can first be read.
+ */
+export interface Later {
+  after: string
+  nextDay?: true
+  says: string[]
+}
+
+/** What pressing A on a thing does. */
+export type Use
+  /** Says something, and something else later: the last one that counts wins. `label` is "Look at the lamp". */
+  = | { kind: 'look', label: string, says: string[], later?: Later[] }
+  /** The broken thing itself: measure it, fit it, look at it. Its words are in `story/parts.ts`. */
+    | { kind: 'part', part: string }
+  /** One of your printers. Only there while you work in this room and have that many. */
+    | { kind: 'printer', slot: number }
+  /** Where finished prints wait, by your printers. */
+    | { kind: 'shelf' }
+    | { kind: 'bench', bench: BenchId }
+  /** Somewhere to buy things. Pat's takes parcels as well. */
+    | { kind: 'counter', seller: Seller }
+  /** A bigger place to work, with its price on it. Gone once it is yours. */
+    | { kind: 'for-sale', place: PlaceId }
+    | { kind: 'bed' } | { kind: 'pegboard' } | { kind: 'tram-stop' } | { kind: 'stall' }
+
+export interface Thing {
+  /** Its own in this room. */
+  id: string
+  /** The tiles it fills. You cannot walk on them, and you stand beside one to use it. */
+  at: Tile[]
+  /** Extra tiles that count as a tap on it: the part of the picture that stands above its tiles. */
+  tap?: Tile[]
+  use: Use
+  /** Once this part is fitted you can walk through it: a gate. */
+  clearedBy?: string
+  /** There only while this is so. */
+  when?: (save: Save) => boolean
+}
+
+/** Why a way through is shut: something to say, the ticket to offer, or a place to buy. */
+export type Shut = { says: string[] } | { offers: 'ticket' } | { buys: PlaceId }
+
+export interface Door {
+  /** The tiles you step into to go through. They can be off the edge of the map. */
+  at: Tile[]
+  /** Extra tiles that count as a tap on it. */
+  tap?: Tile[]
+  to: { room: RoomId, entrance: string }
+  /** What it is, for the screen reader and the map: "The post office". */
+  name: string
+  /** What it is until you buy it, when that is not the same: "The empty shop". */
+  forSale?: string
+  shut?: (save: Save) => Shut | null
+}
+
+/** Where somebody stands, and which way they look. */
+export interface Standing {
+  at: Tile
+  facing: Direction
+}
+
+export interface Room {
+  id: RoomId
+  area: AreaId
+  /** "The high street", for the screen reader. */
+  name: string
+  /** Under the sky: daylight comes and goes, and you can ride the bike. */
+  outside: boolean
+  width: number
+  height: number
+  /**
+   * One string a row, one letter a tile. `#` cannot be walked on. Anything else can, and says what it sounds like: `.` is
+   * a floor indoors and a path outside, `,` grass, `=` planks, `:` a path and `;` a floor.
+   */
+  map: string[]
+  things: Thing[]
+  doors: Door[]
+  /** Where you come in, by where you came from. */
+  entrances: Record<string, Standing>
+  /** Where people stand, by name. `people.ts` says who, and when. */
+  spots: Record<string, Standing>
+}
+
+/** A rectangle of tiles, row by row. */
+export function tiles(x: number, y: number, width = 1, height = 1): Tile[] {
+  return Array.from({ length: width * height }, (_, index) => ({ x: x + index % width, y: y + Math.floor(index / width) }))
+}

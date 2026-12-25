@@ -1,0 +1,191 @@
+import type { Save } from '../src/rules/types'
+import { describe, expect, it } from 'vitest'
+import { buyGear, buySpool } from '../src/rules/buying'
+import { sleep } from '../src/rules/day'
+import { canGo } from '../src/rules/jobs'
+import { startPrint } from '../src/rules/printing'
+import { decodeSave, newSave, SAVE_VERSION, UPGRADES } from '../src/rules/save'
+import { village } from '../src/rules/village'
+import { everywhere, fitted, saveWith } from './save-with'
+
+/** A village with something in every field. */
+function livedIn(): Save {
+  let save = saveWith({
+    seed: 77,
+    day: 13,
+    minute: 21 * 60,
+    cash: 300,
+    open: everywhere,
+    hasTicket: true,
+    place: 'shop',
+    fitted: { ...fitted('gate-handle', 'reel-handle', 'stall-pegs'), 'radio-knob': { day: 9, plastic: 'PLA', pieces: 1 } },
+    lastFitted: { 'Mrs Lall': 11 },
+    cracks: [{ part: 'radio-knob', day: 16 }],
+    asked: ['hose-joint'],
+    measured: ['hose-joint'],
+    carrying: [{ part: 'dragon-eggs', plastic: 'PLA', for: 'order-4' }],
+    orders: [{ id: 'order-4', item: 'dragon-eggs', price: 24, note: 512 }],
+    nextOrder: 5,
+    stock: { 'gate-handle': 2 },
+    friends: ['radio-knob'],
+    lastStall: 13,
+    seen: ['tram-runs'],
+  })
+  save = buyGear(village, save, 'travelling-printer')
+  save = startPrint(village, sleep(village, save), 'printer-2', 'hose-joint', 'PETG', 'allotments')
+  return buySpool(village, save, 'PETG')
+}
+const without = (save: Save, ...fields: (keyof Save)[]) => Object.fromEntries(Object.entries(save).filter(([field]) => !fields.includes(field as keyof Save)))
+
+/** What was read, or an error with why not. */
+function read(raw: unknown): Save {
+  const result = decodeSave(village, raw)
+  if (!result.ok)
+    throw new Error(result.detail)
+  return result.value
+}
+
+describe('reading a stored save', () => {
+  it('gives back exactly what was stored, as text or already parsed', () => {
+    // 1. Set up: a new village, and one that has been lived in
+    const saves = [newSave(5), livedIn()]
+
+    // 2. Do one thing: store each as text and read it back
+    const back = saves.map(save => read(JSON.stringify(save)))
+
+    // 3. Check: the same, to the last print, whichever way it comes
+    expect(back).toEqual(saves)
+    expect(read(saves[1])).toEqual(saves[1])
+  })
+
+  it('leaves a save from a newer version of the game well alone', () => {
+    // 1. Set up: a save from the version after this one, with something in it nobody here has heard of
+    const newer = { ...newSave(5), version: SAVE_VERSION + 1, boat: 'red' }
+
+    // 2. Do one thing: read it
+    const result = decodeSave(village, newer)
+
+    // 3. Check: it says why, so nothing writes over it
+    expect(result).toMatchObject({ ok: false, reason: 'future' })
+  })
+
+  it('brings an old save up to date, one step at a time', () => {
+    // 1. Set up: a save from two versions back, when money was in pence and the day had another name
+    const { cash: _cash, day: _day, ...same } = newSave(5)
+    const old = { ...same, version: SAVE_VERSION - 2, pence: 4200, morning: 9 }
+    const upgrades = {
+      [SAVE_VERSION - 2]: ({ pence, ...rest }: Record<string, unknown>) => ({ ...rest, cash: pence as number / 100 }),
+      [SAVE_VERSION - 1]: ({ morning, cash, ...rest }: Record<string, unknown>) => ({ ...rest, day: morning, cash: cash as number + 1 }),
+    }
+
+    // 2. Do one thing: read it with those two steps, and with only the first
+    const result = decodeSave(village, old, upgrades)
+    const missing = decodeSave(village, old, { [SAVE_VERSION - 2]: upgrades[SAVE_VERSION - 2]! })
+
+    // 3. Check: both steps were taken in order, and a missing one is a refusal and not a guess
+    expect(result).toEqual({ ok: true, value: { ...newSave(5), day: 9, cash: 43 } })
+    expect(missing).toMatchObject({ ok: false, reason: 'invalid', detail: `Error: No way on from version ${SAVE_VERSION - 1}` })
+  })
+
+  it('has a step ready for every version there has ever been', () => {
+    // 1. Set up: every version before this one
+    const versions = Array.from({ length: SAVE_VERSION - 1 }, (_, index) => index + 1)
+
+    // 2. Do one thing: look for the way on from each
+    const missing = versions.filter(version => !UPGRADES[version])
+
+    // 3. Check: none is missing, so raising the version without one turns this red
+    expect(missing).toEqual([])
+  })
+
+  it('fills in what is missing from the rest of the village, rather than losing it', () => {
+    // 1. Set up: a lived-in village with half its fields gone, and one with only its day and one plastic
+    const save = { ...livedIn(), gear: ['backpack' as const] }
+    const holes = without(save, 'open', 'canCarry', 'nextOrder', 'measured', 'friends', 'today', 'seen', 'lastStall')
+
+    // 2. Do one thing: read them
+    const back = read(holes)
+    const bare = read({ version: 1, day: 4, spools: { PLA: 3 } })
+
+    // 3. Check: the gate is still open, the backpack still holds four, and the next order gets a new number
+    expect([back.cash, back.printers, back.fitted]).toEqual([save.cash, save.printers, save.fitted])
+    expect([canGo(back, 'street'), back.canCarry, back.friends, back.today]).toEqual([true, 4, [], []])
+    expect(back.orders.map(({ id }) => id)).not.toContain(`order-${back.nextOrder}`)
+    expect(back.measured).toContain('hose-joint')
+    expect(bare).toEqual({ ...newSave(0), day: 4, spools: { PLA: 3, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 } })
+  })
+
+  it('lets go of a part the game no longer has, and keeps the rest', () => {
+    // 1. Set up: a village with a part in every list that is not one of the 60
+    const save = saveWith({
+      asked: ['gate-handle', 'cat-flap'],
+      fitted: { 'cat-flap': { day: 1, plastic: 'PLA', pieces: 1 } },
+      cracks: [{ part: 'cat-flap', day: 4 }],
+      printers: [{ id: 'printer-1', kind: 'small', job: { part: 'cat-flap', plastic: 'PLA', left: 5, takes: 9 } }],
+      shelf: [{ part: 'cat-flap', plastic: 'PLA' }],
+      carrying: [{ part: 'cat-flap', plastic: 'PLA' }],
+      orders: [{ id: 'order-1', item: 'cat-flap', price: 5, note: 0 }],
+      stock: { 'cat-flap': 1 },
+      friends: ['cat-flap'],
+    })
+
+    // 2. Do one thing: read it, and sleep on it
+    const back = read(save)
+
+    // 3. Check: no flap anywhere, Bex is still waiting, and the night goes by without a hitch
+    expect(JSON.stringify(back)).not.toContain('cat-flap')
+    expect(back.asked).toEqual(['gate-handle'])
+    expect(sleep(village, { ...back, minute: 21 * 60 }).day).toBe(2)
+  })
+
+  it('says when it is not a save at all', () => {
+    // 1. Set up: things that are not saves
+    const nonsense = ['', '{"version":1', 'null', '[]', '7', null, undefined, {}, { version: '1' }, { version: 1.5 }, { version: 0 }]
+
+    // 2. Do one thing: read each
+    const results = nonsense.map(raw => decodeSave(village, raw))
+
+    // 3. Check: invalid, every one, and never an error
+    expect(results.map(result => result.ok ? 'fine' : result.reason)).toEqual(nonsense.map(() => 'invalid'))
+  })
+
+  it('says when one field has the wrong thing in it, for every field there is', () => {
+    // 1. Set up: a lived-in village, and one wrong thing for each of its fields
+    const save = livedIn()
+    const wrong: Record<Exclude<keyof Save, 'version'>, unknown> = {
+      seed: 'seven',
+      day: 0,
+      minute: Number.NaN,
+      cash: -1,
+      open: ['the moon'],
+      hasTicket: 'yes',
+      place: 'castle',
+      asked: 'gate-handle',
+      measured: [3],
+      found: [null],
+      fitted: { 'gate-handle': { day: 1, plastic: 'cheese', pieces: 1 } },
+      lastFitted: { Bex: null },
+      cracks: [{ part: 'gate-handle' }],
+      printers: [{ id: 'printer-1', kind: 'huge', job: null }],
+      spools: { PLA: -2 },
+      shelf: [{ part: 'gate-handle', plastic: 'ASA', bench: 'pier' }],
+      carrying: [null],
+      canCarry: 0,
+      gear: ['hoverboard'],
+      orders: [{ id: 'order-1', item: 'gate-handle', price: '7', note: 0 }],
+      nextOrder: null,
+      stock: { 'gate-handle': 1.5 },
+      friends: {},
+      lastStall: 'Saturday',
+      today: [{ what: 'stolen', count: 1, money: 5 }],
+      seen: [1],
+    }
+
+    // 2. Do one thing: read it with each one wrong in turn
+    const results = Object.entries(wrong).map(([field, value]) => [field, decodeSave(village, { ...save, [field]: value })] as const)
+
+    // 3. Check: each is refused by name, so nothing half read is ever played
+    expect(results.filter(([, result]) => result.ok).map(([field]) => field)).toEqual([])
+    expect(results.every(([field, result]) => !result.ok && result.detail.includes(field))).toBe(true)
+  })
+})

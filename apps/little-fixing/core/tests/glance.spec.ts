@@ -1,0 +1,161 @@
+import type { Save } from '../src/rules/types'
+import { describe, expect, it } from 'vitest'
+import { rooms } from '../src/places/rooms'
+import { wayOn } from '../src/play/glance'
+import { guide, thingOf } from '../src/play/guide'
+import { press } from '../src/play/press'
+import { village } from '../src/rules/village'
+import { scenes } from '../src/story/scenes'
+import * as told from '../src/story/told'
+import { everywhere, fitted, saveWith } from './save-with'
+
+const allParts = village.parts.map(({ id }) => id)
+const everyScene = scenes.map(({ id }) => id)
+/** Left to find your own way, unless a test says otherwise. */
+const way = (save: Save, changes: Partial<{ following: string | null, isLed: boolean }> = {}) => wayOn(village, save, { following: null, isLed: false, here: null, ...changes })
+const outOfTheGate = (changes: Partial<Save> = {}) => saveWith({ day: 2, minute: 600, open: ['home', 'street'], fitted: fitted('gate-handle'), lastFitted: { Bex: 1 }, seen: ['first-morning'], ...changes })
+/** Everything mended but these, every scene played but those, and nobody ready to ask again. */
+function lateOn(unmended: string[], unseen: string[], changes: Partial<Save> = {}) {
+  return saveWith({
+    day: 30,
+    minute: 14 * 60,
+    place: 'works-2',
+    hasTicket: true,
+    open: everywhere,
+    fitted: fitted(...allParts.filter(id => !unmended.includes(id))),
+    seen: everyScene.filter(id => !unseen.includes(id)),
+    ...changes,
+  })
+}
+
+describe('the footprints', () => {
+  it('lead on the first morning, and stop when the gate opens', () => {
+    // 1. Set up: Bex has asked about the gate, and then it is mended and there is a radio to see to
+    const first = saveWith({ asked: ['gate-handle'], seen: ['first-morning'] })
+    const after = outOfTheGate({ asked: ['radio-knob'] })
+
+    // 2. Do one thing: ask the way both times
+    const [before, now] = [way(first), way(after)]
+
+    // 3. Check: to the gate, and then nowhere at all
+    expect(before).toEqual(guide(village, first))
+    expect(before.to).not.toBeNull()
+    expect(now.to).toBeNull()
+  })
+
+  it('lead to the job you asked to be shown, until it is done', () => {
+    // 1. Set up: two jobs, and you asked to be shown the letterbox
+    const save = outOfTheGate({ asked: ['radio-knob', 'letterbox-flap'] })
+    const following = 'letterbox-flap'
+
+    // 2. Do one thing: ask the way with it in the notebook, and once it is not
+    const [shown, done] = [way(save, { following }), way({ ...save, asked: ['radio-knob'] }, { following })]
+
+    // 3. Check: to the post office door, and then left to yourself again
+    expect(shown).toEqual(guide(village, save, following))
+    expect(shown.to).toEqual({ room: 'street', thing: thingOf(following) })
+    expect(done).toEqual({ words: '1 thing to mend, 3 people after a word', to: null })
+  })
+
+  it('lead all the time for somebody who has switched that on', () => {
+    // 1. Set up: an ordinary morning with one job
+    const save = outOfTheGate({ asked: ['radio-knob'] })
+
+    // 2. Do one thing: ask the way with it on
+    const led = way(save, { isLed: true })
+
+    // 3. Check: the next thing to do, and where it is
+    expect(led).toEqual(guide(village, save))
+    expect(led.to).not.toBeNull()
+  })
+
+  it('are explained once, as the gate opens', () => {
+    // 1. Set up: at the gate with the handle
+    const save = saveWith({ asked: ['gate-handle'], measured: ['gate-handle'], carrying: [{ part: 'gate-handle', plastic: 'ASA' }] })
+    const gate = rooms.garden.things.find(({ id }) => id === thingOf('gate-handle'))!
+
+    // 2. Do one thing: fit it
+    const { save: after, says } = press(village, save, { thing: gate }, 0)
+
+    // 3. Check: the last thing said is that you can go where you like, and it is remembered
+    expect(says.at(-1)).toEqual(told.first.wander[0])
+    expect(after.seen).toContain('first-wander')
+  })
+})
+
+describe('the line at the bottom, when you are finding your own way', () => {
+  it('says how much there is to do, and not which to do first', () => {
+    // 1. Set up: nothing in the notebook, one job, three with one of them printed, and three after bedtime
+    const three = { asked: ['radio-knob', 'letterbox-flap', 'cup-hooks'], measured: ['cup-hooks'], shelf: [{ part: 'cup-hooks', plastic: 'PLA' as const }] }
+    const saves = [outOfTheGate(), outOfTheGate({ asked: ['radio-knob'] }), outOfTheGate(three), outOfTheGate({ ...three, minute: 20 * 60 + 30 })]
+
+    // 2. Do one thing: read it each time
+    const words = saves.map(save => way(save).words)
+
+    // 3. Check: counts, and bed only as an offer
+    expect(words).toEqual([
+      '4 people after a word',
+      '1 thing to mend, 3 people after a word',
+      '3 things to mend, 1 printed, 1 person after a word',
+      '3 things to mend, 1 printed, or there’s bed',
+    ])
+  })
+
+  it('names the one thing you are carrying, because you picked it up', () => {
+    // 1. Set up: the radio knob in your hand, and the letterbox still to measure
+    const save = outOfTheGate({ asked: ['radio-knob', 'letterbox-flap'], measured: ['radio-knob'], carrying: [{ part: 'radio-knob', plastic: 'ASA' }] })
+
+    // 2. Do one thing: read it
+    const { words, to } = way(save)
+
+    // 3. Check: where it goes, with no footprints to it
+    expect(words).toBe('Fit the knob, on Len’s windowsill')
+    expect(to).toBeNull()
+  })
+
+  it('says what you are waiting for when there is nothing to be done', () => {
+    // 1. Set up: the only job there is, on the printer, with nobody ready to ask
+    const save = outOfTheGate({
+      asked: ['radio-knob'],
+      measured: ['radio-knob'],
+      printers: [{ id: 'printer-1', kind: 'small', job: { part: 'radio-knob', plastic: 'ASA', left: 40, takes: 40 } }],
+      lastFitted: Object.fromEntries(village.parts.map(({ who }) => [who, 1])),
+    })
+
+    // 2. Do one thing: read it
+    const { words } = way(save)
+
+    // 3. Check: the knob, and when
+    expect(words).toBe('Printing the knob, ready at 10:40am')
+  })
+
+  it('still tells you the news that nobody else would', () => {
+    // 1. Set up: the note under the works door, Bex gone on up to the lens, and the light about to come on
+    const note = lateOn(['telescope-focus-knob', 'dome-wheel', 'star-map-pins', 'walking-stick-foot', 'lighthouse-door-handle', 'lens-gear'], [])
+    const early = note.seen.filter(id => scenes.find(scene => scene.id === id)!.asks !== 'telescope-focus-knob')
+    const saves = [{ ...note, seen: early, asked: [] }, lateOn(['lens-gear'], ['the-dark-lens'], { lastFitted: { Ida: 29 } }), lateOn([], ['the-light', 'last-tram'])]
+
+    // 2. Do one thing: read each
+    const words = saves.map(save => way(save).words)
+
+    // 3. Check: the same as ever, and still no footprints
+    expect(words).toEqual(saves.map(save => guide(village, save).words))
+    expect(words[0]).toBe('There’s something at Unit 4')
+    expect(words.slice(1)).toEqual(['Bex wants to see the lens', 'Wait for the light'])
+    expect(saves.map(save => way(save).to)).toEqual([null, null, null])
+  })
+
+  it('fits on its two lines however much there is to do', () => {
+    // 1. Set up: every village from the first day to the last, with everything there is to find in the notebook
+    const everything = village.parts.map((_, index) => {
+      const save = lateOn(allParts.slice(index), [], { day: 40, minute: 600 })
+      return { ...save, asked: allParts.slice(index).filter(id => village.parts.find(part => part.id === id)!.findAfter) }
+    })
+
+    // 2. Do one thing: read each, by day and by night
+    const words = everything.flatMap(save => [way(save).words, way({ ...save, minute: 21 * 60 }).words])
+
+    // 3. Check: never blank, and never longer than the longest the guide has to say
+    expect(words.every(line => line.length > 0 && line.length <= 60)).toBe(true)
+  })
+})

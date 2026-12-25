@@ -2,7 +2,7 @@
 
 A monorepo for designing, building and running mobile apps and games from one React and TypeScript codebase per product. Each product runs as an installable PWA and as an iOS and Android app through Capacitor, on a shared foundation: a design system built for phones, an offline write queue, a typed layer over native device APIs, a backend factory for Payload and Better Auth, and tooling that scaffolds, brands, checks and provisions each new app.
 
-Six products are built on it so far: a football club management game, a daily sports quiz with private leagues in football, rugby and motorsport editions, a realtime party game for a room full of phones, a 3D build-and-drive toy car game, an idle racing game, and an offline workout logger. They share the platform without depending on each other.
+Seven products are built on it so far: a football club management game, a daily sports quiz with private leagues in football, rugby and motorsport editions, a realtime party game for a room full of phones, a 3D build-and-drive toy car game, an idle racing game, a walk-around pixel-art game played on a handheld drawn round it, and an offline workout logger. They share the platform without depending on each other.
 
 I designed and built all of it: product and interaction design, the client apps, the backends, the realtime server, the shared packages and the tooling. How AI coding agents fit into that work is described [below](#working-with-ai-agents).
 
@@ -37,10 +37,11 @@ I designed and built all of it: product and interaction design, the client apps,
 | **Brick Car** ([`apps/brick-car`](apps/brick-car)) | Build a toy car from bricks, drive it through challenges in a kitchen and a garden, change it and drive again. Runs entirely on the device. | three.js rendering, Rapier physics with a ray-cast vehicle, a fixed-step loop, landscape lock, an app with no backend at all. |
 | **Gym** ([`apps/gym`](apps/gym)) | A workout logger for putting the phone down between sets: log a quick workout, follow your own programme with suggested weights, pick one of seven library programmes or answer a few questions to get one. Free weights, machines, holds, carries, cardio and supersets, with set and rest timers, warm-ups, plate guidance, a guide to every exercise, progress charts, records and backups, all on the device. | Durable data with no backend: every change is one IndexedDB transaction that fails visibly rather than silently, a filterable exercise list from the forms package, offline use from the first launch. |
 | **Skirting Board GP** ([`apps/skirting-board-gp`](apps/skirting-board-gp)) | A tapping game: toy cars race round the skirting boards of a house. Tap the race for coins, spend them on faster motors and more cars, then plan and win races through twelve rooms to the House cup, and go on tour round 36 more houses for about three years of play. The cars keep earning while you are away. No sign-in, adverts or purchases. | An idle-game clock that pays time away once and never twice, a save kept in two alternating checksummed slots, a three.js race drawn at a quality tier that steps down when the phone cannot keep up, sounds made from arithmetic rather than audio files, a game menu docked over the live game. |
+| **Little Fixing** ([`apps/little-fixing`](apps/little-fixing)) | A walk-around game: everything in the village is missing a small part, and you have a 3D printer. Nine places, sixty parts and a story, over three to four hours. Upright it is a handheld with solid buttons; sideways the village fills the screen. No sign-in and no adverts: the high street is free, and one ticket opens the rest. | Phaser drawing a world that React's buttons drive, one game that carries on through a turn of the phone, pixel art painted in code and always drawn at whole device pixels, a test that plays the whole game to its ending, pretend players that hold the pace to a target, sounds and tunes made from arithmetic, one purchase with no account or server behind it. |
 | **Template** ([`apps/template`](apps/template)) | The starting point every new app is copied from: auth, offline-first notes, settings. | The reference wiring for every shared package, and the integration tests that prove one user cannot reach another's data. |
 | **Playground** ([`apps/playground`](apps/playground)) | Every shared component with sample data, in five themes, with a reduced-motion switch. | The design system in isolation. |
 
-**Status.** All six products are in development and playtesting at version 0.1.0. Each builds for iOS and Android through Capacitor and has been built as an Android playtest build; Pixel Pitch has [recorded device playtests](docs/products/pixel-pitch/playtests). Four run on the web as public PWAs ([links above](#lewis-digital-mobile-platform)). The store release tooling is written, but no app has been published to the App Store or Google Play yet.
+**Status.** All seven products are in development and playtesting at version 0.1.0. Each builds for iOS and Android through Capacitor and has been built as an Android playtest build; Pixel Pitch has [recorded device playtests](docs/products/pixel-pitch/playtests). Four run on the web as public PWAs ([links above](#lewis-digital-mobile-platform)). The store release tooling is written, but no app has been published to the App Store or Google Play yet.
 
 ## Visual overview
 
@@ -166,6 +167,7 @@ Per-app detail is in [what each app actually uses](docs/mobile-architecture.md#w
 | Payload 3, Better Auth, Postgres | Backend per product | `@ld/backend` builds each api: accounts, owner-scoped collections, group data, idempotent actions, purchases, push, cron. Deployed to Vercel with Neon Postgres. |
 | Cloudflare Workers, Durable Objects | Realtime | Muddle Club's room server: one object per room, hibernating WebSockets, alarms. |
 | three.js, Rapier | 3D and physics | Brick Car's builder and driving simulation. |
+| Phaser 4 | 2D game engine | Little Fixing's village: the camera, the light and drawing order. The rules and the buttons are outside it. |
 | Canvas 2D | Game rendering | Pixel Pitch's mini-games and replays, through `@ld/game` (fixed-step loop, atlases, recolouring, audio). |
 | RevenueCat, AdMob, Firebase Messaging | Store services | Purchases with a server-side ledger, rewarded ads with server-side verification, push. |
 | PostHog, Sentry | Telemetry | Consent-gated: SDKs load only after a yes, with a typed event map checked at compile time. |
@@ -185,6 +187,7 @@ flowchart TB
     MC["Muddle Club<br/>app · core · room · content · brand"]
     BC["Brick Car<br/>app · core"]
     SB["Skirting Board GP<br/>app · core · art · brand"]
+    LF["Little Fixing<br/>app · core · brand"]
     GY["Gym<br/>app · brand"]
     TP["Template<br/>app · api · brand"]
   end
@@ -374,13 +377,13 @@ No performance figures are claimed here; these are the mechanisms in the code.
 
 ## Testing and code quality
 
-**Test files:** 475 in total.
+**Test files:** 588 in total.
 
 | Kind | Files | Where |
 | --- | --- | --- |
-| Unit | 363 | Shared packages (107), game rules in each `core` (110 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club and Skirting Board GP), app logic, the room server, tooling (24) |
+| Unit | 474 | Shared packages (110), game rules in each `core` (149 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club, Skirting Board GP and Little Fixing), app logic, the room server, tooling (24) |
 | Integration | 68 | Each api against a real Postgres (Pixel Pitch 42, Undisclosed Fee 13 run against each of its three edition apis, Template 12) and the Muddle Club Worker (1) |
-| End-to-end | 44 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template |
+| End-to-end | 46 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template |
 
 **Architecture check.** [`architecture-check.sh`](tooling/architecture-check/architecture-check.sh) runs in every workspace. Its rules, by group:
 
@@ -389,7 +392,7 @@ No performance figures are claimed here; these are the mechanisms in the code.
 
 - **Client apps**: no api or auth client inside components; shared folders never import features or pages; features never import each other (aliases and resolved relative paths); no queries or mutations in pages; no persisted TanStack mutations; no Capacitor or Sentry Capacitor imports; no `navigator.onLine`; no tokens in `localStorage`; no service worker registration outside `@ld/pwa`; no backend imports; only `import type` from an api package; no secret-looking `VITE_` variables; no direct PWA plugin; no `Date.now()` or `new Date()` in screens; no direct haptics in screens; no raw `env(safe-area-inset-*)`; no browser dialogs; an allow-list for exceptions that fails when an entry goes stale.
 - **APIs**: every collection is owned, group or marked public; no server imports in client components; no secret-looking `NEXT_PUBLIC_` variables; bulk writes pass their result to `assertBulk`.
-- **Game rules (`core`)**: no React, Capacitor, Payload or Node imports; no `Math.random`, `Date.now`, `performance.now`, `crypto.randomUUID` or `new Date()`.
+- **Game rules (`core`)**: no React, Phaser, Capacitor, Payload or Node imports; no `Math.random`, `Date.now`, `performance.now`, `crypto.randomUUID` or `new Date()`.
 - **Workers**: no app framework imports; no secrets in the committed config.
 - **Shared packages**: a forbidden-dependency list per package; plugins only in `@ld/native`; packages never import apps.
 - **CI**: workflows may run only the smoke tests, never the full end-to-end suite or Lighthouse.
@@ -399,7 +402,7 @@ The check has its own tests, which build throwaway workspaces and run the real s
 
 </details>
 
-**Continuous integration** ([`checks.yaml`](.github/workflows/checks.yaml)) runs only what must block a merge, on the workspaces a change affects: lint, types, unit tests and the architecture check; for each client a mock-data production build, the bundle budget and the `@smoke` end-to-end tests on the phone profile (capped at three minutes); for each api migrations on an empty Postgres, integration tests and a production build. [`native.yaml`](.github/workflows/native.yaml) builds Android for the apps a pull request affects, and iOS on `main` for the apps a push changed (or every app, run by hand). [`security.yaml`](.github/workflows/security.yaml) audits dependencies on every pull request, every push to `main` and weekly, and Dependabot keeps the GitHub Actions, pinned by commit, up to date. The full end-to-end suite and Lighthouse run locally.
+**Continuous integration** ([`checks.yaml`](.github/workflows/checks.yaml)) runs only what must block a merge, on the workspaces a change affects: lint, types, unit tests and the architecture check; for each client a mock-data production build, the bundle budget and the `@smoke` end-to-end tests on the phone profile (capped at three minutes); for each api migrations on an empty Postgres, integration tests and a production build. [`native.yaml`](.github/workflows/native.yaml) builds Android for the apps a pull request affects, and iOS on `main` for the apps a push changed (or every app, run by hand). The Android builds keep Gradle and its libraries between runs. [`security.yaml`](.github/workflows/security.yaml) audits dependencies on every pull request, every push to `main` and weekly, and Dependabot keeps the GitHub Actions, pinned by commit, up to date. The full end-to-end suite and Lighthouse run locally.
 
 **Type safety.** TypeScript `strict` with unused locals and parameters as errors. There is no `any` and no `@ts-ignore` in shared package source; `@ts-expect-error` appears only in compile-time tests of the telemetry event map. The backend factory uses documented casts where a shared package cannot name each app's generated Payload types.
 

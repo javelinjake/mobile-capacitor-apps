@@ -1,0 +1,49 @@
+/* The light coming back on: the picture is the whole screen, and the words are along the bottom of it. */
+@layer components {
+  .lf-ending {
+    background-color: #151A4A;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0 max(0.875rem, var(--safe-right, 0px)) calc(var(--safe-bottom, 0px) + 0.875rem) max(0.875rem, var(--safe-left, 0px));
+    touch-action: none;
+  }
+  .lf-ending-words {
+    position: relative;
+    width: min(100%, 34rem);
+  }
+  .lf-ending-speech {
+    display: flex;
+    gap: 0.75rem;
+    align-items: flex-start;
+    animation: lf-ending-in 260ms ease-out;
+  }
+  .lf-ending-speech img {
+    flex: none;
+    image-rendering: pixelated;
+  }
+  .lf-ending-on {
+    position: relative;
+    width: min(100%, 17rem);
+  }
+  /* On its side: the button beside the words, so the four of you stay in sight above them. */
+  @media (min-aspect-ratio: 1/1) {
+    .lf-ending {
+      flex-direction: row;
+      justify-content: center;
+      align-items: flex-end;
+    }
+    .lf-ending-words {
+      width: min(34rem, 72%);
+    }
+    .lf-ending-on {
+      width: auto;
+      flex: none;
+    }
+  }
+  @keyframes lf-ending-in {
+    from { opacity: 0; }
+  }
+}

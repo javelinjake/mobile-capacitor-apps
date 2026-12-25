@@ -1,0 +1,40 @@
+import type { Room, RoomId } from './types'
+import { allotments } from './allotments'
+import { chandlery, harbour } from './harbour'
+import { dome, observatory } from './hill'
+import { bedroom, garden, kitchen } from './home'
+import { bathroom, garage } from './home-more'
+import { lensRoom, lighthouse } from './lighthouse'
+import { arcade, pier } from './pier'
+import { station } from './station'
+import { street } from './street'
+import { cafe, cottage, flats, postOffice, shop } from './street-insides'
+import { tramInside } from './tram'
+import { works } from './works'
+
+/** Everywhere there is. */
+export const rooms: Record<RoomId, Room> = {
+  bedroom,
+  bathroom,
+  kitchen,
+  garden,
+  garage,
+  street,
+  'post-office': postOffice,
+  cafe,
+  cottage,
+  flats,
+  shop,
+  harbour,
+  chandlery,
+  allotments,
+  station,
+  'tram': tramInside,
+  pier,
+  arcade,
+  works,
+  observatory,
+  dome,
+  lighthouse,
+  'lens-room': lensRoom,
+}

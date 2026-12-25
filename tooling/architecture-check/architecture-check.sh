@@ -306,8 +306,8 @@ fi
 # core packages (apps/<slug>/core): pure logic shared by the app and its api
 # ---------------------------------------------------------------------------
 if [[ "$(basename "$APP_DIR")" == "core" && -d src ]]; then
-  scan "core packages are pure TypeScript. No React, Capacitor, Payload, browser or Node-only imports" \
-    "from ['\"](react|react-dom|react-router|@capacitor/|payload|@payloadcms/|@ld/backend|@ld/native|@ld/ui|@ld/mobile-ui|node:)" src
+  scan "core packages are pure TypeScript. No React, Phaser, Capacitor, Payload, browser or Node-only imports" \
+    "from ['\"](react|react-dom|react-router|phaser|@capacitor/|payload|@payloadcms/|@ld/backend|@ld/native|@ld/ui|@ld/mobile-ui|node:)" src
   # Any use, called or not (`random = Math.random` as a default is as bad as a call). Comment lines are skipped, so a
   # comment can explain the rule without tripping it.
   report "core packages must be deterministic. Use the seeded random from @ld/utils/random and the now passed in, not Math.random, Date.now, performance.now, crypto randomness or new Date()" < <(

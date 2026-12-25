@@ -78,6 +78,10 @@ three). `pnpm review` checks the ones marked **checked**.
   the finger to lift, and with two thumbs going most of them never arrive. Keep `onClick` for keys and screen readers
   (`event.detail === 0`), set `touch-none`, put `data-haptics="none"` on it and tick through the haptics preference
   yourself. The numbers it throws up move outside React, from a fixed pool. See `TapSurface` in Skirting Board GP.
+- **A button that is held down says so** (`data-hold`, on it or on the pad it is part of). Half a second in, Android takes a
+  held finger for a long press and adds a buzz of its own, so walking in Little Fixing buzzed twice: once on the press and
+  again once you were moving. `useNativeFeel` stops that for anything marked. A marked control gets no `click` from a touch,
+  so it works, and ticks, from `onPointerDown`. See `WalkPad` in Little Fixing.
 
 ## 3D and canvas
 

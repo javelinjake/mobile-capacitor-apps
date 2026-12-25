@@ -182,6 +182,20 @@
         "initialJsKb": 400
       },
       "deployable": true
+    },
+    {
+      "slug": "little-fixing",
+      "packageName": "@ld/app-little-fixing",
+      "path": "apps/little-fixing/app",
+      "core": {
+        "packageName": "@ld/little-fixing-core",
+        "path": "apps/little-fixing/core"
+      },
+      "web": "playtest",
+      "budget": {
+        "initialJsKb": 400
+      },
+      "deployable": false
     }
   ]
 }

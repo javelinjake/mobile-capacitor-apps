@@ -1,0 +1,126 @@
+import type { Save } from '@ld/little-fixing-core'
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { standInCanvas } from '../canvas'
+import { openPage } from '../page'
+
+beforeEach(() => {
+  standInCanvas()
+  vi.stubGlobal('matchMedia', () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} }))
+})
+
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+const QUARTER_TO_ELEVEN = 22 * 60 + 45
+const openBedtime = (save: Partial<Save> = {}) => openPage({ kind: 'bedtime' }, { save: { day: 2, minute: QUARTER_TO_ELEVEN, ...save } })
+const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
+const printing = (part: string, left: number): Save['printers'][number] => ({ id: 'printer-1', kind: 'small', job: { part, plastic: 'PETG', left, takes: left } })
+const money = () => within(screen.getByRole('list', { name: 'Today’s money' })).getAllByRole('listitem').map(line => line.textContent)
+
+describe('bedtime', () => {
+  it('adds up what came in and what went out today', () => {
+    // 1. Set up: a day with parcels, one paid repair, one done for nothing, and a spool bought
+    const today: Save['today'] = [
+      { what: 'bought', name: 'Spool of ASA', count: 1, money: -20 },
+      { what: 'mended', count: 2, money: 23 },
+      { what: 'posted', count: 4, money: 52 },
+    ]
+
+    // 2. Do one thing: go to bed
+    openBedtime({ today })
+
+    // 3. Check: what came in first, then what went out
+    screen.getByRole('dialog', { name: 'That’s Tuesday done.' })
+    expect(money()).toEqual(['4 parcels posted+£52', '2 things mended+£23', 'A spool of ASA−£20'])
+  })
+
+  it('has a kind word for a day when nothing was sold or bought', () => {
+    // 1. Set up: nothing in the ledger, and nothing printing
+    // 2. Do one thing: go to bed
+    openBedtime({ today: [] })
+
+    // 3. Check: no empty list, and no fuss
+    screen.getByText('Nothing in and nothing out. Some days are for walking about.')
+    screen.getByText('Nothing’s printing. It’ll be a quiet night.')
+    expect(screen.queryByRole('list')).toBeNull()
+  })
+
+  it('says the lever will be ready when you wake, if it will', () => {
+    // 1. Set up: the lever has two hours to go, and it is a quarter to eleven
+    // 2. Do one thing: go to bed
+    openBedtime({ asked: ['tram-lever'], printers: [printing('tram-lever', 120)] })
+
+    // 3. Check: it is done long before seven
+    screen.getByText('The lever will be ready when you wake.')
+  })
+
+  it('says what time it will be done, if that is after seven', () => {
+    // 1. Set up: the lever has ten hours to go, and it is a quarter to eleven
+    // 2. Do one thing: go to bed
+    openBedtime({ asked: ['tram-lever'], printers: [printing('tram-lever', 600)] })
+
+    // 3. Check: a quarter to nine, and nothing about waking up to it
+    screen.getByText('The lever won’t be done until 8:45am.')
+  })
+
+  it('reminds you on a Friday that the stall is tomorrow', () => {
+    // 1. Set up: a Friday, with the stall up and three things in the box
+    const fitted = { 'stall-pegs': { day: 3, plastic: 'PETG', pieces: 1 } } as const
+
+    // 2. Do one thing: go to bed
+    openBedtime({ day: 5, fitted, stock: { 'vent-clips': 2, 'cable-clips': 1 } })
+
+    // 3. Check: it says so, and counts the box
+    screen.getByText('Tomorrow’s Saturday. There are 3 things in the box for the stall.')
+  })
+
+  it('says nothing about the stall or parcels on the night the light comes back', () => {
+    // 1. Set up: a Saturday with the stall still open, things in the box and a parcel in your hand
+    const saturday: Partial<Save> = { day: 27, minute: 21 * 60 + 30, stock: { 'vent-clips': 2 }, carrying: [{ part: 'gate-handle', plastic: 'ASA', for: 'order-1' }] }
+    const mended = (id: string, day: number) => ({ [id]: { day, plastic: 'Nylon' as const, pieces: 1 } })
+    const about = /stall|parcel/
+
+    // 2. Do one thing: go to bed, on any Saturday and then on that one
+    const { unmount } = openBedtime({ ...saturday, fitted: mended('stall-pegs', 3) })
+    const usual = screen.queryAllByText(about).length
+    unmount()
+    openBedtime({ ...saturday, fitted: { ...mended('stall-pegs', 3), ...mended('lens-gear', 27) }, seen: ['the-light'] })
+
+    // 3. Check: both are worth knowing on the first, and neither on the second
+    expect(usual).toBe(2)
+    expect(screen.queryAllByText(about)).toEqual([])
+  })
+
+  it('sleeps until seven the next morning, and what was printing is done', () => {
+    // 1. Set up: the lever on the printer, with two hours to go
+    const { session, shown } = openBedtime({ asked: ['tram-lever'], printers: [printing('tram-lever', 120)] })
+
+    // 2. Do one thing: sleep, and wait for the dark to come and go
+    press('Sleep until 7')
+    act(() => Array.from({ length: 90 }).forEach(() => session.tick(1 / 30)))
+
+    // 3. Check: day 3, seven o’clock, and the printer has finished
+    const { save, page } = shown()
+    expect(page).toBeNull()
+    expect({ day: save.day, minute: save.minute }).toEqual({ day: 3, minute: 7 * 60 })
+    expect(save.printers[0]!.job).toBeNull()
+  })
+
+  it('lets you stay up', () => {
+    // 1. Set up: a quarter to eleven, at the bed
+    const { session, shown } = openBedtime()
+
+    // 2. Do one thing: not yet, and wait as long as going to bed would take
+    press('Not yet')
+    act(() => Array.from({ length: 90 }).forEach(() => session.tick(1 / 30)))
+
+    // 3. Check: the page has gone, and it is still tonight, a few minutes on
+    const { page, save } = shown()
+    expect([page, save.day]).toEqual([null, 2])
+    expect(save.minute - QUARTER_TO_ELEVEN).toBeLessThan(10)
+  })
+})

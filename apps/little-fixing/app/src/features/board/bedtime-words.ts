@@ -1,0 +1,80 @@
+import type { Entry, Print, Save } from '@ld/little-fixing-core'
+import { clockWords, DAY_STARTS, findItem, FULL_DAY, hasStall, isFriday, isMonday, isNightOfTheLight, isSaturday, partWords, pounds, stallIsOn, village } from '@ld/little-fixing-core'
+
+/** The end of the day in words: what came in, what is still printing, and what tomorrow is. */
+
+const number = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
+/** What was in the ledger’s own words: "Spool of ASA", "Backpack", "The works, bay 1". */
+function bought(name = 'Something', count: number) {
+  if (count > 1)
+    return `${count} ${name.replace(/^Spool/, 'spools').replace(/^\w+ printer$/, words => `${words.toLowerCase()}s`)}`
+  return /^(?:The|Your) /.test(name) ? name : `A ${name[0]!.toLowerCase()}${name.slice(1)}`
+}
+
+const LINES: Record<Entry['what'], (entry: Entry) => string> = {
+  posted: ({ count }) => `${number(count, 'parcel', 'parcels')} posted`,
+  mended: ({ count }) => `${number(count, 'thing', 'things')} mended`,
+  stall: ({ count }) => `${count} sold on the stall`,
+  bought: ({ name, count }) => bought(name, count),
+}
+const FIRST: Entry['what'][] = ['posted', 'mended', 'stall', 'bought']
+
+export interface TakingsLine { words: string, money: string, isOut: boolean }
+
+/** Today’s money, a line for each kind of thing: what came in first, then what went out. */
+export function takingsLines({ today }: Pick<Save, 'today'>): TakingsLine[] {
+  return [...today]
+    .sort((a, b) => FIRST.indexOf(a.what) - FIRST.indexOf(b.what))
+    .map(entry => ({
+      words: LINES[entry.what](entry),
+      money: entry.money === 0 ? 'thanks' : `${entry.money < 0 ? '−' : '+'}${pounds(Math.abs(entry.money))}`,
+      isOut: entry.money < 0,
+    }))
+}
+
+const list = (names: string[]) => names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]!
+const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
+/** "The lever" when somebody asked for it. A copy to sell goes by its whole name. */
+const called = ({ part, for: whoFor }: Print) => whoFor ? `the ${findItem(village, part).name.toLowerCase()}` : partWords[part]!.carry
+
+/** What the printers will have for you at 7, and anything that will take longer. */
+export function printingWords(save: Save): string {
+  const jobs = save.printers.flatMap(({ job }) => job ? [job] : [])
+  if (jobs.length === 0)
+    return save.shelf.length > 0 ? 'Nothing’s printing. What’s done is waiting for you.' : 'Nothing’s printing. It’ll be a quiet night.'
+  const untilSeven = FULL_DAY + DAY_STARTS - save.minute
+  const ready = jobs.filter(({ left }) => left <= untilSeven)
+  const late = jobs.filter(({ left }) => left > untilSeven)
+  const says = ready.length > 0 ? [`${capital(few(ready))} will be ready when you wake.`] : []
+  const last = Math.max(...late.map(({ left }) => left))
+  return [...says, ...(late.length > 0 ? [`${capital(few(late))} won’t be done until ${clockWords((save.minute + last) % FULL_DAY)}.`] : [])].join(' ')
+}
+
+/** The ones people are waiting for by name, as long as there are only a few. */
+function few(jobs: Print[]): string {
+  const named = jobs.filter(job => !job.for).map(called)
+  const others = jobs.length - named.length
+  if (jobs.length === 1)
+    return called(jobs[0]!)
+  if (named.length === 0 || named.length > 2)
+    return number(jobs.length, 'print', 'prints')
+  return list(others > 0 ? [...named, number(others, 'other', 'others')] : named)
+}
+
+/** Worth knowing before you turn the light out. Two things at most, and usually none. */
+export function worthKnowing(save: Save): string[] {
+  // The one night nobody wants to hear about parcels.
+  if (isNightOfTheLight(save))
+    return []
+  const tomorrow = save.day + 1
+  const inTheBox = Object.values(save.stock).reduce((sum, count) => sum + count, 0)
+  const parcels = save.carrying.filter(print => print.for).length
+  const known: [boolean, string][] = [
+    [stallIsOn(save) && inTheBox > 0, 'The stall’s still open, until ten. Going to bed shuts it for this week.'],
+    [parcels > 0, `You’ve still got ${number(parcels, 'parcel', 'parcels')} to post. ${parcels === 1 ? 'It’ll' : 'They’ll'} keep.`],
+    [isSaturday(tomorrow) && hasStall(save), inTheBox > 0 ? `Tomorrow’s Saturday. ${inTheBox === 1 ? 'There’s' : 'There are'} ${number(inTheBox, 'thing', 'things')} in the box for the stall.` : 'Tomorrow’s Saturday, and there’s nothing in the box for the stall yet.'],
+    [isFriday(tomorrow) && save.fitted['lantern-clips'] !== undefined, 'Tomorrow’s Friday. The market’s on, so there’ll be more orders.'],
+    [isMonday(tomorrow) && save.friends.length > 0, 'Tomorrow’s Monday. Somebody’s friend from the stall will be wanting one too.'],
+  ]
+  return known.filter(([isSo]) => isSo).map(([, words]) => words).slice(0, 2)
+}

@@ -1,0 +1,78 @@
+import type { Save } from '@ld/little-fixing-core'
+import type { Time } from '../art/lighthouse/lens-room'
+import type { Moment, Place, Sprite } from './types'
+import { LENS, LENS_RING, paintGreatLens, paintGreatLensLit, paintLensRing, paintOldGear, paintPolish, paintSpyglass } from '../art/lighthouse/lens'
+import { ARM_STEPS, LENS_ROOM_PICTURE, LENS_ROOM_TALL, paintArms, paintLensRoom, paintPanes, paintPanesLit, paintPostLamp, paintPostLampLit, paintShips } from '../art/lighthouse/lens-room'
+import { seeThrough } from './harbour-helpers'
+import { isDusk, isGold, isNight, looping, still } from './hill-helpers'
+import { takeTurns } from './types'
+
+/** The top of the lighthouse. It takes eight goes to fill the ring, and then it all turns, and the lamp comes on when it gets dark. */
+
+const { left, top, width, height } = LENS_ROOM_PICTURE
+const picture = { x: -left, y: -top, width, height }
+const whole = { x: -left, feet: height - top }
+
+const pieces = (save: Save) => save.fitted['lens-gear']?.pieces ?? 0
+/**
+ * Not when the last piece goes in, but once the light has been round. Up here is the one place you can stand and look at
+ * it in between, while Len says to give it a minute, and nothing is to happen until it has.
+ */
+const hasComeOn = (save: Save) => save.seen.includes('the-light')
+/** Eight goes to a place, eight places round, and it isn’t in any hurry. */
+const TURNS = 8
+const TURN = 0.3
+const turn = (moment: Moment) => takeTurns(moment, TURNS, TURN)
+
+const panes = (time: Time, alpha: Sprite['alpha']): Sprite => still(`panes-${time}`, whole.x, whole.feet, () => paintPanes(time), { layer: 'floor', alpha })
+
+/** The middle of the ring is on the middle of its fifteen tiles. */
+const MIDDLE = { x: 104, y: 92 }
+/** Flat, so whoever stands beside it stands on top of it. */
+const ring = { x: MIDDLE.x - LENS_RING.wide / 2, feet: MIDDLE.y + LENS_RING.foot }
+/** Tall, and in front of the window, so you can see yourself through it while you look out. */
+const lens = { x: MIDDLE.x - LENS.wide / 2, feet: MIDDLE.y + LENS.foot, alpha: seeThrough(4, 8, [0, 1, 2, 3]) }
+/** Once one of its pieces has split. It still goes round, and the lamp stays lit. */
+const ONE_SHORT = 7
+/** All full, one place on looks like where it started. With a gap in it the gap has to go all the way round, two at a time. */
+const gapAt = (moment: Moment) => 2 * takeTurns(moment, TURNS * 4, TURN * 2)
+
+const post = { x: 111, feet: 129 }
+const untilItIsLit = ({ save }: Pick<Moment, 'save'>) => hasComeOn(save) ? null : 'plain'
+
+export const lensRoom: Place = {
+  paint: paintLensRoom,
+  picture,
+  bounds: { ...picture, height: LENS_ROOM_TALL },
+  hasWayOutBelow: true,
+  sprites: [
+    panes('day', () => 1),
+    panes('gold', isGold),
+    panes('dusk', isDusk),
+    panes('night', isNight),
+    still('panes-lit', whole.x, whole.feet, paintPanesLit, { isLit: true, alpha: isNight }),
+    { name: 'ships', x: 48, feet: -37, isLit: true, alpha: isNight, looks: { dim: () => paintShips(false), bright: () => paintShips(true) }, now: moment => !hasComeOn(moment.save) ? null : takeTurns(moment, 5, 0.6) === 1 ? 'bright' : 'dim' },
+    { name: 'arms', ...whole, isLit: true, ...looping(paintArms, ARM_STEPS, TURN * 2, ({ save }) => hasComeOn(save)) },
+    {
+      name: 'lens-ring',
+      ...ring,
+      layer: 'floor',
+      part: 'lens-gear',
+      looks: paintLensRing,
+      now: moment => hasComeOn(moment.save) ? `8/${turn(moment)}` : `${pieces(moment.save)}/0`,
+      cracked: moment => `${ONE_SHORT}/${gapAt(moment)}`,
+    },
+    { name: 'lens', ...lens, looks: round => paintGreatLens(Number(round)), now: moment => hasComeOn(moment.save) ? String(turn(moment)) : '0' },
+    { name: 'lens-lit', ...lens, isLit: true, looks: frame => paintGreatLensLit(Number(frame)), now: moment => hasComeOn(moment.save) ? String(turn(moment)) : null },
+    // Until the big one is lit, somebody has to bring one.
+    { name: 'post-lamp', ...post, looks: { plain: paintPostLamp }, now: untilItIsLit },
+    { name: 'post-lamp-lit', ...post, isLit: true, ...looping(paintPostLampLit, 2, 0.8, moment => untilItIsLit(moment) !== null) },
+    still('old-gear', 3, 62, paintOldGear),
+    still('spyglass', 172, 63, paintSpyglass),
+    still('polish', 40, 34, paintPolish, { layer: 'floor' }),
+  ],
+  glows: [
+    { x: left + 104, y: top + 40, reach: { x: 150, y: 120 }, when: hasComeOn },
+    { x: left + 104, y: top + 132, reach: { x: 84, y: 56 }, when: save => !hasComeOn(save) },
+  ],
+}
