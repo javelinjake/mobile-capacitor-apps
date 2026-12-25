@@ -30,7 +30,7 @@ export const customers: Customer[] = [
     name: 'A woman with two dogs',
     says: 'Would {thing} survive a dog?',
     does: 'The ticket says {price}. One of the dogs has started reading it.',
-    yes: 'That’s for me, that is. They’ve had an ice cream.',
+    yes: 'That’s for me, that is. They’ve had a sausage each.',
     no: 'Best not. They’d only fight over it, and then over me.',
     whose: '{who} has one? And it’s still in one piece? Go on, then.',
   },

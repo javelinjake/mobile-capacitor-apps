@@ -1,3 +1,4 @@
+import { areGeraniumsOut } from '../kit/months'
 import { line, oval, roundThing } from '../kit/shapes'
 import { paintBicycle } from '../kit/street-things'
 import { box, CORAL, CREAM, outlined, picture, PLUM, scatter, shade, stamp, TEAL, YELLOW } from '../paint'
@@ -42,7 +43,7 @@ export function paintFlowerBoat() {
       box(brush, '#2F8A57', x, y, 5, 7)
       box(brush, '#5FB36A', x, y, 3, 2)
     }
-    for (let bloom = 0; bloom < 12; bloom++) {
+    for (let bloom = 0; areGeraniumsOut() && bloom < 12; bloom++) {
       const x = 3 + bloom * 4 - (bloom > 10 ? 2 : 0)
       const y = 2 + Math.floor(scatter(bloom, 3, 512) * 5)
       box(brush, bloom % 3 === 0 ? '#FFB3A6' : bloom % 3 === 1 ? CORAL : '#C2406B', x, y, 3, 3)

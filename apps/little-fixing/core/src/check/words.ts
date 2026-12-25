@@ -27,7 +27,7 @@ function onTheMaps(village: Village): Said[] {
   const saves = [first, { ...first, open: village.areas.map(({ id }) => id) }]
   return Object.values(rooms).flatMap(({ id, name, things, doors }) => each(id, [
     name,
-    ...things.flatMap(({ use }) => use.kind === 'look' ? [use.label, ...use.says, ...(use.later ?? []).flatMap(({ says }) => says)] : []),
+    ...things.flatMap(({ use }) => use.kind === 'look' ? [use.label, ...use.says, ...[...use.later ?? [], ...use.instead ?? []].flatMap(({ says }) => says)] : []),
     ...doors.flatMap(({ name: door, shut }) => [door, ...saves.flatMap((save) => {
       const reason = shut?.(save)
       return reason && 'says' in reason ? reason.says : []

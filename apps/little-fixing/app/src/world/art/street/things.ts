@@ -2,6 +2,7 @@ import type { Brush } from '../paint'
 import { paintCup, paintPlate } from '../kit/cookery'
 import { paintChair, paintRoundTable } from '../kit/furniture'
 import { wordsWide, write, writeMiddle } from '../kit/letters'
+import { asEvergreen, bedNow } from '../kit/months'
 import { line, oval, roundThing } from '../kit/shapes'
 import { paintBench, paintBicycle, paintStreetLamp } from '../kit/street-things'
 import { box, CORAL, CREAM, outlined, picture, PLUM, shade, YELLOW } from '../paint'
@@ -254,9 +255,12 @@ export function paintFlowerTub() {
     outlined(brush, '#C2B6A6', 2, 9, 14, 10)
     outlined(brush, '#D9CFC0', 1, 8, 16, 4)
     oval(brush, PLUM, 0, 0, 18, 10)
-    oval(brush, '#2F8A57', 1, 1, 16, 8)
-    for (const [x, y, petal] of [[3, 3, CORAL], [7, 1, '#FFE08A'], [11, 3, '#FFFFFF'], [14, 4, CORAL], [5, 6, '#FFFFFF'], [9, 5, '#FFC7D3'], [12, 7, '#FFE08A']] as const)
-      box(brush, petal, x, y, 2, 2)
+    asEvergreen(() => oval(brush, '#2F8A57', 1, 1, 16, 8))
+    const petals = bedNow([CORAL, '#FFE08A', '#FFFFFF', CORAL, '#FFFFFF', '#FFC7D3', '#FFE08A']) ?? []
+    for (const [index, [x, y]] of ([[3, 3], [7, 1], [11, 3], [14, 4], [5, 6], [9, 5], [12, 7]] as const).entries()) {
+      if (petals.length > 0)
+        box(brush, petals[index % petals.length]!, x, y, 2, 2)
+    }
   })
 }
 

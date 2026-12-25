@@ -1,5 +1,6 @@
 import type { Brush } from '../paint'
 import { paintTrolley } from '../kit/machines'
+import { areGeraniumsOut, asEvergreen } from '../kit/months'
 import { line, oval, roundThing } from '../kit/shapes'
 import { paintBench } from '../kit/street-things'
 import { box, CORAL, CREAM, outlined, picture, PLUM, scatter, shade, YELLOW } from '../paint'
@@ -242,10 +243,14 @@ export function paintGeraniums() {
     for (const hoop of [18, 24])
       box(brush, '#33456E', 3, hoop, 19, 1)
     oval(brush, PLUM, 0, 5, 25, 14)
-    oval(brush, '#2F8A57', 1, 6, 23, 12)
-    for (let leaf = 0; leaf < 14; leaf++)
-      box(brush, leaf % 3 === 0 ? '#7FD48E' : '#48B06E', 3 + Math.floor(scatter(leaf, 371) * 17), 8 + Math.floor(scatter(leaf, 372) * 8), 3, 2)
+    asEvergreen(() => {
+      oval(brush, '#2F8A57', 1, 6, 23, 12)
+      for (let leaf = 0; leaf < 14; leaf++)
+        box(brush, leaf % 3 === 0 ? '#7FD48E' : '#48B06E', 3 + Math.floor(scatter(leaf, 371) * 17), 8 + Math.floor(scatter(leaf, 372) * 8), 3, 2)
+    })
     for (const [x, y] of [[4, 5], [10, 3], [16, 5], [7, 9], [14, 9], [20, 9]] as const) {
+      if (!areGeraniumsOut())
+        continue
       box(brush, '#B23F3A', x, y + 1, 4, 3)
       box(brush, CORAL, x, y, 3, 3)
       box(brush, '#FF9A86', x, y, 1, 1)
@@ -271,9 +276,13 @@ export function paintBuddleia() {
         box(brush, '#48B06E', across - 4, down, 4, 2)
         box(brush, '#2F8A57', across + 1, down, 4, 2)
       }
-      spike(brush, x, y, index % 2 === 0 ? '#9A7BD0' : '#B08AE0')
+      if (!areGeraniumsOut())
+        line(brush, '#6B4A35', x, y + 3, x, y + 9)
+      else
+        spike(brush, x, y, index % 2 === 0 ? '#9A7BD0' : '#B08AE0')
     }
-    butterfly(brush, 27, 6)
+    if (areGeraniumsOut())
+      butterfly(brush, 27, 6)
   })
 }
 

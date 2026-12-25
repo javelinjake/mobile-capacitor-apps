@@ -4,6 +4,7 @@ import type { BenchId, Part, Printer, Save, Seller, Village } from '../rules/typ
 import type { Outcome } from './outcome'
 import { doorName } from '../places/looking'
 import { inASentence } from '../places/names'
+import { saysToday } from '../places/saying'
 import { BEDTIME } from '../rules/calendar'
 import { ownPrinters, packsItself } from '../rules/helpers'
 import { countFitted, find, findItem, isDone } from '../rules/items'
@@ -12,7 +13,6 @@ import { boxUp, postParcels } from '../rules/orders'
 import { stallIsOn } from '../rules/stall'
 import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
-import { daysAfter } from '../story/when'
 import { isBeside, lookInto } from './finding'
 import { jobState } from './guide'
 import { tell } from './outcome'
@@ -110,10 +110,7 @@ function atTheDoor(save: Save, door: Door): Outcome {
 function pressThing(village: Village, save: Save, thing: Thing, roll: number, people: readonly Neighbour[]): Outcome {
   const { use } = thing
   switch (use.kind) {
-    case 'look': {
-      const later = use.later?.findLast(({ after, nextDay }) => daysAfter(after, nextDay ? 1 : 0)(village, save))
-      return { save, says: tell(...(later ?? use).says) }
-    }
+    case 'look': return { save, says: tell(...saysToday(village, save, use)) }
     case 'part': return atThePart(village, save, thing, find(village, use.part), roll, people)
     case 'printer': return atThePrinter(village, save, ownPrinters(save)[use.slot]!)
     case 'shelf': return atTheShelf(village, save)

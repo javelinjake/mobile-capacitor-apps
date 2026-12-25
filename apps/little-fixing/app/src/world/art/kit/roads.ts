@@ -1,7 +1,8 @@
 import type { Brush } from '../paint'
 import type { Ground } from './ground'
 import { box, scatter } from '../paint'
-import { oval, pick, sprinkle, stones, within } from './shapes'
+import { puddlesNow } from './months'
+import { line, oval, pick, sprinkle, stones, within } from './shapes'
 
 /** What you walk on in the street and by the rails. Each fills a box, any size, and meets the next one with no seam. */
 
@@ -89,11 +90,27 @@ export function roadEdges(brush: Brush, x: number, y: number, width: number, hei
 
 /** Lying water with the sky in it. Best about 26 by 9. */
 export function puddle(brush: Brush, x: number, y: number, width: number, height: number) {
+  const lying = puddlesNow()
+  if (lying === 'none')
+    return
+  if (lying === 'ice')
+    return ice(brush, x, y, width, height)
   puddleShape(brush, '#4E4B63', x, y, width, height)
   puddleShape(brush, '#6E86A8', x + 1, y + 1, width - 2, height - 2)
   puddleShape(brush, '#8FAAC8', x + 3, y + 1, width - 8, height - 4)
   box(brush, '#E3EFF7', x + Math.floor(width * 0.3), y + 2, Math.floor(width * 0.24), 1)
   box(brush, '#B9CEE2', x + Math.floor(width * 0.52), y + height - 4, Math.floor(width * 0.2), 1)
+}
+
+/** Frozen, with a white rim and a crack in it where somebody could not leave it alone. */
+function ice(brush: Brush, x: number, y: number, width: number, height: number) {
+  puddleShape(brush, '#EAF3F9', x, y, width, height)
+  puddleShape(brush, '#A9C6DA', x + 1, y + 1, width - 2, height - 2)
+  puddleShape(brush, '#CBE1ED', x + 3, y + 1, width - 8, height - 4)
+  const [left, middle] = [x + Math.floor(width * 0.35), y + Math.floor(height * 0.45)]
+  line(brush, '#7F9FB8', left, middle, left + 7, middle - 2)
+  line(brush, '#7F9FB8', left, middle, left - 4, middle + 2)
+  line(brush, '#7F9FB8', left, middle, left + 5, middle + 3)
 }
 
 /** Three ovals run together, so no puddle is quite round. */

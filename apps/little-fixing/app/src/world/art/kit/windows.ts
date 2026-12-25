@@ -3,6 +3,7 @@ import type { Tone } from './colours'
 import type { Area } from './looks'
 import { box, CORAL, outlined, PLUM, scatter } from '../paint'
 import { tones } from './colours'
+import { onTheGlass } from './glass'
 import { oval, roundThing, within } from './shapes'
 
 /**
@@ -202,6 +203,7 @@ function outside(brush: Brush, area: Area, view: View, isNight: boolean) {
     }
     VIEWS[view](brush, area, tone, isNight)
   })
+  onTheGlass(brush, area, isNight)
 }
 
 /** Half a curtain in gingham, or a whole short one, across the top of a window. 6 to 8 tall. */

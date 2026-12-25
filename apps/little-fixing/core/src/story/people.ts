@@ -1,6 +1,7 @@
+import type { Month } from '../rules/calendar'
 import type { Who } from '../rules/types'
 import type { When } from './when'
-import { after, all, any, asked, before, between, daysAfter, hasTicket, isDay, lit, not, seen } from './when'
+import { after, all, any, asked, beesAreIn, before, between, daysAfter, hasTicket, inMonths, isDay, lit, not, seen, weatherIs } from './when'
 
 /** Something said when nobody needs you. */
 export interface Idle {
@@ -8,6 +9,11 @@ export interface Idle {
   when?: When
   says: string
 }
+
+/** Each month has one, from whoever would say it. */
+const about = (month: Month, says: string): Idle => ({ when: inMonths(month), says })
+
+const COAT_WEATHER = inMonths('October', 'November', 'December', 'January', 'February', 'March', 'April')
 
 /**
  * What everybody says when they do not need anything mended. The first three are fine from the first day, though one about
@@ -21,7 +27,9 @@ export const idle: Record<Who, Idle[]> = {
   'Bex': [
     { says: 'Off you go. Tell me who’s out there. Tell me if they’ve eaten.' },
     { says: 'There are two of us, and I’ve put out five mugs. I like to be ready.' },
-    { says: 'Take a coat. I know it’s warm. Take it for somebody else.' },
+    { when: not(COAT_WEATHER), says: 'Take a coat. I know it’s warm. Take it for somebody else.' },
+    { when: COAT_WEATHER, says: 'Take a coat. If you’re not cold, take it for somebody who is.' },
+    about('March', 'I’ve opened every window in the house. March can come in, as long as it wipes its feet.'),
     // He sleeps once the machine stays put, so there is nothing to ask after that.
     { when: all(asked('washing-machine-foot'), before('washing-machine-foot')), says: 'I’m fine. Has Dev slept? Dev said good morning to a bollard.' },
     { when: after('pattern-drawer-pulls'), says: 'I found the drawing for our bath plug. There’s a note on it. “Good plug.”' },
@@ -30,7 +38,8 @@ export const idle: Record<Who, Idle[]> = {
     { when: daysAfter('lens-gear', 1), says: 'I keep getting up to look out of the window. It keeps coming round.' },
   ],
   'Len': [
-    { says: 'Weather’s holding. It’s got no reason to. But it is.' },
+    { when: weatherIs('dry'), says: 'Weather’s holding. It’s got no reason to. But it is.' },
+    { when: not(weatherIs('dry')), says: 'Weather’s not holding. I said it wouldn’t. I say it every day, so I was due one.' },
     { says: 'Dad had one rule. Never trust a dry bench. He had others. That’s the one I use.' },
     { says: 'You’re doing all right. I’m not saying it twice.' },
     // Only at home, by the radio: he is out on the bench in between, and after the lever he is always at the tram.
@@ -43,6 +52,7 @@ export const idle: Record<Who, Idle[]> = {
     { says: 'Post goes at five. Bring me something to post.' },
     { says: 'I don’t read the postcards. I turn them over to check for damage.' },
     { says: 'Somebody’s mum is having a lovely time in Tenerife. I couldn’t say whose. It’s Kit’s.' },
+    about('September', 'It’s all parcels of socks in September. I couldn’t say who’s getting them. It’s everybody.'),
     { when: after('vent-clips'), says: 'Fitz has bought new string. I’m saying nothing. It’s very good string.' },
     { when: all(seen('pat-knew'), before('walking-stick-foot')), says: 'I’ve one going up the hill today. I’ve put a biscuit in it. It’s flat, so it’s a letter.' },
     { when: all(seen('coming-down'), daysAfter('walking-stick-foot', 1)), says: 'She’s had four cups, and she’s told me off about the teapot. Best week I’ve had.' },
@@ -51,6 +61,7 @@ export const idle: Record<Who, Idle[]> = {
   'Wren': [
     { says: 'What’s inside a printer? I only want to look. I’ve got a screwdriver.' },
     { says: 'Do fish know about the tide, or do they think it’s the village that moves?' },
+    about('October', 'If you jump in every pile of leaves, there’s always one more pile. I’ve been checking since Monday.'),
     { when: before('star-map-pins'), says: 'I’ve got eleven broken things under my bed. I’m not ready to mend them yet.' },
     { when: daysAfter('missing-f', 1), says: 'I check the F every morning. It’s still there. I told it well done.' },
     { when: all(after('tram-lever'), not(lit)), says: 'Who turned the lighthouse off? When I ask, everybody has to go and do something.' },
@@ -68,6 +79,7 @@ export const idle: Record<Who, Idle[]> = {
     { says: 'Is it morning? For you, I mean.' },
     { says: 'At four in the morning, everybody’s front door looks the same amount of shut.' },
     { says: 'I’ve had my tea. Or my breakfast. It was toast, so it could be either.' },
+    about('June', 'It hardly gets dark at all in June. I’ve been saying good morning since about eleven at night.'),
     { when: seen('dev-joins'), says: 'All those printers, all night long. It’s like having friends who hum.' },
     { when: daysAfter('lens-gear', 1), says: 'It comes round all night, that light. I’ve started nodding back.' },
   ],
@@ -82,6 +94,7 @@ export const idle: Record<Who, Idle[]> = {
     { says: 'You look like a cheese toastie, love. I’m never wrong. Sit down.' },
     { says: 'Everyone’s got a usual, love. Yours is standing there holding something.' },
     { says: 'I had a man in asking for decaf, love. He was all right. We had a chat.' },
+    about('July', 'It’s too hot for soup, love. I’ve made it anyway. We’ll call it something French and have it cold.'),
     { when: after('steam-tap-knob'), says: 'Hear that hiss, love? That’s her saying good morning. She says it to everybody.' },
     { when: seen('sunita-canteen'), says: 'Two kettles now, love. Mum had the one, and ninety people. I don’t know how she stood up.' },
   ],
@@ -89,14 +102,18 @@ export const idle: Record<Who, Idle[]> = {
     { says: 'You may stand there. It isn’t a designated standing area, but I’ll allow it.' },
     { says: 'The gulls are required to be quiet after nine. They have been told.' },
     { says: 'A rule is only a way of being kind to somebody you haven’t met yet.' },
+    about('August', 'There are four hundred people on that beach, and one sign. I’m considering a second sign.'),
     // There is always a Friday in a week.
     { when: all(daysAfter('lantern-clips', 7), not(isDay('Friday'))), says: 'Eleven people danced on the quay on Friday. I’ve measured it. There’s room for thirty.' },
     { when: seen('noor-unsigns'), says: 'The harbour is open at night. I say it out loud, on my own. It’s open at night.' },
   ],
   'Mags': [
-    { says: 'Rain by four! I can feel it in my knee! The other knee says sun! We’ll see who wins!' },
+    { when: weatherIs('dry', 'wind'), says: 'Rain by four! I can feel it in my knee! The other knee says sun! We’ll see who wins!' },
+    { when: weatherIs('rain'), says: 'Rain! Told you! That’s the left knee! Never wrong! The right one’s not speaking to me!' },
+    { when: weatherIs('fog', 'snow'), says: 'Can’t see the end of my own boat! Neither knee said a word about it! I’m having them looked at!' },
     { says: 'Saw a wave off Gannet Point once with a smaller wave on its back! Carrying it! Lovely!' },
     { says: 'I’m not shouting! This is my indoors voice! You should hear me out there!' },
+    about('February', 'Sea’s at its coldest in February! I check it every year! With my foot! Coldest yet!'),
     { when: after('net-floats'), says: 'That crab’s moved three feet along the wall! I waved! He’s got nothing BUT hands!' },
     { when: daysAfter('lens-gear', 1), says: 'Went out in the pitch dark, came home by the light! Cried all over my sandwich!' },
   ],
@@ -123,9 +140,11 @@ export const idle: Record<Who, Idle[]> = {
     { when: all(seen('fitz-cup'), daysAfter('marrow-cradle', 2)), says: 'Pat keeps string in the cup. String! In my cup! I go in every day to look at it.' },
   ],
   'Joyce': [
-    { says: 'Sit down a minute. The bees won’t start without us.' },
+    { when: not(beesAreIn), says: 'Sit down a minute. The bees won’t start without us.' },
+    { when: beesAreIn, says: 'Sit down a minute. The bees are all indoors, keeping each other warm. It’s a very good system.' },
     { says: 'There are forty thousand of them, and I know about six. It’s still nice to be recognised.' },
     { says: 'I did the tea at that station for eleven years. Four minutes in the pot. Not three.' },
+    about('May', 'Everything comes out at once in May. I’ve told the bees to pace themselves.'),
     { when: all(daysAfter('station-clock-hand', 1), not(seen('joyce-stays'))), says: 'I walked up to the platform this morning. I only went to look at it.' },
     { when: all(seen('joyce-stays'), daysAfter('bench-end-caps', 1)), says: 'I do Tuesdays and Thursdays at the buffet now. And the other ones.' },
   ],
@@ -133,6 +152,7 @@ export const idle: Record<Who, Idle[]> = {
     { says: 'Attention please. This is not an announcement. I’m only saying hello.' },
     { says: 'We apologise for the late running of the toast. This is due to the toaster.' },
     { says: 'Please keep your things with you. I looked after a hat for nine years. It never got over it.' },
+    about('December', 'Christmas is running to time this year. Please stand back from the mince pies.'),
     { when: before('ticket-machine-gear'), says: 'No trains today. No trains yesterday. You can’t say we’re not reliable.' },
     { when: daysAfter('ticket-machine-gear', 1), says: 'One train a day. It’s always the same one. I still stand up for it.' },
     { when: daysAfter('suitcase-wheel', 1), says: 'A passenger has asked to stay. I looked for the form. There’s no form. I said yes.' },
@@ -156,6 +176,7 @@ export const idle: Record<Who, Idle[]> = {
     { says: 'Step right up! Mind the step! It’ll hold two hundred kilos, that step. I did the sums.' },
     { says: 'I used to have an act with a horse. The horse did the act. I held on and smiled.' },
     { says: 'Never trust a quiet bearing. Or a quiet child.' },
+    about('April', 'Sun, rain, sun, rain, and then a rainbow! That’s not weather, that’s an act! I’d book it!'),
     { when: daysAfter('big-wheel-gear', 1), says: 'Round she goes! I could stand here and watch it all day! I have!' },
     { when: after('fair-organ-keys'), says: 'Twenty years I’ve hummed that tune with a bit missing. I’d forgotten it had a middle.' },
     { when: lit, says: 'There’s a bigger light than mine on this coast again. Never been so pleased to come second.' },
@@ -164,6 +185,7 @@ export const idle: Record<Who, Idle[]> = {
     { says: 'Come in, if you must. It’s marvellous to see you. Don’t tell anyone.' },
     { says: 'The change machine gives you slightly less than you put in. At least it’s honest about it.' },
     { says: 'Somebody laughed in here on Thursday. I’ve written it down.' },
+    about('November', 'It’s dark by teatime. Everybody else complains. I’ve never looked better.'),
     { when: daysAfter('ghost-train-jaw', 1), says: 'He frightened a plumber this morning. I have never been prouder of anyone.' },
     { when: seen('cole-unbearable'), says: 'I’ve been whistling. I can’t seem to stop. It’s ghastly. I’m having a lovely time.' },
   ],
@@ -171,6 +193,7 @@ export const idle: Record<Who, Idle[]> = {
     { says: 'Don’t fuss. Sit there. Not there.' },
     { says: 'You measure twice. Good. Most people measure once and apologise.' },
     { says: 'I don’t need anything. I need people to stop asking if I need anything. Have you eaten?' },
+    about('January', 'Cold air’s the clearest there is. January’s the month for stars. Put a hat on.'),
     { when: all(after('dome-wheel'), before('walking-stick-foot')), says: 'I’ve been looking at the south. There’s a lot going on down there. Somebody might have said.' },
     { when: daysAfter('walking-stick-foot', 1), says: 'I walked past eleven things I made this morning. They’re all still up. I counted twice.' },
     { when: lit, says: 'A drop of oil on Thursdays. Otherwise, leave it be. It knows what it’s doing.' },

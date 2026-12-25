@@ -1,0 +1,191 @@
+import type { Month, RoomId, Weather } from '@ld/little-fixing-core'
+import type { Sky } from '@/world/air/air'
+import type { Dress } from '@/world/art/kit/months'
+import { MONTHS, rooms } from '@ld/little-fixing-core'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { newGame } from '@/game/store'
+import { createAir } from '@/world/air/air'
+import { FLOCK, flockOf } from '@/world/air/flock'
+import { gustAt, leaningOf } from '@/world/air/lean'
+import { hasBreath, sheetOver, splashAt } from '@/world/air/weather'
+import { dressOf } from '@/world/dress'
+import { puddlesIn } from '@/world/months/puddles'
+import { standInCanvas } from './canvas'
+import { pretendScene } from './pretend-scene'
+
+const SKIES: Weather[] = ['dry', 'wind', 'rain', 'fog', 'snow']
+const NOON = 12 * 60
+const outdoors = (Object.keys(rooms) as RoomId[]).filter(id => rooms[id].outside)
+const view = { x: 40, y: 60, width: 195, height: 220 }
+const dressed = (id: RoomId, month: Month, weather: Weather): Dress => ({ ...dressOf(id, newGame(1).save), month, weather })
+const sky = (dress: Dress, more: Partial<Sky> = {}): Sky => ({ id: 'street', dress, minute: NOON, now: 0, isCalm: false, view, you: { x: 130, y: 170 }, steps: 0, mouths: [{ x: 130, y: 150 }, { x: 160, y: 150 }], ...more })
+const everyDay = MONTHS.flatMap(month => SKIES.map(weather => dressed('street', month, weather)))
+const depths = { ground: 0.7, air: 6000, tint: 8999 }
+
+beforeEach(() => standInCanvas())
+afterEach(() => void vi.restoreAllMocks())
+
+describe('the weather on the screen', () => {
+  it('is always the same small number of pictures', () => {
+    // 1. Set up: the weather, as it is made when the village opens
+    const { scene, images } = pretendScene()
+    const air = createAir(scene, depths)
+    const atFirst = images.length
+
+    // 2. Do one thing: go through every month in every weather, a few seconds of each
+    for (const dress of everyDay) {
+      for (const now of [0, 0.7, 1.9, 4.2])
+        air.draw(sky(dress, { now }))
+    }
+
+    // 3. Check: nothing was ever added
+    expect(atFirst).toBeLessThanOrEqual(30)
+    expect(images).toHaveLength(atFirst)
+  })
+
+  it('shows nothing on a dry day in May, and nothing indoors', () => {
+    // 1. Set up: a dry day in May in the street, and a wet one in the kitchen
+    const { scene, images } = pretendScene()
+    const air = createAir(scene, depths)
+    const shown = (dress: Dress) => {
+      air.draw(sky(dress))
+      return images.filter(({ isShown }) => isShown).length
+    }
+
+    // 2. Do one thing: look at each, and at the same rain from the street
+    const [may, kitchen, street] = [shown(dressed('street', 'May', 'dry')), shown(dressed('kitchen', 'November', 'rain')), shown(dressed('street', 'November', 'rain'))]
+
+    // 3. Check: only the street is wet
+    expect([may, kitchen]).toEqual([0, 0])
+    expect(street).toBeGreaterThan(3)
+  })
+
+  it('does not move at all when things should be calm', () => {
+    // 1. Set up: where everything is, every day of the year
+    const { scene, images } = pretendScene()
+    const air = createAir(scene, depths)
+    const drawn = (dress: Dress, now: number) => {
+      air.draw(sky(dress, { now, isCalm: true }))
+      return JSON.stringify(images)
+    }
+
+    // 2. Do one thing: look twice, a while apart, with steady lights on
+    const moving = everyDay.filter(dress => drawn(dress, 1) !== drawn(dress, 7.3))
+
+    // 3. Check: nothing has moved in any weather
+    expect(moving).toEqual([])
+  })
+
+  it('lets go of the rain once it has stopped', () => {
+    // 1. Set up: a wet day, with the rain painted
+    const { scene, pictures, images } = pretendScene()
+    const air = createAir(scene, depths)
+    air.draw(sky(dressed('street', 'June', 'rain')))
+    const wet = pictures.size
+
+    // 2. Do one thing: wake up to a dry one in May
+    air.draw(sky(dressed('street', 'May', 'dry')))
+
+    // 3. Check: the pictures of rain are gone, and nothing is still holding one
+    expect(wet).toBeGreaterThan(2)
+    expect(pictures.size).toBe(0)
+    expect(images.filter(({ key }) => key.startsWith('air/'))).toEqual([])
+  })
+
+  it('thins the fog as you walk through it, and never clears it', () => {
+    // 1. Set up: a foggy day in November
+    const foggy = dressed('harbour', 'November', 'fog')
+
+    // 2. Do one thing: walk two hundred steps into it
+    const thick = [0, 10, 30, 200].map(steps => sheetOver(foggy, NOON, steps)!.thick)
+
+    // 3. Check: thinner each time, and still there at the end
+    expect(thick).toEqual(thick.toSorted((one, other) => other - one))
+    expect(new Set(thick).size).toBe(4)
+    expect(thick.at(-1)).toBeGreaterThan(0.3)
+  })
+
+  it('has mist on an October morning that is gone by ten', () => {
+    // 1. Set up: a dry day in October, and one in July
+    const thickness = (month: Month, hour: number) => sheetOver(dressed('allotments', month, 'dry'), hour * 60, 0)?.thick ?? 0
+
+    // 2. Do one thing: look at seven, at nine and at ten
+    const [seven, nine, ten] = [7, 9, 10].map(hour => thickness('October', hour)) as [number, number, number]
+
+    // 3. Check: it goes, and July never had any
+    expect(seven).toBeGreaterThan(nine)
+    expect(nine).toBeGreaterThan(0)
+    expect(ten).toBe(0)
+    expect(thickness('July', 7)).toBe(0)
+  })
+
+  it('lands rain on open ground, and nowhere else', () => {
+    // 1. Set up: a whole map of the harbour, most of which is sea
+    const harbour = rooms.harbour
+    const all = { x: 0, y: 0, width: harbour.width * 16, height: harbour.height * 16 }
+
+    // 2. Do one thing: watch four hundred drops
+    const drops = Array.from({ length: 400 }, (_, drop) => splashAt(drop % 10, { now: drop * 0.42, isCalm: false }, all, harbour))
+
+    // 3. Check: some land, some are lost, and the ones that land are on something you could stand on
+    const landed = drops.filter(drop => drop !== null)
+    expect(landed.length).toBeGreaterThan(40)
+    expect(landed.length).toBeLessThan(400)
+    expect(landed.filter(({ x, y }) => harbour.map[Math.floor(y / 16)]![Math.floor(x / 16)] === '#')).toEqual([])
+  })
+})
+
+describe('what is in the air', () => {
+  it('is no more than ten small things, and none of them out in the wet', () => {
+    // 1. Set up: every month in every weather
+    const flying = everyDay.map(dress => ({ dress, flock: flockOf(dress) }))
+
+    // 2. Do one thing: find the wet days with something flying, and the windy ones with nothing
+    const wet = flying.filter(({ dress, flock }) => ['rain', 'fog', 'snow'].includes(dress.weather) && flock !== null)
+    const still = flying.filter(({ dress, flock }) => dress.weather === 'wind' && flock === null)
+
+    // 3. Check: there are neither
+    expect(FLOCK).toBe(10)
+    expect([wet, still]).toEqual([[], []])
+  })
+
+  it('shows your breath in winter, and not in the summer or in a warm room', () => {
+    // 1. Set up: the high street and the kitchen
+    const seen = (id: RoomId) => MONTHS.filter(month => hasBreath(dressed(id, month, 'dry')))
+
+    // 2. Do one thing: breathe out in each, all year
+    const [street, kitchen] = [seen('street'), seen('kitchen')]
+
+    // 3. Check: four cold months outdoors, and never by the oven
+    expect(street).toEqual(['November', 'December', 'January', 'February'])
+    expect(kitchen).toEqual([])
+  })
+
+  it('leans the washing on a windy day, and holds it there when things should be calm', () => {
+    // 1. Set up: Ida’s washing, on the hill
+    const washing = { name: 'washing' }
+    const gusts = (isCalm: boolean) => new Set([0, 0.2, 0.4, 0.6, 0.8].map(now => gustAt({ now, isCalm }, 50)))
+
+    // 2. Do one thing: hang it out on a dry day and on a windy one
+    const [dry, windy] = [leaningOf('observatory', washing, dressed('observatory', 'March', 'dry')), leaningOf('observatory', washing, dressed('observatory', 'March', 'wind'))]
+
+    // 3. Check: it leans in the wind, by more than one amount, and by only one with steady lights on
+    expect(dry).toBeNull()
+    expect(windy).not.toBeNull()
+    expect(gusts(false).size).toBeGreaterThan(2)
+    expect(gusts(true).size).toBe(1)
+  })
+
+  it('leaves puddles in the same places whenever it rains, and only then', () => {
+    // 1. Set up: every place outdoors but the high street, whose puddles are painted into it
+    const wet = outdoors.filter(id => id !== 'street')
+
+    // 2. Do one thing: have it rain in June, and again in October
+    const [june, october, dry] = [['June', 'rain'] as const, ['October', 'rain'] as const, ['June', 'dry'] as const].map(([month, weather]) => wet.map(id => puddlesIn(id, dressed(id, month, weather)).map(({ x, feet }) => `${x},${feet}`)))
+
+    // 3. Check: a few in each place, where they were, and none in the dry
+    expect(june!.every(spots => spots.length >= 3 && spots.length <= 7)).toBe(true)
+    expect(october).toEqual(june)
+    expect(dry!.flat()).toEqual([])
+  })
+})

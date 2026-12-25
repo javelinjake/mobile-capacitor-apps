@@ -13,7 +13,7 @@ const printing = (left: number) => ({ ...save, printers: [{ id: 'printer-1', kin
 function listening(from: Partial<Shown> = {}) {
   const heard: string[] = []
   const speakers: Speakers = {
-    setPlace: room => void heard.push(`in ${room}`),
+    setPlace: (room, _, sky) => void heard.push(sky && sky.month !== 'May' ? `in ${room} in ${sky.month}` : `in ${room}`),
     setHum: () => {},
     play: name => void heard.push(name),
     speak: (who, words) => void heard.push(`${who}: ${words}`),
@@ -49,6 +49,17 @@ describe('what you hear', () => {
 
     // 3. Check: floorboards, the path, and nothing
     expect(steps).toEqual([['step-indoors'], ['step-path'], []])
+  })
+
+  it('is another sky over the same room when you wake up in the next month', () => {
+    // 1. Set up: your bedroom on the last night of May
+    const upstairs = listening({ save: { ...save, day: 7 } })
+
+    // 2. Do one thing: sleep
+    const heard = upstairs.then({ save: { ...save, day: 8 } })
+
+    // 3. Check: the same room, told it is June
+    expect(heard).toEqual(['in bedroom in June'])
   })
 
   it('is a door between indoors and out, a bell for the tram, and nothing along a lane', () => {

@@ -1,7 +1,7 @@
 import type { Room, Save, Tile } from '@ld/little-fixing-core'
 import type { Shown } from './shown'
 import type { sound } from '@/lib/sound'
-import { ownPrinters, rooms, underfoot } from '@ld/little-fixing-core'
+import { monthOf, ownPrinters, rooms, underfoot, weatherOn } from '@ld/little-fixing-core'
 import { isYoursDone } from './noticing'
 
 /** What of the sound the village needs, so a test can stand in for it. */
@@ -31,7 +31,7 @@ export function humAt(room: Room, save: Save, you: Tile): { level: number, isNea
 export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe: (listener: () => void) => () => void }, speakers: Speakers): () => void {
   let before = getShown()
 
-  const arrive = ({ room }: Shown) => speakers.setPlace(room, rooms[room].area)
+  const arrive = ({ room, save }: Shown) => speakers.setPlace(room, rooms[room].area, { month: monthOf(save.day), weather: weatherOn(save) })
   function hum({ room, at, save }: Shown) {
     const { level, isNearlyDone } = humAt(rooms[room], save, at)
     speakers.setHum(level, isNearlyDone)
@@ -39,6 +39,9 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
 
   function change(now: Shown) {
     const { save, room, at, line, page } = now
+    // You wake up in the room you went to sleep in, under another sky.
+    if (room === before.room && save.day !== before.save.day)
+      arrive(now)
     if (room !== before.room) {
       arrive(now)
       // Along the lane from one place to the next there is no door.

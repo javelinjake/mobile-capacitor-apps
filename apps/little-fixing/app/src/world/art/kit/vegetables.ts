@@ -1,5 +1,6 @@
 import type { Brush } from '../paint'
 import { box, CORAL, outlined, picture, PLUM, scatter, shade, stamp } from '../paint'
+import { asEvergreen, plantedNow } from './months'
 import { oval } from './shapes'
 
 /** What grows at the allotments. Rows go straight on to a bed. `paintX` is a sprite with its feet on the bottom row. */
@@ -25,12 +26,20 @@ export const vegetableTall = (kind: Vegetable) => PLANTS[kind].rows.length
 /** A row of one thing, from its top left, as many as fit. 6 to 10 tall. Some are missing: something has been at them. `gaps` from 0 to 1 is how many. */
 export function vegetables(brush: Brush, x: number, y: number, width: number, kind: Vegetable, gaps = 0.06) {
   const { apart, rows } = PLANTS[kind]
+  // Leeks stand all winter, and are quite rude about anything that does not.
+  const state = kind === 'pumpkin' ? plantedNow('pumpkins') : kind === 'leek' ? 'out' : plantedNow('onions')
+  if (state === 'bare')
+    return
   for (let plant = 0; plant * apart + rows[0]!.length <= width; plant++) {
-    if (scatter(plant, x + y, 231) < gaps)
+    if (scatter(plant, x + y, 231) < gaps || (state === 'over' && scatter(plant + x, y, 233) < 0.4))
       continue
+    if (state === 'coming') {
+      marrowLeaf(brush, x + plant * apart, y - 1)
+      continue
+    }
     const nudge = scatter(plant, y, 232) < 0.3 ? 1 : 0
     box(brush, 'rgba(32, 18, 58, 0.24)', x + plant * apart, y + rows.length - 1 + nudge, rows[0]!.length, 2)
-    stamp(brush, rows, INK, x + plant * apart, y + nudge)
+    asEvergreen(() => stamp(brush, rows, INK, x + plant * apart, y + nudge))
   }
 }
 
@@ -57,15 +66,18 @@ export function paintBeanPole(which = 0) {
       box(brush, '#B98F5A', 6 - out, step + 2, 1, 1)
       box(brush, '#A2784A', 7 + out, step + 2, 1, 1)
     }
+    const state = plantedNow('beans')
     // First one cane, then the other, so there is something of the canes to see between.
     for (let leaf = 0; leaf < 7; leaf++) {
+      if (state === 'bare' || (state === 'coming' && leaf < 5) || (state === 'over' && leaf % 2 === 0))
+        continue
       const isLeft = (leaf + which) % 2 === 0
       const x = isLeft ? Math.max(0, 3 - Math.floor(leaf / 2)) : Math.min(7, 5 + Math.floor(leaf / 2))
       const y = 5 + leaf * 5 + Math.floor(scatter(leaf, which, 235) * 3)
       outlined(brush, '#2F8A57', x, y, 7, 5)
       box(brush, '#48B06E', x + 1, y + 1, 4, 2)
       box(brush, '#7FD48E', x + 2, y + 1, 2, 1)
-      if (leaf % 3 === which % 3) {
+      if (leaf % 3 === which % 3 && state === 'out') {
         box(brush, PLUM, isLeft ? x + 7 : x - 2, y + 2, 2, 4)
         box(brush, CORAL, isLeft ? x + 7 : x - 2, y + 2, 1, 3)
       }

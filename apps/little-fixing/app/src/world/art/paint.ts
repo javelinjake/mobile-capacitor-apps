@@ -23,8 +23,23 @@ export function picture(width: number, height: number, paint: (brush: Brush) => 
   return canvas
 }
 
+/** This month's colour for each of May's, while a place is being painted for a month. Null is as it was drawn. */
+let dye: ReadonlyMap<string, string> | null = null
+
+/** Whatever is painted in here has its colours changed. Give null to leave them alone. Use `wearing` in `kit/months.ts`, which knows the colours. */
+export function dyed<Painted>(colours: ReadonlyMap<string, string> | null, paint: () => Painted): Painted {
+  const before = dye
+  dye = colours
+  try {
+    return paint()
+  }
+  finally {
+    dye = before
+  }
+}
+
 export function box(brush: Brush, colour: string, x: number, y: number, width: number, height: number) {
-  brush.fillStyle = colour
+  brush.fillStyle = dye?.get(colour) ?? colour
   brush.fillRect(x, y, width, height)
 }
 
