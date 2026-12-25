@@ -1,0 +1,23 @@
+import { rooms, village } from '@ld/little-fixing-core'
+import { describe, expect, it } from 'vitest'
+import { createSession } from '@/game/session'
+import { newGame } from '@/game/store'
+import { playToTheEnd } from './robot'
+
+describe('the whole game, out of order', () => {
+  it('can be finished by somebody who looks into everything before anybody asks, and still takes 20 days', { timeout: 120_000 }, () => {
+    // 1. Set up: the first morning, and somebody who goes up to anything broken as soon as they can get to it
+    const session = createSession(newGame(9), { village, roll: () => 0.5, onFit: () => {} })
+
+    // 2. Do one thing: play, until the morning after the light comes back
+    const { save, mended, leastCash, mostJobs, visited, lately } = playToTheEnd(session, { looksIntoThings: true })
+
+    // 3. Check: all 60, every place and the whole story, with a full notebook on the way and no quick ending
+    expect(mended, lately).toBe(60)
+    expect(save.seen).toEqual(expect.arrayContaining(['the-note', 'meeting-ida', 'coming-down', 'the-light', 'last-tram', 'morning-after']))
+    expect(Object.keys(rooms).filter(room => !visited.has(room as never))).toEqual([])
+    expect(leastCash).toBeGreaterThanOrEqual(0)
+    expect(mostJobs).toBeGreaterThanOrEqual(10)
+    expect(save.day).toBeGreaterThanOrEqual(20)
+  })
+})

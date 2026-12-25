@@ -12,6 +12,8 @@ export interface Shown {
   /** What A will do, or null when there is nothing in front of you. */
   hint: string | null
   goal: string
+  /** The job you asked to be shown the way to. */
+  following: string | null
   page: AppPage | null
   isSitting: boolean
   isRiding: boolean
@@ -25,6 +27,8 @@ export interface SessionOptions {
   roll: () => number
   /** Village minutes to a second, as a share of the usual: half for "Longer days". */
   pace?: () => number
+  /** "Always show the way": footprints to whatever is next, all the time. */
+  isLed?: () => boolean
   /** Opens on the title page, and nothing happens in the village until you leave it. */
   isOnTitle?: boolean
   /** A part has just gone in: the click and the buzz. */

@@ -3,7 +3,7 @@ import type { Kind } from './kinds'
 import type { Spot } from './walks'
 import { createDice } from '../rules/dice'
 import { find, isDone } from '../rules/items'
-import { ask, asksToday, fit, giveTicket, isForJob, measure, pickUp, stillToPrint } from '../rules/jobs'
+import { ask, asksToday, canFind, fit, giveTicket, isForJob, measure, pickUp, stillToPrint, takeOn } from '../rules/jobs'
 import { postParcels } from '../rules/orders'
 import { benchInUse, startPrint, whyNot } from '../rules/printing'
 import { closeStall, hasStory, stallDay, stallIsOn } from '../rules/stall'
@@ -25,7 +25,7 @@ export interface Errand {
  * Real seconds for each thing. Reading is about 15 letters a second, and most people say one or two boxes of 85. A
  * measuring page is the clue, and then the callipers once or twice.
  */
-export const TAKES = { ask: 8, measure: 18, fit: 9, collect: 2, start: 7, post: 4, buy: 8, stall: 50, bedtime: 10, morning: 10 }
+export const TAKES = { ask: 8, find: 6, measure: 18, fit: 9, collect: 2, start: 7, post: 4, buy: 8, stall: 50, bedtime: 10, morning: 10 }
 
 const BENCHES: string[] = ['harbour', 'allotments', 'station', 'observatory'] satisfies BenchId[]
 
@@ -35,6 +35,7 @@ export function errands(village: Village, save: Save, kind: Kind, asking: readon
   return [
     ...save.carrying.filter(print => !print.for).map(({ part }) => fitting(village, part)),
     ...asking.map(({ id }): Errand => ({ at: `ask-${id}`, seconds: TAKES.ask, act: now => ask(village, now, id) })),
+    ...(kind.finds ? village.parts.filter(({ id }) => canFind(village, save, id)) : []).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, act: now => takeOn(village, now, id) })),
     ...save.asked.filter(id => !save.measured.includes(id)).map((id): Errand => ({ at: `part-${id}`, seconds: TAKES.measure, act: now => measure(now, id) })),
     ...atTheBench(village, save, kind),
     ...atTheStall(village, save),

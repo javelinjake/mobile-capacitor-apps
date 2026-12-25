@@ -23,7 +23,7 @@ const title = () => screen.queryByRole('dialog')?.querySelector('h1')?.textConte
 
 describe('the Settings page', () => {
   it.each<[string, keyof Prefs, boolean]>([
-    ['Show me the way', 'showsWay', false],
+    ['Always show the way', 'isLed', true],
     ['Longer days', 'hasLongerDays', true],
     ['Name the plastic', 'namesPlastic', true],
     ['Steady lights', 'isSteady', true],

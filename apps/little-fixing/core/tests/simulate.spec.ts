@@ -5,7 +5,7 @@ import { talkTo } from '../src/play/talk'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { TILES_A_SECOND } from '../src/rules/walk'
-import { atTheEnd, balanceTable, BIKE_TILES_A_SECOND, KINDS, mapWalks, median, placeOn, playThrough, roughWalks, secondsTo, simulate, storyParts, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
+import { atTheEnd, balanceTable, BIKE_TILES_A_SECOND, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, median, placeOn, playThrough, roughWalks, secondsTo, simulate, storyParts, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
 import { whoAsks } from '../src/simulate/errands'
 import { everywhere, fitted, saveWith } from './save-with'
 
@@ -176,6 +176,18 @@ describe('the five kinds of player', () => {
     expect(targets(summary).filter(({ isHeld }) => !isHeld)).toEqual([])
     expect(Math.abs(summary.days - 26)).toBeLessThanOrEqual(2.6)
     expect(Math.abs(summary.hours - 2.9)).toBeLessThanOrEqual(0.29)
+  })
+
+  it('hold every target for somebody who looks into everything too, and still take 20 days', () => {
+    // 1. Set up: somebody who waits to be asked, and somebody who never does
+    const kinds = [everything, LOOKS_INTO_EVERYTHING]
+
+    // 2. Do one thing: play three villages of each
+    const [asked, found] = kinds.map(kind => simulate(village, walk, kind, 3))
+
+    // 3. Check: all 60 parts, sooner, and all five targets, the 20 days included
+    expect(targets(found!).filter(({ isHeld }) => !isHeld)).toEqual([])
+    expect([found!.parts, found!.days < asked!.days]).toEqual([60, true])
   })
 })
 

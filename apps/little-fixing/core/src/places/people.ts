@@ -233,11 +233,10 @@ function besideIt(village: Village, save: Save, who: Who): Whereabouts | null {
   // Asked every village minute of everybody, so the quick question comes first.
   if (!ASKED_ON_THE_SPOT.some(id => !save.fitted[id] && find(village, id).who === who))
     return null
-  // The very next thing they would say, and not one that has to wait for another of theirs.
-  const wants = save.asked.find(id => find(village, id).who === who) ?? asksToday(village, save).find(part => part.who === who)?.id
-  if (!wants || save.fitted[wants] || !ASKED_ON_THE_SPOT.includes(wants))
-    return null
-  return calledTo(ROOM_OF[wants]!, `by-${wants}`, 0)[0] ?? null
+  // The very next thing they would ask for, or one that is in your notebook: not one that has to wait for another of theirs.
+  const next = asksToday(village, save).find(part => part.who === who)?.id
+  const wants = [next, ...save.asked].find(id => id && ASKED_ON_THE_SPOT.includes(id) && !save.fitted[id] && find(village, id).who === who)
+  return wants ? calledTo(ROOM_OF[wants]!, `by-${wants}`, 0)[0] ?? null : null
 }
 
 /** Everybody in a room. */

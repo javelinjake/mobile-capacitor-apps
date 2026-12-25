@@ -69,11 +69,12 @@ export function helps(who: Who): When {
 
 /**
  * Marta says so when the digger’s wheel goes in, at whatever hour that is: so it is true from when you set off with the
- * wheel, and until the next morning.
+ * wheel, and until the next morning. Unless you have a look at the sign before then: nobody else is holding that ladder.
  */
 export function wrenIsAsleep(save: Save): boolean {
-  const wheel = save.fitted['digger-wheel']
-  return wheel ? wheel.day === save.day : save.carrying.some(isForJob('digger-wheel'))
+  const { 'digger-wheel': wheel, 'missing-f': letter } = save.fitted
+  const isUpForTheSign = save.found.includes('missing-f') || letter?.day === save.day
+  return wheel ? wheel.day === save.day && !isUpForTheSign : save.carrying.some(isForJob('digger-wheel'))
 }
 
 /** From when the light has been round until you go to bed: one night, and unlike any other. */

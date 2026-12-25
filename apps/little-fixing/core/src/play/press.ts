@@ -13,6 +13,7 @@ import { stallIsOn } from '../rules/stall'
 import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
 import { daysAfter } from '../story/when'
+import { isBeside, lookInto } from './finding'
 import { jobState } from './guide'
 import { tell } from './outcome'
 import { isLastTramWaiting } from './scenes'
@@ -106,13 +107,14 @@ function atTheDoor(save: Save, door: Door): Outcome {
   return { save, says: [], then: 'offers' in shut ? { kind: 'ticket' } : { kind: 'place', place: shut.buys } }
 }
 
-function pressThing(village: Village, save: Save, { use }: Thing, roll: number, people: readonly Neighbour[]): Outcome {
+function pressThing(village: Village, save: Save, thing: Thing, roll: number, people: readonly Neighbour[]): Outcome {
+  const { use } = thing
   switch (use.kind) {
     case 'look': {
       const later = use.later?.findLast(({ after, nextDay }) => daysAfter(after, nextDay ? 1 : 0)(village, save))
       return { save, says: tell(...(later ?? use).says) }
     }
-    case 'part': return atThePart(village, save, find(village, use.part), roll, people)
+    case 'part': return atThePart(village, save, thing, find(village, use.part), roll, people)
     case 'printer': return atThePrinter(village, save, ownPrinters(save)[use.slot]!)
     case 'shelf': return atTheShelf(village, save)
     case 'bench': return atTheBench(village, save, use.bench)
@@ -139,11 +141,11 @@ function atTheStall(save: Save): Outcome {
   return { ...firstTime(save, 'haggle'), then: { kind: 'stall' } }
 }
 
-function atThePart(village: Village, save: Save, part: Part, roll: number, people: readonly Neighbour[]): Outcome {
+function atThePart(village: Village, save: Save, thing: Thing, part: Part, roll: number, people: readonly Neighbour[]): Outcome {
   const { id } = part
   const words = partWords[id]!
   if (!save.asked.includes(id))
-    return { save, says: tell(isDone(village, save, id) ? words.mended : words.broken) }
+    return isDone(village, save, id) ? { save, says: tell(words.mended) } : lookInto(village, save, part, people.filter(isBeside(thing)))
   const state = jobState(save, id)
   if (state === 'held' && !wantsAnother(village, save, id))
     return fitIt(village, save, part, roll, people)
@@ -168,7 +170,8 @@ function fitIt(village: Village, save: Save, { id, who, pays, pieces = 1 }: Part
   const isTheLight = pieces > 1
   const board = !isTheLight && (left === 0 || left === village.parts.length - 1) ? told.onThePegboard(left) : []
   const money = isUnsigned(save, id) ? told.leftForYou(pays) : told.paid(who, pays)
-  return { save: after, says: [...heard(fitted, people), ...(pays > 0 ? money : []), ...board], fitted: id }
+  const free = id === 'gate-handle' ? firstTime(after, 'wander') : { save: after, says: [] }
+  return { save: free.save, says: [...heard(fitted, people), ...(pays > 0 ? money : []), ...board, ...free.says], fitted: id }
 }
 
 /** Somebody who is not in the room cannot be heard, so a line of theirs goes to nobody rather than to an empty room. */

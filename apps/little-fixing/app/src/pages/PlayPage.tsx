@@ -126,7 +126,6 @@ function Play({ screen, session }: { screen: Screen, session: Session }) {
         wordsRoom={Math.max(SPEECH, tallest + UNDER_SPEECH) + (isUpright ? 0 : layout.low)}
         aside={side ? side.width / 2 : 0}
         isCalm={isCalm}
-        showsWay={prefs.showsWay}
       />
       <Listening key="listening" shown={shown} />
 

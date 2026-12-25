@@ -27,22 +27,44 @@ export function bigEnough(village: Village, save: Save, place: PlaceId | undefin
   return place === undefined || size(save.place) >= size(place)
 }
 
+/** Broken, not in the notebook, and with what it takes to mend it: somewhere big enough to work, and a plastic you can buy. */
+function isToMend(village: Village, save: Save, part: Part): boolean {
+  return !isDone(village, save, part.id)
+    && !save.asked.includes(part.id)
+    && bigEnough(village, save, part.place)
+    && (part.plastic !== 'Nylon' || isDone(village, save, 'reel-handle'))
+}
+
 /** Who can ask for something today. */
 export function asksToday(village: Village, save: Save): Part[] {
   return village.parts.filter(part =>
-    !isDone(village, save, part.id)
-    && !save.asked.includes(part.id)
+    isToMend(village, save, part)
     && canGo(save, part.askAt ?? part.area)
     && part.needs.every(id => isDone(village, save, id))
-    && bigEnough(village, save, part.place)
-    && (part.plastic !== 'Nylon' || isDone(village, save, 'reel-handle'))
     && isFreeToAsk(village, save, part))
 }
 
-/** One request open at a time, and a few mornings between them. */
+/** One request open at a time, and a few mornings between them. What you found yourself is not a request, so it never holds one up. */
 export function isFreeToAsk(village: Village, save: Save, { who }: Part): boolean {
-  return !save.asked.some(id => find(village, id).who === who)
+  return !save.asked.some(id => find(village, id).who === who && !save.found.includes(id))
     && save.day >= (save.lastFitted[who] ?? -99) + village.rules.asking.morningsBetween
+}
+
+/**
+ * You can take this on by looking at it, with nobody asking: no waiting your turn, and no three mornings. Never one of the
+ * big ones the story turns on. Somebody always asks for those.
+ */
+export function canFind(village: Village, save: Save, partId: string): boolean {
+  const part = find(village, partId)
+  return part.findAfter !== undefined
+    && part.findAfter.every(id => isDone(village, save, id))
+    && isToMend(village, save, part)
+    && canGo(save, part.area)
+}
+
+/** You have seen it is broken, and it goes in your notebook without anybody asking. */
+export function takeOn(village: Village, save: Save, partId: string): Save {
+  return canFind(village, save, partId) ? { ...save, asked: [...save.asked, partId], found: [...save.found, partId] } : save
 }
 
 /** Someone tells you what is broken: the job goes in your notebook. */
@@ -100,6 +122,16 @@ export function lifted({ bench: _bench, printer: _printer, ...print }: Print): P
 }
 
 /**
+ * When each person’s wait for their next request counts from. Putting right one that cracked is not a new job, so it does
+ * not start the wait again. Nor does anything you found yourself, unless it is the first thing you ever did for them: the
+ * more you look into, the sooner things happen, and never the later.
+ */
+function waitsFrom(village: Village, save: Save, { id, who }: Part): Save['lastFitted'] {
+  const isExtra = save.found.includes(id) && save.lastFitted[who] !== undefined
+  return isExtra || hasCracked(village, save, id) ? save.lastFitted : { ...save.lastFitted, [who]: save.day }
+}
+
+/**
  * Fits a part you are holding where somebody asked for it. The wrong plastic fits, pays and opens the way just the same,
  * then cracks some days later. `roll` is the dice for how soon, from 0 up to 1. Mending it a second time pays nothing.
  */
@@ -122,8 +154,8 @@ export function fit(village: Village, save: Save, partId: string, roll: number):
     carrying: save.carrying.filter((_, position) => position !== index),
     asked: finished ? save.asked.filter(id => id !== partId) : save.asked,
     fitted: { ...save.fitted, [partId]: { day, plastic, pieces } },
-    // Putting right one that cracked is not a new job, so it does not start the wait for their next one again.
-    lastFitted: finished && !hasCracked(village, save, partId) ? { ...save.lastFitted, [part.who]: save.day } : save.lastFitted,
+    found: finished ? save.found.filter(id => id !== partId) : save.found,
+    lastFitted: finished ? waitsFrom(village, save, part) : save.lastFitted,
     cracks: plastic === part.plastic ? save.cracks : [...save.cracks, { part: partId, day: save.day + wrongOneCracksFrom + Math.floor(roll * (wrongOneCracksBy - wrongOneCracksFrom + 1)) }],
     open: first && part.opens && !save.open.includes(part.opens) ? [...save.open, part.opens] : save.open,
   }

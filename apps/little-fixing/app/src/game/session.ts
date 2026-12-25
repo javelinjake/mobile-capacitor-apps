@@ -1,14 +1,13 @@
-import type { Direction, Door, Line, Next, Night, Outcome, RoomId, Save, Standing, Target, Tile } from '@ld/little-fixing-core'
+import type { Direction, Door, Line, Night, Outcome, RoomId, Save, Standing, Target, Tile } from '@ld/little-fixing-core'
 import type { Stall } from './evening'
 import type { Kept } from './kept'
 import type { AppPage } from './pages'
 import type { Stop } from './ride'
 import type { SessionOptions } from './shown'
-import { ahead, describe, doorOn, endingOver, guide, isFree, isLastTramWaiting, labelFor, passTime, playScene, press, rooms, sceneIn, sleep, STALL_CLOSES, starOf, stepAside, targetOn, TILES_A_SECOND, told, wake, walkTo, wantsYou, whoCarries } from '@ld/little-fixing-core'
+import { ahead, describe, doorOn, endingOver, isFree, isLastTramWaiting, labelFor, passTime, playScene, press, rooms, sceneIn, sleep, STALL_CLOSES, starOf, stepAside, targetOn, TILES_A_SECOND, told, wake, walkTo, wantsYou, whoCarries } from '@ld/little-fixing-core'
 import { createCast } from './cast'
 import { createStall } from './evening'
 import { createFade } from './fade'
-import { createFootprints } from './footprints'
 import { createKeeper } from './kept'
 import { isInEarshot, isYoursDone, lately } from './noticing'
 import { createPages } from './pages'
@@ -18,6 +17,7 @@ import { BED_SPEED, BIKE_SPEED, CLICK_PAUSE, CLOCK_SPEED, LONGEST_FRAME, SITTING
 import { createTalk } from './talk'
 import { createThumbs } from './thumbs'
 import { createWalker } from './walker'
+import { createWay } from './way'
 
 export { BED_SPEED, CLICK_PAUSE, CLOCK_SPEED } from './speeds'
 
@@ -25,12 +25,12 @@ export { BED_SPEED, CLICK_PAUSE, CLOCK_SPEED } from './speeds'
  * The game while it runs. It holds the one save, and changes it only by calling the rules. Phaser calls `tick` every
  * frame and reads where everyone is; React subscribes to `shown` and passes on the buttons. Neither changes the save.
  */
-export function createSession(start: Kept, { village, roll, pace = () => 1, isOnTitle = false, onFit, onKeep }: SessionOptions) {
+export function createSession(start: Kept, { village, roll, pace = () => 1, isLed = () => false, isOnTitle = false, onFit, onKeep }: SessionOptions) {
   const thumbs = createThumbs()
   const pages = createPages()
   const cast = createCast(village)
   const fade = createFade()
-  const footprints = createFootprints(village)
+  const way = createWay(village, isLed, start)
   const wants = lately((from: Save) => wantsYou(village, from))
   const keeper = createKeeper(start.save)
   const talk = createTalk(() => {
@@ -41,11 +41,10 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isOn
   const stall = createStall(village)
   const tram = createTram(village)
 
-  let { save, following, played } = start
+  let { save, played } = start
   let room = rooms[start.here.room]
   let isSitting = false
   let hint: string | null = null
-  let next: Next
   /** Part of a village minute not passed yet. */
   let spare = 0
   let fitted = { part: null as string | null, since: Number.POSITIVE_INFINITY }
@@ -86,7 +85,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isOn
   function look() {
     const target = targetAhead()
     hint = target ? labelFor(village, save, target) : null
-    next = guide(village, save, following, room.id)
+    way.look(save, room.id)
   }
 
   function arrived() {
@@ -176,8 +175,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isOn
       fitted = { part: outcome.fitted, since: 0 }
       walker.stopFollowing()
       talk.sayAfter(CLICK_PAUSE, outcome.says, finish)
-      if (following === outcome.fitted)
-        following = null
+      way.fitted(outcome.fitted)
       onFit(outcome.fitted)
     }
     else {
@@ -291,7 +289,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isOn
     save: tram.toKeep(save, talk.isOn),
     // Half way along the line there is nowhere to come back to, so you get off where you were going.
     here: tram.to ? { room: tram.to, ...rooms[tram.to].entrances['off-the-tram']! } : { room: room.id, at: walker.at, facing: walker.facing },
-    following,
+    following: way.following,
     played,
   })
 
@@ -308,7 +306,8 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isOn
       facing: walker.facing,
       line: talk.line,
       hint: talk.isOn ? null : isSitting ? 'Stand up' : hint,
-      goal: next.words,
+      goal: way.words,
+      following: way.following,
       page: talk.isOn ? null : pages.top,
       isSitting,
       isRiding: tram.to !== null,
@@ -316,7 +315,6 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isOn
     })
   }
 
-  next = guide(village, save, following, room.id)
   if (isOnTitle)
     pages.open({ kind: 'title' })
   goTo(room.id, start.here)
@@ -342,8 +340,8 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isOn
     get about() { return talk.about },
     /** Whoever has something to tell you. */
     get wants() { return wants(save) },
-    /** Where to walk next, for the footprints. */
-    get footprints(): readonly Tile[] { return footprints(save, { room: room.id, at: walker.at }, next.to, cast.people) },
+    /** Where to walk next, when something is showing you the way. */
+    get footprints(): readonly Tile[] { return way.footprints(save, { room: room.id, at: walker.at }, cast.people) },
 
     tick(elapsed: number) {
       const seconds = Math.min(elapsed, LONGEST_FRAME)
@@ -479,9 +477,9 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isOn
       publish()
     },
 
-    /** "Show me": the footprints lead to this job until it is done. */
-    follow(part: string) {
-      following = part
+    /** "Show me": the footprints lead to this job until it is done, or until you send them away. */
+    follow(part: string | null) {
+      way.follow(part)
       pages.clear()
       look()
       publish()

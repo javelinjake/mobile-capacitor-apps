@@ -17,7 +17,7 @@ const WAIT_FOR_GRAPHICS = 1
  * The village itself: a small canvas Phaser draws on, stretched so each art pixel is a square of whole device pixels. It
  * stays the same element whichever way up the phone is, so turning it never starts the game again.
  */
-export function VillageWindow({ ref, session, box, view, bottomRoom, wordsRoom, aside, isCalm, showsWay }: {
+export function VillageWindow({ ref, session, box, view, bottomRoom, wordsRoom, aside, isCalm }: {
   ref: Ref<VillageHandle>
   session: Session
   box: Box
@@ -29,19 +29,17 @@ export function VillageWindow({ ref, session, box, view, bottomRoom, wordsRoom, 
   /** Points the picture slides to the left, out from under a page on the right. */
   aside: number
   isCalm: boolean
-  /** Footprints lead to the next job. */
-  showsWay: boolean
 }) {
   const host = useRef<HTMLDivElement>(null)
   const world = useRef<World | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'lost' | 'failed'>('loading')
   const [tries, setTries] = useState(0)
-  const latest = useRef({ view, isCalm, showsWay, bottomRoom, wordsRoom, aside })
+  const latest = useRef({ view, isCalm, bottomRoom, wordsRoom, aside })
 
   useEffect(() => {
-    latest.current = { view, isCalm, showsWay, bottomRoom, wordsRoom, aside }
+    latest.current = { view, isCalm, bottomRoom, wordsRoom, aside }
     world.current?.resize(view)
-  }, [view, isCalm, showsWay, bottomRoom, wordsRoom, aside])
+  }, [view, isCalm, bottomRoom, wordsRoom, aside])
 
   useEffect(() => {
     let isCancelled = false
@@ -53,7 +51,6 @@ export function VillageWindow({ ref, session, box, view, bottomRoom, wordsRoom, 
         session,
         size: latest.current.view,
         isCalm: () => latest.current.isCalm,
-        showsWay: () => latest.current.showsWay,
         bottomRoom: () => Math.ceil(latest.current.bottomRoom / latest.current.view.scale),
         wordsRoom: () => Math.ceil(latest.current.wordsRoom / latest.current.view.scale),
         aside: () => latest.current.aside / latest.current.view.scale,

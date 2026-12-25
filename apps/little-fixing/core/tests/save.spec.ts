@@ -162,6 +162,7 @@ describe('reading a stored save', () => {
       place: 'castle',
       asked: 'gate-handle',
       measured: [3],
+      found: [null],
       fitted: { 'gate-handle': { day: 1, plastic: 'cheese', pieces: 1 } },
       lastFitted: { Bex: null },
       cracks: [{ part: 'gate-handle' }],

@@ -21,6 +21,7 @@ export function newSave(seed: number): Save {
     place: 'box-room',
     asked: [],
     measured: [],
+    found: [],
     fitted: {},
     lastFitted: {},
     cracks: [],

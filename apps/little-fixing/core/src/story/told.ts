@@ -113,6 +113,15 @@ export function posted(money: number): Line[] {
   return [tell(`That’s ${pounds(money)}, paid.`)]
 }
 
+// Finding something broken before anybody has asked.
+export const found: Line[] = [tell('It goes in your notebook.')]
+/** One of the big ones, that the story turns on. */
+export const toBeAsked: Line[] = [tell('You’d want to be asked before you started on this one. Somebody will.')]
+/** The same, on a day when they would, if you went and found them. */
+export const isAsking = (who: string): Line[] => [tell(`${who}’s after a word about this one.`)]
+/** On the first morning there is one job, and it lets you out. */
+export const gateFirst: Line[] = [tell('That can wait. The gate comes first.')]
+
 // Fitting.
 /** The second time, once the wrong plastic has given way. */
 export function mendedAgain(carry: string): Line[] {
@@ -196,6 +205,8 @@ export const stallEmpty: Line[] = [tell('There’s nothing in the box to sell. B
 
 /** A new thing, explained once, in a line, when it first matters. */
 export const first = {
+  wander: [tell('Go where you like from here. For footprints to a job, press B and tap “Show me” beside it.')],
+  find: [tell('Nobody’s asked you to mend it. But it’s broken, and you’ve got a printer. It goes in your notebook.')],
   order: [tell('An order. Print it, box it, and take it to Pat. It’ll wait as long as it takes.')],
   bed: [tell('Sit on your bed and the time goes by quicker. You’ll get up when something’s ready.')],
   crack: [tell('The wrong plastic gives way sooner or later. Nobody minds. Print it again.')],

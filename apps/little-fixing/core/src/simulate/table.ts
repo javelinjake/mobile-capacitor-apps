@@ -123,5 +123,5 @@ export function targets({ games, averageWalk, walking, longestWait, days, bought
 }
 
 export function targetsTable(summary: Summary): string {
-  return grid([['Targets to hold', 'Now', 'Held'], ...targets(summary).map(({ target, now, isHeld }) => [target, now, isHeld ? 'yes' : 'NO'])])
+  return grid([[`Targets to hold: ${summary.kind.name}`, 'Now', 'Held'], ...targets(summary).map(({ target, now, isHeld }) => [target, now, isHeld ? 'yes' : 'NO'])])
 }

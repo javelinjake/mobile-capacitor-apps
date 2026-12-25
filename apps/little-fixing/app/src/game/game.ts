@@ -35,6 +35,7 @@ function start(kept: Kept, isOnTitle = true): Session {
         sound.play('organ')
     },
     pace: () => getPrefs().hasLongerDays ? 0.5 : 1,
+    isLed: () => getPrefs().isLed,
     onKeep: now => void store.save(now),
   })
 }

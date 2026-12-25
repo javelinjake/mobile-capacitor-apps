@@ -53,6 +53,7 @@ const tries: Record<string, () => Line[][]> = {
   onThePegboard: () => [0, 1, 59].map(told.onThePegboard),
   spoolBought: () => [told.spoolBought('Nylon', 9)],
   cannotAfford: () => [told.cannotAfford(name)],
+  isAsking: () => [told.isAsking(who)],
 }
 /** These give back a bit of a sentence, or a person, and not a line. */
 const NOT_LINES = ['howLong', 'isOrAre', 'whoCarries']

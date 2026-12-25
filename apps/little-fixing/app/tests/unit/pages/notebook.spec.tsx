@@ -71,6 +71,24 @@ describe('the people in the notebook', () => {
     expect(screen.getAllByText(MARK)).toHaveLength(1)
   })
 
+  it('can be let go of again, and then nothing leads you anywhere', () => {
+    // 1. Set up: out of the gate, with two jobs, and you asked to be shown the second
+    const fitted = { 'gate-handle': { day: 1, plastic: 'ASA' as const, pieces: 1 } }
+    const { session, shown } = openPage(NOTEBOOK, { save: { day: 2, fitted, asked: ['letterbox-flap', 'radio-knob'], lastFitted: ALL_MENDED_TODAY } })
+    fireEvent.click(screen.getByRole('button', { name: 'Show me: Len: radio knob' }))
+    expect(shown().following).toBe('radio-knob')
+
+    // 2. Do one thing: open the notebook again, and press Stop
+    act(() => session.open(NOTEBOOK))
+    fireEvent.click(screen.getByRole('button', { name: 'Stop showing me: Len: radio knob' }))
+
+    // 3. Check: the page has gone, and the line only counts them
+    expect(shown().page).toBeNull()
+    expect(shown().following).toBeNull()
+    expect(shown().goal).toBe('2 things to mend')
+    expect(session.footprints).toEqual([])
+  })
+
   it('are none of them marked when the next thing to do is the same for all of them', () => {
     // 1. Set up: two jobs measured, no plastic, enough for a spool, and the footprints lead to Pat
     const { shown } = openPage(NOTEBOOK, { save: { asked: ['gate-handle', 'radio-knob'], measured: ['gate-handle', 'radio-knob'], open: ['home', 'street'], cash: 60, spools: { PLA: 0, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 } } })
@@ -185,6 +203,20 @@ describe('the notebook with no jobs in it', () => {
     // 3. Check: it says so, once
     screen.getByText('Nobody needs you today. It’s a very clean page.')
     expect(screen.queryByText('Nobody else needs you today.')).toBeNull()
+  })
+
+  it('says how to fill it, for as long as there is anything broken to find', () => {
+    // 1. Set up: out of the gate, with everything else still broken
+    const fitted = { 'gate-handle': { day: 1, plastic: 'ASA' as const, pieces: 1 } }
+
+    // 2. Do one thing: open it on a day when nobody is ready to ask, and on one when they are
+    openPage(NOTEBOOK, { save: { day: 2, fitted, lastFitted: ALL_MENDED_TODAY } })
+    screen.getByText('Nobody needs you today. Look at anything broken, and it goes in here.')
+    cleanup()
+    openPage(NOTEBOOK, { save: { day: 2, fitted, open: ['home', 'street'] } })
+
+    // 3. Check: both times
+    screen.getByText('Nothing written down today. Look at anything broken, and it goes in here.')
   })
 })
 

@@ -1,6 +1,7 @@
 import type { Save, Tile } from '../src'
 import { describe, expect, it } from 'vitest'
 import { describe as describeRoom, isThere, labelFor, partWords, press, rooms, STALL_CLOSES, STALL_OPENS, targetOn, trail, village, walkTo, whoIsIn } from '../src'
+import * as told from '../src/story/told'
 import { everywhere, fitted, saveWith } from './save-with'
 
 const { pier } = rooms
@@ -14,14 +15,14 @@ const customersOf = (save: Save) => pier.things.filter(thing => thing.id.startsW
 describe('the table on the pier', () => {
   it('is Bex’s, with an awning on it, from one end to the other until there are pegs', () => {
     // 1. Set up: a Monday, before anybody has said a word about a stall
-    const save = at({ day: 8, fitted: {} })
+    const save = at({ day: 8, fitted: fitted('gate-handle') })
 
     // 2. Do one thing: press A all along the front of it
     const said = table.map(tile => press(village, save, usedAt(save, tile), 0).says.map(({ words }) => words).join())
     const labels = table.map(tile => labelFor(village, save, usedAt(save, tile)))
 
     // 3. Check: it is the awning every time, and nobody calls it your stall
-    expect(new Set(said)).toEqual(new Set([partWords['stall-pegs']!.broken]))
+    expect(new Set(said)).toEqual(new Set([[partWords['stall-pegs']!.broken, told.toBeAsked[0]!.words].join()]))
     expect(new Set(labels)).toEqual(new Set(['Look at the awning']))
   })
 

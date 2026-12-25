@@ -88,6 +88,12 @@ const ORDER: JobState[] = ['held', 'ready', 'asked', 'measured']
 /** A parcel in each hand, and there is no picking up what is finished. */
 const hasHandFree = (save: Save, id: string) => pickUp(save, id, save.shelf.find(isForJob(id))?.bench) !== save
 
+/** Nothing to be done about it this minute. */
+export function isStuck(village: Village, save: Save, id: string): boolean {
+  const state = jobState(save, id)
+  return state === 'printing' || (state === 'measured' && snag(village, save, id) !== null) || (state === 'ready' && !hasHandFree(save, id))
+}
+
 const BED: Next = { words: 'Bed, whenever you like', to: { room: 'bedroom', thing: 'bed' } }
 
 /**
@@ -105,11 +111,7 @@ export function guide(village: Village, save: Save, following: string | null = n
   // The one night nobody wants to hear about orders.
   if (today('lens-gear')(village, save))
     return BED
-  const isStuck = (id: string) => {
-    const state = jobState(save, id)
-    return state === 'printing' || (state === 'measured' && snag(village, save, id) !== null) || (state === 'ready' && !hasHandFree(save, id))
-  }
-  const jobs = save.asked.filter(id => !isStuck(id)).sort((a, b) => ORDER.indexOf(jobState(save, a)) - ORDER.indexOf(jobState(save, b)))
+  const jobs = save.asked.filter(id => !isStuck(village, save, id)).sort((a, b) => ORDER.indexOf(jobState(save, a)) - ORDER.indexOf(jobState(save, b)))
   if (jobs[0])
     return nextFor(village, save, jobs[0])
   // They keep until the morning. Nobody is turned round on the way to bed for a parcel.

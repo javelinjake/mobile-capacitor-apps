@@ -29,8 +29,10 @@ export interface Part {
   big: boolean
   pays: number
   sells: number
-  /** Parts that have to be fitted first. */
+  /** Parts that have to be fitted before anybody asks. */
   needs: string[]
+  /** Parts that have to be fitted before you can take it on by looking at it. Nothing here at all when somebody has to ask. */
+  findAfter?: string[]
   opens?: AreaId
   /** The smallest place of work this job waits for. */
   place?: PlaceId
@@ -170,6 +172,8 @@ export interface Save {
   /** In the notebook, not fitted yet. */
   asked: string[]
   measured: string[]
+  /** Of those in the notebook, the ones you took on yourself, before anybody asked. */
+  found: string[]
   fitted: Record<string, { day: number, plastic: PlasticId, pieces: number }>
   /** Person to day. */
   lastFitted: Partial<Record<Who, number>>

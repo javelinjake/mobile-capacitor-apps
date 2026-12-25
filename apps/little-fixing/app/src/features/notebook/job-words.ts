@@ -1,6 +1,6 @@
 import type { Save, Village, Who } from '@ld/little-fixing-core'
 import type { Shown } from '@/game/shown'
-import { canGo, find, hasCracked, inASentence, isUnsigned, jobState, nextFor, noteWaiting, rooms, sceneAhead, wantsAnother, wantsYou, whereIs } from '@ld/little-fixing-core'
+import { canFind, find, hasCracked, inASentence, isUnsigned, jobState, nextFor, noteWaiting, rooms, sceneAhead, wantsAnother, whoElse } from '@ld/little-fixing-core'
 import { lowerFirst } from './places'
 
 /** One job as the notebook has it. */
@@ -18,11 +18,15 @@ export interface Job {
   canShow: boolean
   /** The one the footprints lead to. */
   isShown: boolean
+  /** Because you asked for them, so you can send them away again. */
+  isFollowed: boolean
 }
 
 /** Every job there is, the first to ask first. */
-export function jobsIn(village: Village, { save, goal }: Pick<Shown, 'save' | 'goal'>): Job[] {
+export function jobsIn(village: Village, { save, goal, following }: Pick<Shown, 'save' | 'goal' | 'following'>): Job[] {
   const jobs = save.asked.map(id => jobWords(village, save, id))
+  if (following && save.asked.includes(following))
+    return jobs.map(job => job.id === following ? { ...job, isShown: true, isFollowed: true } : job)
   // "You’re out of plastic" can be the next step of three jobs at once, and then it is about none of them in particular.
   const onIt = jobs.filter(({ next }) => next === goal)
   return onIt.length === 1 ? jobs.map(job => ({ ...job, isShown: job === onIt[0] })) : jobs
@@ -42,6 +46,7 @@ function jobWords(village: Village, save: Save, id: string): Job {
     isToStart: state === 'asked' || (state === 'measured' && hasCracked(village, save, id)),
     canShow: to !== null,
     isShown: false,
+    isFollowed: false,
   }
 }
 
@@ -53,14 +58,6 @@ function clueFor(village: Village, save: Save, id: string): string {
   if (fitted && hasCracked(village, save, id))
     return `You used ${fitted.plastic}. It’s cracked.`
   return pieces && fitted ? `${clue}. ${fitted.pieces} of ${pieces} pieces are in.` : clue
-}
-
-/** Whoever has something to say to you, somewhere you can walk to. */
-function whoElse(village: Village, save: Save): Who[] {
-  return wantsYou(village, save).filter((who) => {
-    const place = whereIs(village, save, who)
-    return place && canGo(save, rooms[place.room].area)
-  })
 }
 
 /** Who else there is to see, and what nobody will tell you about: the note on the floor of the works, or who has gone on ahead. */
@@ -82,8 +79,10 @@ function afterAWord(names: readonly string[]): string {
 }
 
 /** For a page with no jobs on it. */
-export function emptyWords(save: Save, isWanted: boolean): string {
+export function emptyWords(village: Village, save: Save, isWanted: boolean): string {
+  // The one thing nobody in the village would think to tell you.
+  const canLook = village.parts.some(({ id }) => canFind(village, save, id)) ? ' Look at anything broken, and it goes in here.' : ''
   if (!isWanted)
-    return 'Nobody needs you today. It’s a very clean page.'
-  return Object.keys(save.fitted).length === 0 ? 'Nothing written down yet.' : 'Nothing written down today.'
+    return `Nobody needs you today.${canLook || ' It’s a very clean page.'}`
+  return Object.keys(save.fitted).length === 0 ? 'Nothing written down yet.' : `Nothing written down today.${canLook}`
 }

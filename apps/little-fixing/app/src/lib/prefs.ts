@@ -34,8 +34,8 @@ export interface Prefs {
   hasSound: boolean
   hasMusic: boolean
   words: Words
-  /** Footprints lead to your next job. */
-  showsWay: boolean
+  /** Footprints lead to your next job all the time, and not only when you ask. */
+  isLed: boolean
   /** The clock runs at half speed. */
   hasLongerDays: boolean
   /** Marks the plastics that suit the job. */
@@ -56,7 +56,7 @@ export const DEFAULTS: Prefs = {
   hasSound: true,
   hasMusic: true,
   words: 'normal',
-  showsWay: true,
+  isLed: false,
   hasLongerDays: false,
   namesPlastic: false,
   isSteady: false,
@@ -76,7 +76,7 @@ export function readPrefs(stored: string | null): Prefs {
       hasSound: found?.hasSound !== false,
       hasMusic: found?.hasMusic !== false,
       words: oneOf(WORDS, found?.words, DEFAULTS.words),
-      showsWay: found?.showsWay !== false,
+      isLed: found?.isLed === true,
       hasLongerDays: found?.hasLongerDays === true,
       namesPlastic: found?.namesPlastic === true,
       isSteady: found?.isSteady === true,

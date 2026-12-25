@@ -137,7 +137,7 @@ export class VillageScene extends Phaser.Scene {
 
   /** The next few steps, brighter in turn so you can see which way they go. */
   private drawWay(now: number) {
-    const way: readonly Tile[] = this.options.showsWay() ? this.session.footprints : []
+    const way = this.session.footprints
     this.steps.forEach((step, index) => {
       const tile = way[index]
       step.setVisible(tile !== undefined)

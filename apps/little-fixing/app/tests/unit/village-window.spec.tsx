@@ -18,7 +18,7 @@ const upright = { shape: 'upright', pixel: 6, scale: 2, width: 179, height: 170,
 const sideways = { ...upright, shape: 'sideways', width: 422, height: 195 } as const
 const { session } = newGame()
 function Village({ view, aside = 0 }: { view: typeof upright | typeof sideways, aside?: number }) {
-  return <VillageWindow ref={null} session={session} box={{ left: 0, top: 0, width: 358, height: 340 }} view={view} bottomRoom={0} wordsRoom={0} aside={aside} isCalm={false} showsWay />
+  return <VillageWindow ref={null} session={session} box={{ left: 0, top: 0, width: 358, height: 340 }} view={view} bottomRoom={0} wordsRoom={0} aside={aside} isCalm={false} />
 }
 
 beforeEach(() => {

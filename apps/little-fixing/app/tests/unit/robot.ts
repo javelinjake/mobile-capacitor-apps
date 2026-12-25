@@ -1,9 +1,11 @@
 import type { GearId, PlaceId, PlasticId, RoomId, Save, Tile, Who } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
 import type { Session } from '@/game/session'
-import { doorTowards, find, gearBought, guide, isForJob, measured, orderStage, ownPrinters, placeBought, printCopy, printJob, rooms, salePlastic, spareTaken, spoolBought, stillToPrint, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { canFind, doorTowards, find, gearBought, guide, isForJob, measured, orderStage, ownPrinters, placeBought, printCopy, printJob, ROOM_OF, rooms, salePlastic, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
 
 const FRAME = 1 / 20
+/** The last thing the story does, the morning after the light comes back. */
+const THE_END = 'the-bolt'
 const IN_BED_BY = 23 * 60
 const PLACES: PlaceId[] = ['garage', 'shop', 'works-1', 'works-2', 'works-3']
 /** Where each bigger place is bought: the way in, or the chain across a bay. */
@@ -17,9 +19,10 @@ const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: str
 
 /**
  * Plays the whole game through the same few things a person has: tapping, A, and what is on a page. It knows no more
- * than the line at the bottom of the screen tells it, and buys what the pages say is missing.
+ * than `guide` would tell it, and buys what the pages say is missing. One that `looksIntoThings` goes up to anything broken
+ * it can get to first, without waiting for anybody to ask.
  */
-export function createRobot(session: Session) {
+export function createRobot(session: Session, { looksIntoThings = false } = {}) {
   const shown = () => session.getShown()
   const save = (): Save => shown().save
   /** What a page said was missing. */
@@ -216,6 +219,16 @@ export function createRobot(session: Session) {
     const now = save()
     if (now.minute >= IN_BED_BY)
       return goToBed()
+    const broken = looksIntoThings ? village.parts.filter(({ id }) => canFind(village, now, id)) : []
+    const nearest = broken.find(({ id }) => ROOM_OF[id] === shown().room) ?? broken[0]
+    if (nearest) {
+      diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room}: looks into ${nearest.id}`)
+      goToThing(ROOM_OF[nearest.id]!, thingOf(nearest.id))
+      deal()
+      if (!save().asked.includes(nearest.id))
+        throw new Error(`Looked into ${nearest.id}, and it is not in the notebook`)
+      return
+    }
     for (const id of now.asked.filter(job => now.measured.includes(job) && stillToPrint(village, now, job) > 0)) {
       const { plastic } = find(village, id)
       if (now.spools[plastic] < uses(find(village, id)))
@@ -261,4 +274,24 @@ export function createRobot(session: Session) {
   }
 
   return { doSomething, save, visited, diary, wanting: () => list }
+}
+
+/** Plays until the morning after the light comes back, and says how it went. If the robot gets stuck, so does this, with the last few things it did. */
+export function playToTheEnd(session: Session, options: { looksIntoThings?: boolean } = {}) {
+  const robot = createRobot(session, options)
+  const { save, diary, visited, wanting } = robot
+  const mended = () => village.parts.filter(({ id, pieces = 1 }) => (save().fitted[id]?.pieces ?? 0) >= pieces).length
+  let leastCash = Number.POSITIVE_INFINITY
+  let mostJobs = 0
+  for (let turn = 0; turn < 6000 && !save().seen.includes(THE_END) && save().day < 60; turn++) {
+    try {
+      robot.doSomething()
+    }
+    catch (error) {
+      throw new Error(`${(error as Error).message}\n${mended()} mended, buying ${wanting().join()}\n${diary.slice(-14).join('\n')}`, { cause: error })
+    }
+    leastCash = Math.min(leastCash, save().cash)
+    mostJobs = Math.max(mostJobs, save().asked.length)
+  }
+  return { save: save(), mended: mended(), leastCash, mostJobs, visited, lately: `${diary.slice(-12).join('\n')}\nbuying ${wanting().join()}\n` }
 }

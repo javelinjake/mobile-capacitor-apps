@@ -50,7 +50,7 @@ export function SettingsPanel({ shown, shape, style, play }: PageProps<'settings
           </ul>
           <Choice label="Words" columns="grid-cols-3" options={WORDS} words={WORDS_WORDS} looks={WORDS_LOOKS} value={prefs.words} onChange={words => updatePrefs({ words })} />
           <ul className="lf-rows">
-            <SwitchRow label="Show me the way" description="Footprints lead to your next job" checked={prefs.showsWay} onChange={showsWay => updatePrefs({ showsWay })} />
+            <SwitchRow label="Always show the way" description="Footprints to your next job" checked={prefs.isLed} onChange={isLed => updatePrefs({ isLed })} />
             <SwitchRow label="Longer days" description="The clock runs at half speed" checked={prefs.hasLongerDays} onChange={hasLongerDays => updatePrefs({ hasLongerDays })} />
             <SwitchRow label="Name the plastic" description="Marks which ones suit the job" checked={prefs.namesPlastic} onChange={namesPlastic => updatePrefs({ namesPlastic })} />
           </ul>

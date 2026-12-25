@@ -10,8 +10,6 @@ export interface WorldOptions {
   size: { width: number, height: number }
   /** Reduced motion: nothing bobs, laps or puffs. */
   isCalm: () => boolean
-  /** Footprints lead to whatever is next. */
-  showsWay: () => boolean
   /** Art pixels kept free under the map for the words along the bottom of a sideways screen. */
   bottomRoom: () => number
   /** Art pixels along the bottom that are behind the words while somebody talks. */
@@ -25,8 +23,8 @@ export interface WorldOptions {
 }
 
 /** Starts Phaser. The only file the rest of the app loads it through, and only when the village is on screen. */
-export function createWorld({ host, session, size, isCalm, showsWay, bottomRoom, wordsRoom, aside, onLost, onTrouble }: WorldOptions) {
-  const scene = new VillageScene(session, { isCalm, showsWay, bottomRoom, wordsRoom, aside, onTrouble })
+export function createWorld({ host, session, size, isCalm, bottomRoom, wordsRoom, aside, onLost, onTrouble }: WorldOptions) {
+  const scene = new VillageScene(session, { isCalm, bottomRoom, wordsRoom, aside, onTrouble })
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent: host,
