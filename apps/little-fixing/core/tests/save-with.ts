@@ -1,7 +1,23 @@
-import type { Save } from '../src'
-import { newSave } from '../src'
+import type { PlasticId, Save } from '../src/rules/types'
+import { find } from '../src/rules/items'
+import { newSave } from '../src/rules/save'
+import { village } from '../src/rules/village'
 
 /** A normal first morning, with only what a test cares about changed. */
 export function saveWith(changes: Partial<Save> = {}): Save {
-  return { ...newSave(), ...changes }
+  return { ...newSave(1), ...changes }
+}
+
+/** Every one of these fitted in the right plastic, long ago. */
+export function fitted(...parts: string[]): Save['fitted'] {
+  return Object.fromEntries(parts.map(id => [id, { day: 1, plastic: find(village, id).plastic, pieces: find(village, id).pieces ?? 1 }]))
+}
+
+export const everywhere = village.areas.map(area => area.id)
+/** A spool and a bit of everything: more than helpers ever keep back. */
+export const plenty: Record<PlasticId, number> = { PLA: 99, PETG: 99, TPU: 99, ASA: 99, Nylon: 99 }
+
+/** This many small printers, all idle. */
+export function printers(count: number): Save['printers'] {
+  return Array.from({ length: count }, (_, index) => ({ id: `printer-${index + 1}`, kind: 'small', job: null }))
 }

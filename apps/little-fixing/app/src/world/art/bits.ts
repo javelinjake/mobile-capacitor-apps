@@ -18,21 +18,27 @@ export function paintBubble() {
   })
 }
 
-/** The gate handle: a T with a square end. */
-export function paintHandle() {
-  return picture(12, 11, brush => stamp(brush, [
-    '.KKKKKKKKKK.',
-    'KhhhhhhhhhhK',
-    'KCCCCCCCCCCK',
-    'KccccccccccK',
-    '.KKKKCcKKKK.',
-    '....KCcK....',
-    '....KCcK....',
-    '....KCcK....',
-    '....KCcK....',
-    '....KccK....',
-    '.....KK.....',
-  ], { K: PLUM, h: '#FF9A86', C: CORAL, c: '#B23F3A' }))
+/** Over somebody who has something to tell you. */
+export function paintWant() {
+  return picture(11, 11, (brush) => {
+    outlined(brush, CREAM, 0, 0, 11, 9)
+    box(brush, PLUM, 4, 9, 3, 1)
+    box(brush, CREAM, 5, 8, 1, 1)
+    box(brush, PLUM, 5, 10, 1, 1)
+    for (const x of [2, 5, 8])
+      box(brush, CORAL, x, 4, 1, 1)
+    for (const x of [2, 5, 8])
+      box(brush, CORAL, x, 3, 1, 1)
+  })
+}
+
+/** One step on the way to wherever is next: a left foot, or a right. */
+export function paintFootprint(isLeft: boolean) {
+  return picture(8, 8, (brush) => {
+    const x = isLeft ? 1 : 5
+    box(brush, CREAM, x, 2, 2, 3)
+    box(brush, CREAM, x, 6, 2, 1)
+  })
 }
 
 export function paintShadow() {
@@ -66,37 +72,4 @@ export function paintCat(): HTMLCanvasElement[] {
   const blinking = body.map((row, index) => index === 4 ? '.KOKKKKKKOOOOOK.' : row)
   const tail = body.map((row, index) => index === 0 ? '.........K..K...' : index === 1 ? '.KKK....KOKKOK..' : index === 2 ? 'KOOK....KOOOOOK.' : index === 3 ? 'KOOK....KOOOOOK.' : row)
   return [body, tail, blinking].map(rows => picture(16, 12, brush => stamp(brush, rows, colours)))
-}
-
-export type PrinterLook = 'idle' | 'printing' | 'ready'
-/** How many heights of half-made handle there are to show. */
-export const PRINT_STAGES = 6
-
-/** The printer on the desk. `made` is how many slices of the handle are done, and `head` where the nozzle is. */
-export function paintPrinter(look: PrinterLook, made: number, head: number): HTMLCanvasElement {
-  return picture(26, 34, (brush) => {
-    outlined(brush, '#5A5280', 1, 0, 24, 28)
-    box(brush, '#7A72A4', 2, 1, 22, 1)
-    box(brush, '#3A3458', 3, 5, 20, 21)
-    box(brush, '#4A4370', 4, 6, 18, 14)
-    // The rail and the nozzle, which sinks out of the way as the part grows.
-    const rail = 13 - Math.min(made, PRINT_STAGES)
-    const nozzle = look === 'printing' ? 5 + head : 5
-    box(brush, '#8F86BC', 4, rail - 4, 18, 1)
-    box(brush, '#F0EAFA', nozzle, rail - 6, 5, 4)
-    box(brush, CORAL, nozzle + 1, rail - 6, 2, 1)
-    box(brush, '#E9B13F', nozzle + 2, rail - 2, 1, 1)
-    // The bed, and the handle standing on its stalk.
-    box(brush, '#FFE08A', 3, 20, 20, 2)
-    box(brush, '#E9B13F', 3, 22, 20, 4)
-    for (let slice = 0; slice < made; slice++) {
-      const isTop = slice >= 4
-      box(brush, slice % 2 === 0 ? CORAL : '#D2503F', isTop ? 7 : 11, 19 - slice, isTop ? 12 : 4, 1)
-    }
-    outlined(brush, '#F0EAFA', 0, 25, 26, 9)
-    box(brush, CREAM, 1, 26, 24, 1)
-    box(brush, '#BFB6D8', 1, 31, 24, 2)
-    box(brush, '#3A3458', 4, 28, 9, 3)
-    box(brush, look === 'ready' ? '#5BE0A0' : look === 'printing' ? '#F2B53A' : '#6B6090', 19, 28, 3, 2)
-  })
 }

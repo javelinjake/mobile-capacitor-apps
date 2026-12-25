@@ -2,7 +2,7 @@ import type { Screen } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { canLockWayUp, layoutFor, LEAST_SCALE, PAD, PAIR } from '@/lib/layout'
 import { DEFAULTS, readPrefs, scaleOf, toSolid } from '@/lib/prefs'
-import { cameraAt, slide } from '@/world/camera'
+import { cameraAt, liftFor, slide } from '@/world/camera'
 
 const NONE = { top: 0, bottom: 0, left: 0, right: 0 }
 const upright: Record<string, Screen> = {
@@ -185,5 +185,30 @@ describe('what you chose on the Controls page', () => {
 
     // 3. Check
     expect(scales).toEqual([[0.85, 1, 1.08], [0.85, 1, 1.15]])
+  })
+})
+
+describe('somebody talking low down in a small room', () => {
+  it('is lifted clear of their own words, and nobody else is moved', () => {
+    // 1. Set up: a picture 170 high with the bottom 65 behind the words, and feet high up, just clear, low down, and at the very bottom
+    const feet = [40, 100, 140, 170]
+
+    // 2. Do one thing: ask how far the picture has to go up for each
+    const lifts = feet.map(at => liftFor(at, 170, 65))
+
+    // 3. Check: not at all, not at all, just enough, and never by more than the words take
+    expect(lifts).toEqual([0, 0, 40, 65])
+  })
+
+  it('stays in the picture themselves, when it is you who is low down', () => {
+    // 1. Set up: a short picture, 135 high with 65 behind the words, and you at the bottom of it
+    const you = 130
+    const heads = [80, 34, 0, -8]
+
+    // 2. Do one thing: ask how far it goes up when whoever is talking starts this far down it
+    const lifts = heads.map(head => liftFor(you, 135, 65, head))
+
+    // 3. Check: all the way for somebody beside you, only as far as their head for anybody higher up, and never down
+    expect(lifts).toEqual([65, 34, 0, 0])
   })
 })

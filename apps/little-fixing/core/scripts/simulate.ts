@@ -1,0 +1,24 @@
+import process from 'node:process'
+import { newSave } from '../src/rules/save'
+import { village } from '../src/rules/village'
+import { atTheEnd, balanceTable, KINDS, mapWalks, openedTable, roughWalks, simulate, targetsTable, whyMoreParts } from '../src/simulate'
+
+/**
+ * How long the game takes, for five kinds of player. Read it after changing any price or time.
+ *
+ *   pnpm simulate             200 games each, about a minute
+ *   pnpm simulate 20          20 games each
+ *   pnpm simulate 20 --maps   walking on the maps as they are drawn, and not on the rough distances
+ *
+ * It isn't pass or fail. The spec's own numbers are in brackets.
+ */
+const args = process.argv.slice(2)
+const games = Number(args.find(arg => /^\d+$/.test(arg)) ?? 200)
+const isOnMaps = args.includes('--maps')
+
+const rough = roughWalks(village)
+const walk = isOnMaps ? mapWalks(village, atTheEnd(village, newSave(1)), rough) : rough
+const summaries = KINDS.map(kind => simulate(village, walk, kind, games))
+
+console.log(`${games} games each${isOnMaps ? ', on the maps' : ''}. The spec's numbers are in brackets.\n`)
+console.log([balanceTable(summaries), ...whyMoreParts(summaries), openedTable(village, summaries), targetsTable(summaries[0]!)].join('\n\n'))

@@ -18,6 +18,17 @@ function along(start: number, length: number, seen: number, you: number): number
   return Math.max(start, Math.min(start + length - seen, you - Math.floor(seen / 2)))
 }
 
+/** Art pixels of floor to leave under somebody's feet. */
+const TOES = 5
+
+/**
+ * How far the picture has to go up so that feet this far down it stand clear of the words along the bottom. Never so far
+ * that whoever is talking goes out of the top: `head` is how far down they start. Your own feet can be behind the words.
+ */
+export function liftFor(feet: number, height: number, words: number, head = Number.POSITIVE_INFINITY): number {
+  return Math.max(0, Math.min(words, Math.round(feet) + TOES - (height - words), Math.floor(head)))
+}
+
 /** Seconds for a slide to cover two thirds of what is left. */
 const SLIDE = 0.08
 

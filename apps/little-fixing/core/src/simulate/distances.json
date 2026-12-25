@@ -1,0 +1,67 @@
+{
+  "home": {
+    "size": [26, 20],
+    "ways": { "street": [25, 13], "allotments": [0, 13] },
+    "spots": { "part-gate-handle": [13, 11] },
+    "buildings": [
+      { "name": "The house", "door": [13, 6], "inside": 19, "holds": ["bed", "box-room", "part-printer-feet", "part-shelf-pegs", "part-shower-bracket"] },
+      { "name": "The garage", "door": [17, 6], "inside": 6, "holds": ["garage"] }
+    ]
+  },
+  "street": {
+    "size": [44, 24],
+    "ways": { "home": [0, 14], "allotments": [12, 0], "harbour": [43, 14], "works": [32, 0] },
+    "spots": { "stop-street": [36, 16] },
+    "buildings": [
+      { "name": "The post office", "door": [10, 8], "inside": 9, "holds": ["Pat", "part-parcel-scale-feet"] },
+      { "name": "The Chipped Mug", "door": [17, 8], "inside": 9, "holds": ["part-cup-hooks", "part-steam-tap-knob"] },
+      { "name": "Len’s cottage", "door": [23, 8], "inside": 9, "holds": ["part-radio-knob"] },
+      { "name": "The flats", "door": [37, 8], "inside": 9, "holds": ["part-digger-wheel", "part-washing-machine-foot", "part-music-box-key"] },
+      { "name": "Your shop", "door": [30, 8], "inside": 9, "holds": ["shop"] }
+    ]
+  },
+  "harbour": {
+    "size": [48, 30],
+    "ways": { "street": [0, 14], "pier": [30, 29], "lighthouse": [47, 20] },
+    "spots": { "bench-harbour": [22, 16], "stop-harbour": [6, 16], "part-lighthouse-door-handle": [46, 20] },
+    "buildings": [{ "name": "Dov’s chandlery", "door": [14, 8], "inside": 9, "holds": ["Dov", "part-reel-handle"] }]
+  },
+  "allotments": {
+    "size": [40, 32],
+    "ways": { "home": [6, 31], "street": [20, 31], "station": [30, 0] },
+    "spots": { "bench-allotments": [18, 14] },
+    "buildings": []
+  },
+  "station": {
+    "size": [44, 24],
+    "ways": { "allotments": [10, 23], "works": [43, 12] },
+    "spots": { "bench-station": [24, 14], "stop-station": [6, 16] },
+    "buildings": []
+  },
+  "pier": {
+    "size": [56, 20],
+    "ways": { "harbour": [0, 10] },
+    "spots": { "stall": [28, 12], "stop-pier": [4, 12] },
+    "buildings": [{ "name": "The arcade", "door": [40, 6], "inside": 9, "holds": ["part-coin-scoop", "part-claw-finger", "part-ghost-train-jaw"] }]
+  },
+  "works": {
+    "size": [48, 32],
+    "isInside": true,
+    "ways": { "station": [0, 16], "street": [16, 31], "observatory": [40, 0] },
+    "spots": { "works-1": [12, 16], "works-2": [20, 16], "works-3": [28, 16] },
+    "buildings": []
+  },
+  "observatory": {
+    "size": [28, 28],
+    "ways": { "works": [14, 27] },
+    "spots": { "bench-observatory": [10, 12] },
+    "buildings": [{ "name": "The dome", "door": [14, 8], "inside": 9, "holds": ["part-dome-wheel", "part-star-map-pins"] }]
+  },
+  "lighthouse": {
+    "size": [20, 40],
+    "isInside": true,
+    "ways": { "harbour": [10, 39] },
+    "spots": { "part-lens-gear": [10, 1] },
+    "buildings": []
+  }
+}

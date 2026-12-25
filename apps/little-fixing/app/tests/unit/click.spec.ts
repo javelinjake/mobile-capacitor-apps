@@ -1,5 +1,5 @@
-import { afterEach, describe, expect, it, vi } from 'vitest'
-import { session } from '@/game/game'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { getGame, openGame, startAgain } from '@/game/game'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
 import { bringTheHandle, playerOf } from './play'
 
@@ -11,33 +11,37 @@ vi.mock('@ld/game', async original => ({
 }))
 vi.mock('@/lib/feedback', () => ({ haptics: { buzz: (kind: string) => phone.buzzed.push(kind), tick: () => {} } }))
 
+beforeEach(async () => {
+  await openGame()
+  await startAgain()
+})
 afterEach(() => {
   phone.played.length = 0
   phone.buzzed.length = 0
-  session.startAgain()
   updatePrefs(DEFAULTS)
   vi.unstubAllGlobals()
 })
 
 describe('fitting a part', () => {
   it('clicks and buzzes once, the moment it goes in', () => {
-    // 1. Set up: the real game, at the gate with the handle, and nothing heard on the way
+    // 1. Set up: the real game, at the gate with the handle, and quiet
     vi.stubGlobal('AudioContext', class {})
+    const { session } = getGame()!
     bringTheHandle(playerOf(session))
-    const onTheWay = [...phone.played, ...phone.buzzed]
+    phone.played.length = 0
 
     // 2. Do one thing: fit it
     session.pressA()
 
-    // 3. Check: one click and one buzz, straight away
-    expect(onTheWay).toEqual([])
-    expect([phone.played, phone.buzzed]).toEqual([['click'], ['success']])
+    // 3. Check: one click and one buzz, straight away, with the coins
+    expect([phone.played, phone.buzzed]).toEqual([['click', 'coin'], ['success']])
   })
 
   it('still buzzes with Sound switched off, and makes no sound', () => {
     // 1. Set up: the same, with Sound off on the Controls page
     vi.stubGlobal('AudioContext', class {})
     updatePrefs({ hasSound: false })
+    const { session } = getGame()!
     bringTheHandle(playerOf(session))
 
     // 2. Do one thing: fit it

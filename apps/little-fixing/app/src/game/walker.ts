@@ -1,14 +1,18 @@
 import type { Direction, Tile, Walk } from '@ld/little-fixing-core'
-import { ahead, facing, TILES_A_SECOND } from '@ld/little-fixing-core'
+import { ahead, facing } from '@ld/little-fixing-core'
 
 export interface WalkerRules {
   isFree: (tile: Tile) => boolean
   /** A door was walked into: the step stops here and the game takes over. True when there was one. */
   goThrough: (tile: Tile) => boolean
+  /** You have set off for the next tile. */
+  setOff: (from: Tile) => void
   /** You have come to a stop on a tile, or turned. */
   arrived: () => void
   /** The end of a tapped walk that finishes with a press of A. */
   press: () => void
+  /** Somebody has stopped in the way of a tapped walk: another way there, if there is one. */
+  goRound: () => Walk | null
 }
 
 /** You: always on a tile, or on the way to the next one. Knows nothing about jobs or drawing. */
@@ -39,6 +43,7 @@ export function createWalker(start: { at: Tile, facing: Direction }, rules: Walk
     at = next
     along = 0
     steps++
+    rules.setOff(from)
     return true
   }
 
@@ -51,7 +56,7 @@ export function createWalker(start: { at: Tile, facing: Direction }, rules: Walk
       walk = { ...walk, path: rest }
       if (setOff(facing(at, next)!))
         return true
-      walk = null
+      walk = rules.goRound()
       return false
     }
     const { turn, then } = walk
@@ -100,9 +105,9 @@ export function createWalker(start: { at: Tile, facing: Direction }, rules: Walk
       walk = null
     },
 
-    /** Walks for this long. `held` is asked at every tile; what is left of a step goes into the next one. */
-    advance(seconds: number, held: () => Direction | null) {
-      let left = seconds * TILES_A_SECOND
+    /** Walks for this long, at this many tiles a second. `held` is asked at every tile; what is left of a step goes into the next. */
+    advance(seconds: number, speed: number, held: () => Direction | null) {
+      let left = seconds * speed
       while (left > 0) {
         if (along < 1) {
           const used = Math.min(left, 1 - along)

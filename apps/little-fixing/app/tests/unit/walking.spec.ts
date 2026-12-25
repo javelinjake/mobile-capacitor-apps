@@ -3,13 +3,18 @@ import { describe, expect, it } from 'vitest'
 import { createThumbs } from '@/game/thumbs'
 import { createWalker } from '@/game/walker'
 
+/** On foot. The bike has a test of its own. */
+const SPEED = 5.4
+
 /** Someone on open ground, or with walls where a test puts them. */
 function walkerOn({ walls = [], heard = [] }: { walls?: Tile[], heard?: string[] } = {}) {
   return createWalker({ at: { x: 0, y: 0 }, facing: 'down' }, {
     isFree: tile => !walls.some(wall => wall.x === tile.x && wall.y === tile.y),
     goThrough: () => false,
+    setOff: () => {},
     arrived: () => heard.push('arrived'),
     press: () => heard.push('pressed A'),
+    goRound: () => null,
   })
 }
 
@@ -63,9 +68,9 @@ describe('walking', () => {
 
     // 2. Do one thing: hold right for all of it
     for (let frame = 0; frame < 600; frame++)
-      fast.advance(1 / 60, () => 'right')
+      fast.advance(1 / 60, SPEED, () => 'right')
     for (let frame = 0; frame < 240; frame++)
-      slow.advance(1 / 24, () => 'right')
+      slow.advance(1 / 24, SPEED, () => 'right')
 
     // 3. Check: both are 54 tiles along, which is 5.4 a second
     expect(fast.between.x).toBeCloseTo(54, 6)
@@ -76,12 +81,12 @@ describe('walking', () => {
     // 1. Set up: part of the way to the next tile
     const walker = walkerOn()
     let held: Direction | null = 'right'
-    walker.advance(0.05, () => held)
+    walker.advance(0.05, SPEED, () => held)
     const partWay = walker.between.x
 
     // 2. Do one thing: let go
     held = null
-    walker.advance(1, () => held)
+    walker.advance(1, SPEED, () => held)
 
     // 3. Check: it stopped on the tile, not between two
     expect(partWay).toBeGreaterThan(0)
@@ -96,7 +101,7 @@ describe('walking', () => {
 
     // 2. Do one thing: hold left for a second
     for (let frame = 0; frame < 60; frame++)
-      walker.advance(1 / 60, () => 'left')
+      walker.advance(1 / 60, SPEED, () => 'left')
 
     // 3. Check: facing it, not moved, and the game was told once
     expect([walker.facing, walker.between, heard]).toEqual(['left', { x: 0, y: 0 }, ['arrived']])
@@ -110,7 +115,7 @@ describe('walking', () => {
 
     // 2. Do one thing: wait two seconds
     for (let frame = 0; frame < 120; frame++)
-      walker.advance(1 / 60, () => null)
+      walker.advance(1 / 60, SPEED, () => null)
 
     // 3. Check: there, facing up, and A was pressed one time
     expect([walker.at, walker.facing]).toEqual([{ x: 2, y: 0 }, 'up'])
@@ -121,11 +126,11 @@ describe('walking', () => {
     // 1. Set up: on the way right
     const walker = walkerOn()
     walker.follow({ path: [{ x: 1, y: 0 }, { x: 2, y: 0 }, { x: 3, y: 0 }], turn: null, then: null })
-    walker.advance(0.1, () => null)
+    walker.advance(0.1, SPEED, () => null)
 
     // 2. Do one thing: steer down for one tile, then let go and wait
-    walker.advance(0.2, () => 'down')
-    walker.advance(1, () => null)
+    walker.advance(0.2, SPEED, () => 'down')
+    walker.advance(1, SPEED, () => null)
 
     // 3. Check: it went down, and never carried on right
     expect(walker.at).toEqual({ x: 1, y: 1 })

@@ -1,20 +1,20 @@
-import type { AreaId, Part, Save } from '../src'
+import type { AreaId, Part, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
-import { ask, asksToday, find, fit, isDone, measure, newSave, passTime, pickUp, sleep, startPrint, village } from '../src'
-import { saveWith } from './save-with'
+import { passTime, sleep } from '../src/rules/day'
+import { find, isDone } from '../src/rules/items'
+import { ask, asksToday, fit, measure, pickUp } from '../src/rules/jobs'
+import { startPrint } from '../src/rules/printing'
+import { newSave } from '../src/rules/save'
+import { village } from '../src/rules/village'
+import { everywhere, fitted, saveWith } from './save-with'
 
-const everywhere = village.areas.map(area => area.id)
 const ids = (parts: Part[]) => parts.map(part => part.id)
-/** Every one of these fitted in the right plastic, long ago. */
-function fitted(...parts: string[]): Save['fitted'] {
-  return Object.fromEntries(parts.map(id => [id, { day: 1, plastic: find(village, id).plastic, pieces: find(village, id).pieces ?? 1 }]))
-}
 const holdingHandle = (plastic: 'ASA' | 'PLA') => saveWith({ asked: ['gate-handle'], measured: ['gate-handle'], carrying: [{ part: 'gate-handle', plastic }] })
 
 describe('the first morning', () => {
   it('starts with the gate and nothing else', () => {
     // 1. Set up: a brand new game
-    const save = newSave()
+    const save = newSave(1)
 
     // 2. Do one thing: see who needs something
     const asking = ids(asksToday(village, save))
@@ -179,7 +179,7 @@ describe('who asks', () => {
 
   it('keeps the big wheel waiting until you have the garage', () => {
     // 1. Set up: everything the wheel needs is fitted
-    const ready = { day: 20, open: everywhere, fitted: fitted('crane-switch', 'reel-handle') }
+    const ready = { day: 20, open: everywhere, hasTicket: true, fitted: fitted('crane-switch', 'reel-handle') }
 
     // 2. Do one thing: ask from the box room, then from the garage
     const asks = (['box-room', 'garage'] as const).map(place => ids(asksToday(village, saveWith({ ...ready, place }))).includes('big-wheel-gear'))
@@ -191,7 +191,7 @@ describe('who asks', () => {
   it('never asks for Nylon before Dov can sell it', () => {
     // 1. Set up: all nine places open and nearly everything mended, but not Dov’s reel
     const all = village.parts.filter(part => part.plastic !== 'Nylon' && part.id !== 'reel-handle').map(part => part.id)
-    const save = saveWith({ day: 50, open: everywhere, place: 'works-3', fitted: fitted(...all) })
+    const save = saveWith({ day: 50, open: everywhere, hasTicket: true, place: 'works-3', fitted: fitted(...all) })
 
     // 2. Do one thing: see who needs something
     const asking = asksToday(village, save)
@@ -208,6 +208,7 @@ describe('the whole village', () => {
       place: 'works-2',
       printers: [{ id: 'big', kind: 'large', job: null }],
       spools: { PLA: 999, PETG: 999, TPU: 999, ASA: 999, Nylon: 999 },
+      hasTicket: true,
     })
 
     // 2. Do one thing: every day, make whatever anyone asks for, then go to bed

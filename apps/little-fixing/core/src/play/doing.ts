@@ -1,0 +1,84 @@
+import type { StallDay } from '../rules/stall'
+import type { Answer, BenchId, GearId, PlaceId, PlasticId, Save, Village } from '../rules/types'
+import type { Outcome } from './outcome'
+import { buyGear, buyPlace, buySpool, takeSpare } from '../rules/buying'
+import { findItem, PRINTS_A_SPOOL } from '../rules/items'
+import { giveTicket, measure } from '../rules/jobs'
+import { startPrint, startSale } from '../rules/printing'
+import { closeStall } from '../rules/stall'
+import { partWords } from '../story/parts'
+import * as told from '../story/told'
+import { tell } from './outcome'
+import { isPatIn } from './snags'
+import { firstTime } from './waking'
+
+/** Everything that is chosen on a page: the rule that runs, and what you are told. A thing that cannot happen says nothing. */
+
+const quietly = (save: Save): Outcome => ({ save, says: [] })
+
+/** Measured, on the page with the callipers. */
+export function measured(save: Save, id: string): Outcome {
+  return { save: measure(save, id), says: tell(partWords[id]!.measured) }
+}
+
+/** Printing for whoever asked. */
+export function printJob(village: Village, save: Save, printer: string, part: string, plastic: PlasticId, bench?: BenchId): Outcome {
+  return started(village, save, startPrint(village, save, printer, part, plastic, bench), printer)
+}
+
+/** Printing a copy to sell: for an order, or for the stall. */
+export function printCopy(village: Village, save: Save, printer: string, item: string, whoFor: string): Outcome {
+  return started(village, save, startSale(village, save, printer, item, whoFor), printer)
+}
+
+function started(village: Village, before: Save, after: Save, printer: string): Outcome {
+  if (after === before)
+    return quietly(before)
+  const { part, plastic, left, bench } = after.printers.find(({ id }) => id === printer)!.job!
+  const says = told.printStarted(findItem(village, part).name, plastic, left)
+  // The bed is only any help when the printer is beside it.
+  const hint = after.place === 'box-room' && !bench ? firstTime(after, 'bed') : quietly(after)
+  return { save: hint.save, says: [...says, ...hint.says] }
+}
+
+export function spoolBought(village: Village, save: Save, plastic: PlasticId): Outcome {
+  const after = buySpool(village, save, plastic)
+  return after === save ? quietly(save) : { save: after, says: told.spoolBought(plastic, PRINTS_A_SPOOL) }
+}
+
+/** Pat's one going spare. */
+export function spareTaken(village: Village, save: Save): Outcome {
+  const after = takeSpare(village, save)
+  return after === save ? quietly(save) : { save: after, says: isPatIn(village, save) ? told.spare : told.spareLeftOut }
+}
+
+export function gearBought(village: Village, save: Save, id: GearId): Outcome {
+  const after = buyGear(village, save, id)
+  if (after === save)
+    return quietly(save)
+  const hint = id === 'travelling-printer' ? firstTime(after, 'bench') : quietly(after)
+  return { save: hint.save, says: [...told.gearBought[id], ...hint.says] }
+}
+
+export function placeBought(village: Village, save: Save, id: PlaceId): Outcome {
+  const after = buyPlace(village, save, id)
+  return after === save || id === 'box-room' ? quietly(after) : { save: after, says: told.placeBought[id] }
+}
+
+/** Paid for in the store, or one you already had. */
+export function ticketBought(save: Save): Outcome {
+  if (save.hasTicket)
+    return quietly(save)
+  return firstTime(giveTicket(save), 'tram')
+}
+
+/** You opened the stall and never went back to it. Bex sees to whoever is left, and tells you what it all came to. */
+export function stallPackedUp(village: Village, save: Save, evening: StallDay, answers: readonly Answer[]): Outcome {
+  const after = closeStall(village, save, evening, answers)
+  return after === save ? quietly(save) : { save: after, says: told.stallPacked(after.cash - save.cash) }
+}
+
+/** The end of an evening on the pier. */
+export function stallClosed(village: Village, save: Save, evening: StallDay, answers: readonly Answer[]): Outcome {
+  return quietly(closeStall(village, save, evening, answers))
+}

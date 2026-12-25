@@ -42,71 +42,207 @@
       "id": "box-room",
       "name": "Box room",
       "costs": 0,
-      "printers": 2
+      "printers": 2,
+      "area": "home"
     },
     {
       "id": "garage",
       "name": "Garage",
       "costs": 120,
-      "printers": 4
+      "printers": 4,
+      "area": "home"
     },
     {
       "id": "shop",
       "name": "Your shop",
       "costs": 500,
-      "printers": 8
+      "printers": 8,
+      "area": "street"
     },
     {
       "id": "works-1",
       "name": "The works, bay 1",
       "costs": 500,
-      "printers": 12
+      "printers": 12,
+      "area": "works"
     },
     {
       "id": "works-2",
       "name": "The works, bay 2",
       "costs": 700,
-      "printers": 18
+      "printers": 18,
+      "area": "works"
     },
     {
       "id": "works-3",
       "name": "The works, bay 3",
       "costs": 900,
-      "printers": 24
+      "printers": 24,
+      "area": "works"
     }
   ],
   "plastics": [
     {
       "id": "PLA",
       "costs": 14,
+      "soldBy": "Pat",
       "goodFor": "Dry, indoors, gentle use",
       "inShort": "Cheap, dry places"
     },
     {
       "id": "PETG",
       "costs": 16,
+      "soldBy": "Pat",
       "goodFor": "Water, knocks and hard pulling",
       "inShort": "Water and pulling"
     },
     {
       "id": "TPU",
       "costs": 22,
+      "soldBy": "Pat",
       "goodFor": "Bending, gripping, soaking up knocks",
       "inShort": "Bends and grips"
     },
     {
       "id": "ASA",
       "costs": 20,
+      "soldBy": "Pat",
       "goodFor": "Outdoors in sun and weather",
       "inShort": "Sun and weather"
     },
     {
       "id": "Nylon",
       "costs": 34,
+      "soldBy": "Dov",
       "goodFor": "Gears, rubbing, boiling heat, heavy loads",
       "inShort": "Gears, loads"
     }
   ],
+  "gear": [
+    {
+      "id": "small-printer",
+      "name": "Small printer",
+      "costs": 60,
+      "soldBy": "Pat",
+      "goodFor": "One more print at a time"
+    },
+    {
+      "id": "backpack",
+      "name": "Backpack",
+      "costs": 45,
+      "soldBy": "Pat",
+      "goodFor": "Carry {carries} things"
+    },
+    {
+      "id": "large-printer",
+      "name": "Large printer",
+      "costs": 400,
+      "soldBy": "Dov",
+      "goodFor": "Prints the big parts",
+      "needs": "reel-handle"
+    },
+    {
+      "id": "travelling-printer",
+      "name": "Travelling printer",
+      "costs": 150,
+      "soldBy": "Dov",
+      "goodFor": "Plugs in at a workbench. An hour at most, and slower"
+    },
+    {
+      "id": "bike",
+      "name": "Bike",
+      "costs": 180,
+      "soldBy": "Dov",
+      "goodFor": "Carry {carries} things, and get there faster"
+    }
+  ],
+  "everyday": [
+    {
+      "id": "cable-clips",
+      "name": "Cable clips",
+      "plastic": "PETG",
+      "minutes": 85,
+      "sells": 9
+    },
+    {
+      "id": "plant-pots",
+      "name": "Plant pots",
+      "plastic": "ASA",
+      "minutes": 185,
+      "sells": 14
+    },
+    {
+      "id": "dragon-eggs",
+      "name": "Dragon eggs",
+      "plastic": "PLA",
+      "minutes": 310,
+      "sells": 24
+    }
+  ],
+  "rules": {
+    "start": {
+      "cash": 22,
+      "canCarry": 1,
+      "spools": {
+        "PLA": 4,
+        "PETG": 4,
+        "TPU": 4,
+        "ASA": 4,
+        "Nylon": 0
+      }
+    },
+    "day": {
+      "starts": 420,
+      "bedtime": 1200,
+      "quietFrom": 1320,
+      "nodOff": 1500
+    },
+    "asking": {
+      "morningsBetween": 3
+    },
+    "plastic": {
+      "printsInASpool": 9,
+      "printsForABigPart": 3,
+      "wrongOneCracksFrom": 5,
+      "wrongOneCracksBy": 9
+    },
+    "carrying": {
+      "backpack": 4,
+      "bike": 8
+    },
+    "printers": {
+      "nextSmallOneDearerBy": 16,
+      "travellingTakes": 150,
+      "travellingLongest": 60
+    },
+    "orders": {
+      "aDay": 2,
+      "partsForOneMore": 5,
+      "withVisitors": 4,
+      "shopPartsForOneMore": 6,
+      "onMarketDay": 8,
+      "aPrinterSpace": 4,
+      "boxingTakes": 5
+    },
+    "stall": {
+      "opens": 1020,
+      "closes": 1320,
+      "sells": 14,
+      "fewestToTalk": 3,
+      "mostToTalk": 4,
+      "paysFrom": 70,
+      "paysTo": 130,
+      "knocksOff": 20
+    },
+    "helpers": {
+      "devAtPrinters": 8,
+      "martaAtParts": 30,
+      "patternsSave": 20
+    },
+    "shells": {
+      "partsForOne": 5
+    }
+  },
   "parts": [
     {
       "id": "gate-handle",

@@ -18,7 +18,7 @@ const upright = { shape: 'upright', pixel: 6, scale: 2, width: 179, height: 170,
 const sideways = { ...upright, shape: 'sideways', width: 422, height: 195 } as const
 const { session } = newGame()
 function Village({ view, aside = 0 }: { view: typeof upright | typeof sideways, aside?: number }) {
-  return <VillageWindow ref={null} session={session} box={{ left: 0, top: 0, width: 358, height: 340 }} view={view} bottomRoom={0} aside={aside} isCalm={false} label="Your room" />
+  return <VillageWindow ref={null} session={session} box={{ left: 0, top: 0, width: 358, height: 340 }} view={view} bottomRoom={0} wordsRoom={0} aside={aside} isCalm={false} showsWay />
 }
 
 beforeEach(() => {
@@ -71,6 +71,22 @@ describe('the picture of the village', () => {
 
     // 3. Check: she went on at once
     expect(session.getShown().line).not.toBe(line)
+  })
+
+  it('offers to start again when the picture breaks, instead of standing frozen', async () => {
+    // 1. Set up: the village, and a frame that goes wrong
+    render(<Village view={upright} />)
+    await wait(0.1)
+    act(() => pictures[0]!.options.onTrouble())
+
+    // 2. Do one thing: press "Try again"
+    fireEvent.click(screen.getByRole('button', { name: 'Try again' }))
+    await wait(0.1)
+
+    // 3. Check: the old picture is gone, there is a new one, and the words are not in the way
+    expect(pictures[0]!.destroy).toHaveBeenCalled()
+    expect(pictures).toHaveLength(2)
+    expect(screen.queryByRole('alert')).toBeNull()
   })
 
   it('waits a moment for the phone to give its graphics back, then draws a new picture', async () => {

@@ -15,7 +15,7 @@ export const appMeta = {
   orientation: 'any',
   tablet: true,
   environments: { dev: {}, staging: {}, prod: {} },
-  /** It calls only orientation, haptics, preferences and the status bar, so it declares only those plugins. */
+  /** It calls only orientation, haptics, preferences, the status bar and the store (for the ticket), so it declares only those plugins. */
   minimalNative: true,
   /** The handheld's sand plastic, and the dark round a small room. */
   themeColor: '#e8cd96',

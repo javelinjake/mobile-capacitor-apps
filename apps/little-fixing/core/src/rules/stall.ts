@@ -1,0 +1,117 @@
+import type { Answer, Save, Village } from './types'
+import { isSaturday } from './calendar'
+import { createDice } from './dice'
+import { STALL_SELLS } from './helpers'
+import { findItem } from './items'
+import { hasStall } from './printing'
+import { bank } from './takings'
+import { rules } from './village'
+
+/**
+ * Saturday evening on the pier: some of what is in the box sells by itself, and three or four people stop to talk. The
+ * evening is drawn once, with `stallDay`, and handed back to `closeStall` with the answers, so what is sold is exactly
+ * what the player was shown.
+ */
+
+export const STALL_OPENS = rules.stall.opens
+export const STALL_CLOSES = rules.stall.closes
+
+/** Somebody who has picked something up and wants a word about it. */
+export interface Talker {
+  /** 0 to 3: the order they come in, and where their answer goes in `closeStall`. */
+  index: number
+  item: string
+  /** What the ticket says. */
+  price: number
+  /** The most they will pay, in pounds and pence. Never for the player to see. */
+  limit: number
+  /** Which of the story's customers this is: a roll, for whoever writes them to take the remainder of. */
+  roll: number
+}
+
+export interface StallDay {
+  talkers: Talker[]
+  /** The rest, which sell at the ticket price without a word. */
+  quietly: string[]
+}
+
+export interface Sale {
+  bought: boolean
+  /** Pounds. Nothing when they put it back. */
+  paid: number
+}
+
+/** There is one today, and it has not been yet. */
+function isStallDay(save: Save): boolean {
+  return hasStall(save) && isSaturday(save.day) && save.lastStall !== save.day
+}
+
+/** From five until ten on a Saturday, once a week, as soon as the awning has its pegs. */
+export function stallIsOn(save: Save): boolean {
+  return isStallDay(save) && save.minute >= STALL_OPENS && save.minute < STALL_CLOSES
+}
+
+/** Who comes this evening and what they pick up, out of what is in the box. */
+export function stallDay(village: Village, save: Save): StallDay {
+  const dice = createDice(save, 'stall')
+  const { fewestToTalk, mostToTalk, paysFrom, paysTo } = village.rules.stall
+  const box = Object.keys(save.stock).sort().flatMap(item => Array.from({ length: save.stock[item]! }, () => item))
+  const sold = dice.shuffle(box).slice(0, STALL_SELLS)
+  const talking = dice.int(fewestToTalk, mostToTalk)
+  const talkers = sold.slice(0, talking).map((item, index) => {
+    const price = findItem(village, item).sells
+    return { index, item, price, limit: Math.round(price * dice.int(paysFrom, paysTo)) / 100, roll: dice.int(0, 999) }
+  })
+  return { talkers, quietly: sold.slice(talking) }
+}
+
+/** "Call it £18": a fifth off, in whole pounds. */
+export function fifthOff(price: number): number {
+  return Math.round(price * (100 - rules.stall.knocksOff) / 100)
+}
+
+/** You can only say whose it was when it was somebody's: one of the 60 parts, and not a dragon egg. */
+export function hasStory(village: Village, item: string): boolean {
+  return village.parts.some(({ id }) => id === item)
+}
+
+/** What a talker does with your answer. */
+export function answer(village: Village, { item, price, limit }: Talker, says: Answer): Sale {
+  if (says === 'whose')
+    return hasStory(village, item) ? { bought: true, paid: price } : { bought: false, paid: 0 }
+  const asking = says === 'ticket' ? price : fifthOff(price)
+  return asking <= limit ? { bought: true, paid: asking } : { bought: false, paid: 0 }
+}
+
+/**
+ * The end of the evening, however late the talking ran on. What sold is paid for and out of the box, and a friend of
+ * anyone who heard whose it was will order one on Monday. Somebody you gave no answer to is told what is on the ticket.
+ */
+export function closeStall(village: Village, save: Save, evening: StallDay, answers: readonly Answer[]): Save {
+  if (!isStallDay(save) || !isInTheBox(save, evening))
+    return save
+  const talked = evening.talkers.map((talker) => {
+    const says = answers[talker.index] ?? 'ticket'
+    return { item: talker.item, says, ...answer(village, talker, says) }
+  }).filter(({ bought }) => bought)
+  const sales = [...talked, ...evening.quietly.map(item => ({ item, paid: findItem(village, item).sells }))]
+  const friends = talked.filter(({ says }) => says === 'whose').map(({ item }) => item)
+  const after = {
+    ...save,
+    stock: takeOut(save.stock, sales.map(({ item }) => item)),
+    friends: [...save.friends, ...friends],
+    lastStall: save.day,
+  }
+  return bank(after, { what: 'stall', count: sales.length, money: sales.reduce((sum, { paid }) => sum + paid, 0) })
+}
+
+/** An evening drawn from this box, and not from one that has been sold out of since. An empty one is no evening at all. */
+function isInTheBox(save: Save, { talkers, quietly }: StallDay): boolean {
+  const items = [...talkers.map(({ item }) => item), ...quietly]
+  return items.length > 0 && items.every(item => items.filter(other => other === item).length <= (save.stock[item] ?? 0))
+}
+
+function takeOut(stock: Save['stock'], items: string[]): Save['stock'] {
+  const left = Object.entries(stock).map(([item, count]) => [item, count - items.filter(other => other === item).length] as const)
+  return Object.fromEntries(left.filter(([, count]) => count > 0))
+}

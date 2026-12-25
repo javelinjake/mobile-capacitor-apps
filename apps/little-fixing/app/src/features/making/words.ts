@@ -1,0 +1,134 @@
+import type { BenchId, PlasticId, Save, Village, WhyNot } from '@ld/little-fixing-core'
+import type { At, Wanted } from './wanted'
+import { areaName, benchInUse, clockWords, find, findItem, hasCracked, isUnsigned, NOD_OFF, noteFor, ownPrinters, partWords, pounds, ROOM_OF, salePlastic, told, TRAVELLING_LIMIT, uses, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
+
+/** What the printer page says that is not part of the story. */
+
+const lower = (words: string) => `${words[0]!.toLowerCase()}${words.slice(1)}`
+
+/** "10:50am", or "7:40am tomorrow" when you will have been to bed. */
+export function readyAt(save: Save, minutes: number): string {
+  const done = save.minute + minutes
+  return done < NOD_OFF ? clockWords(done) : `${clockWords(done)} tomorrow`
+}
+
+/** Print it, or print them. */
+export function itOrThem(village: Village, item: string): 'it' | 'them' {
+  return told.isOrAre(partWords[item]?.carry ?? findItem(village, item).name) === 'are' ? 'them' : 'it'
+}
+
+/** Who wants it, in their own words where there are any. */
+export function whoWants(village: Village, save: Save, { item, for: whoFor, order, count }: Wanted): string {
+  if (whoFor === 'job') {
+    const { clue, who } = find(village, item)
+    return isUnsigned(save, item) ? `“${clue}.” It isn’t signed.` : `“${clue}.” ${who}`
+  }
+  if (!order)
+    return `For the stall on Saturday. ${count === 0 ? 'None in the box yet.' : `${count} in the box already.`}`
+  const { from, note } = noteFor(order)
+  return note ? `“${note}” ${from}` : `Ordered by ${lower(from)}.`
+}
+
+/** What else there is to know before you choose, or nothing. */
+export function andAlso(village: Village, save: Save, { item, for: whoFor, order, count }: Wanted): string | null {
+  if (whoFor === 'job')
+    return hasCracked(village, save, item) ? `${save.fitted[item]!.plastic} cracked, last time.` : null
+  if (!order)
+    return `They sell for ${pounds(findItem(village, item).sells)}.`
+  const more = count > 2 ? ` ${count - 1} more people want the same.` : count === 2 ? ' One more person wants the same.' : ''
+  return `${pounds(order.price)} once it’s posted.${more}`
+}
+
+/** "Takes 1 hour 10 minutes", how much of a spool when it is a lot, and which piece when there are eight. */
+export function takes(village: Village, minutes: number, { item, for: whoFor, count }: Wanted): string {
+  const { pieces } = village.parts.find(({ id }) => id === item) ?? {}
+  const piece = whoFor === 'job' && pieces ? `Piece ${pieces - count + 1} of ${pieces}. ` : ''
+  const plastic = uses(findItem(village, item))
+  return `${piece}Takes ${told.howLong(minutes)}${plastic > 1 ? `, and ${plastic} prints’ worth` : ''}.`
+}
+
+/** Who has more of a plastic, in the few words that fit under its name. */
+export function whereSold(village: Village, save: Save, plastic: PlasticId): string {
+  const reason = whyNotSpool(village, save, plastic)
+  const { soldBy } = village.plastics.find(({ id }) => id === plastic)!
+  if (soldBy === 'Pat')
+    return 'Pat sells it'
+  if (reason === 'shut')
+    return 'Sold at the harbour'
+  return reason === 'not-yet' ? 'Dov can’t get to it yet' : 'Dov sells it'
+}
+
+/** Beside its name in a list of things to print. */
+export function shortReason(village: Village, { bench }: At, { item }: Wanted, reason: WhyNot): string | null {
+  switch (reason) {
+    case 'not-measured': return 'Not measured yet'
+    case 'too-big': return bench && !findItem(village, item).big ? 'Too long for this printer' : 'Needs a large printer'
+    case 'no-plastic': return 'Not enough plastic'
+    default: return null
+  }
+}
+
+/** Why it cannot be printed, in a line. */
+export function whyNotWords(village: Village, save: Save, { bench }: At, { item, for: whoFor }: Wanted, reason: WhyNot): string {
+  switch (reason) {
+    case 'busy': return stillAt(village, save, bench) ?? WHY_NOT_WORDS.busy
+    case 'not-measured': return `Measure ${partWords[item]!.thing} first. The printer isn’t going anywhere.`
+    case 'too-big': return tooBig(village, save, item, bench)
+    case 'no-plastic': return notEnough(village, save, item, whoFor === 'job')
+    case 'quiet': return WHY_NOT_WORDS.quiet
+  }
+}
+
+/** The travelling printer has made something at another bench, and stays there until you fetch it. */
+function stillAt(village: Village, save: Save, bench?: BenchId): string | null {
+  const other = benchInUse(save)
+  return bench && other && other !== bench ? `It’s still at ${lower(areaName(village, other))}, with what it made last. Fetch that first.` : null
+}
+
+function tooBig(village: Village, save: Save, item: string, bench?: BenchId): string {
+  const { big, minutes } = findItem(village, item)
+  if (bench && !big && minutes > TRAVELLING_LIMIT)
+    return 'That’s over an hour’s work, and this one only does small things. Print it at home.'
+  if (save.printers.some(({ kind }) => kind === 'large'))
+    return 'That needs the large printer.'
+  switch (whyNotGear(village, save, 'large-printer')) {
+    case 'no-room': return 'That needs a large printer, and somewhere bigger to put one.'
+    case 'not-yet': return 'That needs a large printer. Dov can get you one, once his reel has a handle.'
+    case 'shut': return 'That needs a large printer.'
+    default: return 'That needs a large printer. Dov sells them.'
+  }
+}
+
+function notEnough(village: Village, save: Save, item: string, isJob: boolean): string {
+  const needed = uses(findItem(village, item))
+  if (isJob)
+    return needed > 1 ? `It takes ${needed} prints’ worth, and no spool has that much left. Pat sells them.` : 'You’re out of plastic. Have a word with Pat.'
+  const plastic = salePlastic(village, save, item)
+  return `There isn’t enough ${plastic} left. ${whereSold(village, save, plastic)}.`
+}
+
+/** What a copy to sell is made in, and why. */
+export function samePlastic(village: Village, item: string): string {
+  return village.parts.some(({ id }) => id === item) ? 'The same as the first one' : 'The usual for these'
+}
+
+/** Whether the other printers where you work are busy, so you know this is the one to use. */
+export function othersBusy(save: Save, printer: string): string | null {
+  const busy = ownPrinters(save).flatMap(({ id, job }, index) => job && id !== printer ? [`Printer ${index + 1} is busy for ${told.howLong(job.left)}`] : [])
+  if (busy.length === 0)
+    return null
+  return `${busy.length === 1 ? busy[0] : `${busy.length} of the others are busy`}. This one is free.`
+}
+
+/** Something in sight of each bench, for a job that belongs somewhere else. */
+const BY_BENCH: Record<BenchId, string> = {
+  harbour: 'the boats',
+  allotments: 'the marrow',
+  station: 'the platform',
+  observatory: 'the dome',
+}
+
+/** What you are standing next to: the broken thing itself, when it is out here with you. */
+export function nextTo(bench: BenchId, item: string): string {
+  return ROOM_OF[item] === bench ? partWords[item]!.thing : BY_BENCH[bench]
+}

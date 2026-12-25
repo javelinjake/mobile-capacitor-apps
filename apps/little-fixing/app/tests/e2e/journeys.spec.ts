@@ -6,6 +6,7 @@ test('turning the phone keeps the speech and lets go of a held arrow', async ({ 
   // 1. Set up: Bex is talking, upright, and still is when the phone is turned
   const { main, speech, listen, turn } = player(page)
   await page.goto('/')
+  await page.getByRole('button', { name: 'Start' }).click()
   await expect(speech).toContainText('Morning!')
   await turn()
   await expect(speech).toContainText('Morning!')
@@ -26,9 +27,8 @@ test('turning the phone keeps the speech and lets go of a held arrow', async ({ 
 
 test('each way up keeps its own way of walking', async ({ page }) => {
   // 1. Set up: a joystick, chosen sideways
-  const { main, listen, turn } = player(page)
-  await page.goto('/')
-  await listen()
+  const { main, start, turn } = player(page)
+  await start()
   await turn()
   await page.getByRole('button', { name: 'Controls' }).click()
   await page.getByText('Joystick').click()
@@ -39,23 +39,22 @@ test('each way up keeps its own way of walking', async ({ page }) => {
   await page.mouse.move(stick.x + stick.width / 2, stick.y + stick.height / 2)
   await page.mouse.down()
   await page.mouse.move(stick.x + stick.width / 2 - 40, stick.y + stick.height / 2 + 5, { steps: 4 })
-  await expect(main).toHaveAttribute('data-at', '0,5')
+  await expect(main).toHaveAttribute('data-at', '2,5')
   await page.mouse.up()
 
   // 3. Check: still arrows upright, and still a joystick sideways after the app has been closed
   await turn()
   await expect(page.getByRole('button', { name: 'Walk up' })).toBeVisible()
   await page.reload()
-  await listen()
+  await page.getByRole('button', { name: 'Carry on: day 1' }).click()
   await turn()
   await expect(page.getByTestId('joystick')).toBeVisible()
 })
 
 test('tapping is enough: tap Bex, and you walk over and talk', async ({ page }) => {
   // 1. Set up: no arrows and no joystick, chosen on the Controls page
-  const { main, speech, listen } = player(page)
-  await page.goto('/')
-  await listen()
+  const { main, speech, start } = player(page)
+  await start()
   await page.getByRole('button', { name: 'Controls' }).click()
   await page.getByText('Just tap').click()
   await page.getByRole('button', { name: 'Done' }).click()
@@ -80,11 +79,10 @@ for (const way of ['upright', 'sideways']) {
   test(`${way}, all five plastics are in sight at once`, async ({ page }) => {
     // 1. Set up: at the printer, with the gate measured
     const phone = player(page)
-    await page.goto('/')
-    await phone.listen()
+    await phone.start()
     if (way === 'sideways')
       await phone.turn()
-    await phone.goToThePrinter()
+    await phone.measureTheGate()
 
     // 2. Do one thing: open the page
     await phone.pressA()
@@ -97,22 +95,56 @@ for (const way of ['upright', 'sideways']) {
       return
     // Sideways it leaves the left side for you, and nothing is half under it.
     const width = page.viewportSize()!.width
-    const box = (await plastics.boundingBox())!
-    expect(box.x).toBeGreaterThan(width * 0.3)
-    expect(box.x + box.width).toBeCloseTo(width, 0)
+    const edges = async () => {
+      const box = (await plastics.boundingBox())!
+      return { left: box.x, right: Math.round(box.x + box.width) }
+    }
+    // It grows into place as it opens.
+    await expect.poll(async () => (await edges()).right).toBe(width)
+    expect((await edges()).left).toBeGreaterThan(width * 0.3)
     await expect(page.getByRole('button', { name: 'Walk up' })).toBeHidden()
   })
 }
+
+test('closing the app loses nothing: same day, same tile, same job', async ({ page }) => {
+  // 1. Set up: downstairs, on your way to measure the gate
+  const { main, start, holdUntil } = player(page)
+  await start()
+  await holdUntil('down', 'garden', '13,10')
+  await expect(page.getByTestId('action')).toContainText('Measure the gate')
+
+  // 2. Do one thing: close the app and open it again
+  await page.reload()
+  await page.getByRole('button', { name: 'Carry on: day 1' }).click()
+
+  // 3. Check: at the gate, with the same thing to do
+  await expect(main).toHaveAttribute('data-room', 'garden')
+  await expect(main).toHaveAttribute('data-at', '13,10')
+  await expect(page.getByTestId('action')).toContainText('Measure the gate')
+})
+
+test('it all works with no signal', async ({ page, context }) => {
+  // 1. Set up: the game is open, with the village drawn, and then the signal goes
+  const { start, measureTheGate } = player(page)
+  await start()
+  await expect(page.locator('canvas')).toBeVisible()
+  await context.setOffline(true)
+
+  // 2. Do one thing: go through three rooms and a page that has not been opened before
+  await measureTheGate()
+
+  // 3. Check: at the printer, ready to print
+  await expect(page.getByTestId('action')).toContainText('Use the printer')
+})
 
 test('two thumbs can use a page at the same time', async ({ page, browserName }) => {
   test.skip(browserName !== 'chromium', 'Only Chromium lets a test put two fingers down.')
 
   // 1. Set up: the plastics are open, sideways
-  const { listen, turn, goToThePrinter, pressA } = player(page)
-  await page.goto('/')
-  await listen()
+  const { start, turn, measureTheGate, pressA } = player(page)
+  await start()
   await turn()
-  await goToThePrinter()
+  await measureTheGate()
   await pressA()
   const plastics = page.getByRole('dialog', { name: 'Gate handle' })
 
@@ -126,9 +158,8 @@ test('two thumbs can use a page at the same time', async ({ page, browserName })
 
 test('a thumb can start in the middle of the arrows, and slide out onto one', async ({ page }) => {
   // 1. Set up: sideways, where the village is right behind them
-  const { main, listen, turn } = player(page)
-  await page.goto('/')
-  await listen()
+  const { main, start, turn } = player(page)
+  await start()
   await turn()
   const up = (await page.getByRole('button', { name: 'Walk up' }).boundingBox())!
   const left = (await page.getByRole('button', { name: 'Walk left' }).boundingBox())!

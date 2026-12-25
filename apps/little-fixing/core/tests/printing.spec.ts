@@ -1,7 +1,11 @@
-import type { Printer, Save, WhyNot } from '../src'
+import type { Printer, Save, WhyNot } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
-import { find, passTime, pickUp, printMinutes, sleep, startPrint, village, whyNot } from '../src'
-import { saveWith } from './save-with'
+import { passTime, sleep } from '../src/rules/day'
+import { pickUp, stillToPrint } from '../src/rules/jobs'
+import { onTheBed, startPrint, whyNot } from '../src/rules/printing'
+import { decodeSave } from '../src/rules/save'
+import { village } from '../src/rules/village'
+import { plenty, saveWith } from './save-with'
 
 const small: Printer = { id: 'small', kind: 'small', job: null }
 const measured = (...parts: string[]) => ({ asked: parts, measured: parts })
@@ -70,94 +74,80 @@ describe('printing', () => {
     // 2. Do one thing: go to sleep
     const morning = sleep(village, save)
 
-    // 3. Check: it is 7am on day two, and the handle is waiting
+    // 3. Check: it is 7am on day two, and the handle is waiting on the printer
     expect([morning.day, morning.minute]).toEqual([2, 7 * 60])
-    expect(morning.shelf).toEqual([{ part: 'gate-handle', plastic: 'ASA' }])
-  })
-
-  it('takes half as long again on the travelling printer', () => {
-    // 1. Set up: the 40 minute gate handle on the travelling printer
-    const save = startPrint(village, saveWith({ ...measured('gate-handle'), printers: [{ id: 'bag', kind: 'travelling', job: null }] }), 'bag', 'gate-handle', 'ASA')
-
-    // 2. Do one thing: wait 59 minutes, then one more
-    const nearly = passTime(village, save, 59)
-    const done = passTime(village, nearly, 1)
-
-    // 3. Check: ready on the 60th minute and not before
-    expect([nearly.shelf.length, done.shelf.length]).toEqual([0, 1])
+    expect(morning.shelf).toEqual([{ part: 'gate-handle', plastic: 'ASA', printer: 'small' }])
   })
 })
 
-describe('the travelling printer', () => {
-  it('only takes prints of an hour or less, and rounds up', () => {
-    // 1. Set up: three parts that take 35, 60 and 65 minutes at home
-    const parts = ['printer-feet', 'washing-machine-foot', 'missing-f']
-    const bag: Printer = { id: 'bag', kind: 'travelling', job: null }
-    const save = saveWith({ ...measured(...parts), printers: [bag] })
+describe('a finished print', () => {
+  const large: Printer = { id: 'large', kind: 'large', job: null }
+  const PEGS = 'shelf-pegs'
+  const RINGS = 'hook-a-duck-rings'
+  /** Both printers have just finished: pegs on the small one, and rings on the large one. */
+  function bothDone(changes: Partial<Save> = {}): Save {
+    const start = saveWith({ ...measured(PEGS, RINGS, 'gate-handle'), printers: [small, large], spools: plenty, canCarry: 4, ...changes })
+    const running = startPrint(village, startPrint(village, start, 'small', PEGS, 'PLA'), 'large', RINGS, 'PLA')
+    return passTime(village, running, 300)
+  }
+  const onBoth = (save: Save) => save.printers.map(printer => onTheBed(save, printer)?.part ?? null)
 
-    // 2. Do one thing: ask why not, and how long
-    const reasons = parts.map(part => whyNot(village, save, 'bag', part, 'ASA'))
-    const [feet] = parts.map(part => printMinutes(village, bag, part))
+  it('stays on the printer that made it, whichever of them you take', () => {
+    // 1. Set up: something finished on each of two printers
+    const save = bothDone()
 
-    // 3. Check: the hour is allowed and 65 minutes is not, and half as long again as 35 is 53
-    expect(parts.map(part => find(village, part).minutes)).toEqual([35, 60, 65])
-    expect(reasons).toEqual([null, null, 'too-big'])
-    expect(feet).toBe(53)
+    // 2. Do one thing: pick up the pegs, or the rings
+    const after = [pickUp(save, PEGS), pickUp(save, RINGS)]
+
+    // 3. Check: the other one has not moved, and what is in your hands is only itself
+    expect(onBoth(save)).toEqual([PEGS, RINGS])
+    expect(after.map(onBoth)).toEqual([[null, RINGS], [PEGS, null]])
+    expect(after.map(({ carrying }) => carrying)).toEqual([[{ part: PEGS, plastic: 'PLA' }], [{ part: RINGS, plastic: 'PLA' }]])
+  })
+
+  it('goes on the shelf when its printer starts something else', () => {
+    // 1. Set up: the same two, and nothing taken
+    const save = bothDone()
+
+    // 2. Do one thing: put the gate handle on the small one
+    const after = startPrint(village, save, 'small', 'gate-handle', 'ASA')
+
+    // 3. Check: the pegs are off it and still yours to pick up, and the rings are where they were
+    expect(onBoth(after)).toEqual([null, RINGS])
+    expect(after.shelf).toEqual([{ part: PEGS, plastic: 'PLA' }, { part: RINGS, plastic: 'PLA', printer: 'large' }])
+    expect(pickUp(after, PEGS).carrying).toHaveLength(1)
+  })
+
+  it('from a game that did not keep count is on the shelf', () => {
+    // 1. Set up: a save from before a print remembered its printer
+    const old = JSON.stringify(saveWith({ ...measured(PEGS), printers: [small], shelf: [{ part: PEGS, plastic: 'PLA' }] }))
+
+    // 2. Do one thing: open it, and one where the printer is not a name at all
+    const opened = decodeSave(village, old)
+    const spoiled = decodeSave(village, old.replace('"plastic":"PLA"}', '"plastic":"PLA","printer":3}'))
+
+    // 3. Check: it opens with the print still there and no printer claiming it, and the spoiled one does not
+    expect(opened.ok && [opened.value.shelf.length, ...onBoth(opened.value)]).toEqual([1, null])
+    expect(spoiled.ok).toBe(false)
   })
 })
 
-describe('the day', () => {
-  it('lets you go to bed from 8pm, and not a minute before', () => {
-    // 1. Set up: 7:59pm and 8:00pm
-    const early = saveWith({ minute: 20 * 60 - 1 })
-    const late = saveWith({ minute: 20 * 60 })
+describe('what is still to print', () => {
+  it('counts down the eight pieces of the lens gear, wherever each one has got to', () => {
+    // 1. Set up: Ida has asked. Two pieces are in, one is in your hands, one is on the shelf and one is printing
+    const piece = { part: 'lens-gear', plastic: 'Nylon' as const }
+    const save = saveWith({
+      ...measured('lens-gear', 'gate-handle'),
+      fitted: { 'lens-gear': { day: 25, plastic: 'Nylon', pieces: 2 } },
+      carrying: [piece],
+      shelf: [piece],
+      printers: [{ id: 'large', kind: 'large', job: { ...piece, left: 100, takes: 240 } }],
+    })
 
-    // 2. Do one thing: go to bed
-    const [awake, asleep] = [early, late].map(save => sleep(village, save))
+    // 2. Do one thing: count what is left, for the gear, for Bex, and for something nobody has asked for
+    const left = ['lens-gear', 'gate-handle', 'radio-knob'].map(part => stillToPrint(village, save, part))
 
-    // 3. Check: the very same save, then 7am tomorrow
-    expect(awake).toBe(early)
-    expect([asleep!.day, asleep!.minute]).toEqual([2, 7 * 60])
-  })
-
-  it('ends at 1am, when you nod off and lose nothing', () => {
-    // 1. Set up: ten minutes to one in the morning, with a part in your hands
-    const save = saveWith({ minute: 24 * 60 + 50, carrying: [{ part: 'gate-handle', plastic: 'ASA' }] })
-
-    // 2. Do one thing: let nine minutes go by, and then half an hour
-    const nearly = passTime(village, save, 9)
-    const after = passTime(village, save, 30)
-
-    // 3. Check: still up at 12:59am. Then it is 7am the next day, and you still have the part and your money
-    expect([nearly.day, nearly.minute]).toEqual([1, 24 * 60 + 59])
-    expect([after.day, after.minute]).toEqual([2, 7 * 60])
-    expect([after.carrying.length, after.cash]).toEqual([1, 22])
-  })
-
-  it('gives back the same save when no time has passed', () => {
-    // 1. Set up: an ordinary morning
-    const save = saveWith()
-
-    // 2. Do one thing: pass no time at all
-    const after = passTime(village, save, 0)
-
-    // 3. Check: the very same save, so nothing redraws
-    expect(after).toBe(save)
-  })
-})
-
-describe('carrying', () => {
-  it('stops at what you can carry', () => {
-    // 1. Set up: two finished parts on the shelf, and room for one
-    const shelf = [{ part: 'gate-handle', plastic: 'ASA' as const }, { part: 'radio-knob', plastic: 'ASA' as const }]
-    const save = saveWith({ shelf, canCarry: 1 })
-
-    // 2. Do one thing: try to pick up both
-    const one = pickUp(save, 'gate-handle')
-    const two = pickUp(one, 'radio-knob')
-
-    // 3. Check: the second stays where it is until you have a backpack
-    expect(two).toBe(one)
-    expect(pickUp({ ...one, canCarry: 4 }, 'radio-knob').carrying).toHaveLength(2)
+    // 3. Check: three more pieces, one handle, and nothing
+    expect(left).toEqual([3, 1, 0])
   })
 })

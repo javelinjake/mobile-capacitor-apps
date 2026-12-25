@@ -1,0 +1,149 @@
+/* The measuring page. */
+@layer components {
+  .lf-measure {
+    --lf-mat: #2C6A5B;
+    --lf-mat-line: #397868;
+    --lf-mat-fifth: #4C8A79;
+    --lf-glass-lit: #EAF6E8;
+  }
+
+  /* The picture above the choices, or to the left of them when the page is wider than it is high. */
+  .lf-halves {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+  }
+  .lf-choices {
+    flex: 0 1 auto;
+  }
+  .lf-halves > .lf-mat {
+    min-height: 11rem;
+  }
+  @container page (min-aspect-ratio: 1 / 1) {
+    .lf-halves {
+      flex-direction: row;
+    }
+    .lf-choices {
+      flex: 1 1 0;
+    }
+    /* The mat goes on under the phone’s own corners, and the callipers keep clear of them. */
+    .lf-halves > .lf-mat {
+      min-height: 0;
+      margin: 0 0 calc(-1 * var(--lf-bottom)) calc(-1 * var(--lf-left));
+      padding: 0 0 var(--lf-bottom) var(--lf-left);
+    }
+  }
+
+  /* A green cutting mat, with a line every 16 pixels of the picture and a lighter one every fifth. */
+  .lf-mat {
+    flex: 1 1 0;
+    min-width: 0;
+    min-height: 0;
+    background-color: var(--lf-mat);
+    background-image:
+      linear-gradient(to right, var(--lf-mat-fifth) 2px, transparent 2px),
+      linear-gradient(to bottom, var(--lf-mat-fifth) 2px, transparent 2px),
+      linear-gradient(to right, var(--lf-mat-line) 2px, transparent 2px),
+      linear-gradient(to bottom, var(--lf-mat-line) 2px, transparent 2px);
+    background-position: 14px 0, 0 18px, 14px 0, 0 18px;
+    background-size: 160px 160px, 160px 160px, 32px 32px, 32px 32px;
+  }
+
+  .lf-bench {
+    max-width: none;
+    image-rendering: pixelated;
+  }
+
+  /* The reading, on the glass of the callipers or the tape. */
+  .lf-reading {
+    position: absolute;
+    top: 0;
+    left: 0;
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    padding-right: 4%;
+    line-height: 1;
+    color: var(--color-base-content);
+    pointer-events: none;
+  }
+  .lf-reading[data-touching] {
+    background-color: var(--lf-glass-lit);
+  }
+  /* The phone’s own letters are wider than pixel ones. */
+  [data-words="plain"] .lf-reading {
+    font-size: 1.625rem !important;
+  }
+
+  /* Both jaws have touched. */
+  .lf-fan {
+    position: absolute;
+    fill: var(--color-neutral-content);
+    pointer-events: none;
+    animation: lf-knock 260ms steps(5) both;
+  }
+  .lf-ready {
+    animation: lf-hop 220ms steps(4) both;
+  }
+  @keyframes lf-knock {
+    from { opacity: 0; scale: 0.4; }
+    50% { opacity: 1; scale: 1.35; }
+    to { opacity: 1; scale: 1; }
+  }
+  @keyframes lf-hop {
+    40% { translate: 0 -4px; }
+  }
+
+  .lf-sizes {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 0.5rem;
+  }
+  .lf-sizes > li {
+    border-radius: var(--radius-field);
+    background-color: var(--color-base-200);
+    padding: 0.5rem 0.625rem;
+  }
+  .lf-sizes > [aria-current] {
+    box-shadow: inset 0 0 0 3px var(--color-base-content);
+  }
+  /* As wide and as high as the size will be, before it is there. */
+  .lf-size {
+    display: grid;
+  }
+  .lf-size > *,
+  .lf-size::after {
+    grid-area: 1 / 1;
+  }
+  .lf-size::after {
+    content: attr(data-widest);
+    visibility: hidden;
+  }
+
+  .lf-measure[data-calm] :is(.lf-fan, .lf-ready, .ld-pop, .ld-fade-in) {
+    animation: none;
+  }
+}
+
+/* After daisyUI's own range and button, which are in this layer too. */
+@layer utilities {
+  .lf-slide {
+    --range-thumb-size: 2.75rem;
+    --range-fill: 0;
+    --range-thumb: var(--color-primary);
+    --range-bg: var(--color-base-300);
+    flex-shrink: 0;
+    width: 100%;
+    max-width: none;
+    touch-action: none;
+  }
+
+  /* Not touching yet. It can still be pressed, and says why there is nothing to write. */
+  .lf-not-yet {
+    pointer-events: auto;
+    border-color: var(--color-base-300);
+    background-color: transparent;
+    color: color-mix(in oklab, var(--color-base-content) 80%, transparent);
+  }
+}

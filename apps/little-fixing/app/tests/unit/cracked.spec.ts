@@ -1,0 +1,176 @@
+import type { RoomId, Save } from '@ld/little-fixing-core'
+import type { Place } from '@/world/places/types'
+import { hasCracked, rooms, village } from '@ld/little-fixing-core'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { newGame } from '@/game/store'
+import { poseOf, seenBy } from '@/world/cracked'
+import { places } from '@/world/places'
+import { standInCanvas } from './canvas'
+
+const everyPlace = Object.entries(places) as [RoomId, Place][]
+const parts = village.parts.map(({ id }) => id)
+
+const start = newGame(1).save
+/** A Saturday with everything mended, everything owned, everybody about and both printers busy. */
+const mended: Save = {
+  ...start,
+  day: 41,
+  minute: 13 * 60,
+  hasTicket: true,
+  place: 'works-3',
+  printers: ['first', 'second'].map(id => ({ ...start.printers[0]!, id, job: { part: 'gate-handle', plastic: 'ASA', left: 10, takes: 40 } })),
+  fitted: Object.fromEntries(village.parts.map(({ id, plastic, pieces = 1 }) => [id, { day: 1, plastic, pieces }])),
+  // The lens only turns once the light has been round.
+  seen: ['the-light'],
+}
+/** The same day, but this one was printed in the wrong plastic and has been asked for again. */
+function cracked(part: string): Save {
+  const { plastic: right, ...rest } = mended.fitted[part]!
+  const plastic = village.plastics.find(({ id }) => id !== right)!.id
+  return { ...mended, asked: [part], fitted: { ...mended.fitted, [part]: { ...rest, plastic } } }
+}
+const neverMended = (part: string): Save => ({ ...mended, fitted: Object.fromEntries(Object.entries(mended.fitted).filter(([id]) => id !== part)) })
+
+const find = (room: RoomId, name: string) => places[room]!.sprites.find(sprite => sprite.name === name)!
+/** Ten seconds of it with the lamps lit, four times a second: long enough for any loop to come round. */
+const watch = (room: RoomId, name: string, save: Save) => Array.from({ length: 40 }, (_, index) => poseOf(find(room, name), { save, now: index / 4, isCalm: false, lamps: 1, you: { x: 0, y: 0 } }))
+const look = (room: RoomId, name: string, save: Save) => watch(room, name, save)[0]?.look ?? null
+
+/** Every picture of a broken thing: where it is, and what it is called. */
+const pictures = everyPlace.flatMap(([room, { sprites }]) => sprites.flatMap(({ name, part }) => part ? [{ room, name, part }] : []))
+
+beforeEach(standInCanvas)
+afterEach(() => void vi.restoreAllMocks())
+
+describe('a part in the wrong plastic', () => {
+  it('looks broken again once it has cracked, wherever there is a job to do on it', () => {
+    // 1. Set up: all sixty of them, and every room where you can go up to one
+    const jobs = everyPlace.flatMap(([room]) => rooms[room].things.flatMap(({ use }) => use.kind === 'part' ? [{ room, part: use.part }] : []))
+    const seen = (room: RoomId, part: string, save: Save) => JSON.stringify(pictures.filter(picture => picture.room === room && picture.part === part).map(({ name }) => watch(room, name, save)))
+
+    // 2. Do one thing: crack each of them, and look for any that still look mended
+    const missed = jobs.filter(({ room, part }) => seen(room, part, cracked(part)) === seen(room, part, mended))
+
+    // 3. Check: none does, and none of the sixty was left out
+    expect(missed).toEqual([])
+    expect(new Set(jobs.map(({ part }) => part))).toEqual(new Set(parts))
+    expect(parts.filter(part => !hasCracked(village, cracked(part), part))).toEqual([])
+  })
+
+  it('has a picture for everything a cracked thing can look like', () => {
+    // 1. Set up: every sprite with something to do with a part, and how it looks once that has cracked
+    const own = everyPlace.flatMap(([room, { sprites }]) => sprites.flatMap(sprite => (sprite.part ?? sprite.breaksWith) ? [{ room, sprite, part: (sprite.part ?? sprite.breaksWith)! }] : []))
+    const looks = own.flatMap(({ room, sprite, part }) => [...new Set(watch(room, sprite.name, cracked(part)).flatMap(pose => pose ? [pose.look] : []))].map(wanted => ({ sprite, wanted })))
+
+    // 2. Do one thing: paint them all
+    const empty = looks.filter(({ sprite: { looks: all }, wanted }) => !((typeof all === 'function' ? all(wanted) : all[wanted]?.())?.width))
+
+    // 3. Check: none is missing, and nothing breaks with a part that does not exist
+    expect(empty.map(({ sprite, wanted }) => `${sprite.name}/${wanted}`)).toEqual([])
+    expect(own.filter(({ part }) => !parts.includes(part)).map(({ sprite }) => sprite.name)).toEqual([])
+    expect(everyPlace.flatMap(([, { glows }]) => glows.flatMap(({ breaksWith }) => breaksWith ?? [])).filter(part => !parts.includes(part))).toEqual([])
+  })
+
+  it('looks mended until it cracks, and again from the moment a new one is in', () => {
+    // 1. Set up: asked for again though the first is as good as new, and a new one fitted in place of a cracked one
+    const another = (part: string): Save => ({ ...mended, asked: [part] })
+    const putRight = (part: string): Save => ({ ...cracked(part), asked: [], fitted: mended.fitted })
+    // The lens gear is in eight pieces, and nobody has a use for a second.
+    const single = pictures.filter(({ part }) => part !== 'lens-gear')
+
+    // 2. Do one thing: look for any that do not look the way they do on a good day
+    const wrong = [another, putRight].map(save => single.filter(({ room, name, part }) => JSON.stringify(watch(room, name, save(part))) !== JSON.stringify(watch(room, name, mended))))
+
+    // 3. Check: none, either time
+    expect(wrong).toEqual([[], []])
+  })
+
+  it.each([
+    ['garden', 'gate-shut', 'gate-handle', null],
+    ['garden', 'gate-open', 'gate-handle', 'cracked'],
+    ['allotments', 'gates', 'station-clock-hand', 'open'],
+    ['station', 'works-door', 'works-door-crank', 'open'],
+    ['works', 'telescope-focus-knob', 'telescope-focus-knob', 'cracked'],
+    ['harbour', 'lighthouse-door', 'lighthouse-door-handle', 'cracked'],
+    ['street', 'tram', 'tram-lever', 'cracked'],
+  ] as const)('leaves open the way it opened: in the %s, the %s', (room, name, part, open) => {
+    // 1. Set up: the way as it was before anybody had mended anything
+    const shut = look(room, name, neverMended(part))
+
+    // 2. Do one thing: crack the part that opened it
+    const now = look(room, name, cracked(part))
+
+    // 3. Check: it is not shut again
+    expect(now).toBe(open)
+    expect(now).not.toBe(shut)
+  })
+
+  it('keeps the visitors it brought', () => {
+    // 1. Set up: the girl who wants Gerald, and the queue for number seven
+    const visitors = [['duck-girl', 'hook-a-duck-rings'], ['queue', 'dodgem-corner'], ['queue-2', 'dodgem-corner']] as const
+
+    // 2. Do one thing: crack what they came for
+    const after = visitors.map(([name, part]) => watch('pier', name, cracked(part)))
+
+    // 3. Check: they carry on as they were, and would not have been there without it
+    expect(after).toEqual(visitors.map(([name]) => watch('pier', name, mended)))
+    expect(visitors.map(([name, part]) => look('pier', name, neverMended(part)))).toEqual([null, null, null])
+  })
+
+  it('leaves the lighthouse lit, with one place empty in a ring that still turns', () => {
+    // 1. Set up: the lamp on, and one of its eight pieces split
+    const save = cracked('lens-gear')
+
+    // 2. Do one thing: watch the ring go round
+    const ring = new Set(watch('lens-room', 'lens-ring', save).map(pose => pose!.look))
+
+    // 3. Check: seven pieces all the way round, and the light as bright as ever
+    expect([...ring].every(turn => turn.startsWith('7/'))).toBe(true)
+    expect(ring.size).toBeGreaterThan(1)
+    expect(watch('lens-room', 'lens-lit', save)).toEqual(watch('lens-room', 'lens-lit', mended))
+    expect(watch('lens-room', 'lens-lit', save).every(pose => pose !== null)).toBe(true)
+  })
+
+  it('carries the empty place all the way round the lens, and never jumps it back', () => {
+    // 1. Set up: a split piece, and half a minute to watch it for
+    const ring = find('lens-room', 'lens-ring')
+    const seen = (now: number) => poseOf(ring, { save: cracked('lens-gear'), now, isCalm: false, lamps: 1, you: { x: 0, y: 0 } })!.look
+
+    // 2. Do one thing: note how far round it is, ten times a second. There are eight goes to each of the eight places
+    const turns = Array.from({ length: 300 }, (_, index) => Number(seen(index / 10).split('/')[1]))
+    const steps = turns.slice(1).map((turn, index) => (turn - turns[index]! + 64) % 64)
+
+    // 3. Check: it goes on by a little each time, through every place, and there it is again where it began
+    expect(Math.max(...steps)).toBeLessThan(8)
+    expect(new Set(turns.map(turn => Math.floor(turn / 8))).size).toBe(8)
+    expect(turns.lastIndexOf(0)).toBeGreaterThan(turns.findIndex(turn => turn > 32))
+  })
+
+  it('takes with it what came of it: the lights, the tune, the washing', () => {
+    // 1. Set up: everything that goes when a part does, on a market evening, a Tuesday and a night
+    const goes = everyPlace.flatMap(([room, { sprites }]) => sprites.flatMap(({ name, breaksWith }) => breaksWith ? [{ room, name, breaksWith }] : []))
+    const days = [{}, { day: 34, minute: 14.5 * 60, place: 'box-room' as const }, { day: 33, minute: 18.5 * 60 }, { day: 37, minute: 19.2 * 60 }, { minute: 21.5 * 60 }]
+    const whenever = (room: RoomId, name: string, save: Save) => JSON.stringify(days.map(day => watch(room, name, { ...save, ...day })))
+
+    // 2. Do one thing: crack the part, and look for any that take no notice
+    const unmoved = goes.filter(({ room, name, breaksWith }) => whenever(room, name, cracked(breaksWith)) === whenever(room, name, mended))
+
+    // 3. Check: there are some, and every one of them does
+    expect(goes.length).toBeGreaterThan(20)
+    expect(unmoved).toEqual([])
+  })
+
+  it('is worked out once for a save, and hands back the very same save when nothing has cracked', () => {
+    // 1. Set up: one with a cracked gate, and one with nothing wrong
+    const save = cracked('gate-handle')
+
+    // 2. Do one thing: ask twice, as two frames would
+    const [first, second] = [seenBy('gate-handle', save), seenBy('gate-handle', save)]
+
+    // 3. Check: the gate has no handle, nothing was worked out twice, and nothing else sees any of it
+    expect(first.fitted).not.toHaveProperty('gate-handle')
+    expect(second).toBe(first)
+    expect([seenBy('tram-lever', save), seenBy(undefined, save), seenBy('gate-handle', mended)]).toEqual([save, save, mended])
+    expect(seenBy('gate-handle', mended)).toBe(mended)
+  })
+})

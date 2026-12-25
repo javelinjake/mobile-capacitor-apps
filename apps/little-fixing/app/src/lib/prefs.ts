@@ -9,12 +9,19 @@ export const SIZES = ['small', 'medium', 'large'] as const
 export type Size = typeof SIZES[number]
 export const WAYS_UP = ['any', 'portrait', 'landscape'] as const satisfies readonly OrientationLock[]
 
+/** Words as they are, larger, or in the phone's own letters, which are easier to read than pixels. */
+export const WORDS = ['normal', 'large', 'plain'] as const
+export type Words = typeof WORDS[number]
+/** What the handheld is printed in. Sand to begin with; the rest are earned. */
+export const SHELLS = ['sand', 'sea', 'coral', 'leaf', 'night'] as const
+export type Shell = typeof SHELLS[number]
+
 export interface Buttons {
   walk: Walk
   size: Size
 }
 
-/** The Controls page. Kept on this phone, and not part of the village's save. */
+/** The Controls and Settings pages. Kept on this phone, and not part of the village's save. */
 export interface Prefs {
   /** Each way up remembers its own. */
   upright: Buttons
@@ -25,6 +32,17 @@ export interface Prefs {
   solid: number
   wayUp: OrientationLock
   hasSound: boolean
+  hasMusic: boolean
+  words: Words
+  /** Footprints lead to your next job. */
+  showsWay: boolean
+  /** The clock runs at half speed. */
+  hasLongerDays: boolean
+  /** Marks the plastics that suit the job. */
+  namesPlastic: boolean
+  /** No flicker or flashing, whatever the phone says about motion. */
+  isSteady: boolean
+  shell: Shell
 }
 
 export const SOLID = { least: 25, most: 100, step: 5 }
@@ -36,6 +54,13 @@ export const DEFAULTS: Prefs = {
   solid: 80,
   wayUp: 'any',
   hasSound: true,
+  hasMusic: true,
+  words: 'normal',
+  showsWay: true,
+  hasLongerDays: false,
+  namesPlastic: false,
+  isSteady: false,
+  shell: 'sand',
 }
 
 /** What was stored, with anything missing or not understood put back to the default. */
@@ -49,6 +74,13 @@ export function readPrefs(stored: string | null): Prefs {
       solid: typeof found?.solid === 'number' ? toSolid(found.solid) : DEFAULTS.solid,
       wayUp: oneOf(WAYS_UP, found?.wayUp, DEFAULTS.wayUp),
       hasSound: found?.hasSound !== false,
+      hasMusic: found?.hasMusic !== false,
+      words: oneOf(WORDS, found?.words, DEFAULTS.words),
+      showsWay: found?.showsWay !== false,
+      hasLongerDays: found?.hasLongerDays === true,
+      namesPlastic: found?.namesPlastic === true,
+      isSteady: found?.isSteady === true,
+      shell: oneOf(SHELLS, found?.shell, DEFAULTS.shell),
     }
   }
   catch {
@@ -98,7 +130,8 @@ export function getPrefs(): Prefs {
   return current
 }
 
-function subscribe(listener: () => void) {
+/** Calls back whenever a choice changes. Returns a way to stop. */
+export function onPrefs(listener: () => void) {
   listeners.add(listener)
   return () => {
     listeners.delete(listener)
@@ -106,7 +139,7 @@ function subscribe(listener: () => void) {
 }
 
 export function usePrefs(): Prefs {
-  return useSyncExternalStore(subscribe, getPrefs, getPrefs)
+  return useSyncExternalStore(onPrefs, getPrefs, getPrefs)
 }
 
 /** How much bigger or smaller a button is drawn. Sideways there is room for a larger large. */

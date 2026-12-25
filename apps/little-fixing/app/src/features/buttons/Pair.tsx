@@ -27,7 +27,7 @@ export function Pair({ isSwapped, isGlass, hint, onA, onB }: {
         type="button"
         data-press
         aria-label="B: back, or your notebook"
-        className={`${round} top-0 size-[66px] text-[38px] ${isSwapped ? 'right-0' : 'left-0'} ${isGlass ? 'lf-glass' : 'lf-round bg-accent text-accent-content'}`}
+        className={`${round} top-0 size-[66px] text-[38px] ${isSwapped ? 'right-0' : 'left-0'} ${isGlass ? 'lf-glass' : 'lf-round bg-button-b text-secondary-content'}`}
         {...press(onB)}
       >
         B
@@ -36,7 +36,7 @@ export function Pair({ isSwapped, isGlass, hint, onA, onB }: {
         type="button"
         data-press
         aria-label={hint ? `A: ${hint}` : 'A'}
-        className={`${round} bottom-0 size-[98px] text-[56px] ${isSwapped ? 'left-0' : 'right-0'} ${isGlass ? 'lf-glass' : 'lf-round bg-secondary text-secondary-content'}`}
+        className={`${round} bottom-0 size-[98px] text-[56px] ${isSwapped ? 'left-0' : 'right-0'} ${isGlass ? 'lf-glass' : 'lf-round bg-button-a text-secondary-content'}`}
         {...press(onA)}
       >
         A

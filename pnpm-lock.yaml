@@ -747,15 +747,24 @@ importers:
       '@ld/native':
         specifier: workspace:*
         version: link:../../../packages/native
+      '@ld/offline':
+        specifier: workspace:*
+        version: link:../../../packages/offline
       '@ld/pwa':
         specifier: workspace:*
         version: link:../../../packages/pwa
       '@ld/react-utils':
         specifier: workspace:*
         version: link:../../../packages/react-utils
+      '@ld/telemetry':
+        specifier: workspace:*
+        version: link:../../../packages/telemetry
       '@ld/ui':
         specifier: workspace:*
         version: link:../../../packages/ui
+      '@revenuecat/purchases-capacitor':
+        specifier: 'catalog:'
+        version: 14.1.0(@capacitor/core@8.7.1)
       phaser:
         specifier: 'catalog:'
         version: 4.3.0
@@ -855,6 +864,10 @@ importers:
         version: 4.1.12(@opentelemetry/api@1.9.1)(@types/node@22.20.5)(jsdom@26.1.0)(vite@7.3.8(@types/node@22.20.5)(jiti@2.7.0)(lightningcss@1.32.0)(sass@1.77.4)(terser@5.51.4)(tsx@4.23.15)(yaml@2.9.1))
 
   apps/little-fixing/core:
+    dependencies:
+      '@ld/utils':
+        specifier: workspace:*
+        version: link:../../../packages/utils
     devDependencies:
       '@ld/config-eslint':
         specifier: workspace:*

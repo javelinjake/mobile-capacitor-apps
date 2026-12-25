@@ -1,0 +1,223 @@
+import type { AreaId, Save } from '../src/rules/types'
+import type { Kind, Spot, Tiles, Walk } from '../src/simulate'
+import { describe, expect, it } from 'vitest'
+import { talkTo } from '../src/play/talk'
+import { newSave } from '../src/rules/save'
+import { village } from '../src/rules/village'
+import { TILES_A_SECOND } from '../src/rules/walk'
+import { atTheEnd, balanceTable, BIKE_TILES_A_SECOND, KINDS, mapWalks, median, placeOn, playThrough, roughWalks, secondsTo, simulate, storyParts, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
+import { whoAsks } from '../src/simulate/errands'
+import { everywhere, fitted, saveWith } from './save-with'
+
+const walk = roughWalks(village)
+const [everything, storyOnly, noTravelling, noWheels, nothing] = KINDS as [Kind, Kind, Kind, Kind, Kind]
+
+describe('getting about', () => {
+  /** Ninety tiles outside and nine inside to anywhere, except the tram stops, which are all next to where you are. */
+  const flat: Walk = (_, to) => to.startsWith('stop-') ? { outside: 0, inside: 0 } : { outside: 90, inside: 9 }
+
+  it('is quicker on the bike, but only outside', () => {
+    // 1. Set up: the same walk with and without one
+    const saves = [saveWith(), saveWith({ gear: ['bike'] })]
+
+    // 2. Do one thing: time it
+    const seconds = saves.map(save => secondsTo(village, save, flat, false, 'bed', 'Pat'))
+
+    // 3. Check: the nine tiles inside are walked both times
+    expect(seconds[0]).toBeCloseTo(99 / TILES_A_SECOND)
+    expect(seconds[1]).toBeCloseTo(90 / BIKE_TILES_A_SECOND + 9 / TILES_A_SECOND)
+  })
+
+  it('goes by tram once Len’s lever is on, for somebody who takes it', () => {
+    // 1. Set up: two stops at either end of a long walk, and a village before and after the lever
+    const long: Walk = (from, to) => from.startsWith('stop-') || to.startsWith('stop-') ? { outside: 5.4, inside: 0 } : { outside: 540, inside: 0 }
+    const before = saveWith({ open: everywhere, hasTicket: true })
+    const after = { ...before, fitted: fitted('tram-lever') }
+
+    // 2. Do one thing: time it before, after, and after for somebody who will not
+    const seconds = [secondsTo(village, before, long, true, 'bed', 'Dov'), secondsTo(village, after, long, true, 'bed', 'Dov'), secondsTo(village, after, long, false, 'bed', 'Dov')]
+
+    // 3. Check: nine seconds on board, and one at each end
+    expect(seconds.map(Math.round)).toEqual([100, TRAM_SECONDS + 2, 100])
+  })
+
+  it('keeps to the places that are open', () => {
+    // 1. Set up: the allotments, by the back gate from home, or the long way round by the high street
+    const open: AreaId[] = ['home', 'street', 'allotments']
+    const ways = [walk('bed', 'part-hose-joint', open), walk('stop-street', 'works-1', ['home', 'street', 'works'])]
+
+    // 2. Do one thing: shut everything but where they start and finish
+    const shut = [walk('Pat', 'part-crane-switch', ['home', 'street'])]
+
+    // 3. Check: there is a way to both, and none to a place that is shut
+    expect(ways.every(({ outside }) => outside > 0 && Number.isFinite(outside))).toBe(true)
+    expect(shut[0]!.outside).toBe(Number.POSITIVE_INFINITY)
+  })
+})
+
+describe('the drawn maps', () => {
+  const end = atTheEnd(village, newSave(1))
+  const measured = mapWalks(village, end, walk)
+  const far = ({ outside, inside }: Tiles) => outside + inside
+
+  it('say how far it is to walk, there and back', () => {
+    // 1. Set up: the maps, with everything mended
+    // 2. Do one thing: walk from bed to the garden gate, and back
+    const [there, back] = [measured('bed', 'part-gate-handle', everywhere), measured('part-gate-handle', 'bed', everywhere)]
+
+    // 3. Check: some of it is inside and some is not, and the way back is about as far
+    expect(there.inside).toBeGreaterThan(5)
+    expect(there.outside).toBeGreaterThan(2)
+    expect(Math.abs(far(there) - far(back))).toBeLessThan(6)
+  })
+
+  it('agree with the rough distances to within a third, all over the village', () => {
+    // 1. Set up: everything worth walking to
+    const spots: Spot[] = ['bed', 'garage', 'shop', 'works-2', 'Pat', 'Dov', 'stall', ...village.parts.map(({ id }) => `part-${id}` as const)]
+    const onAMap = spots.filter(spot => placeOn(village, end, spot))
+    const pairs = onAMap.flatMap((from, index) => onAMap.slice(index + 1).map(to => [from, to] as const))
+
+    // 2. Do one thing: walk from each to every other, both ways of measuring
+    const [onTheMaps, roughly] = [measured, walk].map(how => pairs.reduce((sum, [from, to]) => sum + far(how(from, to, everywhere)), 0)) as [number, number]
+
+    // 3. Check: every one of them is on a map, and the two totals are near enough
+    expect(onAMap).toHaveLength(spots.length)
+    expect(onTheMaps / roughly).toBeGreaterThan(2 / 3)
+    expect(onTheMaps / roughly).toBeLessThan(4 / 3)
+  })
+
+  it('make the game take as long as the rough distances do, to within a tenth', () => {
+    // 1. Set up: the same village, walked both ways
+    const ways = [measured, walk]
+
+    // 2. Do one thing: play it to the end on each
+    const [onTheMaps, roughly] = ways.map(way => playThrough(village, way, everything, 1).seconds) as [number, number]
+
+    // 3. Check: so the table means the same whichever it is made from
+    expect(Math.abs(onTheMaps / roughly - 1)).toBeLessThan(0.1)
+  })
+})
+
+/** What the story player has to do on the way, because the same people ask for it first. */
+const ASKED_FIRST = ['Printer feet', 'Shelf pegs', 'Shower bracket', 'Parcel scale feet', 'Fender plugs', 'Hive roof catch', 'Stall pegs', 'Guard’s whistle', 'Skylight catch']
+
+describe('the five kinds of player', () => {
+  it('include one who does the 23 parts the ending needs, and the nine they cannot skip', () => {
+    // 1. Set up: the lens gear, and everything it waits for
+    const needed = storyParts(village)
+
+    // 2. Do one thing: play that game
+    const { save, finished } = playThrough(village, walk, storyOnly, 1)
+
+    // 3. Check: the light comes back with those in, and nothing else but what somebody asks for before one of them
+    const others = village.parts.filter(({ id }) => save.fitted[id] && !needed.has(id)).map(({ name }) => name)
+    expect([needed.size, finished]).toEqual([23, true])
+    expect([...needed].filter(id => !save.fitted[id])).toEqual([])
+    expect(others).toEqual(ASKED_FIRST)
+  })
+
+  it('are asked for the same thing as you are, when you talk to somebody', () => {
+    // 1. Set up: Unit 4 is open. Bex wants the drawer pulls, which the story needs, and before that something for home
+    const save = saveWith({ day: 20, open: everywhere, hasTicket: true, place: 'garage', fitted: fitted('gate-handle', 'radio-knob', 'works-door-crank'), seen: ['first-morning'] })
+    const forBex = (after: Save) => [
+      whoAsks(village, storyParts(village))(after).filter(({ who }) => who === 'Bex').map(({ id }) => id),
+      talkTo(village, after, 'Bex').save.asked,
+    ]
+
+    // 2. Do one thing: see what she asks each of them for, and again once her three things for home are done
+    const [now, later] = [save, { ...save, fitted: { ...save.fitted, ...fitted('printer-feet', 'shelf-pegs', 'shower-bracket') } }].map(forBex)
+
+    // 3. Check: the same as in the game, both times, and never straight to the drawer pulls
+    expect(now).toEqual([['printer-feet'], ['printer-feet']])
+    expect(later).toEqual([['pattern-drawer-pulls'], ['pattern-drawer-pulls']])
+  })
+
+  it('leave somebody be when what they want is no help to the story, now or later', () => {
+    // 1. Set up: Arthur wants his bench ends, and after the nylon his ticket gear. Tomasz wants a whistle, and has his crank
+    const station = ['station-clock-hand', 'signal-lever-cap', 'works-door-crank']
+    const saves = [station, [...station, 'reel-handle']].map(parts => saveWith({ day: 20, open: everywhere, hasTicket: true, fitted: fitted(...parts) }))
+
+    // 2. Do one thing: see what the story player would do for the two of them, before the nylon and after
+    const atTheStation = saves.map(save => whoAsks(village, storyParts(village))(save).filter(({ who }) => who === 'Arthur' || who === 'Tomasz').map(({ id }) => id))
+
+    // 3. Check: nothing, and then only the gear. The bench ends come after it, and the crank was all the story needed of Tomasz
+    expect(atTheStation).toEqual([[], ['ticket-machine-gear']])
+  })
+
+  it('never buy what they go without, and buy the rest', () => {
+    // 1. Set up: the three who go without something, and what the first one buys
+    const kinds = [everything, noTravelling, noWheels, nothing]
+
+    // 2. Do one thing: play one game of each
+    const gear = kinds.map(kind => playThrough(village, walk, kind, 1).save.gear.filter(id => id !== 'small-printer' && id !== 'large-printer').sort())
+
+    // 3. Check: each is missing just what it should be
+    expect(gear).toEqual([['backpack', 'bike', 'travelling-printer'], ['backpack', 'bike'], ['backpack', 'travelling-printer'], []])
+  })
+
+  it('play the same game twice in the same village', () => {
+    // 1. Set up: one seed, and another
+    const seeds = [7, 7, 8]
+
+    // 2. Do one thing: play them
+    const [first, again, other] = seeds.map(seed => playThrough(village, walk, everything, seed))
+
+    // 3. Check: the same to the last penny, and a different village is a different game
+    expect(again).toEqual(first)
+    expect(other!.seconds).not.toBe(first!.seconds)
+  })
+
+  it('hold every target in the spec, in 26 days and 2.9 hours or near it', () => {
+    // 1. Set up: somebody who does everything
+    // 2. Do one thing: play four villages, and take the middle of them
+    const summary = simulate(village, walk, everything, 4)
+
+    // 3. Check: all five targets, and both numbers within a tenth
+    expect(targets(summary).filter(({ isHeld }) => !isHeld)).toEqual([])
+    expect(Math.abs(summary.days - 26)).toBeLessThanOrEqual(2.6)
+    expect(Math.abs(summary.hours - 2.9)).toBeLessThanOrEqual(0.29)
+  })
+})
+
+describe('the table', () => {
+  it('says why the story player has more parts to do than the spec has', () => {
+    // 1. Set up: one game each for somebody who does everything and somebody who is after the story
+    const summaries = [everything, storyOnly].map(kind => simulate(village, walk, kind, 1))
+
+    // 2. Do one thing: print their rows, and what goes under them
+    const [, all, story] = balanceTable(summaries).split('\n')
+    const why = whyMoreParts(summaries)
+
+    // 3. Check: the spec's 23 beside today's 32, and one note, about that player only, that names the nine
+    expect(all).toContain('60 of 60  ')
+    expect(story).toContain('32 of 60 (23)')
+    expect(why).toHaveLength(1)
+    expect(why[0]).toContain(storyOnly.name)
+    expect(why[0]).toContain(`These 9 come first: ${ASKED_FIRST.join(', ')}.`)
+  })
+})
+
+describe('the targets', () => {
+  it('are missed when the game is worse', () => {
+    // 1. Set up: a real summary, spoiled in each of the five ways
+    const good = simulate(village, walk, everything, 1)
+    const spoiled = [{ averageWalk: 20 }, { walking: 0.5 }, { longestWait: 31 }, { days: 19 }, { boughtAll: 0 }]
+
+    // 2. Do one thing: see which target each one misses
+    const missed = spoiled.map(change => targets({ ...good, ...change }).findIndex(({ isHeld }) => !isHeld))
+
+    // 3. Check: its own
+    expect(missed).toEqual([0, 1, 2, 3, 4])
+  })
+
+  it('go by the middle game', () => {
+    // 1. Set up: an odd number of games, and an even one, out of order
+    const games = [[9, 1, 2], [4, 1, 3, 100]]
+
+    // 2. Do one thing: find the middle
+    const middles = games.map(median)
+
+    // 3. Check: one long game does not move it
+    expect(middles).toEqual([2, 3.5])
+  })
+})

@@ -1,0 +1,10 @@
+/** Everything anybody says. `say.ts` stays in here: `play` has a `tell` of its own. */
+export * from './orders'
+export * from './parts'
+export * from './people'
+export * from './scenes'
+export { theLight } from './scenes/ending'
+export * from './stall'
+export * as told from './told'
+export * from './tram'
+export * from './types'

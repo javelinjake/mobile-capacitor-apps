@@ -168,7 +168,7 @@ From the imports in each app's `src/` and each `app.meta.ts`. **Used** means an 
 | Tilt (motion sensor) | | | | Used |  | | | |
 | Finish writes in the background | Used | | | | | | | |
 | Apple and Google sign-in | | Used | | | | | | |
-| In-app purchases (RevenueCat) | | Used | | | | | | |
+| In-app purchases (RevenueCat) | | Used | | | | | | Used |
 | Local notifications | | Used | | | | Used | | |
 | Rewarded ads (AdMob) | | Used (capability on) | | | | | | |
 | Push (FCM) | Wired, off | Wired, off | Wired, off | | | | | |

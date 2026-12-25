@@ -1,0 +1,196 @@
+import type { Direction, Neighbour, RoomId, Save, Tile, Village, Who } from '@ld/little-fixing-core'
+import { ahead, comesByTrain, doorTowards, facing, isFree, rooms, waysFrom, whereIs, whoIsIn } from '@ld/little-fixing-core'
+
+/** Tiles a second. They are in no hurry. */
+const STROLL = 2.6
+/** Somebody carrying the other end keeps up with you, whatever you are on. */
+const KEEP_UP = 9.5
+
+const isSame = (tile: Tile | undefined, other: Tile) => tile?.x === other.x && tile.y === other.y
+
+const shortest = (paths: (Tile[] | null | undefined)[]): Tile[] | undefined => paths.filter(path => path != null).sort((a, b) => a.length - b.length)[0]
+
+/** Where people come in and go out of a room: just inside each door that is open, and off the tram once it runs. */
+function waysInAndOut(id: RoomId, save: Save): Tile[] {
+  const { doors, entrances } = rooms[id]
+  const open = doors.filter(({ shut }) => !shut?.(save)).map(({ to }) => `from-${to.room}`)
+  const names = save.fitted['tram-lever'] ? [...open, 'off-the-tram'] : open
+  return names.flatMap(name => entrances[name]?.at ?? [])
+}
+
+export interface Actor extends Neighbour {
+  /** The tile they are coming from, and how far along they are, from 0 to 1. */
+  from: Tile
+  along: number
+  facing: Direction
+  /** The way they turn once they get there. */
+  settles: Direction
+  steps: number
+  path: Tile[]
+  /** Walking out: gone when the path runs out. */
+  isLeaving: boolean
+}
+
+/**
+ * Everybody in the room with you. They are put where they belong as you walk in, and after that they walk: to another
+ * spot as the hours pass, or out of the nearest door. They step round you, and wait when there is no way.
+ */
+export function createCast(village: Village) {
+  let room: RoomId = 'bedroom'
+  let actors: Actor[] = []
+  let companion: Actor | null = null
+  /** Where you last stood, which is where somebody with you goes next. */
+  let trail: Tile | null = null
+  /** Whoever you are on your way to talk to. They stand still for it. */
+  let waiting: Who | null = null
+
+  const stand = ({ who, at, facing: way }: Neighbour & { facing: Direction }): Actor =>
+    ({ who, at, from: at, along: 1, facing: way, settles: way, steps: 0, path: [], isLeaving: false })
+
+  const others = (actor: Actor) => actors.filter(other => other !== actor)
+
+  function enter(id: RoomId, save: Save, you: Tile, withYou: Who | null, extras: (Neighbour & { facing: Direction })[] = []) {
+    room = id
+    const here = [...extras, ...whoIsIn(village, save, id)]
+    actors = here.filter(({ who }, index) => who !== withYou && here.findIndex(other => other.who === who) === index).map(stand)
+    // Somebody whose spot you are standing on stands beside you instead.
+    for (const actor of actors.filter(({ at }) => at.x === you.x && at.y === you.y))
+      actor.at = actor.from = besideYou(save, you, others(actor)) ?? actor.at
+    companion = withYou ? stand({ who: withYou, at: you, facing: 'up' }) : null
+    trail = null
+    waiting = null
+  }
+
+  /** The nearest tile to you, unless you have your back to something and they would be standing in the only way out. */
+  function besideYou(save: Save, you: Tile, people: Actor[]): Tile | undefined {
+    const free = (tile: Tile) => isFree(rooms[room], save, tile, people)
+    const [, ...nearest] = waysFrom(rooms[room], free, you).tiles
+    const ways = waysInAndOut(room, save)
+    const leavesAWay = (beside: Tile) => ways.some(waysFrom(rooms[room], tile => !isSame(beside, tile) && free(tile), you).to)
+    return nearest.find(leavesAWay) ?? nearest[0]
+  }
+
+  /** Anybody who should be here by now walks in, by the way in nearest to where they are going. */
+  function letIn(save: Save, you: Tile) {
+    for (const { who, at, facing: settles } of whoIsIn(village, save, room)) {
+      if (who === companion?.who || actors.some(actor => actor.who === who))
+        continue
+      const free = (tile: Tile) => !isSame(tile, you) && isFree(rooms[room], save, tile, actors)
+      const ways = comesByTrain(save, who) ? [rooms.station.entrances['off-the-train']!.at] : waysInAndOut(room, save)
+      const path = free(at) && shortest(ways.filter(free).map(door => waysFrom(rooms[room], free, door).to(at)?.toSpliced(0, 0, door)))
+      if (path)
+        actors = [...actors, { ...stand({ who, at: path[0]!, facing: settles }), path: path.slice(1) }]
+    }
+  }
+
+  /** Sends anybody who should be somewhere else on their way. Cheap enough to ask every village minute. */
+  function send(save: Save, you: Tile) {
+    letIn(save, you)
+    // Two who meet head on: only one of them goes round, or they would side-step into each other for ever.
+    const goingRound = new Set<Actor>()
+    for (const actor of actors) {
+      // On their way already, unless you have stopped in front of them, or somebody else has.
+      const [before] = actor.path
+      const inFront = actor.along === 1 && before ? others(actor).find(({ at }) => isSame(before, at)) : undefined
+      const isStuck = isSame(before, you) || (inFront !== undefined && !goingRound.has(inFront))
+      if (actor.who === waiting || (!isStuck && (actor.path.length > 0 || actor.isLeaving)))
+        continue
+      const wanted = whereIs(village, save, actor.who, room)
+      if (wanted?.room === room && wanted.at.x === actor.at.x && wanted.at.y === actor.at.y)
+        continue
+      const free = (tile: Tile) => !isSame(tile, you) && isFree(rooms[room], save, tile, others(actor))
+      const ways = waysFrom(rooms[room], free, actor.at)
+      if (wanted?.room === room) {
+        actor.path = ways.to(wanted.at) ?? actor.path
+        actor.settles = wanted.facing
+      }
+      else {
+        // You are standing at the very door they want: they let you go first, and do not set out for another one.
+        const door = wanted && doorTowards(save, room, wanted.room)
+        if (door && isSame(rooms[room].entrances[`from-${door.to.room}`]?.at, you))
+          continue
+        // Out by the nearest way out that they can get to.
+        const out = shortest(waysInAndOut(room, save).map(ways.to))
+        actor.path = out ?? actor.path
+        actor.isLeaving ||= out !== undefined
+      }
+      if (inFront && actor.path[0] !== before)
+        goingRound.add(actor)
+    }
+  }
+
+  function walk(actor: Actor, seconds: number, speed: number, isTaken: (tile: Tile) => boolean) {
+    let left = seconds * speed
+    while (left > 0) {
+      if (actor.along < 1) {
+        const used = Math.min(left, 1 - actor.along)
+        left -= used
+        actor.along = 1 - actor.along - used < 1e-9 ? 1 : actor.along + used
+        if (actor.along < 1)
+          return
+      }
+      const [next, ...rest] = actor.path
+      if (!next) {
+        if (actor !== companion)
+          actor.facing = actor.settles
+        return
+      }
+      if (isTaken(next))
+        return
+      actor.facing = facing(actor.at, next) ?? actor.facing
+      actor.from = actor.at
+      actor.at = next
+      actor.along = 0
+      actor.steps++
+      actor.path = rest
+    }
+  }
+
+  return {
+    enter,
+    send,
+    /** Everybody you can talk to. */
+    get people(): readonly Neighbour[] { return actors },
+    /** Everybody who is standing about. Somebody on the move, or walking with you, is never in your way. */
+    get standing(): readonly Neighbour[] { return actors.filter(({ who, path, along }) => who === waiting || (path.length === 0 && along === 1)) },
+    get actors(): readonly Actor[] { return companion ? [...actors, companion] : actors },
+    get companion() { return companion?.who ?? null },
+
+    /** Whoever a tap on this tile is for. Their head is on the one above. */
+    on(tile: Tile): Who | null {
+      const standsOn = ({ x, y }: Tile) => actors.find(({ at }) => at.x === x && at.y === y)
+      return (standsOn(tile) ?? standsOn(ahead(tile, 'down')))?.who ?? null
+    },
+
+    /** You are on your way to somebody, who stops where they are until you have been. Nobody, once you have not. */
+    waitFor(who: Who | null) {
+      waiting = who
+      for (const actor of actors.filter(candidate => candidate.who === who)) {
+        actor.path = []
+        actor.isLeaving = false
+        actor.settles = actor.facing
+      }
+    },
+
+    /** You have stepped on to a new tile: whoever is with you follows into the one you left. */
+    follow(from: Tile) {
+      if (companion && (trail?.x !== from.x || trail.y !== from.y))
+        companion.path = [...companion.path, from].slice(-3)
+      trail = from
+    },
+
+    /** True when somebody has just got to where they were going. */
+    advance(seconds: number, you: Tile): boolean {
+      const walking = actors.filter(({ path, along }) => path.length > 0 || along < 1)
+      for (const actor of actors)
+        walk(actor, seconds, STROLL, tile => isSame(tile, you) || others(actor).some(({ at }) => at.x === tile.x && at.y === tile.y))
+      if (companion)
+        walk(companion, seconds, KEEP_UP, () => false)
+      if (actors.some(({ isLeaving, path, along }) => isLeaving && path.length === 0 && along === 1))
+        actors = actors.filter(({ isLeaving, path, along }) => !(isLeaving && path.length === 0 && along === 1))
+      return walking.some(({ path, along }) => path.length === 0 && along === 1)
+    },
+  }
+}
+
+export type Cast = ReturnType<typeof createCast>

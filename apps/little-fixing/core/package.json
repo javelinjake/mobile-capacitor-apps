@@ -12,7 +12,12 @@
     "ts": "tsc --noEmit -p tsconfig.json",
     "test:unit": "vitest run",
     "test:watch": "vitest",
+    "simulate": "tsx scripts/simulate.ts",
+    "check": "tsx scripts/check.ts",
     "architecture:check": "bash ../../../tooling/architecture-check/architecture-check.sh ."
+  },
+  "dependencies": {
+    "@ld/utils": "workspace:*"
   },
   "devDependencies": {
     "@ld/config-eslint": "workspace:*",

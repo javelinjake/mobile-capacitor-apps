@@ -1,7 +1,10 @@
-import type { PlasticId, Tile } from '@ld/little-fixing-core'
-import type { Session, SessionOptions } from '@/game/session'
-import { village } from '@ld/little-fixing-core'
+import type { PlasticId, Save, Tile } from '@ld/little-fixing-core'
+import type { Kept } from '@/game/kept'
+import type { Session } from '@/game/session'
+import type { SessionOptions } from '@/game/shown'
+import { measured, printJob, village } from '@ld/little-fixing-core'
 import { createSession } from '@/game/session'
+import { newGame as firstMorning } from '@/game/store'
 
 export const PRINTER: Tile = { x: 7, y: 0 }
 export const STAIRS_DOWN: Tile = { x: 5, y: 10 }
@@ -16,7 +19,19 @@ const FRAME = 1 / 60
 
 /** A game with no screen, no sound and no luck in it, and the few things a test does to one. */
 export function newGame(options: Partial<SessionOptions> = {}) {
-  return playerOf(createSession({ village, roll: () => 0.5, onFit: () => {}, ...options }))
+  return playerOf(createSession(firstMorning(1), { village, roll: () => 0.5, onFit: () => {}, ...options }))
+}
+
+/** A game with this much already done in it, standing here. */
+export function gameFrom(patch: Partial<Save>, here: Kept['here'], options: Partial<SessionOptions> = {}) {
+  const fresh = firstMorning(1)
+  const save = { ...fresh.save, ...patch, seen: ['first-morning', ...(patch.seen ?? [])] }
+  return playerOf(createSession({ ...fresh, save, here }, { village, roll: () => 0.5, onFit: () => {}, ...options }))
+}
+
+/** All of these mended, long ago, except the ones after `but`. */
+export function mendedBut(...but: string[]): Save['fitted'] {
+  return Object.fromEntries(village.parts.filter(({ id }) => !but.includes(id)).map(({ id, plastic, pieces = 1 }) => [id, { day: 1, plastic, pieces }]))
 }
 
 /** The same few things, done to a game that is already there. */
@@ -62,7 +77,21 @@ export function playerOf(session: Session) {
     for (let frame = 0; frame < 60 * 600 && session.getShown().save.minute < minute; frame++)
       session.tick(FRAME)
   }
-  return { session, pass, listen, goTo, goOut, goUp, waitOnTheBed, waitUntil, shown: session.getShown }
+  /** Everything the callipers do, all at once, on the page that is open. */
+  function measure() {
+    const { page } = session.getShown()
+    if (page?.kind !== 'measure')
+      throw new Error('There is nothing to measure here')
+    session.act(save => measured(save, page.part))
+  }
+  /** Chooses a plastic on the printer's page. */
+  function print(plastic: PlasticId, part = 'gate-handle') {
+    const { page } = session.getShown()
+    if (page?.kind !== 'printer')
+      throw new Error('You are not at a printer')
+    session.act(save => printJob(village, save, page.printer, part, plastic, page.bench))
+  }
+  return { session, pass, listen, goTo, goOut, goUp, waitOnTheBed, waitUntil, measure, print, shown: session.getShown }
 }
 
 /** A game where the handle is printed and in your pocket, and you are standing at the gate. */
@@ -74,10 +103,11 @@ export function bringTheHandle(game: ReturnType<typeof playerOf>, plastic: Plast
   game.listen()
   game.goOut()
   game.goTo(GATE)
+  game.measure()
   game.listen()
   game.goUp()
   game.goTo(PRINTER)
-  game.session.choosePlastic(plastic)
+  game.print(plastic)
   game.listen()
   game.waitOnTheBed()
   game.goTo(PRINTER)

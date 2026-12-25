@@ -1,4 +1,4 @@
-import { gateIsOpen, lines } from '@ld/little-fixing-core'
+import { partWords } from '@ld/little-fixing-core'
 import { describe, expect, it, vi } from 'vitest'
 import { BED_SPEED, CLICK_PAUSE, CLOCK_SPEED } from '@/game/session'
 import { atTheGateWithTheHandle, BED, GATE, HIGH_STREET, newGame, PRINTER, STAIRS_DOWN } from './play'
@@ -6,16 +6,17 @@ import { atTheGateWithTheHandle, BED, GATE, HIGH_STREET, newGame, PRINTER, STAIR
 describe('the gate handle, played', () => {
   it('goes from Bex asking to the high street, with nothing but taps and A', () => {
     // 1. Set up: the first morning, with Bex talking
-    const { session, listen, goTo, goOut, goUp, waitOnTheBed, shown } = newGame()
+    const { listen, goTo, goOut, goUp, waitOnTheBed, measure, print, shown } = newGame()
     listen()
 
     // 2. Do one thing: play the job
     goOut()
     goTo(GATE)
+    measure()
     listen()
     goUp()
     goTo(PRINTER)
-    session.choosePlastic('ASA')
+    print('ASA')
     listen()
     waitOnTheBed()
     goTo(PRINTER)
@@ -25,10 +26,10 @@ describe('the gate handle, played', () => {
     listen()
     goTo(HIGH_STREET)
 
-    // 3. Check: the gate is open, you were paid, and you are out
-    expect(gateIsOpen(shown().save)).toBe(true)
+    // 3. Check: the street is open, you were paid, and you are on it
+    expect(shown().save.open).toContain('street')
     expect(shown().save.cash).toBe(27)
-    expect(shown().isOut).toBe(true)
+    expect(shown().room).toBe('street')
   })
 
   it('lets the click be heard before anyone speaks', () => {
@@ -45,7 +46,7 @@ describe('the gate handle, played', () => {
     // 3. Check: one click at once, and the words only after the pause
     expect(onFit).toHaveBeenCalledTimes(1)
     expect(straightAway).toBeNull()
-    expect(shown().line?.words).toBe('Click. It fits.')
+    expect(shown().line?.words).toBe(partWords['gate-handle']!.fitted[0]!.words)
   })
 })
 
@@ -61,7 +62,7 @@ describe('the clock', () => {
     listen()
     pass(10.1)
     const standing = shown().save.minute - start
-    session.openControls()
+    session.open({ kind: 'controls' })
     pass(5)
 
     // 3. Check: 0, then 20, then still 20
@@ -70,14 +71,15 @@ describe('the clock', () => {
 
   it('runs fast on the bed, and stands you up when the printer beeps', () => {
     // 1. Set up: a 40 minute print has started, and you sit down
-    const { session, pass, listen, goTo, goOut, goUp, shown } = newGame()
+    const { pass, listen, goTo, goOut, goUp, measure, print, shown } = newGame()
     listen()
     goOut()
     goTo(GATE)
+    measure()
     listen()
     goUp()
     goTo(PRINTER)
-    session.choosePlastic('ASA')
+    print('ASA')
     listen()
     goTo(BED)
     listen()
@@ -95,36 +97,35 @@ describe('the clock', () => {
     expect(shown().line).not.toBeNull()
   })
 
-  it('stops while you choose a plastic, and on the card at the end of the lane', () => {
-    // 1. Set up: the plastic page is open
-    const { session, pass, listen, goTo, goOut, goUp, waitOnTheBed, shown } = newGame()
+  it('stops while you choose a plastic', () => {
+    // 1. Set up: the printer’s page is open
+    const { pass, listen, goTo, shown } = newGame()
     listen()
-    goOut()
-    goTo(GATE)
-    listen()
-    goUp()
     goTo(PRINTER)
-    const choosing = shown().save.minute
-    pass(5)
-    const chose = shown().save.minute
+    const before = shown().save.minute
 
-    // 2. Do one thing: play on to the high street, and stand on the card
-    session.choosePlastic('ASA')
-    listen()
-    waitOnTheBed()
-    goTo(PRINTER)
-    listen()
-    goOut()
-    goTo(GATE)
-    pass(1)
-    listen()
-    goTo(HIGH_STREET)
-    const out = shown().save.minute
+    // 2. Do one thing: think about it for five seconds
     pass(5)
 
-    // 3. Check: neither moved
-    expect(shown().isOut).toBe(true)
-    expect([chose, shown().save.minute]).toEqual([choosing, out])
+    // 3. Check: the village waited
+    expect(shown().page?.kind).toBe('printer')
+    expect(shown().save.minute).toBe(before)
+  })
+
+  it('goes at half the speed with Longer days on', () => {
+    // 1. Set up: the same morning, on two phones
+    const games = [newGame(), newGame({ pace: () => 0.5 })]
+    const before = games.map(({ listen, shown }) => {
+      listen()
+      return shown().save.minute
+    })
+
+    // 2. Do one thing: stand about for twenty seconds on both
+    for (const { pass } of games)
+      pass(20.1)
+
+    // 3. Check: 40 minutes on one, and 20 on the other
+    expect(games.map(({ shown }, index) => shown().save.minute - before[index]!)).toEqual([40, 20])
   })
 
   it('does not jump when you come back to the app', () => {
@@ -220,7 +221,7 @@ describe('the buttons', () => {
     listen()
     session.hold('pad', 'left')
     pass(0.05)
-    session.openControls()
+    session.open({ kind: 'controls' })
     pass(1)
     const { at } = shown()
 
@@ -241,12 +242,12 @@ describe('the buttons', () => {
     listen()
     session.hold('pad', 'left')
     pass(0.05)
-    session.openControls()
+    session.open({ kind: 'controls' })
     pass(0.5)
     const { at } = shown()
 
     // 2. Do one thing: close it with the first thumb still down
-    session.closeControls()
+    session.closePage()
     pass(0.5)
 
     // 3. Check: still walking left
@@ -276,13 +277,13 @@ describe('the buttons', () => {
     session.pressA()
 
     // 2. Do one thing: press Controls
-    session.openControls()
-    const early = shown().panel
+    session.open({ kind: 'controls' })
+    const early = shown().page?.kind ?? null
     pass(CLICK_PAUSE + 0.1)
 
     // 3. Check: not yet, and the words came when they should
     expect(early).toBeNull()
-    expect(shown().line?.words).toBe('Click. It fits.')
+    expect(shown().line?.words).toBe(partWords['gate-handle']!.fitted[0]!.words)
   })
 
   it('will not open Controls half way through a door', () => {
@@ -294,8 +295,8 @@ describe('the buttons', () => {
       pass(1 / 60)
 
     // 2. Do one thing: press Controls
-    session.openControls()
-    const inTheDoor = shown().panel
+    session.open({ kind: 'controls' })
+    const inTheDoor = shown().page?.kind ?? null
     pass(1)
 
     // 3. Check: nothing, and you are downstairs as if you had not
@@ -357,17 +358,17 @@ describe('the buttons', () => {
     session.pressA()
     pass(0.5)
 
-    // 3. Check: you face the printer, and hear about it
+    // 3. Check: you face the printer, and its page is open
     expect([shown().at, shown().facing]).toEqual([{ x: 7, y: 1 }, 'up'])
-    expect(shown().line).toEqual(lines.printerFirst[0])
+    expect(shown().page?.kind).toBe('printer')
   })
 
   it('presses once when A comes during the last step of a walk you tapped', () => {
-    // 1. Set up: tap the printer, and walk to the last step
+    // 1. Set up: tap the plant, and walk to the last step
     const { session, pass, listen, shown } = newGame()
     listen()
-    session.tap(PRINTER)
-    for (let frame = 0; frame < 600 && !(shown().at.x === 7 && shown().at.y === 1); frame++)
+    session.tap({ x: 0, y: 9 })
+    for (let frame = 0; frame < 600 && !(shown().at.x === 0 && shown().at.y === 8); frame++)
       pass(1 / 60)
     expect(session.walker.isMoving).toBe(true)
 
@@ -375,8 +376,8 @@ describe('the buttons', () => {
     session.pressA()
     pass(1)
 
-    // 3. Check: the line about the printer is up, and was not skipped by a second press
-    expect(shown().line).toEqual(lines.printerFirst[0])
+    // 3. Check: the line about the plant is up, and was not skipped by a second press
+    expect(shown().line?.words).toContain('thriving')
   })
 
   it('forgets that press when there is nothing on the next tile', () => {
@@ -397,33 +398,28 @@ describe('the buttons', () => {
   })
 
   it('backs out of one thing at a time with B, and opens the notebook when nothing is open', () => {
-    // 1. Set up: choosing a plastic, with Controls opened on top
-    const { session, listen, goTo, goOut, goUp, shown } = newGame()
+    // 1. Set up: at the printer’s page, with Controls opened on top
+    const { session, listen, goTo, shown } = newGame()
     listen()
-    goOut()
-    goTo(GATE)
-    listen()
-    goUp()
     goTo(PRINTER)
-    session.openControls()
-    const seen = [shown().panel]
+    session.open({ kind: 'controls' })
+    const seen = [shown().page?.kind]
 
     // 2. Do one thing: press B three times
     for (let press = 0; press < 3; press++) {
       session.pressB()
-      seen.push(shown().panel)
+      seen.push(shown().page?.kind)
     }
 
-    // 3. Check: Controls, back to the plastics, then nothing, then the notebook
-    expect(seen).toEqual(['controls', 'plastic', null, null])
-    expect(shown().line?.words).toContain('Gate handle')
+    // 3. Check: Controls, back to the printer, then nothing, then the notebook
+    expect(seen).toEqual(['controls', 'printer', undefined, 'notebook'])
   })
 
   it('closes what is open with Android’s Back, and says when there is nothing left to close', () => {
     // 1. Set up: Controls is open
     const { session, listen } = newGame()
     listen()
-    session.openControls()
+    session.open({ kind: 'controls' })
 
     // 2. Do one thing: go back twice
     const did = [session.goBack(), session.goBack()]

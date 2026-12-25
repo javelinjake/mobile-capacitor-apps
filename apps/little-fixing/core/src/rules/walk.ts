@@ -47,28 +47,40 @@ export function aim(lean: Tile, now: Direction | null): Direction | null {
   return lean.y > 0 ? 'down' : 'up'
 }
 
-/**
- * The shortest way from one tile to another, not counting the first, or null when there is none. `isFree` says which
- * tiles can be walked on. A plain breadth-first search: the biggest map is 1,536 tiles.
- */
-export function findPath(size: { width: number, height: number }, isFree: (tile: Tile) => boolean, from: Tile, to: Tile): Tile[] | null {
+export interface Size { width: number, height: number }
+
+/** Everywhere you could walk to from a tile, and the shortest way there. */
+export interface Ways {
+  /** Every tile that can be reached, the nearest first. The one you are on comes first of all. */
+  tiles: Tile[]
+  /** The shortest way, not counting the tile you are on, or null when there is none. */
+  to: (tile: Tile) => Tile[] | null
+}
+
+/** A plain breadth-first search: the biggest map is 1,536 tiles. `isFree` says which tiles can be walked on. */
+export function waysFrom(size: Size, isFree: (tile: Tile) => boolean, from: Tile, stopAt?: Tile): Ways {
   const key = (tile: Tile) => tile.y * size.width + tile.x
+  const isInside = ({ x, y }: Tile) => x >= 0 && y >= 0 && x < size.width && y < size.height
   const cameFrom = new Map<number, Tile | null>([[key(from), null]])
-  const queue = [from]
-  for (let next = 0; next < queue.length; next++) {
-    const tile = queue[next]!
-    if (tile.x === to.x && tile.y === to.y)
-      return walkBack(tile, step => cameFrom.get(key(step)) ?? null)
+  const tiles = [from]
+  for (let next = 0; next < tiles.length; next++) {
+    const tile = tiles[next]!
+    if (stopAt && tile.x === stopAt.x && tile.y === stopAt.y)
+      break
     for (const direction of DIRECTIONS) {
       const step = ahead(tile, direction)
-      const inside = step.x >= 0 && step.y >= 0 && step.x < size.width && step.y < size.height
-      if (inside && !cameFrom.has(key(step)) && isFree(step)) {
+      if (isInside(step) && !cameFrom.has(key(step)) && isFree(step)) {
         cameFrom.set(key(step), tile)
-        queue.push(step)
+        tiles.push(step)
       }
     }
   }
-  return null
+  return { tiles, to: tile => isInside(tile) && cameFrom.has(key(tile)) ? walkBack(tile, step => cameFrom.get(key(step)) ?? null) : null }
+}
+
+/** The shortest way from one tile to another, not counting the first, or null when there is none. */
+export function findPath(size: Size, isFree: (tile: Tile) => boolean, from: Tile, to: Tile): Tile[] | null {
+  return waysFrom(size, isFree, from, to).to(to)
 }
 
 function walkBack(end: Tile, before: (tile: Tile) => Tile | null): Tile[] {

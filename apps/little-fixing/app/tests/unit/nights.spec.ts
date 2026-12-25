@@ -1,8 +1,9 @@
-import { BEDSIDE, gateIsOpen, lines } from '@ld/little-fixing-core'
+import { rooms, ticketBought, told } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { BED, bringTheHandle, GATE, newGame, PRINTER } from './play'
 
 const EIGHT = 20 * 60
+const BEDSIDE = rooms.bedroom.entrances.bedside!
 
 describe('bedtime', () => {
   it('changes the button by itself at 8pm, while you stand beside the bed', () => {
@@ -19,7 +20,7 @@ describe('bedtime', () => {
     pass(0.6)
 
     // 3. Check: a seat, and then a bed
-    expect([before, shown().hint]).toEqual(['Sit on the bed', 'Go to sleep'])
+    expect([before, shown().hint]).toEqual(['Sit on the bed', 'Go to bed'])
   })
 
   it('and while you sit on it', () => {
@@ -36,7 +37,7 @@ describe('bedtime', () => {
 
     // 3. Check: A stood you up, and would now put you to bed
     expect(sitting).toBe('Stand up')
-    expect([shown().isSitting, shown().hint]).toEqual([false, 'Go to sleep'])
+    expect([shown().isSitting, shown().hint]).toEqual([false, 'Go to bed'])
   })
 
   it('turns into morning in the dark, never in front of you', () => {
@@ -48,8 +49,9 @@ describe('bedtime', () => {
     waitUntil(EIGHT + 5)
     session.pressA()
 
-    // 2. Do one thing: go to sleep, and watch the clock and the dark together
+    // 2. Do one thing: go to bed, and watch the clock and the dark together
     session.pressA()
+    session.goToBed()
     let darkness = 0
     while (shown().save.day === 1) {
       darkness = session.dark
@@ -60,8 +62,8 @@ describe('bedtime', () => {
     // 3. Check: it was all but black when the day changed, and you wake beside your bed at 7am
     expect(darkness).toBeGreaterThan(0.9)
     expect([shown().save.day, shown().save.minute]).toEqual([2, 7 * 60])
-    expect([shown().room, shown().at]).toEqual([BEDSIDE.room, BEDSIDE.at])
-    expect(shown().line).toEqual(lines.morningAgain[0])
+    expect([shown().room, shown().at]).toEqual(['bedroom', BEDSIDE.at])
+    expect(shown().line).toEqual(told.morning[0])
   })
 
   it('finds you at 1am, wherever you are, and takes you home', () => {
@@ -77,8 +79,30 @@ describe('bedtime', () => {
 
     // 3. Check: your own bed, 7am, and it says how you got there
     expect(room).toBe('garden')
-    expect([shown().room, shown().at, shown().save.day]).toEqual(['room', BEDSIDE.at, 2])
-    expect(shown().line).toEqual(lines.noddedOff[0])
+    expect([shown().room, shown().at, shown().save.day]).toEqual(['bedroom', BEDSIDE.at, 2])
+    expect(shown().line).toEqual(told.noddedOff[0])
+  })
+})
+
+describe('a ticket that comes as you fall asleep', () => {
+  it('is still yours in the morning', () => {
+    // 1. Set up: into bed, with the store still thinking about it
+    const { session, pass, listen, goTo, waitUntil, shown } = newGame()
+    listen()
+    goTo(BED)
+    listen()
+    waitUntil(EIGHT + 5)
+    session.pressA()
+    session.pressA()
+    session.goToBed()
+    pass(1 / 60)
+
+    // 2. Do one thing: the store says yes before it is quite dark
+    session.act(ticketBought, true)
+    pass(1)
+
+    // 3. Check: the next day, with your ticket
+    expect([shown().save.day, shown().save.hasTicket]).toEqual([2, true])
   })
 })
 
@@ -102,18 +126,18 @@ describe('nodding off on the bed', () => {
     // 3. Check: no flash of light on the way, and it knows you were sitting
     expect(shown().save.day).toBe(2)
     expect(darkness.every((dark, index) => index === 0 || dark >= darkness[index - 1]!)).toBe(true)
-    expect(shown().line).toEqual(lines.noddedOffSitting[0])
+    expect(shown().line).toEqual(told.noddedOffSitting[0])
   })
 })
 
 describe('the wrong plastic', () => {
   it.each([
-    ['sleep', EIGHT, 2, lines.morningAgain],
-    ['stay up until you nod off', 24 * 60 + 59, 0, lines.noddedOffSitting],
-  ])('cracks days later, Bex says so when you %s, and a tap on the open gate fits the new one', (_, until, presses, wake) => {
+    ['go to bed', EIGHT, true, told.morning],
+    ['stay up until you nod off', 24 * 60 + 59, false, told.noddedOffSitting],
+  ])('cracks days later, you wake up to hear of it when you %s, and a tap on the open gate fits the new one', { timeout: 30_000 }, (_, until, isBed, how) => {
     // 1. Set up: a PLA handle on the gate, the dice at their lowest, and night after night until something is said
     const game = bringTheHandle(newGame({ roll: () => 0 }), 'PLA')
-    const { session, pass, listen, goTo, goOut, goUp, waitUntil, shown } = game
+    const { session, pass, listen, goTo, goOut, goUp, waitUntil, print, shown } = game
     session.pressA()
     pass(1)
     listen()
@@ -124,8 +148,10 @@ describe('the wrong plastic', () => {
       goTo(BED)
       listen()
       waitUntil(until)
-      for (let press = 0; press < presses; press++)
+      if (isBed) {
         session.pressA()
+        session.goToBed()
+      }
       pass(1.5)
       heard = listen()
     }
@@ -133,7 +159,7 @@ describe('the wrong plastic', () => {
 
     // 2. Do one thing: print another, carry it out, and tap the gate
     goTo(PRINTER)
-    session.choosePlastic('ASA')
+    print('ASA')
     listen()
     game.waitOnTheBed()
     goTo(PRINTER)
@@ -142,10 +168,10 @@ describe('the wrong plastic', () => {
     goTo(GATE)
     pass(1)
 
-    // 3. Check: day 6, in her words, and the tap was enough
+    // 3. Check: day 6, told kindly, and the tap was enough
     expect(day).toBe(6)
-    expect(heard).toEqual([...wake, ...lines.handleCracked].map(line => line.words))
+    expect(heard).toEqual([...how, ...told.first.crack].map(line => line.words))
     expect([shown().save.asked, shown().save.carrying, shown().save.cracks]).toEqual([[], [], []])
-    expect(gateIsOpen(shown().save)).toBe(true)
+    expect(shown().save.fitted['gate-handle']).toMatchObject({ plastic: 'ASA' })
   })
 })

@@ -1,0 +1,70 @@
+import type { Answer, Customer, Outcome, Save, StallDay, Village } from '@ld/little-fixing-core'
+import { stallClosed, stallDay, stallIsOn, stallPackedUp, whoStops } from '@ld/little-fixing-core'
+
+/**
+ * One Saturday evening on the stall. It is worked out once, when the page first opens, and nothing goes in the save until
+ * the last person has their answer: then all of it goes in together, with the rule that also refuses a second time.
+ */
+export interface Evening {
+  day: number
+  stall: StallDay
+  people: Customer[]
+  answers: Answer[]
+  /** Once it is over: how many things went, and what they came to. */
+  takings: { sold: number, money: number } | null
+}
+
+const countOf = (stock: Save['stock']) => Object.values(stock).reduce((sum, count) => sum + count, 0)
+
+/**
+ * The stall, for as long as the game is running. Leave half way (B, or the Controls page over the top) and the answers so
+ * far wait here, so you carry on with the next person. If the app itself closes, nothing was sold: the same evening comes
+ * up again from the first of them.
+ */
+export function createStall(village: Village) {
+  let evening: Evening | null = null
+
+  /** Whether the rule would still take it: not once it is over, nor if what they picked up has gone out of the box since. */
+  const isGood = (save: Save, { stall, answers }: Evening) => stallClosed(village, save, stall, answers).save !== save
+
+  /** You leave the rest to Bex, who tells everybody what is on the ticket. */
+  function closed(from: Evening, save: Save): Evening {
+    const after = stallClosed(village, save, from.stall, from.answers).save
+    return { ...from, takings: { sold: countOf(save.stock) - countOf(after.stock), money: after.cash - save.cash } }
+  }
+
+  return {
+    /** Tonight’s, as you left it. Null when there is no stall now, or nothing in the box to put on it. */
+    tonight(save: Save): Evening | null {
+      if (evening?.day === save.day && isGood(save, evening))
+        return evening
+      const stall = stallDay(village, save)
+      if (!stallIsOn(save) || stall.talkers.length === 0)
+        return null
+      evening = { day: save.day, stall, people: whoStops(village, save, stall.talkers), answers: [], takings: null }
+      return evening
+    },
+
+    /** The next person has their answer. With the last one, the evening is over, and this is what it came to. */
+    withAnswer(from: Evening, save: Save, says: Answer): Evening {
+      const answers = [...from.answers, says]
+      return answers.length < from.people.length ? { ...from, answers } : closed({ ...from, answers }, save)
+    },
+
+    closed,
+
+    keep(next: Evening) {
+      evening = next
+    },
+
+    /** You opened it, went off, and it is ten o’clock or you are going to bed. Null when there is nothing left to see to. */
+    packUp(save: Save): Outcome | null {
+      if (evening?.day !== save.day)
+        return null
+      const outcome = stallPackedUp(village, save, evening.stall, evening.answers)
+      return outcome.save === save ? null : outcome
+    },
+  }
+}
+
+export type Stall = Pick<ReturnType<typeof createStall>, 'tonight' | 'withAnswer' | 'closed' | 'keep'>

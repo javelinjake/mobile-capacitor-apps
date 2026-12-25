@@ -1,155 +1,107 @@
-import type { Direction, Door, Line, Outcome, PlasticId, Room, Save, ThingId, Tile, Village } from '@ld/little-fixing-core'
-import {
-  ahead,
-  BEDSIDE,
-  clockWords,
-  doorOn,
-  firstMorning,
-  goal,
-  HOME,
-  isFree,
-  labelFor,
-  lines,
-  morningNews,
-  newSave,
-  notebook,
-  passTime,
-  press,
-  printerBeeps,
-  printIn,
-  rooms,
-  thingOn,
-  walkTo,
-  whereIsBex,
-} from '@ld/little-fixing-core'
+import type { Direction, Door, Line, Next, Night, Outcome, RoomId, Save, Standing, Target, Tile } from '@ld/little-fixing-core'
+import type { Stall } from './evening'
+import type { Kept } from './kept'
+import type { AppPage } from './pages'
+import type { Stop } from './ride'
+import type { SessionOptions } from './shown'
+import { ahead, describe, doorOn, endingOver, guide, isFree, isLastTramWaiting, labelFor, passTime, playScene, press, rooms, sceneIn, sleep, STALL_CLOSES, starOf, stepAside, targetOn, TILES_A_SECOND, told, wake, walkTo, wantsYou, whoCarries } from '@ld/little-fixing-core'
+import { createCast } from './cast'
+import { createStall } from './evening'
+import { createFade } from './fade'
+import { createFootprints } from './footprints'
+import { createKeeper } from './kept'
+import { isInEarshot, isYoursDone, lately } from './noticing'
+import { createPages } from './pages'
+import { createTram } from './ride'
+import { createScreen } from './screen'
+import { BED_SPEED, BIKE_SPEED, CLICK_PAUSE, CLOCK_SPEED, LONGEST_FRAME, SITTING_DARK } from './speeds'
+import { createTalk } from './talk'
 import { createThumbs } from './thumbs'
 import { createWalker } from './walker'
 
-/** Village minutes to one real second: walking about, and sitting on the bed. */
-export const CLOCK_SPEED = 2
-export const BED_SPEED = 45
-/** Seconds to fade out through a door, and the same again to fade in. */
-const FADE = 0.2
-/** How dark it is while you sit with your eyes shut, from 0 to 1. */
-const SITTING_DARK = 0.55
-/** Seconds after a part goes in before anyone speaks, so the click has the moment to itself. */
-export const CLICK_PAUSE = 0.7
-/** One frame never counts for more, so coming back to the app does not jump time. */
-const LONGEST_FRAME = 0.05
-
-/** What React draws. A new object only when something in it has changed. */
-export interface Shown {
-  save: Save
-  room: Room['id']
-  at: Tile
-  facing: Direction
-  line: Line | null
-  /** What A will do, or null when there is nothing in front of you. */
-  hint: string | null
-  goal: string
-  panel: 'plastic' | 'controls' | null
-  isSitting: boolean
-  /** You have walked out to the high street, which is as far as the village goes. */
-  isOut: boolean
-  /** On top of that: "Start again?" */
-  isAskingAgain: boolean
-}
-
-export interface SessionOptions {
-  village: Village
-  /** The dice for how soon a wrong plastic cracks, from 0 up to 1. */
-  roll: () => number
-  /** A part has just gone in: the click and the buzz. */
-  onFit: () => void
-}
+export { BED_SPEED, CLICK_PAUSE, CLOCK_SPEED } from './speeds'
 
 /**
  * The game while it runs. It holds the one save, and changes it only by calling the rules. Phaser calls `tick` every
  * frame and reads where everyone is; React subscribes to `shown` and passes on the buttons. Neither changes the save.
  */
-export function createSession({ village, roll, onFit }: SessionOptions) {
+export function createSession(start: Kept, { village, roll, pace = () => 1, isOnTitle = false, onFit, onKeep }: SessionOptions) {
   const thumbs = createThumbs()
-  const listeners = new Set<() => void>()
+  const pages = createPages()
+  const cast = createCast(village)
+  const fade = createFade()
+  const footprints = createFootprints(village)
+  const wants = lately((from: Save) => wantsYou(village, from))
+  const keeper = createKeeper(start.save)
+  const talk = createTalk(() => {
+    look()
+    playDue()
+  })
+  const screen = createScreen()
+  const stall = createStall(village)
+  const tram = createTram(village)
 
-  let save: Save
-  let room: Room
-  let bexIsHere: boolean
-  let talk: Line[] = []
-  /** Lines held back until the click has been heard. */
-  let soon: { lines: Line[], wait: number } | null = null
-  let panel: Shown['panel'] = null
-  /** What Controls was opened on top of, to go back to. */
-  let panelBeforeControls: Shown['panel'] = null
+  let { save, following, played } = start
+  let room = rooms[start.here.room]
   let isSitting = false
-  let isOut = false
-  let isAskingAgain = false
   let hint: string | null = null
+  let next: Next
   /** Part of a village minute not passed yet. */
   let spare = 0
-  let fade: { along: number, halfway: (() => void) | null } | null = null
-  let sinceFit = Number.POSITIVE_INFINITY
+  let fitted = { part: null as string | null, since: Number.POSITIVE_INFINITY }
   /** A was pressed part way to a tile. It counts on that tile, and no later. */
   let wantsPress = false
-  let shown: Shown
+  /** The tile you last tapped. */
+  let heading: Tile | null = null
 
-  const walker = createWalker(HOME, {
-    isFree: tile => isFree(room, save, tile, bexIsHere),
+  const walker = createWalker(start.here, {
+    isFree: tile => isFree(room, save, tile, cast.standing),
     goThrough: (tile) => {
       const door = doorOn(room, tile)
-      if (door)
-        fadeThrough(() => enter(door.to))
-      return door !== null
+      if (!door || door.shut?.(save))
+        return false
+      fadeThrough(() => enter(door.to))
+      return true
     },
+    setOff: from => cast.follow(from),
     arrived,
     press: () => pressA(),
+    goRound: () => heading && walkTo(room, save, walker.at, heading, cast.standing),
   })
-
-  function begin() {
-    const morning = firstMorning(village, newSave())
-    save = morning.save
-    room = rooms[HOME.room]
-    bexIsHere = whereIsBex(save) === room.id
-    talk = morning.says
-    soon = null
-    panel = null
-    isSitting = false
-    isOut = false
-    isAskingAgain = false
-    spare = 0
-    fade = null
-    sinceFit = Number.POSITIVE_INFINITY
-    wantsPress = false
-    thumbs.letGo()
-    walker.put(HOME)
-    look()
-  }
 
   /** Nothing else is going on: you can walk, and A does what you are facing. */
   function isFreeToAct(): boolean {
-    return talk.length === 0 && !soon && !panel && !isSitting && !isOut && !fade
+    return !talk.isOn && !talk.isWaiting && !pages.top && !isSitting && !fade.isOn
   }
 
-  function thingAhead(): ThingId | null {
-    return thingOn(room, ahead(walker.at, walker.facing), bexIsHere)
+  /** Somebody you tap waits for you. Anybody else on the move will be out of the way by the time you get there. */
+  function headFor(tile: Tile) {
+    cast.waitFor(cast.on(tile))
+    heading = tile
+    walker.follow(walkTo(room, save, walker.at, tile, cast.standing))
   }
+
+  const targetAhead = (): Target | null => targetOn(room, save, ahead(walker.at, walker.facing), cast.people)
 
   function look() {
-    const thing = thingAhead()
-    hint = thing ? labelFor(save, thing) : null
+    const target = targetAhead()
+    hint = target ? labelFor(village, save, target) : null
+    next = guide(village, save, following, room.id)
   }
 
   function arrived() {
-    look()
-    if (!wantsPress)
-      return
+    const wanted = wantsPress
     wantsPress = false
+    look()
+    if (playDue() || !wanted)
+      return
     // Along to the printer, up, A, all before the step is over: the turn comes first, as you pressed them.
     const steering = thumbs.now()
-    if (steering && thingOn(room, ahead(walker.at, steering), bexIsHere)) {
+    if (steering && targetOn(room, save, ahead(walker.at, steering), cast.people)) {
       walker.face(steering)
       look()
     }
-    if (thingAhead()) {
+    if (targetAhead()) {
       walker.stopFollowing()
       pressA()
     }
@@ -157,113 +109,122 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
 
   function fadeThrough(halfway: () => void) {
     walker.stopFollowing()
-    // From as dark as it already is, or the room would light up for a moment first.
-    fade = { along: isSitting ? SITTING_DARK : 0, halfway }
+    fade.through(halfway, isSitting ? SITTING_DARK : 0)
     isSitting = false
   }
 
-  function enter(to: Door['to']) {
-    if (to === 'street') {
-      isOut = true
-      return
-    }
-    goTo(to)
+  function enter({ room: to, entrance }: Door['to']) {
+    goTo(to, rooms[to].entrances[entrance]!)
   }
 
-  function goTo(place: { room: Room['id'], at: Tile, facing: Direction }) {
-    room = rooms[place.room]
-    bexIsHere = whereIsBex(save) === room.id
+  function goTo(to: RoomId, place: Standing) {
+    room = rooms[to]
     walker.put(place)
+    // Not one meant for something in the last room.
+    wantsPress = false
+    cast.enter(to, save, place.at, room.area === 'lighthouse' ? whoCarries(save) : null, tram.riders)
     look()
+    playDue()
+  }
+
+  /** Something happens in this room, once whoever it starts with is here and near enough. True when it has just begun. */
+  function playDue(): boolean {
+    if (talk.isOn || talk.isWaiting || pages.top)
+      return false
+    const scene = sceneIn(village, save, room.id)
+    if (!scene)
+      return false
+    const star = cast.actors.find(({ who }) => who === starOf(scene))
+    if (!star)
+      cast.send(save, walker.at)
+    if (!star || !isInEarshot(room, star.at, walker.at))
+      return false
+    apply(playScene(village, save, scene))
+    return true
   }
 
   /** Someone speaks. Whatever else was going on stops. */
-  function say(says: Line[]) {
-    talk = says
+  function say(says: Line[], then: (() => void) | null = null) {
     walker.stopFollowing()
+    talk.say(says, then)
   }
 
-  /** The night goes by while the screen is dark, so nobody sees it turn into morning. */
-  function wakeUp(morning: Save, says: Line[]) {
+  /**
+   * The night goes by while the screen is dark, so nobody sees it turn into morning. It is worked out only then: the store
+   * may have handed over your ticket since you shut your eyes.
+   */
+  function wakeUp(toMorning: (evening: Save) => Save, night: Night) {
+    pages.clear()
     fadeThrough(() => {
-      save = morning
-      goTo(BEDSIDE)
-      say(says)
+      tram.getOff()
+      const { save: after, says } = wake(village, save, toMorning(save), night)
+      save = after
+      // What you are told first. A scene that starts the day plays once that is over.
+      if (says.length > 0)
+        say(says)
+      goTo('bedroom', rooms.bedroom.entrances.bedside!)
     })
   }
 
   function apply(outcome: Outcome) {
-    if (outcome.then === 'wake') {
-      wakeUp(outcome.save, outcome.says)
-      return
-    }
     save = outcome.save
+    const { then } = outcome
+    const finish = then === 'sit'
+      ? () => { isSitting = true }
+      : then ? () => pages.open(then) : null
     if (outcome.fitted) {
-      sinceFit = 0
-      soon = { lines: outcome.says, wait: CLICK_PAUSE }
-      onFit()
+      fitted = { part: outcome.fitted, since: 0 }
+      walker.stopFollowing()
+      talk.sayAfter(CLICK_PAUSE, outcome.says, finish)
+      if (following === outcome.fitted)
+        following = null
+      onFit(outcome.fitted)
     }
     else {
-      say(outcome.says)
+      say(outcome.says, finish)
     }
-    if (outcome.then === 'choose')
-      panel = 'plastic'
-    if (outcome.then === 'sit')
-      isSitting = true
     look()
   }
 
-  function pressA() {
-    if (fade || soon)
-      return
-    if (isOut) {
-      // The filled button on the card. Not the question on top of it: that one is worth a look first.
-      if (!isAskingAgain)
-        isOut = false
-      return
+  /** True when it did something here. False leaves a page's own main button to do it. */
+  function pressA(): boolean {
+    if (fade.isOn || talk.isWaiting)
+      return true
+    if (talk.isOn) {
+      talk.next()
+      return true
     }
-    if (panel) {
-      if (panel === 'controls')
-        panel = panelBeforeControls
-      return
-    }
-    if (talk.length > 0) {
-      talk = talk.slice(1)
-      return
-    }
+    if (pages.top)
+      return false
     if (isSitting) {
       isSitting = false
-      return
+      return true
     }
     if (walker.isMoving) {
       wantsPress = true
-      return
+      return true
     }
-    const thing = thingAhead()
-    if (thing)
-      apply(press(village, save, thing, roll()))
+    const target = targetAhead()
+    if (target)
+      apply(beforeBed(press(village, save, target, roll(), cast.actors)))
+    return true
   }
 
-  /** Back out of whatever is open. With nothing open, the notebook. */
-  function pressB() {
-    if (fade || soon)
-      return
-    if (!closeTop())
-      say(notebook(village, save))
+  /** What the stall took goes in with the rest of the day's money, before you see what it came to. */
+  function beforeBed(outcome: Outcome): Outcome {
+    const { then } = outcome
+    const packed = typeof then === 'object' && then.kind === 'bedtime' ? stall.packUp(outcome.save) : null
+    return packed ? { ...packed, then } : outcome
   }
 
-  /** Closes whatever is on top. False when nothing is open. */
+  /** Closes whatever is on top. False when nothing is open, or what is open is not for backing out of. */
   function closeTop(): boolean {
-    if (panel)
-      panel = panel === 'controls' ? panelBeforeControls : null
-    else if (talk.length > 0)
-      talk = []
+    if (talk.isOn)
+      talk.stop()
+    else if (pages.back())
+      look()
     else if (isSitting)
       isSitting = false
-    else if (isAskingAgain)
-      isAskingAgain = false
-    else if (isOut)
-      isOut = false
     else
       return false
     return true
@@ -271,6 +232,9 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
 
   /** The village clock, in whole minutes. Stops early when a print finishes while you sit and wait. */
   function passClock(minutes: number) {
+    // The last tram won't go without you, and nor does the night.
+    if (tram.isLast || isLastTramWaiting(village, save))
+      return
     spare += minutes
     while (spare >= 1) {
       spare--
@@ -278,57 +242,84 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
       const after = passTime(village, before, 1)
       if (after.day !== before.day) {
         spare = 0
-        wakeUp(after, [...(isSitting ? lines.noddedOffSitting : lines.noddedOff), ...morningNews(village, before, after)])
+        wakeUp(evening => passTime(village, evening, 1), isSitting ? 'nodded-off-sitting' : 'nodded-off')
         return
       }
       save = after
+      // Nobody gets off a moving tram.
+      if (!tram.to) {
+        // You have been to whoever you tapped, or thought better of it.
+        if (!walker.isFollowing)
+          cast.waitFor(null)
+        cast.send(save, walker.at)
+        // Something has appeared where you are standing: the market goes up at four, whoever is on the quay.
+        const clear = walker.isMoving ? null : stepAside(room, save, walker.at, cast.standing)
+        if (clear)
+          walker.put({ at: clear, facing: walker.facing })
+      }
       // What A does can change by itself: a print finishes, or it is late enough to go to bed.
       if (!walker.isMoving)
         look()
-      if (isSitting && after.shelf.length > before.shelf.length) {
+      const packed = save.minute === STALL_CLOSES ? stall.packUp(save) : null
+      const isReady = isSitting && isYoursDone(before, after)
+      if (packed || isReady) {
         spare = 0
         isSitting = false
-        say(printerBeeps(clockWords(after.minute)))
+        apply(packed ?? { save, says: told.printerBeeps(save) })
         return
       }
     }
   }
 
-  function moveFade(seconds: number) {
-    if (!fade)
-      return
-    fade.along += seconds / FADE
-    if (fade.along >= 1 && fade.halfway) {
-      const { halfway } = fade
-      fade.halfway = null
-      halfway()
+  function moveRide(seconds: number) {
+    const now = fade.isOn ? null : tram.advance(seconds, talk.isOn)
+    if (now === 'there') {
+      const room = tram.to!
+      fadeThrough(() => {
+        // Off it only once it is dark: a game kept before then puts you down at the stop.
+        tram.getOff()
+        enter({ room, entrance: 'off-the-tram' })
+      })
     }
-    if (fade.along >= 2)
-      fade = null
+    else if (now) {
+      save = save.seen.includes(now.id) ? save : { ...save, seen: [...save.seen, now.id] }
+      say(now.says)
+    }
   }
 
-  function publish() {
-    const next: Shown = {
+  const kept = (): Kept => ({
+    save: tram.toKeep(save, talk.isOn),
+    // Half way along the line there is nowhere to come back to, so you get off where you were going.
+    here: tram.to ? { room: tram.to, ...rooms[tram.to].entrances['off-the-tram']! } : { room: room.id, at: walker.at, facing: walker.facing },
+    following,
+    played,
+  })
+
+  function publish(isPassing = false) {
+    if (keeper.isDue(save, isPassing)) {
+      keeper.stored(save)
+      onKeep?.(kept())
+    }
+    const isStill = !walker.isMoving && !walker.isFollowing
+    screen.show({
       save,
       room: room.id,
       at: walker.at,
       facing: walker.facing,
-      line: talk[0] ?? null,
-      hint: talk.length > 0 ? null : isSitting ? 'Stand up' : hint,
-      goal: goal(village, save),
-      panel,
+      line: talk.line,
+      hint: talk.isOn ? null : isSitting ? 'Stand up' : hint,
+      goal: next.words,
+      page: talk.isOn ? null : pages.top,
       isSitting,
-      isOut,
-      isAskingAgain,
-    }
-    if (shown && (Object.keys(next) as (keyof Shown)[]).every(key => next[key] === shown[key]))
-      return
-    shown = next
-    for (const listener of listeners)
-      listener()
+      isRiding: tram.to !== null,
+      around: isStill && isFreeToAct() ? describe(room, save, walker.at, walker.facing, cast.people, hint) : screen.now?.around ?? '',
+    })
   }
 
-  begin()
+  next = guide(village, save, following, room.id)
+  if (isOnTitle)
+    pages.open({ kind: 'title' })
+  goTo(room.id, start.here)
   publish()
 
   return {
@@ -336,44 +327,56 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
     get room() { return room },
     get save() { return save },
     get walker() { return walker },
-    get bexIsHere() { return bexIsHere },
+    get actors() { return cast.actors },
+    get isRiding() { return tram.to !== null },
     /** Something in front of you that A works on, right now. */
     get canPress() { return hint !== null && !walker.isMoving && isFreeToAct() },
     /** How dark the screen is, from 0 to 1. */
-    get dark() { return fade ? 1 - Math.abs(1 - fade.along) : isSitting ? SITTING_DARK : 0 },
-    /** Seconds since a part last went in. */
-    get sinceFit() { return sinceFit },
-    get isTalking() { return talk.length > 0 },
+    get dark() { return fade.isOn ? fade.dark : isSitting ? SITTING_DARK : 0 },
+    /** The part that last went in, and the seconds since. */
+    get fitted() { return fitted },
+    /** Whoever is speaking. */
+    get speaker() { return talk.line?.who ?? null },
+    get isTalking() { return talk.isOn },
+    /** Whoever is speaking, or will be next, or was last. */
+    get about() { return talk.about },
+    /** Whoever has something to tell you. */
+    get wants() { return wants(save) },
+    /** Where to walk next, for the footprints. */
+    get footprints(): readonly Tile[] { return footprints(save, { room: room.id, at: walker.at }, next.to, cast.people) },
 
     tick(elapsed: number) {
       const seconds = Math.min(elapsed, LONGEST_FRAME)
-      sinceFit += seconds
-      if (panel !== 'controls') {
-        moveFade(seconds)
-        if (soon) {
-          soon.wait -= seconds
-          if (soon.wait <= 0) {
-            const { lines: held } = soon
-            soon = null
-            say(held)
-          }
-        }
+      fitted.since += seconds
+      fade.advance(seconds)
+      talk.advance(seconds)
+      let isPassing = false
+      if (pages.top) {
+        // Nor does a direction tried out while a page is open.
+        thumbs.forgetFlick()
+      }
+      else {
+        played += seconds
+        // Somebody has walked in and got to where they were going: it may be them that a scene is waiting for.
+        if (cast.advance(seconds, walker.at) && isFreeToAct() && !walker.isMoving)
+          playDue()
+        moveRide(seconds)
         if (isFreeToAct()) {
-          passClock(seconds * CLOCK_SPEED)
-          walker.advance(seconds, () => isFreeToAct() ? thumbs.next() : null)
+          isPassing = true
+          passClock(seconds * CLOCK_SPEED * pace())
+          const speed = save.gear.includes('bike') && room.outside ? BIKE_SPEED : TILES_A_SECOND
+          walker.advance(seconds, speed, () => isFreeToAct() ? thumbs.next() : null)
         }
         else {
           // A direction pressed while someone is talking does not walk you off once they stop.
           thumbs.forgetFlick()
-          if (isSitting && talk.length === 0)
+          if (isSitting && !talk.isOn) {
+            isPassing = true
             passClock(seconds * BED_SPEED)
+          }
         }
       }
-      else {
-        // Nor does one pressed to try it out while Controls is open.
-        thumbs.forgetFlick()
-      }
-      publish()
+      publish(isPassing)
     },
 
     hold(who: string, direction: Direction | null) {
@@ -386,20 +389,24 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
       wantsPress = false
     },
 
-    /** The app has gone away: whatever you were doing stops. */
+    /** The app has gone away: whatever you were doing stops, and everything is kept. */
     stop() {
       thumbs.letGo()
       wantsPress = false
       walker.stopFollowing()
+      onKeep?.(kept())
     },
 
-    pressA() {
-      pressA()
+    pressA(): boolean {
+      const did = pressA()
       publish()
+      return did
     },
 
+    /** Backs out of whatever is open. With nothing open, the notebook. */
     pressB() {
-      pressB()
+      if (!fade.isOn && !talk.isWaiting && !closeTop() && !pages.top && !tram.to)
+        pages.open({ kind: 'notebook' })
       publish()
     },
 
@@ -412,60 +419,79 @@ export function createSession({ village, roll, onFit }: SessionOptions) {
 
     /** A tap on the village. While someone talks it moves the talk on. */
     tap(tile: Tile) {
-      if (talk.length > 0 || isSitting)
+      if (talk.isOn || isSitting)
         pressA()
       else if (isFreeToAct())
-        walker.follow(walkTo(room, save, walker.at, tile, bexIsHere))
+        headFor(tile)
       publish()
     },
 
-    choosePlastic(plastic: PlasticId) {
-      if (panel !== 'plastic')
+    open(page: AppPage) {
+      // Not half way through a door, before the click has been heard, or over the top of somebody talking.
+      if (fade.isOn || talk.isWaiting || talk.isOn)
         return
-      panel = null
-      apply(printIn(village, save, plastic))
-      publish()
-    },
-
-    openControls() {
-      // Not half way through a door, or before the click has been heard. Both are over in a moment.
-      if (isOut || fade || soon)
-        return
-      if (panel !== 'controls')
-        panelBeforeControls = panel
       walker.stopFollowing()
-      panel = 'controls'
+      pages.open(page)
       publish()
     },
 
-    closeControls() {
-      if (panel === 'controls')
-        panel = panelBeforeControls
+    /** A page's own button. The ending counts as seen only now: until here, closing the app brings all of it round again. */
+    closePage() {
+      if (pages.top?.kind === 'ending')
+        save = endingOver(save)
+      pages.close()
+      look()
+      playDue()
       publish()
     },
 
-    /** From the end card: back to the lane to carry on, or the first morning again, which asks first. */
-    stayHere() {
-      isOut = false
-      isAskingAgain = false
-      publish()
-    },
-    askAgain() {
-      isAskingAgain = isOut
-      publish()
-    },
-    startAgain() {
-      begin()
+    /** Into the village from the title page. */
+    begin() {
+      pages.clear()
+      playDue()
       publish()
     },
 
-    getShown: () => shown,
-    subscribe(listener: () => void) {
-      listeners.add(listener)
-      return () => {
-        listeners.delete(listener)
+    /** Something was chosen on a page: a rule to run on the save. The page closes unless it says to stay. */
+    act(change: (save: Save) => Outcome, stay = false) {
+      if (!stay)
+        pages.close()
+      const outcome = change(save)
+      if (stay && outcome.says.length === 0 && !outcome.then && !outcome.fitted) {
+        ;({ save } = outcome)
+        look()
       }
+      else {
+        apply(outcome)
+      }
+      publish()
     },
+
+    goToBed() {
+      wakeUp(evening => sleep(village, evening), 'slept')
+      publish()
+    },
+
+    catchTram(to: Stop) {
+      pages.clear()
+      tram.getOn(save, to)
+      fadeThrough(() => goTo('tram', rooms.tram.entrances.aboard!))
+      publish()
+    },
+
+    /** "Show me": the footprints lead to this job until it is done. */
+    follow(part: string) {
+      following = part
+      pages.clear()
+      look()
+      publish()
+    },
+
+    kept,
+    /** Saturday evening on the pier, for the page about it. */
+    stall: stall as Stall,
+    getShown: () => screen.now!,
+    subscribe: screen.subscribe,
   }
 }
 

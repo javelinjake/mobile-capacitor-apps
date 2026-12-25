@@ -1,0 +1,159 @@
+import type { Goal } from '../places/route'
+import type { RoomId } from '../places/types'
+import type { PlaceId, Save, Village } from '../rules/types'
+import { clockWords } from '../clock'
+import { pounds } from '../money'
+import { inASentence } from '../places/names'
+import { ROOM_OF, whereIs } from '../places/people'
+import { rooms } from '../places/rooms'
+import { gearCosts, whyNotGear } from '../rules/buying'
+import { BEDTIME, QUIET_FROM } from '../rules/calendar'
+import { ownPrinters, packsItself } from '../rules/helpers'
+import { find } from '../rules/items'
+import { asksToday, bigEnough, isForJob, pickUp, wantsAnother } from '../rules/jobs'
+import { partWords } from '../story/parts'
+import { isOrAre } from '../story/told'
+import { lit, seen, today } from '../story/when'
+import { isLastTramWaiting, noteWaiting, sceneAhead, starOf } from './scenes'
+import { counterOf, isPatIn, nextPlace, ordersToPrint, snag } from './snags'
+
+/** What to do next, and where it is: the line at the bottom, the notebook, and the footprints. */
+
+export type JobState = 'held' | 'ready' | 'printing' | 'measured' | 'asked'
+
+/** The room your printers are in. */
+export const WORK_ROOM: Record<PlaceId, RoomId> = {
+  'box-room': 'bedroom',
+  'garage': 'garage',
+  'shop': 'shop',
+  'works-1': 'works',
+  'works-2': 'works',
+  'works-3': 'works',
+}
+
+/** How far a job in the notebook has got. */
+export function jobState(save: Save, id: string): JobState {
+  if (save.carrying.some(isForJob(id)))
+    return 'held'
+  if (save.shelf.some(isForJob(id)))
+    return 'ready'
+  if (save.printers.some(({ job }) => job && isForJob(id)(job)))
+    return 'printing'
+  return save.measured.includes(id) ? 'measured' : 'asked'
+}
+
+export interface Next {
+  words: string
+  /** Nothing to walk to when all there is to do is wait. */
+  to: Goal | null
+}
+
+const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
+
+/** The minute the first print of a job will be done. */
+const readyAt = (save: Save, id: string) => save.minute + Math.min(...save.printers.flatMap(({ job }) => job && isForJob(id)(job) ? [job.left] : []))
+
+/** The next step of one job. */
+export function nextFor(village: Village, save: Save, id: string): Next {
+  const { thing, carry, where } = partWords[id]!
+  const { who } = find(village, id)
+  const itself: Goal = { room: ROOM_OF[id]!, thing: thingOf(id) }
+  switch (jobState(save, id)) {
+    case 'held': return wantsAnother(village, save, id) ? { words: `Take ${carry} to ${who}`, to: { who } } : { words: `Fit ${carry}, ${where}`, to: itself }
+    case 'asked': return { words: `Measure ${thing}, ${where}`, to: itself }
+    // Nobody has said a word about another, so the line has to say who it is for.
+    case 'measured': return snag(village, save, id) ?? { words: wantsAnother(village, save, id) ? `Print ${carry} again, for ${who}` : `Print ${carry}`, to: { room: WORK_ROOM[save.place], thing: printerThing(save, find(village, id).big) } }
+    case 'ready': {
+      const { bench, printer } = save.shelf.find(isForJob(id))!
+      const by = printer ? `printer-${ownPrinters(save).findIndex(one => one.id === printer)}` : 'shelf'
+      return { words: `${capital(carry)} ${isOrAre(carry)} ready`, to: bench ? { room: bench, thing: 'bench' } : { room: WORK_ROOM[save.place], thing: by } }
+    }
+    case 'printing': return { words: `Printing ${carry}, ready at ${clockWords(readyAt(save, id))}`, to: null }
+  }
+}
+
+/** The name in its room of the thing a part belongs to. */
+export function thingOf(id: string): string {
+  return rooms[ROOM_OF[id]!].things.find(({ use }) => use.kind === 'part' && use.part === id)!.id
+}
+
+/** An idle printer that is big enough. */
+function printerThing(save: Save, isBig: boolean): string {
+  return `printer-${ownPrinters(save).findIndex(({ job, kind }) => !job && (!isBig || kind === 'large'))}`
+}
+
+/** The nearest to finished first. One that cannot be printed yet comes after anything else there is to do. */
+const ORDER: JobState[] = ['held', 'ready', 'asked', 'measured']
+
+/** A parcel in each hand, and there is no picking up what is finished. */
+const hasHandFree = (save: Save, id: string) => pickUp(save, id, save.shelf.find(isForJob(id))?.bench) !== save
+
+const BED: Next = { words: 'Bed, whenever you like', to: { room: 'bedroom', thing: 'bed' } }
+
+/**
+ * The next thing to do. The job you asked to be shown comes first, then whatever is nearest to finished, then parcels,
+ * then the next part of the story, then somebody who has something to ask, then what sells. Only a suggestion: nothing
+ * waits for it. `here` is the room you are in, which only matters at night.
+ */
+export function guide(village: Village, save: Save, following: string | null = null, here: RoomId | null = null): Next {
+  if (lit(village, save) && !seen('the-light')(village, save))
+    return { words: 'Wait for the light', to: { who: 'Len' } }
+  if (isLastTramWaiting(village, save))
+    return { words: 'The last tram’s waiting', to: { room: 'harbour', thing: 'tram-stop' } }
+  if (following && save.asked.includes(following))
+    return nextFor(village, save, following)
+  // The one night nobody wants to hear about orders.
+  if (today('lens-gear')(village, save))
+    return BED
+  const isStuck = (id: string) => {
+    const state = jobState(save, id)
+    return state === 'printing' || (state === 'measured' && snag(village, save, id) !== null) || (state === 'ready' && !hasHandFree(save, id))
+  }
+  const jobs = save.asked.filter(id => !isStuck(id)).sort((a, b) => ORDER.indexOf(jobState(save, a)) - ORDER.indexOf(jobState(save, b)))
+  if (jobs[0])
+    return nextFor(village, save, jobs[0])
+  // They keep until the morning. Nobody is turned round on the way to bed for a parcel.
+  const isLate = save.minute >= BEDTIME
+  if (!isLate && save.carrying.some(print => print.for))
+    return { words: isPatIn(village, save) ? 'Take the parcels to Pat' : 'Take the parcels to the post office', to: counterOf('Pat') }
+  // Before anybody who is after a word: Bex wants the lighthouse handle while Ida is knocking at Pat’s, and "Shall we?" is
+  // no good to anybody a day later.
+  const ahead = sceneAhead(village, save)
+  if (ahead)
+    return { words: ahead.leads!, to: { who: starOf(ahead)! } }
+  const somebody = asksToday(village, save).find(({ who }) => whereIs(village, save, who))
+  if (somebody && !isLate)
+    return { words: `${somebody.who} is after a word`, to: { who: somebody.who } }
+  const note = noteWaiting(village, save)
+  if (note)
+    return { words: `There’s something at ${inASentence(rooms[note.rooms![0]!].name)}`, to: { who: starOf(note)! } }
+  // One that is ready, with no hand free for it, is nowhere to send you.
+  const stuck = save.asked.filter(id => jobState(save, id) !== 'ready').map(id => nextFor(village, save, id))
+  return whileYouWait(village, save, stuck, isLate, here)
+}
+
+/** Nothing that anybody is waiting for can be done this minute, so whatever can: a snag to see to, what sells, or bed. */
+function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boolean, here: RoomId | null): Next {
+  const snags = stuck.find(({ to }) => to)
+  if (snags)
+    return snags
+  const sold = isLate ? [] : save.shelf.filter(print => print.for)
+  if (sold.length > 1 && save.canCarry === 1 && !whyNotGear(village, save, 'backpack'))
+    return { words: `Pat sells backpacks, ${pounds(gearCosts(village, save, 'backpack'))}`, to: counterOf('Pat') }
+  if (sold.length > 0)
+    return { words: packsItself(village, save) ? 'Pick up the parcels' : 'Box up what you’ve sold', to: { room: WORK_ROOM[save.place], thing: 'shelf' } }
+  // Some to put on before bed is worth doing while you are beside the printers, and never worth going back to them for: one
+  // or another of them comes free all evening. After ten it is only bed, though with its soft feet on a printer would let you.
+  const orders = save.minute < QUIET_FROM && ordersToPrint(village, save, slot => ({ room: WORK_ROOM[save.place], thing: `printer-${slot}` }))
+  if (orders && (!isLate || (orders.to && 'room' in orders.to && orders.to.room === here)))
+    return orders
+  // A print on its way is worth waiting up for until ten. One that takes longer has you nodding off on the lighthouse stairs.
+  const [printing] = save.asked.filter(id => jobState(save, id) === 'printing')
+  if (printing && !(isLate && readyAt(save, printing) >= QUIET_FROM))
+    return nextFor(village, save, printing)
+  if (isLate)
+    return BED
+  // Only while something is still to mend that takes the room: nobody needs bay three.
+  const place = village.parts.some(part => !save.fitted[part.id] && !bigEnough(village, save, part.place)) ? nextPlace(village, save) : null
+  return stuck[0] ?? place ?? { words: 'Nobody needs anything. Have a wander', to: null }
+}

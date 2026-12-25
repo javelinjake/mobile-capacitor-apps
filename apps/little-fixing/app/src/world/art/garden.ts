@@ -1,8 +1,15 @@
 import type { Brush } from './paint'
+import { garage } from './home/garage-outside'
+import { hedge, tree } from './kit/nature'
 import { box, CORAL, courses, CREAM, outlined, picture, PLUM, scatter, shade, TEAL, YELLOW } from './paint'
+
+export { paintStreetLamp } from './kit/street-things'
 
 /** The front garden and the lane: 26 by 19 tiles, with 96 pixels more painted at each side for a wide screen. */
 export const GARDEN_PICTURE = { left: 96, top: 0, width: 26 * 16 + 192, height: 19 * 16 }
+
+/** The garage starts where the house stops. Its door is over tiles 17 and 18. */
+export const GARAGE = { x: 269, feet: 112 }
 
 const { width: WIDE } = GARDEN_PICTURE
 /** Painted from the first tile, so x is the same number here as in the map. */
@@ -16,12 +23,13 @@ export function paintGarden() {
     for (const [x, y] of [[-70, 50], [-24, 88], [26, 26], [70, 62], [132, 28], [288, 34], [322, 74], [372, 40], [430, 84], [476, 36]] as const)
       tree(brush, x, y)
     house(brush, 160, 8)
+    garage(brush, GARAGE.x, GARAGE.feet)
     for (let row = 0; row < 4; row++) {
       hedge(brush, 127, 109 + row * 16, row === 3)
-      hedge(brush, 287, 109 + row * 16, row === 3)
+      hedge(brush, 303, 109 + row * 16, row === 3)
     }
     fence(brush, 144, 208)
-    fence(brush, 224, 288)
+    fence(brush, 224, 304)
     flowers(brush)
   })
 }
@@ -46,9 +54,10 @@ function flowers(brush: Brush) {
   }
 }
 
-/** From the front door to the lane. */
+/** From the front door to the lane, and along the front of the house to the garage. */
 function path(brush: Brush) {
-  courses(brush, { x: 206, y: 112, width: 20, height: 80 }, { width: 10, height: 8 }, '#CDB380', ['#E8D3A6'])
+  for (const area of [{ x: 226, y: 112, width: 78, height: 16 }, { x: 206, y: 112, width: 20, height: 80 }])
+    courses(brush, area, { width: 10, height: 8 }, '#CDB380', ['#E8D3A6'])
 }
 
 function lane(brush: Brush) {
@@ -182,34 +191,6 @@ function frontDoor(brush: Brush, x: number, y: number) {
   box(brush, '#C9B78E', x - 1, y + 26, 22, 2)
 }
 
-function tree(brush: Brush, x: number, y: number) {
-  shade(brush, x - 1, y + 38, 34, 6, 0.3)
-  outlined(brush, '#7A4A33', x + 13, y + 28, 9, 17)
-  box(brush, '#5B3426', x + 18, y + 29, 3, 15)
-  // Round, in steps.
-  for (const [inX, inY] of [[8, 0], [5, 2], [3, 5], [1, 9], [0, 12]] as const)
-    outlined(brush, '#2F8A57', x + inX, y + inY, 34 - inX * 2, 33 - inY * 2 + (inX === 0 ? 2 : 0))
-  for (const [inX, inY] of [[9, 1], [6, 3], [4, 6], [2, 10], [1, 13]] as const)
-    box(brush, '#2F8A57', x + inX, y + inY, 34 - inX * 2, 33 - inY * 2)
-  box(brush, '#48B06E', x + 9, y + 1, 16, 21)
-  box(brush, '#48B06E', x + 5, y + 6, 21, 16)
-  box(brush, '#1F6B45', x + 8, y + 24, 20, 4)
-  box(brush, '#1F6B45', x + 25, y + 14, 5, 9)
-  box(brush, '#7FD48E', x + 10, y + 6, 6, 3)
-  box(brush, '#7FD48E', x + 19, y + 11, 5, 2)
-  box(brush, '#7FD48E', x + 7, y + 14, 4, 2)
-}
-
-function hedge(brush: Brush, x: number, y: number, isLast: boolean) {
-  outlined(brush, '#2F8A57', x, y, 18, isLast ? 20 : 18)
-  box(brush, '#48B06E', x + 2, y + 3, 14, 7)
-  box(brush, '#7FD48E', x + 4, y + 3, 3, 2)
-  box(brush, '#7FD48E', x + 11, y + 5, 3, 1)
-  box(brush, '#1F6B45', x + 3, y + 14, 3, 2)
-  if (isLast)
-    box(brush, '#1F6B45', x + 1, y + 16, 16, 3)
-}
-
 function fence(brush: Brush, from: number, to: number) {
   box(brush, PLUM, from, 181, to - from, 4)
   box(brush, '#C9B78E', from, 182, to - from, 2)
@@ -235,27 +216,19 @@ export function paintGateShut(isMended: boolean) {
   })
 }
 
-/** Swung back against the fence, with the new handle on it. */
-export function paintGateOpen() {
-  return picture(7, 20, (brush) => {
+/** Swung back against the fence, with the new handle on it. Or with a hole where it was, and half of it on the path. */
+export function paintGateOpen(hasHandle: boolean) {
+  return picture(16, 20, (brush) => {
     outlined(brush, TEAL, 0, 0, 7, 20)
     box(brush, '#137A78', 4, 1, 2, 18)
     box(brush, '#5FD0C2', 1, 1, 5, 1)
-    box(brush, CORAL, 1, 9, 4, 2)
-  })
-}
-
-export function paintStreetLamp() {
-  return picture(14, 46, (brush) => {
-    shade(brush, 0, 42, 14, 4)
-    outlined(brush, '#33456E', 1, 0, 12, 5)
-    outlined(brush, '#DCE8EE', 2, 3, 10, 12)
-    box(brush, '#FFFFFF', 4, 5, 3, 4)
-    box(brush, '#33456E', 3, 13, 8, 2)
-    box(brush, PLUM, 5, 15, 5, 27)
-    box(brush, '#33456E', 6, 15, 3, 27)
-    box(brush, '#4F6FA8', 6, 15, 1, 27)
-    outlined(brush, '#33456E', 2, 40, 10, 5)
+    if (hasHandle) {
+      box(brush, CORAL, 1, 9, 4, 2)
+      return
+    }
+    box(brush, PLUM, 1, 8, 3, 4)
+    box(brush, PLUM, 9, 16, 6, 4)
+    box(brush, CORAL, 10, 17, 4, 2)
   })
 }
 

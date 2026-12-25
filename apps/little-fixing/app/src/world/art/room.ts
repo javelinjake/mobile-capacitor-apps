@@ -1,4 +1,6 @@
 import type { Brush } from './paint'
+import { pegboard } from './home/pegboard'
+import { sideWay } from './kit/ways'
 import { box, CORAL, CREAM, outlined, picture, PLUM, scatter, shade, TEAL, YELLOW } from './paint'
 
 /** Your bedroom: 196 by 232, with 10 pixels of wall at the left and the back wall 52 pixels tall. */
@@ -13,11 +15,13 @@ export function paintRoom() {
     floor(brush)
     rug(brush)
     windowAndCurtains(brush, 44, 10)
-    poster(brush, 18, 12)
-    shelf(brush, 86, 28)
-    pegboard(brush, 114, 6)
-    desk(brush, 106, 37)
+    poster(brush, 18, 7)
+    shelf(brush, 12, 31)
+    pegboard(brush, 94, 5)
+    desk(brush, 98, 43)
     bed(brush, 10, 62)
+    // Across to the bathroom, whose floor is always a bit wet.
+    sideWay(brush, 186, 114, { floor: '#CFE5E6' })
     stairsDown(brush)
     floorLamp(brush, 77, 24)
   })
@@ -128,31 +132,19 @@ function shelf(brush: Brush, x: number, y: number) {
   })
 }
 
-function pegboard(brush: Brush, x: number, y: number) {
-  outlined(brush, '#D5995D', x, y, 66, 28)
-  box(brush, '#EDBB80', x + 1, y + 1, 64, 2)
-  for (let across = 0; across < 15; across++) {
-    for (let down = 0; down < 6; down++)
-      box(brush, '#A8713C', x + 4 + across * 4, y + 5 + down * 4, 1, 1)
-  }
-}
-
+/** Deep enough to have the printers at the front and the pegboard still in sight behind them. */
 function desk(brush: Brush, x: number, y: number) {
-  shade(brush, x + 1, y + 29, 66, 4)
-  for (const leg of [x + 2, x + 59])
-    outlined(brush, '#7A4A2B', leg, y + 18, 7, 14)
-  outlined(brush, '#5E361F', x + 24, y + 18, 19, 12)
-  box(brush, '#7A4A2B', x + 25, y + 19, 17, 1)
-  box(brush, '#E9B479', x + 32, y + 22, 3, 1)
-  outlined(brush, '#D6995E', x, y, 68, 21)
-  box(brush, '#E9B479', x + 1, y + 1, 66, 3)
-  box(brush, '#A2683A', x + 1, y + 16, 66, 4)
-  box(brush, '#B27843', x + 5, y + 8, 9, 1)
-  box(brush, '#B27843', x + 46, y + 11, 8, 1)
-  // A box of screws, open.
-  outlined(brush, '#E2B07A', x + 49, y - 5, 14, 13)
-  box(brush, '#B9834D', x + 50, y + 1, 12, 6)
-  box(brush, '#FBE9C7', x + 54, y - 4, 4, 8)
+  shade(brush, x + 1, y + 34, 54, 4)
+  for (const leg of [x + 2, x + 47])
+    outlined(brush, '#7A4A2B', leg, y + 22, 7, 15)
+  outlined(brush, '#5E361F', x + 18, y + 22, 20, 12)
+  box(brush, '#7A4A2B', x + 19, y + 23, 18, 1)
+  box(brush, '#E9B479', x + 26, y + 26, 4, 1)
+  outlined(brush, '#D6995E', x, y, 56, 26)
+  box(brush, '#E9B479', x + 1, y + 1, 54, 2)
+  box(brush, '#A2683A', x + 1, y + 21, 54, 4)
+  box(brush, '#B27843', x + 5, y + 6, 9, 1)
+  box(brush, '#B27843', x + 38, y + 17, 9, 1)
 }
 
 function floorLamp(brush: Brush, x: number, y: number) {

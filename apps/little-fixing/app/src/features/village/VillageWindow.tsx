@@ -17,28 +17,31 @@ const WAIT_FOR_GRAPHICS = 1
  * The village itself: a small canvas Phaser draws on, stretched so each art pixel is a square of whole device pixels. It
  * stays the same element whichever way up the phone is, so turning it never starts the game again.
  */
-export function VillageWindow({ ref, session, box, view, bottomRoom, aside, isCalm, label }: {
+export function VillageWindow({ ref, session, box, view, bottomRoom, wordsRoom, aside, isCalm, showsWay }: {
   ref: Ref<VillageHandle>
   session: Session
   box: Box
   view: View
   /** Points kept clear under the map for the words along the bottom. */
   bottomRoom: number
+  /** Points at the bottom of the picture that are behind the words while somebody talks. */
+  wordsRoom: number
   /** Points the picture slides to the left, out from under a page on the right. */
   aside: number
   isCalm: boolean
-  label: string
+  /** Footprints lead to the next job. */
+  showsWay: boolean
 }) {
   const host = useRef<HTMLDivElement>(null)
   const world = useRef<World | null>(null)
   const [state, setState] = useState<'loading' | 'ready' | 'lost' | 'failed'>('loading')
   const [tries, setTries] = useState(0)
-  const latest = useRef({ view, isCalm, bottomRoom, aside })
+  const latest = useRef({ view, isCalm, showsWay, bottomRoom, wordsRoom, aside })
 
   useEffect(() => {
-    latest.current = { view, isCalm, bottomRoom, aside }
+    latest.current = { view, isCalm, showsWay, bottomRoom, wordsRoom, aside }
     world.current?.resize(view)
-  }, [view, isCalm, bottomRoom, aside])
+  }, [view, isCalm, showsWay, bottomRoom, wordsRoom, aside])
 
   useEffect(() => {
     let isCancelled = false
@@ -50,11 +53,17 @@ export function VillageWindow({ ref, session, box, view, bottomRoom, aside, isCa
         session,
         size: latest.current.view,
         isCalm: () => latest.current.isCalm,
+        showsWay: () => latest.current.showsWay,
         bottomRoom: () => Math.ceil(latest.current.bottomRoom / latest.current.view.scale),
+        wordsRoom: () => Math.ceil(latest.current.wordsRoom / latest.current.view.scale),
         aside: () => latest.current.aside / latest.current.view.scale,
         onLost: (isLost) => {
           if (!isCancelled)
             setState(isLost ? 'lost' : 'ready')
+        },
+        onTrouble: () => {
+          if (!isCancelled)
+            setState('failed')
         },
       })
       setState('ready')
@@ -90,7 +99,8 @@ export function VillageWindow({ ref, session, box, view, bottomRoom, aside, isCa
       <div
         ref={host}
         role="img"
-        aria-label={label}
+        // What is in it is said by `Listening`, each time you stop.
+        aria-label="The village"
         data-testid="village"
         // The tap works as the finger lands. Held, so the browser does not also click as it lifts, on whatever page it opened.
         data-hold

@@ -1,0 +1,296 @@
+/* The title, settings, shells and the ticket. */
+@layer components {
+  /* A painted scene. Its bottom edge is the one that stays put, and its pixels stay square. */
+  .lf-painting {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    max-width: none;
+    image-rendering: pixelated;
+  }
+
+  /* The title: the name at the top, and the buttons on the left where the picture is only sky. */
+  .lf-title {
+    --title-shade: #33306B;
+    background-color: var(--title-shade);
+  }
+  .lf-title-words {
+    position: relative;
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+    gap: 0.75rem;
+    overflow-y: auto;
+    padding: calc(var(--safe-top, 0px) + clamp(0.75rem, 11cqh - 2.5rem, 3.25rem)) 1.75rem calc(var(--safe-bottom, 0px) + 1rem);
+  }
+  .lf-title-name {
+    text-align: center;
+    font-family: "Jersey 15", ui-monospace, monospace;
+    font-size: clamp(4rem, min(27cqw, 13cqh), 6.5rem);
+    font-weight: 400;
+    line-height: 0.81;
+    color: var(--color-base-100);
+    text-shadow: 0 6px 0 var(--title-shade);
+  }
+  .lf-title-name > span {
+    display: block;
+  }
+  /* Where the F goes: cut into the sky, with light on the lower edge. */
+  .lf-title-socket {
+    color: #2A2550;
+    text-shadow: 0 3px 0 rgb(255 248 234 / 0.35);
+  }
+  .lf-title-note {
+    max-width: 30rem;
+    border-radius: var(--radius-box);
+    background-color: var(--color-base-100);
+    padding: 0.625rem 0.875rem;
+  }
+  /* The question before a new game. The pixel letters come in one weight, and a browser’s idea of bold only smears them. */
+  body[data-words="normal"],
+  body[data-words="large"] {
+    font-synthesis: none;
+  }
+  .lf-title-buttons {
+    display: flex;
+    width: min(17rem, 70cqw);
+    flex-direction: column;
+    gap: 0.625rem;
+  }
+  .lf-title-name + .lf-title-buttons {
+    margin-top: clamp(0.25rem, 30cqh - 10.5rem, 5.5rem);
+  }
+
+  @container page (min-aspect-ratio: 1/1) {
+    .lf-title-words {
+      display: grid;
+      grid-template-columns: 17rem minmax(0, 1fr);
+      align-content: start;
+      gap: clamp(0.5rem, 4cqh, 1.25rem) 1.5rem;
+      padding: calc(var(--safe-top, 0px) + clamp(0.5rem, 5cqh, 3rem)) max(1.5rem, var(--safe-right, 0px)) calc(var(--safe-bottom, 0px) + 0.75rem) max(2.5rem, var(--safe-left, 0px) + 0.75rem);
+    }
+    .lf-title-name {
+      grid-column: 1 / -1;
+      display: flex;
+      gap: 0.22em;
+      text-align: left;
+      font-size: clamp(4rem, 22cqh, 6.5rem);
+    }
+    .lf-title-name + .lf-title-buttons {
+      margin-top: 0;
+    }
+    .lf-title-buttons {
+      width: 100%;
+      grid-row: 2;
+      grid-column: 1;
+    }
+    .lf-title-note {
+      grid-row: 2;
+      grid-column: 2;
+      align-self: start;
+    }
+  }
+
+  /* Asked once, over the title page. */
+  .lf-question {
+    position: absolute;
+    inset: 0;
+    z-index: 40;
+    display: grid;
+    place-items: center;
+    background-color: rgb(42 37 80 / 0.6);
+    padding: calc(1rem + var(--safe-top, 0px)) calc(1rem + var(--safe-right, 0px)) calc(1rem + var(--safe-bottom, 0px)) calc(1rem + var(--safe-left, 0px));
+  }
+  .lf-question-card {
+    display: flex;
+    width: 100%;
+    max-width: 24rem;
+    max-height: 100%;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-box);
+    background-color: var(--color-base-100);
+    outline: none;
+  }
+
+  /* The ticket: the picture has whatever room the words leave. */
+  .lf-ticket-sides {
+    display: flex;
+    height: 100%;
+    flex-direction: column;
+  }
+  .lf-ticket-picture {
+    position: relative;
+    flex: 1 0 5.5rem;
+  }
+  .lf-ticket-tags {
+    position: absolute;
+    inset: 0.625rem 0.625rem auto;
+    display: flex;
+    /* Both on the left: the sign for the tram is on the right. */
+    gap: 0.5rem;
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+  }
+  .lf-ticket-words {
+    display: flex;
+    min-height: 0;
+    flex-direction: column;
+  }
+  /* Next to the buttons, where it is always in sight. Room for the longest of them, so the picture never moves. */
+  .lf-ticket-says {
+    min-height: 3lh;
+  }
+  @container page (min-width: 340px) {
+    .lf-ticket-says {
+      min-height: 2lh;
+    }
+  }
+
+  @container page (min-aspect-ratio: 1/1) {
+    .lf-ticket-sides {
+      flex-direction: row;
+    }
+    .lf-ticket-picture {
+      flex: 1 1 0;
+      /* Out to the edge of the screen, past the camera, and down to the bottom of it. */
+      margin-left: calc(-1 * var(--safe-left, 0px));
+      margin-bottom: calc(-1 * var(--bleed-bottom, 0px));
+    }
+    .lf-ticket-words {
+      flex: 1 1 0;
+      min-width: 21rem;
+    }
+    .lf-ticket-words .lf-more {
+      flex: 1;
+    }
+    /* Here the words above give way instead, and the buttons stay where they are. */
+    .lf-ticket-says {
+      min-height: 0;
+    }
+  }
+
+  /* Settings: one column, or two where there is room for them. */
+  .lf-settings,
+  .lf-settings > div {
+    display: grid;
+    align-content: start;
+    gap: 0.875rem;
+  }
+  .lf-rows {
+    display: flex;
+    /* Scrolls with the rest of the page, and is never squashed to make it fit. */
+    flex: none;
+    flex-direction: column;
+    overflow: hidden;
+    border-radius: var(--radius-box);
+    background-color: var(--color-base-200);
+  }
+  .lf-rows > li + li {
+    border-top: 1px solid var(--color-base-300);
+  }
+  /* Room for what the store says about a ticket you are looking for. */
+  .lf-settings-says {
+    min-height: 3lh;
+  }
+  @container page (min-width: 600px) {
+    .lf-settings {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  /* The three ways the words can look, each written its own way whichever is in use. */
+  .lf-look-normal,
+  .lf-look-large {
+    font-family: "Jersey 15", ui-monospace, monospace;
+    font-size: 1.5625rem;
+    font-weight: 400;
+  }
+  .lf-look-large {
+    font-size: 1.9375rem;
+  }
+  .lf-look-plain {
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    font-size: 1.1875rem;
+    font-weight: 600;
+  }
+
+  /*
+   * The five handhelds, small. Sand has to be said again here: it is what the page falls back to everywhere else, and
+   * this one may be drawn inside another shell. The rest are in base.css, which comes after this and wins.
+   */
+  .lf-little-handheld {
+    --color-shell: #E8CD96;
+    --color-shell-line: #DDBF84;
+    --color-shell-edge: #B98F55;
+    --color-plate: #33284A;
+    --color-button-a: #E8604E;
+    --color-button-b: #F2B53A;
+    width: 62px;
+    height: 112px;
+    flex-shrink: 0;
+  }
+  .lf-little-sky {
+    fill: #8CC6E2;
+  }
+  .lf-little-grass {
+    fill: #7CC26C;
+  }
+  .lf-shells > li {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    border-bottom: 2px solid var(--color-base-300);
+    padding-block: 0.5625rem;
+  }
+  .lf-shells > li:last-child {
+    border: 0;
+  }
+  @container page (min-aspect-ratio: 1/1) {
+    .lf-shells {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 0.75rem;
+    }
+    .lf-shells > li {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+      border: 0;
+      padding-block: 0;
+    }
+  }
+}
+
+/* Over base.css, which sets how tall every other button is. */
+@layer utilities {
+  /* The main buttons on the two painted pages. */
+  .btn.lf-big {
+    min-height: 3.625rem;
+    font-size: calc(var(--text-lg) * 1.12);
+    line-height: 1.05;
+    padding-inline: 0.75rem;
+  }
+
+  /* The phone’s own letters fill their lines, so a name on two of them needs a little between. */
+  [data-words="plain"] .lf-page h1 {
+    line-height: 1.15;
+  }
+
+  /* A few choices in a line, each at least as wide as its word. What does not fit goes on the next line. */
+  fieldset.lf-share {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .lf-share > .lf-choice {
+    flex: 1 1 0;
+    padding-inline: 0.25rem;
+  }
+
+  /* There is only one weight of the lettering, so a heavier one is a smudge. Larger says it better. */
+  .lf-rows .font-semibold {
+    font-size: var(--text-lg);
+    line-height: var(--text-lg--line-height);
+    font-weight: inherit;
+  }
+}

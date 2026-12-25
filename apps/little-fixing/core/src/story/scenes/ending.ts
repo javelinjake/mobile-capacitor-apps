@@ -1,0 +1,83 @@
+import type { Line, Scene } from '../types'
+import { tell, voice } from '../say'
+import { onTheStairs } from '../stairs'
+import { all, daysAfter, lit, seen } from '../when'
+
+const bex = voice('Bex')
+const len = voice('Len')
+const ida = voice('Ida')
+
+const GEAR = 'lens-gear'
+/** Late enough for the lamps to be lit and the sky to be blue. */
+const DARK_BY = 21 * 60 + 30
+
+/** They come up with you, so they need no spot of their own to stand on. */
+const carries: Scene[] = onTheStairs.map(([who, words], fittedAlready) => ({
+  id: `carry-${fittedAlready + 1}`,
+  rooms: ['lighthouse'],
+  cast: [who],
+  when: (_, save) => save.carrying.some(print => print.part === GEAR) && (save.fitted[GEAR]?.pieces ?? 0) === fittedAlready,
+  says: [voice(who)(words)],
+}))
+
+/** Said while the lens turns, over the whole village at night. The page they are on shows each one happening. */
+export const theLight: Line[] = [
+  tell('The lens turns.'),
+  tell('The light goes over the harbour, the pier, the allotments and your own window.'),
+  tell('Down in the harbour, the red boat puts out into the dark. Further off, other boats answer.'),
+  bex('I was six, last time that was lit.'),
+  bex('I thought they’d just stopped wanting anyone to find us.'),
+  ida('It’s a good gear, that.'),
+]
+
+/** Eight pieces, the light, the last tram and the morning after. */
+export const ending: Scene[] = [
+  ...carries,
+  {
+    // It follows straight on from the last piece going in: Ida has just said to stand back from the glass.
+    id: 'the-light',
+    rooms: ['lens-room'],
+    cast: ['Len', 'Bex', 'Ida'],
+    when: lit,
+    says: [
+      len('Give it a minute. It’s been a while.'),
+      tell('It’s dark before anything happens.'),
+    ],
+    lastsUntil: DARK_BY,
+    opens: { kind: 'ending' },
+  },
+  {
+    // The same night only.
+    id: 'last-tram',
+    rooms: ['tram'],
+    cast: ['Len', 'Bex', 'Ida', 'Pat', 'Wren', 'Olwen', 'Noor', 'Arthur'],
+    when: all(lit, (_, save) => save.fitted[GEAR]?.day === save.day),
+    says: [
+      len('Last tram. Nobody’s paying. Put your purse away, Pat.'),
+      tell('It’s full. Nobody says much. Every so often the light comes round, and there are all the faces.'),
+      len('That’s my last run, that. I’ll do tomorrow’s as well. But that was it.'),
+    ],
+  },
+  {
+    id: 'morning-after',
+    rooms: ['bedroom'],
+    cast: ['Bex'],
+    when: daysAfter(GEAR, 1),
+    says: [
+      tell('7:00am, the same as any other.'),
+      bex('Morning. It came round all night. I counted, then I slept, then I counted.'),
+      bex('Somebody needs a shelf bracket. No hurry, they say. They’re sitting on the step.'),
+    ],
+  },
+  {
+    // The handheld has had one bolt missing since the start.
+    id: 'the-bolt',
+    rooms: ['kitchen'],
+    cast: ['Bex'],
+    when: seen('morning-after'),
+    says: [
+      bex('This was under the table. It’s a bolt. Is it off anything?'),
+      tell('You know exactly where it goes.'),
+    ],
+  },
+]

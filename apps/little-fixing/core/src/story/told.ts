@@ -1,0 +1,218 @@
+import type { GearId, PlaceId, Save } from '../rules/types'
+import type { Line } from './types'
+import { clockWords } from '../clock'
+import { pounds } from '../money'
+import { tell, voice } from './say'
+import { LONGEST_LINE } from './types'
+
+/**
+ * What the game itself says, and what Pat says over the counter. A name is given as it is on the pegboard ("Radio
+ * knob"), except where it says `carry`: that one is already in a sentence ("the knob").
+ */
+
+export { whoCarries } from './stairs'
+
+const pat = voice('Pat')
+
+const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
+const some = (count: number, one: string, many: string) => `${count === 1 ? 'One' : count} ${count === 1 ? one : many}`
+
+/** 95 is "1 hour 35 minutes". */
+export function howLong(minutes: number): string {
+  const whole = Math.max(1, Math.ceil(minutes))
+  const hours = Math.floor(whole / 60)
+  const rest = whole % 60
+  return [
+    ...(hours > 0 ? [`${hours} ${hours === 1 ? 'hour' : 'hours'}`] : []),
+    ...(rest > 0 ? [`${rest} ${rest === 1 ? 'minute' : 'minutes'}`] : []),
+  ].join(' ')
+}
+
+/** "is" or "are", for whatever you are carrying: the knob is, the hooks are. */
+export const isOrAre = (carry: string): 'is' | 'are' => /(?:s|feet)$/.test(carry) ? 'are' : 'is'
+
+// Bed, and the end of the day.
+export const bedSit: Line[] = [tell('You sit down for a minute.')]
+export const tramFirst: Line[] = [tell('Not yet. They’re holding the last tram for you.')]
+export const morning: Line[] = [tell('You sleep like a box of bolts. It’s 7:00am.')]
+export const noddedOff: Line[] = [tell('You nod off where you stand, and wake up in your own bed. It’s 7:00am.')]
+export const noddedOffSitting: Line[] = [tell('You nod off sitting up, on top of the covers. It’s 7:00am.')]
+export const nothingReady: Line[] = [tell('Nothing’s on the printers. It’s a very quiet room without them.')]
+
+export function readyThisMorning(count: number): Line[] {
+  return [tell(count === 1 ? 'One print finished in the night. It’s waiting for you.' : `${count} prints finished in the night. They’re waiting in a row.`)]
+}
+
+// Printing.
+/** The same words whichever plastic it is: the game never says which one is right. */
+export function printStarted(name: string, plastic: string, minutes: number): Line[] {
+  return [tell(`${name}, in ${plastic}. Ready in ${howLong(minutes)}.`)]
+}
+
+export function printerRunning(name: string, minutes: number): Line[] {
+  return [tell(`${name}. ${capital(howLong(minutes))} to go. It smells faintly of toast.`)]
+}
+
+export function printerBeeps({ minute }: Pick<Save, 'minute'>): Line[] {
+  return [tell(`The printer beeps. It’s ${clockWords(minute)}.`)]
+}
+
+export function printFinished(name: string): Line[] {
+  return [tell(`Two beeps. ${name}: done.`)]
+}
+
+export const printerIdle: Line[] = [tell('The printer. It’s got nothing on, and it’s being very good about it.')]
+
+// Hands, shelves and parcels.
+/** Each one as you would say it: "the knob", "the hooks". */
+export function pickedUp(carries: string[]): Line[] {
+  const list = carries.length > 1 ? `${carries.slice(0, -1).join(', ')} and ${carries.at(-1)}` : carries[0] ?? 'nothing'
+  const words = `You pick up ${list}. Still warm.`
+  return [tell(words.length <= LONGEST_LINE ? words : `You pick up ${carries.length} things. They’re all still warm.`)]
+}
+
+export const handsFull: Line[] = [tell('Your hands are full. Take that where it goes first.')]
+export const shelfEmpty: Line[] = [tell('Finished things wait here. At the moment it’s a shelf.')]
+
+/** Boxed by you. Where they go next is only said for the first trip of a day. */
+export function boxedUp(count: number, isFirst: boolean): Line[] {
+  return [tell(`${some(count, 'parcel', 'parcels')}, boxed, taped and labelled.${isFirst ? ' Pat’s counter is next.' : ''}`)]
+}
+
+/** Not by whom: it is Marta to begin with, and the belt after that. */
+export function packedForYou(count: number): Line[] {
+  return [tell(`${some(count, 'parcel', 'parcels')}, packed and labelled.`)]
+}
+
+const TAKES_ONE = [
+  'Just the one? It’ll be there tomorrow. I haven’t shaken it.',
+  'That’s a nice square one. I don’t know what’s in it. I’ve an idea, but I don’t know.',
+  'I only read the label. And the back. There’s nothing on the back.',
+  'It’s very light. I’m not asking. Would you tell me if I asked? I’m not asking.',
+  'I’ll put it on top, where it can see. It’s got a long way to go.',
+]
+const TAKES_MORE = [
+  (count: number) => `${count} parcels. They’ll be there tomorrow. I’ve only shaken the one.`,
+  () => 'I’ll put the square ones at the bottom. It’s like doing a wall.',
+  (count: number) => `${count} parcels. I haven’t looked who they’re for. One of them’s moved house.`,
+  () => 'I’ll need the big sack. I’ve been hoping to need the big sack.',
+  (count: number) => `${count} parcels, and every label straight. Somebody brought you up properly.`,
+]
+/** Pat takes your parcels, the first time in a day. A different line each day, so no two trips running are the same. */
+export function patTakes(count: number, day: number): Line[] {
+  return [pat(count === 1 ? TAKES_ONE[day % TAKES_ONE.length]! : TAKES_MORE[day % TAKES_MORE.length]!(count))]
+}
+
+/** The same, with nobody behind the counter. */
+export function leftOnTheScale(count: number): Line[] {
+  return [tell(count === 1 ? 'You leave it on the scale. Pat will find it.' : 'You leave them on the scale. Pat will find them.')]
+}
+
+/** What the parcels came to in pounds. */
+export function posted(money: number): Line[] {
+  return [tell(`That’s ${pounds(money)}, paid.`)]
+}
+
+// Fitting.
+/** The second time, once the wrong plastic has given way. */
+export function mendedAgain(carry: string): Line[] {
+  return [tell(`Click. ${capital(carry)}, again. Nobody mentions the last time.`)]
+}
+
+const ANOTHERS = [
+  (carry: string) => `You know ${carry} you made me? Could you do another? It’s for a friend. No hurry.`,
+  (carry: string) => `Everybody’s asking where I got ${carry}. Could you print one more?`,
+  (carry: string) => `There’s nothing wrong with ${carry}. I’d just like a spare, now I know you can.`,
+]
+/** The mornings after the ending: somebody wants another of something that is as good as new. */
+export const anotherPlease = (carry: string, day: number): string => ANOTHERS[day % ANOTHERS.length]!(carry)
+
+const GIVEN = ['That’s it exactly. I don’t know how you do it. I do, you’ve told me, but still.', 'Just like the first one. I’ll put it somewhere I won’t forget.', 'Oh, that’s lovely, that is. Here. And take a biscuit.']
+export const anotherGiven = (day: number): string => GIVEN[day % GIVEN.length]!
+
+/** A piece of the lens gear, with this many still to come. The last one has words of its own. */
+export function pieceIn(left: number): Line[] {
+  return [tell(`Click. It’s in. ${left === 1 ? 'One more to go' : `${left} more to go`}, and all those stairs.`)]
+}
+
+export function paid(who: string, money: number): Line[] {
+  return [tell(`${who} pays you ${pounds(money)}.`)]
+}
+
+/** What whoever wrote the note leaves for you. No name: you have not met them. */
+export function leftForYou(money: number): Line[] {
+  return [tell(`There’s ${pounds(money)} where the knob was.`)]
+}
+
+export function onThePegboard(left: number): Line[] {
+  return [tell(left === 0 ? 'It goes on the last hook. The pegboard is full.' : `It goes up on the pegboard. ${some(left, 'hook', 'hooks')} to go.`)]
+}
+
+// Buying things.
+export function spoolBought(plastic: string, prints: number): Line[] {
+  return [tell(`A spool of ${plastic}. That’s ${prints} prints, or ${prints - 1} and a mistake.`)]
+}
+
+/** Pat says it every time. */
+export const spare: Line[] = [pat('Oh, take that. I’ve one going spare.')]
+/** Or writes it down, before going up to the greenhouse. */
+export const spareLeftOut: Line[] = [tell('It’s got a note on it, in Pat’s writing. “Take that. I’ve one going spare.”')]
+
+export function cannotAfford(name: string): Line[] {
+  return [tell(`${name}. Not today. It’ll still be there tomorrow, looking at you.`)]
+}
+
+export const placeBought: Record<Exclude<PlaceId, 'box-room'>, Line[]> = {
+  'garage': [
+    tell('The garage is yours. There’s room for a big printer, and a spider who was here first.'),
+    tell('Your printers live down here now. Bex helped you carry them. Bex says you helped her.'),
+  ],
+  'shop': [
+    tell('The shop is yours. There’s a bell over the door. You try it four times.'),
+    tell('People can walk in now, and ask for things, and you’ll be the one they’re asking.'),
+  ],
+  'works-1': [tell('Bay one is yours. You find the light switch. It takes a while to see the far wall.')],
+  'works-2': [tell('Bay two is yours. There’s enough floor here to lay out something very big.')],
+  'works-3': [tell('Bay three is yours. Nobody could say you need it. It’s lovely, though.')],
+}
+
+export const gearBought: Record<GearId, Line[]> = {
+  'small-printer': [tell('Another small printer. It hums a bit higher than the others. They’ll sort it out.')],
+  'large-printer': [tell('The large printer. It does the big parts, and it eats three prints’ worth at a time.')],
+  'travelling-printer': [tell('The travelling printer. It has a handle, and a slightly worried look.')],
+  'backpack': [tell('A backpack. You’ve got both hands free. You don’t know what to do with them.')],
+  'bike': [tell('A bike, with a crate on the front. The bell goes ting. You do it again.')],
+}
+
+// Things that are not there yet, or not today.
+export const benchEmpty: Line[] = [tell('A workbench, with a socket. It could do with a printer you can carry.')]
+export const benchElsewhere: Line[] = [tell('Your travelling printer is busy at another bench. It does get about.')]
+export const tramStopped: Line[] = [tell('The tram stop. There’s still a timetable up. It’s very hopeful.')]
+export const stallShut: Line[] = [tell('Your stall. It’s for Saturday evenings. The rest of the week, it’s a table.')]
+export function stallPacked(money: number): Line[] {
+  return [tell(money > 0 ? `Bex packed up the stall. ${pounds(money)} in the tin.` : 'Bex packed up the stall. Nobody, tonight.')]
+}
+export const stallEmpty: Line[] = [tell('There’s nothing in the box to sell. Bex has put out a very nice cloth.')]
+
+/** A new thing, explained once, in a line, when it first matters. */
+export const first = {
+  order: [tell('An order. Print it, box it, and take it to Pat. It’ll wait as long as it takes.')],
+  bed: [tell('Sit on your bed and the time goes by quicker. You’ll get up when something’s ready.')],
+  crack: [tell('The wrong plastic gives way sooner or later. Nobody minds. Print it again.')],
+  bench: [tell('Plug the travelling printer in here. It’s slower than the ones at home, and only does small things.')],
+  tram: [tell('The tram goes to every stop with a sign. Pick one and sit down. People talk on it.')],
+  ticket: [tell('One ticket, for good. It’s for the harbour and everywhere past it. The high street stays free.')],
+  stall: [tell('It’s Saturday. Put some prints in the box, and find Bex on the pier this evening.')],
+  haggle: [tell('Stick to the ticket, knock a bit off, or tell them whose it was. There’s no wrong answer.')],
+} satisfies Record<string, Line[]>
+
+/** The repairs that change the business. Said the morning after, so that nobody talks over the story. */
+export const changes: Record<string, Line[]> = {
+  'printer-feet': [tell('With its soft feet on, the printer can start something new as late as you like.')],
+  'reel-handle': [tell('Dov has nylon to sell now, and a large printer with a sheet over it.')],
+  'lantern-clips': [tell('There’s a market on the quay on Friday nights. More people see your things, and order them.')],
+  'stall-pegs': [tell('The stall’s up. It’s you and Bex, on the pier, every Saturday evening.')],
+  'ticket-machine-gear': [tell('One train a day, with people on it. More of them want things than you’d think.')],
+  'pattern-drawer-pulls': [tell('With the old patterns to work from, the things you sell print quicker.')],
+  'belt-roller': [tell('The belt packs the orders by itself now. You can go and watch. People do.')],
+}

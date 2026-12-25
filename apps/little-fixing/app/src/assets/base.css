@@ -5,6 +5,12 @@
 @import "@ld/mobile-ui/safe-area.css";
 /* Bundled, never loaded from a CDN. Latin only: the game's text is English. SIL Open Font License. */
 @import "@fontsource/jersey-15/latin-400.css";
+@import "./pages/measuring.css";
+@import "./pages/making.css";
+@import "./pages/notebook.css";
+@import "./pages/board.css";
+@import "./pages/phone.css";
+@import "./pages/ending.css";
 
 @source "../../../../../packages/ui/src";
 @source "../../../../../packages/mobile-ui/src";
@@ -78,6 +84,11 @@
   --color-shell: #E8CD96;
   --color-shell-line: #DDBF84;
   --color-shell-edge: #B98F55;
+  /* Words on it, the dark parts of it, and A and B. */
+  --color-shell-ink: #2A1F3D;
+  --color-plate: #33284A;
+  --color-button-a: #E8604E;
+  --color-button-b: #F2B53A;
   --color-speech: #1FA39A;
   --color-speaker: #A8322B;
   --color-clue: #8A3A2C;
@@ -118,14 +129,94 @@
 }
 
 @layer components {
+  /* The other four plastics it can be printed in. Plum passes 5:1 on all of them, and cream on Night. */
+  [data-shell="sea"] {
+    --color-shell: #6C9FD2;
+    --color-shell-line: #5E90C4;
+    --color-shell-edge: #3F6C9E;
+    --color-plate: #22335C;
+    --color-button-a: #F2B53A;
+    --color-button-b: #FFF3DC;
+  }
+  [data-shell="coral"] {
+    --color-shell: #E98A72;
+    --color-shell-line: #DE7B63;
+    --color-shell-edge: #B4553F;
+    --color-plate: #4A2333;
+    --color-button-a: #FFF3DC;
+  }
+  [data-shell="leaf"] {
+    --color-shell: #4FAE9C;
+    --color-shell-line: #43A08E;
+    --color-shell-edge: #2C7567;
+    --color-plate: #1C3B45;
+    --color-button-a: #F2B53A;
+    --color-button-b: #E8604E;
+  }
+  [data-shell="night"] {
+    --color-shell: #5C5280;
+    --color-shell-line: #524873;
+    --color-shell-edge: #372F54;
+    --color-shell-ink: #FFF3DC;
+    --color-plate: #1E1730;
+    --color-button-b: #48BDAA;
+  }
+
+  /* Words a fifth larger, or in the phone’s own letters, which are wider and need no more height. */
+  [data-words="large"] {
+    --text-xs: 1.5625rem;
+    --text-xs--line-height: 1.5rem;
+    --text-sm: 1.5625rem;
+    --text-sm--line-height: 1.625rem;
+    --text-base: 1.75rem;
+    --text-base--line-height: 1.8125rem;
+    --text-lg: 1.8125rem;
+    --text-lg--line-height: 1.875rem;
+    --text-xl: 1.8125rem;
+    --text-xl--line-height: 1.8125rem;
+    --text-2xl: 1.8125rem;
+    --text-2xl--line-height: 1.875rem;
+    --text-3xl: 2.25rem;
+    --text-3xl--line-height: 2.25rem;
+    font-size: var(--text-base);
+    line-height: var(--text-base--line-height);
+  }
+  [data-words="plain"] {
+    --font-sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --font-display: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    --text-xs: 0.9375rem;
+    --text-sm: 1rem;
+    --text-base: 1.0625rem;
+    --text-lg: 1.0625rem;
+    --text-xl: 1.0625rem;
+    --text-2xl: 1.125rem;
+    --text-3xl: 1.5rem;
+    font-family: var(--font-sans);
+    font-size: var(--text-base);
+    font-weight: 500;
+  }
+
   /* Layer lines, as a printer leaves them. */
   .lf-shell {
     background-color: var(--color-shell);
     background-image: repeating-linear-gradient(to bottom, var(--color-shell-line) 0 3px, var(--color-shell) 3px 6px);
   }
 
+  /*
+   * Everything there is. The village sticks out by a pixel or two, because its own pixels are whole ones, and what is only
+   * hidden can still be scrolled to: the whole screen moved over when a page took the focus.
+   */
+  .lf-all {
+    overflow: hidden;
+  }
+  @supports (overflow: clip) {
+    .lf-all {
+      overflow: clip;
+    }
+  }
+
   .lf-frame {
-    background-color: var(--color-neutral);
+    background-color: var(--color-plate);
     border-radius: 18px 18px 34px 34px;
     box-shadow: 0 0 0 4px var(--color-shell-edge);
   }
@@ -138,19 +229,19 @@
   }
 
   .lf-solid-key {
-    background-color: var(--color-neutral);
+    background-color: var(--color-plate);
     color: var(--color-neutral-content);
     box-shadow: inset 0 -3px 0 rgb(0 0 0 / 0.22);
   }
   .lf-solid-pad {
-    background-color: var(--color-neutral);
+    background-color: var(--color-plate);
     box-shadow: 0 0 0 4px var(--color-shell-edge);
   }
   .lf-round {
     box-shadow: 0 0 0 4px var(--color-shell-edge);
   }
   .lf-knob {
-    background: repeating-radial-gradient(circle, var(--color-secondary) 0 5px, var(--color-accent) 5px 7px);
+    background: repeating-radial-gradient(circle, var(--color-button-a) 0 5px, var(--color-button-b) 5px 7px);
   }
 
   .lf-glass {
@@ -194,7 +285,7 @@
     align-items: center;
     justify-content: center;
     border-radius: 9999px;
-    background-color: var(--color-secondary);
+    background-color: var(--color-button-a);
     color: var(--color-secondary-content);
     line-height: 1;
   }
@@ -210,6 +301,14 @@
     gap: 0.75rem;
     padding: 0.875rem 0.875rem 1.5rem;
     mask-image: linear-gradient(to bottom, black calc(100% - 1.25rem), transparent);
+  }
+  /* The buttons at the foot of a page, which stay put. */
+  .lf-foot {
+    padding: 0.25rem 0.875rem 0.875rem;
+  }
+  /* Inside, because anything outside it is cut off. */
+  .lf-more:focus-visible {
+    outline-offset: -3px;
   }
 
   /* One of a few, with a hidden radio button inside. */
@@ -263,14 +362,14 @@
       row-gap: 0.25rem;
     }
     .lf-foot {
-      padding-bottom: 0.5rem;
+      padding-block: 0 0.5rem;
     }
   }
 
   /* The speaker: holes the shape of a nut. */
   .lf-nut {
     clip-path: polygon(25% 0, 75% 0, 100% 50%, 75% 100%, 25% 100%, 0 50%);
-    background-color: var(--color-neutral);
+    background-color: var(--color-plate);
   }
 }
 

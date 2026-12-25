@@ -1,27 +1,27 @@
-import { gateIsOpen, village } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
-import { useSyncExternalStore } from 'react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { ControlsPanel } from '@/features/panels/ControlsPanel'
-import { EndPanel } from '@/features/panels/EndPanel'
-import { PlasticPanel } from '@/features/panels/PlasticPanel'
-import { SpeechBox } from '@/features/panels/SpeechBox'
-import { DEFAULTS, getPrefs, updatePrefs, usePrefs } from '@/lib/prefs'
-import { atTheGateWithTheHandle, HIGH_STREET, newGame } from './play'
+import { SpeechBox } from '@/components/SpeechBox'
+import { DEFAULTS, getPrefs, updatePrefs } from '@/lib/prefs'
+import { openPage } from './page'
+
+/** Whether the game is an app on a phone, or a page in a browser. */
+const phone = vi.hoisted(() => ({ isApp: false }))
+vi.mock('@ld/native', async original => ({ ...await original<typeof import('@ld/native')>(), isNativePlatform: () => phone.isApp }))
 
 afterEach(() => {
   cleanup()
+  phone.isApp = false
   updatePrefs(DEFAULTS)
+  vi.unstubAllGlobals()
+  vi.restoreAllMocks()
 })
 
-function Controls({ shape, canLock = false }: { shape: 'upright' | 'sideways', canLock?: boolean }) {
-  return <ControlsPanel prefs={usePrefs()} shape={shape} canLock={canLock} style={{}} onClose={() => {}} />
-}
+const openControls = (shape: 'upright' | 'sideways') => openPage({ kind: 'controls' }, { shape })
 
 describe('the Controls page', () => {
   it('changes only the way up you are holding', () => {
     // 1. Set up: the page, with the phone sideways
-    render(<Controls shape="sideways" />)
+    openControls('sideways')
 
     // 2. Do one thing: choose the joystick
     fireEvent.click(screen.getByRole('radio', { name: 'Joystick' }))
@@ -33,11 +33,12 @@ describe('the Controls page', () => {
 
   it('offers how solid the buttons are only when they are see-through', () => {
     // 1. Set up: the page both ways up
-    const { rerender } = render(<Controls shape="upright" />)
+    openControls('upright')
     const upright = screen.queryByRole('slider')
+    cleanup()
 
     // 2. Do one thing: turn it, and move the slider
-    rerender(<Controls shape="sideways" />)
+    openControls('sideways')
     fireEvent.change(screen.getByRole('slider'), { target: { value: '45' } })
 
     // 3. Check: no slider upright, and 45% sideways
@@ -47,11 +48,14 @@ describe('the Controls page', () => {
 
   it('offers which way up only where the phone will listen', () => {
     // 1. Set up: the page in a browser, which does not let a page choose
-    const { rerender } = render(<Controls shape="upright" />)
+    openControls('upright')
     const inBrowser = screen.queryByText('Which way up')
+    cleanup()
 
     // 2. Do one thing: open it in the app on a phone, and choose sideways
-    rerender(<Controls shape="upright" canLock />)
+    phone.isApp = true
+    vi.stubGlobal('screen', { width: 390, height: 844 })
+    openControls('upright')
     fireEvent.click(within(screen.getByRole('group', { name: 'Which way up' })).getAllByRole('radio')[2]!)
 
     // 3. Check: not offered, then offered and kept
@@ -61,7 +65,7 @@ describe('the Controls page', () => {
 
   it('swaps A and B to the other hand, and back', () => {
     // 1. Set up: A and B on the right
-    render(<Controls shape="upright" />)
+    openControls('upright')
 
     // 2. Do one thing: swap
     fireEvent.click(screen.getByRole('button', { name: 'A and B on the right. Swap' }))
@@ -72,30 +76,11 @@ describe('the Controls page', () => {
   })
 })
 
-describe('choosing a plastic', () => {
-  it('prints nothing until you have chosen, and never one you have none of', () => {
-    // 1. Set up: the page on the first morning
-    const onChoose = vi.fn()
-    render(<PlasticPanel village={village} save={newGame().shown().save} style={{}} onChoose={onChoose} onClose={() => {}} />)
-    const print = screen.getByRole<HTMLButtonElement>('button', { name: 'Print it' })
-    const before = print.disabled
-
-    // 2. Do one thing: choose PETG and print
-    fireEvent.click(screen.getByRole('radio', { name: /PETG/ }))
-    fireEvent.click(print)
-
-    // 3. Check: the button waited, PETG was printed, and Nylon cannot be picked
-    expect(before).toBe(true)
-    expect(onChoose.mock.calls).toEqual([['PETG']])
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: /Nylon/ }).disabled).toBe(true)
-  })
-})
-
 describe('someone talking', () => {
   it('goes on when you touch the words', () => {
     // 1. Set up: a line on screen
     const onNext = vi.fn()
-    render(<SpeechBox line={{ who: 'Bex', words: 'Morning!' }} style={{}} onNext={onNext} />)
+    render(<SpeechBox line={{ who: 'Bex', words: 'Morning!' }} style={{}} onNext={onNext} onHeight={() => {}} />)
 
     // 2. Do one thing: touch it
     fireEvent.pointerDown(screen.getByText(/Morning!/))
@@ -103,29 +88,18 @@ describe('someone talking', () => {
     // 3. Check: on to the next line, once
     expect(onNext).toHaveBeenCalledTimes(1)
   })
-})
 
-describe('the card at the end of the lane', () => {
-  it('asks before it throws your morning away', () => {
-    // 1. Set up: a real game, out on the high street
-    const { session, pass, listen, goTo } = atTheGateWithTheHandle()
-    session.pressA()
-    pass(1)
-    listen()
-    goTo(HIGH_STREET)
-    function Card() {
-      const shown = useSyncExternalStore(session.subscribe, session.getShown)
-      return shown.isOut ? <EndPanel style={{}} isAsking={shown.isAskingAgain} onStay={session.stayHere} onAsk={session.askAgain} onCancel={session.goBack} onAgain={session.startAgain} /> : null
-    }
-    render(<Card />)
+  it('says how tall the words are, so that the picture can keep clear of them', () => {
+    // 1. Set up: a long line that takes 168 points
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(168)
+    const heights: number[] = []
+    const box = (line: { who: 'Dev', words: string } | null) => <SpeechBox line={line} style={{}} onNext={() => {}} onHeight={height => void heights.push(height)} />
+    const { rerender } = render(box({ who: 'Dev', words: 'It got as far as the front door.' }))
 
-    // 2. Do one thing: start again, and say yes
-    fireEvent.click(screen.getByRole('button', { name: 'Start again' }))
-    const { save: whileAsking } = session.getShown()
-    fireEvent.click(within(screen.getByRole('dialog', { name: 'Start again?' })).getByRole('button', { name: 'Start again' }))
+    // 2. Do one thing: Dev stops talking
+    rerender(box(null))
 
-    // 3. Check: the gate was still open while it asked, and only the yes shut it
-    expect([gateIsOpen(whileAsking), gateIsOpen(session.getShown().save)]).toEqual([true, false])
-    expect(screen.queryByRole('dialog')).toBeNull()
+    // 3. Check: as tall as it was, and then nothing at all
+    expect(heights).toEqual([168, 0])
   })
 })

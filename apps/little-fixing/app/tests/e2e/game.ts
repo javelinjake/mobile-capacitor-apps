@@ -19,10 +19,18 @@ export function player(page: Page) {
     main,
     speech,
 
-    /** Holds an arrow down until you are on this tile. Pick one something stops you at, or you may walk past it. */
-    async holdUntil(direction: Direction, tile: string) {
+    /** From the title page into your room, on the first morning, with Bex heard out. */
+    async start() {
+      await page.goto('/')
+      await page.getByRole('button', { name: 'Start' }).click()
+      await phone.listen()
+    },
+
+    /** Holds an arrow down, through any doors, until you are here. Pick a tile something stops you at, or you may walk past it. */
+    async holdUntil(direction: Direction, room: string, tile: string) {
       await arrow(direction).hover()
       await page.mouse.down()
+      await expect(main).toHaveAttribute('data-room', room, { timeout: 15_000 })
       await expect(main).toHaveAttribute('data-at', tile)
       await page.mouse.up()
     },
@@ -54,13 +62,35 @@ export function player(page: Page) {
       }
     },
 
-    /** Out to the gate and back, to stand at the printer with everything it needs. */
-    async goToThePrinter() {
-      await phone.holdUntil('down', '13,10')
-      await pressA('Look at the gate')
+    /** Slides the callipers shut on each size, and writes it down. */
+    async measure() {
+      const callipers = page.getByRole('slider', { name: 'Callipers' })
+      const write = page.getByRole('button', { name: 'Write it down' })
+      const list = page.getByRole('list', { name: 'Sizes' }).getByRole('listitem')
+      // Counting does not wait for the page to open, and none of nothing is measured very quickly.
+      await expect(list.first()).toBeVisible()
+      for (let sizes = await list.count(); sizes > 0; sizes--) {
+        await expect(write).toHaveAttribute('aria-disabled', 'true')
+        // Round something they close, and in a hole they open: one end or the other.
+        await expect(async () => {
+          for (const end of ['Home', 'End']) {
+            await callipers.press(end)
+            if (await write.getAttribute('aria-disabled') === 'false')
+              return
+          }
+          await expect(write).toHaveAttribute('aria-disabled', 'false', { timeout: 300 })
+        }).toPass()
+        await write.click()
+      }
       await phone.listen()
-      await phone.holdUntil('up', '5,0')
-      await phone.step('down', '5,1')
+    },
+
+    /** Down the stairs and out to the gate to measure it, and back to stand at the printer. */
+    async measureTheGate() {
+      await phone.holdUntil('down', 'garden', '13,10')
+      await pressA('Measure the gate')
+      await phone.measure()
+      await phone.holdUntil('up', 'bedroom', '5,1')
       await phone.step('right', '6,1')
       await phone.step('right', '7,1')
       await phone.face('up', 'Use the printer')
