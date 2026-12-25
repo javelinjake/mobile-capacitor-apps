@@ -17,6 +17,12 @@ How the documents here work: [product documents](../README.md).
 | [Little Fixing playtest, 25 December 2026](playtests/2026-12-25.md) | 2026-12-25 | First play of the whole village: loved, but too much of a straight line. The footprints now come only when you ask, and you can find jobs yourself. |
 | [Little Fixing playtest, 24 December 2026](playtests/2026-12-24.md) | 2026-12-24 | First play of the gate handle on an Android phone: a bedroom upstairs, one buzz instead of two, and the go-ahead for the whole village. |
 
+## Research
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [Little Fixing: product review and direction, 25 December 2026](research/2026-12-25-direction-review.md) | 2026-12-25 | Pokémon or Stardew? Stardew's shape, with each new place teaching a new printing skill. The village is lovely, but almost all 60 repairs play the same way. |
+
 ## Archive
 
 | Change | Status | Date | Summary |
