@@ -1,10 +1,11 @@
 import type { Printer, Save } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
-import { village } from '@ld/little-fixing-core'
+import { findQuest, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { standInCanvas } from '../canvas'
 import { openPage } from '../page'
+import { readyFor } from '../side-quests'
 
 beforeEach(() => {
   standInCanvas()
@@ -148,6 +149,36 @@ describe('the people in the notebook', () => {
     // 3. Check: a note first, and her name only now
     expect(before).toBe('A note: telescope focus knob')
     screen.getByRole('heading', { name: 'Ida: telescope focus knob' })
+  })
+
+  it('have the side quests in a list of their own under the jobs, with what to do next in a line', () => {
+    // 1. Set up: a radio to mend, and two side quests on the go: one to look at, and one to print something for
+    const quests = { 'wobbly-table': { step: 1, day: 2 }, 'missing-knight': { step: 3, day: 1, answer: 'cat' } }
+    openPage(NOTEBOOK, { save: { day: 6, asked: ['radio-knob', 'chess-knight'], measured: ['chess-knight'], open: village.areas.map(({ id }) => id), quests } })
+
+    // 2. Do one thing: read the page
+    const own = within(screen.getByRole('region', { name: 'Side quests' }))
+    const jobs = within(screen.getByRole('list', { name: 'People' }))
+
+    // 3. Check: the oldest first, each with its next step, and the knight is not up there with the repairs as well
+    expect(own.getAllByRole('heading', { level: 3 }).map(({ textContent }) => textContent)).toEqual(['Dev: The missing knight', 'Sunita: The wobbly table'])
+    own.getByText('Print the knight')
+    own.getByText('Lean on the corner table, in The Chipped Mug')
+    expect(jobs.getAllByRole('heading').map(({ textContent }) => textContent)).toEqual(['Len: radio knob'])
+  })
+
+  it('lead you to a side quest when you press Show me, for as long as there is something to do in it', () => {
+    // 1. Set up: Sunita’s table, half done, and nothing leading anywhere else
+    const { shown, session } = openPage(NOTEBOOK, { save: readyFor(findQuest(village, 'wobbly-table')!, 1), here: { room: 'street', at: { x: 20, y: 13 }, facing: 'down' } })
+    const before = session.footprints.length
+
+    // 2. Do one thing: ask to be shown it
+    fireEvent.click(screen.getByRole('button', { name: 'Show me: Sunita: The wobbly table' }))
+
+    // 3. Check: the line at the bottom is about the table, and there are footprints to it
+    expect(before).toBe(0)
+    expect(shown().goal).toBe('Lean on the corner table, in The Chipped Mug')
+    expect(session.footprints.length).toBeGreaterThan(0)
   })
 
   it('end with who else wants you, or that nobody does', () => {

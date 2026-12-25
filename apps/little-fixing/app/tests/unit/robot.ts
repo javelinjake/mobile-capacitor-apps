@@ -1,7 +1,7 @@
 import type { GearId, PlaceId, PlasticId, RoomId, Save, Tile, Who } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
 import type { Session } from '@/game/session'
-import { canFind, doorTowards, find, gearBought, guide, isForJob, measured, orderStage, ownPrinters, placeBought, printCopy, printJob, ROOM_OF, rooms, salePlastic, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { canFind, doorTowards, find, findQuest, gearBought, guide, isForJob, measured, orderStage, ownPrinters, placeBought, printCopy, printJob, questAnswered, questLeft, questTaken, ROOM_OF, rooms, salePlastic, spareTaken, spoolBought, stepOf, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
 
 const FRAME = 1 / 20
 /** The last thing the story does, the morning after the light comes back. */
@@ -20,9 +20,15 @@ const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: str
 /**
  * Plays the whole game through the same few things a person has: tapping, A, and what is on a page. It knows no more
  * than `guide` would tell it, and buys what the pages say is missing. One that `looksIntoThings` goes up to anything broken
- * it can get to first, without waiting for anybody to ask.
+ * it can get to first, without waiting for anybody to ask. It says "Not now" to every side quest, unless it is given an
+ * `answer`: then it does all of them, and always gives the first of the two answers, or the second.
  */
-export function createRobot(session: Session, { looksIntoThings = false } = {}) {
+export interface RobotOptions {
+  looksIntoThings?: boolean
+  answer?: 0 | 1
+}
+
+export function createRobot(session: Session, { looksIntoThings = false, answer }: RobotOptions = {}) {
   const shown = () => session.getShown()
   const save = (): Save => shown().save
   /** What a page said was missing. */
@@ -66,9 +72,20 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
       case 'place': return session.act(before => placeBought(village, before, page.place))
       case 'counter': return shop()
       case 'bedtime': return session.goToBed()
+      case 'quest': return sideQuest(page.quest)
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
       default: return session.closePage()
     }
+  }
+
+  /** Somebody would like a hand, or would like to know what you think. */
+  function sideQuest(id: string) {
+    const quest = findQuest(village, id)!
+    if (answer === undefined)
+      return session.act(before => questLeft(village, before, id))
+    if (stepOf(save(), quest)?.kind === 'choose')
+      return session.act(before => questAnswered(village, before, id, quest.answers![answer]))
+    session.act(before => questTaken(village, before, id))
   }
 
   /** To the next stop, and off again when it gets there. */
@@ -172,7 +189,7 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
         continue
       }
       tap(them.at)
-      if (shown().line)
+      if (shown().line || shown().page)
         return
     }
     throw new Error(`Cannot get to ${who} in ${shown().room} from ${shown().at.x},${shown().at.y}: ${around()}`)
@@ -277,7 +294,7 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
 }
 
 /** Plays until the morning after the light comes back, and says how it went. If the robot gets stuck, so does this, with the last few things it did. */
-export function playToTheEnd(session: Session, options: { looksIntoThings?: boolean } = {}) {
+export function playToTheEnd(session: Session, options: RobotOptions = {}) {
   const robot = createRobot(session, options)
   const { save, diary, visited, wanting } = robot
   const mended = () => village.parts.filter(({ id, pieces = 1 }) => (save().fitted[id]?.pieces ?? 0) >= pieces).length

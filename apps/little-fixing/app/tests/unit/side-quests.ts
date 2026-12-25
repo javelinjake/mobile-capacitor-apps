@@ -1,5 +1,6 @@
 import type { Quest, Save } from '@ld/little-fixing-core'
-import { everyPart, village } from '@ld/little-fixing-core'
+import { everyPart, scenes, village } from '@ld/little-fixing-core'
+import { mendedBut } from './play'
 
 /** Said in more than one test about the side quests. */
 
@@ -16,5 +17,26 @@ export function onlyQuest(save: Save, quest: Quest, step: number, which?: 0 | 1)
     ...save,
     fitted: Object.fromEntries(everyPart(village).filter(({ id }) => !others.includes(id)).map(({ id, plastic, pieces = 1 }) => [id, { day: 1, plastic, pieces }])),
     quests: step === 0 ? {} : { [quest.id]: { step, day: 1, ...(which === undefined ? {} : { answer: quest.answers![which] }) } },
+  }
+}
+
+/**
+ * The morning a side quest can first be asked about, long after everything else has been done, so it is the only thing on
+ * anybody's mind. With a `step` you have said yes, and got that far.
+ */
+export function readyFor({ id, from }: Quest, step = 0, answer?: string): Partial<Save> {
+  const { [id]: _this, ...others } = questsAnswered(0)
+  return {
+    day: from,
+    minute: 9 * 60,
+    cash: 2000,
+    hasTicket: true,
+    place: 'works-3',
+    gear: ['bike', 'backpack'],
+    spools: Object.fromEntries(village.plastics.map(plastic => [plastic.id, 60])) as Save['spools'],
+    open: village.areas.map(area => area.id),
+    fitted: mendedBut(),
+    seen: scenes.map(scene => scene.id),
+    quests: step === 0 ? others : { ...others, [id]: { step, day: from, ...(answer ? { answer } : {}) } },
   }
 }

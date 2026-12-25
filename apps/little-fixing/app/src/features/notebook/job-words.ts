@@ -42,7 +42,7 @@ function questRow(village: Village, save: Save, quest: Quest): Job {
   return {
     id: quest.id,
     who: quest.who,
-    title: name,
+    title: `${quest.who}: ${name}`,
     // What it is up against is what tells you which plastic.
     clue: step.kind === 'make' ? clueFor(village, save, step.part) : about,
     next: words,
