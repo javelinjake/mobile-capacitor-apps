@@ -205,6 +205,23 @@ describe('a brass hook', () => {
     expect(shown().save.fitted[CATCH]).toBeDefined()
   })
 
+  it('says to put it right, and not for a brass hook, when the hook is brass and what is in it is not right', () => {
+    // 1. Set up: somebody’s second catch, which squeaks, on the hook the first one turned brass
+    const { shown } = openPegboard(catchThat({ isNeat: true, mistake: 'too-tight' }))
+    const forBrass = again()
+
+    // 2. Do one thing: ask to make it again, and look at the board again after
+    press('Make it again, to put it right')
+    const { save } = shown()
+    cleanup()
+    openPegboard(save)
+
+    // 3. Check: no promise of a hook it has already, before or after, and it is back in the notebook
+    expect(forBrass).toBeNull()
+    screen.getByText(/making it again, to put it right\. What’s in still works/)
+    expect(save.asked).toEqual([CATCH])
+  })
+
   it('has what is wrong beside it, when something is', () => {
     // 1. Set up: a catch with too much room round it
     const save = catchThat({ mistake: 'too-loose' })

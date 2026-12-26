@@ -45,12 +45,12 @@ function howFar(save: Save, { id, pieces = 1 }: Part): string {
 const inASentence = (name: string) => name.startsWith('The ') ? `the ${name.slice(4)}` : `the ${name.toLowerCase()}`
 
 function since(save: Save, { id, who, opens }: Part): string {
-  const { carry, mended } = partWords[id]!
-  const isMany = told.isOrAre(carry) === 'are'
+  const { mended } = partWords[id]!
+  const isMany = isPlural(id)
   if (hasCracked(village, save, id))
     return `${isMany ? 'They’ve' : 'It’s'} cracked since, and ${who} could do with another.`
   if (isDoingAgain(village, save, id))
-    return `You’re making ${isMany ? 'them' : 'it'} again, for a brass hook. What’s in still works.`
+    return `You’re making ${isMany ? 'them' : 'it'} again, ${whatFor(save, id)}. What’s in still works.`
   const wrong = lookOf(village, save, id)
   if (wrong)
     return wrong
@@ -59,6 +59,19 @@ function since(save: Save, { id, who, opens }: Part): string {
   if (opens)
     return `${isMany ? 'They' : 'It'} let you into ${inASentence(areaName(village, opens))}.`
   return told.changes[id]?.[0]?.words ?? mended
+}
+
+/** "The pegs" are, and "the catch" is. */
+const isPlural = (id: string) => told.isOrAre(partWords[id]!.carry) === 'are'
+
+/** A hook that is brass already stays brass, whatever is showing on the one that is in now. */
+function whatFor(save: Save, id: string): string {
+  return isNeatJob(village, save, id) ? `to put ${isPlural(id) ? 'them' : 'it'} right` : 'for a brass hook'
+}
+
+/** On the button that puts it back in the notebook. */
+export function againWords(save: Save, id: string): string {
+  return `Make ${isPlural(id) ? 'them' : 'it'} again, ${whatFor(save, id)}`
 }
 
 /** The hook to look at first: the last thing you made, or nothing at all on the first morning. */
