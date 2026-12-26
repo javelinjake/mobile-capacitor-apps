@@ -55,6 +55,29 @@ describe('useFocusTrap through useDialogFocus', () => {
     expect(document.activeElement).toBe(last)
   })
 
+  it('wraps past controls that Tab cannot land on: one that is out of sight, and one taken out of the order', () => {
+    function Sheet() {
+      const ref = useRef<HTMLDivElement>(null)
+      useDialogFocus(true, ref, () => {})
+      return (
+        <div ref={ref} role="dialog" aria-modal="true" aria-label="Sheet" tabIndex={-1}>
+          <span style={{ visibility: 'hidden' }}><button type="button">Not yet</button></span>
+          <button type="button">First</button>
+          <button type="button">Last</button>
+          <button type="button" tabIndex={-1}>Only by pointer</button>
+          <button type="button" style={{ visibility: 'hidden' }}>Not now</button>
+        </div>
+      )
+    }
+    render(<Sheet />)
+    screen.getByText('Last').focus()
+
+    tab()
+    expect(document.activeElement).toBe(screen.getByText('First'))
+    tab(true)
+    expect(document.activeElement).toBe(screen.getByText('Last'))
+  })
+
   it('brings focus back when it lands outside the dialog', () => {
     render(<Page />)
     fireEvent.click(screen.getByRole('button', { name: 'Open' }))
