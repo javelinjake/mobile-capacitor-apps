@@ -1,3 +1,4 @@
+import type { Brush } from '../../paint'
 import { icon } from '../../icons'
 import { wordsWide, writeMiddle } from '../../kit/letters'
 import { hangs, line, oval, roundThing } from '../../kit/shapes'
