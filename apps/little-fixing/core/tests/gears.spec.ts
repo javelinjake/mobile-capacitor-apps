@@ -117,13 +117,13 @@ describe('a board that nothing has happened to', () => {
     // 1. Set up: a small gear on its peg, turned, which leaves a peg of its own for a big one and no other small one
     const small = cog(2, 5, 1)
     const start = playing(gearsSkill.move, onThePegs(roller), [...puts([small]), { do: 'turn' }])
-    const [offTheBoard, sameAgain, notInTheTray] = [cog(3, 4, 1), small, cog(7, 5, 1)]
+    const [offTheBoard, sameAgain, notInTheTray] = [cog(10, 1, 2), small, cog(7, 5, 1)]
 
     // 2. Do one thing: try each of the things that come to nothing
     const after = [...puts([offTheBoard, sameAgain, notInTheTray]), { do: 'take', peg: notInTheTray } as const, { do: 'turn' } as const].map(move => gearsSkill.move(start, move))
 
-    // 3. Check: the third would have had room, and all the same not one of the five is a new board
-    expect(inTheWay(start, notInTheTray)).toBeNull()
+    // 3. Check: there is room for the first and the third, and all the same not one of the five is a new board
+    expect([offTheBoard, notInTheTray].map(gear => inTheWay(start, gear))).toEqual([null, null])
     expect(after.every(state => state === start)).toBe(true)
   })
 })

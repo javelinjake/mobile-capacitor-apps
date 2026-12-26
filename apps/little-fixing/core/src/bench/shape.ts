@@ -78,7 +78,7 @@ export function countWrong(state: Pick<ShapeState, 'drawing' | 'rows'>): number 
 
 /**
  * What to light: every square to change the first time, and once you have a feel for it the whole of any row with something
- * wrong in it.
+ * wrong in it, less whatever is still there from before, which was never yours to change.
  */
 export function litSquares(state: Pick<ShapeState, 'drawing' | 'rows'>, knack: Knack): Square[] {
   if (knack === 'learning')
@@ -86,7 +86,7 @@ export function litSquares(state: Pick<ShapeState, 'drawing' | 'rows'>, knack: K
   const right = rightRows(state)
   return state.rows.flatMap((row, down) => row === right[down]
     ? []
-    : [...row].flatMap((square, across) => knack === 'new' && square === right[down]![across] ? [] : [{ across, down }]))
+    : [...row].flatMap((square, across) => (knack === 'new' && square === right[down]![across]) || !isYours(state, { across, down }) ? [] : [{ across, down }]))
 }
 
 export function howItFits(wrong: number): BenchResult {

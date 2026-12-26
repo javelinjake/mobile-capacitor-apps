@@ -2,7 +2,7 @@ import type { ShapeState } from '@ld/little-fixing-core'
 import type { SkillPageProps } from '../skill-page'
 import type { Stroke } from './plan'
 import type { Saying } from './words'
-import { isYours, litSquares, shapeSkill } from '@ld/little-fixing-core'
+import { litSquares, shapeSkill } from '@ld/little-fixing-core'
 import { useEffect, useMemo, useState } from 'react'
 import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
@@ -29,7 +29,7 @@ export function ShapePage({ bench }: SkillPageProps) {
   /** What you had when you pressed "Start again", until you draw something else. It is right beside "Hold it up". */
   const [rubbedOut, setRubbedOut] = useState<ShapeState | null>(null)
   const { held, holdUp } = useHoldUp(isCalm)
-  const lit = useMemo(() => litSquares(state, knack).filter(square => isYours(state, square)), [state, knack])
+  const lit = useMemo(() => litSquares(state, knack), [state, knack])
   useEffect(() => putAside(play, state, isEmpty), [play, state, isEmpty])
 
   function goOn(next: Stroke | null) {

@@ -150,10 +150,11 @@ describe('drawing one that has gone', () => {
     // 2. Do one thing: look at what is lit, from never having met this to knowing it well
     const [asNew, learning, hint] = (['new', 'learning', 'hint'] as const).map(knack => litSquares(almost, knack))
 
-    // 3. Check: that square, nothing, and then all ten in its row, so you still have to find it
+    // 3. Check: that square, nothing, and then all of its row that is yours to draw, so you still have to find it
     expect(asNew).toEqual([first])
     expect(learning).toEqual([])
-    expect(hint).toEqual(SQUARES.filter(({ down }) => down === first!.down))
+    expect(hint).toEqual(SQUARES.filter(square => square.down === first!.down && isYours(almost, square)))
+    expect(hint).toHaveLength(5)
   })
 
   it('can be made neat for every repair that uses it, by filling in what is lit', () => {
