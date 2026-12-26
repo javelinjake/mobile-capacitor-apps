@@ -5,7 +5,7 @@ import { apart, breakCalled, BREAKS, kerb, kerbWords, pulledAt, saidWhy } from '
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { RoomFor } from '@/components/RoomFor'
-import { directionOf, nextOver } from '@/features/apart/arrows'
+import { directionOf, nextAlong, nextOver } from '@/features/apart/arrows'
 import { Mat } from '@/features/apart/Mat'
 import { MatPicture } from '@/features/apart/MatPicture'
 import { useBits } from '@/features/apart/use-bits'
@@ -46,13 +46,24 @@ export function ApartPanel({ page, shown: { save }, style, play }: PageProps<'ap
   const [isByKey, setByKey] = useState(false)
   const seen = apart.inSight(thing, pulls)
   const at = seen.some(({ id }) => id === chosen) ? chosen : seen[0]?.id ?? null
+  const picks = useMemo(() => apart.pickFrom(save, thing), [save, thing])
+  const [chosenWhy, setChosenWhy] = useState<BreakId | null>(null)
 
+  const onPage = (what: string) => whole.current?.closest<HTMLElement>('[role="dialog"]')?.querySelector<HTMLElement>(what)
   function focusOn(id: string) {
-    whole.current?.querySelector<HTMLElement>(`[data-piece="${id}"]`)?.focus()
+    onPage(`[data-piece="${id}"]`)?.focus()
   }
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
     const direction = directionOf(event.key)
-    if (step !== 'bits' || isInBits || !direction)
+    if (!direction)
+      return
+    if (step === 'why') {
+      event.preventDefault()
+      const next = nextAlong(picks, chosenWhy, direction)
+      setChosenWhy(next)
+      return onPage(`[data-why="${next}"]`)?.focus()
+    }
+    if (step !== 'bits' || isInBits)
       return
     event.preventDefault()
     const placed = seen.map(piece => ({ id: piece.id, at: apart.whereItIs(piece, pulls) }))
@@ -113,7 +124,6 @@ export function ApartPanel({ page, shown: { save }, style, play }: PageProps<'ap
   }[step]
   /** What to print it in next time, once you have got it right. */
   const toUse = step === 'answer' ? kind.next : null
-  const picks = useMemo(() => apart.pickFrom(save, thing), [save, thing])
 
   return (
     <MatPage
@@ -140,7 +150,7 @@ export function ApartPanel({ page, shown: { save }, style, play }: PageProps<'ap
             // The answer comes where the question was, in the same amount of room.
             <div className="grid text-lg [&>*]:[grid-area:1/1]">
               <RoomFor longest={BREAKS.map(({ next }) => next).filter(next => next !== toUse)}><p>{toUse}</p></RoomFor>
-              <div key={step} inert={step === 'answer'} className={step === 'answer' ? 'invisible' : 'self-center'}><WhyIcons picks={picks} wrong={wrong} onPick={say} /></div>
+              <div key={step} inert={step === 'answer'} className={step === 'answer' ? 'invisible' : 'self-start'}><WhyIcons picks={picks} wrong={wrong} chosen={step === 'why' ? chosenWhy : null} onPick={say} /></div>
             </div>
           )
         : null}

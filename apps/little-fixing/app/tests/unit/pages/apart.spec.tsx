@@ -211,6 +211,28 @@ describe('why it failed', () => {
     expect(BREAKS.filter(({ name }) => screen.queryByRole('button', { name: new RegExp(`^${name}`) }))).toHaveLength(3)
   })
 
+  it('can be answered with the arrows and A, like everything before it', () => {
+    // 1. Set up: the toaster in bits, and the question asked
+    const { shown, container } = open('toaster', allOff(toaster))
+    press('Look closer')
+    const lit = () => document.querySelector<HTMLElement>('.lf-why[data-chosen]')?.dataset.why
+    const picks = apart.pickFrom(shown().save, toaster)
+
+    // 2. Do one thing: go along with the arrow until it is on the right one, and press A
+    const been = picks.map(() => {
+      key('ArrowRight')
+      return lit()
+    })
+    for (let turn = 0; turn < picks.length && lit() !== toaster.failed.how; turn++)
+      key('ArrowRight')
+    act(() => mainButton(container, LOOK_FIRST)!.click())
+
+    // 3. Check: it went along all three from the first, it is the right answer, and the next A tidies up
+    expect(been).toEqual(picks)
+    expect(shown().save.apart.done).toEqual(['toaster'])
+    expect(mainButton(container, LOOK_FIRST)?.textContent).toBe('Tidy up')
+  })
+
   it('gives you its drawing and three for the jar when you are right, even if you close the page there and then', () => {
     // 1. Set up: the toaster in bits, and the question asked
     const { shown } = open('toaster', allOff(toaster))

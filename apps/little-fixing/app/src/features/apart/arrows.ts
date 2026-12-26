@@ -6,6 +6,12 @@ const WAY: Record<Direction, readonly [across: number, down: number]> = { up: [0
 const KEYS: Record<string, Direction> = { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right' }
 export const directionOf = (key: string): Direction | undefined => KEYS[key]
 
+/** Along a row of things and round again. The first press only shows where you are. */
+export function nextAlong<Id extends string>(row: readonly Id[], from: Id | null, direction: Direction): Id {
+  const step = direction === 'right' || direction === 'down' ? 1 : -1
+  return from ? row[(row.indexOf(from) + step + row.length) % row.length]! : row[0]!
+}
+
 export interface Placed { id: string, at: apart.Box }
 const middle = ([x, y, width, height]: apart.Box) => [x + width / 2, y + height / 2] as const
 
