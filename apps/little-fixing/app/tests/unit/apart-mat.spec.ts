@@ -5,7 +5,7 @@ import { nextOver } from '@/features/apart/arrows'
 import { poseOf, takesFor } from '@/features/apart/flights'
 import { createMotion, WINKS } from '@/features/apart/motion'
 import { createMatPainter } from '@/features/apart/paint-mat'
-import { fitMat, HIGH, sizesOf, WIDE } from '@/features/apart/plan'
+import { filledBy, fitMat, SHEET, sizesOf } from '@/features/apart/plan'
 import { BITS } from '@/world/art/apart'
 import { paintCloseUp, paintKept } from '@/world/art/apart/close'
 import { paintFailed } from '@/world/art/apart/failed'
@@ -47,25 +47,26 @@ describe.each(things)('the picture of %s', (id, thing) => {
   })
 
   it.each(MATS)('has a place for every bit of it on a mat %i by %i, with nothing on top of anything else', (wide, high) => {
-    // 1. Set up: how big each bit is once it is lying down
+    // 1. Set up: how big each bit is once it is lying down, and how much room the thing itself takes up
     const sizes = sizesOf(thing, bits)
+    const filled = filledBy(thing, bits.base(SHEET.width, SHEET.height))
 
     // 2. Do one thing: lay it all out
-    const { plan, pixel } = fitMat(sizes, wide, high, 2)
+    const { plan, pixel } = fitMat(sizes, filled, wide, high, 2)
 
-    // 3. Check: everything is on the mat, by itself, and the thing is at least two fifths of the way across it
-    const whole = { x: plan.thing.x, y: plan.thing.y, width: WIDE, height: HIGH }
+    // 3. Check: everything is on the mat, by itself, and the thing goes at least half the way across the mat or down it
+    const whole = { x: plan.thing.x + filled.x * plan.large, y: plan.thing.y + filled.y * plan.large, width: filled.width * plan.large, height: filled.height * plan.large }
     const all = [whole, ...Object.values(plan.slots)]
     expect(Object.keys(plan.slots).sort()).toEqual(sizes.map(size => size.id).sort())
     expect(all.filter(({ x, y, width, height }) => x < 0 || y < 0 || x + width > plan.width || y + height > plan.height)).toEqual([])
     expect(all.flatMap((one, index) => all.slice(index + 1).filter(other => isOver(one, other)))).toEqual([])
     expect(Number.isInteger(pixel * 2)).toBe(true)
-    expect(WIDE * pixel / wide).toBeGreaterThan(0.4)
+    expect(Math.max(whole.width * pixel / wide, whole.height * pixel / high)).toBeGreaterThan(0.5)
   })
 
   it('can be drawn at every step of taking it apart, moving or still', () => {
     // 1. Set up: it on an ordinary phone, and everything it could be doing
-    const painter = createMatPainter(thing, bits, fitMat(sizesOf(thing, bits), 374, 560, 2).plan)
+    const painter = createMatPainter(thing, bits, fitMat(sizesOf(thing, bits), SHEET, 374, 560, 2).plan)
     const still = { now: 0, flights: [], creaking: null, winking: null, dragged: null }
     const brush = picture(10, 10, () => {}).getContext('2d')!
 
@@ -89,11 +90,11 @@ describe('what is under your finger', () => {
     // 1. Set up: the toaster, whole, where a canvas can be asked nothing, so that every bit is its box
     const toaster = apart.thingCalled('toaster')!
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
-    const { plan } = fitMat(sizesOf(toaster, BITS.toaster!), 374, 560, 2)
+    const { plan } = fitMat(sizesOf(toaster, BITS.toaster!), SHEET, 374, 560, 2)
     const painter = createMatPainter(toaster, BITS.toaster!, plan)
     const [top] = apart.inSight(toaster, [])
     const [x, y, width, height] = top!.at
-    const place = (across: number, down: number) => [plan.thing.x + across * 2, plan.thing.y + down * 2] as const
+    const place = (across: number, down: number) => [plan.thing.x + across * plan.large, plan.thing.y + down * plan.large] as const
 
     // 2. Do one thing: touch the middle of the top bit, just off the corner of the toaster, and a long way off it
     const touched = [place(x + width / 2, y + height / 2), place(-40, -40), place(0, 0)].map(([across, down], index) => painter.touched([], across, down, index === 1 ? 10 : 30))

@@ -1,10 +1,11 @@
-import type { apart } from '@ld/little-fixing-core'
 import type { Bits } from '@/world/art/apart'
+import { apart } from '@ld/little-fixing-core'
+import { maskOf } from './mask'
 
 /**
- * Where everything goes on the mat. The thing is in the middle, twice as big as it is painted, and every bit of it has a
- * place of its own waiting beside it at the size it is painted, so nothing that is down ever has to budge up. All of it is
- * counted in the pixels of the picture.
+ * Where everything goes on the mat. The thing is in the middle, two or three times as big as it is painted, and every bit of
+ * it has a place of its own waiting beside it at the size it is painted, so nothing that is down ever has to budge up. All of
+ * it is counted in the pixels of the picture.
  */
 
 type Thing = apart.Thing
@@ -12,18 +13,22 @@ export interface Slot { x: number, y: number, width: number, height: number }
 export interface MatPlan {
   width: number
   height: number
-  /** The top left of the thing itself. */
+  /** The top left of the sheet the thing is painted on, which can be off the mat when the corner of it is empty. */
   thing: { x: number, y: number }
+  /** How many times as big the thing is as a bit in the row beside it. */
+  large: number
   /** Where each bit is put down, by its id. A bee has none. */
   slots: Readonly<Record<string, Slot>>
 }
 
-/** The thing is this much bigger on the bench than in the row beside it. */
-export const LARGE = 2
-export const WIDE = 100 * LARGE
-export const HIGH = 80 * LARGE
+/** Every thing is painted on a sheet this big, and nearly all of them leave some of it empty. */
+export const SHEET: Slot = { x: 0, y: 0, width: 100, height: 80 }
+/** The thing can be this many times as big as the bits in the row. Twice is nicer to look at, and three is easier to put a thumb on. */
+const TIMES = [2, 3]
 const GAP = 3
 const MARGIN = 2
+/** Round the thing itself, so that it never touches the side. */
+const EDGE = 1
 
 interface Size { id: string, width: number, height: number }
 
@@ -85,38 +90,64 @@ function rowsIn(sizes: readonly Size[], area: Slot): Record<string, Slot> | null
   return slots
 }
 
+/**
+ * How much of its sheet a thing fills, so that a small one is drawn as large as a big one. It is everything that is painted
+ * of the shell, and every place any bit of it can be while it is still on.
+ */
+export function filledBy(thing: Thing, shell: HTMLCanvasElement): Slot {
+  const isIn = maskOf(shell)
+  if (!isIn)
+    return SHEET
+  const boxes = [thing.failed.at, ...thing.pieces.flatMap(piece => [piece.at, apart.whereItIs(piece, [piece.id])])]
+  let [left, top] = [Math.min(...boxes.map(([x]) => x)), Math.min(...boxes.map(([, y]) => y))]
+  let [right, bottom] = [Math.max(...boxes.map(([x, , wide]) => x + wide)), Math.max(...boxes.map(([, y, , high]) => y + high))]
+  for (let y = 0; y < SHEET.height; y++) {
+    for (let x = 0; x < SHEET.width; x++) {
+      if (isIn(x, y))
+        [left, top, right, bottom] = [Math.min(left, x), Math.min(top, y), Math.max(right, x + 1), Math.max(bottom, y + 1)]
+    }
+  }
+  return { x: left, y: top, width: right - left, height: bottom - top }
+}
+
 /** The row goes under the thing, or beside it when the mat is wider than it is high. Null when it will not go. */
-export function planMat(sizes: readonly Size[], width: number, height: number): MatPlan | null {
-  if (width < WIDE || height < HIGH)
+export function planMat(sizes: readonly Size[], filled: Slot, large: number, width: number, height: number): MatPlan | null {
+  const [wide, high] = [filled.width * large, filled.height * large]
+  if (width < wide + EDGE * 2 || height < high + EDGE * 2)
     return null
-  const under = rowsIn(sizes, { x: MARGIN, y: HIGH + GAP, width: width - MARGIN * 2, height: height - HIGH - GAP - MARGIN })
+  /** Where its sheet starts, for the part that is filled to start here. */
+  const sheetAt = (x: number, y: number) => ({ x: x - filled.x * large, y: y - filled.y * large })
+  const under = rowsIn(sizes, { x: MARGIN, y: high + GAP, width: width - MARGIN * 2, height: height - high - GAP - MARGIN })
   if (under) {
     // All of it together in the middle of the mat, with a bit of air between the thing and the row.
     const highest = Math.min(...Object.values(under).map(slot => slot.y))
-    const high = Math.max(...Object.values(under).map(slot => slot.y + slot.height)) - highest
-    const spare = height - HIGH - high
+    const rows = Math.max(...Object.values(under).map(slot => slot.y + slot.height)) - highest
+    const spare = height - high - rows
     const between = Math.min(Math.floor(spare / 3), 20)
-    const top = Math.floor((spare - between) / 2)
-    const by = top + HIGH + between - highest
+    const top = Math.max(EDGE, Math.floor((spare - between) / 2))
+    const by = top + high + between - highest
     return {
       width,
       height,
-      thing: { x: Math.floor((width - WIDE) / 2), y: top },
+      large,
+      thing: sheetAt(Math.floor((width - wide) / 2), top),
       slots: Object.fromEntries(Object.entries(under).map(([id, slot]) => [id, { ...slot, y: slot.y + by }])),
     }
   }
-  const beside = rowsIn(sizes, { x: WIDE + GAP * 2, y: MARGIN, width: width - WIDE - GAP * 2 - MARGIN, height: height - MARGIN * 2 })
-  return beside && { width, height, thing: { x: GAP, y: Math.floor((height - HIGH) / 2) }, slots: beside }
+  const beside = rowsIn(sizes, { x: wide + GAP * 2, y: MARGIN, width: width - wide - GAP * 2 - MARGIN, height: height - MARGIN * 2 })
+  return beside && { width, height, large, thing: sheetAt(GAP, Math.floor((height - high) / 2)), slots: beside }
 }
 
 /** Points to one pixel of the picture: as big as will go, in whole dots of this screen, so that every pixel is the same size. */
-export function fitMat(sizes: readonly Size[], wide: number, high: number, dots = 1): { plan: MatPlan, pixel: number } {
-  for (let count = Math.floor(4 * dots); count > 0; count--) {
-    const pixel = count / dots
-    const plan = planMat(sizes, Math.floor(wide / pixel), Math.floor(high / pixel))
+export function fitMat(sizes: readonly Size[], filled: Slot, wide: number, high: number, dots = 1): { plan: MatPlan, pixel: number } {
+  const pixels = Array.from({ length: Math.floor(4 * dots) }, (_, index) => (index + 1) / dots)
+  // The thing first, as large as there is any way to have it, and then the row beside it.
+  const ways = pixels.flatMap(pixel => TIMES.map(large => ({ pixel, large }))).toSorted((a, b) => b.pixel * b.large - a.pixel * a.large || a.large - b.large)
+  for (const { pixel, large } of ways) {
+    const plan = planMat(sizes, filled, large, Math.floor(wide / pixel), Math.floor(high / pixel))
     if (plan)
       return { plan, pixel }
   }
   // A sliver of a screen: the thing itself, and the row off the edge of it.
-  return { plan: planMat(sizes, 220, 400)!, pixel: Math.min(wide / 220, high / 400) }
+  return { plan: planMat(sizes, filled, 2, 220, 400)!, pixel: Math.min(wide / 220, high / 400) }
 }

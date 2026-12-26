@@ -6,7 +6,7 @@ import { haptics } from '@/lib/feedback'
 import { useBox } from '@/lib/use-box'
 import { BITS } from '@/world/art/apart'
 import { createMatPainter } from './paint-mat'
-import { fitMat, LARGE, sizesOf } from './plan'
+import { filledBy, fitMat, SHEET, sizesOf } from './plan'
 import { capital } from './words'
 
 /** The picture on an ordinary phone, until this one has been drawn. */
@@ -37,7 +37,8 @@ export function Mat({ thing, bits: { pulls, motion, tug }, chosen, isShown, isCa
   const canvas = useRef<HTMLCanvasElement>(null)
   const { width: wide, height: high } = useBox(box, ORDINARY)
   const art = BITS[thing.id]!
-  const { plan, pixel } = useMemo(() => fitMat(sizesOf(thing, art), wide, high, dots()), [thing, art, wide, high])
+  const filled = useMemo(() => filledBy(thing, art.base(SHEET.width, SHEET.height)), [thing, art])
+  const { plan, pixel } = useMemo(() => fitMat(sizesOf(thing, art), filled, wide, high, dots()), [thing, art, filled, wide, high])
   const painter = useMemo(() => createMatPainter(thing, art, plan), [thing, art, plan])
   const isFound = apart.isInBits(thing, pulls)
   /** Whatever is left over of the mat, once every pixel is the same size. */
@@ -106,10 +107,10 @@ export function Mat({ thing, bits: { pulls, motion, tug }, chosen, isShown, isCa
   }
 
   const placed = ([x, y, width, height]: apart.Box) => ({
-    left: edge.x + (plan.thing.x + x * LARGE) * pixel,
-    top: edge.y + (plan.thing.y + y * LARGE) * pixel,
-    width: width * LARGE * pixel,
-    height: height * LARGE * pixel,
+    left: edge.x + (plan.thing.x + x * plan.large) * pixel,
+    top: edge.y + (plan.thing.y + y * plan.large) * pixel,
+    width: width * plan.large * pixel,
+    height: height * plan.large * pixel,
   })
   const nameOf = ({ name }: apart.Piece) => name
 

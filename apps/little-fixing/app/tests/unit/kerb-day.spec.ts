@@ -3,8 +3,8 @@ import { apart, isThere, kerb, rooms, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { dayWords, picturesOn } from '@/features/notebook/day-words'
 import { newGame } from '@/game/store'
-import { icon, outlinedRows } from '@/world/art/icons'
 import { JAR_LEVELS, levelOf } from '@/world/art/home/workbench'
+import { icon, outlinedRows } from '@/world/art/icons'
 import { poseOf } from '@/world/cracked'
 import { places } from '@/world/places'
 import { standInCanvas } from './canvas'
@@ -16,6 +16,8 @@ afterEach(() => void vi.restoreAllMocks())
 
 const IDS = apart.THINGS.map(({ id }) => id)
 const { DOORS, SKIP, BENCH } = apart
+/** From here on there is a skip as well. */
+const SKIP_DAY = 28
 const fresh: Save = { ...newGame(1).save, open: village.areas.map(({ id }) => id), seen: ['first-morning'] }
 const on = (day: number, changes: Partial<Save['apart']> = {}): Save => ({ ...fresh, day, apart: { ...fresh.apart, ...changes } })
 /** The picture of one of these today, by name, or null when there is none. */
@@ -36,6 +38,27 @@ describe('kerb day in the village', () => {
     // 3. Check: the picture and the thing itself are always there together, and it is there at least once
     expect(seen).toEqual(saves.map(save => isThere(save, thing)))
     expect(seen).toContain(true)
+  })
+
+  it.each([...DOORS, SKIP].map(spot => [spot.id, spot] as const))('has nothing standing in front of it, so that you can see it from across the street: %s', (_, { id, room }) => {
+    // 1. Set up: the first day it is there, and the two parts of the picture that have to be seen, the note and the thing under it
+    const day = Array.from({ length: 56 }, (_day, index) => index + 1).find(one => lookOf(room, id, on(one)) !== null)!
+    const moment = { save: on(day), now: 0, isCalm: true, lamps: 0, you: { x: 0, y: 0 } }
+    const { x, feet } = places[room as RoomId].sprites.find(({ name }) => name === id)!
+    const parts = id === SKIP.id ? [{ left: x, right: x + 38, top: feet - 34, bottom: feet }] : [{ left: x, right: x + 28, top: feet - 28, bottom: feet - 11 }, { left: x + 7, right: x + 21, top: feet - 14, bottom: feet }]
+
+    // 2. Do one thing: find everything in the picture that is nearer to you than that
+    const nearer = places[room as RoomId].sprites.filter(sprite => !sprite.layer && sprite.feet > feet).flatMap((sprite) => {
+      const look = poseOf(sprite, moment)?.look
+      if (look === undefined)
+        return []
+      const { width, height } = typeof sprite.looks === 'function' ? sprite.looks(look) : sprite.looks[look]!()
+      return [{ name: sprite.name, left: sprite.x, right: sprite.x + width, top: sprite.feet - height, bottom: sprite.feet }]
+    })
+
+    // 3. Check: none of that comes over it by more than the odd pixel
+    const isOver = (one: typeof parts[number], other: typeof parts[number]) => Math.min(one.right, other.right) - Math.max(one.left, other.left) > 2 && Math.min(one.bottom, other.bottom) - Math.max(one.top, other.top) > 2
+    expect(nearer.filter(one => parts.some(part => isOver(one, part))).map(({ name }) => name)).toEqual([])
   })
 
   it('has a skip by the works from day 28, with this week’s thing on the top until you take it', () => {
@@ -61,9 +84,6 @@ describe('kerb day in the village', () => {
     expect([moving, calm]).toEqual([2, 1])
   })
 })
-
-/** From here on there is a skip as well. */
-const SKIP_DAY = 28
 
 describe('the bench in your room', () => {
   it('is not there until you have brought something home, and shows what is waiting and how far you have got', () => {

@@ -11,18 +11,22 @@ import { takeTurns } from './types'
  */
 
 const TILE = 16
-/** The bottom of the tile, less a pixel, so that somebody standing just below it is in front. */
-const feetAt = (y: number) => (y + 1) * TILE - 1
+const feetAt = (y: number) => (y + 1) * TILE
+/** Out on the pavement: in front of whatever is next door, and behind anybody standing at it. */
+const OUT = 4
 /** In the middle of its tiles, for a picture this wide. */
 const middleOf = ([x, , width = 1]: readonly number[], wide: number) => (x! + width / 2) * TILE - wide / 2
 
 const { DOORS: doors, SKIP: skip, BENCH: bench } = apart
 
+/** Pixels to the side, where a street lamp would be in the way of it. */
+const ASIDE: Partial<Record<string, number>> = { 'kerb-flats': -12 }
+
 function leftOut({ id, at }: typeof doors[number]): Sprite {
   return {
     name: id,
-    x: middleOf(at, 28),
-    feet: feetAt(at[1]!),
+    x: middleOf(at, 28) + (ASIDE[id] ?? 0),
+    feet: feetAt(at[1]!) + OUT,
     looks: (look) => {
       const [thing, frame] = look.split('/') as [string, string]
       return paintLeftOut(thing, Number(frame))
@@ -37,7 +41,7 @@ function leftOut({ id, at }: typeof doors[number]): Sprite {
 const theSkip: Sprite = {
   name: skip.id,
   x: middleOf(skip.at, 38),
-  feet: feetAt(skip.at[1]!),
+  feet: feetAt(skip.at[1]!) + OUT,
   looks: look => paintSkip(look === 'empty' ? null : look),
   now: ({ save }) => kerb.isSkipHere(save) ? kerb.inTheSkip(save)?.id ?? 'empty' : null,
 }
@@ -49,7 +53,8 @@ function onIt(save: Save): string {
 const theBench: Sprite = {
   name: bench.id,
   x: middleOf(bench.at, 34),
-  feet: feetAt(bench.at[1]!),
+  // Less a pixel, so that somebody standing at it is in front.
+  feet: feetAt(bench.at[1]!) - 1,
   looks: (look) => {
     const [thing, isBegun, level] = look.split('/') as [string, string, string]
     return paintWorkbench(thing || null, isBegun === '1', Number(level))

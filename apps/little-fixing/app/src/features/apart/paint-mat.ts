@@ -9,23 +9,12 @@ import { FALLS } from '@/world/art/icons/breaks'
 import { shadowOf } from '@/world/art/mat/carve'
 import { box, picture, YELLOW } from '@/world/art/paint'
 import { poseOf } from './flights'
+import { maskOf } from './mask'
 import { CREAKS, WINKS } from './motion'
-import { LARGE } from './plan'
 
 /** The thing on the mat, and everything that has come off it, laid out beside it. */
 
 type Thing = apart.Thing
-
-/** Which of the pixels in a picture have anything in them. Null where there is no canvas to ask. */
-function maskOf(source: HTMLCanvasElement): ((x: number, y: number) => boolean) | null {
-  try {
-    const pixels = source.getContext('2d')?.getImageData(0, 0, source.width, source.height).data
-    return pixels ? (x, y) => x >= 0 && y >= 0 && x < source.width && y < source.height && pixels[(Math.floor(y) * source.width + Math.floor(x)) * 4 + 3]! > 0 : null
-  }
-  catch {
-    return null
-  }
-}
 
 /** All of it in one colour, to go round the edge of something that is lit. A dot by itself is where there is nothing, and is left dark. */
 function lit(source: HTMLCanvasElement): HTMLCanvasElement {
@@ -53,7 +42,7 @@ const WAITING = 0.2
 const LIT_BY = [[-2, 0], [2, 0], [0, -2], [0, 2]] as const
 const STANDING: Pose = { along: 0, lift: 0, aside: 0, turn: 0, wide: 1, high: 1, alpha: 1 }
 
-export function createMatPainter(thing: Thing, bits: Bits, { width, height, thing: corner, slots }: MatPlan) {
+export function createMatPainter(thing: Thing, bits: Bits, { width, height, thing: corner, large, slots }: MatPlan) {
   const base = bits.base(100, 80)
   const shell = looksOf(base)
   const failed = looksOf(paintFailed(thing, bits))
@@ -67,7 +56,7 @@ export function createMatPainter(thing: Thing, bits: Bits, { width, height, thin
   function middleOf(id: string, pulls: apart.Pulls) {
     const piece = thing.pieces.find(one => one.id === id)!
     const [x, y, wide, high] = apart.whereItIs(piece, pulls)
-    return { x: corner.x + (x + wide / 2) * LARGE, y: corner.y + (y + high / 2) * LARGE }
+    return { x: corner.x + (x + wide / 2) * large, y: corner.y + (y + high / 2) * large }
   }
 
   function put(brush: Brush, source: HTMLCanvasElement, x: number, y: number, size: number, { turn, wide, high, alpha }: Pose) {
@@ -101,13 +90,13 @@ export function createMatPainter(thing: Thing, bits: Bits, { width, height, thin
     if (!isLit)
       return
     for (const [across, tall] of LIT_BY)
-      put(brush, light, x + across, y + tall, LARGE, STANDING)
+      put(brush, light, x + across, y + tall, large, STANDING)
   }
 
   function putFailed(brush: Brush, isFound: boolean) {
-    const [x, y] = [corner.x + (failedX + failedWide / 2) * LARGE, corner.y + (failedY + failedHigh / 2) * LARGE]
+    const [x, y] = [corner.x + (failedX + failedWide / 2) * large, corner.y + (failedY + failedHigh / 2) * large]
     putLight(brush, failed, x, y, isFound)
-    put(brush, failed.picture, x, y, LARGE, STANDING)
+    put(brush, failed.picture, x, y, large, STANDING)
   }
 
   function paint(brush: Brush, pulls: apart.Pulls, { now, flights, creaking, winking, dragged }: Moving, { isCalm, isFound }: { isCalm: boolean, isFound: boolean }) {
@@ -126,7 +115,7 @@ export function createMatPainter(thing: Thing, bits: Bits, { width, height, thin
         putWithShadow(brush, down.get(id)!, x, y, 1)
       }
     }
-    putWithShadow(brush, shell, corner.x + 100, corner.y + 80, LARGE)
+    putWithShadow(brush, shell, corner.x + base.width / 2 * large, corner.y + base.height / 2 * large, large)
     putFailed(brush, isFound)
 
     const isBlinking = winking !== null && !isCalm && Math.floor((now - winking.since) / WINKS * 5) % 2 === 1
@@ -150,7 +139,7 @@ export function createMatPainter(thing: Thing, bits: Bits, { width, height, thin
         x += Math.round(Math.sin((now - creaking.since) / CREAKS * Math.PI * 4) * 2)
       }
       putLight(brush, on.get(id)!, x, y - pose.lift, winking !== null && winking.ids.includes(id) && !isBlinking)
-      putWithShadow(brush, on.get(id)!, x, y, LARGE, pose)
+      putWithShadow(brush, on.get(id)!, x, y, large, pose)
     }
 
     for (const flight of flights) {
@@ -164,21 +153,21 @@ export function createMatPainter(thing: Thing, bits: Bits, { width, height, thin
       const to = slot ? { x: slot.x + slot.width / 2, y: slot.y + slot.height / 2 } : { x: width * 0.8, y: -40 }
       const [startX, startY] = [from.x + flight.from.x, from.y + flight.from.y]
       const looks = pose.along > 0.5 ? down.get(flight.id)! : on.get(flight.id)!
-      const size = slot ? LARGE + (1 - LARGE) * pose.along : LARGE
+      const size = slot ? large + (1 - large) * pose.along : large
       putWithShadow(brush, looks, startX + (to.x - startX) * pose.along + pose.aside, startY + (to.y - startY) * pose.along, size, pose)
     }
   }
 
   /** What is under a finger there, from the top down, or as near as makes no difference. Null when it is only the mat. */
   function touched(pulls: apart.Pulls, x: number, y: number, slop: number): string | null {
-    const [across, tall] = [(x - corner.x) / LARGE, (y - corner.y) / LARGE]
+    const [across, tall] = [(x - corner.x) / large, (y - corner.y) / large]
     const seen = apart.inSight(thing, pulls).map(piece => ({ id: piece.id, at: apart.whereItIs(piece, pulls), mask: masks.get(piece.id) ?? null }))
     const under = [...seen, { id: apart.FAILED, at: thing.failed.at, mask: failedMask && ((left: number, top: number) => failedMask(left + FALLS, top + FALLS)) }]
     const isIn = ([left, top, wide, high]: apart.Box) => across >= left && tall >= top && across < left + wide && tall < top + high
     const hit = under.find(({ at, mask }) => mask ? mask(across - at[0], tall - at[1]) : isIn(at))
     if (hit)
       return hit.id
-    const farFrom = ([left, top, wide, high]: apart.Box) => Math.hypot(Math.max(left - across, 0, across - left - wide), Math.max(top - tall, 0, tall - top - high)) * LARGE
+    const farFrom = ([left, top, wide, high]: apart.Box) => Math.hypot(Math.max(left - across, 0, across - left - wide), Math.max(top - tall, 0, tall - top - high)) * large
     const [nearest] = seen.map(({ id, at }) => ({ id, far: farFrom(at) })).toSorted((a, b) => a.far - b.far)
     return nearest && nearest.far <= slop ? nearest.id : null
   }
