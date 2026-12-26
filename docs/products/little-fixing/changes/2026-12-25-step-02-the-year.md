@@ -66,7 +66,7 @@ Everything about light follows the month: the lamps, the sky up the hill, the wi
 
 Looking at one of these too early says why in one line, in the voice of the place: the queue posts are fine until there is a queue. A `notYet` in `story/parts/` for each. Looking at the tram stop before day 6 says what it says today. A job that was in somebody's notebook already stays there, however early it is.
 
-These are the numbers the simulator settled on. Eleven kinds of player, 200 games each, and all 2,200 get to the end, on the same days whether or not they are any good at the bench, and whether or not they ever get on the railcar:
+These are the numbers the simulator settled on. Thirteen kinds of player, 200 games each, and all 2,600 get to the end, on the same days whether or not they are any good at the bench, and whether or not they ever get on the railcar:
 
 | | Harbour | Allotments | Pier | Station | Much Rattling | Works | Observatory | Lighthouse | The light |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
