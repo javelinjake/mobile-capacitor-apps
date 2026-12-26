@@ -1,8 +1,9 @@
-import type { Save } from '../src'
+import type { Save, Who } from '../src'
 import { describe, expect, it } from 'vitest'
 import { bigDayDone, bigDayLeft, bigDaySoFar, bigDayWords, decodeSave, giftName, halfDone, saysOfBigDays, scenes, setUps, sleep, talkTo, village, wake, whatsOn } from '../src'
 import { bigDayInShort, pressBigDayThing } from '../src/play/big-days'
 import { bigDays, firstDayOf } from '../src/rules/big-days'
+import { DAYS_IN_A_YEAR } from '../src/rules/calendar'
 import { LONGEST_LINE } from '../src/story/types'
 import { everywhere, fitted, plenty, printers, questsOver, saveWith } from './save-with'
 
@@ -19,6 +20,7 @@ function shutAndOpened(save: Save): Save {
     throw new Error(read.detail)
   return read.value
 }
+const presents = ({ spools, finishes, stamps, designs }: Save) => ({ spools, finishes, stamps, designs })
 const wordsOf = (says: readonly { words: string }[]) => says.map(({ words }) => words)
 
 describe.each(built.map(big => [big.name, big, setUps[big.id]!] as const))('%s, cut short', (_, big, setUp) => {
@@ -72,7 +74,7 @@ describe.each(built.map(big => [big.name, big, setUps[big.id]!] as const))('%s, 
 
     // 2. Do one thing: finish it, and look for the bookmark before, after and a year later
     const done = bigDayDone(village, half, id, { went: best }).save
-    const found = [save, half, done, { ...half, day: day + 84 }].map(at => halfDone(at, id)?.bookmark)
+    const found = [save, half, done, { ...half, day: day + DAYS_IN_A_YEAR }].map(at => halfDone(at, id)?.bookmark)
 
     // 3. Check: only there while there is something to carry on with
     expect(found).toEqual([undefined, 'as far as here', undefined, undefined])
@@ -94,6 +96,31 @@ describe.each(built.map(big => [big.name, big, setUps[big.id]!] as const))('%s, 
     expect(things).toEqual(setUp.things.map(thing => words.things[thing.id]!.after))
     expect(entry).toMatchObject({ kind: 'big-day', isOver: true, youWent: true })
     expect(bigDayInShort(closed, id)).toBe(words.ends[best]!.inShort)
+  })
+
+  it.skipIf(setUp.isAllOver || setUp.hasNoPage)('takes half as long, and gives you just as much, when you wander off half way', () => {
+    // 1. Set up: half way through it, going as well as it can
+    const half = bigDaySoFar(save, id, { went: best })
+
+    // 2. Do one thing: wander off
+    const { save: after, says } = bigDayLeft(village, half, id)
+
+    // 3. Check: a kind word, half the time, and all of what there is for it
+    expect(wordsOf(says)).toEqual(expect.arrayContaining(wordsOf(words.left)))
+    expect(after.minute).toBe(save.minute + Math.round(setUp.takes.minutes / 2))
+    expect(presents(after)).toEqual(presents(bigDayDone(village, save, id, { went: best }).save))
+  })
+
+  it('is not brought up again when it was two years ago', () => {
+    // 1. Set up: the day before it in the third year, for somebody who was only at the first
+    const third = on(day - 1 + 2 * DAYS_IN_A_YEAR, 10 * 60, { bigDays: { [id]: { year: 1, went: best } } })
+
+    // 2. Do one thing: ask everybody who would have said so a year later
+    const says = Object.keys(words.ends[best]!.lastYear).flatMap(who => saysOfBigDays(third, who as Who))
+
+    // 3. Check: they are only looking forward to this one
+    expect(says).not.toEqual(expect.arrayContaining([Object.values(words.ends[best]!.lastYear).flat()[0]]))
+    expect(says.length).toBeGreaterThan(0)
   })
 
   it('is still down for today on the calendar while there is some of it left to do', () => {
@@ -118,6 +145,8 @@ describe.each(built.map(big => [big.name, big, setUps[big.id]!] as const))('%s, 
     const kept = gifts.length > 0 ? `${setUp.host} kept you ${giftName(gifts[0]!)}` : `${big.name} finished without you, and nobody minded.`
     expect(wordsOf(says).filter(line => line.startsWith(kept))).toHaveLength(1)
     expect(Math.max(...wordsOf(says).map(line => line.length))).toBeLessThanOrEqual(LONGEST_LINE)
+    // And you really have it, as you would have if you had stayed.
+    expect(presents(morning)).toEqual(presents(bigDayDone(village, save, id, { went }).save))
     expect(morning.bigDays[id]).toEqual({ year: 1, went })
   })
 })
