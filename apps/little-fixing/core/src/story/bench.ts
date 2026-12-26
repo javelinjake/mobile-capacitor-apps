@@ -16,7 +16,7 @@ const tomasz = voice('Tomasz')
 export const teaches: Record<SkillId, Line[]> = {
   fit: [
     dov('Print it the same size as the hole and it won’t go in. I’ll tell you that one for nothing.'),
-    dov('So leave some room. A bit if it stays on, more if it comes off, and the most if it turns.'),
+    dov('So leave some room. A bit if it stays on, more if it comes off, and more again if it turns.'),
     dov('Not sure? Print a ring and try it. One print of plastic, that costs. I’d charge you two.'),
   ],
   layer: [

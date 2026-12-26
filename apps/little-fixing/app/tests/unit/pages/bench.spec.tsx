@@ -74,6 +74,17 @@ describe('how much room to leave', () => {
     expect(clue.textContent).not.toMatch(/\d/)
   })
 
+  it('says the rule of thumb again when nothing is lit, and never which of the three this one is', () => {
+    // 1. Set up: somebody who heard it from Dov, for one kind of part, days ago
+    withRoomFor(1)
+
+    // 2. Do one thing: read what the page says before you touch it
+    const words = said()
+
+    // 3. Check: all three, and no number
+    expect(words).toBe('A bit if it stays put, more if it comes off, and more again if it turns.')
+  })
+
   it('says what a stop is like when you choose it, with one tick of the phone', () => {
     // 1. Set up: the page, and a phone that counts
     const tick = vi.spyOn(haptics, 'tick').mockImplementation(() => {})

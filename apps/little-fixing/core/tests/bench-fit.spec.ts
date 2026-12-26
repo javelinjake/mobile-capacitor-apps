@@ -1,6 +1,6 @@
 import type { FitKind, FitState } from '../src'
 import { describe, expect, it } from 'vitest'
-import { find, FIT_STOPS, fitAt, fitMistakes, fitSkill, newSave, printRing, rightStop, settle, village, whyNotRing } from '../src'
+import { find, FIT_STOPS, fitAt, fitMistakes, fitSkill, newSave, printRing, rightStop, settle, teaches, village, whyNotRing } from '../src'
 import { everywhere, saveWith } from './save-with'
 
 /** The hatch catch, which swings round on its pin, measured and with nothing decided about it. */
@@ -16,6 +16,18 @@ describe('how much room a part should have', () => {
 
     // 3. Check: in millimetres
     expect(right).toEqual([0.1, 0.2, 0.3])
+  })
+
+  it('is what Dov tells you: more for one that comes off than one that stays, more again for one that turns, and never the most there is', () => {
+    // 1. Set up: his three lines, in one piece
+    const words = teaches.fit.map(line => line.words).join(' ')
+
+    // 2. Do one thing: put the three in the order he does
+    const [stays, slides, turns] = KINDS.map(rightStop) as [number, number, number]
+
+    // 3. Check: he does not send anybody to the widest stop, which is right for nothing
+    expect(words).toMatch(/A bit if it stays on, more if it comes off, and more again if it turns/)
+    expect(0 < stays && stays < slides && slides < turns && turns < FIT_STOPS.length - 1).toBe(true)
   })
 
   it('is neat when it is right, fine one stop out, and a mistake you can see any further than that', () => {
