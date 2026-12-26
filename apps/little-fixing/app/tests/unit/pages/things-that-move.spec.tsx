@@ -249,6 +249,68 @@ describe('things that move', () => {
     expect(names('The tray').filter(name => name.endsWith('in the tray'))).toHaveLength(BELT.tray.length)
   })
 
+  it('is over your thumb, and right under a mouse, which hides nothing', () => {
+    // 1. Set up: two pegs, one straight above the other, and a place that is a little nearer the lower one
+    joining(1)
+    const [upper, lower] = [{ across: 7, down: 3 }, { across: 7, down: 5 }]
+    const [{ clientX, clientY: top }, { clientY: bottom }] = [middle(pegOf(upper)), middle(pegOf(lower))]
+    const here = { clientX, clientY: (top + bottom) / 2 + 5 }
+    const letGo = (pointerType: string) => {
+      const from = { pointerId: 1, pointerType, ...middle(slotOf(1)) }
+      fireEvent.pointerDown(hand(), from)
+      fireEvent.pointerMove(hand(), { ...from, ...here })
+      fireEvent.pointerUp(hand(), { ...from, ...here })
+      frame(600)
+      const on = [upper, lower].map(one => /gear of size 1/.test(pegOf(one).getAttribute('aria-label')!))
+      press('Not now')
+      return on
+    }
+
+    // 2. Do one thing: let go of a small gear just there with a thumb, and then with a mouse
+    const thumb = letGo('touch')
+    cleanup()
+    joining(1)
+    const mouse = letGo('mouse')
+
+    // 3. Check: the one above the thumb, and the one under the mouse
+    expect([thumb, mouse]).toEqual([[true, false], [false, true]])
+  })
+
+  it('goes back in the tray when the phone takes your finger away', () => {
+    // 1. Set up: a gear off the tray, half way to a peg
+    joining(1)
+    fireEvent.pointerDown(hand(), { pointerId: 1, ...middle(tray(0)) })
+    fireEvent.pointerMove(hand(), { pointerId: 1, ...middle(pegOf(BELT.answer[0]!)) })
+    const inHand = tray(0).getAttribute('aria-label')
+
+    // 2. Do one thing: a call comes in
+    fireEvent.pointerCancel(hand(), { pointerId: 1, ...middle(pegOf(BELT.answer[0]!)) })
+
+    // 3. Check: it was in your hand, and now it is in the tray and not on the peg
+    expect(inHand).toMatch(/in your hand$/)
+    expect(tray(0).getAttribute('aria-label')).toMatch(/in the tray$/)
+    expect(names('The board').every(name => /: empty\.$/.test(name))).toBe(true)
+  })
+
+  it('lights every peg you need and no gear once you have a feel for it, and has the usual way once you know it', () => {
+    // 1. Set up: four neat ones behind you
+    const { unmount } = joining(4)
+    const words = said()
+    const lit = [names('The board'), names('The tray')].map(all => all.filter(name => /lit/i.test(name)).length)
+    unmount()
+
+    // 2. Do one thing: come back with eight behind you, and press the usual way
+    const { shown } = joining(8)
+    const known = said()
+    press('The usual way')
+
+    // 3. Check: both pegs and nothing about which gear, and then one press and it is neat
+    expect(words).toBe('You’ve a feel for this now. The pegs that are lit get the motor to the roller.')
+    expect(lit).toEqual([BELT.answer.length, 0])
+    expect(known).toMatch(/^You know how this goes/)
+    expect(shown().save.settled[ROLLER]?.gears).toBe('neat')
+  })
+
   it('reads out the board, every peg on it, and what happened when it turned', () => {
     // 1. Set up: the right ones on
     joining(1)

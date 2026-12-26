@@ -55,18 +55,40 @@ function boundsOf(board: Board): Bounds {
 /** What is written on the board beside a gear: "the motor" is just MOTOR. */
 const signFor = (thing: string) => thing.replace(/^the /, '').toUpperCase()
 
-/** Over a gear that is in the top half of the board, and under one that is not, where nothing else goes. */
-const isSignAbove = ({ down }: Cog) => down <= 3
+/** Pixels from the middle of a peg to its edge, with one to spare. */
+const PEG = 4
+
+/** Where a sign goes, from the peg at nothing across and nothing down, and which side of its gear that is. */
+interface Hung extends Place { words: string, way: Clock | null, isAbove: boolean }
+
+/**
+ * Over a gear that is in the top half of the board, and under one that is not. If there is a peg there that something could go
+ * on, then the other side of it, and with one on both sides it hangs over its own gear as far as it must, or a little off the
+ * edge of the board, which grows to hold it.
+ */
+function hang(board: Board, { left, right }: Bounds, unit: number, gear: Cog, thing: string, way: Clock | null): Hung {
+  const words = signFor(thing)
+  const width = wordsWide(words) + 6 + (way ? 10 : 0)
+  const x = Math.max(left * unit - EDGE + 2, Math.min(right * unit + EDGE - width - 2, Math.round(gear.across * unit - width / 2)))
+  const at = (isAbove: boolean, off: number, aside = 0): Hung => ({ words, way, isAbove, x: x + aside, y: Math.round(gear.down * unit + (isAbove ? -off - SIGN_HEIGHT : off)), width, height: SIGN_HEIGHT })
+  const pegs = board.pegs.filter(peg => board.tray.some(size => !inTheWay({ board, on: [] }, { ...peg, size })))
+  const isClear = (sign: Hung) => !pegs.some(({ across, down }) => across * unit + PEG > sign.x && across * unit - PEG < sign.x + width && down * unit + PEG > sign.y && down * unit - PEG < sign.y + SIGN_HEIGHT)
+  const [isTop, clear] = [gear.down <= 3, (gear.size + 0.2) * unit + 1]
+  const nearer = [0, 3, 6, 9].flatMap(aside => Array.from({ length: Math.floor(clear) }, (_, index) => at(isTop, Math.floor(clear) - index, aside)))
+  const first = at(isTop, clear)
+  return [first, at(!isTop, clear), ...nearer].find(isClear) ?? first
+}
 
 export function planGears(width: number, height: number, board: Board): GearsPlan {
   const bounds = boundsOf(board)
   const [first, last] = [board.turns, board.must]
   // A sign wants room past the end of the board only when its own gear is what is on the end.
-  const needs = (unit: number, isTop: boolean) => Math.max(0, ...[first, last].filter(gear => isSignAbove(gear) === isTop).map(({ down, size }) => (isTop ? bounds.top - (down - size) : down + size - bounds.bottom) * unit + SIGN_HEIGHT + 2))
+  const needs = (unit: number, hung: readonly Hung[]) => (isTop: boolean) => Math.max(0, ...[first, last].filter((_, index) => hung[index]!.isAbove === isTop).map(({ down, size }) => (isTop ? bounds.top - (down - size) : down + size - bounds.bottom) * unit + SIGN_HEIGHT + 2))
   for (let unit = LARGEST; unit >= SMALLEST; unit--) {
-    const [above, below] = [Math.ceil(needs(unit, true)), Math.ceil(needs(unit, false))]
+    const hung = [hang(board, bounds, unit, first, board.handle, null), hang(board, bounds, unit, last, board.thing, rightWay(board))] as const
+    const [above, below] = [true, false].map(needs(unit, hung)).map(Math.ceil) as [number, number]
     const plate = {
-      width: Math.ceil((bounds.right - bounds.left) * unit) + EDGE * 2,
+      width: Math.ceil(Math.max(bounds.right * unit + EDGE, ...hung.map(({ x, width: wide }) => x + wide + 2)) - bounds.left * unit) + EDGE,
       height: Math.ceil((bounds.bottom - bounds.top) * unit) + EDGE * 2 + above + below,
     }
     for (const isBeside of [false, true]) {
@@ -89,16 +111,11 @@ export function planGears(width: number, height: number, board: Board): GearsPla
         tray: { ...tray, ...trayAt },
         slots: tray.slots.map(slot => ({ ...slot, x: slot.x + trayAt.x, y: slot.y + trayAt.y })),
         small: tray.small,
-        signs: [signAt(first, board.handle, null), signAt(last, board.thing, rightWay(board))],
+        signs: [onTheMat(hung[0]), onTheMat(hung[1])],
       }
 
-      function signAt(gear: Cog, thing: string, way: Clock | null): Sign {
-        const words = signFor(thing)
-        const wide = wordsWide(words) + 6 + (way ? 10 : 0)
-        const x = Math.round(origin.x + gear.across * unit - wide / 2)
-        const reach = (gear.size + 0.2) * unit + 1
-        const y = Math.round(origin.y + gear.down * unit + (isSignAbove(gear) ? -reach - SIGN_HEIGHT : reach))
-        return { words, way, x: Math.max(plateAt.x + 2, Math.min(plateAt.x + plate.width - wide - 2, x)), y, width: wide, height: SIGN_HEIGHT }
+      function onTheMat({ isAbove: _isAbove, ...sign }: Hung): Sign {
+        return { ...sign, x: Math.round(origin.x + sign.x), y: origin.y + sign.y }
       }
     }
   }

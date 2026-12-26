@@ -1,13 +1,14 @@
-import type { Cog } from '@ld/little-fixing-core'
+import type { Board, Cog, Peg } from '@ld/little-fixing-core'
 import type { GearsLook } from '@/features/bench/gears/paint-gears'
 import type { Place } from '@/features/bench/gears/plan'
-import { boards, inTheWay, mesh, onThePegs, turnIt } from '@ld/little-fixing-core'
+import { boards, inTheWay, mesh, onThePegs, solve, turnIt } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cut, newSheet, PAINTS } from '@/features/bench/gears/cut'
 import { ENDS, hasReached, isOver, shakeAt, teethBy, travelAt } from '@/features/bench/gears/motion'
 import { createGearsPainter } from '@/features/bench/gears/paint-gears'
 import { fullSlots, middleOf, nearestPeg, planGears, spotOf, under } from '@/features/bench/gears/plan'
 import { allOf, anglesOf, joinedUp, TEETH, touches } from '@/features/bench/gears/train'
+import { CORAL } from '@/world/art/paint'
 import { standInCanvas } from './canvas'
 
 beforeEach(standInCanvas)
@@ -100,7 +101,8 @@ describe('turning it', () => {
     const far = [0, 200, 1000, 9000].map(ms => travelAt(ms, jam))
     const shakes = Array.from({ length: 200 }, (_, index) => shakeAt(index * 25, jam))
 
-    // 3. Check: less than half a square, a pixel each way, and then still
+    // 3. Check: less than half a square, a pixel each way, and then still. It is over long before gears that go would be
+    expect([isOver(300, jam), isOver(1500, jam)]).toEqual([false, true])
     expect(far[3]).toBe(far[2])
     expect(far[2]).toBeLessThan(0.5)
     expect(new Set(shakes)).toEqual(new Set([0, 1, -1]))
@@ -133,6 +135,22 @@ describe('the board on the mat', () => {
       expect(plan.signs.every(sign => insideOf(sign, plan.plate)), name).toBe(true)
       expect(plan.slots.every(slot => insideOf(slot, plan.tray)), name).toBe(true)
     }
+  })
+
+  it('never has a sign over a peg that something could go on', () => {
+    // 1. Set up: every board on every size of mat, and the pegs that have room for a gear at all
+    const plans = ALL.flatMap(board => MATS.map(([width, height]) => ({ board, plan: planGears(width, height, board) })))
+    const isAnyUse = (board: Board, peg: Peg) => board.tray.some(size => !inTheWay({ board, on: [] }, { ...peg, size }))
+
+    // 2. Do one thing: look for a sign with one of those behind it
+    const hidden = plans.flatMap(({ board, plan }) => board.pegs.filter(peg => isAnyUse(board, peg)).filter((peg) => {
+      const { x, y } = spotOf(plan, peg)
+      return plan.signs.some(sign => overlaps(sign, { x: x - 3, y: y - 3, width: 7, height: 7 }))
+    }).map(({ across, down }) => `${board.id} ${across},${down} at ${plan.width}`))
+
+    // 3. Check: none, and neither sign is over the other
+    expect(hidden).toEqual([])
+    expect(plans.filter(({ plan: { signs: [first, last] } }) => overlaps(first, last)).map(({ board }) => board.id)).toEqual([])
   })
 
   it('has pegs a thumb can tell apart, and places in the tray as big as a thumb', () => {
@@ -190,6 +208,31 @@ describe('the board on the mat', () => {
     // 3. Check: sixteen of them
     expect(teeth).toBe(16)
     expect(() => cut(sheet, { x: -4, y: 58, size, unit, angle: 1, paint: PAINTS.mine })).not.toThrow()
+  })
+
+  it('has the arrow on the last one another colour when it goes backwards, as well as the other way round', () => {
+    // 1. Set up: a brush that remembers its colours, and the belt with a row that goes backwards
+    const colours = new Set<string>()
+    const brush = new Proxy({}, {
+      get: () => () => {},
+      set: (_, name, value) => {
+        if (name === 'fillStyle')
+          colours.add(value as string)
+        return true
+      },
+    }) as CanvasRenderingContext2D
+    const paint = createGearsPainter(planGears(...MAT, BELT), BELT)
+    const used = (on: Cog[]) => {
+      colours.clear()
+      paint(brush, { on, full: BELT.tray.map(() => true), held: null, over: null, litPegs: [], litSlot: null, bumped: null, turned: turnIt(BELT, on), ms: ENDS, isCalm: false })
+      return colours.has(CORAL)
+    }
+
+    // 2. Do one thing: turn it the right way, and then backwards
+    const seen = [used(BELT.answer), used(solve(BELT).backwards[0]!)]
+
+    // 3. Check: only the second
+    expect(seen).toEqual([false, true])
   })
 
   it('paints every board on every size of mat, whichever way it goes', () => {
