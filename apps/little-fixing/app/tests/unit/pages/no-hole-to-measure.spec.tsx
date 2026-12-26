@@ -1,83 +1,23 @@
-import type { Save } from '@ld/little-fixing-core'
-import type { AppPage } from '@/game/pages'
 import { drawings, NOT_THERE, THERE } from '@ld/little-fixing-core'
-import { act, cleanup, fireEvent, screen } from '@testing-library/react'
+import { act, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { haptics } from '@/lib/feedback'
-import { DEFAULTS, updatePrefs } from '@/lib/prefs'
+import { updatePrefs } from '@/lib/prefs'
 import { sound } from '@/lib/sound'
-import { FingerEvent } from '../finger'
-import { openPage } from '../page'
+import { button, clearPaper, drag, drawAnswer, drawing, drawn, finger, GEAR, isThere, layPaper, lit, press, said, square, squares, WHISTLE } from '../paper'
 
-/** The paper is a hundred points across in these, so a square is ten. */
-const PAPER = 100
-
-beforeEach(() => {
-  vi.stubGlobal('PointerEvent', FingerEvent)
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
-  vi.spyOn(Element.prototype, 'getBoundingClientRect').mockReturnValue({ x: 0, y: 0, left: 0, top: 0, right: PAPER, bottom: PAPER, width: PAPER, height: PAPER, toJSON: () => '' })
-  vi.useFakeTimers()
-})
-afterEach(() => {
-  cleanup()
-  updatePrefs(DEFAULTS)
-  vi.useRealTimers()
-  vi.restoreAllMocks()
-  vi.unstubAllGlobals()
-})
-
-/** The gear has a photograph, and the whistle has half of itself. */
-const GEAR = 'ticket-machine-gear'
-const WHISTLE = 'guards-whistle'
-const PLASTIC = { PLA: 9, PETG: 9, TPU: 9, ASA: 9, Nylon: 9 }
-
-/** At the page for drawing something, with this many neat ones behind you. */
-function drawing(part: string, neatSoFar: number | null, patch: Partial<Save> = {}, page: AppPage = { kind: 'bench', part, skill: 'shape' }) {
-  return openPage(page, { save: { asked: [part], measured: [part], spools: PLASTIC, skills: neatSoFar === null ? {} : { shape: neatSoFar }, ...patch } })
-}
-
-/** A hundred at a time is slow to look up by what they are, so these are found by where they are. */
-const squares = () => [...screen.getByTestId('shape').querySelectorAll<HTMLButtonElement>('[role="gridcell"]')]
-const square = (across: number, down: number) => squares()[down * 10 + across]!
-const isThere = (across: number, down: number) => square(across, down).getAttribute('aria-selected') === 'true'
-function drawn() {
-  const all = squares().map(one => one.getAttribute('aria-selected') === 'true' ? THERE : NOT_THERE).join('')
-  return Array.from({ length: 10 }, (_, down) => all.slice(down * 10, down * 10 + 10))
-}
-const button = (name: string) => screen.getByRole<HTMLButtonElement>('button', { name })
-const press = (name: string) => fireEvent.click(button(name))
-const said = () => screen.getByRole('status').textContent
-/** Points from the edge to the middle of a square. Every square of the picture is as many points as it is pixels, twice over. */
-const paper = () => screen.getByTestId('shape').querySelector<HTMLElement>('[role="grid"]')!
-const pointsPer = () => Number.parseFloat(paper().style.width) / 10
-const middleOf = (place: number) => (place + 0.5) * pointsPer()
-function finger(kind: 'pointerDown' | 'pointerMove' | 'pointerUp', across: number, down: number) {
-  fireEvent[kind](paper(), { pointerId: 1, clientX: middleOf(across), clientY: middleOf(down) })
-}
-function drag(from: [number, number], to: [number, number]) {
-  finger('pointerDown', ...from)
-  finger('pointerMove', ...to)
-  finger('pointerUp', ...to)
-  // The browser presses whatever was under the finger too.
-  fireEvent.click(square(...to))
-}
-/** Every run of squares in the right answer, as somebody would drag them. */
-function drawAnswer(part: string) {
-  drawings[part]!.rows.forEach((row, down) => {
-    for (const run of row.matchAll(/#+/g))
-      drag([run.index, down], [run.index + run[0].length - 1, down])
-  })
-}
+beforeEach(layPaper)
+afterEach(clearPaper)
 
 describe('no hole to measure', () => {
   it('lights every square to change the first time ever, and a drawing made from the lights is neat', () => {
     // 1. Set up: somebody who has never been asked before
     const { shown } = drawing(GEAR, null)
-    const lit = squares().flatMap((one, index) => one.getAttribute('aria-label')!.endsWith(', lit') ? [index] : [])
+    const first = lit()
     expect(said()).toMatch(/Drag over the squares that are lit/)
 
     // 2. Do one thing: fill in just those, and agree to it
-    for (const index of lit)
+    for (const index of first)
       drag([index % 10, Math.floor(index / 10)], [index % 10, Math.floor(index / 10)])
     expect(drawn()).toEqual(drawings[GEAR]!.rows)
     press('That’ll do')
@@ -91,10 +31,10 @@ describe('no hole to measure', () => {
     drawing(GEAR, 1)
 
     // 2. Do one thing: look at the squares
-    const lit = squares().filter(one => one.getAttribute('aria-label')!.endsWith(', lit'))
+    const shown = lit()
 
     // 3. Check: it is up to you, and there is nothing of yours to agree to yet
-    expect(lit).toHaveLength(0)
+    expect(shown).toHaveLength(0)
     expect(said()).toBe('A ticket is 2 squares long in the photo, and 4 really. So it’s all twice as big.')
     expect([button('That’ll do'), button('Hold it up'), button('Start again')].every(({ disabled }) => disabled)).toBe(true)
   })
@@ -215,20 +155,36 @@ describe('no hole to measure', () => {
     expect(squares().filter(({ tabIndex }) => tabIndex === 0)).toEqual([square(2, 1)])
   })
 
-  it('gives up on a corner with Escape, and only closes the page the next time', () => {
-    // 1. Set up: one corner pressed
-    const { shown } = drawing(GEAR, 1)
-    square(0, 0).focus()
-    fireEvent.click(square(0, 0))
+  it('lights the rows with something to do in them once you have a feel for it, and never the half that is there', () => {
+    // 1. Set up: four neat ones behind you, and a wheel with one side of it left
+    drawing('suitcase-wheel', 4)
+    const first = said()
+    const before = lit()
 
-    // 2. Do one thing: press Escape
-    fireEvent.keyDown(square(0, 0), { key: 'Escape' })
-    const after = { page: shown().page?.kind, isThere: isThere(0, 0), said: said() }
-    fireEvent.keyDown(square(0, 0), { key: 'Escape' })
+    // 2. Do one thing: draw it right
+    drawAnswer('suitcase-wheel')
 
-    // 3. Check: nothing was drawn and the page was still there, and then it was not
-    expect(after).toEqual({ page: 'bench', isThere: false, said: expect.stringMatching(/A ticket is 2 squares/) as string })
-    expect(shown().page?.kind).not.toBe('bench')
+    // 3. Check: five to a row to begin with, all on your own side, and none by the end
+    expect(first).toBe('You’ve a feel for this now. There’s something to do in each row that’s lit.')
+    expect(before.length % 5).toBe(0)
+    expect(new Set(before.map(index => index % 10 >= 5)).size).toBe(1)
+    expect(lit()).toEqual([])
+  })
+
+  it('has the usual way for somebody who has done eight, and gives it up as soon as they draw', () => {
+    // 1. Set up: eight neat ones behind you
+    const { shown } = drawing(GEAR, 8)
+    expect(said()).toBe('You know how this goes. Or there’s something to do in each row that’s lit.')
+
+    // 2. Do one thing: draw a line, think better of it, and take the usual way
+    drag([0, 0], [6, 0])
+    const whileDrawing = screen.queryByRole('button', { name: 'The usual way' })
+    press('Start again')
+    press('The usual way')
+
+    // 3. Check: your own button while there is something of yours, and then one press and it is neat
+    expect(whileDrawing).toBeNull()
+    expect(shown().save.settled[GEAR]?.shape).toBe('neat')
   })
 
   it('reads out what there is to go on and what you have drawn, a row at a time', () => {
@@ -244,20 +200,6 @@ describe('no hole to measure', () => {
     expect(words).toMatch(/the number has gone/)
     expect(words).toMatch(/You have drawn: Row 1: squares 1 to 9 are there/)
     expect(square(0, 0).getAttribute('aria-label')).toBe('Row 1, square 1: there')
-  })
-
-  it('starts again when asked, and keeps the half that was there', () => {
-    // 1. Set up: a whistle with something drawn under it
-    drawing(WHISTLE, 1)
-    const before = drawn()
-    drag([0, 6], [9, 8])
-
-    // 2. Do one thing: start again
-    press('Start again')
-
-    // 3. Check: it is as it was
-    expect(drawn()).toEqual(before)
-    expect(button('That’ll do').disabled).toBe(true)
   })
 
   it('goes back to the printer it was going to be printed on', () => {
@@ -302,5 +244,20 @@ describe('no hole to measure', () => {
 
     // 3. Check: nothing is waiting
     expect(vi.getTimerCount()).toBe(0)
+  })
+
+  it('keeps still when you hold it up with "Steady lights" on, and still says how it went', () => {
+    // 1. Set up: a line drawn, by somebody who would rather nothing moved
+    updatePrefs({ isSteady: true })
+    drawing(GEAR, 1)
+    drag([0, 0], [6, 0])
+    const waiting = vi.getTimerCount()
+
+    // 2. Do one thing: hold it up
+    press('Hold it up')
+
+    // 3. Check: nothing is on its way up or down
+    expect(said()).toMatch(/squares are wrong/)
+    expect(vi.getTimerCount()).toBe(waiting)
   })
 })

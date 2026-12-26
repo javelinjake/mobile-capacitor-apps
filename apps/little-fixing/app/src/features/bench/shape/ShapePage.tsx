@@ -1,12 +1,14 @@
+import type { ShapeState } from '@ld/little-fixing-core'
 import type { SkillPageProps } from '../skill-page'
 import type { Stroke } from './plan'
 import type { Saying } from './words'
 import { isYours, litSquares, shapeSkill } from '@ld/little-fixing-core'
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
 import { BenchLayout } from '../BenchLayout'
 import { ShapePicture } from './ShapePicture'
+import { putAside, throwAway, unfinished } from './unfinished'
 import { useHoldUp } from './use-hold-up'
 import { longestFor, sayingFor, titleFor } from './words'
 
@@ -15,14 +17,20 @@ import { longestFor, sayingFor, titleFor } from './words'
  * or a sketch with a number gone. You can hold it up as often as you like, and it says how many squares are wrong.
  */
 export function ShapePage({ bench }: SkillPageProps) {
-  const { start, knack, isCalm } = bench
+  const { start, knack, isCalm, play } = bench
   const { id } = start.part
-  const [state, setState] = useState(() => shapeSkill.begin(start))
-  const [saying, setSaying] = useState<Saying>('before')
+  const [state, setState] = useState(() => {
+    const first = shapeSkill.begin(start)
+    return unfinished(play, first) ?? first
+  })
+  const isEmpty = state.rows === shapeSkill.move(state, { do: 'start-again' }).rows
+  const [saying, setSaying] = useState<Saying>(isEmpty ? 'before' : 'drawing')
   const [stroke, setStroke] = useState<Stroke | null>(null)
+  /** What you had when you pressed "Start again", until you draw something else. It is right beside "Hold it up". */
+  const [rubbedOut, setRubbedOut] = useState<ShapeState | null>(null)
   const { held, holdUp } = useHoldUp(isCalm)
   const lit = useMemo(() => litSquares(state, knack).filter(square => isYours(state, square)), [state, knack])
-  const isEmpty = state.rows === shapeSkill.move(state, { do: 'start-again' }).rows
+  useEffect(() => putAside(play, state, isEmpty), [play, state, isEmpty])
 
   function goOn(next: Stroke | null) {
     if (next && !stroke)
@@ -33,6 +41,7 @@ export function ShapePage({ bench }: SkillPageProps) {
   function draw({ from, to, isThere }: Stroke) {
     sound.play(isThere ? 'pencil' : 'rubber')
     setState(before => shapeSkill.move(before, { do: 'draw', from, to, isThere }))
+    setRubbedOut(null)
     setSaying('drawing')
   }
 
@@ -40,20 +49,34 @@ export function ShapePage({ bench }: SkillPageProps) {
     const next = shapeSkill.move(state, { do: 'hold-up' })
     sound.play(next.wrong === 0 ? 'layer-down' : 'catch')
     setState(next)
+    // A corner you had pressed is let go of. What it says now is how this went, and not how big that was.
+    setStroke(null)
     setSaying('held-up')
     holdUp()
   }
 
   function startAgain() {
     sound.play('rubber')
-    setState(before => shapeSkill.move(before, { do: 'start-again' }))
+    setState(shapeSkill.move(state, { do: 'start-again' }))
+    setRubbedOut(state)
+    setStroke(null)
+    setSaying('before')
+  }
+
+  function putItBack(before: ShapeState) {
+    sound.play('pencil')
+    setState(before)
+    setRubbedOut(null)
+    setStroke(null)
     setSaying('drawing')
   }
 
   function settle() {
     const result = shapeSkill.result(shapeSkill.move(state, { do: 'settle' }))
-    if (result)
-      bench.finish(result)
+    if (!result)
+      return
+    throwAway(play, state)
+    bench.finish(result)
   }
 
   return (
@@ -68,7 +91,7 @@ export function ShapePage({ bench }: SkillPageProps) {
     >
       <div className="flex gap-2">
         <button type="button" className="btn btn-outline min-h-11 flex-1 px-1" disabled={isEmpty} onClick={holdItUp}>Hold it up</button>
-        <button type="button" className="btn btn-outline min-h-11 flex-1 px-1" disabled={isEmpty} onClick={startAgain}>Start again</button>
+        <button type="button" className="btn btn-outline min-h-11 flex-1 px-1" disabled={isEmpty && !rubbedOut} onClick={() => rubbedOut ? putItBack(rubbedOut) : startAgain()}>{rubbedOut ? 'Put it back' : 'Start again'}</button>
       </div>
     </BenchLayout>
   )

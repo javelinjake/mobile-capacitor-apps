@@ -214,6 +214,23 @@ describe('things that move', () => {
     expect(shown().page?.kind).not.toBe('bench')
   })
 
+  it('hears Escape from anywhere on the page while a gear is in your hand', () => {
+    // 1. Set up: one on its peg, another in your hand, and then Tab as far as the buttons
+    const { shown } = joining(1)
+    putOn([BELT.answer[0]!])
+    fireEvent.click(tray(0))
+    const turnIt = screen.getByRole('button', { name: 'Turn it' })
+    turnIt.focus()
+
+    // 2. Do one thing: press Escape there
+    fireEvent.keyDown(turnIt, { key: 'Escape' })
+
+    // 3. Check: the one in your hand is back in the tray, and the board is still there with the other on it
+    expect(shown().page?.kind).toBe('bench')
+    expect(tray(0).getAttribute('aria-label')).toBe(`Gear of size ${BELT.tray[0]}, in the tray`)
+    expect(pegOf(BELT.answer[0]!).getAttribute('aria-label')).toMatch(/gear of size/i)
+  })
+
   it('moves one from peg to peg under a finger, above it where it can be seen, and puts it back if you let go over nothing', () => {
     // 1. Set up: one on its peg
     joining(1)

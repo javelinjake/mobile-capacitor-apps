@@ -51,6 +51,7 @@ The drawings for later steps are done too: landing lamp, HELLO letter, organ car
 - The words for a screen reader give each row as numbers: "Row 3: squares 2 to 4 are there."
 - Drawings live in `core/src/bench/shapes.ts` as rows of dots and hashes, so they can be read in a review. `check` works each one out again from its clue and nothing else.
 - You draw from one corner to another, so a whole block of squares is one stroke with a thumb and two presses with a keyboard.
+- A drawing you shut the page on is still on the bench when you come back to it, for as long as the game is open. "Start again" is beside "Hold it up", so it turns into "Put it back" until you draw something else.
 
 ## Things that move (the works)
 
@@ -110,7 +111,7 @@ How a skill's page joins the bench is written at the top of `app/src/features/be
 | --- | --- | --- | --- |
 | The skill | `waySkill` in `way.ts` | `shapeSkill` in `shape.ts` | `gearsSkill` in `gears.ts` |
 | A finger | Turns it. Let go, and it settles on the nearest way | Fills from one corner to another, or rubs out if the first square was full | Drags a gear from the tray or a peg. It rides above your thumb |
-| A keyboard | A button for each way | The arrow keys, and press one corner and then the other | Press a gear, then a peg. Escape puts it back |
+| A keyboard | A button for each way | The arrow keys, and press one corner and then the other | Press a gear, then a peg. Escape puts it back, wherever on the page you have got to |
 | The free help | "Bend one and see". What came of it stays under the name: holds, snaps, or props | "Hold it up" | "Turn it", and "Show me one" for one right gear |
 | Lit the first time | The right way, `litLays` | Every square to change, `litSquares` | One gear and its peg, `litPegs` |
 | For a screen reader | `layAloud`, `bentAloud` | `clueAloud`, `rowAloud`, `wrongAloud` | `boardAloud`, `pegAloud`, `touchingAloud`, `tooCloseAloud`, `turningAloud` |

@@ -20,23 +20,26 @@ export function useLifted(): { lift: (event: { timeStamp: number }) => void, isS
   }
 }
 
-/** Escape puts down what you are in the middle of, and keeps the page open. The page itself listens closer in than React does, so this does too. */
+/**
+ * Escape puts down what you are in the middle of, wherever on the page you have got to, and keeps the page open. The page
+ * itself listens closer in than React does, so this hears it on the way in, before the page can.
+ */
 export function useEscape(within: RefObject<HTMLElement | null>, isBusy: boolean, onEscape: () => void) {
   const latest = useRef(onEscape)
   useEffect(() => {
     latest.current = onEscape
   })
   useEffect(() => {
-    const on = within.current
+    const on = within.current?.closest('[role="dialog"]')
     if (!on || !isBusy)
       return
-    const listen = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape')
+    const listen = (event: Event) => {
+      if (!(event instanceof KeyboardEvent) || event.key !== 'Escape')
         return
       event.stopPropagation()
       latest.current()
     }
-    on.addEventListener('keydown', listen)
-    return () => on.removeEventListener('keydown', listen)
+    on.addEventListener('keydown', listen, true)
+    return () => on.removeEventListener('keydown', listen, true)
   }, [within, isBusy])
 }
