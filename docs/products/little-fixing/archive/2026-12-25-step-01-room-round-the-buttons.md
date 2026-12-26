@@ -80,6 +80,8 @@ The rule is in `docs/mobile-ux.md`: buttons that float over something you can ta
 
 **What the browser showed.** At the four sizes, for every way of walking, all three sizes of button, and swapped and not (96 ways in all), 47,000 real taps on a grid over both corners and round Controls. None of them set off a walk, except where they are meant to: on the walking side with "Follows thumb" and "Just tap", and beside A and B with "Just tap". With the corners taken away, 17 to 19 of 21 near misses did.
 
+And with "Just tap", the whole village walked by finger alone, from every way into a room to every way out of it: 166 of them, 14 times over, on 568 by 320, 667 by 375, 844 by 390, half of a split screen and 320 by 568 upright. You can always get out. Where the way out is right in front of you and under A, as at the bottom of the allotments with large buttons, it takes a tap a few steps back first. The arrows, the joystick, "Follows thumb" and a keyboard walk straight out of it.
+
 **Not tried:** a real thumb on a real phone.
 
 ## Done when
