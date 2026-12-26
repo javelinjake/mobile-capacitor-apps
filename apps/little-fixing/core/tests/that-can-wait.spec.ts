@@ -12,7 +12,7 @@ import { village } from '../src/rules/village'
 import { questWords } from '../src/story/quests'
 import * as told from '../src/story/told'
 import { nightsAfter } from './quest-player'
-import { nothingLeft } from './quiet-village'
+import { everyScene, nothingLeft } from './quiet-village'
 import { questsOver } from './save-with'
 
 const bed = { room: 'bedroom', thing: 'bed' }
@@ -58,6 +58,23 @@ describe('an order that nobody can start on yet', () => {
     expect(until).toEqual([11, 11])
     expect(said).toEqual(['It’ll all keep until Thursday. Sleep in until then?', 'Nobody needs anything until Thursday. Sleep in until then?'])
     expect(today).toEqual([[{ kind: 'quiet', until: 11, keeps: true }], [{ kind: 'quiet', until: 11 }]])
+  })
+})
+
+describe('something at home that you have heard go', () => {
+  it('keeps until you have had a look, and the bed and the line at the bottom both know about it', () => {
+    // 1. Set up: an empty Monday when you heard the lid of the kettle go some mornings ago, and the same with it mended
+    const mended = nothingLeft(8, ['queue-post-tops'], { seen: [...everyScene, 'heard-kettle-lid-knob'] })
+    const { 'kettle-lid-knob': _, ...fitted } = mended.fitted
+    const saves = [{ ...mended, fitted }, mended]
+
+    // 2. Do one thing: look at the bed, and read the line, each time
+    const said = saves.map(save => told.sleepInUntil(save.day, sleepsInUntil(village, save)!, isAnythingWaiting(village, save)))
+    const lines = saves.map(line)
+
+    // 3. Check: you can lie in either way, but only one of them says that there is nothing at all
+    expect(said).toEqual(['It’ll all keep until Thursday. Sleep in until then?', 'Nobody needs anything until Thursday. Sleep in until then?'])
+    expect(lines).toEqual(['Have a look at the kettle, in the kitchen', 'Nobody needs you until Thursday. There’s bed'])
   })
 })
 

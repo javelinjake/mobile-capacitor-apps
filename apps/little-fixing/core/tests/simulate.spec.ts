@@ -248,8 +248,8 @@ describe('somebody who goes to the beach some mornings', () => {
     const [never, goes] = kinds.map(kind => simulate(village, walk, kind, 3))
     const { save } = playThrough(village, walk, GOES_TO_THE_BEACH, 1)
 
-    // 3. Check: all 60 done, within three days of each other, and twelve or more of the 18 finds
-    expect(goes!.parts).toBe(60)
+    // 3. Check: all 60 and the eight in the house done, within three days of each other, and twelve or more of the 18 finds
+    expect(goes!.parts).toBe(68)
     expect(Math.abs(goes!.days - never!.days)).toBeLessThanOrEqual(3)
     expect(Object.keys(save.finds).length).toBeGreaterThanOrEqual(12)
   })
