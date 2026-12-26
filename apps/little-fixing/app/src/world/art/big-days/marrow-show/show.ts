@@ -3,6 +3,7 @@ import type { Vegetable } from '../../kit/vegetables'
 import type { Brush } from '../../paint'
 import { dressOf } from '../../../dress'
 import { paintPartyFlags } from '../../kit/big-days'
+import { grass } from '../../kit/ground'
 import { wearing } from '../../kit/months'
 import { oval, roundThing } from '../../kit/shapes'
 import { paintBeanPole, vegetables } from '../../kit/vegetables'
@@ -17,7 +18,7 @@ const TALL = 150
 export function paintAllotment(width: number, height: number, save: Save) {
   return wearing(dressOf('allotments', save), () => picture(width, height, (brush) => {
     const hedge = Math.max(17, Math.round(height * 0.17))
-    box(brush, '#A9DCF3', 0, 0, width, hedge)
+    box(brush, '#A7DBF4', 0, 0, width, hedge)
     // Clipped, by somebody who had other things on.
     for (let x = -6; x < width; x += 11) {
       const tall = 7 + Math.floor(scatter(x, 1, 261) * 4)
@@ -25,10 +26,8 @@ export function paintAllotment(width: number, height: number, save: Save) {
       oval(brush, '#48B06E', x + 2, hedge - tall + 1, 12, tall)
       oval(brush, '#7FD48E', x + 3, hedge - tall + 2, 5, 2)
     }
-    box(brush, '#6CC06A', 0, hedge, width, height - hedge)
+    grass(brush, 0, hedge, width, height - hedge)
     box(brush, 'rgba(32, 18, 58, 0.2)', 0, hedge, width, 3)
-    for (let blade = 0; blade < width * height / 90; blade++)
-      box(brush, scatter(blade, 3, 262) < 0.5 ? '#5BB05E' : '#86D07C', Math.floor(scatter(blade, 1, 262) * width), hedge + 5 + Math.floor(scatter(blade, 2, 262) * (height - hedge)), 2, 1)
     if (height >= TALL) {
       bed(brush, 10, hedge + 15, Math.round(width * 0.34), ['lettuce', 'leek'])
       bed(brush, Math.round(width * 0.56), hedge + 15, Math.round(width * 0.36), ['cabbage', 'onion'])
@@ -44,9 +43,9 @@ export function paintAllotment(width: number, height: number, save: Save) {
 
 function bed(brush: Brush, x: number, y: number, wide: number, rows: readonly Vegetable[]) {
   const deep = rows.length * 15 + 5
-  box(brush, '#A2683A', x - 1, y - 1, wide + 2, deep + 3)
-  box(brush, '#7A4A2B', x, y, wide, deep)
-  box(brush, '#5E3720', x, y, wide, 2)
+  box(brush, '#94633E', x - 1, y - 1, wide + 2, deep + 3)
+  box(brush, '#7A4F30', x, y, wide, deep)
+  box(brush, '#5F3B23', x, y, wide, 2)
   rows.forEach((kind, row) => vegetables(brush, x + 4, y + 4 + row * 15, wide - 6, kind))
 }
 

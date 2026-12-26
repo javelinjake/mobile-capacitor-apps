@@ -127,13 +127,13 @@ export const bearWords: { tries: Record<string, string>, asks: Line, clues: Reco
   right: lall('That is what it says. The bear has been told, and it is taking it very well.'),
   wrong: lall('That is not what it says. The bear would like it known that it was very nearly flattered.'),
   also: {
-    'Dev': dev('That’s what I put! I looked at it, and it looked at me, and I put that, and had a lie down.'),
-    'Wren': wren('That’s what I said! I said that! We’re the SAME!'),
-    'Len': len('I put that. That’s a good plain bear’s name, that is.'),
-    'Pat': pat('I put that as well. Best handwriting, and the full postcode.'),
-    'Marta': voice('Marta')('That’s mine. I said it without thinking. It’s the only way I get anything said.'),
-    'Bex': bex('Oh, that’s what I put, love! We’ll have to share. I’ll do the winters.'),
-    'Sunita': sunita('I put that one, love. It’s got a look about it of somebody who has two sugars.'),
+    Dev: dev('That’s what I put! I looked at it, and it looked at me, and I put that, and had a lie down.'),
+    Wren: wren('That’s what I said! I said that! We’re the SAME!'),
+    Len: len('I put that. That’s a good plain bear’s name, that is.'),
+    Pat: pat('I put that as well. Best handwriting, and the full postcode.'),
+    Marta: voice('Marta')('That’s mine. I said it without thinking. It’s the only way I get anything said.'),
+    Bex: bex('Oh, that’s what I put, love! We’ll have to share. I’ll do the winters.'),
+    Sunita: sunita('I put that one, love. It’s got a look about it of somebody who has two sugars.'),
   },
 }
 

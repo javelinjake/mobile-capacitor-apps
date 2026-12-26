@@ -1,6 +1,6 @@
 import type { Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { bigDayWords, growers, marrowGame as game, lastYearWords } from '../src'
+import { bigDayWords, marrowGame as game, growers, lastYearWords } from '../src'
 
 /** Six marrows: that the numbers always give two of them away, and never any of the others, and what becomes of whatever you make of it. */
 

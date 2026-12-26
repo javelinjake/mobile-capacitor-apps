@@ -1,5 +1,5 @@
 import type { Save } from '@ld/little-fixing-core'
-import { bearWords, bigDayWords, cushionWords, feteGame as game, feteWaves, hooplaWords } from '@ld/little-fixing-core'
+import { bearWords, bigDayWords, cushionWords, feteWaves, feteGame as game, hooplaWords } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'

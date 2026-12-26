@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isCupAtHome, regattaGame as game } from '../src'
+import { regattaGame as game, isCupAtHome } from '../src'
 
 /** Toy boats: that thinking wins it, that no hull is the best one, and that it is worth watching. */
 

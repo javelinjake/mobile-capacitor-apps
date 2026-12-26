@@ -23,7 +23,7 @@ const HERE = { room: 'allotments', at: { x: 25, y: 21 }, facing: 'up' } as const
 const DAY = 34
 const ID = 'marrow-show'
 const words = bigDayWords[ID]!
-const opened = (save: Partial<Save> = {}) => openPage({ kind: 'big-day', day: ID }, { save: { day: DAY, minute: 10 * 60 + 5, open: ['home', 'street', 'garden', 'allotments'], ...save }, here: HERE })
+const opened = (save: Partial<Save> = {}) => openPage({ kind: 'big-day', day: ID }, { save: { day: DAY, minute: 10 * 60 + 5, open: ['home', 'street', 'allotments'], ...save }, here: HERE })
 type Page = ReturnType<typeof opened>
 
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
@@ -204,7 +204,7 @@ describe('the Marrow Show', () => {
     pressed.push(pressA())
 
     // 3. Check: it did all of that, and there was nothing for A to press until one of the two had been picked
-    expect(pressed).toEqual(['Measure it', 'Next one', 'Measure it', '?', 'The rosettes', 'That’s it', undefined, 'Say so'])
+    expect(pressed).toEqual(['Measure it', 'Next one', 'Measure it', '?Mark it', 'The rosettes', 'That’s it', undefined, 'Say so'])
     expect(asked).toContain(`by ${show[1]!.who}’s`)
     expect(how(page)?.went).toMatch(/near|popped/)
   })

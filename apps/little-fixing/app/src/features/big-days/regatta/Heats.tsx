@@ -11,7 +11,7 @@ import { BigDayPicture } from '../BigDayPicture'
 import { useKeptFocus } from '../use-kept-focus'
 import { AskMags, OneOf } from './OneOf'
 import { useRace } from './use-race'
-import { AND_THEN, chipsFor, coursePicture, heatWords, LET_GO, LONGEST_OF_THE_HEATS, nameOf, NEXT_HEAT, PRIZES, raceIsOver, SAIL_WORDS, SHOUT, said, TITLE, TO_THE_FINISH } from './words'
+import { AND_THEN, chipsFor, coursePicture, heatWords, LET_GO, LONGEST_OF_THE_HEATS, nameOf, NEXT_HEAT, PRIZES, raceIsOver, said, SAIL_WORDS, SHOUT, TITLE, TO_THE_FINISH } from './words'
 
 const { heatFor, HEATS, howItWent, SAILS, standings } = game
 /** Where the arrows can be: the sail, and then the two buttons at the foot. */

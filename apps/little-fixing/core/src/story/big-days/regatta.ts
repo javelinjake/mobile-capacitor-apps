@@ -8,23 +8,23 @@ const kit = voice('Kit')
 /** August. Six toy boats, three heats, and a cup the size of an egg cup, because it is one. */
 export const regatta: BigDayWords = {
   news: {
-    'Mags': [
+    Mags: [
       'REGATTA! SATURDAY! Eleven o’clock! Off the long quay! Toy boats! Six of them! I’ve got the WHISTLE!',
       'Print yourself a boat! Wide one, long one, or two side by side! There’s a bucket of old ones if you don’t!',
     ],
-    'Wren': [
+    Wren: [
       'It’s the REGATTA on Saturday! At eleven! In the harbour! In actual SEA! I’m in it! My boat’s got a digger on!',
       'You have to print a boat. You can have a wide one, or a long one, or TWO AT ONCE. I’d have two at once.',
     ],
-    'Pat': [
+    Pat: [
       'It’s the Regatta on Saturday, eleven o’clock, at the harbour. I’ve had three cards about it. All from Mags.',
       'Toy boats. You print the hull. Wide, long, or two side by side. People have moved house over less.',
     ],
-    'Len': [
+    Len: [
       'Regatta, Saturday. Eleven o’clock, by the quay. Toy boats. Mine’s come out as a tram.',
       'You’d want to print a hull. Wide, long, or a pair of them. Don’t ask me which. I’d only say tram.',
     ],
-    'Dov': [
+    Dov: [
       'Regatta on Saturday. Eleven till three, off the quay. Toy boats. It’s free. I’ve asked her twice.',
       'You’ll want a hull. Wide, long, or two together. And you just print one. I can’t compete with that.',
     ],
@@ -174,11 +174,11 @@ export const regatta: BigDayWords = {
     'Marta': 'I went in, in the end. Nobody’d fallen in. I just fancied it.',
   },
   nextDay: {
-    'Mags': 'Quiet today! I blew the whistle, just to see! ELEVEN people came running!',
-    'Marta': 'Wren took the boat to bed. I found it this morning, moored to a foot.',
-    'Fitz': 'I had her with butter, and a little pepper. She was always a giving vessel.',
-    'Noor': 'My boat has dried out on the office radiator. It is a form again. I’ve had to approve it.',
-    'Joyce': 'There’s a very small boat in with the bees. Nobody’s owned up. They’ve started on the sail.',
+    Mags: 'Quiet today! I blew the whistle, just to see! ELEVEN people came running!',
+    Marta: 'Wren took the boat to bed. I found it this morning, moored to a foot.',
+    Fitz: 'I had her with butter, and a little pepper. She was always a giving vessel.',
+    Noor: 'My boat has dried out on the office radiator. It is a form again. I’ve had to approve it.',
+    Joyce: 'There’s a very small boat in with the bees. Nobody’s owned up. They’ve started on the sail.',
   },
   missed: {
     Mags: 'You missed the Regatta! Doesn’t matter! I’ll do it for you! SPLASH! There! That was most of it!',

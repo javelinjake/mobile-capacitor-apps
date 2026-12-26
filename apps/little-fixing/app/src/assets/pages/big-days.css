@@ -111,9 +111,16 @@
       .lf-more > .grid > p {
         line-height: 1.25rem;
       }
+      .lf-after > p {
+        line-height: 1.25rem;
+      }
       > .lf-choices {
         flex-grow: 1.25;
       }
+    }
+    /* As small as a thumb will have it, however large the words are. */
+    .lf-way {
+      min-height: 44px;
     }
     .lf-ways,
     .lf-ways-three {

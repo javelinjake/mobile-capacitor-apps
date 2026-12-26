@@ -198,11 +198,11 @@ export const marrowShow: BigDayWords = {
     'Noor': 'I’ve put the string in a drawer, and signed across the drawer.',
   },
   nextDay: {
-    'Fitz': 'She has her rosette on her pillow. I have a chair. We’re both very happy.',
-    'Sunita': 'It’s marrow cake today, love. And marrow scones. And I’ve done a marrow coffee, but don’t.',
-    'Kit': 'We did marrow and chips last night. Basically chips. We put the marrow near it.',
-    'Len': 'There’s been a marrow on the tram since yesterday. It’s got off at the harbour twice.',
-    'Bex': 'I made the pie, and nobody could cut it. So Brian’s in the garden. He’s got a hat.',
+    Fitz: 'She has her rosette on her pillow. I have a chair. We’re both very happy.',
+    Sunita: 'It’s marrow cake today, love. And marrow scones. And I’ve done a marrow coffee, but don’t.',
+    Kit: 'We did marrow and chips last night. Basically chips. We put the marrow near it.',
+    Len: 'There’s been a marrow on the tram since yesterday. It’s got off at the harbour twice.',
+    Bex: 'I made the pie, and nobody could cut it. So Brian’s in the garden. He’s got a hat.',
   },
   missed: {
     Fitz: 'You weren’t at the show! No matter! I was second! It’s exactly as if you’d been there!',

@@ -64,13 +64,13 @@ export function hooplaFor(save: Pick<Save, 'seed' | 'day'>): Hoopla {
 /** How many steps the wind takes a ring on the way there. */
 export const carried = (hard: number): number => numbers.carries[hard >= numbers.carriesFrom ? 1 : 0]!
 
+const clamp = (value: number, least: number, most: number) => Math.max(least, Math.min(most, value))
+
 /** One more step left, right, harder or softer. The very same throw at either end. */
 export function aimed(aim: Throw, { left = 0, hard = 0 }: Partial<Throw>): Throw {
   const next = { left: clamp(aim.left + left, -ACROSS, ACROSS), hard: clamp(aim.hard + hard, 1, HARDEST) }
   return next.left === aim.left && next.hard === aim.hard ? aim : next
 }
-
-const clamp = (value: number, least: number, most: number) => Math.max(least, Math.min(most, value))
 
 /** Where your hand has wandered to after so many seconds: round and round in a figure of eight, and never far. */
 export function swayAt(seconds: number): Sway {

@@ -1,4 +1,4 @@
-import type { Line, regattaGame as game, RegattaRacer } from '@ld/little-fixing-core'
+import type { regattaGame as game, Line, RegattaRacer } from '@ld/little-fixing-core'
 import { chipsWords, offWords, raceWords, regattaGame, slipWords } from '@ld/little-fixing-core'
 
 /** What the page of the Regatta says itself. What Mags and Olwen say is in `core/src/story/big-days/regatta-race.ts`. */

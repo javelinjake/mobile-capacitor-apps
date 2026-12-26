@@ -1,7 +1,7 @@
 import type { regattaGame } from '@ld/little-fixing-core'
 import type { Brush } from '../../paint'
-import { oval, roundThing } from '../../kit/shapes'
 import { wordsWide, write } from '../../kit/letters'
+import { oval, roundThing } from '../../kit/shapes'
 import { box, CORAL, CREAM, outlined, picture, PLUM, YELLOW } from '../../paint'
 
 /** Your boat, close enough to see the lines in it, with the nut where you put it. */

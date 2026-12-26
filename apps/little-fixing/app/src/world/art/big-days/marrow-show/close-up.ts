@@ -1,9 +1,9 @@
 import type { Grower, marrowGame, Save } from '@ld/little-fixing-core'
 import type { Brush } from '../../paint'
 import { growers } from '@ld/little-fixing-core'
-import { write, wordsWide } from '../../kit/letters'
+import { wordsWide, write } from '../../kit/letters'
 import { box, CORAL, CREAM, outlined, PLUM, YELLOW } from '../../paint'
-import { DRESSED, drawMarrow } from './marrow'
+import { drawMarrow, DRESSED } from './marrow'
 import { drawCloth, paintAllotment, standBehind } from './show'
 
 /** One marrow, as big as it will go, with your callipers on it and whoever grew it standing right behind. */

@@ -13,7 +13,7 @@ import { stepThrough } from '../step-through'
 import { useFrames } from '../use-frames'
 import { useKeptFocus } from '../use-kept-focus'
 import { useCallipers } from './use-callipers'
-import { AFTER, ASK_JOYCE, BEFORE, closeUpPicture, JOYCE, LONGEST, MEASURE_IT, MEASURE_NAMES, NEXT_ONE, NOT_YET, QUESTION_MARK, said, THE_ROSETTES, TITLE } from './words'
+import { AFTER, ASK_JOYCE, BEFORE, closeUpPicture, JOYCE, LONGEST, MARK_IT, MARKED, MEASURE_IT, MEASURE_NAMES, NEXT_ONE, NOT_YET, QUESTION_MARK, said, THE_ROSETTES, TITLE } from './words'
 
 const { MEASURES } = game
 const [MARK, ASK, ROSETTES] = ['mark', 'ask', 'rosettes'] as const
@@ -147,7 +147,8 @@ export function Measuring({ save, show, notebook, at, lastYear, hasLongJaws, sty
           </button>
         ))}
         <button type="button" aria-pressed={isMarked} aria-label={`${QUESTION_MARK} by ${who}’s`} className={`lf-way ${isMarked ? 'lf-chosen' : ''}`} data-haptics="none" {...way(MARK)} onClick={mark}>
-          <span className="text-2xl leading-none">?</span>
+          <span>?</span>
+          <span className="text-sm leading-[1rem]">{isMarked ? MARKED : MARK_IT}</span>
         </button>
         <button type="button" className="lf-way" {...way(ASK)} onClick={ask}>{ASK_JOYCE}</button>
         <button type="button" className="lf-way" {...way(ROSETTES)} onClick={toTheRosettes}>{THE_ROSETTES}</button>

@@ -2,7 +2,7 @@ import type { Grower, marrowGame, Save } from '@ld/little-fixing-core'
 import type { Brush } from '../../paint'
 import { wordsWide, write } from '../../kit/letters'
 import { oval } from '../../kit/shapes'
-import { box, CREAM, outlined, PLUM, YELLOW } from '../../paint'
+import { box, CREAM, PLUM, YELLOW } from '../../paint'
 import { drawMarrow, drawRosette, PIECES } from './marrow'
 import { paintAllotment, standBehind } from './show'
 
@@ -20,7 +20,7 @@ export interface StandPlan {
 export const ACROSS = 3
 export function planStand(width: number, height: number): StandPlan {
   const front = height - 16
-  const step = Math.min(52, Math.round((height - 44) * 0.5))
+  const step = Math.min(44, Math.round((height - 44) * 0.5))
   return { width, height, rows: [front - step, front], cell: width / ACROSS, scale: Math.min(0.13, (width / ACROSS - 13) / 520) }
 }
 

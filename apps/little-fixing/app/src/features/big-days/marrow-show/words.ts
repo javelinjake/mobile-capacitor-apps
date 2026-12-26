@@ -1,4 +1,4 @@
-import type { Grower, Line, marrowGame as game } from '@ld/little-fixing-core'
+import type { marrowGame as game, Grower, Line } from '@ld/little-fixing-core'
 import { growers, joyceSays, marrowGame, marrowLines } from '@ld/little-fixing-core'
 
 /** What the page of the Marrow Show says itself. What everybody at it says is in `core/src/story/big-days/marrow-table.ts`. */
@@ -14,6 +14,8 @@ export const THE_ROSETTES = 'The rosettes'
 export const BEFORE = 'The one before'
 export const AFTER = 'The one after'
 export const QUESTION_MARK = 'Question mark'
+export const MARK_IT = 'Mark it'
+export const MARKED = 'Marked'
 export const ASK_JOYCE = 'Ask Joyce'
 export const SIX_MARROWS = 'Six marrows'
 export const BACK = 'Go back'
