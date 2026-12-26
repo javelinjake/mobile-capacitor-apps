@@ -3,6 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { whereIs, whoIsIn } from '../src/places/people'
 import { rooms } from '../src/places/rooms'
 import { wayOn } from '../src/play/glance'
+import { guide } from '../src/play/guide'
+import { yetToGreet } from '../src/play/party'
 import { playScene, sceneIn, sceneWith } from '../src/play/scenes'
 import { sleepsInUntil } from '../src/play/sleeping-in'
 import { talkTo } from '../src/play/talk'
@@ -68,6 +70,18 @@ describe('the housewarming', () => {
     expect(isPartyOn(before)).toBe(false)
     expect(inside[0]!.length).toBeLessThan(4)
     expect(inside[1]!.toSorted()).toEqual(EVERYBODY.toSorted())
+  })
+
+  it('is not on an evening with something else on it, though you were asked and missed the first one', () => {
+    // 1. Set up: seven in the evening on Thursday, when you were asked, and on the three evenings after it. She has asked you once
+    const evenings = [60, 61, 62, 63].map(day => asked({ day, minute: 19 * 60 }))
+
+    // 2. Do one thing: see whether they are round
+    const on = evenings.map(isPartyOn)
+
+    // 3. Check: not on the market’s evening or the stall’s, and on Sunday they are back
+    expect(evenings.map(({ day }) => dayName(day))).toEqual(['Thursday', 'Friday', 'Saturday', 'Sunday'])
+    expect(on).toEqual([true, false, false, true])
   })
 
   it('has nobody there that you have never met', () => {
@@ -148,9 +162,87 @@ describe('the housewarming', () => {
     // 2. Do one thing: look at the calendar, and at the bed
     const parties = Array.from({ length: 7 }, (_, index) => missed.day + index).filter(day => whatsOn(village, missed, day).some(({ kind }) => kind === 'party'))
 
-    // 3. Check: Wednesday, and there is no lying in past it
+    // 3. Check: Wednesday
     expect(parties).toEqual([59])
-    expect(sleepsInUntil(village, missed)).toBeNull()
+  })
+
+  it('is something to get up for, on a morning when there is nothing else', () => {
+    // 1. Set up: a Tuesday in June and a Friday in February with nobody needing anything. She has asked everybody, and on the last of them they have been
+    const seen = [...heardAll, arriving('much-rattling'), PARTY_ASKED]
+    const nothingOn = { fitted: fitted(...village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear'), ...yourHouse), seen, lastFitted: { Ida: 9 } }
+    const saves = [asked({ ...nothingOn, day: 9 }), asked({ ...nothingOn, day: 68 }), asked({ ...nothingOn, day: 9, seen: [...seen, PARTY] })]
+
+    // 2. Do one thing: see how far the bed would go
+    const until = saves.map(save => sleepsInUntil(village, save))
+
+    // 3. Check: nowhere on the day itself, to Sunday and no further from the Friday, and as far as it likes once they have been
+    expect(until[0]).toBeNull()
+    expect(until[1]).toBe(70)
+    expect(until[2]).toBeGreaterThan(9)
+  })
+
+  it('is what the line at the bottom says all day, when there is nothing else to do before six', () => {
+    // 1. Set up: the same quiet Tuesday at eleven in the morning, before Bex has said anything and after
+    const seen = [...heardAll, arriving('much-rattling')]
+    const quiet = asked({ day: 9, minute: 11 * 60, fitted: fitted(...village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear'), ...yourHouse), lastFitted: { Ida: 9 }, place: 'works-3' })
+    const saves = [{ ...quiet, seen }, { ...quiet, seen: [...seen, PARTY_ASKED] }, { ...quiet, asked: ['radio-knob'], seen: [...seen, PARTY_ASKED] }]
+
+    // 2. Do one thing: ask what is next
+    const lines = saves.map(save => guide(village, save).words)
+
+    // 3. Check: nothing about it, then when they are coming, and never before a job
+    expect(lines[0]).not.toContain('coming round')
+    expect(lines[1]).toBe('Everybody’s coming round at 6:00pm')
+    expect(lines[2]).not.toContain('coming round')
+  })
+
+  it('is never on the night the light comes back', () => {
+    // 1. Set up: a Tuesday, and the same one if the lens gear went in this morning
+    const save = tuesday()
+    const lit = { ...save, fitted: { ...save.fitted, 'lens-gear': { ...save.fitted['lens-gear']!, day: save.day } } }
+
+    // 2. Do one thing: ask whether the evening is free
+    const free = [save, lit].map(isFreeEvening)
+
+    // 3. Check: only the ordinary one
+    expect(free).toEqual([true, false])
+  })
+
+  it('leads to whoever is in the room with you first', () => {
+    // 1. Set up: the middle of it, with everybody still to say hello to
+    const save = asked({ minute: 19 * 60, seen: [...heardAll, arriving('much-rattling'), PARTY_ASKED, PARTY] })
+    const yours = ['bedroom', 'bathroom', 'kitchen', 'garden'] as const
+
+    // 2. Do one thing: stand in each room, and see where the first of them is
+    const first = yours.map(room => whereIs(village, save, yetToGreet(village, save, room)[0]!)!.room)
+
+    // 3. Check: in that one
+    expect(first).toEqual(yours)
+  })
+
+  it('has nobody talking shop: what they have to tell you keeps until the morning', () => {
+    // 1. Set up: Fitz with maize to tell you about, that afternoon, at the party, and the day after
+    const seen = [...heardAll, arriving('much-rattling'), PARTY_ASKED, PARTY].filter(id => id !== 'reward-maize')
+    const at = (changes: Partial<Save>) => asked({ rewards: [...tuesday().rewards, 'maize'], seen, ...changes })
+
+    // 2. Do one thing: talk to him at each
+    const heard = [at({ minute: 15 * 60 }), at({ minute: 19 * 60 }), at({ day: 59, seen: [...seen, 'housewarming-over'] })].map(save => talkTo(village, save, 'Fitz').says[0]!.words)
+
+    // 3. Check: his news, his marrow, and his news
+    expect(heard[1]).toBe(atTheParty.Fitz)
+    expect(heard[0]).toBe(scenes.find(({ id }) => id === 'reward-maize')!.says[0]!.words)
+    expect(heard[2]).toBe(heard[0])
+  })
+
+  it('has Ida at it, and not up at the light waiting to show you the boats', () => {
+    // 1. Set up: the night boats still to be told about, and seven in the evening
+    const save = asked({ minute: 19 * 60, rewards: [...tuesday().rewards, 'night-boats'], seen: [...heardAll, PARTY_ASKED].filter(id => id !== 'reward-night-boats') })
+
+    // 2. Do one thing: look for her from your kitchen, and then from the lens room
+    const rooms = [whereIs(village, save, 'Ida', 'kitchen')?.room, whereIs(village, save, 'Ida', 'lens-room')?.room]
+
+    // 3. Check: at yours, unless you have gone all the way up there
+    expect(rooms).toEqual(['bedroom', 'lens-room'])
   })
 
   it('is over in the morning, and there is a lamp in every window ever after', () => {

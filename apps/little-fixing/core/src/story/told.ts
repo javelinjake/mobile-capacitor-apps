@@ -60,6 +60,9 @@ export function printerBeeps({ minute }: Pick<Save, 'minute'>): Line[] {
   return [tell(`The printer beeps. It’s ${clockWords(minute)}.`)]
 }
 
+/** Six o’clock, and you were sitting on your bed in the dark. */
+export const everybodyKnocks: Line[] = [tell('There’s a knock at the front door. Then a few more. Then it’s all just knocking.')]
+
 export function printFinished(name: string): Line[] {
   return [tell(`Two beeps. ${name}: done.`)]
 }

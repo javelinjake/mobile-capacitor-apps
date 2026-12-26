@@ -1,8 +1,8 @@
 import type { Save } from '@ld/little-fixing-core'
-import { houseSteps, isHouseLit, PARTY, PARTY_ASKED, scenes, tallyOf, village } from '@ld/little-fixing-core'
+import { houseParts, houseSteps, isHouseLit, PARTY, PARTY_ASKED, PARTY_OPENS, scenes, tallyOf, told, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { newGame } from '@/game/store'
-import { gameFrom, mendedBut } from './play'
+import { BED, gameFrom, mendedBut } from './play'
 import { createRobot } from './robot'
 import { questsAnswered } from './side-quests'
 
@@ -20,6 +20,25 @@ const ONLY_THE_HOUSE: Partial<Save> = {
   quests: questsAnswered(0),
   seen: scenes.map(({ id }) => id).filter(id => !ABOUT_THE_HOUSE.test(id)),
 }
+
+describe('six o’clock', () => {
+  it('gets you up if you are sitting on your bed, so the evening does not go by without you', () => {
+    // 1. Set up: eleven in the morning on the day everybody is coming, and you sit down to wait
+    const fitted = { ...mendedBut(), ...Object.fromEntries(houseParts(village).map(({ id, plastic }) => [id, { day: 1, plastic, pieces: 1 }])) }
+    const { goTo, listen, pass, shown } = gameFrom({ ...ONLY_THE_HOUSE, day: 58, minute: 11 * 60, fitted, rewards: houseSteps.map(({ reward }) => reward), seen: [...ONLY_THE_HOUSE.seen!, 'reward-home-shelf', 'reward-airing-cupboard', PARTY_ASKED] }, here)
+    goTo(BED)
+    listen()
+    const isDown = shown().isSitting
+
+    // 2. Do one thing: wait
+    pass(12)
+
+    // 3. Check: up again on the dot, with somebody at the door
+    expect(isDown).toBe(true)
+    expect(shown()).toMatchObject({ isSitting: false, save: { minute: PARTY_OPENS } })
+    expect(shown().line?.words).toBe(told.everybodyKnocks[0]!.words)
+  })
+})
 
 describe('your own house, played', () => {
   it('can all be put right by somebody who looks into what they hear, and ends with everybody round', { timeout: 60_000 }, () => {

@@ -17,7 +17,9 @@ import { ownPrinters, packsItself } from '../rules/helpers'
 import { waitingAtHome } from '../rules/house'
 import { find } from '../rules/items'
 import { asksToday, bigEnough, canGo, isForJob, pickUp, wantsAnother } from '../rules/jobs'
+import { isPartyTonight, PARTY } from '../rules/party'
 import { findQuest, isUnderWay, questsOffered, stepOf, stepsDone, underWay } from '../rules/quests'
+import { PARTY_OPENS } from '../rules/rewards'
 import { settleIt } from '../story/bench'
 import { partWords } from '../story/parts'
 import { questWords } from '../story/quests'
@@ -244,6 +246,9 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   const atHome = waitingAtHome(village, save)
   if (atHome)
     return { words: `Have a look at ${partWords[atHome]!.thing}, ${partWords[atHome]!.where}`, to: { room: ROOM_OF[atHome]!, thing: thingOf(atHome, save) } }
+  // Not a day to go off on the railcar, and not one when nobody needs you.
+  if (isPartyTonight(save) && !save.seen.includes(PARTY))
+    return { words: `Everybody’s coming round at ${clockWords(PARTY_OPENS)}`, to: null }
   // An empty day at home. Down the line there is something to do, and it is a day out, with money in it.
   const out = dayOut(village, save)
   if (out)
