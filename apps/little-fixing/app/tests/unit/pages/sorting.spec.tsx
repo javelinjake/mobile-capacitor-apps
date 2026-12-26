@@ -1,6 +1,7 @@
 import type { Save, Tub } from '@ld/little-fixing-core'
 import { bitWords, onTheBelt, tubNames, TUBS, woundSaying } from '@ld/little-fixing-core'
-import { act, cleanup, fireEvent, screen } from '@testing-library/react'
+import { useNativeFeel } from '@ld/native/react'
+import { act, cleanup, fireEvent, renderHook, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { layoutFor } from '@/features/sorting/layout'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
@@ -54,6 +55,18 @@ describe('the sorting page', () => {
     expect(saying()).toBe(bitWords[ten[0]!.id]!.turned)
     screen.getByRole('button', { name: 'Turn it back' })
     expect(soFar()).toBe('0 of ten sorted, and 0 of them in the right tub')
+  })
+
+  it('leaves every tub and button to a thumb, and tells the phone to keep off nothing but the bit', () => {
+    // 1. Set up: the page, on a phone that makes no click from a touch it was told to leave alone
+    openBelt()
+    renderHook(() => useNativeFeel({ installTapHaptics: () => () => {} }))
+
+    // 2. Do one thing: put a thumb down on each of them
+    const leftAlone = screen.getAllByRole('button').filter(button => !fireEvent(button, new Event('touchstart', { bubbles: true, cancelable: true })))
+
+    // 3. Check: only the bit, which works without clicks
+    expect(leftAlone).toEqual([theBit()])
   })
 
   it('takes a bit when you press a tub, and tells you when it was not that', () => {

@@ -67,7 +67,7 @@ export function BeltPicture({ ref, box, pixel, ten, into, isTurned, isCalm, onTu
   const place = ({ x, y }: Spot, wide: number, tall: number): CSSProperties => ({ left: x * pixel, top: y * pixel, width: wide * pixel, height: tall * pixel })
   const wide = layout.width
   return (
-    <div ref={ref} className="lf-sorting" data-hold data-testid="belt">
+    <div ref={ref} className="lf-sorting" data-testid="belt">
       <img alt="" src={backUrl(wide, layout.height, layout.belt + BELT - 14)} style={place({ x: 0, y: 0 }, wide, layout.height)} />
       <div key={`belt ${into.length}`} className={into.length > 0 ? 'lf-belt lf-belt-goes' : 'lf-belt'} style={{ ...place({ x: 0, y: layout.belt }, wide, BELT), 'backgroundImage': `url(${beltUrl()})`, 'backgroundSize': `${16 * pixel}px ${BELT * pixel}px`, '--lf-dot': `${pixel}px` } as CSSProperties} />
       <img alt="" src={rollersUrl(wide)} style={place({ x: 0, y: layout.belt + BELT - 11 }, wide, 11)} />
@@ -99,6 +99,8 @@ export function BeltPicture({ ref, box, pixel, ten, into, isTurned, isCalm, onTu
             // One button for all ten, so whoever is on it with a keyboard is still on it when the next one comes.
             <button
               type="button"
+              // Only this: a phone makes no click for anything that has it, and a tub is pressed with one.
+              data-hold
               className="lf-bit"
               data-held={moved ? true : undefined}
               aria-label={isTurned ? `Turn it back. ${bitWords[now.id]!.is}` : `Turn over ${bitWords[now.id]!.looks}`}
