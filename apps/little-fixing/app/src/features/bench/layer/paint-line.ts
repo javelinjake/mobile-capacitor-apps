@@ -1,21 +1,25 @@
-import type { LinePlan } from './plan'
 import type { LayerState } from '@ld/little-fixing-core'
+import type { LinePlan } from './plan'
 import type { Stuff } from '@/world/art/mat/carve'
 import type { Brush } from '@/world/art/paint'
 import { LAYER, layerDone } from '@ld/little-fixing-core'
 import { GLINT } from '@/world/art/mat/carve'
+import { BED, MAT_SHADOW, WAY } from '@/world/art/mat/paints'
 import { box, picture, PLUM } from '@/world/art/paint'
 import { paintNozzle } from './paint-nozzle'
 import { bedTop, lookOf, spreadOf, squash, stepAt } from './plan'
 
 /** The first layer going down, from the side with the bed cut through, and from above under that. */
 
-const BED = { edge: '#A79FD0', lit: '#6B6399', face: '#4E4678', shade: '#3A3458' }
-const LIT = { band: 'rgba(255, 224, 138, 0.34)', dots: '#FFE08A' }
 /** Fresh plastic is still hot, and shines. Milliseconds. */
-const HOT = 260
+const STAYS_HOT = 260
+/** Milliseconds for a line that never stuck to come up off the bed. */
+const PEELS = 1000
 const STEP = LAYER.step
 const PAST_THE_ENDS = 7
+
+/** What a line came to. Nobody ends up with a mistake out of it: a nest is laid again. */
+export type Came = 'neat' | 'fine' | 'lost'
 
 export interface Moment {
   state: LayerState
@@ -23,7 +27,7 @@ export interface Moment {
   /** Milliseconds since the end of the line was reached, or 0. */
   after: number
   /** What it came to, once it is all down. */
-  result: 'neat' | 'fine' | 'lost' | null
+  result: Came | null
   isCalm: boolean
 }
 
@@ -34,7 +38,7 @@ function paintBed(plan: LinePlan, state: LayerState): HTMLCanvasElement {
     for (let column = -PAST_THE_ENDS; column < length + PAST_THE_ENDS; column++) {
       const top = bedTop(plan, state, column)
       const x = left + column
-      box(brush, 'rgba(32, 18, 58, 0.25)', x + 3, under, 1, 5)
+      box(brush, MAT_SHADOW, x + 3, under, 1, 5)
       box(brush, PLUM, x, top, 1, under - top + 1)
       box(brush, BED.edge, x, top + 1, 1, 1)
       box(brush, BED.lit, x, top + 2, 1, 2)
@@ -44,7 +48,7 @@ function paintBed(plan: LinePlan, state: LayerState): HTMLCanvasElement {
     for (const x of [left - PAST_THE_ENDS, left + length + PAST_THE_ENDS - 1])
       box(brush, PLUM, x, bedTop(plan, state, x - left), 1, under - bedTop(plan, state, x - left))
     const wide = length + 2 * PAST_THE_ENDS
-    box(brush, 'rgba(32, 18, 58, 0.25)', left - PAST_THE_ENDS + 3, above.top + 4, wide, above.height)
+    box(brush, MAT_SHADOW, left - PAST_THE_ENDS + 3, above.top + 4, wide, above.height)
     box(brush, PLUM, left - PAST_THE_ENDS, above.top, wide, above.height)
     box(brush, BED.face, left - PAST_THE_ENDS + 1, above.top + 1, wide - 2, above.height - 2)
     box(brush, BED.lit, left - PAST_THE_ENDS + 1, above.top + 1, wide - 2, 1)
@@ -61,11 +65,15 @@ function paintLit(plan: LinePlan, state: LayerState): HTMLCanvasElement {
   return picture(width, height, (brush) => {
     for (let column = 0; column < length; column++) {
       const top = bedTop(plan, state, column)
-      box(brush, LIT.band, left + column, top - most, 1, most - least)
+      box(brush, WAY.band, left + column, top - most, 1, most - least)
       if (column % 6 < 3)
-        box(brush, LIT.dots, left + column, top - right, 1, 2)
+        box(brush, WAY.dots, left + column, top - right, 1, 2)
     }
   })
+}
+
+function nozzleTop({ zero, scale }: LinePlan, { nozzle }: LayerState): number {
+  return Math.round(zero - nozzle * scale)
 }
 
 export function createLinePainter(plan: LinePlan, begin: LayerState, stuff: Stuff) {
@@ -95,29 +103,25 @@ export function createLinePainter(plan: LinePlan, begin: LayerState, stuff: Stuf
   }
 }
 
-const nozzleTop = ({ zero, scale }: LinePlan, { nozzle }: LayerState) => Math.round(zero - nozzle * scale)
-
-/** Milliseconds for a line that never stuck to come up off the bed. */
-const PEELS = 1000
-
 function paintColumn(brush: Brush, plan: LinePlan, state: LayerState, [lit, face, shade, edge]: Stuff, column: number, thick: number, age: number, gone: number) {
   const { left, length, scale, above } = plan
   const x = left + column
   const look = lookOf(thick)
-  const isHot = age < HOT
+  const isHot = age < STAYS_HOT
   const top = bedTop(plan, state, column)
   // The end that is coming up comes up first.
   const lift = gone > 0 ? Math.round(Math.max(0, 1 - (column / length - gone) * 7) * 12) : 0
   const right = LAYER.rightGap * scale
-  const wave = Math.sin(column * 0.62) * 0.5 + 0.5
+  const wave = Math.sin(column * 0.44) * 0.5 + 0.5
 
   let tall = Math.max(2, Math.round(thick * scale * squash(age)))
   let floats = lift
   if (look === 'loose') {
-    // It falls the rest of the way, and lies in loops.
-    const falls = Math.max(0, 1 - age / HOT)
-    tall = Math.max(3, Math.round(right * 0.62))
-    floats += Math.round(Math.max(wave * Math.min(thick * scale - tall, right * 0.9), falls * (thick * scale - tall)))
+    // It falls the rest of the way, and lies there like a dropped bit of string. The higher it fell, the bigger the loops.
+    const falls = Math.max(0, 1 - age / STAYS_HOT)
+    tall = Math.max(3, Math.round(right * 0.32))
+    const room = thick * scale - tall
+    floats += Math.round(Math.max(wave * Math.min(room * 0.6, right * 0.75), falls * room))
   }
   const bottom = top - floats
   box(brush, PLUM, x, bottom - tall - 1, 1, tall + 1)
@@ -151,7 +155,7 @@ function paintColumn(brush: Brush, plan: LinePlan, state: LayerState, [lit, face
         box(brush, edge, x, from + down, 1, 1)
     }
   }
-  box(brush, isHot ? GLINT : lit, x, from, 1, Math.max(1, Math.round(wide * 0.2)))
+  box(brush, isHot ? GLINT : lit, x, from, 1, Math.min(2, Math.max(1, Math.round(wide * 0.2))))
   box(brush, shade, x, from + wide - 1, 1, 1)
 }
 
@@ -180,7 +184,7 @@ function paintGleam(brush: Brush, plan: LinePlan, state: LayerState, after: numb
     const y = bedTop(plan, state, place * length) - Math.round(LAYER.rightGap * scale) - 9 - index % 2 * 6
     box(brush, GLINT, x - size, y, size * 2 + 1, 1)
     box(brush, GLINT, x, y - size, 1, size * 2 + 1)
-    box(brush, '#FFE08A', x, y, 1, 1)
+    box(brush, WAY.dots, x, y, 1, 1)
   })
 }
 

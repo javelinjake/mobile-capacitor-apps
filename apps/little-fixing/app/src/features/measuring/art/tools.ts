@@ -2,9 +2,9 @@ import type { Bench } from '../bench'
 import type { Drawing } from '@/world/art/mat/carve'
 import type { Brush } from '@/world/art/paint'
 import { INK } from '@/world/art/icons/ink'
+import { carve, STUFF } from '@/world/art/mat/carve'
 import { box, outlined, picture, PLUM } from '@/world/art/paint'
 import { BEAM, CASE, GLASS, HOUSING, housingAt, JAW, SMALL_JAW, TAPE } from '../bench'
-import { carve, STUFF } from '@/world/art/mat/carve'
 
 /** The callipers and the tape measure. */
 

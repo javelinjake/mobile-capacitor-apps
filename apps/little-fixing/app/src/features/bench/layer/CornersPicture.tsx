@@ -8,13 +8,13 @@ import { createCornersPainter } from './paint-corners'
 const ORDINARY = { width: 374, height: 300 }
 
 /** The bed from above, with a knob and a slip of paper at each corner. */
-export function CornersPicture({ corners, last }: { corners: readonly Corner[], last: number | null }) {
+export function CornersPicture({ part, corners, last }: { part: string, corners: readonly Corner[], last: number | null }) {
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const { width: wide, height: high } = useBox(box, ORDINARY)
   const pixel = pixelFor(wide, high)
   const [width, height] = [Math.ceil(wide / pixel), Math.ceil(high / pixel)]
-  const paint = useMemo(() => createCornersPainter(width, height), [width, height])
+  const paint = useMemo(() => createCornersPainter(width, height, part), [width, height, part])
 
   useLayoutEffect(() => {
     const brush = canvas.current?.getContext('2d')

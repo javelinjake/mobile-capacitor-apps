@@ -123,7 +123,7 @@ export const nest: Line[] = [
   tell('The plastic’s gone, but the job hasn’t. Have another go.'),
 ]
 
-export const ringPrinted: Line[] = [tell('A little ring. You try it for size, and cross off everything that’s a long way out.')]
+export const ringPrinted: Line[] = [tell('A little ring, to try for size. You cross off what’s a long way out.')]
 /** Why there is no ring to be had, for the page to say beside the button. */
 export const noRing = {
   'no-plastic': 'There’s no plastic left for a ring.',

@@ -1,5 +1,5 @@
-import type { Moment } from './paint-line'
 import type { LayerState } from '@ld/little-fixing-core'
+import type { Came, Moment } from './paint-line'
 import { goodShare, layerDone, layerSkill, steadyHand } from '@ld/little-fixing-core'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
@@ -14,7 +14,7 @@ const FRAME = 1000 / 60
 
 export interface Line {
   phase: Phase
-  result: Moment['result']
+  result: Came | null
   /** Changes the moment you press or let go, and never while you hold. */
   hold: (isHeld: boolean) => void
   /** It goes down by itself, as somebody who knows how would do it. */
@@ -30,12 +30,12 @@ export function useLine({ begin, isCalm, onMoment, onOver, onLeave }: {
   begin: LayerState
   isCalm: boolean
   onMoment: (moment: Moment, soFar: number) => void
-  onOver: (result: 'neat' | 'fine' | 'lost') => void
+  onOver: (result: Came) => void
   /** There has been time to look at how it came out. */
-  onLeave: () => void
+  onLeave: (result: Came) => void
 }): Line {
   const [phase, setPhase] = useState<Phase>('waiting')
-  const [result, setResult] = useState<Moment['result']>(null)
+  const [result, setResult] = useState<Came | null>(null)
   const state = useRef(begin)
   const isHeld = useRef(false)
   const isByItself = useRef(false)
@@ -45,7 +45,7 @@ export function useLine({ begin, isCalm, onMoment, onOver, onLeave }: {
     call.current = { onMoment, onOver, onLeave }
   })
 
-  const show = useCallback((came: Moment['result']) => {
+  const show = useCallback((came: Came | null) => {
     const now = state.current
     // How much of the whole line is good so far, so it only ever goes up.
     const soFar = goodShare(now) * layerDone(now)
@@ -78,10 +78,10 @@ export function useLine({ begin, isCalm, onMoment, onOver, onLeave }: {
       if (phase === 'laying') {
         move(ms)
         const came = layerSkill.result(state.current)
-        show(came as Moment['result'])
+        show(came as Came | null)
         if (came) {
           isHeld.current = false
-          setResult(came as Moment['result'])
+          setResult(came as Came | null)
           setPhase('over')
           call.current.onOver(came as 'neat')
           return
@@ -91,7 +91,7 @@ export function useLine({ begin, isCalm, onMoment, onOver, onLeave }: {
         after.current += ms
         show(result)
         if (after.current >= LAST_LOOK[result!])
-          return call.current.onLeave()
+          return call.current.onLeave(result!)
       }
       frame = requestAnimationFrame(next)
     })

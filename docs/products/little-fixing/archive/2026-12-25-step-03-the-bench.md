@@ -1,6 +1,6 @@
 # Step 3: the bench
 
-Status: building
+Status: built
 Size: large
 Priority: 4
 Summary: Printing becomes something you play. The first layer on the high street, the fit in the harbour, neat jobs, mistakes you can see, and prints that grow a layer at a time.
@@ -42,7 +42,7 @@ Always at the same moment, so it is never a surprise.
 
 ## The fit
 
-After the last size is written down, the measuring page asks one more thing: **"How much room should it have?"** Five stops, from none to 0.4 mm, with the part and the hole drawn close up and the gap between them.
+After the last size is written down, the page goes straight on to the next: **"Room for the catch"**. Same mat, same shape of page, and what whoever wants it says about how it is used. Five stops, from none to 0.4 mm, with the part and what it goes on drawn from the end and the gap between them. Choose one and the part is wiggled, so you see and hear how loose it is. Each stop says what it is like ("two pieces of paper"), and never whether it is right.
 
 | The job | Right | Clue sounds like |
 | --- | --- | --- |
@@ -66,19 +66,22 @@ A line of plastic is going down on a bed that is not quite flat. **Hold to lower
 
 - The bed's shape is five heights from the printer and the day, so it is the same if you try again.
 - In the band for 70% or more is neat. Under 40% comes out as a small, funny nest: the print is lost, the plastic with it, and you start another. Between the two is fine.
-- **"Do the corners instead"** is always on the page: four corners, a slip of paper under each, slide each knob until the paper just drags. No timing, and as good a result.
+- **"Corners instead"** is always on the page: four corners, a slip of paper under each, and a button either way to turn each knob until the paper just drags. No timing, and as good a result.
 - **"Just print it"** is always there too. It is fine, and never neat.
+- You can see and hear how it is going. The line bulges as it comes out and settles, spreads when it is squashed and lies in loops when it is too high. It purrs when it is right and scrapes when it is not. The phone ticks as you press, and never while you hold.
+- Hold on the picture, on the button, or with Z, Space or Enter. A bar under the picture fills with the good part of the line, with a mark where it sticks and a mark where it is neat.
+- After a nest you are back at the printer with the same plastic picked, one press from another go.
 - It only comes up for the repairs above, for later jobs marked for it, and for the first print on a printer you have just bought. That one is only for a job that asks for something already, and has fewer than two skills. A quick job or a copy to sell never asks, and does not use it up.
 
 ## Neat jobs
 
 A job is neat when the plastic and every skill in it were right.
 
-- It pays a quarter more, the hook on the pegboard turns brass, and the person says so.
+- It pays a quarter more, the hook on the pegboard turns brass, and the person says so. As it goes in, a ring of brass sparks goes out from it and its hook comes up, turning over in the air, with a little bell.
 - A quick job, with no skill in it, gets its brass hook for the right plastic alone. It pays what it always did and nobody mentions it, so the first hour is as it was.
 - The lens gear is neat when all eight pieces are.
 - It adds one to each skill it used. **At 4 the page starts showing where the right answer is near. At 8 it has a "The usual way" button.**
-- A job that was not neat can be printed again whenever you like. It pays nothing and the hook turns brass. The old one stays in and goes on working until the new one is in your hand.
+- A job that was not neat can be printed again whenever you like. It pays nothing and the hook turns brass. The old one stays in and goes on working until the new one is in your hand. The button is on the pegboard: "Make it again, for a brass hook".
 
 ## Mistakes you can see
 
@@ -92,18 +95,18 @@ Nobody is cross, nothing shuts, and it always counts as mended.
 | Wrong way up (step 5) | It snaps the first time it is used, and is tied up with string | At once |
 | Not quite the shape (step 5) | A bit sticks out | At once |
 
-Five effects drawn once in `world/cracked.ts` and used for every part: droop, squeak, rattle, string, sticking out. Each repair has one line for each thing that can go wrong with it, in `core/src/story/mistakes.ts`. You get it as it goes in, and whenever you look at it. Whoever has it says something kind about it now and then, when they are not waiting for anything.
+Five effects drawn once and used for every part: droop, squeak, rattle, string, sticking out. `world/cracked.ts` says which one and when it moves, and `world/art/showing.ts` draws it. "Steady lights" keeps all five still. Each repair has one line for each thing that can go wrong with it, in `core/src/story/mistakes.ts`. You get it as it goes in, and whenever you look at it. Whoever has it says something kind about it now and then, when they are not waiting for anything.
 
 ## Prints that grow
 
-- On the printer's page and in the room, a running print is drawn up to how far it has got, a row at a time.
+- On the printer's page and in the room, a running print is drawn up to how far it has got, a row at a time. Press A at a printer that is busy and its page opens to show you.
 - Picking it up plays the whole print in a second and a half, like a time lapse. "Steady lights" shows it finished.
 
 ## Making room for six skills
 
 - `core/src/bench/`: one file a skill, all with the same three functions: `begin`, `move`, `result`. `result` is `neat`, `fine`, one of the mistakes, `lost`, or nothing yet. Every number is in `numbers.json` beside them. What the pages call is in `core/src/play/bench.ts`.
-- `app/src/pages/BenchPanel.tsx`: one page for all of them, with the picture on the mat and the choices beside it, laid out like measuring. It takes the whole screen, so there are no floating buttons under your thumbs.
-- "Steady hands" in Settings always opens the way with no timing.
+- `app/src/pages/BenchPanel.tsx`: one page for all of them, with the picture on the mat and the choices beside it, laid out like measuring. It takes the whole screen, so there are no floating buttons under your thumbs. What a skill has to do to join it is written at the top of `app/src/features/bench/skill-page.ts`.
+- "Steady hands" in Settings always opens the way with no timing, and there is a button for either way on the other.
 
 ## Tests
 

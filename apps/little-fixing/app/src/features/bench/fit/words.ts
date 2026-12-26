@@ -1,11 +1,11 @@
-import type { FitState, Knack, Save } from '@ld/little-fixing-core'
-import { find, isUnsigned, noRing, partWords, ringPrinted, village } from '@ld/little-fixing-core'
+import type { FitState, Knack, PlasticId, Save } from '@ld/little-fixing-core'
+import { find, FIT, FIT_STOPS, isUnsigned, noRing, partWords, ringPrinted, village } from '@ld/little-fixing-core'
 
 /** Everything the page about how much room to leave says. It tells you what each stop is like, and never which is right. */
 
 /** What a gap that size is like, which is a fact and not a hint. */
 const LIKE = [
-  'No room at all. It would be the size you measured, and nothing more.',
+  'No room at all. The size you measured, and nothing more.',
   '0.1 mm all round. That’s about as thick as a piece of paper.',
   '0.2 mm all round. That’s two pieces of paper.',
   '0.3 mm all round. That’s a thin bit of card.',
@@ -30,8 +30,12 @@ export function sayingFor(saying: Saying, knack: Knack, { stop }: Pick<FitState,
   return saying === 'before' ? BEFORE[knack] : saying === 'ring' ? RING : LIKE[stop]!
 }
 
+function longestOf(all: readonly string[]): string {
+  return all.reduce((longest, words) => words.length > longest.length ? words : longest)
+}
+
 /** The longest of them all, for the room that is kept. */
-export const LONGEST = [...LIKE, ...Object.values(BEFORE), RING].reduce((longest, words) => words.length > longest.length ? words : longest)
+export const LONGEST = longestOf([...LIKE, ...Object.values(BEFORE), RING])
 
 /** What whoever wants it says about how it is used. The answer is in there. */
 export function clueFor(save: Save, part: string): string {
@@ -39,15 +43,21 @@ export function clueFor(save: Save, part: string): string {
   return isUnsigned(save, part) ? `“${fitClue}” It isn’t signed.` : `“${fitClue}” ${who}`
 }
 
-/** What the picture is of, for anybody who cannot see it. */
-export const pictureOf = (part: string, { stop }: Pick<FitState, 'stop'>) =>
-  `${capital(partWords[part]!.carry)}, from the end, with ${stop === 0 ? 'no gap' : `a gap of ${(stop / 10).toFixed(1)} mm`} round it`
-
 const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1)
 
-/** Under the button for a test ring: what it costs, or why there isn’t one to be had. */
-export function ringNote(reason: 'known' | 'no-plastic' | 'late' | null, plastic: string, minutes: number): string {
-  if (reason === 'known')
-    return 'You’ve tried one of those. Anything crossed off is a long way out.'
-  return reason ? noRing[reason] : `One print of ${plastic}, and ${minutes} minutes.`
+/** What the picture is of, for anybody who cannot see it. */
+export function pictureOf(part: string, { stop }: Pick<FitState, 'stop'>) {
+  return `${capital(partWords[part]!.carry)}, from the end, with ${stop === 0 ? 'no gap' : `a gap of ${FIT_STOPS[stop]} mm`} round it`
 }
+
+const KNOWN = 'You’ve tried one of those.'
+
+/** Beside the button for a test ring: what it costs, or why there isn’t one to be had. */
+export function ringNote(reason: 'known' | 'no-plastic' | 'late' | null, plastic: PlasticId): string {
+  if (reason === 'known')
+    return KNOWN
+  return reason ? noRing[reason] : `One print of ${plastic}, and ${FIT.ringMinutes} minutes.`
+}
+
+/** The longest of those, for the room that is kept. */
+export const LONGEST_NOTE = longestOf([KNOWN, ...Object.values(noRing), ringNote(null, 'Nylon')])

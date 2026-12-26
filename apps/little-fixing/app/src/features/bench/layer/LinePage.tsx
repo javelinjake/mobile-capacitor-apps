@@ -1,5 +1,5 @@
 import type { SkillPageProps } from '../skill-page'
-import type { Moment } from './paint-line'
+import type { Came, Moment } from './paint-line'
 import { LAYER, layerSkill } from '@ld/little-fixing-core'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { haptics } from '@/lib/feedback'
@@ -12,7 +12,7 @@ import { planLine } from './plan'
 import { lineIn } from './plastic'
 import { useHold } from './use-hold'
 import { useLine } from './use-line'
-import { lineSaying, LONGEST_LINE, titleFor } from './words'
+import { lineSaying, LONGEST_LINE, TITLE } from './words'
 
 /** The picture on an ordinary phone, until this one has been drawn. */
 const ORDINARY = { width: 374, height: 380 }
@@ -23,7 +23,6 @@ const ORDINARY = { width: 374, height: 380 }
  */
 export function LinePage({ bench, onOther }: SkillPageProps & { onOther: () => void }) {
   const { start, isCalm, plastic } = bench
-  const { id } = start.part
   const [begin] = useState(() => layerSkill.begin(start))
   const box = useRef<HTMLDivElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
@@ -47,7 +46,7 @@ export function LinePage({ bench, onOther }: SkillPageProps & { onOther: () => v
   useEffect(() => () => sound.layLine(null), [])
 
   const isUsual = useRef(false)
-  const leave = () => isUsual.current ? bench.usualWay!() : bench.finish(result!)
+  const leave = (came: Came) => isUsual.current ? bench.usualWay!() : bench.finish(came)
   const { phase, result, hold, layItself } = useLine({
     begin,
     isCalm,
@@ -57,7 +56,7 @@ export function LinePage({ bench, onOther }: SkillPageProps & { onOther: () => v
       if (came === 'neat')
         haptics.buzz('success')
     },
-    onLeave: () => leave(),
+    onLeave: leave,
   })
   const handlers = useHold((isHeld) => {
     if (isHeld && phase !== 'over')
@@ -77,7 +76,7 @@ export function LinePage({ bench, onOther }: SkillPageProps & { onOther: () => v
   return (
     <BenchLayout
       bench={{ ...bench, usualWay: bench.usualWay && theUsualWay }}
-      title={titleFor(id)}
+      title={TITLE}
       picture={(
         <div ref={box} role="img" aria-label="The nozzle over the bed, and the line it leaves behind it" data-testid="layer" data-hold data-haptics="none" className="relative size-full touch-none overflow-hidden" {...handlers}>
           <canvas ref={canvas} width={width} height={height} className="lf-bench ld-fade-in" style={{ width: width * pixel, height: height * pixel }} />
@@ -88,14 +87,14 @@ export function LinePage({ bench, onOther }: SkillPageProps & { onOther: () => v
       isBegun={phase !== 'waiting'}
       isOver={isOver}
       main={isOver
-        ? <button key="on" type="button" className="btn btn-primary flex-1 px-1" onClick={leave}>Carry on</button>
-        : <button key="hold" type="button" data-hold data-haptics="none" className="btn btn-primary lf-press flex-1 touch-none px-1" {...handlers}>Hold to go down</button>}
+        ? <button key="on" type="button" className="btn btn-primary flex-1 px-1" onClick={() => leave(result!)}>Carry on</button>
+        : <button key="hold" type="button" data-hold data-haptics="none" className="btn btn-primary flex-1 touch-none px-1" {...handlers}>Hold to lower</button>}
     >
       <div ref={good} className="lf-good" aria-hidden="true">
         <span className="lf-good-mark" style={{ left: `${LAYER.fineFrom}%` }}>it sticks</span>
         <span className="lf-good-mark" style={{ left: `${LAYER.neatFrom}%` }}>neat</span>
       </div>
-      <Others bench={bench} other="Do the corners instead" onOther={onOther} isOver={isOver} />
+      <Others bench={bench} other="Corners instead" onOther={onOther} isOver={isOver} />
     </BenchLayout>
   )
 }

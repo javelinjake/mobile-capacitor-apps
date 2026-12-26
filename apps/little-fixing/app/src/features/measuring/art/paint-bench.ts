@@ -1,9 +1,9 @@
 import type { Bench } from '../bench'
 import type { Shape } from '@/world/art/mat/carve'
 import type { Brush } from '@/world/art/paint'
+import { shadowOf } from '@/world/art/mat/carve'
 import { box, picture, PLUM } from '@/world/art/paint'
 import { BEAM, jawAt } from '../bench'
-import { shadowOf } from '@/world/art/mat/carve'
 import { fixedHalf, movingHalf, paintBeam, paintBlade, paintHook } from './tools'
 
 const SHADOW = 0.25

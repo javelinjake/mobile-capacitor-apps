@@ -106,6 +106,25 @@
       #2A1F3D;
     background-repeat: no-repeat;
   }
+  /* Choose one on a brass hook and it swings, and the hook catches the light. */
+  .lf-pegs:not([data-calm]) .lf-peg[aria-current] > [data-brass] ~ * {
+    animation: lf-swing 640ms steps(1) both;
+  }
+  .lf-pegs:not([data-calm]) .lf-peg[aria-current] > .lf-peg-hook[data-brass] {
+    animation: lf-catch-light 640ms steps(1) both;
+  }
+  @keyframes lf-swing {
+    0%, 40%, 100% { translate: 0; }
+    12%, 28% { translate: var(--dot) 0; }
+    20% { translate: calc(2 * var(--dot)) 0; }
+    52%, 68% { translate: calc(-1 * var(--dot)) 0; }
+    80% { translate: 0; }
+  }
+  @keyframes lf-catch-light {
+    0%, 70%, 100% { filter: none; }
+    12%, 40% { filter: brightness(1.7); }
+    26% { filter: none; }
+  }
   .lf-peg > .lf-peg-shadow {
     margin: calc(4 * var(--dot)) 0 0 calc(2 * var(--dot));
     height: calc(12 * var(--dot));

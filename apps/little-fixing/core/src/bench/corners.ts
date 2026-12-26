@@ -4,7 +4,7 @@ import { knackOf } from './knack'
 import { CORNERS } from './numbers'
 
 /**
- * "Do the corners instead": the first layer with nothing moving. There is a slip of paper under the nozzle at each corner
+ * "Corners instead": the first layer with nothing moving. There is a slip of paper under the nozzle at each corner
  * of the bed, and you turn each knob until the paper just drags. It never makes a nest.
  */
 

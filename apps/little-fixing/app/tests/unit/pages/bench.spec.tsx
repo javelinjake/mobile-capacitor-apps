@@ -26,8 +26,9 @@ const HOW_MUCH_ROOM: AppPage = { kind: 'bench', part: CATCH, skill: 'fit' }
 const PLASTIC = { PLA: 4, PETG: 4, TPU: 4, ASA: 4, Nylon: 4 }
 
 /** At the page for how much room, with this many neat ones behind you. */
-const withRoomFor = (neatSoFar: number | null, patch: Partial<Save> = {}, page: AppPage = HOW_MUCH_ROOM) =>
-  openPage(page, { save: { asked: [CATCH], spools: PLASTIC, skills: neatSoFar === null ? {} : { fit: neatSoFar }, ...patch } })
+function withRoomFor(neatSoFar: number | null, patch: Partial<Save> = {}, page: AppPage = HOW_MUCH_ROOM) {
+  return openPage(page, { save: { asked: [CATCH], spools: PLASTIC, skills: neatSoFar === null ? {} : { fit: neatSoFar }, ...patch } })
+}
 
 const stops = () => screen.getAllByRole<HTMLInputElement>('radio')
 const chosen = () => stops().findIndex(stop => stop.checked)

@@ -58,10 +58,12 @@ function put(rows: readonly string[], x: number, y: number) {
   return (brush: CanvasRenderingContext2D) => stamp(brush, rows, INK, x, y)
 }
 
-const lines = (rows: readonly string[], x: number, y: number) => (brush: CanvasRenderingContext2D) => {
+function lines(rows: readonly string[], x: number, y: number) {
+  return (brush: CanvasRenderingContext2D) => {
   // Dark first and light on top, so they show on a white wall as well as in the dark.
-  stamp(brush, rows, { W: INK.K! }, x + 1, y + 1)
-  stamp(brush, rows, { W: INK.H! }, x, y)
+    stamp(brush, rows, { W: INK.K! }, x + 1, y + 1)
+    stamp(brush, rows, { W: INK.H! }, x, y)
+  }
 }
 
 /** Nothing for something that droops: that is how the thing itself is drawn. */

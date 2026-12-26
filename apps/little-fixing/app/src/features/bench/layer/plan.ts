@@ -51,8 +51,9 @@ export function planLine(width: number, height: number): LinePlan {
 export const stepAt = ({ length }: LinePlan, column: number): number => Math.min(LAYER_STEPS - 1, Math.floor(column / length * LAYER_STEPS))
 
 /** How far down the picture the top of the bed is, in one column. */
-export const bedTop = ({ zero, scale, length }: LinePlan, state: Pick<LayerState, 'bed'>, column: number): number =>
-  Math.round(zero - bedAt(state, column / length) * scale)
+export function bedTop({ zero, scale, length }: LinePlan, state: Pick<LayerState, 'bed'>, column: number): number {
+  return Math.round(zero - bedAt(state, column / length) * scale)
+}
 
 export type Look = 'loose' | 'flat' | 'squashed'
 

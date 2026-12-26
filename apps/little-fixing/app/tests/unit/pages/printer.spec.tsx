@@ -358,7 +358,7 @@ describe('something to settle at the bench first', () => {
 
     // 3. Check: three lines, then the bed, and nothing has started without you
     expect(lines).toHaveLength(3)
-    screen.getByRole('dialog', { name: /^The first layer of/ })
+    screen.getByRole('dialog', { name: 'The first layer' })
     expect(shown().save.printers[0]!.job).toBeNull()
   })
 

@@ -2,6 +2,7 @@ import type { Goes } from './shapes'
 import type { Brush } from '@/world/art/paint'
 import { FIT_STOPS } from '@ld/little-fixing-core'
 import { carve, GLINT, shadowOf, STUFF } from '@/world/art/mat/carve'
+import { DARK_GAP } from '@/world/art/mat/paints'
 import { roundTone } from '@/world/art/mat/rounds'
 import { PLUM } from '@/world/art/paint'
 
@@ -10,8 +11,6 @@ import { PLUM } from '@/world/art/paint'
  * drawn some twenty times too wide, or a tenth of a millimetre would not show at all.
  */
 
-/** Down the gap. You can see a little way into it. */
-const DARK_GAP = '#1D1530'
 const PLASTIC = STUFF.red
 const TEETH = 18
 /** For a picture 80 art pixels from the middle to the edge. Everything is drawn in proportion. */

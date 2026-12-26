@@ -1,8 +1,8 @@
+import type * as Phaser from 'phaser'
 import type { Stage } from './stage'
 import type { PickedUp } from '@/game/noticing'
 import type { Session } from '@/game/session'
 import { find, isNeatJob, village } from '@ld/little-fixing-core'
-import * as Phaser from 'phaser'
 import { pickedUp } from '@/game/noticing'
 import { paintHook, paintSpark } from './art/brass'
 import { ICON_SIZE } from './art/icons'
@@ -20,7 +20,7 @@ const OVER_YOUR_HEAD = 31
 const NOZZLE_GOES = RAIL_WIDE.small - 6
 
 /** A job with something in it to be neat at. The quick ones get their brass hook without a word, or a show. */
-const isWorthAShow = (part: string) => {
+function isWorthAShow(part: string) {
   const { skills = [], eachPiece = [] } = find(village, part)
   return skills.length + eachPiece.length > 0
 }

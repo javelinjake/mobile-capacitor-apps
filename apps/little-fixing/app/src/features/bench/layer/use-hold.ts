@@ -2,6 +2,8 @@ import type { HTMLAttributes, PointerEvent } from 'react'
 import { useEffect, useMemo, useRef } from 'react'
 
 const HOLD_KEYS = ['z', ' ', 'enter']
+/** Milliseconds. Sooner than this and it is the rest of a double tap on whatever opened the page, before you have seen it. */
+const TOO_SOON = 450
 
 /**
  * Holding, with whatever you have: a thumb on the picture or on the button, or a key. It holds while anything holds it, and
@@ -14,7 +16,14 @@ export function useHold(onHold: (isHeld: boolean) => void): HTMLAttributes<HTMLE
     latest.current = onHold
   })
 
+  const opened = useRef(Number.POSITIVE_INFINITY)
+  useEffect(() => {
+    opened.current = performance.now()
+  }, [])
+
   const press = useMemo(() => (what: string, isDown: boolean) => {
+    if (isDown && !(performance.now() - opened.current >= TOO_SOON))
+      return
     const before = holding.current.size
     if (isDown)
       holding.current.add(what)

@@ -1,6 +1,7 @@
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { useDialogFocus } from '@ld/react-utils'
 import { useId, useRef } from 'react'
+import { RoomFor } from './RoomFor'
 
 const points = (room: string | number = 0) => typeof room === 'number' ? `${room}px` : room
 
@@ -48,10 +49,7 @@ export function MatPage({ title, picture, saying, longest, sayingId, style, isCa
         <div className="lf-choices flex min-h-0 min-w-0 flex-col">
           <div className="lf-more min-h-0 overflow-y-auto overscroll-contain">
             <h1 id={titleId} className="text-3xl leading-none">{title}</h1>
-            <div className="grid items-center text-lg [&>*]:[grid-area:1/1]">
-              <p className="invisible" aria-hidden="true">{longest}</p>
-              <p id={sayingId} role="status">{saying}</p>
-            </div>
+            <RoomFor className="text-lg" longest={longest}><p id={sayingId} role="status">{saying}</p></RoomFor>
             {children}
           </div>
           <div className="lf-foot mt-auto flex gap-2">{foot}</div>
