@@ -54,14 +54,14 @@ export interface Overnight {
 }
 
 /**
- * One you had started and never finished is over once you have slept: it comes to whatever you had done, and what there is
- * for that is by the bed. It is how a day ends that has something in more than one place, and nothing is lost if the game is
- * shut in the middle of one either.
+ * One you had started and never finished is over once you have slept, whether that was for a night or a week: it comes to
+ * whatever you had done, and what there is for that is by the bed. It is how a day ends that has something in more than one
+ * place, and nothing is lost if the game is shut in the middle of one either.
  */
 export function overnight(village: Village, save: Save): Overnight | null {
-  const id = bigDayOn(save.day - 1)?.id ?? ''
+  const [id = ''] = Object.keys(save.bigDays).filter(day => soFarWith(save, day).isGoing && bigDayOn(save.day)?.id !== day)
   const { isGoing, ...soFar } = soFarWith(save, id)
-  if (!isGoing || !soFar.went || soFar.year !== yearOf(save.day - 1))
+  if (!isGoing || !soFar.went)
     return null
   const gifts = bigDayGifts(village, save, id, soFar.went)
   const given = gifts.reduce<Save>((after, gift) => reward(village, after, gift), save)

@@ -148,6 +148,20 @@ describe.each(each)('%s', (_, big, setUp) => {
     expect(morning.bigDays[id]).toEqual({ year: 1, went: someEnd(id) })
   })
 
+  it('comes to whatever you had done when you sleep in for days after it, as well', () => {
+    // 1. Set up: half way through it, past closing, and three nights in one go
+    const evening = bigDaySoFar(on(day, 22 * 60), id, { went: someEnd(id) })
+    const nights = [1, 2, 3].reduce<Save>(night => sleep(village, { ...night, minute: 22 * 60 }), evening)
+
+    // 2. Do one thing: wake up
+    const { save: morning } = wake(village, evening, nights, 'slept-in')
+
+    // 3. Check: it is over, and it is remembered how it went
+    expect(morning.day).toBe(day + 3)
+    expect(haveBeenTo(morning, id, day)).toBe(true)
+    expect(morning.bigDays[id]).toEqual({ year: 1, went: someEnd(id) })
+  })
+
   it('is nothing lost when you never go, and comes round again', () => {
     // 1. Set up: it is about to close, and you never went
     const before = on(day, closes - 1)
