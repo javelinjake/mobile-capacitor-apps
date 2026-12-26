@@ -271,6 +271,13 @@ export interface Entry {
 /** Your answer to a customer on the stall. */
 export type Answer = 'ticket' | 'fifth-off' | 'whose'
 
+/** The two games on the pier. */
+export type GameId = 'hook-a-duck' | 'claw'
+/** What came of a go. Nothing is a kind word, and another go tomorrow. */
+export type Won = 'duck' | 'egg' | 'finish' | 'card' | 'nothing'
+/** The last go you had on one of them. There is no `won` while you still have a try left. */
+export interface Go { day: number, tries: number, won?: Won }
+
 /** The whole state of a game. If it is not in here, it does not survive closing the app. */
 export interface Save {
   version: 1
@@ -355,6 +362,8 @@ export interface Save {
   letters: { id: string, day: number, isRead?: true }[]
   /** The puzzle of the day: the last date in England you did one, and how many ever. */
   daily: { date: string, count: number }
+  /** The last go you had on each game on the pier, so there is one a day. */
+  goes: Partial<Record<GameId, Go>>
 }
 
 /** Why a print cannot start. */

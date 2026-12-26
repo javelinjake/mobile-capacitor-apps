@@ -19,6 +19,9 @@ export type Page
     | { kind: 'pegboard' }
     | { kind: 'bedtime' }
     | { kind: 'stall' }
+    /** The two games on the pier, once you have mended them. */
+    | { kind: 'hook-a-duck' }
+    | { kind: 'claw' }
     | { kind: 'ticket' }
     | { kind: 'tram' }
     | { kind: 'ending' }

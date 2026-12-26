@@ -16,6 +16,7 @@ import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
 import { lookOf, neatly } from './bench'
 import { isBeside, lookInto } from './finding'
+import { backAt, doesNow } from './games'
 import { jobState } from './job-state'
 import { parcelOpened } from './ordering'
 import { tell } from './outcome'
@@ -86,11 +87,14 @@ function doorLabel(save: Save, door: Door): string {
 
 function partLabel(village: Village, save: Save, id: string): string {
   const { thing, carry } = partWords[id]!
+  const now = doesNow(village, save, id)
   if (!save.asked.includes(id))
-    return `Look at ${thing}`
+    return now ?? `Look at ${thing}`
   const state = jobState(save, id)
   if (state === 'held' && !wantsAnother(village, save, id))
     return `Fit ${carry}`
+  if (now)
+    return now
   return state === 'asked' && find(village, id).sizes.length > 0 ? `Measure ${thing}` : `Look at ${thing}`
 }
 
@@ -157,11 +161,14 @@ function atTheStall(save: Save): Outcome {
 function atThePart(village: Village, save: Save, thing: Thing, part: Part, roll: number, people: readonly Neighbour[]): Outcome {
   const { id } = part
   const words = partWords[id]!
+  const back = backAt(village, save, id)
   if (!save.asked.includes(id))
-    return isDone(village, save, id) ? { save, says: tell(lookOf(village, save, id) ?? words.mended) } : lookInto(village, save, part, people.filter(isBeside(thing)))
+    return back ?? (isDone(village, save, id) ? { save, says: tell(lookOf(village, save, id) ?? words.mended) } : lookInto(village, save, part, people.filter(isBeside(thing))))
   const state = jobState(save, id)
   if (state === 'held' && !wantsAnother(village, save, id))
     return fitIt(village, save, part, roll, people)
+  if (back)
+    return back
   // The lighthouse door is the same as your garden gate: there is nothing to measure.
   if (state === 'asked' && part.sizes.length === 0)
     return { save: measure(save, id), says: tell(words.measured) }

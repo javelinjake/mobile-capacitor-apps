@@ -1,8 +1,9 @@
 import type { Village } from '../rules/types'
 import type { Line } from '../story'
+import { DUCKS } from '../games/ducks'
 import { rooms } from '../places/rooms'
 import { newSave } from '../rules/save'
-import { aThing, chats, customers, doingItAgain, fill, goesBackwards, idle, kindWords, mistakeWords, neatNote, neatWords, nest, noRing, orderNotes, partWords, propsOff, ringPrinted, scenes, settleIt, teaches, told, wentWrong } from '../story'
+import { afterAGo, aThing, bathOf, chats, customers, doingItAgain, duckLines, fill, goesBackwards, idle, kindWords, mistakeWords, neatNote, neatWords, nest, nobodySays, noRing, orderNotes, partWords, prizeCalled, prizeGoes, propsOff, ringPrinted, scenes, settleIt, teaches, theySay, told, wentWrong } from '../story'
 
 /** One thing somebody says, and where it was written. */
 export interface Said {
@@ -49,6 +50,16 @@ function atTheBench(village: Village): Said[] {
   ]
 }
 
+/** The two games on the pier, and everybody on the edge of the bath. */
+function onThePier(): Said[] {
+  return [
+    ...DUCKS.flatMap(({ id, name, looksLike }) => each(id, [name, looksLike, duckLines[id]])),
+    ...[prizeCalled, prizeGoes, bathOf].flatMap(says => each('the pier’s games', Object.values(says))),
+    ...[theySay, nobodySays].flatMap(games => Object.entries(games)).flatMap(([game, says]) => each(game, Object.values(says))),
+    ...Object.entries(afterAGo).flatMap(([game, says]) => each(game, Object.values(says).flat())),
+  ]
+}
+
 /**
  * Everything that is written down. What the game says with a name or a number put in ("The radio knob: done.") is made as
  * it is said, so `tests/story.spec.ts` measures those, with the longest name there is.
@@ -71,6 +82,7 @@ export function villageWords(village: Village): Words {
       ...Object.entries(rest).flatMap(([id, says]) => isLines(says) ? lines(id, says) : []),
       ...onTheMaps(village),
       ...atTheBench(village),
+      ...onThePier(),
     ],
   }
 }

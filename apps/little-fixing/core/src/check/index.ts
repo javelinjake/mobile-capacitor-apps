@@ -3,12 +3,14 @@ import type { Said, Words } from './words'
 import { LONGEST_LINE } from '../story/types'
 import { suits } from './clues'
 import { checkBench } from './fits'
+import { checkGames } from './games'
 import largest from './printers.json'
 import { checkPuzzles } from './puzzles'
 import { reach, waitsFor } from './reach'
 
 export { suits } from './clues'
 export { suitsFit } from './fits'
+export { checkGames } from './games'
 export { checkAnswer, checkBoard, checkDrawing } from './puzzles'
 export { reach } from './reach'
 export { villageWords } from './words'
@@ -31,6 +33,7 @@ export function checkVillage(village: Village, words: Words): string[] {
     ...village.areas.filter(({ id }) => !reached.areas.has(id)).map(({ name }) => `${name} can never be reached`),
     ...village.places.filter(({ area }) => !reached.areas.has(area)).map(({ name }) => `${name} can never be bought`),
     ...checkPuzzles(village),
+    ...checkGames(village),
   ]
 }
 

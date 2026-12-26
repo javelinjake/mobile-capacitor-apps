@@ -2,6 +2,7 @@ import type { Month } from '../rules/calendar'
 import type { Who } from '../rules/types'
 import type { When } from './when'
 import { isBankHoliday } from '../rules/weather'
+import { gameTalk } from './games'
 import { after, all, any, asked, beesAreIn, before, between, daysAfter, hasTicket, inMonths, isDay, lit, not, seen, weatherIs } from './when'
 
 /** Something said when nobody needs you. */
@@ -182,6 +183,7 @@ export const idle: Record<Who, Idle[]> = {
     { when: daysAfter('big-wheel-gear', 1), says: 'Round she goes! I could stand here and watch it all day! I have!' },
     { when: after('fair-organ-keys'), says: 'Twenty years I’ve hummed that tune with a bit missing. I’d forgotten it had a middle.' },
     { when: lit, says: 'There’s a bigger light than mine on this coast again. Never been so pleased to come second.' },
+    ...gameTalk.Olwen,
   ],
   'Mr Cole': [
     { says: 'Come in, if you must. It’s marvellous to see you. Don’t tell anyone.' },
@@ -190,6 +192,7 @@ export const idle: Record<Who, Idle[]> = {
     about('November', 'It’s dark by teatime. Everybody else complains. I’ve never looked better.'),
     { when: daysAfter('ghost-train-jaw', 1), says: 'He frightened a plumber this morning. I have never been prouder of anyone.' },
     { when: seen('cole-unbearable'), says: 'I’ve been whistling. I can’t seem to stop. It’s ghastly. I’m having a lovely time.' },
+    ...gameTalk['Mr Cole'],
   ],
   'Ida': [
     { says: 'Don’t fuss. Sit there. Not there.' },

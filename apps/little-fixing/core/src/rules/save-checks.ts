@@ -24,6 +24,8 @@ const BENCHES = ['harbour', 'allotments', 'station', 'observatory']
 const FINISHES = ['silk', 'wood', 'glow', 'beach']
 const SKILLS = ['layer', 'fit', 'plate', 'way', 'shape', 'gears']
 const MISTAKES = ['too-tight', 'too-loose', 'snapped', 'sticks-out']
+const GAMES = ['hook-a-duck', 'claw']
+const WINS = ['duck', 'egg', 'finish', 'card', 'nothing']
 const NO_PLASTIC: Save['spools'] = { PLA: 0, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 }
 const NO_FINISH: Save['finishes'] = { silk: 0, wood: 0, glow: 0, beach: 0 }
 
@@ -82,6 +84,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     plans: recordOf(shapeOf({ money: isAmount, prints: isCount, day: maybe(isCount) })),
     letters: listOf(shapeOf({ id: isText, day: isCount, isRead: maybe(oneOf([true])) })),
     daily: shapeOf({ date: isText, count: isCount }),
+    goes: keyedBy(GAMES, shapeOf({ day: isCount, tries: isCount, won: maybe(oneOf(WINS)) })),
   }
 }
 
