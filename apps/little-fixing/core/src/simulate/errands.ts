@@ -5,9 +5,8 @@ import { createDice } from '../rules/dice'
 import { everyPart, find, isDone } from '../rules/items'
 import { ask, asksToday, canFind, fit, giveTicket, isForJob, measure, pickUp, stillToPrint, takeOn } from '../rules/jobs'
 import { postParcels } from '../rules/orders'
-import { benchInUse, startPrint, whyNot } from '../rules/printing'
+import { BENCHES, benchInUse, startPrint, whyNot } from '../rules/printing'
 import { closeStall, hasStory, openPitch, stallDay } from '../rules/stall'
-import { villages } from '../rules/villages'
 import { partsFor, plasticFor } from './kinds'
 import { toBuy } from './shopping'
 
@@ -27,8 +26,6 @@ export interface Errand {
  * measuring page is the clue, and then the callipers once or twice.
  */
 export const TAKES = { ask: 8, find: 6, measure: 18, fit: 9, collect: 2, start: 7, post: 4, buy: 8, stall: 50, bedtime: 10, morning: 10 }
-
-const BENCHES: string[] = ['harbour', 'allotments', 'station', 'observatory', ...villages.map(({ id }) => id)] satisfies BenchId[]
 
 /** `asking` is what `whoAsks` says: the first thing everybody would like. */
 export function errands(village: Village, save: Save, kind: Kind, asking: readonly Part[]): Errand[] {

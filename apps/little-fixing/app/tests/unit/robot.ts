@@ -2,7 +2,8 @@ import type { GearId, PlaceId, PlasticId, RoomId, Save, Tile, Who } from '@ld/li
 import type { AppPage } from '@/game/pages'
 import type { Halt } from '@/game/ride'
 import type { Session } from '@/game/session'
-import { canFind, canRide, doorTowards, everyPart, find, gearBought, guide, haltFor, isDone, isForJob, measured, orderStage, ownPrinters, placeBought, printCopy, printJob, RAILCAR_HOME, ROOM_OF, rooms, salePlastic, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { canFind, canRide, decodeSave, doorTowards, everyPart, find, gearBought, guide, haltFor, isDone, isForJob, measured, orderStage, ownPrinters, placeBought, printCopy, printJob, RAILCAR_HOME, ROOM_OF, rooms, salePlastic, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { expect } from 'vitest'
 
 const FRAME = 1 / 20
 /** The last thing the story does, the morning after the light comes back. */
@@ -329,6 +330,12 @@ export function playToTheEnd(session: Session, options: { looksIntoThings?: bool
     catch (error) {
       throw new Error(`${(error as Error).message}\n${mended()} mended, buying ${wanting().join()}\n${diary.slice(-14).join('\n')}`, { cause: error })
     }
+    // Closing the app at any moment, and opening it again, has to give back this very game.
+    const written = JSON.stringify(save())
+    const read = decodeSave(village, JSON.parse(written))
+    if (!read.ok)
+      throw new Error(`The save would not open again: ${read.reason === 'invalid' ? read.detail : read.reason}\n${diary.slice(-4).join('\n')}`)
+    expect(read.value).toEqual(JSON.parse(written))
     leastCash = Math.min(leastCash, save().cash)
     mostJobs = Math.max(mostJobs, save().asked.length)
   }

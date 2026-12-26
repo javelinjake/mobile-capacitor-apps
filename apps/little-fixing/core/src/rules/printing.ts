@@ -1,15 +1,18 @@
 import type { Item } from './items'
-import type { BenchId, PlasticId, Print, Printer, Save, Village, WhyNot } from './types'
+import type { BenchId, PlasticId, Print, Printer, Save, Village, VillageId, WhyNot } from './types'
 import { QUIET_FROM } from './calendar'
 import { find, findItem, forSale, isDone, salePlastic, uses } from './items'
 import { intoTheBox, isForJob, lifted } from './jobs'
 import { rules } from './village'
-import { stallsDownTheLine } from './villages'
+import { stallsDownTheLine, villages } from './villages'
 
 /** Starting a print, why one cannot start, and what comes off the printers when it is done. */
 
 /** The longest print the travelling printer takes on, by what it would take at home. */
 export const TRAVELLING_LIMIT = rules.printers.travellingLongest
+const AT_HOME: Record<Exclude<BenchId, VillageId>, true> = { harbour: true, allotments: true, station: true, observatory: true }
+/** Every workbench there is, one in each village as well. A save with a print on a bench that is not here will not open. */
+export const BENCHES = [...Object.keys(AT_HOME), ...villages.map(({ id }) => id)] as BenchId[]
 /** `Print.for` when it is for the Saturday box, and not for an order. */
 export const FOR_THE_STALL = 'stall'
 

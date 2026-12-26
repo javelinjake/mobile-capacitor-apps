@@ -1,5 +1,6 @@
 import type { Print, Save, Village } from './types'
 import { everyPart } from './items'
+import { BENCHES } from './printing'
 
 /** What each field of a stored save has to look like. Kept apart from `save.ts`, which says what to do about it. */
 
@@ -19,7 +20,6 @@ const keyedBy = (keys: readonly string[], check: Check): Check => value => recor
 const maybe = (check: Check): Check => value => value === undefined || check(value)
 const shapeOf = (checks: Record<string, Check>): Check => value => isObject(value) && Object.entries(checks).every(([field, check]) => check(value[field]))
 
-const BENCHES = ['harbour', 'allotments', 'station', 'observatory']
 const FINISHES = ['silk', 'wood', 'glow', 'beach']
 const SKILLS = ['layer', 'fit', 'plate', 'way', 'shape', 'gears']
 const MISTAKES = ['too-tight', 'too-loose', 'snapped', 'sticks-out']
