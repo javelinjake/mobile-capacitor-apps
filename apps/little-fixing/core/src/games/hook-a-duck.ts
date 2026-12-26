@@ -92,7 +92,7 @@ export function chooseDuck(pond: Pond, duck: number): Pond {
 export function lowerHook(pond: Pond): Pond {
   if (pond.hook !== 'up' || pond.caught !== null)
     return pond
-  return pond.isHeld ? { ...pond, hook: 'in', caught: pond.over, missed: null } : { ...pond, hook: 'lowering', since: 0, missed: null }
+  return pond.isHeld ? { ...pond, hook: 'in', caught: pond.over, missed: null } : { ...pond, hook: 'lowering', since: 0 }
 }
 
 /** Time goes by on the water. It does nothing at all while the water is held, or once there is a duck on the hook. */

@@ -11,13 +11,14 @@ describe('the whole game', () => {
     const session = createSession(newGame(4), { village, roll: () => 0.5, onFit: () => {} })
 
     // 2. Do one thing: play, until the morning after the light comes back
-    const { save, mended, leastCash, visited, lately } = playToTheEnd(session)
+    const { save, mended, leastCash, visited, played, lately } = playToTheEnd(session)
 
-    // 3. Check: all 60 are in with nothing wrong at the bench, the story has been told, every place has been seen, and it took until November
+    // 3. Check: all 60 are in with nothing wrong at the bench, the story has been told, every place has been seen, both games on the pier have been played, and it took until November
     expect(mended, lately).toBe(60)
     expect(Object.values(save.fitted).filter(({ mistake }) => mistake)).toEqual([])
     expect(save.seen).toEqual(expect.arrayContaining(['the-note', 'meeting-ida', 'coming-down', 'the-light', 'last-tram', 'morning-after']))
     expect(Object.keys(rooms).filter(room => !visited.has(room as never))).toEqual([])
+    expect(Math.min(...Object.values(played))).toBeGreaterThan(0)
     expect(leastCash).toBeGreaterThanOrEqual(0)
     expect(save.day).toBeGreaterThanOrEqual(43)
     expect(save.day).toBeLessThanOrEqual(52)

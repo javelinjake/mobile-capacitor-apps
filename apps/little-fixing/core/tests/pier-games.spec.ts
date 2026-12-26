@@ -45,7 +45,7 @@ describe('the two machines on the pier', () => {
     const labels = days.map(save => [RINGS, FINGER].map(part => label(save, part)))
 
     // 3. Check: a page, something to read instead, and a page again
-    const open = [{ kind: 'hook-a-duck' }, { kind: 'claw' }]
+    const open = [{ kind: 'pond' }, { kind: 'claw' }]
     expect(pages).toEqual([open, [undefined, undefined], open])
     expect(labels).toEqual([['Hook a duck', 'Have a go on the claw'], ['Look at the ducks', 'Look at the claw'], ['Hook a duck', 'Have a go on the claw']])
   })

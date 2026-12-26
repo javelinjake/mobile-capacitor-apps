@@ -2,8 +2,9 @@ import type { GearId, PlaceId, PlasticId, RoomId, Save, Slip, Tile, Who } from '
 import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Session } from '@/game/session'
-import { canFind, canOrder, doorTowards, find, gearBought, guide, isForJob, measured, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { canFind, canOrder, doorTowards, find, gearBought, guide, isForJob, measured, OPENS_WITH, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
 import { createHand } from './hand'
+import { createPierHand } from './pier-hand'
 
 const FRAME = 1 / 20
 /** The last thing the story does, the morning after the light comes back. */
@@ -35,6 +36,7 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
   const shown = () => session.getShown()
   const save = (): Save => shown().save
   const bench = createHand(session, hand)
+  const pier = createPierHand(session)
   /** What a page said was missing. */
   let list: (PlasticId | GearId)[] = []
   const visited = new Set<RoomId>()
@@ -81,6 +83,8 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
       case 'counter': return shop()
       case 'ordering': return session.act(before => orderPlaced(village, before, slipFor(before)))
       case 'bedtime': return session.goToBed(sleepsInUntil(village, save()) ? 'slept-in' : 'slept')
+      case 'pond': return pier.hookADuck()
+      case 'claw': return pier.dropTheClaw()
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
       default: return session.closePage()
     }
@@ -273,6 +277,13 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
         throw new Error(`Looked into ${nearest.id}, and it is not in the notebook`)
       return
     }
+    // Anybody who is standing beside a free go has it.
+    const game = pier.toPlayHere(now)
+    if (game) {
+      diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room}: ${game}`)
+      goToThing(shown().room, thingOf(OPENS_WITH[game]))
+      return deal()
+    }
     for (const id of now.asked.filter(job => now.measured.includes(job) && stillToPrint(village, now, job) > 0)) {
       const { plastic } = find(village, id)
       if (now.spools[plastic] < uses(find(village, id)))
@@ -322,13 +333,13 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
     deal()
   }
 
-  return { doSomething, save, visited, diary, wanting: () => list }
+  return { doSomething, save, visited, diary, wanting: () => list, played: pier.played }
 }
 
 /** Plays until the morning after the light comes back, and says how it went. If the robot gets stuck, so does this, with the last few things it did. */
 export function playToTheEnd(session: Session, options: RobotOptions = {}) {
   const robot = createRobot(session, options)
-  const { save, diary, visited, wanting } = robot
+  const { save, diary, visited, wanting, played } = robot
   const mended = () => village.parts.filter(({ id, pieces = 1 }) => (save().fitted[id]?.pieces ?? 0) >= pieces).length
   let leastCash = Number.POSITIVE_INFINITY
   let mostJobs = 0
@@ -344,5 +355,5 @@ export function playToTheEnd(session: Session, options: RobotOptions = {}) {
     mostJobs = Math.max(mostJobs, save().asked.length)
     save().deliveries.forEach(({ id, day }) => parcels.add(`${id} ${day}`))
   }
-  return { save: save(), mended: mended(), leastCash, mostJobs, visited, parcels: parcels.size, lately: `${diary.slice(-12).join('\n')}\nbuying ${wanting().join()}\n` }
+  return { save: save(), mended: mended(), leastCash, mostJobs, visited, played, parcels: parcels.size, lately: `${diary.slice(-12).join('\n')}\nbuying ${wanting().join()}\n` }
 }

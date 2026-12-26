@@ -2,9 +2,11 @@ import type { ReactNode } from 'react'
 import type { PageKind, PageProps, PageRoom } from '@/components/page-props'
 import { BedtimePanel } from './BedtimePanel'
 import { BenchPanel } from './BenchPanel'
+import { ClawPanel } from './ClawPanel'
 import { ControlsPanel } from './ControlsPanel'
 import { CounterPanel } from './CounterPanel'
 import { EndingPanel } from './EndingPanel'
+import { HookADuckPanel } from './HookADuckPanel'
 import { MeasurePanel } from './MeasurePanel'
 import { NotebookPanel } from './NotebookPanel'
 import { OrderingPanel } from './OrderingPanel'
@@ -32,6 +34,8 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   pegboard: { room: 'whole', Page: PegboardPanel },
   bedtime: { room: 'whole', Page: BedtimePanel },
   stall: { room: 'whole', Page: StallPanel },
+  pond: { room: 'whole', Page: HookADuckPanel },
+  claw: { room: 'whole', Page: ClawPanel },
   ticket: { room: 'whole', Page: TicketPanel },
   tram: { room: 'side', Page: TramPanel },
   ending: { room: 'whole', Page: EndingPanel },

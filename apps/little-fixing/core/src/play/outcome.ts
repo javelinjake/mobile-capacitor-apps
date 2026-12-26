@@ -20,7 +20,7 @@ export type Page
     | { kind: 'bedtime' }
     | { kind: 'stall' }
     /** The two games on the pier, once you have mended them. */
-    | { kind: 'hook-a-duck' }
+    | { kind: 'pond' }
     | { kind: 'claw' }
     | { kind: 'ticket' }
     | { kind: 'tram' }

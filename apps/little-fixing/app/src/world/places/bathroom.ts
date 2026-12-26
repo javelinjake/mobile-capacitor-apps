@@ -1,8 +1,9 @@
 import type { Shower } from '../art/home/bathroom'
 import type { Moment, Place, Sprite } from './types'
-import { hasGotRound } from '@ld/little-fixing-core'
+import { hasGotRound, yourDucks } from '@ld/little-fixing-core'
 import { BATHROOM_PICTURE, paintBathroom, paintBathroomLit, paintDuck, paintFernStool, paintShowerOver, paintSteamCloud, paintWetFloor } from '../art/home/bathroom'
 import { paintLaundry } from '../art/kit/wash-things'
+import { paintWinners } from '../art/pier/winners'
 import { takeTurns } from './types'
 
 /** The bathroom. The shower knows when you are there. */
@@ -48,6 +49,7 @@ export const bathroom: Place = {
     { name: 'shower', part: 'shower-bracket', x: 2, feet: 17, looks: look => paintShowerOver(look as Shower), now: shower },
     { name: 'wet-floor', part: 'shower-bracket', layer: 'floor', x: 34, feet: 66, looks: { wet: paintWetFloor }, now: moment => isMended(moment) ? null : 'wet' },
     { name: 'duck', x: 49, feet: 8, looks: { plain: paintDuck }, at: moment => ({ x: 0, y: takeTurns(moment, 2, 1.1) }) },
+    { name: 'winners', x: 3, feet: 19, looks: paintWinners, now: ({ save }) => yourDucks(save).map(({ id }) => id).join(' ') || null },
     { name: 'fern', x: 102, feet: 95, looks: { plain: paintFernStool } },
     { name: 'laundry', x: 1, feet: 94, looks: { full: () => paintLaundry(), towel: () => paintLaundry({ isFull: false }) }, now: ({ save }) => hasGotRound('shower-bracket')(save) ? 'towel' : 'full' },
     ...steam,

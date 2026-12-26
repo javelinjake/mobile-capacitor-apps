@@ -10,12 +10,13 @@ describe('the whole game, out of order', () => {
     const session = createSession(newGame(9), { village, roll: () => 0.5, onFit: () => {} })
 
     // 2. Do one thing: play, until the morning after the light comes back
-    const { save, mended, leastCash, mostJobs, visited, lately } = playToTheEnd(session, { looksIntoThings: true })
+    const { save, mended, leastCash, mostJobs, visited, played, lately } = playToTheEnd(session, { looksIntoThings: true })
 
-    // 3. Check: all 60, every place and the whole story, with a full notebook on the way, and November before the light comes back
+    // 3. Check: all 60, every place and the whole story, with a full notebook on the way and a go on both games, and November before the light comes back
     expect(mended, lately).toBe(60)
     expect(save.seen).toEqual(expect.arrayContaining(['the-note', 'meeting-ida', 'coming-down', 'the-light', 'last-tram', 'morning-after']))
     expect(Object.keys(rooms).filter(room => !visited.has(room as never))).toEqual([])
+    expect(Math.min(...Object.values(played))).toBeGreaterThan(0)
     expect(leastCash).toBeGreaterThanOrEqual(0)
     expect(mostJobs).toBeGreaterThanOrEqual(10)
     expect(save.day).toBeGreaterThanOrEqual(43)

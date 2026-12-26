@@ -1,7 +1,9 @@
 import type { BenchSound } from './small-bench'
+import type { PierSound } from './small-pier'
 import { addTone, clipSamples, SYNTH_SAMPLE_RATE, synthNoise } from '@ld/game'
 import { addCall, addHush, away } from './draw'
 import { BENCH_DRAWINGS } from './small-bench'
+import { PIER_DRAWINGS } from './small-pier'
 
 /** Every short sound, drawn from arithmetic, so there is no file to load. None is as good as the click, on purpose. */
 export interface Drawing {
@@ -118,7 +120,7 @@ const STEPS: Record<Ground, (foot: number) => Drawing> = {
   planks: foot => step({ hertz: 330, gain: 0.07 }, { hertz: 700, gain: 0.05, seconds: 0.04 }, foot),
 }
 
-export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'stamp' | 'van' | 'parcel' | `step-${Ground}` | BenchSound
+export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'stamp' | 'van' | 'parcel' | `step-${Ground}` | BenchSound | PierSound
 
 /** What there is to load, by name. A step has two, one for each foot. */
 export const DRAWINGS: Readonly<Record<string, Drawing>> = {
@@ -134,6 +136,7 @@ export const DRAWINGS: Readonly<Record<string, Drawing>> = {
   'van': { seconds: 1.5, draw: drawVan },
   'parcel': { seconds: 0.52, draw: drawParcel },
   ...BENCH_DRAWINGS,
+  ...PIER_DRAWINGS,
   ...Object.fromEntries(GROUNDS.flatMap(ground => [0, 1].map(foot => [footstep(ground, foot), STEPS[ground](foot)]))),
 }
 
