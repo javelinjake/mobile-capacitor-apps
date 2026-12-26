@@ -2,8 +2,8 @@ import type { Lay } from '../src/bench/way'
 import { describe, expect, it } from 'vitest'
 import { LAYS, litLays, lying, minutesLaid, rightLay, waySkill } from '../src/bench/way'
 import { find, isDone } from '../src/rules/items'
-import { fit } from '../src/rules/jobs'
-import { jobMinutes, startPrint } from '../src/rules/printing'
+import { fit, pickUp } from '../src/rules/jobs'
+import { jobMinutes, runPrinters, startPrint } from '../src/rules/printing'
 import { village } from '../src/rules/village'
 import { atTheBench, playing } from './bench-start'
 import { plenty, saveWith } from './save-with'
@@ -109,6 +109,22 @@ describe('which way up', () => {
     expect(without!.printers[0]!.job).toMatchObject({ takes: minutes, left: minutes })
     expect(jobMinutes(village, props!, props!.printers[0]!, 'signal-lever-cap')).toBe(Math.ceil(minutes * 1.33))
     expect(jobMinutes(village, withProps!, withProps!.printers[0]!, 'signal-lever-cap')).toBe(minutes)
+  })
+})
+
+describe('a print that stood on props', () => {
+  it('has them until you pick it up, and never when it was laid so that it needed none', () => {
+    // 1. Set up: two signal lever caps settled, one laid on its side over nothing and one the right way
+    const { plastic } = find(village, 'signal-lever-cap')
+    const saves = (['fine', 'neat'] as const).map(way => ({ ...saveWith({ asked: ['signal-lever-cap'], measured: ['signal-lever-cap'], spools: plenty }), settled: { 'signal-lever-cap': { way } } }))
+
+    // 2. Do one thing: print both, and pick them up
+    const printed = saves.map(save => runPrinters(village, startPrint(village, save, 'printer-1', 'signal-lever-cap', plastic), 24 * 60))
+    const inHand = printed.map(save => pickUp(save, 'signal-lever-cap'))
+
+    // 3. Check: it lies on the shelf with its props on, and they are off before it gets as far as your backpack
+    expect(printed.map(({ shelf }) => shelf[0]!.hasProps)).toEqual([true, undefined])
+    expect(inHand.map(({ carrying }) => 'hasProps' in carrying[0]!)).toEqual([false, false])
   })
 })
 

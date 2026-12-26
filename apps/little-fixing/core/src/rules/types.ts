@@ -203,6 +203,8 @@ export interface Print {
   isNeat?: true
   /** What went wrong at the bench. It shows once it is fitted. */
   mistake?: Mistake
+  /** Printed standing on props, which you peel off as you pick it up. */
+  hasProps?: true
   finish?: FinishId
 }
 

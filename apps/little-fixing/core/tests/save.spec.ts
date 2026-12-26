@@ -148,11 +148,12 @@ describe('reading a stored save', () => {
   })
 
   it('keeps everything the bench has to remember, and opens an old village that has none of it', () => {
-    // 1. Set up: a neat print and a tight one, a new printer, a droop, a ring and a job half settled. And the same without any
+    // 1. Set up: a neat print, a tight one and one on props, a new printer, a droop, a ring and a job half settled. And the same without any
     const save = saveWith({
       asked: ['big-wheel-gear'],
       printers: [{ id: 'printer-1', kind: 'large', isNew: true, job: { part: 'big-wheel-gear', plastic: 'Nylon', left: 5, takes: 9, skills: ['fit', 'layer'], isNeat: true } }],
       carrying: [{ part: 'hatch-catch', plastic: 'ASA', skills: ['fit'], mistake: 'too-tight' }],
+      shelf: [{ part: 'stall-pegs', plastic: 'ASA', skills: ['way'], hasProps: true }],
       fitted: { 'radio-knob': { day: 1, plastic: 'PLA', pieces: 1, mistake: 'too-loose' } },
       cracks: [{ part: 'radio-knob', day: 4, since: 1 }],
       settled: { 'big-wheel-gear': { fit: 'neat' } },

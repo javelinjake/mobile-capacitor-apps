@@ -17,9 +17,9 @@ const some = (count: number, one: string) => `${count} ${one}${count === 1 ? '' 
 const joined = (all: string[]) => all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0] ?? ''
 
 // Which way up.
-export const LAY_NAMES: Record<Lay, string> = { flat: 'Flat', side: 'On its side', standing: 'Standing up' }
+export const LAY_NAMES: Record<Lay, string> = { flat: 'Flat', side: 'On its side', standing: 'Upright' }
 
-/** How it is lying: "Standing up. The layers are stacked along its length. It gets pulled along its height. It needs no props." */
+/** How it is lying: "Upright. The layers are stacked along its length. It gets pulled along its height. It needs no props." */
 export function layAloud(way: WayFacts, lay: Lay): string {
   const { up, needsProps } = lying(way, lay)
   return `${LAY_NAMES[lay]}. The layers are stacked along its ${up}. It gets pulled along its ${way.pull}. ${needsProps ? 'It overhangs, so it needs props.' : 'It needs no props.'}`

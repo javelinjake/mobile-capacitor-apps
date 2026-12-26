@@ -1,6 +1,6 @@
 import type { PlasticId, Print, Save, Showing, SkillId, Target, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { find, fit, guide, kindWords, layerDown, lookOf, measured, neatWords, partWords, press, printAgain, ringMade, ROOM_OF, rooms, settled, talkTo, taught, teaches, thingOf, told, usualWay, village, wentWrong } from '../src'
+import { find, fit, guide, kindWords, layerDown, lookOf, measured, neatWords, partWords, press, printAgain, propsOff, ringMade, ROOM_OF, rooms, settled, talkTo, taught, teaches, thingOf, told, usualWay, village, wentWrong } from '../src'
 import { everywhere, fitted, saveWith } from './save-with'
 
 /** At the works end of the day, with one job in the notebook, measured. */
@@ -96,6 +96,22 @@ describe('the other pages', () => {
     expect(ring.save.minute - learning.minute).toBe(15)
     expect(usual.save.settled).toEqual({ 'hatch-catch': { fit: 'neat' } })
     expect([settles, ring, usual].map(({ says }) => says.length)).toEqual([0, 1, 0])
+  })
+})
+
+describe('picking up something that stood on props', () => {
+  it('has you peel them off, the once, and says nothing about props when there were none', () => {
+    // 1. Set up: a peg on the shelf with its props on, and one that never had any
+    const shelves = [true, undefined].map((hasProps): Print[] => [{ part: 'stall-pegs', plastic: 'ASA', skills: ['way'], ...(hasProps ? { hasProps } : {}) }])
+    const saves = shelves.map(shelf => job('stall-pegs', { shelf }))
+
+    // 2. Do one thing: pick each of them up
+    const shelf: Target = { thing: rooms.bedroom.things.find(({ id }) => id === 'shelf')! }
+    const [propped, plain] = saves.map(save => press(village, save, shelf, 0))
+
+    // 3. Check: the strip comes off after you are told what you are holding, and it is off for good
+    expect(propped!.says).toEqual([...plain!.says, ...propsOff])
+    expect(propped!.save.carrying).toEqual(plain!.save.carrying)
   })
 })
 

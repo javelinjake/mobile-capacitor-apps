@@ -11,7 +11,7 @@ import { countFitted, find, isDone } from '../rules/items'
 import { fit, isForJob, measure, pickUp, wantsAnother } from '../rules/jobs'
 import { boxUp, postParcels } from '../rules/orders'
 import { stallIsOn } from '../rules/stall'
-import { wentWrong } from '../story/bench-more'
+import { propsOff, wentWrong } from '../story/bench-more'
 import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
 import { lookOf, neatly } from './bench'
@@ -218,7 +218,9 @@ function pickUpAll(save: Save, bench?: BenchId): Outcome {
   for (const { part } of partsReady(save, bench))
     after = pickUp(after, part, bench)
   const names = after.carrying.slice(save.carrying.length).map(({ part }) => partWords[part]!.carry)
-  return { save: after, says: told.pickedUp(names) }
+  const isLeft = (print: Print) => after.shelf.includes(print)
+  const hadProps = save.shelf.some(print => print.hasProps && !isLeft(print))
+  return { save: after, says: [...told.pickedUp(names), ...hadProps ? propsOff : []] }
 }
 
 function atThePrinter(save: Save, printer: Printer): Outcome {
