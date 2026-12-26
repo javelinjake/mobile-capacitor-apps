@@ -120,7 +120,7 @@ interface Quest {
 - A quest that could not go on, in a save that has got in a muddle, is let go of along with its part, so whoever it was asks again.
 - Nobody asks on a day they have a repair to ask you for, or one of theirs is in your notebook. Side quests come under the repairs in the notebook, and the line at the bottom of the screen only mentions a new one when there is no repair, order or box to be getting on with.
 - The sledge and the icy steps are only asked about in January, and five minutes in March, so those are asked first when their month comes. One you have begun can be finished in any month.
-- The quiet bell and the second tune wait for Dov to have his reel handle, because he sells the Nylon. The second tune also waits for the music box, the lost tune for the organ, the ghost's friend for the first ghost's jaw, the callipers for Fitz to have won once and given Pat the cup, the postcards for the dome and for meeting Ida, the guest book for Ines's suitcase and her first page, five minutes for the guard's whistle, and the last ticket for the light.
+- Anything made of Nylon waits for Dov to have his reel handle, because he sells it, and so does the quiet bell, which gives you some. The second tune also waits for the music box, the lost tune for the organ, the ghost's friend for the first ghost's jaw, the callipers for Fitz to have won once and given Pat the cup, the postcards for the dome and for meeting Ida, the guest book for Ines's suitcase and her first page, five minutes for the guard's whistle, and the last ticket for the light.
 
 ## The notice board
 
