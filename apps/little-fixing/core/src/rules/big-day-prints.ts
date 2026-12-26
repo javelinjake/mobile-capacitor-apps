@@ -39,7 +39,7 @@ export function haveBeenTo(save: Save, id: string, day = save.day): boolean {
 }
 
 /** There is no more of it to do: you did your part, or it closed on you half way. Either way you were there. */
-export function isDoneWith(save: Save, id: string): boolean {
+export function isOverForYou(save: Save, id: string): boolean {
   const big = bigDayOn(save.day)
   const hasClosed = big?.id === id && save.minute >= big.closes
   return haveBeenTo(save, id) || (hasClosed && soFarWith(save, id).year === yearOf(save.day))

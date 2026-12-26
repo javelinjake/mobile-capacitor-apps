@@ -89,7 +89,7 @@ Say `done(...)` once, at the end. Everything after that (the words, the gift, th
 - Nobody mentions one in a place you cannot get to yet, and it does not ask anything of you there. It comes round again next year.
 - The line at the bottom says the day is on, after a job you asked to be shown and before everything else, and not at all once you have been. In the morning it says when it starts, if there is nothing better to do.
 - A stall on the same Saturday still happens: a stall opens at three, and closes when you have sold up. If your day ends after three, or is on the pier, play both and see.
-- `save.bigDays[id]` has the `year` you went, how it `went`, `place` and `answer`, and `heard` and `made` for this year's news and print. While it is going it has `isGoing`, and `isOver` and `bookmark` if the page said so. `haveBeenTo` is whether they finished, and `isDoneWith` whether there is any of it left to do, which there is not once it has closed. `lastYearAt(save, id)` is last year's, and null for anything older.
+- `save.bigDays[id]` has the `year` you went, how it `went`, `place` and `answer`, and `heard` and `made` for this year's news and print. While it is going it has `isGoing`, and `isOver` and `bookmark` if the page said so. `haveBeenTo` is whether they finished, and `isOverForYou` whether there is none of it left to do today, because they finished or because it has closed. `lastYearAt(save, id)` is last year's, and null for anything older.
 
 ## Then
 

@@ -9,7 +9,7 @@ import type { Outcome } from './outcome'
 import { clockWords } from '../clock'
 import { inASentence } from '../places/names'
 import { bigDayGifts, bigDayToDo, finishBigDay, hearOf, lastYearAt, overnight } from '../rules/big-day'
-import { bigDayFor, bigDaySoon, broughtTo, halfDone, haveBeenTo, isDoneWith, soFarWith } from '../rules/big-day-prints'
+import { bigDayFor, bigDaySoon, broughtTo, halfDone, haveBeenTo, isOverForYou, soFarWith } from '../rules/big-day-prints'
 import { setUpOf } from '../rules/big-day-set-ups'
 import { bigDays } from '../rules/big-days'
 import { yearOf } from '../rules/calendar'
@@ -70,7 +70,7 @@ function aboutToday(save: Save, who: Who): string[] {
     return []
   const { id, opens, closes } = today.big
   const words = bigDayWords[id]!
-  if (isDoneWith(save, id))
+  if (isOverForYou(save, id))
     return howItWent(save, words, id, 'after', who)
   // Until it opens it is the next one, and those lines are the ones for it.
   if (save.minute < opens)
@@ -118,7 +118,7 @@ export function pressBigDayThing(village: Village, save: Save, day: string, thin
   if (now)
     return start(village, save, now, thing)
   const { before, after } = bigDayWords[day]!.things[thing]!
-  return { save, says: tell(isDoneWith(save, day) ? after : before) }
+  return { save, says: tell(isOverForYou(save, day) ? after : before) }
 }
 
 /** What you are given, in a line: "And from Mags, a spool of Silk." */
@@ -198,5 +198,5 @@ export function bigDayMorning(save: Save): Line[] {
 /** How it went, in a few words, for the calendar. Null when you never went, or not this year. */
 export function bigDayInShort(save: Save, id: string): string | null {
   const { went } = soFarWith(save, id)
-  return went && isDoneWith(save, id) ? bigDayWords[id]?.ends[went]?.inShort ?? null : null
+  return went && isOverForYou(save, id) ? bigDayWords[id]?.ends[went]?.inShort ?? null : null
 }
