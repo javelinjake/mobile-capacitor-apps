@@ -1,9 +1,13 @@
 import type { Block, Plate, Save } from '@ld/little-fixing-core'
+import type { Brush } from '@/world/art/paint'
 import type { PlatePlan } from '@/world/art/plate/plan'
 import { blockOf, landing, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { waitsFor } from '@/components/plate/waits-for'
 import { newGame } from '@/game/store'
+import { BRASS } from '@/world/art/mat/paints'
+import { YELLOW } from '@/world/art/paint'
+import { paintPlate } from '@/world/art/plate/paint-plate'
 import { onBed, planPlate, squareAt, thingAt } from '@/world/art/plate/plan'
 import { platefulFrom, platefulKey, rowsOfPlateful } from '@/world/art/plate/tiny'
 import { PRINT_STAGES, railOver } from '@/world/art/printer'
@@ -14,6 +18,13 @@ const SEVEN = blocks('gate-handle', 'dragon-eggs', 'fender-plugs', 'crane-switch
 
 /** The mat on the smallest phone, on an ordinary one, and the two of them sideways, in art pixels. */
 const MATS: [string, number, number][] = [['a small phone', 132, 127], ['an ordinary phone', 187, 280], ['a small phone sideways', 164, 185], ['an ordinary phone sideways', 210, 195]]
+
+/** A brush that only remembers which colours were used, in order. */
+function watched() {
+  const painted: string[] = []
+  const brush = { fillStyle: '', clearRect: () => {}, drawImage: () => {}, fillRect: () => painted.push(brush.fillStyle) }
+  return { painted, brush: brush as unknown as Brush }
+}
 
 describe('the picture of a plate', () => {
   it.each(MATS)('has seven things and a plate in it on %s, and nothing over anything else', (_, width, height) => {
@@ -70,6 +81,22 @@ describe('the picture of a plate', () => {
 
     // 3. Check: there
     expect(at).toEqual({ x: 2, y: 2 })
+  })
+
+  it('shows where the one in your hand would land, even behind something tall', () => {
+    // 1. Set up: something standing at the front, and a flat thing held over the squares behind it, or over some that anybody can see
+    const things = [{ id: 0, block: [3, 2, 2] as Block, now: [3, 2, 2] as Block, at: { x: 0, y: 1 } }, { id: 1, block: [3, 1, 1] as Block, now: [3, 1, 1] as Block, at: null }]
+    const plan = planPlate(187, 280, 5, things)
+
+    // 2. Do one thing: paint both, and see what is yellow once the tall one has been painted
+    const marks = [{ x: 0, y: 0 }, { x: 0, y: 4 }].map((over) => {
+      const { painted, brush } = watched()
+      paintPlate(brush, plan, { things, plastic: 'PLA', held: { id: 1, x: 0, y: 0, over, isNoRoom: false }, chosen: null, lifts: new Map(), rail: 2, nozzle: 1, isNeat: false })
+      return painted.slice(painted.lastIndexOf(BRASS.lit) + 1).includes(YELLOW)
+    })
+
+    // 3. Check: a line round the place that is hidden, over the top of what hides it, and none where there is no need
+    expect(marks).toEqual([true, false])
   })
 })
 

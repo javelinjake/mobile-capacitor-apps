@@ -96,12 +96,15 @@ function paintTray(brush: Brush, { tray }: PlatePlan) {
   box(brush, 'rgba(20, 44, 38, 0.42)', x, y + 1, width, height - 2)
 }
 
+/** The squares that the one in your hand would land on. */
+function landingOf(plan: PlatePlan, over: { x: number, y: number }, [across, along]: Block): Area {
+  return { ...onBed(plan, over), width: across * plan.scale.across + 1, height: along * plan.scale.along + 1 }
+}
+
 /** Where the one in your hand would land, on the squares themselves. */
-function paintLanding(brush: Brush, plan: PlatePlan, over: { x: number, y: number }, [across, along]: Block) {
-  const { x, y } = onBed(plan, over)
-  const [width, height] = [across * plan.scale.across, along * plan.scale.along]
-  box(brush, YELLOW, x, y, width + 1, height + 1)
-  box(brush, WAY.dots, x + 2, y + 2, width - 3, height - 3)
+function paintLanding(brush: Brush, { x, y, width, height }: Area) {
+  box(brush, YELLOW, x, y, width, height)
+  box(brush, WAY.dots, x + 2, y + 2, width - 4, height - 4)
 }
 
 const area = ({ x, y, width, height }: Area) => ({ x, y, width, height })
@@ -124,8 +127,9 @@ export function paintPlate(brush: Brush, plan: PlatePlan, { things, plastic, hel
 
   const inHand = held && things.find(({ id }) => id === held.id)
   const on = byDepth(things).filter(({ id }) => id !== held?.id)
-  if (inHand && held.over)
-    paintLanding(brush, plan, held.over, inHand.now)
+  const landing = inHand && held.over ? landingOf(plan, held.over, inHand.now) : null
+  if (landing)
+    paintLanding(brush, landing)
   for (const { id, now, at, item } of on) {
     const { x, y } = onBed(plan, at!)
     if (made !== undefined)
@@ -140,6 +144,10 @@ export function paintPlate(brush: Brush, plan: PlatePlan, { things, plastic, hel
     if (inFront.some(front => isHidden(top, front)))
       dotted(brush, CREAM, area(top))
   })
+
+  // There is room behind something tall, and nobody could see it without this.
+  if (landing && on.some(({ now, at }) => isHidden(landing, covers(plan.scale, onBed(plan, at!).x, onBed(plan, at!).y, now))))
+    dotted(brush, YELLOW, landing)
 
   for (const { id, now, at, item } of things) {
     if (!plan.places.has(id))
