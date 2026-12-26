@@ -1,5 +1,5 @@
 import type { Part, Save } from '@ld/little-fixing-core'
-import { areaName, hasCracked, isDone, isUnsigned, partWords, stillToPrint, told, village, wantsAnother } from '@ld/little-fixing-core'
+import { areaName, hasCracked, isDoingAgain, isDone, isNeatJob, isUnsigned, lookOf, partWords, stillToPrint, told, village, wantsAnother } from '@ld/little-fixing-core'
 
 /** What the pegboard says about one hook. A part nobody has asked for is never named: it is just a hook. */
 
@@ -14,7 +14,9 @@ export function pegState(save: Save, id: string): PegState {
 /** For the hook’s button: what is on it, or as much as you know about what is not. */
 export function pegName(save: Save, { id, name, number }: Part): string {
   const state = pegState(save, id)
-  return state === 'made' ? name : `${state === 'asked' ? name : `Hook ${number}`}, not made yet`
+  if (state === 'made')
+    return isNeatJob(village, save, id) ? `${name}, on a brass hook` : name
+  return `${state === 'asked' ? name : `Hook ${number}`}, not made yet`
 }
 
 export const pegTitle = (save: Save, { id, name, number }: Part): string => pegState(save, id) === 'empty' ? `Hook ${number}` : name
@@ -47,6 +49,11 @@ function since(save: Save, { id, who, opens }: Part): string {
   const isMany = told.isOrAre(carry) === 'are'
   if (hasCracked(village, save, id))
     return `${isMany ? 'They’ve' : 'It’s'} cracked since, and ${who} could do with another.`
+  if (isDoingAgain(village, save, id))
+    return `You’re making ${isMany ? 'them' : 'it'} again, for a brass hook. What’s in still works.`
+  const wrong = lookOf(village, save, id)
+  if (wrong)
+    return wrong
   if (wantsAnother(village, save, id))
     return `${who} would like another one, just the same.`
   if (opens)

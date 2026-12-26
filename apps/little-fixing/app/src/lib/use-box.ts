@@ -3,6 +3,11 @@ import { useLayoutEffect, useState } from 'react'
 
 export interface BoxSize { width: number, height: number }
 
+/** Points to one art pixel in a picture this big: 2 on a phone, more where there is room. */
+export function pixelFor(width: number, height: number): number {
+  return Math.max(2, Math.floor(Math.min(width / 170, height / 130)))
+}
+
 /** How big an element is, in points, now and whenever it changes. `atFirst` stands in until it has been drawn. */
 export function useBox(element: RefObject<HTMLElement | null>, atFirst: BoxSize): BoxSize {
   const [box, setBox] = useState(atFirst)

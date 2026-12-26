@@ -42,6 +42,8 @@ export interface Prefs {
   namesPlastic: boolean
   /** No flicker or flashing, whatever the phone says about motion. */
   isSteady: boolean
+  /** The first layer opens on the way with nothing to be quick about. */
+  hasSteadyHands: boolean
   shell: Shell
 }
 
@@ -60,6 +62,7 @@ export const DEFAULTS: Prefs = {
   hasLongerDays: false,
   namesPlastic: false,
   isSteady: false,
+  hasSteadyHands: false,
   shell: 'sand',
 }
 
@@ -80,6 +83,7 @@ export function readPrefs(stored: string | null): Prefs {
       hasLongerDays: found?.hasLongerDays === true,
       namesPlastic: found?.namesPlastic === true,
       isSteady: found?.isSteady === true,
+      hasSteadyHands: found?.hasSteadyHands === true,
       shell: oneOf(SHELLS, found?.shell, DEFAULTS.shell),
     }
   }

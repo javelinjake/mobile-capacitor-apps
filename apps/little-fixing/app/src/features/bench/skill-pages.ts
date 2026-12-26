@@ -1,0 +1,10 @@
+import type { SKILLS } from '@ld/little-fixing-core'
+import type { SkillPages } from './skill-page'
+import { FitPage } from './fit/FitPage'
+import { LayerPage } from './layer/LayerPage'
+
+/** The page for each skill in the game. See `skill-page.ts` for how to make one. */
+export const SKILL_PAGES: SkillPages<keyof typeof SKILLS> = {
+  fit: FitPage,
+  layer: LayerPage,
+}

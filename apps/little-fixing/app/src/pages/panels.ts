@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { PageKind, PageProps, PageRoom } from '@/components/page-props'
 import { BedtimePanel } from './BedtimePanel'
+import { BenchPanel } from './BenchPanel'
 import { ControlsPanel } from './ControlsPanel'
 import { CounterPanel } from './CounterPanel'
 import { EndingPanel } from './EndingPanel'
@@ -19,6 +20,7 @@ import { TramPanel } from './TramPanel'
 /** Every page there is, and how much of the screen it takes. */
 export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PageProps<Kind>) => ReactNode } } = {
   measure: { room: 'whole', Page: MeasurePanel },
+  bench: { room: 'whole', Page: BenchPanel },
   printer: { room: 'side', Page: PrinterPanel },
   counter: { room: 'side', Page: CounterPanel },
   place: { room: 'side', Page: PlacePanel },

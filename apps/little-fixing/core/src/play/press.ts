@@ -6,7 +6,7 @@ import { doorName } from '../places/looking'
 import { inASentence } from '../places/names'
 import { BEDTIME } from '../rules/calendar'
 import { ownPrinters, packsItself } from '../rules/helpers'
-import { countFitted, find, findItem, isDone } from '../rules/items'
+import { countFitted, find, isDone } from '../rules/items'
 import { fit, isForJob, measure, pickUp, wantsAnother } from '../rules/jobs'
 import { boxUp, postParcels } from '../rules/orders'
 import { stallIsOn } from '../rules/stall'
@@ -116,9 +116,9 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
       return { save, says: tell(...(later ?? use).says) }
     }
     case 'part': return atThePart(village, save, thing, find(village, use.part), roll, people)
-    case 'printer': return atThePrinter(village, save, ownPrinters(save)[use.slot]!)
+    case 'printer': return atThePrinter(save, ownPrinters(save)[use.slot]!)
     case 'shelf': return atTheShelf(village, save)
-    case 'bench': return atTheBench(village, save, use.bench)
+    case 'bench': return atTheBench(save, use.bench)
     case 'counter': return atTheCounter(save, use.seller, people)
     case 'for-sale': return { save, says: [], then: { kind: 'place', place: use.place } }
     case 'bed': return atTheBed(village, save)
@@ -199,11 +199,10 @@ function pickUpAll(save: Save, bench?: BenchId): Outcome {
   return { save: after, says: told.pickedUp(names) }
 }
 
-function atThePrinter(village: Village, save: Save, printer: Printer): Outcome {
+function atThePrinter(save: Save, printer: Printer): Outcome {
   if (partsToTake(save).length > 0)
     return pickUpAll(save)
-  if (printer.job)
-    return { save, says: told.printerRunning(findItem(village, printer.job.part).name, printer.job.left) }
+  // The page shows how far it has got, when it is busy.
   return { save, says: [], then: { kind: 'printer', printer: printer.id } }
 }
 
@@ -219,14 +218,14 @@ function atTheShelf(village: Village, save: Save): Outcome {
   return { save: after, says: packsItself(village, save) ? told.packedForYou(count) : told.boxedUp(count, isFirstPostToday(save)) }
 }
 
-function atTheBench(village: Village, save: Save, bench: BenchId): Outcome {
+function atTheBench(save: Save, bench: BenchId): Outcome {
   if (partsToTake(save, bench).length > 0)
     return pickUpAll(save, bench)
   const printer = travelling(save)
   if (!printer)
     return { save, says: told.benchEmpty }
-  if (printer.job)
-    return { save, says: printer.job.bench === bench ? told.printerRunning(findItem(village, printer.job.part).name, printer.job.left) : told.benchElsewhere }
+  if (printer.job && printer.job.bench !== bench)
+    return { save, says: told.benchElsewhere }
   return { save, says: [], then: { kind: 'printer', printer: printer.id, bench } }
 }
 

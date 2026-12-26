@@ -6,6 +6,7 @@
 /* Bundled, never loaded from a CDN. Latin only: the game's text is English. SIL Open Font License. */
 @import "@fontsource/jersey-15/latin-400.css";
 @import "./pages/measuring.css";
+@import "./pages/bench.css";
 @import "./pages/making.css";
 @import "./pages/notebook.css";
 @import "./pages/board.css";

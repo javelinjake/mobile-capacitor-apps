@@ -1,0 +1,72 @@
+import type { HTMLAttributes, PointerEvent } from 'react'
+import { useEffect, useMemo, useRef } from 'react'
+
+const HOLD_KEYS = ['z', ' ', 'enter']
+
+/**
+ * Holding, with whatever you have: a thumb on the picture or on the button, or a key. It holds while anything holds it, and
+ * lets go when the page goes away, the call comes in or the finger slides off.
+ */
+export function useHold(onHold: (isHeld: boolean) => void): HTMLAttributes<HTMLElement> {
+  const holding = useRef(new Set<string>())
+  const latest = useRef(onHold)
+  useEffect(() => {
+    latest.current = onHold
+  })
+
+  const press = useMemo(() => (what: string, isDown: boolean) => {
+    const before = holding.current.size
+    if (isDown)
+      holding.current.add(what)
+    else
+      holding.current.delete(what)
+    if ((before > 0) !== (holding.current.size > 0))
+      latest.current(holding.current.size > 0)
+  }, [])
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      const key = event.key.toLowerCase()
+      if (!HOLD_KEYS.includes(key) || event.ctrlKey || event.metaKey || event.altKey)
+        return
+      // Space and Enter on another button press that button.
+      const button = event.target instanceof Element ? event.target.closest('button, input') : null
+      if (key !== 'z' && button && !button.hasAttribute('data-hold') && event.type === 'keydown')
+        return
+      if (key !== 'z' && (!button || button.hasAttribute('data-hold')))
+        event.preventDefault()
+      if (!event.repeat)
+        press(`key ${key}`, event.type === 'keydown')
+    }
+    const letGo = () => {
+      for (const what of [...holding.current])
+        press(what, false)
+    }
+    window.addEventListener('keydown', onKey)
+    window.addEventListener('keyup', onKey)
+    window.addEventListener('blur', letGo)
+    document.addEventListener('visibilitychange', letGo)
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      window.removeEventListener('keyup', onKey)
+      window.removeEventListener('blur', letGo)
+      document.removeEventListener('visibilitychange', letGo)
+    }
+  }, [press])
+
+  return useMemo(() => {
+    const letGo = (event: PointerEvent<HTMLElement>) => press(`finger ${event.pointerId}`, false)
+    return {
+      onPointerDown(event) {
+        if (event.button > 0)
+          return
+        // The finger is ours wherever it goes from here, so sliding a little does not let go.
+        event.currentTarget.setPointerCapture?.(event.pointerId)
+        press(`finger ${event.pointerId}`, true)
+      },
+      onPointerUp: letGo,
+      onPointerCancel: letGo,
+      onLostPointerCapture: letGo,
+    }
+  }, [press])
+}

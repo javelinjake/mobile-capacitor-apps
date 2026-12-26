@@ -1,4 +1,5 @@
 import type { Room, Save, Tile } from '@ld/little-fixing-core'
+import { ownPrinters } from '@ld/little-fixing-core'
 
 /** Where you cannot see the whole room, a scene waits until the person it starts with is this many tiles away: well inside the little screen. */
 const EARSHOT = 4
@@ -25,4 +26,22 @@ export function isYoursDone(before: Save, after: Save): boolean {
     const now = after.printers[index]?.job
     return job && !job.for && (!now || now.left > job.left)
   })
+}
+
+/** A print has just been picked up: what it is, and the picture it was standing on in the room. */
+export interface PickedUp {
+  part: string
+  from: `printer-${number}` | 'bench' | 'shelf'
+}
+
+/** The first of them, when you take several at once: it is the one you hold over your head. Never a parcel. */
+export function pickedUp(before: Save, after: Save): PickedUp | null {
+  if (after.carrying.length <= before.carrying.length)
+    return null
+  const [first] = after.carrying.slice(before.carrying.length)
+  const was = first && !first.for ? before.shelf.findLast(print => print.part === first.part && !print.for) : undefined
+  if (!was)
+    return null
+  const slot = ownPrinters(before).findIndex(({ id }) => id === was.printer)
+  return { part: was.part, from: was.bench ? 'bench' : slot >= 0 ? `printer-${slot}` : 'shelf' }
 }

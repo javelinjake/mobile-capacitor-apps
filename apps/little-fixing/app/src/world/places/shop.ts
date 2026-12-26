@@ -1,7 +1,7 @@
 import type { Save } from '@ld/little-fixing-core'
-import type { Moment, Place, Sprite } from './types'
+import type { Place, Sprite } from './types'
 import { helpers, isThere, ownPrinters, rooms, village } from '@ld/little-fixing-core'
-import { paintPegs, PEGBOARD } from '../art/home/pegboard'
+import { paintPegs, PEGBOARD, pegNames } from '../art/home/pegboard'
 import { paintBenchSpool, paintCoverUp, paintLittleFixings, paintNightCrate, paintNightLampLit, paintPackingTable, paintPrinterBoxes, paintShop, paintShopCounter, paintShopLamp, paintShopLit, paintTin, SHOP_BENCHES, SHOP_LAMP, SHOP_PEGS, SHOP_PICTURE } from '../art/insides/shop'
 import { paintChair } from '../art/kit/furniture'
 import { paintHousePlant } from '../art/kit/small-things'
@@ -43,8 +43,6 @@ const fixings = SHOP_BENCHES.rows.map((y, row): Sprite => ({
   now: ({ save }) => isYourWorkshop(save) ? null : village.parts.filter(({ id }) => save.fitted[id]).map(({ id }) => id).slice(row * 8, row * 8 + 8).join('/'),
 }))
 
-const pegsNow = ({ save }: Pick<Moment, 'save'>) => village.parts.map(({ id }) => save.fitted[id] ? id : '').join('/')
-
 export const shop: Place = {
   paint: paintShop,
   paintLit: paintShopLit,
@@ -52,7 +50,7 @@ export const shop: Place = {
   picture,
   bounds: picture,
   sprites: [
-    { name: 'pegs', layer: 'floor', x: SHOP_PEGS.x, feet: SHOP_PEGS.y + PEGBOARD.height, looks: name => paintPegs(name.split('/')), now: pegsNow },
+    { name: 'pegs', layer: 'floor', x: SHOP_PEGS.x, feet: SHOP_PEGS.y + PEGBOARD.height, looks: paintPegs, now: ({ save }) => pegNames(save) },
     still('cover-up', 50, -16, paintCoverUp, { layer: 'floor', now: whileIt(isHere('boxes')) }),
     ...spools,
     ...printers,

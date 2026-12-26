@@ -1,6 +1,6 @@
 import type { Save, Village, Who } from '@ld/little-fixing-core'
 import type { Shown } from '@/game/shown'
-import { canFind, find, hasCracked, inASentence, isUnsigned, jobState, nextFor, noteWaiting, rooms, sceneAhead, wantsAnother, whoElse } from '@ld/little-fixing-core'
+import { canFind, find, hasCracked, inASentence, isDoingAgain, isUnsigned, jobState, nextFor, noteWaiting, rooms, sceneAhead, wantsAnother, whoElse } from '@ld/little-fixing-core'
 import { lowerFirst } from './places'
 
 /** One job as the notebook has it. */
@@ -52,6 +52,8 @@ function jobWords(village: Village, save: Save, id: string): Job {
 
 function clueFor(village: Village, save: Save, id: string): string {
   const { clue, pieces } = find(village, id)
+  if (isDoingAgain(village, save, id))
+    return 'What’s in there works. You’d like to do it better.'
   if (wantsAnother(village, save, id))
     return 'The first one’s as good as new. This one’s to keep it company.'
   const fitted = save.fitted[id]

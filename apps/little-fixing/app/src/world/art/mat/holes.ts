@@ -1,7 +1,7 @@
 import type { Shape, Stuff } from './carve'
 import type { Mark } from './rounds'
-import { INK } from '@/world/art/icons/ink'
-import { PLUM } from '@/world/art/paint'
+import { INK } from '../icons/ink'
+import { PLUM } from '../paint'
 import { carve, DEEP, STUFF } from './carve'
 import { cross, roundTone } from './rounds'
 

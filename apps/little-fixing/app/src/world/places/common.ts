@@ -3,12 +3,9 @@ import type { PrinterLook } from '../art/printer'
 import type { Moment, Sprite } from './types'
 import { onTheBed, ownPrinters } from '@ld/little-fixing-core'
 import { paintCat } from '../art/bits'
-import { paintNozzle, paintPrinter, PRINT_STAGES } from '../art/printer'
+import { paintNozzle, paintPrinter, PRINT_STAGES, RAIL_UP, RAIL_WIDE, rowsMade } from '../art/printer'
 import { paintBench, paintShelf } from '../art/workshop'
 import { takeTurns } from './types'
-
-/** How many rows of a print are done. */
-const rowsMade = ({ left, takes }: { left: number, takes: number }) => Math.floor((1 - left / takes) * PRINT_STAGES)
 
 /** Things that turn up in more than one place, so they are drawn once. `x` is the left edge and `feet` the bottom. */
 
@@ -47,13 +44,13 @@ export function printerSprites(slot: number, x: number, feet: number, isHere: (s
         const printer = at(save)
         if (!printer?.job)
           return null
-        const wide = printer.kind === 'large' ? 34 : 18
-        return `${wide}/${Math.abs(takeTurns({ now: now + slot * 0.37, isCalm }, 6, 0.17) - 3) * (printer.kind === 'large' ? 9 : 4)}`
+        const isLarge = printer.kind === 'large'
+        return `${RAIL_WIDE[isLarge ? 'large' : 'small']}/${Math.abs(takeTurns({ now: now + slot * 0.37, isCalm }, 6, 0.17) - 3) * (isLarge ? 9 : 4)}`
       },
       at: ({ save }) => {
         const printer = at(save)
-        const bed = printer?.kind === 'large' ? -16 : -14
-        return { x: 0, y: Math.round(bed - (printer?.job ? rowsMade(printer.job) : 0)) }
+        const bed = RAIL_UP[printer?.kind === 'large' ? 'large' : 'small']
+        return { x: 0, y: -bed - (printer?.job ? rowsMade(printer.job) : 0) }
       },
     },
   ]

@@ -1,8 +1,8 @@
-import type { Room, Save, Tile } from '@ld/little-fixing-core'
+import type { Room, Save, Showing, Tile } from '@ld/little-fixing-core'
 import type { Shown } from './shown'
-import type { sound } from '@/lib/sound'
-import { ownPrinters, rooms, underfoot } from '@ld/little-fixing-core'
-import { isYoursDone } from './noticing'
+import type { sound, SoundName } from '@/lib/sound'
+import { find, isNeatJob, lookOf, ownPrinters, rooms, underfoot, village, whatShows } from '@ld/little-fixing-core'
+import { isYoursDone, pickedUp } from './noticing'
 
 /** What of the sound the village needs, so a test can stand in for it. */
 export type Speakers = Pick<typeof sound, 'setPlace' | 'setHum' | 'play' | 'speak' | 'playEnding'>
@@ -27,8 +27,25 @@ export function humAt(room: Room, save: Save, you: Tile): { level: number, isNea
     : { level: 0, isNearlyDone: false }
 }
 
-/** Listens to a game, and plays what happens in it. It changes nothing. */
-export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe: (listener: () => void) => () => void }, speakers: Speakers): () => void {
+/** What each thing that can be wrong with a mended part sounds like. */
+const SHOWS: Record<Showing, SoundName> = { 'droops': 'droop', 'too-tight': 'squeak', 'too-loose': 'rattle', 'snapped': 'twang', 'sticks-out': 'catch' }
+
+/** What is wrong with the thing these words are about, which are said as it goes in and whenever you look at it. */
+function wrongWith(save: Save, words: string): Showing | null {
+  const part = Object.keys(save.fitted).find(id => lookOf(village, save, id) === words)
+  return part ? whatShows(village, save, part) : null
+}
+
+/** A job that has just gone in and could not have come out better. The quick ones have nothing in them to be neat at. */
+function isJustNeat(before: Save, after: Save): boolean {
+  return Object.keys(after.fitted).some((id) => {
+    const { skills = [], eachPiece = [] } = find(village, id)
+    return after.fitted[id] !== before.fitted[id] && skills.length + eachPiece.length > 0 && isNeatJob(village, after, id)
+  })
+}
+
+/** Listens to a game, and plays what happens in it. It changes nothing. When things should be calm, no print is made over again. */
+export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe: (listener: () => void) => () => void }, speakers: Speakers, isCalm: () => boolean = () => false): () => void {
   let before = getShown()
 
   const arrive = ({ room }: Shown) => speakers.setPlace(room, rooms[room].area)
@@ -52,8 +69,17 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
     }
     if (room !== before.room || at !== before.at || save.printers !== before.save.printers)
       hum(now)
-    if (line && line !== before.line && line.who)
-      speakers.speak(line.who, line.words)
+    if (line && line !== before.line) {
+      if (line.who)
+        speakers.speak(line.who, line.words)
+      const wrong = line.who ? null : wrongWith(save, line.words)
+      if (wrong)
+        speakers.play(SHOWS[wrong])
+    }
+    if (save.fitted !== before.save.fitted && isJustNeat(before.save, save))
+      speakers.play('brass')
+    if (save !== before.save && !isCalm() && pickedUp(before.save, save))
+      speakers.play('whole-print')
     if (save !== before.save && isYoursDone(before.save, save))
       speakers.play('beep')
     if (save.cash > before.save.cash)

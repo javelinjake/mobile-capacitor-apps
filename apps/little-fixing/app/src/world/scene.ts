@@ -1,5 +1,6 @@
 import type { Direction, Tile } from '@ld/little-fixing-core'
 import type { Crowd } from './crowd'
+import type { Flourish } from './flourish'
 import type { Moment } from './places/types'
 import type { Stage } from './stage'
 import type { WorldOptions } from './world'
@@ -12,6 +13,7 @@ import { icon } from './art/icons'
 import { DARK } from './art/paint'
 import { cameraAt, liftFor, slide } from './camera'
 import { createCrowd, feetOn, isBlinking, stepOf, tileUnder } from './crowd'
+import { createFlourish } from './flourish'
 import { OVER, setStage } from './stage'
 
 type Image = Phaser.GameObjects.Image
@@ -36,6 +38,7 @@ export class VillageScene extends Phaser.Scene {
   private bubble!: Image
   private dust: Image[] = []
   private steps: Image[] = []
+  private flourish!: Flourish
   private fade!: Phaser.GameObjects.Rectangle
   /** How far the picture has slid out from under a page, in art pixels. */
   private aside = 0
@@ -54,6 +57,7 @@ export class VillageScene extends Phaser.Scene {
     this.dust = Array.from({ length: DUST_PUFFS }, () => this.add.image(0, 0, 'dust-0').setDepth(OVER.dust).setVisible(false))
     ;[0, 1].forEach(foot => this.textures.addCanvas(`foot-${foot}`, paintFootprint(foot === 0)))
     this.steps = Array.from({ length: FOOTPRINTS }, (_, index) => this.add.image(0, 0, `foot-${index % 2}`).setDepth(0.6).setVisible(false))
+    this.flourish = createFlourish(this, OVER.dust + 1, id => this.iconOf(id))
     this.fade = this.add.rectangle(0, 0, 4000, 4000, Phaser.Display.Color.HexStringToColor(DARK).color).setOrigin(0, 0).setScrollFactor(0).setDepth(OVER.fade)
   }
 
@@ -63,7 +67,7 @@ export class VillageScene extends Phaser.Scene {
       const seconds = this.options.isCalm() ? Number.POSITIVE_INFINITY : delta / 1000
       this.aside = slide(this.aside, this.options.aside(), seconds)
       this.lift.now = slide(this.lift.now, this.lift.to, seconds)
-      this.draw(time / 1000)
+      this.draw(time / 1000, delta / 1000)
     }
     catch (error) {
       console.error(error)
@@ -80,7 +84,7 @@ export class VillageScene extends Phaser.Scene {
     return tileUnder({ x: x + scrollX, y: y + scrollY }, this.session.actors, this.stage.seatAt)
   }
 
-  private draw(now: number) {
+  private draw(now: number, seconds: number) {
     const { session } = this
     if (session.room.id !== this.stage?.id) {
       this.stage?.strike()
@@ -95,6 +99,8 @@ export class VillageScene extends Phaser.Scene {
     stage.light(light, session.save)
     this.crowd.draw(session.actors, { now, isCalm, stretch: light.shadows, wants: session.wants, faces: actor => this.lookUp(actor), seatAt: stage.seatAt })
     const you = this.drawYou(now, light.shadows)
+    if (this.flourish.draw({ session, stage, isCalm, seconds, you }).isInTheAir)
+      this.carried.setVisible(false)
     this.drawWay(now)
     this.drawDust()
     this.fade.setAlpha(session.dark)

@@ -1,6 +1,6 @@
 import type { Part, Save } from '@ld/little-fixing-core'
 import type { CSSProperties } from 'react'
-import { village } from '@ld/little-fixing-core'
+import { isNeatJob, village } from '@ld/little-fixing-core'
 import { useEffect, useRef } from 'react'
 import { iconUrl, silhouetteUrl } from '@/world/art/icons'
 import { pegName, pegState } from './peg-words'
@@ -17,7 +17,7 @@ export function Hooks({ save, chosen, onChoose }: { save: Save, chosen: string |
       {village.parts.map(part => (
         <li key={part.id}>
           <button type="button" className="lf-peg" aria-label={pegName(save, part)} aria-current={part.id === chosen || undefined} onClick={() => onChoose(part)}>
-            <span className="lf-peg-hook" />
+            <span className="lf-peg-hook" data-brass={isNeatJob(village, save, part.id) || undefined} />
             {pegState(save, part.id) === 'made'
               ? (
                   <>

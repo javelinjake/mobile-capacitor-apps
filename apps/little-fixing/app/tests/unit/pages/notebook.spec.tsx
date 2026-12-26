@@ -136,6 +136,24 @@ describe('the people in the notebook', () => {
     bex.getByRole('button')
   })
 
+  it('say that what is in works, when you are only doing it again to do it better', () => {
+    // 1. Set up: Bex’s gate handle works, and you have put it back in the notebook yourself
+    openPage(NOTEBOOK, { save: {
+      asked: ['gate-handle'],
+      found: ['gate-handle'],
+      measured: ['gate-handle'],
+      fitted: { 'gate-handle': { day: 1, plastic: 'PETG', pieces: 1 } },
+      cracks: [{ part: 'gate-handle', day: 40, since: 1 }],
+    } })
+
+    // 2. Do one thing: read the row
+    const bex = rowOf('Bex: gate handle')
+
+    // 3. Check: nothing about it being broken
+    bex.getByText('What’s in there works. You’d like to do it better.')
+    expect(bex.queryByText(/cracked/)).toBeNull()
+  })
+
   it('do not include Ida until you have met', () => {
     // 1. Set up: the note under the works door has asked for the focus knob
     openPage(NOTEBOOK, { save: { hasTicket: true, asked: ['telescope-focus-knob'] } })

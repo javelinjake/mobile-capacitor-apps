@@ -1,4 +1,6 @@
+import type { Save } from '@ld/little-fixing-core'
 import type { Brush } from '../paint'
+import { isNeatJob, village } from '@ld/little-fixing-core'
 import { icon } from '../icons'
 import { box, outlined, picture } from '../paint'
 
@@ -25,14 +27,31 @@ export function pegboard(brush: Brush, x: number, y: number) {
   }
 }
 
-/** What is hanging on it, each on its own hook. An empty name is a bare hook. */
-export function paintPegs(parts: readonly string[]) {
+/** After a part’s name, when its hook is brass. */
+const BRASS = '*'
+
+const named = new WeakMap<Save['fitted'], string>()
+
+/** What is hanging on each hook, all in one name: a different one whenever the board would look different. Asked every frame. */
+export function pegNames(save: Save): string {
+  const names = named.get(save.fitted) ?? village.parts.map(({ id }) => save.fitted[id] ? `${id}${isNeatJob(village, save, id) ? BRASS : ''}` : '').join('/')
+  named.set(save.fitted, names)
+  return names
+}
+
+/** What is hanging on it, each on its own hook, from `pegNames`. An empty name is a bare hook. */
+export function paintPegs(names: string) {
   return picture(PEGBOARD.width, PEGBOARD.height, (brush) => {
-    parts.forEach((part, hook) => {
-      if (!part)
+    names.split('/').forEach((name, hook) => {
+      if (!name)
         return
       const { x, y } = placeOf(hook)
-      brush.drawImage(icon(part), x, y, PART, PART)
+      const isBrass = name.endsWith(BRASS)
+      brush.drawImage(icon(isBrass ? name.slice(0, -BRASS.length) : name), x, y, PART, PART)
+      if (isBrass) {
+        box(brush, '#FFD34D', x + 2, y, 3, 1)
+        box(brush, '#FFF3DC', x + 2, y, 1, 1)
+      }
     })
   })
 }

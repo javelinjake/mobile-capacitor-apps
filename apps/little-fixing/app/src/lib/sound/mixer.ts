@@ -2,6 +2,7 @@ import type { AreaId, RoomId, Who } from '@ld/little-fixing-core'
 import type { Piece } from './jukebox'
 import { createHumPlayer } from './hum-player'
 import { createJukebox } from './jukebox'
+import { createLinePlayer } from './line-player'
 import { mouthOf, mumble } from './people'
 import { createPlacePlayer } from './place-player'
 import { soundOf } from './places'
@@ -13,7 +14,7 @@ import { TUNES } from './tunes'
  * How loud each kind of sound is, against the click. The tests measure what comes out: the loudest moment of any tune is
  * about 12 dB under the click, and everything at once still leaves the speaker room to spare.
  */
-export const LEVELS = { music: 0.1, place: 0.12, voices: 0.09, hum: 0.07 } as const
+export const LEVELS = { music: 0.1, place: 0.12, voices: 0.09, hum: 0.07, line: 0.16 } as const
 
 export interface Settings {
   /** Everything but the music. */
@@ -41,6 +42,7 @@ export function createMixer(context: BaseAudioContext, roll: () => number) {
   const jukebox = createJukebox(player)
   const place = createPlacePlayer(context, bus(LEVELS.place), roll)
   const hum = createHumPlayer(context, bus(LEVELS.hum))
+  const line = createLinePlayer(context, bus(LEVELS.line))
   const voices = bus(LEVELS.voices)
   let talking: OscillatorNode[] = []
 
@@ -60,6 +62,7 @@ export function createMixer(context: BaseAudioContext, roll: () => number) {
       if (!settings.hasSound)
         hush()
     },
+    layLine: line.set,
     playPiece(name: Piece) {
       jukebox.playOnce(name)
     },

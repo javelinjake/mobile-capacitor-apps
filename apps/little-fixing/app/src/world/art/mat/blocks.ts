@@ -1,5 +1,5 @@
 import type { Shape, Stuff, Tone } from './carve'
-import { INK } from '@/world/art/icons/ink'
+import { INK } from '../icons/ink'
 import { carve, DEEP, STUFF } from './carve'
 import { roundTone } from './rounds'
 

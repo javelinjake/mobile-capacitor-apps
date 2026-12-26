@@ -1,10 +1,10 @@
 import type { Part } from '@ld/little-fixing-core'
-import type { Shape } from './art/carve'
-import { bands, fang, finger, grain, jaw, lip, seam, shine, slab, square, teeth, thread, tooth } from './art/blocks'
-import { STUFF } from './art/carve'
-import { frames, grained, hole, hook, screws, starry } from './art/holes'
-import { arm, bumper, hand, letter, letterSlot, marrow, marrowEnd, roller, shelf } from './art/longs'
-import { cross, flatted, gripped, hollow, rings, round, slotted, snapped, toothed, tyred, wires } from './art/rounds'
+import type { Shape } from '@/world/art/mat/carve'
+import { bands, fang, finger, grain, jaw, lip, seam, shine, slab, square, teeth, thread, tooth } from '@/world/art/mat/blocks'
+import { STUFF } from '@/world/art/mat/carve'
+import { frames, grained, hole, hook, screws, starry } from '@/world/art/mat/holes'
+import { arm, bumper, hand, letter, letterSlot, marrow, marrowEnd, roller, shelf } from '@/world/art/mat/longs'
+import { cross, flatted, gripped, hollow, rings, round, slotted, snapped, toothed, tyred, wires } from '@/world/art/mat/rounds'
 
 /** How something is measured: closing the jaws on it, opening them inside it, or running a tape along it. */
 export type How = 'outside' | 'inside' | 'tape'

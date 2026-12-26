@@ -1,0 +1,62 @@
+import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
+import { useDialogFocus } from '@ld/react-utils'
+import { useId, useRef } from 'react'
+
+const points = (room: string | number = 0) => typeof room === 'number' ? `${room}px` : room
+
+/**
+ * A page with something on the green mat, which takes the whole screen: the picture, and the choices under it, or beside it
+ * when the page is wider than it is high. Measuring and everything at the bench are laid out by this, so going from one to
+ * the next only changes what is on the mat.
+ */
+export function MatPage({ title, picture, saying, longest, sayingId, style, isCalm, onClose, onKeyDown, onKeyUp, children, foot }: {
+  title: string
+  /** It fills the mat. */
+  picture: ReactNode
+  /** What the page has to say now. Read out whenever it changes. */
+  saying: string
+  /** The longest thing it will ever say. That much room is kept for it, so the picture never changes size. */
+  longest: string
+  /** For something on the page that `saying` describes. */
+  sayingId?: string
+  style: CSSProperties
+  isCalm: boolean
+  onClose: () => void
+  onKeyDown?: (event: KeyboardEvent<HTMLElement>) => void
+  onKeyUp?: (event: KeyboardEvent<HTMLElement>) => void
+  children?: ReactNode
+  /** The buttons, which stay put while the rest scrolls. */
+  foot: ReactNode
+}) {
+  const titleId = useId()
+  const dialog = useRef<HTMLElement>(null)
+  useDialogFocus(true, dialog, onClose)
+  return (
+    <section
+      ref={dialog}
+      role="dialog"
+      aria-labelledby={titleId}
+      tabIndex={-1}
+      data-calm={isCalm || undefined}
+      className="lf-page lf-matted absolute z-30 overflow-hidden rounded-box bg-base-100 outline-none"
+      style={style}
+      onKeyDown={onKeyDown}
+      onKeyUp={onKeyUp}
+    >
+      <div className="lf-halves" style={{ '--lf-left': points(style.paddingLeft), '--lf-bottom': points(style.paddingBottom) } as CSSProperties}>
+        <div className="lf-mat">{picture}</div>
+        <div className="lf-choices flex min-h-0 min-w-0 flex-col">
+          <div className="lf-more min-h-0 overflow-y-auto overscroll-contain">
+            <h1 id={titleId} className="text-3xl leading-none">{title}</h1>
+            <div className="grid items-center text-lg [&>*]:[grid-area:1/1]">
+              <p className="invisible" aria-hidden="true">{longest}</p>
+              <p id={sayingId} role="status">{saying}</p>
+            </div>
+            {children}
+          </div>
+          <div className="lf-foot mt-auto flex gap-2">{foot}</div>
+        </div>
+      </div>
+    </section>
+  )
+}

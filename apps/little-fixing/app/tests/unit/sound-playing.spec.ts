@@ -141,6 +141,28 @@ describe('the sound of the game', () => {
     expect(wren.some(({ stops }) => stops > phone.context.currentTime + 0.05)).toBe(true)
   })
 
+  it('lays a line for as long as it goes down, and stops at the end of it', async () => {
+    // 1. Set up: awake, with nothing else playing
+    const phone = await awake()
+    phone.playing.setSettings({ hasMusic: false })
+    const looping = () => loops(phone)
+    const before = looping()
+
+    // 2. Do one thing: a second of a line, sixty times a second, and then the end of it
+    for (let frame = 0; frame < 60; frame++) {
+      phone.playing.layLine(frame / 60)
+      if (frame % 6 === 0)
+        await phone.pass(0.1)
+    }
+    const during = looping()
+    phone.playing.layLine(null)
+    await phone.pass(1)
+
+    // 3. Check: two loops for the whole of it, and not one for every frame
+    expect(during - before).toBe(2)
+    expect(looping()).toBe(before)
+  })
+
   it('puts one foot in front of the other', async () => {
     // 1. Set up: a phone with its small sounds drawn
     const phone = await awake()
