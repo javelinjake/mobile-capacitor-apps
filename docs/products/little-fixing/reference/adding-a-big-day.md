@@ -58,7 +58,7 @@ It is one way for all of them. Somebody mentions the day in the two days before,
 
 | | |
 | --- | --- |
-| `BigDayPicture` | The picture. `label` is what is in it, for somebody who cannot see it: write everything there that they need to play. `onLeave` is the × in its corner: `leave`, or the same as your last button once it is over. `onPoint` and `onDrag` are a finger on it, in dots, and nothing may be done only that way. |
+| `BigDayPicture` | The picture. `label` is what is in it, for somebody who cannot see it: write everything there that they need to play. `onLeave` is the × in its corner: `leave`. That is right once it is over as well, as long as your last move said `isOver`: otherwise give it the same as your last button. `onPoint` and `onDrag` are a finger on it, in dots, and nothing may be done only that way. |
 | `useSprings` | Numbers that go where they are told, a little late and a little springy. With things calm they are there at once. |
 | `useFrames` | Every frame, for something that moves by itself. Give it `!isCalm && …`. |
 | `useKeptFocus` | For a page whose buttons change as you go: without it, the keyboard is lost with the button that was pressed. It goes to the filled button at the foot of the page when there is one, so that Enter goes on. |

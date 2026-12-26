@@ -181,8 +181,6 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [queue, turn, tickets, isShut, front, back, over, up, glassX, glassY, brought, hop, state])
 
-  const close = isSettled && index === queue.length - 1 ? next : leave
-
   return (
     <MatPage
       title={TITLE}
@@ -190,7 +188,7 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
         <BigDayPicture
           label={pictureWords(thing, { isShut, side, isMended: state === 'mended', isTaped: state === 'taped', mended: right, taped, left: queue.length - right - taped })}
           paint={paint}
-          onLeave={close}
+          onLeave={leave}
           onPoint={isShut ? open : drag}
           onDrag={drag}
         />
@@ -199,7 +197,7 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
       longest={LONGEST}
       style={style}
       isCalm={isCalm}
-      onClose={close}
+      onClose={leave}
       onKeyDown={onKeyDown}
       foot={isShut
         ? <button type="button" className="btn btn-primary flex-1" onClick={open}>Open the bag</button>
