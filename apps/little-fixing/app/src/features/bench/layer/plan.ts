@@ -56,7 +56,7 @@ export function bedTop({ zero, scale, length }: LinePlan, state: Pick<LayerState
 }
 
 /** Steps either side that count towards how thick it is here. It runs level while it is still hot. */
-const RUNS_LEVEL = 5
+const RUNS_LEVEL = 8
 
 /** How thick the line has come out around one column of the picture. */
 export function thickAt(plan: LinePlan, { line }: Pick<LayerState, 'line'>, column: number): number {

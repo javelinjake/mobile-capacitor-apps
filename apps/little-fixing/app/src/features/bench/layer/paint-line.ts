@@ -124,8 +124,9 @@ function paintStrand(brush: Brush, plan: LinePlan, state: LayerState, [lit]: Stu
   box(brush, GLINT, at.x - 1, at.y, 1, to - at.y)
 }
 
-/** The ends of a line are round. Pixels to take off the top of it this far in. */
+/** The ends of a line are round. Pixels to take off the side of it this far in. */
 const ROUND = [5, 3, 2, 1, 1]
+const roundOff = (ends: number, size: number): number => Math.min(ROUND[ends] ?? 0, Math.round(size * 0.3))
 
 interface Place {
   column: number
@@ -152,7 +153,8 @@ function paintColumn(brush: Brush, plan: LinePlan, state: LayerState, stuff: Stu
   // The end that is coming up comes up first.
   const lift = gone > 0 ? Math.max(0, 1 - (column / length - gone) * 7) * 12 : 0
   const bottom = bedTop(plan, state, column) - Math.round(Math.max(falls, lies) + lift)
-  const tall = Math.max(2, Math.round(bead.tall * right * squash(age)) - (ROUND[ends] ?? 0))
+  const stands = Math.round(bead.tall * right * squash(age))
+  const tall = Math.max(2, stands - roundOff(ends, stands))
 
   box(brush, PLUM, x, bottom - tall - 1, 1, tall + 2)
   box(brush, isHot ? lit : face, x, bottom - tall, 1, tall)
@@ -174,7 +176,8 @@ function paintFromAbove(brush: Brush, { left, above }: LinePlan, [lit, face, sha
   const x = left + column
   const isHot = age < STAYS_HOT
   const spread = bead.wide * (1 + (1 - squash(age)) * 0.7)
-  const wide = Math.max(2, Math.round(Math.min(above.height - 6, above.height * 0.27 * spread)) - 2 * (ROUND[ends] ?? 0))
+  const lies = Math.round(Math.min(above.height - 6, above.height * 0.27 * spread))
+  const wide = Math.max(2, lies - 2 * roundOff(ends, lies))
   const sways = Math.sin(column * 0.44) * bead.loops * above.height * 0.27
   const from = Math.round(above.top + (above.height - wide) / 2 + sways)
   box(brush, PLUM, x, from - 1, 1, wide + 2)
@@ -186,7 +189,7 @@ function paintFromAbove(brush: Brush, { left, above }: LinePlan, [lit, face, sha
         box(brush, edge, x, from + down, 1, 1)
     }
   }
-  const strip = Math.max(1, Math.floor(wide * 0.2))
+  const strip = Math.min(3, Math.max(1, Math.floor(wide * 0.2)))
   box(brush, isHot ? face : shade, x, from + wide - strip, 1, strip)
   box(brush, isHot ? GLINT : lit, x, from, 1, Math.min(2, strip))
 }
@@ -228,9 +231,9 @@ function paintNest(brush: Brush, [lit, face, shade]: Stuff, x: number, y: number
   const goesRound = Math.floor(420 * gone)
   // Every time round it is a little wider or narrower, and leans another way.
   const place = (index: number) => {
-    const angle = index * 0.15
-    const out = size * (0.72 + 0.28 * Math.sin(index * 0.031))
-    const leans = Math.sin(index * 0.017) * 0.5
+    const angle = index * 0.15 + Math.sin(index * 0.043)
+    const out = size * (0.66 + 0.34 * Math.sin(index * 0.071))
+    const leans = Math.sin(index * 0.023) * 0.95
     const [across, down] = [Math.cos(angle) * out, Math.sin(angle) * out * 0.62]
     return [Math.round(x + across - down * leans), Math.round(y + size * 0.6 + down + across * leans * 0.7)] as const
   }
