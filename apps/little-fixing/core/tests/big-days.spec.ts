@@ -6,7 +6,7 @@ import { press } from '../src/play/press'
 import { bigDayDice } from '../src/rules/big-day'
 import { FOR_A_BIG_DAY } from '../src/rules/big-day-prints'
 import { bigDays, firstDayOf } from '../src/rules/big-days'
-import { DAYS_IN_A_YEAR } from '../src/rules/calendar'
+import { DAYS_IN_A_YEAR, monthOf } from '../src/rules/calendar'
 import { hasPierStall } from '../src/rules/printing'
 import { openPitch, STALL_OPENS } from '../src/rules/stall'
 import { everywhere, fitted, plenty, printers, questsOver, saveWith } from './save-with'
@@ -205,6 +205,22 @@ describe('a big day on a Saturday', () => {
 })
 
 describe('the big days, all together', () => {
+  it('leave everything as it was when May comes round again', () => {
+    // 1. Set up: the last night of April, with the village mended and every big day so far been to
+    const bigDaysBeen = Object.fromEntries(built.map(({ id }) => [id, { year: 1, went: someEnd(id) }]))
+    const before = on(DAYS_IN_A_YEAR, 22 * 60, { cash: 1234, bigDays: bigDaysBeen })
+
+    // 2. Do one thing: sleep
+    const morning = sleep(village, before)
+
+    // 3. Check: it is May, and nothing is broken again, shut again, forgotten or gone
+    expect([morning.day, monthOf(morning.day), yearOf(morning.day)]).toEqual([85, 'May', 2])
+    const { fitted: stillMended, open, quests, seen: stillSeen, hasTicket, spools, bigDays: been } = morning
+    expect({ fitted: stillMended, open, quests, seen: stillSeen, hasTicket, spools, bigDays: been })
+      .toEqual({ fitted: before.fitted, open: before.open, quests: before.quests, seen: before.seen, hasTicket: true, spools: before.spools, bigDays: bigDaysBeen })
+    expect(morning.cash).toBeGreaterThanOrEqual(before.cash)
+  })
+
   it('roll the same dice all year, and other dice the next', () => {
     // 1. Set up: the week before one, the day itself, and a year later
     const days = [6, 13, 13 + DAYS_IN_A_YEAR]

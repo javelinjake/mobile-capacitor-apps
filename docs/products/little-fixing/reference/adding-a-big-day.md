@@ -39,7 +39,7 @@ The check only proves that everything is there. The tests at the end prove that 
 
 ### The thing you print for it
 
-It is one way for all of them. Somebody mentions the day in the two days before, and from then on what they need is on every printer of your own, in a group called "For the big day", under the jobs and over the orders. There is nothing to measure and nothing to carry: start it as you pass, and it is put by for you when it is done. If you never do, whoever runs it lends you something (`lent`), and nothing else changes: it must never be harder for somebody who did not print one. With a choice of two or three (`prints`), the last one you made is the one you bring, and `brought` on the page is its id. If nobody told you, it is on the printer from the day before all the same.
+It is one way for all of them. Somebody mentions the day in the two days before, and from then on what they need is on every printer of your own, in a group called "For a big day", under the jobs and over the orders. There is nothing to measure and nothing to carry: start it as you pass, and it is put by for you when it is done. If you never do, whoever runs it lends you something (`lent`), and nothing else changes: it must never be harder for somebody who did not print one. With a choice of two or three (`prints`), the last one you made is the one you bring, and `brought` on the page is its id. If nobody told you, it is on the printer from the day before all the same.
 
 ## The page, the pictures and the sound (`app/src`)
 
