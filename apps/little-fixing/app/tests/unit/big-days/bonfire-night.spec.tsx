@@ -33,10 +33,10 @@ const NAMES: Record<bonfireGame.Kind, RegExp> = { fountain: /^Fountain/, wheel: 
 const setOut = (order: bonfireGame.Order) => order.forEach(kind => press(NAMES[kind!]))
 /** From the first match to the bonfire, however slowly. */
 function watchItAll() {
-  press('Light the first')
+  press('Here goes')
   while (screen.queryByRole('button', { name: /^Light the (next|last) one$/ }))
     press(/^Light the (next|last) one$/)
-  press('Was that all of them?')
+  press('Was that all?')
 }
 
 describe('the page for Bonfire Night', () => {

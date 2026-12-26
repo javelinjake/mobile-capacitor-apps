@@ -268,13 +268,13 @@ export function BonfireNightPage({ save, brought, style, isCalm, soFar, done, le
       case 'ready': return (
         <>
           <button type="button" className="btn btn-outline flex-auto px-1" onClick={changeIt}>Change it</button>
-          <button type="button" data-haptics="none" className="btn btn-primary flex-auto px-1" onClick={() => light(0)}>Light the first</button>
+          <button type="button" data-haptics="none" className="btn btn-primary flex-auto px-1" onClick={() => light(0)}>Here goes</button>
         </>
       )
       case 'dark': return next('And the bonfire', lookAtTheGuy)
       case 'guy': return next('Light it now', lightTheFire)
       case 'fire': return next('Stand by the fire', () => done(how))
-      case PLACES - 1: return next('Was that all of them?', goDark)
+      case PLACES - 1: return next('Was that all?', goDark)
       default: return next(stage === PLACES - 2 ? 'Light the last one' : 'Light the next one', () => light(stage + 1))
     }
   }

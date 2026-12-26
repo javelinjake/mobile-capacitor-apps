@@ -113,6 +113,17 @@
       gap: 0.25rem;
       margin-inline: -0.25rem;
     }
+    /* Four in a row leave no room for a larger name. Whoever is talking says it as well, as large as you like. */
+    .lf-ways-four > .lf-way {
+      font-size: min(var(--text-sm), 1.3125rem);
+    }
+    .lf-ways-four img {
+      width: 28px;
+      height: 28px;
+    }
+    .lf-ways-four .lf-out {
+      height: 28px;
+    }
   }
   @container page (max-height: 330px) {
     .lf-halves:has(.lf-big-day) {
