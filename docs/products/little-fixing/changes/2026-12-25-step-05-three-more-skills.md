@@ -94,7 +94,7 @@ Eight pieces, carried up by eight people. Each piece uses one thing you have lea
 | 1 | The plastic, like the first morning |
 | 2 | The first layer |
 | 3 | The fit |
-| 4 | Filling the plate: seven teeth, 4 by 2 by 2, on the large plate |
+| 4 | Filling the plate: the middle, 4 by 4 by 2, and seven teeth, 3 by 2 by 2, on the large plate |
 | 5 | Which way up: pulled along its width, props on its height, so it stands up |
 | 6 | No hole to measure: the corner of the drawing that never turned up |
 | 7 | Things that move |

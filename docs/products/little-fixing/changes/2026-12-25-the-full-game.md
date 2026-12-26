@@ -74,7 +74,7 @@ The light comes back on in the dark end of the year. Then it is May again, and e
 | Things to mend or make | 60 | 60, 8 more for your house, 19 side quests, 33 in three villages, 8 in The Other Light, 24 letters from away |
 | What a print asks of you | one plastic out of five | six skills, learnt one at a time |
 | Small games | the callipers | six are printing itself, four are out and about, twelve are for the big days |
-| Online orders | about 385, one at a time, no choices | about 90 boxes, each a small packing puzzle |
+| Online orders | about 385, one at a time, no choices | about 80 boxes, each a small packing puzzle |
 | Filament | from Pat or Dov | from a shop today, or online for tomorrow morning |
 | Finishing things | the 60 hooks | sets, each with a reward, and one book that adds them all up |
 
