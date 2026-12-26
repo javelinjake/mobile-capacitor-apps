@@ -1,5 +1,5 @@
 import type { BenchId, FinishId, Order, PlasticId, Save, Village, WhyNot } from '@ld/little-fixing-core'
-import { canHaveAFinish, countInTheBox, everyPart, findItem, finishesLeft, FOR_THE_STALL, forSale, hasStall, jobMinutes, orderStage, saleMinutes, stillToPrint, whyNot, whyNotSale } from '@ld/little-fixing-core'
+import { canHaveAFinish, countInTheBox, everyPart, findItem, finishesLeft, FOR_A_BIG_DAY, FOR_THE_STALL, forSale, hasStall, jobMinutes, orderStage, saleMinutes, stillToPrint, toMakeForADay, whyNot, whyNotSale } from '@ld/little-fixing-core'
 
 /** What there is to print, and why a thing cannot be. The rules decide all of it; this only asks them. */
 
@@ -20,22 +20,29 @@ export interface Wanted {
   /** An order and the stall can both want the same thing, so this is not the thing’s own id. */
   id: string
   item: string
-  for: 'job' | 'order' | 'stall'
+  for: 'job' | 'day' | 'order' | 'stall'
   /** The order that has waited longest, when it is for one. */
   order?: Order
   /** Pieces of a job still to print, people waiting for a copy, or copies in the box for the stall. */
   count: number
 }
 
-/** Everything wanted, the most wanted first: whoever asked, then whoever ordered, then the box for the stall. */
+/** Everything wanted, the most wanted first: whoever asked, then a big day that is nearly here, then whoever ordered, then the box for the stall. */
 export function toPrint(village: Village, save: Save, { bench }: At): Wanted[] {
   const jobs = save.asked.flatMap((item): Wanted[] => {
     const count = stillToPrint(village, save, item)
     return count > 0 ? [{ id: `job ${item}`, item, for: 'job', count }] : []
   })
   // The travelling printer is only for jobs, next to the job.
-  return bench ? jobs : [...jobs, ...ordered(save), ...forTheBox(village, save)]
+  return bench ? jobs : [...jobs, ...forTheDay(save), ...ordered(save), ...forTheBox(village, save)]
 }
+
+function forTheDay(save: Save): Wanted[] {
+  return toMakeForADay(save).map(({ id }): Wanted => ({ id: `day ${id}`, item: id, for: 'day', count: 1 }))
+}
+
+/** What the rules call whoever a copy is for. */
+export const whoItIsFor = ({ for: whoFor, order }: Wanted): string => whoFor === 'day' ? FOR_A_BIG_DAY : order?.id ?? FOR_THE_STALL
 
 function ordered(save: Save): Wanted[] {
   const waiting = save.orders.filter(({ id }) => orderStage(save, id) === 'not-started')

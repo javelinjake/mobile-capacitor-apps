@@ -2,6 +2,7 @@ import type { Item } from './items'
 import type { BenchId, FinishId, PlasticId, Print, Printer, Save, Village, VillageId, WhyNot } from './types'
 import { cameOut } from '../bench/settling'
 import { minutesLaid } from '../bench/way'
+import { FOR_A_BIG_DAY, putByForTheDay, toMakeForADay } from './big-day-prints'
 import { QUIET_FROM } from './calendar'
 import { FINISHES_ARE, takenOff } from './finishes'
 import { find, findItem, forSale, isDone, salePlastic, uses } from './items'
@@ -129,12 +130,15 @@ export function canHaveAFinish(village: Village, save: Save, item: string, whoFo
 
 /**
  * Prints a copy to sell, in the plastic the first was made in: `whoFor` is an order's id, or `stall`. Only for an order
- * that nothing is being printed for, and only for the stall once there is one. `finish` is for something prettier.
+ * that nothing is being printed for, and only for the stall once there is one. `finish` is for something prettier. What you
+ * make for a big day starts here too, with `big-day`: nobody pays for it, but nobody measured anything either.
  */
 export function startSale(village: Village, save: Save, printerId: string, item: string, whoFor: string, finish?: FinishId): Save {
-  const isWanted = whoFor === FOR_THE_STALL
-    ? hasStall(save) && forSale(village, save).some(({ id }) => id === item)
-    : save.orders.some(order => order.id === whoFor && order.item === item) && orderStage(save, whoFor) === 'not-started'
+  const isWanted = whoFor === FOR_A_BIG_DAY
+    ? toMakeForADay(save).some(({ id }) => id === item)
+    : whoFor === FOR_THE_STALL
+      ? hasStall(save) && forSale(village, save).some(({ id }) => id === item)
+      : save.orders.some(order => order.id === whoFor && order.item === item) && orderStage(save, whoFor) === 'not-started'
   if (!isWanted || (finish && !canHaveAFinish(village, save, item, whoFor)) || whyNotSale(village, save, printerId, item, finish))
     return save
   return start(village, save, printerId, { part: item, plastic: salePlastic(village, save, item), for: whoFor, ...(finish ? { finish } : {}) }, saleMinutes(village, save, item))
@@ -192,11 +196,11 @@ export function runPrinters(village: Village, save: Save, minutes: number): Save
     done.push(print.bench || print.for ? print : { ...print, printer: printer.id })
     return { ...printer, job: null }
   })
-  const after = { ...save, printers }
+  const after = putByForTheDay({ ...save, printers }, done)
   if (done.length === 0)
     return after
   // A second go at a job that has been finished since is a spare, and goes in the box as well.
   const isForTheBox = (print: Print) => print.for === FOR_THE_STALL || (isForJob(print.part)(print) && !save.asked.includes(print.part))
-  const shelf = [...save.shelf, ...done.filter(print => !isForTheBox(print))]
+  const shelf = [...save.shelf, ...done.filter(print => !isForTheBox(print) && print.for !== FOR_A_BIG_DAY)]
   return intoTheBox(village, { ...after, shelf }, done.filter(isForTheBox))
 }

@@ -1,4 +1,5 @@
 import type { Print, Save, Village } from './types'
+import { madeForADay } from './big-day-set-ups'
 import { readCopy } from './finishes'
 import { everyPart } from './items'
 import { BENCHES } from './printing'
@@ -78,7 +79,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     beach: shapeOf({ day: isCount, taken: listOf(isText), bits: isCount }),
     homeShelf: listOf(value => value === null || isText(value)),
     cards: listOf(shapeOf({ id: isText, who: isText, item: isText, count: isCount, finish: maybe(oneOf(FINISHES)), day: isCount, pays: isAmount, note: isCount })),
-    bigDays: recordOf(shapeOf({ year: isCount, place: maybe(isCount), answer: maybe(isText) })),
+    bigDays: recordOf(shapeOf({ year: isCount, went: maybe(isText), place: maybe(isCount), answer: maybe(isText), isGoing: maybe(oneOf([true])), heard: maybe(isCount), made: maybe(shapeOf({ year: isCount, item: isText })) })),
     lantern: isText,
     plans: recordOf(shapeOf({ money: isAmount, prints: isCount, day: maybe(isCount) })),
     letters: listOf(shapeOf({ id: isText, day: isCount, isRead: maybe(oneOf([true])) })),
@@ -89,7 +90,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
 /** Lets go of anything about a part this version of the game does not have, and counts a plastic it was not told of as none. */
 export function tidy(village: Village, save: Save): Save {
   const isPart = (id: string) => everyPart(village).some(part => part.id === id)
-  const isItem = (id: string) => isPart(id) || village.everyday.some(item => item.id === id)
+  const isItem = (id: string) => isPart(id) || village.everyday.some(item => item.id === id) || madeForADay(id) !== null
   const isKnown = ({ part }: Print) => isItem(part)
   const isCopy = (key: string) => {
     const { item, finish } = readCopy(key)

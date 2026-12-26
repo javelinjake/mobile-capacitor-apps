@@ -17,6 +17,7 @@ import { wentWrong } from '../story/bench-more'
 import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
 import { lookOf, neatly } from './bench'
+import { bigDayThingLabel, pressBigDayThing } from './big-days'
 import { isBeside, lookInto } from './finding'
 import { jobState } from './job-state'
 import { parcelOpened } from './ordering'
@@ -80,6 +81,7 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'stall': return isPitchOpen(save, use.village) ? 'Open the stall' : 'Look at the stall'
     case 'delivery': return 'Open the parcel'
     case 'quest': return 'Have a look'
+    case 'big-day': return bigDayThingLabel(save, use.day, use.thing)
   }
 }
 
@@ -149,6 +151,7 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'stall': return use.village ? atTheTable(save, use.village) : atTheStall(save)
     case 'delivery': return parcelOpened(village, save)
     case 'quest': return { save, says: [] }
+    case 'big-day': return pressBigDayThing(village, save, use.day, use.thing)
   }
 }
 

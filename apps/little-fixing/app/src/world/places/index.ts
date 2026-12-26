@@ -1,5 +1,6 @@
 import type { RoomId } from '@ld/little-fixing-core'
 import type { Place } from './types'
+import { withBigDaySprites } from '../big-days'
 import { allotments } from './allotments'
 import { harbour } from './harbour'
 import { hill } from './hill'
@@ -17,4 +18,4 @@ import { villagePlaces } from './villages'
 import { works } from './works'
 
 /** How every place looks. */
-export const places: Record<RoomId, Place> = withQuestSprites({ ...home, ...homeMore, ...street, ...streetInsides, ...harbour, ...allotments, ...station, ...tram, ...railcar, ...pier, ...works, ...hill, ...lighthouse, ...villagePlaces })
+export const places: Record<RoomId, Place> = withBigDaySprites(withQuestSprites({ ...home, ...homeMore, ...street, ...streetInsides, ...harbour, ...allotments, ...station, ...tram, ...railcar, ...pier, ...works, ...hill, ...lighthouse, ...villagePlaces }))

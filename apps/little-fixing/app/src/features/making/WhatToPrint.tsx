@@ -1,12 +1,13 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { find, findItem, isUnsigned, pounds, village } from '@ld/little-fixing-core'
+import { bigDays, find, findItem, forADay, inASentence, isUnsigned, pounds, village } from '@ld/little-fixing-core'
 import { Icon } from '@/components/Icon'
 import { nameOf, whyNotPrint } from './wanted'
 import { shortReason } from './words'
 
 const GROUPS = [
   { for: 'job', title: 'Somebody asked' },
+  { for: 'day', title: 'For a big day' },
   { for: 'order', title: 'Ordered' },
   { for: 'stall', title: 'For the stall' },
 ] as const
@@ -62,6 +63,8 @@ function forWhom(save: Save, { item, for: whoFor, order, count }: Wanted): strin
       return 'For whoever wrote the note'
     return pieces ? `For ${who}, ${count} to go` : `For ${who}`
   }
+  if (whoFor === 'day')
+    return `For ${inASentence(bigDays.find(({ id }) => id === forADay(item)!.day)!.name)}`
   const price = pounds(order?.price ?? findItem(village, item).sells)
   return whoFor === 'order' ? `${count} wanted, ${price}${count > 1 ? ' each' : ''}` : `${count === 0 ? 'None' : count} in the box, ${price}`
 }

@@ -1,0 +1,42 @@
+{
+  "asked": 8,
+  "ends": [["all", 8], ["most", 6], ["half", 4], ["some", 2], ["few", 0]],
+  "people": {
+    "Bex": [
+      { "id": "coat-hook", "broke": "snapped", "plastic": "PETG" },
+      { "id": "mixer-gear", "broke": "worn", "plastic": "Nylon" },
+      { "id": "soap-dish", "broke": "missing", "plastic": "PETG" }
+    ],
+    "Len": [
+      { "id": "points-roller", "broke": "worn", "plastic": "Nylon" },
+      { "id": "cab-visor", "broke": "melted", "plastic": "ASA" }
+    ],
+    "Pat": [
+      { "id": "basket-clip", "broke": "melted", "plastic": "ASA" },
+      { "id": "satchel-loop", "broke": "snapped", "plastic": "TPU" },
+      { "id": "trolley-wheel", "broke": "worn", "plastic": "Nylon" }
+    ],
+    "Wren": [
+      { "id": "dinosaur", "broke": "snapped", "plastic": "TPU" },
+      { "id": "castle", "broke": "missing", "plastic": "PLA" },
+      { "id": "frog", "broke": "missing", "plastic": "TPU" }
+    ],
+    "Marta": [
+      { "id": "tongs", "broke": "melted", "plastic": "Nylon" },
+      { "id": "gate-pin", "broke": "worn", "plastic": "Nylon" }
+    ],
+    "Dev": [
+      { "id": "clock-foot", "broke": "missing", "plastic": "PLA" },
+      { "id": "fridge-pull", "broke": "snapped", "plastic": "PETG" }
+    ],
+    "Mrs Lall": [
+      { "id": "chess-queen", "broke": "missing", "plastic": "PLA" },
+      { "id": "gnome-hat", "broke": "melted", "plastic": "ASA" },
+      { "id": "blind-acorn", "broke": "snapped", "plastic": "PETG" }
+    ],
+    "Sunita": [
+      { "id": "pepper-mill", "broke": "worn", "plastic": "Nylon" },
+      { "id": "pan-handle", "broke": "melted", "plastic": "Nylon" }
+    ]
+  }
+}

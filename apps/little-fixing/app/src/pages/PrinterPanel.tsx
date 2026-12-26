@@ -10,7 +10,7 @@ import { AboutIt, Plastics, SamePlastic } from '@/features/making/Choosing'
 import { Finishes } from '@/features/making/Finishes'
 import { OrderSome } from '@/features/making/OrderSome'
 import { Running } from '@/features/making/Running'
-import { minutesFor, mostWanted, nameOf, toPrint, whyNotPrint } from '@/features/making/wanted'
+import { minutesFor, mostWanted, nameOf, toPrint, whoItIsFor, whyNotPrint } from '@/features/making/wanted'
 import { WhatToPrint } from '@/features/making/WhatToPrint'
 import { FIRST, itOrThem, nextTo, othersBusy, readyAt, whyNotWords } from '@/features/making/words'
 import { usePrefs } from '@/lib/prefs'
@@ -66,7 +66,7 @@ function AllRight({ onPress }: { onPress: () => void }) {
  */
 function OneThing({ page: at, shown: { save }, style, play, wanted, onOther }: PageProps<'printer'> & { wanted: Wanted, onOther: (() => void) | null }) {
   const { printer, bench } = at
-  const { item, order } = wanted
+  const { item } = wanted
   const { namesPlastic } = usePrefs()
   const isJob = wanted.for === 'job'
   const isStillThere = at.plastic !== undefined && at.item === item && save.spools[at.plastic] >= uses(findItem(village, item))
@@ -97,7 +97,7 @@ function OneThing({ page: at, shown: { save }, style, play, wanted, onOther }: P
 
   function print() {
     if (!isJob)
-      return play.act(before => printCopy(village, before, printer, item, order?.id ?? FOR_THE_STALL, hasALook && look !== 'plain' ? look! : undefined))
+      return play.act(before => printCopy(village, before, printer, item, whoItIsFor(wanted), hasALook && look !== 'plain' ? look! : undefined))
     if (toSettle(village, save, item, printer).includes('layer'))
       return goToTheBench('layer', plastic!)
     play.act(before => printJob(village, before, printer, item, plastic!, bench))

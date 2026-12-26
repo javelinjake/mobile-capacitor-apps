@@ -202,7 +202,7 @@ export interface Print {
   /** A part, or one of the everyday things. */
   part: string
   plastic: PlasticId
-  /** An order's id, or `stall` for the Saturday box. Nothing when it is for whoever asked. */
+  /** An order's id, `stall` for the Saturday box, or `big-day`. Nothing when it is for whoever asked. */
   for?: string
   /** The workbench it is waiting on. Nothing when it is by your own printers. */
   bench?: BenchId
@@ -282,6 +282,24 @@ export interface Entry {
 /** Your answer to a customer on the stall. */
 export type Answer = 'ticket' | 'fifth-off' | 'whose'
 
+/** What you have had to do with one of the big days. */
+export interface BigDaySoFar {
+  /** The last year you went, and 0 when you never have. */
+  year: number
+  /** How it went, as its set-up names it: one of its `ends`. */
+  went?: string
+  /** What place you came, or how many you got right, for a day that has a number. */
+  place?: number
+  /** What you chose, for a day that has a choice worth remembering. */
+  answer?: string
+  /** You have started and not finished. What is written down is how it would end if you walked off now. */
+  isGoing?: true
+  /** The last year somebody told you about it. */
+  heard?: number
+  /** What you printed for it last, and the year it was for. */
+  made?: { year: number, item: string }
+}
+
 /** The whole state of a game. If it is not in here, it does not survive closing the app. */
 export interface Save {
   version: 1
@@ -356,8 +374,8 @@ export interface Save {
   homeShelf: (string | null)[]
   /** Pinned to the notice board. */
   cards: Card[]
-  /** The big days you went to: the last year you did, and how it went. */
-  bigDays: Record<string, { year: number, place?: number, answer?: string }>
+  /** The big days, by id. What is in one is in `rules/big-day-prints.ts`. */
+  bigDays: Record<string, BigDaySoFar>
   /** The picture on your lantern: a hundred thicknesses, row by row. Empty until you draw one. */
   lantern: string
   /** Plans for the village: what you have put in, and the day each was built. */

@@ -1,8 +1,10 @@
 import type { RoomId } from '../places/types'
 import type { Save, Village, Who } from '../rules/types'
 import type { Outcome } from './outcome'
+import { placeAtTheBigDay } from '../places/big-days'
 import { whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
+import { bigDayToDo } from '../rules/big-day'
 import { find } from '../rules/items'
 import { ask, asksToday, canGo, fit, hasCracked, isDoingAgain, isForJob, wantsAnother } from '../rules/jobs'
 import { questsOffered } from '../rules/quests'
@@ -12,6 +14,7 @@ import { idle } from '../story/people'
 import { scenes } from '../story/scenes'
 import * as told from '../story/told'
 import { kindly } from './bench'
+import { saysOfBigDays, talkBigDay } from './big-days'
 import { isNear } from './down-the-line'
 import { jobState } from './job-state'
 import { questGiveLabel, questReminders, talkQuest, waitsToHear } from './quests'
@@ -61,8 +64,19 @@ export function talkTo(village: Village, save: Save, who: Who): Outcome {
   if (quest)
     return quest
 
+  const bigDay = talkBigDay(village, save, who)
+  if (bigDay)
+    return bigDay
+
   const turn = save.day * 5 + Math.floor(save.minute / 7)
   const reminders = [...jobs.map(id => reminder(village, save, id)), ...questReminders(village, save, who)]
+  // Standing at a big day, that is what there is to talk about. Anywhere else it is every other time, so it hides nothing.
+  const ofTheDay = saysOfBigDays(save, who)
+  const isThere = placeAtTheBigDay(save, who) !== null
+  if (ofTheDay.length > 0 && (isThere || turn % 2 === 0)) {
+    const lines = isThere ? [...ofTheDay, ...reminders] : ofTheDay
+    return { save, says: [{ who, words: lines[(isThere ? turn : turn / 2) % lines.length]! }] }
+  }
   if (reminders.length > 0)
     return { save, says: [{ who, words: reminders[turn % reminders.length]! }] }
 
@@ -99,7 +113,8 @@ export function needsYou(village: Village, save: Save): Who[] {
   return [...new Set([...waiting, ...asksToday(village, save).map(({ who }) => who), ...waitsToHear(village, save)])]
 }
 
-/** All of those, and whoever has a new side quest: they have a little bubble over their head. */
+/** All of those, whoever has a new side quest, and whoever runs a big day that is waiting for you: they have a little bubble over their head. */
 export function wantsYou(village: Village, save: Save): Who[] {
-  return [...new Set([...needsYou(village, save), ...questsOffered(village, save).map(({ who }) => who)])]
+  const host = bigDayToDo(save)?.setUp.host
+  return [...new Set([...needsYou(village, save), ...questsOffered(village, save).map(({ who }) => who), ...(host ? [host] : [])])]
 }

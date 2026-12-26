@@ -1,0 +1,22 @@
+import type { ReactNode } from 'react'
+import type { BigDayPageProps } from './page-props'
+import { LongTablePage } from './long-table/LongTablePage'
+import { MendingMorningPage } from './mending-morning/MendingMorningPage'
+
+/** The page for each big day that has something to play, by its id. */
+export const BIG_DAY_PAGES: Record<string, (props: BigDayPageProps) => ReactNode> = {
+  // May
+  'mending-morning': MendingMorningPage,
+  // June
+  'long-table': LongTablePage,
+  // July
+  // August
+  // September
+  // October
+  // November
+  // December
+  // January
+  // February
+  // March
+  // April
+}

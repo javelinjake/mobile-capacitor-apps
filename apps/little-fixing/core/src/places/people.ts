@@ -3,12 +3,13 @@ import type { RoomId, Standing, Stay } from './types'
 import { isSaturday } from '../rules/calendar'
 import { helpers } from '../rules/helpers'
 import { find } from '../rules/items'
-import { asksToday, isForJob } from '../rules/jobs'
+import { asksToday, canGo, isForJob } from '../rules/jobs'
 import { STALL_CLOSES, STALL_OPENS } from '../rules/stall'
 import { isVillageOpen, villageOfPerson } from '../rules/villages'
 import { partWords } from '../story/parts'
 import { scenes } from '../story/scenes'
 import { isNightOfTheLight, isRedBoatOut, wrenIsAsleep } from '../story/when'
+import { placeAtTheBigDay } from './big-days'
 import { rooms } from './rooms'
 import { villageDays } from './villages'
 
@@ -188,7 +189,11 @@ export function whereIs(village: Village, save: Save, who: Who, here?: RoomId): 
   if (isAway[who]?.(save, village))
     return null
   const stay = days[who].findLast(({ from, when }) => save.minute >= from && (!when || when(save, village)))!
-  return besideIt(village, save, who) ?? { room: stay.room, ...rooms[stay.room].spots[stay.spot]! }
+  // Only somebody you could have met: nobody comes down off the pier before there is a way up on to it.
+  const outing = canGo(save, rooms[stay.room].area) ? placeAtTheBigDay(save, who) : null
+  if (outing?.isHost)
+    return outing
+  return besideIt(village, save, who) ?? outing ?? { room: stay.room, ...rooms[stay.room].spots[stay.spot]! }
 }
 
 /** The spot for one of the people called to something, by their place in the list. Nothing for somebody who is not in it. */

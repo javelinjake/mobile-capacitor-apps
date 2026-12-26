@@ -1,5 +1,5 @@
 import type { Entry, Print, Save } from '@ld/little-fixing-core'
-import { clockWords, DAY_STARTS, dayName, findItem, FULL_DAY, hasPierStall, isFriday, isMonday, isNightOfTheLight, isSaturday, onTheWay, partWords, pounds, spoolsOn, stallIsOn, stallsDownTheLine, village, villages } from '@ld/little-fixing-core'
+import { clockWords, DAY_STARTS, dayName, findItem, forADay, FULL_DAY, hasPierStall, isFriday, isMonday, isNightOfTheLight, isSaturday, onTheWay, partWords, pounds, spoolsOn, stallIsOn, stallsDownTheLine, village, villages } from '@ld/little-fixing-core'
 
 /** The end of the day in words: what came in, what is still printing, and what tomorrow is. */
 
@@ -35,7 +35,7 @@ export function takingsLines({ today }: Pick<Save, 'today'>): TakingsLine[] {
 const list = (names: string[]) => names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]!
 const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 /** "The lever" when somebody asked for it. A copy to sell goes by its whole name. */
-const called = ({ part, for: whoFor }: Print) => whoFor ? `the ${findItem(village, part).name.toLowerCase()}` : partWords[part]!.carry
+const called = ({ part, for: whoFor }: Print) => whoFor ? forADay(part)?.carry ?? `the ${findItem(village, part).name.toLowerCase()}` : partWords[part]!.carry
 
 /** What the printers will have for you at 7, and anything that will take longer. */
 export function printingWords(save: Save): string {

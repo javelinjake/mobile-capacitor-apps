@@ -222,11 +222,12 @@ function arrive(village: Village, save: Save, quest: Quest): Save {
 }
 
 /** A design you have already is no present, so then it is something else. */
-export function giftFor(village: Village, save: Save, { gives }: Quest): Reward {
+export function giftFor(village: Village, save: Save, { gives }: Pick<Quest, 'gives'>): Reward {
   return 'design' in gives && save.designs.includes(gives.design) ? village.quests.insteadOfADesign : gives
 }
 
-function reward(village: Village, save: Save, gift: Reward): Save {
+/** Handed over, for a side quest or for a big day. */
+export function reward(village: Village, save: Save, gift: Reward): Save {
   if ('design' in gift)
     return { ...save, designs: [...save.designs, gift.design] }
   if ('stamps' in gift)

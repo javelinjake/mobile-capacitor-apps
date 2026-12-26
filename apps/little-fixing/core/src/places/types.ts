@@ -52,6 +52,8 @@ export type Use
     | { kind: 'for-sale', place: PlaceId }
   /** Something to look at or pick up for a side quest, by the quest it is in. */
     | { kind: 'quest', quest: string }
+  /** Something put out for a big day, by the day it is for and its own id in that day’s set-up. */
+    | { kind: 'big-day', day: string, thing: string }
     | { kind: 'bed' } | { kind: 'pegboard' } | { kind: 'tram-stop' } | { kind: 'railcar' }
   /** Yours. The one on the pier, unless it says which village it is in. */
     | { kind: 'stall', village?: VillageId }
