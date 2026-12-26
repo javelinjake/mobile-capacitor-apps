@@ -1,10 +1,11 @@
 import type { FinishId, PlasticId } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
 import { BLANK_SLIP, costsByVan, finishesByVan, orderPlaced, plasticsByVan, pounds, spoolsOn, village } from '@ld/little-fixing-core'
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { HowMany } from '@/features/ordering/HowMany'
 import { alreadyOrdered, billWords, changed, finishWords, left, orderButton, priceWords, whenItComes } from '@/features/ordering/words'
+import { useKeptRoom } from '@/lib/use-kept-room'
 
 /** One of Pat’s slips: what you would like the van to bring, what it comes to, and when it will be on your step. */
 export function OrderingPanel({ shown: { save }, style, play }: PageProps<'ordering'>) {
@@ -13,6 +14,8 @@ export function OrderingPanel({ shown: { save }, style, play }: PageProps<'order
   const isFull = spoolsOn(slip) >= village.rules.deliveries.mostSpools
   const { words, under, isReady } = orderButton(village, save, slip)
   const finishes = finishesByVan(village, save)
+  const bill = useRef<HTMLParagraphElement>(null)
+  useKeptRoom(bill, slip)
   return (
     <Panel
       title="Pat’s van"
@@ -21,7 +24,7 @@ export function OrderingPanel({ shown: { save }, style, play }: PageProps<'order
       onClose={play.closePage}
       footer={(
         <div className="flex w-full flex-col gap-1.5">
-          <p className="lf-said">{billWords(village, slip)}</p>
+          <p ref={bill} className="lf-said">{billWords(village, slip)}</p>
           <div className="flex gap-2">
             <button type="button" className="btn btn-outline px-2.5" onClick={play.closePage}>Not now</button>
             <button type="button" className="btn btn-primary lf-go flex-1" disabled={!isReady} onClick={() => play.act(before => orderPlaced(village, before, slip))}>

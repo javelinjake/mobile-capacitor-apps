@@ -160,6 +160,24 @@ describe('a slip for the van', () => {
     expect(bill()).toMatch(/^11 spools/)
   })
 
+  it('keeps the room its longest bill has needed, so that nothing moves under a thumb', () => {
+    // 1. Set up: a bill that needs two lines, and one that needs three. A page grows but does not let go by itself
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return Math.max(this.textContent.length > 90 ? 60 : 40, Number.parseInt(this.style.minHeight) || 0)
+    })
+    openSlip({ cash: 900 })
+    const room = () => screen.getByText(/ for the van\.|The van’s £4/).style.minHeight
+    const rooms = [room()]
+
+    // 2. Do one thing: fill it up, and then take one off
+    more('PLA', 12)
+    rooms.push(room())
+    press('One fewer PLA')
+
+    // 3. Check: it grew for the full slip, and stayed as it was for a shorter bill
+    expect([...rooms, room()]).toEqual(['40px', '60px', '60px'])
+  })
+
   it('is the very same slip when nothing on it can change', () => {
     // 1. Set up: a blank one, and a full one
     const full = { spools: { PLA: 12 }, finishes: {} }

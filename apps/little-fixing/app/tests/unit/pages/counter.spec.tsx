@@ -2,10 +2,13 @@ import type { Save } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
 import { WHY_NOT_BUY_WORDS } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { openPage } from '../page'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
 
 const PAT: AppPage = { kind: 'counter', seller: 'Pat' }
 const DOV: AppPage = { kind: 'counter', seller: 'Dov' }
@@ -107,6 +110,22 @@ describe('a shop counter', () => {
 })
 
 describe('the stamp card on the counter', () => {
+  it('stays where it is as you buy, with the spools under it and the words at the foot', () => {
+    // 1. Set up: a counter where a long line has made the foot 60 high, which a page would let go of by itself
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return Math.max(this.textContent.length > 60 ? 60 : 40, Number.parseInt(this.style.minHeight) || 0)
+    })
+    atPats({ cash: 100, stamps: 4 })
+    press('Take a spool of PLA, Free')
+    const long = screen.getByRole('status').style.minHeight
+
+    // 2. Do one thing: buy another, which there is less to say about
+    press('Buy a spool of PLA, £14')
+
+    // 3. Check: it was the long line that made room, and it has kept it
+    expect([long, screen.getByRole('status').style.minHeight]).toEqual(['60px', '60px'])
+  })
+
   it('says how far it is to a free spool, and counts up as you buy', () => {
     // 1. Set up: two stamps, and enough for a spool
     atPats({ cash: 100, stamps: 2 })

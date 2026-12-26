@@ -129,6 +129,12 @@
     font-size: var(--text-sm);
     line-height: var(--text-sm--line-height);
   }
+  /* Always two lines, or the spools under it would move as a stamp goes on. */
+  .lf-card p {
+    display: grid;
+    min-height: 2lh;
+    align-content: center;
+  }
   .lf-stamp {
     width: 1rem;
     height: 1rem;
