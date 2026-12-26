@@ -44,7 +44,7 @@ export function foundOut({ way, bent }: Pick<WayState, 'way' | 'bent'>, lay: Lay
   if (!bent.includes(lay))
     return null
   const { holds, needsProps } = lying(way, lay)
-  return !holds ? 'snaps' : needsProps ? 'with props' : 'holds'
+  return !holds ? 'snaps' : needsProps ? 'props' : 'holds'
 }
 
 /** For anybody who cannot see it. */

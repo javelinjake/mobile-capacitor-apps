@@ -54,14 +54,14 @@ const NUB = [
 /** An arrow that sets out one way and comes back the other. */
 const BACK = [
   '...KK........',
-  '..KYK........',
-  '.KYYKKKKKK...',
-  'KYYYYYYYYYK..',
-  '.KYYKKKKYYYK.',
-  '..KYK...KYYK.',
-  '...KK...KYYK.',
-  '..KKKKKKYYYK.',
-  '..KYYYYYYYK..',
+  '..KWK........',
+  '.KWWKKKKKK...',
+  'KWWWWWWWWWK..',
+  '.KWWKKKKWWWK.',
+  '..KWK...KWWK.',
+  '...KK...KWWK.',
+  '..KKKKKKWWWK.',
+  '..KWWWWWWWK..',
   '..KKKKKKKK...',
 ]
 

@@ -115,7 +115,7 @@ describe('which way up', () => {
 
     // 3. Check: it holds, and what is written beside it is about the props
     expect(said()).toBe('It springs back. It holds, but it still needs its props.')
-    expect(ways().map(one => one.closest('label')!.lastElementChild!.textContent)).toEqual(['', 'with props', ''])
+    expect(ways().map(one => one.closest('label')!.lastElementChild!.textContent)).toEqual(['', 'props', ''])
   })
 
   it('goes round under your finger, and is down the way it is nearest to when you let go', () => {
