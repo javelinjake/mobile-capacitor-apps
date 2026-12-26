@@ -68,12 +68,18 @@ describe('the calendar in the notebook', () => {
 
     // 2. Do one thing: down a month, right, up a month, and then left four times
     const seen: string[] = []
+    const isOnIt: boolean[] = []
     for (const key of ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft']) {
       await pressKey(key)
       seen.push(chosen().split(',')[0]!)
+      isOnIt.push(days().find(({ checked }) => checked) === document.activeElement)
     }
+    // The browser would go round to the other end of the row by itself.
+    const isLeftToTheBrowser = fireEvent.keyDown(document.activeElement!, { key: 'ArrowLeft' })
 
-    // 3. Check: each one in turn, and Monday is as far as it goes
+    // 3. Check: each one in turn with the keyboard on it, and Monday is as far as it goes
+    expect(isOnIt).toEqual(seen.map(() => true))
+    expect(isLeftToTheBrowser).toBe(false)
     expect(seen).toEqual(['Tuesday in June', 'Wednesday in June', 'Wednesday in May', 'Tuesday in May', 'Monday in May', 'Monday in May', 'Monday in May'])
   })
 

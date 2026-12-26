@@ -14,15 +14,15 @@ const momentOf = (save: Save): Moment => ({ save, now: 0, isCalm: true, lamps: l
 
 describe('the sky in the pictures', () => {
   it('changes over the hill when it always has in May, and with the month after that', () => {
-    // 1. Set up: just after each change in May, and the same three times of day in December
-    const hours = [16.5, 19.5, 21.5]
+    // 1. Set up: half past two, just after each change in May, and the same four times of day in December
+    const hours = [14.5, 16.5, 19.5, 21.5]
 
     // 2. Do one thing: see how far the sky has turned at each
     const skies = (['May', 'December'] as const).map(month => hours.map(hour => [isGold, isDusk, isNight].map(turned => turned({ save: inMonth(month, hour) }))))
 
-    // 3. Check: gold, rose, then night in May, and a whole light further on in December
-    expect(skies[0]).toEqual([[1, 0, 0], [1, 1, 0], [1, 1, 1]])
-    expect(skies[1]).toEqual([[1, 1, 0], [1, 1, 1], [1, 1, 1]])
+    // 3. Check: plain, gold, rose, then night in May, and a whole light further on in December
+    expect(skies[0]).toEqual([[0, 0, 0], [1, 0, 0], [1, 1, 0], [1, 1, 1]])
+    expect(skies[1]).toEqual([[1, 0, 0], [1, 1, 0], [1, 1, 1], [1, 1, 1]])
   })
 
   it('is dark behind the glass of the works while it is dark outside', () => {
