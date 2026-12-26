@@ -231,8 +231,6 @@ function farBank(brush: Brush) {
   longGrass(brush, 552, 326, END - 552, 74)
   softEdge(brush, 'longGrass', 'right', -9, 326, 74)
   softEdge(brush, 'longGrass', 'left', 553, 326, 74)
-  for (const [x, wide] of [[LEFT, 88], [552, END - 552]] as const)
-    softEdge(brush, 'longGrass', 'below', x, 399, wide)
   flowers(brush, 110, 326, 420, 26)
   put(brush, paintHedge(29 * 16 + 2), 80, 376)
   for (const [x, y, leaves] of [[-80, 330, 'green'], [-30, 344, 'lime'], [20, 334, 'green'], [560, 336, 'green'], [604, 348, 'lime'], [660, 332, 'green'], [698, 350, 'green']] as const)
@@ -240,5 +238,7 @@ function farBank(brush: Brush) {
   put(brush, paintBush('yellow'), 62, 356)
   put(brush, paintBush('pink'), 544, 354)
   grass(brush, LEFT, 392, WIDE, BOTTOM - 392)
+  for (const [x, wide] of [[LEFT, 88], [552, END - 552]] as const)
+    softEdge(brush, 'longGrass', 'below', x, 392, wide)
   flowers(brush, LEFT, 392, WIDE, BOTTOM - 392)
 }

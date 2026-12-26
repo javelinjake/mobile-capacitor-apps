@@ -10,7 +10,7 @@ import { LANE_PICTURE } from '@/world/art/villages/much-rattling/layout'
 import { paintBigBell, paintBigHands, paintClockFace, paintCyril, paintDrawing, paintFlying, paintHoldingCup, paintInTheTea, paintLoft, paintRing, paintSmallHand, TEA } from '@/world/art/villages/much-rattling/the-hour'
 import { paintTrainOver, TRAIN_OVER } from '@/world/art/villages/much-rattling/viaduct'
 import { lane } from '@/world/places/villages/much-rattling/lane'
-import { trainBelow } from '@/world/places/villages/much-rattling/trains'
+import { trainLight } from '@/world/places/villages/much-rattling/trains'
 import { setStill } from '@/world/still'
 import { wordsRoom } from '../types'
 
@@ -100,7 +100,7 @@ function setLane(view: View, save: Save): DrawFinale {
       sprites: [
         // In front of the arches and behind the tower, where it was.
         ...[0, 1].map((half): Sprite => ({ name: `train-${half}`, ...behind, looks: frame => carriages[Number(frame)]!(), now: ({ now, isCalm }) => train[half] === undefined ? null : String(isCalm ? 0 : Math.floor(now / 0.08) % 2), at: () => ({ x: Math.round(train[half] ?? 0), y: 0 }) })),
-        ...[0, 1].flatMap(half => trainBelow(`below-${half}`, () => train[half] ?? null)),
+        ...[0, 1].flatMap(half => trainLight(`light-${half}`, () => train[half] ?? null)),
         ...quiet,
         ...everybody(line),
       ],

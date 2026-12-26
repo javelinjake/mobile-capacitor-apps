@@ -70,13 +70,13 @@ describe('a village down the line', () => {
     expect(asking).toEqual([[], ['ear-trumpet'], RATTLING.big])
   })
 
-  it('is not open before its day, or before there is a railcar', () => {
+  it.each(villages)('$name is not open before its day, or before there is a railcar', ({ id, from }) => {
     // 1. Set up: the day before the first day and the day itself, with the ticket machine mended long ago, and never
     const mended = { fitted: fitted('ticket-machine-gear') }
-    const saves = [saveWith({ day: RATTLING.from - 1, ...mended }), saveWith({ day: RATTLING.from, ...mended }), saveWith({ day: 60 })]
+    const saves = [saveWith({ day: from - 1, ...mended }), saveWith({ day: from, ...mended }), saveWith({ day: 60 })]
 
     // 2. Do one thing: ask if it is open
-    const isOpen = saves.map(save => isVillageOpen(save, 'much-rattling'))
+    const isOpen = saves.map(save => isVillageOpen(save, id))
 
     // 3. Check: only the second
     expect(isOpen).toEqual([false, true, false])

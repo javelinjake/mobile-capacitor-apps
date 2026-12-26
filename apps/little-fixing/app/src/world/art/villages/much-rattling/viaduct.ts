@@ -90,6 +90,8 @@ function deck(brush: Brush) {
 }
 
 export const TRAIN_OVER = { width: 560, height: 38 }
+/** The left of every window in it, and how wide they are. */
+export const TRAIN_WINDOWS = { wide: 11, lefts: Array.from({ length: 36 }, (_, window) => Math.floor(window / 6) * 94 + 6 + window % 6 * 14) }
 
 /** The big one, six carriages of it at once, as you see it from underneath: windows, and a line of cream. It never stops here. */
 export function paintTrainOver(frame: number) {
@@ -119,6 +121,21 @@ export function paintTrainOver(frame: number) {
   })
 }
 
+/** Its windows after dark, but for the ones that are behind something. Those are left out by number. */
+export function paintTrainLit(hidden: readonly number[]) {
+  return picture(TRAIN_OVER.width, TRAIN_OVER.height, (brush) => {
+    for (const [window, left] of TRAIN_WINDOWS.lefts.entries()) {
+      if (hidden.includes(window))
+        continue
+      const carriage = Math.floor(window / 6)
+      box(brush, '#FFD98A', left + 1, 9, 9, 9)
+      box(brush, '#FFF3C4', left + 1, 9, 4, 3)
+      if (scatter(carriage, window % 6, 411) < 0.55)
+        passenger(brush, left + 2, scatter(carriage, window % 6, 412))
+    }
+  })
+}
+
 /** What the train throws on the road as it goes over: six carriages of shade by day, and after dark the light of its windows. */
 export function paintTrainBelow(look: string) {
   return picture(TRAIN_OVER.width, 26, (brush) => {
@@ -132,8 +149,8 @@ export function paintTrainBelow(look: string) {
         continue
       }
       for (let window = 0; window < 6; window++) {
-        box(brush, 'rgba(255, 217, 138, 0.3)', x + 6 + window * 14, 4, 11, 17)
-        box(brush, 'rgba(255, 233, 168, 0.3)', x + 8 + window * 14, 6, 7, 13)
+        box(brush, 'rgba(255, 217, 138, 0.5)', x + 6 + window * 14, 4, 11, 17)
+        box(brush, 'rgba(255, 233, 168, 0.5)', x + 8 + window * 14, 6, 7, 13)
       }
     }
   })

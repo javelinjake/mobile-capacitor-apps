@@ -15,7 +15,7 @@ import { benchSprite, catSprite } from '../../common'
 import { isIn, still } from '../../harbour-helpers'
 import { onShow } from '../../pier-stall'
 import { takeTurns, untilMended } from '../../types'
-import { hasPads, rattles, trainBelow, trainOverAt } from './trains'
+import { hasPads, rattles, trainLight, trainOverAt } from './trains'
 
 /** The lane. Everything in it is loose, and then a train goes over. */
 
@@ -136,7 +136,7 @@ export const lane: Place = {
   picture: { x: -LEFT, y: -TOP, width, height },
   bounds: { x: -56, y: -152, width: 752, height: 560 },
   shakes: isRattling,
-  sprites: [...high, ...trainBelow('train', moment => trainOverAt(moment)), ...fronts, ...road, ...down],
+  sprites: [...high, ...trainLight('train', moment => trainOverAt(moment)), ...fronts, ...road, ...down],
   glows: [
     lamp,
     streetLampGlow(GOOD_LAMP.x + LEFT, GOOD_LAMP.feet + TOP),

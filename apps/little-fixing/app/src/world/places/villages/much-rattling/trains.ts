@@ -1,7 +1,8 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Moment, Sprite } from '../../types'
 import { isRattling, isTrainOver } from '@ld/little-fixing-core'
-import { paintTrainBelow, TRAIN_OVER } from '../../../art/villages/much-rattling/viaduct'
+import { TOWER, VIADUCT } from '../../../art/villages/much-rattling/layout'
+import { paintTrainBelow, paintTrainLit, TRAIN_OVER, TRAIN_WINDOWS } from '../../../art/villages/much-rattling/viaduct'
 
 /** The big one, over the top, on the hour, and what it does to everything underneath. */
 
@@ -25,23 +26,46 @@ export function trainOverAt({ save, now, isCalm }: Pick<Moment, 'save' | 'now' |
   return isOver && x > TO ? x : null
 }
 
+/** How much of the sky the point of the tower's roof takes up, as high as a train's windows are. The trains go behind it. */
+const SPIRE = { from: TOWER.x + 18, to: TOWER.x + TOWER.width - 18 }
+
+/** Which of the windows of a train are behind the tower, by number: nothing shines through the roof of that. */
+function windowsBehind(train: number): string {
+  const { lefts, wide } = TRAIN_WINDOWS
+  return lefts.flatMap((left, window) => train + left + wide > SPIRE.from && train + left < SPIRE.to ? [window] : []).join(' ')
+}
+
 /**
- * What you see of a train from the road, where the arches are too high to see on a phone held upright: its shadow going
- * over, and after dark its windows. `leftOf` is where the train is, or null.
+ * The light and the dark of a train. Its windows shine after dark. And from the road, where the arches are too high to see
+ * on a phone held upright, there is its shadow going over by day, and at night the windows again, on the cobbles.
+ * `leftOf` is where the train is, or null.
  */
-export function trainBelow(name: string, leftOf: (moment: Moment) => number | null): Sprite[] {
-  return (['shade', 'lights'] as const).map(look => ({
+export function trainLight(name: string, leftOf: (moment: Moment) => number | null): Sprite[] {
+  const at = (moment: Moment) => ({ x: Math.round(leftOf(moment) ?? 0), y: 0 })
+  const below = (['shade', 'lights'] as const).map((look): Sprite => ({
     name: `${name}-${look}`,
     layer: 'floor',
-    isLit: look === 'lights',
     x: 0,
     feet: 160,
     looks: { [look]: () => paintTrainBelow(look) },
     now: moment => leftOf(moment) === null ? null : look,
-    at: moment => ({ x: Math.round(leftOf(moment) ?? 0), y: 0 }),
-    // Its lamps come on as the sun goes.
-    alpha: ({ lamps }) => look === 'shade' ? 1 - lamps : 1,
+    at,
+    // One goes as the other comes. Neither is lit itself: it lies on the road, under everybody.
+    alpha: ({ lamps }) => look === 'shade' ? 1 - lamps : lamps,
   }))
+  const lit: Sprite = {
+    name: `${name}-lit`,
+    isLit: true,
+    x: 0,
+    feet: VIADUCT.rails + 4,
+    looks: hidden => paintTrainLit(hidden.split(' ').filter(Boolean).map(Number)),
+    now: (moment) => {
+      const left = leftOf(moment)
+      return left === null ? null : windowsBehind(left)
+    },
+    at,
+  }
+  return [...below, lit]
 }
 
 /** For anything loose: up to a pixel each way, while there is something going over, and each of them in its own time. */

@@ -2,10 +2,12 @@ import type { Save } from '@ld/little-fixing-core'
 import type { Moment } from '@/world/places/types'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
+import { TOWER } from '@/world/art/villages/much-rattling/layout'
+import { TRAIN_WINDOWS } from '@/world/art/villages/much-rattling/viaduct'
 import { shakeAt } from '@/world/camera'
 import { poseOf } from '@/world/cracked'
 import { places } from '@/world/places'
-import { rattles, trainOverAt } from '@/world/places/villages/much-rattling/trains'
+import { rattles, trainLight, trainOverAt } from '@/world/places/villages/much-rattling/trains'
 import { standInCanvas } from './canvas'
 import { goneIn, railcarSave } from './down-the-line'
 
@@ -65,6 +67,24 @@ describe('a train going over Much Rattling', () => {
     // 3. Check: the shadow, the lights, and neither. Both go wherever the train does
     expect(seen).toEqual([[true, false], [false, true], [false, false]])
     expect(below.map(sprite => sprite.at!(moments[0]!).x)).toEqual([trainOverAt(moments[0]!), trainOverAt(moments[0]!)])
+  })
+
+  it('has its windows lit after dark, but for the ones behind the tower', () => {
+    // 1. Set up: a train at ten at night, somewhere to the right of the tower and then half way past it
+    const moment: Moment = { save: saveAt(22 * 60), now: 400, isCalm: true, lamps: 1, you: { x: 10, y: 8 } }
+    const [clear, past] = [600, 100].map(left => trainLight('train', () => left).find(({ isLit }) => isLit)!)
+
+    // 2. Do one thing: see which windows are left out of each, at night and at noon
+    const left = [clear!, past!].map(sprite => poseOf(sprite, moment)!.look.split(' ').filter(Boolean).map(Number))
+    const byDay = poseOf(past!, { ...moment, lamps: 0 })
+
+    // 3. Check: none, and then a few in a row, which are the ones where the tower is. By day no window is lit at all
+    expect(left[0]).toEqual([])
+    expect(left[1]!.length).toBeGreaterThan(1)
+    expect(left[1]!.length).toBeLessThan(6)
+    const middle = TOWER.x + TOWER.width / 2
+    expect(left[1]!.map(window => Math.abs(100 + TRAIN_WINDOWS.lefts[window]! + TRAIN_WINDOWS.wide / 2 - middle) < TOWER.width / 2)).not.toContain(false)
+    expect(byDay).toBeNull()
   })
 
   it('comes in at one side and goes out at the other, once an hour', () => {
