@@ -1,6 +1,6 @@
 import type { Part, Save, Village } from './types'
 import { isDone } from './items'
-import { canFind } from './jobs'
+import { canFind, hasCracked } from './jobs'
 import data from './sets.json'
 import { village as theVillage } from './village'
 import { weatherOn } from './weather'
@@ -33,13 +33,15 @@ export function waitingAtHome(village: Village, save: Save): string | null {
 }
 
 const { cat } = data.gives
+const FLAP = 'cat-flap-hinge'
 /** No cat minds a bit of wind or fog. */
 const STAYS_IN = ['rain', 'snow']
 
 /**
  * With a flap that swings, the cat has the end of your bed from teatime until the middle of the morning, and all day when it
- * is wet. The rest of the time it is out at the front, where it always was.
+ * is wet. The rest of the time it is out at the front, where it always was: and all of the time, while the flap has cracked.
  */
 export function isCatIn(save: Save): boolean {
-  return save.fitted['cat-flap-hinge'] !== undefined && (save.minute < cat.out || save.minute >= cat.in || STAYS_IN.includes(weatherOn(save)))
+  const swings = isDone(theVillage, save, FLAP) && !hasCracked(theVillage, save, FLAP)
+  return swings && (save.minute < cat.out || save.minute >= cat.in || STAYS_IN.includes(weatherOn(save)))
 }

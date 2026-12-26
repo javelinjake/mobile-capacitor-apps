@@ -30,7 +30,7 @@ What you get:
 | 8 | **The airing cupboard keeps filament dry.** A spool does 11 prints and not 9. (Damp filament is a real problem) |
 | 12 | **The housewarming.** Everybody comes round. Three new designs, and the house has its lights on in every window from then on |
 
-The cat flap brings the cat in. It sleeps on the end of the bed from six in the evening until ten in the morning, and all day when it is wet. The rest of the time it is out at the front, where it always was, so there is only ever one of it.
+The cat flap brings the cat in. It sleeps on the end of the bed from six in the evening until ten in the morning, and all day when it is wet. The rest of the time it is out at the front, where it always was, so there is only ever one of it. If the flap cracks it is shut out until there is a new one.
 
 How they work:
 

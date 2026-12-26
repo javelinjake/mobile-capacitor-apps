@@ -184,4 +184,17 @@ describe('the cat, once it has a flap that swings', () => {
     // 3. Check: one cat, in one place, and it does not care for rain
     expect(where).toEqual([[['bedroom'], ['garden'], ['bedroom']], [['bedroom'], ['bedroom'], ['bedroom']]])
   })
+
+  it('is shut out again when the flap cracks, and is back in once there is a new one', () => {
+    // 1. Set up: a wet night with a hinge that has just gone in, with a PLA one that has cracked, and with the right one after that
+    const wrong = { 'gate-handle': { day: 1, plastic: 'ASA', pieces: 1 }, 'cat-flap-hinge': { day: 1, plastic: 'PLA', pieces: 1 } } as const
+    const night = (changes: Partial<Save>) => saveWith({ day: rainy, minute: 22 * 60, carrying: [], ...changes })
+    const saves = [night({ fitted: wrong }), night({ fitted: wrong, asked: ['cat-flap-hinge'] }), night({ fitted: fitted('gate-handle', 'cat-flap-hinge') })]
+
+    // 2. Do one thing: look for the cat
+    const where = saves.map(isAt)
+
+    // 3. Check: on the bed, out at the front in the rain, and on the bed
+    expect(where).toEqual([['bedroom'], ['garden'], ['bedroom']])
+  })
 })
