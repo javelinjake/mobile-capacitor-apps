@@ -1,5 +1,5 @@
 import type { Box, BoxStage, PlaceId, Save, Village } from '@ld/little-fixing-core'
-import { boxPays, boxStage, packsItself, pounds, printing, printsOn, stillToLay } from '@ld/little-fixing-core'
+import { boxPays, boxStage, findItem, packsItself, pounds, printing, printsOn, stillToLay, uses } from '@ld/little-fixing-core'
 import { readyAt } from '@/lib/ready-at'
 
 /** Where your printers are, to end a sentence with. */
@@ -38,15 +38,17 @@ export function stageWords(village: Village, save: Save, box: Box): string {
 }
 
 /** Whether there is the plastic for what is still to print of it, or null once it is all on a plate. What is laid out already has first go at the spool. */
-export function hasEnough(save: Save, box: Box): { isEnough: boolean, words: string } | null {
+export function hasEnough(village: Village, save: Save, box: Box): { isEnough: boolean, words: string } | null {
   const { plastic } = box
-  const needed = stillToLay(save, box).length
-  if (needed === 0)
+  const left = stillToLay(save, box)
+  if (left.length === 0)
     return null
+  // Something big takes more than one print’s worth, and it says so, or the number would look wrong.
+  const needed = left.reduce((sum, item) => sum + uses(findItem(village, item)), 0)
   const spare = save.spools[plastic] - save.plates.filter(plate => plate.plastic === plastic).reduce((sum, { things }) => sum + things.length, 0)
   if (spare >= needed)
     return { isEnough: true, words: `You’ve enough ${plastic} for it.` }
-  return { isEnough: false, words: spare > 0 ? `You’ve ${plastic} for ${spare} of the ${needed}.` : `You’ve no ${plastic} for it yet.` }
+  return { isEnough: false, words: spare > 0 ? `You’ve ${plastic} for ${spare} of the ${needed}${needed > left.length ? ' prints it takes' : ''}.` : `You’ve no ${plastic} for it yet.` }
 }
 
 /** What they come to, however many there are. */

@@ -59,7 +59,7 @@ function BoxRow({ ref, box, save }: { ref?: Ref<HTMLLIElement>, box: Box, save: 
   const { from, note } = noteFor(box)
   const items = box.pieces.map(({ item }) => item)
   const isToStart = boxStage(save, box) === 'to-lay'
-  const has = hasEnough(save, box)
+  const has = hasEnough(village, save, box)
   return (
     <li ref={ref} tabIndex={ref ? -1 : undefined} className="lf-row outline-none">
       <span className="lf-thing"><img src={iconUrl(items[0]!)} alt="" width={56} height={56} /></span>

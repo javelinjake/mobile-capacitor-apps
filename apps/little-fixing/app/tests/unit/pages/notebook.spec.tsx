@@ -317,6 +317,17 @@ describe('the boxes in the notebook', () => {
     expect(words[1]).toContain('You’ve ASA for 3 of the 4.')
   })
 
+  it('count something big as all the prints it takes', () => {
+    // 1. Set up: a marrow cradle for somebody’s friend, with a handle in the same box, and two prints of ASA
+    openBoxes({ boxes: [boxOf('box-1', ['marrow-cradle', 'gate-handle'], { plastic: 'ASA' })], nextBox: 2, spools: { PLA: 0, PETG: 0, TPU: 0, ASA: 2, Nylon: 0 } })
+
+    // 2. Do one thing: read it
+    const words = rowOf('A box of 2, in ASA')
+
+    // 3. Check: two things, and four prints between them
+    words.getByText('You’ve ASA for 2 of the 4 prints it takes.')
+  })
+
   it('has every plate that is waiting under them, and can take one apart', () => {
     // 1. Set up: one plate laid out, for a printer that is busy
     const things: OnPlate[] = [on('radio-knob', 0), on('hook-a-duck-rings', 2)].map(({ x, y, block, print }) => ({ item: print.part, for: 'box-3', x, y, block }))
