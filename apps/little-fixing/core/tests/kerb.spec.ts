@@ -12,6 +12,7 @@ import { DAYS_IN_A_YEAR } from '../src/rules/calendar'
 import { sleep } from '../src/rules/day'
 import { doorOnDay, inTheSkip, onTheBench, onTheKerb, pullOff, putDown, putRight, takeHome, underYourArm, workOut } from '../src/rules/kerb'
 import { whatShows } from '../src/rules/neat'
+import { decodeSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { idle } from '../src/story/people'
 import { fitted, kerbOver, saveWith } from './save-with'
@@ -82,6 +83,20 @@ describe('kerb day', () => {
     expect(both).toEqual(['wind-up-mouse', 'alarm-clock'])
     expect(inTheSkip(takeHome(later!, 'skip'))).toBeNull()
     expect(inTheSkip({ ...takeHome(later!, 'skip'), day: 36 })?.id).toBe('alarm-clock')
+  })
+
+  it('starts with the toaster in a village that was finished before there was a kerb day', () => {
+    // 1. Set up: all sixty mended and in bed by a Wednesday in November, stored by a game that had never heard of any of this
+    const { apart: _, ...before } = out(52, { fitted: fitted(...village.parts.map(({ id }) => id)), hasTicket: true, open: village.areas.map(({ id }) => id) })
+
+    // 2. Do one thing: open it again
+    const read = decodeSave(village, JSON.parse(JSON.stringify(before)))
+
+    // 3. Check: the first two are out, one in the skip and one by a door, nothing is waiting on the bench, and both can be taken home
+    const save = (read as { value: Save }).value
+    expect(read.ok).toBe(true)
+    expect([inTheSkip(save)?.id, onTheKerb(save)?.id, onTheBench(save)]).toEqual(['toaster', 'desk-lamp', []])
+    expect(takeHome(takeHome(save, 'skip'), 'kerb').apart.taken).toEqual(['toaster', 'desk-lamp'])
   })
 
   it('stops at twelve', () => {
