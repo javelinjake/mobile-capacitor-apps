@@ -24,31 +24,43 @@ export function addFinish(village: Village, save: Save, id: FinishId, prints = v
   return { ...save, finishes: { ...save.finishes, [id]: save.finishes[id] + prints } }
 }
 
+/** Some of the Beach on the rack came out lumpy, and that is what gets used first. */
+export const isLumpyNow = ({ beach }: Pick<Save, 'beach'>, finish?: FinishId): boolean => finish === 'beach' && (beach.lumpy ?? 0) > 0
+
 /** What a print takes off its spool. Something in a finish leaves the plain PLA alone. */
-export function takenOff(village: Village, save: Save, { part, plastic, finish }: Print): Pick<Save, 'spools' | 'finishes'> {
+export function takenOff(village: Village, save: Save, { part, plastic, finish }: Print): Pick<Save, 'spools' | 'finishes' | 'beach'> {
   const amount = uses(findItem(village, part))
-  return finish
-    ? { spools: save.spools, finishes: { ...save.finishes, [finish]: save.finishes[finish] - amount } }
-    : { spools: { ...save.spools, [plastic]: save.spools[plastic] - amount }, finishes: save.finishes }
+  if (!finish)
+    return { spools: { ...save.spools, [plastic]: save.spools[plastic] - amount }, finishes: save.finishes, beach: save.beach }
+  return { spools: save.spools, finishes: { ...save.finishes, [finish]: save.finishes[finish] - amount }, beach: finish === 'beach' ? lessLumpy(save.beach, amount) : save.beach }
+}
+
+/** Once the last of the lumps has gone there is nothing to keep about them. */
+function lessLumpy({ lumpy = 0, ...beach }: Save['beach'], amount: number): Save['beach'] {
+  return lumpy > amount ? { ...beach, lumpy: lumpy - amount } : beach
 }
 
 /** A thing for sale and the finish it is in, as the box for the stall keeps them: `dragon-eggs`, or `dragon-eggs in silk`. */
 export interface Copy {
   item: string
   finish?: FinishId
+  isLumpy?: true
 }
 const IN = ' in '
+/** `dragon-eggs in beach, lumpy`. */
+const LUMPY = ', lumpy'
 
-export function copyKey({ item, finish }: Copy): string {
-  return finish ? `${item}${IN}${finish}` : item
+export function copyKey({ item, finish, isLumpy }: Copy): string {
+  return finish ? `${item}${IN}${finish}${isLumpy ? LUMPY : ''}` : item
 }
 
 /** The same for something on a printer or a shelf. Its picture goes by this name as well. */
-export const printKey = ({ part, finish }: Pick<Print, 'part' | 'finish'>): string => copyKey({ item: part, finish })
+export const printKey = ({ part, finish, isLumpy }: Pick<Print, 'part' | 'finish' | 'isLumpy'>): string => copyKey({ item: part, finish, isLumpy })
 
 export function readCopy(key: string): Copy {
-  const [item, finish] = key.split(IN) as [string, FinishId | undefined]
-  return finish ? { item, finish } : { item }
+  const isLumpy = key.endsWith(LUMPY)
+  const [item, finish] = (isLumpy ? key.slice(0, -LUMPY.length) : key).split(IN) as [string, FinishId | undefined]
+  return finish ? { item, finish, ...(isLumpy ? { isLumpy } : {}) } : { item }
 }
 
 /** What goes on its ticket: a third more in a finish, in whole pounds. */
@@ -57,10 +69,10 @@ export function copySells(village: Village, { item, finish }: Copy): number {
   return finish ? Math.round(sells * (100 + village.rules.finishes.dearerBy) / 100) : sells
 }
 
-/** "Dragon eggs, silk". */
-export function copyName(village: Village, { item, finish }: Copy): string {
+/** "Dragon eggs, silk", and "Dragon eggs, lumpy beach". */
+export function copyName(village: Village, { item, finish, isLumpy }: Copy): string {
   const { name } = findItem(village, item)
-  return finish ? `${name}, ${finishCalled(village, finish).name.toLowerCase()}` : name
+  return finish ? `${name}, ${isLumpy ? 'lumpy ' : ''}${finishCalled(village, finish).name.toLowerCase()}` : name
 }
 
 /** How many of a thing are in the box for the stall, whatever they are in. */

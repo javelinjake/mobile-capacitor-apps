@@ -41,7 +41,12 @@ const ROW = { wide: 32, tall: 10 }
 /** Round the row, for the light to spill into. */
 const SPILL = 6
 
-function smallSpool(brush: Brush, finish: FinishId, x: number, y: number) {
+/** The Beach on the shelf, when the last lot came out lumpy. */
+export const LUMPY_BEACH = 'lumpy beach'
+type OnTheShelf = FinishId | typeof LUMPY_BEACH
+
+function smallSpool(brush: Brush, spool: OnTheShelf, x: number, y: number) {
+  const finish = spool === LUMPY_BEACH ? 'beach' : spool
   const [bright, light, main, dark] = FINISH_TONES[finish]
   outlined(brush, dark, x, y, APART, ROW.tall)
   box(brush, main, x + 1, y + 1, 6, 8)
@@ -53,10 +58,13 @@ function smallSpool(brush: Brush, finish: FinishId, x: number, y: number) {
     [2, 5, 7].forEach(row => box(brush, main, x + 2, y + row, 4, 1))
   if (finish === 'beach')
     [[2, 2], [5, 4], [3, 7]].forEach(([across, down]) => box(brush, main, x + across!, y + down!, 1, 1))
+  // It will not lie flat, and it sticks out at the sides.
+  if (spool === LUMPY_BEACH)
+    [[1, 1, 3], [4, 2, 4], [0, 6, 3], [5, 7, 3]].forEach(([across, down, size]) => box(brush, '#6B4B38', x + across!, y + down!, size! - 1, size! - 1))
   box(brush, PLUM, x + 3, y + 4, 2, 3)
 }
 
-const readRow = (row: string) => row.split('/') as FinishId[]
+const readRow = (row: string) => row.split('/') as OnTheShelf[]
 
 /** The spools in a finish, in a row along the top of the shelf by your printers. `row` is their ids with a stroke between. 32 by 10. */
 export const paintFinishes = (row: string) => picture(ROW.wide, ROW.tall, brush => readRow(row).forEach((finish, index) => smallSpool(brush, finish, index * APART, 0)))

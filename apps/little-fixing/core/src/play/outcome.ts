@@ -12,7 +12,7 @@ export type Page
     | { kind: 'bench', part: string, skill: SkillId, at?: { printer: string, bench?: BenchId, plastic?: PlasticId } }
     | { kind: 'counter', seller: Seller }
     | { kind: 'place', place: PlaceId }
-    | { kind: 'notebook', tab?: 'orders' }
+    | { kind: 'notebook', tab?: 'people' | 'days' | 'orders' | 'map' }
     /** A slip for Pat's van. */
     | { kind: 'ordering' }
     /** What was in the parcel you have just opened. */
@@ -20,6 +20,8 @@ export type Page
     | { kind: 'pegboard' }
     | { kind: 'bedtime' }
     | { kind: 'stall' }
+    /** Dov’s belt, with the next ten bits from your bag on it. */
+    | { kind: 'sorting' }
     | { kind: 'ticket' }
     | { kind: 'tram' }
     | { kind: 'railcar' }

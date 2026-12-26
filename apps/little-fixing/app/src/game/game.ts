@@ -9,6 +9,7 @@ import { getPrefs, onPrefs } from '@/lib/prefs'
 import { sound } from '@/lib/sounds'
 import { isCalmNow } from '@/lib/use-calm'
 import { changedSettings, countGame } from './counting'
+import { feel } from './feeling'
 import { hear } from './hearing'
 import { createSession } from './session'
 import { createGameStore, newGame } from './store'
@@ -50,7 +51,7 @@ function set(session: Session, found: Found) {
   current?.session.letGo()
   for (const stop of stopListening)
     stop()
-  stopListening = [hear(session, sound, isCalmNow), countGame(session, count)]
+  stopListening = [hear(session, sound, isCalmNow), feel(session, haptics), countGame(session, count)]
   current = { session, found }
   for (const listener of listeners)
     listener()

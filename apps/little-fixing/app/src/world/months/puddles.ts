@@ -8,8 +8,9 @@ import { scatter } from '../art/paint'
 import { takeTurns } from '../places/types'
 import { ice } from './things'
 
-/** Where the rain lies once it has landed, and what is left of it to freeze in February. The high street has always had its own. */
+/** Where the rain lies once it has landed, and what is left of it to freeze in February. The high street has always had its own, and it goes straight through sand. */
 
+const DRY: Room['id'][] = ['street', 'tideline', 'sandbank']
 const MOST = 7
 /** The rest have dried up. */
 const FROZEN = 4
@@ -48,7 +49,7 @@ function frozen({ x, y }: Tile, which: number): MonthThing {
 }
 
 export function puddlesIn(id: Room['id'], { month, weather, where }: Pick<Dress, 'month' | 'weather' | 'where'>): MonthThing[] {
-  if (where === 'indoors' || id === 'street')
+  if (where === 'indoors' || DRY.includes(id))
     return []
   if (weather === 'rain')
     return dipsIn(rooms[id]).map(wet)

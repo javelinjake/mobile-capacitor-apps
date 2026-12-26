@@ -1,5 +1,6 @@
 import type { FinishId } from '@ld/little-fixing-core'
 import { PLUM } from '../paint'
+import { BEACH_INK } from './from-the-beach'
 import { INK } from './ink'
 
 /** A thing printed in a finish is every shade of that one spool: the brightest places first, then down to the darkest. */
@@ -21,8 +22,9 @@ const LEAST = [0.78, 0.6, 0.4] as const
 export function inkIn(finish?: FinishId): Record<string, string> {
   if (!finish)
     return INK
-  return Object.fromEntries(Object.entries(INK).map(([letter, colour]) => {
+  const inks = Object.fromEntries(Object.entries(INK).map(([letter, colour]) => {
     const tone = LEAST.findIndex(least => lightness(colour) >= least)
     return [letter, colour === PLUM ? PLUM : FINISH_TONES[finish].at(tone)!]
   }))
+  return finish === 'beach' ? { ...inks, ...BEACH_INK } : inks
 }

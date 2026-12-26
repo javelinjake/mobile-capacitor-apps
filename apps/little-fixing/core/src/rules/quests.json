@@ -82,7 +82,7 @@
       "answers": ["send", "keep"],
       "takenAwayBy": ["send"],
       "things": [
-        { "id": "message-bottle", "room": "street", "at": [11, 22, 1, 1], "until": 1 },
+        { "id": "message-bottle", "room": "street", "at": [10, 22, 1, 1], "until": 1 },
         { "id": "mags-bottle", "room": "harbour", "at": [8, 17, 1, 1], "tap": [8, 16, 1, 1], "part": "bottle-stopper", "from": 3 }
       ],
       "stands": { "bottle-stopper": { "x": 9, "y": 17, "facing": "left" } },
