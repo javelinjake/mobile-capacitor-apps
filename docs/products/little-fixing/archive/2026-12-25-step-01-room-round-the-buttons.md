@@ -47,7 +47,7 @@ What that leaves for tapping the village, from the same measurements:
 
 "Just tap" has no quiet corner because there is no other way to walk. The picture stops at the edge of a place, so whatever is in that corner of the map is under A and B for good. With the corner quiet, a small phone could never tap its way from the allotments to the high street, and the smallest could not get out of the garden. And with large buttons on an iPhone the way out of the allotments is all within 14 points of A, so a person, a door or a thing there comes before a near miss.
 
-The corners grow and shrink with "Button size", and swap sides with "Swap". The 32, 24, 14 and 8 are points on the screen, whatever the size: a thumb does not shrink. In half of a split screen, where the two sets nearly touch, the corners meet half way.
+The corners grow and shrink with "Button size", and swap sides with "Swap". The 32, 24, 14 and 8 are points on the screen, whatever the size: a thumb does not shrink. In half of a split screen, where the two sets nearly touch, the corners meet half way. There a larger size stops where the two sets would meet, or B and its corner would lie over the arrow beside them.
 
 A near miss gives the same tick as a hit, and the button goes down the same for both.
 
@@ -69,7 +69,7 @@ A near miss gives the same tick as a hit, and the button goes down the same for 
 - A tap 1, 10 and 31 points outside each arrow, and in each of the pad's four corners, never moves you by tapping.
 - A thumb 20 points to the right of the right arrow walks right.
 - A thumb 10 points off A presses A, and one between A and B presses the nearer.
-- With A and B swapped, and at all three sizes, the corners are where the buttons are.
+- With A and B swapped, and at all three sizes, the corners are where the buttons are. However narrow the screen, neither lies over the other set of buttons.
 - "Just tap" still walks when you tap the bottom left, or the corner that A and B are in.
 - With "Just tap", whichever way you come into a room, every door and every thing in it can be tapped from close by, somewhere you can tap your way to, on the four sizes above, with every size of button on either side. On a phone of 568 by 320, and in half of a split screen, every door and every job. A new room is tested by itself.
 - With "Just tap", a near miss of A with the printer behind it goes to the printer, and with the floor behind it is A. While somebody talks or a page is open it is always A or B.
