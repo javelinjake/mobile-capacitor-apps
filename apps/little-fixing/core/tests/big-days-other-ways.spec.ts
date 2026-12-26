@@ -1,13 +1,15 @@
 import type { Save } from '../src'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { bigDayLeft, bigDaySoFar, bigDayWords, haveBeenTo, placeAtTheBigDay, saysOfBigDays, setUps, sleep, talkTo, toMakeForADay, village, wake, wantsYou, whereIs } from '../src'
+import { bigDayLeft, bigDaySoFar, bigDayWords, haveBeenTo, placeAtTheBigDay, saysOfBigDays, scenes, setUps, sleep, talkTo, toMakeForADay, village, wake, wantsYou, whereIs } from '../src'
 import { bigDayDone, bigDayLater, pressBigDayThing, toTheBigDay } from '../src/play/big-days'
 import { bigDays, firstDayOf } from '../src/rules/big-days'
 import { everywhere, fitted, plenty, printers, questsOver, saveWith } from './save-with'
 
 /** What the frame does for the kinds of day that are not one page and an end: some have three stalls, and one has nothing to play at all. */
 
-const on = (day: number, minute: number, changes: Partial<Save> = {}) => saveWith({ day, minute, open: everywhere, hasTicket: true, fitted: fitted(...village.parts.map(({ id }) => id)), quests: questsOver, spools: plenty, printers: printers(1), ...changes })
+/** Every scene has been, or its people would be waiting for you where it happens, and not at supper. */
+const seen = scenes.map(({ id }) => id)
+const on = (day: number, minute: number, changes: Partial<Save> = {}) => saveWith({ day, minute, open: everywhere, hasTicket: true, fitted: fitted(...village.parts.map(({ id }) => id)), seen, quests: questsOver, spools: plenty, printers: printers(1), ...changes })
 const wordsOf = (says: readonly { words: string }[]) => says.map(({ words }) => words)
 
 /** A day on the calendar, with the Long Table's people and words. In here only. */
@@ -102,22 +104,22 @@ describe('when it is on', () => {
   })
 
   it('leaves whoever runs it where they are, even with something of theirs broken, and nobody comes from a place there is no way to', () => {
-    // 1. Set up: Mending Morning, with Sunita’s tap broken up at the works, which she likes to stand beside. And the Long Table, with no way up to the gardens yet
+    // 1. Set up: Mending Morning, with Sunita’s tap broken up at the works, which she likes to stand beside. And the Long Table, with everywhere open, and with only the high street and the harbour
     const { 'canteen-urn-tap': _, ...allButTheTap } = on(first, opens).fitted
     const morning = bigDays.find(({ id }) => id === 'mending-morning')!
     const tapIsBroken = { asked: ['canteen-urn-tap'], fitted: allButTheTap, place: 'works-3' as const }
     const [hers, usual] = [firstDayOf(morning), firstDayOf(morning) + 1].map(day => on(day, morning.opens + 1, tapIsBroken))
-    const noGardens = on(first, opens + 1, { open: ['home', 'street', 'harbour'] })
+    const [allOpen, halfShut] = [everywhere, ['home', 'street', 'harbour'] as const].map(open => on(first, opens + 1, { open: [...open] }))
 
     // 2. Do one thing: look for each of them
     const [sunita, nextDay] = [hers!, usual!].map(save => whereIs(village, save, 'Sunita')!)
-    const [joyce, dov] = [whereIs(village, noGardens, 'Joyce'), whereIs(village, noGardens, 'Dov')!]
+    const [came, stayed] = [allOpen!, halfShut!].map(save => table.comes.filter(({ who, room }) => whereIs(village, save, who)?.room === room).map(({ who }) => who))
 
-    // 3. Check: Sunita has tea to pour, and is back by her tap the next day. Joyce is still up the hill, and Dov only had to cross the road
+    // 3. Check: Sunita has tea to pour, and is back by her tap the next day. Everybody can come to supper, but not from past anywhere that is still shut: the gardens, the pier, which is where Kit is by then, or the works, where Bex is
     expect([sunita!.at.x, sunita!.at.y]).toEqual(setUps['mending-morning']!.comes.find(({ who }) => who === 'Sunita')!.at)
     expect(nextDay!.room).toBe('works')
-    expect(joyce?.room).not.toBe('harbour')
-    expect([dov.at.x, dov.at.y]).toEqual(table.comes.find(({ who }) => who === 'Dov')!.at)
+    expect(came).toEqual(table.comes.map(({ who }) => who))
+    expect(came!.filter(who => !stayed!.includes(who))).toEqual(['Kit', 'Joyce', 'Fitz', 'Bex'])
   })
 
   it('has a bubble over whoever runs it until you have done your part, and says so as you wake up', () => {

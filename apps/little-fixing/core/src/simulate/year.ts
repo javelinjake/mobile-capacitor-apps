@@ -6,7 +6,7 @@ import { villageWords } from '../check/words'
 import { bagsAt } from '../games/mending-morning'
 import { rooms } from '../places/rooms'
 import { DAYS_IN_A_MONTH, MONTHS } from '../rules/calendar'
-import { bigDayWords, idle, mendingThings, partWords, teaches } from '../story'
+import { bigDayWords, idle, mendingRemarks, mendingThings, partWords, teaches } from '../story'
 import { LETTERS_A_SECOND } from './errands'
 
 /** The year as the map page draws it, `2026-12-25-the-full-game.md`: which month each place opens in, and how long the free one is. */
@@ -77,7 +77,7 @@ export function readingInMay(village: Village): number {
   return [...looks, ...repairs, ...people, ...lessons, ...atMendingMorning()].reduce((sum, words) => sum + words.length, 0) / LETTERS_A_SECOND
 }
 
-/** Somebody who has never been hears out all eight about what they brought, and has a word with each of them before, during and after. */
+/** Somebody who has never been hears out all eight about what they brought, and whoever is watching, and has a word with each of them before, during and after. */
 function atMendingMorning(): string[] {
   const { news, asks, lent, before, during, after } = bigDayWords['mending-morning']!
   const [teller] = Object.values(news)
@@ -86,5 +86,5 @@ function atMendingMorning(): string[] {
     return [brings, sign, clue, right]
   })
   const beside = [before, during, after].flatMap(says => Object.values(says).map(said => [said].flat()[0]!))
-  return [...teller!, ...[...asks, ...lent].map(({ words }) => words), ...overTheTable, ...beside]
+  return [...teller!, ...[...asks, ...lent, ...mendingRemarks[0].right].map(({ words }) => words), ...overTheTable, ...beside]
 }
