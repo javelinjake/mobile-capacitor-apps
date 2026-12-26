@@ -1,15 +1,16 @@
+import type { RoomId } from '../places/types'
 import type { BigDay } from '../rules/big-days'
 import type { Month } from '../rules/calendar'
+import type { Pitch } from '../rules/stall'
 import type { AreaId, Save, Village, Who } from '../rules/types'
 import { rooms } from '../places/rooms'
 import { bigDayOn, bigDays } from '../rules/big-days'
-import { DAY_STARTS, DAYS_IN_A_MONTH, firstOfTheMonth, isFriday, isSaturday, monthOf, MONTHS, yearOf } from '../rules/calendar'
+import { DAY_STARTS, DAYS_IN_A_MONTH, firstOfTheMonth, isFriday, monthOf, MONTHS, yearOf } from '../rules/calendar'
 import { onTheStep, onTheWay } from '../rules/deliveries'
 import { everyPart, isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
-import { hasStall } from '../rules/printing'
 import { questOf, underWay } from '../rules/quests'
-import { STALL_CLOSES } from '../rules/stall'
+import { pitchToday } from '../rules/stall'
 import { isUnsigned } from '../story/parts'
 import { whoElse } from './glance'
 import { repairsIn } from './guide'
@@ -36,7 +37,8 @@ export type OnADay
   /** `keeps` when somebody has a side quest to ask about that you have told them can wait. */
     | { kind: 'quiet', until: number, keeps?: true }
     | { kind: 'big-day', big: BigDay, noWay: NoWay | null, isOver: boolean, youWent: boolean }
-    | { kind: 'stall', isOver: boolean, inTheBox: number }
+  /** Your own, on the pier or in a village, and when it is open. */
+    | { kind: 'stall', pitch: Pitch, isOver: boolean, inTheBox: number }
     | { kind: 'market' }
   /** Filament you ordered. `isHere` once it is on your step. */
     | { kind: 'parcel', count: number, isHere: boolean, minute: number }
@@ -91,10 +93,11 @@ function market(save: Save, day: number): OnADay[] {
 
 function stall(save: Save, day: number): OnADay[] {
   const hasBeen = save.lastStall === day
-  if (!hasBeen && (day < save.day || !isSaturday(day) || !hasStall(save)))
+  const pitch = pitchToday({ ...save, day })
+  if (!pitch || (day < save.day && !hasBeen))
     return []
-  const isOver = hasBeen || (day === save.day && save.minute >= STALL_CLOSES)
-  return [{ kind: 'stall', isOver, inTheBox: Object.values(save.stock).reduce((sum, count) => sum + count, 0) }]
+  const isOver = hasBeen || (day === save.day && save.minute >= pitch.closes)
+  return [{ kind: 'stall', pitch, isOver, inTheBox: Object.values(save.stock).reduce((sum, count) => sum + count, 0) }]
 }
 
 function mended(village: Village, save: Save, day: number): OnADay[] {
@@ -110,8 +113,8 @@ function mended(village: Village, save: Save, day: number): OnADay[] {
 }
 
 /** What is waiting for you now, or how long nothing is. */
-function today(village: Village, save: Save): OnADay[] {
-  const who = whoElse(village, save)
+function today(village: Village, save: Save, here: RoomId | null): OnADay[] {
+  const who = whoElse(village, save, here)
   const until = sleepsInUntil(village, save)
   const repairs = repairsIn(village, save)
   const going = underWay(village, save).map(({ id }) => id)
@@ -123,15 +126,15 @@ function today(village: Village, save: Save): OnADay[] {
   ]
 }
 
-/** Everything a day holds, the thing you would most want to know first. */
-export function whatsOn(village: Village, save: Save, day: number): OnADay[] {
+/** Everything a day holds, the thing you would most want to know first. `here` is the room you are in, for who is after a word: nothing means home. */
+export function whatsOn(village: Village, save: Save, day: number, here: RoomId | null = null): OnADay[] {
   return [
     ...bigDay(save, day),
     ...places(village, save, day),
     ...parcels(save, day),
     ...market(save, day),
     ...stall(save, day),
-    ...(day === save.day ? today(village, save) : []),
+    ...(day === save.day ? today(village, save, here) : []),
     ...mended(village, save, day),
   ]
 }

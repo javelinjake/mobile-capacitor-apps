@@ -4,6 +4,7 @@ import { dayAndMonth } from '@ld/little-fixing-core'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { Days } from '@/features/notebook/Days'
+import { DownTheLine } from '@/features/notebook/DownTheLine'
 import { Orders } from '@/features/notebook/Orders'
 import { People } from '@/features/notebook/People'
 import { Tabs } from '@/features/notebook/Tabs'
@@ -42,9 +43,16 @@ export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: P
       <div ref={page}>
         <Tabs value={tab} onChange={setTab} />
         {tab === 'people' ? <People shown={shown} onShow={play.follow} /> : null}
-        {tab === 'days' ? <Days save={shown.save} /> : null}
+        {tab === 'days' ? <Days save={shown.save} here={shown.room} /> : null}
         {tab === 'orders' ? <Orders save={shown.save} onSlip={fillInASlip} /> : null}
-        {tab === 'map' ? <VillageMap shown={shown} onRide={play.catchTram} /> : null}
+        {tab === 'map'
+          ? (
+              <>
+                <VillageMap shown={shown} onRide={play.catchTram} />
+                <DownTheLine shown={shown} onRide={play.catchRailcar} />
+              </>
+            )
+          : null}
       </div>
     </Panel>
   )

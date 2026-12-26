@@ -4,6 +4,7 @@ import { createDice } from './dice'
 import { printKey } from './finishes'
 import { everyPart, find, forSale, isDone } from './items'
 import { bank } from './takings'
+import { isItsTurn, isVillage, isVillageOpen, thanks, villageCalled, villageOf } from './villages'
 
 /**
  * Who asks for what, and what happens when it goes in. Every action is a save going in and a new save coming out:
@@ -14,8 +15,10 @@ import { bank } from './takings'
 /** Your own place and the high street, for as long as you like. The ticket is for everywhere past them. */
 const FREE_AREAS: AreaId[] = ['home', 'street']
 
-/** You can walk there: the way in is mended, and past the high street you hold the ticket. */
+/** You can walk there: the way in is mended, and past the high street you hold the ticket. Down the line, the railcar goes there. */
 export function canGo(save: Save, area: AreaId): boolean {
+  if (isVillage(area))
+    return save.hasTicket && isVillageOpen(save, area)
   return save.open.includes(area) && (save.hasTicket || FREE_AREAS.includes(area))
 }
 
@@ -39,6 +42,7 @@ export function isToMend(village: Village, save: Save, part: Part): boolean {
     && !save.asked.includes(part.id)
     && !isTooEarly(save, part)
     && bigEnough(village, save, part.place)
+    && isItsTurn(save, part.id)
     && (part.plastic !== 'Nylon' || isDone(village, save, 'reel-handle'))
 }
 
@@ -52,9 +56,15 @@ export function asksToday(village: Village, save: Save): Part[] {
     && isFreeToAsk(village, save, part))
 }
 
-/** One request open at a time, and a few mornings between them. What you found yourself is not a request, so it never holds one up, and nor does a side quest. */
-export function isFreeToAsk(village: Village, save: Save, { who }: Part): boolean {
-  return !save.asked.map(id => find(village, id)).some(part => part.who === who && !part.comesFrom && !save.found.includes(part.id))
+/**
+ * One request open at a time, and a few mornings between them. What you found yourself is not a request, so it never holds
+ * one up, and nor does a side quest. Down the line there is no waiting at all: you have come an hour, and they tell you all
+ * of it.
+ */
+export function isFreeToAsk(village: Village, save: Save, { id, who }: Part): boolean {
+  if (villageOf(id))
+    return true
+  return !save.asked.map(other => find(village, other)).some(part => part.who === who && !part.comesFrom && !save.found.includes(part.id))
     && save.day >= asksAgainOn(village, save, who)
 }
 
@@ -177,6 +187,7 @@ function howItWent(before: Fitted | undefined, isAgain: boolean, isNeat: boolean
  * Fits a part you are holding where somebody asked for it. The wrong plastic fits, pays and opens the way just the same,
  * then droops, and cracks some days later. `roll` is the dice for how soon, from 0 up to 1. Mending it a second time pays
  * nothing. A neat one that asked anything of you at the bench pays a quarter more, and you are that much better at it.
+ * The eleventh in a village down the line brings what the village gives you.
  */
 export function fit(village: Village, save: Save, partId: string, roll: number): Save {
   const index = save.carrying.findIndex(isForJob(partId))
@@ -210,7 +221,7 @@ export function fit(village: Village, save: Save, partId: string, roll: number):
   if (!finished)
     return after
   const money = first ? part.pays : wantsAnother(village, save, partId) ? part.sells : 0
-  return bank(putSparesAway(village, after, partId), { what: 'mended', count: 1, money: isNeat && skills.length > 0 ? neatPay(money) : money })
+  return bank(thanks(putSparesAway(village, after, partId), partId), { what: 'mended', count: 1, money: isNeat && skills.length > 0 ? neatPay(money) : money })
 }
 
 /** Printed one too many: once the job is done, the copies still on the shelf go in the box for the stall. */
@@ -232,5 +243,5 @@ export function intoTheBox(village: Village, save: Save, prints: readonly Print[
 
 /** The place's name, for a screen or a sentence. */
 export function areaName(village: Village, id: AreaId): string {
-  return village.areas.find(area => area.id === id)!.name
+  return isVillage(id) ? villageCalled(id).name : village.areas.find(area => area.id === id)!.name
 }

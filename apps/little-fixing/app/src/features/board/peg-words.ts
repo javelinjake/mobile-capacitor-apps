@@ -1,5 +1,6 @@
 import type { Part, Save } from '@ld/little-fixing-core'
-import { areaName, dayInWords, hasCracked, isDoingAgain, isDone, isNeatJob, isUnsigned, lookOf, partWords, stillToPrint, told, village, wantsAnother } from '@ld/little-fixing-core'
+import { areaName, countFitted, dayInWords, everyPart, hasCracked, isDoingAgain, isDone, isNeatJob, isUnsigned, lookOf, partWords, stillToPrint, told, village, wantsAnother } from '@ld/little-fixing-core'
+import { countedIn, rowOf } from './peg-rows'
 
 /** What the pegboard says about one hook. A part nobody has asked for is never named: it is just a hook. */
 
@@ -11,22 +12,34 @@ export function pegState(save: Save, id: string): PegState {
   return save.asked.includes(id) ? 'asked' : 'empty'
 }
 
-/** For the hook’s button: what is on it, or as much as you know about what is not. */
-export function pegName(save: Save, { id, name, number }: Part): string {
-  const state = pegState(save, id)
-  if (state === 'made')
-    return isNeatJob(village, save, id) ? `${name}, on a brass hook` : name
-  return `${state === 'asked' ? name : `Hook ${number}`}, not made yet`
+/** Every row under the sixty starts again at one. */
+function hookName(part: Part): string {
+  const row = rowOf(part)
+  return row ? `${row.name}, hook ${row.parts.findIndex(({ id }) => id === part.id) + 1}` : `Hook ${part.number}`
 }
 
-export const pegTitle = (save: Save, { id, name, number }: Part): string => pegState(save, id) === 'empty' ? `Hook ${number}` : name
+/** For the hook’s button: what is on it, or as much as you know about what is not. */
+export function pegName(save: Save, part: Part): string {
+  const state = pegState(save, part.id)
+  if (state === 'made')
+    return isNeatJob(village, save, part.id) ? `${part.name}, on a brass hook` : part.name
+  return `${state === 'asked' ? part.name : hookName(part)}, not made yet`
+}
+
+export const pegTitle = (save: Save, part: Part): string => pegState(save, part.id) === 'empty' ? hookName(part) : part.name
+
+/** How full it is: the sixty, or the row that what you are looking at hangs in. */
+export function howFull(save: Save, part: Part | null): string {
+  const row = part && rowOf(part)
+  return row ? countedIn(save, row) : `${countFitted(village, save)} of ${village.parts.length}`
+}
 
 /** Who it was for, on which day, and what it changed. */
 export function pegStory(save: Save, part: Part): string {
   const state = pegState(save, part.id)
   const isSecret = isUnsigned(save, part.id)
   if (state === 'empty')
-    return 'An empty hook. Somebody needs this one, and hasn’t said so yet.'
+    return part.comesFrom === 'quest' ? 'An empty hook. Nobody needs this one, but somebody would like it.' : 'An empty hook. Somebody needs this one, and hasn’t said so yet.'
   if (state === 'asked')
     return `${isSecret ? 'Somebody' : part.who} wants this. ${howFar(save, part)}`
   return `For ${isSecret ? 'somebody' : part.who}, on ${dayInWords(save.fitted[part.id]!.day, save.day)}. ${since(save, part)}`
@@ -76,7 +89,7 @@ export function againWords(save: Save, id: string): string {
 
 /** The hook to look at first: the last thing you made, or nothing at all on the first morning. */
 export function newestPeg(save: Save): Part | null {
-  const made = village.parts.filter(({ id }) => isDone(village, save, id))
+  const made = everyPart(village).filter(({ id }) => isDone(village, save, id))
   return made.reduce<Part | null>((newest, part) => !newest || save.fitted[part.id]!.day >= save.fitted[newest.id]!.day ? part : newest, null)
 }
 

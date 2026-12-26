@@ -3,6 +3,7 @@ import type { Shown } from './shown'
 import type { sound, SoundName } from '@/lib/sound'
 import { find, isNeatJob, lookOf, monthOf, onTheStep, ownPrinters, rooms, underfoot, village, weatherOn, whatShows } from '@ld/little-fixing-core'
 import { isYoursDone, pickedUp } from './noticing'
+import { villageNoises } from './villages'
 
 /** What of the sound the village needs, so a test can stand in for it. */
 export type Speakers = Pick<typeof sound, 'setPlace' | 'setHum' | 'play' | 'speak' | 'playEnding'>
@@ -67,6 +68,8 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
       // Along the lane from one place to the next there is no door.
       if (room === 'tram' || before.room === 'tram')
         speakers.play('tram-bell')
+      else if (room === 'railcar' || before.room === 'railcar')
+        speakers.play('horn')
       else if (!rooms[room].outside || !rooms[before.room].outside)
         speakers.play('door')
     }
@@ -94,6 +97,8 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
       speakers.play('van')
     if (page && page !== before.page)
       turnTo(page)
+    for (const noise of villageNoises(before, now))
+      speakers.play(noise)
   }
 
   /** The broken organ wheezes when you lean in to measure it. */

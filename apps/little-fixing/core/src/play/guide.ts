@@ -22,6 +22,7 @@ import { partWords } from '../story/parts'
 import { questWords } from '../story/quests'
 import { isOrAre, untilWhen } from '../story/told'
 import { lit, seen, today } from '../story/when'
+import { canGetTo, dayOut, goHome, isDownTheLine, isOnThisSide, untilItGoes } from './down-the-line'
 import { jobState } from './job-state'
 import { PARCEL_WAITING } from './ordering'
 import { isLastTramWaiting, noteWaiting, sceneAhead, starOf } from './scenes'
@@ -134,7 +135,8 @@ const BED: Next = { words: 'Bed, whenever you like', to: { room: 'bedroom', thin
 /**
  * The next thing to do. The job you asked to be shown comes first, then whatever is nearest to finished, then parcels,
  * then the next part of the story, then somebody who has something to ask, then a side quest you have said yes to, then
- * what sells, then somebody with a new one. Only a suggestion: nothing waits for it. `here` is the room you are in, which only matters at night.
+ * what sells, then somebody with a new one. Only a suggestion: nothing waits for it. `here` is the room you are in, which
+ * matters at night, and down the line: whatever can be done without an hour on the railcar comes before anything that cannot.
  */
 export function guide(village: Village, save: Save, following: string | null = null, here: RoomId | null = null): Next {
   if (lit(village, save) && !seen('the-light')(village, save))
@@ -147,28 +149,35 @@ export function guide(village: Village, save: Save, following: string | null = n
   if (today('lens-gear')(village, save))
     return BED
   const jobs = repairsIn(village, save).filter(id => !isStuck(village, save, id)).sort((a, b) => ORDER.indexOf(jobState(save, a)) - ORDER.indexOf(jobState(save, b)))
-  if (jobs[0])
-    return nextFor(village, save, jobs[0])
+  const nearJob = jobs.map(id => nextFor(village, save, id)).find(({ to }) => isOnThisSide(village, save, here, to))
+  if (nearJob)
+    return nearJob
+  // Before anybody who is after a word: Bex wants the lighthouse handle while Ida is knocking at Pat’s, and "Shall we?" is
+  // no good to anybody a day later. And before going home from a village, or the clock would strike with nobody there.
+  const ahead = sceneAhead(village, save, here)
+  const next = ahead && { words: ahead.leads!, to: { who: starOf(ahead)! } }
+  if (isDownTheLine(here))
+    return next ?? askingHere(village, save, here) ?? goHome(here)
   // They keep until the morning. Nobody is turned round on the way to bed for a parcel.
   const isLate = save.minute >= BEDTIME
   if (!isLate && save.carrying.some(print => print.for))
     return { words: isPatIn(village, save) ? 'Take the parcels to Pat' : 'Take the parcels to the post office', to: counterOf('Pat') }
-  // Before anybody who is after a word: Bex wants the lighthouse handle while Ida is knocking at Pat’s, and "Shall we?" is
-  // no good to anybody a day later.
-  const ahead = sceneAhead(village, save)
-  if (ahead)
-    return { words: ahead.leads!, to: { who: starOf(ahead)! } }
-  const somebody = asksToday(village, save).find(({ who }) => isInReach(village, save, who))
-  if (somebody && !isLate)
-    return { words: `${somebody.who} is after a word`, to: { who: somebody.who } }
+  if (next)
+    return next
+  const somebody = isLate ? null : askingHere(village, save, here)
+  if (somebody)
+    return somebody
   const note = noteWaiting(village, save)
   if (note)
     return { words: `There’s something at ${inASentence(rooms[note.rooms![0]!].name)}`, to: { who: starOf(note)! } }
   const quest = isLate ? undefined : underWay(village, save).find(one => canGetOn(village, save, one))
   if (quest)
     return nextForQuest(village, save, quest)
-  // One that is ready, with no hand free for it, is nowhere to send you.
-  const stuck = save.asked.filter(id => jobState(save, id) !== 'ready').map(id => nextFor(village, save, id))
+  const farJob = isLate ? undefined : jobs.map(id => nextFor(village, save, id)).find(({ to }) => canGetTo(village, save, here, to))
+  if (farJob)
+    return farJob
+  // One that is ready, with no hand free for it, is nowhere to send you. Nor is anywhere the railcar has stopped going for today.
+  const stuck = save.asked.filter(id => jobState(save, id) !== 'ready').map(id => nextFor(village, save, id)).map(next => canGetTo(village, save, here, next.to) ? next : untilItGoes(save))
   return whileYouWait(village, save, stuck, isLate, here)
 }
 
@@ -176,6 +185,12 @@ export function guide(village: Village, save: Save, following: string | null = n
 function canGetOn(village: Village, save: Save, quest: Quest): boolean {
   const step = stepOf(save, quest)!
   return step.kind !== 'make' || !isStuck(village, save, step.part)
+}
+
+/** Somebody on this side of the line who has something to ask. */
+function askingHere(village: Village, save: Save, here: RoomId | null): Next | null {
+  const somebody = asksToday(village, save).find(({ who }) => isInReach(village, save, who, here))
+  return somebody ? { words: `${somebody.who} is after a word`, to: { who: somebody.who } } : null
 }
 
 /** Nothing that anybody is waiting for can be done this minute, so whatever can: a snag to see to, what sells, or bed. */
@@ -219,6 +234,10 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   const teller = needsYou(village, save).find(who => isInReach(village, save, who) && (saving === null || !save.hasTicket))
   if (teller)
     return { words: `${teller} is after a word`, to: { who: teller } }
+  // An empty day at home. Down the line there is something to do, and it is a day out, with money in it.
+  const out = dayOut(village, save)
+  if (out)
+    return out
   // An empty day. There is nowhere to send you but bed, and that goes past all of them at once. What you are saving up for is
   // what the wait is about, so that is said before how long it is.
   const until = sleepsInUntil(village, save)

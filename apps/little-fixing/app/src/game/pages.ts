@@ -17,9 +17,10 @@ export function createPages() {
       open = open.slice(0, -1)
       return true
     },
-    /** B, or Android's Back. The ending is not for backing out of either: nobody gets a second look at it. */
+    /** B, or Android's Back. The ending is not for backing out of either, nor is the end of a village: nobody gets a second look. */
     back(): boolean {
-      return open.at(-1)?.kind !== 'ending' && this.close()
+      const top = open.at(-1)?.kind
+      return top !== 'ending' && top !== 'finale' && this.close()
     },
     clear() {
       open = []

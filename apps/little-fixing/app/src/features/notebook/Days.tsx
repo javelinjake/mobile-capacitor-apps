@@ -1,4 +1,4 @@
-import type { Save } from '@ld/little-fixing-core'
+import type { RoomId, Save } from '@ld/little-fixing-core'
 import type { KeyboardEvent } from 'react'
 import { DAYS_IN_A_MONTH, daysOnThePage, monthOf, weekday, yearSoFar } from '@ld/little-fixing-core'
 import { useEffect, useRef, useState } from 'react'
@@ -16,14 +16,14 @@ const STEPS: Record<string, number> = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -
  * The calendar: the year along the top, this month and the next in a row of seven each, and in words what is on the day you
  * are looking at. It opens on today. A tap gets to any day, and so do the arrows, on the handheld and on a keyboard.
  */
-export function Days({ save }: { save: Save }) {
+export function Days({ save, here }: { save: Save, here: RoomId }) {
   const [day, choose] = useState(save.day)
   const rows = useRef<HTMLFieldSetElement>(null)
   const words = useRef<HTMLDivElement>(null)
   const page = useRef<HTMLDivElement>(null)
   const hasChosen = useRef(false)
   const days = daysOnThePage(save)
-  const { title, lines } = dayWords(save, day)
+  const { title, lines } = dayWords(save, day, here)
 
   // It opens with the calendar under the tabs, because the little screen has no room for the title of the page as well.
   // After that, all that is said about a day comes into sight, and never at the cost of the day itself.

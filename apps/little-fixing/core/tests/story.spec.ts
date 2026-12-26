@@ -1,6 +1,6 @@
 import type { Line, Save, Scene, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { aCopy, aThing, chats, customers, everyPart, fill, find, hasStory, idle, LONGEST_LINE, noteFor, orderNotes, partWords, playScene, scenes, stallDay, theLight, told, village, whoStops } from '../src'
+import { aCopy, announcements, aThing, chats, customers, everyPart, fill, find, hasStory, idle, LONGEST_LINE, noteFor, orderNotes, partWords, playScene, scenes, stallDay, theLight, told, village, villageCustomers, villageOfPerson, villageStories, whoStops } from '../src'
 import { everywhere, fitted, printers, saveWith } from './save-with'
 import { script } from './story-script'
 
@@ -8,6 +8,7 @@ const joined = (lines: Line[]) => lines.map(({ words }) => words).join(' ')
 const scene = (id: string) => scenes.find(candidate => candidate.id === id)!
 const isDue = (id: string, save: Save) => scene(id).when(village, save)
 const allParts = village.parts.map(({ id }) => id)
+const everyJob = everyPart(village)
 const allBut = (...parts: string[]) => fitted(...allParts.filter(id => !parts.includes(id)))
 const people = Object.keys(idle) as Who[]
 /** Day 40 is a Friday. The lighthouse was lit long ago, and every scene but these has played. */
@@ -18,15 +19,15 @@ function theEnd(...unseen: string[]) {
     hasTicket: true,
     place: 'works-2',
     printers: printers(12),
-    fitted: allBut(),
+    fitted: fitted(...everyJob.map(({ id }) => id)),
     seen: scenes.map(({ id }) => id).filter(id => !unseen.includes(id)),
   })
 }
 
 const longest = (words: string[]) => words.reduce((best, word) => word.length > best.length ? word : best, '')
-const names = [...village.parts, ...village.everyday, ...village.gear, ...village.places].map(({ name }) => name)
+const names = [...everyJob, ...village.everyday, ...village.gear, ...village.places].map(({ name }) => name)
 const carries = Object.values(partWords).map(({ carry }) => carry).sort((a, b) => b.length - a.length)
-const things = [...village.parts, ...village.everyday].flatMap(item => [aThing(item), ...village.finishes.map(finish => aCopy(item, finish))])
+const things = [...everyJob, ...village.everyday].flatMap(item => [aThing(item), ...village.finishes.map(finish => aCopy(item, finish))])
 const name = longest(names)
 const who = longest(people)
 
@@ -49,7 +50,9 @@ const tries: Record<string, () => Line[][]> = {
   pieceIn: () => [1, 7].map(told.pieceIn),
   paid: () => [told.paid(who, 9999)],
   leftForYou: () => [told.leftForYou(9999)],
-  stallPacked: () => [0, 9999].map(told.stallPacked),
+  stallPacked: () => [0, 9999].map(money => told.stallPacked(money, who)),
+  laneShut: () => [told.laneShut('Wednesday', '11:00am to 10:00pm')],
+  laneEmpty: () => [told.laneEmpty(who)],
   onThePegboard: () => [0, 1, 59].map(told.onThePegboard),
   spoolBought: () => [told.spoolBought('Nylon', 9)],
   spoolForACard: () => [told.spoolForACard('Nylon')],
@@ -73,8 +76,9 @@ function everything(): { from: string, words: string }[] {
     ...Object.entries(partWords).flatMap(([id, { asks, fitted: goesIn, watching: _, ...others }]) => [...lines(id, asks), ...lines(id, goesIn), ...from(id, Object.values(others))]),
     ...Object.entries(idle).flatMap(([id, says]) => from(id, says.map(line => line.says))),
     ...scenes.flatMap(({ id, says, leads }) => [...lines(id, says), ...from(id, leads ? [leads] : [])]),
-    ...chats.flatMap(({ id, says }) => lines(id, says)),
-    ...customers.flatMap(({ id, ...says }) => from(id, Object.values(says).map(words => fill(words, { thing: longest(things), price: '£999', who })))),
+    ...[...chats, ...announcements].flatMap(({ id, says }) => lines(id, says)),
+    ...Object.entries(villageStories).flatMap(([id, { known, finale }]) => [...from(id, Object.values(known)), ...lines(id, finale)]),
+    ...[...customers, ...villageCustomers].flatMap(({ id, ...says }) => from(id, Object.values(says).map(words => fill(words, { thing: longest(things), price: '£999', who })))),
     ...orderNotes.flatMap(({ from: sender, note }) => from(sender, [sender, note ?? sender])),
     ...[first, changes, placeBought, gearBought, weatherLines].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
     ...Object.entries(rest).flatMap(([id, says]) => Array.isArray(says) ? lines(id, says) : []),
@@ -84,14 +88,16 @@ function everything(): { from: string, words: string }[] {
 
 describe('the words for the 60 parts', () => {
   it('are the spec’s own, for asking and for when it goes in, and every other part has some too', () => {
-    // 1. Set up: the script, less Ida's first words, which she says when you walk into the dome
+    // 1. Set up: the script, less Ida's first words, which she says when you walk into the dome. A village has its words in one place of its own
     const { 'telescope-focus-knob': knob, ...others } = script
+    const atHome = Object.keys(partWords).filter(id => !village.extras.some(extra => extra.id === id))
 
     // 2. Do one thing: read what is said about every part
     const wrong = Object.entries(others).filter(([id, [asks, goesIn]]) => !joined(partWords[id]!.asks).startsWith(asks) || !joined(partWords[id]!.fitted).includes(goesIn))
 
     // 3. Check: nobody is missing and nothing has drifted
-    expect(Object.keys(partWords).sort()).toEqual(everyPart(village).map(({ id }) => id).sort())
+    expect(atHome.sort()).toEqual([...allParts].sort())
+    expect(Object.keys(partWords).sort()).toEqual(everyJob.map(({ id }) => id).sort())
     expect(Object.keys(script).sort()).toEqual([...allParts].sort())
     expect(wrong).toEqual([])
     expect(joined(partWords['telescope-focus-knob']!.asks)).toContain(knob![0])
@@ -100,7 +106,7 @@ describe('the words for the 60 parts', () => {
 
   it('are only ever said by somebody who is there, starting with whoever asked', () => {
     // 1. Set up: every part, with who asked and who came to watch
-    const parts = village.parts.map(({ id, who: asker }) => ({ id, asker, words: partWords[id]! }))
+    const parts = everyJob.map(({ id, who: asker }) => ({ id, asker, words: partWords[id]! }))
 
     // 2. Do one thing: look for a voice from nowhere, and for somebody else getting in first
     const nowhere = parts.filter(({ asker, words }) => [...words.asks, ...words.fitted].some(line => line.who && line.who !== asker && !words.watching?.includes(line.who)))
@@ -171,14 +177,14 @@ describe('every line', () => {
     const remembered = [...scenes, ...chats].map(({ id }) => id)
 
     // 2. Do one thing: take out the repeats, there and among the customers
-    const unique = [new Set(remembered).size, new Set(customers.map(({ id }) => id)).size]
+    const unique = [new Set(remembered).size, new Set([...customers, ...villageCustomers].map(({ id }) => id)).size]
 
     // 3. Check: there were none
-    expect(unique).toEqual([remembered.length, customers.length])
+    expect(unique).toEqual([remembered.length, customers.length + villageCustomers.length])
   })
 })
 
-describe('what the twenty say when nobody needs you', () => {
+describe('what everybody says when nobody needs you', () => {
   it('is three things on the first day, and something new by the end', () => {
     // 1. Set up: a new game, and one with everything done
     const saves = [saveWith(), theEnd()]
@@ -187,7 +193,7 @@ describe('what the twenty say when nobody needs you', () => {
     const [early, late] = saves.map(save => people.map(person => idle[person].filter(({ when }) => !when || when(village, save))))
 
     // 3. Check: at least three each to begin with and at the end, though not always the same three, and the newest has changed for all of them
-    expect(people).toHaveLength(20)
+    expect(people.filter(person => !villageOfPerson(person))).toHaveLength(20)
     expect([...early!, ...late!].filter(lines => lines.length < 3)).toEqual([])
     expect(people.filter((_, index) => early![index]!.at(-1) === late![index]!.at(-1))).toEqual([])
   })

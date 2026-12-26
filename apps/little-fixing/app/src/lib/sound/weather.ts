@@ -3,6 +3,7 @@ import type { PlaceSound } from './places'
 import type { Roof } from './rain'
 import { areBeesIn, rooms } from '@ld/little-fixing-core'
 import { soundOf } from './places'
+import { villageRoofs } from './villages'
 
 /** What the day does to what a place sounds like: rain on whatever is over your head, wind, and how quiet it is in snow. */
 
@@ -25,11 +26,13 @@ const ROOF_OF: Partial<Record<RoomId, Roof>> = {
   'chandlery': 'slates',
   'lighthouse': 'slates',
   'tram': 'tin',
+  'railcar': 'tin',
   'arcade': 'tin',
   'works': 'tin',
   'dome': 'tin',
   'station': 'glass',
   'lens-room': 'glass',
+  ...villageRoofs,
 }
 
 /** How loud each thing is, outdoors and in. */

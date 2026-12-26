@@ -53,6 +53,21 @@ The lane, the tea room, the clock tower. **Hilda** runs the tea room and speaks 
 
 **The big one.** With the pads in, a train goes over and nothing rattles. A teacup sits still. Then the clock strikes, and Cyril hears it. The design is the rocking horse, from Bea.
 
+**As built, 26 December 2026.** Much Rattling, the railcar and the frame for the other two are done; Nether Creak and Great Wobbling are still to come. Settled along the way:
+
+- Nobody in a village makes you wait three mornings before they ask again, as people at home do.
+- The two big jobs open together, after the third side job, and can go in either way round.
+- The last scene is a page of its own that fills the screen. It counts as seen when you close it.
+- The table in the lane is Wednesday from eleven until five, out of the same box as the pier's, once a day. Hilda minds it if you leave.
+- What you make for a village cannot be printed again to sell.
+- The six jobs can be taken on by looking at them. The side quest and the big two have to be asked for, so nobody can mend one and miss why.
+- If everybody is waiting for you there, the line at the bottom says so before it says to go home, and so do the railcar's page and the map. At home it says so when there is nothing nearer to do.
+- The last scene waits until nothing there is cracked. Once Cyril has heard the clock, you hear it on every hour.
+- The year goes by down there as well: two things at least in the lane for every month but May, snow on the viaduct and the tower, rain on the tea room's tiles, a jug on Hilda's sill, and a field on the way there that is ripe, cut, dug and coming up again. The socks never move in the wind. There are five pegs to each.
+- The eleven are like any other job at the bench. They can go in too tight, too loose, across the layers or sticking out, somebody says so, and they can be done again from the pegboard.
+- The table is on the calendar, and something to sell on it is a reason to get up on a Wednesday, until the last railcar that would get you there. Somebody in the village with something to say is not: none of them ever names a day.
+- Things in a finish sell from the lane as they do from the pier, and whoever helps you fills the box for either.
+
 ## Nether Creak
 
 The mill pond, the mill, the ferry house. **Perpetua** keeps the mill and is not on speaking terms with it. **Osk** works the ferry, eleven yards each way. **Jory** weaves, and finishes other people's sentences wrongly.
@@ -99,10 +114,11 @@ The platform, the café, the top station. **Morwenna** drives the cable car and 
 
 ## In code
 
-- `villages.json`: `id`, `from`, `rooms`, `opensSideAt`, the three lists, `gives`. The jobs are ordinary parts, with `village` where the 60 have an area, so asking, measuring, printing, fitting, neat jobs and mistakes all work without new rules.
+- `villages.json`: `id`, `from`, `rooms`, `people`, `opensSideAt`, the three lists, `gives`. The jobs are ordinary parts in `core/src/rules/parts/<id>.json`, with `set` and `area` both the village's own id, so asking, measuring, printing, fitting, neat jobs and mistakes all work without new rules.
 - The pegboard's 60 stay 60. Each village has its own row of 11.
-- `core/src/rules/villages.ts` (what is open, what is next), `core/src/places/villages/<id>.ts`, `core/src/story/villages/<id>.ts`, `app/src/world/art/villages/<id>/`.
-- The railcar is a page like the tram's: three stops, and what you know about each.
+- `core/src/rules/villages.ts` (what is open, what is next), `core/src/places/villages/<id>.ts`, `core/src/story/villages/<id>/`, `app/src/world/art/villages/<id>/` and `app/src/world/places/villages/<id>/`. Every file, in order: [adding a village](../reference/adding-a-village.md). `pnpm --filter @ld/little-fixing-core check` says what one is still missing.
+- The railcar is a page like the tram's: home and every village, and what you know about each. The same is on the notebook's map, under the nine places, once the railcar runs.
+- The hour goes by when you get off. If the app closes on the way, you are back where you got on.
 - People at home notice. One line each from Bex, Arthur and Pat for each village.
 
 About 700 lines of writing for the three. Build Much Rattling first and play it on a phone before drawing the other two.

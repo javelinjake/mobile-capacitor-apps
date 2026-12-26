@@ -1,7 +1,7 @@
 import type { AreaId, Part, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { passTime, sleep } from '../src/rules/day'
-import { find, isDone } from '../src/rules/items'
+import { everyPart, find, isDone } from '../src/rules/items'
 import { ask, asksToday, fit, measure, pickUp } from '../src/rules/jobs'
 import { startPrint } from '../src/rules/printing'
 import { newSave } from '../src/rules/save'
@@ -228,8 +228,9 @@ describe('who asks', () => {
 })
 
 describe('the whole village', () => {
-  it('can be finished, all 60 parts of it', () => {
-    // 1. Set up: a new game with money no object: every printer, and plenty of plastic
+  it('can be finished, all 60 parts of it, and every village down the line', () => {
+    // 1. Set up: a new game with money no object: every printer, and plenty of plastic. What a side quest makes is not asked for, so it is left out
+    const askedFor = everyPart(village).filter(({ comesFrom }) => comesFrom !== 'quest')
     let save: Save = saveWith({
       place: 'works-2',
       printers: [{ id: 'big', kind: 'large', job: null }],
@@ -239,7 +240,7 @@ describe('the whole village', () => {
 
     // 2. Do one thing: every day, make whatever anyone asks for, then go to bed
     const order: string[] = []
-    while (order.length < village.parts.length && save.day < 200) {
+    while (order.length < askedFor.length && save.day < 200) {
       for (const part of asksToday(village, save))
         save = measure(ask(village, save, part.id), part.id)
       for (const id of save.asked) {
@@ -253,9 +254,9 @@ describe('the whole village', () => {
       save = sleep(village, { ...save, minute: 22 * 60 })
     }
 
-    // 3. Check: all 60 are fitted, all nine places are open, and part 60 came last
-    expect(village.parts.every(part => isDone(village, save, part.id))).toBe(true)
+    // 3. Check: everything is fitted, all nine places are open, and part 60 came last of the sixty
+    expect(askedFor.every(part => isDone(village, save, part.id))).toBe(true)
     expect([...save.open].sort()).toEqual([...everywhere].sort())
-    expect(order.at(-1)).toBe(village.parts.at(-1)!.id)
+    expect(order.filter(id => village.parts.some(part => part.id === id)).at(-1)).toBe(village.parts.at(-1)!.id)
   })
 })

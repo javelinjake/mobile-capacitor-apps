@@ -447,7 +447,7 @@ allotments apple-tree 5ea9a6aa
 allotments fence-left 3e435d8a
 allotments fence-middle eb531dbc
 allotments fence-right 36bae909
-station ground 5a83ad0b
+station ground 6b874af3
 station lit bec2b7d1
 station rust ae1b4cae
 station bee e3f7e7a4

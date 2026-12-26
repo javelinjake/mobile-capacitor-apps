@@ -4,7 +4,9 @@ import { find, lookOf, village } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { standInCanvas } from '../canvas'
+import { railcarSave } from '../down-the-line'
 import { openPage } from '../page'
+import { questsAnswered } from '../side-quests'
 
 beforeEach(() => {
   standInCanvas()
@@ -243,5 +245,102 @@ describe('a brass hook', () => {
     // 3. Check: the same words as when you go and look at it, and it can be made again
     screen.getByText(new RegExp(lookOf(village, shown().save, CATCH)!.slice(0, 20)))
     expect(again()).not.toBeNull()
+  })
+})
+
+describe('a village’s own row', () => {
+  const ITS = 'Hooks for Much Rattling'
+
+  it('is not there until you have been', () => {
+    // 1. Set up: the railcar is running, and nobody has been anywhere on it
+    // 2. Do one thing: open the pegboard
+    openPegboard(railcarSave())
+
+    // 3. Check: sixty hooks, and nothing about a village
+    expect(hooks()).toHaveLength(60)
+    expect(screen.queryByRole('list', { name: ITS })).toBeNull()
+  })
+
+  it('has eleven hooks under the sixty, counted by themselves', () => {
+    // 1. Set up: four of the eleven are in, and one more has been asked for
+    openPegboard(railcarSave(4, { asked: ['shop-sign-hook'] }))
+
+    // 2. Do one thing: read its hooks
+    const names = within(screen.getByRole('list', { name: ITS })).getAllByRole('button').map(hook => hook.getAttribute('aria-label')!)
+
+    // 3. Check: the sixty are still sixty, and these are what is made, what is asked for, and what nobody has said
+    expect(hooks()).toHaveLength(60)
+    expect(names).toHaveLength(11)
+    expect(names[0]).toBe('Cup rail caps')
+    expect(names.filter(name => name.endsWith('not made yet'))[0]).toBe('Much Rattling, hook 5, not made yet')
+    expect(names).toContain('Shop sign hook, not made yet')
+    screen.getAllByText('4 of 11')
+  })
+
+  it('tells you about one like any other, and never says what it would sell for', () => {
+    // 1. Set up: four of the eleven are in
+    openPegboard(railcarSave(4))
+
+    // 2. Do one thing: choose the first
+    press('Cup rail caps')
+
+    // 3. Check: who it was for, and no price, and no printing more of it to sell
+    screen.getByRole('dialog', { name: 'Cup rail caps' })
+    screen.getByText(/^For Hilda, on a Tuesday in August\./)
+    expect(screen.queryByText('Price')).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Print more/ })).toBeNull()
+  })
+})
+
+describe('the row for side quests', () => {
+  const ITS = 'Hooks for Side quests'
+  const row = () => within(screen.getByRole('list', { name: ITS })).getAllByRole('button').map(hook => hook.getAttribute('aria-label')!)
+  /** The bottle is over, and its stopper went in like this. */
+  const stopper = (answer: string, came: Partial<Save['fitted'][string]> = {}): Partial<Save> => ({
+    day: 25,
+    fitted: { ...GATE_AND_TRAM, 'bottle-stopper': { day: 24, plastic: find(village, 'bottle-stopper').plastic, pieces: 1, ...came } },
+    quests: { ...questsAnswered(0), 'the-bottle': { step: 5, day: 23, answer } },
+  })
+
+  it('is not there until somebody asks you to make something for one', () => {
+    // 1. Set up: two repairs done, and no side quest said yes to
+    openPegboard({ fitted: GATE_AND_TRAM })
+    const before = screen.queryByRole('list', { name: ITS })
+    cleanup()
+
+    // 2. Do one thing: be asked for a table foot, and look again
+    openPegboard({ fitted: GATE_AND_TRAM, asked: ['table-foot'] })
+
+    // 3. Check: a row that was not there, with the one you were asked for named, and no word of whose the others are
+    expect(before).toBeNull()
+    expect(row()).toContain(`${find(village, 'table-foot').name}, not made yet`)
+    expect(row().filter(name => /^Side quests, hook \d+, not made yet$/.test(name))).toHaveLength(row().length - 1)
+  })
+
+  it('has a brass hook for a neat one, like any other', () => {
+    // 1. Set up: a stopper that could not have come out better, and one that is only fine, both still where you put them
+    const looks = [stopper('keep', { isNeat: true }), stopper('keep')].map((save) => {
+      // 2. Do one thing: read its hook on each
+      openPegboard(save)
+      const name = row().find(one => one.startsWith(find(village, 'bottle-stopper').name))
+      const again = screen.queryByRole('button', { name: /^Make it again/ }) !== null
+      cleanup()
+      return { name, again }
+    })
+
+    // 3. Check: brass and finished with, and then plain with another go at it if you like
+    expect(looks).toEqual([{ name: 'Stopper, on a brass hook', again: false }, { name: 'Stopper', again: true }])
+  })
+
+  it('never asks you to do better with something that has gone off with somebody', () => {
+    // 1. Set up: a stopper that is only fine, in a bottle that has been sent back out to sea
+    openPegboard(stopper('send'))
+
+    // 2. Do one thing: look for the button
+    const again = screen.queryByRole('button', { name: /^Make it again/ })
+
+    // 3. Check: there is not one, and it is still on its hook
+    expect(again).toBeNull()
+    expect(row()).toContain('Stopper')
   })
 })

@@ -1,12 +1,16 @@
 import type { Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
+import { rooms } from '../src/places/rooms'
 import { buyGear, buySpool } from '../src/rules/buying'
 import { sleep } from '../src/rules/day'
 import { canGo } from '../src/rules/jobs'
-import { startPrint } from '../src/rules/printing'
+import { runPrinters, startPrint } from '../src/rules/printing'
 import { decodeSave, newSave, SAVE_VERSION, UPGRADES } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { everywhere, fitted, saveWith } from './save-with'
+
+/** Every workbench you can walk up to, as the maps have them, and not as the rules under test say. */
+const WORKBENCHES = Object.values(rooms).flatMap(({ things }) => things.flatMap(({ use }) => use.kind === 'bench' ? [use.bench] : []))
 
 /** A village with something in every field. */
 function livedIn(): Save {
@@ -219,6 +223,26 @@ describe('reading a stored save', () => {
 
     // 3. Check: invalid, every one, and never an error
     expect(results.map(result => result.ok ? 'fine' : result.reason)).toEqual(nonsense.map(() => 'invalid'))
+  })
+
+  it.each(WORKBENCHES)('keeps a print on the workbench (%s), while it prints and while it waits for you', (bench) => {
+    // 1. Set up: the travelling printer half way through a job there, and the same job when it has come off
+    const printing = startPrint(village, saveWith({
+      open: everywhere,
+      asked: ['teapot-lid-ring'],
+      measured: ['teapot-lid-ring'],
+      printers: [{ id: 'printer-2', kind: 'travelling', job: null }],
+    }), 'printer-2', 'teapot-lid-ring', 'PETG', bench)
+    const waiting = runPrinters(village, printing, 24 * 60)
+
+    // 2. Do one thing: close the app and open it again, both times
+    const [first, second] = [printing, waiting].map(save => decodeSave(village, JSON.parse(JSON.stringify(save))))
+
+    // 3. Check: it is the same game, print and all, and not a save nobody can read
+    expect(printing.printers[0]!.job).toMatchObject({ bench })
+    expect(first).toEqual({ ok: true, value: printing })
+    expect(waiting.shelf).toMatchObject([{ part: 'teapot-lid-ring', bench }])
+    expect(second).toEqual({ ok: true, value: waiting })
   })
 
   it('says when one field has the wrong thing in it, for every field there is', () => {

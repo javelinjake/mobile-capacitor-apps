@@ -4,10 +4,12 @@ import { ending } from './scenes/ending'
 import { hill } from './scenes/hill'
 import { joining } from './scenes/joining'
 import { moments } from './scenes/moments'
+import { railcar } from './scenes/railcar'
 import { van } from './scenes/van'
+import { villageScenes } from './villages'
 
 /**
  * Every scene. The order matters when two are due at once: the first one with somebody in it is where they are waiting,
- * so the story comes before the small moments.
+ * so the story comes before the small moments, and what happens down the line comes in between.
  */
-export const scenes: Scene[] = [...beginning, ...hill, ...ending, ...joining, ...moments, ...van]
+export const scenes: Scene[] = [...beginning, ...hill, ...ending, ...joining, ...villageScenes, ...railcar, ...moments, ...van]

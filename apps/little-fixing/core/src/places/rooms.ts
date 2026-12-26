@@ -7,10 +7,12 @@ import { bathroom, garage } from './home-more'
 import { lensRoom, lighthouse } from './lighthouse'
 import { arcade, pier } from './pier'
 import { withQuests } from './quests'
+import { railcarInside } from './railcar'
 import { station } from './station'
 import { street } from './street'
 import { cafe, cottage, flats, postOffice, shop } from './street-insides'
 import { tramInside } from './tram'
+import { villageRooms } from './villages'
 import { works } from './works'
 
 /** Everywhere there is. */
@@ -38,4 +40,6 @@ export const rooms: Record<RoomId, Room> = withQuests({
   dome,
   lighthouse,
   'lens-room': lensRoom,
+  'railcar': railcarInside,
+  ...villageRooms,
 })

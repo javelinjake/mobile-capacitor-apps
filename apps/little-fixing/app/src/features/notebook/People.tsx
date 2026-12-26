@@ -7,8 +7,8 @@ import { elsewhere, emptyWords, jobsIn } from './job-words'
 
 /** Everybody who has asked for something, and how far it has got. Side quests come under the repairs: they can wait. */
 export function People({ shown, onShow }: { shown: Shown, onShow: (part: string | null) => void }) {
-  const { save } = shown
-  const others = elsewhere(village, save)
+  const { save, room } = shown
+  const others = elsewhere(village, save, room)
   const { jobs, quests } = jobsIn(village, shown)
   return (
     <>

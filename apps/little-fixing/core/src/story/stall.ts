@@ -1,5 +1,7 @@
 import type { Save, Village } from '../rules/types'
 import type { Customer } from './types'
+import { pitchToday } from '../rules/stall'
+import { villageStories } from './villages'
 import { after } from './when'
 
 /**
@@ -146,16 +148,26 @@ interface Stopped {
   roll: number
 }
 
+/** A visitor goes by a description, and has no pier in what they say. The rest live here, and stay here. */
+const isVisitor = ({ name }: Customer) => name.startsWith('A ')
+
+/** Everybody who might turn up where your stall is today: on the pier, or in a lane down the line with people of its own. */
+function whoIsAbout(save: Save): Customer[] {
+  const area = pitchToday(save)?.area ?? 'pier'
+  return area === 'pier' ? customers : [...customers.filter(isVisitor), ...villageStories[area].customers ?? []]
+}
+
 /**
  * Who each of them is. Never the same person twice in an evening, never Ines before her train has come in, and nobody is
  * told that a thing was made for themselves.
  */
 export function whoStops(village: Village, save: Save, talkers: readonly Stopped[]): Customer[] {
   const isHere = (customer: Customer) => customer.name !== 'Ines' || after('ticket-machine-gear')(village, save)
+  const about = whoIsAbout(save)
   const chosen: Customer[] = []
   for (const { item, roll } of talkers) {
     const madeFor = village.parts.find(({ id }) => id === item)?.who
-    const fit = customers.filter(customer => isHere(customer) && !chosen.includes(customer) && customer.name !== madeFor)
+    const fit = about.filter(customer => isHere(customer) && !chosen.includes(customer) && customer.name !== madeFor)
     chosen.push(fit[roll % fit.length]!)
   }
   return chosen

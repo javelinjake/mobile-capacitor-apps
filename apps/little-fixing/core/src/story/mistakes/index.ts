@@ -1,5 +1,6 @@
 import type { Showing } from '../../rules/neat'
 import type { Looks, Says } from './types'
+import { villageLooks, villageSays } from '../villages'
 import { questsLook, questsSay } from './quests'
 import { sixty } from './sixty'
 
@@ -7,12 +8,12 @@ import { sixty } from './sixty'
  * What there is to see, and to say, when something you mended did not come out right. It works all the same, and nobody
  * minds. None of these gives away what it ought to have been made of.
  *
- * A file to a set, as the parts are. `check` says which lines a new one still needs.
+ * A file to a set, as the parts are, and a village keeps its own with the rest of what is said there. `check` says which lines a new one still needs.
  */
-export const mistakeWords: Record<string, Looks> = { ...sixty, ...questsLook }
+export const mistakeWords: Record<string, Looks> = { ...sixty, ...questsLook, ...villageLooks }
 
 /** The same, out loud, for the sets that keep theirs here. The sixty have theirs in `bench-more.ts`. */
-export const setsSay: Record<string, Says> = { ...questsSay }
+export const setsSay: Record<string, Says> = { ...questsSay, ...villageSays }
 
 /** For anything that has no words of its own. */
 const ANYTHING: Record<Showing, string> = {

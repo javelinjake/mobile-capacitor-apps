@@ -1,6 +1,6 @@
 import type { Print, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { answerTo, find, findQuest, fitMistakes, hasAHook, isNeatJob, isOver, lookOf, mistakeWords, partWords, press, questWords, rooms, stepOf, stepsDone, village, whatShows } from '../src'
+import { answerTo, find, findQuest, fitMistakes, isNeatJob, isOver, lookOf, mistakeWords, partWords, press, questWords, rooms, stepOf, stepsDone, village, whatShows } from '../src'
 import { readyFor } from './quest-player'
 
 /** Side quests and the bench together: what happens to a favour when the thing you made for it did not come out right. */
@@ -114,7 +114,7 @@ describe('a side quest, when the thing you made did not come out right', () => {
 })
 
 describe('a side quest, done neatly', () => {
-  it('has whoever asked saying so, and says nothing about a hook, because it has not got one', () => {
+  it('has whoever asked saying so, and a brass hook like anything else you mend', () => {
     // 1. Set up: Ines’s rings, done neatly, by somebody who has never had a brass hook, and the hatch catch the same way
     const neat = { skills: ['fit' as const], isNeat: true as const }
     const rings = holding('guest-book', neat)
@@ -124,11 +124,11 @@ describe('a side quest, done neatly', () => {
     // 2. Do one thing: fit each
     const [ringsIn, catchIn] = [fitIt('guest-book', rings), press(village, catches, { thing: hatch }, 0)]
 
-    // 3. Check: Ines is pleased, it is brass in every way but the hook, and only the catch says what a brass hook is
+    // 3. Check: Ines is pleased, it is on brass, and whichever was the first neat one says what a brass hook is
     const saysHook = (says: { words: string }[]) => words(says).some(line => line.includes('hook'))
     expect(ringsIn.says.some(({ who }) => who === 'Ines')).toBe(true)
-    expect([isNeatJob(village, ringsIn.save, 'book-rings'), hasAHook(village, 'book-rings'), hasAHook(village, 'hatch-catch')]).toEqual([true, false, true])
-    expect([saysHook(ringsIn.says), saysHook(catchIn.says)]).toEqual([false, true])
+    expect(isNeatJob(village, ringsIn.save, 'book-rings')).toBe(true)
+    expect([saysHook(ringsIn.says), saysHook(catchIn.says)]).toEqual([true, true])
   })
 })
 

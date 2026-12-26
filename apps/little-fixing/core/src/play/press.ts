@@ -1,16 +1,18 @@
 import type { Neighbour, Target } from '../places/looking'
 import type { Door, Thing } from '../places/types'
-import type { BenchId, Part, Print, Printer, Save, Seller, Village } from '../rules/types'
+import type { BenchId, Part, Print, Printer, Save, Seller, Village, VillageId } from '../rules/types'
 import type { Outcome } from './outcome'
+import { clockWords } from '../clock'
 import { doorName } from '../places/looking'
 import { inASentence } from '../places/names'
 import { saysToday } from '../places/saying'
 import { BEDTIME } from '../rules/calendar'
 import { ownPrinters, packsItself } from '../rules/helpers'
-import { countFitted, find, hasAHook, isDone } from '../rules/items'
+import { countFitted, find, isDone } from '../rules/items'
 import { fit, isForJob, measure, pickUp, wantsAnother } from '../rules/jobs'
 import { boxUp, postParcels } from '../rules/orders'
-import { stallIsOn } from '../rules/stall'
+import { openPitch } from '../rules/stall'
+import { railcarRuns, villageCalled } from '../rules/villages'
 import { wentWrong } from '../story/bench-more'
 import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
@@ -36,6 +38,9 @@ const partsToTake = (save: Save, bench?: BenchId) => partsReady(save, bench).fil
 const ordersReady = (save: Save) => save.shelf.filter(print => print.for && !print.bench)
 /** After that you know the way, and Pat has said it. */
 const isFirstPostToday = (save: Save) => !save.today.some(({ what }) => what === 'posted')
+
+/** The one on the pier, unless it says which village. */
+const isPitchOpen = (save: Save, village?: VillageId) => openPitch(save)?.area === (village ?? 'pier')
 
 function printerLabel(save: Save, printer: Printer): string {
   if (partsToTake(save).length > 0)
@@ -71,7 +76,8 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'bed': return bedLabel(village, save)
     case 'pegboard': return 'Look at the pegboard'
     case 'tram-stop': return save.fitted['tram-lever'] ? 'Catch the tram' : 'Look at the tram stop'
-    case 'stall': return stallIsOn(save) ? 'Open the stall' : 'Look at the stall'
+    case 'railcar': return railcarRuns(save) ? 'Catch the railcar' : 'Look under the sheet'
+    case 'stall': return isPitchOpen(save, use.village) ? 'Open the stall' : 'Look at the stall'
     case 'delivery': return 'Open the parcel'
     case 'quest': return 'Have a look'
   }
@@ -139,7 +145,8 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'bed': return atTheBed(village, save)
     case 'pegboard': return { save, says: [], then: { kind: 'pegboard' } }
     case 'tram-stop': return atTheStop(save)
-    case 'stall': return atTheStall(save)
+    case 'railcar': return atTheRailcar(save)
+    case 'stall': return use.village ? atTheTable(save, use.village) : atTheStall(save)
     case 'delivery': return parcelOpened(village, save)
     case 'quest': return { save, says: [] }
   }
@@ -156,11 +163,26 @@ function atTheBed(village: Village, save: Save): Outcome {
 }
 
 function atTheStall(save: Save): Outcome {
-  if (!stallIsOn(save))
+  if (!isPitchOpen(save))
     return { save, says: told.stallShut }
   if (Object.keys(save.stock).length === 0)
     return { save, says: told.stallEmpty }
   return { ...firstTime(save, 'haggle'), then: { kind: 'stall' } }
+}
+
+/** The same as the one on the pier, on a day of its own, with somebody else minding it. */
+function atTheTable(save: Save, id: VillageId): Outcome {
+  const { gives, people: [minder] } = villageCalled(id)
+  const { day, opens, closes } = gives.stall!
+  if (!isPitchOpen(save, id))
+    return { save, says: told.laneShut(day, `${clockWords(opens)} to ${clockWords(closes)}`) }
+  if (Object.keys(save.stock).length === 0)
+    return { save, says: told.laneEmpty(minder!) }
+  return { ...firstTime(save, 'haggle'), then: { kind: 'stall' } }
+}
+
+function atTheRailcar(save: Save): Outcome {
+  return railcarRuns(save) ? { ...firstTime(save, 'railcar'), then: { kind: 'railcar' } } : { save, says: told.railcarSheeted }
 }
 
 function atThePart(village: Village, save: Save, thing: Thing, part: Part, roll: number, people: readonly Neighbour[]): Outcome {
@@ -179,7 +201,7 @@ function atThePart(village: Village, save: Save, thing: Thing, part: Part, roll:
   return { save, says: tell(words.measured) }
 }
 
-function fitIt(village: Village, save: Save, { id, who, pieces = 1, comesFrom }: Part, roll: number, people: readonly Neighbour[]): Outcome {
+function fitIt(village: Village, save: Save, { id, who, pieces = 1 }: Part, roll: number, people: readonly Neighbour[]): Outcome {
   const { carry, fitted } = partWords[id]!
   const after = fit(village, save, id, roll)
   const print = save.carrying.find(isForJob(id))!
@@ -193,14 +215,15 @@ function fitIt(village: Village, save: Save, { id, who, pieces = 1, comesFrom }:
   if (!isDone(village, after, id))
     return { save: after, says: [...told.pieceIn(pieces - after.fitted[id]!.pieces), ...theirs], fitted: id }
   const left = village.parts.length - countFitted(village, after)
+  const isOneOfTheSixty = village.parts.some(part => part.id === id)
   // The hooks are only counted out loud at the start and the end. The pegboard itself says the rest. And nothing comes
   // between Ida’s words about the last piece of the lens gear and what Len says next.
   const isTheLight = pieces > 1
-  const board = !isTheLight && !comesFrom && (left === 0 || left === village.parts.length - 1) ? told.onThePegboard(left) : []
+  const board = isOneOfTheSixty && !isTheLight && (left === 0 || left === village.parts.length - 1) ? told.onThePegboard(left) : []
   const pays = after.cash - save.cash
   const money = isUnsigned(save, id) ? told.leftForYou(pays) : told.paid(who, pays)
   const howItCameOut = isTheLight ? [] : [...wrong, ...(pays > 0 ? money : []), ...praise]
-  const hint = firstHint(after, id, praise.length > 0 && !isTheLight && hasAHook(village, id))
+  const hint = firstHint(after, id, praise.length > 0 && !isTheLight)
   // Whoever asked for something nobody needs goes on to the next of it, however this one came out.
   const { save: now, says, then } = questFitted(village, hint.save, id, people)
   return { save: now, says: [...heard(fitted, people), ...howItCameOut, ...board, ...hint.says, ...says], fitted: id, ...(then ? { then } : {}) }
@@ -212,7 +235,7 @@ function whatTheySay(id: string, { mistake }: Print): Outcome['says'] {
   return line ? [line] : []
 }
 
-/** The first thing you mend lets you out, and the first neat one that has a hook turns it brass. */
+/** The first thing you mend lets you out, and the first neat one turns its hook brass. */
 function firstHint(save: Save, id: string, isNeat: boolean): Outcome {
   if (id === 'gate-handle')
     return firstTime(save, 'wander')

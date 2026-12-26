@@ -1,0 +1,8 @@
+import type { VillagePerson } from '@ld/little-fixing-core'
+import type { Figure } from '../../draw'
+import { muchRattling } from './much-rattling'
+
+/** Everybody down the line. A new village is a file like the other, and a line here. */
+export const villagers: Record<VillagePerson, Figure> = {
+  ...muchRattling,
+}

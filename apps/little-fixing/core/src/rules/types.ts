@@ -4,12 +4,20 @@ import type { Weather } from './weather'
 
 /** The shapes the rules work on: the village (fixed, from village.json) and the save (one player's game). */
 
-export type AreaId = 'home' | 'street' | 'harbour' | 'allotments' | 'pier' | 'station' | 'works' | 'observatory' | 'lighthouse'
+/** Everywhere you can get to on foot. */
+export type NearbyId = 'home' | 'street' | 'harbour' | 'allotments' | 'pier' | 'station' | 'works' | 'observatory' | 'lighthouse'
+/** Down the line, by railcar. Each is an area, the room the railcar stops in and the workbench there, all by the one name. */
+export type VillageId = 'much-rattling'
+export type AreaId = NearbyId | VillageId
 export type PlaceId = 'box-room' | 'garage' | 'shop' | 'works-1' | 'works-2' | 'works-3'
 export type PlasticId = 'PLA' | 'PETG' | 'TPU' | 'ASA' | 'Nylon'
+/** Whoever lives down the line, a row for each village. */
+export type VillagePerson
+  = | 'Hilda' | 'Cyril' | 'Bea'
 export type Who
   = | 'Bex' | 'Len' | 'Pat' | 'Wren' | 'Marta' | 'Dev' | 'Mrs Lall' | 'Sunita' | 'Noor' | 'Mags' | 'Dov' | 'Kit'
     | 'Fitz' | 'Joyce' | 'Arthur' | 'Tomasz' | 'Ines' | 'Olwen' | 'Mr Cole' | 'Ida'
+    | VillagePerson
 /** What a print can ask of you besides the plastic: the first layer, how much room it needs, filling the plate, which way up, drawing it, and gears. */
 export type SkillId = 'layer' | 'fit' | 'plate' | 'way' | 'shape' | 'gears'
 /** A spool with a look of its own. All of them are PLA, so nothing in one ever goes outdoors as a repair. */
@@ -24,7 +32,7 @@ export type BenchResult = 'neat' | 'fine' | Mistake
 /** The things to mend that are not among the sixty. */
 export type SetId = 'house' | 'quests' | 'much-rattling' | 'nether-creak' | 'great-wobbling' | 'other-light' | 'away'
 /** Where a travelling printer plugs in. */
-export type BenchId = 'harbour' | 'allotments' | 'station' | 'observatory'
+export type BenchId = 'harbour' | 'allotments' | 'station' | 'observatory' | VillageId
 
 export interface Part {
   id: string
@@ -173,7 +181,7 @@ export interface Finish {
 }
 
 export interface Village {
-  areas: { id: AreaId, name: string }[]
+  areas: { id: NearbyId, name: string }[]
   /** Smallest first. */
   places: { id: PlaceId, name: string, costs: number, printers: number, /** The area that has to be open. */ area: AreaId }[]
   /** `inShort` is what fits on a button. */

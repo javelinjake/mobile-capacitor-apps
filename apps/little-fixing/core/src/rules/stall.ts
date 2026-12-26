@@ -1,16 +1,18 @@
-import type { Answer, FinishId, Save, Village } from './types'
-import { isSaturday } from './calendar'
+import type { DayName } from './calendar'
+import type { Answer, FinishId, Save, Village, VillageId } from './types'
+import { dayName, isSaturday } from './calendar'
 import { createDice } from './dice'
 import { copyKey, copySells, readCopy } from './finishes'
 import { STALL_SELLS } from './helpers'
-import { hasStall, runPrinters } from './printing'
+import { hasPierStall, runPrinters } from './printing'
 import { bank } from './takings'
 import { rules } from './village'
+import { rideTakes, stallsDownTheLine } from './villages'
 
 /**
  * Saturday evening on the pier: some of what is in the box sells by itself, and three or four people stop to talk. The
  * evening is drawn once, with `stallDay`, and handed back to `closeStall` with the answers, so what is sold is exactly
- * what the player was shown.
+ * what the player was shown. A stall down the line is the same again, on a day and at hours of its own.
  */
 
 export const STALL_OPENS = rules.stall.opens
@@ -42,20 +44,52 @@ export interface Sale {
   paid: number
 }
 
-/** There is one today, and it has not been yet. */
-function isStallDay(save: Save): boolean {
-  return hasStall(save) && isSaturday(save.day) && save.lastStall !== save.day
+/** Where one of your stalls is today, and when. Every one of them has a day to itself, so there is never more than one. */
+export interface Pitch {
+  area: 'pier' | VillageId
+  opens: number
+  closes: number
 }
 
-/** There is one today, now or later on, and something to put on it: in the box, or on a printer and done before it closes. */
+export function pitchToday(save: Save): Pitch | null {
+  if (hasPierStall(save) && isSaturday(save.day))
+    return { area: 'pier', opens: STALL_OPENS, closes: STALL_CLOSES }
+  return stallsDownTheLine(save).find(({ day }) => day === dayName(save.day)) ?? null
+}
+
+/** The one that is open this minute: once a day at most, and not again once it has been. */
+export function openPitch(save: Save): Pitch | null {
+  const pitch = pitchToday(save)
+  return pitch && save.lastStall !== save.day && save.minute >= pitch.opens && save.minute < pitch.closes ? pitch : null
+}
+
+/**
+ * There is one today, now or later on, and something to put on it: in the box, or on a printer and done in time. From your
+ * own bed, so one down the line has an hour on the railcar to come off it.
+ */
 export function hasStallToCome(village: Village, save: Save): boolean {
-  return isStallDay(save) && save.minute < STALL_CLOSES
-    && Object.keys(runPrinters(village, save, STALL_CLOSES - save.minute).stock).length > 0
+  const pitch = pitchToday(save)
+  if (!pitch || save.lastStall === save.day)
+    return false
+  const left = pitch.closes - save.minute - (pitch.area === 'pier' ? 0 : rideTakes(save))
+  return left > 0 && Object.keys(runPrinters(village, save, left).stock).length > 0
 }
 
-/** From five until ten on a Saturday, once a week, as soon as the awning has its pegs. */
+/** What day your next stall is, for whatever you are printing to put on it: today, as long as there is some of it left. */
+export function nextStallDay(save: Save): DayName | null {
+  for (let day = save.day; day < save.day + 7; day++) {
+    const pitch = pitchToday({ ...save, day })
+    const isOver = day === save.day && pitch !== null && (save.lastStall === day || save.minute >= pitch.closes)
+    if (pitch && !isOver)
+      return dayName(day)
+  }
+  // Only the one, and it has just been: the same day next week.
+  return pitchToday(save) ? dayName(save.day) : null
+}
+
+/** On the pier: from five until ten on a Saturday, once a week, as soon as the awning has its pegs. */
 export function stallIsOn(save: Save): boolean {
-  return isStallDay(save) && save.minute >= STALL_OPENS && save.minute < STALL_CLOSES
+  return openPitch(save)?.area === 'pier'
 }
 
 /** Who comes this evening and what they pick up, out of what is in the box. */
@@ -96,7 +130,7 @@ export function answer(village: Village, { item, price, limit }: Talker, says: A
  * anyone who heard whose it was will order one on Monday. Somebody you gave no answer to is told what is on the ticket.
  */
 export function closeStall(village: Village, save: Save, evening: StallDay, answers: readonly Answer[]): Save {
-  if (!isStallDay(save) || !isInTheBox(save, evening))
+  if (!pitchToday(save) || save.lastStall === save.day || !isInTheBox(save, evening))
     return save
   const talked = evening.talkers.map((talker) => {
     const says = answers[talker.index] ?? 'ticket'

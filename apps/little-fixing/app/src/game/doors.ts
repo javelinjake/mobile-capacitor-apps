@@ -1,9 +1,8 @@
-import type { Door, Line, RoomId, Standing, Tile } from '@ld/little-fixing-core'
+import type { Door, RoomId, Standing, Tile } from '@ld/little-fixing-core'
 import type { Cast } from './cast'
 import type { Fade } from './fade'
 import type { Now } from './now'
-import type { Stop, Tram } from './ride'
-import type { Talk } from './talk'
+import type { Tram } from './ride'
 import type { Walker } from './walker'
 import { doorOn, rooms, whoCarries } from '@ld/little-fixing-core'
 import { SITTING_DARK } from './speeds'
@@ -14,14 +13,12 @@ interface Around {
   cast: Cast
   fade: Fade
   tram: Tram
-  talk: Talk
-  say: (says: Line[]) => void
   look: () => void
   playDue: () => boolean
 }
 
-/** Coming and going between rooms: through a door, on the tram, and back in bed. The screen goes dark while you do. */
-export function createDoors({ now, walker, cast, fade, tram, talk, say, look, playDue }: Around) {
+/** Coming and going between rooms: through a door, on and off the tram, and back in bed. The screen goes dark while you do. */
+export function createDoors({ now, walker, cast, fade, tram, look, playDue }: Around) {
   function fadeThrough(halfway: () => void) {
     walker.stopFollowing()
     fade.through(halfway, now.isSitting ? SITTING_DARK : 0)
@@ -45,6 +42,7 @@ export function createDoors({ now, walker, cast, fade, tram, talk, say, look, pl
   return {
     fadeThrough,
     goTo,
+    enter,
 
     /** You have walked into this tile. True when it was a door, and you are on your way through it. */
     goThrough(tile: Tile): boolean {
@@ -53,29 +51,6 @@ export function createDoors({ now, walker, cast, fade, tram, talk, say, look, pl
         return false
       fadeThrough(() => enter(door.to))
       return true
-    },
-
-    catchTram(to: Stop) {
-      tram.getOn(now.save, to)
-      fadeThrough(() => goTo('tram', rooms.tram.entrances.aboard!))
-    },
-
-    /** The ride goes on for this long: somebody to overhear on the way, and then you are there. */
-    moveRide(seconds: number) {
-      const next = fade.isOn ? null : tram.advance(seconds, talk.isOn)
-      if (next === 'there') {
-        const room = tram.to!
-        fadeThrough(() => {
-          // Off it only once it is dark: a game kept before then puts you down at the stop.
-          tram.getOff()
-          enter({ room, entrance: 'off-the-tram' })
-        })
-      }
-      else if (next) {
-        const { save } = now
-        now.save = save.seen.includes(next.id) ? save : { ...save, seen: [...save.seen, next.id] }
-        say(next.says)
-      }
     },
   }
 }

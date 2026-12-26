@@ -1,5 +1,5 @@
-import type { MonthSoFar, OnADay, Save } from '@ld/little-fixing-core'
-import { areaName, clockWords, DAY_STARTS, dayName, find, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, questWords, rooms, STALL_CLOSES, STALL_OPENS, told, village, whatsOn, whichMorning } from '@ld/little-fixing-core'
+import type { MonthSoFar, OnADay, Pitch, RoomId, Save } from '@ld/little-fixing-core'
+import { areaName, clockWords, DAY_STARTS, dayName, find, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, questWords, rooms, told, village, whatsOn, whichMorning, whoIsAt } from '@ld/little-fixing-core'
 import { afterAWord } from './job-words'
 import { lowerFirst } from './places'
 
@@ -23,6 +23,9 @@ function mendedList(parts: string[]): string {
   return all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0]!
 }
 
+/** There is one on the pier, and one in a village that has taken to you. */
+const yourStall = (area: Pitch['area']) => area === 'pier' ? 'your stall on the pier' : `your table at ${areaName(village, area)}`
+
 /** One thing on a day, in a line or two. */
 function lineFor(thing: OnADay, save: Save, day: number): string {
   switch (thing.kind) {
@@ -38,10 +41,12 @@ function lineFor(thing: OnADay, save: Save, day: number): string {
       return `${thing.count === 1 ? 'A parcel' : `${thing.count} parcels`} of filament, ${thing.isHere ? 'on your step' : thing.minute === DAY_STARTS ? 'first thing' : `at ${clockWords(thing.minute)}`}.`
     case 'market':
       return `The market’s on the quay from ${clockWords(MARKET_OPENS)}, so there’ll be more orders.`
-    case 'stall':
+    case 'stall': {
+      const { area, opens, closes } = thing.pitch
       if (thing.isOver)
-        return day < save.day ? 'You and Bex did the stall.' : 'The stall’s done for this week.'
-      return `Your stall on the pier, ${clockWords(STALL_OPENS)} to ${clockWords(STALL_CLOSES)}. ${thing.inTheBox === 0 ? 'There’s nothing in the box for it yet.' : `${count(thing.inTheBox, 'thing', 'things')} in the box for it.`}`
+        return day < save.day ? `You and ${whoIsAt(area)} did ${area === 'pier' ? 'the stall' : `the table at ${areaName(village, area)}`}.` : `${area === 'pier' ? 'The stall' : 'The table'}’s done for this week.`
+      return `${capital(yourStall(area))}, ${clockWords(opens)} to ${clockWords(closes)}. ${thing.inTheBox === 0 ? 'There’s nothing in the box for it yet.' : `${count(thing.inTheBox, 'thing', 'things')} in the box for it.`}`
+    }
     case 'to-mend':
       return `${count(thing.count, 'thing', 'things')} to mend.`
     case 'quests':
@@ -64,7 +69,8 @@ function inShort(thing: OnADay): string {
     case 'place': return `the first day ${inASentence(areaName(village, thing.area))} can open`
     case 'parcel': return thing.count === 1 ? 'a parcel' : `${thing.count} parcels`
     case 'market': return 'the market'
-    default: return 'the stall'
+    case 'stall': return thing.pitch.area === 'pier' ? 'the stall' : yourStall(thing.pitch.area)
+    default: return 'nothing much'
   }
 }
 
@@ -86,8 +92,8 @@ export interface DayWords {
 }
 
 /** Everything there is to read about a day. There is always something. */
-export function dayWords(save: Save, day: number): DayWords {
-  const lines = whatsOn(village, save, day).map(thing => lineFor(thing, save, day))
+export function dayWords(save: Save, day: number, here: RoomId | null = null): DayWords {
+  const lines = whatsOn(village, save, day, here).map(thing => lineFor(thing, save, day))
   if (day === save.day)
     return { title: `Today, ${told.dayOutside(save)}`, lines: [...(lines.length > 0 ? lines : ['Nothing written down for today.']), ...nextWords(save, day)] }
   const title = monthOf(day) === monthOf(save.day) ? dayName(day) : `${dayName(day)} in ${monthOf(day)}`

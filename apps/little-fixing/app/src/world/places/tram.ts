@@ -25,7 +25,7 @@ const { x: LEFT, y: TOP, height: HIGH } = TRAM_PICTURE
 const SPEED = { village: 40, hills: 5 }
 
 /** Twice, one after the other, so there is always some of it at both ends. Len drives to the left, so it goes to the right. */
-function goingPast(name: string, lap: number, speed: number, copies: number, sprite: Pick<Sprite, 'feet' | 'looks'> & Partial<Sprite>): Sprite[] {
+export function goingPast(name: string, lap: number, speed: number, copies: number, sprite: Pick<Sprite, 'feet' | 'looks'> & Partial<Sprite>): Sprite[] {
   return Array.from({ length: copies }, (_, copy): Sprite => ({
     name: `${name}-${copy}`,
     sheet: name,
@@ -37,11 +37,11 @@ function goingPast(name: string, lap: number, speed: number, copies: number, spr
 }
 
 type When = Pick<Moment, 'save' | 'lamps'>
-const byLamps = ({ lamps }: When) => lamps
+export const byLamps = ({ lamps }: When) => lamps
 /** How far it is from dusk to properly dark, from 0 to 1. */
-const darkness = ({ save, lamps }: When) => skyAt(save.minute, monthOf(save.day)).night * lamps
+export const darkness = ({ save, lamps }: When) => skyAt(save.minute, monthOf(save.day)).night * lamps
 /** There as much as `share` says, and not there at all when it says nothing. */
-function fadesIn(share: (when: When) => number, look: (when: When) => string = () => 'plain'): Pick<Sprite, 'now' | 'alpha'> {
+export function fadesIn(share: (when: When) => number, look: (when: When) => string = () => 'plain'): Pick<Sprite, 'now' | 'alpha'> {
   return { now: moment => share(moment) > 0 ? look(moment) : null, alpha: share }
 }
 
@@ -59,8 +59,8 @@ function paintWeather(name: SheetName, isNear: boolean) {
   })
 }
 
-/** Rain, snow or fog between the village and the glass. It stays out there. */
-const weather = [false, true].map((isNear): Sprite => {
+/** Rain, snow or fog between the village, or the country, and the glass. It stays out there. */
+export const weatherOutside = [false, true].map((isNear): Sprite => {
   const looks = Object.fromEntries((Object.keys(SHEETS) as SheetName[]).map(name => [name, () => paintWeather(name, isNear)]))
   const nameIn = ({ save }: Pick<Moment, 'save'>) => Object.keys(SHEETS).find((name): name is SheetName => name === weatherOn(save)) ?? null
   return {
@@ -78,12 +78,17 @@ const weather = [false, true].map((isNear): Sprite => {
   }
 })
 
-/** The far things, then the near things. Each has its night laid over it, and then its lamps. */
-const outside: Sprite[] = [
+/** The sky and the hills, which are the same from the railcar. Each has its night laid over it, and then its lamps. */
+export const farAway: Sprite[] = [
   { name: 'night-sky', layer: 'floor', x: LEFT, feet: TOP + SKY_DEEP, looks: { plain: paintNightSky }, ...fadesIn(darkness) },
   ...goingPast('hills', LAP.hills, SPEED.hills, 3, { feet: FAR.feet, looks: { plain: () => outThere(paintHills) } }),
   ...goingPast('hills-night', LAP.hills, SPEED.hills, 3, { feet: FAR.feet, looks: { plain: () => atNight(outThere(paintHills)) }, ...fadesIn(darkness) }),
   ...goingPast('hills-lit', LAP.hills, SPEED.hills, 3, { feet: FAR.feet, looks: { plain: () => paintHillsLit(false), lighthouse: () => paintHillsLit(true) }, ...fadesIn(byLamps, ({ save }) => isLit(save) ? 'lighthouse' : 'plain') }),
+]
+
+/** The far things, then the near things. */
+const outside: Sprite[] = [
+  ...farAway,
   ...goingPast('village', LAP.village, SPEED.village, 2, { feet: TOP + HIGH, looks: { plain: () => outThere(paintVillage) } }),
   ...goingPast('village-night', LAP.village, SPEED.village, 2, { feet: TOP + HIGH, looks: { plain: () => atNight(outThere(paintVillage)) }, ...fadesIn(darkness) }),
   { name: 'dusk', layer: 'floor', x: LEFT, feet: TOP + HIGH, looks: { plain: paintDusk }, ...fadesIn(moment => moment.lamps - darkness(moment)) },
@@ -127,7 +132,7 @@ const beam: Sprite = {
 
 /** It has lamps of its own, so when it is blue outside it is only a little less bright in here. */
 const LAMPLIGHT: Colour = [255, 238, 208]
-function inTheTram(_: Save, { colour, lamps, shadows }: Light): Light {
+export function inTheTram(_: Save, { colour, lamps, shadows }: Light): Light {
   return { colour: colour.map((part, channel) => Math.round(part + (LAMPLIGHT[channel]! - part) * lamps * 0.78)) as Colour, lamps, shadows }
 }
 
@@ -139,7 +144,7 @@ const inside: Place = {
   light: inTheTram,
   sprites: [
     ...outside,
-    ...weather,
+    ...weatherOutside,
     gull,
     { name: 'inside', layer: 'floor', x: LEFT, feet: TOP + HIGH, looks: { plain: paintInside } },
     ...seats,

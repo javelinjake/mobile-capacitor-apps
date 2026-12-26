@@ -12,7 +12,10 @@ import { isInReach, needsYou, wantsYou } from './talk'
 
 /** Sleeping in: the bed goes past the days when nobody needs anything, one night at a time. */
 
-/** Somebody has something to say to you, and there is still an hour of today when you could walk up to them and hear it. */
+/**
+ * Somebody has something to say to you, and there is still an hour of today when you could walk up to them and hear it. Down
+ * the line is no walk: nobody there ever says a day, so nobody there is kept waiting by a lie-in.
+ */
 function isAnybodyAfterAWord(village: Village, save: Save): boolean {
   const hours = Array.from({ length: Math.max(0, Math.ceil((BEDTIME - save.minute) / 60)) }, (_, hour) => save.minute + hour * 60)
   const people = hasSaidNotNow(village, save) ? needsYou(village, save) : wantsYou(village, save)

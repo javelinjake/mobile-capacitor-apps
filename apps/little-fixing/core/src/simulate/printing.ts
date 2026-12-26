@@ -9,6 +9,7 @@ import { boxUp } from '../rules/orders'
 import { FOR_THE_STALL, hasStall, startSale, whyNotSale } from '../rules/printing'
 import { startJob } from './bench'
 import { plasticFor } from './kinds'
+import { isForLater } from './trips'
 
 /** What the player does by their printers: take what is ready, put the next things on, and box up the orders. */
 
@@ -86,9 +87,9 @@ export function fillPrinters(village: Village, save: Save, kind: Kind): Save {
   return startForStall(village, startOrders(village, startJobs(village, save, kind)))
 }
 
-/** Parts for jobs, as many as there are hands for. */
+/** Parts for jobs, as many as there are hands for. What is for down the line waits for the next trip. */
 function takeJobs(save: Save): Save {
-  return save.shelf.filter(print => !print.for && !print.bench).reduce((after, { part }) => pickUp(after, part), save)
+  return save.shelf.filter(print => !print.for && !print.bench && !isForLater(print.part)).reduce((after, { part }) => pickUp(after, part), save)
 }
 
 const isPrinting = (save: Save) => ownPrinters(save).some(({ job }) => job)

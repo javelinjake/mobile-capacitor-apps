@@ -1,5 +1,5 @@
 import type { Neighbour } from '../places/looking'
-import type { BenchId, Delivery, PlaceId, PlasticId, Save, Seller, SkillId } from '../rules/types'
+import type { BenchId, Delivery, PlaceId, PlasticId, Save, Seller, SkillId, VillageId } from '../rules/types'
 import type { Line } from '../story/types'
 
 /** A page over the village. */
@@ -22,6 +22,9 @@ export type Page
     | { kind: 'stall' }
     | { kind: 'ticket' }
     | { kind: 'tram' }
+    | { kind: 'railcar' }
+    /** A village down the line, with everything mended. */
+    | { kind: 'finale', village: VillageId }
     | { kind: 'ending' }
     /** Somebody asking for something nobody needs, or the choice half way through it. */
     | { kind: 'quest', quest: string }

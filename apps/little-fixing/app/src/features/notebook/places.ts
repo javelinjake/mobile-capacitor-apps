@@ -1,9 +1,9 @@
-import type { AreaId, RoomId, Save, Village } from '@ld/little-fixing-core'
+import type { AreaId, NearbyId, RoomId, Save, Village } from '@ld/little-fixing-core'
 import { areaName, canGo, isDone, rooms } from '@ld/little-fixing-core'
 
 /** One of the nine places, for the map and the tram. */
 export interface Place {
-  id: AreaId
+  id: NearbyId
   name: string
   /** You are in it. */
   isHere: boolean

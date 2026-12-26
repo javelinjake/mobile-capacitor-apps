@@ -8,6 +8,7 @@ import { PIER_AND_STATION } from './pier-and-station'
 import { QUESTS } from './quests'
 import { SPOOLS } from './spools'
 import { THINGS } from './things'
+import { VILLAGE_ICONS } from './villages'
 import { WORKS_TO_LIGHTHOUSE } from './works-to-lighthouse'
 
 /**
@@ -25,6 +26,7 @@ export const ICONS: Record<string, readonly string[]> = {
   ...THINGS,
   ...SPOOLS,
   ...DAYS,
+  ...VILLAGE_ICONS,
 }
 
 /** How wide and high an icon is painted: 12 pixels of drawing, and one of outline all round. */

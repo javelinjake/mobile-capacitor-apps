@@ -2,6 +2,7 @@ import type { SkillId, Who } from '../rules/types'
 import type { Line } from './types'
 import { tell, voice } from './say'
 import { isOrAre } from './told'
+import { villageNeat } from './villages'
 
 /** What is said about the bench: what teaches you each skill, a job done neatly, and what comes of a first layer. */
 
@@ -106,6 +107,7 @@ export const neatWords: Record<Who, readonly string[]> = {
     'That’s right. I don’t say that often. I’ve just said it.',
     'Good. I’d have done it that way. I did do it that way, once.',
   ],
+  ...villageNeat,
 }
 
 /** From somebody you have not met, who only writes notes. */

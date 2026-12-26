@@ -74,6 +74,55 @@ describe('what you hear', () => {
     expect(heard).toEqual([['in garden', 'door'], ['in tram', 'tram-bell'], ['in street']])
   })
 
+  it('is a horn for the railcar, getting on and getting off', () => {
+    // 1. Set up: Arthur’s yard, and the seat by the window
+    const [yard, seat] = [listening({ room: 'station' }), listening({ room: 'railcar' })]
+
+    // 2. Do one thing: get on, and get off at the other end, at ten past
+    const heard = [yard.then({ room: 'railcar' }), seat.then({ room: 'much-rattling', save: { ...save, minute: 610 } })]
+
+    // 3. Check: once each
+    expect(heard).toEqual([['in railcar', 'horn'], ['in much-rattling', 'horn']])
+  })
+
+  it('is a train on the hour in Much Rattling, and everything that is loose, until the pads are in', () => {
+    // 1. Set up: just before eleven in the tea room, with the pads out and with them in, and in the garden at home
+    const early = { ...save, minute: 659 }
+    const mended = { ...early, fitted: { 'viaduct-pads': { day: 1, plastic: 'TPU' as const, pieces: 1 } } }
+    const [loose, quiet, home] = [listening({ room: 'tea-room', save: early }), listening({ room: 'tea-room', save: mended }), listening({ room: 'garden', save: early })]
+
+    // 2. Do one thing: let the hour come, and in the first of them walk out into the lane under it
+    const heard = [loose.then({ save: { ...early, minute: 660 } }), loose.then({ room: 'much-rattling' }), quiet.then({ save: { ...mended, minute: 660 } }), home.then({ save: { ...early, minute: 660 } })]
+
+    // 3. Check: once, with the rattling only while there is something loose, and nothing at all at home
+    expect(heard).toEqual([['train', 'cups'], ['in much-rattling', 'door'], ['train'], []])
+  })
+
+  it('is the clock striking under the train, from when Cyril has heard it, and never while anything rattles', () => {
+    // 1. Set up: just before eleven in the lane with the pads in, before the last scene and after it, and after it with the pads split
+    const mended = { ...save, minute: 659, fitted: { 'viaduct-pads': { day: 1, plastic: 'TPU' as const, pieces: 1 } } }
+    const heardIt = { ...mended, seen: ['much-rattling-mended'] }
+    const split = { ...heardIt, asked: ['viaduct-pads'], fitted: { 'viaduct-pads': { day: 1, plastic: 'PLA' as const, pieces: 1 } } }
+
+    // 2. Do one thing: let the hour come in each
+    const heard = [mended, heardIt, split].map(from => listening({ room: 'much-rattling', save: from }).then({ save: { ...from, minute: 660 } }))
+
+    // 3. Check: only the second time
+    expect(heard).toEqual([['train'], ['train', 'bong'], ['train', 'cups']])
+  })
+
+  it('leaves the last train to the last scene', () => {
+    // 1. Set up: the lane, just before four
+    const early = { ...save, minute: 959 }
+    const { then } = listening({ room: 'much-rattling', save: early })
+
+    // 2. Do one thing: come to the hour with the scene over the top
+    const heard = then({ save: { ...early, minute: 960 }, page: { kind: 'finale', village: 'much-rattling' } })
+
+    // 3. Check: not a sound, until the scene is ready for it
+    expect(heard).toEqual([])
+  })
+
   it('is a voice for somebody, and nothing when the game itself is telling you', () => {
     // 1. Set up: quiet
     const { then } = listening()

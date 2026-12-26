@@ -1,4 +1,4 @@
-import { partWords, rooms, scenes, village } from '@ld/little-fixing-core'
+import { arriving, partWords, rooms, scenes, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { gameFrom, mendedBut } from './play'
 import { questsAnswered } from './side-quests'
@@ -21,7 +21,7 @@ function atTheDoor() {
     lastFitted: { Ida: 24 },
     asked: ['lighthouse-door-handle'],
     carrying: [{ part: 'lighthouse-door-handle', plastic: 'ASA' }],
-    seen: scenes.map(({ id }) => id).filter(id => id !== SCENE && !id.startsWith('carry-')),
+    seen: scenes.map(({ id }) => id).filter(id => id !== SCENE && !id.startsWith('carry-') && id !== arriving('much-rattling')),
     quests: questsAnswered(0),
   }, { room: 'harbour', ...rooms.harbour.entrances['from-lighthouse']!, facing: 'up' })
 }
@@ -44,7 +44,7 @@ describe('the lighthouse, once its door has a handle', () => {
     const atTheTop = listen()
 
     // 3. Check: the line led there, Bex said it all beside the lens, and goes once you are out of the way of the stairs. Then
-    // there is only the wait for Ida
+    // nobody at home needs anything, which leaves the railcar
     expect(atTheBottom).toContain(partWords['lighthouse-door-handle']!.fitted[0]!.words)
     expect(goal).toBe('Bex wants to see the lens')
     expect(shown().room).toBe('lens-room')
@@ -52,6 +52,6 @@ describe('the lighthouse, once its door has a handle', () => {
     expect(isBexHere()).toBe(true)
     goTo({ x: 3, y: 7 })
     pass(10)
-    expect([isBexHere(), shown().goal]).toEqual([false, 'Nobody needs you until Saturday. There’s bed'])
+    expect([isBexHere(), shown().goal]).toEqual([false, 'The railcar goes to Much Rattling'])
   })
 })

@@ -195,6 +195,25 @@ describe('the calendar in the notebook', () => {
     expect(words[1]).toEqual(expect.arrayContaining(['Your stall on the pier, 5:00pm to 10:00pm. 2 things in the box for it.']))
   })
 
+  it('has your table in the lane on a Wednesday, apart from the stall on the pier, and says who did it with you', () => {
+    // 1. Set up: a Monday and a Thursday in September with both of them yours, one thing in the box, and the table opened on the Wednesday between
+    const both = (day: number): Partial<Save> => ({ ...TUESDAY, day, hasTicket: true, open: village.areas.map(({ id }) => id), fitted: mended(1, 'gate-handle', 'stall-pegs', 'ticket-machine-gear'), rewards: ['lane-stall'], stock: { 'vent-clips': 1 } })
+    const wednesday = (save: Partial<Save>) => {
+      openCalendar(save)
+      choose(/^Wednesday in September/)
+      const words = read().slice(1)
+      cleanup()
+      return words
+    }
+
+    // 2. Do one thing: read that Wednesday from before and from after
+    const [before, after] = [wednesday(both(29)), wednesday({ ...both(32), lastStall: 31 })]
+
+    // 3. Check: where, when and what for, and then that Hilda was there too
+    expect(before).toEqual(['Your table at Much Rattling, 11:00am to 5:00pm. 1 thing in the box for it.'])
+    expect(after).toEqual(['You and Hilda did the table at Much Rattling.'])
+  })
+
   it('has a parcel on the morning the slip said it would come', () => {
     // 1. Set up: Tuesday in May with £100, and Pat has told you about the van
     const { shown } = openPage({ kind: 'ordering' }, { save: { ...TUESDAY, minute: 600, cash: 100, seen: [PATS_VAN] } })

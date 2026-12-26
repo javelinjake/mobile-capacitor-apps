@@ -1,9 +1,10 @@
-import type { GearId, Village } from '../rules/types'
+import type { GearId, Village, VillageId } from '../rules/types'
 import type { Kind } from './kinds'
 import type { Played } from './play'
 import type { Milestone, Missed } from './year'
 import { monthOf } from '../rules/calendar'
-import { countFitted, isDone } from '../rules/items'
+import { everyPart, isDone } from '../rules/items'
+import { villages } from '../rules/villages'
 import { partsFor } from './kinds'
 import { daysOf, furthestOff, IN_ITS_MONTH, NEAR_ENOUGH } from './year'
 
@@ -14,7 +15,7 @@ export interface Summary {
   games: number
   /** Games they got to the end of inside a year. */
   finished: number
-  /** The fewest parts anybody fitted, and how many there are in the village. */
+  /** The fewest parts anybody fitted, and how many there are: the 60, and what is down the line for somebody who goes. */
   parts: number
   outOf: number
   /** The names of any fitted in that game which this player had no use for, but was asked for first. */
@@ -30,7 +31,7 @@ export interface Summary {
   longestWait: number
   waitedFor: string
   /** The day each place opened, and the day the light came back on. Nothing for one that somebody never got to. */
-  opened: Partial<Record<Milestone, number>>
+  opened: Partial<Record<Milestone | VillageId, number>>
   /** Whichever was furthest from its month, in the worst of them all. */
   offMonth: Missed
   /** Minutes in the free month, by somebody who knows the way. */
@@ -53,25 +54,27 @@ const ALL_OF_IT: GearId[] = ['backpack', 'large-printer', 'bike', 'travelling-pr
 
 export function summarise(village: Village, kind: Kind, games: readonly Played[]): Summary {
   const middle = (measure: (game: Played) => number) => median(games.map(measure))
-  const fewest = games.reduce((least, game) => countFitted(village, game.save) < countFitted(village, least.save) ? game : least)
+  const count = ({ save }: Played) => everyPart(village).filter(({ id }) => isDone(village, save, id)).length
+  const fewest = games.reduce((least, game) => count(game) < count(least) ? game : least)
   const wanted = partsFor(village, kind)
   const longest = games.reduce((most, game) => game.longestWait > most.longestWait ? game : most)
   const days = games.map(daysOf)
   const milestones = (Object.keys(IN_ITS_MONTH) as Milestone[]).filter(id => days.every(game => game[id] !== undefined))
+  const reached = villages.map(({ id }) => id).filter(id => games.every(({ opened }) => opened[id] !== undefined))
   return {
     kind,
     games: games.length,
     finished: games.filter(({ finished }) => finished).length,
-    parts: countFitted(village, fewest.save),
-    outOf: village.parts.length,
-    extras: village.parts.filter(({ id }) => isDone(village, fewest.save, id) && !wanted.has(id)).map(({ name }) => name),
+    parts: count(fewest),
+    outOf: partsFor(village, { ...kind, parts: 'all' }).size,
+    extras: everyPart(village).filter(({ id }) => isDone(village, fewest.save, id) && !wanted.has(id)).map(({ name }) => name),
     days: middle(({ save }) => save.day),
     hours: middle(({ seconds }) => seconds / 3600),
     walking: middle(({ walking, seconds }) => walking / seconds),
     averageWalk: middle(({ between, walks }) => between / walks),
     longestWait: longest.longestWait / 60,
     waitedFor: longest.waitedFor,
-    opened: Object.fromEntries(milestones.map(id => [id, median(days.map(game => game[id]!))])),
+    opened: Object.fromEntries([...milestones, ...reached].map(id => [id, median(days.map(game => game[id]!))])),
     offMonth: furthestOff(games),
     may: middle(({ may }) => may / 60),
     emptyMornings: Math.max(...games.map(({ emptyMornings }) => emptyMornings)),
@@ -120,15 +123,15 @@ export function balanceTable(summaries: readonly Summary[]): string {
   ])
 }
 
-/** When each place opens and the light comes back, for each kind of player, under the month the map page has it in. */
+/** When each place opens and the light comes back, for each kind of player, under the month the map page has it in. Down the line has none: it is there from its first day, for anybody who wants it. */
 export function openedTable(village: Village, summaries: readonly Summary[]): string {
   const milestones = Object.keys(IN_ITS_MONTH) as Milestone[]
   const nameOf = (id: Milestone) => village.areas.find(area => area.id === id)?.name.replace(/^The (?:old )?/, '') ?? 'the light'
   return grid([
-    ['When each place opens', ...milestones.map(id => `${nameOf(id)}, ${IN_ITS_MONTH[id]}`), 'Furthest off', 'Empty mornings running'],
+    ['When each place opens', ...milestones.map(id => `${nameOf(id)}, ${IN_ITS_MONTH[id]}`), ...villages.map(({ name }) => name), 'Furthest off', 'Empty mornings running'],
     ...summaries.map(({ kind, opened, offMonth, emptyMornings }) => [
       kind.name,
-      ...milestones.map(id => opened[id] === undefined ? 'never' : `${monthOf(Math.round(opened[id]))}, day ${round(opened[id])}`),
+      ...[...milestones, ...villages.map(({ id }) => id)].map(id => opened[id] === undefined ? 'never' : `${monthOf(Math.round(opened[id]))}, day ${round(opened[id])}`),
       offMonth.days === 0 ? 'none' : `${offMonth.days} days, ${nameOf(offMonth.milestone)}`,
       String(emptyMornings),
     ]),

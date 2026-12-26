@@ -1,4 +1,5 @@
-import type { Camera, Picture, Point } from './shots'
+import type { Camera, Picture } from './shots'
+import type { Film } from '@/components/Film'
 import { paintBeam, paintFarBoats, paintLampOn, paintRedBoat } from '@/world/art/scenes/ending/beam'
 import { galleryFeet, galleryLamp, paintGallery, paintGallerySky, paintLensRoom } from '@/world/art/scenes/ending/lamp-room'
 import { LAMP, SHORE } from '@/world/art/scenes/ending/places'
@@ -8,11 +9,6 @@ import { beamAt, boatAt, boatsAnswering, cameraAt, CLOSE, cornerOf, FADE_SECONDS
 /** Somebody shuts their eyes every few seconds, each in turn. */
 const BLINK = { every: 2.7, lasts: 0.16 }
 
-export interface Film {
-  /** Draws the next moment of a shot, `seconds` after the last. Says how much bigger than life to show it, and about where. */
-  draw: (shot: number, seconds: number, isCalm: boolean) => { zoom: number, about: Point }
-}
-
 /** Paints a thing the first time it is wanted, and keeps it for as long as the film. */
 function once<Thing>(paint: () => Thing): () => Thing {
   let kept: Thing | undefined
@@ -20,7 +16,7 @@ function once<Thing>(paint: () => Thing): () => Thing {
 }
 
 /** The ending on one small canvas, sized in art pixels. Let go of it and everything it painted goes too. */
-export function createFilm(canvas: HTMLCanvasElement): Film {
+export function createFilm(canvas: HTMLCanvasElement): Film<number> {
   const view = { width: canvas.width, height: canvas.height }
   const brush = canvas.getContext('2d')
   const night = once(() => paintShore(false))

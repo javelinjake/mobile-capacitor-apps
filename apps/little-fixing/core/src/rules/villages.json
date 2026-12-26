@@ -1,0 +1,22 @@
+{
+  "railcar": { "needs": "ticket-machine-gear", "takes": 60, "from": 480, "until": 1080 },
+  "trainsOver": { "takes": 8 },
+  "villages": [
+    {
+      "id": "much-rattling",
+      "name": "Much Rattling",
+      "from": 22,
+      "rooms": ["much-rattling", "tea-room", "clock-tower"],
+      "people": ["Hilda", "Cyril", "Bea"],
+      "opensSideAt": 4,
+      "jobs": ["cup-rail-caps", "teapot-lid-ring", "window-wedges", "drum-foot", "lamp-post-collar", "shop-sign-hook"],
+      "side": ["ear-trumpet", "bell-rope-guide", "drumstick-tips"],
+      "big": ["bell-clapper-collar", "viaduct-pads"],
+      "gives": {
+        "design": "rocking-horse",
+        "reward": "lane-stall",
+        "stall": { "day": "Wednesday", "opens": 660, "closes": 1020 }
+      }
+    }
+  ]
+}

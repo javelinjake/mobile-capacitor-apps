@@ -1,24 +1,18 @@
 import type { Save, Village, Who } from '../rules/types'
-import type { RoomId, Standing } from './types'
+import type { RoomId, Standing, Stay } from './types'
 import { isSaturday } from '../rules/calendar'
 import { helpers } from '../rules/helpers'
 import { find } from '../rules/items'
 import { asksToday, isForJob } from '../rules/jobs'
 import { STALL_CLOSES, STALL_OPENS } from '../rules/stall'
+import { isVillageOpen, villageOfPerson } from '../rules/villages'
 import { partWords } from '../story/parts'
 import { scenes } from '../story/scenes'
 import { isNightOfTheLight, isRedBoatOut, wrenIsAsleep } from '../story/when'
 import { rooms } from './rooms'
+import { villageDays } from './villages'
 
 /** Where everybody is, by the time of day and by what you have mended. */
-
-interface Stay {
-  /** Village minutes since midnight. */
-  from: number
-  room: RoomId
-  spot: string
-  when?: (save: Save, village: Village) => boolean
-}
 
 const at = (hour: number) => hour * 60
 const isIn = (part: string) => (save: Save) => save.fitted[part] !== undefined
@@ -143,6 +137,7 @@ const days: Record<Who, Stay[]> = {
     { from: at(12), room: 'works', spot: 'gear', when: isDown },
     { from: at(18), room: 'kitchen', spot: 'table', when: isDown },
   ],
+  ...villageDays,
 }
 
 /** Not in the village yet. */
@@ -182,6 +177,9 @@ const PEOPLE = Object.keys(days) as Who[]
  */
 export function whereIs(village: Village, save: Save, who: Who, here?: RoomId): Whereabouts | null {
   if (arrives[who] && !arrives[who](save))
+    return null
+  const theirs = villageOfPerson(who)
+  if (theirs && !isVillageOpen(save, theirs.id))
     return null
   const calls = [...waitsForTheLight(village, save, who), ...onStage(village, save, who), ...cameToWatch(village, save, who)]
   const called = calls.find(({ room }) => room === here) ?? calls[0]

@@ -32,10 +32,11 @@ export function isNeatJob(village: Village, save: Save, partId: string): boolean
   return isNeat === true || (madeIn === plastic && skills.length + eachPiece.length === 0)
 }
 
-/** Mended, but not neatly or with something showing, and nothing in the notebook about it already. */
+/** Mended, but not neatly or with something showing, and nothing in the notebook about it already. Not one that has gone off with somebody: there is nowhere left to put another. */
 export function canDoAgain(village: Village, save: Save, partId: string): boolean {
   return isDone(village, save, partId)
     && !save.asked.includes(partId)
+    && !isTakenAway(village, save, partId)
     && (!isNeatJob(village, save, partId) || whatShows(village, save, partId) !== null)
 }
 

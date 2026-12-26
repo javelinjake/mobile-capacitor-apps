@@ -1,8 +1,19 @@
-import type { Answer, Copy, Customer, Talker } from '@ld/little-fixing-core'
+import type { Answer, Copy, Customer, Pitch, Talker } from '@ld/little-fixing-core'
 import type { Evening } from '@/game/evening'
-import { aCopy, answer, copyKey, copyName, fill, find, findItem, finishCalled, hasStory, pounds, readCopy, village } from '@ld/little-fixing-core'
+import { aCopy, answer, copyKey, copyName, dayName, fill, find, findItem, finishCalled, hasStory, isSaturday, pounds, readCopy, village } from '@ld/little-fixing-core'
 
 /** The evening in words. What people say is the story’s; this puts the things and the prices in. */
+
+/** Where it is, for somebody who cannot see the picture. */
+export const SEEN: Partial<Record<Pitch['area'], string>> = {
+  'pier': 'Your stall on the pier with the lights on.',
+  'much-rattling': 'Your table in the lane at Much Rattling, outside the tea room.',
+}
+
+/** When nobody wanted anything. It has not happened to anyone yet. */
+export function unsold(day: number): { title: string, words: string } {
+  return { title: isSaturday(day) ? 'Nobody, tonight.' : 'Nobody, today.', words: `It all goes back in the box for next ${dayName(day)}.` }
+}
 
 /** What is in their hand, in the middle of a sentence. */
 const heldUp = ({ item, finish }: Copy) => aCopy(findItem(village, item), finish && finishCalled(village, finish))

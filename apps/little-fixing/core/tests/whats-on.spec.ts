@@ -117,7 +117,7 @@ describe('what a day holds', () => {
     // 3. Check: none, and then two Fridays and two Saturdays, with what is in the box. Nothing is still down for a day that is over
     expect(days).toEqual([[], [33, 34, 40, 41], [40, 41]])
     expect(on(both, 33, 'market')).toBeDefined()
-    expect(on(both, 34, 'stall')).toEqual({ kind: 'stall', isOver: false, inTheBox: 3 })
+    expect(on(both, 34, 'stall')).toEqual({ kind: 'stall', pitch: { area: 'pier', opens: 1020, closes: 1320 }, isOver: false, inTheBox: 3 })
   })
 
   it('has one stall a week, and it is over once it has been', () => {

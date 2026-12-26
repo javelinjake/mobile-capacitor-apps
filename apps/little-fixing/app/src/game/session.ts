@@ -3,9 +3,9 @@ import type { Stall } from './evening'
 import type { Kept } from './kept'
 import type { Now } from './now'
 import type { AppPage } from './pages'
-import type { Stop } from './ride'
+import type { Halt, Stop } from './ride'
 import type { SessionOptions } from './shown'
-import { describe, endingOver, isFree, rooms, TILES_A_SECOND, wantsYou } from '@ld/little-fixing-core'
+import { describe, isFree, pageOver, rooms, TILES_A_SECOND, wantsYou } from '@ld/little-fixing-core'
 import { createCast } from './cast'
 import { createDoors } from './doors'
 import { createStall } from './evening'
@@ -19,6 +19,7 @@ import { createMornings } from './mornings'
 import { lately } from './noticing'
 import { createPages } from './pages'
 import { createTram } from './ride'
+import { createRiding } from './riding'
 import { createScreen } from './screen'
 import { BED_SPEED, BIKE_SPEED, CLOCK_SPEED, LONGEST_FRAME, SITTING_DARK } from './speeds'
 import { createTalk } from './talk'
@@ -33,7 +34,7 @@ export { BED_SPEED, CLICK_PAUSE, CLOCK_SPEED } from './speeds'
  * frame and reads where everyone is; React subscribes to `shown` and passes on the buttons. Neither changes the save.
  *
  * This file only puts the pieces together and passes things on. `hands` is what you press, `happening` what comes of it,
- * `doors` how you get about, `hours` the clock and `mornings` your bed.
+ * `doors` and `riding` how you get about, `hours` the clock and `mornings` your bed.
  */
 export function createSession(start: Kept, { village, roll, pace = () => 1, isLed = () => false, isOnTitle = false, onFit, onKeep }: SessionOptions) {
   const now: Now = { save: start.save, room: rooms[start.here.room], isSitting: false, wantsPress: false }
@@ -63,8 +64,9 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
   const { look } = inFront
   const happening = createHappening({ village, now, walker, cast, pages, talk, way, look, onFit })
   const { say, apply, playDue } = happening
-  const doors = createDoors({ now, walker, cast, fade, tram, talk, say, look, playDue })
+  const doors = createDoors({ now, walker, cast, fade, tram, look, playDue })
   const mornings = createMornings({ village, now, doors, pages, tram, say })
+  const riding = createRiding({ village, now, doors, mornings, pages, fade, tram, talk, stall, say })
   const hours = createHours({ village, now, walker, cast, tram, stall, look, apply, nodOff: mornings.nodOff })
   const hands = createHands({ village, now, roll, thumbs, walker, cast, pages, fade, talk, stall, inFront, apply, playDue })
 
@@ -88,8 +90,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
 
   const kept = (): Kept => ({
     save: tram.toKeep(now.save, talk.isOn),
-    // Half way along the line there is nowhere to come back to, so you get off where you were going.
-    here: tram.to ? { room: tram.to, ...rooms[tram.to].entrances['off-the-tram']! } : { room: now.room.id, at: walker.at, facing: walker.facing },
+    here: tram.keeps ?? { room: now.room.id, at: walker.at, facing: walker.facing },
     following: way.following,
     played,
   })
@@ -160,7 +161,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
         // Somebody has walked in and got to where they were going: it may be them that a scene is waiting for.
         if (cast.advance(seconds, walker.at) && hands.isFree && !walker.isMoving)
           playDue()
-        doors.moveRide(seconds)
+        riding.advance(seconds)
         if (hands.isFree) {
           isPassing = true
           hours.pass(seconds * CLOCK_SPEED * pace())
@@ -234,8 +235,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
 
     /** A page's own button. The ending counts as seen only now: until here, closing the app brings all of it round again. */
     closePage() {
-      if (pages.top?.kind === 'ending')
-        now.save = endingOver(now.save)
+      now.save = pageOver(now.save, pages.top)
       pages.close()
       look()
       playDue()
@@ -270,8 +270,12 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
     },
 
     catchTram(to: Stop) {
-      pages.clear()
-      doors.catchTram(to)
+      riding.catchTram(to)
+      publish()
+    },
+
+    catchRailcar(to: Halt) {
+      riding.catchRailcar(to)
       publish()
     },
 
@@ -284,7 +288,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
     },
 
     kept,
-    /** Saturday evening on the pier, for the page about it. */
+    /** Saturday evening on the pier, or Wednesday in a lane, for the page about it. */
     stall: stall as Stall,
     getShown: () => screen.now!,
     subscribe: screen.subscribe,

@@ -1,0 +1,88 @@
+import type { Save } from '@ld/little-fixing-core'
+import type { Kept } from '@/game/kept'
+import { villageStories } from '@ld/little-fixing-core'
+import { cleanup, fireEvent, screen } from '@testing-library/react'
+import { afterEach, describe, expect, it } from 'vitest'
+import { LANE, railcarSave, STATION } from '../down-the-line'
+import { openPage } from '../page'
+
+afterEach(cleanup)
+
+const { nobodyKnows, before } = villageStories['much-rattling'].known
+const openRailcar = (save: Partial<Save>, here: Kept['here'] = STATION) => openPage({ kind: 'railcar' }, { save, here })
+const buttons = () => screen.getAllByRole('button').map(({ textContent }) => textContent)
+
+describe('the railcar page', () => {
+  it('says how long it takes and when it goes, and what anybody knows about the other end', () => {
+    // 1. Set up: Arthur’s yard at ten in the morning, and somebody who has never been
+    openRailcar(railcarSave())
+
+    // 2. Do one thing: read it
+    const words = screen.getByText(/each way/).textContent
+
+    // 3. Check: an hour, eight until six, and very little is known about Much Rattling
+    expect(words).toBe('1 hour each way. Out from 8:00am until 6:00pm, and home whenever you like.')
+    expect(buttons()).toEqual([`Much Rattling${nobodyKnows}`, 'Stay here'])
+  })
+
+  it('knows more once you have been, and how far you have got', () => {
+    // 1. Set up: three of the eleven are in
+    openRailcar(railcarSave(3))
+
+    // 2. Do one thing: read what is on the button
+    const [there] = buttons()
+
+    // 3. Check: the trouble it is in, and three of eleven
+    expect(there).toBe(`Much Rattling${before}3 of 11 mended`)
+  })
+
+  it('will not go out after six, and says when it will', () => {
+    // 1. Set up: a quarter past six, in the yard
+    openRailcar(railcarSave(3, { minute: 18 * 60 + 15 }))
+
+    // 2. Do one thing: look for what can be pressed
+    const found = buttons()
+
+    // 3. Check: only staying, and the next one is in the morning
+    expect(found).toEqual(['Stay here'])
+    screen.getByText('The next one out is at 8:00am.')
+  })
+
+  it('always takes you home, however late it has got', () => {
+    // 1. Set up: twenty past eleven at night, in the lane
+    const { session, shown } = openRailcar(railcarSave(3, { minute: 23 * 60 + 20 }), LANE)
+
+    // 2. Do one thing: choose home
+    fireEvent.click(screen.getByRole('button', { name: /^Little Fixing/ }))
+
+    // 3. Check: you are on your way
+    expect(session.isRiding).toBe(true)
+    expect(shown().page).toBeNull()
+  })
+
+  it('says so if everybody is waiting for you, at both ends of the line', () => {
+    // 1. Set up: all eleven in and the last scene still to come, in the yard, and then in the lane
+    const save = railcarSave(11, { seen: ['did-it-strike', 'that-was-it'] })
+
+    // 2. Do one thing: read the page at each end
+    openRailcar(save)
+    const [there] = buttons()
+    cleanup()
+    openRailcar(save, LANE)
+
+    // 3. Check: it is on the button to Much Rattling, and where you are once you are in it
+    expect(there).toBe('Much RattlingEverybody’s out by the clock tower.All 11 mended')
+    screen.getByText('You’re here. Everybody’s out by the clock tower.')
+  })
+
+  it('lets you stay', () => {
+    // 1. Set up: in the yard
+    const { session, shown } = openRailcar(railcarSave())
+
+    // 2. Do one thing: change your mind
+    fireEvent.click(screen.getByRole('button', { name: 'Stay here' }))
+
+    // 3. Check: no page and no railcar
+    expect([shown().page, session.isRiding]).toEqual([null, false])
+  })
+})

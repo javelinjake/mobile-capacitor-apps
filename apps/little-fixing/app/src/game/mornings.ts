@@ -39,9 +39,11 @@ export function createMornings({ village, now, doors, pages, tram, say }: Around
       wakeUp(evening => (night === 'slept' ? sleep : sleepIn)(village, evening), night)
     },
 
-    /** It is one in the morning, and you are still up. */
-    nodOff() {
-      wakeUp(evening => passTime(village, evening, 1), now.isSitting ? 'nodded-off-sitting' : 'nodded-off')
+    /** It is one in the morning, and you are still up: on your feet, on a bench, or on the railcar, which has these minutes to go. */
+    nodOff(minutes = 1) {
+      wakeUp(evening => passTime(village, evening, minutes), now.isSitting ? 'nodded-off-sitting' : tram.takes > 0 ? 'nodded-off-riding' : 'nodded-off')
     },
   }
 }
+
+export type Mornings = ReturnType<typeof createMornings>

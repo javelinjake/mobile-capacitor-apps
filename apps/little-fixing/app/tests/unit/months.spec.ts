@@ -312,7 +312,7 @@ describe('what a month does to a place', () => {
 
   it('has bare earth in every tub that somebody says is empty', () => {
     // 1. Set up: the tubs there are words about, and whether there is anything green in one
-    const TUBS = [['street', 'tub-steps'], ['street', 'tub-stop'], ['pier', 'tub'], ['station', 'geraniums'], ['harbour', 'flower-boat']] as const
+    const TUBS = [['street', 'tub-steps'], ['street', 'tub-stop'], ['pier', 'tub'], ['station', 'geraniums'], ['harbour', 'flower-boat'], ['much-rattling', 'window-box']] as const
     const isGreen = (stroke: string) => {
       const [red, green, blue] = [1, 3, 5].map(at => Number.parseInt(stroke.slice(at, at + 2), 16)) as [number, number, number]
       return stroke.startsWith('#') && green > red + 8 && green > blue + 8

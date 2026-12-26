@@ -14,7 +14,7 @@ import { BREATHS } from './air/weather'
 import { paintDust, paintFootprint } from './art/bits'
 import { icon } from './art/icons'
 import { DARK } from './art/paint'
-import { cameraAt, liftFor, slide } from './camera'
+import { cameraAt, liftFor, shakeAt, slide } from './camera'
 import { createCrowd, feetOn, isBlinking, stepOf, tileUnder } from './crowd'
 import { dressOf, isSameDress } from './dress'
 import { createFlourish } from './flourish'
@@ -119,7 +119,7 @@ export class VillageScene extends Phaser.Scene {
     const { width, height } = this.scale
     const look = cameraAt({ ...bounds, height: bounds.height + (hasWayOutBelow ? this.options.bottomRoom() : 0) }, { width, height }, { x: you.x, y: you.y - 12 })
     this.lift.to = session.isTalking ? this.liftNow(you.y - look.y, look.y, height) : 0
-    const view = { x: look.x + Math.round(this.aside), y: look.y + Math.round(this.lift.now), width, height }
+    const view = { x: look.x + Math.round(this.aside), y: look.y + Math.round(this.lift.now) + shakeAt(now, !isCalm && !!stage.place.shakes?.(session.save)), width, height }
     this.cameras.main.setScroll(view.x, view.y)
     this.air.draw({ id: stage.id, dress: stage.dress, minute: session.save.minute, lamps: light.lamps, now, isCalm, view, you, steps: session.walker.steps - this.stepsBefore, mouths: () => this.mouths(you) })
   }

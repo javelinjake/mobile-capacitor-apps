@@ -11,7 +11,7 @@ export interface Line {
 
 export const LONGEST_LINE = 110
 
-/** Everything said about one of the 60 parts. */
+/** Everything said about one of the parts. */
 export interface PartWords {
   /** The broken thing: "the radio". A says "Measure the radio". */
   thing: string
@@ -52,11 +52,11 @@ export interface Scene {
   opens?: Page
   /** It is somebody asking: this part goes in the notebook. */
   asks?: string
-  /** The clock goes on to this minute of the day while it plays, if it is not as late as that already. When it gets dark depends on the month. */
-  lastsUntil?: (day: number) => number
+  /** The clock goes on to this minute of the day while it plays, if it is not as late as that already. When it gets dark depends on the month. Or it goes on to the next whole hour. */
+  lastsUntil?: ((day: number) => number) | 'the-hour'
   /** Who has to be there. They come to the spot called `scene-<id>`, or `scene-<id>-2` and so on. */
   cast?: Who[]
-  /** What the line at the bottom says while it waits. Only for the few that nobody in the village would send you to. */
+  /** What the line at the bottom says while it waits. Only for the few that nobody in the village would send you to, and every one down the line that has to be walked up to: you could go home without it. */
   leads?: string
 }
 

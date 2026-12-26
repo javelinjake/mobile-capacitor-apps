@@ -49,6 +49,22 @@ export function snowOnCrown(brush: Brush, x: number, y: number, width: number, h
   }
 }
 
+/** A roof that goes up to a point, `tall` rows down from `top`. It is too steep to keep much, and most of that is lower down. */
+export function snowOnSpire(brush: Brush, middle: number, top: number, tall: number, halfAt: (row: number) => number) {
+  const lying = snowNow()
+  if (lying === 0)
+    return
+  for (let row = 0; row < tall; row++) {
+    const half = halfAt(row)
+    const deep = Math.round((lying === 2 ? 3 : 1) + row / tall * (lying === 2 ? 6 : 2) + (scatter(Math.floor(row / 2), middle, 845) - 0.5) * 3)
+    if (deep < 1 || (lying === 1 && isMelted(row * 2, middle)))
+      continue
+    box(brush, SNOW.top, middle - half, top + row, deep, 1)
+    box(brush, SNOW.shade, middle - half + deep, top + row, 1, 1)
+    box(brush, SNOW.face, middle + half - deep, top + row, deep, 1)
+  }
+}
+
 /** Pixels of clear air there have to be over an edge for snow to have landed on it. */
 const OPEN_SKY = 7
 

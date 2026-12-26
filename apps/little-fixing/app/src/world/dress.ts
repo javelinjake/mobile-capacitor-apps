@@ -5,6 +5,7 @@ import type { Sprite } from './places/types'
 import { firstOfTheMonth, monthOf, rooms, weatherOn } from '@ld/little-fixing-core'
 import { asItIs, wearing } from './art/kit/months'
 import { settled } from './art/kit/snow'
+import { villageKept, villageSheltered } from './months/villages'
 
 /** What today does to the room you are in, and which of the things in it take no notice. */
 
@@ -27,13 +28,14 @@ export function isSameDress(one: Dress, other: Dress) {
   return one.month === other.month && one.weather === other.weather && one.where === other.where && (one.day === other.day || !DAY_BY_DAY.includes(one.month))
 }
 
-/** Green, and not growing outdoors: paint, a sock, a tomato under glass, the van’s green tape, a book, a bottle, and the marrow, who has a cushion. */
+/** Green, and not growing outdoors: paint, a sock, a tomato under glass, the van’s green tape, the railcar, a book, a bottle, and the marrow, who has a cushion. */
 export const KEPT: Partial<Record<RoomId, readonly string[]>> = {
   allotments: ['marrow', 'hose', 'joint', 'standpipe', 'free-box', 'flask', 'bicycle', 'rosette', 'quest-judging-table'],
   harbour: ['quest-mags-bottle'],
-  station: ['levers', 'booth', 'model-railway', 'tea-bar', 'tea-table', 'signal-box', 'lost-property', 'suitcase', 'trolley'],
+  station: ['railcar', 'levers', 'booth', 'model-railway', 'tea-bar', 'tea-table', 'signal-box', 'lost-property', 'suitcase', 'trolley'],
   street: ['greenhouse', 'tomatoes', 'shop', 'quest-box-of-books', 'quest-swap-shelf', 'quest-swap-shelf-lane', 'quest-message-bottle', 'quest-ticket-punch'],
   garden: ['on-the-step', 'mending', 'parcel'],
+  ...villageKept,
 }
 
 /** Under a roof, in the water, or somebody, or white to begin with. Snow does not lie on them. */
@@ -45,6 +47,7 @@ export const SHELTERED: Partial<Record<RoomId, readonly string[]>> = {
   pier: ['cat', 'lamp-gull', 'bench-gull', 'end-gull', 'tram'],
   station: ['cat', 'quest-white-stones', 'booth', 'model-railway', 'hour-hand', 'minute-hand', 'departures', 'ticket-machine', 'lost-property', 'tea-bar', 'tea-table', 'photographer', 'peerer', 'works-door', 'works-crank', 'works-name', 'levers', 'pigeon-0', 'pigeon-1', 'pigeon-2', 'pigeon-3', 'pigeon-4', 'tram'],
   observatory: ['cat', 'sheep-lying', 'sheep-hiding', 'sheep-west', 'sheep-east', 'sheep-top'],
+  ...villageSheltered,
 }
 
 /** Made of snow already, or too low for any to show. */

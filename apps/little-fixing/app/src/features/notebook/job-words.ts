@@ -1,6 +1,6 @@
-import type { Quest, Save, Village, Who } from '@ld/little-fixing-core'
+import type { Quest, RoomId, Save, Village, VillageId, Who } from '@ld/little-fixing-core'
 import type { Shown } from '@/game/shown'
-import { canFind, find, hasCracked, inASentence, isDoingAgain, isUnsigned, jobState, nextFor, nextForQuest, noteWaiting, questWords, repairsIn, rooms, sceneAhead, stepOf, underWay, wantsAnother, whoElse } from '@ld/little-fixing-core'
+import { canFind, everyPart, find, hasBeenTo, hasCracked, inASentence, isDoingAgain, isUnsigned, isVillage, jobState, nextFor, nextForQuest, noteWaiting, questWords, repairsIn, rooms, sceneAhead, stepOf, underWay, villages, wantsAnother, whoElse } from '@ld/little-fixing-core'
 import { lowerFirst } from './places'
 
 /** One job, or one side quest, as the notebook has it. */
@@ -84,27 +84,37 @@ function clueFor(village: Village, save: Save, id: string): string {
 }
 
 /** Who else there is to see, and what nobody will tell you about: the note on the floor of the works, or who has gone on ahead. */
-export function elsewhere(village: Village, save: Save): string {
-  const others = whoElse(village, save)
+export function elsewhere(village: Village, save: Save, here: RoomId): string {
+  const near = afterAWord(whoElse(village, save, here))
+  const far = otherEnds(here).filter(({ id }) => id === null || hasBeenTo(save, id)).map(({ id, where }) => afterAWord(whoElse(village, save, id), where))
   const room = noteWaiting(village, save)?.rooms?.[0]
-  const ahead = sceneAhead(village, save)?.leads
+  const ahead = sceneAhead(village, save, here)?.leads
   return [
-    ...(others.length > 0 ? [afterAWord(others)] : []),
+    ...[near, ...far].filter(words => words !== ''),
     ...(room ? [`There’s something at ${inASentence(rooms[room].name)}.`] : []),
     ...(ahead ? [`${ahead}.`] : []),
   ].join(' ')
 }
 
-/** "Len and Pat are after a word." */
-export function afterAWord(names: readonly string[]): string {
+/** Everywhere that is a ride on the railcar from here. The villages, or home and any other village. */
+function otherEnds(here: RoomId): { id: VillageId | null, where: string }[] {
+  const { area } = rooms[here]
+  const away = villages.filter(({ id }) => id !== area).map(({ id, name }) => ({ id, where: ` at ${name}` }))
+  return isVillage(area) ? [{ id: null, where: ' at home' }, ...away] : away
+}
+
+/** "Len and Pat are after a word." Nothing, when nobody is. */
+export function afterAWord(names: readonly string[], where = ''): string {
+  if (names.length === 0)
+    return ''
   const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
-  return `${list} ${names.length > 1 ? 'are' : 'is'} after a word.`
+  return `${list} ${names.length > 1 ? 'are' : 'is'} after a word${where}.`
 }
 
 /** For a page with no jobs on it. */
 export function emptyWords(village: Village, save: Save, isWanted: boolean): string {
   // The one thing nobody in the village would think to tell you.
-  const canLook = village.parts.some(({ id }) => canFind(village, save, id)) ? ' Look at anything broken, and it goes in here.' : ''
+  const canLook = everyPart(village).some(({ id }) => canFind(village, save, id)) ? ' Look at anything broken, and it goes in here.' : ''
   if (!isWanted)
     return `Nobody needs you today.${canLook || ' It’s a very clean page.'}`
   return Object.keys(save.fitted).length === 0 ? 'Nothing written down yet.' : `Nothing written down today.${canLook}`

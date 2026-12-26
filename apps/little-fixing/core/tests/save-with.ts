@@ -1,7 +1,8 @@
-import type { PlasticId, Save } from '../src/rules/types'
+import type { AreaId, PlasticId, Save } from '../src/rules/types'
 import { find } from '../src/rules/items'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
+import { isVillage } from '../src/rules/villages'
 
 /** A normal first morning, with only what a test cares about changed. */
 export function saveWith(changes: Partial<Save> = {}): Save {
@@ -12,6 +13,9 @@ export function saveWith(changes: Partial<Save> = {}): Save {
 export function fitted(...parts: string[]): Save['fitted'] {
   return Object.fromEntries(parts.map(id => [id, { day: 1, plastic: find(village, id).plastic, pieces: find(village, id).pieces ?? 1 }]))
 }
+
+/** Everything in the villages down the line, for a test about home that is long after there is a railcar. */
+export const downTheLine = village.extras.filter(({ set }) => isVillage(set as AreaId)).map(({ id }) => id)
 
 export const everywhere = village.areas.map(area => area.id)
 /** A spool and a bit of everything: more than helpers ever keep back. */

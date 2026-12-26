@@ -100,19 +100,19 @@ describe('what you see when it goes wrong', () => {
 })
 
 describe('the clue about the fit', () => {
-  it('points at one kind of fit for each of the twenty-two, and it is the right one', () => {
-    // 1. Set up: the seventeen repairs, the lens gear, and four for side quests
+  it('points at one kind of fit for each of the twenty-nine, and it is the right one', () => {
+    // 1. Set up: the seventeen repairs, the lens gear, four for side quests, and seven at Much Rattling
     const parts = everyPart(village).filter(({ fit }) => fit)
 
     // 2. Do one thing: read what each of them says
     const wrong = parts.filter(({ fit, fitClue }) => suitsFit(fitClue!).join() !== fit)
 
     // 3. Check: nobody could be told two things at once
-    expect([parts.length, wrong.map(({ name }) => name)]).toEqual([22, []])
+    expect([parts.length, wrong.map(({ name }) => name)]).toEqual([29, []])
   })
 
   it('never points at a plastic the job is not for', () => {
-    // 1. Set up: the same twenty-two, read the way the check reads the other clue
+    // 1. Set up: the same twenty-nine, read the way the check reads the other clue
     const parts = everyPart(village).filter(({ fit }) => fit)
 
     // 2. Do one thing: see which plastics their words suit

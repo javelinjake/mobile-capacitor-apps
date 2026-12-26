@@ -47,9 +47,6 @@ export function isDone(village: Village, save: Save, id: string): boolean {
   return isFinished(save, find(village, id))
 }
 
-/** The sixty each have a hook on the pegboard. Nothing else does, so nothing else can turn one brass. */
-export const hasAHook = ({ parts }: Village, id: string): boolean => parts.some(part => part.id === id)
-
 /** How many of the 60 are fitted. */
 export function countFitted(village: Village, save: Save): number {
   return village.parts.filter(part => isFinished(save, part)).length

@@ -1,15 +1,17 @@
 import type { AreaId, PlaceId, Save, Village } from '../rules/types'
+import type { OtherVillage } from '../rules/villages'
 import type { Errand } from './errands'
 import type { Kind } from './kinds'
 import type { Spot, Walk } from './walks'
 import { sleepIn, sleepsInUntil } from '../play/sleeping-in'
-import { BEDTIME, DAYS_IN_A_MONTH, DAYS_IN_A_YEAR, isSaturday } from '../rules/calendar'
+import { BEDTIME, DAYS_IN_A_MONTH, DAYS_IN_A_YEAR } from '../rules/calendar'
 import { passTime, sleep } from '../rules/day'
 import { PATS_VAN } from '../rules/deliveries'
 import { isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
 import { newSave } from '../rules/save'
-import { STALL_OPENS } from '../rules/stall'
+import { pitchToday } from '../rules/stall'
+import { isVillage, RAILCAR_HOME, rideTakes, villages } from '../rules/villages'
 import { scenes } from '../story/scenes'
 import { countSettled } from './bench'
 import { orderAhead, VAN_TAKES } from './by-van'
@@ -17,6 +19,7 @@ import { errands, TAKES, whoAsks } from './errands'
 import { partsFor } from './kinds'
 import { countStarted, isWorthGoing, workHere } from './printing'
 import { hasQuestsLeft, saysNotNow } from './quests'
+import { haltAt, packFor, RIDE_SECONDS, whereTo } from './trips'
 import { areaOf, secondsTo } from './walks'
 
 /** One game, from the first morning to the last piece of the lens, by somebody who knows where everything is. */
@@ -101,13 +104,21 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
 
   /** Changes the village. Its clock stops while anybody is talking or a page is open, but the player's own does not. */
   function doIt(after: Save, seconds: number) {
+    const { day } = save
     save = after
     played.seconds += seconds
-    for (const { id } of village.areas) {
-      if (canGo(save, id))
-        played.opened[id] ??= save.day
-    }
     played.moved[save.place] ??= save.day
+    seeWhatIsOpen(day)
+  }
+
+  /** Most places open when something is mended, and one down the line when its morning comes, whether or not they are up for it. */
+  function seeWhatIsOpen(from: number) {
+    for (let day = from; day <= save.day; day++) {
+      for (const { id } of [...village.areas, ...villages]) {
+        if (canGo({ ...save, day }, id))
+          played.opened[id] ??= day
+      }
+    }
   }
 
   /** A new day: how long May was, and how many empty ones there have been in a row. */
@@ -116,6 +127,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
       return
     empty = isEmpty ? empty + 1 : 0
     played.emptyMornings = Math.max(played.emptyMornings, empty)
+    seeWhatIsOpen(today)
     today = save.day
     isEmpty = true
     if (today > DAYS_IN_A_MONTH && played.may === 0)
@@ -135,6 +147,26 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
     doIt(act(save), seconds)
   }
 
+  /** An hour on the railcar, and a minute of anybody's evening. False when they nodded off on the way. */
+  function ride(to: AreaId): boolean {
+    if (!goTo(haltAt(areaOf(village, at))))
+      return false
+    const { day } = save
+    save = passTime(village, save, rideTakes(save))
+    played.seconds += RIDE_SECONDS
+    at = save.day === day ? haltAt(to) : 'bed'
+    return save.day === day
+  }
+
+  /** Down the line, with everything that is ready for there. */
+  function setOff(one: OtherVillage) {
+    const packed = packFor(save, one)
+    if (packed === save)
+      ride(one.id)
+    else if (goTo(save.place))
+      doIt(packFor(save, one), TAKES.collect)
+  }
+
   /** Nothing to do until something finishes: stand about when it nearly has, or else go and sit on the bed. When nobody needs anything they sleep in. */
   function wait() {
     if (sleepsInUntil(village, save) !== null) {
@@ -149,7 +181,8 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
       return
     }
     const finishing = save.printers.flatMap(({ job }) => job ? [job.left] : [])
-    const stall = isSaturday(save.day) && save.minute < STALL_OPENS && Object.keys(save.stock).length > 0 ? [STALL_OPENS - save.minute] : []
+    const pitch = pitchToday(save)
+    const stall = pitch && save.minute < pitch.opens && Object.keys(save.stock).length > 0 ? [pitch.opens - save.minute] : []
     const until = Math.ceil(Math.min(BEDTIME - save.minute, ...finishing, ...stall)) + save.minute
     const standing = (until - save.minute) / CLOCK_SPEED
     if (at !== 'bed' && standing <= away('bed') + away(save.place, 'bed'))
@@ -182,11 +215,17 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
       doIt(ordered, VAN_TAKES.order)
       continue
     }
-    const nearest = nearestOf(errands(village, save, kind, asks(save)), away)
+    const toDo = errands(village, save, kind, asks(save))
+    const nearest = nearestOf(toDo, away)
+    const trip = nearest || !kind.travels ? null : whereTo(save, toDo, spot => areaOf(village, spot))
     if (nearest)
       run(nearest)
+    else if (isVillage(areaOf(village, at)))
+      ride(RAILCAR_HOME)
     else if (isWorthGoing(village, save, kind))
       goTo(save.place)
+    else if (trip)
+      setOff(trip)
     else
       restOfTheDay()
   }

@@ -1,6 +1,6 @@
 import type { BenchId, Delivery, PlasticId, Save, SkillId, Village, WhyNot } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { areaName, benchInUse, canHaveAFinish, canOrder, clockWords, copySells, everyPart, find, findItem, finishesLeft, FOR_THE_STALL, hasCracked, isUnsigned, NOD_OFF, noteFor, onTheStep, onTheWay, ownPrinters, partWords, plasticsByVan, pounds, ROOM_OF, salePlastic, told, TRAVELLING_LIMIT, uses, weekday, whichMorning, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
+import { areaName, benchInUse, canHaveAFinish, canOrder, clockWords, copySells, everyPart, find, findItem, finishesLeft, FOR_THE_STALL, hasCracked, isUnsigned, nextStallDay, NOD_OFF, noteFor, onTheStep, onTheWay, ownPrinters, partWords, plasticsByVan, pounds, ROOM_OF, salePlastic, told, TRAVELLING_LIMIT, uses, weekday, whichMorning, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
 
 /** What the printer page says that is not part of the story. */
 
@@ -34,7 +34,7 @@ export function whoWants(village: Village, save: Save, { item, for: whoFor, orde
     return isUnsigned(save, item) ? `“${clue}.” It isn’t signed.` : `“${clue}.” ${who}`
   }
   if (!order)
-    return `For Saturday’s stall. ${count === 0 ? 'None in the box.' : `${count} in the box.`}`
+    return `For ${nextStallDay(save) ?? 'Saturday'}’s stall. ${count === 0 ? 'None in the box.' : `${count} in the box.`}`
   const { from, note } = noteFor(order)
   return note ? `“${note}” ${from}` : `Ordered by ${lower(from)}.`
 }
@@ -58,7 +58,7 @@ function sellsFor(village: Village, save: Save, item: string): string {
 
 /** "Takes 1 hour 10 minutes", how much of a spool when it is a lot, and which piece when there are eight. */
 export function takes(village: Village, minutes: number, { item, for: whoFor, count }: Wanted): string {
-  const { pieces } = village.parts.find(({ id }) => id === item) ?? {}
+  const { pieces } = everyPart(village).find(({ id }) => id === item) ?? {}
   const piece = whoFor === 'job' && pieces ? `Piece ${pieces - count + 1} of ${pieces}. ` : ''
   const plastic = uses(findItem(village, item))
   return `${piece}Takes ${told.howLong(minutes)}${plastic > 1 ? `, and ${plastic} prints’ worth` : ''}.`
@@ -163,10 +163,11 @@ export function othersBusy(save: Save, printer: string): string | null {
 
 /** Something in sight of each bench, for a job that belongs somewhere else. */
 const BY_BENCH: Record<BenchId, string> = {
-  harbour: 'the boats',
-  allotments: 'the marrow',
-  station: 'the platform',
-  observatory: 'the dome',
+  'harbour': 'the boats',
+  'allotments': 'the marrow',
+  'station': 'the platform',
+  'observatory': 'the dome',
+  'much-rattling': 'the viaduct',
 }
 
 /** What you are standing next to: the broken thing itself, when it is out here with you. */

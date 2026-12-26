@@ -1,5 +1,5 @@
 import type { Item } from './items'
-import type { BenchId, FinishId, PlasticId, Print, Printer, Save, Village, WhyNot } from './types'
+import type { BenchId, FinishId, PlasticId, Print, Printer, Save, Village, VillageId, WhyNot } from './types'
 import { cameOut } from '../bench/settling'
 import { minutesLaid } from '../bench/way'
 import { QUIET_FROM } from './calendar'
@@ -7,11 +7,15 @@ import { FINISHES_ARE, takenOff } from './finishes'
 import { find, findItem, forSale, isDone, salePlastic, uses } from './items'
 import { intoTheBox, isForJob, lifted } from './jobs'
 import { rules } from './village'
+import { stallsDownTheLine, villages } from './villages'
 
 /** Starting a print, why one cannot start, and what comes off the printers when it is done. */
 
 /** The longest print the travelling printer takes on, by what it would take at home. */
 export const TRAVELLING_LIMIT = rules.printers.travellingLongest
+const AT_HOME: Record<Exclude<BenchId, VillageId>, true> = { harbour: true, allotments: true, station: true, observatory: true }
+/** Every workbench there is, one in each village as well. A save with a print on a bench that is not here will not open. */
+export const BENCHES = [...Object.keys(AT_HOME), ...villages.map(({ id }) => id)] as BenchId[]
 /** `Print.for` when it is for the Saturday box, and not for an order. */
 export const FOR_THE_STALL = 'stall'
 
@@ -152,8 +156,13 @@ function start(village: Village, save: Save, printerId: string, print: Print, ta
 }
 
 /** Your stall on the pier is up, and there is one every Saturday. */
-export function hasStall(save: Save): boolean {
+export function hasPierStall(save: Save): boolean {
   return save.fitted['stall-pegs'] !== undefined
+}
+
+/** Somewhere to sell things from: on the pier, or down the line. What you put by goes in the one box either way. */
+export function hasStall(save: Save): boolean {
+  return hasPierStall(save) || stallsDownTheLine(save).length > 0
 }
 
 export type OrderStage = 'not-started' | 'printing' | 'ready' | 'with-you'

@@ -9,8 +9,9 @@ import { stationParts } from './parts/station'
 import { streetParts } from './parts/street'
 import { worksParts } from './parts/works'
 import { questParts } from './quests'
+import { villageParts } from './villages'
 
-/** Everything said about each part there is, by part: the 60, and what side quests have you make. */
+/** Everything said about each part there is, by part: the 60, what side quests have you make, and what is broken down the line. */
 export const partWords: Record<string, PartWords> = {
   ...homeParts,
   ...streetParts,
@@ -21,6 +22,7 @@ export const partWords: Record<string, PartWords> = {
   ...worksParts,
   ...hillParts,
   ...questParts,
+  ...villageParts,
 }
 
 /**

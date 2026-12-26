@@ -31,13 +31,6 @@ export function createHands({ village, now, roll, thumbs, walker, cast, pages, f
   /** The tile you last tapped. */
   let heading: Tile | null = null
 
-  /** What the stall took goes in with the rest of the day's money, before you see what it came to. */
-  function beforeBed(outcome: Outcome): Outcome {
-    const { then } = outcome
-    const packed = typeof then === 'object' && then.kind === 'bedtime' ? stall.packUp(outcome.save) : null
-    return packed ? { ...packed, then } : outcome
-  }
-
   /** True when it did something here. False leaves a page's own main button to do it. */
   function pressA(): boolean {
     if (fade.isOn || talk.isWaiting)
@@ -58,7 +51,7 @@ export function createHands({ village, now, roll, thumbs, walker, cast, pages, f
     }
     const target = inFront.towards(walker.facing)
     if (target)
-      apply(beforeBed(press(village, now.save, target, roll(), cast.actors)))
+      apply(stall.beforeBed(press(village, now.save, target, roll(), cast.actors)))
     return true
   }
 

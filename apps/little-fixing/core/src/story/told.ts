@@ -37,6 +37,8 @@ export const bedSit: Line[] = [tell('You sit down for a minute.')]
 export const tramFirst: Line[] = [tell('Not yet. They’re holding the last tram for you.')]
 export const morning: Line[] = [tell('You sleep like a box of bolts. It’s 7:00am.')]
 export const noddedOff: Line[] = [tell('You nod off where you stand, and wake up in your own bed. It’s 7:00am.')]
+/** The last one home is a long hour. */
+export const noddedOffRiding: Line[] = [tell('You nod off on the railcar, and wake up in your own bed. Arthur has left your shoes on the step. It’s 7:00am.')]
 export const noddedOffSitting: Line[] = [tell('You nod off sitting up, on top of the covers. It’s 7:00am.')]
 export const nothingReady: Line[] = [tell('Nothing’s on the printers. It’s a very quiet room without them.')]
 
@@ -211,10 +213,15 @@ export const gearBought: Record<GearId, Line[]> = {
 export const benchEmpty: Line[] = [tell('A workbench, with a socket. It could do with a printer you can carry.')]
 export const benchElsewhere: Line[] = [tell('Your travelling printer is busy at another bench. It does get about.')]
 export const tramStopped: Line[] = [tell('The tram stop. There’s still a timetable up. It’s very hopeful.')]
+/** The railcar, before it goes anywhere. */
+export const railcarSheeted: Line[] = [tell('Something under a sheet, in Arthur’s yard. It’s got wheels, and a very small horn.')]
 export const stallShut: Line[] = [tell('Your stall. It’s for Saturday evenings. The rest of the week, it’s a table.')]
-export function stallPacked(money: number): Line[] {
-  return [tell(money > 0 ? `Bex packed up the stall. ${pounds(money)} in the tin.` : 'Bex packed up the stall. Nobody, tonight.')]
+export function stallPacked(money: number, by = 'Bex'): Line[] {
+  return [tell(money > 0 ? `${by} packed up the stall. ${pounds(money)} in the tin.` : `${by} packed up the stall. Nobody, ${by === 'Bex' ? 'tonight' : 'today'}.`)]
 }
+/** A stall down the line, on any day but its own, and with nothing in the box for it. */
+export const laneShut = (day: string, open: string): Line[] => [tell(`Your table. It’s ${day}s, ${open}. The rest of the week, it’s got a jug of flowers on.`)]
+export const laneEmpty = (minder: string): Line[] => [tell(`There’s nothing in the box to sell. ${minder} has put out a plate of rock cakes, so it doesn’t look bare.`)]
 export const stallEmpty: Line[] = [tell('There’s nothing in the box to sell. Bex has put out a very nice cloth.')]
 
 /** A new thing, explained once, in a line, when it first matters. */
@@ -229,6 +236,9 @@ export const first = {
   tram: [tell('The tram goes to every stop with a sign. Pick one and sit down. People talk on it.')],
   ticket: [tell('One ticket, for good. It’s for the harbour and everywhere past it. The high street stays free.')],
   stall: [tell('It’s Saturday. Put some prints in the box, and find Bex on the pier this evening.')],
+  sheet: [tell('An engine, over by the station. It coughs, and keeps going. A loudspeaker says “I repeat: it has started.”')],
+  railcar: [tell('An hour there, and an hour back. It goes from eight until six, and the last one home always waits.')],
+  lane: [tell('It’s Wednesday. There’s a table for you in the lane at Much Rattling. Bring the box, on the railcar.')],
   haggle: [tell('Stick to the ticket, knock a bit off, or tell them whose it was. There’s no wrong answer.')],
 } satisfies Record<string, Line[]>
 

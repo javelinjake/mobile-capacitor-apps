@@ -4,7 +4,7 @@ import type { StallKeeper } from './evening'
 import type { Now } from './now'
 import type { Tram } from './ride'
 import type { Walker } from './walker'
-import { isLastTramWaiting, passTime, STALL_CLOSES, stepAside, told } from '@ld/little-fixing-core'
+import { isLastTramWaiting, passTime, stepAside, told } from '@ld/little-fixing-core'
 import { isYoursDone } from './noticing'
 
 interface Around {
@@ -58,7 +58,7 @@ export function createHours({ village, now, walker, cast, tram, stall, look, app
         // What A does can change by itself: a print finishes, or it is late enough to go to bed.
         if (!walker.isMoving)
           look()
-        const packed = after.minute === STALL_CLOSES ? stall.packUp(after) : null
+        const packed = stall.packUpIfOver(before, after)
         const isReady = now.isSitting && isYoursDone(before, after)
         if (packed || isReady) {
           spare = 0

@@ -3,19 +3,22 @@ import type { Outcome } from './outcome'
 import { isSaturday } from '../rules/calendar'
 import { onTheStep } from '../rules/deliveries'
 import { hasCracked } from '../rules/jobs'
-import { hasStall } from '../rules/printing'
+import { hasPierStall } from '../rules/printing'
+import { pitchToday } from '../rules/stall'
+import { hasBeenTo, railcarRuns, villages } from '../rules/villages'
 import * as told from '../story/told'
 import { sceneIn } from './scenes'
 
 /** What you are told as you wake up. */
 
-export type Night = 'slept' | 'slept-in' | 'nodded-off' | 'nodded-off-sitting'
+export type Night = 'slept' | 'slept-in' | 'nodded-off' | 'nodded-off-sitting' | 'nodded-off-riding'
 
 const HOW: Record<Night, (morning: Save) => typeof told.morning> = {
   'slept': () => told.morning,
   'slept-in': ({ day }) => told.sleptIn(day),
   'nodded-off': () => told.noddedOff,
   'nodded-off-sitting': () => told.noddedOffSitting,
+  'nodded-off-riding': () => told.noddedOffRiding,
 }
 
 /** Explains something new, the first time only. */
@@ -52,10 +55,17 @@ export function wake(village: Village, evening: Save, morning: Save, night: Nigh
   return { save, says: [...boxes, ...besides.slice(0, room)] }
 }
 
+const hasBeenOut = (save: Save) => villages.some(({ id }) => hasBeenTo(save, id))
+
 function somethingNew(village: Village, save: Save): Outcome {
   if (save.asked.some(id => hasCracked(village, save, id)) && !save.seen.includes('first-crack'))
     return firstTime(save, 'crack')
-  if (isSaturday(save.day) && hasStall(save) && !save.seen.includes('first-stall'))
+  if (railcarRuns(save) && !hasBeenOut(save) && !save.seen.includes('first-sheet'))
+    return firstTime(save, 'sheet')
+  if (isSaturday(save.day) && hasPierStall(save) && !save.seen.includes('first-stall'))
     return firstTime(save, 'stall')
+  const pitch = pitchToday(save)
+  if (pitch && pitch.area !== 'pier' && !save.seen.includes('first-lane'))
+    return firstTime(save, 'lane')
   return save.orders.length > 0 ? firstTime(save, 'order') : { save, says: [] }
 }

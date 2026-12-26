@@ -1,3 +1,4 @@
+import type { RoomId } from '../places/types'
 import type { Save, Village, Who } from '../rules/types'
 import type { Outcome } from './outcome'
 import { whereIs } from '../places/people'
@@ -11,6 +12,7 @@ import { idle } from '../story/people'
 import { scenes } from '../story/scenes'
 import * as told from '../story/told'
 import { kindly } from './bench'
+import { isNear } from './down-the-line'
 import { jobState } from './job-state'
 import { questGiveLabel, questReminders, talkQuest, waitsToHear } from './quests'
 import { playScene, sceneWith } from './scenes'
@@ -85,10 +87,10 @@ function reminder(village: Village, save: Save, id: string): string {
   return jobState(save, id) === 'asked' ? waiting : measured
 }
 
-/** Somewhere you could walk to, as the day stands. */
-export function isInReach(village: Village, save: Save, who: Who): boolean {
+/** Somewhere you could walk to, as the day stands. `here` is the room you are in, and nothing means home: nobody down the line is in reach from there. */
+export function isInReach(village: Village, save: Save, who: Who, here: RoomId | null = null): boolean {
   const place = whereIs(village, save, who)
-  return place !== null && canGo(save, rooms[place.room].area)
+  return place !== null && canGo(save, rooms[place.room].area) && isNear(here, rooms[place.room].area)
 }
 
 /** Whoever has something to tell you, something broken, or a side quest you said yes to and have to talk over. */

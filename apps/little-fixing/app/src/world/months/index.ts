@@ -13,10 +13,11 @@ import { pier } from './pier'
 import { puddlesIn } from './puddles'
 import { station } from './station'
 import { street } from './street'
+import { villageMonths } from './villages'
 
 /** What each month brings to each place. Only this month's are ever looked at, and only where you are. */
 
-export const months: Partial<Record<RoomId, RoomMonths>> = { garden, street, harbour, allotments, pier, station, observatory }
+export const months: Partial<Record<RoomId, RoomMonths>> = { garden, street, harbour, allotments, pier, station, observatory, ...villageMonths }
 
 /** Everything there is to draw in a place today: what is always there, and what the month has brought. */
 export const spritesFor = (id: RoomId, always: readonly Sprite[], dress: Dress): Sprite[] => [...always.filter(sprite => !isAway(sprite, dress)), ...thingsFor(id, dress)]

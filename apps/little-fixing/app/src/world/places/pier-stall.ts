@@ -15,7 +15,7 @@ const awningAt = { x: 152, feet: 208.2 }
 const behind = seeThrough(9, 15, [7, 8, 9])
 
 /** One of everything in the box, then the second of everything, until the table is full. */
-function onShow({ stock }: Save): string[] {
+export function onShow({ stock }: Save): string[] {
   const most = Math.max(0, ...Object.values(stock))
   return Array.from({ length: Math.min(most, ON_SHOW) }, (_, turn) => Object.keys(stock).filter(id => stock[id]! > turn)).flat().slice(0, ON_SHOW)
 }

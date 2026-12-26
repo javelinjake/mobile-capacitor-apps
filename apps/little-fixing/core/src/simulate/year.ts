@@ -1,5 +1,5 @@
 import type { Month } from '../rules/calendar'
-import type { AreaId, Village } from '../rules/types'
+import type { AreaId, Village, VillageId } from '../rules/types'
 import type { Played } from './play'
 import { inOrder } from '../bench'
 import { villageWords } from '../check/words'
@@ -11,7 +11,7 @@ import { LETTERS_A_SECOND } from './errands'
 /** The year as the map page draws it, `2026-12-25-the-full-game.md`: which month each place opens in, and how long the free one is. */
 
 /** The light coming back on is the end of the story, and it has a month like everywhere else. */
-export type Milestone = Exclude<AreaId, 'home' | 'street'> | 'the light'
+export type Milestone = Exclude<AreaId, 'home' | 'street' | VillageId> | 'the light'
 
 export const IN_ITS_MONTH: Record<Milestone, Month> = {
   'harbour': 'June',
@@ -29,7 +29,7 @@ const MILESTONES = Object.keys(IN_ITS_MONTH) as Milestone[]
 export const NEAR_ENOUGH = 3
 
 /** The day they got to each place, and the day the light came back on. Nothing for one they never got to. */
-export function daysOf({ opened, save }: Pick<Played, 'opened' | 'save'>): Partial<Record<Milestone, number>> {
+export function daysOf({ opened, save }: Pick<Played, 'opened' | 'save'>): Partial<Record<Milestone | VillageId, number>> {
   return { ...opened, 'the light': save.fitted['lens-gear']?.day }
 }
 

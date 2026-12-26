@@ -7,11 +7,11 @@ import { PATS_VAN } from '../src/rules/deliveries'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { TILES_A_SECOND } from '../src/rules/walk'
-import { ALWAYS_WRONG, atTheEnd, balanceTable, BIKE_TILES_A_SECOND, daysOutside, furthestOff, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, mayTable, median, NEAR_ENOUGH, openedTable, ORDERS_THE_NIGHT_BEFORE, placeOn, playThrough, readingInMay, roughWalks, secondsTo, simulate, storyParts, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
+import { ALWAYS_WRONG, atTheEnd, balanceTable, BIKE_TILES_A_SECOND, daysOutside, furthestOff, GOES_DOWN_THE_LINE, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, mayTable, median, NEAR_ENOUGH, openedTable, ORDERS_THE_NIGHT_BEFORE, placeOn, playThrough, readingInMay, roughWalks, secondsTo, simulate, storyParts, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
 import { orderAhead } from '../src/simulate/by-van'
 import { errands, LETTERS_A_SECOND, whoAsks } from '../src/simulate/errands'
 import { teaches } from '../src/story'
-import { everywhere, fitted, saveWith } from './save-with'
+import { downTheLine, everywhere, fitted, saveWith } from './save-with'
 
 const walk = roughWalks(village)
 const [everything, storyOnly, noTravelling, noWheels, nothing] = KINDS as [Kind, Kind, Kind, Kind, Kind]
@@ -183,22 +183,22 @@ describe('the five kinds of player', () => {
   })
 
   it('hold every target for somebody who looks into everything too, and who still cannot get ahead of the year', () => {
-    // 1. Set up: somebody who waits to be asked, and somebody who never does
-    const kinds = [everything, LOOKS_INTO_EVERYTHING]
+    // 1. Set up: somebody who waits to be asked, and somebody who never does. Both of them go down the line
+    const kinds = [GOES_DOWN_THE_LINE, LOOKS_INTO_EVERYTHING]
 
     // 2. Do one thing: play three villages of each
     const [asked, found] = kinds.map(kind => simulate(village, walk, kind, 3))
 
-    // 3. Check: all 60 parts, in less of their time, all seven targets, and each place in the same month as anybody
+    // 3. Check: all 60 parts and everything down the line, in less of their time, all seven targets, and each place in the same month as anybody
     const months = (opened: Summary['opened']) => Object.values(opened).map(monthOf)
     expect(targets(found!).filter(({ isHeld }) => !isHeld)).toEqual([])
-    expect([found!.parts, found!.hours < asked!.hours]).toEqual([60, true])
+    expect([found!.parts, found!.hours < asked!.hours]).toEqual([60 + downTheLine.length, true])
     expect(months(found!.opened)).toEqual(months(asked!.opened))
   })
 
   it('all have the year in the same order: the harbour as June comes in, and the light in November', () => {
-    // 1. Set up: all seven kinds of player, those who go without things and the one who is always wrong included
-    const kinds = [...KINDS, LOOKS_INTO_EVERYTHING, ALWAYS_WRONG]
+    // 1. Set up: all eight kinds of player, those who go without things, the one who goes down the line and the one who is always wrong included
+    const kinds = [...KINDS, GOES_DOWN_THE_LINE, LOOKS_INTO_EVERYTHING, ALWAYS_WRONG]
 
     // 2. Do one thing: play two villages of each
     const summaries = kinds.map(kind => simulate(village, walk, kind, 2))

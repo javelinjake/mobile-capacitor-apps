@@ -12,7 +12,7 @@ import { asksToday } from '../src/rules/jobs'
 import { village } from '../src/rules/village'
 import { isUnsigned, partWords } from '../src/story/parts'
 import * as told from '../src/story/told'
-import { everywhere, fitted, printers, saveWith } from './save-with'
+import { downTheLine, everywhere, fitted, printers, saveWith } from './save-with'
 
 const thing = (room: RoomId, id: string): Target => ({ thing: rooms[room].things.find(candidate => candidate.id === id)! })
 const gate = thing('garden', thingOf('gate-handle'))
@@ -286,9 +286,9 @@ describe('what to do next', () => {
   })
 
   it('sends you to a note, and keeps quiet about who wrote it', () => {
-    // 1. Set up: everything the knob waits for is done, and nobody has met Ida
+    // 1. Set up: everything the knob waits for is done, and everything down the line, and nobody has met Ida
     const done = village.parts.filter(({ area }) => ['home', 'street', 'harbour', 'allotments', 'pier', 'station'].includes(area)).map(({ id }) => id)
-    const save = saveWith({ day: 40, place: 'shop', hasTicket: true, open: everywhere.slice(0, 7), fitted: fitted(...done, 'works-door-crank', 'pattern-drawer-pulls', 'canteen-urn-tap', 'belt-roller', 'skylight-catch'), seen: ['first-morning'] })
+    const save = saveWith({ day: 40, place: 'shop', hasTicket: true, open: everywhere.slice(0, 7), fitted: fitted(...done, 'works-door-crank', 'pattern-drawer-pulls', 'canteen-urn-tap', 'belt-roller', 'skylight-catch', ...downTheLine), seen: ['first-morning'] })
     const couldAsk = asksToday(village, save).map(({ id }) => id)
 
     // 2. Do one thing: ask what is next, and where Ida is
