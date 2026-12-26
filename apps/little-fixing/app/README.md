@@ -42,5 +42,16 @@ There is no mock data and nothing to call, so a test build needs no `VITE_` vari
 
 A store build needs two things from outside, both in `.env.example`:
 
-- **The ticket.** `VITE_REVENUECAT_IOS_KEY` and `VITE_REVENUECAT_ANDROID_KEY`, with one product, `village_ticket`, behind the entitlement `ticket`. Without a key the ticket cannot be bought. In a dev build and in a browser it is free.
+- **The ticket.** `VITE_REVENUECAT_IOS_KEY` and `VITE_REVENUECAT_ANDROID_KEY`, and the product set up in both stores as below. Without a key the ticket cannot be bought. In a dev build and in a browser it is free.
 - **The counts**, if you want them. `VITE_POSTHOG_KEY`, and `VITE_POSTHOG_HOST` for a project outside the default region. The game asks the player once, sends nothing until they say yes, and never asks at all without a key. The eight things it can count are listed in `src/lib/counts-list.ts`.
+
+### Setting up the ticket in the stores
+
+One product, **£3.99, once, for good**. It opens every place in the game and every chapter added later, so a new chapter never gets a product of its own.
+
+1. **App Store Connect**, In-App Purchases: a **non-consumable** with the product id `village_ticket`. Set the price with the United Kingdom as the base country at £3.99, and let Apple work out the others. Turn Family Sharing on if you want one ticket to do for a family: it cannot be turned off again.
+2. **Google Play Console**, One-time products: the product id `village_ticket`, £3.99, with one purchase option of the kind called Buy.
+3. **RevenueCat**: add both apps, import `village_ticket` from each store as a non-consumable, attach both to one entitlement called `ticket`, and put them in the **current** offering. The game looks for the product in the current offering, and says "The store isn't answering" when it is not there.
+4. **What to call it** in both stores: "The village ticket". "Opens the harbour and everywhere past it, and every new chapter we add. One price, once."
+
+The page never writes the price itself: it shows the store's own words, in the player's own money. The ids are `TICKET` in `src/lib/ticket-store.ts`. Try it with a sandbox account before a release: buy it, delete the game, install it again, and press "I have one".
