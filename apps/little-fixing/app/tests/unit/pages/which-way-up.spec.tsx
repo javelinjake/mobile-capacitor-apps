@@ -82,7 +82,7 @@ describe('which way up', () => {
 
     // 3. Check: the good one sits on the bed, the next wants props and says what they cost, and the last would come apart
     expect(words[0]).toMatch(/all sits on the bed/)
-    expect(words[1]).toMatch(/hangs over nothing.*Props: a third longer/)
+    expect(words[1]).toMatch(/hangs over nothing.*Props take a third longer/)
     expect(words[2]).toMatch(/A pull would part them/)
   })
 
@@ -116,6 +116,65 @@ describe('which way up', () => {
     // 3. Check: it holds, and what is written beside it is about the props
     expect(said()).toBe('It springs back. It holds, but it still needs its props.')
     expect(ways().map(one => one.closest('label')!.lastElementChild!.textContent)).toEqual(['', 'props', ''])
+  })
+
+  it('goes back to how it lies when you turn it over and back, and keeps what you found out underneath', () => {
+    // 1. Set up: one that has been bent
+    turning(1)
+    fireEvent.click(way('Flat'))
+    press('Bend one and see')
+
+    // 2. Do one thing: put it on its side, and then flat again
+    fireEvent.click(way('On its side'))
+    fireEvent.click(way('Flat'))
+
+    // 3. Check: it is about the layers again, because that is what you are looking at
+    expect(said()).toMatch(/all sits on the bed/)
+    expect(ways().map(one => one.closest('label')!.lastElementChild!.textContent)).toEqual(['holds', '', ''])
+  })
+
+  it('lights the two that hold once you have a feel for it, and they are not both neat', () => {
+    // 1. Set up: four neat ones behind you
+    const { shown } = turning(4, {}, { kind: 'bench', part: FINGER, skill: 'way', at: { printer: 'printer-1' } })
+    const words = said()
+
+    // 2. Do one thing: go by the lights, and take the first of them you have not been told about
+    const bright = lit()
+    fireEvent.click(way('On its side'))
+    press('That’ll do')
+
+    // 3. Check: the one that snaps is not lit, and the one with props is still only fine
+    expect(words).toBe('You’ve a feel for this now. It’s one of the ones that are lit.')
+    expect(bright).toEqual(['Flat', 'On its side'])
+    expect(shown().save.settled[FINGER]?.way).toBe('fine')
+  })
+
+  it('has the usual way for somebody who has done eight, until they put one down themselves', () => {
+    // 1. Set up: eight neat ones behind you, on two phones
+    const byHand = turning(8)
+    fireEvent.click(way('Flat'))
+    const own = [screen.queryByRole('button', { name: 'The usual way' }), button('That’ll do').disabled]
+    byHand.unmount()
+
+    // 2. Do one thing: press the usual way on the other
+    const { shown } = turning(8)
+    press('The usual way')
+
+    // 3. Check: your own button once there is something of yours, and otherwise one press and it is neat
+    expect(own).toEqual([null, false])
+    expect(shown().save.settled[FINGER]?.way).toBe('neat')
+  })
+
+  it('stays as it was when the phone takes your finger away', () => {
+    // 1. Set up: a finger on it that has not gone anywhere
+    turning(1)
+    fireEvent.pointerDown(picture(), { pointerId: 1, clientX: 5, clientY: 5 })
+
+    // 2. Do one thing: a call comes in
+    fireEvent.pointerCancel(picture(), { pointerId: 1, clientX: 5, clientY: 5 })
+
+    // 3. Check: that was not a tap, so it is still in your hand
+    expect(chosen()).toEqual([])
   })
 
   it('goes round under your finger, and is down the way it is nearest to when you let go', () => {

@@ -16,7 +16,7 @@ const BEFORE: Record<Knack, string> = {
 /** Once it is down. */
 const LIES = {
   across: 'The layers are piled along the arrow. A pull would part them.',
-  propped: 'With the arrow, but it hangs over nothing. Props: a third longer.',
+  propped: 'It runs with the arrow, but it hangs over nothing. Props take a third longer.',
   easy: 'The layers run with the arrow, and it all sits on the bed.',
 } as const
 
