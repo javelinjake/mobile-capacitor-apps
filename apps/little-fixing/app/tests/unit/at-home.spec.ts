@@ -53,6 +53,22 @@ describe('your own house, by ear', () => {
     expect(new Set(heard).size).toBe(8)
     expect(heard).toEqual(expect.arrayContaining(['kettle-sings', 'bath-fills', 'cat', 'airer-rises']))
   })
+
+  it('drips again once a plug in the wrong plastic has cracked, and fills again with a new one', () => {
+    // 1. Set up: a plug that works, the same one cracked, and a new one in the right plastic
+    const plug = (plastic: 'PLA' | 'TPU'): Save['fitted'] => ({ 'bath-plug': { day: 30, plastic, pieces: 1 }, 'kettle-lid-knob': { day: 30, plastic: 'PETG', pieces: 1 } })
+    const [works, cracked, mended] = [saveWith({ day: 34, fitted: plug('PLA') }), saveWith({ day: 34, fitted: plug('PLA'), asked: ['bath-plug'] }), saveWith({ day: 34, fitted: plug('TPU') })]
+
+    // 2. Do one thing: walk in on each of the first two, and put the new one in
+    const heard = [
+      houseNoises(inA('bedroom', works), inA('bathroom', works)),
+      houseNoises(inA('bedroom', cracked), inA('bathroom', cracked)),
+      houseNoises(inA('bathroom', cracked), inA('bathroom', mended)),
+    ]
+
+    // 3. Check: nothing, a drip, and a bath
+    expect(heard).toEqual([[], ['drip'], ['bath-fills']])
+  })
 })
 
 describe('your own house, by lamplight', () => {
