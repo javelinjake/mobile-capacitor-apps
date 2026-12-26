@@ -1,7 +1,6 @@
 import type { Save } from '../rules/types'
 import type { Room, RoomId, Standing, Thing } from './types'
-import { DAYS_IN_A_MONTH } from '../rules/calendar'
-import { hasComeRound, isCatIn } from '../rules/house'
+import { hasComeRound, isCatIn, isUnpacked } from '../rules/house'
 import { hasReward } from '../rules/rewards'
 import { between } from '../story/when'
 import { partySpots } from './party'
@@ -26,9 +25,6 @@ function broken(part: string, room: RoomId, at: Thing['at'], tap: Thing['at'], b
     bex,
   }]
 }
-
-/** Nobody has unpacked it in your first month. */
-const isUnpacked = ({ day }: Save) => day > DAYS_IN_A_MONTH
 
 const AT_HOME: [RoomId, AtHome][] = [
   broken('kettle-lid-knob', 'kitchen', tiles(1, 0, 2), tiles(1, -1, 2), { at: { x: 3, y: 1 }, facing: 'left' }),

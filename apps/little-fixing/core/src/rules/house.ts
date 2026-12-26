@@ -1,4 +1,5 @@
 import type { Part, Save, Village } from './types'
+import { DAYS_IN_A_MONTH } from './calendar'
 import { isDone } from './items'
 import { canFind, hasCracked } from './jobs'
 import data from './sets.json'
@@ -13,6 +14,9 @@ const FROM = new Map(houseParts(theVillage).map(({ id, from = 1 }) => [id, from]
 
 /** Its day has come, so it is broken, or it was and you have seen to it. Until then there is nothing to see. */
 export const hasComeRound = (save: Pick<Save, 'day'>, partId: string): boolean => save.day >= (FROM.get(partId) ?? 1)
+
+/** You had not finished moving in, that first month: the airer, the ironing board and the airing cupboard are all out from June on. */
+export const isUnpacked = ({ day }: Pick<Save, 'day'>): boolean => day > DAYS_IN_A_MONTH
 
 const heard = (partId: string) => `heard-${partId}`
 

@@ -1,5 +1,5 @@
 import type { Entry, Print, RewardId, Save } from '@ld/little-fixing-core'
-import { clockWords, DAY_STARTS, dayName, findItem, FULL_DAY, hasPierStall, isFriday, isMonday, isNightOfTheLight, isPartyOn, isPartyTonight, isSaturday, onTheWay, partWords, PARTY, PARTY_OPENS, pounds, regularsFor, spoolsOn, stallIsOn, stallsDownTheLine, village, villages } from '@ld/little-fixing-core'
+import { clockWords, DAY_STARTS, dayName, findItem, FULL_DAY, hasPierStall, isFriday, isMonday, isNightOfTheLight, isPartyOn, isPartyTonight, isSaturday, onTheWay, partWords, PARTY, PARTY_OPENS, pounds, regularsFor, spoolsOn, stallIsOn, stallsDownTheLine, village, villages, windowHolds } from '@ld/little-fixing-core'
 
 /** The end of the day in words: what came in, what is still printing, and what tomorrow is. */
 
@@ -78,6 +78,7 @@ export function worthKnowing(save: Save): string[] {
   const parcels = save.carrying.filter(print => print.for).length
   const van = onTheWay(save).filter(({ day }) => day === tomorrow).reduce((sum, delivery) => sum + spoolsOn(delivery), 0)
   const away = villages.find(({ id }) => stallsDownTheLine(save).some(({ area, day }) => area === id && day === dayName(tomorrow)))
+  const inWindow = save.patsWindow.slice(0, windowHolds(save)).filter(key => key !== null)
   const known: [boolean, string][] = [
     [isPartyTonight(save) && !save.seen.includes(PARTY), isPartyOn(save) ? 'They’re all downstairs. If you’d sooner sleep, they’ll come another evening.' : `Everybody’s coming round at ${clockWords(PARTY_OPENS)}. If you’d sooner sleep, they’ll come another evening.`],
     [stallIsOn(save) && inTheBox > 0, 'The stall’s still open, until ten. Going to bed shuts it for this week.'],
@@ -88,6 +89,7 @@ export function worthKnowing(save: Save): string[] {
     [away !== undefined, inTheBox > 0 ? `Tomorrow’s ${dayName(tomorrow)}. ${inTheBox === 1 ? 'There’s' : 'There are'} ${number(inTheBox, 'thing', 'things')} in the box for your table at ${away?.name}.` : `Tomorrow’s ${dayName(tomorrow)}, and there’s nothing in the box for your table at ${away?.name} yet.`],
     [isFriday(tomorrow) && save.fitted['lantern-clips'] !== undefined, 'Tomorrow’s Friday. The market’s on, so there’ll be more orders.'],
     [isMonday(tomorrow) && save.friends.length > 0, 'Tomorrow’s Monday. Somebody’s friend from the stall will be wanting one too.'],
+    [inWindow.length > 0 && inWindow.every(key => !save.stock[key]), 'Pat’s window has nothing to sell, so the jigsaw’s back in it. It wants more in your box.'],
   ]
   return known.filter(([isSo]) => isSo).map(([, words]) => words).slice(0, 2)
 }

@@ -1,6 +1,6 @@
 import type { RewardId, RoomId, Save } from '@ld/little-fixing-core'
 import type { Moment, Place, Sprite } from './types'
-import { hasComeRound, hasReward, isCatIn, isHouseLit, isPartyOn, isThere, rooms, shelfHolds, windowHolds } from '@ld/little-fixing-core'
+import { hasComeRound, hasReward, isCatIn, isHouseLit, isPartyOn, isUnpacked, shelfHolds, windowHolds } from '@ld/little-fixing-core'
 import { paintStallSign, paintTakenCard } from '../art/home/given'
 import { AIRER, DOOR_STOP, KETTLE, paintAirer, paintCatFlap, paintDoorStop, paintIroningBoard, paintKettleLid } from '../art/home/house-kitchen'
 import { LANTERNS_TALL, paintLandingWindow, paintLanterns, paintPaperChain, paintPartyCake, paintPatsWindow, paintWindowBox, paintWindowLamp, PATS_WINDOW, WINDOW_BOX } from '../art/home/house-party'
@@ -77,7 +77,7 @@ const kitchen: Sprite[] = [
     x: 109,
     feet: 5,
     looks: { plain: paintIroningBoard },
-    now: ({ save }) => catFlap(save) ? null : 'plain',
+    now: ({ save }) => isUnpacked(save) && !catFlap(save) ? 'plain' : null,
   },
   {
     name: 'cat-flap',
@@ -109,7 +109,9 @@ const kitchen: Sprite[] = [
     looks: look => paintAirer(look as Parameters<typeof paintAirer>[0]),
     now: (moment) => {
       const stage = airer(moment.save)
-      return !stage ? 'up' : nowAndThen(moment, 2.6, 0.5) ? `${stage}-drip` : stage
+      if (!stage)
+        return isUnpacked(moment.save) ? 'up' : null
+      return nowAndThen(moment, 2.6, 0.5) ? `${stage}-drip` : stage
     },
     at: (moment) => {
       const since = airerSince(moment)
@@ -152,9 +154,6 @@ const bedroom: Sprite[] = [
   { name: 'paper-chain', layer: 'over', x: 0, feet: -38, looks: { plain: () => paintPaperChain(176) }, now: whileThePartyIsOn },
 ]
 
-/** Nobody has unpacked it in your first month, and the map knows when they do. */
-const oldCupboard = rooms.bathroom.things.find(({ id }) => id === 'airing-cupboard')!
-
 const bath = stageOf('bath-plug')
 const bathSince = sinceBroken('bath-plug')
 /** Seconds the bath takes to fill, which is no time at all. */
@@ -184,7 +183,7 @@ const bathroom: Sprite[] = [
     x: 18,
     feet: 97,
     looks: look => paintAiringCupboard(look !== 'shut', Number(look)),
-    now: moment => hasReward(moment.save, 'airing-cupboard') ? String(takeTurns(moment, 2, 1.2)) : isThere(moment.save, oldCupboard) ? 'shut' : null,
+    now: moment => hasReward(moment.save, 'airing-cupboard') ? String(takeTurns(moment, 2, 1.2)) : isUnpacked(moment.save) ? 'shut' : null,
   },
 ]
 

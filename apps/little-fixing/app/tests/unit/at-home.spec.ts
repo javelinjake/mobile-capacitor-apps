@@ -10,8 +10,9 @@ import { jobsIn } from '@/features/notebook/job-words'
 import { spoolsIn } from '@/features/ordering/words'
 import { houseNoises } from '@/game/house-noises'
 import { newGame } from '@/game/store'
-import { glowsNow } from '@/world/cracked'
+import { glowsNow, poseOf } from '@/world/cracked'
 import { places } from '@/world/places'
+import beforeAnyOfThis from './may.txt?raw'
 
 const { save: fresh } = newGame(1)
 const gate: Save['fitted'] = { 'gate-handle': { day: 1, plastic: 'ASA', pieces: 1 } }
@@ -68,6 +69,27 @@ describe('your own house, by ear', () => {
 
     // 3. Check: nothing, a drip, and a bath
     expect(heard).toEqual([[], ['drip'], ['bath-fills']])
+  })
+})
+
+describe('your own house, in the first month', () => {
+  const lamplit = { now: 0, isCalm: true, lamps: 1, you: { x: 0, y: 0 } }
+  /** Every single thing you would see in your rooms and your garden, by the names in the list of how May has always been painted. */
+  const inSight = (save: Save) => (['bedroom', 'bathroom', 'kitchen', 'garden'] as const).flatMap(room => places[room].sprites.filter(sprite => poseOf(sprite, { ...lamplit, save })).map(({ name }) => `${room} ${name}`))
+
+  it('has nothing in it that was not there before, until the kettle goes on the third day', () => {
+    // 1. Set up: the list of what was drawn before any of this, and the first two days with all four jobs done
+    const before = beforeAnyOfThis.split('\n').map(line => line.slice(0, line.lastIndexOf(' ')))
+    const four = Object.fromEntries(['gate-handle', 'printer-feet', 'shelf-pegs', 'shower-bracket'].map(id => [id, { day: 1, plastic: find(village, id).plastic, pieces: 1 }]))
+    const days = [saveWith({ day: 1, fitted: {} }), saveWith({ day: 1, fitted: four }), saveWith({ day: 2, fitted: four }), saveWith({ day: 3, fitted: four }), saveWith({ day: 8, fitted: four })]
+
+    // 2. Do one thing: look round for anything that is not on it
+    const extra = days.map(save => inSight(save).filter(name => !before.includes(name)))
+
+    // 3. Check: nothing, then a kettle, and by June it is all out of its boxes
+    expect(extra.slice(0, 3)).toEqual([[], [], []])
+    expect(extra[3]).toEqual(['kitchen kettle-lid'])
+    expect(extra[4]).toEqual(expect.arrayContaining(['kitchen airer', 'kitchen ironing-board', 'bathroom airing-cupboard']))
   })
 })
 
@@ -163,6 +185,18 @@ describe('what somebody does for you every week', () => {
 
     // 3. Check: Fitz is coming
     expect(words).toContain('Tomorrow’s Monday, so Fitz will leave you a spool.')
+  })
+
+  it('says so when Pat’s window has run out of things to sell', () => {
+    // 1. Set up: dragon eggs in the window, with one left in the box and then with none, and a window with nothing chosen for it
+    const wednesday = { ...save, day: 9, minute: 22 * 60, rewards: ['pats-window'], patsWindow: ['dragon-eggs', null, null] }
+    const evenings = [{ ...wednesday, stock: { 'dragon-eggs': 1 } }, { ...wednesday, stock: { 'gate-handle': 2 } }, { ...wednesday, patsWindow: [null, null, null] }]
+
+    // 2. Do one thing: read what there is to know at bedtime
+    const isSaid = evenings.map(evening => worthKnowing(evening).some(words => words.startsWith('Pat’s window has nothing to sell')))
+
+    // 3. Check: only when there was meant to be something in it
+    expect(isSaid).toEqual([false, true, false])
   })
 
   it('is a line of its own in the day’s money, for Pat’s window', () => {
