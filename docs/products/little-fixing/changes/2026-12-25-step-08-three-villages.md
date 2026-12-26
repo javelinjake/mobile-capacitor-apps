@@ -67,6 +67,7 @@ The lane, the tea room, the clock tower. **Hilda** runs the tea room and speaks 
 - The eleven are like any other job at the bench. They can go in too tight, too loose, across the layers or sticking out, somebody says so, and they can be done again from the pegboard.
 - The table is on the calendar, and something to sell on it is a reason to get up on a Wednesday, until the last railcar that would get you there. Somebody in the village with something to say is not: none of them ever names a day.
 - Things in a finish sell from the lane as they do from the pier, and whoever helps you fills the box for either.
+- In 200 games for each kind of player the railcar runs from day 25, whoever you are. Doing all eleven makes 3.7 hours of play into 4.1, and the light still comes on day 46.
 
 ## Nether Creak
 

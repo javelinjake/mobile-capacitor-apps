@@ -66,12 +66,12 @@ Everything about light follows the month: the lamps, the sky up the hill, the wi
 
 Looking at one of these too early says why in one line, in the voice of the place: the queue posts are fine until there is a queue. A `notYet` in `story/parts/` for each. Looking at the tram stop before day 6 says what it says today. A job that was in somebody's notebook already stays there, however early it is.
 
-These are the numbers the simulator settled on. Nine kinds of player, 200 games each, and all 1,800 get to the end, on the same days whether or not they are any good at the bench:
+These are the numbers the simulator settled on. Eleven kinds of player, 200 games each, and all 2,200 get to the end, on the same days whether or not they are any good at the bench, and whether or not they ever get on the railcar:
 
-| | Harbour | Allotments | Pier | Station | Works | Observatory | Lighthouse | The light |
-| --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Middle day | 6 | 8 | 16 to 18 | 22 | 29 | 36 | 43 | 46 |
-| Month | the last weekend of May | June | July | August | September | October | November | November |
+| | Harbour | Allotments | Pier | Station | Much Rattling | Works | Observatory | Lighthouse | The light |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Middle day | 6 | 8 | 16 to 17 | 22 | 25 | 29 | 36 | 43 | 46, or 47 for somebody who waits for the van |
+| Month | the last weekend of May | June | July | August | August | September | October | November | November |
 
 Nothing was ever more than two days outside its month, and that was the harbour, which is meant to open as May ends.
 
@@ -80,7 +80,7 @@ Nothing was ever more than two days outside its month, and that was the harbour,
 - The tram lever comes on day 6, so the ticket comes up as May ends. `canGo` is unchanged: home and the high street are free for good.
 - The ticket page says: it opens the harbour and everywhere past it, **and every new chapter we add**. One price, once. Settings says the same.
 - Len's words when he offers it say "for good" already. They gain one line: it will still be good for whatever is built next.
-- `simulate` prints how long May takes, with its new things in: 50 to 75 minutes with a first-time player's reading time added. That is everything there is to look at in the house and on the high street, read once, everybody who lives there, and Pat's lesson about the first layer. With the first layer in, it is 51 minutes, and 34 of them are for somebody who knows the way. It was 49 without. Ordering filament, the boxes and two side quests are still to come, in steps 4 and 6, so look at it again after each.
+- `simulate` prints how long May takes, with its new things in: 50 to 75 minutes with a first-time player's reading time added. That is everything there is to look at in the house and on the high street, read once, everybody who lives there, and Pat's lesson about the first layer. It is 53 minutes for somebody who does everything, and 36 of them are for somebody who knows the way. It was 49 before the first layer, and 51 before ordering filament and the first side quests. Somebody who only does what the story needs is through it in 45. The boxes are still to come, in step 4, so look at it again after them.
 
 ## Weather
 
