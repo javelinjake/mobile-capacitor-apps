@@ -1,4 +1,4 @@
-import type { ThingId } from '@ld/little-fixing-core'
+import type { mendingGame } from '@ld/little-fixing-core'
 import type { Brush } from '../../paint'
 import { INK } from '../../icons/ink'
 import { box, CREAM, outlined, PLUM, stamp } from '../../paint'
@@ -23,7 +23,7 @@ const DRAWER = ['ZZZZZZZZZ', 'ZiiiiiiiZ', 'ZiiiYiiiZ', 'ZZZZZZZZZ', 'ZiiiiiiiZ',
 const PEPPER = ['.n.n..n..', 'n..n.n..n', '..kkkkk..', '.kkkkkkk.', '.WWWWWWW.', '.iiiiiii.', 'CCCCCCCCC']
 const JAM = ['..CCCCC..', '..RRRRR..', '.RRPRRRR.', '.RWWWWWR.', '.RWrWrWR.', '.RWWWWWR.', '.RRRRRRR.']
 
-const LIVES: Record<ThingId, readonly string[]> = {
+const LIVES: Record<mendingGame.ThingId, readonly string[]> = {
   'coat-hook': COATS,
   'mixer-gear': ROLLS,
   'soap-dish': BATH,
@@ -49,7 +49,7 @@ const LIVES: Record<ThingId, readonly string[]> = {
 export const LABEL = { wide: 21, tall: 13 }
 
 /** 21 by 13, with its top left at `x`, `y`, and its string going off to the left. */
-export function label(brush: Brush, id: ThingId, x: number, y: number) {
+export function label(brush: Brush, id: mendingGame.ThingId, x: number, y: number) {
   box(brush, PLUM, x - 6, y + 2, 5, 1)
   box(brush, PLUM, x - 3, y + 4, 6, 1)
   box(brush, PLUM, x - 4, y + 3, 2, 1)

@@ -1,4 +1,4 @@
-import { bigDays, BREAKS, everyPart, village } from '@ld/little-fixing-core'
+import { bigDays, BREAKS, everyPart, setUps, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { ICON_SIZE, ICONS, iconUrl, outlinedRows, silhouetteUrl } from '@/world/art/icons'
 import { INK } from '@/world/art/icons/ink'
@@ -14,6 +14,7 @@ const everything = [
   ...village.finishes.map(({ id }) => `spool-${id}`),
   ...HANDED_TO_YOU,
   ...bigDays.map(({ id }) => id),
+  ...Object.values(setUps).flatMap(({ prints }) => prints.map(({ id }) => id)),
   ...ON_THE_CALENDAR,
   ...BREAKS.map(({ id }) => `break-${id}`),
 ]

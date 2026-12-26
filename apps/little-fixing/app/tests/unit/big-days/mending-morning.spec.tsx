@@ -1,0 +1,126 @@
+import type { mendingGame } from '@ld/little-fixing-core'
+import { bigDayWords, breakCalled, mendingGame as game, mendingThings, village } from '@ld/little-fixing-core'
+import { act, cleanup, fireEvent, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
+import { standInCanvas } from '../canvas'
+import { openPage } from '../page'
+
+beforeEach(standInCanvas)
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+const PAGE = { kind: 'big-day', day: 'mending-morning' } as const
+const HERE = { room: 'street', at: { x: 16, y: 13 }, facing: 'up' } as const
+const save = { day: 6, minute: 9 * 60 + 5 }
+const opened = () => openPage(PAGE, { save, here: HERE })
+type Page = ReturnType<typeof opened>
+
+const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+const picture = () => screen.getByTestId('big-day-picture').getAttribute('aria-label')
+const queueIn = ({ shown }: Page) => game.mendingMorningFor(shown().save)
+
+/** Opens the bag, says how it broke and what the next one is to be made of. */
+function read({ broke, plastic }: mendingGame.Reading) {
+  press('Open the bag')
+  press(breakCalled(broke).name)
+  press(new RegExp(`^${plastic}`))
+}
+
+describe('Mending Morning', () => {
+  it('is eight bags, and everything in them mended when you read every one of them right', () => {
+    // 1. Set up: the page, and what is in the bags
+    const page = opened()
+    const queue = queueIn(page)
+
+    // 2. Do one thing: say the right thing about every one, and send them all home
+    for (const thing of queue) {
+      read(thing)
+      press(/Next, please|That’s all of them/)
+    }
+
+    // 3. Check: the page has gone, it went the best way it can, Sunita says so, and a village hour went by
+    expect(page.shown().page).toBeNull()
+    expect(page.shown().save.bigDays['mending-morning']).toEqual({ year: 1, went: 'all', place: 8 })
+    expect(page.shown().line?.words).toBe(bigDayWords['mending-morning']!.ends.all!.says[0]!.words)
+    expect(page.shown().save.minute).toBe(save.minute + 60)
+  })
+
+  it('has Len tape up the ones you did not, and says what the answer was', () => {
+    // 1. Set up: the first bag
+    const page = opened()
+    const [thing] = queueIn(page)
+    const wrong = village.plastics.find(({ id }) => id !== thing!.plastic)!.id
+
+    // 2. Do one thing: read the break right, and the plastic wrong
+    read({ broke: thing!.broke, plastic: wrong })
+
+    // 3. Check: there is tape on it, they have something kind to say, and you know for next time
+    expect(picture()).toContain(`${mendingThings[thing!.id].name}, with a lot of tape round it`)
+    expect(screen.getByText(new RegExp(`${mendingThings[thing!.id].taped}$`))).toBeTruthy()
+    expect(screen.getByText(`It wanted ${thing!.plastic}, not ${wrong}.`)).toBeTruthy()
+    expect(screen.getByText('0 mended, 1 taped, 7 to go')).toBeTruthy()
+  })
+
+  it('has them tell you where it lives when you turn it over, and never says what broke it until you have', () => {
+    // 1. Set up: a bag, open
+    const page = opened()
+    const [thing] = queueIn(page)
+    press('Open the bag')
+    const before = picture()
+
+    // 2. Do one thing: turn it over
+    press('Turn it over')
+
+    // 3. Check: there is the clue, and the picture is of the back of it, and neither view gives the break away
+    expect(screen.getByText(`${thing!.who}: ${mendingThings[thing!.id].clue}`)).toBeTruthy()
+    expect([before, picture()].map(words => words?.includes(', broken'))).toEqual([true, false])
+    expect(picture()).toContain('turned over, with a label tied to the back')
+  })
+
+  it('can be played with nothing but A and the arrows', () => {
+    // 1. Set up: the page, and only what A and the arrows of the handheld do
+    const page = opened()
+    const [thing] = queueIn(page)
+    const a = () => fireEvent.click(mainButton(page.container, LOOK_FIRST)!)
+    const arrow = (key: string) => fireEvent.keyDown(page.container.querySelector('[data-arrows]')!, { key })
+
+    // 2. Do one thing: open the bag, go to the first of the breaks and press it, and then to the first of the plastics
+    a()
+    arrow('ArrowUp')
+    arrow('ArrowUp')
+    a()
+    arrow('ArrowUp')
+    arrow('ArrowUp')
+    arrow('ArrowUp')
+    a()
+
+    // 3. Check: that was an answer, whether or not it was the right one, and A goes on to the next
+    expect(page.shown().save.bigDays['mending-morning']).toMatchObject({ isGoing: true })
+    expect(mainButton(page.container, LOOK_FIRST)!.textContent).toBe('Next, please')
+    expect(queueIn(page)[0]).toEqual(thing)
+  })
+
+  it('costs nothing to look at and go away again, and counts as having been once you have seen to somebody', () => {
+    // 1. Set up: somebody who only looks in the bag, and somebody who sees to one of them
+    const looker = opened()
+    press('Open the bag')
+    act(() => looker.session.pressB())
+    const lookedAt = looker.shown().save
+    cleanup()
+    const helper = opened()
+    read(queueIn(helper)[0]!)
+
+    // 2. Do one thing: the second wanders off
+    act(() => helper.session.pressB())
+
+    // 3. Check: the first can come back, and the second was there, with a kind word and half the time gone
+    expect(lookedAt.bigDays['mending-morning']).toBeUndefined()
+    expect(lookedAt.minute).toBe(save.minute)
+    expect(helper.shown().save.bigDays['mending-morning']).toEqual({ year: 1, went: 'few', place: 1 })
+    expect(helper.shown().line?.words).toBe(bigDayWords['mending-morning']!.left[0]!.words)
+    expect(helper.shown().save.minute).toBe(save.minute + 30)
+  })
+})

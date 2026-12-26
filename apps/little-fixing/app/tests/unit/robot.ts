@@ -3,8 +3,9 @@ import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Halt } from '@/game/ride'
 import type { Session } from '@/game/session'
-import { canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, measured, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, find, findQuest, FOR_A_BIG_DAY, gearBought, guide, haltFor, isDone, isForJob, measured, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stepOf, stillToPrint, thingOf, ticketBought, toMakeForADay, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
 import { expect } from 'vitest'
+import { playTheBigDay } from './big-day-hands'
 import { createHand } from './hand'
 
 const FRAME = 1 / 20
@@ -31,7 +32,8 @@ const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: str
  * something to do at the other end, and gets back on it when there is not. Its `hand` is how good it is at the bench.
  * One that `ordersByVan` sends for its filament and waits for the morning, and only goes to a counter for what it cannot
  * pay the van for. It says "Not now" to every side quest, unless it is given an `answer`: then it does all of them, and
- * always gives the first of the two answers, or the second.
+ * always gives the first of the two answers, or the second. It goes to every big day it can get to, and plays it as well as
+ * its hand is good.
  */
 export interface RobotOptions {
   looksIntoThings?: boolean
@@ -92,6 +94,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       case 'ordering': return session.act(before => orderPlaced(village, before, slipFor(before)))
       case 'bedtime': return session.goToBed(sleepsInUntil(village, save()) ? 'slept-in' : 'slept')
       case 'quest': return sideQuest(page.quest)
+      case 'big-day': return playTheBigDay(session, page.day, hand)
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
       case 'railcar': return rideTheRailcar()
       default: return session.closePage()
@@ -133,7 +136,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     return village.plastics.find(plastic => now.spools[plastic.id] >= uses(find(village, id)))?.id ?? right
   }
 
-  /** Jobs first, then orders. */
+  /** Jobs first, then anything there is to make for a big day, then orders. */
   function print(printer: string) {
     const before = save()
     for (const id of before.asked.filter(job => before.measured.includes(job) && stillToPrint(village, before, job) > 0)) {
@@ -144,6 +147,9 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
         return bench.layFirst(printer, id, plastic) || session.act(from => printJob(village, from, printer, id, plastic))
       }
     }
+    const forTheDay = toMakeForADay(before).find(({ id }) => !whyNotSale(village, before, printer, id))
+    if (forTheDay)
+      return session.act(from => printCopy(village, from, printer, forTheDay.id, FOR_A_BIG_DAY))
     const order = before.orders.find(({ id, item }) => orderStage(before, id) === 'not-started' && !whyNotSale(village, before, printer, item))
     if (order)
       return session.act(from => printCopy(village, from, printer, order.item, order.id))

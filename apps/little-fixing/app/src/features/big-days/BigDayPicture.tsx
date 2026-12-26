@@ -16,10 +16,12 @@ export interface ArtPoint { x: number, y: number }
  * for as well, because nobody can reach it with a keyboard. `onDrag` is the same finger as it moves, until it is lifted. Real
  * buttons can go on top, as `children`.
  */
-export function BigDayPicture({ label, paint, onPoint, onDrag, children }: {
+export function BigDayPicture({ label, paint, onLeave, onPoint, onDrag, children }: {
   /** All there is to see in it, for somebody who cannot. */
   label: string
   paint: (brush: CanvasRenderingContext2D, size: ArtSize) => void
+  /** The × in the corner. The page covers the handheld, so on a phone with no Back it is the only way out: `leave`, or `done` once it is over. */
+  onLeave: () => void
   onPoint?: (at: ArtPoint, size: ArtSize) => void
   onDrag?: (at: ArtPoint, size: ArtSize) => void
   children?: ReactNode
@@ -62,6 +64,7 @@ export function BigDayPicture({ label, paint, onPoint, onDrag, children }: {
         <canvas ref={canvas} width={width} height={height} className={`lf-bench ld-fade-in ${onDrag ? 'touch-none' : ''}`} style={{ width: width * pixel, height: height * pixel }} {...pointing} />
       </div>
       {children}
+      <button type="button" aria-label="Wander off" className="lf-turn absolute top-2 right-2" onClick={onLeave}>×</button>
     </div>
   )
 }

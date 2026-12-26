@@ -106,16 +106,23 @@ function paintBehind({ width, height, far, near }: TablePlan, save: Save): HTMLC
   }))
 }
 
+/** Full and shut, or empty and fallen in on itself. `y` is what it stands on. */
 function paintBag(brush: Brush, colour: string, x: number, y: number, isShut: boolean) {
-  const tall = isShut ? 26 : 11
+  const tall = isShut ? 26 : 9
   outlined(brush, colour, x - 13, y - tall, 26, tall)
-  box(brush, LIT, x - 12, y - tall + 1, 24, 2)
   box(brush, SHADED, x + 5, y - tall + 1, 7, tall - 2)
-  if (!isShut)
+  if (isShut) {
+    box(brush, LIT, x - 12, y - tall + 1, 24, 2)
+    for (const handle of [-6, 4])
+      box(brush, PLUM, x + handle, y - tall - 6, 2, 6)
+    box(brush, PLUM, x - 5, y - tall - 7, 10, 2)
     return
-  for (const handle of [-6, 4])
-    box(brush, PLUM, x + handle, y - tall - 6, 2, 6)
-  box(brush, PLUM, x - 5, y - tall - 7, 10, 2)
+  }
+  // The mouth of it, wide open, and a handle flopped over either end.
+  roundThing(brush, colour, x - 13, y - tall - 4, 26, 8)
+  roundThing(brush, '#3A2E55', x - 10, y - tall - 2, 20, 4)
+  for (const [across, down, wide, high] of [[-17, -8, 5, 1], [-17, -7, 1, 5], [-16, -2, 2, 1], [12, -8, 5, 1], [16, -7, 1, 5], [14, -2, 2, 1]] as const)
+    box(brush, PLUM, x + across, y + down, wide, high)
 }
 
 /** Turned round its own upright middle, the way you would flip a pancake if you were careful. */
@@ -128,47 +135,56 @@ function paintTurned(brush: Brush, { front, back, over, up }: TableShown, { x, y
   brush.drawImage(shown, x - Math.floor(wide / 2), y - Math.floor(shown.height / 2) - lift, wide, shown.height)
 }
 
+/** What is under the glass, before any of it is drawn over. */
+let under: HTMLCanvasElement | null = null
+
 /** Two pixels of glass for every one under it, a row at a time. */
 function magnify(brush: Brush, x: number, y: number, across: number) {
-  for (let down = -across; down < across; down += 2) {
-    const half = Math.floor(Math.sqrt(across ** 2 - (down + 1) ** 2) / 2)
+  under ??= document.createElement('canvas')
+  under.width = across
+  under.height = across
+  under.getContext('2d')!.drawImage(brush.canvas, x - across / 2, y - across / 2, across, across, 0, 0, across, across)
+  for (let row = 0; row < across; row++) {
+    const half = Math.floor(Math.sqrt(across ** 2 - (row * 2 + 1 - across) ** 2) / 2)
     if (half > 0)
-      brush.drawImage(brush.canvas, x - half, y + down / 2, half * 2, 1, x - half * 2, y + down, half * 4, 2)
+      brush.drawImage(under, across / 2 - half, row, half * 2, 1, x - half * 2, y - across + row * 2, half * 4, 2)
   }
 }
 
+/** The ring round it: dark outside, two pixels of colour, and a glint. */
 function rim(brush: Brush, colour: string, x: number, y: number, across: number) {
-  for (let step = 0; step < 64; step++) {
-    const turn = step / 64 * Math.PI * 2
-    const [right, down] = [Math.cos(turn), Math.sin(turn)]
-    box(brush, PLUM, Math.round(x + right * (across + 2)), Math.round(y + down * (across + 2)), 1, 1)
-    box(brush, colour, Math.round(x + right * (across + 1)) - (right > 0 ? 0 : 0), Math.round(y + down * (across + 1)), 1, 1)
-    box(brush, colour, Math.round(x + right * across), Math.round(y + down * across), 1, 1)
+  for (let down = -across - 3; down <= across + 3; down++) {
+    for (let right = -across - 3; right <= across + 3; right++) {
+      const from = Math.hypot(right + 0.5, down + 0.5) - across
+      if (from >= 0 && from < 3)
+        box(brush, from < 2 ? colour : PLUM, x + right, y + down, 1, 1)
+    }
   }
   for (const [right, down] of [[-6, -8], [-7, -7], [-8, -6]] as const)
-    box(brush, '#FFFFFF', x + Math.round(right * across / 12), y + Math.round(down * across / 12), 1, 1)
+    box(brush, '#FFFFFF', x + Math.round(right * across / 12), y + Math.round(down * across / 12), 2, 1)
 }
 
 export const LENS = 14
+/** The glasses for the opera have two of them, and you look through the left one. */
+const SMALL = 10
+const BETWEEN = 24
 
 function paintGlass(brush: Brush, x: number, y: number, isYours: boolean) {
   if (isYours) {
     magnify(brush, x, y, LENS)
-    for (let along = 0; along < 15; along++) {
-      box(brush, PLUM, x + 10 + along, y + 9 + along, 7, 5)
-      box(brush, along < 3 ? '#C9CED8' : CORAL, x + 11 + along, y + 10 + along, 5, 3)
+    for (const [colour, inset] of [[PLUM, 0], [CORAL, 1]] as const) {
+      for (let along = inset; along < 15 - inset; along++)
+        box(brush, along < 3 && inset ? '#C9CED8' : colour, x + 10 + along + inset, y + 10 + along + inset, 6 - inset * 2, 6 - inset * 2)
     }
-    box(brush, PLUM, x + 25, y + 26, 5, 1)
     rim(brush, '#C9CED8', x, y, LENS)
     return
   }
-  const small = 10
-  for (const side of [-1, 1])
-    magnify(brush, x + side * 12, y, small)
-  outlined(brush, YELLOW, x - 2, y - 3, 5, 6)
-  outlined(brush, YELLOW, x + 22, y + 5, 4, 16)
-  for (const side of [-1, 1])
-    rim(brush, YELLOW, x + side * 12, y, small)
+  magnify(brush, x, y, SMALL)
+  magnify(brush, x + BETWEEN, y, SMALL)
+  outlined(brush, YELLOW, x + BETWEEN / 2 - 3, y - 3, 6, 5)
+  outlined(brush, YELLOW, x + BETWEEN + 8, y + 7, 4, 16)
+  rim(brush, YELLOW, x, y, SMALL)
+  rim(brush, YELLOW, x + BETWEEN, y, SMALL)
 }
 
 /** A ticket for each of the eight: a tick, or a roll of tape. */

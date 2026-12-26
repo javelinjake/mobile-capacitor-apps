@@ -80,7 +80,7 @@ describe.each(each)('%s', (_, big, setUp) => {
     const thing = rooms[starts.room].things.find(one => one.id === `${id}-${starts.id}`)!
 
     // 2. Do one thing: do it each way
-    const [talked, pressed] = [talkTo(village, save, setUp.host), press(village, save, { kind: 'thing', thing }, 0)]
+    const [talked, pressed] = [talkTo(village, save, setUp.host), press(village, save, { thing }, 0)]
 
     // 3. Check: they ask you the same way, somebody lends you theirs, and the page is the same page
     expect(wordsOf(talked.says)).toEqual(wordsOf([...words.asks, ...words.lent]))

@@ -9,7 +9,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
-import { brokeAt, labelOn, paintThing } from '@/world/art/big-days/mending-morning/paint'
+import { labelOn, lookAt, paintThing } from '@/world/art/big-days/mending-morning/paint'
 import { createTablePainter, planTable } from '@/world/art/big-days/mending-morning/table'
 import { BigDayPicture } from '../BigDayPicture'
 import { useKeptFocus } from '../use-kept-focus'
@@ -54,7 +54,8 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
   const state: State = !isSettled ? 'broken' : isRight ? 'mended' : 'taped'
   const right = tickets.filter(ticket => ticket === 'right').length
   const taped = tickets.filter(ticket => ticket === 'taped').length
-  const spot = side === 'front' ? brokeAt(thing.id) : { x: -brokeAt(thing.id).x, y: brokeAt(thing.id).y }
+  const { x: across, y: down } = lookAt(thing)
+  const spot = { x: side === 'front' ? across : -across, y: down }
 
   useKeptFocus()
   const springs = useSprings({ turn: index, over: side === 'back' ? 1 : 0, up: 0, glassX: glass.x, glassY: glass.y, hop: 0 }, isCalm)
@@ -181,6 +182,8 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [queue, turn, tickets, isShut, front, back, over, up, glassX, glassY, brought, hop, state])
 
+  const close = isSettled && index === queue.length - 1 ? next : leave
+
   return (
     <MatPage
       title={TITLE}
@@ -188,6 +191,7 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
         <BigDayPicture
           label={pictureWords(thing, { isShut, side, isMended: state === 'mended', isTaped: state === 'taped', mended: right, taped, left: queue.length - right - taped })}
           paint={paint}
+          onLeave={close}
           onPoint={isShut ? open : drag}
           onDrag={drag}
         />
@@ -196,7 +200,7 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
       longest={LONGEST}
       style={style}
       isCalm={isCalm}
-      onClose={isSettled && index === queue.length - 1 ? next : leave}
+      onClose={close}
       onKeyDown={onKeyDown}
       foot={isShut
         ? <button type="button" className="btn btn-primary flex-1" onClick={open}>Open the bag</button>

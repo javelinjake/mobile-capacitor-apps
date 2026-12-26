@@ -17,14 +17,15 @@ function lookOf(save: Save): string | null {
 
 /** The top left of its tiles, and the ground under it. */
 const [LEFT, FEET] = [26 * 16, 21 * 16]
-const POLES = 18 * 16 + 4
+/** Behind it, at either end, where nobody can walk into one. */
+const POLES = 20 * 16 + 2
 
 export const longTable: Dressing = {
   harbour: [
     { name: `big-${ID}-table`, x: LEFT, feet: FEET, looks: paintRowOnTheQuay, now: ({ save }) => lookOf(save) },
     onTheDay(ID, 'pot', 24 * 16 - 1, 19 * 16, { before: () => paintPot(false), after: () => paintPot(true) }),
-    onTheDay(ID, 'left-pole', LEFT - 10, POLES, { before: () => paintPartyPole(48) }),
-    onTheDay(ID, 'right-pole', LEFT + ROW_WIDE + 2, POLES, { before: () => paintPartyPole(48) }),
-    onTheDay(ID, 'flags', LEFT - 6, POLES + 1, { before: () => paintPartyFlags(ROW_WIDE + 12, 9) }, { layer: 'over', at: () => ({ x: 0, y: -30 }) }),
+    onTheDay(ID, 'left-pole', LEFT - 4, POLES, { before: () => paintPartyPole(56) }),
+    onTheDay(ID, 'right-pole', LEFT + ROW_WIDE - 2, POLES, { before: () => paintPartyPole(56) }),
+    onTheDay(ID, 'flags', LEFT - 1, POLES + 1, { before: () => paintPartyFlags(ROW_WIDE + 2, 9) }, { layer: 'over', at: () => ({ x: 0, y: -36 }) }),
   ],
 }

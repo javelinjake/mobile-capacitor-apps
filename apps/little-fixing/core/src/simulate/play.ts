@@ -14,6 +14,7 @@ import { pitchToday } from '../rules/stall'
 import { isVillage, RAILCAR_HOME, rideTakes, villages } from '../rules/villages'
 import { scenes } from '../story/scenes'
 import { countSettled } from './bench'
+import { untilABigDay } from './big-days'
 import { orderAhead, VAN_TAKES } from './by-van'
 import { errands, TAKES, whoAsks } from './errands'
 import { partsFor } from './kinds'
@@ -183,7 +184,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
     const finishing = save.printers.flatMap(({ job }) => job ? [job.left] : [])
     const pitch = pitchToday(save)
     const stall = pitch && save.minute < pitch.opens && Object.keys(save.stock).length > 0 ? [pitch.opens - save.minute] : []
-    const until = Math.ceil(Math.min(BEDTIME - save.minute, ...finishing, ...stall)) + save.minute
+    const until = Math.ceil(Math.min(BEDTIME - save.minute, ...finishing, ...stall, ...untilABigDay(save, kind))) + save.minute
     const standing = (until - save.minute) / CLOCK_SPEED
     if (at !== 'bed' && standing <= away('bed') + away(save.place, 'bed'))
       pass(standing)

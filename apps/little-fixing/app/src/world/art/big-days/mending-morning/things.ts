@@ -1,4 +1,4 @@
-import type { ThingId } from '@ld/little-fixing-core'
+import type { mendingGame } from '@ld/little-fixing-core'
 import type { Brush } from '../../paint'
 import type { BrokenAt } from '../../icons/breaks'
 import { oval, roundThing } from '../../kit/shapes'
@@ -16,6 +16,8 @@ export interface ThingArt {
   rest?: (brush: Brush) => void
   /** What broke, on a picture of its own, and where on the thing that goes. `where` is where it went. */
   bit: { x: number, y: number, wide: number, tall: number, paint: (brush: Brush) => void, where: BrokenAt }
+  /** How far down it there is something to see, for one with nothing in its middle. */
+  look?: number
 }
 
 const LIT = 'rgba(255, 255, 255, 0.45)'
@@ -23,8 +25,8 @@ const SHADED = 'rgba(32, 18, 58, 0.22)'
 const [STEEL, BLUE, GREEN, WOOD, PINK] = ['#C9CED8', '#4F8FCB', '#48B06E', '#C98A4E', '#F093B4']
 
 /** All of it can break: the whole thing is the bit. */
-function allOfIt(wide: number, tall: number, where: BrokenAt, paint: (brush: Brush) => void): ThingArt {
-  return { wide, tall, bit: { x: 0, y: 0, wide, tall, paint, where } }
+function allOfIt(wide: number, tall: number, where: BrokenAt, paint: (brush: Brush) => void, look?: number): ThingArt {
+  return { wide, tall, look, bit: { x: 0, y: 0, wide, tall, paint, where } }
 }
 
 /** A bar with a light along the top and a shadow under it. */
@@ -51,7 +53,7 @@ const screw = (brush: Brush, x: number, y: number) => {
   box(brush, PLUM, x + 1, y + 2, 3, 1)
 }
 
-export const THING_ART: Record<ThingId, ThingArt> = {
+export const THING_ART: Record<mendingGame.ThingId, ThingArt> = {
   'coat-hook': {
     wide: 34,
     tall: 34,
@@ -111,7 +113,7 @@ export const THING_ART: Record<ThingId, ThingArt> = {
     outlined(brush, CORAL, 0, 0, 11, 24)
     box(brush, LIT, 2, 1, 2, 21)
     screw(brush, 4, 10)
-  }),
+  }, 18),
   'satchel-loop': allOfIt(42, 28, { at: 22, goes: 'right' }, (brush) => {
     outlined(brush, '#B8583C', 0, 0, 42, 28)
     box(brush, LIT, 2, 1, 38, 2)
@@ -123,7 +125,7 @@ export const THING_ART: Record<ThingId, ThingArt> = {
       box(brush, CREAM, stitch, 4, 3, 1)
       box(brush, CREAM, stitch, 24, 3, 1)
     }
-  }),
+  }, 4),
   'trolley-wheel': allOfIt(36, 36, { at: 21, goes: 'right' }, (brush) => {
     wheel(brush, '#5A5280', 36, 0)
     roundThing(brush, CORAL, 7, 7, 22, 22)
@@ -213,7 +215,7 @@ export const THING_ART: Record<ThingId, ThingArt> = {
     box(brush, LIT, 2, 1, 2, 19)
     outlined(brush, BLUE, 38, 0, 12, 9)
     outlined(brush, BLUE, 38, 13, 12, 9)
-  }),
+  }, 17),
   'gate-pin': allOfIt(48, 14, { at: 26, goes: 'right' }, (brush) => {
     bar(brush, STEEL, 6, 2, 42, 10)
     for (let groove = 14; groove < 46; groove += 5)

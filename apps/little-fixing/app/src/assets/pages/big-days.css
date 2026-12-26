@@ -28,7 +28,7 @@
     translate: 0 1px;
   }
   .lf-way:focus-visible,
-  [data-picked] {
+  .lf-matted [data-picked] {
     outline: 3px solid var(--color-primary);
     outline-offset: -1px;
   }

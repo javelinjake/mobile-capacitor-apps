@@ -122,6 +122,8 @@ export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [row, guests, brought, shownTops, rings, at, marble, jug, isOver, isAllLevel, poured, jelly, cheering])
 
+  const close = isPoured ? finish : leave
+
   return (
     <MatPage
       title={TITLE}
@@ -129,6 +131,7 @@ export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave
         <BigDayPicture
           label={pictureWords(tops, rings)}
           paint={paint}
+          onLeave={close}
           onPoint={({ x }) => {
             const table = planFor.current && tableAt(planFor.current.plan, x)
             if (table !== null)
@@ -140,7 +143,7 @@ export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave
       longest={LONGEST}
       style={style}
       isCalm={isCalm}
-      onClose={isPoured ? finish : leave}
+      onClose={close}
       onKeyDown={onKeyDown}
       foot={isPoured
         ? <button type="button" className="btn btn-primary flex-1" disabled={!isOver} onClick={finish}>Sit down and eat</button>

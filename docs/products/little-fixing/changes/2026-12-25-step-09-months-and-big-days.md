@@ -9,7 +9,7 @@ The dates, the daylight, the weather and the calendar page are in from step 2. T
 
 ## What the months look like
 
-This part is built. The big days are not.
+This part is built.
 
 Two layers, so that 67 drawings of grass and trees are not made again:
 
@@ -57,26 +57,37 @@ Two layers, so that 67 drawings of grass and trees are not made again:
 
 One in every month. The calendar shows it from the first, somebody mentions it two days before, and it is dry. **You can walk past it.** Nothing is lost, and it comes again next year with different things in it.
 
-Every one has something you printed in it. Every one is a rule file in `core/src/games/` and words in `core/src/story/big-days/`, run by one engine (`core/src/rules/big-days.ts`): the day, the hours, the place, who comes, what is asked, what you get.
+The frame they all stand on is built, and so are May and June. `pnpm --filter @ld/little-fixing-core check` lists the ones still to make, and what a half-made one is missing. How to add one, file by file: [adding a big day](../reference/adding-a-big-day.md).
+
+What the frame does for every one of them:
+
+- **It is there all day, and open for its hours.** The place is dressed from the morning, in the colours of the month. Everybody who comes stands where it makes sense from when it opens until an hour after it shuts, and whoever runs it is there an hour before. They have something to say before, during and after, about how it went, the day after, to somebody who missed it, and a year later.
+- **It starts with a word with whoever runs it, or A on the thing itself.** The village clock stands still while you play, and an hour or so goes by when you finish, so it never runs out on anybody.
+- **Looking costs nothing.** After the first thing you do, walking off counts as having been: half the time goes by, and it ends kindly with whatever it had come to. Shutting the app in the middle of one is the same, in the morning.
+- **The reward is once a year.** `save.bigDays[id]` has the year, how it went, and what you chose.
+- **What you print for it** is one small thing, on every printer of your own once somebody has mentioned the day, or from the day before if nobody has. There is nothing to measure and nothing to carry, and it is under the jobs on the list. If you never get round to it, somebody lends you something, and it is no harder.
+- **A stall on the same Saturday still happens**, before or after.
 
 ### May. Mending Morning (Saturday, high street, 9 until noon)
 
-Free to everybody. Tables out, and eight people with something broken in a bag.
+Free to everybody. Tables out in front of the café, and eight people with something broken in a bag. Sunita runs it, and Len has the tape.
 
-- You turn the thing over and look at the break. **Worn, snapped, melted, or a bit missing?** Then say what to print it in this time.
+- Open the bag, turn the thing over and look at the break through Len's glass. **Worn, snapped, melted, or a bit missing?** Then say what to print it in this time. There is a label on the back of each, with a drawing on it of where it lives, and whoever brought it tells you the rest.
 - No clock. It ends when you have seen all eight, or when you wander off.
-- This is where a player learns to read a break, which the bench asks for all year.
-- A spool for every two you read right, and everybody gets their thing mended either way.
-- Twenty broken things to draw eight from, so the second year is different.
+- This is where a player learns to read a break, which the bench asks for all year. If you misread the break you are told what it was before you choose the plastic, so there is always something to learn from.
+- A spool for every two you read right, and everybody gets their thing mended either way: the ones you did not, Len does with tape.
+- Twenty broken things. Everybody has two or three of their own and brings the next one each year, in another order, so nobody brings the same thing two years running and all twenty have been before anything comes round again.
+- What you print for it is a handle for Len's glass. If you do not, Mrs Lall lends you her opera glasses.
 
 ### June. The Long Table (Saturday, harbour, 6 until 9)
 
-The longest evening of the year, and supper for everybody down the middle of the quay. Eight tables, no two the same height, and a quay that slopes.
+The longest evening of the year, and supper for everybody down the middle of the quay. Eight tables out of twelve, no two the same height, and a quay that slopes.
 
-- **Level the row.** Each table needs feet of 0, 1, 2, 3 or 4 rings. You see the row from the side. A marble tells you which way it runs when you let it go.
-- Feet come out of one print of 12 rings, so you cannot just make everything the tallest. There is always a way that uses them all or fewer.
+- **Level the row.** Each table needs 0, 1, 2, 3 or 4 rings under it. You see the row from the side. A marble tells you which way it runs when you let it go, and it is a real one: it picks up speed, climbs a bit, rolls back and settles in the lowest place it can get to.
+- There are 12 rings, so you cannot just make everything the tallest. There is always a way that uses them all or fewer.
 - "Close enough" is always there: Mags folds a beer mat.
-- Level all the way and the gravy gets from one end to the other. Kit has a bet on it.
+- Level all the way and the gravy gets from one end to the other. Kit has a bet on where it will stop, and there is a flag on it.
+- What you print for it is the twelve rings. If you do not, Dov lends you washers.
 
 ### July. The Fete (Saturday, high street, 1 until 5)
 
@@ -169,8 +180,8 @@ May comes round again. Everything carries on: boxes, cards, the kerb, the beach,
 
 ## Where
 
-- `core/src/rules/big-days.ts`, one file each in `core/src/games/`, `core/src/story/big-days/`.
-- `app/src/pages/BigDayPanel.tsx` picks the page for the day, and each game's drawing and controls are in `app/src/features/big-days/<id>/`.
+- `core/src/rules/big-days.ts` (when they are), `rules/big-day.ts` (starting, stopping and what comes of it), `rules/big-day-prints.ts` (what you print), `play/big-days.ts` (who says what), and for each day a file in `core/src/rules/big-days/` and `core/src/story/big-days/` and a folder in `core/src/games/`.
+- `app/src/pages/BigDayPanel.tsx` picks the page for the day, and each game's page is in `app/src/features/big-days/<id>/`, its painting in `app/src/world/art/big-days/<id>/`, and what it puts out in the village in `app/src/world/big-days/<id>.ts`.
 - Save: `bigDays`, `lantern`.
 
 ## Tests

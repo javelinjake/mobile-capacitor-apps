@@ -1,7 +1,8 @@
-import type { BreakId, ThingId } from '@ld/little-fixing-core'
+import type { BreakId, mendingGame } from '@ld/little-fixing-core'
+import type { BrokenAt } from '../../icons/breaks'
 import type { Brush } from '../../paint'
 import { broken, FALLS } from '../../icons/breaks'
-import { box, mirrored, picture } from '../../paint'
+import { box, mirrored, picture, PLUM } from '../../paint'
 import { LABEL, label } from './labels'
 import { THING_ART } from './things'
 
@@ -12,39 +13,71 @@ export type State = 'broken' | 'mended' | 'taped'
 export type Side = 'front' | 'back'
 
 /** Room all round it, for the half that has fallen away. */
-export const ROOM = FALLS
+export const ROOM = FALLS + 1
 
 const TAPE = '#E6D3A0'
 
-/** Where it broke, on its front, from the middle of it. */
-export function brokeAt(id: ThingId): { x: number, y: number } {
+/** Somewhere along the bit that broke, from the middle of the thing on its front. `along` is 0 at the break and 1 at the end that went. */
+function pointOn(id: mendingGame.ThingId, along: number, look?: number): { x: number, y: number } {
   const { wide, tall, bit } = THING_ART[id]
-  const isAcross = bit.where.goes === 'right' || bit.where.goes === 'left'
-  const [x, y] = isAcross ? [bit.x + bit.where.at, bit.y + bit.tall / 2] : [bit.x + bit.wide / 2, bit.y + bit.where.at]
+  const { at, goes } = bit.where
+  const isAcross = goes === 'right' || goes === 'left'
+  const end = goes === 'right' ? bit.wide : goes === 'down' ? bit.tall : 0
+  const down = Math.round(at + (end - at) * along)
+  const [x, y] = isAcross ? [bit.x + down, bit.y + (look ?? bit.tall / 2)] : [bit.x + bit.wide / 2, bit.y + down]
   return { x: Math.round(x - wide / 2), y: Math.round(y - tall / 2) }
 }
 
-/** Three goes round, and one end he could not find the end of. */
+/** Where it broke: that is where the tape goes, all the way round. */
+const brokeAt = (id: mendingGame.ThingId) => pointOn(id, 0)
+
+/** Where there is most to see through the glass: an end that has worn or run, and otherwise the break itself. */
+export const lookAt = ({ id, broke }: mendingGame.BrokenThing): { x: number, y: number } => pointOn(id, broke === 'worn' || broke === 'melted' ? 0.65 : 0.15, THING_ART[id].look)
+
+/** Three goes round, none of them quite straight, and one end that he could not get to lie down. */
 function tape(brush: Brush, x: number, y: number, isAcross: boolean, reach: number) {
-  for (const turn of [-1, 0, 1]) {
+  const dab = (colour: string, along: number, over: number) => isAcross ? box(brush, colour, x + over, y + along, 1, 1) : box(brush, colour, x + along, y + over, 1, 1)
+  for (const turn of [-1, 1, 0]) {
     for (let along = -reach; along <= reach; along++) {
-      const lean = Math.round(along * turn * 0.35)
-      const [left, top] = isAcross ? [x + lean - 2 + turn * 2, y + along] : [x + along, y + lean - 2 + turn * 2]
-      box(brush, turn === 0 ? TAPE : '#D8C188', left, top, isAcross ? 5 : 1, isAcross ? 1 : 5)
-      if ((along + turn) % 4 === 0)
-        box(brush, 'rgba(255, 255, 255, 0.5)', left + 1, top + 1, 1, 1)
+      const lean = turn * 4 + Math.round(along * (turn === 0 ? -0.3 : 0.12))
+      for (let over = -3; over <= 2; over++)
+        dab(over === -3 || over === 2 ? '#A98A55' : over === -1 ? '#F3E6C4' : TAPE, along, lean + over)
     }
+  }
+  for (const [along, over] of [[1, 3], [2, 4], [2, 5], [1, 6]] as const) {
+    dab(TAPE, reach - along, over)
+    dab('#A98A55', reach - along + 1, over)
   }
 }
 
+const flat = (whole: HTMLCanvasElement, colour: string) => picture(whole.width, whole.height, (brush) => {
+  brush.drawImage(whole, 0, 0)
+  brush.globalCompositeOperation = 'source-in'
+  box(brush, colour, 0, 0, whole.width, whole.height)
+})
+
+/** The bit that broke, however it went, where it goes on the thing. The inside of a break is pale, and so is the cloth, so it has a dark line round it. */
+function paintBroken(brush: Brush, whole: HTMLCanvasElement, broke: BreakId, where: BrokenAt, x: number, y: number) {
+  // White dots do not show on a white cloth either, so what is missing has left its shadow behind.
+  if (broke === 'missing')
+    brush.drawImage(flat(whole, 'rgba(58, 42, 90, 0.28)'), x, y)
+  const bit = broken(whole, broke, where)
+  if (broke === 'snapped') {
+    const line = flat(bit, PLUM)
+    for (const [right, down] of [[1, 0], [-1, 0], [0, 1], [0, -1]] as const)
+      brush.drawImage(line, x - FALLS + right, y - FALLS + down)
+  }
+  brush.drawImage(bit, x - FALLS, y - FALLS)
+}
+
 /** The front of it is what you see first. The back is the same shape the other way round, plain and in the shade, with a label on. */
-export function paintThing(id: ThingId, broke: BreakId, state: State, side: Side): HTMLCanvasElement {
+export function paintThing(id: mendingGame.ThingId, broke: BreakId, state: State, side: Side): HTMLCanvasElement {
   const { wide, tall, rest, bit } = THING_ART[id]
   const isAcross = bit.where.goes === 'right' || bit.where.goes === 'left'
   const front = picture(wide + ROOM * 2, tall + ROOM * 2, (brush) => {
     const whole = picture(bit.wide, bit.tall, bit.paint)
     if (state === 'broken')
-      brush.drawImage(broken(whole, broke, bit.where), ROOM + bit.x - FALLS, ROOM + bit.y - FALLS)
+      paintBroken(brush, whole, broke, bit.where, ROOM + bit.x, ROOM + bit.y)
     else
       brush.drawImage(whole, ROOM + bit.x, ROOM + bit.y)
     if (rest)
@@ -69,7 +102,7 @@ export function paintThing(id: ThingId, broke: BreakId, state: State, side: Side
 }
 
 /** The middle of the label, from the middle of its back. Away from the break, so that you can still see that. */
-export function labelOn(id: ThingId): { x: number, y: number } {
+export function labelOn(id: mendingGame.ThingId): { x: number, y: number } {
   const { x, y } = brokeAt(id)
   const isAcross = THING_ART[id].bit.where.goes === 'right'
   return isAcross ? { x: x > 6 ? 2 : 8, y: 1 } : { x: 2, y: y > 0 ? -8 : 10 }
