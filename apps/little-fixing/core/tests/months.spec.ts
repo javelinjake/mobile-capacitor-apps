@@ -117,7 +117,7 @@ describe('a thing to look at', () => {
 describe('what people have planted', () => {
   it('is all out in May, because that is how the game was drawn', () => {
     // 1. Set up: everything anybody grows
-    const planted = ['beans', 'pumpkins', 'sunflowers', 'lavender', 'onions', 'geraniums', 'beds'] as const
+    const planted = ['beans', 'pumpkins', 'sunflowers', 'lavender', 'onions', 'geraniums', 'beds', 'maize'] as const
 
     // 2. Do one thing: see how far on each is in May, and in January
     const [may, january] = (['May', 'January'] as const).map(month => planted.map(what => howFarOn(what, month)))
@@ -129,14 +129,14 @@ describe('what people have planted', () => {
 
   it('is never admired while there is nothing there', () => {
     // 1. Set up: everything to look at whose usual words are about something planted outdoors
-    const NAMED = { 'geraniums': 'geraniums', 'Runner beans': 'beans', 'Three sunflowers': 'sunflowers', 'Pumpkins': 'pumpkins', 'Pat’s flowers': 'beds', 'Flowers, in half a barrel': 'beds' } as const
+    const NAMED = { 'geraniums': 'geraniums', 'Runner beans': 'beans', 'Three sunflowers': 'sunflowers', 'Pumpkins': 'pumpkins', 'Pat’s flowers': 'beds', 'Flowers, in half a barrel': 'beds', 'Fitz’s maize': 'maize' } as const
     const about = looks.flatMap(({ id, use }) => Object.entries(NAMED).filter(([words]) => use.says[0]!.includes(words)).map(([, what]) => ({ id, use, what })))
 
     // 2. Do one thing: look at each in every month, and find it called out when it is bare
     const wrong = about.flatMap(({ id, use, what }) => MONTHS.filter(month => howFarOn(what, month) === 'bare' && saysToday(village, on(month, 'dry'), use)[0] === use.says[0]).map(month => `${id} in ${month}`))
 
-    // 3. Check: it never is, for any of the ten
-    expect(about.map(({ id }) => id)).toHaveLength(10)
+    // 3. Check: it never is, for any of the eleven
+    expect(about.map(({ id }) => id)).toHaveLength(11)
     expect(wrong).toEqual([])
   })
 })

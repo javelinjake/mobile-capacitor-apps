@@ -1,4 +1,4 @@
-import type { Save } from '@ld/little-fixing-core'
+import type { RewardId, RoomId, Save } from '@ld/little-fixing-core'
 import type { Shown } from '@/game/shown'
 import { find, houseParts, PARTY, PARTY_ASKED, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
@@ -13,6 +13,7 @@ import { newGame } from '@/game/store'
 import { glowsNow, poseOf } from '@/world/cracked'
 import { places } from '@/world/places'
 import beforeAnyOfThis from './may.txt?raw'
+import { mendedBut } from './play'
 
 const { save: fresh } = newGame(1)
 const gate: Save['fitted'] = { 'gate-handle': { day: 1, plastic: 'ASA', pieces: 1 } }
@@ -156,6 +157,32 @@ describe('your own house, in words', () => {
 
     // 3. Check: nine, and then eleven
     expect(prints).toEqual([9, 11])
+  })
+})
+
+describe('what you are given', () => {
+  const noon = { now: 0, isCalm: true, lamps: 0, you: { x: 0, y: 0 } }
+  const seenIn = (room: RoomId, save: Save) => places[room].sprites.filter(sprite => poseOf(sprite, { ...noon, save })).map(({ name }) => name)
+
+  it('is there to be seen in the place it is about, and was not there before', () => {
+    // 1. Set up: everything mended in July, and each reward with something of its own to look at
+    const save = saveWith({ day: 60, fitted: mendedBut() })
+    const about: [RewardId, RoomId, string][] = [
+      ['home-shelf', 'bedroom', 'home-shelf'],
+      ['pats-window', 'street', 'good-window'],
+      ['maize', 'allotments', 'maize'],
+      ['painted-sign', 'pier', 'stall-sign'],
+      ['window-seat', 'railcar', 'taken'],
+    ]
+
+    // 2. Do one thing: look round the place without it and with it
+    const changes = about.map(([reward, room]) => {
+      const before = seenIn(room, save)
+      return seenIn(room, { ...save, rewards: [reward] }).filter(name => !before.includes(name))
+    })
+
+    // 3. Check: just the one new thing in each
+    expect(changes).toEqual(about.map(([,, name]) => [name]))
   })
 })
 

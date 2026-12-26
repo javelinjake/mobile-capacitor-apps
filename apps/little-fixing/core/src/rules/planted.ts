@@ -6,7 +6,7 @@ import type { Month } from './calendar'
  */
 
 export type HowFar = 'out' | 'coming' | 'over' | 'bare'
-export type Planted = 'beans' | 'pumpkins' | 'sunflowers' | 'lavender' | 'onions' | 'geraniums' | 'beds'
+export type Planted = 'beans' | 'pumpkins' | 'sunflowers' | 'lavender' | 'onions' | 'geraniums' | 'beds' | 'maize'
 
 /** What each is when it is not out. May has all of them out at once, which is not how it goes, but it was May and they were pleased with it. */
 const NOT_OUT: Record<Planted, Partial<Record<Month, HowFar>>> = {
@@ -16,6 +16,8 @@ const NOT_OUT: Record<Planted, Partial<Record<Month, HowFar>>> = {
   lavender: { September: 'over', October: 'over', November: 'over', December: 'over', January: 'over', February: 'over', March: 'over', April: 'over' },
   onions: { December: 'over', January: 'over', February: 'over', March: 'over' },
   geraniums: { November: 'bare', December: 'bare', January: 'bare', February: 'bare', March: 'bare' },
+  // Whenever Fitz plants it, it is as tall as it would have been. He says that is the soil, and he says it is his.
+  maize: { June: 'coming', October: 'over', November: 'bare', December: 'bare', January: 'bare', February: 'bare', March: 'bare', April: 'coming' },
   beds: { November: 'bare', December: 'bare', January: 'bare' },
 }
 

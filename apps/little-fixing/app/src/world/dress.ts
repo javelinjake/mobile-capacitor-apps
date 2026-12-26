@@ -44,7 +44,7 @@ export const SHELTERED: Partial<Record<RoomId, readonly string[]>> = {
   garden: ['cat', 'on-the-step', 'garage-door', 'mending', 'for-sale', 'window-box'],
   street: ['cat', 'letterbox', 'lane-gate', 'works-door', 'tram', 'shop'],
   harbour: ['cat', 'quest-gull-at-work', 'notice', 'tide-clock', 'lighthouse-door', 'crab', 'gull', 'jetty-gull', 'cormorant', 'seal', 'bench', 'tram', 'fenders'],
-  allotments: ['cat', 'clock', 'hour-hand', 'minute-hand', 'marrow', 'rosette', 'cup', 'bench', 'crow', 'crow-with-hand', 'crow-on-arm', 'beans', 'sunflowers', 'lavender'],
+  allotments: ['cat', 'clock', 'hour-hand', 'minute-hand', 'marrow', 'rosette', 'cup', 'bench', 'crow', 'crow-with-hand', 'crow-on-arm', 'beans', 'sunflowers', 'lavender', 'maize'],
   pier: ['cat', 'lamp-gull', 'bench-gull', 'end-gull', 'tram'],
   station: ['cat', 'quest-white-stones', 'booth', 'model-railway', 'hour-hand', 'minute-hand', 'departures', 'ticket-machine', 'lost-property', 'tea-bar', 'tea-table', 'photographer', 'peerer', 'works-door', 'works-crank', 'works-name', 'levers', 'pigeon-0', 'pigeon-1', 'pigeon-2', 'pigeon-3', 'pigeon-4', 'tram'],
   observatory: ['cat', 'sheep-lying', 'sheep-hiding', 'sheep-west', 'sheep-east', 'sheep-top'],

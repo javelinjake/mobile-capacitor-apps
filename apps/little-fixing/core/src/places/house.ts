@@ -2,7 +2,7 @@ import type { Save } from '../rules/types'
 import type { Room, RoomId, Standing, Thing } from './types'
 import { hasComeRound, isCatIn, isUnpacked } from '../rules/house'
 import { hasReward } from '../rules/rewards'
-import { between } from '../story/when'
+import { between, isPlanted } from '../story/when'
 import { partySpots } from './party'
 import { allYear, look, rather } from './saying'
 import { tiles } from './types'
@@ -51,6 +51,14 @@ const onTheBed = allYear(
   rather(between(21, 24), 'The cat looks at you, and at your pillow, and at you. It’s been waiting up.'),
 )
 
+/** What Fitz has planted, which is a spool of PLA every Monday until it is a plant again. */
+const maize = allYear(
+  look('Look at the maize', 'Fitz’s maize. It’s taller than the shed. He’s told the shed.'),
+  rather(isPlanted('maize', 'coming'), 'Fitz’s maize, as high as your knee. He measures it when he thinks nobody’s about.'),
+  rather(isPlanted('maize', 'over'), 'Fitz’s maize. It’s gone the colour of toast, and it rustles. He says it’s talking about him.'),
+  rather(isPlanted('maize', 'bare'), 'What’s left of the maize, tied up with string. The rest of it’s in a shed, waiting for Mondays.'),
+)
+
 /** The shelf Bex puts up in your room, and the cupboard in the bathroom, which comes into its own. */
 const given: Partial<Record<RoomId, Thing[]>> = {
   bedroom: [
@@ -62,6 +70,8 @@ const given: Partial<Record<RoomId, Thing[]>> = {
     { ...cupboard, id: 'airing-cupboard', use: { ...inTheCupboard, says: ['The airing cupboard. There’s one towel in it, folded into the shape of a towel.'] }, when: save => isUnpacked(save) && !hasReward(save, 'airing-cupboard') },
     { ...cupboard, id: 'dry-filament', use: { ...inTheCupboard, says: ['Your filament, in with the towels. It’s warm, it’s dry, and it’s never been so quiet.'] }, when: save => hasReward(save, 'airing-cupboard') },
   ],
+  // Behind the onions, so nobody has to walk round it. You get to it from the path along the greenhouse.
+  allotments: [{ id: 'maize', at: tiles(1, 12, 3), use: maize, when: save => hasReward(save, 'maize') }],
   street: [{ id: 'pats-window', at: tiles(0, 9, 2), tap: tiles(0, 7, 3, 2), use: { kind: 'pats-window' }, when: save => hasReward(save, 'pats-window') }],
   railcar: [{ id: 'window-seat', at: tiles(3, 0), tap: tiles(3, 0), use: look('Read the card', '“TAKEN”, says the card on the seat by the window. It’s taken by you, so you take it.'), when: save => hasReward(save, 'window-seat') }],
 }

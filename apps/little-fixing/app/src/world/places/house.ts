@@ -1,7 +1,7 @@
 import type { RewardId, RoomId, Save } from '@ld/little-fixing-core'
 import type { Moment, Place, Sprite } from './types'
 import { hasComeRound, hasReward, isCatIn, isHouseLit, isPartyOn, isUnpacked, shelfHolds, windowHolds } from '@ld/little-fixing-core'
-import { paintStallSign, paintTakenCard } from '../art/home/given'
+import { paintMaize, paintStallSign, paintTakenCard } from '../art/home/given'
 import { AIRER, DOOR_STOP, KETTLE, paintAirer, paintCatFlap, paintDoorStop, paintIroningBoard, paintKettleLid } from '../art/home/house-kitchen'
 import { LANTERNS_TALL, paintLandingWindow, paintLanterns, paintPaperChain, paintPartyCake, paintPatsWindow, paintWindowBox, paintWindowLamp, PATS_WINDOW, WINDOW_BOX } from '../art/home/house-party'
 import { CURTAIN, paintAiringCupboard, paintCurtain, paintCurtainDown, paintHomeShelf, paintInTheBath, paintLandingLamp, paintLandingLampLit } from '../art/home/house-upstairs'
@@ -235,7 +235,10 @@ const street: Sprite[] = [
 const pier: Sprite[] = [{ name: 'stall-sign', x: 162, feet: 208.3, breaksWith: 'stall-pegs', looks: { plain: paintStallSign }, now: given('painted-sign', 'stall-pegs'), at: () => ({ x: 0, y: -88 }) }]
 const railcar: Sprite[] = [{ name: 'taken', x: 48, feet: 1, looks: { plain: paintTakenCard }, now: given('window-seat') }]
 
-const HOUSE: Partial<Record<RoomId, Sprite[]>> = { kitchen, bedroom, bathroom, garden, street, pier, railcar }
+/** At the back of Fitz’s onions, where the path along the greenhouse goes behind it. */
+const allotments: Sprite[] = [{ name: 'maize', x: 15, feet: 212, looks: { plain: paintMaize }, now: given('maize') }]
+
+const HOUSE: Partial<Record<RoomId, Sprite[]>> = { kitchen, bedroom, bathroom, garden, allotments, street, pier, railcar }
 
 /** Two pools of light from the lanterns and all those candles, so that you can see who has come. */
 const PARTY_LIGHTS = [{ x: 40, y: 34, reach: { x: 96, y: 92 } }, { x: 112, y: 50, reach: { x: 96, y: 92 } }]

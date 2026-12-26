@@ -210,3 +210,17 @@ describe('the cat, once it has a flap that swings', () => {
     expect(where).toEqual([['bedroom'], ['garden'], ['bedroom']])
   })
 })
+
+describe('your airing cupboard', () => {
+  it('is still in its box in May, has a towel in it from June, and has your filament in it once the house has given you that', () => {
+    // 1. Set up: the last day of May, the first of June, and the same day with the reward
+    const [may, june] = [quiet(DAYS_IN_A_MONTH, { rewards: [] }), quiet(DAYS_IN_A_MONTH + 1, { rewards: [] })]
+    const saves = [may, june, { ...june, rewards: ['airing-cupboard'] }]
+
+    // 2. Do one thing: see what there is to look at where it goes
+    const there = saves.map(save => rooms.bathroom.things.filter(thing => ['airing-cupboard', 'dry-filament'].includes(thing.id) && isThere(save, thing)).map(({ id }) => id))
+
+    // 3. Check: nothing, the cupboard, and the cupboard with something in it
+    expect(there).toEqual([[], ['airing-cupboard'], ['dry-filament']])
+  })
+})
