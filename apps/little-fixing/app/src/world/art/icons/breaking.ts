@@ -63,7 +63,6 @@ function mostly(rows: Rows, from: number): string {
   return [...counts].toSorted((one, other) => other[1] - one[1])[0]?.[0] ?? SHINE
 }
 
-
 /** A plum line wherever something stops and there is not one there already, so a new edge is as crisp as an old one. */
 function edged(rows: Rows): Rows {
   return rows.map((row, y) => row.map((colour, x) => {

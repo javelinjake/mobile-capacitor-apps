@@ -35,9 +35,11 @@ function tornOff(thing: Thing, ways: Pulls[]): string[] {
 }
 
 /** One that moves along has something to say when it does, and something else when it is off. Nothing waits for a go it never gets. */
-const miscounted = ({ id, pieces }: Thing): string[] => pieces
-  .filter(({ says, slides, needs = [] }) => says.length === 0 || (slides && says.length !== 2) || needs.length > says.length)
-  .map(piece => `${id}: ${piece.id} has not got one thing to say for every pull`)
+function miscounted({ id, pieces }: Thing): string[] {
+  return pieces
+    .filter(({ says, slides, needs = [] }) => says.length === 0 || (slides && says.length !== 2) || needs.length > says.length)
+    .map(piece => `${id}: ${piece.id} has not got one thing to say for every pull`)
+}
 
 /** Something on the picture that lies off the edge of it, before anybody has moved it. */
 function offTheEdge(thing: Thing): string[] {
