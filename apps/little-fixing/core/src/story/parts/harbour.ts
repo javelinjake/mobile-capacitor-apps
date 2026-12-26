@@ -19,7 +19,7 @@ export const harbourParts: Record<string, PartWords> = {
       mags('Took a wave down it off Gannet Point, sat in soup for a week!'),
     ],
     waiting: 'She’s the red one! Can’t miss her! I’ve missed her twice, but that was fog!',
-    measured: 'A pin and a lip. Up on deck there’s sun, salt and a great deal of wind.',
+    measured: 'A pin and a lip. Up on deck it gets sun, salt and a great deal of wind.',
     fitted: [mags('HA! Shut tight. Now let the sea try.')],
     mended: 'Shut tight. The bootlace has gone back to being a bootlace.',
     cracked: 'Catch went! Right in the middle of my soup! More soup than I started with! Got another?',

@@ -1,7 +1,8 @@
 import type { Save } from '../rules/types'
 import type { Door, Room, Thing, Use } from './types'
 import { stallIsOn } from '../rules/stall'
-import { hasGotRound } from '../story/when'
+import { hasGotRound, inMonths, isPlanted } from '../story/when'
+import { allYear, rather } from './saying'
 import { tiles } from './types'
 import { cat, parts, tram } from './uses'
 
@@ -65,7 +66,7 @@ const theShore: Thing[] = [
   { id: 'tram-stop', at: tiles(2, 13), tap: tiles(1, 11, 3, 2), use: tram['tram-stop']! },
   { id: 'licence', at: tiles(2, 6, 2), tap: tiles(2, 5, 2), use: look('Read the licence', 'A licence, for one pier. It’s been stamped every spring for twenty years. She’s run out of page.') },
   { id: 'signpost', at: tiles(6, 13), tap: tiles(5, 11, 3, 2), use: look('Read the signpost', 'Right: wheel. Left: chips. The left one’s been leaned on more.') },
-  { id: 'tub', at: tiles(4, 6), use: look('Look at the tub', 'Flowers, in half a barrel. The label says “Do not water with sea.” It’s been learned the hard way.') },
+  { id: 'tub', at: tiles(4, 6), use: allYear(look('Look at the tub', 'Flowers, in half a barrel. The label says “Do not water with sea.” It’s been learned the hard way.'), rather(isPlanted('beds', 'bare'), 'Half a barrel, with nothing up yet. The label says “Do not water with sea.” Something remembers.')) },
   { id: 'strength', at: tiles(5, 6), tap: tiles(5, 2, 1, 4), use: look('Look at the bell', '“Try your strength.” There’s a dent in the bell. Mrs Lall says she was only leaning on it.') },
   { id: 'rock', at: tiles(8, 6, 2), tap: tiles(8, 5, 2), use: look('Look at the rock', 'Seaside rock. It says LITTLE IXING, all the way through. There are six boxes left.') },
   lamp('lamp-shore', 0, 6, 'A lamp. There’s a gull on it. Nobody’s told the gull that it isn’t a nest.'),
@@ -94,7 +95,7 @@ const towardsTheSea: Thing[] = [
   { id: 'queue', at: tiles(38, 7), use: look('Look at the queue', 'A queue, for number seven. There are two other cars. Nobody’s in a hurry for those.'), when: visits('dodgem-corner') },
   { id: 'queue-2', at: tiles(37, 8), use: look('Look at the queue', 'She’s been told she’s next. She was told that last time, and it was true then as well.'), when: visits('dodgem-corner') },
   lamp('lamp-dodgems', 38, 13),
-  { id: 'deckchairs', at: tiles(41, 13, 2), tap: tiles(41, 12, 2), use: look('Look at the deckchairs', 'Two deckchairs, facing the sea. They’ve had a word with each other about the wind.') },
+  { id: 'deckchairs', at: tiles(41, 13, 2), tap: tiles(41, 12, 2), use: allYear(look('Look at the deckchairs', 'Two deckchairs, facing the sea. They’ve had a word with each other about the wind.'), rather(inMonths('November', 'December', 'January', 'February'), 'Two deckchairs, facing the sea. Nobody’s had the heart to tell them what month it is.')) },
   { id: 'gap', at: tiles(45, 13), use: look('Look down the gap', 'A gap in the boards. There’s a fish down there, looking up it. You’ve both got things to do.') },
   { id: 'lifebelt', at: tiles(48, 14), tap: tiles(48, 13), use: look('Look at the lifebelt', 'It’s been thrown to eleven people. Nine of them were only waving.') },
   lamp('lamp-end', 50, 8, 'The last lamp. It’s got the best view, and it only ever looks down.'),

@@ -2,6 +2,7 @@ import type { AreaId, RoomId, Who } from '@ld/little-fixing-core'
 import type { Piece } from './jukebox'
 import type { Mixer, Scene, Settings } from './mixer'
 import type { Ground, SmallSound } from './small'
+import type { Sky } from './weather'
 import { createAudioManager, synthBuffer } from '@ld/game'
 import { createMixer } from './mixer'
 import { DRAWINGS, drawSmall, footstep } from './small'
@@ -12,6 +13,9 @@ export { ENDING_SECONDS } from './ending'
 export type SoundName = SmallSound | Exclude<Piece, 'ending'>
 
 const PIECES: readonly string[] = ['music-box', 'organ', 'organ-broken'] satisfies Piece[]
+
+/** What the game was first drawn in, for anybody who does not say. */
+const FAIR: Sky = { month: 'May', weather: 'dry' }
 
 /** An iPhone's word for a call, or another app, having taken the speaker. */
 const INTERRUPTED = 'interrupted'
@@ -95,11 +99,12 @@ export function createSound(makeContext: () => AudioContext | null, roll: () => 
       if (isWanted() && open())
         settle()
     },
-    /** Where you are. The tune is the area's, and the sea and the rain are the room's. */
-    setPlace(room: RoomId, area: AreaId) {
-      if (scene.where?.room === room && scene.where.area === area)
+    /** Where you are, and under what sky. The tune is the area's, and the sea and the roof are the room's. */
+    setPlace(room: RoomId, area: AreaId, sky: Sky = FAIR) {
+      const { where } = scene
+      if (where?.room === room && where.area === area && where.sky.month === sky.month && where.sky.weather === sky.weather)
         return
-      scene.where = { room, area }
+      scene.where = { room, area, sky }
       update()
     },
     /** How near you are to a running printer, from 0 (none, or out of earshot) to 1. Safe to call every frame. */

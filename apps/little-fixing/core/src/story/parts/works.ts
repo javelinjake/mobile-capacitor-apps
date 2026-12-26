@@ -34,7 +34,7 @@ export const worksParts: Record<string, PartWords> = {
     notYet: 'The pigeon’s still settling in. It’ll keep for a day or two.',
     asks: [bex('There’s a hole in the roof the shape of a pigeon. The pigeon’s still using it.')],
     waiting: 'It’s up the ladder. He’ll stare. Stare back. Don’t let him think it’s his.',
-    measured: 'A bar and a lip. It’s out on the roof, in the sun, next to a pigeon.',
+    measured: 'A bar and a lip. It’s out on the roof, in the sun and the rain, next to a pigeon.',
     fitted: [bex('Light in here at last. Look how big it is.')],
     mended: 'It shuts. The pigeon knocks now.',
     cracked: 'The catch has gone. He’s back, and he’s brought sticks. Could you do another, before he settles?',

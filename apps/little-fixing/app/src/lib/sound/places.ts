@@ -1,9 +1,11 @@
 import type { AreaId, RoomId } from '@ld/little-fixing-core'
-import { addTone, clipSamples, SYNTH_SAMPLE_RATE, synthNoise } from '@ld/game'
+import type { Roof } from './rain'
+import { addTone, clipSamples, SYNTH_SAMPLE_RATE } from '@ld/game'
 import { addCall, addLoopedHush, addLoopedTone, addWrapped, swell, wave } from './draw'
+import { drops, RAIN_ON } from './rain'
 
 /** What a place sounds like when nobody is doing anything in it. Each is a loop with no join, drawn when you first go in. */
-export type LoopName = 'sea' | 'planks' | 'rain' | 'wind' | 'bees' | 'machines' | 'kettle' | 'room'
+export type LoopName = 'sea' | 'planks' | 'rain' | `rain-${Roof}` | 'wind' | 'bees' | 'machines' | 'kettle' | 'room'
 
 type Layer = (samples: Float32Array) => void
 
@@ -20,16 +22,6 @@ const [FIRST, SECOND] = [wave(0.24, 0.13), wave(0.7, 0.17)]
 
 function gust(through: number): number {
   return 0.5 + 0.28 * Math.sin(turn(through)) + 0.22 * Math.sin(turn(through * 3) + 1)
-}
-
-/** Drops at no particular time, each on its own part of the glass. */
-function drops(samples: Float32Array) {
-  const dice = synthNoise(122)
-  const chance = () => (dice() + 1) / 2
-  for (let drop = 0; drop < 60; drop++) {
-    const [at, hertz, gain] = [chance() * 6, 1500 + 1900 * chance(), 0.012 + 0.05 * chance() ** 3]
-    addWrapped(samples, at, 0.04, piece => addTone(piece, { at: 0, seconds: 0.04, frequency: hertz, slideTo: hertz * 0.8, gain, decay: 130 }))
-  }
 }
 
 /** Water slapping the legs of the pier: when, how high and how loud. */
@@ -66,12 +58,13 @@ export const LOOPS: Record<LoopName, Loop> = {
       slaps,
     ],
   },
-  /** A soft roof of rain, and the drops that land near you. */
+  ...RAIN_ON,
+  /** Rain with nothing over you: all of it, and the drops that land near. */
   rain: {
     seconds: 6,
     layers: [
       hush({ seed: 121, narrow: 0.6, gain: 0.065, middle: () => 2500, level: through => 0.8 + 0.2 * Math.sin(turn(through)) }),
-      drops,
+      drops({ seed: 122, count: 60, over: 6, between: [1500, 3400], seconds: 0.04, decay: 130, gain: [0.012, 0.05] }),
     ],
   },
   /** Wind round a corner: nearly a note, and never the same one for long. */
@@ -158,7 +151,7 @@ const AREAS: Record<AreaId, PlaceSound> = {
   street: { loops: { sea: 0.2, wind: 0.12 }, gulls: 0.4 },
   harbour: { loops: { sea: 0.8 }, gulls: 0.9 },
   allotments: { loops: { bees: 0.7, wind: 0.15 } },
-  station: { loops: { rain: 0.7, room: 0.4 } },
+  station: { loops: { wind: 0.12, room: 0.4 } },
   pier: { loops: { sea: 0.55, planks: 0.8 }, gulls: 0.7 },
   works: { loops: { machines: 0.7, room: 0.5 } },
   observatory: { loops: { wind: 0.55 } },

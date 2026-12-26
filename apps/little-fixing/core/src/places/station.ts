@@ -1,14 +1,15 @@
 import type { Save, Who } from '../rules/types'
 import type { Tile } from '../rules/walk'
 import type { LaterWords } from './saying'
-import type { Room, Thing } from './types'
-import { inOrder } from './saying'
+import type { Instead, Room, Thing } from './types'
+import { beesAreIn, isPlanted } from '../story/when'
+import { inOrder, rather } from './saying'
 import { tiles } from './types'
 import { ways } from './ways'
 
-/** Something to look at. `later` is what it says once a part is in. */
-function look(id: string, at: Tile[], tap: Tile[], label: string, says: string[], later: LaterWords = {}, when?: Thing['when']): Thing {
-  return { id, at, tap, use: { kind: 'look', label, says, later: inOrder(later) }, ...(when ? { when } : {}) }
+/** Something to look at. `later` is what it says once a part is in, and `instead` in some months until then. */
+function look(id: string, at: Tile[], tap: Tile[], label: string, says: string[], later: LaterWords = {}, when?: Thing['when'], ...instead: Instead[]): Thing {
+  return { id, at, tap, use: { kind: 'look', label, says, later: inOrder(later), instead }, ...(when ? { when } : {}) }
 }
 
 /** Two in the afternoon until four. One a day, and it is always the same one. */
@@ -91,15 +92,15 @@ export const station: Room = {
     { id: 'bench-end-caps', at: tiles(15, 8, 2), use: { kind: 'part', part: 'bench-end-caps' } },
     { id: 'guards-whistle', at: tiles(21, 9, 2), tap: tiles(21, 8, 2), use: { kind: 'part', part: 'guards-whistle' } },
     { id: 'suitcase-wheel', at: tiles(12, 9), tap: tiles(12, 8), use: { kind: 'part', part: 'suitcase-wheel' }, when: hasTrains },
-    look('geraniums', tiles(10, 10), [], 'Look at the geraniums', ['Geraniums, with a little sign. PLATFORM ONE. It’s so the geraniums know.']),
+    look('geraniums', tiles(10, 10), [], 'Look at the geraniums', ['Geraniums, with a little sign. PLATFORM ONE. It’s so the geraniums know.'], {}, undefined, rather(isPlanted('geraniums', 'bare'), 'An empty tub, with a little sign. PLATFORM ONE. It’s so the geraniums can find their way back.')),
     look('train', tiles(11, 11, 11), tiles(11, 12, 11, 4), 'Look at the train', ['The train. It’s come a long way to stand here for two hours. It seems very happy with it.'], {}, isIn),
-    look('rails', tiles(11, 11, 11), tiles(11, 12, 11, 4), 'Look at the rails', ['The rails. There’s rust, and daisies, and one bee who thinks it’s a garden.'], { 'ticket-machine-gear': ['The rails have gone shiny. It only took the one train. They’d been waiting to.'] }, save => !isIn(save)),
+    look('rails', tiles(11, 11, 11), tiles(11, 12, 11, 4), 'Look at the rails', ['The rails. There’s rust, and daisies, and one bee who thinks it’s a garden.'], { 'ticket-machine-gear': ['The rails have gone shiny. It only took the one train. They’d been waiting to.'] }, save => !isIn(save), rather(beesAreIn, 'The rails. There’s rust, and one robin who thinks it’s all his.')),
     look('buffers', tiles(7, 14), tiles(7, 15), 'Look at the buffers', ['The end of the line. After this there’s only the tram, the sea, and somebody’s lunch.']),
     look('bicycle', tiles(3, 9, 2), tiles(3, 8, 2), 'Look at the bicycle', ['A bicycle, chained to the station. The station has never tried to leave.']),
     { id: 'cat', at: tiles(7, 13), tap: tiles(7, 12), use: { kind: 'look', label: 'Say hello', says: ['The cat has all of its parts.'] } },
     { id: 'bench', at: tiles(28, 5, 3), tap: tiles(28, 4, 3), use: { kind: 'bench', bench: 'station' } },
     // Off the train, and in no hurry to get back on it.
-    look('visitor', tiles(10, 8), tiles(10, 7), 'Say hello', ['A visitor, photographing the geraniums. The geraniums know.'], {}, comesFor('suitcase-wheel')),
+    look('visitor', tiles(10, 8), tiles(10, 7), 'Say hello', ['A visitor, photographing the geraniums. The geraniums know.'], {}, comesFor('suitcase-wheel'), rather(isPlanted('geraniums', 'bare'), 'A visitor, photographing an empty tub. “It’s the light,” they say.')),
     look('visitor-2', tiles(14, 5), [], 'Say hello', ['A visitor, nose to the glass. “He’s reading a tiny paper,” they whisper. “It’s today’s.”'], {}, comesFor('model-train-coupling')),
     look('name', tiles(31, 5), tiles(28, 2, 4, 2), 'Read the sign', ['LITTLE FIXING. All twelve letters. Arthur counts them on Sundays.']),
     // The yard of the old works.

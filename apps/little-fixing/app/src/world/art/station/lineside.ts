@@ -1,4 +1,5 @@
 import type { Brush } from '../paint'
+import { SNOW, snowNow } from '../kit/months'
 import { oval, roundThing, within } from '../kit/shapes'
 import { box, CORAL, CREAM, outlined, picture, PLUM, scatter, shade } from '../paint'
 
@@ -51,14 +52,17 @@ export function buffers(brush: Brush, x: number, feet: number) {
 
 const LETTERS = ['#.# ### #.. #.. .##.', '#.# #.. #.. #.. #..#', '### ##. #.. #.. #..#', '#.# #.. #.. #.. #..#', '#.# ### ### ### .##.']
 
-/** HELLO in whitewashed stones, 80 by 20, on the grass where a train would see it. */
+/** HELLO in whitewashed stones, 80 by 20, on the grass where a train would see it. In snow somebody has swept round them. */
 export function hello(brush: Brush, x: number, y: number) {
+  const isSwept = snowNow() === 2
   LETTERS.forEach((row, down) => [...row].forEach((letter, across) => {
     if (letter !== '#')
       return
     const [left, top] = [x + across * 4, y + down * 4]
-    box(brush, '#4F9A4A', left, top + 4, 4, 1)
-    box(brush, '#D8C9AC', left, top, 4, 4)
+    box(brush, isSwept ? SNOW.dark : '#4F9A4A', left, top + 4, isSwept ? 5 : 4, 1)
+    if (isSwept)
+      box(brush, SNOW.dark, left + 4, top, 1, 4)
+    box(brush, isSwept ? '#8C93B4' : '#D8C9AC', left, top, 4, 4)
     box(brush, scatter(across, down, 311) < 0.3 ? '#FFF3DC' : '#FFFFFF', left, top, 3 + (across + down) % 2, 3)
   }))
 }

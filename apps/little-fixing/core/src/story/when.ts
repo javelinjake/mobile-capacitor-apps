@@ -1,10 +1,14 @@
-import type { DayName } from '../rules/calendar'
+import type { DayName, Month } from '../rules/calendar'
+import type { HowFar, Planted } from '../rules/planted'
 import type { Save, Village, Who } from '../rules/types'
-import { BEDTIME, dayName } from '../rules/calendar'
+import type { Weather } from '../rules/weather'
+import { BEDTIME, dayName, monthOf } from '../rules/calendar'
 import { helpers } from '../rules/helpers'
 import { isDone } from '../rules/items'
 import { asksToday, isForJob } from '../rules/jobs'
+import { areBeesIn, howFarOn } from '../rules/planted'
 import { village } from '../rules/village'
+import { weatherOn } from '../rules/weather'
 
 /** When a line counts, or a scene is due. They only ever look at the save. */
 export type When = (village: Village, save: Save) => boolean
@@ -93,6 +97,13 @@ export const isMorningAfter = (save: Save) => all(daysAfter('lens-gear', 1), not
 /** The two o’clock train is at the platform, where it stands until four. */
 export const trainIsIn = between(14, 16)
 export const isDay = (name: DayName): When => (_, save) => dayName(save.day) === name
+/** In one of these months, of any year. A line about the heat has no business in January. */
+export const inMonths = (...months: Month[]): When => (_, save) => months.includes(monthOf(save.day))
+/** The sky is doing one of these today. */
+export const weatherIs = (...skies: Weather[]): When => (_, save) => skies.includes(weatherOn(save))
+/** What somebody planted is this far on. The drawings go by the same table. */
+export const isPlanted = (what: Planted, ...howFar: HowFar[]): When => (_, save) => howFar.includes(howFarOn(what, monthOf(save.day)))
+export const beesAreIn: When = (_, save) => areBeesIn(monthOf(save.day))
 export const isEvening: When = (_, save) => save.minute >= BEDTIME
 /** Once a year, she says. It takes Mrs Lall a week to wind it on a Tuesday for no reason, and then it is every Tuesday. */
 export const isMusicOut = all(isDay('Tuesday'), daysAfter('music-box-key', 7))

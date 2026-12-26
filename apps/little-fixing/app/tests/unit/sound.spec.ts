@@ -168,7 +168,7 @@ describe('a place', () => {
     expect(decibels(loudestOf(samples) * LEVELS.place, loudestOf(click) * EFFECTS)).toBeLessThan(-15)
   })
 
-  it('has bees at the allotments, rain on the station roof, and the sea under the pier', () => {
+  it('has bees at the allotments, a draught at the station, and the sea under the pier', () => {
     // 1. Set up: what each of the three is told to play
     const loopsIn = ({ loops }: PlaceSound) => Object.keys(loops)
 
@@ -177,7 +177,8 @@ describe('a place', () => {
 
     // 3. Check: the right noises, and no gulls among the bees
     expect(allotments).toContain('bees')
-    expect(station).toContain('rain')
+    // It used to rain there always. Now it rains when it is raining: see `sound-weather.spec.ts`.
+    expect(station).toContain('wind')
     expect(pier).toEqual(expect.arrayContaining(['sea', 'planks']))
     expect(soundOf('allotments', 'allotments').gulls).toBeUndefined()
   })

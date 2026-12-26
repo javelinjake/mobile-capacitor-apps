@@ -1,7 +1,7 @@
 import type { Room, Save, Showing, Tile } from '@ld/little-fixing-core'
 import type { Shown } from './shown'
 import type { sound, SoundName } from '@/lib/sound'
-import { find, isNeatJob, lookOf, ownPrinters, rooms, underfoot, village, whatShows } from '@ld/little-fixing-core'
+import { find, isNeatJob, lookOf, monthOf, ownPrinters, rooms, underfoot, village, weatherOn, whatShows } from '@ld/little-fixing-core'
 import { isYoursDone, pickedUp } from './noticing'
 
 /** What of the sound the village needs, so a test can stand in for it. */
@@ -51,7 +51,7 @@ function isJustNeat(before: Save, after: Save): boolean {
 export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe: (listener: () => void) => () => void }, speakers: Speakers, isCalm: () => boolean = () => false): () => void {
   let before = getShown()
 
-  const arrive = ({ room }: Shown) => speakers.setPlace(room, rooms[room].area)
+  const arrive = ({ room, save }: Shown) => speakers.setPlace(room, rooms[room].area, { month: monthOf(save.day), weather: weatherOn(save) })
   function hum({ room, at, save }: Shown) {
     const { level, isNearlyDone } = humAt(rooms[room], save, at)
     speakers.setHum(level, isNearlyDone)
@@ -59,6 +59,9 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
 
   function change(now: Shown) {
     const { save, room, at, line, page } = now
+    // You wake up in the room you went to sleep in, under another sky.
+    if (room === before.room && save.day !== before.save.day)
+      arrive(now)
     if (room !== before.room) {
       arrive(now)
       // Along the lane from one place to the next there is no door.

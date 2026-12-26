@@ -1,6 +1,7 @@
 import type { Save } from '../rules/types'
 import type { Door, Room, Thing, Use } from './types'
-import { hasGotRound } from '../story/when'
+import { hasGotRound, isPlanted } from '../story/when'
+import { allYear, rather } from './saying'
 import { tiles } from './types'
 import { cat } from './uses'
 import { ways } from './ways'
@@ -23,6 +24,11 @@ const steps = `${'#'.repeat(9)}::${'#'.repeat(WIDE - 11)}`
 const beach = `${'#'.repeat(8)}::::::${'#'.repeat(WIDE - 14)}`
 
 const look = (label: string, ...says: string[]): Use => ({ kind: 'look', label, says })
+
+const patsFlowers = allYear(
+  look('Look at the flowers', 'Pat’s flowers. There’s a stamp on the tub.'),
+  rather(isPlanted('beds', 'bare'), 'Pat’s flowers. Nothing’s come up yet. There’s a stamp on the tub, so it’ll get here.'),
+)
 
 function lamp(id: string, x: number, y: number, says = 'A street lamp. It works. Nobody knows why.'): Thing {
   return { id, at: tiles(x, y), tap: tiles(x, y - 2, 1, 2), use: look('Look at the lamp', says) }
@@ -92,8 +98,8 @@ const alongTheSea: Thing[] = [
   // On the sand, seen over the railings.
   { id: 'beach-huts', at: tiles(1, 20, 5), tap: tiles(1, 21, 5, 2), use: look('Look at the beach huts', 'Three beach huts. One’s for swimming, one’s for sandwiches, and one’s for saying you’ve been.') },
   { id: 'deckchairs', at: tiles(6, 19, 2), tap: tiles(6, 18, 2), use: look('Look at the deckchairs', 'Deckchairs, folded. Nobody remembers how they unfold. The cat isn’t saying.') },
-  { id: 'tub-steps', at: tiles(12, 19), use: look('Look at the flowers', 'Pat’s flowers. There’s a stamp on the tub.') },
-  { id: 'tub-stop', at: tiles(32, 19), use: look('Look at the flowers', 'Pat’s flowers. There’s a stamp on the tub.') },
+  { id: 'tub-steps', at: tiles(12, 19), use: patsFlowers },
+  { id: 'tub-stop', at: tiles(32, 19), use: patsFlowers },
   { id: 'len-bench', at: tiles(17, 18), use: look('Look at the bench', 'A bench, facing the sea. One end’s worn smooth. The other end’s been kept free for somebody.') },
   { id: 'sandcastle', at: tiles(8, 22), tap: tiles(8, 21), use: look('Look at the sandcastle', 'A sandcastle, by Wren. It has a loading bay.') },
   {

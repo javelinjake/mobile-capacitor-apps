@@ -1,4 +1,5 @@
 import type { Direction, Tile } from '@ld/little-fixing-core'
+import type { Air } from './air/air'
 import type { Crowd } from './crowd'
 import type { Flourish } from './flourish'
 import type { Moment } from './places/types'
@@ -8,11 +9,14 @@ import type { Actor } from '@/game/cast'
 import type { Session } from '@/game/session'
 import { facing, lightAt, monthOf } from '@ld/little-fixing-core'
 import * as Phaser from 'phaser'
+import { createAir } from './air/air'
+import { BREATHS } from './air/weather'
 import { paintDust, paintFootprint } from './art/bits'
 import { icon } from './art/icons'
 import { DARK } from './art/paint'
 import { cameraAt, liftFor, slide } from './camera'
 import { createCrowd, feetOn, isBlinking, stepOf, tileUnder } from './crowd'
+import { dressOf, isSameDress } from './dress'
 import { createFlourish } from './flourish'
 import { OVER, setStage } from './stage'
 
@@ -20,10 +24,14 @@ type Image = Phaser.GameObjects.Image
 
 const DUST_PUFFS = 8
 const DUST_SECONDS = 0.45
+/** Where the weather goes, among everything else that is drawn: splashes on the ground, and the rest over the roofs and under the dark. */
+const OVER_AND_UNDER = { ground: 0.7, air: OVER.roof + 1000, tint: OVER.light - 1 }
 /** How many steps of the way are shown at once. */
 const FOOTPRINTS = 10
 /** Somebody this many tiles away or nearer looks up. */
 const NOTICES = 3
+/** Art pixels from somebody's feet to their mouth, and how far in front of them their breath is. */
+const MOUTH = { up: 17, ahead: 9 }
 /** Art pixels from somebody's feet to a little above their head. */
 const HEAD_ROOM = 30
 
@@ -33,7 +41,12 @@ const HEAD_ROOM = 30
  */
 export class VillageScene extends Phaser.Scene {
   private stage: Stage | null = null
+  /** The day it was put up for. */
+  private day = 0
   private crowd!: Crowd
+  private air!: Air
+  /** How many steps you had ever taken when you came in here. */
+  private stepsBefore = 0
   private carried!: Image
   private bubble!: Image
   private dust: Image[] = []
@@ -51,6 +64,7 @@ export class VillageScene extends Phaser.Scene {
 
   create() {
     this.crowd = createCrowd(this)
+    this.air = createAir(this, OVER_AND_UNDER)
     this.carried = this.add.image(0, 0, 'shadow').setOrigin(0.5, 1).setVisible(false)
     this.bubble = this.add.image(0, 0, 'bubble').setOrigin(0.5, 1).setDepth(OVER.bubble)
     paintDust().forEach((puff, size) => this.textures.addCanvas(`dust-${size}`, puff))
@@ -86,11 +100,7 @@ export class VillageScene extends Phaser.Scene {
 
   private draw(now: number, seconds: number) {
     const { session } = this
-    if (session.room.id !== this.stage?.id) {
-      this.stage?.strike()
-      this.stage = setStage(this, session.room.id)
-    }
-    const { stage } = this
+    const stage = this.stageFor(session)
     const isCalm = this.options.isCalm()
     const outside = lightAt(session.save.minute, monthOf(session.save.day))
     const light = stage.place.light?.(session.save, outside) ?? outside
@@ -109,7 +119,31 @@ export class VillageScene extends Phaser.Scene {
     const { width, height } = this.scale
     const look = cameraAt({ ...bounds, height: bounds.height + (hasWayOutBelow ? this.options.bottomRoom() : 0) }, { width, height }, { x: you.x, y: you.y - 12 })
     this.lift.to = session.isTalking ? this.liftNow(you.y - look.y, look.y, height) : 0
-    this.cameras.main.setScroll(look.x + Math.round(this.aside), look.y + Math.round(this.lift.now))
+    const view = { x: look.x + Math.round(this.aside), y: look.y + Math.round(this.lift.now), width, height }
+    this.cameras.main.setScroll(view.x, view.y)
+    this.air.draw({ id: stage.id, dress: stage.dress, minute: session.save.minute, lamps: light.lamps, now, isCalm, view, you, steps: session.walker.steps - this.stepsBefore, mouths: () => this.mouths(you) })
+  }
+
+  /** Where the breath comes out of you, and of whoever is nearest. */
+  private mouths(you: Tile): Tile[] {
+    const { walker, actors } = this.session
+    const others = actors.map(({ at, facing: way }) => ({ feet: feetOn(at), way })).sort((a, b) => Math.hypot(a.feet.x - you.x, a.feet.y - you.y) - Math.hypot(b.feet.x - you.x, b.feet.y - you.y))
+    return [{ feet: you, way: walker.facing }, ...others].slice(0, BREATHS).map(({ feet, way }) => ({ x: feet.x + (way === 'left' ? -MOUTH.ahead : way === 'right' ? MOUTH.ahead : 5), y: feet.y - MOUTH.up }))
+  }
+
+  /** The one that is up, unless you have gone somewhere else or it is another sort of day. Then that one comes down first. */
+  private stageFor({ room, save }: Session): Stage {
+    const isHere = this.stage?.id === room.id
+    if (this.stage && isHere && this.day === save.day)
+      return this.stage
+    this.day = save.day
+    const dress = dressOf(room.id, save)
+    if (this.stage && isHere && isSameDress(dress, this.stage.dress))
+      return this.stage
+    this.stage?.strike()
+    this.stage = setStage(this, room.id, dress)
+    this.stepsBefore = this.session.walker.steps
+    return this.stage
   }
 
   /** Up, clear of the words, for the lower of you and whoever they are about, who stays in the picture. */

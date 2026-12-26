@@ -1,5 +1,6 @@
 import type { AreaId, BenchId, PlaceId, Save, Seller } from '../rules/types'
 import type { Direction, Tile } from '../rules/walk'
+import type { When } from '../story/when'
 
 /** Everywhere you can walk about. An area of the rules is one of these, or an outside and its insides. */
 export type RoomId
@@ -23,10 +24,19 @@ export interface Later {
   says: string[]
 }
 
+/** What a thing says in some months or under some skies, in place of what it says the rest of the time. */
+export interface Instead {
+  when: When
+  says: string[]
+}
+
 /** What pressing A on a thing does. */
 export type Use
-  /** Says something, and something else later: the last one that counts wins. `label` is "Look at the lamp". */
-  = | { kind: 'look', label: string, says: string[], later?: Later[] }
+  /**
+   * Says something, something else later, where the last one that counts wins, and until then something else `instead` in
+   * some months, where the first does. `label` is "Look at the lamp".
+   */
+  = | { kind: 'look', label: string, says: string[], later?: Later[], instead?: Instead[] }
   /** The broken thing itself: measure it, fit it, look at it. Its words are in `story/parts.ts`. */
     | { kind: 'part', part: string }
   /** One of your printers. Only there while you work in this room and have that many. */

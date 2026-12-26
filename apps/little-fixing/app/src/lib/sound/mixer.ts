@@ -1,14 +1,15 @@
 import type { AreaId, RoomId, Who } from '@ld/little-fixing-core'
 import type { Piece } from './jukebox'
+import type { Sky } from './weather'
 import { createHumPlayer } from './hum-player'
 import { createJukebox } from './jukebox'
 import { createLinePlayer } from './line-player'
 import { mouthOf, mumble } from './people'
 import { createPlacePlayer } from './place-player'
-import { soundOf } from './places'
 import { createBand } from './play-note'
 import { createTunePlayer } from './tune-player'
 import { TUNES } from './tunes'
+import { soundUnder } from './weather'
 
 /**
  * How loud each kind of sound is, against the click. The tests measure what comes out: the loudest moment of any tune is
@@ -24,7 +25,7 @@ export interface Settings {
 
 /** What should be heard now. Kept from the start, so it is all there when the first touch wakes the sound. */
 export interface Scene {
-  where: { room: RoomId, area: AreaId } | null
+  where: { room: RoomId, area: AreaId, sky: Sky } | null
   hum: { level: number, isNearlyDone: boolean }
   settings: Settings
 }
@@ -57,7 +58,7 @@ export function createMixer(context: BaseAudioContext, roll: () => number) {
       jukebox.setOn(settings.hasMusic)
       if (where)
         jukebox.show(where.room, where.area)
-      place.show(where && settings.hasSound ? soundOf(where.room, where.area) : null)
+      place.show(where && settings.hasSound ? soundUnder(where.room, where.area, where.sky) : null)
       hum.set(settings.hasSound ? level : 0, isNearlyDone, TUNES[where?.area ?? 'home'])
       if (!settings.hasSound)
         hush()

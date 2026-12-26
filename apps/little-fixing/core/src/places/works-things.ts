@@ -1,7 +1,7 @@
 import type { Save } from '../rules/types'
 import type { Thing } from './types'
-import { hasGotRound } from '../story/when'
-import { look } from './saying'
+import { hasGotRound, weatherIs } from '../story/when'
+import { allYear, look, rather } from './saying'
 import { tiles } from './types'
 import { cat, slots } from './uses'
 
@@ -106,7 +106,7 @@ const hall: Thing[] = [
   { id: 'fire-buckets', at: tiles(12, 21, 2), tap: tiles(12, 20, 2), use: look('Look at the fire buckets', 'Three fire buckets. SAND, SAND and SANDWICHES. It’s been a while since anybody checked.') },
   { id: 'skylight-catch', at: tiles(12, 0), tap: tiles(11, -5, 3, 5), use: { kind: 'part', part: 'skylight-catch' } },
   { id: 'buckets', at: [...tiles(11, 4), ...tiles(13, 6)], use: look('Look at the buckets', 'Two buckets, two different drips. One more and it’d be a tune.'), when: not(isIn('skylight-catch')) },
-  { id: 'deckchair', at: tiles(11, 4), tap: tiles(11, 3), use: look('Look at the deckchair', 'A deckchair, in the only square of sun. It has to be moved along every half an hour.'), when: hasGotRound('skylight-catch') },
+  { id: 'deckchair', at: tiles(11, 4), tap: tiles(11, 3), use: allYear(look('Look at the deckchair', 'A deckchair, in the only square of sun. It has to be moved along every half an hour.'), rather(weatherIs('rain', 'fog', 'snow'), 'A deckchair, where the only square of sun would be. It isn’t in today.')), when: hasGotRound('skylight-catch') },
 ]
 
 const canteen: Thing[] = [

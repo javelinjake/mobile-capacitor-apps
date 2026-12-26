@@ -2,6 +2,7 @@ import type { Brush } from '../paint'
 import { oval, roundThing } from '../kit/shapes'
 import { box, picture, PLUM, scatter } from '../paint'
 import { PANES, TOWER, TOWER_PICTURE, WINDOWS } from './layout'
+import { theMonthOutside } from './months'
 
 /** Everything the lighthouse can see: a lot of sky, and a lot of sea. It shows at both sides of the tower, and through its windows. */
 
@@ -39,6 +40,7 @@ export function paintOutside(time: Time) {
     if (time !== 'night')
       gulls(brush)
     shore(brush, time)
+    theMonthOutside(brush, time)
     brush.restore()
     for (const { x, y } of WINDOWS)
       bars(brush, x, y)
