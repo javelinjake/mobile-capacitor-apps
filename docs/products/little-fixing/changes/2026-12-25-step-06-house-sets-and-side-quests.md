@@ -198,7 +198,7 @@ Which side quests belong where goes by where you do the work, and is in `core/sr
 | Reward | How it works |
 | --- | --- |
 | Your shelf, and Pat's window | One page each, and the same component: choose a place, press a thing, and it moves on to the next empty place. The shelf uses nothing up. Putting a thing where another is changes the two round. Pat sells one of each thing in the window overnight, out of the box you keep for the stall, and bedtime says so when none of them is in the box |
-| Maize, and the night boat | A parcel on your step that is not from the van. The night boat's is Silk, Wood or Glow, and never Beach. Both are on the calendar and worth getting up for. The maize is behind his onions from the day he gives it to you, and is knee high, tall, the colour of toast or tied up with string, by the month |
+| Maize, and the night boat | A parcel on your step that is not from the van. The night boat's is Silk, Wood or Glow, and never Beach. Both are on the calendar and worth getting up for. The maize is behind his onions from the day he gives it to you, and is under jam jars, knee high, tall or the colour of toast, by the month |
 | The big plate | `save.rewards` has `big-plate`. What it does is part of step 5's boxes |
 | The sandbank | `save.rewards` has `harbour`. What it does is part of step 7's beach |
 

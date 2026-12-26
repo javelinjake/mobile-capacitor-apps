@@ -56,7 +56,7 @@ const maize = allYear(
   look('Look at the maize', 'Fitz’s maize. It’s taller than the shed. He’s told the shed.'),
   rather(isPlanted('maize', 'coming'), 'Fitz’s maize, as high as your knee. He measures it when he thinks nobody’s about.'),
   rather(isPlanted('maize', 'over'), 'Fitz’s maize. It’s gone the colour of toast, and it rustles. He says it’s talking about him.'),
-  rather(isPlanted('maize', 'bare'), 'What’s left of the maize, tied up with string. The rest of it’s in a shed, waiting for Mondays.'),
+  rather(isPlanted('maize', 'bare'), 'Fitz’s maize, under jam jars until it’s warmer. He goes round with a torch and says goodnight to it.'),
 )
 
 /** The shelf Bex puts up in your room, and the cupboard in the bathroom, which comes into its own. */

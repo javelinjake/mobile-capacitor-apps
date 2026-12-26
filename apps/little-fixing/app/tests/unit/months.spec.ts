@@ -373,7 +373,7 @@ describe('what a month does to a place', () => {
 })
 
 describe('fitz’s maize', () => {
-  it('goes on growing once it is planted: knee high, over your head, the colour of toast, and tied up with string', () => {
+  it('is up in any month he could have planted it: knee high, over your head, the colour of toast, and under a jam jar', () => {
     // 1. Set up: a month of each, with the maize in
     const months = (['June', 'August', 'October', 'January'] as const).map(month => dressed('allotments', month))
     const { looks } = places.allotments.sprites.find(({ name }) => name === 'maize')!

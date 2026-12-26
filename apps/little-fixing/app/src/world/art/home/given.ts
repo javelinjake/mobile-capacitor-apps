@@ -59,19 +59,25 @@ function plant(brush: Brush, colours: typeof GROWING, x: number, feet: number, t
   }
 }
 
-/** Fitz’s maize: knee high, over your head, the colour of toast, or tied up with string for the winter. 50 by 46. */
+/** A jam jar, upside down, with two leaves keeping warm in it. 10 by 12. */
+function jar(brush: Brush, x: number, feet: number) {
+  shade(brush, x, feet - 1, 11, 3, 0.3)
+  outlined(brush, '#CFE6EE', x, feet - 12, 10, 12)
+  asEvergreen(() => {
+    box(brush, GROWING.stem, x + 4, feet - 6, 2, 5)
+    box(brush, GROWING.leaf, x + 2, feet - 8, 3, 2)
+    box(brush, GROWING.husk, x + 6, feet - 9, 2, 2)
+  })
+  box(brush, '#FFFFFF', x + 2, feet - 10, 1, 6)
+  box(brush, '#94633E', x + 1, feet - 2, 8, 1)
+}
+
+/** Fitz’s maize: under jam jars for the winter, then knee high, over your head, and the colour of toast. 50 by 46. */
 export function paintMaize() {
   const state = plantedNow('maize')
   return picture(MAIZE.width, MAIZE.height, (brush) => {
     if (state === 'bare') {
-      shade(brush, 15, 41, 22, 4, 0.3)
-      for (const [x, lean] of [[17, 0], [20, 2], [23, 1], [26, 0], [29, 2], [32, 1]] as const) {
-        box(brush, PLUM, x - 1, 12 + lean, 4, 31 - lean)
-        box(brush, x % 2 === 0 ? DRY.stem : DRY.leaf, x, 12 + lean, 2, 30 - lean)
-        box(brush, DRY.top, x, 9 + lean, 1, 4)
-      }
-      box(brush, PLUM, 16, 23, 19, 4)
-      box(brush, CORAL, 17, 24, 17, 2)
+      PLANTS.forEach(([x, forward]) => jar(brush, x - 4, 40 + forward))
       return
     }
     shade(brush, 1, 42, 48, 4, 0.3)

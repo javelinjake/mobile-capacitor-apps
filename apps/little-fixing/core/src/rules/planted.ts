@@ -16,7 +16,7 @@ const NOT_OUT: Record<Planted, Partial<Record<Month, HowFar>>> = {
   lavender: { September: 'over', October: 'over', November: 'over', December: 'over', January: 'over', February: 'over', March: 'over', April: 'over' },
   onions: { December: 'over', January: 'over', February: 'over', March: 'over' },
   geraniums: { November: 'bare', December: 'bare', January: 'bare', February: 'bare', March: 'bare' },
-  // Whenever Fitz plants it, it is as tall as it would have been. He says that is the soil, and he says it is his.
+  // Fitz plants it in any month at all, so there is always something up, if only under a jam jar.
   maize: { June: 'coming', October: 'over', November: 'bare', December: 'bare', January: 'bare', February: 'bare', March: 'bare', April: 'coming' },
   beds: { November: 'bare', December: 'bare', January: 'bare' },
 }
