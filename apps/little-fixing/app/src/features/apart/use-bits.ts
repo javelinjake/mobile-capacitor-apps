@@ -2,7 +2,6 @@ import type { Motion } from './motion'
 import type { ApartSound } from '@/lib/sound/small-apart'
 import { apart, kerbWords } from '@ld/little-fixing-core'
 import { useRef, useState } from 'react'
-import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
 import { isCalmNow } from '@/lib/use-calm'
 import { createMotion } from './motion'
@@ -54,7 +53,6 @@ export function useBits(thing: apart.Thing, atFirst: apart.Pulls, onPulled: (id:
       return setSaying(heldWords(thing, before, id))
     }
     const { kind } = thing.pieces.find(piece => piece.id === id)!
-    haptics.tick('light')
     sound.play(soundOf(thing, id))
     motion.fly(after.slice(before.length), { kind, isOff: apart.isOff(thing, after, id) })
     latest.current = after

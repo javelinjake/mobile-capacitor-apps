@@ -120,6 +120,23 @@ describe('taking something apart', () => {
     expect(shown().save.apart.off).toEqual(['sticker'])
   })
 
+  it('gives one tick for a tap, and nothing more as you let go of it', () => {
+    // 1. Set up: the toaster, and a phone that counts
+    const tick = vi.spyOn(haptics, 'tick').mockImplementation(() => {})
+    const { shown } = open('toaster')
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    const { left, top } = bit('sticker').style
+    const at = { clientX: Number.parseFloat(left) + 4, clientY: Number.parseFloat(top) + 4, pointerId: 1 }
+
+    // 2. Do one thing: tap the sticker, which can be dragged, so it only comes when you let go
+    fireEvent.pointerDown(screen.getByTestId('apart'), at)
+    fireEvent.pointerUp(screen.getByTestId('apart'), at)
+
+    // 3. Check: it is off, and the phone ticked once
+    expect(shown().save.apart.off).toEqual(['sticker'])
+    expect(tick).toHaveBeenCalledTimes(1)
+  })
+
   it('goes from one bit to the next with the arrows, and A takes off the one you are on', () => {
     // 1. Set up: the toaster, and one arrow pressed, which only shows where you are
     const { shown, container } = open('toaster')

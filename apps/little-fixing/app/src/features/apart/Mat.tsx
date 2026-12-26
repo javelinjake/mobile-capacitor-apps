@@ -96,8 +96,10 @@ export function Mat({ thing, bits: { pulls, motion, tug }, chosen, isShown, isCa
    * finger does: the picture has seen to that already, as it came down.
    */
   function onClick(id: string, { detail }: MouseEvent) {
-    if (detail === 0)
-      return id === apart.FAILED ? onFailed() : tug(id)
+    if (detail > 0)
+      return
+    haptics.tick('light')
+    return id === apart.FAILED ? onFailed() : tug(id)
   }
   /** Wherever you let go of it, it goes to its own place. */
   function onUp() {
