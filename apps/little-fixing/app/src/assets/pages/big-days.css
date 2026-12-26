@@ -122,6 +122,11 @@
     .lf-way {
       min-height: 44px;
     }
+    /* Three lines of large words fit one of these only with nothing over: “Has a double”, under a name. */
+    .lf-ways-three > .lf-way {
+      gap: 0;
+      padding-block: 0;
+    }
     .lf-ways,
     .lf-ways-three {
       gap: 0.25rem;
