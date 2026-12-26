@@ -133,6 +133,8 @@ export const harbour: Room = {
   ],
   doors: [
     { at: tiles(-1, 23, 1, 4), tap: tiles(0, 23, 1, 4), name: 'The high street', to: { room: 'street', entrance: 'from-harbour' } },
+    // Down between the trees on the other side of the road. The beach comes round this far.
+    { at: tiles(30, 27, 2), tap: tiles(30, 28, 2, 2), name: 'The beach', to: { room: 'tideline', entrance: 'from-harbour' } },
     { at: tiles(41, 18, 2), tap: tiles(41, 16, 2, 2), name: 'The pier', to: { room: 'pier', entrance: 'from-harbour' }, shut: ways.pier },
     { at: tiles(6, 7), tap: tiles(6, 6), name: 'Dov’s chandlery', to: { room: 'chandlery', entrance: 'from-harbour' } },
     { at: tiles(37, 11), tap: tiles(37, 10), name: 'The lighthouse', to: { room: 'lighthouse', entrance: 'from-harbour' }, shut: save => save.open.includes('lighthouse') ? null : { says: ['The lighthouse door. No handle, no light.'] } },
@@ -142,6 +144,7 @@ export const harbour: Room = {
     'from-pier': { at: { x: 41, y: 19 }, facing: 'down' },
     'from-chandlery': { at: { x: 6, y: 8 }, facing: 'down' },
     'from-lighthouse': { at: { x: 37, y: 12 }, facing: 'down' },
+    'from-beach': { at: { x: 30, y: 26 }, facing: 'up' },
     'off-the-tram': { at: { x: 12, y: 20 }, facing: 'up' },
   },
   spots: {
@@ -201,6 +204,7 @@ export const chandlery: Room = {
     { id: 'sheet', at: tiles(9, 6, 3, 2), tap: tiles(9, 5, 3), use: look('Look under the sheet', 'Something big, with a sheet over it. The sheet’s got a price on. The price is for the sheet.') },
     { id: 'stuffed', at: tiles(7, 8, 2), use: look('Look at the glass case', 'Something stuffed. The label’s been changed four times. At the moment it says “Badger?”') },
     { id: 'cat', at: tiles(3, 6), use: cat.cat! },
+    { id: 'sorting-tubs', at: tiles(0, 5, 3), use: { kind: 'sorting' } },
   ],
   doors: [{ at: tiles(5, 9), name: 'The harbour', to: { room: 'harbour', entrance: 'from-chandlery' } }],
   entrances: { 'from-harbour': { at: { x: 5, y: 8 }, facing: 'up' } },

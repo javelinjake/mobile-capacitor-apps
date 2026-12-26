@@ -9,6 +9,7 @@ import { postParcels } from '../rules/orders'
 import { BENCHES, benchInUse, whyNot } from '../rules/printing'
 import { finishMaking } from '../rules/quests'
 import { closeStall, hasStory, openPitch, stallDay } from '../rules/stall'
+import { beachErrands } from './beach'
 import { startJob } from './bench'
 import { vanErrands } from './by-van'
 import { partsFor, plasticFor } from './kinds'
@@ -51,6 +52,7 @@ export function errands(village: Village, save: Save, kind: Kind, asking: readon
     ...atTheStall(village, save),
     ...isWithParcels ? [{ at: 'Pat' as const, seconds: TAKES.post, act: postParcels }] : [],
     ...vanErrands(village, save, kind),
+    ...beachErrands(save, kind),
     ...toBuy(village, save, kind).map(({ at, buy }) => ({ at, seconds: TAKES.buy, act: buy })),
   ]
 }

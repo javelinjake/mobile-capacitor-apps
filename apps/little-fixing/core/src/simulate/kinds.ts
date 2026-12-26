@@ -23,9 +23,11 @@ export interface Kind {
   ordersAhead: boolean
   /** Does every side quest, and always gives the first of the two answers, or always the second. Nobody else does any. */
   quests?: 'first' | 'second'
+  /** Along the beach some mornings, and to Dov’s tubs with what they pick up. */
+  goesToTheBeach: boolean
 }
 
-const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, travels: false, picks: 'right', finds: false, bench: 'neat', ordersAhead: false }
+const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, travels: false, picks: 'right', finds: false, bench: 'neat', ordersAhead: false, goesToTheBeach: false }
 
 export const KINDS: Kind[] = [
   everything,
@@ -55,6 +57,9 @@ export const DOES_EVERY_QUEST: Kind[] = [
   { ...everything, name: 'Every side quest, first answer', quests: 'first' },
   { ...everything, name: 'Every side quest, second answer', quests: 'second' },
 ]
+
+/** Does everything, and goes along the beach some mornings on the way to it. */
+export const GOES_TO_THE_BEACH: Kind = { ...everything, name: 'Goes to the beach some mornings', goesToTheBeach: true }
 
 /** Does everything, and never once picks the right plastic. For testing that being wrong blocks nobody. */
 export const ALWAYS_WRONG: Kind = { ...everything, name: 'Always picks the wrong plastic', picks: 'wrong' }

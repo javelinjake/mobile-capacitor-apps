@@ -12,12 +12,12 @@ describe('the whole game, out of order', () => {
     // 2. Do one thing: play, until the morning after the light comes back
     const { save, mended, mendedAway, leastCash, mostJobs, visited, lately } = playToTheEnd(session, { looksIntoThings: true, goesDownTheLine: true })
 
-    // 3. Check: all 60 and everything down the line with what it gives, every place and the whole story, with a full notebook on the way, and November before the light comes back
+    // 3. Check: all 60 and everything down the line with what it gives, every place but the beach, which nobody sends you to, and the whole story, with a full notebook on the way, and November before the light comes back
     expect(mended, lately).toBe(60)
     expect(mendedAway, lately).toBe(villages.flatMap(partsOf).length)
     expect(save.rewards).toEqual(villages.map(({ gives }) => gives.reward))
     expect(save.seen).toEqual(expect.arrayContaining(['the-note', 'meeting-ida', 'coming-down', 'the-light', 'last-tram', 'morning-after', 'much-rattling-mended']))
-    expect(Object.keys(rooms).filter(room => !visited.has(room as never))).toEqual([])
+    expect(Object.keys(rooms).filter(room => !visited.has(room as never))).toEqual(['tideline', 'sandbank'])
     expect(leastCash).toBeGreaterThanOrEqual(0)
     expect(mostJobs).toBeGreaterThanOrEqual(10)
     expect(save.day).toBeGreaterThanOrEqual(43)

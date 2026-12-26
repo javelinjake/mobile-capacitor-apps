@@ -6,7 +6,7 @@ import { bigTree, bunting, flies, hangs, icicles, lies, lights, stands, strewn, 
 export const street: RoomMonths = {
   June: [stands('strawberries', 354, 160), stands('foxgloves', 306, 160), stands('foxgloves', 2, 52), stands('foxgloves', 392, 90), stands('foxgloves', 338, 48)],
   July: [stands('parasol', 292, 354), stands('blue windbreak', 330, 352), stands('windbreak', 396, 350), bunting(118, 164, 208, 12), bunting(326, 164, 208, 12), lies('heat', 30, 232), lies('heat', 210, 262), lies('heat', 560, 236)],
-  August: [stands('ice cream sign', 230, 362), stands('green parasol', 286, 356), stands('tall sunflowers', 372, 92), stands('bucket and spade', 326, 350), hangs('gull', 205, 62), hangs('gull', 480, 32), hangs('gull', 40, 330)],
+  August: [stands('ice cream sign', 284, 362), stands('green parasol', 318, 356), stands('tall sunflowers', 372, 92), stands('bucket and spade', 364, 350), hangs('gull', 205, 62), hangs('gull', 480, 32), hangs('gull', 40, 330)],
   September: [stands('apple crates', 354, 160), lies('conkers', 14, 50), lies('conkers', 356, 150), hangs('web', 273, 116), hangs('web', 708, 100), stands('apple crates', 22, 56)],
   October: [stands('pumpkins', 354, 160), stands('pumpkins', 306, 160), strewn('leaves', 0, 162, 110, 26), strewn('leaves', 226, 176, 110, 28), strewn('leaves', 400, 162, 110, 26), strewn('leaves', 550, 180, 100, 24), strewn('leaves', 350, 132, 60, 24), strewn('leaves', 320, 276, 110, 28), strewn('leaves', 80, 280, 100, 28)],
   November: [stands('bonfire', 288, 360), stands('leaf heap', 354, 160), stands('logs', 20, 56), strewn('leaves', 226, 176, 90, 22), strewn('leaves', 420, 164, 90, 20), hangs('robin', 402, 322)],

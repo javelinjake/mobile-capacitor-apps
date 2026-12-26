@@ -1,4 +1,5 @@
 /** Everything anybody says. `say.ts` stays in here: `play` has a `tell` of its own. */
+export * from './beach'
 export * from './bench'
 export * from './bench-more'
 export * from './mistakes'

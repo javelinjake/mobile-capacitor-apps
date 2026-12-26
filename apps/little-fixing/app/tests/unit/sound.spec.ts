@@ -9,6 +9,7 @@ import { toHertz } from '@/lib/sound/notes'
 import { mouthOf, mumble, mumbleSeconds, VOICES } from '@/lib/sound/people'
 import { drawGull, GULLS, LOOPS, soundOf } from '@/lib/sound/places'
 import { drawClick, DRAWINGS, drawSmall, footstep, GROUNDS } from '@/lib/sound/small'
+import { rightSound } from '@/lib/sound/small-beach'
 import { TUNES } from '@/lib/sound/tunes'
 import { decibels, loudestOf, peakOf, RATE, record, recordLoop, recordTune } from './sound-studio'
 
@@ -64,8 +65,20 @@ describe('a small sound', () => {
     expect(peakOf(samples.slice(-20))).toBeLessThan(0.004)
   })
 
+  it('goes up a note for each bit in the right tub, all the way to ten', () => {
+    // 1. Set up: what each of ten right ones sounds like, on its way down a tub
+    const played = Array.from({ length: 10 }, (_, index) => drawSmall(rightSound(index + 1)))
+
+    // 2. Do one thing: count how often each one goes from under to over, once the knock has gone
+    const wobbles = played.map(samples => samples.slice(Math.floor(samples.length * 0.75)).filter((sample, index, all) => index > 0 && all[index - 1]! < 0 && sample >= 0).length)
+
+    // 3. Check: more every time
+    expect(wobbles).toEqual([...wobbles].sort((first, second) => first - second))
+    expect(new Set(wobbles).size).toBe(10)
+  })
+
   it('is barely there when it is a step, and different on every ground', () => {
-    // 1. Set up: both feet on all four grounds
+    // 1. Set up: both feet on every ground there is
     const steps = GROUNDS.flatMap(ground => [0, 1].map(foot => drawSmall(footstep(ground, foot))))
 
     // 2. Do one thing: hold each against the click
@@ -73,7 +86,7 @@ describe('a small sound', () => {
 
     // 3. Check: at least 18 decibels less, and no two the same
     expect(Math.max(...under)).toBeLessThan(-18)
-    expect(new Set(steps.map(step => step.join())).size).toBe(8)
+    expect(new Set(steps.map(step => step.join())).size).toBe(GROUNDS.length * 2)
   })
 })
 

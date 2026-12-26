@@ -65,6 +65,16 @@ export function paintLand(brush: Brush, middle: number) {
   island(brush, grass, 0, middle)
 }
 
+/** A bay in the bottom of the island, all sand, with the sea in the middle of it. */
+export function paintBay(brush: Brush, middle: number) {
+  for (const [ground, wide, tall] of [[sand, 34, 26], [WET_SAND, 21, 10], [FOAM, 19, 8], [water, 17, 6]] as const) {
+    for (let row = 0; row < tall; row++) {
+      const half = Math.round(wide * Math.sqrt(1 - ((tall - row - 0.5) / tall) ** 2))
+      ground(brush, middle - half, MAP.height - tall + row, half * 2, 1)
+    }
+  }
+}
+
 type Way = [x: number, y: number][]
 
 const WAYS: Way[] = [

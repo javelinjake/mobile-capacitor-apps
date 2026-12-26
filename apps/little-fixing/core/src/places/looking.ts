@@ -59,7 +59,7 @@ export function targetOn(room: Room, save: Save, tile: Tile, people: readonly Ne
 }
 
 const WALL = '#'
-const UNDERFOOT = { ',': 'grass', '=': 'planks', ':': 'path', ';': 'indoors' } as const
+const UNDERFOOT = { ',': 'grass', '=': 'planks', ':': 'path', ';': 'indoors', '~': 'sand' } as const
 export type Underfoot = typeof UNDERFOOT[keyof typeof UNDERFOOT]
 
 /** What your shoes sound like on a tile. A plain `.` is a floor indoors and a path outside. */

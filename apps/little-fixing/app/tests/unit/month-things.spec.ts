@@ -3,10 +3,12 @@ import type { Dress } from '@/world/art/kit/months'
 import type { Place } from '@/world/places/types'
 import { isTooColdToSitOut, MONTHS, press, rooms, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { paintBeach } from '@/features/notebook/map-buildings'
 import { mapUrl } from '@/features/notebook/map-picture'
 import { newGame } from '@/game/store'
 import { SNOW, wearing } from '@/world/art/kit/months'
 import { paintKitchen } from '@/world/art/kitchen'
+import { picture } from '@/world/art/paint'
 import { paintRoom } from '@/world/art/room'
 import { paintTitle } from '@/world/art/scenes/title'
 import { dressOf } from '@/world/dress'
@@ -149,9 +151,22 @@ describe('what the cold months do to what is there all year', () => {
     expect(january).toBeGreaterThan(may + 60)
   })
 
+  it('takes the parasol on the map in from November to February, and leaves the rest of the beach', () => {
+    // 1. Set up: the beach by itself, small enough to go on the map
+    const beachIn = (month: Month) => strokesOf(dressed('street', month), () => picture(48, 48, brush => paintBeach(brush, 12, 24))).length
+
+    // 2. Do one thing: see how much there is to draw in every month
+    const drawn = MONTHS.map(month => ({ month, much: beachIn(month) }))
+    const most = Math.max(...drawn.map(({ much }) => much))
+
+    // 3. Check: less in the cold months and in no others, and never nothing
+    expect(drawn.filter(({ much }) => much < most).map(({ month }) => month)).toEqual(MONTHS.filter(isTooColdToSitOut))
+    expect(drawn.every(({ much }) => much > 0)).toBe(true)
+  })
+
   it('is the same month on the map and on the title page as it is outside, white over when it snows', () => {
     // 1. Set up: both pictures, in the dry in May and in October, and in the snow in December
-    const LOOK = { open: ['home'] as AreaId[], here: 'home' as const, hasTram: true, hasClock: true, isLit: true }
+    const LOOK = { open: ['home'] as AreaId[], here: 'home' as const, hasTram: true, hasClock: true, isLit: true, hasBeach: true }
     const pictures = [
       (dress: Dress) => mapUrl({ ...LOOK, dress }),
       (dress: Dress) => wearing(dress, () => paintTitle(195, 422, { isLit: true })),

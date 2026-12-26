@@ -5,6 +5,7 @@ import { everyPart } from '../rules/items'
 import { newSave } from '../rules/save'
 import { announcements, aThing, chats, customers, doingItAgain, fill, goesBackwards, idle, kindWords, mistakeWords, neatNote, neatWords, nest, noRing, orderNotes, partWords, propsOff, questWords, ringPrinted, scenes, settleIt, teaches, told, villageCustomers, villageStories, wentWrong } from '../story'
 import { given } from '../story/quests/gifts'
+import { onTheBeach } from './beach'
 
 /** One thing somebody says, and where it was written. */
 export interface Said {
@@ -91,6 +92,7 @@ export function villageWords(village: Village): Words {
       ...onTheMaps(village),
       ...atTheBench(village),
       ...inTheQuests(village),
+      ...onTheBeach(),
     ],
   }
 }

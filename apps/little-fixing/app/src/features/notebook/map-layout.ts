@@ -31,3 +31,6 @@ export const SPOTS: Record<NearbyId, Spot> = {
   pier: { x: -52, y: 278, you: { x: -20, y: 281 }, name: { y: 282, side: 'left' } },
   lighthouse: { x: 52, y: 277, you: { x: 28, y: 281 }, name: { y: 282, side: 'right' } },
 }
+
+/** The beach is not one of the nine, and nothing on it wants mending. It is only somewhere to go. */
+export const BEACH: Spot = { x: -6, y: 302, you: { x: -14, y: 306 }, name: { y: 261, side: 'middle' } }

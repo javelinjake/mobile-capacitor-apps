@@ -45,3 +45,10 @@ export function pickedUp(before: Save, after: Save): PickedUp | null {
   const slot = ownPrinters(before).findIndex(({ id }) => id === was.printer)
   return { part: was.part, from: was.bench ? 'bench' : slot >= 0 ? `printer-${slot}` : 'shelf' }
 }
+
+/** Something has just come up off the sand, and whether it was one for the belt or one to keep. */
+export function tookOffTheSand(before: Save, after: Save): 'bit' | 'find' | null {
+  if (after.beach === before.beach)
+    return null
+  return after.finds !== before.finds ? 'find' : after.beach.bits > before.beach.bits ? 'bit' : null
+}

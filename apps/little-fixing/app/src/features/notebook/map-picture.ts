@@ -5,16 +5,16 @@ import { TONES } from '@/world/art/kit/colours'
 import { asItIs, wearing } from '@/world/art/kit/months'
 import { box, CORAL, picture, YELLOW } from '@/world/art/paint'
 import { paintPlayer, PERSON } from '@/world/art/people'
-import { paintAllotments, paintBoat, paintHarbour, paintHouse, paintLighthouse, paintObservatory, paintPier, paintStation, paintTram, paintTree, paintWorks } from './map-buildings'
-import { paintLand, paintRails, paintWays } from './map-land'
-import { MAP, SPOTS } from './map-layout'
+import { paintAllotments, paintBeach, paintBoat, paintHarbour, paintHouse, paintLighthouse, paintObservatory, paintPier, paintStation, paintTram, paintTree, paintWorks } from './map-buildings'
+import { paintBay, paintLand, paintRails, paintWays } from './map-land'
+import { BEACH, MAP, SPOTS } from './map-layout'
 
 /** The whole village, painted small: open places bright, shut ones in the shade, and you. */
 export interface MapLook {
   /** Everywhere you can go. The rest is in the shade. */
   open: readonly AreaId[]
   /** Where you are standing. Nowhere on it, when you are down the line. */
-  here: NearbyId | null
+  here: NearbyId | 'beach' | null
   /** The tram runs. */
   hasTram: boolean
   /** The station clock has both its hands. */
@@ -22,6 +22,8 @@ export interface MapLook {
   isLit: boolean
   /** The month and the weather, which are the same on here as they are outside. */
   dress: Dress
+  /** The beach is there: from the second week or so of anybody’s May. */
+  hasBeach: boolean
 }
 
 const MIDDLE = MAP.width / 2
@@ -31,16 +33,18 @@ const SOFT = 5
 
 const TREES: [x: number, y: number][] = [[0, 34], [-60, 72], [4, 74], [-1, 100], [62, 72], [56, 128], [-56, 138], [60, 148], [-62, 192], [4, 272], [6, 300]]
 
-function paint(brush: Brush, { open, here, hasTram, hasClock, isLit }: MapLook) {
+function paint(brush: Brush, { open, here, hasTram, hasClock, isLit, hasBeach }: MapLook) {
   paintLand(brush, MIDDLE)
   paintWays(brush, MIDDLE)
   if (hasTram)
     paintRails(brush, MIDDLE)
+  if (hasBeach)
+    paintBay(brush, MIDDLE + BEACH.x)
 
   const at = (place: NearbyId) => [MIDDLE + SPOTS[place].x, SPOTS[place].y] as const
   paintObservatory(brush, ...at('observatory'))
   paintStation(brush, ...at('station'), hasClock)
-  for (const [x, y] of TREES)
+  for (const [x, y] of TREES.filter(([, y]) => !hasBeach || y < 300))
     paintTree(brush, MIDDLE + x, y)
   paintAllotments(brush, ...at('allotments'))
   paintWorks(brush, ...at('works'))
@@ -57,11 +61,13 @@ function paint(brush: Brush, { open, here, hasTram, hasClock, isLit }: MapLook) 
   paintBoat(brush, MIDDLE + 74, 244)
   paintPier(brush, ...at('pier'))
   paintLighthouse(brush, ...at('lighthouse'), isLit)
+  if (hasBeach)
+    paintBeach(brush, MIDDLE + BEACH.x, BEACH.y)
 
-  shade(brush, open)
+  shade(brush, open, hasBeach)
   if (!here)
     return
-  const { you } = SPOTS[here]
+  const { you } = here === 'beach' ? BEACH : SPOTS[here]
   brush.drawImage(asItIs(paintPlayer).down.stand, MIDDLE + you.x - PERSON.width / 2, you.y - PERSON.height)
 }
 
@@ -76,11 +82,11 @@ function nearest(places: readonly Place[], x: number, y: number): number {
 }
 
 /** Everywhere nearer to a shut place than to an open one goes into the shade, in three steps like the light of a lamp. */
-function shade(brush: Brush, open: readonly AreaId[]) {
+function shade(brush: Brush, open: readonly AreaId[], hasBeach: boolean) {
   const middles = (isOpen: boolean) => Object.entries(SPOTS)
     .filter(([id]) => open.includes(id as AreaId) === isOpen)
     .map(([, { x, y }]) => ({ x: MIDDLE + x, y: y - 12 }))
-  const [lit, shut] = [middles(true), middles(false)]
+  const [lit, shut] = [[...middles(true), ...(hasBeach ? [{ x: MIDDLE + BEACH.x, y: BEACH.y }] : [])], middles(false)]
   const stepAt = (x: number, y: number) => {
     const deep = nearest(lit, x, y) - nearest(shut, x, y)
     return SHADES.findLastIndex((_, step) => deep > step * SOFT)

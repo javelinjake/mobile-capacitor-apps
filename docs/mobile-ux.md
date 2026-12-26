@@ -81,7 +81,8 @@ three). `pnpm review` checks the ones marked **checked**.
 - **A button that is held down says so** (`data-hold`, on it or on the pad it is part of). Half a second in, Android takes a
   held finger for a long press and adds a buzz of its own, so walking in Little Fixing buzzed twice: once on the press and
   again once you were moving. `useNativeFeel` stops that for anything marked. A marked control gets no `click` from a touch,
-  so it works, and ticks, from `onPointerDown`. See `WalkPad` in Little Fixing.
+  so it works, and ticks, from `onPointerDown`. See `WalkPad` in Little Fixing. Mark the thing that is held and never a
+  picture with ordinary buttons in it: they stop working on a phone, and a mouse in a browser does not show it.
 - **Buttons that float over something you can tap need a quiet corner.** The arrows in Little Fixing lay over a village you
   walk about by tapping, so a thumb that missed one by 10 points set off somewhere else, every time. Each set of buttons
   has the ground round it to itself: 32 points out, and on to the edges of the screen it sits against. A near miss counts

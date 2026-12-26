@@ -128,7 +128,7 @@ describe('the map', () => {
 
   it('is painted once, and again only when the village has changed', () => {
     // 1. Set up: a map that has been painted
-    const look = { open: ['home', 'street'] as AreaId[], here: 'home' as NearbyId, hasTram: false, hasClock: false, isLit: false, dress: MAY }
+    const look = { open: ['home', 'street'] as AreaId[], here: 'home' as NearbyId, hasTram: false, hasClock: false, isLit: false, hasBeach: false, dress: MAY }
     mapUrl(look)
     const toDataURL = vi.mocked(HTMLCanvasElement.prototype.toDataURL)
     toDataURL.mockClear()

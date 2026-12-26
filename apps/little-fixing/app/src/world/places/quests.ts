@@ -100,7 +100,8 @@ const SPRITES: Partial<Record<RoomId, Sprite[]>> = {
     brought('box-of-books', 13, 159, paintBoxOfBooks),
     made('swap-shelf', 15, 159, { 'broken': () => paintSwapShelf(false), 'post-office': () => paintSwapShelf(true) }),
     made('swap-shelf-lane', 126, 109, { broken: () => paintLaneShelf(false), gate: () => paintLaneShelf(true) }),
-    brought('message-bottle', 172, 366, paintBottleOnSand),
+    // Beside the sandcastle, and not under the deckchair, or there would be no way past it to the beach.
+    brought('message-bottle', 156, 366, paintBottleOnSand),
     // A pixel behind the bus stop, so that it does not stand in front of the word.
     made('dark-stop', 588, 205, { broken: frame => paintStopLamp('broken', frame), bench: () => paintStopLamp('bench'), path: () => paintStopLamp('path') }, { turns: { broken: [4, 0.3] } }),
     { ...made('dark-stop', 588, 205, { broken: () => paintStopLampLit('broken'), bench: () => paintStopLampLit('bench'), path: () => paintStopLampLit('path') }), name: 'quest-stop-lamp-lit', isLit: true },

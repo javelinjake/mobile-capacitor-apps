@@ -6,7 +6,7 @@ import { ownPrinters, STALL_SELLS } from '../rules/helpers'
 import { find, findItem, forSale, salePlastic, uses } from '../rules/items'
 import { pickUp, stillToPrint } from '../rules/jobs'
 import { boxUp } from '../rules/orders'
-import { FOR_THE_STALL, hasStall, startSale, whyNotSale } from '../rules/printing'
+import { canHaveAFinish, FOR_THE_STALL, hasStall, startSale, whyNotSale } from '../rules/printing'
 import { startJob } from './bench'
 import { plasticFor } from './kinds'
 import { isForLater } from './trips'
@@ -66,6 +66,11 @@ function startOrders(village: Village, save: Save): Save {
   return after
 }
 
+/** Their own filament, for whatever can be made of it. It only does for the stall. */
+function beachFor(village: Village, save: Save, item: Item): 'beach' | undefined {
+  return save.finishes.beach >= uses(item) && canHaveAFinish(village, save, item.id, FOR_THE_STALL) ? 'beach' : undefined
+}
+
 /** An evening's worth for the stall: one of each before there are two of anything, and the dearest first. */
 function startForStall(village: Village, save: Save): Save {
   let after = save
@@ -78,7 +83,7 @@ function startForStall(village: Village, save: Save): Save {
       .filter(({ id }) => whyNotSale(village, after, printer.id, id) === null)
       .toSorted((a, b) => count(a.id) - count(b.id) || b.sells - a.sells)
     if (next)
-      after = startSale(village, after, printer.id, next.id, FOR_THE_STALL)
+      after = startSale(village, after, printer.id, next.id, FOR_THE_STALL, beachFor(village, after, next))
   }
   return after
 }
