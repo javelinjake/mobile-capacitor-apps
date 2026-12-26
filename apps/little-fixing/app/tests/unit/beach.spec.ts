@@ -117,6 +117,21 @@ describe('the signs', () => {
   })
 })
 
+describe('the village from the sandbank', () => {
+  it('has the lighthouse and the big wheel lit only once you have mended them', () => {
+    // 1. Set up: nothing mended, then the wheel, then the light as well
+    const gear = { day: 1, plastic: 'PETG' as const, pieces: 1 }
+    const wheel = { 'big-wheel-gear': gear }
+    const saves = [morning(30), morning(60, { fitted: wheel }), morning(80, { fitted: { ...wheel, 'lens-gear': { ...gear, pieces: 8 } } })]
+
+    // 2. Do one thing: look back at the village after dark
+    const lit = saves.map(save => places.sandbank.sprites.filter(({ isLit, now }) => isLit && now!({ save, now: 0, isCalm: false, lamps: 1, you: { x: 0, y: 0 } })).map(({ name }) => name))
+
+    // 3. Check: neither, one, and both
+    expect(lit).toEqual([[], ['far-wheel-lit'], ['far-light-lit', 'far-wheel-lit']])
+  })
+})
+
 describe('picking something up', () => {
   /** Yesterday they picked up five things, so today starts from nothing. */
   const yesterday = { day: findMorning - 1, taken: ['a', 'b', 'c', 'd', 'e'], bits: 4 }

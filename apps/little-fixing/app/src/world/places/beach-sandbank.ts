@@ -1,12 +1,12 @@
 import type { Moment, Place, Sprite } from './types'
 import { SANDBANK_PICTURE } from '../art/beach/layout'
-import { paintFlag, paintLyingSeal, paintMagsWaiting, paintOldPier, paintSandbank, paintSandbankLit } from '../art/beach/sandbank'
+import { FAR_LIGHT, FAR_WHEEL, paintFarLightLit, paintFarWheelLit, paintFlag, paintLyingSeal, paintMagsWaiting, paintOldPier, paintSandbank, paintSandbankLit } from '../art/beach/sandbank'
 import { paintSandbankSea } from '../art/beach/sea'
 import { paintSeal } from '../art/harbour/bits'
 import { asItIs } from '../art/kit/months'
 import { paintPerson } from '../art/people'
 import { paintGull } from '../art/street/sign'
-import { bobs, still } from './harbour-helpers'
+import { bobs, isIn, isLightOn, still, whileIt } from './harbour-helpers'
 import { takeTurns } from './types'
 import { washedUp } from './washed-up'
 
@@ -29,6 +29,9 @@ const sprites: Sprite[] = [
     looks: { one: () => paintSandbankSea(0), two: () => paintSandbankSea(1) },
     now: moment => takeTurns(moment, 2, 1.1) === 0 ? 'one' : 'two',
   },
+  // The two lights along there that are only on because of you.
+  still('far-light-lit', FAR_LIGHT.x, FAR_LIGHT.feet, paintFarLightLit, { isLit: true, now: whileIt(isLightOn) }),
+  { name: 'far-wheel-lit', x: FAR_WHEEL.x, feet: FAR_WHEEL.feet, isLit: true, looks: { one: () => paintFarWheelLit(0), two: () => paintFarWheelLit(1) }, now: moment => !isIn('big-wheel-gear')(moment.save) ? null : takeTurns(moment, 2, 0.6) === 0 ? 'one' : 'two' },
   still('old-pier', 298, 96, paintOldPier),
   { name: 'flag', x: 200, feet: 128, looks: { one: () => paintFlag(0), two: () => paintFlag(1) }, now: moment => takeTurns(moment, 2, 0.4) === 0 ? 'one' : 'two' },
   { name: 'seal-one', sheet: 'lying-seal', x: 30, feet: 112, looks: { down: () => paintLyingSeal(false), up: () => paintLyingSeal(true) }, now: moment => takeTurns(moment, 7, 1.3) === 4 ? 'up' : 'down' },

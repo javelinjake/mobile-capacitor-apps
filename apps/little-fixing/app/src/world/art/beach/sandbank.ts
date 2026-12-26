@@ -12,6 +12,8 @@ import { dinghy } from './things'
 
 const { left: LEFT, top: TOP, width: WIDTH, height: HEIGHT } = SANDBANK_PICTURE
 const RIGHT = WIDTH - LEFT
+const FAR_LIGHTHOUSE = 246
+const FAR_PIER = 300
 
 export function paintSandbank() {
   return picture(WIDTH, HEIGHT, (brush) => {
@@ -68,8 +70,8 @@ function theVillage(brush: Brush) {
   box(brush, '#D8F3F8', -LEFT, HORIZON - 1, WIDTH, 1)
   for (const [x, wide, roof] of [[8, 11, CORAL], [60, 9, '#4F6FA8'], [70, 8, CORAL], [79, 10, '#7E798F'], [91, 7, '#2B8C7E'], [99, 11, CORAL], [112, 9, '#4F6FA8'], [170, 13, '#7E798F'], [185, 8, CORAL], [196, 9, '#2B8C7E'], [207, 7, '#4F6FA8']] as const)
     farHouse(brush, x, wide, roof)
-  farLighthouse(brush, 246)
-  farPier(brush, 300)
+  farLighthouse(brush, FAR_LIGHTHOUSE)
+  farPier(brush, FAR_PIER)
 }
 
 function farHouse(brush: Brush, x: number, wide: number, roof: string) {
@@ -106,22 +108,50 @@ function farPier(brush: Brush, x: number) {
   outlined(brush, CORAL, x + 16, feet - 7, 11, 6)
 }
 
+/** A light a long way off, lying on the water under it. */
+function onTheWater(brush: Brush, x: number) {
+  for (const [row, wide] of [[1, 5], [4, 3], [8, 2]] as const)
+    box(brush, 'rgba(255, 233, 168, 0.6)', x - Math.floor(wide / 2), HORIZON + row, wide, 1)
+}
+
 /** The village after dark, for `paintLit`: every window that has somebody in it. */
 export function paintSandbankLit() {
   return picture(WIDTH, HEIGHT, (brush) => {
     brush.translate(LEFT, TOP)
     for (const x of [10, 62, 72, 82, 94, 101, 106, 114, 173, 178, 187, 199, 209, 320, 380])
       box(brush, '#FFD98A', x, HORIZON - 6, 2, 2)
-    for (let step = 0; step < 12; step++) {
-      const turn = step / 12 * Math.PI * 2
-      box(brush, step % 2 === 0 ? '#FFE08A' : '#8FE0D6', 344 + Math.round(Math.cos(turn) * 9), HORIZON - 14 + Math.round(Math.sin(turn) * 9), 2, 2)
-    }
-    for (const x of [62, 101, 173, 249, 344]) {
-      for (const [row, wide] of [[1, 5], [4, 3], [8, 2]] as const)
-        box(brush, 'rgba(255, 233, 168, 0.6)', x - Math.floor(wide / 2), HORIZON + row, wide, 1)
-    }
+    for (const x of [62, 101, 173])
+      onTheWater(brush, x)
   })
 }
+
+/** Where the two that you put right yourself stand in their own pictures: 40 wide, and down to a little way out on the water. */
+const FAR_LIT = { wide: 40, tall: 44, foot: 14 }
+export const FAR_LIGHT = { x: FAR_LIGHTHOUSE + 3 - FAR_LIT.wide / 2, feet: FAR_LIT.foot }
+export const FAR_WHEEL = { x: FAR_PIER + 45 - FAR_LIT.wide / 2, feet: FAR_LIT.foot }
+const farLit = (left: number, paint: (brush: Brush) => void) => picture(FAR_LIT.wide, FAR_LIT.tall, (brush) => {
+  brush.translate(-left, FAR_LIT.tall - FAR_LIT.foot)
+  paint(brush)
+})
+
+/** The lighthouse from out here, with the light on. */
+export const paintFarLightLit = () => farLit(FAR_LIGHT.x, (brush) => {
+  const lamp = HORIZON - 23
+  box(brush, 'rgba(255, 233, 168, 0.22)', FAR_LIGHTHOUSE - 15, lamp, 37, 3)
+  box(brush, 'rgba(255, 233, 168, 0.4)', FAR_LIGHTHOUSE - 6, lamp, 19, 3)
+  box(brush, 'rgba(255, 233, 168, 0.4)', FAR_LIGHTHOUSE - 1, lamp - 2, 9, 7)
+  box(brush, '#FFF3C4', FAR_LIGHTHOUSE + 1, lamp, 5, 3)
+  onTheWater(brush, FAR_LIGHTHOUSE + 3)
+})
+
+/** The big wheel from out here, going round. */
+export const paintFarWheelLit = (look: number) => farLit(FAR_WHEEL.x, (brush) => {
+  for (let step = 0; step < 12; step++) {
+    const turn = step / 12 * Math.PI * 2
+    box(brush, (step + look) % 2 === 0 ? '#FFE08A' : '#8FE0D6', FAR_PIER + 44 + Math.round(Math.cos(turn) * 9), HORIZON - 14 + Math.round(Math.sin(turn) * 9), 2, 2)
+  }
+  onTheWater(brush, FAR_PIER + 45)
+})
 
 /** Four posts of the pier there used to be, the best one with a hook on it: 40 by 40. */
 export function paintOldPier() {
