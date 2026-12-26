@@ -5,14 +5,18 @@ import { Icon } from '@/components/Icon'
 import { Panel } from '@/components/Panel'
 import { forWhom } from './words'
 
-/** What else could share the plate: a repair that is waiting for a printer, or something for the stall. Choosing one goes back to the plate with it on. */
-export function MoreToAdd({ save, plastic, repairs, forTheStall, style, onAdd, onBack }: {
+/**
+ * What else could share the plate: a repair that is waiting for a printer, or something for the stall. Choosing one goes
+ * back to the plate with it on, and so does having every gap filled at once.
+ */
+export function MoreToAdd({ save, plastic, repairs, forTheStall, style, onAdd, onFill, onBack }: {
   save: Save
   plastic: PlasticId
   repairs: readonly ToLay[]
   forTheStall: readonly ToLay[]
   style: CSSProperties
   onAdd: (thing: ToLay) => void
+  onFill: () => void
   onBack: () => void
 }) {
   const row = (thing: ToLay, under: string) => (
@@ -27,7 +31,17 @@ export function MoreToAdd({ save, plastic, repairs, forTheStall, style, onAdd, o
     </li>
   )
   return (
-    <Panel title="Room for one more" style={style} onClose={onBack} footer={<button type="button" className="btn btn-outline flex-1" onClick={onBack}>Back</button>}>
+    <Panel
+      title="Room for one more"
+      style={style}
+      onClose={onBack}
+      footer={(
+        <>
+          <button type="button" className="btn btn-outline flex-1" onClick={onBack}>Back</button>
+          {forTheStall.length > 0 ? <button type="button" className="btn btn-primary flex-1" onClick={onFill}>Fill the gaps</button> : null}
+        </>
+      )}
+    >
       {repairs.length > 0 ? <Group title="Somebody asked">{repairs.map(thing => row(thing, forWhom(village, save, thing.item, plastic)))}</Group> : null}
       {forTheStall.length > 0 ? <Group title="For the stall">{forTheStall.map(thing => row(thing, `${countInTheBox(save, thing.item) || 'None'} in the box`))}</Group> : null}
     </Panel>

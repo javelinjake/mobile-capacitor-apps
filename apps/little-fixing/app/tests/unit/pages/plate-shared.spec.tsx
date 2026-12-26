@@ -107,6 +107,41 @@ describe('a plate with room left on it', () => {
   })
 })
 
+describe('a box that could be laid out better', () => {
+  /** One cube with four flat things, more than there is room for lying down. “Fill it for me” puts the last on a plate of its own. */
+  const box = boxOf('box-1', ['fender-plugs', 'crane-switch', 'crane-switch', 'crane-switch', 'crane-switch'], { plastic: 'PETG' })
+  const openWithStall = () => openPage({ kind: 'plate', printer: 'printer-1', box: 'box-1' }, { save: { day: 9, spools: FULL, boxes: [box], nextBox: 9, skills: { plate: 2 }, fitted: mended('gate-handle', 'printer-feet', 'shelf-pegs', 'shower-bracket', 'radio-knob', 'letterbox-flap', 'stall-pegs') } })
+
+  it('has a way to start again when the page says it can be done quicker, for somebody with a stall as well', () => {
+    // 1. Set up: a stall, and a box filled for you that takes longer than it need
+    openWithStall()
+    press('Fill it for me')
+    const said = says()
+
+    // 2. Do one thing: start again
+    press('Start again')
+
+    // 3. Check: it had said so, and now all five are beside the plate and the page is as it opened
+    expect(said).toBe('All on, in 9h. It can be done in 6h.')
+    expect(screen.getAllByRole('button', { name: /Beside the plate/ })).toHaveLength(5)
+    screen.getByRole('button', { name: 'Fill it for me' })
+  })
+
+  it('can still have its gaps filled in one press, from the plus', () => {
+    // 1. Set up: the same, filled for you
+    openWithStall()
+    press('Fill it for me')
+    const before = screen.getAllByRole('button', { name: /On the plate/ }).length
+
+    // 2. Do one thing: press the plus, and have the gaps filled
+    press('Add something else')
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Room for one more' })).getByRole('button', { name: 'Fill the gaps' }))
+
+    // 3. Check: back at the plate, with more on it than there was
+    expect(screen.getAllByRole('button', { name: /On the plate/ }).length).toBeGreaterThan(before)
+  })
+})
+
 describe('a plate of nothing but things to sell', () => {
   const SELLS = mended('gate-handle', 'printer-feet', 'shelf-pegs', 'shower-bracket', 'radio-knob', 'letterbox-flap', 'stall-pegs')
   const openAt = (more: Partial<Save>) => {

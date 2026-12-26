@@ -84,11 +84,17 @@ export function PlatePanel({ page, shown: { save }, style, play }: PageProps<'pl
           spreading.add(thing)
           setAdding(false)
         }}
+        onFill={() => {
+          spreading.fillTheGaps()
+          setAdding(false)
+        }}
       />
     )
   }
 
   const saying = reason ? whyNotStart(reason, plastic, save.spools[plastic]) : toBench && says.left === 0 ? FIRST_LAYER : sayingFor(says)
+  // Told that it can be done quicker, you want another go at it. The gaps can be filled from the plus until then.
+  const couldBeQuicker = box !== null && says.height > says.best
   const hasTabs = spread.plates > 1 || (spreading.canHaveAnother && !says.hasRoom)
   return (
     <MatPage
@@ -132,7 +138,7 @@ export function PlatePanel({ page, shown: { save }, style, play }: PageProps<'pl
         {hasTabs ? <PlateTabs spreading={spreading} /> : <p className="text-sm">{leftOf(save, plastic)}</p>}
         {says.left > 0
           ? <button type="button" className="btn btn-outline min-h-12 px-1 text-base" onClick={fillIt}>Fill it for me</button>
-          : spreading.else.forTheStall.length > 0
+          : spreading.else.forTheStall.length > 0 && !couldBeQuicker
             ? <button type="button" className="btn btn-outline min-h-12 px-1 text-base" onClick={spreading.fillTheGaps}>Fill the gaps</button>
             : <button type="button" className="btn btn-outline min-h-12 px-1 text-base" disabled={says.on === 0} onClick={spreading.startAgain}>Start again</button>}
       </div>
