@@ -1,9 +1,12 @@
 import type { Direction, Tile } from '@ld/little-fixing-core'
 import type { Thumb } from './use-thumb'
+import type { Box } from '@/lib/layout'
 import type { Walk } from '@/lib/prefs'
 import { aim } from '@ld/little-fixing-core'
 import { useEffect, useRef, useState } from 'react'
 import { haptics } from '@/lib/feedback'
+import { NEAR_PAD } from './near'
+import { QuietCorner } from './QuietCorner'
 import { useThumb } from './use-thumb'
 
 export type Hold = (who: string, direction: Direction | null) => void
@@ -37,29 +40,42 @@ function useWalking(hold: Hold) {
 }
 
 /** The left thumb. Every kind ends up as the same thing: a direction being held. */
-export function WalkPad({ walk, hold, isGlass, onTap }: {
+export function WalkPad({ walk, hold, isGlass, quiet, onTap }: {
   walk: Exclude<Walk, 'tap'>
   hold: Hold
   isGlass: boolean
+  /** Sideways: the corner of the screen the arrows or the joystick have to themselves. "Follows thumb" is a whole zone already. */
+  quiet?: Box
   /** Sideways the "follows thumb" zone lies over the village, so a still tap on it goes through to this. */
   onTap?: (x: number, y: number) => void
 }) {
   if (walk === 'arrows')
-    return <Arrows hold={hold} isGlass={isGlass} />
+    return <Arrows hold={hold} isGlass={isGlass} quiet={quiet} />
   if (walk === 'joystick')
-    return <Joystick hold={hold} isGlass={isGlass} />
+    return <Joystick hold={hold} isGlass={isGlass} quiet={quiet} />
   return <Follow hold={hold} isGlass={isGlass} onTap={onTap} />
 }
 
+interface PadProps {
+  hold: Hold
+  isGlass: boolean
+  quiet?: Box
+}
+
 /**
- * Four separate keys. A thumb can slide from one to the next, and from the middle out onto any of them. The corners are not
- * part of the pad, so sideways a tap there still lands on the village.
+ * Four separate keys. A thumb can slide from one to the next, and from the middle out onto any of them. Sideways one that
+ * lands between two of them, or just outside, steers as well: whichever way it is from the middle.
  */
-function Arrows({ hold, isGlass }: { hold: Hold, isGlass: boolean }) {
+function Arrows({ hold, isGlass, quiet }: PadProps) {
   const { direction, onLean } = useWalking(hold)
-  const { handlers } = useThumb({ from: 'pad', onLean })
+  const onLand = (lean: Tile) => {
+    if (aim(lean, null))
+      haptics.tick()
+  }
+  const { handlers } = useThumb({ from: 'pad', reach: NEAR_PAD, onLand, onLean })
   return (
     <div className="pointer-events-none relative size-[162px]" data-hold data-haptics="none" {...handlers}>
+      {quiet ? <QuietCorner box={quiet} /> : null}
       <div data-testid="middle" className="pointer-events-auto absolute top-[54px] left-[54px] size-[54px] touch-none" />
       {KEYS.map(key => (
         <button
@@ -68,7 +84,6 @@ function Arrows({ hold, isGlass }: { hold: Hold, isGlass: boolean }) {
           aria-label={key.name}
           data-held={direction === key.direction || undefined}
           className={`lf-key pointer-events-auto absolute flex size-[54px] touch-none items-center justify-center ${key.place} ${isGlass ? 'lf-glass' : 'lf-solid-key'}`}
-          onPointerDown={() => haptics.tick()}
           onClick={(event) => {
             // Keys and screen readers click without a pointer: one step.
             if (event.detail === 0) {
@@ -86,11 +101,12 @@ function Arrows({ hold, isGlass }: { hold: Hold, isGlass: boolean }) {
   )
 }
 
-function Joystick({ hold, isGlass }: { hold: Hold, isGlass: boolean }) {
+function Joystick({ hold, isGlass, quiet }: PadProps) {
   const { onLean } = useWalking(hold)
-  const { thumb, handlers } = useThumb({ from: 'pad', onLean })
+  const { thumb, handlers } = useThumb({ from: 'pad', reach: NEAR_PAD, onLean })
   return (
     <div className="pointer-events-none relative size-[162px]" data-hold aria-hidden="true" {...handlers}>
+      {quiet ? <QuietCorner box={quiet} /> : null}
       <div data-testid="joystick" className={`pointer-events-auto absolute inset-1.5 touch-none rounded-full ${isGlass ? 'lf-glass' : 'lf-solid-pad'}`} />
       <Knob centre={{ x: 81, y: 81 }} lean={thumb?.lean ?? { x: 0, y: 0 }} isGlass={isGlass} />
     </div>

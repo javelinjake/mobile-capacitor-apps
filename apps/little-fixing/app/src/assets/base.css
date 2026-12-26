@@ -267,6 +267,13 @@
     filter: none;
   }
 
+  /* A or B with a thumb on it, or just beside it, which counts as on it. It sinks at once and eases back, as `ld-press` does. */
+  [data-press][data-held] {
+    filter: brightness(0.85);
+    transform: translateY(2px);
+    transition-duration: 0ms;
+  }
+
   .lf-tag {
     background-color: var(--color-tag);
     color: var(--color-neutral-content);

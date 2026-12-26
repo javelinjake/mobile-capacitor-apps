@@ -119,12 +119,13 @@ describe('a thumb resting on the game', () => {
         held.push(isLeftAlone(screen.getByTestId(pad)))
       }
       act(() => updatePrefs(DEFAULTS))
+      held.push(...screen.queryAllByTestId(/^(quiet|round-controls)$/).map(isLeftAlone))
       held.push(...['Walk up', 'Walk down', 'Walk left', 'Walk right', 'A', /^B:/].map(name => isLeftAlone(screen.getByRole('button', { name }))))
     }
 
-    // 3. Check: all of them, and an ordinary button is still an ordinary button
+    // 3. Check: all of them, with the ground kept round the sideways ones, and an ordinary button is still an ordinary button
     expect(held).not.toContain(false)
-    expect(held).toHaveLength(20)
+    expect(held).toHaveLength(23)
     expect(isLeftAlone(screen.getByRole('button', { name: 'Controls' }))).toBe(false)
   })
 })

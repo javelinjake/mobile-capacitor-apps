@@ -8,7 +8,7 @@ import type { Pages } from './pages'
 import type { Talk } from './talk'
 import type { Thumbs } from './thumbs'
 import type { Walker } from './walker'
-import { press, walkTo } from '@ld/little-fixing-core'
+import { isOpenGround, press, walkTo } from '@ld/little-fixing-core'
 
 interface Around {
   village: Village
@@ -62,17 +62,27 @@ export function createHands({ village, now, roll, thumbs, walker, cast, pages, f
     return true
   }
 
+  /** Nothing else is going on: you can walk, and A does what you are facing. */
+  const isFree = () => !talk.isOn && !talk.isWaiting && !pages.top && !now.isSitting && !fade.isOn
+
+  /** Somebody you tap waits for you. Anybody else on the move will be out of the way by the time you get there. */
+  function headFor(tile: Tile) {
+    cast.waitFor(cast.on(tile))
+    heading = tile
+    walker.follow(walkTo(now.room, now.save, walker.at, tile, cast.standing))
+  }
+
   return {
     pressA,
 
-    /** Nothing else is going on: you can walk, and A does what you are facing. */
-    get isFree() { return !talk.isOn && !talk.isWaiting && !pages.top && !now.isSitting && !fade.isOn },
+    get isFree() { return isFree() },
 
-    /** Somebody you tap waits for you. Anybody else on the move will be out of the way by the time you get there. */
-    headFor(tile: Tile) {
-      cast.waitFor(cast.on(tile))
-      heading = tile
-      walker.follow(walkTo(now.room, now.save, walker.at, tile, cast.standing))
+    /** While someone talks it moves the talk on. A player can ask for a tap on open ground to go nowhere. */
+    tap(tile: Tile, tapsGround: boolean) {
+      if (talk.isOn || now.isSitting)
+        pressA()
+      else if (isFree() && (tapsGround || !isOpenGround(now.room, now.save, tile, cast.people)))
+        headFor(tile)
     },
 
     /** Somebody has stopped in the way: another way to the tile you tapped. */

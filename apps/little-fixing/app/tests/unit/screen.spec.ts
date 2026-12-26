@@ -1,7 +1,7 @@
 import type { Screen } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { canLockWayUp, layoutFor, LEAST_SCALE, PAD, PAIR } from '@/lib/layout'
-import { DEFAULTS, readPrefs, scaleOf, toSolid } from '@/lib/prefs'
+import { DEFAULTS, readPrefs, scaleOf, tapsGround, toSolid, WALKS } from '@/lib/prefs'
 import { cameraAt, liftFor, slide } from '@/world/camera'
 
 const NONE = { top: 0, bottom: 0, left: 0, right: 0 }
@@ -174,6 +174,19 @@ describe('what you chose on the Controls page', () => {
 
     // 3. Check: never invisible, never past solid
     expect(rounded).toEqual([25, 25, 60, 65, 100, 100])
+  })
+
+  it('taps the ground to walk until you say not to, and only ever stops where there is another way', () => {
+    // 1. Set up: a phone from before there was a switch, and one with it off
+    const older = readPrefs('{"solid":60}')
+    const off = readPrefs('{"tapsToWalk":false}')
+
+    // 2. Do one thing: ask both, sideways, for each way of walking, and upright
+    const sideways = WALKS.map(walk => [walk, ...[older, off].map(prefs => tapsGround({ ...prefs, sideways: { ...prefs.sideways, walk } }, 'sideways'))])
+
+    // 3. Check: on for the older one, off for the other, but never for "Just tap" and never upright
+    expect(sideways).toEqual([['arrows', true, false], ['joystick', true, false], ['follow', true, false], ['tap', true, true]])
+    expect(tapsGround(off, 'upright')).toBe(true)
   })
 
   it('makes large larger sideways, where there is room for it', () => {

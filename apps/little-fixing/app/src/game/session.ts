@@ -217,12 +217,9 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
       return did
     },
 
-    /** A tap on the village. While someone talks it moves the talk on. */
-    tap(tile: Tile) {
-      if (talk.isOn || now.isSitting)
-        pressA()
-      else if (hands.isFree)
-        hands.headFor(tile)
+    /** A tap on the village. Open ground is left out for a player who asked for that. */
+    tap(tile: Tile, tapsGround = true) {
+      hands.tap(tile, tapsGround)
       publish()
     },
 

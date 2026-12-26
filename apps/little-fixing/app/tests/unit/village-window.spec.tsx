@@ -2,7 +2,7 @@ import type { WorldOptions } from '@/world/world'
 import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { VillageWindow } from '@/features/village/VillageWindow'
-import { newGame } from './play'
+import { newGame, playerOf } from './play'
 
 /** Stands in for Phaser: remembers each picture that was started, and what became of it. */
 const pictures = vi.hoisted(() => [] as { options: WorldOptions, resize: ReturnType<typeof vi.fn>, destroy: ReturnType<typeof vi.fn> }[])
@@ -17,8 +17,8 @@ vi.mock('@/world/world', () => ({
 const upright = { shape: 'upright', pixel: 6, scale: 2, width: 179, height: 170, nameplate: true } as const
 const sideways = { ...upright, shape: 'sideways', width: 422, height: 195 } as const
 const { session } = newGame()
-function Village({ view, aside = 0 }: { view: typeof upright | typeof sideways, aside?: number }) {
-  return <VillageWindow ref={null} session={session} box={{ left: 0, top: 0, width: 358, height: 340 }} view={view} bottomRoom={0} wordsRoom={0} aside={aside} isCalm={false} />
+function Village({ view, aside = 0, tapsGround = true }: { view: typeof upright | typeof sideways, aside?: number, tapsGround?: boolean }) {
+  return <VillageWindow ref={null} session={session} box={{ left: 0, top: 0, width: 358, height: 340 }} view={view} bottomRoom={0} wordsRoom={0} aside={aside} isCalm={false} tapsGround={tapsGround} />
 }
 
 beforeEach(() => {
@@ -71,6 +71,24 @@ describe('the picture of the village', () => {
 
     // 3. Check: she went on at once
     expect(session.getShown().line).not.toBe(line)
+  })
+
+  it('walks you to open ground, unless you asked it not to', async () => {
+    // 1. Set up: nobody talking, and a player who has switched that off
+    playerOf(session).listen()
+    const { rerender } = render(<Village view={sideways} tapsGround={false} />)
+    await wait(0.1)
+    const tap = () => {
+      fireEvent.pointerDown(screen.getByTestId('village'), { clientX: 50, clientY: 50 })
+      return session.walker.isFollowing
+    }
+    const off = tap()
+
+    // 2. Do one thing: switch it on
+    rerender(<Village view={sideways} />)
+
+    // 3. Check: the same tap did nothing, and now sets you off
+    expect([off, tap()]).toEqual([false, true])
   })
 
   it('offers to start again when the picture breaks, instead of standing frozen', async () => {
