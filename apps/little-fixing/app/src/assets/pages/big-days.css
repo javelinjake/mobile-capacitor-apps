@@ -73,6 +73,13 @@
       display: none;
     }
   }
+  /* On a narrow phone, a smaller picture leaves room for the longest name in large words. */
+  @container page (max-width: 310px) {
+    .lf-break > img {
+      width: 28px;
+      height: 28px;
+    }
+  }
   @container page (max-height: 330px) {
     .lf-halves:has(.lf-big-day) {
       .lf-more {
