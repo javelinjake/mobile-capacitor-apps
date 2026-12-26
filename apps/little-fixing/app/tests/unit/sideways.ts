@@ -15,6 +15,8 @@ export const screens: [string, Screen][] = [
 ]
 /** The smallest there is. */
 export const smallest: [string, Screen] = ['the smallest phone', { width: 568, height: 320, density: 2, safe: NONE }]
+/** The top half of an Android phone, where both sets of buttons nearly touch. */
+export const half: [string, Screen] = ['half of a split screen', { width: 360, height: 386, density: 3, safe: { ...NONE, top: 28 } }]
 
 /** Every size, with A and B on either side. */
 export const choices = SIZES.flatMap(size => [false, true].map(isSwapped => ({ size, isSwapped })))

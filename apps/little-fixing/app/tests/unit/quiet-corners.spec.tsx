@@ -1,4 +1,4 @@
-import type { Direction, Screen } from '@ld/little-fixing-core'
+import type { Direction } from '@ld/little-fixing-core'
 import type { Box } from '@/lib/layout'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -7,7 +7,7 @@ import { WalkPad } from '@/features/buttons/WalkPad'
 import { haptics } from '@/lib/feedback'
 import { PAD } from '@/lib/layout'
 import { FingerEvent } from './finger-event'
-import { choices, isIn, NONE, placedOn, rightOf, screens } from './sideways'
+import { choices, half, isIn, NONE, placedOn, rightOf, screens } from './sideways'
 
 describe('the quiet corners', () => {
   it.each(screens)('go from 32 points inside each set of buttons out to the edges of %s', (_, phone) => {
@@ -61,10 +61,10 @@ describe('the quiet corners', () => {
 
   it('meet half way when the two sets nearly touch, in half of a split screen', () => {
     // 1. Set up: the top half of an Android phone
-    const half: Screen = { width: 360, height: 386, density: 3, safe: { ...NONE, top: 28 } }
+    const [, screen] = half
 
     // 2. Do one thing: place them
-    const { walk, press } = placedOn(half, 'medium', false)
+    const { walk, press } = placedOn(screen, 'medium', false)
 
     // 3. Check: one ends where the other starts, so neither lies over the other's buttons
     expect(rightOf(walk.corner)).toBeCloseTo(press.corner.left, 6)
@@ -232,5 +232,19 @@ describe('a thumb that just misses', () => {
 
     // 3. Check: up, then down and up, twice
     expect(seen).toEqual([false, true, false, true, false])
+  })
+
+  it('a leaves nothing held down when the phone takes the thumb away, for a call or a swipe from the edge', () => {
+    // 1. Set up: a thumb just beside A, and A down
+    pair()
+    const button = screen.getByRole('button', { name: 'A' })
+    land(725, 372)
+    const before = button.dataset.held
+
+    // 2. Do one thing: the phone says the thumb has gone, with no lift
+    fireEvent.pointerCancel(screen.getByTestId('quiet'), { pointerId: 1 })
+
+    // 3. Check: it was down, and is up again
+    expect([before, button.dataset.held]).toEqual(['true', undefined])
   })
 })

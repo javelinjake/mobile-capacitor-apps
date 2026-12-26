@@ -8,7 +8,7 @@ import { layoutFor } from '@/lib/layout'
 import { cameraAt } from '@/world/camera'
 import { places } from '@/world/places'
 import { gameFrom, mendedBut } from './play'
-import { choices, isIn, placedOn, screens, smallest } from './sideways'
+import { choices, half, isIn, placedOn, screens, smallest } from './sideways'
 
 /** Everything mended and every way open, so there is as much to get to as there ever is. */
 const { save } = gameFrom({ day: 60, fitted: mendedBut() }, { room: 'bedroom', at: { x: 5, y: 5 }, facing: 'down' }).shown()
@@ -18,8 +18,13 @@ const ART = 16
 const ACTION_BAR = 68
 /** Tiles away. From further off you walk nearer before you tap something. */
 const CLOSE = 6
-const nameOf = ({ x, y }: Tile) => `${x},${y}`
 const isClose = (one: Tile, other: Tile) => Math.abs(one.x - other.x) + Math.abs(one.y - other.y) <= CLOSE
+
+/** For each way in, everywhere you can walk to from it, where you come in first. The same on every phone, so it is worked out once. */
+const floorsOf = Object.fromEntries(Object.values(rooms).map(room => [
+  room.id,
+  Object.values(room.entrances).map(({ at }) => waysFrom(room, tile => isFree(room, save, tile, []), at).tiles),
+])) as Record<RoomId, (readonly Tile[])[]>
 
 type IsTaken = (x: number, y: number) => boolean
 
@@ -36,7 +41,10 @@ function takenBy(screen: Screen, size: Size, isSwapped: boolean): { things: IsTa
   return { things: within(0), ground: within(NEAR_BUTTON) }
 }
 
-/** The doors and things in a room that you can never tap from close by, wherever tapping the ground gets you to stand. */
+/**
+ * The doors and things in a room that you can never tap from close by, wherever tapping the ground gets you to stand. Each
+ * way in is tried by itself: a room you can get out of from one door is no help to somebody who came in by another.
+ */
 function outOfReach(id: RoomId, screen: Screen, isTaken: { things: IsTaken, ground: IsTaken }): string[] {
   const { edge, view } = layoutFor(screen)
   const room = rooms[id]
@@ -58,21 +66,22 @@ function outOfReach(id: RoomId, screen: Screen, isTaken: { things: IsTaken, grou
     ...room.doors.map(({ name, at, tap = [] }) => ({ name, tiles: [...at, ...tap] })),
     ...room.things.filter(thing => isThere(save, thing)).map(({ id: name, at, tap = [] }) => ({ name, tiles: [...at, ...tap] })),
   ]
-  const starts = Object.values(room.entrances).map(({ at }) => at)
-  const been = [...starts]
-  const known = new Set(starts.map(nameOf))
-  const floor = waysFrom(room, tile => isFree(room, save, tile, []), starts[0]!).tiles
-  let left = goals
-  for (let next = 0; next < been.length && left.length > 0; next++) {
-    const at = been[next]!
-    const look = cameraAt(map, view, { x: at.x * ART + ART / 2, y: at.y * ART + ART - 12 })
-    left = left.filter(({ tiles }) => !tiles.some(tile => isClose(at, tile) && canTap(look, tile, isTaken.things)))
-    for (const tile of floor.filter(candidate => !known.has(nameOf(candidate)) && canTap(look, candidate, isTaken.ground))) {
-      known.add(nameOf(tile))
-      been.push(tile)
+  const lostFrom = (floor: readonly Tile[]) => {
+    const been = floor.slice(0, 1)
+    const known = new Set(been)
+    let left = goals
+    for (let next = 0; next < been.length && left.length > 0; next++) {
+      const at = been[next]!
+      const look = cameraAt(map, view, { x: at.x * ART + ART / 2, y: at.y * ART + ART - 12 })
+      left = left.filter(({ tiles }) => !tiles.some(tile => isClose(at, tile) && canTap(look, tile, isTaken.things)))
+      for (const tile of floor.filter(candidate => !known.has(candidate) && canTap(look, candidate, isTaken.ground))) {
+        known.add(tile)
+        been.push(tile)
+      }
     }
+    return left.map(({ name }) => `${id}: ${name}`)
   }
-  return left.map(({ name }) => `${id}: ${name}`)
+  return [...new Set(floorsOf[id].flatMap(lostFrom))]
 }
 
 const everywhere = Object.keys(rooms) as RoomId[]
@@ -91,16 +100,15 @@ describe('somebody who walks only by tapping', () => {
     expect(lost).toEqual([])
   })
 
-  it(`can get through every door on ${smallest[0]}`, () => {
-    // 1. Set up: a phone so small that large buttons are over a quarter of it
-    const [, screen] = smallest
-    const doors = everywhere.flatMap(id => rooms[id].doors.map(({ name }) => `${id}: ${name}`))
+  it.each([smallest, half])('can get through every door, and to every job, on %s', (_, screen) => {
+    // 1. Set up: a screen so small that large buttons are over a quarter of it, and what there is in a room only to look at
+    const scenery = everywhere.flatMap(id => rooms[id].things.filter(({ use }) => use.kind === 'look').map(({ id: name }) => `${id}: ${name}`))
 
     // 2. Do one thing: the same
     const lost = lostOn(screen)
 
-    // 3. Check: no door
-    expect(lost.filter(name => doors.includes(name))).toEqual([])
+    // 3. Check: nothing but a lamp or two
+    expect(lost.filter(name => !scenery.includes(name))).toEqual([])
   })
 
   it('would be stuck if the whole corner round A and B were quiet, which is why it is not', () => {
