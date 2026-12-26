@@ -55,6 +55,8 @@ The check only proves that everything is there. The tests at the end prove that 
 | 18 | `features/board/villages/<id>.ts`, a line in its `index.ts`, and a line in `stall-words.ts` | Only if it gives you a stall: the picture of it, and what is in the picture. |
 | 19 | `game/villages/<id>.ts`, and a line in its `index.ts` | Only if the place makes a noise by itself, as the trains do. |
 
+A sprite that `isLit` is drawn over everything, whatever stands in front of it. Light that lies on the ground is an ordinary `floor` sprite with `alpha: ({ lamps }) => lamps`, and light that goes behind something has to leave that part out. `trainLight` in Much Rattling's `trains.ts` does both.
+
 ## What a village gives you
 
 `gives.reward` goes into `save.rewards` and `gives.design` into `save.designs`, once, with the eleventh job (`thanks` in `rules/villages.ts`). A stall works from `villages.json` alone. Anything else is one function in the rules that asks `save.rewards.includes('<reward>')`, in the one place that number is worked out. How long the railcar takes is `rideTakes(save)`, and nobody else may read the number.
@@ -67,6 +69,7 @@ The check only proves that everything is there. The tests at the end prove that 
 - `village.parts` is the sixty at home and never grows. `everyPart(village)` is those and all the extras. The ending, the pegboard's sixty and the count at home use the first. Anything about one part uses the second.
 - The parts from a village cannot be printed again to sell.
 - The line at the bottom sees to this side of the line first, and never sends you to the other when nothing goes there (`play/down-the-line.ts`).
+- A print can be left on the village's workbench and is there next time. `BENCHES` in `rules/printing.ts` has a bench for every row in `villages.json`, and a save that names any other will not open.
 - The last scene counts as seen only when its page is closed, so an app that closes in the middle plays it again.
 
 ## Then
