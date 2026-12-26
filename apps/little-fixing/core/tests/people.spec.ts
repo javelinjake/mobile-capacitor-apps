@@ -136,8 +136,9 @@ describe('somebody who goes where their words are', () => {
   })
 
   it('is Bex, behind the stall on a Saturday from when it opens until it shuts', () => {
-    // 1. Set up: a Saturday and a Sunday with everything mended, before five, at five, just before ten and at ten
-    const saves = [62, 63].flatMap(day => [16.9, 17, 21.9, 22].map(hour => nearlyDone([], [], { day, minute: hour * 60 })))
+    // 1. Set up: a Saturday and a Sunday with everything mended, before five, at five, just before ten and at ten. February's,
+    // because on January's she is up at the allotments with a saucepan
+    const saves = [69, 70].flatMap(day => [16.9, 17, 21.9, 22].map(hour => nearlyDone([], [], { day, minute: hour * 60 })))
 
     // 2. Do one thing: look for her each time
     const found = saves.map(save => roomOf(save, 'Bex'))

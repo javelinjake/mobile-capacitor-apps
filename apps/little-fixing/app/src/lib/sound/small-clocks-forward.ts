@@ -6,7 +6,7 @@ import { addHush, away, swell } from './draw'
 
 /** A tooth going past a tooth: a hand being turned, a handle, an alarm clock changing its mind. */
 function drawTick(samples: Float32Array) {
-  addHush(samples, { at: 0, seconds: 0.02, gain: 0.3, seed: 501, middle: () => 2400, narrow: 0.5, level: away })
+  addHush(samples, { at: 0, seconds: 0.02, gain: 0.15, seed: 501, middle: () => 2400, narrow: 0.5, level: away })
   addTone(samples, { at: 0, seconds: 0.05, frequency: 880, gain: 0.1, decay: 80 })
   addTone(samples, { at: 0.05, seconds: 0.05, frequency: 660, gain: 0.08, decay: 80 })
 }

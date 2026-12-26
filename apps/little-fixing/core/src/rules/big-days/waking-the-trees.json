@@ -3,7 +3,7 @@
   "comes": [
     { "who": "Joyce", "room": "allotments", "at": [33, 11], "facing": "left" },
     { "who": "Fitz", "room": "allotments", "at": [29, 11], "facing": "right" },
-    { "who": "Len", "room": "allotments", "at": [27, 9], "facing": "down" },
+    { "who": "Len", "room": "allotments", "at": [28, 9], "facing": "down" },
     { "who": "Pat", "room": "allotments", "at": [25, 9], "facing": "down" },
     { "who": "Wren", "room": "allotments", "at": [33, 9], "facing": "left" },
     { "who": "Marta", "room": "allotments", "at": [23, 11], "facing": "right" },

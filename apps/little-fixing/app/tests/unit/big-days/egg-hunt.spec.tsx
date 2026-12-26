@@ -1,4 +1,4 @@
-import type { eggGame } from '@ld/little-fixing-core'
+import type { eggGame, Save } from '@ld/little-fixing-core'
 import { eggGame as game, hidingWords, seekerWords, village, whoIsIn } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -12,7 +12,7 @@ import { openPage } from '../page'
 
 /** The Saturday, at five past ten. */
 const ID = 'egg-hunt'
-const onTheSaturday = (more: object = {}) => ({ day: 83, minute: 605, open: ['home', 'street'], ...more })
+const onTheSaturday = (more: Partial<Save> = {}): Partial<Save> => ({ day: 83, minute: 605, open: ['home', 'street'], ...more })
 
 beforeEach(standInCanvas)
 afterEach(() => {
@@ -20,7 +20,7 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const opened = (more: object = {}) => openPage({ kind: 'big-day', day: ID }, { save: onTheSaturday(more) })
+const opened = (more: Partial<Save> = {}) => openPage({ kind: 'big-day', day: ID }, { save: onTheSaturday(more) })
 type Page = ReturnType<typeof opened>
 
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
@@ -161,14 +161,9 @@ describe('the Egg Hunt', () => {
   })
 
   it('can be played with the arrows and A, and nothing else', () => {
-    // 1. Set up: the page, and the clock that says when somebody has had time to look at it
+    // 1. Set up: the page, and a press of A for somebody who has had time to look at it
     const page = opened()
-    let now = 0
-    vi.spyOn(performance, 'now').mockImplementation(() => now)
-    const pressA = () => {
-      now += LOOK_FIRST + 1
-      fireEvent.click(mainButton(screen.getByRole('dialog'))!)
-    }
+    const pressA = () => fireEvent.click(mainButton(screen.getByRole('dialog'), LOOK_FIRST)!)
     // The handheld's own arrows, which know nothing about eggs and look for whatever says that it wants them.
     const arrow = (key: string) => fireEvent.keyDown(page.container.querySelector('[data-arrows]')!, { key })
     for (let word = 0; word < 4; word++)

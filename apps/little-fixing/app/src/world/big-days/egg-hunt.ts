@@ -32,7 +32,10 @@ function stillThere(room: eggGame.HidingPlace['room']): Sprite {
       return egg && game.placeOf(egg.place).room === room && !GOES_HOME.includes(egg.place) ? `${egg.place} ${egg.kind}` : null
     },
     at: ({ save }) => {
-      const spot = SPOTS[game.stillOut(save)!.place]!
+      const egg = game.stillOut(save)
+      if (!egg)
+        return { x: 0, y: 0 }
+      const spot = SPOTS[egg.place]!
       return { x: cornerOf(spot).x, y: spot.feet }
     },
   }

@@ -27,7 +27,7 @@ function drawRattle(samples: Float32Array) {
 
 /** Bea’s. It is bigger than she is, if she crouches. */
 function drawDrum(samples: Float32Array) {
-  addTone(samples, { at: 0, seconds: 0.45, frequency: 112, slideTo: 68, gain: 0.5, decay: 9 })
+  addTone(samples, { at: 0, seconds: 0.45, frequency: 112, slideTo: 68, gain: 0.42, decay: 9 })
   addHush(samples, { at: 0, seconds: 0.05, gain: 0.12, seed: 331, middle: () => 420, narrow: 1, level: away })
 }
 
@@ -50,10 +50,10 @@ function drawLieIn(samples: Float32Array) {
 
 /** Pans, lids, a bell, a whistle and a drum, none of them quite together. */
 function drawEverybody(samples: Float32Array) {
-  for (const [at, hertz, gain] of [[0, 620, 0.12], [0.03, 392, 0.13], [0.07, 508, 0.1], [0.16, 620, 0.1], [0.19, 430, 0.1], [0.3, 392, 0.09], [0.33, 560, 0.08], [0.44, 620, 0.06]] as const)
+  for (const [at, hertz, gain] of [[0, 620, 0.1], [0.03, 392, 0.1], [0.07, 508, 0.08], [0.16, 620, 0.08], [0.19, 430, 0.08], [0.3, 392, 0.07], [0.33, 560, 0.06], [0.44, 620, 0.05]] as const)
     addTone(samples, { at, seconds: 0.24, frequency: hertz, gain, decay: 17 })
-  addTone(samples, { at: 0.02, seconds: 0.5, frequency: 108, slideTo: 66, gain: 0.34, decay: 8 })
-  addTone(samples, { at: 0.1, seconds: 0.8, frequency: 1318, gain: 0.05, decay: 5 })
+  addTone(samples, { at: 0.02, seconds: 0.5, frequency: 108, slideTo: 66, gain: 0.26, decay: 8 })
+  addTone(samples, { at: 0.1, seconds: 0.8, frequency: 1318, gain: 0.04, decay: 5 })
   addCall(samples, { at: 0.12, seconds: 0.4, gain: 0.04, hertz: through => 1150 + 60 * Math.sin(through * 50), overtones: [1, 0.2] })
   addHush(samples, { at: 0, seconds: 0.55, gain: 0.09, seed: 361, middle: () => 1900, narrow: 0.7, level: away })
 }
