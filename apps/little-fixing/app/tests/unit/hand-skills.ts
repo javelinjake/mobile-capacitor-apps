@@ -1,6 +1,6 @@
 import type { BenchResult, BenchStart } from '@ld/little-fixing-core'
 import type { Hand } from './hand'
-import { isYours, LAYS, litSquares, NOT_THERE, rightLay, shapeSkill, waySkill } from '@ld/little-fixing-core'
+import { gearsSkill, isYours, LAYS, litSquares, NOT_THERE, rightLay, shapeSkill, solve, waySkill } from '@ld/little-fixing-core'
 
 /**
  * The three skills past the harbour, played with their own moves and handed in as their pages do. `turns` is how many
@@ -29,4 +29,19 @@ const drawIt: Play = (start, hand, turns) => {
   return shapeSkill.result(shapeSkill.move(drawn, { do: 'settle' })) as BenchResult
 }
 
-export const PLAYS = { way: layIt, shape: drawIt } satisfies Record<string, Play>
+/**
+ * Neat puts on the right ones. Careless is happy whichever way it goes round, and now and then has to be shown. Lazy turns it
+ * with nothing on, and then asks to be shown one until it goes.
+ */
+const joinThem: Play = (start, hand, turns) => {
+  const bare = gearsSkill.begin(start)
+  const { board } = bare
+  const isShown = hand === 'lazy' || (hand === 'careless' && turns % 3 === 2)
+  const gears = hand === 'careless' && turns % 3 === 0 ? solve(board).backwards[0] ?? board.answer : board.answer
+  const on = isShown
+    ? board.answer.reduce(state => gearsSkill.move(state, { do: 'show' }), gearsSkill.move(bare, { do: 'turn' }))
+    : gears.reduce((state, { size, ...peg }) => gearsSkill.move(state, { do: 'put', peg, size }), bare)
+  return gearsSkill.result(gearsSkill.move(gearsSkill.move(on, { do: 'turn' }), { do: 'settle' })) as BenchResult
+}
+
+export const PLAYS = { way: layIt, shape: drawIt, gears: joinThem } satisfies Record<string, Play>

@@ -59,7 +59,7 @@ export function printAgain(village: Village, save: Save, part: string): Outcome 
 /** What there is to see on something you mended, or null when it came out as it should. */
 export function lookOf(village: Village, save: Save, part: string): string | null {
   const showing = whatShows(village, save, part)
-  return showing && mistakeLook(part, showing)
+  return showing && mistakeLook(part, showing, find(village, part).gears)
 }
 
 /** From whoever it was for, when it could not have come out better. `after` has it in. They have a few ways to say it. */

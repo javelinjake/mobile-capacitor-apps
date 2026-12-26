@@ -11,7 +11,7 @@ import { countFitted, find, isDone } from '../rules/items'
 import { fit, isForJob, measure, pickUp, wantsAnother } from '../rules/jobs'
 import { boxUp, postParcels } from '../rules/orders'
 import { stallIsOn } from '../rules/stall'
-import { propsOff, wentWrong } from '../story/bench-more'
+import { goesBackwards, propsOff, wentWrong } from '../story/bench-more'
 import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
 import { lookOf, neatly } from './bench'
@@ -170,12 +170,12 @@ function atThePart(village: Village, save: Save, thing: Thing, part: Part, roll:
   return { save, says: tell(words.measured) }
 }
 
-function fitIt(village: Village, save: Save, { id, who, pieces = 1 }: Part, roll: number, people: readonly Neighbour[]): Outcome {
+function fitIt(village: Village, save: Save, { id, who, gears, pieces = 1 }: Part, roll: number, people: readonly Neighbour[]): Outcome {
   const { carry, fitted } = partWords[id]!
   const after = fit(village, save, id, roll)
   const print = save.carrying.find(isForJob(id))!
   const praise = heard(neatly(village, after, id, print), people)
-  const theirs = heard(whatTheySay(id, print), people)
+  const theirs = heard(whatTheySay(id, print, gears), people)
   const look = lookOf(village, after, id)
   // Whoever asked says what came of it when you can hear them. What there is to see is for when you look, and for an empty room.
   const wrong = theirs.length > 0 || !look ? theirs : tell(look)
@@ -195,9 +195,9 @@ function fitIt(village: Village, save: Save, { id, who, pieces = 1 }: Part, roll
   return { save: hint.save, says: [...heard(fitted, people), ...howItCameOut, ...board, ...hint.says], fitted: id }
 }
 
-/** For the ones that snap or have a bit sticking out, which happens while whoever asked is looking at it. */
-function whatTheySay(id: string, { mistake }: Print): Outcome['says'] {
-  const line = mistake && wentWrong[id]?.[mistake]
+/** For the ones that snap, have a bit sticking out or go backwards, which happens while whoever asked is looking at it. */
+function whatTheySay(id: string, { mistake }: Print, board?: string): Outcome['says'] {
+  const line = mistake === 'backwards' && board !== undefined ? goesBackwards[board] : mistake && wentWrong[id]?.[mistake]
   return line ? [line] : []
 }
 

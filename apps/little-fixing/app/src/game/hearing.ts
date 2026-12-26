@@ -28,7 +28,7 @@ export function humAt(room: Room, save: Save, you: Tile): { level: number, isNea
 }
 
 /** What each thing that can be wrong with a mended part sounds like. */
-const SHOWS: Record<Showing, SoundName> = { 'droops': 'droop', 'too-tight': 'squeak', 'too-loose': 'rattle', 'snapped': 'twang', 'sticks-out': 'catch' }
+const SHOWS: Record<Showing, SoundName> = { 'droops': 'droop', 'too-tight': 'squeak', 'too-loose': 'rattle', 'snapped': 'twang', 'sticks-out': 'catch', 'backwards': 'wrong-way' }
 
 /** What is wrong with the thing these words are about, which are said as it goes in and whenever you look at it. */
 function wrongWith(save: Save, words: string): Showing | null {

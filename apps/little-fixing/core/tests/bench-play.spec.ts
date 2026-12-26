@@ -1,6 +1,6 @@
 import type { PlasticId, Print, Save, Showing, SkillId, Target, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { find, fit, guide, kindWords, layerDown, lookOf, measured, neatWords, partWords, press, printAgain, propsOff, ringMade, ROOM_OF, rooms, settled, talkTo, taught, teaches, thingOf, told, usualWay, village, wentWrong } from '../src'
+import { find, fit, goesBackwards, guide, kindWords, layerDown, lookOf, measured, neatWords, partWords, press, printAgain, propsOff, ringMade, ROOM_OF, rooms, settled, talkTo, taught, teaches, thingOf, told, usualWay, village, wentWrong } from '../src'
 import { everywhere, fitted, saveWith } from './save-with'
 
 /** At the works end of the day, with one job in the notebook, measured. */
@@ -166,6 +166,21 @@ describe('fitting it', () => {
     expect(held!.says).toEqual(told.pieceIn(3))
   })
 
+  it('tells you what goes the wrong way when it goes in, and has something else to say when you look at it', () => {
+    // 1. Set up: a wheel for the dome with gears that turn it backwards
+    const backwards: Partial<Print> = { skills: ['layer', 'gears'], mistake: 'backwards' }
+
+    // 2. Do one thing: fit it, and look at it afterwards
+    const { before, save, says } = goesIn('dome-wheel', backwards, 'Ida')
+    const look = press(village, save, thing('dome-wheel'), 0)
+
+    // 3. Check: it says so the once, she pays in full, and what there is to see is not the same words over again
+    expect(says.filter(line => line === goesBackwards['dome-wheel'])).toHaveLength(1)
+    expect(save.cash - before.cash).toBe(find(village, 'dome-wheel').pays)
+    expect(words(look.says)).toEqual([lookOf(village, save, 'dome-wheel')])
+    expect(words(says)).not.toContain(lookOf(village, save, 'dome-wheel'))
+  })
+
   it('says nothing about it when it was only fine', () => {
     // 1. Set up: one stop out
     // 2. Do one thing: fit it, and look at it
@@ -277,13 +292,13 @@ describe('every way it can go', () => {
   it('leaves a repair mended, whatever plastic and whatever mistake', () => {
     // 1. Set up: a big wheel gear in all five plastics, with each mistake there is and with none
     const plastics: PlasticId[] = ['PLA', 'PETG', 'TPU', 'ASA', 'Nylon']
-    const mistakes: (Exclude<Showing, 'droops'> | undefined)[] = [undefined, 'too-tight', 'too-loose', 'snapped', 'sticks-out']
+    const mistakes: (Exclude<Showing, 'droops'> | undefined)[] = [undefined, 'too-tight', 'too-loose', 'snapped', 'sticks-out', 'backwards']
     const prints = plastics.flatMap(plastic => mistakes.map((mistake): Print => ({ part: 'big-wheel-gear', plastic, skills: ['fit', 'layer'], ...(mistake ? { mistake } : {}) })))
 
     // 2. Do one thing: fit every one of them
     const after = prints.map(print => fit(village, job('big-wheel-gear', { open: ['home', 'street', 'harbour'], carrying: [print] }), 'big-wheel-gear', 0.5))
 
-    // 3. Check: twenty-five gears in, twenty-five piers open, and £90 each
-    expect(after.filter(save => save.open.includes('pier') && save.cash === 22 + 90 && save.asked.length === 0)).toHaveLength(25)
+    // 3. Check: thirty gears in, thirty piers open, and £90 each
+    expect(after.filter(save => save.open.includes('pier') && save.cash === 22 + 90 && save.asked.length === 0)).toHaveLength(30)
   })
 })

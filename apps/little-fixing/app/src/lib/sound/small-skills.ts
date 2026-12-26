@@ -60,7 +60,7 @@ function drawGearClash(samples: Float32Array) {
 
 /** Teeth going by, for as long as they do. It picks up, and runs down again at the end. */
 function drawGearsTurn(samples: Float32Array) {
-  const [picksUp, runsDown, ends] = [0.4, 4.4, 5.3]
+  const [picksUp, runsDown, ends] = [0.4, 3, 3.9]
   for (let at = 0.05, tooth = 0; at < ends; tooth++) {
     const speed = Math.min(1, 0.35 + at / picksUp * 0.65, 0.22 + 0.78 * (ends - at) / (ends - runsDown))
     addTone(samples, { at, seconds: 0.03, frequency: tooth % 4 ? 880 : 1040, slideTo: 640, gain: 0.05 * Math.min(1, speed + 0.2), decay: 120 })
@@ -77,7 +77,13 @@ function drawGearsStick(samples: Float32Array) {
     addHush(samples, { at: 0.34 + knock * 0.09, seconds: 0.05, gain: 0.09, seed: 171 + knock, middle: () => 700, narrow: 1, level: swell })
 }
 
-export type SkillSound = 'lay-down' | 'springs-back' | 'ping' | 'pencil' | 'rubber' | 'gear-up' | 'gear-down' | 'gear-on' | 'gear-clash' | 'gears-turn' | 'gears-stick'
+/** A ratchet let go: four clicks, each lower and later than the last. */
+function drawWrongWay(samples: Float32Array) {
+  for (const [index, at] of [0, 0.09, 0.2, 0.34].entries())
+    addTone(samples, { at, seconds: 0.05, frequency: 1180 * 0.8 ** index, slideTo: 700 * 0.8 ** index, gain: 0.12, decay: 80 })
+}
+
+export type SkillSound = 'lay-down' | 'springs-back' | 'ping' | 'pencil' | 'rubber' | 'gear-up' | 'gear-down' | 'gear-on' | 'gear-clash' | 'gears-turn' | 'gears-stick' | 'wrong-way'
 
 export const SKILL_DRAWINGS: Readonly<Record<SkillSound, Drawing>> = {
   'lay-down': { seconds: 0.08, draw: drawLayDown },
@@ -89,6 +95,7 @@ export const SKILL_DRAWINGS: Readonly<Record<SkillSound, Drawing>> = {
   'gear-down': clack([640, 430], 0.1),
   'gear-on': clack([980, 1320], 0.14),
   'gear-clash': { seconds: 0.16, draw: drawGearClash },
-  'gears-turn': { seconds: 5.4, draw: drawGearsTurn },
+  'gears-turn': { seconds: 4, draw: drawGearsTurn },
   'gears-stick': { seconds: 1.1, draw: drawGearsStick },
+  'wrong-way': { seconds: 0.42, draw: drawWrongWay },
 }

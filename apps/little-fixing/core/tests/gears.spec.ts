@@ -31,7 +31,7 @@ describe('things that move', () => {
     expect([stuck, goes, result]).toEqual([null, 'right', 'neat'])
   })
 
-  it('may go backwards, and that is fine', () => {
+  it('may go backwards, which works and can be seen to', () => {
     // 1. Set up: one gear between the two where there should be two
     const [backwards] = solve(roller).backwards
 
@@ -40,7 +40,7 @@ describe('things that move', () => {
 
     // 3. Check: it goes, the wrong way round, and it still counts
     expect(after.turned!.goes).toBe('backwards')
-    expect(result).toBe('fine')
+    expect(result).toBe('backwards')
   })
 
   it('will not go on when they are too close, and says which is in the way', () => {

@@ -1,12 +1,12 @@
 import type { Part, Showing } from '../src'
 import { describe, expect, it } from 'vitest'
-import { fitMistakes, kindWords, mistakeLook, mistakeWords, neatWords, village } from '../src'
+import { fitMistakes, goesBackwards, kindWords, mistakeLook, mistakeWords, neatWords, village } from '../src'
 import { suits, suitsFit } from '../src/check'
 
 /** Everything that can go wrong with a part, by what it asks of you. Any of them can be made of the wrong plastic. */
 function canGoWrong({ skills = [], eachPiece = [], fit }: Part): Showing[] {
   const asks = [...skills, ...eachPiece.flat()]
-  return ['droops', ...fit ? fitMistakes(fit) : [], ...asks.includes('way') ? ['snapped' as const] : [], ...asks.includes('shape') ? ['sticks-out' as const] : []]
+  return ['droops', ...fit ? fitMistakes(fit) : [], ...asks.includes('way') ? ['snapped' as const] : [], ...asks.includes('shape') ? ['sticks-out' as const] : [], ...asks.includes('gears') ? ['backwards' as const] : []]
 }
 
 describe('what you see when it goes wrong', () => {
@@ -58,10 +58,11 @@ describe('what you see when it goes wrong', () => {
   it('has something to say about a part that has no words yet', () => {
     // 1. Set up: something from a village nobody has written
     // 2. Do one thing: look at it, each way it could be wrong
-    const lines = (['droops', 'too-tight', 'too-loose', 'snapped', 'sticks-out'] as const).map(showing => mistakeLook('a-spoon', showing))
+    const lines = [...(['droops', 'too-tight', 'too-loose', 'snapped', 'sticks-out', 'backwards'] as const).map(showing => mistakeLook('a-spoon', showing)), mistakeLook('a-spoon', 'backwards', 'butter-churn')]
 
-    // 3. Check: five lines
-    expect(new Set(lines).size).toBe(5)
+    // 3. Check: seven lines, and the last is about what its gears are for
+    expect(new Set(lines).size).toBe(7)
+    expect(lines[6]).toBe(goesBackwards['butter-churn']!.words)
   })
 })
 

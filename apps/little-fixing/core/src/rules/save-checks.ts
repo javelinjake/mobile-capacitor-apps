@@ -23,7 +23,7 @@ const shapeOf = (checks: Record<string, Check>): Check => value => isObject(valu
 const BENCHES = ['harbour', 'allotments', 'station', 'observatory']
 const FINISHES = ['silk', 'wood', 'glow', 'beach']
 const SKILLS = ['layer', 'fit', 'plate', 'way', 'shape', 'gears']
-const MISTAKES = ['too-tight', 'too-loose', 'snapped', 'sticks-out']
+const MISTAKES = ['too-tight', 'too-loose', 'snapped', 'sticks-out', 'backwards']
 const NO_PLASTIC: Save['spools'] = { PLA: 0, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 }
 const NO_FINISH: Save['finishes'] = { silk: 0, wood: 0, glow: 0, beach: 0 }
 

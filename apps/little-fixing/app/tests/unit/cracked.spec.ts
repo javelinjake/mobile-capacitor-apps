@@ -176,7 +176,7 @@ describe('a part in the wrong plastic', () => {
 })
 
 describe('a job that did not come out right', () => {
-  const SHOWS = ['too-tight', 'too-loose', 'snapped', 'sticks-out'] as const
+  const SHOWS = ['too-tight', 'too-loose', 'snapped', 'sticks-out', 'backwards'] as const
   const CATCH = 'hatch-catch'
   const came = (part: string, mistake: typeof SHOWS[number]): Save => ({ ...mended, fitted: { ...mended.fitted, [part]: { ...mended.fitted[part]!, mistake } } })
   const drooping = (part: string, day: number): Save => ({ ...mended, day, cracks: [{ part, day: day + 9, since: 3 }] })
@@ -234,7 +234,7 @@ describe('a job that did not come out right', () => {
     const looks = SHOWS.map(mistake => new Set(wear(CATCH, came(CATCH, mistake), true).map(seen => JSON.stringify(seen))))
 
     // 3. Check: one picture each, with the mistake in it
-    expect(looks.map(({ size }) => size)).toEqual([1, 1, 1, 1])
+    expect(looks.map(({ size }) => size)).toEqual([1, 1, 1, 1, 1])
     expect(looks.map(([only]) => JSON.parse(only!).showing)).toEqual(SHOWS)
   })
 })
