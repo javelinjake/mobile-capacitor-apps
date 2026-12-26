@@ -111,7 +111,7 @@ describe('a village from before the months', () => {
       measured: [...mended.map(([id]) => id), 'tide-clock-hand', 'hive-roof-catch'],
       found: [],
       fitted: fittedThen,
-      lastFitted: { 'Bex': 7, 'Len': 4, 'Marta': 1, 'Sunita': 4, 'Pat': 8, 'Wren': 8, 'Mags': 4, 'Noor': 7, 'Dov': 5, 'Kit': 8, 'Joyce': 8 },
+      lastFitted: { Bex: 7, Len: 4, Marta: 1, Sunita: 4, Pat: 8, Wren: 8, Mags: 4, Noor: 7, Dov: 5, Kit: 8, Joyce: 8 },
       cracks: [{ part: 'fender-plugs', day: 11 }],
       printers: [{ id: 'printer-1', kind: 'small', job: { part: 'tide-clock-hand', plastic: 'ASA', left: 30, takes: 60 } }],
       spools: { PLA: 4, PETG: 3, TPU: 6, ASA: 1, Nylon: 9 },
