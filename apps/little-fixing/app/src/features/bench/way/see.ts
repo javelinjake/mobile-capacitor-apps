@@ -143,8 +143,9 @@ interface Looking {
 }
 
 /** The part’s own directions, one after another, from the world’s. */
-const inPart = (grid: Grid, x: number, y: number, z: number): [number, number, number] =>
-  [0, 1, 2].map(axis => x * grid[axis]! + y * grid[3 + axis]! + z * grid[6 + axis]!) as [number, number, number]
+function inPart(grid: Grid, x: number, y: number, z: number): [number, number, number] {
+  return [0, 1, 2].map(axis => x * grid[axis]! + y * grid[3 + axis]! + z * grid[6 + axis]!) as [number, number, number]
+}
 
 /**
  * A look through each pixel is a straight line, so it goes from one cube to the next, and whichever side it last went

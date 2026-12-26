@@ -26,6 +26,18 @@ const HELD = 2.4
 export const START: Motion = { turn: 0, lift: IN_HAND, bending: null }
 
 const THIRD = 120
+
+// Bending one. It goes over, and then either comes back with a wobble or comes apart.
+const GOES_OVER = 260
+const STAYS = 140
+const COMES_BACK = 520
+const FLIES = 480
+/** After this, whichever it was, nothing is moving. */
+export const LONGEST_BEND = GOES_OVER + STAYS + COMES_BACK
+/** Cubes that the far end goes, for each cube it is long. */
+const BENDS = 0.24
+const GIVES = 0.12
+
 /** Milliseconds for most of a turn, or of coming down. */
 const SETTLES = 75
 const NEARLY = 0.6
@@ -58,17 +70,6 @@ export function moved(motion: Motion, wants: Wants, ms: number): Motion {
   const bending = motion.bending === null ? null : Math.min(LONGEST_BEND, motion.bending + ms)
   return turn === motion.turn && lift === motion.lift && bending === motion.bending ? motion : { turn, lift, bending }
 }
-
-// Bending one. It goes over, and then either comes back with a wobble or comes apart.
-const GOES_OVER = 260
-const STAYS = 140
-const COMES_BACK = 520
-const FLIES = 480
-/** After this, whichever it was, nothing is moving. */
-export const LONGEST_BEND = GOES_OVER + STAYS + COMES_BACK
-/** Cubes that the far end goes, for each cube it is long. */
-const BENDS = 0.24
-const GIVES = 0.12
 
 const easeOut = (through: number) => 1 - (1 - through) ** 2
 

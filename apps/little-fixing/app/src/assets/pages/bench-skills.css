@@ -20,4 +20,31 @@
       font-size: var(--text-sm);
     }
   }
+
+  /* Ten squares by ten, laid over the picture of them. A finger goes from one corner to the other without scrolling the page. */
+  .lf-squares {
+    position: absolute;
+    display: grid;
+    grid-template: repeat(10, minmax(0, 1fr)) / repeat(10, minmax(0, 1fr));
+    touch-action: none;
+    user-select: none;
+  }
+  .lf-squares button:focus-visible {
+    z-index: 1;
+    outline-offset: 1px;
+  }
+
+  /* The board of pegs and the tray, with a button over each. A drag goes wherever it likes without scrolling the page. */
+  .lf-pegs {
+    position: absolute;
+    inset: 0;
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+  }
+  .lf-pegs button {
+    position: absolute;
+    border-radius: 0.5rem;
+    cursor: inherit;
+  }
 }
