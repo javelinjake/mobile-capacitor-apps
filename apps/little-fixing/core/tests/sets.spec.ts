@@ -1,8 +1,8 @@
 import type { SetName } from '../src/rules/sets'
-import type { Save } from '../src/rules/types'
+import type { PlasticId, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { sleep } from '../src/rules/day'
-import { everyPart } from '../src/rules/items'
+import { everyPart, find } from '../src/rules/items'
 import { fit } from '../src/rules/jobs'
 import { finishMaking } from '../src/rules/quests'
 import { houseSteps, isPutRight, placeSets, questsIn, repairsOf, rewarded, tallyOf } from '../src/rules/sets'
@@ -122,6 +122,28 @@ describe('what a place gives you', () => {
 
     // 3. Check: still only the one
     expect(after.rewards).toEqual(['big-plate'])
+  })
+
+  it('is given once in whatever order you do things, with half of it in the wrong plastic, and all of it a minute before midnight', () => {
+    // 1. Set up: your house and the works in four muddled orders, with every other thing made of the wrong plastic at first
+    const all = [...HOUSE, ...repairsOf(village, 'works').map(({ id }) => id)]
+    const orders = [3, 5, 7, 11].map(stride => all.map((_, index) => all[index * stride % all.length]!))
+    const put = (save: Save, part: string, plastic?: PlasticId) => {
+      const { pieces = 1 } = find(village, part)
+      const missing = Array.from({ length: Math.max(1, pieces - (save.fitted[part]?.pieces ?? 0)) })
+      const after = missing.reduce<Save>(now => fit(village, { ...now, ...holding(part, plastic) }, part, 0), { ...save, minute: 24 * 60 - 1 })
+      return sleep(village, after)
+    }
+
+    // 2. Do one thing: put them all in, a night after each, and then put right whatever was wrong
+    const years = orders.map((order) => {
+      const muddled = order.reduce((save, part, index) => put(save, part, index % 2 ? 'PLA' : undefined), saveWith({ open: everywhere, hasTicket: true }))
+      return [muddled, order.filter(part => !isPutRight(village, muddled, part)).reduce((save, part) => put(save, part), muddled)]
+    })
+
+    // 3. Check: not everything the first time through, and then each of the four, and never one of them twice
+    expect(years.filter(([muddled]) => muddled!.rewards.length === 4)).toEqual([])
+    expect(years.map(([, done]) => done!.rewards.toSorted())).toEqual(orders.map(() => ['airing-cupboard', 'big-plate', 'home-shelf', 'housewarming']))
   })
 
   it('comes the next morning to somebody who had finished before there was anything to be had for it', () => {
