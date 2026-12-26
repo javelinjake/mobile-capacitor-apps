@@ -253,6 +253,32 @@ describe('the Long Table', () => {
     expect(how(page)).toEqual({ year: 1, went: 'spilt', place: bet + 1, answer: 'kit' })
   })
 
+  it('sits everybody who came somewhere else each year, and nobody who did not', () => {
+    // 1. Set up: this year with everywhere open, this year with only the high street and the harbour, and next year
+    const everywhere = village.areas.map(({ id }) => id)
+    /** The gull gives them away: with every table level but one he is on the head of whoever sits there. */
+    const seatsIn = (patch: { day: number, open: AreaId[] }) => {
+      const { needs } = game.longTableFor({ ...openPage(PAGE, { save: patch, here: HERE }).shown().save })
+      cleanup()
+      return needs.flatMap((need, dip) => {
+        if (need === 0)
+          return []
+        levelIt(openPage(PAGE, { save: { ...save, hasTicket: true, ...patch }, here: HERE }), needs.map((rings, table) => table === dip ? 0 : rings))
+        const [, who] = /a gull on (.+) head/.exec(screen.getByTestId('big-day-picture').getAttribute('aria-label')!)!
+        cleanup()
+        return [`${dip + 1} ${who}`]
+      })
+    }
+
+    // 2. Do one thing: see who the gull finds in each
+    const [thisYear, halfShut, nextYear] = [{ day: save.day, open: everywhere }, { day: save.day, open: [...save.open] }, { day: save.day + 84, open: everywhere }].map(seatsIn)
+
+    // 3. Check: people, by name, and not in the same places. Fitz and Joyce have no way down from the gardens, and those chairs have somebody down for the day in them
+    expect(thisYear!.join()).toMatch(/Fitz’s|Joyce’s/)
+    expect(halfShut!.join()).not.toMatch(/Fitz|Joyce/)
+    expect(nextYear!.filter(seat => thisYear!.includes(seat)).length).toBeLessThan(nextYear!.length / 2)
+  })
+
   it('has other people at your elbow the next year, unless they could not come', () => {
     // 1. Set up: the second year, with the gardens open and with them shut, and one ring under a table that needs none
     const tooHigh = (open: AreaId[]) => {
