@@ -1,5 +1,5 @@
 import type { Sprite } from './types'
-import { ownPrinters, village } from '@ld/little-fixing-core'
+import { printerAt, village } from '@ld/little-fixing-core'
 import { paintDustSheet } from '../art/kit/machines'
 import { paintTableSheet } from '../art/works/belt'
 import { paintChain, paintColumn, paintColumnLit } from '../art/works/iron'
@@ -12,7 +12,7 @@ import { hasBay } from './works-light'
 
 const costOf = (id: string) => village.places.find(place => place.id === id)!.costs
 
-/** Where each printer stands, in the order you buy them. */
+/** Where the printers stand, table by table. Which of them is on which is up to the rules. */
 const stands = BAYS.flatMap(({ tables, across }, bay) =>
   tables.flatMap(({ x, y }) => Array.from({ length: across }, (_, place) => ({ bay, x: x + 1 + Math.round(place * pitchOf(across)), feet: y + FEET_ON_TABLE }))))
 
@@ -21,7 +21,7 @@ function fadesOverYou(slot: number, x: number, feet: number): NonNullable<Sprite
   return ({ save, you }) => {
     const isBeside = Math.abs(you.x * 16 + 8 - (x + 20)) < 28
     const back = feet - (you.y * 16 + 16)
-    return isBeside && back > 0 && back < 44 && ownPrinters(save)[slot]?.kind === 'large' ? 0.45 : 1
+    return isBeside && back > 0 && back < 44 && printerAt(save, slot)?.kind === 'large' ? 0.45 : 1
   }
 }
 
@@ -42,7 +42,7 @@ const hums = stands.map(({ bay, x, feet }, slot): Sprite => ({
   feet,
   looks: paintHum,
   now: ({ save }) => {
-    const printer = hasBay[bay]!(save) ? ownPrinters(save)[slot] : undefined
+    const printer = hasBay[bay]!(save) ? printerAt(save, slot) : undefined
     return printer?.job ? printer.kind : null
   },
   alpha: moment => fadesOverYou(slot, x, feet)(moment) * (moment.isCalm ? 1 : 0.86 + 0.14 * Math.sin(moment.now * 2.1 + slot * 1.7)),

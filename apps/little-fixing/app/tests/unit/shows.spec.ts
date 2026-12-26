@@ -50,7 +50,7 @@ describe('picking up a print', () => {
 
   it('is not for parcels, or for putting something down', () => {
     // 1. Set up: a parcel on the shelf, and a part in your hands
-    const parcel: Save = { ...start, shelf: [print('hatch-catch', { for: 'order-1' })] }
+    const parcel: Save = { ...start, shelf: [print('hatch-catch', { for: 'box-1' })] }
     const holding: Save = { ...start, carrying: [print('hatch-catch')] }
 
     // 2. Do one thing: pick up the parcel, and fit the part

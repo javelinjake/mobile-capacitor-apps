@@ -1,5 +1,5 @@
-import type { Entry, Print, Save } from '@ld/little-fixing-core'
-import { clockWords, DAY_STARTS, findItem, FULL_DAY, hasStall, isFriday, isMonday, isNightOfTheLight, isSaturday, onTheWay, partWords, pounds, spoolsOn, stallIsOn, village } from '@ld/little-fixing-core'
+import type { Entry, Job, Print, Save } from '@ld/little-fixing-core'
+import { clockWords, DAY_STARTS, findItem, FULL_DAY, hasStall, isFriday, isMonday, isNightOfTheLight, isSaturday, onTheWay, partWords, pounds, printsOn, spoolsOn, stallIsOn, village } from '@ld/little-fixing-core'
 
 /** The end of the day in words: what came in, what is still printing, and what tomorrow is. */
 
@@ -51,13 +51,14 @@ export function printingWords(save: Save): string {
 }
 
 /** The ones people are waiting for by name, as long as there are only a few. */
-function few(jobs: Print[]): string {
-  const named = jobs.filter(job => !job.for).map(called)
-  const others = jobs.length - named.length
-  if (jobs.length === 1)
-    return called(jobs[0]!)
+function few(jobs: Job[]): string {
+  const prints = jobs.flatMap(printsOn)
+  const named = prints.filter(print => !print.for).map(called)
+  const others = prints.length - named.length
+  if (prints.length === 1)
+    return called(prints[0]!)
   if (named.length === 0 || named.length > 2)
-    return number(jobs.length, 'print', 'prints')
+    return number(prints.length, 'print', 'prints')
   return list(others > 0 ? [...named, number(others, 'other', 'others')] : named)
 }
 

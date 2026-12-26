@@ -1,8 +1,9 @@
-import type { Printer, Save } from '@ld/little-fixing-core'
+import type { Box, OnPlate, Printer, Save } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
-import { PATS_VAN, village } from '@ld/little-fixing-core'
+import { boxPays, PATS_VAN, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { boxOf } from '../box'
 import { standInCanvas } from '../canvas'
 import { openPage } from '../page'
 
@@ -24,7 +25,7 @@ const ALL_MENDED_TODAY = Object.fromEntries(village.parts.map(({ who }) => [who,
 
 const rowOf = (title: string) => within(screen.getByRole('heading', { name: title }).closest('li')!)
 
-/** The Orders tab, with these orders in the box. */
+/** The Orders tab, with these boxes in the book. */
 function openOrders(save: Partial<Save>) {
   openPage(NOTEBOOK, { save })
   fireEvent.click(screen.getByRole('radio', { name: 'Orders' }))
@@ -241,61 +242,81 @@ describe('the notebook with no jobs in it', () => {
 })
 
 describe('the orders in the notebook', () => {
-  const ORDERS = [
-    { id: 'order-1', item: 'digger-wheel', price: 14, note: 0 },
-    { id: 'order-2', item: 'cable-clips', price: 9, note: 5 },
-    { id: 'order-3', item: 'radio-knob', price: 11, note: 3 },
+  /** One of box 3, lying on a plate. */
+  const on = (part: string, x: number) => ({ print: { part, plastic: 'ASA' as const, for: 'box-3' }, x, y: 0, block: [2, 2, 1] as [number, number, number] })
+  const ONE_OF_EACH = [
+    boxOf('box-1', ['dragon-eggs', 'phone-stands']),
+    boxOf('box-2', ['plant-labels', 'plant-labels', 'plant-pots'], { note: 5, pieces: ['plant-labels', 'plant-labels', 'plant-pots'].map(item => ({ item, price: 5, isDone: true })) }),
+    boxOf('box-3', ['radio-knob', 'hook-a-duck-rings'], { note: 3 }),
   ]
+  /** How much this box is written down for. */
+  const paying = (id: string, price: number) => boxOf(id, ['digger-wheel'], { pieces: [{ item: 'digger-wheel', price, isDone: false }] })
 
   it('say who from, how far each has got, and what they come to', () => {
     // 1. Set up: one packed, one printing until 10, and one not started
     openOrders({
       minute: 540,
-      orders: ORDERS,
-      nextOrder: 4,
-      carrying: [{ part: 'cable-clips', plastic: 'PLA', for: 'order-2' }],
-      printers: [{ id: 'printer-1', kind: 'small', job: { part: 'radio-knob', plastic: 'ASA', left: 60, takes: 60, for: 'order-3' } }],
+      boxes: ONE_OF_EACH,
+      nextBox: 4,
+      carrying: [{ part: 'plant-labels', plastic: 'PLA', for: 'box-2' }],
+      printers: [{ id: 'printer-1', kind: 'small', job: { ...on('radio-knob', 0).print, left: 60, takes: 180, plate: [on('radio-knob', 0), on('hook-a-duck-rings', 2)] } }],
     })
 
     // 2. Do one thing: read the names from top to bottom
     const names = within(screen.getByRole('list', { name: 'Orders' })).getAllByRole('heading').map(({ textContent }) => textContent)
 
-    // 3. Check: nearest to paid for is first, and £34 is 14, 9 and 11
-    expect(names).toEqual(['Cable clips', 'Radio knob', 'Digger wheel'])
-    rowOf('Cable clips').getByText('A school in Wigan: “Thirty children would like to know how you did it.”')
-    rowOf('Cable clips').getByText('Packed. Take it to Pat')
-    rowOf('Radio knob').getByText('On printer 1, ready at 10:00am')
-    rowOf('Digger wheel').getByText('Not started. Print it in your room')
-    screen.getByText('They wait as long as it takes. £34 if you post them all.')
+    // 3. Check: nearest to paid for is first, with what is in it, and the total is all three
+    expect(names).toEqual(['A box of 3, in PLA', 'A box of 2, in ASA', 'A box of 2, in PLA'])
+    rowOf('A box of 3, in PLA').getByText('Plant labels ×2, Plant pots.')
+    rowOf('A box of 3, in PLA').getByText('A school in Wigan: “Thirty children would like to know how you did it.”')
+    rowOf('A box of 3, in PLA').getByText('Packed. Take it to Pat')
+    rowOf('A box of 2, in ASA').getByText('Printing. Ready at 10:00am')
+    rowOf('A box of 2, in PLA').getByText('Not started. Print it in your room')
+    screen.getByText(`They wait as long as it takes. £${ONE_OF_EACH.reduce((sum, box) => sum + boxPays(box), 0)} if you post them all.`)
   })
 
   it('send you to wherever your printers are now', () => {
     // 1. Set up: you work in the garage
-    openOrders({ orders: ORDERS, nextOrder: 4, place: 'garage' })
+    openOrders({ boxes: ONE_OF_EACH.slice(0, 1), nextBox: 4, place: 'garage' })
 
     // 2. Do one thing: read a row that is not started
-    const digger = rowOf('Digger wheel')
+    const eggs = rowOf('A box of 2, in PLA')
 
     // 3. Check: the garage, not your room
-    digger.getByText('Not started. Print it in the garage')
+    eggs.getByText('Not started. Print it in the garage')
+  })
+
+  it('say what is left to do of one that is part done, or laid out and waiting', () => {
+    // 1. Set up: one with a piece finished and one to go, and one on a plate in the queue
+    const [eggs, , knobs] = ONE_OF_EACH as [Box, Box, Box]
+    const half = { ...eggs, pieces: eggs.pieces.map((piece, index) => ({ ...piece, isDone: index === 0 })) }
+    const things: OnPlate[] = [on('radio-knob', 0), on('hook-a-duck-rings', 2)].map(({ x, y, block, print }) => ({ item: print.part, for: 'box-3', x, y, block }))
+    openOrders({ boxes: [half, knobs], nextBox: 4, plates: [{ id: 'plate-1', kind: 'small', plastic: 'ASA', things }] })
+
+    // 2. Do one thing: read both
+    const words = ['A box of 2, in ASA', 'A box of 2, in PLA'].map(name => rowOf(name))
+
+    // 3. Check: how many are left of the first, and that the other only wants a printer
+    words[0]!.getByText('On a plate, waiting for a printer')
+    words[1]!.getByText('1 of 2 still to print in your room')
   })
 
   it('show the first dozen, and all of them when you ask', () => {
-    // 1. Set up: 30 orders
-    openOrders({ nextOrder: 31, orders: Array.from({ length: 30 }, (_, index) => ({ id: `order-${index + 1}`, item: 'digger-wheel', price: 10, note: index })) })
-    const before = screen.getAllByRole('heading', { name: 'Digger wheel' }).length
+    // 1. Set up: 30 boxes, which a book from an old game can hold
+    openOrders({ nextBox: 31, boxes: Array.from({ length: 30 }, (_, index) => paying(`box-${index + 1}`, 10)) })
+    const before = screen.getAllByRole('heading', { name: /^A box of 1/ }).length
 
     // 2. Do one thing: show the rest
     fireEvent.click(screen.getByRole('button', { name: 'Show all 30' }))
 
     // 3. Check: 12, then 30, and the money was for all 30 either way
-    expect([before, screen.getAllByRole('heading', { name: 'Digger wheel' }).length]).toEqual([12, 30])
+    expect([before, screen.getAllByRole('heading', { name: /^A box of 1/ }).length]).toEqual([12, 30])
     screen.getByText('They wait as long as it takes. £300 if you post them all.')
   })
 
   it('put you on the first new one when you ask for the rest, because the button has gone', () => {
-    // 1. Set up: 14 orders, each for a different price so they can be told apart, and the button in use
-    openOrders({ nextOrder: 15, orders: Array.from({ length: 14 }, (_, index) => ({ id: `order-${index + 1}`, item: 'digger-wheel', price: 101 + index, note: index })) })
+    // 1. Set up: 14 boxes, each for a different price so they can be told apart, and the button in use
+    openOrders({ nextBox: 15, boxes: Array.from({ length: 14 }, (_, index) => paying(`box-${index + 1}`, 101 + index)) })
     const more = screen.getByRole('button', { name: 'Show all 14' })
     more.focus()
 
@@ -307,14 +328,14 @@ describe('the orders in the notebook', () => {
     expect(rows.indexOf(document.activeElement as HTMLElement)).toBe(12)
   })
 
-  it('know an empty box that has never had one from a box that is empty now', () => {
+  it('know an empty book that has never had one from a book that is empty now', () => {
     // 1. Set up: a new game
     openOrders({})
     screen.getByText(/^No orders yet\./)
     cleanup()
 
     // 2. Do one thing: the same once you have posted some
-    openOrders({ nextOrder: 9 })
+    openOrders({ nextBox: 9 })
 
     // 3. Check: none waiting
     screen.getByText(/^No orders waiting\./)

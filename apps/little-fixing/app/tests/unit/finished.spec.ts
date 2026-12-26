@@ -1,8 +1,9 @@
 import type { Save } from '@ld/little-fixing-core'
-import { passTime, pickUp, startPrint, startSale, village } from '@ld/little-fixing-core'
+import { fillForMe, passTime, pickUp, platesLaid, startPrint, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
 import { places } from '@/world/places'
+import { boxOf } from './box'
 import { standInCanvas } from './canvas'
 
 const PEGS = 'shelf-pegs'
@@ -54,15 +55,16 @@ describe('a finished print', () => {
     expect(after).toEqual(['printing', RINGS, PEGS])
   })
 
-  it('is drawn on the shelf as soon as it is done when somebody has bought it, because that is where you box it up', () => {
-    // 1. Set up: a gate handle on the first printer for an order
-    const order = { id: 'order-1', item: 'gate-handle', price: 9, note: 0 }
-    const save = startSale(village, { ...start, orders: [order] }, 'one', 'gate-handle', 'order-1')
+  it('is drawn on the shelf as soon as it is done when somebody has bought it, because that is where you tape up its box', () => {
+    // 1. Set up: a box with a gate handle and a digger wheel in it, on the first printer
+    const box = boxOf('box-1', ['gate-handle', 'digger-wheel'])
+    const ordered = { ...start, boxes: [box] }
+    const { save } = platesLaid(village, ordered, fillForMe(village, ordered, box, 'small'), 'one')
 
     // 2. Do one thing: wait for it
     const after = seen(passTime(village, save, 300))
 
-    // 3. Check: nothing on the printer
+    // 3. Check: nothing on the printer, and the whole box is one thing on the shelf
     expect(after).toEqual(['idle', 'idle', 'gate-handle'])
   })
 })

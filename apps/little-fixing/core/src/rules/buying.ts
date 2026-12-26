@@ -93,8 +93,8 @@ export function hasOneSpare(village: Village, save: Save): boolean {
 
 /**
  * Which one it is: the plastic for the first plate you have waiting, or else the oldest box you have not seen to, because
- * everybody knows what those are made in. PLA when there is neither. Never picked by the job in hand, which would give away what suits it, and any
- * plastic at all will do to get a job paid.
+ * everybody knows what those are made in. PLA when there is neither. Never picked by the job in hand, which would give
+ * away what suits it, and any plastic at all will do to get a job paid.
  */
 export function spareSpool(save: Save): PlasticId {
   return (save.plates[0] ?? boxesToLay(save)[0])?.plastic ?? 'PLA'

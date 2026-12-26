@@ -1,10 +1,11 @@
-import type { Order, Printer, Save } from '@ld/little-fixing-core'
+import type { OnPlate, Plate, Printer, Save } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
-import { clockWords, find, village } from '@ld/little-fixing-core'
+import { boxPays, clockWords, find, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
 import { rowsMade } from '@/world/art/printer'
+import { boxOf } from '../box'
 import { openPage } from '../page'
 
 afterEach(() => {
@@ -20,7 +21,6 @@ const FULL = { PLA: 4, PETG: 4, TPU: 4, ASA: 4, Nylon: 4 }
 
 const wants = (...parts: string[]): Partial<Save> => ({ asked: parts, measured: parts, spools: FULL })
 const done = (...parts: string[]): Save['fitted'] => Object.fromEntries(parts.map(part => [part, { day: 1, plastic: 'ASA', pieces: 1 }]))
-const order = (id: string, item: string, price: number): Order => ({ id, item, price, note: 0 })
 
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
 const pick = (name: RegExp) => fireEvent.click(screen.getByRole('radio', { name }))
@@ -203,11 +203,11 @@ describe('the five plastics', () => {
 })
 
 describe('choosing what to print', () => {
-  const orders = [order('order-1', 'gate-handle', 9), order('order-2', 'gate-handle', 9)]
+  const boxes = [boxOf('box-1', ['gate-handle', 'digger-wheel', 'digger-wheel']), boxOf('box-2', ['cable-clips', 'dragon-eggs'], { note: 5 })]
 
   it('starts on a job this printer can do, before anything ordered', () => {
-    // 1. Set up: a big gear asked for first, then a knob, and two people have ordered handles
-    openPage(PRINTER, { save: { ...wants('big-wheel-gear', 'radio-knob'), fitted: done('gate-handle'), orders } })
+    // 1. Set up: a big gear asked for first, then a knob, and two people have ordered boxes
+    openPage(PRINTER, { save: { ...wants('big-wheel-gear', 'radio-knob'), fitted: done('gate-handle'), boxes } })
 
     // 2. Do one thing: see what the page opened on
     const page = screen.getByRole('dialog')
@@ -217,16 +217,17 @@ describe('choosing what to print', () => {
   })
 
   it('lists everything by who it is for, with what is in the way', () => {
-    // 1. Set up: a job that is too big, one that is fine, and two orders for the same thing
-    openPage(PRINTER, { save: { ...wants('big-wheel-gear', 'radio-knob'), fitted: done('gate-handle'), orders } })
+    // 1. Set up: a job that is too big, one that is fine, and two boxes
+    openPage(PRINTER, { save: { ...wants('big-wheel-gear', 'radio-knob'), fitted: done('gate-handle'), boxes } })
 
     // 2. Do one thing: ask for something else
     press('Something else')
 
-    // 3. Check: two groups, the reason beside the gear, and the two orders as one line
+    // 3. Check: two groups, the reason beside the gear, and a line for each box with who it is for and what it pays
     expect(screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual(['Somebody asked', 'Ordered'])
     screen.getByRole('button', { name: /^Big wheel gear.*Needs a large printer/ })
-    screen.getByRole('button', { name: /^Gate handle.*2 wanted, £9 each/ })
+    screen.getByRole('button', { name: `A box of 3 Someone in Leeds, £${boxPays(boxes[0]!)}` })
+    screen.getByRole('button', { name: `A box of 2 A school in Wigan, £${boxPays(boxes[1]!)}` })
   })
 
   it('writes the reason in the darker colour on the yellow row, where the red cannot be read', () => {
@@ -260,32 +261,84 @@ describe('choosing what to print', () => {
   })
 })
 
-describe('a copy to sell', () => {
-  it('is printed for the order that has waited longest, with no plastic to choose', () => {
-    // 1. Set up: two people want the gate handle you made in ASA
-    const { shown } = openPage(PRINTER, { save: { spools: FULL, fitted: done('gate-handle'), orders: [order('order-1', 'gate-handle', 9), order('order-2', 'gate-handle', 8)] } })
+describe('a box on the printer page', () => {
+  /** Four things that go on two plates the lazy way, and £42 in all. */
+  const four = boxOf('box-1', ['gate-handle', 'digger-wheel', 'gate-handle', 'digger-wheel'], { note: 5 })
+  const game: Partial<Save> = { minute: 9 * 60, spools: FULL, fitted: done('gate-handle', 'digger-wheel'), boxes: [four] }
+
+  it('says who wants it, what is in it, and what it pays', () => {
+    // 1. Set up: a box of two handles and two wheels, for a school
+    openPage(PRINTER, { save: game })
+
+    // 2. Do one thing: read the page
+    const page = within(screen.getByRole('dialog', { name: 'A box of 4' }))
+
+    // 3. Check: the two of each as one line, the note, and the money
+    expect(within(page.getByRole('list', { name: 'What is in it' })).getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual(['Gate handle ×2', 'Digger wheel ×2'])
+    page.getByText(/^“Thirty children would like to know how you did it\.”/)
+    page.getByText(`£${boxPays(four)} once it’s posted.`)
+  })
+
+  it('goes on the printer in one press, with nothing to choose', () => {
+    // 1. Set up: the same box, and nothing on the printer
+    const { shown } = openPage(PRINTER, { save: game })
     const choices = screen.queryAllByRole('radio')
 
-    // 2. Do one thing: print it
-    press(/^Print it/)
+    // 2. Do one thing: have it filled for you
+    press(/^Fill it for me/)
 
-    // 3. Check: it is for the first of them, in the plastic the first one was made in
+    // 3. Check: a plateful of it is printing, all of the box is laid out, and the plastic for what has started is gone
+    const { printers, plates, spools } = shown().save
+    const started = printers[0]!.job!.plate!
     expect(choices).toEqual([])
-    expect(shown().save.printers[0]!.job).toMatchObject({ part: 'gate-handle', plastic: 'ASA', for: 'order-1' })
+    expect(started.every(({ print }) => print.for === 'box-1' && print.plastic === 'ASA')).toBe(true)
+    expect(started.length + plates.flatMap(({ things }) => things).length).toBe(4)
+    expect(spools.ASA).toBe(4 - started.length)
+  })
+
+  it('has the next plate on it once that has been laid out, and starts it', () => {
+    // 1. Set up: a printer with nothing on it, and a plate of two waiting
+    const things: OnPlate[] = [{ item: 'gate-handle', for: 'box-1', x: 0, y: 0, block: [3, 1, 1] }, { item: 'digger-wheel', for: 'box-1', x: 0, y: 1, block: [2, 2, 1] }]
+    const { shown } = openPage(PRINTER, { save: { ...game, boxes: [{ ...four, pieces: four.pieces.slice(0, 2) }], plates: [{ id: 'plate-1', kind: 'small', plastic: 'ASA', things }] } })
+    screen.getByRole('heading', { name: 'A plate of 2' })
+
+    // 2. Do one thing: print it
+    press(/^Print this plate.*Ready at 12:00pm$/)
+
+    // 3. Check: off the queue and on the printer, for three hours
+    expect(shown().save.plates).toEqual([])
+    expect(shown().save.printers[0]!.job).toMatchObject({ left: 180, takes: 180 })
   })
 
   it('says what is short, and who has it, when that spool is empty', () => {
-    // 1. Set up: an order for something made in ASA, and no ASA
-    openPage(PRINTER, { save: { spools: { ...FULL, ASA: 0 }, fitted: done('gate-handle'), orders: [order('order-1', 'gate-handle', 9)] } })
+    // 1. Set up: the same box, and no ASA
+    openPage(PRINTER, { save: { ...game, spools: { ...FULL, ASA: 0 } } })
 
     // 2. Do one thing: look for a way to print it
-    const print = screen.queryByRole('button', { name: /^Print/ })
+    const fill = screen.queryByRole('button', { name: /^Fill/ })
 
     // 3. Check: the reason names the plastic and the shop
-    expect(print).toBeNull()
+    expect(fill).toBeNull()
     screen.getByText('There isn’t enough ASA left. Pat sells it.')
   })
 
+  it('can only have a plate for a large printer once you are at one', () => {
+    // 1. Set up: something six long, laid out for the large one
+    const plate: Plate = { id: 'plate-1', kind: 'large', plastic: 'ASA', things: [{ item: 'gate-handle', for: 'box-1', x: 5, y: 7, block: [3, 1, 1] }] }
+    const save: Partial<Save> = { ...game, boxes: [{ ...four, isLarge: true, pieces: four.pieces.slice(0, 1) }], plates: [plate], printers: [HOME, { id: 'printer-9', kind: 'large', job: null }] }
+    openPage(PRINTER, { save })
+    screen.getByText('That was laid out for a large printer. It won’t go on this one.')
+    cleanup()
+
+    // 2. Do one thing: go to the large one
+    openPage({ kind: 'printer', printer: 'printer-9' }, { save })
+
+    // 3. Check: it can start there
+    screen.getByRole('button', { name: /^Print this plate/ })
+  })
+})
+
+describe('a copy to sell', () => {
   it('can go in the box for the stall once you have one', () => {
     // 1. Set up: the stall is up on the pier, and nobody has asked for or ordered a thing
     const { shown } = openPage(PRINTER, { save: { spools: FULL, fitted: done('stall-pegs') } })

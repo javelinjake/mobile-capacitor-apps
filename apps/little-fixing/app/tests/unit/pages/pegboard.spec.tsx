@@ -3,6 +3,7 @@ import type { Kept } from '@/game/kept'
 import { find, lookOf, village } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { boxOf } from '../box'
 import { standInCanvas } from '../canvas'
 import { openPage } from '../page'
 
@@ -122,35 +123,35 @@ describe('the pegboard', () => {
     expect(words).toEqual(['Somebody wants this. You haven’t measured it yet.', 'Ida wants this. You haven’t measured it yet.'])
   })
 
-  it('takes you to the printer beside you, with the thing you chose on it', () => {
-    // 1. Set up: up in your room with your printer free, an old order for a knob, and a newer one for the handle you are looking at
-    const orders = [{ id: 'order-1', item: 'radio-knob', price: 10, note: 0 }, { id: 'order-2', item: 'gate-handle', price: 10, note: 0 }]
-    const { shown } = openPegboard({ fitted: { 'radio-knob': made(1), 'gate-handle': made(2) }, orders })
+  it('takes you to the printer beside you, with the box the thing you chose is in', () => {
+    // 1. Set up: up in your room with your printer free, an old box of knobs, and a newer one with the handle you are looking at in it
+    const boxes = [boxOf('box-1', ['radio-knob']), boxOf('box-2', ['radio-knob', 'gate-handle'])]
+    const { shown } = openPegboard({ fitted: { 'radio-knob': made(1), 'gate-handle': made(2) }, boxes })
     screen.getByRole('dialog', { name: 'Gate handle' })
     screen.getByText('1 on order.')
 
     // 2. Do one thing: print more to sell
     press('Print more to sell')
 
-    // 3. Check: the printer’s own page is open on the handle, and nothing has been spent
+    // 3. Check: the printer’s own page is open on the newer box, and nothing has been spent
     expect(shown().page).toMatchObject({ kind: 'printer', printer: 'printer-1' })
-    screen.getByRole('dialog', { name: 'Gate handle' })
-    screen.getByRole('button', { name: /^Print it/ })
+    screen.getByRole('dialog', { name: 'A box of 2' })
+    screen.getByRole('button', { name: /^Fill it for me/ })
     expect(shown().save.printers[0]!.job).toBeNull()
   })
 
   it('goes to the large printer for something big, and says so when that is busy', () => {
-    // 1. Set up: a small printer and a large one, both free, and a big thing made and on order
-    const orders = [{ id: 'order-1', item: BIG, price: 40, note: 0 }]
+    // 1. Set up: a small printer and a large one, both free, and a big thing made, and in a box from before big things stopped coming in them
+    const boxes = [boxOf('box-1', [BIG])]
     const small = { id: 'printer-1', kind: 'small', job: null } as const
     const large = { id: 'printer-2', kind: 'large', job: null } as const
-    const { shown } = openPegboard({ fitted: { [BIG]: made(1) }, orders, printers: [small, large] })
+    const { shown } = openPegboard({ fitted: { [BIG]: made(1) }, boxes, printers: [small, large] })
     press('Print more to sell')
     const wentTo = shown().page
     cleanup()
 
     // 2. Do one thing: the same with the large one busy
-    openPegboard({ fitted: { [BIG]: made(1) }, orders, printers: [small, { ...large, job: { part: BIG, plastic: 'ASA', left: 60, takes: 60, for: 'stall' } }] })
+    openPegboard({ fitted: { [BIG]: made(1) }, boxes, printers: [small, { ...large, job: { part: BIG, plastic: 'ASA', left: 60, takes: 60, for: 'stall' } }] })
 
     // 3. Check: the large one the first time, and a reason the second
     expect(wentTo).toMatchObject({ kind: 'printer', printer: 'printer-2' })
@@ -160,8 +161,8 @@ describe('the pegboard', () => {
 
   it('says where the printers are when there is not one beside you', () => {
     // 1. Set up: in the shop, with the printers still up in your room
-    const orders = [{ id: 'order-1', item: 'gate-handle', price: 10, note: 0 }]
-    const { shown } = openPegboard({ fitted: { 'gate-handle': made(1) }, orders }, SHOP)
+    const boxes = [boxOf('box-1', ['gate-handle'])]
+    const { shown } = openPegboard({ fitted: { 'gate-handle': made(1) }, boxes }, SHOP)
 
     // 2. Do one thing: print more to sell
     press('Print more to sell')

@@ -1,7 +1,7 @@
 import type { BenchId, Printer, Save } from '@ld/little-fixing-core'
 import type { PrinterLook } from '../art/printer'
 import type { Moment, Sprite } from './types'
-import { finishesLeft, onTheBed, ownPrinters, printKey, village } from '@ld/little-fixing-core'
+import { finishesLeft, onTheBed, printerAt, printKey, village } from '@ld/little-fixing-core'
 import { paintCat } from '../art/bits'
 import { paintFinishes, paintGlowing } from '../art/home/filament'
 import { paintNozzle, paintPrinter, PRINT_STAGES, RAIL_UP, RAIL_WIDE, rowsMade } from '../art/printer'
@@ -12,7 +12,7 @@ import { takeTurns } from './types'
 
 /** One of your printers, for as long as you have that many and they are here. */
 export function printerSprites(slot: number, x: number, feet: number, isHere: (save: Save) => boolean = () => true): Sprite[] {
-  const at = (save: Save): Printer | undefined => isHere(save) ? ownPrinters(save)[slot] : undefined
+  const at = (save: Save): Printer | undefined => isHere(save) ? printerAt(save, slot) : undefined
   return [
     {
       name: `printer-${slot}`,

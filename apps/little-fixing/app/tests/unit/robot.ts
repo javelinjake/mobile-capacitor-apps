@@ -1,8 +1,8 @@
-import type { GearId, PlaceId, PlasticId, RoomId, Save, Slip, Tile, Who } from '@ld/little-fixing-core'
+import type { GearId, Laying, PlaceId, PlasticId, Printer, RoomId, Save, Slip, Tile, Who } from '@ld/little-fixing-core'
 import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Session } from '@/game/session'
-import { canFind, canOrder, doorTowards, find, gearBought, guide, isForJob, measured, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { boxesToLay, canFind, canOrder, doorTowards, fillForMe, find, gearBought, guide, isForJob, measured, nextPlateFor, orderPlaced, ownPrinters, placeBought, plasticsByVan, platesLaid, plateStarted, printJob, ROOM_OF, rooms, sleepsInUntil, spareTaken, spoolBought, standOf, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool } from '@ld/little-fixing-core'
 import { createHand } from './hand'
 
 const FRAME = 1 / 20
@@ -100,7 +100,12 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
     return village.plastics.find(plastic => now.spools[plastic.id] >= uses(find(village, id)))?.id ?? right
   }
 
-  /** Jobs first, then orders. */
+  /** What “Fill it for me” makes of each box that is still to lay out, on this printer. */
+  const platesFor = (now: Save, { kind }: Printer): Laying[][] => boxesToLay(now).map(box => fillForMe(village, now, box, kind === 'large' ? 'large' : 'small'))
+  /** The first box it could make a start on. */
+  const canLay = (now: Save, printer: Printer) => platesFor(now, printer).find(([first]) => first && !whyNotPlate(village, now, printer.id, first))
+
+  /** Jobs first, then whatever is laid out, then boxes. */
   function print(printer: string) {
     const before = save()
     for (const id of before.asked.filter(job => before.measured.includes(job) && stillToPrint(village, before, job) > 0)) {
@@ -111,9 +116,12 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
         return bench.layFirst(printer, id, plastic) || session.act(from => printJob(village, from, printer, id, plastic))
       }
     }
-    const order = before.orders.find(({ id, item }) => orderStage(before, id) === 'not-started' && !whyNotSale(village, before, printer, item))
-    if (order)
-      return session.act(from => printCopy(village, from, printer, order.item, order.id))
+    const plate = nextPlateFor(village, before, printer)
+    if (plate)
+      return session.act(from => plateStarted(village, from, printer, plate.id))
+    const plates = canLay(before, before.printers.find(({ id }) => id === printer)!)
+    if (plates)
+      return session.act(from => platesLaid(village, from, plates, printer))
     session.closePage()
   }
 
@@ -248,10 +256,10 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
   }
 
   /** The printers that could start something now, by where they stand. */
-  const usefulPrinters = (now: Save) => ownPrinters(now).flatMap(({ id: printer, job }, spot) => {
+  const usefulPrinters = (now: Save) => ownPrinters(now).flatMap((one, index) => {
+    const { id: printer, job } = one
     const isForAJob = now.asked.some(id => stillToPrint(village, now, id) > 0 && !whyNot(village, now, printer, id, plasticFor(now, id)))
-    const isForAnOrder = now.orders.some(({ id, item }) => orderStage(now, id) === 'not-started' && !whyNotSale(village, now, printer, item))
-    return !job && (isForAJob || isForAnOrder) ? [spot] : []
+    return !job && (isForAJob || nextPlateFor(village, now, printer) || canLay(now, one)) ? [standOf(now, index)] : []
   })
   const workshopOf = (now: Save): RoomId => now.place === 'box-room' ? 'bedroom' : now.place.startsWith('works') ? 'works' : now.place as RoomId
   /** One thing, from wherever you are to having done it. */
@@ -280,9 +288,9 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
       if (find(village, id).big && !now.printers.some(({ kind }) => kind === 'large'))
         list = [...new Set<PlasticId | GearId>([...list, 'large-printer'])]
     }
-    for (const { id, item } of now.orders) {
-      if (orderStage(now, id) === 'not-started' && ownPrinters(now).some(printer => whyNotSale(village, now, printer.id, item) === 'no-plastic'))
-        list = [...new Set([...list, salePlastic(village, now, item)])]
+    for (const { plastic, things } of [...now.plates, ...ownPrinters(now).flatMap(printer => platesFor(now, printer).flatMap(([first]) => first ?? []))]) {
+      if (now.spools[plastic] < things.length)
+        list = [...new Set([...list, plastic])]
     }
     if (sendForIt())
       diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room}: sends for ${list.join()}`)

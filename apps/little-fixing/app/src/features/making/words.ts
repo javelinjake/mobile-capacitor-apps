@@ -1,16 +1,11 @@
 import type { BenchId, Delivery, PlasticId, Save, SkillId, Village, WhyNot } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { areaName, benchInUse, canHaveAFinish, canOrder, clockWords, copySells, find, findItem, finishesLeft, FOR_THE_STALL, hasCracked, isUnsigned, NOD_OFF, noteFor, onTheStep, onTheWay, ownPrinters, partWords, plasticsByVan, pounds, ROOM_OF, salePlastic, told, TRAVELLING_LIMIT, uses, weekday, whichMorning, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
+import { areaName, benchInUse, boxPays, canHaveAFinish, canOrder, copySells, find, findItem, finishesLeft, FOR_THE_STALL, hasCracked, isUnsigned, noteFor, onTheStep, onTheWay, ownPrinters, partWords, plasticsByVan, pounds, ROOM_OF, told, TRAVELLING_LIMIT, uses, weekday, whichMorning, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
+import { takesPlastic } from './wanted'
 
 /** What the printer page says that is not part of the story. */
 
 const lower = (words: string) => `${words[0]!.toLowerCase()}${words.slice(1)}`
-
-/** "10:50am", or "7:40am tomorrow" when you will have been to bed. */
-export function readyAt(save: Save, minutes: number): string {
-  const done = save.minute + minutes
-  return done < NOD_OFF ? clockWords(done) : `${clockWords(done)} tomorrow`
-}
 
 /** "Before it prints, there’s how much room to leave round it." */
 export const FIRST: Record<SkillId, string> = {
@@ -28,25 +23,25 @@ export function itOrThem(village: Village, item: string): 'it' | 'them' {
 }
 
 /** Who wants it, in their own words where there are any. */
-export function whoWants(village: Village, save: Save, { item, for: whoFor, order, count }: Wanted): string {
+export function whoWants(village: Village, save: Save, { item, for: whoFor, box, count }: Wanted): string {
   if (whoFor === 'job') {
     const { clue, who } = find(village, item)
     return isUnsigned(save, item) ? `“${clue}.” It isn’t signed.` : `“${clue}.” ${who}`
   }
-  if (!order)
+  if (!box)
     return `For Saturday’s stall. ${count === 0 ? 'None in the box.' : `${count} in the box.`}`
-  const { from, note } = noteFor(order)
+  const { from, note } = noteFor(box)
   return note ? `“${note}” ${from}` : `Ordered by ${lower(from)}.`
 }
 
 /** What else there is to know before you choose, or nothing. */
-export function andAlso(village: Village, save: Save, { item, for: whoFor, order, count }: Wanted): string | null {
+export function andAlso(village: Village, save: Save, { item, for: whoFor, box }: Wanted): string | null {
   if (whoFor === 'job')
     return hasCracked(village, save, item) ? `${save.fitted[item]!.plastic} cracked, last time.` : null
-  if (!order)
+  if (!box)
     return sellsFor(village, save, item)
-  const more = count > 2 ? ` ${count - 1} more people want the same.` : count === 2 ? ' One more person wants the same.' : ''
-  return `${pounds(order.price)} once it’s posted.${more}`
+  const others = box.pieces.length - 1
+  return `${others > 0 ? `In a box with ${others} other${others === 1 ? '' : 's'}. ` : ''}${pounds(boxPays(box))} once it’s posted.`
 }
 
 /** What goes on the ticket, and what a third more would be when there is something on the rack to print it in. */
@@ -100,22 +95,24 @@ export function whereMore(village: Village, save: Save, plastic: PlasticId): str
 }
 
 /** Beside its name in a list of things to print. */
-export function shortReason(village: Village, { bench }: At, { item }: Wanted, reason: WhyNot): string | null {
+export function shortReason(village: Village, { bench }: At, { item, plate }: Wanted, reason: WhyNot): string | null {
   switch (reason) {
     case 'not-measured': return 'Not measured yet'
-    case 'too-big': return bench && !findItem(village, item).big ? 'Too long for this printer' : 'Needs a large printer'
+    case 'too-big': return !plate && bench && !findItem(village, item).big ? 'Too long for this printer' : 'Needs a large printer'
     case 'no-plastic': return 'Not enough plastic'
     default: return null
   }
 }
 
 /** Why it cannot be printed, in a line. */
-export function whyNotWords(village: Village, save: Save, { bench }: At, { item, for: whoFor }: Wanted, reason: WhyNot): string {
+export function whyNotWords(village: Village, save: Save, at: At, wanted: Wanted, reason: WhyNot): string {
+  const { bench } = at
+  const { item, plate } = wanted
   switch (reason) {
     case 'busy': return stillAt(village, save, bench) ?? WHY_NOT_WORDS.busy
     case 'not-measured': return `Measure ${partWords[item]!.thing} first. The printer isn’t going anywhere.`
-    case 'too-big': return tooBig(village, save, item, bench)
-    case 'no-plastic': return notEnough(village, save, item, whoFor === 'job')
+    case 'too-big': return plate ? 'That was laid out for a large printer. It won’t go on this one.' : tooBig(village, save, item, bench)
+    case 'no-plastic': return notEnough(village, save, at, wanted)
     case 'quiet': return WHY_NOT_WORDS.quiet
   }
 }
@@ -140,11 +137,10 @@ function tooBig(village: Village, save: Save, item: string, bench?: BenchId): st
   }
 }
 
-function notEnough(village: Village, save: Save, item: string, isJob: boolean): string {
-  const needed = uses(findItem(village, item))
-  if (isJob)
+function notEnough(village: Village, save: Save, at: At, wanted: Wanted): string {
+  const { plastic, needed } = takesPlastic(village, save, at, wanted)
+  if (!plastic)
     return needed > 1 ? `It takes ${needed} prints’ worth, and no spool has that much left. Pat sells them.` : 'You’re out of plastic. Have a word with Pat.'
-  const plastic = salePlastic(village, save, item)
   return `There isn’t enough ${plastic} left. ${whereSold(village, save, plastic)}.`
 }
 

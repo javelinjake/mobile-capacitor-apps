@@ -1,11 +1,12 @@
-import type { Order, Save } from '@ld/little-fixing-core'
+import type { Box, Save } from '@ld/little-fixing-core'
 import type { Ref } from 'react'
-import { canOrder, findItem, noteFor, onTheStep, onTheWay, orderStage, pounds, village, whichMorning } from '@ld/little-fixing-core'
+import { boxPays, boxStage, canOrder, noteFor, onTheStep, onTheWay, pounds, village, whichMorning } from '@ld/little-fixing-core'
 import { useEffect, useRef, useState } from 'react'
+import { listOf } from '@/lib/several'
 import { iconUrl } from '@/world/art/icons'
 import { inOrder, stageWords, totalWords } from './order-words'
 
-/** As many as are drawn before you ask for the rest. The box can hold 96. */
+/** As many as are drawn before you ask for the rest. The book holds five now, and an old one can come with twenty. */
 const FIRST_FEW = 12
 
 /** What has been ordered from you, how far each has got, and what they come to. What you order is on one of Pat’s slips. */
@@ -37,34 +38,36 @@ function Waiting({ save }: { save: Save }) {
     if (isAll)
       firstAdded.current?.focus({ preventScroll: true })
   }, [isAll])
-  const orders = inOrder(save)
-  if (orders.length === 0)
-    return <p className="py-3 text-lg">{save.nextOrder === 1 ? 'No orders yet. The box for them is ready. It’s been ready for some time.' : 'No orders waiting. The box has gone back to being a box.'}</p>
-  const isCut = !isAll && orders.length > FIRST_FEW
+  const boxes = inOrder(save)
+  if (boxes.length === 0)
+    return <p className="py-3 text-lg">{save.nextBox === 1 ? 'No orders yet. The box for them is ready. It’s been ready for some time.' : 'No orders waiting. The box has gone back to being a box.'}</p>
+  const isCut = !isAll && boxes.length > FIRST_FEW
   return (
     <>
       <ul aria-label="Orders">
-        {(isCut ? orders.slice(0, FIRST_FEW) : orders).map((order, index) => <OrderRow key={order.id} ref={index === FIRST_FEW ? firstAdded : undefined} order={order} save={save} />)}
+        {(isCut ? boxes.slice(0, FIRST_FEW) : boxes).map((box, index) => <BoxRow key={box.id} ref={index === FIRST_FEW ? firstAdded : undefined} box={box} save={save} />)}
       </ul>
-      {isCut ? <button type="button" className="btn btn-outline mt-3 w-full" onClick={() => setIsAll(true)}>{`Show all ${orders.length}`}</button> : null}
+      {isCut ? <button type="button" className="btn btn-outline mt-3 w-full" onClick={() => setIsAll(true)}>{`Show all ${boxes.length}`}</button> : null}
       <p className="py-3 text-lg text-base-content/80">{totalWords(save)}</p>
     </>
   )
 }
 
-function OrderRow({ ref, order, save }: { ref?: Ref<HTMLLIElement>, order: Order, save: Save }) {
-  const { from, note } = noteFor(order)
-  const isToStart = orderStage(save, order.id) === 'not-started'
+function BoxRow({ ref, box, save }: { ref?: Ref<HTMLLIElement>, box: Box, save: Save }) {
+  const { from, note } = noteFor(box)
+  const items = box.pieces.map(({ item }) => item)
+  const isToStart = boxStage(save, box) === 'to-lay'
   return (
     <li ref={ref} tabIndex={ref ? -1 : undefined} className="lf-row outline-none">
-      <span className="lf-thing"><img src={iconUrl(order.item)} alt="" width={56} height={56} /></span>
+      <span className="lf-thing"><img src={iconUrl(items[0]!)} alt="" width={56} height={56} /></span>
       <div className="flex min-w-0 flex-col gap-0.5">
         <div className="flex items-baseline justify-between gap-2 text-lg">
-          <h2>{findItem(village, order.item).name}</h2>
-          <p>{pounds(order.price)}</p>
+          <h2>{`A box of ${items.length}, in ${box.plastic}`}</h2>
+          <p>{pounds(boxPays(box))}</p>
         </div>
+        <p className="text-sm">{`${listOf(village, items)}.`}</p>
         <p className="text-sm text-base-content/80">{note ? `${from}: “${note}”` : from}</p>
-        <p className={isToStart ? 'text-speaker' : 'text-primary'}>{stageWords(village, save, order)}</p>
+        <p className={isToStart ? 'text-speaker' : 'text-primary'}>{stageWords(village, save, box)}</p>
       </div>
     </li>
   )

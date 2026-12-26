@@ -53,7 +53,7 @@ function printersYouHave(save: Save, id: GearId): string | null {
 
 /** Pat has one going spare. It costs nothing, and it is only here when you need it. */
 export function Spare({ save, onTake }: { save: Save, onTake: () => void }) {
-  const plastic = spareSpool(village, save)
+  const plastic = spareSpool(save)
   return (
     <Shelf icon={`spool-${plastic}`} name={`A spool of ${plastic}`} goodFor="Pat has one going spare" have={null} reason={null}>
       <button type="button" className="btn btn-primary lf-price" onClick={onTake}>Take it</button>

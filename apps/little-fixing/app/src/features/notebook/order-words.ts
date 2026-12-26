@@ -1,5 +1,6 @@
-import type { Order, OrderStage, PlaceId, Save, Village } from '@ld/little-fixing-core'
-import { clockWords, orderStage, packsItself, pounds } from '@ld/little-fixing-core'
+import type { Box, BoxStage, PlaceId, Save, Village } from '@ld/little-fixing-core'
+import { boxPays, boxStage, packsItself, pounds, printing, printsOn, stillToLay } from '@ld/little-fixing-core'
+import { readyAt } from '@/lib/ready-at'
 
 /** Where your printers are, to end a sentence with. */
 const BY_THE_PRINTERS: Record<PlaceId, string> = {
@@ -12,31 +13,34 @@ const BY_THE_PRINTERS: Record<PlaceId, string> = {
 }
 
 /** Nearest to being paid for comes first. */
-const NEAREST: OrderStage[] = ['with-you', 'ready', 'printing', 'not-started']
+const NEAREST: BoxStage[] = ['with-you', 'ready', 'printing', 'waiting', 'to-lay']
 
 /** The oldest first at each stage. */
-export function inOrder(save: Save): Order[] {
-  return NEAREST.flatMap(stage => save.orders.filter(({ id }) => orderStage(save, id) === stage))
+export function inOrder(save: Save): Box[] {
+  return NEAREST.flatMap(stage => save.boxes.filter(box => boxStage(save, box) === stage))
 }
 
+const isStarted = (save: Save, { id, pieces }: Box) => pieces.some(({ isDone }) => isDone) || printing(save).some(print => print.for === id)
+
 /** How far it has got, and what to do about it. */
-export function stageWords(village: Village, save: Save, { id }: Order): string {
+export function stageWords(village: Village, save: Save, box: Box): string {
   const where = BY_THE_PRINTERS[save.place]
-  switch (orderStage(save, id)) {
+  switch (boxStage(save, box)) {
     case 'with-you': return 'Packed. Take it to Pat'
-    case 'ready': return packsItself(village, save) ? `Packed, and waiting ${where}` : `Ready. Box it up ${where}`
+    case 'ready': return packsItself(village, save) ? `Packed, and waiting ${where}` : `Ready. Tape it up ${where}`
     case 'printing': {
-      const index = save.printers.findIndex(({ job }) => job?.for === id)
-      return `On printer ${index + 1}, ready at ${clockWords(save.minute + save.printers[index]!.job!.left)}`
+      const left = save.printers.flatMap(({ job }) => job && printsOn(job).some(print => print.for === box.id) ? [job.left] : [])
+      return `Printing. Ready at ${readyAt(save, Math.max(...left))}`
     }
-    case 'not-started': return `Not started. Print it ${where}`
+    case 'waiting': return 'On a plate, waiting for a printer'
+    case 'to-lay': return isStarted(save, box) ? `${stillToLay(save, box).length} of ${box.pieces.length} still to print ${where}` : `Not started. Print it ${where}`
   }
 }
 
 /** What they come to, however many there are. */
-export function totalWords({ orders }: Save): string {
-  const total = orders.reduce((sum, { price }) => sum + price, 0)
-  return orders.length === 1
+export function totalWords({ boxes }: Save): string {
+  const total = boxes.reduce((sum, box) => sum + boxPays(box), 0)
+  return boxes.length === 1
     ? `It waits as long as it takes. ${pounds(total)} when you post it.`
     : `They wait as long as it takes. ${pounds(total)} if you post them all.`
 }
