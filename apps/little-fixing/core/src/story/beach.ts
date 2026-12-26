@@ -104,7 +104,7 @@ export function woundSaying(right: number, isEven: boolean): string {
     return 'Ten out of ten. It’s speckled, it’s even, and nobody can buy it anywhere.'
   return isEven
     ? `${OUT_OF_TEN[right]} out of ten. That’s near enough for plastic. It’s speckled, and it’s even.`
-    : `${OUT_OF_TEN[right]} out of ten. What didn’t melt has made lumps. It prints the same, and it looks like porridge.`
+    : `${OUT_OF_TEN[right]} out of ten. It’s too much of a mixture, so it’s lumpy. It prints the same, and it looks like porridge.`
 }
 
 interface FindWords {
@@ -189,5 +189,7 @@ export const firstSort: Line[] = [
 ]
 export const firstSortAlone: Line[] = [tell('Tops in one tub, rope in another. Melt the two together and they won’t stick. The back says which is which.')]
 
-/** You turned the ten into filament, for the first time. */
-export const firstSpool: Line[] = [tell('Your own filament. It’s for things to sell or give away, and it’ll keep on the rack until you’ve got one.')]
+/** You turned the ten into filament, for the first time: what it is for, or what it will be for once there is a stall. */
+export const firstSpool = (hasStall: boolean): Line[] => [tell(hasStall
+  ? 'Your own filament. The next time you print something for the stall, you can print it in this.'
+  : 'Your own filament. It’s for things to sell on a stall. It’ll keep on your shelf until you’ve got a stall.')]

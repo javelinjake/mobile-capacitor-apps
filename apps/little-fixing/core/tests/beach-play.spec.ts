@@ -164,15 +164,19 @@ describe('dov’s tubs', () => {
   })
 
   it('give you your own filament, and say what it is for the first time only', () => {
-    // 1. Set up: twenty bits, and both tens put in the right tubs
+    // 1. Set up: twenty bits, both tens put in the right tubs, and the same village once it has a stall
     const save = withBits(20)
+    const withStall = { ...save, fitted: fitted('stall-pegs') }
     const right = (at: Save) => onTheBelt(at).map(({ tub }) => tub)
 
     // 2. Do one thing: wind one ten, and then the other
     const first = afterWinding(windBeach(save, right(save)))
     const second = afterWinding(windBeach(first.save, right(first.save)))
+    const selling = afterWinding(windBeach(withStall, right(withStall)))
 
-    // 3. Check: six prints in all, and one line about them
+    // 3. Check: six prints in all, one line about them, and a different one for somebody who can use them tonight
+    expect(words(first.says)).toMatch(/until you’ve got a stall/)
+    expect(words(selling.says)).toMatch(/The next time you print/)
     expect(second.save.finishes.beach).toBe(6)
     expect([first.says.length, second.says.length]).toEqual([1, 0])
     expect(windBeach(second.save, right(save))).toBe(second.save)

@@ -25,7 +25,7 @@ function washedUp(beach: Beach, spots: readonly [number, number][]): Thing[] {
 }
 
 /** Along the wet sand, mostly, where the last wave got to. */
-const ON_THE_TIDELINE: [number, number][] = [[3, 10], [6, 8], [8, 11], [10, 9], [12, 10], [15, 11], [17, 8], [19, 11], [21, 9], [24, 11], [25, 7], [29, 8], [30, 11], [35, 9]]
+const ON_THE_TIDELINE: [number, number][] = [[3, 10], [6, 8], [8, 11], [10, 9], [12, 10], [15, 11], [17, 8], [19, 11], [21, 9], [24, 11], [25, 7], [29, 8], [29, 11], [35, 9]]
 const ON_THE_SANDBANK: [number, number][] = [[6, 7], [8, 5], [9, 9], [11, 6], [12, 10], [14, 8], [15, 5], [17, 9], [18, 6], [20, 8], [5, 9]]
 
 const BEACH_WIDE = 42

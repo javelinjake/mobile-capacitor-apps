@@ -5,6 +5,7 @@ import type { Save } from '../rules/types'
 import type { Outcome } from './outcome'
 import { canSort, lyingAt, pickUpFromBeach, putInTub } from '../rules/beach'
 import { canGo } from '../rules/jobs'
+import { hasStall } from '../rules/printing'
 import * as words from '../story/beach'
 
 /** Picking things up off the sand, and the tubs at Dov’s. */
@@ -49,4 +50,4 @@ export function atTheTubs(save: Save, people: readonly Neighbour[]): Outcome {
 export const bitSorted = (save: Save, tub: Tub): Outcome => ({ save: putInTub(save, tub), says: [] })
 
 /** The page has shown how it came out, so there is only something to say about the first spool ever. */
-export const afterWinding = (save: Save): Outcome => once(save, 'first-beach-spool', words.firstSpool)
+export const afterWinding = (save: Save): Outcome => once(save, 'first-beach-spool', words.firstSpool(hasStall(save)))
