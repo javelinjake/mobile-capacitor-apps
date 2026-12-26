@@ -43,9 +43,9 @@ What that leaves for tapping the village, from the same measurements:
 | --- | --- | --- |
 | Arrows, Joystick | quiet corner | quiet corner |
 | Follows thumb | as now: the whole zone is the pad, and a still tap goes through | quiet corner |
-| Just tap | nothing there | a near miss counts as A or B, and the rest of the corner is still the village |
+| Just tap | nothing there | a near miss counts as A or B if there is only open ground behind it, and the rest is still the village |
 
-"Just tap" has no quiet corner because there is no other way to walk. The picture stops at the edge of a place, so whatever is in that corner of the map is under A and B for good. With the corner quiet, a small phone could never tap its way from the allotments to the high street, and the smallest could not get out of the garden. With 14 points round each button every door can be reached.
+"Just tap" has no quiet corner because there is no other way to walk. The picture stops at the edge of a place, so whatever is in that corner of the map is under A and B for good. With the corner quiet, a small phone could never tap its way from the allotments to the high street, and the smallest could not get out of the garden. And with large buttons on an iPhone the way out of the allotments is all within 14 points of A, so a person, a door or a thing there comes before a near miss.
 
 The corners grow and shrink with "Button size", and swap sides with "Swap". The 32, 24, 14 and 8 are points on the screen, whatever the size: a thumb does not shrink. In half of a split screen, where the two sets nearly touch, the corners meet half way.
 
@@ -62,7 +62,7 @@ A near miss gives the same tick as a hit, and the button goes down the same for 
 - `pages/PlayPage.tsx`: works out the corners and hands them over. `features/handheld/Frame.tsx` has only the 8 points round Controls.
 - `lib/prefs.ts`: `tapsToWalk`, on when it is missing, and `tapsGround`, which says whether it counts now.
 - `features/village/VillageWindow.tsx` passes that on with each tap, and `session.tap` leaves out open ground (`isOpenGround` in `core/src/places/looking.ts`). Its "Try again", for a picture that will not start, lies over the corners: in half of a split screen they are all of the middle.
-- `features/buttons/Pair.tsx`: `onTap` is given only for "Just tap", and hears what lands in the corner and is near neither button.
+- `features/buttons/Pair.tsx`: `onMiss` is given only for "Just tap", and says whether a thumb that missed A and B was for the village. `PlayPage` answers it, with `isSomethingAt` from `VillageWindow.tsx`.
 
 ## Tests
 
@@ -71,7 +71,8 @@ A near miss gives the same tick as a hit, and the button goes down the same for 
 - A thumb 10 points off A presses A, and one between A and B presses the nearer.
 - With A and B swapped, and at all three sizes, the corners are where the buttons are.
 - "Just tap" still walks when you tap the bottom left, or the corner that A and B are in.
-- With "Just tap", every door and every thing in every room can be tapped from somewhere you can tap your way to, on the four sizes above, with every size of button on either side. On a phone of 568 by 320, every door. A new room is tested by itself.
+- With "Just tap", every door and every thing in every room can be tapped from close by, somewhere you can tap your way to, on the four sizes above, with every size of button on either side. On a phone of 568 by 320, every door. A new room is tested by itself.
+- With "Just tap", a near miss of A with the printer behind it goes to the printer, and with the floor behind it is A. While somebody talks or a page is open it is always A or B.
 - With the switch off, bare ground does nothing and Pat still gets walked to.
 - In a real browser: no near miss starts a walk, and "Try again" can be pressed in half of a split screen.
 

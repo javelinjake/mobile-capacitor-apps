@@ -103,9 +103,9 @@ describe('a thumb that just misses', () => {
     return held
   }
 
-  function pair(onTap?: (x: number, y: number) => void) {
+  function pair(onMiss?: (x: number, y: number, isNear: boolean) => boolean) {
     const pressed: string[] = []
-    render(<Pair isSwapped={false} isGlass quiet={ANY} hint={null} onA={() => pressed.push('A')} onB={() => pressed.push('B')} onTap={onTap} />)
+    render(<Pair isSwapped={false} isGlass quiet={ANY} hint={null} onA={() => pressed.push('A')} onB={() => pressed.push('B')} onMiss={onMiss} />)
     return pressed
   }
 
@@ -194,19 +194,23 @@ describe('a thumb that just misses', () => {
     expect(pressed).toEqual([])
   })
 
-  it('a by enough goes through to the village, when tapping it is the only way you walk', () => {
-    // 1. Set up: A and B, for somebody who chose "Just tap"
-    const tapped: number[][] = []
-    const pressed = pair((x, y) => tapped.push([x, y]))
+  it('a or B asks first whether it was for the village, when tapping is the only way you walk', () => {
+    // 1. Set up: A and B, for somebody who chose "Just tap", with a door just under A and nothing else about
+    const asked: unknown[] = []
+    const pressed = pair((x, y, isNear) => {
+      asked.push([x, y, isNear])
+      return y === 372 || !isNear
+    })
 
-    // 2. Do one thing: come down 10 points under A, and then 16
-    land(725, 372)
-    lift()
-    land(725, 378)
+    // 2. Do one thing: come down on the door 10 points under A, then 10 points above it, and then 16 points under it
+    for (const [x, y] of [[725, 372], [725, 254], [725, 378]] as const) {
+      land(x, y)
+      lift()
+    }
 
-    // 3. Check: the first is A and nothing else, and the second is a tap on whatever is behind
+    // 3. Check: each was asked about, and only the one with nothing behind it was a press of A
+    expect(asked).toEqual([[725, 372, true], [725, 254, true], [725, 378, false]])
     expect(pressed).toEqual(['A'])
-    expect(tapped).toEqual([[725, 378]])
   })
 
   it('a shows A going down until it lifts, the same as one that hits', () => {

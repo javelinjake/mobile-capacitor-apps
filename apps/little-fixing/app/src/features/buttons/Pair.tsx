@@ -8,7 +8,7 @@ import { QuietCorner } from './QuietCorner'
 type Name = 'A' | 'B'
 
 /** A and B. They work the moment the thumb lands, so A never waits for the other thumb to let go of a direction. */
-export function Pair({ isSwapped, isGlass, quiet, hint, onA, onB, onTap }: {
+export function Pair({ isSwapped, isGlass, quiet, hint, onA, onB, onMiss }: {
   isSwapped: boolean
   isGlass: boolean
   /** Sideways: the corner of the screen they have to themselves. */
@@ -17,11 +17,8 @@ export function Pair({ isSwapped, isGlass, quiet, hint, onA, onB, onTap }: {
   hint: string | null
   onA: () => void
   onB: () => void
-  /**
-   * With "Just tap" there is no other way to walk, and a door can be right behind this corner. So there a tap that is near
-   * neither of them goes through to this.
-   */
-  onTap?: (x: number, y: number) => void
+  /** Hears a thumb that missed them first, and whether it was near enough to one to count. True when it was for the village. */
+  onMiss?: (x: number, y: number, isNear: boolean) => boolean
 }) {
   const a = useRef<HTMLButtonElement>(null)
   const b = useRef<HTMLButtonElement>(null)
@@ -44,9 +41,10 @@ export function Pair({ isSwapped, isGlass, quiet, hint, onA, onB, onTap }: {
   function pressNearer({ clientX, clientY }: PointerEvent) {
     const off = (button: HTMLButtonElement | null) => button ? offRound(button.getBoundingClientRect(), clientX, clientY) : Number.POSITIVE_INFINITY
     const [offA, offB] = [off(a.current), off(b.current)]
-    if (Math.min(offA, offB) > NEAR_BUTTON)
-      onTap?.(clientX, clientY)
-    else if (offA <= offB)
+    const isNear = Math.min(offA, offB) <= NEAR_BUTTON
+    if (onMiss?.(clientX, clientY, isNear) || !isNear)
+      return
+    if (offA <= offB)
       land('A', onA)
     else
       land('B', onB)

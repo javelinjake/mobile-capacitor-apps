@@ -3,11 +3,14 @@ import type { Ref } from 'react'
 import type { Session } from '@/game/session'
 import type { Box } from '@/lib/layout'
 import type { World } from '@/world/world'
+import { isOpenGround } from '@ld/little-fixing-core'
 import { useEffect, useImperativeHandle, useRef, useState } from 'react'
 
 export interface VillageHandle {
   /** A tap at this place on the screen. */
   tapAt: (x: number, y: number) => void
+  /** Whether somebody, something or a door is there to be tapped. */
+  isSomethingAt: (x: number, y: number) => boolean
 }
 
 /** Seconds to wait for the phone to give its graphics back before drawing on a new canvas instead. */
@@ -85,13 +88,20 @@ export function VillageWindow({ ref, session, box, view, bottomRoom, wordsRoom, 
     return () => clearTimeout(timer)
   }, [state])
 
-  function tapAt(x: number, y: number) {
+  function tileAt(x: number, y: number) {
     const rect = host.current?.getBoundingClientRect()
-    const tile = rect && world.current?.tileAt((x - rect.left) / view.scale, (y - rect.top) / view.scale)
+    return rect && world.current?.tileAt((x - rect.left) / view.scale, (y - rect.top) / view.scale)
+  }
+  function tapAt(x: number, y: number) {
+    const tile = tileAt(x, y)
     if (tile)
       session.tap(tile, tapsGround)
   }
-  useImperativeHandle(ref, () => ({ tapAt }))
+  function isSomethingAt(x: number, y: number) {
+    const tile = tileAt(x, y)
+    return !!tile && !isOpenGround(session.room, session.save, tile, session.actors)
+  }
+  useImperativeHandle(ref, () => ({ tapAt, isSomethingAt }))
 
   return (
     <div className="absolute overflow-hidden bg-neutral" style={box}>
@@ -113,7 +123,7 @@ export function VillageWindow({ ref, session, box, view, bottomRoom, wordsRoom, 
               <p>The picture won’t start. Your game is still here.</p>
               <button
                 type="button"
-                // Over the ground kept round the buttons, which in half of a split screen is all of the middle.
+                // Over the buttons and the ground they keep, which in half of a split screen is all of the middle.
                 className="btn btn-primary relative z-10"
                 onClick={() => {
                   setState('loading')
