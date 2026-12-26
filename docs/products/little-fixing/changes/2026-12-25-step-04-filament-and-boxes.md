@@ -21,7 +21,7 @@ About 385 orders in a game, each one a reprint with nothing to decide. And filam
 | Pat's van, from the notebook | On your step at seven tomorrow | Spools in threes, any mix, 15% cheaper, and £4 for the van. Twelve at most |
 | Your own (step 7) | When you have wound it | Beach filament, for nothing |
 
-- **It is a pad of Pat's slips, not a shop on the internet.** There is a button on the notebook's orders page, and one on the printer's page when a plastic has run out ("Order some for the morning").
+- **It is a pad of Pat's slips, not a shop on the internet.** There is a button on the notebook's orders page, and one on the printer's page when a plastic has run out ("Order some for the morning"), beside the plastics. A plastic that is on its way says so under its own name there.
 - **Order by five.** The van goes then. After five it comes the morning after next, and the page says so before you press.
 - **It works with no signal.** It is a page in a game. Nothing is sent anywhere.
 - Ordering opens on day 2, when Pat has told you about the van. Until you have heard it, the notebook says Pat is after a word. Nylon joins the list when the harbour opens, whether or not Dov's reel has been mended.
@@ -40,7 +40,7 @@ About 385 orders in a game, each one a reprint with nothing to decide. And filam
 | Glow | Glows after dark, in the world as well |
 | Beach | Speckled. Only ever your own, so it is never on a slip |
 
-A finish is for presents, side quests and the stall, where a thing in a finish sells for a third more, in whole pounds: £32 for a £24 box of dragon eggs. It never changes whether a repair works, because a repair cannot be printed in one, and nor can an order. For now only copies for the stall can. The spools stand on a rail of their own wherever your printers are, and glow is a light there at night.
+A finish is for presents, side quests and the stall, where a thing in a finish sells for a third more, in whole pounds: £32 for a £24 box of dragon eggs. It never changes whether a repair works, because a repair cannot be printed in one, and nor can an order. For now only copies for the stall can. The spools stand along the top of the shelf by your printers, wherever that is, and glow is a light there at night.
 
 ## Boxes
 
