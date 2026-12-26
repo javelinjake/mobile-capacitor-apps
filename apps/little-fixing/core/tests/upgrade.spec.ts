@@ -1,7 +1,7 @@
 import type { Print, Save } from '../src/rules/types'
 import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
-import { boxPays, boxStage } from '../src/rules/boxes'
+import { boxPays, boxStage, stillToLay } from '../src/rules/boxes'
 import { ownPrinters, printing } from '../src/rules/printers'
 import { decodeSave, SAVE_VERSION } from '../src/rules/save'
 import { UPGRADES } from '../src/rules/upgrades'
@@ -80,6 +80,22 @@ describe('a save from before there were boxes', () => {
     const inBoxesAt = (stage: string) => now.boxes.filter(box => boxStage(now, box) === stage).reduce((sum, { pieces }) => sum + pieces.length, 0)
     expect({ held: inBoxesAt('with-you'), ready: inBoxesAt('ready'), printing: has(printing(now)) }).toEqual(before)
     expect(now.printers.map(({ job }) => job && [job.part, job.plastic, job.left])).toEqual(old.printers.map(({ job }) => job && [job.part, job.plastic, job.left]))
+  })
+
+  it.each(saves)('never makes you wait for one thing because of another, or print anything twice: $name', ({ text, old }) => {
+    // 1. Set up: a village as it was stored, and what had not been started in it
+    const isStarted = (id: string) => [...old.carrying, ...old.shelf, ...printing(old)].some(print => print.for === id)
+    const notStarted = old.orders.filter(({ id }) => !isStarted(id)).map(({ item }) => item)
+
+    // 2. Do one thing: open it
+    const now = read(text)
+
+    // 3. Check: just those are still to print, in boxes with nothing in them but those, and each box that is ready is one parcel
+    const toLay = now.boxes.filter(box => stillToLay(now, box).length > 0)
+    const parcels = [...now.carrying, ...now.shelf].filter(isSold).map(print => print.for)
+    expect(toLay.flatMap(box => stillToLay(now, box)).toSorted()).toEqual(notStarted.toSorted())
+    expect(toLay.filter(box => stillToLay(now, box).length < box.pieces.length)).toEqual([])
+    expect(parcels.toSorted()).toEqual(now.boxes.filter(({ pieces }) => pieces.every(({ isDone }) => isDone)).map(({ id }) => id).toSorted())
   })
 
   it.each(saves)('loses nothing else at all: $name', ({ text, old }) => {

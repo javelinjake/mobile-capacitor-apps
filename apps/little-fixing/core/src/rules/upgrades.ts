@@ -26,8 +26,8 @@ function plasticOf(old: VersionOne, item: string): PlasticId | undefined {
 /**
  * Version 1 had orders, of one thing each. Now they are boxes: up to five orders in a box, oldest first, at the prices they
  * were ordered at. The ones that were ready go in boxes of their own, taped up and just as ready, and so do the ones in
- * your hands, so that nothing you could have been paid for today has to wait for something you have not printed. A print for
- * an order that is on a printer stays there, and goes in its box when it is done.
+ * your hands, so that nothing you could have been paid for today has to wait for something you have not printed. The ones
+ * on a printer stay there, and are kept apart from any that nobody has started, for the same reason.
  */
 function ordersIntoBoxes(stored: Stored): Stored {
   const old = stored as VersionOne
@@ -36,7 +36,7 @@ function ordersIntoBoxes(stored: Stored): Stored {
   const isFor = ({ id }: Order) => (print: Print) => print.for === id
   const groups = new Map<string, { plastic: PlasticId, isDone: boolean, orders: Order[] }>()
   for (const order of orders) {
-    const where = carrying.some(isFor(order)) ? 'held' : shelf.some(isFor(order)) ? 'ready' : 'to come'
+    const where = carrying.some(isFor(order)) ? 'held' : shelf.some(isFor(order)) ? 'ready' : jobs.some(isFor(order)) ? 'printing' : 'to come'
     const plastic = [...carrying, ...shelf, ...jobs].find(isFor(order))?.plastic ?? plasticOf(old, order.item)
     if (!plastic)
       continue
@@ -45,7 +45,7 @@ function ordersIntoBoxes(stored: Stored): Stored {
     let index = 0
     while (groups.get(so(index))?.orders.length === IN_A_BOX)
       index++
-    const group = groups.get(so(index)) ?? { plastic, isDone: where !== 'to come', orders: [] }
+    const group = groups.get(so(index)) ?? { plastic, isDone: where === 'held' || where === 'ready', orders: [] }
     groups.set(so(index), { ...group, orders: [...group.orders, order] })
   }
   const boxed = [...groups.values()].map((group, index) => ({ ...group, id: `box-${index + 1}` }))
