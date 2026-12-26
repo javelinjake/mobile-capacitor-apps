@@ -17,7 +17,7 @@ import { stepThrough } from '../step-through'
 import { useKeptFocus } from '../use-kept-focus'
 import { useSprings } from '../use-springs'
 import { BREAK_ROWS, Breaks, PLASTIC_ROWS, Plastics } from './Choices'
-import { afterWords, bagWords, brokeWords, clueWords, FRONT_AGAIN, LONGEST, LONGEST_ASKED, nextWords, outWords, pictureWords, readWords, signWords, TITLE, WHAT_BROKE } from './words'
+import { afterWords, bagWords, brokeWords, clueWords, FRONT_AGAIN, LONGEST, LONGEST_ASKED, nextWords, outWords, pictureWords, readWords, remarkWords, signWords, TITLE, WHAT_BROKE } from './words'
 
 const { asBookmark, fromBookmark, howItWent, isReadRight, mendingMorningFor } = mendingGame
 
@@ -212,7 +212,7 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
               </>
             )}
     >
-      <RoomFor className="lf-asked" longest={LONGEST_ASKED}><p role="status">{isShut || isSettled ? '' : broke === null ? WHAT_BROKE : nextWords(thing, broke)}</p></RoomFor>
+      <RoomFor className="lf-asked" longest={LONGEST_ASKED}><p role="status">{isShut ? '' : isSettled ? remarkWords(save, tickets, index) : broke === null ? WHAT_BROKE : nextWords(thing, broke)}</p></RoomFor>
       <div data-arrows className="grid [&>*]:[grid-area:1/1]">
         {/* Kept there to hold the room open, so that the picture never changes size. */}
         <div className="invisible" aria-hidden="true" inert><Plastics isOnlyRoom picked={null} onChoose={() => {}} /></div>

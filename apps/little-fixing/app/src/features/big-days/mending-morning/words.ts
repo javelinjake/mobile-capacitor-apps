@@ -1,5 +1,6 @@
-import type { mendingGame } from '@ld/little-fixing-core'
-import { breakCalled, BREAKS, mendingGame as game, mendingThings, village } from '@ld/little-fixing-core'
+import type { mendingGame, Save } from '@ld/little-fixing-core'
+import type { Ticket } from '@/world/art/big-days/mending-morning/table'
+import { breakCalled, BREAKS, mendingGame as game, mendingRemarks, mendingThings, village, yearOf } from '@ld/little-fixing-core'
 
 /** What the page of Mending Morning says itself. What everybody says about their own things is in `core/src/story/big-days/mending-morning-things.ts`. */
 
@@ -47,6 +48,16 @@ export function readWords(thing: Thing, { broke, plastic }: Reading): string {
   return knewHow ? `It wanted ${thing.plastic}, not ${plastic}.` : `This time ${how}, and it wanted ${thing.plastic}.`
 }
 
+/** Whoever has something to say about how you are getting on, once one is settled. Nobody has once they all are: that is the end of it. */
+export function remarkWords({ day }: Pick<Save, 'day'>, tickets: readonly Ticket[], index: number): string {
+  const kind = tickets[index]
+  if (!kind || !tickets.includes(null))
+    return ''
+  const remarks = mendingRemarks[(yearOf(day) - 1) % mendingRemarks.length]![kind]
+  const { who, words } = remarks[tickets.filter(ticket => ticket === kind).length - 1]!
+  return `${who}: ${words}`
+}
+
 export const goodFor = (plastic: string) => village.plastics.find(({ id }) => id === plastic)!.inShort
 
 /** The most there will ever be to say, so that there is always room for it. */
@@ -58,7 +69,9 @@ export const LONGEST = game.THINGS.flatMap(thing => [
   afterWords(thing, true),
   afterWords(thing, false),
 ]).reduce(longer)
-export const LONGEST_ASKED = game.THINGS.flatMap(thing => BREAKS.map(({ id }) => nextWords(thing, id))).reduce(longer)
+export const LONGEST_ASKED = game.THINGS.flatMap(thing => BREAKS.map(({ id }) => nextWords(thing, id)))
+  .concat(mendingRemarks.flatMap(({ right, taped }) => [...right, ...taped].map(({ who, words }) => `${who}: ${words}`)))
+  .reduce(longer)
 
 function longer(one: string, other: string): string {
   return other.length > one.length ? other : one

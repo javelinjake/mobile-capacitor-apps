@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { BREAKS, mendingGame, mendingThings, setUps } from '../src'
+import { BREAKS, mendingGame, mendingRemarks, mendingThings, setUps } from '../src'
 import { suits } from '../src/check/clues'
 import { bagsAt } from '../src/games/mending-morning'
 
@@ -68,6 +68,17 @@ describe('the eight bags', () => {
     }
   })
 
+  it('are in no order anybody could learn', () => {
+    // 1. Set up: thirty villages, and who is first in each
+    const saves = Array.from({ length: 30 }, (_, seed) => ({ seed: seed + 1, day: 6 }))
+
+    // 2. Do one thing: see who puts their bag down first
+    const first = new Set(saves.map(save => mendingMorningFor(save)[0]!.who))
+
+    // 3. Check: most of them have been, somewhere
+    expect(first.size).toBeGreaterThanOrEqual(6)
+  })
+
   it('are brought by exactly the people who come', () => {
     // 1. Set up: everybody on the pavement that morning
     const comes = setUps['mending-morning']!.comes.map(({ who }) => who)
@@ -93,6 +104,20 @@ describe('a morning cut short', () => {
     expect(muddled).toEqual(['right', 'taped'])
     expect(full).toHaveLength(7)
     expect(none).toEqual([])
+  })
+})
+
+describe('what is said round the table as you go', () => {
+  it('is something for each of the first seven, right or taped, and none of it twice in two years', () => {
+    // 1. Set up: this year’s remarks and the next’s
+    const [now, next] = mendingRemarks
+
+    // 2. Do one thing: put them all in one pile
+    const pile = [now.right, now.taped, next.right, next.taped]
+
+    // 3. Check: seven of each, and twenty-eight different things to say
+    expect(pile.map(remarks => remarks.length)).toEqual([7, 7, 7, 7])
+    expect(new Set(pile.flat().map(({ words }) => words)).size).toBe(28)
   })
 })
 

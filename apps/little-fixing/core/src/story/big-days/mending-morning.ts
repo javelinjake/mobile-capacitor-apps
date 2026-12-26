@@ -3,6 +3,7 @@ import type { BigDayWords } from './types'
 import { BREAKS } from '../../games/breaks'
 import { THINGS } from '../../games/mending-morning'
 import { tell, voice } from '../say'
+import { mendingRemarks } from './mending-morning-remarks'
 import { mendingThings } from './mending-morning-things'
 
 const sunita = voice('Sunita')
@@ -209,5 +210,6 @@ export const mendingMorning: BigDayWords = {
       return [id, [tell(sign), ...[brings, clue, right, taped].map(words => ({ who, words }))]]
     })),
     breaks: BREAKS.map(kind => tell(kind.tell)),
+    remarks: mendingRemarks.flatMap(({ right, taped }) => [...right, ...taped]),
   },
 }

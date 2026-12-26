@@ -29,8 +29,13 @@ const people = Object.entries(rules.people).map(([who, things]) => things.map(th
 export const THINGS: readonly BrokenThing[] = people.flat()
 export const thingCalled = (id: ThingId): BrokenThing => THINGS.find(thing => thing.id === id)!
 
-/** Two things each, or three: after this many years everybody is back to the first. */
-export const YEARS_BEFORE_AGAIN = 6
+/** Two things each, or three: after this many years everybody is back to the first, and it is the same eight again. */
+export const YEARS_BEFORE_AGAIN = people.reduce((years, { length }) => {
+  let both = years
+  while (both % length > 0)
+    both += years
+  return both
+}, 1)
 
 /** What everybody brings when they are all this far down their own lists. */
 export const bagsAt = (turn: number): BrokenThing[] => people.map(things => things[turn % things.length]!)

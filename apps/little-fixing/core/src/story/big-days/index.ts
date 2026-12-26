@@ -3,6 +3,7 @@ import { madeForADay } from '../../rules/big-day-set-ups'
 import { longTable } from './long-table'
 import { mendingMorning } from './mending-morning'
 
+export { mendingRemarks } from './mending-morning-remarks'
 export { mendingThings, type ThingWords } from './mending-morning-things'
 export type { BigDayEnd, BigDayThingWords, BigDayWords, Says } from './types'
 

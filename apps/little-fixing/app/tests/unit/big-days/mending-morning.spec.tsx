@@ -1,5 +1,5 @@
 import type { mendingGame } from '@ld/little-fixing-core'
-import { bigDayWords, breakCalled, mendingGame as game, mendingThings, village } from '@ld/little-fixing-core'
+import { bigDayWords, breakCalled, mendingGame as game, mendingRemarks, mendingThings, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
@@ -179,6 +179,31 @@ describe('mending Morning', () => {
     expect(page.shown().save.bigDays['mending-morning']).toEqual({ year: 1, went: 'all', place: 8 })
     expect(page.shown().line?.words).toBe(bigDayWords['mending-morning']!.ends.all!.says[0]!.words)
     expect(page.shown().save.minute).toBe(save.minute + 60)
+  })
+
+  it('has somebody say something as each one is settled, something else the next year, and nobody over the last', () => {
+    // 1. Set up: the same morning this year and the next
+    const said = (day: number) => {
+      const page = openPage(PAGE, { save: { ...save, day }, here: HERE })
+      const queue = queueIn(page)
+      const remarks = queue.map((thing, index) => {
+        read(index === 1 ? { ...thing, broke: thing.broke === 'worn' ? 'snapped' : 'worn' } : thing)
+        const { textContent } = page.container.querySelector('.lf-asked [role="status"]')!
+        if (index < queue.length - 1)
+          press('Next, please')
+        return textContent
+      })
+      cleanup()
+      return remarks
+    }
+
+    // 2. Do one thing: play both, with the second bag read wrong
+    const [now, next] = [said(6), said(6 + 84)]
+
+    // 3. Check: the words for the first right, the first taped and the second right, and other people’s the next year
+    const inOrder = ({ right, taped }: typeof mendingRemarks[number]) => [right[0], taped[0], ...right.slice(1, 6)].map(line => `${line!.who}: ${line!.words}`)
+    expect(now).toEqual([...inOrder(mendingRemarks[0]), ''])
+    expect(next).toEqual([...inOrder(mendingRemarks[1]), ''])
   })
 
   it('costs nothing to look at and go away again, and counts as having been once you have seen to somebody', () => {
