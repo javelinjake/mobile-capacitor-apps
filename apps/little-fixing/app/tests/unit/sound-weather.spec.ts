@@ -30,6 +30,18 @@ describe('the sound of the sky', () => {
     expect(heard).toEqual(all.map(({ id, area }) => soundOf(id, area)))
   })
 
+  it('is the very same sound the second time, so nothing starts again', () => {
+    // 1. Set up: the station in the rain
+    const first = under('station', RAIN)
+
+    // 2. Do one thing: go out and come back in
+    under('garden', RAIN)
+    const second = under('station', { ...RAIN })
+
+    // 3. Check: the same object, which is how the player knows to leave it running
+    expect(second).toBe(first)
+  })
+
   it('has rain on four kinds of roof, and none of them sounds like another', () => {
     // 1. Set up: somewhere under each
     const places: RoomId[] = ['kitchen', 'flats', 'works', 'lens-room']
