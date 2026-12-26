@@ -1,6 +1,6 @@
-import type { Save } from '../src'
+import type { Save, Who } from '../src'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { bigDayLeft, bigDaySoFar, bigDayWords, haveBeenTo, placeAtTheBigDay, saysOfBigDays, scenes, setUps, sleep, talkTo, toMakeForADay, village, wake, wantsYou, whereIs } from '../src'
+import { bigDayLeft, bigDaySoFar, bigDayWords, haveBeenTo, saysOfBigDays, scenes, setUps, sleep, talkTo, toMakeForADay, village, wake, wantsYou, whereIs } from '../src'
 import { bigDayDone, bigDayLater, pressBigDayThing, toTheBigDay } from '../src/play/big-days'
 import { bigDays, firstDayOf } from '../src/rules/big-days'
 import { everywhere, fitted, plenty, printers, questsOver, saveWith } from './save-with'
@@ -91,12 +91,18 @@ describe('when it is on', () => {
     expect(lines).toEqual(['The Long Table is at 6:00pm', words.next, words.next, null])
   })
 
+  /** Standing just there, on the quay. */
+  const isAt = (save: Save, who: Who, [x, y]: readonly number[]) => {
+    const place = whereIs(village, save, who)
+    return place?.room === 'harbour' && place.at.x === x && place.at.y === y
+  }
+
   it('has whoever runs it there an hour before, everybody while it is on, and nobody gone home for an hour after', () => {
     // 1. Set up: an hour and a minute before, an hour before, as it opens, an hour after it closes, and a minute after that
     const minutes = [opens - 61, opens - 60, opens, closes + 59, closes + 60]
 
     // 2. Do one thing: count who has come for it
-    const come = minutes.map(minute => table.comes.filter(({ who }) => placeAtTheBigDay(on(first, minute), who) !== null).map(({ who }) => who))
+    const come = minutes.map(minute => table.comes.filter(({ who, at }) => isAt(on(first, minute), who, at)).map(({ who }) => who))
 
     // 3. Check: nobody, Mags by herself, everybody twice, and nobody
     expect(come.map(({ length }) => length)).toEqual([0, 1, 10, 10, 0])
@@ -155,7 +161,7 @@ describe('when it is on', () => {
     const save = on(first, opens + 1)
 
     // 2. Do one thing: see where he is before, and after
-    const at = [save, bigDayDone(village, save, id, { went: 'gravy' }).save].map(now => placeAtTheBigDay(now, 'Len')?.at.x)
+    const at = [save, bigDayDone(village, save, id, { went: 'gravy' }).save].map(now => whereIs(village, now, 'Len')?.at.x)
     setUps[id] = table
 
     // 3. Check: at the table to begin with, and then in his chair
