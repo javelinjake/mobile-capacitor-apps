@@ -77,7 +77,7 @@ A near miss gives the same tick as a hit, and the button goes down the same for 
 
 The rule is in `docs/mobile-ux.md`: buttons that float over something you can tap need a quiet corner.
 
-**What the browser showed.** At the four sizes, for every way of walking, all three sizes of button, and swapped and not (96 ways in all), 73,000 real taps on a grid over both corners and round Controls. None of them set off a walk, except on the walking side with "Follows thumb" and "Just tap", where they are meant to. With the corners taken away, 17 to 19 of 21 near misses did.
+**What the browser showed.** At the four sizes, for every way of walking, all three sizes of button, and swapped and not (96 ways in all), 47,000 real taps on a grid over both corners and round Controls. None of them set off a walk, except where they are meant to: on the walking side with "Follows thumb" and "Just tap", and beside A and B with "Just tap". With the corners taken away, 17 to 19 of 21 near misses did.
 
 **Not tried:** a real thumb on a real phone.
 
