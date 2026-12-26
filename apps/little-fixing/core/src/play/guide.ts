@@ -151,12 +151,11 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   if (stuck[0] ?? place?.to)
     return stuck[0] ?? place!
   // Everybody this side of the tram has all they need, and no number of nights or bigger places will change that.
-  const needsTicket = save.fitted['tram-lever'] !== undefined && !save.hasTicket
-  const isAllDoneHere = needsTicket && village.parts.every(({ id, area }) => save.fitted[id] || !canGo(save, area))
+  const isAllDoneHere = !save.hasTicket && village.parts.every(({ id, area }) => save.fitted[id] || !canGo(save, area))
   const saving = isAllDoneHere ? null : place
-  // Not a job, only something to say. Len has the ticket, and there is no getting on without that. Anybody else keeps while
-  // you are saving up, and is better than being told that nobody needs anything.
-  const teller = wantsYou(village, save).find(who => isInReach(village, save, who) && (saving === null || (needsTicket && who === 'Len')))
+  // Not a job, only something to say. One of them is Len with the ticket, and there is no getting on without that. Once you
+  // have it they keep while you are saving up, and are still better than being told that nobody needs anything.
+  const teller = wantsYou(village, save).find(who => isInReach(village, save, who) && (saving === null || !save.hasTicket))
   if (teller)
     return { words: `${teller} is after a word`, to: { who: teller } }
   // An empty day. There is nowhere to send you but bed, and that goes past all of them at once. What you are saving up for is
