@@ -3,7 +3,7 @@ import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Session } from '@/game/session'
 import { canFind, canOrder, doorTowards, find, gearBought, guide, isForJob, measured, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
-import { createBeachcomber } from './beachcomber'
+import { createBeachcomber, sortTen } from './beachcomber'
 import { createHand } from './hand'
 
 const FRAME = 1 / 20
@@ -84,7 +84,7 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
       case 'ordering': return session.act(before => orderPlaced(village, before, slipFor(before)))
       case 'bedtime': return session.goToBed(sleepsInUntil(village, save()) ? 'slept-in' : 'slept')
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
-      case 'sorting': return beachcomber.sort()
+      case 'sorting': return sortTen(session)
       default: return session.closePage()
     }
   }

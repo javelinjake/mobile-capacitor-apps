@@ -173,8 +173,8 @@ const ROOMS: Partial<Record<RoomId, PlaceSound>> = {
 
   'chandlery': { loops: { room: 0.6, sea: 0.25 } },
   // As near as it gets, and then out in the middle of it.
-  'tideline': { loops: { sea: 1, wind: 0.08 }, gulls: 0.9 },
-  'sandbank': { loops: { sea: 0.9, wind: 0.25 }, gulls: 0.5 },
+  'tideline': { loops: { sea: 0.85, wind: 0.08 }, gulls: 0.9 },
+  'sandbank': { loops: { sea: 0.7, wind: 0.25 }, gulls: 0.5 },
   'tram': { loops: { machines: 0.45 } },
   'arcade': { loops: { room: 0.6, planks: 0.35 } },
   'dome': { loops: { room: 0.4, wind: 0.25 } },

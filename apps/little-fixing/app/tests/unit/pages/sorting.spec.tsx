@@ -2,8 +2,8 @@ import type { Save, Tub } from '@ld/little-fixing-core'
 import { bitWords, onTheBelt, tubNames, TUBS, woundSaying } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { layoutFor } from '@/features/sorting/layout'
 import { leaveIn } from '@/features/sorting/halfway'
+import { layoutFor } from '@/features/sorting/layout'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
 import { standInCanvas } from '../canvas'
 import { FingerEvent } from '../finger'
@@ -36,7 +36,7 @@ const soFar = () => screen.getByRole('img', { name: /of ten sorted/ }).getAttrib
 const saying = () => screen.getByRole('status').textContent
 const theBit = () => screen.getByRole('button', { name: /^Turn (over|it back)[. ](?!$)/ })
 /** Long enough for any spool to go round. */
-const wait = () => {
+function wait() {
   for (let turn = 0; turn < 40; turn++)
     act(() => void vi.advanceTimersByTime(400))
 }

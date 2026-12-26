@@ -6,6 +6,9 @@ import { afterWinding, beachRules, beachWound, canGo, canSort, isTideOut, lyingA
 const EVERY = 2
 const NOON = 12 * 60
 
+/** Every bit in the tub it goes in, and the spool on to the rack. */
+export const sortTen = (session: Session) => session.act(before => afterWinding(beachWound(before, onTheBelt(before).map(({ tub }) => tub)).save))
+
 /** Goes along the beach on the way to the day, some mornings, and to Dov’s tubs when there is enough to sort. */
 export function createBeachcomber(session: Session, { goTo, goToThing, deal }: { goTo: (room: RoomId) => void, goToThing: (room: RoomId, id: string) => void, deal: () => void }) {
   const save = (): Save => session.getShown().save
@@ -40,7 +43,5 @@ export function createBeachcomber(session: Session, { goTo, goToThing, deal }: {
       goAlongTheSand()
       return true
     },
-    /** Every bit in the tub it goes in, and the spool on to the rack. */
-    sort: () => session.act(before => afterWinding(beachWound(before, onTheBelt(before).map(({ tub }) => tub)).save)),
   }
 }
