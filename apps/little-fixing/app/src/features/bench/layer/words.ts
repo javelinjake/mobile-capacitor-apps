@@ -14,7 +14,7 @@ const LAYING: Record<NozzleHeight, string> = {
   high: 'Too high. Hold it down.',
 }
 const HOW_IT_WENT = {
-  neat: 'Flat as an envelope, all the way along.',
+  neat: 'Flat as an envelope. That isn’t going anywhere.',
   fine: 'It’s a bit wavy, but it’s stuck. That’ll do.',
 } as const
 const HOW = 'Hold to lower the nozzle, let go to raise it, and lay it flat.'
