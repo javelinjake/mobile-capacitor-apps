@@ -28,13 +28,16 @@ export function isSameDress(one: Dress, other: Dress) {
   return one.month === other.month && one.weather === other.weather && one.where === other.where && (one.day === other.day || !DAY_BY_DAY.includes(one.month))
 }
 
+/** What is left out on a Wednesday, by the doors of that place. */
+const leftOut = (room: string) => apart.DOORS.filter(door => door.room === room).map(({ id }) => id)
+
 /** Green, and not growing outdoors: paint, a sock, a tomato under glass, the van’s green tape, the railcar, a book, a bottle, what is left out on kerb day, and the marrow, who has a cushion. */
 export const KEPT: Partial<Record<RoomId, readonly string[]>> = {
   allotments: ['marrow', 'hose', 'joint', 'standpipe', 'free-box', 'flask', 'bicycle', 'rosette', 'quest-judging-table'],
   harbour: ['quest-mags-bottle'],
   station: ['railcar', 'levers', 'booth', 'model-railway', 'tea-bar', 'tea-table', 'signal-box', 'lost-property', 'suitcase', 'trolley'],
-  street: ['greenhouse', 'tomatoes', 'shop', 'quest-box-of-books', 'quest-swap-shelf', 'quest-swap-shelf-lane', 'quest-message-bottle', 'quest-ticket-punch', 'skip', ...apart.DOORS.map(({ id }) => id)],
-  garden: ['on-the-step', 'mending', 'parcel', ...apart.DOORS.map(({ id }) => id)],
+  street: ['greenhouse', 'tomatoes', 'shop', 'quest-box-of-books', 'quest-swap-shelf', 'quest-swap-shelf-lane', 'quest-message-bottle', 'quest-ticket-punch', apart.SKIP.id, ...leftOut('street')],
+  garden: ['on-the-step', 'mending', 'parcel', ...leftOut('garden')],
   ...villageKept,
 }
 
