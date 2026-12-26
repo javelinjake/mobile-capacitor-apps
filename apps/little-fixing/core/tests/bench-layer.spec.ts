@@ -95,6 +95,29 @@ describe('the first layer', () => {
     expect(results).toEqual(['lost', 'lost'])
   })
 
+  it('has a way to go drawn on it the first time and after four neat ones, and not in between', () => {
+    // 1. Set up: somebody who has never laid one, and people with none, three, four and nine neat ones behind them
+    const skills = [{}, { layer: 0 }, { layer: 3 }, { layer: 4 }, { layer: 9 }]
+
+    // 2. Do one thing: open the line and the corners for each of them
+    const shown = [layerSkill, cornersSkill].map(({ begin }) => skills.map(known => begin({ ...start, save: { ...atThePrinter, skills: known } }).isShown))
+
+    // 3. Check: the same for both
+    expect(shown).toEqual([[true, false, false, true, true], [true, false, false, true, true]])
+  })
+
+  it('never puts the nozzle through the bed, or up out of sight', () => {
+    // 1. Set up: somebody who never lets go, and somebody who taps once
+    const [low, high] = [() => true, () => false]
+
+    // 2. Do one thing: play a whole line each way
+    const [scraped, dropped] = [playLine(low), playLine(high)]
+
+    // 3. Check: it is on the bed at the lowest, and still in the picture at the highest
+    expect(Math.min(...scraped.line)).toBe(0)
+    expect(dropped.nozzle).toBe(LAYER.nozzleHighest)
+  })
+
   it('waits for you to begin, and takes eight seconds from there', () => {
     // 1. Set up: the page, which has been open for a minute with nobody touching it
     const page = layerSkill.begin(start)
@@ -150,6 +173,19 @@ describe('the first layer', () => {
   })
 })
 
+describe('a nest there is no plastic for, or no job', () => {
+  it('takes nothing, and never leaves you owing', () => {
+    // 1. Set up: a flap with no ASA left, and one nobody has asked for
+    const saves = [{ ...atThePrinter, spools: { ...atThePrinter.spools, ASA: 0 } }, { ...atThePrinter, asked: [] }]
+
+    // 2. Do one thing: lose the first layer of each
+    const after = saves.map(save => loseLayer(village, save, 'letterbox-flap', 'ASA'))
+
+    // 3. Check: the very same saves
+    expect(after.map((save, index) => save === saves[index])).toEqual([true, true])
+  })
+})
+
 describe('doing the corners instead', () => {
   it('is neat when the paper drags at all four, with no clock in it anywhere', () => {
     // 1. Set up: the page, where every knob has some way to go
@@ -164,6 +200,19 @@ describe('doing the corners instead', () => {
     expect(cornersSkill.result(done)).toBe('neat')
     expect(cornersSkill.result(cornersSkill.move(page, { do: 'settle' }))).toBe('fine')
     expect(cornersSkill.result(page)).toBeNull()
+  })
+
+  it('never has a corner that is right already, and one that is wrong is enough for it not to be neat', () => {
+    // 1. Set up: the page on a hundred different days, and one of them with all but the last corner turned
+    const days = Array.from({ length: 100 }, (_, day) => cornersSkill.begin({ ...start, save: { ...atThePrinter, day: day + 1 } }))
+    const three = days[0]!.corners.slice(0, -1).reduce((now, { right }, corner) => cornersSkill.move(now, { do: 'turn', corner, to: right }), days[0]!)
+
+    // 2. Do one thing: settle for three out of four
+    const result = cornersSkill.result(cornersSkill.move(three, { do: 'settle' }))
+
+    // 3. Check: there was something to do at every corner of every one, and three is only fine
+    expect(days.flatMap(({ corners }) => corners).filter(({ at, right }) => at === right)).toEqual([])
+    expect(result).toBe('fine')
   })
 
   it('is the same four corners if you leave and come back, and shows you the right ones the first time', () => {

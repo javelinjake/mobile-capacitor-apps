@@ -53,6 +53,30 @@ describe('what a job asks for', () => {
     expect(asked).toEqual(pieces.map(piece => piece.filter(isInTheGame)))
   })
 
+  it('is the last thing any piece of the lens gear asked for, when you make a piece of it again', () => {
+    // 1. Set up: all eight in, and one more to make because you would like to do it better
+    const save: Save = { ...jobs('lens-gear'), found: ['lens-gear'], fitted: { 'lens-gear': { day: 1, plastic: 'Nylon', pieces: 8 } } }
+    const inTheGame = find(village, 'lens-gear').eachPiece!.map(piece => piece.filter(isInTheGame))
+
+    // 2. Do one thing: ask what it wants
+    const asked = asksFor(village, save, 'lens-gear')
+
+    // 3. Check: the last of them, and not the last piece, which asked for nothing and could never be neat
+    expect(asked).toEqual(inTheGame.findLast(piece => piece.length > 0))
+  })
+
+  it('is nothing for a job that is not in the notebook', () => {
+    // 1. Set up: nobody has asked for the hatch catch
+    const save = jobs()
+
+    // 2. Do one thing: ask what it wants, and try to settle it
+    const [skills, after] = [asksFor(village, save, 'hatch-catch'), settle(village, save, 'hatch-catch', 'fit', 'neat')]
+
+    // 3. Check: nothing, and the very same save
+    expect(skills).toEqual([])
+    expect(after).toBe(save)
+  })
+
   it('goes by the pieces that are printing as well as the ones that are in', () => {
     // 1. Set up: the first piece on the large printer
     const save = startPrint(village, jobs('lens-gear'), 'large', 'lens-gear', 'Nylon')
@@ -180,6 +204,17 @@ describe('getting good at it', () => {
 
     // 3. Check: one more in each, and then nothing but having met them
     expect(after.map(({ skills }) => skills)).toEqual([{ fit: 1, layer: 1 }, { fit: 0, layer: 0 }, { fit: 0, layer: 0 }])
+  })
+
+  it('only ever goes up: settling another one never starts the count again', () => {
+    // 1. Set up: somebody with five neat fits behind them
+    const save = { ...jobs('hatch-catch'), skills: { fit: 5 } }
+
+    // 2. Do one thing: get the next one wrong
+    const after = settle(village, save, 'hatch-catch', 'fit', 'too-tight')
+
+    // 3. Check: still five
+    expect(after.skills).toEqual({ fit: 5 })
   })
 
   it('shows you where to look after four, and gives you a button after eight', () => {

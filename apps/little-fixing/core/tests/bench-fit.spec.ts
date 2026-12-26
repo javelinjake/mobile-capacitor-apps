@@ -89,6 +89,18 @@ describe('a test ring', () => {
     expect(after.map(({ stop }) => stop)).toEqual([0, 1, 2])
   })
 
+  it('cannot be argued with: a stop it crossed off is not to be chosen', () => {
+    // 1. Set up: the catch, which turns, with a ring printed for it
+    const page = fitSkill.begin({ village, save: printRing(village, atTheHatch, 'hatch-catch'), part: hatch })
+
+    // 2. Do one thing: choose each stop it crossed off
+    const after = page.crossed.map(stop => fitSkill.move(page, { do: 'choose', stop }))
+
+    // 3. Check: there were some, and the page is the very same each time
+    expect(after.length).toBeGreaterThan(0)
+    expect(after.every(state => state === page)).toBe(true)
+  })
+
   it('is remembered when you leave the page and come back tomorrow', () => {
     // 1. Set up: a ring printed, and the page left there
     const after = printRing(village, atTheHatch, 'hatch-catch')

@@ -74,6 +74,31 @@ describe('a neat job', () => {
 describe('doing it again', () => {
   const done = fitCatch(holding({ mistake: 'too-tight' }))
 
+  it('never takes a brass hook away, however the next one comes out, and lets you put that right', () => {
+    // 1. Set up: after the ending, somebody wants another of a catch that was neat, and yours is too tight
+    const brass = { ...fitted('gate-handle'), 'hatch-catch': { day: 1, plastic: 'ASA', pieces: 1, isNeat: true } } satisfies Save['fitted']
+    const save = holding({ mistake: 'too-tight' }, { day: 90, fitted: brass })
+
+    // 2. Do one thing: fit it
+    const after = fitCatch(save)
+
+    // 3. Check: still brass, and squeaking, and it can go back in the notebook
+    expect(isNeatJob(village, after, 'hatch-catch')).toBe(true)
+    expect(whatShows(village, after, 'hatch-catch')).toBe('too-tight')
+    expect(canDoAgain(village, after, 'hatch-catch')).toBe(true)
+  })
+
+  it('goes in the notebook once, however often you ask', () => {
+    // 1. Set up: a squeaking catch that is in the notebook again already
+    const save = doAgain(village, done, 'hatch-catch')
+
+    // 2. Do one thing: ask again
+    const after = doAgain(village, save, 'hatch-catch')
+
+    // 3. Check: the very same save
+    expect(after).toBe(save)
+  })
+
   it('is for anything that was not neat, and nothing that was', () => {
     // 1. Set up: a catch that squeaks, one that was only fine, one that was neat, and nothing fitted at all
     const saves = [done, fitCatch(holding()), fitCatch(holding({ isNeat: true })), holding()]
@@ -153,6 +178,30 @@ describe('a mistake', () => {
     // 3. Check: it squeaks, the pier is open, and the money is all there
     expect(whatShows(village, after, 'big-wheel-gear')).toBe('too-tight')
     expect([after.open.includes('pier'), after.cash - save.cash]).toEqual([true, 90])
+  })
+
+  it('in one piece of the lens gear still shows when the pieces after it are right', () => {
+    // 1. Set up: seven pieces in, one of them too loose, and a neat one in your hands
+    const save = saveWith({ day: 30, open: everywhere, asked: ['lens-gear'], carrying: [{ part: 'lens-gear', plastic: 'Nylon' }], fitted: { 'lens-gear': { day: 29, plastic: 'Nylon', pieces: 7, mistake: 'too-loose' } } })
+
+    // 2. Do one thing: fit it
+    const after = fit(village, save, 'lens-gear', 0)
+
+    // 3. Check: the light comes on, and it rattles
+    expect(after.fitted['lens-gear']!.pieces).toBe(8)
+    expect(whatShows(village, after, 'lens-gear')).toBe('too-loose')
+  })
+
+  it('is not drawn on something that has given way: broken is broken', () => {
+    // 1. Set up: a catch too tight and in the wrong plastic
+    const save = fitCatch(holding({ plastic: 'PLA', mistake: 'too-tight' }))
+
+    // 2. Do one thing: wait until it cracks
+    const after = untilDay(save, 5)
+
+    // 3. Check: cracked, with nothing else to see
+    expect([save, after].map(then => whatShows(village, then, 'hatch-catch'))).toEqual(['too-tight', null])
+    expect(hasCracked(village, after, 'hatch-catch')).toBe(true)
   })
 })
 
