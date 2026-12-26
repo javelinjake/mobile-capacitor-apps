@@ -174,7 +174,7 @@ describe('the pegboard', () => {
 describe('a brass hook', () => {
   const CATCH = 'hatch-catch'
   const catchThat = (came: Partial<Save['fitted'][string]>, patch: Partial<Save> = {}): Partial<Save> => ({ fitted: { [CATCH]: { day: 1, plastic: find(village, CATCH).plastic, pieces: 1, ...came } }, ...patch })
-  const again = () => screen.queryByRole('button', { name: 'Make it again, for a brass hook' })
+  const again = () => screen.queryByRole('button', { name: /^Make it again/ })
   const hook = () => hooks()[find(village, CATCH).number - 1]!
 
   it('is on anything that could not have come out better, drawn and said', () => {
@@ -208,7 +208,7 @@ describe('a brass hook', () => {
   it('says to put it right, and not for a brass hook, when the hook is brass and what is in it is not right', () => {
     // 1. Set up: somebody’s second catch, which squeaks, on the hook the first one turned brass
     const { shown } = openPegboard(catchThat({ isNeat: true, mistake: 'too-tight' }))
-    const forBrass = again()
+    const asks = again()!.textContent
 
     // 2. Do one thing: ask to make it again, and look at the board again after
     press('Make it again, to put it right')
@@ -217,7 +217,7 @@ describe('a brass hook', () => {
     openPegboard(save)
 
     // 3. Check: no promise of a hook it has already, before or after, and it is back in the notebook
-    expect(forBrass).toBeNull()
+    expect(asks).not.toMatch(/brass/)
     screen.getByText(/making it again, to put it right\. What’s in still works/)
     expect(save.asked).toEqual([CATCH])
   })

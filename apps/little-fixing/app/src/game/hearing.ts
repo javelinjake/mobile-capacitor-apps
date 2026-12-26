@@ -36,11 +36,14 @@ function wrongWith(save: Save, words: string): Showing | null {
   return part ? whatShows(village, save, part) : null
 }
 
-/** A job that has just gone in and could not have come out better. The quick ones have nothing in them to be neat at. */
+/**
+ * A job that has just gone in and could not have come out better. The quick ones have nothing in them to be neat at, and a
+ * second one that squeaks is nothing to ring a bell for, whatever its hook is made of.
+ */
 function isJustNeat(before: Save, after: Save): boolean {
   return Object.keys(after.fitted).some((id) => {
     const { skills = [], eachPiece = [] } = find(village, id)
-    return after.fitted[id] !== before.fitted[id] && skills.length + eachPiece.length > 0 && isNeatJob(village, after, id)
+    return after.fitted[id] !== before.fitted[id] && skills.length + eachPiece.length > 0 && isNeatJob(village, after, id) && !whatShows(village, after, id)
   })
 }
 

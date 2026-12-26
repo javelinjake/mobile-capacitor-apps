@@ -1,9 +1,16 @@
 import type { Print, Save } from '@ld/little-fixing-core'
-import { describe, expect, it } from 'vitest'
+import type { Showtime } from '@/world/flourish'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { pickedUp } from '@/game/noticing'
 import { newGame } from '@/game/store'
 import { brassAt } from '@/world/brass'
+import { createFlourish } from '@/world/flourish'
 import { HOPS_FOR, lapseAt, PRINTS_FOR } from '@/world/lapse'
+import { standInCanvas } from './canvas'
+
+afterEach(() => {
+  vi.restoreAllMocks()
+})
 
 const start = newGame(1).save
 const print = (part: string, where: Partial<Print> = {}): Print => ({ part, plastic: 'ASA', ...where })
@@ -76,5 +83,66 @@ describe('the brass hook', () => {
     // 3. Check: one still picture, the whole time
     expect(new Set(looks.map(look => JSON.stringify(look))).size).toBe(1)
     expect(looks[0]!.sparks).toEqual([])
+  })
+})
+
+/** The two shows in a room with nothing else in it. Says how many pictures of theirs there are to see after each save. */
+function inTheRoom({ isCalm = false, since = 0.5 } = {}) {
+  standInCanvas()
+  const shown = new Set<object>()
+  function image() {
+    const one: Record<string, unknown> = {}
+    const same = () => one
+    for (const does of ['setDepth', 'setOrigin', 'setTexture', 'setPosition', 'setAlpha', 'setCrop'])
+      one[does] = same
+    one.setVisible = (is: boolean) => {
+      is ? shown.add(one) : shown.delete(one)
+      return one
+    }
+    return one
+  }
+  const scene = { add: { image }, textures: { addCanvas: () => {} } } as unknown as Parameters<typeof createFlourish>[0]
+  const flourish = createFlourish(scene, 0, id => id)
+  const stage = { id: 'bedroom', middleOf: () => ({ x: 40, y: 40 }), bedOf: () => ({ x: 20, y: 20 }) } as unknown as Showtime['stage']
+  return (save: Save, part: string | null = null): number => {
+    flourish.draw({ session: { save, fitted: { part, since } } as unknown as Showtime['session'], stage, isCalm, seconds: 1 / 60, you: { x: 0, y: 0 } })
+    return shown.size
+  }
+}
+
+describe('who gets a show', () => {
+  const fitted = (part: string, came: Partial<Save['fitted'][string]>): Save => ({ ...start, fitted: { [part]: { day: 1, plastic: 'ASA', pieces: 1, ...came } } })
+
+  it('is a neat job with something in it to be neat at, and not a quick one, or a second one that squeaks', () => {
+    // 1. Set up: a neat catch, one that is only fine, one that squeaks on a hook that is brass already, and the garden gate
+    const jobs = [
+      { part: 'hatch-catch', save: fitted('hatch-catch', { isNeat: true }) },
+      { part: 'hatch-catch', save: fitted('hatch-catch', {}) },
+      { part: 'hatch-catch', save: fitted('hatch-catch', { isNeat: true, mistake: 'too-tight' }) },
+      { part: 'gate-handle', save: fitted('gate-handle', { isNeat: true }) },
+    ]
+
+    // 2. Do one thing: look at each, half a second after it went in
+    const pictures = jobs.map(({ part, save }) => inTheRoom()(save, part))
+
+    // 3. Check: sparks and a hook for the first, and nothing at all for the others. The gate looks as it always has
+    expect(pictures[0]).toBeGreaterThan(8)
+    expect(pictures.slice(1)).toEqual([0, 0, 0])
+  })
+
+  it('is any print you pick up, and none with "Steady lights" on', () => {
+    // 1. Set up: a catch lying on the printer
+    const waiting: Save = { ...start, shelf: [print('hatch-catch', { printer: 'printer-1' })] }
+    const holding: Save = { ...waiting, shelf: [], carrying: waiting.shelf }
+
+    // 2. Do one thing: pick it up, with things moving and with them still
+    const pictures = [false, true].map((isCalm) => {
+      const look = inTheRoom({ isCalm })
+      look(waiting)
+      return look(holding)
+    })
+
+    // 3. Check: the print and the nozzle over it, and then nothing
+    expect(pictures).toEqual([2, 0])
   })
 })

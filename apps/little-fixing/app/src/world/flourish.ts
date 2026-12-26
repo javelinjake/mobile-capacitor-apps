@@ -1,8 +1,9 @@
+import type { Save } from '@ld/little-fixing-core'
 import type * as Phaser from 'phaser'
 import type { Stage } from './stage'
 import type { PickedUp } from '@/game/noticing'
 import type { Session } from '@/game/session'
-import { find, isNeatJob, village } from '@ld/little-fixing-core'
+import { find, isNeatJob, village, whatShows } from '@ld/little-fixing-core'
 import { pickedUp } from '@/game/noticing'
 import { paintHook, paintSpark } from './art/brass'
 import { ICON_SIZE } from './art/icons'
@@ -19,10 +20,13 @@ const OVER_YOUR_HEAD = 31
 /** How far the nozzle can go along the rail over a small print. */
 const NOZZLE_GOES = RAIL_WIDE.small - 6
 
-/** A job with something in it to be neat at. The quick ones get their brass hook without a word, or a show. */
-function isWorthAShow(part: string) {
+/**
+ * A job with something in it to be neat at, that is. The quick ones get their brass hook without a word, or a show, and a
+ * second one that squeaks gets none, whatever its hook is made of.
+ */
+function isWorthAShow(save: Save, part: string) {
   const { skills = [], eachPiece = [] } = find(village, part)
-  return skills.length + eachPiece.length > 0
+  return skills.length + eachPiece.length > 0 && isNeatJob(village, save, part) && !whatShows(village, save, part)
 }
 
 export interface Showtime {
@@ -55,7 +59,7 @@ export function createFlourish(scene: Phaser.Scene, depth: number, iconOf: (id: 
   let lapse: (PickedUp & { x: number, y: number, since: number, room: string }) | null = null
 
   function drawBrass({ session: { fitted: { part, since }, save }, stage, isCalm }: Showtime) {
-    const look = part && isWorthAShow(part) && isNeatJob(village, save, part) ? brassAt(since, isCalm) : null
+    const look = part && isWorthAShow(save, part) ? brassAt(since, isCalm) : null
     const middle = look && stage.middleOf(part!)
     sparks.forEach((spark, index) => {
       const at = middle ? look!.sparks[index] : undefined

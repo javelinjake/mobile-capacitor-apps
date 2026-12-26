@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
-import { cornersSkill, find, LAYER, village } from '@ld/little-fixing-core'
+import { cornersSkill, find, LAST_TURN, LAYER, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { haptics } from '@/lib/feedback'
@@ -199,6 +199,38 @@ describe('laying the first line', () => {
     expect(said()).toMatch(/^Too high/)
   })
 
+  it.each([
+    { what: 'a call comes in', does: () => fireEvent(window, new Event('blur')) },
+    { what: 'the app goes away', does: () => fireEvent(document, new Event('visibilitychange')) },
+  ])('lets go when $what', ({ does }) => {
+    // 1. Set up: at the bed, holding until it is too low
+    layingIt(1)
+    fireEvent.pointerDown(bed(), { pointerId: 1 })
+    wait(1200)
+
+    // 2. Do one thing: have something else take the screen, with the thumb still down
+    does()
+    wait(2500)
+
+    // 3. Check: the nozzle came up
+    expect(said()).toMatch(/^Too high/)
+  })
+
+  it('leaves Space and Enter to whatever other button you are on', () => {
+    // 1. Set up: at the bed, on the button for the corners
+    layingIt(1)
+    const corners = screen.getByRole('button', { name: 'Corners instead' })
+    const before = said()
+
+    // 2. Do one thing: press both on it
+    const isLeftAlone = [' ', 'Enter'].map(key => fireEvent.keyDown(corners, { key }))
+    wait(300)
+
+    // 3. Check: the browser gets them, to press that button with, and the line has not begun
+    expect(isLeftAlone).toEqual([true, true])
+    expect(said()).toBe(before)
+  })
+
   it('takes no notice of the second half of a double tap on the button that opened it', () => {
     // 1. Set up: on the printer’s page, about to print
     const page: AppPage = { kind: 'printer', printer: PRINTER, item: FLAP, plastic: 'PETG' }
@@ -265,7 +297,7 @@ describe('getting past it with no steady hand', () => {
       // 3. Check: it is on the printer in what you picked, and every page has gone
       expect(job(shown().save)).toMatchObject({ part: FLAP, plastic: 'PETG' })
       expect(shown().page).toBeNull()
-      expect(shown().save.settled[FLAP] ?? {}).not.toHaveProperty('layer', 'neat')
+      expect(job(shown().save)).not.toHaveProperty('isNeat')
       cleanup()
     }
   })
@@ -312,18 +344,25 @@ describe('getting past it with no steady hand', () => {
   })
 
   it('says in words what the paper is doing at the corner you turned', () => {
-    // 1. Set up: the corners
+    // 1. Set up: the corners, and one of them that can be too low and too high
     updatePrefs({ hasSteadyHands: true })
-    layingIt(1)
-    const [first] = screen.getAllByRole('group')
+    const { save } = layingIt(1).shown()
+    const { corners } = cornersSkill.begin({ village, save, part: find(village, FLAP), printer: PRINTER })
+    const index = corners.findIndex(({ right }) => right > 0 && right < LAST_TURN)
+    const corner = screen.getAllByRole('group')[index]!
 
-    // 2. Do one thing: turn one all the way down
-    for (let turn = 0; turn < 9; turn++)
-      fireEvent.click(within(first!).getByRole('button', { name: / down/ }))
+    // 2. Do one thing: turn it all the way down, and then all the way up
+    const turnIt = (way: RegExp) => {
+      for (let turn = 0; turn < LAST_TURN; turn++)
+        fireEvent.click(within(corner).getByRole('button', { name: way }))
+      return [said(), corner.querySelector('.lf-corner-paper')!.textContent]
+    }
+    const [low, high] = [turnIt(/ down/), turnIt(/ up/)]
 
-    // 3. Check: which corner and what to do about it, and the corner says the same
-    expect(said()).toMatch(/^Back left is loose/)
-    within(first!).getByText('Loose')
+    // 3. Check: which corner and which way to turn it, and the corner says the same
+    const name = corner.getAttribute('aria-label')
+    expect(low).toEqual([`${name} is loose. Turn it up.`, 'Loose'])
+    expect(high).toEqual([`${name} is stuck. Turn it down.`, 'Stuck'])
   })
 })
 
