@@ -17,6 +17,8 @@ export type { Box, Failed, Kind, Piece, Thing } from './things/types'
 
 /** Where they are left, the skip, and the bench in your room. In tiles: across, down, and how many wide and high. */
 export const { doors: DOORS, skip: SKIP, bench: BENCH } = numbers
+/** How many screws and springs you keep from each of them. */
+export const FOR_THE_JAR = numbers.forTheJar
 
 /** What has been pulled, in order. One that takes two goes is in it twice. */
 export type Pulls = readonly string[]

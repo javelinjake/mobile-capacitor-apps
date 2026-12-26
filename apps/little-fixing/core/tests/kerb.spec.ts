@@ -58,6 +58,18 @@ describe('kerb day', () => {
     expect(onTheKerb(took)).toBeNull()
   })
 
+  it('puts nothing in the road before you can get out of the gate to see it', () => {
+    // 1. Set up: the first Wednesday, with the gate still stuck, and with it mended
+    const stuck = saveWith({ day: 3, open: ['home'], seen: ['first-morning'] })
+
+    // 2. Do one thing: ask what is outside somebody’s door
+    const found = [stuck, out(3)].map(save => onTheKerb(save)?.id ?? null)
+
+    // 3. Check: nothing to hear about yet, and then a toaster
+    expect(found).toEqual([null, 'toaster'])
+    expect(takeHome(stuck, 'kerb')).toBe(stuck)
+  })
+
   it('has one in the skip by the works as well, from the end of August, and never the same one', () => {
     // 1. Set up: a Wednesday before there is a skip, and one after, with three taken home already
     const [before, later] = [24, 31].map(day => out(day, { apart: taken(3) }))
@@ -144,6 +156,17 @@ describe('under your arm and on to the bench', () => {
     expect([pressed.save, slept].map(after => [underYourArm(after).length, onTheBench(after).map(({ id }) => id)])).toEqual([[0, ['toaster']], [0, ['toaster']]])
   })
 
+  it('is the very same village when there is nothing under your arm to put down', () => {
+    // 1. Set up: a toaster that is on the bench already
+    const save = putDown(takeHome(out(3), 'kerb'))
+
+    // 2. Do one thing: put it down again
+    const after = putDown(save)
+
+    // 3. Check: nothing has changed
+    expect(after).toBe(save)
+  })
+
   it('stays as far apart as you left it, for another day', () => {
     // 1. Set up: a toaster with its sticker off
     const save = pullOff(putDown(takeHome(out(3), 'kerb')), 'sticker')
@@ -168,6 +191,17 @@ describe('knowing why it failed', () => {
     // 3. Check: nobody minds the first, and the second is worth having
     expect(wrong).toBe(save)
     expect([right.designs, right.apart.jar, right.apart.done, right.apart.off]).toEqual([['toast-rack'], 3, ['toaster'], []])
+  })
+
+  it('never gives you a drawing you have already got', () => {
+    // 1. Set up: a toaster in bits, and its drawing on your shelf from somewhere else
+    const save = { ...inBits(putDown(takeHome(out(3), 'kerb'))), designs: ['toast-rack'] }
+
+    // 2. Do one thing: say what went wrong
+    const after = workOut(save, 'melted')
+
+    // 3. Check: still one of it, and the screws are yours all the same
+    expect([after.designs, after.apart.jar]).toEqual([['toast-rack'], 3])
   })
 
   it('cannot be said until everything else is off', () => {
@@ -215,6 +249,17 @@ describe('one from the jar', () => {
     expect(after.map(save => [whatShows(village, save, 'radio-knob'), save.cracks, save.apart.jar, save.fitted['radio-knob']!.isNeat])).toEqual([[null, [], 2, undefined], [null, [], 2, undefined]])
   })
 
+  it('is never spent on something that is waiting for a new one', () => {
+    // 1. Set up: a radio that rattles, with three in the jar, and Len has asked for another knob
+    const save = out(5, { ...rattling, asked: ['radio-knob'], apart: { ...kerbOver, jar: 3 } })
+
+    // 2. Do one thing: try the jar on it
+    const after = putRight(village, save, 'radio-knob')
+
+    // 3. Check: the very same village, and three in the jar for something else
+    expect(after).toBe(save)
+  })
+
   it('is never spent on something with nothing wrong with it, or when there is none', () => {
     // 1. Set up: a radio that is fine, and one that rattles with an empty jar
     const fine = out(5, { fitted: fitted('radio-knob'), apart: { ...kerbOver, jar: 3 } })
@@ -239,6 +284,19 @@ describe('hearing about kerb day', () => {
 
     // 3. Check: both Wednesdays, and then none
     expect(days).toEqual([[3, 10], []])
+  })
+
+  it('is not on the calendar when the last thing there is will be in the skip instead', () => {
+    // 1. Set up: a day after the skip came, with two things left in the world, and with one
+    const saves = [10, 11].map(count => out(36, { apart: taken(count) }))
+
+    // 2. Do one thing: look at next month’s Wednesday today, and then live to see it
+    const promised = saves.map(save => whatsOn(village, save, 45).some(({ kind }) => kind === 'kerb'))
+    const there = saves.map(save => kerbThings({ ...save, day: 45 }).length > 0)
+
+    // 3. Check: what it promised is what there was
+    expect(promised).toEqual([true, false])
+    expect(there).toEqual(promised)
   })
 
   it('is one line from Bex, only while it is still out there, and in May only on the one day', () => {

@@ -4,7 +4,7 @@ import { writeMiddle } from '../kit/letters'
 import { DEEP, GLINT } from '../mat/carve'
 import { box, PLUM } from '../paint'
 import { CHESTNUT, CORAL, CREAMY, crumbs, gear, HONEY, IRON, marked, screw, SCREW_DOWN, screwHole, shiny, STEEL, TEAL, wire, YELLOW } from './bits'
-import { either, oval, part, rounded, solid } from './shape'
+import { either, oval, part, ringed, rounded, solid, stacked } from './shape'
 
 /** The toaster, the whisk and the bread bin, and everything in them. */
 
@@ -13,7 +13,7 @@ const CRUST = ['#D08A4A', '#B3692F', '#8A4A24', '#5E2F1B'] as const
 const CRUMB = '#E8BE7C'
 
 export const toaster: Bits = {
-  base: solid(rounded(12), CORAL, marked(shiny, (brush) => {
+  base: solid(rounded(12), CORAL, (brush) => {
     // Two rows of hot wire either side of where the toast goes.
     box(brush, PLUM, 9, 9, 82, 36)
     box(brush, IRON[3], 10, 10, 80, 34)
@@ -30,12 +30,12 @@ export const toaster: Bits = {
     crumbs(CRUMB, 9)(brush, 0, 0)
     for (const [x, y] of [[20, 64], [33, 58], [47, 66], [60, 60], [74, 65]] as const)
       box(brush, CRUMB, x, y, 2, 1)
-  })),
+  }),
   pieces: {
     'sticker': solid(rounded(2), CREAMY, (brush, width) => {
       box(brush, CORAL[1], 0, 0, width, 2)
-      writeMiddle(brush, 'Nothing', 0, 4, width, PLUM)
-      writeMiddle(brush, 'in here', 0, 10, width, CORAL[2])
+      writeMiddle(brush, 'Nothing', 0, 3, width, PLUM)
+      writeMiddle(brush, 'in here', 0, 9, width, CORAL[2])
     }),
     'screw-left': screw(),
     'screw-right': screw(),
@@ -114,7 +114,12 @@ export const whisk: Bits = {
       box(brush, YELLOW[0], 40, 16, 7, 2)
       writeMiddle(brush, '1 2 3', 30, 27, 27, CREAMY[3])
     })),
-    'cable': wire(IRON, 5, [0, 0.4], [0.4, 0], [0.75, 0.35], [0.3, 0.75], [0.75, 1], [1, 0.7]),
+    // Twice round, and the end of it left where it was dropped.
+    'cable': stacked(
+      solid(ringed(0, 0.34, 0.9, 0.86, 4), IRON, undefined, { light: 0, dark: 1 }),
+      solid(ringed(0.1, 0, 1, 0.52, 4), IRON, undefined, { light: 0, dark: 1 }),
+      wire(IRON, 5, [0.9, 0.3], [0.96, 0.62], [0.5, 0.86], [0.96, 1]),
+    ),
     'motor': solid(rounded(5), STEEL, (brush, width, height) => {
       for (let y = 4; y < height - 4; y += 3)
         box(brush, '#C46A3A', 7, y, width - 14, 2)

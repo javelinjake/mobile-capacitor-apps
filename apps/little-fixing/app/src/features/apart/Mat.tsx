@@ -13,6 +13,8 @@ import { capital } from './words'
 const ORDINARY = { width: 374, height: 420 }
 /** A thumb is never as near as it thinks it is. In points. */
 const NEAR = 22
+/** Milliseconds. Two taps closer together than this are one finger that has not noticed yet that there is nothing left to take off. */
+const DOUBLE = 400
 /** These start to come the moment you touch them. Anything else can be dragged. */
 const AT_ONCE: readonly apart.Kind[] = ['screw', 'clip', 'bee', 'water']
 const dots = () => typeof window === 'undefined' ? 1 : Math.max(1, window.devicePixelRatio || 1)
@@ -63,6 +65,7 @@ export function Mat({ thing, bits: { pulls, motion, tug }, chosen, isShown, isCa
   }, [paint])
   useEffect(() => motion.onChange(paint), [motion, paint])
 
+  const lastDown = useRef(-DOUBLE)
   const held = useRef<{ id: string, x: number, y: number } | null>(null)
   function onDown(event: PointerEvent<HTMLElement>) {
     if (event.button > 0)
@@ -70,8 +73,10 @@ export function Mat({ thing, bits: { pulls, motion, tug }, chosen, isShown, isCa
     // The keyboard stays where it was.
     event.preventDefault()
     haptics.tick('light')
+    const isDouble = event.timeStamp - lastDown.current < DOUBLE
+    lastDown.current = event.timeStamp
     if (isFound)
-      return onFailed()
+      return isDouble ? undefined : onFailed()
     const { left, top } = event.currentTarget.getBoundingClientRect()
     const id = painter.touched(pulls, (event.clientX - left - edge.x) / pixel, (event.clientY - top - edge.y) / pixel, NEAR / pixel)
     const piece = thing.pieces.find(one => one.id === id)

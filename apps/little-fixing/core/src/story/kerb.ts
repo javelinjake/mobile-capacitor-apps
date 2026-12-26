@@ -62,7 +62,7 @@ export function creaks(on: readonly string[], first: readonly string[], stuck?: 
     return `It creaks. ${stuck ?? 'Something’s still got hold of it.'}`
   const [holder] = on
   if (first.length > 0 && !on.some(name => first.includes(name)))
-    return `It creaks. Something’s under ${first[0]}, and it’s holding on.`
+    return `It creaks. It’s further down than it looks. Start with ${first[0]}.`
   return `It creaks. ${capital(on.find(name => first.includes(name)) ?? holder!)} is still on it.`
 }
 

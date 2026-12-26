@@ -2,9 +2,9 @@ import type { Draw } from './shape'
 import type { Bits } from './things'
 import { writeMiddle } from '../kit/letters'
 import { DEEP, GLINT, STUFF } from '../mat/carve'
-import { box, PLUM } from '../paint'
+import { box, picture, PLUM } from '../paint'
 import { BLUE, BRASS, CORAL, CREAMY, gear, IRON, mainspring, marked, PINK, PLUMMY, RUBBER, screw, SCREW_DOWN, screwDown, screwHole, shiny, slots, STEEL, TEAL, wire, YELLOW } from './bits'
-import { along, either, oval, part, rounded, solid, without } from './shape'
+import { along, dome, either, oval, part, ringed, rounded, solid, stacked, without } from './shape'
 
 /** The desk lamp, the alarm clock and the reading light, and everything in them. */
 
@@ -64,7 +64,12 @@ export const deskLamp: Bits = {
     weight: solid(rounded(5), STEEL, marked(shiny, (brush, width, height) => {
       writeMiddle(brush, '2 KG', 0, height / 2, width, PLUM)
     })),
-    flex: wire(CREAMY, 4, [0, 0.9], [0.3, 0.75], [0.46, 0.1], [0.66, 0.35], [0.38, 0.75], [0.44, 0.3], [0.75, 0.6], [1, 0]),
+    // In at one end, round the loop, and out at the other over the top of it.
+    flex: stacked(
+      wire(CREAMY, 4, [0, 1], [0.24, 0.9], [0.5, 0.62], [0.68, 0.24]),
+      solid(ringed(0.24, 0.1, 0.8, 0.92, 4), CREAMY, undefined, { light: 0, dark: 1 }),
+      wire(CREAMY, 4, [0.36, 0.3], [0.56, 0.62], [0.82, 0.56], [1, 0]),
+    ),
   },
   laid: { screw: SCREW_DOWN },
   failed: {
@@ -84,11 +89,24 @@ function clip() {
   })
 }
 
-const bell = solid(oval, BRASS, marked(shiny, (brush, width, height) => {
-  box(brush, PLUM, width / 2 - 3, height / 2 - 3, 6, 6)
-  box(brush, BRASS[0], width / 2 - 2, height / 2 - 2, 4, 4)
-  box(brush, BRASS[2], width / 2, height / 2, 2, 2)
-}))
+/** A bell on its stalk, with a lip round the bottom of it. And whatever has been stuffed up inside. */
+function bell(isStuffed: boolean): Draw {
+  const outside = [part(rounded(1), 0.42, 0, 0.6, 0.2), part(dome, 0.06, 0.1, 0.94, 0.72), part(rounded(2), 0, 0.6, 1, 0.8)]
+  const rung = solid(either(...outside), BRASS, (brush, width, height) => {
+    const lip = Math.round(height * 0.6)
+    box(brush, BRASS[3], 2, lip - 1, width - 4, 1)
+    box(brush, BRASS[0], 2, lip, width - 4, 1)
+    for (const [x, y, wide, high] of [[7, 6, 2, 3], [5, 9, 2, 3], [9, 4, 4, 2]] as const)
+      box(brush, GLINT, x, y, wide, high)
+  })
+  if (!isStuffed)
+    return stacked(solid(part(rounded(1), 0.4, 0.7, 0.6, 1), IRON), rung)
+  // Somebody’s sock.
+  return stacked(solid(either(part(rounded(2), 0.3, 0.66, 0.72, 1), part(rounded(2), 0.3, 0.8, 0.86, 1)), TEAL, (brush, width, height) => {
+    for (let x = 0; x < width; x += 4)
+      box(brush, CREAMY[1], x, 0, 2, height)
+  }), rung)
+}
 
 const face = solid(oval, CREAMY, (brush, width, height) => {
   const [middleX, middleY] = [width / 2, height / 2]
@@ -98,8 +116,25 @@ const face = solid(oval, CREAMY, (brush, width, height) => {
     const size = isQuarter ? 3 : 2
     box(brush, isQuarter ? CORAL[1] : PLUM, Math.round(middleX + Math.cos(turn) * 20 - size / 2), Math.round(middleY + Math.sin(turn) * 20 - size / 2), size, size)
   }
-  writeMiddle(brush, 'Early', 0, height / 2 + 7, width, CREAMY[3])
+  // Over the hands, which have not moved for months.
+  writeMiddle(brush, 'Early', 0, height / 2 - 15, width, CREAMY[3])
   box(brush, PLUM, middleX - 1, middleY - 1, 3, 3)
+})
+
+/** Glass, in a ring. You can see through it, so whatever is under it shows. */
+const clockGlass: Draw = (width, height) => picture(width, height, (brush) => {
+  brush.globalAlpha = 0.26
+  brush.drawImage(solid(oval, [GLASSY[1], GLASSY[1], GLASSY[1], GLASSY[1]])(width, height), 0, 0)
+  brush.globalAlpha = 0.75
+  for (let step = 0; step < 14; step++) {
+    box(brush, GLINT, 11 + step, 26 - step, 3, 1)
+    box(brush, GLINT, 17 + step, 27 - step, 1, 1)
+  }
+  // Somebody’s thumb.
+  for (const [across, down, wide] of [[2, 0, 5], [0, 2, 9], [1, 4, 7], [0, 6, 9], [2, 8, 5]] as const)
+    box(brush, GLINT, 38 + across, 42 + down, wide, 1)
+  brush.globalAlpha = 1
+  brush.drawImage(solid(ringed(0, 0, 1, 1, 4), GLASSY)(width, height), 0, 0)
 })
 
 export const alarmClock: Bits = {
@@ -116,30 +151,9 @@ export const alarmClock: Bits = {
     }
   }),
   pieces: {
-    'bell-left': bell,
-    'bell-right': solid(oval, BRASS, marked(shiny, (brush, _width, height) => {
-      // Somebody’s sock, stuffed in the end of it.
-      box(brush, PLUM, 5, height - 11, 16, 9)
-      box(brush, TEAL[1], 6, height - 10, 14, 7)
-      for (let x = 7; x < 20; x += 4)
-        box(brush, CREAMY[1], x, height - 10, 2, 7)
-    })),
-    'glass': solid(oval, GLASSY, (brush, width, height) => {
-      // You can see the face through it.
-      const [w, h] = [width - 8, height - 8]
-      brush.drawImage(face(w, h), 4, 4)
-      brush.globalAlpha = 0.38
-      box(brush, GLASSY[1], 0, 0, width, height)
-      brush.globalAlpha = 0.6
-      for (let step = 0; step < 18; step++) {
-        box(brush, GLINT, 10 + step, 28 - step, 3, 1)
-        box(brush, GLINT, 17 + step, 30 - step, 1, 1)
-      }
-      // A thumb print.
-      for (const y of [40, 42, 44, 46])
-        box(brush, GLINT, 38 + (y % 4), y, 7, 1)
-      brush.globalAlpha = 1
-    }),
+    'bell-left': bell(false),
+    'bell-right': bell(true),
+    'glass': clockGlass,
     'hands': solid(either(along(4, [0.5, 0.52], [0.06, 0.34]), along(4, [0.5, 0.52], [0.5, 0.98]), part(oval, 0.34, 0.36, 0.66, 0.66)), CORAL, undefined, { light: 0, dark: 1 }),
     face,
     'cog-big': gear(16, BRASS),
@@ -202,7 +216,7 @@ export const readingLight: Bits = {
       box(brush, '#F8D2B4', 16, 16, 8, 6)
     })),
     'battery-top': battery(true),
-    'battery-bottom': battery(true),
+    'battery-bottom': battery(false),
     'hood': solid(oval, CORAL, marked(shiny, slots(CORAL[3], 3, [0.3, 0.62], [0.7, 0.8]), (brush) => {
       screwHole(30, 12)(brush, 0, 0)
     })),

@@ -42,9 +42,9 @@ export function onTheKerb(save: Save): Thing | null {
   return left(save)[inTheSkip(save) ? 1 : 0] ?? null
 }
 
-/** Whether anybody would put something out on that day, as far as anybody can tell today. */
+/** Whether anybody would put something out on that day, as far as anybody can tell today. The skip has first call on what is left. */
 export function isKerbDay(save: Save, day: number): boolean {
-  return isWednesday(day) && (day === save.day ? onTheKerb(save) !== null : left(save).length > 0)
+  return isWednesday(day) && (day === save.day ? onTheKerb(save) !== null : left(save).length > (inTheSkip({ ...save, day }) ? 1 : 0))
 }
 
 /** Under your arm it goes, where it is in the way of nothing. */

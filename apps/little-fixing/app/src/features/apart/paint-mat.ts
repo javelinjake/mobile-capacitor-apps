@@ -9,7 +9,7 @@ import { FALLS } from '@/world/art/icons/breaks'
 import { shadowOf } from '@/world/art/mat/carve'
 import { box, picture, YELLOW } from '@/world/art/paint'
 import { poseOf } from './flights'
-import { maskOf } from './mask'
+import { filledIn, maskOf } from './mask'
 import { CREAKS, WINKS } from './motion'
 
 /** The thing on the mat, and everything that has come off it, laid out beside it. */
@@ -49,7 +49,11 @@ export function createMatPainter(thing: Thing, bits: Bits, { width, height, thin
   const [failedX, failedY, failedWide, failedHigh] = thing.failed.at
   const on = new Map(thing.pieces.map(({ id, at: [, , wide, high] }) => [id, looksOf(bits.pieces[id]!(wide, high))]))
   const down = new Map(thing.pieces.map(({ id }) => [id, bits.laid?.[id] ? looksOf(bits.laid[id].draw(bits.laid[id].width, bits.laid[id].height)) : on.get(id)!]))
-  const masks = new Map(thing.pieces.map(({ id }) => [id, maskOf(on.get(id)!.picture)]))
+  const masks = new Map(thing.pieces.map(({ id }) => {
+    const { picture: source } = on.get(id)!
+    const mask = maskOf(source)
+    return [id, mask && filledIn(mask, source.width, source.height)]
+  }))
   const failedMask = maskOf(failed.picture)
 
   /** The middle of a piece while it is on, in pixels of the mat. */
@@ -158,18 +162,22 @@ export function createMatPainter(thing: Thing, bits: Bits, { width, height, thin
     }
   }
 
-  /** What is under a finger there, from the top down, or as near as makes no difference. Null when it is only the mat. */
+  /**
+   * What is under a finger there, from the top down, or as near as makes no difference. Null when it is only the mat. A
+   * finger that lands on something held, right beside what is holding it, meant that: a small screw on a big cover.
+   */
   function touched(pulls: apart.Pulls, x: number, y: number, slop: number): string | null {
     const [across, tall] = [(x - corner.x) / large, (y - corner.y) / large]
     const seen = apart.inSight(thing, pulls).map(piece => ({ id: piece.id, at: apart.whereItIs(piece, pulls), mask: masks.get(piece.id) ?? null }))
     const under = [...seen, { id: apart.FAILED, at: thing.failed.at, mask: failedMask && ((left: number, top: number) => failedMask(left + FALLS, top + FALLS)) }]
     const isIn = ([left, top, wide, high]: apart.Box) => across >= left && tall >= top && across < left + wide && tall < top + high
     const hit = under.find(({ at, mask }) => mask ? mask(across - at[0], tall - at[1]) : isIn(at))
-    if (hit)
-      return hit.id
     const farFrom = ([left, top, wide, high]: apart.Box) => Math.hypot(Math.max(left - across, 0, across - left - wide), Math.max(top - tall, 0, tall - top - high)) * large
-    const [nearest] = seen.map(({ id, at }) => ({ id, far: farFrom(at) })).toSorted((a, b) => a.far - b.far)
-    return nearest && nearest.far <= slop ? nearest.id : null
+    const nearestOf = (all: typeof seen, within: number) => all.map(({ id, at }) => ({ id, far: farFrom(at) })).filter(({ far }) => far <= within).toSorted((a, b) => a.far - b.far)[0]?.id ?? null
+    if (!hit)
+      return nearestOf(seen, slop)
+    const holding = apart.heldBy(thing, pulls, hit.id).filter(({ id }) => apart.isFree(thing, pulls, id))
+    return nearestOf(seen.filter(({ id }) => holding.some(piece => piece.id === id)), slop / 2) ?? hit.id
   }
 
   return { paint, touched }

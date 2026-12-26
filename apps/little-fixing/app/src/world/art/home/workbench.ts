@@ -1,10 +1,11 @@
+import { apart } from '@ld/little-fixing-core'
 import { icon } from '../icons'
 import { box, outlined, picture, PLUM, shade, YELLOW } from '../paint'
 
 /** The bench Bex puts up in your room, for taking things apart, and the jar on the end of it. */
 
-/** How many screws and springs the jar holds: three from each of the twelve. */
-const FULL = 36
+/** How many screws and springs the jar holds: all there are to have. */
+const FULL = apart.THINGS.length * apart.FOR_THE_JAR
 export const JAR_LEVELS = 10
 /** One goes in, and there is something to see. After that it goes up as it fills. */
 export const levelOf = (jar: number) => jar === 0 ? 0 : Math.min(JAR_LEVELS, 1 + Math.floor(jar / FULL * (JAR_LEVELS - 1)))

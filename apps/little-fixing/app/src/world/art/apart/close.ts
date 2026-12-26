@@ -1,6 +1,6 @@
-import type { apart } from '@ld/little-fixing-core'
 import type { Brush } from '../paint'
 import type { Bits } from './things'
+import { apart } from '@ld/little-fixing-core'
 import { FALLS } from '../icons/breaks'
 import { wordsWide, write } from '../kit/letters'
 import { oval } from '../kit/shapes'
@@ -110,13 +110,13 @@ function paintDrawing(makes: string): HTMLCanvasElement {
   })
 }
 
-/** Three go in, one after another, and the lid goes on. In parts of the whole of it, from 0 to 1. */
+/** They go in one after another, and the lid goes on. In parts of the whole of it, from 0 to 1. */
 const FALLING = { apart: 0.2, takes: 0.3, lid: 0.82 }
-const NEW_ONES = 3
+const NEW_ONES = apart.FOR_THE_JAR
 /** The lid is off, and there is this much air over the jar for them to fall through. */
 const AIR = 16
 
-/** The jar off your bench, with that many screws and springs in it, the last three still on their way. Thirty-six fill it. */
+/** The jar off your bench, with that many screws and springs in it, the last few still on their way. */
 function paintJar(count: number, through: number): HTMLCanvasElement {
   const [width, height] = [44, 60 + AIR]
   const screw = SCREW_DOWN.draw(SCREW_DOWN.width, SCREW_DOWN.height)

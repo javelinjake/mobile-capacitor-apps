@@ -1,6 +1,6 @@
 import type { Village } from '../rules/types'
 import type { Line } from '../story'
-import { THINGS } from '../games/apart'
+import { FOR_THE_JAR, THINGS } from '../games/apart'
 import { BREAKS } from '../games/breaks'
 import { rooms } from '../places/rooms'
 import { everyPart } from '../rules/items'
@@ -81,7 +81,7 @@ function onTheKerb(): Said[] {
     ]),
     ...BREAKS.flatMap(({ id, name, tell, next }) => each(id, [name, tell, next])),
     ...lines('kerb', [...firstUnderArm, ...underArm, ...skipEmpty, ...kerb.putRight(0), ...kerb.putRight(12)]),
-    ...each('kerb', [TAP_ONE, BACK_TO_IT, ALL_OUT, ...Object.values(notThat), kerb.forTheJar(3, true), kerb.forTheJar(3, false)]),
+    ...each('kerb', [TAP_ONE, BACK_TO_IT, ALL_OUT, ...Object.values(notThat), kerb.forTheJar(FOR_THE_JAR, true), kerb.forTheJar(FOR_THE_JAR, false)]),
   ]
 }
 

@@ -141,6 +141,28 @@ describe('taking something apart', () => {
     expect(bits()).toContain(document.activeElement)
   })
 
+  it.each(apart.THINGS.map(thing => [thing.id, thing] as const))('has room already for everything it will say, so the picture never changes size: %s', (id, thing) => {
+    // 1. Set up: it on the bench, whole, and the words that room is kept for
+    open(id)
+    const room = [...document.querySelectorAll('.lf-more p.invisible')].map(({ textContent }) => textContent!)
+
+    // 2. Do one thing: pull at everything in sight, held or not, until there is nothing left to pull
+    const heard: string[] = [said()!]
+    for (const next of allOff(thing)) {
+      for (const { dataset } of bits().filter(one => one.dataset.piece !== next && one.textContent!.includes(' on it') && !one.textContent!.includes('Nothing’s on it'))) {
+        fireEvent.click(bit(dataset.piece!))
+        heard.push(said()!)
+      }
+      if (bit(next))
+        fireEvent.click(bit(next))
+      heard.push(said()!)
+    }
+
+    // 3. Check: there was room for all of it, word for word
+    expect(heard.length).toBeGreaterThan(thing.pieces.length)
+    expect(heard.filter(words => !room.includes(words))).toEqual([])
+  })
+
   it('is as you left it when you come back another day', () => {
     // 1. Set up: half of it off
     const off = allOff(toaster).slice(0, 3)
@@ -225,6 +247,43 @@ describe('why it failed', () => {
     // 3. Check: some, and none at all
     expect(moving).toBeGreaterThan(0)
     expect(steady).toBe(0)
+  })
+
+  it('is not asked by a double tap on the last thing to come off, before you have seen what is under it', () => {
+    // 1. Set up: the toaster with one thing left on it
+    const pulls = allOff(toaster)
+    const last = pulls.at(-1)!
+    open('toaster', pulls.slice(0, -1))
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    const { left, top, width, height } = bit(last).style
+    const at = { clientX: Number.parseFloat(left) + Number.parseFloat(width) / 2, clientY: Number.parseFloat(top) + Number.parseFloat(height) / 2, pointerId: 1 }
+
+    // 2. Do one thing: tap it twice, as fast as you can
+    for (let tap = 0; tap < 2; tap++) {
+      fireEvent.pointerDown(screen.getByTestId('apart'), at)
+      fireEvent.pointerUp(screen.getByTestId('apart'), at)
+    }
+
+    // 3. Check: it is off, it has had its say, and you are still looking at the lot of it
+    expect(said()).toBe(toaster.pieces.find(({ id }) => id === last)!.says[0])
+    expect(bits().map(({ dataset }) => dataset.piece)).toEqual([apart.FAILED])
+  })
+
+  it('keeps as much room for the question as for the answer, so the glass never moves', () => {
+    // 1. Set up: the bee radio in bits, which has the most to say
+    const radio = apart.thingCalled('bee-radio')!
+    open('bee-radio', allOff(radio))
+    const kept = () => new Set([...document.querySelectorAll('.lf-more p')].map(({ textContent }) => textContent).filter(Boolean))
+
+    // 2. Do one thing: be asked, and then get it right
+    press('Look closer')
+    const asked = kept()
+    press(breakCalled(radio.failed.how).name)
+    const answered = kept()
+
+    // 3. Check: there is room for the same words both times, with the longest answer and what to use next time among them
+    expect(answered).toEqual(asked)
+    expect([...asked]).toEqual(expect.arrayContaining([kerbWords.rightAnswer(radio, breakCalled(radio.failed.how).name), ...BREAKS.map(({ next }) => next)]))
   })
 
   it('can be opened by tapping the bit itself, as well as with the button', () => {

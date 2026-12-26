@@ -1,9 +1,9 @@
-import { apart, BREAKS, kerbWords } from '@ld/little-fixing-core'
+import { apart, breakCalled, kerbWords } from '@ld/little-fixing-core'
 
 /** What the page says while you are at it. The words themselves are in the core, where they are measured. */
 
 const { creaks, TAP_ONE, BACK_TO_IT, ALL_OUT } = kerbWords
-const longestOf = (all: readonly string[]) => all.reduce((longest, words) => words.length > longest.length ? words : longest, '')
+const each = (all: readonly string[]) => [...new Set(all)]
 
 export const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 
@@ -13,12 +13,18 @@ export function heldWords(thing: apart.Thing, pulls: apart.Pulls, id: string): s
   return creaks(apart.onTopOf(thing, pulls, id).map(({ name }) => name), apart.takeFirst(thing, pulls, id).map(({ name }) => name), stuck)
 }
 
-/** The most this thing will ever have to say, so there is always room for it. */
-export function longestFor(thing: apart.Thing): string {
-  const names = longestOf(thing.pieces.map(({ name }) => name))
-  return longestOf([TAP_ONE, BACK_TO_IT, ALL_OUT, creaks([names], []), ...thing.pieces.flatMap(({ says, stuck }) => [...says, creaks([], [], stuck)])])
+/** Everything this one will ever have to say while it is being taken apart, so there is always room for it. */
+export function saidOf(thing: apart.Thing): string[] {
+  const names = thing.pieces.map(({ name }) => name)
+  return each([
+    TAP_ONE,
+    BACK_TO_IT,
+    ALL_OUT,
+    ...names.flatMap(name => [creaks([name], []), creaks(['something'], [name])]),
+    ...thing.pieces.flatMap(({ says, stuck }) => [...says, creaks([], [], stuck)]),
+  ])
 }
 
-export const LONGEST_WHY = longestOf([...Object.values(kerbWords.notThat), ...apart.THINGS.map(kerbWords.askWhy)])
-export const LONGEST_ANSWER = longestOf(apart.THINGS.map(thing => kerbWords.rightAnswer(thing, BREAKS.find(({ id }) => id === thing.failed.how)!.name)))
-export const LONGEST_KEPT = longestOf(apart.THINGS.map(kerbWords.keptDrawing))
+/** And everything under the glass, from being asked to being told, so the glass stays where it is and as big as it is. */
+export const saidOfWhy = (thing: apart.Thing): string[] =>
+  each([kerbWords.askWhy(thing), ...Object.values(kerbWords.notThat), kerbWords.rightAnswer(thing, breakCalled(thing.failed.how).name)])

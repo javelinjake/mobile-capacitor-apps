@@ -51,6 +51,19 @@ describe('taking a thing apart', () => {
     expect(second).toEqual([])
   })
 
+  it('takes a thing off once, however fast you tap', () => {
+    // 1. Set up: a toaster with its sticker off
+    const toaster = called('toaster')
+    const pulls = after('toaster', 'sticker')
+
+    // 2. Do one thing: pull at the sticker again, and at something it has not got
+    const again = [pull(toaster, pulls, 'sticker'), pull(toaster, pulls, 'spoon')]
+
+    // 3. Check: the very same list, both times
+    expect(again[0]).toBe(pulls)
+    expect(again[1]).toBe(pulls)
+  })
+
   it('winks at something that would come off now, however deep the thing you pulled is', () => {
     // 1. Set up: a whole toaster. One of its screws is under the sticker
     const toaster = called('toaster')
@@ -184,5 +197,45 @@ describe('the check of what is off the kerb', () => {
     expect(knot).toEqual([expect.stringContaining('toaster cannot be taken to bits after')])
     expect(same).toEqual([`Two things off the kerb have the same trick: ${toaster.trick}`])
     expect(plain).toEqual(['toaster: nothing covers the bit that failed'])
+  })
+
+  it('finds one with a pair where one is torn off from under something, and one that has nothing to say half way', () => {
+    // 1. Set up: a whisk with its bottom beater under a screw, and a lamp whose plate only has words for coming right off
+    const [whisk, lamp] = [called('electric-whisk'), called('desk-lamp')]
+    const under = [whisk.pieces.find(({ id }) => id === 'screw-top')!].map(screw => ({ ...screw, at: [10, 48, 12, 12] as const }))
+    const torn = { ...whisk, pieces: [...under, ...whisk.pieces.filter(({ id }) => id !== 'screw-top')] }
+    const quiet = { ...lamp, pieces: lamp.pieces.map(piece => piece.id === 'plate' ? { ...piece, says: piece.says.slice(1) } : piece) }
+
+    // 2. Do one thing: check them
+    const problems = [torn, quiet].map(thing => checkApart([thing]))
+
+    // 3. Check: both are told on, by name
+    expect(problems[0]).toEqual(['electric-whisk: beater-left brings beater-right with it, when beater-right could not come off by itself'])
+    expect(problems[1]).toContain('desk-lamp: plate has not got one thing to say for every pull')
+  })
+
+  it('finds too few layers, a stranger, a piece that never says why, one off the edge, and two breaks the same running', () => {
+    // 1. Set up: a toaster with each of those things wrong with it, one at a time
+    const toaster = called('toaster')
+    const change = (piece: string, to: object) => ({ ...toaster, pieces: toaster.pieces.map(one => one.id === piece ? { ...one, ...to } : one) })
+    const wrong = [
+      [{ ...toaster, pieces: toaster.pieces.slice(3) }],
+      [change('cover', { needs: [['spoon']], stuck: 'No.' })],
+      [change('cover', { needs: [['tray']] })],
+      [change('tray', { at: [40, 52, 72, 18] })],
+      [toaster, { ...called('bread-bin'), trick: 'another' }],
+    ]
+
+    // 2. Do one thing: check them all
+    const problems = wrong.map(things => checkApart(things))
+
+    // 3. Check: each has one thing wrong with it, and it is the right one
+    expect(problems).toEqual([
+      ['toaster has 4 layers, and it should be 5 to 9'],
+      ['toaster waits for spoon, which is not on it'],
+      ['toaster: cover never says what keeps it'],
+      ['toaster: tray is off the edge of the picture'],
+      ['toaster and bread-bin failed in the same way, one after the other'],
+    ])
   })
 })

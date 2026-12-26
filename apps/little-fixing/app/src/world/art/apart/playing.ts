@@ -1,12 +1,12 @@
-import type { Draw, Marks } from './shape'
+import type { Draw, Marks, Outline } from './shape'
 import type { Bits } from './things'
 import { writeMiddle } from '../kit/letters'
 import { DEEP, GLINT, STUFF } from '../mat/carve'
 import { box, PLUM } from '../paint'
 import { BLUE, BRASS, CORAL, CREAMY, gear, IRON, marked, PINK, PLUMMY, RUBBER, screw, SCREW_DOWN, screwDown, screwHole, shiny, STEEL, TEAL, wire, YELLOW } from './bits'
-import { along, corners, either, oval, part, rounded, solid, stacked } from './shape'
+import { along, corners, either, oval, part, rounded, solid, stacked, tilted } from './shape'
 
-/** The cassette player, the joke box and the radio shaped like a bee, and everything in them. */
+/** The cassette player, the joke box and the bee radio, and everything in them. */
 
 /** Two wheels with teeth on the inside, as on every tape there ever was. */
 function reels(brush: CanvasRenderingContext2D, y: number, ...middles: number[]) {
@@ -22,7 +22,7 @@ function reels(brush: CanvasRenderingContext2D, y: number, ...middles: number[])
 }
 
 export const cassettePlayer: Bits = {
-  base: solid(rounded(7), BLUE, marked(shiny, (brush) => {
+  base: solid(rounded(7), BLUE, (brush) => {
     box(brush, PLUM, 13, 7, 74, 48)
     box(brush, BLUE[3], 14, 8, 72, 46)
     // Play, stop, and the two for finding your place, which nobody ever has.
@@ -45,7 +45,7 @@ export const cassettePlayer: Bits = {
     box(brush, DEEP, 70, 61, 18, 12)
     for (const [x, y] of [[36, 26], [64, 26]] as const)
       screwHole(x, y)(brush, 100, 80)
-  })),
+  }),
   pieces: {
     'eject': solid(rounded(2), CORAL, (brush, width) => {
       for (let step = 0; step < 4; step++)
@@ -159,13 +159,25 @@ function stripes(...at: number[]): Marks {
   }
 }
 
+const WING = ['#FFFFFF', '#DFF1F8', '#B4D6E6', '#86AFC6'] as const
+const VEIN = '#8FBDD3'
+
+/** Two of them a side, a big one and a small one behind it, with veins running out from where they join on. */
 function wing(isBottom: boolean): Draw {
-  return solid(isBottom ? corners([0.1, 0], [0.62, 0], [1, 0.62], [0.84, 0.94], [0.5, 1], [0.12, 0.6]) : corners([0.12, 0.4], [0.5, 0], [0.84, 0.06], [1, 0.38], [0.62, 1], [0.1, 1]), ['#FFFFFF', '#DFF1F8', '#B4D6E6', '#86AFC6'], (brush, width, height) => {
-    for (const [across, down] of [[0.3, 0.5], [0.5, 0.36], [0.62, 0.6]] as const) {
-      box(brush, '#9CC6DA', width * across, height * (isBottom ? 1 - down : down) - 1, 8, 1)
-      box(brush, '#9CC6DA', width * across, height * (isBottom ? 1 - down : down), 1, 5)
-    }
-  })
+  const up = isBottom ? 1 : -1
+  const [small, big] = [tilted(0.95, 0.46, up * 0.21), tilted(1.32, 0.62, up * 0.095)]
+  const from = (one: number) => isBottom ? 1 - one : one
+  const placed = (outline: Outline, left: number, top: number, right: number, bottom: number) =>
+    part(outline, left, Math.min(from(top), from(bottom)), right, Math.max(from(top), from(bottom)))
+  return stacked(
+    solid(placed(small, 0, 0.1, 0.6, 1), WING),
+    solid(placed(big, 0.1, 0, 1, 0.96), WING, (brush, width, height) => {
+      for (const [across, down] of [[0.9, 0.24], [0.86, 0.46], [0.62, 0.12]] as const) {
+        for (let step = 0.2; step < 0.8; step += 0.5 / width)
+          box(brush, VEIN, width * (0.24 + (across - 0.24) * step), height * from(0.84 + (down - 0.84) * step), 1, 1)
+      }
+    }),
+  )
 }
 
 const RED_SCREW_DOWN = { ...SCREW_DOWN, draw: screwDown(CORAL) }

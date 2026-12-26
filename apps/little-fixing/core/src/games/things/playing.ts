@@ -18,7 +18,7 @@ export const cassettePlayer: Thing = {
     { id: 'deck', kind: 'panel', name: 'the deck', at: [12, 6, 76, 50], says: ['The deck slides off, and there’s the works.'] },
     { id: 'belt', kind: 'wire', name: 'the belt', at: [18, 20, 44, 26], says: ['The belt. It’s a rubber band with a job.'] },
   ],
-  failed: { name: 'the play wheel', at: [38, 22, 28, 28], how: 'missing', why: 'One tooth, gone. So it slips once every time round, and always in the best bit.' },
+  failed: { name: 'the play wheel', at: [38, 22, 28, 28], how: 'missing', why: 'Two teeth, gone. So it slips once every time round, and always in the best bit.' },
 }
 
 export const jokeBox: Thing = {
@@ -41,7 +41,7 @@ export const jokeBox: Thing = {
 
 export const beeRadio: Thing = {
   id: 'bee-radio',
-  name: 'the radio shaped like a bee',
+  name: 'the bee radio',
   note: 'It hums. That isn’t the radio.',
   trick: 'a real bee, who moves when asked',
   design: 'bee',

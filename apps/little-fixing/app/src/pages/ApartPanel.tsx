@@ -1,15 +1,16 @@
 import type { BreakId } from '@ld/little-fixing-core'
 import type { KeyboardEvent } from 'react'
 import type { PageProps } from '@/components/page-props'
-import { apart, breakCalled, kerb, kerbWords, pulledAt, saidWhy } from '@ld/little-fixing-core'
+import { apart, breakCalled, BREAKS, kerb, kerbWords, pulledAt, saidWhy } from '@ld/little-fixing-core'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
+import { RoomFor } from '@/components/RoomFor'
 import { directionOf, nextOver } from '@/features/apart/arrows'
 import { Mat } from '@/features/apart/Mat'
 import { MatPicture } from '@/features/apart/MatPicture'
 import { useBits } from '@/features/apart/use-bits'
 import { WhyIcons } from '@/features/apart/WhyIcons'
-import { capital, LONGEST_ANSWER, LONGEST_KEPT, LONGEST_WHY, longestFor } from '@/features/apart/words'
+import { capital, saidOf, saidOfWhy } from '@/features/apart/words'
 import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
 import { useCalm } from '@/lib/use-calm'
@@ -105,11 +106,13 @@ export function ApartPanel({ page, shown: { save }, style, play }: PageProps<'ap
   )
 
   const words = {
-    bits: { saying: bits.saying, longest: longestFor(thing) },
-    why: { saying: wrong ? kerbWords.notThat[wrong] : kerbWords.askWhy(thing), longest: LONGEST_WHY },
-    answer: { saying: kerbWords.rightAnswer(thing, kind.name), longest: LONGEST_ANSWER },
-    kept: { saying: kerbWords.keptDrawing(thing), longest: LONGEST_KEPT },
+    bits: { saying: bits.saying, longest: saidOf(thing) },
+    why: { saying: wrong ? kerbWords.notThat[wrong] : kerbWords.askWhy(thing), longest: saidOfWhy(thing) },
+    answer: { saying: kerbWords.rightAnswer(thing, kind.name), longest: saidOfWhy(thing) },
+    kept: { saying: kerbWords.keptDrawing(thing), longest: kerbWords.keptDrawing(thing) },
   }[step]
+  /** What to print it in next time, once you have got it right. */
+  const toUse = step === 'answer' ? kind.next : null
   const picks = useMemo(() => apart.pickFrom(save, thing), [save, thing])
 
   return (
@@ -132,9 +135,16 @@ export function ApartPanel({ page, shown: { save }, style, play }: PageProps<'ap
         </>
       )}
     >
-      {step === 'why' ? <WhyIcons picks={picks} wrong={wrong} onPick={say} /> : null}
-      {step === 'answer' ? <p className="text-lg">{kind.next}</p> : null}
-      {step === 'kept' ? <p className="text-lg">{kerbWords.forTheJar(3, isFirst)}</p> : null}
+      {step === 'why' || step === 'answer'
+        ? (
+            // The answer comes where the question was, in the same amount of room.
+            <div className="grid text-lg [&>*]:[grid-area:1/1]">
+              <RoomFor longest={BREAKS.map(({ next }) => next).filter(next => next !== toUse)}><p>{toUse}</p></RoomFor>
+              <div key={step} inert={step === 'answer'} className={step === 'answer' ? 'invisible' : 'self-center'}><WhyIcons picks={picks} wrong={wrong} onPick={say} /></div>
+            </div>
+          )
+        : null}
+      {step === 'kept' ? <p className="text-lg">{kerbWords.forTheJar(apart.FOR_THE_JAR, isFirst)}</p> : null}
     </MatPage>
   )
 }

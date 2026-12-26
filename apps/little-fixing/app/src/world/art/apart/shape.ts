@@ -73,6 +73,24 @@ export function part(outline: Outline, left: number, top: number, right: number,
 export const either = (...outlines: Outline[]): Outline => (...place) => outlines.some(outline => outline(...place))
 export const without = (outline: Outline, ...holes: Outline[]): Outline => (...place) => outline(...place) && !holes.some(hole => hole(...place))
 
+/** The top half of an oval, as big as an oval of twice the height would have it. */
+export const dome: Outline = (x, y, width, height) => oval(x, y, width, height * 2)
+
+/** One turn of something this many pixels thick, by how far along and down it starts and ends. */
+export function ringed(left: number, top: number, right: number, bottom: number, thick: number): Outline {
+  const inner: Outline = (x, y, width, height) => x > thick && y > thick && oval(x - thick, y - thick, width - thick * 2, height - thick * 2)
+  return part((...place) => oval(...place) && !inner(...place), left, top, right, bottom)
+}
+
+/** A leaf or a wing: an oval this long and this wide for its size, lying at an angle. A whole turn is 1. */
+export function tilted(long: number, wide: number, turn: number): Outline {
+  const [across, down] = [Math.cos(turn * Math.PI * 2), Math.sin(turn * Math.PI * 2)]
+  return (x, y, width, height) => {
+    const [fromX, fromY, reach] = [x - width / 2, y - height / 2, Math.min(width, height) / 2]
+    return ((fromX * across + fromY * down) / (reach * long)) ** 2 + ((fromY * across - fromX * down) / (reach * wide)) ** 2 <= 1
+  }
+}
+
 /** Teeth all round, and a hole through the middle. */
 export function toothed(teeth: number, bore = 0.18, deep = 0.18): Outline {
   return (x, y, width, height) => {

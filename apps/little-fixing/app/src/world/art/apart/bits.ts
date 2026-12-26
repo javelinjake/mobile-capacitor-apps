@@ -4,8 +4,8 @@ import type { Brush } from '../paint'
 import type { Corner, Draw, Marks, Outline } from './shape'
 import { TONES } from '../kit/colours'
 import { DEEP, GLINT, STUFF } from '../mat/carve'
-import { box, picture, PLUM } from '../paint'
-import { along, oval, solid, toothed } from './shape'
+import { box, PLUM } from '../paint'
+import { along, either, oval, solid, stacked, toothed } from './shape'
 
 /** Bits that are in nearly everything: screws, gears, springs and wires. And the few marks that go on a lot of other bits. */
 
@@ -117,24 +117,13 @@ export function gear(teeth: number, stuff: Stuff = BRASS, bore = 0.2): Draw {
   })
 }
 
-/** A coil, seen from the side: each turn comes down the front in the light, and goes back up behind in the dark. */
-export function coil(stuff: Stuff = STEEL, turns = 3): Draw {
+/** A coil, seen from the side: each turn comes up the front in the light, and goes down behind in the dark. */
+export function coil([lit, face, shade, edge]: Stuff = STEEL, turns = 3): Draw {
   const share = 1 / (turns + 0.5)
-  const front: Outline = (x, y, width, height) => Array.from({ length: turns + 1 }, (_, turn) => turn).some((turn) => {
-    const down = (y - 1) / (height - 2)
-    const middle = 3 + (turn + down * 0.5) * share * (width - 6)
-    // Round at the top and the bottom, where it goes out of sight.
-    const wide = 3 * Math.min(1, Math.sqrt(Math.min(down, 1 - down) * 8))
-    return Math.abs(x - middle) <= wide
-  })
-  const near = solid(front, stuff, undefined, { light: 0, dark: 1 })
-  return (width, height) => picture(width, height, (brush) => {
-    for (let turn = 0; turn < turns; turn++) {
-      for (let y = 2; y < height - 2; y++)
-        box(brush, stuff[3], Math.round(3 + (turn + 1 - (y / height) * 0.5) * share * (width - 6)) - 1, y, 2, 1)
-    }
-    brush.drawImage(near(width, height), 0, 0)
-  })
+  const each = Array.from({ length: turns }, (_, turn) => turn)
+  const behind = solid(either(...each.map(turn => along(3.5, [(turn + 0.5) * share, 0], [(turn + 1) * share, 1]))), [edge, edge, edge, edge])
+  const front = [...each, turns].map(turn => solid(along(5, [turn * share, 1], [(turn + 0.5) * share, 0]), [lit, face, shade, edge], undefined, { light: 0, dark: 1 }))
+  return stacked(behind, ...front)
 }
 
 /** A flat spring, wound round and round itself, as in a clock. */

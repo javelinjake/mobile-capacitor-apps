@@ -3,6 +3,7 @@ import { apart, BREAKS } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { nextOver } from '@/features/apart/arrows'
 import { poseOf, takesFor } from '@/features/apart/flights'
+import { filledIn } from '@/features/apart/mask'
 import { createMotion, WINKS } from '@/features/apart/motion'
 import { createMatPainter } from '@/features/apart/paint-mat'
 import { filledBy, fitMat, SHEET, sizesOf } from '@/features/apart/plan'
@@ -102,6 +103,49 @@ describe('what is under your finger', () => {
     // 3. Check: the top bit, nothing at all, and whatever is nearest that corner
     expect([touched[0], touched[1]]).toEqual([top!.id, null])
     expect(apart.inSight(toaster, []).map(({ id }) => id)).toContain(touched[2])
+  })
+})
+
+/** A gear with a hole through the middle, painted with letters. */
+const GEAR = ['..###..', '.#####.', '##...##', '##...##', '##...##', '.#####.', '..###..']
+const inGear = (x: number, y: number) => GEAR[Math.floor(y)]?.[Math.floor(x)] === '#'
+
+describe('how kind the picture is to a thumb', () => {
+  /** Every canvas is solid all over, so that every bit is its box and what is under it is under it. */
+  function solidCanvas() {
+    const data = (width: number, height: number) => new Uint8ClampedArray(width * height * 4).fill(255)
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => new Proxy({ getImageData: (_x: number, _y: number, width: number, height: number) => ({ data: data(width, height) }) }, {
+      get: (kept, name) => name in kept ? kept[name as keyof typeof kept] : () => {},
+      set: () => true,
+    }) as never)
+  }
+
+  it('counts the hole through the middle of a gear as the gear, and not a gap at the side of it, nor a hole you could put your thumb through', () => {
+    // 1. Set up: a small gear, and a belt with a hole thirty pixels across
+    const inBelt = (x: number, y: number) => x >= 0 && y >= 0 && x < 34 && y < 34 && (x < 2 || y < 2 || x >= 32 || y >= 32)
+
+    // 2. Do one thing: fill in both, the way a finger sees them
+    const [gear, belt] = [filledIn(inGear, 7, 7), filledIn(inBelt, 34, 34)]
+
+    // 3. Check: the middle of the gear is gear, its corner is not, nor anywhere off the picture, and the belt is only a belt
+    expect([inGear(3, 3), gear(3.5, 3.5), gear(0, 0), gear(-1, 3), gear(7, 3)]).toEqual([false, true, false, false, false])
+    expect([belt(17, 17), belt(1, 17)]).toEqual([false, true])
+  })
+
+  it('takes the screw when you have just missed it, and landed on the cover it is holding down', () => {
+    // 1. Set up: a toaster on a small phone, with its sticker off, and the little screw that was under it
+    const toaster = apart.thingCalled('toaster')!
+    solidCanvas()
+    const { plan } = fitMat(sizesOf(toaster, BITS.toaster!), SHEET, 304, 340, 2)
+    const painter = createMatPainter(toaster, BITS.toaster!, plan)
+    const [x, y, , height] = toaster.pieces.find(({ id }) => id === 'screw-right')!.at
+    const at = (across: number) => [plan.thing.x + across * plan.large, plan.thing.y + (y + height / 2) * plan.large] as const
+
+    // 2. Do one thing: touch just beside it, and then well away from it, in the middle of the cover
+    const [beside, away] = [x - 2, x - 18].map(across => painter.touched(['sticker'], ...at(across), 22))
+
+    // 3. Check: the screw, and then the cover, which will only creak
+    expect([beside, away]).toEqual(['screw-right', 'cover'])
   })
 })
 
