@@ -17,7 +17,7 @@ export const HOUSE_THINGS: Record<string, Thing> = {
   'window-box-brackets box depth': outside(slab(wood, grain)),
   'bath-plug plughole': inside(hole({ in: 'round', stuff: steel, cut: 'round' })),
   'cat-flap-hinge pin': outside(round(steel, hollow(0.2, steel[2]))),
-  'cat-flap-hinge flap': lying(flap),
+  'cat-flap-hinge flap': outside(flap),
   'clothes-airer peg': outside(round(night, hollow(0.24, night[1]))),
   'clothes-airer teeth': outside(teeth(brass)),
   'landing-lamp shade height': lying(halfShade),

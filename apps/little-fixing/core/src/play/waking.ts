@@ -41,7 +41,8 @@ const MOST_BOXES = 3
  * without saying, and then so do what is ready, which the light by the printers says as well, and the parcel, which you
  * walk past. Only the repairs are never left out, however many there were, because nothing else ever explains them.
  *
- * A drip, or a bang downstairs, comes straight after them, and waits for a morning with room for it.
+ * A drip, or a bang downstairs, comes straight after them, and waits for a morning with room for it. One thing going wrong is
+ * plenty before breakfast, so it waits as well when something of yours has cracked in the night.
  */
 export function wake(village: Village, evening: Save, morning: Save, night: Night): Outcome {
   if (morning.day === evening.day)
@@ -52,7 +53,8 @@ export function wake(village: Village, evening: Save, morning: Save, night: Nigh
   const isScene = sceneIn(village, morning, 'bedroom') !== null
   const how = night === 'slept' && (changes.length > 1 || isScene) ? [] : HOW[night](morning)
   const ready = morning.shelf.length - evening.shelf.length
-  const { save, says: heard } = isScene || how.length + news.length >= MOST_BOXES ? { save: explained, says: [] } : somethingAtHome(village, explained)
+  const hasGone = morning.asked.some(id => !evening.asked.includes(id) && hasCracked(village, morning, id))
+  const { save, says: heard } = isScene || hasGone || how.length + news.length >= MOST_BOXES ? { save: explained, says: [] } : somethingAtHome(village, explained)
   const boxes = [...how, ...news, ...heard]
   const besides = [
     ...whoCame(evening, morning),

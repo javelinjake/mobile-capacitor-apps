@@ -35,7 +35,7 @@ The cat flap brings the cat in. It sleeps on the end of the bed from six in the 
 How they work:
 
 - They are `village.extras` in `core/src/rules/parts/house.json`, set `house`, `comesFrom: 'you'`. None is ever asked for, and none goes wrong before the gate is mended.
-- **You hear about each one once, as you wake up**, one to a morning: a line, and the noise it made. Until then the room looks as it always did, and there is nothing to press. One that is waiting gets you up in the morning, like anything else to do, but it never stops you lying in once it is in the notebook.
+- **You hear about each one once, as you wake up**, one to a morning: a line, and the noise it made. Until then the room looks as it always did, and there is nothing to press. One that is waiting gets you up in the morning, like anything else to do, but it never stops you lying in once it is in the notebook. It keeps for a day if something of yours has cracked in the same night.
 - The kettle, the door, the plug and the flap can be heard again whenever you walk in on them, until they are seen to. The other four fell off once and are quiet about it.
 - Each does a small thing when it is mended: the kettle sings, the curtain runs along its rail and is shut at night, the door shuts like a cake, the window box is level enough for a marble, the bath fills with the duck in it, the cat comes in, the airer goes up on its pulley, and the lamp on the landing comes on, which you can see from the garden.
 - The first two, in May, can be done in passing.

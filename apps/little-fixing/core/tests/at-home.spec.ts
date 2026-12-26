@@ -102,6 +102,21 @@ describe('hearing it', () => {
     expect(heard).toEqual([[heardAtHome['kettle-lid-knob']![0]!.words], [heardAtHome['curtain-rail-end']![0]!.words], []])
   })
 
+  it('keeps until the next morning when something of yours has cracked in the night', () => {
+    // 1. Set up: the day before the kettle goes, and a PLA gate handle that has cracked since you went to bed
+    const { from, id } = PARTS[0]!
+    const evening = quiet(from! - 1, { seen: [...scenes.map(scene => scene.id), 'first-crack'] })
+    const inPla: Save['fitted'] = { ...evening.fitted, 'gate-handle': { day: 1, plastic: 'PLA', pieces: 1 } }
+    const morning: Save = { ...evening, day: from!, minute: 420, fitted: inPla, asked: ['gate-handle'] }
+
+    // 2. Do one thing: wake up that morning, and the one after
+    const first = wake(village, evening, morning, 'slept')
+    const second = wake(village, first.save, { ...first.save, day: from! + 1 }, 'slept')
+
+    // 3. Check: one thing going wrong at a time
+    expect([first, second].map(({ says }) => says.some(({ words }) => words === heardAtHome[id]![0]!.words))).toEqual([false, true])
+  })
+
   it('has words for all eight, each its own', () => {
     // 1. Set up: the eight
     // 2. Do one thing: read what you would hear

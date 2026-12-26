@@ -2,12 +2,12 @@ import type { Shape } from './carve'
 import { INK } from '../icons/ink'
 import { carve, DEEP, GLINT } from './carve'
 
-/** Two things from your own house that are too long for callipers, so they lie on the mat with a tape along them. */
+/** Two things from your own house: a flap that callipers only just open to, and a lampshade with a tape along it. */
 
 /** A cat flap with nothing to hang by: a panel with a window in it, and the place where the hinge was. */
 export const flap: Shape = (span, tall) => {
   const width = span - 1
-  const height = Math.min(tall - 2, 56)
+  const height = Math.min(tall - 2, 66)
   const pane = { left: Math.round(width * 0.24), right: Math.round(width * 0.76), top: Math.round(height * 0.34), bottom: Math.round(height * 0.8) }
   return carve(width, height, (x, y) => {
     if (y < 5 && x % Math.round(width / 5) > width / 9)
