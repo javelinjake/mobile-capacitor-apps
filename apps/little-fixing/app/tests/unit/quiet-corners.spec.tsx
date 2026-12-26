@@ -71,6 +71,21 @@ describe('the quiet corners', () => {
     expect(rightOf(walk.corner)).toBeGreaterThanOrEqual(rightOf(walk.buttons) - 0.001)
     expect(press.corner.left).toBeLessThanOrEqual(press.buttons.left + 0.001)
   })
+
+  it.each([322, 360, 412, 568])('never lie over the other buttons, however large, on a screen %s points across', (width) => {
+    // 1. Set up: a screen this wide, on its side or split in two
+    const phone = { ...half[1], width, height: 320 }
+
+    // 2. Do one thing: place both sets, at every size and on either side, and look for a corner that goes past the edge of the other set
+    const over = choices.filter(({ size, isSwapped }) => {
+      const { walk, press } = placedOn(phone, size, isSwapped)
+      const [first, second] = isSwapped ? [press, walk] : [walk, press]
+      return rightOf(first.corner) > second.buttons.left + 0.001 || second.corner.left < rightOf(first.buttons) - 0.001
+    })
+
+    // 3. Check: none
+    expect(over).toEqual([])
+  })
 })
 
 /** Where each thing is drawn on the page, for a test page that draws nothing. The pad is 162 across from 100, 100. */

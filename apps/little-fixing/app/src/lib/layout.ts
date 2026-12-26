@@ -78,9 +78,13 @@ export function layoutFor(screen: Screen): Layout {
   }
 }
 
-/** How much larger or smaller the buttons are drawn: the size you chose, on a screen this narrow. */
-export function drawnAt({ fit }: Layout, scale: number): number {
-  return Math.max(LEAST_SCALE, scale * fit)
+/**
+ * How much larger or smaller the buttons are drawn: the size you chose, on a screen this narrow. Sideways a larger one stops
+ * where the two sets would meet, or in half of a split screen B and its quiet corner lie over the arrow next to them.
+ */
+export function drawnAt({ fit, view, width, edge }: Layout, scale: number): number {
+  const most = view.shape === 'sideways' ? (width - edge.left - edge.right) / (PAD + PAIR) : Number.POSITIVE_INFINITY
+  return Math.max(LEAST_SCALE, Math.min(most, scale * fit))
 }
 
 /**
