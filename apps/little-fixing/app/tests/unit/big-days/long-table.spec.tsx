@@ -23,6 +23,12 @@ const save = { day: 13, minute: 18 * 60 + 5, open: ['home', 'street', 'harbour']
 const opened = () => openPage(PAGE, { save: { ...save, open: [...save.open] }, here: HERE })
 type Page = ReturnType<typeof opened>
 
+/** A village where Kit’s table is one of the low ones, so that there is somewhere for the gravy to stop. */
+const SEED_WITH_A_DIP = Array.from({ length: 50 }, (_, seed) => seed + 1).find((seed) => {
+  const { bet, needs } = game.longTableFor({ seed, day: save.day })
+  return needs[bet]! > 0
+})!
+
 const press = (name: string) => fireEvent.click(screen.getByRole('button', { name }))
 const words = bigDayWords['long-table']!
 const how = ({ shown }: Page) => shown().save.bigDays['long-table']
@@ -227,6 +233,24 @@ describe('the Long Table', () => {
     // 3. Check: he was on a head at that table, and he has gone
     expect(before).toMatch(new RegExp(`There’s a gull on [A-Z][a-z]+’s head, at table ${at + 1}\\.$`))
     expect(picture()).not.toContain('gull')
+  })
+
+  it('pays Kit when the gravy stops at the table with the flag on it', () => {
+    // 1. Set up: a dip at Kit’s table: everything else level, and no rings under that one
+    const page = openPage(PAGE, { save: { ...save, open: [...save.open], seed: SEED_WITH_A_DIP }, here: HERE })
+    const { bet, needs } = game.longTableFor(page.shown().save)
+    levelIt(page, needs.map((need, table) => table === bet ? 0 : need))
+
+    // 2. Do one thing: pour, and sit down
+    press('Pour the gravy')
+    const said = screen.getByText(/lies down/).textContent
+    press('Sit down and eat')
+
+    // 3. Check: it is noticed as it happens, Kit is the first to speak, and it is remembered
+    expect(needs[bet]).toBeGreaterThan(0)
+    expect(said).toContain('That’s Kit’s table!')
+    expect(page.shown().line?.words).toBe(words.answers!.kit![0]!.words)
+    expect(how(page)).toEqual({ year: 1, went: 'spilt', place: bet + 1, answer: 'kit' })
   })
 
   it('has other people at your elbow the next year, unless they could not come', () => {
