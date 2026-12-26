@@ -1,18 +1,21 @@
 import type { HowItWent } from '../rules/big-day'
 import type { BigDayAt } from '../rules/big-day-prints'
 import type { Reward } from '../rules/quests'
-import type { Save, Village, Who } from '../rules/types'
+import type { BigDaySoFar, Save, Village, Who } from '../rules/types'
 import type { BigDayWords, Says } from '../story/big-days'
 import type { Line } from '../story/types'
 import type { Next } from './guide'
 import type { Outcome } from './outcome'
 import { clockWords } from '../clock'
+import { inASentence } from '../places/names'
 import { bigDayGifts, bigDayToDo, finishBigDay, hearOf, lastYearAt, overnight } from '../rules/big-day'
-import { bigDayFor, bigDaySoon, broughtTo, haveBeenTo, soFarWith } from '../rules/big-day-prints'
+import { bigDayFor, bigDaySoon, broughtTo, halfDone, haveBeenTo, isDoneWith, soFarWith } from '../rules/big-day-prints'
 import { setUpOf } from '../rules/big-day-set-ups'
+import { bigDays } from '../rules/big-days'
 import { yearOf } from '../rules/calendar'
 import { bigDayWords } from '../story/big-days'
 import { giftName, given } from '../story/quests/gifts'
+import { LONGEST_LINE } from '../story/types'
 import { tell } from './outcome'
 
 /**
@@ -25,6 +28,9 @@ const quietly = (save: Save): Outcome => ({ save, says: [] })
 
 /** Starting your part, whichever way you came to it. */
 function start(village: Village, save: Save, { big: { id }, setUp }: BigDayAt, thing?: string): Outcome {
+  const half = halfDone(save, id)
+  if (half?.isOver)
+    return bigDayDone(village, save, id, asItStands(half))
   const { asks, brought, lent } = bigDayWords[id]!
   const says = [...asks, ...(broughtTo(save, id) ? brought : lent)]
   if (setUp.hasNoPage) {
@@ -32,7 +38,7 @@ function start(village: Village, save: Save, { big: { id }, setUp }: BigDayAt, t
     return { save: after, says: [...says, ...ends] }
   }
   // They have said all that already when you come back to one with something in more than one place.
-  return { save, says: soFarWith(save, id).isGoing ? [] : says, then: { kind: 'big-day', day: id, ...(thing ? { thing } : {}) } }
+  return { save, says: half ? [] : says, then: { kind: 'big-day', day: id, ...(thing ? { thing } : {}) } }
 }
 
 /** Told about it in the two days before, once, by whoever you happen to talk to first. */
@@ -61,7 +67,7 @@ function aboutToday(save: Save, who: Who): string[] {
     return []
   const { id, opens, closes } = today.big
   const words = bigDayWords[id]!
-  if (haveBeenTo(save, id))
+  if (isDoneWith(save, id))
     return howItWent(save, words, id, 'after', who)
   // Until it opens it is the next one, and those lines are the ones for it.
   if (save.minute < opens)
@@ -109,19 +115,27 @@ export function pressBigDayThing(village: Village, save: Save, day: string, thin
   if (now)
     return start(village, save, now, thing)
   const { before, after } = bigDayWords[day]!.things[thing]!
-  return { save, says: tell(haveBeenTo(save, day) ? after : before) }
+  return { save, says: tell(isDoneWith(save, day) ? after : before) }
 }
 
 /** What you are given, in a line: "And from Mags, a spool of Silk." */
 export function bigDayGiven(who: Who, gifts: readonly Reward[]): Line[] {
   if (gifts.length < 2)
     return gifts.flatMap(gift => given(who, gift))
-  const names = gifts.map(giftName)
-  return tell(`And from ${who}, ${names.slice(0, -1).join(', ')} and ${names.at(-1)}.`)
+  return tell(`And from ${who}, ${listOf(gifts)}.`)
 }
 
-/** Your part is over, however it went. `also` is anything the game itself has to say about it first. */
-export function bigDayDone(village: Village, save: Save, id: string, how: HowItWent, also: readonly Line[] = []): Outcome {
+/** "a spool of PLA, a spool of PETG and a spool of TPU". */
+function listOf(gifts: readonly Reward[]): string {
+  const names = gifts.map(giftName)
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join('')
+}
+
+/** How it had gone when you were last at it. */
+const asItStands = ({ went, place, answer }: BigDaySoFar): HowItWent => ({ went: went!, ...(place === undefined ? {} : { place }), ...(answer === undefined ? {} : { answer }) })
+
+/** Your part is over, however it went. `also` is anything else there is to say about it first: unless the page says, the words for its `answer`. */
+export function bigDayDone(village: Village, save: Save, id: string, how: HowItWent, also: readonly Line[] = bigDayWords[id]?.answers?.[how.answer ?? ''] ?? []): Outcome {
   const after = finishBigDay(village, save, id, how)
   if (after === save)
     return quietly(save)
@@ -130,15 +144,19 @@ export function bigDayDone(village: Village, save: Save, id: string, how: HowItW
 
 /**
  * You shut the page. If you had not done anything yet, it is all still there for you. If you had, that was your part, and
- * it ends kindly with whatever it had come to. One with something in more than one place carries on.
+ * it ends kindly with whatever it had come to. If there was nothing left to do but hear how it went, you hear it. One with
+ * something in more than one place carries on.
  */
 export function bigDayLeft(village: Village, save: Save, id: string): Outcome {
-  const { went, place, answer, isGoing } = soFarWith(save, id)
+  const half = halfDone(save, id)
   const setUp = setUpOf(id)
-  if (!isGoing || !went || !setUp || setUp.isAllOver)
+  if (!half || !setUp)
     return quietly(save)
-  const after = finishBigDay(village, save, id, { went, ...(place === undefined ? {} : { place }), ...(answer === undefined ? {} : { answer }) }, true)
-  return after === save ? quietly(save) : { save: after, says: [...bigDayWords[id]!.left, ...bigDayGiven(setUp.host, bigDayGifts(village, save, id, went))] }
+  const how = asItStands(half)
+  if (half.isOver)
+    return bigDayDone(village, save, id, how)
+  const after = setUp.isAllOver ? save : finishBigDay(village, save, id, how, true)
+  return after === save ? quietly(save) : { save: after, says: [...bigDayWords[id]!.left, ...bigDayGiven(setUp.host, bigDayGifts(village, save, id, how.went))] }
 }
 
 /** For the line at the bottom: one that is on, with your part still to do, and where. */
@@ -157,10 +175,18 @@ export function bigDayLater(save: Save): Next | null {
   return today && save.minute < today.big.opens ? { words: `${today.big.name} is at ${clockWords(today.big.opens)}`, to: null } : null
 }
 
-/** One you never quite finished is over in the morning, and what there was for it is there when you wake up. */
+/** One you never quite finished is over in the morning. It ended kindly without you, and what there was for it is there when you wake up. */
 export function bigDayOvernight(village: Village, save: Save): Outcome {
   const came = overnight(village, save)
-  return came ? { save: came.save, says: bigDayGiven(setUpOf(came.id)!.host, came.gifts) } : quietly(save)
+  if (!came)
+    return quietly(save)
+  const { name } = bigDays.find(({ id }) => id === came.id)!
+  if (came.gifts.length === 0)
+    return { save: came.save, says: tell(`${name} finished without you, and nobody minded.`) }
+  // One box, because a morning only has three. What it was from is the first thing to go.
+  const kept = `${setUpOf(came.id)!.host} kept you ${listOf(came.gifts)}`
+  const from = `${kept}, from ${inASentence(name)}.`
+  return { save: came.save, says: tell(from.length > LONGEST_LINE ? `${kept}.` : from) }
 }
 
 /** As you wake up on the day of one. */
@@ -172,5 +198,5 @@ export function bigDayMorning(save: Save): Line[] {
 /** How it went, in a few words, for the calendar. Null when you never went, or not this year. */
 export function bigDayInShort(save: Save, id: string): string | null {
   const { went } = soFarWith(save, id)
-  return went && haveBeenTo(save, id) ? bigDayWords[id]?.ends[went]?.inShort ?? null : null
+  return went && isDoneWith(save, id) ? bigDayWords[id]?.ends[went]?.inShort ?? null : null
 }

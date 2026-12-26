@@ -48,6 +48,16 @@ export function mendingMorningFor(save: Pick<Save, 'seed' | 'day'>): BrokenThing
 /** You were right about both. */
 export const isReadRight = ({ broke, plastic }: BrokenThing, read: Reading): boolean => read.broke === broke && read.plastic === plastic
 
+/** How one of them went home: with a new part on, or with Len’s tape. */
+export type Settled = 'right' | 'taped'
+const LETTERS: Record<string, Settled> = { r: 'right', t: 'taped' }
+
+/** The ones seen to so far, in order, as a word to keep half way through: `rrt`. */
+export const asBookmark = (settled: readonly Settled[]): string => settled.map(one => one[0]).join('')
+
+/** And read back. There is always one left to do: a morning with nothing left in it is over. */
+export const fromBookmark = (bookmark = ''): Settled[] => [...bookmark].flatMap(letter => LETTERS[letter] ?? []).slice(0, people.length - 1)
+
 const ends = rules.ends as [string, number][]
 
 /** How the morning went, from how many of the eight you were right about. */

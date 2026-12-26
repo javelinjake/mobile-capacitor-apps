@@ -74,11 +74,11 @@ const everybodys = (says: Says): string[] => Object.values(says).flatMap(listed)
 
 /** A big day’s own words, and what the game says as you are given what there is for it. */
 function onTheBigDays(): Said[] {
-  return Object.entries(bigDayWords).flatMap(([id, { news, morning, starts, next, asks, brought, lent, things, ends, left, before, during, after, nextDay, missed, prints, also = {} }]) => {
+  return Object.entries(bigDayWords).flatMap(([id, { news, morning, starts, next, asks, brought, lent, things, ends, left, before, during, after, nextDay, missed, prints, answers = {}, also = {} }]) => {
     const { host, ends: gives, prints: toMake } = setUps[id] ?? { host: 'Bex' as const, ends: {}, prints: [] }
     return [
       ...each(id, [morning, starts, next, ...[news, before, during, after, nextDay, missed].flatMap(everybodys)]),
-      ...lines(id, [...asks, ...brought, ...lent, ...left, ...Object.values(also).flat()]),
+      ...lines(id, [...asks, ...brought, ...lent, ...left, ...Object.values(answers).flat(), ...Object.values(also).flat()]),
       ...each(id, Object.values(things).flatMap(({ label, before: first, after: then }) => [label, first, then])),
       ...each(id, [...Object.values(prints).flatMap(({ carry, about }) => [carry, about]), ...toMake.map(({ name }) => name)]),
       ...Object.values(ends).flatMap(end => [...each(id, [end.inShort, ...[end.after, end.nextDay, end.lastYear].flatMap(everybodys)]), ...lines(id, end.says)]),

@@ -4,6 +4,7 @@ import type { Month } from '../rules/calendar'
 import type { Pitch } from '../rules/stall'
 import type { AreaId, Save, Village, Who } from '../rules/types'
 import { rooms } from '../places/rooms'
+import { isDoneWith } from '../rules/big-day-prints'
 import { bigDayOn, bigDays } from '../rules/big-days'
 import { DAY_STARTS, DAYS_IN_A_MONTH, firstOfTheMonth, isFriday, monthOf, MONTHS, yearOf } from '../rules/calendar'
 import { onTheStep, onTheWay } from '../rules/deliveries'
@@ -56,8 +57,8 @@ function noWayTo(save: Save, area: AreaId): NoWay | null {
   return save.open.includes(area) && save.fitted['tram-lever'] ? 'ticket' : 'broken'
 }
 
-/** You were at this year’s. */
-const wentTo = (save: Save, { id }: BigDay, day: number) => save.bigDays[id]?.year === yearOf(day)
+/** You were at this year’s, and there is no more of it to do. */
+const wentTo = (save: Save, { id }: BigDay, day: number) => day === save.day ? isDoneWith(save, id) : save.bigDays[id]?.year === yearOf(day)
 
 function bigDay(save: Save, day: number): OnADay[] {
   const big = bigDayOn(day)

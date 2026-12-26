@@ -143,6 +143,44 @@ describe('mending Morning', () => {
     expect(document.activeElement!.textContent).toBe('Next, please')
   })
 
+  it('carries on with the next bag when the app was shut half way, and what was settled stays settled', () => {
+    // 1. Set up: the first right and the second wrong, and the app shut
+    const before = opened()
+    const [first, second, third] = queueIn(before)
+    read(first!)
+    press('Next, please')
+    read({ broke: second!.broke, plastic: village.plastics.find(({ id }) => id !== second!.plastic)!.id })
+    const { save: left } = before.shown()
+    cleanup()
+
+    // 2. Do one thing: open it again that morning, and see to one more
+    const page = openPage(PAGE, { save: left, here: HERE })
+    read(third!)
+
+    // 3. Check: it was the third bag, and two out of three
+    expect(screen.getByText('2 mended, 1 taped, 5 to go')).toBeTruthy()
+    expect(page.shown().save.bigDays['mending-morning']).toMatchObject({ went: 'some', place: 2, isGoing: true })
+  })
+
+  it('ends as it went when B shuts the page after the last bag', () => {
+    // 1. Set up: every one of them right, and "That’s all of them" not pressed
+    const page = opened()
+    const queue = queueIn(page)
+    queue.forEach((thing, index) => {
+      read(thing)
+      if (index < queue.length - 1)
+        press('Next, please')
+    })
+
+    // 2. Do one thing: press B
+    act(() => page.session.pressB())
+
+    // 3. Check: Len says what he says for eight, a whole hour went by, and nobody thinks you wandered off
+    expect(page.shown().save.bigDays['mending-morning']).toEqual({ year: 1, went: 'all', place: 8 })
+    expect(page.shown().line?.words).toBe(bigDayWords['mending-morning']!.ends.all!.says[0]!.words)
+    expect(page.shown().save.minute).toBe(save.minute + 60)
+  })
+
   it('costs nothing to look at and go away again, and counts as having been once you have seen to somebody', () => {
     // 1. Set up: somebody who only looks in the bag, and somebody who sees to one of them
     const looker = opened()

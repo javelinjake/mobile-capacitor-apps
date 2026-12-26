@@ -87,7 +87,7 @@ describe('the Long Table', () => {
     // 3. Check: it is written down where, and whether Kit said so, and Kit has something to say about it either way
     const isKits = at === row.bet && !isOver
     expect(how(page)).toEqual({ year: 1, went: 'spilt', place: at + 1, answer: isKits ? 'kit' : 'nobody' })
-    expect(page.shown().line?.words).toBe(words.also![isKits ? 'kitWins' : 'kitLoses']![0]!.words)
+    expect(page.shown().line?.words).toBe(words.answers![isKits ? 'kit' : 'nobody']![0]!.words)
   })
 
   it('always has "Close enough", and then it is a beer mat’s job', () => {
@@ -171,6 +171,44 @@ describe('the Long Table', () => {
     expect(atFour).toMatch(/twelve out|Noor/)
     expect(screen.getByRole('group', { name: 'Table 4' }).textContent).toContain('0 rings0 left')
     expect(screen.getByText(/That’s all twelve out/)).toBeTruthy()
+  })
+
+  it('ends as it went when B shuts the page after the gravy is poured, and settles Kit’s bet as well', () => {
+    // 1. Set up: two of the same evening, both of them poured as it came
+    const byTheButton = opened()
+    press('Pour the gravy')
+    press('Sit down and eat')
+    const expected = [how(byTheButton), byTheButton.shown().line?.words, byTheButton.shown().save.minute]
+    cleanup()
+    const byB = opened()
+    press('Pour the gravy')
+
+    // 2. Do one thing: press B
+    act(() => byB.session.pressB())
+
+    // 3. Check: no difference at all
+    expect([how(byB), byB.shown().line?.words, byB.shown().save.minute]).toEqual(expected)
+    expect(expected[0]).toMatchObject({ went: 'spilt' })
+  })
+
+  it('has the rings where you left them when the app was shut half way', () => {
+    // 1. Set up: one ring under the first table and two under the second, and the app shut
+    const before = opened()
+    press('Put a ring under')
+    press('The table to the right')
+    press('Put a ring under')
+    press('Put a ring under')
+    const left = before.shown().save
+    cleanup()
+
+    // 2. Do one thing: open it again that evening
+    openPage(PAGE, { save: left, here: HERE })
+    press('Let the marble go')
+
+    // 3. Check: nine left, one under the first table, and two under the second
+    expect(screen.getByRole('group', { name: 'Table 1' }).textContent).toContain('1 ring9 left')
+    press('The table to the right')
+    expect(screen.getByRole('group', { name: 'Table 2' }).textContent).toContain('2 rings9 left')
   })
 
   it('counts as having been when you wander off with a ring under something, and does not when you have only looked', () => {

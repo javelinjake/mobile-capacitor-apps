@@ -29,6 +29,9 @@ export const ringsWords = (count: number) => `${count} ${count === 1 ? 'ring' : 
 
 export const START = 'Eight tables, twelve rings, and a quay on the slant. Raise the low ones until a marble won’t roll.'
 
+/** The app was shut half way, and there is a stretch of quay still to do. */
+export const AS_YOU_LEFT_IT = 'It’s all as you left it. Nobody’s moved a thing. Fitz has leaned on one, and he’s sorry.'
+
 const THAN = { higher: 'lower than', lower: 'higher than', level: 'level with' } as const
 
 /** "Table 3 is a card table, on two rings. It’s lower than 2, and level with 4." Everything the eye can see, said. */

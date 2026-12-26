@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { longTableGame } from '../src'
 
-const { addRing, besideIt, heightOf, isAtRest, isLevel, letGo, longTableFor, MOST_UNDER_ONE, NO_RINGS, pour, RINGS, ringsLeft, rollOn, TABLES_IN_A_ROW, takeRing, TICKS_A_SECOND, topsOf, whereItStops } = longTableGame
+const { addRing, asBookmark, besideIt, fromBookmark, heightOf, isAtRest, isLevel, letGo, longTableFor, MOST_UNDER_ONE, NO_RINGS, pour, RINGS, ringsLeft, rollOn, TABLES_IN_A_ROW, takeRing, TICKS_A_SECOND, topsOf, whereItStops } = longTableGame
 
 /** The row in a hundred villages, this year and next. */
 const rows = Array.from({ length: 100 }, (_, seed) => [13, 97].map(day => longTableFor({ seed: seed + 1, day }))).flat()
@@ -48,6 +48,20 @@ describe('the row of eight tables', () => {
     for (const after of tries)
       expect(after).toBe(full)
     expect(ringsLeft(takeRing(full, 0))).toBe(1)
+  })
+
+  it('can be kept as a word and read back, and is no rings at all if the word could not be them', () => {
+    // 1. Set up: a row half done, and words nobody could have left it as
+    const half = levelled([1, 2, 0, 0, 3, 4, 0, 0])
+    const wrong = [undefined, '', '12', '12003400x', 'abcdefgh', '50000000', '44440000', '1200-400']
+
+    // 2. Do one thing: keep it and read it back, and read each of the others
+    const [read, ...misread] = [asBookmark(half), ...wrong].map(fromBookmark)
+
+    // 3. Check: the same rings, and otherwise a fresh start
+    expect(read).toEqual(half)
+    for (const rings of misread)
+      expect(rings).toBe(NO_RINGS)
   })
 
   it('says what is beside a table for somebody who cannot see it', () => {

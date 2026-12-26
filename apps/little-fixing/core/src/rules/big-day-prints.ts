@@ -38,6 +38,19 @@ export function haveBeenTo(save: Save, id: string, day = save.day): boolean {
   return year === yearOf(day) && !isGoing
 }
 
+/** There is no more of it to do: you did your part, or it closed on you half way. Either way you were there. */
+export function isDoneWith(save: Save, id: string): boolean {
+  const big = bigDayOn(save.day)
+  const hasClosed = big?.id === id && save.minute >= big.closes
+  return haveBeenTo(save, id) || (hasClosed && soFarWith(save, id).year === yearOf(save.day))
+}
+
+/** This year’s, begun and not finished, or null. Its page carries on from the `bookmark` in it. */
+export function halfDone(save: Save, id: string): BigDaySoFar | null {
+  const soFar = soFarWith(save, id)
+  return soFar.isGoing && soFar.year === yearOf(save.day) ? soFar : null
+}
+
 /** The next one, from when people start to talk about it until it closes. */
 export function bigDaySoon(save: Save): BigDayAt | null {
   for (let day = save.day; day <= save.day + numbers.saysAhead; day++) {

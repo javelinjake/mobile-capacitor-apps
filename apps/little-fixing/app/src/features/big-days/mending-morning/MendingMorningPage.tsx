@@ -4,7 +4,7 @@ import type { ArtSize } from '../BigDayPicture'
 import type { BigDayPageProps } from '../page-props'
 import type { State } from '@/world/art/big-days/mending-morning/paint'
 import type { TablePlan, Ticket } from '@/world/art/big-days/mending-morning/table'
-import { mendingGame } from '@ld/little-fixing-core'
+import { halfDone, mendingGame } from '@ld/little-fixing-core'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { RoomFor } from '@/components/RoomFor'
@@ -19,7 +19,7 @@ import { useSprings } from '../use-springs'
 import { BREAK_ROWS, Breaks, PLASTIC_ROWS, Plastics } from './Choices'
 import { afterWords, bagWords, brokeWords, clueWords, FRONT_AGAIN, LONGEST, LONGEST_ASKED, nextWords, outWords, pictureWords, readWords, signWords, TITLE, WHAT_BROKE } from './words'
 
-const { howItWent, isReadRight, mendingMorningFor } = mendingGame
+const { asBookmark, fromBookmark, howItWent, isReadRight, mendingMorningFor } = mendingGame
 
 /** Where the glass is put down when nobody is looking through it, from the middle of the thing. The opera glasses are wider. */
 const PUT_DOWN = { yours: { x: 54, y: 16 }, lent: { x: 44, y: 12 } }
@@ -39,8 +39,9 @@ const LOOKS = ['turn', 'look'] as const
  */
 export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, leave }: BigDayPageProps) {
   const [queue] = useState(() => mendingMorningFor(save))
-  const [index, setIndex] = useState(0)
-  const [tickets, setTickets] = useState<Ticket[]>(() => queue.map(() => null))
+  const [before] = useState(() => fromBookmark(halfDone(save, 'mending-morning')?.bookmark))
+  const [index, setIndex] = useState(before.length)
+  const [tickets, setTickets] = useState<Ticket[]>(() => queue.map((_, at) => before[at] ?? null))
   const [isShut, setShut] = useState(true)
   const [side, setSide] = useState<'front' | 'back'>('front')
   const down = PUT_DOWN[brought ? 'yours' : 'lent']
@@ -48,7 +49,7 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
   const [read, setRead] = useState(NOT_YET)
   const [hasHeard, setHeard] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
-  const [saying, setSaying] = useState(() => bagWords(queue[0]!, 0, queue.length))
+  const [saying, setSaying] = useState(() => bagWords(queue[index]!, index, queue.length))
 
   const thing = queue[index]!
   const { broke, plastic } = read
@@ -137,7 +138,7 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
     sound.play(isRead ? 'mend-right' : 'mend-tape')
     if (!isCalm)
       springs.push('hop', isRead ? 90 : 40)
-    soFar(cameTo(after))
+    soFar(cameTo(after), index === queue.length - 1 ? { isOver: true } : { bookmark: asBookmark(after.filter(ticket => ticket !== null)) })
   }
 
   function next() {

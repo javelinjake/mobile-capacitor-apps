@@ -3,7 +3,7 @@ import type { KeyboardEvent } from 'react'
 import type { ArtSize } from '../BigDayPicture'
 import type { BigDayPageProps } from '../page-props'
 import type { RowPlan } from '@/world/art/big-days/long-table/plan'
-import { bigDayWords, longTableGame, village, whoIsIn } from '@ld/little-fixing-core'
+import { halfDone, longTableGame, village, whoIsIn } from '@ld/little-fixing-core'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { haptics } from '@/lib/feedback'
@@ -14,9 +14,9 @@ import { createRowPainter } from '@/world/art/big-days/long-table/row'
 import { BigDayPicture } from '../BigDayPicture'
 import { useKeptFocus } from '../use-kept-focus'
 import { useRow } from './use-row'
-import { atTable, betWords, LONGEST, marbleWords, NO_MORE_HERE, NO_MORE_RINGS, pictureWords, pouredWords, POURING, ringsWords, ROLLING, START, TITLE } from './words'
+import { AS_YOU_LEFT_IT, atTable, betWords, LONGEST, marbleWords, NO_MORE_HERE, NO_MORE_RINGS, pictureWords, pouredWords, POURING, ringsWords, ROLLING, START, TITLE } from './words'
 
-const { addRing, isLevel, longTableFor, MOST_UNDER_ONE, NO_RINGS, pour, ringsLeft, takeRing, topsOf } = longTableGame
+const { addRing, asBookmark, fromBookmark, isLevel, longTableFor, MOST_UNDER_ONE, NO_RINGS, pour, ringsLeft, takeRing, topsOf } = longTableGame
 
 /** Behind the tables from the left. Mags has the jug, and Kit is behind the one the flag is on. Anybody who is not here is somebody down for the day. */
 const SEATS: Who[] = ['Noor', 'Dov', 'Joyce', 'Len', 'Sunita', 'Fitz', 'Bex', 'Mrs Lall']
@@ -28,9 +28,9 @@ const SEATS: Who[] = ['Noor', 'Dov', 'Joyce', 'Len', 'Sunita', 'Fitz', 'Bex', 'M
 export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave }: BigDayPageProps) {
   const [row] = useState(() => longTableFor(save))
   const [guests] = useState(() => seated(save, row.bet))
-  const [rings, setRings] = useState(NO_RINGS)
+  const [rings, setRings] = useState(() => fromBookmark(halfDone(save, 'long-table')?.bookmark))
   const [at, setAt] = useState(0)
-  const [saying, setSaying] = useState(START)
+  const [saying, setSaying] = useState(rings === NO_RINGS ? START : AS_YOU_LEFT_IT)
   const [isPoured, setPoured] = useState(false)
   const [isOver, setOver] = useState(false)
   const tops = useMemo(() => topsOf(row, rings), [row, rings])
@@ -72,7 +72,7 @@ export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave
     sound.play(knockAt(topsOf(row, after)[at]!))
     moves.jolt()
     // Off you go now, and Mags sees to the rest.
-    soFar({ went: 'left' })
+    soFar({ went: 'left' }, { bookmark: asBookmark(after) })
   }
   const add = () => change(addRing(rings, at), ringsLeft(rings) === 0 ? NO_MORE_RINGS : NO_MORE_HERE)
   const take = () => change(takeRing(rings, at), atTable(row, rings, at))
@@ -89,17 +89,12 @@ export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave
   /** Once it has been poured it has been poured. */
   const how = isAllLevel ? { went: 'gravy' } : { went: 'spilt', place: poured.at + 1, answer: poured.at === row.bet && !poured.isOver ? 'kit' : 'nobody' }
   function pourIt() {
-    soFar(how)
+    soFar(how, { isOver: true })
     setPoured(true)
     setSaying(POURING)
     sound.play('gravy-jug')
     if (isCalm)
       arrived()
-  }
-
-  function finish() {
-    const { kitWins, kitLoses } = bigDayWords['long-table']!.also!
-    done(how, isAllLevel ? [] : how.answer === 'kit' ? kitWins : kitLoses)
   }
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
@@ -122,7 +117,7 @@ export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [row, guests, brought, shownTops, rings, at, marble, jug, isOver, isAllLevel, poured, jelly, cheering])
 
-  const close = isPoured ? finish : leave
+  const close = isPoured ? () => done(how) : leave
 
   return (
     <MatPage
@@ -146,7 +141,7 @@ export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave
       onClose={close}
       onKeyDown={onKeyDown}
       foot={isPoured
-        ? <button type="button" className="btn btn-primary flex-1" disabled={!isOver} onClick={finish}>Sit down and eat</button>
+        ? <button type="button" className="btn btn-primary flex-1" disabled={!isOver} onClick={close}>Sit down and eat</button>
         : (
             <>
               <button type="button" className="btn btn-outline flex-auto px-0.5" onClick={() => done({ went: 'mats' })}>Close enough</button>

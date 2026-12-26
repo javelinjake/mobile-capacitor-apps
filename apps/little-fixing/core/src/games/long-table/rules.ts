@@ -63,6 +63,16 @@ export function takeRing(rings: RingsUnder, at: number): RingsUnder {
   return rings[at]! > 0 ? rings.with(at, rings[at]! - 1) : rings
 }
 
+/** What is under each, as a word to keep half way through: `01200340`. */
+export const asBookmark = (rings: RingsUnder): string => rings.join('')
+
+/** And read back. Anything that could not have been these twelve rings is none of them put out yet. */
+export function fromBookmark(bookmark = ''): RingsUnder {
+  const rings = [...bookmark].map(Number)
+  const isPossible = rings.length === TABLES_IN_A_ROW && rings.every(count => count <= MOST_UNDER_ONE) && ringsLeft(rings) >= 0
+  return isPossible ? rings : NO_RINGS
+}
+
 /** How high each top is now, in rings, from the one that stands highest by itself: 0 all along is level. */
 export const topsOf = ({ needs }: TableRow, rings: RingsUnder): number[] => needs.map((need, index) => rings[index]! - need)
 

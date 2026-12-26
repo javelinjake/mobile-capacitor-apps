@@ -14,7 +14,7 @@ export function BigDayPanel({ page: { day, thing }, shown: { save }, style, play
       brought={broughtTo(save, day)}
       style={style}
       isCalm={isCalm}
-      soFar={how => play.act(before => ({ save: bigDaySoFar(before, day, how), says: [] }), true)}
+      soFar={(how, halfWay) => play.act(before => ({ save: bigDaySoFar(before, day, how, halfWay), says: [] }), true)}
       done={(how, also) => play.act(before => bigDayDone(village, before, day, how, also))}
       leave={() => play.act(before => bigDayLeft(village, before, day))}
     />

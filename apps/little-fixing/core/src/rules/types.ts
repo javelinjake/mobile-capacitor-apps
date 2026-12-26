@@ -294,6 +294,10 @@ export interface BigDaySoFar {
   answer?: string
   /** You have started and not finished. What is written down is how it would end if you walked off now. */
   isGoing?: true
+  /** There is nothing left to do but hear how it went: the gravy is poured, and the page was never shut. Only while `isGoing`. */
+  isOver?: true
+  /** Where its page had got to, in shorthand of its own, so that it carries on from there if the app was shut. Only while `isGoing`. */
+  bookmark?: string
   /** The last year somebody told you about it. */
   heard?: number
   /** What you printed for it last, and the year it was for. */

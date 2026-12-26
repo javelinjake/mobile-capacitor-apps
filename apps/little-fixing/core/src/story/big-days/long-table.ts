@@ -199,11 +199,11 @@ export const longTable: BigDayWords = {
   prints: {
     'table-rings': { carry: 'the table rings', about: 'Twelve rings, a finger thick, to go under the legs at the Long Table on Saturday.' },
   },
-  also: {
-    kitWins: [
+  answers: {
+    kit: [
       kit('It stopped at MY table. I said that table. I actually said it. Did somebody write it down?'),
       noor('I wrote it down.'),
     ],
-    kitLoses: [kit('That’s me out one bag of chips. Worth it. Basically worth it.')],
+    nobody: [kit('That’s me out one bag of chips. Worth it. Basically worth it.')],
   },
 }

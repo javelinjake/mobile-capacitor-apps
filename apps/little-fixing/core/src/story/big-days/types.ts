@@ -45,7 +45,7 @@ export interface BigDayWords {
   things: Record<string, BigDayThingWords>
   /** By the ids of the set-up’s `ends`. */
   ends: Record<string, BigDayEnd>
-  /** You walked off half way. What it came to is said after this. */
+  /** You walked off half way, however it was going. All that is said after this is what you are given for it, if anything. */
   left: Line[]
   /** The two days before, and that morning. */
   before: Says
@@ -59,6 +59,8 @@ export interface BigDayWords {
   missed: Says
   /** What you print for it, by its id: its name in the middle of a sentence, and what it is for, on the printer’s page. */
   prints: Record<string, { carry: string, about: string }>
+  /** Said first of all as it ends, by the `answer` that is written down: Kit, on whether Kit was right about the gravy. */
+  answers?: Record<string, readonly Line[]>
   /** Everything else that is said in its game, under names of its own, so that `check` reads it with the rest. */
   also?: Record<string, readonly Line[]>
 }

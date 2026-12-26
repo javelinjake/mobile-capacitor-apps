@@ -3,7 +3,7 @@ import { BREAKS, mendingGame, mendingThings, setUps } from '../src'
 import { suits } from '../src/check/clues'
 import { bagsAt } from '../src/games/mending-morning'
 
-const { howItWent, isReadRight, mendingMorningFor, THINGS, YEARS_BEFORE_AGAIN } = mendingGame
+const { asBookmark, fromBookmark, howItWent, isReadRight, mendingMorningFor, THINGS, YEARS_BEFORE_AGAIN } = mendingGame
 
 /** What you can see in a break, in words nobody uses for another sort of break. */
 const SIGNS = {
@@ -77,6 +77,22 @@ describe('the eight bags', () => {
 
     // 3. Check: the same eight
     expect([...withBags].sort()).toEqual([...comes].sort())
+  })
+})
+
+describe('a morning cut short', () => {
+  it('can be kept as a word and read back, with always a bag left to open', () => {
+    // 1. Set up: three seen to, a word with letters in it that mean nothing, and one with more in it than there are bags
+    const settled = ['right', 'right', 'taped'] as const
+
+    // 2. Do one thing: read each of them
+    const [read, muddled, full, none] = [asBookmark(settled), 'r?xt', 'rrrrrrrrrrr', undefined].map(fromBookmark)
+
+    // 3. Check: the same three, only what it says, and never all eight
+    expect(read).toEqual(settled)
+    expect(muddled).toEqual(['right', 'taped'])
+    expect(full).toHaveLength(7)
+    expect(none).toEqual([])
   })
 })
 
