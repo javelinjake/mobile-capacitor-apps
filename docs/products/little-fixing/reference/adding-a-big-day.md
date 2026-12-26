@@ -61,22 +61,27 @@ It is one way for all of them. Somebody mentions the day in the two days before,
 | `BigDayPicture` | The picture. `label` is what is in it, for somebody who cannot see it: write everything there that they need to play. `onLeave` is the × in its corner: `leave`, or the same as your last button once it is over. `onPoint` and `onDrag` are a finger on it, in dots, and nothing may be done only that way. |
 | `useSprings` | Numbers that go where they are told, a little late and a little springy. With things calm they are there at once. |
 | `useFrames` | Every frame, for something that moves by itself. Give it `!isCalm && …`. |
-| `useKeptFocus` | For a page whose buttons change as you go: without it, the keyboard is lost with the button that was pressed. |
+| `useKeptFocus` | For a page whose buttons change as you go: without it, the keyboard is lost with the button that was pressed. It goes to the filled button at the foot of the page when there is one, so that Enter goes on. |
 | `stepThrough` | Where an arrow goes when there are things to choose from in rows. |
 | `lf-ways` | Those things, two across, or three with `lf-ways-three`. Each is a `lf-way`. |
 
 `assets/pages/big-days.css` has the room worked out already: on a small phone, or any phone sideways, the name of the day is only there for a screen reader, and the words are closer together. Its classes, like every page's, are seen by the whole game, so look for a name before you use it.
 
-Say `soFar({ went, place, answer })` after every move worth keeping: it is how the day ends if they walk off now. Until the first one, shutting the page costs nothing. Say `done(...)` once, at the end. Everything after that (the words, the gift, the calendar, the day after, next year) is the frame's.
+Say `soFar({ went, place, answer })` after every move worth keeping: it is how the day ends if they walk off now. Until the first one, shutting the page costs nothing. It takes two more things, and both are for when the page is shut before the end:
 
-`place` and `answer` are for you: a number and a word that are kept with how it went, until next year.
+- **`soFar(how, { isOver: true })`** goes with the last move, as soon as there is nothing left to do but hear how it went. From then on B, Android's Back and coming back later are all the same as `done`, and it cannot go any other way. Without it, B on the last screen says they wandered off.
+- **`soFar(how, { bookmark })`** is where they had got to, as a short word of your own. If the app is shut half way, the page finds it in `halfDone(save, id)?.bookmark` when it opens again that day, and carries on. Read it back in `core`, and take anything it could not be for a fresh start. Without one the page begins again, and somebody could do the same thing twice.
+
+Say `done(...)` once, at the end. Everything after that (the words, the gift, the calendar, the day after, next year) is the frame's.
+
+`place` and `answer` are for you: a number and a word that are kept with how it went, until next year. If there is something to say about the `answer` as it ends, put it in the words under `answers`, by that word, and it is said first without your page doing anything.
 
 ## What every one of them has to be
 
 - **Never compulsory, never in a hurry.** The best way it can go has to be there for somebody who only thinks and never times anything. The worst still ends kindly, and it is better if it is the funniest.
-- **Played by thumb, by keyboard alone and by ear.** The arrows belong to the thing with `data-arrows`, and A presses the one filled button, or the one with `data-main`. There is never more than one filled button.
+- **Played by thumb, by keyboard alone and by ear.** The arrows belong to the thing with `data-arrows`, and A presses the one filled button, or the one with `data-main`. There is never more than one filled button, or one thing with `data-main`, and that counts anything `invisible` that is only there to hold a room open. Nor may that have an `id` that something you can press has as well.
 - **Readable at 320 by 568 and at 568 by 320, in large words.** Nothing on the page may change size when what is said changes: `MatPage` takes the `longest` thing it will ever have to say.
-- **Words that only they would say.** Somebody at your elbow while you play is worth more than another button.
+- **Words that only they would say.** Somebody at your elbow while you play is worth more than another button: the Long Table has a remark for whatever is so just now (`games/long-table/remarks.ts`), and Mending Morning one for each thing settled. Write two lots, and the next year has the other.
 
 ## How it goes, whichever day it is
 
@@ -84,7 +89,7 @@ Say `soFar({ went, place, answer })` after every move worth keeping: it is how t
 - Nobody mentions one in a place you cannot get to yet, and it does not ask anything of you there. It comes round again next year.
 - The line at the bottom says the day is on, after a job you asked to be shown and before everything else, and not at all once you have been. In the morning it says when it starts, if there is nothing better to do.
 - A stall on the same Saturday still happens: a stall opens at three, and closes when you have sold up. If your day ends after three, or is on the pier, play both and see.
-- `save.bigDays[id]` has the `year` you went, how it `went`, `place` and `answer`, and `heard` and `made` for this year's news and print. `lastYearAt(save, id)` is last year's, and null for anything older.
+- `save.bigDays[id]` has the `year` you went, how it `went`, `place` and `answer`, and `heard` and `made` for this year's news and print. While it is going it has `isGoing`, and `isOver` and `bookmark` if the page said so. `haveBeenTo` is whether they finished, and `isDoneWith` whether there is any of it left to do, which there is not once it has closed. `lastYearAt(save, id)` is last year's, and null for anything older.
 
 ## Then
 

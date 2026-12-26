@@ -63,7 +63,7 @@ What the frame does for every one of them:
 
 - **It is there all day, and open for its hours.** The place is dressed from the morning, in the colours of the month. Everybody who comes stands where it makes sense from when it opens until an hour after it shuts, and whoever runs it is there an hour before. They have something to say before, during and after, about how it went, the day after, to somebody who missed it, and a year later.
 - **It starts with a word with whoever runs it, or A on the thing itself.** The village clock stands still while you play, and an hour or so goes by when you finish, so it never runs out on anybody.
-- **Looking costs nothing.** After the first thing you do, walking off counts as having been: half the time goes by, and it ends kindly with whatever it had come to. Shutting the app in the middle of one is the same, in the morning.
+- **Looking costs nothing.** After the first thing you do, walking off counts as having been: half the time goes by, and it ends kindly with whatever it had come to. If the app is shut in the middle of one, it carries on from there when you come back that day, with whatever you had settled still settled. If you never do, you were still there: nobody says they missed you, and what there was for it is kept for you until the morning.
 - **The reward is once a year.** `save.bigDays[id]` has the year, how it went, and what you chose.
 - **What you print for it** is one small thing, on every printer of your own once somebody has mentioned the day, or from the day before if nobody has. There is nothing to measure and nothing to carry, and it is under the jobs on the list. If you never get round to it, somebody lends you something, and it is no harder.
 - **A stall on the same Saturday still happens**, before or after.
@@ -76,7 +76,8 @@ Free to everybody. Tables out in front of the café, and eight people with somet
 - No clock. It ends when you have seen all eight, or when you wander off.
 - This is where a player learns to read a break, which the bench asks for all year. If you misread the break you are told what it was before you choose the plastic, so there is always something to learn from.
 - A spool for every two you read right, and everybody gets their thing mended either way: the ones you did not, Len does with tape.
-- Twenty broken things. Everybody has two or three of their own and brings the next one each year, in another order, so nobody brings the same thing two years running and all twenty have been before anything comes round again.
+- Twenty broken things. Everybody has two or three of their own and brings the next one each year, in another order, so nobody brings the same thing two years running. Some have two and some have three, so it is six years before the same eight are on the table together again.
+- As each one goes home, somebody at the table says how you are getting on: how Len feels about the tape, mostly. It is other people, saying something else, the next year.
 - What you print for it is a handle for Len's glass. If you do not, Mrs Lall lends you her opera glasses.
 
 ### June. The Long Table (Saturday, harbour, 6 until 9)
@@ -85,6 +86,8 @@ The longest evening of the year, and supper for everybody down the middle of the
 
 - **Level the row.** Each table needs 0, 1, 2, 3 or 4 rings under it. You see the row from the side. A marble tells you which way it runs when you let it go, and it is a real one: it picks up speed, climbs a bit, rolls back and settles in the lowest place it can get to.
 - There are 12 rings, so you cannot just make everything the tallest. There is always a way that uses them all or fewer.
+- **The gull is always on the head of whoever the gravy would stop at now.** He hops along as you put a ring under, so you can see what each one has done, and he goes when it is level, because there is nothing in it for him. He is told to somebody who cannot see him.
+- Somebody is always at your elbow, about what is so just now: that one is too high, that there is only the one left, or that the gull is on Kit's head and nobody is to move. Everybody sits somewhere else each year.
 - "Close enough" is always there: Mags folds a beer mat.
 - Level all the way and the gravy gets from one end to the other. Kit has a bet on where it will stop, and there is a flag on it.
 - What you print for it is the twelve rings. If you do not, Dov lends you washers.
@@ -191,9 +194,10 @@ May comes round again. Everything carries on: boxes, cards, the kerb, the beach,
 - Leaves, rain and snow hold still with "Steady lights" on.
 - Each big day falls on the day in the table, is dry, and shows on the calendar from the first of its month.
 - Missing one loses nothing you had.
+- One that is cut short ends as it went, whether that was B, the app, or closing time, and can be neither done again nor made worse.
 - For each game: a best result can be reached, the way with no timing can reach it too, and the worst result still ends kindly.
 - Mending Morning: each of the 20 broken things points at one kind of break and one plastic.
-- The Long Table can always be levelled with the rings there are.
+- The Long Table can always be levelled with the rings there are. The gull is where the jug would stop, and nothing is said about the row that is not so.
 - The Regatta: every kind of water has a hull that does best, and none of the three is best on all of them.
 - The Marrow Show: the two that were helped can always be found from the numbers.
 - A lantern is the same after closing the app.
