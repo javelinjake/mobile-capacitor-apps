@@ -25,10 +25,10 @@ export const isDesignNamed = (design: string): boolean => design in DESIGNS
 
 const inWords = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
 
-/** "a spool of Silk", "three stamps for your post office card". */
+/** "a spool of silk", "a spool of PLA", "three stamps for your post office card". */
 export function giftName(gift: Reward): string {
   if ('finish' in gift)
-    return `a spool of ${finishCalled(village, gift.finish).name}`
+    return `a spool of ${finishCalled(village, gift.finish).name.toLowerCase()}`
   if ('spool' in gift)
     return `a spool of ${gift.spool}`
   if ('design' in gift)

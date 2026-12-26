@@ -18,6 +18,7 @@ import { isUnsigned } from '../story/parts'
 import { whoElse } from './glance'
 import { repairsIn } from './guide'
 import { sleepsInUntil } from './sleeping-in'
+import { isAnythingWaiting } from './talk'
 
 /**
  * What a day holds, for the calendar in the notebook: what you did, on one that is over, and what is down for one that is
@@ -37,7 +38,7 @@ export type OnADay
   /** The side quests you have said yes to, by their ids. */
     | { kind: 'quests', going: string[] }
     | { kind: 'after-a-word', who: Who[] }
-  /** `keeps` when somebody has a side quest to ask about that you have told them can wait. */
+  /** `keeps` when somebody has a side quest to ask about that you have told them can wait, or there are orders to print. */
     | { kind: 'quiet', until: number, keeps?: true }
     | { kind: 'big-day', big: BigDay, noWay: NoWay | null, isOver: boolean, youWent: boolean }
   /** Your own, on the pier or in a village, and when it is open. */
@@ -136,7 +137,7 @@ function today(village: Village, save: Save, here: RoomId | null): OnADay[] {
     ...(repairs.length > 0 ? [{ kind: 'to-mend' as const, count: repairs.length }] : []),
     ...(going.length > 0 ? [{ kind: 'quests' as const, going }] : []),
     ...(who.length > 0 ? [{ kind: 'after-a-word' as const, who }] : []),
-    ...(until ? [{ kind: 'quiet' as const, until, ...(who.length > 0 ? { keeps: true as const } : {}) }] : []),
+    ...(until ? [{ kind: 'quiet' as const, until, ...(isAnythingWaiting(village, save, here) ? { keeps: true as const } : {}) }] : []),
   ]
 }
 
@@ -155,10 +156,14 @@ export function whatsOn(village: Village, save: Save, day: number, here: RoomId 
   ]
 }
 
-/** The next day with something down for it, for one with nothing. As far as the page goes, and never one that is over. */
+/**
+ * The next day with something down for it, for one with nothing, and never one that is over. It looks a month past the end
+ * of the page, so that the last days on it have something to look forward to as well: every month has a big day.
+ */
 export function nextWithSomethingOn(village: Village, save: Save, day: number): { day: number, first: OnADay } | null {
-  for (const later of daysOnThePage(save)) {
-    const [first] = later > Math.max(day, save.day) ? whatsOn(village, save, later) : []
+  const end = firstOfTheMonth(save.day) + DAYS_ON_THE_PAGE + DAYS_IN_A_MONTH
+  for (let later = Math.max(day, save.day) + 1; later < end; later++) {
+    const [first] = whatsOn(village, save, later)
     if (first)
       return { day: later, first }
   }

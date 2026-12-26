@@ -171,6 +171,21 @@ describe('an empty day', () => {
     expect(asksToday(village, save).map(({ who }) => who)).toContain('Bex')
   })
 
+  it('is not called empty while there is an order to print, only one that will keep', () => {
+    // 1. Set up: the same day, with an order in the book and the printer busy
+    const job = { part: 'gate-handle', plastic: 'ASA' as const, left: 90, takes: 90, for: 'order-1' }
+    const order = { item: 'gate-handle', price: 9, note: 1 }
+    const orders = [{ id: 'order-1', ...order }, { id: 'order-2', ...order }]
+
+    // 2. Do one thing: go to bed
+    openBedtime({ ...empty, orders, printers: [{ id: 'printer-1', kind: 'small', job }] })
+
+    // 3. Check: the page says that it will keep, and still offers the lie-in
+    screen.getByRole('dialog', { name: 'Nothing that won’t keep.' })
+    screen.getByText('It’ll all keep until Friday. Sleep in until then?')
+    screen.getByRole('button', { name: 'Sleep in until Friday' })
+  })
+
   it('has a picture of the room by day, and of you asleep in it once it is late', () => {
     // 1. Set up: the same empty day, at ten in the morning and at a quarter to eleven at night
     const times = [10 * 60, QUARTER_TO_ELEVEN]

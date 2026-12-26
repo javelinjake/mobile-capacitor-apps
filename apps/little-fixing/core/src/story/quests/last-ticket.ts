@@ -11,6 +11,7 @@ export const lastTicket: QuestWords = {
     len('There’s one ticket left on Dad’s roll. One. I’ve looked at it every morning for twenty-two years.'),
     len('It’s Ida’s. She got her ride home, in the end, and no ticket for it. I can’t punch it. There’s no punch.'),
   ],
+  asksAgain: [len('That ticket’s still on the roll. I’m only saying.')],
   about: 'There’s one ticket left on the roll, and Len knows who it’s for.',
   yes: [len('Right. Good. I’m not saying it twice. Thank you. That’s twice.')],
   notNow: [len('It’s waited twenty-two years. It won’t curl up now.')],

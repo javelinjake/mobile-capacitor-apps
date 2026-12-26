@@ -9,6 +9,7 @@ export const quietBell: QuestWords = {
     dov('Hear that? That’s my bell. Nobody’s come in. That’s the wind. I’ve said good morning to it twice.'),
     dov('I tried to sell it a rope. It was a strong wind. I thought, there’s a customer who’ll need rope.'),
   ],
+  asksAgain: [dov('The wind was in again. Didn’t buy a thing. The bell’s still there, if you’ve a minute.')],
   about: 'Dov’s shop bell rings whenever the wind blows, and Dov is very polite.',
   yes: [dov('You’ll do it? For nothing? For four pounds. You drive a hard bargain. Four pounds.')],
   notNow: [dov('Fine, fine. Me and the wind, we’ll manage. It’s a good listener.')],

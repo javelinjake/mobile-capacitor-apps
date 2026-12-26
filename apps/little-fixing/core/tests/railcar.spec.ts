@@ -87,6 +87,18 @@ describe('the railcar', () => {
     expect([there.length > 3, home.length > 3]).toEqual([true, true])
     expect(announcements.every(({ says }) => says.every(({ who }) => who === 'Arthur'))).toBe(true)
   })
+
+  it('tells you about the workbench on the first way home, unless you have a printer you can carry', () => {
+    // 1. Set up: somebody without one, somebody who has heard, and somebody with one in the bag
+    const [bag] = [{ id: 'mine', kind: 'travelling' as const, job: null }]
+    const saves = [later(), later([], { seen: ['rail-first', 'rail-bench'] }), later([], { printers: [{ id: 'one', kind: 'small', job: null }, bag!] })]
+
+    // 2. Do one thing: find what he has been saving up for the ride home
+    const news = saves.map(save => announcements.filter(({ isNews, isHome, when }) => isNews && isHome && when!(village, save)).map(({ id }) => id))
+
+    // 3. Check: only the first of them, only the once
+    expect(news).toEqual([['rail-bench'], [], []])
+  })
 })
 
 describe('the way there', () => {

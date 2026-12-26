@@ -4,6 +4,7 @@ import { find, village, villageStories } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mapUrl } from '@/features/notebook/map-picture'
+import { MAY } from '@/world/art/kit/months'
 import { standInCanvas } from '../canvas'
 import { LANE, railcarSave, STATION } from '../down-the-line'
 import { openPage } from '../page'
@@ -137,7 +138,7 @@ describe('the map', () => {
 
   it('is painted once, and again only when the village has changed', () => {
     // 1. Set up: a map that has been painted
-    const look = { open: ['home', 'street'] as AreaId[], here: 'home' as NearbyId, hasTram: false, hasClock: false, isLit: false, hasBeach: false }
+    const look = { open: ['home', 'street'] as AreaId[], here: 'home' as NearbyId, hasTram: false, hasClock: false, isLit: false, hasBeach: false, dress: MAY }
     mapUrl(look)
     const toDataURL = vi.mocked(HTMLCanvasElement.prototype.toDataURL)
     toDataURL.mockClear()

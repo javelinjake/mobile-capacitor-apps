@@ -1,8 +1,10 @@
 import type { Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { answer, asksToday, canFind, closeStall, countFitted, fit, isItsTurn, isVillageOpen, nextStallDay, openPitch, partsOf, pitchToday, rooms, stageOf, stallDay, stallIsOn, tallyOf, village, villageCalled, villageOf, villages, villageStories, whatIsNext, whoMinds, whoStops } from '../src'
+import { answer, asksToday, canFind, closeStall, countFitted, find, fit, isItsTurn, isVillageOpen, nextStallDay, openPitch, partsOf, pitchToday, rooms, stageOf, stallDay, stallIsOn, tallyOf, village, villageCalled, villageOf, villages, villageStories, whatIsNext, whoMinds, whoStops } from '../src'
 import { checkOtherVillage } from '../src/check'
+import { lookInto } from '../src/play/finding'
 import { GOES_DOWN_THE_LINE, KINDS, LOOKS_INTO_EVERYTHING, playThrough, roughWalks } from '../src/simulate'
+import * as told from '../src/story/told'
 import { everywhere, fitted, plenty, saveWith } from './save-with'
 
 const RATTLING = villageCalled('much-rattling')
@@ -57,6 +59,35 @@ describe('a village down the line', () => {
     expect(next).toEqual([['ear-trumpet'], ['bell-rope-guide'], ['drumstick-tips'], ['bell-clapper-collar', 'viaduct-pads']])
   })
 
+  it('has three of the six for you at a time, one from each of them to begin with, and another as each is mended', () => {
+    // 1. Set up: the first visit, and then every number of the six done, whichever three were done first
+    const first = downThere([])
+    const later = RATTLING.jobs.map((_, many) => downThere(RATTLING.jobs.slice(0, many + 1)))
+    const backwards = downThere(RATTLING.jobs.slice(0, 3).toReversed().slice(0, 1))
+
+    // 2. Do one thing: count what could be taken on
+    const jobsNow = (save: Save) => whatIsNext(save, RATTLING).filter(id => RATTLING.jobs.includes(id))
+    const counts = [first, ...later].map(save => jobsNow(save).length)
+
+    // 3. Check: never more than three, one from everybody who lives there on the first visit, and all six in the end
+    expect(counts).toEqual([3, 3, 3, 3, 2, 1, 0])
+    expect(new Set(jobsNow(first).map(id => find(village, id).who))).toEqual(new Set(RATTLING.people))
+    expect(jobsNow(backwards)).toEqual([RATTLING.jobs[0], RATTLING.jobs[1], RATTLING.jobs[3]])
+  })
+
+  it('says a job can wait when you have three to be going on with, and never that somebody will ask', () => {
+    // 1. Set up: the first visit, and the same with one of the three mended
+    const [first, one] = [[], RATTLING.jobs.slice(0, 1)].map(done => downThere(done, { asked: ['gate-handle'], fitted: fitted('gate-handle', 'ticket-machine-gear', 'reel-handle', ...done) }))
+    const fourth = find(village, RATTLING.jobs[3]!)
+
+    // 2. Do one thing: look at the fourth, before and after
+    const [before, after] = [first!, one!].map(save => lookInto(village, save, fourth, []))
+
+    // 3. Check: it keeps, and then it goes in the notebook
+    expect(before!.says.at(-1)).toEqual(told.oneThingAtATime[0])
+    expect([before!.save.asked.includes(fourth.id), after!.save.asked.includes(fourth.id)]).toEqual([false, true])
+  })
+
   it('lets you take on the six by looking at them, and never a job the story turns on', () => {
     // 1. Set up: a village with nothing done, with four jobs done, and with the whole side quest done
     const saves = [downThere([]), downThere(RATTLING.jobs.slice(0, 4)), downThere([...RATTLING.jobs, ...RATTLING.side])]
@@ -65,8 +96,8 @@ describe('a village down the line', () => {
     const found = saves.map(save => ALL.filter(id => canFind(village, save, id)))
     const asking = saves.map(save => asksToday(village, save).map(({ id }) => id).filter(id => !RATTLING.jobs.includes(id) && ALL.includes(id)))
 
-    // 3. Check: the six, and then the last two of those. The rest you have to be asked, or you would never hear why
-    expect(found).toEqual([RATTLING.jobs, RATTLING.jobs.slice(4), []])
+    // 3. Check: the first three, and then the last two. The rest you have to be asked, or you would never hear why
+    expect(found).toEqual([RATTLING.jobs.slice(0, 3), RATTLING.jobs.slice(4), []])
     expect(asking).toEqual([[], ['ear-trumpet'], RATTLING.big])
   })
 

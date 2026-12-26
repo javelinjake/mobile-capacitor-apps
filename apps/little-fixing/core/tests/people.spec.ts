@@ -75,10 +75,10 @@ describe('somebody nobody could find', () => {
     ]
 
     // 2. Do one thing: see what there is on the mat and at the bed
-    const found = saves.map(save => ['digger-wheel', 'tea-towel', 'wrens-bed', 'wren-asleep'].filter(id => rooms.flats.things.some(thing => thing.id === id && isThere(save, thing))))
+    const found = saves.map(save => ['digger-wheel', 'tea-towel', 'wrens-bed', 'wren-asleep', 'wren-and-digger'].filter(id => rooms.flats.things.some(thing => thing.id === id && isThere(save, thing))))
 
     // 3. Check: the digger and Wren, then a tea towel and Wren, then the digger and an empty bed
-    expect(found).toEqual([['digger-wheel', 'wren-asleep'], ['tea-towel', 'wren-asleep'], ['digger-wheel', 'wrens-bed']])
+    expect(found).toEqual([['digger-wheel', 'wren-asleep'], ['tea-towel', 'wren-and-digger'], ['digger-wheel', 'wrens-bed']])
   })
 
   it('is still Wren when the scarecrow wants her, because she would get up for that', () => {
@@ -136,8 +136,8 @@ describe('somebody who goes where their words are', () => {
   })
 
   it('is Bex, behind the stall on a Saturday from when it opens until it shuts', () => {
-    // 1. Set up: a Saturday and a Sunday with everything mended, before five, at five, just before ten and at ten
-    const saves = [62, 63].flatMap(day => [16.9, 17, 21.9, 22].map(hour => nearlyDone([], [], { day, minute: hour * 60 })))
+    // 1. Set up: a Saturday in July and the Sunday after it with everything mended, before five, at five, just before ten and at ten
+    const saves = [20, 21].flatMap(day => [16.9, 17, 21.9, 22].map(hour => nearlyDone([], [], { day, minute: hour * 60 })))
 
     // 2. Do one thing: look for her each time
     const found = saves.map(save => roomOf(save, 'Bex'))

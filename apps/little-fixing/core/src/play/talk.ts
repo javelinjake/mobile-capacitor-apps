@@ -3,9 +3,11 @@ import type { Save, Village, Who } from '../rules/types'
 import type { Outcome } from './outcome'
 import { whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
+import { waitingAtHome } from '../rules/house'
 import { find } from '../rules/items'
 import { ask, asksToday, canGo, fit, hasCracked, isDoingAgain, isForJob, wantsAnother } from '../rules/jobs'
-import { questsOffered } from '../rules/quests'
+import { orderStage } from '../rules/printing'
+import { questsOffered, questsToMention } from '../rules/quests'
 import { doingItAgain } from '../story/bench'
 import { partWords } from '../story/parts'
 import { idle } from '../story/people'
@@ -104,7 +106,17 @@ export function needsYou(village: Village, save: Save): Who[] {
   return [...new Set([...waiting, ...asksToday(village, save).map(({ who }) => who), ...waitsToHear(village, save)])]
 }
 
-/** All of those, and whoever has a new side quest: they have a little bubble over their head. */
+/** All of those, and whoever has a new side quest worth mentioning. The line at the bottom counts these, and the bed gets you up for them. */
+export function callsForYou(village: Village, save: Save): Who[] {
+  return [...new Set([...needsYou(village, save), ...questsToMention(village, save).map(({ who }) => who)])]
+}
+
+/** Everybody, whether or not you have said that it can wait: they have a little bubble over their head. */
 export function wantsYou(village: Village, save: Save): Who[] {
   return [...new Set([...needsYou(village, save), ...questsOffered(village, save).map(({ who }) => who)])]
+}
+
+/** Somebody has something for you, there is an order nobody has begun on, or something at home has gone and you have not been to look, and none of it minds waiting. `here` is the room you are in. */
+export function isAnythingWaiting(village: Village, save: Save, here: RoomId | null = null): boolean {
+  return save.orders.some(({ id }) => orderStage(save, id) === 'not-started') || waitingAtHome(village, save) !== null || wantsYou(village, save).some(who => isInReach(village, save, who, here))
 }

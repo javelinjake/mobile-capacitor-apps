@@ -6,8 +6,11 @@ import { tiles } from './types'
 import { cat, parts } from './uses'
 
 const broken = parts('digger-wheel', 'washing-machine-foot', 'music-box-key')
-/** “She’s asleep. She’s holding it.” So for the rest of that day the digger is in bed, and not on the mat. */
-export const isHoldingIt = (save: Save) => wrenIsAsleep(save) && Boolean(save.fitted['digger-wheel'])
+/**
+ * “She’s asleep. She’s holding it.” So for the rest of that day the digger is in bed, and not on the mat. Unless you are
+ * doing the wheel again: then it has to be back on the mat, or there would be nothing to fit it to.
+ */
+export const isHoldingIt = (save: Save) => wrenIsAsleep(save) && save.fitted['digger-wheel'] !== undefined && !save.asked.includes('digger-wheel')
 
 /**
  * The flats, with the fronts off. You come in at the bottom, by the bicycles, with Dev's on your left. Straight up the
@@ -46,7 +49,8 @@ export const flats: Room = {
       use: look('Look at the doorbell', 'A doorbell, in nineteen pieces. Wren says it’s resting.', { 'belt-roller': 'The doorbell’s back in one piece. It plays the cricket now. Nobody knows how.' }),
     },
     { id: 'wrens-bed', at: tiles(5, 0, 2, 3), use: look('Look under the bed', 'Eleven broken things, under a bed. They’re in order of how sorry she is.', { 'star-map-pins': { nextDay: 'Seven broken things and four mended ones, under a bed. The mended ones get the pillow.' } }), when: save => !wrenIsAsleep(save) },
-    { id: 'wren-asleep', at: tiles(5, 0, 2, 3), use: look('Look at Wren', 'Wren, asleep, with one shoe on. She was only going to wait.', { 'digger-wheel': 'Wren, asleep, holding a digger. It’s got four wheels. She’s got her hand on the new one.' }), when: wrenIsAsleep },
+    { id: 'wren-asleep', at: tiles(5, 0, 2, 3), use: look('Look at Wren', 'Wren, asleep, with one shoe on. She was only going to wait.'), when: save => wrenIsAsleep(save) && !isHoldingIt(save) },
+    { id: 'wren-and-digger', at: tiles(5, 0, 2, 3), use: look('Look at Wren', 'Wren, asleep, holding a digger. It’s got four wheels. She’s got her hand on the new one.'), when: isHoldingIt },
     { id: 'suitcase', at: tiles(0, 3), use: look('Look at the suitcase', 'Marta’s suitcase. She came for a summer. There’s a tomato plant in it now.') },
 
     // Mrs Lall's. The chair is in the window, and the window is open.

@@ -33,7 +33,7 @@ vi.mock('../src/rules/village.json', async (original) => {
     carrying: { backpack: 3, bike: 6 },
     printers: { nextSmallOneDearerBy: 50, travellingTakes: 200, travellingLongest: 30 },
     orders: { aDay: 1, partsForOneMore: 10, shopPartsForOneMore: 4, withVisitors: 7, onMarketDay: 20, aPrinterSpace: 10, boxingTakes: 1 },
-    stall: { opens: 1000, closes: 1100, sells: 6, fewestToTalk: 2, mostToTalk: 2, paysFrom: 50, paysTo: 50, knocksOff: 50 },
+    stall: { opens: 1000, closes: 1100, early: { opens: 600, closes: 650 }, sells: 6, fewestToTalk: 2, mostToTalk: 2, paysFrom: 50, paysTo: 50, knocksOff: 50 },
     helpers: { devAtPrinters: 3, martaAtParts: 2, patternsSave: 50 },
     shells: { partsForOne: 2 },
     deliveries: { fromDay: 4, spoolsGoIn: 2, mostSpools: 4, percentOff: 50, vanCosts: 7, vanGoes: 600 },

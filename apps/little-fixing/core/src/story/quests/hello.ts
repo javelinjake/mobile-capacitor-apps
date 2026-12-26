@@ -9,6 +9,7 @@ export const hello: QuestWords = {
     arthur('Attention please. This is about the stones. HELLO, in white. I do them every spring.'),
     arthur('From a train they’re a bit flat. A passenger asked me why the grass was shouting.'),
   ],
+  asksAgain: [arthur('Further to our earlier announcement, the stones are still flat. There’s no cause for alarm.')],
   about: 'Arthur’s HELLO is made of stones. He’d like proper letters, that stand up.',
   yes: [arthur('Thank you. Kindly proceed to the stones. Please mind the daisies.')],
   notNow: [arthur('This request has been delayed. We apologise to nobody. It’s quite all right.')],

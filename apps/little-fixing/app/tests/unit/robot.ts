@@ -3,7 +3,7 @@ import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Halt } from '@/game/ride'
 import type { Session } from '@/game/session'
-import { canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, measured, onTheStep, OPENS_WITH, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, salePlastic, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
+import { canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, measured, onTheStep, OPENS_WITH, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, salePlastic, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
 import { expect } from 'vitest'
 import { createBeachcomber, sortTen } from './beachcomber'
 import { createHand } from './hand'
@@ -95,6 +95,11 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       case 'place': return session.act(before => placeBought(village, before, page.place))
       case 'counter': return shop()
       case 'ordering': return session.act(before => orderPlaced(village, before, slipFor(before)))
+      // It has no head for haggling, so whoever minds the stall sells what is on it.
+      case 'stall': {
+        session.act(before => stallClosed(village, before, stallDay(village, before), []))
+        return session.closePage()
+      }
       case 'bedtime': return session.goToBed(sleepsInUntil(village, save()) ? 'slept-in' : 'slept')
       case 'quest': return sideQuest(page.quest)
       case 'pond': return pier.hookADuck()

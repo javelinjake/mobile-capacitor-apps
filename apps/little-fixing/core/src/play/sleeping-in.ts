@@ -1,16 +1,18 @@
 import type { Save, Village } from '../rules/types'
+import { rooms } from '../places/rooms'
 import { bigDayOn } from '../rules/big-days'
 import { BEDTIME, DAY_STARTS, FULL_DAY } from '../rules/calendar'
 import { passTime, sleep, withNewJobs } from '../rules/day'
+import { fillsTheBox } from '../rules/helpers'
 import { newsAtHome } from '../rules/house'
+import { canGo } from '../rules/jobs'
 import { isPartyTonight, PARTY } from '../rules/party'
 import { runPrinters } from '../rules/printing'
-import { hasSaidNotNow } from '../rules/quests'
-import { hasStallToCome } from '../rules/stall'
+import { hasStallToCome, pitchToday } from '../rules/stall'
 import { lit, seen } from '../story/when'
 import { hasSomewhereToGo } from './quests'
 import { isLastTramWaiting, noteWaiting, sceneAhead, sceneIn } from './scenes'
-import { isInReach, needsYou, wantsYou } from './talk'
+import { callsForYou, isInReach } from './talk'
 
 /** Sleeping in: the bed goes past the days when nobody needs anything, one night at a time. */
 
@@ -20,14 +22,13 @@ import { isInReach, needsYou, wantsYou } from './talk'
  */
 function isAnybodyAfterAWord(village: Village, save: Save): boolean {
   const hours = Array.from({ length: Math.max(0, Math.ceil((BEDTIME - save.minute) / 60)) }, (_, hour) => save.minute + hour * 60)
-  const people = hasSaidNotNow(village, save) ? needsYou(village, save) : wantsYou(village, save)
-  return people.some(who => hours.some(minute => isInReach(village, { ...save, minute }, who)))
+  return callsForYou(village, save).some(who => hours.some(minute => isInReach(village, { ...save, minute }, who)))
 }
 
-/** A big day that has not finished yet. It comes round once a year, so nobody sleeps through it by accident. */
-function isBigDayOn({ day, minute }: Save): boolean {
-  const big = bigDayOn(day)
-  return big !== null && minute < big.closes
+/** A big day that has not finished yet, somewhere you can get to. It comes round once a year, so nobody sleeps through it by accident. */
+function isBigDayOn(save: Save): boolean {
+  const big = bigDayOn(save.day)
+  return big !== null && save.minute < big.closes && canGo(save, rooms[big.room].area)
 }
 
 /** On your step, or due some time today: it was paid for, and you are looking forward to it. */
@@ -35,8 +36,9 @@ const isParcelDue = ({ deliveries, day }: Save) => deliveries.some(delivery => d
 
 /**
  * Something to get up for: a job in the notebook, somebody after a word, the next part of the story, a parcel, a big day,
- * a stall with something to sell on it, a bang downstairs, everybody coming round, or a side quest. Somebody with a new one is after a word like anybody else, until
- * you say "Not now": then nobody’s gets you up before that one is asked again.
+ * a stall with something to sell on it, a bang downstairs, everybody coming round, or a side quest. Somebody with a new
+ * one is after a word like anybody else, until you say "Not now": then nobody’s gets you up for a few mornings, and never
+ * again for one you have turned down twice.
  */
 function hasSomethingOn(village: Village, save: Save): boolean {
   return save.asked.length > 0
@@ -61,8 +63,8 @@ function morningOf(village: Village, save: Save, day: number): Save {
 /**
  * The day the bed offers to sleep in until: the first morning with something on, and a week away at most. Nothing when it
  * has no lie-in to offer, because there is something on today, or because it is late and tomorrow is only the usual night
- * away. Asked every village minute, so it looks at each morning without playing through the nights: orders and whoever
- * helps with them never change who needs you.
+ * away. Asked every village minute, so it looks at each morning without playing through the nights: orders never change who
+ * needs you, and all that whoever helps with them can add is something for the stall.
  */
 export function sleepsInUntil(village: Village, save: Save): number | null {
   const isTheLightWaiting = lit(village, save) && !seen('the-light')(village, save)
@@ -70,8 +72,10 @@ export function sleepsInUntil(village: Village, save: Save): number | null {
     return null
   const tomorrow = save.day + 1
   const last = save.day + village.rules.day.longestSleepIn
+  const isFilling = fillsTheBox(village, save)
+  const isUpFor = (morning: Save) => (isFilling && pitchToday(morning) !== null) || hasSomethingOn(village, morning)
   let until = tomorrow
-  while (until < last && !hasSomethingOn(village, morningOf(village, save, until)))
+  while (until < last && !isUpFor(morningOf(village, save, until)))
     until++
   return save.minute >= BEDTIME && until === tomorrow ? null : until
 }

@@ -37,8 +37,8 @@ describe('the keyboard’s place on a page', () => {
     { how: 'the space bar', key: ' ' },
     { how: 'Enter', key: 'Enter' },
   ])('goes on to “Carry on” when the line has gone down, and still leaning on $how does not press it', ({ key }) => {
-    // 1. Set up: at the bed, on the button you hold
-    open({ kind: 'printer', printer: 'printer-1', item: FLAP, plastic: 'PETG' }, { asked: [FLAP], measured: [FLAP], skills: { layer: 1 } })
+    // 1. Set up: at the bed on the second day, on the button you hold
+    open({ kind: 'printer', printer: 'printer-1', item: FLAP, plastic: 'PETG' }, { day: 2, asked: [FLAP], measured: [FLAP], skills: { layer: 1 } })
     fireEvent.click(button(/^Print it/))
     wait(500)
     button('Hold to lower').focus()
@@ -59,13 +59,13 @@ describe('the keyboard’s place on a page', () => {
   it('goes to the page when a test ring crosses off the gap you are on, so there is nothing to print another for', () => {
     // 1. Set up: at how much room to leave, on the button for a ring
     open({ kind: 'bench', part: 'hatch-catch', skill: 'fit' }, { asked: ['hatch-catch'], skills: { fit: 2 } })
-    button('Print a test ring').focus()
+    button('Test ring').focus()
 
     // 2. Do one thing: print one with no room at all
     fireEvent.click(nowOn()!)
 
     // 3. Check: the button cannot be pressed, and you are not lost at the top of the browser
-    expect((button('Print a test ring') as HTMLButtonElement).disabled).toBe(true)
+    expect((button('Test ring') as HTMLButtonElement).disabled).toBe(true)
     expect(nowOn()).toBe(screen.getByRole('dialog'))
   })
 

@@ -3,9 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { asksFor, buyGear, everyPart, find, fit, fitSkill, gearsSkill, inOrder, isInTheGame, knackOf, measure, nextToSettle, rightLay, runPrinters, settle, shapeSkill, SKILLS, startPrint, theUsualWay, toSettle, village, waySkill } from '../src'
 import { everywhere, fitted, plenty, saveWith } from './save-with'
 
-/** One or more jobs, measured, with plenty of plastic and a large printer. */
+/** One or more jobs, measured, on the second day, with plenty of plastic and a large printer. */
 function jobs(...asked: string[]): Save {
-  return saveWith({ open: everywhere, hasTicket: true, place: 'garage', spools: plenty, asked, measured: asked, printers: [{ id: 'small', kind: 'small', job: null }, { id: 'large', kind: 'large', job: null }] })
+  return saveWith({ day: 2, open: everywhere, hasTicket: true, place: 'garage', spools: plenty, asked, measured: asked, printers: [{ id: 'small', kind: 'small', job: null }, { id: 'large', kind: 'large', job: null }] })
 }
 const ASKS_NOTHING = [
   ...['gate-handle', 'printer-feet', 'shelf-pegs', 'shower-bracket', 'radio-knob', 'digger-wheel', 'washing-machine-foot', 'music-box-key', 'cup-hooks'],
@@ -239,6 +239,33 @@ describe('a printer you have just bought', () => {
     expect(after.printers[1]!.isNew).toBe(true)
     expect(printIn(after, 'printer-2').skills).toBeUndefined()
     expect(jaw).not.toContain('layer')
+  })
+})
+
+describe('the first day', () => {
+  it('has no first layer in it, for a job that is down for one or on a printer you have just bought, and the next day has both', () => {
+    // 1. Set up: a flap that is down for a first layer and a catch that is not, with a second printer bought that evening
+    const later = buyGear(village, { ...jobs('letterbox-flap', 'hatch-catch'), printers: [{ id: 'printer-1', kind: 'small', job: null }], cash: 999, fitted: fitted('radio-knob') }, 'small-printer')
+    const saves = [{ ...later, day: 1 }, later]
+
+    // 2. Do one thing: ask what the flap wants on the old printer, and what the catch wants on the new one, on both days
+    const asked = saves.map(save => [asksFor(village, save, 'letterbox-flap', 'printer-1'), asksFor(village, save, 'hatch-catch', 'printer-2')])
+
+    // 3. Check: the fit and nothing else, and then a first layer for each
+    expect(asked).toEqual([[[], ['fit']], [['layer'], ['fit', 'layer']]])
+  })
+
+  it('leaves the printer new, so that its first layer is still to come in the morning', () => {
+    // 1. Set up: the flap printed on a new printer on the first evening
+    const evening: Save = { ...jobs('letterbox-flap', 'hatch-catch'), day: 1, printers: [{ id: 'printer-2', kind: 'small', isNew: true, job: null }] }
+    const printed = runPrinters(village, startPrint(village, evening, 'printer-2', 'letterbox-flap', 'ASA'), 999)
+
+    // 2. Do one thing: ask about the catch the day after
+    const morning = asksFor(village, { ...printed, day: 2 }, 'hatch-catch', 'printer-2')
+
+    // 3. Check: the flap came out sound and asked for nothing, and the catch has a first layer to see to
+    expect([printed.shelf[0]!.part, printed.shelf[0]!.skills, printed.shelf[0]!.mistake]).toEqual(['letterbox-flap', undefined, undefined])
+    expect(morning).toEqual(['fit', 'layer'])
   })
 })
 

@@ -50,7 +50,7 @@ Two layers, so that 67 drawings of grass and trees are not made again:
 | Wednesday | Kerb day. The Much Rattling stall, once you have it |
 | Thursday | Two cards on the notice board |
 | Friday | The harbour market by lantern light. The night boat, once you have it |
-| Saturday | The stall, or a big day |
+| Saturday | The stall, or a big day. When a big day is in the evening, the stall is out from eleven until four instead of five until ten, and the bed, the morning and the calendar all say so |
 | Sunday | Nobody asks for anything. Everybody is somewhere they are not in the week, and says something new |
 
 ## The big days

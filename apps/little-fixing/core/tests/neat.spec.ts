@@ -1,7 +1,11 @@
 import type { Print, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { asksToday, canDoAgain, doAgain, fit, hasCracked, isDoingAgain, isNeatJob, passTime, sleep, stillToPrint, talkTo, village, wantsAnother, whatShows } from '../src'
+import { asksToday, canDoAgain, doAgain, fit, hasCracked, isDoingAgain, isNeatJob, passTime, press, rooms, sleep, stillToPrint, talkTo, village, wantsAnother, whatShows } from '../src'
+import { isThere } from '../src/places/looking'
 import { everywhere, fitted, saveWith } from './save-with'
+
+/** What there is of these in the flats just now. */
+const inTheFlats = (save: Save, ...ids: string[]) => rooms.flats.things.filter(thing => ids.includes(thing.id) && isThere(save, thing))
 
 /** The hatch catch in your hands, however it came out. */
 function holding(print: Partial<Print> = {}, more: Partial<Save> = {}): Save {
@@ -150,6 +154,21 @@ describe('doing it again', () => {
     // 3. Check: nothing droops, and nobody asks for another
     expect(whatShows(village, after, 'hatch-catch')).toBeNull()
     expect([after.cracks, after.asked.includes('hatch-catch')]).toEqual([[], false])
+  })
+
+  it('can be fitted the same day, even to a digger that Wren has fallen asleep with', () => {
+    // 1. Set up: the wheel in this afternoon in the wrong plastic, so Wren is in bed holding the digger. You put it back in the notebook and make another
+    const wheel: Print = { part: 'digger-wheel', plastic: 'PETG' }
+    const night = saveWith({ day: 6, minute: 900, open: everywhere, fitted: { ...fitted('gate-handle'), 'digger-wheel': { day: 6, plastic: 'PLA', pieces: 1 } } })
+    const again = { ...doAgain(village, night, 'digger-wheel'), carrying: [wheel] }
+
+    // 2. Do one thing: fit it where the digger is
+    const after = press(village, again, { thing: inTheFlats(again, 'digger-wheel')[0]! }, 0).save
+
+    // 3. Check: it was in bed with her, then back on the mat to be done, and then in bed again with a better wheel on
+    expect([after.fitted['digger-wheel']!.plastic, after.asked]).toEqual(['PETG', []])
+    const where = [night, again, after].map(save => inTheFlats(save, 'digger-wheel', 'wren-asleep', 'wren-and-digger').map(({ id }) => id))
+    expect(where).toEqual([['wren-and-digger'], ['digger-wheel', 'wren-asleep'], ['wren-and-digger']])
   })
 
   it('is never picked by somebody who wants another, after the ending', () => {

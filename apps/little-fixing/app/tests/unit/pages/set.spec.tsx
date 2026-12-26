@@ -154,13 +154,13 @@ describe('the page of a village down the line', () => {
     // 1. Set up: three jobs done, a fourth in your notebook, and one of the three in the wrong plastic
     const mended = railcarSave(3)
     const [first] = partsOf(RATTLING)
-    const save = { ...mended, asked: ['drum-foot'], fitted: { ...mended.fitted, [first!]: { ...mended.fitted![first!]!, plastic: 'TPU' as const } } }
+    const save = { ...mended, asked: ['teapot-lid-ring'], fitted: { ...mended.fitted, [first!]: { ...mended.fitted![first!]!, plastic: 'TPU' as const } } }
 
     // 2. Do one thing: open its page
     const { repairs, all } = openSet('much-rattling', save)
 
     // 3. Check: the four by name, an empty line for each of the seven to come, the trouble it is in, a hint, and no side quests of its own
-    expect(repairs!.filter(Boolean)).toEqual(['Cup rail caps, to do again', 'Teapot lid ring, mended', 'Window wedges, mended', 'Drum foot, to do'])
+    expect(repairs!.filter(Boolean)).toEqual(['Cup rail caps, to do again', 'Teapot lid ring, to do', 'Window wedges, mended', 'Drum foot, mended'])
     expect(repairs!.filter(line => line === '')).toHaveLength(7)
     expect([villageStories['much-rattling'].known.before, gift.before].filter(words => !all.includes(words))).toEqual([])
     expect(screen.queryByRole('list', { name: 'Side quests' })).toBeNull()

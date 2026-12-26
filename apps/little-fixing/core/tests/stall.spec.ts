@@ -174,7 +174,7 @@ describe('closing the stall', () => {
     const again = closeStall(village, closed, evening, all)
 
     // 3. Check: it is shut until next week, and nothing is paid twice
-    expect([stallIsOn(closed), stallIsOn({ ...closed, day: 13 })]).toEqual([false, true])
+    expect([stallIsOn(closed), stallIsOn({ ...closed, day: 20 })]).toEqual([false, true])
     expect(again).toBe(closed)
   })
 

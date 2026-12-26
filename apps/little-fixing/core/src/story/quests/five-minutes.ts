@@ -10,6 +10,7 @@ export const fiveMinutes: QuestWords = {
     tomasz('The clocks change this week. I’ve got a watch! It was my grandad’s. I never look at it.'),
     tomasz('The strap’s gone, so now I’m carrying it. I looked at it by accident. I didn’t care for it.'),
   ],
+  asksAgain: [tomasz('My watch is still ticking at me! I can hear it being right! No rush, though! I assume!')],
   about: 'It’s the week the clocks change, and Tomasz has a watch with no buckle.',
   yes: [tomasz('Great! It’s hanging up on the platform. It’s the thing that’s ticking at me.')],
   notNow: [tomasz('No problem! There’s plenty of time! I assume! I haven’t looked!')],

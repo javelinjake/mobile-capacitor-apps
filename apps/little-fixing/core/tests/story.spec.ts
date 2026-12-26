@@ -1,6 +1,6 @@
 import type { Line, Save, Scene, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { aCopy, announcements, aThing, chats, customers, everyPart, fill, find, hasStory, houseSteps, idle, LONGEST_LINE, noteFor, orderNotes, partWords, placeSets, playScene, scenes, stallDay, theLight, told, village, villageCustomers, villageOfPerson, villageStories, whoStops } from '../src'
+import { aCopy, announcements, aThing, bigDays, chats, customers, everyPart, fill, find, hasStory, houseSteps, idle, LONGEST_LINE, noteFor, orderNotes, partWords, placeSets, playScene, scenes, stallDay, theLight, told, village, villageCustomers, villageOfPerson, villageStories, whoStops } from '../src'
 import { everywhere, fitted, printers, saveWith } from './save-with'
 import { script } from './story-script'
 
@@ -26,6 +26,7 @@ function theEnd(...unseen: string[]) {
 
 const longest = (words: string[]) => words.reduce((best, word) => word.length > best.length ? word : best, '')
 const names = [...everyJob, ...village.everyday, ...village.gear, ...village.places].map(({ name }) => name)
+const TEN_DAYS = Array.from({ length: 10 }, (_, day) => day)
 const carries = Object.values(partWords).map(({ carry }) => carry).sort((a, b) => b.length - a.length)
 const things = [...everyJob, ...village.everyday].flatMap(item => [aThing(item), ...village.finishes.map(finish => aCopy(item, finish))])
 const name = longest(names)
@@ -45,8 +46,8 @@ const tries: Record<string, () => Line[][]> = {
   leftOnTheScale: () => [1, 8].map(told.leftOnTheScale),
   posted: () => [told.posted(9999)],
   mendedAgain: () => carries.map(told.mendedAgain),
-  anotherPlease: () => carries.flatMap(carry => [0, 1, 2].map(day => [{ who: null, words: told.anotherPlease(carry, day) }])),
-  anotherGiven: () => [0, 1, 2].map(day => [{ who: null, words: told.anotherGiven(day) }]),
+  anotherPlease: () => carries.flatMap(carry => TEN_DAYS.map(day => [{ who: null, words: told.anotherPlease(carry, day) }])),
+  anotherGiven: () => TEN_DAYS.map(day => [{ who: null, words: told.anotherGiven(day) }]),
   pieceIn: () => [1, 7].map(told.pieceIn),
   paid: () => [told.paid(who, 9999)],
   leftForYou: () => [told.leftForYou(9999)],
@@ -61,6 +62,8 @@ const tries: Record<string, () => Line[][]> = {
   isAsking: () => [told.isAsking(who)],
   // Wednesday is the longest a day of the week gets, and a whole week away it is next Wednesday.
   sleepInUntil: () => [1, 2, 3].map(day => [{ who: null, words: told.sleepInUntil(day, day === 3 ? 10 : 3) }]),
+  nothingUntil: () => [true, false].map(keeps => [{ who: null, words: told.nothingUntil(3, 10, keeps) }]),
+  stallEarly: () => [told.stallEarly(longest(bigDays.map(({ name }) => name)), 1439, 1439)],
   sleptIn: () => [1, 2, 3, 4, 5, 6, 7].map(told.sleptIn),
   weatherThisMorning: () => Array.from({ length: 84 }, (_, index) => told.weatherThisMorning({ seed: 1, day: index + 1 })),
 }

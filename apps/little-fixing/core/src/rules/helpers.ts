@@ -7,6 +7,7 @@ import { bigEnough, fit, hasCracked, isForJob, stillToPrint } from './jobs'
 import { payFor } from './order-book'
 import { FOR_THE_STALL, hasStall, orderStage, startSale, whyNotSale } from './printing'
 import { stallSells } from './rewards'
+import { villageOf } from './villages'
 
 /** The people who join you, and what they do by themselves. Nobody is hired and nobody is paid: they ask. */
 
@@ -50,12 +51,12 @@ export function letThemHelp(village: Village, save: Save): Save {
   return joined.includes(isDay ? 'Bex' : 'Dev') ? restart(village, after) : after
 }
 
-/** Wren takes a new one of anything that has cracked and fits it, unless you are already on your way with one. */
+/** Wren takes a new one of anything that has cracked and fits it, unless you are already on your way with one, or it is an hour down the line. */
 function fitCracked(village: Village, save: Save): Save {
   let after = save
   for (const print of save.shelf) {
     const { part, bench } = print
-    if (print.for || bench || !hasCracked(village, after, part) || after.carrying.some(isForJob(part)))
+    if (print.for || bench || villageOf(part) || !hasCracked(village, after, part) || after.carrying.some(isForJob(part)))
       continue
     const { carrying } = after
     const held = { ...after, shelf: after.shelf.filter(other => other !== print), carrying: [print] }
@@ -71,6 +72,11 @@ function takeToPat(save: Save): Save {
     return save
   return payFor({ ...save, shelf: save.shelf.filter(print => !packed.includes(print)) }, packed.map(print => print.for!))
 }
+
+/** Enough plastic for one of these and still a spool of it for you. */
+const isPlenty = (village: Village, save: Save, item: string) => save.spools[salePlastic(village, save, item)] - uses(findItem(village, item)) >= KEPT_BACK
+
+const canSpare = (village: Village, save: Save, { id }: Printer, item: string) => whyNotSale(village, save, id, item) === null && isPlenty(village, save, item)
 
 /** Bex by day and Dev by night: idle printers get the oldest order they can do, or something for the stall. */
 function restart(village: Village, save: Save): Save {
@@ -107,9 +113,10 @@ function leftForYou(village: Village, save: Save, idle: Printer[]): Printer[] {
   return [large, yours].filter(printer => printer !== undefined)
 }
 
-function canSpare(village: Village, save: Save, { id }: Printer, item: string): boolean {
-  return whyNotSale(village, save, id, item) === null
-    && save.spools[salePlastic(village, save, item)] - uses(findItem(village, item)) >= KEPT_BACK
+/** Somebody will see to it that there is something in the box by the next stall: they are helping, there is a printer besides the one that is left for you, and there is plastic to spare. */
+export function fillsTheBox(village: Village, save: Save): boolean {
+  const isAnybodyPrinting = helpers(village, save).some(who => who === 'Bex' || who === 'Dev')
+  return isAnybodyPrinting && hasStall(save) && ownPrinters(save).length > 1 && forSale(village, save).some(({ id }) => isPlenty(village, save, id))
 }
 
 /** Whatever the box has fewest of, in any finish, and the dearest of those. Theirs are always plain, and never more than sell in one evening. */

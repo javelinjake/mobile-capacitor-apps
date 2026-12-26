@@ -153,8 +153,8 @@ export interface Rules {
     /** Village minutes to put one in its box. */
     boxingTakes: number
   }
-  /** `sells` is the most in one evening. What somebody will pay is a share of the price, `paysFrom` to `paysTo`. */
-  stall: { opens: number, closes: number, sells: number, fewestToTalk: number, mostToTalk: number, paysFrom: number, paysTo: number, knocksOff: number }
+  /** `sells` is the most in one evening. What somebody will pay is a share of the price, `paysFrom` to `paysTo`. `early` is for a Saturday with a big day in the evening. */
+  stall: { opens: number, closes: number, early: { opens: number, closes: number }, sells: number, fewestToTalk: number, mostToTalk: number, paysFrom: number, paysTo: number, knocksOff: number }
   /** How many printers bring Dev, how many parts bring Marta, and what the old patterns take off a print to sell. */
   helpers: { devAtPrinters: number, martaAtParts: number, patternsSave: number }
   /** What the sky does, out of 100, by month. What is not there never happens in that month. */
@@ -352,8 +352,8 @@ export interface Save {
   finishes: Record<FinishId, number>
   /** On Pat’s card, towards a free spool: `rules/stamp-card.ts`. */
   stamps: number
-  /** Side quests you have heard about: how far, since when, and what you chose. */
-  quests: Record<string, { step: number, day: number, answer?: string }>
+  /** Side quests you have heard about: how far, since when, and what you chose. `nos` is how many times you have said “Not now”. */
+  quests: Record<string, { step: number, day: number, answer?: string, nos?: number }>
   /** Who has had their one present, and the day. */
   presents: Partial<Record<Who, number>>
   /** What you have been given for finishing a set, so it is given once. */
