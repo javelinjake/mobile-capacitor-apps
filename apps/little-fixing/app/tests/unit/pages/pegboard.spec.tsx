@@ -49,7 +49,7 @@ describe('the pegboard', () => {
 
     // 3. Check: it is the lever, what it is made in, and what it did for you
     screen.getByRole('dialog', { name: 'Tram lever' })
-    screen.getByText('For Len, day 3. It let you into the harbour.')
+    screen.getByText('For Len, on a Wednesday in May. It let you into the harbour.')
     expect(screen.getByText('Made in').nextSibling!.textContent).toBe('PETG')
     expect(screen.getByText('Price').nextSibling!.textContent).toBe(`£${village.parts.find(({ id }) => id === 'tram-lever')!.sells}`)
   })

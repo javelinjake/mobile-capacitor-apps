@@ -1,10 +1,11 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
-import { BEDTIME, clockWords, dayName, pounds, sitDown, sleepsInUntil, told, village, weekday } from '@ld/little-fixing-core'
+import { BEDTIME, dayName, pounds, sitDown, sleepsInUntil, told, village } from '@ld/little-fixing-core'
 import { useCallback } from 'react'
 import { printingWords, takingsLines, worthKnowing } from '@/features/board/bedtime-words'
 import { MovingPicture } from '@/features/board/MovingPicture'
 import { PicturePage } from '@/features/board/PicturePage'
+import { TimeTag } from '@/features/handheld/Status'
 
 /** The bedroom’s picture, in art pixels: the same as `ROOM_PICTURE`, which comes with the art. */
 const BEDROOM = { width: 196, height: 232 }
@@ -24,7 +25,7 @@ export function BedtimePanel({ shown: { save }, style, play }: PageProps<'bedtim
         <>
           <Bedroom save={save} />
           <div className="lf-pictured-tags absolute inset-x-3 top-3 justify-between text-lg">
-            <span className="lf-tag px-3 py-1">{`${weekday(save.day)} ${clockWords(save.minute)}`}</span>
+            <TimeTag save={save} />
             <span className="lf-tag px-3 py-1">{pounds(save.cash)}</span>
           </div>
         </>

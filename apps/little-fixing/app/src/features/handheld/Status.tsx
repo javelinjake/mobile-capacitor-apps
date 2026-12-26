@@ -1,5 +1,5 @@
 import type { Save } from '@ld/little-fixing-core'
-import { clockWords, pounds } from '@ld/little-fixing-core'
+import { clockWords, dayAndMonth, pounds } from '@ld/little-fixing-core'
 
 function printerWords(save: Save, isNarrow: boolean): { light: string, words: string } {
   if (save.shelf.length > 0)
@@ -20,28 +20,36 @@ function PrinterLight({ save, isNarrow = false }: { save: Save, isNarrow?: boole
 }
 
 /**
- * The time, the printer and your money, along the top of the little screen. If it is ever a squeeze it is the printer that
- * gives way, never the clock or the end of your money.
+ * The day over the time, the printer and your money, along the top of the little screen. If it is ever a squeeze it is the
+ * printer that gives way, never the clock or the end of your money.
  */
 export function StatusLine({ save, isNarrow = false }: { save: Save, isNarrow?: boolean }) {
   return (
     <div className="flex h-[42px] items-center justify-between gap-2 px-4 text-lg whitespace-nowrap text-neutral-content">
-      <span className="min-w-18 shrink-0" data-testid="clock">{clockWords(save.minute)}</span>
+      <span className="flex min-w-18 shrink-0 flex-col text-sm leading-[19px]" data-testid="clock">
+        <span>{dayAndMonth(save.day)}</span>
+        <span>{clockWords(save.minute)}</span>
+      </span>
       <PrinterLight save={save} isNarrow={isNarrow} />
       <span className="min-w-18 shrink-0 text-right" data-testid="money">{pounds(save.cash)}</span>
     </div>
   )
 }
 
-/** The same three as tags floating over the village. */
+/** The same as tags floating over the village. */
 export function StatusTags({ save }: { save: Save }) {
   return (
     <div className="pointer-events-none flex flex-wrap gap-2 text-lg whitespace-nowrap">
-      <span className="lf-tag px-3 py-1" data-testid="clock">{clockWords(save.minute)}</span>
+      <TimeTag save={save} />
       <span className="lf-tag px-3 py-1">{pounds(save.cash)}</span>
       <span className="lf-tag px-3 py-1"><PrinterLight save={save} /></span>
     </div>
   )
+}
+
+/** "Tue, June, 7:40pm", over a picture. */
+export function TimeTag({ save: { day, minute } }: { save: Pick<Save, 'day' | 'minute'> }) {
+  return <span className="lf-tag px-3 py-1" data-testid="clock">{`${dayAndMonth(day)}, ${clockWords(minute)}`}</span>
 }
 
 /** What A will do, or what to do next. */

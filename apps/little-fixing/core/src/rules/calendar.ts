@@ -40,6 +40,15 @@ export function yearOf(day: number): number {
   return Math.floor((day - 1) / DAYS_IN_A_YEAR) + 1
 }
 
+/** "Tue, June", wherever the day is shown. There is one of each weekday in a month, so nothing ever needs a number. */
+export const dayAndMonth = (day: number) => `${weekday(day)}, ${monthOf(day)}`
+
+/** "a Tuesday in June", in the middle of a sentence. From a year on it says how long ago that was: May comes round again. */
+export function dayInWords(day: number, today: number): string {
+  const years = yearOf(today) - yearOf(day)
+  return `a ${dayName(day)} in ${monthOf(day)}${years === 0 ? '' : years === 1 ? ', last year' : `, ${years} years ago`}`
+}
+
 /** The day this month began. */
 export function firstOfTheMonth(day: number): number {
   return day - (day - 1) % DAYS_IN_A_MONTH

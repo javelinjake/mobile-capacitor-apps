@@ -46,7 +46,7 @@ test('each way up keeps its own way of walking', async ({ page }) => {
   await turn()
   await expect(page.getByRole('button', { name: 'Walk up' })).toBeVisible()
   await page.reload()
-  await page.getByRole('button', { name: 'Carry on: day 1' }).click()
+  await page.getByRole('button', { name: 'Carry on: Mon, May' }).click()
   await turn()
   await expect(page.getByTestId('joystick')).toBeVisible()
 })
@@ -115,7 +115,7 @@ test('closing the app loses nothing: same day, same tile, same job', async ({ pa
 
   // 2. Do one thing: close the app and open it again
   await page.reload()
-  await page.getByRole('button', { name: 'Carry on: day 1' }).click()
+  await page.getByRole('button', { name: 'Carry on: Mon, May' }).click()
 
   // 3. Check: at the gate, with the same thing to do
   await expect(main).toHaveAttribute('data-room', 'garden')
