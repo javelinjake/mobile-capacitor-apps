@@ -50,6 +50,7 @@ export const mouse: Bits = {
         box(brush, FUR[3], 8, y, 9, 1)
       for (const [x, y] of [[48, 14], [56, 22], [44, 28], [60, 36], [50, 42], [64, 26]] as const)
         box(brush, FUR[2], x, y, 5, 1)
+      screwHole(14, 20)(brush, 0, 0)
     }),
     wheels: solid(either(part(rounded(4), 0, 0, 0.3, 1), part(rounded(4), 0.7, 0, 1, 1), part(rounded(0), 0.2, 0.4, 0.8, 0.6)), RUBBER, (brush, width, height) => {
       for (const x of [3, width - 12]) {
@@ -129,10 +130,10 @@ export const train: Bits = {
       for (let y = 7; y < height; y += 7)
         box(brush, HONEY[2], 1, y, width - 2, 1)
       // The sandwich.
-      box(brush, PLUM, 7, 29, 10, 7)
-      box(brush, CREAMY[1], 8, 30, 8, 2)
-      box(brush, '#48B06E', 8, 32, 8, 1)
-      box(brush, CREAMY[1], 8, 33, 8, 2)
+      box(brush, PLUM, 5, 29, 10, 7)
+      box(brush, CREAMY[1], 6, 30, 8, 2)
+      box(brush, '#48B06E', 6, 32, 8, 1)
+      box(brush, CREAMY[1], 6, 33, 8, 2)
     }),
     axle: wheelPair,
   },

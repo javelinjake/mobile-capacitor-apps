@@ -35,7 +35,7 @@ export const whisk: Thing = {
     { id: 'cover', kind: 'panel', name: 'the cover', at: [34, 12, 62, 56], says: ['The cover. There’s flour all the way through it, like snow in a glass ball.'] },
     { id: 'cable', kind: 'wire', name: 'the cable', at: [80, 28, 18, 24], says: ['The cable’s been wound round something, twice, by somebody in a hurry.'] },
     { id: 'motor', kind: 'bit', name: 'the motor', at: [62, 26, 28, 28], says: ['The motor. It’s in perfect order, and would like that written down.'] },
-    { id: 'cog', kind: 'gear', name: 'the good gear', at: [40, 18, 24, 24], says: ['This gear’s fine. Every tooth is as sharp as the day it was made.'] },
+    { id: 'cog', kind: 'gear', name: 'the good gear', at: [38, 18, 24, 24], says: ['This gear’s fine. Every tooth is as sharp as the day it was made.'] },
   ],
   failed: { name: 'the other gear', at: [38, 38, 26, 26], how: 'worn', why: 'Nineteen years of birthday cakes, all of them stirred by the same gear.' },
 }

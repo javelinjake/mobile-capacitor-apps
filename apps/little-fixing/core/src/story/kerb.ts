@@ -66,6 +66,9 @@ export function creaks(on: readonly string[], first: readonly string[], stuck?: 
   return `It creaks. ${capital(on.find(name => first.includes(name)) ?? holder!)} is still on it.`
 }
 
+/** Pulled at the bit in the middle, which nothing need be lying on: it waits for all of them. `first` is what to go for. */
+export const notYetOut = (first: string): string => `That’s the bit that failed. It comes out last. Start with ${first}.`
+
 /** Third by third across the picture, for somebody who is listening: "at the top left", "in the middle". */
 export function whereOn([x, y, width, height]: Box): string {
   const across = ['left', '', 'right'][Math.min(2, Math.max(0, Math.floor((x + width / 2) / (100 / 3))))]!

@@ -76,7 +76,7 @@ function onTheKerb(): Said[] {
   return [
     ...THINGS.flatMap(thing => [
       ...lines(thing.id, [kerb.theNote(thing), ...kerb.atTheJar(3)]),
-      ...each(thing.id, [thing.name, kerb.askWhy(thing), kerb.keptDrawing(thing), ...thing.pieces.flatMap(({ name, says, stuck }) => [name, ...says, kerb.creaks([], [], stuck), kerb.creaks([name], [])])]),
+      ...each(thing.id, [thing.name, kerb.askWhy(thing), kerb.keptDrawing(thing), ...thing.pieces.flatMap(({ name, says, stuck }) => [name, ...says, kerb.creaks([], [], stuck), kerb.creaks([name], []), kerb.creaks(['something'], [name]), kerb.notYetOut(name)])]),
       ...BREAKS.filter(({ id }) => id === thing.failed.how).map(({ name }) => ({ from: thing.id, words: kerb.rightAnswer(thing, name) })),
     ]),
     ...BREAKS.flatMap(({ id, name, tell, next }) => each(id, [name, tell, next])),

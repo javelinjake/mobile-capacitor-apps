@@ -59,6 +59,7 @@ export const deskLamp: Bits = {
         box(brush, RUBBER[0], x, y, 5, 1)
       }
       writeMiddle(brush, 'down', 0, height - 9, width, IRON[0])
+      screwHole(14, 22)(brush, 0, 0)
     }),
     clip: clip(),
     weight: solid(rounded(5), STEEL, marked(shiny, (brush, width, height) => {
@@ -183,12 +184,12 @@ function battery(isUpsideDown: boolean): Draw {
 
 export const readingLight: Bits = {
   // A clip for the book at the bottom, a neck, and a round light at the top.
-  base: solid(either(part(rounded(6), 0.04, 0.5, 0.58, 0.95), part(oval, 0.44, 0.03, 0.98, 0.68), along(16, [0.2, 0.55], [0.3, 0.42], [0.6, 0.36])), YELLOW, (brush) => {
-    box(brush, PLUM, 10, 45, 42, 27)
-    box(brush, YELLOW[3], 11, 46, 40, 25)
+  base: solid(either(part(rounded(6), 0.04, 0.5, 0.52, 0.95), part(oval, 0.44, 0.03, 0.98, 0.68), along(16, [0.2, 0.55], [0.3, 0.42], [0.6, 0.36])), YELLOW, (brush) => {
+    box(brush, PLUM, 10, 45, 36, 27)
+    box(brush, YELLOW[3], 11, 46, 34, 25)
     for (const y of [47, 59]) {
       box(brush, STEEL[1], 11, y + 3, 2, 5)
-      box(brush, STEEL[1], 49, y + 3, 2, 5)
+      box(brush, STEEL[1], 43, y + 3, 2, 5)
     }
     for (let y = 8; y < 48; y++) {
       const lean = (y + 0.5 - 28) / 20
@@ -206,14 +207,14 @@ export const readingLight: Bits = {
   pieces: {
     'screw': screw(BRASS, 'slot'),
     'door': solid(rounded(4), YELLOW, marked(shiny, (brush, width, height) => {
-      for (const x of [width - 13, width - 9])
+      for (const x of [width - 11, width - 7])
         box(brush, YELLOW[2], x, 5, 2, height - 11)
       // A plaster, for its bad day.
       for (let step = 0; step < 24; step++) {
-        box(brush, '#E8AE86', 8 + step, 21 - Math.floor(step / 2), 1, 7)
-        box(brush, '#B97650', 8 + step, 28 - Math.floor(step / 2), 1, 1)
+        box(brush, '#E8AE86', 4 + step, 21 - Math.floor(step / 2), 1, 7)
+        box(brush, '#B97650', 4 + step, 28 - Math.floor(step / 2), 1, 1)
       }
-      box(brush, '#F8D2B4', 16, 16, 8, 6)
+      box(brush, '#F8D2B4', 12, 16, 8, 6)
     })),
     'battery-top': battery(true),
     'battery-bottom': battery(false),

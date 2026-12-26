@@ -168,8 +168,11 @@ export function createMatPainter(thing: Thing, bits: Bits, { width, height, thin
    */
   function touched(pulls: apart.Pulls, x: number, y: number, slop: number): string | null {
     const [across, tall] = [(x - corner.x) / large, (y - corner.y) / large]
-    const seen = apart.inSight(thing, pulls).map(piece => ({ id: piece.id, at: apart.whereItIs(piece, pulls), mask: masks.get(piece.id) ?? null }))
-    const under = [...seen, { id: apart.FAILED, at: thing.failed.at, mask: failedMask && ((left: number, top: number) => failedMask(left + FALLS, top + FALLS)) }]
+    const on = apart.stillOn(thing, pulls).map(piece => ({ id: piece.id, at: apart.whereItIs(piece, pulls), mask: masks.get(piece.id) ?? null }))
+    const sights = apart.inSight(thing, pulls).map(({ id }) => id)
+    const seen = on.filter(({ id }) => sights.includes(id))
+    // Anything there is to see of it will do, though it is only a toe sticking out.
+    const under = [...on, { id: apart.FAILED, at: thing.failed.at, mask: failedMask && ((left: number, top: number) => failedMask(left + FALLS, top + FALLS)) }]
     const isIn = ([left, top, wide, high]: apart.Box) => across >= left && tall >= top && across < left + wide && tall < top + high
     const hit = under.find(({ at, mask }) => mask ? mask(across - at[0], tall - at[1]) : isIn(at))
     const farFrom = ([left, top, wide, high]: apart.Box) => Math.hypot(Math.max(left - across, 0, across - left - wide), Math.max(top - tall, 0, tall - top - high)) * large

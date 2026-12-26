@@ -39,7 +39,7 @@ export const toaster: Bits = {
     }),
     'screw-left': screw(),
     'screw-right': screw(),
-    'cover': solid(rounded(6), STEEL, marked(shiny, (brush, width) => {
+    'cover': solid(rounded(6), STEEL, marked(shiny, screwHole(12, 12), screwHole(60, 20), (brush, width) => {
       for (const y of [9, 24]) {
         box(brush, PLUM, 22, y, width - 34, 7)
         box(brush, DEEP, 23, y + 1, width - 36, 5)
@@ -99,7 +99,7 @@ export const whisk: Bits = {
     'beater-right': beater(),
     'screw-top': screw(),
     'screw-bottom': screw(),
-    'cover': solid(rounded(16), CREAMY, marked(shiny, (brush, _width, height) => {
+    'cover': solid(rounded(16), CREAMY, marked(shiny, screwHole(22, 12), screwHole(50, 44), (brush, _width, height) => {
       // The handle, which is over the top of it, with grooves for your fingers.
       box(brush, CREAMY[2], 5, height - 10, 37, 4)
       box(brush, PLUM, 4, height - 19, 38, 11)

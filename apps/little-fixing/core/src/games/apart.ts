@@ -49,12 +49,9 @@ export function whereItIs({ id, at, slides }: Piece, pulls: Pulls): Box {
   return [x + slides[0], y + slides[1], width, height]
 }
 
-/** Edges that only just meet are beside each other, and not on top. */
-const HARDLY = 2
-
-/** One of them lies on the other. */
+/** One of them lies on the other. Edges that only meet are beside each other, and not on top. */
 export function isOver([x, y, width, height]: Box, [left, top, wide, high]: Box): boolean {
-  return Math.min(x + width, left + wide) - Math.max(x, left) > HARDLY && Math.min(y + height, top + high) - Math.max(y, top) > HARDLY
+  return Math.min(x + width, left + wide) > Math.max(x, left) && Math.min(y + height, top + high) > Math.max(y, top)
 }
 
 /** What is lying on it, nearest the top first. */

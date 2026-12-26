@@ -33,7 +33,7 @@ export const train: Thing = {
     { id: 'spanner', kind: 'bit', name: 'the tiny spanner', at: [78, 24, 18, 22], says: ['A tiny spanner. Somebody lost this in 1987, and looked everywhere but here.'] },
     { id: 'nut', kind: 'screw', name: 'the nut', at: [24, 30, 12, 12], needs: [['spanner']], stuck: 'It’s a nut, and it’s too tight for fingers. It wants a very small spanner.', says: ['The tiny spanner fits the tiny nut. That’s the best thing that’ll happen all day.'] },
     { id: 'engine', kind: 'panel', name: 'the engine', at: [4, 14, 52, 50], says: ['The engine lifts off. There isn’t one inside. It was you pushing it, all that time.'] },
-    { id: 'floor', kind: 'panel', name: 'the floor of the cab', at: [54, 18, 24, 42], says: ['The floor. There’s a very small sandwich on it.'] },
+    { id: 'floor', kind: 'panel', name: 'the floor of the cab', at: [56, 18, 20, 42], says: ['The floor. There’s a very small sandwich on it.'] },
     { id: 'axle', kind: 'bit', name: 'the wheels', at: [12, 22, 32, 36], says: ['The wheels come away together. They still know which way the shop is.'] },
   ],
   failed: { name: 'the hook at the back', at: [40, 30, 34, 18], how: 'missing', why: 'The end of it came off under a sofa. The carriages have been under there ever since.' },
