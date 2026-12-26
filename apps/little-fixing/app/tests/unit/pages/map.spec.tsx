@@ -87,17 +87,25 @@ describe('the map', () => {
     expect(screen.queryByText(TICKET)).toBeNull()
   })
 
-  it('rides to a tram stop you tap, from anywhere the tram goes', () => {
-    // 1. Set up: standing at the harbour, with the pier open and the station not
+  it('rides to a tram stop from that place’s page, from anywhere the tram goes', () => {
+    // 1. Set up: standing at the harbour, with the pier open and the station not, and every place looked at in turn
     const save = { hasTicket: true, open: ['home', 'street', 'harbour', 'pier', 'allotments'] as AreaId[], fitted: fitted('gate-handle', 'tram-lever', 'vent-clips', 'big-wheel-gear') }
     const { shown } = openMap(save, 'harbour')
-    const rides = screen.getAllByRole('button', { name: /^Take the tram/ })
+    const names = screen.getAllByRole('button', { name: /^What’s left to do at/ }).map(button => button.getAttribute('aria-label')!)
+    const canRide = names.filter((name) => {
+      fireEvent.click(screen.getByRole('button', { name }))
+      const hasRide = screen.queryByRole('button', { name: 'Ride there' }) !== null
+      fireEvent.click(screen.getByRole('button', { name: 'Back to the map' }))
+      return hasRide
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'What’s left to do at the pier' }))
 
-    // 2. Do one thing: tap the pier
-    fireEvent.click(screen.getByRole('button', { name: 'Take the tram to the pier' }))
+    // 2. Do one thing: ride there
+    fireEvent.click(screen.getByRole('button', { name: 'Ride there' }))
 
-    // 3. Check: only the two other open stops could be tapped, and you are on your way
-    expect(rides).toHaveLength(2)
+    // 3. Check: only the two other open stops had it on their page, and you are on your way
+    expect(names).toHaveLength(9)
+    expect(canRide).toEqual(['What’s left to do at High street', 'What’s left to do at the pier'])
     expect(shown()).toMatchObject({ page: null, isRiding: true })
   })
 
@@ -108,8 +116,9 @@ describe('the map', () => {
     // 2. Do one thing: open the map
     openMap(save, 'bedroom')
 
-    // 3. Check: nothing to tap
-    expect(screen.queryByRole('button', { name: /^Take the tram/ })).toBeNull()
+    // 3. Check: the page for the harbour is only a page
+    fireEvent.click(screen.getByRole('button', { name: 'What’s left to do at the harbour' }))
+    expect(screen.queryByRole('button', { name: 'Ride there' })).toBeNull()
   })
 
   it('stops talking about closed places when there are none', () => {
@@ -198,7 +207,7 @@ describe('the map, down the line', () => {
   it('knows when you are there, and takes you home', () => {
     // 1. Set up: standing in the lane, where nothing at home can be ridden to
     const { shown, villages } = openLine(railcarSave(4), LANE)
-    const trams = screen.queryAllByRole('button', { name: /^Take the tram/ })
+    const trams = screen.queryAllByText('Tap a place to see what’s left to do there, or to ride there.')
 
     // 2. Do one thing: tap the way home
     fireEvent.click(screen.getByRole('button', { name: 'Take the railcar home' }))

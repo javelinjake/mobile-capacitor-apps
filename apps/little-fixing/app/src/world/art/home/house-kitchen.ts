@@ -45,8 +45,8 @@ export function paintKettleLid(look: Kettle) {
     box(brush, PLUM, x + 5, y - 2, 4, 1)
     box(brush, PLUM, x + 4, y - 1, 1, 3)
     box(brush, PLUM, x + 9, y - 1, 1, 3)
-    box(brush, CORAL, x + 5, y - 1, 4, 3)
-    box(brush, '#F78E7C', x + 5, y - 1, 2, 1)
+    box(brush, '#48BDAA', x + 5, y - 1, 4, 3)
+    box(brush, '#48D29A', x + 5, y - 1, 2, 1)
     if (look === 'mended') {
       box(brush, THIN_STEAM, x + 15, y + 1, 2, 2)
       return
@@ -93,7 +93,7 @@ export function paintDoorStop(look: DoorStop) {
         '.KKKPPPRRRRK',
         'KPPRRRRRRRrK',
         'KKKKKKKKKKKK',
-      ], { K: PLUM, P: '#F78E7C', R: CORAL, r: '#B23F3A' }, 1, 6)
+      ], { K: PLUM, P: '#FFE09A', R: YELLOW, r: '#C98622' }, 1, 6)
       return
     }
     // A slipper, on duty.

@@ -28,19 +28,20 @@ export function isSameDress(one: Dress, other: Dress) {
   return one.month === other.month && one.weather === other.weather && one.where === other.where && (one.day === other.day || !DAY_BY_DAY.includes(one.month))
 }
 
-/** Green, and not growing outdoors: paint, a sock, a tomato under glass, the van’s green tape, the railcar, a book, a bottle, and the marrow, who has a cushion. */
+/** Green, and not growing outdoors: paint, a sock, a tomato under glass, the van’s green tape, the railcar, a book, a bottle, a paper lantern, whatever is in Pat’s window, and the marrow, who has a cushion. */
 export const KEPT: Partial<Record<RoomId, readonly string[]>> = {
   allotments: ['marrow', 'hose', 'joint', 'standpipe', 'free-box', 'flask', 'bicycle', 'rosette', 'quest-judging-table'],
   harbour: ['quest-mags-bottle'],
+  pier: ['stall-sign'],
   station: ['railcar', 'levers', 'booth', 'model-railway', 'tea-bar', 'tea-table', 'signal-box', 'lost-property', 'suitcase', 'trolley'],
-  street: ['greenhouse', 'tomatoes', 'shop', 'quest-box-of-books', 'quest-swap-shelf', 'quest-swap-shelf-lane', 'quest-message-bottle', 'quest-ticket-punch'],
-  garden: ['on-the-step', 'mending', 'parcel'],
+  street: ['greenhouse', 'tomatoes', 'shop', 'quest-box-of-books', 'quest-swap-shelf', 'quest-swap-shelf-lane', 'quest-message-bottle', 'quest-ticket-punch', 'good-window'],
+  garden: ['on-the-step', 'mending', 'parcel', 'garden-lanterns'],
   ...villageKept,
 }
 
 /** Under a roof, in the water, or somebody, or white to begin with. Snow does not lie on them. */
 export const SHELTERED: Partial<Record<RoomId, readonly string[]>> = {
-  garden: ['cat', 'on-the-step', 'garage-door', 'mending', 'for-sale'],
+  garden: ['cat', 'on-the-step', 'garage-door', 'mending', 'for-sale', 'window-box'],
   street: ['cat', 'letterbox', 'lane-gate', 'works-door', 'tram', 'shop'],
   harbour: ['cat', 'quest-gull-at-work', 'notice', 'tide-clock', 'lighthouse-door', 'crab', 'gull', 'jetty-gull', 'cormorant', 'seal', 'bench', 'tram', 'fenders'],
   allotments: ['cat', 'clock', 'hour-hand', 'minute-hand', 'marrow', 'rosette', 'cup', 'bench', 'crow', 'crow-with-hand', 'crow-on-arm', 'beans', 'sunflowers', 'lavender'],

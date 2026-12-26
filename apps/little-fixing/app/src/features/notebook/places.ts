@@ -1,5 +1,6 @@
 import type { AreaId, NearbyId, RoomId, Save, Village } from '@ld/little-fixing-core'
 import { areaName, canGo, isDone, rooms } from '@ld/little-fixing-core'
+import { STOPS } from '@/game/ride'
 
 /** One of the nine places, for the map and the tram. */
 export interface Place {
@@ -28,6 +29,12 @@ export function placesFor(village: Village, save: Save, room: RoomId): Place[] {
       parts: parts.length,
     }
   })
+}
+
+/** You could be on the tram there from where you are standing. */
+export function tramGoesTo(save: Save, room: RoomId, { id, isOpen, isHere }: Place): boolean {
+  const stops: readonly string[] = STOPS
+  return isOpen && !isHere && save.fitted['tram-lever'] !== undefined && stops.includes(id) && stops.includes(room)
 }
 
 function whatItNeeds(village: Village, save: Save, id: AreaId): Place['needs'] {

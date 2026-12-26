@@ -57,7 +57,9 @@ function Thing({ save, at, thing, isChosen, onChoose }: { save: Save, at: At, th
 
 function forWhom(save: Save, { item, for: whoFor, order, count }: Wanted): string {
   if (whoFor === 'job') {
-    const { who, pieces } = find(village, item)
+    const { who, pieces, comesFrom } = find(village, item)
+    if (comesFrom === 'you')
+      return 'For your own house'
     if (isUnsigned(save, item))
       return 'For whoever wrote the note'
     return pieces ? `For ${who}, ${count} to go` : `For ${who}`

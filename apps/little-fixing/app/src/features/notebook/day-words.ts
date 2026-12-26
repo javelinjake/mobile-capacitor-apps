@@ -1,4 +1,4 @@
-import type { MonthSoFar, OnADay, Pitch, RoomId, Save } from '@ld/little-fixing-core'
+import type { MonthSoFar, OnADay, Pitch, Regular, RoomId, Save } from '@ld/little-fixing-core'
 import { areaName, clockWords, DAY_STARTS, dayName, find, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, questWords, rooms, told, village, whatsOn, whichMorning, whoIsAt } from '@ld/little-fixing-core'
 import { afterAWord } from './job-words'
 import { lowerFirst } from './places'
@@ -23,6 +23,12 @@ function mendedList(parts: string[]): string {
   return all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0]!
 }
 
+/** Somebody who leaves something on your step on the same day every week. */
+const REGULARS: Partial<Record<Regular['reward'], { words: string, inShort: string }>> = {
+  'maize': { words: 'Fitz leaves you a spool of PLA, made out of his maize.', inShort: 'Fitz’s spool' },
+  'night-boats': { words: 'A night boat puts in, and leaves you a spool in a finish. Nobody ever knows which.', inShort: 'the night boat' },
+}
+
 /** There is one on the pier, and one in a village that has taken to you. */
 const yourStall = (area: Pitch['area']) => area === 'pier' ? 'your stall on the pier' : `your table at ${areaName(village, area)}`
 
@@ -39,6 +45,10 @@ function lineFor(thing: OnADay, save: Save, day: number): string {
       return `The first day ${inASentence(areaName(village, thing.area))} can open. ${thing.needs ? `It needs ${theThing(thing.needs)}.` : `See ${thing.who} about it.`}${thing.needsTicket ? ' It’s past the tram, so it needs the ticket as well.' : ''}`
     case 'parcel':
       return `${thing.count === 1 ? 'A parcel' : `${thing.count} parcels`} of filament, ${thing.isHere ? 'on your step' : thing.minute === DAY_STARTS ? 'first thing' : `at ${clockWords(thing.minute)}`}.`
+    case 'regular':
+      return REGULARS[thing.regular.reward]!.words
+    case 'party':
+      return `Everybody’s coming round to yours, from ${clockWords(thing.minute)}.`
     case 'market':
       return `The market’s on the quay from ${clockWords(MARKET_OPENS)}, so there’ll be more orders.`
     case 'stall': {
@@ -68,6 +78,8 @@ function inShort(thing: OnADay): string {
     case 'big-day': return thing.big.name
     case 'place': return `the first day ${inASentence(areaName(village, thing.area))} can open`
     case 'parcel': return thing.count === 1 ? 'a parcel' : `${thing.count} parcels`
+    case 'regular': return REGULARS[thing.regular.reward]!.inShort
+    case 'party': return 'everybody coming round'
     case 'market': return 'the market'
     case 'stall': return thing.pitch.area === 'pier' ? 'the stall' : yourStall(thing.pitch.area)
     default: return 'nothing much'
@@ -108,6 +120,8 @@ export function picturesOn(save: Save, day: number): string[] {
     switch (thing.kind) {
       case 'big-day': return [thing.big.id]
       case 'place': return ['way-in']
+      case 'regular': return [thing.regular.reward]
+      case 'party':
       case 'parcel':
       case 'market':
       case 'stall': return [thing.kind]

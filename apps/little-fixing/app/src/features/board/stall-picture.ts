@@ -1,7 +1,8 @@
 import type { SetStall } from './stall-people'
 import type { Brush } from '@/world/art/paint'
 import type { Place } from '@/world/places/types'
-import { lightAt } from '@ld/little-fixing-core'
+import { hasReward, lightAt } from '@ld/little-fixing-core'
+import { paintStallSign } from '@/world/art/home/given'
 import { TONES } from '@/world/art/kit/colours'
 import { fence } from '@/world/art/kit/fences'
 import { planks } from '@/world/art/kit/ground'
@@ -23,6 +24,8 @@ const { width, height } = STALL
 const SEA = { y: 100, tall: 26 }
 const RAIL_FEET = 130
 const LAMP = { x: 190, feet: 198 }
+/** On top of the awning, when Olwen has painted you one. */
+const SIGN = { wide: 76, feet: 128 }
 /** Whenever you open it, in any month, the lamps are on and the sky is half way from rose to blue: the stall at its best. */
 const DUSK = lightAt(21 * 60 + 10, 'May')
 
@@ -106,6 +109,7 @@ export const setStall: SetStall = (about) => {
       { name: 'posts', x: COUNTER.x + 3, feet: 184.2, looks: { plain: paintPosts } },
       ...theStall(about, 'Bex'),
       { name: 'awning', x: COUNTER.x - 2, feet: 148, layer: 'over', looks: { plain: () => paintAwning(COUNTER.wide + 4, TONES.teal.main, 17) } },
+      { name: 'sign', x: COUNTER.x + (COUNTER.wide - SIGN.wide) / 2, feet: SIGN.feet, layer: 'over', looks: { plain: paintStallSign }, now: ({ save }) => hasReward(save, 'painted-sign') ? 'plain' : null },
       { name: 'bulbs', x: COUNTER.x + 3, feet: 129, isLit: true, looks: { one: paintBulbs(0), two: paintBulbs(1) }, now: moment => ['one', 'two'][takeTurns(moment, 2, 0.8)]! },
       { name: 'lamp', x: LAMP.x, feet: LAMP.feet, looks: { plain: paintStreetLamp } },
       ...strollers(about.customer),

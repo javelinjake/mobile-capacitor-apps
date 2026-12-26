@@ -1,7 +1,7 @@
 import type { Part, Save } from '@ld/little-fixing-core'
 import { hasBeenTo, isDone, village, villages } from '@ld/little-fixing-core'
 
-/** The rows under the sixty: what side quests had you make, and one for every village down the line. */
+/** The rows under the sixty: your own house, what side quests had you make, and one for every village down the line. */
 
 export interface PegRow {
   id: string
@@ -12,16 +12,17 @@ export interface PegRow {
 
 const inSet = (id: string) => village.extras.filter(({ set }) => set === id)
 
+const HOUSE: PegRow = { id: 'house', name: 'Your house', parts: inSet('house') }
 const QUESTS: PegRow = { id: 'quests', name: 'Side quests', parts: inSet('quests') }
 const VILLAGES = villages.map(({ id, name }) => ({ id, name, parts: inSet(id) }))
 
 /** The row a part hangs in. None, for the sixty. */
-export const rowOf = ({ id }: Pick<Part, 'id'>): PegRow | null => [QUESTS, ...VILLAGES].find(({ parts }) => parts.some(part => part.id === id)) ?? null
+export const rowOf = ({ id }: Pick<Part, 'id'>): PegRow | null => [HOUSE, QUESTS, ...VILLAGES].find(({ parts }) => parts.some(part => part.id === id)) ?? null
 
-/** The ones that are up: from the first thing anybody asks you to make for a side quest, and from the first time you get off the railcar. */
+/** The ones that are up: from the first thing to go in the notebook for your house or a side quest, and from the first time you get off the railcar. */
 export function rowsUp(save: Save): PegRow[] {
   return [
-    ...QUESTS.parts.some(({ id }) => save.asked.includes(id) || save.fitted[id]) ? [QUESTS] : [],
+    ...[HOUSE, QUESTS].filter(({ parts }) => parts.some(({ id }) => save.asked.includes(id) || save.fitted[id])),
     ...VILLAGES.filter(({ id }) => hasBeenTo(save, id)),
   ]
 }

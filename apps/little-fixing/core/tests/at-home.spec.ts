@@ -13,6 +13,7 @@ import { sleep } from '../src/rules/day'
 import { allHeard, houseParts, newsAtHome, waitingAtHome } from '../src/rules/house'
 import { asksToday, canFind } from '../src/rules/jobs'
 import { village } from '../src/rules/village'
+import { weatherOn } from '../src/rules/weather'
 import { heardAtHome, houseParts as houseWords } from '../src/story/parts/house'
 import { scenes } from '../src/story/scenes'
 import { everywhere, fitted, questsOver, saveWith } from './save-with'
@@ -139,5 +140,33 @@ describe('hearing it', () => {
     expect(waitingAtHome(village, quiet(day, { fitted: mended }))).toBeNull()
     expect(next[0]).toBe(`Have a look at ${houseWords['curtain-rail-end']!.thing}, ${houseWords['curtain-rail-end']!.where}`)
     expect(next[1]).not.toContain('curtain')
+  })
+})
+
+describe('the cat, once it has a flap that swings', () => {
+  const rainy = Array.from({ length: 84 }, (_, index) => index + 1).find(day => weatherOn({ seed: 1, day }) === 'rain')!
+  const dry = Array.from({ length: 84 }, (_, index) => index + 1).find(day => day > 31 && weatherOn({ seed: 1, day }) === 'dry')!
+  const isAt = (save: Save) => (['garden', 'bedroom'] as const).filter(room => rooms[room].things.some(thing => thing.id.endsWith('cat') && thing.use.kind === 'look' && isThere(save, thing)))
+
+  it('never comes in before there is one', () => {
+    // 1. Set up: wet days and dry ones, late and early, with the flap still hanging off
+    const saves = [rainy, dry].flatMap(day => [8, 13, 22].map(hour => saveWith({ day, minute: hour * 60 })))
+
+    // 2. Do one thing: see where it is
+    const where = saves.map(isAt)
+
+    // 3. Check: out at the front, where it always was
+    expect(where).toEqual(saves.map(() => ['garden']))
+  })
+
+  it('has the end of your bed at night and in the rain, the garden on a dry day, and is never in both', () => {
+    // 1. Set up: the hinge is in, on a dry day and a wet one
+    const at = (day: number, hour: number) => saveWith({ day, minute: hour * 60, fitted: fitted('gate-handle', 'cat-flap-hinge') })
+
+    // 2. Do one thing: see where it is first thing, at one o’clock and at night
+    const where = [dry, rainy].map(day => [8, 13, 22].map(hour => isAt(at(day, hour))))
+
+    // 3. Check: one cat, in one place, and it does not care for rain
+    expect(where).toEqual([[['bedroom'], ['garden'], ['bedroom']], [['bedroom'], ['bedroom'], ['bedroom']]])
   })
 })

@@ -1,3 +1,4 @@
+import type { SetName } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
 import type { Tab } from '@/features/notebook/Tabs'
 import { dayAndMonth } from '@ld/little-fixing-core'
@@ -32,6 +33,12 @@ export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: P
     play.open({ kind: 'ordering' })
   }
 
+  // And shutting a place’s page comes back to the map.
+  const lookAt = (set: SetName) => {
+    play.open({ kind: 'notebook', tab: 'map' })
+    play.open({ kind: 'set', set })
+  }
+
   return (
     <Panel
       title="Notebook"
@@ -48,7 +55,7 @@ export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: P
         {tab === 'map'
           ? (
               <>
-                <VillageMap shown={shown} onRide={play.catchTram} />
+                <VillageMap shown={shown} onLook={lookAt} />
                 <DownTheLine shown={shown} onRide={play.catchRailcar} />
               </>
             )

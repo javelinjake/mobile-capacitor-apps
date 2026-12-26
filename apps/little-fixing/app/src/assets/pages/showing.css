@@ -1,0 +1,114 @@
+/* Things put up to be looked at: the shelf in your room and Pat's window. And a place's page in the notebook. */
+@layer components {
+  /* Stays in sight while the list goes by under it, so you can always see where the next one will go. */
+  .lf-put-up {
+    position: sticky;
+    top: -0.875rem;
+    z-index: 1;
+    margin-inline: -0.875rem;
+    border-bottom: 2px solid var(--color-base-300);
+    background-color: var(--color-base-100);
+    padding: 0.5rem 0.875rem;
+  }
+  .lf-put-up > ul {
+    display: grid;
+    /* Two shelves of three when there is not the width for one of six. */
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    border-radius: var(--radius-field);
+    background-color: #B9E3DA;
+    padding: 0.25rem;
+  }
+  .lf-put-up > p {
+    min-height: 1.75rem;
+    padding-top: 0.25rem;
+  }
+  /* What it stands on, right across, so the gaps between the places are shelf as well. */
+  .lf-put-up li {
+    border-bottom: 0.5rem solid #A56A38;
+    box-shadow: 0 0.125rem 0 #6B4530;
+    margin-bottom: 0.25rem;
+  }
+  .lf-put-up li > button {
+    display: grid;
+    width: 100%;
+    height: 3.25rem;
+    place-items: end center;
+    border-radius: 0.375rem;
+    cursor: pointer;
+  }
+  /* An empty one has a dotted edge, and the one you have chosen has a solid one. */
+  .lf-put-up li > button:empty {
+    box-shadow: inset 0 0 0 0 transparent;
+    outline: 2px dashed rgb(42 31 61 / 0.35);
+    outline-offset: -6px;
+  }
+  .lf-put-up li > button[aria-current] {
+    outline: 3px solid var(--color-base-content);
+    outline-offset: -3px;
+    background-color: var(--color-base-100);
+  }
+  .lf-put-up li > button:focus-visible {
+    outline: 3px solid var(--color-primary);
+    outline-offset: -3px;
+  }
+  /* Glass, and a striped blind over the top of it. */
+  .lf-put-up[data-look="window"] > ul {
+    border-top: 0.75rem solid transparent;
+    background:
+      repeating-linear-gradient(to right, #E8604E 0 1rem, #FFF8EA 1rem 2rem) border-box top / 100% 0.75rem no-repeat,
+      #A9D8E6;
+  }
+  .lf-to-put-up {
+    display: grid;
+    gap: 0.375rem;
+  }
+  @container page (min-width: 380px) {
+    .lf-put-up > ul {
+      grid-template-columns: repeat(var(--places), minmax(0, 1fr));
+    }
+  }
+  @container page (min-width: 560px) {
+    .lf-to-put-up {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @container page (max-height: 380px) {
+    .lf-put-up {
+      top: -0.625rem;
+    }
+    .lf-put-up li > button {
+      height: 2.875rem;
+    }
+  }
+
+  /* A list on ruled paper. */
+  .lf-lines > li:not(.sr-only),
+  .lf-line {
+    display: flex;
+    min-height: 2.25rem;
+    align-items: center;
+    gap: 0.625rem;
+    border-bottom: 2px solid var(--color-base-300);
+  }
+  /* A square to tick. The tick is drawn, so it is there with the colours turned off. */
+  .lf-box {
+    position: relative;
+    flex: none;
+    width: 1rem;
+    height: 1rem;
+    margin-inline: 0.375rem;
+    border: 2px solid var(--color-base-content);
+    border-radius: 0.1875rem;
+  }
+  .lf-box[data-ticked]::after {
+    position: absolute;
+    top: -0.3125rem;
+    left: 0.25rem;
+    width: 0.4375rem;
+    height: 0.875rem;
+    border: solid var(--color-primary);
+    border-width: 0 0.1875rem 0.1875rem 0;
+    rotate: 40deg;
+    content: "";
+  }
+}

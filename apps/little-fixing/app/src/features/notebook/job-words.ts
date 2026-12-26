@@ -6,7 +6,7 @@ import { lowerFirst } from './places'
 /** One job, or one side quest, as the notebook has it. */
 export interface Job {
   id: string
-  /** Nobody when they did not sign it. */
+  /** Nobody when they did not sign it, or when it is something in your own house. */
   who: Who | null
   title: string
   clue: string
@@ -54,14 +54,16 @@ function questRow(village: Village, save: Save, quest: Quest): Job {
 }
 
 function jobWords(village: Village, save: Save, id: string): Job {
-  const { who, name, count } = find(village, id)
+  const { who, name, count, comesFrom } = find(village, id)
   const { words, to } = nextFor(village, save, id)
   const isSecret = isUnsigned(save, id)
+  // Nobody asked for it: it went wrong in your own house, and you saw.
+  const isYours = comesFrom === 'you'
   const state = jobState(save, id)
   return {
     id,
-    who: isSecret ? null : who,
-    title: `${isSecret ? 'A note' : who}: ${lowerFirst(name)}${count ? `, ${count}` : ''}`,
+    who: isSecret || isYours ? null : who,
+    title: `${isYours ? 'At home' : isSecret ? 'A note' : who}: ${lowerFirst(name)}${count ? `, ${count}` : ''}`,
     clue: clueFor(village, save, id),
     next: words,
     isToStart: state === 'asked' || (state === 'measured' && hasCracked(village, save, id)),

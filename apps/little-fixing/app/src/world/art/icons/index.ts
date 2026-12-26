@@ -4,6 +4,7 @@ import { DAYS } from './days'
 import { inkIn } from './finished'
 import { HARBOUR_AND_ALLOTMENTS } from './harbour-and-allotments'
 import { HOME_AND_STREET } from './home-and-street'
+import { HOUSE } from './house'
 import { PIER_AND_STATION } from './pier-and-station'
 import { QUESTS } from './quests'
 import { SPOOLS } from './spools'
@@ -23,6 +24,7 @@ export const ICONS: Record<string, readonly string[]> = {
   ...PIER_AND_STATION,
   ...WORKS_TO_LIGHTHOUSE,
   ...QUESTS,
+  ...HOUSE,
   ...THINGS,
   ...SPOOLS,
   ...DAYS,

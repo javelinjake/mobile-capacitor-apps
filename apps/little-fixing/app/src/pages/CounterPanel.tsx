@@ -1,6 +1,6 @@
 import type { Outcome, RoomId, Save, Seller } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
-import { BIG_USES, gearBought, hasOneSpare, pounds, PRINTS_A_SPOOL, rooms, spareTaken, spoolBought, told, village } from '@ld/little-fixing-core'
+import { BIG_USES, gearBought, hasOneSpare, pounds, printsInASpool, rooms, spareTaken, spoolBought, told, village } from '@ld/little-fixing-core'
 import { useEffect, useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { Gear, Spare, Spool } from '@/features/making/ForSale'
@@ -11,7 +11,8 @@ const SHOP: Record<Seller, RoomId> = { Pat: 'post-office', Dov: 'chandlery' }
 
 /** Pat’s counter, and Dov’s. It stays open while you buy one thing after another. */
 export function CounterPanel({ page: { seller }, shown: { save }, style, play }: PageProps<'counter'>) {
-  const [said, setSaid] = useState({ words: `A spool is ${PRINTS_A_SPOOL} prints, or ${PRINTS_A_SPOOL / BIG_USES} big ones.`, times: 0 })
+  const prints = printsInASpool(save)
+  const [said, setSaid] = useState({ words: `A spool is ${prints} prints, or ${Math.floor(prints / BIG_USES)} big ones.`, times: 0 })
   const words = useRef<HTMLParagraphElement>(null)
   const say = (line: string) => setSaid(({ times }) => ({ words: line, times: times + 1 }))
 

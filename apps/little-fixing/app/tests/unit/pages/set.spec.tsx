@@ -1,0 +1,99 @@
+import type { Save, SetName } from '@ld/little-fixing-core'
+import { everyPart, placeSets, questsIn, repairsOf, rewardWords, village } from '@ld/little-fixing-core'
+import { cleanup, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { standInCanvas } from '../canvas'
+import { openPage } from '../page'
+
+beforeEach(standInCanvas)
+afterEach(cleanup)
+
+const EVERYWHERE = village.areas.map(({ id }) => id)
+/** All of these in, and made of what they should be. */
+const fitted = (...ids: string[]): Save['fitted'] => Object.fromEntries(ids.map(id => [id, { day: 1, plastic: everyPart(village).find(part => part.id === id)!.plastic, pieces: 8 }]))
+const idsIn = (set: SetName) => repairsOf(village, set).map(({ id }) => id)
+const over = (set: SetName): Save['quests'] => Object.fromEntries(questsIn(village, set).map(({ id, steps, takenAwayBy = [] }) => [id, { step: steps.length, day: 1, answer: takenAwayBy[0] }]))
+
+/** A place’s page, and what is written on each line of each list. An empty line is nothing at all. */
+function openSet(set: SetName, save: Partial<Save>) {
+  openPage({ kind: 'set', set }, { save: { open: EVERYWHERE, hasTicket: true, ...save } })
+  const lines = (label: string) => {
+    const list = screen.queryByRole('list', { name: label })
+    return list ? [...list.querySelectorAll('li:not(.sr-only)')].map(line => [...line.querySelectorAll('span:not(.lf-box)')].map(({ textContent }) => textContent).join(', ')) : null
+  }
+  return { repairs: lines('Repairs'), quests: lines('Side quests'), all: screen.getByRole('dialog').textContent! }
+}
+
+describe('a place’s page', () => {
+  it('has a line for everything, and nothing on the ones nobody has mentioned', () => {
+    // 1. Set up: at the harbour one thing is mended and one is in the notebook, and one side quest is going on
+    const save: Partial<Save> = { fitted: fitted('hatch-catch'), asked: ['net-floats'], quests: { 'the-gull': { step: 1, day: 1 } } }
+
+    // 2. Do one thing: open its page
+    const { repairs, quests } = openSet('harbour', save)
+
+    // 3. Check: what you know about by name, how it is getting on, and as many empty lines as there are things to come
+    expect(repairs).toEqual(['Hatch catch, mended', 'Net floats, in your notebook', ...Array.from({ length: 9 }, () => '')])
+    expect(quests).toEqual([expect.stringMatching(/, going on$/), '', '', ''])
+    screen.getByText('9 more that nobody has mentioned yet.')
+  })
+
+  it.each(['home', ...placeSets.map(({ id }) => id)] as SetName[])('never says what is still to come at %s', (set) => {
+    // 1. Set up: a village where nobody has asked for anything
+    const names = [...repairsOf(village, set).map(({ name }) => name), ...questsIn(village, set).map(({ id }) => id)]
+
+    // 2. Do one thing: read its page
+    const { all } = openSet(set, {})
+
+    // 3. Check: not one name on it, nor what you will be given
+    expect(names.filter(name => all.includes(name))).toEqual([])
+    expect(Object.values(rewardWords).filter(({ after }) => all.includes(after))).toEqual([])
+  })
+
+  it('counts nothing that has cracked, and says which it is', () => {
+    // 1. Set up: the hatch catch in the wrong plastic
+    const save: Partial<Save> = { fitted: { ...fitted('hatch-catch', 'net-floats'), 'hatch-catch': { day: 1, plastic: 'PLA', pieces: 1 } } }
+
+    // 2. Do one thing: open the page
+    const { repairs } = openSet('harbour', save)
+
+    // 3. Check: one of the two is to do again, and the number at the top has only the other
+    expect(repairs!.slice(0, 2)).toEqual(['Hatch catch, to do again', 'Net floats, mended'])
+    screen.getByText('1 of 15')
+  })
+
+  it('says what you have got once it is all put right', () => {
+    // 1. Set up: nothing left to do on the pier, and it has been noticed
+    const save: Partial<Save> = { fitted: fitted(...everyPart(village).map(({ id }) => id)), quests: over('pier'), rewards: ['painted-sign'] }
+
+    // 2. Do one thing: open its page
+    const { repairs, quests } = openSet('pier', save)
+
+    // 3. Check: no empty lines, and the sign with what it does
+    expect([...repairs!, ...quests!].filter(line => line === '')).toEqual([])
+    screen.getByText('A sign for your stall. It sells 20 things in an evening.')
+  })
+
+  it('says why it is shut, and leaves the line about what you get empty until you have been', () => {
+    // 1. Set up: only your own place and the high street are open
+    openSet('harbour', { open: ['home', 'street'], hasTicket: false })
+
+    // 2. Do one thing: read it
+    const page = within(screen.getByRole('dialog'))
+
+    // 3. Check: the reason, and an empty line
+    page.getByText('Closed. It needs the tram lever.')
+    page.getByRole('img', { name: 'Nothing written here yet' })
+  })
+
+  it('has three things to come at your own house, and a hint about only the next', () => {
+    // 1. Set up: four things mended at home, and the shelf is up
+    openSet('home', { fitted: fitted(...idsIn('home').slice(0, 4)), rewards: ['home-shelf'], seen: ['reward-home-shelf'] })
+
+    // 2. Do one thing: read what is under each number
+    const steps = ['With 4 put right', 'With 8 put right', 'With all 12 put right'].map(name => screen.getByRole('heading', { name }).nextElementSibling)
+
+    // 3. Check: the first is yours, the second is a hint and the last is an empty line
+    expect(steps.map(line => line!.textContent)).toEqual([rewardWords['home-shelf'].after, rewardWords['airing-cupboard'].before, ''])
+  })
+})

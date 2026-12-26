@@ -1,5 +1,5 @@
 import type { Brush } from '../paint'
-import { bedNow, asEvergreen } from '../kit/months'
+import { asEvergreen, bedNow } from '../kit/months'
 import { hangs, line, oval, roundThing } from '../kit/shapes'
 import { box, CORAL, courses, CREAM, outlined, picture, PLUM, YELLOW } from '../paint'
 
@@ -13,8 +13,10 @@ export function paintLanterns(width: number, isLit: boolean, frame = 0) {
   const swag = 44
   const down = (x: number) => hangs(x % swag / swag, 7)
   return picture(width, LANTERNS_TALL, (brush) => {
-    for (let x = 0; !isLit && x < width; x++)
-      box(brush, PLUM, x, 1 + down(x), 1, 1)
+    if (!isLit) {
+      for (let x = 0; x < width; x++)
+        box(brush, PLUM, x, 1 + down(x), 1, 1)
+    }
     for (let index = 0; index * 11 + 10 < width; index++) {
       const x = 2 + index * 11
       const y = 2 + down(x)
@@ -131,8 +133,8 @@ export function paintWindowBox(look: WindowBox) {
       // Two brackets in your best plastic, and a marble that has not moved.
       for (const bracket of [x + 2, x + 15]) {
         box(brush, PLUM, bracket - 1, y + 8, 5, 5)
-        box(brush, CORAL, bracket, y + 8, 3, 2)
-        box(brush, CORAL, bracket, y + 10, 1, 2)
+        box(brush, '#7F97F2', bracket, y + 8, 3, 2)
+        box(brush, '#4B6BE0', bracket, y + 10, 1, 2)
       }
       roundThing(brush, '#A9D6E8', x + 13, y, 5, 5)
       box(brush, '#FFFFFF', x + 14, y + 1, 1, 1)

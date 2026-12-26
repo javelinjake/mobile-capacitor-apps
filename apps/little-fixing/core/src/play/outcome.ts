@@ -1,4 +1,5 @@
 import type { Neighbour } from '../places/looking'
+import type { SetName } from '../rules/sets'
 import type { BenchId, Delivery, PlaceId, PlasticId, Save, Seller, SkillId, VillageId } from '../rules/types'
 import type { Line } from '../story/types'
 
@@ -12,7 +13,9 @@ export type Page
     | { kind: 'bench', part: string, skill: SkillId, at?: { printer: string, bench?: BenchId, plastic?: PlasticId } }
     | { kind: 'counter', seller: Seller }
     | { kind: 'place', place: PlaceId }
-    | { kind: 'notebook', tab?: 'orders' }
+    | { kind: 'notebook', tab?: 'orders' | 'map' }
+    /** One place out of the notebook’s map: what there is to put right in it, and what you get. */
+    | { kind: 'set', set: SetName }
     /** A slip for Pat's van. */
     | { kind: 'ordering' }
     /** What was in the parcel you have just opened. */
