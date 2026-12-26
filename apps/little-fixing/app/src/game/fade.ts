@@ -26,3 +26,5 @@ export function createFade() {
     },
   }
 }
+
+export type Fade = ReturnType<typeof createFade>

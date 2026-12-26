@@ -67,4 +67,6 @@ export function createStall(village: Village) {
   }
 }
 
-export type Stall = Pick<ReturnType<typeof createStall>, 'tonight' | 'withAnswer' | 'closed' | 'keep'>
+export type StallKeeper = ReturnType<typeof createStall>
+/** As much of it as the page needs. */
+export type Stall = Pick<StallKeeper, 'tonight' | 'withAnswer' | 'closed' | 'keep'>

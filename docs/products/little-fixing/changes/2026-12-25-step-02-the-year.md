@@ -104,7 +104,16 @@ On an empty day the line at the bottom leads to bed, so nobody is sent round in 
 
 ## First, split `session.ts`
 
-It is 496 lines long. Take out `doors.ts` (coming and going between rooms) and `mornings.ts` (bed, sleeping in, what the morning says). Nothing it does changes, and its tests stay as they are.
+It was 496 lines long, and is under 300. It only puts the pieces together now and passes things on:
+
+- `doors.ts`: coming and going between rooms, and the tram.
+- `mornings.ts`: bed, sleeping in, nodding off, and what the morning says.
+- `hours.ts`: the village clock, and what the hours bring.
+- `hands.ts`: A, B and a tap. `in-front.ts`: what there is to press A on.
+- `happening.ts`: what comes of a press: the new save, what is said, the page it opens, a scene that is due.
+- `now.ts`: the few things all of them share, in one object.
+
+Nothing it does has changed, and its tests are as they were.
 
 ## Tests
 

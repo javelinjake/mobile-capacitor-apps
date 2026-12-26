@@ -126,3 +126,5 @@ export function createWalker(start: { at: Tile, facing: Direction }, rules: Walk
     },
   }
 }
+
+export type Walker = ReturnType<typeof createWalker>

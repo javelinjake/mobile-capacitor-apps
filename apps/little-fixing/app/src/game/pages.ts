@@ -26,3 +26,5 @@ export function createPages() {
     },
   }
 }
+
+export type Pages = ReturnType<typeof createPages>
