@@ -8,6 +8,7 @@ import { COMES_UP, createPondPainter } from '@/features/pier-games/duck/paint-po
 import { onTheWater, planPond } from '@/features/pier-games/duck/plan'
 import { usePond } from '@/features/pier-games/duck/use-pond'
 import { PrizeList } from '@/features/pier-games/PrizeList'
+import { useKeptPlace } from '@/features/pier-games/use-kept-place'
 import { useLookFirst } from '@/features/pier-games/use-look-first'
 import { LONGEST_POND, POND_TITLE, pondSaying } from '@/features/pier-games/words'
 import { haptics } from '@/lib/feedback'
@@ -81,6 +82,7 @@ export function HookADuckPanel({ shown: { save }, style, play }: PageProps<'pond
     return () => clearTimeout(timer)
   }, [caught, isCalm])
   const isReady = useLookFirst(caught === null ? isOver : isUp)
+  const main = useKeptPlace(isOver)
   /** Half way through a go there is nothing to say, and it only goes. */
   const leave = () => play.act(before => toldAfter(village, before, 'hook-a-duck', won))
 
@@ -154,7 +156,7 @@ export function HookADuckPanel({ shown: { save }, style, play }: PageProps<'pond
       foot={(
         <>
           <button type="button" className={`btn btn-outline px-3 ${isOver ? 'invisible' : ''}`} onClick={leave}>Not now</button>
-          <button type="button" data-haptics="none" className="btn btn-primary flex-1 touch-manipulation px-1" aria-disabled={(isOver && !isReady) || undefined} onPointerDown={land} onClick={lift}>
+          <button ref={main} type="button" data-haptics="none" className="btn btn-primary flex-1 touch-manipulation px-1" aria-disabled={(isOver && !isReady) || undefined} onPointerDown={land} onClick={lift}>
             {isOver && isReady ? 'Back to the pier' : 'Lower the hook'}
           </button>
         </>

@@ -220,6 +220,19 @@ describe('hook a duck', () => {
     expect(shown().line?.words.length).toBeGreaterThan(10)
   })
 
+  it('does not leave a keyboard nowhere when the buttons for the water go', () => {
+    // 1. Set up: the water held, and the keyboard on the next duck
+    atThePond()
+    press('Hold the water')
+    screen.getByRole('button', { name: 'The next duck' }).focus()
+
+    // 2. Do one thing: lower the hook with the A button, which leaves the keyboard where it was
+    press('Lower the hook')
+
+    // 3. Check: it is on the button that is still there
+    expect(document.activeElement).toBe(screen.getByRole('button', { name: 'Lower the hook' }))
+  })
+
   it('keeps the tries you had left when you close it half way, and gives you no new ones', () => {
     // 1. Set up: two tries gone already today
     const { shown } = atThePond({ goes: { 'hook-a-duck': { day: 20, tries: 2 } } })

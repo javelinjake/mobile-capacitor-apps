@@ -129,6 +129,32 @@ describe('the claw', () => {
     expect(words[2]).toMatch(/^It had it\. It really had it\./)
   })
 
+  it('does not leave a keyboard or a screen reader nowhere when what it was on goes', () => {
+    // 1. Set up: somebody on the way out, and somebody on the list at the very thing they are about to win, on a day it holds
+    const day = Array.from({ length: 200 }, (_, index) => 20 + index).find((day) => {
+      const { save } = atTheCase({ day }).shown()
+      cleanup()
+      return dropClaw(village, save, caseToday(village, save), prizes(save)[0]!).came === 'won'
+    })!
+    const goes = [() => screen.getByRole('button', { name: 'Not now' }), (thing: InCase) => screen.getByRole('button', { name: new RegExp(`, ${thing.across} along, ${['at the front', 'in the middle row', 'at the back'][thing.back]}$`) })]
+
+    // 2. Do one thing: drop it from each, and wait for it to come up
+    const ends = goes.map((at) => {
+      const { shown } = atTheCase({ day })
+      const thing = prizes(shown().save)[0]!
+      goOver(thing)
+      at(thing).focus()
+      press('Drop it')
+      wait(TAKES.won + 1200)
+      const isOnIt = document.activeElement === screen.getByRole('button', { name: 'Step back' })
+      cleanup()
+      return isOnIt
+    })
+
+    // 3. Check: both on the button that is still there
+    expect(ends).toEqual([true, true])
+  })
+
   it('settles what comes of it the moment you drop it, and tells you once you have seen it', () => {
     // 1. Set up: the claw over the middle of something, and what the rules say will come of it
     const { shown } = atTheCase()

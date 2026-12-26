@@ -13,6 +13,7 @@ import { Slides } from '@/features/pier-games/claw/Slides'
 import { useClaw } from '@/features/pier-games/claw/use-claw'
 import { useDrag } from '@/features/pier-games/claw/use-drag'
 import { WAYS } from '@/features/pier-games/claw/ways'
+import { useKeptPlace } from '@/features/pier-games/use-kept-place'
 import { useLookFirst } from '@/features/pier-games/use-look-first'
 import { CLAW_TITLE, clawSaying, GRIPS, LONGEST_CLAW, LONGEST_GRIP } from '@/features/pier-games/words'
 import { haptics } from '@/lib/feedback'
@@ -59,6 +60,7 @@ export function ClawPanel({ shown: { save }, style, play }: PageProps<'claw'>) {
   const isOver = came === 'slipped' || came === 'won'
   const isGoing = dropped !== null && !isOver
   const isReady = useLookFirst(isOver)
+  const main = useKeptPlace(isOver)
   const won = dropped?.came === 'won' ? dropped.on : null
   const under = won ? { thing: won, isMiddle: true } : underTheClaw(things, over)
   /** Nothing has been touched yet, so it says what to do. */
@@ -120,7 +122,7 @@ export function ClawPanel({ shown: { save }, style, play }: PageProps<'claw'>) {
       foot={(
         <>
           <button type="button" className={`btn btn-outline px-3 ${isOver ? 'invisible' : ''}`} onClick={leave}>Not now</button>
-          <button type="button" className="btn btn-primary flex-1 px-1" aria-disabled={isGoing || (isOver && !isReady) || undefined} onClick={press}>{isOver && isReady ? 'Step back' : 'Drop it'}</button>
+          <button ref={main} type="button" className="btn btn-primary flex-1 px-1" aria-disabled={isGoing || (isOver && !isReady) || undefined} onClick={press}>{isOver && isReady ? 'Step back' : 'Drop it'}</button>
         </>
       )}
     >
