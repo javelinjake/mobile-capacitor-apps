@@ -44,6 +44,9 @@ function howFar(save: Save, { id, pieces = 1 }: Part): string {
 /** "The harbour" and "High street", as they go in the middle of a sentence. */
 const inASentence = (name: string) => name.startsWith('The ') ? `the ${name.slice(4)}` : `the ${name.toLowerCase()}`
 
+/** "The pegs" are, and "the catch" is. */
+const isPlural = (id: string) => told.isOrAre(partWords[id]!.carry) === 'are'
+
 function since(save: Save, { id, who, opens }: Part): string {
   const { mended } = partWords[id]!
   const isMany = isPlural(id)
@@ -60,9 +63,6 @@ function since(save: Save, { id, who, opens }: Part): string {
     return `${isMany ? 'They' : 'It'} let you into ${inASentence(areaName(village, opens))}.`
   return told.changes[id]?.[0]?.words ?? mended
 }
-
-/** "The pegs" are, and "the catch" is. */
-const isPlural = (id: string) => told.isOrAre(partWords[id]!.carry) === 'are'
 
 /** A hook that is brass already stays brass, whatever is showing on the one that is in now. */
 function whatFor(save: Save, id: string): string {

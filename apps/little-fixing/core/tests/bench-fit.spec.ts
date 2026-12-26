@@ -27,7 +27,7 @@ describe('how much room a part should have', () => {
 
     // 3. Check: he does not send anybody to the widest stop, which is right for nothing
     expect(words).toMatch(/A bit if it stays on, more if it comes off, and more again if it turns/)
-    expect(0 < stays && stays < slides && slides < turns && turns < FIT_STOPS.length - 1).toBe(true)
+    expect(stays > 0 && slides > stays && turns > slides && turns < FIT_STOPS.length - 1).toBe(true)
   })
 
   it('is neat when it is right, fine one stop out, and a mistake you can see any further than that', () => {
