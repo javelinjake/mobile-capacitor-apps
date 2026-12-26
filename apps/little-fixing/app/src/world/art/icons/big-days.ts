@@ -80,6 +80,20 @@ export const BIG_DAY_THINGS: Record<string, readonly string[]> = {
     'ISs.........',
     '.I..........',
   ],
-  // March
+  // March: two good big wings, and a square end that fits anything.
+  'clock-key': [
+    '.PRR....PRR.',
+    'PRRRR..PRRRr',
+    'PRooRRRRooRr',
+    'RRooRRRRooRr',
+    'RRRRRRRRRRRr',
+    '.RRRrPRrRRr.',
+    '.....PRr....',
+    '.....PRr....',
+    '.....PRr....',
+    '.....PRr....',
+    '....PRRRr...',
+    '....RRRrr...',
+  ],
   // April
 }

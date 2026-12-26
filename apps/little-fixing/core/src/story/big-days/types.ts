@@ -11,6 +11,8 @@ export interface BigDayThingWords {
   /** Before you have done your part, and after. */
   before: string
   after: string
+  /** For something that is still out after the day itself: what it says for as long as that is so. See `rules/still-out.ts`. */
+  stays?: string
 }
 
 /** One of the ways it can go. */

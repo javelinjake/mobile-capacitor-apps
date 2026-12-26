@@ -94,7 +94,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       case 'ordering': return session.act(before => orderPlaced(village, before, slipFor(before)))
       case 'bedtime': return session.goToBed(sleepsInUntil(village, save()) ? 'slept-in' : 'slept')
       case 'quest': return sideQuest(page.quest)
-      case 'big-day': return playTheBigDay(session, page.day, hand)
+      case 'big-day': return playTheBigDay(session, page.day, hand, page.thing)
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
       case 'railcar': return rideTheRailcar()
       default: return session.closePage()

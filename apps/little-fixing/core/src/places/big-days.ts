@@ -5,6 +5,7 @@ import { bigDayFor, haveBeenTo } from '../rules/big-day-prints'
 import { setUps } from '../rules/big-day-set-ups'
 import { bigDayOn } from '../rules/big-days'
 import numbers from '../rules/big-days/numbers.json'
+import { isStillOut } from '../rules/still-out'
 import { tiles } from './types'
 
 /** What the big days put out on the maps, and where everybody stands who comes. All of it is in `rules/big-days/<id>.json`. */
@@ -12,14 +13,14 @@ import { tiles } from './types'
 /** The place is dressed for it all that day, from the morning. */
 export const isDressedFor = (save: Pick<Save, 'day'>, id: string): boolean => bigDayOn(save.day)?.id === id
 
-/** Something put out for it, as a thing on the map like any other. */
+/** Something put out for it, as a thing on the map like any other. One or two are left where they are for a while afterwards. */
 export function putOut(day: string, { id, at, tap }: BigDayThing): Thing {
   return {
     id: `${day}-${id}`,
     at: tiles(...at),
     ...(tap ? { tap: tiles(...tap) } : {}),
     use: { kind: 'big-day', day, thing: id },
-    when: save => isDressedFor(save, day),
+    when: save => isDressedFor(save, day) || isStillOut(save, day, id),
   }
 }
 

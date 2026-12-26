@@ -9,6 +9,7 @@ import { find } from '../rules/items'
 import { ask, asksToday, canGo, fit, hasCracked, isDoingAgain, isForJob, wantsAnother } from '../rules/jobs'
 import { questsOffered } from '../rules/quests'
 import { doingItAgain } from '../story/bench'
+import { livingWithIt } from '../story/big-days'
 import { partWords } from '../story/parts'
 import { idle } from '../story/people'
 import { scenes } from '../story/scenes'
@@ -84,7 +85,7 @@ export function talkTo(village: Village, save: Save, who: Who): Outcome {
   if (kind)
     return { save, says: [{ who, words: kind }] }
 
-  const lines = idle[who].filter(({ when }) => !when || when(village, save))
+  const lines = [...livingWithIt[who] ?? [], ...idle[who]].filter(({ when }) => !when || when(village, save))
   // The newest thing they have to say comes round more often than the rest.
   const line = turn % 2 === 0 ? lines.at(-1)! : lines[Math.floor(turn / 2) % lines.length]!
   return { save, says: [{ who, words: line.says }] }

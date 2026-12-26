@@ -1,17 +1,18 @@
 import type { HowItWent, Save } from '@ld/little-fixing-core'
 import type { Hand } from './hand'
 import type { Session } from '@/game/session'
-import { bigDayDone, bigDaySoFar, longTableGame, mendingGame, pancakeGame, village, wakingGame } from '@ld/little-fixing-core'
+import { bigDayDone, bigDaySoFar, clocksGame, longTableGame, mendingGame, pancakeGame, putOnThisYear, setUps, village, wakingGame } from '@ld/little-fixing-core'
 
 /**
  * How the robot plays each big day: every move it makes, as how it would go if it walked off after it. Somebody neat thinks,
  * somebody careless gets a few of them wrong, and somebody lazy does as little as there is to do. One line here for each day.
  */
-export const BIG_DAY_HANDS: Record<string, (save: Save, hand: Hand) => HowItWent[]> = {
+export const BIG_DAY_HANDS: Record<string, (save: Save, hand: Hand, thing?: string) => HowItWent[]> = {
   'mending-morning': mendingMorning,
   'long-table': longTable,
   'waking-the-trees': wakingTheTrees,
   'pancake-race': pancakeRace,
+  'clocks-forward': oneClock,
 }
 
 function mendingMorning(save: Save, hand: Hand): HowItWent[] {
@@ -44,19 +45,46 @@ function wakingTheTrees(save: Save, hand: Hand): HowItWent[] {
   })
 }
 
-/** Walks it, whichever pan. Somebody careless flips the first three the same way as each other, and somebody lazy never looks up. */
+/** Walks it, whichever pan. Somebody careless is not looking for the first two, and somebody lazy never looks up at all. */
 function pancakeRace(save: Save, hand: Hand): HowItWent[] {
   const flips: pancakeGame.Flip[] = []
-  return pancakeGame.courseFor(save).map(({ wants }, index) => {
-    const isRight = hand === 'neat' || (hand === 'careless' ? index > 2 || wants === 'low' : false)
+  return pancakeGame.courseFor(save).map((_, index) => {
+    const isRight = hand === 'neat' || (hand === 'careless' && index > 1)
     flips.push(pancakeGame.flipped('grip-thick', isRight, flips))
     const went = pancakeGame.wentOff('grip-thick', 'walk', flips)
     return { went, place: pancakeGame.placeOf(went) }
   })
 }
 
+/** Puts on whichever it is standing at, a button at a time, the way it says. Somebody careless has pressed everything first, to see. */
+function oneClock(save: Save, hand: Hand, thing?: string): HowItWent[] {
+  if (!thing)
+    return []
+  let toy = clocksGame.startToy(save, thing as clocksGame.AnyClockId)
+  if (hand === 'careless')
+    toy = toy.moves.reduce(clocksGame.pressed, toy)
+  for (let move = clocksGame.nextMove(toy); move; move = clocksGame.nextMove(toy))
+    toy = clocksGame.pressed(toy, move)
+  return [clocksGame.withOneOn(save, toy.id)]
+}
+
+/** How many clocks each of them has had enough after. Somebody neat does the lot. */
+const ENOUGH: Record<Hand, number> = { neat: clocksGame.CLOCKS.length, careless: 6, lazy: 1 }
+
+/** One of the places in a day that is all over the village, and then on to the next, or tells whoever runs it that it will do. */
+function playOnePlace(session: Session, day: string, hand: Hand, thing?: string) {
+  const save = () => session.getShown().save
+  for (const how of BIG_DAY_HANDS[day]!(save(), hand, thing))
+    session.act(before => ({ save: bigDaySoFar(before, day, how), says: [] }), true)
+  if (putOnThisYear(save()).length < ENOUGH[hand] && clocksGame.stillToFind(save()).length > 0)
+    return session.closePage()
+  session.act(before => bigDayDone(village, before, day, clocksGame.asItStands(before)))
+}
+
 /** Plays the one whose page is open. Somebody lazy wanders off half way when there is a half way to wander off from. */
-export function playTheBigDay(session: Session, day: string, hand: Hand) {
+export function playTheBigDay(session: Session, day: string, hand: Hand, thing?: string) {
+  if (setUps[day]!.isAllOver)
+    return playOnePlace(session, day, hand, thing)
   const moves = BIG_DAY_HANDS[day]!(session.getShown().save, hand)
   const last = moves.at(-1)!
   for (const how of moves.slice(0, hand === 'lazy' ? Math.ceil(moves.length / 2) : -1))

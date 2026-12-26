@@ -5,11 +5,11 @@
 
 // April
 
+// March
+export * as clocksGame from './clocks-forward'
+
 // June
 export * as longTableGame from './long-table'
-
-// May
-export * as mendingGame from './mending-morning'
 
 // July
 
@@ -23,10 +23,11 @@ export * as mendingGame from './mending-morning'
 
 // December
 
+// May
+export * as mendingGame from './mending-morning'
+
 // February
 export * as pancakeGame from './pancake-race'
 
 // January
 export * as wakingGame from './waking-the-trees'
-
-// March

@@ -1,16 +1,20 @@
 import type { HowItWent } from '../rules/big-day'
 import type { BigDayAt } from '../rules/big-day-prints'
 import type { Reward } from '../rules/quests'
-import type { Save, Village, Who } from '../rules/types'
+import type { AreaId, Save, Village, Who } from '../rules/types'
 import type { BigDayWords, Says } from '../story/big-days'
 import type { Line } from '../story/types'
 import type { Next } from './guide'
 import type { Outcome } from './outcome'
 import { clockWords } from '../clock'
+import { rooms } from '../places/rooms'
 import { bigDayGifts, bigDayToDo, finishBigDay, hearOf, lastYearAt, overnight } from '../rules/big-day'
 import { bigDayFor, bigDaySoon, broughtTo, haveBeenTo, soFarWith } from '../rules/big-day-prints'
 import { setUpOf } from '../rules/big-day-set-ups'
 import { yearOf } from '../rules/calendar'
+import { canGo } from '../rules/jobs'
+import { isStillOut } from '../rules/still-out'
+import { isVillage, railcarIsGoing } from '../rules/villages'
 import { bigDayWords } from '../story/big-days'
 import { giftName, given } from '../story/quests/gifts'
 import { tell } from './outcome'
@@ -98,18 +102,21 @@ export function bigDayThingLabel(save: Save, day: string, thing: string): string
   return startsHere(save, day, thing) ? words.starts : words.things[thing]!.label
 }
 
+/** One of the things on a day that has something in more than one place, and you have seen to this one. */
+const isDoneWith = (save: Save, day: string, thing: string) => setUpOf(day)?.isAllOver === true && soFarWith(save, day).year === yearOf(save.day) && (soFarWith(save, day).answer ?? '').split(',').includes(thing)
+
 /** This is what you start it with, and your part is still to do. */
 function startsHere(save: Save, day: string, thing: string): BigDayAt | null {
   const now = bigDayToDo(save)
-  return now?.big.id === day && now.setUp.things.some(({ id, starts }) => id === thing && starts) ? now : null
+  return now?.big.id === day && now.setUp.things.some(({ id, starts }) => id === thing && starts) && !isDoneWith(save, day, thing) ? now : null
 }
 
 export function pressBigDayThing(village: Village, save: Save, day: string, thing: string): Outcome {
   const now = startsHere(save, day, thing)
   if (now)
     return start(village, save, now, thing)
-  const { before, after } = bigDayWords[day]!.things[thing]!
-  return { save, says: tell(haveBeenTo(save, day) ? after : before) }
+  const { before, after, stays } = bigDayWords[day]!.things[thing]!
+  return { save, says: tell(stays && isStillOut(save, day, thing) ? stays : haveBeenTo(save, day) || isDoneWith(save, day, thing) ? after : before) }
 }
 
 /** What you are given, in a line: "And from Mags, a spool of Silk." */
@@ -141,13 +148,16 @@ export function bigDayLeft(village: Village, save: Save, id: string): Outcome {
   return after === save ? quietly(save) : { save: after, says: [...bigDayWords[id]!.left, ...bigDayGiven(setUp.host, bigDayGifts(village, save, id, went))] }
 }
 
+/** There is a way there, and if that is down the line, there is a railcar still to go. */
+const canSetOffFor = (save: Save, area: AreaId) => canGo(save, area) && (!isVillage(area) || railcarIsGoing(save))
+
 /** For the line at the bottom: one that is on, with your part still to do, and where. */
 export function toTheBigDay(save: Save): Next | null {
   const now = bigDayToDo(save)
   if (!now)
     return null
   const { big: { id }, setUp: { host, things } } = now
-  const first = things.find(({ starts }) => starts)
+  const first = things.find(({ id: thing, room, starts }) => starts && !isDoneWith(save, id, thing) && canSetOffFor(save, rooms[room].area))
   return { words: bigDayWords[id]!.next, to: first ? { room: first.room, thing: `${id}-${first.id}` } : { who: host } }
 }
 

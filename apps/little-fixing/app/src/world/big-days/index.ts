@@ -1,6 +1,7 @@
 import type { RoomId } from '@ld/little-fixing-core'
 import type { Place } from '../places/types'
 import type { Dressing } from './on-the-day'
+import { clocksForward } from './clocks-forward'
 import { longTable } from './long-table'
 import { mendingMorning } from './mending-morning'
 import { pancakeRace } from './pancake-race'
@@ -23,6 +24,7 @@ export const DRESSINGS: Record<string, Dressing> = {
   // February
   'pancake-race': pancakeRace,
   // March
+  'clocks-forward': clocksForward,
   // April
 }
 
