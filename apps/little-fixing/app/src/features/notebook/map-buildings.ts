@@ -5,6 +5,7 @@ import { INK } from '@/world/art/icons/ink'
 import { TONES } from '@/world/art/kit/colours'
 import { hillTurf } from '@/world/art/kit/ground'
 import { line, oval, roundThing } from '@/world/art/kit/shapes'
+import { snowAlong, snowOnCrown } from '@/world/art/kit/snow'
 import { TIN, WALLS } from '@/world/art/kit/walls'
 import { box, CORAL, CREAM, outlined, PLUM, stamp, TEAL, YELLOW } from '@/world/art/paint'
 
@@ -27,6 +28,7 @@ function roof(brush: Brush, colour: Tone, x: number, y: number, width: number, d
     if (row > 0)
       box(brush, row % 3 === 0 ? shade : main, left + inset + 1, top, width - inset * 2 - 2, 1)
   }
+  snowAlong(brush, left + 5, y - deep + 3, width - 10, 4)
 }
 
 export function paintHouse(brush: Brush, x: number, y: number, { roof: colour, wall, door = DOOR, width = 22 }: { roof: Tone, wall: WallPaint, door?: string, width?: number }) {
@@ -53,6 +55,7 @@ export function paintTree(brush: Brush, x: number, y: number) {
     '.KgggggggggK.',
     '..KKKKKKKKK..',
   ], INK, x - 6, y - 16)
+  snowOnCrown(brush, x - 5, y - 15, 11, 11)
 }
 
 /** The old station, with a clock over the door. The clock has both its hands once you have mended it. */

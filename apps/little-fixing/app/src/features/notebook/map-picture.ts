@@ -1,6 +1,8 @@
 import type { AreaId, NearbyId } from '@ld/little-fixing-core'
+import type { Dress } from '@/world/art/kit/months'
 import type { Brush } from '@/world/art/paint'
 import { TONES } from '@/world/art/kit/colours'
+import { asItIs, wearing } from '@/world/art/kit/months'
 import { box, CORAL, picture, YELLOW } from '@/world/art/paint'
 import { paintPlayer, PERSON } from '@/world/art/people'
 import { paintAllotments, paintBoat, paintHarbour, paintHouse, paintLighthouse, paintObservatory, paintPier, paintStation, paintTram, paintTree, paintWorks } from './map-buildings'
@@ -18,6 +20,8 @@ export interface MapLook {
   /** The station clock has both its hands. */
   hasClock: boolean
   isLit: boolean
+  /** The month and the weather, which are the same on here as they are outside. */
+  dress: Dress
 }
 
 const MIDDLE = MAP.width / 2
@@ -58,7 +62,7 @@ function paint(brush: Brush, { open, here, hasTram, hasClock, isLit }: MapLook) 
   if (!here)
     return
   const { you } = SPOTS[here]
-  brush.drawImage(paintPlayer().down.stand, MIDDLE + you.x - PERSON.width / 2, you.y - PERSON.height)
+  brush.drawImage(asItIs(paintPlayer).down.stand, MIDDLE + you.x - PERSON.width / 2, you.y - PERSON.height)
 }
 
 interface Place { x: number, y: number }
@@ -107,6 +111,6 @@ let last: { key: string, url: string } | null = null
 export function mapUrl(look: MapLook): string {
   const key = JSON.stringify(look)
   if (last?.key !== key)
-    last = { key, url: picture(MAP.width, MAP.height, brush => paint(brush, look)).toDataURL() }
+    last = { key, url: wearing(look.dress, () => picture(MAP.width, MAP.height, brush => paint(brush, look))).toDataURL() }
   return last.url
 }

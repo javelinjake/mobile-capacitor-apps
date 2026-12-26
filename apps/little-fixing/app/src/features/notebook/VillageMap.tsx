@@ -3,6 +3,7 @@ import type { Stop } from '@/game/ride'
 import type { Shown } from '@/game/shown'
 import { inASentence, village } from '@ld/little-fixing-core'
 import { STOPS } from '@/game/ride'
+import { dressOf } from '@/world/dress'
 import { MAP, MAP_SCALE, SPOTS } from './map-layout'
 import { mapUrl } from './map-picture'
 import { mendedWords, needsWords, placesFor } from './places'
@@ -24,6 +25,8 @@ export function VillageMap({ shown: { save, room }, onRide }: { shown: Shown, on
     hasTram: save.fitted['tram-lever'] !== undefined,
     hasClock: save.fitted['station-clock-hand'] !== undefined,
     isLit: lighthouse.mended === lighthouse.parts,
+    // Nothing on it is any different for being later in the month.
+    dress: { ...dressOf('street', save), day: 1 },
   })
   const canRide = ({ id, isOpen, isHere }: Place) => isOpen && !isHere && save.fitted['tram-lever'] !== undefined && [id, room].every(stop => STOPS.includes(stop as Stop))
   const hasShut = places.some(({ needs }) => needs !== null && needs !== 'ticket')

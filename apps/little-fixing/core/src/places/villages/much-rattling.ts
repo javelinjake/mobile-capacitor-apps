@@ -27,8 +27,8 @@ const lane: Room = {
   height: 24,
   map: [
     ...Array.from({ length: 6 }, () => '#'.repeat(40)),
-    // The platform, and the lane.
-    ...Array.from({ length: 2 }, () => `#${'='.repeat(9)}${':'.repeat(29)}#`),
+    // The platform, and the lane. Nobody can stand behind the lamp post between them. You could not see them if they did.
+    ...Array.from({ length: 2 }, () => `#${'='.repeat(9)}#${':'.repeat(28)}#`),
     ...Array.from({ length: 3 }, () => `#${':'.repeat(38)}#`),
     // A wall, with two flights of steps down through it.
     ...Array.from({ length: 2 }, () => `${'#'.repeat(8)}::${'#'.repeat(20)}::${'#'.repeat(8)}`),
@@ -126,15 +126,16 @@ const teaRoom: Room = {
   height: 9,
   map: [
     '##..........##',
-    '..............',
+    // Two boxes of tea behind the teapot, where whoever stood there would be behind it as well.
+    '........##....',
     '.....##.......',
     '.....##.......',
     ...Array.from({ length: 5 }, () => '..............'),
   ],
   things: [
     { id: 'cup-rail-caps', at: tiles(7, 0, 4), tap: tiles(7, -4, 4, 4), use: broken['cup-rail-caps']! },
-    { id: 'teapot-lid-ring', at: tiles(7, 2, 2, 2), use: broken['teapot-lid-ring']! },
-    see('rock-cakes', tiles(9, 2, 2, 2), [], 'Look at the rock cakes', 'Rock cakes, under a dome. They’re the only cake that’s never moved.'),
+    { id: 'teapot-lid-ring', at: tiles(8, 2, 2, 2), use: broken['teapot-lid-ring']! },
+    see('rock-cakes', tiles(10, 2, 1, 2), [], 'Look at the rock cakes', 'Rock cakes, under a dome. They’re the only cake that’s never moved.'),
     see('stove', tiles(5, 0, 2), tiles(5, -4, 2, 4), 'Look at the stove', 'A stove, with four kettles on it. They take turns.', { 'viaduct-pads': { nextDay: 'A stove, with four kettles on it. You can tell them apart now. That one’s a bit sharp.' } }),
     see('board', tiles(2, 0, 2), tiles(2, -4, 2, 4), 'Read the board', 'TEA. TEA! And at the bottom, very small: rock cakes.', { 'viaduct-pads': { nextDay: 'Tea. It’s been rubbed out and written smaller.' } }),
     see('dresser', [...tiles(12, 0, 2), ...tiles(11, 0)], tiles(11, -4, 3, 4), 'Look at the dresser', 'A dresser full of plates. Every plate’s got a seat belt.', { 'viaduct-pads': { nextDay: 'A dresser full of plates. One of them’s had its belt undone. Just the one, to see.' } }),
@@ -147,11 +148,11 @@ const teaRoom: Room = {
   doors: [{ at: tiles(7, 9), name: 'The lane', to: { room: 'much-rattling', entrance: 'from-tea-room' } }],
   entrances: { 'from-much-rattling': { at: { x: 7, y: 8 }, facing: 'up' } },
   spots: {
-    'counter': { at: { x: 8, y: 1 }, facing: 'down' },
+    'counter': { at: { x: 7, y: 1 }, facing: 'down' },
     'homework': { at: { x: 3, y: 6 }, facing: 'left' },
     'tea': { at: { x: 3, y: 3 }, facing: 'left' },
     'by-cup-rail-caps': { at: { x: 10, y: 1 }, facing: 'up' },
-    'by-teapot-lid-ring': { at: { x: 8, y: 1 }, facing: 'down' },
+    'by-teapot-lid-ring': { at: { x: 7, y: 1 }, facing: 'down' },
   },
 }
 

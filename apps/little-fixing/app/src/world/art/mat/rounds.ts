@@ -47,6 +47,12 @@ export const cross: Mark = (across, down) => {
   return Math.min(one, other) < 0.12 && Math.max(one, other) < 0.55 ? DEEP : undefined
 }
 
+/** A rope, end on: three strands, and all of them twisted. */
+export const strands: Mark = (across, down, out) => {
+  const turn = Math.atan2(down, across) / Math.PI * 1.5 + out * 0.9
+  return out < 0.96 && Math.abs(turn % 1) < 0.12 ? STUFF.wood[2] : undefined
+}
+
 /** A slot cut across the end of it, seen as a line up and down. */
 export const slotted: Mark = (across, _down, out) => Math.abs(across) < 0.2 && out < 0.97 ? DEEP : undefined
 

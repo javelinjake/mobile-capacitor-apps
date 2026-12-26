@@ -1,7 +1,7 @@
 import type { Save } from '../rules/types'
 import type { Door, Room, Thing, Use } from './types'
 import { stallIsOn } from '../rules/stall'
-import { hasGotRound, inMonths, isPlanted } from '../story/when'
+import { hasGotRound, isPlanted, tooColdToSitOut } from '../story/when'
 import { allYear, rather } from './saying'
 import { tiles } from './types'
 import { cat, parts, tram } from './uses'
@@ -95,7 +95,7 @@ const towardsTheSea: Thing[] = [
   { id: 'queue', at: tiles(38, 7), use: look('Look at the queue', 'A queue, for number seven. There are two other cars. Nobody’s in a hurry for those.'), when: visits('dodgem-corner') },
   { id: 'queue-2', at: tiles(37, 8), use: look('Look at the queue', 'She’s been told she’s next. She was told that last time, and it was true then as well.'), when: visits('dodgem-corner') },
   lamp('lamp-dodgems', 38, 13),
-  { id: 'deckchairs', at: tiles(41, 13, 2), tap: tiles(41, 12, 2), use: allYear(look('Look at the deckchairs', 'Two deckchairs, facing the sea. They’ve had a word with each other about the wind.'), rather(inMonths('November', 'December', 'January', 'February'), 'Two deckchairs, facing the sea. Nobody’s had the heart to tell them what month it is.')) },
+  { id: 'deckchairs', at: tiles(41, 13, 2), tap: tiles(41, 12, 2), use: allYear(look('Look at the deckchairs', 'Two deckchairs, facing the sea. They’ve had a word with each other about the wind.'), rather(tooColdToSitOut, 'Two deckchairs, facing the sea. Nobody’s had the heart to tell them what month it is.')) },
   { id: 'gap', at: tiles(45, 13), use: look('Look down the gap', 'A gap in the boards. There’s a fish down there, looking up it. You’ve both got things to do.') },
   { id: 'lifebelt', at: tiles(48, 14), tap: tiles(48, 13), use: look('Look at the lifebelt', 'It’s been thrown to eleven people. Nine of them were only waving.') },
   lamp('lamp-end', 50, 8, 'The last lamp. It’s got the best view, and it only ever looks down.'),
