@@ -160,7 +160,7 @@ export function HookADuckPanel({ shown: { save }, style, play }: PageProps<'pond
         <button type="button" aria-label="The duck before" className={`lf-turn ${isHeld ? '' : 'invisible'}`} onClick={() => step(-1)}>
           <span aria-hidden="true">←</span>
         </button>
-        <button type="button" className="btn btn-outline min-h-11 flex-1 px-1" onClick={isHeld ? letGo : hold}>{isHeld ? 'Let the water go' : 'Hold the water'}</button>
+        <button type="button" className="btn btn-outline min-h-11 flex-1 px-1" onClick={isHeld ? letGo : hold}>{isHeld ? 'Let it run' : 'Hold the water'}</button>
         <button type="button" aria-label="The next duck" className={`lf-turn ${isHeld ? '' : 'invisible'}`} onClick={() => step(1)}>
           <span aria-hidden="true">→</span>
         </button>

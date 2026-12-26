@@ -159,7 +159,7 @@ describe('hook a duck', () => {
     wait(3000)
 
     // 3. Check: held already, a duck to choose, and not one frame
-    screen.getByRole('button', { name: 'Let the water go' })
+    screen.getByRole('button', { name: 'Let it run' })
     expect(said()).toMatch(/^The hook’s over duck 1 of 8/)
     expect(frames).not.toHaveBeenCalled()
   })

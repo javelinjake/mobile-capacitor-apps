@@ -3,13 +3,13 @@ import { describe, expect, it } from 'vitest'
 import { checkGames } from '../src/check'
 import { CLAW, DUCKS, OPENS_WITH } from '../src/games'
 import { rooms } from '../src/places/rooms'
-import { hookedOut, isMinded } from '../src/play/games'
+import { hookedOut, isMinded, toldAfter } from '../src/play/games'
 import { labelFor, press } from '../src/play/press'
 import { sleepsInUntil } from '../src/play/sleeping-in'
 import { talkTo } from '../src/play/talk'
 import { village } from '../src/rules/village'
 import { HAS_A_GO, KINDS, playThrough, roughWalks } from '../src/simulate'
-import { afterAGo, bathOf, duckLines, gameTalk, mistakeLook, partWords, scenes } from '../src/story'
+import { afterAGo, bathOf, duckLines, gameTalk, mistakeLook, nobodySays, partWords, scenes, theySay } from '../src/story'
 import { everywhere, fitted, saveWith } from './save-with'
 
 const RINGS = OPENS_WITH['hook-a-duck']
@@ -151,6 +151,26 @@ describe('the two who run them', () => {
 
     // 3. Check: both, and then only Mr Cole, who would not know what to do at home
     expect(minded).toEqual([[true, true], [false, true]])
+  })
+
+  it('tell you who the duck is and what they think of it as you turn away, and nothing half way through a go', () => {
+    // 1. Set up: a duck won, all three tries gone, and only one of them gone. Then the same duck before Olwen comes to work on the pier
+    const [won, lost] = [onThePier({ goes: goes('duck') }), onThePier({ goes: goes('nothing') })]
+    const half = onThePier({ goes: { 'hook-a-duck': { day: 20, tries: 1 } } })
+    const alone = { ...won, fitted: fitted(RINGS, FINGER) }
+    const swan = { kind: 'duck', duck: 'duck-swan' } as const
+
+    // 2. Do one thing: turn away from the water each time
+    const heard = [toldAfter(village, won, 'hook-a-duck', swan), toldAfter(village, lost, 'hook-a-duck', null), toldAfter(village, half, 'hook-a-duck', null), toldAfter(village, alone, 'hook-a-duck', swan)]
+
+    // 3. Check: the duck and then Olwen, Olwen by herself, nobody, and the duck with something to read
+    expect(isMinded(village, alone, 'hook-a-duck')).toBe(false)
+    expect(heard.map(({ says }) => says.map(({ who, words }) => [who, words]))).toEqual([
+      [[null, duckLines['duck-swan']], ['Olwen', theySay['hook-a-duck'].duck]],
+      [['Olwen', theySay['hook-a-duck'].nothing]],
+      [],
+      [[null, duckLines['duck-swan']], [null, nobodySays['hook-a-duck'].won]],
+    ])
   })
 })
 

@@ -6,7 +6,8 @@ import type { Brush } from '@/world/art/paint'
 import { CLAW, underTheClaw } from '@ld/little-fixing-core'
 import { icon } from '@/world/art/icons'
 import { within } from '@/world/art/kit/shapes'
-import { beam, cable, claw, CLAW_TALL, marks, paintBear, paintCaseBehind, paintCaseFront, paintWonCard, plumb, under } from '@/world/art/pier/case-close'
+import { beam, cable, claw, CLAW_TALL, paintBear, paintCaseBehind, paintCaseFront, paintWonCard, plumb, under } from '@/world/art/pier/case-close'
+import { marks } from '@/world/art/pier/marks'
 import { paintConfetti } from '../confetti'
 import { prizeIcon } from '../prizes'
 import { SLIP_DEPTH } from './drop'
@@ -96,7 +97,7 @@ export function createCasePainter(plan: CasePlan, things: readonly InCase[], gri
         under(brush, x, y, 14, 0.24)
         stand(brush, thing, x, isGone ? falling(plan, back, y, drop.fallen) : y)
         if (below?.thing === thing)
-          marks(brush, x, y, below.isMiddle)
+          marks(brush, x, y, below.isMiddle ? 'sure' : 'edge')
       }
       if (hangsOver === back) {
         if (isAiming)

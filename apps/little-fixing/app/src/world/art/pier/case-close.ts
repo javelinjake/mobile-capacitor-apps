@@ -121,17 +121,6 @@ export const paintBear = () => picture(14, 15, brush => stamp(brush, BEAR, { K: 
 /** A soft dark patch under something standing on the floor, or hanging over it. */
 export const under = (brush: Brush, x: number, y: number, wide: number, strength: number) => oval(brush, `rgba(32, 18, 58, ${strength})`, x - Math.floor(wide / 2), y - 2, wide, 5)
 
-/** Four corners on the floor: this is what the claw would close on. */
-export function marks(brush: Brush, x: number, y: number, isMiddle: boolean) {
-  const colour = isMiddle ? '#5BE0A0' : '#FFE08A'
-  for (const side of [-1, 1]) {
-    for (const [top, tall] of [[y - 14, 1], [y - 14, 4], [y + 2, 1], [y - 1, 4]] as const) {
-      const wide = tall === 1 ? 4 : 1
-      box(brush, colour, side < 0 ? x - 10 : x + 10 - wide, top, wide, tall)
-    }
-  }
-}
-
 /** The beam that goes back and forward, with the little truck that goes along it. */
 export function beam(brush: Brush, left: number, right: number, y: number, truck: number) {
   box(brush, PLUM, left, y - 1, right - left, 5)

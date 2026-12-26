@@ -4,6 +4,7 @@ import type { Brush } from '@/world/art/paint'
 import { fromTheHook, hookDepth, NUMBERS } from '@ld/little-fixing-core'
 import { scatter } from '@/world/art/paint'
 import { paintGerald } from '@/world/art/pier/ducks'
+import { marks } from '@/world/art/pier/marks'
 import { createAfloat, createHook, glint, hookShadow, paintPondBehind, paintShown, RING_UP, ripple, SHOWN } from '@/world/art/pier/pond-close'
 import { paintConfetti } from '../confetti'
 import { KIND_ICONS, prizeIcon } from '../prizes'
@@ -90,6 +91,11 @@ export function createPondPainter(plan: PondPlan, pond: Pond) {
     afloat.filter(({ y }) => y >= plan.y).forEach(({ index }) => duck(brush, moment, index))
     if (now.caught !== null)
       return catching(brush, moment)
+    // It hangs well over the water, so it looks as if it might be over one behind. This says which.
+    if (now.isHeld) {
+      const { x, y } = onTheWater(plan, fromTheHook(now, now.over))
+      marks(brush, Math.round(x), Math.round(y), 'chosen', RING_UP + 8)
+    }
     const depth = hookDepth(now)
     const [x, bottom] = [Math.round(over.x), Math.round(over.y - between(WAITS_UP, GOES_DOWN, depth))]
     if (now.hook === 'in' && !now.isHeld)
