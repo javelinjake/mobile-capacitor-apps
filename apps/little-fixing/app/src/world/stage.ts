@@ -44,8 +44,8 @@ export function setStage(scene: Phaser.Scene, id: RoomId) {
     return { sprite, image: put('__DEFAULT', depth).setOrigin(0.5, 1).setVisible(false) }
   })
   const seats = Object.entries(place.seats ?? {}).map(([spot, height]) => ({ ...rooms[id].spots[spot]!.at, height }))
-  let drawn = ''
   let now: Save | null = null
+  let drawn = ''
 
   function look({ name, sheet = name, looks }: Sprite, wanted: string): string {
     const key = `${id}/${sheet}/${wanted}`
@@ -59,7 +59,6 @@ export function setStage(scene: Phaser.Scene, id: RoomId) {
     place,
 
     draw(moment: Moment, fitted: { part: string | null, since: number }) {
-      now = moment.save
       for (const { sprite, image } of sprites) {
         const pose = poseOf(sprite, moment)
         image.setVisible(pose !== null)
@@ -71,6 +70,7 @@ export function setStage(scene: Phaser.Scene, id: RoomId) {
         const isGoingIn = sprite.part !== undefined && sprite.part === fitted.part && !moment.isCalm && fitted.since < SQUASH
         image.setScale(...(!isGoingIn ? [1, 1] : fitted.since < SQUASH / 2 ? [1.3, 0.8] : [0.85, 1.1]) as [number, number])
       }
+      now = moment.save
     },
 
     /** How much higher somebody on this tile is drawn, in art pixels: 0 anywhere but a seat. */
