@@ -35,7 +35,12 @@ The check only proves that everything is there. The tests at the end prove that 
 - **`at`** is the tiles nobody can walk through, as `[x, y, wide, tall]`. `tap` is what else counts as a tap on it, for a picture that stands above its tiles. `starts` is on the thing that starts it with an A: a word with whoever runs it does the same.
 - **`takes.minutes`** go by in the village as you finish, and half of them if you walk off half way. The clock is stopped while the page is open, so the day never runs out on anybody.
 - **`isAllOver`** is for a day with something in more than one place, such as the three stalls at the Fete. The page is told which `thing` you pressed A on, and shutting it is not walking off. Call `soFar` as each is done, and `done` with the last one. If that never comes, what they had got to is by the bed in the morning.
-- **`hasNoPage`** is for one with nothing to play, such as the Longest Night. A word with whoever runs it does it, and it goes the first way in `ends`. It needs no page and nothing with `starts`.
+- **`endsAt`** is for one that finishes somewhere else: everybody walks from the allotments to the harbour, and that is where you are when the page shuts. With `onlyFor`, it is only when it goes that one of the `ends`. The same `onlyFor` on somebody in `comes`, with `isAfter`, puts them there only when it went that way.
+- **`needs`** on somebody in `comes` is a village down the line. They only come once everything there is put right.
+- **`hasNoPage`** is for one with nothing to play at all. A word with whoever runs it does it, and it goes the first way in `ends`. It needs no page and nothing with `starts`. None of them uses it now: the Longest Night has nothing to win, and it does have a page.
+- **Going a bit past the end.** Somebody who has begun has until half an hour after it closes to finish, which is `finishBy` in `rules/big-days/numbers.json`.
+- **Two in a row.** The Longest Night is on a Saturday and Christmas dinner is the next day, so for a day or two there are two that are nearly here. Ask `bigDaysSoon`, which has all of them, and never only the first. Both are news, one at a time, and both have something to print.
+- **When it opens while people are where they always are.** Do not stand anybody where they would be an hour after it closes on an ordinary day, or on a tile the café, the shop or anybody else needs: `check` says so.
 
 ### The thing you print for it
 
@@ -58,7 +63,7 @@ It is one way for all of them. Somebody mentions the day in the two days before,
 
 | | |
 | --- | --- |
-| `BigDayPicture` | The picture. `label` is what is in it, for somebody who cannot see it: write everything there that they need to play. `onLeave` is the × in its corner: `leave`, or the same as your last button once it is over. `onPoint` and `onDrag` are a finger on it, in dots, and nothing may be done only that way. |
+| `BigDayPicture` | The picture. `isMoving` is for one that goes along by itself, and `paint` is then given the seconds so far. `isShow` is for one to watch, with nothing to press but the button: sideways it has two thirds of the page. `label` is what is in it, for somebody who cannot see it: write everything there that they need to play. `onLeave` is the × in its corner: `leave`, or the same as your last button once it is over. `onPoint` and `onDrag` are a finger on it, in dots, and nothing may be done only that way. |
 | `useSprings` | Numbers that go where they are told, a little late and a little springy. With things calm they are there at once. |
 | `useFrames` | Every frame, for something that moves by itself. Give it `!isCalm && …`. |
 | `useKeptFocus` | For a page whose buttons change as you go: without it, the keyboard is lost with the button that was pressed. |
@@ -69,7 +74,15 @@ It is one way for all of them. Somebody mentions the day in the two days before,
 
 Say `soFar({ went, place, answer })` after every move worth keeping: it is how the day ends if they walk off now. Until the first one, shutting the page costs nothing. Say `done(...)` once, at the end. Everything after that (the words, the gift, the calendar, the day after, next year) is the frame's.
 
-`place` and `answer` are for you: a number and a word that are kept with how it went, until next year.
+`place` and `answer` are for you: a number and a word that are kept with how it went, until next year. A day with several goes in it keeps what has been done so far in `answer`, so that somebody whose phone went flat goes on from there: `asBookmark` and `fromBookmark` in `games/bonfire-night` and `games/christmas-dinner`.
+
+### When everybody has one thing to say to you
+
+The Longest Night is made of this, and another day could be. Give the words a `toYou`, which has what each person says about this save, and a word with any of them says it once and writes it down (`told`). `stillToHear(village, save)` is who is left, in the order the line at the bottom sends you round. `haveToldYou(save, id)` is who has.
+
+### When you make something that stays
+
+`done({ went, lantern })` puts your lantern in the save, where it is yours after the day is over. It is the only thing there is of that sort.
 
 ## What every one of them has to be
 

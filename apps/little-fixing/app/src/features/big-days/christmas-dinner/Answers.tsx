@@ -28,7 +28,7 @@ export function Answers({ cracker: { joke, endings }, said, isAsked, picked, tal
             data-main={(isAsked && picked === index) || undefined}
             data-picked={(isAsked && picked === index) || undefined}
             aria-pressed={said === ending}
-            className={`lf-way justify-between text-left ${said !== null && said !== ending ? 'opacity-60' : ''}`}
+            className={`lf-way justify-between text-left ${said === ending ? 'bg-neutral text-neutral-content' : ''}`}
             onClick={() => onAnswer(ending)}
           >
             <RoomFor longest={LONGEST_ANSWER} className="min-w-0 flex-1"><span>{answerWords(joke, ending)}</span></RoomFor>
