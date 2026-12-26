@@ -63,8 +63,8 @@ export const christmasDinner: BigDayWords = {
   },
   also: {
     jokes: JOKES.flatMap(({ id, who }) => [jokes[id].asks, ...Object.values(jokes[id].says)].map(voice(who))),
-    endings: Object.values(jokes).flatMap(joke => tell(...Object.values(joke.ends))),
-    novelties: tell(...Object.values(novelties)),
+    endings: Object.values(jokes).flatMap(joke => Object.values(joke.ends)).map(ending => tell(ending)),
+    novelties: Object.values(novelties).map(thing => tell(thing)),
     pudding: [
       sunita('Lights out! Somebody get the lights! No, love, the OTHER lights! Olwen!'),
       tell('It comes in on fire, very small and very blue, and for a moment there are twenty-one faces and nothing else.'),
