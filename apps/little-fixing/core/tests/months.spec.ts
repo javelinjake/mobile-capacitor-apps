@@ -125,6 +125,19 @@ describe('what people have planted', () => {
     expect(new Set(may)).toEqual(new Set(['out']))
     expect(january).not.toContain('out')
   })
+
+  it('is never admired while there is nothing there', () => {
+    // 1. Set up: everything to look at whose usual words are about something planted outdoors
+    const NAMED = { 'geraniums': 'geraniums', 'Runner beans': 'beans', 'Three sunflowers': 'sunflowers', 'Pumpkins': 'pumpkins', 'Pat’s flowers': 'beds', 'Flowers, in half a barrel': 'beds' } as const
+    const about = looks.flatMap(({ id, use }) => Object.entries(NAMED).filter(([words]) => use.says[0]!.includes(words)).map(([, what]) => ({ id, use, what })))
+
+    // 2. Do one thing: look at each in every month, and find it called out when it is bare
+    const wrong = about.flatMap(({ id, use, what }) => MONTHS.filter(month => howFarOn(what, month) === 'bare' && saysToday(village, on(month, 'dry'), use)[0] === use.says[0]).map(month => `${id} in ${month}`))
+
+    // 3. Check: it never is, for any of the ten
+    expect(about.map(({ id }) => id)).toHaveLength(10)
+    expect(wrong).toEqual([])
+  })
 })
 
 describe('a test of the month or the sky', () => {
