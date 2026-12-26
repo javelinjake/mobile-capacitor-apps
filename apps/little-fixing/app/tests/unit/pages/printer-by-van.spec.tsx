@@ -139,6 +139,23 @@ describe('a finish on the printer page', () => {
     expect([save.finishes.silk, save.spools]).toEqual([4, FULL])
   })
 
+  it('says so when the filament from the beach came out lumpy, and only until that has gone', () => {
+    // 1. Set up: three prints of it, for a spool that came out even and one that did not
+    const wound = { ...silky, finishes: { silk: 0, wood: 0, glow: 0, beach: 3 } }
+    const names = [undefined, 3].map((lumpy) => {
+      openPage(at('dragon-eggs'), { save: { ...wound, beach: { day: 0, taken: [], bits: 0, ...(lumpy ? { lumpy } : {}) } } })
+
+      // 2. Do one thing: read what it is called
+      const { textContent } = screen.getByRole('radio', { name: /beach/i }).closest('label')!
+      cleanup()
+      return textContent
+    })
+
+    // 3. Check: one of them is lumpy, and they sell for the same
+    expect(names.map(name => name!.split(',')[0])).toEqual(['Beach', 'Lumpy beach'])
+    expect(new Set(names.map(name => name!.split('Sells for')[1])).size).toBe(1)
+  })
+
   it('is never offered for a repair, for an order, or for a copy of something that is not PLA', () => {
     // 1. Set up: the silk, and one of each of those
     const saves: [string, Partial<Save>][] = [

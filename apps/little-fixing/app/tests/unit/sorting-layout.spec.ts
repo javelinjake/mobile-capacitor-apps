@@ -1,6 +1,6 @@
 import { TUBS } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
-import { BIT, layoutFor, tubFor } from '@/features/sorting/layout'
+import { BIT, layoutFor, mouthOf, tubFor } from '@/features/sorting/layout'
 import { BELT } from '@/world/art/beach/tubs'
 
 /** The picture on the four phones it is looked at on, upright and sideways, in art pixels. */
@@ -38,12 +38,24 @@ describe('letting go of a bit', () => {
     // 1. Set up: where it lies, on each phone
     const lying = layouts.map(({ bit }) => ({ x: bit.x + BIT / 2, y: bit.y + BIT / 2 }))
 
-    // 2. Do one thing: let go near there, holding still, and then going up the page
+    // 2. Do one thing: let go near there, holding still, and then going up the page, straight and a bit to one side
     const still = lying.map((at, phone) => tubFor(layouts[phone]!, { x: at.x + 6, y: at.y + 4 }))
-    const up = lying.map((at, phone) => tubFor(layouts[phone]!, at, { x: 0.1, y: -2 }, 2))
+    const up = [0.1, 0.9].flatMap(across => lying.map((at, phone) => tubFor(layouts[phone]!, at, { x: across, y: -2 }, 2)))
 
     // 3. Check: no tub
-    expect([...still, ...up]).toEqual(Array.from({ length: PHONES.length * 2 }, () => null))
+    expect([...still, ...up]).toEqual(Array.from({ length: PHONES.length * 3 }, () => null))
+  })
+
+  it('drops it into the middle of the tub, from just over the top of it', () => {
+    // 1. Set up: the middle of each tub, on each phone
+    const middles = layouts.map(({ lefts, tub }) => lefts.map(left => left + tub.wide / 2))
+
+    // 2. Do one thing: ask where a bit is as it goes in
+    const mouths = layouts.map(layout => TUBS.map(tub => mouthOf(layout, tub)))
+
+    // 3. Check: over the middle of it, and only just higher than the rim
+    expect(mouths.map(all => all.map(({ x }) => x + BIT / 2))).toEqual(middles)
+    expect(mouths.flatMap((all, phone) => all.map(({ y }) => layouts[phone]!.tub.top - y)).every(above => above > 0 && above < BIT / 2)).toBe(true)
   })
 
   it('sends it where you flick it: left, down or right', () => {

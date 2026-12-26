@@ -80,7 +80,7 @@ export function BeltPicture({ ref, box, pixel, ten, into, isTurned, isCalm, onTu
           <OneTub
             key={tub}
             tub={tub}
-            isLit={over === tub}
+            isLit={moved !== null && over === tub}
             hasJust={into.at(-1) === tub ? into.length : 0}
             isOff={!now}
             layout={layout}
@@ -96,10 +96,10 @@ export function BeltPicture({ ref, box, pixel, ten, into, isTurned, isCalm, onTu
 
       {now
         ? (
+            // One button for all ten, so whoever is on it with a keyboard is still on it when the next one comes.
             <button
-              key={`bit ${into.length}`}
               type="button"
-              className={`lf-bit ${into.length > 0 && !moved ? 'lf-comes' : ''}`}
+              className="lf-bit"
               data-held={moved ? true : undefined}
               aria-label={isTurned ? `Turn it back. ${bitWords[now.id]!.is}` : `Turn over ${bitWords[now.id]!.looks}`}
               style={{ ...place(home, BIT, BIT), 'transform': moved ? `translate(${moved.x}px, ${moved.y}px)` : undefined, '--lf-from': `${(waiting.x - home.x) * pixel}px` } as CSSProperties}
@@ -110,7 +110,9 @@ export function BeltPicture({ ref, box, pixel, ten, into, isTurned, isCalm, onTu
                   onTurn()
               }}
             >
-              <img key={String(isTurned)} alt="" draggable={false} className={isTurned ? 'lf-turned' : undefined} src={bitUrl(now.id, isTurned)} />
+              <span key={into.length} className={into.length > 0 ? 'lf-comes' : undefined}>
+                <img key={String(isTurned)} alt="" draggable={false} className={isTurned ? 'lf-turned' : undefined} src={bitUrl(now.id, isTurned)} />
+              </span>
             </button>
           )
         : null}

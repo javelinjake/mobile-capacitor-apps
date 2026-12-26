@@ -28,13 +28,16 @@ describe('the tray of finds', () => {
   })
 
   it('says a line about one you have, and how many of it if there are more', () => {
-    // 1. Set up: three geese
-    openPage({ kind: 'finds' }, { save: { beach: been, finds: { 'plastic-goose': 3 } } })
+    // 1. Set up: three geese and one bell
+    openPage({ kind: 'finds' }, { save: { beach: been, finds: { 'plastic-goose': 3, 'quiet-bell': 1 } } })
+    press(findWords['quiet-bell']!.name)
+    const bell = screen.queryByText(/^You have/)
 
     // 2. Do one thing: tap the goose
     press(findWords['plastic-goose']!.name)
 
-    // 3. Check: its name, its line, and that there are three
+    // 3. Check: no counting to one, and then its name, its line, and that there are three
+    expect(bell).toBeNull()
     screen.getByRole('heading', { name: findWords['plastic-goose']!.name })
     screen.getByText(findWords['plastic-goose']!.line)
     screen.getByText('You have 3.')

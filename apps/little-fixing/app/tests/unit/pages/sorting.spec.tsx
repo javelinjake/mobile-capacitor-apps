@@ -4,6 +4,7 @@ import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { layoutFor } from '@/features/sorting/layout'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
+import { sound } from '@/lib/sound'
 import { standInCanvas } from '../canvas'
 import { FingerEvent } from '../finger'
 import { gameWith, openPage } from '../page'
@@ -87,6 +88,27 @@ describe('the sorting page', () => {
     expect(soFar()).toBe('3 of ten sorted, and 3 of them in the right tub')
   })
 
+  it('never drops whoever is on it with a keyboard, from the first bit to the spool', () => {
+    // 1. Set up: Tab as far as the bit, and Enter to turn it over
+    const { ten } = openBelt()
+    const arrow = { 'tops': 'ArrowLeft', 'rope': 'ArrowDown', 'not-plastic': 'ArrowRight' }
+    theBit().focus()
+    fireEvent.click(theBit(), { detail: 0 })
+    const turned = saying()
+
+    // 2. Do one thing: put all ten away with the arrows, wherever the keyboard is by then
+    const where = ten.map(({ tub }) => {
+      const at = document.activeElement!
+      fireEvent.keyDown(at, { key: arrow[tub] })
+      return at
+    })
+
+    // 3. Check: still on the bit, whichever bit it was, and then on the page that is winding them
+    expect(turned).toBe(bitWords[ten[0]!.id]!.turned)
+    expect(new Set(where).size).toBe(1)
+    expect(document.activeElement).toBe(screen.getByRole('dialog', { name: 'Winding' }))
+  })
+
   it('lets you drag a bit into a tub, and put it down again on the belt', () => {
     // 1. Set up: the first bit under your thumb, on the picture as big as an ordinary phone has it
     const { ten } = openBelt()
@@ -110,14 +132,67 @@ describe('the sorting page', () => {
     expect(soFar()).toBe('1 of ten sorted, and 1 of them in the right tub')
   })
 
+  it('lights up the tub it would go in, and puts it back on the belt if the phone takes your thumb away', () => {
+    // 1. Set up: the first bit held over the middle tub
+    openBelt()
+    const { tub, bit } = layoutFor(187, 210)
+    const finger = { pointerId: 1, clientX: 100, clientY: 100 }
+    fireEvent.pointerDown(theBit(), finger)
+    fireEvent.pointerMove(theBit(), { ...finger, clientY: 100 + (tub.top + 8 - bit.y - 16) * 2 })
+    const lit = () => [...document.querySelectorAll('.lf-tub[data-lit]')].map(one => one.textContent)
+    const during = lit()
+
+    // 2. Do one thing: have a call come in
+    fireEvent.pointerCancel(theBit(), finger)
+
+    // 3. Check: that tub and no other, then none, the bit is where it was, and nobody has hold of it
+    expect(during).toEqual([tubNames.rope])
+    expect(lit()).toEqual([])
+    expect(soFar()).toMatch(/^0 of ten/)
+    expect(theBit().dataset.held).toBeUndefined()
+    expect(theBit().style.transform).toBe('')
+  })
+
+  it('shows what is in each tub, marks each one right or not, and has a sound for both', () => {
+    // 1. Set up: the belt, and somebody listening
+    const { ten } = openBelt()
+    const heard: string[] = []
+    vi.spyOn(sound, 'play').mockImplementation(name => void heard.push(name))
+
+    // 2. Do one thing: put one in its tub, and the next in the wrong one
+    const into = [ten[0]!.tub, wrongFor(ten[1]!.tub)]
+    into.forEach(intoThe)
+
+    // 3. Check: each is where you put it, a tick and a lump, and a lower sound for the second
+    const inside = screen.getAllByRole('button').filter(button => button.classList.contains('lf-tub')).map(button => button.querySelectorAll('.lf-tub-bit').length)
+    expect(inside).toEqual(TUBS.map(tub => into.filter(one => one === tub).length))
+    expect([...document.querySelectorAll<HTMLElement>('[data-mark]')].map(mark => mark.dataset.mark)).toEqual(['right', 'lump'])
+    expect(heard).toEqual(['in-the-tub', 'in-the-tub-wrong'])
+  })
+
+  it('takes one bit for one press of an arrow, however long it is held down', () => {
+    // 1. Set up: the belt
+    openBelt()
+    const page = screen.getByRole('dialog')
+
+    // 2. Do one thing: lean on an arrow
+    fireEvent.keyDown(page, { key: 'ArrowLeft' })
+    for (let again = 0; again < 5; again++)
+      fireEvent.keyDown(page, { key: 'ArrowLeft', repeat: true })
+
+    // 3. Check: one
+    expect(soFar()).toMatch(/^1 of ten/)
+  })
+
   it('turns a bit over when you tap it, however your thumb wobbles', () => {
     // 1. Set up: a thumb on the first bit
     const { ten } = openBelt()
     fireEvent.pointerDown(theBit(), { pointerId: 1, clientX: 50, clientY: 50 })
     fireEvent.pointerMove(theBit(), { pointerId: 1, clientX: 53, clientY: 48 })
 
-    // 2. Do one thing: lift it
+    // 2. Do one thing: lift it, and the browser calls that a click as well
     fireEvent.pointerUp(theBit(), { pointerId: 1, clientX: 53, clientY: 48 })
+    fireEvent.click(theBit(), { detail: 1 })
 
     // 3. Check: turned over, and still on the belt
     expect(saying()).toBe(bitWords[ten[0]!.id]!.turned)
@@ -180,6 +255,19 @@ describe('winding what you sorted', () => {
     expect(during).toContain('round it goes')
     expect(session.getShown().page).toBeNull()
     expect(session.getShown().save.finishes.beach).toBe(3)
+  })
+
+  it('says what it is for the first time, whichever way you leave', () => {
+    // 1. Set up: somebody’s first spool, wound
+    const { session } = sortAll(0, withBits(13, { seen: ['first-sort'] }))
+    wait()
+
+    // 2. Do one thing: press Escape
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Escape' })
+
+    // 3. Check: the page is gone, and somebody has something to say about it
+    expect(session.getShown().page).toBeNull()
+    expect(session.getShown().line?.words).toMatch(/Your own filament/)
   })
 
   it('offers another ten only when you have them', () => {

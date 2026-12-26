@@ -48,19 +48,23 @@
     position: absolute;
     inset: -0.75rem;
   }
-  .lf-bit > img {
+  .lf-bit > span {
+    position: absolute;
+    inset: 0;
+  }
+  .lf-bit img {
     inset: 0;
     width: 100%;
     height: 100%;
   }
-  .lf-bit > .lf-turned {
+  .lf-bit .lf-turned {
     animation: lf-turn-over 200ms steps(5) both;
   }
   .lf-bit[data-held] {
     z-index: 4;
     cursor: grabbing;
   }
-  .lf-bit[data-held] > img {
+  .lf-bit[data-held] img {
     scale: 1.12;
     filter: drop-shadow(0 6px 0 rgb(42 31 61 / 0.28));
   }
