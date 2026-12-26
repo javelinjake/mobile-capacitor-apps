@@ -1,6 +1,8 @@
 import { finds, findWords } from '@ld/little-fixing-core'
-import { cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { useNativeFeel } from '@ld/native/react'
+import { cleanup, fireEvent, renderHook, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { haptics } from '@/lib/feedback'
 import { standInCanvas } from '../canvas'
 import { openPage } from '../page'
 
@@ -25,6 +27,22 @@ describe('the tray of finds', () => {
     expect(rows.map(row => row.length)).toEqual([6, 6, 6, 6])
     expect(rows.flat().filter(name => name !== 'Not found yet')).toEqual([findWords['plastic-goose']!.name, findWords['brass-ring']!.name])
     screen.getByText('2 of 24')
+  })
+
+  it('is felt once when you tap a space', () => {
+    // 1. Set up: the tray, in an app where every button is felt when it is pressed
+    openPage({ kind: 'finds' }, { save: { beach: been, finds: { 'plastic-goose': 1 } } })
+    const { unmount } = renderHook(() => useNativeFeel(haptics))
+    const buzzes = vi.fn(() => true)
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator) as Navigator, { vibrate: buzzes }))
+
+    // 2. Do one thing: tap the goose
+    press(findWords['plastic-goose']!.name)
+
+    // 3. Check: one
+    unmount()
+    vi.unstubAllGlobals()
+    expect(buzzes).toHaveBeenCalledTimes(1)
   })
 
   it('says a line about one you have, and how many of it if there are more', () => {

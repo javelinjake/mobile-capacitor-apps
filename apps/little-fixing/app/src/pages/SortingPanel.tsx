@@ -7,7 +7,6 @@ import { MatPage } from '@/components/MatPage'
 import { BeltPicture } from '@/features/sorting/BeltPicture'
 import { WindingPicture } from '@/features/sorting/WindingPicture'
 import { LONGEST, sayingFor, WINDING } from '@/features/sorting/words'
-import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
 import { pixelFor, useBox } from '@/lib/use-box'
 import { useCalm } from '@/lib/use-calm'
@@ -47,7 +46,6 @@ function TenBits({ shown: { save }, style, play, onAgain }: PageProps<'sorting'>
   function put(tub: Tub) {
     if (isSorted)
       return
-    haptics.tick('light')
     sound.play(isRight(ten[into.length]!, tub) ? 'in-the-tub' : 'in-the-tub-wrong')
     setInto([...into, tub])
     setTurned(false)
@@ -57,7 +55,6 @@ function TenBits({ shown: { save }, style, play, onAgain }: PageProps<'sorting'>
   function turnOver() {
     if (isSorted)
       return
-    haptics.tick()
     sound.play('page')
     setTurned(!isTurned)
   }

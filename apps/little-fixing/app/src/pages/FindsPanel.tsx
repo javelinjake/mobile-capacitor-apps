@@ -5,7 +5,6 @@ import { useState } from 'react'
 import { PicturePage } from '@/features/board/PicturePage'
 import { countFound, howMany, spaceName, storyOf, trayWords } from '@/features/finds/find-words'
 import { Tray } from '@/features/finds/Tray'
-import { haptics } from '@/lib/feedback'
 
 /** What the tide brought that was not for melting. It is a page to look at: nothing on it is owed to anybody. */
 export function FindsPanel({ shown: { save }, style, play }: PageProps<'finds'>) {
@@ -21,10 +20,7 @@ export function FindsPanel({ shown: { save }, style, play }: PageProps<'finds'>)
         <Tray
           save={save}
           chosen={chosen}
-          onChoose={(find) => {
-            haptics.tick()
-            choose(find)
-          }}
+          onChoose={choose}
         />
       )}
       style={style}

@@ -3,6 +3,7 @@ import type { CSSProperties, Ref } from 'react'
 import type { SortingLayout, Spot } from './layout'
 import { bitWords, tubNames, TUBS } from '@ld/little-fixing-core'
 import { useMemo, useState } from 'react'
+import { haptics } from '@/lib/feedback'
 import { BELT } from '@/world/art/beach/tubs'
 import { iconUrl } from '@/world/art/icons'
 import { BIT, layoutFor, mouthOf, tubFor } from './layout'
@@ -53,14 +54,20 @@ export function BeltPicture({ ref, box, pixel, ten, into, isTurned, isCalm, onTu
     onPut(tub)
   }
 
+  // Every button in the app is felt when it is pressed. A phone makes no press out of a bit, so this does it for that.
   const { moved, handlers } = useBit({
-    onTap: onTurn,
+    onTap() {
+      haptics.tick()
+      onTurn()
+    },
     onMove: to => setOver(tubFor(layout, middleOf(to))),
     onLetGo(to, speed) {
       const tub = tubFor(layout, middleOf(to), speed, pixel)
       setOver(null)
-      if (tub)
+      if (tub) {
+        haptics.tick()
         put(tub, to)
+      }
     },
   })
 

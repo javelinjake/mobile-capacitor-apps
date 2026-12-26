@@ -4,6 +4,7 @@ import { useNativeFeel } from '@ld/native/react'
 import { act, cleanup, fireEvent, renderHook, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { layoutFor } from '@/features/sorting/layout'
+import { haptics } from '@/lib/feedback'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
 import { sound } from '@/lib/sound'
 import { standInCanvas } from '../canvas'
@@ -181,6 +182,33 @@ describe('the sorting page', () => {
     expect(inside).toEqual(TUBS.map(tub => into.filter(one => one === tub).length))
     expect([...document.querySelectorAll<HTMLElement>('[data-mark]')].map(mark => mark.dataset.mark)).toEqual(['right', 'lump'])
     expect(heard).toEqual(['in-the-tub', 'in-the-tub-wrong'])
+  })
+
+  it('is felt once for each thing you do, and never twice', () => {
+    // 1. Set up: the page in an app where every button is felt when it is pressed
+    openBelt()
+    renderHook(() => useNativeFeel(haptics))
+    const buzzes = vi.fn(() => true)
+    vi.stubGlobal('navigator', Object.assign(Object.create(navigator) as Navigator, { vibrate: buzzes }))
+    const tap = { pointerId: 1, clientX: 50, clientY: 50 }
+    const things = {
+      tub: () => intoThe('rope'),
+      button: () => press('Turn it over'),
+      bit: () => {
+        fireEvent.pointerDown(theBit(), tap)
+        fireEvent.pointerUp(theBit(), tap)
+      },
+    }
+
+    // 2. Do one thing: do each of them once
+    const felt = Object.values(things).map((doIt) => {
+      buzzes.mockClear()
+      doIt()
+      return buzzes.mock.calls.length
+    })
+
+    // 3. Check: one each
+    expect(felt).toEqual([1, 1, 1])
   })
 
   it('takes one bit for one press of an arrow, however long it is held down', () => {
