@@ -1238,6 +1238,9 @@ importers:
       '@ld/mobile-ui':
         specifier: workspace:*
         version: link:../../../packages/mobile-ui
+      '@ld/pwa':
+        specifier: workspace:*
+        version: link:../../../packages/pwa
       '@ld/react-utils':
         specifier: workspace:*
         version: link:../../../packages/react-utils
