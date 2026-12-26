@@ -73,7 +73,7 @@ export const tallyWords = (over: number, left: number) => left === 0 ? `${over} 
 const NOTES: Record<game.ClueKind, { so: string, not: string }> = {
   food: { so: 'It’s food', not: 'Not food' },
   person: { so: 'A person’s', not: 'Not a person’s' },
-  long: { so: '6 or more', not: '5 or fewer' },
+  long: { so: '6 and up', not: 'Up to 5' },
   e: { so: 'Has an E', not: 'No E in it' },
   double: { so: 'Has a double', not: 'No doubles' },
   early: { so: 'A to M', not: 'N to Z' },

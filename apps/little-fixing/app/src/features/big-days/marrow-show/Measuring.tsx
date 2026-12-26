@@ -150,8 +150,8 @@ export function Measuring({ save, show, notebook, at, lastYear, hasLongJaws, sty
           <span>?</span>
           <span className="text-sm leading-[1rem]">{isMarked ? MARKED : MARK_IT}</span>
         </button>
-        <button type="button" className="lf-way" {...way(ASK)} onClick={ask}>{ASK_JOYCE}</button>
-        <button type="button" className="lf-way" {...way(ROSETTES)} onClick={toTheRosettes}>{THE_ROSETTES}</button>
+        <button type="button" className="lf-way text-sm" {...way(ASK)} onClick={ask}>{ASK_JOYCE}</button>
+        <button type="button" className="lf-way text-sm" {...way(ROSETTES)} onClick={toTheRosettes}>{THE_ROSETTES}</button>
       </div>
     </MatPage>
   )
