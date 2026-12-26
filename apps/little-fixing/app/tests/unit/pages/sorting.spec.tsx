@@ -173,15 +173,15 @@ describe('the sorting page', () => {
     const heard: string[] = []
     vi.spyOn(sound, 'play').mockImplementation(name => void heard.push(name))
 
-    // 2. Do one thing: put one in its tub, and the next in the wrong one
-    const into = [ten[0]!.tub, wrongFor(ten[1]!.tub)]
+    // 2. Do one thing: put one in its tub, the next in the wrong one, and the one after that in its own
+    const into = [ten[0]!.tub, wrongFor(ten[1]!.tub), ten[2]!.tub]
     into.forEach(intoThe)
 
-    // 3. Check: each is where you put it, a tick and a lump, and a lower sound for the second
+    // 3. Check: each is where you put it, a tick for two and a lump for one, and the tune goes up a note for each tick
     const inside = screen.getAllByRole('button').filter(button => button.classList.contains('lf-tub')).map(button => button.querySelectorAll('.lf-tub-bit').length)
     expect(inside).toEqual(TUBS.map(tub => into.filter(one => one === tub).length))
-    expect([...document.querySelectorAll<HTMLElement>('[data-mark]')].map(mark => mark.dataset.mark)).toEqual(['right', 'lump'])
-    expect(heard).toEqual(['in-the-tub', 'in-the-tub-wrong'])
+    expect([...document.querySelectorAll<HTMLElement>('[data-mark]')].map(mark => mark.dataset.mark)).toEqual(['right', 'lump', 'right'])
+    expect(heard).toEqual(['in-the-tub-1', 'in-the-tub-wrong', 'in-the-tub-2'])
   })
 
   it('is felt once for each thing you do, and never twice', () => {

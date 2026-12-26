@@ -8,6 +8,7 @@ import { BeltPicture } from '@/features/sorting/BeltPicture'
 import { WindingPicture } from '@/features/sorting/WindingPicture'
 import { LONGEST, sayingFor, WINDING } from '@/features/sorting/words'
 import { sound } from '@/lib/sound'
+import { rightSound } from '@/lib/sound/small-beach'
 import { pixelFor, useBox } from '@/lib/use-box'
 import { useCalm } from '@/lib/use-calm'
 
@@ -46,7 +47,7 @@ function TenBits({ shown: { save }, style, play, onAgain }: PageProps<'sorting'>
   function put(tub: Tub) {
     if (isSorted)
       return
-    sound.play(isRight(ten[into.length]!, tub) ? 'in-the-tub' : 'in-the-tub-wrong')
+    sound.play(isRight(ten[into.length]!, tub) ? rightSound(right + 1) : 'in-the-tub-wrong')
     setInto([...into, tub])
     setTurned(false)
     play.act(before => bitSorted(before, tub), true)

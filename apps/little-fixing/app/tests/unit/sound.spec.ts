@@ -9,6 +9,7 @@ import { toHertz } from '@/lib/sound/notes'
 import { mouthOf, mumble, mumbleSeconds, VOICES } from '@/lib/sound/people'
 import { drawGull, GULLS, LOOPS, soundOf } from '@/lib/sound/places'
 import { drawClick, DRAWINGS, drawSmall, footstep, GROUNDS } from '@/lib/sound/small'
+import { rightSound } from '@/lib/sound/small-beach'
 import { TUNES } from '@/lib/sound/tunes'
 import { decibels, loudestOf, peakOf, RATE, record, recordLoop, recordTune } from './sound-studio'
 
@@ -62,6 +63,18 @@ describe('a small sound', () => {
     expect(peakOf(samples)).toBeGreaterThan(0.015)
     expect(peakOf(samples)).toBeLessThan(peakOf(click))
     expect(peakOf(samples.slice(-20))).toBeLessThan(0.004)
+  })
+
+  it('goes up a note for each bit in the right tub, all the way to ten', () => {
+    // 1. Set up: what each of ten right ones sounds like, on its way down a tub
+    const played = Array.from({ length: 10 }, (_, index) => drawSmall(rightSound(index + 1)))
+
+    // 2. Do one thing: count how often each one goes from under to over, once the knock has gone
+    const wobbles = played.map(samples => samples.slice(Math.floor(samples.length * 0.75)).filter((sample, index, all) => index > 0 && all[index - 1]! < 0 && sample >= 0).length)
+
+    // 3. Check: more every time
+    expect(wobbles).toEqual([...wobbles].sort((first, second) => first - second))
+    expect(new Set(wobbles).size).toBe(10)
   })
 
   it('is barely there when it is a step, and different on every ground', () => {
