@@ -129,29 +129,35 @@ export function paintSandbankLit() {
 const FAR_LIT = { wide: 40, tall: 44, foot: 14 }
 export const FAR_LIGHT = { x: FAR_LIGHTHOUSE + 3 - FAR_LIT.wide / 2, feet: FAR_LIT.foot }
 export const FAR_WHEEL = { x: FAR_PIER + 45 - FAR_LIT.wide / 2, feet: FAR_LIT.foot }
-const farLit = (left: number, paint: (brush: Brush) => void) => picture(FAR_LIT.wide, FAR_LIT.tall, (brush) => {
-  brush.translate(-left, FAR_LIT.tall - FAR_LIT.foot)
-  paint(brush)
-})
+function farLit(left: number, paint: (brush: Brush) => void) {
+  return picture(FAR_LIT.wide, FAR_LIT.tall, (brush) => {
+    brush.translate(-left, FAR_LIT.tall - FAR_LIT.foot)
+    paint(brush)
+  })
+}
 
 /** The lighthouse from out here, with the light on. */
-export const paintFarLightLit = () => farLit(FAR_LIGHT.x, (brush) => {
-  const lamp = HORIZON - 23
-  box(brush, 'rgba(255, 233, 168, 0.22)', FAR_LIGHTHOUSE - 15, lamp, 37, 3)
-  box(brush, 'rgba(255, 233, 168, 0.4)', FAR_LIGHTHOUSE - 6, lamp, 19, 3)
-  box(brush, 'rgba(255, 233, 168, 0.4)', FAR_LIGHTHOUSE - 1, lamp - 2, 9, 7)
-  box(brush, '#FFF3C4', FAR_LIGHTHOUSE + 1, lamp, 5, 3)
-  onTheWater(brush, FAR_LIGHTHOUSE + 3)
-})
+export function paintFarLightLit() {
+  return farLit(FAR_LIGHT.x, (brush) => {
+    const lamp = HORIZON - 23
+    box(brush, 'rgba(255, 233, 168, 0.22)', FAR_LIGHTHOUSE - 15, lamp, 37, 3)
+    box(brush, 'rgba(255, 233, 168, 0.4)', FAR_LIGHTHOUSE - 6, lamp, 19, 3)
+    box(brush, 'rgba(255, 233, 168, 0.4)', FAR_LIGHTHOUSE - 1, lamp - 2, 9, 7)
+    box(brush, '#FFF3C4', FAR_LIGHTHOUSE + 1, lamp, 5, 3)
+    onTheWater(brush, FAR_LIGHTHOUSE + 3)
+  })
+}
 
 /** The big wheel from out here, going round. */
-export const paintFarWheelLit = (look: number) => farLit(FAR_WHEEL.x, (brush) => {
-  for (let step = 0; step < 12; step++) {
-    const turn = step / 12 * Math.PI * 2
-    box(brush, (step + look) % 2 === 0 ? '#FFE08A' : '#8FE0D6', FAR_PIER + 44 + Math.round(Math.cos(turn) * 9), HORIZON - 14 + Math.round(Math.sin(turn) * 9), 2, 2)
-  }
-  onTheWater(brush, FAR_PIER + 45)
-})
+export function paintFarWheelLit(look: number) {
+  return farLit(FAR_WHEEL.x, (brush) => {
+    for (let step = 0; step < 12; step++) {
+      const turn = step / 12 * Math.PI * 2
+      box(brush, (step + look) % 2 === 0 ? '#FFE08A' : '#8FE0D6', FAR_PIER + 44 + Math.round(Math.cos(turn) * 9), HORIZON - 14 + Math.round(Math.sin(turn) * 9), 2, 2)
+    }
+    onTheWater(brush, FAR_PIER + 45)
+  })
+}
 
 /** Four posts of the pier there used to be, the best one with a hook on it: 40 by 40. */
 export function paintOldPier() {
