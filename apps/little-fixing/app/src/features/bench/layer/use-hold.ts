@@ -36,16 +36,18 @@ export function useHold(onHold: (isHeld: boolean) => void): HTMLAttributes<HTMLE
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const key = event.key.toLowerCase()
-      if (!HOLD_KEYS.includes(key) || event.ctrlKey || event.metaKey || event.altKey)
+      const isDown = event.type === 'keydown'
+      // Letting go always counts, whatever else is held by then.
+      if (!HOLD_KEYS.includes(key) || (isDown && (event.ctrlKey || event.metaKey || event.altKey)))
         return
       // Space and Enter on another button press that button.
       const button = event.target instanceof Element ? event.target.closest('button, input') : null
-      if (key !== 'z' && button && !button.hasAttribute('data-hold') && event.type === 'keydown')
+      if (key !== 'z' && button && !button.hasAttribute('data-hold') && isDown)
         return
       if (key !== 'z' && (!button || button.hasAttribute('data-hold')))
         event.preventDefault()
       if (!event.repeat)
-        press(`key ${key}`, event.type === 'keydown')
+        press(`key ${key}`, isDown)
     }
     const letGo = () => {
       for (const what of [...holding.current])

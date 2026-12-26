@@ -183,6 +183,22 @@ describe('laying the first line', () => {
     expect(said()).toMatch(/Keep it flat/)
   })
 
+  it('lets go when the key comes up, even with Ctrl held down by then', () => {
+    // 1. Set up: at the bed, holding Z until it is too low
+    layingIt(1)
+    fireEvent.keyDown(window, { key: 'z' })
+    wait(1200)
+    const held = said()
+
+    // 2. Do one thing: let go of Z with another finger on Ctrl
+    fireEvent.keyUp(window, { key: 'z', ctrlKey: true })
+    wait(2500)
+
+    // 3. Check: the nozzle came up
+    expect(held).toMatch(/^Too low/)
+    expect(said()).toMatch(/^Too high/)
+  })
+
   it('takes no notice of the second half of a double tap on the button that opened it', () => {
     // 1. Set up: on the printer’s page, about to print
     const page: AppPage = { kind: 'printer', printer: PRINTER, item: FLAP, plastic: 'PETG' }
