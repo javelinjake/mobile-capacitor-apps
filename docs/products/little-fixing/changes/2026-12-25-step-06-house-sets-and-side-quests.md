@@ -35,13 +35,13 @@ The cat flap brings the cat in. It sleeps on the end of the bed from six in the 
 How they work:
 
 - They are `village.extras` in `core/src/rules/parts/house.json`, set `house`, `comesFrom: 'you'`. None is ever asked for, and none goes wrong before the gate is mended.
-- **You hear about each one once, as you wake up**, one to a morning: a line, and the noise it made. Until then the room looks as it always did, and there is nothing to press. One that is waiting gets you up in the morning, like anything else to do, but it never stops you lying in once it is in the notebook. It keeps for a day if something of yours has cracked in the same night.
+- **You hear about each one once, as you wake up**, one to a morning: a line, and the noise it made. Until then the room looks as it always did, and there is nothing to press. The airer, the ironing board and the airing cupboard are not out of their boxes until June, so on days one and two nothing is new at all. One that is waiting gets you up in the morning, like anything else to do, but it never stops you lying in once it is in the notebook. It keeps for a day if something of yours has cracked in the same night.
 - The kettle, the door, the plug and the flap can be heard again whenever you walk in on them, until they are seen to. The other four fell off once and are quiet about it.
 - Each does a small thing when it is mended: the kettle sings, the curtain runs along its rail and is shut at night, the door shuts like a cake, the window box is level enough for a marble, the bath fills with the duck in it, the cat comes in, the airer goes up on its pulley, and the lamp on the landing comes on, which you can see from the garden.
 - The first two, in May, can be done in passing.
 - A cracked or drooping one does not count until it is put right. One that squeaks does.
 
-**The housewarming.** When the twelfth goes in, Bex asks everybody round for six that evening, or the next evening with nothing else on it: never a Friday, a Saturday, a big day or the night the light comes back. Everybody you have met is somewhere in your house or on the path with one line each, and until ten the line at the bottom counts who you have still to say hello to. The scene is in the kitchen, and the three designs come with it. If you are not there they come again on the next free evening, so it cannot be missed. In the morning it is over, and there is a lamp in every window from then on. It is on the calendar and in the bedtime page.
+**The housewarming.** When the twelfth goes in, Bex asks everybody round for six that evening, or the next evening with nothing else on it: never a Friday, a Saturday, a big day or the night the light comes back. Everybody you have met is somewhere in your house or on the path with one line each, and until ten the line at the bottom counts who you have still to say hello to. The scene is in the kitchen, and the three designs come with it. If you are not there they come again on the next free evening, so it cannot be missed. In the morning it is over, and there is a lamp in every window from then on. It is on the calendar and in the bedtime page, and the line at the bottom says when they are coming once there is nothing more useful to say. If you are sitting on your bed at six, the knock at the door gets you up.
 
 ## Side quests
 
@@ -197,7 +197,7 @@ Which side quests belong where goes by where you do the work, and is in `core/sr
 
 | Reward | How it works |
 | --- | --- |
-| Your shelf, and Pat's window | One page each, and the same component: choose a place, press a thing, and it moves on to the next empty place. The shelf uses nothing up. Pat sells one of each thing in the window overnight, out of the box you keep for the stall |
+| Your shelf, and Pat's window | One page each, and the same component: choose a place, press a thing, and it moves on to the next empty place. The shelf uses nothing up. Putting a thing where another is changes the two round. Pat sells one of each thing in the window overnight, out of the box you keep for the stall, and bedtime says so when none of them is in the box |
 | Maize, and the night boat | A parcel on your step that is not from the van. The night boat's is Silk, Wood or Glow, and never Beach. Both are on the calendar and worth getting up for |
 | The big plate | `save.rewards` has `big-plate`. What it does is part of step 5's boxes |
 | The sandbank | `save.rewards` has `harbour`. What it does is part of step 7's beach |
