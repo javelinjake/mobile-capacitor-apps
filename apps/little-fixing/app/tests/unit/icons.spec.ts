@@ -1,4 +1,4 @@
-import { bigDays, everyPart, village } from '@ld/little-fixing-core'
+import { bigDays, BREAKS, everyPart, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { ICON_SIZE, ICONS, iconUrl, outlinedRows, silhouetteUrl } from '@/world/art/icons'
 import { INK } from '@/world/art/icons/ink'
@@ -15,6 +15,7 @@ const everything = [
   ...HANDED_TO_YOU,
   ...bigDays.map(({ id }) => id),
   ...ON_THE_CALENDAR,
+  ...BREAKS.map(({ id }) => `break-${id}`),
 ]
 
 /** The rectangles of a drawing, as an `<img>` would read them. */

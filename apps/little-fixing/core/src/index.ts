@@ -5,6 +5,7 @@
  */
 export * from './bench'
 export * from './clock'
+export * from './games/breaks'
 export * from './money'
 export * from './places/describe'
 export { isHoldingIt } from './places/flats'
