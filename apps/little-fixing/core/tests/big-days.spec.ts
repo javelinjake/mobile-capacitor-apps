@@ -59,7 +59,7 @@ describe.each(each)('%s', (_, big, setUp) => {
   it('has everybody there while it is on, where they should be, and home again afterwards', () => {
     // 1. Set up: just after it opens, and more than an hour after it closes
     const [during, over] = [on(day, opens + 1), on(day, Math.min(closes + 61, 1499))]
-    const guests = [...new Set(setUp.comes.filter(({ isAfter, from = 0 }) => !isAfter && from <= opens).map(({ who }) => who))]
+    const guests = [...new Set(setUp.comes.filter(({ isAfter, needs, from = 0 }) => !isAfter && !needs && from <= opens).map(({ who }) => who))]
 
     // 2. Do one thing: see where they all are
     const found = guests.map(who => whereIs(village, during, who))

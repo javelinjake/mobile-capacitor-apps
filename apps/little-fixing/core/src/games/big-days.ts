@@ -20,10 +20,11 @@ export * as lanternGame from './lantern-walk'
 // June
 export * as longTableGame from './long-table'
 
+// December
+export * as longestNightGame from './longest-night'
+
 // May
 export * as mendingGame from './mending-morning'
-
-// December
 
 // January
 

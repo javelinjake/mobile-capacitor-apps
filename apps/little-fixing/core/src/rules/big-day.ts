@@ -1,10 +1,11 @@
 import type { Rng } from '@ld/utils/random/rng'
 import type { BigDayAt } from './big-day-prints'
 import type { Reward } from './quests'
-import type { BigDaySoFar, Save, Village } from './types'
-import { bigDayFor, haveBeenTo, soFarWith } from './big-day-prints'
+import type { BigDaySoFar, Save, Village, Who } from './types'
+import { bigDayFor, haveBeenTo, haveToldYou, soFarWith } from './big-day-prints'
 import { setUpOf } from './big-day-set-ups'
 import { bigDayOn } from './big-days'
+import numbers from './big-days/numbers.json'
 import { yearOf } from './calendar'
 import { passTime } from './day'
 import { createDice } from './dice'
@@ -20,6 +21,8 @@ export interface HowItWent extends Pick<BigDaySoFar, 'place' | 'answer'> {
   went: string
   /** The one thing in the game that you draw, on the one day that you draw it: it goes in `Save.lantern`, and stays yours after the day is over. */
   lantern?: string
+  /** Somebody has just said the one thing they had to say to you. */
+  told?: Who
 }
 
 /** The dice for one big day. They turn on the year and not the day you ask, so everybody can talk about it beforehand, and next year’s are different. */
@@ -27,16 +30,13 @@ export function bigDayDice(save: Pick<Save, 'seed' | 'day'>, id: string, label =
   return createDice({ seed: save.seed, day: yearOf(save.day) }, `big day ${id} ${label}`)
 }
 
-/** The one going on this minute, that you can get to. */
-export function bigDayNow(save: Save): BigDayAt | null {
-  const today = bigDayFor(save, save.day)
-  return today && save.minute >= today.big.opens && save.minute < today.big.closes ? today : null
-}
-
-/** One that is on, with your part still to do. */
+/** One that is on, with your part still to do. Somebody who has begun has a bit longer: everybody is still out there. */
 export function bigDayToDo(save: Save): BigDayAt | null {
-  const now = bigDayNow(save)
-  return now && !haveBeenTo(save, now.big.id) ? now : null
+  const today = bigDayFor(save, save.day)
+  if (!today || haveBeenTo(save, today.big.id))
+    return null
+  const isBegun = soFarWith(save, today.big.id).isGoing
+  return save.minute >= today.big.opens && save.minute < today.big.closes + (isBegun ? numbers.finishBy : 0) ? today : null
 }
 
 /** Last year’s, or null when you were not there: two years ago is nobody’s news. */
@@ -76,8 +76,9 @@ export function overnight(village: Village, save: Save): Overnight | null {
 const canStillBeDone = (save: Save, id: string) => bigDayOn(save.day)?.id === id && !haveBeenTo(save, id)
 const isAnEnd = (id: string, went: string) => went in (setUpOf(id)?.ends ?? {})
 
-function writeDown(save: Save, id: string, { went, place, answer, lantern = save.lantern }: HowItWent, isGoing: boolean): Save {
+function writeDown(save: Save, id: string, { went, place, answer, lantern = save.lantern, told }: HowItWent, isGoing: boolean): Save {
   const { heard, made } = soFarWith(save, id)
+  const who = [...new Set([...haveToldYou(save, id), ...told ? [told] : []])]
   const kept: BigDaySoFar = {
     year: yearOf(save.day),
     went,
@@ -85,6 +86,7 @@ function writeDown(save: Save, id: string, { went, place, answer, lantern = save
     ...(answer === undefined ? {} : { answer }),
     ...(isGoing ? { isGoing: true as const } : {}),
     ...(heard === undefined ? {} : { heard }),
+    ...(who.length > 0 ? { told: { year: yearOf(save.day), who } } : {}),
     ...(made ? { made } : {}),
   }
   return { ...save, lantern, bigDays: { ...save.bigDays, [id]: kept } }
@@ -96,6 +98,16 @@ function writeDown(save: Save, id: string, { went, place, answer, lantern = save
  */
 export function bigDaySoFar(save: Save, id: string, how: HowItWent): Save {
   return canStillBeDone(save, id) && isAnEnd(id, how.went) ? writeDown(save, id, how, true) : save
+}
+
+/**
+ * Somebody has said the one thing they had to say to you, on a day when everybody has one. Going home after that is having
+ * been, the last way in `ends`. Anybody you had not got to by the time it was over can still say theirs.
+ */
+export function hearFrom(save: Save, id: string, who: Who): Save {
+  const { year, went, place, answer } = soFarWith(save, id)
+  const how: HowItWent = year === yearOf(save.day) && went ? { went, place, answer } : { went: Object.keys(setUpOf(id)!.ends).at(-1)! }
+  return writeDown(save, id, { ...how, told: who }, !haveBeenTo(save, id))
 }
 
 /** What you are given when it goes this way. Something you have already is something else. */

@@ -150,7 +150,7 @@ export function guide(village: Village, save: Save, following: string | null = n
   if (today('lens-gear')(village, save))
     return BED
   // It is on for an hour or three, once a year, and everything else is still here afterwards.
-  const bigDay = toTheBigDay(save)
+  const bigDay = toTheBigDay(village, save)
   if (bigDay && isOnThisSide(village, save, here, bigDay.to))
     return bigDay
   const jobs = repairsIn(village, save).filter(id => !isStuck(village, save, id)).sort((a, b) => ORDER.indexOf(jobState(save, a)) - ORDER.indexOf(jobState(save, b)))

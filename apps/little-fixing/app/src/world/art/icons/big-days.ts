@@ -63,7 +63,21 @@ export const BIG_DAY_THINGS: Record<string, readonly string[]> = {
     '............',
     '............',
   ],
-  // December
+  // December: a star, with a slot in the bottom of it for the top of a tree.
+  'tree-star': [
+    '.....Aa.....',
+    '.....Aa.....',
+    '....AAas....',
+    '....AWas....',
+    'AAAAWWaaaaas',
+    '.AAWWWaaaas.',
+    '..AAWWaaas..',
+    '...AAWaas...',
+    '...AAAaas...',
+    '..AAA.aass..',
+    '..AA...ass..',
+    '..A.....s...',
+  ],
   // January
   // February
   // March

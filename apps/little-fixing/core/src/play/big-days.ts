@@ -7,9 +7,11 @@ import type { Line } from '../story/types'
 import type { Next } from './guide'
 import type { Outcome } from './outcome'
 import { clockWords } from '../clock'
+import { placeAtTheBigDay } from '../places/big-days'
+import { whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
-import { bigDayGifts, bigDayToDo, finishBigDay, hearOf, lastYearAt, overnight } from '../rules/big-day'
-import { bigDayFor, bigDaySoon, broughtTo, haveBeenTo, soFarWith } from '../rules/big-day-prints'
+import { bigDayGifts, bigDayToDo, finishBigDay, hearFrom, hearOf, lastYearAt, overnight } from '../rules/big-day'
+import { bigDayFor, bigDaySoon, broughtTo, haveBeenTo, haveToldYou, soFarWith } from '../rules/big-day-prints'
 import { setUpOf } from '../rules/big-day-set-ups'
 import { yearOf } from '../rules/calendar'
 import { canGo } from '../rules/jobs'
@@ -34,7 +36,8 @@ function start(village: Village, save: Save, { big: { id }, setUp }: BigDayAt, t
     return { save: after, says: [...says, ...ends] }
   }
   // They have said all that already when you come back to one with something in more than one place.
-  return { save, says: soFarWith(save, id).isGoing ? [] : says, then: { kind: 'big-day', day: id, ...(thing ? { thing } : {}) } }
+  const hasAsked = bigDayWords[id]!.toYou ? haveToldYou(save, id).includes(setUp.host) : soFarWith(save, id).isGoing
+  return { save, says: hasAsked ? [] : says, then: { kind: 'big-day', day: id, ...(thing ? { thing } : {}) } }
 }
 
 /** Told about it in the two days before, once, by whoever you happen to talk to first. */
@@ -46,10 +49,40 @@ function news(save: Save, who: Who): Outcome | null {
   return words ? { save: hearOf(save, soon.big.id), says: words.map(entry => ({ who, words: entry })) } : null
 }
 
-/** What matters most about a big day to somebody you talk to: your part in it, when it is theirs to give you, or that there is one. */
+/** What matters most about a big day to somebody you talk to: your part in it, when it is theirs to give you, what they have to say to you, or that there is one. */
 export function talkBigDay(village: Village, save: Save, who: Who): Outcome | null {
   const now = bigDayToDo(save)
-  return now?.setUp.host === who ? start(village, save, now) : news(save, who)
+  return now?.setUp.host === who ? start(village, save, now) : toYou(village, save, who) ?? news(save, who)
+}
+
+/** Today’s, if it is one where everybody has something to say to you, and somebody who has not said it yet. */
+function hasToSay(village: Village, save: Save, who: Who): { id: string, words: string } | null {
+  const today = bigDayFor(save, save.day)
+  const says = today && bigDayWords[today.big.id]!.toYou?.says
+  if (!says || save.minute < today.big.opens || haveToldYou(save, today.big.id).includes(who) || !placeAtTheBigDay(save, who, room => canGo(save, rooms[room].area)))
+    return null
+  const words = says(village, save, who)
+  return words ? { id: today.big.id, words } : null
+}
+
+/** Once each, and it is written down who has. */
+function toYou(village: Village, save: Save, who: Who): Outcome | null {
+  const found = hasToSay(village, save, who)
+  return found && { save: hearFrom(save, found.id, who), says: [{ who, words: found.words }] }
+}
+
+/** Everybody out there tonight who still has something to say to you. On most days there is no such thing. */
+export function stillToHear(village: Village, save: Save): Who[] {
+  const today = bigDayFor(save, save.day)
+  if (!today || !bigDayWords[today.big.id]!.toYou)
+    return []
+  const guests = [...new Set(today.setUp.comes.map(({ who }) => who))]
+  return guests.filter(who => who !== today.setUp.host && hasToSay(village, save, who) && isAbout(village, save, who))
+}
+
+function isAbout(village: Village, save: Save, who: Who): boolean {
+  const place = whereIs(village, save, who)
+  return place !== null && canGo(save, rooms[place.room].area)
 }
 
 /** Everything somebody has to say about today’s, yesterday’s or the next one, which may be nothing. */
@@ -68,7 +101,7 @@ function aboutToday(save: Save, who: Who): string[] {
   // Until it opens it is the next one, and those lines are the ones for it.
   if (save.minute < opens)
     return []
-  return said(save.minute < closes ? words.during : words.missed, who)
+  return said(save.minute < closes || soFarWith(save, id).isGoing ? words.during : words.missed, who)
 }
 
 function aboutYesterday(save: Save, who: Who): string[] {
@@ -128,8 +161,9 @@ export function bigDayDone(village: Village, save: Save, id: string, how: HowItW
   if (after === save)
     return quietly(save)
   const { host, endsAt } = setUpOf(id)!
+  const isGoingOn = endsAt && (!endsAt.onlyFor || endsAt.onlyFor === how.went) && canGo(save, rooms[endsAt.room].area)
   const says = [...also, ...bigDayWords[id]!.ends[how.went]!.says, ...bigDayGiven(host, bigDayGifts(village, save, id, how.went))]
-  return endsAt && canGo(save, rooms[endsAt.room].area)
+  return isGoingOn
     ? { save: after, says, to: { room: endsAt.room, at: { x: endsAt.at[0], y: endsAt.at[1] }, facing: endsAt.facing } }
     : { save: after, says }
 }
@@ -148,10 +182,14 @@ export function bigDayLeft(village: Village, save: Save, id: string): Outcome {
 }
 
 /** For the line at the bottom: one that is on, with your part still to do, and where. */
-export function toTheBigDay(save: Save): Next | null {
+export function toTheBigDay(village: Village, save: Save): Next | null {
   const now = bigDayToDo(save)
   if (!now)
     return null
+  // On a day when everybody has something to say, it is whoever has not said it yet, once it has begun.
+  const [next] = haveToldYou(save, now.big.id).includes(now.setUp.host) ? stillToHear(village, save) : []
+  if (next)
+    return { words: bigDayWords[now.big.id]!.toYou!.next, to: { who: next } }
   const { big: { id }, setUp: { host, things } } = now
   const first = things.find(({ starts }) => starts)
   return { words: bigDayWords[id]!.next, to: first ? { room: first.room, thing: `${id}-${first.id}` } : { who: host } }

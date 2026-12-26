@@ -3,6 +3,7 @@ import { madeForADay } from '../../rules/big-day-set-ups'
 import { bonfireNight } from './bonfire-night'
 import { lanternWalk } from './lantern-walk'
 import { longTable } from './long-table'
+import { longestNight } from './longest-night'
 import { mendingMorning } from './mending-morning'
 
 export { asItGoes } from './bonfire-night-show'
@@ -24,6 +25,7 @@ export const bigDayWords: Record<string, BigDayWords> = {
   // November
   'bonfire-night': bonfireNight,
   // December
+  'longest-night': longestNight,
   // January
   // February
   // March

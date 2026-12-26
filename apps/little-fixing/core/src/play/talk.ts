@@ -14,7 +14,7 @@ import { idle } from '../story/people'
 import { scenes } from '../story/scenes'
 import * as told from '../story/told'
 import { kindly } from './bench'
-import { saysOfBigDays, talkBigDay } from './big-days'
+import { saysOfBigDays, stillToHear, talkBigDay } from './big-days'
 import { isNear } from './down-the-line'
 import { jobState } from './job-state'
 import { questGiveLabel, questReminders, talkQuest, waitsToHear } from './quests'
@@ -113,8 +113,8 @@ export function needsYou(village: Village, save: Save): Who[] {
   return [...new Set([...waiting, ...asksToday(village, save).map(({ who }) => who), ...waitsToHear(village, save)])]
 }
 
-/** All of those, whoever has a new side quest, and whoever runs a big day that is waiting for you: they have a little bubble over their head. */
+/** All of those, whoever has a new side quest, whoever runs a big day that is waiting for you, and anybody with something to say to you at one: they have a little bubble over their head. */
 export function wantsYou(village: Village, save: Save): Who[] {
   const host = bigDayToDo(save)?.setUp.host
-  return [...new Set([...needsYou(village, save), ...questsOffered(village, save).map(({ who }) => who), ...(host ? [host] : [])])]
+  return [...new Set([...needsYou(village, save), ...questsOffered(village, save).map(({ who }) => who), ...(host ? [host] : []), ...stillToHear(village, save)])]
 }

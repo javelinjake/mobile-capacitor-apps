@@ -1,5 +1,6 @@
 {
   "saysAhead": 2,
   "hostComesEarly": 60,
-  "lingers": 60
+  "lingers": 60,
+  "finishBy": 30
 }

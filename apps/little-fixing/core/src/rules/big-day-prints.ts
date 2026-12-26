@@ -1,6 +1,6 @@
 import type { BigDayPrint, SetUp } from './big-day-set-ups'
 import type { BigDay } from './big-days'
-import type { BigDaySoFar, Print, Save } from './types'
+import type { BigDaySoFar, Print, Save, Who } from './types'
 import { madeForADay, setUpOf } from './big-day-set-ups'
 import { bigDayOn } from './big-days'
 import numbers from './big-days/numbers.json'
@@ -31,6 +31,12 @@ export function bigDayFor(save: Save, day: number): BigDayAt | null {
 
 /** What this save knows of one, whether or not you have ever been. */
 export const soFarWith = (save: Save, id: string): BigDaySoFar => save.bigDays[id] ?? { year: 0 }
+
+/** Whoever has said the one thing they had to say to you this year, on a day when everybody has one. */
+export function haveToldYou(save: Save, id: string): Who[] {
+  const { told } = soFarWith(save, id)
+  return told?.year === yearOf(save.day) ? told.who : []
+}
 
 /** You have done your part, in the year that `day` is in. Half way through it you have not. */
 export function haveBeenTo(save: Save, id: string, day = save.day): boolean {

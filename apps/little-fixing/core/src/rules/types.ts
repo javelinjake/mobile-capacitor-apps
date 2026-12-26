@@ -296,6 +296,8 @@ export interface BigDaySoFar {
   isGoing?: true
   /** The last year somebody told you about it. */
   heard?: number
+  /** Everybody who has said the one thing they had to say to you, and the year it was. */
+  told?: { year: number, who: Who[] }
   /** What you printed for it last, and the year it was for. */
   made?: { year: number, item: string }
 }

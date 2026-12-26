@@ -1,7 +1,7 @@
 import type { HowItWent, Save } from '@ld/little-fixing-core'
 import type { Hand } from './hand'
 import type { Session } from '@/game/session'
-import { bigDayDone, bigDaySoFar, bonfireGame, lanternGame, longTableGame, mendingGame, village } from '@ld/little-fixing-core'
+import { bigDayDone, bigDaySoFar, bonfireGame, lanternGame, longestNightGame, longTableGame, mendingGame, village } from '@ld/little-fixing-core'
 
 /**
  * How the robot plays each big day: every move it makes, as how it would go if it walked off after it. Somebody neat thinks,
@@ -12,6 +12,7 @@ export const BIG_DAY_HANDS: Record<string, (save: Save, hand: Hand) => HowItWent
   'long-table': longTable,
   'lantern-walk': lanternWalk,
   'bonfire-night': bonfireNight,
+  'longest-night': longestNight,
 }
 
 function mendingMorning(save: Save, hand: Hand): HowItWent[] {
@@ -44,6 +45,11 @@ function bonfireNight(save: Save, hand: Hand): HowItWent[] {
   const [box, wishes] = [bonfireGame.boxFor(save), bonfireGame.wishesFor(save)]
   const order = hand === 'neat' ? pleasing(box, wishes) : bonfireGame.filledIn(save, box, bonfireGame.NOTHING_OUT)
   return [{ went: 'left', answer: bonfireGame.asBookmark(order) }, { went: bonfireGame.howItWent(wishes, order) }]
+}
+
+/** Somebody neat puts the top on and goes straight up the hill, and somebody lazy goes round and hears everybody first. */
+function longestNight(save: Save): HowItWent[] {
+  return [{ went: 'early', told: 'Bex' }, { went: longestNightGame.howItEnds(village, save) }]
 }
 
 /** Tries things, a tube at a time, and takes them out again when somebody can no longer have what they wanted. */

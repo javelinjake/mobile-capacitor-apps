@@ -1,10 +1,11 @@
 import type { BigDayThing } from '../rules/big-day-set-ups'
 import type { Save, Who } from '../rules/types'
 import type { Room, RoomId, Standing, Thing } from './types'
-import { bigDayFor, haveBeenTo } from '../rules/big-day-prints'
+import { bigDayFor, haveBeenTo, soFarWith } from '../rules/big-day-prints'
 import { setUps } from '../rules/big-day-set-ups'
 import { bigDayOn } from '../rules/big-days'
 import numbers from '../rules/big-days/numbers.json'
+import { isFinished, villageCalled } from '../rules/villages'
 import { tiles } from './types'
 import { yourLantern } from './your-lantern'
 
@@ -50,7 +51,8 @@ export function placeAtTheBigDay(save: Save, who: Who, canGetTo: (room: RoomId) 
   if (save.minute < arrives || save.minute >= closes + numbers.lingers)
     return null
   const isOver = haveBeenTo(save, id)
+  const { went } = soFarWith(save, id)
   // Nobody goes on to somewhere you cannot follow them to yet.
-  const place = comes.findLast(comer => comer.who === who && save.minute >= (comer.from ?? 0) && (!comer.isAfter || isOver) && canGetTo(comer.room))
+  const place = comes.findLast(comer => comer.who === who && save.minute >= (comer.from ?? 0) && (!comer.isAfter || isOver) && (!comer.onlyFor || comer.onlyFor === went) && (!comer.needs || isFinished(save, villageCalled(comer.needs))) && canGetTo(comer.room))
   return place ? { room: place.room, at: { x: place.at[0], y: place.at[1] }, facing: place.facing, isHost } : null
 }

@@ -4,6 +4,7 @@ import type { Dressing } from './on-the-day'
 import { bonfireNight } from './bonfire-night'
 import { lanternWalk } from './lantern-walk'
 import { longTable } from './long-table'
+import { longestNight } from './longest-night'
 import { mendingMorning } from './mending-morning'
 
 /** What each big day puts out, by its id. One file a day, made with `onTheDay` and the kit in `art/kit/big-days.ts`. */
@@ -20,6 +21,7 @@ export const DRESSINGS: Record<string, Dressing> = {
   // November
   'bonfire-night': bonfireNight,
   // December
+  'longest-night': longestNight,
   // January
   // February
   // March
