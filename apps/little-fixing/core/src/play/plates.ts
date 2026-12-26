@@ -3,9 +3,8 @@ import type { Laying } from '../rules/plates'
 import type { Box, PlasticId, Plate, Printer, Save, Village } from '../rules/types'
 import type { Next } from './guide'
 import type { Outcome } from './outcome'
-import { boxesToLay, stillToLay } from '../rules/boxes'
+import { boxesToLay, plasticToFinish, stillToLay } from '../rules/boxes'
 import { hasOneSpare, whyNotSpool } from '../rules/buying'
-import { findItem, uses } from '../rules/items'
 import { layOut, nextPlateFor, putBack, restOf, startPlate, whyNotPlate } from '../rules/plates'
 import { ownPrinters, printsOn } from '../rules/printers'
 import { isQuiet, whyNotSale } from '../rules/printing'
@@ -66,9 +65,6 @@ export function plateWith(village: Village, save: Save, id: string, workshop: (s
   return lacks ?? { words: `${capital(carry)} ${isOrAre(carry)} on a plate, waiting for a printer`, to: null }
 }
 
-/** Prints' worth of plastic for everything that is still to be laid out of a box. */
-const plasticFor = (village: Village, save: Save, box: Box) => stillToLay(save, box).reduce((sum, item) => sum + uses(findItem(village, item)), 0)
-
 /**
  * What there is to print that people have ordered: a plate you have laid out already, then a box to lay out, then the
  * plastic for either, which everybody knows.
@@ -81,7 +77,7 @@ export function boxesToPrint(village: Village, save: Save, workshop: (slot: numb
   const boxes = boxesToLay(save)
   const lacking = new Set<PlasticId>(save.plates.filter(({ plastic, things }) => save.spools[plastic] < things.length).map(({ plastic }) => plastic))
   for (const box of boxes) {
-    if (save.spools[box.plastic] < plasticFor(village, save, box)) {
+    if (save.spools[box.plastic] < plasticToFinish(village, save, box)) {
       lacking.add(box.plastic)
       continue
     }

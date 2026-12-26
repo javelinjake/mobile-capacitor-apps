@@ -4,7 +4,7 @@ import type { PlateKind } from './printers'
 import type { Block, Box, PlasticId, Print, Save, Village } from './types'
 import { isFriday, isMonday } from './calendar'
 import { createDice } from './dice'
-import { blockOf, countFitted, findItem, forSale, salePlastic } from './items'
+import { blockOf, countFitted, findItem, forSale, salePlastic, uses } from './items'
 import { packLazily, packWell, totalHeight } from './packing'
 import { ownPrinters, plateSize, printing } from './printers'
 import { bank } from './takings'
@@ -171,6 +171,9 @@ export function boxStage(save: Save, box: Box): BoxStage {
 
 /** Only the ones with something in them that you have not seen to yet, oldest first. */
 export const boxesToLay = (save: Save): Box[] => save.boxes.filter(box => boxStage(save, box) === 'to-lay')
+
+/** Prints' worth of plastic for all of that. Something big takes more than one. */
+export const plasticToFinish = (village: Village, save: Save, box: Box): number => stillToLay(save, box).reduce((sum, item) => sum + uses(findItem(village, item)), 0)
 
 /** What Pat gives you for it. */
 export const boxPays = ({ pieces }: Box): number => pieces.reduce((sum, { price }) => sum + price, 0)

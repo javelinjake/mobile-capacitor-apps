@@ -1,8 +1,7 @@
 import type { AreaId, GearId, PlaceId, PlasticId, Save, Seller, Village } from './types'
-import { boxesToLay } from './boxes'
+import { boxesToLay, plasticToFinish } from './boxes'
 import { find, forSale, isDone, PRINTS_A_SPOOL, salePlastic, uses } from './items'
 import { bigEnough, canGo, stillToPrint } from './jobs'
-import { restOf } from './plates'
 import { roomForPrinters } from './printers'
 import { hasStall } from './printing'
 import { cardHandedIn, isNextSpoolFree, stamped } from './stamp-card'
@@ -70,9 +69,9 @@ function couldPrint(village: Village, save: Save): boolean[] {
   const things = forSale(village, save)
   const hasLarge = save.printers.some(({ kind }) => kind === 'large')
   const jobs = save.asked.filter(id => stillToPrint(village, save, id) > 0).map(id => find(village, id)).filter(({ big }) => !big || hasLarge)
-  // A plate wants enough for everything on it, and so does what is left of a box.
+  // A plate wants enough for everything on it, and so does what is left of a box, or it could never be posted.
   const plates = save.plates.map(({ plastic, things: on }) => save.spools[plastic] >= on.length)
-  const boxes = boxesToLay(save).map(box => save.spools[box.plastic] >= restOf(village, save, box).length)
+  const boxes = boxesToLay(save).map(box => save.spools[box.plastic] >= plasticToFinish(village, save, box))
   const copies = hasStall(save) ? things : []
   // Any plastic does for a job: the wrong one pays just the same.
   const most = Math.max(...Object.values(save.spools))

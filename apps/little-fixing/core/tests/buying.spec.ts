@@ -82,6 +82,21 @@ describe('the spool Pat has going spare', () => {
     expect([after.spools, hasOneSpare(village, after)]).toEqual([{ ...none, PLA: 6, ASA: 9 }, false])
   })
 
+  it('is there when all that is left of a box is something big, which takes three prints of plastic', () => {
+    // 1. Set up: no money, somebody waiting for a marrow cradle, and Bex waiting for a handle
+    const box = boxOf('box-1', ['marrow-cradle'])
+    const save = { ...rich, cash: 0, fitted: fitted('marrow-cradle'), printers: [...printers(1), { id: 'printer-2', kind: 'large' as const, job: null }], boxes: [box] }
+
+    // 2. Do one thing: see whether she has one with nothing, with two prints of what it is made in, and with three
+    const answers = [0, 2, 3].map(prints => hasOneSpare(village, { ...save, spools: { ...none, [box.plastic]: prints } }))
+    const withAJob = hasOneSpare(village, { ...save, asked: ['gate-handle'], measured: ['gate-handle'], spools: none })
+
+    // 3. Check: until there is enough for the whole of it, and it never stands in the way of the spare for a job either
+    expect(answers).toEqual([true, true, false])
+    expect(withAJob).toBe(true)
+    expect(takeSpare(village, { ...save, spools: none }).spools).toEqual({ ...none, [box.plastic]: 9 })
+  })
+
   it('never says which plastic suits a job', () => {
     // 1. Set up: no plastic, no money, and one job at a time from everybody on the high street
     const broke = { ...street, cash: 0, spools: none }

@@ -1,8 +1,8 @@
 import type { PlasticId, Save, Village } from '../rules/types'
 import type { Kind } from './kinds'
-import { boxesToLay, stillToLay } from '../rules/boxes'
+import { boxesToLay, plasticToFinish } from '../rules/boxes'
 import { STALL_SELLS } from '../rules/helpers'
-import { find, findItem, forSale, salePlastic, uses } from '../rules/items'
+import { find, forSale, salePlastic, uses } from '../rules/items'
 import { pickUp, stillToPrint } from '../rules/jobs'
 import { boxUp } from '../rules/parcels'
 import { ownPrinters, printing } from '../rules/printers'
@@ -102,7 +102,7 @@ export function plasticWanted(village: Village, save: Save, kind: Kind): Record<
   for (const { plastic, things } of save.plates)
     wanted[plastic] += things.length
   for (const box of kind.plates === 'none' ? [] : boxesToLay(save))
-    wanted[box.plastic] += stillToLay(save, box).reduce((sum, item) => sum + uses(findItem(village, item)), 0)
+    wanted[box.plastic] += plasticToFinish(village, save, box)
   // With no box to fill the corners of, the stall is stocked with whatever sells for most.
   if (kind.plates === 'none' && hasStall(save))
     wanted[salePlastic(village, save, dearest(village, save))] += Math.max(0, STALL_SELLS - Object.values(save.stock).reduce((sum, count) => sum + count, 0))
