@@ -80,9 +80,10 @@ export function BoxToPrint({ page: at, shown: { save }, style, play, wanted, onO
               </>
             )
           : null}
-        <div className="flex items-center gap-3">
+        {/* There is not always room beside a plate, and then what is on it goes underneath. */}
+        <div className="flex flex-wrap items-center gap-3">
           {plate ? <PlatePicture save={save} kind={plate.kind} plastic={plate.plastic} things={plate.things} /> : null}
-          <ul aria-label="What is in it" className="grid flex-1 grid-cols-[repeat(auto-fill,minmax(7em,1fr))] gap-x-2 gap-y-1">
+          <ul aria-label="What is in it" className="grid min-w-0 grow basis-[7em] grid-cols-[repeat(auto-fill,minmax(min(7em,100%),1fr))] gap-x-2 gap-y-1">
             {severalOf(village, items).map(several => (
               <li key={several.item} className="flex min-w-0 items-center gap-1.5">
                 <Icon id={several.item} times={2} />
