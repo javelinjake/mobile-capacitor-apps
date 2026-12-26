@@ -2,6 +2,7 @@ import type { AreaId } from '@ld/little-fixing-core'
 import { bigDayWords, longTableGame as game, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { marbleWords } from '@/features/big-days/long-table/words'
 import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
 import { updatePrefs } from '@/lib/prefs'
 import { standInCanvas } from '../canvas'
@@ -233,6 +234,17 @@ describe('the Long Table', () => {
     // 3. Check: he was on a head at that table, and he has gone
     expect(before).toMatch(new RegExp(`There’s a gull on [A-Z][a-z]+’s head, at table ${at + 1}\\.$`))
     expect(picture()).not.toContain('gull')
+  })
+
+  it('has somebody wave as the marble goes by them, and nobody when it only went next door', () => {
+    // 1. Set up: a row with people at it, and somebody at every place
+    const guests = ['Mags', 'Len', 'Dov', 'Kit', 'Bex', 'Noor', 'Fitz', null] as const
+
+    // 2. Do one thing: say where the marble went: three along, three back, one along, and past an empty chair
+    const said = [marbleWords(0, 3, false, guests), marbleWords(5, 2, false, guests), marbleWords(0, 1, false, guests), marbleWords(5, 7, false, ['Mags', null, null, null, null, null, null, null])]
+
+    // 3. Check: whoever it went by last, and otherwise nobody
+    expect(said.map(words => /(\w+) waved\./.exec(words)?.[1] ?? null)).toEqual(['Dov', 'Kit', null, null])
   })
 
   it('pays Kit when the gravy stops at the table with the flag on it', () => {
