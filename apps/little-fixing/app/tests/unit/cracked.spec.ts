@@ -205,6 +205,18 @@ describe('a job that did not come out right', () => {
     expect(nowhere).toEqual([])
   })
 
+  it('has it on the front of the lens gear’s ring, where the lens does not hide it', () => {
+    // 1. Set up: the ring, which has a lens standing in the middle of it
+    const [ring, lens] = [find('lens-room', 'lens-ring'), find('lens-room', 'lens')]
+
+    // 2. Do one thing: see where the mark goes
+    const mark = ring.mark!
+
+    // 3. Check: below the foot of the lens, and still on the ring
+    expect(mark.y).toBeGreaterThan(lens.feet)
+    expect(mark.y).toBeLessThan(ring.feet)
+  })
+
   it('droops from the morning after, and not on the day it went in', () => {
     // 1. Set up: a catch in the wrong plastic, that went in on day 3
     // 2. Do one thing: look at it that day and the next

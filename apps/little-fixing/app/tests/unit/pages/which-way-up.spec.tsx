@@ -105,6 +105,19 @@ describe('which way up', () => {
     expect(shown().save).toBe(before)
   })
 
+  it('says that one still needs its props after it has held, so that it does not look as good as the one that does not', () => {
+    // 1. Set up: a claw finger on its side, which is strong and hangs over nothing
+    turning(1)
+    fireEvent.click(way('On its side'))
+
+    // 2. Do one thing: bend it
+    press('Bend one and see')
+
+    // 3. Check: it holds, and what is written beside it is about the props
+    expect(said()).toBe('It springs back. It holds, but it still needs its props.')
+    expect(ways().map(one => one.closest('label')!.lastElementChild!.textContent)).toEqual(['', 'with props', ''])
+  })
+
   it('goes round under your finger, and is down the way it is nearest to when you let go', () => {
     // 1. Set up: a page with a picture on it, and a phone that counts
     const tick = vi.spyOn(haptics, 'tick').mockImplementation(() => {})

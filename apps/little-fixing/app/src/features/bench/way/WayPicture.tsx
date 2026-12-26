@@ -4,7 +4,7 @@ import { lying } from '@ld/little-fixing-core'
 import { useCallback, useMemo } from 'react'
 import { MatCanvas } from '../MatCanvas'
 import { useMat } from '../use-mat'
-import { bentAt, weakest } from './motion'
+import { bentAt, LONGEST_BEND, weakest } from './motion'
 import { createWayPainter, planWay } from './paint-way'
 import { useMotion } from './use-motion'
 
@@ -33,14 +33,14 @@ export function WayPicture({ part, way, lay, bends, isCalm, label, onLay }: {
     if (!on)
       return
     const { bend, gone } = bentAt(motion.bending, holds, plan.solid.size[plan.solid.pull]!)
-    // The props only go under once it is down.
+    // The props only go under once it is down, and they are out of the way while it bends.
     const isDown = motion.lift === 0
     painter.paint(on, {
       turn: motion.turn,
       lift: motion.lift,
       bend,
       broken: gone === null ? null : { at: crack, gone },
-      hasProps: isDown && needsProps && motion.bending === null,
+      hasProps: isDown && needsProps && (motion.bending === null || motion.bending >= LONGEST_BEND),
     }, arrowOut)
   }, [brush, painter, plan, crack, holds, needsProps])
 

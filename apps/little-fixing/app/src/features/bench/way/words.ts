@@ -23,6 +23,7 @@ const LIES = {
 /** Once you have bent one. */
 const BENT = {
   holds: 'It bends, and it springs back. It holds.',
+  propped: 'It springs back. It holds, but it still needs its props.',
   snaps: 'Ping! It came apart between two layers.',
 } as const
 
@@ -31,7 +32,7 @@ export function sayingFor({ way, lay, bent }: Pick<WayState, 'way' | 'lay' | 'be
     return BEFORE[knack]
   const { holds, needsProps } = lying(way, lay)
   if (isBent && bent.includes(lay))
-    return holds ? BENT.holds : BENT.snaps
+    return !holds ? BENT.snaps : needsProps ? BENT.propped : BENT.holds
   return !holds ? LIES.across : needsProps ? LIES.propped : LIES.easy
 }
 
@@ -40,7 +41,10 @@ export const LONGEST = [...Object.values(BEFORE), ...Object.values(LIES), ...Obj
 
 /** Under the name of each, once you know: it is a fact by then, so it stays there. */
 export function foundOut({ way, bent }: Pick<WayState, 'way' | 'bent'>, lay: Lay): string | null {
-  return bent.includes(lay) ? lying(way, lay).holds ? 'holds' : 'snaps' : null
+  if (!bent.includes(lay))
+    return null
+  const { holds, needsProps } = lying(way, lay)
+  return !holds ? 'snaps' : needsProps ? 'with props' : 'holds'
 }
 
 /** For anybody who cannot see it. */

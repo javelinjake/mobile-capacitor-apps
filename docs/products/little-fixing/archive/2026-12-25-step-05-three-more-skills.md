@@ -111,7 +111,7 @@ How a skill's page joins the bench is written at the top of `app/src/features/be
 | The skill | `waySkill` in `way.ts` | `shapeSkill` in `shape.ts` | `gearsSkill` in `gears.ts` |
 | A finger | Turns it. Let go, and it settles on the nearest way | Fills from one corner to another, or rubs out if the first square was full | Drags a gear from the tray or a peg. It rides above your thumb |
 | A keyboard | A button for each way | The arrow keys, and press one corner and then the other | Press a gear, then a peg. Escape puts it back |
-| The free help | "Bend one and see" | "Hold it up" | "Turn it", and "Show me one" for one right gear |
+| The free help | "Bend one and see". What came of it stays under the name: holds, snaps, or with props | "Hold it up" | "Turn it", and "Show me one" for one right gear |
 | Lit the first time | The right way, `litLays` | Every square to change, `litSquares` | One gear and its peg, `litPegs` |
 | For a screen reader | `layAloud`, `bentAloud` | `clueAloud`, `rowAloud`, `wrongAloud` | `boardAloud`, `pegAloud`, `touchingAloud`, `tooCloseAloud`, `turningAloud` |
 | With "Steady lights" on | It is there at once, and bending shows how it ended | Nothing moves by itself | It shows which way each one went, or the one that is stuck |
@@ -120,6 +120,7 @@ How a skill's page joins the bench is written at the top of `app/src/features/be
 What there is to see afterwards:
 
 - **Snapped** is tied up with string, and **sticking out** has a bit sticking out, as they were in step 3.
+- Whatever it is, on the lens gear it is drawn on the front of the ring, because there is a lens in the middle of it.
 - **Backwards** has an arrow that turns back, a small noise of its own, and goes the other way where it can be seen going at all.
 - **Neat** has its brass hook on the pegboard, as before.
 - **Props**: a print that had them remembers it until you pick it up, and then you peel them off.

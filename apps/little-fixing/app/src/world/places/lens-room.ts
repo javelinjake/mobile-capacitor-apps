@@ -59,6 +59,8 @@ export const lensRoom: Place = {
       ...ring,
       layer: 'floor',
       part: 'lens-gear',
+      // On the front of the ring. In the middle of it there is a lens.
+      mark: { x: MIDDLE.x + 16, y: MIDDLE.y + 18 },
       looks: paintLensRing,
       now: moment => hasComeOn(moment.save) ? `8/${turn(moment)}` : `${pieces(moment.save)}/0`,
       cracked: moment => `${ONE_SHORT}/${gapAt(moment)}`,

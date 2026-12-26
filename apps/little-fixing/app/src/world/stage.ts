@@ -131,7 +131,7 @@ export function setStage(scene: Phaser.Scene, id: RoomId, dress: Dress = MAY) {
           hasMark.add(sprite.part!)
           if (image.width <= SMALL)
             image.x += wear.shakes
-          const spot = image.width > SMALL || image.height > SMALL ? spotOf(sprite.part!) : null
+          const spot = sprite.mark ?? (image.width > SMALL || image.height > SMALL ? spotOf(sprite.part!) : null)
           const at = spot ?? { x: image.x, y: image.y - image.height / 2 }
           mark!.setTexture(marked(wear.showing, wear.look))
             .setPosition(Math.round(at.x) + MARK.width % 2 / 2 + wear.shakes, Math.round(at.y) + MARK.height % 2 / 2)
