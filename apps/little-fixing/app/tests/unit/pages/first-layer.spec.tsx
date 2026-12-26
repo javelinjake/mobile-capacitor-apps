@@ -254,7 +254,7 @@ describe('getting past it with no steady hand', () => {
       fireEvent.click(within(first!).getByRole('button', { name: / down/ }))
 
     // 3. Check: which corner and what to do about it, and the corner says the same
-    expect(said()).toMatch(/^Back left: the paper slides about/)
+    expect(said()).toMatch(/^Back left is loose/)
     within(first!).getByText('Loose')
   })
 })

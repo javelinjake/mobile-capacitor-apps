@@ -121,12 +121,14 @@
       gap: 0.25rem;
     }
     .lf-corner {
-      grid-template: "name down paper up" auto / minmax(0, 1fr) auto 5.25rem auto;
+      grid-template: "name down paper up" auto / minmax(0, 1fr) auto 3.25rem auto;
       padding: 0 0 0 0.375rem;
     }
     .lf-corner-paper {
       justify-self: center;
       padding: 0;
+      text-align: center;
+      white-space: normal;
     }
     .lf-corner > .lf-pips {
       display: none;

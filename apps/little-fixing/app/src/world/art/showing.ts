@@ -60,7 +60,7 @@ function put(rows: readonly string[], x: number, y: number) {
 
 function lines(rows: readonly string[], x: number, y: number) {
   return (brush: CanvasRenderingContext2D) => {
-  // Dark first and light on top, so they show on a white wall as well as in the dark.
+    // Dark first and light on top, so they show on a white wall as well as in the dark.
     stamp(brush, rows, { W: INK.K! }, x + 1, y + 1)
     stamp(brush, rows, { W: INK.H! }, x, y)
   }

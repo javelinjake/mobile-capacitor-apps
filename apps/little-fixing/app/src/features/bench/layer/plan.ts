@@ -55,17 +55,51 @@ export function bedTop({ zero, scale, length }: LinePlan, state: Pick<LayerState
   return Math.round(zero - bedAt(state, column / length) * scale)
 }
 
-export type Look = 'loose' | 'flat' | 'squashed'
+/** Steps either side that count towards how thick it is here. It runs level while it is still hot. */
+const RUNS_LEVEL = 5
 
-/** What a line this thick looks like: hanging in loops, flat, or squashed nearly to nothing. */
-export function lookOf(thick: number): Look {
-  if (thick > LAYER.rightGap + LAYER.bandEitherSide)
-    return 'loose'
-  return thick < LAYER.rightGap - LAYER.bandEitherSide ? 'squashed' : 'flat'
+/** How thick the line has come out around one column of the picture. */
+export function thickAt(plan: LinePlan, { line }: Pick<LayerState, 'line'>, column: number): number {
+  const step = stepAt(plan, column)
+  const around = line.slice(Math.max(0, step - RUNS_LEVEL), step + RUNS_LEVEL + 1)
+  return around.reduce((sum, thick) => sum + thick, 0) / Math.max(1, around.length)
 }
 
-/** How wide the line spreads, seen from above, against one that is just right. The same plastic goes somewhere. */
-export const spreadOf = (thick: number): number => Math.min(2.6, Math.max(0.45, (LAYER.rightGap / Math.max(thick, 4)) ** 0.85))
+export type Look = 'loose' | 'flat' | 'squashed'
+
+/** What a line looks like at one place along it, all as shares of one that is just right. */
+export interface Bead {
+  look: Look
+  tall: number
+  wide: number
+  /** How far it goes up and down, or from side to side, when it is lying in loops. */
+  loops: number
+}
+
+const BAND = LAYER.bandEitherSide / LAYER.rightGap
+/** In the band it is nearly level, whatever you did: this much of what you were out by is left to see. */
+const LEFT_TO_SEE = 0.25
+const TALLEST = 1 + BAND * LEFT_TO_SEE
+const STRING = { tall: 0.32, wide: 0.45, loops: 0.85 }
+
+/** The same plastic goes somewhere: the flatter it is, the wider. */
+const spreadOf = (tall: number): number => Math.min(2.6, Math.max(tall, 0.17) ** -0.85)
+
+/**
+ * What a line this thick looks like. Good is flat and even. Too thin is squashed nearly to nothing and spreads out wide, and
+ * too thick was dropped from a height, so it thins to a string and lies in loops. It goes from one to the next with no jump.
+ */
+export function beadOf(thick: number): Bead {
+  const out = (thick - LAYER.rightGap) / LAYER.bandEitherSide
+  if (out > 1) {
+    const dropped = Math.min(1, (out - 1) * BAND)
+    const between = (from: number, to: number) => from + (to - from) * (1 - (1 - dropped) ** 2)
+    return { look: 'loose', tall: between(TALLEST, STRING.tall), wide: between(spreadOf(TALLEST), STRING.wide), loops: dropped * STRING.loops }
+  }
+  const left = out > 0 ? LEFT_TO_SEE : LEFT_TO_SEE + (1 - LEFT_TO_SEE) * out ** 4
+  const tall = out < -1 ? thick / LAYER.rightGap : 1 + out * BAND * left
+  return { look: out < -1 ? 'squashed' : 'flat', tall, wide: spreadOf(tall), loops: 0 }
+}
 
 const SETTLES = 280
 

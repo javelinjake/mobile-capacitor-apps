@@ -1,13 +1,13 @@
 import type { LayerState } from '@ld/little-fixing-core'
-import type { LinePlan } from './plan'
+import type { Bead, LinePlan } from './plan'
 import type { Stuff } from '@/world/art/mat/carve'
 import type { Brush } from '@/world/art/paint'
 import { LAYER, layerDone } from '@ld/little-fixing-core'
 import { GLINT } from '@/world/art/mat/carve'
 import { BED, MAT_SHADOW, WAY } from '@/world/art/mat/paints'
 import { box, picture, PLUM } from '@/world/art/paint'
-import { paintNozzle } from './paint-nozzle'
-import { bedTop, lookOf, spreadOf, squash, stepAt } from './plan'
+import { LEAST_OVER_IT, paintNozzle, paintRail } from './paint-nozzle'
+import { beadOf, bedTop, squash, stepAt, thickAt } from './plan'
 
 /** The first layer going down, from the side with the bed cut through, and from above under that. */
 
@@ -83,80 +83,112 @@ export function createLinePainter(plan: LinePlan, begin: LayerState, stuff: Stuf
 
   return (brush: Brush, moment: Moment) => {
     const { state, after, result, isCalm } = moment
+    const done = layerDone(state) * length
+    const goes = result && !isCalm ? after * 0.04 : 0
+    const tip = nozzleTop(plan, state)
+    const nest = nestSize(plan)
+    const at = {
+      // Off to one side with what it has pulled up, so there is room for all of it.
+      x: left + Math.round(done - (result === 'lost' ? Math.min(nest, isCalm ? nest : goes) : 0)),
+      y: Math.round(tip - Math.min(16, goes, Math.max(0, tip - LEAST_OVER_IT))),
+    }
     brush.clearRect(0, 0, width, height)
+    // It is at the back, so it goes behind a high place on the bed.
+    paintRail(brush, plan, at.y)
     brush.drawImage(bed, 0, 0)
     if (lit && result === null)
       brush.drawImage(lit, 0, 0)
-    const done = layerDone(state) * length
     const gone = result === 'lost' ? (isCalm ? 1 : Math.min(1, after / PEELS)) : 0
     for (let column = Math.floor(gone * length); column < done; column++) {
-      const step = stepAt(plan, column)
-      const age = isCalm ? Infinity : (state.line.length - step) * STEP + after
-      paintColumn(brush, plan, state, stuff, column, state.line[step] ?? 0, age, gone)
+      const ago = (state.line.length - stepAt(plan, column)) * STEP + after
+      const ends = Math.min(column, result ? length - 1 - column : Infinity)
+      paintColumn(brush, plan, state, stuff, { column, age: isCalm ? Infinity : ago, gone, ends })
     }
+    if (result === null && done > 0)
+      paintStrand(brush, plan, state, stuff, at, done)
     if (result === 'neat' && !isCalm)
       paintGleam(brush, plan, state, after)
-    const at = { x: left + Math.round(done), y: nozzleTop(plan, state) - (result && !isCalm ? Math.min(16, Math.round(after * 0.04)) : 0) }
     if (gone > 0)
-      paintNest(brush, stuff, at.x - 4, at.y + 1, gone, plan)
+      paintNest(brush, stuff, at.x, at.y, gone, nest)
     paintNozzle(brush, plan, at, moment)
   }
 }
 
-function paintColumn(brush: Brush, plan: LinePlan, state: LayerState, [lit, face, shade, edge]: Stuff, column: number, thick: number, age: number, gone: number) {
-  const { left, length, scale, above } = plan
-  const x = left + column
-  const look = lookOf(thick)
-  const isHot = age < STAYS_HOT
-  const top = bedTop(plan, state, column)
-  // The end that is coming up comes up first.
-  const lift = gone > 0 ? Math.round(Math.max(0, 1 - (column / length - gone) * 7) * 12) : 0
-  const right = LAYER.rightGap * scale
-  const wave = Math.sin(column * 0.44) * 0.5 + 0.5
+/** What is on its way from the nozzle to the bed. */
+function paintStrand(brush: Brush, plan: LinePlan, state: LayerState, [lit]: Stuff, at: { x: number, y: number }, done: number) {
+  const to = bedTop(plan, state, done) - 1
+  if (to <= at.y)
+    return
+  box(brush, PLUM, at.x - 2, at.y, 5, to - at.y)
+  box(brush, lit, at.x - 1, at.y, 3, to - at.y)
+  box(brush, GLINT, at.x - 1, at.y, 1, to - at.y)
+}
 
-  let tall = Math.max(2, Math.round(thick * scale * squash(age)))
-  let floats = lift
-  if (look === 'loose') {
-    // It falls the rest of the way, and lies there like a dropped bit of string. The higher it fell, the bigger the loops.
-    const falls = Math.max(0, 1 - age / STAYS_HOT)
-    tall = Math.max(3, Math.round(right * 0.32))
-    const room = thick * scale - tall
-    floats += Math.round(Math.max(wave * Math.min(room * 0.6, right * 0.75), falls * room))
-  }
-  const bottom = top - floats
-  box(brush, PLUM, x, bottom - tall - 1, 1, tall + 1)
+/** The ends of a line are round. Pixels to take off the top of it this far in. */
+const ROUND = [5, 3, 2, 1, 1]
+
+interface Place {
+  column: number
+  /** Milliseconds since it came out. */
+  age: number
+  /** How much of the line has come up off the bed, from 0 to 1. */
+  gone: number
+  /** Pixels to the nearer end. */
+  ends: number
+}
+
+function paintColumn(brush: Brush, plan: LinePlan, state: LayerState, stuff: Stuff, place: Place) {
+  const { scale, left, length } = plan
+  const { column, age, gone, ends } = place
+  const [lit, face, shade, edge] = stuff
+  const thick = thickAt(plan, state, column)
+  const bead = beadOf(thick)
+  const x = left + column
+  const right = LAYER.rightGap * scale
+  const isHot = age < STAYS_HOT
+  // It falls the rest of the way, and lies there like a dropped bit of string.
+  const falls = bead.look === 'loose' ? Math.max(0, 1 - age / STAYS_HOT) * (thick * scale - bead.tall * right) : 0
+  const lies = (Math.sin(column * 0.44) * 0.5 + 0.5) * bead.loops * right
+  // The end that is coming up comes up first.
+  const lift = gone > 0 ? Math.max(0, 1 - (column / length - gone) * 7) * 12 : 0
+  const bottom = bedTop(plan, state, column) - Math.round(Math.max(falls, lies) + lift)
+  const tall = Math.max(2, Math.round(bead.tall * right * squash(age)) - (ROUND[ends] ?? 0))
+
+  box(brush, PLUM, x, bottom - tall - 1, 1, tall + 2)
   box(brush, isHot ? lit : face, x, bottom - tall, 1, tall)
-  box(brush, isHot ? GLINT : lit, x, bottom - tall, 1, 1)
-  if (tall > 3)
-    box(brush, isHot ? face : shade, x, bottom - 1, 1, 1)
-  if (floats > 0)
-    box(brush, PLUM, x, bottom, 1, 1)
-  if (look === 'squashed') {
+  // Light on the top of it and dark underneath, so it is round.
+  const dark = Math.floor(tall * 0.24)
+  box(brush, isHot ? face : shade, x, bottom - dark, 1, dark)
+  box(brush, isHot ? GLINT : lit, x, bottom - tall, 1, tall > 9 ? 2 : 1)
+  if (bead.look === 'squashed') {
     // Scraped along, with a burr thrown up either side of the nozzle.
     box(brush, column % 3 === 0 ? edge : shade, x, bottom - tall, 1, tall)
     if (column % 7 === 2)
       box(brush, lit, x, bottom - tall - 3, 1, 2)
   }
+  if (gone === 0 || column / length - gone >= 0.06)
+    paintFromAbove(brush, plan, stuff, bead, place)
+}
 
-  const middle = above.top + above.height / 2
-  const most = above.height - 6
-  const spread = spreadOf(thick) * (1 + (1 - squash(age)) * 0.7)
-  const wide = Math.min(most, Math.max(2, Math.round(above.height * 0.27 * spread)))
-  const sways = look === 'loose' ? Math.round(Math.sin(column * 0.45) * Math.min(above.height * 0.24, (thick - LAYER.rightGap) * 0.16)) : 0
-  const from = Math.round(middle - wide / 2) + sways
-  if (gone > 0 && column / length - gone < 0.06)
-    return
+function paintFromAbove(brush: Brush, { left, above }: LinePlan, [lit, face, shade, edge]: Stuff, bead: Bead, { column, age, ends }: Place) {
+  const x = left + column
+  const isHot = age < STAYS_HOT
+  const spread = bead.wide * (1 + (1 - squash(age)) * 0.7)
+  const wide = Math.max(2, Math.round(Math.min(above.height - 6, above.height * 0.27 * spread)) - 2 * (ROUND[ends] ?? 0))
+  const sways = Math.sin(column * 0.44) * bead.loops * above.height * 0.27
+  const from = Math.round(above.top + (above.height - wide) / 2 + sways)
   box(brush, PLUM, x, from - 1, 1, wide + 2)
   box(brush, isHot ? lit : face, x, from, 1, wide)
-  if (look === 'squashed') {
+  if (bead.look === 'squashed') {
     // So thin in the middle that the bed shows through, with a ridge down both sides.
     for (let down = 2; down < wide - 2; down++) {
       if ((column + down) % 2 === 0)
         box(brush, edge, x, from + down, 1, 1)
     }
   }
-  box(brush, isHot ? GLINT : lit, x, from, 1, Math.min(2, Math.max(1, Math.round(wide * 0.2))))
-  box(brush, shade, x, from + wide - 1, 1, 1)
+  const strip = Math.max(1, Math.floor(wide * 0.2))
+  box(brush, isHot ? face : shade, x, from + wide - strip, 1, strip)
+  box(brush, isHot ? GLINT : lit, x, from, 1, Math.min(2, strip))
 }
 
 const GLEAMS = 750
@@ -168,8 +200,7 @@ function paintGleam(brush: Brush, plan: LinePlan, state: LayerState, after: numb
   const { left, length, scale, above } = plan
   const reaches = after / GLEAMS * (length + 14) - 7
   for (let column = Math.max(0, Math.floor(reaches) - 5); column < Math.min(length, reaches + 5); column++) {
-    const thick = state.line[stepAt(plan, column)] ?? 0
-    const tall = Math.max(2, Math.round(thick * scale))
+    const tall = Math.max(2, Math.round(beadOf(thickAt(plan, state, column)).tall * LAYER.rightGap * scale))
     brush.globalAlpha = 0.85 - Math.abs(column - reaches) * 0.13
     box(brush, GLINT, left + column, bedTop(plan, state, column) - tall, 1, tall)
     box(brush, GLINT, left + column, Math.round(above.top + above.height * 0.3), 1, Math.round(above.height * 0.4))
@@ -188,20 +219,28 @@ function paintGleam(brush: Brush, plan: LinePlan, state: LayerState, after: numb
   })
 }
 
+/** How far it is from the middle of a nest to the outside of it. */
+const nestSize = ({ length }: LinePlan): number => Math.round(Math.min(20, length * 0.12))
+
 /** Round and round it goes. That is not a part. */
-function paintNest(brush: Brush, [lit, face, shade]: Stuff, x: number, y: number, gone: number, { length }: LinePlan) {
-  const size = 5 + Math.min(17, length * 0.1) * gone
-  const turns = Math.floor(150 * gone)
-  const place = (index: number) => [
-    x + Math.round(Math.cos(index * 0.37) * size * (0.55 + 0.45 * Math.sin(index * 0.11))),
-    y + Math.round(size * 0.55 + Math.sin(index * 0.41) * size * 0.62 * (0.6 + 0.4 * Math.cos(index * 0.07))),
-  ] as const
-  for (let index = 0; index < turns; index++) {
+function paintNest(brush: Brush, [lit, face, shade]: Stuff, x: number, y: number, gone: number, most: number) {
+  const size = 5 + (most - 5) * gone
+  const goesRound = Math.floor(420 * gone)
+  // Every time round it is a little wider or narrower, and leans another way.
+  const place = (index: number) => {
+    const angle = index * 0.15
+    const out = size * (0.72 + 0.28 * Math.sin(index * 0.031))
+    const leans = Math.sin(index * 0.017) * 0.5
+    const [across, down] = [Math.cos(angle) * out, Math.sin(angle) * out * 0.62]
+    return [Math.round(x + across - down * leans), Math.round(y + size * 0.6 + down + across * leans * 0.7)] as const
+  }
+  for (let index = 0; index < goesRound; index++) {
     const [across, down] = place(index)
     box(brush, PLUM, across - 1, down - 1, 4, 4)
-  }
-  for (let index = 0; index < turns; index++) {
-    const [across, down] = place(index)
-    box(brush, index % 9 < 4 ? face : index % 9 < 7 ? lit : shade, across, down, 2, 2)
+    // The last bit is still coming, so the dark round it does not go over what is under it.
+    if (index >= 3) {
+      const [lastAcross, lastDown] = place(index - 3)
+      box(brush, index % 24 < 11 ? face : index % 24 < 18 ? lit : shade, lastAcross, lastDown, 2, 2)
+    }
   }
 }
