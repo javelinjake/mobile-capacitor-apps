@@ -90,6 +90,17 @@ describe('bedtime', () => {
     expect(money()).toEqual(['3 spools by van−£52'])
   })
 
+  it('calls the spool you had for a full card free, and a job done for nothing thanks', () => {
+    // 1. Set up: a day with one of each, and no money changing hands
+    openBedtime({ today: [{ what: 'mended', count: 1, money: 0 }, { what: 'bought', name: 'Spool of TPU', count: 1, money: 0 }] })
+
+    // 2. Do one thing: read the day’s money
+    const lines = money()
+
+    // 3. Check: nobody is thanking you for taking a spool
+    expect(lines).toEqual(['1 thing mendedthanks', 'A spool of TPUfree'])
+  })
+
   it('says nothing about the stall or parcels on the night the light comes back', () => {
     // 1. Set up: a Saturday with the stall still open, things in the box and a parcel in your hand
     const saturday: Partial<Save> = { day: 27, minute: 21 * 60 + 30, stock: { 'vent-clips': 2 }, carrying: [{ part: 'gate-handle', plastic: 'ASA', for: 'order-1' }] }

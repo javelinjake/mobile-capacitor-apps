@@ -1,5 +1,6 @@
 import type { PlasticId, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
+import { spoolBought } from '../src/play/doing'
 import { buySpool, hasOneSpare, spoolCosts, takeSpare, whyNotSpool } from '../src/rules/buying'
 import { PATS_VAN, placeOrder } from '../src/rules/deliveries'
 import { stamped } from '../src/rules/stamp-card'
@@ -31,6 +32,17 @@ describe('the stamp card', () => {
     expect(paid).toEqual([14, 14, 14, 14, 0, 14])
   })
 
+  it('has words of its own for the free one', () => {
+    // 1. Set up: a card with a space left on it, and a full one
+    const saves = [{ ...street, stamps: 3 }, { ...street, stamps: 4 }]
+
+    // 2. Do one thing: buy a spool on each, at the counter
+    const words = saves.map(save => spoolBought(village, save, 'PLA').says[0]!.words)
+
+    // 3. Check: only the full one is handed over
+    expect(words.map(line => line.includes('one full card'))).toEqual([false, true])
+  })
+
   it('is stamped at Dov’s counter as well, and the free one can be nylon', () => {
     // 1. Set up: the harbour open and Dov’s reel mended
     const save = { ...street, open: everywhere, hasTicket: true, fitted: fitted('reel-handle') }
@@ -49,7 +61,7 @@ describe('the stamp card', () => {
     // 2. Do one thing: take it
     const after = buySpool(village, save, 'TPU')
 
-    // 3. Check: it is yours, written down as thanks, and Pat was not giving away another
+    // 3. Check: it is yours, written down as costing nothing, and Pat was not giving away another
     expect([whyNotSpool(village, save, 'TPU'), hasOneSpare(village, save)]).toEqual([null, false])
     expect([after.spools.TPU, after.cash, after.stamps]).toEqual([9, 0, 0])
     expect(after.today).toEqual([{ what: 'bought', name: 'Spool of TPU', count: 1, money: 0 }])

@@ -44,6 +44,7 @@ export function Plastics({ save, item, chosen, namesPlastic, beside, onChoose }:
       {village.plastics.map(({ id, inShort }) => {
         const left = save.spools[id]
         const isShort = left < needed
+        const more = !isShort ? null : left > 0 ? `Needs ${needed}` : whereMore(village, save, id)
         const suits = namesPlastic && id === part.plastic
         return (
           <label key={id} className={`lf-choice lf-plastic ${suits ? 'lf-suits' : ''}`}>
@@ -65,8 +66,8 @@ export function Plastics({ save, item, chosen, namesPlastic, beside, onChoose }:
             </span>
             {/* With the width of two, Nylon says it all on one line. */}
             <span className="flex flex-wrap justify-center gap-x-2 text-sm">
-              <span>{isShort ? `${inShort}.` : inShort}</span>
-              {isShort ? <span>{left > 0 ? `Needs ${needed}` : whereMore(village, save, id)}</span> : null}
+              <span>{more ? `${inShort}.` : inShort}</span>
+              {more ? <span>{more}</span> : null}
             </span>
             {suits ? <span className="text-sm">Suits this job</span> : null}
           </label>

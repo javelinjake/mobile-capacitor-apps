@@ -1,6 +1,6 @@
 import type { BenchId, Delivery, PlasticId, Save, Village, WhyNot } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { areaName, benchInUse, canHaveAFinish, clockWords, copySells, find, findItem, finishesLeft, FOR_THE_STALL, hasCracked, isUnsigned, NOD_OFF, noteFor, onTheStep, onTheWay, ownPrinters, partWords, pounds, ROOM_OF, salePlastic, told, TRAVELLING_LIMIT, uses, whichMorning, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
+import { areaName, benchInUse, canHaveAFinish, canOrder, clockWords, copySells, find, findItem, finishesLeft, FOR_THE_STALL, hasCracked, isUnsigned, NOD_OFF, noteFor, onTheStep, onTheWay, ownPrinters, partWords, plasticsByVan, pounds, ROOM_OF, salePlastic, told, TRAVELLING_LIMIT, uses, whichMorning, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
 
 /** What the printer page says that is not part of the story. */
 
@@ -65,13 +65,19 @@ export function whereSold(village: Village, save: Save, plastic: PlasticId): str
   return reason === 'not-yet' ? 'Dov can’t get to it yet' : 'Dov sells it'
 }
 
-/** Where the next of a plastic is coming from: your own step, the van, or else a counter. */
-export function whereMore(village: Village, save: Save, plastic: PlasticId): string {
+/**
+ * Where the next of a plastic is coming from: your own step, the van, or else a counter. Null for one you could send for,
+ * because "Order some" is right beside it, and without a line each there is room for all five and the button at once.
+ */
+export function whereMore(village: Village, save: Save, plastic: PlasticId): string | null {
   const has = ({ spools }: Delivery) => (spools[plastic] ?? 0) > 0
   const coming = onTheWay(save).find(has)
   if (onTheStep(save).some(has))
     return 'On your step'
-  return coming ? `Comes ${whichMorning(save.day, coming.day)}` : whereSold(village, save, plastic)
+  if (coming)
+    return `Comes ${whichMorning(save.day, coming.day)}`
+  const isByVan = canOrder(save) && plasticsByVan(village, save).some(({ id }) => id === plastic)
+  return isByVan ? null : whereSold(village, save, plastic)
 }
 
 /** Beside its name in a list of things to print. */

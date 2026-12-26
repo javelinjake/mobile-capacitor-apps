@@ -18,10 +18,10 @@ About 385 orders in a game, each one a reprint with nothing to decide. And filam
 | Where | When you get it | What for |
 | --- | --- | --- |
 | Pat's or Dov's counter | Now | One spool at the price in `village.json`, as before. Pat's card is stamped for each one, at either counter, and every fifth spool is free, whichever plastic it is |
-| Pat's van, from the notebook | On your step at seven tomorrow | Spools in threes, any mix, 15% cheaper, and £4 for the van. Twelve at most |
+| Pat's van, from the notebook | On your step at seven tomorrow | Spools in threes, any mix, 15% cheaper, and £4 for the van. Twelve at most on a slip, and as many slips as you like |
 | Your own (step 7) | When you have wound it | Beach filament, for nothing |
 
-- **It is a pad of Pat's slips, not a shop on the internet.** There is a button on the notebook's orders page, and one on the printer's page when a plastic has run out ("Order some for the morning"), beside the plastics. A plastic that is on its way says so under its own name there.
+- **It is a pad of Pat's slips, not a shop on the internet.** There is a button on the notebook's orders page, and one on the printer's page when a plastic has run out ("Order some for the morning"), beside the plastics. A plastic that is on its way says so under its own name there. One you could order does not also say which counter sells it, or the page would not fit.
 - **Order by five.** The van goes then. After five it comes the morning after next, and the page says so before you press.
 - **It works with no signal.** It is a page in a game. Nothing is sent anywhere.
 - Ordering opens on day 2, when Pat has told you about the van. Until you have heard it, the notebook says Pat is after a word. Nylon joins the list when the harbour opens, whether or not Dov's reel has been mended.
@@ -31,7 +31,7 @@ About 385 orders in a game, each one a reprint with nothing to decide. And filam
 - A parcel left on the step stays there. It never gets wet and nobody takes it. Two make a pile, and are opened one at a time.
 - When a job is stuck for want of plastic, the line at the bottom says both ways of getting some. A parcel on the step comes first, then one that is on its way.
 
-**Finishes** are new spools you can only order or be given. They are PLA, so indoors only. Six prints each, £24 with nothing off, because no counter sells them.
+**Finishes** are new spools you can only order or be given. They are PLA, so indoors only. Six prints each, £24 with nothing off, because no counter sells them. They join the slip once you have a stall: before that there is nothing to print in one, and £24 would be wasted. When presents can use one (step 6), that rule in `finishesByVan` is the one to widen.
 
 | Finish | What it does |
 | --- | --- |

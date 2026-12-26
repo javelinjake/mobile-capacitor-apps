@@ -120,6 +120,18 @@ describe('the stamp card on the counter', () => {
     screen.getByRole('img', { name: '3 of 4 stamps' })
   })
 
+  it('says what it is for while it is empty', () => {
+    // 1. Set up: no stamps yet
+    atPats({ cash: 100, stamps: 0 })
+
+    // 2. Do one thing: read the card
+    const words = screen.getByText(/^Pat’s card/).textContent
+
+    // 3. Check: how often one is free, and four empty spaces
+    expect(words).toBe('Pat’s card. One spool in 5 is free.')
+    screen.getByRole('img', { name: '0 of 4 stamps' })
+  })
+
   it('makes every spool free when it is full, until you have taken one', () => {
     // 1. Set up: a full card, and not a penny
     const { shown } = atPats({ cash: 0, stamps: 4, spools: { ...NONE, PLA: 4 } })

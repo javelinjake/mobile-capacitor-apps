@@ -84,6 +84,32 @@ describe('a copy in a finish', () => {
     expect(readCopy(copyKey({ item: 'dragon-eggs', finish: 'silk' }))).toEqual({ item: 'dragon-eggs', finish: 'silk' })
   })
 
+  it('is let go of when it is a finish this version of the game does not have, and the rest of the box is kept', () => {
+    // 1. Set up: a box with dragon eggs in silk and in marble, plain ones, and something nobody has heard of in silk
+    const save = { ...withSilk, stock: { 'dragon-eggs in silk': 1, 'dragon-eggs in marble': 1, 'dragon-eggs': 2, 'hat-stand in silk': 1 } }
+
+    // 2. Do one thing: read it back
+    const read = decodeSave(village, JSON.stringify(save))
+
+    // 3. Check: the silk and the plain ones are there, and the stall can still open
+    expect(read.ok && read.value.stock).toEqual({ 'dragon-eggs in silk': 1, 'dragon-eggs': 2 })
+    expect(read.ok && stallDay(village, { ...read.value, minute: 1100 }).talkers.length).toBeGreaterThan(0)
+  })
+
+  it('cannot be sold from a box that only has plain ones left', () => {
+    // 1. Set up: a customer with money holding silk eggs, out of a box that had some, and a box with only plain ones in
+    const save = { ...withSilk, stock: { 'dragon-eggs in silk': 1 }, minute: 1100 }
+    const evening = { talkers: stallDay(village, save).talkers.map(talker => ({ ...talker, limit: 99 })), quietly: [] }
+    const plain = { ...save, stock: { 'dragon-eggs': 1 } }
+
+    // 2. Do one thing: sell them out of each box
+    const [sold, not] = [save, plain].map(each => closeStall(village, each, evening, []))
+
+    // 3. Check: the silk has gone from the first, and the second is the very same save
+    expect(sold!.stock).toEqual({})
+    expect(not).toBe(plain)
+  })
+
   it('sells for a third more', () => {
     // 1. Set up: one box of dragon eggs in silk on the stall, and one plain
     const evenings = ['dragon-eggs', 'dragon-eggs in silk'].map(key => ({ ...withSilk, stock: { [key]: 1 }, minute: 1100 }))

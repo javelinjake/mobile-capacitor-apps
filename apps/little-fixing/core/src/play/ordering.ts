@@ -8,9 +8,9 @@ import * as told from '../story/told'
 
 /** Filament by van, as the player meets it: filling in a slip, the parcel on the step, and what the line at the bottom says. */
 
-/** "tomorrow", or "on Thursday" when the van has gone for today. */
+/** "tomorrow", or "on Thursday" when the van has gone for today. Something that comes in the middle of a day can be "later today". */
 export function whichMorning(today: number, day: number): string {
-  return day <= today + 1 ? 'tomorrow' : `on ${dayName(day)}`
+  return day === today ? 'later today' : day === today + 1 ? 'tomorrow' : `on ${dayName(day)}`
 }
 
 /** The slip is in, and paid for. */

@@ -27,7 +27,7 @@ export function takingsLines({ today }: Pick<Save, 'today'>): TakingsLine[] {
     .sort((a, b) => FIRST.indexOf(a.what) - FIRST.indexOf(b.what))
     .map(entry => ({
       words: LINES[entry.what](entry),
-      money: entry.money === 0 ? 'thanks' : `${entry.money < 0 ? '−' : '+'}${pounds(Math.abs(entry.money))}`,
+      money: entry.money === 0 ? (entry.what === 'bought' ? 'free' : 'thanks') : `${entry.money < 0 ? '−' : '+'}${pounds(Math.abs(entry.money))}`,
       isOut: entry.money < 0,
     }))
 }

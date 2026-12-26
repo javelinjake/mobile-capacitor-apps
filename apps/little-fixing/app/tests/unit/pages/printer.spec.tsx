@@ -329,6 +329,25 @@ describe('a plastic that has run out', () => {
     expect(words).toEqual(['Comes tomorrow', 'Comes on Thursday', 'On your step'].map(when => `ASA, none leftSun and weather.${when}`))
   })
 
+  it('leaves where to get it to the button, except for what the van cannot bring', () => {
+    // 1. Set up: a job to print, and nothing on the rack but a little PLA. The harbour is shut, and then it is open
+    const job: Partial<Save> = { ...heard, spools: { PLA: 3, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 }, fitted: {}, asked: ['gate-handle'], measured: ['gate-handle'] }
+    const words = [job, { ...job, hasTicket: true, open: ['home', 'street', 'harbour'] } satisfies Partial<Save>].map((save) => {
+      openPage(PRINTER, { save })
+
+      // 2. Do one thing: read what is under PETG and Nylon
+      const under = [/^PETG/, /^Nylon/].map(name => screen.getByRole('radio', { name }).closest('label')!.textContent)
+      cleanup()
+      return under
+    })
+
+    // 3. Check: only the Nylon says where it is sold, and only while it is not on the slip, so that all five fit on the page
+    expect(words).toEqual([
+      ['PETG, none leftWater and pulling', 'Nylon, none leftGears, loads.Sold at the harbour'],
+      ['PETG, none leftWater and pulling', 'Nylon, none leftGears, loads'],
+    ])
+  })
+
   it('says when more is coming beside a copy to sell, which has only the one plastic', () => {
     // 1. Set up: three spools of ASA for the morning, and an order for something in it
     openPage(PRINTER, { save: { ...outOfASA, deliveries: [{ id: 'van-1', day: 3, spools: { ASA: 3 } }] } })

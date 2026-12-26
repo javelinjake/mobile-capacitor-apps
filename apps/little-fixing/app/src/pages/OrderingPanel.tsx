@@ -12,6 +12,7 @@ export function OrderingPanel({ shown: { save }, style, play }: PageProps<'order
   const change = (what: { plastic: PlasticId } | { finish: FinishId }) => (by: 1 | -1) => setSlip(before => changed(village, before, what, by))
   const isFull = spoolsOn(slip) >= village.rules.deliveries.mostSpools
   const { words, under, isReady } = orderButton(village, save, slip)
+  const finishes = finishesByVan(village, save)
   return (
     <Panel
       title="Pat’s van"
@@ -53,24 +54,28 @@ export function OrderingPanel({ shown: { save }, style, play }: PageProps<'order
           ))}
         </ul>
       </section>
-      <section>
-        <h2 className="text-xl text-primary">For the stall</h2>
-        <p className="text-sm">{`PLA with a look of its own. ${village.rules.finishes.printsInASpool} prints a spool, and never for a repair.`}</p>
-        <ul>
-          {finishesByVan(village).map(({ id, name }) => (
-            <HowMany
-              key={id}
-              icon={`spool-${id}`}
-              name={name}
-              have={left(save.finishes[id])}
-              costs={finishWords(village, id)}
-              count={slip.finishes[id] ?? 0}
-              isFull={isFull}
-              onChange={change({ finish: id })}
-            />
-          ))}
-        </ul>
-      </section>
+      {finishes.length > 0
+        ? (
+            <section>
+              <h2 className="text-xl text-primary">For the stall</h2>
+              <p className="text-sm">{`PLA with a look of its own. ${village.rules.finishes.printsInASpool} prints a spool, and never for a repair.`}</p>
+              <ul>
+                {finishes.map(({ id, name }) => (
+                  <HowMany
+                    key={id}
+                    icon={`spool-${id}`}
+                    name={name}
+                    have={left(save.finishes[id])}
+                    costs={finishWords(village, id)}
+                    count={slip.finishes[id] ?? 0}
+                    isFull={isFull}
+                    onChange={change({ finish: id })}
+                  />
+                ))}
+              </ul>
+            </section>
+          )
+        : null}
     </Panel>
   )
 }

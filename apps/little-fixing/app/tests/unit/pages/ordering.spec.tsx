@@ -15,8 +15,8 @@ afterEach(() => {
 
 const SLIP: AppPage = { kind: 'ordering' }
 const NONE = { PLA: 0, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 }
-/** Tuesday morning, and Pat has told you about the van. */
-const TUESDAY: Partial<Save> = { day: 2, minute: 600, cash: 100, open: ['home', 'street'], spools: { ...NONE, PLA: 4 }, seen: [PATS_VAN] }
+/** Tuesday morning, Pat has told you about the van, and there is a stall to print something pretty for. */
+const TUESDAY: Partial<Save> = { day: 2, minute: 600, cash: 100, open: ['home', 'street'], spools: { ...NONE, PLA: 4 }, seen: [PATS_VAN], fitted: { 'stall-pegs': { day: 1, plastic: 'ASA', pieces: 1 } } }
 const openSlip = (save: Partial<Save> = {}) => openPage(SLIP, { save: { ...TUESDAY, ...save } })
 
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
@@ -130,7 +130,7 @@ describe('a slip for the van', () => {
     expect(order().disabled).toBe(true)
   })
 
-  it('stops at twelve, which is all the van has room for, and lets you take one off again', () => {
+  it('stops at twelve, which is all there is room for on a slip, and lets you take one off again', () => {
     // 1. Set up: plenty of money, and twelve on the slip
     openSlip({ cash: 900 })
     more('PLA', 12)
@@ -141,7 +141,7 @@ describe('a slip for the van', () => {
     press('One fewer PLA')
 
     // 3. Check: the thirteenth never went on, it said why, and there are eleven now
-    expect(full).toEqual(['0', expect.stringContaining('That’s all it has room for.')])
+    expect(full).toEqual(['0', expect.stringContaining('That’s a full slip.')])
     expect(bill()).toMatch(/^11 spools/)
   })
 
@@ -158,6 +158,18 @@ describe('a slip for the van', () => {
     // 3. Check: nylon joins, and the finishes are there both times
     expect(before).toEqual(['PLA', 'PETG', 'TPU', 'ASA', 'Silk', 'Wood', 'Glow'])
     expect(names()).toEqual(['PLA', 'PETG', 'TPU', 'ASA', 'Nylon', 'Silk', 'Wood', 'Glow'])
+  })
+
+  it('has nothing for the stall on it until you have one', () => {
+    // 1. Set up: the same morning with no stall
+    openSlip({ fitted: {} })
+
+    // 2. Do one thing: read the whole slip
+    const names = screen.getAllByRole('heading').map(({ textContent }) => textContent)
+
+    // 3. Check: the four plastics, and no word of a finish
+    expect(names).toEqual(['Pat’s van', 'Plastic', 'PLA', 'PETG', 'TPU', 'ASA'])
+    expect(screen.queryByText(/look of its own/)).toBeNull()
   })
 
   it('says what is on its way already, so nobody orders it twice', () => {

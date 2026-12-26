@@ -3,10 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { sleep } from '../src/rules/day'
 import { billFor, comesOn, finishesByVan, onTheStep, onTheWay, openParcel, PATS_VAN, placeOrder, plasticsByVan, whyNotOrder } from '../src/rules/deliveries'
 import { village } from '../src/rules/village'
-import { everywhere, saveWith } from './save-with'
+import { everywhere, fitted, saveWith } from './save-with'
 
-/** Ten in the morning on day 2, on the high street, and Pat has told you about the van. */
-const told = saveWith({ day: 2, minute: 600, cash: 200, open: ['home', 'street'], seen: [PATS_VAN] })
+/** Ten in the morning on day 2, on the high street, with a stall, and Pat has told you about the van. */
+const told = saveWith({ day: 2, minute: 600, cash: 200, open: ['home', 'street'], seen: [PATS_VAN], fitted: fitted('stall-pegs') })
 const slip = (spools: Slip['spools'], finishes: Slip['finishes'] = {}): Slip => ({ spools, finishes })
 const MIXED = slip({ PLA: 2, TPU: 1 })
 
@@ -15,17 +15,17 @@ const afterNights = (save: typeof told, nights: number) => Array.from({ length: 
 
 describe('ordering filament by van', () => {
   it('takes the money when you order, and puts nothing on the rack until it comes', () => {
-    // 1. Set up: £200, and a slip for two PLA and one TPU
+    // 1. Set up: £200, and a slip for two PLA and one TPU, with an ASA and a silk that you thought better of
     const save = told
 
     // 2. Do one thing: order it
-    const after = placeOrder(village, save, MIXED)
+    const after = placeOrder(village, save, slip({ PLA: 2, TPU: 1, ASA: 0 }, { silk: 0 }))
 
     // 3. Check: £12, £12 and £19, and £4 for the van, on one line at bedtime. The rack is as it was
     expect(save.cash - after.cash).toBe(47)
     expect(after.today).toEqual([{ what: 'bought', name: 'Spool by van', count: 3, money: -47 }])
     expect(after.spools).toBe(save.spools)
-    expect(after.deliveries).toMatchObject([{ day: 3, spools: { PLA: 2, TPU: 1 } }])
+    expect(after.deliveries).toEqual([{ id: 'van-1', day: 3, spools: { PLA: 2, TPU: 1 } }])
   })
 
   it('comes tomorrow when you order at 4:59, and the day after when you order at five', () => {
@@ -79,8 +79,33 @@ describe('ordering filament by van', () => {
 
     // 3. Check: the four Pat has, then all five. Three finishes, and beach is not one of them
     expect(plastics).toEqual([['PLA', 'PETG', 'TPU', 'ASA'], ['PLA', 'PETG', 'TPU', 'ASA', 'Nylon']])
-    expect(finishesByVan(village).map(({ id }) => id)).toEqual(['silk', 'wood', 'glow'])
+    expect(finishesByVan(village, told).map(({ id }) => id)).toEqual(['silk', 'wood', 'glow'])
     expect(whyNotOrder(village, told, slip({ Nylon: 3 }))).toBe('not-sold')
+  })
+
+  it('has no finishes until you have a stall, because there is nothing to use one on', () => {
+    // 1. Set up: the same day with no stall yet
+    const save = { ...told, fitted: {} }
+
+    // 2. Do one thing: try to order three silk with it, and without it
+    const answers = [told, save].map(each => whyNotOrder(village, each, slip({}, { silk: 3 })))
+
+    // 3. Check: only with a stall, and none of them are on the slip without one. The plastics are there all the same
+    expect(answers).toEqual([null, 'not-sold'])
+    expect(finishesByVan(village, save)).toEqual([])
+    expect(whyNotOrder(village, save, MIXED)).toBeNull()
+  })
+
+  it('is cheaper than the counter for three of anything, with the van paid for', () => {
+    // 1. Set up: three of each plastic
+    const slips = village.plastics.map(({ id }) => slip({ [id]: 3 }))
+
+    // 2. Do one thing: see what each saves
+    const saves = slips.map(each => billFor(village, each).saves)
+
+    // 3. Check: something on every one of the five
+    expect(saves).toHaveLength(5)
+    expect(Math.min(...saves)).toBeGreaterThan(0)
   })
 
   it('says what you save against the counter with the van paid for, and is honest when you do not', () => {
@@ -136,5 +161,17 @@ describe('the parcel on your step', () => {
     expect(new Set(both.deliveries.map(({ id }) => id)).size).toBe(2)
     expect([after.spools.PLA - both.spools.PLA, after.spools.ASA - both.spools.ASA]).toEqual([27, 0])
     expect(onTheStep(after)).toHaveLength(1)
+  })
+
+  it('can come in the middle of a day, and is not on the step until then', () => {
+    // 1. Set up: one for noon today and one for nine, written down in that order
+    const save: typeof told = { ...told, deliveries: [{ id: 'noon', day: 2, minute: 720, spools: { PLA: 1 } }, { id: 'nine', day: 2, minute: 540, spools: { ASA: 1 } }] }
+
+    // 2. Do one thing: look at half past eight, ten and noon
+    const step = [510, 600, 720].map(minute => onTheStep({ ...save, minute }).map(({ id }) => id))
+
+    // 3. Check: neither, the first to come, and then both with that one still first
+    expect(step).toEqual([[], ['nine'], ['nine', 'noon']])
+    expect(onTheWay({ ...save, minute: 510 }).map(({ id }) => id)).toEqual(['nine', 'noon'])
   })
 })

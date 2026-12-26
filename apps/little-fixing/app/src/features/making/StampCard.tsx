@@ -8,7 +8,7 @@ export function StampCard({ save }: { save: Save }) {
   const more = spaces - stamps
   return (
     <div className="lf-card">
-      <p>{more === 0 ? 'Your card’s full. The next spool’s free.' : `Pat’s card. ${more === spaces ? `Every ${village.rules.stamps.freeSpoolEvery}th spool’s free` : `${more} more, then one free`}.`}</p>
+      <p>{more === 0 ? 'Your card’s full. The next spool’s free.' : `Pat’s card. ${more === spaces ? `One spool in ${village.rules.stamps.freeSpoolEvery} is free` : `${more} more, then one free`}.`}</p>
       <div className="flex gap-1" role="img" aria-label={`${stamps} of ${spaces} stamps`}>
         {Array.from({ length: spaces }, (_, space) => <span key={space} className={space < stamps ? 'lf-stamp lf-stamped' : 'lf-stamp'} />)}
       </div>

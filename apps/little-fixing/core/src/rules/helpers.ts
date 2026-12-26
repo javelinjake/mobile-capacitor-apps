@@ -1,6 +1,7 @@
 import type { Printer, Save, Village, Who } from './types'
 import { isDaytime } from './calendar'
 import { createDice } from './dice'
+import { countInTheBox } from './finishes'
 import { countFitted, find, findItem, forSale, PRINTS_A_SPOOL, salePlastic, uses } from './items'
 import { bigEnough, fit, hasCracked, isForJob, stillToPrint } from './jobs'
 import { payFor } from './order-book'
@@ -113,12 +114,12 @@ function canSpare(village: Village, save: Save, { id }: Printer, item: string): 
     && save.spools[salePlastic(village, save, item)] - uses(findItem(village, item)) >= KEPT_BACK
 }
 
-/** Whatever the box has fewest of, and the dearest of those. */
+/** Whatever the box has fewest of, in any finish, and the dearest of those. Theirs are always plain. */
 function makeForTheStall(village: Village, save: Save, printer: Printer): Save {
   if (!hasStall(save))
     return save
   const coming = save.printers.flatMap(({ job }) => job?.for === FOR_THE_STALL ? [job] : [])
-  const count = (item: string) => (save.stock[item] ?? 0) + coming.filter(({ part }) => part === item).length
+  const count = (item: string) => countInTheBox(save, item) + coming.filter(({ part }) => part === item).length
   const total = Object.values(save.stock).reduce((sum, number) => sum + number, 0) + coming.length
   if (total >= STALL_SELLS)
     return save

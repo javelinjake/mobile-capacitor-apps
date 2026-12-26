@@ -75,12 +75,13 @@ export function billWords(village: Village, slip: Slip): string {
   if (count === 0)
     return `Spools go in ${spoolsGoIn === 3 ? 'threes' : `lots of ${spoolsGoIn}`}, any mix. The van’s ${pounds(vanCosts)}, however many.`
   const bill = billFor(village, slip)
-  const full = count === mostSpools ? ' That’s all it has room for.' : ''
+  const full = count === mostSpools ? ' That’s a full slip.' : ''
   return `${spools(count)}, ${pounds(bill.spools)}, and ${pounds(bill.van)} for the van.${savingWords(village, slip)}${full}`
 }
 
 const NUMBERS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
 const inWords = (count: number) => NUMBERS[count] ?? String(count)
+const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 
 /** What the button at the foot says, and whether there is anything to press it for. */
 export function orderButton(village: Village, save: Save, slip: Slip): { words: string, under: string, isReady: boolean } {
@@ -92,14 +93,14 @@ export function orderButton(village: Village, save: Save, slip: Slip): { words: 
     case null: return { words: `Order, ${pounds(altogether)}`, under: `Comes ${whichMorning(save.day, comesOn(village, save))}`, isReady: true }
     case 'not-in-threes': {
       const more = spoolsGoIn - count % spoolsGoIn
-      return { words: `${more === 1 ? 'One' : 'Two'} more`, under: `${more === 1 ? 'makes' : 'make'} ${inWords(count + more)}`, isReady: false }
+      return { words: `${capital(inWords(more))} more`, under: `${more === 1 ? 'makes' : 'make'} ${inWords(count + more)}`, isReady: false }
     }
     case 'money': return { words: `${pounds(altogether - save.cash)} short`, under: `It’s ${pounds(altogether)} altogether`, isReady: false }
     default: return { words: `Pick ${inWords(spoolsGoIn)}`, under: 'Any mix', isReady: false }
   }
 }
 
-/** One more or one fewer of something, as long as the van has room for it. The very same slip when it cannot be. */
+/** One more or one fewer of something, as long as there is room on it. The very same slip when it cannot be. */
 export function changed(village: Village, slip: Slip, what: { plastic: PlasticId } | { finish: FinishId }, by: 1 | -1): Slip {
   const isFull = by === 1 && spoolsOn(slip) >= village.rules.deliveries.mostSpools
   const now = ('plastic' in what ? slip.spools[what.plastic] : slip.finishes[what.finish]) ?? 0

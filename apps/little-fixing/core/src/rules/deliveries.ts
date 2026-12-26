@@ -2,6 +2,7 @@ import type { Delivery, Finish, FinishId, PlasticId, Save, Village } from './typ
 import { addSpool, plasticCalled } from './buying'
 import { addFinish, finishCalled } from './finishes'
 import { canGo } from './jobs'
+import { hasStall } from './printing'
 import { bank } from './takings'
 
 /**
@@ -28,9 +29,12 @@ export function plasticsByVan({ plastics }: Village, save: Save): Village['plast
   return plastics.filter(({ soldBy }) => soldBy === 'Pat' || canGo(save, 'harbour'))
 }
 
-/** The finishes somebody sells. Beach is not one of them. */
-export function finishesByVan({ finishes }: Village): (Finish & { costs: number })[] {
-  return finishes.filter((finish): finish is Finish & { costs: number } => finish.costs !== undefined)
+/**
+ * The finishes somebody sells. Beach is not one of them. There are none on the slip until you have a stall, because that is
+ * all they are for: nobody is sold a £24 spool with nowhere to use it.
+ */
+export function finishesByVan({ finishes }: Village, save: Save): (Finish & { costs: number })[] {
+  return hasStall(save) ? finishes.filter((finish): finish is Finish & { costs: number } => finish.costs !== undefined) : []
 }
 
 /** The morning it would come if you ordered this minute. The van goes at five, and after that it is the one after. */
@@ -74,7 +78,7 @@ export type WhyNotOrder = 'not-yet' | 'not-sold' | 'blank' | 'not-in-threes' | '
 export function whyNotOrder(village: Village, save: Save, slip: Slip): WhyNotOrder | null {
   const { spoolsGoIn, mostSpools } = village.rules.deliveries
   const isSold = counts(slip.spools).every(([id, count]) => count === 0 || plasticsByVan(village, save).some(plastic => plastic.id === id))
-    && counts(slip.finishes).every(([id, count]) => count === 0 || finishCalled(village, id).costs !== undefined)
+    && counts(slip.finishes).every(([id, count]) => count === 0 || finishesByVan(village, save).some(finish => finish.id === id))
   const count = spoolsOn(slip)
   if (!canOrder(save))
     return 'not-yet'
@@ -113,16 +117,17 @@ function nextId({ deliveries }: Save): string {
 }
 
 const hasCome = ({ day, minute }: Save) => (delivery: Delivery) => delivery.day < day || (delivery.day === day && (delivery.minute ?? 0) <= minute)
+const soonestFirst = (one: Delivery, two: Delivery) => one.day - two.day || (one.minute ?? 0) - (two.minute ?? 0)
 
 /** The parcels on your step, the first to come first. */
 export function onTheStep(save: Save): Delivery[] {
-  return save.deliveries.filter(hasCome(save)).sort((one, two) => one.day - two.day)
+  return save.deliveries.filter(hasCome(save)).sort(soonestFirst)
 }
 
 /** The ones still to come, the next first. */
 export function onTheWay(save: Save): Delivery[] {
   const isHere = hasCome(save)
-  return save.deliveries.filter(delivery => !isHere(delivery)).sort((one, two) => one.day - two.day)
+  return save.deliveries.filter(delivery => !isHere(delivery)).sort(soonestFirst)
 }
 
 /** The one that has been there longest, onto the rack. */

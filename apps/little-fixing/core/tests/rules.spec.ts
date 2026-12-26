@@ -156,7 +156,7 @@ describe('a number changed in village.json', () => {
 
   it('changes the van, the stamp card and the finishes', () => {
     // 1. Set up: £500, Pat has told you about the van, and it is a minute before it goes, and then the minute it does
-    const save = saveWith({ ...street, day: 4, seen: [PATS_VAN] })
+    const save = saveWith({ ...street, day: 4, seen: [PATS_VAN], fitted: fitted('stall-pegs') })
     const slip: Slip = { spools: { PLA: 1 }, finishes: { silk: 1 } }
 
     // 2. Do one thing: order two spools at each, buy three over the counter, and ask the price of a thing in silk

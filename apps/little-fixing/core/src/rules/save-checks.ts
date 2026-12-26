@@ -90,6 +90,10 @@ export function tidy(village: Village, save: Save): Save {
   const isPart = (id: string) => everyPart(village).some(part => part.id === id)
   const isItem = (id: string) => isPart(id) || village.everyday.some(item => item.id === id)
   const isKnown = ({ part }: Print) => isItem(part)
+  const isCopy = (key: string) => {
+    const { item, finish } = readCopy(key)
+    return isItem(item) && (finish === undefined || FINISHES.includes(finish))
+  }
   const keep = <T>(record: Record<string, T>, test: (id: string) => boolean) => Object.fromEntries(Object.entries(record).filter(([id]) => test(id)))
   return {
     ...save,
@@ -103,7 +107,7 @@ export function tidy(village: Village, save: Save): Save {
     shelf: save.shelf.filter(isKnown),
     carrying: save.carrying.filter(isKnown),
     orders: save.orders.filter(({ item }) => isItem(item)),
-    stock: keep(save.stock, key => isItem(readCopy(key).item)),
+    stock: keep(save.stock, isCopy),
     friends: save.friends.filter(isItem),
     settled: keep(save.settled, isPart),
     finishes: { ...NO_FINISH, ...save.finishes },

@@ -8,7 +8,7 @@ export function HowMany({ icon, name, have, costs, count, isFull, onChange }: {
   have: string
   costs: string
   count: number
-  /** There is no room in the van for another. */
+  /** There is no room on the slip for another. */
   isFull: boolean
   onChange: (by: 1 | -1) => void
 }) {

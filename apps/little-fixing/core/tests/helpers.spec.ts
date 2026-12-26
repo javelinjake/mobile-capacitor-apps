@@ -191,6 +191,18 @@ describe('making things for the stall', () => {
     expect(knob).toEqual(['radio-knob'])
     expect(new Set(seven).size).toBe(7)
   })
+
+  it('counts the ones you made in a finish, and makes a plain one of something else', () => {
+    // 1. Set up: two of everything, except that the eggs are both in silk, and one fewer radio knob
+    const save = { ...running, printers: printers(2), stock: { 'dragon-eggs in silk': 2, 'plant-pots': 2, 'cable-clips': 2, 'cup-hooks': 2, 'printer-feet': 2, 'stall-pegs': 2, 'radio-knob': 1 }, finishes: { silk: 6, wood: 0, glow: 0, beach: 0 } }
+
+    // 2. Do one thing: let a minute go by
+    const [job] = passTime(village, save, 1).printers.flatMap(({ job }) => job ?? [])
+
+    // 3. Check: a radio knob and not more eggs, and your silk is left alone
+    expect(job).toMatchObject({ part: 'radio-knob' })
+    expect(job!.finish).toBeUndefined()
+  })
 })
 
 describe('your delivery rider', () => {
