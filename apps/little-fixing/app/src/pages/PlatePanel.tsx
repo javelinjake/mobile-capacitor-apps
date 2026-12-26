@@ -125,8 +125,9 @@ export function PlatePanel({ page, shown: { save }, style, play }: PageProps<'pl
       onClose={play.closePage}
       foot={(
         <>
-          <button type="button" className="btn btn-outline px-3" onClick={play.closePage}>Not now</button>
-          <button type="button" className="btn btn-primary lf-go flex-1" disabled={!first} onClick={print}>
+          {/* Close to their words, so that the largest are still on one line each on the smallest phone. */}
+          <button type="button" className="btn btn-outline px-1.5" onClick={play.closePage}>Not now</button>
+          <button type="button" className="btn btn-primary lf-go flex-1 px-0.5" disabled={!first} onClick={print}>
             <span>{toBench ? 'To the bench' : !printer || reason ? 'Leave it ready' : layings.length > 1 ? 'Print the first' : 'Print it'}</span>
             {' '}
             <span className="text-sm">{!first ? 'Nothing on yet' : printer && !reason ? `Ready at ${readyAt(save, plateMinutes(village, save, first.things))}` : 'To print later'}</span>
