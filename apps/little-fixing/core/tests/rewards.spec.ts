@@ -274,13 +274,14 @@ describe('what comes on the same day every week', () => {
     // 1. Set up: Sunday night, with a spool on its way that you ordered
     const ordered = { ...sunday, deliveries: [{ id: 'van-1', day: 57, spools: { TPU: 1 } }] }
 
-    // 2. Do one thing: wake up on Monday
-    const says = wake(village, ordered, sleep(village, ordered), 'slept').says.map(({ words }) => words)
+    // 2. Do one thing: wake up on Monday, whichever of them was there first
+    const monday = sleep(village, ordered)
+    const says = [monday, { ...monday, deliveries: [...monday.deliveries].reverse() }].map(morning => wake(village, ordered, morning, 'slept').says.map(({ words }) => words))
 
     // 3. Check: two parcels on the step, and one line about them
-    expect(onTheStep(sleep(village, ordered))).toHaveLength(2)
-    expect(says).toContain(told.vanCame[0]!.words)
-    expect(says.some(words => words.startsWith('Fitz has been'))).toBe(false)
+    expect(onTheStep(monday)).toHaveLength(2)
+    expect(says.map(lines => lines.includes(told.vanCame[0]!.words))).toEqual([true, true])
+    expect(says.flat().some(words => words.startsWith('Fitz has been'))).toBe(false)
   })
 
   it('is on the calendar as a parcel on the day itself, and not twice', () => {
