@@ -34,7 +34,7 @@ export function workingTable({ places }: Village, summaries: readonly Summary[])
 }
 
 /** What came in when every printer made one thing at a time and there were up to 24 of them, in pounds a month, to hold these numbers up against. */
-const BEFORE_BOXES = [392, 700, 1218, 1891, 2641, 3379, 1550]
+export const BEFORE_BOXES: readonly number[] = [392, 700, 1218, 1891, 2641, 3379, 1550]
 
 export function moneyTable(summaries: readonly Summary[]): string {
   const months = Math.max(...summaries.map(({ earned }) => earned.length), BEFORE_BOXES.length)
