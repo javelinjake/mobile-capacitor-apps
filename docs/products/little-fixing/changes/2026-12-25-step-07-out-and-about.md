@@ -32,6 +32,8 @@ Now and then the tide leaves something that is not for melting. There are 24, an
 
 **The sandbank.** Five or six things a morning and nine when it blows, bigger, so each counts as two for the belt, and a find on three mornings in seven. Mags rows you out once the harbour's present is yours (step 8 gives it). Until then her dinghy is tied up at the edge of the beach.
 
+**What it does to the year.** Nothing opens a day sooner or later for it. Somebody who goes along four mornings a month and sorts what they find spends about 12 minutes more on the whole game (`simulate`, 200 games of 200 finished).
+
 ## Taking things apart
 
 **Wednesday is kerb day.** Something broken is outside somebody's door with a note: PLEASE TAKE. Carry it home and take it apart on the bench.
