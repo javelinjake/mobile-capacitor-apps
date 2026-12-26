@@ -39,4 +39,4 @@ export function nextStall(rosettes: Rosettes, at: StallId = STALLS[0]): StallId 
 }
 
 /** Somewhere with a name that is one of the three. */
-export const isStall = (thing: string | undefined): thing is StallId => STALLS.some(stall => stall === thing)
+export const isStall = (thing: string | undefined): thing is StallId => (STALLS as readonly (string | undefined)[]).includes(thing)
