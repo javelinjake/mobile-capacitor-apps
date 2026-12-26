@@ -85,6 +85,17 @@ describe('kerb day', () => {
     expect(inTheSkip({ ...takeHome(later!, 'skip'), day: 36 })?.id).toBe('alarm-clock')
   })
 
+  it('has a skip from the very last day of August, and not the day before', () => {
+    // 1. Set up: the last two days of August
+    const saves = [27, 28].map(day => out(day))
+
+    // 2. Do one thing: look in the skip on each of them
+    const found = saves.map(save => inTheSkip(save)?.id ?? null)
+
+    // 3. Check: nothing there, and then a toaster
+    expect(found).toEqual([null, 'toaster'])
+  })
+
   it('starts with the toaster in a village that was finished before there was a kerb day', () => {
     // 1. Set up: all sixty mended and in bed by a Wednesday in November, stored by a game that had never heard of any of this
     const { apart: _, ...before } = out(52, { fitted: fitted(...village.parts.map(({ id }) => id)), hasTicket: true, open: village.areas.map(({ id }) => id) })
@@ -169,6 +180,17 @@ describe('under your arm and on to the bench', () => {
     // 3. Check: it is on the bench either way, and pressing A opens its page
     expect(pressed.then).toEqual({ kind: 'apart', thing: 'toaster' })
     expect([pressed.save, slept].map(after => [underYourArm(after).length, onTheBench(after).map(({ id }) => id)])).toEqual([[0, ['toaster']], [0, ['toaster']]])
+  })
+
+  it('is under your arm or on the bench, and never both', () => {
+    // 1. Set up: a toaster on the bench, and a lamp just picked up
+    const save = takeHome({ ...putDown(takeHome(out(3), 'kerb')), day: 10 }, 'kerb')
+
+    // 2. Do one thing: look at what is where, before you put it down and after
+    const where = [save, putDown(save)].map(now => [underYourArm(now), onTheBench(now)].map(things => things.map(({ id }) => id)))
+
+    // 3. Check: the lamp is in one place, and then in the other
+    expect(where).toEqual([[['desk-lamp'], ['toaster']], [[], ['toaster', 'desk-lamp']]])
   })
 
   it('is the very same village when there is nothing under your arm to put down', () => {
@@ -301,6 +323,17 @@ describe('hearing about kerb day', () => {
     expect(days).toEqual([[3, 10], []])
   })
 
+  it('is on today’s page only when there is something out there today', () => {
+    // 1. Set up: a Wednesday with the gate still stuck, and one with it mended
+    const saves = [saveWith({ day: 3, open: ['home'], seen: ['first-morning'] }), out(3)]
+
+    // 2. Do one thing: look at today on the calendar
+    const says = saves.map(save => whatsOn(village, save, 3).some(({ kind }) => kind === 'kerb'))
+
+    // 3. Check: nothing while you cannot get out to see, and then kerb day
+    expect(says).toEqual([false, true])
+  })
+
   it('is not on the calendar when the last thing there is will be in the skip instead', () => {
     // 1. Set up: a day after the skip came, with two things left in the world, and with one
     const saves = [10, 11].map(count => out(36, { apart: taken(count) }))
@@ -325,6 +358,19 @@ describe('hearing about kerb day', () => {
     // 3. Check: Wednesday, and not once you have it under your arm
     expect(heard).toEqual([3])
     expect(says(takeHome(days[2]!, 'kerb')).some(words => words.includes('kerb day'))).toBe(false)
+  })
+
+  it('is only mentioned in your own room, once it is waiting on the bench', () => {
+    // 1. Set up: a Thursday with a toaster on the bench, and the only job there is on the printer
+    const job = { asked: ['radio-knob'], measured: ['radio-knob'], lastFitted: Object.fromEntries(Object.keys(idle).map(who => [who, 4])) }
+    const save = { ...putDown(takeHome(out(3, job), 'kerb')), day: 4, printers: [{ id: 'printer-1', kind: 'small' as const, job: { part: 'radio-knob', plastic: 'PETG' as const, left: 60, takes: 90 } }] }
+
+    // 2. Do one thing: ask what is next, in your room and in the street
+    const lines = (['bedroom', 'street'] as const).map(room => guide(village, save, null, room).words)
+
+    // 3. Check: the toaster in your room, and nothing about it outside
+    expect(lines[0]).toBe('Take the toaster apart, if you like')
+    expect(lines[1]).not.toContain('toaster')
   })
 
   it('is on the line at the bottom only while there is nothing better to do', () => {
