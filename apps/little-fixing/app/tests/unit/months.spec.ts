@@ -83,18 +83,28 @@ describe('what a month does to a place', () => {
     expect(everywhere.filter(([id, { sprites }]) => dyeOf(dressed(id, 'May')) !== null || spritesFor(id, sprites, dressed(id, 'May')).length !== sprites.length)).toEqual([])
   })
 
-  it('makes every outdoor place look different in each of the twelve', () => {
-    // 1. Set up: nothing but the places outdoors
-    const paintings = (id: RoomId) => MONTHS.map(month => strokesOf(dressed(id, month), places[id].paint))
+  // A place at a time, because painting one twelve times over is slow, and there are more of them with every village.
+  it.each(outdoors)('makes %s look different in each of the twelve', (id) => {
+    // 1. Set up: one place outdoors, dressed for every month of the year
+    const year = MONTHS.map(month => dressed(id, month))
 
-    // 2. Do one thing: paint each of them twelve times
-    const alike = outdoors.filter(id => new Set(paintings(id)).size < MONTHS.length)
-    const colours = MONTHS.map(month => JSON.stringify([...dyeOf(dressed('street', month)) ?? []]))
+    // 2. Do one thing: paint it twelve times
+    const paintings = year.map(room => strokesOf(room, places[id].paint))
 
-    // 3. Check: no two months are painted the same anywhere, and each has colours of its own
+    // 3. Check: no two months are painted the same
+    expect(new Set(paintings).size).toBe(MONTHS.length)
+  })
+
+  it('gives every month colours of its own, in more than six places outdoors', () => {
+    // 1. Set up: the high street, dressed for every month of the year
+    const year = MONTHS.map(month => dressed('street', month))
+
+    // 2. Do one thing: look at what each month does to its colours
+    const colours = year.map(room => JSON.stringify([...dyeOf(room) ?? []]))
+
+    // 3. Check: no two months have the same ones, and none of the places outdoors has been left out of the list
     expect(new Set(colours).size).toBe(MONTHS.length)
     expect(outdoors.length).toBeGreaterThan(6)
-    expect(alike).toEqual([])
   })
 
   it('brings at least two things to every place outdoors', () => {
