@@ -4,6 +4,7 @@ import { find, FIT, FIT_STOPS, rightStop, SKILLS, village } from '@ld/little-fix
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { isFitDrawn } from '@/features/bench/fit/shapes'
+import { LONGEST } from '@/features/bench/fit/words'
 import { SKILL_PAGES } from '@/features/bench/skill-pages'
 import { haptics } from '@/lib/feedback'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
@@ -81,8 +82,10 @@ describe('how much room to leave', () => {
     // 2. Do one thing: read what the page says before you touch it
     const words = said()
 
-    // 3. Check: all three, and no number
-    expect(words).toBe('A bit if it stays put, more if it comes off, and more again if it turns.')
+    // 3. Check: all three, and no number. It takes no more room than anything else the page says, or a small phone on its
+    // side would lose the button for a test ring off the bottom
+    expect(words).toBe('A bit if it stays, more if it comes off, more again if it turns.')
+    expect(words!.length).toBeLessThan(LONGEST.length)
   })
 
   it('says what a stop is like when you choose it, with one tick of the phone', () => {

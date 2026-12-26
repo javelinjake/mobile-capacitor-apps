@@ -56,7 +56,7 @@ Which is which:
 - **Comes off:** reel handle, salt shaker lid, hose joint, skylight catch, telescope focus knob.
 - **Turns:** hatch catch, big wheel gear, water butt tap, seed drill wheel, ghost train jaw, canteen urn tap, lens gear.
 
-- While you are learning, and nothing is lit, the page says Dov's rule of thumb again: "A bit if it stays put, more if it comes off, and more again if it turns." Which of the three this one is, is the puzzle. The widest stop is never right, so nobody says "the most".
+- While you are learning, and nothing is lit, the page says Dov's rule of thumb again: "A bit if it stays, more if it comes off, more again if it turns." Which of the three this one is, is the puzzle. The widest stop is never right, so nobody says "the most".
 - One stop out works, and says nothing. Two or more out is a mistake you can see: too tight goes on with a mallet and squeaks, too loose rattles. Something that stays put can only be too loose: there is no stop two below 0.1.
 - **"Print a test ring"**: one print of plastic and 15 minutes, and every stop that is two or more out is crossed off. It uses whatever plastic you have most of, and is remembered, so one is enough for a part.
 - Each fit repair gets a second clue saying which of the three it is. `check` tests that the words point at one.

@@ -16,7 +16,7 @@ const LIKE = [
 const BEFORE: Record<Knack, string> = {
   new: 'The one that’s lit is right. That’s just this once, to show you.',
   // Dov only says it the once, and it is all anybody needs to know. Which of the three this is, is the puzzle.
-  learning: 'A bit if it stays put, more if it comes off, and more again if it turns.',
+  learning: 'A bit if it stays, more if it comes off, more again if it turns.',
   hint: 'You’ve a feel for this now. It’s one of the ones that are lit.',
   usual: 'You know how this goes. Or it’s one of the ones that are lit.',
 }
