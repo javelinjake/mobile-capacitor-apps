@@ -3,6 +3,7 @@ import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Session } from '@/game/session'
 import { canFind, canOrder, doorTowards, find, gearBought, guide, isForJob, measured, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { createBeachcomber } from './beachcomber'
 import { createHand } from './hand'
 
 const FRAME = 1 / 20
@@ -24,14 +25,15 @@ const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: str
  * than `guide` would tell it, and buys what the pages say is missing. One that `looksIntoThings` goes up to anything broken
  * it can get to first, without waiting for anybody to ask. Its `hand` is how good it is at the bench. One that
  * `ordersByVan` sends for its filament and waits for the morning, and only goes to a counter for what it cannot pay the
- * van for.
+ * van for. One that `goesToTheBeach` does, some mornings, before anything else.
  */
 export interface RobotOptions {
   looksIntoThings?: boolean
   hand?: Hand
   ordersByVan?: boolean
+  goesToTheBeach?: boolean
 }
-export function createRobot(session: Session, { looksIntoThings = false, hand = 'neat', ordersByVan = false }: RobotOptions = {}) {
+export function createRobot(session: Session, { looksIntoThings = false, hand = 'neat', ordersByVan = false, goesToTheBeach = false }: RobotOptions = {}) {
   const shown = () => session.getShown()
   const save = (): Save => shown().save
   const bench = createHand(session, hand)
@@ -82,6 +84,7 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
       case 'ordering': return session.act(before => orderPlaced(village, before, slipFor(before)))
       case 'bedtime': return session.goToBed(sleepsInUntil(village, save()) ? 'slept-in' : 'slept')
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
+      case 'sorting': return beachcomber.sort()
       default: return session.closePage()
     }
   }
@@ -199,6 +202,8 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
     until(() => shown().line !== null || shown().page !== null, 1)
   }
 
+  const beachcomber = createBeachcomber(session, { goTo, goToThing, deal })
+
   function goToDoor(room: RoomId, to: RoomId) {
     goTo(room)
     tap(rooms[room].doors.find(door => door.to.room === to)!.at[0]!)
@@ -263,6 +268,8 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
     const now = save()
     if (now.minute >= IN_BED_BY)
       return goToBed()
+    if (goesToTheBeach && beachcomber.goAlong())
+      return
     const broken = looksIntoThings ? village.parts.filter(({ id }) => canFind(village, now, id)) : []
     const nearest = broken.find(({ id }) => ROOM_OF[id] === shown().room) ?? broken[0]
     if (nearest) {

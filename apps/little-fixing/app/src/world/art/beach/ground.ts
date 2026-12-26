@@ -78,15 +78,19 @@ function snowOnTheSand(brush: Brush) {
     sprinkle(-LEFT, WALL.foot, WIDTH, 80, { every: 12, chance: 0.7, salt: 176 }, (x, y) => box(brush, SNOW.shade, x, y, 3, 1))
   }
   // A few bare places when there is a lot of it, and when there is only a bit left, a few drifts.
-  sprinkle(-LEFT, WALL.foot + 6, WIDTH, 78, { every: 34, chance: isThick ? 0.4 : 0.75, salt: 178 }, (x, y, roll) => {
-    const [wide, tall] = [18 + Math.floor(roll * 26), 5 + Math.floor(roll * 10 % 1 * 5)]
-    if (y + tall > endsAt(x) || y + tall > endsAt(x + wide))
-      return
-    oval(brush, isThick ? SNOW.shade : SNOW.top, x, y, wide, tall)
-    oval(brush, isThick ? '#EBDDAF' : SNOW.face, x + 1, y + 1, wide - 2, tall - (isThick ? 1 : 2))
-    if (!isThick)
-      box(brush, SNOW.shade, x + 4, y + tall - 1, wide - 8, 1)
-  })
+  sprinkle(-LEFT, WALL.foot + 6, WIDTH, 78, { every: 34, chance: isThick ? 0.4 : 0.75, salt: 178 }, (x, y, roll) => driftOrBare(brush, x, y, roll, (at, foot) => foot <= endsAt(at)))
+}
+
+/** A drift, or a bare place when there is snow all round it, as long as both ends of it are far enough up the sand. */
+export function driftOrBare(brush: Brush, x: number, y: number, roll: number, isDry: (x: number, foot: number) => boolean) {
+  const isThick = snowNow() === 2
+  const [wide, tall] = [18 + Math.floor(roll * 26), 5 + Math.floor(roll * 10 % 1 * 5)]
+  if (!isDry(x, y + tall) || !isDry(x + wide, y + tall))
+    return
+  oval(brush, isThick ? SNOW.shade : SNOW.top, x, y, wide, tall)
+  oval(brush, isThick ? '#EBDDAF' : SNOW.face, x + 1, y + 1, wide - 2, tall - (isThick ? 1 : 2))
+  if (!isThick)
+    box(brush, SNOW.shade, x + 4, y + tall - 1, wide - 8, 1)
 }
 
 function seaWall(brush: Brush) {

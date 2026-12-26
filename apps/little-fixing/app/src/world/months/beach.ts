@@ -18,7 +18,22 @@ export const tideline: RoomMonths = {
   April: [stands('tulips', 640, 14), tulipRow(470, 22, 56), stands('yellow umbrella', 110, 62), strewn('petals', 180, -36, 90, 24), strewn('petals', 630, -36, 80, 24)],
 }
 
-/** There is nothing out there for a month to bring anything to, except the odd kite that got away. */
+/**
+ * A month does not get this far out by itself: it comes in the boat. What Mags has brought stands along the edge, where the
+ * sand is too wet to walk on, or goes on the posts of the old pier.
+ */
+const POSTS = { feet: 96, second: 28 }
+
 export const sandbank: RoomMonths = {
-  March: [flies('kite', 330, 60)],
+  June: [stands('deckchairs', 262, 78), stands('bucket and spade', 84, 172)],
+  July: [stands('parasol', 104, 78), stands('blue windbreak', 306, 172)],
+  August: [stands('ice cream sign', 88, 172), stands('green parasol', 262, 78), lies('heat', 170, 90)],
+  September: [stands('apple crates', 306, 172), perches('gull', 309, POSTS.feet, POSTS.second)],
+  October: [perches('pumpkin', 311, POSTS.feet, POSTS.second), perches('web', 303, POSTS.feet, 13)],
+  November: [stands('logs', 306, 172), perches('robin', 311, POSTS.feet, POSTS.second)],
+  December: [stands('little tree', 104, 78), perches('wreath', 324, POSTS.feet, 12)],
+  January: [stands('snowman', 104, 78), stands('sledge', 306, 172)],
+  February: [stands('windbreak', 306, 172), perches('robin', 311, POSTS.feet, POSTS.second)],
+  March: [stands('washing', 92, 78), flies('kite', 330, 60)],
+  April: [stands('yellow umbrella', 262, 78), stands('bucket and spade', 84, 172)],
 }

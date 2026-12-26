@@ -4,6 +4,7 @@ import { SNOW, snowNow } from '../kit/months'
 import { oval, sprinkle } from '../kit/shapes'
 import { water } from '../kit/water'
 import { box, CORAL, CREAM, outlined, picture, PLUM, scatter, shade, YELLOW } from '../paint'
+import { driftOrBare } from './ground'
 import { HORIZON, outAt, SANDBANK_PICTURE } from './layout'
 import { dinghy } from './things'
 
@@ -21,6 +22,9 @@ export function paintSandbank() {
   })
 }
 
+/** Snow stops where the last tide did. */
+const SNOW_ENDS = 0.64
+
 /** Dry in the middle, and wetter the nearer you are to the edge. */
 function theBank(brush: Brush) {
   const canvas = picture(WIDTH, HEIGHT, (dry) => {
@@ -35,10 +39,12 @@ function theBank(brush: Brush) {
         brush.drawImage(canvas, x + LEFT, y + TOP, 2, 2, x, y, 2, 2)
       else
         box(brush, out < 0.74 ? '#E6CC8C' : scatter(x / 2, y / 2, 211) < 0.015 ? '#EBDDAF' : '#E2C684', x, y, 2, 2)
-      if (snowNow() > 0 && out < 0.62 && Math.sin(x / 17 + y / 9) + Math.sin(x / 7 - y / 6) * 0.7 < (snowNow() === 2 ? 1.1 : -0.3))
-        box(brush, SNOW.face, x, y, 2, 2)
+      if (snowNow() === 2 && out < SNOW_ENDS)
+        box(brush, out > SNOW_ENDS - 0.03 ? SNOW.shade : SNOW.face, x, y, 2, 2)
     }
   }
+  if (snowNow() > 0)
+    sprinkle(-LEFT, 40, WIDTH, 180, { every: 30, chance: snowNow() === 2 ? 0.3 : 0.5, salt: 214 }, (x, y, roll) => driftOrBare(brush, x, y, roll, (at, foot) => outAt(at, foot) < SNOW_ENDS - 0.05))
   // Ribs in the sand, the way the water left them.
   sprinkle(-LEFT, 40, WIDTH, 180, { every: 26, chance: 0.8, salt: 213 }, (x, y, roll) => {
     if (outAt(x, y) > 0.74 && outAt(x + 14, y) < 0.94) {

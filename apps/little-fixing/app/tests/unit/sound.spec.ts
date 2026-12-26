@@ -65,7 +65,7 @@ describe('a small sound', () => {
   })
 
   it('is barely there when it is a step, and different on every ground', () => {
-    // 1. Set up: both feet on all four grounds
+    // 1. Set up: both feet on every ground there is
     const steps = GROUNDS.flatMap(ground => [0, 1].map(foot => drawSmall(footstep(ground, foot))))
 
     // 2. Do one thing: hold each against the click
@@ -73,7 +73,7 @@ describe('a small sound', () => {
 
     // 3. Check: at least 18 decibels less, and no two the same
     expect(Math.max(...under)).toBeLessThan(-18)
-    expect(new Set(steps.map(step => step.join())).size).toBe(8)
+    expect(new Set(steps.map(step => step.join())).size).toBe(GROUNDS.length * 2)
   })
 })
 
