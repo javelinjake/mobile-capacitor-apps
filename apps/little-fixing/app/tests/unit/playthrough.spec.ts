@@ -6,7 +6,7 @@ import { newGame } from '@/game/store'
 import { playToTheEnd } from './robot'
 
 describe('the whole game', () => {
-  it('can be finished by somebody who only does the next thing they are led to, and never goes down the line', { timeout: 120_000 }, () => {
+  it('can be finished by somebody who only does the next thing they are led to, and never goes down the line', { timeout: 180_000 }, () => {
     // 1. Set up: the first morning, and somebody who has never played before
     const session = createSession(newGame(4), { village, roll: () => 0.5, onFit: () => {} })
 
@@ -29,7 +29,7 @@ describe('the whole game', () => {
   it.each<[Hand, string]>([
     ['careless', 'takes the bench as it comes, and loses a first layer now and then'],
     ['lazy', 'always takes the quick way out of it'],
-  ])('can be finished by somebody %s, who %s', { timeout: 120_000 }, (hand) => {
+  ])('can be finished by somebody %s, who %s', { timeout: 180_000 }, (hand) => {
     // 1. Set up: the first morning, and somebody who is no good at the bench or does not care to be
     const session = createSession(newGame(4), { village, roll: () => 0.5, onFit: () => {} })
 

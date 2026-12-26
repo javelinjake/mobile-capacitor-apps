@@ -3,7 +3,7 @@ import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Halt } from '@/game/ride'
 import type { Session } from '@/game/session'
-import { canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, measured, OPENS_WITH, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, measured, onTheStep, OPENS_WITH, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
 import { expect } from 'vitest'
 import { createBeachcomber, sortTen } from './beachcomber'
 import { createHand } from './hand'
@@ -327,7 +327,8 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     if (isRiding())
       until(() => !isRiding(), 30)
     const now = save()
-    if (now.minute >= (isOnThisSide('bedroom') ? IN_BED_BY : ON_THE_WAY_HOME_BY))
+    // However late it is, nobody goes to bed with the last tram waiting for them.
+    if (now.minute >= (isOnThisSide('bedroom') ? IN_BED_BY : ON_THE_WAY_HOME_BY) && !isLastTramWaiting(village, now))
       return goToBed()
     if (goesToTheBeach && beachcomber.goAlong())
       return
@@ -362,6 +363,11 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     }
     if (sendForIt())
       diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room}: sends for ${list.join()}`)
+    // What it is short of is in the parcel on the step. The printer's page says so, and the line at the bottom does not.
+    if (onTheStep(save()).some(({ spools }) => list.some(item => spools[item as PlasticId]))) {
+      goToThing('garden', 'parcel')
+      return deal()
+    }
     // What is on its way is nothing to buy.
     if (ordersByVan)
       list = list.filter(item => !save().deliveries.some(({ spools }) => spools[item as PlasticId]))
