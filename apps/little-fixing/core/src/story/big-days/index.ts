@@ -1,6 +1,7 @@
 import type { BigDayWords } from './types'
 import { madeForADay } from '../../rules/big-day-set-ups'
 import { clocksForward } from './clocks-forward'
+import { eggHunt } from './egg-hunt'
 import { longTable } from './long-table'
 import { mendingMorning } from './mending-morning'
 import { pancakeRace } from './pancake-race'
@@ -8,6 +9,8 @@ import { wakingTheTrees } from './waking-the-trees'
 
 export { CARVED, LIST_WAS, listWords, livingWithIt, villageClocks } from './clocks-forward-game'
 export * from './clocks-forward-says'
+export { eggWords, hardWords, huntWords, seekerWords, whereWords } from './egg-hunt-game'
+export { hidingWords } from './egg-hunt-places'
 export { mendingThings, type ThingWords } from './mending-morning-things'
 export * from './pancake-race-game'
 export type { BigDayEnd, BigDayThingWords, BigDayWords, Says } from './types'
@@ -32,6 +35,7 @@ export const bigDayWords: Record<string, BigDayWords> = {
   // March
   'clocks-forward': clocksForward,
   // April
+  'egg-hunt': eggHunt,
 }
 
 /** What is said about something you print for a big day, and which day it is for. Null for anything else. */

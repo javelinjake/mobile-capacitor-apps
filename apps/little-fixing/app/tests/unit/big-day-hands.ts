@@ -1,7 +1,8 @@
 import type { HowItWent, Save } from '@ld/little-fixing-core'
 import type { Hand } from './hand'
 import type { Session } from '@/game/session'
-import { bigDayDone, bigDaySoFar, clocksGame, longTableGame, mendingGame, pancakeGame, putOnThisYear, setUps, village, wakingGame } from '@ld/little-fixing-core'
+import { bigDayDone, bigDaySoFar, broughtTo, clocksGame, eggGame, longTableGame, mendingGame, pancakeGame, putOnThisYear, setUps, village, wakingGame } from '@ld/little-fixing-core'
+import { eggsIn, hiddenWell } from '../../../core/tests/hide-well'
 
 /**
  * How the robot plays each big day: every move it makes, as how it would go if it walked off after it. Somebody neat thinks,
@@ -13,6 +14,7 @@ export const BIG_DAY_HANDS: Record<string, (save: Save, hand: Hand, thing?: stri
   'waking-the-trees': wakingTheTrees,
   'pancake-race': pancakeRace,
   'clocks-forward': oneClock,
+  'egg-hunt': eggHunt,
 }
 
 function mendingMorning(save: Save, hand: Hand): HowItWent[] {
@@ -54,6 +56,15 @@ function pancakeRace(save: Save, hand: Hand): HowItWent[] {
     const went = pancakeGame.wentOff('grip-thick', 'walk', flips)
     return { went, place: pancakeGame.placeOf(went) }
   })
+}
+
+/** Hides all twelve where each of the three has said that they will look. Anybody else puts one in each place they come to. */
+function eggHunt(save: Save, hand: Hand): HowItWent[] {
+  const brought = broughtTo(save, 'egg-hunt')
+  const old = eggGame.stillOut(save)
+  const places = eggGame.PLACES.map(({ id }) => id).filter(id => id !== old?.place)
+  const hidden = hand === 'neat' ? hiddenWell(save, brought) : eggsIn(brought).map((kind, index) => ({ kind, place: places[index]! }))
+  return hidden.map((_, index) => eggGame.howItWent(eggGame.hunt(save, hidden.slice(0, index + 1), old)))
 }
 
 /** Puts on whichever it is standing at, a button at a time, the way it says. Somebody careless has pressed everything first, to see. */

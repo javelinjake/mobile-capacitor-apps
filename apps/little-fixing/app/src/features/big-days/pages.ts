@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { BigDayPageProps } from './page-props'
 import { ClocksForwardPage } from './clocks-forward/ClocksForwardPage'
+import { EggHuntPage } from './egg-hunt/EggHuntPage'
 import { LongTablePage } from './long-table/LongTablePage'
 import { MendingMorningPage } from './mending-morning/MendingMorningPage'
 import { PancakeRacePage } from './pancake-race/PancakeRacePage'
@@ -25,4 +26,5 @@ export const BIG_DAY_PAGES: Record<string, (props: BigDayPageProps) => ReactNode
   // March
   'clocks-forward': ClocksForwardPage,
   // April
+  'egg-hunt': EggHuntPage,
 }

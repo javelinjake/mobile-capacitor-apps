@@ -3,6 +3,7 @@ import type { Patch, Reward } from './quests'
 import type { PlasticId, Who } from './types'
 import type { Direction } from './walk'
 import clocksForward from './big-days/clocks-forward.json'
+import eggHunt from './big-days/egg-hunt.json'
 import longTable from './big-days/long-table.json'
 import mendingMorning from './big-days/mending-morning.json'
 import pancakeRace from './big-days/pancake-race.json'
@@ -84,6 +85,7 @@ const written: Record<string, unknown> = {
   // March
   'clocks-forward': clocksForward,
   // April
+  'egg-hunt': eggHunt,
 }
 
 export const setUps = written as Record<string, SetUp>

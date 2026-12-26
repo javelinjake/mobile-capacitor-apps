@@ -31,6 +31,7 @@ describe('the big days, to somebody who plays by what the bottom line says', () 
     ['waking-the-trees', 62, { neat: 'all', careless: 'most', lazy: 'none' }],
     ['pancake-race', 65, { neat: 'second', careless: 'third', lazy: 'last' }],
     ['clocks-forward', 77, { neat: 'nine', careless: 'most', lazy: 'few' }],
+    ['egg-hunt', 83, { neat: 'everybody', careless: 'two', lazy: 'one' }],
   ])('is gone to in the spring as well: %s, well and badly', { timeout: 60_000 }, (id, day, wanted) => {
     // 1. Set up: a village with everything mended, just as it opens, and three people with different hands
     const everywhere = village.areas.map(area => area.id)

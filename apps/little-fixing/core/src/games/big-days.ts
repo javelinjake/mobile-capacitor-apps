@@ -3,10 +3,11 @@
  * marble, a ring or a “let go” without anybody minding. In the order of the year.
  */
 
-// April
-
 // March
 export * as clocksGame from './clocks-forward'
+
+// April
+export * as eggGame from './egg-hunt'
 
 // June
 export * as longTableGame from './long-table'

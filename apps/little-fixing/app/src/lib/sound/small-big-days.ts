@@ -1,10 +1,12 @@
 import type { Drawing } from './small'
 import type { ClockSound } from './small-clocks-forward'
+import type { EggSound } from './small-egg-hunt'
 import type { LongTableSound } from './small-long-table'
 import type { MendingSound } from './small-mending-morning'
 import type { PancakeSound } from './small-pancake-race'
 import type { WakingSound } from './small-waking-the-trees'
 import { CLOCK_DRAWINGS } from './small-clocks-forward'
+import { EGG_DRAWINGS } from './small-egg-hunt'
 import { LONG_TABLE_DRAWINGS } from './small-long-table'
 import { MENDING_DRAWINGS } from './small-mending-morning'
 import { PANCAKE_DRAWINGS } from './small-pancake-race'
@@ -22,6 +24,8 @@ export type BigDaySound
     | PancakeSound
   // March
     | ClockSound
+  // April
+    | EggSound
 
 export const BIG_DAY_DRAWINGS: Readonly<Record<string, Drawing>> = {
   // May
@@ -41,4 +45,5 @@ export const BIG_DAY_DRAWINGS: Readonly<Record<string, Drawing>> = {
   // March
   ...CLOCK_DRAWINGS,
   // April
+  ...EGG_DRAWINGS,
 }
