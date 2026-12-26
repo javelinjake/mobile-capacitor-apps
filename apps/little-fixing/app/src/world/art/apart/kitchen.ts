@@ -66,12 +66,15 @@ export const toaster: Bits = {
   },
   laid: { 'screw-left': SCREW_DOWN, 'screw-right': SCREW_DOWN },
   failed: {
-    draw: solid(either(part(rounded(2), 0, 0.3, 0.74, 0.72), part(rounded(3), 0.64, 0, 1, 1)), CREAMY, (brush, width, height) => {
-      for (let x = 4; x < width * 0.6; x += 4)
-        box(brush, CREAMY[2], x, height * 0.42, 1, height * 0.2)
-      box(brush, CORAL[1], width * 0.76, height * 0.26, width * 0.14, height * 0.48)
+    // A plain bar, with a red end to press.
+    draw: solid(part(rounded(3), 0, 0.1, 1, 0.68), CREAMY, (brush, width, height) => {
+      for (let x = 4; x < width * 0.4; x += 4)
+        box(brush, CREAMY[2], x, height * 0.24, 1, height * 0.3)
+      box(brush, CORAL[1], width * 0.72, 0, width, height)
+      box(brush, CORAL[0], width * 0.72, height * 0.17, width, 1)
+      box(brush, CORAL[2], width * 0.72, height * 0.5, width, 2)
     }),
-    at: 0.4,
+    at: 0.3,
     goes: 'right',
   },
 }

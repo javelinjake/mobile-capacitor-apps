@@ -1,7 +1,9 @@
 import type { BreakId } from '@ld/little-fixing-core'
-import type { Brush } from '../paint'
-import { box, picture, PLUM } from '../paint'
-import { INK } from './ink'
+import type { Goes, Rows } from './breaking'
+import { box, picture } from '../paint'
+import { breaking, FALLS } from './breaking'
+
+export { FALLS } from './breaking'
 
 /**
  * What each kind of break looks like. The same coral bar every time, so the only thing that is different is what went wrong
@@ -70,13 +72,10 @@ export const BREAK_ICONS: Record<`break-${BreakId}`, readonly string[]> = {
   ],
 }
 
-/** Room left all round a thing that is broken, because half of one that snaps falls away from the other half. */
-export const FALLS = 8
-
 /** Where it broke: that many pixels in from its left, or from its top, and which end of it went. */
 export interface BrokenAt {
   at: number
-  goes: 'right' | 'left' | 'up' | 'down'
+  goes: Goes
 }
 
 /**
@@ -106,111 +105,15 @@ function facingBack(source: HTMLCanvasElement, goes: BrokenAt['goes']): HTMLCanv
   })
 }
 
-/** Up and down the edge of a break, in pixels. It is never the same twice running. */
-const JAGS = [0, 2, 3, 1, 2, 0, 1, 3]
-/** The inside of a plastic is paler than the outside of it. */
-const RAW = 'rgba(255, 243, 220, 0.85)'
-const SHINE = INK.W!
-
-/** Paints only where there is something painted already. */
-function onIt(brush: Brush, paint: () => void) {
-  brush.globalCompositeOperation = 'source-atop'
-  paint()
-  brush.globalCompositeOperation = 'source-over'
-}
-
-/** One side of a break: everything up to it, or everything past it. The edge is `edge(row)`, raw, with a dark line outside. */
-function sideOf(whole: HTMLCanvasElement, edge: (row: number) => number, isPast: boolean): HTMLCanvasElement {
-  return picture(whole.width, whole.height, (brush) => {
-    for (let row = 0; row < whole.height; row++) {
-      const at = edge(row)
-      const [from, wide] = isPast ? [at, whole.width - at] : [0, at]
-      if (wide <= 0)
-        continue
-      brush.drawImage(whole, from, row, wide, 1, from, row, wide, 1)
-      onIt(brush, () => {
-        box(brush, RAW, isPast ? at : at - 3, row, 3, 1)
-        box(brush, PLUM, isPast ? at : at - 1, row, 1, 1)
-      })
-    }
-  })
-}
-
-/** Paints the whole thing broken from `at` on, going right, with `FALLS` of room all round. `isLying` when it goes across and not up or down. */
-type Paint = (brush: Brush, whole: HTMLCanvasElement, at: number, isLying: boolean) => void
-
-/** A star of light, as on anything that has been rubbed smooth. */
-function sparkle(brush: Brush, x: number, y: number) {
-  box(brush, SHINE, x - 1, y, 3, 1)
-  box(brush, SHINE, x, y - 1, 1, 3)
-  box(brush, INK.H!, x, y, 1, 1)
-}
-
-const HOW: Record<BreakId, Paint> = {
-  /** In two, and the end that went has dropped away from the rest. */
-  snapped(brush, whole, at) {
-    const edge = (row: number) => at + JAGS[row % JAGS.length]!
-    brush.drawImage(sideOf(whole, edge, false), FALLS, FALLS)
-    brush.drawImage(sideOf(whole, edge, true), FALLS + 5, FALLS + 4)
-  },
-
-  /** Lying, each column hangs a little lower than the last, and two of them run. Standing up, it has spread. */
-  melted(brush, whole, at, isLying) {
-    const { width, height } = whole
-    const long = width - at
-    const most = Math.min(FALLS - 2, Math.max(3, Math.round(height * 0.4)))
-    for (let column = 0; column < width; column++) {
-      const along = Math.max(0, column + 1 - at) / long
-      const by = Math.round(most * along ** 1.4)
-      const isRunning = [0.4, 0.8].some(where => along > 0 && Math.abs(along - where) * long < 1.5)
-      const [down, high] = isLying ? [by, height - Math.round(by * 0.3) + (isRunning ? 5 : 0)] : [-Math.floor(by / 2), height + by]
-      brush.drawImage(whole, column, 0, 1, height, FALLS + column, FALLS + down, 1, high)
-    }
-    onIt(brush, () => {
-      for (let column = at + 2; column < width - 2; column++) {
-        const along = (column - at) / long
-        if (along % 0.5 < 0.3)
-          box(brush, SHINE, FALLS + column, FALLS + Math.round((isLying ? most * along ** 1.4 : 0) + height * 0.3), 1, 1)
-      }
-    })
-  },
-
-  /** It stops, cleanly, and there are only dots where the rest of it was. */
-  missing(brush, whole, at) {
-    const gone = picture(whole.width, whole.height, (dots) => {
-      dots.drawImage(whole, 0, 0)
-      dots.globalCompositeOperation = 'source-in'
-      box(dots, SHINE, 0, 0, whole.width, whole.height)
-      dots.globalCompositeOperation = 'source-over'
-      for (let row = 0; row < whole.height; row++) {
-        for (let column = 0; column < whole.width; column++) {
-          if (column < at + 1 || (column - at) % 3 !== 2 || row % 3 !== 1)
-            dots.clearRect(column, row, 1, 1)
-        }
-      }
-    })
-    brush.drawImage(gone, FALLS, FALLS)
-    brush.drawImage(sideOf(whole, () => at, false), FALLS, FALLS)
-  },
-
-  /** Its end has gone round, a bit shorter than it was, and it shines. */
-  worn(brush, whole, at) {
-    const { width, height } = whole
-    const long = Math.max(2, Math.round((width - at) * 0.8))
-    brush.drawImage(whole, 0, 0, at, height, FALLS, FALLS, at, height)
-    for (let column = 0; column < long; column++) {
-      const along = column / long
-      const high = Math.max(3, Math.round(height * (0.25 + 0.75 * Math.sqrt(1 - along ** 2))))
-      // The last of it is the last of the whole one, so the dark line round it is still all the way round.
-      const from = at + Math.round(column * (width - 1 - at) / (long - 1))
-      brush.drawImage(whole, from, 0, 1, height, FALLS + at + column, FALLS + Math.floor((height - high) / 2), 1, high)
-    }
-    onIt(brush, () => {
-      for (let step = 1; step < long - 1; step++)
-        box(brush, SHINE, FALLS + at + step, FALLS + Math.round(height * (0.2 + 0.3 * (step / long) ** 2)), 1, 1)
-    })
-    sparkle(brush, FALLS + at + long, FALLS + Math.round(height * 0.16))
-  },
+/** A picture as rows of colours, for `breaking` to work on. All clear where there is no canvas to ask. */
+function rowsOf(source: HTMLCanvasElement): Rows {
+  const { width, height } = source
+  const pixels = source.getContext('2d')?.getImageData(0, 0, width, height).data
+  const letters = (at: number) => pixels![at]!.toString(16).padStart(2, '0')
+  return Array.from({ length: height }, (_row, y) => Array.from({ length: width }, (_pixel, x) => {
+    const at = (y * width + x) * 4
+    return pixels && pixels[at + 3]! > 127 ? `#${letters(at)}${letters(at + 1)}${letters(at + 2)}`.toUpperCase() : null
+  }))
 }
 
 /** How far along the break is, once the picture faces the way it is drawn. */
@@ -225,6 +128,10 @@ function alongTo({ width, height }: HTMLCanvasElement, { at, goes }: BrokenAt): 
 export function broken(whole: HTMLCanvasElement, how: BreakId, where: BrokenAt): HTMLCanvasElement {
   const { goes } = where
   const ready = facing(whole, goes)
-  const done = picture(ready.width + FALLS * 2, ready.height + FALLS * 2, brush => HOW[how](brush, ready, alongTo(whole, where), goes === 'left' || goes === 'right'))
+  const rows = breaking(rowsOf(ready), how, alongTo(whole, where), goes)
+  const done = picture(ready.width + FALLS * 2, ready.height + FALLS * 2, brush => rows.forEach((row, y) => row.forEach((colour, x) => {
+    if (colour)
+      box(brush, colour, x, y, 1, 1)
+  })))
   return facingBack(done, goes)
 }
