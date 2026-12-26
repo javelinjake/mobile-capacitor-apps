@@ -43,7 +43,7 @@ The check only proves that everything is there. The tests at the end prove that 
 | | File | What goes in it |
 | --- | --- | --- |
 | 9 | `world/art/people/cast/villages/<id>.ts`, and a line in its `index.ts` | The three figures, from the same kit as everybody else. No two people in the game may look alike from behind. |
-| 10 | `world/art/villages/<id>/` | The painting. |
+| 10 | `world/art/villages/<id>/` | The painting. A colour written as `#8FD6CC` belongs in here: ESLint refuses one in `features`, so the map strip, the stall and the last scene take theirs from this folder. |
 | 11 | `world/places/villages/<id>/`, and a line in its `index.ts` | The three rooms as the camera sees them. Every job is a sprite with `part`, and looks different once it is mended. |
 | 12 | `world/art/icons/villages/<id>.ts`, and a line | An icon for each job, twelve letters by twelve. |
 | 13 | `features/measuring/villages/<id>.ts`, and a line | What the callipers close on, for every size: `'<job> <size>'`. |
