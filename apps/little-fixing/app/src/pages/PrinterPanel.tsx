@@ -68,7 +68,7 @@ function OneThing({ page: at, shown: { save }, style, play, wanted, onOther }: P
   const isJob = wanted.for === 'job'
   // A copy for the stall can be in something prettier. It is the usual plastic until you say so, unless that has run out.
   const hasALook = wanted.for === 'stall' && canHaveAFinish(village, save, item, FOR_THE_STALL) && finishesLeft(village, save).length > 0
-  const [look, setLook] = useState<Look | null>(whyNotSale(village, save, printer, item) ? null : 'plain')
+  const [look, setLook] = useState<Look | null>(() => whyNotSale(village, save, printer, item) ? null : 'plain')
   const reason = whyNotPrint(village, save, at, wanted)
   const busy = bench ? null : othersBusy(save, printer)
   const isReady = isJob ? plastic !== null : !hasALook || look !== null

@@ -7,6 +7,8 @@ const spools = (count: number) => `${count} ${count === 1 ? 'spool' : 'spools'}`
 
 /** One spool out of a parcel. */
 export interface Spooled {
+  /** Its own in this parcel: "spool-PLA 2" is the second of that sort. */
+  id: string
   /** The icon it is drawn with. */
   icon: string
   /** "PLA", or "Silk". */
@@ -16,7 +18,7 @@ export interface Spooled {
 
 /** Everything in a parcel, a spool at a time, in the order of the rack. */
 export function spoolsIn(village: Village, { spools: plain, finishes = {} }: Delivery): Spooled[] {
-  const each = (count: number, spool: Spooled) => Array.from({ length: count }, () => spool)
+  const each = (count: number, spool: Omit<Spooled, 'id'>) => Array.from({ length: count }, (_, index) => ({ id: `${spool.icon} ${index + 1}`, ...spool }))
   return [
     ...village.plastics.flatMap(({ id }) => each(plain[id] ?? 0, { icon: `spool-${id}`, name: id, prints: PRINTS_A_SPOOL })),
     ...village.finishes.flatMap(({ id, name }) => each(finishes[id] ?? 0, { icon: `spool-${id}`, name, prints: village.rules.finishes.printsInASpool })),
@@ -45,10 +47,10 @@ export function whenItComes(village: Village, save: Save): string {
 }
 
 /** What has come and what is still to, so that nobody orders it twice. */
-export function alreadyOrdered(village: Village, save: Save): string[] {
+export function alreadyOrdered(village: Village, save: Save): { id: string, words: string }[] {
   return [
-    ...onTheStep(save).length > 0 ? ['There’s a parcel on your step now.'] : [],
-    ...onTheWay(save).map(delivery => `Coming ${whichMorning(save.day, delivery.day)}: ${contents(village, delivery)}.`),
+    ...onTheStep(save).slice(0, 1).map(({ id }) => ({ id, words: 'There’s a parcel on your step now.' })),
+    ...onTheWay(save).map(delivery => ({ id: delivery.id, words: `Coming ${whichMorning(save.day, delivery.day)}: ${contents(village, delivery)}.` })),
   ]
 }
 
@@ -115,7 +117,7 @@ export const left = (prints: number) => prints === 0 ? 'None left' : `${prints} 
 export const priceWords = (byVan: number, village: Village, plastic: PlasticId) => `${pounds(byVan)}, not ${pounds(village.plastics.find(({ id }) => id === plastic)!.costs)}`
 
 /** What is special about a finish, and its price. */
-export const finishWords = (village: Village, id: FinishId) => {
+export function finishWords(village: Village, id: FinishId): string {
   const { costs = 0, inShort } = finishCalled(village, id)
   return `${pounds(costs)}. ${inShort}`
 }

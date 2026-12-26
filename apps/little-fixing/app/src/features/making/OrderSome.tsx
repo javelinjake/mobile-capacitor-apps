@@ -20,7 +20,7 @@ export function OrderSome({ save, wanted, isTile = false, onOrder }: { save: Sav
     return null
   const day = comesOn(village, save)
   const when = `for ${day === save.day + 1 ? 'the morning' : dayName(day)}`
-  if (isTile)
+  if (isTile) {
     return (
       <button type="button" className="btn btn-outline lf-go lf-order-some" onClick={onOrder}>
         <span>Order some</span>
@@ -28,6 +28,7 @@ export function OrderSome({ save, wanted, isTile = false, onOrder }: { save: Sav
         <span className="text-sm">{when}</span>
       </button>
     )
+  }
   const isHere = onTheStep(save).some(({ spools }) => missing.some(id => spools[id]))
   const coming = missing.map(id => onItsWay(save, id)).find(next => next !== null)
   return (

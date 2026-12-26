@@ -61,8 +61,8 @@ describe('the icons', () => {
 
 describe('a thing in a finish', () => {
   it('is the same shape in other colours, with the same plum outline', () => {
-    // 1. Set up: the plain dragon eggs
-    const plain = squaresOf(iconUrl('dragon-eggs'))
+    // 1. Set up: a way to see a drawing's shape and nothing else, and one to count its plum
+    const plumIn = (id: string) => squaresOf(iconUrl(id)).filter(({ colour }) => colour === INK.K).length
     const shapeOf = (id: string) => outlinedRows(id).map(row => row.replace(/[^.]/g, 'K'))
 
     // 2. Do one thing: draw them in all four
@@ -71,8 +71,8 @@ describe('a thing in a finish', () => {
     // 3. Check: the shape never changes, the outline stays, and no two of the five look alike
     expect(drawn.map(shapeOf)).toEqual(drawn.map(() => shapeOf('dragon-eggs')))
     expect(new Set([iconUrl('dragon-eggs'), ...drawn.map(iconUrl)]).size).toBe(5)
-    const outline = (squares: typeof plain) => squares.filter(({ colour }) => colour === INK.K).length
-    expect(outline(squaresOf(iconUrl(drawn[0]!)))).toBeGreaterThan(0)
+    expect(plumIn('dragon-eggs')).toBeGreaterThan(0)
+    expect(drawn.map(plumIn)).toEqual(drawn.map(() => plumIn('dragon-eggs')))
   })
 })
 
