@@ -49,14 +49,29 @@ Each is a list of layers in `core/src/games/apart.ts`. `check` proves each one c
 
 ## The pier's games
 
-You mended them. Now they work, one go each a day, free.
+**Built.** You mended them. Now they work, one go each a day, free.
 
 | Game | Opens with | How it plays | With no timing |
 | --- | --- | --- | --- |
-| Hook a duck | Hook a duck rings | Ducks go round. Lower the hook when one is under it. The number underneath is the prize | "Hold the water" stops them, and you pick |
-| The claw | Claw finger | Slide it along, slide it back, drop it. It grips as well as the finger you fitted: a neat one holds, a droopy one does not | There is none |
+| Hook a duck | Hook a duck rings | Eight ducks go round. Lower the hook when a ring is under it. Three tries to a go, and it says whether you were too soon or too late. The number underneath is the prize | "Hold the water" stops them, and you pick. With "Steady lights" it is held already |
+| The claw | Claw finger | Slide it along, slide it back, drop it, once. It grips as well as the finger you fitted: of a hundred things right under it, a neat finger holds 95, one that will do 75, a poor one 40, less a little for a heavy thing and for catching one by its edge | There is none |
 
-Prizes: a finish, a dragon egg, a card for the notice board, a duck. There are nine ducks to collect, and they line up on your bath.
+**Prizes.** Each has somewhere to go, or it is not offered.
+
+- **A duck**, for the edge of your bath. There are nine, each with a name and a line, and you never win one twice.
+- **A dragon egg**, in the box for the stall.
+- **A small spool of a finish**, two prints. Not until the stall is up, because that is all a finish is for, and Pat's van goes by the same rule. Until then there is an egg in its place.
+- **A card for the notice board.** Not until there is a board that does something (`isBoardUp`), nor with three cards on it already. Until then number 4 is not on the water.
+
+**A game never gives nothing.** Missing gives a kind word and tomorrow's go. Dropping the claw on bare floor, or on the bear, is not a go at all: the bear lives there. What comes of a go is settled and saved the moment the hook or the claw goes down, so closing the page loses nothing and gives no new tries.
+
+**When the claw drops something, it says why.** The day has one roll of the dice. If the middle would have held on that roll, it says so. If a neater finger would have, it says that. If neither, it was bad luck, and nobody pretends otherwise.
+
+**By ear, and without looking.** There is a small sound as each duck comes to the hook, early enough to press after hearing it. Everything in the claw's case is on a list for a screen reader, and one press sends the claw to it.
+
+Olwen and Mr Cole say something as you turn away, one of three things for each way it can end, and have something to say about it later in the day. A go you have not had they mention now and then, never every time. When whoever runs it is not there, there is something to read instead.
+
+The rules are in `core/src/games` with every number in `numbers.json`, the words in `core/src/story/games.ts`, and the pages in `app/src/features/pier-games`. Today's go is `goes` on the save, and the ducks are in `finds` with ids that start `duck-`. The simulated player who never misses a go is not a day later to the light than the one who never has one.
 
 ## The stall
 
@@ -84,6 +99,9 @@ You are never told off for a wrong one. `check` tests that each customer's words
 - Nothing comes off while something is on top of it, and every one of the twelve can be finished.
 - A neat claw finger holds more often than a droopy one, over a thousand goes with the same dice.
 - With the water held, hook a duck reads no clock.
+- Bare floor and the bear are not a go, and a prize with nowhere to go is never offered.
+- What the claw says would have held does hold, on the same day's dice.
+- A press up to half a second after the sound of a duck has that duck.
 - For each kind of customer, exactly one answer does best.
 - Each find and each duck is counted once.
 

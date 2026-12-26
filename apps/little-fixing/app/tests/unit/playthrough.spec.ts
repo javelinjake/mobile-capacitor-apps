@@ -11,15 +11,16 @@ describe('the whole game', () => {
     const session = createSession(newGame(4), { village, roll: () => 0.5, onFit: () => {} })
 
     // 2. Do one thing: play, until the morning after the light comes back
-    const { save, mended, mendedAway, leastCash, visited, lately } = playToTheEnd(session)
+    const { save, mended, mendedAway, leastCash, visited, played, lately } = playToTheEnd(session)
 
-    // 3. Check: all 60 are in with nothing wrong at the bench, the story has been told, every place at home has been seen but the beach, which nobody sends you to, and it took until November
+    // 3. Check: all 60 are in with nothing wrong at the bench, the story has been told, every place at home has been seen but the beach, which nobody sends you to, both games on the pier have been played, and it took until November
     expect(mended, lately).toBe(60)
     expect(Object.values(save.fitted).filter(({ mistake }) => mistake)).toEqual([])
     expect(mendedAway).toBe(0)
     expect(save.seen).toEqual(expect.arrayContaining(['the-note', 'meeting-ida', 'coming-down', 'the-light', 'last-tram', 'morning-after']))
     const atHome = Object.values(rooms).filter(({ id }) => haltFor(id) === RAILCAR_HOME && id !== 'railcar')
     expect(atHome.filter(({ id }) => !visited.has(id)).map(({ id }) => id)).toEqual(['tideline', 'sandbank'])
+    expect(Math.min(...Object.values(played))).toBeGreaterThan(0)
     expect(leastCash).toBeGreaterThanOrEqual(0)
     expect(save.day).toBeGreaterThanOrEqual(43)
     expect(save.day).toBeLessThanOrEqual(52)
