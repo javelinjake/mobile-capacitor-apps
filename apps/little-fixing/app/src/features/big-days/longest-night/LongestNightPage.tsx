@@ -181,7 +181,7 @@ export function LongestNightPage({ save, brought, style, isCalm, soFar, done, le
       foot={foot()}
     >
       {/* Its room is there before it is, so that the tree is the same size all evening. */}
-      {!isOnTheHill && <p className={`text-base leading-tight ${isLamps ? '' : 'invisible'}`}>{count(told.length, out.length)}</p>}
+      {!isOnTheHill && <p className={`text-base ${isLamps ? '' : 'invisible'}`}>{count(told.length, out.length)}</p>}
     </MatPage>
   )
 

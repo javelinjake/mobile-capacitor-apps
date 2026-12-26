@@ -37,8 +37,8 @@ export function Answers({ cracker: { joke, endings }, said, isAsked, picked, tal
         ))}
       </div>
       {!areShown && (
-        <div className="self-start text-base">
-          {tally.map(line => <p key={line} className="leading-snug">{line}</p>)}
+        <div className="self-start">
+          {tally.map(line => <p key={line} className="text-base">{line}</p>)}
         </div>
       )}
     </div>

@@ -19,9 +19,9 @@ export function byPixel(width: number, height: number, at: (x: number, y: number
     const image = brush.createImageData(width, height)
     for (let y = 0; y < height; y++) {
       for (let x = 0; x < width; x++) {
-        const pixel = at(x, y)
-        if (pixel)
-          image.data.set(pixel, (y * width + x) * 4)
+        at(x, y)?.forEach((level, part) => {
+          image.data[(y * width + x) * 4 + part] = level
+        })
       }
     }
     brush.putImageData(image, 0, 0)
