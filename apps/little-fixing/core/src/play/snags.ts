@@ -13,6 +13,7 @@ import { ownPrinters } from '../rules/helpers'
 import { find, salePlastic, uses } from '../rules/items'
 import { isQuiet, orderStage, whyNotSale } from '../rules/printing'
 import { partWords } from '../story/parts'
+import { couldOrder, isOnTheStep, onItsWay, PARCEL_WAITING } from './ordering'
 
 /** What stands between you and a print, and what to do about it: a bigger printer, more room, plastic, or waiting. */
 
@@ -74,6 +75,9 @@ function needsLargePrinter(village: Village, save: Save, id: string): Next {
   return (reason === 'no-room' ? nextPlace(village, save) : null) ?? { words: `${capital(thing)} needs a large printer. Dov will know`, to: { who: 'Dov' } }
 }
 
+/** The other way of getting some, once you know about it and have the money for three. */
+const orOrder = (village: Village, save: Save, plastic?: PlasticId) => couldOrder(village, save, plastic) ? ', or order some' : ''
+
 /** For anybody who could not print a thing without it. */
 const PATS_SPARE: Next = { words: 'Pat has a spool going spare', to: counterOf('Pat') }
 
@@ -83,19 +87,34 @@ function moreOfTheSame(village: Village, save: Save, id: string): Next | null {
   const isPartWay = save.asked.includes(id) && save.fitted[id] && save.fitted[id].pieces < (part.pieces ?? 1)
   if (!isPartWay || save.fitted[id]!.plastic !== part.plastic || save.spools[part.plastic] >= uses(part))
     return null
+  if (isOnTheStep(save, part.plastic))
+    return PARCEL_WAITING
+  const coming = onItsWay(save, part.plastic)
+  if (coming)
+    return coming
   const { soldBy } = village.plastics.find(plastic => plastic.id === part.plastic)!
-  return whyNotSpool(village, save, part.plastic) ? null : { words: `You need more ${part.plastic}. ${soldBy} sells it`, to: counterOf(soldBy) }
+  if (!whyNotSpool(village, save, part.plastic))
+    return { words: `You need more ${part.plastic}. ${soldBy} sells it${orOrder(village, save, part.plastic)}`, to: counterOf(soldBy) }
+  // Dov has none until his reel is mended, and the van has it all the same.
+  return couldOrder(village, save, part.plastic) ? { words: `You need more ${part.plastic}. Order some from your notebook`, to: null } : null
 }
 
 /**
- * Never which one: that is for you to work out. With no money for any and none going spare, there is still something else
- * to print, so nothing here sends you anywhere.
+ * Never which one: that is for you to work out. What you have already paid for comes first. With no money for any and none
+ * going spare, there is still something else to print, so nothing here sends you anywhere.
  */
 function outOfPlastic(village: Village, save: Save): Next {
+  if (isOnTheStep(save))
+    return PARCEL_WAITING
+  if (hasOneSpare(village, save))
+    return PATS_SPARE
+  const coming = onItsWay(save)
+  if (coming)
+    return coming
   const spool = village.plastics.find(({ id }) => !whyNotSpool(village, save, id))
   if (spool)
-    return { words: `You’re out of plastic. ${spool.soldBy} sells it`, to: counterOf(spool.soldBy) }
-  return hasOneSpare(village, save) ? PATS_SPARE : { words: 'Saving up for more plastic', to: null }
+    return { words: `You’re out of plastic. ${spool.soldBy} sells it${orOrder(village, save)}`, to: counterOf(spool.soldBy) }
+  return { words: 'Saving up for more plastic', to: null }
 }
 
 /** What the orders in the book need next: printing, or the plastic to print them in, which everybody knows. */
@@ -111,7 +130,10 @@ export function ordersToPrint(village: Village, save: Save, workshop: (slot: num
         lacking.add(salePlastic(village, save, item))
     }
   }
-  const spool = village.plastics.find(({ id }) => lacking.has(id) && !whyNotSpool(village, save, id))
+  if ([...lacking].some(plastic => isOnTheStep(save, plastic)))
+    return PARCEL_WAITING
+  // Nothing to go out for when it is in the van already.
+  const spool = village.plastics.find(({ id }) => lacking.has(id) && !onItsWay(save, id) && !whyNotSpool(village, save, id))
   if (spool)
     return { words: `You need more ${spool.id} for the orders`, to: counterOf(spool.soldBy) }
   return hasOneSpare(village, save) ? PATS_SPARE : null

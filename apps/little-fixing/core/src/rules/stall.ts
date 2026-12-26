@@ -1,8 +1,8 @@
-import type { Answer, Save, Village } from './types'
+import type { Answer, FinishId, Save, Village } from './types'
 import { isSaturday } from './calendar'
 import { createDice } from './dice'
+import { copyKey, copySells, readCopy } from './finishes'
 import { STALL_SELLS } from './helpers'
-import { findItem } from './items'
 import { hasStall, runPrinters } from './printing'
 import { bank } from './takings'
 import { rules } from './village'
@@ -21,6 +21,7 @@ export interface Talker {
   /** 0 to 3: the order they come in, and where their answer goes in `closeStall`. */
   index: number
   item: string
+  finish?: FinishId
   /** What the ticket says. */
   price: number
   /** The most they will pay, in pounds and pence. Never for the player to see. */
@@ -31,7 +32,7 @@ export interface Talker {
 
 export interface StallDay {
   talkers: Talker[]
-  /** The rest, which sell at the ticket price without a word. */
+  /** The rest, which sell at the ticket price without a word. As the box has them: `readCopy` for the finish. */
   quietly: string[]
 }
 
@@ -64,9 +65,10 @@ export function stallDay(village: Village, save: Save): StallDay {
   const box = Object.keys(save.stock).sort().flatMap(item => Array.from({ length: save.stock[item]! }, () => item))
   const sold = dice.shuffle(box).slice(0, STALL_SELLS)
   const talking = dice.int(fewestToTalk, mostToTalk)
-  const talkers = sold.slice(0, talking).map((item, index) => {
-    const price = findItem(village, item).sells
-    return { index, item, price, limit: Math.round(price * dice.int(paysFrom, paysTo)) / 100, roll: dice.int(0, 999) }
+  const talkers = sold.slice(0, talking).map((key, index) => {
+    const copy = readCopy(key)
+    const price = copySells(village, copy)
+    return { index, ...copy, price, limit: Math.round(price * dice.int(paysFrom, paysTo)) / 100, roll: dice.int(0, 999) }
   })
   return { talkers, quietly: sold.slice(talking) }
 }
@@ -98,13 +100,13 @@ export function closeStall(village: Village, save: Save, evening: StallDay, answ
     return save
   const talked = evening.talkers.map((talker) => {
     const says = answers[talker.index] ?? 'ticket'
-    return { item: talker.item, says, ...answer(village, talker, says) }
+    return { item: talker.item, key: copyKey(talker), says, ...answer(village, talker, says) }
   }).filter(({ bought }) => bought)
-  const sales = [...talked, ...evening.quietly.map(item => ({ item, paid: findItem(village, item).sells }))]
+  const sales = [...talked, ...evening.quietly.map(key => ({ key, paid: copySells(village, readCopy(key)) }))]
   const friends = talked.filter(({ says }) => says === 'whose').map(({ item }) => item)
   const after = {
     ...save,
-    stock: takeOut(save.stock, sales.map(({ item }) => item)),
+    stock: takeOut(save.stock, sales.map(({ key }) => key)),
     friends: [...save.friends, ...friends],
     lastStall: save.day,
   }
@@ -113,7 +115,7 @@ export function closeStall(village: Village, save: Save, evening: StallDay, answ
 
 /** An evening drawn from this box, and not from one that has been sold out of since. An empty one is no evening at all. */
 function isInTheBox(save: Save, { talkers, quietly }: StallDay): boolean {
-  const items = [...talkers.map(({ item }) => item), ...quietly]
+  const items = [...talkers.map(copyKey), ...quietly]
   return items.length > 0 && items.every(item => items.filter(other => other === item).length <= (save.stock[item] ?? 0))
 }
 

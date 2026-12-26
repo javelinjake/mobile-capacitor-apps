@@ -1,11 +1,14 @@
 import type { PlasticId, SkillId } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
+import type { Look } from '@/features/making/Finishes'
 import type { At, Wanted } from '@/features/making/wanted'
-import { findItem, FOR_THE_STALL, nextToSettle, printCopy, printJob, told, toSettle, uses, village } from '@ld/little-fixing-core'
+import { canHaveAFinish, findItem, finishesLeft, FOR_THE_STALL, nextToSettle, printCopy, printJob, told, toSettle, uses, village, whyNotSale } from '@ld/little-fixing-core'
 import { useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { openBench } from '@/features/bench/open'
 import { AboutIt, Plastics, SamePlastic } from '@/features/making/Choosing'
+import { Finishes } from '@/features/making/Finishes'
+import { OrderSome } from '@/features/making/OrderSome'
 import { Running } from '@/features/making/Running'
 import { minutesFor, mostWanted, nameOf, toPrint, whyNotPrint } from '@/features/making/wanted'
 import { WhatToPrint } from '@/features/making/WhatToPrint'
@@ -68,21 +71,33 @@ function OneThing({ page: at, shown: { save }, style, play, wanted, onOther }: P
   const isJob = wanted.for === 'job'
   const isStillThere = at.plastic !== undefined && at.item === item && save.spools[at.plastic] >= uses(findItem(village, item))
   const [plastic, setPlastic] = useState<PlasticId | null>(isStillThere ? at.plastic! : null)
-  const [isJustPrinting, setJustPrinting] = useState(false)
+  const [isJustPrinting, setJustPrinting] = useState(at.item === item && at.isAsItIs === true)
+  // A copy for the stall can be in something prettier. It is the usual plastic until you say so, unless that has run out.
+  const hasALook = wanted.for === 'stall' && canHaveAFinish(village, save, item, FOR_THE_STALL) && finishesLeft(village, save).length > 0
+  const [look, setLook] = useState<Look | null>(() => whyNotSale(village, save, printer, item) ? null : 'plain')
   const reason = whyNotPrint(village, save, at, wanted)
   const busy = bench ? null : othersBusy(save, printer)
-  const isReady = !isJob || plastic !== null
+  const isReady = isJob ? plastic !== null : !hasALook || look !== null
   const first = isJob && !reason && !isJustPrinting ? nextToSettle(village, save, item, 'before', printer) : null
 
-  /** This page stays under the bench, as you left it, to come back to. */
+  /** This page stays underneath, as you left it, to come back to from the bench or from the slip for the van. */
+  const stayHere = () => play.open({ kind: 'printer', printer, bench, item, plastic: plastic ?? undefined, isAsItIs: isJustPrinting })
+
   function goToTheBench(skill: SkillId, inPlastic?: PlasticId) {
-    play.open({ kind: 'printer', printer, bench, item, plastic: plastic ?? undefined })
+    stayHere()
     openBench(play, { kind: 'bench', part: item, skill, at: { printer, bench, plastic: inPlastic } })
   }
 
+  function orderSome() {
+    stayHere()
+    play.open({ kind: 'ordering' })
+  }
+
+  const orderTile = <OrderSome save={save} wanted={wanted} isTile onOrder={orderSome} />
+
   function print() {
     if (!isJob)
-      return play.act(before => printCopy(village, before, printer, item, order?.id ?? FOR_THE_STALL))
+      return play.act(before => printCopy(village, before, printer, item, order?.id ?? FOR_THE_STALL, hasALook && look !== 'plain' ? look! : undefined))
     if (toSettle(village, save, item, printer).includes('layer'))
       return goToTheBench('layer', plastic!)
     play.act(before => printJob(village, before, printer, item, plastic!, bench))
@@ -91,6 +106,7 @@ function OneThing({ page: at, shown: { save }, style, play, wanted, onOther }: P
   return (
     <Panel
       title={nameOf(village, item)}
+      beside={onOther ? <button type="button" className="btn btn-outline lf-other min-h-11! shrink-0 px-3 text-base" onClick={onOther}>Something else</button> : null}
       style={style}
       onClose={play.closePage}
       footer={reason
@@ -102,7 +118,7 @@ function OneThing({ page: at, shown: { save }, style, play, wanted, onOther }: P
                 ? <button key="bench" type="button" className="btn btn-primary flex-1" onClick={() => goToTheBench(first)}>To the bench</button>
                 : (
                     <button key="print" type="button" className="btn btn-primary lf-go flex-1" disabled={!isReady} onClick={print}>
-                      <span>{isReady ? `Print ${itOrThem(village, item)}${bench ? ' here' : ''}` : 'Pick a plastic'}</span>
+                      <span>{isReady ? `Print ${itOrThem(village, item)}${bench ? ' here' : ''}` : isJob ? 'Pick a plastic' : 'Pick a spool'}</span>
                       {' '}
                       <span className="text-sm">{`Ready at ${readyAt(save, minutesFor(village, save, at, wanted))}`}</span>
                     </button>
@@ -111,9 +127,14 @@ function OneThing({ page: at, shown: { save }, style, play, wanted, onOther }: P
           )}
     >
       <div className="lf-making">
-        <AboutIt save={save} at={at} wanted={wanted} onOther={onOther} />
+        <AboutIt save={save} at={at} wanted={wanted} />
         {reason
-          ? <p className="lf-why">{whyNotWords(village, save, at, wanted, reason)}</p>
+          ? (
+              <>
+                <p className="lf-why">{whyNotWords(village, save, at, wanted, reason)}</p>
+                {reason === 'no-plastic' ? <OrderSome save={save} wanted={wanted} onOrder={orderSome} /> : null}
+              </>
+            )
           : first
             ? (
                 <>
@@ -124,8 +145,10 @@ function OneThing({ page: at, shown: { save }, style, play, wanted, onOther }: P
             : (
                 <>
                   {isJob
-                    ? <Plastics save={save} item={item} chosen={plastic} namesPlastic={namesPlastic} onChoose={setPlastic} />
-                    : <SamePlastic save={save} item={item} />}
+                    ? <Plastics save={save} item={item} chosen={plastic} namesPlastic={namesPlastic} beside={orderTile} onChoose={setPlastic} />
+                    : hasALook
+                      ? <Finishes save={save} at={at} item={item} chosen={look} beside={orderTile} onChoose={setLook} />
+                      : <SamePlastic save={save} item={item} />}
                   {bench ? <p>{`Slower than the ones at home, but you are standing next to ${nextTo(bench, item)}.`}</p> : null}
                   {busy ? <p>{busy}</p> : null}
                 </>

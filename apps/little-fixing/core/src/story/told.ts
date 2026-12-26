@@ -45,7 +45,7 @@ export function readyThisMorning(count: number): Line[] {
 }
 
 // Printing.
-/** The same words whichever plastic it is: the game never says which one is right. */
+/** The same words whichever plastic it is, or finish: the game never says which one is right. */
 export function printStarted(name: string, plastic: string, minutes: number): Line[] {
   return [tell(`${name}, in ${plastic}. Ready in ${howLong(minutes)}.`)]
 }
@@ -162,6 +162,19 @@ export function onThePegboard(left: number): Line[] {
 export function spoolBought(plastic: string, prints: number): Line[] {
   return [tell(`A spool of ${plastic}. That’s ${prints} prints, or ${prints - 1} and a mistake.`)]
 }
+
+/** The free one, which costs you your card. There is always another card. */
+export function spoolForACard(plastic: string): Line[] {
+  return [tell(`A spool of ${plastic}, for one full card. The new card’s blank. It won’t be for long.`)]
+}
+
+/** A slip for the van, paid for. `when` is "tomorrow", or "on Thursday". */
+export function ordered(when: string): Line[] {
+  return [tell(`That’s in for the van, and paid for. It’ll be on your step ${when}, at seven.`)]
+}
+
+/** As you wake up, and the van has been. */
+export const vanCame: Line[] = [tell('The van’s been. There’s a parcel on your step.')]
 
 /** Pat says it every time. */
 export const spare: Line[] = [pat('Oh, take that. I’ve one going spare.')]

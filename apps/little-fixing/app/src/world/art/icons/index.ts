@@ -1,8 +1,9 @@
-import { picture, stamp } from '../paint'
+import { readCopy } from '@ld/little-fixing-core'
+import { dyed, picture, stamp } from '../paint'
 import { DAYS } from './days'
+import { inkIn } from './finished'
 import { HARBOUR_AND_ALLOTMENTS } from './harbour-and-allotments'
 import { HOME_AND_STREET } from './home-and-street'
-import { INK } from './ink'
 import { PIER_AND_STATION } from './pier-and-station'
 import { SPOOLS } from './spools'
 import { THINGS } from './things'
@@ -10,8 +11,9 @@ import { WORKS_TO_LIGHTHOUSE } from './works-to-lighthouse'
 
 /**
  * A small picture of everything you can make, buy or be handed. Ids are the ones in `village.json`, and these:
- * `parcel`, `coin`, `ticket`, `drawing-quarter`, `lens-gear-piece`, and `spool-PLA` with one for each other plastic. What is
- * on a day of the calendar is in `days.ts`.
+ * `parcel`, `coin`, `ticket`, `drawing-quarter`, `lens-gear-piece`, and `spool-PLA` with one for each other plastic and
+ * each finish. What is on a day of the calendar is in `days.ts`. Anything can be asked for in a finish as well, the way the
+ * box for the stall keeps it: `dragon-eggs in silk`.
  */
 export const ICONS: Record<string, readonly string[]> = {
   ...HOME_AND_STREET,
@@ -32,7 +34,7 @@ const NEXT_TO = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const
 
 /** The rows of an icon with its plum outline round it: 14 rows of 14. An id with no icon is all clear. */
 export function outlinedRows(id: string): string[] {
-  const rows = ICONS[id] ?? []
+  const rows = ICONS[readCopy(id).item] ?? []
   const letter = (across: number, down: number) => rows[down]?.[across] ?? CLEAR
   const isPainted = (across: number, down: number) => letter(across, down) !== CLEAR && letter(across, down) !== HOLE
   return Array.from({ length: ICON_SIZE }, (_row, y) =>
@@ -59,6 +61,8 @@ function kept<Kept>(made: Map<string, Kept>, key: string, make: () => Kept): Kep
 /** The shape of an icon and nothing else, holes and all. */
 const shapeRows = (id: string) => outlinedRows(id).map(row => row.replace(/[^.]/g, 'K'))
 
+const inkOf = (id: string) => inkIn(readCopy(id).finish)
+
 const paintRows = (rows: string[], ink: Record<string, string>) => picture(ICON_SIZE, ICON_SIZE, brush => stamp(brush, rows, ink))
 
 /** The rows as a drawing made of squares, a run of one colour at a time. It is sharp at any size and needs no canvas. */
@@ -72,14 +76,17 @@ function drawingUrl(rows: string[], ink: Record<string, string>): string {
   return `data:image/svg+xml,${encodeURIComponent(drawing)}`
 }
 
-/** An icon for the world. Everybody gets the same canvas, so draw from it and never on it. */
-export const icon = (id: string): HTMLCanvasElement => kept(canvases, id, () => paintRows(outlinedRows(id), INK))
+/**
+ * An icon for the world. Everybody gets the same canvas, so draw from it and never on it. It is painted once and kept, so a
+ * month never dyes it: a print is as green in October as it was in May.
+ */
+export const icon = (id: string): HTMLCanvasElement => kept(canvases, id, () => dyed(null, () => paintRows(outlinedRows(id), inkOf(id))))
 
 /** What a hook with nothing on it yet shows: the shape of the icon in one flat colour. */
 export const silhouette = (id: string, colour: string): HTMLCanvasElement => kept(canvases, `${id} ${colour}`, () => paintRows(shapeRows(id), { K: colour }))
 
 /** An icon for an `<img>`. Make it a whole number of times `ICON_SIZE` across, so every pixel comes out the same size. */
-export const iconUrl = (id: string): string => kept(urls, id, () => drawingUrl(outlinedRows(id), INK))
+export const iconUrl = (id: string): string => kept(urls, id, () => drawingUrl(outlinedRows(id), inkOf(id)))
 
 /** A silhouette for an `<img>`. */
 export const silhouetteUrl = (id: string, colour: string): string => kept(urls, `${id} ${colour}`, () => drawingUrl(shapeRows(id), { K: colour }))

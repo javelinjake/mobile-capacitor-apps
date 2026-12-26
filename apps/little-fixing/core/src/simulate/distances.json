@@ -2,7 +2,7 @@
   "home": {
     "size": [26, 20],
     "ways": { "street": [25, 13], "allotments": [0, 13] },
-    "spots": { "part-gate-handle": [13, 11] },
+    "spots": { "part-gate-handle": [13, 11], "step": [11, 7] },
     "buildings": [
       { "name": "The house", "door": [13, 6], "inside": 19, "holds": ["bed", "box-room", "part-printer-feet", "part-shelf-pegs", "part-shower-bracket"] },
       { "name": "The garage", "door": [17, 6], "inside": 6, "holds": ["garage"] }

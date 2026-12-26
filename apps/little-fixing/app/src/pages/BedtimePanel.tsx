@@ -36,7 +36,7 @@ export function BedtimePanel({ shown: { save }, style, play }: PageProps<'bedtim
         <>
           <button type="button" className="btn btn-outline" onClick={play.closePage}>Not yet</button>
           {isLate
-            ? <button type="button" className={`btn flex-1 ${until ? 'btn-outline' : 'btn-primary'}`} onClick={() => play.goToBed()}>Sleep until 7</button>
+            ? <button type="button" className={`btn flex-1 px-2 ${until ? 'btn-outline' : 'btn-primary'}`} onClick={() => play.goToBed()}>Sleep until 7</button>
             : <button type="button" className="btn btn-outline flex-1" onClick={() => play.act(sitDown)}>Just sit down</button>}
           {until ? <button type="button" className="btn btn-primary w-full" onClick={() => play.goToBed('slept-in')}>{`Sleep in until ${told.untilWhen(save.day, until)}`}</button> : null}
         </>

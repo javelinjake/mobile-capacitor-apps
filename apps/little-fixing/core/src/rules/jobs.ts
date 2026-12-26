@@ -1,6 +1,7 @@
 import type { AreaId, Fitted, Part, PlaceId, Print, Save, Village } from './types'
 import { NEAT_PAYS_MORE } from '../bench/numbers'
 import { createDice } from './dice'
+import { printKey } from './finishes'
 import { everyPart, find, forSale, isDone } from './items'
 import { bank } from './takings'
 
@@ -221,9 +222,10 @@ function putSparesAway(village: Village, save: Save, partId: string): Save {
 /** Into the box for the Saturday stall. A spare piece of the lens gear is no use to anybody, so it is just gone. */
 export function intoTheBox(village: Village, save: Save, prints: readonly Print[]): Save {
   const stock = { ...save.stock }
-  for (const { part } of prints) {
-    if (forSale(village, save).some(({ id }) => id === part))
-      stock[part] = (stock[part] ?? 0) + 1
+  for (const print of prints) {
+    const key = printKey(print)
+    if (forSale(village, save).some(({ id }) => id === print.part))
+      stock[key] = (stock[key] ?? 0) + 1
   }
   return { ...save, stock }
 }

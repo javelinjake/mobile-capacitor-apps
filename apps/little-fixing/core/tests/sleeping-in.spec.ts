@@ -9,6 +9,7 @@ import { wake } from '../src/play/waking'
 import { bigDayOn } from '../src/rules/big-days'
 import { BEDTIME, DAY_STARTS, DAYS_IN_A_YEAR, FULL_DAY } from '../src/rules/calendar'
 import { passTime, sleep } from '../src/rules/day'
+import { placeOrder } from '../src/rules/deliveries'
 import { asksToday } from '../src/rules/jobs'
 import { FOR_THE_STALL } from '../src/rules/printing'
 import { newSave } from '../src/rules/save'
@@ -182,6 +183,23 @@ describe('sleeping in', () => {
 
     // 3. Check: nothing but bed, and then Thursday
     expect(until).toEqual([null, 11])
+  })
+
+  it('gets up for a parcel, on the morning it comes', () => {
+    // 1. Set up: an empty Monday with filament ordered before the van went, ordered after it had gone, and on the step already
+    const ordering = monday({ cash: 200, minute: 16 * 60 })
+    const slip = { spools: { PLA: 3 }, finishes: {} }
+    const [before, after] = [ordering, { ...ordering, minute: 18 * 60 }].map(save => placeOrder(village, save, slip)) as [Save, Save]
+    const onTheStep = monday({ deliveries: [{ id: 'van-1', day: 7, spools: { PLA: 3 } }] })
+
+    // 2. Do one thing: see how far the bed would go in each, and sleep in after the second
+    const until = [monday(), before, after, onTheStep].map(save => sleepsInUntil(village, save))
+    const morning = sleepIn(village, after)
+
+    // 3. Check: Thursday with nothing coming, and otherwise Tuesday, Wednesday, and nowhere until it is opened
+    expect(until).toEqual([11, 9, 10, null])
+    expect([morning.day, morning.deliveries.map(({ day }) => day)]).toEqual([10, [10]])
+    expect(wake(village, after, morning, 'slept-in').says).toEqual(expect.arrayContaining([...told.sleptIn(10), ...told.vanCame]))
   })
 
   it('says the day it will really stop on, all through a game', () => {

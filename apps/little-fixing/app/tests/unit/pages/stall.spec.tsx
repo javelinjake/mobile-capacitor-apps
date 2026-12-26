@@ -1,7 +1,8 @@
 import type { Save, Talker } from '@ld/little-fixing-core'
-import { rooms, stallDay, village } from '@ld/little-fixing-core'
+import { customers, rooms, stallDay, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { asking } from '@/features/board/stall-words'
 import { standInCanvas } from '../canvas'
 import { gameWith, openPage } from '../page'
 
@@ -179,6 +180,43 @@ describe('the stall', () => {
     // 3. Check: nine to begin with, and none at the end
     expect(before).toBe('Your stall on the pier with the lights on. On the table: Vent clips (9)')
     expect(screen.getByRole('img').getAttribute('aria-label')).toBe('Your stall on the pier with the lights on. On the table: nothing left')
+  })
+
+  it('names the finish a thing is in, while they hold it up and when it has sold', () => {
+    // 1. Set up: one box of dragon eggs in silk, on a Saturday when whoever stops will pay what is on the ticket
+    const stock = { 'dragon-eggs in silk': 1 }
+    const { save } = gameWith({ ...SATURDAY, stock }).getShown()
+    const day = Array.from({ length: 50 }, (_, week) => 6 + week * 7).find((saturday) => {
+      const [talker] = stallDay(village, { ...save, day: saturday }).talkers
+      return talker!.limit >= talker!.price
+    })!
+    openStall(stock, { day })
+    const asked = screen.getByRole('dialog').textContent
+
+    // 2. Do one thing: keep to the ticket
+    press('Keep to £32')
+    press(NEXT)
+
+    // 3. Check: £32 is a third more than £24, and the line for it says silk
+    expect(EGGS).toBe(24)
+    expect(asked).toContain('£32')
+    expect(lines()).toEqual(['Dragon eggs, silk£32'])
+  })
+
+  it('has silk ones on the table, and calls them silk in the middle of a sentence', () => {
+    // 1. Set up: somebody who names what they have picked up, and two sorts of dragon egg. The box has only silk ones in
+    const customer = { ...customers[0]!, says: 'How much for {thing}?', does: '' }
+    const copies = [{ item: 'dragon-eggs' }, { item: 'dragon-eggs', finish: 'silk' as const }]
+
+    // 2. Do one thing: ask about each, and look along the table
+    const said = copies.map(copy => asking(customer, { ...copy, price: 24, limit: 24, index: 0, roll: 0 }).says)
+    openStall({ 'dragon-eggs in silk': 9 })
+    const table = screen.getByRole('img').getAttribute('aria-label')
+
+    // 3. Check: the two are not mixed up in words, and there are eight silk ones and one in somebody’s hand
+    expect(new Set(said).size).toBe(2)
+    expect(said[1]).toMatch(/silk/)
+    expect(table).toMatch(/On the table: Dragon eggs, silk \(8\)$/)
   })
 
   it('is only a table once the evening is over', () => {

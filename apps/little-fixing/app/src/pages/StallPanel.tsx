@@ -1,7 +1,7 @@
 import type { Answer, Save } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
 import type { Evening } from '@/game/evening'
-import { fifthOff, hasStory, pounds, stallClosed, village } from '@ld/little-fixing-core'
+import { copyKey, fifthOff, hasStory, pounds, stallClosed, village } from '@ld/little-fixing-core'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { MovingPicture } from '@/features/board/MovingPicture'
@@ -134,7 +134,7 @@ function Stall({ save, evening, at, step }: { save: Save, evening: Evening, at: 
   const customer = step === 'over' ? null : evening.people[at] ?? null
   const held = step === 'asking' && customer ? at : null
   const table = useMemo(() => onTheTable(evening, held), [evening, held])
-  const holds = held === null ? null : evening.stall.talkers[held]!.item
+  const holds = held === null ? null : copyKey(evening.stall.talkers[held]!)
   const getPaint = useCallback(async () => {
     const { setStall } = await import('@/features/board/stall-picture')
     return setStall({ save, table, customer, holds })

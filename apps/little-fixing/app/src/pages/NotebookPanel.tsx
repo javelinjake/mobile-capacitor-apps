@@ -10,8 +10,8 @@ import { Tabs } from '@/features/notebook/Tabs'
 import { VillageMap } from '@/features/notebook/VillageMap'
 
 /** Who needs what, what day it is and what is coming, what has been ordered, and where everything is. The clock stops while it is open. */
-export function NotebookPanel({ shown, style, play }: PageProps<'notebook'>) {
-  const [tab, setTab] = useState<Tab>('people')
+export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: PageProps<'notebook'>) {
+  const [tab, setTab] = useState<Tab>(startsOn ?? 'people')
   const page = useRef<HTMLDivElement>(null)
 
   // Each tab starts at the top. The map starts at you, like any map.
@@ -25,6 +25,12 @@ export function NotebookPanel({ shown, style, play }: PageProps<'notebook'>) {
       scroller.scrollTop = you.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientHeight * 0.58
   }, [tab])
 
+  // Shutting the slip comes back to the orders, where it was opened from.
+  const fillInASlip = () => {
+    play.open({ kind: 'notebook', tab: 'orders' })
+    play.open({ kind: 'ordering' })
+  }
+
   return (
     <Panel
       title="Notebook"
@@ -37,7 +43,7 @@ export function NotebookPanel({ shown, style, play }: PageProps<'notebook'>) {
         <Tabs value={tab} onChange={setTab} />
         {tab === 'people' ? <People shown={shown} onShow={play.follow} /> : null}
         {tab === 'days' ? <Days save={shown.save} /> : null}
-        {tab === 'orders' ? <Orders save={shown.save} /> : null}
+        {tab === 'orders' ? <Orders save={shown.save} onSlip={fillInASlip} /> : null}
         {tab === 'map' ? <VillageMap shown={shown} onRide={play.catchTram} /> : null}
       </div>
     </Panel>

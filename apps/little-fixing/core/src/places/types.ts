@@ -49,6 +49,8 @@ export type Use
   /** A bigger place to work, with its price on it. Gone once it is yours. */
     | { kind: 'for-sale', place: PlaceId }
     | { kind: 'bed' } | { kind: 'pegboard' } | { kind: 'tram-stop' } | { kind: 'stall' }
+  /** Filament that came by van. Gone once every parcel is open. */
+    | { kind: 'delivery' }
 
 export interface Thing {
   /** Its own in this room. */

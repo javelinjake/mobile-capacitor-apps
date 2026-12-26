@@ -5,6 +5,7 @@ import { isFree, lightAt, MONTHS, rooms, village, weatherOn } from '@ld/little-f
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
 import { LEANS } from '@/world/air/lean'
+import { icon, ICONS } from '@/world/art/icons'
 import { dyeOf, outThere, SNOW, wearing } from '@/world/art/kit/months'
 import { paintOutside } from '@/world/art/lighthouse/outside'
 import { paintKite } from '@/world/art/months/spring'
@@ -161,6 +162,39 @@ describe('what a month does to a place', () => {
     expect(dry.every(found => found > 0)).toBe(true)
     expect(wet).toEqual([0, 0])
     expect(cold).toEqual([1, 0])
+  })
+
+  it('never changes the colour of a print, whichever month you see it in first', () => {
+    // 1. Set up: a tomato, which has a green stalk, that nobody has seen before
+    const seenFirstIn = (month: Month) => strokesOf(dressed('allotments', month), () => icon(`tomatoes-seen-in-${month}`))
+    ICONS['tomatoes-seen-in-May'] = ICONS['tomatoes-seen-in-October'] = ['GGLg']
+
+    // 2. Do one thing: see it for the first time outdoors in October, and in May
+    const [october, may] = [seenFirstIn('October'), seenFirstIn('May')]
+    delete ICONS['tomatoes-seen-in-May']
+    delete ICONS['tomatoes-seen-in-October']
+
+    // 3. Check: painted, and in the same greens
+    expect(october).toContain('#48B06E')
+    expect(october).toBe(may)
+  })
+
+  it('leaves the green tape on a parcel green, whatever it has done to the grass', () => {
+    // 1. Set up: one parcel from the van, on the step in May, in October and in January
+    const parcel = places.garden.sprites.find(({ name }) => name === 'parcel')!
+    const paintedIn = (month: Month) => {
+      const dress = dressed('garden', month)
+      return strokesOf(dress, () => paintedFor(dress, 'garden', parcel, () => (parcel.looks as (look: string) => HTMLCanvasElement)('1')))
+    }
+
+    // 2. Do one thing: look at it in each
+    const [may, october, january] = (['May', 'October', 'January'] as const).map(paintedIn)
+
+    // 3. Check: the very same parcel, tape and all, with January’s frost lying on top
+    expect(may).toContain('#48B06E')
+    expect(october).toBe(may)
+    expect(january!.startsWith(may!)).toBe(true)
+    expect(january).not.toBe(may)
   })
 
   it('has no patch of sun, no moon and no stars under cloud', () => {

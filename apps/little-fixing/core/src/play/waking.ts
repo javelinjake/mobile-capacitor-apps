@@ -1,6 +1,7 @@
 import type { Save, Village } from '../rules/types'
 import type { Outcome } from './outcome'
 import { isSaturday } from '../rules/calendar'
+import { onTheStep } from '../rules/deliveries'
 import { hasCracked } from '../rules/jobs'
 import { hasStall } from '../rules/printing'
 import * as told from '../story/told'
@@ -27,10 +28,10 @@ const MOST_BOXES = 3
 
 /**
  * `morning` is the save after the night, and `evening` the one before it. How you slept, then what yesterday’s repairs
- * have changed or something new, then what is ready, then the weather. That is three boxes at most, and it stays at three:
- * the weather is the first to go, then with two repairs to speak of a good night’s sleep goes without saying, and then so
- * does what is ready, which the light by the printers says as well. Only the repairs are never left out, however many there
- * were, because nothing else ever explains them.
+ * have changed or something new, then a parcel on the step, then what is ready, then the weather. That is three boxes at
+ * most, and it stays at three: the weather is the first to go, then with two repairs to speak of a good night’s sleep goes
+ * without saying, and then so do what is ready, which the light by the printers says as well, and the parcel, which you
+ * walk past. Only the repairs are never left out, however many there were, because nothing else ever explains them.
  */
 export function wake(village: Village, evening: Save, morning: Save, night: Night): Outcome {
   if (morning.day === evening.day)
@@ -42,11 +43,13 @@ export function wake(village: Village, evening: Save, morning: Save, night: Nigh
   const how = night === 'slept' && (changes.length > 1 || isScene) ? [] : HOW[night](morning)
   const ready = morning.shelf.length - evening.shelf.length
   const boxes = [...how, ...says]
-  if (ready > 0 && boxes.length < MOST_BOXES)
-    boxes.push(...told.readyThisMorning(ready))
-  if (!isScene && boxes.length < MOST_BOXES)
-    boxes.push(...told.weatherThisMorning(morning))
-  return { save, says: boxes }
+  const besides = [
+    ...(onTheStep(morning).length > onTheStep(evening).length ? told.vanCame : []),
+    ...(ready > 0 ? told.readyThisMorning(ready) : []),
+    ...(isScene ? [] : told.weatherThisMorning(morning)),
+  ]
+  const room = Math.max(0, MOST_BOXES - boxes.length)
+  return { save, says: [...boxes, ...besides.slice(0, room)] }
 }
 
 function somethingNew(village: Village, save: Save): Outcome {

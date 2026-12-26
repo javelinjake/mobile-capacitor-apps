@@ -17,6 +17,7 @@ import * as told from '../story/told'
 import { lookOf, neatly } from './bench'
 import { isBeside, lookInto } from './finding'
 import { jobState } from './job-state'
+import { parcelOpened } from './ordering'
 import { tell } from './outcome'
 import { isLastTramWaiting } from './scenes'
 import { sleepsInUntil } from './sleeping-in'
@@ -67,6 +68,7 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'pegboard': return 'Look at the pegboard'
     case 'tram-stop': return save.fitted['tram-lever'] ? 'Catch the tram' : 'Look at the tram stop'
     case 'stall': return stallIsOn(save) ? 'Open the stall' : 'Look at the stall'
+    case 'delivery': return 'Open the parcel'
   }
 }
 
@@ -130,6 +132,7 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'pegboard': return { save, says: [], then: { kind: 'pegboard' } }
     case 'tram-stop': return atTheStop(save)
     case 'stall': return atTheStall(save)
+    case 'delivery': return parcelOpened(village, save)
   }
 }
 

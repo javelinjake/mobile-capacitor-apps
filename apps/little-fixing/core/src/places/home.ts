@@ -1,5 +1,6 @@
 import type { Save } from '../rules/types'
 import type { Room } from './types'
+import { onTheStep } from '../rules/deliveries'
 import { inMonths, isMorningAfter, isPlanted } from '../story/when'
 import { allYear, look, rather } from './saying'
 import { tiles } from './types'
@@ -149,6 +150,8 @@ export const garden: Room = {
         ],
       },
     },
+    // Along from the front door, on the side nobody walks: the gate is straight down, and the garage is the other way.
+    { id: 'parcel', at: tiles(11, 7), tap: tiles(11, 6), when: save => onTheStep(save).length > 0, use: { kind: 'delivery' } },
     { id: 'butt', at: tiles(9, 6), tap: tiles(9, 5), use: allYear(look('Look in the water butt', 'The water butt. Full of rain, and one very calm frog.'), rather(inMonths('December', 'January', 'February'), 'The water butt. There’s ice on the top, and one very calm frog somewhere underneath it.')) },
     { id: 'beans', at: tiles(15, 8, 2), tap: tiles(15, 7, 2), use: allYear(look('Look at the beans', 'Runner beans. They’ve already run as far as the top.'), rather(isPlanted('beans', 'coming'), 'Runner beans. They’ve only just set off.'), rather(isPlanted('beans', 'bare'), 'Canes, for runner beans. They’ve run off for the winter.')) },
     { id: 'sign', at: tiles(17, 12), tap: tiles(17, 11), use: { kind: 'look', label: 'Read the sign', says: ['Right: the high street. Left: the allotments. Somebody has added “ha”.'] } },

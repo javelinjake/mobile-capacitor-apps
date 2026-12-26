@@ -4,6 +4,7 @@ import type { AreaId, Save, Village, Who } from '../rules/types'
 import { rooms } from '../places/rooms'
 import { bigDayOn, bigDays } from '../rules/big-days'
 import { DAY_STARTS, DAYS_IN_A_MONTH, firstOfTheMonth, isFriday, isSaturday, monthOf, MONTHS, yearOf } from '../rules/calendar'
+import { onTheStep, onTheWay } from '../rules/deliveries'
 import { everyPart, isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
 import { hasStall } from '../rules/printing'
@@ -69,12 +70,11 @@ function places(village: Village, save: Save, day: number): OnADay[] {
 
 function parcels(save: Save, day: number): OnADay[] {
   // One you have not opened yet waits on the step, however many days ago it came.
-  const isHere = (due: { day: number, minute?: number }) => due.day < save.day || (due.day === save.day && (due.minute ?? DAY_STARTS) <= save.minute)
-  const waiting = day === save.day ? save.deliveries.filter(isHere) : []
-  const coming = save.deliveries.filter(due => due.day === day && !isHere(due))
+  const waiting = day === save.day ? onTheStep(save) : []
+  const coming = onTheWay(save).filter(due => due.day === day)
   return [
     ...(waiting.length > 0 ? [{ kind: 'parcel' as const, count: waiting.length, isHere: true, minute: DAY_STARTS }] : []),
-    ...(coming.length > 0 ? [{ kind: 'parcel' as const, count: coming.length, isHere: false, minute: Math.min(...coming.map(({ minute = DAY_STARTS }) => minute)) }] : []),
+    ...(coming.length > 0 ? [{ kind: 'parcel' as const, count: coming.length, isHere: false, minute: coming[0]!.minute ?? DAY_STARTS }] : []),
   ]
 }
 

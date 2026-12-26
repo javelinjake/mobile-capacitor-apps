@@ -1,6 +1,6 @@
 import type { Printer, Save } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
-import { village } from '@ld/little-fixing-core'
+import { PATS_VAN, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { standInCanvas } from '../canvas'
@@ -182,11 +182,11 @@ describe('the people in the notebook', () => {
   })
 
   it('leave a note, when nobody is there to tell you about it', () => {
-    // 1. Set up: October, the works are open, and somebody has pushed a note under the door at the back
+    // 1. Set up: October, the works are open, Pat’s van is old news, and somebody has pushed a note under the door at the back
     const today = 36
     const drawers = { 'pattern-drawer-pulls': { day: today, plastic: 'PETG', pieces: 1 } } as const
     const mended = Object.fromEntries(Object.keys(ALL_MENDED_TODAY).filter(who => who !== 'Ida').map(who => [who, today]))
-    const save: Partial<Save> = { day: today, hasTicket: true, open: ['home', 'street', 'works'], fitted: drawers, lastFitted: mended }
+    const save: Partial<Save> = { day: today, hasTicket: true, open: ['home', 'street', 'works'], fitted: drawers, lastFitted: mended, seen: [PATS_VAN] }
 
     // 2. Do one thing: open the notebook
     openPage(NOTEBOOK, { save })
@@ -198,7 +198,7 @@ describe('the people in the notebook', () => {
 
   it('say when somebody has gone on ahead of you', () => {
     // 1. Set up: the small door on to the hill has just been opened, and nobody has anything to ask
-    const save: Partial<Save> = { day: 2, hasTicket: true, open: ['home', 'street', 'works', 'observatory'], fitted: { 'telescope-focus-knob': { day: 2, plastic: 'PETG', pieces: 1 } }, lastFitted: ALL_MENDED_TODAY, seen: ['pat-knew'] }
+    const save: Partial<Save> = { day: 2, hasTicket: true, open: ['home', 'street', 'works', 'observatory'], fitted: { 'telescope-focus-knob': { day: 2, plastic: 'PETG', pieces: 1 } }, lastFitted: ALL_MENDED_TODAY, seen: ['pat-knew', PATS_VAN] }
 
     // 2. Do one thing: open the notebook
     const { shown } = openPage(NOTEBOOK, { save })

@@ -22,9 +22,16 @@ function isBigDayOn({ day, minute }: Save): boolean {
   return big !== null && minute < big.closes
 }
 
-/** Something to get up for: a job in the notebook, somebody after a word, the next part of the story, a big day, or a stall with something to sell on it. */
+/** On your step, or due some time today: it was paid for, and you are looking forward to it. */
+const isParcelDue = ({ deliveries, day }: Save) => deliveries.some(delivery => delivery.day <= day)
+
+/**
+ * Something to get up for: a job in the notebook, somebody after a word, the next part of the story, a parcel, a big day,
+ * or a stall with something to sell on it.
+ */
 function hasSomethingOn(village: Village, save: Save): boolean {
   return save.asked.length > 0
+    || isParcelDue(save)
     || isBigDayOn(save)
     || hasStallToCome(village, save)
     || sceneIn(village, save, 'bedroom') !== null

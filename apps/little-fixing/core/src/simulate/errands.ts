@@ -9,6 +9,7 @@ import { postParcels } from '../rules/orders'
 import { benchInUse, whyNot } from '../rules/printing'
 import { closeStall, hasStory, stallDay, stallIsOn } from '../rules/stall'
 import { startJob } from './bench'
+import { vanErrands } from './by-van'
 import { plasticFor } from './kinds'
 import { toBuy } from './shopping'
 
@@ -48,6 +49,7 @@ export function errands(village: Village, save: Save, kind: Kind, asking: readon
     ...atTheBench(village, save, kind),
     ...atTheStall(village, save),
     ...isWithParcels ? [{ at: 'Pat' as const, seconds: TAKES.post, act: postParcels }] : [],
+    ...vanErrands(village, save, kind),
     ...toBuy(village, save, kind).map(({ at, buy }) => ({ at, seconds: TAKES.buy, act: buy })),
   ]
 }

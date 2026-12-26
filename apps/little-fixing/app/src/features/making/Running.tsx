@@ -1,5 +1,5 @@
 import type { Printer, Save } from '@ld/little-fixing-core'
-import { told, village } from '@ld/little-fixing-core'
+import { finishCalled, told, village } from '@ld/little-fixing-core'
 import { OnTheBed } from './OnTheBed'
 import { nameOf } from './wanted'
 import { readyAt } from './words'
@@ -12,7 +12,7 @@ export function Running({ save, kind, job }: { save: Save, kind: Printer['kind']
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <p>{told.printerRunning(nameOf(village, job.part), job.left)[0]!.words}</p>
         <progress className="progress h-4 progress-primary" aria-label="How far it has got" max={job.takes} value={job.takes - job.left} />
-        <p>{`In ${job.plastic}. Ready at ${readyAt(save, job.left)}.`}</p>
+        <p>{`In ${job.finish ? finishCalled(village, job.finish).name.toLowerCase() : job.plastic}. Ready at ${readyAt(save, job.left)}.`}</p>
       </div>
     </div>
   )

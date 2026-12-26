@@ -32,6 +32,7 @@ function isSpot(spot: Spot, room: RoomId, { use }: Thing): boolean {
     case 'stall': return spot === use.kind
     case 'shelf': return isWork(spot) && WORK_ROOM[spot] === room
     case 'counter': return spot === use.seller
+    case 'delivery': return spot === 'step'
     case 'bench': return spot === `bench-${use.bench}`
     case 'tram-stop': return spot === `stop-${room}`
     case 'part': return spot === `part-${use.part}`

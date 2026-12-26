@@ -147,6 +147,32 @@ describe('what you hear', () => {
   })
 })
 
+describe('the van', () => {
+  const parcel = { id: 'van-1', day: 2, spools: { PLA: 3 as const } }
+
+  it('is heard once, on the morning it has been', () => {
+    // 1. Set up: a parcel ordered for the second day
+    const { then } = listening({ save: { ...save, deliveries: [parcel] } })
+
+    // 2. Do one thing: wake up on that day, and then let the clock run on
+    const heard = [420, 421].map(minute => then({ save: { ...save, day: 2, minute, deliveries: [parcel] } }))
+
+    // 3. Check: the room under the new day’s sky, the van, and then nothing more
+    expect(heard).toEqual([['in bedroom', 'van'], []])
+  })
+
+  it('leaves a parcel you can hear being opened', () => {
+    // 1. Set up: out in the garden
+    const { then } = listening({ room: 'garden' })
+
+    // 2. Do one thing: open it
+    const heard = then({ page: { kind: 'parcel', parcel } })
+
+    // 3. Check: the tape
+    expect(heard).toEqual(['parcel'])
+  })
+})
+
 describe('the printer', () => {
   it('hums louder the nearer you are, climbs a note at the end, and is silent when idle', () => {
     // 1. Set up: a print with half an hour to go, and one with five minutes

@@ -130,6 +130,11 @@ export function aThing({ id, name }: { id: string, name: string }): string {
   return BY_THE[id] ?? (/(?:s|feet)$/.test(lower) ? `a set of ${lower}` : `a ${lower}`)
 }
 
+/** The same, and what it is in when that is something special: "a box of dragon eggs in silk". */
+export function aCopy(item: { id: string, name: string }, finish?: { name: string }): string {
+  return finish ? `${aThing(item)} in ${finish.name.toLowerCase()}` : aThing(item)
+}
+
 /** What a line says once it knows. */
 export function fill(words: string, { thing, price, who = '' }: { thing: string, price: string, who?: string }): string {
   return words.replaceAll('{thing}', thing).replaceAll('{price}', price).replaceAll('{who}', who)

@@ -1,4 +1,5 @@
 import type { Printer } from '@ld/little-fixing-core'
+import { printKey } from '@ld/little-fixing-core'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useCalm } from '@/lib/use-calm'
 import { paintNozzle, paintPrinter, RAIL_UP, RAIL_WIDE, rowsMade } from '@/world/art/printer'
@@ -16,7 +17,7 @@ export function OnTheBed({ kind, job }: { kind: Printer['kind'], job: NonNullabl
   const isCalm = useCalm()
   const [move, setMove] = useState(0)
   const size = kind === 'large' ? 'large' : 'small'
-  const { part } = job
+  const part = printKey(job)
   const made = rowsMade(job)
 
   useEffect(() => {

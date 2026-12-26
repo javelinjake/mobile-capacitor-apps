@@ -76,6 +76,27 @@ function drawStamp(samples: Float32Array) {
   addHush(samples, { at: 0.11, seconds: 0.07, gain: 0.05, seed: 42, middle: () => 2400, narrow: 0.8 })
 }
 
+/** A small engine two gardens away, with a door shut on it, and then going off up the hill. */
+function drawVan(samples: Float32Array) {
+  addTone(samples, { at: 0, seconds: 0.13, frequency: 150, slideTo: 95, gain: 0.2, decay: 36 })
+  addHush(samples, { at: 0, seconds: 0.06, gain: 0.16, seed: 61, middle: () => 620, narrow: 0.8, level: away })
+  // Each knock of the engine is a little fainter than the last, and a little faster.
+  for (let knock = 0, at = 0.26; knock < 15; knock++, at += 0.082 - knock * 0.0018) {
+    const gain = 0.13 * (1 - knock / 16)
+    addTone(samples, { at, seconds: 0.1, frequency: 92 + knock * 2, slideTo: 70, gain, decay: 34 })
+    addHush(samples, { at, seconds: 0.04, gain: gain * 0.4, seed: 62 + knock, middle: () => 480, narrow: 0.8, level: away })
+  }
+}
+
+/** Tape coming off in one go, and the flaps. */
+function drawParcel(samples: Float32Array) {
+  addHush(samples, { at: 0, seconds: 0.24, gain: 0.16, seed: 81, middle: through => 1700 + 2600 * through, narrow: 1.2, level: through => (0.4 + 0.6 * through) * Math.min(1, (1 - through) * 12) })
+  for (const [at, gain] of [[0.3, 1], [0.39, 0.7]] as const) {
+    addTone(samples, { at, seconds: 0.09, frequency: 210, slideTo: 140, gain: 0.2 * gain, decay: 50 })
+    addHush(samples, { at, seconds: 0.07, gain: 0.2 * gain, seed: 82, middle: () => 900, narrow: 0.7, level: away })
+  }
+}
+
 /** Barely there. The second foot is a shade lower than the first. */
 function step(knock: { hertz: number, gain: number }, hush: { hertz: number, gain: number, seconds: number }, foot: number): Drawing {
   return {
@@ -97,7 +118,7 @@ const STEPS: Record<Ground, (foot: number) => Drawing> = {
   planks: foot => step({ hertz: 330, gain: 0.07 }, { hertz: 700, gain: 0.05, seconds: 0.04 }, foot),
 }
 
-export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'stamp' | `step-${Ground}` | BenchSound
+export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'stamp' | 'van' | 'parcel' | `step-${Ground}` | BenchSound
 
 /** What there is to load, by name. A step has two, one for each foot. */
 export const DRAWINGS: Readonly<Record<string, Drawing>> = {
@@ -110,6 +131,8 @@ export const DRAWINGS: Readonly<Record<string, Drawing>> = {
   'drawer': { seconds: 0.37, draw: drawDrawer },
   'callipers': { seconds: 0.11, draw: drawCallipers },
   'stamp': { seconds: 0.2, draw: drawStamp },
+  'van': { seconds: 1.5, draw: drawVan },
+  'parcel': { seconds: 0.52, draw: drawParcel },
   ...BENCH_DRAWINGS,
   ...Object.fromEntries(GROUNDS.flatMap(ground => [0, 1].map(foot => [footstep(ground, foot), STEPS[ground](foot)]))),
 }

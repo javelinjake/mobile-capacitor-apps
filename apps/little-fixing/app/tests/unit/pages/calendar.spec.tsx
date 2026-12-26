@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Hold } from '@/features/buttons/WalkPad'
-import { village } from '@ld/little-fixing-core'
+import { PATS_VAN, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { pressArrow } from '@/features/buttons/page-arrows'
@@ -162,6 +162,26 @@ describe('the calendar in the notebook', () => {
     // 3. Check: each says when, and the box is counted
     expect(words[0]).toEqual(['A parcel of filament, first thing.', 'The market’s on the quay from 4:00pm, so there’ll be more orders.'])
     expect(words[1]).toEqual(expect.arrayContaining(['Your stall on the pier, 5:00pm to 10:00pm. 2 things in the box for it.']))
+  })
+
+  it('has a parcel on the morning the slip said it would come', () => {
+    // 1. Set up: Tuesday in May with £100, and Pat has told you about the van
+    const { shown } = openPage({ kind: 'ordering' }, { save: { ...TUESDAY, minute: 600, cash: 100, seen: [PATS_VAN] } })
+
+    // 2. Do one thing: order three PLA, and open the calendar on the game as it is now
+    Array.from({ length: 3 }, () => fireEvent.click(screen.getByRole('button', { name: 'One more PLA' })))
+    const order = screen.getByRole('button', { name: /^Order, / })
+    const promised = order.textContent
+    fireEvent.click(order)
+    const { save } = shown()
+    cleanup()
+    openCalendar(save)
+
+    // 3. Check: tomorrow on the button, tomorrow under today, and on Wednesday itself.
+    expect(promised).toMatch(/Comes tomorrow$/)
+    expect(read()).toContain('Next is a parcel, tomorrow.')
+    choose(/^Wednesday in May/)
+    expect(read()).toEqual(['Wednesday', 'A parcel of filament, first thing.'])
   })
 
   it('keeps a picture of a big day you went to, in the row of twelve months', () => {

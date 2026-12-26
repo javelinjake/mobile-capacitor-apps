@@ -4,6 +4,7 @@ import { talkTo } from '../src/play/talk'
 import { wake } from '../src/play/waking'
 import { DAY_STARTS, dayName, monthOf } from '../src/rules/calendar'
 import { sleep } from '../src/rules/day'
+import { PATS_VAN } from '../src/rules/deliveries'
 import { village } from '../src/rules/village'
 import { isBankHoliday, weatherOn } from '../src/rules/weather'
 import * as told from '../src/story/told'
@@ -88,13 +89,13 @@ describe('the weather, as you wake up', () => {
   })
 
   it('rains on the bank holiday, in every village, and two people say so', () => {
-    // 1. Set up: August’s Monday, in twenty villages
+    // 1. Set up: August’s Monday, in twenty villages where Pat’s van is old news
     const seeds = Array.from({ length: 20 }, (_, seed) => seed)
     const day = 22
 
     // 2. Do one thing: wake up on it, and stop to talk to Pat all the way through the morning
     const mornings = seeds.map(seed => wakeOn(day, { seed }))
-    const said = Array.from({ length: 30 }, (_, step) => talkTo(village, saveWith({ day, minute: DAY_STARTS + step * 7, open: ['home', 'street'], fitted: fitted(...village.parts.map(({ id }) => id)), seen: ['first-morning'] }), 'Pat').says[0]!.words)
+    const said = Array.from({ length: 30 }, (_, step) => talkTo(village, saveWith({ day, minute: DAY_STARTS + step * 7, open: ['home', 'street'], fitted: fitted(...village.parts.map(({ id }) => id)), seen: ['first-morning', PATS_VAN] }), 'Pat').says[0]!.words)
 
     // 3. Check: the same line for everybody, and Pat has something to say about it too
     expect(monthOf(day)).toBe('August')

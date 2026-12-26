@@ -1,6 +1,6 @@
 import type { Line, Save, Scene, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { aThing, chats, customers, fill, find, hasStory, idle, LONGEST_LINE, noteFor, orderNotes, partWords, playScene, scenes, stallDay, theLight, told, village, whoStops } from '../src'
+import { aCopy, aThing, chats, customers, fill, find, hasStory, idle, LONGEST_LINE, noteFor, orderNotes, partWords, playScene, scenes, stallDay, theLight, told, village, whoStops } from '../src'
 import { everywhere, fitted, printers, saveWith } from './save-with'
 import { script } from './story-script'
 
@@ -26,7 +26,7 @@ function theEnd(...unseen: string[]) {
 const longest = (words: string[]) => words.reduce((best, word) => word.length > best.length ? word : best, '')
 const names = [...village.parts, ...village.everyday, ...village.gear, ...village.places].map(({ name }) => name)
 const carries = Object.values(partWords).map(({ carry }) => carry).sort((a, b) => b.length - a.length)
-const things = [...village.parts, ...village.everyday].map(aThing)
+const things = [...village.parts, ...village.everyday].flatMap(item => [aThing(item), ...village.finishes.map(finish => aCopy(item, finish))])
 const name = longest(names)
 const who = longest(people)
 
@@ -52,6 +52,8 @@ const tries: Record<string, () => Line[][]> = {
   stallPacked: () => [0, 9999].map(told.stallPacked),
   onThePegboard: () => [0, 1, 59].map(told.onThePegboard),
   spoolBought: () => [told.spoolBought('Nylon', 9)],
+  spoolForACard: () => [told.spoolForACard('Nylon')],
+  ordered: () => ['tomorrow', 'on Wednesday'].map(told.ordered),
   cannotAfford: () => [told.cannotAfford(name)],
   isAsking: () => [told.isAsking(who)],
   // Wednesday is the longest a day of the week gets, and a whole week away it is next Wednesday.

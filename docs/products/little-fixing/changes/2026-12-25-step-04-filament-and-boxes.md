@@ -13,28 +13,35 @@ About 385 orders in a game, each one a reprint with nothing to decide. And filam
 
 ## Buying filament
 
+*Built. The boxes, the plate and the printers below are not.*
+
 | Where | When you get it | What for |
 | --- | --- | --- |
-| Pat's or Dov's counter | Now | One spool at the price in `village.json`, as today. Every fifth spool is free: a card that gets stamped |
-| Online, from the notebook | On your step at seven tomorrow | Spools in threes, any mix, 15% cheaper, and £4 for the van |
+| Pat's or Dov's counter | Now | One spool at the price in `village.json`, as before. Pat's card is stamped for each one, at either counter, and every fifth spool is free, whichever plastic it is |
+| Pat's van, from the notebook | On your step at seven tomorrow | Spools in threes, any mix, 15% cheaper, and £4 for the van. Twelve at most on a slip, and as many slips as you like |
 | Your own (step 7) | When you have wound it | Beach filament, for nothing |
 
+- **It is a pad of Pat's slips, not a shop on the internet.** There is a button on the notebook's orders page, and one on the printer's page when a plastic has run out ("Order some for the morning"), beside the plastics. A plastic that is on its way says so beside its own name there, with the day as the clock has it ("ASA, due Thu"), so that it never takes a line the last of the five needs. One you could order does not also say which counter sells it, or the page would not fit.
 - **Order by five.** The van goes then. After five it comes the morning after next, and the page says so before you press.
 - **It works with no signal.** It is a page in a game. Nothing is sent anywhere.
-- Ordering opens on day 2, when Pat tells you about the van. Nylon joins the list when the harbour opens.
-- Money leaves when you order. The parcel is a thing on your step with its own picture. Press A to open it: it slides out spool by spool, and goes in the rack.
-- A parcel left on the step stays there. It never gets wet and nobody takes it.
+- Ordering opens on day 2, when Pat has told you about the van. Until you have heard it, the notebook says Pat is after a word. Nylon joins the list when the harbour opens, whether or not Dov's reel has been mended.
+- 15% comes off each spool, in whole pounds, so the prices on the page add up to the total: PLA £12, PETG £14, ASA £17, TPU £19, Nylon £29. Three of anything is always cheaper than a counter, van and all, but on the cheap ones only by £2.
+- What comes by van is not stamped on the card, and nor is the spool Pat has going spare.
+- Money leaves when you order. The parcel is a thing on your step with its own picture, along from the front door and out of everybody's way. Press A to open it: it slides out spool by spool. It is in the rack as soon as it is opened, so closing the app half way loses nothing.
+- **A parcel is a reason to get up.** The bed never offers a lie-in past the morning one comes, nor while one is waiting to be opened, and the calendar has it down for that morning.
+- A parcel left on the step stays there. It never gets wet and nobody takes it. Two make a pile, and are opened one at a time.
+- When a job is stuck for want of plastic, the line at the bottom says both ways of getting some. A parcel on the step comes first, then one that is on its way.
 
-**Finishes** are new spools you can only order or be given. They are PLA, so indoors only. Six prints each, £24.
+**Finishes** are new spools you can only order or be given. They are PLA, so indoors only. Six prints each, £24 with nothing off, because no counter sells them. They join the slip once you have a stall: before that there is nothing to print in one, and £24 would be wasted. When presents can use one (step 6), that rule in `finishesByVan` is the one to widen.
 
 | Finish | What it does |
 | --- | --- |
 | Silk | Shiny |
 | Wood | Looks like a shed and smells of one |
 | Glow | Glows after dark, in the world as well |
-| Beach | Speckled. Only ever your own |
+| Beach | Speckled. Only ever your own, so it is never on a slip |
 
-A finish is for presents, side quests and the stall, where a thing in a finish sells for a third more. It never changes whether a repair works.
+A finish is for presents, side quests and the stall, where a thing in a finish sells for a third more, in whole pounds: £32 for a £24 box of dragon eggs. It never changes whether a repair works, because a repair cannot be printed in one, and nor can an order. For now only copies for the stall can. The spools stand along the top of the shelf by your printers, wherever that is, and glow is a light there at night.
 
 ## Boxes
 
@@ -121,14 +128,15 @@ Upgrade from version 1: waiting orders go into boxes of five, oldest first, at t
 
 ## Where
 
-- `core/src/bench/plate.ts` (the rules of the grid), `core/src/rules/boxes.ts` (in place of `order-book.ts` and `orders.ts`), `core/src/rules/deliveries.ts`, `core/src/rules/packing.ts` (lazy and good).
-- `app/src/pages/PlatePanel.tsx`, `OrderingPanel.tsx`; the notebook's orders page shows boxes.
-- A parcel on the step in `places/home.ts`, only there when one has come.
+- `core/src/bench/plate.ts` (the rules of the grid), `core/src/rules/boxes.ts` (in place of `order-book.ts` and `orders.ts`), `core/src/rules/packing.ts` (lazy and good).
+- `app/src/pages/PlatePanel.tsx`; the notebook's orders page shows boxes.
+- Built: `core/src/rules/{deliveries,stamp-card,finishes}.ts`, `core/src/play/ordering.ts`, `core/src/story/scenes/van.ts`, and `app/src/pages/{OrderingPanel,ParcelPanel}.tsx` with `app/src/features/ordering`. The parcel is in `places/home.ts`, only there when one has come.
 
 ## Tests
 
 - Ordered at 16:59 it comes tomorrow. At 17:00 it comes the day after.
 - A parcel left for a week still has everything in it.
+- You are never asleep past the morning a parcel comes, and the slip and the calendar say the same morning.
 - The fifth spool from a counter costs nothing, and a sixth costs the full price.
 - A block cannot go over another or off the edge, however it is turned.
 - A plate takes three hours for each square of its tallest block, and a repair on its own takes what it does today.

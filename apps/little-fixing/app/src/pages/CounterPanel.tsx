@@ -1,9 +1,11 @@
 import type { Outcome, RoomId, Save, Seller } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
 import { BIG_USES, gearBought, hasOneSpare, pounds, PRINTS_A_SPOOL, rooms, spareTaken, spoolBought, told, village } from '@ld/little-fixing-core'
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { Gear, Spare, Spool } from '@/features/making/ForSale'
+import { StampCard } from '@/features/making/StampCard'
+import { useKeptRoom } from '@/lib/use-kept-room'
 
 const SHOP: Record<Seller, RoomId> = { Pat: 'post-office', Dov: 'chandlery' }
 
@@ -13,11 +15,7 @@ export function CounterPanel({ page: { seller }, shown: { save }, style, play }:
   const words = useRef<HTMLParagraphElement>(null)
   const say = (line: string) => setSaid(({ times }) => ({ words: line, times: times + 1 }))
 
-  // Longer words take more room at the foot, and keep it: if it closed up again, the prices would move under a thumb.
-  useLayoutEffect(() => {
-    const line = words.current!
-    line.style.minHeight = `${line.offsetHeight}px`
-  }, [said])
+  useKeptRoom(words, said)
 
   // The button you pressed has gone when the thing is yours. The words about it are the next place to be.
   useEffect(() => {
@@ -57,6 +55,7 @@ export function CounterPanel({ page: { seller }, shown: { save }, style, play }:
     >
       <section>
         <h2 className="text-xl text-primary">Plastic</h2>
+        <StampCard save={save} />
         <ul>
           {seller === 'Pat' && hasOneSpare(village, save) ? <Spare save={save} onTake={() => buy(before => spareTaken(village, before))} /> : null}
           {spools.map(({ id }) => <Spool key={id} save={save} plastic={id} onBuy={() => buy(before => spoolBought(village, before, id))} onShort={onShort} />)}

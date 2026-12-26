@@ -11,7 +11,7 @@ export type Stop = 'street' | 'harbour' | 'pier' | 'station'
 export const STOPS: Stop[] = ['street', 'harbour', 'pier', 'station']
 
 /** Somewhere to walk to by name. `part-` is the broken thing itself, and `ask-` is whoever wants it mended. */
-export type Spot = 'bed' | 'stall' | PlaceId | Seller | `bench-${BenchId}` | `stop-${Stop}` | `part-${string}` | `ask-${string}`
+export type Spot = 'bed' | 'step' | 'stall' | PlaceId | Seller | `bench-${BenchId}` | `stop-${Stop}` | `part-${string}` | `ask-${string}`
 
 /** Tiles walked, out of doors and in. The bike stays outside. */
 export interface Tiles {

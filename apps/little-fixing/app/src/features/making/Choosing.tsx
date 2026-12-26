@@ -1,21 +1,20 @@
 import type { PlasticId, Save } from '@ld/little-fixing-core'
+import type { ReactNode } from 'react'
 import type { At, Wanted } from './wanted'
+import type { Coming } from './words'
 import { find, salePlastic, uses, village } from '@ld/little-fixing-core'
+import { Icon } from '@/components/Icon'
 import { haptics } from '@/lib/feedback'
-import { Icon } from './Icon'
 import { minutesFor } from './wanted'
-import { andAlso, samePlastic, takes, whereSold, whoWants } from './words'
+import { andAlso, comingWords, samePlastic, takes, whereMore, whoWants } from './words'
 
-/** What it takes, a way to something else, and who wants it: the top of the printer page, under its name. */
-export function AboutIt({ save, at, wanted, onOther }: { save: Save, at: At, wanted: Wanted, onOther: (() => void) | null }) {
+/** What it takes and who wants it: the top of the printer page, under its name. */
+export function AboutIt({ save, at, wanted }: { save: Save, at: At, wanted: Wanted }) {
   const who = whoWants(village, save, wanted)
   const also = andAlso(village, save, wanted)
   return (
     <>
-      <div className="flex items-center justify-between gap-2">
-        <p>{takes(village, minutesFor(village, save, at, wanted), wanted)}</p>
-        {onOther ? <button type="button" className="btn btn-outline -mb-1 min-h-11! shrink-0 px-3 text-base" onClick={onOther}>Something else</button> : null}
-      </div>
+      <p>{takes(village, minutesFor(village, save, at, wanted), wanted)}</p>
       <p className={who.startsWith('“') ? 'text-clue' : undefined}>{who}</p>
       {also ? <p>{also}</p> : null}
     </>
@@ -24,13 +23,15 @@ export function AboutIt({ save, at, wanted, onOther }: { save: Save, at: At, wan
 
 /**
  * The five plastics, all in sight at once: a choice you had to scroll to would look like a choice you do not have. It
- * says what each is good for and never which one is right, unless "Name the plastic" is on.
+ * says what each is good for and never which one is right, unless "Name the plastic" is on. `beside` goes in the sixth
+ * place, next to Nylon, which has the whole row without it.
  */
-export function Plastics({ save, item, chosen, namesPlastic, onChoose }: {
+export function Plastics({ save, item, chosen, namesPlastic, beside, onChoose }: {
   save: Save
   item: string
   chosen: PlasticId | null
   namesPlastic: boolean
+  beside?: ReactNode
   onChoose: (plastic: PlasticId) => void
 }) {
   const part = find(village, item)
@@ -41,6 +42,8 @@ export function Plastics({ save, item, chosen, namesPlastic, onChoose }: {
       {village.plastics.map(({ id, inShort }) => {
         const left = save.spools[id]
         const isShort = left < needed
+        const coming = left === 0 ? comingWords(save, id) : null
+        const more = !isShort || coming ? null : left > 0 ? `Needs ${needed}` : whereMore(village, save, id)
         const suits = namesPlastic && id === part.plastic
         return (
           <label key={id} className={`lf-choice lf-plastic ${suits ? 'lf-suits' : ''}`}>
@@ -55,21 +58,41 @@ export function Plastics({ save, item, chosen, namesPlastic, onChoose }: {
                 onChoose(id)
               }}
             />
-            <span className="text-xl">
-              {`${id}, ${left === 0 ? 'none' : left} `}
-              {left > 0 ? <span className="sr-only">{left === 1 ? 'print ' : 'prints '}</span> : null}
-              left
-            </span>
-            {/* Nylon has the width of two, and says it all on one line. */}
+            <HowMuch name={id} left={left} coming={coming} />
+            {/* With the width of two, Nylon says it all on one line. */}
             <span className="flex flex-wrap justify-center gap-x-2 text-sm">
-              <span>{isShort ? `${inShort}.` : inShort}</span>
-              {isShort ? <span>{left > 0 ? `Needs ${needed}` : whereSold(village, save, id)}</span> : null}
+              <span>{more ? `${inShort}.` : inShort}</span>
+              {more ? <span>{more}</span> : null}
             </span>
             {suits ? <span className="text-sm">Suits this job</span> : null}
           </label>
         )
       })}
+      {beside}
     </fieldset>
+  )
+}
+
+/**
+ * "PLA, 3 left", or "ASA, due Thu" when there is none and more is on its way. That goes here and not under it, so that
+ * a parcel never pushes the last of them off the bottom of the page.
+ */
+export function HowMuch({ name, left, coming }: { name: string, left: number, coming: Coming | null }) {
+  if (coming) {
+    return (
+      <span className="text-xl">
+        {`${name}, `}
+        <span className="sr-only">{`none left, ${coming.aloud}`}</span>
+        <span aria-hidden="true">{coming.inShort}</span>
+      </span>
+    )
+  }
+  return (
+    <span className="text-xl">
+      {`${name}, ${left === 0 ? 'none' : left} `}
+      {left > 0 ? <span className="sr-only">{left === 1 ? 'print ' : 'prints '}</span> : null}
+      left
+    </span>
   )
 }
 

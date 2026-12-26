@@ -5,12 +5,14 @@ import type { Spot, Walk } from './walks'
 import { sleepIn, sleepsInUntil } from '../play/sleeping-in'
 import { BEDTIME, DAYS_IN_A_MONTH, DAYS_IN_A_YEAR, isSaturday } from '../rules/calendar'
 import { passTime, sleep } from '../rules/day'
+import { PATS_VAN } from '../rules/deliveries'
 import { isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
 import { newSave } from '../rules/save'
 import { STALL_OPENS } from '../rules/stall'
 import { scenes } from '../story/scenes'
 import { countSettled } from './bench'
+import { orderAhead, VAN_TAKES } from './by-van'
 import { errands, TAKES, whoAsks } from './errands'
 import { partsFor } from './kinds'
 import { countStarted, isWorthGoing, workHere } from './printing'
@@ -43,8 +45,11 @@ export interface Played {
   emptyMornings: number
 }
 
-/** They know the story already, so no scene keeps them from sleeping in. Only the ones where somebody asks for something still count. */
-const HEARD_IT_ALL = scenes.filter(({ asks }) => !asks).map(({ id }) => id)
+/**
+ * They know the story already, so no scene keeps them from sleeping in. Only the ones where somebody asks for something
+ * still count, and the one about the van for somebody who means to use it.
+ */
+const heardAlready = ({ ordersAhead }: Kind) => scenes.filter(({ id, asks }) => !asks && !(ordersAhead && id === PATS_VAN)).map(({ id }) => id)
 
 /** A year, and that is how long they have got. */
 export function playThrough(village: Village, walk: Walk, kind: Kind, seed: number, lastDay = DAYS_IN_A_YEAR): Played {
@@ -53,7 +58,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
   const asks = whoAsks(village, parts)
   /** What anybody at all would like, whoever this player came for. A day of that is not an empty one, only one they let go by. */
   const wants = whoAsks(village, new Set(village.parts.map(({ id }) => id)))
-  let save: Save = { ...newSave(seed), seen: HEARD_IT_ALL }
+  let save: Save = { ...newSave(seed), seen: heardAlready(kind) }
   let at = 'bed' as Spot
   let lastFitted = 0
   /** Part of a village minute not passed yet: the village only counts whole ones. */
@@ -160,6 +165,11 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
     const worked = at === save.place ? workHere(village, save, kind) : save
     if (worked !== save) {
       doIt(worked, TAKES.collect + countStarted(save, worked) * TAKES.start + countSettled(save, worked) * TAKES.bench)
+      continue
+    }
+    const ordered = orderAhead(village, save, kind)
+    if (ordered !== save) {
+      doIt(ordered, VAN_TAKES.order)
       continue
     }
     const nearest = nearestOf(errands(village, save, kind, asks(save)), away)

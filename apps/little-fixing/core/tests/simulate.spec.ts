@@ -3,11 +3,13 @@ import type { Kind, Spot, Summary, Tiles, Walk } from '../src/simulate'
 import { describe, expect, it } from 'vitest'
 import { talkTo } from '../src/play/talk'
 import { monthOf, yearOf } from '../src/rules/calendar'
+import { PATS_VAN } from '../src/rules/deliveries'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { TILES_A_SECOND } from '../src/rules/walk'
-import { ALWAYS_WRONG, atTheEnd, balanceTable, BIKE_TILES_A_SECOND, daysOutside, furthestOff, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, mayTable, median, NEAR_ENOUGH, openedTable, placeOn, playThrough, readingInMay, roughWalks, secondsTo, simulate, storyParts, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
-import { LETTERS_A_SECOND, whoAsks } from '../src/simulate/errands'
+import { ALWAYS_WRONG, atTheEnd, balanceTable, BIKE_TILES_A_SECOND, daysOutside, furthestOff, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, mayTable, median, NEAR_ENOUGH, openedTable, ORDERS_THE_NIGHT_BEFORE, placeOn, playThrough, readingInMay, roughWalks, secondsTo, simulate, storyParts, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
+import { orderAhead } from '../src/simulate/by-van'
+import { errands, LETTERS_A_SECOND, whoAsks } from '../src/simulate/errands'
 import { teaches } from '../src/story'
 import { everywhere, fitted, saveWith } from './save-with'
 
@@ -205,6 +207,35 @@ describe('the five kinds of player', () => {
     expect(summaries.map(({ finished }) => finished)).toEqual(kinds.map(() => 2))
     expect(summaries.filter(({ offMonth }) => offMonth.days > NEAR_ENOUGH).map(({ kind }) => kind.name)).toEqual([])
     expect(summaries.filter(({ emptyMornings }) => emptyMornings > 2).map(({ kind }) => kind.name)).toEqual([])
+  })
+})
+
+describe('somebody who orders filament the night before', () => {
+  it('fills in a slip in time for the van, and does not go to a counter while it is coming', () => {
+    // 1. Set up: two jobs that take ASA with none left, at noon and after the van has gone, and somebody who never orders
+    const save = saveWith({ day: 3, minute: 720, cash: 64, open: ['home', 'street'], seen: [PATS_VAN], asked: ['gate-handle', 'radio-knob'], measured: ['gate-handle', 'radio-knob'], spools: { PLA: 9, PETG: 9, TPU: 9, ASA: 0, Nylon: 0 } })
+
+    // 2. Do one thing: let each of them order
+    const [noon, evening, other] = [orderAhead(village, save, ORDERS_THE_NIGHT_BEFORE), orderAhead(village, { ...save, minute: 1030 }, ORDERS_THE_NIGHT_BEFORE), orderAhead(village, save, everything)]
+
+    // 3. Check: ASA in the parcel for the first, and nothing at all for the others. The first is not going to Pat's for a spool now
+    expect(noon!.deliveries[0]!.spools.ASA).toBeGreaterThanOrEqual(1)
+    expect([evening!.deliveries, other]).toEqual([[], save])
+    expect(errands(village, noon!, ORDERS_THE_NIGHT_BEFORE, []).filter(({ at }) => at === 'Pat')).toEqual([])
+    expect(errands(village, save, everything, []).filter(({ at }) => at === 'Pat')).toHaveLength(1)
+  })
+
+  it('does every one of the 60, as soon as anybody else does or near it', () => {
+    // 1. Set up: somebody who goes to the counter, and somebody who waits for the van
+    const kinds = [everything, ORDERS_THE_NIGHT_BEFORE]
+
+    // 2. Do one thing: play three villages of each
+    const [counter, byVan] = kinds.map(kind => simulate(village, walk, kind, 3))
+
+    // 3. Check: all of it done, never half an hour without a part going in, and within three days of each other
+    expect(byVan!.parts).toBe(60)
+    expect(byVan!.longestWait).toBeLessThan(30)
+    expect(Math.abs(byVan!.days - counter!.days)).toBeLessThanOrEqual(3)
   })
 })
 

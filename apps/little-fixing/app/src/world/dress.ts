@@ -27,12 +27,12 @@ export function isSameDress(one: Dress, other: Dress) {
   return one.month === other.month && one.weather === other.weather && one.where === other.where && (one.day === other.day || !DAY_BY_DAY.includes(one.month))
 }
 
-/** Green, and not growing outdoors: paint, a sock, a tomato under glass, and the marrow, who has a cushion. */
+/** Green, and not growing outdoors: paint, a sock, a tomato under glass, the van’s green tape, and the marrow, who has a cushion. */
 export const KEPT: Partial<Record<RoomId, readonly string[]>> = {
   allotments: ['marrow', 'hose', 'joint', 'standpipe', 'free-box', 'flask', 'bicycle', 'rosette'],
   station: ['levers', 'booth', 'model-railway', 'tea-bar', 'tea-table', 'signal-box', 'lost-property', 'suitcase', 'trolley'],
   street: ['greenhouse', 'tomatoes', 'shop'],
-  garden: ['on-the-step', 'mending'],
+  garden: ['on-the-step', 'mending', 'parcel'],
 }
 
 /** Under a roof, in the water, or somebody. Snow does not lie on them. */

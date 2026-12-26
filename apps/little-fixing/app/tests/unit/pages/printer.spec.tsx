@@ -289,7 +289,7 @@ describe('a copy to sell', () => {
   it('can go in the box for the stall once you have one', () => {
     // 1. Set up: the stall is up on the pier, and nobody has asked for or ordered a thing
     const { shown } = openPage(PRINTER, { save: { spools: FULL, fitted: done('stall-pegs') } })
-    screen.getByText('For the stall on Saturday. None in the box yet.')
+    screen.getByText('For Saturday’s stall. None in the box.')
 
     // 2. Do one thing: print it
     press(/^Print (it|them)/)

@@ -1,6 +1,6 @@
 import type { Print, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { guide, nextFor, scenes, village, wantsYou, whereIs } from '../src'
+import { guide, nextFor, PATS_VAN, scenes, village, wantsYou, whereIs } from '../src'
 import { everywhere, fitted, printers, saveWith } from './save-with'
 
 const early = ['gate-handle', 'radio-knob', 'tram-lever', 'crane-switch', 'reel-handle', 'printer-feet']
@@ -235,10 +235,10 @@ describe('the line at the bottom, when somebody has gone on ahead', () => {
   })
 
   it('says there is more past the tram when all that is free is mended, and not to save up for a bigger place', () => {
-    // 1. Set up: June without a ticket, and Len’s offer heard: all that is free mended, in the shop and in your room, then with the vent clips still to come, and then with a ticket and the whole village mended
+    // 1. Set up: June without a ticket, and Len’s offer and Pat’s van heard about: all that is free mended, in the shop and in your room, then with the vent clips still to come, and then with a ticket and the whole village mended
     const everybody = Object.fromEntries(village.parts.map(({ who }) => [who, 8]))
     const free = village.parts.filter(({ area }) => area === 'home' || area === 'street').map(({ id }) => id)
-    const june = (more: Partial<Save> = {}) => saveWith({ day: 8, minute: 600, open: ['home', 'street', 'harbour'], fitted: fitted(...free), lastFitted: everybody, seen: ['first-morning', 'bex-joins', 'len-ticket', 'len-pocket'], ...more })
+    const june = (more: Partial<Save> = {}) => saveWith({ day: 8, minute: 600, open: ['home', 'street', 'harbour'], fitted: fitted(...free), lastFitted: everybody, seen: ['first-morning', 'bex-joins', PATS_VAN, 'len-ticket', 'len-pocket'], ...more })
     const saves = [june({ place: 'shop' }), june(), june({ fitted: fitted(...free.filter(id => id !== 'vent-clips')) }), lateOn([], [], { day: 60 })]
 
     // 2. Do one thing: ask what is next

@@ -1,5 +1,5 @@
 import type { MonthSoFar, OnADay, Save } from '@ld/little-fixing-core'
-import { areaName, clockWords, DAY_STARTS, dayName, find, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, rooms, STALL_CLOSES, STALL_OPENS, told, village, whatsOn } from '@ld/little-fixing-core'
+import { areaName, clockWords, DAY_STARTS, dayName, find, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, rooms, STALL_CLOSES, STALL_OPENS, told, village, whatsOn, whichMorning } from '@ld/little-fixing-core'
 import { afterAWord } from './job-words'
 import { lowerFirst } from './places'
 
@@ -66,9 +66,8 @@ function inShort(thing: OnADay): string {
 
 /** "tomorrow", "on Saturday", or "on Saturday in June" once it is another month. */
 function whenWords(save: Save, day: number): string {
-  if (day === save.day + 1)
-    return 'tomorrow'
-  return `on ${dayName(day)}${monthOf(day) === monthOf(save.day) ? '' : ` in ${monthOf(day)}`}`
+  const isAnotherMonth = day > save.day + 1 && monthOf(day) !== monthOf(save.day)
+  return `${whichMorning(save.day, day)}${isAnotherMonth ? ` in ${monthOf(day)}` : ''}`
 }
 
 /** What is next, for today and for a day to come with nothing on it. */

@@ -5,6 +5,7 @@ import { buyGear, buyPlace, buySpool, gearCosts, hasOneSpare, takeSpare, whyNotG
 import { helpers, KEPT_BACK } from '../rules/helpers'
 import { isDone } from '../rules/items'
 import { bigEnough, stillToPrint } from '../rules/jobs'
+import { waitsForTheVan } from './by-van'
 import { plasticFor } from './kinds'
 import { idlePrinters, ordersToStart, plasticWanted } from './printing'
 
@@ -25,7 +26,7 @@ function spools(village: Village, save: Save, kind: Kind): Purchase[] {
   const wanted = plasticWanted(village, save, kind)
   const kept = helpers(village, save).some(who => who === 'Bex' || who === 'Dev') ? KEPT_BACK : 0
   const short = village.plastics.filter(({ id }) => save.spools[id] < wanted[id] + kept && whyNotSpool(village, save, id) === null)
-  if (short.length === 0)
+  if (short.length === 0 || waitsForTheVan(save, kind))
     return []
   const forJobs = save.asked.filter(id => stillToPrint(village, save, id) > 0).map((id): PlasticId => plasticFor(village, kind, id))
   return short

@@ -1,8 +1,9 @@
 import type { Item } from './items'
-import type { BenchId, PlasticId, Print, Printer, Save, Village, WhyNot } from './types'
+import type { BenchId, FinishId, PlasticId, Print, Printer, Save, Village, WhyNot } from './types'
 import { cameOut } from '../bench/settling'
 import { minutesLaid } from '../bench/way'
 import { QUIET_FROM } from './calendar'
+import { FINISHES_ARE, takenOff } from './finishes'
 import { find, findItem, forSale, isDone, salePlastic, uses } from './items'
 import { intoTheBox, isForJob, lifted } from './jobs'
 import { rules } from './village'
@@ -46,12 +47,12 @@ export function benchInUse(save: Save): BenchId | null {
 }
 
 /** The rest of `whyNot`, for a job and for a copy to sell alike. */
-function whyNotOn(village: Village, save: Save, printer: Printer, item: Item, plastic: PlasticId): WhyNot | null {
+function whyNotOn(village: Village, save: Save, printer: Printer, item: Item, plastic: PlasticId, finish?: FinishId): WhyNot | null {
   if (printer.job)
     return 'busy'
   if (item.big && printer.kind !== 'large')
     return 'too-big'
-  if (save.spools[plastic] < uses(item))
+  if ((finish ? save.finishes[finish] : save.spools[plastic]) < uses(item))
     return 'no-plastic'
   return isQuiet(village, save) ? 'quiet' : null
 }
@@ -110,24 +111,29 @@ function seenTo(printers: Printer[], printerId: string, { skills }: Print): Prin
 }
 
 /** Why a copy to sell cannot start on this printer. The travelling one is only for jobs, next to the job. */
-export function whyNotSale(village: Village, save: Save, printerId: string, item: string): WhyNot | null {
+export function whyNotSale(village: Village, save: Save, printerId: string, item: string, finish?: FinishId): WhyNot | null {
   const printer = printerCalled(save, printerId)
   if (printer.kind === 'travelling' && !printer.job)
     return 'too-big'
-  return whyNotOn(village, save, printer, findItem(village, item), salePlastic(village, save, item))
+  return whyNotOn(village, save, printer, findItem(village, item), salePlastic(village, save, item), finish)
+}
+
+/** Only a copy for the stall, and only of something you make in PLA, which is what the finishes are. */
+export function canHaveAFinish(village: Village, save: Save, item: string, whoFor: string): boolean {
+  return whoFor === FOR_THE_STALL && salePlastic(village, save, item) === FINISHES_ARE
 }
 
 /**
  * Prints a copy to sell, in the plastic the first was made in: `whoFor` is an order's id, or `stall`. Only for an order
- * that nothing is being printed for, and only for the stall once there is one.
+ * that nothing is being printed for, and only for the stall once there is one. `finish` is for something prettier.
  */
-export function startSale(village: Village, save: Save, printerId: string, item: string, whoFor: string): Save {
+export function startSale(village: Village, save: Save, printerId: string, item: string, whoFor: string, finish?: FinishId): Save {
   const isWanted = whoFor === FOR_THE_STALL
     ? hasStall(save) && forSale(village, save).some(({ id }) => id === item)
     : save.orders.some(order => order.id === whoFor && order.item === item) && orderStage(save, whoFor) === 'not-started'
-  if (!isWanted || whyNotSale(village, save, printerId, item))
+  if (!isWanted || (finish && !canHaveAFinish(village, save, item, whoFor)) || whyNotSale(village, save, printerId, item, finish))
     return save
-  return start(village, save, printerId, { part: item, plastic: salePlastic(village, save, item), for: whoFor }, saleMinutes(village, save, item))
+  return start(village, save, printerId, { part: item, plastic: salePlastic(village, save, item), for: whoFor, ...(finish ? { finish } : {}) }, saleMinutes(village, save, item))
 }
 
 /** What this printer made last, if nobody has taken it yet and it has not been asked for anything since. */
@@ -140,7 +146,7 @@ function start(village: Village, save: Save, printerId: string, print: Print, ta
   return {
     ...save,
     shelf: save.shelf.map(made => made.printer === printerId ? lifted(made) : made),
-    spools: { ...save.spools, [print.plastic]: save.spools[print.plastic] - uses(findItem(village, print.part)) },
+    ...takenOff(village, save, print),
     printers: save.printers.map(printer => printer.id === printerId ? { ...printer, job: { ...print, left: takes, takes } } : printer),
   }
 }

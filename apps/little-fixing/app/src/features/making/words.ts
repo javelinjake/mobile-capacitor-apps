@@ -1,6 +1,6 @@
-import type { BenchId, PlasticId, Save, SkillId, Village, WhyNot } from '@ld/little-fixing-core'
+import type { BenchId, Delivery, PlasticId, Save, SkillId, Village, WhyNot } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { areaName, benchInUse, clockWords, find, findItem, hasCracked, isUnsigned, NOD_OFF, noteFor, ownPrinters, partWords, pounds, ROOM_OF, salePlastic, told, TRAVELLING_LIMIT, uses, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
+import { areaName, benchInUse, canHaveAFinish, canOrder, clockWords, copySells, find, findItem, finishesLeft, FOR_THE_STALL, hasCracked, isUnsigned, NOD_OFF, noteFor, onTheStep, onTheWay, ownPrinters, partWords, plasticsByVan, pounds, ROOM_OF, salePlastic, told, TRAVELLING_LIMIT, uses, weekday, whichMorning, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
 
 /** What the printer page says that is not part of the story. */
 
@@ -34,7 +34,7 @@ export function whoWants(village: Village, save: Save, { item, for: whoFor, orde
     return isUnsigned(save, item) ? `“${clue}.” It isn’t signed.` : `“${clue}.” ${who}`
   }
   if (!order)
-    return `For the stall on Saturday. ${count === 0 ? 'None in the box yet.' : `${count} in the box already.`}`
+    return `For Saturday’s stall. ${count === 0 ? 'None in the box.' : `${count} in the box.`}`
   const { from, note } = noteFor(order)
   return note ? `“${note}” ${from}` : `Ordered by ${lower(from)}.`
 }
@@ -44,9 +44,16 @@ export function andAlso(village: Village, save: Save, { item, for: whoFor, order
   if (whoFor === 'job')
     return hasCracked(village, save, item) ? `${save.fitted[item]!.plastic} cracked, last time.` : null
   if (!order)
-    return `They sell for ${pounds(findItem(village, item).sells)}.`
+    return sellsFor(village, save, item)
   const more = count > 2 ? ` ${count - 1} more people want the same.` : count === 2 ? ' One more person wants the same.' : ''
   return `${pounds(order.price)} once it’s posted.${more}`
+}
+
+/** What goes on the ticket, and what a third more would be when there is something on the rack to print it in. */
+function sellsFor(village: Village, save: Save, item: string): string {
+  const [finish] = canHaveAFinish(village, save, item, FOR_THE_STALL) ? finishesLeft(village, save) : []
+  const inAFinish = finish ? `, or ${pounds(copySells(village, { item, finish: finish.id }))} in a finish` : ''
+  return `They sell for ${pounds(findItem(village, item).sells)}${inAFinish}.`
 }
 
 /** "Takes 1 hour 10 minutes", how much of a spool when it is a lot, and which piece when there are eight. */
@@ -66,6 +73,30 @@ export function whereSold(village: Village, save: Save, plastic: PlasticId): str
   if (reason === 'shut')
     return 'Sold at the harbour'
   return reason === 'not-yet' ? 'Dov can’t get to it yet' : 'Dov sells it'
+}
+
+/** A few words to look at, and the same thing said in full. */
+export interface Coming {
+  inShort: string
+  aloud: string
+}
+
+/** "due Thu", with the day as the clock has it, or "on your step" once it is, for a plastic the van is bringing. */
+export function comingWords(save: Save, plastic: PlasticId): Coming | null {
+  const has = ({ spools }: Delivery) => (spools[plastic] ?? 0) > 0
+  if (onTheStep(save).some(has))
+    return { inShort: 'on your step', aloud: 'on your step' }
+  const next = onTheWay(save).find(has)
+  return next ? { inShort: `due ${weekday(next.day)}`, aloud: `due ${whichMorning(save.day, next.day)}` } : null
+}
+
+/**
+ * Which counter has more of a plastic. Null for one you could send for, because "Order some" is right beside it, and
+ * without a line each there is room for all five and the button at once.
+ */
+export function whereMore(village: Village, save: Save, plastic: PlasticId): string | null {
+  const isByVan = canOrder(save) && plasticsByVan(village, save).some(({ id }) => id === plastic)
+  return isByVan ? null : whereSold(village, save, plastic)
 }
 
 /** Beside its name in a list of things to print. */
@@ -122,12 +153,12 @@ export function samePlastic(village: Village, item: string): string {
   return village.parts.some(({ id }) => id === item) ? 'The same as the first one' : 'The usual for these'
 }
 
-/** Whether the other printers where you work are busy, so you know this is the one to use. */
+/** Whether the other printers where you work are busy, so you know why this is the one to use. One line, under all five plastics. */
 export function othersBusy(save: Save, printer: string): string | null {
   const busy = ownPrinters(save).flatMap(({ id, job }, index) => job && id !== printer ? [`Printer ${index + 1} is busy for ${told.howLong(job.left)}`] : [])
   if (busy.length === 0)
     return null
-  return `${busy.length === 1 ? busy[0] : `${busy.length} of the others are busy`}. This one is free.`
+  return `${busy.length === 1 ? busy[0] : `${busy.length} of the others are busy`}.`
 }
 
 /** Something in sight of each bench, for a job that belongs somewhere else. */
