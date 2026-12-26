@@ -3,7 +3,7 @@ import type { RoomId, Standing, Stay } from './types'
 import { isSaturday } from '../rules/calendar'
 import { helpers } from '../rules/helpers'
 import { find } from '../rules/items'
-import { asksToday, isForJob } from '../rules/jobs'
+import { asksToday, canGo, isForJob } from '../rules/jobs'
 import { isPartyOn } from '../rules/party'
 import { STALL_CLOSES, STALL_OPENS } from '../rules/stall'
 import { hasBeenTo, isVillageOpen, villageOfPerson } from '../rules/villages'
@@ -152,6 +152,12 @@ const arrives: Partial<Record<Who, (save: Save) => boolean>> = {
 /** Home on the last tram with everybody, and straight to bed. Len, Bex and Ida get off where you do. */
 const isInBed = (save: Save) => isNightOfTheLight(save) && save.seen.includes('last-tram')
 
+/** You could have been to where they are to be found, so they know who you are. */
+function couldHaveMet(save: Save, who: Who): boolean {
+  const theirs = villageOfPerson(who)
+  return theirs ? hasBeenTo(save, theirs.id) : canGo(save, rooms[days[who][0]!.room].area)
+}
+
 /** In the village, and nowhere you could find them. Whatever they are called to brings them back. */
 const isAway: Partial<Record<Who, (save: Save, village: Village) => boolean>> = {
   // Asleep, as Marta says. And from when Ida lets her loose on the star map until you have met Ida yourself: she would
@@ -184,8 +190,8 @@ export function whereIs(village: Village, save: Save, who: Who, here?: RoomId): 
   if (theirs && !isVillageOpen(save, theirs.id))
     return null
   const calls = [...waitsForTheLight(village, save, who), ...onStage(village, save, who), ...cameToWatch(village, save, who)]
-  // Everybody is round at yours. Somebody from down the line comes too, if you have ever been to see them.
-  const party = who !== 'Bex' && isPartyOn(save) && (!theirs || hasBeenTo(save, theirs.id)) ? partyPlaces[who] : undefined
+  // Everybody you know is round at yours, and nobody you do not.
+  const party = who !== 'Bex' && isPartyOn(save) && couldHaveMet(save, who) ? partyPlaces[who] : undefined
   const called = calls.find(({ room }) => room === here) ?? party ?? calls[0]
   if (called)
     return called

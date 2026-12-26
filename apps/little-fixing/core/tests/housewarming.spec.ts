@@ -81,6 +81,20 @@ describe('the housewarming', () => {
     expect(hilda?.room).not.toBe('garden')
   })
 
+  it('has nobody there from a place you could never have been to', () => {
+    // 1. Set up: a house that was finished first, with only the street and the harbour open past it, and then with the station as well
+    const mended = (open: Save['open']) => fitted(...village.parts.filter(({ area }) => open.includes(area)).map(({ id }) => id), ...yourHouse)
+    const evening = (...open: Save['open']) => asked({ minute: 19 * 60, open, fitted: mended(open), seen: [...heardAll.filter(id => id !== arriving('much-rattling')), PARTY_ASKED] })
+    const guests = (save: Save) => Object.values(rooms).filter(({ area }) => area === 'home').flatMap(({ id }) => whoIsIn(village, save, id).map(({ who }) => who)).toSorted()
+
+    // 2. Do one thing: see who has come
+    const [few, more] = [guests(evening('home', 'street', 'harbour')), guests(evening('home', 'street', 'harbour', 'station'))]
+
+    // 3. Check: the people you know, and Arthur and Tomasz once you could have met them
+    expect(few).toEqual(['Bex', 'Dev', 'Dov', 'Kit', 'Len', 'Mags', 'Marta', 'Mrs Lall', 'Noor', 'Olwen', 'Pat', 'Sunita', 'Wren'])
+    expect(more.filter(who => !few.includes(who))).toEqual(['Arthur', 'Ines', 'Tomasz'])
+  })
+
   it('gives everybody one line, the first time you say hello', () => {
     // 1. Set up: the middle of it
     const save = asked({ minute: 19 * 60, seen: [...heardAll, arriving('much-rattling'), PARTY_ASKED, PARTY] })
