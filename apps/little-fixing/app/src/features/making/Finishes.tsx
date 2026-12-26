@@ -41,7 +41,11 @@ export function Finishes({ save, at, item, chosen, onChoose }: { save: Save, at:
             <Icon id={copyKey(copy)} times={2} />
             <span className="flex flex-col">
               <span className="text-xl">{`${name}, ${left === 0 ? 'none' : left} left`}</span>
-              <span className="text-sm">{isShort ? `Needs ${needed}` : `Sells for ${pounds(copySells(village, copy))}`}</span>
+              {/* The line over them says that it is what they sell for. Here there is only room for the money. */}
+              <span className="text-sm">
+                {isShort ? null : <span className="sr-only">{'Sells for '}</span>}
+                {isShort ? `Needs ${needed}` : pounds(copySells(village, copy))}
+              </span>
             </span>
           </label>
         )

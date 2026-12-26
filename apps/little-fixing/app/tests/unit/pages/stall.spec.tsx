@@ -209,7 +209,7 @@ describe('the stall', () => {
     const copies = [{ item: 'dragon-eggs' }, { item: 'dragon-eggs', finish: 'silk' as const }]
 
     // 2. Do one thing: ask about each, and look along the table
-    const said = copies.map(copy => asking(customer, { ...copy, price: 24, limit: 24, index: 0 }).says)
+    const said = copies.map(copy => asking(customer, { ...copy, price: 24, limit: 24, index: 0, roll: 0 }).says)
     openStall({ 'dragon-eggs in silk': 9 })
     const table = screen.getByRole('img').getAttribute('aria-label')
 
