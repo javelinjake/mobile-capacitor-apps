@@ -220,33 +220,33 @@ describe('the line at the bottom, when somebody has gone on ahead', () => {
   })
 
   it('leads you to somebody with something to say, before it says nobody needs anything', () => {
-    // 1. Set up: Sunday in May with the house, the high street and the tram mended, and Len not heard yet, in the shop and in your room
+    // 1. Set up: Sunday in May with the house, the high street and the tram mended, and Len not heard yet, in the shop and in your room. Then the same with the vent clips to come, so there is the garage to save for
     const everybody = Object.fromEntries(village.parts.map(({ who }) => [who, 7]))
     const free = village.parts.filter(({ area }) => area === 'home' || area === 'street').map(({ id }) => id)
     const may = (seen: string[], more: Partial<Save> = {}) => saveWith({ day: 7, minute: 600, open: ['home', 'street', 'harbour'], fitted: fitted(...free), lastFitted: everybody, seen: ['first-morning', 'bex-joins', ...seen], place: 'shop', ...more })
-    const saves = [may([]), may([], { place: 'box-room' })]
+    const saves = [may([]), may([], { place: 'box-room' }), may([], { place: 'box-room', fitted: fitted(...free.filter(id => id !== 'vent-clips')) })]
 
     // 2. Do one thing: ask what is next
     const next = saves.map(save => guide(village, save))
 
-    // 3. Check: Len, wherever you work
+    // 3. Check: Len, wherever you work and whatever you are saving up for
     const len = { words: 'Len is after a word', to: { who: 'Len' } }
-    expect(next).toEqual([len, len])
+    expect(next).toEqual([len, len, len])
   })
 
   it('says there is more past the tram when all that is free is mended, and not to save up for a bigger place', () => {
-    // 1. Set up: June without a ticket, and Len’s offer heard: all that is free mended, in the shop and in your room, and then with the vent clips still to come
+    // 1. Set up: June without a ticket, and Len’s offer heard: all that is free mended, in the shop and in your room, then with the vent clips still to come, and then with a ticket and the whole village mended
     const everybody = Object.fromEntries(village.parts.map(({ who }) => [who, 8]))
     const free = village.parts.filter(({ area }) => area === 'home' || area === 'street').map(({ id }) => id)
     const june = (more: Partial<Save> = {}) => saveWith({ day: 8, minute: 600, open: ['home', 'street', 'harbour'], fitted: fitted(...free), lastFitted: everybody, seen: ['first-morning', 'bex-joins', 'len-ticket', 'len-pocket'], ...more })
-    const saves = [june({ place: 'shop' }), june(), june({ fitted: fitted(...free.filter(id => id !== 'vent-clips')) })]
+    const saves = [june({ place: 'shop' }), june(), june({ fitted: fitted(...free.filter(id => id !== 'vent-clips')) }), lateOn([], [], { day: 60 })]
 
     // 2. Do one thing: ask what is next
     const next = saves.map(save => guide(village, save).words)
 
-    // 3. Check: Len has the ticket, wherever you work, and nobody mentions it while there is a free one still to mend
+    // 3. Check: Len has the ticket, wherever you work, and nobody mentions it while there is a free one still to mend, or once it is yours
     const ticket = 'There’s more past the tram. Len has your ticket'
-    expect(next).toEqual([ticket, ticket, 'Saving up for the garage, £120'])
+    expect(next).toEqual([ticket, ticket, 'Saving up for the garage, £120', 'Nobody needs you until tomorrow. There’s bed'])
   })
 
   it('keeps to what you are saving up for while somebody only has something to say', () => {
