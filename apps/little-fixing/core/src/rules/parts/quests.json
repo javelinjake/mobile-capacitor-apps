@@ -103,7 +103,7 @@
     "sells": 0,
     "needs": [],
     "skills": ["shape"],
-    "shape": "platform-letters",
+    "shape": "hello-letter",
     "set": "quests",
     "comesFrom": "quest"
   },
