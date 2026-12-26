@@ -1,14 +1,14 @@
 import type { RoomId, Save } from '../src'
 import { describe, expect, it } from 'vitest'
 import { announcements, arriving, canGo, canRide, dayOut, guide, idle, isRattling, isTrainOver, labelFor, NOD_OFF, pageOver, partsOf, passTime, playScene, press, railcarRuns, rideTakes, roomOf, rooms, sceneAhead, sceneIn, scenes, stageOf, talkTo, towards, village, villageCalled, villages, wake, wayOn, whereIs, whoElse } from '../src'
-import { downTheLine, everywhere, fitted, questsOver, saveWith } from './save-with'
+import { downTheLine, everywhere, fitted, questsOver, saveWith, yourHouse } from './save-with'
 
 const RATTLING = villageCalled('much-rattling')
 const at = (hour: number) => hour * 60
 const railcarIn = (room: RoomId) => ({ thing: rooms[room].things.find(({ use }) => use.kind === 'railcar')! })
 /** Noon, long after the railcar came out and with nothing left to ask at home, and with these done in the village. */
 function later(done: readonly string[] = [], more: Partial<Save> = {}): Save {
-  return saveWith({ day: 32, minute: at(12), open: everywhere, hasTicket: true, place: 'works-2', canCarry: 4, quests: questsOver, fitted: fitted(...village.parts.map(({ id }) => id), ...done), seen: scenes.filter(({ id }) => !id.startsWith('much-') && !['did-it-strike', 'that-was-it', arriving('much-rattling')].includes(id)).map(({ id }) => id), ...more })
+  return saveWith({ day: 32, minute: at(12), open: everywhere, hasTicket: true, place: 'works-2', canCarry: 4, quests: questsOver, fitted: fitted(...village.parts.map(({ id }) => id), ...yourHouse, ...done), seen: scenes.filter(({ id }) => !id.startsWith('much-') && !['did-it-strike', 'that-was-it', arriving('much-rattling')].includes(id)).map(({ id }) => id), ...more })
 }
 
 describe('the railcar', () => {

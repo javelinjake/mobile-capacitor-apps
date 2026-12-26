@@ -19,7 +19,7 @@ import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
 import * as told from '../src/story/told'
 import { play, SENSIBLE } from './player'
-import { everywhere, fitted, printers, questsOver, saveWith } from './save-with'
+import { everywhere, fitted, printers, questsOver, saveWith, yourHouse } from './save-with'
 
 /** Every scene there is, but the two that put something in the notebook. */
 const everyScene = scenes.filter(({ asks }) => !asks).map(({ id }) => id)
@@ -30,7 +30,7 @@ const bed: Target = { thing: rooms.bedroom.things.find(({ use }) => use.kind ===
  */
 function quiet(day: number, unmended: string[] = [], changes: Partial<Save> = {}): Save {
   const mended = village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear' && !unmended.includes(id))
-  return saveWith({ day, hasTicket: true, open: everywhere, place: 'works-1', fitted: fitted(...mended), seen: everyScene, quests: questsOver, ...changes })
+  return saveWith({ day, hasTicket: true, open: everywhere, place: 'works-1', fitted: fitted(...mended, ...yourHouse), seen: everyScene, quests: questsOver, ...changes })
 }
 /** Monday in June, and nobody needs anything until Kit’s queue on Thursday. */
 const monday = (changes: Partial<Save> = {}) => quiet(8, ['queue-post-tops'], changes)

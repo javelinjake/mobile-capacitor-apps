@@ -2,6 +2,7 @@ import type { OnADay } from '../src/play/whats-on'
 import type { Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { daysOnThePage, nextWithSomethingOn, whatsOn, yearSoFar } from '../src/play/whats-on'
+import { allHeard } from '../src/rules/house'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
@@ -162,9 +163,9 @@ describe('what a day holds', () => {
   })
 
   it('counts your jobs today, or says how long nobody needs you, and never says either of another day', () => {
-    // 1. Set up: a day with two jobs, and one with nothing on until Friday
+    // 1. Set up: a day with two jobs, and one with nothing on until Friday, and nothing to hear in the house either
     const busy = out({ asked: ['radio-knob', 'cup-hooks'] })
-    const empty = out({ open: ['home'], lastFitted: { Bex: 2 }, seed: 7 })
+    const empty = out({ open: ['home'], lastFitted: { Bex: 2 }, seed: 7, seen: ['first-morning', ...allHeard(village)] })
 
     // 2. Do one thing: look at today and tomorrow in both
     const [busyToday, busyTomorrow, emptyToday, emptyTomorrow] = [busy, busy, empty, empty].map((save, index) => whatsOn(village, save, save.day + index % 2))

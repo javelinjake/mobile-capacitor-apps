@@ -1,8 +1,9 @@
 import type { AreaId, GearId, PlaceId, PlasticId, Save, Seller, Village } from './types'
 import { ownPrinters } from './helpers'
-import { find, forSale, isDone, PRINTS_A_SPOOL, salePlastic, uses } from './items'
+import { find, forSale, isDone, salePlastic, uses } from './items'
 import { bigEnough, canGo, stillToPrint } from './jobs'
 import { hasStall, orderStage } from './printing'
+import { printsInASpool } from './rewards'
 import { cardHandedIn, isNextSpoolFree, stamped } from './stamp-card'
 import { bank } from './takings'
 
@@ -60,7 +61,7 @@ export function buySpool(village: Village, save: Save, plastic: PlasticId): Save
 }
 
 export function addSpool(save: Save, plastic: PlasticId, count = 1): Save {
-  return { ...save, spools: { ...save.spools, [plastic]: save.spools[plastic] + PRINTS_A_SPOOL * count } }
+  return { ...save, spools: { ...save.spools, [plastic]: save.spools[plastic] + printsInASpool(save) * count } }
 }
 
 /** Whether you have the plastic for each thing there is to print right now, on the printers you have. */

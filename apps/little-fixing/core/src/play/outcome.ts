@@ -18,6 +18,9 @@ export type Page
     /** What was in the parcel you have just opened. */
     | { kind: 'parcel', parcel: Delivery }
     | { kind: 'pegboard' }
+    /** What goes on the shelf in your bedroom, and in Pat’s window. */
+    | { kind: 'home-shelf' }
+    | { kind: 'pats-window' }
     | { kind: 'bedtime' }
     | { kind: 'stall' }
     | { kind: 'ticket' }

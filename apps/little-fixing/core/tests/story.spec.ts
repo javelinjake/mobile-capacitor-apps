@@ -1,6 +1,6 @@
 import type { Line, Save, Scene, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { aCopy, announcements, aThing, chats, customers, everyPart, fill, find, hasStory, idle, LONGEST_LINE, noteFor, orderNotes, partWords, playScene, scenes, stallDay, theLight, told, village, villageCustomers, villageOfPerson, villageStories, whoStops } from '../src'
+import { aCopy, announcements, aThing, chats, customers, everyPart, fill, find, hasStory, houseSteps, idle, LONGEST_LINE, noteFor, orderNotes, partWords, placeSets, playScene, scenes, stallDay, theLight, told, village, villageCustomers, villageOfPerson, villageStories, whoStops } from '../src'
 import { everywhere, fitted, printers, saveWith } from './save-with'
 import { script } from './story-script'
 
@@ -354,9 +354,9 @@ describe('the scenes', () => {
   })
 
   it('all have their day', () => {
-    // 1. Set up: a finished village, on a Tuesday at noon and in the evening, for the scenes that are left by then
-    const rare = ['first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram']
-    const save = { ...theEnd(), day: 37, minute: 21 * 60 }
+    // 1. Set up: a finished village, thanked for all of it, on a Tuesday at noon and in the evening, for the scenes that are left by then. The one after the party is for after the party
+    const rare = ['after-the-housewarming', 'first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram']
+    const save = { ...theEnd('after-the-housewarming'), day: 37, minute: 21 * 60, rewards: [...houseSteps, ...placeSets].map(({ reward }) => reward) }
     const noon = { ...save, minute: 12 * 60 }
 
     // 2. Do one thing: find any that is still not due

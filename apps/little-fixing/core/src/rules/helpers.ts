@@ -6,12 +6,10 @@ import { countFitted, find, findItem, forSale, PRINTS_A_SPOOL, salePlastic, uses
 import { bigEnough, fit, hasCracked, isForJob, stillToPrint } from './jobs'
 import { payFor } from './order-book'
 import { FOR_THE_STALL, hasStall, orderStage, startSale, whyNotSale } from './printing'
-import { rules } from './village'
+import { stallSells } from './rewards'
 
 /** The people who join you, and what they do by themselves. Nobody is hired and nobody is paid: they ask. */
 
-/** As many as sell in one evening on the stall. Nobody makes more than that for it by themselves. */
-export const STALL_SELLS = rules.stall.sells
 /** Prints of every plastic that helpers leave alone, so there is always enough for a job: a spool of each. */
 export const KEPT_BACK = PRINTS_A_SPOOL
 
@@ -114,14 +112,14 @@ function canSpare(village: Village, save: Save, { id }: Printer, item: string): 
     && save.spools[salePlastic(village, save, item)] - uses(findItem(village, item)) >= KEPT_BACK
 }
 
-/** Whatever the box has fewest of, in any finish, and the dearest of those. Theirs are always plain. */
+/** Whatever the box has fewest of, in any finish, and the dearest of those. Theirs are always plain, and never more than sell in one evening. */
 function makeForTheStall(village: Village, save: Save, printer: Printer): Save {
   if (!hasStall(save))
     return save
   const coming = save.printers.flatMap(({ job }) => job?.for === FOR_THE_STALL ? [job] : [])
   const count = (item: string) => countInTheBox(save, item) + coming.filter(({ part }) => part === item).length
   const total = Object.values(save.stock).reduce((sum, number) => sum + number, 0) + coming.length
-  if (total >= STALL_SELLS)
+  if (total >= stallSells(save))
     return save
   const [next] = forSale(village, save)
     .filter(({ id }) => canSpare(village, save, printer, id))

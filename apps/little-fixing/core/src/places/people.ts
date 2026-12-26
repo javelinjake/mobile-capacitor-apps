@@ -4,11 +4,13 @@ import { isSaturday } from '../rules/calendar'
 import { helpers } from '../rules/helpers'
 import { find } from '../rules/items'
 import { asksToday, isForJob } from '../rules/jobs'
+import { isPartyOn } from '../rules/party'
 import { STALL_CLOSES, STALL_OPENS } from '../rules/stall'
-import { isVillageOpen, villageOfPerson } from '../rules/villages'
+import { hasBeenTo, isVillageOpen, villageOfPerson } from '../rules/villages'
 import { partWords } from '../story/parts'
 import { scenes } from '../story/scenes'
 import { isNightOfTheLight, isRedBoatOut, wrenIsAsleep } from '../story/when'
+import { partyPlaces } from './party'
 import { rooms } from './rooms'
 import { villageDays } from './villages'
 
@@ -182,7 +184,9 @@ export function whereIs(village: Village, save: Save, who: Who, here?: RoomId): 
   if (theirs && !isVillageOpen(save, theirs.id))
     return null
   const calls = [...waitsForTheLight(village, save, who), ...onStage(village, save, who), ...cameToWatch(village, save, who)]
-  const called = calls.find(({ room }) => room === here) ?? calls[0]
+  // Everybody is round at yours. Somebody from down the line comes too, if you have ever been to see them.
+  const party = who !== 'Bex' && isPartyOn(save) && (!theirs || hasBeenTo(save, theirs.id)) ? partyPlaces[who] : undefined
+  const called = calls.find(({ room }) => room === here) ?? party ?? calls[0]
   if (called)
     return called
   if (isAway[who]?.(save, village))

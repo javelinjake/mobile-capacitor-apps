@@ -46,6 +46,7 @@ function livedIn(): Save {
     finds: { goose: 1 },
     beach: { day: 13, taken: ['bit-1'], bits: 7 },
     homeShelf: ['dragon-eggs', null],
+    patsWindow: [null, 'dragon-eggs in silk'],
     cards: [{ id: 'card-1', who: 'Pat', item: 'gate-handle', count: 2, finish: 'silk', day: 12, pays: 14, note: 3 }],
     bigDays: { 'mending-morning': { year: 1, place: 8 }, 'marrow-show': { year: 1, answer: 'said so' } },
     lantern: '0123'.repeat(25),
@@ -139,7 +140,7 @@ describe('reading a stored save', () => {
 
   it('opens a village from before the bench, the parcels and the months, with none of them started', () => {
     // 1. Set up: a village as it was stored before any of those were there
-    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'rewards', 'designs', 'finds', 'beach', 'homeShelf', 'cards', 'bigDays', 'lantern', 'plans', 'letters', 'daily'] as const
+    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'rewards', 'designs', 'finds', 'beach', 'homeShelf', 'patsWindow', 'cards', 'bigDays', 'lantern', 'plans', 'letters', 'daily'] as const
     const before = without(livedIn(), ...NEW)
 
     // 2. Do one thing: read it
@@ -287,6 +288,7 @@ describe('reading a stored save', () => {
       finds: { goose: 'one' },
       beach: { day: 1, taken: 'goose', bits: 0 },
       homeShelf: [7],
+      patsWindow: 'dragon-eggs',
       cards: [{ id: 'card-1', who: 'Pat', item: 'gate-handle', count: 1, day: 3, pays: '9', note: 0 }],
       bigDays: { regatta: 1 },
       lantern: 100,

@@ -1,0 +1,78 @@
+import type { Save } from '../rules/types'
+import type { Room, RoomId, Standing, Thing } from './types'
+import { DAYS_IN_A_MONTH } from '../rules/calendar'
+import { hasComeRound } from '../rules/house'
+import { hasReward } from '../rules/rewards'
+import { partySpots } from './party'
+import { tiles } from './types'
+
+/**
+ * What breaks in your own house as the year goes on. Until its day each of them is as good as new, and is only whatever it
+ * always was. From then on it is broken for anybody to see, and once it is mended it is something to look at. And what you
+ * get for mending them, and where people stand about being pleased with it.
+ */
+
+interface AtHome {
+  thing: Thing
+  /** Where Bex stands to watch it go in. */
+  bex: Standing
+}
+
+function broken(part: string, room: RoomId, at: Thing['at'], tap: Thing['at'], bex: Standing): [RoomId, AtHome] {
+  return [room, {
+    thing: { id: part, at, tap, use: { kind: 'part', part }, when: (save: Save) => hasComeRound(save, part) },
+    bex,
+  }]
+}
+
+/** Nobody has unpacked it in your first month. */
+const isUnpacked = ({ day }: Save) => day > DAYS_IN_A_MONTH
+
+const AT_HOME: [RoomId, AtHome][] = [
+  broken('kettle-lid-knob', 'kitchen', tiles(1, 0, 2), tiles(1, -1, 2), { at: { x: 3, y: 1 }, facing: 'left' }),
+  broken('curtain-rail-end', 'bedroom', tiles(2, -1, 2), tiles(2, -3, 2, 3), { at: { x: 4, y: 1 }, facing: 'left' }),
+  // Beside the way in, and never in it.
+  broken('door-stop', 'kitchen', tiles(6, 6), tiles(6, 5), { at: { x: 7, y: 5 }, facing: 'left' }),
+  broken('window-box-brackets', 'garden', tiles(14, 6, 2), tiles(14, 4, 2, 2), { at: { x: 16, y: 7 }, facing: 'left' }),
+  // The plughole end. The taps end is the shower’s, as it always has been.
+  broken('bath-plug', 'bathroom', tiles(0, 1, 2), tiles(0, 0, 2, 2), { at: { x: 2, y: 3 }, facing: 'left' }),
+  broken('cat-flap-hinge', 'kitchen', tiles(7, -1), tiles(7, -2, 1, 2), { at: { x: 8, y: 1 }, facing: 'left' }),
+  // Over the table, at the end where it comes down. The other end of the table is still a table.
+  broken('clothes-airer', 'kitchen', tiles(8, 3), tiles(8, 1, 2, 2), { at: { x: 9, y: 3 }, facing: 'left' }),
+  broken('landing-lamp', 'bedroom', tiles(4, 9), tiles(4, 8), { at: { x: 3, y: 8 }, facing: 'right' }),
+]
+
+const cupboard = { at: tiles(1, 5, 2), tap: tiles(1, 3, 2, 2) }
+const inTheCupboard = { kind: 'look', label: 'Look in the airing cupboard' } as const
+
+/** The shelf Bex puts up in your room, and the cupboard in the bathroom, which comes into its own. */
+const given: Partial<Record<RoomId, Thing[]>> = {
+  bedroom: [{ id: 'home-shelf', at: tiles(8, 9, 3), tap: tiles(8, 8, 3), use: { kind: 'home-shelf' }, when: save => hasReward(save, 'home-shelf') }],
+  bathroom: [
+    { ...cupboard, id: 'airing-cupboard', use: { ...inTheCupboard, says: ['The airing cupboard. There’s one towel in it, folded into the shape of a towel.'] }, when: save => isUnpacked(save) && !hasReward(save, 'airing-cupboard') },
+    { ...cupboard, id: 'dry-filament', use: { ...inTheCupboard, says: ['Your filament, in with the towels. It’s warm, it’s dry, and it’s never been so quiet.'] }, when: save => hasReward(save, 'airing-cupboard') },
+  ],
+  street: [{ id: 'pats-window', at: tiles(0, 9, 2), tap: tiles(0, 7, 2, 2), use: { kind: 'pats-window' }, when: save => hasReward(save, 'pats-window') }],
+}
+
+/** Where people come to say thank you, or to say something else and mean it. */
+const scenes: Partial<Record<RoomId, Record<string, Standing>>> = {
+  'bedroom': { 'scene-reward-home-shelf': { at: { x: 7, y: 8 }, facing: 'left' } },
+  'bathroom': { 'scene-reward-airing-cupboard': { at: { x: 3, y: 4 }, facing: 'right' } },
+  'kitchen': { 'scene-housewarming': { at: { x: 6, y: 2 }, facing: 'left' } },
+  'lens-room': { 'scene-reward-night-boats': { at: { x: 9, y: 2 }, facing: 'left' } },
+}
+
+/** The same rooms, with these in front of whatever was only ever to look at: where two share a tile, A gets you the first. */
+export function withHouse(rooms: Record<RoomId, Room>): Record<RoomId, Room> {
+  const entries = Object.values(rooms).map((room): [RoomId, Room] => {
+    const mine = AT_HOME.filter(([id]) => id === room.id).map(([, one]) => one)
+    const beside = Object.fromEntries(mine.map(({ thing, bex }) => [`by-${thing.id}`, bex]))
+    return [room.id, {
+      ...room,
+      things: [...mine.map(({ thing }) => thing), ...given[room.id] ?? [], ...room.things],
+      spots: { ...room.spots, ...beside, ...scenes[room.id], ...partySpots(room.id) },
+    }]
+  })
+  return Object.fromEntries(entries) as Record<RoomId, Room>
+}

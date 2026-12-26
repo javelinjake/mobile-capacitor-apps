@@ -3,7 +3,7 @@ import type { Line } from '../story'
 import { rooms } from '../places/rooms'
 import { everyPart } from '../rules/items'
 import { newSave } from '../rules/save'
-import { announcements, aThing, chats, customers, doingItAgain, fill, goesBackwards, idle, kindWords, mistakeWords, neatNote, neatWords, nest, noRing, orderNotes, partWords, propsOff, questWords, ringPrinted, scenes, settleIt, teaches, told, villageCustomers, villageStories, wentWrong } from '../story'
+import { announcements, aThing, atTheParty, broughtRound, chats, customers, doingItAgain, fill, goesBackwards, heardAtHome, idle, kindWords, mistakeWords, neatNote, neatWords, nest, noRing, orderNotes, partWords, propsOff, questWords, rewardWords, ringPrinted, scenes, settleIt, teaches, told, villageCustomers, villageStories, wentWrong } from '../story'
 import { given } from '../story/quests/gifts'
 
 /** One thing somebody says, and where it was written. */
@@ -88,6 +88,9 @@ export function villageWords(village: Village): Words {
       ...orderNotes.flatMap(({ from, note }) => each(from, note ? [from, note] : [from])),
       ...[first, changes, placeBought, gearBought, weatherLines].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
       ...Object.entries(rest).flatMap(([id, says]) => isLines(says) ? lines(id, says) : []),
+      ...Object.entries(atTheParty).flatMap(([who, words]) => each(who, [words])),
+      ...Object.entries(rewardWords).flatMap(([id, words]) => each(id, Object.values(words))),
+      ...[heardAtHome, broughtRound].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
       ...onTheMaps(village),
       ...atTheBench(village),
       ...inTheQuests(village),

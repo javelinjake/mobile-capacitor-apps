@@ -191,7 +191,8 @@ describe('somebody playing the whole game', () => {
 
     // 3. Check: everything down the line is mended in every one, with all it gives, and home is as well
     expect(games.map(({ finished }) => finished)).toEqual([true, true, true])
-    expect(games.map(({ save }) => save.rewards)).toEqual(seeds.map(() => villages.map(({ gives }) => gives.reward)))
+    const theirs = villages.map(({ gives }) => gives.reward)
+    expect(games.map(({ save }) => save.rewards.filter(id => theirs.includes(id)))).toEqual(seeds.map(() => theirs))
     expect(games.flatMap(({ save }) => villages.flatMap(partsOf).filter(id => !save.fitted[id]))).toEqual([])
   })
 

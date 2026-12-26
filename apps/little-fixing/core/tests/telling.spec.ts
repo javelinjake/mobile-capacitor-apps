@@ -3,6 +3,7 @@ import { printJob, ticketBought } from '../src/play/doing'
 import { playScene, sceneIn, starOf, whoCarries } from '../src/play/scenes'
 import { firstTime, wake } from '../src/play/waking'
 import { sleep } from '../src/rules/day'
+import { allHeard } from '../src/rules/house'
 import { village } from '../src/rules/village'
 import * as told from '../src/story/told'
 import { everywhere, fitted, saveWith } from './save-with'
@@ -45,7 +46,7 @@ describe('waking up', () => {
       day: 6,
       minute: 21 * 60,
       open: ['home', 'street'],
-      seen: ['first-morning'],
+      seen: ['first-morning', ...allHeard(village)],
       fitted: { ...fitted('gate-handle'), 'printer-feet': { day: 6, plastic: 'TPU', pieces: 1 } },
       asked: ['radio-knob'],
       measured: ['radio-knob'],
@@ -66,7 +67,7 @@ describe('waking up', () => {
       day: 9,
       minute: 21 * 60,
       open: everywhere,
-      seen: ['first-morning'],
+      seen: ['first-morning', ...allHeard(village)],
       fitted: { ...fitted('gate-handle'), 'reel-handle': today, 'lantern-clips': today },
       asked: ['radio-knob'],
       measured: ['radio-knob'],
@@ -86,7 +87,7 @@ describe('waking up', () => {
 
   it('says it differently when you nodded off where you stood', () => {
     // 1. Set up: a quiet night, and a dry morning after it
-    const evening = saveWith({ seed: 3, day: 6, minute: 21 * 60, seen: ['first-morning'], fitted: fitted('gate-handle') })
+    const evening = saveWith({ seed: 3, day: 6, minute: 21 * 60, seen: ['first-morning', ...allHeard(village)], fitted: fitted('gate-handle') })
     const morning = sleep(village, evening)
 
     // 2. Do one thing: wake up after each kind of night

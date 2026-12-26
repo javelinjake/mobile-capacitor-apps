@@ -122,11 +122,11 @@ describe('a drawing', () => {
 describe('the check of the whole village', () => {
   it('reads the bench as well, on the pegboard and off it', () => {
     // 1. Set up: a village where the claw finger has two neat ways up, and one more job, for the house, with no board of pegs
-    const airer: Part = { ...find(village, 'gate-handle'), id: 'clothes-airer', name: 'Clothes airer', set: 'house', skills: ['gears'], gears: 'an-airer' }
+    const rail: Part = { ...find(village, 'gate-handle'), id: 'towel-rail', name: 'Towel rail', set: 'house', skills: ['gears'], gears: 'a-towel-rail' }
     const changed: Village = {
       ...village,
       parts: village.parts.map(one => one.id === 'claw-finger' ? { ...one, way: { pull: 'width', props: 'width' } } : one),
-      extras: [...village.extras, airer],
+      extras: [...village.extras, rail],
     }
 
     // 2. Do one thing: check it all, and take away what it says about the real one
@@ -136,9 +136,9 @@ describe('the check of the whole village', () => {
 
     // 3. Check: those two, that it has no words for when it droops, and nothing about the bench in the real village
     expect(news).toEqual([
-      'Clothes airer has nothing to see when it droops',
+      'Towel rail has nothing to see when it droops',
       'Claw finger does not have one way up that is neat, one that is fine and one that snaps',
-      'Clothes airer waits for a board called an-airer, which does not exist',
+      'Towel rail waits for a board called a-towel-rail, which does not exist',
     ])
     expect(known.filter(problem => /board|drawing|skill/.test(problem))).toEqual([])
   })

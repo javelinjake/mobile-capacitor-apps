@@ -1,6 +1,6 @@
 import type { AreaId, Part, Save, Village } from '../rules/types'
 import { everyPart, find, isDone } from '../rules/items'
-import { asksToday, canGo, giveTicket } from '../rules/jobs'
+import { asksToday, canFind, canGo, giveTicket } from '../rules/jobs'
 import { newSave } from '../rules/save'
 import { villages } from '../rules/villages'
 
@@ -28,14 +28,17 @@ function withoutTypos(village: Village): Village {
   return everyPart(village).every(isWritten) ? village : withoutTypos({ ...village, parts: village.parts.filter(isWritten), extras: village.extras.filter(isWritten) })
 }
 
-/** Fits everything that can be asked for, over and over, until nobody asks for anything new. */
+/** What nobody ever asks for, and you find for yourself: the drip in your own bathroom. */
+const toBeFound = (village: Village, save: Save) => everyPart(village).filter(({ id, comesFrom }) => comesFrom === 'you' && canFind(village, save, id))
+
+/** Fits everything that can be asked for or found, over and over, until there is nothing new. */
 export function reach(everything: Village): Reach {
   const village = withoutTypos(everything)
   const { needs: largePrinterNeeds } = village.gear.find(({ id }) => id === 'large-printer')!
   const hasLargePrinter = (save: Save) => !largePrinterNeeds || isDone(village, save, largePrinterNeeds)
   let save = movedIn(village, { ...newSave(0), day: ONE_DAY })
   for (;;) {
-    const ready = asksToday(village, save).filter(({ area, big }) => canGo(save, area) && (!big || hasLargePrinter(save)))
+    const ready = [...asksToday(village, save), ...toBeFound(village, save)].filter(({ area, big }) => canGo(save, area) && (!big || hasLargePrinter(save)))
     // The last door is opened from in front of it, so it only has to be somewhere they can ask.
     const atTheDoor = asksToday(village, save).filter(({ area, opens }) => opens === area)
     const next = [...ready, ...atTheDoor]

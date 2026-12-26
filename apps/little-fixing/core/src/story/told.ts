@@ -244,6 +244,7 @@ export const first = {
 
 /** The repairs that change the business. Said the morning after, so that nobody talks over the story. */
 export const changes: Record<string, Line[]> = {
+  'cat-flap-hinge': [tell('There’s something heavy on your feet. It’s the cat. It’s been there a while, by the look of it.')],
   'printer-feet': [tell('With its soft feet on, the printer can start something new as late as you like.')],
   'reel-handle': [tell('Dov has nylon to sell now, and a large printer with a sheet over it.')],
   'lantern-clips': [tell('There’s a market on the quay on Friday nights. More people see your things, and order them.')],

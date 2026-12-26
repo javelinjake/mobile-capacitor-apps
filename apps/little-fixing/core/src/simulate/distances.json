@@ -2,9 +2,9 @@
   "home": {
     "size": [26, 20],
     "ways": { "street": [25, 13], "allotments": [0, 13] },
-    "spots": { "part-gate-handle": [13, 11], "step": [11, 7] },
+    "spots": { "part-gate-handle": [13, 11], "step": [11, 7], "part-window-box-brackets": [14, 7] },
     "buildings": [
-      { "name": "The house", "door": [13, 6], "inside": 19, "holds": ["bed", "box-room", "part-printer-feet", "part-shelf-pegs", "part-shower-bracket"] },
+      { "name": "The house", "door": [13, 6], "inside": 19, "holds": ["bed", "box-room", "part-printer-feet", "part-shelf-pegs", "part-shower-bracket", "part-kettle-lid-knob", "part-curtain-rail-end", "part-door-stop", "part-bath-plug", "part-cat-flap-hinge", "part-clothes-airer", "part-landing-lamp"] },
       { "name": "The garage", "door": [17, 6], "inside": 6, "holds": ["garage"] }
     ]
   },

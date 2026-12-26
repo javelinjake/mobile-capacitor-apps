@@ -17,6 +17,9 @@ export function fitted(...parts: string[]): Save['fitted'] {
 /** Everything in the villages down the line, for a test about home that is long after there is a railcar. */
 export const downTheLine = village.extras.filter(({ set }) => isVillage(set as AreaId)).map(({ id }) => id)
 
+/** What goes wrong in your own house after the first four, for a test about a day when nothing is left to mend. */
+export const yourHouse = village.extras.filter(({ set }) => set === 'house').map(({ id }) => id)
+
 export const everywhere = village.areas.map(area => area.id)
 /** A spool and a bit of everything: more than helpers ever keep back. */
 export const plenty: Record<PlasticId, number> = { PLA: 99, PETG: 99, TPU: 99, ASA: 99, Nylon: 99 }

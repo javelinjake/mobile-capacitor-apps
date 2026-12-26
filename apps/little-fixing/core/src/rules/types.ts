@@ -271,7 +271,7 @@ export interface Order {
 
 /** One line of the day's takings. */
 export interface Entry {
-  what: 'mended' | 'posted' | 'stall' | 'bought'
+  what: 'mended' | 'posted' | 'stall' | 'window' | 'bought'
   /** What was bought. */
   name?: string
   count: number
@@ -354,6 +354,8 @@ export interface Save {
   beach: { day: number, taken: string[], bits: number }
   /** The shelf in your bedroom, left to right. */
   homeShelf: (string | null)[]
+  /** What is in Pat’s window, left to right, by what the box calls it. */
+  patsWindow: (string | null)[]
   /** Pinned to the notice board. */
   cards: Card[]
   /** The big days you went to: the last year you did, and how it went. */

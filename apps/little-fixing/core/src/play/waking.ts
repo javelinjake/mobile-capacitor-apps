@@ -1,11 +1,16 @@
 import type { Save, Village } from '../rules/types'
+import type { Line } from '../story/types'
 import type { Outcome } from './outcome'
 import { isSaturday } from '../rules/calendar'
 import { onTheStep } from '../rules/deliveries'
+import { hasHeard, newsAtHome } from '../rules/house'
 import { hasCracked } from '../rules/jobs'
 import { hasPierStall } from '../rules/printing'
+import { broughtBy } from '../rules/regulars'
 import { pitchToday } from '../rules/stall'
 import { hasBeenTo, railcarRuns, villages } from '../rules/villages'
+import { heardAtHome } from '../story/parts/house'
+import { broughtRound } from '../story/rewards'
 import * as told from '../story/told'
 import { sceneIn } from './scenes'
 
@@ -35,24 +40,43 @@ const MOST_BOXES = 3
  * most, and it stays at three: the weather is the first to go, then with two repairs to speak of a good night’s sleep goes
  * without saying, and then so do what is ready, which the light by the printers says as well, and the parcel, which you
  * walk past. Only the repairs are never left out, however many there were, because nothing else ever explains them.
+ *
+ * A drip, or a bang downstairs, comes straight after them, and waits for a morning with room for it.
  */
 export function wake(village: Village, evening: Save, morning: Save, night: Night): Outcome {
   if (morning.day === evening.day)
     return { save: morning, says: [] }
   const changes = Object.entries(told.changes).filter(([id]) => morning.fitted[id]?.day === evening.day).flatMap(([, says]) => says)
-  const { save, says } = changes.length > 0 ? { save: morning, says: changes } : somethingNew(village, morning)
+  const { save: explained, says: news } = changes.length > 0 ? { save: morning, says: changes } : somethingNew(village, morning)
   // A scene that starts the day speaks for itself. Nodding off has to be said: you are not where you were. So has sleeping in.
   const isScene = sceneIn(village, morning, 'bedroom') !== null
   const how = night === 'slept' && (changes.length > 1 || isScene) ? [] : HOW[night](morning)
   const ready = morning.shelf.length - evening.shelf.length
-  const boxes = [...how, ...says]
+  const { save, says: heard } = isScene || how.length + news.length >= MOST_BOXES ? { save: explained, says: [] } : somethingAtHome(village, explained)
+  const boxes = [...how, ...news, ...heard]
   const besides = [
-    ...(onTheStep(morning).length > onTheStep(evening).length ? told.vanCame : []),
+    ...whoCame(evening, morning),
     ...(ready > 0 ? told.readyThisMorning(ready) : []),
     ...(isScene ? [] : told.weatherThisMorning(morning)),
   ]
   const room = Math.max(0, MOST_BOXES - boxes.length)
   return { save, says: [...boxes, ...besides.slice(0, room)] }
+}
+
+/** Whatever has gone in the night, said once. */
+function somethingAtHome(village: Village, save: Save): Outcome {
+  const part = newsAtHome(village, save)
+  return part ? { save: hasHeard(save, part), says: heardAtHome[part]! } : { save, says: [] }
+}
+
+/** Who left a parcel. When it is two of them, the van is the one with your name on the slip. */
+function whoCame(evening: Save, morning: Save): Line[] {
+  const before = onTheStep(evening).map(({ id }) => id)
+  const fresh = onTheStep(morning).filter(({ id }) => !before.includes(id)).map(parcel => broughtBy(morning, parcel))
+  if (fresh.length === 0)
+    return []
+  const [regular] = fresh
+  return regular && fresh.every(one => one !== null) ? broughtRound[regular.reward]! : told.vanCame
 }
 
 const hasBeenOut = (save: Save) => villages.some(({ id }) => hasBeenTo(save, id))

@@ -1,5 +1,6 @@
 import type { DayName } from './calendar'
 import type { AreaId, Save, VillageId, VillagePerson } from './types'
+import { quickRide } from './rewards'
 import data from './villages.json'
 
 /**
@@ -106,9 +107,9 @@ export function canRide(save: Save, to: AreaId): boolean {
   return isVillageOpen(save, to) && railcarIsGoing(save)
 }
 
-/** How long it takes, each way. Asked for here and nowhere else, so that anything that makes it quicker has one place to say so. */
-export function rideTakes(_save: Save): number {
-  return railcar.takes
+/** How long it takes, each way. Asked for here and nowhere else: a seat by the window makes it go by a great deal quicker. */
+export function rideTakes(save: Save): number {
+  return quickRide(save) ?? railcar.takes
 }
 
 /** The last one lasts: with the big one in, there may still be a lamp post to see to. */

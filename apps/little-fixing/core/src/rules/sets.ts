@@ -1,0 +1,115 @@
+import type { Quest } from './quests'
+import type { RewardId } from './rewards'
+import type { AreaId, Part, PlasticId, Save, Village } from './types'
+import { everyPart, find, PRINTS_A_SPOOL } from './items'
+import { printsInASpool } from './rewards'
+import data from './sets.json'
+
+/**
+ * Everything there is to put right in one place, and what you get when it is. Your own house is one, and there are seven
+ * others: the observatory and the lighthouse are both up the hill. Which side quests belong where is in `sets.json`, by
+ * where you do the work. What each reward then does is in `rewards.ts`.
+ */
+
+export type PlaceSetId = 'street' | 'harbour' | 'allotments' | 'pier' | 'station' | 'works' | 'hill'
+export type SetName = 'home' | PlaceSetId
+
+export interface PlaceSet {
+  id: PlaceSetId
+  areas: AreaId[]
+  quests: string[]
+  reward: RewardId
+}
+
+/** Your house has a reward at each of these, and not only at the end. */
+export interface HouseStep {
+  done: number
+  reward: RewardId
+  /** Things you will know how to print. They are in a tin on the table at the housewarming, so that is when you get them. */
+  designs?: string[]
+}
+
+const written = data as unknown as { house: HouseStep[], places: PlaceSet[] }
+export const houseSteps = written.house
+export const placeSets = written.places
+
+/** The set a part of the map belongs to. None, for a village down the line. */
+export function setOf(area: AreaId): SetName | null {
+  return area === 'home' ? 'home' : placeSets.find(({ areas }) => areas.includes(area))?.id ?? null
+}
+
+/** The repairs in one, in the order they are on the pegboard and then whatever else goes wrong there. */
+export function repairsOf(village: Village, set: SetName): Part[] {
+  if (set === 'home')
+    return everyPart(village).filter(part => part.set === 'house' || (!part.set && part.area === 'home'))
+  const { areas } = placeSets.find(({ id }) => id === set)!
+  return village.parts.filter(({ area }) => areas.includes(area))
+}
+
+export function questsIn(village: Village, set: SetName): Quest[] {
+  const { quests = [] } = placeSets.find(({ id }) => id === set) ?? {}
+  return quests.map(id => village.quests.list.find(quest => quest.id === id)).filter(quest => quest !== undefined)
+}
+
+/**
+ * In, with every piece of it, and made of what it should be. The wrong plastic droops and then gives way, so that is not
+ * put right until there is a new one in. One that rattles or squeaks is only like that, and it counts.
+ */
+export function isPutRight(village: Village, save: Save, partId: string): boolean {
+  const { plastic, pieces = 1 } = find(village, partId)
+  const fitted = save.fitted[partId]
+  return fitted !== undefined && fitted.pieces >= pieces && fitted.plastic === plastic
+}
+
+/** Every step of it is behind you, and what you made for it is as it should be: or has gone off with somebody, which is as good. */
+export function isQuestPutRight(village: Village, save: Save, { id, steps, takenAwayBy = [] }: Quest): boolean {
+  const said = save.quests[id]
+  if (!said || said.step < steps.length)
+    return false
+  return takenAwayBy.includes(said.answer ?? '') || steps.every(step => step.kind !== 'make' || isPutRight(village, save, step.part))
+}
+
+export interface Tally {
+  done: number
+  of: number
+}
+
+/** How much of one is put right. */
+export function tallyOf(village: Village, save: Save, set: SetName): Tally {
+  const all = [
+    ...repairsOf(village, set).map(({ id }) => isPutRight(village, save, id)),
+    ...questsIn(village, set).map(quest => isQuestPutRight(village, save, quest)),
+  ]
+  return { done: all.filter(Boolean).length, of: all.length }
+}
+
+/** What you have earned and not been given. */
+function due(village: Village, save: Save): RewardId[] {
+  const isNew = ({ reward }: { reward: RewardId }) => !save.rewards.includes(reward)
+  const steps = houseSteps.filter(isNew)
+  const inTheHouse = steps.length === 0 ? 0 : tallyOf(village, save, 'home').done
+  const places = placeSets.filter(isNew).filter(({ id }) => {
+    const { done, of } = tallyOf(village, save, id)
+    return done === of
+  })
+  return [...steps.filter(({ done }) => inTheHouse >= done), ...places].map(({ reward }) => reward)
+}
+
+/** The spools you have started are in the airing cupboard as well, so there is that much more in each of them. */
+function dried(save: Save): Save {
+  const more = printsInASpool(save) - PRINTS_A_SPOOL
+  const spools = Object.entries(save.spools).map(([id, prints]) => [id, prints + Math.ceil(prints / PRINTS_A_SPOOL) * more])
+  return { ...save, spools: Object.fromEntries(spools) as Record<PlasticId, number> }
+}
+
+/**
+ * Gives you whatever you have finished and not had yet, once ever. Asked whenever something goes in, and every morning, so
+ * somebody who finished a place before there was anything to be had for it wakes up to it. The very same save when there is
+ * nothing.
+ */
+export function rewarded(village: Village, save: Save): Save {
+  return due(village, save).reduce<Save>((after, reward) => {
+    const given = { ...after, rewards: [...after.rewards, reward] }
+    return reward === 'airing-cupboard' ? dried(given) : given
+  }, save)
+}

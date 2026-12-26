@@ -5,6 +5,7 @@ import type { Outcome } from './outcome'
 import { haltFor } from '../places/route'
 import { passTime } from '../rules/day'
 import { ask } from '../rules/jobs'
+import { isPartyOn } from '../rules/party'
 import { scenes } from '../story/scenes'
 import * as told from '../story/told'
 import { isNightOfTheLight } from '../story/when'
@@ -20,9 +21,9 @@ export function sceneIn(village: Village, save: Save, room: RoomId): Scene | nul
 
 const ON_THE_LAST_TRAM = scenes.find(({ id }) => id === 'last-tram')!.cast!
 
-/** A scene that somebody would tell you if you talked to them. Nobody says much on the last tram, so theirs keep until the morning. */
+/** A scene that somebody would tell you if you talked to them. Nobody says much on the last tram, or talks shop at a party, so theirs keep until the morning. */
 export function sceneWith(village: Village, save: Save, who: Who): Scene | null {
-  if (isNightOfTheLight(save) && ON_THE_LAST_TRAM.includes(who))
+  if (isPartyOn(save) || (isNightOfTheLight(save) && ON_THE_LAST_TRAM.includes(who)))
     return null
   return scenes.find(scene => scene.with === who && isDue(village, save, scene)) ?? null
 }
@@ -48,8 +49,8 @@ export const starOf = ({ cast, with: whom }: Scene): Who | null => cast?.[0] ?? 
  * Plays it, once ever. The ending, and the last scene in a village down the line, do not count until they are over
  * (`pageOver`): if the phone closes the app half way through, it all comes round again.
  */
-export function playScene(village: Village, save: Save, { id, says, opens, asks, lastsUntil }: Scene): Outcome {
-  const marked = opens?.kind === 'ending' || opens?.kind === 'finale' ? save : { ...save, seen: [...save.seen, id] }
+export function playScene(village: Village, save: Save, { id, says, opens, asks, designs = [], lastsUntil }: Scene): Outcome {
+  const marked = opens?.kind === 'ending' || opens?.kind === 'finale' ? save : { ...save, seen: [...save.seen, id], designs: [...new Set([...save.designs, ...designs])] }
   const until = lastsUntil === 'the-hour' ? Math.ceil(save.minute / 60) * 60 : lastsUntil?.(save.day)
   const seen = until === undefined ? marked : passTime(village, marked, until - save.minute)
   return { save: asks ? ask(village, seen, asks) : seen, says, ...(opens ? { then: opens } : {}) }

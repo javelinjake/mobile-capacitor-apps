@@ -1,7 +1,8 @@
 import type { Order, Print, Printer, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { passTime, sleep } from '../src/rules/day'
-import { helpers, KEPT_BACK, letThemHelp, STALL_SELLS } from '../src/rules/helpers'
+import { helpers, KEPT_BACK, letThemHelp } from '../src/rules/helpers'
+import { STALL_SELLS } from '../src/rules/rewards'
 import { village } from '../src/rules/village'
 import { everywhere, fitted, plenty, printers, saveWith } from './save-with'
 

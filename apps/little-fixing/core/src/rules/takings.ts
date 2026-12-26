@@ -2,7 +2,7 @@ import type { Entry, Save } from './types'
 
 /**
  * Money in and money out. Every pound goes through here, so the bedtime page always adds up: one line for everything
- * mended, one for everything posted, one for the stall, and one for each kind of thing bought.
+ * mended, one for everything posted, one for the stall, one for Pat’s window, and one for each kind of thing bought.
  */
 export function bank(save: Save, entry: Entry): Save {
   const isSameLine = (line: Entry) => line.what === entry.what && line.name === entry.name
