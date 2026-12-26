@@ -92,12 +92,13 @@
 
   /* The Egg Hunt: what is left in the box, in a row, and then the three who are looking, with what they have. */
   .lf-eggs {
-    display: grid;
-    grid-auto-flow: column;
-    grid-auto-columns: 1fr;
+    display: flex;
     gap: 0.375rem;
   }
+  /* As wide as each other when there is room, and never narrower than the longest word in one. */
   .lf-eggs > .lf-way {
+    flex: 1 1 0;
+    min-width: min-content;
     justify-content: center;
     padding-inline: 0.25rem;
     text-align: center;

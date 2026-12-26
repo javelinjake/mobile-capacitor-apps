@@ -14,19 +14,18 @@ import { BigDayPicture } from '../BigDayPicture'
 import { useFrames } from '../use-frames'
 import { useKeptFocus } from '../use-kept-focus'
 import { stepsOf } from './steps'
-import { createStreetPainter, middleOf } from './street'
+import { createStreetPainter, homeOf, middleOf } from './street'
 import { LONGEST, LONGEST_SMALL, lookingPicture, lookingWords, overWords, stepWords, TITLE } from './words'
 
 type Step = ReturnType<typeof stepsOf>[number]
 
-/** By the rug, where they set off from and come back to. */
-const RUG = { x: 196, feet: 285 }
+/** In at your own garden gate. */
+const GATE = { x: 216, feet: 200 }
 /** Art pixels a second for somebody who can smell an egg, and the longest that anybody is made to wait for them. */
 const HURRY = { speed: 210, most: 1.5, least: 0.45 }
 /** How long one that has been found stays up in the air. */
 const WINS_FOR = 0.9
 
-const standsFor = (step: Step) => step.type === 'sets' || step.type === 'back' ? RUG : standsAt(step.egg.place)
 const roomOf = (step: Step): 'street' | 'garden' => step.type === 'sets' || step.type === 'back' ? 'street' : game.placeOf(step.egg.place).room
 
 /** The second half: they look, and you watch them walk past it. One button, and as long as you like between presses. */
@@ -41,7 +40,9 @@ export function Watching({ save, style, isCalm, done, hunt }: BigDayPageProps & 
   const isOver = at >= steps.length
   const step = steps[Math.min(at, steps.length - 1)]!
   const before = steps[at - 1]
-  const [from, to] = [before && roomOf(before) === roomOf(step) && before.who === step.who ? standsFor(before) : roomOf(step) === 'street' ? RUG : { x: 216, feet: 200 }, standsFor(step)]
+  const [home] = useState(() => Object.fromEntries(hunt.turns.map(({ who }) => [who, homeOf(save, who)])))
+  const standsFor = (one: Step) => one.type === 'sets' || one.type === 'back' ? home[one.who]! : standsAt(one.egg.place)
+  const [from, to] = [before && roomOf(before) === roomOf(step) && before.who === step.who ? standsFor(before) : roomOf(step) === 'street' ? home[step.who]! : GATE, standsFor(step)]
   const far = Math.hypot(to.x - from.x, to.feet - from.feet)
   const takes = isCalm || step.type === 'sets' ? 0 : Math.max(HURRY.least, Math.min(HURRY.most, far / HURRY.speed))
   const isThere = since >= takes || isOver

@@ -1,7 +1,8 @@
 import type { eggGame } from '@ld/little-fixing-core'
-import { eggGame as game, hidingWords, seekerWords } from '@ld/little-fixing-core'
+import { eggGame as game, hidingWords, seekerWords, village, whoIsIn } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { homeOf } from '@/features/big-days/egg-hunt/street'
 import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
 import { SPOTS } from '@/world/art/big-days/egg-hunt/where'
 import { places } from '@/world/places'
@@ -199,5 +200,19 @@ describe('the Egg Hunt', () => {
 
     // 3. Check: none
     expect(lost).toEqual([])
+  })
+
+  it('has each of them come back to where they were standing, and not on top of anybody', () => {
+    // 1. Set up: the Saturday, with everybody on the street
+    const { save } = opened().shown()
+
+    // 2. Do one thing: ask where each of the three goes back to, and where everybody else is standing
+    const homes = game.seekersFor(save).map(({ who }) => ({ who, ...homeOf(save, who) }))
+    const others = whoIsIn(village, save, 'street').map(({ who, at }) => ({ who, x: at.x * 16 + 8, feet: at.y * 16 + 13 }))
+
+    // 3. Check: nobody else is in the same place
+    expect(homes).toHaveLength(3)
+    for (const home of homes)
+      expect(others.filter(({ who, x, feet }) => who !== home.who && Math.abs(x - home.x) < 16 && Math.abs(feet - home.feet) < 16)).toEqual([])
   })
 })

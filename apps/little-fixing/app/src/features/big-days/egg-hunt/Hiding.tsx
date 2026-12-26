@@ -198,7 +198,7 @@ export function Hiding({ save, brought, style, isCalm, soFar, leave, old, letThe
 
   function foot() {
     if (isListening)
-      return <button type="button" className="btn btn-primary flex-1" onClick={() => setHeard(heard + 1)}>{heard === 0 ? 'Where would they look?' : heard < seekers.length ? 'And the next one?' : 'Start hiding'}</button>
+      return <button type="button" className="btn btn-primary flex-1" onClick={() => setHeard(heard + 1)}>{heard === 0 ? 'Who’s looking?' : heard < seekers.length ? 'And the next one?' : 'Start hiding'}</button>
     return (
       <>
         <button type="button" className="btn btn-outline px-3" aria-label="The place before" onClick={() => step(-1)}>◀</button>
@@ -211,7 +211,7 @@ export function Hiding({ save, brought, style, isCalm, soFar, leave, old, letThe
   function main() {
     const [words, press] = !inHand
       ? ['Let them look', () => letThemLook(hidden)] as const
-      : isPut || isOlds ? ['Somewhere else', goOn] as const : egg ? ['Take it back', takeBack] as const : ['Hide one here', hide] as const
+      : isPut || isOlds ? ['And another', goOn] as const : egg ? ['Take it back', takeBack] as const : ['Hide one here', hide] as const
     return <button type="button" className="btn btn-primary flex-1 px-1" onClick={press}>{words}</button>
   }
 }

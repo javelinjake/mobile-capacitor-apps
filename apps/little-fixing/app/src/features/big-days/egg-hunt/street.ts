@@ -14,6 +14,8 @@ import { onItsDay, setStill } from '@/world/still'
 /** The real high street, and your own garden, with eggs in them that you can see and nobody else can. */
 
 const TILE = 16
+/** Where somebody’s feet are, in the middle of a tile. */
+const feetOn = (at: { x: number, y: number }) => ({ x: at.x * TILE + 8, feet: at.y * TILE + 13 })
 type HiddenEgg = eggGame.HiddenEgg
 type Room = 'street' | 'garden'
 
@@ -50,9 +52,15 @@ const RISES = 16
 /** Between somebody with their feet higher up the picture and somebody lower down, on the street and at home. */
 const MIDDLE = { street: 240, garden: 180 }
 
+/** For somebody who was nowhere to be seen, and turned up. */
+const BY_THE_RUG = { x: 13, y: 17 }
+
 const numberOf = (place: string) => game.PLACES.findIndex(({ id }) => id === place)
 /** The middle of an egg, for looking at. */
 export const middleOf = (place: string) => ({ x: SPOTS[place]!.x, y: cornerOf(SPOTS[place]!).y + 4 })
+
+/** Where somebody was standing on the street before it was their turn, which is where they go back to. */
+export const homeOf = (save: Save, who: Who) => feetOn(whoIsIn(village, save, 'street').find(one => one.who === who)?.at ?? BY_THE_RUG)
 
 export function createStreetPainter(save: Save) {
   const light = lightAt(save.minute, monthOf(save.day))
@@ -82,7 +90,7 @@ export function createStreetPainter(save: Save) {
 
   function crowd(room: RoomId): Sprite[] {
     return whoIsIn(village, save, room).map(({ who, at, facing }): Sprite => {
-      const [x, feet] = [at.x * TILE + 8, at.y * TILE + 13]
+      const { x, feet } = feetOn(at)
       return {
         name: `eggs-${who}`,
         x: x - PERSON.width / 2,
