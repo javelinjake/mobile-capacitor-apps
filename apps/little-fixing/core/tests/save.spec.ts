@@ -147,6 +147,44 @@ describe('reading a stored save', () => {
     expect(NEW.map(field => back[field])).toEqual(NEW.map(field => fresh[field]))
   })
 
+  it('keeps everything the bench has to remember, and opens an old village that has none of it', () => {
+    // 1. Set up: a neat print and a tight one, a new printer, a droop, a ring and a job half settled. And the same without any
+    const save = saveWith({
+      asked: ['big-wheel-gear'],
+      printers: [{ id: 'printer-1', kind: 'large', isNew: true, job: { part: 'big-wheel-gear', plastic: 'Nylon', left: 5, takes: 9, skills: ['fit', 'layer'], isNeat: true } }],
+      carrying: [{ part: 'hatch-catch', plastic: 'ASA', skills: ['fit'], mistake: 'too-tight' }],
+      fitted: { 'radio-knob': { day: 1, plastic: 'PLA', pieces: 1, mistake: 'too-loose' } },
+      cracks: [{ part: 'radio-knob', day: 4, since: 1 }],
+      settled: { 'big-wheel-gear': { fit: 'neat' } },
+      skills: { fit: 3, layer: 0 },
+      seen: ['ring-hatch-catch', 'taught-fit'],
+    })
+    const old = saveWith({ printers: [{ id: 'printer-1', kind: 'small', job: { part: 'radio-knob', plastic: 'PLA', left: 5, takes: 9 } }], cracks: [{ part: 'radio-knob', day: 4 }] })
+
+    // 2. Do one thing: read both
+    const back = [save, old].map(read)
+
+    // 3. Check: exactly as they were
+    expect(back).toEqual([save, old])
+  })
+
+  it('will not have a print, a printer or a crack with nonsense from the bench in it', () => {
+    // 1. Set up: a skill nobody has, a mistake there is no such thing as, a printer that is new in words, and a day that is not one
+    const print = { part: 'hatch-catch', plastic: 'ASA' }
+    const wrong = [
+      { carrying: [{ ...print, skills: ['juggling'] }] },
+      { carrying: [{ ...print, mistake: 'purple' }] },
+      { printers: [{ id: 'printer-1', kind: 'small', job: null, isNew: 'very' }] },
+      { cracks: [{ part: 'hatch-catch', day: 4, since: 'Monday' }] },
+    ]
+
+    // 2. Do one thing: read a village with each of them
+    const results = wrong.map(field => decodeSave(village, { ...saveWith(), ...field }))
+
+    // 3. Check: none of the four gets in
+    expect(results.map(({ ok }) => ok)).toEqual([false, false, false, false])
+  })
+
   it('lets go of a part the game no longer has, and keeps the rest', () => {
     // 1. Set up: a village with a part in every list that is not one of the 60
     const save = saveWith({

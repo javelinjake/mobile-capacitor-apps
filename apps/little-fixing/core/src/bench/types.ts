@@ -5,6 +5,8 @@ export interface BenchStart {
   village: Village
   save: Save
   part: Part
+  /** The printer it is about to go on. Only a first layer needs to know: every printer has a bed of its own. */
+  printer?: string
 }
 
 /**

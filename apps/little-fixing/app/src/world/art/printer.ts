@@ -7,6 +7,11 @@ import { box, CORAL, CREAM, outlined, picture } from './paint'
 export type PrinterLook = 'idle' | 'printing' | 'ready'
 /** It grows a row at a time. */
 export const PRINT_STAGES = ICON_SIZE
+/** How many rows of a print are done. */
+export const rowsMade = ({ left, takes }: { left: number, takes: number }): number => Math.floor((1 - left / takes) * PRINT_STAGES)
+/** Where the rail is, up from the feet of the printer, before there is anything under it. */
+export const RAIL_UP = { small: 14, large: 16 } as const
+export const RAIL_WIDE = { small: 18, large: 34 } as const
 const LIGHTS = { idle: '#6B6090', printing: '#F2B53A', ready: '#5BE0A0' }
 
 /** The small one, 26 by 34. `made` is how many rows of the part are done. */

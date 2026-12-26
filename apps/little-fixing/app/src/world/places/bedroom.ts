@@ -1,8 +1,8 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Moment, Sprite } from './types'
-import { ownPrinters, village } from '@ld/little-fixing-core'
+import { ownPrinters } from '@ld/little-fixing-core'
 import { paintJumperCupboard, paintJumpersOut, paintPrinterFeet, paintRattle, paintScrews } from '../art/home/bedroom-things'
-import { paintPegs, PEGBOARD } from '../art/home/pegboard'
+import { paintPegs, PEGBOARD, pegNames } from '../art/home/pegboard'
 import { printerSprites, shelfSprite } from './common'
 import { takeTurns, untilMended } from './types'
 
@@ -42,8 +42,8 @@ export const bedroomThings: Sprite[] = [
     layer: 'floor',
     x: 84,
     feet: -47 + PEGBOARD.height,
-    looks: name => paintPegs(name.split('/')),
-    now: ({ save }) => village.parts.map(({ id }) => save.fitted[id] ? id : '').join('/'),
+    looks: paintPegs,
+    now: ({ save }) => pegNames(save),
   },
   ...onItsFeet(0),
   ...onItsFeet(1),

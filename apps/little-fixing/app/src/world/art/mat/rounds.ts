@@ -1,5 +1,5 @@
 import type { Shape, Stuff } from './carve'
-import { INK } from '@/world/art/icons/ink'
+import { INK } from '../icons/ink'
 import { carve, DEEP, GLINT, STUFF } from './carve'
 
 /** Things seen end on. Places on them are given from the middle: 0 there, 1 at the edge, more than 0 to the right and down. */

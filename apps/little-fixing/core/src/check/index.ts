@@ -2,23 +2,26 @@ import type { Part, Village } from '../rules/types'
 import type { Said, Words } from './words'
 import { LONGEST_LINE } from '../story/types'
 import { suits } from './clues'
+import { checkBench } from './fits'
 import largest from './printers.json'
 import { reach, waitsFor } from './reach'
 
 export { suits } from './clues'
+export { suitsFit } from './fits'
 export { reach } from './reach'
 export { villageWords } from './words'
 export type { Said, Words } from './words'
 
 /**
  * Reads the whole village and says what is wrong with it, in plain words. An empty list is a village where every clue
- * points at one plastic, everything fits its printer and its speech box, and everything can be got to.
+ * points at one plastic and one kind of fit, everything fits its printer and its speech box, and everything can be got to.
  */
 export function checkVillage(village: Village, words: Words): string[] {
   const reached = reach(village)
   return [
     ...village.parts.flatMap(part => checkClue(part)),
     ...village.parts.flatMap(part => checkSizes(part)),
+    ...checkBench(village),
     ...[...words.lines, ...writtenInTheVillage(village)].flatMap(checkLine),
     ...words.people.filter(who => !village.parts.some(part => part.who === who)).map(who => `${who} has nothing to ask for`),
     ...village.parts.filter(({ id }) => !reached.parts.has(id)).map(({ id, name }) => `${name} can never be mended. It waits for ${waitsFor(village, reached, id)}`),
@@ -48,6 +51,7 @@ function writtenInTheVillage({ parts, everyday, areas, places, plastics, gear }:
     ...[...plastics, ...gear].map(({ id, goodFor }) => ({ from: id, words: goodFor })),
     ...plastics.map(({ id, inShort }) => ({ from: id, words: inShort })),
     ...parts.map(({ id, clue }) => ({ from: id, words: clue })),
+    ...parts.flatMap(({ id, fitClue }) => fitClue ? [{ from: id, words: fitClue }] : []),
   ]
 }
 

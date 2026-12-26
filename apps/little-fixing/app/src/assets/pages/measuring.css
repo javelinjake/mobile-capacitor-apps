@@ -1,6 +1,6 @@
-/* The measuring page. */
+/* A page with something on the green mat: measuring, and everything at the bench. */
 @layer components {
-  .lf-measure {
+  .lf-matted {
     --lf-mat: #2C6A5B;
     --lf-mat-line: #397868;
     --lf-mat-fifth: #4C8A79;
@@ -121,7 +121,7 @@
     visibility: hidden;
   }
 
-  .lf-measure[data-calm] :is(.lf-fan, .lf-ready, .ld-pop, .ld-fade-in) {
+  .lf-matted[data-calm] :is(.lf-fan, .lf-ready, .ld-pop, .ld-fade-in) {
     animation: none;
   }
 }

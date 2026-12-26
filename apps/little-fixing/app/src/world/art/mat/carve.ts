@@ -1,5 +1,5 @@
-import { INK } from '@/world/art/icons/ink'
-import { box, picture, PLUM } from '@/world/art/paint'
+import { INK } from '../icons/ink'
+import { box, picture, PLUM } from '../paint'
 
 /** What a thing on the bench is made of: its lit side, its face, its shaded side and its darkest edge. */
 export type Stuff = readonly [lit: string, face: string, shade: string, edge: string]

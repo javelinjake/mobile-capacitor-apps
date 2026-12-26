@@ -1,4 +1,4 @@
-import type { BenchId, PlasticId, Save, Village, WhyNot } from '@ld/little-fixing-core'
+import type { BenchId, PlasticId, Save, SkillId, Village, WhyNot } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
 import { areaName, benchInUse, clockWords, find, findItem, hasCracked, isUnsigned, NOD_OFF, noteFor, ownPrinters, partWords, pounds, ROOM_OF, salePlastic, told, TRAVELLING_LIMIT, uses, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
 
@@ -10,6 +10,16 @@ const lower = (words: string) => `${words[0]!.toLowerCase()}${words.slice(1)}`
 export function readyAt(save: Save, minutes: number): string {
   const done = save.minute + minutes
   return done < NOD_OFF ? clockWords(done) : `${clockWords(done)} tomorrow`
+}
+
+/** "Before it prints, there’s how much room to leave round it." */
+export const FIRST: Record<SkillId, string> = {
+  fit: 'the matter of how much room to leave round it',
+  layer: 'its first layer',
+  plate: 'the question of how many will go on at once',
+  way: 'the question of which way up',
+  shape: 'its shape to draw',
+  gears: 'the question of which gears go where',
 }
 
 /** Print it, or print them. */

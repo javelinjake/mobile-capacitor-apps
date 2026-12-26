@@ -3,6 +3,7 @@ import type { LoopName, PlaceSound } from '@/lib/sound/places'
 import { describe, expect, it } from 'vitest'
 import { ENDING } from '@/lib/sound/ending'
 import { drawHum, humNotes, humRate } from '@/lib/sound/hum'
+import { drawPurr, drawScrape, lineSound } from '@/lib/sound/line-player'
 import { LEVELS } from '@/lib/sound/mixer'
 import { toHertz } from '@/lib/sound/notes'
 import { mouthOf, mumble, mumbleSeconds, VOICES } from '@/lib/sound/people'
@@ -227,6 +228,36 @@ describe('the printer’s hum', () => {
 
     // 3. Check: much the same as any other moment
     expect(jump).toBeLessThan(3)
+  })
+})
+
+describe('the first layer going down', () => {
+  it('purrs when it is right, scrapes when it is squashed, and goes thin and low in the air', () => {
+    // 1. Set up: a line that is right, one squashed nearly flat, and one three times as high as it should be
+    // 2. Do one thing: work out what each sounds like
+    const [right, flat, loose] = [1, 0.1, 3].map(lineSound)
+
+    // 3. Check: each is different, in the way it says
+    expect(right).toEqual({ rate: 1, purr: 1, scrape: 0 })
+    expect(flat!.scrape).toBeGreaterThan(0.5)
+    expect(flat!.rate).toBeGreaterThan(1.3)
+    expect(loose!.scrape).toBe(0)
+    expect(loose!.rate).toBeLessThan(0.8)
+    expect(loose!.purr).toBeLessThan(0.5)
+  })
+
+  it('goes round without a tick, and stays under the click', () => {
+    // 1. Set up: both halves of it, as loud as they are played
+    const both = [drawPurr(), drawScrape()].map(samples => samples.map(sample => sample * LEVELS.line))
+
+    // 2. Do one thing: measure where each goes round, and how loud it gets
+    const measures = both.map(samples => ({ jump: tick(samples), peak: peakOf(samples) }))
+
+    // 3. Check: no seam, and never the loudest thing there is
+    for (const { jump, peak } of measures) {
+      expect(jump).toBeLessThan(4)
+      expect(peak).toBeLessThan(peakOf(click))
+    }
   })
 })
 

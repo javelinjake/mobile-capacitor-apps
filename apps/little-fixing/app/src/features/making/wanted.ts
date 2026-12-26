@@ -1,4 +1,4 @@
-import type { BenchId, Order, Save, Village, WhyNot } from '@ld/little-fixing-core'
+import type { BenchId, Order, PlasticId, Save, Village, WhyNot } from '@ld/little-fixing-core'
 import { findItem, forSale, hasStall, orderStage, printMinutes, saleMinutes, stillToPrint, whyNot, whyNotSale } from '@ld/little-fixing-core'
 
 /** What there is to print, and why a thing cannot be. The rules decide all of it; this only asks them. */
@@ -9,6 +9,8 @@ export interface At {
   bench?: BenchId
   /** What you came to print, when you chose it before you got here. */
   item?: string
+  /** What you had chosen to print it in, when you have been to the bench since. */
+  plastic?: PlasticId
 }
 
 /** One thing somebody wants printed. */

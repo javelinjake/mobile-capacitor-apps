@@ -1,6 +1,6 @@
 import type { Shape, Stuff } from './carve'
-import { INK } from '@/world/art/icons/ink'
-import { PLUM } from '@/world/art/paint'
+import { INK } from '../icons/ink'
+import { PLUM } from '../paint'
 import { carve, DEEP, GLINT, STUFF } from './carve'
 import { roundTone, stripes } from './rounds'
 

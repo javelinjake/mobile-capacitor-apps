@@ -3,11 +3,13 @@ import type { Outcome } from './outcome'
 import { whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
 import { find } from '../rules/items'
-import { ask, asksToday, canGo, fit, hasCracked, isForJob, wantsAnother } from '../rules/jobs'
+import { ask, asksToday, canGo, fit, hasCracked, isDoingAgain, isForJob, wantsAnother } from '../rules/jobs'
+import { doingItAgain } from '../story/bench'
 import { partWords } from '../story/parts'
 import { idle } from '../story/people'
 import { scenes } from '../story/scenes'
 import * as told from '../story/told'
+import { kindly } from './bench'
 import { jobState } from './job-state'
 import { playScene, sceneWith } from './scenes'
 
@@ -32,8 +34,10 @@ export function hearAbout(save: Save, id: string): Outcome {
 
 export function talkTo(village: Village, save: Save, who: Who): Outcome {
   const gift = handingOver(village, save, who)
-  if (gift)
-    return { save: fit(village, save, gift, 0), says: [{ who, words: told.anotherGiven(save.day) }, ...told.paid(who, find(village, gift).sells)] }
+  if (gift) {
+    const after = fit(village, save, gift, 0)
+    return { save: after, says: [{ who, words: told.anotherGiven(save.day) }, ...told.paid(who, after.cash - save.cash)] }
+  }
 
   const scene = sceneWith(village, save, who)
   if (scene)
@@ -45,13 +49,17 @@ export function talkTo(village: Village, save: Save, who: Who): Outcome {
     return { save: ask(village, save, next.id), says: partWords[next.id]!.asks }
 
   const jobs = save.asked.filter(id => find(village, id).who === who)
-  const untold = jobs.find(id => save.found.includes(id) && !save.seen.includes(aboutIt(id)))
+  const untold = jobs.find(id => save.found.includes(id) && !isDoingAgain(village, save, id) && !save.seen.includes(aboutIt(id)))
   if (untold)
     return hearAbout(save, untold)
 
   const turn = save.day * 5 + Math.floor(save.minute / 7)
   if (jobs.length > 0)
     return { save, says: [{ who, words: reminder(village, save, jobs[turn % jobs.length]!) }] }
+
+  const kind = kindly(village, save, who, turn)
+  if (kind)
+    return { save, says: [{ who, words: kind }] }
 
   const lines = idle[who].filter(({ when }) => !when || when(village, save))
   // The newest thing they have to say comes round more often than the rest.
@@ -61,6 +69,8 @@ export function talkTo(village: Village, save: Save, who: Who): Outcome {
 
 function reminder(village: Village, save: Save, id: string): string {
   const { carry, cracked, waiting, measured } = partWords[id]!
+  if (isDoingAgain(village, save, id))
+    return doingItAgain[save.day % doingItAgain.length]!
   if (wantsAnother(village, save, id))
     return told.anotherPlease(carry, save.day)
   if (hasCracked(village, save, id))

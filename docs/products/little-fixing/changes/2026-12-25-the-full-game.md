@@ -88,7 +88,7 @@ Up at seven. Open whatever came on the step. Look at the calendar and the notice
 | --- | --- | --- | --- |
 | 1 | [Room round the buttons](../archive/2026-12-25-step-01-room-round-the-buttons.md) | small | |
 | 2 | [The year](2026-12-25-step-02-the-year.md): months, daylight, who asks when, the free hour | medium | |
-| 3 | [The bench](2026-12-25-step-03-the-bench.md): the first layer, the fit, neat jobs, mistakes you can see | large | 2 |
+| 3 | [The bench](../archive/2026-12-25-step-03-the-bench.md): the first layer, the fit, neat jobs, mistakes you can see | large | 2 |
 | 4 | [Filament and boxes](2026-12-25-step-04-filament-and-boxes.md): ordering online, filling the plate | large | 3 |
 | 5 | [Three more skills](2026-12-25-step-05-three-more-skills.md): which way up, no hole to measure, things that move | large | 3 |
 | 6 | [The house, sets and side quests](2026-12-25-step-06-house-sets-and-side-quests.md) | large | 4, 5 |

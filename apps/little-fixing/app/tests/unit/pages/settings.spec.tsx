@@ -26,6 +26,7 @@ describe('the Settings page', () => {
     ['Always show the way', 'isLed', true],
     ['Longer days', 'hasLongerDays', true],
     ['Name the plastic', 'namesPlastic', true],
+    ['Steady hands', 'hasSteadyHands', true],
     ['Steady lights', 'isSteady', true],
     ['Sound', 'hasSound', false],
     ['Music', 'hasMusic', false],

@@ -2,6 +2,7 @@ import type { Goal } from '../places/route'
 import type { RoomId } from '../places/types'
 import type { PlaceId, Save, Village } from '../rules/types'
 import type { JobState } from './job-state'
+import { nextToSettle } from '../bench'
 import { clockWords } from '../clock'
 import { pounds } from '../money'
 import { inASentence } from '../places/names'
@@ -12,6 +13,7 @@ import { BEDTIME, QUIET_FROM } from '../rules/calendar'
 import { ownPrinters, packsItself } from '../rules/helpers'
 import { find } from '../rules/items'
 import { asksToday, bigEnough, canGo, isForJob, pickUp, wantsAnother } from '../rules/jobs'
+import { settleIt } from '../story/bench'
 import { partWords } from '../story/parts'
 import { isOrAre, untilWhen } from '../story/told'
 import { lit, seen, today } from '../story/when'
@@ -52,8 +54,7 @@ export function nextFor(village: Village, save: Save, id: string): Next {
   switch (jobState(save, id)) {
     case 'held': return wantsAnother(village, save, id) ? { words: `Take ${carry} to ${who}`, to: { who } } : { words: `Fit ${carry}, ${where}`, to: itself }
     case 'asked': return { words: `Measure ${thing}, ${where}`, to: itself }
-    // Nobody has said a word about another, so the line has to say who it is for.
-    case 'measured': return snag(village, save, id) ?? { words: wantsAnother(village, save, id) ? `Print ${carry} again, for ${who}` : `Print ${carry}`, to: { room: WORK_ROOM[save.place], thing: printerThing(save, find(village, id).big) } }
+    case 'measured': return snag(village, save, id) ?? { words: beforeItPrints(village, save, id), to: { room: WORK_ROOM[save.place], thing: printerThing(save, find(village, id).big) } }
     case 'ready': {
       const { bench, printer } = save.shelf.find(isForJob(id))!
       const by = printer ? `printer-${ownPrinters(save).findIndex(one => one.id === printer)}` : 'shelf'
@@ -61,6 +62,18 @@ export function nextFor(village: Village, save: Save, id: string): Next {
     }
     case 'printing': return { words: `Printing ${carry}, ready at ${clockWords(readyAt(save, id))}`, to: null }
   }
+}
+
+/**
+ * Measured, and either something is still to be settled about it, which is done at the printer as well, or it only wants
+ * printing. Nobody has said a word about another one, so for that the line has to say who it is for.
+ */
+function beforeItPrints(village: Village, save: Save, id: string): string {
+  const { carry } = partWords[id]!
+  const skill = nextToSettle(village, save, id, 'before')
+  if (skill)
+    return settleIt[skill](carry)
+  return wantsAnother(village, save, id) ? `Print ${carry} again, for ${find(village, id).who}` : `Print ${carry}`
 }
 
 /** The name in its room of the thing a part belongs to. */

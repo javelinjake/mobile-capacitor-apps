@@ -109,6 +109,13 @@ export function createSound(makeContext: () => AudioContext | null, roll: () => 
       scene.hum = { level, isNearlyDone }
       update()
     },
+    /**
+     * Plastic going down on a bed: how thick the line is against one that is right, or null when none is going down. Safe to
+     * call every frame.
+     */
+    layLine(gap: number | null) {
+      phone?.mixer?.layLine(scene.settings.hasSound ? gap : null)
+    },
     play(name: SoundName) {
       if (PIECES.includes(name))
         return phone?.mixer?.playPiece(name as Piece)

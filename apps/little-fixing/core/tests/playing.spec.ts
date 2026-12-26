@@ -148,6 +148,38 @@ describe('what A does', () => {
   })
 })
 
+describe('a printer that is busy', () => {
+  const job = { part: 'gate-handle', plastic: 'PETG' as const, left: 20, takes: 40 }
+
+  it('opens its page, to show how far it has got', () => {
+    // 1. Set up: a gate handle half way up, on the printer in your bedroom
+    const save = saveWith({ printers: [{ ...printers(1)[0]!, job }] })
+
+    // 2. Do one thing: press A at it
+    const { says, then, save: after } = press(village, save, thing('bedroom', 'printer-0'), 0)
+
+    // 3. Check: the page, with nobody saying anything first, and nothing is changed by looking
+    expect(then).toEqual({ kind: 'printer', printer: 'printer-1' })
+    expect(says).toEqual([])
+    expect(after).toBe(save)
+  })
+
+  it('does the same at the workbench the travelling one is plugged into, and says so at any other', () => {
+    // 1. Set up: the travelling printer, busy at the harbour
+    const save = saveWith({ open: everywhere, printers: [...printers(1), { id: 'bag', kind: 'travelling', job: { ...job, bench: 'harbour' } }] })
+    const benches = Object.values(rooms).flatMap(({ things }) => things.filter(({ use }) => use.kind === 'bench'))
+
+    // 2. Do one thing: press A at every workbench there is
+    const opened = benches.map(bench => ({ bench: bench.use, outcome: press(village, save, { thing: bench }, 0) }))
+
+    // 3. Check: one page, at the right one, and a few words at the others
+    const pages = opened.filter(({ outcome }) => outcome.then)
+    expect(pages.map(({ outcome }) => outcome.then)).toEqual([{ kind: 'printer', printer: 'bag', bench: 'harbour' }])
+    expect(opened.filter(({ outcome }) => !outcome.then).every(({ outcome }) => outcome.says === told.benchElsewhere)).toBe(true)
+    expect(opened.length).toBeGreaterThan(1)
+  })
+})
+
 describe('the lens gear', () => {
   const pieces = saveWith({
     asked: ['lens-gear'],
@@ -211,10 +243,10 @@ describe('talking to somebody', () => {
     const label = labelFor(village, save, person('Len'))
     const { save: after } = press(village, save, person('Len'), 0)
 
-    // 3. Check: given and paid for, and the pegboard still says the day you first mended it
+    // 3. Check: given and paid for, and the pegboard still says the day you first mended it, on a brass hook now
     expect(label).toBe('Give Len the knob')
     expect([after.cash - save.cash, after.carrying, after.asked]).toEqual([sells, [], []])
-    expect(after.fitted['radio-knob']).toEqual(everything['radio-knob'])
+    expect(after.fitted['radio-knob']).toEqual({ ...everything['radio-knob'], isNeat: true })
   })
 })
 

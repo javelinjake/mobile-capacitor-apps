@@ -242,7 +242,7 @@ describe('your apprentice', () => {
     const after = passTime(village, save, 1)
 
     // 3. Check: it is in, under the day it was first mended, and it pays nothing, the same as if you had done it
-    expect([after.fitted['radio-knob'], after.asked, after.shelf]).toEqual([{ ...cracked.fitted['radio-knob'], plastic: 'ASA' }, [], []])
+    expect([after.fitted['radio-knob'], after.asked, after.shelf]).toEqual([{ ...cracked.fitted['radio-knob'], plastic: 'ASA', isNeat: true }, [], []])
     expect(after.cash).toBe(22)
   })
 

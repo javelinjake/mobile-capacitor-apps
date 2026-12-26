@@ -1,6 +1,7 @@
+import type { Save } from '@ld/little-fixing-core'
 import type { Speakers } from '@/game/hearing'
 import type { Shown } from '@/game/shown'
-import { rooms } from '@ld/little-fixing-core'
+import { find, lookOf, rooms, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { hear, humAt } from '@/game/hearing'
 import { newGame } from '@/game/store'
@@ -10,7 +11,7 @@ const { save } = newGame(1)
 const printing = (left: number) => ({ ...save, printers: [{ id: 'printer-1', kind: 'small' as const, job: { part: 'gate-handle', plastic: 'ASA' as const, left, takes: 40 } }] })
 
 /** A game that says only what a test tells it to, and speakers that write down what they were asked for. */
-function listening(from: Partial<Shown> = {}) {
+function listening(from: Partial<Shown> = {}, isCalm?: () => boolean) {
   const heard: string[] = []
   const speakers: Speakers = {
     setPlace: room => void heard.push(`in ${room}`),
@@ -27,7 +28,7 @@ function listening(from: Partial<Shown> = {}) {
       tell = listener
       return () => {}
     },
-  }, speakers)
+  }, speakers, isCalm)
   heard.length = 0
   const then = (change: Partial<Shown>) => {
     heard.length = 0
@@ -83,6 +84,44 @@ describe('what you hear', () => {
 
     // 3. Check
     expect([finished, paid]).toEqual([['beep'], ['coin']])
+  })
+
+  it('is the noise of what is wrong, as it goes in and whenever you look at it', () => {
+    // 1. Set up: a catch on Pat’s hatch that has come out each way it can
+    const looking = (came: Partial<Save['fitted'][string]>, cracks: Save['cracks'] = []) => {
+      const after: Save = { ...save, day: 5, cracks, fitted: { 'hatch-catch': { day: 1, plastic: 'PETG', pieces: 1, ...came } } }
+      return listening({ save: after }).then({ line: { who: null, words: lookOf(village, after, 'hatch-catch')! } })
+    }
+
+    // 2. Do one thing: look at each
+    const heard = [looking({ mistake: 'too-tight' }), looking({ mistake: 'too-loose' }), looking({ mistake: 'snapped' }), looking({ mistake: 'sticks-out' }), looking({}, [{ part: 'hatch-catch', day: 40, since: 1 }])]
+
+    // 3. Check: a noise of its own for each
+    expect(heard).toEqual([['squeak'], ['rattle'], ['twang'], ['catch'], ['droop']])
+  })
+
+  it('is a little bell for a neat job, and nothing extra for a quick one or one that is only fine', () => {
+    // 1. Set up: nothing mended yet
+    const mending = (part: string, came: Partial<Save['fitted'][string]>) =>
+      listening().then({ save: { ...save, fitted: { [part]: { day: 1, plastic: find(village, part).plastic, pieces: 1, ...came } } } })
+
+    // 2. Do one thing: mend a neat catch, a catch that is fine, and the gate handle, which asks for nothing but the plastic
+    const heard = [mending('hatch-catch', { isNeat: true }), mending('hatch-catch', {}), mending('gate-handle', {})]
+
+    // 3. Check: one bell
+    expect(heard).toEqual([['brass'], [], []])
+  })
+
+  it('is the whole print over again when you pick it up, unless things should keep still', () => {
+    // 1. Set up: a catch waiting on the shelf, on two phones
+    const waiting: Save = { ...save, shelf: [{ part: 'hatch-catch', plastic: 'ASA' }] }
+    const taken: Save = { ...waiting, shelf: [], carrying: waiting.shelf }
+
+    // 2. Do one thing: pick it up on each
+    const heard = [false, true].map(isCalm => listening({ save: waiting }, () => isCalm).then({ save: taken }))
+
+    // 3. Check: the sound goes with the picture
+    expect(heard).toEqual([['whole-print'], []])
   })
 
   it('is the whole tune at the end, and the broken organ when you lean in to measure it', () => {

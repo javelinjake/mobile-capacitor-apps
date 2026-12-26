@@ -58,8 +58,12 @@ export interface Part {
   from?: number
   /** What it asks of you at the bench, besides the plastic. Two at most, and nothing for the quick ones. */
   skills?: SkillId[]
+  /** The same for something fitted in pieces, piece by piece, in place of `skills`. */
+  eachPiece?: SkillId[][]
   /** How it sits, which says how much room to leave: it stays put, it comes on and off, or it goes round. */
   fit?: 'stays' | 'slides' | 'turns'
+  /** What they say about that, when you ask how much room it should have. `check` reads it the way it reads `clue`. */
+  fitClue?: string
   /** The room it takes on a plate. Nothing for a big one, which has the plate to itself. */
   block?: Block
   /** Which of its own sides it gets pulled along, and which it needs props to stand on. The third is the way to lay it. */
@@ -176,6 +180,8 @@ export interface Print {
   bench?: BenchId
   /** The printer that made it, while it is still lying on it. Nothing once that has started something else, or a print from before the game kept this. */
   printer?: string
+  /** What it asked of you at the bench. Not there when it asked nothing. */
+  skills?: SkillId[]
   /** Everything it asked of you at the bench was right. */
   isNeat?: true
   /** What went wrong at the bench. It shows once it is fitted. */
@@ -220,6 +226,8 @@ export interface Fitted {
 export interface Printer {
   id: string
   kind: 'small' | 'large' | 'travelling'
+  /** Just bought: its next job has a first layer to see to, unless that is one of the quick ones. */
+  isNew?: true
   /** What it is printing, and the village minutes left. */
   job: (Print & { left: number, takes: number }) | null
 }
@@ -267,8 +275,8 @@ export interface Save {
   fitted: Record<string, Fitted>
   /** Person to day. */
   lastFitted: Partial<Record<Who, number>>
-  /** Fitted in the wrong plastic: the day each one gives way. */
-  cracks: { part: string, day: number }[]
+  /** Fitted in the wrong plastic: the day each one gives way, and the day it went in. A save from before it drooped has no `since`. */
+  cracks: { part: string, day: number, since?: number }[]
   printers: Printer[]
   /** Prints left of each plastic. */
   spools: Record<PlasticId, number>

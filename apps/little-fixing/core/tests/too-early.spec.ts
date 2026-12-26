@@ -135,10 +135,10 @@ describe('a village from before the months', () => {
     const evening = fit(village, opened.value, 'hive-roof-catch', 0)
     const later = [1, 2].reduce(save => sleep(village, { ...save, minute: BEDTIME }), evening)
 
-    // 3. Check: June, every field as it was, the catch in and the clock hand made. The plugs have cracked, and wait their turn behind it, and all the rest is still mended
+    // 3. Check: June, every field as it was, the catch in with its hook brass and the clock hand made. The plugs have cracked, and wait their turn behind it, and all the rest is still mended
     expect(monthOf(opened.value.day)).toBe('June')
     expect(opened.value).toMatchObject(stored)
-    expect(later.fitted).toEqual({ ...fittedThen, 'hive-roof-catch': { day: 9, plastic: 'ASA', pieces: 1 } })
+    expect(later.fitted).toEqual({ ...fittedThen, 'hive-roof-catch': { day: 9, plastic: 'ASA', pieces: 1, isNeat: true } })
     expect(later.shelf.map(({ part }) => part)).toEqual(['tide-clock-hand'])
     expect([later.day, later.open, later.hasTicket]).toEqual([11, stored.open, true])
     expect([later.asked, later.cracks]).toEqual([['tide-clock-hand', 'fog-bell-pad'], stored.cracks])

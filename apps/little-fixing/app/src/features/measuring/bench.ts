@@ -47,11 +47,6 @@ const LEAST_OPEN = 12
 
 const clamp = (value: number, least: number, most: number) => Math.max(least, Math.min(most, value))
 
-/** Points to one art pixel: 2 on a phone, more where there is room. */
-export function pixelFor(width: number, height: number): number {
-  return Math.max(2, Math.floor(Math.min(width / 170, height / 130)))
-}
-
 /** Small things are drawn smaller, though nothing like as small as they are. */
 const lookOf = (mm: number) => clamp(0.6 + 0.4 * Math.log(mm / 1.5) / Math.log(30), 0.6, 1)
 

@@ -16,7 +16,6 @@ How the documents here work: [product documents](../README.md).
 | --- | --- | --- | --- |
 | [The full game: the 3D printer of the village](changes/2026-12-25-the-full-game.md) | building | large | The whole plan. Twelve English months in the village, printing you play, a house to finish, side quests, three more villages, a real ending, and plenty after it. About an hour free, then one £3.99 ticket for all of it, for good. |
 | [Step 2: the year](changes/2026-12-25-step-02-the-year.md) | building | medium | Twelve English months of a week each, real English daylight, repairs spread through the year, weather, a calendar, a bed that skips the empty days, and a first month that is free. |
-| [Step 3: the bench](changes/2026-12-25-step-03-the-bench.md) | building | large | Printing becomes something you play. The first layer on the high street, the fit in the harbour, neat jobs, mistakes you can see, and prints that grow a layer at a time. |
 | [Step 4: filament and boxes](changes/2026-12-25-step-04-filament-and-boxes.md) | building | large | Filament comes from a shop today or on the doorstep tomorrow. Online orders come as boxes of several things, and filling the plate well gets a box done in far less time. |
 | [Step 5: three more skills](changes/2026-12-25-step-05-three-more-skills.md) | building | large | Which way up on the pier, no hole to measure at the station, and things that move at the works. Then the lens gear, which uses everything. |
 | [Step 6: the house, sets and side quests](changes/2026-12-25-step-06-house-sets-and-side-quests.md) | building | large | Eight more jobs for your own house, 19 side quests with choices you can see, a notice board, a present for everybody, and a reward for finishing each set. |
@@ -45,6 +44,7 @@ How the documents here work: [product documents](../README.md).
 | --- | --- | --- | --- |
 | [Finding your own way](archive/2026-12-25-finding-your-own-way.md) | built | 2026-12-25 | Footprints only when you ask for them, a line that counts the jobs and does not choose one, and broken things you can take on before anybody asks. |
 | [Step 1: room round the buttons](archive/2026-12-25-step-01-room-round-the-buttons.md) | built | 2026-12-25 | Sideways, a thumb that just misses an arrow or A walks you somewhere else. Give the buttons quiet corners, where a near miss counts as the button and anything else does nothing. |
+| [Step 3: the bench](archive/2026-12-25-step-03-the-bench.md) | built | 2026-12-25 | Printing becomes something you play. The first layer on the high street, the fit in the harbour, neat jobs, mistakes you can see, and prints that grow a layer at a time. |
 | [The gate handle: one room, the garden, and both ways up](archive/2026-12-24-the-gate-handle.md) | built | 2026-12-24 | The first morning is playable: hear Bex out, look at the gate, print a handle, fit it and walk out, with the phone upright or sideways. |
 | [The whole village: 60 parts, nine places and the story](archive/2026-12-24-the-whole-village.md) | built | 2026-12-24 | Steps 2 to 8 of the build order: every place, person and part, the shop, the story to its end, sound, and comfort and access. |
 

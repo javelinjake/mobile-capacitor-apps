@@ -3,7 +3,7 @@ import type { Place } from '@/world/places/types'
 import { hasCracked, rooms, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
-import { poseOf, seenBy } from '@/world/cracked'
+import { poseOf, seenBy, wearOf } from '@/world/cracked'
 import { places } from '@/world/places'
 import { standInCanvas } from './canvas'
 
@@ -172,5 +172,69 @@ describe('a part in the wrong plastic', () => {
     expect(second).toBe(first)
     expect([seenBy('tram-lever', save), seenBy(undefined, save), seenBy('gate-handle', mended)]).toEqual([save, save, mended])
     expect(seenBy('gate-handle', mended)).toBe(mended)
+  })
+})
+
+describe('a job that did not come out right', () => {
+  const SHOWS = ['too-tight', 'too-loose', 'snapped', 'sticks-out'] as const
+  const CATCH = 'hatch-catch'
+  const came = (part: string, mistake: typeof SHOWS[number]): Save => ({ ...mended, fitted: { ...mended.fitted, [part]: { ...mended.fitted[part]!, mistake } } })
+  const drooping = (part: string, day: number): Save => ({ ...mended, day, cracks: [{ part, day: day + 9, since: 3 }] })
+  /** A whole minute of it, ten times a second. */
+  const wear = (part: string, save: Save, isCalm = false) => Array.from({ length: 600 }, (_, index) => wearOf(part, { save, now: index / 10, isCalm }))
+
+  it('shows on all sixty, and nothing shows on one that came out right', () => {
+    // 1. Set up: each of the sixty, mended wrong in each way there is, and mended right
+    // 2. Do one thing: see what there is to draw on it
+    const missed = parts.flatMap(part => SHOWS.filter(mistake => wearOf(part, { save: came(part, mistake), now: 0, isCalm: false })?.showing !== mistake))
+    const extra = parts.filter(part => wearOf(part, { save: mended, now: 0, isCalm: false }))
+
+    // 3. Check: always the right thing, and never for nothing
+    expect(missed).toEqual([])
+    expect(extra).toEqual([])
+  })
+
+  it('has somewhere to be drawn for every one of the sixty', () => {
+    // 1. Set up: every picture in the village with a part to it
+    const drawn = new Set(pictures.map(({ part }) => part))
+
+    // 2. Do one thing: look for any with no picture of its own
+    const nowhere = parts.filter(part => !drawn.has(part))
+
+    // 3. Check: none
+    expect(nowhere).toEqual([])
+  })
+
+  it('droops from the morning after, and not on the day it went in', () => {
+    // 1. Set up: a catch in the wrong plastic, that went in on day 3
+    // 2. Do one thing: look at it that day and the next
+    const [then, after] = [3, 4].map(day => wearOf(CATCH, { save: drooping(CATCH, day), now: 0, isCalm: false })?.showing ?? null)
+
+    // 3. Check
+    expect([then, after]).toEqual([null, 'droops'])
+  })
+
+  it('squeaks or rattles now and then, for less than a fifth of the time', () => {
+    // 1. Set up: one too tight and one too loose
+    const loud = (mistake: 'too-tight' | 'too-loose') => wear(CATCH, came(CATCH, mistake)).filter(seen => seen!.look === 'loud').length / 600
+
+    // 2. Do one thing: watch each for a minute
+    const shares = [loud('too-tight'), loud('too-loose')]
+
+    // 3. Check: sometimes, and mostly not
+    for (const share of shares) {
+      expect(share).toBeGreaterThan(0.05)
+      expect(share).toBeLessThan(0.2)
+    }
+  })
+
+  it('never moves with "Steady lights" on, and still shows what is wrong', () => {
+    // 1. Set up: each of them, where nothing moves by itself
+    // 2. Do one thing: watch each for a minute
+    const looks = SHOWS.map(mistake => new Set(wear(CATCH, came(CATCH, mistake), true).map(seen => JSON.stringify(seen))))
+
+    // 3. Check: one picture each, with the mistake in it
+    expect(looks.map(({ size }) => size)).toEqual([1, 1, 1, 1])
+    expect(looks.map(([only]) => JSON.parse(only!).showing)).toEqual(SHOWS)
   })
 })

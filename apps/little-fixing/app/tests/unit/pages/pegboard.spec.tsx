@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Kept } from '@/game/kept'
-import { village } from '@ld/little-fixing-core'
+import { find, lookOf, village } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { standInCanvas } from '../canvas'
@@ -38,7 +38,7 @@ describe('the pegboard', () => {
     // 3. Check: sixty buttons, and only the two you know about have a name
     const names = hooks().map(hook => hook.getAttribute('aria-label')!)
     expect(names).toHaveLength(village.parts.length)
-    expect(names.filter(name => !name.startsWith('Hook '))).toEqual(['Gate handle', 'Tram lever, not made yet'])
+    expect(names.filter(name => !name.startsWith('Hook '))).toEqual(['Gate handle, on a brass hook', 'Tram lever, not made yet'])
     screen.getByText('1 of 60')
   })
 
@@ -168,5 +168,69 @@ describe('the pegboard', () => {
     // 3. Check: the button cannot be pressed, and the reason is beside it
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Print more to sell' }).disabled).toBe(true)
     screen.getByText('Nobody’s after one today.')
+  })
+})
+
+describe('a brass hook', () => {
+  const CATCH = 'hatch-catch'
+  const catchThat = (came: Partial<Save['fitted'][string]>, patch: Partial<Save> = {}): Partial<Save> => ({ fitted: { [CATCH]: { day: 1, plastic: find(village, CATCH).plastic, pieces: 1, ...came } }, ...patch })
+  const again = () => screen.queryByRole('button', { name: /^Make it again/ })
+  const hook = () => hooks()[find(village, CATCH).number - 1]!
+
+  it('is on anything that could not have come out better, drawn and said', () => {
+    // 1. Set up: a neat catch
+    openPegboard(catchThat({ isNeat: true }))
+
+    // 2. Do one thing: look at its hook
+    const { name, isBrass } = { name: hook().getAttribute('aria-label'), isBrass: hook().querySelector('[data-brass]') !== null }
+
+    // 3. Check: brass to look at, brass to listen to, and nothing to do again
+    expect(name).toBe('Hatch catch, on a brass hook')
+    expect(isBrass).toBe(true)
+    expect(again()).toBeNull()
+  })
+
+  it('is not on one that is only fine, which can be made again when you like', () => {
+    // 1. Set up: a catch that works, and could have been better
+    const { shown } = openPegboard(catchThat({}))
+    const name = hook().getAttribute('aria-label')
+
+    // 2. Do one thing: ask to make it again
+    press('Make it again, for a brass hook')
+
+    // 3. Check: a plain hook, the job is back in the notebook, measured, and what is in stays in
+    expect(name).toBe('Hatch catch')
+    expect(shown().save.asked).toEqual([CATCH])
+    expect(shown().save.measured).toEqual([CATCH])
+    expect(shown().save.fitted[CATCH]).toBeDefined()
+  })
+
+  it('says to put it right, and not for a brass hook, when the hook is brass and what is in it is not right', () => {
+    // 1. Set up: somebody’s second catch, which squeaks, on the hook the first one turned brass
+    const { shown } = openPegboard(catchThat({ isNeat: true, mistake: 'too-tight' }))
+    const asks = again()!.textContent
+
+    // 2. Do one thing: ask to make it again, and look at the board again after
+    press('Make it again, to put it right')
+    const { save } = shown()
+    cleanup()
+    openPegboard(save)
+
+    // 3. Check: no promise of a hook it has already, before or after, and it is back in the notebook
+    expect(asks).not.toMatch(/brass/)
+    screen.getByText(/making it again, to put it right\. What’s in still works/)
+    expect(save.asked).toEqual([CATCH])
+  })
+
+  it('has what is wrong beside it, when something is', () => {
+    // 1. Set up: a catch with too much room round it
+    const save = catchThat({ mistake: 'too-loose' })
+
+    // 2. Do one thing: open the board on it
+    const { shown } = openPegboard(save)
+
+    // 3. Check: the same words as when you go and look at it, and it can be made again
+    screen.getByText(new RegExp(lookOf(village, shown().save, CATCH)!.slice(0, 20)))
+    expect(again()).not.toBeNull()
   })
 })

@@ -7,7 +7,8 @@ import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { TILES_A_SECOND } from '../src/rules/walk'
 import { ALWAYS_WRONG, atTheEnd, balanceTable, BIKE_TILES_A_SECOND, daysOutside, furthestOff, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, mayTable, median, NEAR_ENOUGH, openedTable, placeOn, playThrough, readingInMay, roughWalks, secondsTo, simulate, storyParts, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
-import { whoAsks } from '../src/simulate/errands'
+import { LETTERS_A_SECOND, whoAsks } from '../src/simulate/errands'
+import { teaches } from '../src/story'
 import { everywhere, fitted, saveWith } from './save-with'
 
 const walk = roughWalks(village)
@@ -276,6 +277,18 @@ describe('the year', () => {
     expect([together >= 50, together <= 75]).toEqual([true, true])
     expect(row).toContain(`${Math.round(summary.may)}m`)
     expect(row).toContain(`${Math.round(together)}m`)
+  })
+
+  it('counts the time it takes to be taught what the repairs of May ask for at the bench', () => {
+    // 1. Set up: the village, and the same one with nothing in it asking for a first layer
+    const quick = { ...village, parts: village.parts.map(part => ({ ...part, skills: [] })) }
+
+    // 2. Do one thing: see how long there is to read in May in both
+    const [reading, without] = [village, quick].map(readingInMay)
+
+    // 3. Check: the difference is Pat’s three lines about the first layer, and nothing about the fit, which waits for June
+    const lesson = teaches.layer.reduce((sum, { words }) => sum + words.length, 0) / LETTERS_A_SECOND
+    expect(reading! - without!).toBeCloseTo(lesson)
   })
 })
 

@@ -208,6 +208,7 @@ export const stallEmpty: Line[] = [tell('There’s nothing in the box to sell. B
 export const first = {
   wander: [tell('Go where you like from here. For footprints to a job, press B and tap “Show me” beside it.')],
   find: [tell('Nobody’s asked you to mend it. But it’s broken, and you’ve got a printer. It goes in your notebook.')],
+  neat: [tell('The hook on your pegboard has gone brass. It does that when everything about a job was right.')],
   order: [tell('An order. Print it, box it, and take it to Pat. It’ll wait as long as it takes.')],
   bed: [tell('Sit on your bed and the time goes by quicker. You’ll get up when something’s ready.')],
   crack: [tell('The wrong plastic gives way sooner or later. Nobody minds. Print it again.')],

@@ -77,7 +77,7 @@ function crackWrongOnes(village: Village, save: Save): Save {
 function somebodyWantsAnother(village: Village, save: Save): Save {
   if (!isDone(village, save, 'lens-gear') || save.asked.some(id => wantsAnother(village, save, id)))
     return save
-  const parts = pegboard(village, save).filter(part => save.fitted[part.id]!.plastic === part.plastic && isFreeToAsk(village, save, part))
+  const parts = pegboard(village, save).filter(part => save.fitted[part.id]!.plastic === part.plastic && !save.asked.includes(part.id) && isFreeToAsk(village, save, part))
   if (parts.length === 0)
     return save
   // Somebody first, then one of their things, so the people with one part each come up as often as Bex.

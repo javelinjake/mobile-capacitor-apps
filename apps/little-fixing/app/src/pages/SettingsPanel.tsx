@@ -54,6 +54,7 @@ export function SettingsPanel({ shown, shape, style, play }: PageProps<'settings
             <SwitchRow label="Always show the way" description="Footprints to your next job" checked={prefs.isLed} onChange={isLed => updatePrefs({ isLed })} />
             <SwitchRow label="Longer days" description="The clock runs at half speed" checked={prefs.hasLongerDays} onChange={hasLongerDays => updatePrefs({ hasLongerDays })} />
             <SwitchRow label="Name the plastic" description="Marks which ones suit the job" checked={prefs.namesPlastic} onChange={namesPlastic => updatePrefs({ namesPlastic })} />
+            <SwitchRow label="Steady hands" description="The first layer has no hurry in it" checked={prefs.hasSteadyHands} onChange={hasSteadyHands => updatePrefs({ hasSteadyHands })} />
           </ul>
         </div>
         <div>

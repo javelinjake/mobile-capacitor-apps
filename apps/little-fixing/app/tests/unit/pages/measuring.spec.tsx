@@ -1,20 +1,12 @@
-import { village } from '@ld/little-fixing-core'
+import { find, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { benchFor, jawAt, readingAt } from '@/features/measuring/bench'
 import { isDrawn, thingFor } from '@/features/measuring/things'
 import { haptics } from '@/lib/feedback'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
+import { FingerEvent } from '../finger'
 import { openPage } from '../page'
-
-/** The test page has no pointer events of its own: a mouse event that also says which finger it is. */
-class FingerEvent extends MouseEvent {
-  readonly pointerId: number
-  constructor(type: string, options: PointerEventInit = {}) {
-    super(type, options)
-    this.pointerId = options.pointerId ?? 0
-  }
-}
 
 beforeEach(() => {
   vi.stubGlobal('PointerEvent', FingerEvent)
@@ -254,6 +246,44 @@ describe('writing it down', () => {
     // 3. Check: back in the village, with the lever still to measure
     expect(session.getShown().page).toBeNull()
     expect(session.getShown().save.measured).toEqual([])
+  })
+})
+
+describe('from the last size to how much room to leave', () => {
+  const slidesIn = (seen: string[]) => openPage({ kind: 'measure', part: 'hatch-catch' }, { save: { asked: ['hatch-catch'], seen } })
+  const lastSize = () => {
+    for (const _size of find(village, 'hatch-catch').sizes) {
+      slideAllTheWay()
+      writeDown()
+    }
+    act(() => vi.advanceTimersByTime(1000))
+  }
+
+  it('goes straight on to it, on the same mat, once you have met it', () => {
+    // 1. Set up: the hatch catch, which slides on, and somebody who has done this before
+    const { shown } = slidesIn(['taught-fit'])
+
+    // 2. Do one thing: write down the last of its sizes, and wait a moment
+    lastSize()
+
+    // 3. Check: nobody says anything in between, and the page is there with the same shape as the one before
+    expect(shown().line).toBeNull()
+    expect(shown().page).toEqual({ kind: 'bench', part: 'hatch-catch', skill: 'fit' })
+    expect(screen.getByRole('dialog', { name: 'Room for the catch' }).className).toContain('lf-matted')
+  })
+
+  it('is finished with once that is settled, and somebody says what they made of the thing', () => {
+    // 1. Set up: at the page for how much room, straight from measuring, on the one that is lit
+    const { shown } = slidesIn(['taught-fit'])
+    lastSize()
+
+    // 2. Do one thing: take it as it is
+    fireEvent.click(screen.getByRole('button', { name: 'That’ll do' }))
+
+    // 3. Check: it is measured, the room is written down with it, and the words about the thing itself come after
+    expect(shown().save.measured).toEqual(['hatch-catch'])
+    expect(shown().save.settled['hatch-catch']).toEqual({ fit: 'neat' })
+    expect(shown().line).not.toBeNull()
   })
 })
 

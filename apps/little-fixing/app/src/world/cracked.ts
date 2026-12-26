@@ -1,8 +1,14 @@
-import type { Save } from '@ld/little-fixing-core'
+import type { Save, Showing } from '@ld/little-fixing-core'
+import type { MarkLook } from './art/showing'
 import type { Moment, Sprite } from './places/types'
-import { hasCracked, village } from '@ld/little-fixing-core'
+import { hasCracked, village, whatShows } from '@ld/little-fixing-core'
 
 /**
+ * How a mended thing looks when it did not come out right, and once it has given way.
+ *
+ * A mistake at the bench shows from the moment it goes in, and the wrong plastic droops from the next morning. It works all
+ * the same: `wearOf` says what to draw on it, and `art/showing.ts` draws it, once for all sixty.
+ *
  * A part in the wrong plastic cracks some days later, and what it held together looks broken again until a new one is in.
  * Only that thing goes back. What came of mending it stays: the visitors, the way it opened, the light.
  */
@@ -25,6 +31,45 @@ function crackedIn(save: Save): ReadonlyMap<string, Save> {
 /** The save as something that breaks with this part should see it: the very same one, unless that part has cracked. */
 export function seenBy(part: string | undefined, save: Save): Save {
   return (part && crackedIn(save).get(part)) || save
+}
+
+const showingIn = new WeakMap<Save, ReadonlyMap<string, Showing>>()
+
+/** What is wrong with each mended thing that did not come out right. Worked out once for a save, like the ones above. */
+function showing(save: Save): ReadonlyMap<string, Showing> {
+  const known = showingIn.get(save)
+  if (known)
+    return known
+  const found = new Map(Object.keys(save.fitted).flatMap((id) => {
+    const wrong = whatShows(village, save, id)
+    return wrong ? [[id, wrong] as const] : []
+  }))
+  showingIn.set(save, found)
+  return found
+}
+
+/** What there is to see on something that works, and could have come out better. */
+export interface Wear {
+  showing: Showing
+  look: MarkLook
+  /** A loose thing jumps a pixel to one side and back while it rattles. */
+  shakes: number
+}
+
+/** Seconds from one squeak or rattle to the next, and how long each goes on. */
+const EVERY = 2.9
+const LASTS = 0.42
+const A_SHAKE = 0.07
+
+/** How it shows at this moment, or null when there is nothing wrong with it. When things should be calm, it never moves. */
+export function wearOf(part: string | undefined, { save, now, isCalm }: Pick<Moment, 'save' | 'now' | 'isCalm'>): Wear | null {
+  const wrong = part && showing(save).get(part)
+  if (!wrong)
+    return null
+  // Two things in one room do not rattle in time with each other.
+  const into = (now + part.length * 0.61) % EVERY
+  const isLoud = !isCalm && into < LASTS && (wrong === 'too-tight' || wrong === 'too-loose')
+  return { showing: wrong, look: isLoud ? 'loud' : 'quiet', shakes: isLoud && wrong === 'too-loose' ? Math.floor(into / A_SHAKE) % 2 * 2 - 1 : 0 }
 }
 
 export interface Pose {
