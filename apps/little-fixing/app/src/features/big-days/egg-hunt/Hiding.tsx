@@ -173,7 +173,7 @@ export function Hiding({ save, brought, style, isCalm, soFar, leave, old, letThe
     >
       <RoomFor className="lf-asked" longest={LONGEST_SMALL}><p>{isListening ? heard === 0 ? '' : ASKED.replace('Marta: ', '') : isOlds || egg ? whereTheyLook(seekers) : sortOf(here, seekers)}</p></RoomFor>
       {!isListening && (
-        <div className="lf-eggs">
+        <div data-arrows className="lf-eggs">
           {kinds.map(kind => (
             <button
               key={kind}

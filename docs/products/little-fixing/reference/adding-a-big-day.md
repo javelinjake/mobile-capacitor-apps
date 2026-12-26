@@ -31,10 +31,11 @@ The check only proves that everything is there. The tests at the end prove that 
 
 ### How the set-up works
 
-- **Somebody listed twice in `comes`** goes from one place to the next. `from` is the minute of the day they get there, and `isAfter` is where they are once you have done your part: sitting down to eat, or on the platform with the cup. Without either, they are there from when it opens. Whoever runs it is there an hour before, and everybody stays an hour after.
+- **Somebody listed twice in `comes`** goes from one place to the next. `from` is the minute of the day they get there, and `isAfter` is where they are once you have done your part: sitting down to eat, or on the platform with the cup. Without either, they are there from when it opens. `once` is a scene that has to have played before they come at all: Bea, who needs a railcar. Whoever runs it is there an hour before, and everybody stays an hour after.
 - **`at`** is the tiles nobody can walk through, as `[x, y, wide, tall]`. `tap` is what else counts as a tap on it, for a picture that stands above its tiles. `starts` is on the thing that starts it with an A: a word with whoever runs it does the same.
 - **`takes.minutes`** go by in the village as you finish, and half of them if you walk off half way. The clock is stopped while the page is open, so the day never runs out on anybody.
-- **`isAllOver`** is for a day with something in more than one place, such as the three stalls at the Fete. The page is told which `thing` you pressed A on, and shutting it is not walking off. Call `soFar` as each is done, and `done` with the last one. If that never comes, what they had got to is by the bed in the morning.
+- **`isAllOver`** is for a day with something in more than one place, such as the three stalls at the Fete. The page is told which `thing` you pressed A on, and shutting it is not walking off. Call `soFar` as each is done, and `done` with the last one. If that never comes, what they had got to is by the bed in the morning. Keep the ids of what has been seen to in `answer`, with commas between, and the frame does the rest: A on one of those only looks at it, and the line at the bottom points at the next one there is a way to. The Clocks Go Forward is one of these.
+- **Something can be left out afterwards.** A line in `rules/still-out.ts` says which of the `things` are still there, and until when, and `stays` in their words is what they say for as long as that is. Its picture is a sprite of your own and not an `onTheDay`. A clock that was missed is an hour out until October, and an egg that nobody found is where it was until the next April.
 - **`hasNoPage`** is for one with nothing to play, such as the Longest Night. A word with whoever runs it does it, and it goes the first way in `ends`. It needs no page and nothing with `starts`.
 
 ### The thing you print for it
@@ -50,7 +51,7 @@ It is one way for all of them. Somebody mentions the day in the two days before,
 | 6 | `world/big-days/<id>.ts`, and a line in its `index.ts` | What is put out in each room, as sprites. `onTheDay` has them there from the morning of the day until midnight, with a look for `before` your part and one for `after`. Everything in the set-up's `things` needs one of the same name. |
 | 7 | `lib/sound/small-<id>.ts`, and two lines in `small-big-days.ts` | Its sounds, from arithmetic: short, quiet and pleasant. |
 | 8 | `features/big-days/<id>/`, and a line in `features/big-days/pages.ts` | The page. `page-props.ts` says what it is given. |
-| 9 | `tests/unit/big-day-hands.ts` | How the robot plays it: well, badly, and wandering off. |
+| 9 | `tests/unit/big-day-hands.ts` | How the robot plays it: well, badly, and wandering off. For an `isAllOver` day it is handed the `thing` it is standing at, and `ENOUGH` says how many of them each hand goes round. Then a line in `tests/unit/big-days/robots.spec.ts` for how it ought to go. |
 
 **The kit** (`world/art/kit/big-days.ts`) has flags on a string, striped poles, a banner with your words on it, a long table with a cloth, and what stands on one: an urn, mugs, a cake, bags. Its colours are the month's, so the same table is a different table in October. Paint the rest in the colours of a dry day in May and the game does the other months, as [for a village](adding-a-village.md).
 

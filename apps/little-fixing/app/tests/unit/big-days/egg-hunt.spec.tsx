@@ -168,7 +168,8 @@ describe('the Egg Hunt', () => {
       now += LOOK_FIRST + 1
       fireEvent.click(mainButton(screen.getByRole('dialog'))!)
     }
-    const arrow = (key: string) => fireEvent.keyDown(screen.getByRole('dialog'), { key })
+    // The handheld's own arrows, which know nothing about eggs and look for whatever says that it wants them.
+    const arrow = (key: string) => fireEvent.keyDown(page.container.querySelector('[data-arrows]')!, { key })
     for (let word = 0; word < 4; word++)
       pressA()
 

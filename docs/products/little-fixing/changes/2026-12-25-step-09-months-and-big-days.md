@@ -57,7 +57,7 @@ Two layers, so that 67 drawings of grass and trees are not made again:
 
 One in every month. The calendar shows it from the first, somebody mentions it two days before, and it is dry. **You can walk past it.** Nothing is lost, and it comes again next year with different things in it.
 
-The frame they all stand on is built, and so are May and June. `pnpm --filter @ld/little-fixing-core check` lists the ones still to make, and what a half-made one is missing. How to add one, file by file: [adding a big day](../reference/adding-a-big-day.md).
+The frame they all stand on is built, and so are May and June, and January to April. `pnpm --filter @ld/little-fixing-core check` lists the ones still to make, and what a half-made one is missing. How to add one, file by file: [adding a big day](../reference/adding-a-big-day.md).
 
 What the frame does for every one of them:
 
@@ -143,32 +143,45 @@ Everybody in one place, and everything you have mended working at once.
 
 ### January. Waking the Trees (Saturday, allotments, from 5)
 
-A real thing people do to apple trees in January: make a noise at them until they wake up.
+A real thing people do to apple trees in January: make a noise at them until they wake up. Joyce runs it. Built.
 
-- Print a rattle. **Copy the beat** that Fitz taps out: four beats, then six, then eight. Tap, or with no timing, choose the pattern you heard from three.
-- Each tree lights a lantern when it is awake. Joyce pours it a drink.
+- Three trees: two that somebody has brought in a tub, and Joyce's Bramley, which has been in the ground for a hundred and four years. Eight people have one, all with real names (a Pig's Snout, a Slack-ma-Girdle), and it is two others next year.
+- **Give back the beat** that Fitz knocks out on a saucepan: four knocks, then six, then eight. Tap it in your own time, because it is the waits that are listened to and not the speed. Or point at the one you heard, out of three drawn as dots, which has no timing in it. You can hear it again as often as you like, and with things calm it is shown on a slate.
+- Two goes at each. A tree that hears its own beat lights its lantern, and Joyce pours it a drink. One that does not is having a lie-in, and whoever brought it is on its side.
+- Then everybody makes a noise at once. Wake none of them, and Fitz drops the pan on his foot, which does it.
+- What you print for it is a rattle, with last year's peas in. If you do not, Bex lends you her second best saucepan.
 - Bea comes on the railcar with her drum, if you have helped Much Rattling.
 
 ### February. The Pancake Race (Tuesday, high street, 11 until noon)
 
-- You print the pan's grip: **thick is slow and safe, thin is quick and it slides**. Then flip at five marks along the street. Tap as it comes down, or choose "Walk it": five choices of high or low, and no timing.
-- Everybody drops one. Marta has never lost and will not start now.
+Up the high street and back along the front, with five chalk marks to flip at and something in the way at each: washing, ducks, a cat, Noor with a form. Eight of them in all, and four are new each year. Sunita runs it. Built.
+
+- You print the pan's grip: **thick hangs on to the first one that ought to fall off, and thin is quick, so there is time to go back for one.**
+- **Run it**, and press as each one comes down. **Walk it**, and everybody walks it with you: you see what is in the way and say high or low. High gives your feet time, and low keeps it out of trouble. It is as easy to come second either way.
+- Marta has never lost and does not start now. The best there is is second, by a pancake. Whoever is last gets the bowl.
+- Everybody else drops one somewhere, and at the end all six go up at once and come down on somebody. Whose head yours is on is different every year.
 
 ### March. The Clocks Go Forward (Sunday, everywhere, all day)
 
-Every clock in the village is wrong by an hour, and there are nine of them.
+Every clock in the village is wrong by an hour, and there are nine of them. Arthur has lost the list. Built.
 
-- Find them. Each needs its hands put on by an hour, and each is a different sort: hands, flaps, a sundial with an opinion, one that runs backwards since 1987.
-- You printed the key that winds them. Arthur has a list and has lost it.
-- All nine by bedtime, and it is light at tea time. Miss some, and they are an hour out till October, which Tomasz enjoys.
+- **Each is put on in a way of its own**, with a few buttons and nothing in a hurry, and a wrong one only gets a laugh: a cooker with two buttons, Pat's which is kept ten minutes fast, a cuckoo that has to be let finish, Dev's four alarm clocks, a sundial that would rather you moved, the flaps at the station, Tomasz's that was already right, one that has run backwards since 1987, and the tide clock.
+- You printed the key that winds them. If you did not, Arthur's is round his neck on a string.
+- Arthur remembers one thing at a time: ask him, or put one on and he remembers the next. The line at the bottom points at the nearest that is left.
+- Much Rattling's is one over, and never one of the nine. Nobody is asked for a clock that there is no way to: Arthur sees to it, and does not say how.
+- "That'll do" ends it whenever you like. **Miss one, and it is an hour out until the last Sunday in October**, standing where it was with a label on, and whoever lives with it has something to say.
+- When it is over, the list turns up. It has been in one of four places.
 
 ### April. The Egg Hunt (Saturday, high street and garden, 10 until 1)
 
-**You hide, they look.** Print twelve eggs, or as many as you have made.
+**You hide, they look.** Marta runs it, because she would like an hour with a book. Built.
 
-- Choose where each one goes from thirty places. Each place says how hard it is.
-- Then Wren, Bea and Kit go looking, one after another, and you watch. Too easy and it is over in a minute. Too hard and nobody finds the last one until June.
-- Best is when each of the three finds some. One is always still there next year.
+- Twelve eggs. Six are what you printed: bright, clear (harder to see anywhere) or bouncy (they move on to the next place while nobody is looking). The rest are the ends of three spools: shiny ones are easier anywhere, wooden ones vanish next to wood, and glowing ones give themselves away in the dark. If you print none, Joyce lends you six bright ones, in the drawer.
+- Thirty places, and each says what sort of place it is and how hard that egg would be to see there. On top of Arthur, under the cat, down the telescope.
+- **Each of the three has told you where they will look:** up high, down low, inside things or by some food. It is somewhere else next year. Anybody sees an easy one, so whoever goes first has all of those.
+- Then Wren, Bea and Kit go looking, one after another, and you watch them walk past it. Mrs Lall looks instead of Bea until there is a way to Much Rattling. Skip to the end whenever you like.
+- Best is when each of the three finds two or more. All easy and it is over in four minutes. All impossible and they find a glove, forty pence and a snail, and are thrilled.
+- **One is always still there**, however easy they were. You can see it in the village all year, and the next April the last to look falls over it.
 
 ## The second year
 
@@ -195,6 +208,10 @@ May comes round again. Everything carries on: boxes, cards, the kerb, the beach,
 - Mending Morning: each of the 20 broken things points at one kind of break and one plastic.
 - The Long Table can always be levelled with the rings there are.
 - The Regatta: every kind of water has a hull that does best, and none of the three is best on all of them.
+- Waking the Trees: a beat is heard for what it was at any speed, and the other two there are to point at are plainly not it.
+- The Pancake Race: somebody who walks and thinks can always come second, with either grip, and nobody can come first.
+- The Clocks: each can always be put on after getting everything wrong first, and a missed one is out until October and not after.
+- The Egg Hunt: somebody who listens to all three always finds a way for each of them to have some, whatever is in the box, and one is always left.
 - The Marrow Show: the two that were helped can always be found from the numbers.
 - A lantern is the same after closing the app.
 - On the Longest Night every person has a line, for a player who did everything and one who did almost nothing.
