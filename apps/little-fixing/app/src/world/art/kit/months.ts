@@ -253,4 +253,6 @@ export function puddlesNow(): 'water' | 'ice' | 'none' {
 }
 
 /** How far on what somebody planted is. What is said about it goes by the same table. */
-export const plantedNow = (what: Planted) => howFarOn(what, worn.month)
+export function plantedNow(what: Planted) {
+  return howFarOn(what, worn.month)
+}

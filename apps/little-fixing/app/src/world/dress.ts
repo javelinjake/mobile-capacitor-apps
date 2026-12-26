@@ -20,8 +20,9 @@ export function dressOf(id: RoomId, save: Pick<Save, 'seed' | 'day'>): Dress {
 }
 
 /** Whether what is painted for one will do for the other. Only January cares which day of it it is. */
-export const isSameDress = (one: Dress, other: Dress) =>
-  one.month === other.month && one.weather === other.weather && one.where === other.where && (one.day === other.day || one.month !== 'January')
+export function isSameDress(one: Dress, other: Dress) {
+  return one.month === other.month && one.weather === other.weather && one.where === other.where && (one.day === other.day || one.month !== 'January')
+}
 
 /** Green, and not growing outdoors: paint, a sock, a tomato under glass, and the marrow, who has a cushion. */
 export const KEPT: Partial<Record<RoomId, readonly string[]>> = {

@@ -1,7 +1,7 @@
 import type { Month, RoomId, Save, Weather } from '@ld/little-fixing-core'
 import type { Dress } from '@/world/art/kit/months'
 import type { Moment, Place } from '@/world/places/types'
-import { isFree, MONTHS, rooms, village } from '@ld/little-fixing-core'
+import { isFree, lightAt, MONTHS, rooms, village, weatherOn } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
 import { LEANS } from '@/world/air/lean'
@@ -133,6 +133,35 @@ describe('what a month does to a place', () => {
     expect(dry.every(found => found > 0)).toBe(true)
     expect(wet).toEqual([0, 0])
     expect(cold).toEqual([1, 0])
+  })
+
+  it('has glow-worms on the hill from May to September, and never in the rain', () => {
+    // 1. Set up: how many of them there are up there
+    const count = (month: Month, weather: Weather) => spritesFor('observatory', places.observatory.sprites, dressed('observatory', month, weather)).filter(({ name }) => name.startsWith('worm-')).length
+
+    // 2. Do one thing: look in every month, and once in the rain
+    const glowing = MONTHS.filter(month => count(month, 'dry') > 0)
+    const wet = count('June', 'rain')
+
+    // 3. Check: the warm months, and only when it is dry
+    expect(glowing).toEqual(['May', 'June', 'July', 'August', 'September'])
+    expect(wet).toBe(0)
+  })
+
+  it('takes the gold out of the light at the allotments when there is no sun', () => {
+    // 1. Set up: noon at the allotments, and a day of each kind of weather
+    const noon = lightAt(12 * 60)
+    const dayOf = (weather: Weather) => {
+      const day = Array.from({ length: 84 }, (_, index) => index + 1).find(tried => weatherOn({ seed: 3, day: tried }) === weather)
+      return { ...at().save, seed: 3, day: day! }
+    }
+
+    // 2. Do one thing: ask what colour the light is on each
+    const blueOn = (weather: Weather) => places.allotments.light!(dayOf(weather), noon).colour[2]
+
+    // 3. Check: gold in the dry and the wind, and as plain as anywhere else under cloud
+    expect((['dry', 'wind'] as const).map(blueOn)).toEqual([192, 192])
+    expect((['rain', 'fog', 'snow'] as const).map(blueOn)).toEqual([255, 255, 255])
   })
 
   it('knows by name only things that are there', () => {

@@ -34,8 +34,10 @@ export function drops({ seed, count, over, between: [low, high] = [0, 0], rings,
 const turn = (through: number) => 2 * Math.PI * through
 
 /** The hush under the drops, which comes and goes a little. */
-const patter = (seed: number, hertz: number, narrow: number, gain: number): Layer => samples =>
-  addLoopedHush(samples, { seed, narrow, gain, middle: () => hertz, level: through => 0.8 + 0.2 * Math.sin(turn(through)) })
+function patter(seed: number, hertz: number, narrow: number, gain: number): Layer {
+  return samples =>
+    addLoopedHush(samples, { seed, narrow, gain, middle: () => hertz, level: through => 0.8 + 0.2 * Math.sin(turn(through)) })
+}
 
 export const ROOFS = ['tiles', 'slates', 'tin', 'glass'] as const
 export type Roof = typeof ROOFS[number]

@@ -27,8 +27,9 @@ export const LEAVES = {
 export type LeafColour = keyof typeof LEAVES
 
 /** The garden’s round tree, 34 by 45, its shadow included. */
-export const tree = (brush: Brush, x: number, y: number, leaves: LeafColour = 'green') =>
-  rooted(brush, x - 1, y - 1, 38, 48, (own, left, top) => upright(own, left + 1, top + 1, leaves))
+export function tree(brush: Brush, x: number, y: number, leaves: LeafColour = 'green') {
+  return rooted(brush, x - 1, y - 1, 38, 48, (own, left, top) => upright(own, left + 1, top + 1, leaves))
+}
 
 function upright(brush: Brush, x: number, y: number, leaves: LeafColour) {
   const { face, light, shine, dark } = LEAVES[leaves]
@@ -107,7 +108,9 @@ export function paintFruitTree(fruit: 'apples' | 'blossom' | 'none' = 'apples', 
 }
 
 /** They are on the tree in May because that is when it was drawn, and nobody has liked to say. */
-const hasFruitNow = () => ['May', 'August', 'September', 'October'].includes(dressNow().month)
+function hasFruitNow() {
+  return ['May', 'August', 'September', 'October'].includes(dressNow().month)
+}
 
 /** Tall and dark, in tiers, for the hill and behind the harbour: 32 by 56. */
 export function paintPine(leaves: LeafColour = 'blue') {
@@ -269,7 +272,6 @@ export function paintReeds(frame = 0) {
     box(brush, '#2F8A57', 1, 26, 23, 2)
   })
 }
-
 
 /** Where a sunflower was, or will be: a cane with a pot on the end, so that nobody loses an eye. In June there is something coming up it. */
 function cane(brush: Brush, top: number) {

@@ -5,11 +5,11 @@ import { dressNow } from '../art/kit/months'
 import { paintWashingLine } from '../art/kit/street-things'
 import { paintAppleCrates, paintBonfire, paintConkers, paintLeafHeap, paintLogs, paintPumpkin, paintPumpkins, paintToadstools, paintWeb } from '../art/months/autumn'
 import { paintDaffodils, paintFoxgloves, paintLeaves, paintPetals, paintSnowdrops, paintTallSunflowers, paintTulipRow, paintTulips } from '../art/months/flowers'
-import { paintBucketAndSpade, paintBunting, paintCone, paintHeat, paintIceCreamSign, paintPaddlingPool, paintParasol, paintStrawberryTable, paintWindbreak } from '../art/months/seaside'
+import { paintBlueWindbreak, paintBucketAndSpade, paintBunting, paintCone, paintHeat, paintIceCreamSign, paintPaddlingPool, paintParasol, paintStrawberryTable, paintWindbreak } from '../art/months/seaside'
 import { paintKite, paintLamb, paintUmbrella } from '../art/months/spring'
 import { paintBigTree, paintBigTreeLit, paintIce, paintIcicles, paintLights, paintLightsLit, paintLittleTree, paintRobin, paintSledge, paintSnowman, paintWreath } from '../art/months/winter'
-import { paintDeckchairs } from '../art/pier/bits'
 import { TEAL } from '../art/paint'
+import { paintDeckchairs } from '../art/pier/bits'
 import { takeTurns } from '../places/types'
 
 /** Everything a month can bring, and the ways of putting it somewhere. */
@@ -33,7 +33,7 @@ const DRAWINGS = {
   'foxgloves': { paint: paintFoxgloves },
   'strawberries': { paint: paintStrawberryTable },
   'windbreak': { paint: () => paintWindbreak() },
-  'blue windbreak': { paint: () => paintWindbreak('#4F8FCB') },
+  'blue windbreak': { paint: paintBlueWindbreak },
   'parasol': { paint: () => paintParasol() },
   'green parasol': { paint: () => paintParasol(TEAL) },
   'deckchairs': { paint: paintDeckchairs },
@@ -90,14 +90,16 @@ const sway = ({ now, isCalm }: Moment, x: number, reach: number) => isCalm ? 0 :
 export const flies = (name: ThingName, x: number, feet: number): MonthThing => ({ ...looksOf(name, x), on: 'air', layer: 'over', x, feet, at: moment => ({ x: sway(moment, x, 5), y: sway(moment, x + 1.7, 4) }) })
 
 /** A patch of leaves, or petals, `width` by `height`. */
-export const strewn = (what: 'leaves' | 'petals', x: number, y: number, width: number, height: number): MonthThing => ({
-  sheet: `month-${what}-${width}-${height}`,
-  looks: { patch: () => what === 'leaves' ? paintLeaves(width, height) : paintPetals(width, height) },
-  on: 'floor',
-  layer: 'floor',
-  x,
-  feet: y + height,
-})
+export function strewn(what: 'leaves' | 'petals', x: number, y: number, width: number, height: number): MonthThing {
+  return {
+    sheet: `month-${what}-${width}-${height}`,
+    looks: { patch: () => what === 'leaves' ? paintLeaves(width, height) : paintPetals(width, height) },
+    on: 'floor',
+    layer: 'floor',
+    x,
+    feet: y + height,
+  }
+}
 export const ice = (x: number, y: number, width: number, height: number): MonthThing => ({ sheet: `month-ice-${width}`, looks: { ice: () => paintIce(width, height) }, on: 'floor', layer: 'floor', x, feet: y + height })
 export const tulipRow = (x: number, feet: number, width: number): MonthThing => ({ sheet: `month-tulips-${width}`, looks: { row: () => paintTulipRow(width) }, on: 'ground', x, feet })
 
@@ -111,17 +113,21 @@ function strung(x: number, y: number, tall: number, along: Along): Pick<MonthThi
 }
 
 /** Under a gutter, from its top left. */
-export const icicles = (x: number, y: number, width: number, along: Along = 'floor'): MonthThing => ({
-  sheet: `month-icicles-${width}`,
-  looks: { icicles: () => paintIcicles(width) },
-  ...strung(x, y, 10, along),
-})
+export function icicles(x: number, y: number, width: number, along: Along = 'floor'): MonthThing {
+  return {
+    sheet: `month-icicles-${width}`,
+    looks: { icicles: () => paintIcicles(width) },
+    ...strung(x, y, 10, along),
+  }
+}
 
-export const bunting = (x: number, y: number, width: number, sag: number, along: Along = 'over'): MonthThing => ({
-  sheet: `month-bunting-${width}-${sag}`,
-  looks: { bunting: () => paintBunting(width, sag) },
-  ...strung(x, y, sag + 11, along),
-})
+export function bunting(x: number, y: number, width: number, sag: number, along: Along = 'over'): MonthThing {
+  return {
+    sheet: `month-bunting-${width}-${sag}`,
+    looks: { bunting: () => paintBunting(width, sag) },
+    ...strung(x, y, sag + 11, along),
+  }
+}
 
 /** Bulbs on a wire, and the same ones after dark. */
 export function lights(x: number, y: number, width: number, sag: number, along: Along = 'over'): MonthThing[] {
@@ -133,7 +139,9 @@ export function lights(x: number, y: number, width: number, sag: number, along: 
 }
 
 /** The village's own, and its bulbs after dark. */
-export const bigTree = (x: number, feet: number): MonthThing[] => [
-  { sheet: 'month-big-tree', looks: { tree: paintBigTree }, on: 'ground', x, feet },
-  { sheet: 'month-big-tree-lit', looks: look => paintBigTreeLit(Number(look)), now: moment => String(takeTurns(moment, 3, 0.9)), isLit: true, on: 'air', x, feet },
-]
+export function bigTree(x: number, feet: number): MonthThing[] {
+  return [
+    { sheet: 'month-big-tree', looks: { tree: paintBigTree }, on: 'ground', x, feet },
+    { sheet: 'month-big-tree-lit', looks: look => paintBigTreeLit(Number(look)), now: moment => String(takeTurns(moment, 3, 0.9)), isLit: true, on: 'air', x, feet },
+  ]
+}

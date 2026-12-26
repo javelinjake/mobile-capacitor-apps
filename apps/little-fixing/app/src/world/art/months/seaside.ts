@@ -3,6 +3,11 @@ import { box, CORAL, CREAM, outlined, picture, PLUM, shade, stamp, TEAL, YELLOW 
 
 /** What June, July and August bring down to the front. */
 
+/** The other family’s. */
+export function paintBlueWindbreak() {
+  return paintWindbreak('#4F8FCB')
+}
+
 /** Six stripes of canvas on seven sticks, 50 by 22. It keeps the wind off everybody but whoever put it up. */
 export function paintWindbreak(colour = CORAL) {
   return picture(52, 24, (brush) => {

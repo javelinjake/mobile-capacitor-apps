@@ -38,7 +38,9 @@ export function sheetOver({ month, weather, where }: Dress, minute: number, step
 
 /** Fog lets you through as you walk: it is half gone after this many steps, and never goes altogether. */
 const THINS = { over: 60, least: 0.45 }
-const thinned = (steps: number) => Math.max(THINS.least, 1 - steps / THINS.over)
+function thinned(steps: number) {
+  return Math.max(THINS.least, 1 - steps / THINS.over)
+}
 
 /** How far a sheet has moved, so it looks as if it belongs to the ground and not to the glass. With things calm it stays put. */
 export function sheetAt(name: SheetName, isNear: boolean, { now, isCalm }: { now: number, isCalm: boolean }, scroll: { x: number, y: number }): { x: number, y: number } {

@@ -32,10 +32,12 @@ interface Kind {
 const roll = (index: number, salt: number) => scatter(index, 5, 920 + salt)
 
 /** Down, slowly, and from side to side. */
-const fall = (speed: number): Kind['path'] => (index, now) => ({
-  x: roll(index, 1) * 600 - now * 5 + 9 * Math.sin(now * 1.3 + index * 1.9),
-  y: roll(index, 2) * 700 + now * speed * (0.75 + 0.5 * roll(index, 3)),
-})
+function fall(speed: number): Kind['path'] {
+  return (index, now) => ({
+    x: roll(index, 1) * 600 - now * 5 + 9 * Math.sin(now * 1.3 + index * 1.9),
+    y: roll(index, 2) * 700 + now * speed * (0.75 + 0.5 * roll(index, 3)),
+  })
+}
 
 /** Along, quickly, and up and down. */
 const blow: Kind['path'] = (index, now) => ({

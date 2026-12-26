@@ -32,7 +32,7 @@ Two layers, so that 67 drawings of grass and trees are not made again:
 | April | Bright green | Tulips, lambs on the hill, umbrellas | Petals |
 
 - What somebody has planted (beans, pumpkins, sunflowers, lavender, onions, geraniums, the flower beds) goes by one table, `core/src/rules/planted.ts`. The drawings and the words both read it, so nobody admires a flower that is not out.
-- Rain, wind, fog and snow from step 2 are painted here (`world/air/`), outdoors only, with a little of each on the window panes indoors. Rain leaves puddles, wind leans what can lean, fog thins as you walk and comes back when you go through a door, and snow lies on roofs, ledges and walls. It is always the same 27 pictures, moved about.
+- Rain, wind, fog and snow from step 2 are painted here (`world/air/`), outdoors only, with a little of each on the window panes indoors. Rain leaves puddles, wind leans what can lean, fog thins as you walk and comes back when you go through a door, and snow lies on roofs, ledges and walls. It is always the same 27 pictures, moved about. The allotments' gold sun goes in when there is cloud.
 - Rain has a sound on each of four kinds of roof: tiles, slates, tin and glass. Wind is louder, and snow is quiet. The station used to have rain on its glass every day. Now it has it when it rains.
 - "Steady lights" stops leaves, petals, rain and snow from moving.
 - The indoors change by one thing each: a jug of whatever is out. There is none in May, and none in the arcade, the lens room or on the tram.

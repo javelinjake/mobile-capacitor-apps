@@ -7,7 +7,7 @@ import type { SheetName } from './weather'
 import { rooms } from '@ld/little-fixing-core'
 import { paintBreath, paintSplash, paintVeil, SHEET } from '../art/months/air'
 import { FLOCK, flockOf, flying, kindOf } from './flock'
-import { breathAt, BREATHS, hasBreath, sheetAt, SHEETS, sheetOver, splashAt, SPLASHES, TINTS } from './weather'
+import { breathAt, BREATHS, hasBreath, sheetAt, sheetOver, SHEETS, splashAt, SPLASHES, TINTS } from './weather'
 
 type Image = Phaser.GameObjects.Image
 

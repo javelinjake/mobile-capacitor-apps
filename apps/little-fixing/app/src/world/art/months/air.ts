@@ -122,8 +122,9 @@ const GULL = [['WW.......WW', '.GWW...WWG.', '...GWKWG...', '....WWW....'], ['..
 export const paintFarGull = (_: number, frame: number) => picture(11, 4, brush => stamp(brush, GULL[frame % 2]!, { W: '#FFFFFF', G: '#8B96AD', K: '#C9D2DE' }))
 
 /** A bee with somewhere to be, 5 by 4. */
-export const paintFarBee = (_: number, frame: number) =>
-  picture(5, 4, brush => stamp(brush, [frame % 2 === 0 ? '.WW..' : '..WW.', 'KYKYK', 'KYKYK', '.KKK.'], { W: 'rgba(255, 255, 255, 0.85)', Y: '#F2B53A', K: PLUM }))
+export function paintFarBee(_: number, frame: number) {
+  return picture(5, 4, brush => stamp(brush, [frame % 2 === 0 ? '.WW..' : '..WW.', 'KYKYK', 'KYKYK', '.KKK.'], { W: 'rgba(255, 255, 255, 0.85)', Y: '#F2B53A', K: PLUM }))
+}
 
 /** One spider's thread, going wherever the spider is going, 26 by 6. */
 export function paintThread(which: number, frame: number) {

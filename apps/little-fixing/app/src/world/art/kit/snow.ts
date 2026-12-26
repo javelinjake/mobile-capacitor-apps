@@ -5,8 +5,9 @@ import { SNOW, snowNow } from './months'
 /** Snow, where it has come down and stayed: on whatever faces up. */
 
 /** How deep it is this far along something, in whole pixels. It never lies quite level. */
-const deepAt = (along: number, deep: number, salt: number) =>
-  Math.max(1, Math.round(deep * (0.7 + 0.3 * Math.sin(along / 5 + salt)) + (scatter(Math.floor(along / 3), salt, 841) - 0.5) * 1.6))
+function deepAt(along: number, deep: number, salt: number) {
+  return Math.max(1, Math.round(deep * (0.7 + 0.3 * Math.sin(along / 5 + salt)) + (scatter(Math.floor(along / 3), salt, 841) - 0.5) * 1.6))
+}
 
 /**
  * Lies along the top of something flat, `width` across, with the top of the snow a pixel above y. When there is only a bit
@@ -27,7 +28,9 @@ export function snowAlong(brush: Brush, x: number, y: number, width: number, dee
 }
 
 /** Where the last of it has gone from: long stretches, and always the same ones. */
-const isMelted = (x: number, y: number) => Math.sin(x / 11 + y) + Math.sin(x / 4.3 + y * 2) * 0.5 > 0.35
+function isMelted(x: number, y: number) {
+  return Math.sin(x / 11 + y) + Math.sin(x / 4.3 + y * 2) * 0.5 > 0.35
+}
 
 /** A crown of leaves with snow on it: patches down from the top of a round thing. */
 export function snowOnCrown(brush: Brush, x: number, y: number, width: number, height: number) {

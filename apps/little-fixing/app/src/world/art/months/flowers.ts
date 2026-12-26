@@ -86,14 +86,16 @@ function tulip(brush: Brush, x: number, y: number, which: number) {
 export const paintTulips = clump(26, 21, [[5, 5, 10], [13, 6, 11], [21, 5, 10], [9, 1, 10], [17, 1, 11], [23, 0, 8], [2, 0, 8]], tulip, 7)
 
 /** April, in a row, as somebody with a ruler planted them: any width, 16 tall. */
-export const paintTulipRow = (width: number) => picture(width, 16, (brush) => {
-  shade(brush, 0, 13, width, 3, 0.2)
-  for (let x = 3, which = 0; x < width - 2; x += 6, which++) {
-    blades(brush, x, 14, 6, 3)
-    box(brush, STALK.dark, x, 6, 1, 8)
-    tulip(brush, x, 5 - (which % 2), which)
-  }
-})
+export function paintTulipRow(width: number) {
+  return picture(width, 16, (brush) => {
+    shade(brush, 0, 13, width, 3, 0.2)
+    for (let x = 3, which = 0; x < width - 2; x += 6, which++) {
+      blades(brush, x, 14, 6, 3)
+      box(brush, STALK.dark, x, 6, 1, 8)
+      tulip(brush, x, 5 - (which % 2), which)
+    }
+  })
+}
 
 /** February, and first. Low, so they are a patch and not a plant: 34 by 14. */
 export function paintSnowdrops() {

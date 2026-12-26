@@ -92,10 +92,12 @@ export function paintPumpkins() {
 }
 
 /** One by itself, for a step or a ledge: 16 by 11. */
-export const paintPumpkin = () => picture(16, 13, (brush) => {
-  shade(brush, 1, 10, 15, 3)
-  stamp(brush, PUMPKIN.big, PUMPKIN_INK)
-})
+export function paintPumpkin() {
+  return picture(16, 13, (brush) => {
+    shade(brush, 1, 10, 15, 3)
+    stamp(brush, PUMPKIN.big, PUMPKIN_INK)
+  })
+}
 
 const HEAPS = {
   October: ['#C4622D', '#E09A3A', '#D9762E', '#9A4527', '#E8B84A'],

@@ -177,7 +177,7 @@ function ball(brush: Brush, x: number, y: number, wide: number, tall: number) {
   oval(brush, SNOW.top, x + 3, y + 2, Math.round(wide * 0.5), Math.round(tall * 0.4))
 }
 
-const carrot = (brush: Brush, x: number, y: number) => {
+function carrot(brush: Brush, x: number, y: number) {
   box(brush, '#E8843A', x, y, 5, 2)
   box(brush, '#C4603C', x + 3, y + 1, 3, 1)
 }

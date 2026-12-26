@@ -1,6 +1,6 @@
 import type { Light, RoomId, Save } from '@ld/little-fixing-core'
 import type { Moment, Place, Sprite } from './types'
-import { hasGotRound } from '@ld/little-fixing-core'
+import { hasGotRound, weatherOn } from '@ld/little-fixing-core'
 import { paintHeap, paintLavender, paintSteam } from '../art/allotments/beds'
 import { paintDrill, paintRows } from '../art/allotments/drill'
 import { CLOCK, paintClockFace, paintClockLit, paintGatesOpen, paintGatesShut, paintHand } from '../art/allotments/gates'
@@ -167,8 +167,11 @@ const everybody: Sprite[] = [
   { name: 'fence-right', x: 596, feet: 496, ...plain(() => paintFence('boards', 30)) },
 ]
 
-/** The sun never gets high up here: what would be plain daylight is gold, and everybody's shadow is long. */
-function lowSun(_: Save, { colour: [red, green, blue], lamps, shadows }: Light): Light {
+/** The sun never gets high up here: what would be plain daylight is gold, and everybody's shadow is long. When it is behind a cloud it is like anywhere else. */
+function lowSun(save: Save, light: Light): Light {
+  if (['rain', 'fog', 'snow'].includes(weatherOn(save)))
+    return light
+  const { colour: [red, green, blue], lamps, shadows } = light
   return { colour: [red, Math.min(green, 236), Math.min(blue, 192)], lamps, shadows: lamps === 0 ? 2 : shadows }
 }
 

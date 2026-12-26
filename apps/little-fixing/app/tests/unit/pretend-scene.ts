@@ -21,11 +21,16 @@ export function pretendScene() {
   function image(x: number, y: number, key: string) {
     const kept: PretendImage = { key, isShown: true, x, y, alpha: 1, tile: '', isGone: false }
     images.push(kept)
+    const known: Record<string, unknown> = {}
+    // Whatever else it is asked to do, it does nothing and hands itself back, as Phaser's own do.
+    const it: object = new Proxy(known, {
+      get: (_, name) => name === 'texture' ? { key: kept.key } : known[String(name)] ?? (() => it),
+    })
     const set = (change: (...given: never[]) => void) => (...given: never[]) => {
       change(...given)
       return it
     }
-    const known: Record<string, unknown> = {
+    Object.assign(known, {
       setTexture: set((next: string) => void (kept.key = next)),
       setVisible: set((isShown: boolean) => void (kept.isShown = isShown)),
       setPosition: set((left: number, top: number) => void Object.assign(kept, { x: left, y: top })),
@@ -34,9 +39,6 @@ export function pretendScene() {
       destroy: () => void (kept.isGone = true),
       width: 10,
       height: 10,
-    }
-    const it: object = new Proxy(known, {
-      get: (_, name) => name === 'texture' ? { key: kept.key } : known[String(name)] ?? (() => it),
     })
     return it
   }
