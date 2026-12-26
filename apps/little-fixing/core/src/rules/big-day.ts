@@ -75,14 +75,14 @@ export function overnight(village: Village, save: Save): Overnight | null {
 const canStillBeDone = (save: Save, id: string) => bigDayOn(save.day)?.id === id && !haveBeenTo(save, id)
 const isAnEnd = (id: string, went: string) => went in (setUpOf(id)?.ends ?? {})
 
-function writeDown(save: Save, id: string, { went, place, answer }: HowItWent, halfWay: HalfWay | null): Save {
+function writeDown(save: Save, id: string, { went, place, answer }: HowItWent, isGoing: boolean): Save {
   const { heard, made } = soFarWith(save, id)
   const kept: BigDaySoFar = {
     year: yearOf(save.day),
     went,
     ...(place === undefined ? {} : { place }),
     ...(answer === undefined ? {} : { answer }),
-    ...(halfWay ? { isGoing: true as const, ...halfWay } : {}),
+    ...(isGoing ? { isGoing: true as const } : {}),
     ...(heard === undefined ? {} : { heard }),
     ...(made ? { made } : {}),
   }
@@ -95,7 +95,10 @@ function writeDown(save: Save, id: string, { went, place, answer }: HowItWent, h
  * left to do but hear how it went, and from then on it cannot go any other way.
  */
 export function bigDaySoFar(save: Save, id: string, how: HowItWent, halfWay: HalfWay = {}): Save {
-  return canStillBeDone(save, id) && isAnEnd(id, how.went) && !halfDone(save, id)?.isOver ? writeDown(save, id, how, halfWay) : save
+  if (!canStillBeDone(save, id) || !isAnEnd(id, how.went) || halfDone(save, id)?.isOver)
+    return save
+  const after = writeDown(save, id, how, true)
+  return { ...after, bigDays: { ...after.bigDays, [id]: { ...after.bigDays[id]!, ...halfWay } } }
 }
 
 /** What you are given when it goes this way. Something you have already is something else. */
@@ -112,5 +115,5 @@ export function finishBigDay(village: Village, save: Save, id: string, how: HowI
     return save
   const given = bigDayGifts(village, save, id, how.went).reduce<Save>((after, gift) => reward(village, after, gift), save)
   const { minutes } = setUpOf(id)!.takes
-  return passTime(village, writeDown(given, id, how, null), walkedOff ? Math.round(minutes / 2) : minutes)
+  return passTime(village, writeDown(given, id, how, false), walkedOff ? Math.round(minutes / 2) : minutes)
 }
