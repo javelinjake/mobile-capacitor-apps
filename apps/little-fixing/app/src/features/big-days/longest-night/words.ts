@@ -1,5 +1,6 @@
 import type { Line, RoomId, Who } from '@ld/little-fixing-core'
 import { bigDayWords, inASentence, rooms } from '@ld/little-fixing-core'
+import { theLongest } from '../the-longest'
 
 /** What the page of the Longest Night says itself. What everybody else says is in `core/src/story/big-days`. */
 
@@ -53,6 +54,6 @@ export function treeWords(top: 'star' | 'lobster' | null, lit: readonly Who[]): 
 export const hillWords = (isGoingRound: boolean) => `The whole village from the top of the hill, in the dark, with a small light by everything you ever mended, and the backs of everybody you know. ${isGoingRound ? 'The lighthouse is lit, and its light goes slowly round, over the sea and back over all of you.' : 'Down past the harbour is the lighthouse.'}`
 
 /** The most there will ever be to say, so that there is always room for it. */
-export function longestWith(said: readonly string[]): string {
-  return [comeBack(0), comeBack(1), ...said, ...Object.values(also()).flat().map(says)].reduce((one, other) => other.length > one.length ? other : one)
+export function longestWith(said: readonly string[]): string[] {
+  return theLongest([comeBack(0), comeBack(1), ...said, ...Object.values(also()).flat().map(says)])
 }

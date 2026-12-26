@@ -262,7 +262,7 @@ export function BonfireNightPage({ save, brought, style, isCalm, soFar, done, le
   }
 
   function foot() {
-    const next = (words: string, go: () => void) => <button type="button" data-haptics="none" className="btn btn-primary flex-1" onClick={go}>{words}</button>
+    const next = (words: string, go: () => void) => <button type="button" data-haptics="none" className="btn btn-primary flex-1 px-1" onClick={go}>{words}</button>
     switch (stage) {
       case 'setting': return <button type="button" {...wayTo('ready')} className="btn btn-accent flex-1" onClick={getReady}>Ready</button>
       case 'ready': return (

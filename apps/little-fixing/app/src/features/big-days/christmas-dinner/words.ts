@@ -1,5 +1,6 @@
 import type { christmasGame, Line, Who } from '@ld/little-fixing-core'
 import { bigDayWords, christmasGame as game, jokes, novelties } from '@ld/little-fixing-core'
+import { theLongest } from '../the-longest'
 
 /** What the page of Christmas dinner says itself. The jokes, and what everybody says about them, are in `core/src/story/big-days`. */
 
@@ -40,7 +41,7 @@ export const HINTS = [
 ]
 
 export const answerWords = (joke: christmasGame.JokeId, ending: Ending) => jokes[joke].ends[ending]
-export const LONGEST_ANSWER = Object.values(jokes).flatMap(({ ends }) => Object.values(ends)).reduce((one, other) => other.length > one.length ? other : one)
+export const LONGEST_ANSWER = theLongest(Object.values(jokes).flatMap(({ ends }) => Object.values(ends)))
 
 /** How it is going, a line for each thing. */
 export function tally(at: number, said: readonly Ending[], won: readonly christmasGame.NoveltyId[]): string[] {
@@ -65,12 +66,11 @@ export function partyWords(everybody: readonly Who[], isYours: boolean, won: rea
 }
 
 /** The most there will ever be to say, so that there is always room for it. */
-export function longestOf(crackers: readonly Cracker[]): string {
-  const all = [
+export function longestOf(crackers: readonly Cracker[]): string[] {
+  return theLongest([
     ...PULLING,
     ...HINTS,
     ...pudding(),
     ...crackers.flatMap((cracker, at) => [offered(cracker.who, at), burst(cracker), reads(cracker), ...(['groan', 'sense', 'odd'] as const).map(ending => reacts(cracker, ending))]),
-  ]
-  return all.reduce((one, other) => other.length > one.length ? other : one)
+  ])
 }

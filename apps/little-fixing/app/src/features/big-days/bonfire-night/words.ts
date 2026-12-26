@@ -1,5 +1,6 @@
 import type { bonfireGame, Line, Save, Who } from '@ld/little-fixing-core'
 import { asItGoes, bigDayWords, bonfireThanks, bonfireTheirs, capital, fireworks, bonfireGame as game, wishWords } from '@ld/little-fixing-core'
+import { theLongest } from '../the-longest'
 
 /** What the page of Bonfire Night says itself. What everybody else says is in `core/src/story/big-days`. */
 
@@ -81,4 +82,4 @@ export const guyWords = (isYours: boolean) => `The guy, sitting on top of the bo
 export const fireWords = (keeper: Who, isYours: boolean) => `The bonfire, taller than anybody, and everybody round it gone orange. ${isYours ? `${keeper} is standing next to it in a very good hat.` : 'Fitz has his hat on again.'}`
 
 /** The most there will ever be to say, so that there is always room for it. */
-export const LONGEST = [START, FULL, ...KINDS.map(labelOn), ...Object.values(also()).flat().map(says)].reduce((one, other) => other.length > one.length ? other : one)
+export const LONGEST = theLongest([START, FULL, ...KINDS.map(labelOn), ...Object.values(also()).flat().map(says)])

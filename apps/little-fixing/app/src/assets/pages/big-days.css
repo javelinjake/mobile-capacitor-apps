@@ -109,6 +109,10 @@
       width: 28px;
       height: 28px;
     }
+    .lf-ways-four {
+      gap: 0.25rem;
+      margin-inline: -0.25rem;
+    }
   }
   @container page (max-height: 330px) {
     .lf-halves:has(.lf-big-day) {

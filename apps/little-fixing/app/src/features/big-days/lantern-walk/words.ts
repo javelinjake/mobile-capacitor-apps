@@ -1,5 +1,6 @@
 import type { lanternGame, Line, Save } from '@ld/little-fixing-core'
 import { bigDayWords, lanternGame as game } from '@ld/little-fixing-core'
+import { theLongest } from '../the-longest'
 
 /** What the page of the Lantern Walk says itself. What everybody says at your elbow is in `core/src/story/big-days`. */
 
@@ -135,4 +136,4 @@ export function squareWords(lantern: Lantern, square: number): string {
 export const layWords = (thickness: Thickness, lantern: Lantern, square: number) => `Lay ${THICK[thickness].name.toLowerCase()} here. ${squareWords(lantern, square)}`
 
 /** The most there will ever be to say, so that there is always room for it. */
-export const LONGEST = [START, AGAIN, ...Object.values(also()).flat().map(says)].reduce((one, other) => other.length > one.length ? other : one)
+export const LONGEST = theLongest([START, AGAIN, ...Object.values(also()).flat().map(says)])

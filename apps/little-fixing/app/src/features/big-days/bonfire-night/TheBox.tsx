@@ -18,7 +18,7 @@ export function TheBox({ box, order, wayTo, onPut, onTakeOut }: {
           return (
             <button key={choice} type="button" {...wayTo(choice)} className="lf-way" onClick={onTakeOut}>
               <span aria-hidden="true" className="flex h-[2.625rem] items-center text-3xl leading-none">↶</span>
-              <span>Take out</span>
+              <span className="whitespace-nowrap">Take out</span>
             </button>
           )
         }
