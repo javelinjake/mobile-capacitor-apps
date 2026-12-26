@@ -100,10 +100,11 @@ describe('a thing to look at', () => {
   it('has nothing written for it that can never be read', () => {
     // 1. Set up: everything that says something else in some months
     const turning = looks.filter(({ use }) => use.instead?.length)
+    const hours = [7, 13, 20, 23]
 
-    // 2. Do one thing: look at each one under every sky of every month
+    // 2. Do one thing: look at each one under every sky of every month, in the morning, the afternoon, the evening and at night
     const unread = turning.flatMap(({ id, use }) => {
-      const read = new Set(SKIES.map(save => saysToday(village, save, use)[0]))
+      const read = new Set(SKIES.flatMap(save => hours.map(hour => saysToday(village, { ...save, minute: hour * 60 }, use)[0])))
       return [use.says[0]!, ...use.instead!.map(({ says }) => says[0]!)].filter(line => !read.has(line)).map(line => `${id}: ${line}`)
     })
 
