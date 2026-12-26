@@ -7,7 +7,7 @@ import { inASentence } from '../places/names'
 import { saysToday } from '../places/saying'
 import { BEDTIME } from '../rules/calendar'
 import { ownPrinters, packsItself } from '../rules/helpers'
-import { countFitted, find, isDone } from '../rules/items'
+import { countFitted, find, hasAHook, isDone } from '../rules/items'
 import { fit, isForJob, measure, pickUp, wantsAnother } from '../rules/jobs'
 import { boxUp, postParcels } from '../rules/orders'
 import { stallIsOn } from '../rules/stall'
@@ -18,7 +18,8 @@ import { lookOf, neatly } from './bench'
 import { isBeside, lookInto } from './finding'
 import { jobState } from './job-state'
 import { parcelOpened } from './ordering'
-import { tell } from './outcome'
+import { heard, tell } from './outcome'
+import { pressQuestThing, questFitted, questThingLabel } from './quests'
 import { isLastTramWaiting } from './scenes'
 import { sleepsInUntil } from './sleeping-in'
 import { talkLabel, talkTo } from './talk'
@@ -56,6 +57,9 @@ export function labelFor(village: Village, save: Save, target: Target): string {
   if ('door' in target)
     return doorLabel(save, target.door)
   const { use } = target.thing
+  const quest = questThingLabel(village, save, target.thing)
+  if (quest)
+    return quest
   switch (use.kind) {
     case 'look': return use.label
     case 'part': return partLabel(village, save, use.part)
@@ -69,6 +73,7 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'tram-stop': return save.fitted['tram-lever'] ? 'Catch the tram' : 'Look at the tram stop'
     case 'stall': return stallIsOn(save) ? 'Open the stall' : 'Look at the stall'
     case 'delivery': return 'Open the parcel'
+    case 'quest': return 'Have a look'
   }
 }
 
@@ -120,6 +125,9 @@ function atTheDoor(save: Save, door: Door): Outcome {
 
 function pressThing(village: Village, save: Save, thing: Thing, roll: number, people: readonly Neighbour[]): Outcome {
   const { use } = thing
+  const quest = pressQuestThing(village, save, thing, people)
+  if (quest)
+    return quest
   switch (use.kind) {
     case 'look': return { save, says: tell(...saysToday(village, save, use)) }
     case 'part': return atThePart(village, save, thing, find(village, use.part), roll, people)
@@ -133,6 +141,7 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'tram-stop': return atTheStop(save)
     case 'stall': return atTheStall(save)
     case 'delivery': return parcelOpened(village, save)
+    case 'quest': return { save, says: [] }
   }
 }
 
@@ -170,7 +179,7 @@ function atThePart(village: Village, save: Save, thing: Thing, part: Part, roll:
   return { save, says: tell(words.measured) }
 }
 
-function fitIt(village: Village, save: Save, { id, who, pieces = 1 }: Part, roll: number, people: readonly Neighbour[]): Outcome {
+function fitIt(village: Village, save: Save, { id, who, pieces = 1, comesFrom }: Part, roll: number, people: readonly Neighbour[]): Outcome {
   const { carry, fitted } = partWords[id]!
   const after = fit(village, save, id, roll)
   const print = save.carrying.find(isForJob(id))!
@@ -187,12 +196,14 @@ function fitIt(village: Village, save: Save, { id, who, pieces = 1 }: Part, roll
   // The hooks are only counted out loud at the start and the end. The pegboard itself says the rest. And nothing comes
   // between Ida’s words about the last piece of the lens gear and what Len says next.
   const isTheLight = pieces > 1
-  const board = !isTheLight && (left === 0 || left === village.parts.length - 1) ? told.onThePegboard(left) : []
+  const board = !isTheLight && !comesFrom && (left === 0 || left === village.parts.length - 1) ? told.onThePegboard(left) : []
   const pays = after.cash - save.cash
   const money = isUnsigned(save, id) ? told.leftForYou(pays) : told.paid(who, pays)
   const howItCameOut = isTheLight ? [] : [...wrong, ...(pays > 0 ? money : []), ...praise]
-  const hint = firstHint(after, id, praise.length > 0 && !isTheLight)
-  return { save: hint.save, says: [...heard(fitted, people), ...howItCameOut, ...board, ...hint.says], fitted: id }
+  const hint = firstHint(after, id, praise.length > 0 && !isTheLight && hasAHook(village, id))
+  // Whoever asked for something nobody needs goes on to the next of it, however this one came out.
+  const { save: now, says, then } = questFitted(village, hint.save, id, people)
+  return { save: now, says: [...heard(fitted, people), ...howItCameOut, ...board, ...hint.says, ...says], fitted: id, ...(then ? { then } : {}) }
 }
 
 /** For the ones that snap or have a bit sticking out, which happens while whoever asked is looking at it. */
@@ -201,16 +212,11 @@ function whatTheySay(id: string, { mistake }: Print): Outcome['says'] {
   return line ? [line] : []
 }
 
-/** The first thing you mend lets you out, and the first neat one turns its hook brass. */
+/** The first thing you mend lets you out, and the first neat one that has a hook turns it brass. */
 function firstHint(save: Save, id: string, isNeat: boolean): Outcome {
   if (id === 'gate-handle')
     return firstTime(save, 'wander')
   return isNeat ? firstTime(save, 'neat') : { save, says: [] }
-}
-
-/** Somebody who is not in the room cannot be heard, so a line of theirs goes to nobody rather than to an empty room. */
-function heard(says: Outcome['says'], people: readonly Neighbour[]): Outcome['says'] {
-  return people.length === 0 ? says : says.filter(({ who }) => !who || people.some(person => person.who === who))
 }
 
 function pickUpAll(save: Save, bench?: BenchId): Outcome {

@@ -1,11 +1,12 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Hold } from '@/features/buttons/WalkPad'
-import { PATS_VAN, village } from '@ld/little-fixing-core'
+import { PATS_VAN, scenes, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { pressArrow } from '@/features/buttons/page-arrows'
 import { standInCanvas } from '../canvas'
 import { openPage } from '../page'
+import { questsAnswered } from '../side-quests'
 
 beforeEach(() => {
   standInCanvas()
@@ -121,6 +122,36 @@ describe('the calendar in the notebook', () => {
     expect(words[0]).toEqual(['Monday', 'You mended the gate handle.'])
     expect(words[1]).toEqual(['Tuesday', 'Nothing written down. Some days are like that.'])
     expect(words[2]).toContain('You mended the shelf pegs, the radio knob and 2 more.')
+  })
+
+  it('has the side quests you are in the middle of, and what you made for one, apart from anything you mended', () => {
+    // 1. Set up: the owl box under way since yesterday, when the plastic bird went up and the shelf pegs went in as well
+    const { 'owl-box': _owls, ...over } = questsAnswered(1)
+    openCalendar({ ...TUESDAY, day: 31, hasTicket: true, open: village.areas.map(({ id }) => id), lastFitted: Object.fromEntries(village.parts.map(({ who }) => [who, 31])), fitted: { ...mended(1, ...village.parts.map(({ id }) => id)), ...mended(30, 'shelf-pegs', 'decoy-bird') }, quests: { ...over, 'owl-box': { step: 1, day: 30 } } })
+    const today = read()
+
+    // 2. Do one thing: look back at yesterday
+    choose(/^Tuesday in September/)
+    const yesterday = read()
+
+    // 3. Check: it is a side quest going on, and the bird was made and not mended
+    expect(today).toContain('1 side quest going on: The owl box.')
+    expect(yesterday).toContain('You mended the shelf pegs.')
+    expect(yesterday).toContain('The gull: you made the plastic bird.')
+  })
+
+  it('says it will all keep, and not that nobody needs you, once you have told somebody “Not now”', () => {
+    // 1. Set up: nothing in the notebook and nobody with a repair. Sunita has been told her table can wait, and Dev has a chessboard
+    const { 'missing-knight': _knight, ...over } = questsAnswered(1)
+    openCalendar({ ...TUESDAY, day: 9, quests: { ...over, 'wobbly-table': { step: 0, day: 9 } }, open: village.areas.map(({ id }) => id), hasTicket: true, fitted: mended(1, ...village.parts.map(({ id }) => id)), seen: scenes.map(({ id }) => id) })
+
+    // 2. Do one thing: read today
+    const words = read()
+
+    // 3. Check: Dev is after a word, and you could sleep in all the same
+    expect(words).toContain('Dev is after a word.')
+    expect(words.some(line => /^It’ll all keep until .+\. You could sleep in\.$/.test(line))).toBe(true)
+    expect(words.join()).not.toContain('Nobody needs anything')
   })
 
   it('says what is next for a day with nothing on it, and only that there is nothing once that is the end of the page', () => {

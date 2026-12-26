@@ -102,8 +102,9 @@ describe.each(everyRoom.map(room => [room.id, room] as const))('the map of %s', 
 
 describe('the village as a whole', () => {
   it('has each of the 60 broken things in one room, in the place the village says', () => {
-    // 1. Set up: every broken thing on every map
-    const found = everyRoom.flatMap(room => room.things.flatMap(({ use }) => use.kind === 'part' ? [[use.part, room.area] as const] : []))
+    // 1. Set up: every broken thing on every map, less what side quests add (`quest-places.spec.ts`)
+    const sixty = new Set(village.parts.map(({ id }) => id))
+    const found = everyRoom.flatMap(room => room.things.flatMap(({ use }) => use.kind === 'part' && sixty.has(use.part) ? [[use.part, room.area] as const] : []))
 
     // 2. Do one thing: put them in the order of the pegboard
     const areas = village.parts.map(({ id }) => found.filter(([part]) => part === id).map(([, area]) => area))

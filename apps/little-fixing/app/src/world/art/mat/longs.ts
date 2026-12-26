@@ -133,20 +133,57 @@ export const roller: Shape = (span, tall) => {
   })
 }
 
-/** A slot in a red front door, with the weather coming through it. */
-export const letterSlot: Shape = (span, tall) => {
-  const around = 11
-  const width = span + 1 + 2 * around
-  const height = Math.min(tall - 2, 62)
-  const [top, bottom] = [Math.round(height * 0.26), Math.round(height * 0.74)]
+/** A plank, with the grain along it and a knot in it. */
+export const plank: Shape = (span, tall) => {
+  const width = span - 1
+  const height = Math.min(tall - 2, 40)
+  const [knotAcross, knotDown] = [Math.round(width * 0.62), Math.round(height * 0.46)]
   return carve(width, height, (x, y) => {
-    const fromEdge = Math.min(x - around, width - 1 - around - x, y - top, bottom - y)
-    if (fromEdge > 0)
-      return DEEP
-    if (fromEdge === 0)
-      return PLUM
-    if (fromEdge > -4)
-      return y < height / 2 ? STUFF.brass[0] : STUFF.brass[2]
-    return x < 2 || y < 2 ? STUFF.red[0] : STUFF.red[1]
-  }, around + 1)
+    const fromKnot = Math.hypot((x - knotAcross) / 1.6, y - knotDown)
+    if (fromKnot < 5)
+      return STUFF.wood[fromKnot < 2 ? 3 : 2]
+    const wave = y + Math.round(Math.sin(x / 26) * 1.5)
+    const isGrain = (wave % 9 === 5 && x % 83 < 60) || (wave % 13 === 8 && x % 57 > 20)
+    return isGrain && y > 3 && y < height - 6 ? STUFF.wood[2] : layer(STUFF.wood, y, height)
+  })
 }
+
+/** A runner off a sledge, turned up at the front, with two bolts standing in it. */
+export const runner: Shape = (span, tall) => {
+  const width = span - 1
+  const height = Math.min(tall - 2, 46)
+  const thick = 11
+  const bolts = [0.42, 0.84].map(along => Math.round(width * along))
+  return carve(width, height, (x, y) => {
+    if (x < height) {
+      const out = Math.hypot(height - x - 0.5, y + 0.5)
+      return out > height || out < height - thick ? null : STUFF.red[out > height - 3 ? 3 : out < height - thick + 3 ? 0 : 1]
+    }
+    if (y >= height - thick)
+      return layer(STUFF.red, y - height + thick, thick)
+    return y > height * 0.4 && bolts.some(bolt => Math.abs(x - bolt) < 4) ? STUFF.steel[x % 2 === 0 ? 1 : 2] : null
+  })
+}
+
+/** A slot with a brass lip all round it, in something red or something wooden. */
+export function slotIn(stuff: Stuff): Shape {
+  return (span, tall) => {
+    const around = 11
+    const width = span + 1 + 2 * around
+    const height = Math.min(tall - 2, 62)
+    const [top, bottom] = [Math.round(height * 0.26), Math.round(height * 0.74)]
+    return carve(width, height, (x, y) => {
+      const fromEdge = Math.min(x - around, width - 1 - around - x, y - top, bottom - y)
+      if (fromEdge > 0)
+        return DEEP
+      if (fromEdge === 0)
+        return PLUM
+      if (fromEdge > -4)
+        return y < height / 2 ? STUFF.brass[0] : STUFF.brass[2]
+      return x < 2 || y < 2 ? stuff[0] : stuff[1]
+    }, around + 1)
+  }
+}
+
+/** A slot in a red front door, with the weather coming through it. */
+export const letterSlot = slotIn(STUFF.red)

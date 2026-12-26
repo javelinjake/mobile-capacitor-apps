@@ -1,7 +1,7 @@
 import type { RoomId, Standing, Village } from '@ld/little-fixing-core'
 import type { SnapshotStorage } from '@ld/offline'
 import type { Kept } from './kept'
-import { decodeSave, isFree, newSave, rooms } from '@ld/little-fixing-core'
+import { decodeSave, isFollowed, isFree, newSave, rooms } from '@ld/little-fixing-core'
 import { createSnapshotStore } from '@ld/offline'
 
 /** Your bed, on the first morning. */
@@ -31,7 +31,7 @@ export function createGameStore(village: Village, storage: SnapshotStorage) {
         value: {
           save,
           here: whereYouWere(save, found.here),
-          following: typeof found.following === 'string' && save.asked.includes(found.following) ? found.following : null,
+          following: typeof found.following === 'string' && isFollowed(village, save, found.following) ? found.following : null,
           played: typeof found.played === 'number' && found.played >= 0 ? found.played : 0,
         },
       }

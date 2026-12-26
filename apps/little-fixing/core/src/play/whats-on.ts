@@ -8,9 +8,11 @@ import { onTheStep, onTheWay } from '../rules/deliveries'
 import { everyPart, isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
 import { hasStall } from '../rules/printing'
+import { questOf, underWay } from '../rules/quests'
 import { STALL_CLOSES } from '../rules/stall'
 import { isUnsigned } from '../story/parts'
 import { whoElse } from './glance'
+import { repairsIn } from './guide'
 import { sleepsInUntil } from './sleeping-in'
 
 /**
@@ -24,10 +26,15 @@ export type NoWay = 'broken' | 'ticket'
 export type OnADay
   /** What went in that day, by part. */
   = | { kind: 'mended', parts: string[] }
-  /** Today: the jobs in your notebook, whoever is after a word, and a day with nothing in it at all. */
+  /** The same for a side quest. Nothing was broken, so nobody calls it mending. */
+    | { kind: 'made', part: string, quest: string }
+  /** Today: what is in your notebook, whoever is after a word, and a day with nothing in it at all. */
     | { kind: 'to-mend', count: number }
+  /** The side quests you have said yes to, by their ids. */
+    | { kind: 'quests', going: string[] }
     | { kind: 'after-a-word', who: Who[] }
-    | { kind: 'quiet', until: number }
+  /** `keeps` when somebody has a side quest to ask about that you have told them can wait. */
+    | { kind: 'quiet', until: number, keeps?: true }
     | { kind: 'big-day', big: BigDay, noWay: NoWay | null, isOver: boolean, youWent: boolean }
     | { kind: 'stall', isOver: boolean, inTheBox: number }
     | { kind: 'market' }
@@ -91,18 +98,28 @@ function stall(save: Save, day: number): OnADay[] {
 }
 
 function mended(village: Village, save: Save, day: number): OnADay[] {
-  const parts = everyPart(village).map(({ id }) => id).filter(id => save.fitted[id]?.day === day && isDone(village, save, id))
-  return parts.length > 0 ? [{ kind: 'mended', parts }] : []
+  const wentIn = everyPart(village).filter(({ id }) => save.fitted[id]?.day === day && isDone(village, save, id))
+  const parts = wentIn.filter(({ id }) => !questOf(village, id)).map(({ id }) => id)
+  return [
+    ...(parts.length > 0 ? [{ kind: 'mended' as const, parts }] : []),
+    ...wentIn.flatMap(({ id }) => {
+      const quest = questOf(village, id)
+      return quest ? [{ kind: 'made' as const, part: id, quest: quest.id }] : []
+    }),
+  ]
 }
 
 /** What is waiting for you now, or how long nothing is. */
 function today(village: Village, save: Save): OnADay[] {
   const who = whoElse(village, save)
   const until = sleepsInUntil(village, save)
+  const repairs = repairsIn(village, save)
+  const going = underWay(village, save).map(({ id }) => id)
   return [
-    ...(save.asked.length > 0 ? [{ kind: 'to-mend' as const, count: save.asked.length }] : []),
+    ...(repairs.length > 0 ? [{ kind: 'to-mend' as const, count: repairs.length }] : []),
+    ...(going.length > 0 ? [{ kind: 'quests' as const, going }] : []),
     ...(who.length > 0 ? [{ kind: 'after-a-word' as const, who }] : []),
-    ...(until ? [{ kind: 'quiet' as const, until }] : []),
+    ...(until ? [{ kind: 'quiet' as const, until, ...(who.length > 0 ? { keeps: true as const } : {}) }] : []),
   ]
 }
 

@@ -1,5 +1,5 @@
 import type { MonthSoFar, OnADay, Save } from '@ld/little-fixing-core'
-import { areaName, clockWords, DAY_STARTS, dayName, find, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, rooms, STALL_CLOSES, STALL_OPENS, told, village, whatsOn, whichMorning } from '@ld/little-fixing-core'
+import { areaName, clockWords, DAY_STARTS, dayName, find, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, questWords, rooms, STALL_CLOSES, STALL_OPENS, told, village, whatsOn, whichMorning } from '@ld/little-fixing-core'
 import { afterAWord } from './job-words'
 import { lowerFirst } from './places'
 
@@ -44,12 +44,16 @@ function lineFor(thing: OnADay, save: Save, day: number): string {
       return `Your stall on the pier, ${clockWords(STALL_OPENS)} to ${clockWords(STALL_CLOSES)}. ${thing.inTheBox === 0 ? 'There’s nothing in the box for it yet.' : `${count(thing.inTheBox, 'thing', 'things')} in the box for it.`}`
     case 'to-mend':
       return `${count(thing.count, 'thing', 'things')} to mend.`
+    case 'quests':
+      return `${count(thing.going.length, 'side quest', 'side quests')} going on: ${thing.going.map(id => questWords[id]!.name).join(', ')}.`
     case 'after-a-word':
       return afterAWord(thing.who)
     case 'quiet':
-      return `Nobody needs anything until ${told.untilWhen(save.day, thing.until)}. You could sleep in.`
+      return `${thing.keeps ? 'It’ll all keep' : 'Nobody needs anything'} until ${told.untilWhen(save.day, thing.until)}. You could sleep in.`
     case 'mended':
       return `You mended ${mendedList(thing.parts)}.`
+    case 'made':
+      return `${questWords[thing.quest]!.name}: you made ${theThing(thing.part)}.`
   }
 }
 
@@ -102,6 +106,7 @@ export function picturesOn(save: Save, day: number): string[] {
       case 'market':
       case 'stall': return [thing.kind]
       case 'mended': return thing.parts
+      case 'made': return [thing.part]
       default: return []
     }
   })

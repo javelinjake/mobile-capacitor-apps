@@ -1,4 +1,4 @@
-import { find, village } from '@ld/little-fixing-core'
+import { everyPart, find, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { benchFor, jawAt, readingAt } from '@/features/measuring/bench'
@@ -35,8 +35,8 @@ const thumb = (x: number, pointerId = 1) => ({ clientX: x, clientY: 300, pointer
 /** Slides it as far as it goes, away from the end it starts at. */
 const slideAllTheWay = () => fireEvent.change(slider(), { target: { value: slider().value === '0' ? '100' : '0' } })
 
-const withSizes = village.parts.filter(({ sizes }) => sizes.length > 0)
-const everySize = village.parts.flatMap(({ id, sizes }) => sizes.map(size => ({ id, size })))
+const withSizes = everyPart(village).filter(({ sizes }) => sizes.length > 0)
+const everySize = everyPart(village).flatMap(({ id, sizes }) => sizes.map(size => ({ id, size })))
 
 describe('sliding the callipers', () => {
   it('stops when both jaws touch, however far the thumb goes', () => {

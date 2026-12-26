@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { spoolBought } from '../src/play/doing'
 import { buySpool, hasOneSpare, spoolCosts, takeSpare, whyNotSpool } from '../src/rules/buying'
 import { PATS_VAN, placeOrder } from '../src/rules/deliveries'
+import { findQuest, finishStep } from '../src/rules/quests'
 import { stamped } from '../src/rules/stamp-card'
 import { village } from '../src/rules/village'
 import { everywhere, fitted, saveWith } from './save-with'
@@ -89,5 +90,20 @@ describe('the stamp card', () => {
 
     // 3. Check: the next card has one on it already, and the next spool is full price
     expect([after.stamps, spoolCosts(village, after, 'PLA')]).toEqual([1, 14])
+  })
+
+  it('is stamped by a side quest just as it is at the counter, so three from Arthur can fill it', () => {
+    // 1. Set up: two stamps on the card, and Arthur’s letters are up, with only the last step to go
+    const { id, steps, answers } = findQuest(village, 'hello')!
+    const save = { ...street, day: 30, stamps: 2, quests: { [id]: { step: steps.length - 1, day: 29, answer: answers![0] } } }
+
+    // 2. Do one thing: finish, and buy two spools
+    const after = finishStep(village, save, id)
+    const paid = prices(after, ['PLA', 'PLA'])
+
+    // 3. Check: the next is free, and the odd stamp is not lost
+    expect(after.stamps).toBe(5)
+    expect(paid).toEqual([0, 14])
+    expect(buySpool(village, after, 'PLA').stamps).toBe(1)
   })
 })

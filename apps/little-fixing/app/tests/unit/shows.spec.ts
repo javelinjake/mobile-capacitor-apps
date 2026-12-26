@@ -130,6 +130,19 @@ describe('who gets a show', () => {
     expect(pictures.slice(1)).toEqual([0, 0, 0])
   })
 
+  it('has no hook in it for a side quest, which has nowhere on the pegboard, but the sparks all the same', () => {
+    // 1. Set up: a neat catch, and a neat stopper for Mags’s bottle, each a second and a half after it went in
+    const neat = ['hatch-catch', 'bottle-stopper'].map(part => ({ part, save: fitted(part, { isNeat: true }) }))
+
+    // 2. Do one thing: count what there is to see, early on when it is sparks, and later when it is the hook
+    const [early, later] = [0.2, 1.5].map(since => neat.map(({ part, save }) => inTheRoom({ since })(save, part)))
+
+    // 3. Check: as many sparks for both, and then a hook for the catch and none for the stopper
+    expect(early![0]).toBeGreaterThan(5)
+    expect(early![1]).toBe(early![0]! - (brassAt(0.2, false)?.hook ? 1 : 0))
+    expect(later![0]! - later![1]!).toBe(1)
+  })
+
   it('is any print you pick up, and none with "Steady lights" on', () => {
     // 1. Set up: a catch lying on the printer
     const waiting: Save = { ...start, shelf: [print('hatch-catch', { printer: 'printer-1' })] }

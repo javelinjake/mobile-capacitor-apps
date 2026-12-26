@@ -1,5 +1,6 @@
-import type { Mistake } from '../rules/types'
+import type { Says } from './mistakes/types'
 import type { Line } from './types'
+import { setsSay } from './mistakes'
 import { tell, voice } from './say'
 
 /**
@@ -20,7 +21,7 @@ const tomasz = voice('Tomasz')
  * What whoever asked says when it goes in with something wrong with it, by part. It is mended all the same, so nobody asks
  * for it again. One that snapped is tied up with string.
  */
-export const wentWrong: Record<string, Partial<Record<Mistake, Line>>> = {
+export const wentWrong: Record<string, Says> = {
   // The pier. The layers came apart.
   'claw-finger': { snapped: cole('It snapped, on the bear. I’ve tied it up with string. The bear looks almost interested.') },
   'ghost-train-jaw': { snapped: cole('His jaw snapped on the first drop. He’s tied up with string now. He’s never looked worse. Thank you.') },
@@ -41,6 +42,7 @@ export const wentWrong: Record<string, Partial<Record<Mistake, Line>>> = {
     'snapped': ida('That one went, along the layers. I’ve bound it up with string. It’ll hold. I did the sums twice.'),
     'sticks-out': ida('There’s a corner sticking out. Leave it. In twenty years I’ll want to know which bit was yours.'),
   },
+  ...setsSay,
 }
 
 /** Once the props are off. */

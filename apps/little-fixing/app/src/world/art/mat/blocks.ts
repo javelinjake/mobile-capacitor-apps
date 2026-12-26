@@ -41,6 +41,25 @@ export const seam: Mark = (_x, y, _width, height) => y === Math.round(height * 0
 /** A round barrel or pole from the side: the light runs down it. */
 export const bands: Mark = (_x, y, _width, height) => y === 5 || y === height - 7 ? INK.D : undefined
 
+/** A lot of thin things in a pile, seen from the end: pages, or eleven hundred postcards. */
+export const pages: Mark = (x, y) => x % 4 === 3 ? STUFF.ivory[2] : (x * 5 + y) % 37 === 0 ? INK.w : undefined
+
+/** The back of a postcard: a stamp, a line down the middle, and where to send it. */
+export const postcard: Mark = (x, y, width, height) => {
+  const [along, down] = [x / width, y / height]
+  if (along > 0.8 && along < 0.94 && down > 0.08 && down < 0.32)
+    return INK.R
+  const isMiddle = Math.abs(x - Math.round(width * 0.5)) < 1 && down > 0.1 && down < 0.9
+  const isWriting = along > (down < 0.45 ? 0.07 : 0.56) && along < (down < 0.45 ? 0.44 : 0.92) && y % 9 === 4 && down > 0.1 && down < 0.86
+  return isMiddle ? INK.w : isWriting ? INK.v : undefined
+}
+
+/** Two rows of stitches down a strap. */
+export const stitches: Mark = (x, y, width) => (x === Math.round(width * 0.2) || x === Math.round(width * 0.8)) && y % 7 < 4 ? STUFF.ivory[1] : undefined
+
+/** Old stone, with something in it that shines. */
+export const speckled: Mark = (x, y) => (x * 7 + y * 11) % 43 === 5 ? INK.v : (x * 5 + y * 3) % 59 === 2 ? INK.W : undefined
+
 export function square(stuff: Stuff): Shape {
   return (span) => {
     const size = span - 1

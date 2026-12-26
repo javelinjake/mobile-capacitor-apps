@@ -18,6 +18,8 @@ export interface Kind {
   bench: 'neat' | 'careless' | 'lazy'
   /** Orders filament by van the day before, once Pat has told them how. */
   ordersAhead: boolean
+  /** Does every side quest, and always gives the first of the two answers, or always the second. Nobody else does any. */
+  quests?: 'first' | 'second'
 }
 
 const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, picks: 'right', finds: false, bench: 'neat', ordersAhead: false }
@@ -41,6 +43,12 @@ export const LAZY: Kind = { ...everything, name: 'Always takes the lazy way out'
 
 /** Never goes out for a spool that could be on the step in the morning. */
 export const ORDERS_THE_NIGHT_BEFORE: Kind = { ...everything, name: 'Orders filament the night before', ordersAhead: true }
+
+/** Everything, and every side quest as well: one who always gives the first answer, and one who always gives the second. */
+export const DOES_EVERY_QUEST: Kind[] = [
+  { ...everything, name: 'Every side quest, first answer', quests: 'first' },
+  { ...everything, name: 'Every side quest, second answer', quests: 'second' },
+]
 
 /** Does everything, and never once picks the right plastic. For testing that being wrong blocks nobody. */
 export const ALWAYS_WRONG: Kind = { ...everything, name: 'Always picks the wrong plastic', picks: 'wrong' }

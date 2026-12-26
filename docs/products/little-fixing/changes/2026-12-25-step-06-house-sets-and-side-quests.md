@@ -50,7 +50,7 @@ The cat flap brings the cat in. It sleeps on the end of the bed.
 | Fair's fair | Fitz | 30 | He wants callipers for the marrow show, for reasons | Callipers. PLA. The fit: slides | Fair ones, or a pair that adds an inch to everybody's |
 | The dark stop | Dev | 36 | The last bus stop has no light | A shade. ASA | Over the bench, or along the path |
 | The second tune | Mrs Lall | 38 | The music box has another drum, and it will not turn | Gears. Nylon. Things that move | Play it for the street, or teach it to Wren |
-| The ghost's friend | Mr Cole | 40 | His ghost is lonely. He denies saying so | A second ghost. PLA in Glow. First layer | A frightening one, or a frightened one |
+| The ghost's friend | Mr Cole | 40 | His ghost is lonely. He denies saying so | A second ghost. PLA, painted with what Mr Cole had left over. First layer | A frightening one, or a frightened one |
 | Twenty two years of postcards | Ida | 52 | One a week to Bex, never sent, in a drawer | A rack. PLA. Filling the plate | In order for Bex to read, or all over the wall |
 | The icy steps | Noor | 59 | The harbour steps are lethal and there is a form about it | Grips. TPU. Filling the plate | Waves, or fish |
 | The sledge | Marta | 57 | One runner gone, and it has just snowed | A runner. Nylon. Which way up: pull length, props width | Fast, or one that steers |
@@ -58,13 +58,76 @@ The cat flap brings the cat in. It sleeps on the end of the bed.
 | The guest book | Ines | 65 | Her visitor's book has come apart | Rings. PETG. The fit: turns | Her page says VISITOR, or it does not |
 | The last ticket | Len | 78 | A punch for one last ticket | A punch. Nylon. First layer | The hole is a tram, or a lighthouse |
 
-A side quest is a list of steps in `quests.json`, and the words are in `story/quests/`. Six kinds of step, and no others: **hear** (a person says something), **look** (at a thing), **find** (something out in the world), **make**, **choose**, **give**. One runner in `core/src/play/quests.ts` does them all, so the next one is words and a drawing and no code.
+### What each gives
+
+Each pays for the work, and gives one thing as well. The two together climb from about £26 to about £54, so a late one is always worth more than an early one, and no two neighbours are far apart.
+
+| Side quest | From | Pays | And |
+| --- | --- | --- | --- |
+| The wobbly table | 3 | £12 | A spool of PLA |
+| The missing knight | 5 | £8 | A finish: Wood |
+| The swap shelf | 11 | £16 | 3 stamps |
+| The gull | 16 | £18 | A spool of ASA |
+| The bottle | 19 | £14 | A spool of TPU |
+| HELLO | 23 | £24 | 3 stamps |
+| The quiet bell | 25 | £4 | A spool of Nylon |
+| The owl box | 30 | £16 | A finish: Wood |
+| Fair's fair | 30 | £16 | A design: the second place cup |
+| The lost tune | 32 | £18 | A finish: Silk |
+| The dark stop | 36 | £20 | A finish: Glow |
+| The second tune | 38 | £20 | A finish: Silk |
+| The ghost's friend | 40 | £20 | A finish: Glow |
+| Twenty two years of postcards | 52 | £28 | A finish: Wood |
+| The sledge | 57 | £26 | A spool of TPU |
+| The icy steps | 59 | £28 | A design: the paper clip the size of a shoe |
+| The guest book | 65 | £30 | A finish: Silk |
+| Five minutes | 71 | £34 | 5 stamps |
+| The last ticket | 78 | £30 | A finish: Wood |
+
+Stamps go on Pat's card like any others: five make the next spool free, and any over are on the next card. A finish is a spool of it, as many prints as one off the van (`printsInASpool` in `village.json`, 6 now). If you have the design already, from the notice board, it is a spool of Silk. Beach is never given: it only ever comes from your own bottle tops.
+
+### How one is written
+
+A side quest is a list of steps in `quests.json`, and the words are in `story/quests/`. Six kinds of step, and no others: **hear** (a person says something), **look** (at a thing), **find** (something out in the world), **make**, **choose**, **give**. One runner in `core/src/play/quests.ts` does them all, so the next one is data, words and a drawing, and no code.
 
 ```ts
-interface Quest { id: string, who: Who, from: number, when?: When, steps: Step[], answers?: [Answer, Answer], gives: Reward }
+interface Quest {
+  id: string
+  who: Who
+  /** The first day it can come up. With a month, only in that month. */
+  from: number
+  month?: Month
+  /** Parts that have to be in, and scenes that have to have been seen. */
+  needs?: string[]
+  seen?: string[]
+  steps: Step[]
+  answers?: [string, string]
+  /** The answers after which somebody has gone off with what you made, so there is nothing left to droop or rattle. */
+  takenAwayBy?: string[]
+  /** What it puts on the maps, from which step to which, and for which answer. */
+  things: QuestThing[]
+  /** Where whoever asked stands to watch each part go in. */
+  stands: Record<string, Standing>
+  gives: Reward
+}
 ```
 
-Each pays, and gives one of: a finish, a design, a spool, or a stamp on Pat's card. At most two are waiting at once, and no two people start one on the same day.
+- What it makes is an ordinary part in `core/src/rules/parts/quests.json`, with `set: 'quests'` and `comesFrom: 'quest'`. Asking, measuring, printing, carrying, fitting and cracking all work as they do for a repair. None of the 19 needs the large printer: the sledge runner is two halves.
+- What it makes asks the same of you at the bench as a repair does, and can come out wrong in the same ways: too tight, too loose, across the layers, a bit sticking out, or drooping in the wrong plastic. It goes in, it counts, and the quest carries on and pays the same whatever happened. You see it on the thing, and are told once, after what you chose. That needs a `fitClue` in `quests.json` for anything with a fit, and two lines for each mistake it can have in `core/src/story/mistakes/quests.ts`. `check` lists any that are missing, for this set and for any other.
+- A neat one is praised, with sparks. It has no brass hook, because the pegboard has no hooks for side quests until the sets are built, and for the same reason it cannot be taken down and done again.
+- What it looks like is one line in `app/src/world/places/quests.ts` and a drawing in `app/src/world/art/quests/`: broken, and one look for each answer. An icon goes in `art/icons/quests.ts`. Out of doors it is painted in the month's colours and gets snow on it. Anything only painted green goes in `KEPT` in `app/src/world/dress.ts`, and anything snow would not lie on goes in `SHELTERED`.
+- Saying yes, and choosing, is one small page (`QuestPanel`). A never chooses for you, and "Let me think" is always there.
+
+### Who asks, and when
+
+- At most two are waiting at once, and no two are begun on one day. "Not now" is free, and they ask again three mornings later. Backing out of the page any way at all, with B, Escape or Back, is a "Not now".
+- A quest that could not go on, in a save that has got in a muddle, is let go of along with its part, so whoever it was asks again.
+- Nobody asks on a day they have a repair to ask you for, or one of theirs is in your notebook. Side quests come under the repairs in the notebook, and the line at the bottom of the screen only mentions a new one when there is no repair, order or box to be getting on with.
+- **A side quest is a reason to get up.** You cannot sleep in with one to go and do, or with somebody waiting to ask. Once you have told somebody "Not now" you can sleep in until that one is asked again, whoever else is waiting, so a player who wants none of them loses no lie-ins.
+- When there is a choice of who to send you to, somebody with a repair comes first, then Len with the ticket, then somebody with a side quest.
+- The calendar has the side quests you are in the middle of, by name, and what you made for one on the day it went in. It never says when one will come up, or be asked again.
+- The sledge and the icy steps are only asked about in January, and five minutes in March, so those are asked first when their month comes. One you have begun can be finished in any month, and there is only ice on the steps while there is ice.
+- Anything made of Nylon waits for Dov to have his reel handle, because he sells it, and so does the quiet bell, which gives you some. The second tune also waits for the music box, the lost tune for the organ, the ghost's friend for the first ghost's jaw, the callipers for Fitz to have won once and given Pat the cup, the postcards for the dome and for meeting Ida, the guest book for Ines's suitcase and her first page, five minutes for the guard's whistle, and the last ticket for the light.
 
 ## The notice board
 
@@ -101,7 +164,7 @@ Told apart by a hint the notebook keeps once you have heard it. After 5 presents
 | The housewarming | Lighthouse night light, front door key ring, postcard holder |
 | The villages | Counting frog, rocking horse, fold-up boat |
 
-The giant paper clip and the second place cup are cards on the notice board, once Noor and Fitz have been heard.
+The paper clip the size of a shoe and the second place cup are what Noor and Fitz give you for their side quests. After that they turn up as cards on the notice board.
 
 ## Finishing a place
 
@@ -123,7 +186,7 @@ The pegboard keeps its 60 hooks and gains a row for each set.
 
 - `core/src/rules/sets.ts` (what is in a set, what is done, the reward once only), `core/src/play/quests.ts`, `core/src/rules/notice-board.ts`, `core/src/rules/presents.ts`.
 - `core/src/story/quests/<id>.ts`, one file each. `core/src/story/presents.ts`.
-- `app/src/pages/PlacePanel.tsx`, `BoardPanel.tsx`, `ShelfPanel.tsx`. A side quest needs no page of its own.
+- `app/src/pages/PlacePanel.tsx`, `BoardPanel.tsx`, `ShelfPanel.tsx`. The side quests share one page, `QuestPanel.tsx`.
 - Art: 8 things in the house, two looks for each of 19 quests, 20 small designs, the shelf.
 
 About 600 lines of writing, in the same voice and 110 characters at most. `check` reads them all.
@@ -138,7 +201,9 @@ About 600 lines of writing, in the same voice and 110 characters at most. `check
 - What the village shows follows the answer, after closing and opening the app.
 - The board never holds more than three, and never asks for something you cannot print yet.
 - The right present counts once. A wrong one comes back to you.
-- Skipping every side quest still reaches the ending, in the same number of days.
+- Skipping every side quest still reaches the ending, in the same number of days. Saying "Not now" now and again on the way adds less than a quarter of an hour.
+- Somebody with a repair, a side quest and people about hears of them in that order, on days 3, 10, 30 and 60.
+- Whatever goes wrong at the bench, a side quest goes on, pays and gives the same.
 
 ## Done when
 

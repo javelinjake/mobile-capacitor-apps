@@ -3,17 +3,20 @@ import { bigDayOn } from '../rules/big-days'
 import { BEDTIME, DAY_STARTS, FULL_DAY } from '../rules/calendar'
 import { passTime, sleep, withNewJobs } from '../rules/day'
 import { runPrinters } from '../rules/printing'
+import { hasSaidNotNow } from '../rules/quests'
 import { hasStallToCome } from '../rules/stall'
 import { lit, seen } from '../story/when'
+import { hasSomewhereToGo } from './quests'
 import { isLastTramWaiting, noteWaiting, sceneAhead, sceneIn } from './scenes'
-import { isInReach, wantsYou } from './talk'
+import { isInReach, needsYou, wantsYou } from './talk'
 
 /** Sleeping in: the bed goes past the days when nobody needs anything, one night at a time. */
 
 /** Somebody has something to say to you, and there is still an hour of today when you could walk up to them and hear it. */
 function isAnybodyAfterAWord(village: Village, save: Save): boolean {
   const hours = Array.from({ length: Math.max(0, Math.ceil((BEDTIME - save.minute) / 60)) }, (_, hour) => save.minute + hour * 60)
-  return wantsYou(village, save).some(who => hours.some(minute => isInReach(village, { ...save, minute }, who)))
+  const people = hasSaidNotNow(village, save) ? needsYou(village, save) : wantsYou(village, save)
+  return people.some(who => hours.some(minute => isInReach(village, { ...save, minute }, who)))
 }
 
 /** A big day that has not finished yet. It comes round once a year, so nobody sleeps through it by accident. */
@@ -27,10 +30,12 @@ const isParcelDue = ({ deliveries, day }: Save) => deliveries.some(delivery => d
 
 /**
  * Something to get up for: a job in the notebook, somebody after a word, the next part of the story, a parcel, a big day,
- * or a stall with something to sell on it.
+ * a stall with something to sell on it, or a side quest. Somebody with a new one is after a word like anybody else, until
+ * you say "Not now": then nobody’s gets you up before that one is asked again.
  */
 function hasSomethingOn(village: Village, save: Save): boolean {
   return save.asked.length > 0
+    || hasSomewhereToGo(village, save)
     || isParcelDue(save)
     || isBigDayOn(save)
     || hasStallToCome(village, save)

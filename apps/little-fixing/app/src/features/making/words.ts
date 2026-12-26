@@ -1,6 +1,6 @@
 import type { BenchId, Delivery, PlasticId, Save, SkillId, Village, WhyNot } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { areaName, benchInUse, canHaveAFinish, canOrder, clockWords, copySells, find, findItem, finishesLeft, FOR_THE_STALL, hasCracked, isUnsigned, NOD_OFF, noteFor, onTheStep, onTheWay, ownPrinters, partWords, plasticsByVan, pounds, ROOM_OF, salePlastic, told, TRAVELLING_LIMIT, uses, weekday, whichMorning, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
+import { areaName, benchInUse, canHaveAFinish, canOrder, clockWords, copySells, everyPart, find, findItem, finishesLeft, FOR_THE_STALL, hasCracked, isUnsigned, NOD_OFF, noteFor, onTheStep, onTheWay, ownPrinters, partWords, plasticsByVan, pounds, ROOM_OF, salePlastic, told, TRAVELLING_LIMIT, uses, weekday, whichMorning, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
 
 /** What the printer page says that is not part of the story. */
 
@@ -150,7 +150,7 @@ function notEnough(village: Village, save: Save, item: string, isJob: boolean): 
 
 /** What a copy to sell is made in, and why. */
 export function samePlastic(village: Village, item: string): string {
-  return village.parts.some(({ id }) => id === item) ? 'The same as the first one' : 'The usual for these'
+  return everyPart(village).some(({ id }) => id === item) ? 'The same as the first one' : 'The usual for these'
 }
 
 /** Whether the other printers where you work are busy, so you know why this is the one to use. One line, under all five plastics. */

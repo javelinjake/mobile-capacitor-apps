@@ -2,7 +2,7 @@ import type { GearId, PlaceId, PlasticId, RoomId, Save, Slip, Tile, Who } from '
 import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Session } from '@/game/session'
-import { canFind, canOrder, doorTowards, find, gearBought, guide, isForJob, measured, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { canFind, canOrder, doorTowards, find, findQuest, gearBought, guide, isForJob, measured, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, questAnswered, questLeft, questTaken, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stepOf, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
 import { createHand } from './hand'
 
 const FRAME = 1 / 20
@@ -24,14 +24,17 @@ const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: str
  * than `guide` would tell it, and buys what the pages say is missing. One that `looksIntoThings` goes up to anything broken
  * it can get to first, without waiting for anybody to ask. Its `hand` is how good it is at the bench. One that
  * `ordersByVan` sends for its filament and waits for the morning, and only goes to a counter for what it cannot pay the
- * van for.
+ * van for. It says "Not now" to every side quest, unless it is given an `answer`: then it does all of them, and always
+ * gives the first of the two answers, or the second.
  */
 export interface RobotOptions {
   looksIntoThings?: boolean
   hand?: Hand
   ordersByVan?: boolean
+  answer?: 0 | 1
 }
-export function createRobot(session: Session, { looksIntoThings = false, hand = 'neat', ordersByVan = false }: RobotOptions = {}) {
+
+export function createRobot(session: Session, { looksIntoThings = false, hand = 'neat', ordersByVan = false, answer }: RobotOptions = {}) {
   const shown = () => session.getShown()
   const save = (): Save => shown().save
   const bench = createHand(session, hand)
@@ -81,9 +84,20 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
       case 'counter': return shop()
       case 'ordering': return session.act(before => orderPlaced(village, before, slipFor(before)))
       case 'bedtime': return session.goToBed(sleepsInUntil(village, save()) ? 'slept-in' : 'slept')
+      case 'quest': return sideQuest(page.quest)
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
       default: return session.closePage()
     }
+  }
+
+  /** Somebody would like a hand, or would like to know what you think. */
+  function sideQuest(id: string) {
+    const quest = findQuest(village, id)!
+    if (answer === undefined)
+      return session.act(before => questLeft(village, before, id))
+    if (stepOf(save(), quest)?.kind === 'choose')
+      return session.act(before => questAnswered(village, before, id, quest.answers![answer]))
+    session.act(before => questTaken(village, before, id))
   }
 
   /** To the next stop, and off again when it gets there. */
@@ -216,7 +230,7 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
         continue
       }
       tap(them.at)
-      if (shown().line)
+      if (shown().line || shown().page)
         return
     }
     throw new Error(`Cannot get to ${who} in ${shown().room} from ${shown().at.x},${shown().at.y}: ${around()}`)

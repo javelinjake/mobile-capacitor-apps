@@ -72,6 +72,15 @@ export function wearOf(part: string | undefined, { save, now, isCalm }: Pick<Mom
   return { showing: wrong, look: isLoud ? 'loud' : 'quiet', shakes: isLoud && wrong === 'too-loose' ? Math.floor(into / A_SHAKE) % 2 * 2 - 1 : 0 }
 }
 
+/** How far in from its edges a mark is kept, so that all of it is on the thing. */
+const WELL_IN = 7
+
+/** A spot in a room, moved on to the picture it belongs to. You can walk up to some things at one end, or from beside them. */
+export function onto(spot: { x: number, y: number }, { left, right, top, bottom }: Record<'left' | 'right' | 'top' | 'bottom', number>) {
+  const inside = (at: number, from: number, to: number) => from + WELL_IN > to - WELL_IN ? (from + to) / 2 : Math.min(to - WELL_IN, Math.max(from + WELL_IN, at))
+  return { x: inside(spot.x, left, right), y: inside(spot.y, top, bottom) }
+}
+
 export interface Pose {
   look: string
   /** Moved by this much, in art pixels. */

@@ -126,7 +126,7 @@ describe('the check of the whole village', () => {
     const changed: Village = {
       ...village,
       parts: village.parts.map(one => one.id === 'claw-finger' ? { ...one, way: { pull: 'width', props: 'width' } } : one),
-      extras: [airer],
+      extras: [...village.extras, airer],
     }
 
     // 2. Do one thing: check it all, and take away what it says about the real one
@@ -134,8 +134,9 @@ describe('the check of the whole village', () => {
     const known = checkVillage(village, words)
     const news = checkVillage(changed, words).filter(problem => !known.includes(problem))
 
-    // 3. Check: those two, and nothing about the bench in the real village
+    // 3. Check: those two, that it has no words for when it droops, and nothing about the bench in the real village
     expect(news).toEqual([
+      'Clothes airer has nothing to see when it droops',
       'Claw finger does not have one way up that is neat, one that is fine and one that snaps',
       'Clothes airer waits for a board called an-airer, which does not exist',
     ])

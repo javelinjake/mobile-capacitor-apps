@@ -4,6 +4,7 @@ import { whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
 import { find } from '../rules/items'
 import { ask, asksToday, canGo, fit, hasCracked, isDoingAgain, isForJob, wantsAnother } from '../rules/jobs'
+import { questsOffered } from '../rules/quests'
 import { doingItAgain } from '../story/bench'
 import { partWords } from '../story/parts'
 import { idle } from '../story/people'
@@ -11,6 +12,7 @@ import { scenes } from '../story/scenes'
 import * as told from '../story/told'
 import { kindly } from './bench'
 import { jobState } from './job-state'
+import { questGiveLabel, questReminders, talkQuest, waitsToHear } from './quests'
 import { playScene, sceneWith } from './scenes'
 
 /** Talking to somebody: a scene that is due, what they are waiting for, what they would like mended, or the weather. */
@@ -22,7 +24,7 @@ export function handingOver(village: Village, save: Save, who: Who): string | nu
 
 export function talkLabel(village: Village, save: Save, who: Who): string {
   const gift = handingOver(village, save, who)
-  return gift ? `Give ${who} ${partWords[gift]!.carry}` : `Talk to ${who}`
+  return gift ? `Give ${who} ${partWords[gift]!.carry}` : questGiveLabel(village, save, who) ?? `Talk to ${who}`
 }
 
 const aboutIt = (id: string) => `about-${id}`
@@ -53,9 +55,14 @@ export function talkTo(village: Village, save: Save, who: Who): Outcome {
   if (untold)
     return hearAbout(save, untold)
 
+  const quest = talkQuest(village, save, who)
+  if (quest)
+    return quest
+
   const turn = save.day * 5 + Math.floor(save.minute / 7)
-  if (jobs.length > 0)
-    return { save, says: [{ who, words: reminder(village, save, jobs[turn % jobs.length]!) }] }
+  const reminders = [...jobs.map(id => reminder(village, save, id)), ...questReminders(village, save, who)]
+  if (reminders.length > 0)
+    return { save, says: [{ who, words: reminders[turn % reminders.length]! }] }
 
   const kind = kindly(village, save, who, turn)
   if (kind)
@@ -84,8 +91,13 @@ export function isInReach(village: Village, save: Save, who: Who): boolean {
   return place !== null && canGo(save, rooms[place.room].area)
 }
 
-/** Whoever has something to tell you or to ask you: they have a little bubble over their head. */
-export function wantsYou(village: Village, save: Save): Who[] {
+/** Whoever has something to tell you, something broken, or a side quest you said yes to and have to talk over. */
+export function needsYou(village: Village, save: Save): Who[] {
   const waiting = scenes.flatMap(({ with: whom }) => whom && sceneWith(village, save, whom) ? [whom] : [])
-  return [...new Set([...waiting, ...asksToday(village, save).map(({ who }) => who)])]
+  return [...new Set([...waiting, ...asksToday(village, save).map(({ who }) => who), ...waitsToHear(village, save)])]
+}
+
+/** All of those, and whoever has a new side quest: they have a little bubble over their head. */
+export function wantsYou(village: Village, save: Save): Who[] {
+  return [...new Set([...needsYou(village, save), ...questsOffered(village, save).map(({ who }) => who)])]
 }

@@ -1,4 +1,5 @@
 import type { Month } from './calendar'
+import type { Quests } from './quests'
 import type { Weather } from './weather'
 
 /** The shapes the rules work on: the village (fixed, from village.json) and the save (one player's game). */
@@ -185,6 +186,8 @@ export interface Village {
   parts: Part[]
   /** Everything else there is to mend or make. Each set has a file of its own in `rules/parts`. */
   extras: Part[]
+  /** What people would like that nobody needs, from `quests.json`. */
+  quests: Quests
 }
 
 export interface Print {

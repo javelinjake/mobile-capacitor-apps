@@ -18,7 +18,7 @@ import { shellsEarned } from '../src/rules/shells'
 import { fifthOff, stallDay, stallIsOn } from '../src/rules/stall'
 import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
-import { fitted, printers, saveWith } from './save-with'
+import { fitted, printers, questsOver, saveWith } from './save-with'
 
 /** A village where not one of the numbers is the real one, so a number left in the code gives itself away. */
 vi.mock('../src/rules/village.json', async (original) => {
@@ -46,8 +46,8 @@ vi.mock('../src/rules/village.json', async (original) => {
 const street: Partial<Save> = { open: ['home', 'street'], cash: 500 }
 const first = (count: number) => fitted(...village.parts.slice(0, count).map(({ id }) => id))
 
-/** Nobody left who could want anything, and every scene heard. */
-const nobodyNeedsYou: Partial<Save> = { open: ['home', 'street'], fitted: first(15), hasTicket: false, seen: scenes.map(({ id }) => id) }
+/** Nobody left who could want anything, not even a favour, and every scene heard. */
+const nobodyNeedsYou: Partial<Save> = { quests: questsOver, open: ['home', 'street'], fitted: first(15), hasTicket: false, seen: scenes.map(({ id }) => id) }
 
 describe('a number changed in village.json', () => {
   it('changes what you start with, and when you get up', () => {

@@ -1,6 +1,7 @@
 import { partWords, rooms, scenes, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { gameFrom, mendedBut } from './play'
+import { questsAnswered } from './side-quests'
 
 /** "Shall we?" says Bex, at the lighthouse door. */
 
@@ -8,7 +9,7 @@ const SCENE = 'the-dark-lens'
 const { says } = scenes.find(({ id }) => id === SCENE)!
 const lighthouse = rooms.harbour.doors.find(({ to }) => to.room === 'lighthouse')!
 
-/** At the door with the handle, on an afternoon when Ida is still days from asking for the gear. */
+/** At the door with the handle, on an afternoon when Ida is still days from asking for the gear, and nobody has a side quest left. */
 function atTheDoor() {
   return gameFrom({
     day: 24,
@@ -21,6 +22,7 @@ function atTheDoor() {
     asked: ['lighthouse-door-handle'],
     carrying: [{ part: 'lighthouse-door-handle', plastic: 'ASA' }],
     seen: scenes.map(({ id }) => id).filter(id => id !== SCENE && !id.startsWith('carry-')),
+    quests: questsAnswered(0),
   }, { room: 'harbour', ...rooms.harbour.entrances['from-lighthouse']!, facing: 'up' })
 }
 

@@ -1,5 +1,5 @@
 import type { BenchId, FinishId, Order, PlasticId, Save, Village, WhyNot } from '@ld/little-fixing-core'
-import { canHaveAFinish, countInTheBox, findItem, finishesLeft, FOR_THE_STALL, forSale, hasStall, jobMinutes, orderStage, saleMinutes, stillToPrint, whyNot, whyNotSale } from '@ld/little-fixing-core'
+import { canHaveAFinish, countInTheBox, everyPart, findItem, finishesLeft, FOR_THE_STALL, forSale, hasStall, jobMinutes, orderStage, saleMinutes, stillToPrint, whyNot, whyNotSale } from '@ld/little-fixing-core'
 
 /** What there is to print, and why a thing cannot be. The rules decide all of it; this only asks them. */
 
@@ -86,6 +86,6 @@ export function minutesFor(village: Village, save: Save, { printer }: At, { item
 /** "Vent clips, 8": a set says how many come in it. */
 export function nameOf(village: Village, item: string): string {
   const { name } = findItem(village, item)
-  const count = village.parts.find(({ id }) => id === item)?.count
+  const count = everyPart(village).find(({ id }) => id === item)?.count
   return count ? `${name}, ${count}` : name
 }

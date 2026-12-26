@@ -57,8 +57,8 @@ export interface Place {
   /** The way out is along the bottom, so it has to clear the words there when the phone is sideways. */
   hasWayOutBelow?: boolean
   sprites: Sprite[]
-  /** Spots of the map that are a seat with something in front of it: how much higher whoever is there is drawn, in art pixels. */
-  seats?: Record<string, number>
+  /** Spots of the map that are a seat with something in front of it: how much higher whoever is there is drawn, in art pixels. It can change with the save. */
+  seats?: Record<string, number | ((save: Save) => number)>
   /** Pools of lamplight, in the picture's own pixels. */
   glows: (Glow & { when?: (save: Save) => boolean, breaksWith?: string })[]
   /** Laid over the dark from the picture's top left: the glass of whatever is lit. */

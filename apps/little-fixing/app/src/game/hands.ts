@@ -4,11 +4,11 @@ import type { StallKeeper } from './evening'
 import type { Fade } from './fade'
 import type { InFront } from './in-front'
 import type { Now } from './now'
-import type { Pages } from './pages'
+import type { AppPage, Pages } from './pages'
 import type { Talk } from './talk'
 import type { Thumbs } from './thumbs'
 import type { Walker } from './walker'
-import { isOpenGround, press, walkTo } from '@ld/little-fixing-core'
+import { isOpenGround, press, questLeft, walkTo } from '@ld/little-fixing-core'
 
 interface Around {
   village: Village
@@ -72,6 +72,14 @@ export function createHands({ village, now, roll, thumbs, walker, cast, pages, f
     walker.follow(walkTo(now.room, now.save, walker.at, tile, cast.standing))
   }
 
+  /** Backing out of being asked a favour is a "Not now", said out loud, whichever button did it. */
+  function leftPage(page: AppPage | null) {
+    if (page?.kind === 'quest')
+      apply(questLeft(village, now.save, page.quest))
+    else
+      inFront.look()
+  }
+
   return {
     pressA,
 
@@ -109,10 +117,11 @@ export function createHands({ village, now, roll, thumbs, walker, cast, pages, f
 
     /** Closes whatever is on top. False when nothing is open, or what is open is not for backing out of. */
     closeTop(): boolean {
+      const { top } = pages
       if (talk.isOn)
         talk.stop()
       else if (pages.back())
-        inFront.look()
+        leftPage(top)
       else if (now.isSitting)
         now.isSitting = false
       else

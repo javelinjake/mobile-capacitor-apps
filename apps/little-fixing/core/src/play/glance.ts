@@ -5,8 +5,9 @@ import { inASentence } from '../places/names'
 import { rooms } from '../places/rooms'
 import { BEDTIME } from '../rules/calendar'
 import { isDone } from '../rules/items'
+import { underWay } from '../rules/quests'
 import { lit, seen, today } from '../story/when'
-import { guide, isStuck, nextFor } from './guide'
+import { guide, isFollowed, isStuck, nextFor, repairsIn } from './guide'
 import { jobState } from './job-state'
 import { isLastTramWaiting, noteWaiting, sceneAhead } from './scenes'
 import { isInReach, wantsYou } from './talk'
@@ -20,15 +21,17 @@ export function whoElse(village: Village, save: Save): Who[] {
 
 const some = (count: number, one: string, many: string) => count === 0 ? [] : [`${count} ${count === 1 ? one : many}`]
 
-/** "3 things to mend, 1 printed, 2 people after a word". */
+/** "3 things to mend, 1 printed, 1 side quest, 2 people after a word". */
 function counted(village: Village, save: Save): string {
   const isLate = save.minute >= BEDTIME
   const printed = save.asked.filter(id => jobState(save, id) === 'ready').length
   const people = isLate ? 0 : whoElse(village, save).length
-  const jobs = save.asked.every(id => isStuck(village, save, id)) ? 0 : save.asked.length
+  const repairs = repairsIn(village, save)
+  const jobs = repairs.every(id => isStuck(village, save, id)) ? 0 : repairs.length
+  const quests = underWay(village, save).length
   // Bed is only ever offered: nobody has to go.
-  const bed = isLate && jobs > 0 ? ['or there’s bed'] : []
-  return [...some(jobs, 'thing to mend', 'things to mend'), ...jobs > 0 && printed > 0 ? [`${printed} printed`] : [], ...some(people, 'person after a word', 'people after a word'), ...bed].join(', ')
+  const bed = isLate && jobs + quests > 0 ? ['or there’s bed'] : []
+  return [...some(jobs, 'thing to mend', 'things to mend'), ...jobs + quests > 0 && printed > 0 ? [`${printed} printed`] : [], ...some(quests, 'side quest', 'side quests'), ...some(people, 'person after a word', 'people after a word'), ...bed].join(', ')
 }
 
 function glance(village: Village, save: Save, here: RoomId | null): string {
@@ -56,8 +59,7 @@ function glance(village: Village, save: Save, here: RoomId | null): string {
  * Otherwise there are none, and where you go is up to you.
  */
 export function wayOn(village: Village, save: Save, { following, isLed, here }: { following: string | null, isLed: boolean, here: RoomId | null }): Next {
-  const isAsked = following !== null && save.asked.includes(following)
-  if (isLed || isAsked || !isDone(village, save, 'gate-handle'))
+  if (isLed || isFollowed(village, save, following) || !isDone(village, save, 'gate-handle'))
     return guide(village, save, following, here)
   return { words: glance(village, save, here), to: null }
 }

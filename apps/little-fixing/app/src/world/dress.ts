@@ -27,22 +27,23 @@ export function isSameDress(one: Dress, other: Dress) {
   return one.month === other.month && one.weather === other.weather && one.where === other.where && (one.day === other.day || !DAY_BY_DAY.includes(one.month))
 }
 
-/** Green, and not growing outdoors: paint, a sock, a tomato under glass, the van’s green tape, and the marrow, who has a cushion. */
+/** Green, and not growing outdoors: paint, a sock, a tomato under glass, the van’s green tape, a book, a bottle, and the marrow, who has a cushion. */
 export const KEPT: Partial<Record<RoomId, readonly string[]>> = {
-  allotments: ['marrow', 'hose', 'joint', 'standpipe', 'free-box', 'flask', 'bicycle', 'rosette'],
+  allotments: ['marrow', 'hose', 'joint', 'standpipe', 'free-box', 'flask', 'bicycle', 'rosette', 'quest-judging-table'],
+  harbour: ['quest-mags-bottle'],
   station: ['levers', 'booth', 'model-railway', 'tea-bar', 'tea-table', 'signal-box', 'lost-property', 'suitcase', 'trolley'],
-  street: ['greenhouse', 'tomatoes', 'shop'],
+  street: ['greenhouse', 'tomatoes', 'shop', 'quest-box-of-books', 'quest-swap-shelf', 'quest-swap-shelf-lane', 'quest-message-bottle', 'quest-ticket-punch'],
   garden: ['on-the-step', 'mending', 'parcel'],
 }
 
-/** Under a roof, in the water, or somebody. Snow does not lie on them. */
+/** Under a roof, in the water, or somebody, or white to begin with. Snow does not lie on them. */
 export const SHELTERED: Partial<Record<RoomId, readonly string[]>> = {
   garden: ['cat', 'on-the-step', 'garage-door', 'mending', 'for-sale'],
   street: ['cat', 'letterbox', 'lane-gate', 'works-door', 'tram', 'shop'],
-  harbour: ['cat', 'notice', 'tide-clock', 'lighthouse-door', 'crab', 'gull', 'jetty-gull', 'cormorant', 'seal', 'bench', 'tram', 'fenders'],
+  harbour: ['cat', 'quest-gull-at-work', 'notice', 'tide-clock', 'lighthouse-door', 'crab', 'gull', 'jetty-gull', 'cormorant', 'seal', 'bench', 'tram', 'fenders'],
   allotments: ['cat', 'clock', 'hour-hand', 'minute-hand', 'marrow', 'rosette', 'cup', 'bench', 'crow', 'crow-with-hand', 'crow-on-arm', 'beans', 'sunflowers', 'lavender'],
   pier: ['cat', 'lamp-gull', 'bench-gull', 'end-gull', 'tram'],
-  station: ['cat', 'booth', 'model-railway', 'hour-hand', 'minute-hand', 'departures', 'ticket-machine', 'lost-property', 'tea-bar', 'tea-table', 'photographer', 'peerer', 'works-door', 'works-crank', 'works-name', 'levers', 'pigeon-0', 'pigeon-1', 'pigeon-2', 'pigeon-3', 'pigeon-4', 'tram'],
+  station: ['cat', 'quest-white-stones', 'booth', 'model-railway', 'hour-hand', 'minute-hand', 'departures', 'ticket-machine', 'lost-property', 'tea-bar', 'tea-table', 'photographer', 'peerer', 'works-door', 'works-crank', 'works-name', 'levers', 'pigeon-0', 'pigeon-1', 'pigeon-2', 'pigeon-3', 'pigeon-4', 'tram'],
   observatory: ['cat', 'sheep-lying', 'sheep-hiding', 'sheep-west', 'sheep-east', 'sheep-top'],
 }
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { boards } from '../src/bench/boards'
+import { everyPart } from '../src/rules/items'
 import { village } from '../src/rules/village'
 import { teaches } from '../src/story/bench'
 import { goesBackwards, wentWrong } from '../src/story/bench-more'
@@ -19,16 +20,16 @@ describe('the words for the three skills', () => {
     expect(Object.values(there).every((people, index) => people.includes(who[index]![0]!))).toBe(true)
   })
 
-  it('have something for every repair that can snap or stick out, from whoever asked for it', () => {
-    // 1. Set up: the repairs with a way up or a drawing, and the lens gear, which has both
-    const snaps = village.parts.filter(({ way }) => way)
-    const sticksOut = village.parts.filter(({ shape }) => shape)
+  it('have something for every part that can snap or stick out, from whoever asked for it', () => {
+    // 1. Set up: everything with a way up or a drawing, side quests too, and the lens gear, which has both
+    const snaps = everyPart(village).filter(({ way }) => way)
+    const sticksOut = everyPart(village).filter(({ shape }) => shape)
 
     // 2. Do one thing: find who says it
     const said = [...snaps.map(({ id }) => wentWrong[id]?.snapped?.who), ...sticksOut.map(({ id }) => wentWrong[id]?.['sticks-out']?.who)]
 
-    // 3. Check: eight and six of them, each from the person whose thing it is
-    expect([snaps.length, sticksOut.length]).toEqual([8, 6])
+    // 3. Check: ten and eight of them, each from the person whose thing it is
+    expect([snaps.length, sticksOut.length]).toEqual([10, 8])
     expect(said).toEqual([...snaps, ...sticksOut].map(({ who }) => who))
   })
 

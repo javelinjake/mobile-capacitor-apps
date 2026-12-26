@@ -1,0 +1,58 @@
+import type { PartWords } from '../types'
+import type { QuestWords } from './types'
+import { darkStop } from './dark-stop'
+import { fairsFair } from './fairs-fair'
+import { fiveMinutes } from './five-minutes'
+import { ghostsFriend } from './ghosts-friend'
+import { guestBook } from './guest-book'
+import { hello } from './hello'
+import { icySteps } from './icy-steps'
+import { lastTicket } from './last-ticket'
+import { lostTune } from './lost-tune'
+import { missingKnight } from './missing-knight'
+import { owlBox } from './owl-box'
+import { postcards } from './postcards'
+import { quietBell } from './quiet-bell'
+import { secondTune } from './second-tune'
+import { swapShelf } from './swap-shelf'
+import { theBottle } from './the-bottle'
+import { theGull } from './the-gull'
+import { theSledge } from './the-sledge'
+import { wobblyTable } from './wobbly-table'
+
+export type { AnswerWords, QuestWords, StepWords } from './types'
+
+/** What everybody says about each side quest, by its id in `rules/quests.json`. */
+export const questWords: Record<string, QuestWords> = {
+  'wobbly-table': wobblyTable,
+  'missing-knight': missingKnight,
+  'swap-shelf': swapShelf,
+  'the-gull': theGull,
+  'the-bottle': theBottle,
+  'hello': hello,
+  'quiet-bell': quietBell,
+  'owl-box': owlBox,
+  'fairs-fair': fairsFair,
+  'lost-tune': lostTune,
+  'dark-stop': darkStop,
+  'second-tune': secondTune,
+  'ghosts-friend': ghostsFriend,
+  'postcards': postcards,
+  'the-sledge': theSledge,
+  'icy-steps': icySteps,
+  'guest-book': guestBook,
+  'five-minutes': fiveMinutes,
+  'last-ticket': lastTicket,
+}
+
+/**
+ * The words for every part a side quest has you make, in the shape a repair’s are in, so measuring, printing, carrying and
+ * fitting read them without knowing. What one looks like for good depends on what you chose: `play/quests.ts` says that.
+ */
+export const questParts: Record<string, PartWords> = Object.fromEntries(Object.values(questWords).flatMap(({ asks, steps, answers }) =>
+  steps.flatMap((step) => {
+    if (step.kind !== 'make')
+      return []
+    const { kind: _, part, mended = Object.values(answers)[0]!.after, ...words } = step
+    return [[part, { ...words, asks, mended }]]
+  })))

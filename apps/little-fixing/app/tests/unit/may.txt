@@ -168,8 +168,8 @@ cafe steam e7ef9c5f
 cafe steam-too 32a3cf90
 cafe tea-table 7c546b71
 cafe tea-chair b6a56d53
-cafe corner-table 10f8c36f
-cafe corner-chair c6417759
+cafe corner-table a48149ed
+cafe corner-chair f00cd3bd
 cafe saucer a803aa0d
 cafe cat 0b3dc1e1
 cafe umbrellas 33d7a2e4

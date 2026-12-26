@@ -16,6 +16,7 @@ import { orderAhead, VAN_TAKES } from './by-van'
 import { errands, TAKES, whoAsks } from './errands'
 import { partsFor } from './kinds'
 import { countStarted, isWorthGoing, workHere } from './printing'
+import { hasQuestsLeft, saysNotNow } from './quests'
 import { areaOf, secondsTo } from './walks'
 
 /** One game, from the first morning to the last piece of the lens, by somebody who knows where everything is. */
@@ -69,7 +70,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
   let empty = 0
 
   const away = (to: Spot, from = at) => secondsTo(village, save, walk, kind.takesTram, from, to)
-  const isFinished = () => isDone(village, save, 'lens-gear') && [...parts].every(id => isDone(village, save, id))
+  const isFinished = () => isDone(village, save, 'lens-gear') && [...parts].every(id => isDone(village, save, id)) && !hasQuestsLeft(village, save, kind)
 
   /** Time goes by. False when they nodded off, and woke up at home. */
   function pass(seconds: number, speed = CLOCK_SPEED): boolean {
@@ -157,6 +158,15 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
       pass((until - save.minute) / BED_SPEED, BED_SPEED)
   }
 
+  /** Nobody needs anything. Somebody may still have a favour to ask, and this player wants their lie-in. */
+  function restOfTheDay() {
+    const refusal = nearestOf(saysNotNow(village, save, kind), away)
+    if (refusal)
+      run(refusal)
+    else
+      wait()
+  }
+
   doIt(save, 0)
   while (!isFinished() && save.day <= lastDay) {
     turnThePage()
@@ -178,7 +188,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
     else if (isWorthGoing(village, save, kind))
       goTo(save.place)
     else
-      wait()
+      restOfTheDay()
   }
   return { ...played, save, finished: isFinished() }
 }

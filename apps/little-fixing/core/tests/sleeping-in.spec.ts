@@ -12,24 +12,25 @@ import { passTime, sleep } from '../src/rules/day'
 import { placeOrder } from '../src/rules/deliveries'
 import { asksToday } from '../src/rules/jobs'
 import { FOR_THE_STALL } from '../src/rules/printing'
+import { findQuest, leaveQuest, questsOffered } from '../src/rules/quests'
 import { newSave } from '../src/rules/save'
 import { STALL_CLOSES } from '../src/rules/stall'
 import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
 import * as told from '../src/story/told'
 import { play, SENSIBLE } from './player'
-import { everywhere, fitted, printers, saveWith } from './save-with'
+import { everywhere, fitted, printers, questsOver, saveWith } from './save-with'
 
 /** Every scene there is, but the two that put something in the notebook. */
 const everyScene = scenes.filter(({ asks }) => !asks).map(({ id }) => id)
 const bed: Target = { thing: rooms.bedroom.things.find(({ use }) => use.kind === 'bed')! }
 /**
- * Everything mended long ago but these, and everything heard. The lens gear is still to do, or people would start to want
+ * Everything mended long ago but these, everything heard, and nobody with a side quest. The lens gear is still to do, or people would start to want
  * another of things, and nobody can ask for that from the first works bay.
  */
 function quiet(day: number, unmended: string[] = [], changes: Partial<Save> = {}): Save {
   const mended = village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear' && !unmended.includes(id))
-  return saveWith({ day, hasTicket: true, open: everywhere, place: 'works-1', fitted: fitted(...mended), seen: everyScene, ...changes })
+  return saveWith({ day, hasTicket: true, open: everywhere, place: 'works-1', fitted: fitted(...mended), seen: everyScene, quests: questsOver, ...changes })
 }
 /** Monday in June, and nobody needs anything until Kit’s queue on Thursday. */
 const monday = (changes: Partial<Save> = {}) => quiet(8, ['queue-post-tops'], changes)
@@ -222,6 +223,51 @@ describe('sleeping in', () => {
     // 3. Check: it offered often enough, and it was right every time
     expect(offers).toBeGreaterThan(50)
     expect(wrong).toEqual([])
+  })
+})
+
+describe('sleeping in, with side quests about', () => {
+  it('gets you up for somebody with a new one, on the day it comes', () => {
+    // 1. Set up: Kit, who has one from day 16, with the other eighteen done, on day 14
+    const { 'the-gull': _, ...others } = questsOver
+    const save = quiet(14, [], { quests: others })
+
+    // 2. Do one thing: sleep in
+    const after = sleepIn(village, save)
+
+    // 3. Check: day 16, and Kit is asking
+    expect([after.day, questsOffered(village, after).map(({ id }) => id)]).toEqual([16, ['the-gull']])
+    expect(sleepsInUntil(village, after)).toBeNull()
+  })
+
+  it('leaves you in bed after one “Not now”, until that one is asked again', () => {
+    // 1. Set up: the last Sunday in June. Sunita and Dev each have a new one, with Pat behind them, and Kit has one from Tuesday
+    const save = quiet(14, [], { quests: {} })
+    const asking = questsOffered(village, save)
+
+    // 2. Do one thing: say not now to the first, and sleep in
+    const left = leaveQuest(village, save, asking[0]!.id)
+    const after = sleepIn(village, left)
+
+    // 3. Check: one was enough, though two more would still like a word and Kit is on the way. It is three mornings until it is asked again
+    expect([asking.length, questsOffered(village, left).length]).toEqual([2, 2])
+    expect([sleepsInUntil(village, save), sleepsInUntil(village, left)]).toEqual([null, 17])
+    expect(questsOffered(village, after).map(({ id }) => id)).toContain(asking[0]!.id)
+  })
+
+  it('keeps you up for one you said yes to, whichever step it is at', () => {
+    // 1. Set up: Kit’s gull at each of its steps, with a “Not now” to somebody else the same morning
+    const no = { 'swap-shelf': { step: 0, day: 17 } }
+    const steps = findQuest(village, 'the-gull')!.steps.map(({ kind }) => kind)
+    const at = (step: number, more: Partial<Save> = {}) => quiet(17, [], { quests: { ...questsOver, ...no, 'the-gull': { step, day: 16, ...step > 2 ? { answer: 'owl' } : {} } }, ...more })
+    const saves = [at(1), at(2), at(3, { asked: ['decoy-bird'] }), at(4)]
+
+    // 2. Do one thing: see whether the bed offers on each
+    const offers = saves.map(save => sleepsInUntil(village, save) !== null)
+
+    // 3. Check: not to look, not to choose and not to make it, and then it is over
+    expect(steps).toEqual(['hear', 'look', 'choose', 'make'])
+    expect(offers).toEqual([false, false, false, true])
   })
 })
 

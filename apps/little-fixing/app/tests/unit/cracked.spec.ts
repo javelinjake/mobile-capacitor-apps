@@ -1,14 +1,15 @@
 import type { RoomId, Save } from '@ld/little-fixing-core'
 import type { Place } from '@/world/places/types'
-import { hasCracked, rooms, village } from '@ld/little-fixing-core'
+import { everyPart, hasCracked, isTakenAway, rooms, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
-import { poseOf, seenBy, wearOf } from '@/world/cracked'
+import { onto, poseOf, seenBy, wearOf } from '@/world/cracked'
 import { places } from '@/world/places'
 import { standInCanvas } from './canvas'
+import { questsAnswered } from './side-quests'
 
 const everyPlace = Object.entries(places) as [RoomId, Place][]
-const parts = village.parts.map(({ id }) => id)
+const parts = everyPart(village).map(({ id }) => id)
 
 const start = newGame(1).save
 /** A Saturday with everything mended, everything owned, everybody about and both printers busy. */
@@ -19,9 +20,10 @@ const mended: Save = {
   hasTicket: true,
   place: 'works-3',
   printers: ['first', 'second'].map(id => ({ ...start.printers[0]!, id, job: { part: 'gate-handle', plastic: 'ASA', left: 10, takes: 40 } })),
-  fitted: Object.fromEntries(village.parts.map(({ id, plastic, pieces = 1 }) => [id, { day: 1, plastic, pieces }])),
+  fitted: Object.fromEntries(everyPart(village).map(({ id, plastic, pieces = 1 }) => [id, { day: 1, plastic, pieces }])),
   // The lens only turns once the light has been round.
   seen: ['the-light'],
+  quests: questsAnswered(0),
 }
 /** The same day, but this one was printed in the wrong plastic and has been asked for again. */
 function cracked(part: string): Save {
@@ -44,14 +46,14 @@ afterEach(() => void vi.restoreAllMocks())
 
 describe('a part in the wrong plastic', () => {
   it('looks broken again once it has cracked, wherever there is a job to do on it', () => {
-    // 1. Set up: all sixty of them, and every room where you can go up to one
+    // 1. Set up: all sixty of them and all nineteen the side quests make, and every room where you can go up to one
     const jobs = everyPlace.flatMap(([room]) => rooms[room].things.flatMap(({ use }) => use.kind === 'part' ? [{ room, part: use.part }] : []))
     const seen = (room: RoomId, part: string, save: Save) => JSON.stringify(pictures.filter(picture => picture.room === room && picture.part === part).map(({ name }) => watch(room, name, save)))
 
     // 2. Do one thing: crack each of them, and look for any that still look mended
     const missed = jobs.filter(({ room, part }) => seen(room, part, cracked(part)) === seen(room, part, mended))
 
-    // 3. Check: none does, and none of the sixty was left out
+    // 3. Check: none does, and none of them was left out
     expect(missed).toEqual([])
     expect(new Set(jobs.map(({ part }) => part))).toEqual(new Set(parts))
     expect(parts.filter(part => !hasCracked(village, cracked(part), part))).toEqual([])
@@ -147,9 +149,9 @@ describe('a part in the wrong plastic', () => {
   })
 
   it('takes with it what came of it: the lights, the tune, the washing', () => {
-    // 1. Set up: everything that goes when a part does, on a market evening, a Tuesday and a night
+    // 1. Set up: everything that goes when a part does, on a market evening, a Tuesday and a night, and with the other answer to every side quest
     const goes = everyPlace.flatMap(([room, { sprites }]) => sprites.flatMap(({ name, breaksWith }) => breaksWith ? [{ room, name, breaksWith }] : []))
-    const days = [{}, { day: 34, minute: 14.5 * 60, place: 'box-room' as const }, { day: 33, minute: 18.5 * 60 }, { day: 37, minute: 19.2 * 60 }, { minute: 21.5 * 60 }]
+    const days = [{}, { day: 34, minute: 14.5 * 60, place: 'box-room' as const }, { day: 33, minute: 18.5 * 60 }, { day: 37, minute: 19.2 * 60 }, { minute: 21.5 * 60 }, { quests: questsAnswered(1) }]
     const whenever = (room: RoomId, name: string, save: Save) => JSON.stringify(days.map(day => watch(room, name, { ...save, ...day })))
 
     // 2. Do one thing: crack the part, and look for any that take no notice
@@ -183,15 +185,34 @@ describe('a job that did not come out right', () => {
   /** A whole minute of it, ten times a second. */
   const wear = (part: string, save: Save, isCalm = false) => Array.from({ length: 600 }, (_, index) => wearOf(part, { save, now: index / 10, isCalm }))
 
-  it('shows on all sixty, and nothing shows on one that came out right', () => {
-    // 1. Set up: each of the sixty, mended wrong in each way there is, and mended right
+  it('shows on all of them, and nothing shows on one that came out right, or that somebody has gone off with', () => {
+    // 1. Set up: each of the sixty and of what the side quests make, done wrong in each way there is, and done right. Mags’s
+    // bottle has gone out with the tide by now, and Tomasz is wearing his watch.
+    const here = parts.filter(part => !isTakenAway(village, mended, part))
+    const gone = parts.filter(part => isTakenAway(village, mended, part))
+
     // 2. Do one thing: see what there is to draw on it
-    const missed = parts.flatMap(part => SHOWS.filter(mistake => wearOf(part, { save: came(part, mistake), now: 0, isCalm: false })?.showing !== mistake))
-    const extra = parts.filter(part => wearOf(part, { save: mended, now: 0, isCalm: false }))
+    const missed = here.flatMap(part => SHOWS.filter(mistake => wearOf(part, { save: came(part, mistake), now: 0, isCalm: false })?.showing !== mistake))
+    const extra = [...parts.filter(part => wearOf(part, { save: mended, now: 0, isCalm: false })), ...gone.filter(part => wearOf(part, { save: came(part, 'too-loose'), now: 0, isCalm: false }))]
 
     // 3. Check: always the right thing, and never for nothing
     expect(missed).toEqual([])
     expect(extra).toEqual([])
+    expect(gone).toEqual(['bottle-stopper', 'watch-buckle'])
+  })
+
+  it('has its mark on the thing itself, even when you walk up to it from beside it', () => {
+    // 1. Set up: the harbour steps, 44 across and 80 down, which you look at from the tile next to them, and a plate 6 across
+    const steps = { left: 16, right: 60, top: 191, bottom: 271 }
+    const plate = { left: 100, right: 106, top: 40, bottom: 60 }
+
+    // 2. Do one thing: put a mark at each spot
+    const [beside, on, tiny] = [onto({ x: 72, y: 232 }, steps), onto({ x: 40, y: 232 }, steps), onto({ x: 200, y: 50 }, plate)]
+
+    // 3. Check: the first has moved in off the water, the second has not moved, and the last is in the middle
+    expect(beside).toEqual({ x: 53, y: 232 })
+    expect(on).toEqual({ x: 40, y: 232 })
+    expect(tiny).toEqual({ x: 103, y: 50 })
   })
 
   it('has somewhere to be drawn for every one of the sixty', () => {

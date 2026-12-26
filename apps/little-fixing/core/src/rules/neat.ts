@@ -1,6 +1,7 @@
 import type { Mistake, Save, Village } from './types'
 import { find, isDone } from './items'
 import { hasCracked } from './jobs'
+import { isTakenAway } from './quests'
 
 /** How a mended thing came out: neat, or with something wrong with it that you can see. It counts as mended either way. */
 
@@ -9,10 +10,11 @@ export type Showing = Mistake | 'droops'
 
 /**
  * What to draw on something mended, and to say when you look at it. A mistake shows from the moment it goes in, and the
- * wrong plastic from the next morning. Nothing once it has given way: that looks as broken as it did to begin with.
+ * wrong plastic from the next morning. Nothing once it has given way: that looks as broken as it did to begin with. And
+ * nothing once it has gone somewhere else, with whoever has it.
  */
 export function whatShows(village: Village, save: Save, partId: string): Showing | null {
-  if (!isDone(village, save, partId) || hasCracked(village, save, partId))
+  if (!isDone(village, save, partId) || hasCracked(village, save, partId) || isTakenAway(village, save, partId))
     return null
   const isDrooping = save.cracks.some(({ part, since = 0 }) => part === partId && since < save.day)
   return isDrooping ? 'droops' : save.fitted[partId]!.mistake ?? null

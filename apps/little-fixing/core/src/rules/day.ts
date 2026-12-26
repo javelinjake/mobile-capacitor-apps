@@ -60,8 +60,9 @@ export function withNewJobs(village: Village, morning: Save): Save {
 function crackWrongOnes(village: Village, save: Save): Save {
   let { asked } = save
   const waiting = save.cracks.filter((crack) => {
-    const { who } = find(village, crack.part)
-    if (crack.day > save.day || asked.some(id => find(village, id).who === who))
+    const { who, comesFrom } = find(village, crack.part)
+    // A side quest can wait for a year, so it is only kept waiting by one of its own kind.
+    if (crack.day > save.day || asked.map(id => find(village, id)).some(other => other.who === who && other.comesFrom === comesFrom))
       return true
     asked = [...asked, crack.part]
     return false

@@ -1,7 +1,8 @@
 import type { Save, Tile } from '@ld/little-fixing-core'
-import { partWords, rooms, told } from '@ld/little-fixing-core'
+import { findQuest, partWords, questAnswered, rooms, told, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { atTheGateWithTheHandle, gameFrom, newGame } from './play'
+import { readyFor } from './side-quests'
 
 const HANDLE: Save['fitted'] = { 'gate-handle': { day: 1, plastic: 'ASA', pieces: 1 } }
 const IN_THE_STREET = { room: 'street', at: { x: 20, y: 13 }, facing: 'down' } as const
@@ -43,6 +44,21 @@ describe('the footprints on the floor', () => {
     expect(during).toEqual([true, 'Measure the letterbox, on the post office door'])
     expect([session.footprints.length, shown().goal]).toEqual(before)
     expect(before).toEqual([0, expect.stringMatching(/^2 things to mend/)])
+  })
+
+  it('stop when the side quest they lead to is over', () => {
+    // 1. Set up: following the visitors’ book, with only the answer to give
+    const book = findQuest(village, 'guest-book')!
+    const { session, shown } = gameFrom(readyFor(book, 3), IN_THE_STREET)
+    session.follow('guest-book')
+    const before = [session.footprints.length > 0, shown().following]
+
+    // 2. Do one thing: give it
+    session.act(save => questAnswered(village, save, 'guest-book', 'blank'))
+
+    // 3. Check: there were some, and now nothing is being followed
+    expect(before).toEqual([true, 'guest-book'])
+    expect([session.footprints, shown().following]).toEqual([[], null])
   })
 
   it('are there all the time for somebody who switches that on, from the next step they take', () => {

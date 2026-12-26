@@ -9,7 +9,7 @@ import { paintLight } from './art/light'
 import { picture } from './art/paint'
 import { RAIL_UP } from './art/printer'
 import { drooping, MARK, paintMark } from './art/showing'
-import { poseOf, seenBy, wearOf } from './cracked'
+import { onto, poseOf, seenBy, wearOf } from './cracked'
 import { paintedFor } from './dress'
 import { spritesFor } from './months'
 import { places } from './places'
@@ -62,6 +62,7 @@ export function setStage(scene: Phaser.Scene, id: RoomId, dress: Dress = MAY) {
   })
   type Standing = typeof sprites[number]
   const seats = Object.entries(place.seats ?? {}).map(([spot, height]) => ({ ...rooms[id].spots[spot]!.at, height }))
+  let now: Save | null = null
   let drawn = ''
 
   /** Painted the first time it is wanted. On a windy day there is one for every way it leans. */
@@ -132,7 +133,8 @@ export function setStage(scene: Phaser.Scene, id: RoomId, dress: Dress = MAY) {
           if (image.width <= SMALL)
             image.x += wear.shakes
           const spot = image.width > SMALL || image.height > SMALL ? spotOf(sprite.part!) : null
-          const at = spot ?? { x: image.x, y: image.y - image.height / 2 }
+          const { x, y, width, height } = image
+          const at = spot ? onto(spot, { left: x - width / 2, right: x + width / 2, top: y - height, bottom: y }) : { x, y: y - height / 2 }
           mark!.setTexture(marked(wear.showing, wear.look))
             .setPosition(Math.round(at.x) + MARK.width % 2 / 2 + wear.shakes, Math.round(at.y) + MARK.height % 2 / 2)
             .setAlpha(pose.alpha)
@@ -141,10 +143,14 @@ export function setStage(scene: Phaser.Scene, id: RoomId, dress: Dress = MAY) {
         const isGoingIn = sprite.part !== undefined && sprite.part === fitted.part && !moment.isCalm && fitted.since < SQUASH
         image.setScale(...(!isGoingIn ? [1, 1] : fitted.since < SQUASH / 2 ? [1.3, 0.8] : [0.85, 1.1]) as [number, number])
       }
+      now = moment.save
     },
 
     /** How much higher somebody on this tile is drawn, in art pixels: 0 anywhere but a seat. */
-    seatAt: ({ x, y }: Tile): number => seats.find(seat => seat.x === x && seat.y === y)?.height ?? 0,
+    seatAt({ x, y }: Tile): number {
+      const height = seats.find(seat => seat.x === x && seat.y === y)?.height ?? 0
+      return typeof height === 'number' ? height : now ? height(now) : 0
+    },
 
     /** Painted again only when the light has changed: twice a second while one light turns into the next. */
     light(light: Light, save: Save) {

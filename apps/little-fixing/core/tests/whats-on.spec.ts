@@ -5,7 +5,7 @@ import { daysOnThePage, nextWithSomethingOn, whatsOn, yearSoFar } from '../src/p
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
-import { fitted, saveWith } from './save-with'
+import { everywhere, fitted, questsOver, saveWith } from './save-with'
 
 /** What is on a day, by kind. */
 const kindsOn = (save: Save, day: number) => whatsOn(village, save, day).map(({ kind }) => kind)
@@ -173,6 +173,44 @@ describe('what a day holds', () => {
     expect(busyToday).toContainEqual({ kind: 'to-mend', count: 2 })
     expect(emptyToday).toContainEqual({ kind: 'quiet', until: 5 })
     expect([busyTomorrow, emptyTomorrow]).toEqual([[], []])
+  })
+
+  it('has the side quests you said yes to on today, apart from what is broken', () => {
+    // 1. Set up: a knob to mend, the bird to make for Kit’s gull, and Joyce’s owl not looked at yet
+    const save = everythingSoFar({ day: 30, asked: ['radio-knob', 'decoy-bird'], quests: { 'the-gull': { step: 3, day: 28, answer: 'owl' }, 'owl-box': { step: 1, day: 30 } } })
+
+    // 2. Do one thing: look at today, and at tomorrow
+    const [today, tomorrow] = [30, 31].map(day => whatsOn(village, save, day))
+
+    // 3. Check: one thing to mend, not two, and both quests, the longest first. Tomorrow says nothing about either
+    expect(today).toContainEqual({ kind: 'to-mend', count: 1 })
+    expect(today).toContainEqual({ kind: 'quests', going: ['the-gull', 'owl-box'] })
+    expect(tomorrow!.filter(({ kind }) => kind === 'quests' || kind === 'to-mend')).toEqual([])
+  })
+
+  it('keeps what you made for a side quest too, and does not call it mending', () => {
+    // 1. Set up: a knob mended and a bird made on the same Sunday
+    const wentIn = (day: number) => ({ day, plastic: 'ASA' as const, pieces: 1 })
+    const save = everythingSoFar({ day: 30, fitted: { 'gate-handle': wentIn(1), 'radio-knob': wentIn(28), 'decoy-bird': wentIn(28) }, quests: { 'the-gull': { step: 4, day: 27, answer: 'owl' } } })
+
+    // 2. Do one thing: look back at that Sunday
+    const sunday = whatsOn(village, save, 28)
+
+    // 3. Check: the knob was mended, and the bird was made, for the gull
+    expect(sunday).toContainEqual({ kind: 'mended', parts: ['radio-knob'] })
+    expect(sunday).toContainEqual({ kind: 'made', part: 'decoy-bird', quest: 'the-gull' })
+  })
+
+  it('never says when a side quest will come, or that somebody you said “Not now” to will ask again', () => {
+    // 1. Set up: the last week of December with the sledge to come in January, and Kit told “Not now” this morning. And the same for somebody those two will never ask
+    const waiting = everythingSoFar({ day: 53, open: everywhere, quests: { ...questsOver, 'the-sledge': { step: 0, day: 1 }, 'the-gull': { step: 0, day: 53 } } })
+    const over = { ...waiting, quests: questsOver }
+
+    // 2. Do one thing: read every day to come, in both
+    const pages = [waiting, over].map(save => daysOnThePage(save).filter(day => day > save.day).map(day => whatsOn(village, save, day)))
+
+    // 3. Check: the same page
+    expect(pages[0]).toEqual(pages[1])
   })
 
   it('gives nothing away that nobody could know', () => {

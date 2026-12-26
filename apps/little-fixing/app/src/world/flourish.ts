@@ -3,7 +3,7 @@ import type * as Phaser from 'phaser'
 import type { Stage } from './stage'
 import type { PickedUp } from '@/game/noticing'
 import type { Session } from '@/game/session'
-import { find, isNeatJob, village, whatShows } from '@ld/little-fixing-core'
+import { find, hasAHook, isNeatJob, village, whatShows } from '@ld/little-fixing-core'
 import { pickedUp } from '@/game/noticing'
 import { paintHook, paintSpark } from './art/brass'
 import { ICON_SIZE } from './art/icons'
@@ -67,7 +67,8 @@ export function createFlourish(scene: Phaser.Scene, depth: number, iconOf: (id: 
       if (at)
         spark.setTexture(texture(`spark-${at.size}`, () => paintSpark(at.size))).setPosition(Math.round(middle!.x + at.x), Math.round(middle!.y + at.y))
     })
-    const up = middle ? look!.hook : null
+    // Something that is not one of the sixty has no hook to turn, and gets the sparks all the same.
+    const up = middle && hasAHook(village, part!) ? look!.hook : null
     hook.setVisible(up !== null)
     if (up) {
       const wide = Math.round(Math.abs(up.turn) * HOOK_STEPS)
