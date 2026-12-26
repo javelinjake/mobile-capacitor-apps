@@ -127,6 +127,22 @@ describe('a box that could be laid out better', () => {
     screen.getByRole('button', { name: 'Fill it for me' })
   })
 
+  it('never says it can be done quicker when a repair you put on with it is what takes the time', () => {
+    // 1. Set up: a flat box all on one plate, and a coin scoop to print, which is two squares thick however it lies
+    const flat = boxOf('box-1', ['cable-clips', 'cable-clips'], { plastic: 'PETG' })
+    openPage({ kind: 'plate', printer: 'printer-1', box: 'box-1' }, { save: { spools: FULL, boxes: [flat], nextBox: 9, asked: ['coin-scoop'], measured: ['coin-scoop'], skills: { plate: 2 } } })
+    press('Fill it for me')
+    const before = takes()
+
+    // 2. Do one thing: add the scoop
+    press('Add something else')
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Room for one more' })).getByRole('button', { name: /^Coin scoop/ }))
+
+    // 3. Check: it takes three hours more, the clock says so, and nobody could do anything about it
+    expect([before, takes()]).toEqual(['3 hours', '6 hours'])
+    expect(says()).toBe('Nobody could lay them any quicker.')
+  })
+
   it('can still have its gaps filled in one press, from the plus', () => {
     // 1. Set up: the same, filled for you
     openWithStall()

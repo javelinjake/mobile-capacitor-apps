@@ -142,10 +142,16 @@ export function theUsualSpread(village: Village, save: Save, spread: Spread, box
   return { ...spread, plates: plates.length, things: things.map((thing, id) => ({ ...thing, id })) }
 }
 
-/** What somebody who is good at this would get what is left of the box down to on these plates, in squares of height and all of them together. */
+/** A repair that is on a plate with everything else. */
+export const isRepairOn = ({ for: whoFor, at }: Loose): boolean => whoFor === undefined && at !== null
+
+/**
+ * What somebody who is good at this would get what is left of the box down to on these plates, in squares of height and all
+ * of them together. With a repair on as well, that is what it goes by, because it might be thicker than anything in the box.
+ */
 export function quickest(village: Village, save: Save, spread: Spread, box: Box): number {
-  const things = spread.things.filter(isForBox)
-  if (things.length === box.pieces.length)
+  const things = spread.things.filter(thing => isForBox(thing) || isRepairOn(thing))
+  if (things.length === box.pieces.length && things.every(isForBox))
     return totalHeight(goodWay(village, save, box, spread.kind))
   return totalHeight(packWell(spread.size, things.map(({ block }) => ({ block })), createDice(save, `the rest of ${box.id}`)))
 }

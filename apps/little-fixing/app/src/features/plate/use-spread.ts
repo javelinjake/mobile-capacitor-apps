@@ -1,6 +1,6 @@
 import type { Box, Page, Save, Spread, SpreadMove, ToLay } from '@ld/little-fixing-core'
 import type { Laying } from './words'
-import { canHaveAnother, isPackedNeatly, knackOf, layingsOf, leftOver, plateMinutes, quickest, roomFor, rowsTaken, spreadBox, spreadMoved, spreadOut, thingsOn, totalHeight, village, waysRound, whatElse, withGapsFilled, withOneMore } from '@ld/little-fixing-core'
+import { canHaveAnother, isPackedNeatly, isRepairOn, knackOf, layingsOf, leftOver, plateMinutes, quickest, roomFor, rowsTaken, spreadBox, spreadMoved, spreadOut, thingsOn, totalHeight, village, waysRound, whatElse, withGapsFilled, withOneMore } from '@ld/little-fixing-core'
 import { useMemo, useState } from 'react'
 
 export type PlatePage = Extract<Page, { kind: 'plate' }>
@@ -25,8 +25,8 @@ export function useSpread(page: PlatePage, save: Save, box: Box | null) {
   const [plate, setPlate] = useState(0)
   /** What became of the last tap, when that wants a word. */
   const [tapped, setTapped] = useState<'popped' | 'cube' | null>(null)
-  // It is a lot of goes at packing it, and always comes to the same.
-  const [best] = useState(() => box ? quickest(village, save, spread, box) : 0)
+  // It is a lot of goes at packing it, and always comes to the same, unless there is a repair on as well.
+  const [bestByItself] = useState(() => box ? quickest(village, save, spread, box) : 0)
   const knack = knackOf(save, 'plate')
 
   const facts = useMemo(() => {
@@ -36,6 +36,7 @@ export function useSpread(page: PlatePage, save: Save, box: Box | null) {
     const rows = rowsTaken(spread.size, on)
     const height = totalHeight(layings.map(({ things }) => things))
     const others = whatElse(village, save, spread, plate)
+    const best = box && spread.things.some(isRepairOn) ? quickest(village, save, spread, box) : bestByItself
     const count = layings.reduce((sum, { things }) => sum + things.length, 0)
     const minutesOf = (squares: number) => plateMinutes(village, save, [{ block: [1, 1, squares] }])
     const says: Laying = {
@@ -55,7 +56,7 @@ export function useSpread(page: PlatePage, save: Save, box: Box | null) {
       isCube: tapped === 'cube',
     }
     return { layings, says, minutesOf, else: others }
-  }, [spread, plate, save, box, best, knack, tapped])
+  }, [spread, plate, save, box, bestByItself, knack, tapped])
 
   function move(next: SpreadMove) {
     const after = spreadMoved(spread, next)

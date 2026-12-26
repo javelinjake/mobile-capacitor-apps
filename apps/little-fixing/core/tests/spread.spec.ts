@@ -189,6 +189,22 @@ describe('what else goes on a plate', () => {
     expect(whyNotLay(village, nearly, layingsOf(full))).toBeNull()
   })
 
+  it('is part of how quick it could be, when it is a repair that is thicker than the box', () => {
+    // 1. Set up: a flat box, and a coin scoop that is two squares thick however it lies
+    const flat = boxOf('box-1', ['cable-clips', 'cable-clips', 'cable-clips'])
+    const waiting = { ...save, boxes: [flat], asked: ['coin-scoop'], measured: ['coin-scoop'] }
+    const byItself = spreadMoved(spreadBox(village, waiting, 'small', flat), { do: 'fill', plate: 0 })
+    const withScoop = withOneMore(byItself, 0, { item: 'coin-scoop', block: [3, 2, 2] })
+    const offAgain = spreadMoved(withScoop, { do: 'lift', thing: withScoop.things.at(-1)!.id })
+
+    // 2. Do one thing: ask what somebody good at this would get each down to
+    const said = [byItself, withScoop, offAgain].map(each => quickest(village, waiting, each, flat))
+
+    // 3. Check: one square, two while the scoop is on, and one again once it is off. Nobody is told of a time they cannot get
+    expect(said).toEqual([1, 2, 1])
+    expect(thingsOn(withScoop, 0)).toHaveLength(4)
+  })
+
   it('goes where it takes no longer, turned if it has to be', () => {
     // 1. Set up: a row of handles, one square high, that leaves one column down the side
     const wall = [0, 1, 2, 3, 4].map(y => ({ item: 'gate-handle', for: 'box-1', block: [4, 1, 1] as Block, y }))
