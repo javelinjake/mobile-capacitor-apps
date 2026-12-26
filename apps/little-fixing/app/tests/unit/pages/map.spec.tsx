@@ -92,21 +92,21 @@ describe('the map', () => {
     // 1. Set up: standing at the harbour, with the pier open and the station not, and every place looked at in turn
     const save = { hasTicket: true, open: ['home', 'street', 'harbour', 'pier', 'allotments'] as AreaId[], fitted: fitted('gate-handle', 'tram-lever', 'vent-clips', 'big-wheel-gear') }
     const { shown } = openMap(save, 'harbour')
-    const names = screen.getAllByRole('button', { name: /^What’s left to do at/ }).map(button => button.getAttribute('aria-label')!)
+    const names = screen.getAllByRole('button', { name: /: what’s left to do$/ }).map(button => button.getAttribute('aria-label')!)
     const canRide = names.filter((name) => {
       fireEvent.click(screen.getByRole('button', { name }))
       const hasRide = screen.queryByRole('button', { name: 'Ride there' }) !== null
       fireEvent.click(screen.getByRole('button', { name: 'Back to the map' }))
       return hasRide
     })
-    fireEvent.click(screen.getByRole('button', { name: 'What’s left to do at the pier' }))
+    fireEvent.click(screen.getByRole('button', { name: 'The pier: what’s left to do' }))
 
     // 2. Do one thing: ride there
     fireEvent.click(screen.getByRole('button', { name: 'Ride there' }))
 
     // 3. Check: only the two other open stops had it on their page, and you are on your way
     expect(names).toHaveLength(9)
-    expect(canRide).toEqual(['What’s left to do at High street', 'What’s left to do at the pier'])
+    expect(canRide).toEqual(['High street: what’s left to do', 'The pier: what’s left to do'])
     expect(shown()).toMatchObject({ page: null, isRiding: true })
   })
 
@@ -118,7 +118,7 @@ describe('the map', () => {
     openMap(save, 'bedroom')
 
     // 3. Check: the page for the harbour is only a page
-    fireEvent.click(screen.getByRole('button', { name: 'What’s left to do at the harbour' }))
+    fireEvent.click(screen.getByRole('button', { name: 'The harbour: what’s left to do' }))
     expect(screen.queryByRole('button', { name: 'Ride there' })).toBeNull()
   })
 

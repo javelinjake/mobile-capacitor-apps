@@ -1,7 +1,7 @@
 import type { SetName } from '@ld/little-fixing-core'
 import type { Place } from './places'
 import type { Shown } from '@/game/shown'
-import { inASentence, isDone, setOf, village } from '@ld/little-fixing-core'
+import { isDone, setOf, village } from '@ld/little-fixing-core'
 import { MAP, MAP_SCALE, SPOTS } from './map-layout'
 import { mapUrl } from './map-picture'
 import { mendedWords, needsWords, placesFor, tramGoesTo } from './places'
@@ -50,7 +50,7 @@ function MapName({ place, hasTram, onLook }: { place: Place, hasTram: boolean, o
         <span className="lf-map-small">{needs === null ? mendedWords(place) : needs === 'ticket' ? 'the ticket' : inShort(needs.part)}</span>
       </span>
       <span className="sr-only">{[`${name}.`, isHere ? 'You are here.' : '', isOpen ? `${mendedWords(place)}.` : `Closed. ${needsWords(place)}`].filter(Boolean).join(' ')}</span>
-      <button type="button" className="lf-map-ride" aria-label={`What’s left to do at ${inASentence(name)}`} onClick={onLook} />
+      <button type="button" className="lf-map-ride" aria-label={`${name}: what’s left to do`} onClick={onLook} />
     </li>
   )
 }
