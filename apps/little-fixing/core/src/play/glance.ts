@@ -42,7 +42,7 @@ function glance(village: Village, save: Save, here: RoomId | null): string {
   if (isTheNight || isLastTramWaiting(village, save) || today('lens-gear')(village, save))
     return words
   // News, and nobody in the village would tell you.
-  const ahead = sceneAhead(village, save)
+  const ahead = sceneAhead(village, save, here)
   if (ahead)
     return ahead.leads!
   const note = noteWaiting(village, save)

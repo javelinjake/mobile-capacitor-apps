@@ -86,6 +86,19 @@ describe('what you hear', () => {
     expect(heard).toEqual([['train', 'rattle'], ['in much-rattling', 'door'], ['train'], []])
   })
 
+  it('is the clock striking under the train, from when Cyril has heard it, and never while anything rattles', () => {
+    // 1. Set up: just before eleven in the lane with the pads in, before the last scene and after it, and after it with the pads split
+    const mended = { ...save, minute: 659, fitted: { 'viaduct-pads': { day: 1, plastic: 'TPU' as const, pieces: 1 } } }
+    const heardIt = { ...mended, seen: ['much-rattling-mended'] }
+    const split = { ...heardIt, asked: ['viaduct-pads'], fitted: { 'viaduct-pads': { day: 1, plastic: 'PLA' as const, pieces: 1 } } }
+
+    // 2. Do one thing: let the hour come in each
+    const heard = [mended, heardIt, split].map(from => listening({ room: 'much-rattling', save: from }).then({ save: { ...from, minute: 660 } }))
+
+    // 3. Check: only the second time
+    expect(heard).toEqual([['train'], ['train', 'bong'], ['train', 'rattle']])
+  })
+
   it('leaves the last train to the last scene', () => {
     // 1. Set up: the lane, just before four
     const early = { ...save, minute: 959 }

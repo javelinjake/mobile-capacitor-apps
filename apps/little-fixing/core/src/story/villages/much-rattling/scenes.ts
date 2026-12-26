@@ -1,5 +1,7 @@
 import type { Scene } from '../../types'
-import { isFinished, isVillageOpen, stageOf, villageCalled } from '../../../rules/villages'
+import type { When } from '../../when'
+import { hasCracked } from '../../../rules/jobs'
+import { isFinished, isVillageOpen, partsOf, stageOf, villageCalled } from '../../../rules/villages'
 import { tell, voice } from '../../say'
 import { after, all, between } from '../../when'
 
@@ -8,6 +10,8 @@ const cyril = voice('Cyril')
 const bea = voice('Bea')
 
 const here = villageCalled('much-rattling')
+/** And nothing that has cracked since: a train goes over in the last scene, and not a thing may rattle. */
+const isAllMended: When = (village, save) => isFinished(save, here) && !partsOf(here).some(part => hasCracked(village, save, part))
 
 /** From getting off the railcar for the first time to the clock striking, in the order they come. */
 export const scenes: Scene[] = [
@@ -19,7 +23,7 @@ export const scenes: Scene[] = [
     says: [
       hilda('HELLO! YOU’LL BE THE ONE WITH THE PRINTER!'),
       tell('A train goes over. Everything in the village that can rattle, does.'),
-      hilda('Sorry. There. That’s it gone. Welcome to Much Rattling. It does that on the hour.'),
+      hilda('Sorry. There. That’s it gone. Welcome to Much Rattling. That was the late one. The rest are on the hour.'),
       hilda('Have a look round. If it’s come loose, it’s ours. If it hasn’t, give it a minute.'),
     ],
   },
@@ -40,6 +44,7 @@ export const scenes: Scene[] = [
     rooms: ['much-rattling'],
     cast: ['Bea', 'Cyril'],
     when: all(after(...here.side), between(0, 24)),
+    leads: 'Bea’s waving her drumsticks at you',
     lastsUntil: 'the-hour',
     says: [
       bea('Stand there. No, there. Now wait. I can feel it winding itself up.'),
@@ -55,7 +60,8 @@ export const scenes: Scene[] = [
     id: 'much-rattling-mended',
     rooms: ['much-rattling'],
     cast: ['Cyril', 'Bea', 'Hilda'],
-    when: all((_, save) => isFinished(save, here), between(0, 24)),
+    when: all(isAllMended, between(0, 24)),
+    leads: 'Everybody’s out by the clock tower',
     lastsUntil: 'the-hour',
     says: [
       hilda('It’s nearly on the hour. Come and stand with us. I’ve brought a cup of tea out.'),

@@ -1,6 +1,6 @@
 import type { RoomId, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { announcements, arriving, canGo, canRide, dayOut, guide, idle, isRattling, isTrainOver, labelFor, NOD_OFF, pageOver, partsOf, passTime, playScene, press, railcarRuns, rideTakes, roomOf, rooms, sceneIn, scenes, stageOf, talkTo, towards, village, villageCalled, villages, wake, whereIs, whoElse } from '../src'
+import { announcements, arriving, canGo, canRide, dayOut, guide, idle, isRattling, isTrainOver, labelFor, NOD_OFF, pageOver, partsOf, passTime, playScene, press, railcarRuns, rideTakes, roomOf, rooms, sceneAhead, sceneIn, scenes, stageOf, talkTo, towards, village, villageCalled, villages, wake, wayOn, whereIs, whoElse } from '../src'
 import { downTheLine, everywhere, fitted, saveWith } from './save-with'
 
 const RATTLING = villageCalled('much-rattling')
@@ -142,14 +142,41 @@ describe('the line at the bottom, with a railway in it', () => {
 
   it('mentions the village only when there is nothing else to do, and somewhere to go', () => {
     // 1. Set up: nothing to do at home and nobody met yet, then having been, and then everything mended
-    const saves = [later(), later([], { seen: [...later().seen, arriving('much-rattling')] }), later(downTheLine)]
+    const saves = [later(), later([], { seen: [...later().seen, arriving('much-rattling')] }), later(downTheLine, { seen: scenes.map(({ id }) => id) })]
 
     // 2. Do one thing: ask what is next
     const words = saves.map(save => guide(village, save).words)
 
     // 3. Check: somewhere to go, more to do there, and then nothing at all
     expect(words).toEqual(['The railcar goes to Much Rattling', 'There’s more to mend at Much Rattling', 'Nobody needs anything. Have a wander'])
-    expect(dayOut(saves[2]!)).toBeNull()
+    expect(dayOut(village, saves[2]!)).toBeNull()
+  })
+
+  it('takes you to a scene that is waiting in the village before it takes you home, and back there if you went without it', () => {
+    // 1. Set up: the last of the eleven is in and the last scene has not been seen, by day and when the railcar has stopped for the night
+    const waiting = later(partsOf(RATTLING), { seen: scenes.map(({ id }) => id).filter(id => id !== 'much-rattling-mended') })
+    const late = { ...waiting, minute: at(19) }
+
+    // 2. Do one thing: ask what is next in the tea room and at home, by day, and at home in the evening
+    const [there, home, evening] = ([[waiting, 'tea-room'], [waiting, 'kitchen'], [late, 'kitchen']] as const).map(([save, here]) => guide(village, save, null, here))
+    const glances = ([[waiting, 'tea-room'], [waiting, 'kitchen']] as const).map(([save, here]) => wayOn(village, save, { following: null, isLed: false, here }).words)
+
+    // 3. Check: to Cyril, and to the railcar from home while it goes, and nobody is sent out in the evening for it
+    expect(there).toEqual({ words: 'Everybody’s out by the clock tower', to: { who: 'Cyril' } })
+    expect(home).toEqual({ words: 'They’re waiting for you at Much Rattling', to: { room: 'station', thing: 'railcar' } })
+    expect(evening!.words).toBe('Nobody needs anything. Have a wander')
+    expect(glances).toEqual([there!.words, home!.words])
+  })
+
+  it('says nothing about Ida to somebody down the line, and nothing about Cyril to somebody at home', () => {
+    // 1. Set up: the small door is open at home and nobody has been through it, and the last scene is waiting in the village
+    const both = later(partsOf(RATTLING), { fitted: fitted('ticket-machine-gear', 'telescope-focus-knob', ...partsOf(RATTLING)), seen: ['the-note', arriving('much-rattling'), 'did-it-strike', 'that-was-it'] })
+
+    // 2. Do one thing: ask what is ahead on each side
+    const ahead = (['kitchen', 'much-rattling'] as const).map(here => sceneAhead(village, both, here)?.id)
+
+    // 3. Check: each side has its own
+    expect(ahead).toEqual(['meeting-ida', 'much-rattling-mended'])
   })
 
   it('counts who is after a word on your side of the line', () => {
@@ -227,6 +254,20 @@ describe('the village at the other end', () => {
     expect(scene.cast!.toSorted()).toEqual(RATTLING.people.toSorted())
     expect([half.save.minute, half.then]).toEqual([at(16), { kind: 'finale', village: 'much-rattling' }])
     expect([sceneIn(village, half.save, 'much-rattling')?.id, sceneIn(village, over, 'much-rattling')]).toEqual(['much-rattling-mended', null])
+  })
+
+  it('keeps the last scene until nothing there is cracked, so that nothing can rattle in it', () => {
+    // 1. Set up: all eleven in, with the pads in the wrong plastic, before they split and after
+    const done = later(partsOf(RATTLING), { seen: scenes.map(({ id }) => id).filter(id => id !== 'much-rattling-mended') })
+    const wrong = { ...done, fitted: { ...done.fitted, 'viaduct-pads': { ...done.fitted['viaduct-pads']!, plastic: 'PLA' as const } } }
+    const split = { ...wrong, asked: ['viaduct-pads'] }
+
+    // 2. Do one thing: see what is waiting in the lane, and what is next, each time
+    const waiting = [wrong, split, done].map(save => sceneIn(village, save, 'much-rattling')?.id ?? null)
+
+    // 3. Check: not while they are split. That is a job to do first, and then it waits for you as before
+    expect(waiting).toEqual(['much-rattling-mended', null, 'much-rattling-mended'])
+    expect(guide(village, split, null, 'much-rattling').words).toBe('Measure the foot of the viaduct, at the end of the lane')
   })
 
   it('shakes for as long as a train is going over, on every hour, until the pads are in', () => {

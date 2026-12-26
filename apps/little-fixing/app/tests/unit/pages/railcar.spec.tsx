@@ -60,6 +60,21 @@ describe('the railcar page', () => {
     expect(shown().page).toBeNull()
   })
 
+  it('says so if everybody is waiting for you, at both ends of the line', () => {
+    // 1. Set up: all eleven in and the last scene still to come, in the yard, and then in the lane
+    const save = railcarSave(11, { seen: ['did-it-strike', 'that-was-it'] })
+
+    // 2. Do one thing: read the page at each end
+    openRailcar(save)
+    const [there] = buttons()
+    cleanup()
+    openRailcar(save, LANE)
+
+    // 3. Check: it is on the button to Much Rattling, and where you are once you are in it
+    expect(there).toBe('Much RattlingEverybody’s out by the clock tower.All 11 mended')
+    screen.getByText('You’re here. Everybody’s out by the clock tower.')
+  })
+
   it('lets you stay', () => {
     // 1. Set up: in the yard
     const { session, shown } = openRailcar(railcarSave())

@@ -233,7 +233,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
       const after = passTime(village, before, 1)
       if (after.day !== before.day) {
         spare = 0
-        wakeUp(evening => passTime(village, evening, 1), isSitting ? 'nodded-off-sitting' : 'nodded-off')
+        wakeUp(evening => passTime(village, evening, 1), isSitting ? 'nodded-off-sitting' : tram.takes > 0 ? 'nodded-off-riding' : 'nodded-off')
         return
       }
       save = after
@@ -273,10 +273,11 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
         // Off it only once it is dark: a game kept before then puts you down at the stop.
         tram.getOff()
         const packed = stall.packUpIfOver(save, later)
-        save = later
-        enter(landing)
+        save = packed?.save ?? later
+        // What the table took first. A scene that starts as you get off plays once that is over.
         if (packed)
-          apply(packed)
+          say(packed.says)
+        enter(landing)
       })
     }
     else if (now) {

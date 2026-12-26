@@ -1,6 +1,6 @@
 import type { Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { answer, asksToday, canFind, closeStall, countFitted, fit, isItsTurn, isVillageOpen, nextStallDay, openPitch, partsOf, pitchToday, rooms, stageOf, stallDay, stallIsOn, village, villageCalled, villageOf, villages, whatIsNext, whoMinds, whoStops } from '../src'
+import { answer, asksToday, canFind, closeStall, countFitted, fit, isItsTurn, isVillageOpen, nextStallDay, openPitch, partsOf, pitchToday, rooms, stageOf, stallDay, stallIsOn, village, villageCalled, villageOf, villages, villageStories, whatIsNext, whoMinds, whoStops } from '../src'
 import { checkOtherVillage } from '../src/check'
 import { GOES_DOWN_THE_LINE, KINDS, LOOKS_INTO_EVERYTHING, playThrough, roughWalks } from '../src/simulate'
 import { everywhere, fitted, plenty, saveWith } from './save-with'
@@ -57,15 +57,17 @@ describe('a village down the line', () => {
     expect(next).toEqual([['ear-trumpet'], ['bell-rope-guide'], ['drumstick-tips'], ['bell-clapper-collar', 'viaduct-pads']])
   })
 
-  it('never lets you take on a job early by looking at the broken thing', () => {
-    // 1. Set up: a village with nothing done, and one with four jobs done
-    const saves = [downThere([]), downThere(RATTLING.jobs.slice(0, 4))]
+  it('lets you take on the six by looking at them, and never a job the story turns on', () => {
+    // 1. Set up: a village with nothing done, with four jobs done, and with the whole side quest done
+    const saves = [downThere([]), downThere(RATTLING.jobs.slice(0, 4)), downThere([...RATTLING.jobs, ...RATTLING.side])]
 
-    // 2. Do one thing: look into everything there
+    // 2. Do one thing: look into everything there, and see who has something to ask
     const found = saves.map(save => ALL.filter(id => canFind(village, save, id)))
+    const asking = saves.map(save => asksToday(village, save).map(({ id }) => id).filter(id => !RATTLING.jobs.includes(id) && ALL.includes(id)))
 
-    // 3. Check: the six, and then the last two of those and the first of the side quest
-    expect(found).toEqual([RATTLING.jobs, [...RATTLING.jobs.slice(4), 'ear-trumpet']])
+    // 3. Check: the six, and then the last two of those. The rest you have to be asked, or you would never hear why
+    expect(found).toEqual([RATTLING.jobs, RATTLING.jobs.slice(4), []])
+    expect(asking).toEqual([[], ['ear-trumpet'], RATTLING.big])
   })
 
   it('is not open before its day, or before there is a railcar', () => {
@@ -239,6 +241,23 @@ describe('the check', () => {
     // 3. Check: how many there should be, and which room it is
     expect(found[0]![0]).toBe('Much Rattling: “jobs” in villages.json has 5 in it, and it should be 6')
     expect(found[1]).toEqual(['Much Rattling: there is no map of signal-box in places/villages'])
+  })
+
+  it('says so when part of the story could be missed', () => {
+    // 1. Set up: an ear trumpet you could take on by looking at it, and a last scene that nothing tells you is waiting
+    const extras = village.extras.map(part => part.id === 'ear-trumpet' ? { ...part, findAfter: [] } : part)
+    const last = villageStories['much-rattling'].scenes.at(-1)!
+    const { leads } = last
+
+    // 2. Do one thing: check each of them
+    const early = checkOtherVillage({ ...village, extras }, RATTLING)
+    delete last.leads
+    const quiet = checkOtherVillage(village, RATTLING)
+    last.leads = leads
+
+    // 3. Check: both are named, and what to do about them
+    expect(early).toEqual(['Much Rattling: ear-trumpet has a “findAfter”, and the story turns on it: somebody has to ask, or you could mend it and never be told why'])
+    expect(quiet).toEqual(['Much Rattling: you could go home without “much-rattling-mended”, and never know: it needs a “leads” to say that they are waiting'])
   })
 
   it('says so when somebody would stand in front of what they want mended', () => {

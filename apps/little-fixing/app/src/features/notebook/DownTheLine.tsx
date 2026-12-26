@@ -27,7 +27,7 @@ export function DownTheLine({ shown: { save, room }, onRide }: { shown: Shown, o
 }
 
 function Village({ one, onRide }: { one: OnTheLine, onRide: (() => void) | null }) {
-  const { id, name, isHere, hasBeen, known, mended } = one
+  const { id, name, isHere, hasBeen, known, waiting, mended } = one
   const url = stripUrl({ id: id as Exclude<Halt, 'station'>, hasBeen, isHere })
   return (
     <li className="pb-3" aria-current={isHere ? 'location' : undefined}>
@@ -43,7 +43,7 @@ function Village({ one, onRide }: { one: OnTheLine, onRide: (() => void) | null 
           {onRide ? <button type="button" className="lf-map-ride" aria-label={`Take the railcar to ${name}`} onClick={onRide} /> : null}
         </span>
       </div>
-      <p className="pt-2 text-lg">{known}</p>
+      <p className="pt-2 text-lg">{waiting ?? known}</p>
     </li>
   )
 }

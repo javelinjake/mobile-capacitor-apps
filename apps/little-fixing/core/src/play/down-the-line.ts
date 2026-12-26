@@ -7,6 +7,7 @@ import { rooms } from '../places/rooms'
 import { haltFor, roomOf } from '../places/route'
 import { canGo } from '../rules/jobs'
 import { canRide, hasBeenTo, isVillage, railcar, RAILCAR_HOME, railcarIsGoing, villages, whatIsNext } from '../rules/villages'
+import { sceneAhead } from './scenes'
 
 /**
  * Two sides to everything, once the railcar runs: where you are, and an hour away. The line at the bottom sees to this
@@ -42,9 +43,12 @@ export function untilItGoes({ minute }: Pick<Save, 'minute'>): Next {
   return { words: `The railcar goes ${minute < railcar.from ? '' : 'again '}at ${clockWords(railcar.from)}`, to: null }
 }
 
-/** Somewhere to go for the day, when there is something to do there that is not in your notebook yet. */
-export function dayOut(save: Save): Next | null {
+/** Somewhere to go for the day, when they are all waiting for you or there is something to do that is not in your notebook yet. */
+export function dayOut(village: Village, save: Save): Next | null {
   const open = villages.filter(({ id }) => canGo(save, id))
+  const waiting = open.find(({ id }) => sceneAhead(village, save, id))
+  if (waiting && railcarIsGoing(save))
+    return { words: `They’re waiting for you at ${waiting.name}`, to: itsRailcar(null) }
   const next = open.find(one => whatIsNext(save, one).length > 0 && !whatIsNext(save, one).some(part => save.asked.includes(part)))
   if (!next || !railcarIsGoing(save))
     return null

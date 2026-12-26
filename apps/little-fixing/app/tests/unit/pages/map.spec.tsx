@@ -164,8 +164,9 @@ describe('the map, down the line', () => {
   })
 
   it('has every stop, and says more about it as you find out', () => {
-    // 1. Set up: before you have been, half way through, and with all eleven in
-    const saves = [0, 4, 11].map(mended => railcarSave(mended))
+    // 1. Set up: before you have been, half way through, with all eleven in and everybody waiting for you, and once the clock has struck
+    const seen = ['did-it-strike', 'that-was-it']
+    const saves = [railcarSave(0), railcarSave(4), railcarSave(11, { seen }), railcarSave(11, { seen: [...seen, 'much-rattling-mended'] })]
 
     // 2. Do one thing: open the map each time
     const rows = saves.map((save) => {
@@ -174,10 +175,11 @@ describe('the map, down the line', () => {
       return villages
     })
 
-    // 3. Check: what nobody knows, what the trouble is, and how it is these days
+    // 3. Check: what nobody knows, what the trouble is, where they all are, and how it is these days
     expect(rows).toEqual([
       [{ heard: 'Much Rattling. You haven’t been yet.', known: nobodyKnows }],
       [{ heard: 'Much Rattling. 4 of 11 mended.', known: before }],
+      [{ heard: 'Much Rattling. All 11 mended.', known: 'Everybody’s out by the clock tower.' }],
       [{ heard: 'Much Rattling. All 11 mended.', known: after }],
     ])
   })

@@ -1,11 +1,10 @@
 import type { Save } from '../../rules/types'
 import { hasCracked } from '../../rules/jobs'
 import { village } from '../../rules/village'
+import { trainsOver } from '../../rules/villages'
 
-/** A train goes over Much Rattling on every hour, and takes this many village minutes about it. */
-const TAKES = 8
-
-export const isTrainOver = ({ minute }: Pick<Save, 'minute'>): boolean => minute % 60 < TAKES
+/** One goes over Much Rattling on every hour. */
+export const isTrainOver = ({ minute }: Pick<Save, 'minute'>): boolean => minute % 60 < trainsOver.takes
 
 /** What there is to rattle does, for as long as one is going over, until the pads are in. And again if one of them splits. */
 export function isRattling(save: Save): boolean {

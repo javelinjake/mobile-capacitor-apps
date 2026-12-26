@@ -2,6 +2,7 @@ import type { RoomId } from '../places/types'
 import type { Save, Village, VillageId, Who } from '../rules/types'
 import type { Scene } from '../story/types'
 import type { Outcome } from './outcome'
+import { haltFor } from '../places/route'
 import { passTime } from '../rules/day'
 import { ask } from '../rules/jobs'
 import { scenes } from '../story/scenes'
@@ -31,9 +32,13 @@ export function noteWaiting(village: Village, save: Save): Scene | null {
   return scenes.find(scene => scene.asks && scene.cast && isDue(village, save, scene)) ?? null
 }
 
-/** The next part of the story, when somebody has just gone on ahead to it and you are meant to follow. */
-export function sceneAhead(village: Village, save: Save): Scene | null {
-  return scenes.find(scene => scene.leads && isDue(village, save, scene)) ?? null
+/**
+ * The next part of the story, when somebody has just gone on ahead to it and you are meant to follow. Only on the side of
+ * the line that `here` is on: what is waiting in a village is an hour away from anybody at home, and the other way about.
+ */
+export function sceneAhead(village: Village, save: Save, here: RoomId | null = null): Scene | null {
+  const side = haltFor(here ?? 'bedroom')
+  return scenes.find(scene => scene.leads && haltFor(scene.rooms?.[0] ?? 'bedroom') === side && isDue(village, save, scene)) ?? null
 }
 
 /** Whoever you have to be near before it starts: the first person in it. */

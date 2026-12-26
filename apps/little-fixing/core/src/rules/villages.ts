@@ -44,9 +44,11 @@ export interface Railcar {
   until: number
 }
 
-const { railcar: written, villages: rows } = data as unknown as { railcar: Railcar, villages: OtherVillage[] }
+const { railcar: written, trainsOver: overhead, villages: rows } = data as unknown as { railcar: Railcar, trainsOver: { takes: number }, villages: OtherVillage[] }
 
 export const railcar = written
+/** The big trains, over Much Rattling on every hour: how many village minutes each one takes about it. */
+export const trainsOver = overhead
 export const villages = rows
 
 /** Where the railcar goes from, at this end. */

@@ -65,7 +65,7 @@ export function elsewhere(village: Village, save: Save, here: RoomId): string {
   const near = afterAWord(whoElse(village, save, here))
   const far = otherEnds(here).filter(({ id }) => id === null || hasBeenTo(save, id)).map(({ id, where }) => afterAWord(whoElse(village, save, id), where))
   const room = noteWaiting(village, save)?.rooms?.[0]
-  const ahead = sceneAhead(village, save)?.leads
+  const ahead = sceneAhead(village, save, here)?.leads
   return [
     ...[near, ...far].filter(words => words !== ''),
     ...(room ? [`There’s something at ${inASentence(rooms[room].name)}.`] : []),

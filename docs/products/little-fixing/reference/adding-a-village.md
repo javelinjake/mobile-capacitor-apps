@@ -22,7 +22,7 @@ The check only proves that everything is there. The tests at the end prove that 
 | --- | --- | --- |
 | 1 | `rules/types.ts` | The id in `VillageId`, and a row of three people in `VillagePerson`. `SetId` has it already. |
 | 2 | `rules/villages.json` | A block: the first day (`from`), three rooms, three people, the three lists of jobs, how many open the side quest, and what it `gives`. |
-| 3 | `rules/parts/<id>.json`, and a line in `rules/parts/index.ts` | The eleven jobs. Ordinary parts, each with `set` and `area` both the village's id, `number` 1 to 11, and `skills`, `fit`, `way`, `gears` from the plan's table. The clue has to point at one plastic. |
+| 3 | `rules/parts/<id>.json`, and a line in `rules/parts/index.ts` | The eleven jobs. Ordinary parts, each with `set` and `area` both the village's id, `number` 1 to 11, and `skills`, `fit`, `way`, `gears` from the plan's table. The clue has to point at one plastic. The six have `"findAfter": []`, so you can take them on by looking at them. The other five have none: the story turns on them, and somebody has to ask. |
 | 4 | `places/types.ts` | A row of three rooms in `RoomId`. |
 | 5 | `places/villages/<id>.ts`, and two lines in `places/villages/index.ts` | The three maps, and where everybody is by the time of day. |
 | 6 | `story/villages/<id>/`, and a line in `story/villages/index.ts` | `parts.ts` (the words for each job), `people.ts` (idle lines, and a line each from Bex, Arthur and Pat), `scenes.ts`, `finale.ts`, and `customers.ts` if it gives you a stall. |
@@ -36,6 +36,7 @@ The check only proves that everything is there. The tests at the end prove that 
 - **`by-<job>`** is the spot where whoever wants it stands to watch it go in. Beside the thing and never in front of it: a tap on somebody is a word with them, and the part could never be fitted.
 - **`arriving-<id>`** is the first scene. It is how anything knows that you have been there.
 - **`scene-<scene>`**, `scene-<scene>-2` and so on are where its cast stands, in the scene's first room.
+- **`leads`** is what the line at the bottom says while a scene waits for you to walk up to it, and every scene with a `cast` after the first needs one. A scene outdoors starts only when you are four tiles away, and you could get back on the railcar without it. The same words are on the railcar's page and the map.
 - One scene `opens` `{ kind: 'finale', village: '<id>' }`. It plays when the eleventh is in and you are next outdoors there.
 
 ## The pictures and the sound (`app/src`)

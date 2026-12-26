@@ -22,12 +22,12 @@ export function RailcarPanel({ shown: { save, room }, style, play }: PageProps<'
 }
 
 function StopRow({ stop, onRide }: { stop: OnTheLine, onRide: () => void }) {
-  const { name, isHere, known, mended, why } = stop
+  const { name, isHere, known, waiting, mended, why } = stop
   if (isHere || why !== null) {
     return (
       <li className="lf-stop" data-here={isHere || undefined} data-shut={isHere ? undefined : true}>
         <span className="text-lg">{name}</span>
-        <span className="text-sm text-base-content/80">{isHere ? 'You’re here' : why}</span>
+        <span className="text-sm text-base-content/80">{isHere ? ['You’re here', waiting].filter(Boolean).join('. ') : why}</span>
       </li>
     )
   }
@@ -35,7 +35,7 @@ function StopRow({ stop, onRide }: { stop: OnTheLine, onRide: () => void }) {
     <li className="lf-stop">
       <button type="button" className="btn h-auto w-full flex-col items-start gap-0 px-3 py-1.5 text-left" onClick={onRide}>
         <span>{name}</span>
-        <span className="text-sm text-base-content/80">{known}</span>
+        <span className="text-sm text-base-content/80">{waiting ?? known}</span>
         {mended ? <span className="text-sm text-base-content/80">{mended}</span> : null}
       </button>
     </li>

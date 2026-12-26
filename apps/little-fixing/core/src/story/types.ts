@@ -54,7 +54,7 @@ export interface Scene {
   lastsUntil?: number | 'the-hour'
   /** Who has to be there. They come to the spot called `scene-<id>`, or `scene-<id>-2` and so on. */
   cast?: Who[]
-  /** What the line at the bottom says while it waits. Only for the few that nobody in the village would send you to. */
+  /** What the line at the bottom says while it waits. Only for the few that nobody in the village would send you to, and every one down the line that has to be walked up to: you could go home without it. */
   leads?: string
 }
 

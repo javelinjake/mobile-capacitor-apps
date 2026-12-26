@@ -117,17 +117,18 @@ export function guide(village: Village, save: Save, following: string | null = n
   const nearJob = jobs.map(id => nextFor(village, save, id)).find(({ to }) => isOnThisSide(village, save, here, to))
   if (nearJob)
     return nearJob
+  // Before anybody who is after a word: Bex wants the lighthouse handle while Ida is knocking at Pat’s, and "Shall we?" is
+  // no good to anybody a day later. And before going home from a village, or the clock would strike with nobody there.
+  const ahead = sceneAhead(village, save, here)
+  const next = ahead && { words: ahead.leads!, to: { who: starOf(ahead)! } }
   if (isDownTheLine(here))
-    return askingHere(village, save, here) ?? goHome(here)
+    return next ?? askingHere(village, save, here) ?? goHome(here)
   // They keep until the morning. Nobody is turned round on the way to bed for a parcel.
   const isLate = save.minute >= BEDTIME
   if (!isLate && save.carrying.some(print => print.for))
     return { words: isPatIn(village, save) ? 'Take the parcels to Pat' : 'Take the parcels to the post office', to: counterOf('Pat') }
-  // Before anybody who is after a word: Bex wants the lighthouse handle while Ida is knocking at Pat’s, and "Shall we?" is
-  // no good to anybody a day later.
-  const ahead = sceneAhead(village, save)
-  if (ahead)
-    return { words: ahead.leads!, to: { who: starOf(ahead)! } }
+  if (next)
+    return next
   const somebody = isLate ? null : askingHere(village, save, here)
   if (somebody)
     return somebody
@@ -171,5 +172,5 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
     return BED
   // Only while something is still to mend that takes the room: nobody needs bay three.
   const place = village.parts.some(part => !save.fitted[part.id] && !bigEnough(village, save, part.place)) ? nextPlace(village, save) : null
-  return stuck[0] ?? dayOut(save) ?? place ?? { words: 'Nobody needs anything. Have a wander', to: null }
+  return stuck[0] ?? dayOut(village, save) ?? place ?? { words: 'Nobody needs anything. Have a wander', to: null }
 }

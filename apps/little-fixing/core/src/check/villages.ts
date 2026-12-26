@@ -29,6 +29,7 @@ function theJobs({ extras }: Village, one: OtherVillage): string[] {
     ...written.filter(({ id }) => !listed.includes(id)).map(({ id }) => `${id} is in rules/parts/${one.id}.json and in no list in villages.json`),
     ...written.filter(({ area }) => area !== one.id).map(({ id }) => `${id} is mended in ${one.name}, so its area should be “${one.id}”`),
     ...written.filter(({ who }) => villageOfPerson(who)?.id !== one.id).map(({ id, who }) => `${id} is for ${who}, who does not live there`),
+    ...written.filter(({ id, findAfter }) => !one.jobs.includes(id) && findAfter).map(({ id }) => `${id} has a “findAfter”, and the story turns on it: somebody has to ask, or you could mend it and never be told why`),
     ...one.people.filter(person => !written.some(({ who }) => who === person)).map(person => `${person} has nothing to ask for`),
   ]
 }
@@ -80,6 +81,7 @@ function theStory(one: OtherVillage): string[] {
     ...AT_HOME.filter(who => !atHome[who]?.length).map(who => `${who} has nothing to say about it at home`),
     ...scenes[0]?.id === arriving(one.id) ? [] : [`the first scene should be the one as you get off, “${arriving(one.id)}”`],
     ...scenes.some(({ opens }) => opens?.kind === 'finale' && opens.village === one.id) && finale.length > 0 ? [] : ['there is no last scene, with everybody in it'],
+    ...scenes.filter(({ id, cast, leads }) => cast && !leads && id !== arriving(one.id)).map(({ id }) => `you could go home without “${id}”, and never know: it needs a “leads” to say that they are waiting`),
     ...castOf.filter(({ spot, room }) => room && !rooms[room]?.spots[spot]).map(({ who, spot, room }) => `${who} has nowhere to stand in ${room}: a spot called “${spot}”`),
   ]
 }

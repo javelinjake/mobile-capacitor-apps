@@ -1,4 +1,4 @@
-import { told } from '@ld/little-fixing-core'
+import { scenes, told } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { RIDE_SECONDS } from '@/game/ride'
 import { LANE, railcarSave, STATION } from './down-the-line'
@@ -64,6 +64,28 @@ describe('a ride on the railcar', () => {
 
     // 3. Check: the next morning, in your bedroom, and it says how you got there
     expect({ room, day: save.day, line }).toEqual({ room: 'bedroom', day: 26, line: told.noddedOff[0] })
+  })
+
+  it('says what the table took first, and then plays what happens as you get off', () => {
+    // 1. Set up: ten past four on a Wednesday, with the table open and left, and a village nobody has got off at yet
+    const stock = { 'vent-clips': 10 }
+    const save = railcarSave(11, { day: 31, minute: 16 * 60 + 10, rewards: ['lane-stall'], stock })
+    const game = gameFrom({ ...save, seen: ['railcar-out', 'rail-first'] }, STATION)
+    game.session.stall.tonight(game.shown().save)
+
+    // 2. Do one thing: ride there, over closing time, and hear all of it
+    game.session.catchRailcar('much-rattling')
+    game.pass(2)
+    game.listen()
+    game.pass(ARRIVED)
+    const cash = game.shown().save.cash
+    const heard = game.listen()
+
+    // 3. Check: Hilda packed it up, and then she says hello, every word
+    const hello = scenes.find(({ id }) => id === 'arriving-much-rattling')!.says.map(({ words }) => words)
+    expect(cash).toBeGreaterThan(100)
+    expect(heard[0]).toMatch(/packed|Hilda/)
+    expect(heard.slice(1)).toEqual(hello)
   })
 
   it('does the same if you nod off on it', () => {

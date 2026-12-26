@@ -60,6 +60,9 @@ The lane, the tea room, the clock tower. **Hilda** runs the tea room and speaks 
 - The last scene is a page of its own that fills the screen. It counts as seen when you close it.
 - The table in the lane is Wednesday from eleven until five, out of the same box as the pier's, once a day. Hilda minds it if you leave.
 - What you make for a village cannot be printed again to sell.
+- The six jobs can be taken on by looking at them. The side quest and the big two have to be asked for, so nobody can mend one and miss why.
+- If everybody is waiting for you there, the line at the bottom says so before it says to go home, and so do the railcar's page and the map. At home it says so when there is nothing nearer to do.
+- The last scene waits until nothing there is cracked. Once Cyril has heard the clock, you hear it on every hour.
 
 ## Nether Creak
 
