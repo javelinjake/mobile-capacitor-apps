@@ -4,6 +4,7 @@ import { ACROSS, isInOnePiece, shownOf, THERE, underTheSmudge, workOut } from '.
 import { makeDrawing } from '../src/bench/drawing-maker'
 import { countWrong, isYours, litSquares, onTheMat, shapeSkill } from '../src/bench/shape'
 import { drawings } from '../src/bench/shapes'
+import { everyPart } from '../src/rules/items'
 import { village } from '../src/rules/village'
 import { atTheBench, playing } from './bench-start'
 
@@ -29,6 +30,41 @@ describe('drawing one that has gone', () => {
 
     // 3. Check: two is the most you get away with
     expect(results).toEqual(['neat', 'fine', 'fine', 'sticks-out'])
+  })
+
+  it('is right wherever on the paper you drew it, from a sketch or a photograph', () => {
+    // 1. Set up: the coupling and the latch, right in every square but one square over, and the same with one square rubbed out
+    const over = ['model-train-coupling', 'picnic-box-latch'].map((id) => {
+      const { rows } = drawings[id]!
+      const squares = SQUARES.filter(({ across, down }) => rows[down]?.[across - 1] === THERE)
+      const [whole, almost] = [squares, squares.slice(1)].map(some => playing(shapeSkill.move, onTheMat(drawings[id]!), some.map(square => just(square, true))))
+      return { whole: whole!, almost: almost!, missing: squares[0]! }
+    })
+
+    // 2. Do one thing: hold them all up, and look at what is lit for somebody who has a feel for it
+    const wrong = over.map(({ whole, almost }) => [whole, almost].map(countWrong))
+    const lit = over.map(({ whole, almost }) => [whole, almost].map(state => litSquares(state, 'hint').map(({ down }) => down)))
+
+    // 3. Check: nothing is wrong with the whole ones. The others want their one square, in the row where you would look for it
+    expect(wrong).toEqual([[0, 1], [0, 1]])
+    expect(lit.map(([whole]) => whole)).toEqual([[], []])
+    expect(lit.map(([, almost]) => [...new Set(almost)])).toEqual(over.map(({ missing }) => [missing.down]))
+    expect(over.map(({ whole }) => shapeSkill.result(shapeSkill.move(whole, { do: 'settle' })))).toEqual(['neat', 'neat'])
+  })
+
+  it('goes in one place only when half of it is there already, and counts every square that is not in it', () => {
+    // 1. Set up: a whistle with room above it and below it, and its other half drawn a row too low
+    const start = onTheMat(drawings['guards-whistle']!)
+    const { rows } = start.drawing
+    const yours = SQUARES.filter(square => isYours(start, square))
+    const over = playing(shapeSkill.move, start, yours.map(square => just(square, rows[square.down - 1]?.[square.across] === THERE)))
+
+    // 2. Do one thing: hold it up
+    const wrong = countWrong(over)
+
+    // 3. Check: each square of yours that should be the other way, and a bit would stick out
+    expect(wrong).toBe(yours.filter(({ across, down }) => over.rows[down]![across] !== rows[down]![across]).length)
+    expect(shapeSkill.result(shapeSkill.move(over, { do: 'settle' }))).toBe('sticks-out')
   })
 
   it('says how many squares are wrong when you hold it up, and never which', () => {
@@ -96,6 +132,19 @@ describe('drawing one that has gone', () => {
     expect(after[1]).toEqual(start)
   })
 
+  it('is the very same page when you hold it up twice, or start again with nothing on it', () => {
+    // 1. Set up: an empty page, and one that has been held up
+    const start = onTheMat(drawings['hello-letter']!)
+    const held = shapeSkill.move(drawnWith('hello-letter', 2), { do: 'hold-up' })
+
+    // 2. Do one thing: start the empty one again, and hold the other up again
+    const after = [shapeSkill.move(start, { do: 'start-again' }), shapeSkill.move(held, { do: 'hold-up' })]
+
+    // 3. Check: nothing new
+    expect(after[0]).toBe(start)
+    expect(after[1]).toBe(held)
+  })
+
   it('lights the squares to change the first time, and just the row once you have a feel for it', () => {
     // 1. Set up: a wheel with one square wrong, in the corner of the top row
     const [first] = SQUARES.filter(square => isYours({ drawing: drawings['suitcase-wheel']! }, square))
@@ -104,15 +153,16 @@ describe('drawing one that has gone', () => {
     // 2. Do one thing: look at what is lit, from never having met this to knowing it well
     const [asNew, learning, hint] = (['new', 'learning', 'hint'] as const).map(knack => litSquares(almost, knack))
 
-    // 3. Check: that square, nothing, and then all ten in its row, so you still have to find it
+    // 3. Check: that square, nothing, and then all of its row that is yours to draw, so you still have to find it
     expect(asNew).toEqual([first])
     expect(learning).toEqual([])
-    expect(hint).toEqual(SQUARES.filter(({ down }) => down === first!.down))
+    expect(hint).toEqual(SQUARES.filter(square => square.down === first!.down && isYours(almost, square)))
+    expect(hint).toHaveLength(5)
   })
 
-  it('can be made neat for every repair that uses it, by filling in what is lit', () => {
-    // 1. Set up: the five repairs with a drawing, less the lens gear, which has one for its sixth piece
-    const repairs = village.parts.filter(part => part.shape && !part.pieces).map(({ id }) => id)
+  it('can be made neat for everything that uses it, by filling in what is lit', () => {
+    // 1. Set up: the five repairs with a drawing and the two side quests, less the lens gear, which has one for its sixth piece
+    const repairs = everyPart(village).filter(part => part.shape && !part.pieces).map(({ id }) => id)
 
     // 2. Do one thing: change every square that is lit the first time, and print it
     const results = repairs.map((id) => {
@@ -121,8 +171,8 @@ describe('drawing one that has gone', () => {
       return shapeSkill.result(playing(shapeSkill.move, start, [...moves, { do: 'settle' }]))
     })
 
-    // 3. Check: all five are neat
-    expect(repairs.sort()).toEqual(['guards-whistle', 'model-train-coupling', 'pattern-drawer-pulls', 'suitcase-wheel', 'ticket-machine-gear'])
+    // 3. Check: all seven are neat
+    expect(repairs.sort()).toEqual(['guards-whistle', 'model-train-coupling', 'organ-card', 'pattern-drawer-pulls', 'platform-letters', 'suitcase-wheel', 'ticket-machine-gear'])
     expect(results).toEqual(repairs.map(() => 'neat'))
   })
 })

@@ -3,7 +3,8 @@ import { boards } from '../src/bench/boards'
 import { everyPart } from '../src/rules/items'
 import { village } from '../src/rules/village'
 import { teaches } from '../src/story/bench'
-import { goesBackwards, wentWrong } from '../src/story/bench-more'
+import { wentWrong } from '../src/story/bench-more'
+import { goesBackwards } from '../src/story/mistakes'
 
 describe('the words for the three skills', () => {
   it('teach each one in three lines, from somebody who is there', () => {

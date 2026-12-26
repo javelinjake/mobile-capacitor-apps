@@ -35,7 +35,10 @@ export const questsLook: Record<string, Looks> = {
     'sticks-out': 'A corner of the new card sticks out. There’s an extra note in every verse. People wait for it.',
   },
   'stop-lamp-shade': { droops: 'The shade’s drooping. The light has slid down a bit, as if it’s looking for something it dropped.' },
-  'drum-gears': { droops: 'One of the little gears is sagging. The tune sits down for a moment in the same place every time.' },
+  'drum-gears': {
+    droops: 'One of the little gears is sagging. The tune sits down for a moment in the same place every time.',
+    backwards: 'The tune starts with the last note. By the end of it you know exactly where you are.',
+  },
   'second-ghost': { droops: 'The new ghost has started to droop. It looks like somebody’s told it something sad.' },
   'postcard-rack': { droops: 'It’s sagging in the middle, round about 2009. Ida says that’s about right.' },
   'sledge-runner': {

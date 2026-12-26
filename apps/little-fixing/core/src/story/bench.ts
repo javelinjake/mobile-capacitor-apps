@@ -54,7 +54,7 @@ export const settleIt: Record<SkillId, (carry: string) => string> = {
   plate: carry => `Fill the plate with ${carry}`,
   way: carry => `Decide which way up to print ${carry}`,
   shape: carry => `Draw ${carry}`,
-  gears: carry => `Work out the gears for ${carry}`,
+  gears: carry => `Work out how ${carry} ${isOrAre(carry) === 'are' ? 'turn' : 'turns'}`,
 }
 
 /** From whoever it was for, when the plastic and everything at the bench was right. A different one each time. */

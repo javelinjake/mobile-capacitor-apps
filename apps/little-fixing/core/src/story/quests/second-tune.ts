@@ -32,9 +32,9 @@ export const secondTune: QuestWords = {
       where: 'at Mrs Lall’s, in the flats',
       broken: 'A little brass drum with bumps on. It’s waiting for something to turn it.',
       waiting: 'It is on the small table. I have moved the doily, so as to see it.',
-      measured: 'Three little gears are missing. They’ll be rubbing along together for as long as anybody winds it.',
+      measured: 'Two little gears are missing. They’ll be rubbing along together for as long as anybody winds it.',
       fitted: [
-        tell('They drop in, one, two, three. The drum turns. It’s a dance, and rather a fast one.'),
+        tell('They drop in, one, two, and the drum makes three. It turns. It’s a dance, and rather a fast one.'),
         lall('Good heavens. I had quite forgotten I was like that.'),
       ],
       mended: 'The second drum. It goes round so fast that the bumps are a blur.',

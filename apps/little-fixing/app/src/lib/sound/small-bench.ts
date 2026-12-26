@@ -1,6 +1,8 @@
 import type { Drawing } from './small'
+import type { SkillSound } from './small-skills'
 import { addTone } from '@ld/game'
 import { addCall, addHush, away, swell } from './draw'
+import { SKILL_DRAWINGS } from './small-skills'
 
 /** The short sounds of the bench: trying a part for size, a first layer, and how a mended thing came out. */
 
@@ -123,7 +125,7 @@ function drawWholePrint(samples: Float32Array) {
   addTone(samples, { at: 1.36, seconds: 0.14, frequency: 980, slideTo: 620, gain: 0.16, decay: 40 })
 }
 
-export type BenchSound = `fit-${number}` | 'ring' | 'knob' | 'paper' | 'neat' | 'brass' | 'layer-down' | 'nest' | 'squeak' | 'rattle' | 'droop' | 'twang' | 'catch' | 'whole-print'
+export type BenchSound = `fit-${number}` | 'ring' | 'knob' | 'paper' | 'neat' | 'brass' | 'layer-down' | 'nest' | 'squeak' | 'rattle' | 'droop' | 'twang' | 'catch' | 'whole-print' | SkillSound
 
 export const BENCH_DRAWINGS: Readonly<Record<string, Drawing>> = {
   ...Object.fromEntries([0, 1, 2, 3, 4].map(stop => [`fit-${stop}`, wiggle(stop)])),
@@ -140,4 +142,5 @@ export const BENCH_DRAWINGS: Readonly<Record<string, Drawing>> = {
   'twang': { seconds: 0.45, draw: drawTwang },
   'catch': { seconds: 0.22, draw: drawCatch },
   'whole-print': { seconds: 1.55, draw: drawWholePrint },
+  ...SKILL_DRAWINGS,
 }

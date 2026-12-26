@@ -154,10 +154,10 @@ describe('what you hear', () => {
     }
 
     // 2. Do one thing: look at each
-    const heard = [looking({ mistake: 'too-tight' }), looking({ mistake: 'too-loose' }), looking({ mistake: 'snapped' }), looking({ mistake: 'sticks-out' }), looking({}, [{ part: 'hatch-catch', day: 40, since: 1 }])]
+    const heard = [looking({ mistake: 'too-tight' }), looking({ mistake: 'too-loose' }), looking({ mistake: 'snapped' }), looking({ mistake: 'sticks-out' }), looking({ mistake: 'backwards' }), looking({}, [{ part: 'hatch-catch', day: 40, since: 1 }])]
 
     // 3. Check: a noise of its own for each
-    expect(heard).toEqual([['squeak'], ['rattle'], ['twang'], ['catch'], ['droop']])
+    expect(heard).toEqual([['squeak'], ['rattle'], ['twang'], ['catch'], ['wrong-way'], ['droop']])
   })
 
   it('is a little bell for a neat job, and nothing extra for a quick one or one that is only fine', () => {

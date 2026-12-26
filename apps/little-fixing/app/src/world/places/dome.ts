@@ -7,6 +7,7 @@ import { paintBook, paintClocks, paintCups, paintDrawerOut, paintPostcards, pain
 import { paintCooker, paintKettle, paintSteam, paintUnits } from '../art/kit/cookery'
 import { paintBed, paintSettee } from '../art/kit/furniture'
 import { paintFloorLamp } from '../art/kit/lamps'
+import { turnsWith } from './backwards'
 import { catSprite } from './common'
 import { seeThrough } from './harbour-helpers'
 import { isDusk, isGold, isIn, isNight, looping, still } from './hill-helpers'
@@ -62,7 +63,7 @@ const mending: Sprite[] = [
     if (!hasWheel(moment.save))
       return 'broken'
     // A push, and then it thinks about it.
-    return moment.now % 6 < 1.6 ? String(takeTurns(moment, 4, 0.2)) : '0'
+    return moment.now % 6 < 1.6 ? String(turnsWith('dome-wheel', moment, 4, 0.2)) : '0'
   } },
   { name: 'star-map', x: 198, feet: 12, layer: 'floor', part: 'star-map-pins', looks: paintStarMap, now: moment => hasPins(moment.save) ? String(takeTurns(moment, 4, 1.8)) : 'broken', at: () => ({ x: 0, y: 4 }) },
 ]

@@ -1,6 +1,7 @@
 import type { BenchResult, LayerState, Moment, PlasticId, SkillId } from '@ld/little-fixing-core'
 import type { Session } from '@/game/session'
 import { find, FIT_STOPS, fitSkill, layerDone, layerDown, layerSkill, nextToSettle, rightStop, settled, steadyHand, taught, usualWay, village } from '@ld/little-fixing-core'
+import { PLAYS } from './hand-skills'
 
 /** Gets it right, takes it as it comes, or presses whichever button gets it over with. */
 export type Hand = 'neat' | 'careless' | 'lazy'
@@ -56,7 +57,7 @@ export function createHand(session: Session, hand: Hand) {
       session.act(before => usualWay(village, before, id, asked, printer), true)
       if (nextToSettle(village, save(), id, moment, printer) !== asked)
         continue
-      const result = asked === 'fit' ? doTheFit(id) : hand === 'neat' ? 'neat' : 'fine'
+      const result = asked === 'fit' ? doTheFit(id) : asked in PLAYS ? PLAYS[asked as keyof typeof PLAYS](start(id, printer), hand, turns) : hand === 'neat' ? 'neat' : 'fine'
       session.act(before => settled(village, before, id, asked, result, printer), true)
       turns++
     }

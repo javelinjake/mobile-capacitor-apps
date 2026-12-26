@@ -3,6 +3,7 @@ import type { Place } from '@/world/places/types'
 import { everyPart, hasCracked, isTakenAway, rooms, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
+import { paintMark } from '@/world/art/showing'
 import { onto, poseOf, seenBy, wearOf } from '@/world/cracked'
 import { places } from '@/world/places'
 import { standInCanvas } from './canvas'
@@ -178,7 +179,7 @@ describe('a part in the wrong plastic', () => {
 })
 
 describe('a job that did not come out right', () => {
-  const SHOWS = ['too-tight', 'too-loose', 'snapped', 'sticks-out'] as const
+  const SHOWS = ['too-tight', 'too-loose', 'snapped', 'sticks-out', 'backwards'] as const
   const CATCH = 'hatch-catch'
   const came = (part: string, mistake: typeof SHOWS[number]): Save => ({ ...mended, fitted: { ...mended.fitted, [part]: { ...mended.fitted[part]!, mistake } } })
   const drooping = (part: string, day: number): Save => ({ ...mended, day, cracks: [{ part, day: day + 9, since: 3 }] })
@@ -215,6 +216,43 @@ describe('a job that did not come out right', () => {
     expect(tiny).toEqual({ x: 103, y: 50 })
   })
 
+  it('has the string round the front of the owl box and not the foot of its post, and the bit that sticks out on a letter and not under it', () => {
+    // 1. Set up: how far down the picture the part you printed goes: the box above its post, and the letters above their stakes
+    const printed = [
+      { name: 'quest-owl-box', from: 6, to: 28, looks: ['moor', 'bees'] },
+      { name: 'quest-white-stones', from: 5, to: 28, looks: ['hello', 'stay'] },
+    ]
+    const sprites = Object.values(places).flatMap(place => place.sprites)
+
+    // 2. Do one thing: see how far down each has its mark, whichever way you answered
+    const downs = printed.flatMap(({ name, from, to, looks }) => looks.map((look) => {
+      const { looks: draw, feet, mark } = sprites.find(sprite => sprite.name === name)!
+      const { height } = typeof draw === 'function' ? draw(look) : draw[look]!()
+      return { name, down: mark!.y - (feet - height), from, to }
+    }))
+
+    // 3. Check: on what you printed, all four times
+    expect(downs.filter(({ down, from, to }) => down >= from && down <= to)).toHaveLength(4)
+  })
+
+  it('has a mark of its own for each, and there is something in every one of them', () => {
+    // 1. Set up: a brush that remembers every dot it is asked for
+    const dots: string[] = []
+    const brush = { fillStyle: '', fillRect: (...at: number[]) => void dots.push(`${brush.fillStyle} ${at.join(',')}`) }
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(brush as never)
+
+    // 2. Do one thing: paint all five
+    const marks = SHOWS.map((mistake) => {
+      dots.length = 0
+      paintMark(mistake, 'quiet')
+      return dots.join(' ')
+    })
+
+    // 3. Check: five pictures, no two the same and none of them empty
+    expect(marks.every(mark => mark !== '')).toBe(true)
+    expect(new Set(marks).size).toBe(SHOWS.length)
+  })
+
   it('has somewhere to be drawn for every one of the sixty', () => {
     // 1. Set up: every picture in the village with a part to it
     const drawn = new Set(pictures.map(({ part }) => part))
@@ -224,6 +262,18 @@ describe('a job that did not come out right', () => {
 
     // 3. Check: none
     expect(nowhere).toEqual([])
+  })
+
+  it('has it on the front of the lens gear’s ring, where the lens does not hide it', () => {
+    // 1. Set up: the ring, which has a lens standing in the middle of it
+    const [ring, lens] = [find('lens-room', 'lens-ring'), find('lens-room', 'lens')]
+
+    // 2. Do one thing: see where the mark goes
+    const mark = ring.mark!
+
+    // 3. Check: below the foot of the lens, and still on the ring
+    expect(mark.y).toBeGreaterThan(lens.feet)
+    expect(mark.y).toBeLessThan(ring.feet)
   })
 
   it('droops from the morning after, and not on the day it went in', () => {
@@ -255,7 +305,7 @@ describe('a job that did not come out right', () => {
     const looks = SHOWS.map(mistake => new Set(wear(CATCH, came(CATCH, mistake), true).map(seen => JSON.stringify(seen))))
 
     // 3. Check: one picture each, with the mistake in it
-    expect(looks.map(({ size }) => size)).toEqual([1, 1, 1, 1])
+    expect(looks.map(({ size }) => size)).toEqual([1, 1, 1, 1, 1])
     expect(looks.map(([only]) => JSON.parse(only!).showing)).toEqual(SHOWS)
   })
 })

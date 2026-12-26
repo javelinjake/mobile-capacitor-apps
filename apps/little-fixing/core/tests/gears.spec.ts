@@ -3,15 +3,19 @@ import type { GearsMove } from '../src/bench/gears'
 import { describe, expect, it } from 'vitest'
 import { solve } from '../src/bench/board-maker'
 import { boards } from '../src/bench/boards'
-import { gearsSkill, inTheTray, inTheWay, litPegs, onThePegs, turnIt } from '../src/bench/gears'
+import { gearsSkill, inTheTray, inTheWay, litPegs, onThePegs, roomBetween, turnIt } from '../src/bench/gears'
+import { everyPart } from '../src/rules/items'
+import { decodeSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { atTheBench, playing } from './bench-start'
+import { fitted, saveWith } from './save-with'
 
 const roller = boards['belt-roller']!
 const every = Object.values(boards)
 const puts = (cogs: Cog[]): GearsMove[] => cogs.map(({ across, down, size }) => ({ do: 'put', peg: { across, down }, size }))
 const turned = (board: Board, cogs: Cog[]) => playing(gearsSkill.move, onThePegs(board), [...puts(cogs), { do: 'turn' }])
 const settled = (board: Board, cogs: Cog[]) => gearsSkill.result(gearsSkill.move(turned(board, cogs), { do: 'settle' }))
+const isSame = (one: Cog, other: Cog) => one.across === other.across && one.down === other.down && one.size === other.size
 const cog = (across: number, down: number, size: number): Cog => ({ across, down, size })
 
 /** A gear of 2, one of 1 and one of 3 that all touch each other. */
@@ -31,7 +35,7 @@ describe('things that move', () => {
     expect([stuck, goes, result]).toEqual([null, 'right', 'neat'])
   })
 
-  it('may go backwards, and that is fine', () => {
+  it('may go backwards, which works and can be seen to', () => {
     // 1. Set up: one gear between the two where there should be two
     const [backwards] = solve(roller).backwards
 
@@ -40,7 +44,7 @@ describe('things that move', () => {
 
     // 3. Check: it goes, the wrong way round, and it still counts
     expect(after.turned!.goes).toBe('backwards')
-    expect(result).toBe('fine')
+    expect(result).toBe('backwards')
   })
 
   it('will not go on when they are too close, and says which is in the way', () => {
@@ -109,7 +113,56 @@ describe('things that move', () => {
   })
 })
 
+describe('a board that nothing has happened to', () => {
+  it('is the very same board: a gear with no peg, one that is already there, one you have not got, and turning it twice', () => {
+    // 1. Set up: a small gear on its peg, turned, which leaves a peg of its own for a big one and no other small one
+    const small = cog(2, 5, 1)
+    const start = playing(gearsSkill.move, onThePegs(roller), [...puts([small]), { do: 'turn' }])
+    const [offTheBoard, sameAgain, notInTheTray] = [cog(10, 1, 2), small, cog(7, 5, 1)]
+
+    // 2. Do one thing: try each of the things that come to nothing
+    const after = [...puts([offTheBoard, sameAgain, notInTheTray]), { do: 'take', peg: notInTheTray } as const, { do: 'turn' } as const].map(move => gearsSkill.move(start, move))
+
+    // 3. Check: there is room for the first and the third, and all the same not one of the five is a new board
+    expect([offTheBoard, notInTheTray].map(gear => inTheWay(start, gear))).toEqual([null, null])
+    expect(after.every(state => state === start)).toBe(true)
+  })
+})
+
+describe('a gear that goes backwards', () => {
+  it('is still going backwards when you open the game again', () => {
+    // 1. Set up: a belt roller fitted like that, another on the shelf, and one settled and not printed yet
+    const save = saveWith({
+      fitted: { 'belt-roller': { ...fitted('belt-roller')['belt-roller']!, mistake: 'backwards' } },
+      shelf: [{ part: 'belt-roller', plastic: 'Nylon', skills: ['gears'], mistake: 'backwards' }],
+      settled: { 'belt-roller': { gears: 'backwards' } },
+    })
+
+    // 2. Do one thing: put it away and read it back
+    const back = decodeSave(village, JSON.parse(JSON.stringify(save)))
+
+    // 3. Check: exactly as it was
+    expect(back).toEqual({ ok: true, value: save })
+  })
+})
+
 describe('“Show me one”', () => {
+  it('takes off whatever is in the way of the right one, so there are never two gears on top of each other', () => {
+    // 1. Set up: every board, with every one gear that goes on it anywhere
+    const starts = every.flatMap(board => board.pegs.flatMap(peg => board.tray.map(size => gearsSkill.move(onThePegs(board), { do: 'put', peg, size }))))
+      .filter(({ on }) => on.length > 0)
+
+    // 2. Do one thing: ask to be shown one, the once
+    const shown = starts.map(state => gearsSkill.move(state, { do: 'show' }))
+
+    // 3. Check: one of the right ones is on, and everything that is on has room for its teeth
+    for (const { board, on } of shown) {
+      const all = [board.turns, ...on, board.must]
+      expect(on.some(gear => board.answer.some(one => isSame(one, gear))), board.id).toBe(true)
+      expect(all.flatMap((one, index) => all.slice(index + 1).filter(other => roomBetween(one, other) < 0)), board.id).toEqual([])
+    }
+  })
+
   it('gets you to one that works on every board, from nothing or from a muddle, and is never neat', () => {
     // 1. Set up: every board, empty, and with a row on it that goes backwards
     const starts = every.flatMap(board => [onThePegs(board), playing(gearsSkill.move, onThePegs(board), puts(solve(board).backwards[0]!))])
@@ -150,9 +203,9 @@ describe('what is lit on a board of pegs', () => {
     expect(hint![0]).toEqual([{ across: 2, down: 5 }, { across: 7, down: 5 }])
   })
 
-  it('leads to a neat job for both repairs that use gears', () => {
-    // 1. Set up: the two repairs with a board of pegs, less the lens gear, which has one for its seventh piece
-    const repairs = village.parts.filter(part => part.gears && !part.pieces).map(({ id }) => id)
+  it('leads to a neat job for everything that uses gears, Mrs Lall’s second drum as well', () => {
+    // 1. Set up: all three parts with a board of pegs, less the lens gear, which has one for its seventh piece
+    const repairs = everyPart(village).filter(part => part.gears && !part.pieces).map(({ id }) => id)
 
     // 2. Do one thing: put on what is lit until nothing is, turn it, and settle for that
     const after = repairs.map((id) => {
@@ -161,8 +214,8 @@ describe('what is lit on a board of pegs', () => {
       return playing(gearsSkill.move, full, [{ do: 'turn' }, { do: 'settle' }])
     })
 
-    // 3. Check: both are neat
-    expect(repairs).toEqual(['belt-roller', 'dome-wheel'])
-    expect(after.map(gearsSkill.result)).toEqual(['neat', 'neat'])
+    // 3. Check: all three are neat
+    expect(repairs).toEqual(['belt-roller', 'dome-wheel', 'drum-gears'])
+    expect(after.map(gearsSkill.result)).toEqual(['neat', 'neat', 'neat'])
   })
 })

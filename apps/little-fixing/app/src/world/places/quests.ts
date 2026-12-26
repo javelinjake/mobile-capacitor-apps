@@ -7,6 +7,7 @@ import { paintBottle, paintBottleOnSand, paintGullAtWork, paintPageNine, paintPe
 import { paintDarkCorner, paintGhostGlow, paintPostcardRack, paintPostcardWall } from '../art/quests/indoors'
 import { paintCertificates, paintEyes, paintJudgingTable, paintOrganCards, paintOwlBox, paintPlatformLetters, paintToffeeTin, paintWatch } from '../art/quests/outdoors'
 import { paintBoxOfBooks, paintLaneShelf, paintLeavesLit, paintLitBench, paintPunch, paintSledge, paintStopLamp, paintStopLampLit, paintStopLight, paintSwapShelf } from '../art/quests/street'
+import { turnsWith } from './backwards'
 import { takeTurns } from './types'
 
 /**
@@ -46,16 +47,17 @@ function paintsOf(looks: Looks) {
 /** The thing itself: broken, mended, and one look for each answer. */
 function made(id: string, x: number, feet: number, looks: Looks, { turns = {}, ...more }: { turns?: Turns } & Partial<Sprite> = {}): Sprite {
   const stage = stageOf(id)
+  const part = thingOf(id).thing.part!
   return {
     name: `quest-${id}`,
     x,
     feet,
-    part: thingOf(id).thing.part,
+    part,
     looks: paintsOf(looks),
     now: (moment) => {
       const look = stage(moment.save)
       const turn = look === null ? undefined : turns[look]
-      return turn ? `${look}/${takeTurns(moment, ...turn)}` : look
+      return turn ? `${look}/${turnsWith(part, moment, ...turn)}` : look
     },
     ...more,
   }
@@ -89,7 +91,7 @@ const SPRITES: Partial<Record<RoomId, Sprite[]>> = {
   ],
   flats: [
     made('chess-set', 29, 143, { broken: () => paintChessSet('broken'), copy: () => paintChessSet('copy'), cat: () => paintChessSet('cat') }),
-    made('second-drum', 192, 31, { broken: () => paintSecondDrum('broken'), mended: frame => paintSecondDrum('mended', frame), street: frame => paintSecondDrum('street', frame), wren: frame => paintSecondDrum('wren', frame) }, { turns: { mended: [2, 0.2], street: [4, 0.4], wren: [2, 0.4] } }),
+    made('second-drum', 192, 31, { broken: () => paintSecondDrum('broken'), mended: frame => paintSecondDrum('mended', frame), street: frame => paintSecondDrum('street', frame), wren: frame => paintSecondDrum('wren', frame) }, { turns: { mended: [6, 0.2], street: [12, 0.4], wren: [6, 0.4] } }),
   ],
   chandlery: [
     made('shop-bell', 87, 143, { broken: () => paintShopBell('broken'), hush: () => paintShopBell('hush'), tune: frame => paintShopBell('tune', frame) }, { turns: { tune: [2, 0.8] } }),
@@ -117,12 +119,12 @@ const SPRITES: Partial<Record<RoomId, Sprite[]>> = {
     made('harbour-steps', 16, 271, { broken: () => paintSteps('broken'), waves: () => paintSteps('waves'), fish: () => paintSteps('fish') }, { layer: 'floor' }),
   ],
   station: [
-    made('white-stones', 239, 321, { broken: () => paintPlatformLetters('broken'), hello: () => paintPlatformLetters('hello'), stay: () => paintPlatformLetters('stay') }),
+    made('white-stones', 239, 321, { broken: () => paintPlatformLetters('broken'), hello: () => paintPlatformLetters('hello'), stay: () => paintPlatformLetters('stay') }, { mark: { x: 279, y: 291 } }),
     made('watch', 386, 169, { broken: () => paintWatch('broken'), mended: () => paintWatch('mended'), right: () => paintWatch('right'), early: () => paintWatch('early') }),
   ],
   allotments: [
     brought('humming-shed', 601, 129, paintEyes),
-    made('owl-box', 512, 143, { broken: () => paintOwlBox('broken'), moor: () => paintOwlBox('moor'), bees: frame => paintOwlBox('bees', frame === 5) }, { turns: { bees: [6, 0.5] } }),
+    made('owl-box', 512, 143, { broken: () => paintOwlBox('broken'), moor: () => paintOwlBox('moor'), bees: frame => paintOwlBox('bees', frame === 5) }, { turns: { bees: [6, 0.5] }, mark: { x: 526, y: 115 } }),
     brought('fitz-certificates', 140, 257, paintCertificates),
     made('judging-table', 388, 255, { broken: () => paintJudgingTable('broken'), fair: () => paintJudgingTable('fair'), inch: () => paintJudgingTable('inch') }),
   ],

@@ -4,7 +4,8 @@ import { box, picture, stamp } from './paint'
 
 /**
  * What a job that did not come out right looks like, drawn once and put on whatever it is. A thing in the wrong plastic
- * hangs its head. Everything else gets a small mark beside it: a mallet, a bow of string, a bit that sticks out.
+ * hangs its head. Everything else gets a small mark beside it: a mallet, a bow of string, a bit that sticks out, an arrow going
+ * back the way it came.
  */
 
 /** `quiet` is most of the time, and `loud` is now and then, when it squeaks or rattles. */
@@ -50,6 +51,20 @@ const NUB = [
   '.KKKKKK.',
 ]
 
+/** An arrow that sets out one way and comes back the other. */
+const BACK = [
+  '...KK........',
+  '..KWK........',
+  '.KWWKKKKKK...',
+  'KWWWWWWWWWK..',
+  '.KWWKKKKWWWK.',
+  '..KWK...KWWK.',
+  '...KK...KWWK.',
+  '..KKKKKKWWWK.',
+  '..KWWWWWWWK..',
+  '..KKKKKKKK...',
+]
+
 /** Little lines in the air, where a noise is coming from. */
 const SQUEAK = ['.....W..', '..W..W..', '...W.W..', 'W.......', '.WW...WW']
 const RATTLE = ['W......W', '.W....W.', 'W......W', '.W....W.', 'W......W', '.W....W.']
@@ -85,6 +100,9 @@ export function paintMark(showing: Exclude<Showing, 'droops'>, look: MarkLook): 
       case 'sticks-out':
         put(NUB, 13, 2)(brush)
         box(brush, INK.P!, 12, 4, 1, 2)
+        break
+      case 'backwards':
+        put(BACK, 5, 4)(brush)
         break
     }
   })

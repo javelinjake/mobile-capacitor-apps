@@ -37,7 +37,7 @@ export const hello: QuestWords = {
       where: 'across the lines, at the station',
       broken: 'A grass bank, and some stones saying HELLO to nobody in particular.',
       waiting: 'The photograph’s in the jam jar. Everything on this railway is filed somewhere.',
-      measured: 'There’s a ticket in the photograph, so you know how tall. They’ll be up on that bank in all weathers.',
+      measured: 'Arthur’s hat is by the H in the photograph. Copy that H, and the rest will match. It’ll rain on all of them.',
       fitted: [tell('Up they go, one at a time. You stand back. So does Arthur. He goes back quite a long way.')],
       cracked: 'One of the letters has come down. I’d rather not say what it says now. Could we have it again?',
     },
