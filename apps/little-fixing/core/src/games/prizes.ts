@@ -2,6 +2,7 @@ import type { Rng } from '@ld/utils/random/rng'
 import type { Card, FinishId, GameId, Save, Village } from '../rules/types'
 import type { DuckId } from './ducks'
 import type { PrizeKind } from './numbers'
+import { finishesByVan } from '../rules/deliveries'
 import { createDice } from '../rules/dice'
 import { addFinish } from '../rules/finishes'
 import { hasRoomForACard, isBoardUp } from './board'
@@ -27,9 +28,9 @@ export const EGG = 'dragon-eggs'
 export const RUNS: Record<GameId, 'Olwen' | 'Mr Cole'> = { 'hook-a-duck': 'Olwen', 'claw': 'Mr Cole' }
 
 /**
- * Everything one game has to give away today, shuffled: the ducks you have not got, the finishes that are sold, eggs, and
- * a card. Nothing is ever offered with nowhere to put it, so there are no ducks once you have all nine, and no cards
- * until there is a board with room on it.
+ * Everything one game has to give away today, shuffled: the ducks you have not got, the finishes you could buy, eggs, and a
+ * card. Nothing is ever offered with nowhere to put it, so there are no ducks once you have all nine, no finishes until you
+ * have a stall to use one for, and no cards until there is a board with room on it.
  */
 export interface Prizes {
   ducks: DuckId[]
@@ -41,7 +42,7 @@ export function prizesToday(village: Village, save: Save, game: GameId, isUp = i
   const dice = createDice(save, `prizes-${game}`)
   return {
     ducks: dice.fork('ducks').shuffle(ducksToWin(save).map(({ id }) => id)),
-    finishes: dice.fork('finishes').shuffle(village.finishes.filter(({ costs }) => costs !== undefined).map(({ id }) => id)),
+    finishes: dice.fork('finishes').shuffle(finishesByVan(village, save).map(({ id }) => id)),
     card: isUp && hasRoomForACard(save) ? cardFrom(village, save, game, dice.fork('card')) : null,
   }
 }

@@ -25,10 +25,10 @@ export function todaysGo(save: Save, game: GameId) {
   return go?.day === save.day ? go : null
 }
 
-/** How many tries are left in today's go. */
+/** How many tries are left in today's go. Never fewer than none, if a go ever comes to have fewer tries in it. */
 export function triesLeft(village: Village, save: Save, game: GameId): number {
   const go = todaysGo(save, game)
-  return !isWorking(village, save, game) || go?.won ? 0 : TRIES[game] - (go?.tries ?? 0)
+  return !isWorking(village, save, game) || go?.won ? 0 : Math.max(0, TRIES[game] - (go?.tries ?? 0))
 }
 
 export const canPlay = (village: Village, save: Save, game: GameId): boolean => triesLeft(village, save, game) > 0

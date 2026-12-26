@@ -76,7 +76,8 @@ export function toldAfter(village: Village, save: Save, game: GameId, prize: Pri
   if (!won)
     return { save, says: [] }
   const duck = prize?.kind === 'duck' ? [duckLines[prize.duck]] : []
+  const theirs = theySay[game][won]
   return isMinded(village, save, game)
-    ? { save, says: [...tell(...duck), { who: RUNS[game], words: theySay[game][won] }] }
+    ? { save, says: [...tell(...duck), { who: RUNS[game], words: theirs[save.day % theirs.length]! }] }
     : { save, says: tell(...duck, nobodySays[game][won === 'nothing' ? 'nothing' : 'won']) }
 }

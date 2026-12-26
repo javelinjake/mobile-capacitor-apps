@@ -1,10 +1,10 @@
-import type { Grip } from '../src/games'
+import type { Grip, PrizeKind } from '../src/games'
 import type { Fitted, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
-import { caseToday, CLAW, CLAW_STARTS, dropClaw, gripOf, holdsOn, slideBy, slideTo, underTheClaw } from '../src/games'
+import { caseToday, CLAW, CLAW_STARTS, dropClaw, gripOf, holdsOn, prizesToday, slideBy, slideTo, underTheClaw } from '../src/games'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
-import { saveWith } from './save-with'
+import { fitted, saveWith } from './save-with'
 
 /** How the finger went in: neat, well enough, with a bit sticking out, and in the wrong plastic. */
 const FINGERS: Record<'neat' | 'fine' | 'sticksOut' | 'droopy', Fitted> = {
@@ -16,7 +16,7 @@ const FINGERS: Record<'neat' | 'fine' | 'sticksOut' | 'droopy', Fitted> = {
 function arcade(finger: keyof typeof FINGERS, changes: Partial<Save> = {}) {
   return saveWith({
     day: 12,
-    fitted: { 'claw-finger': FINGERS[finger] },
+    fitted: { ...fitted('stall-pegs'), 'claw-finger': FINGERS[finger] },
     cracks: finger === 'droopy' ? [{ part: 'claw-finger', day: 15, since: 10 }] : [],
     ...changes,
   })
@@ -52,9 +52,11 @@ describe('the claw', () => {
     // 2. Do one thing: ask how each grips
     const grips = saves.map(save => gripOf(village, save))
 
-    // 3. Check: a neat one best, and the middle of a thing is always a better bet than the edge
+    // 3. Check: a neat one best, the middle of a thing is always a better bet than the edge, and a spool is heavier than a duck
     expect(grips).toEqual<Grip[]>(['neat', 'fine', 'poor', 'poor'])
     expect((['neat', 'fine', 'poor'] as const).every(grip => holdsOn(grip, 'egg', true) > holdsOn(grip, 'egg', false))).toBe(true)
+    expect(holdsOn('fine', 'finish', true)).toBe(holdsOn('fine', 'duck', true) - CLAW.slips.finish)
+    expect(CLAW.slips.finish).toBeGreaterThan(CLAW.slips.duck)
   })
 
   it('goes as far as the glass in every direction, and says what it is over', () => {
@@ -86,6 +88,36 @@ describe('the claw', () => {
     expect(days.every(save => caseToday(village, save).some(({ prize, across, back }) => !prize && across === CLAW.bear[0] && back === CLAW.bear[1]))).toBe(true)
   })
 
+  it('has a duck in the case about every other day, and a card on any day there is a board to pin it to', () => {
+    // 1. Set up: two hundred days, and what there would be to win with a board up
+    const days = Array.from({ length: 200 }, (_, index) => arcade('neat', { day: 11 + index }))
+    const kindsIn = (things: ReturnType<typeof caseToday>) => things.flatMap(({ prize }) => prize ? [prize.kind] : [])
+
+    // 2. Do one thing: look in the case on each, and once more with the board
+    const kinds = days.map(save => kindsIn(caseToday(village, save)))
+    const withBoard = kindsIn(caseToday(village, days[0]!, prizesToday(village, days[0]!, 'claw', true)))
+
+    // 3. Check: ducks on some days and not on others, never two at once, and no card but on the last
+    const ducks = kinds.map(day => day.filter(kind => kind === 'duck').length)
+    expect(Math.max(...ducks)).toBe(1)
+    expect(ducks.filter(Boolean).length).toBeGreaterThan(70)
+    expect(ducks.filter(Boolean).length).toBeLessThan(130)
+    expect(kinds.flat()).not.toContain('card')
+    expect(withBoard.filter(kind => kind === 'card')).toHaveLength(1)
+  })
+
+  it('has an egg in place of a spool until you have a stall to use one for', () => {
+    // 1. Set up: the same day with a stall and without
+    const [without, withOne] = [arcade('neat', { fitted: { 'claw-finger': FINGERS.neat } }), arcade('neat')]
+
+    // 2. Do one thing: look in the case
+    const count = (save: Save, kind: PrizeKind) => caseToday(village, save).filter(({ prize }) => prize?.kind === kind).length
+    const found = [without, withOne].map(save => [count(save, 'egg'), count(save, 'finish')])
+
+    // 3. Check: as many things in it either way
+    expect(found).toEqual([[CLAW.eggs + CLAW.finishes, 0], [CLAW.eggs, CLAW.finishes]])
+  })
+
   it('does not count bare floor or the bear as your go', () => {
     // 1. Set up: a case with a bear in it
     const save = arcade('neat')
@@ -115,7 +147,29 @@ describe('the claw', () => {
     // 3. Check: what came of it is on the save, and there is not another go in it today
     expect(won.save.goes.claw).toEqual({ day: 12, tries: 1, won: won.thing!.prize!.kind })
     expect(slipped.save.goes.claw).toEqual({ day: 12, tries: 1, won: 'nothing' })
-    expect(again.map(({ save }) => save)).toEqual([won.save, slipped.save])
+    expect(again.map(({ save, came }) => [save, came])).toEqual([[won.save, 'floor'], [slipped.save, 'floor']])
+    expect(again.map(({ save }, index) => save === [won, slipped][index]!.save)).toEqual([true, true])
     expect(dropClaw(village, { ...newSave(1), day: 12 }, [], CLAW_STARTS).came).toBe('floor')
+  })
+
+  it('says why it slipped only when that is so: the same day, it would have held over the middle, or with a neat finger', () => {
+    // 1. Set up: five hundred villages with a finger that will do, dropped on the edge of something, and with a neat one, on the middle
+    const seeds = Array.from({ length: 500 }, (_, seed) => seed)
+    const dropped = (finger: keyof typeof FINGERS, seed: number, aside: number) => {
+      const save = arcade(finger, { seed })
+      const [thing] = prizesIn(save)
+      return dropClaw(village, save, caseToday(village, save), { across: thing!.across + aside, back: thing!.back })
+    }
+
+    // 2. Do one thing: drop it in all of them
+    const [edges, best] = [seeds.map(seed => dropped('fine', seed, 1)), seeds.map(seed => dropped('neat', seed, 0))]
+
+    // 3. Check: what it says would have held does hold, every time, and with nothing to be done better it was only bad luck
+    const because = (why: string) => seeds.filter(seed => edges[seed]!.why === why)
+    expect(because('edge').length).toBeGreaterThan(20)
+    expect(because('edge').filter(seed => dropped('fine', seed, 0).came !== 'won')).toEqual([])
+    expect(because('finger').length).toBeGreaterThan(10)
+    expect(because('finger').filter(seed => dropped('neat', seed, 1).came !== 'won')).toEqual([])
+    expect(new Set(best.map(({ why }) => why))).toEqual(new Set([undefined, 'luck']))
   })
 })

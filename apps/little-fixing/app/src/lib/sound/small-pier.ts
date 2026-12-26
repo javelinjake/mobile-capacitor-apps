@@ -9,9 +9,9 @@ function bubble(samples: Float32Array, at: number, hertz: number, gain: number) 
   addTone(samples, { at, seconds: 0.09, frequency: hertz, slideTo: hertz * 1.7, gain, decay: 44 })
 }
 
-/** A duck going by under the hook. It is there to play by ear, and it is hardly there. */
+/** A duck coming to the hook. It is there to play by ear, so it is soft, and it can be heard. */
 function drawDuckBy(samples: Float32Array) {
-  bubble(samples, 0, 620, 0.045)
+  bubble(samples, 0, 620, 0.06)
 }
 
 /** The hook going into the water. */

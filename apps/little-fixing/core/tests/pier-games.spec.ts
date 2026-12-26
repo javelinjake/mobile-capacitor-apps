@@ -9,7 +9,7 @@ import { sleepsInUntil } from '../src/play/sleeping-in'
 import { talkTo } from '../src/play/talk'
 import { village } from '../src/rules/village'
 import { HAS_A_GO, KINDS, playThrough, roughWalks } from '../src/simulate'
-import { afterAGo, bathOf, duckLines, gameTalk, mistakeLook, nobodySays, partWords, scenes, theySay } from '../src/story'
+import { afterAGo, bathOf, duckLines, gameOffers, gameTalk, mistakeLook, nobodySays, partWords, scenes, theySay } from '../src/story'
 import { everywhere, fitted, saveWith } from './save-with'
 
 const RINGS = OPENS_WITH['hook-a-duck']
@@ -121,11 +121,26 @@ describe('the two who run them', () => {
     const days: Save['goes'][] = [{}, ...WINS.map(won => ({ [game]: { day: 20, tries: 1, won } }))]
 
     // 2. Do one thing: talk all day, each time
-    const heard = days.map(day => gameTalk[who].filter(({ says }) => over(who, { goes: day }).has(says)).map(({ says }) => says))
+    const heard = days.map(day => [...gameOffers[who], ...gameTalk[who]].filter(({ says }) => over(who, { goes: day }).has(says)).map(({ says }) => says))
 
     // 3. Check: one thing each time that belongs to that day and to no other
     expect(heard.map(({ length }) => length)).toEqual(days.map(() => 1))
     expect(new Set(heard.flat()).size).toBe(days.length)
+  })
+
+  it('do not go on about a go you have not had: the news comes first, and that is only now and then', () => {
+    // 1. Set up: the light is lit, and there is a free go waiting on each game
+    const lens = village.parts.find(({ id }) => id === 'lens-gear')!
+    const save = onThePier({ day: 60, lastFitted: { 'Olwen': 60, 'Mr Cole': 60 }, seen: scenes.map(({ id }) => id), fitted: { ...onThePier().fitted, 'lens-gear': { day: 48, plastic: lens.plastic, pieces: lens.pieces! } } })
+
+    // 2. Do one thing: talk to each of them ninety times over a day
+    const talk = (['Olwen', 'Mr Cole'] as const).map(who => Array.from({ length: 90 }, (_, turn) => talkTo(village, { ...save, minute: 9 * 60 + turn * 7 }, who).says[0]!.words))
+
+    // 3. Check: they do mention it, and not one time in five
+    const waiting = [gameOffers.Olwen, gameOffers['Mr Cole']].map(([offer]) => offer!.says)
+    const times = talk.map((words, index) => words.filter(line => line === waiting[index]).length)
+    expect(Math.min(...times)).toBeGreaterThan(0)
+    expect(Math.max(...times)).toBeLessThan(18)
   })
 
   it('have something for a slip that was the finger’s fault, and for somebody with all nine ducks', () => {
@@ -166,11 +181,25 @@ describe('the two who run them', () => {
     // 3. Check: the duck and then Olwen, Olwen by herself, nobody, and the duck with something to read
     expect(isMinded(village, alone, 'hook-a-duck')).toBe(false)
     expect(heard.map(({ says }) => says.map(({ who, words }) => [who, words]))).toEqual([
-      [[null, duckLines['duck-swan']], ['Olwen', theySay['hook-a-duck'].duck]],
-      [['Olwen', theySay['hook-a-duck'].nothing]],
+      [[null, duckLines['duck-swan']], ['Olwen', theySay['hook-a-duck'].duck[20 % 3]]],
+      [['Olwen', theySay['hook-a-duck'].nothing[20 % 3]]],
       [],
       [[null, duckLines['duck-swan']], [null, nobodySays['hook-a-duck'].won]],
     ])
+  })
+})
+
+describe('what is said the moment you turn away', () => {
+  it('is not what was said yesterday or the day before, however the go ended', () => {
+    // 1. Set up: three days running, each game ending the same way every time
+    const days = [20, 21, 22]
+    const ends = (['hook-a-duck', 'claw'] as const).flatMap(game => WINS.map(won => days.map(day => ({ game, save: onThePier({ day, goes: goes(won, day) }) }))))
+
+    // 2. Do one thing: turn away each time
+    const heard = ends.map(three => three.map(({ game, save }) => toldAfter(village, save, game, null).says[0]!.words))
+
+    // 3. Check: three different things, for all ten ways it can end
+    expect(heard.map(words => new Set(words).size)).toEqual(ends.map(() => 3))
   })
 })
 
@@ -191,6 +220,17 @@ describe('the ducks on your bath', () => {
     expect(two.map(([, line]) => line).sort()).toEqual([duckLines['duck-admiral'], duckLines['duck-margaret']].sort())
     expect(all[0]).toBe(bathOf.all)
     expect(label(withDucks(1), BATH)).toBe('Look at your ducks')
+  })
+
+  it('do not hide what is wrong with the bracket over them', () => {
+    // 1. Set up: a duck, under a bracket in the wrong plastic that has begun to droop
+    const save = onThePier({ fitted: { [BATH]: { day: 18, plastic: 'PLA', pieces: 1 } }, cracks: [{ part: BATH, day: 24, since: 18 }], finds: { 'duck-swan': 1 } })
+
+    // 2. Do one thing: look at it
+    const words = said(save, BATH)
+
+    // 3. Check: the duck, and then the bracket
+    expect(words).toEqual([bathOf.one, duckLines['duck-swan'], mistakeLook(BATH, 'droops')])
   })
 
   it('wait their turn while the shower wants seeing to', () => {

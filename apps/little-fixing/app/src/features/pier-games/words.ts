@@ -1,4 +1,4 @@
-import type { Grip, InCase, Over, Pond, Prize, PrizeKind } from '@ld/little-fixing-core'
+import type { Grip, InCase, Over, Pond, Prize, PrizeKind, WhySlipped } from '@ld/little-fixing-core'
 import { duckCalled, fromTheHook, prizeGoes, TRIES, village } from '@ld/little-fixing-core'
 
 /** Everything the pages of the two games say. What Olwen and Mr Cole say about them is in the story. */
@@ -41,10 +41,11 @@ function whereabouts(far: number): string {
 const pondWon = (number: number, prize: Prize) => `Number ${number}! ${youWon(prize)}`
 const MISSED = { early: 'Too soon. That one was still on her way.', late: 'Too late. That one had just gone by.' } as const
 
-export function pondSaying(pond: Pond, left: number): string {
+/** `isUp` once a duck that is on the hook has come up and been turned over. What is underneath is not given away before that. */
+export function pondSaying(pond: Pond, left: number, isUp: boolean): string {
   const { ducks, caught, isHeld, over, missed } = pond
   if (caught !== null)
-    return pondWon(ducks[caught]!.number, ducks[caught]!.prize)
+    return isUp ? pondWon(ducks[caught]!.number, ducks[caught]!.prize) : 'Got one! Up it comes.'
   if (left === 0)
     return `${MISSED[missed ?? 'late']} That was the last try. They’ll be back tomorrow.`
   if (isHeld)
@@ -68,23 +69,34 @@ const ROWS = ['at the front', 'in the middle row', 'at the back'] as const
 export const placeIn = ({ across, back }: Over) => `${across === 0 ? 'by the chute' : `${across} along`}, ${ROWS[back]}`
 
 /** What a thing in the case is, for the list of them. */
-export const thingIs = ({ prize }: InCase) => prize ? prizeIs(prize) : 'the bear'
+export const thingIs = ({ prize }: Pick<InCase, 'prize'>) => prize ? prizeIs(prize) : 'the bear'
 
-export type ClawSaying = 'floor' | 'bear' | 'slipped' | 'won' | 'going' | null
+/** Why it let go, when that is something you could do about it, and only when it is true. */
+const SLIPPED: Record<WhySlipped, string> = {
+  edge: 'It only had it by the edge, and it slipped. The middle would have held. Another go tomorrow.',
+  finger: 'It had it, and it slipped. A neater finger would have held on. You can always print another.',
+  luck: 'It had it. It really had it. Then it slipped. There’s another go tomorrow.',
+}
+
+/** What has become of it: `start` is before you have touched anything. */
+export type ClawSaying = 'start' | 'going' | 'floor' | 'bear' | 'won' | WhySlipped | null
 
 export function clawSaying(came: ClawSaying, over: Over, under: { thing: InCase, isMiddle: boolean } | null): string {
   switch (came) {
+    case 'start': return 'Slide it over something you like, and drop it. You get one go a day.'
     case 'going': return 'Down it goes.'
     case 'floor': return 'It’s picked up some air, and put it down again. That wasn’t a go. Have another.'
     case 'bear': return 'It lifted the bear, had a look at him, and put him back. That wasn’t a go.'
-    case 'slipped': return 'It had it. It really had it. Then it slipped. There’s another go tomorrow.'
     case 'won': return `It held on! ${under?.thing.prize ? youWon(under.thing.prize) : ''}`
+    case 'edge':
+    case 'finger':
+    case 'luck': return SLIPPED[came]
   }
   if (!under)
     return `Over bare floor, ${placeIn(over)}.`
   if (!under.thing.prize)
     return 'Over the bear. He isn’t a prize. He lives here.'
-  return under.isMiddle ? `Over ${prizeIs(under.thing.prize)}. Right in the middle.` : `Over the edge of ${prizeIs(under.thing.prize)}.`
+  return under.isMiddle ? `Over ${prizeIs(under.thing.prize)}. Right in the middle.` : `Over the edge of ${prizeIs(under.thing.prize)}. The middle holds better.`
 }
 const FROM_THE_CHUTE: Over = { across: 0, back: 0 }
 export const LONGEST_CLAW = clawSaying('won', FROM_THE_CHUTE, { thing: { ...FROM_THE_CHUTE, prize: { kind: 'duck', duck: LONGEST_DUCK } }, isMiddle: true })

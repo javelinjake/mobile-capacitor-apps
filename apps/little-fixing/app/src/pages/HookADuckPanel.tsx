@@ -56,7 +56,7 @@ export function HookADuckPanel({ shown: { save }, style, play }: PageProps<'pond
   const { pond, lower, hold, letGo, choose, getNow } = usePond(begin, {
     isCalm,
     onFrame,
-    onDuckBy: () => sound.play('duck-by'),
+    onComing: () => sound.play('duck-by'),
     onDip: () => sound.play('hook-dip'),
     onMissed: ({ ducks }) => play.act(before => hookedOut(village, before, { ducks, caught: null }), true),
     onCaught({ ducks, caught }) {
@@ -67,14 +67,20 @@ export function HookADuckPanel({ shown: { save }, style, play }: PageProps<'pond
   })
   const { caught, isHeld } = pond
   const isOver = caught !== null || left === 0
-  const isReady = useLookFirst(isOver)
   const won = caught === null ? null : pond.ducks[caught]!.prize
+  /** It takes a moment to come up and be turned over, and nothing on the page says what it is until you have seen it. */
+  const [hasComeUp, setHasComeUp] = useState(false)
+  const isUp = caught !== null && (isCalm || hasComeUp)
   useEffect(() => {
     if (caught === null)
       return
-    const timer = setTimeout(() => sound.play('winner'), isCalm ? 0 : COMES_UP)
+    const timer = setTimeout(() => {
+      setHasComeUp(true)
+      sound.play('winner')
+    }, isCalm ? 0 : COMES_UP)
     return () => clearTimeout(timer)
   }, [caught, isCalm])
+  const isReady = useLookFirst(caught === null ? isOver : isUp)
   /** Half way through a go there is nothing to say, and it only goes. */
   const leave = () => play.act(before => toldAfter(village, before, 'hook-a-duck', won))
 
@@ -139,7 +145,7 @@ export function HookADuckPanel({ shown: { save }, style, play }: PageProps<'pond
           <canvas ref={canvas} width={width} height={height} className="lf-bench ld-fade-in" style={{ width: width * pixel, height: height * pixel }} />
         </div>
       )}
-      saying={pondSaying(pond, left)}
+      saying={pondSaying(pond, left, isUp)}
       longest={LONGEST_POND}
       style={style}
       isCalm={isCalm}
@@ -154,8 +160,8 @@ export function HookADuckPanel({ shown: { save }, style, play }: PageProps<'pond
         </>
       )}
     >
-      <p className="sr-only">Hold the water, and the left and right arrow keys go from one duck to the next.</p>
-      <PrizeList kinds={kinds} won={won?.kind ?? null} />
+      <p className="sr-only">There’s a small sound as each duck comes to the hook. Or hold the water, and the left and right arrow keys go from one duck to the next. Nobody can tell them apart.</p>
+      <PrizeList kinds={kinds} won={isUp ? won!.kind : null} />
       <div className={`flex gap-2 ${isOver ? 'invisible' : ''}`}>
         <button type="button" aria-label="The duck before" className={`lf-turn ${isHeld ? '' : 'invisible'}`} onClick={() => step(-1)}>
           <span aria-hidden="true">←</span>

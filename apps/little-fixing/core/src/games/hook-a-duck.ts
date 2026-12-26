@@ -45,7 +45,9 @@ export interface Pond {
 export function beginPond(village: Village, save: Save, isHeld = false, prizes = prizesToday(village, save, 'hook-a-duck')): Pond {
   const { under, insteadOf } = HOOK_A_DUCK
   const wanted = NUMBERS.flatMap(kind => Array.from<PrizeKind>({ length: under[kind] }).fill(kind))
-  const kinds = wanted.map((kind, index) => prizeOf(kind, prizes) ? kind : insteadOf[index % insteadOf.length]!)
+  const isHad = (kind: PrizeKind) => prizeOf(kind, prizes) !== null
+  const others = insteadOf.filter(isHad)
+  const kinds = wanted.map((kind, index) => isHad(kind) ? kind : others[index % others.length]!)
   const ducks = createDice(save, 'pond').shuffle(kinds).map(kind => ({ number: NUMBERS.indexOf(kind) + 1, prize: prizeOf(kind, prizes)! }))
   const pond: Pond = { ducks, turn: 0, isHeld: false, over: 0, hook: 'up', since: 0, caught: null, misses: 0, missed: null }
   return isHeld ? holdWater(pond) : pond
@@ -64,6 +66,16 @@ export function fromTheHook({ ducks, turn }: Pick<Pond, 'ducks' | 'turn'>, duck:
 export function nearestDuck(pond: Pick<Pond, 'ducks' | 'turn'>): number {
   const far = pond.ducks.map((_, duck) => Math.abs(fromTheHook(pond, duck)))
   return far.indexOf(Math.min(...far))
+}
+
+/**
+ * One is just coming to the hook, a little before its ring is under it. That is when there is a sound, because nobody
+ * presses the very moment they hear something: whoever waits for it and then presses has that duck.
+ */
+export function isComing(before: Pond, after: Pond): boolean {
+  const { soundsAt } = HOOK_A_DUCK
+  const duck = nearestDuck(after)
+  return fromTheHook(before, duck) < -soundsAt && fromTheHook(after, duck) >= -soundsAt
 }
 
 /** The one the hook would come down on this moment, or null over open water. */

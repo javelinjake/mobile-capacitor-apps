@@ -1,6 +1,6 @@
 import type { InCase, Save } from '@ld/little-fixing-core'
 import type { MockInstance } from 'vitest'
-import { caseToday, CLAW, CLAW_STARTS, dropClaw, DUCKS, find, isWorking, village } from '@ld/little-fixing-core'
+import { caseToday, CLAW, CLAW_STARTS, dropClaw, DUCKS, find, isWorking, slideBy, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { TAKES } from '@/features/pier-games/claw/drop'
@@ -56,7 +56,7 @@ const prizes = (save: Save) => caseToday(village, save).filter(({ prize }) => pr
 const bear = (save: Save) => caseToday(village, save).find(({ prize }) => !prize)!
 
 describe('the claw', () => {
-  it('goes a square for each press of an arrow, says what it is over, and stops at the glass', () => {
+  it('says what to do until you touch it, and then what it is over: a square for each press of an arrow, as far as the glass', () => {
     // 1. Set up: the claw by the chute
     atTheCase()
     const first = said()
@@ -70,7 +70,7 @@ describe('the claw', () => {
     const isAtTheEnd = (name: string) => screen.getByRole('button', { name }).getAttribute('aria-disabled') === 'true'
 
     // 3. Check: it said where it was each time, and it is still inside
-    expect([first, second]).toEqual(['Over bare floor, by the chute, at the front.', 'Over bare floor, 1 along, at the front.'])
+    expect([first, second]).toEqual(['Slide it over something you like, and drop it. You get one go a day.', 'Over bare floor, 1 along, at the front.'])
     expect(third).toBe(`Over bare floor, ${CLAW.across - 1} along, at the front.`)
     expect(['Left', 'Right', 'Further back', 'Nearer'].map(isAtTheEnd)).toEqual([false, true, true, false])
   })
@@ -90,6 +90,45 @@ describe('the claw', () => {
     expect(said()).toBe(`Over ${thingIs(thing!)}. Right in the middle.`)
   })
 
+  it('goes to anything on that list in one press, as far as anybody with a thumb on the glass', () => {
+    // 1. Set up: the case, and the thing furthest from the chute
+    const { shown } = atTheCase()
+    const furthest = prizes(shown().save).reduce((far, thing) => thing.across + thing.back > far.across + far.back ? thing : far)
+
+    // 2. Do one thing: press it on the list
+    press(`${thingIs(furthest)}, ${furthest.across} along, ${['at the front', 'in the middle row', 'at the back'][furthest.back]}`)
+
+    // 3. Check: right over it, with nothing dropped
+    expect(said()).toBe(`Over ${thingIs(furthest)}. Right in the middle.`)
+    expect(shown().save.goes).toEqual({})
+  })
+
+  it('tells you when it slipped because of the edge or the finger, so there is something to do about it tomorrow', () => {
+    // 1. Set up: for each reason there is, the first day the rules give it, with a finger that will do and the claw over an edge
+    const over = (thing: InCase) => slideBy(thing, { across: 1 })
+    const find = (why: string) => Array.from({ length: 200 }, (_, index) => 20 + index).find((day) => {
+      const { save } = atTheCase({ day, fitted: finger({ plastic: 'PLA' }) }).shown()
+      cleanup()
+      return dropClaw(village, save, caseToday(village, save), over(prizes(save)[0]!)).why === why
+    })!
+
+    // 2. Do one thing: drop it on each of those days
+    const words = ['edge', 'finger', 'luck'].map((why) => {
+      const { shown } = atTheCase({ day: find(why), fitted: finger({ plastic: 'PLA' }) })
+      goOver(over(prizes(shown().save)[0]!))
+      press('Drop it')
+      wait(TAKES.slipped + 100)
+      const line = said()
+      cleanup()
+      return line
+    })
+
+    // 3. Check: the middle, a neater finger, and neither
+    expect(words[0]).toContain('The middle would have held.')
+    expect(words[1]).toContain('A neater finger would have held on.')
+    expect(words[2]).toMatch(/^It had it\. It really had it\./)
+  })
+
   it('settles what comes of it the moment you drop it, and tells you once you have seen it', () => {
     // 1. Set up: the claw over the middle of something, and what the rules say will come of it
     const { shown } = atTheCase()
@@ -106,7 +145,7 @@ describe('the claw', () => {
     // 3. Check: kept at once, nothing given away while it was still on its way, and the same thing at the end of it
     expect(kept).toEqual(comes.save.goes)
     expect(going).toBe('Down it goes.')
-    expect(said()).toMatch(comes.came === 'won' ? /^It held on! / : /^It had it\. /)
+    expect(said()).toMatch(comes.came === 'won' ? /^It held on! / : /slipped\./)
   })
 
   it('does not count bare floor or the bear as a go', () => {
@@ -225,7 +264,7 @@ describe('the claw', () => {
     press('Drop it')
 
     // 3. Check: it has already happened, and nothing moved to show it
-    expect(said()).toMatch(/^It (held on|had it)/)
+    expect(said()).toMatch(/^It held on!|slipped\./)
     expect(frames).not.toHaveBeenCalled()
   })
 
@@ -257,7 +296,7 @@ describe('the claw', () => {
 
     // 2. Do one thing: hang over the middle and the edge of each, win it, and see every other end there is
     const over = things.flatMap(thing => [true, false].map(isMiddle => clawSaying(null, thing, { thing, isMiddle })))
-    const ends = things.flatMap(thing => (['won', 'floor', 'bear', 'slipped', 'going'] as const).map(came => clawSaying(came, thing, { thing, isMiddle: true })))
+    const ends = things.flatMap(thing => (['start', 'won', 'floor', 'bear', 'edge', 'finger', 'luck', 'going'] as const).map(came => clawSaying(came, thing, { thing, isMiddle: true })))
 
     // 3. Check: nothing is longer than the room that is kept
     expect([...over, ...ends].filter(words => words.length > LONGEST_CLAW.length)).toEqual([])

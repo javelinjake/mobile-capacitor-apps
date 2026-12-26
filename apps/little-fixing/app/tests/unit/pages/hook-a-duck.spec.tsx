@@ -3,6 +3,7 @@ import type { MockInstance } from 'vitest'
 import { beginPond, DUCKS, find, fromTheHook, HOOK_A_DUCK, moveWater, nearestDuck, NUMBERS, village, yourDucks } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { COMES_UP } from '@/features/pier-games/duck/paint-pond'
 import { onTheWater, planPond } from '@/features/pier-games/duck/plan'
 import { LONGEST_POND, pondSaying, prizeIs } from '@/features/pier-games/words'
 import { haptics } from '@/lib/feedback'
@@ -29,7 +30,8 @@ afterEach(() => {
 })
 
 const RINGS = 'hook-a-duck-rings'
-const MENDED: Partial<Save> = { day: 20, minute: 12 * 60, fitted: { [RINGS]: { day: 1, plastic: find(village, RINGS).plastic, pieces: 1 } } }
+const mended = (part: string) => ({ [part]: { day: 1, plastic: find(village, part).plastic, pieces: 1 } })
+const MENDED: Partial<Save> = { day: 20, minute: 12 * 60, fitted: { ...mended(RINGS), ...mended('stall-pegs') } }
 /** At the pond, with today's go still to be had. */
 const atThePond = (patch: Partial<Save> = {}) => openPage({ kind: 'pond' }, { save: { ...MENDED, ...patch } })
 
@@ -67,10 +69,15 @@ describe('hook a duck', () => {
     fireEvent.pointerDown(screen.getByRole('button', { name: 'Lower the hook' }), { pointerId: 1 })
     wait(400)
 
-    // 3. Check: a number, what it wins, and that go is over on the save before anybody has pressed anything else
+    // 3. Check: that go is over on the save before anybody has seen what it is, and then a number and what it wins
+    const [kept, coming] = [shown().save.goes['hook-a-duck'], said()]
+    const isMarked = () => screen.getAllByRole('listitem').some(item => item.getAttribute('aria-current'))
+    expect(kept).toMatchObject({ day: 20, tries: 1 })
+    expect(kept!.won).not.toBe('nothing')
+    expect([coming, isMarked()]).toEqual(['Got one! Up it comes.', false])
+    wait(COMES_UP)
     expect(said()).toMatch(/^Number [1-4]! /)
-    expect(shown().save.goes['hook-a-duck']).toMatchObject({ day: 20, tries: 1 })
-    expect(shown().save.goes['hook-a-duck']!.won).not.toBe('nothing')
+    expect(isMarked()).toBe(true)
   })
 
   it('has three tries, and says each time whether it was too soon or too late', () => {
@@ -110,6 +117,8 @@ describe('hook a duck', () => {
     expect(said()).toBe(before)
     expect(shown().save).toBe(save)
     press('Lower the hook')
+    expect(shown().save.goes['hook-a-duck']!.won).toBeDefined()
+    wait(COMES_UP + 50)
     expect(said()).toMatch(/^Number [1-4]! /)
   })
 
@@ -180,16 +189,15 @@ describe('hook a duck', () => {
     expect([heard('hook-dip'), heard('duck-squeak'), heard('winner')]).toEqual([1, 1, 1])
   })
 
-  it('can be played by ear: there is a small sound as each duck goes by under the hook', () => {
+  it('can be played by ear: there is a small sound as each duck comes to the hook', () => {
     // 1. Set up: at the pond
     atThePond()
 
     // 2. Do one thing: listen for once round
     wait(HOOK_A_DUCK.roundTakes)
 
-    // 3. Check: one for each of the eight, give or take the one that was there to begin with
-    expect(heard('duck-by')).toBeGreaterThanOrEqual(7)
-    expect(heard('duck-by')).toBeLessThanOrEqual(9)
+    // 3. Check: one for each of the eight
+    expect(heard('duck-by')).toBe(8)
   })
 
   it('gives you time to see what you have won before the same button puts it away', () => {
@@ -198,13 +206,15 @@ describe('hook a duck', () => {
     press('Hold the water')
     press('Lower the hook')
 
-    // 2. Do one thing: press again straight away, and again a second later
+    // 2. Do one thing: press again straight away and as soon as it has come up, and again a second later
+    press('Lower the hook')
+    wait(COMES_UP + 400)
     press('Lower the hook')
     const isStillThere = shown().page !== null
     wait(1000)
     press('Back to the pier')
 
-    // 3. Check: the first was too soon to count, and the second put it away and said something
+    // 3. Check: the first two were too soon to count, and the last put it away and said something
     expect(isStillThere).toBe(true)
     expect(shown().page).toBeNull()
     expect(shown().line?.words.length).toBeGreaterThan(10)
@@ -234,6 +244,7 @@ describe('hook a duck', () => {
     // 2. Do one thing: win something
     press('Hold the water')
     press('Lower the hook')
+    wait(COMES_UP + 50)
 
     // 3. Check: an egg and a spool, under the numbers they always have, and the right one marked
     expect(before).toEqual(['2An egg', '3A spool'])
@@ -252,9 +263,9 @@ describe('hook a duck', () => {
     ]
 
     // 2. Do one thing: say all of it
-    const won = prizes.map(prize => pondSaying({ ...pond, ducks: [{ number: 3, prize }], caught: 0 }, 0))
-    const held = pond.ducks.map((_, over) => pondSaying({ ...pond, isHeld: true, over }, 3))
-    const missed = (['early', 'late'] as const).flatMap(how => [0, 1, 2].map(left => pondSaying({ ...pond, missed: how }, left)))
+    const won = prizes.map(prize => pondSaying({ ...pond, ducks: [{ number: 3, prize }], caught: 0 }, 0, true))
+    const held = pond.ducks.map((_, over) => pondSaying({ ...pond, isHeld: true, over }, 3, false))
+    const missed = (['early', 'late'] as const).flatMap(how => [0, 1, 2].map(left => pondSaying({ ...pond, missed: how }, left, false)))
 
     // 3. Check: nothing is longer than the room that is kept, and each prize is called something
     expect([...won, ...held, ...missed].filter(words => words.length > LONGEST_POND.length)).toEqual([])

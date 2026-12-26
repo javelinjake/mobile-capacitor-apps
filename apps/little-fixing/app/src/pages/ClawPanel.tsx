@@ -2,10 +2,11 @@ import type { Over } from '@ld/little-fixing-core'
 import type { KeyboardEvent, PointerEvent } from 'react'
 import type { PageProps } from '@/components/page-props'
 import type { ClawFrame } from '@/features/pier-games/claw/use-claw'
-import { caseToday, dropClaw, gripOf, slideBy, toldAfter, underTheClaw, village } from '@ld/little-fixing-core'
+import { caseToday, CLAW_STARTS, dropClaw, gripOf, slideBy, toldAfter, underTheClaw, village } from '@ld/little-fixing-core'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { RoomFor } from '@/components/RoomFor'
+import { InTheCase } from '@/features/pier-games/claw/InTheCase'
 import { createCasePainter } from '@/features/pier-games/claw/paint-case'
 import { planCase, spotUnder } from '@/features/pier-games/claw/plan'
 import { Slides } from '@/features/pier-games/claw/Slides'
@@ -13,7 +14,7 @@ import { useClaw } from '@/features/pier-games/claw/use-claw'
 import { useDrag } from '@/features/pier-games/claw/use-drag'
 import { WAYS } from '@/features/pier-games/claw/ways'
 import { useLookFirst } from '@/features/pier-games/use-look-first'
-import { CLAW_TITLE, clawSaying, GRIPS, LONGEST_CLAW, LONGEST_GRIP, placeIn, thingIs } from '@/features/pier-games/words'
+import { CLAW_TITLE, clawSaying, GRIPS, LONGEST_CLAW, LONGEST_GRIP } from '@/features/pier-games/words'
 import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
 import { pixelFor, useBox } from '@/lib/use-box'
@@ -60,15 +61,18 @@ export function ClawPanel({ shown: { save }, style, play }: PageProps<'claw'>) {
   const isReady = useLookFirst(isOver)
   const won = dropped?.came === 'won' ? dropped.on : null
   const under = won ? { thing: won, isMiddle: true } : underTheClaw(things, over)
+  /** Nothing has been touched yet, so it says what to do. */
+  const isNew = over === CLAW_STARTS && came === null
+  const saying = isGoing ? 'going' : came === 'slipped' ? dropped?.why ?? 'luck' : came ?? (isNew ? 'start' : null)
 
   function drop() {
     if (isGoing || isOver)
       return
-    const { came: comes, thing } = dropClaw(village, save, things, over)
+    const { came: comes, thing, why } = dropClaw(village, save, things, over)
     // Kept at once, so closing the page while it is still coming up loses nothing.
     play.act(before => ({ save: dropClaw(village, before, things, over).save, says: [] }), true)
     sound.play('claw-down')
-    letDown({ came: comes, on: thing })
+    letDown({ came: comes, on: thing, why })
   }
   /** Half way through a go there is nothing to say, and it only goes. */
   const leave = () => play.act(before => toldAfter(village, before, 'claw', won?.prize ?? null))
@@ -107,7 +111,7 @@ export function ClawPanel({ shown: { save }, style, play }: PageProps<'claw'>) {
           <canvas ref={canvas} width={width} height={height} className="lf-bench ld-fade-in" style={{ width: width * pixel, height: height * pixel }} />
         </div>
       )}
-      saying={clawSaying(isGoing ? 'going' : came, over, under)}
+      saying={clawSaying(saying, over, under)}
       longest={LONGEST_CLAW}
       style={style}
       isCalm={isCalm}
@@ -120,10 +124,7 @@ export function ClawPanel({ shown: { save }, style, play }: PageProps<'claw'>) {
         </>
       )}
     >
-      <div className="sr-only">
-        <p>In the case today, counting along from the chute:</p>
-        <ul>{things.map(thing => <li key={`${thing.across} ${thing.back}`}>{`${thingIs(thing)}, ${placeIn(thing)}`}</li>)}</ul>
-      </div>
+      <InTheCase things={things.filter(thing => thing !== won)} isOff={isGoing || isOver} onGo={slide} />
       <Slides over={over} isOff={isGoing || isOver} onSlide={slideOn} />
       <RoomFor longest={LONGEST_GRIP}><p>{GRIPS[grip]}</p></RoomFor>
     </MatPage>

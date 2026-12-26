@@ -55,8 +55,8 @@ function onThePier(): Said[] {
   return [
     ...DUCKS.flatMap(({ id, name, looksLike }) => each(id, [name, looksLike, duckLines[id]])),
     ...[prizeCalled, prizeGoes, bathOf].flatMap(says => each('the pier’s games', Object.values(says))),
-    ...[theySay, nobodySays].flatMap(games => Object.entries(games)).flatMap(([game, says]) => each(game, Object.values(says))),
-    ...Object.entries(afterAGo).flatMap(([game, says]) => each(game, Object.values(says).flat())),
+    ...Object.entries(nobodySays).flatMap(([game, says]) => each(game, Object.values(says))),
+    ...[theySay, afterAGo].flatMap(games => Object.entries(games)).flatMap(([game, says]) => each(game, Object.values(says).flat())),
   ]
 }
 

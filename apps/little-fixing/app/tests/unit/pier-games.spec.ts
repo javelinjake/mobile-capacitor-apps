@@ -3,7 +3,7 @@ import type { Spot } from '@/features/pier-games/claw/plan'
 import { CLAW, DUCKS } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { dropAt, TAKES } from '@/features/pier-games/claw/drop'
-import { hangsAt, onTheFloor, planCase, spotUnder } from '@/features/pier-games/claw/plan'
+import { hangsAt, heldAt, onTheFloor, planCase, spotUnder } from '@/features/pier-games/claw/plan'
 import { hangStill, swingTo } from '@/features/pier-games/claw/swing'
 import { onTheWater, planPond } from '@/features/pier-games/duck/plan'
 import { newGame } from '@/game/store'
@@ -68,6 +68,22 @@ describe('what you see of a drop', () => {
     expect(dropAt(came, takes)).toMatchObject({ depth: 0, isOver: true })
     expect(dropAt(came, takes - 20).isOver).toBe(false)
     expect(seen.slice(1).every(({ depth }, index) => Math.abs(depth - seen[index]!.depth) < 0.1)).toBe(true)
+  })
+
+  it.each(PICTURES)('shows you what the claw has got hold of, hanging out of the bottom of it, at %s by %s', (width, height) => {
+    // 1. Set up: something at the front and something at the back
+    const plan = planCase(width, height)
+    const tipsOf = (back: number, depth: number) => hangsAt(plan, back, depth).top + CLAW_TALL - 2
+
+    // 2. Do one thing: close on each, and wind it all the way up
+    const held = [0, CLAW.back - 1].map(back => [1, 0].map(depth => heldAt(plan, { back }, tipsOf(back, depth))))
+
+    // 3. Check: on the floor to begin with, and at the top a good half of it is under the fingers
+    held.forEach(([down, up], index) => {
+      const back = index * (CLAW.back - 1)
+      expect(down).toBe(onTheFloor(plan, { across: 0, back }).y)
+      expect(up! - tipsOf(back, 0)).toBeGreaterThanOrEqual(6)
+    })
   })
 
   it('lets go of a prize in the air, and never of the bear', () => {

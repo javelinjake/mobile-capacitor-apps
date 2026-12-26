@@ -11,7 +11,7 @@ import { marks } from '@/world/art/pier/marks'
 import { paintConfetti } from '../confetti'
 import { prizeIcon } from '../prizes'
 import { SLIP_DEPTH } from './drop'
-import { hangsAt, onTheFloor } from './plan'
+import { hangsAt, heldAt, onTheFloor } from './plan'
 
 export interface CaseMoment {
   swing: Swing
@@ -50,12 +50,13 @@ export function createCasePainter(plan: CasePlan, things: readonly InCase[], gri
     if (!drop || !on)
       return
     const aside = (on.across - over.across) * plan.cell
+    const from = heldAt(plan, on, tips)
     if (drop.isHolding)
-      return stand(brush, on, x + aside, tips)
+      return stand(brush, on, x + aside, from)
     if (isWon && drop.fallen > 0 && drop.fallen < 1) {
       const { chute } = plan
       within(brush, 0, 0, plan.width, chute.y + chute.deep - 5, () =>
-        stand(brush, on, chute.x + Math.floor(chute.wide / 2), Math.round(tips + (chute.y + chute.deep + 14 - tips) * drop.fallen ** 2)))
+        stand(brush, on, chute.x + Math.floor(chute.wide / 2), Math.round(from + (chute.y + chute.deep + 14 - from) * drop.fallen ** 2)))
     }
   }
 
@@ -117,7 +118,7 @@ export function createCasePainter(plan: CasePlan, things: readonly InCase[], gri
 
 /** Off the claw and back to where it was, with one small bounce. */
 function falling(plan: CasePlan, back: number, floor: number, fallen: number): number {
-  const from = hangsAt(plan, back, SLIP_DEPTH).top + CLAW_TALL - 2
+  const from = heldAt(plan, { back }, hangsAt(plan, back, SLIP_DEPTH).top + CLAW_TALL - 2)
   if (fallen < 0.75)
     return Math.round(from + (floor - from) * (fallen / 0.75) ** 2)
   return floor - Math.round(3 * Math.sin((fallen - 0.75) * 4 * Math.PI))

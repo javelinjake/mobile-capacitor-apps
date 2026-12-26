@@ -8,7 +8,7 @@ import { decodeSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { fitted, saveWith } from './save-with'
 
-const onThePier = (changes: Partial<Save> = {}) => saveWith({ day: 20, fitted: fitted('hook-a-duck-rings', 'claw-finger'), ...changes })
+const onThePier = (changes: Partial<Save> = {}) => saveWith({ day: 20, fitted: fitted('hook-a-duck-rings', 'claw-finger', 'stall-pegs'), ...changes })
 const cards = (count: number) => Array.from({ length: count }, (_, index): Card => ({ id: `card-${index}`, who: 'Pat', item: 'plant-pots', count: 1, day: 19, pays: 9, note: 0 }))
 
 describe('what you win on the pier', () => {
@@ -44,15 +44,17 @@ describe('what you win on the pier', () => {
     expect(ducksToWin(save)).toEqual([])
   })
 
-  it('is never a finish that nobody sells', () => {
-    // 1. Set up: a hundred days
+  it('is never a finish that nobody sells, nor any finish before you have a stall to use it for', () => {
+    // 1. Set up: a hundred days, with a stall and before there is one
     const days = Array.from({ length: 100 }, (_, index) => onThePier({ day: 20 + index }))
+    const before = days.map(save => ({ ...save, fitted: fitted('hook-a-duck-rings', 'claw-finger') }))
 
     // 2. Do one thing: see which finishes there are to win on each
-    const finishes = new Set(days.flatMap(save => prizesToday(village, save, 'hook-a-duck').finishes))
+    const [finishes, none] = [days, before].map(saves => new Set(saves.flatMap(save => prizesToday(village, save, 'hook-a-duck').finishes)))
 
-    // 3. Check: all but beach, which you can only make yourself
-    expect([...finishes].sort()).toEqual(['glow', 'silk', 'wood'])
+    // 3. Check: all but beach, which you can only make yourself. And until the awning is up, none
+    expect([...finishes!].sort()).toEqual(['glow', 'silk', 'wood'])
+    expect([...none!]).toEqual([])
   })
 
   it('is never a card until there is a notice board to pin it to, with room on it', () => {

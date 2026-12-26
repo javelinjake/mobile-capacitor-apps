@@ -1,12 +1,12 @@
 import type { Pond } from '../src/games'
 import type { Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
-import { beginPond, canPlay, chooseDuck, DUCKS, fromTheHook, holdWater, HOOK_A_DUCK, hookDepth, letWaterGo, lowerHook, moveWater, nearestDuck, NUMBERS, triesLeft, underTheHook, yourDucks } from '../src/games'
+import { beginPond, canPlay, chooseDuck, DUCKS, fromTheHook, holdWater, HOOK_A_DUCK, hookDepth, isComing, letWaterGo, lowerHook, moveWater, nearestDuck, NUMBERS, triesLeft, underTheHook, yourDucks } from '../src/games'
 import { hookedOut } from '../src/play/games'
 import { village } from '../src/rules/village'
 import { fitted, saveWith } from './save-with'
 
-const onThePier = (changes: Partial<Save> = {}) => saveWith({ day: 20, fitted: fitted('hook-a-duck-rings'), ...changes })
+const onThePier = (changes: Partial<Save> = {}) => saveWith({ day: 20, fitted: fitted('hook-a-duck-rings', 'stall-pegs'), ...changes })
 const TRY_TAKES = HOOK_A_DUCK.hookTakes * 2 + HOOK_A_DUCK.hookWaits
 /** Lets the water run until one of the ducks is this far from the hook, as a share of once round. */
 function until(pond: Pond, far: number): Pond {
@@ -45,16 +45,38 @@ describe('hook a duck', () => {
     expect(hookDepth(after)).toBe(1)
   })
 
+  it('can be hooked by ear: press when you hear one coming, up to half a second after, and you have it', () => {
+    // 1. Set up: a frame at a time, until there is the sound of one coming
+    const FRAME = 16
+    let pond = beginPond(village, onThePier())
+    for (let next = moveWater(pond, FRAME); !isComing(pond, next); next = moveWater(next, FRAME))
+      pond = next
+    pond = moveWater(pond, FRAME)
+
+    // 2. Do one thing: press at once, as quickly as most people can, and rather slowly
+    const caught = [0, 250, 500].map(late => moveWater(lowerHook(moveWater(pond, late)), TRY_TAKES).caught)
+
+    // 3. Check: that duck each time, and one sound for each duck in once round
+    let sounds = 0
+    for (let ms = 0, now = pond; ms < HOOK_A_DUCK.roundTakes; ms += FRAME) {
+      const next = moveWater(now, FRAME)
+      sounds += isComing(now, next) ? 1 : 0
+      now = next
+    }
+    expect(caught).toEqual([nearestDuck(pond), nearestDuck(pond), nearestDuck(pond)])
+    expect(sounds).toBe(8)
+  })
+
   it('says whether you were too soon or too late, and lets you try again', () => {
-    // 1. Set up: one duck just gone by, and the same water with the next one still some way off
+    // 1. Set up: one duck just gone by, one gone by a little longer but still the nearer of the two, and the next one still some way off
     const pond = beginPond(village, onThePier())
-    const [gone, coming] = [until(pond, HOOK_A_DUCK.reach), until(pond, -0.5 / pond.ducks.length)]
+    const [gone, longer, coming] = [until(pond, HOOK_A_DUCK.reach), until(pond, 0.036), until(pond, -0.5 / pond.ducks.length)]
 
     // 2. Do one thing: lower the hook each time, and wait for it to come back up
-    const after = [gone, coming].map(water => moveWater(lowerHook(water), TRY_TAKES + HOOK_A_DUCK.step))
+    const after = [gone, longer, coming].map(water => moveWater(lowerHook(water), TRY_TAKES + HOOK_A_DUCK.step))
 
     // 3. Check: nothing on it either time, for opposite reasons, and it is up and ready
-    expect(after.map(({ caught, missed, misses, hook }) => [caught, missed, misses, hook])).toEqual([[null, 'late', 1, 'up'], [null, 'early', 1, 'up']])
+    expect(after.map(({ caught, missed, misses, hook }) => [caught, missed, misses, hook])).toEqual([[null, 'late', 1, 'up'], [null, 'late', 1, 'up'], [null, 'early', 1, 'up']])
   })
 
   it('takes no notice of the clock with the water held', () => {
@@ -87,22 +109,56 @@ describe('hook a duck', () => {
     expect(letWaterGo(held).isHeld).toBe(false)
   })
 
+  it('is the very same pond whenever there is nothing for a press to do', () => {
+    // 1. Set up: water running, a hook on its way down, water held, and a duck on the hook
+    const running = beginPond(village, onThePier())
+    const [lowering, held] = [lowerHook(running), holdWater(running)]
+    const caught = lowerHook(held)
+
+    // 2. Do one thing: press everything that means nothing at each of them
+    const after = [
+      [running, chooseDuck(running, 3), letWaterGo(running)],
+      [lowering, lowerHook(lowering)],
+      [held, holdWater(held), chooseDuck(held, held.over), moveWater(held, 500)],
+      [caught, holdWater(caught), letWaterGo(caught), chooseDuck(caught, 3), lowerHook(caught), moveWater(caught, 500)],
+    ]
+
+    // 3. Check: not one new pond among them, and a duck on the hook stays on it with the water running as well
+    expect(after.map(([pond, ...others]) => others.every(other => other === pond))).toEqual(after.map(() => true))
+    const onIt = { ...caught, isHeld: false }
+    expect(moveWater(onIt, 500)).toBe(onIt)
+  })
+
+  it('has the ducks in another order tomorrow, and in the same one however often you look today', () => {
+    // 1. Set up: ten days
+    const days = Array.from({ length: 10 }, (_, index) => onThePier({ day: 20 + index }))
+    const order = (save: Save) => beginPond(village, save).ducks.map(({ number }) => number).join('')
+
+    // 2. Do one thing: look at the water on each, twice
+    const [first, again] = [days.map(order), days.map(order)]
+
+    // 3. Check: the same the second time, and there is no learning which duck to pick
+    expect(again).toEqual(first)
+    expect(new Set(first).size).toBeGreaterThan(7)
+  })
+
   it('has a prize under every duck, and only ones with somewhere to go', () => {
-    // 1. Set up: an ordinary day, a day when all nine are on your bath, and a day with room on a notice board
+    // 1. Set up: an ordinary day, a day when all nine are on your bath, a day with room on a notice board, and one before there is a stall
     const save = onThePier()
+    const noStall = onThePier({ fitted: fitted('hook-a-duck-rings') })
     const allNine = onThePier({ finds: Object.fromEntries(DUCKS.map(({ id }) => [id, 1])) })
     const card = { id: 'card', who: 'Olwen', item: 'plant-pots', count: 2, day: 20, pays: 9, note: 0 } as const
 
     // 2. Do one thing: turn over every duck
-    const kinds = [beginPond(village, save), beginPond(village, allNine), beginPond(village, save, false, { ducks: ['duck-scarf'], finishes: ['silk'], card })]
+    const kinds = [beginPond(village, save), beginPond(village, allNine), beginPond(village, save, false, { ducks: ['duck-scarf'], finishes: ['silk'], card }), beginPond(village, noStall)]
       .map(({ ducks }) => ducks.map(({ number, prize }) => {
         expect(NUMBERS[number - 1]).toBe(prize.kind)
         return prize.kind
       }))
 
-    // 3. Check: eight each time, no card without a board, and no duck once you have them all
-    expect(kinds.map(({ length }) => length)).toEqual([8, 8, 8])
-    expect(kinds.map(day => [...new Set(day)].sort())).toEqual([['duck', 'egg', 'finish'], ['egg', 'finish'], ['card', 'duck', 'egg', 'finish']])
+    // 3. Check: eight each time, no card without a board, no duck once you have them all, and no spool with no stall to use it for
+    expect(kinds.map(({ length }) => length)).toEqual([8, 8, 8, 8])
+    expect(kinds.map(day => [...new Set(day)].sort())).toEqual([['duck', 'egg', 'finish'], ['egg', 'finish'], ['card', 'duck', 'egg', 'finish'], ['duck', 'egg']])
   })
 
   it('is over when you have hooked one, and the prize is yours', () => {
@@ -134,5 +190,6 @@ describe('hook a duck', () => {
     expect(saves.map(save => triesLeft(village, save, 'hook-a-duck'))).toEqual([3, 2, 1, 0, 0])
     expect(saves[3]!.goes['hook-a-duck']).toEqual({ day: 20, tries: 3, won: 'nothing' })
     expect(saves[4]).toBe(saves[3])
+    expect(triesLeft(village, onThePier({ goes: { 'hook-a-duck': { day: 20, tries: 9 } } }), 'hook-a-duck')).toBe(0)
   })
 })

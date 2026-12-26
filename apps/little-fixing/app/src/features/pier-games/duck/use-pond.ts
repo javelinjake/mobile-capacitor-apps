@@ -1,5 +1,5 @@
 import type { Pond } from '@ld/little-fixing-core'
-import { chooseDuck, fromTheHook, holdWater, letWaterGo, lowerHook, moveWater, nearestDuck } from '@ld/little-fixing-core'
+import { chooseDuck, holdWater, isComing, letWaterGo, lowerHook, moveWater } from '@ld/little-fixing-core'
 import { useCallback, useEffect, useRef, useState } from 'react'
 
 /** The longest a frame can say it took, in milliseconds. Coming back from another app is not a minute on the water. */
@@ -17,11 +17,11 @@ export interface Frame {
  * so the picture follows it without the page being drawn again sixty times a second. With the water held and everything
  * calm, nothing runs at all.
  */
-export function usePond(begin: Pond, { isCalm, onFrame, onDuckBy, onDip, onMissed, onCaught }: {
+export function usePond(begin: Pond, { isCalm, onFrame, onComing, onDip, onMissed, onCaught }: {
   isCalm: boolean
   onFrame: (frame: Frame) => void
-  /** One has just gone by under the hook. */
-  onDuckBy: () => void
+  /** One is just coming to the hook. */
+  onComing: () => void
   onDip: () => void
   onMissed: (pond: Pond) => void
   onCaught: (pond: Pond) => void
@@ -30,9 +30,9 @@ export function usePond(begin: Pond, { isCalm, onFrame, onDuckBy, onDip, onMisse
   const [pond, setPond] = useState(begin)
   const now = useRef(begin)
   const after = useRef(0)
-  const call = useRef({ onFrame, onDuckBy, onDip, onMissed, onCaught })
+  const call = useRef({ onFrame, onComing, onDip, onMissed, onCaught })
   useEffect(() => {
-    call.current = { onFrame, onDuckBy, onDip, onMissed, onCaught }
+    call.current = { onFrame, onComing, onDip, onMissed, onCaught }
   })
 
   /** Whatever has happened, happens: heard, kept and drawn. */
@@ -62,8 +62,8 @@ export function usePond(begin: Pond, { isCalm, onFrame, onDuckBy, onDip, onMisse
       const { caught, isHeld } = now.current
       if (caught !== null)
         after.current += ms
-      else if (!isHeld && hasGoneBy(was, now.current))
-        call.current.onDuckBy()
+      else if (!isHeld && isComing(was, now.current))
+        call.current.onComing()
       call.current.onFrame({ pond: now.current, ms, after: after.current })
       frame = requestAnimationFrame(next)
     })
@@ -84,10 +84,4 @@ export function usePond(begin: Pond, { isCalm, onFrame, onDuckBy, onDip, onMisse
     /** Where the water has got to, for a thumb on the picture. */
     getNow: useCallback(() => now.current, []),
   }
-}
-
-/** The same duck, on one side of the hook and then on the other. */
-function hasGoneBy(before: Pond, after: Pond): boolean {
-  const duck = nearestDuck(after)
-  return fromTheHook(before, duck) < 0 && fromTheHook(after, duck) >= 0
 }

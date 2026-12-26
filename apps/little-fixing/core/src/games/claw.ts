@@ -26,12 +26,15 @@ export interface InCase extends Over {
 /** By the chute, at the front. */
 export const CLAW_STARTS: Over = { across: 0, back: 0 }
 
-/** What is in the case today. It changes in the night, all but the bear. */
+/**
+ * What is in the case today. It changes in the night, all but the bear. There is an egg in place of a finish while there are
+ * none to be had, so it is never as good as empty.
+ */
 export function caseToday(village: Village, save: Save, prizes = prizesToday(village, save, 'claw')): InCase[] {
   const dice = createDice(save, 'case')
   const isDuckDay = dice.int(1, CLAW.duckOneDayIn) === 1
   const kinds: [PrizeKind, number][] = [['duck', isDuckDay ? 1 : 0], ['egg', CLAW.eggs], ['finish', CLAW.finishes], ['card', 1]]
-  const inside = kinds.flatMap(([kind, count]) => Array.from({ length: count }, (_, number) => prizeOf(kind, prizes, number) ?? []).flat())
+  const inside = kinds.flatMap(([kind, count]) => Array.from({ length: count }, (_, number) => prizeOf(kind, prizes, number) ?? (kind === 'finish' ? { kind: 'egg' as const } : [])).flat())
   const spots = dice.shuffle(CLAW.spots)
   const things = inside.map((prize, index): InCase => ({ prize, across: spots[index]![0], back: spots[index]![1] }))
   return [...things, { prize: null, across: CLAW.bear[0], back: CLAW.bear[1] }]
@@ -69,11 +72,18 @@ export function holdsOn(grip: Grip, kind: PrizeKind, isMiddle: boolean): number 
   return CLAW.holds[grip] - CLAW.slips[kind] - (isMiddle ? 0 : CLAW.edgeSlips)
 }
 
+/**
+ * Why it slipped, when there is something in it for next time: over the middle it would have held today, or with a neat
+ * finger it would. Otherwise it was only bad luck, and nobody says it was anything else.
+ */
+export type WhySlipped = 'edge' | 'finger' | 'luck'
+
 /** What came of dropping it. Bare floor and the bear are not a go: you can have another. */
 export interface Grab {
   save: Save
   came: 'floor' | 'bear' | 'slipped' | 'won'
   thing: InCase | null
+  why?: WhySlipped
 }
 
 /**
@@ -87,8 +97,12 @@ export function dropClaw(village: Village, save: Save, things: readonly InCase[]
   const { thing, isMiddle } = under
   if (!thing.prize)
     return { save, came: 'bear', thing }
-  const isHeld = createDice(save, 'claw').int(1, 100) <= holdsOn(gripOf(village, save), thing.prize.kind, isMiddle)
-  return isHeld
-    ? { save: win(village, save, 'claw', thing.prize), came: 'won', thing }
-    : { save: missed(village, save, 'claw'), came: 'slipped', thing }
+  const { kind } = thing.prize
+  const grip = gripOf(village, save)
+  const roll = createDice(save, 'claw').int(1, 100)
+  const wouldHold = (finger: Grip, isOver: boolean) => roll <= holdsOn(finger, kind, isOver)
+  if (wouldHold(grip, isMiddle))
+    return { save: win(village, save, 'claw', thing.prize), came: 'won', thing }
+  const why = wouldHold(grip, true) ? 'edge' : wouldHold('neat', isMiddle) ? 'finger' : 'luck'
+  return { save: missed(village, save, 'claw'), came: 'slipped', thing, why }
 }

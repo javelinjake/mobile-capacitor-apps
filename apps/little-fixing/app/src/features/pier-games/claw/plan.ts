@@ -44,6 +44,14 @@ export function onTheFloor({ left, right, floorFront, cell, row }: Floor, { acro
   return { x: Math.round(middle + (across - (CLAW.across - 1) / 2) * cell * narrower), y: Math.round(floorFront - 7 - back * row) }
 }
 
+/** How far a thing hangs out of the bottom of the fingers. Any less, and the claw hides what it has got. */
+const HANGS_OUT = 7
+
+/** Where the feet of a thing are while the claw has hold of it, with the tips of the fingers here. The fingers come up a little way before it does. */
+export function heldAt(plan: CasePlan, { back }: Pick<Spot, 'back'>, tips: number): number {
+  return Math.min(onTheFloor(plan, { across: 0, back }).y, tips + HANGS_OUT)
+}
+
 /** The spot under a point in the picture, as if that were what somebody had put a thumb on. */
 export function spotUnder(plan: CasePlan, x: number, y: number): Spot {
   const middle = (plan.left + plan.right) / 2

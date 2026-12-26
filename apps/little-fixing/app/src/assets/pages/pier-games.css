@@ -44,4 +44,12 @@
     border-color: var(--color-base-300);
     color: color-mix(in oklab, var(--color-base-content) 60%, transparent);
   }
+
+  /* The larger words on the smallest phone, held upright: closer together, so that what your finger is like can still be read. */
+  @container page (max-height: 600px) and (orientation: portrait) {
+    [data-words="large"] .lf-more:has(.lf-slides) {
+      gap: 0.25rem;
+      padding-top: 0.5rem;
+    }
+  }
 }

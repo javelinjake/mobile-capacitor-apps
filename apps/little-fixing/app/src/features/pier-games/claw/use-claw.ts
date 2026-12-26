@@ -1,4 +1,4 @@
-import type { InCase, Over } from '@ld/little-fixing-core'
+import type { InCase, Over, WhySlipped } from '@ld/little-fixing-core'
 import type { Came, Dropping } from './drop'
 import type { Spot } from './plan'
 import type { Swing } from './swing'
@@ -20,10 +20,11 @@ export interface ClawFrame {
   after: number
 }
 
-/** One drop, from the moment you let it go: what the rules said would come of it, and what it came down on. */
+/** One drop, from the moment you let it go: what the rules said would come of it, what it came down on, and why it slipped. */
 interface Drop {
   came: Came
   on: InCase | null
+  why?: WhySlipped
 }
 
 const between = (value: number, most: number) => Math.max(0, Math.min(most, value))
