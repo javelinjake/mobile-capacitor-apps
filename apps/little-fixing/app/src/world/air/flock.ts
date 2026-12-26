@@ -92,13 +92,17 @@ export const kindOf = (flock: Flock): Kind => KINDS[flock]
 const ON_A_STILL_DAY: Partial<Record<Dress['month'], Flock>> = { June: 'swifts', July: 'bees', August: 'gulls', September: 'threads', October: 'leaves', April: 'petals' }
 const IN_A_WIND: Partial<Record<Dress['month'], Flock>> = { September: 'blownLeaves', October: 'blownLeaves', November: 'blownLeaves', April: 'blownPetals', May: 'blownPetals' }
 
-/** What is about today. Nothing on a dry day in May, which is as it was drawn, and nothing flies in the wet. */
-export function flockOf({ month, weather, where }: Dress): Flock | null {
+/** They have gone to bed by the time the lamps are lit. A leaf comes down whenever it likes. */
+const HAS_A_BED: readonly Flock[] = ['swifts', 'bees', 'gulls']
+
+/** What is about now. Nothing on a dry day in May, which is as it was drawn, and nothing flies in the wet. `lamps` is how far they are lit, from 0 to 1. */
+export function flockOf({ month, weather, where }: Dress, lamps: number): Flock | null {
   if (where === 'indoors')
     return null
   if (weather === 'wind')
     return IN_A_WIND[month] ?? 'straw'
-  return weather === 'dry' ? ON_A_STILL_DAY[month] ?? null : null
+  const about = weather === 'dry' ? ON_A_STILL_DAY[month] : undefined
+  return !about || (lamps > 0.5 && HAS_A_BED.includes(about)) ? null : about
 }
 
 /** How far off the screen a thing goes before it comes back in at the other side. */

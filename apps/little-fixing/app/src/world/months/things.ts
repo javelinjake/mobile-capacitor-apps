@@ -30,6 +30,8 @@ interface Drawing {
   looks?: readonly [count: number, seconds: number]
   /** Only out in some of the month’s weather. */
   fussy?: Fussy
+  /** Gone by the time the lamps are lit. */
+  isOnlyByDay?: true
 }
 
 const DRAWINGS = {
@@ -42,7 +44,7 @@ const DRAWINGS = {
   'deckchairs': { paint: paintDeckchairs },
   'paddling pool': { paint: paintPaddlingPool },
   'bucket and spade': { paint: paintBucketAndSpade },
-  'heat': { paint: paintHeat, looks: [4, 0.35], fussy: 'heat' },
+  'heat': { paint: paintHeat, looks: [4, 0.35], fussy: 'heat', isOnlyByDay: true },
   'tall sunflowers': { paint: paintTallSunflowers },
   'ice cream sign': { paint: paintIceCreamSign },
   'cone': { paint: paintCone },
@@ -75,8 +77,8 @@ export type ThingName = keyof typeof DRAWINGS
 
 /** Its looks, and which one it is on. Things side by side take their turns a little apart. */
 function looksOf(name: ThingName, x: number): Pick<MonthThing, 'sheet' | 'looks' | 'now' | 'fussy'> {
-  const { paint, looks: [count, seconds] = [1, 1], fussy }: Drawing = DRAWINGS[name]
-  return { sheet: `month-${name}`, looks: look => paint(Number(look)), now: ({ now, isCalm }) => String(takeTurns({ now: now + x * 0.13, isCalm }, count, seconds)), fussy }
+  const { paint, looks: [count, seconds] = [1, 1], fussy, isOnlyByDay }: Drawing = DRAWINGS[name]
+  return { sheet: `month-${name}`, looks: look => paint(Number(look)), now: ({ now, isCalm, lamps }) => isOnlyByDay && lamps > 0.5 ? null : String(takeTurns({ now: now + x * 0.13, isCalm }, count, seconds)), fussy }
 }
 
 /** On its own feet, where nobody can walk. */

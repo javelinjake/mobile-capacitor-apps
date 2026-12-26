@@ -16,6 +16,8 @@ export interface Sky {
   id: RoomId
   dress: Dress
   minute: number
+  /** How far the lamps are lit, from 0 to 1. */
+  lamps: number
   now: number
   isCalm: boolean
   /** The part of the place on the screen. */
@@ -132,9 +134,9 @@ export function createAir(scene: Phaser.Scene, depths: Depths) {
 
   return {
     draw(sky: Sky) {
-      const { dress, minute, steps, view } = sky
+      const { dress, minute, lamps, steps, view } = sky
       const over = sheetOver(dress, minute, steps)
-      const kind = flockOf(dress)
+      const kind = flockOf(dress, lamps)
       const isCold = hasBreath(dress)
       keepOnly([...over ? [over.name] : [], ...kind ? [kind] : [], ...isCold ? ['breath'] : []])
       drawSheets(over, sky)

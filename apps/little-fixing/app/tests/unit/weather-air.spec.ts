@@ -18,7 +18,7 @@ const NOON = 12 * 60
 const outdoors = (Object.keys(rooms) as RoomId[]).filter(id => rooms[id].outside)
 const view = { x: 40, y: 60, width: 195, height: 220 }
 const dressed = (id: RoomId, month: Month, weather: Weather): Dress => ({ ...dressOf(id, newGame(1).save), month, weather })
-const sky = (dress: Dress, more: Partial<Sky> = {}): Sky => ({ id: 'street', dress, minute: NOON, now: 0, isCalm: false, view, you: { x: 130, y: 170 }, steps: 0, mouths: () => [{ x: 130, y: 150 }, { x: 160, y: 150 }], ...more })
+const sky = (dress: Dress, more: Partial<Sky> = {}): Sky => ({ id: 'street', dress, minute: NOON, lamps: 0, now: 0, isCalm: false, view, you: { x: 130, y: 170 }, steps: 0, mouths: () => [{ x: 130, y: 150 }, { x: 160, y: 150 }], ...more })
 const everyDay = MONTHS.flatMap(month => SKIES.map(weather => dressed('street', month, weather)))
 const depths = { ground: 0.7, air: 6000, tint: 8999 }
 
@@ -173,7 +173,7 @@ describe('the weather on the screen', () => {
 describe('what is in the air', () => {
   it('is no more than ten small things, and none of them out in the wet', () => {
     // 1. Set up: every month in every weather
-    const flying = everyDay.map(dress => ({ dress, flock: flockOf(dress) }))
+    const flying = everyDay.map(dress => ({ dress, flock: flockOf(dress, 0) }))
 
     // 2. Do one thing: find the wet days with something flying, and the windy ones with nothing
     const wet = flying.filter(({ dress, flock }) => ['rain', 'fog', 'snow'].includes(dress.weather) && flock !== null)
@@ -182,6 +182,18 @@ describe('what is in the air', () => {
     // 3. Check: there are neither
     expect(FLOCK).toBe(10)
     expect([wet, still]).toEqual([[], []])
+  })
+
+  it('has gone to bed by the time the lamps are lit, all but the leaves', () => {
+    // 1. Set up: what is about in each month on a dry day
+    const about = (lamps: number) => MONTHS.map(month => flockOf(dressed('street', month, 'dry'), lamps)).filter(flock => flock !== null)
+
+    // 2. Do one thing: light the lamps
+    const [day, night] = [about(0), about(1)]
+
+    // 3. Check: the swifts, the bees and the gulls have gone, and what only falls goes on falling
+    expect(day).toEqual(['swifts', 'bees', 'gulls', 'threads', 'leaves', 'petals'])
+    expect(night).toEqual(['threads', 'leaves', 'petals'])
   })
 
   it('shows your breath in winter, and not in the summer or in a warm room', () => {

@@ -85,8 +85,10 @@ describe('what a month does to a place', () => {
 
     // 2. Do one thing: paint each of them twelve times
     const alike = outdoors.filter(id => new Set(paintings(id)).size < MONTHS.length)
+    const colours = MONTHS.map(month => JSON.stringify([...dyeOf(dressed('street', month)) ?? []]))
 
-    // 3. Check: no two months are painted the same anywhere
+    // 3. Check: no two months are painted the same anywhere, and each has colours of its own
+    expect(new Set(colours).size).toBe(MONTHS.length)
     expect(outdoors.length).toBeGreaterThan(6)
     expect(alike).toEqual([])
   })
@@ -175,6 +177,50 @@ describe('what a month does to a place', () => {
     expect(wind).toEqual(['month-kite', 'month-ice'])
     expect([rain, fog, snow]).toEqual([[], ['month-ice'], []])
     expect((['dry', 'wind', 'rain', 'fog', 'snow'] as const).filter(isKiteInView)).toEqual(['dry', 'wind'])
+  })
+
+  it('has no heat over the road once it is dark', () => {
+    // 1. Set up: the heat on the high street in July
+    const heat = thingsFor('street', dressed('street', 'July')).filter(({ sheet }) => sheet === 'month-heat')
+
+    // 2. Do one thing: look at noon, and with the lamps lit
+    const [noon, night] = [0, 1].map(lamps => heat.filter(({ now }) => now!({ ...at(), lamps }) !== null).length)
+
+    // 3. Check: all of it at noon, and none after dark
+    expect(noon).toBe(3)
+    expect(night).toBe(0)
+  })
+
+  it('leaves snow on what is out in it, and on nothing with a roof over it', () => {
+    // 1. Set up: a snowy day, and whether snow is put along the top of a thing once it is painted
+    const hasSnowOn = (id: RoomId, name: string) => {
+      const dress = dressed(id, 'December', 'snow')
+      const sprite = places[id].sprites.find(one => one.name === name)!
+      const look = () => typeof sprite.looks === 'function' ? sprite.looks('') : Object.values(sprite.looks)[0]!()
+      return strokesOf(dress, () => paintedFor(dress, id, sprite, look)).includes('getImageData')
+    }
+
+    // 2. Do one thing: look at a tub, the letterbox and the cat in the street, and at the kitchen table
+    const [tub, letterbox, cat, table] = [hasSnowOn('street', 'tub-steps'), hasSnowOn('street', 'letterbox'), hasSnowOn('street', 'cat'), hasSnowOn('kitchen', 'table')]
+
+    // 3. Check: only the tub is out in it
+    expect([tub, letterbox, cat, table]).toEqual([true, false, false, false])
+  })
+
+  it('leaves alone what is only painted green', () => {
+    // 1. Set up: the hosepipe and the beans at the allotments, and what each is painted with
+    const paintedIn = (name: string, month: Month) => {
+      const sprite = places.allotments.sprites.find(one => one.name === name)!
+      const dress = dressed('allotments', month)
+      return strokesOf(dress, () => paintedFor(dress, 'allotments', sprite, () => typeof sprite.looks === 'function' ? sprite.looks('') : Object.values(sprite.looks)[0]!()))
+    }
+
+    // 2. Do one thing: go from May to August
+    const [hose, beans] = ['hose', 'beans'].map(name => paintedIn(name, 'May') === paintedIn(name, 'August'))
+
+    // 3. Check: the hose has not turned, and the beans have
+    expect(hose).toBe(true)
+    expect(beans).toBe(false)
   })
 
   it('has bare earth in every tub that somebody says is empty', () => {

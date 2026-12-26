@@ -115,7 +115,7 @@ export class VillageScene extends Phaser.Scene {
     this.lift.to = session.isTalking ? this.liftNow(you.y - look.y, look.y, height) : 0
     const view = { x: look.x + Math.round(this.aside), y: look.y + Math.round(this.lift.now), width, height }
     this.cameras.main.setScroll(view.x, view.y)
-    this.air.draw({ id: stage.id, dress: stage.dress, minute: session.save.minute, now, isCalm, view, you, steps: session.walker.steps - this.stepsBefore, mouths: () => this.mouths(you) })
+    this.air.draw({ id: stage.id, dress: stage.dress, minute: session.save.minute, lamps: light.lamps, now, isCalm, view, you, steps: session.walker.steps - this.stepsBefore, mouths: () => this.mouths(you) })
   }
 
   /** Where the breath comes out of you, and of whoever is nearest. */
