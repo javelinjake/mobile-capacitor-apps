@@ -36,10 +36,14 @@ export function whatComesToday(save: Save): Save {
   }
 }
 
-/** Everything you could put in Pat’s window: whatever you make to sell, and anything in the box in a finish. By what the box calls it. */
+/**
+ * Everything you could put in Pat’s window: whatever you make to sell, anything in the box in a finish, and what is in there
+ * already, though Pat has sold the last of it. By what the box calls it.
+ */
 export function windowChoices(village: Village, save: Save): string[] {
-  const plain = forSale(village, save).map(({ id }) => id)
-  return [...plain, ...Object.keys(save.stock).filter(key => !plain.includes(key)).sort()]
+  const inThere = save.patsWindow.filter(key => key !== null)
+  const inTheBox = [...Object.keys(save.stock), ...inThere].sort()
+  return [...new Set([...forSale(village, save).map(({ id }) => id), ...inTheBox])]
 }
 
 /** Three different things. Choosing nothing leaves a gap, which is what it had before. */

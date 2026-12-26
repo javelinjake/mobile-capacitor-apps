@@ -123,6 +123,19 @@ describe('pat’s window', () => {
     expect(choices).toEqual(expect.arrayContaining([eggs, silk]))
     expect(new Set(choices).size).toBe(choices.length)
   })
+
+  it('still offers a thing in the window after the last one has sold, so it can be moved or put back', () => {
+    // 1. Set up: a night on which the only silk one sells
+    const sold = sellFromTheWindow(village, inWindow)
+
+    // 2. Do one thing: move the silk one along to the gap
+    const moved = putInWindow(village, sold, 2, silk)
+
+    // 3. Check: there is none in the box, it is one of the choices, and it is in its new place
+    expect(sold.stock[silk]).toBeUndefined()
+    expect(windowChoices(village, sold)).toContain(silk)
+    expect(moved.patsWindow).toEqual([eggs, null, silk])
+  })
 })
 
 describe('the shelf in your bedroom', () => {
