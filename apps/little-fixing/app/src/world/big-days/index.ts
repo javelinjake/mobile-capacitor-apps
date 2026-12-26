@@ -3,6 +3,7 @@ import type { Place } from '../places/types'
 import type { Dressing } from './on-the-day'
 import { fete } from './fete'
 import { longTable } from './long-table'
+import { marrowShow } from './marrow-show'
 import { mendingMorning } from './mending-morning'
 import { regatta } from './regatta'
 
@@ -17,6 +18,7 @@ export const DRESSINGS: Record<string, Dressing> = {
   // August
   'regatta': regatta,
   // September
+  'marrow-show': marrowShow,
   // October
   // November
   // December

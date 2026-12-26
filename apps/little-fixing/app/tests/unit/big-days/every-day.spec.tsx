@@ -1,6 +1,6 @@
 import type { AppPage } from '@/game/pages'
 import type { Moment } from '@/world/places/types'
-import { bigDays, bigDayWords, broughtTo, firstDayOf, rooms, setUps, village } from '@ld/little-fixing-core'
+import { bigDays, bigDayWords, broughtTo, firstDayOf, rooms, scenes, setUps, village } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
@@ -13,6 +13,8 @@ import { gameWith, openPage } from '../page'
 
 const TILE = 16
 const everywhere = village.areas.map(({ id }) => id)
+/** Nobody has anything to tell you as you walk in. */
+const seen = scenes.map(({ id }) => id)
 /** Every gate, lever and crossing on the way there. */
 const mended = Object.fromEntries(village.parts.map(({ id, plastic, pieces = 1 }) => [id, { day: 1, plastic, pieces }]))
 const built = bigDays.filter(({ id }) => setUps[id]).map(big => ({ ...big, big, setUp: setUps[big.id]!, words: bigDayWords[big.id]!, day: firstDayOf(big) }))
@@ -24,7 +26,7 @@ afterEach(() => {
 })
 
 describe.each(built)('$name, to look at', ({ id, name, opens, setUp, words, day }) => {
-  const on = (patch: object = {}) => ({ day, minute: opens + 5, open: everywhere, hasTicket: true, fitted: mended, ...patch })
+  const on = (patch: object = {}) => ({ day, minute: opens + 5, open: everywhere, hasTicket: true, fitted: mended, seen, ...patch })
   const momentOf = (patch: object): Moment => ({ save: gameWith(on(patch)).getShown().save, now: 0, isCalm: true, lamps: 0, you: { x: 0, y: 0 } })
 
   it('has a picture for everything it puts out, standing on its own tiles, that day and no other', () => {

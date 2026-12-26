@@ -4,6 +4,7 @@ import type { PlasticId, Who } from './types'
 import type { Direction } from './walk'
 import fete from './big-days/fete.json'
 import longTable from './big-days/long-table.json'
+import marrowShow from './big-days/marrow-show.json'
 import mendingMorning from './big-days/mending-morning.json'
 import regatta from './big-days/regatta.json'
 
@@ -73,6 +74,7 @@ const written: Record<string, unknown> = {
   // August
   'regatta': regatta,
   // September
+  'marrow-show': marrowShow,
   // October
   // November
   // December

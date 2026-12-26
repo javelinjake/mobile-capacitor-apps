@@ -114,12 +114,17 @@ Six toy boats down the harbour: yours, Dov's (for sale), Wren's (with a digger o
 
 ### September. The Marrow Show (Saturday, allotments, 10 until 2)
 
-You are the judge, because you own the callipers.
+You are the judge, because you own the callipers. Joyce runs it, and there are six marrows on an ironed cloth: always Fitz's, and five out of nine other people's.
 
-- Six marrows. Measure what you like: length, middle, stalk end. Then put them in order.
-- Two of them have been helped. A bung, a bit of filler, a sleeve somebody printed. **The numbers do not add up**, and that is how you find out.
-- Say so, or say nothing. Both are remembered.
-- Fitz comes where Fitz comes.
+- Measure what you like: length, middle, stalk end. Each number goes in your notebook, and you can put a question mark by any of them, in pencil.
+- **Every marrow is three times as long as its middle, and half its middle at the stalk.** Joyce tells you that. Two of them have been helped, with a bung, a bit of filler or a sleeve somebody printed, and each of those has one number that does not go with the other two. She does the sum for you once you have all three, and leaves you to look at it.
+- Everybody swears theirs is all marrow, and all of them sound guilty.
+- Then three rosettes, biggest first, by the three numbers added up. At least one of the biggest three is always one that has been helped, so measuring for size alone is not enough.
+- If anything has a question mark by it: say so, or say nothing. Say so, and the two of them own up. Say nothing, and they thank you round the back. Both are a spool of glow finish, and both are remembered: one of the two says something about it at the start of next year's, when it is somebody else's turn to be tempted.
+- Fitz comes second. Wherever you put him, something happens, and he is second.
+- Miss one, and it falls off on the way home, which is a spool of PETG. Pin a rosette on one, and it comes off with a piece: over two sheds and into a pond, and two stamps. Name somebody honest, and Joyce cuts their marrow in half to see, and everybody has some with butter.
+- What you print for it is long jaws for your callipers. If you do not, Joyce lends you two wooden spoons and some string.
+- Wander off half way and Joyce finishes it with string. String stretches.
 
 ### October. The Lantern Walk (Saturday, allotments to the harbour, from 5)
 
@@ -200,7 +205,7 @@ May comes round again. Everything carries on: boxes, cards, the kerb, the beach,
 - Mending Morning: each of the 20 broken things points at one kind of break and one plastic.
 - The Long Table can always be levelled with the rings there are.
 - The Regatta: every kind of water has a hull that does best, and none of the three is best on all of them.
-- The Marrow Show: the two that were helped can always be found from the numbers.
+- The Marrow Show: the two that were helped can always be found from the numbers, and never anybody else. Fitz is always second.
 - A lantern is the same after closing the app.
 - On the Longest Night every person has a line, for a player who did everything and one who did almost nothing.
 - Day 85 is May, and nothing in the save is undone.

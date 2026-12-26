@@ -1,7 +1,7 @@
 import type { HowItWent, Save } from '@ld/little-fixing-core'
 import type { Hand } from './hand'
 import type { Session } from '@/game/session'
-import { bigDayDone, bigDaySoFar, feteGame, longTableGame, mendingGame, regattaGame, setUps, village } from '@ld/little-fixing-core'
+import { bigDayDone, bigDaySoFar, feteGame, longTableGame, marrowGame, mendingGame, regattaGame, setUps, village } from '@ld/little-fixing-core'
 
 /**
  * How the robot plays each big day: every move it makes, as how it would go if it walked off after it. Somebody neat thinks,
@@ -12,6 +12,7 @@ export const BIG_DAY_HANDS: Record<string, (save: Save, hand: Hand) => HowItWent
   'long-table': longTable,
   'fete': fete,
   'regatta': regatta,
+  'marrow-show': marrowShow,
 }
 
 function mendingMorning(save: Save, hand: Hand): HowItWent[] {
@@ -51,6 +52,15 @@ function regatta(save: Save, hand: Hand): HowItWent[] {
   const wrong = { hull: HULLS.find(hull => hull !== best.hull)!, weight: WEIGHTS.find(weight => weight !== best.weight)! }
   const sails = day.winds.map(wind => hand === 'neat' ? sailFor(wind) : hand === 'careless' ? 'half' : SAILS.find(sail => sail !== sailFor(wind))!)
   return sails.map((_, heat) => howItWent(save, day, hand === 'neat' ? best : hand === 'careless' ? { ...best, weight: wrong.weight } : wrong, sails.slice(0, heat + 1)))
+}
+
+/** Does the sum for all six, and says so. Somebody careless gives the rosettes to the three biggest, and somebody lazy measures one. */
+function marrowShow(save: Save, hand: Hand): HowItWent[] {
+  const { helpedIn, howItWent, inAll, LEFT, rightOrder, ROSETTES, showFor } = marrowGame
+  const show = showFor(save)
+  const biggest = show.map((_, at) => at).toSorted((one, other) => inAll(show[other]!.sizes) - inAll(show[one]!.sizes)).slice(0, ROSETTES)
+  const judging = hand === 'neat' ? { rosettes: rightOrder(show), marked: helpedIn(show), isSaid: true } : { rosettes: biggest, marked: [], isSaid: false }
+  return [LEFT, LEFT, howItWent(show, judging)]
 }
 
 /**

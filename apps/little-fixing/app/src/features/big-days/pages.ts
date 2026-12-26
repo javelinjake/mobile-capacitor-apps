@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import type { BigDayPageProps } from './page-props'
 import { FetePage } from './fete/FetePage'
 import { LongTablePage } from './long-table/LongTablePage'
+import { MarrowShowPage } from './marrow-show/MarrowShowPage'
 import { MendingMorningPage } from './mending-morning/MendingMorningPage'
 import { RegattaPage } from './regatta/RegattaPage'
 
@@ -16,6 +17,7 @@ export const BIG_DAY_PAGES: Record<string, (props: BigDayPageProps) => ReactNode
   // August
   'regatta': RegattaPage,
   // September
+  'marrow-show': MarrowShowPage,
   // October
   // November
   // December

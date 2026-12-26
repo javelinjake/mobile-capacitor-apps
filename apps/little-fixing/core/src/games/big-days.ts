@@ -11,13 +11,14 @@ export * as feteGame from './fete'
 // June
 export * as longTableGame from './long-table'
 
+// September
+export * as marrowGame from './marrow-show'
+
 // May
 export * as mendingGame from './mending-morning'
 
 // August
 export * as regattaGame from './regatta'
-
-// September
 
 // October
 

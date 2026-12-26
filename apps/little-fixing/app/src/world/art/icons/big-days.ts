@@ -88,7 +88,21 @@ export const BIG_DAY_THINGS: Record<string, readonly string[]> = {
     '.sssssssss..',
     '............',
   ],
-  // September
+  // September: two of them, a good deal longer than they look as if they need to be, and a clip on each for the callipers.
+  'long-jaws': [
+    'CCc.....CCc.',
+    'CCCCCCCCCCCC',
+    'cccccccccccc',
+    'PRr.....PRr.',
+    'PRr.....PRr.',
+    'PRr.....PRr.',
+    'PRr.....PRr.',
+    'PRr.....PRr.',
+    'PRr.....PRr.',
+    'PRr.....PRr.',
+    'PRRr...PRRr.',
+    '.rr.....rr..',
+  ],
   // October
   // November
   // December

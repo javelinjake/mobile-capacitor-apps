@@ -12,6 +12,7 @@ describe('the big days of the summer, to somebody who plays by what the bottom l
   it.each<[string, Record<Hand, string>]>([
     ['fete', { neat: 'three', careless: 'one', lazy: 'none' }],
     ['regatta', { neat: 'cup', careless: 'placed', lazy: 'chips' }],
+    ['marrow-show', { neat: 'said', careless: 'popped', lazy: 'left' }],
   ])('has %s go well for somebody neat, and end kindly for somebody who is not', { timeout: 60_000 }, (id, ends) => {
     // 1. Set up: that morning, for three people with different hands
     const big = bigDays.find(one => one.id === id)!
