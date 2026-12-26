@@ -2,7 +2,6 @@ import type { Save, Tub } from '@ld/little-fixing-core'
 import { bitWords, onTheBelt, tubNames, TUBS, woundSaying } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { leaveIn } from '@/features/sorting/halfway'
 import { layoutFor } from '@/features/sorting/layout'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
 import { standInCanvas } from '../canvas'
@@ -13,7 +12,6 @@ beforeEach(() => {
   standInCanvas()
   vi.stubGlobal('PointerEvent', FingerEvent)
   vi.useFakeTimers()
-  leaveIn([], [])
 })
 afterEach(() => {
   cleanup()
@@ -126,20 +124,21 @@ describe('the sorting page', () => {
     expect(soFar()).toMatch(/^0 of ten/)
   })
 
-  it('is as you left it when you say Not now and come back', () => {
-    // 1. Set up: three in their tubs, and the page shut
+  it('is as you left it when you say Not now, even in another week and with more in your bag', () => {
+    // 1. Set up: three in their tubs, the page shut, and a week later with five more bits
     const { session, ten } = openBelt()
     for (const bit of ten.slice(0, 3))
       intoThe(bit.tub)
     press('Not now')
-    const bits = session.getShown().save.beach.bits
+    const left = session.getShown().save
     cleanup()
 
     // 2. Do one thing: open it again
-    openBelt()
+    const { ten: again } = openBelt({ ...left, day: 16, beach: { ...left.beach, day: 16, bits: 18 } })
 
-    // 3. Check: the same three, and none of them used up
-    expect(bits).toBe(13)
+    // 3. Check: none used up, the same ten, and the same three in the tubs
+    expect(left.beach.bits).toBe(13)
+    expect(again).toEqual(ten)
     expect(soFar()).toBe('3 of ten sorted, and 3 of them in the right tub')
   })
 })

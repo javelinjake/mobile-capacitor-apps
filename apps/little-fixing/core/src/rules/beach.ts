@@ -127,12 +127,18 @@ export const hasBeenToTheBeach = ({ beach }: Pick<Save, 'beach'>): boolean => be
 
 export const canSort = ({ beach }: Pick<Save, 'beach'>): boolean => beach.bits >= BITS_A_GO
 
+/** How many tens you have wound. It settles which ten come next, so they wait for you as long as you like. */
+const tensWound = ({ beach }: Pick<Save, 'beach'>): number => beach.wound ?? 0
+
+/** What you have put in the tubs already out of the ten on the belt, in the order it came along. There is always one to go, however many a go was when it was saved. */
+export const inTheTubs = ({ beach }: Pick<Save, 'beach'>): readonly Tub[] => (beach.tubs ?? []).slice(0, BITS_A_GO - 1)
+
 /**
  * The next ten along the belt. Out of a bag, so there are never ten shells, and with something for every tub. Shut the
- * page and they are the same ten.
+ * page, pick up some more or come back in a week, and they are the same ten.
  */
-export function onTheBelt(save: Save): Bit[] {
-  const dice = createDice(save, `belt-${save.beach.bits}`)
+export function onTheBelt(save: Pick<Save, 'seed' | 'beach'>): Bit[] {
+  const dice = createDice({ seed: save.seed, day: 0 }, `belt-${tensWound(save)}`)
   const bag = dice.shuffle(bits.flatMap(bit => Array.from({ length: bit.inTheBag }, () => bit)))
   const oneEach = TUBS.map(tub => bag.findIndex(bit => bit.tub === tub))
   const rest = bag.filter((_, index) => !oneEach.includes(index))
@@ -144,6 +150,14 @@ export const isRight = (bit: Bit, tub: Tub): boolean => bit.tub === tub
 /** Enough of them in the right tub that it melts into one thing. What does not melt makes the lumps. */
 export const comesOutEven = (right: number): boolean => right >= beachRules.rightForEven
 
+/** One bit into a tub. It stays there, whatever else you do in between, and the tenth winds them. */
+export function putInTub(save: Save, tub: Tub): Save {
+  if (!canSort(save))
+    return save
+  const tubs = [...inTheTubs(save), tub]
+  return tubs.length < BITS_A_GO ? { ...save, beach: { ...save.beach, tubs } } : windBeach(save, tubs)
+}
+
 /**
  * All ten sorted, melted and wound: a few prints of Beach, however it went. `into` is the tub each went in, in the order
  * they came along. The lumpy ones print the same, and look it.
@@ -152,8 +166,8 @@ export function windBeach(save: Save, into: readonly Tub[]): Save {
   if (!canSort(save) || into.length !== BITS_A_GO)
     return save
   const right = onTheBelt(save).filter((bit, index) => isRight(bit, into[index]!)).length
-  const { lumpy = 0, ...beach } = save.beach
+  const { lumpy = 0, tubs: _, ...beach } = save.beach
   const lumps = lumpy + (comesOutEven(right) ? 0 : beachRules.printsAGo)
-  const after = { ...save, beach: { ...beach, bits: beach.bits - BITS_A_GO, ...(lumps > 0 ? { lumpy: lumps } : {}) } }
+  const after = { ...save, beach: { ...beach, bits: beach.bits - BITS_A_GO, wound: tensWound(save) + 1, ...(lumps > 0 ? { lumpy: lumps } : {}) } }
   return addFinish(village, after, 'beach', beachRules.printsAGo)
 }

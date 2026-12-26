@@ -1,6 +1,6 @@
 import type { Save, Tub } from '../src'
 import { describe, expect, it } from 'vitest'
-import { addFinish, BITS_A_GO, canSort, comesOutEven, decodeSave, lyingAt, lyingOn, onTheBelt, pickUpFromBeach, weatherOn, windBeach } from '../src'
+import { addFinish, beachRules, bits, BITS_A_GO, canSort, comesOutEven, decodeSave, lyingAt, lyingOn, onTheBelt, pickUpFromBeach, putInTub, rooms, weatherOn, windBeach } from '../src'
 import { TUBS } from '../src/rules/beach'
 import { village } from '../src/rules/village'
 import { saveWith } from './save-with'
@@ -19,11 +19,13 @@ describe('the tideline', () => {
     // 1. Set up: a morning
     const save = morningWith('dry')
 
-    // 2. Do one thing: look three times, with another day in between
-    const [first, , third] = [save, { ...save, day: 38 }, { ...save }].map(at => lyingOn(at, 'tideline'))
+    // 2. Do one thing: look at dawn, then at the next day, somebody else’s village and the sandbank, and then again at night
+    const [first, , elsewhere, , last] = [save, { ...save, day: 38 }, { ...save, seed: save.seed + 1 }, save, { ...save, minute: 1300, cash: 9 }]
+      .map((at, index) => JSON.stringify(lyingOn(at, index === 3 ? 'sandbank' : 'tideline').map((washed, spot) => [spot, washed])))
 
-    // 3. Check: this morning never changes, and there is more than one kind of morning
-    expect(third).toEqual(first)
+    // 3. Check: this morning never changes, no other village has the same one, and there is more than one kind of morning
+    expect(last).toEqual(first)
+    expect(elsewhere).not.toEqual(first)
     expect(new Set(SEEDS.map(day => JSON.stringify(spotsWithSomething({ ...save, day: day + 4 })))).size).toBeGreaterThan(30)
   })
 
@@ -37,6 +39,39 @@ describe('the tideline', () => {
     // 3. Check: always eight when it blew, and three, four or five when it did not
     expect([...new Set(counts.filter(({ isWindy }) => isWindy).map(({ count }) => count))]).toEqual([8])
     expect([...new Set(counts.filter(({ isWindy }) => !isWindy).map(({ count }) => count))].sort()).toEqual([3, 4, 5])
+  })
+
+  it('has five or six things on the sandbank, and nine after a windy night', () => {
+    // 1. Set up: a month of mornings in forty villages
+    const mornings = SEEDS.flatMap(seed => Array.from({ length: 28 }, (_, day) => saveWith({ seed, day: day + 5 })))
+
+    // 2. Do one thing: count what is there on each, after a windy night and after any other
+    const counts = [true, false].map(isWindy => [...new Set(mornings.filter(save => (weatherOn(save) === 'wind') === isWindy).map(save => lyingOn(save, 'sandbank').length))].sort())
+
+    // 3. Check: always nine when it blew, and five or six when it did not
+    expect(counts).toEqual([[9], [5, 6]])
+  })
+
+  it('leaves something of every kind there is to sort, in the end', () => {
+    // 1. Set up: a month of mornings in forty villages
+    const mornings = SEEDS.flatMap(seed => Array.from({ length: 28 }, (_, day) => saveWith({ seed, day: day + 5 })))
+
+    // 2. Do one thing: note every kind of bit there is on any of them
+    const kinds = new Set(mornings.flatMap(save => lyingOn(save, 'tideline')).flatMap(washed => 'bit' in washed ? [washed.bit] : []))
+
+    // 3. Check: all of them
+    expect([...kinds].sort()).toEqual(bits.map(({ id }) => id).sort())
+  })
+
+  it('has as many places on each map as the rules think there are', () => {
+    // 1. Set up: the two beaches
+    const beaches = ['tideline', 'sandbank'] as const
+
+    // 2. Do one thing: count the places on each map where something can be lying
+    const places = beaches.map(beach => rooms[beach].things.filter(({ use }) => use.kind === 'washed-up').length)
+
+    // 3. Check: the same as in the numbers, so nothing is ever left where nobody can get to it
+    expect(places).toEqual(beaches.map(beach => beachRules[beach].spots))
   })
 
   it('leaves what you picked up picked up, even when the game is shut and opened again', () => {
@@ -100,8 +135,8 @@ describe('sorting', () => {
   })
 
   it('has some for every tub in every ten, and the same ten when you shut the page and come back', () => {
-    // 1. Set up: a full bag in forty villages
-    const bags = SEEDS.map(seed => withBits(10, seed))
+    // 1. Set up: a full bag in forty villages, for each of the first two hundred goes in every one
+    const bags = SEEDS.flatMap(seed => Array.from({ length: 200 }, (_, wound) => saveWith({ seed, beach: { day: 20, taken: [], bits: 10, wound } })))
 
     // 2. Do one thing: see what comes along the belt for each
     const belts = bags.map(onTheBelt)
@@ -110,6 +145,36 @@ describe('sorting', () => {
     expect(belts.every(belt => belt.length === 10 && new Set(belt.map(({ tub }) => tub)).size === 3)).toBe(true)
     expect(Math.max(...belts.flatMap(belt => belt.map(bit => belt.filter(({ id }) => id === bit.id).length)))).toBeLessThanOrEqual(2)
     expect(bags.map(onTheBelt)).toEqual(belts)
+  })
+
+  it('keeps the same ten on the belt, and what is in the tubs, however long you leave it and whatever you pick up', () => {
+    // 1. Set up: four bits in their tubs, out of ten
+    const save = withBits(10)
+    const four = sorted(save).slice(0, 4)
+    const left = four.reduce(putInTub, save)
+
+    // 2. Do one thing: pick up another bit, let a week go by, and open the game again
+    const read = decodeSave(village, JSON.stringify({ ...left, day: 27, beach: { ...left.beach, day: 27, bits: 11 } }))
+    const back = read.ok ? read.value : save
+
+    // 3. Check: the same ten, the same four put away, and no bits gone
+    expect(onTheBelt(back)).toEqual(onTheBelt(save))
+    expect(back.beach.tubs).toEqual(four)
+    expect(back.beach.bits).toBe(11)
+  })
+
+  it('winds them when the tenth goes in its tub, and has a different ten for next time', () => {
+    // 1. Set up: twenty bits, with nine of the first ten in their tubs
+    const save = withBits(20)
+    const nine = sorted(save).slice(0, 9).reduce(putInTub, save)
+
+    // 2. Do one thing: put the last one in
+    const after = putInTub(nine, sorted(save).at(-1)!)
+
+    // 3. Check: nothing made until the tenth, then three prints, empty tubs, and not the same ten again
+    expect([nine.finishes.beach, nine.beach.bits]).toEqual([0, 20])
+    expect([after.finishes.beach, after.beach.bits, after.beach.tubs]).toEqual([3, 10, undefined])
+    expect(onTheBelt(after)).not.toEqual(onTheBelt(save))
   })
 
   it('winds ten bits, seven of them right, into three even prints', () => {
@@ -137,15 +202,16 @@ describe('sorting', () => {
   })
 
   it('does nothing with too few bits, or with some of them still on the belt', () => {
-    // 1. Set up: nine bits, and ten with only nine in tubs
+    // 1. Set up: nine bits, and ten with only nine of them sorted
     const short = withBits(9)
     const full = withBits(10)
 
     // 2. Do one thing: try to wind both
-    const after = [windBeach(short, sorted(short)), windBeach(full, sorted(full).slice(1))]
+    const after = [windBeach(short, sorted(short)), windBeach(full, sorted(full).slice(1)), putInTub(short, 'tops')]
 
-    // 3. Check: the very same saves
+    // 3. Check: the very same saves, and no tub will take anything before there are ten
     expect(after[0]).toBe(short)
+    expect(after[2]).toBe(short)
     expect(after[1]).toBe(full)
   })
 

@@ -1,8 +1,8 @@
 import type { Beach, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { finds, isFindMorning, lyingAt, nextFind, pickUpFromBeach } from '../src'
+import { finds, isFindMorning, lyingAt, lyingOn, nextFind, pickUpFromBeach } from '../src'
 import { beachRules } from '../src/rules/beach'
-import { DAYS_IN_A_YEAR } from '../src/rules/calendar'
+import { DAYS_IN_A_MONTH, DAYS_IN_A_YEAR } from '../src/rules/calendar'
 import { createDice } from '../src/rules/dice'
 import { findWords } from '../src/story/beach'
 import { LONGEST_LINE } from '../src/story/types'
@@ -61,6 +61,18 @@ describe('the 24 finds', () => {
     // 3. Check: all 18, in every one of the two hundred for five days, and in nineteen out of twenty for four
     expect(Math.min(...often!)).toBe(18)
     expect(less!.filter(count => count === 18).length).toBeGreaterThanOrEqual(190)
+  })
+
+  it('are on four mornings in every month on the tideline, and three on the sandbank', () => {
+    // 1. Set up: every month of a year, in two hundred villages
+    const months = VILLAGES.flatMap(seed => Array.from({ length: DAYS_IN_A_YEAR / DAYS_IN_A_MONTH }, (_, month) => ({ seed, first: month * DAYS_IN_A_MONTH + 1 })))
+
+    // 2. Do one thing: count the mornings with a find lying there, on each beach
+    const mornings = (where: Beach) => months.map(({ seed, first }) => Array.from({ length: DAYS_IN_A_MONTH }, (_, index) => saveWith({ seed, day: first + index })).filter(save => lyingOn(save, where).some(washed => 'find' in washed)).length)
+
+    // 3. Check: never one more and never one fewer
+    expect([...new Set(mornings('tideline'))]).toEqual([4])
+    expect([...new Set(mornings('sandbank'))]).toEqual([3])
   })
 
   it('never come round twice in a week, on either beach, even for somebody who goes every day', () => {

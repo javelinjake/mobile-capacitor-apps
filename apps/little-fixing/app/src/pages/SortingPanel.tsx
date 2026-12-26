@@ -1,11 +1,10 @@
 import type { Bit, Tub } from '@ld/little-fixing-core'
 import type { KeyboardEvent } from 'react'
 import type { PageProps } from '@/components/page-props'
-import { afterWinding, beachWound, canSort, comesOutEven, isRight, onTheBelt, woundSaying } from '@ld/little-fixing-core'
+import { afterWinding, bitSorted, canSort, comesOutEven, inTheTubs, isRight, onTheBelt, woundSaying } from '@ld/little-fixing-core'
 import { useCallback, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { BeltPicture } from '@/features/sorting/BeltPicture'
-import { leaveIn, stillIn } from '@/features/sorting/halfway'
 import { WindingPicture } from '@/features/sorting/WindingPicture'
 import { LONGEST, sayingFor, WINDING } from '@/features/sorting/words'
 import { haptics } from '@/lib/feedback'
@@ -34,9 +33,9 @@ function TenBits({ shown: { save }, style, play, onAgain }: PageProps<'sorting'>
   const picture = useRef<HTMLDivElement>(null)
   const box = useBox(picture, ORDINARY)
   const pixel = pixelFor(box.width, box.height)
-  // Winding them uses them up, and the page still has to say how it went.
+  // Winding them uses them up and empties the tubs, and the page still has to say how it went.
   const [ten] = useState<readonly Bit[]>(() => onTheBelt(save))
-  const [into, setInto] = useState<readonly Tub[]>(() => stillIn(ten))
+  const [into, setInto] = useState<readonly Tub[]>(() => inTheTubs(save))
   const [isTurned, setTurned] = useState(false)
   const [isWound, setWound] = useState(false)
   const onWound = useCallback(() => setWound(true), [])
@@ -48,14 +47,11 @@ function TenBits({ shown: { save }, style, play, onAgain }: PageProps<'sorting'>
   function put(tub: Tub) {
     if (isSorted)
       return
-    const after = [...into, tub]
     haptics.tick('light')
     sound.play(isRight(ten[into.length]!, tub) ? 'in-the-tub' : 'in-the-tub-wrong')
-    setInto(after)
+    setInto([...into, tub])
     setTurned(false)
-    leaveIn(ten, after.length < ten.length ? after : [])
-    if (after.length === ten.length)
-      play.act(before => beachWound(before, after), true)
+    play.act(before => bitSorted(before, tub), true)
   }
 
   function turnOver() {

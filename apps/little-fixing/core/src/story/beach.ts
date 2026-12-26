@@ -165,8 +165,14 @@ export const FIND_LABEL = 'See what that is'
 export const firstBit: Line[] = [tell('It’s plastic, probably. It goes in your bag. Ten bits would make a bit of filament.')]
 /** The first find. */
 export const firstFind: Line[] = [tell('That’s not for melting. There’s a page for these in the notebook, behind “Finds”.')]
-/** Your bag has just got to ten. */
-export const tenBits = (isHarbourOpen: boolean): Line[] => [tell(isHarbourOpen ? 'That’s ten bits. Dov’s got a belt in his shop that sorts them. You do the sorting. It does the belt.' : 'That’s ten bits. That’s enough for a go, once you can get to the harbour. It’ll keep.')]
+/** Your bag has just got to ten: who has a use for them, and once you have been there, only that it is time to go again. */
+export function tenBits(isHarbourOpen: boolean, hasSorted: boolean): Line[] {
+  if (hasSorted)
+    return [tell('That’s ten bits. Enough for another go on Dov’s belt.')]
+  return [tell(isHarbourOpen
+    ? 'That’s ten bits. Dov’s got a belt in his shop that sorts them. You do the sorting. It does the belt.'
+    : 'That’s ten bits. Dov’s got a belt for them, at the harbour, once you can get that far. They’ll keep.')]
+}
 
 /** Dov’s table with too little in your bag to start the belt. He is not always behind his counter. */
 export function tubsWaiting(count: number, isDovHere: boolean): Line[] {

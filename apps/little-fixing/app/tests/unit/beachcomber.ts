@@ -1,13 +1,13 @@
 import type { RoomId, Save } from '@ld/little-fixing-core'
 import type { Session } from '@/game/session'
-import { afterWinding, beachRules, beachWound, canGo, canSort, isTideOut, lyingAt, lyingOn, onTheBelt } from '@ld/little-fixing-core'
+import { afterWinding, beachRules, canGo, canSort, isTideOut, lyingAt, lyingOn, onTheBelt, windBeach } from '@ld/little-fixing-core'
 
 /** They are not down there every day: every other morning, and never after dinner time. */
 const EVERY = 2
 const NOON = 12 * 60
 
 /** Every bit in the tub it goes in, and the spool on to the rack. */
-export const sortTen = (session: Session) => session.act(before => afterWinding(beachWound(before, onTheBelt(before).map(({ tub }) => tub)).save))
+export const sortTen = (session: Session) => session.act(before => afterWinding(windBeach(before, onTheBelt(before).map(({ tub }) => tub))))
 
 /** Goes along the beach on the way to the day, some mornings, and to Dov’s tubs when there is enough to sort. */
 export function createBeachcomber(session: Session, { goTo, goToThing, deal }: { goTo: (room: RoomId) => void, goToThing: (room: RoomId, id: string) => void, deal: () => void }) {

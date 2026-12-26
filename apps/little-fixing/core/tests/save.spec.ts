@@ -1,5 +1,6 @@
 import type { Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
+import { putInTub } from '../src/rules/beach'
 import { buyGear, buySpool } from '../src/rules/buying'
 import { sleep } from '../src/rules/day'
 import { canGo } from '../src/rules/jobs'
@@ -40,7 +41,7 @@ function livedIn(): Save {
     rewards: ['shelf'],
     designs: ['toast-rack'],
     finds: { goose: 1 },
-    beach: { day: 13, taken: ['tideline-1'], bits: 7, lumpy: 2 },
+    beach: { day: 13, taken: ['tideline-1'], bits: 17, tubs: ['tops', 'not-plastic'], wound: 3, lumpy: 2 },
     homeShelf: ['dragon-eggs', null],
     cards: [{ id: 'card-1', who: 'Pat', item: 'gate-handle', count: 2, finish: 'silk', day: 12, pays: 14, note: 3 }],
     bigDays: { 'mending-morning': { year: 1, place: 8 }, 'marrow-show': { year: 1, answer: 'said so' } },
@@ -183,6 +184,19 @@ describe('reading a stored save', () => {
 
     // 3. Check: none of the four gets in
     expect(results.map(({ ok }) => ok)).toEqual([false, false, false, false])
+  })
+
+  it('will not have a tub there is not, and never opens a village with the belt stuck', () => {
+    // 1. Set up: a save with a fourth tub in it, and one from a day when a go was twelve bits, with eleven of them away
+    const beachWith = (tubs: string[]) => ({ ...livedIn(), beach: { day: 9, taken: [], bits: 12, tubs } })
+
+    // 2. Do one thing: read both, and put one more bit in the second
+    const [odd, long] = [['skip'], Array.from({ length: 11 }, () => 'tops')].map(tubs => decodeSave(village, beachWith(tubs)))
+    const after = putInTub(long!.ok ? long.value : livedIn(), 'tops')
+
+    // 3. Check: the first is not a village, and the second one winds
+    expect(odd!.ok).toBe(false)
+    expect([after.beach.bits, after.beach.tubs]).toEqual([2, undefined])
   })
 
   it('lets go of a part the game no longer has, and keeps the rest', () => {

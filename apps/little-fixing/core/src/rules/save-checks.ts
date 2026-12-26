@@ -1,4 +1,5 @@
 import type { Print, Save, Village } from './types'
+import { TUBS } from './beach'
 import { readCopy } from './finishes'
 import { everyPart } from './items'
 
@@ -74,7 +75,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     rewards: listOf(isText),
     designs: listOf(isText),
     finds: recordOf(isCount),
-    beach: shapeOf({ day: isCount, taken: listOf(isText), bits: isCount, lumpy: maybe(isCount) }),
+    beach: shapeOf({ day: isCount, taken: listOf(isText), bits: isCount, tubs: maybe(listOf(oneOf(TUBS))), wound: maybe(isCount), lumpy: maybe(isCount) }),
     homeShelf: listOf(value => value === null || isText(value)),
     cards: listOf(shapeOf({ id: isText, who: isText, item: isText, count: isCount, finish: maybe(oneOf(FINISHES)), day: isCount, pays: isAmount, note: isCount })),
     bigDays: recordOf(shapeOf({ year: isCount, place: maybe(isCount), answer: maybe(isText) })),

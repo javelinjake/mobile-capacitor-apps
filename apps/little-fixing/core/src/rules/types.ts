@@ -1,3 +1,4 @@
+import type { Tub } from './beach'
 import type { Month } from './calendar'
 import type { Weather } from './weather'
 
@@ -341,8 +342,12 @@ export interface Save {
   designs: string[]
   /** What the tide and the pier have given you, and how many of each. */
   finds: Record<string, number>
-  /** What you have picked up on the beach today, and the bits in your bag that are still to be sorted. `lumpy` is how many of the prints left of Beach came out lumpy. */
-  beach: { day: number, taken: string[], bits: number, lumpy?: number }
+  /**
+   * What you have picked up on the beach today, and the bits in your bag that are still to be sorted. `tubs` is where you
+   * have put the ones off the belt so far, while there are some to go. `wound` is how many tens you have made into
+   * filament, and `lumpy` how many of the prints left of Beach came out lumpy.
+   */
+  beach: { day: number, taken: string[], bits: number, tubs?: Tub[], wound?: number, lumpy?: number }
   /** The shelf in your bedroom, left to right. */
   homeShelf: (string | null)[]
   /** Pinned to the notice board. */

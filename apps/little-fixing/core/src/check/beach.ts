@@ -13,7 +13,7 @@ export function onTheBeach(): Said[] {
     ...bits.flatMap(({ id }) => written(id, [...Object.values(bitWords[id]!), sortedSaying(id, true), sortedSaying(id, false)])),
     ...finds.flatMap(({ id }) => [...written(id, Object.values(findWords[id]!)), ...said(id, foundOnTheBeach(id, 1)), ...said(id, foundOnTheBeach(id, TWO_FIGURES))]),
     ...Object.entries(findKinds).flatMap(([id, words]) => written(id, Object.values(words))),
-    ...Object.entries({ firstBit, firstFind, firstSort, firstSortAlone, firstSpool, tenBits: [true, false].flatMap(tenBits), tubsWaiting: [0, BITS_A_GO - 1].flatMap(count => [true, false].flatMap(isHere => tubsWaiting(count, isHere))) }).flatMap(([id, says]) => said(id, says)),
+    ...Object.entries({ firstBit, firstFind, firstSort, firstSortAlone, firstSpool, tenBits: [tenBits(true, false), tenBits(false, false), tenBits(true, true)].flat(), tubsWaiting: [0, BITS_A_GO - 1].flatMap(count => [true, false].flatMap(isHere => tubsWaiting(count, isHere))) }).flatMap(([id, says]) => said(id, says)),
     ...written('winding', Array.from({ length: BITS_A_GO + 1 }, (_, right) => woundSaying(right, right % 2 === 0))),
   ]
 }

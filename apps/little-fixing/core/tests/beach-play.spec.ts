@@ -1,6 +1,6 @@
 import type { Save, Thing } from '../src'
 import { describe, expect, it } from 'vitest'
-import { afterWinding, atTheTubs, beachWound, doorTowards, finds, guide, lyingAt, lyingOn, onTheBelt, pickedUpFrom, press, rooms, scenes, sleepsInUntil, windBeach } from '../src'
+import { afterWinding, atTheTubs, doorTowards, finds, guide, lyingAt, lyingOn, onTheBelt, pickedUpFrom, press, rooms, scenes, sleepsInUntil, windBeach } from '../src'
 import { village } from '../src/rules/village'
 import { idle } from '../src/story/people'
 import { everywhere, fitted, saveWith } from './save-with'
@@ -37,8 +37,8 @@ describe('the way to the beach', () => {
   })
 
   it('goes no further out until Mags takes you, which is what the harbour gives you for helping it', () => {
-    // 1. Set up: everything open, before and after
-    const saves = [open, { ...open, rewards: ['harbour'] }]
+    // 1. Set up: everything open, with a present from somewhere else, and with the harbour’s
+    const saves = [{ ...open, rewards: ['shelf'] }, { ...open, rewards: ['shelf', 'harbour'] }]
 
     // 2. Do one thing: try the dinghy
     const boats = saves.map(save => doorTowards(save, 'tideline', 'sandbank'))
@@ -95,16 +95,25 @@ describe('picking something up', () => {
     expect(second.save.beach.bits).toBe(2)
   })
 
-  it('says so when that makes ten, and where to take them if you can get there', () => {
-    // 1. Set up: nine in your bag, with the harbour open and with it shut
-    const bags = [everywhere, ['home', 'street'] as const].map(areas => ({ ...withBits(9), open: [...areas], seen: ['first-bit'] }))
+  it('says so when that makes ten and who has a use for them, and is shorter about it once you have been', () => {
+    // 1. Set up: nine in your bag, with the harbour open, with it shut, and with some sorted already
+    const bags = [
+      { ...withBits(9), seen: ['first-bit'] },
+      { ...withBits(9), open: ['home', 'street'] as Save['open'], seen: ['first-bit'] },
+      { ...withBits(9), seen: ['first-bit', 'first-sort'] },
+    ]
 
-    // 2. Do one thing: pick up one more
-    const said = bags.map(save => words(pickedUpFrom(save, washedUp(spotWith(save, 'bit')!)).says))
+    // 2. Do one thing: pick up one more, and then one after that
+    const after = bags.map(save => pickedUpFrom(save, washedUp(spotWith(save, 'bit')!)))
+    const said = after.map(({ says }) => words(says))
+    const next = after.map(({ save }) => pickedUpFrom(save, washedUp(spotWith(save, 'bit')!)).says)
 
-    // 3. Check: Dov’s, and then only that it will keep
-    expect(said[0]).toMatch(/Dov/)
-    expect(said[1]).toMatch(/It’ll keep/)
+    // 3. Check: Dov’s every time, that they will keep until you can get there, and the third is the shortest
+    expect(said.every(line => line.includes('Dov'))).toBe(true)
+    expect(said[1]).toMatch(/They’ll keep/)
+    expect(said[2]!.length).toBeLessThan(Math.min(said[0]!.length, said[1]!.length))
+    // Eleven is not news.
+    expect(next).toEqual([[], [], []])
   })
 
   it('tells you what a find is, and has less to say about the second of the same', () => {
@@ -160,8 +169,8 @@ describe('dov’s tubs', () => {
     const right = (at: Save) => onTheBelt(at).map(({ tub }) => tub)
 
     // 2. Do one thing: wind one ten, and then the other
-    const first = afterWinding(beachWound(save, right(save)).save)
-    const second = afterWinding(beachWound(first.save, right(first.save)).save)
+    const first = afterWinding(windBeach(save, right(save)))
+    const second = afterWinding(windBeach(first.save, right(first.save)))
 
     // 3. Check: six prints in all, and one line about them
     expect(second.save.finishes.beach).toBe(6)

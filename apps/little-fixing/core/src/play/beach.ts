@@ -3,7 +3,7 @@ import type { Use } from '../places/types'
 import type { Tub } from '../rules/beach'
 import type { Save } from '../rules/types'
 import type { Outcome } from './outcome'
-import { BITS_A_GO, canSort, lyingAt, pickUpFromBeach, windBeach } from '../rules/beach'
+import { canSort, lyingAt, pickUpFromBeach, putInTub } from '../rules/beach'
 import { canGo } from '../rules/jobs'
 import * as words from '../story/beach'
 
@@ -33,7 +33,7 @@ export function pickedUpFrom(save: Save, { beach, spot }: WashedUp): Outcome {
   }
   const first = once(after, 'first-bit', words.firstBit)
   const isTen = canSort(after) && !canSort(save)
-  return { save: first.save, says: [...first.says, ...(isTen ? words.tenBits(canGo(save, 'harbour')) : [])] }
+  return { save: first.save, says: [...first.says, ...(isTen ? words.tenBits(canGo(save, 'harbour'), save.seen.includes('first-sort')) : [])] }
 }
 
 export const tubsLabel = (save: Save): string => canSort(save) ? 'Sort what the tide left' : 'Look at the belt'
@@ -45,11 +45,8 @@ export function atTheTubs(save: Save, people: readonly Neighbour[]): Outcome {
   return { ...once(save, 'first-sort', isDovHere ? words.firstSort : words.firstSortAlone), then: { kind: 'sorting' } }
 }
 
-/** All ten in a tub, and wound. It counts from the tenth, so nobody has to stay and watch it go round. */
-export const beachWound = (save: Save, into: readonly Tub[]): Outcome => ({ save: windBeach(save, into), says: [] })
+/** Another one in a tub. The tenth winds them there and then, so nobody has to stay and watch it go round. */
+export const bitSorted = (save: Save, tub: Tub): Outcome => ({ save: putInTub(save, tub), says: [] })
 
 /** The page has shown how it came out, so there is only something to say about the first spool ever. */
 export const afterWinding = (save: Save): Outcome => once(save, 'first-beach-spool', words.firstSpool)
-
-/** How many more it takes before the belt will start. */
-export const bitsToGo = ({ beach }: Pick<Save, 'beach'>): number => Math.max(0, BITS_A_GO - beach.bits)
