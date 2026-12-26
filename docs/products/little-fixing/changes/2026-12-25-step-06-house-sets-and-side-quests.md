@@ -41,7 +41,7 @@ How they work:
 - The first two, in May, can be done in passing.
 - A cracked or drooping one does not count until it is put right. One that squeaks does.
 
-**The housewarming.** When the twelfth goes in, Bex asks everybody round for six that evening, or the next evening with nothing else on it: never a Friday, a Saturday, a big day or the night the light comes back. Everybody you have met is somewhere in your house or on the path with one line each. The scene is in the kitchen, and the three designs come with it. If you are not there they come again on the next free evening, so it cannot be missed. In the morning it is over, and there is a lamp in every window from then on. It is on the calendar and in the bedtime page.
+**The housewarming.** When the twelfth goes in, Bex asks everybody round for six that evening, or the next evening with nothing else on it: never a Friday, a Saturday, a big day or the night the light comes back. Everybody you have met is somewhere in your house or on the path with one line each, and until ten the line at the bottom counts who you have still to say hello to. The scene is in the kitchen, and the three designs come with it. If you are not there they come again on the next free evening, so it cannot be missed. In the morning it is over, and there is a lamp in every window from then on. It is on the calendar and in the bedtime page.
 
 ## Side quests
 
@@ -179,7 +179,7 @@ The paper clip the size of a shoe and the second place cup are what Noor and Fit
 
 ## Finishing a place
 
-Every place has a page in the notebook: its repairs, its side quests, and what you get. Tap a place on the map to open it. If the tram goes there, its page is also where you ride from, so a ride is two taps and no longer one. What nobody has mentioned yet is an empty line, and a line under it hints that something is coming and never says what.
+Every place has a page in the notebook: its repairs, its side quests, and what you get. Tap a place on the map to open it. If the tram goes there, its page is also where you ride from, so a ride is two taps and no longer one. Repairs and side quests have a count each, and the map has the same one for the repairs (your place counts all twelve). What nobody has mentioned yet is an empty line, and a line under it hints that something is coming and never says what.
 
 The reward comes when both are done. You have it at once, or the next morning in a save where the place was finished before there was anything to be had for it. Then there is a scene with whoever gave it, in the place it is about, whenever you next go by.
 
