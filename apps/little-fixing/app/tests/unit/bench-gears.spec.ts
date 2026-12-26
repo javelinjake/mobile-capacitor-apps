@@ -4,7 +4,7 @@ import type { Place } from '@/features/bench/gears/plan'
 import { boards, inTheWay, mesh, onThePegs, turnIt } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { cut, newSheet, PAINTS } from '@/features/bench/gears/cut'
-import { ENDS, hasReached, isOver, shakeAt, travelAt } from '@/features/bench/gears/motion'
+import { ENDS, hasReached, isOver, shakeAt, teethBy, travelAt } from '@/features/bench/gears/motion'
 import { createGearsPainter } from '@/features/bench/gears/paint-gears'
 import { fullSlots, middleOf, nearestPeg, planGears, spotOf, under } from '@/features/bench/gears/plan'
 import { allOf, anglesOf, joinedUp, TEETH, touches } from '@/features/bench/gears/train'
@@ -77,6 +77,19 @@ describe('turning it', () => {
     expect(travelAt(ENDS + 9000, turning)).toBe(travelAt(ENDS, turning))
     expect([isOver(ENDS - 1, turning), isOver(ENDS, turning)]).toEqual([false, true])
     expect([hasReached(0, 0), hasReached(0, 2), hasReached(900, 2)]).toEqual([true, false, true])
+  })
+
+  it('is heard as fast as it goes: slower to begin with and at the end, and not at all when it is stuck', () => {
+    // 1. Set up: gears that go, and three in a ring
+    const [turning, jam] = [turnIt(BELT, BELT.answer), { going: [], stuck: BELT.answer[0]!, goes: 'still' as const }]
+
+    // 2. Do one thing: count the teeth in the first half second, half a second in the middle, and the last
+    const heard = [[0, 500], [1500, 2000], [ENDS - 500, ENDS]].map(([from, to]) => teethBy(to!, turning) - teethBy(from!, turning))
+
+    // 3. Check: most in the middle
+    expect(heard[1]).toBeGreaterThan(heard[0]!)
+    expect(heard[1]).toBeGreaterThan(heard[2]!)
+    expect(teethBy(ENDS, jam)).toBe(0)
   })
 
   it('goes a tooth and jams when one is stuck, and shakes for about a second', () => {

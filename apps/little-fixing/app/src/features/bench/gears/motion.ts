@@ -25,6 +25,11 @@ export function travelAt(ms: number, { stuck }: Turning): number {
   return SPEED * (start * start / (2 * SPEEDS_UP) + middle + slowed)
 }
 
+/** Teeth to hear for every square they go. */
+const TEETH_HEARD = 5
+/** How many have gone by. When it jams there is another noise for that. */
+export const teethBy = (ms: number, turning: Turning) => turning.stuck ? 0 : Math.floor(travelAt(ms, turning) * TEETH_HEARD)
+
 /** Pixels to one side that the one that is stuck is. */
 export function shakeAt(ms: number, { stuck }: Turning): number {
   return stuck && ms > JAMS.at && ms < JAMS.stops ? Math.floor(ms / SHAKE) % 2 ? 1 : -1 : 0

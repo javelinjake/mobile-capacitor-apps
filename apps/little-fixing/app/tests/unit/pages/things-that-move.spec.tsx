@@ -278,8 +278,51 @@ describe('things that move', () => {
     press('Turn it')
 
     // 3. Check: up and on, twice, and then they turn
-    expect(heard.mock.calls.map(([name]) => name)).toEqual(['gear-up', 'gear-on', 'gear-up', 'gear-on', 'gears-turn'])
+    expect(heard.mock.calls.map(([name]) => name)).toEqual(['gear-up', 'gear-on', 'gear-up', 'gear-on', 'gear-tock'])
     expect(felt).toHaveBeenCalledTimes(4)
+  })
+
+  it('ticks as the teeth go by, for as long as they do: not once one is off, and never twice as much for two presses', () => {
+    // 1. Set up: something to listen with, and the right ones on
+    const heard = vi.spyOn(sound, 'play').mockImplementation(() => {})
+    joining(1)
+    putOn(BELT.answer)
+    const ticksIn = (ms: number) => {
+      heard.mockClear()
+      frame(ms)
+      return heard.mock.calls.filter(([name]) => name === 'gear-tick' || name === 'gear-tock').length
+    }
+
+    // 2. Do one thing: turn it. Then press three times over, and then take a gear off while it goes
+    press('Turn it')
+    const [once, after] = [ticksIn(ENDS), ticksIn(2000)]
+    for (let time = 0; time < 3; time++)
+      press('Turn it')
+    const thrice = ticksIn(ENDS)
+    press('Turn it')
+    frame(500)
+    fireEvent.click(pegOf(BELT.answer[0]!))
+    const off = ticksIn(2000)
+
+    // 3. Check: a good many, and the same however often it is pressed. None once it has stopped, or cannot go
+    expect(once).toBeGreaterThan(20)
+    expect(thrice).toBe(once)
+    expect([after, off]).toEqual([0, 0])
+  })
+
+  it('goes round again from the beginning as often as you ask', () => {
+    // 1. Set up: gears that have been round and stopped
+    joining(1)
+    putOn(BELT.answer)
+    press('Turn it')
+    frame(ENDS + 200)
+    const stopped = vi.getTimerCount()
+
+    // 2. Do one thing: turn them again
+    press('Turn it')
+
+    // 3. Check: they are going again
+    expect(vi.getTimerCount()).toBe(stopped + 1)
   })
 
   it('stops by itself, and leaves nothing running when it is shut half way', () => {

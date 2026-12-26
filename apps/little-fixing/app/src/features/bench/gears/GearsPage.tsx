@@ -51,7 +51,7 @@ export function GearsPage({ bench }: SkillPageProps) {
 
   function turn() {
     const next = gearsSkill.move(state, { do: 'turn' })
-    sound.play(next.turned?.stuck ? 'gears-stick' : 'gears-turn')
+    sound.play(next.turned?.stuck ? 'gears-stick' : 'gear-tock')
     // As often as you like, so it goes round again from the start.
     setState(next.turned ? { ...next, turned: { ...next.turned } } : next)
     setHeld(null)
