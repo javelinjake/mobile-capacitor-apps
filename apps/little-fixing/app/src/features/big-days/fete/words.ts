@@ -70,12 +70,13 @@ export const tallyWords = (over: number, left: number) => left === 0 ? `${over} 
 
 // Name the bear
 
+/** Each on one line of its button, in large words on the narrowest phone, so nothing moves when you ask. */
 const NOTES: Record<game.ClueKind, { so: string, not: string }> = {
   food: { so: 'It’s food', not: 'Not food' },
-  person: { so: 'A person’s', not: 'Not a person’s' },
+  person: { so: 'A person’s', not: 'Nobody’s' },
   long: { so: '6 and up', not: 'Up to 5' },
-  e: { so: 'Has an E', not: 'No E in it' },
-  double: { so: 'Has a double', not: 'No doubles' },
+  e: { so: 'Has an E', not: 'No E' },
+  double: { so: 'A double', not: 'No double' },
   early: { so: 'A to M', not: 'N to Z' },
 }
 export const clueSays = ({ kind, isSo }: game.Clue) => bearWords.clues[kind][isSo ? 'so' : 'not']
