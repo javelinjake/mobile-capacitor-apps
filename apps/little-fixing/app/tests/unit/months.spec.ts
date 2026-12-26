@@ -2,7 +2,6 @@ import type { Month, RoomId, Save, Weather } from '@ld/little-fixing-core'
 import type { Dress } from '@/world/art/kit/months'
 import type { Moment, Place } from '@/world/places/types'
 import { isFree, lightAt, MONTHS, rooms, village, weatherOn } from '@ld/little-fixing-core'
-import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
 import { LEANS } from '@/world/air/lean'
@@ -45,9 +44,11 @@ function strokesOf(dress: Dress, painting: () => unknown): string {
   return strokes.join('\n')
 }
 
-/** What each place and each thing in it is painted with on a dry day in May, a line each, squeezed into eight letters. */
+/** A painting as one number, in eight letters. Move one stroke of it and the number is another one. */
+const squeezed = (painting: string) => [...painting].reduce((sum, letter) => Math.imul(sum ^ letter.charCodeAt(0), 16_777_619) >>> 0, 2_166_136_261).toString(16).padStart(8, '0')
+
+/** What each place and each thing in it is painted with on a dry day in May, a line each. */
 function asInMay(): string[] {
-  const squeezed = (painting: string) => createHash('sha1').update(painting).digest('hex').slice(0, 8)
   return everywhere.flatMap(([id, place]) => {
     const dress = dressed(id, 'May')
     const things = spritesFor(id, place.sprites, dress).map((sprite) => {

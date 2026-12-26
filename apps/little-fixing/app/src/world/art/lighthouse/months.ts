@@ -1,6 +1,6 @@
 import type { Month } from '@ld/little-fixing-core'
-import type { Brush } from '../paint'
 import type { Fussy } from '../kit/months'
+import type { Brush } from '../paint'
 import type { Time } from './outside'
 import { paintGull } from '../harbour/chips'
 import { onTheGlass } from '../kit/glass'
