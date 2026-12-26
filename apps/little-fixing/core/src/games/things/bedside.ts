@@ -61,7 +61,7 @@ export const readingLight: Thing = {
     { id: 'screw', kind: 'screw', name: 'the screw', at: [72, 12, 12, 12], says: ['That’s tighter. It goes the other way.', 'There. Whoever made this was left-handed, and never thought to mention it.'] },
     { id: 'door', kind: 'panel', name: 'the battery door', at: [8, 44, 46, 28], says: ['The battery door. It’s been held on with a plaster. It had a bad day once.'] },
     { id: 'battery-top', kind: 'bit', name: 'the top battery', at: [12, 47, 36, 11], says: ['A battery. It’s in backwards.'] },
-    { id: 'battery-bottom', kind: 'bit', name: 'the bottom battery', at: [12, 59, 36, 11], says: ['Another battery. It’s in backwards too, so they’d cancelled each other out.'] },
+    { id: 'battery-bottom', kind: 'bit', name: 'the bottom battery', at: [12, 59, 36, 11], says: ['A battery. It’s in the right way round, which makes one of them.'] },
     { id: 'hood', kind: 'panel', name: 'the hood', at: [48, 6, 46, 44], says: ['The hood. There’s a bookmark under it, for a book called Early Nights.'] },
     { id: 'glass', kind: 'bit', name: 'the lens', at: [54, 10, 34, 34], says: ['The lens. Everything looks more important through it.'] },
     { id: 'wire', kind: 'wire', name: 'the wire', at: [26, 30, 38, 20], says: ['One red wire, and one that used to be red.'] },

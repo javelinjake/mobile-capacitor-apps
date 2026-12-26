@@ -31,7 +31,7 @@ export const whisk: Thing = {
     { id: 'beater-left', kind: 'clip', name: 'the top beater', at: [2, 16, 38, 18], with: 'beater-right', says: ['The beaters come out together, holding on to each other. There’s still some cake on them.'] },
     { id: 'beater-right', kind: 'clip', name: 'the bottom beater', at: [2, 46, 38, 18], with: 'beater-left', says: ['The beaters come out together, holding on to each other. There’s still some cake on them.'] },
     { id: 'screw-top', kind: 'screw', name: 'the top screw', at: [50, 18, 12, 12], says: ['One screw. There’s icing in the slot.'] },
-    { id: 'screw-bottom', kind: 'screw', name: 'the bottom screw', at: [78, 50, 12, 12], says: ['And the other. There’s icing in that one too.'] },
+    { id: 'screw-bottom', kind: 'screw', name: 'the bottom screw', at: [78, 50, 12, 12], says: ['A screw, done up by somebody who was holding a bowl at the time.'] },
     { id: 'cover', kind: 'panel', name: 'the cover', at: [34, 12, 62, 56], says: ['The cover. There’s flour all the way through it, like snow in a glass ball.'] },
     { id: 'cable', kind: 'wire', name: 'the cable', at: [80, 28, 18, 24], says: ['The cable’s been wound round something, twice, by somebody in a hurry.'] },
     { id: 'motor', kind: 'bit', name: 'the motor', at: [62, 26, 28, 28], says: ['The motor. It’s in perfect order, and would like that written down.'] },

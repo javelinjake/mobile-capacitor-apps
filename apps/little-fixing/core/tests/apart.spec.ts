@@ -40,6 +40,17 @@ describe('taking a thing apart', () => {
     expect(ends.every(pulls => isFree(thing, pulls, FAILED))).toBe(true)
   })
 
+  it('never talks about “the other one” when it could be the first you take off', () => {
+    // 1. Set up: everything that can come off while its twin is still on, which is all of them as far as the words can tell
+    const lines = THINGS.flatMap(({ pieces }) => pieces.flatMap(({ says }) => says))
+
+    // 2. Do one thing: look for words that only make sense second
+    const second = lines.filter(line => /^(?:And )?(?:the other|another)/i.test(line))
+
+    // 3. Check: there are none
+    expect(second).toEqual([])
+  })
+
   it('winks at something that would come off now, however deep the thing you pulled is', () => {
     // 1. Set up: a whole toaster. One of its screws is under the sticker
     const toaster = called('toaster')
