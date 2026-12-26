@@ -33,7 +33,7 @@ describe('each side quest', () => {
     expect(words(refused.says)).toEqual(words(questWords[id]!.notNow))
     expect([isOver(save, findQuest(village, id)!), answerTo(save, id)]).toEqual([true, choice])
     expect(words(says)).toEqual(expect.arrayContaining(words(ends)))
-    expect(words(says).at(-1)).toMatch(/ gives you .* as well\. /)
+    expect(words(says).at(-1)).toContain(`And from ${who}, `)
     expect(save.cash).toBeGreaterThan(later.cash)
   })
 

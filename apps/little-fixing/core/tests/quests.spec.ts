@@ -58,6 +58,31 @@ describe('who has a side quest to ask about', () => {
     expect(offers).toEqual([false, false, true])
   })
 
+  it('is about one thing at a time from any one person, but what you are making for them does not count as a repair', () => {
+    // 1. Set up: a village where only Dev has side quests, two of them, on a day when both are due
+    const devs: Village = { ...village, quests: { ...village.quests, list: list.filter(({ who }) => who === 'Dev') } }
+    const save = quiet(50)
+    const making = { ...save, quests: { 'missing-knight': { step: 3, day: 40, answer: 'cat' } }, asked: ['chess-knight'] }
+
+    // 2. Do one thing: see what Dev asks about with neither begun, and with the knight in your notebook
+    const offers = [save, making].map(now => idsOf(questsOffered(devs, now)))
+
+    // 3. Check: the knight and nothing else, and then the bus stop, because the knight is not a repair
+    expect(offers).toEqual([['missing-knight'], ['dark-stop']])
+  })
+
+  it('never sends you anywhere you cannot get to, or asks for something you have already made', () => {
+    // 1. Set up: Pat’s shelf, up a lane that is open; then with the harbour shut, for Kit; then with the brackets made, or on your list
+    const isOffered = (id: string, changes: Partial<Save> = {}) => idsOf(questsOffered(village, readyFor(id, changes))).includes(id)
+    const made = { fitted: { ...quiet(20).fitted, 'shelf-brackets': { day: 2, plastic: 'ASA' as const, pieces: 1 } } }
+
+    // 2. Do one thing: see whether each is offered
+    const offers = [isOffered('the-gull'), isOffered('the-gull', { open: everywhere.filter(area => area !== 'harbour') }), isOffered('swap-shelf'), isOffered('swap-shelf', made), isOffered('swap-shelf', { asked: ['shelf-brackets'] })]
+
+    // 3. Check: only when there is a way there and something to do
+    expect(offers).toEqual([true, false, true, false, false])
+  })
+
   it('waits for its day, for its month, and for whatever it follows from', () => {
     // 1. Set up: each quest the day before it can come up, with nothing else wrong, and on the day
     const isOffered = (id: string, changes: Partial<Save> = {}) => {
@@ -65,17 +90,17 @@ describe('who has a side quest to ask about', () => {
       return questsOffered(only, readyFor(id, changes)).length === 1
     }
 
-    // 2. Do one thing: ask about them all, then the snow in the summer, and two that follow from the story without it
+    // 2. Do one thing: ask about them all, then the snow in the summer, and three that follow from the story without it
     const early = ids.filter(id => isOffered(id, { day: findQuest(village, id)!.from - 1 }))
     const due = ids.filter(id => isOffered(id))
     const inTheSnow = ['the-sledge', 'icy-steps'].map(id => [63, 64, 84 + 60].map(day => isOffered(id, { day })))
-    const tooSoon = [isOffered('postcards', { seen: [] }), isOffered('last-ticket', { fitted: stillDark(78).fitted })]
+    const tooSoon = [isOffered('postcards', { seen: [] }), isOffered('last-ticket', { fitted: stillDark(78).fitted }), isOffered('fairs-fair', { seen: [] })]
 
-    // 3. Check: none is early and all are due; January is when it snows, this year or next; and Ida and the light come first
+    // 3. Check: none is early and all are due; January is when it snows, this year or next; and Ida, the light and Fitz’s cup come first
     expect(early).toEqual([])
     expect(due).toEqual(ids)
     expect(inTheSnow).toEqual([[true, false, true], [true, false, true]])
-    expect(tooSoon).toEqual([false, false])
+    expect(tooSoon).toEqual([false, false, false])
     expect(monthOf(findQuest(village, 'five-minutes')!.from)).toBe('March')
   })
 
@@ -202,6 +227,30 @@ describe('a quest', () => {
     expect([after.asked, after.lastFitted, isFreeToAsk(village, after, mop)]).toEqual([[], { Kit: 20 }, true])
   })
 
+  it('does not keep a repair that cracked waiting, however long you leave it', () => {
+    // 1. Set up: Dev’s knight in your notebook, and one of the repairs you did for Dev about to give way
+    const [repair] = village.parts.filter(({ who }) => who === 'Dev')
+    const save = stillDark(50, { quests: { 'missing-knight': { step: 3, day: 9, answer: 'cat' } }, asked: ['lens-gear', 'chess-knight'], cracks: [{ part: repair!.id, day: 51 }] })
+
+    // 2. Do one thing: sleep on it
+    const morning = nextMorning(save)
+
+    // 3. Check: Dev has asked for another that very morning, and the knight is still there for when you like
+    expect(morning.asked).toEqual(['lens-gear', 'chess-knight', repair!.id])
+    expect(morning.cracks).toEqual([])
+  })
+
+  it('comes after the ones you said yes to before it', () => {
+    // 1. Set up: two on the go, the later one first in the save and in the village
+    const save = quiet(50, { quests: { 'wobbly-table': { step: 1, day: 48 }, 'hello': { step: 1, day: 30 } } })
+
+    // 2. Do one thing: ask for the ones under way
+    const begun = idsOf(underWay(village, save))
+
+    // 3. Check: Arthur has been waiting longest
+    expect(begun).toEqual(['hello', 'wobbly-table'])
+  })
+
   it('cracks in the wrong plastic like anything else, and mending that is only a repair', () => {
     // 1. Set up: Sunita’s table done, with a foot in PLA that has given way
     const over = { 'wobbly-table': { step: 4, day: 3, answer: 'tall' } }
@@ -298,6 +347,33 @@ describe('a kept save', () => {
     // 3. Check: only the good one is left, and Dev can ask you again
     expect(opened.ok && opened.value.quests).toEqual({ hello: { step: 2, day: 24 } })
     expect(opened.ok && underWay(village, opened.value).map(({ id }) => id)).toEqual(['hello'])
+  })
+})
+
+describe('a save that has got in a muddle', () => {
+  it('has the part taken off your list as well, or nobody could ever ask you again', () => {
+    // 1. Set up: Pat’s shelf, past the choice with no answer to it, with the brackets on your list and measured, and then fitted
+    const muddle = { quests: { 'swap-shelf': { step: 3, day: 12 } } }
+    const listed = readyFor('swap-shelf', { ...muddle, asked: ['shelf-brackets'], measured: ['shelf-brackets'] })
+    const made = readyFor('swap-shelf', { ...muddle, fitted: { ...listed.fitted, 'shelf-brackets': { day: 12, plastic: 'ASA', pieces: 1 } } })
+
+    // 2. Do one thing: open each
+    const opened = [listed, made].map(save => decodeSave(village, JSON.stringify(save)))
+
+    // 3. Check: the quest and its part have both gone, nothing else has, and Pat is asking
+    expect(opened.map(save => save.ok && [save.value.asked, save.value.measured, idsOf(questsOffered(village, save.value))])).toEqual([[[], [], ['swap-shelf']], [[], [], ['swap-shelf']]])
+    expect(opened.map(save => save.ok && save.value.fitted)).toEqual([listed.fitted, listed.fitted])
+  })
+
+  it('is over if it says you did more than there is to do', () => {
+    // 1. Set up: the table, from a version of the game where there was more to it
+    const save = quiet(30, { quests: { 'wobbly-table': { step: 9, day: 3, answer: 'tall' } } })
+
+    // 2. Do one thing: open it
+    const opened = decodeSave(village, JSON.stringify(save))
+
+    // 3. Check: it is done, with the feet you chose
+    expect(opened.ok && opened.value.quests).toEqual({ 'wobbly-table': { step: 4, day: 3, answer: 'tall' } })
   })
 })
 

@@ -63,7 +63,7 @@ export const secondTune: QuestWords = {
       about: 'She’ll want to see how it works',
       says: [
         lall('I shall need four cushions, a biscuit, and somebody to hide the screwdrivers.'),
-        tell('Wren plays it on the edge of the table, with a spoon. It’s nearly right. She does it nineteen times.'),
+        tell('Wren plays it on the edge of the table, with a spoon. It’s nearly right. She does it until teatime.'),
       ],
       ends: [lall('She asked me what it was for. I said it was for this. I do not know when I have been so tired.')],
       after: 'The second drum, and a small chair next to it. There’s a timetable: “WREN, 4 o’clock. SCALES. BISCUIT.”',

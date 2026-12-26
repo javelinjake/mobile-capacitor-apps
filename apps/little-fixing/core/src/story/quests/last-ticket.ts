@@ -9,7 +9,7 @@ export const lastTicket: QuestWords = {
   name: 'The last ticket',
   asks: [
     len('There’s one ticket left on Dad’s roll. One. I’ve looked at it every morning for twenty-two years.'),
-    len('It’s Ida’s. She went up that hill, and she never had her ride home. I can’t punch it. There’s no punch.'),
+    len('It’s Ida’s. She got her ride home, in the end, and no ticket for it. I can’t punch it. There’s no punch.'),
   ],
   about: 'There’s one ticket left on the roll, and Len knows who it’s for.',
   yes: [len('Right. Good. I’m not saying it twice. Thank you. That’s twice.')],

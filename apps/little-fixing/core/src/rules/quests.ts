@@ -222,7 +222,7 @@ function reward(village: Village, save: Save, gift: Reward): Save {
 
 /**
  * Lets go of any quest this version of the game does not have, and of one that could not go on: waiting for a part that is
- * in nobody's notebook, or past a choice with no answer to it. Whoever it was only asks again.
+ * in nobody's notebook, or past a choice with no answer to it. Whoever it was only asks again, so `partsToCome` goes too.
  */
 export function tidyQuests(village: Village, save: Save): Save['quests'] {
   const kept = Object.keys(save.quests).map(id => findQuest(village, id)).filter(quest => quest !== null).filter((quest) => {
@@ -236,4 +236,9 @@ export function tidyQuests(village: Village, save: Save): Save['quests'] {
     const said = save.quests[id]!
     return [id, { ...said, step: Math.min(said.step, steps.length) }]
   }))
+}
+
+/** The parts that no quest has got as far as wanting. One left in the notebook, or already in, would stop its quest being asked about. */
+export function partsToCome(village: Village, quests: Save['quests']): string[] {
+  return village.quests.list.flatMap(({ id, steps }) => steps.flatMap((step, index) => step.kind === 'make' && index > (quests[id]?.step ?? 0) ? [step.part] : []))
 }

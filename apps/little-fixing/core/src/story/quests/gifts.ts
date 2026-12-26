@@ -38,8 +38,8 @@ function aboutIt(gift: Reward): string {
     return FINISHES[gift.finish].about
   if ('design' in gift)
     return DESIGNS[gift.design]?.about ?? 'You can print one whenever you like.'
-  return 'spool' in gift ? 'It’s only been opened to have a look.' : 'Five of those is a free spool.'
+  return 'spool' in gift ? 'It’s only been opened to have a look.' : 'A full card gets you a free spool.'
 }
 
-/** Said once it is all done. */
-export const given = (who: Who, gift: Reward): Line[] => [tell(`${who} gives you ${giftName(gift)}, as well. ${aboutIt(gift)}`)]
+/** Said once it is all done, in words that are true whether or not they could come to see it. */
+export const given = (who: Who, gift: Reward): Line[] => [tell(`And from ${who}, ${giftName(gift)}. ${aboutIt(gift)}`)]

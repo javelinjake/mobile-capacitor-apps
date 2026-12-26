@@ -104,7 +104,7 @@ const SPRITES: Partial<Record<RoomId, Sprite[]>> = {
     comesOf('dark-stop', 'bench', 'lit-bench', 608, 207, paintLitBench, { stays: true }),
     comesOf('dark-stop', 'bench', 'bench-light', 572, 213, () => paintStopLight('bench'), { isLit: true }),
     comesOf('dark-stop', 'path', 'path-light', 602, 206, () => paintStopLight('path'), { isLit: true }),
-    made('sledge', 442, 159, { broken: () => paintSledge('broken'), fast: () => paintSledge('fast'), steers: () => paintSledge('steers') }),
+    made('sledge', 432, 159, { broken: () => paintSledge('broken'), fast: () => paintSledge('fast'), steers: () => paintSledge('steers') }),
     made('ticket-punch', 522, 287, { broken: () => paintPunch('broken'), tram: () => paintPunch('tram'), lighthouse: () => paintPunch('lighthouse') }),
     comesOf('last-ticket', 'lighthouse', 'lit-leaves', 522, 287, paintLeavesLit, { turn: [3, 0.9], isLit: true }),
   ],

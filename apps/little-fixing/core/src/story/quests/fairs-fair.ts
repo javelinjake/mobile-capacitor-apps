@@ -10,17 +10,17 @@ export const fairsFair: QuestWords = {
     fitz('I should like callipers. For the good of the show. I have no other reason. Don’t look at me.'),
   ],
   about: 'Fitz would like some callipers for the marrow show, for reasons.',
-  yes: [fitz('Splendid. Look in the shed first. Then you’ll see. Bring a hanky.')],
+  yes: [fitz('Splendid. Look by the shed first. Then you’ll see. Bring a hanky.')],
   notNow: [fitz('Quite right. One mustn’t rush justice. I have waited nineteen shows.')],
   steps: [
     {
       kind: 'look',
-      label: 'Look in the shed',
-      next: 'Look in Fitz’s shed, at the allotments',
-      waiting: 'In the shed. On the back wall. I look at it when I’m feeling too well.',
+      label: 'Look at the frames',
+      next: 'Look at the frames by Fitz’s shed, at the allotments',
+      waiting: 'By the shed. I’ve put them out to air. I look at them when I’m feeling too well.',
       says: [
         tell('A certificate, in a frame. SECOND. Under it, in very small writing: “by half an inch”.'),
-        tell('There are eighteen more. They’re all second. He’s dusted every one of them.'),
+        tell('There are eighteen more, all second. The one first is at the end, turned round to face the wall.'),
       ],
     },
     {
@@ -38,7 +38,7 @@ export const fairsFair: QuestWords = {
       broken: 'A judging table, with a cloth, a rosette and a very stretchy bit of string.',
       waiting: 'The table’s by the marrow. Measure across. Don’t tell her what it’s for.',
       measured: 'As wide as a hand, and it has to slide. It’ll live in a drawer until the show, wrapped in a vest.',
-      fitted: [tell('Fitz slides them open, and shut. He does it eleven times. You can hear him not saying anything.')],
+      fitted: [tell('Fitz slides them open, and shut. He does it for quite a while. You can hear him not saying anything.')],
       cracked: 'They’ve snapped. I may have tried them on the shed. The shed’s a good size. Another pair?',
     },
   ],
@@ -48,7 +48,7 @@ export const fairsFair: QuestWords = {
       about: 'An inch is an inch',
       says: [fitz('Fair. Yes. Of course, fair. I was about to say fair. I had my mouth open to say it.')],
       ends: [
-        fitz('I’ve had a practice. I’m still second. By a quarter of an inch! A quarter! I’m gaining!'),
+        fitz('I’ve had a practice. I’m second again. By a quarter of an inch! A quarter! I’m gaining!'),
         fitz('Pat’s marrow won it. Pat only grew it to hold a door open. I shook its hand.'),
       ],
       after: 'A fair pair of callipers. The label says HONEST, and under it, in pencil, “more’s the pity”.',

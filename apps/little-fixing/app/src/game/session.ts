@@ -4,7 +4,7 @@ import type { Kept } from './kept'
 import type { AppPage } from './pages'
 import type { Stop } from './ride'
 import type { SessionOptions } from './shown'
-import { ahead, describe, doorOn, endingOver, isFree, isLastTramWaiting, labelFor, passTime, playScene, press, rooms, sceneIn, sleep, STALL_CLOSES, starOf, stepAside, targetOn, TILES_A_SECOND, told, wake, walkTo, wantsYou, whoCarries } from '@ld/little-fixing-core'
+import { ahead, describe, doorOn, endingOver, isFree, isLastTramWaiting, labelFor, passTime, playScene, press, questLeft, rooms, sceneIn, sleep, STALL_CLOSES, starOf, stepAside, targetOn, TILES_A_SECOND, told, wake, walkTo, wantsYou, whoCarries } from '@ld/little-fixing-core'
 import { createCast } from './cast'
 import { createStall } from './evening'
 import { createFade } from './fade'
@@ -217,10 +217,12 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
 
   /** Closes whatever is on top. False when nothing is open, or what is open is not for backing out of. */
   function closeTop(): boolean {
+    const { top } = pages
     if (talk.isOn)
       talk.stop()
     else if (pages.back())
-      look()
+      // Backing out of being asked a favour is a "Not now", said out loud, whichever button did it.
+      apply(top?.kind === 'quest' ? questLeft(village, save, top.quest) : { save, says: [] })
     else if (isSitting)
       isSitting = false
     else

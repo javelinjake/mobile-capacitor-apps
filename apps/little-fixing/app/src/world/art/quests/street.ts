@@ -160,44 +160,40 @@ export function paintStopLight(look: 'bench' | 'path') {
   })
 }
 
-/** THE FAST ONE, 34 by 36, leaning on the wall. With its two new runners on it stands on the pavement, ready. */
+/**
+ * Wren and Marta's sledge, 34 by 36, stood up against the flats between the window and the door. The runner it came with is
+ * steel. Yours goes down the other side, straight or with a bend in it.
+ */
 export function paintSledge(look: 'broken' | 'fast' | 'steers') {
   return picture(34, 36, (brush) => {
-    if (look === 'broken') {
-      shade(brush, 6, 33, 22, 3)
-      outlined(brush, '#A2683A', 11, 2, 13, 32)
-      for (const slat of [6, 14, 22])
-        box(brush, '#6E4530', 12, slat, 11, 1)
-      outlined(brush, CORAL, 12, 9, 11, 8)
-      outlined(brush, '#98A1B3', 23, 0, 4, 35)
-      box(brush, YELLOW, 13, 26, 9, 2)
+    shade(brush, 9, 33, 24, 3)
+    outlined(brush, '#98A1B3', 27, 0, 4, 35)
+    for (const bar of [5, 28])
+      outlined(brush, '#6E4530', 12, bar, 17, 4)
+    outlined(brush, '#D6995E', 14, 2, 13, 32)
+    for (const slat of [6, 14, 24])
+      box(brush, '#A2683A', 15, slat, 11, 1)
+    outlined(brush, CORAL, 15, 9, 11, 8)
+    box(brush, '#FF8F78', 16, 10, 9, 1)
+    // THE FAST ONE, as far as anybody can read it.
+    box(brush, YELLOW, 16, 19, 9, 3)
+    if (look === 'broken')
+      return
+    if (look === 'steers') {
+      outlined(brush, CORAL, 10, 7, 4, 28)
+      outlined(brush, CORAL, 7, 3, 5, 6)
+      outlined(brush, CORAL, 5, 0, 4, 5)
+      // Something to hold on to, a horn, and what it says underneath.
+      outlined(brush, '#4F8FCB', 13, 0, 15, 4)
+      roundThing(brush, YELLOW, 22, 0, 5, 5)
+      box(brush, YELLOW, 16, 26, 9, 2)
       return
     }
-    // The wall behind has the records on it, or where it has been so far.
-    outlined(brush, CREAM, 13, 0, 11, 14)
-    for (const row of [3, 6, 9])
-      box(brush, row === 3 ? CORAL : '#8B83B0', 15, row, row === 9 ? 4 : 7, 1)
-    shade(brush, 1, 33, 31, 3)
-    const isBent = look === 'steers'
-    outlined(brush, CORAL, 5, 30, 27, 4)
-    outlined(brush, CORAL, isBent ? 0 : 1, isBent ? 20 : 25, 6, isBent ? 8 : 7)
-    if (isBent)
-      outlined(brush, CORAL, 3, 26, 5, 7)
-    for (const post of [9, 24])
-      outlined(brush, '#6E4530', post, 25, 3, 6)
-    outlined(brush, '#D6995E', 5, 21, 26, 6)
-    box(brush, '#E9B479', 6, 22, 24, 1)
-    outlined(brush, YELLOW, 13, 16, 13, 6)
-    box(brush, '#FFE08A', 14, 17, 11, 1)
-    if (isBent) {
-      // Something to hold on to, and a bell.
-      line(brush, PLUM, 8, 22, 4, 12, 2)
-      outlined(brush, '#4F8FCB', 0, 10, 12, 4)
-      return
-    }
-    // Go-faster stripes.
-    for (const [x, y] of [[0, 17], [2, 20]] as const)
-      box(brush, '#FFFFFF', x, y, 5, 1)
+    outlined(brush, CORAL, 10, 0, 4, 35)
+    // The records, up on the wall.
+    outlined(brush, CREAM, 0, 0, 9, 13)
+    for (const row of [3, 5, 7, 9])
+      box(brush, row === 3 ? CORAL : '#8B83B0', 2, row, row === 9 ? 3 : 5, 1)
   })
 }
 

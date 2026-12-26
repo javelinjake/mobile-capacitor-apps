@@ -126,6 +126,8 @@
       "id": "fairs-fair",
       "who": "Fitz",
       "from": 30,
+      "needs": ["marrow-cradle"],
+      "seen": ["fitz-cup"],
       "steps": [
         { "kind": "hear" },
         { "kind": "look", "at": "fitz-certificates" },

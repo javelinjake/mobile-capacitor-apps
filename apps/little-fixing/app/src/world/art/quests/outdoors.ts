@@ -155,10 +155,14 @@ export function paintOwlBox(look: 'broken' | 'moor' | 'bees', isBlinking = false
   })
 }
 
-/** Nineteen of them. These are the three he likes. 40 by 15, propped along the front of the shed. */
+/** Two of the nineteen seconds, and the one first with its back to you. 40 by 15, propped along the front of the shed. */
 export function paintCertificates() {
   return picture(40, 15, (brush) => {
-    for (const x of [0, 13, 26]) {
+    outlined(brush, '#A2683A', 26, 1, 13, 12)
+    box(brush, '#C98D55', 28, 3, 9, 8)
+    line(brush, CREAM, 28, 5, 32, 3, 1)
+    line(brush, CREAM, 32, 3, 36, 5, 1)
+    for (const x of [0, 13]) {
       outlined(brush, '#D6995E', x, 1, 13, 12)
       box(brush, CREAM, x + 2, 3, 9, 8)
       box(brush, '#8B83B0', x + 3, 4, 7, 1)

@@ -27,7 +27,7 @@ export const ghostsFriend: QuestWords = {
       kind: 'choose',
       question: 'He needs somebody to work with. Somebody frightening, or somebody he can look after.',
       next: 'Tell Mr Cole what sort of ghost',
-      waiting: 'I have no preference. I’ve drawn eleven of them, but that was for something else.',
+      waiting: 'I have no preference. I’ve drawn fourteen of them, but that was for something else.',
     },
     {
       kind: 'make',

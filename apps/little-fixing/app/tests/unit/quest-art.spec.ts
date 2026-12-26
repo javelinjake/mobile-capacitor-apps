@@ -1,5 +1,5 @@
 import type { Quest, RoomId, Save } from '@ld/little-fixing-core'
-import { decodeSave, village } from '@ld/little-fixing-core'
+import { decodeSave, rooms, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
 import { poseOf } from '@/world/cracked'
@@ -21,6 +21,24 @@ function seenIn(rooms: RoomId[], save: Save): string[] {
     const pose = poseOf(sprite, moment)
     return pose ? [`${sprite.name}: ${pose.look}`] : []
   }))
+}
+
+/** How many of a doorway's sixteen pixels this may stand in front of: a bit of outline. */
+const NEARLY_NONE = 2
+
+/** Everything up against the wall and in front of somebody's door, by name and which door. A lamp post out on the pavement is not in the way. */
+function inTheDoorway(room: RoomId, save: Save): string[] {
+  const moment = { save, now: 0, isCalm: true, lamps: 0, you: { x: 0, y: 0 } }
+  const doorways = rooms[room].doors.flatMap(({ name, at }) => at.map(tile => ({ name, left: tile.x * 16, top: tile.y * 16 })))
+  return places[room].sprites.filter(({ name, layer }) => name.startsWith('quest-') && !layer).flatMap((sprite) => {
+    const pose = poseOf(sprite, moment)
+    if (!pose)
+      return []
+    const { width, height } = typeof sprite.looks === 'function' ? sprite.looks(pose.look) : sprite.looks[pose.look]!()
+    const left = sprite.x + pose.moved.x
+    const isOver = (door: { left: number, top: number }) => Math.min(left + width, door.left + 16) - Math.max(left, door.left) > NEARLY_NONE && sprite.feet > door.top && sprite.feet <= door.top + 16 && sprite.feet - height < door.top + 16
+    return doorways.filter(isOver).map(door => `${sprite.name}, ${pose.look}: ${door.name}`)
+  })
 }
 
 beforeEach(standInCanvas)
@@ -64,6 +82,17 @@ describe.each(list.map(quest => [quest.id, quest] as const))('the side quest %s 
 
     // 3. Check: it all looks the way it did
     expect(back.map(save => seenIn(roomsOf(quest), save))).toEqual(saves.map(save => seenIn(roomsOf(quest), save)))
+  })
+
+  it('never leaves anything leaning on a door', () => {
+    // 1. Set up: every step of it, with either answer
+    const steps = quest.steps.flatMap((_step, index) => ([0, 1] as const).map(which => onlyQuest(late, quest, index + 1, which)))
+
+    // 2. Do one thing: look at every doorway in the rooms it happens in
+    const covered = steps.flatMap(save => roomsOf(quest).flatMap(room => inTheDoorway(room, save)))
+
+    // 3. Check: you can see all of them
+    expect(covered).toEqual([])
   })
 
   it('has every one of its things in the picture for as long as it is on the map', () => {

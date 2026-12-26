@@ -46,6 +46,8 @@ describe('the page when somebody asks for a hand', () => {
 
   it.each<[string, (page: ReturnType<typeof asked>) => void]>([
     ['the button', () => fireEvent.click(button('Not now'))],
+    ['B', ({ session }) => session.pressB()],
+    ['Back on an Android phone', ({ session }) => void session.goBack()],
     ['Escape', ({ container }) => fireEvent.keyDown(container.querySelector('[role=dialog]')!, { key: 'Escape' })],
   ])('takes not now for an answer, from %s', (_, leave) => {
     // 1. Set up: the page
@@ -100,18 +102,23 @@ describe('the page with a choice on it', () => {
     expect(pressed).toBeNull()
   })
 
-  it('lets you think about it, and is there again when you come back', () => {
+  it.each<[string, (page: ReturnType<typeof choosing>) => void]>([
+    ['the button', () => fireEvent.click(button('Let me think'))],
+    ['B', ({ session }) => session.pressB()],
+  ])('lets you think about it, from %s, and is there again when you come back', (_, leave) => {
     // 1. Set up: the page
-    const { shown, session } = choosing()
+    const page = choosing()
+    const { shown, session } = page
     const before = shown().save.quests
 
     // 2. Do one thing: go away and think, and come back
-    fireEvent.click(button('Let me think'))
+    leave(page)
     const away = shown().page
     session.open(PAGE)
 
     // 3. Check: nothing was decided while you were gone
     expect(away).toBeNull()
+    expect(shown().line).toBeNull()
     expect(shown().page).toEqual(PAGE)
     expect(shown().save.quests).toEqual(before)
   })
