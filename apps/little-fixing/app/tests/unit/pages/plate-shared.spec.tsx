@@ -1,0 +1,157 @@
+import type { Save } from '@ld/little-fixing-core'
+import { cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { boxOf } from '../box'
+import { standInCanvas } from '../canvas'
+import { FingerEvent } from '../finger'
+import { openPage } from '../page'
+
+const FULL = { PLA: 30, PETG: 30, TPU: 30, ASA: 30, Nylon: 30 }
+const mended = (...parts: string[]): Save['fitted'] => Object.fromEntries(parts.map(part => [part, { day: 1, plastic: 'ASA', pieces: 1 }]))
+const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+const takes = () => screen.getByTestId('takes').textContent
+const printing = (save: Save) => save.printers[0]!.job!.plate!.map(({ print }) => print)
+
+beforeEach(() => {
+  vi.stubGlobal('PointerEvent', FingerEvent)
+  standInCanvas()
+})
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+describe('a plate with room left on it', () => {
+  it('can begin with a repair, once you have said what it is made in, and take another with it', () => {
+    // 1. Set up: two repairs to print, for somebody who has laid out a plate before, and the plastic chosen for the first
+    const { shown } = openPage({ kind: 'printer', printer: 'printer-1', item: 'radio-knob' }, { save: { spools: FULL, asked: ['radio-knob', 'crane-switch'], measured: ['radio-knob', 'crane-switch'], skills: { layer: 9, fit: 9, plate: 1 }, settled: { 'radio-knob': { fit: 'neat' }, 'crane-switch': { fit: 'neat', layer: 'neat' } } } })
+    const beforeChoosing = screen.queryByRole('button', { name: /^Share a plate/ })
+    fireEvent.click(screen.getByRole('radio', { name: /^PETG/ }))
+
+    // 2. Do one thing: share a plate, add the other to it, and print them
+    press(/^Share a plate/)
+    press('Add something else')
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Room for one more' })).getByRole('button', { name: /^Crane switch/ }))
+    press(/^Print it/)
+
+    // 3. Check: there was nothing to share before the plastic was chosen, and now both are printing in it, together
+    expect(beforeChoosing).toBeNull()
+    expect(printing(shown().save).map(({ part, plastic }) => `${part} ${plastic}`).toSorted()).toEqual(['crane-switch PETG', 'radio-knob PETG'])
+  })
+
+  it('goes by way of the bench for a first layer, and starts when that is down', () => {
+    // 1. Set up: a letterbox flap on the plate of a box. It is flat and wide, and wants a good first layer
+    const box = boxOf('box-1', ['cable-clips'], { plastic: 'PETG' })
+    const { shown } = openPage({ kind: 'plate', printer: 'printer-1', box: 'box-1' }, { save: { spools: FULL, boxes: [box], nextBox: 9, asked: ['letterbox-flap'], measured: ['letterbox-flap'], settled: { 'letterbox-flap': { fit: 'neat' } }, skills: { layer: 1, fit: 9 } } })
+    press('Fill it for me')
+    press('Add something else')
+    fireEvent.click(within(screen.getByRole('dialog', { name: 'Room for one more' })).getByRole('button', { name: /^Letterbox flap/ }))
+
+    // 2. Do one thing: go to the bench, and have it laid the quick way
+    press(/^To the bench/)
+    within(screen.getByRole('dialog', { name: 'The first layer' })).getByRole('button', { name: 'Hold to lower' })
+    press('Just print it')
+    screen.getByRole('dialog', { name: 'One thing' })
+    press(/^Print it/)
+
+    // 3. Check: it went back to the plate as it was, with both on it, and both of them are printing
+    expect(printing(shown().save).map(({ part }) => part).toSorted()).toEqual(['cable-clips', 'letterbox-flap'])
+  })
+
+  it('is filled up for the stall with one press, and takes no longer for it', () => {
+    // 1. Set up: a stall, four things that sell there, and a box of one flat thing
+    const box = boxOf('box-1', ['cable-clips'], { plastic: 'PETG' })
+    const { shown } = openPage({ kind: 'plate', printer: 'printer-1', box: 'box-1' }, { save: { day: 9, spools: FULL, boxes: [box], nextBox: 9, fitted: mended('gate-handle', 'printer-feet', 'shelf-pegs', 'shower-bracket', 'radio-knob', 'letterbox-flap', 'stall-pegs') } })
+    press('Fill it for me')
+    const before = takes()
+
+    // 2. Do one thing: fill the gaps, and print it
+    press('Fill the gaps')
+    const after = takes()
+    press(/^Print it/)
+
+    // 3. Check: the same time, with the box's one thing and a good few for the stall
+    const prints = printing(shown().save)
+    expect([before, after]).toEqual(['3 hours', '3 hours'])
+    expect(prints.filter(({ for: whoFor }) => whoFor === 'box-1')).toHaveLength(1)
+    expect(prints.filter(({ for: whoFor }) => whoFor === 'stall').length).toBeGreaterThanOrEqual(2)
+  })
+})
+
+describe('a plate of nothing but things to sell', () => {
+  const SELLS = mended('gate-handle', 'printer-feet', 'shelf-pegs', 'shower-bracket', 'radio-knob', 'letterbox-flap', 'stall-pegs')
+  const openAt = (more: Partial<Save>) => {
+    const page = openPage({ kind: 'printer', printer: 'printer-1' }, { save: { day: 9, spools: FULL, fitted: SELLS, skills: { plate: 3 }, ...more } })
+    press('Something else')
+    press(/^Letterbox flap/)
+    return page
+  }
+
+  it('begins with whatever you chose, and the rest of it is one press', () => {
+    // 1. Set up: a stall, no box to do, and the page for one letterbox flap to sell
+    const { shown } = openAt({})
+
+    // 2. Do one thing: fill a plate, and print it
+    press(/^Fill a plate/)
+    const alone = screen.getAllByRole('button', { name: /On the plate/ }).length
+    press('Fill the gaps')
+    press(/^Print it/)
+
+    // 3. Check: it was there already, and there are several things printing now, every one of them to sell
+    const prints = printing(shown().save)
+    expect(alone).toBe(1)
+    expect(prints.length).toBeGreaterThanOrEqual(3)
+    expect(prints.map(({ part }) => part)).toContain('letterbox-flap')
+    expect(prints.every(({ for: whoFor }) => whoFor === 'stall')).toBe(true)
+  })
+
+  it('is not there in a finish, which only ever goes on by itself', () => {
+    // 1. Set up: the same, for dragon eggs, which are PLA, with a spool of silk as well
+    openPage({ kind: 'printer', printer: 'printer-1' }, { save: { day: 9, spools: FULL, fitted: SELLS, skills: { plate: 3 }, finishes: { silk: 6, wood: 0, glow: 0, beach: 0 } } })
+    press('Something else')
+    press(/^Dragon eggs/)
+    const inPlain = screen.queryByRole('button', { name: /^Fill a plate/ })
+
+    // 2. Do one thing: choose the silk
+    fireEvent.click(screen.getByRole('radio', { name: /Silk/ }))
+
+    // 3. Check: it was there in plain, and is not in silk
+    expect(inPlain).not.toBeNull()
+    expect(screen.queryByRole('button', { name: /^Fill a plate/ })).toBeNull()
+  })
+})
+
+describe('a box that wants more than one plate', () => {
+  /** Five cubes. Four of them fit on a plate five across, lying however you like. */
+  const box = boxOf('box-1', Array.from({ length: 5 }, () => 'printer-feet'))
+
+  it('has a button for each, with how long it takes, and one more for as long as there is something for it', () => {
+    // 1. Set up: the box, with all of it laid out for you
+    openPage({ kind: 'plate', printer: 'printer-1', box: 'box-1' }, { save: { spools: FULL, boxes: [box], nextBox: 9 } })
+    press('Fill it for me')
+
+    // 2. Do one thing: look at the second plate
+    const names = within(screen.getByRole('group', { name: 'Which plate' })).getAllByRole('button').map(button => button.getAttribute('aria-label'))
+    const first = screen.getAllByRole('button', { name: /On the plate/ }).length
+    press(/^Plate 2/)
+    const second = screen.getAllByRole('button', { name: /On the plate/ }).length
+
+    // 3. Check: two plates of the same height, four things on one and the last on the other, and nothing left to want a third
+    expect(names).toEqual(['Plate 1, 6h', 'Plate 2, 6h'])
+    expect([first, second]).toEqual([4, 1])
+  })
+
+  it('prints the first of them now, and the other waits its turn', () => {
+    // 1. Set up: the box, all laid out
+    const { shown } = openPage({ kind: 'plate', printer: 'printer-1', box: 'box-1' }, { save: { spools: FULL, boxes: [box], nextBox: 9 } })
+    press('Fill it for me')
+
+    // 2. Do one thing: print
+    press(/^Print the first/)
+
+    // 3. Check: four going, and one plate in the queue with the last on it
+    expect(printing(shown().save)).toHaveLength(4)
+    expect(shown().save.plates.map(({ things }) => things.length)).toEqual([1])
+  })
+})

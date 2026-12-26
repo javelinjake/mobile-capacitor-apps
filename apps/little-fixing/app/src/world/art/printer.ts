@@ -1,6 +1,7 @@
 import type { Printer } from '@ld/little-fixing-core'
 import { icon, ICON_SIZE } from './icons'
 import { box, CORAL, CREAM, outlined, picture } from './paint'
+import { paintPlateful, platefulFrom, rowsOfPlateful } from './plate/tiny'
 
 /** Your printers, with whatever they are making growing on the bed. */
 
@@ -21,7 +22,7 @@ function paintSmall(look: PrinterLook, part: string | null, made: number): HTMLC
     box(brush, '#7A72A4', 2, 1, 22, 1)
     box(brush, '#3A3458', 3, 3, 20, 23)
     box(brush, '#4A4370', 4, 4, 18, 16)
-    growing(brush, part, made, 6, 20)
+    growing(brush, part, made, { left: 3, wide: 20, foot: 20 })
     box(brush, '#FFE08A', 3, 20, 20, 2)
     box(brush, '#E9B13F', 3, 22, 20, 4)
     outlined(brush, '#F0EAFA', 0, 25, 26, 9)
@@ -39,7 +40,7 @@ function paintLarge(look: PrinterLook, part: string | null, made: number): HTMLC
     box(brush, '#64A8B4', 2, 1, 38, 1)
     box(brush, '#24435A', 4, 4, 34, 33)
     box(brush, '#2F5670', 5, 5, 32, 24)
-    growing(brush, part, made, 14, 30)
+    growing(brush, part, made, { left: 5, wide: 32, foot: 30 })
     box(brush, '#FFE08A', 4, 30, 34, 2)
     box(brush, '#E9B13F', 4, 32, 34, 5)
     outlined(brush, '#F0EAFA', 0, 36, 42, 10)
@@ -50,10 +51,20 @@ function paintLarge(look: PrinterLook, part: string | null, made: number): HTMLC
   })
 }
 
-/** From the bottom row up, as it comes off a printer. */
-function growing(brush: CanvasRenderingContext2D, part: string | null, made: number, x: number, bed: number) {
-  if (part && made > 0)
-    brush.drawImage(icon(part), 0, ICON_SIZE - made, ICON_SIZE, made, x, bed - made, ICON_SIZE, made)
+/** How far up the rail is, over whatever is on the bed: the row of a single thing it has got to, or the top of a plateful. */
+export function railOver(part: string | null, made: number): number {
+  const plateful = part ? platefulFrom(part) : null
+  return plateful ? rowsOfPlateful(plateful, made / PRINT_STAGES) : made
+}
+
+/** From the bottom row up, as it comes off a printer: one thing in the middle, or a whole plateful together. */
+function growing(brush: CanvasRenderingContext2D, part: string | null, made: number, { left, wide, foot }: { left: number, wide: number, foot: number }) {
+  if (!part || made === 0)
+    return
+  const plateful = platefulFrom(part)
+  if (plateful)
+    return paintPlateful(brush, plateful, railOver(part, made), left, wide, foot)
+  brush.drawImage(icon(part), 0, ICON_SIZE - made, ICON_SIZE, made, left + (wide - ICON_SIZE) / 2, foot - made, ICON_SIZE, made)
 }
 
 export function paintPrinter(kind: Printer['kind'], look: PrinterLook, part: string | null, made: number): HTMLCanvasElement {

@@ -128,7 +128,7 @@ describe('the pegboard', () => {
     const boxes = [boxOf('box-1', ['radio-knob']), boxOf('box-2', ['radio-knob', 'gate-handle'])]
     const { shown } = openPegboard({ fitted: { 'radio-knob': made(1), 'gate-handle': made(2) }, boxes })
     screen.getByRole('dialog', { name: 'Gate handle' })
-    screen.getByText('1 on order.')
+    screen.getByText('A box wants one.')
 
     // 2. Do one thing: print more to sell
     press('Print more to sell')
@@ -136,7 +136,7 @@ describe('the pegboard', () => {
     // 3. Check: the printer’s own page is open on the newer box, and nothing has been spent
     expect(shown().page).toMatchObject({ kind: 'printer', printer: 'printer-1' })
     screen.getByRole('dialog', { name: 'A box of 2' })
-    screen.getByRole('button', { name: /^Fill it for me/ })
+    screen.getByRole('button', { name: 'Lay it out' })
     expect(shown().save.printers[0]!.job).toBeNull()
   })
 

@@ -3,6 +3,7 @@ import type { Laid } from './grid'
 import type { BenchSkill } from './types'
 import { plateSize } from '../rules/printers'
 import { fitsAt, isSameWay, markTaken, roomFor, rowsTaken, tallest, turned, waysRound } from './grid'
+import { turnedTo } from './landing'
 
 /**
  * Filling the plate. Some things come as several pieces, and all of them go on one plate. A plate takes as long as its
@@ -91,6 +92,12 @@ export function bestWay(size: number, blocks: readonly Block[]): Laid[] | null {
   return go([])
 }
 
+/** Everything on, as low as it goes: what somebody who is good at this ends up with. The same state when there is no such way. */
+export function laidWell(state: PlateState): PlateState {
+  const best = bestWay(state.size, state.pieces.map(({ block }) => block))
+  return best ? { ...state, pieces: state.pieces.map((piece, index) => ({ ...piece, now: best[index]!.block, at: { x: best[index]!.x, y: best[index]!.y } })) } : state
+}
+
 /** As good as it gets is neat. Anything else prints just as well and takes longer. */
 export function howItFilled(state: PlateState): BenchResult {
   return tallest(laidOf(state)) <= lowest(state.pieces.map(({ block }) => block)) ? 'neat' : 'fine'
@@ -108,7 +115,10 @@ function put(state: PlateState, piece: number, x: number, y: number): PlateState
   return !one || isThere || !fitsAt(state.size, others(state, piece), { x, y, block: one.now }) ? state : change(state, piece, { at: { x, y } })
 }
 
-/** It turns where it is, moved in from the edge if it has to be. With no room for it like that it is beside the plate again, turned. */
+/**
+ * It turns where it is, or in the nearest room to that when something is in the way. With none near by it is beside the
+ * plate again, turned.
+ */
 function turn(state: PlateState, piece: number): PlateState {
   const one = state.pieces[piece]
   if (!one)
@@ -116,8 +126,7 @@ function turn(state: PlateState, piece: number): PlateState {
   const now = turned(one.block, one.now)
   if (isSameWay(now, one.now))
     return state
-  const at = one.at && { x: Math.min(one.at.x, state.size - now[0]), y: Math.min(one.at.y, state.size - now[1]) }
-  return change(state, piece, { now, at: at && fitsAt(state.size, others(state, piece), { ...at, block: now }) ? at : null })
+  return change(state, piece, { now, at: one.at && turnedTo(state.size, others(state, piece), now, one.at) })
 }
 
 /** Round what is on there already. If that leaves no room for the rest, the plate is cleared and they all go on afresh. */

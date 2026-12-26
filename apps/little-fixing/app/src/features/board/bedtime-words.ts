@@ -76,7 +76,7 @@ export function worthKnowing(save: Save): string[] {
     [parcels > 0, `You’ve still got ${number(parcels, 'parcel', 'parcels')} to post. ${parcels === 1 ? 'It’ll' : 'They’ll'} keep.`],
     [van > 0, `The van’s bringing ${number(van, 'spool', 'spools')} in the morning.`],
     [isSaturday(tomorrow) && hasStall(save), inTheBox > 0 ? `Tomorrow’s Saturday. ${inTheBox === 1 ? 'There’s' : 'There are'} ${number(inTheBox, 'thing', 'things')} in the box for the stall.` : 'Tomorrow’s Saturday, and there’s nothing in the box for the stall yet.'],
-    [isFriday(tomorrow) && save.fitted['lantern-clips'] !== undefined, 'Tomorrow’s Friday. The market’s on, so there’ll be more orders.'],
+    [isFriday(tomorrow) && save.fitted['lantern-clips'] !== undefined, 'Tomorrow’s Friday. The market’s on, so there’ll be another box.'],
     [isMonday(tomorrow) && save.friends.length > 0, 'Tomorrow’s Monday. Somebody’s friend from the stall will be wanting one too.'],
   ]
   return known.filter(([isSo]) => isSo).map(([, words]) => words).slice(0, 2)

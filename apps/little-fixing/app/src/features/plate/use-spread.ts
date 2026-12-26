@@ -1,0 +1,87 @@
+import type { Box, Page, Save, Spread, SpreadMove, ToLay } from '@ld/little-fixing-core'
+import type { Laying } from './words'
+import { canHaveAnother, isPackedNeatly, knackOf, layingsOf, leftOver, plateMinutes, quickest, roomFor, rowsTaken, spreadBox, spreadMoved, spreadOut, thingsOn, totalHeight, village, waysRound, whatElse, withGapsFilled, withOneMore } from '@ld/little-fixing-core'
+import { useMemo, useState } from 'react'
+
+export type PlatePage = Extract<Page, { kind: 'plate' }>
+
+/** What the page opens on: how you left it, a box, or the one thing that a plate of your own begins with. */
+function beginWith(save: Save, { printer, spread, start }: PlatePage, box: Box | null): Spread {
+  if (spread)
+    return spread
+  const kind = save.printers.find(({ id }) => id === printer)?.kind === 'large' || (!printer && box?.isLarge) ? 'large' : 'small'
+  if (box)
+    return spreadBox(village, save, kind, box)
+  const { plastic, thing } = start!
+  return withOneMore(spreadOut(village, save, kind, plastic, []), 0, thing)
+}
+
+/**
+ * Plates that are being laid out: what is on each, which one you are looking at, and everything the page says about them.
+ * Nothing here is in the save until it is handed in.
+ */
+export function useSpread(page: PlatePage, save: Save, box: Box | null) {
+  const [spread, setSpread] = useState(() => beginWith(save, page, box))
+  const [plate, setPlate] = useState(0)
+  const [hasPopped, setPopped] = useState(false)
+  // It is a lot of goes at packing it, and always comes to the same.
+  const [best] = useState(() => box ? quickest(village, save, spread, box) : 0)
+  const knack = knackOf(save, 'plate')
+
+  const facts = useMemo(() => {
+    const layings = layingsOf(spread)
+    const left = leftOver(spread)
+    const on = thingsOn(spread, plate)
+    const rows = rowsTaken(spread.size, on)
+    const height = totalHeight(layings.map(({ things }) => things))
+    const minutesOf = (squares: number) => plateMinutes(village, save, [{ block: [1, 1, squares] }])
+    const says: Laying = {
+      knack,
+      box,
+      left: left.length,
+      hasRoom: left.some(({ block }) => waysRound(block).some(way => roomFor(rows, way))),
+      on: layings.reduce((sum, { things }) => sum + things.length, 0),
+      height,
+      best,
+      minutes: minutesOf(height),
+      bestMinutes: minutesOf(best),
+      isNeat: isPackedNeatly(village, save, layings),
+      hasPopped,
+    }
+    return { layings, says, minutesOf, else: whatElse(village, save, spread, plate) }
+  }, [spread, plate, save, box, best, knack, hasPopped])
+
+  function move(next: SpreadMove) {
+    const after = spreadMoved(spread, next)
+    const was = 'thing' in next && spread.things.find(({ id }) => id === next.thing)?.at
+    setPopped(next.do === 'turn' && !!was && !after.things.find(({ id }) => 'thing' in next && id === next.thing)?.at)
+    setSpread(after)
+    return after
+  }
+
+  return {
+    spread,
+    plate,
+    ...facts,
+    /** What can be seen: everything beside the plates, and what is on this one. */
+    inSight: spread.things.filter(({ at }) => !at || at.plate === plate),
+    /** The minutes for one of the plates. */
+    minutesFor: (number: number) => plateMinutes(village, save, thingsOn(spread, number)),
+    canHaveAnother: canHaveAnother(spread),
+    move,
+    look: (number: number) => {
+      setPopped(false)
+      setPlate(number)
+    },
+    another: () => setPlate(move({ do: 'another' }).plates - 1),
+    fillIt: () => move({ do: 'fill', plate }),
+    startAgain: () => {
+      move({ do: 'clear' })
+      setPlate(0)
+    },
+    add: (thing: ToLay) => setSpread(withOneMore(spread, plate, thing)),
+    fillTheGaps: () => setSpread(withGapsFilled(village, save, spread, plate)),
+  }
+}
+
+export type Spreading = ReturnType<typeof useSpread>

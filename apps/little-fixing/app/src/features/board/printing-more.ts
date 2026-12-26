@@ -16,7 +16,7 @@ export function printerFor(save: Save, room: RoomId, item: string): Printer | un
 }
 
 /** Boxes waiting for one of these that nobody has put on a plate yet. */
-export function ordersFor(save: Save, item: string): number {
+export function boxesFor(save: Save, item: string): number {
   return save.boxes.filter(box => stillToLay(save, box).includes(item)).length
 }
 
@@ -26,7 +26,7 @@ export function whyNoMore(save: Save, room: RoomId, item: string): string | null
     return 'There’s only the one lighthouse.'
   if (!forSale(village, save).some(({ id }) => id === item))
     return 'That needs the large printer.'
-  if (!hasStall(save) && ordersFor(save, item) === 0)
+  if (!hasStall(save) && boxesFor(save, item) === 0)
     return 'Nobody’s after one today.'
   const here = bigEnough(save, room, item)
   if (here.length === 0 || here.some(({ job }) => !job))

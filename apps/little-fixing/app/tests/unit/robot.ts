@@ -2,7 +2,7 @@ import type { GearId, Laying, PlaceId, PlasticId, Printer, RoomId, Save, Slip, T
 import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Session } from '@/game/session'
-import { boxesToLay, canFind, canOrder, doorTowards, fillForMe, find, gearBought, guide, isForJob, measured, nextPlateFor, orderPlaced, ownPrinters, placeBought, plasticsByVan, platesLaid, plateStarted, printJob, ROOM_OF, rooms, sleepsInUntil, spareTaken, spoolBought, standOf, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool } from '@ld/little-fixing-core'
+import { boxesToLay, canFind, canOrder, doorTowards, fillForMe, find, gearBought, guide, isForJob, measured, nextPlateFor, onTheStep, orderPlaced, ownPrinters, placeBought, plasticsByVan, platesLaid, plateStarted, printJob, ROOM_OF, rooms, sleepsInUntil, spareTaken, spoolBought, standOf, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool } from '@ld/little-fixing-core'
 import { createHand } from './hand'
 
 const FRAME = 1 / 20
@@ -100,10 +100,18 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
     return village.plastics.find(plastic => now.spools[plastic.id] >= uses(find(village, id)))?.id ?? right
   }
 
-  /** What “Fill it for me” makes of each box that is still to lay out, on this printer. */
+  /** What “Fill it for me” makes of each box that is still to lay out, on this printer. Good enough to know whether there is anything to do. */
   const platesFor = (now: Save, { kind }: Printer): Laying[][] => boxesToLay(now).map(box => fillForMe(village, now, box, kind === 'large' ? 'large' : 'small'))
   /** The first box it could make a start on. */
   const canLay = (now: Save, printer: Printer) => platesFor(now, printer).find(([first]) => first && !whyNotPlate(village, now, printer.id, first))
+
+  /** Goes to the page and lays it out as well as it can. A plate there is not the plastic for goes last, or it is filled the lazy way. */
+  function layOut(printer: Printer, lazily: Laying[]) {
+    const box = save().boxes.find(({ id }) => id === lazily[0]!.things[0]!.for)!
+    const plates = bench.layOut(box, printer.kind === 'large' ? 'large' : 'small')
+    const could = plates.find(plate => !whyNotPlate(village, save(), printer.id, plate))
+    session.act(from => platesLaid(village, from, could ? [could, ...plates.filter(plate => plate !== could)] : lazily, printer.id))
+  }
 
   /** Jobs first, then whatever is laid out, then boxes. */
   function print(printer: string) {
@@ -119,9 +127,10 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
     const plate = nextPlateFor(village, before, printer)
     if (plate)
       return session.act(from => plateStarted(village, from, printer, plate.id))
-    const plates = canLay(before, before.printers.find(({ id }) => id === printer)!)
+    const here = before.printers.find(({ id }) => id === printer)!
+    const plates = canLay(before, here)
     if (plates)
-      return session.act(from => platesLaid(village, from, plates, printer))
+      return layOut(here, plates)
     session.closePage()
   }
 
@@ -297,6 +306,12 @@ export function createRobot(session: Session, { looksIntoThings = false, hand = 
     // What is on its way is nothing to buy.
     if (ordersByVan)
       list = list.filter(item => !save().deliveries.some(({ spools }) => spools[item as PlasticId]))
+    // A parcel on the step is opened by anybody who is at home, or has nothing to print until they do.
+    const isHome = rooms[shown().room].area === 'home'
+    if (onTheStep(now).length > 0 && (isHome || usefulPrinters(now).length === 0)) {
+      goToThing('garden', 'parcel')
+      return deal()
+    }
     const { to, words } = guide(village, save(), null, shown().room)
     if (words.includes('backpack'))
       list = ['backpack', ...list]

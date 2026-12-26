@@ -1,0 +1,141 @@
+import type { PageProps } from '@/components/page-props'
+import { findItem, FOR_THE_STALL, plateMinutes, platesLaid, told, toSettleOn, village, whyNotPlate } from '@ld/little-fixing-core'
+import { useEffect, useMemo, useRef, useState } from 'react'
+import { MatPage } from '@/components/MatPage'
+import { hoursInShort, namesFor } from '@/components/plate/names'
+import { PlateBoard } from '@/components/plate/PlateBoard'
+import { openBench } from '@/features/bench/open'
+import { MoreToAdd } from '@/features/plate/MoreToAdd'
+import { PlateTabs } from '@/features/plate/PlateTabs'
+import { useSpread } from '@/features/plate/use-spread'
+import { FIRST_LAYER, leftOf, LONGEST, sayingFor, whyNotStart } from '@/features/plate/words'
+import { haptics } from '@/lib/feedback'
+import { readyAt } from '@/lib/ready-at'
+import { boxName } from '@/lib/several'
+import { sound } from '@/lib/sound'
+import { useCalm } from '@/lib/use-calm'
+
+/**
+ * Laying out plates by hand. A box has several things in it, a printer takes a plateful at once, and the plate takes as
+ * long as the tallest thing on it. So it is worth turning things over, and nobody says so: the rail goes up and down with
+ * the time on the end of it. Nothing has to be right. Whatever is on a plate prints just as well.
+ */
+export function PlatePanel({ page, shown: { save }, style, play }: PageProps<'plate'>) {
+  const isCalm = useCalm()
+  const box = save.boxes.find(({ id }) => id === page.box) ?? null
+  const spreading = useSpread(page, save, box)
+  const { spread, plate, layings, says, inSight, fillIt } = spreading
+  const [isAdding, setAdding] = useState(false)
+  const { plastic } = spread
+
+  // The little tune is for getting there, however you did. It is not for having got there before the page opened.
+  const wasNeat = useRef(says.isNeat)
+  useEffect(() => {
+    if (says.isNeat && !wasNeat.current) {
+      sound.play('neat')
+      haptics.buzz('success')
+    }
+    wasNeat.current = says.isNeat
+  }, [says.isNeat])
+
+  const things = useMemo(() => {
+    const names = namesFor(spread.things.map(({ item }) => findItem(village, item).name))
+    return inSight.map(thing => ({ ...thing, name: names[spread.things.indexOf(thing)]! }))
+  }, [spread.things, inSight])
+  // What was dropped in for the stall goes away when it comes off, so it has no place to go back to.
+  const places = useMemo(() => spread.things.filter(({ for: whoFor }) => whoFor !== FOR_THE_STALL).map(({ id, block }) => ({ id, block })), [spread.things])
+  const takes = (tall: number) => {
+    const minutes = plateMinutes(village, save, [{ block: [1, 1, tall] }])
+    return { inShort: hoursInShort(minutes), aloud: tall === 0 ? 'Nothing on the plate.' : `The plate takes ${told.howLong(minutes)}.` }
+  }
+
+  const [first] = layings
+  const { printer } = page
+  const reason = first && printer ? whyNotPlate(village, save, printer, first) : null
+  const [toBench] = first && printer && !reason ? toSettleOn(village, save, first, printer) : []
+  const extras = [...spreading.else.repairs, ...spreading.else.forTheStall]
+  const minutes = spreading.minutesFor(plate)
+  // Its place stays when there is no more room, or everything else would shuffle along.
+  const [hasMore, setHasMore] = useState(extras.length > 0)
+  if (extras.length > 0 && !hasMore)
+    setHasMore(true)
+
+  function print() {
+    if (toBench) {
+      // This page stays underneath, as you left it, to come back to.
+      play.open({ ...page, spread })
+      return openBench(play, { kind: 'bench', part: toBench.part, skill: toBench.skill, at: { printer: printer!, plastic, isShared: true } })
+    }
+    // The printer’s page is under this one, and it is finished with as well once something is on.
+    if (printer)
+      play.closePage()
+    play.act(before => platesLaid(village, before, layings, printer))
+  }
+
+  if (isAdding) {
+    return (
+      <MoreToAdd
+        save={save}
+        plastic={plastic}
+        {...spreading.else}
+        style={style}
+        onBack={() => setAdding(false)}
+        onAdd={(thing) => {
+          spreading.add(thing)
+          setAdding(false)
+        }}
+      />
+    )
+  }
+
+  const saying = reason ? whyNotStart(reason, plastic, save.spools[plastic]) : toBench && says.left === 0 ? FIRST_LAYER : sayingFor(says)
+  const hasTabs = spread.plates > 1 || (spreading.canHaveAnother && !says.hasRoom)
+  return (
+    <MatPage
+      title={box ? boxName(box) : 'A plate of your own'}
+      beside={<p className="shrink-0 text-2xl leading-none text-primary" data-testid="takes">{minutes ? told.howLong(minutes) : 'Empty'}</p>}
+      picture={(
+        <PlateBoard
+          // Each plate is a picture of its own, so nothing slides from one to another.
+          key={plate}
+          size={spread.size}
+          plastic={plastic}
+          things={things}
+          places={places}
+          takes={takes}
+          isNeat={says.isNeat}
+          isCalm={isCalm}
+          onPut={(thing, { x, y }) => spreading.move({ do: 'put', thing, plate, x, y })}
+          onTurn={thing => spreading.move({ do: 'turn', thing })}
+          onLift={thing => spreading.move({ do: 'lift', thing })}
+          hasMore={hasMore}
+          onMore={extras.length > 0 ? () => setAdding(true) : undefined}
+        />
+      )}
+      saying={saying}
+      longest={LONGEST}
+      style={style}
+      isCalm={isCalm}
+      onClose={play.closePage}
+      foot={(
+        <>
+          <button type="button" className="btn btn-outline px-3" onClick={play.closePage}>Not now</button>
+          <button type="button" className="btn btn-primary lf-go flex-1" disabled={!first} onClick={print}>
+            <span>{toBench ? 'To the bench' : !printer || reason ? 'Leave it ready' : layings.length > 1 ? 'Print the first' : 'Print it'}</span>
+            {' '}
+            <span className="text-sm">{!first ? 'Nothing on yet' : printer && !reason ? `Ready at ${readyAt(save, plateMinutes(village, save, first.things))}` : reason ? 'To print later' : 'For the next free printer'}</span>
+          </button>
+        </>
+      )}
+    >
+      <div className="lf-plate-row">
+        {hasTabs ? <PlateTabs spreading={spreading} /> : <p className="text-sm">{leftOf(save, plastic)}</p>}
+        {says.left > 0
+          ? <button type="button" className="btn btn-outline min-h-12 px-1 text-base" onClick={fillIt}>Fill it for me</button>
+          : spreading.else.forTheStall.length > 0
+            ? <button type="button" className="btn btn-outline min-h-12 px-1 text-base" onClick={spreading.fillTheGaps}>Fill the gaps</button>
+            : <button type="button" className="btn btn-outline min-h-12 px-1 text-base" disabled={says.on === 0} onClick={spreading.startAgain}>Start again</button>}
+      </div>
+    </MatPage>
+  )
+}

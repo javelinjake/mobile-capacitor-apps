@@ -5,7 +5,7 @@ import { useState } from 'react'
 import { Hooks } from '@/features/board/Hooks'
 import { againWords, newestPeg, pegState, pegStory, pegTitle, soldSoFar } from '@/features/board/peg-words'
 import { PicturePage } from '@/features/board/PicturePage'
-import { goToThem, ordersFor, printerFor, whyNoMore } from '@/features/board/printing-more'
+import { boxesFor, goToThem, printerFor, whyNoMore } from '@/features/board/printing-more'
 
 /** Everything you have made, each on its own hook, and the shapes of what is still to come. */
 export function PegboardPanel({ shown: { save, room }, style, play }: PageProps<'pegboard'>) {
@@ -16,7 +16,7 @@ export function PegboardPanel({ shown: { save, room }, style, play }: PageProps<
   const next = isWanted ? nextFor(village, save, part.id) : null
   const waitingFor = next && !next.to ? `${next.words}.` : null
   const why = part && state === 'made' && !isWanted ? whyNoMore(save, room, part.id) : null
-  const ordered = part && !isWanted ? ordersFor(save, part.id) : 0
+  const wanted = part && !isWanted ? boxesFor(save, part.id) : 0
 
   function printMore(item: string) {
     const printer = printerFor(save, room, item)
@@ -38,7 +38,7 @@ export function PegboardPanel({ shown: { save, room }, style, play }: PageProps<
       title={part ? pegTitle(save, part) : 'Your pegboard'}
       beside={`${countFitted(village, save)} of ${village.parts.length}`}
       picture={<Hooks save={save} chosen={part?.id ?? null} onChoose={choose} />}
-      note={why ?? waitingFor ?? (ordered > 0 ? `${ordered} on order.` : null)}
+      note={why ?? waitingFor ?? (wanted > 0 ? `${wanted === 1 ? 'A box wants one' : `${wanted} boxes want one`}.` : null)}
       style={style}
       onClose={play.closePage}
       footer={(

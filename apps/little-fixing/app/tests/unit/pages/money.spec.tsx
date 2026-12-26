@@ -39,7 +39,7 @@ describe('money', () => {
     expect([alongTheTop.length, ...onPages]).toEqual([1, 1, 1, 1])
   })
 
-  it('has one in what the day came to, and in what the orders will', () => {
+  it('has one in what the day came to, and in what the boxes will', () => {
     // 1. Set up: a day of parcels worth £1,052, and three boxes worth £1,500
     const boxes = Array.from({ length: 3 }, (_, index) => boxOf(`box-${index}`, ['gate-handle'], { pieces: [{ item: 'gate-handle', price: 500, isDone: false }] }))
     openPage({ kind: 'bedtime' }, { save: RICH })
@@ -48,7 +48,7 @@ describe('money', () => {
 
     // 2. Do one thing: open the orders
     openPage({ kind: 'notebook' }, { save: { boxes } })
-    fireEvent.click(screen.getByRole('radio', { name: 'Orders' }))
+    fireEvent.click(screen.getByRole('radio', { name: 'Boxes' }))
 
     // 3. Check: a comma in both
     expect(day).toBe('34 parcels posted+£1,052')

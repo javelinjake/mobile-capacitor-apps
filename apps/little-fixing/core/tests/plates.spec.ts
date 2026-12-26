@@ -1,14 +1,14 @@
 import type { Laying } from '../src/rules/plates'
 import type { Box, OnPlate, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
-import { bestWay, laidOf, plateSkill, SKILLS, tallest } from '../src/bench'
-import { plateSettled } from '../src/play/bench'
+import { bestWay, laidOf, laidWell, plateSkill, tallest } from '../src/bench'
+import { plateSettled, sharedLayerDown } from '../src/play/bench'
 import { goodWay, lazyWay } from '../src/rules/boxes'
 import { passTime } from '../src/rules/day'
 import { find, salePlastic } from '../src/rules/items'
 import { stillToPrint } from '../src/rules/jobs'
 import { totalHeight } from '../src/rules/packing'
-import { fillForMe, layOut, nextPlateFor, plateMinutes, putBack, repairsToLay, restOf, startPlate, theGoodWay, whyNotLay, whyNotPlate, withSpareSquares } from '../src/rules/plates'
+import { fillForMe, layOut, nextPlateFor, plateMinutes, putBack, repairsToLay, restOf, startPlate, theGoodWay, toSettleOn, whyNotLay, whyNotPlate, withSpareSquares } from '../src/rules/plates'
 import { jobMinutes, printMinutes, startPrint, startSale } from '../src/rules/printing'
 import { village } from '../src/rules/village'
 import { boxOf, fitted, plenty, printers, saveWith } from './save-with'
@@ -144,6 +144,20 @@ describe('sharing a plate', () => {
 
     // 3. Check: only the knob for the steam tap
     expect(could).toEqual(['steam-tap-knob'])
+  })
+
+  it('has its first layer seen to before the plate starts, and a nest only costs that one its plastic', () => {
+    // 1. Set up: a letterbox flap, which is particular about its first layer, on a plate that is about to start
+    const save: Save = { ...morning, asked: ['letterbox-flap'], measured: ['letterbox-flap'] }
+    const laying = lay('ASA', { item: 'letterbox-flap', x: 0, y: 0, block: [3, 2, 1] })
+
+    // 2. Do one thing: see to it, once well and once not
+    const [well, nest] = (['neat', 'lost'] as const).map(result => sharedLayerDown(village, save, 'printer-1', 'letterbox-flap', 'ASA', result).save)
+
+    // 3. Check: there was one thing to settle, and now there is none. After a nest there still is, and a print less plastic
+    expect([save, well!, nest!].map(each => toSettleOn(village, each, laying, 'printer-1').length)).toEqual([1, 0, 1])
+    expect([well!.spools.ASA, nest!.spools.ASA]).toEqual([99, 98])
+    expect([well!, nest!].flatMap(each => each.printers.filter(({ job }) => job))).toEqual([])
   })
 
   it('leaves a repair on its own taking just what it takes now', () => {
@@ -289,19 +303,17 @@ describe('a repair in several pieces', () => {
     expect(after.settled).toEqual({})
   })
 
-  it('goes on the printer the way its page left it, once it has one', () => {
-    // 1. Set up: the pins filled in for you, with the page finished and not, in a game that has the page and in today's
-    const state = plateSkill.move(plateSkill.begin({ village, save, part: pins }), { do: 'fill' })
-    const done = plateSkill.move(state, { do: 'settle' })
-    const today = plateSettled(village, save, 'star-map-pins', done)
+  it('goes on the printer the way its page left it', () => {
+    // 1. Set up: the pins laid as low as they go, and with “Fill it for me”, with the page finished and not
+    const begun = plateSkill.begin({ village, save, part: pins })
+    const [low, lazy] = [laidWell(begun), plateSkill.move(begun, { do: 'fill' })]
+    const pages = [plateSkill.move(low, { do: 'settle' }), plateSkill.move(lazy, { do: 'settle' }), lazy]
 
-    // 2. Do one thing: say it is finished
-    Object.assign(SKILLS, { plate: plateSkill })
-    const [half, after] = [state, done].map(plate => plateSettled(village, save, 'star-map-pins', plate).save)
-    Reflect.deleteProperty(SKILLS, 'plate')
+    // 2. Do one thing: hand each of them in
+    const after = pages.map(plate => plateSettled(village, save, 'star-map-pins', plate).save)
 
-    // 3. Check: fine, and two squares high. Nothing until it is finished, and nothing at all while nobody asks for it
-    expect(after!.settled).toEqual({ 'star-map-pins': { plate: 'fine', tall: 2 } })
-    expect([half, today.save]).toEqual([save, save])
+    // 3. Check: neat and one square high, fine and two, and nothing at all until it is finished
+    expect(after.slice(0, 2).map(({ settled }) => settled)).toEqual([{ 'star-map-pins': { plate: 'neat', tall: 1 } }, { 'star-map-pins': { plate: 'fine', tall: 2 } }])
+    expect(after[2]).toBe(save)
   })
 })

@@ -1,23 +1,16 @@
-import type { PlasticId, Save } from '@ld/little-fixing-core'
+import type { Save } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { canOrder, comesOn, dayName, onItsWay, onTheStep, plasticsByVan, village } from '@ld/little-fixing-core'
-import { takesPlastic } from './wanted'
-
-/** What this would use that has run out, and that the van could bring. */
-function runOut(save: Save, at: At, wanted: Wanted): PlasticId[] {
-  const { plastic, needed } = takesPlastic(village, save, at, wanted)
-  const byVan = plasticsByVan(village, save).map(({ id }) => id)
-  return byVan.filter(id => (plastic === null || id === plastic) && save.spools[id] < needed)
-}
+import { comesOn, dayName, onItsWay, onTheStep, village } from '@ld/little-fixing-core'
+import { needsSome, runOut } from './running-out'
 
 /**
  * When a plastic has run out: a way to order some without walking anywhere. `isTile` is the size of one of the plastics,
  * to go beside them where nobody has to scroll to it: they say themselves whether more is coming. On its own, this does.
  */
 export function OrderSome({ save, at, wanted, isTile = false, onOrder }: { save: Save, at: At, wanted: Wanted, isTile?: boolean, onOrder: () => void }) {
-  const missing = runOut(save, at, wanted)
-  if (!canOrder(save) || missing.length === 0)
+  if (!needsSome(save, at, wanted))
     return null
+  const missing = runOut(save, at, wanted)
   const day = comesOn(village, save)
   const when = `for ${day === save.day + 1 ? 'the morning' : dayName(day)}`
   const button = (

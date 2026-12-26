@@ -128,22 +128,29 @@ export function whyNotLay(village: Village, save: Save, layings: readonly Laying
   return whyNotWanted(village, save, layings)
 }
 
-/**
- * Puts these plates in the queue, in this order. A box that is on them from beginning to end, in no longer than the good way
- * takes, is a neat one. What else is on them makes no odds, as long as it takes no longer.
- */
+/** The boxes that are on these plates from beginning to end. */
+function wholeBoxesOn({ boxes }: Save, layings: readonly Laying[]): Box[] {
+  const onThem = layings.flatMap(({ things }) => things)
+  return boxes.filter(({ id, pieces }) => onThem.filter(thing => thing.for === id).length === pieces.length)
+}
+
+/** There is a whole box on them, in no longer than the good way takes. What else is on them makes no odds, as long as it takes no longer. */
+export function isPackedNeatly(village: Village, save: Save, layings: readonly Laying[]): boolean {
+  const whole = wholeBoxesOn(save, layings)
+  return whole.length > 0 && totalHeight(layings.map(({ things }) => things)) <= whole.reduce((sum, box) => sum + totalHeight(goodWay(village, save, box)), 0)
+}
+
+/** Puts these plates in the queue, in this order. A box that is packed neatly is down as a neat one. */
 export function layOut(village: Village, save: Save, layings: readonly Laying[]): Save {
   if (whyNotLay(village, save, layings))
     return save
   const next = Math.max(0, ...save.plates.map(({ id }) => Number(id.replace('plate-', '')) || 0)) + 1
   const plates = layings.map((laying, index): Plate => ({ id: `plate-${next + index}`, ...laying }))
-  const onThem = plates.flatMap(({ things }) => things)
-  const whole = save.boxes.filter(({ id, pieces }) => onThem.filter(thing => thing.for === id).length === pieces.length)
-  const isNeat = whole.length > 0 && totalHeight(layings.map(({ things }) => things)) <= whole.reduce((sum, box) => sum + totalHeight(goodWay(village, save, box)), 0)
+  const neat = isPackedNeatly(village, save, layings) ? wholeBoxesOn(save, layings) : []
   return {
     ...save,
     plates: [...save.plates, ...plates],
-    boxes: isNeat ? save.boxes.map(box => whole.includes(box) ? { ...box, isNeat: true } : box) : save.boxes,
+    boxes: neat.length > 0 ? save.boxes.map(box => neat.includes(box) ? { ...box, isNeat: true } : box) : save.boxes,
     // You have met this now.
     skills: { ...save.skills, plate: save.skills.plate ?? 0 },
   }

@@ -13,8 +13,8 @@ const everyday = village.everyday.map(({ id }) => id)
 const parts = (count: number, ...not: string[]) => village.parts.map(({ id }) => id).filter(id => !not.includes(id)).slice(0, count)
 const SPECIAL = ['ticket-machine-gear', 'lantern-clips', 'lens-gear']
 const large = { id: 'large', kind: 'large' as const, job: null }
-/** A Tuesday, with the street open and an empty book. */
-const tuesday = saveWith({ day: 2, open: ['home', 'street'], place: 'garage' })
+/** A Tuesday, with the street open and an empty book, some while after the first few boxes there ever were. */
+const tuesday = saveWith({ day: 2, open: ['home', 'street'], place: 'garage', nextBox: 9 })
 const waiting = (count: number): Box[] => Array.from({ length: count }, (_, index) => boxOf(`box-${index + 1}`, ['cable-clips', 'dragon-eggs']))
 const items = ({ pieces }: Box) => pieces.map(({ item }) => item)
 /** Every box from this many mornings running, each with an empty book. */
@@ -95,6 +95,21 @@ describe('boxes', () => {
     expect(boxes.flatMap(items).filter(item => !everyday.includes(item) && !save.fitted[item])).toEqual([])
     expect(new Set(boxes.map(({ plastic }) => plastic)).size).toBeGreaterThan(3)
     expect(boxes.some(box => box.plastic === 'ASA' && items(box).includes('cup-hooks'))).toBe(true)
+  })
+
+  it('begin with one of three things that is hard to get wrong, and are four or five for a while after', () => {
+    // 1. Set up: the first week in twenty villages, with only the four things of the house on the pegboard
+    const weeks = Array.from({ length: 20 }, (_, index) => ({ ...tuesday, nextBox: 1, seed: index + 1, fitted: fitted(...parts(4)) }))
+
+    // 2. Do one thing: collect the first five boxes in each
+    const boxes = weeks.map(save => [2, 3, 4, 5, 6].reduce((now, day) => morningBoxes(village, { ...now, day }), save).boxes.map(box => ({ box, save })))
+
+    // 3. Check: the first goes on one plate just as it comes, three hours high, and every one after it is worth some thought
+    const heights = boxes.map(five => five.map(({ box, save }) => [lazyWay(village, save, box), goodWay(village, save, box)].map(totalHeight)))
+    expect(boxes.map(five => five.slice(0, 4).map(({ box }) => box.pieces.length))).toEqual(weeks.map(() => [3, 4, 4, 5]))
+    expect(boxes.every(([first]) => lazyWay(village, first!.save, first!.box).length === 1)).toBe(true)
+    expect(heights.map(([first]) => first)).toEqual(weeks.map(() => [1, 1]))
+    expect(heights.flatMap(five => five.slice(1)).filter(([lazy, good]) => good! >= lazy!)).toEqual([])
   })
 
   it('hold four to seven things, or eleven to thirteen once there is a large printer for them and twenty repairs are done', () => {
@@ -205,7 +220,7 @@ describe('boxes', () => {
     const second = morningBoxes(village, { ...first, day: 3, boxes: [] })
 
     // 3. Check: two different numbers
-    expect([...first.boxes, ...second.boxes].map(({ id }) => id)).toEqual(['box-1', 'box-2'])
+    expect([...first.boxes, ...second.boxes].map(({ id }) => id)).toEqual(['box-9', 'box-10'])
   })
 })
 

@@ -2,7 +2,7 @@ import type { PlasticId, SkillId } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
 import type { Look } from '@/features/making/Finishes'
 import type { At, Wanted } from '@/features/making/wanted'
-import { canHaveAFinish, findItem, finishesLeft, FOR_THE_STALL, nextToSettle, printCopy, printJob, told, toSettle, uses, village, whyNotSale } from '@ld/little-fixing-core'
+import { canHaveAFinish, findItem, finishesLeft, FOR_THE_STALL, nextToSettle, plateBack, printCopy, printJob, salePlastic, told, toSettle, uses, village, whyNotSale } from '@ld/little-fixing-core'
 import { useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { openBench } from '@/features/bench/open'
@@ -10,8 +10,9 @@ import { BoxToPrint } from '@/features/making/BoxToPrint'
 import { AboutIt, Plastics, SamePlastic } from '@/features/making/Choosing'
 import { Finishes } from '@/features/making/Finishes'
 import { OrderSome } from '@/features/making/OrderSome'
-import { Running } from '@/features/making/Running'
-import { minutesFor, mostWanted, titleOf, toPrint, whyNotPrint } from '@/features/making/wanted'
+import { Running, WhatIsNext } from '@/features/making/Running'
+import { needsSome } from '@/features/making/running-out'
+import { minutesFor, mostWanted, titleOf, toPrint, toShare, whyNotPrint } from '@/features/making/wanted'
 import { WhatToPrint } from '@/features/making/WhatToPrint'
 import { FIRST, itOrThem, nextTo, othersBusy, whyNotWords } from '@/features/making/words'
 import { usePrefs } from '@/lib/prefs'
@@ -34,7 +35,12 @@ export function PrinterPanel(props: PageProps<'printer'>) {
     return (
       <Panel title={at.bench ? 'The travelling printer' : 'The printer'} style={style} onClose={play.closePage} footer={<AllRight onPress={play.closePage} />}>
         {job
-          ? <Running save={save} kind={kind} job={job} />
+          ? (
+              <>
+                <Running save={save} kind={kind} job={job} />
+                {at.bench ? null : <WhatIsNext save={save} onLayOut={({ id: box }) => play.open({ kind: 'plate', box })} onTakeApart={id => play.act(before => plateBack(before, id), true)} />}
+              </>
+            )
           : (
               <>
                 <p>{told.printerIdle[0]!.words}</p>
@@ -45,8 +51,14 @@ export function PrinterPanel(props: PageProps<'printer'>) {
     )
   }
   if (!isLooking) {
-    const Page = wanted.for === 'box' || wanted.for === 'plate' ? BoxToPrint : OneThing
-    return <Page key={wanted.id} {...props} wanted={wanted} onOther={things.length > 1 ? () => setLooking(true) : null} />
+    const onOther = things.length > 1 ? () => setLooking(true) : null
+    if (wanted.for !== 'box' && wanted.for !== 'plate')
+      return <OneThing key={wanted.id} {...props} wanted={wanted} onOther={onOther} />
+    const onBench = (part: string, skill: SkillId) => {
+      play.open({ kind: 'printer', printer: at.printer, item: wanted.id })
+      openBench(play, { kind: 'bench', part, skill, at: { printer: at.printer, plastic: wanted.plate?.plastic, isShared: true } })
+    }
+    return <BoxToPrint key={wanted.id} {...props} wanted={wanted} onOther={onOther} onBench={onBench} />
   }
 
   const choose = ({ id }: Wanted) => {
@@ -97,7 +109,27 @@ function OneThing({ page: at, shown: { save }, style, play, wanted, onOther }: P
     play.open({ kind: 'ordering' })
   }
 
-  const orderTile = <OrderSome save={save} at={at} wanted={wanted} isTile onOrder={orderSome} />
+  // Nothing in a finish goes on a plate with other things.
+  const sharedIn = isJob ? plastic : look === 'plain' ? salePlastic(village, save, item) : null
+  const thing = sharedIn && toShare(village, save, at, wanted)
+  const share = thing
+    ? (
+        <button
+          type="button"
+          className={`btn btn-outline lf-go ${isJob || hasALook ? 'lf-order-some' : 'self-start px-4!'}`}
+          onClick={() => {
+            stayHere()
+            play.open({ kind: 'plate', printer, start: { plastic: sharedIn, thing } })
+          }}
+        >
+          <span>{isJob ? 'Share a plate' : 'Fill a plate'}</span>
+          {' '}
+          <span className="text-sm">{isJob ? 'with something else' : 'with things to sell'}</span>
+        </button>
+      )
+    : null
+  // A way to order some matters more than a way to share, and there is only the one place for either.
+  const tile = share && !needsSome(save, at, wanted) ? share : <OrderSome save={save} at={at} wanted={wanted} isTile onOrder={orderSome} />
 
   function print() {
     if (!isJob)
@@ -149,10 +181,15 @@ function OneThing({ page: at, shown: { save }, style, play, wanted, onOther }: P
             : (
                 <>
                   {isJob
-                    ? <Plastics save={save} item={item} chosen={plastic} namesPlastic={namesPlastic} beside={orderTile} onChoose={setPlastic} />
+                    ? <Plastics save={save} item={item} chosen={plastic} namesPlastic={namesPlastic} beside={tile} onChoose={setPlastic} />
                     : hasALook
-                      ? <Finishes save={save} at={at} item={item} chosen={look} beside={orderTile} onChoose={setLook} />
-                      : <SamePlastic save={save} item={item} />}
+                      ? <Finishes save={save} at={at} item={item} chosen={look} beside={tile} onChoose={setLook} />
+                      : (
+                          <>
+                            <SamePlastic save={save} item={item} />
+                            {share}
+                          </>
+                        )}
                   {bench ? <p>{`Slower than the ones at home, but you are standing next to ${nextTo(bench, item)}.`}</p> : null}
                   {busy ? <p>{busy}</p> : null}
                 </>

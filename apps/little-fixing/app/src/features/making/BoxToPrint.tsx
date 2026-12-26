@@ -1,42 +1,46 @@
+import type { SkillId } from '@ld/little-fixing-core'
 import type { Wanted } from './wanted'
 import type { PageProps } from '@/components/page-props'
-import { boxPays, plateMinutes, platesLaid, plateStarted, pounds, told, village } from '@ld/little-fixing-core'
+import { boxPays, knackOf, plateBack, plateMinutes, platesLaid, plateStarted, pounds, theGoodWay, told, toSettleOn, village, whyNotPlate } from '@ld/little-fixing-core'
 import { Icon } from '@/components/Icon'
 import { Panel } from '@/components/Panel'
+import { PlatePicture } from '@/components/plate/PlatePicture'
 import { readyAt } from '@/lib/ready-at'
 import { severalOf, timesOf } from '@/lib/several'
 import { OrderSome } from './OrderSome'
-import { platesOf, titleOf, whyNotPrint } from './wanted'
+import { titleOf, whyNotPrint } from './wanted'
 import { whoWants, whyNotWords } from './words'
 
-/** "2 plates, 6 hours each." A plate is a new word to anybody who has never seen a printer, so it says what one is. */
-function platesWords(each: number[]): string {
-  const total = each.reduce((sum, minutes) => sum + minutes, 0)
-  const isEven = each.every(minutes => minutes === each[0])
-  const long = each.length === 1 ? told.howLong(total) : isEven ? `${told.howLong(each[0]!)} each` : `${told.howLong(total)} in all`
-  return `The printer makes a plateful at once. ${each.length === 1 ? 'One plate' : `${each.length} plates`}, ${long}.`
-}
-
 /**
- * A box somebody has ordered, or a plate you laid out before: everything in it, and one button that puts it on. "Fill it
- * for me" is the whole of it for now, so a page where you lay the plate out yourself only has to take the place of this one.
+ * A box to lay out, or a plate you laid out before: who it is for, everything in it, and what it pays. A box goes on to the
+ * plate from here. Somebody who has packed enough of them has a usual way, and one press does it.
  */
-export function BoxToPrint({ page: at, shown: { save }, style, play, wanted, onOther }: PageProps<'printer'> & { wanted: Wanted, onOther: (() => void) | null }) {
+export function BoxToPrint({ page: at, shown: { save }, style, play, wanted, onOther, onBench }: PageProps<'printer'> & {
+  wanted: Wanted
+  onOther: (() => void) | null
+  /** A repair on the plate has something to settle first. */
+  onBench: (part: string, skill: SkillId) => void
+}) {
   const { printer } = at
   const { box, plate, items } = wanted
-  const plates = platesOf(village, save, at, wanted)
   const reason = whyNotPrint(village, save, at, wanted)
-  const each = plates.map(({ things }) => plateMinutes(village, save, things))
+  const usual = box && knackOf(save, 'plate') === 'usual' ? theGoodWay(village, save, box) : []
+  const isUsual = usual.length > 0 && whyNotPlate(village, save, printer, usual[0]!) === null
+  const [toBench] = plate && !reason ? toSettleOn(village, save, plate, printer) : []
 
-  function print() {
-    play.act(before => plate ? plateStarted(village, before, printer, plate.id) : platesLaid(village, before, plates, printer))
-  }
-
+  const layItOut = () => play.open({ kind: 'plate', printer, box: box!.id })
+  const printIt = () => toBench ? onBench(toBench.part, toBench.skill) : play.act(before => plateStarted(village, before, printer, plate!.id))
   function orderSome() {
     play.open({ kind: 'printer', printer, item: wanted.id })
     play.open({ kind: 'ordering' })
   }
 
+  /** The main button, and when what it starts would be ready. */
+  const [words, minutes, press] = plate
+    ? [toBench ? 'To the bench' : 'Print this plate', plateMinutes(village, save, plate.things), printIt] as const
+    : isUsual
+      ? ['The usual way', plateMinutes(village, save, usual[0]!.things), () => play.act(before => platesLaid(village, before, usual, printer))] as const
+      : ['Lay it out', null, layItOut] as const
   return (
     <Panel
       title={titleOf(village, wanted)}
@@ -48,35 +52,54 @@ export function BoxToPrint({ page: at, shown: { save }, style, play, wanted, onO
         : (
             <>
               <button type="button" className="btn btn-outline px-2.5" onClick={play.closePage}>Not now</button>
-              <button type="button" className="btn btn-primary lf-go flex-1" onClick={print}>
-                <span>{plate ? 'Print this plate' : 'Fill it for me'}</span>
-                {' '}
-                <span className="text-sm">{`${plates.length > 1 ? 'First' : 'Ready'} at ${readyAt(save, each[0]!)}`}</span>
+              <button type="button" className="btn btn-primary lf-go flex-1" onClick={press}>
+                <span>{words}</span>
+                {minutes === null
+                  ? null
+                  : (
+                      <>
+                        {' '}
+                        <span className="text-sm">{`Ready at ${readyAt(save, minutes)}`}</span>
+                      </>
+                    )}
               </button>
             </>
           )}
     >
       <div className="lf-making">
         {box ? <p className="text-clue">{whoWants(village, save, wanted)}</p> : null}
-        <p>{`${box ? `${pounds(boxPays(box))} once it’s posted. ` : ''}All in ${(box ?? plate!).plastic}.`}</p>
-        {box && items.length < box.pieces.length ? <p>{`${items.length} of the ${box.pieces.length} still to print.`}</p> : null}
+        <p>{box ? `${pounds(boxPays(box))} once it’s posted. All in ${box.plastic}, and you’ve ${enough(save.spools[box.plastic], items.length)}.` : `All in ${plate!.plastic}. ${told.howLong(plateMinutes(village, save, plate!.things))}, whatever’s on it.`}</p>
+        {box && items.length < box.pieces.length ? <p>{`${items.length} of the ${box.pieces.length} still to lay out.`}</p> : null}
         {reason
           ? (
               <>
                 <p className="lf-why">{whyNotWords(village, save, at, wanted, reason)}</p>
                 {reason === 'no-plastic' ? <OrderSome save={save} at={at} wanted={wanted} onOrder={orderSome} /> : null}
+                {box ? <button type="button" className="btn btn-outline min-h-11 self-start px-3 text-base" onClick={layItOut}>Lay it out anyway</button> : null}
               </>
             )
-          : <p>{platesWords(each)}</p>}
-        <ul aria-label="What is in it" className="grid grid-cols-[repeat(auto-fill,minmax(7em,1fr))] gap-x-2 gap-y-1">
-          {severalOf(village, items).map(several => (
-            <li key={several.item} className="flex min-w-0 items-center gap-1.5">
-              <Icon id={several.item} times={2} />
-              <span className="min-w-0">{timesOf(several)}</span>
-            </li>
-          ))}
-        </ul>
+          : null}
+        <div className="flex items-center gap-3">
+          {plate ? <PlatePicture save={save} kind={plate.kind} plastic={plate.plastic} things={plate.things} /> : null}
+          <ul aria-label="What is in it" className="grid flex-1 grid-cols-[repeat(auto-fill,minmax(7em,1fr))] gap-x-2 gap-y-1">
+            {severalOf(village, items).map(several => (
+              <li key={several.item} className="flex min-w-0 items-center gap-1.5">
+                <Icon id={several.item} times={2} />
+                <span className="min-w-0">{timesOf(several)}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+        {plate ? <button type="button" className="btn btn-outline min-h-11 self-start px-3 text-base" onClick={() => play.act(before => plateBack(before, plate.id), true)}>Take it apart</button> : null}
+        {box && isUsual && !reason ? <button type="button" className="btn btn-outline min-h-11 self-start px-3 text-base" onClick={layItOut}>Lay it out myself</button> : null}
       </div>
     </Panel>
   )
+}
+
+/** “All in ASA, and you’ve plenty.” It never says how much is short: there is a line of its own for that. */
+function enough(left: number, needed: number): string {
+  if (left >= needed)
+    return left > 2 * needed ? 'plenty' : `${left} prints left`
+  return left === 0 ? 'none' : `only ${left} ${left === 1 ? 'print' : 'prints'} left`
 }

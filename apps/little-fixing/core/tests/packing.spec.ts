@@ -140,17 +140,19 @@ describe('filling the plate, for a repair', () => {
     expect([neat, lazy, short].map(each => plateSkill.result(each!))).toEqual(['neat', 'fine', null])
   })
 
-  it('turns a piece where it is when there is room, and puts it back beside the plate when there is not', () => {
-    // 1. Set up: a piece in the far corner, by itself, and then with others all round it
+  it('turns a piece where it is, or in the nearest room to that, and puts it back beside the plate when there is none', () => {
+    // 1. Set up: a piece in the far corner, by itself, then with one thing in its way, and then with others all round it
     const state = begin('fair-organ-keys')
     const inTheCorner = plateSkill.move(state, { do: 'put', piece: 0, x: 1, y: 4 })
     const crowded = [1, 2, 3].reduce((now, piece) => plateSkill.move(now, { do: 'put', piece, x: 0, y: piece }), inTheCorner)
+    const nudged = ([{ do: 'turn', piece: 1 }, { do: 'put', piece: 1, x: 1, y: 0 }] as const).reduce(plateSkill.move, inTheCorner)
 
-    // 2. Do one thing: turn it a quarter way round, both times
-    const [free, stuck] = [inTheCorner, crowded].map(each => plateSkill.move(each, { do: 'turn', piece: 0 }).pieces[0]!)
+    // 2. Do one thing: turn it a quarter way round, each time
+    const [free, along, stuck] = [inTheCorner, nudged, crowded].map(each => plateSkill.move(each, { do: 'turn', piece: 0 }).pieces[0]!)
 
-    // 3. Check: moved in from the edge so that it fits, and then nowhere, but turned all the same
+    // 3. Check: moved in from the edge so that it fits, then beside the one in its way, and then nowhere, but turned all the same
     expect([free!.now, free!.at]).toEqual([[1, 4, 1], { x: 1, y: 1 }])
+    expect([along!.now, along!.at]).toEqual([[1, 4, 1], { x: 0, y: 1 }])
     expect([stuck!.now, stuck!.at]).toEqual([[1, 4, 1], null])
   })
 

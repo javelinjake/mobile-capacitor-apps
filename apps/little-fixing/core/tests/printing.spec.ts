@@ -84,11 +84,11 @@ describe('printing', () => {
 describe('a finished print', () => {
   const large: Printer = { id: 'large', kind: 'large', job: null }
   const PEGS = 'shelf-pegs'
-  const RINGS = 'hook-a-duck-rings'
-  /** Both printers have just finished: pegs on the small one, and rings on the large one. */
+  const HOOKS = 'cup-hooks'
+  /** Both printers have just finished: pegs on the small one, and hooks on the large one. */
   function bothDone(changes: Partial<Save> = {}): Save {
-    const start = saveWith({ ...measured(PEGS, RINGS, 'gate-handle'), printers: [small, large], spools: plenty, canCarry: 4, ...changes })
-    const running = startPrint(village, startPrint(village, start, 'small', PEGS, 'PLA'), 'large', RINGS, 'PLA')
+    const start = saveWith({ ...measured(PEGS, HOOKS, 'gate-handle'), printers: [small, large], spools: plenty, canCarry: 4, ...changes })
+    const running = startPrint(village, startPrint(village, start, 'small', PEGS, 'PLA'), 'large', HOOKS, 'PLA')
     return passTime(village, running, 300)
   }
   const onBoth = (save: Save) => save.printers.map(printer => onTheBed(save, printer)?.part ?? null)
@@ -97,13 +97,13 @@ describe('a finished print', () => {
     // 1. Set up: something finished on each of two printers
     const save = bothDone()
 
-    // 2. Do one thing: pick up the pegs, or the rings
-    const after = [pickUp(save, PEGS), pickUp(save, RINGS)]
+    // 2. Do one thing: pick up the pegs, or the hooks
+    const after = [pickUp(save, PEGS), pickUp(save, HOOKS)]
 
     // 3. Check: the other one has not moved, and what is in your hands is only itself
-    expect(onBoth(save)).toEqual([PEGS, RINGS])
-    expect(after.map(onBoth)).toEqual([[null, RINGS], [PEGS, null]])
-    expect(after.map(({ carrying }) => carrying)).toEqual([[{ part: PEGS, plastic: 'PLA' }], [{ part: RINGS, plastic: 'PLA' }]])
+    expect(onBoth(save)).toEqual([PEGS, HOOKS])
+    expect(after.map(onBoth)).toEqual([[null, HOOKS], [PEGS, null]])
+    expect(after.map(({ carrying }) => carrying)).toEqual([[{ part: PEGS, plastic: 'PLA' }], [{ part: HOOKS, plastic: 'PLA' }]])
   })
 
   it('goes on the shelf when its printer starts something else', () => {
@@ -113,9 +113,9 @@ describe('a finished print', () => {
     // 2. Do one thing: put the gate handle on the small one
     const after = startPrint(village, save, 'small', 'gate-handle', 'ASA')
 
-    // 3. Check: the pegs are off it and still yours to pick up, and the rings are where they were
-    expect(onBoth(after)).toEqual([null, RINGS])
-    expect(after.shelf).toEqual([{ part: PEGS, plastic: 'PLA' }, { part: RINGS, plastic: 'PLA', printer: 'large' }])
+    // 3. Check: the pegs are off it and still yours to pick up, and the hooks are where they were
+    expect(onBoth(after)).toEqual([null, HOOKS])
+    expect(after.shelf).toEqual([{ part: PEGS, plastic: 'PLA' }, { part: HOOKS, plastic: 'PLA', printer: 'large' }])
     expect(pickUp(after, PEGS).carrying).toHaveLength(1)
   })
 

@@ -37,6 +37,7 @@ vi.mock('../src/rules/village.json', async (original) => {
       withVisitors: 4,
       onMarketDay: 10,
       bookHolds: 3,
+      first: [],
       small: { fewest: 9, most: 9 },
       large: { fromParts: 1, outOfAHundred: 100, fewest: 18, most: 18, plastics: ['PLA'] },
       mostDraws: 60,

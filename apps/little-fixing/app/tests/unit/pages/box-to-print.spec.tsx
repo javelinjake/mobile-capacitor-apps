@@ -30,8 +30,7 @@ describe('a box on the printer page', () => {
     // 3. Check: the two of each as one line, the note, and the money
     expect(within(page.getByRole('list', { name: 'What is in it' })).getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual(['Gate handle ×2', 'Digger wheel ×2'])
     page.getByText(/^“Thirty children would like to know how you did it\.”/)
-    page.getByText(`£${boxPays(four)} once it’s posted. All in ASA.`)
-    page.getByText('The printer makes a plateful at once. One plate, 3 hours.')
+    page.getByText(`£${boxPays(four)} once it’s posted. All in ASA, and you’ve 4 prints left.`)
   })
 
   it('says how much of it is still to do once some of it is done', () => {
@@ -43,22 +42,25 @@ describe('a box on the printer page', () => {
     const page = within(screen.getByRole('dialog', { name: 'A box of 4' }))
 
     // 3. Check: it is still the same box, with only the wheels left in the list
-    page.getByText('2 of the 4 still to print.')
+    page.getByText('2 of the 4 still to lay out.')
     expect(within(page.getByRole('list', { name: 'What is in it' })).getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual(['Digger wheel ×2'])
   })
 
-  it('goes on the printer in one press, with nothing to choose', () => {
+  it('goes from there to the plate, and from the plate to the printer, with no plastic to choose', () => {
     // 1. Set up: the same box, and nothing on the printer
     const { shown } = openPage(PRINTER, { save: game })
     const choices = screen.queryAllByRole('radio')
 
-    // 2. Do one thing: have it filled for you
-    press(/^Fill it for me/)
+    // 2. Do one thing: lay it out, have it filled for you, and print it
+    press('Lay it out')
+    press('Fill it for me')
+    press(/^Print/)
 
-    // 3. Check: a plateful of it is printing, all of the box is laid out, and the plastic for what has started is gone
+    // 3. Check: a plateful of it is printing, all of the box is laid out, the plastic for what has started is gone, and both pages are
     const { printers, plates, spools } = shown().save
     const started = printers[0]!.job!.plate!
     expect(choices).toEqual([])
+    expect(shown().page).toBeNull()
     expect(started.every(({ print }) => print.for === 'box-1' && print.plastic === 'ASA')).toBe(true)
     expect(started.length + plates.flatMap(({ things }) => things).length).toBe(4)
     expect(spools.ASA).toBe(4 - started.length)
@@ -82,12 +84,15 @@ describe('a box on the printer page', () => {
     // 1. Set up: the same box, and no ASA
     openPage(PRINTER, { save: { ...game, spools: { ...FULL, ASA: 0 } } })
 
-    // 2. Do one thing: look for a way to print it
-    const fill = screen.queryByRole('button', { name: /^Fill/ })
-
-    // 3. Check: the reason names the plastic and the shop
-    expect(fill).toBeNull()
+    // 2. Do one thing: lay it out anyway, for when there is some
     screen.getByText('There isn’t enough ASA left. Pat sells it.')
+    press('Lay it out anyway')
+    press('Fill it for me')
+
+    // 3. Check: the reason named the plastic and the shop, and the plate can only be left ready
+    screen.getByText('There’s no ASA left.')
+    screen.getByRole('button', { name: /^Leave it ready/ })
+    expect(screen.queryByRole('button', { name: /^Print/ })).toBeNull()
   })
 
   it('can only have a plate for a large printer once you are at one', () => {
@@ -103,6 +108,49 @@ describe('a box on the printer page', () => {
 
     // 3. Check: it can start there
     screen.getByRole('button', { name: /^Print this plate/ })
+  })
+
+  it('can take apart a plate that is waiting, and it is all there to lay out again', () => {
+    // 1. Set up: all of the box on a plate that has not started
+    const things: OnPlate[] = [{ item: 'gate-handle', for: 'box-1', x: 0, y: 0, block: [4, 1, 1] }, { item: 'digger-wheel', for: 'box-1', x: 0, y: 1, block: [2, 2, 1] }]
+    const { shown } = openPage(PRINTER, { save: { ...game, boxes: [{ ...four, pieces: four.pieces.slice(0, 2) }], plates: [{ id: 'plate-1', kind: 'small', plastic: 'ASA', things }] } })
+
+    // 2. Do one thing: take it apart
+    press('Take it apart')
+
+    // 3. Check: nothing is waiting, no plastic is gone, and the page is about the box again
+    expect(shown().save.plates).toEqual([])
+    expect(shown().save.spools.ASA).toBe(4)
+    screen.getByRole('dialog', { name: 'A box of 2' })
+    screen.getByRole('button', { name: 'Lay it out' })
+  })
+
+  it('can be laid out the usual way in one press by somebody who has packed eight of them neatly', () => {
+    // 1. Set up: a whole box, and eight neat plates behind you
+    const things = boxOf('box-1', ['crane-switch', 'cable-clips', 'fender-plugs', 'crane-switch', 'cable-clips'], { plastic: 'PETG' })
+    const { shown } = openPage(PRINTER, { save: { ...game, boxes: [things], skills: { plate: 8 }, spools: { ...FULL, PETG: 9 } } })
+    screen.getByRole('button', { name: 'Lay it out myself' })
+
+    // 2. Do one thing: press the main button
+    press(/^The usual way/)
+
+    // 3. Check: it is on the printer, and down as packed neatly
+    expect(shown().save.printers[0]!.job!.plate).toBeDefined()
+    expect(shown().save.boxes[0]!.isNeat).toBe(true)
+  })
+
+  it('can lay out the next one while the printer is busy', () => {
+    // 1. Set up: a handle half printed, and a box that nobody has started
+    const { shown } = openPage(PRINTER, { save: { ...game, printers: [{ ...HOME, job: { part: 'gate-handle', plastic: 'ASA', left: 60, takes: 120 } }] } })
+
+    // 2. Do one thing: lay the box out and leave it ready
+    press(/^A box of 4, in ASA/)
+    press('Fill it for me')
+    press(/^Leave it ready/)
+
+    // 3. Check: the printer carried on with what it had, and the box is waiting its turn
+    expect(shown().save.printers[0]!.job).toMatchObject({ part: 'gate-handle' })
+    expect(shown().save.plates.flatMap(({ things }) => things)).toHaveLength(4)
   })
 
   it('says how many things are on the plate, and which, while it is busy', () => {

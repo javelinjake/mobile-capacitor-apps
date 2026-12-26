@@ -88,6 +88,12 @@ export function goodWay(village: Village, save: Save, box: Box): Placed<BoxThing
 
 const isWorthPacking = (village: Village, save: Save, box: Box) => totalHeight(goodWay(village, save, box)) < totalHeight(lazyWay(village, save, box))
 
+/** All of it goes on one plate just as it comes, with nothing higher than one square. */
+function isHardToGetWrong(village: Village, save: Save, box: Box): boolean {
+  const plates = lazyWay(village, save, box)
+  return plates.length === 1 && totalHeight(plates) === 1
+}
+
 /** Every thing comes round once before any comes round twice. */
 function deal(things: string[], count: number, dice: Rng): string[] {
   const chosen: string[] = []
@@ -98,11 +104,12 @@ function deal(things: string[], count: number, dice: Rng): string[] {
 
 /**
  * Draws one until packing it well is quicker than packing it as it comes, so that turning something over is always worth
- * it. Null when that never happens, which with next to nothing on the pegboard it might not. `friends` are things that
- * have to be in it: the first says the plastic, and the others come along if they are made in that one too.
+ * it. The very first is the other way about: it is there to find out what a plate is with. Null when that never happens,
+ * which with next to nothing on the pegboard it might not. `friends` are things that have to be in it: the first says the
+ * plastic, and the others come along if they are made in that one too.
  */
 function drawBox(village: Village, save: Save, id: string, dice: Rng, friends: string[]): Box | null {
-  const { small, large, mostDraws } = village.rules.boxes
+  const { first, small, large, mostDraws } = village.rules.boxes
   const note = dice.int(0, NOTE_ROLLS - 1)
   const made = (item: string) => salePlastic(village, save, item)
   const lead = friends.filter(item => made(item) === made(friends[0]!)).slice(0, small.most)
@@ -110,7 +117,9 @@ function drawBox(village: Village, save: Save, id: string, dice: Rng, friends: s
   const isLarge = couldBeLarge && dice.int(1, 100) <= large.outOfAHundred && lead.every(item => large.plastics.includes(made(item)))
   // A big thing has the whole plate to itself, so nobody gets one in a box unless a friend told them about it.
   const things = forSale(village, save).map(({ id: item }) => item).filter(item => blockOf(village, item) && (!isLarge || large.plastics.includes(made(item))))
-  const { fewest, most } = isLarge ? large : small
+  const few = first[save.nextBox - 1]
+  const { fewest, most } = isLarge ? large : few ? { fewest: few, most: few } : small
+  const isRight = few && save.nextBox === 1 ? isHardToGetWrong : isWorthPacking
   for (let draw = 0; draw < mostDraws; draw++) {
     // Whichever thing comes up says the plastic, so what you have most kinds of is what gets ordered most.
     const plastic: PlasticId = made(lead[0] ?? dice.pick(things))
@@ -123,7 +132,7 @@ function drawBox(village: Village, save: Save, id: string, dice: Rng, friends: s
       day: save.day,
       note,
     }
-    if (isWorthPacking(village, save, box))
+    if (isRight(village, save, box))
       return box
   }
   return null

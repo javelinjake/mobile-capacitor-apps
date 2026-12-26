@@ -224,10 +224,10 @@ describe('choosing what to print', () => {
     press('Something else')
 
     // 3. Check: two groups, the reason beside the gear, and a line for each box with who it is for and what it pays
-    expect(screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual(['Somebody asked', 'Ordered'])
+    expect(screen.getAllByRole('heading', { level: 2 }).map(({ textContent }) => textContent)).toEqual(['Somebody asked', 'Boxes'])
     screen.getByRole('button', { name: /^Big wheel gear.*Needs a large printer/ })
-    screen.getByRole('button', { name: `A box of 3 Someone in Leeds, £${boxPays(boxes[0]!)}` })
-    screen.getByRole('button', { name: `A box of 2 A school in Wigan, £${boxPays(boxes[1]!)}` })
+    screen.getByRole('button', { name: `A box of 3, in ASA Someone in Leeds, £${boxPays(boxes[0]!)}` })
+    screen.getByRole('button', { name: `A box of 2, in PETG A school in Wigan, £${boxPays(boxes[1]!)}` })
   })
 
   it('writes the reason in the darker colour on the yellow row, where the red cannot be read', () => {

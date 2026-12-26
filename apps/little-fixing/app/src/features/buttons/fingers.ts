@@ -5,12 +5,15 @@ import { useRef } from 'react'
 const PRESS = 10
 /** How near in points, and how soon in milliseconds, two taps are one finger tapping twice. */
 const TWICE = { near: 40, soon: 450 }
+/** Milliseconds after a flick in which a browser takes a tap for somebody stopping a page that slides. */
+const SLIDES = 1500
 
 interface Finger {
   /** The button it came down on, if there was one. */
   on: HTMLElement | null
   x: number
   y: number
+  /** The browser will make its click: no other finger is down, and none has just flicked something. */
   isAlone: boolean
 }
 
@@ -27,7 +30,8 @@ interface Landing {
  * Three things a browser gets wrong for a game held in two hands, put right in one place.
  *
  * It makes a click only for a finger that was alone from start to finish, so with one thumb on an arrow the other could
- * not press anything on a page. This makes that click.
+ * not press anything on a page. This makes that click. Nor does it make one straight after a flick, even over something that
+ * never slides, so a gear flicked onto its peg left “Turn it” dead for a second. This makes that one too.
  *
  * And it sends the click to whatever is under the finger as it lifts. A and the speech act as the thumb lands, so by then
  * that can be a page they have just opened. A click on a button the finger never came down on is dropped.
@@ -43,6 +47,8 @@ export function useFingers() {
   /** What the last finger came down on. Undefined once its click has come, and for a click with no finger behind it. */
   const expected = useRef<HTMLElement | null | undefined>(undefined)
   const landings = useRef<Landing[]>([])
+  /** When a finger last came up from a drag that was ours. One the browser took to scroll with is cancelled instead. */
+  const dragged = useRef(Number.NEGATIVE_INFINITY)
 
   /** The rest of a double tap: the first half has done its work, and this is something else in the same place. */
   function isLeftOver({ target, clientX: x, clientY: y, timeStamp: at }: PointerEvent): boolean {
@@ -59,15 +65,16 @@ export function useFingers() {
       for (const other of fingers.current.values())
         other.isAlone = false
       const on = isLeftOver(event) ? null : pressable(event.target)
-      fingers.current.set(event.pointerId, { on, x: event.clientX, y: event.clientY, isAlone: event.isPrimary })
+      fingers.current.set(event.pointerId, { on, x: event.clientX, y: event.clientY, isAlone: event.isPrimary && event.timeStamp - dragged.current > SLIDES })
       expected.current = on
     },
     onPointerUp(event: PointerEvent) {
       const finger = fingers.current.get(event.pointerId)
       fingers.current.delete(event.pointerId)
-      if (!finger?.on || finger.isAlone || pressable(event.target) !== finger.on)
-        return
-      if (Math.hypot(event.clientX - finger.x, event.clientY - finger.y) > PRESS)
+      const hasMoved = !!finger && Math.hypot(event.clientX - finger.x, event.clientY - finger.y) > PRESS
+      if (hasMoved)
+        dragged.current = event.timeStamp
+      if (!finger?.on || finger.isAlone || hasMoved || pressable(event.target) !== finger.on)
         return
       // Should a browser make one after all, it is dropped below: never twice.
       expected.current = null

@@ -10,7 +10,7 @@ const things = (count: number) => count === 1 ? 'One thing' : `${count} things`
 export function laidOut(count: number, minutes: number): Line[] {
   if (minutes > 0)
     return [tell(count === 1 ? `That’s on. Ready in ${howLong(minutes)}.` : `The first plate’s on. Ready in ${howLong(minutes)}. ${count === 2 ? 'The other’s' : 'The others are'} waiting.`)]
-  return [tell(count === 1 ? 'Laid out, and waiting for a printer.' : `${count} plates laid out, and waiting for a printer.`)]
+  return [tell(count === 1 ? 'Laid out, and waiting its turn.' : `${count} plates laid out, and waiting their turn.`)]
 }
 
 export function started(count: number, minutes: number): Line[] {

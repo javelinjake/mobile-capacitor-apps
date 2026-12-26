@@ -2,19 +2,21 @@ import type { Box, Save } from '@ld/little-fixing-core'
 import type { Ref } from 'react'
 import { boxPays, boxStage, canOrder, noteFor, onTheStep, onTheWay, pounds, village, whichMorning } from '@ld/little-fixing-core'
 import { useEffect, useRef, useState } from 'react'
+import { QueueList } from '@/components/plate/QueueList'
 import { boxName, listOf } from '@/lib/several'
 import { iconUrl } from '@/world/art/icons'
-import { inOrder, stageWords, totalWords } from './order-words'
+import { hasEnough, inOrder, stageWords, totalWords } from './box-words'
 
 /** As many as are drawn before you ask for the rest. The book holds five now, and an old one can come with twenty. */
 const FIRST_FEW = 12
 
-/** What has been ordered from you, how far each has got, and what they come to. What you order is on one of Pat’s slips. */
-export function Orders({ save, onSlip }: { save: Save, onSlip: () => void }) {
+/** The boxes people want: who each is for, how far it has got, and what it pays. Under them is whatever is laid out for them. What you want yourself is on one of Pat’s slips. */
+export function Boxes({ save, onSlip, onTakeApart }: { save: Save, onSlip: () => void, onTakeApart: (plateId: string) => void }) {
   return (
     <>
       {canOrder(save) ? <Slips save={save} onSlip={onSlip} /> : null}
       <Waiting save={save} />
+      <QueueList save={save} onTakeApart={onTakeApart} />
     </>
   )
 }
@@ -40,11 +42,11 @@ function Waiting({ save }: { save: Save }) {
   }, [isAll])
   const boxes = inOrder(save)
   if (boxes.length === 0)
-    return <p className="py-3 text-lg">{save.nextBox === 1 ? 'No orders yet. The box for them is ready. It’s been ready for some time.' : 'No orders waiting. The box has gone back to being a box.'}</p>
+    return <p className="py-3 text-lg">{save.nextBox === 1 ? 'Nobody’s asked for a box of anything yet. The tape’s ready. It’s been ready for some time.' : 'No boxes waiting. You’ve got the tape on your wrist, like a bracelet.'}</p>
   const isCut = !isAll && boxes.length > FIRST_FEW
   return (
     <>
-      <ul aria-label="Orders">
+      <ul aria-label="Boxes">
         {(isCut ? boxes.slice(0, FIRST_FEW) : boxes).map((box, index) => <BoxRow key={box.id} ref={index === FIRST_FEW ? firstAdded : undefined} box={box} save={save} />)}
       </ul>
       {isCut ? <button type="button" className="btn btn-outline mt-3 w-full" onClick={() => setIsAll(true)}>{`Show all ${boxes.length}`}</button> : null}
@@ -57,6 +59,7 @@ function BoxRow({ ref, box, save }: { ref?: Ref<HTMLLIElement>, box: Box, save: 
   const { from, note } = noteFor(box)
   const items = box.pieces.map(({ item }) => item)
   const isToStart = boxStage(save, box) === 'to-lay'
+  const has = hasEnough(save, box)
   return (
     <li ref={ref} tabIndex={ref ? -1 : undefined} className="lf-row outline-none">
       <span className="lf-thing"><img src={iconUrl(items[0]!)} alt="" width={56} height={56} /></span>
@@ -66,6 +69,7 @@ function BoxRow({ ref, box, save }: { ref?: Ref<HTMLLIElement>, box: Box, save: 
           <p>{pounds(boxPays(box))}</p>
         </div>
         <p className={isToStart ? 'text-speaker' : 'text-primary'}>{stageWords(village, save, box)}</p>
+        {has ? <p className={has.isEnough ? 'text-sm' : 'text-sm text-clue'}>{has.words}</p> : null}
         <p className="text-sm">{`${listOf(village, items)}.`}</p>
         <p className="text-sm text-base-content/80">{note ? `${from}: “${note}”` : from}</p>
       </div>

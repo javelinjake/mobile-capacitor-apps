@@ -25,10 +25,11 @@ const ALL_MENDED_TODAY = Object.fromEntries(village.parts.map(({ who }) => [who,
 
 const rowOf = (title: string) => within(screen.getByRole('heading', { name: title }).closest('li')!)
 
-/** The Orders tab, with these boxes in the book. */
-function openOrders(save: Partial<Save>) {
-  openPage(NOTEBOOK, { save })
-  fireEvent.click(screen.getByRole('radio', { name: 'Orders' }))
+/** The Boxes tab, with these in the book. */
+function openBoxes(save: Partial<Save>) {
+  const page = openPage(NOTEBOOK, { save })
+  fireEvent.click(screen.getByRole('radio', { name: 'Boxes' }))
+  return page
 }
 
 describe('the people in the notebook', () => {
@@ -241,7 +242,7 @@ describe('the notebook with no jobs in it', () => {
   })
 })
 
-describe('the orders in the notebook', () => {
+describe('the boxes in the notebook', () => {
   /** One of box 3, lying on a plate. */
   const on = (part: string, x: number) => ({ print: { part, plastic: 'ASA' as const, for: 'box-3' }, x, y: 0, block: [2, 2, 1] as [number, number, number] })
   const ONE_OF_EACH = [
@@ -254,7 +255,7 @@ describe('the orders in the notebook', () => {
 
   it('say who from, how far each has got, and what they come to', () => {
     // 1. Set up: one packed, one printing until 10, and one not started
-    openOrders({
+    openBoxes({
       minute: 540,
       boxes: ONE_OF_EACH,
       nextBox: 4,
@@ -263,7 +264,7 @@ describe('the orders in the notebook', () => {
     })
 
     // 2. Do one thing: read the names from top to bottom
-    const names = within(screen.getByRole('list', { name: 'Orders' })).getAllByRole('heading').map(({ textContent }) => textContent)
+    const names = within(screen.getByRole('list', { name: 'Boxes' })).getAllByRole('heading').map(({ textContent }) => textContent)
 
     // 3. Check: nearest to paid for is first, with what is in it, and the total is all three
     expect(names).toEqual(['A box of 3, in PLA', 'A box of 2, in ASA', 'A box of 2, in PLA'])
@@ -271,19 +272,19 @@ describe('the orders in the notebook', () => {
     rowOf('A box of 3, in PLA').getByText('A school in Wigan: “Thirty children would like to know how you did it.”')
     rowOf('A box of 3, in PLA').getByText('Packed. Take it to Pat')
     rowOf('A box of 2, in ASA').getByText('Printing. Ready at 10:00am')
-    rowOf('A box of 2, in PLA').getByText('Not started. Print it in your room')
+    rowOf('A box of 2, in PLA').getByText('Not started. Lay it out in your room')
     screen.getByText(`They wait as long as it takes. £${ONE_OF_EACH.reduce((sum, box) => sum + boxPays(box), 0)} if you post them all.`)
   })
 
   it('send you to wherever your printers are now', () => {
     // 1. Set up: you work in the garage
-    openOrders({ boxes: ONE_OF_EACH.slice(0, 1), nextBox: 4, place: 'garage' })
+    openBoxes({ boxes: ONE_OF_EACH.slice(0, 1), nextBox: 4, place: 'garage' })
 
     // 2. Do one thing: read a row that is not started
     const eggs = rowOf('A box of 2, in PLA')
 
     // 3. Check: the garage, not your room
-    eggs.getByText('Not started. Print it in the garage')
+    eggs.getByText('Not started. Lay it out in the garage')
   })
 
   it('say what is left to do of one that is part done, or laid out and waiting', () => {
@@ -291,19 +292,48 @@ describe('the orders in the notebook', () => {
     const [eggs, , knobs] = ONE_OF_EACH as [Box, Box, Box]
     const half = { ...eggs, pieces: eggs.pieces.map((piece, index) => ({ ...piece, isDone: index === 0 })) }
     const things: OnPlate[] = [on('radio-knob', 0), on('hook-a-duck-rings', 2)].map(({ x, y, block, print }) => ({ item: print.part, for: 'box-3', x, y, block }))
-    openOrders({ boxes: [half, knobs], nextBox: 4, plates: [{ id: 'plate-1', kind: 'small', plastic: 'ASA', things }] })
+    openBoxes({ boxes: [half, knobs], nextBox: 4, plates: [{ id: 'plate-1', kind: 'small', plastic: 'ASA', things }] })
 
     // 2. Do one thing: read both
     const words = ['A box of 2, in ASA', 'A box of 2, in PLA'].map(name => rowOf(name))
 
     // 3. Check: how many are left of the first, and that the other only wants a printer
     words[0]!.getByText('On a plate, waiting for a printer')
-    words[1]!.getByText('1 of 2 still to print in your room')
+    words[1]!.getByText('1 of 2 still to lay out in your room')
+  })
+
+  it('say whether you have the plastic, counting what is laid out already as spoken for', () => {
+    // 1. Set up: five ASA, two things on a plate that is waiting, and two boxes to lay out that take two and four
+    const things: OnPlate[] = [on('radio-knob', 0), on('hook-a-duck-rings', 2)].map(({ x, y, block, print }) => ({ item: print.part, for: 'box-3', x, y, block }))
+    const small = boxOf('box-4', ['radio-knob', 'gate-handle'], { plastic: 'ASA' })
+    const more = boxOf('box-5', ['radio-knob', 'gate-handle', 'digger-wheel', 'hatch-catch'], { plastic: 'ASA' })
+    openBoxes({ boxes: [ONE_OF_EACH[2]!, small, more], nextBox: 6, spools: { PLA: 0, PETG: 0, TPU: 0, ASA: 5, Nylon: 0 }, plates: [{ id: 'plate-1', kind: 'small', plastic: 'ASA', things }] })
+
+    // 2. Do one thing: read the two that are not laid out
+    const words = ['A box of 2, in ASA', 'A box of 4, in ASA'].map(name => screen.getAllByRole('heading', { name }).at(-1)!.closest('li')!.textContent)
+
+    // 3. Check: three are spare, which is plenty for the first and one short for the second
+    expect(words[0]).toContain('You’ve enough ASA for it.')
+    expect(words[1]).toContain('You’ve ASA for 3 of the 4.')
+  })
+
+  it('has every plate that is waiting under them, and can take one apart', () => {
+    // 1. Set up: one plate laid out, for a printer that is busy
+    const things: OnPlate[] = [on('radio-knob', 0), on('hook-a-duck-rings', 2)].map(({ x, y, block, print }) => ({ item: print.part, for: 'box-3', x, y, block }))
+    const { shown } = openBoxes({ boxes: [ONE_OF_EACH[2]!], nextBox: 4, plates: [{ id: 'plate-1', kind: 'small', plastic: 'ASA', things }] })
+    screen.getByText('2 in ASA, 3 hours')
+
+    // 2. Do one thing: take it apart
+    fireEvent.click(screen.getByRole('button', { name: 'Take plate 1 apart' }))
+
+    // 3. Check: the box is to be laid out again, and the notebook is still open at it
+    expect(shown().save.plates).toEqual([])
+    rowOf('A box of 2, in ASA').getByText('Not started. Lay it out in your room')
   })
 
   it('name the first few things in a big box, and count the rest', () => {
     // 1. Set up: a box of eight things, of seven kinds
-    openOrders({ nextBox: 2, boxes: [boxOf('box-1', ['radio-knob', 'radio-knob', 'gate-handle', 'digger-wheel', 'plant-pots', 'vent-clips', 'stall-pegs', 'hatch-catch'])] })
+    openBoxes({ nextBox: 2, boxes: [boxOf('box-1', ['radio-knob', 'radio-knob', 'gate-handle', 'digger-wheel', 'plant-pots', 'vent-clips', 'stall-pegs', 'hatch-catch'])] })
 
     // 2. Do one thing: read its row
     const row = rowOf('A box of 8, in ASA')
@@ -314,7 +344,7 @@ describe('the orders in the notebook', () => {
 
   it('show the first dozen, and all of them when you ask', () => {
     // 1. Set up: 30 boxes, which a book from an old game can hold
-    openOrders({ nextBox: 31, boxes: Array.from({ length: 30 }, (_, index) => paying(`box-${index + 1}`, 10)) })
+    openBoxes({ nextBox: 31, boxes: Array.from({ length: 30 }, (_, index) => paying(`box-${index + 1}`, 10)) })
     const before = screen.getAllByRole('heading', { name: /^One thing/ }).length
 
     // 2. Do one thing: show the rest
@@ -327,7 +357,7 @@ describe('the orders in the notebook', () => {
 
   it('put you on the first new one when you ask for the rest, because the button has gone', () => {
     // 1. Set up: 14 boxes, each for a different price so they can be told apart, and the button in use
-    openOrders({ nextBox: 15, boxes: Array.from({ length: 14 }, (_, index) => paying(`box-${index + 1}`, 101 + index)) })
+    openBoxes({ nextBox: 15, boxes: Array.from({ length: 14 }, (_, index) => paying(`box-${index + 1}`, 101 + index)) })
     const more = screen.getByRole('button', { name: 'Show all 14' })
     more.focus()
 
@@ -335,20 +365,20 @@ describe('the orders in the notebook', () => {
     fireEvent.click(more)
 
     // 3. Check: on the thirteenth of them, not back at the top of the page
-    const rows = within(screen.getByRole('list', { name: 'Orders' })).getAllByRole('listitem')
+    const rows = within(screen.getByRole('list', { name: 'Boxes' })).getAllByRole('listitem')
     expect(rows.indexOf(document.activeElement as HTMLElement)).toBe(12)
   })
 
   it('know an empty book that has never had one from a book that is empty now', () => {
     // 1. Set up: a new game
-    openOrders({})
-    screen.getByText(/^No orders yet\./)
+    openBoxes({})
+    screen.getByText(/^Nobody’s asked for a box of anything yet\./)
     cleanup()
 
     // 2. Do one thing: the same once you have posted some
-    openOrders({ nextBox: 9 })
+    openBoxes({ nextBox: 9 })
 
     // 3. Check: none waiting
-    screen.getByText(/^No orders waiting\./)
+    screen.getByText(/^No boxes waiting\./)
   })
 })

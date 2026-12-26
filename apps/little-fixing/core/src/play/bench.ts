@@ -59,6 +59,16 @@ export function layerDown(village: Village, save: Save, printer: string, part: s
   return printJob(village, settle(village, save, part, 'layer', result, printer), printer, part, plastic, at)
 }
 
+/**
+ * The same, for a repair that is going on a plate with other things. Nothing starts yet: that is up to the plate. One that
+ * was lost still takes its plastic with it.
+ */
+export function sharedLayerDown(village: Village, save: Save, printer: string, part: string, plastic: PlasticId, result: BenchResult | 'lost'): Outcome {
+  if (!toSettle(village, save, part, printer).includes('layer'))
+    return quietly(save)
+  return result === 'lost' ? { save: loseLayer(village, save, part, plastic), says: bench.nest } : quietly(settle(village, save, part, 'layer', result, printer))
+}
+
 /** From the pegboard: you would like to do that one better. */
 export function printAgain(village: Village, save: Save, part: string): Outcome {
   const after = doAgain(village, save, part)

@@ -33,8 +33,20 @@ export function stageWords(village: Village, save: Save, box: Box): string {
       return `Printing. Ready at ${readyAt(save, Math.max(...left))}`
     }
     case 'waiting': return 'On a plate, waiting for a printer'
-    case 'to-lay': return isStarted(save, box) ? `${stillToLay(save, box).length} of ${box.pieces.length} still to print ${where}` : `Not started. Print it ${where}`
+    case 'to-lay': return isStarted(save, box) ? `${stillToLay(save, box).length} of ${box.pieces.length} still to lay out ${where}` : `Not started. Lay it out ${where}`
   }
+}
+
+/** Whether there is the plastic for what is still to print of it, or null once it is all on a plate. What is laid out already has first go at the spool. */
+export function hasEnough(save: Save, box: Box): { isEnough: boolean, words: string } | null {
+  const { plastic } = box
+  const needed = stillToLay(save, box).length
+  if (needed === 0)
+    return null
+  const spare = save.spools[plastic] - save.plates.filter(plate => plate.plastic === plastic).reduce((sum, { things }) => sum + things.length, 0)
+  if (spare >= needed)
+    return { isEnough: true, words: `You’ve enough ${plastic} for it.` }
+  return { isEnough: false, words: spare > 0 ? `You’ve ${plastic} for ${spare} of the ${needed}.` : `You’ve no ${plastic} for it yet.` }
 }
 
 /** What they come to, however many there are. */

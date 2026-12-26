@@ -11,6 +11,7 @@ import { OrderingPanel } from './OrderingPanel'
 import { ParcelPanel } from './ParcelPanel'
 import { PegboardPanel } from './PegboardPanel'
 import { PlacePanel } from './PlacePanel'
+import { PlatePanel } from './PlatePanel'
 import { PrinterPanel } from './PrinterPanel'
 import { SettingsPanel } from './SettingsPanel'
 import { ShellsPanel } from './ShellsPanel'
@@ -23,6 +24,7 @@ import { TramPanel } from './TramPanel'
 export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PageProps<Kind>) => ReactNode } } = {
   measure: { room: 'whole', Page: MeasurePanel },
   bench: { room: 'whole', Page: BenchPanel },
+  plate: { room: 'whole', Page: PlatePanel },
   printer: { room: 'side', Page: PrinterPanel },
   counter: { room: 'side', Page: CounterPanel },
   place: { room: 'side', Page: PlacePanel },

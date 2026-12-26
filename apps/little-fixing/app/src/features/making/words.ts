@@ -31,7 +31,7 @@ export function whoWants(village: Village, save: Save, { item, for: whoFor, box,
   if (!box)
     return `For Saturday’s stall. ${count === 0 ? 'None in the box.' : `${count} in the box.`}`
   const { from, note } = noteFor(box)
-  return note ? `“${note}” ${from}` : `Ordered by ${lower(from)}.`
+  return note ? `“${note}” ${from}` : `For ${lower(from)}.`
 }
 
 /** What else there is to know before you choose, or nothing. */

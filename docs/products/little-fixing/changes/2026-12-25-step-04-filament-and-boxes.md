@@ -3,7 +3,7 @@
 Status: building
 Size: large
 Priority: 5
-Summary: Filament comes from a shop today or on the doorstep tomorrow. Online orders come as boxes of several things, and filling the plate well gets a box done in far less time. The rules are built, and laying a plate out by hand still needs its page.
+Summary: Filament comes from a shop today or on the doorstep tomorrow. Online orders come as boxes of several things, and filling the plate well gets a box done in far less time. All of it is built, and it wants a playtest.
 
 From the owner, 25 December 2026: "you have to go to the local village to go and buy new filament or order online, things like that and then it arrives the next day."
 
@@ -21,7 +21,7 @@ About 385 orders in a game, each one a reprint with nothing to decide. And filam
 | Pat's van, from the notebook | On your step at seven tomorrow | Spools in threes, any mix, 15% cheaper, and £4 for the van. Twelve at most on a slip, and as many slips as you like |
 | Your own (step 7) | When you have wound it | Beach filament, for nothing |
 
-- **It is a pad of Pat's slips, not a shop on the internet.** There is a button on the notebook's orders page, and one on the printer's page when a plastic has run out ("Order some for the morning"), beside the plastics. A plastic that is on its way says so beside its own name there, with the day as the clock has it ("ASA, due Thu"), so that it never takes a line the last of the five needs. One you could order does not also say which counter sells it, or the page would not fit.
+- **It is a pad of Pat's slips, not a shop on the internet.** There is a button on the notebook's boxes page, and one on the printer's page when a plastic has run out ("Order some for the morning"), beside the plastics. A plastic that is on its way says so beside its own name there, with the day as the clock has it ("ASA, due Thu"), so that it never takes a line the last of the five needs. One you could order does not also say which counter sells it, or the page would not fit.
 - **Order by five.** The van goes then. After five it comes the morning after next, and the page says so before you press.
 - **It works with no signal.** It is a page in a game. Nothing is sent anywhere.
 - Ordering opens on day 2, when Pat has told you about the van. Until you have heard it, the notebook says Pat is after a word. Nylon joins the list when the harbour opens, whether or not Dov's reel has been mended.
@@ -45,6 +45,8 @@ A finish is for presents, side quests and the stall, where a thing in a finish s
 
 ## Boxes
 
+*Built.*
+
 An online order becomes a **box**: several things for one person, all wanted together.
 
 | | Small printer | Large printer |
@@ -54,28 +56,39 @@ An online order becomes a **box**: several things for one person, all wanted tog
 
 - **A box is all one plastic**, because a printer holds one spool. So what you have in the rack matters, and so does ordering the night before.
 - Large boxes are PLA, PETG or ASA. In TPU or Nylon there is not enough to gain by packing one well. They start once you have a large printer and 20 repairs behind you, and then three boxes in ten are large.
+- **The first four are small: 3, 4, 4 and then 5 things** (`boxes.first` in `village.json`), because they come in May, which is free, and to somebody who has never seen a printer's plate. The very first goes on one plate, lying down, however it is put on, so it is almost impossible to get wrong. From the second on, turning something over is always worth it.
 - One box a morning to begin with, and two from 28 repairs. One more comes once the ticket machine works and brings visitors, and one more on a Friday once the market is lit. The book holds five. A box that finds it full does not come, and there is another the next morning.
 - **Two from 28 repairs and not from 20**, as this page first said. From 20, June brought in £1,211 where it used to bring £700.
 - A box pays what its things sell for, all at once, when it is posted. No box has a deadline. One packed well pays no more than any other: what you get for it is the printer back sooner, and it counts towards knowing how.
 - The friends of somebody from the stall are in Monday's box, with other things in the same plastic. One who wanted another plastic is in the Monday after's.
 - Nobody is sent anything big. A big thing has a plate to itself, so there is nothing to pack.
-- Every box is worth packing well. When a morning's box is drawn, `core` packs it the lazy way and then a good way, and draws again unless the good way is quicker.
+- Every box but the first is worth packing well. When a morning's box is drawn, `core` packs it the lazy way and then a good way, and draws again unless the good way is quicker.
 
 Tried with a script on the real things and the blocks below, 25 boxes for each plastic: one worth packing always turned up, in one to two draws on a small plate and two to six on a large one, in under a tenth of a second. Packing well saved 36% to 45% of the printing time. It works from day 2 too, when there is hardly anything to sell. A test holds a morning of boxes to a tenth of a second.
 
 ### Filling the plate
 
-The plate is a grid. The box's things are blocks beside it.
+*Built: `app/src/pages/PlatePanel.tsx`, and the picture is `components/plate/PlateBoard.tsx`.*
+
+The plate is a grid, seen from in front and a good way above, so that both where a block is and how high it stands can be seen. Nothing gets smaller further back, so what is under your finger is the square you mean. The box's things are blocks, in the colour of the plastic, in a tray under it.
 
 - **Drag a block on, tap it to turn it.** Six ways round, so it can lie flat or stand up. With keys: arrows move it, A turns it, B puts it back.
+- **It shows where it will land before you let go**, in yellow, and it only ever lands where it fits. It does not change its mind until somewhere else is clearly nearer, so a finger resting on an edge does not make it flicker. Held a little over the side, it is as good as held just inside. The numbers are `plate` in `bench/numbers.json`, and the rule is `bench/landing.ts`.
+- **A block that is turned stays where it is, or moves along to the nearest room.** Only with none near by is it beside the plate again, and the page says so.
 - **A plate takes as long as its tallest block**: three hours for each square of height. A tall thing on a plate of flat ones holds them all up. In the same trial a box took about 6 hours packed well and 10 and a half packed lazily: done by the van at five, or not until tomorrow.
-- A box can take more than one plate. Lay them all out at once and they wait in a queue.
-- **Room left over? Drop in something for the stall.** Spare squares are how the stall's box gets filled from now on.
-- **Your repairs can share.** Two repairs in the same plastic go on one plate, and so do a repair and a box. This is what makes a day trip in step 8 worth planning.
-- "Fill it for me" is always there. It works, and it is the lazy way.
+- **Nobody says to turn things over.** The printer's rail lies across the plate at the height of the tallest thing on it, with the hours on the end, and goes up and down as you go, before you have even let go. The tallest has brass edges and a clock on the corner. The page says "It takes as long as the tallest thing on it", and later "All on, in 9h. It can be done in 6h", and never which one to turn.
+- It is laid as well as it can be when the plate's edge goes brass and there is a small tune, however you got there.
+- A box can take more than one plate. Each has a button with how long it takes. Lay them all out at once and they wait in a queue.
+- **Room left over? Drop in something for the stall.** The plus after the last block says what could go on as well, and "Fill the gaps" does it in one press, with nothing that would take longer. Something for the stall goes away again when it is taken off, because nobody is waiting for it. With no box to do, a thing to sell has "Fill a plate" on its own page, which begins one with it.
+- **Your repairs can share.** Two repairs in the same plastic go on one plate, and so do a repair and a box. From the box it is the plus. From a repair it is "Share a plate" on the printer's page, once you have picked its plastic, have laid out a plate before and have something for it to share with. This is what makes a day trip in step 8 worth planning.
+- A repair with a first layer to lay takes you to the bench for it, and then back to the plate as you left it.
+- "Fill it for me" is always there. It works, and it is the lazy way. After eight neat ones there is "The usual way", which is one press and the good way.
 - It is a neat job when all of it is laid out in one go and takes no longer than the good way `core` found. Taking a plate of it back off the queue undoes that.
+- **It can be laid out while the printer is busy**, on that printer's page, and waits for its turn. Leaving the page costs nothing and keeps nothing.
 - The travelling printer never takes a plate, and nothing in a finish goes on one.
-- The rules are built, and the page where you do it by hand is not. For now the printer's page shows a box with what is in it, what it pays and how many plates it makes, and one button, "Fill it for me". `BoxToPrint.tsx` is what the page takes the place of.
+- On the printer, the whole plateful grows together, on its page and across the room.
+- A screen reader is told which way up each block is, its size and where it is, and has buttons that do what the arrows do.
+- Thirteen things and a large plate fit on the smallest phone there is, with a place 36 points across for each of them.
 
 ### The blocks
 
@@ -100,6 +113,8 @@ The five repairs that use this skill (hive spacers, scarecrow's hand, hook a duc
 | Fair organ keys | four of 4 × 1 × 1, and two of 2 × 2 × 1 |
 | Star map pins | four of 3 × 2 × 1 |
 | Lens gear, the fourth piece | 4 × 4 × 2, and seven of 3 × 2 × 2, on the large plate |
+
+Their page is the same plate, with nothing to add and no second one (`features/bench/plate`). Joyce says her three lines before the first, as she does for the rest of the bench.
 
 Every one of them fits lying down, and never by laying each piece as it comes. `check` holds them to both. Seven teeth of 4 × 2 × 2, as step 5 first had it, go on any way you like, so there was nothing to work out.
 
@@ -156,12 +171,12 @@ Upgrade from version 1 (`rules/upgrades.ts`): waiting orders go into boxes of up
 
 | Player | Hours | The light | Boxes | Money that comes in |
 | --- | --- | --- | --- | --- |
-| Does everything, and packs well | 4.1 | day 46 | packed the good way | £9,136 |
-| Lays plates out as they come | 4.1 | day 47 | laid out, never turned | £8,941 |
-| Fill it for me | 3.5 | day 47 | one press | £9,227 |
-| Ignores boxes altogether | 3.1 | day 51 | none | £3,166 |
+| Does everything, and packs well | 4.1 | day 46 | packed the good way | £9,101 |
+| Lays plates out as they come | 4.1 | day 47 | laid out, never turned | £8,829 |
+| Fill it for me | 3.5 | day 47 | one press | £9,120 |
+| Ignores boxes altogether | 3.1 | day 51 | none | £3,204 |
 
-- **Nobody is held up.** Every place opens in its month for all 14: the harbour on day 6, the pier on day 16 (17 with no boxes at all), the works on day 29. With no boxes the light comes back on day 51, two days into December and inside the three days we allow.
+- **Nobody is held up.** Every place opens in its month for all 14: the harbour on day 6, the pier on day 16, the works on day 29. With no boxes the light comes back on day 51, two days into December and inside the three days we allow.
 - **The game is 4.1 hours and not 3.4**, for somebody who lays every plate out by hand. With "Fill it for me" it is 3.5.
 - **Packing well does not pay more**, because it is how many boxes come that says how much there is to earn, and a small plate is quick enough for them either way. What it gives back is printers: somebody who packs well has the last printer in the shop free one day in four, and somebody who never does has it free one day in fifty. That is what the side quests, the presents and the villages will want it for. If playtests say it feels like nothing, the place to put something is `finished` in `rules/boxes.ts`.
 
@@ -169,26 +184,27 @@ How often each printer has something on, the busiest first:
 
 | Player | Box room, 2 | Garage, 3 | Your shop, 4 | Bay 2, 6 | Bay 3, 7 |
 | --- | --- | --- | --- | --- | --- |
-| Does everything | 100 75 | 88 65 42 | 98 93 92 74 | 92 89 86 68 51 47 | never buys it |
-| Fill it for me | 100 100 | 91 88 80 | 100 100 100 98 | 99 99 98 95 92 90 | never buys it |
-| Buys every printer | 100 73 | 88 65 42 | 98 92 92 76 | a day at most | 92 85 82 67 43 26 17 |
+| Does everything | 100 69 | 90 67 46 | 98 94 92 73 | 92 89 86 69 52 47 | never buys it |
+| Fill it for me | 100 100 | 93 86 75 | 100 100 99 98 | 99 99 98 95 93 90 | never buys it |
+| Buys every printer | 100 66 | 90 67 46 | 98 93 92 74 | a day at most | 92 86 82 68 43 27 18 |
 
 Money that comes in, a month at a time, in pounds:
 
 | | May | June | July | August | September | October | November | In all |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Does everything, now | 633 | 896 | 1,426 | 1,452 | 1,815 | 1,896 | 1,018 | 9,136 |
+| Does everything, now | 551 | 915 | 1,434 | 1,465 | 1,816 | 1,893 | 1,027 | 9,101 |
 | The same, before boxes | 392 | 700 | 1,218 | 1,891 | 2,641 | 3,379 | 1,550 | 11,771 |
 
-To the end of August, which is as long as there is a place to save for, it is 5% more than it was. After that it is less, and so is what there is to buy: £3,300 or so goes on places and printers now, and it was £6,000 when there were 24 to fill. What is left over at the end is about the same.
+To the end of August, which is as long as there is a place to save for, it is 4% more than it was. After that it is less, and so is what there is to buy: £3,300 or so goes on places and printers now, and it was £6,000 when there were 24 to fill. What is left over at the end is about the same.
 
 **Eleven repairs pay more than they did**, so that somebody who never prints a box can still pay for what the story needs in time: net floats £50 (was £30), crane switch £30 (18), reel handle £32 (20), salt shaker lid £16 (10), queue post tops £24 (14), tide clock hand £38 (24), hose joint £26 (14), water butt tap £30 (16), hive spacers £38 (22), hive roof catch £22 (14) and seed drill wheel £44 (26).
 
 ## Where
 
 - Built, in `core/src`: `bench/grid.ts` (blocks and room), `bench/plate.ts` (the skill), `rules/boxes.ts` (in place of `order-book.ts`), `rules/parcels.ts` (was `orders.ts`), `rules/packing.ts` (lazy and good), `rules/plates.ts` (laying out, the queue, starting one), `rules/printers.ts` (sizes, how many, and the list of workbenches), `rules/upgrades.ts`, `places/stands.ts`, `play/plates.ts` and `story/plates.ts` (what a page calls, and what is said), `check/blocks.ts`.
-- Built, in `app/src`: `features/making/BoxToPrint.tsx`, and a row for each box on the notebook's orders page.
-- To come: `app/src/pages/PlatePanel.tsx`, and the page for the skill. `plateSkill` is not in `SKILLS` until that is there.
+- Built, for the page: `core/src/rules/spread.ts` (a box laid out by hand, and every move there is), `bench/landing.ts` (where a block comes down) and `bench/plate-aloud.ts` (what a screen reader is told).
+- Built, in `app/src`: `pages/PlatePanel.tsx` with `features/plate`, `features/bench/plate` for the repairs in several pieces, `components/plate` (the picture you touch, the small one that grows, the queue), `world/art/plate` (how it is painted, and `tiny.ts` for the printer across the room), `lib/sound/small-plate.ts`, `features/making/BoxToPrint.tsx`, and the notebook's Boxes page in `features/notebook/Boxes.tsx`, with the queue under it.
+- `plate` is in `SKILLS`, so every repair that names it asks for it.
 - Built: `core/src/rules/{deliveries,stamp-card,finishes}.ts`, `core/src/play/ordering.ts`, `core/src/story/scenes/van.ts`, and `app/src/pages/{OrderingPanel,ParcelPanel}.tsx` with `app/src/features/ordering`. The parcel is in `places/home.ts`, only there when one has come.
 
 ## Tests
@@ -198,9 +214,13 @@ To the end of August, which is as long as there is a place to save for, it is 5%
 - You are never asleep past the morning a parcel comes, and the slip and the calendar say the same morning.
 - The fifth spool from a counter costs nothing, and a sixth costs the full price.
 - A block cannot go over another or off the edge, however it is turned.
+- A block comes down on the nearest squares that have room, and does not change its mind while a finger rests between two.
+- The arrows can get to every place there is.
+- The first box goes on one plate, lying down, just as it comes.
+- Seven things and a plate fit on the smallest phone, and nothing is over anything else.
 - A plate takes three hours for each square of its tallest block, and a repair on its own takes what it does today.
 - A box is never in two plastics, and a repair can only share a plate with the same plastic.
-- Every box drawn in 200 mornings is quicker packed well than packed lazily.
+- Every box drawn in 200 mornings, after the first, is quicker packed well than packed lazily.
 - "Fill it for me" always gets every piece on, and is never neat unless it happens to be as quick.
 - Bex and Dev only start plates you laid out, in the order you laid them.
 - A version 1 save with orders waiting, on printers, on the shelf and in your hands comes through with the same money to come.
@@ -210,4 +230,4 @@ To the end of August, which is as long as there is a place to save for, it is 5%
 
 ## Done when
 
-In a playtest, somebody turns a block over on purpose to save time, without being told they can.
+Everything here is built. What is left is the playtest: somebody turns a block over on purpose to save time, without being told they can.

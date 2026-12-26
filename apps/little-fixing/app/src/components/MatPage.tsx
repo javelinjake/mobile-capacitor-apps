@@ -10,8 +10,10 @@ const points = (room: string | number = 0) => typeof room === 'number' ? `${room
  * when the page is wider than it is high. Measuring and everything at the bench are laid out by this, so going from one to
  * the next only changes what is on the mat.
  */
-export function MatPage({ title, picture, saying, longest, sayingId, style, isCalm, onClose, onKeyDown, onKeyUp, children, foot }: {
+export function MatPage({ title, beside, picture, saying, longest, sayingId, style, isCalm, onClose, onKeyDown, onKeyUp, children, foot }: {
   title: string
+  /** Something short that is always in sight, at the other end of the title’s line. */
+  beside?: ReactNode
   /** It fills the mat. */
   picture: ReactNode
   /** What the page has to say now. Read out whenever it changes. */
@@ -48,7 +50,14 @@ export function MatPage({ title, picture, saying, longest, sayingId, style, isCa
         <div className="lf-mat">{picture}</div>
         <div className="lf-choices flex min-h-0 min-w-0 flex-col">
           <div className="lf-more min-h-0 overflow-y-auto overscroll-contain">
-            <h1 id={titleId} className="text-3xl leading-none">{title}</h1>
+            {beside
+              ? (
+                  <div className="flex items-baseline justify-between gap-2">
+                    <h1 id={titleId} className="min-w-0 text-3xl leading-none">{title}</h1>
+                    {beside}
+                  </div>
+                )
+              : <h1 id={titleId} className="text-3xl leading-none">{title}</h1>}
             <RoomFor className="text-lg" longest={longest}><p id={sayingId} role="status">{saying}</p></RoomFor>
             {children}
           </div>

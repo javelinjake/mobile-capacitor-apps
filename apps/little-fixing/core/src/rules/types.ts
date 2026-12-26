@@ -149,7 +149,9 @@ export interface Rules {
     onMarketDay: number
     /** No more come while this many are waiting, so they never pile up. */
     bookHolds: number
-    /** How many things are in one. With this many parts fitted and a large printer to put them on, so many out of a hundred are large, in one of these plastics. */
+    /** How many things are in the first box there ever is, and the next few. */
+    first: number[]
+    /** And in one after that. With this many parts fitted and a large printer to put them on, so many out of a hundred are large, in one of these plastics. */
     small: { fewest: number, most: number }
     large: { fromParts: number, outOfAHundred: number, fewest: number, most: number, plastics: PlasticId[] }
     /** Goes at drawing one that is worth packing well, before a morning does without. */

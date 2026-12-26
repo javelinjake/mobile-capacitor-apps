@@ -9,7 +9,7 @@ import { shortReason } from './words'
 const GROUPS: { for: Wanted['for'][], title: string }[] = [
   { for: ['job'], title: 'Somebody asked' },
   { for: ['plate'], title: 'Laid out already' },
-  { for: ['box', 'big'], title: 'Ordered' },
+  { for: ['box', 'big'], title: 'Boxes' },
   { for: ['stall'], title: 'For the stall' },
 ]
 
@@ -42,12 +42,13 @@ export function WhatToPrint({ save, at, things, chosen, onChoose }: {
 
 function Thing({ save, at, thing, isChosen, onChoose }: { save: Save, at: At, thing: Wanted, isChosen: boolean, onChoose: () => void }) {
   const reason = whyNotPrint(village, save, at, thing)
+  const madeOf = thing.for === 'plate' ? thing.plate!.plastic : thing.for === 'box' ? thing.box!.plastic : null
   const why = reason && shortReason(village, at, thing, reason)
   return (
     <button type="button" className="lf-wanted" aria-current={isChosen} onClick={onChoose}>
       <Icon id={thing.item} />
       <span className="min-w-0 flex-1">
-        <span className="block text-lg">{titleOf(village, thing)}</span>
+        <span className="block text-lg">{`${titleOf(village, thing)}${madeOf ? `, in ${madeOf}` : ''}`}</span>
         <span className="block text-sm">{forWhom(save, thing)}</span>
         {/* The clue’s red is too faint on the yellow of the one you have chosen, so there it is plum like the rest. */}
         {why ? <span className={`block text-sm ${isChosen ? '' : 'text-clue'}`}>{why}</span> : null}

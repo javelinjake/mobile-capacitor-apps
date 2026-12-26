@@ -30,7 +30,7 @@ On a keyboard: arrows or WASD to walk, Z for A, X for B.
 - `src/game`: the game while it runs. `session.ts` holds the one save and is the only thing that calls the rules. `walker.ts` moves you from tile to tile, `cast.ts` moves everybody else, and `thumbs.ts` turns every kind of button into one held direction.
 - `src/world`: Phaser. It reads the session every frame and draws it. The art is painted in code (`art/`) onto small canvases as you walk into a place, and dropped again when you leave. `places/` says what is where in each one. It takes no touches.
 - `src/pages`: React. `PlayPage` puts the village, the buttons and the words on the screen. Each `…Panel` is one page over it, and `panels.ts` lists them.
-- `src/features`: what those are made of: the buttons, the handheld round the little screen, measuring, the bench, printing, the notebook, the pegboard, the stall and the ending.
+- `src/features`: what those are made of: the buttons, the handheld round the little screen, measuring, the bench, printing, laying out a plate, the notebook, the pegboard, the stall and the ending. What two of them use is in `src/components`: the green mat, and the printer's plate you drag things about on (`components/plate`).
 - `src/lib/sound`: every sound and tune, made from arithmetic. There are no audio files.
 - `src/lib/layout.ts`: where everything goes, both ways up. One art pixel is always a whole number of the phone's own pixels.
 - `src/lib/prefs.ts`: the Controls page's choices, kept on the phone.
