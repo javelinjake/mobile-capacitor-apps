@@ -2,7 +2,6 @@ import type { ShapeMove, Square } from '../src/bench/shape'
 import { describe, expect, it } from 'vitest'
 import { ACROSS, isInOnePiece, shownOf, THERE, underTheSmudge, workOut } from '../src/bench/drawing'
 import { makeDrawing } from '../src/bench/drawing-maker'
-import { SHAPE } from '../src/bench/numbers'
 import { countWrong, isYours, litSquares, onTheMat, shapeSkill } from '../src/bench/shape'
 import { drawings } from '../src/bench/shapes'
 import { village } from '../src/rules/village'
@@ -32,36 +31,39 @@ describe('drawing one that has gone', () => {
     expect(results).toEqual(['neat', 'fine', 'fine', 'sticks-out'])
   })
 
-  it('is right wherever on the paper you drew it, when all there is to go on is a sketch', () => {
-    // 1. Set up: the coupling, right in every square but a row too high and a square to the right, and the same with one square rubbed out
-    const { rows } = drawings['model-train-coupling']!
-    const moved = SQUARES.filter(({ across, down }) => rows[down + 1]?.[across - 1] === THERE)
-    const start = onTheMat(drawings['model-train-coupling']!)
-    const [whole, almost] = [moved, moved.slice(1)].map(squares => playing(shapeSkill.move, start, squares.map(square => just(square, true))))
-
-    // 2. Do one thing: hold both up, and look at what is lit for somebody who has a feel for it
-    const wrong = [whole!, almost!].map(countWrong)
-    const lit = [whole!, almost!].map(state => litSquares(state, 'hint'))
-
-    // 3. Check: nothing is wrong with the first. The second wants its one square, in the row where you would look for it
-    expect(wrong).toEqual([0, 1])
-    expect(lit[0]).toEqual([])
-    expect(new Set(lit[1]!.map(({ down }) => down))).toEqual(new Set([moved[0]!.down]))
-    expect(shapeSkill.result(shapeSkill.move(whole!, { do: 'settle' }))).toBe('neat')
-  })
-
-  it('has one place on the paper when there is half of it left, or a photograph', () => {
-    // 1. Set up: the wheel and the ticket gear, both right, and then a square further down than they should be
-    const lower = ['suitcase-wheel', 'ticket-machine-gear'].map((id) => {
-      const start = onTheMat(drawings[id]!)
-      return playing(shapeSkill.move, start, SQUARES.filter(square => isYours(start, square)).map(square => just(square, start.drawing.rows[square.down - 1]?.[square.across] === THERE)))
+  it('is right wherever on the paper you drew it, from a sketch or a photograph', () => {
+    // 1. Set up: the coupling and the latch, right in every square but one square over, and the same with one square rubbed out
+    const over = ['model-train-coupling', 'picnic-box-latch'].map((id) => {
+      const { rows } = drawings[id]!
+      const squares = SQUARES.filter(({ across, down }) => rows[down]?.[across - 1] === THERE)
+      const [whole, almost] = [squares, squares.slice(1)].map(some => playing(shapeSkill.move, onTheMat(drawings[id]!), some.map(square => just(square, true))))
+      return { whole: whole!, almost: almost!, missing: squares[0]! }
     })
 
-    // 2. Do one thing: hold them up
-    const wrong = lower.map(countWrong)
+    // 2. Do one thing: hold them all up, and look at what is lit for somebody who has a feel for it
+    const wrong = over.map(({ whole, almost }) => [whole, almost].map(countWrong))
+    const lit = over.map(({ whole, almost }) => [whole, almost].map(state => litSquares(state, 'hint').map(({ down }) => down)))
 
-    // 3. Check: both would stick out a long way
-    expect(wrong.every(count => count > SHAPE.wrongStillFine)).toBe(true)
+    // 3. Check: nothing is wrong with the whole ones. The others want their one square, in the row where you would look for it
+    expect(wrong).toEqual([[0, 1], [0, 1]])
+    expect(lit.map(([whole]) => whole)).toEqual([[], []])
+    expect(lit.map(([, almost]) => [...new Set(almost)])).toEqual(over.map(({ missing }) => [missing.down]))
+    expect(over.map(({ whole }) => shapeSkill.result(shapeSkill.move(whole, { do: 'settle' })))).toEqual(['neat', 'neat'])
+  })
+
+  it('goes in one place only when half of it is there already, and counts every square that is not in it', () => {
+    // 1. Set up: a whistle with room above it and below it, and its other half drawn a row too low
+    const start = onTheMat(drawings['guards-whistle']!)
+    const { rows } = start.drawing
+    const yours = SQUARES.filter(square => isYours(start, square))
+    const over = playing(shapeSkill.move, start, yours.map(square => just(square, rows[square.down - 1]?.[square.across] === THERE)))
+
+    // 2. Do one thing: hold it up
+    const wrong = countWrong(over)
+
+    // 3. Check: each square of yours that should be the other way, and a bit would stick out
+    expect(wrong).toBe(yours.filter(({ across, down }) => over.rows[down]![across] !== rows[down]![across]).length)
+    expect(shapeSkill.result(shapeSkill.move(over, { do: 'settle' }))).toBe('sticks-out')
   })
 
   it('says how many squares are wrong when you hold it up, and never which', () => {

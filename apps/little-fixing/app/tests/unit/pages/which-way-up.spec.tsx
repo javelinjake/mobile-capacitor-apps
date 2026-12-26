@@ -301,24 +301,26 @@ describe('what is drawn for which way up', () => {
     })
     vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(brush as never)
     const ivory = [1, 3, 5].map(at => Number.parseInt(STUFF.ivory[1].slice(at, at + 2), 16))
-    const props = () => Array.from({ length: last.length / 4 }, (_, dot) => dot * 4).filter(at => ivory.every((colour, index) => last[at + index] === colour)).length
+    const countProps = () => Array.from({ length: last.length / 4 }, (_, dot) => dot * 4).filter(at => ivory.every((colour, index) => last[at + index] === colour)).length
     turning(1)
 
-    // 2. Do one thing: put it down flat, and then on its side, and bend that one
-    const seen = ['Flat', 'On its side'].map((name) => {
-      fireEvent.click(way(name))
-      wait(2000)
-      return props()
-    })
+    // 2. Do one thing: put it down flat, and then on its side, looking on the way down too, and bend that one
+    const seen = ['Flat', 'On its side'].flatMap(name => [100, 1900].map((ms, index) => {
+      if (index === 0)
+        fireEvent.click(way(name))
+      wait(ms)
+      return countProps()
+    }))
     press('Bend one and see')
     wait(200)
-    seen.push(props())
+    seen.push(countProps())
     wait(3000)
-    seen.push(props())
+    seen.push(countProps())
 
-    // 3. Check: none, some, none while it bends, and then the same ones again
-    expect(seen).toEqual([0, seen[1], 0, seen[1]])
-    expect(seen[1]).toBeGreaterThan(20)
+    // 3. Check: none for the first. For the second, none until it is down, none while it bends, and then the same ones again
+    const props = seen[3]!
+    expect(seen).toEqual([0, 0, 0, props, 0, props])
+    expect(props).toBeGreaterThan(20)
   })
 
   it('is a shape of its own for every repair that asks', () => {

@@ -57,16 +57,16 @@ function roomFor(rows: readonly string[]): number[] {
   const [above, below] = [rows.findIndex(isDrawn), ACROSS - 1 - rows.findLastIndex(isDrawn)]
   return Array.from({ length: above + below + 1 }, (_, index) => index - above)
 }
-const movedBy = (rows: readonly string[], across: number, down: number): string[] =>
-  rows.map((row, index) => [...row].map((_, square) => rows[index - down]?.[square - across] ?? NOT_THERE).join(''))
+function movedBy(rows: readonly string[], across: number, down: number): string[] {
+  return rows.map((row, index) => [...row].map((_, square) => rows[index - down]?.[square - across] ?? NOT_THERE).join(''))
+}
 
 /**
- * What yours is held against. A sketch gives the sizes, and not where on the paper to begin, so one that is right is right
- * wherever you drew it. The half that is left and a photograph both fill the paper, so with those there is only one place.
+ * What yours is held against. A sketch and a photograph give the sizes, and not where on the paper to begin, so one that is
+ * right is right wherever you drew it. The half that is left counts as well and never moves, so the rest of that only goes in
+ * one place.
  */
 function rightRows({ drawing, rows }: Pick<ShapeState, 'drawing' | 'rows'>): readonly string[] {
-  if (drawing.clue.kind !== 'smudged')
-    return drawing.rows
   return roomFor(drawing.rows)
     .flatMap(down => roomFor(onItsSide(drawing.rows)).map(across => movedBy(drawing.rows, across, down)))
     .reduce<readonly string[]>((nearest, moved) => differences(rows, moved) < differences(rows, nearest) ? moved : nearest, drawing.rows)

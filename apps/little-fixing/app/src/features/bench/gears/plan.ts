@@ -63,20 +63,20 @@ interface Hung extends Place { words: string, way: Clock | null, isAbove: boolea
 
 /**
  * Over a gear that is in the top half of the board, and under one that is not. If there is a peg there that something could go
- * on, then the other side of it, and with one on both sides it hangs over its own gear as far as it must, or a little off the
- * edge of the board, which grows to hold it.
+ * on, then it hangs over its own gear as far as it must, or a little off the edge of the board, which grows to hold it.
  */
 function hang(board: Board, { left, right }: Bounds, unit: number, gear: Cog, thing: string, way: Clock | null): Hung {
   const words = signFor(thing)
   const width = wordsWide(words) + 6 + (way ? 10 : 0)
   const x = Math.max(left * unit - EDGE + 2, Math.min(right * unit + EDGE - width - 2, Math.round(gear.across * unit - width / 2)))
-  const at = (isAbove: boolean, off: number, aside = 0): Hung => ({ words, way, isAbove, x: x + aside, y: Math.round(gear.down * unit + (isAbove ? -off - SIGN_HEIGHT : off)), width, height: SIGN_HEIGHT })
+  const isAbove = gear.down <= 3
+  const at = (off: number, aside = 0): Hung => ({ words, way, isAbove, x: x + aside, y: Math.round(gear.down * unit + (isAbove ? -off - SIGN_HEIGHT : off)), width, height: SIGN_HEIGHT })
   const pegs = board.pegs.filter(peg => board.tray.some(size => !inTheWay({ board, on: [] }, { ...peg, size })))
   const isClear = (sign: Hung) => !pegs.some(({ across, down }) => across * unit + PEG > sign.x && across * unit - PEG < sign.x + width && down * unit + PEG > sign.y && down * unit - PEG < sign.y + SIGN_HEIGHT)
-  const [isTop, clear] = [gear.down <= 3, (gear.size + 0.2) * unit + 1]
-  const nearer = [0, 3, 6, 9].flatMap(aside => Array.from({ length: Math.floor(clear) }, (_, index) => at(isTop, Math.floor(clear) - index, aside)))
-  const first = at(isTop, clear)
-  return [first, at(!isTop, clear), ...nearer].find(isClear) ?? first
+  const clear = (gear.size + 0.2) * unit + 1
+  const nearer = [0, 3, 6, 9].flatMap(aside => Array.from({ length: Math.floor(clear) }, (_, index) => at(Math.floor(clear) - index, aside)))
+  const first = at(clear)
+  return [first, ...nearer].find(isClear) ?? first
 }
 
 export function planGears(width: number, height: number, board: Board): GearsPlan {
