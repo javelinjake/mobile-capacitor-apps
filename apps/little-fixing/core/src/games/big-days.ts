@@ -24,6 +24,7 @@ export * as mendingGame from './mending-morning'
 // December
 
 // January
+export * as wakingGame from './waking-the-trees'
 
 // February
 

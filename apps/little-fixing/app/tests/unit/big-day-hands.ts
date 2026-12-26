@@ -1,7 +1,7 @@
 import type { HowItWent, Save } from '@ld/little-fixing-core'
 import type { Hand } from './hand'
 import type { Session } from '@/game/session'
-import { bigDayDone, bigDaySoFar, longTableGame, mendingGame, village } from '@ld/little-fixing-core'
+import { bigDayDone, bigDaySoFar, longTableGame, mendingGame, village, wakingGame } from '@ld/little-fixing-core'
 
 /**
  * How the robot plays each big day: every move it makes, as how it would go if it walked off after it. Somebody neat thinks,
@@ -10,6 +10,7 @@ import { bigDayDone, bigDaySoFar, longTableGame, mendingGame, village } from '@l
 export const BIG_DAY_HANDS: Record<string, (save: Save, hand: Hand) => HowItWent[]> = {
   'mending-morning': mendingMorning,
   'long-table': longTable,
+  'waking-the-trees': wakingTheTrees,
 }
 
 function mendingMorning(save: Save, hand: Hand): HowItWent[] {
@@ -29,6 +30,17 @@ function longTable(save: Save, hand: Hand): HowItWent[] {
     return [...ringed, { went: 'gravy' }]
   const poured = longTableGame.pour(longTableGame.topsOf(row, row.needs.with(row.needs.indexOf(Math.max(...row.needs)), 0)))
   return [...ringed, { went: 'spilt', place: poured.at + 1, answer: poured.at === row.bet && !poured.isOver ? 'kit' : 'nobody' }]
+}
+
+/** Knocks each beat back in its own time. Somebody careless loses count of the six, twice, and somebody lazy points at the wrong one until it goes away. */
+function wakingTheTrees(save: Save, hand: Hand): HowItWent[] {
+  let awake = 0
+  return wakingGame.treesFor(save).map(({ beat, choices }, index) => {
+    const isWrong = hand === 'lazy' || (hand === 'careless' && index === 1)
+    const tapped = isWrong ? choices.find(choice => choice !== beat)! : beat
+    awake += wakingGame.heardAs(wakingGame.knocksAt(tapped), choices) === beat ? 1 : 0
+    return { went: wakingGame.howItWent(awake), place: awake }
+  })
 }
 
 /** Plays the one whose page is open. Somebody lazy wanders off half way when there is a half way to wander off from. */

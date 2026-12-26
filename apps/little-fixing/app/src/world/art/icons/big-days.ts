@@ -36,7 +36,21 @@ export const BIG_DAY_THINGS: Record<string, readonly string[]> = {
   // October
   // November
   // December
-  // January
+  // January: a rattle with last year’s peas in, and a very good handle.
+  'tree-rattle': [
+    '...PRRRR....',
+    '..PRooRRr...',
+    '.PRRRRRRRr..',
+    '.RRooRRRRr..',
+    '.cccccccccc.',
+    '.RRRRooRRr..',
+    '..RRRRRRr...',
+    '...rrrrr....',
+    '....wW......',
+    '....wW......',
+    '....wW......',
+    '...wwWW.....',
+  ],
   // February
   // March
   // April

@@ -4,6 +4,7 @@ import type { PlasticId, Who } from './types'
 import type { Direction } from './walk'
 import longTable from './big-days/long-table.json'
 import mendingMorning from './big-days/mending-morning.json'
+import wakingTheTrees from './big-days/waking-the-trees.json'
 
 /**
  * What each big day is made of, apart from its game and its words: who runs it, who comes and where they stand, what is put
@@ -21,6 +22,8 @@ export interface Comer {
   from?: number
   /** They are here once you have done your part: sitting down to eat, or on the platform with the cup. */
   isAfter?: true
+  /** They only come once this scene has played: somebody from down the line, when their own village is mended. */
+  once?: string
 }
 
 /** Something put out for it, all that day from the morning. */
@@ -73,6 +76,7 @@ const written: Record<string, unknown> = {
   // November
   // December
   // January
+  'waking-the-trees': wakingTheTrees,
   // February
   // March
   // April

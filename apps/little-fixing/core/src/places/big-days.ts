@@ -41,7 +41,8 @@ export function placeAtTheBigDay(save: Save, who: Who): (Standing & { room: Room
   const today = bigDayFor(save, save.day)
   if (!today)
     return null
-  const { big: { id, opens, closes }, setUp: { host, comes } } = today
+  const { big: { id, opens, closes }, setUp: { host, ...setUp } } = today
+  const comes = setUp.comes.filter(({ once }) => !once || save.seen.includes(once))
   const isHost = who === host
   const arrives = isHost ? opens - numbers.hostComesEarly : opens
   if (save.minute < arrives || save.minute >= closes + numbers.lingers)

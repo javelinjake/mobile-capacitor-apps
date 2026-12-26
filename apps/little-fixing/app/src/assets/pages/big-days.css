@@ -44,6 +44,52 @@
     outline-offset: -1px;
   }
 
+  /* Waking the Trees: a beat, as a dot for each knock and a space for each wait. */
+  .lf-beat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lf-beat > i {
+    width: 5px;
+    height: 5px;
+    flex: none;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+  .lf-beat > i + i {
+    margin-left: 2px;
+  }
+  .lf-beat > i[data-wait] {
+    margin-left: 8px;
+  }
+  @container page (min-width: 350px) and (min-height: 690px) {
+    .lf-beat > i {
+      width: 7px;
+      height: 7px;
+    }
+    .lf-beat > i + i {
+      margin-left: 3px;
+    }
+    .lf-beat > i[data-wait] {
+      margin-left: 10px;
+    }
+  }
+  .lf-ways-three > .lf-beat-way:disabled {
+    opacity: 0.35;
+  }
+  /* What Fitz holds up for somebody who would rather not have things jumping about. */
+  .lf-slate {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    border: 3px solid var(--color-secondary);
+    border-radius: var(--radius-field);
+    background-color: var(--color-neutral);
+    padding: 0.75rem 0.875rem;
+    color: var(--color-neutral-content);
+  }
+
   /* On a small phone, or any phone sideways, the picture says where you are, and the room is for what there is to do. */
   @container page (max-height: 690px) {
     .lf-halves:has(.lf-big-day) {

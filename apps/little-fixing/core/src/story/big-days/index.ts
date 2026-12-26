@@ -2,9 +2,11 @@ import type { BigDayWords } from './types'
 import { madeForADay } from '../../rules/big-day-set-ups'
 import { longTable } from './long-table'
 import { mendingMorning } from './mending-morning'
+import { wakingTheTrees } from './waking-the-trees'
 
 export { mendingThings, type ThingWords } from './mending-morning-things'
 export type { BigDayEnd, BigDayThingWords, BigDayWords, Says } from './types'
+export * from './waking-the-trees-game'
 
 /** What everybody says about each big day, by its id in `rules/big-days.json`. One file a day. */
 export const bigDayWords: Record<string, BigDayWords> = {
@@ -19,6 +21,7 @@ export const bigDayWords: Record<string, BigDayWords> = {
   // November
   // December
   // January
+  'waking-the-trees': wakingTheTrees,
   // February
   // March
   // April
