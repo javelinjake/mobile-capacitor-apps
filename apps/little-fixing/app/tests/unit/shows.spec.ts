@@ -75,11 +75,11 @@ describe('picking up a print', () => {
 
 describe('a print that has come off', () => {
   it('is news when anything on the plate was for somebody who asked, and not when it was all to sell', () => {
-    // 1. Set up: a plate with a repair on it beside something to sell, and a plate with only the second
+    // 1. Set up: something to sell with a repair on the plate beside it, and the first by itself
     const lying = (one: Print, x: number) => ({ print: one, x, y: 0, block: [2, 2, 1] as [number, number, number] })
     const repair = lying(print('hatch-catch'), 0)
     const toSell = lying(print('radio-knob', { for: 'box-1' }), 2)
-    const saves = [[repair, toSell], [toSell]].map((plate): Save => ({ ...start, printers: [{ id: 'printer-1', kind: 'small', job: { ...plate[0]!.print, left: 5, takes: 180, plate } }] }))
+    const saves = [[toSell, repair], [toSell]].map((plate): Save => ({ ...start, printers: [{ id: 'printer-1', kind: 'small', job: { ...plate[0]!.print, left: 5, takes: 180, plate } }] }))
 
     // 2. Do one thing: let each finish
     const isNews = saves.map(before => isYoursDone(before, { ...before, printers: [{ ...before.printers[0]!, job: null }] }))

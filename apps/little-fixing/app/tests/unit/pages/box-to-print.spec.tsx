@@ -1,7 +1,7 @@
 import type { OnPlate, Plate, Printer, Save } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
 import { boxPays } from '@ld/little-fixing-core'
-import { cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { boxOf } from '../box'
 import { openPage } from '../page'
@@ -48,13 +48,15 @@ describe('a box on the printer page', () => {
 
   it('goes from there to the plate, and from the plate to the printer, with no plastic to choose', () => {
     // 1. Set up: the same box, and nothing on the printer
-    const { shown } = openPage(PRINTER, { save: game })
+    const { shown, session } = openPage(PRINTER, { save: game })
     const choices = screen.queryAllByRole('radio')
 
-    // 2. Do one thing: lay it out, have it filled for you, and print it
+    // 2. Do one thing: lay it out, have it filled for you, print it, and hear what there is to say about it
     press('Lay it out')
     press('Fill it for me')
     press(/^Print/)
+    while (shown().line)
+      act(() => void session.pressA())
 
     // 3. Check: a plateful of it is printing, all of the box is laid out, the plastic for what has started is gone, and both pages are
     const { printers, plates, spools } = shown().save
