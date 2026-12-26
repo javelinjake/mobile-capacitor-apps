@@ -55,6 +55,7 @@ const lane: Room = {
     // Under the arches.
     { id: 'bench', at: tiles(29, 5, 3), tap: tiles(29, 4, 3), use: { kind: 'bench', bench: 'much-rattling' } },
     see('arches', tiles(33, 5), tiles(32, 0, 1, 5), 'Look at the viaduct', 'Twenty-two arches. Somebody’s chalked a number on each of them. There are two elevens.', { 'viaduct-pads': { nextDay: 'Twenty-two arches. There’s a wren in number eleven. The other number eleven.' } }),
+    see('good-lamp', tiles(28, 8), tiles(28, 6, 1, 2), 'Look at the lamp post', 'The other lamp post. It’s never nodded at anybody. It’s a bit shy.'),
     { id: 'viaduct-pads', at: tiles(34, 5, 2), tap: tiles(34, 1, 2, 4), use: broken['viaduct-pads']! },
     see('handcart', tiles(36, 9, 2), tiles(36, 8, 2), 'Look at the handcart', 'A handcart, with a book under the wheel to stop it. The book’s called “How to Keep Still”.', { 'viaduct-pads': { nextDay: 'A handcart. Somebody’s taken the book back, and got as far as chapter two.' } }),
     // Yours, once you have earned it.

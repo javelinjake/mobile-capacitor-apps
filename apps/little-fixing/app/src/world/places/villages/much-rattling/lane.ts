@@ -9,13 +9,13 @@ import { paintRailcar, paintRailcarLit } from '../../../art/railcar/outside'
 import { buildingsLit, paintTower } from '../../../art/villages/much-rattling/buildings'
 import { paintLane, paintPlanks } from '../../../art/villages/much-rattling/ground'
 import { paintDrum, paintDrumsticks, paintDuck, paintGnome, paintHandcart, paintLampGlass, paintLaneTable, paintMilk, paintName, paintNoddingLamp, paintNotices, paintRings, paintSocks, paintTeapotSign, paintTowerHand, paintWindowBox } from '../../../art/villages/much-rattling/lane-things'
-import { BROOK, CLOCK, FRONTS, LAMP_POST, LANE_PICTURE, PIERS, POND, TOWER, VIADUCT } from '../../../art/villages/much-rattling/layout'
+import { BROOK, CLOCK, FRONTS, GOOD_LAMP, LAMP_POST, LANE_PICTURE, PIERS, POND, TOWER, VIADUCT } from '../../../art/villages/much-rattling/layout'
 import { paintFoot, paintTrainOver } from '../../../art/villages/much-rattling/viaduct'
 import { benchSprite, catSprite } from '../../common'
 import { isIn, still } from '../../harbour-helpers'
 import { onShow } from '../../pier-stall'
 import { takeTurns, untilMended } from '../../types'
-import { hasPads, rattles, trainOverAt } from './trains'
+import { hasPads, rattles, trainBelow, trainOverAt } from './trains'
 
 /** The lane. Everything in it is loose, and then a train goes over. */
 
@@ -36,8 +36,8 @@ const hands: Sprite[] = [
 const fronts: Sprite[] = [
   { name: 'railcar', x: 30, feet: 95, looks: { shut: () => paintRailcar(false), open: () => paintRailcar(true) }, now: ({ you }) => you.x <= 9 && you.y <= 8 ? 'open' : 'shut' },
   still('railcar-lit', 30, 95, paintRailcarLit, { isLit: true }),
-  still('name', 131, 95, paintName, { at: rattles(1) }),
-  still('notices', 169, 95.5, paintNotices, { at: rattles(2) }),
+  still('name', 127, 95, paintName, { at: rattles(1) }),
+  still('notices', 172, 95.5, paintNotices, { at: rattles(2) }),
   { name: 'milk', x: 202, feet: 103, looks: { socks: () => paintMilk(true), bare: () => paintMilk(false) }, now: ({ save }) => hasPads(save) ? 'bare' : 'socks', at: rattles(3) },
   still('window-box', 260, 96.1, paintWindowBox, { at: moment => ({ x: rattles(4)(moment).x, y: -7 }) }),
   {
@@ -84,6 +84,8 @@ const road: Sprite[] = [
     now: moment => isIn('lamp-post-collar')(moment.save) ? 'mended' : NODS[takeTurns(moment, isRattling(moment.save) ? 4 : NODS.length, isRattling(moment.save) ? 0.12 : 0.5)]!,
   },
   { name: 'lamp-glass', breaksWith: 'lamp-post-collar', isLit: true, x: LAMP_POST.x - 5, feet: LAMP_POST.feet, looks: paintLampGlass, now: moment => isIn('lamp-post-collar')(moment.save) ? 'mended' : NODS[takeTurns(moment, NODS.length, 0.5)]! },
+  still('good-lamp', GOOD_LAMP.x - 5, GOOD_LAMP.feet, () => paintNoddingLamp('straight')),
+  still('good-lamp-glass', GOOD_LAMP.x - 5, GOOD_LAMP.feet, () => paintLampGlass('mended'), { isLit: true }),
   { name: 'handcart', x: 572, feet: 160, looks: { book: () => paintHandcart(true), plain: () => paintHandcart(false) }, now: ({ save }) => hasPads(save) ? 'plain' : 'book', at: rattles(8) },
   {
     name: 'table',
@@ -134,9 +136,10 @@ export const lane: Place = {
   picture: { x: -LEFT, y: -TOP, width, height },
   bounds: { x: -56, y: -152, width: 752, height: 560 },
   shakes: isRattling,
-  sprites: [...high, ...fronts, ...road, ...down],
+  sprites: [...high, ...trainBelow('train', moment => trainOverAt(moment)), ...fronts, ...road, ...down],
   glows: [
     lamp,
+    streetLampGlow(GOOD_LAMP.x + LEFT, GOOD_LAMP.feet + TOP),
     { x: 250 + LEFT, y: 104 + TOP, reach: { x: 84, y: 40 } },
     { x: CLOCK.x + 17 + LEFT, y: CLOCK.y + 17 + TOP, reach: { x: 40, y: 34 } },
     { x: 392 + LEFT, y: 106 + TOP, reach: { x: 40, y: 26 } },

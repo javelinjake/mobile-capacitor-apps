@@ -119,6 +119,26 @@ export function paintTrainOver(frame: number) {
   })
 }
 
+/** What the train throws on the road as it goes over: six carriages of shade by day, and after dark the light of its windows. */
+export function paintTrainBelow(look: string) {
+  return picture(TRAIN_OVER.width, 26, (brush) => {
+    for (let carriage = 0; carriage < 6; carriage++) {
+      const x = carriage * 94
+      if (look === 'shade') {
+        shade(brush, x, 2, 92, 22, 0.24)
+        shade(brush, x + 3, 0, 86, 26, 0.1)
+        if (carriage > 0)
+          shade(brush, x - 2, 11, 2, 6, 0.24)
+        continue
+      }
+      for (let window = 0; window < 6; window++) {
+        box(brush, 'rgba(255, 217, 138, 0.3)', x + 6 + window * 14, 4, 11, 17)
+        box(brush, 'rgba(255, 233, 168, 0.3)', x + 8 + window * 14, 6, 7, 13)
+      }
+    }
+  })
+}
+
 function passenger(brush: Brush, x: number, roll: number) {
   const hair = ['#5A3827', '#E2A33C', '#1C182C', '#D9D6DE'][Math.floor(roll * 4)]!
   box(brush, hair, x + 1, 11, 5, 3)

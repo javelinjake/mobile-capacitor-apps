@@ -3,10 +3,11 @@ import { paintSheep } from '../../hill/sheep'
 import { softEdge } from '../../kit/edges'
 import { fence } from '../../kit/fences'
 import { grass, hillTurf, longGrass, planks } from '../../kit/ground'
+import { write } from '../../kit/letters'
 import { flowers, paintBush, paintHedge, paintPine, paintReeds, paintRock, tree } from '../../kit/nature'
 import { cobbles, pavement, railway, steps } from '../../kit/roads'
 import { oval, stones } from '../../kit/shapes'
-import { box, outlined, picture, PLUM, shade } from '../../paint'
+import { box, CREAM, outlined, picture, PLUM, scatter, shade } from '../../paint'
 import { teaRoom, towerShade } from './buildings'
 import { BROOK, FRONTS, LANE_PICTURE, PLATFORM, POND, WALL } from './layout'
 import { viaduct } from './viaduct'
@@ -31,6 +32,9 @@ export function paintLane() {
     towerShade(brush)
     green(brush)
     wall(brush)
+    // In front of the wall, so their tops are over it.
+    tree(brush, -74, 180, 'green')
+    tree(brush, 662, 178, 'lime')
     brook(brush)
     farBank(brush)
   })
@@ -76,6 +80,7 @@ function lane(brush: Brush) {
   outlined(brush, '#5A5368', 420, 126, 18, 8)
   for (let bar = 422; bar < 436; bar += 3)
     box(brush, '#2F2848', bar, 128, 1, 4)
+  hopscotch(brush, 372, 146)
   // The step of the clock tower, long enough for somebody and a drum.
   shade(brush, 314, 111, 66, 4, 0.28)
   outlined(brush, '#C6BAAD', 314, 98, 66, 14)
@@ -85,6 +90,19 @@ function lane(brush: Brush) {
     box(brush, '#A89C8C', joint, 99, 1, 12)
   // Worn, where she sits.
   box(brush, '#EFE7DB', 352, 102, 13, 2)
+}
+
+/** In chalk, one to six. The lines were straight when she started. */
+function hopscotch(brush: Brush, x: number, y: number) {
+  brush.globalAlpha = 0.55
+  for (const [square, [across, down]] of ([[0, 6], [13, 6], [26, 0], [26, 12], [39, 6], [52, 6]] as const).entries()) {
+    const left = x + across
+    const top = y + down + square % 2
+    for (const [lineX, lineY, wide, tall] of [[0, 0, 13, 1], [0, 11, 13, 1], [0, 0, 1, 12], [12, 0, 1, 12]] as const)
+      box(brush, CREAM, left + lineX, top + lineY, wide, tall)
+    write(brush, String(square + 1), left + 5, top + 4, CREAM)
+  }
+  brush.globalAlpha = 1
 }
 
 /** The branch line, which gives up here, and the boards you get off on to. */
@@ -133,14 +151,38 @@ function green(brush: Brush) {
   flowers(brush, 20, WALL.bottom + 14, 90, 60)
   flowers(brush, 196, 246, 150, 34)
   flowers(brush, 520, WALL.bottom + 16, 110, 60)
-  // Trodden, at the bottom of both flights of steps.
-  for (const x of WALL.steps)
-    oval(brush, 'rgba(232, 211, 166, 0.3)', x + 1, WALL.bottom - 4, 30, 16)
+  // The way everybody goes: down either flight of steps, and over the planks to the quiet end.
+  trodden(brush, [[144, WALL.bottom + 2], [190, 246], [288, 278], [305, BROOK.top]])
+  trodden(brush, [[496, WALL.bottom + 2], [494, 250], [462, 280], [330, 281], [305, BROOK.top]])
   for (const [x, feet, colour] of [[-28, 236, 'pink'], [-34, 274, 'white'], [632, 240, 'white'], [640, 276, 'blue']] as const)
     put(brush, paintBush(colour), x, feet)
-  for (const [x, y, leaves] of [[-74, 196, 'green'], [-88, 246, 'lime'], [662, 190, 'lime'], [690, 236, 'green']] as const)
+  for (const [x, y, leaves] of [[-88, 246, 'lime'], [690, 236, 'green']] as const)
     tree(brush, x, y, leaves)
   pond(brush)
+}
+
+/** Worn thin by feet, from one of these to the next: bare in the middle, and blades of grass at both sides. */
+function trodden(brush: Brush, by: readonly (readonly [number, number])[]) {
+  const worn = new Set<string>()
+  for (const [index, [toX, toY]] of by.slice(1).entries()) {
+    const [fromX, fromY] = by[index]!
+    const long = Math.max(Math.abs(toX - fromX), Math.abs(toY - fromY))
+    for (let step = 0; step <= long; step += 2) {
+      const x = Math.round(fromX + (toX - fromX) * step / long)
+      const y = Math.round(fromY + (toY - fromY) * step / long)
+      for (let across = -8; across <= 8; across++) {
+        for (let down = -5; down <= 5; down++) {
+          const far = Math.hypot(across / 8, down / 5)
+          if (y + down >= WALL.bottom && scatter(x + across, y + down, 453) > far * far * 1.3)
+            worn.add(`${x + across},${y + down}`)
+        }
+      }
+    }
+  }
+  for (const spot of worn) {
+    const [x, y] = spot.split(',').map(Number) as [number, number]
+    box(brush, scatter(x, y, 455) > 0.75 ? '#D3C98C' : '#BCC57C', x, y, 1, 1)
+  }
 }
 
 function pond(brush: Brush) {
@@ -189,6 +231,8 @@ function farBank(brush: Brush) {
   longGrass(brush, 552, 326, END - 552, 74)
   softEdge(brush, 'longGrass', 'right', -9, 326, 74)
   softEdge(brush, 'longGrass', 'left', 553, 326, 74)
+  for (const [x, wide] of [[LEFT, 88], [552, END - 552]] as const)
+    softEdge(brush, 'longGrass', 'below', x, 399, wide)
   flowers(brush, 110, 326, 420, 26)
   put(brush, paintHedge(29 * 16 + 2), 80, 376)
   for (const [x, y, leaves] of [[-80, 330, 'green'], [-30, 344, 'lime'], [20, 334, 'green'], [560, 336, 'green'], [604, 348, 'lime'], [660, 332, 'green'], [698, 350, 'green']] as const)

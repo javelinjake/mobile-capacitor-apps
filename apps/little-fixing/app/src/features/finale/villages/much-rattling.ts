@@ -10,6 +10,7 @@ import { LANE_PICTURE } from '@/world/art/villages/much-rattling/layout'
 import { paintBigBell, paintBigHands, paintClockFace, paintCyril, paintDrawing, paintFlying, paintHoldingCup, paintInTheTea, paintLoft, paintRing, paintSmallHand, TEA } from '@/world/art/villages/much-rattling/the-hour'
 import { paintTrainOver, TRAIN_OVER } from '@/world/art/villages/much-rattling/viaduct'
 import { lane } from '@/world/places/villages/much-rattling/lane'
+import { trainBelow } from '@/world/places/villages/much-rattling/trains'
 import { setStill } from '@/world/still'
 import { wordsRoom } from '../types'
 
@@ -87,7 +88,7 @@ function lookingAt(view: View, x: number, feet: number, room = wordsRoom(view)) 
 function setLane(view: View, save: Save): DrawFinale {
   const light = lightAt(save.minute)
   // The film has its own train, and its own idea of when it goes.
-  const quiet = lane.sprites.filter(({ name }) => name !== 'train-over')
+  const quiet = lane.sprites.filter(({ name }) => !name.startsWith('train-'))
   const paints = new Map<number, ReturnType<typeof setStill>>()
   const carriages = [0, 1].map(frame => once(() => paintTrainOver(frame)))
   const behind: Pick<Sprite, 'x' | 'feet' | 'layer'> = { x: 0, feet: -72, layer: 'floor' }
@@ -99,6 +100,7 @@ function setLane(view: View, save: Save): DrawFinale {
       sprites: [
         // In front of the arches and behind the tower, where it was.
         ...[0, 1].map((half): Sprite => ({ name: `train-${half}`, ...behind, looks: frame => carriages[Number(frame)]!(), now: ({ now, isCalm }) => train[half] === undefined ? null : String(isCalm ? 0 : Math.floor(now / 0.08) % 2), at: () => ({ x: Math.round(train[half] ?? 0), y: 0 }) })),
+        ...[0, 1].flatMap(half => trainBelow(`below-${half}`, () => train[half] ?? null)),
         ...quiet,
         ...everybody(line),
       ],
@@ -226,7 +228,7 @@ export const muchRattling: VillageFinale = {
     train: 'The viaduct, with a long train going over it, high up behind the clock tower.',
     cup: 'A cup of tea on its saucer, in both of Hilda’s hands. Lit windows go by in the top of it, and the tea keeps perfectly still.',
     clock: 'The clock on the front of the tower. The big hand moves on to the hour.',
-    bell: 'The bell at the top of the tower, swinging in the sun. Two pigeons are leaving.',
+    bell: 'The bell at the top of the tower, swinging. Two pigeons are leaving.',
     cyril: 'Cyril, from close to, with a hand behind his ear and his eyes very bright.',
     horse: 'A drawing of a rocking horse in purple crayon, with all its sizes on, held up in two small hands.',
   },

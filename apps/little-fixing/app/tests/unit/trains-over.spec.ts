@@ -3,6 +3,7 @@ import type { Moment } from '@/world/places/types'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
 import { shakeAt } from '@/world/camera'
+import { poseOf } from '@/world/cracked'
 import { places } from '@/world/places'
 import { rattles, trainOverAt } from '@/world/places/villages/much-rattling/trains'
 import { standInCanvas } from './canvas'
@@ -50,6 +51,20 @@ describe('a train going over Much Rattling', () => {
     // 3. Check: each of them is in one place the whole time, and the train is one of them
     expect(seen.map(({ size }) => size)).toEqual([1, 1, 1])
     expect(trainOverAt({ save, now: 105, isCalm: true })).not.toBeNull()
+  })
+
+  it('can be seen from the road as well: its shadow going over by day, and its windows after dark', () => {
+    // 1. Set up: the two of them, on the hour at noon and at ten at night, and between trains, with things kept still
+    const below = ['train-shade', 'train-lights'].map(name => LANE.sprites.find(sprite => sprite.name === name)!)
+    const you = { x: 10, y: 8 }
+    const moments: Moment[] = [[12 * 60, 0], [22 * 60, 1], [12 * 60 + 30, 0]].map(([minute, lamps], index) => ({ save: saveAt(minute!), now: 300 + index, isCalm: true, lamps: lamps!, you }))
+
+    // 2. Do one thing: see which of them there is each time
+    const seen = moments.map(moment => below.map(sprite => (poseOf(sprite, moment)?.alpha ?? 0) > 0))
+
+    // 3. Check: the shadow, the lights, and neither. Both go wherever the train does
+    expect(seen).toEqual([[true, false], [false, true], [false, false]])
+    expect(below.map(sprite => sprite.at!(moments[0]!).x)).toEqual([trainOverAt(moments[0]!), trainOverAt(moments[0]!)])
   })
 
   it('comes in at one side and goes out at the other, once an hour', () => {

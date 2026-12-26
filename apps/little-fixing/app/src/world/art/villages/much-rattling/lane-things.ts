@@ -68,7 +68,7 @@ export function paintNoddingLamp(look: string) {
     outlined(brush, '#DCE8EE', x + 1 + (lean > 3 ? 1 : 0), y + 3, 11, 12)
     box(brush, '#FFFFFF', x + 3, y + 5, 3, 4)
     box(brush, '#33456E', x + 2 + (lean > 3 ? 2 : 0), y + 13, 9, 2)
-    if (lean === 0) {
+    if (look === 'mended') {
       outlined(brush, '#4B6BE0', 7, 15, 11, 7)
       box(brush, '#8FA3F6', 8, 16, 9, 1)
       box(brush, '#33469C', 8, 20, 9, 1)

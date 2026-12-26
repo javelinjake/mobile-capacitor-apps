@@ -15,6 +15,8 @@ export const TOWER = { x: 352, width: 80, height: 158, roof: 52 }
 /** The clock on the front of the tower, 34 across. */
 export const CLOCK = { x: 375, y: 4, size: 34 }
 export const LAMP_POST = { x: 161, feet: 143 }
+/** The other one, which has never given anybody any trouble. */
+export const GOOD_LAMP = { x: 449, feet: 143 }
 /** The branch line, and the boards beside it. */
 export const PLATFORM = { left: 16, right: 160, top: 96, bottom: 128 }
 /** The wall along the bottom of the lane, and the two flights of steps through it. */

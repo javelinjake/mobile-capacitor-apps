@@ -40,7 +40,7 @@ export const teaRoom: Place = {
     still('small-pot', 90, 64.1, paintSmallPot, { at: () => ({ x: 12, y: -26 }) }),
     { name: 'teapot', part: 'teapot-lid-ring', x: 114, feet: 64.2, looks: paintGoodTeapot, now: moment => isIn('teapot-lid-ring')(moment.save) ? 'mended' : takeTurns(moment, 2, isRattling(moment.save) ? 0.09 : 0.35) ? 'up' : 'down', at: () => ({ x: 0, y: -21 }) },
     still('window-table', 12, 63.6, paintWindowTable, { alpha: seeThrough(1, 2, [2]) }),
-    { name: 'teacup', x: 15, feet: 63.7, looks: { plain: paintTeacup }, at: moment => ({ x: hasPads(moment.save) ? 11 : across(moment) + rattles(3)(moment).x, y: -18 }) },
+    { name: 'teacup', x: 15, feet: 63.7, looks: { plain: paintTeacup }, at: moment => ({ x: (hasPads(moment.save) ? 11 : across(moment)) + rattles(3)(moment).x, y: -18 }) },
     still('tea-stool', 50, 63.8, () => paintStool({ seat: 'coral' })),
     still('homework', 12, 111.6, paintHomework, { alpha: seeThrough(1, 2, [5]) }),
     still('homework-stool', 50, 111.8, () => paintStool({ seat: 'yellow' })),
