@@ -119,6 +119,8 @@ export function WakingTheTreesPage({ save, brought, style, isCalm, soFar, done, 
     answer(game.heardAs(times, tree.choices.filter(choice => !struck.includes(choice))))
   }
 
+  const finish = () => done({ went: game.howItWent(awake), place: awake })
+
   function next() {
     if (!isLast) {
       setIndex(index + 1)
@@ -146,7 +148,6 @@ export function WakingTheTreesPage({ save, brought, style, isCalm, soFar, done, 
 
   /** A finger on the tree itself. */
   const point = noise !== null && noise < noises.length ? everybody : knock
-  const finish = () => done({ went: game.howItWent(awake), place: awake })
   const close = isSettled && isLast ? finish : leave
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {

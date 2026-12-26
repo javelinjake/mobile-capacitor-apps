@@ -1,8 +1,8 @@
 import type { Moment } from '../places/types'
 import type { Dressing } from './on-the-day'
 import { haveBeenTo, isDressedFor } from '@ld/little-fixing-core'
-import { bannerWide, paintBanner } from '../art/kit/big-days'
 import { LAMP_POST, lampPostAt, paintLampPost, paintLampPostLit, paintLanternHalo, paintToastTable, paintTubs, TUBS } from '../art/big-days/waking-the-trees/in-the-snow'
+import { bannerWide, paintBanner } from '../art/kit/big-days'
 import { onTheDay } from './on-the-day'
 
 /** Waking the Trees, in Joyce’s corner of the allotments: two trees in tubs, the old one by the shed, and lanterns to find your way by. */
@@ -19,10 +19,12 @@ const WORDS = ['WAKE UP']
 /** Only once they are awake. */
 const awake = ({ save }: Moment) => isDressedFor(save, ID) && haveBeenTo(save, ID) ? 'after' : null
 
-const post = (x: number, feet: number, index: number) => [
-  onTheDay(ID, `post-${index}`, x, feet, { before: paintLampPost }, { sheet: `big-${ID}-post` }),
-  onTheDay(ID, `post-lit-${index}`, x + lampPostAt.x, feet - LAMP_POST + lampPostAt.y, { before: paintLampPostLit }, { sheet: `big-${ID}-post-lit`, isLit: true }),
-]
+function post(x: number, feet: number, index: number) {
+  return [
+    onTheDay(ID, `post-${index}`, x, feet, { before: paintLampPost }, { sheet: `big-${ID}-post` }),
+    onTheDay(ID, `post-lit-${index}`, x + lampPostAt.x, feet - LAMP_POST + lampPostAt.y, { before: paintLampPostLit }, { sheet: `big-${ID}-post-lit`, isLit: true }),
+  ]
+}
 
 export const wakingTheTrees: Dressing = {
   allotments: [

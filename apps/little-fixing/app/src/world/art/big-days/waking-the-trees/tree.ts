@@ -12,7 +12,7 @@ type TreeId = wakingGame.TreeId
 export type TreeState = 'asleep' | 'awake' | 'lies-in'
 
 /** Its foot is in the middle of the bottom row, and the crown can go off the top of a low picture. */
-export const TREE = { width: 156, height: 150, foot: 146 }
+export const TREE = { width: 224, height: 192, foot: 188 }
 const MIDDLE = TREE.width / 2
 /** Where the lantern hangs from: how far to the right of the middle, and how far up from the foot. */
 export const LANTERN = { x: 34, small: 62, old: 66 }
@@ -50,7 +50,7 @@ function eye(brush: Brush, x: number, y: number, isOpen: boolean, colour = '#6E4
 type Face = (brush: Brush, y: number, isOpen: boolean) => void
 
 /** The mouth most of them have: a crack in the bark, a bit longer once they are awake. */
-const crack = (brush: Brush, y: number, isOpen: boolean) => {
+function crack(brush: Brush, y: number, isOpen: boolean) {
   if (!isOpen)
     return box(brush, PLUM, MIDDLE - 1, y, 3, 1)
   box(brush, PLUM, MIDDLE - 3, y - 1, 1, 1)
@@ -58,9 +58,11 @@ const crack = (brush: Brush, y: number, isOpen: boolean) => {
   box(brush, PLUM, MIDDLE + 3, y - 1, 1, 1)
 }
 
-const eyes = (apart: number, colour?: string): Face => (brush, y, isOpen) => {
-  eye(brush, MIDDLE - apart, y, isOpen, colour)
-  eye(brush, MIDDLE + apart, y, isOpen, colour)
+function eyes(apart: number, colour?: string): Face {
+  return (brush, y, isOpen) => {
+    eye(brush, MIDDLE - apart, y, isOpen, colour)
+    eye(brush, MIDDLE + apart, y, isOpen, colour)
+  }
 }
 
 /** What gives each of them away. */

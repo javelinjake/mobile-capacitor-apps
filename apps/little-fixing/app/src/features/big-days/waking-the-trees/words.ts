@@ -1,6 +1,6 @@
 import type { wakingGame } from '@ld/little-fixing-core'
 import type { TreeState } from '@/world/art/big-days/waking-the-trees/orchard'
-import { beaWords, fitzWords, NOISES, wakingGame as game, QUIET, treeWords } from '@ld/little-fixing-core'
+import { beaWords, fitzWords, wakingGame as game, NOISES, QUIET, treeWords } from '@ld/little-fixing-core'
 
 /** What the page of Waking the Trees says itself. What people say about the trees is in `core/src/story/big-days/waking-the-trees-game.ts`. */
 
