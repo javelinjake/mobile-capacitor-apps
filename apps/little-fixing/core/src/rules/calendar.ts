@@ -40,8 +40,19 @@ export function yearOf(day: number): number {
   return Math.floor((day - 1) / DAYS_IN_A_YEAR) + 1
 }
 
-/** "Tue, June", wherever the day is shown. There is one of each weekday in a month, so nothing ever needs a number. */
-export const dayAndMonth = (day: number) => `${weekday(day)}, ${monthOf(day)}`
+/** The months as they are written on a wall calendar: whole if they are short, and "Sept" if they are not. */
+const LONGEST_WHOLE = 5
+function shortMonth(month: Month): string {
+  if (month.length <= LONGEST_WHOLE)
+    return month
+  return month === 'September' ? 'Sept' : month.slice(0, 3)
+}
+
+/**
+ * "Tue, June", wherever the day is shown, and "Fri, Sept" so that it fits beside the printer on the smallest phone. There is
+ * one of each weekday in a month, so nothing ever needs a number.
+ */
+export const dayAndMonth = (day: number) => `${weekday(day)}, ${shortMonth(monthOf(day))}`
 
 /** "a Tuesday in June", in the middle of a sentence. From a year on it says how long ago that was: May comes round again. */
 export function dayInWords(day: number, today: number): string {

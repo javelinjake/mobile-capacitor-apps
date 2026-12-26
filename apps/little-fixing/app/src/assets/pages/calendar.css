@@ -1,11 +1,21 @@
 /* The calendar in the notebook. All of it, and three lines about a day, fit on the little screen under the tabs. */
 @layer components {
   .lf-calendar {
+    /* How much of the top the tabs keep, and of the bottom the foot of the page. */
+    --tabs: 4rem;
+    --foot: 5.75rem;
     display: flex;
     flex-direction: column;
     gap: 0.25rem;
-    /* The tabs. */
-    scroll-margin-top: 4rem;
+    /* As tall as what is in sight, however little there is to say, so a day never moves under your finger. */
+    min-height: calc(100cqh - var(--tabs) - var(--foot));
+    scroll-margin-top: var(--tabs);
+  }
+  @container page (max-height: 380px) {
+    .lf-calendar {
+      --tabs: 3.25rem;
+      --foot: 5.25rem;
+    }
   }
 
   /* Twelve in a row. A letter each on a phone, and three where there is room. */
@@ -58,7 +68,7 @@
     position: relative;
     padding: 0.0625rem;
     cursor: pointer;
-    scroll-margin-top: 4rem;
+    scroll-margin-top: var(--tabs);
   }
   .lf-day-tile {
     --tile: var(--color-base-200);
@@ -118,5 +128,16 @@
 
   .lf-day-words {
     scroll-margin-bottom: 1.25rem;
+  }
+
+  /* So short that the tabs do not stay. They are in sight when it opens, and make way for the words about a day. */
+  @container page (max-height: 330px) {
+    .lf-calendar {
+      --tabs: 3rem;
+      --foot: 4.5rem;
+    }
+    .lf-day {
+      scroll-margin-top: 0.25rem;
+    }
   }
 }

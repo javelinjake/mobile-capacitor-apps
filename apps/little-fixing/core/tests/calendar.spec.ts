@@ -50,17 +50,18 @@ describe('the calendar', () => {
     expect(found).toEqual([['May', 1, 1], ['May', 1, 1], ['June', 1, 8], ['December', 1, 50], ['January', 1, 57], ['April', 1, 78], ['May', 2, 85]])
   })
 
-  it('says the day and the month, and never a number', () => {
+  it('says the day and the month, in a few letters, and never a number', () => {
     // 1. Set up: every day of a year
     const days = upTo(DAYS_IN_A_YEAR)
 
     // 2. Do one thing: write each the way the clock does
     const words = days.map(dayAndMonth)
 
-    // 3. Check: no two the same, no number in any, and the ones we know
+    // 3. Check: no two the same, no number in any, none longer than the clock has room for, and the ones we know
     expect(new Set(words).size).toBe(DAYS_IN_A_YEAR)
     expect(words.filter(word => /\d/.test(word))).toEqual([])
-    expect([words[0], words[8], words[33]]).toEqual(['Mon, May', 'Tue, June', 'Sat, September'])
+    expect(Math.max(...words.map(word => word.length))).toBe('Mon, March'.length)
+    expect([words[0], words[8], words[33], words[55]]).toEqual(['Mon, May', 'Tue, June', 'Sat, Sept', 'Sun, Dec'])
   })
 
   it('says which year a day was in, but only once that is not this one', () => {

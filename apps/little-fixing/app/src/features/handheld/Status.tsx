@@ -47,9 +47,9 @@ export function StatusTags({ save }: { save: Save }) {
   )
 }
 
-/** "Tue, June, 7:40pm", over a picture. */
+/** "Tue, June, 7:40pm", over a picture. In two lines if there is no room for one, and never under a page beside it. */
 export function TimeTag({ save: { day, minute } }: { save: Pick<Save, 'day' | 'minute'> }) {
-  return <span className="lf-tag px-3 py-1" data-testid="clock">{`${dayAndMonth(day)}, ${clockWords(minute)}`}</span>
+  return <span className="lf-tag px-3 py-1 whitespace-normal" data-testid="clock">{`${dayAndMonth(day)}, ${clockWords(minute)}`}</span>
 }
 
 /** What A will do, or what to do next. */

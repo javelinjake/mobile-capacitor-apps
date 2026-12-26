@@ -38,8 +38,8 @@ export function TicketPanel({ shown: { save }, style, play }: PageProps<'ticket'
         <div className="lf-ticket-words">
           <div className="lf-more min-h-0 overflow-y-auto overscroll-contain">
             <h1 id={titleId} className="text-3xl leading-none">One ticket, for good</h1>
-            <p className="text-lg">It opens the harbour and everywhere past it, and every new chapter we add.</p>
-            <p className="text-lg text-base-content/80">One price, once. No adverts, and nothing else to buy. The high street stays free.</p>
+            <p className="text-lg">It opens the harbour and everywhere past it, and every new chapter we add. One price, once.</p>
+            <p className="text-lg text-base-content/80">No adverts, and nothing else to buy. The high street stays free.</p>
           </div>
           <div className="lf-foot grid grid-cols-2 gap-2">
             <p role="status" className="lf-ticket-says col-span-2">{says}</p>

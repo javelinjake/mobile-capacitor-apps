@@ -42,8 +42,8 @@ describe('the ticket', () => {
     await openTicket()
 
     // 3. Check: what it opens, what it costs you after today, and when it is
-    screen.getByText('It opens the harbour and everywhere past it, and every new chapter we add.')
-    screen.getByText('One price, once. No adverts, and nothing else to buy. The high street stays free.')
+    screen.getByText('It opens the harbour and everywhere past it, and every new chapter we add. One price, once.')
+    screen.getByText('No adverts, and nothing else to buy. The high street stays free.')
     screen.getByText('Thu, June, 7:40pm')
   })
 

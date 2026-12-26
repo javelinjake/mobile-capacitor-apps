@@ -15,6 +15,7 @@
   }
   .lf-tabs > .lf-choice {
     flex: 1 1 auto;
+    padding-inline: 0.125rem;
   }
   @container page (max-height: 380px) {
     .lf-tabs {
