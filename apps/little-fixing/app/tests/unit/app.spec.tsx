@@ -1,4 +1,5 @@
 import type { Session } from '@/game/session'
+import type { Prefs } from '@/lib/prefs'
 import { act, cleanup, createEvent, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '@/app/App'
@@ -132,25 +133,30 @@ describe('a thumb resting on the game', () => {
 })
 
 describe('the ground round the buttons, sideways', () => {
+  /** Your room, sideways, with these choices made and Bex heard out. */
+  async function sideways(choices: Partial<Prefs>) {
+    vi.stubGlobal('PointerEvent', FingerEvent)
+    turnTo(844, 390)
+    act(() => updatePrefs({ ...DEFAULTS, ...choices }))
+    render(<App />)
+    await vi.waitFor(() => expect(screen.queryByText('Printing the village…')).toBeNull())
+    play(() => game.listen())
+  }
+  /** Taps the middle of the screen, on this, and says where you are once any walk is over. */
+  function tap(on: Element) {
+    fireEvent.pointerDown(on, { clientX: 400, clientY: 300 })
+    fireEvent.pointerUp(on, { clientX: 400, clientY: 300 })
+    play(() => game.pass(3))
+    return session.getShown().at
+  }
+
   it.each([
     ['arrows', 2],
     ['joystick', 2],
     ['follow', 1],
-    ['tap', 1],
   ] as const)('walks you nowhere when you walk with %s, and the rest of the village still does', async (walk, corners) => {
     // 1. Set up: sideways in your room, walking this way
-    vi.stubGlobal('PointerEvent', FingerEvent)
-    turnTo(844, 390)
-    act(() => updatePrefs({ sideways: { walk, size: 'medium' } }))
-    render(<App />)
-    await vi.waitFor(() => expect(screen.queryByText('Printing the village…')).toBeNull())
-    play(() => game.listen())
-    const tap = (on: Element) => {
-      fireEvent.pointerDown(on, { clientX: 400, clientY: 300 })
-      fireEvent.pointerUp(on, { clientX: 400, clientY: 300 })
-      play(() => game.pass(3))
-      return session.getShown().at
-    }
+    await sideways({ sideways: { walk, size: 'medium' } })
     const { at } = session.getShown()
 
     // 2. Do one thing: tap each quiet corner and round the Controls button, and then the village
@@ -162,6 +168,58 @@ describe('the ground round the buttons, sideways', () => {
     expect(quiet).toHaveLength(corners)
     expect(after.filter(({ x, y }) => x !== at.x || y !== at.y)).toEqual([])
     expect(last).toEqual({ x: 9, y: 8 })
+  })
+
+  it('still walks you there with "Just tap", except round Controls, because there is no other way to go', async () => {
+    // 1. Set up: sideways in your room, with nothing to walk with
+    await sideways({ sideways: { walk: 'tap', size: 'medium' } })
+    const { at } = session.getShown()
+
+    // 2. Do one thing: tap round Controls, and then the corner that A and B are in, well away from both
+    const after = [screen.getByTestId('round-controls'), screen.getByTestId('quiet')].map(tap)
+
+    // 3. Check: you stood still, and then you walked
+    expect(after).toEqual([at, { x: 9, y: 8 }])
+  })
+
+  it('is 8 points wide round Controls', async () => {
+    // 1. Set up: sideways
+    await sideways({})
+
+    // 2. Do one thing: look at how far it goes past the button on every side
+    const { inset } = screen.getByTestId('round-controls').style
+
+    // 3. Check
+    expect(inset).toBe('-8px')
+  })
+
+  it('is as large as the buttons you chose, and on the side you chose', async () => {
+    // 1. Set up: how far the walking corner and then the A and B corner go to the left of their buttons, in the buttons' own points
+    await sideways({})
+    const left = () => screen.getAllByTestId('quiet').map(({ style }) => Math.round(Number.parseFloat(style.left)))
+    const medium = left()
+
+    // 2. Do one thing: choose large ones, and then swap them over
+    act(() => updatePrefs({ sideways: { walk: 'arrows', size: 'large' } }))
+    const large = left()
+    act(() => updatePrefs({ isSwapped: true }))
+
+    // 3. Check: 54 to the edge of the screen and 32 on the inside, fewer of a larger button's points, and then the other way round
+    expect([medium, large, left()]).toEqual([[-54, -32], [-47, -28], [-28, -47]])
+  })
+
+  it('is not needed with "Tap the village to walk" off: a tap on the floor does nothing anywhere, until you turn it on', async () => {
+    // 1. Set up: the switch off
+    await sideways({ tapsToWalk: false })
+    const { at } = session.getShown()
+    const village = screen.getByTestId('village')
+    const off = tap(village)
+
+    // 2. Do one thing: turn it on
+    act(() => updatePrefs({ tapsToWalk: true }))
+
+    // 3. Check: the same tap did nothing, and now walks you there
+    expect([off, tap(village)]).toEqual([at, { x: 9, y: 8 }])
   })
 
   it('is not there upright, where the buttons are on the handheld', () => {

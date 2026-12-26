@@ -86,7 +86,9 @@ three). `pnpm review` checks the ones marked **checked**.
   walk about by tapping, so a thumb that missed one by 10 points set off somewhere else, every time. Each set of buttons
   has the ground round it to itself: 32 points out, and on to the edges of the screen it sits against. A near miss counts
   as the button (24 points for a pad, 14 for a button), and anything further out does nothing. Keep the way through the
-  middle wide enough to tap on the smallest phone. See `quietCorners` and `QuietCorner` in Little Fixing.
+  middle wide enough to tap on the smallest phone. Where tapping is the only way to get about, only the near miss counts
+  and the rest goes through: the edge of a map can lie under that corner for good, and a door there could never be reached.
+  See `quietCorners` and `QuietCorner` in Little Fixing.
 
 ## 3D and canvas
 

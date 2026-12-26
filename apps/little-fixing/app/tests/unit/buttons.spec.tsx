@@ -6,6 +6,7 @@ import { useFingers } from '@/features/buttons/fingers'
 import { Pair } from '@/features/buttons/Pair'
 import { useKeys } from '@/features/buttons/use-keys'
 import { WalkPad } from '@/features/buttons/WalkPad'
+import { haptics } from '@/lib/feedback'
 import { FingerEvent } from './finger-event'
 
 /** The pad drawn on a page 162 points across, with its top left at 100, 100. */
@@ -130,6 +131,21 @@ describe('walking with a thumb', () => {
     // 3. Check: nothing, then left
     expect(resting).toEqual([])
     expect(held.at(-1)).toBe('left')
+  })
+
+  it('makes no tick for a thumb that rests in the middle of the arrows, nor when it sets off from there', () => {
+    // 1. Set up: a phone that counts its ticks
+    const tick = vi.spyOn(haptics, 'tick').mockImplementation(() => {})
+    const { held } = pad('arrows', true)
+
+    // 2. Do one thing: come down between the four arrows, and slide out on to the left one
+    const middle = screen.getByTestId('middle')
+    fireEvent.pointerDown(middle, thumb(181, 181))
+    fireEvent.pointerMove(middle, thumb(120, 181))
+
+    // 3. Check: walking left, and no tick
+    expect(held.at(-1)).toBe('left')
+    expect(tick).not.toHaveBeenCalled()
   })
 
   it('lets go when the pad is taken away under your thumb', () => {

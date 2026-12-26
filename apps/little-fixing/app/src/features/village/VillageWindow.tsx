@@ -113,7 +113,8 @@ export function VillageWindow({ ref, session, box, view, bottomRoom, wordsRoom, 
               <p>The picture won’t start. Your game is still here.</p>
               <button
                 type="button"
-                className="btn btn-primary"
+                // Over the ground kept round the buttons, which in half of a split screen is all of the middle.
+                className="btn btn-primary relative z-10"
                 onClick={() => {
                   setState('loading')
                   setTries(count => count + 1)

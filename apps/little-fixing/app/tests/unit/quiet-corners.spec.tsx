@@ -1,44 +1,13 @@
 import type { Direction, Screen } from '@ld/little-fixing-core'
 import type { Box } from '@/lib/layout'
-import type { Size } from '@/lib/prefs'
 import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Pair } from '@/features/buttons/Pair'
 import { WalkPad } from '@/features/buttons/WalkPad'
 import { haptics } from '@/lib/feedback'
-import { drawnAt, layoutFor, PAD, PAIR, quietCorners } from '@/lib/layout'
-import { scaleOf, SIZES } from '@/lib/prefs'
+import { PAD } from '@/lib/layout'
 import { FingerEvent } from './finger-event'
-
-const NONE = { top: 0, bottom: 0, left: 0, right: 0 }
-const screens: [string, Screen][] = [
-  ['a small phone', { width: 667, height: 375, density: 2, safe: NONE }],
-  ['an iPhone', { width: 844, height: 390, density: 3, safe: { top: 0, bottom: 21, left: 47, right: 47 } }],
-  ['a large phone with its camera on one side', { width: 932, height: 430, density: 3, safe: { ...NONE, left: 60 } }],
-  ['a tablet', { width: 1180, height: 820, density: 2, safe: { ...NONE, top: 24, bottom: 20 } }],
-]
-/** Every size, with A and B on either side. */
-const choices = SIZES.flatMap(size => [false, true].map(isSwapped => ({ size, isSwapped })))
-
-interface Placed { buttons: Box, corner: Box, isOnTheLeft: boolean }
-
-/** Both sets of buttons and the corners they lie in, in points on the screen, placed as the page places them. */
-function placedOn({ width, height, ...phone }: Screen, size: Size, isSwapped: boolean): { walk: Placed, press: Placed } {
-  const layout = layoutFor({ width, height, ...phone })
-  const { edge } = layout
-  const drawn = drawnAt(layout, scaleOf(size, 'sideways'))
-  const quiet = quietCorners(layout, scaleOf(size, 'sideways'), isSwapped)
-  const place = (across: number, box: Box, isOnTheLeft: boolean): Placed => {
-    const left = isOnTheLeft ? edge.left : width - edge.right - across * drawn
-    const top = height - edge.bottom - PAD * drawn
-    const buttons = { left, top, width: across * drawn, height: PAD * drawn }
-    return { isOnTheLeft, buttons, corner: { left: left + box.left * drawn, top: top + box.top * drawn, width: box.width * drawn, height: box.height * drawn } }
-  }
-  return { walk: place(PAD, quiet.walk, !isSwapped), press: place(PAIR, quiet.press, isSwapped) }
-}
-
-const isIn = ({ left, top, width, height }: Box, x: number, y: number) => x > left && x < left + width && y > top && y < top + height
-const rightOf = ({ left, width }: Box) => left + width
+import { choices, isIn, NONE, placedOn, rightOf, screens } from './sideways'
 
 describe('the quiet corners', () => {
   it.each(screens)('go from 32 points inside each set of buttons out to the edges of %s', (_, phone) => {
@@ -106,15 +75,17 @@ describe('the quiet corners', () => {
 
 /** Where each thing is drawn on the page, for a test page that draws nothing. The pad is 162 across from 100, 100. */
 const PLACES = { pad: new DOMRect(100, 100, PAD, PAD), A: new DOMRect(676, 264, 98, 98), B: new DOMRect(600, 200, 66, 66) }
+let places = PLACES
 const ANY = { left: 0, top: 0, width: 0, height: 0 }
 
 describe('a thumb that just misses', () => {
   beforeEach(() => {
+    places = { ...PLACES }
     vi.stubGlobal('PointerEvent', FingerEvent)
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(PAD)
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(PAD)
     vi.spyOn(HTMLElement.prototype, 'getBoundingClientRect').mockImplementation(function (this: HTMLElement) {
-      return PLACES[this.textContent as 'A' | 'B'] ?? PLACES.pad
+      return places[this.textContent as 'A' | 'B'] ?? places.pad
     })
   })
   afterEach(() => {
@@ -132,9 +103,9 @@ describe('a thumb that just misses', () => {
     return held
   }
 
-  function pair() {
+  function pair(onTap?: (x: number, y: number) => void) {
     const pressed: string[] = []
-    render(<Pair isSwapped={false} isGlass quiet={ANY} hint={null} onA={() => pressed.push('A')} onB={() => pressed.push('B')} />)
+    render(<Pair isSwapped={false} isGlass quiet={ANY} hint={null} onA={() => pressed.push('A')} onB={() => pressed.push('B')} onTap={onTap} />)
     return pressed
   }
 
@@ -164,6 +135,23 @@ describe('a thumb that just misses', () => {
 
     // 3. Check: one each
     expect(tick).toHaveBeenCalledTimes(2)
+  })
+
+  it.each([0.85, 1, 1.15])('the arrows by up to 24 points of the screen steers, when they are drawn at %s', (scale) => {
+    // 1. Set up: the arrows, drawn this large
+    const across = PAD * scale
+    places.pad = new DOMRect(100, 100, across, across)
+    const held = pad('arrows')
+
+    // 2. Do one thing: come down 25 points to the right of them, and then 23
+    const steered = [25, 23].map((off) => {
+      land(100 + across + off, 100 + across / 2)
+      lift()
+      return held.filter(Boolean).length
+    })
+
+    // 3. Check: the first did nothing, and the second walked
+    expect(steered).toEqual([0, 1])
   })
 
   it('the arrows by more than that does nothing, even if it slides on to one', () => {
@@ -206,19 +194,39 @@ describe('a thumb that just misses', () => {
     expect(pressed).toEqual([])
   })
 
-  it('a shows A going down, until it lifts', () => {
+  it('a by enough goes through to the village, when tapping it is the only way you walk', () => {
+    // 1. Set up: A and B, for somebody who chose "Just tap"
+    const tapped: number[][] = []
+    const pressed = pair((x, y) => tapped.push([x, y]))
+
+    // 2. Do one thing: come down 10 points under A, and then 16
+    land(725, 372)
+    lift()
+    land(725, 378)
+
+    // 3. Check: the first is A and nothing else, and the second is a tap on whatever is behind
+    expect(pressed).toEqual(['A'])
+    expect(tapped).toEqual([[725, 378]])
+  })
+
+  it('a shows A going down until it lifts, the same as one that hits', () => {
     // 1. Set up: A and B
     pair()
-    const isDown = () => screen.getByRole('button', { name: 'A' }).dataset.held !== undefined
+    const button = screen.getByRole('button', { name: 'A' })
+    const isDown = () => button.dataset.held !== undefined
 
-    // 2. Do one thing: come down 10 points under A, and lift
+    // 2. Do one thing: come down 10 points under A and lift, and then on it and lift
     const seen = [isDown()]
     land(725, 372)
     seen.push(isDown())
     lift()
     seen.push(isDown())
+    fireEvent.pointerDown(button, { clientX: 725, clientY: 313, pointerId: 1 })
+    seen.push(isDown())
+    fireEvent.pointerUp(button, { pointerId: 1 })
+    seen.push(isDown())
 
-    // 3. Check: up, down, up
-    expect(seen).toEqual([false, true, false])
+    // 3. Check: up, then down and up, twice
+    expect(seen).toEqual([false, true, false, true, false])
   })
 })

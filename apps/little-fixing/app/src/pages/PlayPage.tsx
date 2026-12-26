@@ -87,10 +87,11 @@ function Play({ screen, session }: { screen: Screen, session: Session }) {
 
   // Sideways the buttons lie over the village, so each set keeps the ground round it.
   const quiet = isUpright ? undefined : quietCorners(layout, scaleOf(prefs.sideways.size, shape), prefs.isSwapped)
+  const tapAt = (x: number, y: number) => picture.current?.tapAt(x, y)
   const pad = walk === 'tap'
     ? null
-    : <WalkPad key={`${shape} ${walk}`} walk={walk} hold={session.hold} isGlass={!isUpright} quiet={quiet?.walk} onTap={(x, y) => picture.current?.tapAt(x, y)} />
-  const pair = <Pair isSwapped={prefs.isSwapped} isGlass={!isUpright} quiet={quiet?.press} hint={line ? 'go on' : page ? null : shown.hint} onA={pressA} onB={session.pressB} />
+    : <WalkPad key={`${shape} ${walk}`} walk={walk} hold={session.hold} isGlass={!isUpright} quiet={quiet?.walk} onTap={tapAt} />
+  const pair = <Pair isSwapped={prefs.isSwapped} isGlass={!isUpright} quiet={quiet?.press} hint={line ? 'go on' : page ? null : shown.hint} onA={pressA} onB={session.pressB} onTap={walk === 'tap' ? tapAt : undefined} />
   const room = page && PAGES[page.kind].room
   // Sideways some pages are on the right, and the picture slides over so you can still see yourself.
   const side = !isUpright && room === 'side' ? sideBox(layout, screen) : null
