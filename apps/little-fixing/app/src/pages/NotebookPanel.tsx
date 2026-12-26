@@ -1,13 +1,15 @@
 import type { PageProps } from '@/components/page-props'
 import type { Tab } from '@/features/notebook/Tabs'
+import { dayAndMonth } from '@ld/little-fixing-core'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
+import { Days } from '@/features/notebook/Days'
 import { Orders } from '@/features/notebook/Orders'
 import { People } from '@/features/notebook/People'
 import { Tabs } from '@/features/notebook/Tabs'
 import { VillageMap } from '@/features/notebook/VillageMap'
 
-/** Who needs what, what has been ordered, and where everything is. The clock stops while it is open. */
+/** Who needs what, what day it is and what is coming, what has been ordered, and where everything is. The clock stops while it is open. */
 export function NotebookPanel({ shown, style, play }: PageProps<'notebook'>) {
   const [tab, setTab] = useState<Tab>('people')
   const page = useRef<HTMLDivElement>(null)
@@ -26,6 +28,7 @@ export function NotebookPanel({ shown, style, play }: PageProps<'notebook'>) {
   return (
     <Panel
       title="Notebook"
+      beside={dayAndMonth(shown.save.day)}
       style={style}
       onClose={play.closePage}
       footer={<button type="button" className="btn btn-primary flex-1" onClick={play.closePage}>Close the notebook</button>}
@@ -33,6 +36,7 @@ export function NotebookPanel({ shown, style, play }: PageProps<'notebook'>) {
       <div ref={page}>
         <Tabs value={tab} onChange={setTab} />
         {tab === 'people' ? <People shown={shown} onShow={play.follow} /> : null}
+        {tab === 'days' ? <Days save={shown.save} /> : null}
         {tab === 'orders' ? <Orders save={shown.save} /> : null}
         {tab === 'map' ? <VillageMap shown={shown} onRide={play.catchTram} /> : null}
       </div>

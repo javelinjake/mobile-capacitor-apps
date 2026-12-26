@@ -32,8 +32,8 @@ const ROWS = [5, 11]
 const A_ROW = 7
 const LAMP = { x: 190, feet: 198 }
 const CUSTOMER = { x: 164, feet: 203 }
-/** Whenever you open it, the lamps are on and the sky is half way from rose to blue: the stall at its best. */
-const DUSK = 21 * 60 + 10
+/** Whenever you open it, in any month, the lamps are on and the sky is half way from rose to blue: the stall at its best. */
+const DUSK = lightAt(21 * 60 + 10, 'May')
 
 const CARS = [TONES.teal, TONES.blue, TONES.pink, TONES.coral, TONES.wine, TONES.wine, TONES.coral, TONES.yellow]
 const WHEEL = { x: 84, y: 60, reach: 48 }
@@ -154,7 +154,6 @@ function strollers(busy: number | undefined): Sprite[] {
 
 /** `customer` is whoever is at the table, and `holds` what they have picked up. Nobody, once the evening is over. */
 export function setStall({ save, table, customer, holds }: { save: Save, table: Spot[], customer: Customer | null, holds: string | null }) {
-  const light = lightAt(DUSK)
   const place: Place = {
     paint: paintPier,
     paintLit: () => picture(width, height, (brush) => {
@@ -182,8 +181,8 @@ export function setStall({ save, table, customer, holds }: { save: Save, table: 
       ...(customer && holds ? [{ name: 'holds', x: CUSTOMER.x, feet: CUSTOMER.feet - 27, layer: 'over', looks: { plain: () => icon(holds) } } satisfies Sprite] : []),
     ],
   }
-  const paint = setStill(place, light)
+  const paint = setStill(place, DUSK)
   return (brush: Brush, now: number, isCalm: boolean) => {
-    paint(brush, { save, now, isCalm, lamps: light.lamps, you: { x: 0, y: 0 } })
+    paint(brush, { save, now, isCalm, lamps: DUSK.lamps, you: { x: 0, y: 0 } })
   }
 }

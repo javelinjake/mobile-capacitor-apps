@@ -99,8 +99,8 @@ describe('somebody nobody could find', () => {
   })
 
   it('is Wren again when all she could tell you is who Ida is, until you have met Ida', () => {
-    // 1. Set up: she could ask about the star map, and you have not been up the hill, and then you have
-    const [before, after] = [['meeting-ida'], []].map(unseen => nearlyDone(['star-map-pins', 'dome-wheel', 'walking-stick-foot', 'lens-gear'], unseen, { minute: 660 }))
+    // 1. Set up: November, when she could ask about the star map, and you have not been up the hill, and then you have
+    const [before, after] = [['meeting-ida'], []].map(unseen => nearlyDone(['star-map-pins', 'dome-wheel', 'walking-stick-foot', 'lens-gear'], unseen, { day: 43, minute: 660 }))
 
     // 2. Do one thing: look for her both times
     const found = [roomOf(before!, 'Wren'), roomOf(after!, 'Wren')]

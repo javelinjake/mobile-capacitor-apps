@@ -6,7 +6,7 @@ import { useEffect, useRef, useState } from 'react'
 import { haptics } from '@/lib/feedback'
 import { useThumb } from './use-thumb'
 
-type Hold = (who: string, direction: Direction | null) => void
+export type Hold = (who: string, direction: Direction | null) => void
 
 const ME = 'pad'
 /** How far the knob can travel, in points. */

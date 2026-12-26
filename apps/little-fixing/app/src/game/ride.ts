@@ -69,3 +69,5 @@ export function createTram(village: Village) {
     },
   }
 }
+
+export type Tram = ReturnType<typeof createTram>

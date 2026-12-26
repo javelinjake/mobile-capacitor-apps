@@ -2,24 +2,20 @@ import type { RoomId } from '../places/types'
 import type { Save, Village, Who } from '../rules/types'
 import type { Next } from './guide'
 import { inASentence } from '../places/names'
-import { whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
 import { BEDTIME } from '../rules/calendar'
 import { isDone } from '../rules/items'
-import { canGo } from '../rules/jobs'
 import { lit, seen, today } from '../story/when'
-import { guide, isStuck, jobState, nextFor } from './guide'
+import { guide, isStuck, nextFor } from './guide'
+import { jobState } from './job-state'
 import { isLastTramWaiting, noteWaiting, sceneAhead } from './scenes'
-import { wantsYou } from './talk'
+import { isInReach, wantsYou } from './talk'
 
 /** The line at the bottom for somebody finding their own way: how much there is to do, and never which of it to do first. */
 
 /** Whoever has something to say to you, somewhere you can walk to. */
 export function whoElse(village: Village, save: Save): Who[] {
-  return wantsYou(village, save).filter((who) => {
-    const place = whereIs(village, save, who)
-    return place && canGo(save, rooms[place.room].area)
-  })
+  return wantsYou(village, save).filter(who => isInReach(village, save, who))
 }
 
 const some = (count: number, one: string, many: string) => count === 0 ? [] : [`${count} ${count === 1 ? one : many}`]

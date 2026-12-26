@@ -40,3 +40,5 @@ function createFootprints(village: Village) {
     return tiles
   }
 }
+
+export type Way = ReturnType<typeof createWay>

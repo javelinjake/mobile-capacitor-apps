@@ -73,7 +73,7 @@ export function elsewhere(village: Village, save: Save): string {
 }
 
 /** "Len and Pat are after a word." */
-function afterAWord(names: readonly string[]): string {
+export function afterAWord(names: readonly string[]): string {
   const list = names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0]
   return `${list} ${names.length > 1 ? 'are' : 'is'} after a word.`
 }

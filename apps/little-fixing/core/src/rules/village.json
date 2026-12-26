@@ -196,10 +196,12 @@
       "bedtime": 1200,
       "quietFrom": 1320,
       "nodOff": 1500,
-      "dryUntil": 2
+      "dryUntil": 2,
+      "longestSleepIn": 7
     },
     "asking": {
-      "morningsBetween": 3
+      "fewestMornings": 1,
+      "mostMornings": 3
     },
     "plastic": {
       "printsInASpool": 9,
@@ -253,6 +255,20 @@
       "February": { "dry": 40, "wind": 20, "rain": 20, "fog": 5, "snow": 15 },
       "March": { "dry": 40, "wind": 30, "rain": 25, "fog": 5 },
       "April": { "dry": 45, "wind": 10, "rain": 45 }
+    },
+    "daylight": {
+      "May": { "goldUntil": 600, "orangeFrom": 960, "roseFrom": 1140, "blueFrom": 1260 },
+      "June": { "goldUntil": 570, "orangeFrom": 1080, "roseFrom": 1230, "blueFrom": 1320 },
+      "July": { "goldUntil": 570, "orangeFrom": 1080, "roseFrom": 1215, "blueFrom": 1305 },
+      "August": { "goldUntil": 600, "orangeFrom": 1020, "roseFrom": 1155, "blueFrom": 1245 },
+      "September": { "goldUntil": 600, "orangeFrom": 960, "roseFrom": 1095, "blueFrom": 1185 },
+      "October": { "firstLight": 435, "goldUntil": 615, "orangeFrom": 900, "roseFrom": 1020, "blueFrom": 1110 },
+      "November": { "firstLight": 435, "goldUntil": 615, "orangeFrom": 840, "roseFrom": 945, "blueFrom": 1020 },
+      "December": { "firstLight": 470, "goldUntil": 630, "orangeFrom": 825, "roseFrom": 930, "blueFrom": 990 },
+      "January": { "firstLight": 470, "goldUntil": 630, "orangeFrom": 840, "roseFrom": 945, "blueFrom": 1020 },
+      "February": { "firstLight": 430, "goldUntil": 615, "orangeFrom": 885, "roseFrom": 1005, "blueFrom": 1080 },
+      "March": { "goldUntil": 600, "orangeFrom": 930, "roseFrom": 1065, "blueFrom": 1140 },
+      "April": { "goldUntil": 600, "orangeFrom": 960, "roseFrom": 1125, "blueFrom": 1230 }
     },
     "shells": {
       "partsForOne": 5
@@ -620,6 +636,7 @@
       "big": false,
       "pays": 40,
       "sells": 18,
+      "from": 6,
       "needs": [
         "radio-knob"
       ],
@@ -648,6 +665,7 @@
       "big": false,
       "pays": 20,
       "sells": 6,
+      "from": 8,
       "needs": [
         "letterbox-flap"
       ],
@@ -722,6 +740,7 @@
       "big": false,
       "pays": 18,
       "sells": 11,
+      "from": 30,
       "needs": [
         "hatch-catch"
       ],
@@ -772,6 +791,7 @@
       "big": false,
       "pays": 20,
       "sells": 12,
+      "from": 17,
       "needs": [
         "crane-switch"
       ],
@@ -799,6 +819,7 @@
       "big": false,
       "pays": 24,
       "sells": 16,
+      "from": 12,
       "needs": [
         "crane-switch"
       ],
@@ -823,6 +844,7 @@
       "big": true,
       "pays": 36,
       "sells": 7,
+      "from": 29,
       "needs": [
         "tide-clock-hand"
       ]
@@ -895,6 +917,7 @@
       "big": false,
       "pays": 14,
       "sells": 9,
+      "from": 11,
       "needs": [
         "salt-shaker-lid"
       ],
@@ -926,6 +949,7 @@
       "big": true,
       "pays": 90,
       "sells": 40,
+      "from": 16,
       "needs": [
         "crane-switch",
         "reel-handle"
@@ -986,6 +1010,7 @@
       "big": true,
       "pays": 28,
       "sells": 21,
+      "from": 23,
       "needs": [
         "water-butt-tap"
       ],
@@ -1064,6 +1089,7 @@
       "big": false,
       "pays": 14,
       "sells": 10,
+      "from": 14,
       "needs": [
         "hive-spacers"
       ],
@@ -1115,6 +1141,7 @@
       "big": false,
       "pays": 15,
       "sells": 13,
+      "from": 18,
       "needs": [
         "vent-clips"
       ],
@@ -1146,6 +1173,7 @@
       "big": false,
       "pays": 60,
       "sells": 20,
+      "from": 22,
       "needs": [
         "hive-spacers"
       ],
@@ -1227,6 +1255,7 @@
       "big": false,
       "pays": 26,
       "sells": 24,
+      "from": 31,
       "needs": [
         "coin-scoop"
       ],
@@ -1279,6 +1308,7 @@
       "big": false,
       "pays": 34,
       "sells": 16,
+      "from": 34,
       "needs": [
         "hook-a-duck-rings"
       ]
@@ -1513,6 +1543,7 @@
       "big": false,
       "pays": 24,
       "sells": 17,
+      "from": 29,
       "needs": [
         "ticket-machine-gear"
       ],
@@ -1542,6 +1573,7 @@
       "big": false,
       "pays": 20,
       "sells": 14,
+      "from": 44,
       "needs": [
         "signal-lever-cap"
       ],
@@ -1573,6 +1605,7 @@
       "big": true,
       "pays": 70,
       "sells": 28,
+      "from": 29,
       "needs": [
         "big-wheel-gear",
         "ticket-machine-gear"
@@ -1625,6 +1658,7 @@
       "big": false,
       "pays": 0,
       "sells": 12,
+      "from": 30,
       "needs": [
         "works-door-crank"
       ],
@@ -1652,6 +1686,7 @@
       "big": false,
       "pays": 30,
       "sells": 15,
+      "from": 32,
       "needs": [
         "steam-tap-knob",
         "works-door-crank"
@@ -1680,6 +1715,7 @@
       "big": true,
       "pays": 0,
       "sells": 30,
+      "from": 38,
       "needs": [
         "works-door-crank"
       ],
@@ -1707,6 +1743,7 @@
       "big": false,
       "pays": 50,
       "sells": 25,
+      "from": 36,
       "needs": [
         "pattern-drawer-pulls"
       ],
@@ -1738,6 +1775,7 @@
       "big": true,
       "pays": 60,
       "sells": 32,
+      "from": 40,
       "needs": [
         "telescope-focus-knob"
       ]
@@ -1761,6 +1799,7 @@
       "big": false,
       "pays": 20,
       "sells": 5,
+      "from": 43,
       "needs": [
         "missing-f",
         "telescope-focus-knob"
@@ -1785,6 +1824,7 @@
       "big": false,
       "pays": 25,
       "sells": 13,
+      "from": 43,
       "needs": [
         "dome-wheel"
       ]

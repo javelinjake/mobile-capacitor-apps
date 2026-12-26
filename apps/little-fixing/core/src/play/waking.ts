@@ -8,12 +8,13 @@ import { sceneIn } from './scenes'
 
 /** What you are told as you wake up. */
 
-export type Night = 'slept' | 'nodded-off' | 'nodded-off-sitting'
+export type Night = 'slept' | 'slept-in' | 'nodded-off' | 'nodded-off-sitting'
 
-const HOW: Record<Night, typeof told.morning> = {
-  'slept': told.morning,
-  'nodded-off': told.noddedOff,
-  'nodded-off-sitting': told.noddedOffSitting,
+const HOW: Record<Night, (morning: Save) => typeof told.morning> = {
+  'slept': () => told.morning,
+  'slept-in': ({ day }) => told.sleptIn(day),
+  'nodded-off': () => told.noddedOff,
+  'nodded-off-sitting': () => told.noddedOffSitting,
 }
 
 /** Explains something new, the first time only. */
@@ -26,18 +27,26 @@ const MOST_BOXES = 3
 
 /**
  * `morning` is the save after the night, and `evening` the one before it. How you slept, then what yesterday’s repairs
- * have changed or something new, then what is ready. That is three boxes, and it stays at three: with two repairs to
- * speak of, a good night’s sleep goes without saying, and then so does what is ready, which the light by the printers says
- * as well. Only the repairs are never left out, however many there were, because nothing else ever explains them.
+ * have changed or something new, then what is ready, then the weather. That is three boxes at most, and it stays at three:
+ * the weather is the first to go, then with two repairs to speak of a good night’s sleep goes without saying, and then so
+ * does what is ready, which the light by the printers says as well. Only the repairs are never left out, however many there
+ * were, because nothing else ever explains them.
  */
 export function wake(village: Village, evening: Save, morning: Save, night: Night): Outcome {
+  if (morning.day === evening.day)
+    return { save: morning, says: [] }
   const changes = Object.entries(told.changes).filter(([id]) => morning.fitted[id]?.day === evening.day).flatMap(([, says]) => says)
   const { save, says } = changes.length > 0 ? { save: morning, says: changes } : somethingNew(village, morning)
-  // A scene that starts the day speaks for itself. Nodding off has to be said: you are not where you were.
-  const how = night === 'slept' && (changes.length > 1 || sceneIn(village, morning, 'bedroom')) ? [] : HOW[night]
+  // A scene that starts the day speaks for itself. Nodding off has to be said: you are not where you were. So has sleeping in.
+  const isScene = sceneIn(village, morning, 'bedroom') !== null
+  const how = night === 'slept' && (changes.length > 1 || isScene) ? [] : HOW[night](morning)
   const ready = morning.shelf.length - evening.shelf.length
-  const isRoom = how.length + says.length < MOST_BOXES
-  return { save, says: [...how, ...says, ...(ready > 0 && isRoom ? told.readyThisMorning(ready) : [])] }
+  const boxes = [...how, ...says]
+  if (ready > 0 && boxes.length < MOST_BOXES)
+    boxes.push(...told.readyThisMorning(ready))
+  if (!isScene && boxes.length < MOST_BOXES)
+    boxes.push(...told.weatherThisMorning(morning))
+  return { save, says: boxes }
 }
 
 function somethingNew(village: Village, save: Save): Outcome {

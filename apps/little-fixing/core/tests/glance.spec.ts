@@ -119,7 +119,7 @@ describe('the line at the bottom, when you are finding your own way', () => {
       asked: ['radio-knob'],
       measured: ['radio-knob'],
       printers: [{ id: 'printer-1', kind: 'small', job: { part: 'radio-knob', plastic: 'ASA', left: 40, takes: 40 } }],
-      lastFitted: Object.fromEntries(village.parts.map(({ who }) => [who, 1])),
+      lastFitted: Object.fromEntries(village.parts.map(({ who }) => [who, 2])),
     })
 
     // 2. Do one thing: read it
@@ -131,9 +131,10 @@ describe('the line at the bottom, when you are finding your own way', () => {
 
   it('still tells you the news that nobody else would', () => {
     // 1. Set up: the note under the works door, Bex gone on up to the lens, and the light about to come on
-    const note = lateOn(['telescope-focus-knob', 'dome-wheel', 'star-map-pins', 'walking-stick-foot', 'lighthouse-door-handle', 'lens-gear'], [])
+    // It is October before there is any word from Ida.
+    const note = lateOn(['telescope-focus-knob', 'dome-wheel', 'star-map-pins', 'walking-stick-foot', 'lighthouse-door-handle', 'lens-gear'], [], { day: 40 })
     const early = note.seen.filter(id => scenes.find(scene => scene.id === id)!.asks !== 'telescope-focus-knob')
-    const saves = [{ ...note, seen: early, asked: [] }, lateOn(['lens-gear'], ['the-dark-lens'], { lastFitted: { Ida: 29 } }), lateOn([], ['the-light', 'last-tram'])]
+    const saves = [{ ...note, seen: early, asked: [] }, lateOn(['lens-gear'], ['the-dark-lens'], { lastFitted: { Ida: 30 } }), lateOn([], ['the-light', 'last-tram'])]
 
     // 2. Do one thing: read each
     const words = saves.map(save => way(save).words)

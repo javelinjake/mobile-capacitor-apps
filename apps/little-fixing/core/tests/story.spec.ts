@@ -54,15 +54,19 @@ const tries: Record<string, () => Line[][]> = {
   spoolBought: () => [told.spoolBought('Nylon', 9)],
   cannotAfford: () => [told.cannotAfford(name)],
   isAsking: () => [told.isAsking(who)],
+  // Wednesday is the longest a day of the week gets, and a whole week away it is next Wednesday.
+  sleepInUntil: () => [1, 2, 3].map(day => [{ who: null, words: told.sleepInUntil(day, day === 3 ? 10 : 3) }]),
+  sleptIn: () => [1, 2, 3, 4, 5, 6, 7].map(told.sleptIn),
+  weatherThisMorning: () => Array.from({ length: 84 }, (_, index) => told.weatherThisMorning({ seed: 1, day: index + 1 })),
 }
 /** These give back a bit of a sentence, or a person, and not a line. */
-const NOT_LINES = ['howLong', 'isOrAre', 'whoCarries']
+const NOT_LINES = ['howLong', 'isOrAre', 'untilWhen', 'whoCarries']
 
 /** Every line there is, with where it came from. */
 function everything(): { from: string, words: string }[] {
   const from = (where: string, words: string[]) => words.map(entry => ({ from: where, words: entry }))
   const lines = (where: string, says: Line[]) => from(where, says.map(({ words }) => words))
-  const { first, changes, placeBought, gearBought, ...rest } = told
+  const { first, changes, placeBought, gearBought, weatherLines, ...rest } = told
   return [
     ...Object.entries(partWords).flatMap(([id, { asks, fitted: goesIn, watching: _, ...others }]) => [...lines(id, asks), ...lines(id, goesIn), ...from(id, Object.values(others))]),
     ...Object.entries(idle).flatMap(([id, says]) => from(id, says.map(line => line.says))),
@@ -70,7 +74,7 @@ function everything(): { from: string, words: string }[] {
     ...chats.flatMap(({ id, says }) => lines(id, says)),
     ...customers.flatMap(({ id, ...says }) => from(id, Object.values(says).map(words => fill(words, { thing: longest(things), price: '£999', who })))),
     ...orderNotes.flatMap(({ from: sender, note }) => from(sender, [sender, note ?? sender])),
-    ...[first, changes, placeBought, gearBought].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
+    ...[first, changes, placeBought, gearBought, weatherLines].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
     ...Object.entries(rest).flatMap(([id, says]) => Array.isArray(says) ? lines(id, says) : []),
     ...Object.entries(tries).flatMap(([id, run]) => run().flatMap(says => lines(id, says))),
   ]
@@ -245,8 +249,8 @@ describe('the scenes', () => {
   })
 
   it('let the note ask, because nobody can walk up to Ida yet', () => {
-    // 1. Set up: a shop, a ticket and the works open, before the drawers have handles and after
-    const works = saveWith({ day: 20, open: everywhere, hasTicket: true, place: 'shop', fitted: fitted('works-door-crank') })
+    // 1. Set up: October, with a shop, a ticket and the works open, before the drawers have handles and after
+    const works = saveWith({ day: 40, open: everywhere, hasTicket: true, place: 'shop', fitted: fitted('works-door-crank') })
     const drawers = { ...works, fitted: { ...works.fitted, ...fitted('pattern-drawer-pulls') } }
 
     // 2. Do one thing: read it, when it is there

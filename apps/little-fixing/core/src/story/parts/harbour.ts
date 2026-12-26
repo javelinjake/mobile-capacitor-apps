@@ -41,6 +41,7 @@ export const harbourParts: Record<string, PartWords> = {
     carry: 'the pad',
     where: 'on the harbour wall',
     broken: 'The fog bell. You give it a small push. Clank.',
+    notYet: 'There’s no fog to ring it for. A clank will do until there is.',
     asks: [mags('Fog bell’s gone from a bong to a clank. Boats find the clank confusing.')],
     waiting: 'Give it a clout! Go on! Then you’ll know what we’re all living with!',
     measured: 'A bare metal clapper. It hits that bell all night long, so it wants something with some give.',
@@ -65,6 +66,7 @@ export const harbourParts: Record<string, PartWords> = {
     carry: 'the plugs',
     where: 'along the quay',
     broken: 'Six fenders, going down slowly. One of them is making a noise about it.',
+    notYet: 'Slowly is the word. They’ve got a good while left in them yet.',
     asks: [
       noor('Regulations require six fenders.'),
       noor('I have six fenders and no plugs, so I have six balloons that leak.'),
@@ -80,6 +82,7 @@ export const harbourParts: Record<string, PartWords> = {
     carry: 'the hand',
     where: 'on the harbour wall',
     broken: 'A clock for the tide, with no hand. Somebody has chalked “soon” on it.',
+    notYet: 'The sea’s keeping its own time for now. Nobody’s been caught out by it this week.',
     asks: [noor('The tide clock has lost its hand. Everyone’s been guessing, and the sea has not been kind.')],
     waiting: 'It’s on the wall, above the wet part. The wet part moves. That is the difficulty.',
     measured: 'The spindle, and how long the hand should be. That wall gets every sort of weather there is.',
@@ -92,6 +95,7 @@ export const harbourParts: Record<string, PartWords> = {
     carry: 'the clips',
     where: 'over the quay',
     broken: 'A long cable over the quay, with nothing hanging from it but drips.',
+    notYet: 'It’s light until late at the moment. Nobody’s missed the lanterns yet.',
     asks: [
       noor('I’d like the quay lit on Fridays.'),
       noor('I can’t open the harbour at night. I can open a market.'),
@@ -139,6 +143,7 @@ export const harbourParts: Record<string, PartWords> = {
     carry: 'the tops',
     where: 'outside the chip shop',
     broken: 'Some posts and a rope. Every post is sharp on top, and exactly as high as an elbow.',
+    notYet: 'The posts are fine until there’s a queue. There isn’t one yet.',
     asks: [
       kit('People catch their elbows on my queue posts.'),
       kit('One man did it twice. On purpose, I think.'),
@@ -154,6 +159,7 @@ export const harbourParts: Record<string, PartWords> = {
     carry: 'the gear',
     where: 'by the pier gates',
     broken: 'A gearbox the size of a wardrobe. One gear in there has no teeth left to speak of.',
+    notYet: 'It’s held still for twenty years. It can hold on a little longer.',
     asks: [
       olwen('You’re the one with the printer?'),
       olwen('I’ve a wheel on that pier that hasn’t turned in twenty years.'),

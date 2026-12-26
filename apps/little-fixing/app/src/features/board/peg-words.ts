@@ -1,5 +1,5 @@
 import type { Part, Save } from '@ld/little-fixing-core'
-import { areaName, hasCracked, isDone, isUnsigned, partWords, stillToPrint, told, village, wantsAnother } from '@ld/little-fixing-core'
+import { areaName, dayInWords, hasCracked, isDone, isUnsigned, partWords, stillToPrint, told, village, wantsAnother } from '@ld/little-fixing-core'
 
 /** What the pegboard says about one hook. A part nobody has asked for is never named: it is just a hook. */
 
@@ -27,7 +27,7 @@ export function pegStory(save: Save, part: Part): string {
     return 'An empty hook. Somebody needs this one, and hasn’t said so yet.'
   if (state === 'asked')
     return `${isSecret ? 'Somebody' : part.who} wants this. ${howFar(save, part)}`
-  return `For ${isSecret ? 'somebody' : part.who}, day ${save.fitted[part.id]!.day}. ${since(save, part)}`
+  return `For ${isSecret ? 'somebody' : part.who}, on ${dayInWords(save.fitted[part.id]!.day, save.day)}. ${since(save, part)}`
 }
 
 function howFar(save: Save, { id, pieces = 1 }: Part): string {

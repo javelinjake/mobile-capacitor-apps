@@ -219,15 +219,17 @@ describe('the line at the bottom, when somebody has gone on ahead', () => {
     expect(isUpThere).toEqual([false, true, false, false])
   })
 
-  it('never has you saving up for a place that nothing left to mend needs', () => {
+  it('never has you saving up for a place that nothing left to mend needs, and sends you to bed instead', () => {
     // 1. Set up: only the lens gear left, which Ida will not ask for yet, in bay one and then in bay two
     const saves = (['works-1', 'works-2'] as const).map(place => lateOn(['lens-gear'], [], { place, lastFitted: { Ida: 24 } }))
 
     // 2. Do one thing: ask what is next
-    const words = saves.map(save => guide(village, save).words)
+    const [saving, waiting] = saves.map(save => guide(village, save))
 
-    // 3. Check: the gear is made in bay two, and nothing is made in bay three
-    expect(words).toEqual(['Saving up for the works, bay 2, £700', 'Nobody needs anything. Have a wander'])
+    // 3. Check: the gear is made in bay two, and nothing is made in bay three, so there is only the morning Ida asks to wait for
+    const bed = { room: 'bedroom', thing: 'bed' }
+    expect(saving).toEqual({ words: 'Saving up for the works, bay 2, £700', to: bed })
+    expect(waiting).toEqual({ words: 'Nobody needs you until Saturday. There’s bed', to: bed })
   })
 })
 

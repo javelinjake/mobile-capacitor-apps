@@ -1,4 +1,5 @@
 import { picture, stamp } from '../paint'
+import { DAYS } from './days'
 import { HARBOUR_AND_ALLOTMENTS } from './harbour-and-allotments'
 import { HOME_AND_STREET } from './home-and-street'
 import { INK } from './ink'
@@ -9,7 +10,8 @@ import { WORKS_TO_LIGHTHOUSE } from './works-to-lighthouse'
 
 /**
  * A small picture of everything you can make, buy or be handed. Ids are the ones in `village.json`, and these:
- * `parcel`, `coin`, `ticket`, `drawing-quarter`, `lens-gear-piece`, and `spool-PLA` with one for each other plastic.
+ * `parcel`, `coin`, `ticket`, `drawing-quarter`, `lens-gear-piece`, and `spool-PLA` with one for each other plastic. What is
+ * on a day of the calendar is in `days.ts`.
  */
 export const ICONS: Record<string, readonly string[]> = {
   ...HOME_AND_STREET,
@@ -18,6 +20,7 @@ export const ICONS: Record<string, readonly string[]> = {
   ...WORKS_TO_LIGHTHOUSE,
   ...THINGS,
   ...SPOOLS,
+  ...DAYS,
 }
 
 /** How wide and high an icon is painted: 12 pixels of drawing, and one of outline all round. */

@@ -1,10 +1,11 @@
 import type { Goal } from '../places/route'
 import type { RoomId } from '../places/types'
 import type { PlaceId, Save, Village } from '../rules/types'
+import type { JobState } from './job-state'
 import { clockWords } from '../clock'
 import { pounds } from '../money'
 import { inASentence } from '../places/names'
-import { ROOM_OF, whereIs } from '../places/people'
+import { ROOM_OF } from '../places/people'
 import { rooms } from '../places/rooms'
 import { gearCosts, whyNotGear } from '../rules/buying'
 import { BEDTIME, QUIET_FROM } from '../rules/calendar'
@@ -12,14 +13,15 @@ import { ownPrinters, packsItself } from '../rules/helpers'
 import { find } from '../rules/items'
 import { asksToday, bigEnough, isForJob, pickUp, wantsAnother } from '../rules/jobs'
 import { partWords } from '../story/parts'
-import { isOrAre } from '../story/told'
+import { isOrAre, untilWhen } from '../story/told'
 import { lit, seen, today } from '../story/when'
+import { jobState } from './job-state'
 import { isLastTramWaiting, noteWaiting, sceneAhead, starOf } from './scenes'
+import { sleepsInUntil } from './sleeping-in'
 import { counterOf, isPatIn, nextPlace, ordersToPrint, snag } from './snags'
+import { isInReach } from './talk'
 
 /** What to do next, and where it is: the line at the bottom, the notebook, and the footprints. */
-
-export type JobState = 'held' | 'ready' | 'printing' | 'measured' | 'asked'
 
 /** The room your printers are in. */
 export const WORK_ROOM: Record<PlaceId, RoomId> = {
@@ -29,17 +31,6 @@ export const WORK_ROOM: Record<PlaceId, RoomId> = {
   'works-1': 'works',
   'works-2': 'works',
   'works-3': 'works',
-}
-
-/** How far a job in the notebook has got. */
-export function jobState(save: Save, id: string): JobState {
-  if (save.carrying.some(isForJob(id)))
-    return 'held'
-  if (save.shelf.some(isForJob(id)))
-    return 'ready'
-  if (save.printers.some(({ job }) => job && isForJob(id)(job)))
-    return 'printing'
-  return save.measured.includes(id) ? 'measured' : 'asked'
 }
 
 export interface Next {
@@ -123,7 +114,7 @@ export function guide(village: Village, save: Save, following: string | null = n
   const ahead = sceneAhead(village, save)
   if (ahead)
     return { words: ahead.leads!, to: { who: starOf(ahead)! } }
-  const somebody = asksToday(village, save).find(({ who }) => whereIs(village, save, who))
+  const somebody = asksToday(village, save).find(({ who }) => isInReach(village, save, who))
   if (somebody && !isLate)
     return { words: `${somebody.who} is after a word`, to: { who: somebody.who } }
   const note = noteWaiting(village, save)
@@ -157,5 +148,13 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
     return BED
   // Only while something is still to mend that takes the room: nobody needs bay three.
   const place = village.parts.some(part => !save.fitted[part.id] && !bigEnough(village, save, part.place)) ? nextPlace(village, save) : null
-  return stuck[0] ?? place ?? { words: 'Nobody needs anything. Have a wander', to: null }
+  if (stuck[0] ?? place?.to)
+    return stuck[0] ?? place!
+  // An empty day. There is nowhere to send you but bed, and that goes past all of them at once. What you are saving up for is
+  // what the wait is about, so that is said before how long it is.
+  const until = sleepsInUntil(village, save)
+  const to = until ? BED.to : null
+  if (place)
+    return { ...place, to }
+  return { words: until ? `Nobody needs you until ${untilWhen(save.day, until)}. There’s bed` : 'Nobody needs anything. Have a wander', to }
 }

@@ -1,0 +1,91 @@
+import type { Save } from '../src/rules/types'
+import { describe, expect, it } from 'vitest'
+import { talkTo } from '../src/play/talk'
+import { wake } from '../src/play/waking'
+import { DAY_STARTS, monthOf } from '../src/rules/calendar'
+import { sleep } from '../src/rules/day'
+import { village } from '../src/rules/village'
+import { isBankHoliday, weatherOn } from '../src/rules/weather'
+import * as told from '../src/story/told'
+import { everywhere, fitted, saveWith } from './save-with'
+
+/** Goes to bed at nine on the night before this day, and wakes up on it. */
+function wakeOn(day: number, changes: Partial<Save> = {}) {
+  const evening = saveWith({ day: day - 1, minute: 21 * 60, seen: ['first-morning', 'first-order'], fitted: fitted('gate-handle'), ...changes })
+  return wake(village, evening, sleep(village, evening), 'slept').says
+}
+/** The first day of this weather in some village, after the days that are always dry. */
+const dayOf = (weather: string, seed: number) => Array.from({ length: 82 }, (_, index) => index + 3).find(day => weatherOn({ seed, day }) === weather)!
+
+describe('the weather, as you wake up', () => {
+  it('is one line when there is some, and nothing at all when it is dry', () => {
+    // 1. Set up: the first windy, wet, foggy, snowy and dry mornings in one village
+    const mornings = ['wind', 'rain', 'fog', 'snow', 'dry'].map(weather => ({ weather, day: dayOf(weather, 9) }))
+
+    // 2. Do one thing: wake up on each
+    const says = mornings.map(({ day }) => wakeOn(day, { seed: 9 }))
+
+    // 3. Check: how you slept, and then the weather, in words of its own
+    const lines = Object.values(told.weatherLines).map(all => all.map(({ words }) => words))
+    expect(says.map(boxes => boxes.length)).toEqual([2, 2, 2, 2, 1])
+    expect(says.every(boxes => boxes[0] === told.morning[0])).toBe(true)
+    expect(says.slice(0, 4).map((boxes, index) => lines[index]!.includes(boxes[1]!.words))).toEqual([true, true, true, true])
+  })
+
+  it('is never in the way: it goes unsaid when there are three boxes already', () => {
+    // 1. Set up: a wet morning, after a night with two repairs to speak of and one print finished
+    const day = dayOf('rain', 9)
+    const yesterday = { day: day - 1, plastic: 'PETG' as const, pieces: 1 }
+    const printing = { id: 'printer-1', kind: 'small' as const, job: { part: 'radio-knob', plastic: 'PETG' as const, left: 30, takes: 60 } }
+    const busy: Partial<Save> = { seed: 9, open: everywhere, fitted: { ...fitted('gate-handle'), 'reel-handle': yesterday, 'lantern-clips': yesterday }, asked: ['radio-knob'], measured: ['radio-knob'], printers: [printing] }
+
+    // 2. Do one thing: wake up, and wake up again in the same rain with nothing to speak of
+    const [full, empty] = [wakeOn(day, busy), wakeOn(day, { seed: 9 })]
+
+    // 3. Check: three boxes and not a word about it, and then a word
+    const isWeather = ({ words }: { words: string }) => told.weatherLines.rain.some(line => line.words === words)
+    expect([full.length, full.some(isWeather)]).toEqual([3, false])
+    expect(empty.some(isWeather)).toBe(true)
+  })
+
+  it('does not say the same thing two wet mornings running', () => {
+    // 1. Set up: every pair of wet mornings in a year of one village, with no bank holiday in them
+    const isWet = (day: number) => weatherOn({ seed: 9, day }) === 'rain' && !isBankHoliday(day)
+    const pairs = Array.from({ length: 80 }, (_, index) => index + 3).filter(day => isWet(day) && isWet(day + 1))
+
+    // 2. Do one thing: wake up on both mornings of each
+    const said = pairs.map(day => [day, day + 1].map(each => wakeOn(each, { seed: 9 }).at(-1)!.words))
+
+    // 3. Check: there are some, and the second is never the first again
+    expect(pairs.length).toBeGreaterThan(0)
+    expect(said.filter(([first, second]) => first === second)).toEqual([])
+  })
+
+  it('leaves a morning that starts with a scene to the scene', () => {
+    // 1. Set up: the light came back last night, in a village where the next morning is wet, and where it is dry
+    const [wet, dry] = ['rain', 'dry'].map(weather => Array.from({ length: 200 }, (_, seed) => seed).find(seed => weatherOn({ seed, day: 47 }) === weather)!)
+    const lit = { ...fitted(...village.parts.map(({ id }) => id)), 'lens-gear': { day: 46, plastic: 'Nylon' as const, pieces: 8 } }
+    const seen = ['first-morning', 'first-order', 'the-light', 'last-tram']
+
+    // 2. Do one thing: wake up on the morning after in both
+    const says = [wet!, dry!].map(seed => wakeOn(47, { seed, fitted: lit, seen }))
+
+    // 3. Check: Bex speaks first, and nobody mentions the rain
+    expect(says[0]).toEqual(says[1])
+  })
+
+  it('rains on the bank holiday, in every village, and two people say so', () => {
+    // 1. Set up: August’s Monday, in twenty villages
+    const seeds = Array.from({ length: 20 }, (_, seed) => seed)
+    const day = 22
+
+    // 2. Do one thing: wake up on it, and stop to talk to Pat all the way through the morning
+    const mornings = seeds.map(seed => wakeOn(day, { seed }))
+    const said = Array.from({ length: 30 }, (_, step) => talkTo(village, saveWith({ day, minute: DAY_STARTS + step * 7, open: ['home', 'street'], fitted: fitted(...village.parts.map(({ id }) => id)), seen: ['first-morning'] }), 'Pat').says[0]!.words)
+
+    // 3. Check: the same line for everybody, and Pat has something to say about it too
+    expect(monthOf(day)).toBe('August')
+    expect(mornings.map(boxes => boxes.at(-1))).toEqual(seeds.map(() => told.bankHoliday[0]))
+    expect(said.some(words => words.includes('bank holiday'))).toBe(true)
+  })
+})

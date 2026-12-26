@@ -1,0 +1,113 @@
+import type { Outcome, Tile, Village } from '@ld/little-fixing-core'
+import type { Cast } from './cast'
+import type { StallKeeper } from './evening'
+import type { Fade } from './fade'
+import type { InFront } from './in-front'
+import type { Now } from './now'
+import type { Pages } from './pages'
+import type { Talk } from './talk'
+import type { Thumbs } from './thumbs'
+import type { Walker } from './walker'
+import { press, walkTo } from '@ld/little-fixing-core'
+
+interface Around {
+  village: Village
+  now: Now
+  roll: () => number
+  thumbs: Thumbs
+  walker: Walker
+  cast: Cast
+  pages: Pages
+  fade: Fade
+  talk: Talk
+  stall: StallKeeper
+  inFront: InFront
+  apply: (outcome: Outcome) => void
+  playDue: () => boolean
+}
+
+/** What you press: A for whatever is in front of you, B to close things, and a tap to walk somewhere. */
+export function createHands({ village, now, roll, thumbs, walker, cast, pages, fade, talk, stall, inFront, apply, playDue }: Around) {
+  /** The tile you last tapped. */
+  let heading: Tile | null = null
+
+  /** What the stall took goes in with the rest of the day's money, before you see what it came to. */
+  function beforeBed(outcome: Outcome): Outcome {
+    const { then } = outcome
+    const packed = typeof then === 'object' && then.kind === 'bedtime' ? stall.packUp(outcome.save) : null
+    return packed ? { ...packed, then } : outcome
+  }
+
+  /** True when it did something here. False leaves a page's own main button to do it. */
+  function pressA(): boolean {
+    if (fade.isOn || talk.isWaiting)
+      return true
+    if (talk.isOn) {
+      talk.next()
+      return true
+    }
+    if (pages.top)
+      return false
+    if (now.isSitting) {
+      now.isSitting = false
+      return true
+    }
+    if (walker.isMoving) {
+      now.wantsPress = true
+      return true
+    }
+    const target = inFront.towards(walker.facing)
+    if (target)
+      apply(beforeBed(press(village, now.save, target, roll(), cast.actors)))
+    return true
+  }
+
+  return {
+    pressA,
+
+    /** Nothing else is going on: you can walk, and A does what you are facing. */
+    get isFree() { return !talk.isOn && !talk.isWaiting && !pages.top && !now.isSitting && !fade.isOn },
+
+    /** Somebody you tap waits for you. Anybody else on the move will be out of the way by the time you get there. */
+    headFor(tile: Tile) {
+      cast.waitFor(cast.on(tile))
+      heading = tile
+      walker.follow(walkTo(now.room, now.save, walker.at, tile, cast.standing))
+    },
+
+    /** Somebody has stopped in the way: another way to the tile you tapped. */
+    goRound: () => heading && walkTo(now.room, now.save, walker.at, heading, cast.standing),
+
+    /** You have come to a stop on a tile, or turned. An A from on the way there counts now. */
+    arrived() {
+      const wanted = now.wantsPress
+      now.wantsPress = false
+      inFront.look()
+      if (playDue() || !wanted)
+        return
+      // Along to the printer, up, A, all before the step is over: the turn comes first, as you pressed them.
+      const steering = thumbs.now()
+      if (steering && inFront.towards(steering)) {
+        walker.face(steering)
+        inFront.look()
+      }
+      if (inFront.towards(walker.facing)) {
+        walker.stopFollowing()
+        pressA()
+      }
+    },
+
+    /** Closes whatever is on top. False when nothing is open, or what is open is not for backing out of. */
+    closeTop(): boolean {
+      if (talk.isOn)
+        talk.stop()
+      else if (pages.back())
+        inFront.look()
+      else if (now.isSitting)
+        now.isSitting = false
+      else
+        return false
+      return true
+    },
+  }
+}

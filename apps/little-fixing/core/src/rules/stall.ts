@@ -3,7 +3,7 @@ import { isSaturday } from './calendar'
 import { createDice } from './dice'
 import { STALL_SELLS } from './helpers'
 import { findItem } from './items'
-import { hasStall } from './printing'
+import { hasStall, runPrinters } from './printing'
 import { bank } from './takings'
 import { rules } from './village'
 
@@ -44,6 +44,12 @@ export interface Sale {
 /** There is one today, and it has not been yet. */
 function isStallDay(save: Save): boolean {
   return hasStall(save) && isSaturday(save.day) && save.lastStall !== save.day
+}
+
+/** There is one today, now or later on, and something to put on it: in the box, or on a printer and done before it closes. */
+export function hasStallToCome(village: Village, save: Save): boolean {
+  return isStallDay(save) && save.minute < STALL_CLOSES
+    && Object.keys(runPrinters(village, save, STALL_CLOSES - save.minute).stock).length > 0
 }
 
 /** From five until ten on a Saturday, once a week, as soon as the awning has its pegs. */

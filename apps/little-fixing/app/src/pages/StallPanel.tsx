@@ -1,13 +1,14 @@
 import type { Answer, Save } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
 import type { Evening } from '@/game/evening'
-import { clockWords, fifthOff, hasStory, pounds, stallClosed, village, weekday } from '@ld/little-fixing-core'
+import { fifthOff, hasStory, pounds, stallClosed, village } from '@ld/little-fixing-core'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { MovingPicture } from '@/features/board/MovingPicture'
 import { PicturePage } from '@/features/board/PicturePage'
 import { STALL } from '@/features/board/stall-size'
 import { asking, onTheTable, replying, tableWords, tally } from '@/features/board/stall-words'
+import { TimeTag } from '@/features/handheld/Status'
 
 /** What you are looking at: somebody asking, what they said to your answer, or the evening added up. */
 type Step = 'asking' | 'said' | 'over'
@@ -142,7 +143,7 @@ function Stall({ save, evening, at, step }: { save: Save, evening: Evening, at: 
     <>
       <MovingPicture {...STALL} label={`Your stall on the pier with the lights on. On the table: ${tableWords(table)}`} getPaint={getPaint} />
       <div className="lf-pictured-tags absolute inset-x-3 top-3 justify-between text-lg">
-        <span className="lf-tag px-3 py-1">{`${weekday(save.day)} ${clockWords(save.minute)}`}</span>
+        <TimeTag save={save} />
         <span className="lf-tag px-3 py-1">{pounds(save.cash)}</span>
       </div>
     </>

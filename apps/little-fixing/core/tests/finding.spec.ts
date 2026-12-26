@@ -61,8 +61,8 @@ describe('what you can take on by looking at it', () => {
   })
 
   it('is never one of the sixteen the story turns on', () => {
-    // 1. Set up: everything open, and each part in turn the only thing left to mend
-    const last = (id: string) => saveWith({ day: 40, place: 'works-3', hasTicket: true, open: everywhere, fitted: fitted(...allParts.filter(other => other !== id)) })
+    // 1. Set up: December, when it is too early for nothing, everything open, and each part in turn the only thing left to mend
+    const last = (id: string) => saveWith({ day: 50, place: 'works-3', hasTicket: true, open: everywhere, fitted: fitted(...allParts.filter(other => other !== id)) })
 
     // 2. Do one thing: see which cannot be found
     const never = allParts.filter(id => !canFind(village, last(id), id))
@@ -185,8 +185,8 @@ describe('looking at something broken that nobody has asked about', () => {
   })
 
   it('gives nothing away about the small door before the note comes', () => {
-    // 1. Set up: the works open, and nobody has met Ida
-    const save = saveWith({ day: 20, place: 'shop', hasTicket: true, open: everywhere.slice(0, 7), fitted: fitted('gate-handle', 'works-door-crank') })
+    // 1. Set up: October, with the works open, and nobody has met Ida
+    const save = saveWith({ day: 40, place: 'shop', hasTicket: true, open: everywhere.slice(0, 7), fitted: fitted('gate-handle', 'works-door-crank') })
 
     // 2. Do one thing: look at the small door
     const { says } = look(save, 'telescope-focus-knob')

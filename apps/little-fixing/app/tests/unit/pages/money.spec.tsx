@@ -17,8 +17,8 @@ afterEach(() => {
   vi.unstubAllGlobals()
 })
 
-/** The last week of the game, on a good day. */
-const RICH: Partial<Save> = { cash: 12480, day: 31, today: [{ what: 'posted', count: 34, money: 1052 }] }
+/** Late in the year, and in the evening of a good day. */
+const RICH: Partial<Save> = { cash: 12480, day: 31, minute: 21 * 60, today: [{ what: 'posted', count: 34, money: 1052 }] }
 const PAGES: AppPage[] = [{ kind: 'counter', seller: 'Pat' }, { kind: 'place', place: 'garage' }, { kind: 'bedtime' }]
 
 describe('money', () => {

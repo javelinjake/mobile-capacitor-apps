@@ -13,11 +13,18 @@ Everybody waits three mornings between requests, and everybody starts on day 1, 
 
 ## The calendar
 
-`core/src/rules/calendar.ts`: `monthOf(day)`, `yearOf(day)`, `isFirstOfTheMonth(day)`. A month is 7 days and starts on a Monday. A year is 84. Day 1 is a Monday in May, year one. Day 85 is May again.
+`core/src/rules/calendar.ts`: `monthOf(day)`, `yearOf(day)`, `firstOfTheMonth(day)`, which is the day it began. A month is 7 days and starts on a Monday. A year is 84. Day 1 is a Monday in May, year one. Day 85 is May again.
 
-The clock shows "Tue, June" and the time. There are no dates by number anywhere.
+The clock shows "Tue, June" and the time: `dayAndMonth(day)`. A month longer than five letters is cut short, the way it is on a wall calendar: "Fri, Sept". On the handheld the day is over the time. Both are so that the printer's words still fit on the smallest phone. In a sentence it is "a Tuesday in June", and "last year" is added once it is: `dayInWords(day, today)`, for the pegboard and for what a new game would lose. There are no dates by number anywhere.
 
-**A calendar page** in the notebook: this month as a row of seven, and next month under it. It marks today, the stall, the market, the big day, when a place opens if you know about it, and parcels due. Tap a day to read what is on it. The twelve months are along the top, and one that is over shows its big day if you went.
+**A calendar page** in the notebook, "Days": this month as a row of seven, and next month under it. It marks today, the stall, the market, the big day, when a place opens if you know about it, and parcels due. Tap a day to read what is on it, or go to it with the arrows, on a keyboard or on the handheld. The twelve months are along the top, and one that is over shows its big day if you went.
+
+What a day holds is `whatsOn(village, save, day)` in `core/src/play/whats-on.ts`, and how it is said is `day-words.ts` beside the page.
+
+- A day that is over says what you mended on it. A day with nothing on it says what is next, so there is always something to read.
+- "If you know about it" means you can walk up to its gate. It says who to see, and what they need only once they have asked, because the pegboard gives nothing away either.
+- Every big day is on it already, with "There's no way there yet" on one you cannot reach. Nobody is sent to it by the line at the bottom.
+- When a print will crack is never on it.
 
 ## England's daylight
 
@@ -40,6 +47,8 @@ The clock shows "Tue, June" and the time. There are no dates by number anywhere.
 
 **May is exactly today's light**, so the start does not change. Where first light comes after seven, you get up in the blue with the lamps on.
 
+Everything about light follows the month: the lamps, the sky up the hill, the windows at the works, the tram's beam. Everything about people keeps its hour: tea, bed, the quiet after ten. The light coming back on waits for the dark, so in November it is on by half past five, and the last tram sees everybody home by half past nine.
+
 ## Who asks when
 
 - `asking: { fewestMornings: 1, mostMornings: 3 }` takes the place of `morningsBetween`. How long each person waits comes from the save's seed, their name and the day, so it never changes when the app is opened again.
@@ -47,25 +56,31 @@ The clock shows "Tue, June" and the time. There are no dates by number anywhere.
 
 | From day | Repairs |
 | --- | --- |
-| 6 | Tram lever |
-| 8 | Vent clips |
-| 16 | Big wheel gear, tide clock hand, queue post tops, hive roof catch |
-| 17 to 18 | Fender plugs 17, scarecrow's hand 18 |
-| 21 to 22 | Station clock hand 21, marrow cradle 22 |
-| 28 to 30 | Works door crank 28, lantern clips 29, suitcase wheel 29, fog bell pad 30, skylight catch 30 |
-| 31 to 38 | Ghost train jaw 31, canteen urn tap 32, fair organ keys 33, telescope focus knob 35, belt roller 36, dome wheel 39 |
-| 43 to 44 | Star map pins 43, walking stick foot 43, model train coupling 44 |
+| 6 (May) | Tram lever |
+| 8 to 14 (June) | Vent clips 8, queue post tops 11, tide clock hand 12, hive roof catch 14 |
+| 16 to 18 (July) | Big wheel gear 16, fender plugs 17, scarecrow's hand 18 |
+| 22 to 23 (August) | Station clock hand 22, marrow cradle 23 |
+| 29 to 34 (September) | Works door crank 29, lantern clips 29, suitcase wheel 29, fog bell pad 30, skylight catch 30, ghost train jaw 31, canteen urn tap 32, fair organ keys 34 |
+| 36 to 40 (October) | Telescope focus knob 36, belt roller 38, dome wheel 40 |
+| 43 to 44 (November) | Star map pins 43, walking stick foot 43, model train coupling 44 |
 
-Looking at one of these too early says why in one line, in the voice of the place: the queue posts are fine until there is a queue. A `notYet` in `story/parts/` for each. Looking at the tram stop before day 6 says what it says today.
+Looking at one of these too early says why in one line, in the voice of the place: the queue posts are fine until there is a queue. A `notYet` in `story/parts/` for each. Looking at the tram stop before day 6 says what it says today. A job that was in somebody's notebook already stays there, however early it is.
 
-The numbers are a first go. The build tunes them with the simulator until the months in the map page come out right: harbour at the turn of June, pier in July, station in August, works in September, observatory in October, lighthouse and the ending in November.
+These are the numbers the simulator settled on. Seven kinds of player, 200 games each, and all 1,400 get to the end:
+
+| | Harbour | Allotments | Pier | Station | Works | Observatory | Lighthouse | The light |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| Middle day | 6 | 8 | 16 to 18 | 22 | 29 | 36 | 43 | 46 |
+| Month | the last weekend of May | June | July | August | September | October | November | November |
+
+Nothing was ever more than two days outside its month, and that was the harbour, which is meant to open as May ends.
 
 ## The free month
 
 - The tram lever comes on day 6, so the ticket comes up as May ends. `canGo` is unchanged: home and the high street are free for good.
 - The ticket page says: it opens the harbour and everywhere past it, **and every new chapter we add**. One price, once. Settings says the same.
 - Len's words when he offers it say "for good" already. They gain one line: it will still be good for whatever is built next.
-- `simulate` prints how long May takes, with its new things in: 50 to 75 minutes with a first-time player's reading time added.
+- `simulate` prints how long May takes, with its new things in: 50 to 75 minutes with a first-time player's reading time added. That is everything there is to look at in the house and on the high street, read once, and everybody who lives there. With what is there now it is 49 minutes, a minute short, and 33 of them are for somebody who knows the way. The first layer, ordering filament, the boxes and two side quests are still to come, in steps 3, 4 and 6, so look at it again after each.
 
 ## Weather
 
@@ -86,22 +101,33 @@ The numbers are a first go. The build tunes them with the simulator until the mo
 | March | 40 | 30 | 25 | 5 | 0 |
 | April | 45 | 10 | 45 | 0 | 0 |
 
-The first two days and every big day are dry. August's Monday is a bank holiday, so it rains, and somebody says so. In this step weather changes one line of the morning. Step 7 puts more on the beach after a windy night, and step 9 paints it.
+The first two days and every big day are dry. August's Monday is a bank holiday, so it rains, and somebody says so. In this step weather changes one line of the morning, and only when there is some: nobody says so when it is dry, and it is the first line to go when there are three already. Step 7 puts more on the beach after a windy night, and step 9 paints it.
 
 ## Sleeping in
 
-When there is nothing open, nothing printing for a job and nobody wanting a word, the bed offers: "Nobody needs anything until Friday. Sleep in until then?" It goes through each night in turn, exactly as sleeping does now, and stops on the first morning with something new. A week at most.
+When there is nothing open, nothing printing for a job and nobody wanting a word, the bed offers: "Nobody needs anything until Friday. Sleep in until then?" It goes through each night in turn, exactly as sleeping does now, and stops on the first morning with something new: somebody asking, the next part of the story, a big day, or a stall with something to sell, in the box or still on a printer and done in time. A week at most. Orders do not count, because they keep. On a big day it is not offered until the day is over.
+
+On an empty day the line at the bottom leads to bed, so nobody is sent round in circles. It says what you are saving up for, if there is still a place you need, and otherwise how long you have got. The rules are `sleepsInUntil` and `sleepIn` in `core/src/play/sleeping-in.ts`. By day the bed opens the same page it does at night, with "Just sit down" on it as well.
 
 ## First, split `session.ts`
 
-It is 496 lines long. Take out `doors.ts` (coming and going between rooms) and `mornings.ts` (bed, sleeping in, what the morning says). Nothing it does changes, and its tests stay as they are.
+It was 496 lines long, and is under 300. It only puts the pieces together now and passes things on:
+
+- `doors.ts`: coming and going between rooms, and the tram.
+- `mornings.ts`: bed, sleeping in, nodding off, and what the morning says.
+- `hours.ts`: the village clock, and what the hours bring.
+- `hands.ts`: A, B and a tap. `in-front.ts`: what there is to press A on.
+- `happening.ts`: what comes of a press: the new save, what is said, the page it opens, a scene that is due.
+- `now.ts`: the few things all of them share, in one object.
+
+Nothing it does has changed, and its tests are as they were.
 
 ## Tests
 
 - Day 7 is May, day 8 is June, day 56 is December, day 57 is January, day 85 is May of the second year.
 - At half past four it is light in June, orange in May and dark in December.
 - Every May light is what it was before this step, minute by minute.
-- Two people finished on the same day do not always ask again on the same day.
+- One person leaves one, two or three mornings, and never none. Two people finished on the same day do not always ask again on the same day.
 - A repair with a `from` cannot be asked for or found the day before, and can on the day.
 - The same save has the same weather however often it is opened, and it never snows in July.
 - Sleeping in stops on the first morning somebody asks, prints finish on the way, and it never goes past a big day.

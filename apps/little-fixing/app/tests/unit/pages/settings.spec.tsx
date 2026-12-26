@@ -94,6 +94,23 @@ describe('the Settings page', () => {
     expect(shown().page).toBeNull()
   })
 
+  it('says the ticket covers every new chapter, whether or not it is yours', () => {
+    // 1. Set up: somebody without one, and somebody with
+    const people = [false, true]
+
+    // 2. Do one thing: read what it says about the ticket, for each
+    const rows = people.map((hasTicket) => {
+      openPage({ kind: 'settings' }, { save: { hasTicket } })
+      const row = within(screen.getByText('The ticket').closest('li')!)
+      const words = [row.queryByText('One price, once'), screen.queryByText('The ticket is for everywhere there is and every new chapter we add, for good.'), row.queryByText('Yours')]
+      cleanup()
+      return words.map(line => line !== null)
+    })
+
+    // 3. Check: the same words for both, and only one has it already
+    expect(rows).toEqual([[true, true, false], [true, true, true]])
+  })
+
   it('finds a ticket you bought before', async () => {
     // 1. Set up: a new phone, and a store that knows you
     store.findTicket.mockResolvedValue('found')

@@ -1,8 +1,9 @@
 import type { CSSProperties } from 'react'
 import type { PageProps } from '@/components/page-props'
-import { clockWords, pounds, weekday } from '@ld/little-fixing-core'
+import { pounds } from '@ld/little-fixing-core'
 import { useDialogFocus } from '@ld/react-utils'
 import { useId, useRef } from 'react'
+import { TimeTag } from '@/features/handheld/Status'
 import { Painting } from '@/features/phone/Painting'
 import { useTicket } from '@/features/phone/use-ticket'
 import { paintTicket } from '@/world/art/scenes/ticket'
@@ -30,15 +31,15 @@ export function TicketPanel({ shown: { save }, style, play }: PageProps<'ticket'
             className="absolute inset-0"
           />
           <p className="lf-ticket-tags">
-            <span className="lf-tag px-3 py-1">{`${weekday(save.day)} ${clockWords(save.minute)}`}</span>
+            <TimeTag save={save} />
             <span className="lf-tag px-3 py-1">{pounds(save.cash)}</span>
           </p>
         </div>
         <div className="lf-ticket-words">
           <div className="lf-more min-h-0 overflow-y-auto overscroll-contain">
             <h1 id={titleId} className="text-3xl leading-none">One ticket, for good</h1>
-            <p className="text-lg">It opens the harbour and everywhere past it. The high street stays free.</p>
-            <p className="text-lg text-base-content/80">No adverts. Nothing else to buy.</p>
+            <p className="text-lg">It opens the harbour and everywhere past it, and every new chapter we add. One price, once.</p>
+            <p className="text-lg text-base-content/80">No adverts, and nothing else to buy. The high street stays free.</p>
           </div>
           <div className="lf-foot grid grid-cols-2 gap-2">
             <p role="status" className="lf-ticket-says col-span-2">{says}</p>

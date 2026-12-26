@@ -40,6 +40,7 @@ export const pierParts: Record<string, PartWords> = {
     carry: 'the jaw',
     where: 'on the ghost train',
     broken: 'A ghost with no lower jaw. He looks less frightening than surprised.',
+    notYet: 'Surprised will do him for now. The big frights come later in the year.',
     asks: [
       cole('My ghost has lost his jaw.'),
       cole('He was built by hand, you know. There’s a mark behind his ear.'),
@@ -70,6 +71,7 @@ export const pierParts: Record<string, PartWords> = {
     carry: 'the keys',
     where: 'on the pier',
     broken: 'A fair organ, painted all over, with six gaps in its keys. It’s smiling anyway.',
+    notYet: 'It’s humming the tune through the gaps for now, and seems happy enough.',
     asks: [
       olwen('The fair organ’s got six teeth out.'),
       olwen('It plays, but it sounds like it’s telling you bad news.'),

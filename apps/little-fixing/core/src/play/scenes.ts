@@ -43,9 +43,9 @@ export const starOf = ({ cast, with: whom }: Scene): Who | null => cast?.[0] ?? 
  * Plays it, once ever. The ending is the one that does not count until it is over (`endingOver`): if the phone closes the
  * app half way through, it all comes round again.
  */
-export function playScene(village: Village, save: Save, { id, says, opens, asks, lastsUntil = 0 }: Scene): Outcome {
+export function playScene(village: Village, save: Save, { id, says, opens, asks, lastsUntil }: Scene): Outcome {
   const marked = opens?.kind === 'ending' ? save : { ...save, seen: [...save.seen, id] }
-  const seen = passTime(village, marked, lastsUntil - save.minute)
+  const seen = lastsUntil ? passTime(village, marked, lastsUntil(save.day) - save.minute) : marked
   return { save: asks ? ask(village, seen, asks) : seen, says, ...(opens ? { then: opens } : {}) }
 }
 

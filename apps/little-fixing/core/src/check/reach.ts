@@ -29,7 +29,8 @@ export function reach(everything: Village): Reach {
   const village = withoutTypos(everything)
   const { needs: largePrinterNeeds } = village.gear.find(({ id }) => id === 'large-printer')!
   const hasLargePrinter = (save: Save) => !largePrinterNeeds || isDone(village, save, largePrinterNeeds)
-  let save = movedIn(village, newSave(0))
+  // Late enough in the year for all of it: a part whose day has not come round is only early, and not out of reach.
+  let save = movedIn(village, { ...newSave(0), day: Math.max(1, ...village.parts.map(({ from = 1 }) => from)) })
   for (;;) {
     const ready = asksToday(village, save).filter(({ area, big }) => canGo(save, area) && (!big || hasLargePrinter(save)))
     // The last door is opened from in front of it, so it only has to be somewhere they can ask.

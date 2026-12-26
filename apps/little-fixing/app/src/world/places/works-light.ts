@@ -1,6 +1,7 @@
 import type { Light, Save } from '@ld/little-fixing-core'
 import type { Sky } from '../art/works/windows'
 import type { Moment, Place, Sprite } from './types'
+import { DAY_STARTS, monthOf, rules } from '@ld/little-fixing-core'
 import { AISLE, BAYS, BELT, CANTEEN, GEAR, HILL_DOOR, PASSAGE, WINDOW, WINDOWS, WORKS_PICTURE } from '../art/works/shape'
 import { paintGlass, paintPatch, paintShaft } from '../art/works/windows'
 
@@ -66,9 +67,15 @@ export const worksGlows: Place['glows'] = [
   pool(BELT.x + 160, BELT.feet, 84, 56, isIn('belt-roller')),
 ]
 
-export function skyAt({ minute }: Save): Sky {
-  const hour = minute / 60
-  return hour < 7.5 || hour >= 20 ? 'night' : hour >= 17.5 ? 'dusk' : 'day'
+/**
+ * What is behind the glass. It is old and thick, so the works is half an hour late to get light, and turns half way from
+ * each light to the next: in May, half past five for the dusk and eight o’clock for the night.
+ */
+export function windowsAt({ minute, day }: Save): Sky {
+  const { firstLight = DAY_STARTS, orangeFrom, roseFrom, blueFrom } = rules.daylight[monthOf(day)]
+  if (minute < firstLight + 30 || minute >= (roseFrom + blueFrom) / 2)
+    return 'night'
+  return minute >= (orangeFrom + roseFrom) / 2 ? 'dusk' : 'day'
 }
 
 /** The beams show in the dark, and are lost in the light once there is some. */
@@ -85,7 +92,7 @@ export const daylight: Sprite[] = [
       const [sky, salt] = look.split('/')
       return paintGlass(sky as Sky, Number(salt))
     },
-    now: ({ save }) => `${skyAt(save)}/${x}`,
+    now: ({ save }) => `${windowsAt(save)}/${x}`,
   })),
   ...WINDOWS.map((x, index): Sprite => ({
     name: `shaft-${index}`,
@@ -94,7 +101,7 @@ export const daylight: Sprite[] = [
     x: x + 2,
     feet: WINDOW.y + 8 + 190,
     looks: look => paintShaft(look as Sky),
-    now: ({ save }) => skyAt(save),
+    now: ({ save }) => windowsAt(save),
     alpha: fades,
   })),
   // Where it lands: along the aisle from the back windows, and in the hall from the ones over the street door.
@@ -105,7 +112,7 @@ export const daylight: Sprite[] = [
     x,
     feet,
     looks: look => paintPatch(look as Sky),
-    now: ({ save }) => skyAt(save),
+    now: ({ save }) => windowsAt(save),
     alpha: () => 0.34,
   })),
 ]

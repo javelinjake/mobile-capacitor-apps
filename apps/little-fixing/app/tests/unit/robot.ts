@@ -1,7 +1,7 @@
 import type { GearId, PlaceId, PlasticId, RoomId, Save, Tile, Who } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
 import type { Session } from '@/game/session'
-import { canFind, doorTowards, find, gearBought, guide, isForJob, measured, orderStage, ownPrinters, placeBought, printCopy, printJob, ROOM_OF, rooms, salePlastic, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { canFind, doorTowards, find, gearBought, guide, isForJob, measured, orderStage, ownPrinters, placeBought, printCopy, printJob, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
 
 const FRAME = 1 / 20
 /** The last thing the story does, the morning after the light comes back. */
@@ -65,7 +65,7 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
       case 'ticket': return session.act(ticketBought)
       case 'place': return session.act(before => placeBought(village, before, page.place))
       case 'counter': return shop()
-      case 'bedtime': return session.goToBed()
+      case 'bedtime': return session.goToBed(sleepsInUntil(village, save()) ? 'slept-in' : 'slept')
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
       default: return session.closePage()
     }

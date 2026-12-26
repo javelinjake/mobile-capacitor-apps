@@ -12,12 +12,12 @@ describe('the whole game', () => {
     // 2. Do one thing: play, until the morning after the light comes back
     const { save, mended, leastCash, visited, lately } = playToTheEnd(session)
 
-    // 3. Check: all 60 are in, the story has been told, every place has been seen, and it took about a month
+    // 3. Check: all 60 are in, the story has been told, every place has been seen, and it took until November
     expect(mended, lately).toBe(60)
     expect(save.seen).toEqual(expect.arrayContaining(['the-note', 'meeting-ida', 'coming-down', 'the-light', 'last-tram', 'morning-after']))
     expect(Object.keys(rooms).filter(room => !visited.has(room as never))).toEqual([])
     expect(leastCash).toBeGreaterThanOrEqual(0)
-    expect(save.day).toBeGreaterThan(18)
-    expect(save.day).toBeLessThan(45)
+    expect(save.day).toBeGreaterThanOrEqual(43)
+    expect(save.day).toBeLessThanOrEqual(52)
   })
 })

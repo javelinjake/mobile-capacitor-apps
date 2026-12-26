@@ -59,7 +59,7 @@ describe('the title page', { timeout: 20_000 }, () => {
     const { shown } = await openApp()
 
     // 2. Do one thing: carry on
-    await press('Carry on: day 9')
+    await press('Carry on: Tue, June')
 
     // 3. Check: the same village, with nothing in the way
     expect(shown().page).toBeNull()
@@ -77,8 +77,8 @@ describe('the title page', { timeout: 20_000 }, () => {
     await press('Cancel')
 
     // 3. Check: it said what would go, and the village is still there
-    expect(asked).toContain('your village as it is on day 9 is gone for good.')
-    expect(screen.getByRole('button', { name: 'Carry on: day 9' })).toBeDefined()
+    expect(asked).toContain('your village as it is, on a Tuesday in June, is gone for good.')
+    expect(screen.getByRole('button', { name: 'Carry on: Tue, June' })).toBeDefined()
     expect(shown().save.day).toBe(9)
   })
 

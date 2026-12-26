@@ -1,5 +1,6 @@
 import type { Who } from '../rules/types'
 import type { When } from './when'
+import { isBankHoliday } from '../rules/weather'
 import { after, all, any, asked, before, between, daysAfter, hasTicket, isDay, lit, not, seen } from './when'
 
 /** Something said when nobody needs you. */
@@ -47,6 +48,7 @@ export const idle: Record<Who, Idle[]> = {
     { when: all(seen('pat-knew'), before('walking-stick-foot')), says: 'I’ve one going up the hill today. I’ve put a biscuit in it. It’s flat, so it’s a letter.' },
     { when: all(seen('coming-down'), daysAfter('walking-stick-foot', 1)), says: 'She’s had four cups, and she’s told me off about the teapot. Best week I’ve had.' },
     { when: lit, says: 'You could read a postcard by it now, at midnight. If you read postcards.' },
+    { when: (_, { day }) => isBankHoliday(day), says: 'It’s the bank holiday, so it’s raining. They’ve had it booked since last August.' },
   ],
   'Wren': [
     { says: 'What’s inside a printer? I only want to look. I’ve got a screwdriver.' },

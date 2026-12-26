@@ -1,4 +1,5 @@
 import type { AreaId, Part, PlaceId, Print, Save, Village } from './types'
+import { createDice } from './dice'
 import { everyPart, find, forSale, isDone } from './items'
 import { bank } from './takings'
 
@@ -27,10 +28,14 @@ export function bigEnough(village: Village, save: Save, place: PlaceId | undefin
   return place === undefined || size(save.place) >= size(place)
 }
 
-/** Broken, not in the notebook, and with what it takes to mend it: somewhere big enough to work, and a plastic you can buy. */
+/** Its day has not come round: the greenhouse is not too warm until June. Nobody asks for it before then, and nor can you find it. */
+export const isTooEarly = (save: Save, { from = 1 }: Part) => save.day < from
+
+/** Broken, not in the notebook, late enough in the year, and with what it takes to mend it: somewhere big enough to work, and a plastic you can buy. */
 function isToMend(village: Village, save: Save, part: Part): boolean {
   return !isDone(village, save, part.id)
     && !save.asked.includes(part.id)
+    && !isTooEarly(save, part)
     && bigEnough(village, save, part.place)
     && (part.plastic !== 'Nylon' || isDone(village, save, 'reel-handle'))
 }
@@ -48,11 +53,24 @@ export function asksToday(village: Village, save: Save): Part[] {
 /** One request open at a time, and a few mornings between them. What you found yourself is not a request, so it never holds one up. */
 export function isFreeToAsk(village: Village, save: Save, { who }: Part): boolean {
   return !save.asked.some(id => find(village, id).who === who && !save.found.includes(id))
-    && save.day >= (save.lastFitted[who] ?? -99) + village.rules.asking.morningsBetween
+    && save.day >= asksAgainOn(village, save, who)
 }
 
 /**
- * You can take this on by looking at it, with nobody asking: no waiting your turn, and no three mornings. Never one of the
+ * The first morning somebody can ask for anything more. How long they leave it comes from who they are and the day you
+ * last did something for them, so it is the same however often the app is opened, and two people finished on the same
+ * day do not always come back on the same one.
+ */
+function asksAgainOn({ rules }: Village, { seed, lastFitted }: Save, who: Part['who']): number {
+  const day = lastFitted[who]
+  if (day === undefined)
+    return 1
+  const { fewestMornings, mostMornings } = rules.asking
+  return day + createDice({ seed, day }, `asks-${who}`).int(fewestMornings, mostMornings)
+}
+
+/**
+ * You can take this on by looking at it, with nobody asking: no waiting your turn, and no mornings in between. Never one of the
  * big ones the story turns on. Somebody always asks for those.
  */
 export function canFind(village: Village, save: Save, partId: string): boolean {

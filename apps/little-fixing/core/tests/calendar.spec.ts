@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { bigDayOn, bigDays } from '../src/rules/big-days'
-import { dayName, DAYS_IN_A_YEAR, firstOfTheMonth, isDaytime, isFriday, isMonday, isSaturday, monthOf, MONTHS, weekday, yearOf } from '../src/rules/calendar'
+import { dayAndMonth, dayInWords, dayName, DAYS_IN_A_YEAR, firstOfTheMonth, isDaytime, isFriday, isMonday, isSaturday, monthOf, MONTHS, weekday, yearOf } from '../src/rules/calendar'
 
 const upTo = (days: number) => Array.from({ length: days }, (_, index) => index + 1)
 
@@ -48,6 +48,31 @@ describe('the calendar', () => {
 
     // 3. Check: the year turns over in May, when the game began, and not in January
     expect(found).toEqual([['May', 1, 1], ['May', 1, 1], ['June', 1, 8], ['December', 1, 50], ['January', 1, 57], ['April', 1, 78], ['May', 2, 85]])
+  })
+
+  it('says the day and the month, in a few letters, and never a number', () => {
+    // 1. Set up: every day of a year
+    const days = upTo(DAYS_IN_A_YEAR)
+
+    // 2. Do one thing: write each the way the clock does
+    const words = days.map(dayAndMonth)
+
+    // 3. Check: no two the same, no number in any, none longer than the clock has room for, and the ones we know
+    expect(new Set(words).size).toBe(DAYS_IN_A_YEAR)
+    expect(words.filter(word => /\d/.test(word))).toEqual([])
+    expect(Math.max(...words.map(word => word.length))).toBe('Mon, March'.length)
+    expect([words[0], words[8], words[33], words[55]]).toEqual(['Mon, May', 'Tue, June', 'Sat, Sept', 'Sun, Dec'])
+  })
+
+  it('says which year a day was in, but only once that is not this one', () => {
+    // 1. Set up: the second Tuesday of the game
+    const tuesday = 9
+
+    // 2. Do one thing: look back on it that week, a year on and three years on
+    const words = [10, 9 + DAYS_IN_A_YEAR, 9 + 3 * DAYS_IN_A_YEAR].map(today => dayInWords(tuesday, today))
+
+    // 3. Check: nothing, then last year, then how many
+    expect(words).toEqual(['a Tuesday in June', 'a Tuesday in June, last year', 'a Tuesday in June, 3 years ago'])
   })
 
   it('has a big day in every month, at the same time every year', () => {

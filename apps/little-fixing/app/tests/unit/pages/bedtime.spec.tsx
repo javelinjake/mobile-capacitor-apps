@@ -1,4 +1,5 @@
 import type { Save } from '@ld/little-fixing-core'
+import { asksToday, told, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { standInCanvas } from '../canvas'
@@ -122,5 +123,72 @@ describe('bedtime', () => {
     const { page, save } = shown()
     expect([page, save.day]).toEqual([null, 2])
     expect(save.minute - QUARTER_TO_ELEVEN).toBeLessThan(10)
+  })
+})
+
+describe('an empty day', () => {
+  /** Tuesday, with the gate mended and only the house to go to. Bex was seen to this morning, and it is Friday before she needs anything else. */
+  const empty: Partial<Save> = { day: 2, minute: 10 * 60, open: ['home'], fitted: { 'gate-handle': { day: 1, plastic: 'ASA', pieces: 1 } }, lastFitted: { Bex: 2 } }
+
+  it('is slept through, as far as the first morning somebody needs you', () => {
+    // 1. Set up: ten in the morning, at the bed
+    const { session, shown } = openBedtime(empty)
+    screen.getByRole('dialog', { name: 'Nothing on today.' })
+    screen.getByText('Nobody needs anything until Friday. Sleep in until then?')
+
+    // 2. Do one thing: sleep in, and wait for the dark to come and go
+    press('Sleep in until Friday')
+    act(() => Array.from({ length: 90 }).forEach(() => session.tick(1 / 30)))
+
+    // 3. Check: Friday at seven, told so, and Bex is after a word
+    const { page, save, line } = shown()
+    expect([page, save.day, save.minute]).toEqual([null, 5, 7 * 60])
+    expect(line!.words).toContain('all the way to Friday')
+    expect(asksToday(village, save).map(({ who }) => who)).toContain('Bex')
+  })
+
+  it('has a picture of the room by day, and of you asleep in it once it is late', () => {
+    // 1. Set up: the same empty day, at ten in the morning and at a quarter to eleven at night
+    const times = [10 * 60, QUARTER_TO_ELEVEN]
+
+    // 2. Do one thing: open the page at each
+    const pictures = times.map((minute) => {
+      openBedtime({ ...empty, minute })
+      const label = screen.getByRole('img').getAttribute('aria-label')
+      cleanup()
+      return label
+    })
+
+    // 3. Check: nobody is in bed at ten in the morning
+    expect(pictures).toEqual(['Your room by day, with the bed made and the cat on the rug', 'You, asleep in your room, with the lamp on and the cat on the rug'])
+  })
+
+  it('can be sat out instead, on the edge of the bed', () => {
+    // 1. Set up: the same page
+    const { shown } = openBedtime(empty)
+
+    // 2. Do one thing: only sit
+    press('Just sit down')
+
+    // 3. Check: the page has gone, and you are told how to get up again, on the same day
+    const { page, line, save } = shown()
+    expect([page, save.day]).toEqual([null, 2])
+    expect(line).toEqual(told.bedSit[0])
+  })
+
+  it('still lets you off with one night, once it is late', () => {
+    // 1. Set up: the same day, at a quarter to eleven, and one with Bex up and wanting something in the morning
+    const nights = [empty, { ...empty, lastFitted: {} }]
+
+    // 2. Do one thing: go to bed on each, and read the buttons
+    const buttons = nights.map((save) => {
+      const { unmount } = openBedtime({ ...save, minute: QUARTER_TO_ELEVEN })
+      const names = screen.getAllByRole('button').map(button => button.textContent)
+      unmount()
+      return names
+    })
+
+    // 3. Check: one night or as far as Friday, and then only the one
+    expect(buttons).toEqual([['Not yet', 'Sleep until 7', 'Sleep in until Friday'], ['Not yet', 'Sleep until 7']])
   })
 })
