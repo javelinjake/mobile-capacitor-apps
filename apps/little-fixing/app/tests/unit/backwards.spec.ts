@@ -5,7 +5,12 @@ import { newGame } from '@/game/store'
 import { poseOf } from '@/world/cracked'
 import { places } from '@/world/places'
 import { goesTheOtherWay } from '@/world/places/backwards'
+import { setStage } from '@/world/stage'
 import { standInCanvas } from './canvas'
+import { pretendScene } from './pretend-scene'
+
+// Phaser itself will not start without a screen, and all the stage asks of it is a number.
+vi.mock('phaser', () => ({ BlendModes: { MULTIPLY: 1 } }))
 
 beforeEach(standInCanvas)
 afterEach(() => vi.restoreAllMocks())
@@ -64,6 +69,34 @@ describe('a thing with its gears the wrong way round', () => {
     expect(should[1]).toBeLessThan(should[0]!)
     expect(does[1]).toBeGreaterThan(does[0]!)
     expect(still[1]).toBe(still[0])
+  })
+
+  it('takes the empty place in the ring round the other way too, once a piece of it has split', () => {
+    // 1. Set up: a lens gear in the wrong plastic, which has cracked, the right way round and the wrong one
+    const cracked = (save: Save): Save => ({ ...save, asked: ['lens-gear'], fitted: { ...save.fitted, 'lens-gear': { ...save.fitted['lens-gear']!, plastic: 'PLA' } } })
+    const gap = (save: Save) => watch('lens-room', 'lens-ring', cracked(save), 0.6).map(pose => pose!.look)
+
+    // 2. Do one thing: see where the empty place is, a step at a time
+    const [forwards, back] = [gap(right), gap(backwards('lens-gear'))]
+
+    // 3. Check: from the same place, sixty-four steps in all the way round, one goes up in twos and the other down
+    expect(forwards).toEqual(['7/0', '7/2', '7/4', '7/6', '7/8'])
+    expect(back).toEqual(['7/0', '7/62', '7/60', '7/58', '7/56'])
+  })
+
+  it('has its mark where you can see it: on the front of the ring, and not behind the lens', () => {
+    // 1. Set up: the top of the lighthouse, with the gears left going backwards
+    const { scene, images } = pretendScene()
+    const stage = setStage(scene, 'lens-room')
+
+    // 2. Do one thing: draw it
+    stage.draw({ save: backwards('lens-gear'), now: 0, isCalm: true, lamps: 0, you: { x: 0, y: 0 } }, { part: null, since: 0 })
+
+    // 3. Check: one mark, the arrow that comes back, half a pixel from where the ring says
+    const marks = images.filter(({ key, isShown }) => isShown && key.includes('/mark/'))
+    const { x, y } = sprite('lens-room', 'lens-ring').mark!
+    expect(marks.map(({ key }) => key)).toEqual(['lens-room/mark/backwards/quiet'])
+    expect(marks.map(mark => [mark.x, mark.y])).toEqual([[x + 0.5, y + 0.5]])
   })
 
   it('is only the one you left like that', () => {

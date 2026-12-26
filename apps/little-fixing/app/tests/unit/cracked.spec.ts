@@ -3,6 +3,7 @@ import type { Place } from '@/world/places/types'
 import { hasCracked, rooms, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
+import { paintMark } from '@/world/art/showing'
 import { poseOf, seenBy, wearOf } from '@/world/cracked'
 import { places } from '@/world/places'
 import { standInCanvas } from './canvas'
@@ -192,6 +193,24 @@ describe('a job that did not come out right', () => {
     // 3. Check: always the right thing, and never for nothing
     expect(missed).toEqual([])
     expect(extra).toEqual([])
+  })
+
+  it('has a mark of its own for each, and there is something in every one of them', () => {
+    // 1. Set up: a brush that remembers every dot it is asked for
+    const dots: string[] = []
+    const brush = { fillStyle: '', fillRect: (...at: number[]) => void dots.push(`${brush.fillStyle} ${at.join(',')}`) }
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(brush as never)
+
+    // 2. Do one thing: paint all five
+    const marks = SHOWS.map((mistake) => {
+      dots.length = 0
+      paintMark(mistake, 'quiet')
+      return dots.join(' ')
+    })
+
+    // 3. Check: five pictures, no two the same and none of them empty
+    expect(marks.every(mark => mark !== '')).toBe(true)
+    expect(new Set(marks).size).toBe(SHOWS.length)
   })
 
   it('has somewhere to be drawn for every one of the sixty', () => {
