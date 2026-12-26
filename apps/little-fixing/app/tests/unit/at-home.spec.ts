@@ -218,7 +218,7 @@ describe('what somebody does for you every week', () => {
     // 1. Set up: dragon eggs in the window, and a morning when one went. There is one left, or there are none, or they ran out the day before
     const sold: Save['today'] = [{ what: 'window', count: 1, money: 24 }]
     const wednesday = { ...save, day: 9, minute: 22 * 60, rewards: ['pats-window'], patsWindow: ['dragon-eggs', null, null], today: sold }
-    const evenings = [{ ...wednesday, stock: { 'dragon-eggs': 1 } }, { ...wednesday, stock: { 'gate-handle': 2 } }, { ...wednesday, stock: {}, today: [] }]
+    const evenings: Save[] = [{ ...wednesday, stock: { 'dragon-eggs': 1 } }, { ...wednesday, stock: { 'gate-handle': 2 } }, { ...wednesday, stock: {}, today: [] }]
 
     // 2. Do one thing: read what there is to know at bedtime
     const isSaid = evenings.map(evening => worthKnowing(evening).some(words => words.startsWith('Nothing will go from Pat’s window')))
