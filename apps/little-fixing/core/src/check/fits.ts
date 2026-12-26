@@ -1,6 +1,6 @@
 import type { FitKind } from '../bench/fit'
 import type { Part, SkillId, Village } from '../rules/types'
-import { MOST_SKILLS } from '../bench/settling'
+import { MOST_SKILLS } from '../bench/numbers'
 import { isInTheGame } from '../bench/skills'
 import { everyPart } from '../rules/items'
 

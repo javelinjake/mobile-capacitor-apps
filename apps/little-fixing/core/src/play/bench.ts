@@ -1,7 +1,7 @@
 import type { BenchId, BenchResult, PlasticId, Print, Save, SkillId, Village, Who } from '../rules/types'
 import type { Line } from '../story/types'
 import type { Outcome } from './outcome'
-import { loseLayer, printRing, settle, theUsualWay, toSettle } from '../bench'
+import { KIND_WORDS_ONE_IN, loseLayer, printRing, settle, theUsualWay, toSettle } from '../bench'
 import { find } from '../rules/items'
 import { isMadeNeatly } from '../rules/jobs'
 import { doAgain, whatShows } from '../rules/neat'
@@ -73,12 +73,9 @@ export function neatly(village: Village, after: Save, part: string, print: Print
   return [{ who, words: bench.neatWords[who][count % bench.neatWords[who].length]! }]
 }
 
-/** One time in this many that you talk to somebody, they mention it. */
-const SAYS_SO_ONE_IN = 3
-
 /** Something kind about a thing of theirs that did not come out right. Now and then, and never when they need something. */
 export function kindly(village: Village, save: Save, who: Who, turn: number): string | null {
-  if (turn % SAYS_SO_ONE_IN !== 0)
+  if (turn % KIND_WORDS_ONE_IN !== 0)
     return null
   const showing = Object.keys(save.fitted).filter(id => find(village, id).who === who).flatMap(id => whatShows(village, save, id) ?? [])
   const words = showing.length > 0 ? kindWords[showing[turn % showing.length]!] : []

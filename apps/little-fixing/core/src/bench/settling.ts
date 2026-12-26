@@ -3,6 +3,7 @@ import type { Moment } from './skills'
 import { find, isDone, uses } from '../rules/items'
 import { stillToPrint } from '../rules/jobs'
 import { knackOf } from './knack'
+import { MOST_SKILLS } from './numbers'
 import { inOrder, momentFor } from './skills'
 
 /**
@@ -11,9 +12,6 @@ import { inOrder, momentFor } from './skills'
  *
  * Nothing here ever stops a print. Anything not settled by the time it starts is fine, and fine is not neat.
  */
-
-/** Two is as much as any job asks. */
-export const MOST_SKILLS = 2
 
 const isMistake = (result: BenchResult): result is Mistake => result !== 'neat' && result !== 'fine'
 

@@ -1,6 +1,8 @@
 {
   "knack": { "hintFrom": 4, "usualFrom": 8 },
   "neatPaysMore": 25,
+  "mostSkills": 2,
+  "kindWordsOneIn": 3,
   "fit": {
     "stops": [0, 0.1, 0.2, 0.3, 0.4],
     "right": { "stays": 0.1, "slides": 0.2, "turns": 0.3 },
