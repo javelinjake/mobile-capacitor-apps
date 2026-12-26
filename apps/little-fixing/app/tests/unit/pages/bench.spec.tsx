@@ -126,7 +126,7 @@ describe('how much room to leave', () => {
 })
 
 describe('a test ring', () => {
-  it('costs one print of whatever you have most of, and a quarter of an hour,, and crosses off what is a long way out', () => {
+  it('costs one print of whatever you have most of, and a quarter of an hour, and crosses off what is a long way out', () => {
     // 1. Set up: four prints of each plastic, and nothing crossed off
     const { shown } = withRoomFor(1)
     const { minute } = shown().save
