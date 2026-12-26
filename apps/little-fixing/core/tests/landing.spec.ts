@@ -1,7 +1,8 @@
 import type { Laid } from '../src/bench/grid'
+import type { Block } from '../src/rules/types'
 import type { Direction } from '../src/rules/walk'
 import { describe, expect, it } from 'vitest'
-import { landing, stepped } from '../src/bench'
+import { landing, stepped, turnedTo } from '../src/bench'
 
 /** A cube in the back left corner of a plate five across. */
 const cube: Laid = { x: 0, y: 0, block: [2, 2, 2] }
@@ -38,6 +39,17 @@ describe('a block in your hand', () => {
 
     // 3. Check: the same square until it has clearly gone, and then the next
     expect(lands.map(({ x }) => x)).toEqual([1, 1, 1, 1, 2])
+  })
+
+  it('stays on the plate when it is turned at the front of it', () => {
+    // 1. Set up: a long one lying along the front, and another along the right hand side
+    const places = [{ x: 0, y: 4, now: [1, 4, 1] as Block }, { x: 4, y: 1, now: [4, 1, 1] as Block }]
+
+    // 2. Do one thing: turn each of them the other way, which would hang off the edge
+    const lands = places.map(({ x, y, now }) => turnedTo(5, [], now, { x, y }))
+
+    // 3. Check: both are brought in as far as they need to be, and no further
+    expect(lands).toEqual([{ x: 0, y: 1 }, { x: 1, y: 1 }])
   })
 
   it('goes a square at a time with the arrows, and over the top of whatever is in the way', () => {

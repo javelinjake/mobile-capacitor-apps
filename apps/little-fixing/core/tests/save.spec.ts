@@ -245,6 +245,20 @@ describe('reading a stored save', () => {
     expect(sleep(village, { ...back, minute: 21 * 60 }).day).toBe(2)
   })
 
+  it('goes on printing a plate when the game has let go of something on it', () => {
+    // 1. Set up: a cat flap and a gate handle on one printer, and nothing but a cat flap on another
+    const flap = { print: { part: 'cat-flap', plastic: 'ASA' as const }, x: 0, y: 0, block: [2, 2, 1] as Block }
+    const handle = { print: { part: 'gate-handle', plastic: 'ASA' as const, for: 'stall' }, x: 0, y: 2, block: [4, 1, 1] as Block }
+    const job = { ...flap.print, left: 60, takes: 180 }
+    const save = saveWith({ printers: [{ id: 'printer-1', kind: 'small', job: { ...job, plate: [flap, handle] } }, { id: 'printer-2', kind: 'small', job: { ...job, plate: [flap] } }] })
+
+    // 2. Do one thing: read it
+    const back = read(save)
+
+    // 3. Check: an hour left for the handle by itself, and the other printer is free
+    expect(back.printers.map(printer => printer.job)).toEqual([{ ...handle.print, left: 60, takes: 180, plate: [handle] }, null])
+  })
+
   it('says when it is not a save at all', () => {
     // 1. Set up: things that are not saves
     const nonsense = ['', '{"version":1', 'null', '[]', '7', null, undefined, {}, { version: '1' }, { version: 1.5 }, { version: 0 }]

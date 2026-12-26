@@ -130,6 +130,19 @@ describe('boxes', () => {
     expect([some, few, more].map(boxes => boxes!.some(({ isLarge }) => isLarge))).toEqual([false, false, true])
   })
 
+  it('have one of everything in that plastic before there are two of anything', () => {
+    // 1. Set up: thirty parts on the pegboard and a large printer
+    const save = { ...tuesday, fitted: fitted(...parts(30, ...SPECIAL)), printers: [...printers(2), large] }
+    const kinds = (plastic: Box['plastic']) => new Set([...everyday, ...parts(30, ...SPECIAL)].filter(id => salePlastic(village, save, id) === plastic && !findItem(village, id).big)).size
+
+    // 2. Do one thing: collect a hundred mornings of boxes, and count how many different things are in each
+    const boxes = mornings(save, 100).map(box => ({ box, different: new Set(items(box)).size }))
+
+    // 3. Check: as many as there could be, every time
+    expect(boxes.filter(({ box, different }) => different !== Math.min(box.pieces.length, kinds(box.plastic)))).toEqual([])
+    expect(boxes.some(({ box, different }) => different < box.pieces.length)).toBe(true)
+  })
+
   it('never have a big thing in, because that has a whole plate to itself', () => {
     // 1. Set up: all 60 parts fitted, and a large printer
     const save = { ...tuesday, open: everywhere, fitted: fitted(...parts(60)), printers: [...printers(2), large] }
@@ -158,6 +171,17 @@ describe('boxes', () => {
     // 3. Check: there is a box every morning, and turning something over is always worth it
     expect(boxes.length).toBeGreaterThanOrEqual(200)
     expect(boxes.filter(({ good, lazy }) => good >= lazy)).toEqual([])
+  })
+
+  it('are measured against the same good way, however long they have been waiting', () => {
+    // 1. Set up: twenty boxes, from twenty mornings
+    const boxes = mornings(tuesday, 20)
+
+    // 2. Do one thing: lay each out the good way, on the day it came and a month later
+    const [then, later] = [2, 32].map(day => boxes.map(box => goodWay(village, { ...tuesday, day }, box)))
+
+    // 3. Check: the very same, down to the last square
+    expect(later).toEqual(then)
   })
 
   it('take no time to pack that anybody would notice', () => {

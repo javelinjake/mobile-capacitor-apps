@@ -86,6 +86,33 @@ describe('laying a box out', () => {
     expect(putBack(after, 'plate-99')).toBe(after)
   })
 
+  it('leaves the rest of the queue where it was when a plate comes out of the middle', () => {
+    // 1. Set up: a plate in PLA and the two for the box, in the queue in that order
+    const labels = boxOf('box-2', ['plant-labels', 'plant-labels'])
+    const both = { ...morning, boxes: [box, labels] }
+    const laid = [labels, box].reduce((save, each) => layOut(village, save, fillForMe(village, save, each, 'small')), both)
+
+    // 2. Do one thing: take the second one out
+    const after = putBack(laid, laid.plates[1]!.id)
+
+    // 3. Check: the other two are still there, and still in that order
+    expect(laid.plates).toHaveLength(3)
+    expect(after.plates).toEqual([laid.plates[0], laid.plates[2]])
+  })
+
+  it('is only a neat box with the whole of it laid out at once', () => {
+    // 1. Set up: the good way to lay it out, and the same with the first thing left beside the plate
+    const good = theGoodWay(village, morning, box)
+    const most = good.map((laying, index) => index === 0 ? { ...laying, things: laying.things.slice(1) } : laying)
+
+    // 2. Do one thing: put each in the queue
+    const after = [most, good].map(layings => layOut(village, morning, layings))
+
+    // 3. Check: both go in, and it is a neat box only with everything on
+    expect(after.map(save => restOf(village, save, box).length)).toEqual([1, 0])
+    expect(after.map(({ boxes }) => boxes[0]!.isNeat)).toEqual([undefined, true])
+  })
+
   it('goes on a large plate too, and on a smaller one with a bigger plate from the works', () => {
     // 1. Set up: the same box, with a large printer, and with the reward that makes small plates six across
     const withLarge = { ...morning, printers: [...printers(1), large] }
@@ -133,6 +160,46 @@ describe('sharing a plate', () => {
     // 3. Check: one plate in the queue, and then the very same save
     expect(after.map(({ plates }) => plates.length)).toEqual([1, 0])
     expect(after[1]).toBe(save)
+  })
+
+  it('says so on the printer when there is a repair on it, whatever else you laid first', () => {
+    // 1. Set up: a handle for the box, and then a letterbox flap for Pat, on one plate
+    const save = { ...morning, asked: ['letterbox-flap'], measured: ['letterbox-flap'] }
+    const handle: OnPlate = { item: 'gate-handle', for: 'box-1', x: 0, y: 2, block: [4, 1, 1] }
+    const flap: OnPlate = { item: 'letterbox-flap', x: 0, y: 0, block: [3, 2, 1] }
+
+    // 2. Do one thing: start it
+    const { job } = startPlate(village, layOut(village, save, [lay('ASA', handle, flap)]), 'printer-1', 'plate-1').printers[0]!
+
+    // 3. Check: the printer goes by the flap, and both of them are on it
+    expect([job!.part, job!.for]).toEqual(['letterbox-flap', undefined])
+    expect(job!.plate!.map(({ print }) => print.part)).toEqual(['letterbox-flap', 'gate-handle'])
+  })
+
+  it('takes what you settled about a repair with it, and leaves what you settled about another', () => {
+    // 1. Set up: a flap with a neat first layer on a plate, and a drawing worked out for something else
+    const save: Save = { ...morning, asked: ['letterbox-flap', 'hose-joint'], measured: ['letterbox-flap', 'hose-joint'], settled: { 'letterbox-flap': { layer: 'neat' }, 'hose-joint': { fit: 'neat' } } }
+    const laid = layOut(village, save, [lay('ASA', { item: 'letterbox-flap', x: 0, y: 0, block: [3, 2, 1] })])
+
+    // 2. Do one thing: start it, and wait for it
+    const started = startPlate(village, laid, 'printer-1', 'plate-1')
+    const after = passTime(village, started, 180)
+
+    // 3. Check: a neat flap on the shelf, and only the other one still written down
+    expect(after.shelf).toEqual([{ part: 'letterbox-flap', plastic: 'ASA', skills: ['layer'], isNeat: true, printer: 'printer-1' }])
+    expect(started.settled).toEqual({ 'hose-joint': { fit: 'neat' } })
+  })
+
+  it('is not for a repair that is on a printer already', () => {
+    // 1. Set up: a knob and a scoop to print, and then the knob on its way
+    const save = { ...morning, ...twoRepairs }
+    const started = startPrint(village, save, 'printer-1', 'steam-tap-knob', 'PETG')
+
+    // 2. Do one thing: see what could go on a plate, before and after
+    const could = [save, started].map(each => repairsToLay(village, each).map(({ item }) => item))
+
+    // 3. Check: both, and then only the scoop
+    expect(could).toEqual([['steam-tap-knob', 'coin-scoop'], ['coin-scoop']])
   })
 
   it('is not for a big part, one that has not been measured, or one that comes in pieces', () => {
@@ -205,6 +272,21 @@ describe('spare squares', () => {
     expect(Object.keys(first!.stock).length).toBeGreaterThan(1)
     expect(first!.shelf).toEqual([])
     expect(Object.values(last!.stock).reduce((sum, count) => sum + count, 0)).toBe(village.rules.stall.sells)
+  })
+})
+
+describe('spare squares, with more on its way to the stall', () => {
+  it('leave room for what is on a printer and in the queue', () => {
+    // 1. Set up: room for five more on the stall, with two of those in the queue, and then a plate of two on a printer as well
+    const eggs: OnPlate[] = [0, 2].map(y => ({ item: 'dragon-eggs', for: 'stall', x: 0, y, block: [3, 2, 2] }))
+    const queued = layOut(village, { ...morning, stock: { 'dragon-eggs': village.rules.stall.sells - 5 } }, [lay('PLA', ...eggs)])
+    const printing = startPlate(village, layOut(village, queued, [lay('PLA', ...eggs)]), 'printer-1', 'plate-1')
+
+    // 2. Do one thing: fill an empty plate with each
+    const added = [queued, printing].map(save => withSpareSquares(village, save, lay('ASA')).things.length)
+
+    // 3. Check: three, and then one, so that all of it can be sold in an evening
+    expect(added).toEqual([3, 1])
   })
 })
 

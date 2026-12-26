@@ -1,5 +1,6 @@
 import type { Print } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
+import { payFor } from '../src/rules/boxes'
 import { boxUp, postParcels } from '../src/rules/parcels'
 import { village } from '../src/rules/village'
 import { boxOf, fitted, saveWith } from './save-with'
@@ -79,10 +80,10 @@ describe('posting parcels', () => {
     // 1. Set up: empty hands
     const save = saveWith({ boxes })
 
-    // 2. Do one thing: try to post something
-    const after = postParcels(save)
+    // 2. Do one thing: try to post something, and a box that went last week
+    const after = [postParcels(save), payFor(save, ['box-99'])]
 
-    // 3. Check: the very same save
-    expect(after).toBe(save)
+    // 3. Check: the very same save, both times
+    expect(after.every(each => each === save)).toBe(true)
   })
 })

@@ -1,7 +1,7 @@
 import type { Block, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { boxStage } from '../src/rules/boxes'
-import { fillForMe, isPackedNeatly, layOut, stallThings } from '../src/rules/plates'
+import { fillForMe, isPackedNeatly, layOut, stallThings, whyNotLay } from '../src/rules/plates'
 import { canHaveAnother, layingsOf, leftOver, quickest, spreadBox, spreadMoved, spreadOut, theUsualSpread, thingsOn, whatElse, withGapsFilled, withOneMore } from '../src/rules/spread'
 import { village } from '../src/rules/village'
 import { boxOf, fitted, plenty, printers, saveWith } from './save-with'
@@ -132,6 +132,19 @@ describe('laying a box out by hand', () => {
   })
 })
 
+describe('a move that changes nothing', () => {
+  it('gives back the very same plates', () => {
+    // 1. Set up: nothing on yet, and everything on
+    const all = spreadMoved(spread, { do: 'fill', plate: 0 })
+
+    // 2. Do one thing: ask for another plate with nothing to go on it, clear what is clear, fill what is full, and lift what is not on
+    const after = [spreadMoved(spread, { do: 'another' }), spreadMoved(all, { do: 'another' }), spreadMoved(spread, { do: 'clear' }), spreadMoved(all, { do: 'fill', plate: 0 }), spreadMoved(spread, { do: 'lift', thing: 0 })]
+
+    // 3. Check: no difference at all, so nothing is drawn again
+    expect(after.map((each, index) => each === [spread, all, spread, all, spread][index])).toEqual([true, true, true, true, true])
+  })
+})
+
 describe('what else goes on a plate', () => {
   /** With a stall on the pier, and a letterbox to mend. */
   const busy: Save = { ...save, fitted: { ...save.fitted, ...fitted('stall-pegs') }, asked: ['radio-knob'], measured: ['radio-knob'] }
@@ -150,6 +163,32 @@ describe('what else goes on a plate', () => {
     expect(after!.forTheStall).toEqual(stallThings(village, busy, 'ASA'))
   })
 
+  it('is not a repair that is on one of the plates already', () => {
+    // 1. Set up: the knob for the letterbox on the first plate
+    const [knob] = whatElse(village, busy, one, 0).repairs
+    const withKnob = withOneMore(one, 0, knob!)
+
+    // 2. Do one thing: ask what else there is, for that plate and for another
+    const more = [0, 1].map(plate => whatElse(village, busy, { ...withKnob, plates: 2 }, plate).repairs)
+
+    // 3. Check: it is on, and nobody is offered it twice
+    expect(thingsOn(withKnob, 0).map(({ item }) => item)).toContain('radio-knob')
+    expect(more).toEqual([[], []])
+  })
+
+  it('is never more for the stall than it could sell, over all of the plates', () => {
+    // 1. Set up: room for three more on the stall, and two plates with a pot on each
+    const nearly = { ...busy, stock: { 'dragon-eggs': village.rules.stall.sells - 3 } }
+    const two = spreadMoved(spreadMoved(one, { do: 'another' }), { do: 'put', thing: 2, plate: 1, x: 0, y: 0 })
+
+    // 2. Do one thing: fill the gaps on one, and then on the other
+    const full = [0, 1].reduce((now, plate) => withGapsFilled(village, nearly, now, plate), two)
+
+    // 3. Check: three things and no more, and all of it can go in the queue
+    expect(full.things.filter(thing => thing.for === 'stall')).toHaveLength(3)
+    expect(whyNotLay(village, nearly, layingsOf(full))).toBeNull()
+  })
+
   it('goes where it takes no longer, turned if it has to be', () => {
     // 1. Set up: a row of handles, one square high, that leaves one column down the side
     const wall = [0, 1, 2, 3, 4].map(y => ({ item: 'gate-handle', for: 'box-1', block: [4, 1, 1] as Block, y }))
@@ -158,9 +197,10 @@ describe('what else goes on a plate', () => {
     // 2. Do one thing: add a handle, and then a pot that has nowhere to go
     const [handle, pot] = [['gate-handle', [4, 1, 1]], ['plant-pots', [2, 2, 2]]].map(([item, block]) => withOneMore(full, 0, { item: item as string, block: block as Block }).things.at(-1)!)
 
-    // 3. Check: the handle is down the side, lying down, and the pot is beside the plate
+    // 3. Check: the handle is down the side, lying down, and the pot is beside the plate. Nobody ordered either, so neither is left over
     expect([handle!.now, handle!.at]).toEqual([[1, 4, 1], { plate: 0, x: 4, y: 0 }])
     expect(pot!.at).toBeNull()
+    expect(leftOver({ ...full, things: [{ ...pot!, for: 'stall' }, { ...pot!, for: undefined }] })).toEqual([])
   })
 
   it('fills the gaps for the stall without making it take longer, and goes away again when it comes off', () => {
