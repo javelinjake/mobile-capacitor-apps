@@ -267,6 +267,19 @@ describe('the line at the bottom, when somebody has gone on ahead', () => {
     expect(next).toEqual(['Len is after a word', 'Sunita is after a word', 'There’s more past the tram. Len has your ticket'])
   })
 
+  it('puts Len and the ticket before kerb day as well, and kerb day before the word that there is more past the tram', () => {
+    // 1. Set up: a Wednesday in June with all that is free mended and something out on the kerb: with Len not heard yet, and then heard
+    const everybody = Object.fromEntries(village.parts.map(({ who }) => [who, 10]))
+    const free = village.parts.filter(({ area }) => area === 'home' || area === 'street').map(({ id }) => id)
+    const june = (seen: string[]) => saveWith({ day: 10, minute: 600, open: ['home', 'street', 'harbour'], place: 'shop', fitted: fitted(...free), lastFitted: everybody, seen: ['first-morning', 'bex-joins', PATS_VAN, ...seen], quests: questsOver, apart: { ...saveWith().apart, kerbDay: 3 } })
+
+    // 2. Do one thing: ask what is next
+    const next = [june([]), june(['len-ticket', 'len-pocket'])].map(save => guide(village, save).words)
+
+    // 3. Check: Len, because there is no getting on without the ticket, and then whatever is outside the flats
+    expect(next).toEqual(['Len is after a word', 'Kerb day: something’s outside the flats'])
+  })
+
   it('keeps to what you are saving up for while somebody only has something to say', () => {
     // 1. Set up: Bex wants to join you in the shop, with only the lens gear left, which takes bay two. Then in bay two
     const saves = (['shop', 'works-2'] as const).map(place => lateOn(['lens-gear'], ['bex-joins'], { place, lastFitted: { Ida: 24 } }))

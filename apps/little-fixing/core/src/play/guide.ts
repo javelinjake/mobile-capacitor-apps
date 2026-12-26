@@ -211,13 +211,14 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   const orders = save.minute < QUIET_FROM && ordersToPrint(village, save, slot => ({ room: WORK_ROOM[save.place], thing: `printer-${slot}` }))
   if (orders && (!isLate || (orders.to && 'room' in orders.to && orders.to.room === here)))
     return orders
+  // Nothing that is only for fun hides Len holding out the ticket, which there is no getting on without.
+  const first = save.hasTicket ? [] : needsYou(village, save).filter(who => isInReach(village, save, who))
   // Something to look at while a print is on, and nobody’s job. It is there for the day, and a favour keeps.
-  const passing = isLate ? null : kerbToday(save) ?? (here === 'bedroom' ? toTakeApart(save) : null)
+  const passing = isLate || first.includes('Len') ? null : kerbToday(save) ?? (here === 'bedroom' ? toTakeApart(save) : null)
   if (passing)
     return passing
-  // A new side quest is for when there is nothing better to do. Nobody who never wants one is told about it all day, and it
-  // never hides Len holding out the ticket, which there is no getting on without.
-  const hasSomebodyFirst = !save.hasTicket && needsYou(village, save).some(who => isInReach(village, save, who))
+  // A new side quest is for when there is nothing better to do, and nobody who never wants one is told about it all day.
+  const hasSomebodyFirst = first.length > 0
   const offered = isLate || hasSomebodyFirst ? undefined : questsOffered(village, save).find(({ who }) => isInReach(village, save, who))
   if (offered)
     return { words: `${offered.who} is after a word`, to: { who: offered.who } }
