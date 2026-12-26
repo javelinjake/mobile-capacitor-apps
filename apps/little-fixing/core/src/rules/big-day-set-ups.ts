@@ -4,6 +4,7 @@ import type { PlasticId, Who } from './types'
 import type { Direction } from './walk'
 import longTable from './big-days/long-table.json'
 import mendingMorning from './big-days/mending-morning.json'
+import pancakeRace from './big-days/pancake-race.json'
 import wakingTheTrees from './big-days/waking-the-trees.json'
 
 /**
@@ -78,6 +79,7 @@ const written: Record<string, unknown> = {
   // January
   'waking-the-trees': wakingTheTrees,
   // February
+  'pancake-race': pancakeRace,
   // March
   // April
 }

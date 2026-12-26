@@ -1,0 +1,164 @@
+import { pancakeGame as game, LANDS_ON, obstacleWords, raceWords, village } from '@ld/little-fixing-core'
+import { act, cleanup, fireEvent, screen } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
+import { standInCanvas } from '../canvas'
+import { openPage } from '../page'
+
+/** Frames only go on when the test says so. */
+let now = 0
+const frames = new Map<number, FrameRequestCallback>()
+
+beforeEach(() => {
+  standInCanvas()
+  now = 1000
+  frames.clear()
+  let asked = 0
+  vi.spyOn(window, 'requestAnimationFrame').mockImplementation((next) => {
+    frames.set(++asked, next)
+    return asked
+  })
+  vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(id => void frames.delete(id))
+})
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+const PAGE = { kind: 'big-day', day: 'pancake-race' } as const
+const HERE = { room: 'street', at: { x: 6, y: 13 }, facing: 'up' } as const
+const save = { day: 65, minute: 11 * 60 + 5, open: village.areas.map(({ id }) => id), hasTicket: true }
+const opened = (more: object = {}) => openPage(PAGE, { save: { ...save, ...more }, here: HERE })
+type Page = ReturnType<typeof opened>
+
+const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+const courseIn = ({ shown }: Page) => game.courseFor(shown().save)
+const went = ({ shown }: Page) => shown().save.bigDays['pancake-race']
+/** Somewhere it can be read. The longest line is on the page twice, once to keep room for it. */
+const isThere = (words: string | RegExp) => screen.queryAllByText(words).some(found => !found.closest('[aria-hidden="true"]'))
+
+/** Thirty frames a second, until something is so, and never for longer than a minute. */
+function waitUntil(isSo: () => boolean) {
+  for (let frame = 0; frame < 1800 && !isSo(); frame++) {
+    now += 1000 / 30
+    const due = [...frames.values()]
+    frames.clear()
+    act(() => due.forEach(next => next(now)))
+  }
+  expect(isSo()).toBe(true)
+}
+
+/** Walks to the end of the street, high or low at each as `choose` says. */
+function walkRound(page: Page, choose: (wants: 'low' | 'high', index: number) => 'low' | 'high') {
+  press('Walk it')
+  courseIn(page).forEach(({ wants }, index) => {
+    press(`Flip it ${choose(wants, index)}`)
+    press('Look out')
+    press('On you go')
+  })
+  press('On you go')
+}
+
+describe('the Pancake Race', () => {
+  it('is second for somebody who walks it and thinks, and then everybody drops one', () => {
+    // 1. Set up: the page
+    const page = opened()
+
+    // 2. Do one thing: say the right height at every mark, and throw the last one up with the rest of them
+    walkRound(page, wants => wants)
+    const atTheLine = isThere(raceWords.second)
+    press('All together, then')
+    press('Catch it')
+    const isOnSomebody = LANDS_ON.some(([, says]) => isThere(says))
+    press('Have a pancake')
+
+    // 3. Check: second, which is as good as it gets, and one of them is wearing a pancake
+    expect(atTheLine).toBe(true)
+    expect(isOnSomebody).toBe(true)
+    expect(page.shown().page).toBeNull()
+    expect(went(page)).toEqual({ year: 1, went: 'second', place: 2 })
+  })
+
+  it('is last for somebody who gets every one of them the wrong way up, and that is the one with the bowl', () => {
+    // 1. Set up: the page
+    const page = opened()
+
+    // 2. Do one thing: say the wrong height at every mark
+    walkRound(page, wants => wants === 'low' ? 'high' : 'low')
+
+    // 3. Check: last, with the biggest cheer of the day
+    expect(isThere(raceWords.last)).toBe(true)
+    expect(went(page)).toMatchObject({ went: 'last', place: 6 })
+  })
+
+  it('is run by flipping at the chalk and catching it as it comes down', () => {
+    // 1. Set up: off at a run, as far as the first chalk mark
+    const page = opened()
+    const [first] = courseIn(page)
+    press('Run it')
+    press('Flip it')
+    const isTooKeen = isThere(`Sunita: ${raceWords.chalk}`)
+
+    // 2. Do one thing: let it go up, and put the pan out as it comes down
+    waitUntil(() => screen.queryByRole('button', { name: 'Catch it' }) !== null)
+    const started = now
+    waitUntil(() => now - started >= first!.seconds * 1000)
+    press('Catch it')
+    waitUntil(() => screen.queryByRole('button', { name: 'Flip it' }) !== null)
+
+    // 3. Check: nothing came of being too keen, and it is in the pan
+    expect(isTooKeen).toBe(true)
+    expect(isThere(obstacleWords[first!.obstacle].well)).toBe(true)
+  })
+
+  it('has it come down on whatever is there when nobody catches it, and Bex’s grip only hangs on to the first', () => {
+    // 1. Set up: off at a run
+    const page = opened()
+    const [, second] = courseIn(page)
+    press('Run it')
+
+    // 2. Do one thing: never put the pan out, for two of them
+    waitUntil(() => isThere(raceWords.held))
+    const isHeld = isThere('Flip 2 of 5.')
+    waitUntil(() => isThere(obstacleWords[second!.obstacle].dropped))
+
+    // 3. Check: the first hung on by its edge, and the second is on the floor, or on a duck
+    expect(isHeld).toBe(true)
+    expect(isThere('Flip 3 of 5. One dropped.')).toBe(true)
+  })
+
+  it('can be walked from half way by somebody who has had enough of running', () => {
+    // 1. Set up: off at a run, and one flipped
+    const page = opened()
+    press('Run it')
+    waitUntil(() => isThere('Flip 2 of 5.'))
+
+    // 2. Do one thing: say that you will walk the rest
+    press('Walk the rest')
+
+    // 3. Check: it says what is there, and asks how high
+    expect(isThere(obstacleWords[courseIn(page)[1]!.obstacle].ahead)).toBe(true)
+    expect(screen.getByRole('button', { name: 'Flip it high' })).toBeTruthy()
+  })
+
+  it('can be played with nothing but A and the arrows', () => {
+    // 1. Set up: walking it, and only what A and the arrows of the handheld do
+    const page = opened()
+    const a = () => fireEvent.click(mainButton(page.container, LOOK_FIRST)!)
+    const arrow = (key: string) => fireEvent.keyDown(page.container.querySelector('[data-arrows]')!, { key })
+    press('Walk it')
+
+    // 2. Do one thing: go up for high and down for low, five times
+    for (const { wants } of courseIn(page)) {
+      arrow(wants === 'high' ? 'ArrowUp' : 'ArrowDown')
+      a()
+      a()
+      a()
+    }
+    a()
+
+    // 3. Check: round, and second
+    expect(isThere(raceWords.second)).toBe(true)
+    expect(went(page)).toMatchObject({ went: 'second' })
+  })
+})

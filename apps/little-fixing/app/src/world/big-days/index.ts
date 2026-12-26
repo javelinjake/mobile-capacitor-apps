@@ -3,6 +3,7 @@ import type { Place } from '../places/types'
 import type { Dressing } from './on-the-day'
 import { longTable } from './long-table'
 import { mendingMorning } from './mending-morning'
+import { pancakeRace } from './pancake-race'
 import { wakingTheTrees } from './waking-the-trees'
 
 /** What each big day puts out, by its id. One file a day, made with `onTheDay` and the kit in `art/kit/big-days.ts`. */
@@ -20,6 +21,7 @@ export const DRESSINGS: Record<string, Dressing> = {
   // January
   'waking-the-trees': wakingTheTrees,
   // February
+  'pancake-race': pancakeRace,
   // March
   // April
 }

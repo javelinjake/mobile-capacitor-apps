@@ -23,9 +23,10 @@ export * as mendingGame from './mending-morning'
 
 // December
 
+// February
+export * as pancakeGame from './pancake-race'
+
 // January
 export * as wakingGame from './waking-the-trees'
-
-// February
 
 // March

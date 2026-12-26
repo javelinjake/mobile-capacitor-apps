@@ -1,7 +1,7 @@
 import type { HowItWent, Save } from '@ld/little-fixing-core'
 import type { Hand } from './hand'
 import type { Session } from '@/game/session'
-import { bigDayDone, bigDaySoFar, longTableGame, mendingGame, village, wakingGame } from '@ld/little-fixing-core'
+import { bigDayDone, bigDaySoFar, longTableGame, mendingGame, pancakeGame, village, wakingGame } from '@ld/little-fixing-core'
 
 /**
  * How the robot plays each big day: every move it makes, as how it would go if it walked off after it. Somebody neat thinks,
@@ -11,6 +11,7 @@ export const BIG_DAY_HANDS: Record<string, (save: Save, hand: Hand) => HowItWent
   'mending-morning': mendingMorning,
   'long-table': longTable,
   'waking-the-trees': wakingTheTrees,
+  'pancake-race': pancakeRace,
 }
 
 function mendingMorning(save: Save, hand: Hand): HowItWent[] {
@@ -40,6 +41,17 @@ function wakingTheTrees(save: Save, hand: Hand): HowItWent[] {
     const tapped = isWrong ? choices.find(choice => choice !== beat)! : beat
     awake += wakingGame.heardAs(wakingGame.knocksAt(tapped), choices) === beat ? 1 : 0
     return { went: wakingGame.howItWent(awake), place: awake }
+  })
+}
+
+/** Walks it, whichever pan. Somebody careless flips the first three the same way as each other, and somebody lazy never looks up. */
+function pancakeRace(save: Save, hand: Hand): HowItWent[] {
+  const flips: pancakeGame.Flip[] = []
+  return pancakeGame.courseFor(save).map(({ wants }, index) => {
+    const isRight = hand === 'neat' || (hand === 'careless' ? index > 2 || wants === 'low' : false)
+    flips.push(pancakeGame.flipped('grip-thick', isRight, flips))
+    const went = pancakeGame.wentOff('grip-thick', 'walk', flips)
+    return { went, place: pancakeGame.placeOf(went) }
   })
 }
 

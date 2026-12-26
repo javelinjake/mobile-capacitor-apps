@@ -51,7 +51,35 @@ export const BIG_DAY_THINGS: Record<string, readonly string[]> = {
     '....wW......',
     '...wwWW.....',
   ],
-  // February
+  // February: one to hang on to, and one to be quick with.
+  'grip-thick': [
+    '........PRRr',
+    '.......PRRRr',
+    '......PRRRRr',
+    '.....PRRRRr.',
+    '....PRwRRr..',
+    '...PRwRRr...',
+    '..PRwRRr....',
+    '.PRRRRr.....',
+    '.RRRRr......',
+    'sSRRr.......',
+    'ISSr........',
+    '.Is.........',
+  ],
+  'grip-thin': [
+    '..........cc',
+    '.........cCc',
+    '........cCc.',
+    '.......cCc..',
+    '......cCc...',
+    '.....cCc....',
+    '....cCc.....',
+    '...cCc......',
+    '..cCc.......',
+    '.sCc........',
+    'ISs.........',
+    '.I..........',
+  ],
   // March
   // April
 }

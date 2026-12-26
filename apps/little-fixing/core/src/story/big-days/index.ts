@@ -2,9 +2,11 @@ import type { BigDayWords } from './types'
 import { madeForADay } from '../../rules/big-day-set-ups'
 import { longTable } from './long-table'
 import { mendingMorning } from './mending-morning'
+import { pancakeRace } from './pancake-race'
 import { wakingTheTrees } from './waking-the-trees'
 
 export { mendingThings, type ThingWords } from './mending-morning-things'
+export * from './pancake-race-game'
 export type { BigDayEnd, BigDayThingWords, BigDayWords, Says } from './types'
 export * from './waking-the-trees-game'
 
@@ -23,6 +25,7 @@ export const bigDayWords: Record<string, BigDayWords> = {
   // January
   'waking-the-trees': wakingTheTrees,
   // February
+  'pancake-race': pancakeRace,
   // March
   // April
 }
