@@ -95,7 +95,7 @@ export const pierParts: Record<string, PartWords> = {
       olwen('She’d be hurt, if anyone could catch her.'),
     ],
     waiting: 'She’s at the back, sulking. Have a word with her first. Then measure her.',
-    measured: 'Long, deep, and a bolt to hold it on. She gets hit for a living.',
+    measured: 'Long, deep, and a bolt to hold it on. She gets hit for a living, so it has to squash.',
     fitted: [olwen('Try her. Go on. Hit me. HARDER.')],
     mended: 'Number seven, with somebody at the wheel. She’s pretending not to notice.',
     cracked: 'Her corner’s split. That’s not your fault. That’s popularity. She’d like another one.',

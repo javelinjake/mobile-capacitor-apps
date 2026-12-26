@@ -15,7 +15,7 @@ export const stationParts: Record<string, PartWords> = {
     broken: 'What’s left of a whistle. It used to have three dimensions.',
     asks: [tomasz('I sat on my whistle. I’m a train guard with no whistle. I’ve been shouting PEEP.')],
     waiting: 'It’s on the trolley. It might still be warm. Back pocket. Sorry.',
-    measured: 'Just the slot, where the noise gets out. It lives in a back pocket, so it will be sat on.',
+    measured: 'Just the slot, where the noise gets out. It gets blown all day, so it’s always a bit wet.',
     fitted: [tomasz('PEEP! Sorry. I meant to use the whistle.')],
     mended: 'It works. Anybody in the village can tell you that it works.',
     cracked: 'I moved it to the other pocket. It turns out I sit on both. Could I have another? PEEP.',

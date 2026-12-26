@@ -1289,7 +1289,7 @@
       "name": "Dodgem corner",
       "who": "Olwen",
       "area": "pier",
-      "clue": "It gets hit for a living",
+      "clue": "It gets hit for a living, so it has to squash",
       "plastic": "TPU",
       "sizes": [
         {
@@ -1393,7 +1393,7 @@
       "name": "Guard’s whistle",
       "who": "Tomasz",
       "area": "station",
-      "clue": "In a back pocket, so it gets sat on",
+      "clue": "Blown all day, so it is always a bit wet",
       "plastic": "PETG",
       "sizes": [
         {
