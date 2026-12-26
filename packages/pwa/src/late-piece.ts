@@ -60,9 +60,9 @@ export function useLatePiece<Piece>(load: () => Promise<Piece>, { slowAfterMs = 
 }
 
 /**
- * Opens the page again, if it can be reached. Asking for the file a second time is not enough: Chrome remembers for as long
- * as the page is open that it did not come, and one that a release took away never will, while a fresh page names the new
- * one. But with no signal a reload swaps the player's words for the browser's own error page, so look first.
+ * Opens the page again, if it can be reached. Asking for the file a second time is not enough: one that a release took away
+ * never comes, while a fresh page names the new one. But with no signal a reload swaps the player's words for the browser's
+ * own error page, so look first.
  */
 async function reopen(): Promise<boolean> {
   try {

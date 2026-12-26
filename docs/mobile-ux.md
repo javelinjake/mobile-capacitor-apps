@@ -110,8 +110,9 @@ three). `pnpm review` checks the ones marked **checked**.
 - **An app that is mostly words, rules and pictures downloads its first screen first, and the rest in one piece after it**
   (`useLatePiece` in `@ld/pwa/late-piece`). Little Fixing's first download had grown to 426 KB and was going to triple. Now
   it is the title page without its picture, and stays that size however much is added. One piece, not one a page: a page
-  opens the moment it is pressed, offline too. Anything else that is large (a game engine) is asked for at the same time,
-  not when the first piece asks for it. Hold it there with a small budget of the app's own and a test that follows the
+  opens the moment it is pressed, offline too. Anything else that is large (a game engine) is asked for the moment that
+  piece is here, not with it: together they share the signal, and Little Fixing's title came two seconds later on slow 4G
+  for a village a fifth of a second sooner. Hold it there with a small budget of the app's own and a test that follows the
   imports (`first-download.spec.tsx` in Little Fixing).
 - **A first screen is the screen that is coming, with the same things in the same places.** Draw what is known already, in
   the letters and colours the player chose, and have `index.html` hold the same markup, so nothing moves from the first

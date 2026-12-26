@@ -8,12 +8,16 @@ import { Mishap } from './Mishap'
 
 /**
  * Everything that is not in the first download: the game in one piece, with your village read back, and the world with
- * Phaser in another. Both are asked for at once, so the village is not kept waiting for the title.
+ * Phaser in another.
+ *
+ * The world is asked for the moment the game's own file is here, before your village is read or anything is drawn. Asked
+ * for together they share the signal, and the title waits for all of Phaser: two seconds longer on a slow phone, to have
+ * the village a fifth of a second sooner.
  */
 async function fetchGame() {
+  const { App, openGame } = await import('./the-game')
   // `VillageWindow` asks for this again when it draws, and says so if it never came.
   void import('@/world/world').catch(() => {})
-  const { App, openGame } = await import('./the-game')
   await openGame()
   return App
 }
