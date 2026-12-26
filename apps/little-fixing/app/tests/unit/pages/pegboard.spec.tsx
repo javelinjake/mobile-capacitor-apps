@@ -4,6 +4,7 @@ import { village } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { standInCanvas } from '../canvas'
+import { railcarSave } from '../down-the-line'
 import { openPage } from '../page'
 
 beforeEach(() => {
@@ -168,5 +169,49 @@ describe('the pegboard', () => {
     // 3. Check: the button cannot be pressed, and the reason is beside it
     expect(screen.getByRole<HTMLButtonElement>('button', { name: 'Print more to sell' }).disabled).toBe(true)
     screen.getByText('Nobody’s after one today.')
+  })
+})
+
+describe('a village’s own row', () => {
+  const ITS = 'Hooks for Much Rattling'
+
+  it('is not there until you have been', () => {
+    // 1. Set up: the railcar is running, and nobody has been anywhere on it
+    // 2. Do one thing: open the pegboard
+    openPegboard(railcarSave())
+
+    // 3. Check: sixty hooks, and nothing about a village
+    expect(hooks()).toHaveLength(60)
+    expect(screen.queryByRole('list', { name: ITS })).toBeNull()
+  })
+
+  it('has eleven hooks under the sixty, counted by themselves', () => {
+    // 1. Set up: four of the eleven are in, and one more has been asked for
+    openPegboard(railcarSave(4, { asked: ['shop-sign-hook'] }))
+
+    // 2. Do one thing: read its hooks
+    const names = within(screen.getByRole('list', { name: ITS })).getAllByRole('button').map(hook => hook.getAttribute('aria-label')!)
+
+    // 3. Check: the sixty are still sixty, and these are what is made, what is asked for, and what nobody has said
+    expect(hooks()).toHaveLength(60)
+    expect(names).toHaveLength(11)
+    expect(names[0]).toBe('Cup rail caps')
+    expect(names.filter(name => name.endsWith('not made yet'))[0]).toBe('Much Rattling, hook 5, not made yet')
+    expect(names).toContain('Shop sign hook, not made yet')
+    screen.getAllByText('4 of 11')
+  })
+
+  it('tells you about one like any other, and never says what it would sell for', () => {
+    // 1. Set up: four of the eleven are in
+    openPegboard(railcarSave(4))
+
+    // 2. Do one thing: choose the first
+    press('Cup rail caps')
+
+    // 3. Check: who it was for, and no price, and no printing more of it to sell
+    screen.getByRole('dialog', { name: 'Cup rail caps' })
+    screen.getByText(/^For Hilda, day 23\./)
+    expect(screen.queryByText('Price')).toBeNull()
+    expect(screen.queryByRole('button', { name: /^Print more/ })).toBeNull()
   })
 })

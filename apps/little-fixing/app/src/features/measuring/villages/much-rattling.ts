@@ -2,7 +2,7 @@ import type { Thing } from '../how'
 import { bands, slab, square } from '../art/blocks'
 import { DEEP, STUFF } from '../art/carve'
 import { grained, hole } from '../art/holes'
-import { hollow, round } from '../art/rounds'
+import { hollow, rings, round } from '../art/rounds'
 import { inside, outside } from '../how'
 
 const { steel, brass, wood, rubber, ivory, red } = STUFF
@@ -29,6 +29,7 @@ export const MUCH_RATTLING: Record<string, Thing> = {
   'ear-trumpet ear': outside(round(brass, hollow(0.42, brass[3]))),
   'ear-trumpet bell': outside(round(brass, hollow(0.84, brass[3]))),
   'bell-rope-guide rope': outside(round(ivory, strands)),
+  'drumstick-tips stick': outside(round(wood, rings)),
   'bell-clapper-collar pivot': outside(round(steel, hollow(0.12, steel[3]))),
   'bell-clapper-collar clapper': outside(round(rubber, hollow(0.14, rubber[0]))),
   'viaduct-pads foot': outside(round(steel, bolted)),

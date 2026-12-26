@@ -2,7 +2,9 @@ import type { Save, Talker } from '@ld/little-fixing-core'
 import { rooms, stallDay, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { unsold } from '@/features/board/stall-words'
 import { standInCanvas } from '../canvas'
+import { LANE, railcarSave } from '../down-the-line'
 import { gameWith, openPage } from '../page'
 
 beforeEach(() => {
@@ -229,5 +231,48 @@ describe('the stall', () => {
     expect(line!.words).toMatch(/^Bex packed up the stall/)
     expect(save.cash).toBeGreaterThan(100)
     expect(shown().page?.kind).toBe('bedtime')
+  })
+})
+
+describe('the table in the lane', () => {
+  /** A Wednesday at noon, at Much Rattling, with the table that came with the eleventh. */
+  const WEDNESDAY = { day: 31, minute: 12 * 60, stock: { 'vent-clips': 10 }, rewards: ['lane-stall'] }
+  const openLane = (save: Partial<Save> = {}) => openPage({ kind: 'stall' }, { save: railcarSave(11, { ...WEDNESDAY, ...save }), here: LANE })
+
+  it('is your own stall, out of the same box, with the picture and the people of the lane', () => {
+    // 1. Set up: ten sets of vent clips, on a Wednesday
+    const { shown } = openLane()
+    const people = howMany()
+    screen.getByRole('img', { name: /^Your table in the lane at Much Rattling, outside the tea room\./ })
+    const before = shown().save.cash
+
+    // 2. Do one thing: tell everybody whose they were
+    answerEverybody(WHOSE)
+
+    // 3. Check: ten sold at the pier’s prices, and a friend each for Monday
+    expect(shown().save.cash - before).toBe(10 * PRICE)
+    expect(inTheBox(shown().save)).toBe(0)
+    expect(shown().save.friends).toHaveLength(people)
+  })
+
+  it('can be left to Hilda, who lives there', () => {
+    // 1. Set up: a Wednesday, with somebody asking
+    const { shown } = openLane()
+
+    // 2. Do one thing: leave it to her
+    press('Leave it to Hilda')
+
+    // 3. Check: the day is over, and something sold
+    expect(heading()).toMatch(/in the tin\.$/)
+    expect(shown().save.lastStall).toBe(31)
+  })
+
+  it('says it is next Wednesday that anything left is for', () => {
+    // 1. Set up: a day when nobody wanted anything
+    // 2. Do one thing: read what it says, and what it says on the pier
+    const words = [31, 34].map(day => unsold(day).words)
+
+    // 3. Check: each has its own day
+    expect(words).toEqual(['It all goes back in the box for next Wednesday.', 'It all goes back in the box for next Saturday.'])
   })
 })

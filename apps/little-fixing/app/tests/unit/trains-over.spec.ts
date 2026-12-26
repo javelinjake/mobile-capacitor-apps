@@ -1,0 +1,67 @@
+import type { Save } from '@ld/little-fixing-core'
+import type { Moment } from '@/world/places/types'
+import { beforeEach, describe, expect, it, vi } from 'vitest'
+import { newGame } from '@/game/store'
+import { shakeAt } from '@/world/camera'
+import { places } from '@/world/places'
+import { rattles, trainOverAt } from '@/world/places/villages/much-rattling/trains'
+import { standInCanvas } from './canvas'
+import { goneIn, railcarSave } from './down-the-line'
+
+beforeEach(() => {
+  vi.restoreAllMocks()
+  standInCanvas()
+})
+
+const LANE = places['much-rattling']!
+const saveAt = (minute: number, pads = false): Save => {
+  const { save } = newGame(1)
+  const patch = railcarSave(4, { minute })
+  return { ...save, ...patch, fitted: { ...patch.fitted, ...pads ? goneIn(['viaduct-pads'], 24) : {} } }
+}
+/** Four seconds of it, thirty times a second. */
+const watch = <Seen>(look: (moment: Pick<Moment, 'save' | 'now' | 'isCalm'>) => Seen, save: Save, isCalm = false, from = 0): Seen[] =>
+  Array.from({ length: 120 }, (_, frame) => look({ save, now: from + frame / 30, isCalm }))
+/** How far down the whole picture is, the way the scene asks. */
+const picture = ({ save, now, isCalm }: Pick<Moment, 'save' | 'now' | 'isCalm'>) => shakeAt(now, !isCalm && !!LANE.shakes?.(save))
+
+describe('a train going over Much Rattling', () => {
+  it('shakes the picture by one pixel, until the pads are in', () => {
+    // 1. Set up: eleven o’clock on the dot before the pads, ten minutes past, and eleven o’clock with the pads in
+    const saves = [saveAt(11 * 60), saveAt(11 * 60 + 10), saveAt(11 * 60, true)]
+
+    // 2. Do one thing: watch each for four seconds
+    const [over, between, quiet] = saves.map(save => new Set(watch(picture, save)))
+
+    // 3. Check: up and down by a pixel, and then not at all
+    expect([...over!].toSorted()).toEqual([0, 1])
+    expect([...between!]).toEqual([0])
+    expect([...quiet!]).toEqual([0])
+  })
+
+  it('moves nothing by itself with “Steady lights” on, and is still there to see', () => {
+    // 1. Set up: eleven o’clock, with things kept still
+    const save = saveAt(11 * 60)
+
+    // 2. Do one thing: watch the picture, something loose, and the train
+    const seen = [picture, rattles(3), trainOverAt].map(look => new Set(watch(look as typeof trainOverAt, save, true, 100).map(at => JSON.stringify(at))))
+
+    // 3. Check: each of them is in one place the whole time, and the train is one of them
+    expect(seen.map(({ size }) => size)).toEqual([1, 1, 1])
+    expect(trainOverAt({ save, now: 105, isCalm: true })).not.toBeNull()
+  })
+
+  it('comes in at one side and goes out at the other, once an hour', () => {
+    // 1. Set up: ten to eleven, and then eleven
+    trainOverAt({ save: saveAt(10 * 60 + 50), now: 199, isCalm: false })
+
+    // 2. Do one thing: watch it come
+    const xs = watch(trainOverAt, saveAt(11 * 60), false, 200)
+
+    // 3. Check: it only ever goes left, and it has gone before the hour’s rattle is over
+    const seen = xs.filter(x => x !== null)
+    expect(seen).toEqual(seen.toSorted((a, b) => b - a))
+    expect(seen[0]).toBeGreaterThan(600)
+    expect(xs.at(-1)).toBeNull()
+  })
+})

@@ -1,9 +1,11 @@
-import type { AreaId, Save } from '@ld/little-fixing-core'
-import { village } from '@ld/little-fixing-core'
+import type { AreaId, NearbyId, Save } from '@ld/little-fixing-core'
+import type { Kept } from '@/game/kept'
+import { village, villageStories } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mapUrl } from '@/features/notebook/map-picture'
 import { standInCanvas } from '../canvas'
+import { LANE, railcarSave, STATION } from '../down-the-line'
 import { openPage } from '../page'
 
 beforeEach(() => {
@@ -125,7 +127,7 @@ describe('the map', () => {
 
   it('is painted once, and again only when the village has changed', () => {
     // 1. Set up: a map that has been painted
-    const look = { open: ['home', 'street'] as AreaId[], here: 'home' as AreaId, hasTram: false, hasClock: false, isLit: false }
+    const look = { open: ['home', 'street'] as AreaId[], here: 'home' as NearbyId, hasTram: false, hasClock: false, isLit: false }
     mapUrl(look)
     const toDataURL = vi.mocked(HTMLCanvasElement.prototype.toDataURL)
     toDataURL.mockClear()
@@ -137,5 +139,80 @@ describe('the map', () => {
 
     // 3. Check: nothing painted, then one
     expect([again, toDataURL.mock.calls.length]).toEqual([0, 1])
+  })
+})
+
+describe('the map, down the line', () => {
+  const { nobodyKnows, before, after } = villageStories['much-rattling'].known
+  function openLine(save: Partial<Save>, here?: Kept['here']) {
+    const { shown } = openPage({ kind: 'notebook' }, { save, here })
+    fireEvent.click(screen.getByRole('radio', { name: 'Map' }))
+    const list = screen.queryByRole('list', { name: 'Down the line' })
+    return { shown, villages: list ? within(list).getAllByRole('listitem').map(item => ({ heard: item.querySelector('.sr-only')!.textContent, known: item.querySelector('p')!.textContent })) : null }
+  }
+
+  it('says nothing about it until the railcar is out from under its sheet', () => {
+    // 1. Set up: the ticket machine gear is not in yet
+    const save = railcarSave()
+    const { 'ticket-machine-gear': _, ...fitted } = save.fitted!
+
+    // 2. Do one thing: open the map
+    const { villages } = openLine({ ...save, fitted })
+
+    // 3. Check: nine places, and no more
+    expect(villages).toBeNull()
+  })
+
+  it('has every stop, and says more about it as you find out', () => {
+    // 1. Set up: before you have been, half way through, and with all eleven in
+    const saves = [0, 4, 11].map(mended => railcarSave(mended))
+
+    // 2. Do one thing: open the map each time
+    const rows = saves.map((save) => {
+      const { villages } = openLine(save)
+      cleanup()
+      return villages
+    })
+
+    // 3. Check: what nobody knows, what the trouble is, and how it is these days
+    expect(rows).toEqual([
+      [{ heard: 'Much Rattling. You haven’t been yet.', known: nobodyKnows }],
+      [{ heard: 'Much Rattling. 4 of 11 mended.', known: before }],
+      [{ heard: 'Much Rattling. All 11 mended.', known: after }],
+    ])
+  })
+
+  it('takes the railcar from the yard when you tap a village', () => {
+    // 1. Set up: standing in the yard
+    const { shown } = openLine(railcarSave(4), STATION)
+
+    // 2. Do one thing: tap Much Rattling
+    fireEvent.click(screen.getByRole('button', { name: 'Take the railcar to Much Rattling' }))
+
+    // 3. Check: no map, and on your way
+    expect(shown()).toMatchObject({ page: null, isRiding: true })
+  })
+
+  it('knows when you are there, and takes you home', () => {
+    // 1. Set up: standing in the lane, where nothing at home can be ridden to
+    const { shown, villages } = openLine(railcarSave(4), LANE)
+    const trams = screen.queryAllByRole('button', { name: /^Take the tram/ })
+
+    // 2. Do one thing: tap the way home
+    fireEvent.click(screen.getByRole('button', { name: 'Take the railcar home' }))
+
+    // 3. Check: it said you were here, and now you are leaving
+    expect(villages![0]!.heard).toBe('Much Rattling. You are here. 4 of 11 mended.')
+    expect(trams).toEqual([])
+    expect(shown()).toMatchObject({ page: null, isRiding: true })
+  })
+
+  it('offers no ride from anywhere the railcar does not stop', () => {
+    // 1. Set up: your own bedroom
+    // 2. Do one thing: open the map
+    openLine(railcarSave(4), { room: 'bedroom', at: { x: 5, y: 5 }, facing: 'down' })
+
+    // 3. Check: nothing to tap
+    expect(screen.queryAllByRole('button', { name: /railcar/ })).toEqual([])
   })
 })

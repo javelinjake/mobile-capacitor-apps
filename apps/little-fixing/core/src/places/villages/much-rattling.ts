@@ -85,7 +85,8 @@ const lane: Room = {
     'by-drum-foot': { at: { x: 22, y: 6 }, facing: 'left' },
     'by-lamp-post-collar': { at: { x: 11, y: 8 }, facing: 'left' },
     'by-shop-sign-hook': { at: { x: 19, y: 6 }, facing: 'left' },
-    'by-drumstick-tips': { at: { x: 20, y: 7 }, facing: 'up' },
+    // Beside them, and never in front: whoever has brought the tips has to be able to get at the sticks.
+    'by-drumstick-tips': { at: { x: 19, y: 7 }, facing: 'right' },
     'by-viaduct-pads': { at: { x: 33, y: 6 }, facing: 'right' },
     'by-viaduct-pads-2': { at: { x: 36, y: 6 }, facing: 'left' },
     // On to the platform to meet you, and near enough to shout.

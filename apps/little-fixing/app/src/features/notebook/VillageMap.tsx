@@ -19,7 +19,8 @@ export function VillageMap({ shown: { save, room }, onRide }: { shown: Shown, on
   const lighthouse = places.find(({ id }) => id === 'lighthouse')!
   const url = mapUrl({
     open: places.filter(({ isOpen }) => isOpen).map(({ id }) => id),
-    here: places.find(({ isHere }) => isHere)!.id,
+    // Down the line you are nowhere on this one.
+    here: places.find(({ isHere }) => isHere)?.id ?? null,
     hasTram: save.fitted['tram-lever'] !== undefined,
     hasClock: save.fitted['station-clock-hand'] !== undefined,
     isLit: lighthouse.mended === lighthouse.parts,

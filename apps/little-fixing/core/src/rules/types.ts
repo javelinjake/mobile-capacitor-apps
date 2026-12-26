@@ -148,7 +148,7 @@ export interface Rules {
 }
 
 export interface Village {
-  areas: { id: AreaId, name: string }[]
+  areas: { id: NearbyId, name: string }[]
   /** Smallest first. */
   places: { id: PlaceId, name: string, costs: number, printers: number, /** The area that has to be open. */ area: AreaId }[]
   /** `inShort` is what fits on a button. */

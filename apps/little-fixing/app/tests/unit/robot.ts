@@ -1,12 +1,16 @@
 import type { GearId, PlaceId, PlasticId, RoomId, Save, Tile, Who } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
+import type { Halt } from '@/game/ride'
 import type { Session } from '@/game/session'
-import { canFind, doorTowards, find, gearBought, guide, isForJob, measured, orderStage, ownPrinters, placeBought, printCopy, printJob, ROOM_OF, rooms, salePlastic, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, whereIs, whyNot, whyNotGear, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { canFind, canRide, doorTowards, everyPart, find, gearBought, guide, haltFor, isDone, isForJob, measured, orderStage, ownPrinters, placeBought, printCopy, printJob, RAILCAR_HOME, ROOM_OF, rooms, salePlastic, spareTaken, spoolBought, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
 
 const FRAME = 1 / 20
 /** The last thing the story does, the morning after the light comes back. */
 const THE_END = 'the-bolt'
 const IN_BED_BY = 23 * 60
+/** Down the line, an hour is wanted for getting back. Later than this at home, a trip is for tomorrow. */
+const ON_THE_WAY_HOME_BY = 21 * 60
+const NO_TRIPS_AFTER = 16 * 60
 const PLACES: PlaceId[] = ['garage', 'shop', 'works-1', 'works-2', 'works-3']
 /** Where each bigger place is bought: the way in, or the chain across a bay. */
 const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: string }>> = {
@@ -20,9 +24,10 @@ const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: str
 /**
  * Plays the whole game through the same few things a person has: tapping, A, and what is on a page. It knows no more
  * than `guide` would tell it, and buys what the pages say is missing. One that `looksIntoThings` goes up to anything broken
- * it can get to first, without waiting for anybody to ask.
+ * it can get to first, without waiting for anybody to ask. One that `goesDownTheLine` gets on the railcar when there is
+ * something to do at the other end, and gets back on it when there is not.
  */
-export function createRobot(session: Session, { looksIntoThings = false } = {}) {
+export function createRobot(session: Session, { looksIntoThings = false, goesDownTheLine = false } = {}) {
   const shown = () => session.getShown()
   const save = (): Save => shown().save
   /** What a page said was missing. */
@@ -67,6 +72,7 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
       case 'counter': return shop()
       case 'bedtime': return session.goToBed()
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
+      case 'railcar': return rideTheRailcar()
       default: return session.closePage()
     }
   }
@@ -75,6 +81,17 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
   function ride(to: 'street' | 'harbour') {
     session.catchTram(to)
     until(() => shown().line !== null || shown().room === to, 12)
+  }
+
+  /** Where the railcar is wanted for. Home, from anywhere else, and otherwise wherever there is something to mend. */
+  let bound: Halt | null = null
+  function rideTheRailcar() {
+    const isAway = shown().room !== RAILCAR_HOME
+    const to = bound ?? (isAway ? RAILCAR_HOME : villages.find(one => canRide(save(), one.id) && whatIsNext(save(), one).length > 0)?.id)
+    if (!to)
+      return session.closePage()
+    session.catchRailcar(to)
+    until(() => shown().line !== null || shown().room === to, 14)
   }
 
   /** The right plastic, or any at all when you have none of it and cannot buy more. It will crack one day, and still pays. */
@@ -127,7 +144,24 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
     until(() => shown().line !== null || shown().page !== null || isStill(), 30)
   }
 
+  const isOnThisSide = (room: RoomId) => haltFor(room) === haltFor(shown().room)
+
+  /** An hour away. Whatever Arthur has to say is said on the way. */
+  function crossOver(room: RoomId) {
+    bound = haltFor(room) as Halt
+    diary.push(`${save().day} ${Math.floor(save().minute / 60)}h ${shown().room}: the railcar to ${bound}`)
+    goToThing(haltFor(shown().room), 'railcar')
+    deal()
+    until(() => shown().room === bound, 30)
+    deal()
+    bound = null
+    if (!isOnThisSide(room))
+      throw new Error(`The railcar did not go to ${haltFor(room)}`)
+  }
+
   function goTo(room: RoomId) {
+    if (!isOnThisSide(room))
+      crossOver(room)
     for (let doors = 0; doors < 30 && shown().room !== room; doors++) {
       const from = shown().room
       const door = doorTowards(save(), from, room)
@@ -214,12 +248,14 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
   function doSomething() {
     deal()
     // Whoever was talking on the tram has finished: sit and look out of the window until it stops.
-    if (shown().room === 'tram')
-      until(() => shown().room !== 'tram', 30)
+    const isRiding = () => shown().room === 'tram' || shown().room === 'railcar'
+    if (isRiding())
+      until(() => !isRiding(), 30)
     const now = save()
-    if (now.minute >= IN_BED_BY)
+    if (now.minute >= (isOnThisSide('bedroom') ? IN_BED_BY : ON_THE_WAY_HOME_BY))
       return goToBed()
-    const broken = looksIntoThings ? village.parts.filter(({ id }) => canFind(village, now, id)) : []
+    const isWorthGoing = (room: RoomId) => isOnThisSide(room) || (goesDownTheLine && isOnThisSide('bedroom') && now.minute < NO_TRIPS_AFTER && canRide(now, rooms[room].area))
+    const broken = looksIntoThings ? everyPart(village).filter(({ id }) => canFind(village, now, id) && isWorthGoing(ROOM_OF[id]!)) : []
     const nearest = broken.find(({ id }) => ROOM_OF[id] === shown().room) ?? broken[0]
     if (nearest) {
       diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room}: looks into ${nearest.id}`)
@@ -240,7 +276,9 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
       if (orderStage(now, id) === 'not-started' && ownPrinters(now).some(printer => whyNotSale(village, now, printer.id, item) === 'no-plastic'))
         list = [...new Set([...list, salePlastic(village, now, item)])]
     }
-    const { to, words } = guide(village, now, null, shown().room)
+    const { to: wanted, words } = guide(village, now, null, shown().room)
+    // A day out is only ever a suggestion.
+    const to = !goesDownTheLine && wanted && 'thing' in wanted && wanted.thing === 'railcar' ? null : wanted
     if (words.includes('backpack'))
       list = ['backpack', ...list]
     const isAtThePrinter = to && 'thing' in to && rooms[to.room].things.find(({ id }) => id === to.thing)!.use.kind === 'printer'
@@ -277,10 +315,11 @@ export function createRobot(session: Session, { looksIntoThings = false } = {}) 
 }
 
 /** Plays until the morning after the light comes back, and says how it went. If the robot gets stuck, so does this, with the last few things it did. */
-export function playToTheEnd(session: Session, options: { looksIntoThings?: boolean } = {}) {
+export function playToTheEnd(session: Session, options: { looksIntoThings?: boolean, goesDownTheLine?: boolean } = {}) {
   const robot = createRobot(session, options)
   const { save, diary, visited, wanting } = robot
   const mended = () => village.parts.filter(({ id, pieces = 1 }) => (save().fitted[id]?.pieces ?? 0) >= pieces).length
+  const mendedAway = () => village.extras.filter(({ id, set }) => villages.some(one => one.id === set) && isDone(village, save(), id)).length
   let leastCash = Number.POSITIVE_INFINITY
   let mostJobs = 0
   for (let turn = 0; turn < 6000 && !save().seen.includes(THE_END) && save().day < 60; turn++) {
@@ -293,5 +332,5 @@ export function playToTheEnd(session: Session, options: { looksIntoThings?: bool
     leastCash = Math.min(leastCash, save().cash)
     mostJobs = Math.max(mostJobs, save().asked.length)
   }
-  return { save: save(), mended: mended(), leastCash, mostJobs, visited, lately: `${diary.slice(-12).join('\n')}\nbuying ${wanting().join()}\n` }
+  return { save: save(), mended: mended(), mendedAway: mendedAway(), leastCash, mostJobs, visited, lately: `${diary.slice(-12).join('\n')}\nbuying ${wanting().join()}\n` }
 }

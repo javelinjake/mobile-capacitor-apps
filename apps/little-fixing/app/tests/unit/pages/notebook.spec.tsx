@@ -4,6 +4,7 @@ import { village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { standInCanvas } from '../canvas'
+import { LANE, railcarSave } from '../down-the-line'
 import { openPage } from '../page'
 
 beforeEach(() => {
@@ -161,6 +162,21 @@ describe('the people in the notebook', () => {
 
     // 3. Check: nobody else
     screen.getByText('Nobody else needs you today.')
+  })
+
+  it('say which end of the line somebody is at, when they are an hour away', () => {
+    // 1. Set up: everybody has something to ask, at both ends. First from your bedroom, and then in the lane
+    openPage(NOTEBOOK, { save: railcarSave(1) })
+    const atHome = screen.getByText(/after a word/).textContent
+    cleanup()
+
+    // 2. Do one thing: open it down there instead
+    openPage(NOTEBOOK, { save: railcarSave(1), here: LANE })
+    const there = screen.getByText(/after a word/).textContent
+
+    // 3. Check: the village is named from home, and goes without saying once you are in it
+    expect(atHome).toContain('Hilda, Cyril and Bea are after a word at Much Rattling.')
+    expect(there).toMatch(/^Hilda, Cyril and Bea are after a word\. .* are after a word at home\./)
   })
 
   it('leave a note, when nobody is there to tell you about it', () => {

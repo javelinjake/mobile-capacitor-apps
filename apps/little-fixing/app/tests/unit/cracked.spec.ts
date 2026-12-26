@@ -1,6 +1,6 @@
 import type { RoomId, Save } from '@ld/little-fixing-core'
 import type { Place } from '@/world/places/types'
-import { hasCracked, rooms, village } from '@ld/little-fixing-core'
+import { everyPart, hasCracked, rooms, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
 import { poseOf, seenBy } from '@/world/cracked'
@@ -8,7 +8,7 @@ import { places } from '@/world/places'
 import { standInCanvas } from './canvas'
 
 const everyPlace = Object.entries(places) as [RoomId, Place][]
-const parts = village.parts.map(({ id }) => id)
+const parts = everyPart(village).map(({ id }) => id)
 
 const start = newGame(1).save
 /** A Saturday with everything mended, everything owned, everybody about and both printers busy. */
@@ -19,7 +19,7 @@ const mended: Save = {
   hasTicket: true,
   place: 'works-3',
   printers: ['first', 'second'].map(id => ({ ...start.printers[0]!, id, job: { part: 'gate-handle', plastic: 'ASA', left: 10, takes: 40 } })),
-  fitted: Object.fromEntries(village.parts.map(({ id, plastic, pieces = 1 }) => [id, { day: 1, plastic, pieces }])),
+  fitted: Object.fromEntries(everyPart(village).map(({ id, plastic, pieces = 1 }) => [id, { day: 1, plastic, pieces }])),
   // The lens only turns once the light has been round.
   seen: ['the-light'],
 }
@@ -44,14 +44,14 @@ afterEach(() => void vi.restoreAllMocks())
 
 describe('a part in the wrong plastic', () => {
   it('looks broken again once it has cracked, wherever there is a job to do on it', () => {
-    // 1. Set up: all sixty of them, and every room where you can go up to one
+    // 1. Set up: all sixty of them and everything down the line, and every room where you can go up to one
     const jobs = everyPlace.flatMap(([room]) => rooms[room].things.flatMap(({ use }) => use.kind === 'part' ? [{ room, part: use.part }] : []))
     const seen = (room: RoomId, part: string, save: Save) => JSON.stringify(pictures.filter(picture => picture.room === room && picture.part === part).map(({ name }) => watch(room, name, save)))
 
     // 2. Do one thing: crack each of them, and look for any that still look mended
     const missed = jobs.filter(({ room, part }) => seen(room, part, cracked(part)) === seen(room, part, mended))
 
-    // 3. Check: none does, and none of the sixty was left out
+    // 3. Check: none does, and none of them was left out
     expect(missed).toEqual([])
     expect(new Set(jobs.map(({ part }) => part))).toEqual(new Set(parts))
     expect(parts.filter(part => !hasCracked(village, cracked(part), part))).toEqual([])

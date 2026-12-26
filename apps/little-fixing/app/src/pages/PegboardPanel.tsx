@@ -1,6 +1,6 @@
 import type { Part } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
-import { nextFor, pounds, village } from '@ld/little-fixing-core'
+import { nextFor, pounds, village, villageOf } from '@ld/little-fixing-core'
 import { useState } from 'react'
 import { Hooks } from '@/features/board/Hooks'
 import { howFull, newestPeg, pegState, pegStory, pegTitle, soldSoFar } from '@/features/board/peg-words'
@@ -15,7 +15,9 @@ export function PegboardPanel({ shown: { save, room }, style, play }: PageProps<
   // While it prints there is nowhere to walk to, only a time to wait for.
   const next = isWanted ? nextFor(village, save, part.id) : null
   const waitingFor = next && !next.to ? `${next.words}.` : null
-  const why = part && state === 'made' && !isWanted ? whyNoMore(save, room, part.id) : null
+  // What a village needed is no use to anybody but that village.
+  const canSell = part !== null && state === 'made' && !isWanted && !villageOf(part.id)
+  const why = canSell ? whyNoMore(save, room, part.id) : null
   const ordered = part && !isWanted ? ordersFor(save, part.id) : 0
 
   function printMore(item: string) {
@@ -28,7 +30,7 @@ export function PegboardPanel({ shown: { save, room }, style, play }: PageProps<
 
   const main = next?.to && part
     ? <button type="button" className="btn btn-primary flex-1" onClick={() => play.follow(part.id)}>Show me</button>
-    : part && state === 'made' && !isWanted
+    : canSell
       ? <button type="button" className="btn btn-primary flex-1 px-1" disabled={why !== null} onClick={() => printMore(part.id)}>Print more to sell</button>
       : null
 
@@ -55,8 +57,8 @@ export function PegboardPanel({ shown: { save, room }, style, play }: PageProps<
 }
 
 function Numbers({ part, made, sold, inTheBox }: { part: Part, made: string, sold: number | null, inTheBox: number }) {
-  const numbers = part.pieces
-    ? [['Made in', made], ['Pieces', part.pieces]]
+  const numbers = part.pieces || villageOf(part.id)
+    ? [['Made in', made], ['Pieces', part.pieces ?? part.count ?? 1]]
     : [['Made in', made], sold === null ? ['In stock', inTheBox] : ['Sold', sold], ['Price', pounds(part.sells)]]
   return (
     <dl className="flex gap-2">

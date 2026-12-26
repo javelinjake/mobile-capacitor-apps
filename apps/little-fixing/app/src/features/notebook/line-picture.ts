@@ -1,10 +1,10 @@
 import type { VillageId } from '@ld/little-fixing-core'
 import type { Brush } from '@/world/art/paint'
 import { TONES } from '@/world/art/kit/colours'
+import { grass } from '@/world/art/kit/ground'
 import { flowers, paintHedge } from '@/world/art/kit/nature'
 import { box, outlined, picture, PLUM } from '@/world/art/paint'
 import { paintPlayer, PERSON } from '@/world/art/people'
-import { grass } from '@/world/art/kit/ground'
 import { MAP } from './map-layout'
 import { villagesOnTheMap } from './villages'
 
@@ -31,10 +31,11 @@ function paint(brush: Brush, { id, hasBeen, isHere }: StripLook) {
     box(brush, TONES.walnut.shade, sleeper, RAILS - 1, 4, 9)
   for (const rail of [RAILS + 1, RAILS + 5])
     box(brush, TONES.steel.main, 0, rail, width, 1)
-  brush.drawImage(paintHedge(width), 0, height - 9)
   if (hasBeen)
-    railcar(brush, middle + 44, RAILS + 8)
-  else
+    railcar(brush, middle + 44, RAILS + 6)
+  // Hedges come in whole bushes, so this is one more than fits.
+  brush.drawImage(paintHedge(width + 16), 0, height - 9)
+  if (!hasBeen)
     inTheShade(brush)
   if (isHere)
     brush.drawImage(paintPlayer().down.stand, middle + 22 - PERSON.width / 2, GROUND + 7 - PERSON.height)
@@ -57,12 +58,14 @@ function inTheShade(brush: Brush) {
   brush.restore()
 }
 
+export const drawStrip = (look: StripLook) => picture(STRIP.width, STRIP.height, brush => paint(brush, look))
+
 const painted = new Map<string, string>()
 
 /** One village’s strip as a picture address. There are never more than three looks to one, so all of them are kept. */
 export function stripUrl(look: StripLook): string {
   const key = JSON.stringify(look)
   if (!painted.has(key))
-    painted.set(key, picture(STRIP.width, STRIP.height, brush => paint(brush, look)).toDataURL())
+    painted.set(key, drawStrip(look).toDataURL())
   return painted.get(key)!
 }

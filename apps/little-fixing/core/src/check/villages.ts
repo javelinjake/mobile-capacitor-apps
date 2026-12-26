@@ -1,4 +1,4 @@
-import type { RoomId } from '../places/types'
+import type { Room, RoomId } from '../places/types'
 import type { Village } from '../rules/types'
 import type { OtherVillage } from '../rules/villages'
 import { rooms } from '../places/rooms'
@@ -48,7 +48,17 @@ function theMaps(one: OtherVillage): string[] {
     ...!one.gives.stall || uses('stall') ? [] : ['it gives you a stall, and there is no table for it'],
     ...partsOf(one).filter(id => !maps.some(({ things }) => things.some(({ use }) => use.kind === 'part' && use.part === id))).map(id => `${id} is not on any of its maps`),
     ...partsOf(one).filter(id => !maps.some(({ spots }) => spots[`by-${id}`])).map(id => `nobody has anywhere to stand to watch ${id} go in: a spot called “by-${id}”`),
+    ...partsOf(one).filter(id => maps.some(room => isHidden(room, id))).map(id => `whoever stands at “by-${id}” is in front of it, and you would only ever get to talk to them`),
   ]
+}
+
+/** Somebody covers the tile they are on and the one behind their head, and a tap there is a word with them. */
+function isHidden({ things, spots }: Room, id: string): boolean {
+  const thing = things.find(({ use }) => use.kind === 'part' && use.part === id)
+  const who = spots[`by-${id}`]?.at
+  if (!thing || !who)
+    return false
+  return [...thing.at, ...thing.tap ?? []].every(({ x, y }) => x === who.x && (y === who.y || y === who.y - 1))
 }
 
 function theStory(one: OtherVillage): string[] {
