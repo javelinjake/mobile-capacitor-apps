@@ -60,7 +60,7 @@ export const offWords: readonly Line[] = [
   olwen('Last heat! It’s all to sail for! There they GO!'),
 ]
 
-export const raceWords: Record<Exclude<MomentKind, 'off'>, PerRacer> = {
+export const regattaWords: Record<Exclude<MomentKind, 'off'>, PerRacer> = {
   leads: {
     you: olwen('It’s the printed one in front! Look at those lines! You can COUNT them!'),
     Dov: olwen('“For Sale” leads! And the price has just gone up! I can see him changing the ticket!'),
@@ -107,6 +107,6 @@ export const chipsWords: PerRacer = {
 
 export const regattaLines: Record<string, readonly Line[]> = {
   slip: Object.values(slipWords).flatMap(lines => Object.values(lines)),
-  race: [...offWords, ...Object.values(raceWords).flatMap(lines => Object.values(lines))],
+  race: [...offWords, ...Object.values(regattaWords).flatMap(lines => Object.values(lines))],
   chips: Object.values(chipsWords),
 }

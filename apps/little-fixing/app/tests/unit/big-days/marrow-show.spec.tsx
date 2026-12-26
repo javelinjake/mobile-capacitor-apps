@@ -1,5 +1,5 @@
 import type { Grower, Helper, Save } from '@ld/little-fixing-core'
-import { bigDayWords, fitzWords, marrowGame as game, growers, joyceSays, lastYearWords, movedAlong, saidWords } from '@ld/little-fixing-core'
+import { bigDayWords, marrowGame as game, growers, joyceSays, lastYearWords, movedAlong, saidWords, whereFitzCame } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prizesFor } from '@/features/big-days/marrow-show/prizes'
@@ -71,7 +71,7 @@ describe('the Marrow Show', () => {
     const heard = andThen()
 
     // 3. Check: Fitz is second, both of them have something to say for themselves, and it is written down
-    expect(heard[0]).toContain(fitzWords.second.words)
+    expect(heard[0]).toContain(whereFitzCame.second.words)
     expect(heard.slice(1)).toEqual(game.helpedIn(show).map(at => `${show[at]!.who}: ${saidWords[show[at]!.who as Helper].words}`))
     expect(how(page)).toMatchObject({ went: 'said', place: 3 })
     expect(page.shown().line?.words).toBe(words.ends.said!.says[0]!.words)

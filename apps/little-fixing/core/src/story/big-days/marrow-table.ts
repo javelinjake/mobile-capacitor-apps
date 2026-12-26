@@ -68,7 +68,7 @@ export const rosetteWords = {
 }
 
 /** Every year, whatever you do. */
-export const fitzWords: Record<'first' | 'second' | 'third' | 'nowhere', Line> = {
+export const whereFitzCame: Record<'first' | 'second' | 'third' | 'nowhere', Line> = {
   second: tell('Red, blue, yellow. Fitz is second. He shuts his eyes, and opens them. He’s still second.'),
   first: tell('Fitz has the red one. He holds it up to the light, and swaps it for the blue. “It wasn’t me.” He’s second.'),
   third: tell('Fitz has the yellow one. Whoever has the blue says yellow goes better with their hat. Fitz is second.'),
@@ -142,7 +142,7 @@ export const marrowLines: Record<string, readonly Line[]> = {
   joyce: [joyceSays.rule, joyceSays.order, joyceSays.whether, joyceSays.sums({ length: 450, middle: 150 })],
   table: [startWords, ...Object.values(measuredWords).map(line => line(450)), allThreeWords(675), markWords.on, markWords.off],
   rosettes: [...placedWords.flatMap(line => [line('Mrs Lall'), line('Fitz')]), rosetteWords.off, rosetteWords.full],
-  prizes: [...Object.values(fitzWords), movedAlong, ...[...Object.values(poppedWords), allMarrow, nobodySaw].map(line => line('Mrs Lall'))],
+  prizes: [...Object.values(whereFitzCame), movedAlong, ...[...Object.values(poppedWords), allMarrow, nobodySaw].map(line => line('Mrs Lall'))],
   said: Object.values(saidWords),
   quiet: Object.values(quietWords),
   lastYear: Object.values(lastYearWords).flatMap(({ said, quiet }) => [said, quiet]),

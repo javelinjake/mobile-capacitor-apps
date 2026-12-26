@@ -1,5 +1,5 @@
 import type { regattaGame as game, Line, RegattaRacer } from '@ld/little-fixing-core'
-import { chipsWords, offWords, raceWords, regattaGame, slipWords } from '@ld/little-fixing-core'
+import { chipsWords, offWords, regattaGame, regattaWords, slipWords } from '@ld/little-fixing-core'
 
 /** What the page of the Regatta says itself. What Mags and Olwen say is in `core/src/story/big-days/regatta-race.ts`. */
 
@@ -56,4 +56,4 @@ export function chipsFor(standings: readonly game.Standing[]): Line[] {
 }
 
 export const LONGEST_OF_THE_SLIP = longest(every(slipWords.waters, slipWords.hulls, slipWords.weights, slipWords.hints))
-export const LONGEST_OF_THE_HEATS = longest([...offWords.map(said), ...every(...Object.values(raceWords), slipWords.flags, slipWords.sails)])
+export const LONGEST_OF_THE_HEATS = longest([...offWords.map(said), ...every(...Object.values(regattaWords), slipWords.flags, slipWords.sails)])

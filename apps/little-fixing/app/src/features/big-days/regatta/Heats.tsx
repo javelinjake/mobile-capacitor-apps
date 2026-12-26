@@ -1,7 +1,7 @@
 import type { HowItWent, Line, regattaGame, Save } from '@ld/little-fixing-core'
 import type { CSSProperties, KeyboardEvent } from 'react'
 import type { ArtSize } from '../BigDayPicture'
-import { regattaGame as game, offWords, raceWords, slipWords } from '@ld/little-fixing-core'
+import { regattaGame as game, offWords, regattaWords, slipWords } from '@ld/little-fixing-core'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { haptics } from '@/lib/feedback'
@@ -96,7 +96,7 @@ export function Heats({ save, regatta, boat, style, isCalm, soFar, done, leave }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [regatta, heat, wind, now, clock, boat.hull, sail, shout])
 
-  const line = isOnTheLine ? slipWords.flags[wind] : moment?.kind === 'off' ? offWords[at]! : raceWords[moment!.kind][moment!.who as keyof typeof raceWords.leads]
+  const line = isOnTheLine ? slipWords.flags[wind] : moment?.kind === 'off' ? offWords[at]! : regattaWords[moment!.kind][moment!.who as keyof typeof regattaWords.leads]
   const saying = isOver ? heatWords(order.indexOf('you'), table, isLast) : asked ?? said(line)
   const label = isOver ? raceIsOver(order) : coursePicture(regatta, at, wind, sail)
   const close = isOver && isLast ? onward : leave
