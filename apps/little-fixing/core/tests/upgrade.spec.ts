@@ -9,7 +9,7 @@ import { village } from '../src/rules/village'
 import { play } from './player'
 
 /**
- * Six villages stored by the game as it was before there were boxes, by playing that game. They are never to be changed or
+ * Seven villages stored by the game as it was before there were boxes, by playing that game. They are never to be changed or
  * made again: somebody has one just like each of them on their phone.
  */
 interface VersionOne extends Omit<Save, 'version' | 'boxes' | 'nextBox' | 'plates'> {
@@ -112,6 +112,21 @@ describe('a save from before there were boxes', () => {
     // 3. Check: every box was printed, posted and paid for
     expect(end.boxes.filter(({ id }) => ids.includes(id))).toEqual([])
     expect(paid).toBe(toCome(now))
+  })
+
+  it('can still open the works, however many small printers are in the shop', { timeout: 60_000 }, () => {
+    // 1. Set up: somebody who never bought the ticket, and filled their shop with small printers up to the last space there was
+    const now = read(saves.find(({ name }) => name === 'shop-full')!.text)
+    const before = ownPrinters(now).map(({ kind }) => kind)
+
+    // 2. Do one thing: play on from there, ticket and all
+    const end = play(now, save => save.open.includes('works') && save.place.startsWith('works'), now.day + 60)
+
+    // 3. Check: there was room for the large printer that the way in needs, and nothing had to go to make it
+    expect(before).toEqual(Array.from({ length: 7 }, () => 'small'))
+    expect(ownPrinters(end).map(({ kind }) => kind)).toContain('large')
+    expect(ownPrinters(end).length).toBeGreaterThan(before.length)
+    expect(end.place).toMatch(/^works/)
   })
 
   it('opens the same however many times, and once more as itself when it has been stored again', () => {

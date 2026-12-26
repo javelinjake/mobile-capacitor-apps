@@ -169,6 +169,18 @@ describe('the last space for a printer', () => {
     expect(reasons).toEqual(['last-space', 'last-space', null, null])
     expect(whyNotGear(village, saves[1]!, 'large-printer')).toBeNull()
   })
+
+  it('is no bar to the first large one, for somebody who filled every space when there was room for more', () => {
+    // 1. Set up: a shop from an older game, with seven small printers where there is room for four now
+    const full = { ...rich, place: 'shop' as const, printers: printers(7) }
+
+    // 2. Do one thing: buy a large one, and try for another of each
+    const after = buyGear(village, full, 'large-printer')
+
+    // 3. Check: that one goes in, and nothing after it does
+    expect(after.printers.map(({ kind }) => kind)).toEqual([...printers(7).map(() => 'small'), 'large'])
+    expect([whyNotGear(village, after, 'large-printer'), whyNotGear(village, after, 'small-printer')]).toEqual(['no-room', 'no-room'])
+  })
 })
 
 describe('buying a backpack or a bike', () => {

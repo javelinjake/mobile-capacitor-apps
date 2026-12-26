@@ -147,7 +147,7 @@ What a plate holds, how many printers a place holds and how many boxes a morning
 | Tomasz | Takes them to Pat | The same |
 | Wren | Fits a new one when something gives way | The same |
 
-A save with more printers than the new limit keeps every one it has.
+A save with more printers than the new limit keeps every one it has. Your first large one always goes in, full or not: a shop with seven small ones in it, from when there was room for eight, could never have made the crank that opens the works.
 
 ## The save
 
@@ -163,7 +163,7 @@ type Job = Print & { left: number, takes: number, plate?: { x: number, y: number
 
 A thing on a plate says whose it is (`for` is a box, the stall, or nothing for a repair), because a plate can be shared. A finished box is one parcel on the shelf and in your hands, and it goes by the first thing in it.
 
-Upgrade from version 1 (`rules/upgrades.ts`): waiting orders go into boxes of up to five, oldest first, at the same prices, a box to each plastic. Orders that were printed already go in boxes of their own, ready to tape up, and so do the ones in your hands, so that nothing you could have been paid for today has to wait for something else. A print for an order that is on a printer stays there and goes in its box when it is done. No money, print or order is lost. The six saves in `core/tests/saves-v1` were made with the game as it was before, the fullest with 24 printers going, and a test opens every one and adds up the money to come.
+Upgrade from version 1 (`rules/upgrades.ts`): waiting orders go into boxes of up to five, oldest first, at the same prices, a box to each plastic. Orders that were printed already go in boxes of their own, ready to tape up, and so do the ones in your hands, so that nothing you could have been paid for today has to wait for something else. A print for an order that is on a printer stays there and goes in its box when it is done. No money, print or order is lost. The seven saves in `core/tests/saves-v1` were made with the game as it was before, the fullest with 24 printers going, and a test opens every one and adds up the money to come.
 
 ## What the simulator says
 

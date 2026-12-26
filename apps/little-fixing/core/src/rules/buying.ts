@@ -117,14 +117,17 @@ export function gearCosts(village: Village, save: Save, id: GearId): number {
 /**
  * Whether a printer would go in. From the garage up, the last space is kept until there is a large printer to put in it.
  * Without that, a shop full of small ones could never make the crank that opens the works, and there would be nowhere
- * bigger to move to.
+ * bigger to move to. A save from when there was room for more can have filled that space already, so the first large one
+ * always goes in.
  */
 function whyNoRoom(village: Village, save: Save, id: GearId): WhyNotBuy | null {
   const room = roomForPrinters(village, save)
   const isUpstairs = !bigEnough(village, save, LARGE_PRINTER_NEEDS)
+  const needsOne = !isUpstairs && !save.printers.some(({ kind }) => kind === 'large')
+  if (id === 'large-printer' && needsOne)
+    return null
   if (room <= 0 || (id === 'large-printer' && isUpstairs))
     return 'no-room'
-  const needsOne = !isUpstairs && !save.printers.some(({ kind }) => kind === 'large')
   return id === 'small-printer' && needsOne && room === 1 ? 'last-space' : null
 }
 
