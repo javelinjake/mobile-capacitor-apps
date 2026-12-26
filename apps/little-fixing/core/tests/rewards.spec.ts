@@ -190,6 +190,21 @@ describe('the shelf in your bedroom', () => {
   })
 })
 
+describe('putting one thing where another is', () => {
+  it('changes the two of them round, on the shelf and in the window, and leaves the gaps alone', () => {
+    // 1. Set up: two things and a gap in each
+    const save = late({ rewards: ['home-shelf', 'pats-window'], homeShelf: ['gate-handle', 'radio-knob', null, null, null, null], patsWindow: ['gate-handle', 'radio-knob', null] })
+
+    // 2. Do one thing: put the second where the first is
+    const shelf = putOnShelf(village, save, 0, 'radio-knob').homeShelf
+    const window = putInWindow(village, save, 0, 'radio-knob').patsWindow
+
+    // 3. Check: both are still there, the other way round
+    expect(shelf).toEqual(['radio-knob', 'gate-handle', null, null, null, null])
+    expect(window).toEqual(['radio-knob', 'gate-handle', null])
+  })
+})
+
 describe('what can go on it', () => {
   it('is never a piece of the lens gear, because there is one lighthouse', () => {
     // 1. Set up: everything mended

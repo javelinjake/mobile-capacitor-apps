@@ -46,6 +46,12 @@ export function windowChoices(village: Village, save: Save): string[] {
   return [...new Set([...forSale(village, save).map(({ id }) => id), ...inTheBox])]
 }
 
+/** One of each thing and no more. Putting one where another already is changes the two of them round, so nothing you chose is ever pushed off. */
+function arranged(now: (string | null)[], place: number, key: string | null): (string | null)[] {
+  const from = key === null ? -1 : now.indexOf(key)
+  return now.map((other, index) => index === place ? key : index === from ? now[place]! : other)
+}
+
 /** Three different things. Choosing nothing leaves a gap, which is what it had before. */
 export function putInWindow(village: Village, save: Save, place: number, key: string | null): Save {
   const holds = windowHolds(save)
@@ -54,7 +60,7 @@ export function putInWindow(village: Village, save: Save, place: number, key: st
   const now = Array.from({ length: holds }, (_, index) => save.patsWindow[index] ?? null)
   if (now[place] === key)
     return save
-  return { ...save, patsWindow: now.map((other, index) => index === place ? key : other === key ? null : other) }
+  return { ...save, patsWindow: arranged(now, place, key) }
 }
 
 /** The day’s one of each, out of the box and paid for, at the price on the ticket. */
@@ -75,7 +81,7 @@ export function shelfChoices(village: Village, save: Save): string[] {
   return [...new Set([...mended, ...Object.keys(save.stock).sort(), ...save.homeShelf.filter(key => key !== null)])]
 }
 
-/** One of each on it, so something that is up already moves along. */
+/** One of each on it, so something that is up already moves along, or changes places with whatever was there. */
 export function putOnShelf(village: Village, save: Save, place: number, key: string | null): Save {
   const holds = shelfHolds(save)
   if (place < 0 || place >= holds || (key !== null && !shelfChoices(village, save).includes(key)))
@@ -83,5 +89,5 @@ export function putOnShelf(village: Village, save: Save, place: number, key: str
   const now = Array.from({ length: holds }, (_, index) => save.homeShelf[index] ?? null)
   if (now[place] === key)
     return save
-  return { ...save, homeShelf: now.map((other, index) => index === place ? key : other === key ? null : other) }
+  return { ...save, homeShelf: arranged(now, place, key) }
 }
