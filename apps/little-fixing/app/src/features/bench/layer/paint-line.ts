@@ -76,6 +76,9 @@ function nozzleTop({ zero, scale }: LinePlan, { nozzle }: LayerState): number {
   return Math.round(zero - nozzle * scale)
 }
 
+/** How far it is from the middle of a nest to the outside of it. */
+const nestSize = ({ length }: LinePlan): number => Math.round(Math.min(20, length * 0.12))
+
 export function createLinePainter(plan: LinePlan, begin: LayerState, stuff: Stuff) {
   const bed = paintBed(plan, begin)
   const lit = begin.isShown ? paintLit(plan, begin) : null
@@ -221,9 +224,6 @@ function paintGleam(brush: Brush, plan: LinePlan, state: LayerState, after: numb
     box(brush, WAY.dots, x, y, 1, 1)
   })
 }
-
-/** How far it is from the middle of a nest to the outside of it. */
-const nestSize = ({ length }: LinePlan): number => Math.round(Math.min(20, length * 0.12))
 
 /** Round and round it goes. That is not a part. */
 function paintNest(brush: Brush, [lit, face, shade]: Stuff, x: number, y: number, gone: number, most: number) {
