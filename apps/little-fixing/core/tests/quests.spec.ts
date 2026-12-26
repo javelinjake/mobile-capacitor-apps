@@ -150,8 +150,8 @@ describe('"Not now"', () => {
     // 2. Do one thing: say not now
     const after = leaveQuest(village, save, 'wobbly-table')
 
-    // 3. Check: the only thing in the save that has changed is the day you said it
-    expect(after).toEqual({ ...save, quests: { 'wobbly-table': { step: 0, day: 3 } } })
+    // 3. Check: the only thing in the save that has changed is the day you said it, and that it was the first time
+    expect(after).toEqual({ ...save, quests: { 'wobbly-table': { step: 0, day: 3, nos: 1 } } })
   })
 })
 

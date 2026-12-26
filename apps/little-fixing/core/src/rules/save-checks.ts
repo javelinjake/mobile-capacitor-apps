@@ -2,7 +2,7 @@ import type { Print, Save, Village } from './types'
 import { readCopy } from './finishes'
 import { everyPart } from './items'
 import { BENCHES } from './printing'
-import { partsToCome, tidyQuests } from './quests'
+import { letGoOfTheGone, partsToCome, tidyQuests } from './quests'
 
 /** What each field of a stored save has to look like. Kept apart from `save.ts`, which says what to do about it. */
 
@@ -70,7 +70,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     deliveries: listOf(shapeOf({ id: isText, day: isCount, minute: maybe(isCount), spools: isPlasticCount, finishes: maybe(keyedBy(FINISHES, isCount)) })),
     finishes: keyedBy(FINISHES, isCount),
     stamps: isCount,
-    quests: recordOf(shapeOf({ step: isCount, day: isCount, answer: maybe(isText) })),
+    quests: recordOf(shapeOf({ step: isCount, day: isCount, answer: maybe(isText), nos: maybe(isCount) })),
     presents: recordOf(isCount),
     rewards: listOf(isText),
     designs: listOf(isText),
@@ -86,7 +86,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
   }
 }
 
-/** Lets go of anything about a part this version of the game does not have, and counts a plastic it was not told of as none. */
+/** Lets go of anything about a part this version of the game does not have, or that has gone off for good, and counts a plastic it was not told of as none. */
 export function tidy(village: Village, save: Save): Save {
   const isPart = (id: string) => everyPart(village).some(part => part.id === id)
   const isItem = (id: string) => isPart(id) || village.everyday.some(item => item.id === id)
@@ -99,7 +99,7 @@ export function tidy(village: Village, save: Save): Save {
   const quests = tidyQuests(village, save)
   const toCome = partsToCome(village, quests)
   const isJob = (id: string) => isPart(id) && !toCome.includes(id)
-  return {
+  return letGoOfTheGone(village, {
     ...save,
     asked: save.asked.filter(isJob),
     measured: save.measured.filter(isJob),
@@ -117,5 +117,5 @@ export function tidy(village: Village, save: Save): Save {
     quests,
     finishes: { ...NO_FINISH, ...save.finishes },
     cards: save.cards.filter(({ item }) => isItem(item)),
-  }
+  })
 }

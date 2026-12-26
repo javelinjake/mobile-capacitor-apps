@@ -2,6 +2,8 @@ import type { Order, Print, Printer, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { passTime, sleep } from '../src/rules/day'
 import { helpers, KEPT_BACK, letThemHelp, STALL_SELLS } from '../src/rules/helpers'
+import { find } from '../src/rules/items'
+import { hasCracked } from '../src/rules/jobs'
 import { village } from '../src/rules/village'
 import { everywhere, fitted, plenty, printers, saveWith } from './save-with'
 
@@ -279,6 +281,19 @@ describe('your apprentice', () => {
 
     // 3. Check: Len is still waiting, both times
     expect(after.map(({ asked, shelf }) => [asked.length, shelf.length])).toEqual([[1, 1], [1, 1]])
+  })
+
+  it('leaves alone anything down the line, which is an hour on the railcar she never took', () => {
+    // 1. Set up: Bea’s drum foot has cracked in Much Rattling, and there is a new one on your shelf at home
+    const drum = { part: 'drum-foot', plastic: find(village, 'drum-foot').plastic }
+    const save = { ...cracked, asked: ['drum-foot'], fitted: { ...fitted('star-map-pins', 'drum-foot'), 'drum-foot': { day: 1, plastic: 'PLA' as const, pieces: 1 } }, shelf: [drum] }
+
+    // 2. Do one thing: let a minute go by
+    const after = passTime(village, save, 1)
+
+    // 3. Check: it is still on the shelf, and still yours to take
+    expect(hasCracked(village, save, 'drum-foot')).toBe(true)
+    expect([after.asked, after.shelf]).toEqual([['drum-foot'], [drum]])
   })
 
   it('does not race you to it when you have one in your hands', () => {

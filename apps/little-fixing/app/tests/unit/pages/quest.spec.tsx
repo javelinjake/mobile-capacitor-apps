@@ -58,7 +58,7 @@ describe('the page when somebody asks for a hand', () => {
 
     // 3. Check: nothing has begun, nobody minds, and they know when to ask again
     expect(page.shown().page).toBeNull()
-    expect(page.shown().save.quests['wobbly-table']).toEqual({ step: 0, day: TABLE.from })
+    expect(page.shown().save.quests['wobbly-table']).toEqual({ step: 0, day: TABLE.from, nos: 1 })
     expect(page.shown().line?.words).toBe(questWords['wobbly-table']!.notNow[0]!.words)
   })
 })

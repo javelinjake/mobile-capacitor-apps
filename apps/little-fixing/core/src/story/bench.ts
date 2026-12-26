@@ -125,9 +125,9 @@ export const nest: Line[] = [
   tell('The plastic’s gone, but the job hasn’t. Have another go.'),
 ]
 
-export const ringPrinted: Line[] = [tell('A little ring, to try for size. You cross off what’s a long way out.')]
+export const ringPrinted: Line[] = [tell('A little ring, to try. Cross off what’s a long way out.')]
 /** Why there is no ring to be had, for the page to say beside the button. */
 export const noRing = {
   'no-plastic': 'There’s no plastic left for a ring.',
-  'late': 'It’s too late for a ring. It’ll keep until the morning.',
+  'late': 'Too late for a ring now. Try in the morning.',
 } satisfies Record<string, string>

@@ -9,6 +9,7 @@ export const fairsFair: QuestWords = {
     fitz('The marrow show. They measure with string. String! String stretches! String has opinions!'),
     fitz('I should like callipers. For the good of the show. I have no other reason. Don’t look at me.'),
   ],
+  asksAgain: [fitz('I mention the callipers again, purely in the name of fairness. I wrote to Fairness. It agreed.')],
   about: 'Fitz would like some callipers for the marrow show, for reasons.',
   yes: [fitz('Splendid. Look by the shed first. Then you’ll see. Bring a hanky.')],
   notNow: [fitz('Quite right. One mustn’t rush justice. I have waited nineteen shows.')],

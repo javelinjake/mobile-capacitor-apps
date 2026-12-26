@@ -54,8 +54,8 @@ function atTheBench(village: Village): Said[] {
 /** A quest’s own words. What it says about the part to make is in `partWords` with the rest. */
 function inTheQuests({ quests }: Village): Said[] {
   return [
-    ...Object.entries(questWords).flatMap(([id, { name, asks, about, yes, notNow, steps, answers }]) => [
-      ...lines(id, [...asks, ...yes, ...notNow]),
+    ...Object.entries(questWords).flatMap(([id, { name, asks, asksAgain, about, yes, notNow, steps, answers }]) => [
+      ...lines(id, [...asks, ...asksAgain, ...yes, ...notNow]),
       ...each(id, [name, about]),
       ...steps.filter(step => step.kind !== 'make').flatMap(step => [
         ...each(id, [step.next, step.waiting, ...'label' in step ? [step.label] : [], ...'question' in step ? [step.question] : []]),

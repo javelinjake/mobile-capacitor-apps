@@ -10,6 +10,7 @@ export const secondTune: QuestWords = {
     lall('There were two drums with my music box. One played. The other I lent to Dov, in 1998.'),
     lall('I have not mentioned it since. I did not wish to seem to be keeping count. It has been a while.'),
   ],
+  asksAgain: [lall('I do not like to bring up the second drum. I have now brought it up.')],
   about: 'Mrs Lall’s music box has a second drum. Dov has had it since 1998.',
   yes: [lall('You are kind. Do not say that I sent you. Say it if he asks.')],
   notNow: [lall('Naturally. It is only a tune. One has waited this long.')],

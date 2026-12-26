@@ -46,6 +46,24 @@ describe('the people in the notebook', () => {
     len.getByText(/^Measure the radio, /)
   })
 
+  it('have what you said not now to written under them, for whenever you like', () => {
+    // 1. Set up: Sunita turned down twice and Arthur once, and the same morning with nobody turned down
+    const left = { 'hello': { step: 0, day: 30, nos: 1 }, 'wobbly-table': { step: 0, day: 24, nos: 2 } }
+    const words = [left, {}].map((quests) => {
+      openPage(NOTEBOOK, { save: { day: 32, quests } })
+      const said = screen.queryByText(/^For another day/)?.textContent
+      cleanup()
+      return said
+    })
+
+    // 2. Do one thing: read that line in each
+    const [some, none] = words
+
+    // 3. Check: both by name, the one who has waited longest first, and no line at all when there is nobody
+    expect(some).toBe('For another day: The wobbly table with Sunita, HELLO with Arthur.')
+    expect(none).toBeUndefined()
+  })
+
   it('are followed when you press Show me, and the notebook closes', () => {
     // 1. Set up: two jobs, and the footprints lead to the first
     const { shown } = openPage(NOTEBOOK, { save: { asked: ['gate-handle', 'radio-knob'], measured: ['gate-handle', 'radio-knob'] } })

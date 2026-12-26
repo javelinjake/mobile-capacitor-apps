@@ -10,6 +10,7 @@ export const theSledge: QuestWords = {
     marta('Wren’s done a weather forecast. It’s snow. It’s been snow every day. She’s very committed.'),
     marta('We’ve got a sledge, and it’s got one runner. It goes beautifully. In a circle.'),
   ],
+  asksAgain: [marta('We’ve done the circle again. Wren’s given it a name. She’d still like a go at a straight line.')],
   about: 'Marta and Wren have a sledge with one runner. It goes in a circle.',
   yes: [marta('Thank you. It’s leaning on the flats. Wren’s been sitting on it since Tuesday.')],
   notNow: [marta('Another day. We’ll do the circle again. We’re getting quite good at the circle.')],

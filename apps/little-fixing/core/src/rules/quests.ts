@@ -70,8 +70,10 @@ export interface Quest {
 export interface Quests {
   /** The most that wait for you at once: the ones you have said yes to, and the people who want a word. */
   atOnce: number
-  /** Mornings before somebody you said "Not now" to asks again. */
-  asksAgainAfter: number
+  /** Mornings before somebody you said "Not now" to asks again: after the first, after the second, and after every one from then on. */
+  asksAgainAfter: number[]
+  /** Once you have said "Not now" to one this many times, nobody mentions it but whoever asked. */
+  quietAfter: number
   /** What you get in place of a design you already have. */
   insteadOfADesign: { finish: FinishId }
   list: Quest[]
@@ -113,27 +115,61 @@ export function isTakenAway(village: Village, save: Save, partId: string): boole
   return quest !== null && isOver(save, quest) && (quest.takenAwayBy ?? []).includes(answerTo(save, quest.id) ?? '')
 }
 
+const partsOf = (village: Village, { steps }: Quest): Part[] => steps.flatMap(step => step.kind === 'make' ? [find(village, step.part)] : [])
+
+/**
+ * Nobody can mend or do again what has gone off for good, so nothing about it is left to do: not in the notebook, not on
+ * its way to splitting, and no spare of it on a printer, on the shelf or in your hands, where it would have nowhere to go.
+ */
+export function letGoOfTheGone(village: Village, save: Save): Save {
+  const gone = new Set(village.quests.list.flatMap(quest => partsOf(village, quest)).map(({ id }) => id).filter(id => isTakenAway(village, save, id)))
+  if (gone.size === 0)
+    return save
+  const isHere = (part: string) => !gone.has(part)
+  return {
+    ...save,
+    asked: save.asked.filter(isHere),
+    found: save.found.filter(isHere),
+    cracks: save.cracks.filter(({ part }) => isHere(part)),
+    printers: save.printers.map(printer => printer.job && !isHere(printer.job.part) ? { ...printer, job: null } : printer),
+    shelf: save.shelf.filter(({ part }) => isHere(part)),
+    carrying: save.carrying.filter(({ part }) => isHere(part)),
+  }
+}
+
 /** Whether this thing is on its map yet, or still. */
 export function isShown(save: Save, quest: Quest, { from = 1, until = quest.steps.length, answer }: QuestThing): boolean {
   const done = stepsDone(save, quest.id)
   return done >= from && done <= until && (answer === undefined || answer === answerTo(save, quest.id))
 }
 
-const partsOf = (village: Village, { steps }: Quest): Part[] => steps.flatMap(step => step.kind === 'make' ? [find(village, step.part)] : [])
-
 /** Everywhere you have to be able to walk to: where they ask, and where everything goes. */
 function areasOf(village: Village, quest: Quest): AreaId[] {
   return partsOf(village, quest).flatMap(({ area, askAt }) => askAt ? [area, askAt] : [area])
 }
 
+/** How many times you have said "Not now" to this one. A village from before anybody counted has said it once. */
+export function timesLeft(save: Save, id: string): number {
+  const said = save.quests[id]
+  return said && said.step === 0 ? said.nos ?? 1 : 0
+}
+
+/** You have turned this one down often enough to mean it. */
+const hasHadEnough = (village: Village, save: Save, { id }: Quest) => timesLeft(save, id) >= village.quests.quietAfter
+
+/** The day they ask again, for one you have said "Not now" to. Longer each time, because by then you have had the chance to think. */
+function asksAgainOn(village: Village, save: Save, id: string): number {
+  const { asksAgainAfter: waits } = village.quests
+  return save.quests[id]!.day + waits[Math.min(timesLeft(save, id), waits.length) - 1]!
+}
+
 /** Its day has come, there is nothing in the way, and Dov sells the nylon if it takes any. */
 function isDue(village: Village, save: Save, quest: Quest): boolean {
   const { id, from, month, needs = [], seen = [] } = quest
-  const said = save.quests[id]
   return stepsDone(save, id) === 0
     && save.day >= from
     && (month === undefined || month === monthOf(save.day))
-    && (said === undefined || save.day >= said.day + village.quests.asksAgainAfter)
+    && (timesLeft(save, id) === 0 || save.day >= asksAgainOn(village, save, id))
     && needs.every(part => isDone(village, save, part))
     && seen.every(scene => save.seen.includes(scene))
     && areasOf(village, quest).every(area => canGo(save, area))
@@ -153,7 +189,8 @@ const isTheNight = (save: Save) => save.fitted['lens-gear']?.day === save.day
 
 /**
  * Who would like a word about a side quest, now. Never so many that more than two are waiting, and nobody at all on a day
- * you have already said yes to one. The ones that have to be done this month come first, or they would wait a year.
+ * you have already said yes to one. The ones that have to be done this month come first, or they would wait a year, and one
+ * you have turned down twice comes after everybody else’s.
  */
 export function questsOffered(village: Village, save: Save): Quest[] {
   const { atOnce, list } = village.quests
@@ -165,9 +202,9 @@ export function questsOffered(village: Village, save: Save): Quest[] {
   if (due.length === 0)
     return []
   const isBusy = hasARepair(village, save)
-  const free = due.filter(({ who }) => !isBusy(who))
-  const oneEach = free.filter((quest, index) => free.findIndex(({ who }) => who === quest.who) === index)
-  return [...oneEach.filter(({ month }) => month), ...oneEach.filter(({ month }) => !month)].slice(0, room)
+  const inTurn = due.filter(({ who }) => !isBusy(who))
+    .sort((one, other) => Number(hasHadEnough(village, save, one)) - Number(hasHadEnough(village, save, other)) || Number(!one.month) - Number(!other.month))
+  return inTurn.filter((quest, index) => inTurn.findIndex(({ who }) => who === quest.who) === index).slice(0, room)
 }
 
 /** "I’ll have a look." */
@@ -178,15 +215,28 @@ export function takeQuest(village: Village, save: Save, id: string): Save {
 
 /** "Not now." They ask again another day, and in the meantime somebody else can. */
 export function leaveQuest(village: Village, save: Save, id: string): Save {
-  return questsOffered(village, save).some(quest => quest.id === id) ? { ...save, quests: { ...save.quests, [id]: { step: 0, day: save.day } } } : save
+  if (!questsOffered(village, save).some(quest => quest.id === id))
+    return save
+  return { ...save, quests: { ...save.quests, [id]: { step: 0, day: save.day, nos: timesLeft(save, id) + 1 } } }
+}
+
+/** The ones you have said "Not now" to and not come back to, the oldest first. */
+export function forAnotherDay(village: Village, save: Save): Quest[] {
+  return village.quests.list.filter(({ id }) => timesLeft(save, id) > 0).sort((one, other) => save.quests[one.id]!.day - save.quests[other.id]!.day)
+}
+
+/** You have said "Not now" to somebody in the last few mornings. */
+export function hasSaidNotNow(village: Village, save: Save): boolean {
+  return Object.values(save.quests).some(({ step, day }) => step === 0 && save.day < day + village.quests.asksAgainAfter[0]!)
 }
 
 /**
- * You have said "Not now" to somebody, and they have not come back to it yet. Whoever else has something new still has it,
- * but it is nothing to get you out of bed: with a dozen of them due, nobody could have a lie-in without refusing them all.
+ * The new ones worth sending you to, or getting you out of bed for. One "Not now" and that is nobody’s for a few mornings:
+ * with a dozen of them due, nobody could have a lie-in without refusing them all. And never one you have turned down
+ * twice. Whoever has one still has it, with a bubble over their head for when you walk by.
  */
-export function hasSaidNotNow(village: Village, save: Save): boolean {
-  return Object.values(save.quests).some(({ step, day }) => step === 0 && save.day < day + village.quests.asksAgainAfter)
+export function questsToMention(village: Village, save: Save): Quest[] {
+  return hasSaidNotNow(village, save) ? [] : questsOffered(village, save).filter(quest => !hasHadEnough(village, save, quest))
 }
 
 /** You chose. It cannot be changed, and it was a good one. */
@@ -211,13 +261,13 @@ export function finishMaking(village: Village, save: Save, partId: string): Save
   return quest && step?.kind === 'make' && step.part === partId ? finishStep(village, save, quest.id) : save
 }
 
-/** On to the next step. A part to make goes in the notebook, and after the last one comes what they give you. */
+/** On to the next step. A part to make goes in the notebook, and after the last one comes what they give you, and it is gone if you sent it away. */
 function arrive(village: Village, save: Save, quest: Quest): Save {
   const said = save.quests[quest.id]!
   const after: Save = { ...save, quests: { ...save.quests, [quest.id]: { ...said, step: said.step + 1 } } }
   const next = quest.steps[said.step + 1]
   if (!next)
-    return reward(village, after, giftFor(village, save, quest))
+    return letGoOfTheGone(village, reward(village, after, giftFor(village, save, quest)))
   return next.kind === 'make' && !after.asked.includes(next.part) ? { ...after, asked: [...after.asked, next.part] } : after
 }
 

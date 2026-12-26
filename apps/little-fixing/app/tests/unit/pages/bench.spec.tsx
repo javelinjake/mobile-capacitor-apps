@@ -1,10 +1,11 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
-import { find, FIT, FIT_STOPS, rightStop, SKILLS, village } from '@ld/little-fixing-core'
-import { cleanup, fireEvent, screen } from '@testing-library/react'
+import { everyPart, find, FIT, FIT_STOPS, partWords, rightStop, SKILLS, village } from '@ld/little-fixing-core'
+import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { isFitDrawn } from '@/features/bench/fit/shapes'
-import { LONGEST } from '@/features/bench/fit/words'
+import { LONGEST, sayingFor } from '@/features/bench/fit/words'
+import { openBench } from '@/features/bench/open'
 import { SKILL_PAGES } from '@/features/bench/skill-pages'
 import { haptics } from '@/lib/feedback'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
@@ -84,7 +85,7 @@ describe('how much room to leave', () => {
 
     // 3. Check: all three, and no number. It takes no more room than anything else the page says, or a small phone on its
     // side would lose the button for a test ring off the bottom
-    expect(words).toBe('A bit if it stays, more if it comes off, more again if it turns.')
+    expect(words).toBe('A bit to stay, more to come off, more again to turn.')
     expect(words!.length).toBeLessThan(LONGEST.length)
   })
 
@@ -146,7 +147,7 @@ describe('a test ring', () => {
     const { minute } = shown().save
 
     // 2. Do one thing: print one
-    press('Print a test ring')
+    press('Test ring')
 
     // 3. Check: what it cost, and only the stops more than one out have gone
     const prints = Object.values(shown().save.spools).reduce((sum, left) => sum + left, 0)
@@ -159,11 +160,11 @@ describe('a test ring', () => {
   it('is never printed twice for the same thing, and the page says why', () => {
     // 1. Set up: one printed already
     const { shown } = withRoomFor(1)
-    press('Print a test ring')
+    press('Test ring')
     const { spools } = shown().save
 
     // 2. Do one thing: press it again
-    press('Print a test ring')
+    press('Test ring')
 
     // 3. Check: nothing more has gone
     expect(shown().save.spools).toEqual(spools)
@@ -175,7 +176,7 @@ describe('a test ring', () => {
     withRoomFor(1, { spools: { PLA: 0, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 } })
 
     // 2. Do one thing: look at the button
-    const ring = screen.getByRole<HTMLButtonElement>('button', { name: 'Print a test ring' })
+    const ring = screen.getByRole<HTMLButtonElement>('button', { name: 'Test ring' })
 
     // 3. Check: it cannot be pressed, and there is a reason beside it
     expect(ring.disabled).toBe(true)
@@ -213,6 +214,26 @@ describe('"The usual way"', () => {
 })
 
 describe('leaving it', () => {
+  it('goes straight back to the village, since what you made of the thing was said before the page opened', () => {
+    // 1. Set up: the callipers on the catch, for somebody who has met Dov, and then what they made of it heard out
+    const { session, shown } = openPage({ kind: 'measure', part: CATCH }, { save: { asked: [CATCH], seen: ['taught-fit'], skills: { fit: 1 } } })
+    act(() => openBench(session, { kind: 'bench', part: CATCH, skill: 'fit' }))
+    const before = shown().line?.words
+    act(() => {
+      session.pressA()
+    })
+    const page = shown().page?.kind
+
+    // 2. Do one thing: say that will do
+    act(() => fireEvent.click(screen.getByRole('button', { name: 'That’ll do' })))
+
+    // 3. Check: the remark came first, then the page, and nothing at all after it
+    expect(before).toBe(partWords[CATCH]!.measured)
+    expect(page).toBe('bench')
+    expect([shown().line, shown().page]).toEqual([null, null])
+    expect(shown().save.measured).toEqual([CATCH])
+  })
+
   it('from measuring, keeps the measurement and settles nothing', () => {
     // 1. Set up: the page that measuring opens
     const { shown } = withRoomFor(1)
@@ -224,6 +245,21 @@ describe('leaving it', () => {
     expect(shown().save.measured).toEqual([CATCH])
     expect(shown().save.settled[CATCH]).toBeUndefined()
     expect(shown().page).toBeNull()
+  })
+})
+
+describe('once you have a feel for it', () => {
+  it('does not say the same thing on every page, and says the same each time you come back to one', () => {
+    // 1. Set up: every part that needs room, for somebody who knows how
+    const fits = everyPart(village).filter(({ fit }) => fit).map(({ id }) => id)
+
+    // 2. Do one thing: read what each page opens with, twice
+    const [first, again] = [0, 1].map(() => fits.map(id => sayingFor('before', 'usual', id, { stop: 0 })))
+
+    // 3. Check: no two in a row the same, four or more different ones, and none of them has moved
+    expect(first!.filter((words, index) => words === first![index + 1])).toEqual([])
+    expect(new Set(first).size).toBeGreaterThanOrEqual(4)
+    expect(again).toEqual(first)
   })
 })
 
@@ -240,14 +276,14 @@ describe('every skill in the game', () => {
   })
 
   it('has a drawing of what goes with every part that needs room', () => {
-    // 1. Set up: every part with a fit
-    const fits = village.parts.filter(({ fit }) => fit)
+    // 1. Set up: every part with a fit, for the sixty, the side quests and the villages
+    const fits = everyPart(village).filter(({ fit }) => fit)
 
     // 2. Do one thing: leave out the ones that are drawn
     const plain = fits.filter(({ id }) => !isFitDrawn(id)).map(({ id }) => id)
 
     // 3. Check: none is left to the plain steel pin
     expect(plain).toEqual([])
-    expect(fits.length).toBeGreaterThan(10)
+    expect(fits.length).toBeGreaterThan(village.parts.filter(({ fit }) => fit).length)
   })
 })

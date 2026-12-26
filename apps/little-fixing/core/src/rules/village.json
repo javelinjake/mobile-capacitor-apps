@@ -255,6 +255,7 @@
     "stall": {
       "opens": 1020,
       "closes": 1320,
+      "early": { "opens": 660, "closes": 960 },
       "sells": 14,
       "fewestToTalk": 3,
       "mostToTalk": 4,

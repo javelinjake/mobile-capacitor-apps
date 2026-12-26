@@ -1,6 +1,7 @@
 {
   "atOnce": 2,
-  "asksAgainAfter": 3,
+  "asksAgainAfter": [3, 7, 14],
+  "quietAfter": 2,
   "insteadOfADesign": {
     "finish": "silk"
   },

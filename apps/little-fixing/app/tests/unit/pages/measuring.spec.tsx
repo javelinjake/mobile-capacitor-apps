@@ -1,4 +1,5 @@
-import { everyPart, find, village } from '@ld/little-fixing-core'
+import type { Session } from '@/game/session'
+import { everyPart, find, partWords, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { benchFor, jawAt, readingAt } from '@/features/measuring/bench'
@@ -258,32 +259,40 @@ describe('from the last size to how much room to leave', () => {
     }
     act(() => vi.advanceTimersByTime(1000))
   }
+  /** One press of A, for the one thing there is to hear. */
+  const hearIt = (session: Session) => act(() => {
+    session.pressA()
+  })
 
-  it('goes straight on to it, on the same mat, once you have met it', () => {
+  it('says what you made of the thing, and goes straight on, on the same mat, once you have met it', () => {
     // 1. Set up: the hatch catch, which slides on, and somebody who has done this before
-    const { shown } = slidesIn(['taught-fit'])
+    const { session, shown } = slidesIn(['taught-fit'])
 
     // 2. Do one thing: write down the last of its sizes, and wait a moment
     lastSize()
+    const said = shown().line?.words
+    hearIt(session)
 
-    // 3. Check: nobody says anything in between, and the page is there with the same shape as the one before
+    // 3. Check: one line about the thing itself and nothing else, and the page is there with the same shape as the one before
+    expect(said).toBe(partWords['hatch-catch']!.measured)
     expect(shown().line).toBeNull()
     expect(shown().page).toEqual({ kind: 'bench', part: 'hatch-catch', skill: 'fit' })
     expect(screen.getByRole('dialog', { name: 'Room for the catch' }).className).toContain('lf-matted')
   })
 
-  it('is finished with once that is settled, and somebody says what they made of the thing', () => {
+  it('is finished with once that is settled, and nobody has a word to add', () => {
     // 1. Set up: at the page for how much room, straight from measuring, on the one that is lit
-    const { shown } = slidesIn(['taught-fit'])
+    const { session, shown } = slidesIn(['taught-fit'])
     lastSize()
+    hearIt(session)
 
     // 2. Do one thing: take it as it is
     fireEvent.click(screen.getByRole('button', { name: 'That’ll do' }))
 
-    // 3. Check: it is measured, the room is written down with it, and the words about the thing itself come after
+    // 3. Check: it is measured, the room is written down with it, and the thing itself was talked about before, not after
     expect(shown().save.measured).toEqual(['hatch-catch'])
     expect(shown().save.settled['hatch-catch']).toEqual({ fit: 'neat' })
-    expect(shown().line).not.toBeNull()
+    expect([shown().line, shown().page]).toEqual([null, null])
   })
 })
 

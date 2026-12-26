@@ -5,7 +5,7 @@ import type { Save, Village, Who } from '../rules/types'
 import type { AnswerWords, StepWords } from '../story/quests'
 import type { Line } from '../story/types'
 import type { Outcome } from './outcome'
-import { answerQuest, answerTo, findQuest, finishMaking, finishStep, giftFor, isOver, leaveQuest, questOf, questsOffered, stepOf, stepsDone, takeQuest, underWay } from '../rules/quests'
+import { answerQuest, answerTo, findQuest, finishMaking, finishStep, giftFor, isOver, leaveQuest, questOf, questsOffered, stepOf, stepsDone, takeQuest, timesLeft, underWay } from '../rules/quests'
 import { partWords } from '../story/parts'
 import { questWords } from '../story/quests'
 import { given } from '../story/quests/gifts'
@@ -117,7 +117,10 @@ export function talkQuest(village: Village, save: Save, who: Who): Outcome | nul
   if (quest)
     return stepOf(save, quest)?.kind === 'choose' ? { save, says: [], then: { kind: 'quest', quest: quest.id } } : stepDone(village, save, quest, [{ who, at: { x: 0, y: 0 } }])
   const offered = questsOffered(village, save).find(candidate => candidate.who === who)
-  return offered ? { save, says: questWords[offered.id]!.asks, then: { kind: 'quest', quest: offered.id } } : null
+  if (!offered)
+    return null
+  const { asks, asksAgain } = questWords[offered.id]!
+  return { save, says: timesLeft(save, offered.id) > 0 ? asksAgain : asks, then: { kind: 'quest', quest: offered.id } }
 }
 
 /** How somebody says you have not done it yet. A part to make has its own words, like any repair. */

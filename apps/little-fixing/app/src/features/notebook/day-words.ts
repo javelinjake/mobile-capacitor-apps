@@ -54,7 +54,7 @@ function lineFor(thing: OnADay, save: Save, day: number): string {
     case 'after-a-word':
       return afterAWord(thing.who)
     case 'quiet':
-      return `${thing.keeps ? 'It’ll all keep' : 'Nobody needs anything'} until ${told.untilWhen(save.day, thing.until)}. You could sleep in.`
+      return `${told.nothingUntil(save.day, thing.until, thing.keeps ?? false)}. You could sleep in.`
     case 'mended':
       return `You mended ${mendedList(thing.parts)}.`
     case 'made':

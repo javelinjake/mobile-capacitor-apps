@@ -9,6 +9,7 @@ export const guestBook: QuestWords = {
     ines('People came to see the place I wrote about. So I put a book out for them to sign.'),
     ines('It’s come apart. I turned to page nine on the sea wall, and page nine went without me.'),
   ],
+  asksAgain: [ines('Page nine’s still out there, if you feel like a walk. It’ll have seen more than I have by now.')],
   about: 'Ines’s visitors’ book has come apart, and page nine has gone off on its own.',
   yes: [ines('Would you? It went along the harbour wall. It looked as though it had plans.')],
   notNow: [ines('Of course. It’s a page about visiting. It can visit for a bit longer.')],

@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
-import { BEDTIME, dayName, pounds, sitDown, sleepsInUntil, told, village } from '@ld/little-fixing-core'
+import { BEDTIME, dayName, isAnythingWaiting, pounds, sitDown, sleepsInUntil, told, village } from '@ld/little-fixing-core'
 import { useCallback } from 'react'
 import { printingWords, takingsLines, worthKnowing } from '@/features/board/bedtime-words'
 import { MovingPicture } from '@/features/board/MovingPicture'
@@ -17,10 +17,11 @@ const BEDROOM = { width: 196, height: 232 }
 export function BedtimePanel({ shown: { save }, style, play }: PageProps<'bedtime'>) {
   const until = sleepsInUntil(village, save)
   const isLate = save.minute >= BEDTIME
+  const keeps = isAnythingWaiting(village, save)
   return (
     <PicturePage
       name="bedroom"
-      title={isLate ? `That’s ${dayName(save.day)} done.` : 'Nothing on today.'}
+      title={isLate ? `That’s ${dayName(save.day)} done.` : keeps ? 'Nothing that won’t keep.' : 'Nothing on today.'}
       picture={(
         <>
           <Bedroom save={save} />
@@ -42,7 +43,7 @@ export function BedtimePanel({ shown: { save }, style, play }: PageProps<'bedtim
         </>
       )}
     >
-      {until ? <p className="text-lg">{told.sleepInUntil(save.day, until)}</p> : null}
+      {until ? <p className="text-lg">{told.sleepInUntil(save.day, until, keeps)}</p> : null}
       {isLate ? <Today save={save} /> : null}
     </PicturePage>
   )

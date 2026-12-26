@@ -1,5 +1,6 @@
 import type { DayName } from './calendar'
 import type { Answer, FinishId, Save, Village, VillageId } from './types'
+import { bigDayOn } from './big-days'
 import { dayName, isSaturday } from './calendar'
 import { createDice } from './dice'
 import { copyKey, copySells, readCopy } from './finishes'
@@ -51,9 +52,15 @@ export interface Pitch {
   closes: number
 }
 
+/** Nobody can be at the Lantern Walk and at the stall. On a Saturday with a big day in the evening, the stall is out early. */
+export function isStallEarly(day: number): boolean {
+  const big = bigDayOn(day)
+  return isSaturday(day) && big !== null && big.opens < STALL_CLOSES && big.closes > STALL_OPENS
+}
+
 export function pitchToday(save: Save): Pitch | null {
   if (hasPierStall(save) && isSaturday(save.day))
-    return { area: 'pier', opens: STALL_OPENS, closes: STALL_CLOSES }
+    return { area: 'pier', ...(isStallEarly(save.day) ? rules.stall.early : { opens: STALL_OPENS, closes: STALL_CLOSES }) }
   return stallsDownTheLine(save).find(({ day }) => day === dayName(save.day)) ?? null
 }
 
@@ -87,7 +94,7 @@ export function nextStallDay(save: Save): DayName | null {
   return pitchToday(save) ? dayName(save.day) : null
 }
 
-/** On the pier: from five until ten on a Saturday, once a week, as soon as the awning has its pegs. */
+/** On the pier: once a week, on a Saturday, as soon as the awning has its pegs. From five until ten, unless something else is on. */
 export function stallIsOn(save: Save): boolean {
   return openPitch(save)?.area === 'pier'
 }

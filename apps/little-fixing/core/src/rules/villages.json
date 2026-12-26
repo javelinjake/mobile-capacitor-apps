@@ -8,8 +8,9 @@
       "from": 22,
       "rooms": ["much-rattling", "tea-room", "clock-tower"],
       "people": ["Hilda", "Cyril", "Bea"],
+      "jobsAtOnce": 3,
       "opensSideAt": 4,
-      "jobs": ["cup-rail-caps", "teapot-lid-ring", "window-wedges", "drum-foot", "lamp-post-collar", "shop-sign-hook"],
+      "jobs": ["cup-rail-caps", "window-wedges", "drum-foot", "teapot-lid-ring", "lamp-post-collar", "shop-sign-hook"],
       "side": ["ear-trumpet", "bell-rope-guide", "drumstick-tips"],
       "big": ["bell-clapper-collar", "viaduct-pads"],
       "gives": {

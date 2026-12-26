@@ -16,22 +16,12 @@ import { findQuest, leaveQuest, questsOffered } from '../src/rules/quests'
 import { newSave } from '../src/rules/save'
 import { STALL_CLOSES } from '../src/rules/stall'
 import { village } from '../src/rules/village'
-import { scenes } from '../src/story/scenes'
 import * as told from '../src/story/told'
 import { play, SENSIBLE } from './player'
-import { everywhere, fitted, printers, questsOver, saveWith } from './save-with'
+import { everyScene, quiet } from './quiet-village'
+import { fitted, plenty, printers, questsOver } from './save-with'
 
-/** Every scene there is, but the two that put something in the notebook. */
-const everyScene = scenes.filter(({ asks }) => !asks).map(({ id }) => id)
 const bed: Target = { thing: rooms.bedroom.things.find(({ use }) => use.kind === 'bed')! }
-/**
- * Everything mended long ago but these, everything heard, and nobody with a side quest. The lens gear is still to do, or people would start to want
- * another of things, and nobody can ask for that from the first works bay.
- */
-function quiet(day: number, unmended: string[] = [], changes: Partial<Save> = {}): Save {
-  const mended = village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear' && !unmended.includes(id))
-  return saveWith({ day, hasTicket: true, open: everywhere, place: 'works-1', fitted: fitted(...mended), seen: everyScene, quests: questsOver, ...changes })
-}
 /** Monday in June, and nobody needs anything until Kit’s queue on Thursday. */
 const monday = (changes: Partial<Save> = {}) => quiet(8, ['queue-post-tops'], changes)
 
@@ -137,6 +127,32 @@ describe('sleeping in', () => {
     expect(mornings.map(({ day }) => day)).toEqual([76, 76, 77])
     expect(mornings[0]!.stock).toEqual({ 'gate-handle': 1 })
     expect(sleepsInUntil(village, mornings[1]!)).toBeNull()
+  })
+
+  it('gets you up for the stall when all there is to sell will be made by whoever helps you', () => {
+    // 1. Set up: that Sunday with an empty box. Bex helps, with three printers and plenty of plastic, then with one printer, and then with none to spare
+    const helped = { printers: printers(3), spools: plenty }
+    const saves = [helped, { ...helped, printers: printers(1) }, { ...helped, spools: { PLA: 1, PETG: 1, TPU: 1, ASA: 1, Nylon: 1 } }].map(more => quiet(71, [], more))
+
+    // 2. Do one thing: see how far the bed would go, and sleep in after the first
+    const until = saves.map(save => sleepsInUntil(village, save))
+    const morning = sleepIn(village, saves[0]!)
+
+    // 3. Check: up on Saturday, with something to sell. Nobody is got up for a box that will still be empty
+    expect(until).toEqual([76, 77, 77])
+    expect(Object.keys(morning.stock).length).toBeGreaterThan(0)
+  })
+
+  it('lets you sleep through a big day you have no way of getting to', () => {
+    // 1. Set up: the morning of the Regatta, on the quay past the tram, with the ticket and without it
+    const saves = [true, false].map(hasTicket => quiet(27, [], { hasTicket }))
+
+    // 2. Do one thing: see whether the bed offers a lie-in
+    const offers = saves.map(save => sleepsInUntil(village, save) !== null)
+
+    // 3. Check: only when you could not have gone
+    expect(bigDayOn(27)?.id).toBe('regatta')
+    expect(offers).toEqual([false, true])
   })
 
   it('gets you up on the morning something has given way', () => {
