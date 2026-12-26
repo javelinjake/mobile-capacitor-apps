@@ -21,10 +21,8 @@ const CLOSE = 6
 const isClose = (one: Tile, other: Tile) => Math.abs(one.x - other.x) + Math.abs(one.y - other.y) <= CLOSE
 
 /** For each way in, everywhere you can walk to from it, where you come in first. The same on every phone, so it is worked out once. */
-const floorsOf = Object.fromEntries(Object.values(rooms).map(room => [
-  room.id,
-  Object.values(room.entrances).map(({ at }) => waysFrom(room, tile => isFree(room, save, tile, []), at).tiles),
-])) as Record<RoomId, (readonly Tile[])[]>
+const floors = new Map(Object.values(rooms).map(room =>
+  [room.id, Object.values(room.entrances).map(({ at }) => waysFrom(room, tile => isFree(room, save, tile, []), at).tiles)]))
 
 type IsTaken = (x: number, y: number) => boolean
 
@@ -81,7 +79,7 @@ function outOfReach(id: RoomId, screen: Screen, isTaken: { things: IsTaken, grou
     }
     return left.map(({ name }) => `${id}: ${name}`)
   }
-  return [...new Set(floorsOf[id].flatMap(lostFrom))]
+  return [...new Set(floors.get(id)!.flatMap(lostFrom))]
 }
 
 const everywhere = Object.keys(rooms) as RoomId[]
