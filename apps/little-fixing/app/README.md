@@ -11,7 +11,7 @@ pnpm --filter @ld/little-fixing-core test:unit
 pnpm --filter @ld/app-little-fixing test:e2e     # the full suite, on your machine
 
 pnpm --filter @ld/little-fixing-core simulate    # five kinds of player, 200 games each, against the targets
-pnpm --filter @ld/little-fixing-core check       # the writing: does each clue point at one plastic, and does each part fit a printer
+pnpm --filter @ld/little-fixing-core check       # the writing: does each clue point at one plastic, and does each part fit a printer. And what a village down the line is still missing
 ```
 
 On a keyboard: arrows or WASD to walk, Z for A, X for B.
@@ -22,7 +22,7 @@ On a keyboard: arrows or WASD to walk, Z for A, X for B.
 
 - Rules: `../core` (`@ld/little-fixing-core`). Plain functions of a save, with no Phaser, React, clock or dice of their own.
   - `src/rules`: jobs, printing, money, orders, the stall, people who work for you, days and the ticket. Every part, place and price is in `village.json`, and so is every number the rules go by.
-  - `src/places`: one map a room, with its doors, what there is to press A at, who stands where and when, and the way from anywhere to anywhere.
+  - `src/places`: one map a room, with its doors, what there is to press A at, who stands where and when, and the way from anywhere to anywhere. A village down the line has its own file in `villages/`, here and in every folder like this one: see [adding a village](../../../docs/products/little-fixing/reference/adding-a-village.md).
   - `src/story`: everything anyone says, and the scenes that play as you walk in.
   - `src/play`: what one press of A does.
   - `src/simulate` and `src/check`: the pretend players and the writing check above.
