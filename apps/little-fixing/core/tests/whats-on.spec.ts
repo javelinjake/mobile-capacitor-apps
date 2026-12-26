@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { daysOnThePage, nextWithSomethingOn, whatsOn, yearSoFar } from '../src/play/whats-on'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
+import { scenes } from '../src/story/scenes'
 import { fitted, saveWith } from './save-with'
 
 /** What is on a day, by kind. */
@@ -76,6 +77,19 @@ describe('what a day holds', () => {
     // 3. Check: nothing, then who to see and no more than that, then the thing itself
     const harbour = { kind: 'place', area: 'harbour', who: 'Len', needsTicket: false }
     expect(places).toEqual([undefined, { ...harbour, needs: null }, { ...harbour, needs: 'tram-lever' }])
+  })
+
+  it('says nothing about the small door at the works until there is a note under it', () => {
+    // 1. Set up: Thursday in September with the works open, then the Monday in October when the note comes, before and after it is read
+    const works = everythingSoFar({ day: 32, open: ['home', 'street', 'harbour', 'pier', 'station', 'works'], seen: scenes.map(({ id }) => id).filter(id => id !== 'the-note' && id !== 'meeting-ida') })
+    const saves = [works, { ...works, day: 36 }, { ...works, day: 36, asked: ['telescope-focus-knob'] }]
+
+    // 2. Do one thing: look at that Monday from each
+    const places = saves.map(save => on(save, 36, 'place'))
+
+    // 3. Check: not a word, twice, and then only what the note asks for
+    expect(places.slice(0, 2)).toEqual([undefined, undefined])
+    expect(places[2]).toMatchObject({ area: 'observatory', needs: 'telescope-focus-knob' })
   })
 
   it('says a place needs the ticket as well, but only once there is a tram to use it on', () => {

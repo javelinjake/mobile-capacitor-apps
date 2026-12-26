@@ -1,7 +1,8 @@
 import type { Save, Village } from '../rules/types'
 import { bigDayOn } from '../rules/big-days'
-import { BEDTIME, DAY_STARTS } from '../rules/calendar'
+import { BEDTIME, DAY_STARTS, FULL_DAY } from '../rules/calendar'
 import { passTime, sleep, withNewJobs } from '../rules/day'
+import { runPrinters } from '../rules/printing'
 import { hasStallToCome } from '../rules/stall'
 import { lit, seen } from '../story/when'
 import { isLastTramWaiting, noteWaiting, sceneAhead, sceneIn } from './scenes'
@@ -25,18 +26,24 @@ function isBigDayOn({ day, minute }: Save): boolean {
 function hasSomethingOn(village: Village, save: Save): boolean {
   return save.asked.length > 0
     || isBigDayOn(save)
-    || hasStallToCome(save)
+    || hasStallToCome(village, save)
     || sceneIn(village, save, 'bedroom') !== null
     || sceneAhead(village, save) !== null
     || noteWaiting(village, save) !== null
     || isAnybodyAfterAWord(village, save)
 }
 
+/** A morning from now, with what is on the printers done or further on, and whatever it puts in the notebook by itself. */
+function morningOf(village: Village, save: Save, day: number): Save {
+  const printed = runPrinters(village, save, (day - save.day) * FULL_DAY + DAY_STARTS - save.minute)
+  return withNewJobs(village, { ...printed, day, minute: DAY_STARTS })
+}
+
 /**
  * The day the bed offers to sleep in until: the first morning with something on, and a week away at most. Nothing when it
  * has no lie-in to offer, because there is something on today, or because it is late and tomorrow is only the usual night
- * away. Asked every village minute, so it looks at each morning without playing through the nights: what the printers do
- * in between never changes who needs you.
+ * away. Asked every village minute, so it looks at each morning without playing through the nights: orders and whoever
+ * helps with them never change who needs you.
  */
 export function sleepsInUntil(village: Village, save: Save): number | null {
   const isTheLightWaiting = lit(village, save) && !seen('the-light')(village, save)
@@ -45,7 +52,7 @@ export function sleepsInUntil(village: Village, save: Save): number | null {
   const tomorrow = save.day + 1
   const last = save.day + village.rules.day.longestSleepIn
   let until = tomorrow
-  while (until < last && !hasSomethingOn(village, withNewJobs(village, { ...save, day: until, minute: DAY_STARTS })))
+  while (until < last && !hasSomethingOn(village, morningOf(village, save, until)))
     until++
   return save.minute >= BEDTIME && until === tomorrow ? null : until
 }

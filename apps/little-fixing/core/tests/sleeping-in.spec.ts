@@ -6,10 +6,12 @@ import { labelFor, press } from '../src/play/press'
 import { sleepIn, sleepsInUntil } from '../src/play/sleeping-in'
 import { wake } from '../src/play/waking'
 import { bigDayOn } from '../src/rules/big-days'
-import { BEDTIME, DAY_STARTS, DAYS_IN_A_YEAR } from '../src/rules/calendar'
+import { BEDTIME, DAY_STARTS, DAYS_IN_A_YEAR, FULL_DAY } from '../src/rules/calendar'
 import { passTime, sleep } from '../src/rules/day'
 import { asksToday } from '../src/rules/jobs'
+import { FOR_THE_STALL } from '../src/rules/printing'
 import { newSave } from '../src/rules/save'
+import { STALL_CLOSES } from '../src/rules/stall'
 import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
 import * as told from '../src/story/told'
@@ -117,6 +119,21 @@ describe('sleeping in', () => {
 
     // 3. Check: up on Saturday, or on Sunday, when the clocks go forward
     expect(until).toEqual([76, 77])
+  })
+
+  it('gets you up for the stall when all there is to sell is still on the printer', () => {
+    // 1. Set up: that Sunday with an empty box. A gate handle for the stall is on, and then on as slowly as it could be, and still not done on Saturday night
+    const job = (left: number): Save['printers'] => [{ id: 'printer-1', kind: 'small', job: { part: 'gate-handle', plastic: 'ASA', left, takes: left, for: FOR_THE_STALL } }]
+    const untilTenOnSaturday = 5 * FULL_DAY + STALL_CLOSES - DAY_STARTS
+    const saves = [300, untilTenOnSaturday, untilTenOnSaturday + 1].map(left => quiet(71, [], { place: 'box-room', printers: job(left) }))
+
+    // 2. Do one thing: sleep in
+    const mornings = saves.map(save => sleepIn(village, save))
+
+    // 3. Check: up on Saturday for the first two, and it is no use to anybody once the stall has shut
+    expect(mornings.map(({ day }) => day)).toEqual([76, 76, 77])
+    expect(mornings[0]!.stock).toEqual({ 'gate-handle': 1 })
+    expect(sleepsInUntil(village, mornings[1]!)).toBeNull()
   })
 
   it('leaves the last night of a wait to going to bed as usual', () => {

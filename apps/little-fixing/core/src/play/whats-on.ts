@@ -8,6 +8,7 @@ import { everyPart, isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
 import { hasStall } from '../rules/printing'
 import { STALL_CLOSES } from '../rules/stall'
+import { isUnsigned } from '../story/parts'
 import { whoElse } from './glance'
 import { sleepsInUntil } from './sleeping-in'
 
@@ -56,12 +57,13 @@ function bigDay(save: Save, day: number): OnADay[] {
   return [{ kind: 'big-day', big, noWay: noWayTo(save, rooms[big.room].area), isOver, youWent: wentTo(save, big, day) }]
 }
 
-/** Only a place whose gate you can walk up to and wonder about. */
+/** Only a place whose gate you can walk up to and wonder about. Nobody could write down the small door at the back of the works: not until there is a note. */
 function places(village: Village, save: Save, day: number): OnADay[] {
   if (day < save.day)
     return []
+  const isSecret = (id: string) => isUnsigned(save, id) && !save.asked.includes(id)
   return village.parts
-    .filter(({ opens, from, area }) => opens && from === day && !save.open.includes(opens) && canGo(save, area))
+    .filter(({ id, opens, from, area }) => opens && from === day && !save.open.includes(opens) && canGo(save, area) && !isSecret(id))
     .map(({ id, opens, who }) => ({ kind: 'place', area: opens!, who, needs: save.asked.includes(id) ? id : null, needsTicket: noWayTo({ ...save, open: [...save.open, opens!] }, opens!) === 'ticket' }))
 }
 

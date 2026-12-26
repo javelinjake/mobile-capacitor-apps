@@ -105,7 +105,7 @@ The first two days and every big day are dry. August's Monday is a bank holiday,
 
 ## Sleeping in
 
-When there is nothing open, nothing printing for a job and nobody wanting a word, the bed offers: "Nobody needs anything until Friday. Sleep in until then?" It goes through each night in turn, exactly as sleeping does now, and stops on the first morning with something new: somebody asking, the next part of the story, a big day, or a stall with something in the box to sell. A week at most. Orders do not count, because they keep. On a big day it is not offered until the day is over.
+When there is nothing open, nothing printing for a job and nobody wanting a word, the bed offers: "Nobody needs anything until Friday. Sleep in until then?" It goes through each night in turn, exactly as sleeping does now, and stops on the first morning with something new: somebody asking, the next part of the story, a big day, or a stall with something to sell, in the box or still on a printer and done in time. A week at most. Orders do not count, because they keep. On a big day it is not offered until the day is over.
 
 On an empty day the line at the bottom leads to bed, so nobody is sent round in circles. It says what you are saving up for, if there is still a place you need, and otherwise how long you have got. The rules are `sleepsInUntil` and `sleepIn` in `core/src/play/sleeping-in.ts`. By day the bed opens the same page it does at night, with "Just sit down" on it as well.
 
