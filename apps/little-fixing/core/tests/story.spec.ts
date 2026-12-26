@@ -60,7 +60,7 @@ const tries: Record<string, () => Line[][]> = {
   weatherThisMorning: () => Array.from({ length: 84 }, (_, index) => told.weatherThisMorning({ seed: 1, day: index + 1 })),
 }
 /** These give back a bit of a sentence, or a person, and not a line. */
-const NOT_LINES = ['howLong', 'isOrAre', 'untilWhen', 'whoCarries']
+const NOT_LINES = ['dayOutside', 'howLong', 'isOrAre', 'untilWhen', 'whoCarries']
 
 /** Every line there is, with where it came from. */
 function everything(): { from: string, words: string }[] {

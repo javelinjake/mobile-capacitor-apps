@@ -86,7 +86,7 @@ export interface DayWords {
 export function dayWords(save: Save, day: number): DayWords {
   const lines = whatsOn(village, save, day).map(thing => lineFor(thing, save, day))
   if (day === save.day)
-    return { title: `Today, ${dayName(day)}`, lines: [...(lines.length > 0 ? lines : ['Nothing written down for today.']), ...nextWords(save, day)] }
+    return { title: `Today, ${told.dayOutside(save)}`, lines: [...(lines.length > 0 ? lines : ['Nothing written down for today.']), ...nextWords(save, day)] }
   const title = monthOf(day) === monthOf(save.day) ? dayName(day) : `${dayName(day)} in ${monthOf(day)}`
   if (lines.length > 0)
     return { title, lines }

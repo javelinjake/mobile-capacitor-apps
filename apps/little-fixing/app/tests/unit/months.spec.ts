@@ -5,9 +5,11 @@ import { isFree, lightAt, MONTHS, rooms, village, weatherOn } from '@ld/little-f
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
 import { LEANS } from '@/world/air/lean'
-import { dyeOf, wearing } from '@/world/art/kit/months'
+import { dyeOf, outThere, SNOW, wearing } from '@/world/art/kit/months'
 import { paintOutside } from '@/world/art/lighthouse/outside'
 import { paintKite } from '@/world/art/months/spring'
+import { paintNightSky } from '@/world/art/tram/hills'
+import { paintVillage } from '@/world/art/tram/village'
 import { dressOf, isSameDress, KEPT, paintedFor, SHELTERED } from '@/world/dress'
 import { spritesFor, thingsFor } from '@/world/months'
 import { places } from '@/world/places'
@@ -159,6 +161,56 @@ describe('what a month does to a place', () => {
     expect(dry.every(found => found > 0)).toBe(true)
     expect(wet).toEqual([0, 0])
     expect(cold).toEqual([1, 0])
+  })
+
+  it('has no patch of sun, no moon and no stars under cloud', () => {
+    // 1. Set up: everything in the village that is only there because the sky is clear, and the two views with the sky painted in
+    const IN_THE_SKY = ['sun', 'sunbeam', 'sunbeams', 'motes', 'long-shadows', 'moon', 'moonlight', 'stars', 'falling-star']
+    const seenIn = (weather: Weather) => everywhere.flatMap(([id, { sprites }]) => spritesFor(id, sprites, dressed(id, 'October', weather)).filter(({ name }) => IN_THE_SKY.includes(name)).map(({ name }) => `${id} ${name}`))
+    const nightIn = (weather: Weather) => [strokesOf(dressed('lighthouse', 'October', weather), () => paintOutside('night')), strokesOf(dressed('tram', 'October', weather), paintNightSky)].map(sky => sky.split('\n').filter(stroke => stroke.startsWith('#FFFFFF')).length)
+
+    // 2. Do one thing: look in the dry, and then in the rain, the fog and the snow
+    const [dry, wind, rain, fog, snow] = (['dry', 'wind', 'rain', 'fog', 'snow'] as const).map(weather => ({ seen: seenIn(weather), stars: nightIn(weather) }))
+
+    // 3. Check: all of it on a clear day, wind or no wind, and none of it when there is cloud all over the sky
+    expect(dry!.seen).toEqual(expect.arrayContaining(['cafe sun', 'bedroom sunbeam', 'harbour moon', 'pier moon', 'dome stars', 'observatory falling-star']))
+    expect(wind!.seen).toEqual(dry!.seen)
+    expect(dry!.stars.every(count => count > 10)).toBe(true)
+    expect([rain, fog, snow].map(one => one!.seen)).toEqual([[], [], []])
+    expect([rain, fog].map(one => one!.stars)).toEqual([[0, 0], [0, 0]])
+  })
+
+  it('goes past the tram windows as well, and stays on the other side of the glass', () => {
+    // 1. Set up: what is outside the tram, in the order it is drawn, and how far the snow has got after a second
+    const { sprites } = places.tram
+    const names = sprites.map(({ name }) => name)
+    const falling = sprites.find(({ name }) => name === 'weather-near')!
+    const dayWith = (weather: Weather) => Array.from({ length: 84 }, (_, index) => ({ ...start, day: index + 1 })).find(one => weatherOn(one) === weather)!
+    const moment = (weather: Weather, now: number, isCalm = false) => at(now, isCalm, dayWith(weather))
+
+    // 2. Do one thing: look out in the dry, the rain and the snow, and at the village with snow on it
+    const seen = (['dry', 'rain', 'snow'] as const).map(weather => falling.now!(moment(weather, 0)))
+    const [bare, white] = (['dry', 'snow'] as const).map(weather => strokesOf(dressed('tram', 'December', weather), () => outThere(paintVillage)))
+
+    // 3. Check: it falls, unless things are to be calm, it lies on the roofs, and nobody inside gets wet
+    expect(seen).toEqual([null, 'rain', 'snow'])
+    expect(falling.at!(moment('snow', 1))).not.toEqual(falling.at!(moment('snow', 0)))
+    expect(falling.at!(moment('snow', 1, true))).toEqual(falling.at!(moment('snow', 0, true)))
+    expect(white!.split(SNOW.top).length).toBeGreaterThan(bare!.split(SNOW.top).length + 100)
+    expect(names.indexOf('weather-near')).toBeLessThan(names.indexOf('inside'))
+  })
+
+  it('has lamplight in the puddles only while there are puddles', () => {
+    // 1. Set up: how many of them on the high street have a lamp in them
+    const litIn = (month: Month, weather: Weather) => spritesFor('street', places.street.sprites, dressed('street', month, weather)).filter(({ name }) => name.startsWith('puddle-lit-')).length
+
+    // 2. Do one thing: look on a dry night in May and in July, and once it has rained in July
+    const [may, july, wet] = [litIn('May', 'dry'), litIn('July', 'dry'), litIn('July', 'rain')]
+
+    // 3. Check: high summer has dried them up, until the rain comes back
+    expect(may).toBeGreaterThan(5)
+    expect(july).toBe(0)
+    expect(wet).toBe(may)
   })
 
   it('keeps the kite, the heat and the ice in when it is not the weather for them', () => {

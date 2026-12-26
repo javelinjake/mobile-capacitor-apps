@@ -140,6 +140,9 @@ export function wearing<Painted>(dress: Dress, paint: () => Painted): Painted {
   }
 }
 
+/** Paints what is on the other side of the glass, for a room with the whole village going past it. */
+export const outThere = <Painted>(paint: () => Painted): Painted => wearing({ ...worn, where: 'outdoors' }, paint)
+
 /** What clipped hedges and garden bushes are, in the green of LEAVES. They keep theirs all year, and only go dull. */
 const EVERGREEN: Record<Month, string> = {
   May: '#2F8A57',
@@ -244,13 +247,20 @@ export function bedNow<Colour extends string>(mays: readonly Colour[]): readonly
   return mays
 }
 
+/** There is cloud all over it, so no sun by day, and nothing to see by night. */
+export const isOvercast = ({ weather }: Pick<Dress, 'weather'>) => weather === 'rain' || weather === 'fog' || weather === 'snow'
+
+/** Whether there would be stars and a moon, if it were night. */
+export const areStarsOut = () => !isOvercast(worn)
+
 /** What lies in the dips of a road. It was drawn just after rain, and it is only high summer that dries it. */
-export function puddlesNow(): 'water' | 'ice' | 'none' {
-  const { month, weather } = worn
+export function puddlesOn({ month, weather }: Pick<Dress, 'month' | 'weather'>): 'water' | 'ice' | 'none' {
   if (weather === 'snow' || (weather !== 'rain' && (month === 'January' || month === 'February')))
     return 'ice'
   return weather === 'rain' || !['June', 'July', 'August', 'September'].includes(month) ? 'water' : 'none'
 }
+
+export const puddlesNow = () => puddlesOn(worn)
 
 /** What stays away in some weather: no shimmer without the sun and still air, no kite in the wet, and no ice once it has been rained on. */
 const STAYS_AWAY = {

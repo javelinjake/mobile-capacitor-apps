@@ -46,7 +46,18 @@ describe('the calendar in the notebook', () => {
     // 3. Check: two rows of seven, today chosen, who is after a word, and what is next
     expect(days()).toHaveLength(14)
     expect(chosen()).toBe('Monday in May, today')
-    expect(read()).toEqual(['Today, Monday', 'Bex is after a word.', 'Next is Mending Morning, on Saturday.'])
+    expect(read()).toEqual(['Today, a dry Monday in May', 'Bex is after a word.', 'Next is Mending Morning, on Saturday.'])
+  })
+
+  it('says what it is like outside today, in words', () => {
+    // 1. Set up: August’s Monday, which is a bank holiday, so it rains
+    openCalendar({ ...TUESDAY, day: 22 })
+
+    // 2. Do one thing: read today
+    const [title] = read()
+
+    // 3. Check: the day, the month and the rain, with no picture needed
+    expect(title).toBe('Today, a wet Monday in August')
   })
 
   it('reads out the day you tap, with where a big day is and when', () => {

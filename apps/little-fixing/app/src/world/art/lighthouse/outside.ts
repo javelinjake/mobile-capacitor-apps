@@ -1,4 +1,5 @@
 import type { Brush } from '../paint'
+import { areStarsOut } from '../kit/months'
 import { oval, roundThing } from '../kit/shapes'
 import { box, picture, PLUM, scatter } from '../paint'
 import { PANES, TOWER, TOWER_PICTURE, WINDOWS } from './layout'
@@ -58,12 +59,12 @@ function sky(brush: Brush, time: Time) {
         box(brush, colour, x, top - 3, 4, 3)
     }
   })
-  if (time === 'night') {
+  if (time === 'night' && areStarsOut()) {
     stars(brush)
     moon(brush, 336, 76)
     return
   }
-  const cloud = { day: '#F4FBFE', gold: '#FFE9CC', dusk: '#F4B9B4' }[time]
+  const cloud = { day: '#F4FBFE', gold: '#FFE9CC', dusk: '#F4B9B4', night: '#3B4498' }[time]
   for (const [x, y, wide] of [[-44, 96, 34], [326, 150, 36], [176, 212, 34], [-30, 300, 26], [338, 330, 40], [108, 306, 30], [-52, 410, 40], [322, 430, 30]] as const) {
     oval(brush, cloud, x, y, wide, 8)
     oval(brush, cloud, x + 6, y - 4, wide * 0.5, 9)

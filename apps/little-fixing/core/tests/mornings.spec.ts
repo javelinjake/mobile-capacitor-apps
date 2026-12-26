@@ -2,7 +2,7 @@ import type { Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { talkTo } from '../src/play/talk'
 import { wake } from '../src/play/waking'
-import { DAY_STARTS, monthOf } from '../src/rules/calendar'
+import { DAY_STARTS, dayName, monthOf } from '../src/rules/calendar'
 import { sleep } from '../src/rules/day'
 import { village } from '../src/rules/village'
 import { isBankHoliday, weatherOn } from '../src/rules/weather'
@@ -30,6 +30,18 @@ describe('the weather, as you wake up', () => {
     expect(says.map(boxes => boxes.length)).toEqual([2, 2, 2, 2, 1])
     expect(says.every(boxes => boxes[0] === told.morning[0])).toBe(true)
     expect(says.slice(0, 4).map((boxes, index) => lines[index]!.includes(boxes[1]!.words))).toEqual([true, true, true, true])
+  })
+
+  it('has a name for every day, with the month and the weather in it, dry ones too', () => {
+    // 1. Set up: the first dry, windy, wet, foggy and snowy days in one village
+    const days = ['dry', 'wind', 'rain', 'fog', 'snow'].map(weather => dayOf(weather, 9))
+
+    // 2. Do one thing: say what each is like outside
+    const words = days.map(day => told.dayOutside({ seed: 9, day }))
+
+    // 3. Check: the weather, the day of the week and the month, for each
+    const skies = ['dry', 'windy', 'wet', 'foggy', 'snowy']
+    expect(words).toEqual(days.map((day, index) => `a ${skies[index]} ${dayName(day)} in ${monthOf(day)}`))
   })
 
   it('is never in the way: it goes unsaid when there are three boxes already', () => {

@@ -1,7 +1,7 @@
 import type { Save } from '../rules/types'
 import type { Weather } from '../rules/weather'
 import type { Line } from './types'
-import { dayName } from '../rules/calendar'
+import { dayName, monthOf } from '../rules/calendar'
 import { isBankHoliday, weatherOn } from '../rules/weather'
 import { tell } from './say'
 
@@ -19,6 +19,11 @@ export const sleepInUntil = (today: number, until: number) => `Nobody needs anyt
 
 /** The morning after all of those nights. Nothing was lost by it, and nobody minded. */
 export const sleptIn = (day: number): Line[] => [tell(`You sleep in, all the way to ${dayName(day)}. Nobody minded. It’s 7:00am.`)]
+
+const SKIES: Record<Weather, string> = { dry: 'dry', wind: 'windy', rain: 'wet', fog: 'foggy', snow: 'snowy' }
+
+/** "a wet Tuesday in June": what the window shows, for the calendar and for somebody who cannot see the window. */
+export const dayOutside = ({ seed, day }: Pick<Save, 'seed' | 'day'>) => `a ${SKIES[weatherOn({ seed, day })]} ${dayName(day)} in ${monthOf(day)}`
 
 /** A few of each, so that two wet mornings running do not say the same thing. */
 export const weatherLines: Record<Exclude<Weather, 'dry'>, Line[]> = {
