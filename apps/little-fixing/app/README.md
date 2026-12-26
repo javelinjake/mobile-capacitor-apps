@@ -11,7 +11,7 @@ pnpm --filter @ld/little-fixing-core test:unit
 pnpm --filter @ld/app-little-fixing test:e2e     # the full suite, on your machine
 
 pnpm --filter @ld/little-fixing-core simulate    # nine kinds of player, 200 games each, against the targets
-pnpm --filter @ld/little-fixing-core check       # the writing: does each clue point at one plastic, and does each part fit a printer
+pnpm --filter @ld/little-fixing-core check       # the writing and the puzzles: does each clue point at one answer, does each part fit a printer, and has each drawing and board of pegs one right answer
 ```
 
 On a keyboard: arrows or WASD to walk, Z for A, X for B.

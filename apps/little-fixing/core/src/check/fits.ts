@@ -31,8 +31,11 @@ function checkFit({ name, fit, fitClue = '' }: Part): string[] {
   return [`${name}: “${fitClue}” points at ${points}, and it should be ${fit}`]
 }
 
-/** What a part has to say about itself before a skill can ask about it. The first layer goes by the printer, and needs nothing. */
-const GOES_BY: Partial<Record<SkillId, 'fit' | 'way' | 'shape' | 'gears' | 'block'>> = { fit: 'fit', way: 'way', shape: 'shape', gears: 'gears', plate: 'block' }
+/**
+ * What a part has to say about itself before a skill can ask about it. The first layer goes by the printer, and needs
+ * nothing. Which way up, a drawing and a board of pegs each have an answer, and those are looked at in `puzzles.ts`.
+ */
+const GOES_BY: Partial<Record<SkillId, 'fit' | 'block'>> = { fit: 'fit', plate: 'block' }
 
 function checkSkills(part: Part): string[] {
   const { name, skills = [], eachPiece = [], pieces } = part

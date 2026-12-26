@@ -1,6 +1,6 @@
 import type { Print, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { asksFor, buyGear, find, fit, isInTheGame, knackOf, measure, nextToSettle, runPrinters, settle, SKILLS, startPrint, theUsualWay, toSettle, village } from '../src'
+import { asksFor, buyGear, find, fit, fitSkill, gearsSkill, isInTheGame, knackOf, measure, nextToSettle, rightLay, runPrinters, settle, shapeSkill, SKILLS, startPrint, theUsualWay, toSettle, village, waySkill } from '../src'
 import { everywhere, fitted, plenty, saveWith } from './save-with'
 
 /** One or more jobs, measured, with plenty of plastic and a large printer. */
@@ -26,7 +26,7 @@ describe('what a job asks for', () => {
     expect(quick.flatMap(id => asksFor(village, save, id))).toEqual([])
   })
 
-  it('leaves out a skill nobody has written the rules of yet', () => {
+  it('leaves out a skill that is not in the game yet', () => {
     // 1. Set up: every skill any of the sixty names, and which of them the game has
     const named = [...new Set(village.parts.flatMap(({ skills = [] }) => skills))]
     const save = jobs(...village.parts.map(({ id }) => id))
@@ -51,6 +51,21 @@ describe('what a job asks for', () => {
     // 3. Check: the plastic, six skills one after another, and then nothing
     expect(pieces).toEqual([[], ['layer'], ['fit'], ['plate'], ['way'], ['shape'], ['gears'], []])
     expect(asked).toEqual(pieces.map(piece => piece.filter(isInTheGame)))
+  })
+
+  it('has an answer ready for each piece of the lens gear that goes by one', () => {
+    // 1. Set up: the bench, with the lens gear on it
+    const gear = find(village, 'lens-gear')
+    const start = { village, save: jobs('lens-gear'), part: gear }
+
+    // 2. Do one thing: sit down to the third piece, the fifth, the sixth and the seventh
+    const [third, fifth, sixth, seventh] = [fitSkill.begin(start), waySkill.begin(start), shapeSkill.begin(start), gearsSkill.begin(start)]
+
+    // 3. Check: it turns, it stands up, it is the corner that never turned up, and the last thing it turns is the lens
+    expect(third.kind).toBe('turns')
+    expect(rightLay(fifth.way)).toBe('standing')
+    expect(sixth.drawing.name).toBe('the corner')
+    expect(seventh.board.thing).toBe('the lens')
   })
 
   it('is the last thing any piece of the lens gear asked for, when you make a piece of it again', () => {

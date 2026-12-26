@@ -4,17 +4,20 @@ import { LONGEST_LINE } from '../story/types'
 import { suits } from './clues'
 import { checkBench } from './fits'
 import largest from './printers.json'
+import { checkPuzzles } from './puzzles'
 import { reach, waitsFor } from './reach'
 
 export { suits } from './clues'
 export { suitsFit } from './fits'
+export { checkAnswer, checkBoard, checkDrawing } from './puzzles'
 export { reach } from './reach'
 export { villageWords } from './words'
 export type { Said, Words } from './words'
 
 /**
  * Reads the whole village and says what is wrong with it, in plain words. An empty list is a village where every clue
- * points at one plastic and one kind of fit, everything fits its printer and its speech box, and everything can be got to.
+ * points at one plastic and one kind of fit, everything fits its printer and its speech box, everything can be got to, and
+ * every puzzle at the bench has one right answer.
  */
 export function checkVillage(village: Village, words: Words): string[] {
   const reached = reach(village)
@@ -27,6 +30,7 @@ export function checkVillage(village: Village, words: Words): string[] {
     ...village.parts.filter(({ id }) => !reached.parts.has(id)).map(({ id, name }) => `${name} can never be mended. It waits for ${waitsFor(village, reached, id)}`),
     ...village.areas.filter(({ id }) => !reached.areas.has(id)).map(({ name }) => `${name} can never be reached`),
     ...village.places.filter(({ area }) => !reached.areas.has(area)).map(({ name }) => `${name} can never be bought`),
+    ...checkPuzzles(village),
   ]
 }
 

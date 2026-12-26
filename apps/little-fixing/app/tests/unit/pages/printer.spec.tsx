@@ -1,6 +1,6 @@
 import type { Order, Printer, Save } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
-import { find, village } from '@ld/little-fixing-core'
+import { clockWords, find, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
@@ -37,6 +37,21 @@ describe('a job on the printer page', () => {
     page.getByText('“It lives outside, in the sun and the rain.” Bex')
     page.getByText('Takes 40 minutes.')
     page.getByText('Ready at 7:40am')
+  })
+
+  it('takes a third longer when you settled on a way up that needs props, and says so before you print it', () => {
+    // 1. Set up: a signal lever cap that is to be printed with props under it, at seven in the morning
+    const { shown } = openPage(PRINTER, { save: { ...wants('signal-lever-cap'), settled: { 'signal-lever-cap': { way: 'fine' } }, minute: 7 * 60 } })
+    const minutes = Math.ceil(find(village, 'signal-lever-cap').minutes * 1.33)
+
+    // 2. Do one thing: pick the plastic it wants, read when it will be ready, and print it
+    pick(/^PETG/)
+    const isSaid = screen.queryByText(`Ready at ${clockWords(7 * 60 + minutes)}`) !== null
+    press(/^Print it/)
+
+    // 3. Check: the page and the printer agree
+    expect(isSaid).toBe(true)
+    expect(shown().save.printers[0]!.job).toMatchObject({ part: 'signal-lever-cap', takes: minutes })
   })
 
   it('goes on in the plastic you picked, and the page closes', () => {

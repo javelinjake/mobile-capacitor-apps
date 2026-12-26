@@ -66,7 +66,7 @@ Everything about light follows the month: the lamps, the sky up the hill, the wi
 
 Looking at one of these too early says why in one line, in the voice of the place: the queue posts are fine until there is a queue. A `notYet` in `story/parts/` for each. Looking at the tram stop before day 6 says what it says today. A job that was in somebody's notebook already stays there, however early it is.
 
-These are the numbers the simulator settled on. Seven kinds of player, 200 games each, and all 1,400 get to the end:
+These are the numbers the simulator settled on. Seven kinds of player, 200 games each, and all 1,400 get to the end. The two who are not so good at the bench, from step 3, keep to the same days:
 
 | | Harbour | Allotments | Pier | Station | Works | Observatory | Lighthouse | The light |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
@@ -80,7 +80,7 @@ Nothing was ever more than two days outside its month, and that was the harbour,
 - The tram lever comes on day 6, so the ticket comes up as May ends. `canGo` is unchanged: home and the high street are free for good.
 - The ticket page says: it opens the harbour and everywhere past it, **and every new chapter we add**. One price, once. Settings says the same.
 - Len's words when he offers it say "for good" already. They gain one line: it will still be good for whatever is built next.
-- `simulate` prints how long May takes, with its new things in: 50 to 75 minutes with a first-time player's reading time added. That is everything there is to look at in the house and on the high street, read once, and everybody who lives there. With what is there now it is 49 minutes, a minute short, and 33 of them are for somebody who knows the way. The first layer, ordering filament, the boxes and two side quests are still to come, in steps 3, 4 and 6, so look at it again after each.
+- `simulate` prints how long May takes, with its new things in: 50 to 75 minutes with a first-time player's reading time added. That is everything there is to look at in the house and on the high street, read once, everybody who lives there, and Pat's lesson about the first layer. With the first layer in, it is 51 minutes, and 35 of them are for somebody who knows the way. It was 49 without. Ordering filament, the boxes and two side quests are still to come, in steps 4 and 6, so look at it again after each.
 
 ## Weather
 

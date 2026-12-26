@@ -1,6 +1,7 @@
 import type { Item } from './items'
 import type { BenchId, PlasticId, Print, Printer, Save, Village, WhyNot } from './types'
 import { cameOut } from '../bench/settling'
+import { minutesLaid } from '../bench/way'
 import { QUIET_FROM } from './calendar'
 import { find, findItem, forSale, isDone, salePlastic, uses } from './items'
 import { intoTheBox, isForJob, lifted } from './jobs'
@@ -17,6 +18,11 @@ export const FOR_THE_STALL = 'stall'
 export function printMinutes(village: Village, printer: Printer, partId: string): number {
   const { minutes } = findItem(village, partId)
   return printer.kind === 'travelling' ? Math.ceil(minutes * village.rules.printers.travellingTakes / 100) : minutes
+}
+
+/** Village minutes for the next print of a job, laid the way you settled on at the bench. Props are more to print. */
+export function jobMinutes(village: Village, save: Save, printer: Printer, partId: string): number {
+  return minutesLaid(printMinutes(village, printer, partId), save.settled[partId]?.way)
 }
 
 /** Village minutes for a copy to sell. The old patterns from the works make it quicker. */
@@ -87,7 +93,7 @@ export const WHY_NOT_WORDS: Record<WhyNot, string> = {
 export function startPrint(village: Village, save: Save, printerId: string, partId: string, plastic: PlasticId, bench?: BenchId): Save {
   if (whyNot(village, save, printerId, partId, plastic, bench))
     return save
-  const takes = printMinutes(village, printerCalled(save, printerId), partId)
+  const takes = jobMinutes(village, save, printerCalled(save, printerId), partId)
   const print: Print = { part: partId, plastic, ...(bench ? { bench } : {}), ...cameOut(village, save, partId, printerId) }
   const { [partId]: _, ...settled } = save.settled
   return start(village, { ...save, settled, printers: seenTo(save.printers, printerId, print) }, printerId, print, takes)

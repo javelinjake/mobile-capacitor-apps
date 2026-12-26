@@ -1,6 +1,6 @@
 import type { PlasticId, Print, Save, Showing, SkillId, Target, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { fit, guide, kindWords, layerDown, lookOf, measured, neatWords, partWords, press, printAgain, ringMade, ROOM_OF, rooms, settled, talkTo, taught, teaches, thingOf, told, usualWay, village } from '../src'
+import { find, fit, guide, kindWords, layerDown, lookOf, measured, neatWords, partWords, press, printAgain, ringMade, ROOM_OF, rooms, settled, talkTo, taught, teaches, thingOf, told, usualWay, village, wentWrong } from '../src'
 import { everywhere, fitted, saveWith } from './save-with'
 
 /** At the works end of the day, with one job in the notebook, measured. */
@@ -120,6 +120,34 @@ describe('fitting it', () => {
     // 3. Check: the squeak and the mallet, both times
     expect(words(says).slice(-2)).toEqual([expect.stringMatching(/squeaks.*mallet/), 'Mags pays you £22.'])
     expect(words(look.says)).toEqual([lookOf(village, save, 'hatch-catch')])
+  })
+
+  it('leaves it to whoever asked to say that it snapped, and to the thing itself when they are not there', () => {
+    // 1. Set up: a claw finger printed the way that snaps, with Mr Cole beside the claw, and with only Olwen
+    const snapped: Partial<Print> = { skills: ['way'], mistake: 'snapped' }
+
+    // 2. Do one thing: fit it in front of each of them, and look at it afterwards
+    const [his, hers] = (['Mr Cole', 'Olwen'] as const).map(who => goesIn('claw-finger', snapped, who))
+    const look = press(village, his!.save, thing('claw-finger'), 0)
+
+    // 3. Check: the string comes up once each time, from him or from looking at it, and he pays in full
+    expect(his!.says.filter(line => line.words.includes('string'))).toEqual([wentWrong['claw-finger']!.snapped])
+    expect(words(hers!.says).filter(line => line.includes('string'))).toEqual([lookOf(village, hers!.save, 'claw-finger')])
+    expect(words(look.says)).toEqual([lookOf(village, his!.save, 'claw-finger')])
+    expect(his!.save.cash - his!.before.cash).toBe(find(village, 'claw-finger').pays)
+  })
+
+  it('has Ida say so when a piece of the lens gear snaps, and nothing about the ones that do not', () => {
+    // 1. Set up: four pieces in, and the fifth in your hands, printed the way that snaps and the way that holds
+    const four = { 'lens-gear': { day: 2, plastic: 'Nylon' as const, pieces: 4 } }
+    const saves = [{ mistake: 'snapped' as const }, {}].map(print => job('lens-gear', { fitted: { ...fitted('gate-handle'), ...four }, carrying: [{ part: 'lens-gear', plastic: 'Nylon', skills: ['way'], ...print }] }))
+
+    // 2. Do one thing: fit both
+    const [snapped, held] = saves.map(save => press(village, save, thing('lens-gear'), 0))
+
+    // 3. Check: how many there are to go, and then her, the once
+    expect(snapped!.says).toEqual([...told.pieceIn(3), wentWrong['lens-gear']!.snapped])
+    expect(held!.says).toEqual(told.pieceIn(3))
   })
 
   it('says nothing about it when it was only fine', () => {

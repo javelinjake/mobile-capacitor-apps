@@ -1,6 +1,6 @@
 import type { Neighbour, Target } from '../places/looking'
 import type { Door, Thing } from '../places/types'
-import type { BenchId, Part, Printer, Save, Seller, Village } from '../rules/types'
+import type { BenchId, Part, Print, Printer, Save, Seller, Village } from '../rules/types'
 import type { Outcome } from './outcome'
 import { doorName } from '../places/looking'
 import { inASentence } from '../places/names'
@@ -10,6 +10,7 @@ import { countFitted, find, isDone } from '../rules/items'
 import { fit, isForJob, measure, pickUp, wantsAnother } from '../rules/jobs'
 import { boxUp, postParcels } from '../rules/orders'
 import { stallIsOn } from '../rules/stall'
+import { wentWrong } from '../story/bench-more'
 import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
 import { daysAfter } from '../story/when'
@@ -172,12 +173,16 @@ function atThePart(village: Village, save: Save, thing: Thing, part: Part, roll:
 function fitIt(village: Village, save: Save, { id, who, pieces = 1 }: Part, roll: number, people: readonly Neighbour[]): Outcome {
   const { carry, fitted } = partWords[id]!
   const after = fit(village, save, id, roll)
-  const praise = heard(neatly(village, after, id, save.carrying.find(isForJob(id))!), people)
-  const wrong = lookOf(village, after, id)
+  const print = save.carrying.find(isForJob(id))!
+  const praise = heard(neatly(village, after, id, print), people)
+  const theirs = heard(whatTheySay(id, print), people)
+  const look = lookOf(village, after, id)
+  // Whoever asked says what came of it when you can hear them. What there is to see is for when you look, and for an empty room.
+  const wrong = theirs.length > 0 || !look ? theirs : tell(look)
   if (isDone(village, save, id))
-    return { save: after, says: [...told.mendedAgain(carry), ...(wrong ? tell(wrong) : []), ...praise], fitted: id }
+    return { save: after, says: [...told.mendedAgain(carry), ...wrong, ...praise], fitted: id }
   if (!isDone(village, after, id))
-    return { save: after, says: told.pieceIn(pieces - after.fitted[id]!.pieces), fitted: id }
+    return { save: after, says: [...told.pieceIn(pieces - after.fitted[id]!.pieces), ...theirs], fitted: id }
   const left = village.parts.length - countFitted(village, after)
   // The hooks are only counted out loud at the start and the end. The pegboard itself says the rest. And nothing comes
   // between Ida’s words about the last piece of the lens gear and what Len says next.
@@ -185,9 +190,15 @@ function fitIt(village: Village, save: Save, { id, who, pieces = 1 }: Part, roll
   const board = !isTheLight && (left === 0 || left === village.parts.length - 1) ? told.onThePegboard(left) : []
   const pays = after.cash - save.cash
   const money = isUnsigned(save, id) ? told.leftForYou(pays) : told.paid(who, pays)
-  const howItCameOut = isTheLight ? [] : [...(wrong ? tell(wrong) : []), ...(pays > 0 ? money : []), ...praise]
+  const howItCameOut = isTheLight ? [] : [...wrong, ...(pays > 0 ? money : []), ...praise]
   const hint = firstHint(after, id, praise.length > 0 && !isTheLight)
   return { save: hint.save, says: [...heard(fitted, people), ...howItCameOut, ...board, ...hint.says], fitted: id }
+}
+
+/** For the ones that snap or have a bit sticking out, which happens while whoever asked is looking at it. */
+function whatTheySay(id: string, { mistake }: Print): Outcome['says'] {
+  const line = mistake && wentWrong[id]?.[mistake]
+  return line ? [line] : []
 }
 
 /** The first thing you mend lets you out, and the first neat one turns its hook brass. */

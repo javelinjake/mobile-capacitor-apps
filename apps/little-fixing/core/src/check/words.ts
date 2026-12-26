@@ -2,7 +2,7 @@ import type { Village } from '../rules/types'
 import type { Line } from '../story'
 import { rooms } from '../places/rooms'
 import { newSave } from '../rules/save'
-import { aThing, chats, customers, doingItAgain, fill, idle, kindWords, mistakeWords, neatNote, neatWords, nest, noRing, orderNotes, partWords, ringPrinted, scenes, settleIt, teaches, told } from '../story'
+import { aThing, chats, customers, doingItAgain, fill, goesBackwards, idle, kindWords, mistakeWords, neatNote, neatWords, nest, noRing, orderNotes, partWords, propsOff, ringPrinted, scenes, settleIt, teaches, told, wentWrong } from '../story'
 
 /** One thing somebody says, and where it was written. */
 export interface Said {
@@ -40,7 +40,9 @@ function atTheBench(village: Village): Said[] {
   const everything = village.parts.map(({ id }) => partWords[id]!.carry)
   return [
     ...Object.entries(mistakeWords).flatMap(([id, looks]) => each(id, Object.values(looks))),
-    ...[teaches, { neatNote, nest, ringPrinted }].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
+    ...Object.entries(wentWrong).flatMap(([id, says]) => lines(id, Object.values(says))),
+    ...Object.entries(goesBackwards).flatMap(([id, line]) => lines(id, [line])),
+    ...[teaches, { neatNote, nest, propsOff, ringPrinted }].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
     ...[neatWords, kindWords, { doingItAgain }].flatMap(group => Object.entries(group)).flatMap(([id, says]) => each(id, says)),
     ...each('noRing', Object.values(noRing)),
     ...Object.entries(settleIt).flatMap(([id, words]) => each(id, everything.map(words))),

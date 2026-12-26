@@ -3,8 +3,10 @@ import { fitSkill } from './fit'
 import { layerSkill } from './layer'
 
 /**
- * The skills that are in the game. A part can name one that is not here yet, and then nothing asks for it: write its rules
- * in a file of its own, add its line, and every repair that uses it starts asking.
+ * The skills that are in the game. A part can name one that is not here, and then nothing asks for it: write its rules in a
+ * file of its own and its page in the app, add its line, and every repair that uses it starts asking.
+ *
+ * `waySkill`, `shapeSkill` and `gearsSkill` have their rules, their words and their puzzles, and are waiting for their pages.
  */
 export const SKILLS = {
   fit: fitSkill,

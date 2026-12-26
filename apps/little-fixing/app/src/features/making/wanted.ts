@@ -1,5 +1,5 @@
 import type { BenchId, Order, PlasticId, Save, Village, WhyNot } from '@ld/little-fixing-core'
-import { findItem, forSale, hasStall, orderStage, printMinutes, saleMinutes, stillToPrint, whyNot, whyNotSale } from '@ld/little-fixing-core'
+import { findItem, forSale, hasStall, jobMinutes, orderStage, saleMinutes, stillToPrint, whyNot, whyNotSale } from '@ld/little-fixing-core'
 
 /** What there is to print, and why a thing cannot be. The rules decide all of it; this only asks them. */
 
@@ -68,7 +68,7 @@ export function mostWanted(village: Village, save: Save, at: At, things: Wanted[
 
 /** Village minutes it takes on this printer. */
 export function minutesFor(village: Village, save: Save, { printer }: At, { item, for: whoFor }: Wanted): number {
-  return whoFor === 'job' ? printMinutes(village, save.printers.find(({ id }) => id === printer)!, item) : saleMinutes(village, save, item)
+  return whoFor === 'job' ? jobMinutes(village, save, save.printers.find(({ id }) => id === printer)!, item) : saleMinutes(village, save, item)
 }
 
 /** "Vent clips, 8": a set says how many come in it. */
