@@ -1,4 +1,4 @@
-import type { RoomId, Save } from '@ld/little-fixing-core'
+import type { Month, RoomId, Save } from '@ld/little-fixing-core'
 import type { Dress } from './art/kit/months'
 import type { MonthThing } from './months/things'
 import type { Sprite } from './places/types'
@@ -19,9 +19,12 @@ export function dressOf(id: RoomId, save: Pick<Save, 'seed' | 'day'>): Dress {
   }
 }
 
-/** Whether what is painted for one will do for the other. Only January cares which day of it it is. */
+/** Something in these gets bigger or smaller every day: the bonfire, and the snowman. */
+const DAY_BY_DAY: readonly Month[] = ['November', 'January']
+
+/** Whether what is painted for one will do for the other. */
 export function isSameDress(one: Dress, other: Dress) {
-  return one.month === other.month && one.weather === other.weather && one.where === other.where && (one.day === other.day || one.month !== 'January')
+  return one.month === other.month && one.weather === other.weather && one.where === other.where && (one.day === other.day || !DAY_BY_DAY.includes(one.month))
 }
 
 /** Green, and not growing outdoors: paint, a sock, a tomato under glass, and the marrow, who has a cushion. */

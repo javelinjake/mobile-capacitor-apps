@@ -2,15 +2,19 @@ import type { Month, RoomId, Save, Weather } from '@ld/little-fixing-core'
 import type { Dress } from '@/world/art/kit/months'
 import type { Moment, Place } from '@/world/places/types'
 import { isFree, lightAt, MONTHS, rooms, village, weatherOn } from '@ld/little-fixing-core'
+import { createHash } from 'node:crypto'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
 import { LEANS } from '@/world/air/lean'
 import { dyeOf, wearing } from '@/world/art/kit/months'
+import { paintOutside } from '@/world/art/lighthouse/outside'
+import { paintKite } from '@/world/art/months/spring'
 import { dressOf, isSameDress, KEPT, paintedFor, SHELTERED } from '@/world/dress'
 import { spritesFor, thingsFor } from '@/world/months'
 import { places } from '@/world/places'
 import { setStage } from '@/world/stage'
 import { standInCanvas } from './canvas'
+import beforeMonths from './may.txt?raw'
 import { pretendScene } from './pretend-scene'
 
 // Phaser itself will not start without a screen, and all the stage asks of it is a number.
@@ -26,33 +30,52 @@ const allThings = MONTHS.flatMap(month => everywhere.flatMap(([id]) => thingsFor
 const lookAt = ({ thing }: typeof allThings[number], moment: Moment) => thing.now ? thing.now(moment) : Object.keys(thing.looks)[0]!
 const paint = (found: typeof allThings[number]) => paintedFor(dressed(found.id, found.month), found.id, found.thing, () => typeof found.thing.looks === 'function' ? found.thing.looks(lookAt(found, at())!) : found.thing.looks[lookAt(found, at())!]!())
 
-/** Every stroke that goes into painting something, colour and all. */
-function strokesOf(dress: Dress | null, painting: () => unknown): string {
+/** Every stroke that goes into painting something, colour and all, and where each picture in it is put. */
+function strokesOf(dress: Dress, painting: () => unknown): string {
   const strokes: string[] = []
   vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => {
     const kept: Record<string | symbol, unknown> = { fillRect: (...where: number[]) => void strokes.push(`${String(kept.fillStyle)} ${where.join()}`) }
-    return new Proxy(kept, { get: (_, name) => name in kept ? kept[name] : () => ({ data: [] }) }) as never
+    const other = (name: string | symbol) => (...given: unknown[]) => {
+      strokes.push(`${String(name)} ${given.filter(one => typeof one === 'number').join()}`)
+      return { data: [] }
+    }
+    return new Proxy(kept, { get: (_, name) => name in kept ? kept[name] : other(name) }) as never
   })
-  if (dress)
-    wearing(dress, painting)
-  else
-    painting()
+  wearing(dress, painting)
   return strokes.join('\n')
 }
+
+/** What each place and each thing in it is painted with on a dry day in May, a line each, squeezed into eight letters. */
+function asInMay(): string[] {
+  const squeezed = (painting: string) => createHash('sha1').update(painting).digest('hex').slice(0, 8)
+  return everywhere.flatMap(([id, place]) => {
+    const dress = dressed(id, 'May')
+    const things = spritesFor(id, place.sprites, dress).map((sprite) => {
+      const { name, x, feet, layer = 'standing', looks, now } = sprite
+      const shown = typeof looks !== 'function' ? Object.keys(looks) : [start, done].flatMap(save => [0, 0.5, 1, 2, 4].flatMap(when => now?.(at(when, false, save)) ?? []))
+      const painted = [...new Set(shown)].map(look => strokesOf(dress, () => paintedFor(dress, id, sprite, () => typeof looks === 'function' ? looks(look) : looks[look]!())))
+      return `${id} ${name} ${squeezed([x, feet, layer, ...painted].join())}`
+    })
+    return [`${id} ground ${squeezed(strokesOf(dress, place.paint))}`, ...place.paintLit ? [`${id} lit ${squeezed(strokesOf(dress, place.paintLit))}`] : [], ...things]
+  })
+}
+const nameIn = (line: string) => line.slice(0, line.lastIndexOf(' '))
 
 beforeEach(() => standInCanvas())
 afterEach(() => void vi.restoreAllMocks())
 
 describe('what a month does to a place', () => {
-  it('leaves a dry day in May exactly as it was drawn', () => {
-    // 1. Set up: every place, painted with no month at all
-    const before = everywhere.map(([, place]) => strokesOf(null, place.paint))
+  it('leaves a dry day in May exactly as it was drawn', async () => {
+    // 1. Set up: the list of what every place and thing was painted with before there were any months. What has been drawn
+    // since is not on it. If something on it has been changed on purpose, run this file with `-u`.
+    const before = new Set(beforeMonths.trim().split('\n').map(nameIn))
 
     // 2. Do one thing: paint them all for May
-    const inMay = everywhere.map(([id, place]) => strokesOf(dressed(id, 'May'), place.paint))
+    const inMay = asInMay()
 
-    // 3. Check: not one stroke is different, nothing has been put out, and nothing is away
-    expect(inMay).toEqual(before)
+    // 3. Check: not one stroke is different, nothing has moved, nothing has been put out, and nothing is away
+    expect(before.size).toBeGreaterThan(400)
+    await expect(`${inMay.filter(line => before.has(nameIn(line))).join('\n')}\n`).toMatchFileSnapshot('./may.txt')
     expect(everywhere.filter(([id, { sprites }]) => dyeOf(dressed(id, 'May')) !== null || spritesFor(id, sprites, dressed(id, 'May')).length !== sprites.length)).toEqual([])
   })
 
@@ -135,6 +158,46 @@ describe('what a month does to a place', () => {
     expect(cold).toEqual([1, 0])
   })
 
+  it('keeps the kite, the heat and the ice in when it is not the weather for them', () => {
+    // 1. Set up: which of the three are out in each weather, in the places outdoors and in the view from the lighthouse
+    const FUSSY = { 'month-kite': 'March', 'month-heat': 'July', 'month-ice': 'February' } as const
+    const outIn = (weather: Weather) => Object.entries(FUSSY).filter(([sheet, month]) => outdoors.some(id => thingsFor(id, dressed(id, month, weather)).some(thing => thing.sheet.startsWith(sheet)))).map(([sheet]) => sheet)
+    const isKiteInView = (weather: Weather) => {
+      const dress = dressed('lighthouse', 'March', weather)
+      return strokesOf(dress, () => paintOutside('day')).includes(strokesOf(dress, () => paintKite(0)))
+    }
+
+    // 2. Do one thing: look on a day of each kind
+    const [dry, wind, rain, fog, snow] = (['dry', 'wind', 'rain', 'fog', 'snow'] as const).map(outIn)
+
+    // 3. Check: all three on a dry day, no shimmer in a wind, and nobody is flying a kite in the rain
+    expect(dry).toEqual(['month-kite', 'month-heat', 'month-ice'])
+    expect(wind).toEqual(['month-kite', 'month-ice'])
+    expect([rain, fog, snow]).toEqual([[], ['month-ice'], []])
+    expect((['dry', 'wind', 'rain', 'fog', 'snow'] as const).filter(isKiteInView)).toEqual(['dry', 'wind'])
+  })
+
+  it('has bare earth in every tub that somebody says is empty', () => {
+    // 1. Set up: the tubs there are words about, and whether there is anything green in one
+    const TUBS = [['street', 'tub-steps'], ['street', 'tub-stop'], ['pier', 'tub'], ['station', 'geraniums'], ['harbour', 'flower-boat']] as const
+    const isGreen = (stroke: string) => {
+      const [red, green, blue] = [1, 3, 5].map(at => Number.parseInt(stroke.slice(at, at + 2), 16)) as [number, number, number]
+      return stroke.startsWith('#') && green > red + 8 && green > blue + 8
+    }
+    const greenIn = (month: Month) => TUBS.filter(([id, name]) => {
+      const { looks } = places[id].sprites.find(sprite => sprite.name === name)!
+      return strokesOf(dressed(id, month), () => typeof looks === 'function' ? looks('') : Object.values(looks)[0]!()).split('\n').some(isGreen)
+    }).map(([, name]) => name)
+
+    // 2. Do one thing: look at them all in January, in March and in May
+    const [january, march, may] = [greenIn('January'), greenIn('March'), greenIn('May')]
+
+    // 3. Check: nothing in January, all but the geraniums in March, and the lot in May
+    expect(january).toEqual([])
+    expect(march).toEqual(['tub-steps', 'tub-stop', 'tub'])
+    expect(may).toEqual(TUBS.map(([, name]) => name))
+  })
+
   it('has glow-worms on the hill from May to September, and never in the rain', () => {
     // 1. Set up: how many of them there are up there
     const count = (month: Month, weather: Weather) => spritesFor('observatory', places.observatory.sprites, dressed('observatory', month, weather)).filter(({ name }) => name.startsWith('worm-')).length
@@ -193,6 +256,23 @@ describe('changing the month', () => {
     expect(before.pictures).toBeGreaterThan(20)
     expect(left).toEqual({ pictures: 0, images: 0 })
     expect([...pictures].filter(key => !key.startsWith('street/'))).toEqual([])
+  })
+
+  it('paints a place again whenever anything in it is bigger or smaller than it was yesterday', () => {
+    // 1. Set up: what everything a month brings is painted with, on each of its seven days
+    const paintedOn = (id: RoomId, month: Month, day: number) => {
+      const dress = { ...dressed(id, month), day }
+      return strokesOf(dress, () => thingsFor(id, dress).forEach(thing => paintedFor(dress, id, thing, () => typeof thing.looks === 'function' ? thing.looks('0') : Object.values(thing.looks)[0]!())))
+    }
+    const changes = (id: RoomId, month: Month) => new Set([1, 2, 3, 4, 5, 6, 7].map(day => paintedOn(id, month, day))).size > 1
+
+    // 2. Do one thing: find the months when something changes from one day to the next
+    const growing = MONTHS.filter(month => outdoors.some(id => changes(id, month)))
+    const repainted = MONTHS.filter(month => !isSameDress({ ...dressed('street', month), day: 2 }, { ...dressed('street', month), day: 3 }))
+
+    // 3. Check: the bonfire goes up in November and the snowman goes down in January, and only those are painted day by day
+    expect(growing).toEqual(['November', 'January'])
+    expect(repainted).toEqual(growing)
   })
 
   it('paints a place again only when it would look different', () => {

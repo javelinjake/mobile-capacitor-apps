@@ -1,4 +1,5 @@
 import { areGeraniumsOut } from '../kit/months'
+import { bareEarth } from '../kit/nature'
 import { line, oval, roundThing } from '../kit/shapes'
 import { paintBicycle } from '../kit/street-things'
 import { box, CORAL, CREAM, outlined, picture, PLUM, scatter, shade, stamp, TEAL, YELLOW } from '../paint'
@@ -36,6 +37,8 @@ export function paintFlowerBoat() {
       if (row > 0 && row < 11)
         box(brush, row < 3 ? CREAM : row < 8 ? '#4F6FD0' : '#33459A', inset + 1, 11 + row, 46 - inset * 2, 1)
     }
+    if (!areGeraniumsOut())
+      return bareEarth(brush, 2, 9, 44)
     for (let clump = 0; clump < 9; clump++) {
       const x = 3 + clump * 5
       const y = 5 + Math.floor(scatter(clump, 2, 511) * 3)
@@ -43,7 +46,7 @@ export function paintFlowerBoat() {
       box(brush, '#2F8A57', x, y, 5, 7)
       box(brush, '#5FB36A', x, y, 3, 2)
     }
-    for (let bloom = 0; areGeraniumsOut() && bloom < 12; bloom++) {
+    for (let bloom = 0; bloom < 12; bloom++) {
       const x = 3 + bloom * 4 - (bloom > 10 ? 2 : 0)
       const y = 2 + Math.floor(scatter(bloom, 3, 512) * 5)
       box(brush, bloom % 3 === 0 ? '#FFB3A6' : bloom % 3 === 1 ? CORAL : '#C2406B', x, y, 3, 3)

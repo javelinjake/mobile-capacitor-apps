@@ -18,7 +18,7 @@ const NOON = 12 * 60
 const outdoors = (Object.keys(rooms) as RoomId[]).filter(id => rooms[id].outside)
 const view = { x: 40, y: 60, width: 195, height: 220 }
 const dressed = (id: RoomId, month: Month, weather: Weather): Dress => ({ ...dressOf(id, newGame(1).save), month, weather })
-const sky = (dress: Dress, more: Partial<Sky> = {}): Sky => ({ id: 'street', dress, minute: NOON, now: 0, isCalm: false, view, you: { x: 130, y: 170 }, steps: 0, mouths: [{ x: 130, y: 150 }, { x: 160, y: 150 }], ...more })
+const sky = (dress: Dress, more: Partial<Sky> = {}): Sky => ({ id: 'street', dress, minute: NOON, now: 0, isCalm: false, view, you: { x: 130, y: 170 }, steps: 0, mouths: () => [{ x: 130, y: 150 }, { x: 160, y: 150 }], ...more })
 const everyDay = MONTHS.flatMap(month => SKIES.map(weather => dressed('street', month, weather)))
 const depths = { ground: 0.7, air: 6000, tint: 8999 }
 
@@ -92,6 +92,27 @@ describe('the weather on the screen', () => {
     expect(images.filter(({ key }) => key.startsWith('air/'))).toEqual([])
   })
 
+  it('costs nothing more to walk about in, however long you stay out', () => {
+    // 1. Set up: a wet day in November, and everything there is to paint for it painted in the first two seconds
+    const { scene, work } = pretendScene()
+    const air = createAir(scene, depths)
+    const mouths = vi.fn(() => [])
+    const step = (frame: number) => air.draw(sky(dressed('street', 'November', 'rain'), { now: frame / 60, view: { ...view, x: frame, y: frame % 40 }, you: { x: 100 + frame, y: 170 }, steps: Math.floor(frame / 16), mouths }))
+    for (let frame = 0; frame < 120; frame++)
+      step(frame)
+    const atFirst = work.splice(0).length
+
+    // 2. Do one thing: walk about in it for ten more
+    for (let frame = 120; frame < 720; frame++)
+      step(frame)
+
+    // 3. Check: a few pictures at the start and then not one more, and nobody was asked where anybody’s mouth is
+    expect(atFirst).toBeGreaterThan(3)
+    expect(atFirst).toBeLessThan(12)
+    expect(work).toEqual([])
+    expect(mouths).not.toHaveBeenCalled()
+  })
+
   it('thins the fog as you walk through it, and never clears it', () => {
     // 1. Set up: a foggy day in November
     const foggy = dressed('harbour', 'November', 'fog')
@@ -132,6 +153,20 @@ describe('the weather on the screen', () => {
     expect(landed.length).toBeGreaterThan(40)
     expect(landed.length).toBeLessThan(400)
     expect(landed.filter(({ x, y }) => harbour.map[Math.floor(y / 16)]![Math.floor(x / 16)] === '#')).toEqual([])
+  })
+
+  it('keeps the rain off the floor of the ticket hall', () => {
+    // 1. Set up: a whole map of the station, whose front is off so that you can see in under the glass
+    const { station } = rooms
+    const all = { x: 0, y: 0, width: station.width * 16, height: station.height * 16 }
+
+    // 2. Do one thing: watch four hundred drops
+    const landed = Array.from({ length: 400 }, (_, drop) => splashAt(drop % 10, { now: drop * 0.42, isCalm: false }, all, station)).filter(drop => drop !== null)
+
+    // 3. Check: plenty land on the platform and past it, and none in the hall, which is open to walk on
+    expect(station.map.slice(0, 8).some(row => /[^#]/.test(row))).toBe(true)
+    expect(landed.length).toBeGreaterThan(40)
+    expect(Math.min(...landed.map(({ y }) => y))).toBeGreaterThanOrEqual(8 * 16)
   })
 })
 
@@ -187,5 +222,20 @@ describe('what is in the air', () => {
     expect(june!.every(spots => spots.length >= 3 && spots.length <= 7)).toBe(true)
     expect(october).toEqual(june)
     expect(dry!.flat()).toEqual([])
+  })
+
+  it('freezes what is left of them in February, where they were, until it rains again', () => {
+    // 1. Set up: where the puddles are when it rains, in every place outdoors but the high street
+    const places = outdoors.filter(id => id !== 'street')
+    const spots = (month: Month, weather: Weather) => places.map(id => puddlesIn(id, dressed(id, month, weather)).map(({ sheet, x, feet }) => ({ isIce: sheet.includes('ice'), at: `${x},${feet}` })))
+    const wet = spots('February', 'rain')
+
+    // 2. Do one thing: look at the same ground on a dry day in February
+    const frozen = spots('February', 'dry')
+
+    // 3. Check: ice in some of the same dips, water in all of them in the rain, and no ice in March
+    expect(frozen.every((found, index) => found.length >= 3 && found.every(({ isIce, at }) => isIce && wet[index]!.some(puddle => puddle.at === at)))).toBe(true)
+    expect(wet.flat().filter(({ isIce }) => isIce)).toEqual([])
+    expect(spots('March', 'dry').flat()).toEqual([])
   })
 })

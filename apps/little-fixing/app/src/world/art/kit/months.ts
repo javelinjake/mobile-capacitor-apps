@@ -252,6 +252,15 @@ export function puddlesNow(): 'water' | 'ice' | 'none' {
   return weather === 'rain' || !['June', 'July', 'August', 'September'].includes(month) ? 'water' : 'none'
 }
 
+/** What stays away in some weather: no shimmer without the sun and still air, no kite in the wet, and no ice once it has been rained on. */
+const STAYS_AWAY = {
+  heat: ['rain', 'wind', 'fog', 'snow'],
+  kite: ['rain', 'fog', 'snow'],
+  ice: ['rain', 'snow'],
+} satisfies Record<string, Weather[]>
+export type Fussy = keyof typeof STAYS_AWAY
+export const isWeatherFor = (what: Fussy, weather: Weather) => !(STAYS_AWAY[what] as Weather[]).includes(weather)
+
 /** How far on what somebody planted is. What is said about it goes by the same table. */
 export function plantedNow(what: Planted) {
   return howFarOn(what, worn.month)

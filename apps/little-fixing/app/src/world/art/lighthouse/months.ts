@@ -1,9 +1,10 @@
 import type { Month } from '@ld/little-fixing-core'
 import type { Brush } from '../paint'
+import type { Fussy } from '../kit/months'
 import type { Time } from './outside'
 import { paintGull } from '../harbour/chips'
 import { onTheGlass } from '../kit/glass'
-import { dressNow, SNOW } from '../kit/months'
+import { dressNow, isWeatherFor, SNOW } from '../kit/months'
 import { paintWashingLine } from '../kit/street-things'
 import { paintSwift } from '../months/air'
 import { paintAppleCrates, paintLogs, paintPumpkins, paintWeb } from '../months/autumn'
@@ -16,8 +17,8 @@ import { TOWER_PICTURE, WINDOWS } from './layout'
 
 /** What the month has put on the end of the harbour wall, and on the rock, where the lighthouse can keep an eye on it. */
 
-/** What each is, its left edge, and where its feet are. */
-type Placed = [paint: () => HTMLCanvasElement, x: number, feet: number]
+/** What each is, its left edge, where its feet are, and whether it minds the weather. */
+type Placed = [paint: () => HTMLCanvasElement, x: number, feet: number, fussy?: Fussy]
 
 const { x: LEFT, width: WIDE, height: TALL } = TOWER_PICTURE
 /** The top of the harbour wall, the top of the rock, and a good way up. */
@@ -34,8 +35,8 @@ const BROUGHT: Partial<Record<Month, Placed[]>> = {
   November: [[paintLogs, -50, WALL], [() => paintRobin(false), 326, ROCK]],
   December: [[paintLittleTree, -48, WALL], [paintLittleTree, 324, ROCK]],
   January: [[() => paintSnowman(7), -48, WALL], [() => paintRobin(false), 326, ROCK]],
-  February: [[() => paintIce(40, 10), -40, 580], [() => paintIce(30, 8), 326, 560], [() => paintRobin(false), -30, WALL]],
-  March: [[() => paintKite(0), 330, 250], [paintWashingLine, -56, WALL]],
+  February: [[() => paintIce(44, 7), -56, WALL + 5, 'ice'], [gull, 326, ROCK], [() => paintRobin(false), -30, WALL]],
+  March: [[() => paintKite(0), 330, 250, 'kite'], [paintWashingLine, -56, WALL]],
   April: [[() => paintUmbrella('yellow'), -48, WALL], [gull, 326, ROCK]],
 }
 
@@ -61,7 +62,9 @@ export function theMonthOutside(brush: Brush, time: Time) {
     for (const [x, y, wide] of [[LEFT, 603, 52], [326, 611, 18], [336, 625, 22], [318, 633, 26]] as const)
       brush.drawImage(shaded(picture(wide, 3, snow => snowCap(snow, wide)), time), x, y)
   }
-  for (const [paint, x, feet] of BROUGHT[month] ?? []) {
+  for (const [paint, x, feet, fussy] of BROUGHT[month] ?? []) {
+    if (fussy && !isWeatherFor(fussy, weather))
+      continue
     const thing = shaded(paint(), time)
     brush.drawImage(thing, x, feet - thing.height)
   }

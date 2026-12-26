@@ -251,6 +251,16 @@ function dugOver(brush: Brush, x: number, y: number, width: number) {
   snowAlong(brush, x, y + 6, width, 2)
 }
 
+/** Earth in the top of a tub, `width` by 6, for when nothing is out of it: a few crumbs, and what is left of last year’s stalks. */
+export function bareEarth(brush: Brush, x: number, y: number, width: number) {
+  oval(brush, PLUM, x, y, width, 6)
+  oval(brush, '#7A4F30', x + 1, y + 1, width - 2, 4)
+  for (let crumb = 0; crumb * 4 < width - 8; crumb++)
+    box(brush, crumb % 2 === 0 ? '#94633E' : '#5F3B23', x + 4 + crumb * 4, y + 1 + crumb % 3, 2, 1)
+  for (let stalk = 0; stalk * 8 < width - 10; stalk++)
+    box(brush, '#8A6B4A', x + 5 + stalk * 8, y, 1, 3)
+}
+
 /** Each blade: where it stands, how far its tip is to the side, how tall, and whether it is one of the light ones in front. */
 const BLADES = [[4, -2, 15, false], [9, 1, 20, false], [15, 0, 17, false], [20, 2, 14, false], [2, -2, 9, true], [7, -1, 14, true], [12, 1, 15, true], [17, 2, 12, true], [22, 1, 8, true]] as const
 

@@ -23,8 +23,8 @@ export interface Sky {
   /** Your feet, and how many steps you have taken since you came in. */
   you: Tile
   steps: number
-  /** Where people’s mouths are: yours first. */
-  mouths: readonly Tile[]
+  /** Where people’s mouths are: yours first. Only asked when there is breath to see. */
+  mouths: () => readonly Tile[]
 }
 
 /** Under the dark, so that rain at night is dark rain, and over every roof. */
@@ -112,13 +112,22 @@ export function createAir(scene: Phaser.Scene, depths: Depths) {
   }
 
   function drawBreath(isCold: boolean, { now, isCalm, mouths }: Sky) {
+    const there = isCold && !isCalm ? mouths() : []
     breaths.forEach((image, index) => {
-      const mouth = mouths[index]
-      const puff = isCold && mouth ? breathAt(index, { now, isCalm }) : null
+      const mouth = there[index]
+      const puff = mouth ? breathAt(index, { now, isCalm }) : null
       image.setVisible(puff !== null)
       if (mouth && puff)
         image.setTexture(paint('breath', String(puff.frame), () => paintBreath(puff.frame))).setPosition(mouth.x, mouth.y - puff.rise)
     })
+  }
+
+  function drawTint(colour: number | undefined, view: Area) {
+    tint.setVisible(colour !== undefined)
+    if (colour !== undefined && tint.fillColor !== colour)
+      tint.setFillStyle(colour)
+    if (tint.width !== view.width || tint.height !== view.height)
+      tint.setSize(view.width, view.height)
   }
 
   return {
@@ -132,10 +141,7 @@ export function createAir(scene: Phaser.Scene, depths: Depths) {
       drawFlock(kind, sky)
       drawSplashes(over?.name === 'rain', sky)
       drawBreath(isCold, sky)
-      const colour = dress.where === 'indoors' ? undefined : TINTS[dress.weather]
-      tint.setVisible(colour !== undefined)
-      if (colour !== undefined)
-        tint.setFillStyle(colour).setSize(view.width, view.height)
+      drawTint(dress.where === 'indoors' ? undefined : TINTS[dress.weather], view)
     },
   }
 }

@@ -1,4 +1,5 @@
 import type { Month } from '@ld/little-fixing-core'
+import type { Fussy } from '../art/kit/months'
 import type { Moment, Sprite } from '../places/types'
 import { paintGull } from '../art/harbour/chips'
 import { dressNow } from '../art/kit/months'
@@ -19,7 +20,7 @@ import { takeTurns } from '../places/types'
  * `floor` is flat and you walk over it. `wall` is on something that is there already. `air` is over your head.
  */
 export type Where = 'ground' | 'floor' | 'wall' | 'air'
-export type MonthThing = Omit<Sprite, 'name'> & { on: Where, sheet: string }
+export type MonthThing = Omit<Sprite, 'name'> & { on: Where, sheet: string, fussy?: Fussy }
 /** What a room has in each month. May has nothing: it is what was drawn first. */
 export type RoomMonths = Partial<Record<Exclude<Month, 'May'>, MonthThing[]>>
 
@@ -27,6 +28,8 @@ interface Drawing {
   paint: (look: number) => HTMLCanvasElement
   /** How many looks it has, and how long each lasts. */
   looks?: readonly [count: number, seconds: number]
+  /** Only out in some of the month’s weather. */
+  fussy?: Fussy
 }
 
 const DRAWINGS = {
@@ -39,7 +42,7 @@ const DRAWINGS = {
   'deckchairs': { paint: paintDeckchairs },
   'paddling pool': { paint: paintPaddlingPool },
   'bucket and spade': { paint: paintBucketAndSpade },
-  'heat': { paint: paintHeat, looks: [4, 0.35] },
+  'heat': { paint: paintHeat, looks: [4, 0.35], fussy: 'heat' },
   'tall sunflowers': { paint: paintTallSunflowers },
   'ice cream sign': { paint: paintIceCreamSign },
   'cone': { paint: paintCone },
@@ -62,7 +65,7 @@ const DRAWINGS = {
   'robin': { paint: look => paintRobin(look === 1), looks: [2, 1.6] },
   'daffodils': { paint: paintDaffodils },
   'washing': { paint: paintWashingLine, looks: [2, 0.7] },
-  'kite': { paint: paintKite, looks: [2, 0.5] },
+  'kite': { paint: paintKite, looks: [2, 0.5], fussy: 'kite' },
   'tulips': { paint: paintTulips },
   'lamb': { paint: look => paintLamb(look === 0), looks: [2, 2.3] },
   'umbrella': { paint: () => paintUmbrella() },
@@ -71,9 +74,9 @@ const DRAWINGS = {
 export type ThingName = keyof typeof DRAWINGS
 
 /** Its looks, and which one it is on. Things side by side take their turns a little apart. */
-function looksOf(name: ThingName, x: number): Pick<MonthThing, 'sheet' | 'looks' | 'now'> {
-  const { paint, looks: [count, seconds] = [1, 1] }: Drawing = DRAWINGS[name]
-  return { sheet: `month-${name}`, looks: look => paint(Number(look)), now: ({ now, isCalm }) => String(takeTurns({ now: now + x * 0.13, isCalm }, count, seconds)) }
+function looksOf(name: ThingName, x: number): Pick<MonthThing, 'sheet' | 'looks' | 'now' | 'fussy'> {
+  const { paint, looks: [count, seconds] = [1, 1], fussy }: Drawing = DRAWINGS[name]
+  return { sheet: `month-${name}`, looks: look => paint(Number(look)), now: ({ now, isCalm }) => String(takeTurns({ now: now + x * 0.13, isCalm }, count, seconds)), fussy }
 }
 
 /** On its own feet, where nobody can walk. */
@@ -100,7 +103,7 @@ export function strewn(what: 'leaves' | 'petals', x: number, y: number, width: n
     feet: y + height,
   }
 }
-export const ice = (x: number, y: number, width: number, height: number): MonthThing => ({ sheet: `month-ice-${width}`, looks: { ice: () => paintIce(width, height) }, on: 'floor', layer: 'floor', x, feet: y + height })
+export const ice = (x: number, y: number, width: number, height: number): MonthThing => ({ sheet: `month-ice-${width}`, looks: { ice: () => paintIce(width, height) }, fussy: 'ice', on: 'floor', layer: 'floor', x, feet: y + height })
 export const tulipRow = (x: number, feet: number, width: number): MonthThing => ({ sheet: `month-tulips-${width}`, looks: { row: () => paintTulipRow(width) }, on: 'ground', x, feet })
 
 /** Somewhere to tie it to: over the street, or on a wall, or along something that stands at `feet`. */

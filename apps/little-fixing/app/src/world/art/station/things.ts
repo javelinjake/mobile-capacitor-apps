@@ -1,6 +1,7 @@
 import type { Brush } from '../paint'
 import { paintTrolley } from '../kit/machines'
 import { areGeraniumsOut, asEvergreen } from '../kit/months'
+import { bareEarth } from '../kit/nature'
 import { line, oval, roundThing } from '../kit/shapes'
 import { paintBench } from '../kit/street-things'
 import { box, CORAL, CREAM, outlined, picture, PLUM, scatter, shade, YELLOW } from '../paint'
@@ -234,7 +235,21 @@ export function paintChurns() {
   })
 }
 
-/** Geraniums in half a barrel, with a sign of their own. 24 by 28. */
+function geraniums(brush: Brush) {
+  oval(brush, PLUM, 0, 5, 25, 14)
+  asEvergreen(() => {
+    oval(brush, '#2F8A57', 1, 6, 23, 12)
+    for (let leaf = 0; leaf < 14; leaf++)
+      box(brush, leaf % 3 === 0 ? '#7FD48E' : '#48B06E', 3 + Math.floor(scatter(leaf, 371) * 17), 8 + Math.floor(scatter(leaf, 372) * 8), 3, 2)
+  })
+  for (const [x, y] of [[4, 5], [10, 3], [16, 5], [7, 9], [14, 9], [20, 9]] as const) {
+    box(brush, '#B23F3A', x, y + 1, 4, 3)
+    box(brush, CORAL, x, y, 3, 3)
+    box(brush, '#FF9A86', x, y, 1, 1)
+  }
+}
+
+/** Geraniums in half a barrel, with a sign of their own, or only the barrel and the sign. 24 by 28. */
 export function paintGeraniums() {
   return picture(26, 30, (brush) => {
     shade(brush, 1, 26, 24, 4)
@@ -242,19 +257,10 @@ export function paintGeraniums() {
     box(brush, '#A2683A', 3, 16, 5, 11)
     for (const hoop of [18, 24])
       box(brush, '#33456E', 3, hoop, 19, 1)
-    oval(brush, PLUM, 0, 5, 25, 14)
-    asEvergreen(() => {
-      oval(brush, '#2F8A57', 1, 6, 23, 12)
-      for (let leaf = 0; leaf < 14; leaf++)
-        box(brush, leaf % 3 === 0 ? '#7FD48E' : '#48B06E', 3 + Math.floor(scatter(leaf, 371) * 17), 8 + Math.floor(scatter(leaf, 372) * 8), 3, 2)
-    })
-    for (const [x, y] of [[4, 5], [10, 3], [16, 5], [7, 9], [14, 9], [20, 9]] as const) {
-      if (!areGeraniumsOut())
-        continue
-      box(brush, '#B23F3A', x, y + 1, 4, 3)
-      box(brush, CORAL, x, y, 3, 3)
-      box(brush, '#FF9A86', x, y, 1, 1)
-    }
+    if (areGeraniumsOut())
+      geraniums(brush)
+    else
+      bareEarth(brush, 2, 11, 21)
     box(brush, '#7A4A33', 12, 14, 2, 9)
     outlined(brush, CREAM, 8, 17, 10, 7)
     box(brush, PLUM, 12, 19, 2, 3)

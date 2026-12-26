@@ -92,7 +92,7 @@ export const station: Room = {
     { id: 'bench-end-caps', at: tiles(15, 8, 2), use: { kind: 'part', part: 'bench-end-caps' } },
     { id: 'guards-whistle', at: tiles(21, 9, 2), tap: tiles(21, 8, 2), use: { kind: 'part', part: 'guards-whistle' } },
     { id: 'suitcase-wheel', at: tiles(12, 9), tap: tiles(12, 8), use: { kind: 'part', part: 'suitcase-wheel' }, when: hasTrains },
-    look('geraniums', tiles(10, 10), [], 'Look at the geraniums', ['Geraniums, with a little sign. PLATFORM ONE. It’s so the geraniums know.']),
+    look('geraniums', tiles(10, 10), [], 'Look at the geraniums', ['Geraniums, with a little sign. PLATFORM ONE. It’s so the geraniums know.'], {}, undefined, rather(isPlanted('geraniums', 'bare'), 'An empty tub, with a little sign. PLATFORM ONE. It’s so the geraniums can find their way back.')),
     look('train', tiles(11, 11, 11), tiles(11, 12, 11, 4), 'Look at the train', ['The train. It’s come a long way to stand here for two hours. It seems very happy with it.'], {}, isIn),
     look('rails', tiles(11, 11, 11), tiles(11, 12, 11, 4), 'Look at the rails', ['The rails. There’s rust, and daisies, and one bee who thinks it’s a garden.'], { 'ticket-machine-gear': ['The rails have gone shiny. It only took the one train. They’d been waiting to.'] }, save => !isIn(save), rather(beesAreIn, 'The rails. There’s rust, and one robin who thinks it’s all his.')),
     look('buffers', tiles(7, 14), tiles(7, 15), 'Look at the buffers', ['The end of the line. After this there’s only the tram, the sea, and somebody’s lunch.']),

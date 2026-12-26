@@ -2,6 +2,7 @@ import type { RoomId } from '@ld/little-fixing-core'
 import type { Dress } from '../art/kit/months'
 import type { Sprite } from '../places/types'
 import type { MonthThing, RoomMonths } from './things'
+import { isWeatherFor } from '../art/kit/months'
 import { allotments } from './allotments'
 import { isAway } from './away'
 import { garden } from './garden'
@@ -22,5 +23,5 @@ export const spritesFor = (id: RoomId, always: readonly Sprite[], dress: Dress):
 
 export function thingsFor(id: RoomId, dress: Dress): (Sprite & MonthThing)[] {
   const things = dress.month === 'May' ? [] : [...months[id]?.[dress.month] ?? [], ...jugIn(id)]
-  return [...things, ...puddlesIn(id, dress)].map((thing, index) => ({ ...thing, name: `month-${index}` }))
+  return [...things, ...puddlesIn(id, dress)].filter(({ fussy }) => !fussy || isWeatherFor(fussy, dress.weather)).map((thing, index) => ({ ...thing, name: `month-${index}` }))
 }

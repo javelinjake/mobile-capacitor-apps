@@ -55,19 +55,24 @@ export function sheetAt(name: SheetName, isNear: boolean, { now, isCalm }: { now
 /** What the day’s sky does to every colour under it, multiplied on. */
 export const TINTS: Partial<Record<Dress['weather'], number>> = { rain: 0xC9D3E2, fog: 0xE6EAEE, snow: 0xE4EAF6 }
 
+/** The first row out from under a roof that is painted as if it were not there. */
+const OPEN_FROM: Partial<Record<Room['id'], number>> = { station: 8 }
+
+/** Whether the rain gets to a tile: open ground, with nothing over it. */
+export const isUnderTheSky = ({ id, map }: Pick<Room, 'id' | 'map'>, x: number, y: number) => y >= (OPEN_FROM[id] ?? 0) && (map[y]?.[x] ?? '#') !== '#'
+
 /** How many drops are landing at once, and how long each takes over it. */
 export const SPLASHES = 10
 const SPLASH_SECONDS = 0.42
 const TILE = 16
 
-/** Where one of them is landing, or null if that is a roof, a wall or the sea. */
+/** Where one of them is landing, or null if that is a roof, a wall or the sea, or the floor of the ticket hall. */
 export function splashAt(index: number, { now, isCalm }: { now: number, isCalm: boolean }, view: Area, room: Room): { x: number, y: number, frame: number } | null {
   const turns = (isCalm ? 0 : now) / SPLASH_SECONDS + index / SPLASHES
   const turn = Math.floor(turns)
   const x = Math.round(view.x + scatter(turn, index, 931) * view.width)
   const y = Math.round(view.y + scatter(turn, index, 932) * view.height)
-  const isOpen = (room.map[Math.floor(y / TILE)]?.[Math.floor(x / TILE)] ?? '#') !== '#'
-  return isOpen ? { x, y, frame: isCalm ? 1 : Math.floor((turns - turn) * 3) } : null
+  return isUnderTheSky(room, Math.floor(x / TILE), Math.floor(y / TILE)) ? { x, y, frame: isCalm ? 1 : Math.floor((turns - turn) * 3) } : null
 }
 
 /** You can see your breath from November until February, unless it is raining on it. */
