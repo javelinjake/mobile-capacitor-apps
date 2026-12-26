@@ -56,6 +56,9 @@ function goal(turn: number, lay: Lay | null): number {
   return turnOf(lay) + Math.round((turn - turnOf(lay)) / round) * round
 }
 
+/** On the bed, and done going round. */
+export const isDown = ({ turn, lift }: Motion, lay: Lay | null): boolean => lift === 0 && turn === goal(turn, lay)
+
 /** There at once, for "Steady lights" and for the first picture. */
 export function settledAt({ lay, isHeld }: Wants, { turn, bending }: Motion): Motion {
   return { turn: isHeld ? turn : goal(turn, lay), lift: lay === null ? IN_HAND : 0, bending: bending === null ? null : LONGEST_BEND }
