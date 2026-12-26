@@ -7,6 +7,7 @@ import { isModelled } from '@/features/bench/way/models'
 import { haptics } from '@/lib/feedback'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
 import { sound } from '@/lib/sound'
+import { STUFF } from '@/world/art/mat/carve'
 import { FingerEvent } from '../finger'
 import { openPage } from '../page'
 
@@ -289,6 +290,37 @@ describe('which way up', () => {
 })
 
 describe('what is drawn for which way up', () => {
+  it('stands it on props you can see, only where it hangs over nothing, and takes them away while it bends', () => {
+    // 1. Set up: a canvas that remembers the last thing put on it, and how much of that is the colour of props
+    let last = new Uint8ClampedArray()
+    const brush: object = new Proxy({}, {
+      get: (_, name) => name === 'createImageData'
+        ? (width: number, height: number) => ({ width, height, data: new Uint8ClampedArray(width * height * 4) })
+        : name === 'putImageData' ? ({ data }: ImageData) => void (last = data) : () => {},
+      set: () => true,
+    })
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(brush as never)
+    const ivory = [1, 3, 5].map(at => Number.parseInt(STUFF.ivory[1].slice(at, at + 2), 16))
+    const props = () => Array.from({ length: last.length / 4 }, (_, dot) => dot * 4).filter(at => ivory.every((colour, index) => last[at + index] === colour)).length
+    turning(1)
+
+    // 2. Do one thing: put it down flat, and then on its side, and bend that one
+    const seen = ['Flat', 'On its side'].map((name) => {
+      fireEvent.click(way(name))
+      wait(2000)
+      return props()
+    })
+    press('Bend one and see')
+    wait(200)
+    seen.push(props())
+    wait(3000)
+    seen.push(props())
+
+    // 3. Check: none, some, none while it bends, and then the same ones again
+    expect(seen).toEqual([0, seen[1], 0, seen[1]])
+    expect(seen[1]).toBeGreaterThan(20)
+  })
+
   it('is a shape of its own for every repair that asks', () => {
     // 1. Set up: every part with a way up
     const parts = village.parts.filter(part => part.way)
