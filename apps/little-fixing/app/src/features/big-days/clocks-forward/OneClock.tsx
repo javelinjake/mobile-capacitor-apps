@@ -84,8 +84,11 @@ export function OneClock({ id, ...props }: BigDayPageProps & { id: clocksGame.An
       soFar(game.withOneOn(save, id))
   }
 
+  /** Only what is short enough to go three across on the smallest phone in large words. A snowflake is not. */
+  const isThreeAcross = id === 'post-office'
+
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
-    const across = moves.length === 3 && id !== 'allotments' ? 3 : 2
+    const across = isThreeAcross ? 3 : 2
     const rows = [moves.slice(0, across), moves.slice(across)].filter(row => row.length > 0)
     const way = only || isOn ? null : stepThrough(rows, picked ?? moves[0]!, event.key)
     if (!way)
@@ -131,7 +134,7 @@ export function OneClock({ id, ...props }: BigDayPageProps & { id: clocksGame.An
     >
       {!isOn && !only
         ? (
-            <div data-arrows className={`lf-ways ${moves.length === 3 && id !== 'allotments' ? 'lf-ways-three' : ''} min-h-24 content-start`}>
+            <div data-arrows className={`lf-ways ${isThreeAcross ? 'lf-ways-three' : ''} min-h-24 content-start`}>
               {moves.map(move => (
                 <button
                   key={move}
