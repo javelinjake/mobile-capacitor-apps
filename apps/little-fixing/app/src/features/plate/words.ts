@@ -22,6 +22,8 @@ export interface Laying {
   minutes: number
   bestMinutes: number
   isNeat: boolean
+  /** Every one of them is lying down. */
+  isFlat: boolean
   /** The one thing on a plate of your own, with something else that could join it. */
   isAlone: boolean
   /** The last thing that was turned had no room, and is beside the plate again. */
@@ -43,7 +45,7 @@ const noRoom = (left: number) => `No room for the last ${left === 1 ? 'one' : co
 const slower = (minutes: number, best: number) => `All on, in ${hoursInShort(minutes)}. It can be done in ${hoursInShort(best)}.`
 
 /** What the page has to say now. It is one line or two, and never tells you which one to turn. */
-export function sayingFor({ knack, box, left, hasRoom, on, height, best, minutes, bestMinutes, isNeat, isAlone, hasPopped }: Laying): string {
+export function sayingFor({ knack, box, left, hasRoom, on, height, best, minutes, bestMinutes, isNeat, isFlat, isAlone, hasPopped }: Laying): string {
   if (hasPopped)
     return POPPED
   if (on === 0)
@@ -56,7 +58,7 @@ export function sayingFor({ knack, box, left, hasRoom, on, height, best, minutes
   if (!box)
     return isAlone ? ALONE : OWN
   if (isNeat || height <= best)
-    return knack === 'new' ? FLAT : NEAT
+    return knack === 'new' && isFlat ? FLAT : NEAT
   return slower(minutes, bestMinutes)
 }
 

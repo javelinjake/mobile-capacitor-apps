@@ -48,6 +48,7 @@ export function useSpread(page: PlatePage, save: Save, box: Box | null) {
       minutes: minutesOf(height),
       bestMinutes: minutesOf(best),
       isNeat: isPackedNeatly(village, save, layings),
+      isFlat: spread.things.every(({ now }) => now[2] === Math.min(...now)),
       isAlone: !box && count === 1 && others.repairs.length + others.forTheStall.length > 0,
       hasPopped,
     }

@@ -37,7 +37,7 @@ export function MoreToAdd({ save, plastic, repairs, forTheStall, style, onAdd, o
       onClose={onBack}
       footer={(
         <>
-          <button type="button" className="btn btn-outline flex-1" onClick={onBack}>Back</button>
+          <button type="button" className={`btn btn-outline ${forTheStall.length > 0 ? 'px-4' : 'flex-1'}`} onClick={onBack}>Back</button>
           {forTheStall.length > 0 ? <button type="button" className="btn btn-primary flex-1" onClick={onFill}>Fill the gaps</button> : null}
         </>
       )}
