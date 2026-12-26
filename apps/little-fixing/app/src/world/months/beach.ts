@@ -27,7 +27,7 @@ const POSTS = { feet: 96, second: 28 }
 export const sandbank: RoomMonths = {
   June: [stands('deckchairs', 262, 78), stands('bucket and spade', 84, 172)],
   July: [stands('parasol', 104, 78), stands('blue windbreak', 306, 172)],
-  August: [stands('ice cream sign', 88, 172), stands('green parasol', 262, 78), lies('heat', 170, 90)],
+  August: [stands('ice cream sign', 302, 180), stands('green parasol', 262, 78), lies('heat', 170, 90)],
   September: [stands('apple crates', 306, 172), perches('gull', 309, POSTS.feet, POSTS.second)],
   October: [perches('pumpkin', 311, POSTS.feet, POSTS.second), perches('web', 303, POSTS.feet, 13)],
   November: [stands('logs', 306, 172), perches('robin', 311, POSTS.feet, POSTS.second)],

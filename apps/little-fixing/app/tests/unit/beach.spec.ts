@@ -1,13 +1,16 @@
 import type { Beach, Save } from '@ld/little-fixing-core'
 import type { Speakers } from '@/game/hearing'
 import type { Kept } from '@/game/kept'
-import { finds, lyingAt, lyingOn, rooms, village } from '@ld/little-fixing-core'
+import type { Sprite } from '@/world/places/types'
+import { finds, lyingAt, lyingOn, MONTHS, rooms, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { feel } from '@/game/feeling'
 import { hear } from '@/game/hearing'
 import { createSession } from '@/game/session'
 import { newGame } from '@/game/store'
 import { lumpy, speckled } from '@/world/art/icons/from-the-beach'
+import { dressOf } from '@/world/dress'
+import { spritesFor } from '@/world/months'
 import { places } from '@/world/places'
 import { standInCanvas } from './canvas'
 import { gameFrom } from './play'
@@ -21,7 +24,7 @@ const everywhere = village.areas.map(({ id }) => id)
 const ON_THE_SAND: Kept['here'] = { room: 'tideline', at: { x: 1, y: 6 }, facing: 'right' }
 const morning = (day: number, patch: Partial<Save> = {}): Save => ({ ...fresh, day, open: everywhere, ...patch })
 /** The names of what is drawn lying about, at one moment in a game. */
-const drawn = (beach: Beach, save: Save, name = 'tide', isCalm = false, now = 0) => places[beach].sprites.filter(sprite => new RegExp(`^${name}-\\d`).test(sprite.name)).map(({ now: look }) => look!({ save, now, isCalm, lamps: 0, you: { x: 0, y: 0 } })).filter(look => look !== null)
+const drawn = (beach: Beach, save: Save, name = 'tide', isCalm = false, now = 0, lamps = 0) => places[beach].sprites.filter(sprite => new RegExp(`^${name}-\\d`).test(sprite.name)).map(({ now: look }) => look!({ save, now, isCalm, lamps, you: { x: 0, y: 0 } })).filter(look => look !== null)
 const tileOf = (spot: number) => rooms.tideline.things.find(({ id }) => id === `tide-${spot}`)!.at[0]!
 /** The first place on the sand where one of these is lying. */
 const spotWith = (save: Save, what: 'bit' | 'find') => Array.from({ length: 14 }, (_, spot) => spot).find(spot => what in (lyingAt(save, 'tideline', spot) ?? {}))!
@@ -57,17 +60,60 @@ describe('what the tide has left', () => {
     expect(shown().save.beach.bits).toBe(1)
   })
 
-  it('glints now and then, and never for somebody who has asked for steady lights', () => {
+  it('glints now and then by day, and never for somebody who has asked for steady lights', () => {
     // 1. Set up: ten seconds of an ordinary morning
     const seconds = Array.from({ length: 100 }, (_, index) => index / 10)
-    const glints = (isCalm: boolean) => seconds.flatMap(now => drawn('tideline', morning(37), 'glint', isCalm, now)).length
+    const glints = (isCalm: boolean, lamps = 0) => seconds.flatMap(now => drawn('tideline', morning(37), 'glint', isCalm, now, lamps)).length
 
-    // 2. Do one thing: watch it both ways
-    const [lively, calm] = [glints(false), glints(true)]
+    // 2. Do one thing: watch it both ways, and once more in the dark
+    const [lively, calm, dark] = [glints(false), glints(true), glints(false, 1)]
 
-    // 3. Check: some, and none
+    // 3. Check: some, none, and none
     expect(lively).toBeGreaterThan(0)
-    expect(calm).toBe(0)
+    expect([calm, dark]).toEqual([0, 0])
+  })
+
+  it('is never behind anything, whatever the month has put on the sand', () => {
+    // 1. Set up: a year of both beaches, and everything standing on each of them
+    const both = ['tideline', 'sandbank'] as const
+    const you = { x: 0, y: 0 }
+    const boxOf = ({ x, feet, looks }: Sprite, look: string) => {
+      const { width, height } = typeof looks === 'function' ? looks(look) : looks[look]!()
+      return { left: x, right: x + width, top: feet - height, feet }
+    }
+
+    // 2. Do one thing: hold every place something can lie against everything drawn in front of it
+    const hidden = both.flatMap(beach => MONTHS.flatMap((month, index) => {
+      const save = morning(index * 7 + 1, { rewards: ['harbour'] })
+      const all = spritesFor(beach, places[beach].sprites, { ...dressOf(beach, save), weather: 'dry' }).filter(({ layer = 'standing' }) => layer === 'standing')
+      const spots = rooms[beach].things.filter(({ use }) => use.kind === 'washed-up').map(({ at: [tile] }) => ({ left: tile!.x * 16 + 2, right: tile!.x * 16 + 14, top: tile!.y * 16, feet: tile!.y * 16 + 14 }))
+      return all.filter(({ name }) => !/^(?:tide-|glint-|gull)/.test(name)).flatMap((sprite) => {
+        const look = sprite.now ? sprite.now({ save, now: 0, isCalm: true, lamps: 0, you }) : Object.keys(sprite.looks)[0]!
+        if (!look)
+          return []
+        const box = boxOf(sprite, look)
+        const across = (spot: typeof spots[number]) => Math.min(box.right, spot.right) - Math.max(box.left, spot.left)
+        const down = (spot: typeof spots[number]) => Math.min(box.feet, spot.feet) - Math.max(box.top, spot.top)
+        return spots.filter(spot => box.feet > spot.feet && across(spot) > 3 && down(spot) > 3).map(spot => `${sprite.sheet ?? sprite.name} over ${(spot.left - 2) / 16},${spot.top / 16} on the ${beach} in ${month}`)
+      })
+    }))
+
+    // 3. Check: nothing is
+    expect(hidden).toEqual([])
+  })
+})
+
+describe('the signs', () => {
+  it('point to the beach once the tide is out, and up to the harbour once there is a way in', () => {
+    // 1. Set up: the fourth of May and the fifth, and then a day in June with the harbour open
+    const saves = [morning(4, { open: ['home', 'street'] }), morning(5, { open: ['home', 'street'] }), morning(9, { hasTicket: true })]
+    const isUp = (room: 'street' | 'tideline', name: string, save: Save) => places[room].sprites.find(sprite => sprite.name === name)!.now!({ save, now: 0, isCalm: false, lamps: 0, you: { x: 0, y: 0 } }) !== null
+
+    // 2. Do one thing: look for both on each
+    const signs = saves.map(save => [isUp('street', 'beach-sign', save), isUp('tideline', 'path-sign', save)])
+
+    // 3. Check: neither, then the one, then both
+    expect(signs).toEqual([[false, false], [true, false], [true, true]])
   })
 })
 
