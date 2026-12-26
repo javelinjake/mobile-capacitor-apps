@@ -62,6 +62,10 @@ It is one way for all of them. Somebody mentions the day in the two days before,
 | `useSprings` | Numbers that go where they are told, a little late and a little springy. With things calm they are there at once. |
 | `useFrames` | Every frame, for something that moves by itself. Give it `!isCalm && …`. |
 | `useKeptFocus` | For a page whose buttons change as you go: without it, the keyboard is lost with the button that was pressed. |
+| `stepThrough` | Where an arrow goes when there are things to choose from in rows. |
+| `lf-ways` | Those things, two across, or three with `lf-ways-three`. Each is a `lf-way`. |
+
+`assets/pages/big-days.css` has the room worked out already: on a small phone, or any phone sideways, the name of the day is only there for a screen reader, and the words are closer together. Its classes, like every page's, are seen by the whole game, so look for a name before you use it.
 
 Say `soFar({ went, place, answer })` after every move worth keeping: it is how the day ends if they walk off now. Until the first one, shutting the page costs nothing. Say `done(...)` once, at the end. Everything after that (the words, the gift, the calendar, the day after, next year) is the frame's.
 
