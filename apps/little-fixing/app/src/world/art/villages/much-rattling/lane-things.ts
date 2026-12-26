@@ -200,9 +200,10 @@ export function paintDrum(look: string) {
     box(brush, '#FFE08A', 1, 13 + drop, 18, 1)
     roundThing(brush, '#FFFDF4', 0, 0 + drop, 20, 8)
     oval(brush, '#E8DCC2', 3, 3 + drop, 14, 4)
-    if (look === 'boom')
+    if (look === 'boom') {
       for (const [x, wide] of [[5, 4], [11, 4]] as const)
         box(brush, '#D8C9AC', x, 3, wide, 1)
+    }
   })
 }
 
@@ -395,4 +396,16 @@ export function paintTowerHand(size: number, turn: number, isHour: boolean) {
       box(brush, YELLOW, middle, middle, 2, 2)
     }
   })
+}
+
+/** The front of your table when it is yours to stand behind: mint and white, and a border along the bottom that Hilda did herself. */
+export function paintTableCloth(brush: Brush, wide: number, tall: number) {
+  const top = tall - 26
+  box(brush, PLUM, 0, top - 1, wide, 21)
+  box(brush, '#8FD6CC', 1, top, wide - 2, 19)
+  for (let stripe = 5; stripe < wide - 6; stripe += 12)
+    box(brush, '#FFFFFF', stripe, top, 6, 16)
+  box(brush, '#C4EDE6', 1, top, wide - 2, 1)
+  for (let stitch = 3; stitch < wide - 3; stitch += 4)
+    box(brush, '#E8604E', stitch, top + 17, 2, 1)
 }

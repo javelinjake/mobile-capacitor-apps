@@ -26,11 +26,13 @@ export function trainOverAt({ save, now, isCalm }: Pick<Moment, 'save' | 'now' |
 }
 
 /** For anything loose: up to a pixel each way, while there is something going over, and each of them in its own time. */
-export const rattles = (late = 0, isLoose: (save: Save) => boolean = () => true) => ({ save, now, isCalm }: Pick<Moment, 'save' | 'now' | 'isCalm'>) => {
-  if (isCalm || !isRattling(save) || !isLoose(save))
-    return { x: 0, y: 0 }
-  const beat = Math.floor(now * 17 + late * 5)
-  return { x: beat % 2, y: beat % 3 === 0 ? -1 : 0 }
+export function rattles(late = 0, isLoose: (save: Save) => boolean = () => true) {
+  return ({ save, now, isCalm }: Pick<Moment, 'save' | 'now' | 'isCalm'>) => {
+    if (isCalm || !isRattling(save) || !isLoose(save))
+      return { x: 0, y: 0 }
+    const beat = Math.floor(now * 17 + late * 5)
+    return { x: beat % 2, y: beat % 3 === 0 ? -1 : 0 }
+  }
 }
 
 /** The slats, the pond and the arches all go quiet at once. */

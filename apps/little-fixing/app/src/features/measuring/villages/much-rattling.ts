@@ -8,7 +8,7 @@ import { inside, outside } from '../how'
 const { steel, brass, wood, rubber, ivory, red } = STUFF
 
 /** A rope, end on: three strands, and all of them twisted. */
-const strands = (across: number, down: number, out: number) => {
+function strands(across: number, down: number, out: number) {
   const turn = Math.atan2(down, across) / Math.PI * 1.5 + out * 0.9
   return out < 0.96 && Math.abs(turn % 1) < 0.12 ? wood[2] : undefined
 }

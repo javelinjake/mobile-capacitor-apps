@@ -1,4 +1,5 @@
 import type { Brush } from '../../paint'
+import { paintSheep } from '../../hill/sheep'
 import { softEdge } from '../../kit/edges'
 import { fence } from '../../kit/fences'
 import { grass, hillTurf, longGrass, planks } from '../../kit/ground'
@@ -6,7 +7,6 @@ import { flowers, paintBush, paintHedge, paintPine, paintReeds, paintRock, tree 
 import { cobbles, pavement, railway, steps } from '../../kit/roads'
 import { oval, stones } from '../../kit/shapes'
 import { box, outlined, picture, PLUM, shade } from '../../paint'
-import { paintSheep } from '../../hill/sheep'
 import { teaRoom, towerShade } from './buildings'
 import { BROOK, FRONTS, LANE_PICTURE, PLATFORM, POND, WALL } from './layout'
 import { viaduct } from './viaduct'

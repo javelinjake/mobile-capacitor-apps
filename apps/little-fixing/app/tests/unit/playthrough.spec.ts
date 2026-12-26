@@ -1,4 +1,4 @@
-import { RAILCAR_HOME, haltFor, rooms, village } from '@ld/little-fixing-core'
+import { haltFor, RAILCAR_HOME, rooms, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { createSession } from '@/game/session'
 import { newGame } from '@/game/store'

@@ -1,5 +1,5 @@
 import type { Save } from '@ld/little-fixing-core'
-import type { DrawFinale, FinaleMoment, VillageFinale, View } from '../types'
+import type { DrawFinale, FinaleMoment, View, VillageFinale } from '../types'
 import type { Brush } from '@/world/art/paint'
 import type { Look, Person } from '@/world/art/people'
 import type { Place, Sprite } from '@/world/places/types'
@@ -52,6 +52,8 @@ function everybody(line: number): Sprite[] {
   })
 }
 
+const FIRST_TRAIN = 1
+const LAST_TRAIN = 4
 /** The big one, for whichever of its two lines this is: on its way in, or the last of it going. */
 const SPEED = 230
 const CARRIAGES = 94
@@ -64,8 +66,6 @@ function trainAt(line: number, { since, isCalm }: Pick<FinaleMoment, 'since' | '
   const front = line === FIRST_TRAIN ? 560 - since * SPEED : 470 - 8 * CARRIAGES - since * SPEED * 0.7
   return line === FIRST_TRAIN ? [front, front + 6 * CARRIAGES] : [front + 8 * CARRIAGES - TRAIN_OVER.width]
 }
-const FIRST_TRAIN = 1
-const LAST_TRAIN = 4
 /** The first of the lines about the table you are given. */
 const TABLE_LINE = 16
 const TABLE = { x: 262, feet: 172 }

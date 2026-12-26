@@ -14,14 +14,15 @@ beforeEach(() => {
 })
 
 const LANE = places['much-rattling']!
-const saveAt = (minute: number, pads = false): Save => {
+function saveAt(minute: number, pads = false): Save {
   const { save } = newGame(1)
   const patch = railcarSave(4, { minute })
   return { ...save, ...patch, fitted: { ...patch.fitted, ...pads ? goneIn(['viaduct-pads'], 24) : {} } }
 }
 /** Four seconds of it, thirty times a second. */
-const watch = <Seen>(look: (moment: Pick<Moment, 'save' | 'now' | 'isCalm'>) => Seen, save: Save, isCalm = false, from = 0): Seen[] =>
-  Array.from({ length: 120 }, (_, frame) => look({ save, now: from + frame / 30, isCalm }))
+function watch<Seen>(look: (moment: Pick<Moment, 'save' | 'now' | 'isCalm'>) => Seen, save: Save, isCalm = false, from = 0): Seen[] {
+  return Array.from({ length: 120 }, (_, frame) => look({ save, now: from + frame / 30, isCalm }))
+}
 /** How far down the whole picture is, the way the scene asks. */
 const picture = ({ save, now, isCalm }: Pick<Moment, 'save' | 'now' | 'isCalm'>) => shakeAt(now, !isCalm && !!LANE.shakes?.(save))
 

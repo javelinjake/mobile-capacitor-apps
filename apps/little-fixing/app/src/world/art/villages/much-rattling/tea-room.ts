@@ -208,9 +208,10 @@ export function paintGoodTeapot(look: string) {
     roundThing(brush, '#4F8FCB', 7 + tilt, lid, 17, 6)
     box(brush, '#7DB2E0', 10 + tilt, lid + 1, 8, 1)
     outlined(brush, YELLOW, 13 + tilt, Math.max(0, lid - 3), 5, 4)
-    if (look === 'up')
+    if (look === 'up') {
       for (const puff of [3, 26])
         oval(brush, 'rgba(255, 255, 255, 0.8)', puff, 2, 5, 4)
+    }
   })
 }
 

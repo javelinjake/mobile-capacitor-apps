@@ -1,12 +1,12 @@
 import type { Brush } from '../../paint'
+import { write } from '../../kit/letters'
 import { oval, stones, within } from '../../kit/shapes'
 import { box, CREAM, outlined, picture, PLUM, scatter, shade } from '../../paint'
-import { write } from '../../kit/letters'
 import { FRONTS, LANE_PICTURE, PIERS, VIADUCT } from './layout'
 
 /** Twenty-two arches. You can see six of them from the lane. */
 
-const BRICK = { face: '#A9707A', light: '#C08A8E', dark: '#8A5663', gap: '#93606C', under: '#5E3D55' }
+export const BRICK = { face: '#A9707A', light: '#C08A8E', dark: '#8A5663', gap: '#93606C', under: '#5E3D55' }
 const LEFT = -LANE_PICTURE.left
 const END = LANE_PICTURE.width + LEFT
 const { top: TOP, crown: CROWN, springs: SPRINGS } = VIADUCT

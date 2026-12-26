@@ -14,6 +14,8 @@ const GROUND = 76
 const HEDGE = 98
 const RAILS = 188
 
+const standOn = (brush: Brush, one: HTMLCanvasElement, x: number, feet: number) => brush.drawImage(one, x, feet - one.height)
+
 export function paintCountry() {
   const { lap, height } = COUNTRY
   return picture(lap, height, (brush) => {
@@ -39,8 +41,6 @@ export function paintCountry() {
       telegraph(brush, pole)
   })
 }
-
-const standOn = (brush: Brush, one: HTMLCanvasElement, x: number, feet: number) => brush.drawImage(one, x, feet - one.height)
 
 function field(brush: Brush, x: number, wide: number, main: string, light: string) {
   box(brush, main, x, GROUND, wide, COUNTRY.height)

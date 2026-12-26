@@ -122,10 +122,10 @@ export function othersBusy(save: Save, printer: string): string | null {
 
 /** Something in sight of each bench, for a job that belongs somewhere else. */
 const BY_BENCH: Record<BenchId, string> = {
-  harbour: 'the boats',
-  allotments: 'the marrow',
-  station: 'the platform',
-  observatory: 'the dome',
+  'harbour': 'the boats',
+  'allotments': 'the marrow',
+  'station': 'the platform',
+  'observatory': 'the dome',
   'much-rattling': 'the viaduct',
 }
 

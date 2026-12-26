@@ -1,12 +1,11 @@
 import type { Brush } from '@/world/art/paint'
-import { INK } from '@/world/art/icons/ink'
 import { TONES } from '@/world/art/kit/colours'
 import { line, oval, roundThing } from '@/world/art/kit/shapes'
 import { WALLS } from '@/world/art/kit/walls'
 import { box, CORAL, CREAM, outlined, PLUM } from '@/world/art/paint'
+import { BRICK } from '@/world/art/villages/much-rattling/viaduct'
 import { paintHouse, paintTree } from '../map-buildings'
 
-const BRICK = { face: '#B96A6E', dark: '#8F4F5C' }
 const ARCH = { wide: 26, tall: 26 }
 
 /** The viaduct right across, with the clock tower in front of it and the tea room tucked in beside that. */
@@ -33,7 +32,7 @@ function tower(brush: Brush, x: number, ground: number) {
   for (let row = 0; row < 14; row++)
     box(brush, PLUM, x - Math.ceil(row * 0.8) - 1, ground - 56 + row, Math.ceil(row * 0.8) * 2 + 3, 1)
   for (let row = 1; row < 13; row++)
-    box(brush, INK.w ?? TONES.steel.shade, x - Math.ceil(row * 0.8), ground - 56 + row, Math.ceil(row * 0.8) * 2 + 1, 1)
+    box(brush, TONES.cream.shade, x - Math.ceil(row * 0.8), ground - 56 + row, Math.ceil(row * 0.8) * 2 + 1, 1)
   roundThing(brush, TONES.brass.main, x - 7, ground - 34, 15, 15)
   oval(brush, CREAM, x - 5, ground - 32, 11, 11)
   line(brush, PLUM, x, ground - 27, x, ground - 31)

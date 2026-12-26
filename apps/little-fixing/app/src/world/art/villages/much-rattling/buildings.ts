@@ -1,5 +1,5 @@
-import type { Brush } from '../../paint'
 import type { Front } from '../../kit/buildings'
+import type { Brush } from '../../paint'
 import { building, buildingLit, buildingShade } from '../../kit/buildings'
 import { door } from '../../kit/openings'
 import { oval, roundThing, stones } from '../../kit/shapes'

@@ -61,6 +61,9 @@ function saucer(brush: Brush, x: number, y: number) {
   }
 }
 
+/** The top of the tea, for laying what is in it over what is under it. */
+export const TEA = { wide: 82, tall: 18 }
+
 function cup(brush: Brush, x: number, y: number) {
   const { wide, tall } = CUP
   roundThing(brush, CORAL, x + 34, y - 2, 34, 34)
@@ -78,9 +81,6 @@ function cup(brush: Brush, x: number, y: number) {
   oval(brush, '#B9683A', x - TEA.wide / 2, y - 6 - TEA.tall / 2, TEA.wide, TEA.tall)
 }
 
-/** The top of the tea, for laying what is in it over what is under it. */
-export const TEA = { wide: 82, tall: 18 }
-
 /** What is over the lane, upside down in the tea. Lit windows go across it, and nothing else in it moves. */
 export function paintInTheTea(along: number | null) {
   const { wide, tall } = TEA
@@ -88,9 +88,11 @@ export function paintInTheTea(along: number | null) {
     oval(brush, '#C97A45', 0, 0, wide, tall)
     oval(brush, '#D98F55', 6, 2, wide - 26, tall - 9)
     // Only as far as the rim, on either side.
-    for (let x = 4; along !== null && x < wide - 4; x++) {
-      if ((x + 1400 - Math.floor(along)) % 14 < 9)
-        box(brush, '#FFE9A8', x, 8, 1, 4)
+    if (along !== null) {
+      for (let x = 4; x < wide - 4; x++) {
+        if ((x + 1400 - Math.floor(along)) % 14 < 9)
+          box(brush, '#FFE9A8', x, 8, 1, 4)
+      }
     }
     box(brush, '#FFFFFF', 14, 4, 16, 1)
     box(brush, '#FFFFFF', 34, 3, 5, 1)
@@ -228,9 +230,10 @@ export function paintCyril(width: number, height: number, x: number, y: number, 
     oval(brush, tan, x - 28, y + 32, 56, 15)
     for (const across of [-40, 22])
       oval(brush, blush, x + across, y + 16, 19, 12)
-    for (const across of [-52, 34])
+    for (const across of [-52, 34]) {
       for (const down of [0, 12, 24])
         oval(brush, '#EDEAEE', x + across, y + down - 6, 17, 17)
+    }
     // A thought about it, along his forehead.
     for (const [down, long] of [[-30, 34], [-24, 26]] as const)
       box(brush, tanDark, x - long / 2, y + down - (look === 'oh' ? 2 : 0), long, 1)
@@ -318,15 +321,17 @@ export function paintDrawing() {
   })
 }
 
-const crayon = (brush: Brush, colour: string, points: readonly (readonly [number, number])[], thick = 3) => points.slice(1).forEach(([x, y], index) => {
-  const [fromX, fromY] = points[index]!
-  line(brush, colour, fromX, fromY, x, y, thick)
-  // Crayon misses bits.
-  for (let speck = 0; speck < 5; speck++) {
-    const part = scatter(x + speck, y, 475)
-    box(brush, '#FFFDF4', Math.round(fromX + (x - fromX) * part), Math.round(fromY + (y - fromY) * part), 1, 1)
-  }
-})
+function crayon(brush: Brush, colour: string, points: readonly (readonly [number, number])[], thick = 3) {
+  return points.slice(1).forEach(([x, y], index) => {
+    const [fromX, fromY] = points[index]!
+    line(brush, colour, fromX, fromY, x, y, thick)
+    // Crayon misses bits.
+    for (let speck = 0; speck < 5; speck++) {
+      const part = scatter(x + speck, y, 475)
+      box(brush, '#FFFDF4', Math.round(fromX + (x - fromX) * part), Math.round(fromY + (y - fromY) * part), 1, 1)
+    }
+  })
+}
 
 function sun(brush: Brush) {
   roundThing(brush, YELLOW, 122, 10, 22, 22)

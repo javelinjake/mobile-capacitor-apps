@@ -1,7 +1,7 @@
 import type { Answer, Pitch, Save } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
 import type { Evening } from '@/game/evening'
-import { clockWords, dayName, fifthOff, hasStory, pitchToday, pounds, stallClosed, village, weekday, whoMinds } from '@ld/little-fixing-core'
+import { clockWords, fifthOff, hasStory, pitchToday, pounds, stallClosed, village, weekday, whoMinds } from '@ld/little-fixing-core'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { MovingPicture } from '@/features/board/MovingPicture'

@@ -79,7 +79,7 @@ const AREAS = Object.keys(grounds) as AreaId[]
 const buildingOf = (area: AreaId, spot: Spot) => grounds[area].buildings.find(({ holds }) => holds.includes(spot))
 
 /** Whether the table has a spot in it at all. */
-export const isSpot = (area: AreaId, spot: string) => grounds[area] !== undefined && (grounds[area].spots[spot] !== undefined || buildingOf(area, spot as Spot) !== undefined)
+export const isSpot = (area: AreaId, spot: string) => grounds[area] !== undefined && (Object.hasOwn(grounds[area].spots, spot) || buildingOf(area, spot as Spot) !== undefined)
 
 /** Which of the nine places a spot is in, or which village down the line. */
 export function areaOf(village: Village, spot: Spot): AreaId {
