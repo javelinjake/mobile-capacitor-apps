@@ -1,5 +1,6 @@
 import type { Screen } from '@ld/little-fixing-core'
 import type { PageProps, PageRoom } from '@/components/page-props'
+import type { Hold } from '@/features/buttons/WalkPad'
 import type { VillageHandle } from '@/features/village/VillageWindow'
 import type { Session } from '@/game/session'
 import type { Layout } from '@/lib/layout'
@@ -10,6 +11,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { SpeechBox } from '@/components/SpeechBox'
 import { useFingers } from '@/features/buttons/fingers'
 import { useMainButton } from '@/features/buttons/main-button'
+import { pressArrow } from '@/features/buttons/page-arrows'
 import { Pair } from '@/features/buttons/Pair'
 import { useKeys } from '@/features/buttons/use-keys'
 import { WalkPad } from '@/features/buttons/WalkPad'
@@ -75,6 +77,12 @@ function Play({ screen, session }: { screen: Screen, session: Session }) {
       pressMain()
   }, [session, pressMain])
   useKeys({ hold: session.hold, pressA, pressB: session.pressB })
+  // And the arrows go to whatever is on it for them.
+  const hold = useCallback<Hold>((who, direction) => {
+    if (direction && session.getShown().page)
+      pressArrow(openPage.current, direction)
+    session.hold(who, direction)
+  }, [session, openPage])
 
   // The phone's own clock and battery are dark, except over a dark picture: a room's walls, and outside at night.
   const isDarkBehind = !isUpright && (!rooms[shown.room].outside || lightAt(shown.save.minute, monthOf(shown.save.day)).lamps > 0.5)
@@ -87,7 +95,7 @@ function Play({ screen, session }: { screen: Screen, session: Session }) {
 
   const pad = walk === 'tap'
     ? null
-    : <WalkPad key={`${shape} ${walk}`} walk={walk} hold={session.hold} isGlass={!isUpright} onTap={(x, y) => picture.current?.tapAt(x, y)} />
+    : <WalkPad key={`${shape} ${walk}`} walk={walk} hold={hold} isGlass={!isUpright} onTap={(x, y) => picture.current?.tapAt(x, y)} />
   const pair = <Pair isSwapped={prefs.isSwapped} isGlass={!isUpright} hint={line ? 'go on' : page ? null : shown.hint} onA={pressA} onB={session.pressB} />
   const room = page && PAGES[page.kind].room
   // Sideways some pages are on the right, and the picture slides over so you can still see yourself.

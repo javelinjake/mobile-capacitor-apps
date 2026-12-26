@@ -15,9 +15,16 @@ Everybody waits three mornings between requests, and everybody starts on day 1, 
 
 `core/src/rules/calendar.ts`: `monthOf(day)`, `yearOf(day)`, `firstOfTheMonth(day)`, which is the day it began. A month is 7 days and starts on a Monday. A year is 84. Day 1 is a Monday in May, year one. Day 85 is May again.
 
-The clock shows "Tue, June" and the time. There are no dates by number anywhere.
+The clock shows "Tue, June" and the time: `dayAndMonth(day)`. On the handheld the day is over the time, so the printer's words still fit on the smallest phone. In a sentence it is "a Tuesday in June", and "last year" is added once it is: `dayInWords(day, today)`, for the pegboard and for what a new game would lose. There are no dates by number anywhere.
 
-**A calendar page** in the notebook: this month as a row of seven, and next month under it. It marks today, the stall, the market, the big day, when a place opens if you know about it, and parcels due. Tap a day to read what is on it. The twelve months are along the top, and one that is over shows its big day if you went.
+**A calendar page** in the notebook, "Days": this month as a row of seven, and next month under it. It marks today, the stall, the market, the big day, when a place opens if you know about it, and parcels due. Tap a day to read what is on it, or go to it with the arrows, on a keyboard or on the handheld. The twelve months are along the top, and one that is over shows its big day if you went.
+
+What a day holds is `whatsOn(village, save, day)` in `core/src/play/whats-on.ts`, and how it is said is `day-words.ts` beside the page.
+
+- A day that is over says what you mended on it. A day with nothing on it says what is next, so there is always something to read.
+- "If you know about it" means you can walk up to its gate. It says who to see, and what they need only once they have asked, because the pegboard gives nothing away either.
+- Every big day is on it already, with "There's no way there yet" on one you cannot reach. Nobody is sent to it by the line at the bottom.
+- When a print will crack is never on it.
 
 ## England's daylight
 

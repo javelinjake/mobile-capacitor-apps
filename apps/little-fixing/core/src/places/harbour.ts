@@ -12,7 +12,7 @@ import { ways } from './ways'
  * and the lighthouse is at the end of it.
  */
 
-const MARKET_OPENS = 16 * 60
+export const MARKET_OPENS = 16 * 60
 
 /** The night market: Fridays from four, once there are lanterns to hold it under. */
 export function isMarketOn(save: Save): boolean {

@@ -1,0 +1,121 @@
+import type { MonthSoFar, OnADay, Save } from '@ld/little-fixing-core'
+import { areaName, clockWords, DAY_STARTS, dayName, find, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, rooms, STALL_CLOSES, STALL_OPENS, told, village, whatsOn } from '@ld/little-fixing-core'
+import { afterAWord } from './job-words'
+import { lowerFirst } from './places'
+
+/** What the calendar says about a day. */
+
+const count = (number: number, one: string, many: string) => `${number} ${number === 1 ? one : many}`
+const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
+/** "the gate handle". The missing F brings a "the" of its own, and keeps its capital. */
+function theThing(part: string): string {
+  const { name } = find(village, part)
+  return name.startsWith('The ') ? inASentence(name) : `the ${lowerFirst(name)}`
+}
+const NO_WAY = { broken: ' There’s no way there yet.', ticket: ' It’s past the tram, so it needs the ticket.' } as const
+
+/** More than this many and the rest are only counted. */
+const MOST_NAMED = 3
+
+function mendedList(parts: string[]): string {
+  const named = parts.length > MOST_NAMED ? parts.slice(0, MOST_NAMED - 1) : parts
+  const all = [...named.map(theThing), ...(named.length < parts.length ? [`${parts.length - named.length} more`] : [])]
+  return all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0]!
+}
+
+/** One thing on a day, in a line or two. */
+function lineFor(thing: OnADay, save: Save, day: number): string {
+  switch (thing.kind) {
+    case 'big-day': {
+      const { big, isOver, youWent, noWay } = thing
+      if (isOver)
+        return `${big.name}. ${youWent ? 'You went.' : `It’s been and gone, and it’ll be round again next ${big.month}.`}`
+      return `${big.name}. ${capital(inASentence(rooms[big.room].name))}, ${clockWords(big.opens)} to ${clockWords(big.closes)}.${noWay ? NO_WAY[noWay] : ''}`
+    }
+    case 'place':
+      return `The first day ${inASentence(areaName(village, thing.area))} can open. ${thing.needs ? `It needs ${theThing(thing.needs)}.` : `See ${thing.who} about it.`}${thing.needsTicket ? ' It’s past the tram, so it needs the ticket as well.' : ''}`
+    case 'parcel':
+      return `${thing.count === 1 ? 'A parcel' : `${thing.count} parcels`} of filament, ${thing.isHere ? 'on your step' : thing.minute === DAY_STARTS ? 'first thing' : `at ${clockWords(thing.minute)}`}.`
+    case 'market':
+      return `The market’s on the quay from ${clockWords(MARKET_OPENS)}, so there’ll be more orders.`
+    case 'stall':
+      if (thing.isOver)
+        return day < save.day ? 'You and Bex did the stall.' : 'The stall’s done for this week.'
+      return `Your stall on the pier, ${clockWords(STALL_OPENS)} to ${clockWords(STALL_CLOSES)}. ${thing.inTheBox === 0 ? 'There’s nothing in the box for it yet.' : `${count(thing.inTheBox, 'thing', 'things')} in the box for it.`}`
+    case 'to-mend':
+      return `${count(thing.count, 'thing', 'things')} to mend.`
+    case 'after-a-word':
+      return afterAWord(thing.who)
+    case 'quiet':
+      return `Nobody needs anything until ${told.untilWhen(save.day, thing.until)}. You could sleep in.`
+    case 'mended':
+      return `You mended ${mendedList(thing.parts)}.`
+  }
+}
+
+/** What it is called when it is only the next thing coming up. */
+function inShort(thing: OnADay): string {
+  switch (thing.kind) {
+    case 'big-day': return thing.big.name
+    case 'place': return `the first day ${inASentence(areaName(village, thing.area))} can open`
+    case 'parcel': return thing.count === 1 ? 'a parcel' : `${thing.count} parcels`
+    case 'market': return 'the market'
+    default: return 'the stall'
+  }
+}
+
+/** "tomorrow", "on Saturday", or "on Saturday in June" once it is another month. */
+function whenWords(save: Save, day: number): string {
+  if (day === save.day + 1)
+    return 'tomorrow'
+  return `on ${dayName(day)}${monthOf(day) === monthOf(save.day) ? '' : ` in ${monthOf(day)}`}`
+}
+
+/** What is next, for today and for a day to come with nothing on it. */
+function nextWords(save: Save, day: number): string[] {
+  const next = nextWithSomethingOn(village, save, day)
+  return next ? [`Next is ${inShort(next.first)}, ${whenWords(save, next.day)}.`] : []
+}
+
+export interface DayWords {
+  title: string
+  lines: string[]
+}
+
+/** Everything there is to read about a day. There is always something. */
+export function dayWords(save: Save, day: number): DayWords {
+  const lines = whatsOn(village, save, day).map(thing => lineFor(thing, save, day))
+  if (day === save.day)
+    return { title: `Today, ${dayName(day)}`, lines: [...(lines.length > 0 ? lines : ['Nothing written down for today.']), ...nextWords(save, day)] }
+  const title = monthOf(day) === monthOf(save.day) ? dayName(day) : `${dayName(day)} in ${monthOf(day)}`
+  if (lines.length > 0)
+    return { title, lines }
+  return { title, lines: day < save.day ? ['Nothing written down. Some days are like that.'] : ['Nothing down for it yet.', ...nextWords(save, day)] }
+}
+
+/** The pictures on a day, the one that matters most first. Nothing for what is only about this minute. */
+export function picturesOn(save: Save, day: number): string[] {
+  return whatsOn(village, save, day).flatMap((thing) => {
+    switch (thing.kind) {
+      case 'big-day': return [thing.big.id]
+      case 'place': return ['way-in']
+      case 'parcel':
+      case 'market':
+      case 'stall': return [thing.kind]
+      case 'mended': return thing.parts
+      default: return []
+    }
+  })
+}
+
+/** For the button: "Saturday, 3 things on it". What they are is read out once it is chosen. */
+export function dayLabel(save: Save, day: number): string {
+  const isToday = day === save.day ? ', today' : ''
+  const things = picturesOn(save, day).length
+  return `${dayName(day)} in ${monthOf(day)}${isToday}${things > 0 ? `, ${count(things, 'thing', 'things')} on it` : ''}`
+}
+
+/** A month in the row of twelve, for somebody who cannot see it. */
+export function monthLabel({ month, isNow, youWentTo }: MonthSoFar): string {
+  return `${month}${isNow ? ', this month' : ''}${youWentTo.length > 0 ? `. You went to ${youWentTo.map(({ name }) => name).join(' and ')}` : ''}`
+}

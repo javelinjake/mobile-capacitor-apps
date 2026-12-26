@@ -1,0 +1,162 @@
+import type { Save } from '@ld/little-fixing-core'
+import type { Hold } from '@/features/buttons/WalkPad'
+import { village } from '@ld/little-fixing-core'
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { pressArrow } from '@/features/buttons/page-arrows'
+import { standInCanvas } from '../canvas'
+import { openPage } from '../page'
+
+beforeEach(() => {
+  standInCanvas()
+  vi.spyOn(HTMLCanvasElement.prototype, 'toDataURL').mockReturnValue('data:image/png;base64,')
+})
+
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
+
+const mended = (day: number, ...parts: string[]): Save['fitted'] => Object.fromEntries(parts.map(id => [id, { day, plastic: 'PLA', pieces: 1 }]))
+/** Out of the gate on Tuesday, with nobody after a word. */
+const TUESDAY: Partial<Save> = { day: 2, open: ['home', 'street'], fitted: mended(1, 'gate-handle'), lastFitted: Object.fromEntries(village.parts.map(({ who }) => [who, 2])) }
+
+/** The notebook, open at the calendar. */
+function openCalendar(save: Partial<Save> = {}) {
+  const game = openPage({ kind: 'notebook' }, { save })
+  fireEvent.click(screen.getByRole('radio', { name: 'Days' }))
+  return game
+}
+const days = () => within(screen.getByRole('group', { name: 'Days' })).getAllByRole<HTMLInputElement>('radio')
+const chosen = () => days().find(({ checked }) => checked)!.getAttribute('aria-label')!
+const choose = (name: RegExp) => fireEvent.click(screen.getByRole('radio', { name }))
+/** What the page says about the day you are looking at: its name, and then a line for each thing. */
+function read(): string[] {
+  const title = screen.getAllByRole('heading', { level: 2 }).at(-1)!
+  return [...title.parentElement!.children].map(({ textContent }) => textContent)
+}
+const pressKey = (key: string) => act(async () => void fireEvent.keyDown(document.activeElement!, { key }))
+
+describe('the calendar in the notebook', () => {
+  it('opens on today, with this month and the next, and something true about the very first morning', () => {
+    // 1. Set up: a new game, with nothing done in it
+    // 2. Do one thing: open the calendar
+    openCalendar()
+
+    // 3. Check: two rows of seven, today chosen, who is after a word, and what is next
+    expect(days()).toHaveLength(14)
+    expect(chosen()).toBe('Monday in May, today')
+    expect(read()).toEqual(['Today, Monday', 'Bex is after a word.', 'Next is Mending Morning, on Saturday.'])
+  })
+
+  it('reads out the day you tap, with where a big day is and when', () => {
+    // 1. Set up: Tuesday in the first week
+    openCalendar(TUESDAY)
+
+    // 2. Do one thing: tap Saturday
+    choose(/^Saturday in May/)
+
+    // 3. Check: Mending Morning, and who to see about the harbour
+    expect(chosen()).toBe('Saturday in May, 2 things on it')
+    expect(read()).toEqual(['Saturday', 'Mending Morning. The high street, 9:00am to 12:00pm.', 'The first day the harbour can open. See Len about it.'])
+  })
+
+  it('goes from day to day with the arrow keys, and stops at the ends', async () => {
+    // 1. Set up: Tuesday chosen, with the keyboard on it
+    openCalendar(TUESDAY)
+    days()[1]!.focus()
+
+    // 2. Do one thing: down a month, right, up a month, and then left four times
+    const seen: string[] = []
+    for (const key of ['ArrowDown', 'ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft', 'ArrowLeft']) {
+      await pressKey(key)
+      seen.push(chosen().split(',')[0]!)
+    }
+
+    // 3. Check: each one in turn, and Monday is as far as it goes
+    expect(seen).toEqual(['Tuesday in June', 'Wednesday in June', 'Wednesday in May', 'Tuesday in May', 'Monday in May', 'Monday in May', 'Monday in May'])
+  })
+
+  it('goes from day to day with the arrows on the handheld as well', () => {
+    // 1. Set up: Tuesday chosen, and the page as the handheld has it
+    const { container } = openCalendar(TUESDAY)
+    const press = (direction: Parameters<Hold>[1]) => act(() => pressArrow(container, direction!))
+
+    // 2. Do one thing: press right, and then down
+    press('right')
+    press('down')
+
+    // 3. Check: Wednesday, and a month on
+    expect(chosen()).toBe('Wednesday in June')
+  })
+
+  it('looks back at a day with what you mended on it', () => {
+    // 1. Set up: Wednesday, with one thing mended on Monday, none on Tuesday and four on Wednesday
+    openCalendar({ ...TUESDAY, day: 3, fitted: { ...TUESDAY.fitted, ...mended(3, 'shelf-pegs', 'radio-knob', 'cup-hooks', 'missing-f') } })
+
+    // 2. Do one thing: read all three
+    const words = [/^Monday in May/, /^Tuesday in May/, /^Wednesday in May/].map((day) => {
+      choose(day)
+      return read()
+    })
+
+    // 3. Check: the gate handle, a kind word for nothing, and only the first of a long list
+    expect(words[0]).toEqual(['Monday', 'You mended the gate handle.'])
+    expect(words[1]).toEqual(['Tuesday', 'Nothing written down. Some days are like that.'])
+    expect(words[2]).toContain('You mended the shelf pegs, the radio knob and 2 more.')
+  })
+
+  it('says what is next for a day with nothing on it, and only that there is nothing once that is the end of the page', () => {
+    // 1. Set up: Tuesday in the first week
+    openCalendar(TUESDAY)
+
+    // 2. Do one thing: read a Sunday in this month and a Sunday in the next
+    const words = [/^Sunday in May/, /^Sunday in June/].map((day) => {
+      choose(day)
+      return read()
+    })
+
+    // 3. Check: the allotments are the morning after, and there is no telling what July has
+    expect(words).toEqual([
+      ['Sunday', 'Nothing down for it yet.', 'Next is the first day the allotments can open, on Monday in June.'],
+      ['Sunday in June', 'Nothing down for it yet.'],
+    ])
+  })
+
+  it('has the parcel, the market and the stall on their days, in words', () => {
+    // 1. Set up: Thursday in September with every way open, the market lit, the stall up, two things in the box and filament on its way
+    openCalendar({
+      ...TUESDAY,
+      day: 32,
+      minute: 600,
+      hasTicket: true,
+      open: village.areas.map(({ id }) => id),
+      fitted: mended(1, 'gate-handle', 'tram-lever', 'lantern-clips', 'stall-pegs'),
+      stock: { 'vent-clips': 2 },
+      deliveries: [{ id: 'one', day: 33, spools: { TPU: 3 } }],
+    })
+
+    // 2. Do one thing: read Friday and Saturday
+    const words = [/^Friday in September/, /^Saturday in September/].map((day) => {
+      choose(day)
+      return read().slice(1)
+    })
+
+    // 3. Check: each says when, and the box is counted
+    expect(words[0]).toEqual(['A parcel of filament, first thing.', 'The market’s on the quay from 4:00pm, so there’ll be more orders.'])
+    expect(words[1]).toEqual(expect.arrayContaining(['Your stall on the pier, 5:00pm to 10:00pm. 2 things in the box for it.']))
+  })
+
+  it('keeps a picture of a big day you went to, in the row of twelve months', () => {
+    // 1. Set up: July, and you went to Mending Morning and missed The Long Table
+    openCalendar({ ...TUESDAY, day: 15, bigDays: { 'mending-morning': { year: 1 } } })
+
+    // 2. Do one thing: read the year
+    const months = within(screen.getByRole('list', { name: 'The year' })).getAllByRole('listitem')
+
+    // 3. Check: twelve, one picture, in May, and July is this month
+    expect(months).toHaveLength(12)
+    expect(months.filter(month => month.querySelector('img')).map(month => month.firstChild!.textContent)).toEqual(['May. You went to Mending Morning'])
+    expect(months.filter(month => month.hasAttribute('aria-current')).map(month => month.firstChild!.textContent)).toEqual(['July, this month'])
+  })
+})
