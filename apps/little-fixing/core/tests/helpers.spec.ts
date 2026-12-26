@@ -1,4 +1,4 @@
-import type { Print, Printer, Save } from '../src/rules/types'
+import type { Block, Print, Printer, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { passTime, sleep } from '../src/rules/day'
 import { helpers, letThemHelp } from '../src/rules/helpers'
@@ -112,6 +112,22 @@ describe('the day shift', () => {
 
     // 3. Check: the pots are printing, and the hooks are still first in the queue
     expect([working(after), after.plates.map(({ plastic }) => plastic)]).toEqual([['box-2'], ['PLA']])
+  })
+
+  it('leaves you a repair that has something to settle at the bench, and starts it once you have', () => {
+    // 1. Set up: a letterbox flap on a plate, which is particular about its first layer, and a box behind it
+    const asked = { ...shop, asked: ['letterbox-flap'], measured: ['letterbox-flap'] }
+    const flap = { kind: 'small' as const, plastic: 'PLA' as const, things: [{ item: 'letterbox-flap', x: 0, y: 0, block: [3, 2, 1] as Block }] }
+    const save = layOut(village, laidOut(asked, 1, 'cup-hooks', 'cup-hooks'), [flap])
+    const flapFirst = { ...save, plates: save.plates.toReversed() }
+
+    // 2. Do one thing: let a minute go by, before the first layer is down and after
+    const after = [flapFirst, { ...flapFirst, settled: { 'letterbox-flap': { layer: 'neat' as const } } }].map(each => passTime(village, each, 1))
+
+    // 3. Check: only the box is printing the first time, and both the second, with the flap as neat as you made it
+    expect(after.map(working)).toEqual([['box-1'], ['letterbox-flap', 'box-1']])
+    expect(after[0]!.plates).toHaveLength(1)
+    expect(after[1]!.printers[0]!.job!.isNeat).toBe(true)
   })
 
   it('ends at ten, when Bex goes home and Dev carries on', () => {

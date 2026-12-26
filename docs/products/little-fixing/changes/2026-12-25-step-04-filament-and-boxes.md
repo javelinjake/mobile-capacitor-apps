@@ -147,6 +147,8 @@ What a plate holds, how many printers a place holds and how many boxes a morning
 | Tomasz | Takes them to Pat | The same |
 | Wren | Fits a new one when something gives way | The same |
 
+A plate with a repair on it that has something to settle at the bench waits for you. Bex and Dev leave that one, start whatever is behind it, and put it on as soon as you have settled it.
+
 A save with more printers than the new limit keeps every one it has. Your first large one always goes in, full or not: a shop with seven small ones in it, from when there was room for eight, could never have made the crank that opens the works.
 
 ## The save

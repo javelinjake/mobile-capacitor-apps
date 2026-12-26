@@ -129,6 +129,8 @@ describe('a plateful across the room', () => {
 
 describe('a plate in the queue', () => {
   const plate = (kind: Plate['kind']): Plate => ({ id: 'plate-1', kind, plastic: 'PLA', things: [{ item: 'cable-clips', for: 'stall', x: 0, y: 0, block: [3, 1, 1] }] })
+  /** For Pat, who is particular about the first layer. */
+  const flap: Plate = { ...plate('small'), things: [{ item: 'letterbox-flap', x: 0, y: 0, block: [3, 2, 1] }] }
   const busy: Save['printers'] = [{ id: 'printer-1', kind: 'small', job: { part: 'cable-clips', plastic: 'PLA', for: 'stall', left: 60, takes: 180 } }]
   const idle: Save['printers'] = [{ id: 'printer-1', kind: 'small', job: null }]
   const NONE = { PLA: 0, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 }
@@ -138,6 +140,9 @@ describe('a plate in the queue', () => {
     ['no printer that is big enough', { printers: idle }, plate('large'), 'Needs a large printer'],
     ['every printer busy', { printers: busy }, plate('small'), 'Waiting for a printer'],
     ['a printer with nothing on', { printers: idle }, plate('small'), 'There’s a printer free for it'],
+    ['a first layer', { printers: idle, asked: ['letterbox-flap'] }, flap, 'Something to settle at the bench first'],
+    ['a first layer, with every printer busy', { printers: busy, asked: ['letterbox-flap'] }, flap, 'Waiting for a printer'],
+    ['a printer, with the first layer down', { printers: idle, asked: ['letterbox-flap'], settled: { 'letterbox-flap': { layer: 'neat' } } }, flap, 'There’s a printer free for it'],
   ])('says what it is waiting for: %s', (_, patch, waiting, words) => {
     // 1. Set up: one plate in the queue
     const save = { ...newGame(1).save, spools: { ...NONE, PLA: 5 }, plates: [waiting], ...patch }

@@ -4,7 +4,7 @@ import { isDaytime } from './calendar'
 import { createDice } from './dice'
 import { countFitted, find } from './items'
 import { bigEnough, fit, hasCracked, isForJob, stillToPrint } from './jobs'
-import { startPlate, whyNotPlate } from './plates'
+import { startPlate, toSettleOn, whyNotPlate } from './plates'
 import { ownPrinters } from './printers'
 import { rules } from './village'
 
@@ -73,7 +73,8 @@ function takeToPat(save: Save): Save {
 /**
  * Bex by day and Dev by night: whatever you have laid out goes on as soon as there is a printer for it, in the order you
  * laid it. They never choose anything, so with nothing in the queue there is nothing for them to do. A plate that is
- * waiting for plastic, or for a bigger printer, holds up nobody behind it.
+ * waiting for plastic, or for a bigger printer, holds up nobody behind it. Nor does one with a repair on it that has
+ * something to settle at the bench: that is yours to do, and they leave it for you.
  */
 function startTheQueue(village: Village, save: Save): Save {
   let after = save
@@ -89,7 +90,7 @@ function startTheQueue(village: Village, save: Save): Save {
  * something big is waiting to be printed, the last idle large one is left for that.
  */
 function printerFor(village: Village, save: Save, plate: Plate): Printer | undefined {
-  const could = ownPrinters(save).filter(({ id }) => whyNotPlate(village, save, id, plate) === null)
+  const could = ownPrinters(save).filter(({ id }) => whyNotPlate(village, save, id, plate) === null && toSettleOn(village, save, plate, id).length === 0)
   const small = could.find(({ kind }) => kind === 'small')
   const isBigWaiting = save.asked.some(id => find(village, id).big && stillToPrint(village, save, id) > 0)
   return small ?? (isBigWaiting && could.length < 2 ? undefined : could[0])
