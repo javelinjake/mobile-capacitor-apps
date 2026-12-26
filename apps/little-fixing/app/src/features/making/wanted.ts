@@ -1,5 +1,6 @@
 import type { BenchId, Box, FinishId, Laying, PlasticId, Plate, Save, Village, WhyNot } from '@ld/little-fixing-core'
 import { boxesToLay, canHaveAFinish, countInTheBox, fillForMe, findItem, finishesLeft, FOR_THE_STALL, forSale, hasStall, jobMinutes, plateMinutes, restOf, saleMinutes, salePlastic, stillToLay, stillToPrint, uses, whyNot, whyNotPlate, whyNotSale } from '@ld/little-fixing-core'
+import { boxName } from '@/lib/several'
 
 /** What there is to print, and why a thing cannot be. The rules decide all of it; this only asks them. */
 
@@ -131,8 +132,8 @@ export function nameOf(village: Village, item: string): string {
 }
 
 /** What to call it on its own page and in the list: the thing itself, or how many there are together. */
-export function titleOf(village: Village, { item, for: whoFor, count }: Wanted): string {
+export function titleOf(village: Village, { item, for: whoFor, box, count }: Wanted): string {
   if (whoFor === 'plate')
     return `A plate of ${count}`
-  return whoFor === 'box' ? `A box of ${count}` : nameOf(village, item)
+  return whoFor === 'box' && box ? boxName(box) : nameOf(village, item)
 }

@@ -59,6 +59,7 @@ export function BoxToPrint({ page: at, shown: { save }, style, play, wanted, onO
       <div className="lf-making">
         {box ? <p className="text-clue">{whoWants(village, save, wanted)}</p> : null}
         <p>{`${box ? `${pounds(boxPays(box))} once it’s posted. ` : ''}All in ${(box ?? plate!).plastic}.`}</p>
+        {box && items.length < box.pieces.length ? <p>{`${items.length} of the ${box.pieces.length} still to print.`}</p> : null}
         {reason
           ? (
               <>

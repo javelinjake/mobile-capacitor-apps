@@ -315,13 +315,13 @@ describe('the orders in the notebook', () => {
   it('show the first dozen, and all of them when you ask', () => {
     // 1. Set up: 30 boxes, which a book from an old game can hold
     openOrders({ nextBox: 31, boxes: Array.from({ length: 30 }, (_, index) => paying(`box-${index + 1}`, 10)) })
-    const before = screen.getAllByRole('heading', { name: /^A box of 1/ }).length
+    const before = screen.getAllByRole('heading', { name: /^One thing/ }).length
 
     // 2. Do one thing: show the rest
     fireEvent.click(screen.getByRole('button', { name: 'Show all 30' }))
 
     // 3. Check: 12, then 30, and the money was for all 30 either way
-    expect([before, screen.getAllByRole('heading', { name: /^A box of 1/ }).length]).toEqual([12, 30])
+    expect([before, screen.getAllByRole('heading', { name: /^One thing/ }).length]).toEqual([12, 30])
     screen.getByText('They wait as long as it takes. £300 if you post them all.')
   })
 

@@ -1,7 +1,10 @@
-import type { Village } from '@ld/little-fixing-core'
+import type { Box, Village } from '@ld/little-fixing-core'
 import { findItem } from '@ld/little-fixing-core'
 
 /** What is in a box or on a plate, in words. */
+
+/** What a box goes by, however much of it is still to do. One with one thing in it was an order in an older game. */
+export const boxName = ({ pieces }: Box): string => pieces.length === 1 ? 'One thing' : `A box of ${pieces.length}`
 
 export interface Several {
   item: string

@@ -2,7 +2,7 @@ import type { Box, Save } from '@ld/little-fixing-core'
 import type { Ref } from 'react'
 import { boxPays, boxStage, canOrder, noteFor, onTheStep, onTheWay, pounds, village, whichMorning } from '@ld/little-fixing-core'
 import { useEffect, useRef, useState } from 'react'
-import { listOf } from '@/lib/several'
+import { boxName, listOf } from '@/lib/several'
 import { iconUrl } from '@/world/art/icons'
 import { inOrder, stageWords, totalWords } from './order-words'
 
@@ -62,7 +62,7 @@ function BoxRow({ ref, box, save }: { ref?: Ref<HTMLLIElement>, box: Box, save: 
       <span className="lf-thing"><img src={iconUrl(items[0]!)} alt="" width={56} height={56} /></span>
       <div className="flex min-w-0 flex-col gap-0.5">
         <div className="flex items-baseline justify-between gap-2 text-lg">
-          <h2>{`A box of ${items.length}, in ${box.plastic}`}</h2>
+          <h2>{`${boxName(box)}, in ${box.plastic}`}</h2>
           <p>{pounds(boxPays(box))}</p>
         </div>
         <p className={isToStart ? 'text-speaker' : 'text-primary'}>{stageWords(village, save, box)}</p>

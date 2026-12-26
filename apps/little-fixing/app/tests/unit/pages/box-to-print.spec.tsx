@@ -34,6 +34,19 @@ describe('a box on the printer page', () => {
     page.getByText('The printer makes a plateful at once. One plate, 3 hours.')
   })
 
+  it('says how much of it is still to do once some of it is done', () => {
+    // 1. Set up: the same box, with both handles printed already
+    const half = { ...four, pieces: four.pieces.map(piece => ({ ...piece, isDone: piece.item === 'gate-handle' })) }
+    openPage(PRINTER, { save: { ...game, boxes: [half] } })
+
+    // 2. Do one thing: read the page
+    const page = within(screen.getByRole('dialog', { name: 'A box of 4' }))
+
+    // 3. Check: it is still the same box, with only the wheels left in the list
+    page.getByText('2 of the 4 still to print.')
+    expect(within(page.getByRole('list', { name: 'What is in it' })).getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual(['Digger wheel ×2'])
+  })
+
   it('goes on the printer in one press, with nothing to choose', () => {
     // 1. Set up: the same box, and nothing on the printer
     const { shown } = openPage(PRINTER, { save: game })
