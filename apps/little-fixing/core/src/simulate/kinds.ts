@@ -23,6 +23,8 @@ export interface Kind {
   ordersAhead: boolean
   /** Does every side quest, and always gives the first of the two answers, or always the second. Nobody else does any. */
   quests?: 'first' | 'second'
+  /** Takes home whatever is on the kerb, and has it in bits. Nobody else goes near it. */
+  takesThingsApart?: true
 }
 
 const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, travels: false, picks: 'right', finds: false, bench: 'neat', ordersAhead: false }
@@ -49,6 +51,9 @@ export const LAZY: Kind = { ...everything, name: 'Always takes the lazy way out'
 
 /** Never goes out for a spool that could be on the step in the morning. */
 export const ORDERS_THE_NIGHT_BEFORE: Kind = { ...everything, name: 'Orders filament the night before', ordersAhead: true }
+
+/** Never misses a kerb day. */
+export const TAKES_THINGS_APART: Kind = { ...everything, name: 'Takes things apart on kerb day', takesThingsApart: true }
 
 /** Everything, and every side quest as well: one who always gives the first answer, and one who always gives the second. */
 export const DOES_EVERY_QUEST: Kind[] = [

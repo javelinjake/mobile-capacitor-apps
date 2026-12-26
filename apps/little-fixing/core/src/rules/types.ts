@@ -352,6 +352,21 @@ export interface Save {
   finds: Record<string, number>
   /** What you have picked up on the beach today, and the bits in your bag that are still to be sorted. */
   beach: { day: number, taken: string[], bits: number }
+  /** Broken things off the kerb: what you have picked up, and how far you have got with taking them to bits. `rules/kerb.ts`. */
+  apart: {
+    /** In the order you found them, and whichever of those you are still on your way home with. */
+    taken: string[]
+    underArm: string[]
+    /** What has come off the one on the bench, in the order it came off. */
+    off: string[]
+    /** All in bits, and you know why. */
+    done: string[]
+    /** The last day you took something from outside a door, and out of the skip. */
+    kerbDay: number
+    skipDay: number
+    /** Screws and springs in the jar. */
+    jar: number
+  }
   /** The shelf in your bedroom, left to right. */
   homeShelf: (string | null)[]
   /** Pinned to the notice board. */

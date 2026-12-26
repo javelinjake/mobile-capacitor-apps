@@ -1,6 +1,7 @@
 import type { Month } from '../rules/calendar'
 import type { Who } from '../rules/types'
 import type { When } from './when'
+import { onTheKerb } from '../rules/kerb'
 import { isBankHoliday } from '../rules/weather'
 import { aboutTheVillages, villagePeople } from './villages'
 import { after, all, any, asked, beesAreIn, before, between, daysAfter, hasTicket, inMonths, isDay, lit, not, seen, weatherIs } from './when'
@@ -14,6 +15,10 @@ export interface Idle {
 
 /** Each month has one, from whoever would say it. */
 const about = (month: Month, says: string): Idle => ({ when: inMonths(month), says })
+
+/** Wednesday, and it is still out there. And then it is not. */
+const isSomethingOut: When = (_, save) => onTheKerb(save) !== null
+const hasSomethingUnderArm: When = (_, save) => save.apart.underArm.length > 0
 
 const COAT_WEATHER = inMonths('October', 'November', 'December', 'January', 'February', 'March', 'April')
 
@@ -39,6 +44,8 @@ export const idle: Record<Who, Idle[]> = {
     // By the time Ida asks for the wheel there have been a few evenings to read in.
     { when: after('dome-wheel'), says: 'I’ve read as far as 2009. She’d got into soup.' },
     { when: daysAfter('lens-gear', 1), says: 'I keep getting up to look out of the window. It keeps coming round.' },
+    { when: isSomethingOut, says: 'It’s kerb day. People leave out what’s broken, with a note on. I’ve never once come home with nothing.' },
+    { when: hasSomethingUnderArm, says: 'What’s that under your arm? No, don’t tell me. Take it to bits, and then tell me.' },
   ],
   'Len': [
     { when: weatherIs('dry'), says: 'Weather’s holding. It’s got no reason to. But it is.' },

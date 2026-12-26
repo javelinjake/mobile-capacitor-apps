@@ -1,5 +1,6 @@
 import { readCopy } from '@ld/little-fixing-core'
 import { dyed, picture, stamp } from '../paint'
+import { APART } from './apart'
 import { BREAK_ICONS } from './breaks'
 import { DAYS } from './days'
 import { inkIn } from './finished'
@@ -15,8 +16,9 @@ import { WORKS_TO_LIGHTHOUSE } from './works-to-lighthouse'
 /**
  * A small picture of everything you can make, buy or be handed. Ids are the ones in `core/src/rules`, and these:
  * `parcel`, `coin`, `ticket`, `drawing-quarter`, `lens-gear-piece`, and `spool-PLA` with one for each other plastic and
- * each finish. What is on a day of the calendar is in `days.ts`, and the ways a thing can break in `breaks.ts`. Anything can
- * be asked for in a finish as well, the way the box for the stall keeps it: `dragon-eggs in silk`.
+ * each finish. What is on a day of the calendar is in `days.ts`, the ways a thing can break in `breaks.ts`, and what is left
+ * out on kerb day in `apart.ts`. Anything can be asked for in a finish as well, the way the box for the stall keeps it:
+ * `dragon-eggs in silk`.
  */
 export const ICONS: Record<string, readonly string[]> = {
   ...HOME_AND_STREET,
@@ -28,6 +30,7 @@ export const ICONS: Record<string, readonly string[]> = {
   ...SPOOLS,
   ...DAYS,
   ...BREAK_ICONS,
+  ...APART,
   ...VILLAGE_ICONS,
 }
 

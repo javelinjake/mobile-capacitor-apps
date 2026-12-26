@@ -11,10 +11,10 @@ import { village } from '../src/rules/village'
 import { weatherOn, WEATHERS } from '../src/rules/weather'
 import { idle } from '../src/story/people'
 import { inMonths, weatherIs } from '../src/story/when'
-import { fitted, saveWith } from './save-with'
+import { fitted, kerbOver, saveWith } from './save-with'
 
 /** A year in each of forty villages: every sky there is, in every month that has it. */
-const DAYS: Save[] = Array.from({ length: 40 }, (_, seed) => Array.from({ length: DAYS_IN_A_YEAR }, (__, day) => saveWith({ seed, day: day + 1 }))).flat()
+const DAYS: Save[] = Array.from({ length: 40 }, (_, seed) => Array.from({ length: DAYS_IN_A_YEAR }, (__, day) => saveWith({ seed, day: day + 1, apart: kerbOver }))).flat()
 const SKIES = MONTHS.flatMap(month => WEATHERS.map(weather => DAYS.find(save => monthOf(save.day) === month && weatherOn(save) === weather)).filter(save => save !== undefined))
 
 const on = (month: Month, weather: Weather) => SKIES.find(save => monthOf(save.day) === month && weatherOn(save) === weather)!

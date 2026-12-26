@@ -76,6 +76,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     designs: listOf(isText),
     finds: recordOf(isCount),
     beach: shapeOf({ day: isCount, taken: listOf(isText), bits: isCount }),
+    apart: shapeOf({ taken: listOf(isText), underArm: listOf(isText), off: listOf(isText), done: listOf(isText), kerbDay: isCount, skipDay: isCount, jar: isCount }),
     homeShelf: listOf(value => value === null || isText(value)),
     cards: listOf(shapeOf({ id: isText, who: isText, item: isText, count: isCount, finish: maybe(oneOf(FINISHES)), day: isCount, pays: isAmount, note: isCount })),
     bigDays: recordOf(shapeOf({ year: isCount, place: maybe(isCount), answer: maybe(isText) })),

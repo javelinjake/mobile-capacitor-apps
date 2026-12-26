@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { rooms } from '../src/places/rooms'
 import { labelFor, press } from '../src/play/press'
 import { sceneIn } from '../src/play/scenes'
-import { sleepIn, sleepsInUntil } from '../src/play/sleeping-in'
+import { isOnlyKerbDay, sleepIn, sleepsInUntil } from '../src/play/sleeping-in'
 import { wake } from '../src/play/waking'
 import { bigDayOn } from '../src/rules/big-days'
 import { BEDTIME, DAY_STARTS, DAYS_IN_A_YEAR, FULL_DAY } from '../src/rules/calendar'
@@ -19,23 +19,35 @@ import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
 import * as told from '../src/story/told'
 import { play, SENSIBLE } from './player'
-import { everywhere, fitted, printers, questsOver, saveWith } from './save-with'
+import { everywhere, fitted, kerbOver, printers, questsOver, saveWith } from './save-with'
 
 /** Every scene there is, but the two that put something in the notebook. */
 const everyScene = scenes.filter(({ asks }) => !asks).map(({ id }) => id)
 const bed: Target = { thing: rooms.bedroom.things.find(({ use }) => use.kind === 'bed')! }
 /**
- * Everything mended long ago but these, everything heard, and nobody with a side quest. The lens gear is still to do, or people would start to want
- * another of things, and nobody can ask for that from the first works bay.
+ * Everything mended long ago but these, everything heard, nobody with a side quest and nothing on the kerb. The lens gear is
+ * still to do, or people would start to want another of things, and nobody can ask for that from the first works bay.
  */
 function quiet(day: number, unmended: string[] = [], changes: Partial<Save> = {}): Save {
   const mended = village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear' && !unmended.includes(id))
-  return saveWith({ day, hasTicket: true, open: everywhere, place: 'works-1', fitted: fitted(...mended), seen: everyScene, quests: questsOver, ...changes })
+  return saveWith({ day, hasTicket: true, open: everywhere, place: 'works-1', fitted: fitted(...mended), seen: everyScene, quests: questsOver, apart: kerbOver, ...changes })
 }
 /** Monday in June, and nobody needs anything until Kit’s queue on Thursday. */
 const monday = (changes: Partial<Save> = {}) => quiet(8, ['queue-post-tops'], changes)
 
 describe('sleeping in', () => {
+  it('stops for kerb day, says that is all it is, and lets you turn over again', () => {
+    // 1. Set up: the same Monday, with something due outside a door on Wednesday
+    const save = monday({ apart: newSave(1).apart })
+
+    // 2. Do one thing: sleep in, and look at the bed again when you wake up
+    const morning = sleepIn(village, save)
+
+    // 3. Check: up on Wednesday, which nobody calls needing you, with the rest of the week still on offer
+    expect([sleepsInUntil(village, save), morning.day, isOnlyKerbDay(village, save, 10)]).toEqual([10, 10, true])
+    expect([sleepsInUntil(village, morning), isOnlyKerbDay(village, morning, 11)]).toEqual([11, false])
+  })
+
   it('stops on the first morning that somebody needs you', () => {
     // 1. Set up: Monday, with only the queue posts left, which can wait until Thursday
     const save = monday()

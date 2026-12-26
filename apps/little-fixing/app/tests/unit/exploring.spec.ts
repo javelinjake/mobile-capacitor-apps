@@ -6,13 +6,13 @@ import { playToTheEnd } from './robot'
 
 describe('the whole game, out of order', () => {
   it('can be finished by somebody who looks into everything before anybody asks, down the line as well, and no sooner than November', { timeout: 120_000 }, () => {
-    // 1. Set up: the first morning, and somebody who goes up to anything broken as soon as they can get to it, on the railcar if need be
+    // 1. Set up: the first morning, and somebody who goes up to anything broken as soon as they can get to it, on the railcar if need be, and never misses a kerb day
     const session = createSession(newGame(9), { village, roll: () => 0.5, onFit: () => {} })
 
     // 2. Do one thing: play, until the morning after the light comes back
-    const { save, mended, mendedAway, leastCash, mostJobs, visited, lately } = playToTheEnd(session, { looksIntoThings: true, goesDownTheLine: true })
+    const { save, mended, mendedAway, leastCash, mostJobs, visited, lately } = playToTheEnd(session, { looksIntoThings: true, goesDownTheLine: true, takesThingsApart: true })
 
-    // 3. Check: all 60 and everything down the line with what it gives, every place and the whole story, with a full notebook on the way, and November before the light comes back
+    // 3. Check: all 60 and everything down the line with what it gives, every place and the whole story, with a full notebook on the way, nearly everything off the kerb in bits, and November before the light comes back
     expect(mended, lately).toBe(60)
     expect(mendedAway, lately).toBe(villages.flatMap(partsOf).length)
     expect(save.rewards).toEqual(villages.map(({ gives }) => gives.reward))
@@ -20,6 +20,7 @@ describe('the whole game, out of order', () => {
     expect(Object.keys(rooms).filter(room => !visited.has(room as never))).toEqual([])
     expect(leastCash).toBeGreaterThanOrEqual(0)
     expect(mostJobs).toBeGreaterThanOrEqual(10)
+    expect(save.designs.length).toBeGreaterThanOrEqual(10)
     expect(save.day).toBeGreaterThanOrEqual(43)
     expect(save.day).toBeLessThanOrEqual(52)
   })

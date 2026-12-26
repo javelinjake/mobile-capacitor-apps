@@ -1,0 +1,202 @@
+import type { Save } from '@ld/little-fixing-core'
+import { apart, breakCalled, BREAKS, kerbWords } from '@ld/little-fixing-core'
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
+import { haptics } from '@/lib/feedback'
+import { DEFAULTS, updatePrefs } from '@/lib/prefs'
+import { sound } from '@/lib/sound'
+import { standInCanvas } from '../canvas'
+import { FingerEvent } from '../finger'
+import { gameWith, openPage } from '../page'
+
+beforeEach(() => {
+  standInCanvas()
+  vi.stubGlobal('PointerEvent', FingerEvent)
+})
+afterEach(() => {
+  cleanup()
+  updatePrefs(DEFAULTS)
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+const IDS = apart.THINGS.map(({ id }) => id)
+const toaster = apart.thingCalled('toaster')!
+/** This one on the bench, with everything before it done. */
+function waiting(id: string, off: readonly string[] = []): Save['apart'] {
+  const index = IDS.indexOf(id)
+  return { ...gameWith().save.apart, taken: IDS.slice(0, index + 1), done: IDS.slice(0, index), off: [...off], jar: index * 3 }
+}
+const open = (id: string, off?: readonly string[]) => openPage({ kind: 'apart', thing: id }, { save: { day: 4, apart: waiting(id, off) } })
+
+/** Every pull it takes, in an order that works. */
+function allOff(thing: apart.Thing): apart.Pulls {
+  let pulls: apart.Pulls = []
+  while (!apart.isInBits(thing, pulls))
+    pulls = apart.pull(thing, pulls, apart.inSight(thing, pulls).find(({ id }) => apart.isFree(thing, pulls, id))!.id)
+  return pulls
+}
+
+const bits = () => within(screen.getByRole('list')).queryAllByRole('button')
+const bit = (id: string) => bits().find(({ dataset }) => dataset.piece === id)!
+const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+const said = () => screen.getByRole('status').textContent
+const key = (name: string) => fireEvent.keyDown(document.activeElement!, { key: name })
+
+describe('taking something apart', () => {
+  it('takes off what you press, says something about it, and keeps it off', () => {
+    // 1. Set up: the toaster on the bench, whole, with a loudspeaker and a phone that count
+    const play = vi.spyOn(sound, 'play').mockImplementation(() => {})
+    const tick = vi.spyOn(haptics, 'tick').mockImplementation(() => {})
+    const { shown } = open('toaster')
+
+    // 2. Do one thing: press the sticker
+    fireEvent.click(bit('sticker'))
+
+    // 3. Check: it is off, in the save as well, with its own words, one sound and one tick, and the screw that was under it is there to see
+    expect(shown().save.apart.off).toEqual(['sticker'])
+    expect(said()).toBe(toaster.pieces.find(({ id }) => id === 'sticker')!.says[0])
+    expect([play.mock.calls.length, tick.mock.calls.length]).toEqual([1, 1])
+    expect(bits().map(({ dataset }) => dataset.piece)).toContain('screw-right')
+  })
+
+  it('only creaks when something is on top, says what, and nothing is any different', () => {
+    // 1. Set up: the toaster, whole
+    const play = vi.spyOn(sound, 'play').mockImplementation(() => {})
+    const { shown } = open('toaster')
+    const before = shown().save
+
+    // 2. Do one thing: pull at the cover, which has a sticker and two screws on it
+    fireEvent.click(bit('cover'))
+
+    // 3. Check: a creak, what is still on it, and the very same save
+    expect(play.mock.calls).toEqual([['apart-creak']])
+    expect(said()).toMatch(/^It creaks\. The .+ is still on it\.$/)
+    expect(shown().save).toBe(before)
+  })
+
+  it('tells somebody who is listening what each bit is, where it is and what is on it', () => {
+    // 1. Set up: the toaster, whole
+    open('toaster')
+
+    // 2. Do one thing: read out the cover and the sticker
+    const read = [bit('cover'), bit('sticker')].map(({ textContent }) => textContent)
+
+    // 3. Check: all three for each of them
+    expect(read).toEqual(['The cover, in the middle. The sticker, the left screw and the right screw are on it.', 'The sticker, at the right. Nothing’s on it.'])
+  })
+
+  it('counts one tap of a finger once, though a button is under it as well as the picture', () => {
+    // 1. Set up: the toaster, whole. The test page draws everything at 0, 0, so a finger there is nearest its top left screw
+    const { shown } = open('toaster')
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    const picture = screen.getByTestId('apart')
+
+    // 2. Do one thing: tap in the middle of the left screw, the way a phone reports it: down, up, and then a click on the button
+    const { left, top, width, height } = bit('screw-left').style
+    const at = { clientX: Number.parseFloat(left) + Number.parseFloat(width) / 2, clientY: Number.parseFloat(top) + Number.parseFloat(height) / 2, pointerId: 1 }
+    const button = bit('screw-left')
+    fireEvent.pointerDown(picture, at)
+    fireEvent.pointerUp(picture, at)
+    fireEvent.click(button)
+
+    // 3. Check: it is off, and nothing else is
+    expect(shown().save.apart.off).toEqual(['screw-left'])
+  })
+
+  it('goes from one bit to the next with the arrows, and A takes off the one you are on', () => {
+    // 1. Set up: the toaster, and one arrow pressed, which only shows where you are
+    const { shown, container } = open('toaster')
+    key('ArrowDown')
+    const start = (document.activeElement as HTMLElement).dataset.piece
+
+    // 2. Do one thing: go round with the arrows until you are on the sticker, and press A
+    for (const way of ['ArrowRight', 'ArrowUp', 'ArrowLeft', 'ArrowDown', 'ArrowRight', 'ArrowRight', 'ArrowUp', 'ArrowRight']) {
+      if ((document.activeElement as HTMLElement).dataset.piece !== 'sticker')
+        key(way)
+    }
+    const on = document.activeElement as HTMLElement
+    act(() => mainButton(container, LOOK_FIRST)!.click())
+
+    // 3. Check: you began on a bit, got to the sticker with a ring round it, it is off, and the keyboard is on another bit
+    expect(apart.inSight(toaster, []).map(({ id }) => id)).toContain(start)
+    expect(on.dataset).toMatchObject({ piece: 'sticker', chosen: 'true' })
+    expect(shown().save.apart.off).toEqual(['sticker'])
+    expect(bits()).toContain(document.activeElement)
+  })
+
+  it('is as you left it when you come back another day', () => {
+    // 1. Set up: half of it off
+    const off = allOff(toaster).slice(0, 3)
+
+    // 2. Do one thing: open it again
+    open('toaster', off)
+
+    // 3. Check: it says so, and what was off is not there to press
+    expect(said()).toBe(kerbWords.BACK_TO_IT)
+    expect(bits().map(({ dataset }) => dataset.piece).filter(id => off.includes(id!))).toEqual([])
+  })
+})
+
+describe('why it failed', () => {
+  it('is asked once everything is off, and a wrong answer says what to look for and lets you pick again', () => {
+    // 1. Set up: the toaster in bits, and the bit in the middle under the glass
+    const { shown } = open('toaster', allOff(toaster))
+    press('Look closer')
+    const picks = apart.pickFrom(shown().save, toaster)
+    const wrong = picks.find(id => id !== toaster.failed.how)!
+    const before = shown().save
+
+    // 2. Do one thing: pick a wrong one
+    press(breakCalled(wrong).name)
+
+    // 3. Check: kind words about that one, nothing lost, and all three still there to press
+    expect(said()).toBe(kerbWords.notThat[wrong])
+    expect(shown().save).toBe(before)
+    expect(BREAKS.filter(({ name }) => screen.queryByRole('button', { name: new RegExp(`^${name}`) }))).toHaveLength(3)
+  })
+
+  it('gives you its drawing and three for the jar when you are right, even if you close the page there and then', () => {
+    // 1. Set up: the toaster in bits, and the question asked
+    const { shown } = open('toaster', allOff(toaster))
+    press('Look closer')
+
+    // 2. Do one thing: pick the right one
+    press(breakCalled(toaster.failed.how).name)
+
+    // 3. Check: it is all in the save already, and the page says why it failed and what to use next time
+    expect(shown().save).toMatchObject({ designs: ['toast-rack'], apart: { done: ['toaster'], off: [], jar: 3 } })
+    expect(said()).toBe(kerbWords.rightAnswer(toaster, breakCalled(toaster.failed.how).name))
+    screen.getByText(breakCalled(toaster.failed.how).next)
+  })
+
+  it.each(apart.THINGS.map(thing => [thing.id, thing] as const))('ends with the name of what it could make, and a way out, for %s', (id, thing) => {
+    // 1. Set up: it in bits
+    const { shown } = open(id, allOff(thing))
+
+    // 2. Do one thing: look closer, say why, and tidy up
+    press('Look closer')
+    press(breakCalled(thing.failed.how).name)
+    press('Tidy up')
+    const kept = said()
+    const picture = screen.getByTestId('kept').getAttribute('aria-label')
+    press('Done')
+
+    // 3. Check: the page named the thing, though nobody has drawn it yet, and then it closed
+    expect(kept).toContain(thing.makes)
+    expect(picture).toContain(thing.makes)
+    expect(shown().page).toBeNull()
+  })
+
+  it('can be opened by tapping the bit itself, as well as with the button', () => {
+    // 1. Set up: the toaster in bits
+    open('toaster', allOff(toaster))
+
+    // 2. Do one thing: press the bit in the middle
+    fireEvent.click(bit(apart.FAILED))
+
+    // 3. Check: it is under the glass, and somebody who cannot see it is told how it looks
+    expect(screen.getByRole('img').getAttribute('aria-label')).toContain(breakCalled(toaster.failed.how).tell)
+  })
+})

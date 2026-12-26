@@ -1,6 +1,8 @@
+import type { ApartSound } from './small-apart'
 import type { BenchSound } from './small-bench'
 import { addTone, clipSamples, SYNTH_SAMPLE_RATE, synthNoise } from '@ld/game'
 import { addCall, addHush, away } from './draw'
+import { APART_DRAWINGS } from './small-apart'
 import { BENCH_DRAWINGS } from './small-bench'
 
 /** Every short sound, drawn from arithmetic, so there is no file to load. None is as good as the click, on purpose. */
@@ -153,7 +155,7 @@ const STEPS: Record<Ground, (foot: number) => Drawing> = {
   planks: foot => step({ hertz: 330, gain: 0.07 }, { hertz: 700, gain: 0.05, seconds: 0.04 }, foot),
 }
 
-export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'stamp' | 'van' | 'parcel' | 'horn' | 'train' | 'cups' | 'bong' | `step-${Ground}` | BenchSound
+export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'stamp' | 'van' | 'parcel' | 'horn' | 'train' | 'cups' | 'bong' | `step-${Ground}` | BenchSound | ApartSound
 
 /** What there is to load, by name. A step has two, one for each foot. */
 export const DRAWINGS: Readonly<Record<string, Drawing>> = {
@@ -173,6 +175,7 @@ export const DRAWINGS: Readonly<Record<string, Drawing>> = {
   'cups': { seconds: 3, draw: drawCups },
   'bong': { seconds: 3.6, draw: drawBong },
   ...BENCH_DRAWINGS,
+  ...APART_DRAWINGS,
   ...Object.fromEntries(GROUNDS.flatMap(ground => [0, 1].map(foot => [footstep(ground, foot), STEPS[ground](foot)]))),
 }
 

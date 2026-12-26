@@ -22,6 +22,8 @@ const mended = (day: number, ...parts: string[]): Save['fitted'] => Object.fromE
 /** Out of the gate on Tuesday, with nobody after a word. */
 const TUESDAY: Partial<Save> = { day: 2, open: ['home', 'street'], fitted: mended(1, 'gate-handle'), lastFitted: Object.fromEntries(village.parts.map(({ who }) => [who, 2])) }
 
+const KERB_DAY = 'Kerb day. People leave what’s broken outside, for anybody who wants it.'
+
 /** The notebook, open at the calendar. */
 function openCalendar(save: Partial<Save> = {}) {
   const game = openPage({ kind: 'notebook' }, { save })
@@ -47,7 +49,7 @@ describe('the calendar in the notebook', () => {
     // 3. Check: two rows of seven, today chosen, who is after a word, and what is next
     expect(days()).toHaveLength(14)
     expect(chosen()).toBe('Monday in May, today')
-    expect(read()).toEqual(['Today, a dry Monday in May', 'Bex is after a word.', 'Next is Mending Morning, on Saturday.'])
+    expect(read()).toEqual(['Today, a dry Monday in May', 'Bex is after a word.', 'Next is kerb day, on Wednesday.'])
   })
 
   it('says what it is like outside today, in words', () => {
@@ -104,8 +106,8 @@ describe('the calendar in the notebook', () => {
     press('right')
     press('down')
 
-    // 3. Check: Wednesday, and a month on
-    expect(chosen()).toBe('Wednesday in June')
+    // 3. Check: Wednesday, and a month on, which is kerb day like any other
+    expect(chosen()).toBe('Wednesday in June, 1 thing on it')
   })
 
   it('looks back at a day with what you mended on it', () => {
@@ -209,8 +211,8 @@ describe('the calendar in the notebook', () => {
     // 2. Do one thing: read that Wednesday from before and from after
     const [before, after] = [wednesday(both(29)), wednesday({ ...both(32), lastStall: 31 })]
 
-    // 3. Check: where, when and what for, and then that Hilda was there too
-    expect(before).toEqual(['Your table at Much Rattling, 11:00am to 5:00pm. 1 thing in the box for it.'])
+    // 3. Check: where, when and what for, with kerb day under it because there is time for both, and then that Hilda was there too
+    expect(before).toEqual(['Your table at Much Rattling, 11:00am to 5:00pm. 1 thing in the box for it.', KERB_DAY])
     expect(after).toEqual(['You and Hilda did the table at Much Rattling.'])
   })
 
@@ -227,11 +229,11 @@ describe('the calendar in the notebook', () => {
     cleanup()
     openCalendar(save)
 
-    // 3. Check: tomorrow on the button, tomorrow under today, and on Wednesday itself.
+    // 3. Check: tomorrow on the button, tomorrow under today, and on Wednesday itself, which is kerb day as well.
     expect(promised).toMatch(/Comes tomorrow$/)
     expect(read()).toContain('Next is a parcel, tomorrow.')
     choose(/^Wednesday in May/)
-    expect(read()).toEqual(['Wednesday', 'A parcel of filament, first thing.'])
+    expect(read()).toEqual(['Wednesday', 'A parcel of filament, first thing.', KERB_DAY])
   })
 
   it('keeps a picture of a big day you went to, in the row of twelve months', () => {

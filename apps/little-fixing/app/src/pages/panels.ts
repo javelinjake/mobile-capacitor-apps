@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { PageKind, PageProps, PageRoom } from '@/components/page-props'
+import { ApartPanel } from './ApartPanel'
 import { BedtimePanel } from './BedtimePanel'
 import { BenchPanel } from './BenchPanel'
 import { ControlsPanel } from './ControlsPanel'
@@ -26,6 +27,7 @@ import { TramPanel } from './TramPanel'
 export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PageProps<Kind>) => ReactNode } } = {
   measure: { room: 'whole', Page: MeasurePanel },
   bench: { room: 'whole', Page: BenchPanel },
+  apart: { room: 'whole', Page: ApartPanel },
   printer: { room: 'side', Page: PrinterPanel },
   counter: { room: 'side', Page: CounterPanel },
   place: { room: 'side', Page: PlacePanel },

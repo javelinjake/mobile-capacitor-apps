@@ -34,6 +34,8 @@ const NOTICES = 3
 const MOUTH = { up: 17, ahead: 9 }
 /** Art pixels from somebody's feet to a little above their head. */
 const HEAD_ROOM = 30
+/** Where your arm is, from your feet, whichever way you are facing. Half of what is under it is behind you. */
+const ARM = { up: { x: 7, over: -0.1 }, down: { x: -7, over: -0.1 }, left: { x: 1, over: 0.1 }, right: { x: -1, over: 0.1 } }
 
 /**
  * Draws the village. It moves nothing by itself: every frame it lets the session run for as long as the last one took,
@@ -48,6 +50,8 @@ export class VillageScene extends Phaser.Scene {
   /** How many steps you had ever taken when you came in here. */
   private stepsBefore = 0
   private carried!: Image
+  /** Something off the kerb, on its way home. */
+  private underArm!: Image
   private bubble!: Image
   private dust: Image[] = []
   private steps: Image[] = []
@@ -66,6 +70,7 @@ export class VillageScene extends Phaser.Scene {
     this.crowd = createCrowd(this)
     this.air = createAir(this, OVER_AND_UNDER)
     this.carried = this.add.image(0, 0, 'shadow').setOrigin(0.5, 1).setVisible(false)
+    this.underArm = this.add.image(0, 0, 'shadow').setOrigin(0.5, 1).setVisible(false)
     this.bubble = this.add.image(0, 0, 'bubble').setOrigin(0.5, 1).setDepth(OVER.bubble)
     paintDust().forEach((puff, size) => this.textures.addCanvas(`dust-${size}`, puff))
     this.dust = Array.from({ length: DUST_PUFFS }, () => this.add.image(0, 0, 'dust-0').setDepth(OVER.dust).setVisible(false))
@@ -163,6 +168,10 @@ export class VillageScene extends Phaser.Scene {
     this.carried.setVisible(held !== undefined)
     if (held)
       this.carried.setTexture(this.iconOf(held.for ? 'parcel' : held.part)).setPosition(feet.x, feet.y - 31 - (step ? 1 : 0)).setDepth(feet.y + 0.75)
+    const [tucked] = save.apart.underArm
+    this.underArm.setVisible(tucked !== undefined)
+    if (tucked)
+      this.underArm.setTexture(this.iconOf(`apart-${tucked}`)).setPosition(feet.x + ARM[walker.facing].x, feet.y - 3 - (step ? 1 : 0)).setDepth(feet.y + ARM[walker.facing].over)
     const bob = this.options.isCalm() ? 0 : Math.round(1.5 * Math.sin(now * 5))
     this.bubble.setVisible(canPress).setPosition(feet.x, feet.y - (held ? 45 : 34) + bob)
     return feet

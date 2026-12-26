@@ -18,6 +18,8 @@ export type Page
     /** What was in the parcel you have just opened. */
     | { kind: 'parcel', parcel: Delivery }
     | { kind: 'pegboard' }
+    /** Something off the kerb, on the bench in your room. */
+    | { kind: 'apart', thing: string }
     | { kind: 'bedtime' }
     | { kind: 'stall' }
     | { kind: 'ticket' }

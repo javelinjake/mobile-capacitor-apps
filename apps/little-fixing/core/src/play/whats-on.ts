@@ -9,12 +9,13 @@ import { DAY_STARTS, DAYS_IN_A_MONTH, firstOfTheMonth, isFriday, monthOf, MONTHS
 import { onTheStep, onTheWay } from '../rules/deliveries'
 import { everyPart, isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
+import { isKerbDay } from '../rules/kerb'
 import { questOf, underWay } from '../rules/quests'
 import { pitchToday } from '../rules/stall'
 import { isUnsigned } from '../story/parts'
 import { whoElse } from './glance'
 import { repairsIn } from './guide'
-import { sleepsInUntil } from './sleeping-in'
+import { isOnlyKerbDay, sleepsInUntil } from './sleeping-in'
 
 /**
  * What a day holds, for the calendar in the notebook: what you did, on one that is over, and what is down for one that is
@@ -33,9 +34,11 @@ export type OnADay
     | { kind: 'to-mend', count: number }
   /** The side quests you have said yes to, by their ids. */
     | { kind: 'quests', going: string[] }
+  /** Kerb day: something is outside somebody’s door, or was until you took it home. */
+    | { kind: 'kerb', youTookIt: boolean }
     | { kind: 'after-a-word', who: Who[] }
   /** `keeps` when somebody has a side quest to ask about that you have told them can wait. */
-    | { kind: 'quiet', until: number, keeps?: true }
+    | { kind: 'quiet', until: number, keeps?: true, isKerbDay?: true }
     | { kind: 'big-day', big: BigDay, noWay: NoWay | null, isOver: boolean, youWent: boolean }
   /** Your own, on the pier or in a village, and when it is open. */
     | { kind: 'stall', pitch: Pitch, isOver: boolean, inTheBox: number }
@@ -100,6 +103,11 @@ function stall(save: Save, day: number): OnADay[] {
   return [{ kind: 'stall', pitch, isOver, inTheBox: Object.values(save.stock).reduce((sum, count) => sum + count, 0) }]
 }
 
+function kerb(save: Save, day: number): OnADay[] {
+  const youTookIt = save.apart.kerbDay === day
+  return youTookIt || (day >= save.day && isKerbDay(save, day)) ? [{ kind: 'kerb', youTookIt }] : []
+}
+
 function mended(village: Village, save: Save, day: number): OnADay[] {
   const wentIn = everyPart(village).filter(({ id }) => save.fitted[id]?.day === day && isDone(village, save, id))
   const parts = wentIn.filter(({ id }) => !questOf(village, id)).map(({ id }) => id)
@@ -122,7 +130,7 @@ function today(village: Village, save: Save, here: RoomId | null): OnADay[] {
     ...(repairs.length > 0 ? [{ kind: 'to-mend' as const, count: repairs.length }] : []),
     ...(going.length > 0 ? [{ kind: 'quests' as const, going }] : []),
     ...(who.length > 0 ? [{ kind: 'after-a-word' as const, who }] : []),
-    ...(until ? [{ kind: 'quiet' as const, until, ...(who.length > 0 ? { keeps: true as const } : {}) }] : []),
+    ...(until ? [{ kind: 'quiet' as const, until, ...(who.length > 0 ? { keeps: true as const } : {}), ...(isOnlyKerbDay(village, save, until) ? { isKerbDay: true as const } : {}) }] : []),
   ]
 }
 
@@ -134,6 +142,7 @@ export function whatsOn(village: Village, save: Save, day: number, here: RoomId 
     ...parcels(save, day),
     ...market(save, day),
     ...stall(save, day),
+    ...kerb(save, day),
     ...(day === save.day ? today(village, save, here) : []),
     ...mended(village, save, day),
   ]

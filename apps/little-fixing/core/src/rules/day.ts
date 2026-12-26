@@ -4,6 +4,7 @@ import { createDice } from './dice'
 import { letThemHelp } from './helpers'
 import { find, isDone, pegboard } from './items'
 import { isFreeToAsk, wantsAnother } from './jobs'
+import { putDown } from './kerb'
 import { morningOrders } from './order-book'
 import { runPrinters } from './printing'
 
@@ -47,7 +48,7 @@ function untilNext(save: Save): number {
  */
 function toMorning(village: Village, save: Save): Save {
   const night = run(village, save, FULL_DAY + DAY_STARTS - save.minute)
-  const morning = { ...night, day: save.day + 1, minute: DAY_STARTS, today: [] }
+  const morning = { ...putDown(night), day: save.day + 1, minute: DAY_STARTS, today: [] }
   return letThemHelp(village, morningOrders(village, withNewJobs(village, morning)))
 }
 

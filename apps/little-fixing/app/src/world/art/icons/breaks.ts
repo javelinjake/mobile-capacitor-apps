@@ -209,7 +209,7 @@ const HOW: Record<BreakId, Paint> = {
       for (let step = 1; step < long - 1; step++)
         box(brush, SHINE, FALLS + at + step, FALLS + Math.round(height * (0.2 + 0.3 * (step / long) ** 2)), 1, 1)
     })
-    sparkle(brush, FALLS + at + long + 1, FALLS)
+    sparkle(brush, FALLS + at + long, FALLS + Math.round(height * 0.16))
   },
 }
 

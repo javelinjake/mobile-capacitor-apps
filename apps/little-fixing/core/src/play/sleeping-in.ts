@@ -2,6 +2,7 @@ import type { Save, Village } from '../rules/types'
 import { bigDayOn } from '../rules/big-days'
 import { BEDTIME, DAY_STARTS, FULL_DAY } from '../rules/calendar'
 import { passTime, sleep, withNewJobs } from '../rules/day'
+import { onTheKerb } from '../rules/kerb'
 import { runPrinters } from '../rules/printing'
 import { hasSaidNotNow } from '../rules/quests'
 import { hasStallToCome } from '../rules/stall'
@@ -48,6 +49,12 @@ function hasSomethingOn(village: Village, save: Save): boolean {
     || isAnybodyAfterAWord(village, save)
 }
 
+/**
+ * Kerb day is worth waking up for, and it is nobody’s job: so the lie-in stops there, and if you would sooner turn over the
+ * bed offers the rest of the week.
+ */
+const isWorthWakingFor = (village: Village, morning: Save) => onTheKerb(morning) !== null || hasSomethingOn(village, morning)
+
 /** A morning from now, with what is on the printers done or further on, and whatever it puts in the notebook by itself. */
 function morningOf(village: Village, save: Save, day: number): Save {
   const printed = runPrinters(village, save, (day - save.day) * FULL_DAY + DAY_STARTS - save.minute)
@@ -67,9 +74,15 @@ export function sleepsInUntil(village: Village, save: Save): number | null {
   const tomorrow = save.day + 1
   const last = save.day + village.rules.day.longestSleepIn
   let until = tomorrow
-  while (until < last && !hasSomethingOn(village, morningOf(village, save, until)))
+  while (until < last && !isWorthWakingFor(village, morningOf(village, save, until)))
     until++
   return save.minute >= BEDTIME && until === tomorrow ? null : until
+}
+
+/** Nobody needs you even then. It is only that it is kerb day. */
+export function isOnlyKerbDay(village: Village, save: Save, until: number): boolean {
+  const morning = morningOf(village, save, until)
+  return onTheKerb(morning) !== null && !hasSomethingOn(village, morning)
 }
 
 /**

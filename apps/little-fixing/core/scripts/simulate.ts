@@ -1,12 +1,13 @@
 import process from 'node:process'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
-import { ALWAYS_WRONG, atTheEnd, balanceTable, CARELESS, GOES_DOWN_THE_LINE, KINDS, LAZY, LOOKS_INTO_EVERYTHING, mapWalks, mayTable, openedTable, ORDERS_THE_NIGHT_BEFORE, readingInMay, roughWalks, simulate, targetsTable, whyMoreParts } from '../src/simulate'
+import { ALWAYS_WRONG, atTheEnd, balanceTable, CARELESS, GOES_DOWN_THE_LINE, KINDS, LAZY, LOOKS_INTO_EVERYTHING, mapWalks, mayTable, openedTable, ORDERS_THE_NIGHT_BEFORE, readingInMay, roughWalks, simulate, TAKES_THINGS_APART, targetsTable, whyMoreParts } from '../src/simulate'
 
 /**
  * How long the game takes and when in the year things happen, for the spec's five kinds of player, for one who goes down
- * the line as well, for two who are not so good at the bench, for one who orders filament the night before, for one who
- * looks into everything and for one who never picks the right plastic. Read it after changing any price or time.
+ * the line as well, for two who are not so good at the bench, for one who orders filament the night before, for one
+ * who never misses a kerb day, for one who looks into everything and for one who never picks the right plastic. Read it
+ * after changing any price or time.
  *
  *   pnpm simulate             200 games each, a few minutes
  *   pnpm simulate 20          20 games each
@@ -20,7 +21,7 @@ const isOnMaps = args.includes('--maps')
 
 const rough = roughWalks(village)
 const walk = isOnMaps ? mapWalks(village, atTheEnd(village, newSave(1)), rough) : rough
-const summaries = [...KINDS, GOES_DOWN_THE_LINE, CARELESS, LAZY, ORDERS_THE_NIGHT_BEFORE, LOOKS_INTO_EVERYTHING, ALWAYS_WRONG].map(kind => simulate(village, walk, kind, games))
+const summaries = [...KINDS, GOES_DOWN_THE_LINE, CARELESS, LAZY, ORDERS_THE_NIGHT_BEFORE, TAKES_THINGS_APART, LOOKS_INTO_EVERYTHING, ALWAYS_WRONG].map(kind => simulate(village, walk, kind, games))
 
 // The other kinds go without something on purpose, and walk further for it.
 const heldBy = summaries.filter(({ kind }) => kind === KINDS[0] || kind === LOOKS_INTO_EVERYTHING)

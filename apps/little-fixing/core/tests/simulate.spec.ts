@@ -7,7 +7,7 @@ import { PATS_VAN } from '../src/rules/deliveries'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { TILES_A_SECOND } from '../src/rules/walk'
-import { ALWAYS_WRONG, atTheEnd, balanceTable, BIKE_TILES_A_SECOND, daysOutside, furthestOff, GOES_DOWN_THE_LINE, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, mayTable, median, NEAR_ENOUGH, openedTable, ORDERS_THE_NIGHT_BEFORE, placeOn, playThrough, readingInMay, roughWalks, secondsTo, simulate, storyParts, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
+import { ALWAYS_WRONG, atTheEnd, balanceTable, BIKE_TILES_A_SECOND, daysOutside, furthestOff, GOES_DOWN_THE_LINE, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, mayTable, median, NEAR_ENOUGH, openedTable, ORDERS_THE_NIGHT_BEFORE, placeOn, playThrough, readingInMay, roughWalks, secondsTo, simulate, storyParts, TAKES_THINGS_APART, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
 import { orderAhead } from '../src/simulate/by-van'
 import { errands, LETTERS_A_SECOND, whoAsks } from '../src/simulate/errands'
 import { teaches } from '../src/story'
@@ -207,6 +207,23 @@ describe('the five kinds of player', () => {
     expect(summaries.map(({ finished }) => finished)).toEqual(kinds.map(() => 2))
     expect(summaries.filter(({ offMonth }) => offMonth.days > NEAR_ENOUGH).map(({ kind }) => kind.name)).toEqual([])
     expect(summaries.filter(({ emptyMornings }) => emptyMornings > 2).map(({ kind }) => kind.name)).toEqual([])
+  })
+})
+
+describe('somebody who never misses a kerb day', () => {
+  it('has nearly all of the twelve apart by the time the light is on, and the village mended as soon as anybody', () => {
+    // 1. Set up: somebody who walks past, and somebody who takes everything home
+    const kinds = [everything, TAKES_THINGS_APART]
+
+    // 2. Do one thing: play a village with each
+    const [passer, taker] = kinds.map(kind => playThrough(village, walk, kind, 1))
+    const { designs, apart } = taker!.save
+
+    // 3. Check: ten or more drawings, three in the jar for each, within three days of each other, and the free month still between 50 and 75 minutes
+    expect([passer!.save.designs, designs.length >= 10, apart.jar]).toEqual([[], true, designs.length * 3])
+    expect(Math.abs(taker!.save.day - passer!.save.day)).toBeLessThanOrEqual(3)
+    expect((taker!.may + readingInMay(village)) / 60).toBeGreaterThan(50)
+    expect((taker!.may + readingInMay(village)) / 60).toBeLessThan(75)
   })
 })
 

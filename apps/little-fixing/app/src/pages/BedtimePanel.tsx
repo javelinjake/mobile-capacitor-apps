@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
-import { BEDTIME, dayName, pounds, sitDown, sleepsInUntil, told, village } from '@ld/little-fixing-core'
+import { BEDTIME, dayName, isOnlyKerbDay, pounds, sitDown, sleepsInUntil, told, village } from '@ld/little-fixing-core'
 import { useCallback } from 'react'
 import { printingWords, takingsLines, worthKnowing } from '@/features/board/bedtime-words'
 import { MovingPicture } from '@/features/board/MovingPicture'
@@ -42,7 +42,7 @@ export function BedtimePanel({ shown: { save }, style, play }: PageProps<'bedtim
         </>
       )}
     >
-      {until ? <p className="text-lg">{told.sleepInUntil(save.day, until)}</p> : null}
+      {until ? <p className="text-lg">{told.sleepInUntil(save.day, until, isOnlyKerbDay(village, save, until))}</p> : null}
       {isLate ? <Today save={save} /> : null}
     </PicturePage>
   )

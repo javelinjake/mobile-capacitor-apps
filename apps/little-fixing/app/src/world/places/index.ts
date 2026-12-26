@@ -5,6 +5,7 @@ import { harbour } from './harbour'
 import { hill } from './hill'
 import { home } from './home'
 import { homeMore } from './home-more'
+import { withKerbSprites } from './kerb'
 import { lighthouse } from './lighthouse'
 import { pier } from './pier'
 import { withQuestSprites } from './quests'
@@ -17,4 +18,4 @@ import { villagePlaces } from './villages'
 import { works } from './works'
 
 /** How every place looks. */
-export const places: Record<RoomId, Place> = withQuestSprites({ ...home, ...homeMore, ...street, ...streetInsides, ...harbour, ...allotments, ...station, ...tram, ...railcar, ...pier, ...works, ...hill, ...lighthouse, ...villagePlaces })
+export const places: Record<RoomId, Place> = withKerbSprites(withQuestSprites({ ...home, ...homeMore, ...street, ...streetInsides, ...harbour, ...allotments, ...station, ...tram, ...railcar, ...pier, ...works, ...hill, ...lighthouse, ...villagePlaces }))
