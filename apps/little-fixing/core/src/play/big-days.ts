@@ -26,6 +26,9 @@ import { tell } from './outcome'
 const said = (says: Says | undefined, who: Who): string[] => [says?.[who] ?? []].flat()
 const quietly = (save: Save): Outcome => ({ save, says: [] })
 
+/** How it had gone when you were last at it. */
+const asItStands = ({ went, place, answer }: BigDaySoFar): HowItWent => ({ went: went!, ...(place === undefined ? {} : { place }), ...(answer === undefined ? {} : { answer }) })
+
 /** Starting your part, whichever way you came to it. */
 function start(village: Village, save: Save, { big: { id }, setUp }: BigDayAt, thing?: string): Outcome {
   const half = halfDone(save, id)
@@ -130,9 +133,6 @@ function listOf(gifts: readonly Reward[]): string {
   const names = gifts.map(giftName)
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join('')
 }
-
-/** How it had gone when you were last at it. */
-const asItStands = ({ went, place, answer }: BigDaySoFar): HowItWent => ({ went: went!, ...(place === undefined ? {} : { place }), ...(answer === undefined ? {} : { answer }) })
 
 /** Your part is over, however it went. `also` is anything else there is to say about it first: unless the page says, the words for its `answer`. */
 export function bigDayDone(village: Village, save: Save, id: string, how: HowItWent, also: readonly Line[] = bigDayWords[id]?.answers?.[how.answer ?? ''] ?? []): Outcome {

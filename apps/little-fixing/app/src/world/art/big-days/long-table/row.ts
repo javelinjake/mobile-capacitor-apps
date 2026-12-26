@@ -4,12 +4,12 @@ import type { RowPlan } from './plan'
 import type { Whose } from './tables'
 import { longTableGame } from '@ld/little-fixing-core'
 import { dressOf } from '../../../dress'
+import { paintGull } from '../../harbour/chips'
 import { paintPartyFlags, partyNow } from '../../kit/big-days'
 import { write } from '../../kit/letters'
 import { wearing } from '../../kit/months'
 import { oval, roundThing } from '../../kit/shapes'
 import { box, CORAL, CREAM, outlined, picture, PLUM, scatter, YELLOW } from '../../paint'
-import { paintGull } from '../../harbour/chips'
 import { paintPerson, paintVisitor } from '../../people'
 import { clothAt } from './plan'
 import { ring, tableFromTheSide } from './tables'
@@ -49,7 +49,7 @@ function paintBehind(plan: RowPlan, save: Save): HTMLCanvasElement {
     oval(brush, '#FFD98A', sun - 7, horizon - 11, 14, 14)
     // Between two heads, and at the far end from where the gravy mostly stops: a white gull is lost against it.
     if (horizon > 60)
-      paintLighthouse(brush, middleOf(DISHES.length - 1) - Math.floor(each / 2) - 4, horizon)
+      paintLighthouse(brush, middleOf(longTableGame.TABLES_IN_A_ROW - 1) - Math.floor(each / 2) - 4, horizon)
     box(brush, '#3B84A8', 0, horizon, width, height - horizon)
     box(brush, '#7FC0D4', 0, horizon, width, 1)
     for (let glint = 0; glint < 40; glint++) {
