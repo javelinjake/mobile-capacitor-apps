@@ -126,7 +126,7 @@ describe('hook a duck', () => {
     // 3. Check: not one new pond among them, and a duck on the hook stays on it with the water running as well
     expect(after.map(([pond, ...others]) => others.every(other => other === pond))).toEqual(after.map(() => true))
     const onIt = { ...caught, isHeld: false }
-    expect(moveWater(onIt, 500)).toBe(onIt)
+    expect([moveWater(onIt, 500) === onIt, holdWater(onIt) === onIt]).toEqual([true, true])
   })
 
   it('has the ducks in another order tomorrow, and in the same one however often you look today', () => {
