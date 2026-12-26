@@ -5,11 +5,11 @@
 
 // April
 
-// May
-export * as mendingGame from './mending-morning'
-
 // June
 export * as longTableGame from './long-table'
+
+// May
+export * as mendingGame from './mending-morning'
 
 // July
 

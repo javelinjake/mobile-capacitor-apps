@@ -12,21 +12,21 @@ const lall = voice('Mrs Lall')
 /** May. Two tables on the pavement outside the café, and everybody with something broken in a bag. */
 export const mendingMorning: BigDayWords = {
   news: {
-    'Sunita': [
+    Sunita: [
       'It’s Mending Morning on Saturday, love. Nine o’clock, on the pavement. I put the tables out, and I do the tea.',
       'Everybody brings something broken, in a bag. You look at how it went, and say what to make the next one of.',
       'Len lends his magnifying glass, but the handle’s off. If a printer’s doing nothing, love, it wants a new one.',
     ],
-    'Bex': [
+    Bex: [
       'It’s Mending Morning on Saturday, love, outside the café. From nine. Bring a coat. It can be a broken one.',
       'You look at what’s broken, and say how, and what to make the next one of. You’d be good. You look at things.',
       'There’s a magnifying glass, but it’s got no handle. It’s only a small print, if a printer’s free.',
     ],
-    'Len': [
+    Len: [
       'Mending Morning, Saturday. Nine till twelve, by the café. You look at a break. It tells you what did it.',
       'I’ve a good glass for looking with. No handle on it. If you’re passing a printer.',
     ],
-    'Pat': [
+    Pat: [
       'Saturday’s Mending Morning. Nine o’clock, by the café. Everybody brings something in a bag, and won’t say.',
       'I know what they all are. I’ve seen the bags. Len’s glass wants a handle, if you’ve a printer going spare.',
     ],
@@ -187,10 +187,10 @@ export const mendingMorning: BigDayWords = {
     'Mrs Lall': 'I have had the cake. I have also had Pat’s cake. Pat was talking, and the cake was not.',
   },
   nextDay: {
-    'Sunita': 'I’ve found four odd gloves and a spanner under the tables, love. They’re in lost property. It’s a teapot.',
-    'Len': 'Quiet, after a do. I’ve been round picking up screws. Got five. There were only four things with screws in.',
-    'Marta': 'I looked at a broken cup this morning and I thought, snapped. I felt like a doctor.',
-    'Wren': 'I’ve looked at everything in our house. Most of it’s worn. I told Mum she was too.',
+    Sunita: 'I’ve found four odd gloves and a spanner under the tables, love. They’re in lost property. It’s a teapot.',
+    Len: 'Quiet, after a do. I’ve been round picking up screws. Got five. There were only four things with screws in.',
+    Marta: 'I looked at a broken cup this morning and I thought, snapped. I felt like a doctor.',
+    Wren: 'I’ve looked at everything in our house. Most of it’s worn. I told Mum she was too.',
   },
   missed: {
     'Sunita': 'We had Mending Morning without you, love. It isn’t the same. It was still good. It’ll come round again.',

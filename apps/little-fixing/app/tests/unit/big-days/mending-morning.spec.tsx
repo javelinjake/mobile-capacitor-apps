@@ -29,7 +29,7 @@ function read({ broke, plastic }: mendingGame.Reading) {
   press(new RegExp(`^${plastic}`))
 }
 
-describe('Mending Morning', () => {
+describe('mending Morning', () => {
   it('is eight bags, and everything in them mended when you read every one of them right', () => {
     // 1. Set up: the page, and what is in the bags
     const page = opened()

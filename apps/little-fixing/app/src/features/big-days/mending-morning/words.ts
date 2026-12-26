@@ -1,5 +1,5 @@
 import type { mendingGame } from '@ld/little-fixing-core'
-import { BREAKS, breakCalled, mendingGame as game, mendingThings, village } from '@ld/little-fixing-core'
+import { breakCalled, BREAKS, mendingGame as game, mendingThings, village } from '@ld/little-fixing-core'
 
 /** What the page of Mending Morning says itself. What everybody says about their own things is in `core/src/story/big-days/mending-morning-things.ts`. */
 

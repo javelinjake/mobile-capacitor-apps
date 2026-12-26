@@ -50,11 +50,13 @@ function tape(brush: Brush, x: number, y: number, isAcross: boolean, reach: numb
   }
 }
 
-const flat = (whole: HTMLCanvasElement, colour: string) => picture(whole.width, whole.height, (brush) => {
-  brush.drawImage(whole, 0, 0)
-  brush.globalCompositeOperation = 'source-in'
-  box(brush, colour, 0, 0, whole.width, whole.height)
-})
+function flat(whole: HTMLCanvasElement, colour: string) {
+  return picture(whole.width, whole.height, (brush) => {
+    brush.drawImage(whole, 0, 0)
+    brush.globalCompositeOperation = 'source-in'
+    box(brush, colour, 0, 0, whole.width, whole.height)
+  })
+}
 
 /** The bit that broke, however it went, where it goes on the thing. The inside of a break is pale, and so is the cloth, so it has a dark line round it. */
 function paintBroken(brush: Brush, whole: HTMLCanvasElement, broke: BreakId, where: BrokenAt, x: number, y: number) {

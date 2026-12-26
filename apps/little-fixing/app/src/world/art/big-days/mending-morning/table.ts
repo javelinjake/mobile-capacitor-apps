@@ -1,11 +1,11 @@
 import type { mendingGame, Save, Who } from '@ld/little-fixing-core'
 import type { Brush } from '../../paint'
+import { dressOf } from '../../../dress'
 import { cake, paintPartyFlags, partyNow, urn } from '../../kit/big-days'
 import { wearing } from '../../kit/months'
 import { oval, roundThing } from '../../kit/shapes'
 import { box, CORAL, CREAM, outlined, picture, PLUM, TEAL, YELLOW } from '../../paint'
 import { paintPerson } from '../../people'
-import { dressOf } from '../../../dress'
 
 /** The table on Mending Morning, as you stand at it: the queue on the far side, and whatever is out of its bag in the middle. */
 

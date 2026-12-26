@@ -1,6 +1,6 @@
 import type { mendingGame } from '@ld/little-fixing-core'
-import type { Brush } from '../../paint'
 import type { BrokenAt } from '../../icons/breaks'
+import type { Brush } from '../../paint'
 import { oval, roundThing } from '../../kit/shapes'
 import { box, CORAL, CREAM, outlined, PLUM, TEAL, YELLOW } from '../../paint'
 
@@ -48,7 +48,7 @@ function wheel(brush: Brush, colour: string, across: number, teeth: number) {
   oval(brush, LIT, inset + 3, inset + 2, Math.floor(across / 2), Math.floor(across / 4))
 }
 
-const screw = (brush: Brush, x: number, y: number) => {
+function screw(brush: Brush, x: number, y: number) {
   roundThing(brush, STEEL, x, y, 5, 5)
   box(brush, PLUM, x + 1, y + 2, 3, 1)
 }
