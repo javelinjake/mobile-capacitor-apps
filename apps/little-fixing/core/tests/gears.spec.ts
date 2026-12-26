@@ -3,15 +3,18 @@ import type { GearsMove } from '../src/bench/gears'
 import { describe, expect, it } from 'vitest'
 import { solve } from '../src/bench/board-maker'
 import { boards } from '../src/bench/boards'
-import { gearsSkill, inTheTray, inTheWay, litPegs, onThePegs, turnIt } from '../src/bench/gears'
+import { gearsSkill, inTheTray, inTheWay, litPegs, onThePegs, roomBetween, turnIt } from '../src/bench/gears'
+import { decodeSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { atTheBench, playing } from './bench-start'
+import { fitted, saveWith } from './save-with'
 
 const roller = boards['belt-roller']!
 const every = Object.values(boards)
 const puts = (cogs: Cog[]): GearsMove[] => cogs.map(({ across, down, size }) => ({ do: 'put', peg: { across, down }, size }))
 const turned = (board: Board, cogs: Cog[]) => playing(gearsSkill.move, onThePegs(board), [...puts(cogs), { do: 'turn' }])
 const settled = (board: Board, cogs: Cog[]) => gearsSkill.result(gearsSkill.move(turned(board, cogs), { do: 'settle' }))
+const isSame = (one: Cog, other: Cog) => one.across === other.across && one.down === other.down && one.size === other.size
 const cog = (across: number, down: number, size: number): Cog => ({ across, down, size })
 
 /** A gear of 2, one of 1 and one of 3 that all touch each other. */
@@ -109,7 +112,56 @@ describe('things that move', () => {
   })
 })
 
+describe('a board that nothing has happened to', () => {
+  it('is the very same board: a gear with no peg, one that is already there, one you have not got, and turning it twice', () => {
+    // 1. Set up: a small gear on its peg, turned, which leaves a peg of its own for a big one and no other small one
+    const small = cog(2, 5, 1)
+    const start = playing(gearsSkill.move, onThePegs(roller), [...puts([small]), { do: 'turn' }])
+    const [offTheBoard, sameAgain, notInTheTray] = [cog(3, 4, 1), small, cog(7, 5, 1)]
+
+    // 2. Do one thing: try each of the things that come to nothing
+    const after = [...puts([offTheBoard, sameAgain, notInTheTray]), { do: 'take', peg: notInTheTray } as const, { do: 'turn' } as const].map(move => gearsSkill.move(start, move))
+
+    // 3. Check: the third would have had room, and all the same not one of the five is a new board
+    expect(inTheWay(start, notInTheTray)).toBeNull()
+    expect(after.every(state => state === start)).toBe(true)
+  })
+})
+
+describe('a gear that goes backwards', () => {
+  it('is still going backwards when you open the game again', () => {
+    // 1. Set up: a belt roller fitted like that, another on the shelf, and one settled and not printed yet
+    const save = saveWith({
+      fitted: { 'belt-roller': { ...fitted('belt-roller')['belt-roller']!, mistake: 'backwards' } },
+      shelf: [{ part: 'belt-roller', plastic: 'Nylon', skills: ['gears'], mistake: 'backwards' }],
+      settled: { 'belt-roller': { gears: 'backwards' } },
+    })
+
+    // 2. Do one thing: put it away and read it back
+    const back = decodeSave(village, JSON.parse(JSON.stringify(save)))
+
+    // 3. Check: exactly as it was
+    expect(back).toEqual({ ok: true, value: save })
+  })
+})
+
 describe('“Show me one”', () => {
+  it('takes off whatever is in the way of the right one, so there are never two gears on top of each other', () => {
+    // 1. Set up: every board, with every one gear that goes on it anywhere
+    const starts = every.flatMap(board => board.pegs.flatMap(peg => board.tray.map(size => gearsSkill.move(onThePegs(board), { do: 'put', peg, size }))))
+      .filter(({ on }) => on.length > 0)
+
+    // 2. Do one thing: ask to be shown one, the once
+    const shown = starts.map(state => gearsSkill.move(state, { do: 'show' }))
+
+    // 3. Check: one of the right ones is on, and everything that is on has room for its teeth
+    for (const { board, on } of shown) {
+      const all = [board.turns, ...on, board.must]
+      expect(on.some(gear => board.answer.some(one => isSame(one, gear))), board.id).toBe(true)
+      expect(all.flatMap((one, index) => all.slice(index + 1).filter(other => roomBetween(one, other) < 0)), board.id).toEqual([])
+    }
+  })
+
   it('gets you to one that works on every board, from nothing or from a muddle, and is never neat', () => {
     // 1. Set up: every board, empty, and with a row on it that goes backwards
     const starts = every.flatMap(board => [onThePegs(board), playing(gearsSkill.move, onThePegs(board), puts(solve(board).backwards[0]!))])

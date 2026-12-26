@@ -1,6 +1,6 @@
 import type { Print, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { asksFor, buyGear, find, fit, fitSkill, gearsSkill, isInTheGame, knackOf, measure, nextToSettle, rightLay, runPrinters, settle, shapeSkill, SKILLS, startPrint, theUsualWay, toSettle, village, waySkill } from '../src'
+import { asksFor, buyGear, find, fit, fitSkill, gearsSkill, inOrder, isInTheGame, knackOf, measure, nextToSettle, rightLay, runPrinters, settle, shapeSkill, SKILLS, startPrint, theUsualWay, toSettle, village, waySkill } from '../src'
 import { everywhere, fitted, plenty, saveWith } from './save-with'
 
 /** One or more jobs, measured, with plenty of plastic and a large printer. */
@@ -117,6 +117,18 @@ describe('when it comes up', () => {
 
     // 3. Check: the fit, then nothing on the printer’s page, then the layer
     expect([measuring, atThePrinter, starting]).toEqual(['fit', null, 'layer'])
+  })
+
+  it('is on the printer’s page for a drawing, for gears and for which way up, and all of it is before the first layer', () => {
+    // 1. Set up: a repair for each of the three, measured
+    const save = jobs('claw-finger', 'guards-whistle', 'belt-roller')
+
+    // 2. Do one thing: ask what comes up as you finish measuring, and then on the printer’s page
+    const asked = ['claw-finger', 'guards-whistle', 'belt-roller'].map(id => (['measuring', 'before'] as const).map(moment => nextToSettle(village, save, id, moment, 'large')))
+
+    // 3. Check: never while you measure, and on the page, while there is still time to change your mind
+    expect(asked).toEqual([[null, 'way'], [null, 'shape'], [null, 'gears']])
+    expect(inOrder(['layer', 'way', 'gears', 'shape', 'fit'])).toEqual(['fit', 'shape', 'gears', 'way', 'layer'])
   })
 
   it('waits for you at the printer when you left it, and is never asked twice for one print', () => {

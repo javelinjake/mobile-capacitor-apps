@@ -113,6 +113,20 @@ describe('picking up something that stood on props', () => {
     expect(propped!.says).toEqual([...plain!.says, ...propsOff])
     expect(propped!.save.carrying).toEqual(plain!.save.carrying)
   })
+
+  it('says nothing about props on the one you had no hand free for', () => {
+    // 1. Set up: one hand free, a catch that needed no props, and under it a peg that did
+    const shelf: Print[] = [{ part: 'hatch-catch', plastic: 'ASA' }, { part: 'stall-pegs', plastic: 'ASA', skills: ['way'], hasProps: true }]
+    const save = job('stall-pegs', { asked: ['hatch-catch', 'stall-pegs'], shelf, canCarry: 1 })
+    const target: Target = { thing: rooms.bedroom.things.find(({ id }) => id === 'shelf')! }
+
+    // 2. Do one thing: pick up what you can
+    const { save: after, says } = press(village, save, target, 0)
+
+    // 3. Check: the peg is still on the shelf, and so are its props
+    expect(after.shelf).toEqual([shelf[1]])
+    expect(words(says)).not.toContain(propsOff[0]!.words)
+  })
 })
 
 describe('fitting it', () => {

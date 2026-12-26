@@ -73,6 +73,18 @@ describe('which way up', () => {
     expect(after[2]).toBe(printed)
   })
 
+  it('is the very same thing when you put it down how it was, or bend one you have bent', () => {
+    // 1. Set up: a claw finger on its side, and bent
+    const start = playing(waySkill.move, waySkill.begin(atTheBench('claw-finger')), [{ do: 'lay', lay: 'side' }, { do: 'bend' }])
+
+    // 2. Do one thing: put it down on its side again, and bend it again
+    const after = [waySkill.move(start, { do: 'lay', lay: 'side' }), waySkill.move(start, { do: 'bend' })]
+
+    // 3. Check: nothing new, and it is not down as bent twice
+    expect(after.every(state => state === start)).toBe(true)
+    expect(start.bent).toEqual(['side'])
+  })
+
   it('lights the right one the first time, and the two that hold once you have a feel for it', () => {
     // 1. Set up: the works door crank, which snaps standing up and goes on its side
     const facts = find(village, 'works-door-crank').way!

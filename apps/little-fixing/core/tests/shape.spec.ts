@@ -96,6 +96,19 @@ describe('drawing one that has gone', () => {
     expect(after[1]).toEqual(start)
   })
 
+  it('is the very same page when you hold it up twice, or start again with nothing on it', () => {
+    // 1. Set up: an empty page, and one that has been held up
+    const start = onTheMat(drawings['hello-letter']!)
+    const held = shapeSkill.move(drawnWith('hello-letter', 2), { do: 'hold-up' })
+
+    // 2. Do one thing: start the empty one again, and hold the other up again
+    const after = [shapeSkill.move(start, { do: 'start-again' }), shapeSkill.move(held, { do: 'hold-up' })]
+
+    // 3. Check: nothing new
+    expect(after[0]).toBe(start)
+    expect(after[1]).toBe(held)
+  })
+
   it('lights the squares to change the first time, and just the row once you have a feel for it', () => {
     // 1. Set up: a wheel with one square wrong, in the corner of the top row
     const [first] = SQUARES.filter(square => isYours({ drawing: drawings['suitcase-wheel']! }, square))
