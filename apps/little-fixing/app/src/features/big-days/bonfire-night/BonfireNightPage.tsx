@@ -3,7 +3,7 @@ import type { KeyboardEvent } from 'react'
 import type { ArtPoint, ArtSize } from '../BigDayPicture'
 import type { BigDayPageProps } from '../page-props'
 import type { RackPlan } from '@/world/art/big-days/bonfire-night/rack'
-import { bonfireGame as game, setUps, yearOf } from '@ld/little-fixing-core'
+import { bonfireGame as game, isDone, setUps, village, yearOf } from '@ld/little-fixing-core'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { haptics } from '@/lib/feedback'
@@ -114,7 +114,7 @@ export function BonfireNightPage({ save, brought, style, isCalm, soFar, done, le
 
   const seen = useMemo(() => ({
     who: setUps[ID]!.comes.filter(({ isAfter }) => !isAfter).map(({ who }) => who),
-    hasLight: save.fitted['lens-gear'] !== undefined,
+    hasLight: isDone(village, save, 'lens-gear'),
     hasPier: save.open.includes('pier'),
     // Nothing that you do here changes who has come.
     // eslint-disable-next-line react-hooks/exhaustive-deps

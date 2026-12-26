@@ -4,7 +4,7 @@ import type { ArtPoint, ArtSize } from '../BigDayPicture'
 import type { BigDayPageProps } from '../page-props'
 import type { Part } from './words'
 import type { BenchPlan } from '@/world/art/big-days/lantern-walk/bench'
-import { lanternGame as game, setUps, yearOf } from '@ld/little-fixing-core'
+import { lanternGame as game, isDone, setUps, village, yearOf } from '@ld/little-fixing-core'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { RoomFor } from '@/components/RoomFor'
@@ -287,7 +287,7 @@ function usePart(at: Part['at'] | null, { save, lantern, holder }: { save: BigDa
     holder,
     walkers: walkersFor(begun),
     met: setUps[ID]!.comes.filter(({ room, isAfter }) => room === 'harbour' && !isAfter).map(({ who }) => who),
-    hasLight: begun.fitted['lens-gear'] !== undefined,
+    hasLight: isDone(village, begun, 'lens-gear'),
   })), [make, at, begun, lantern, holder])
 }
 

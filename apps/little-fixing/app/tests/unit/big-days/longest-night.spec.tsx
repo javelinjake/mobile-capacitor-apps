@@ -125,7 +125,7 @@ describe('the page for the Longest Night', () => {
       press('Go on')
       heard.push(says())
     }
-    press('Stay a bit longer')
+    press('Stay a bit')
 
     // 3. Check: everybody is under the tree, three things work that did not, and it is written down
     expect(heard.join(' ')).toContain('There are 3 things out there that work, and didn’t.')

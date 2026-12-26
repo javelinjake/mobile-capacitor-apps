@@ -161,7 +161,7 @@ export function LongestNightPage({ save, brought, style, isCalm, soFar, done, le
           label={isOnTheHill ? hillWords(isGoingRound) : treeWords(top, isEnding ? NEIGHBOURS : NEIGHBOURS.filter(who => told.includes(who)))}
           paint={paint}
           isMoving={!isCalm}
-          isShow={isEnding}
+          isShow={isOnTheHill}
           onLeave={goAway}
           onPoint={isLamps ? point : undefined}
         >
@@ -180,7 +180,8 @@ export function LongestNightPage({ save, brought, style, isCalm, soFar, done, le
       onKeyDown={onKeyDown}
       foot={foot()}
     >
-      {isLamps && <p className="text-base leading-tight">{count(told.length, out.length)}</p>}
+      {/* Its room is there before it is, so that the tree is the same size all evening. */}
+      {!isOnTheHill && <p className={`text-base leading-tight ${isLamps ? '' : 'invisible'}`}>{count(told.length, out.length)}</p>}
     </MatPage>
   )
 
@@ -190,7 +191,7 @@ export function LongestNightPage({ save, brought, style, isCalm, soFar, done, le
     if (stage === 'topped')
       return button('Light the first lamp', lightTheFirst)
     if (isEnding)
-      return button(stage === last.length - 1 ? 'Stay a bit longer' : stage === 0 && went === 'lit' ? 'Look round' : 'Go on', () => goOn(stage + 1))
+      return button(stage === last.length - 1 ? 'Stay a bit' : stage === 0 && went === 'lit' ? 'Look round' : 'Go on', () => goOn(stage + 1))
     return (
       <>
         <button type="button" {...wayTo('finish')} data-haptics="none" className="btn btn-accent flex-auto px-1" onClick={() => goOn(0)}>{went === 'lit' ? 'Up the hill' : 'Light the rest'}</button>
