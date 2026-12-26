@@ -3,6 +3,7 @@ import type { LoopName, PlaceSound } from '@/lib/sound/places'
 import { describe, expect, it } from 'vitest'
 import { ENDING } from '@/lib/sound/ending'
 import { drawHum, humNotes, humRate } from '@/lib/sound/hum'
+import { drawPurr, drawScrape, lineSound } from '@/lib/sound/line-player'
 import { LEVELS } from '@/lib/sound/mixer'
 import { toHertz } from '@/lib/sound/notes'
 import { mouthOf, mumble, mumbleSeconds, VOICES } from '@/lib/sound/people'
@@ -78,14 +79,14 @@ describe('a small sound', () => {
 
 describe('a voice', () => {
   it('has a pitch nobody else has', () => {
-    // 1. Set up: all twenty people
+    // 1. Set up: everybody, at home and down the line
     const keys = EVERYBODY.map(who => VOICES[who].key)
 
     // 2. Do one thing: put them in order
     const inOrder = keys.toSorted((one, other) => one - other)
 
-    // 3. Check: twenty of them, at least half a step apart, and the child is the highest
-    expect(inOrder).toHaveLength(20)
+    // 3. Check: one each, at least half a step apart, and the youngest is the highest
+    expect(new Set(inOrder).size).toBe(EVERYBODY.length)
     expect(inOrder.every((key, index) => index === 0 || key - inOrder[index - 1]! >= 1)).toBe(true)
     expect(inOrder.at(-1)).toBe(VOICES.Wren.key)
   })
@@ -167,7 +168,7 @@ describe('a place', () => {
     expect(decibels(loudestOf(samples) * LEVELS.place, loudestOf(click) * EFFECTS)).toBeLessThan(-15)
   })
 
-  it('has bees at the allotments, rain on the station roof, and the sea under the pier', () => {
+  it('has bees at the allotments, a draught at the station, and the sea under the pier', () => {
     // 1. Set up: what each of the three is told to play
     const loopsIn = ({ loops }: PlaceSound) => Object.keys(loops)
 
@@ -176,7 +177,8 @@ describe('a place', () => {
 
     // 3. Check: the right noises, and no gulls among the bees
     expect(allotments).toContain('bees')
-    expect(station).toContain('rain')
+    // It used to rain there always. Now it rains when it is raining: see `sound-weather.spec.ts`.
+    expect(station).toContain('wind')
     expect(pier).toEqual(expect.arrayContaining(['sea', 'planks']))
     expect(soundOf('allotments', 'allotments').gulls).toBeUndefined()
   })
@@ -227,6 +229,36 @@ describe('the printer’s hum', () => {
 
     // 3. Check: much the same as any other moment
     expect(jump).toBeLessThan(3)
+  })
+})
+
+describe('the first layer going down', () => {
+  it('purrs when it is right, scrapes when it is squashed, and goes thin and low in the air', () => {
+    // 1. Set up: a line that is right, one squashed nearly flat, and one three times as high as it should be
+    // 2. Do one thing: work out what each sounds like
+    const [right, flat, loose] = [1, 0.1, 3].map(lineSound)
+
+    // 3. Check: each is different, in the way it says
+    expect(right).toEqual({ rate: 1, purr: 1, scrape: 0 })
+    expect(flat!.scrape).toBeGreaterThan(0.5)
+    expect(flat!.rate).toBeGreaterThan(1.3)
+    expect(loose!.scrape).toBe(0)
+    expect(loose!.rate).toBeLessThan(0.8)
+    expect(loose!.purr).toBeLessThan(0.5)
+  })
+
+  it('goes round without a tick, and stays under the click', () => {
+    // 1. Set up: both halves of it, as loud as they are played
+    const both = [drawPurr(), drawScrape()].map(samples => samples.map(sample => sample * LEVELS.line))
+
+    // 2. Do one thing: measure where each goes round, and how loud it gets
+    const measures = both.map(samples => ({ jump: tick(samples), peak: peakOf(samples) }))
+
+    // 3. Check: no seam, and never the loudest thing there is
+    for (const { jump, peak } of measures) {
+      expect(jump).toBeLessThan(4)
+      expect(peak).toBeLessThan(peakOf(click))
+    }
   })
 })
 

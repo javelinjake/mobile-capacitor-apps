@@ -1,5 +1,6 @@
 import type { Brush } from '../paint'
 import { writeMiddle } from '../kit/letters'
+import { snowOnRoof } from '../kit/roofs'
 import { within } from '../kit/shapes'
 import { box, CORAL, courses, CREAM, outlined, picture, PLUM, shade, YELLOW } from '../paint'
 
@@ -37,6 +38,7 @@ function leanTo(brush: Brush, x: number, y: number) {
   box(brush, PLUM, x, y + ROOF, wide + 1, 1)
   // Where it meets the house, somebody ran out of tiles.
   box(brush, '#98A1B3', x, y, 2, ROOF - 3)
+  snowOnRoof(brush, x, y, wide - 6, { deep: ROOF, lean: 0 })
 }
 
 /** Up and over. Shut it has weeds along the bottom. Open you can see right in. */

@@ -48,16 +48,21 @@ function untilNext(save: Save): number {
 function toMorning(village: Village, save: Save): Save {
   const night = run(village, save, FULL_DAY + DAY_STARTS - save.minute)
   const morning = { ...night, day: save.day + 1, minute: DAY_STARTS, today: [] }
-  const asked = somebodyWantsAnother(village, crackWrongOnes(village, morning))
-  return letThemHelp(village, morningOrders(village, asked))
+  return letThemHelp(village, morningOrders(village, withNewJobs(village, morning)))
+}
+
+/** What a morning puts in the notebook by itself: whatever has given way, and after the ending, another of something. */
+export function withNewJobs(village: Village, morning: Save): Save {
+  return somebodyWantsAnother(village, crackWrongOnes(village, morning))
 }
 
 /** A cracked part goes back in the notebook. It waits while its person already wants something else. */
 function crackWrongOnes(village: Village, save: Save): Save {
   let { asked } = save
   const waiting = save.cracks.filter((crack) => {
-    const { who } = find(village, crack.part)
-    if (crack.day > save.day || asked.some(id => find(village, id).who === who))
+    const { who, comesFrom } = find(village, crack.part)
+    // A side quest can wait for a year, so it is only kept waiting by one of its own kind.
+    if (crack.day > save.day || asked.map(id => find(village, id)).some(other => other.who === who && other.comesFrom === comesFrom))
       return true
     asked = [...asked, crack.part]
     return false
@@ -68,12 +73,12 @@ function crackWrongOnes(village: Village, save: Save): Save {
 /**
  * The mornings after the ending. Somebody you have already mended something for wants another one, just the same: you
  * print it, take it to them, and they pay what it sells for. One of these waits at a time, so there is always somewhere
- * to walk to and never a pile of it, and the usual three mornings between one person's requests send you round everybody.
+ * to walk to and never a pile of it, and the usual few mornings between one person's requests send you round everybody.
  */
 function somebodyWantsAnother(village: Village, save: Save): Save {
   if (!isDone(village, save, 'lens-gear') || save.asked.some(id => wantsAnother(village, save, id)))
     return save
-  const parts = pegboard(village, save).filter(part => save.fitted[part.id]!.plastic === part.plastic && isFreeToAsk(village, save, part))
+  const parts = pegboard(village, save).filter(part => save.fitted[part.id]!.plastic === part.plastic && !save.asked.includes(part.id) && isFreeToAsk(village, save, part))
   if (parts.length === 0)
     return save
   // Somebody first, then one of their things, so the people with one part each come up as often as Bex.

@@ -138,6 +138,11 @@ function tappedTarget(room: Room, save: Save, tapped: Tile, people: readonly Nei
   return door?.shut?.(save) ? { door } : null
 }
 
+/** Nobody there, nothing to use and no door: a tap on it could only mean "stand here". */
+export function isOpenGround(room: Room, save: Save, tapped: Tile, people: readonly Neighbour[]): boolean {
+  return !tappedTarget(room, save, tapped, people) && !tappedDoor(room, tapped)
+}
+
 /** The shortest walk to a tile beside any of these, turned to face it. */
 export function beside(ways: Ways, at: readonly Tile[]): Omit<Walk, 'then'> | null {
   let best: Omit<Walk, 'then'> | null = null

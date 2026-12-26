@@ -1,9 +1,10 @@
 import type { Part } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
-import { countFitted, nextFor, pounds, village } from '@ld/little-fixing-core'
+import { canDoAgain, countInTheBox, nextFor, pounds, printAgain, village } from '@ld/little-fixing-core'
 import { useState } from 'react'
 import { Hooks } from '@/features/board/Hooks'
-import { newestPeg, pegState, pegStory, pegTitle, soldSoFar } from '@/features/board/peg-words'
+import { rowOf } from '@/features/board/peg-rows'
+import { againWords, howFull, newestPeg, pegState, pegStory, pegTitle, soldSoFar } from '@/features/board/peg-words'
 import { PicturePage } from '@/features/board/PicturePage'
 import { goToThem, ordersFor, printerFor, whyNoMore } from '@/features/board/printing-more'
 
@@ -15,7 +16,9 @@ export function PegboardPanel({ shown: { save, room }, style, play }: PageProps<
   // While it prints there is nowhere to walk to, only a time to wait for.
   const next = isWanted ? nextFor(village, save, part.id) : null
   const waitingFor = next && !next.to ? `${next.words}.` : null
-  const why = part && state === 'made' && !isWanted ? whyNoMore(save, room, part.id) : null
+  // What a village needed is no use to anybody but that village, and there is only one of anything made for a side quest.
+  const canSell = part !== null && state === 'made' && !isWanted && !rowOf(part)
+  const why = canSell ? whyNoMore(save, room, part.id) : null
   const ordered = part && !isWanted ? ordersFor(save, part.id) : 0
 
   function printMore(item: string) {
@@ -28,7 +31,7 @@ export function PegboardPanel({ shown: { save, room }, style, play }: PageProps<
 
   const main = next?.to && part
     ? <button type="button" className="btn btn-primary flex-1" onClick={() => play.follow(part.id)}>Show me</button>
-    : part && state === 'made' && !isWanted
+    : canSell
       ? <button type="button" className="btn btn-primary flex-1 px-1" disabled={why !== null} onClick={() => printMore(part.id)}>Print more to sell</button>
       : null
 
@@ -36,7 +39,7 @@ export function PegboardPanel({ shown: { save, room }, style, play }: PageProps<
     <PicturePage
       name="pegs"
       title={part ? pegTitle(save, part) : 'Your pegboard'}
-      beside={`${countFitted(village, save)} of ${village.parts.length}`}
+      beside={howFull(save, part)}
       picture={<Hooks save={save} chosen={part?.id ?? null} onChoose={choose} />}
       note={why ?? waitingFor ?? (ordered > 0 ? `${ordered} on order.` : null)}
       style={style}
@@ -49,14 +52,17 @@ export function PegboardPanel({ shown: { save, room }, style, play }: PageProps<
       )}
     >
       <p className="text-lg" aria-live="polite">{part ? pegStory(save, part) : 'Sixty hooks. Everything you mend goes up here, and then you can print more of it to sell.'}</p>
-      {part && state === 'made' ? <Numbers part={part} made={save.fitted[part.id]!.plastic} sold={soldSoFar(save, part.id)} inTheBox={save.stock[part.id] ?? 0} /> : null}
+      {part && state === 'made' ? <Numbers part={part} made={save.fitted[part.id]!.plastic} sold={soldSoFar(save, part.id)} inTheBox={countInTheBox(save, part.id)} /> : null}
+      {part && canDoAgain(village, save, part.id)
+        ? <button type="button" className="lf-aside self-start text-left text-lg" onClick={() => play.act(before => printAgain(village, before, part.id))}>{againWords(save, part.id)}</button>
+        : null}
     </PicturePage>
   )
 }
 
 function Numbers({ part, made, sold, inTheBox }: { part: Part, made: string, sold: number | null, inTheBox: number }) {
-  const numbers = part.pieces
-    ? [['Made in', made], ['Pieces', part.pieces]]
+  const numbers = part.pieces || rowOf(part)
+    ? [['Made in', made], ['Pieces', part.pieces ?? part.count ?? 1]]
     : [['Made in', made], sold === null ? ['In stock', inTheBox] : ['Sold', sold], ['Price', pounds(part.sells)]]
   return (
     <dl className="flex gap-2">

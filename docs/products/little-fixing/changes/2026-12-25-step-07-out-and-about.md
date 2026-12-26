@@ -1,0 +1,83 @@
+# Step 7: out and about
+
+Status: building
+Size: large
+Priority: 8
+Summary: Four small games away from the bench: sorting the beach into filament, taking things apart, hook a duck and the claw. And a stall where every answer is right for somebody.
+
+## Why
+
+Walking is 39% of the time and there is nothing to do on the way. The stall is the one thing that plays differently, there are only about two evenings of it, and one answer always wins.
+
+Each of these feeds the printer or uses something you printed.
+
+## The beach
+
+**Pick up, sort, wind, print.** Real people do this with bottle tops.
+
+1. **The tideline**, below the promenade from day 5, and by the harbour once it is open. Three to five things to pick up each morning, eight after a windy night (step 2's weather). Walk over and press A.
+2. **Sorting**, at Dov's from the day the harbour opens. Bits come along a belt **that waits for you**. Put each in the right tub: tops, rope, or not plastic at all. Turn a bit over to see its mark. Ten a go.
+3. **Winding.** Ten sorted bits make three prints of Beach filament. Seven or more in the right tub and it comes out speckled and even. Fewer and it comes out lumpy, which prints the same and looks funny.
+
+Now and then the tide leaves something that is not for melting. There are 24, and they go on a page in the notebook with a line about each:
+
+| Kind | Finds |
+| --- | --- |
+| Lost toys | A brick with two studs, half a yo-yo, a small plastic goose, a wheel off something quick, a soldier with a flower, a dice with no four |
+| From boats | A cork float, a brass ring, a label in another alphabet, a glass ball, a bell with no clapper, a very old button |
+| From the village | One of Kit's forks, a page of Noor's, a key to nothing, a marrow ribbon, a tram ticket from 1987, a gnome's hat |
+| Sandbank only | A sea bean, a shark's tooth, a piece of the old pier, a bottle top with a crown on it, half a compass, a first try at the lens gear |
+
+## Taking things apart
+
+**Wednesday is kerb day.** Something broken is outside somebody's door with a note: PLEASE TAKE. Carry it home and take it apart on the bench.
+
+- You see it from above, with screws, clips and panels lying over each other. **A thing comes off when nothing is on top of it.** Tap a screw to turn it out, slide a panel away.
+- Pull something still held down and it creaks. Nothing breaks.
+- In the middle is the one bit that failed. Tap it, and pick why from three pictures: worn, snapped or melted. It is the same reading of a break that Mending Morning asks for (step 9).
+- You get its design, and 3 screws or springs that a few side quests can use in place of a print.
+
+One each Wednesday, and one a week at the tip by the works from day 28, until there have been twelve: toaster, desk lamp, cassette player, wind-up mouse, alarm clock, electric whisk, toy train, bread bin, bath toy, reading light, joke box, radio in the shape of a bee. They give the twelve designs in step 6, in that order.
+
+Each is a list of layers in `core/src/games/apart.ts`. `check` proves each one can be taken to bits.
+
+## The pier's games
+
+You mended them. Now they work, one go each a day, free.
+
+| Game | Opens with | How it plays | With no timing |
+| --- | --- | --- | --- |
+| Hook a duck | Hook a duck rings | Ducks go round. Lower the hook when one is under it. The number underneath is the prize | "Hold the water" stops them, and you pick |
+| The claw | Claw finger | Slide it along, slide it back, drop it. It grips as well as the finger you fitted: a neat one holds, a droopy one does not | There is none |
+
+Prizes: a finish, a dragon egg, a card for the notice board, a duck. There are nine ducks to collect, and they line up on your bath.
+
+## The stall
+
+It opens on the first Saturday after the pegs are in, or from **day 13 on Pat's step** if they are not, so nobody waits for it. Three to five people stop.
+
+Each person wants one of four things, and **you can tell from what they say and how they stand**.
+
+| Who | How you can tell | What to say | Otherwise |
+| --- | --- | --- | --- |
+| A neighbour | Turns it over to look for who made it | "It was Fitz's." Full price, and a friend's box on Monday | Pays the ticket |
+| A bargain hunter | Looks at the ticket first | "Call it £18." Buys two | Puts it back |
+| A collector | Has gloves on, or asks which number it is | "It's on the ticket." Pays it and does not blink | A fifth off makes them suspicious |
+| Somebody not sure | Holds it upside down | "Shall I show you?" They stay and watch, and so do two more people | Pays the ticket |
+
+You are never told off for a wrong one. `check` tests that each customer's words point at one kind and no other, as it does for plastics. A thing in a finish sells for a third more, and you choose what goes on the table.
+
+## Tests
+
+- The same morning has the same things on the beach however often you come back, and what you pick up stays picked up.
+- A windy night leaves eight.
+- Ten bits, seven right: three prints of even filament. Six right: three of lumpy.
+- Nothing comes off while something is on top of it, and every one of the twelve can be finished.
+- A neat claw finger holds more often than a droopy one, over a thousand goes with the same dice.
+- With the water held, hook a duck reads no clock.
+- For each kind of customer, exactly one answer does best.
+- Each find and each duck is counted once.
+
+## Done when
+
+The simulated player spends less than a third of the time walking, and a playtester goes to the beach on the way to something else.

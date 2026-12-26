@@ -1,8 +1,8 @@
 import type { Answer, Customer, Outcome, Save, StallDay, Village } from '@ld/little-fixing-core'
-import { stallClosed, stallDay, stallIsOn, stallPackedUp, whoStops } from '@ld/little-fixing-core'
+import { openPitch, pitchToday, stallClosed, stallDay, stallPackedUp, whoStops } from '@ld/little-fixing-core'
 
 /**
- * One Saturday evening on the stall. It is worked out once, when the page first opens, and nothing goes in the save until
+ * One evening on the stall, or one Wednesday in the lane. It is worked out once, when the page first opens, and nothing goes in the save until
  * the last person has their answer: then all of it goes in together, with the rule that also refuses a second time.
  */
 export interface Evening {
@@ -27,7 +27,7 @@ export function createStall(village: Village) {
   /** Whether the rule would still take it: not once it is over, nor if what they picked up has gone out of the box since. */
   const isGood = (save: Save, { stall, answers }: Evening) => stallClosed(village, save, stall, answers).save !== save
 
-  /** You leave the rest to Bex, who tells everybody what is on the ticket. */
+  /** You leave the rest to whoever minds it, who tells everybody what is on the ticket. */
   function closed(from: Evening, save: Save): Evening {
     const after = stallClosed(village, save, from.stall, from.answers).save
     return { ...from, takings: { sold: countOf(save.stock) - countOf(after.stock), money: after.cash - save.cash } }
@@ -39,7 +39,7 @@ export function createStall(village: Village) {
       if (evening?.day === save.day && isGood(save, evening))
         return evening
       const stall = stallDay(village, save)
-      if (!stallIsOn(save) || stall.talkers.length === 0)
+      if (!openPitch(save) || stall.talkers.length === 0)
         return null
       evening = { day: save.day, stall, people: whoStops(village, save, stall.talkers), answers: [], takings: null }
       return evening
@@ -57,14 +57,29 @@ export function createStall(village: Village) {
       evening = next
     },
 
-    /** You opened it, went off, and it is ten o’clock or you are going to bed. Null when there is nothing left to see to. */
+    /** You opened it, went off, and it is time to pack up or you are going to bed. Null when there is nothing left to see to. */
     packUp(save: Save): Outcome | null {
       if (evening?.day !== save.day)
         return null
       const outcome = stallPackedUp(village, save, evening.stall, evening.answers)
       return outcome.save === save ? null : outcome
     },
+
+    /** What the stall took goes in with the rest of the day's money, before you see what it came to. */
+    beforeBed(outcome: Outcome): Outcome {
+      const { then } = outcome
+      const packed = typeof then === 'object' && then.kind === 'bedtime' ? this.packUp(outcome.save) : null
+      return packed ? { ...packed, then } : outcome
+    },
+
+    /** Packed up, if the time to came round between one save and the next: a minute later, or an hour on the railcar. */
+    packUpIfOver(before: Save, after: Save): Outcome | null {
+      const closes = pitchToday(after)?.closes ?? 0
+      return before.minute < closes && after.minute >= closes ? this.packUp(after) : null
+    },
   }
 }
 
-export type Stall = Pick<ReturnType<typeof createStall>, 'tonight' | 'withAnswer' | 'closed' | 'keep'>
+export type StallKeeper = ReturnType<typeof createStall>
+/** As much of it as the page needs. */
+export type Stall = Pick<StallKeeper, 'tonight' | 'withAnswer' | 'closed' | 'keep'>

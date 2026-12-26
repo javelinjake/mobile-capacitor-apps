@@ -1,7 +1,7 @@
 import type { AreaId, Part, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { passTime, sleep } from '../src/rules/day'
-import { find, isDone } from '../src/rules/items'
+import { everyPart, find, isDone } from '../src/rules/items'
 import { ask, asksToday, fit, measure, pickUp } from '../src/rules/jobs'
 import { startPrint } from '../src/rules/printing'
 import { newSave } from '../src/rules/save'
@@ -115,7 +115,7 @@ describe('plastic', () => {
     return null
   }
 
-  it('cracks 5 to 9 days later when it was the wrong one', () => {
+  it('cracks 2 to 4 days later when it was the wrong one', () => {
     // 1. Set up: a PLA handle, fitted on day one with the lowest and the highest roll of the dice
     const soonest = fit(village, holdingHandle('PLA'), 'gate-handle', 0)
     const latest = fit(village, holdingHandle('PLA'), 'gate-handle', 0.999)
@@ -123,8 +123,8 @@ describe('plastic', () => {
     // 2. Do one thing: let the days go by
     const days = [crackDay(soonest), crackDay(latest)]
 
-    // 3. Check: five days after day one is day 6, nine days after is day 10
-    expect(days).toEqual([6, 10])
+    // 3. Check: two days after day one is day 3, four days after is day 5
+    expect(days).toEqual([3, 5])
   })
 
   it('never cracks when it was the right one', () => {
@@ -166,15 +166,41 @@ describe('who asks', () => {
     expect(bex(after)).toEqual([])
   })
 
-  it('leaves three mornings between one person’s requests', () => {
-    // 1. Set up: you fit the gate handle for Bex on day 1
+  it('leaves one, two or three mornings between one person’s requests, and never none', () => {
+    // 1. Set up: you fit the gate handle for Bex on day 1, in thirty villages
+    const saves = Array.from({ length: 30 }, (_, seed) => fit(village, { ...holdingHandle('ASA'), seed }, 'gate-handle', 0))
+
+    // 2. Do one thing: find the first day she asks for something in each
+    const first = saves.map(save => [1, 2, 3, 4, 5].find(day => asksToday(village, { ...save, day }).some(part => part.who === 'Bex')))
+
+    // 3. Check: the next morning in some, the third in others, and never the same day or later than that
+    expect([...new Set(first)].sort()).toEqual([2, 3, 4])
+  })
+
+  it('does not always have two people back on the same morning', () => {
+    // 1. Set up: Bex, Len and Pat all seen to on day 3, in thirty villages
+    const everybody = { Bex: 3, Len: 3, Pat: 3 }
+    const saves = Array.from({ length: 30 }, (_, seed) => saveWith({ seed, open: ['home', 'street'], fitted: fitted('gate-handle'), lastFitted: everybody }))
+    const backOn = (save: Save, who: string) => [4, 5, 6].find(day => asksToday(village, { ...save, day }).some(part => part.who === who))
+
+    // 2. Do one thing: find the morning each of them is back
+    const mornings = saves.map(save => Object.keys(everybody).map(who => backOn(save, who)))
+
+    // 3. Check: in most villages they are not all back at once, and everybody is back by the third
+    expect(mornings.filter(days => new Set(days).size > 1).length).toBeGreaterThan(15)
+    expect(mornings.flat()).not.toContain(undefined)
+  })
+
+  it('makes up its mind once, however often the village is opened again', () => {
+    // 1. Set up: a village with the handle just fitted, and the same one read back from the phone
     const save = fit(village, holdingHandle('ASA'), 'gate-handle', 0)
+    const opened = JSON.parse(JSON.stringify(save)) as Save
 
-    // 2. Do one thing: see whether she asks for anything on each of the next days
-    const asks = [1, 2, 3, 4].map(day => asksToday(village, { ...save, day }).some(part => part.who === 'Bex'))
+    // 2. Do one thing: see who asks on each of the next three days, twice over
+    const [before, after] = [save, opened].map(one => [2, 3, 4].map(day => ids(asksToday(village, { ...one, day }))))
 
-    // 3. Check: not until the third morning after
-    expect(asks).toEqual([false, false, false, true])
+    // 3. Check: the same people, on the same days
+    expect(after).toEqual(before)
   })
 
   it('keeps the big wheel waiting until you have the garage', () => {
@@ -202,8 +228,9 @@ describe('who asks', () => {
 })
 
 describe('the whole village', () => {
-  it('can be finished, all 60 parts of it', () => {
-    // 1. Set up: a new game with money no object: every printer, and plenty of plastic
+  it('can be finished, all 60 parts of it, and every village down the line', () => {
+    // 1. Set up: a new game with money no object: every printer, and plenty of plastic. What a side quest makes is not asked for, so it is left out
+    const askedFor = everyPart(village).filter(({ comesFrom }) => comesFrom !== 'quest')
     let save: Save = saveWith({
       place: 'works-2',
       printers: [{ id: 'big', kind: 'large', job: null }],
@@ -213,7 +240,7 @@ describe('the whole village', () => {
 
     // 2. Do one thing: every day, make whatever anyone asks for, then go to bed
     const order: string[] = []
-    while (order.length < village.parts.length && save.day < 200) {
+    while (order.length < askedFor.length && save.day < 200) {
       for (const part of asksToday(village, save))
         save = measure(ask(village, save, part.id), part.id)
       for (const id of save.asked) {
@@ -227,9 +254,9 @@ describe('the whole village', () => {
       save = sleep(village, { ...save, minute: 22 * 60 })
     }
 
-    // 3. Check: all 60 are fitted, all nine places are open, and part 60 came last
-    expect(village.parts.every(part => isDone(village, save, part.id))).toBe(true)
+    // 3. Check: everything is fitted, all nine places are open, and part 60 came last of the sixty
+    expect(askedFor.every(part => isDone(village, save, part.id))).toBe(true)
     expect([...save.open].sort()).toEqual([...everywhere].sort())
-    expect(order.at(-1)).toBe(village.parts.at(-1)!.id)
+    expect(order.filter(id => village.parts.some(part => part.id === id)).at(-1)).toBe(village.parts.at(-1)!.id)
   })
 })

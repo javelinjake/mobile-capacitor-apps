@@ -3,7 +3,7 @@ import type { Place, Sprite } from './types'
 import { BENCHES, GARAGE_PICTURE, paintDoorLight, paintGarage, paintGarageInsideLit, paintSeedTrays } from '../art/home/garage'
 import { paintCar, paintSpider, paintTyreBed } from '../art/home/projects'
 import { paintBoxes, paintSpools } from '../art/kit/small-things'
-import { catSprite, printerSprites, shelfSprite } from './common'
+import { catSprite, finishSprites, printerSprites, shelfSprite } from './common'
 import { takeTurns } from './types'
 
 /** The garage: four printers, a car, and a spider who was here first. */
@@ -41,6 +41,7 @@ export const garage: Place = {
     ...printers,
     ...trays,
     shelfSprite(64, 17, isYourWorkshop),
+    ...finishSprites(64, 17, isYourWorkshop),
     { name: 'car', x: 0, feet: 114, looks: { plain: paintCar } },
     // Up on the roof of the car, which is the warmest place in here and the hardest to be moved from.
     { ...catSprite(30, 62), layer: 'over' },

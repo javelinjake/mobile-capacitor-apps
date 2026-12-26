@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { checkVillage, reach, suits, villageWords } from '../src/check'
 import { rooms } from '../src/places/rooms'
 import { village } from '../src/rules/village'
+import { partsOf, villages } from '../src/rules/villages'
 import { partWords } from '../src/story'
 import { saveWith } from './save-with'
 
@@ -11,32 +12,30 @@ const words = villageWords(village)
 function withPart(id: string, changes: Partial<Part>): Village {
   return { ...village, parts: village.parts.map(part => part.id === id ? { ...part, ...changes } : part) }
 }
-const known = checkVillage(village, words)
-/** What the check says about a village, less what it says about the real one. */
-const news = (changed: Village, said = words) => checkVillage(changed, said).filter(problem => !known.includes(problem))
+/** What the check says about a village. It has nothing to say about the real one, so all of it is about what changed. */
+const news = (changed: Village, said = words) => checkVillage(changed, said)
 const withLine = (line: string) => news(village, { ...words, lines: [...words.lines, { from: 'Bex', words: line }] })
 
 describe('the village', () => {
-  it('has nothing wrong with it but what we know about', () => {
-    // 1. Set up: what was wrong with it the last time anybody looked
-    const names = ['Dodgem corner', 'Guard’s whistle']
-
+  it('has nothing wrong with it', () => {
+    // 1. Set up: the real village and all its words
     // 2. Do one thing: check it all
     const problems = checkVillage(village, words)
 
-    // 3. Check: two clues that say only "knocks", which suits two plastics. Put one right, and take it off this list
-    expect(problems.map(problem => problem.split(':')[0])).toEqual(names)
+    // 3. Check: nothing to put right, and there was plenty to read
+    expect(problems).toEqual([])
     expect(words.lines.length).toBeGreaterThan(700)
-    expect(words.people).toHaveLength(20)
+    expect(words.people).toHaveLength(23)
   })
 
-  it('has somewhere to go and something to fit until all nine places and all 60 parts are done', () => {
+  it('has somewhere to go and something to fit until every place and every part is done, down the line as well', () => {
     // 1. Set up: the real village
     // 2. Do one thing: go as far as anybody could
     const { parts, areas } = reach(village)
 
-    // 3. Check: that is everything
-    expect([parts.size, areas.size]).toEqual([60, 9])
+    // 3. Check: that is everything anybody asks for: the nine places and the villages, the 60 parts and theirs
+    expect(areas.size).toBe(9 + villages.length)
+    expect(parts.size).toBe(60 + villages.reduce((sum, one) => sum + partsOf(one).length, 0))
   })
 })
 

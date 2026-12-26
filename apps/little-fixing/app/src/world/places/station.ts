@@ -20,6 +20,7 @@ import { paintTruck } from '../art/station/truck'
 import { DOOR, NAME, paintCrank, paintName, paintWorksDoor } from '../art/station/works-front'
 import { benchSprite, catSprite } from './common'
 import { pigeons } from './station-pigeons'
+import { railcar } from './station-railcar'
 import { hasCome, isAbout, trainAt } from './station-train'
 import { tram } from './station-tram'
 import { takeTurns } from './types'
@@ -152,7 +153,7 @@ export const station = {
     picture: { x: -LEFT, y: -TOP, width, height },
     bounds: { x: -80, y: -64, width: 784, height: 464 },
     hasWayOutBelow: true,
-    sprites: [...line, ...hall, ...buffet, ...platform, ...works, ...forecourt, ...farSide],
+    sprites: [...railcar, ...line, ...hall, ...buffet, ...platform, ...works, ...forecourt, ...farSide],
     glows: [
       ...LAMPS.map(([x, feet]) => streetLampGlow(x + LEFT, feet + TOP)),
       ...HALL_LAMPS.map(x => ({ x: x + 6 + LEFT, y: 44 + TOP, reach: { x: 64, y: 58 } })),

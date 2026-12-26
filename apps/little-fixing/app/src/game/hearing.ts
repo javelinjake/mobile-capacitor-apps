@@ -1,8 +1,9 @@
-import type { Room, Save, Tile } from '@ld/little-fixing-core'
+import type { Room, Save, Showing, Tile } from '@ld/little-fixing-core'
 import type { Shown } from './shown'
-import type { sound } from '@/lib/sound'
-import { ownPrinters, rooms, underfoot } from '@ld/little-fixing-core'
-import { isYoursDone } from './noticing'
+import type { sound, SoundName } from '@/lib/sound'
+import { find, isNeatJob, lookOf, monthOf, onTheStep, ownPrinters, rooms, underfoot, village, weatherOn, whatShows } from '@ld/little-fixing-core'
+import { isYoursDone, pickedUp } from './noticing'
+import { villageNoises } from './villages'
 
 /** What of the sound the village needs, so a test can stand in for it. */
 export type Speakers = Pick<typeof sound, 'setPlace' | 'setHum' | 'play' | 'speak' | 'playEnding'>
@@ -27,11 +28,31 @@ export function humAt(room: Room, save: Save, you: Tile): { level: number, isNea
     : { level: 0, isNearlyDone: false }
 }
 
-/** Listens to a game, and plays what happens in it. It changes nothing. */
-export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe: (listener: () => void) => () => void }, speakers: Speakers): () => void {
+/** What each thing that can be wrong with a mended part sounds like. */
+const SHOWS: Record<Showing, SoundName> = { 'droops': 'droop', 'too-tight': 'squeak', 'too-loose': 'rattle', 'snapped': 'twang', 'sticks-out': 'catch', 'backwards': 'wrong-way' }
+
+/** What is wrong with the thing these words are about, which are said as it goes in and whenever you look at it. */
+function wrongWith(save: Save, words: string): Showing | null {
+  const part = Object.keys(save.fitted).find(id => lookOf(village, save, id) === words)
+  return part ? whatShows(village, save, part) : null
+}
+
+/**
+ * A job that has just gone in and could not have come out better. The quick ones have nothing in them to be neat at, and a
+ * second one that squeaks is nothing to ring a bell for, whatever its hook is made of.
+ */
+function isJustNeat(before: Save, after: Save): boolean {
+  return Object.keys(after.fitted).some((id) => {
+    const { skills = [], eachPiece = [] } = find(village, id)
+    return after.fitted[id] !== before.fitted[id] && skills.length + eachPiece.length > 0 && isNeatJob(village, after, id) && !whatShows(village, after, id)
+  })
+}
+
+/** Listens to a game, and plays what happens in it. It changes nothing. When things should be calm, no print is made over again. */
+export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe: (listener: () => void) => () => void }, speakers: Speakers, isCalm: () => boolean = () => false): () => void {
   let before = getShown()
 
-  const arrive = ({ room }: Shown) => speakers.setPlace(room, rooms[room].area)
+  const arrive = ({ room, save }: Shown) => speakers.setPlace(room, rooms[room].area, { month: monthOf(save.day), weather: weatherOn(save) })
   function hum({ room, at, save }: Shown) {
     const { level, isNearlyDone } = humAt(rooms[room], save, at)
     speakers.setHum(level, isNearlyDone)
@@ -39,11 +60,16 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
 
   function change(now: Shown) {
     const { save, room, at, line, page } = now
+    // You wake up in the room you went to sleep in, under another sky.
+    if (room === before.room && save.day !== before.save.day)
+      arrive(now)
     if (room !== before.room) {
       arrive(now)
       // Along the lane from one place to the next there is no door.
       if (room === 'tram' || before.room === 'tram')
         speakers.play('tram-bell')
+      else if (room === 'railcar' || before.room === 'railcar')
+        speakers.play('horn')
       else if (!rooms[room].outside || !rooms[before.room].outside)
         speakers.play('door')
     }
@@ -52,14 +78,27 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
     }
     if (room !== before.room || at !== before.at || save.printers !== before.save.printers)
       hum(now)
-    if (line && line !== before.line && line.who)
-      speakers.speak(line.who, line.words)
+    if (line && line !== before.line) {
+      if (line.who)
+        speakers.speak(line.who, line.words)
+      const wrong = line.who ? null : wrongWith(save, line.words)
+      if (wrong)
+        speakers.play(SHOWS[wrong])
+    }
+    if (save.fitted !== before.save.fitted && isJustNeat(before.save, save))
+      speakers.play('brass')
+    if (save !== before.save && !isCalm() && pickedUp(before.save, save))
+      speakers.play('whole-print')
     if (save !== before.save && isYoursDone(before.save, save))
       speakers.play('beep')
     if (save.cash > before.save.cash)
       speakers.play('coin')
+    if (save !== before.save && onTheStep(save).length > onTheStep(before.save).length)
+      speakers.play('van')
     if (page && page !== before.page)
       turnTo(page)
+    for (const noise of villageNoises(before, now))
+      speakers.play(noise)
   }
 
   /** The broken organ wheezes when you lean in to measure it. */
@@ -70,8 +109,10 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
       speakers.play('organ-broken')
     else if (page.kind === 'pegboard')
       speakers.play('drawer')
-    else if (page.kind === 'notebook')
+    else if (page.kind === 'notebook' || page.kind === 'ordering')
       speakers.play('page')
+    else if (page.kind === 'parcel')
+      speakers.play('parcel')
   }
 
   arrive(before)

@@ -1,13 +1,18 @@
 import type { BenchId, Part, Save, Village } from '../rules/types'
 import type { Kind } from './kinds'
 import type { Spot } from './walks'
+import { asksFor } from '../bench'
 import { createDice } from '../rules/dice'
-import { find, isDone } from '../rules/items'
+import { everyPart, find, isDone } from '../rules/items'
 import { ask, asksToday, canFind, fit, giveTicket, isForJob, measure, pickUp, stillToPrint, takeOn } from '../rules/jobs'
 import { postParcels } from '../rules/orders'
-import { benchInUse, startPrint, whyNot } from '../rules/printing'
-import { closeStall, hasStory, stallDay, stallIsOn } from '../rules/stall'
-import { plasticFor } from './kinds'
+import { BENCHES, benchInUse, whyNot } from '../rules/printing'
+import { finishMaking } from '../rules/quests'
+import { closeStall, hasStory, openPitch, stallDay } from '../rules/stall'
+import { startJob } from './bench'
+import { vanErrands } from './by-van'
+import { partsFor, plasticFor } from './kinds'
+import { questErrands } from './quests'
 import { toBuy } from './shopping'
 
 /** Everything there is to do away from the printers, and what doing it changes. */
@@ -19,29 +24,43 @@ export interface Errand {
   act: (save: Save) => Save
   /** The part that goes in. */
   fits?: string
+  /** It gets something mended, and is not only for the money. */
+  isRepair?: true
 }
+
+/** How fast anybody reads. */
+export const LETTERS_A_SECOND = 15
 
 /**
  * Real seconds for each thing. Reading is about 15 letters a second, and most people say one or two boxes of 85. A
- * measuring page is the clue, and then the callipers once or twice.
+ * measuring page is the clue, and then the callipers once or twice. `bench` is one skill: a line of plastic takes eight
+ * seconds, and there is something to look at before it.
  */
-export const TAKES = { ask: 8, find: 6, measure: 18, fit: 9, collect: 2, start: 7, post: 4, buy: 8, stall: 50, bedtime: 10, morning: 10 }
-
-const BENCHES: string[] = ['harbour', 'allotments', 'station', 'observatory'] satisfies BenchId[]
+export const TAKES = { ask: 8, find: 6, measure: 18, fit: 9, collect: 2, start: 7, bench: 12, post: 4, buy: 8, stall: 50, bedtime: 10, morning: 10 }
 
 /** `asking` is what `whoAsks` says: the first thing everybody would like. */
 export function errands(village: Village, save: Save, kind: Kind, asking: readonly Part[]): Errand[] {
   const isWithParcels = save.carrying.some(print => print.for)
   return [
     ...save.carrying.filter(print => !print.for).map(({ part }) => fitting(village, part)),
-    ...asking.map(({ id }): Errand => ({ at: `ask-${id}`, seconds: TAKES.ask, act: now => ask(village, now, id) })),
-    ...(kind.finds ? village.parts.filter(({ id }) => canFind(village, save, id)) : []).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, act: now => takeOn(village, now, id) })),
-    ...save.asked.filter(id => !save.measured.includes(id)).map((id): Errand => ({ at: `part-${id}`, seconds: TAKES.measure, act: now => measure(now, id) })),
+    ...asking.map(({ id }): Errand => ({ at: `ask-${id}`, seconds: TAKES.ask, act: now => ask(village, now, id), isRepair: true })),
+    ...findable(village, save, kind).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, act: now => takeOn(village, now, id), isRepair: true })),
+    ...questErrands(village, save, kind),
+    ...save.asked.filter(id => !save.measured.includes(id)).map((id): Errand => ({ at: `part-${id}`, seconds: TAKES.measure, act: now => measure(now, id), isRepair: true })),
     ...atTheBench(village, save, kind),
     ...atTheStall(village, save),
     ...isWithParcels ? [{ at: 'Pat' as const, seconds: TAKES.post, act: postParcels }] : [],
+    ...vanErrands(village, save, kind),
     ...toBuy(village, save, kind).map(({ at, buy }) => ({ at, seconds: TAKES.buy, act: buy })),
   ]
+}
+
+/** Everything broken that they could take on without being asked. */
+function findable(village: Village, save: Save, kind: Kind): Part[] {
+  if (!kind.finds)
+    return []
+  const parts = partsFor(village, kind)
+  return everyPart(village).filter(({ id }) => parts.has(id) && canFind(village, save, id))
 }
 
 /** One this player is after, or one the same person will always ask for before one of those. */
@@ -75,8 +94,9 @@ function fitting(village: Village, id: string): Errand {
     at: `part-${id}`,
     seconds: TAKES.fit,
     fits: id,
+    isRepair: true,
     act: (now) => {
-      const after = fit(village, now, id, createDice(now, `fit ${id}`).next())
+      const after = finishMaking(village, fit(village, now, id, createDice(now, `fit ${id}`).next()), id)
       return isDone(village, after, 'tram-lever') ? giveTicket(after) : after
     },
   }
@@ -91,7 +111,7 @@ function atTheBench(village: Village, save: Save, kind: Kind): Errand[] {
   if (inUse) {
     const made = save.shelf.filter(print => print.bench === inUse && !save.carrying.some(isForJob(print.part)))
     return made.length > 0 && save.carrying.length < save.canCarry
-      ? [{ at: `bench-${inUse}`, seconds: TAKES.collect, act: now => made.reduce((after, { part }) => pickUp(after, part, inUse), now) }]
+      ? [{ at: `bench-${inUse}`, seconds: TAKES.collect, act: now => made.reduce((after, { part }) => pickUp(after, part, inUse), now), isRepair: true }]
       : []
   }
   return save.asked.flatMap((id): Errand[] => {
@@ -99,16 +119,18 @@ function atTheBench(village: Village, save: Save, kind: Kind): Errand[] {
     const plastic = plasticFor(village, kind, id)
     if (!BENCHES.includes(bench) || stillToPrint(village, save, id) === 0 || whyNot(village, save, travelling.id, id, plastic, bench))
       return []
-    return [{ at: `bench-${bench}`, seconds: TAKES.start, act: now => startPrint(village, now, travelling.id, id, plastic, bench) }]
+    const seconds = TAKES.start + asksFor(village, save, id, travelling.id).length * TAKES.bench
+    return [{ at: `bench-${bench}`, seconds, act: now => startJob(village, now, kind, { printer: travelling.id, id, plastic, at: bench }), isRepair: true }]
   })
 }
 
 /** Whose it was, for anything that was somebody's, and a fifth off for a dragon egg. */
 function atTheStall(village: Village, save: Save): Errand[] {
-  if (!stallIsOn(save) || Object.keys(save.stock).length === 0)
+  const pitch = openPitch(save)
+  if (!pitch || Object.keys(save.stock).length === 0)
     return []
   return [{
-    at: 'stall',
+    at: pitch.area === 'pier' ? 'stall' : `stall-${pitch.area}`,
     seconds: TAKES.stall,
     act: (now) => {
       const evening = stallDay(village, now)

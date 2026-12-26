@@ -1,7 +1,8 @@
 import type { GearId, PlasticId, Village } from '../rules/types'
 import { find } from '../rules/items'
+import { partsOf, villages } from '../rules/villages'
 
-/** The five kinds of player in the spec's table, and one who came along since. */
+/** The five kinds of player in the spec's table, and the ones who came along since. */
 
 export interface Kind {
   name: string
@@ -10,13 +11,21 @@ export interface Kind {
   /** What they never buy. */
   without: GearId[]
   takesTram: boolean
+  /** Goes down the line on the railcar, and does not stop until everybody there is happy as well. */
+  travels: boolean
   /** What they print a job in: the plastic that suits it, or always one that does not. */
   picks: 'right' | 'wrong'
   /** Looks into everything broken they can get to, and never waits to be asked. */
   finds: boolean
+  /** How they are at the bench: always right, whatever happens to come out, or whichever button gets it over with. */
+  bench: 'neat' | 'careless' | 'lazy'
+  /** Orders filament by van the day before, once Pat has told them how. */
+  ordersAhead: boolean
+  /** Does every side quest, and always gives the first of the two answers, or always the second. Nobody else does any. */
+  quests?: 'first' | 'second'
 }
 
-const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, picks: 'right', finds: false }
+const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, travels: false, picks: 'right', finds: false, bench: 'neat', ordersAhead: false }
 
 export const KINDS: Kind[] = [
   everything,
@@ -26,8 +35,26 @@ export const KINDS: Kind[] = [
   { ...everything, name: 'No backpack, bike, tram or travelling printer', without: ['backpack', 'bike', 'travelling-printer'], takesTram: false },
 ]
 
-/** Takes on everything they can find, the minute they can get to it. Nobody gets to the end sooner. */
-export const LOOKS_INTO_EVERYTHING: Kind = { ...everything, name: 'Looks into everything', finds: true }
+/** The spec's five all stay at home, where the spec's numbers come from. This one goes everywhere the railcar does. */
+export const GOES_DOWN_THE_LINE: Kind = { ...everything, name: 'Does everything, down the line as well', travels: true }
+
+/** Takes on everything they can find, the minute they can get to it, and goes everywhere there is. Nobody finishes sooner. */
+export const LOOKS_INTO_EVERYTHING: Kind = { ...GOES_DOWN_THE_LINE, name: 'Looks into everything', finds: true }
+
+/** Does everything, and leaves the bench to luck: a loose one here, a nest there, now and then a neat one. */
+export const CARELESS: Kind = { ...everything, name: 'Careless at the bench', bench: 'careless' }
+
+/** Does everything, and settles for whatever the page opened on. */
+export const LAZY: Kind = { ...everything, name: 'Always takes the lazy way out', bench: 'lazy' }
+
+/** Never goes out for a spool that could be on the step in the morning. */
+export const ORDERS_THE_NIGHT_BEFORE: Kind = { ...everything, name: 'Orders filament the night before', ordersAhead: true }
+
+/** Everything, and every side quest as well: one who always gives the first answer, and one who always gives the second. */
+export const DOES_EVERY_QUEST: Kind[] = [
+  { ...everything, name: 'Every side quest, first answer', quests: 'first' },
+  { ...everything, name: 'Every side quest, second answer', quests: 'second' },
+]
 
 /** Does everything, and never once picks the right plastic. For testing that being wrong blocks nobody. */
 export const ALWAYS_WRONG: Kind = { ...everything, name: 'Always picks the wrong plastic', picks: 'wrong' }
@@ -47,8 +74,8 @@ export function storyParts(village: Village): Set<string> {
 }
 
 /** The parts this player is after. */
-export function partsFor(village: Village, { parts }: Kind): Set<string> {
-  return parts === 'story' ? storyParts(village) : new Set(village.parts.map(({ id }) => id))
+export function partsFor(village: Village, { parts, travels }: Kind): Set<string> {
+  return parts === 'story' ? storyParts(village) : new Set([...village.parts.map(({ id }) => id), ...travels ? villages.flatMap(partsOf) : []])
 }
 
 /** What this player prints a job in. Somebody who is always wrong gives everything the first plastic that does not suit. */

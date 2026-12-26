@@ -1,16 +1,16 @@
 import type { Print, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { guide, nextFor, scenes, village, whereIs } from '../src'
-import { everywhere, fitted, printers, saveWith } from './save-with'
+import { guide, nextFor, PATS_VAN, scenes, village, wantsYou, whereIs } from '../src'
+import { downTheLine, everywhere, fitted, printers, questsOver, saveWith } from './save-with'
 
 const early = ['gate-handle', 'radio-knob', 'tram-lever', 'crane-switch', 'reel-handle', 'printer-feet']
-/** The wheel gear measured, which takes a large printer. Nobody else has anything to ask today. */
+/** The wheel gear measured, which takes a large printer. Nobody else has anything to ask today, not even a side quest. */
 function wheelGear(more: Partial<Save> = {}): Save {
   const everybody = Object.fromEntries(village.parts.map(({ who }) => [who, 9]))
-  return saveWith({ day: 9, minute: 600, hasTicket: true, open: everywhere.slice(0, 4), place: 'garage', fitted: fitted(...early), lastFitted: everybody, seen: ['first-morning', 'len-ticket', 'len-aboard', 'first-tram'], asked: ['big-wheel-gear'], measured: ['big-wheel-gear'], cash: 90, ...more })
+  return saveWith({ day: 9, minute: 600, hasTicket: true, open: everywhere.slice(0, 4), place: 'garage', fitted: fitted(...early), lastFitted: everybody, seen: ['first-morning', 'len-ticket', 'len-aboard', 'first-tram'], asked: ['big-wheel-gear'], measured: ['big-wheel-gear'], cash: 90, quests: questsOver, ...more })
 }
 const sold = (id: string): Print => ({ part: 'gate-handle', plastic: 'ASA', for: id })
-/** Two in the afternoon, late on: all of these still to mend and the rest long done, and every scene but these has played. */
+/** Two in the afternoon, late on: all of these still to mend and the rest long done, down the line as well, every scene but these has played, and so have the side quests. */
 function lateOn(unmended: string[], unseen: string[], more: Partial<Save> = {}): Save {
   return saveWith({
     day: 24,
@@ -19,7 +19,8 @@ function lateOn(unmended: string[], unseen: string[], more: Partial<Save> = {}):
     open: everywhere,
     place: 'works-2',
     canCarry: 4,
-    fitted: fitted(...village.parts.map(({ id }) => id).filter(id => !unmended.includes(id))),
+    quests: questsOver,
+    fitted: fitted(...village.parts.map(({ id }) => id).filter(id => !unmended.includes(id)), ...downTheLine),
     seen: scenes.map(({ id }) => id).filter(id => !unseen.includes(id)),
     ...more,
   })
@@ -219,15 +220,74 @@ describe('the line at the bottom, when somebody has gone on ahead', () => {
     expect(isUpThere).toEqual([false, true, false, false])
   })
 
-  it('never has you saving up for a place that nothing left to mend needs', () => {
+  it('leads you to somebody with something to say, before it says nobody needs anything', () => {
+    // 1. Set up: Sunday in May with the house, the high street and the tram mended, and Len not heard yet, in the shop and in your room. Then the same with the vent clips to come, so there is the garage to save for
+    const everybody = Object.fromEntries(village.parts.map(({ who }) => [who, 7]))
+    const free = village.parts.filter(({ area }) => area === 'home' || area === 'street').map(({ id }) => id)
+    const may = (seen: string[], more: Partial<Save> = {}) => saveWith({ day: 7, minute: 600, open: ['home', 'street', 'harbour'], fitted: fitted(...free), lastFitted: everybody, seen: ['first-morning', 'bex-joins', ...seen], place: 'shop', quests: questsOver, ...more })
+    const saves = [may([]), may([], { place: 'box-room' }), may([], { place: 'box-room', fitted: fitted(...free.filter(id => id !== 'vent-clips')) })]
+
+    // 2. Do one thing: ask what is next
+    const next = saves.map(save => guide(village, save))
+
+    // 3. Check: Len, wherever you work and whatever you are saving up for
+    const len = { words: 'Len is after a word', to: { who: 'Len' } }
+    expect(next).toEqual([len, len, len])
+  })
+
+  it('says there is more past the tram when all that is free is mended, and not to save up for a bigger place', () => {
+    // 1. Set up: June without a ticket, and Len’s offer and Pat’s van heard about: all that is free mended, in the shop and in your room, then with the vent clips still to come, and then with a ticket and the whole village mended
+    const everybody = Object.fromEntries(village.parts.map(({ who }) => [who, 8]))
+    const free = village.parts.filter(({ area }) => area === 'home' || area === 'street').map(({ id }) => id)
+    const june = (more: Partial<Save> = {}) => saveWith({ day: 8, minute: 600, open: ['home', 'street', 'harbour'], fitted: fitted(...free), lastFitted: everybody, seen: ['first-morning', 'bex-joins', PATS_VAN, 'len-ticket', 'len-pocket'], quests: questsOver, ...more })
+    const saves = [june({ place: 'shop' }), june(), june({ fitted: fitted(...free.filter(id => id !== 'vent-clips')) }), lateOn([], [], { day: 60 })]
+
+    // 2. Do one thing: ask what is next
+    const next = saves.map(save => guide(village, save).words)
+
+    // 3. Check: Len has the ticket, wherever you work, and nobody mentions it while there is a free one still to mend, or once it is yours
+    const ticket = 'There’s more past the tram. Len has your ticket'
+    expect(next).toEqual([ticket, ticket, 'Saving up for the garage, £120', 'Nobody needs you until tomorrow. There’s bed'])
+  })
+
+  it('puts Len and the ticket before a favour, and a favour before the word that there is more past the tram', () => {
+    // 1. Set up: all that is free mended in June, with Sunita after a word about her table: Len not heard yet, then heard, and then with “Not now” said to her
+    const everybody = Object.fromEntries(village.parts.map(({ who }) => [who, 8]))
+    const { 'wobbly-table': _, ...others } = questsOver
+    const free = village.parts.filter(({ area }) => area === 'home' || area === 'street').map(({ id }) => id)
+    const june = (seen: string[], quests: Save['quests'] = others) => saveWith({ day: 8, minute: 600, open: ['home', 'street', 'harbour'], place: 'shop', fitted: fitted(...free), lastFitted: everybody, seen: ['first-morning', 'bex-joins', PATS_VAN, ...seen], quests })
+    const heard = ['len-ticket', 'len-pocket']
+    const saves = [june([]), june(heard), june(heard, { ...others, 'wobbly-table': { step: 0, day: 8 } })]
+
+    // 2. Do one thing: ask what is next
+    const next = saves.map(save => guide(village, save).words)
+
+    // 3. Check: Len, because there is no getting on without the ticket; then Sunita, who is free; and then the tram
+    expect(next).toEqual(['Len is after a word', 'Sunita is after a word', 'There’s more past the tram. Len has your ticket'])
+  })
+
+  it('keeps to what you are saving up for while somebody only has something to say', () => {
+    // 1. Set up: Bex wants to join you in the shop, with only the lens gear left, which takes bay two. Then in bay two
+    const saves = (['shop', 'works-2'] as const).map(place => lateOn(['lens-gear'], ['bex-joins'], { place, lastFitted: { Ida: 24 } }))
+
+    // 2. Do one thing: ask what is next
+    const next = saves.map(save => [wantsYou(village, save), guide(village, save).words])
+
+    // 3. Check: the bay you need first, and Bex once there is nothing to save for
+    expect(next).toEqual([[['Bex'], 'Saving up for the works, bay 1, £500'], [['Bex'], 'Bex is after a word']])
+  })
+
+  it('never has you saving up for a place that nothing left to mend needs, and sends you to bed instead', () => {
     // 1. Set up: only the lens gear left, which Ida will not ask for yet, in bay one and then in bay two
     const saves = (['works-1', 'works-2'] as const).map(place => lateOn(['lens-gear'], [], { place, lastFitted: { Ida: 24 } }))
 
     // 2. Do one thing: ask what is next
-    const words = saves.map(save => guide(village, save).words)
+    const [saving, waiting] = saves.map(save => guide(village, save))
 
-    // 3. Check: the gear is made in bay two, and nothing is made in bay three
-    expect(words).toEqual(['Saving up for the works, bay 2, £700', 'Nobody needs anything. Have a wander'])
+    // 3. Check: the gear is made in bay two, and nothing is made in bay three, so there is only the morning Ida asks to wait for
+    const bed = { room: 'bedroom', thing: 'bed' }
+    expect(saving).toEqual({ words: 'Saving up for the works, bay 2, £700', to: bed })
+    expect(waiting).toEqual({ words: 'Nobody needs you until Saturday. There’s bed', to: bed })
   })
 })
 

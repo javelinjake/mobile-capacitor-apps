@@ -2,10 +2,13 @@ import type { Save } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
 import { WHY_NOT_BUY_WORDS } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { openPage } from '../page'
 
-afterEach(cleanup)
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+})
 
 const PAT: AppPage = { kind: 'counter', seller: 'Pat' }
 const DOV: AppPage = { kind: 'counter', seller: 'Dov' }
@@ -103,6 +106,64 @@ describe('a shop counter', () => {
 
     // 3. Check: the page has gone
     expect(shown().page).toBeNull()
+  })
+})
+
+describe('the stamp card on the counter', () => {
+  it('stays where it is as you buy, with the spools under it and the words at the foot', () => {
+    // 1. Set up: a counter where a long line has made the foot 60 high, which a page would let go of by itself
+    vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockImplementation(function (this: HTMLElement) {
+      return Math.max(this.textContent.length > 60 ? 60 : 40, Number.parseInt(this.style.minHeight) || 0)
+    })
+    atPats({ cash: 100, stamps: 4 })
+    press('Take a spool of PLA, Free')
+    const long = screen.getByRole('status').style.minHeight
+
+    // 2. Do one thing: buy another, which there is less to say about
+    press('Buy a spool of PLA, £14')
+
+    // 3. Check: it was the long line that made room, and it has kept it
+    expect([long, screen.getByRole('status').style.minHeight]).toEqual(['60px', '60px'])
+  })
+
+  it('says how far it is to a free spool, and counts up as you buy', () => {
+    // 1. Set up: two stamps, and enough for a spool
+    atPats({ cash: 100, stamps: 2 })
+    screen.getByText('Pat’s card. 2 more, then one free.')
+
+    // 2. Do one thing: buy one
+    press('Buy a spool of PLA, £14')
+
+    // 3. Check: three of the four, in words and for a screen reader
+    screen.getByText('Pat’s card. 1 more, then one free.')
+    screen.getByRole('img', { name: '3 of 4 stamps' })
+  })
+
+  it('says what it is for while it is empty', () => {
+    // 1. Set up: no stamps yet
+    atPats({ cash: 100, stamps: 0 })
+
+    // 2. Do one thing: read the card
+    const words = screen.getByText(/^Pat’s card/).textContent
+
+    // 3. Check: how often one is free, and four empty spaces
+    expect(words).toBe('Pat’s card. One spool in 5 is free.')
+    screen.getByRole('img', { name: '0 of 4 stamps' })
+  })
+
+  it('makes every spool free when it is full, until you have taken one', () => {
+    // 1. Set up: a full card, and not a penny
+    const { shown } = atPats({ cash: 0, stamps: 4, spools: { ...NONE, PLA: 4 } })
+    screen.getByText('Your card’s full. The next spool’s free.')
+
+    // 2. Do one thing: take the dearest one Pat has
+    press('Take a spool of TPU, Free')
+
+    // 3. Check: it is yours for nothing, it says what for, and the prices are back
+    const { save } = shown()
+    expect([save.spools.TPU, save.cash, save.stamps]).toEqual([9, 0, 0])
+    expect(screen.getByRole('status').textContent).toMatch(/^A spool of TPU, for one full card\./)
+    screen.getByRole('button', { name: 'Buy a spool of TPU, £22 £22 short' })
   })
 })
 

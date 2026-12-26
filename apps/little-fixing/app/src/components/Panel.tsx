@@ -8,8 +8,8 @@ import { useId, useRef } from 'react'
  */
 export function Panel({ title, beside, style, onClose, children, footer }: {
   title: string
-  /** A few words at the other end of the title’s line. */
-  beside?: string
+  /** A few words at the other end of the title’s line, or a small button. */
+  beside?: ReactNode
   style: CSSProperties
   onClose: () => void
   children: ReactNode
@@ -29,9 +29,10 @@ export function Panel({ title, beside, style, onClose, children, footer }: {
       style={{ ...style, '--bleed-right': `${Number(style.paddingRight ?? 0)}px` } as CSSProperties}
     >
       <div className="lf-more min-h-0 flex-1 overflow-y-auto overscroll-contain">
-        <div className="flex items-baseline justify-between gap-2">
-          <h1 id={titleId} className="text-3xl leading-none">{title}</h1>
-          {beside ? <p className="text-primary">{beside}</p> : null}
+        {/* The title goes on two lines before what is beside it goes under it, and that before a long word is cut off. */}
+        <div className="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-2.5">
+          <h1 id={titleId} className="min-w-min flex-1 text-3xl leading-none">{title}</h1>
+          {typeof beside === 'string' ? <p className="text-primary">{beside}</p> : beside}
         </div>
         {children}
       </div>

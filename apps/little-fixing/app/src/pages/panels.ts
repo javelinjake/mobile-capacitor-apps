@@ -1,14 +1,20 @@
 import type { ReactNode } from 'react'
 import type { PageKind, PageProps, PageRoom } from '@/components/page-props'
 import { BedtimePanel } from './BedtimePanel'
+import { BenchPanel } from './BenchPanel'
 import { ControlsPanel } from './ControlsPanel'
 import { CounterPanel } from './CounterPanel'
 import { EndingPanel } from './EndingPanel'
+import { FinalePanel } from './FinalePanel'
 import { MeasurePanel } from './MeasurePanel'
 import { NotebookPanel } from './NotebookPanel'
+import { OrderingPanel } from './OrderingPanel'
+import { ParcelPanel } from './ParcelPanel'
 import { PegboardPanel } from './PegboardPanel'
 import { PlacePanel } from './PlacePanel'
 import { PrinterPanel } from './PrinterPanel'
+import { QuestPanel } from './QuestPanel'
+import { RailcarPanel } from './RailcarPanel'
 import { SettingsPanel } from './SettingsPanel'
 import { ShellsPanel } from './ShellsPanel'
 import { StallPanel } from './StallPanel'
@@ -19,16 +25,22 @@ import { TramPanel } from './TramPanel'
 /** Every page there is, and how much of the screen it takes. */
 export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PageProps<Kind>) => ReactNode } } = {
   measure: { room: 'whole', Page: MeasurePanel },
+  bench: { room: 'whole', Page: BenchPanel },
   printer: { room: 'side', Page: PrinterPanel },
   counter: { room: 'side', Page: CounterPanel },
   place: { room: 'side', Page: PlacePanel },
   notebook: { room: 'side', Page: NotebookPanel },
+  ordering: { room: 'side', Page: OrderingPanel },
+  parcel: { room: 'side', Page: ParcelPanel },
   pegboard: { room: 'whole', Page: PegboardPanel },
   bedtime: { room: 'whole', Page: BedtimePanel },
   stall: { room: 'whole', Page: StallPanel },
   ticket: { room: 'whole', Page: TicketPanel },
   tram: { room: 'side', Page: TramPanel },
+  quest: { room: 'side', Page: QuestPanel },
+  railcar: { room: 'side', Page: RailcarPanel },
   ending: { room: 'whole', Page: EndingPanel },
+  finale: { room: 'whole', Page: FinalePanel },
   title: { room: 'whole', Page: TitlePanel },
   settings: { room: 'whole', Page: SettingsPanel },
   controls: { room: 'screen', Page: ControlsPanel },

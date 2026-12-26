@@ -85,8 +85,8 @@ describe('waking up', () => {
   })
 
   it('says it differently when you nodded off where you stood', () => {
-    // 1. Set up: a quiet night
-    const evening = saveWith({ day: 6, seen: ['first-morning'], fitted: fitted('gate-handle') })
+    // 1. Set up: a quiet night, and a dry morning after it
+    const evening = saveWith({ seed: 3, day: 6, minute: 21 * 60, seen: ['first-morning'], fitted: fitted('gate-handle') })
     const morning = sleep(village, evening)
 
     // 2. Do one thing: wake up after each kind of night

@@ -1,9 +1,9 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Moment, Sprite } from './types'
-import { ownPrinters, village } from '@ld/little-fixing-core'
+import { ownPrinters } from '@ld/little-fixing-core'
 import { paintJumperCupboard, paintJumpersOut, paintPrinterFeet, paintRattle, paintScrews } from '../art/home/bedroom-things'
-import { paintPegs, PEGBOARD } from '../art/home/pegboard'
-import { printerSprites, shelfSprite } from './common'
+import { paintPegs, PEGBOARD, pegNames } from '../art/home/pegboard'
+import { finishSprites, printerSprites, shelfSprite } from './common'
 import { takeTurns, untilMended } from './types'
 
 /** Your printers, the pegboard over them, and what Bex wants mending up here. */
@@ -42,8 +42,8 @@ export const bedroomThings: Sprite[] = [
     layer: 'floor',
     x: 84,
     feet: -47 + PEGBOARD.height,
-    looks: name => paintPegs(name.split('/')),
-    now: ({ save }) => village.parts.map(({ id }) => save.fitted[id] ? id : '').join('/'),
+    looks: paintPegs,
+    now: ({ save }) => pegNames(save),
   },
   ...onItsFeet(0),
   ...onItsFeet(1),
@@ -65,6 +65,7 @@ export const bedroomThings: Sprite[] = [
   },
   { name: 'screws', x: 92, feet: 9, looks: { plain: paintScrews }, now: ({ save }) => printerOn(save, 1) ? null : 'plain' },
   shelfSprite(145, 19, isInBedroom),
+  ...finishSprites(145, 19, isInBedroom),
   {
     name: 'jumpers',
     part: 'shelf-pegs',

@@ -1,10 +1,12 @@
 import type { Printer, Save } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
-import { village } from '@ld/little-fixing-core'
+import { findQuest, PATS_VAN, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { standInCanvas } from '../canvas'
+import { LANE, railcarSave } from '../down-the-line'
 import { openPage } from '../page'
+import { questsAnswered, readyFor } from '../side-quests'
 
 beforeEach(() => {
   standInCanvas()
@@ -136,6 +138,24 @@ describe('the people in the notebook', () => {
     bex.getByRole('button')
   })
 
+  it('say that what is in works, when you are only doing it again to do it better', () => {
+    // 1. Set up: Bex’s gate handle works, and you have put it back in the notebook yourself
+    openPage(NOTEBOOK, { save: {
+      asked: ['gate-handle'],
+      found: ['gate-handle'],
+      measured: ['gate-handle'],
+      fitted: { 'gate-handle': { day: 1, plastic: 'PETG', pieces: 1 } },
+      cracks: [{ part: 'gate-handle', day: 40, since: 1 }],
+    } })
+
+    // 2. Do one thing: read the row
+    const bex = rowOf('Bex: gate handle')
+
+    // 3. Check: nothing about it being broken
+    bex.getByText('What’s in there works. You’d like to do it better.')
+    expect(bex.queryByText(/cracked/)).toBeNull()
+  })
+
   it('do not include Ida until you have met', () => {
     // 1. Set up: the note under the works door has asked for the focus knob
     openPage(NOTEBOOK, { save: { hasTicket: true, asked: ['telescope-focus-knob'] } })
@@ -148,6 +168,36 @@ describe('the people in the notebook', () => {
     // 3. Check: a note first, and her name only now
     expect(before).toBe('A note: telescope focus knob')
     screen.getByRole('heading', { name: 'Ida: telescope focus knob' })
+  })
+
+  it('have the side quests in a list of their own under the jobs, with what to do next in a line', () => {
+    // 1. Set up: a radio to mend, and two side quests on the go: one to look at, and one to print something for
+    const quests = { 'wobbly-table': { step: 1, day: 2 }, 'missing-knight': { step: 3, day: 1, answer: 'cat' } }
+    openPage(NOTEBOOK, { save: { day: 6, asked: ['radio-knob', 'chess-knight'], measured: ['chess-knight'], open: village.areas.map(({ id }) => id), quests } })
+
+    // 2. Do one thing: read the page
+    const own = within(screen.getByRole('region', { name: 'Side quests' }))
+    const jobs = within(screen.getByRole('list', { name: 'People' }))
+
+    // 3. Check: the oldest first, each with its next step, and the knight is not up there with the repairs as well
+    expect(own.getAllByRole('heading', { level: 3 }).map(({ textContent }) => textContent)).toEqual(['Dev: The missing knight', 'Sunita: The wobbly table'])
+    own.getByText('Print the knight')
+    own.getByText('Lean on the corner table, in The Chipped Mug')
+    expect(jobs.getAllByRole('heading').map(({ textContent }) => textContent)).toEqual(['Len: radio knob'])
+  })
+
+  it('lead you to a side quest when you press Show me, for as long as there is something to do in it', () => {
+    // 1. Set up: Sunita’s table, half done, and nothing leading anywhere else
+    const { shown, session } = openPage(NOTEBOOK, { save: readyFor(findQuest(village, 'wobbly-table')!, 1), here: { room: 'street', at: { x: 20, y: 13 }, facing: 'down' } })
+    const before = session.footprints.length
+
+    // 2. Do one thing: ask to be shown it
+    fireEvent.click(screen.getByRole('button', { name: 'Show me: Sunita: The wobbly table' }))
+
+    // 3. Check: the line at the bottom is about the table, and there are footprints to it
+    expect(before).toBe(0)
+    expect(shown().goal).toBe('Lean on the corner table, in The Chipped Mug')
+    expect(session.footprints.length).toBeGreaterThan(0)
   })
 
   it('end with who else wants you, or that nobody does', () => {
@@ -163,10 +213,27 @@ describe('the people in the notebook', () => {
     screen.getByText('Nobody else needs you today.')
   })
 
+  it('say which end of the line somebody is at, when they are an hour away', () => {
+    // 1. Set up: everybody has something to ask, at both ends. First from your bedroom, and then in the lane
+    openPage(NOTEBOOK, { save: railcarSave(1) })
+    const atHome = screen.getByText(/after a word/).textContent
+    cleanup()
+
+    // 2. Do one thing: open it down there instead
+    openPage(NOTEBOOK, { save: railcarSave(1), here: LANE })
+    const there = screen.getByText(/after a word/).textContent
+
+    // 3. Check: the village is named from home, and goes without saying once you are in it
+    expect(atHome).toContain('Hilda, Cyril and Bea are after a word at Much Rattling.')
+    expect(there).toMatch(/^Hilda, Cyril and Bea are after a word\. .* are after a word at home\./)
+  })
+
   it('leave a note, when nobody is there to tell you about it', () => {
-    // 1. Set up: the works are open, and somebody has pushed a note under the door at the back
-    const drawers = { 'pattern-drawer-pulls': { day: 2, plastic: 'PETG', pieces: 1 } } as const
-    const save: Partial<Save> = { day: 2, hasTicket: true, open: ['home', 'street', 'works'], fitted: drawers, lastFitted: { ...ALL_MENDED_TODAY, Ida: undefined } }
+    // 1. Set up: October, the works are open, Pat’s van is old news, and somebody has pushed a note under the door at the back
+    const today = 36
+    const drawers = { 'pattern-drawer-pulls': { day: today, plastic: 'PETG', pieces: 1 } } as const
+    const mended = Object.fromEntries(Object.keys(ALL_MENDED_TODAY).filter(who => who !== 'Ida').map(who => [who, today]))
+    const save: Partial<Save> = { day: today, hasTicket: true, open: ['home', 'street', 'works'], fitted: drawers, lastFitted: mended, seen: [PATS_VAN], quests: questsAnswered(0) }
 
     // 2. Do one thing: open the notebook
     openPage(NOTEBOOK, { save })
@@ -178,7 +245,7 @@ describe('the people in the notebook', () => {
 
   it('say when somebody has gone on ahead of you', () => {
     // 1. Set up: the small door on to the hill has just been opened, and nobody has anything to ask
-    const save: Partial<Save> = { day: 2, hasTicket: true, open: ['home', 'street', 'works', 'observatory'], fitted: { 'telescope-focus-knob': { day: 2, plastic: 'PETG', pieces: 1 } }, lastFitted: ALL_MENDED_TODAY, seen: ['pat-knew'] }
+    const save: Partial<Save> = { day: 2, hasTicket: true, open: ['home', 'street', 'works', 'observatory'], fitted: { 'telescope-focus-knob': { day: 2, plastic: 'PETG', pieces: 1 } }, lastFitted: ALL_MENDED_TODAY, seen: ['pat-knew', PATS_VAN] }
 
     // 2. Do one thing: open the notebook
     const { shown } = openPage(NOTEBOOK, { save })

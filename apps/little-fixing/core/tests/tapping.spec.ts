@@ -1,7 +1,7 @@
 import type { Tile } from '../src/rules/walk'
 import { describe, expect, it } from 'vitest'
 import { bedroom, garden } from '../src/places/home'
-import { isFree, stepAside, targetOn, walkTo } from '../src/places/looking'
+import { isFree, isOpenGround, stepAside, targetOn, walkTo } from '../src/places/looking'
 import { whereIs } from '../src/places/people'
 import { rooms } from '../src/places/rooms'
 import { village } from '../src/rules/village'
@@ -104,6 +104,24 @@ describe('a tap', () => {
     expect(walk.path.at(-1)!.x).toBe(2)
     expect(walk.path.every(({ x }) => x >= 0 && x < bedroom.width)).toBe(true)
     expect([walk.turn, walk.then]).toEqual(['left', 'press'])
+  })
+})
+
+describe('open ground', () => {
+  it('is anywhere with nobody there, nothing to use and no door', () => {
+    // 1. Set up: your room with Bex in it, and the garden with the gate shut and open
+    const inside = (tile: Tile) => isOpenGround(bedroom, saveWith(), tile, bex)
+    const outside = (save: typeof open) => isOpenGround(garden, save, gate, [])
+    const [{ at }] = bex
+
+    // 2. Do one thing: ask about the floor and a wall, Bex and her head, the printer and the top of it, the stairs, and the gate
+    const floor = [{ x: 9, y: 8 }, { x: 0, y: -3 }].map(inside)
+    const something = [at, { ...at, y: at.y - 1 }, { x: 7, y: 0 }, { x: 7, y: -1 }, { x: 5, y: 10 }].map(inside)
+
+    // 3. Check: the floor and the wall are, nothing else is, and the gate is once it is mended
+    expect(floor).toEqual([true, true])
+    expect(something).toEqual([false, false, false, false, false])
+    expect([saveWith(), open].map(outside)).toEqual([false, true])
   })
 })
 

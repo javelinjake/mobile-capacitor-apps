@@ -1,5 +1,6 @@
-import type { AreaId, BenchId, PlaceId, Save, Seller } from '../rules/types'
+import type { AreaId, BenchId, PlaceId, Save, Seller, Village, VillageId } from '../rules/types'
 import type { Direction, Tile } from '../rules/walk'
+import type { When } from '../story/when'
 
 /** Everywhere you can walk about. An area of the rules is one of these, or an outside and its insides. */
 export type RoomId
@@ -12,6 +13,8 @@ export type RoomId
     | 'works'
     | 'observatory' | 'dome'
     | 'lighthouse' | 'lens-room'
+    | 'railcar'
+    | 'much-rattling' | 'tea-room' | 'clock-tower'
 
 /**
  * What a thing says once a part is fitted: at once, or from the `nextDay` when it is about what people have done since.
@@ -23,10 +26,19 @@ export interface Later {
   says: string[]
 }
 
+/** What a thing says in some months or under some skies, in place of what it says the rest of the time. */
+export interface Instead {
+  when: When
+  says: string[]
+}
+
 /** What pressing A on a thing does. */
 export type Use
-  /** Says something, and something else later: the last one that counts wins. `label` is "Look at the lamp". */
-  = | { kind: 'look', label: string, says: string[], later?: Later[] }
+  /**
+   * Says something, something else later, where the last one that counts wins, and until then something else `instead` in
+   * some months, where the first does. `label` is "Look at the lamp".
+   */
+  = | { kind: 'look', label: string, says: string[], later?: Later[], instead?: Instead[] }
   /** The broken thing itself: measure it, fit it, look at it. Its words are in `story/parts.ts`. */
     | { kind: 'part', part: string }
   /** One of your printers. Only there while you work in this room and have that many. */
@@ -38,7 +50,13 @@ export type Use
     | { kind: 'counter', seller: Seller }
   /** A bigger place to work, with its price on it. Gone once it is yours. */
     | { kind: 'for-sale', place: PlaceId }
-    | { kind: 'bed' } | { kind: 'pegboard' } | { kind: 'tram-stop' } | { kind: 'stall' }
+  /** Something to look at or pick up for a side quest, by the quest it is in. */
+    | { kind: 'quest', quest: string }
+    | { kind: 'bed' } | { kind: 'pegboard' } | { kind: 'tram-stop' } | { kind: 'railcar' }
+  /** Yours. The one on the pier, unless it says which village it is in. */
+    | { kind: 'stall', village?: VillageId }
+  /** Filament that came by van. Gone once every parcel is open. */
+    | { kind: 'delivery' }
 
 export interface Thing {
   /** Its own in this room. */
@@ -96,6 +114,15 @@ export interface Room {
   entrances: Record<string, Standing>
   /** Where people stand, by name. `people.ts` says who, and when. */
   spots: Record<string, Standing>
+}
+
+/** Where somebody is from a time of day, for as long as `when` is so. */
+export interface Stay {
+  /** Village minutes since midnight. */
+  from: number
+  room: RoomId
+  spot: string
+  when?: (save: Save, village: Village) => boolean
 }
 
 /** A rectangle of tiles, row by row. */

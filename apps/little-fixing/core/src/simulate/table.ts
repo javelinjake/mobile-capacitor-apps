@@ -1,30 +1,43 @@
-import type { AreaId, GearId, Village } from '../rules/types'
+import type { GearId, Village, VillageId } from '../rules/types'
 import type { Kind } from './kinds'
 import type { Played } from './play'
-import { countFitted, isDone } from '../rules/items'
+import type { Milestone, Missed } from './year'
+import { monthOf } from '../rules/calendar'
+import { everyPart, isDone } from '../rules/items'
+import { villages } from '../rules/villages'
 import { partsFor } from './kinds'
+import { daysOf, furthestOff, IN_ITS_MONTH, NEAR_ENOUGH } from './year'
 
 /** What two hundred games come to, as the tables in the spec. */
 
 export interface Summary {
   kind: Kind
   games: number
-  /** The fewest parts anybody fitted, and how many there are in the village. */
+  /** Games they got to the end of inside a year. */
+  finished: number
+  /** The fewest parts anybody fitted, and how many there are: the 60, and what is down the line for somebody who goes. */
   parts: number
   outOf: number
   /** The names of any fitted in that game which this player had no use for, but was asked for first. */
   extras: string[]
-  /** Everything from here on is the middle one of all the games, except the longest wait, which is the longest of all. */
+  /** Everything from here on is the middle one of all the games, except for what says it is the worst of them. */
   days: number
   hours: number
   /** Share of the time, from 0 to 1. */
   walking: number
   /** Seconds. */
   averageWalk: number
-  /** Minutes, and the part that ended it. */
+  /** Minutes, and the part that ended it. The worst of them all. */
   longestWait: number
   waitedFor: string
-  opened: Partial<Record<AreaId, number>>
+  /** The day each place opened, and the day the light came back on. Nothing for one that somebody never got to. */
+  opened: Partial<Record<Milestone | VillageId, number>>
+  /** Whichever was furthest from its month, in the worst of them all. */
+  offMonth: Missed
+  /** Minutes in the free month, by somebody who knows the way. */
+  may: number
+  /** Mornings running with nothing to do and no lie-in to be had, in the worst of them all. */
+  emptyMornings: number
   /** Games in which everything up to the second works bay was bought. */
   boughtAll: number
 }
@@ -41,34 +54,41 @@ const ALL_OF_IT: GearId[] = ['backpack', 'large-printer', 'bike', 'travelling-pr
 
 export function summarise(village: Village, kind: Kind, games: readonly Played[]): Summary {
   const middle = (measure: (game: Played) => number) => median(games.map(measure))
-  const fewest = games.reduce((least, game) => countFitted(village, game.save) < countFitted(village, least.save) ? game : least)
+  const count = ({ save }: Played) => everyPart(village).filter(({ id }) => isDone(village, save, id)).length
+  const fewest = games.reduce((least, game) => count(game) < count(least) ? game : least)
   const wanted = partsFor(village, kind)
   const longest = games.reduce((most, game) => game.longestWait > most.longestWait ? game : most)
-  const areas = village.areas.map(({ id }) => id).filter(id => games.every(({ opened }) => opened[id] !== undefined))
+  const days = games.map(daysOf)
+  const milestones = (Object.keys(IN_ITS_MONTH) as Milestone[]).filter(id => days.every(game => game[id] !== undefined))
+  const reached = villages.map(({ id }) => id).filter(id => games.every(({ opened }) => opened[id] !== undefined))
   return {
     kind,
     games: games.length,
-    parts: countFitted(village, fewest.save),
-    outOf: village.parts.length,
-    extras: village.parts.filter(({ id }) => isDone(village, fewest.save, id) && !wanted.has(id)).map(({ name }) => name),
+    finished: games.filter(({ finished }) => finished).length,
+    parts: count(fewest),
+    outOf: partsFor(village, { ...kind, parts: 'all' }).size,
+    extras: everyPart(village).filter(({ id }) => isDone(village, fewest.save, id) && !wanted.has(id)).map(({ name }) => name),
     days: middle(({ save }) => save.day),
     hours: middle(({ seconds }) => seconds / 3600),
     walking: middle(({ walking, seconds }) => walking / seconds),
     averageWalk: middle(({ between, walks }) => between / walks),
     longestWait: longest.longestWait / 60,
     waitedFor: longest.waitedFor,
-    opened: Object.fromEntries(areas.map(id => [id, middle(({ opened }) => opened[id]!)])),
+    opened: Object.fromEntries([...milestones, ...reached].map(id => [id, median(days.map(game => game[id]!))])),
+    offMonth: furthestOff(games),
+    may: middle(({ may }) => may / 60),
+    emptyMornings: Math.max(...games.map(({ emptyMornings }) => emptyMornings)),
     boughtAll: games.filter(({ save, moved }) => moved['works-2'] !== undefined && ALL_OF_IT.every(id => save.gear.includes(id))).length,
   }
 }
 
-/** The numbers in the spec's Balance section, printed beside today's: days, hours, walking, average walk, longest wait. */
-const SPEC: Record<string, [string, string, string, string, string]> = {
-  'Does everything': ['26', '2.9', '40%', '15s', '28m'],
-  'Only the parts the story needs': ['36', '2.6', '56%', '18s', '54m'],
-  'Never buys the travelling printer': ['26', '3.1', '44%', '19s', ''],
-  'No bike, never takes the tram': ['28', '3.3', '48%', '22s', ''],
-  'No backpack, bike, tram or travelling printer': ['30', '3.6', '52%', '24s', ''],
+/** The numbers in the spec's Balance section, printed beside today's: walking, average walk, longest wait. Its days and hours were from before there was a year. */
+const SPEC: Record<string, [string, string, string]> = {
+  'Does everything': ['40%', '15s', '28m'],
+  'Only the parts the story needs': ['56%', '18s', '54m'],
+  'Never buys the travelling printer': ['44%', '19s', ''],
+  'No bike, never takes the tram': ['48%', '22s', ''],
+  'No backpack, bike, tram or travelling printer': ['52%', '24s', ''],
 }
 /** The one row where the parts are not the spec's as well. */
 const SPEC_PARTS: Record<string, number> = { 'Only the parts the story needs': 23 }
@@ -93,32 +113,49 @@ export function whyMoreParts(summaries: readonly Summary[]): string[] {
 
 export function balanceTable(summaries: readonly Summary[]): string {
   return grid([
-    ['Kind of player', 'Parts', 'Days', 'Hours', 'Walking', 'Average walk', 'Longest wait'],
+    ['Kind of player', 'Finished', 'Parts', 'Days', 'Hours', 'Walking', 'Average walk', 'Longest wait'],
     ...summaries.map((summary) => {
       const { kind, days, hours, walking, averageWalk, longestWait, waitedFor } = summary
-      const now = [round(days), hours.toFixed(1), `${Math.round(walking * 100)}%`, `${Math.round(averageWalk)}s`, `${Math.round(longestWait)}m`]
+      const now = [`${Math.round(walking * 100)}%`, `${Math.round(averageWalk)}s`, `${Math.round(longestWait)}m`]
       const cells = now.map((cell, index) => SPEC[kind.name]?.[index] ? `${cell} (${SPEC[kind.name]![index]})` : cell)
-      return [kind.name, partsCell(summary), ...cells.slice(0, -1), `${cells.at(-1)}, for ${waitedFor}`]
+      return [kind.name, `${summary.finished} of ${summary.games}`, partsCell(summary), round(days), hours.toFixed(1), ...cells.slice(0, -1), `${cells.at(-1)}, for ${waitedFor}`]
     }),
   ])
 }
 
+/** When each place opens and the light comes back, for each kind of player, under the month the map page has it in. Down the line has none: it is there from its first day, for anybody who wants it. */
 export function openedTable(village: Village, summaries: readonly Summary[]): string {
-  const areas = village.areas.filter(({ id }) => id !== 'home')
+  const milestones = Object.keys(IN_ITS_MONTH) as Milestone[]
+  const nameOf = (id: Milestone) => village.areas.find(area => area.id === id)?.name.replace(/^The (?:old )?/, '') ?? 'the light'
   return grid([
-    ['The day each place opens', ...areas.map(({ name }) => name.replace(/^The (?:old )?/, ''))],
-    ...summaries.map(({ kind, opened }) => [kind.name, ...areas.map(({ id }) => opened[id] === undefined ? 'never' : round(opened[id]))]),
+    ['When each place opens', ...milestones.map(id => `${nameOf(id)}, ${IN_ITS_MONTH[id]}`), ...villages.map(({ name }) => name), 'Furthest off', 'Empty mornings running'],
+    ...summaries.map(({ kind, opened, offMonth, emptyMornings }) => [
+      kind.name,
+      ...[...milestones, ...villages.map(({ id }) => id)].map(id => opened[id] === undefined ? 'never' : `${monthOf(Math.round(opened[id]))}, day ${round(opened[id])}`),
+      offMonth.days === 0 ? 'none' : `${offMonth.days} days, ${nameOf(offMonth.milestone)}`,
+      String(emptyMornings),
+    ]),
   ])
 }
 
-/** The spec's "Targets to hold when anything changes", for somebody who does everything. */
-export function targets({ games, averageWalk, walking, longestWait, days, boughtAll }: Summary): { target: string, now: string, isHeld: boolean }[] {
+/** How long the free month is, for each kind of player, before and after the reading somebody new does. */
+export function mayTable(summaries: readonly Summary[], reading: number): string {
+  return grid([
+    ['The free month', 'Knows the way', 'Somebody new, reading everything'],
+    ...summaries.map(({ kind, may }) => [kind.name, `${Math.round(may)}m`, `${Math.round(may + reading / 60)}m`]),
+  ])
+}
+
+/** The spec's "Targets to hold when anything changes", and the year's from the plan page, for somebody who does everything. */
+export function targets({ games, finished, averageWalk, walking, longestWait, boughtAll, offMonth, emptyMornings }: Summary): { target: string, now: string, isHeld: boolean }[] {
   return [
     { target: 'Average walk under 20 seconds', now: round(averageWalk), isHeld: averageWalk < 20 },
     { target: 'Under half the time spent walking', now: `${Math.round(walking * 100)}%`, isHeld: walking < 0.5 },
     { target: 'Never more than 30 minutes between parts', now: round(longestWait), isHeld: longestWait <= 30 },
-    { target: 'At least 20 days before the ending', now: round(days), isHeld: days >= 20 },
     { target: 'Everything up to the second works bay gets bought', now: `by ${boughtAll} of ${games}`, isHeld: boughtAll === games },
+    { target: `Every place, and the light, within ${NEAR_ENOUGH} days of its month`, now: `${offMonth.days} off, at worst`, isHeld: offMonth.days <= NEAR_ENOUGH },
+    { target: 'Never more than 2 empty mornings running with no lie-in to be had', now: String(emptyMornings), isHeld: emptyMornings <= 2 },
+    { target: 'The end is reached in every game', now: `${finished} of ${games}`, isHeld: finished === games },
   ]
 }
 

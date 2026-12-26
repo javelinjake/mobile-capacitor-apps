@@ -1,13 +1,38 @@
+import type { Month } from './calendar'
+import type { Quests } from './quests'
+import type { Weather } from './weather'
+
 /** The shapes the rules work on: the village (fixed, from village.json) and the save (one player's game). */
 
-export type AreaId = 'home' | 'street' | 'harbour' | 'allotments' | 'pier' | 'station' | 'works' | 'observatory' | 'lighthouse'
+/** Everywhere you can get to on foot. */
+export type NearbyId = 'home' | 'street' | 'harbour' | 'allotments' | 'pier' | 'station' | 'works' | 'observatory' | 'lighthouse'
+/** Down the line, by railcar. Each is an area, the room the railcar stops in and the workbench there, all by the one name. */
+export type VillageId = 'much-rattling'
+export type AreaId = NearbyId | VillageId
 export type PlaceId = 'box-room' | 'garage' | 'shop' | 'works-1' | 'works-2' | 'works-3'
 export type PlasticId = 'PLA' | 'PETG' | 'TPU' | 'ASA' | 'Nylon'
+/** Whoever lives down the line, a row for each village. */
+export type VillagePerson
+  = | 'Hilda' | 'Cyril' | 'Bea'
 export type Who
   = | 'Bex' | 'Len' | 'Pat' | 'Wren' | 'Marta' | 'Dev' | 'Mrs Lall' | 'Sunita' | 'Noor' | 'Mags' | 'Dov' | 'Kit'
     | 'Fitz' | 'Joyce' | 'Arthur' | 'Tomasz' | 'Ines' | 'Olwen' | 'Mr Cole' | 'Ida'
+    | VillagePerson
+/** What a print can ask of you besides the plastic: the first layer, how much room it needs, filling the plate, which way up, drawing it, and gears. */
+export type SkillId = 'layer' | 'fit' | 'plate' | 'way' | 'shape' | 'gears'
+/** A spool with a look of its own. All of them are PLA, so nothing in one ever goes outdoors as a repair. */
+export type FinishId = 'silk' | 'wood' | 'glow' | 'beach'
+export type Axis = 'length' | 'width' | 'height'
+/** Across, along and up, in squares of a printer's plate, lying flat. */
+export type Block = [across: number, along: number, up: number]
+/** What you can see is wrong with it. The wrong plastic is not one of these: that is read from the plastic. */
+export type Mistake = 'too-tight' | 'too-loose' | 'snapped' | 'sticks-out' | 'backwards'
+/** How a turn at the bench came out. Fine works and says nothing. A mistake works as well, and shows. */
+export type BenchResult = 'neat' | 'fine' | Mistake
+/** The things to mend that are not among the sixty. */
+export type SetId = 'house' | 'quests' | 'much-rattling' | 'nether-creak' | 'great-wobbling' | 'other-light' | 'away'
 /** Where a travelling printer plugs in. */
-export type BenchId = 'harbour' | 'allotments' | 'station' | 'observatory'
+export type BenchId = 'harbour' | 'allotments' | 'station' | 'observatory' | VillageId
 
 export interface Part {
   id: string
@@ -38,6 +63,28 @@ export interface Part {
   place?: PlaceId
   /** Only the lens gear: printed and fitted in pieces. */
   pieces?: number
+  /** The first day it can be asked for or found. Nothing here means from the start. */
+  from?: number
+  /** What it asks of you at the bench, besides the plastic. Two at most, and nothing for the quick ones. */
+  skills?: SkillId[]
+  /** The same for something fitted in pieces, piece by piece, in place of `skills`. */
+  eachPiece?: SkillId[][]
+  /** How it sits, which says how much room to leave: it stays put, it comes on and off, or it goes round. */
+  fit?: 'stays' | 'slides' | 'turns'
+  /** What they say about that, when you ask how much room it should have. `check` reads it the way it reads `clue`. */
+  fitClue?: string
+  /** The room it takes on a plate. Nothing for a big one, which has the plate to itself. */
+  block?: Block
+  /** Which of its own sides it gets pulled along, and which it needs props to stand on. The third is the way to lay it. */
+  way?: { pull: Axis, props: Axis }
+  /** The drawing to finish, in `bench/shapes.ts`. */
+  shape?: string
+  /** The board of pegs to fill, in `bench/boards.ts`. */
+  gears?: string
+  /** Nothing for the sixty on the pegboard. */
+  set?: SetId
+  /** Who puts it in the notebook, when it is not somebody asking: you noticed it, or it came with a side quest, a letter or a scene. */
+  comesFrom?: 'you' | 'quest' | 'letter' | 'scene'
 }
 
 /** Made only to sell: cable clips, plant pots and dragon eggs. Nobody's job, and always in demand. */
@@ -64,6 +111,16 @@ export interface Gear {
   needs?: string
 }
 
+/** One month's light, in minutes since midnight: gold in the morning, then plain, orange, rose with the lamps lit, and blue. */
+export interface Daylight {
+  /** Only in the months when it is still dark at seven. In the others the sun is up before you are. */
+  firstLight?: number
+  goldUntil: number
+  orangeFrom: number
+  roseFrom: number
+  blueFrom: number
+}
+
 /**
  * The numbers that set the pace: how many, how often and how soon. Prices and print times are with the thing they belong
  * to. Times of day are minutes since midnight, so 420 is 7am, and anything that is a share of something is out of 100.
@@ -73,9 +130,9 @@ export interface Rules {
   /** What you have on the first morning. */
   start: { cash: number, canCarry: number, spools: Record<PlasticId, number> }
   /** `quietFrom` is when Bex goes home, and when a printer with hard feet has to stop. `nodOff` is 1am, as 1,500. */
-  day: { starts: number, bedtime: number, quietFrom: number, nodOff: number }
-  /** Mornings between one thing being fitted for somebody and the next thing they ask for. */
-  asking: { morningsBetween: number }
+  day: { starts: number, bedtime: number, quietFrom: number, nodOff: number, /** The last of the first days that are sure to be dry. */ dryUntil: number, /** Nights in a row, when nobody needs anything. */ longestSleepIn: number }
+  /** Mornings between one thing being fitted for somebody and the next thing they ask for: anywhere from the one to the other. */
+  asking: { fewestMornings: number, mostMornings: number }
   /** A print in the wrong plastic gives way after this many days: anywhere from the one to the other. */
   plastic: { printsInASpool: number, printsForABigPart: number, wrongOneCracksFrom: number, wrongOneCracksBy: number }
   /** How many things you can carry, once you have one. */
@@ -99,20 +156,46 @@ export interface Rules {
   stall: { opens: number, closes: number, sells: number, fewestToTalk: number, mostToTalk: number, paysFrom: number, paysTo: number, knocksOff: number }
   /** How many printers bring Dev, how many parts bring Marta, and what the old patterns take off a print to sell. */
   helpers: { devAtPrinters: number, martaAtParts: number, patternsSave: number }
+  /** What the sky does, out of 100, by month. What is not there never happens in that month. */
+  weather: Record<Month, Partial<Record<Weather, number>>>
+  /** When the light changes, by month. */
+  daylight: Record<Month, Daylight>
   /** Things fitted in a plastic before the handheld can be printed in it. */
   shells: { partsForOne: number }
+  /** Filament by van. `percentOff` is off what a spool costs over the counter. An order before `vanGoes` comes the next morning. */
+  deliveries: { fromDay: number, spoolsGoIn: number, mostSpools: number, percentOff: number, vanCosts: number, /** Minutes since midnight. */ vanGoes: number }
+  /** One spool in every so many over a counter is free. */
+  stamps: { freeSpoolEvery: number }
+  /** What a spool in a finish does, and how much more, out of 100, a thing in one sells for. */
+  finishes: { printsInASpool: number, dearerBy: number }
+}
+
+/** A finish as it is sold. */
+export interface Finish {
+  id: FinishId
+  name: string
+  /** A spool of it, by van. Nothing here for one that nobody sells. */
+  costs?: number
+  /** What it is like, in a few words. */
+  inShort: string
 }
 
 export interface Village {
-  areas: { id: AreaId, name: string }[]
+  areas: { id: NearbyId, name: string }[]
   /** Smallest first. */
   places: { id: PlaceId, name: string, costs: number, printers: number, /** The area that has to be open. */ area: AreaId }[]
   /** `inShort` is what fits on a button. */
   plastics: { id: PlasticId, costs: number, soldBy: Seller, goodFor: string, inShort: string }[]
+  finishes: Finish[]
   gear: Gear[]
   everyday: Everyday[]
   rules: Rules
+  /** The sixty, in the order of the hooks on your pegboard. The ending waits for some of these and for nothing else. */
   parts: Part[]
+  /** Everything else there is to mend or make. Each set has a file of its own in `rules/parts`. */
+  extras: Part[]
+  /** What people would like that nobody needs, from `quests.json`. */
+  quests: Quests
 }
 
 export interface Print {
@@ -125,11 +208,56 @@ export interface Print {
   bench?: BenchId
   /** The printer that made it, while it is still lying on it. Nothing once that has started something else, or a print from before the game kept this. */
   printer?: string
+  /** What it asked of you at the bench. Not there when it asked nothing. */
+  skills?: SkillId[]
+  /** Everything it asked of you at the bench was right. */
+  isNeat?: true
+  /** What went wrong at the bench. It shows once it is fitted. */
+  mistake?: Mistake
+  /** Printed standing on props, which you peel off as you pick it up. */
+  hasProps?: true
+  finish?: FinishId
+}
+
+/** A parcel, on its way or on your step. It waits there as long as it takes. */
+export interface Delivery {
+  id: string
+  /** The morning it comes. */
+  day: number
+  /** The minute of that day, when it is not first thing. */
+  minute?: number
+  spools: Partial<Record<PlasticId, number>>
+  finishes?: Partial<Record<FinishId, number>>
+}
+
+/** A card pinned to the notice board. */
+export interface Card {
+  id: string
+  who: Who
+  item: string
+  count: number
+  finish?: FinishId
+  /** The day it went up. */
+  day: number
+  pays: number
+  /** Which ending it was written with. */
+  note: number
+}
+
+/** A mended thing: the day, what in, how many pieces of it, and how it came out. */
+export interface Fitted {
+  day: number
+  plastic: PlasticId
+  pieces: number
+  isNeat?: true
+  mistake?: Mistake
 }
 
 export interface Printer {
   id: string
   kind: 'small' | 'large' | 'travelling'
+  /** Just bought: its next job has a first layer to see to, unless that is one of the quick ones. */
+  isNew?: true
   /** What it is printing, and the village minutes left. */
   job: (Print & { left: number, takes: number }) | null
 }
@@ -174,11 +302,11 @@ export interface Save {
   measured: string[]
   /** Of those in the notebook, the ones you took on yourself, before anybody asked. */
   found: string[]
-  fitted: Record<string, { day: number, plastic: PlasticId, pieces: number }>
+  fitted: Record<string, Fitted>
   /** Person to day. */
   lastFitted: Partial<Record<Who, number>>
-  /** Fitted in the wrong plastic: the day each one gives way. */
-  cracks: { part: string, day: number }[]
+  /** Fitted in the wrong plastic: the day each one gives way, and the day it went in. A save from before it drooped has no `since`. */
+  cracks: { part: string, day: number, since?: number }[]
   printers: Printer[]
   /** Prints left of each plastic. */
   spools: Record<PlasticId, number>
@@ -203,6 +331,43 @@ export interface Save {
   today: Entry[]
   /** Story scenes already played, by id. */
   seen: string[]
+
+  /** Neat jobs so far in each skill. A skill that is not there has not come up yet. */
+  skills: Partial<Record<SkillId, number>>
+  /** What you settled at the bench for a job, until it is fitted. */
+  settled: Record<string, Partial<Record<SkillId, BenchResult>>>
+  /** Filament you ordered, until you open it. */
+  deliveries: Delivery[]
+  /** Prints left of each finish. */
+  finishes: Record<FinishId, number>
+  /** On Pat’s card, towards a free spool: `rules/stamp-card.ts`. */
+  stamps: number
+  /** Side quests you have heard about: how far, since when, and what you chose. */
+  quests: Record<string, { step: number, day: number, answer?: string }>
+  /** Who has had their one present, and the day. */
+  presents: Partial<Record<Who, number>>
+  /** What you have been given for finishing a set, so it is given once. */
+  rewards: string[]
+  /** Extra things you know how to print. */
+  designs: string[]
+  /** What the tide and the pier have given you, and how many of each. */
+  finds: Record<string, number>
+  /** What you have picked up on the beach today, and the bits in your bag that are still to be sorted. */
+  beach: { day: number, taken: string[], bits: number }
+  /** The shelf in your bedroom, left to right. */
+  homeShelf: (string | null)[]
+  /** Pinned to the notice board. */
+  cards: Card[]
+  /** The big days you went to: the last year you did, and how it went. */
+  bigDays: Record<string, { year: number, place?: number, answer?: string }>
+  /** The picture on your lantern: a hundred thicknesses, row by row. Empty until you draw one. */
+  lantern: string
+  /** Plans for the village: what you have put in, and the day each was built. */
+  plans: Record<string, { money: number, prints: number, day?: number }>
+  /** Chapters and letters that have come through the door. */
+  letters: { id: string, day: number, isRead?: true }[]
+  /** The puzzle of the day: the last date in England you did one, and how many ever. */
+  daily: { date: string, count: number }
 }
 
 /** Why a print cannot start. */

@@ -1,5 +1,6 @@
 import type { AreaId, Save, Village } from './types'
 import { DAY_STARTS } from './calendar'
+import { everyPart } from './items'
 import { checksFor, tidy } from './save-checks'
 import { rules } from './village'
 
@@ -38,6 +39,24 @@ export function newSave(seed: number): Save {
     lastStall: 0,
     today: [],
     seen: [],
+    skills: {},
+    settled: {},
+    deliveries: [],
+    finishes: { silk: 0, wood: 0, glow: 0, beach: 0 },
+    stamps: 0,
+    quests: {},
+    presents: {},
+    rewards: [],
+    designs: [],
+    finds: {},
+    beach: { day: 0, taken: [], bits: 0 },
+    homeShelf: [],
+    cards: [],
+    bigDays: {},
+    lantern: '',
+    plans: {},
+    letters: [],
+    daily: { date: '', count: 0 },
   }
 }
 
@@ -101,7 +120,7 @@ function check(village: Village, stored: Stored): SaveRead {
 /** What the missing fields must have been, going by the ones that are there. */
 function guess(village: Village, known: Partial<Save>): Save {
   const { fitted = {}, gear = [], orders = [], asked = [], seed = 0 } = known
-  const opened = village.parts.flatMap(({ id, opens }): AreaId[] => fitted[id] && opens ? [opens] : [])
+  const opened = everyPart(village).flatMap(({ id, opens }): AreaId[] => fitted[id] && opens ? [opens] : [])
   const first = newSave(seed)
   return {
     ...first,

@@ -15,12 +15,12 @@ describe('the time of day', () => {
     expect(words).toEqual(['7:00am', '12:00pm', '8:05pm', '12:30am'])
   })
 
-  it('goes gold, plain, orange, rose then blue, with lamps from seven', () => {
+  it('goes gold, plain, orange, rose then blue in May, with lamps from seven', () => {
     // 1. Set up: the middle of each stretch of the day
     const times = [8, 12, 17, 20, 23].map(hour => hour * 60)
 
     // 2. Do one thing: look at the light
-    const lights = times.map(lightAt)
+    const lights = times.map(minute => lightAt(minute, 'May'))
 
     // 3. Check: plain means no colour at all, night is #787EC4, and lamps are lit from evening on
     expect(lights[1]!.colour).toEqual([255, 255, 255])
@@ -29,25 +29,25 @@ describe('the time of day', () => {
     expect(new Set(lights.map(light => light.colour.join())).size).toBe(5)
   })
 
-  it('starts to change on the hour and not before: orange at four, lamps at seven', () => {
+  it('starts to change on the hour in May and not before: orange at four, lamps at seven', () => {
     // 1. Set up: the minutes around 4pm and 7pm
     const four = [15 * 60 + 59, 16 * 60, 16 * 60 + 1]
     const seven = [18 * 60 + 59, 19 * 60, 19 * 60 + 1, 19 * 60 + 20]
 
     // 2. Do one thing: look at the light at each
-    const plain = four.map(minute => lightAt(minute).colour.join() === '255,255,255')
-    const lamps = seven.map(minute => lightAt(minute).lamps)
+    const plain = four.map(minute => lightAt(minute, 'May').colour.join() === '255,255,255')
+    const lamps = seven.map(minute => lightAt(minute, 'May').lamps)
 
     // 3. Check: plain until four, dark until seven, all lit twenty minutes later, and long shadows only in between
     expect(plain).toEqual([true, true, false])
     expect(lamps.map(lit => lit > 0)).toEqual([false, false, true, true])
     expect([lamps[2]! < 0.1, lamps[3]]).toEqual([true, 1])
-    expect([12, 17, 20].map(hour => lightAt(hour * 60).shadows)).toEqual([1, 2, 1])
+    expect([12, 17, 20].map(hour => lightAt(hour * 60, 'May').shadows)).toEqual([1, 2, 1])
   })
 
   it('changes gently, never in one jump', () => {
     // 1. Set up: every minute from 7am to 1am
-    const lights = Array.from({ length: 18 * 60 }, (_, minute) => lightAt(7 * 60 + minute))
+    const lights = Array.from({ length: 18 * 60 }, (_, minute) => lightAt(7 * 60 + minute, 'May'))
 
     // 2. Do one thing: find the biggest change between one minute and the next
     const jumps = lights.slice(1).map((light, index) => Math.max(...light.colour.map((part, channel) => Math.abs(part - lights[index]!.colour[channel]!))))

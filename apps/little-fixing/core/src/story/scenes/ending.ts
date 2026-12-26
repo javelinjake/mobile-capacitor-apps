@@ -1,4 +1,6 @@
 import type { Line, Scene } from '../types'
+import { monthOf } from '../../rules/calendar'
+import { rules } from '../../rules/village'
 import { tell, voice } from '../say'
 import { onTheStairs } from '../stairs'
 import { all, daysAfter, lit, seen } from '../when'
@@ -8,8 +10,10 @@ const len = voice('Len')
 const ida = voice('Ida')
 
 const GEAR = 'lens-gear'
-/** Late enough for the lamps to be lit and the sky to be blue. */
-const DARK_BY = 21 * 60 + 30
+/** Late enough for the lamps to be lit and the sky to be blue, whatever month it is: half past nine in May, half past five in November. */
+const darkBy = (day: number) => rules.daylight[monthOf(day)].blueFrom + 30
+/** It runs late in every month, and it is time for bed when you get home. */
+const LAST_TRAM = 21 * 60 + 30
 
 /** They come up with you, so they need no spot of their own to stand on. */
 const carries: Scene[] = onTheStairs.map(([who, words], fittedAlready) => ({
@@ -43,7 +47,7 @@ export const ending: Scene[] = [
       len('Give it a minute. It’s been a while.'),
       tell('It’s dark before anything happens.'),
     ],
-    lastsUntil: DARK_BY,
+    lastsUntil: darkBy,
     opens: { kind: 'ending' },
   },
   {
@@ -57,6 +61,7 @@ export const ending: Scene[] = [
       tell('It’s full. Nobody says much. Every so often the light comes round, and there are all the faces.'),
       len('That’s my last run, that. I’ll do tomorrow’s as well. But that was it.'),
     ],
+    lastsUntil: () => LAST_TRAM,
   },
   {
     id: 'morning-after',

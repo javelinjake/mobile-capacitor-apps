@@ -1,6 +1,6 @@
 import type { PageProps } from '@/components/page-props'
 import type { Found } from '@/game/game'
-import { isDone, village } from '@ld/little-fixing-core'
+import { dayAndMonth, dayInWords, isDone, village } from '@ld/little-fixing-core'
 import { useDialogFocus } from '@ld/react-utils'
 import { ConfirmDialog } from '@ld/ui'
 import { useCallback, useId, useRef, useState } from 'react'
@@ -42,7 +42,14 @@ export function TitlePanel({ shown: { save }, play }: PageProps<'title'>) {
         {note ? <p className="lf-title-note">{note}</p> : null}
         <div className="lf-title-buttons">
           <button type="button" className="btn btn-accent lf-big" data-autofocus data-main onClick={play.begin}>
-            {isBegun ? `Carry on: day ${save.day}` : isNewer ? 'Look round' : 'Start'}
+            {isBegun
+              ? (
+                  <span>
+                    {'Carry on: '}
+                    <span className="whitespace-nowrap">{dayAndMonth(save.day)}</span>
+                  </span>
+                )
+              : isNewer ? 'Look round' : 'Start'}
           </button>
           {isBegun || isNewer ? <button type="button" className="btn btn-neutral lf-big" onClick={() => setAsking(true)}>New game</button> : null}
           <button type="button" className="btn btn-neutral lf-big" onClick={() => play.open({ kind: 'settings' })}>Settings</button>
@@ -51,7 +58,7 @@ export function TitlePanel({ shown: { save }, play }: PageProps<'title'>) {
       <ConfirmDialog
         open={isAsking}
         title="Start a new game?"
-        body={`It goes back to the first morning, and ${isNewer ? 'the village from the newer version' : `your village as it is on day ${save.day}`} is gone for good.${save.hasTicket ? ' You keep your ticket.' : ''}`}
+        body={`It goes back to the first morning, and ${isNewer ? 'the village from the newer version' : `your village as it is, on ${dayInWords(save.day, save.day)},`} is gone for good.${save.hasTicket ? ' You keep your ticket.' : ''}`}
         confirmLabel="New game"
         onCancel={() => setAsking(false)}
         onConfirm={() => {

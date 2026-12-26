@@ -1,9 +1,10 @@
 import type { Brush } from '../paint'
+import { tones } from '../kit/colours'
 import { paintCup, paintPlate, paintTeapot, paintUnits } from '../kit/cookery'
 import { paintCakeCase, paintCoffeeMachine, paintCounter, paintTill } from '../kit/counters'
 import { mug } from '../kit/cupboards'
 import { FLOORS } from '../kit/floors'
-import { paintTable } from '../kit/furniture'
+import { paintChair, paintTable } from '../kit/furniture'
 import { hangingLampLit } from '../kit/lamps'
 import { writeMiddle } from '../kit/letters'
 import { FEET, PAPERS } from '../kit/papers'
@@ -235,11 +236,28 @@ export function paintTeaTable(isTidy: boolean) {
   })
 }
 
-/** The table that wobbles, 44 by 36. Ines has it now, with a ticket under the short leg. Until then it goes `down` at one end and then the other. */
-export function paintCornerTable({ hasInes, down }: { hasInes: boolean, down?: 'left' | 'right' }) {
-  return picture(44, 38, (brush) => {
+/** How much higher the corner table is on four thick feet, and its chair with it. */
+export const TALLER = 10
+/** Red feet, and how much higher each stands: one, as thick as the gap, or four of them and the tallest table in the room. */
+const RAISED = { level: 0, tall: TALLER } as const
+
+/**
+ * The table that wobbles, 44 by 38. Ines has it now, with a ticket under the short leg. Until then it goes `down` at one end
+ * and then the other. With new `feet` it does neither, and if they are tall it is 10 higher.
+ */
+export function paintCornerTable({ hasInes, down, feet }: { hasInes: boolean, down?: 'left' | 'right', feet?: keyof typeof RAISED }) {
+  const up = feet ? RAISED[feet] : 0
+  return picture(44, 38 + up, (brush) => {
     const table = paintTable({ wide: 44, deep: 17, tone: 'chestnut' })
-    if (!hasInes) {
+    if (feet) {
+      shade(brush, 1, 34 + up, 42, 4)
+      for (const leg of [3, 36]) {
+        outlined(brush, '#6E4530', leg, 26, 5, 8 + up)
+        if (feet === 'tall' || leg === 3)
+          outlined(brush, CORAL, leg - 1, 31 + up, 7, 5)
+      }
+    }
+    if (!hasInes && !feet) {
       // Half of it, a pixel lower than the other half.
       brush.drawImage(table, 0, 0, 22, table.height, 0, down === 'left' ? 5 : 4, 22, table.height)
       brush.drawImage(table, 22, 0, 22, table.height, 22, down === 'right' ? 5 : 4, 22, table.height)
@@ -247,15 +265,50 @@ export function paintCornerTable({ hasInes, down }: { hasInes: boolean, down?: '
       writeMiddle(brush, 'Wobbles', 4, 8, 36, PLUM)
       return
     }
-    brush.drawImage(table, 0, 4)
+    if (feet)
+      brush.drawImage(table, 0, 0, 44, 24, 0, 4, 44, 24)
+    else
+      brush.drawImage(table, 0, 4)
+    if (feet && !hasInes) {
+      if (feet === 'level')
+        return soup(brush, 14, 4)
+      // The waiting list. It is on the table.
+      outlined(brush, CREAM, 15, 5, 13, 11)
+      for (const row of [7, 9, 11, 13])
+        box(brush, row === 7 ? CORAL : '#8B83B0', 17, row, row === 13 ? 4 : 9, 1)
+      return
+    }
     outlined(brush, '#FFFDF4', 10, 6, 18, 11)
     box(brush, '#B9A98F', 18, 7, 1, 9)
     for (const [x, y, wide] of [[12, 8, 5], [12, 10, 4], [12, 12, 5], [21, 8, 5], [21, 10, 3]] as const)
       box(brush, '#4B6BE0', x, y, wide, 1)
     line(brush, PLUM, 26, 12, 32, 6, 2)
+    if (feet === 'level')
+      return soup(brush, 29, 4)
     brush.drawImage(paintCup({ tone: 'teal' }), 32, 8)
-    outlined(brush, YELLOW, 1, 32, 9, 4)
+    if (!feet)
+      outlined(brush, YELLOW, 1, 32, 9, 4)
   })
+}
+
+/** The chair at the corner table once it is the tallest in the room, 14 by 36: the same one on longer legs, with a rung for your feet. */
+export function paintHighChair() {
+  const { shade: dark } = tones('chestnut')
+  return picture(14, 26 + TALLER, (brush) => {
+    shade(brush, 0, 33, 14, 3)
+    for (const leg of [1, 10])
+      outlined(brush, dark, leg, 15, 3, 10 + TALLER)
+    outlined(brush, dark, 1, 26, 12, 3)
+    brush.drawImage(paintChair({ facing: 'down', tone: 'chestnut', seat: 'teal' }), 0, 0, 14, 19, 0, 0, 14, 19)
+  })
+}
+
+/** Right up to the top, and it is just sitting there. */
+function soup(brush: Brush, x: number, y: number) {
+  roundThing(brush, CREAM, x, y + 4, 15, 9)
+  roundThing(brush, '#F08A3C', x + 1, y + 4, 13, 5)
+  box(brush, '#FFC27A', x + 4, y + 5, 4, 1)
+  box(brush, '#7FD48E', x + 8, y + 6, 2, 1)
 }
 
 /** Five umbrellas, 34 by 38: four in the stand, and one that somebody left open to dry. That was in March. */

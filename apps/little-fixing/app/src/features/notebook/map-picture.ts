@@ -1,4 +1,4 @@
-import type { AreaId } from '@ld/little-fixing-core'
+import type { AreaId, NearbyId } from '@ld/little-fixing-core'
 import type { Brush } from '@/world/art/paint'
 import { TONES } from '@/world/art/kit/colours'
 import { box, CORAL, picture, YELLOW } from '@/world/art/paint'
@@ -11,8 +11,8 @@ import { MAP, SPOTS } from './map-layout'
 export interface MapLook {
   /** Everywhere you can go. The rest is in the shade. */
   open: readonly AreaId[]
-  /** Where you are standing. */
-  here: AreaId
+  /** Where you are standing. Nowhere on it, when you are down the line. */
+  here: NearbyId | null
   /** The tram runs. */
   hasTram: boolean
   /** The station clock has both its hands. */
@@ -33,7 +33,7 @@ function paint(brush: Brush, { open, here, hasTram, hasClock, isLit }: MapLook) 
   if (hasTram)
     paintRails(brush, MIDDLE)
 
-  const at = (place: AreaId) => [MIDDLE + SPOTS[place].x, SPOTS[place].y] as const
+  const at = (place: NearbyId) => [MIDDLE + SPOTS[place].x, SPOTS[place].y] as const
   paintObservatory(brush, ...at('observatory'))
   paintStation(brush, ...at('station'), hasClock)
   for (const [x, y] of TREES)
@@ -55,6 +55,8 @@ function paint(brush: Brush, { open, here, hasTram, hasClock, isLit }: MapLook) 
   paintLighthouse(brush, ...at('lighthouse'), isLit)
 
   shade(brush, open)
+  if (!here)
+    return
   const { you } = SPOTS[here]
   brush.drawImage(paintPlayer().down.stand, MIDDLE + you.x - PERSON.width / 2, you.y - PERSON.height)
 }

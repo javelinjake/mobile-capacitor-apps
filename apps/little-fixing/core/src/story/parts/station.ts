@@ -15,7 +15,7 @@ export const stationParts: Record<string, PartWords> = {
     broken: 'What’s left of a whistle. It used to have three dimensions.',
     asks: [tomasz('I sat on my whistle. I’m a train guard with no whistle. I’ve been shouting PEEP.')],
     waiting: 'It’s on the trolley. It might still be warm. Back pocket. Sorry.',
-    measured: 'Just the slot, where the noise gets out. It lives in a back pocket, so it will be sat on.',
+    measured: 'Just the slot, where the noise gets out. It gets blown all day, so it’s always a bit wet.',
     fitted: [tomasz('PEEP! Sorry. I meant to use the whistle.')],
     mended: 'It works. Anybody in the village can tell you that it works.',
     cracked: 'I moved it to the other pocket. It turns out I sit on both. Could I have another? PEEP.',
@@ -75,6 +75,7 @@ export const stationParts: Record<string, PartWords> = {
     carry: 'the wheel',
     where: 'on the platform',
     broken: 'A suitcase with three wheels. It’s come a long way, and not all of it was flat.',
+    notYet: 'It’s only just got off the train. It would like a sit down first.',
     asks: [
       ines('Hello. Is there somewhere that mends things?'),
       ines('This used to have four wheels and a sensible owner.'),
@@ -90,6 +91,7 @@ export const stationParts: Record<string, PartWords> = {
     carry: 'the coupling',
     where: 'in the ticket hall',
     broken: 'A model train, in a glass case. The engine has left. The carriages haven’t noticed.',
+    notYet: 'They aren’t due anywhere yet. It would be a shame to worry them.',
     asks: [
       arthur('The 4:15 has come apart.'),
       arthur('It’s a model. Please don’t let that make you feel differently about it.'),
@@ -105,6 +107,7 @@ export const stationParts: Record<string, PartWords> = {
     carry: 'the crank',
     where: 'by the siding',
     broken: 'A big iron door with a snapped crank. Ivy has grown over the words at the top.',
+    notYet: 'It’s stayed shut this long, and the ivy isn’t ready to let go of it.',
     asks: [
       tomasz('That big door by the siding? Handle’s snapped off.'),
       tomasz('Twenty years I’ve gone past it. What’s in there?'),

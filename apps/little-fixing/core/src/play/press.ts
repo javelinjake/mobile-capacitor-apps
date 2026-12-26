@@ -1,22 +1,30 @@
 import type { Neighbour, Target } from '../places/looking'
 import type { Door, Thing } from '../places/types'
-import type { BenchId, Part, Printer, Save, Seller, Village } from '../rules/types'
+import type { BenchId, Part, Print, Printer, Save, Seller, Village, VillageId } from '../rules/types'
 import type { Outcome } from './outcome'
+import { clockWords } from '../clock'
 import { doorName } from '../places/looking'
 import { inASentence } from '../places/names'
+import { saysToday } from '../places/saying'
 import { BEDTIME } from '../rules/calendar'
 import { ownPrinters, packsItself } from '../rules/helpers'
-import { countFitted, find, findItem, isDone } from '../rules/items'
-import { fit, measure, pickUp, wantsAnother } from '../rules/jobs'
+import { countFitted, find, isDone } from '../rules/items'
+import { fit, isForJob, measure, pickUp, wantsAnother } from '../rules/jobs'
 import { boxUp, postParcels } from '../rules/orders'
-import { stallIsOn } from '../rules/stall'
+import { openPitch } from '../rules/stall'
+import { railcarRuns, villageCalled } from '../rules/villages'
+import { propsOff, wentWrong } from '../story/bench-more'
+import { goesBackwards } from '../story/mistakes'
 import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
-import { daysAfter } from '../story/when'
+import { lookOf, neatly } from './bench'
 import { isBeside, lookInto } from './finding'
-import { jobState } from './guide'
-import { tell } from './outcome'
+import { jobState } from './job-state'
+import { parcelOpened } from './ordering'
+import { heard, tell } from './outcome'
+import { pressQuestThing, questFitted, questThingLabel } from './quests'
 import { isLastTramWaiting } from './scenes'
+import { sleepsInUntil } from './sleeping-in'
 import { talkLabel, talkTo } from './talk'
 import { firstTime } from './waking'
 
@@ -31,6 +39,9 @@ const partsToTake = (save: Save, bench?: BenchId) => partsReady(save, bench).fil
 const ordersReady = (save: Save) => save.shelf.filter(print => print.for && !print.bench)
 /** After that you know the way, and Pat has said it. */
 const isFirstPostToday = (save: Save) => !save.today.some(({ what }) => what === 'posted')
+
+/** The one on the pier, unless it says which village. */
+const isPitchOpen = (save: Save, village?: VillageId) => openPitch(save)?.area === (village ?? 'pier')
 
 function printerLabel(save: Save, printer: Printer): string {
   if (partsToTake(save).length > 0)
@@ -52,6 +63,9 @@ export function labelFor(village: Village, save: Save, target: Target): string {
   if ('door' in target)
     return doorLabel(save, target.door)
   const { use } = target.thing
+  const quest = questThingLabel(village, save, target.thing)
+  if (quest)
+    return quest
   switch (use.kind) {
     case 'look': return use.label
     case 'part': return partLabel(village, save, use.part)
@@ -60,11 +74,20 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'bench': return benchLabel(save, use.bench)
     case 'counter': return use.seller === 'Pat' && save.carrying.some(print => print.for) ? 'Post the parcels' : 'See what’s for sale'
     case 'for-sale': return `Look at ${village.places.find(({ id }) => id === use.place)!.name.toLowerCase()}`
-    case 'bed': return save.minute >= BEDTIME ? 'Go to bed' : 'Sit on the bed'
+    case 'bed': return bedLabel(village, save)
     case 'pegboard': return 'Look at the pegboard'
     case 'tram-stop': return save.fitted['tram-lever'] ? 'Catch the tram' : 'Look at the tram stop'
-    case 'stall': return stallIsOn(save) ? 'Open the stall' : 'Look at the stall'
+    case 'railcar': return railcarRuns(save) ? 'Catch the railcar' : 'Look under the sheet'
+    case 'stall': return isPitchOpen(save, use.village) ? 'Open the stall' : 'Look at the stall'
+    case 'delivery': return 'Open the parcel'
+    case 'quest': return 'Have a look'
   }
+}
+
+function bedLabel(village: Village, save: Save): string {
+  if (save.minute >= BEDTIME)
+    return 'Go to bed'
+  return sleepsInUntil(village, save) ? 'Sleep in' : 'Sit on the bed'
 }
 
 function doorLabel(save: Save, door: Door): string {
@@ -109,43 +132,65 @@ function atTheDoor(save: Save, door: Door): Outcome {
 
 function pressThing(village: Village, save: Save, thing: Thing, roll: number, people: readonly Neighbour[]): Outcome {
   const { use } = thing
+  const quest = pressQuestThing(village, save, thing, people)
+  if (quest)
+    return quest
   switch (use.kind) {
-    case 'look': {
-      const later = use.later?.findLast(({ after, nextDay }) => daysAfter(after, nextDay ? 1 : 0)(village, save))
-      return { save, says: tell(...(later ?? use).says) }
-    }
+    case 'look': return { save, says: tell(...saysToday(village, save, use)) }
     case 'part': return atThePart(village, save, thing, find(village, use.part), roll, people)
-    case 'printer': return atThePrinter(village, save, ownPrinters(save)[use.slot]!)
+    case 'printer': return atThePrinter(save, ownPrinters(save)[use.slot]!)
     case 'shelf': return atTheShelf(village, save)
-    case 'bench': return atTheBench(village, save, use.bench)
+    case 'bench': return atTheBench(save, use.bench)
     case 'counter': return atTheCounter(save, use.seller, people)
     case 'for-sale': return { save, says: [], then: { kind: 'place', place: use.place } }
     case 'bed': return atTheBed(village, save)
     case 'pegboard': return { save, says: [], then: { kind: 'pegboard' } }
     case 'tram-stop': return atTheStop(save)
-    case 'stall': return atTheStall(save)
+    case 'railcar': return atTheRailcar(save)
+    case 'stall': return use.village ? atTheTable(save, use.village) : atTheStall(save)
+    case 'delivery': return parcelOpened(village, save)
+    case 'quest': return { save, says: [] }
   }
 }
+
+/** Onto the bed, where the time goes by quicker. */
+export const sitDown = (save: Save): Outcome => ({ save, says: told.bedSit, then: 'sit' })
 
 function atTheBed(village: Village, save: Save): Outcome {
   if (isLastTramWaiting(village, save))
     return { save, says: told.tramFirst }
-  return save.minute >= BEDTIME ? { save, says: [], then: { kind: 'bedtime' } } : { save, says: told.bedSit, then: 'sit' }
+  // By day it is the same page, when there is a lie-in to offer. Sitting down is on it too.
+  return save.minute >= BEDTIME || sleepsInUntil(village, save) ? { save, says: [], then: { kind: 'bedtime' } } : sitDown(save)
 }
 
 function atTheStall(save: Save): Outcome {
-  if (!stallIsOn(save))
+  if (!isPitchOpen(save))
     return { save, says: told.stallShut }
   if (Object.keys(save.stock).length === 0)
     return { save, says: told.stallEmpty }
   return { ...firstTime(save, 'haggle'), then: { kind: 'stall' } }
 }
 
+/** The same as the one on the pier, on a day of its own, with somebody else minding it. */
+function atTheTable(save: Save, id: VillageId): Outcome {
+  const { gives, people: [minder] } = villageCalled(id)
+  const { day, opens, closes } = gives.stall!
+  if (!isPitchOpen(save, id))
+    return { save, says: told.laneShut(day, `${clockWords(opens)} to ${clockWords(closes)}`) }
+  if (Object.keys(save.stock).length === 0)
+    return { save, says: told.laneEmpty(minder!) }
+  return { ...firstTime(save, 'haggle'), then: { kind: 'stall' } }
+}
+
+function atTheRailcar(save: Save): Outcome {
+  return railcarRuns(save) ? { ...firstTime(save, 'railcar'), then: { kind: 'railcar' } } : { save, says: told.railcarSheeted }
+}
+
 function atThePart(village: Village, save: Save, thing: Thing, part: Part, roll: number, people: readonly Neighbour[]): Outcome {
   const { id } = part
   const words = partWords[id]!
   if (!save.asked.includes(id))
-    return isDone(village, save, id) ? { save, says: tell(words.mended) } : lookInto(village, save, part, people.filter(isBeside(thing)))
+    return isDone(village, save, id) ? { save, says: tell(lookOf(village, save, id) ?? words.mended) } : lookInto(village, save, part, people.filter(isBeside(thing)))
   const state = jobState(save, id)
   if (state === 'held' && !wantsAnother(village, save, id))
     return fitIt(village, save, part, roll, people)
@@ -157,26 +202,45 @@ function atThePart(village: Village, save: Save, thing: Thing, part: Part, roll:
   return { save, says: tell(words.measured) }
 }
 
-function fitIt(village: Village, save: Save, { id, who, pays, pieces = 1 }: Part, roll: number, people: readonly Neighbour[]): Outcome {
+function fitIt(village: Village, save: Save, { id, who, gears, pieces = 1 }: Part, roll: number, people: readonly Neighbour[]): Outcome {
   const { carry, fitted } = partWords[id]!
   const after = fit(village, save, id, roll)
+  const print = save.carrying.find(isForJob(id))!
+  const praise = heard(neatly(village, after, id, print), people)
+  const theirs = heard(whatTheySay(id, print, gears), people)
+  const look = lookOf(village, after, id)
+  // Whoever asked says what came of it when you can hear them. What there is to see is for when you look, and for an empty room.
+  const wrong = theirs.length > 0 || !look ? theirs : tell(look)
   if (isDone(village, save, id))
-    return { save: after, says: told.mendedAgain(carry), fitted: id }
+    return { save: after, says: [...told.mendedAgain(carry), ...wrong, ...praise], fitted: id }
   if (!isDone(village, after, id))
-    return { save: after, says: told.pieceIn(pieces - after.fitted[id]!.pieces), fitted: id }
+    return { save: after, says: [...told.pieceIn(pieces - after.fitted[id]!.pieces), ...theirs], fitted: id }
   const left = village.parts.length - countFitted(village, after)
+  const isOneOfTheSixty = village.parts.some(part => part.id === id)
   // The hooks are only counted out loud at the start and the end. The pegboard itself says the rest. And nothing comes
   // between Ida’s words about the last piece of the lens gear and what Len says next.
   const isTheLight = pieces > 1
-  const board = !isTheLight && (left === 0 || left === village.parts.length - 1) ? told.onThePegboard(left) : []
+  const board = isOneOfTheSixty && !isTheLight && (left === 0 || left === village.parts.length - 1) ? told.onThePegboard(left) : []
+  const pays = after.cash - save.cash
   const money = isUnsigned(save, id) ? told.leftForYou(pays) : told.paid(who, pays)
-  const free = id === 'gate-handle' ? firstTime(after, 'wander') : { save: after, says: [] }
-  return { save: free.save, says: [...heard(fitted, people), ...(pays > 0 ? money : []), ...board, ...free.says], fitted: id }
+  const howItCameOut = isTheLight ? [] : [...wrong, ...(pays > 0 ? money : []), ...praise]
+  const hint = firstHint(after, id, praise.length > 0 && !isTheLight)
+  // Whoever asked for something nobody needs goes on to the next of it, however this one came out.
+  const { save: now, says, then } = questFitted(village, hint.save, id, people)
+  return { save: now, says: [...heard(fitted, people), ...howItCameOut, ...board, ...hint.says, ...says], fitted: id, ...(then ? { then } : {}) }
 }
 
-/** Somebody who is not in the room cannot be heard, so a line of theirs goes to nobody rather than to an empty room. */
-function heard(says: Outcome['says'], people: readonly Neighbour[]): Outcome['says'] {
-  return people.length === 0 ? says : says.filter(({ who }) => !who || people.some(person => person.who === who))
+/** For the ones that snap, have a bit sticking out or go backwards, which happens while whoever asked is looking at it. */
+function whatTheySay(id: string, { mistake }: Print, board?: string): Outcome['says'] {
+  const line = mistake && (wentWrong[id]?.[mistake] ?? (mistake === 'backwards' ? goesBackwards[board ?? ''] : undefined))
+  return line ? [line] : []
+}
+
+/** The first thing you mend lets you out, and the first neat one turns its hook brass. */
+function firstHint(save: Save, id: string, isNeat: boolean): Outcome {
+  if (id === 'gate-handle')
+    return firstTime(save, 'wander')
+  return isNeat ? firstTime(save, 'neat') : { save, says: [] }
 }
 
 function pickUpAll(save: Save, bench?: BenchId): Outcome {
@@ -184,14 +248,15 @@ function pickUpAll(save: Save, bench?: BenchId): Outcome {
   for (const { part } of partsReady(save, bench))
     after = pickUp(after, part, bench)
   const names = after.carrying.slice(save.carrying.length).map(({ part }) => partWords[part]!.carry)
-  return { save: after, says: told.pickedUp(names) }
+  const isLeft = (print: Print) => after.shelf.includes(print)
+  const hadProps = save.shelf.some(print => print.hasProps && !isLeft(print))
+  return { save: after, says: [...told.pickedUp(names), ...hadProps ? propsOff : []] }
 }
 
-function atThePrinter(village: Village, save: Save, printer: Printer): Outcome {
+function atThePrinter(save: Save, printer: Printer): Outcome {
   if (partsToTake(save).length > 0)
     return pickUpAll(save)
-  if (printer.job)
-    return { save, says: told.printerRunning(findItem(village, printer.job.part).name, printer.job.left) }
+  // The page shows how far it has got, when it is busy.
   return { save, says: [], then: { kind: 'printer', printer: printer.id } }
 }
 
@@ -207,14 +272,14 @@ function atTheShelf(village: Village, save: Save): Outcome {
   return { save: after, says: packsItself(village, save) ? told.packedForYou(count) : told.boxedUp(count, isFirstPostToday(save)) }
 }
 
-function atTheBench(village: Village, save: Save, bench: BenchId): Outcome {
+function atTheBench(save: Save, bench: BenchId): Outcome {
   if (partsToTake(save, bench).length > 0)
     return pickUpAll(save, bench)
   const printer = travelling(save)
   if (!printer)
     return { save, says: told.benchEmpty }
-  if (printer.job)
-    return { save, says: printer.job.bench === bench ? told.printerRunning(findItem(village, printer.job.part).name, printer.job.left) : told.benchElsewhere }
+  if (printer.job && printer.job.bench !== bench)
+    return { save, says: told.benchElsewhere }
   return { save, says: [], then: { kind: 'printer', printer: printer.id, bench } }
 }
 

@@ -1,14 +1,21 @@
 import type { Item } from './items'
-import type { BenchId, PlasticId, Print, Printer, Save, Village, WhyNot } from './types'
+import type { BenchId, FinishId, PlasticId, Print, Printer, Save, Village, VillageId, WhyNot } from './types'
+import { cameOut } from '../bench/settling'
+import { minutesLaid } from '../bench/way'
 import { QUIET_FROM } from './calendar'
+import { FINISHES_ARE, takenOff } from './finishes'
 import { find, findItem, forSale, isDone, salePlastic, uses } from './items'
 import { intoTheBox, isForJob, lifted } from './jobs'
 import { rules } from './village'
+import { stallsDownTheLine, villages } from './villages'
 
 /** Starting a print, why one cannot start, and what comes off the printers when it is done. */
 
 /** The longest print the travelling printer takes on, by what it would take at home. */
 export const TRAVELLING_LIMIT = rules.printers.travellingLongest
+const AT_HOME: Record<Exclude<BenchId, VillageId>, true> = { harbour: true, allotments: true, station: true, observatory: true }
+/** Every workbench there is, one in each village as well. A save with a print on a bench that is not here will not open. */
+export const BENCHES = [...Object.keys(AT_HOME), ...villages.map(({ id }) => id)] as BenchId[]
 /** `Print.for` when it is for the Saturday box, and not for an order. */
 export const FOR_THE_STALL = 'stall'
 
@@ -16,6 +23,11 @@ export const FOR_THE_STALL = 'stall'
 export function printMinutes(village: Village, printer: Printer, partId: string): number {
   const { minutes } = findItem(village, partId)
   return printer.kind === 'travelling' ? Math.ceil(minutes * village.rules.printers.travellingTakes / 100) : minutes
+}
+
+/** Village minutes for the next print of a job, laid the way you settled on at the bench. Props are more to print. */
+export function jobMinutes(village: Village, save: Save, printer: Printer, partId: string): number {
+  return minutesLaid(printMinutes(village, printer, partId), save.settled[partId]?.way)
 }
 
 /** Village minutes for a copy to sell. The old patterns from the works make it quicker. */
@@ -39,12 +51,12 @@ export function benchInUse(save: Save): BenchId | null {
 }
 
 /** The rest of `whyNot`, for a job and for a copy to sell alike. */
-function whyNotOn(village: Village, save: Save, printer: Printer, item: Item, plastic: PlasticId): WhyNot | null {
+function whyNotOn(village: Village, save: Save, printer: Printer, item: Item, plastic: PlasticId, finish?: FinishId): WhyNot | null {
   if (printer.job)
     return 'busy'
   if (item.big && printer.kind !== 'large')
     return 'too-big'
-  if (save.spools[plastic] < uses(item))
+  if ((finish ? save.finishes[finish] : save.spools[plastic]) < uses(item))
     return 'no-plastic'
   return isQuiet(village, save) ? 'quiet' : null
 }
@@ -82,32 +94,50 @@ export const WHY_NOT_WORDS: Record<WhyNot, string> = {
   'quiet': 'Not after ten. It rattles through Bex’s wall.',
 }
 
+/** Prints it for whoever asked. What you settled at the bench goes with it, and is asked afresh for the next one. */
 export function startPrint(village: Village, save: Save, printerId: string, partId: string, plastic: PlasticId, bench?: BenchId): Save {
   if (whyNot(village, save, printerId, partId, plastic, bench))
     return save
-  const takes = printMinutes(village, printerCalled(save, printerId), partId)
-  return start(village, save, printerId, { part: partId, plastic, ...(bench ? { bench } : {}) }, takes)
+  const takes = jobMinutes(village, save, printerCalled(save, printerId), partId)
+  const print: Print = { part: partId, plastic, ...(bench ? { bench } : {}), ...cameOut(village, save, partId, printerId) }
+  const { [partId]: _, ...settled } = save.settled
+  return start(village, { ...save, settled, printers: seenTo(save.printers, printerId, print) }, printerId, print, takes)
+}
+
+/** A printer is not new any more once somebody has seen to a first layer on it. */
+function seenTo(printers: Printer[], printerId: string, { skills }: Print): Printer[] {
+  if (!skills?.includes('layer'))
+    return printers
+  return printers.map((printer) => {
+    const { isNew: _, ...used } = printer
+    return printer.id === printerId ? used : printer
+  })
 }
 
 /** Why a copy to sell cannot start on this printer. The travelling one is only for jobs, next to the job. */
-export function whyNotSale(village: Village, save: Save, printerId: string, item: string): WhyNot | null {
+export function whyNotSale(village: Village, save: Save, printerId: string, item: string, finish?: FinishId): WhyNot | null {
   const printer = printerCalled(save, printerId)
   if (printer.kind === 'travelling' && !printer.job)
     return 'too-big'
-  return whyNotOn(village, save, printer, findItem(village, item), salePlastic(village, save, item))
+  return whyNotOn(village, save, printer, findItem(village, item), salePlastic(village, save, item), finish)
+}
+
+/** Only a copy for the stall, and only of something you make in PLA, which is what the finishes are. */
+export function canHaveAFinish(village: Village, save: Save, item: string, whoFor: string): boolean {
+  return whoFor === FOR_THE_STALL && salePlastic(village, save, item) === FINISHES_ARE
 }
 
 /**
  * Prints a copy to sell, in the plastic the first was made in: `whoFor` is an order's id, or `stall`. Only for an order
- * that nothing is being printed for, and only for the stall once there is one.
+ * that nothing is being printed for, and only for the stall once there is one. `finish` is for something prettier.
  */
-export function startSale(village: Village, save: Save, printerId: string, item: string, whoFor: string): Save {
+export function startSale(village: Village, save: Save, printerId: string, item: string, whoFor: string, finish?: FinishId): Save {
   const isWanted = whoFor === FOR_THE_STALL
     ? hasStall(save) && forSale(village, save).some(({ id }) => id === item)
     : save.orders.some(order => order.id === whoFor && order.item === item) && orderStage(save, whoFor) === 'not-started'
-  if (!isWanted || whyNotSale(village, save, printerId, item))
+  if (!isWanted || (finish && !canHaveAFinish(village, save, item, whoFor)) || whyNotSale(village, save, printerId, item, finish))
     return save
-  return start(village, save, printerId, { part: item, plastic: salePlastic(village, save, item), for: whoFor }, saleMinutes(village, save, item))
+  return start(village, save, printerId, { part: item, plastic: salePlastic(village, save, item), for: whoFor, ...(finish ? { finish } : {}) }, saleMinutes(village, save, item))
 }
 
 /** What this printer made last, if nobody has taken it yet and it has not been asked for anything since. */
@@ -120,14 +150,19 @@ function start(village: Village, save: Save, printerId: string, print: Print, ta
   return {
     ...save,
     shelf: save.shelf.map(made => made.printer === printerId ? lifted(made) : made),
-    spools: { ...save.spools, [print.plastic]: save.spools[print.plastic] - uses(findItem(village, print.part)) },
+    ...takenOff(village, save, print),
     printers: save.printers.map(printer => printer.id === printerId ? { ...printer, job: { ...print, left: takes, takes } } : printer),
   }
 }
 
 /** Your stall on the pier is up, and there is one every Saturday. */
-export function hasStall(save: Save): boolean {
+export function hasPierStall(save: Save): boolean {
   return save.fitted['stall-pegs'] !== undefined
+}
+
+/** Somewhere to sell things from: on the pier, or down the line. What you put by goes in the one box either way. */
+export function hasStall(save: Save): boolean {
+  return hasPierStall(save) || stallsDownTheLine(save).length > 0
 }
 
 export type OrderStage = 'not-started' | 'printing' | 'ready' | 'with-you'

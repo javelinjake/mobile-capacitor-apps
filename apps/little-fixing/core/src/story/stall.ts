@@ -1,5 +1,7 @@
 import type { Save, Village } from '../rules/types'
 import type { Customer } from './types'
+import { pitchToday } from '../rules/stall'
+import { villageStories } from './villages'
 import { after } from './when'
 
 /**
@@ -30,7 +32,7 @@ export const customers: Customer[] = [
     name: 'A woman with two dogs',
     says: 'Would {thing} survive a dog?',
     does: 'The ticket says {price}. One of the dogs has started reading it.',
-    yes: 'That’s for me, that is. They’ve had an ice cream.',
+    yes: 'That’s for me, that is. They’ve had a sausage each.',
     no: 'Best not. They’d only fight over it, and then over me.',
     whose: '{who} has one? And it’s still in one piece? Go on, then.',
   },
@@ -130,6 +132,11 @@ export function aThing({ id, name }: { id: string, name: string }): string {
   return BY_THE[id] ?? (/(?:s|feet)$/.test(lower) ? `a set of ${lower}` : `a ${lower}`)
 }
 
+/** The same, and what it is in when that is something special: "a box of dragon eggs in silk". */
+export function aCopy(item: { id: string, name: string }, finish?: { name: string }): string {
+  return finish ? `${aThing(item)} in ${finish.name.toLowerCase()}` : aThing(item)
+}
+
 /** What a line says once it knows. */
 export function fill(words: string, { thing, price, who = '' }: { thing: string, price: string, who?: string }): string {
   return words.replaceAll('{thing}', thing).replaceAll('{price}', price).replaceAll('{who}', who)
@@ -141,16 +148,26 @@ interface Stopped {
   roll: number
 }
 
+/** A visitor goes by a description, and has no pier in what they say. The rest live here, and stay here. */
+const isVisitor = ({ name }: Customer) => name.startsWith('A ')
+
+/** Everybody who might turn up where your stall is today: on the pier, or in a lane down the line with people of its own. */
+function whoIsAbout(save: Save): Customer[] {
+  const area = pitchToday(save)?.area ?? 'pier'
+  return area === 'pier' ? customers : [...customers.filter(isVisitor), ...villageStories[area].customers ?? []]
+}
+
 /**
  * Who each of them is. Never the same person twice in an evening, never Ines before her train has come in, and nobody is
  * told that a thing was made for themselves.
  */
 export function whoStops(village: Village, save: Save, talkers: readonly Stopped[]): Customer[] {
   const isHere = (customer: Customer) => customer.name !== 'Ines' || after('ticket-machine-gear')(village, save)
+  const about = whoIsAbout(save)
   const chosen: Customer[] = []
   for (const { item, roll } of talkers) {
     const madeFor = village.parts.find(({ id }) => id === item)?.who
-    const fit = customers.filter(customer => isHere(customer) && !chosen.includes(customer) && customer.name !== madeFor)
+    const fit = about.filter(customer => isHere(customer) && !chosen.includes(customer) && customer.name !== madeFor)
     chosen.push(fit[roll % fit.length]!)
   }
   return chosen

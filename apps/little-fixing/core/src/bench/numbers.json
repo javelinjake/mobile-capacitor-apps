@@ -1,0 +1,38 @@
+{
+  "knack": { "hintFrom": 4, "usualFrom": 8 },
+  "neatPaysMore": 25,
+  "mostSkills": 2,
+  "kindWordsOneIn": 3,
+  "fit": {
+    "stops": [0, 0.1, 0.2, 0.3, 0.4],
+    "right": { "stays": 0.1, "slides": 0.2, "turns": 0.3 },
+    "fineWithin": 1,
+    "ringPrints": 1,
+    "ringMinutes": 15
+  },
+  "layer": {
+    "lasts": 8000,
+    "step": 20,
+    "longestMove": 100,
+    "bedHeights": 5,
+    "bedUnevenBy": 50,
+    "nozzleHighest": 110,
+    "rightGap": 24,
+    "bandEitherSide": 13,
+    "lowersBy": 62,
+    "raisesBy": 54,
+    "neatFrom": 70,
+    "fineFrom": 40
+  },
+  "corners": { "howMany": 4, "stops": 9 },
+  "way": { "propsTake": 133 },
+  "shape": { "wrongStillFine": 2 },
+  "newBoards": {
+    "gearsToUse": { "2": 35, "3": 45, "4": 20 },
+    "fewestPegs": 5,
+    "mostPegs": 6,
+    "fewestInTheTray": 4,
+    "mostInTheTray": 5
+  },
+  "newDrawings": { "fewestParts": 3, "mostParts": 5, "shortest": 8, "longest": 10 }
+}

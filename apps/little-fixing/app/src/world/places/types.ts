@@ -30,6 +30,8 @@ export interface Sprite {
   now?: (moment: Moment) => string | null
   /** The part it shows, broken and mended. It squashes, and dust flies, as the part goes in. */
   part?: string
+  /** Where what is wrong with it is drawn, when the middle of it is behind something else. */
+  mark?: { x: number, y: number }
   /** Not the broken thing itself, but what goes when it does: its light, its steam, its tune. It breaks again if this part cracks. */
   breaksWith?: string
   /**
@@ -57,14 +59,16 @@ export interface Place {
   /** The way out is along the bottom, so it has to clear the words there when the phone is sideways. */
   hasWayOutBelow?: boolean
   sprites: Sprite[]
-  /** Spots of the map that are a seat with something in front of it: how much higher whoever is there is drawn, in art pixels. */
-  seats?: Record<string, number>
+  /** Spots of the map that are a seat with something in front of it: how much higher whoever is there is drawn, in art pixels. It can change with the save. */
+  seats?: Record<string, number | ((save: Save) => number)>
   /** Pools of lamplight, in the picture's own pixels. */
   glows: (Glow & { when?: (save: Save) => boolean, breaksWith?: string })[]
   /** Laid over the dark from the picture's top left: the glass of whatever is lit. */
   paintLit?: () => HTMLCanvasElement
   /** Its own light instead of the time of day's: a works with its lamps out. */
   light?: (save: Save, outside: Light) => Light
+  /** When all of it is shaking, by a pixel. Never with things calm. */
+  shakes?: (save: Save) => boolean
 }
 
 /** Takes turns between looks, `seconds` each. Still when things should be calm. */

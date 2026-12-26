@@ -30,6 +30,8 @@ export interface Prefs {
   isSwapped: boolean
   /** How solid the sideways buttons are, as a percentage. */
   solid: number
+  /** Sideways, a tap on open ground walks you there. Off, only a tap on a person, a door or a thing does. */
+  tapsToWalk: boolean
   wayUp: OrientationLock
   hasSound: boolean
   hasMusic: boolean
@@ -42,6 +44,8 @@ export interface Prefs {
   namesPlastic: boolean
   /** No flicker or flashing, whatever the phone says about motion. */
   isSteady: boolean
+  /** The first layer opens on the way with nothing to be quick about. */
+  hasSteadyHands: boolean
   shell: Shell
 }
 
@@ -52,6 +56,7 @@ export const DEFAULTS: Prefs = {
   sideways: { walk: 'arrows', size: 'medium' },
   isSwapped: false,
   solid: 80,
+  tapsToWalk: true,
   wayUp: 'any',
   hasSound: true,
   hasMusic: true,
@@ -60,6 +65,7 @@ export const DEFAULTS: Prefs = {
   hasLongerDays: false,
   namesPlastic: false,
   isSteady: false,
+  hasSteadyHands: false,
   shell: 'sand',
 }
 
@@ -72,6 +78,7 @@ export function readPrefs(stored: string | null): Prefs {
       sideways: buttons(found?.sideways, DEFAULTS.sideways),
       isSwapped: found?.isSwapped === true,
       solid: typeof found?.solid === 'number' ? toSolid(found.solid) : DEFAULTS.solid,
+      tapsToWalk: found?.tapsToWalk !== false,
       wayUp: oneOf(WAYS_UP, found?.wayUp, DEFAULTS.wayUp),
       hasSound: found?.hasSound !== false,
       hasMusic: found?.hasMusic !== false,
@@ -80,6 +87,7 @@ export function readPrefs(stored: string | null): Prefs {
       hasLongerDays: found?.hasLongerDays === true,
       namesPlastic: found?.namesPlastic === true,
       isSteady: found?.isSteady === true,
+      hasSteadyHands: found?.hasSteadyHands === true,
       shell: oneOf(SHELLS, found?.shell, DEFAULTS.shell),
     }
   }
@@ -140,6 +148,11 @@ export function onPrefs(listener: () => void) {
 
 export function usePrefs(): Prefs {
   return useSyncExternalStore(onPrefs, getPrefs, getPrefs)
+}
+
+/** Whether a tap on open ground walks you there. Upright no button is near it, and with "Just tap" there is no other way. */
+export function tapsGround({ sideways, tapsToWalk }: Prefs, shape: Shape): boolean {
+  return shape === 'upright' || sideways.walk === 'tap' || tapsToWalk
 }
 
 /** How much bigger or smaller a button is drawn. Sideways there is room for a larger large. */

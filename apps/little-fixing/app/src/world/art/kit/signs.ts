@@ -2,6 +2,7 @@ import type { Brush } from '../paint'
 import { box, CORAL, CREAM, outlined, picture, PLUM, scatter, stamp, TEAL, YELLOW } from '../paint'
 import { wordsWide, writeMiddle } from './letters'
 import { oval } from './shapes'
+import { snowAlong } from './snow'
 
 /** What hangs on the front of a building: awnings, signs, and the chimney with its smoke. */
 
@@ -21,6 +22,7 @@ export function awning(brush: Brush, x: number, y: number, width: number, colour
     box(brush, 'rgba(32, 18, 58, 0.18)', left + 1, y + deep - 3, wide - 2, 2)
   }
   box(brush, 'rgba(255, 255, 255, 0.3)', x + 1, y + 1, width - 2, 1)
+  snowAlong(brush, x + 1, y + 1, width - 2, 4)
 }
 
 /** An awning on its own, for the `over` layer: people walk under it. */
@@ -84,6 +86,8 @@ export function chimney(brush: Brush, x: number, y: number, colour = '#C46A50') 
   box(brush, 'rgba(32, 18, 58, 0.18)', x + 3, y + 7, 11, 1)
   outlined(brush, '#D9CFC0', x, y, 17, 4)
   box(brush, PLUM, x + 5, y, 7, 1)
+  snowAlong(brush, x + 1, y + 1, 4, 2)
+  snowAlong(brush, x + 12, y + 1, 4, 2)
 }
 
 const PUFFS = 4

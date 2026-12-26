@@ -1,31 +1,21 @@
 import type { Part } from '@ld/little-fixing-core'
-import type { Shape } from './art/carve'
-import { bands, fang, finger, grain, jaw, lip, seam, shine, slab, square, teeth, thread, tooth } from './art/blocks'
-import { STUFF } from './art/carve'
-import { frames, grained, hole, hook, screws, starry } from './art/holes'
-import { arm, bumper, hand, letter, letterSlot, marrow, marrowEnd, roller, shelf } from './art/longs'
-import { cross, flatted, gripped, hollow, rings, round, slotted, snapped, toothed, tyred, wires } from './art/rounds'
+import type { Thing } from './how'
+import { bands, fang, finger, grain, jaw, lip, pages, postcard, seam, shine, slab, speckled, square, stitches, teeth, thread, tooth } from '@/world/art/mat/blocks'
+import { STUFF } from '@/world/art/mat/carve'
+import { frames, grained, hole, hook, screws, starry } from '@/world/art/mat/holes'
+import { arm, bumper, hand, letter, letterSlot, marrow, marrowEnd, plank, roller, runner, shelf, slotIn } from '@/world/art/mat/longs'
+import { cross, flatted, gripped, hollow, rings, round, slotted, snapped, toothed, tyred, wires } from '@/world/art/mat/rounds'
+import { inside, lying, outside } from './how'
+import { VILLAGE_THINGS } from './villages'
 
-/** How something is measured: closing the jaws on it, opening them inside it, or running a tape along it. */
-export type How = 'outside' | 'inside' | 'tape'
+export type { How, Thing } from './how'
 
 /** The most millimetres a pair of callipers will open to. */
 export const JAWS_OPEN_TO = 150
 
 export type Size = Part['sizes'][number]
 
-export interface Thing {
-  how: How
-  shape: Shape
-  /** Where a tape goes: along the top of something flat, or across the middle of something round. */
-  along: 'top' | 'middle'
-}
-
 const { steel, brass, wood, rubber, glass, red, ivory, leaf, blue, night } = STUFF
-
-const outside = (shape: Shape): Thing => ({ how: 'outside', shape, along: 'middle' })
-const inside = (shape: Shape): Thing => ({ how: 'inside', shape, along: 'middle' })
-const lying = (shape: Shape): Thing => ({ how: 'tape', shape, along: 'top' })
 
 const pin = outside(round(steel))
 const gearHole = inside(hole({ in: 'round', stuff: brass, cut: 'round', mark: toothed(14, 0) }))
@@ -46,6 +36,7 @@ const THINGS: Record<string, Thing> = {
   'slot height': inside(hole({ in: 'plate', stuff: red, cut: 'slot' })),
   'screw spacing': inside(screws),
   'hook': inside(hook),
+  'neck': inside(hole({ in: 'round', stuff: leaf, cut: 'round' })),
 
   // Round things, end on.
   'rail': outside(round(steel, hollow(0.6, steel[3]))),
@@ -100,6 +91,8 @@ const THINGS: Record<string, Thing> = {
   'tooth': outside(tooth(brass)),
   'finger': outside(finger),
   'jaw width': outside(jaw),
+  'strap': outside(slab(rubber, stitches)),
+  'bundle': outside(slab(ivory, pages)),
 
   // Long things, on their sides.
   'slot width': { ...lying(letterSlot), along: 'middle' },
@@ -127,6 +120,20 @@ const EXCEPT: Record<string, Thing> = {
   'ghost-train-jaw tooth': outside(fang),
   'telescope-focus-knob shaft': outside(flatted(steel, 'top')),
   'telescope-focus-knob flat side': outside(flatted(steel, 'side')),
+  // As tall as a train ticket is long, on a photograph.
+  'platform-letters letter height': outside(letter),
+  'table-foot foot': outside(round(wood, rings)),
+  'chess-knight across': outside(square(ivory)),
+  'shelf-brackets shelf': lying(plank),
+  'owl-box-front width': lying(plank),
+  'marrow-callipers jaw width': outside(round(marrowEnd.stuff, marrowEnd.mark)),
+  'organ-card slot width': { ...lying(slotIn(wood)), along: 'middle' },
+  'second-ghost height': inside(hole({ in: 'plate', stuff: night, cut: 'square', fleck: starry })),
+  'postcard-rack width': outside(slab(ivory, postcard)),
+  'sledge-runner length': lying(runner),
+  'step-grips depth': outside(slab(steel, speckled)),
+  'book-rings ring': outside(slab(ivory, pages)),
+  ...VILLAGE_THINGS,
 }
 
 /** A plain block, for a size nobody has drawn yet. */

@@ -1,5 +1,5 @@
 import type { Goal, Neighbour, RoomId, Save, Tile, Village } from '@ld/little-fixing-core'
-import { trail, wayOn } from '@ld/little-fixing-core'
+import { isFollowed, trail, wayOn } from '@ld/little-fixing-core'
 
 /** The line at the bottom of the screen, the job you asked to be shown, and the footprints that lead there. */
 export function createWay(village: Village, isLed: () => boolean, start: { save: Save, following: string | null }) {
@@ -10,6 +10,8 @@ export function createWay(village: Village, isLed: () => boolean, start: { save:
     get words() { return next.words },
     get following() { return following },
     look(save: Save, here: RoomId) {
+      // A side quest that is over has nowhere left to lead.
+      following = isFollowed(village, save, following) ? following : null
       next = wayOn(village, save, { following, isLed: isLed(), here })
     },
     follow(part: string | null) {
@@ -40,3 +42,5 @@ function createFootprints(village: Village) {
     return tiles
   }
 }
+
+export type Way = ReturnType<typeof createWay>

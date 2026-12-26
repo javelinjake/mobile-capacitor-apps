@@ -1,11 +1,14 @@
-import type { StallDay } from '../rules/stall'
-import type { Answer, BenchId, GearId, PlaceId, PlasticId, Save, Village } from '../rules/types'
+import type { Pitch, StallDay } from '../rules/stall'
+import type { Answer, BenchId, FinishId, GearId, PlaceId, PlasticId, Save, Village, Who } from '../rules/types'
 import type { Outcome } from './outcome'
 import { buyGear, buyPlace, buySpool, takeSpare } from '../rules/buying'
+import { finishCalled } from '../rules/finishes'
 import { findItem, PRINTS_A_SPOOL } from '../rules/items'
 import { giveTicket, measure } from '../rules/jobs'
 import { startPrint, startSale } from '../rules/printing'
-import { closeStall } from '../rules/stall'
+import { closeStall, pitchToday } from '../rules/stall'
+import { isNextSpoolFree } from '../rules/stamp-card'
+import { villages } from '../rules/villages'
 import { partWords } from '../story/parts'
 import * as told from '../story/told'
 import { tell } from './outcome'
@@ -26,16 +29,16 @@ export function printJob(village: Village, save: Save, printer: string, part: st
   return started(village, save, startPrint(village, save, printer, part, plastic, bench), printer)
 }
 
-/** Printing a copy to sell: for an order, or for the stall. */
-export function printCopy(village: Village, save: Save, printer: string, item: string, whoFor: string): Outcome {
-  return started(village, save, startSale(village, save, printer, item, whoFor), printer)
+/** Printing a copy to sell: for an order, or for the stall, where it can be in a finish. */
+export function printCopy(village: Village, save: Save, printer: string, item: string, whoFor: string, finish?: FinishId): Outcome {
+  return started(village, save, startSale(village, save, printer, item, whoFor, finish), printer)
 }
 
 function started(village: Village, before: Save, after: Save, printer: string): Outcome {
   if (after === before)
     return quietly(before)
-  const { part, plastic, left, bench } = after.printers.find(({ id }) => id === printer)!.job!
-  const says = told.printStarted(findItem(village, part).name, plastic, left)
+  const { part, plastic, left, bench, finish } = after.printers.find(({ id }) => id === printer)!.job!
+  const says = told.printStarted(findItem(village, part).name, finish ? finishCalled(village, finish).name.toLowerCase() : plastic, left)
   // The bed is only any help when the printer is beside it.
   const hint = after.place === 'box-room' && !bench ? firstTime(after, 'bed') : quietly(after)
   return { save: hint.save, says: [...says, ...hint.says] }
@@ -43,7 +46,9 @@ function started(village: Village, before: Save, after: Save, printer: string): 
 
 export function spoolBought(village: Village, save: Save, plastic: PlasticId): Outcome {
   const after = buySpool(village, save, plastic)
-  return after === save ? quietly(save) : { save: after, says: told.spoolBought(plastic, PRINTS_A_SPOOL) }
+  if (after === save)
+    return quietly(save)
+  return { save: after, says: isNextSpoolFree(village, save) ? told.spoolForACard(plastic) : told.spoolBought(plastic, PRINTS_A_SPOOL) }
 }
 
 /** Pat's one going spare. */
@@ -72,10 +77,18 @@ export function ticketBought(save: Save): Outcome {
   return firstTime(giveTicket(save), 'tram')
 }
 
-/** You opened the stall and never went back to it. Bex sees to whoever is left, and tells you what it all came to. */
+/** Whose side of the table it is as well: Bex on the pier, and the first person in a village for its own. */
+export function whoIsAt(area: Pitch['area']): Who {
+  return villages.find(({ id }) => id === area)?.people[0] ?? 'Bex'
+}
+
+/** Who sees to today’s stall when you are not there. */
+export const whoMinds = (save: Save): Who => whoIsAt(pitchToday(save)?.area ?? 'pier')
+
+/** You opened the stall and never went back to it. Whoever minds it sees to the rest, and tells you what it all came to. */
 export function stallPackedUp(village: Village, save: Save, evening: StallDay, answers: readonly Answer[]): Outcome {
   const after = closeStall(village, save, evening, answers)
-  return after === save ? quietly(save) : { save: after, says: told.stallPacked(after.cash - save.cash) }
+  return after === save ? quietly(save) : { save: after, says: told.stallPacked(after.cash - save.cash, whoMinds(save)) }
 }
 
 /** The end of an evening on the pier. */

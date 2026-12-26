@@ -90,9 +90,9 @@ describe('every tune', () => {
   })
 })
 
-describe('the nine places', () => {
+describe('the nine places, and the villages down the line', () => {
   it('each have a tune of their own', () => {
-    // 1. Set up: all nine
+    // 1. Set up: all of them
     const tunes = Object.values(TUNES)
 
     // 2. Do one thing: list what makes each one itself
@@ -101,7 +101,7 @@ describe('the nine places', () => {
     const bands = new Set(tunes.map(({ lines }) => lines.map(({ instrument }) => instrument).join(' ')))
 
     // 3. Check: no two share a key or a tempo, and hardly any a band
-    expect([keys.size, tempos.size]).toEqual([9, 9])
+    expect([keys.size, tempos.size]).toEqual([tunes.length, tunes.length])
     expect(bands.size).toBeGreaterThanOrEqual(8)
   })
 

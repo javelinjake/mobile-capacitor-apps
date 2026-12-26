@@ -3,6 +3,7 @@ import { ownPrinters } from './helpers'
 import { find, forSale, isDone, PRINTS_A_SPOOL, salePlastic, uses } from './items'
 import { bigEnough, canGo, stillToPrint } from './jobs'
 import { hasStall, orderStage } from './printing'
+import { cardHandedIn, isNextSpoolFree, stamped } from './stamp-card'
 import { bank } from './takings'
 
 /** Spools, printers, and somewhere bigger to put them. Money never goes below nothing. */
@@ -33,23 +34,33 @@ function whyNotFrom(village: Village, save: Save, seller: Seller, needs: string 
   return save.cash < costs ? 'money' : null
 }
 
-const plasticCalled = (village: Village, id: PlasticId) => village.plastics.find(candidate => candidate.id === id)!
+export const plasticCalled = (village: Village, id: PlasticId) => village.plastics.find(candidate => candidate.id === id)!
 const gearCalled = (village: Village, id: GearId) => village.gear.find(candidate => candidate.id === id)!
+
+/** What a spool costs over the counter just now: nothing at all when your card is full. */
+export function spoolCosts(village: Village, save: Save, plastic: PlasticId): number {
+  return isNextSpoolFree(village, save) ? 0 : plasticCalled(village, plastic).costs
+}
 
 /** Why you cannot buy a spool, or null when you can. Dov has no nylon to sell until you mend his reel. */
 export function whyNotSpool(village: Village, save: Save, plastic: PlasticId): WhyNotBuy | null {
-  const { soldBy, costs } = plasticCalled(village, plastic)
-  return whyNotFrom(village, save, soldBy, plastic === 'Nylon' ? 'reel-handle' : undefined, costs)
+  const { soldBy } = plasticCalled(village, plastic)
+  return whyNotFrom(village, save, soldBy, plastic === 'Nylon' ? 'reel-handle' : undefined, spoolCosts(village, save, plastic))
 }
 
+/** One spool, now, and a stamp for it. The free one takes the stamps back off the card. */
 export function buySpool(village: Village, save: Save, plastic: PlasticId): Save {
   if (whyNotSpool(village, save, plastic))
     return save
-  return bank(addSpool(save, plastic), { what: 'bought', name: `Spool of ${plastic}`, count: 1, money: -plasticCalled(village, plastic).costs })
+  const name = `Spool of ${plastic}`
+  const after = addSpool(save, plastic)
+  if (isNextSpoolFree(village, save))
+    return bank(cardHandedIn(village, after), { what: 'bought', name, count: 1, money: 0 })
+  return bank(stamped(after), { what: 'bought', name, count: 1, money: -plasticCalled(village, plastic).costs })
 }
 
-function addSpool(save: Save, plastic: PlasticId): Save {
-  return { ...save, spools: { ...save.spools, [plastic]: save.spools[plastic] + PRINTS_A_SPOOL } }
+export function addSpool(save: Save, plastic: PlasticId, count = 1): Save {
+  return { ...save, spools: { ...save.spools, [plastic]: save.spools[plastic] + PRINTS_A_SPOOL * count } }
 }
 
 /** Whether you have the plastic for each thing there is to print right now, on the printers you have. */
@@ -69,7 +80,7 @@ function couldPrint(village: Village, save: Save): boolean[] {
  * printed just now, that means having no plastic at all.
  */
 export function hasOneSpare(village: Village, save: Save): boolean {
-  const cheapest = Math.min(...village.plastics.filter(({ soldBy }) => soldBy === 'Pat').map(({ costs }) => costs))
+  const cheapest = Math.min(...village.plastics.filter(({ soldBy }) => soldBy === 'Pat').map(({ id }) => spoolCosts(village, save, id)))
   if (save.cash >= cheapest || !canGo(save, SELLS_IN.Pat))
     return false
   const things = couldPrint(village, save)
@@ -143,7 +154,7 @@ export function buyGear(village: Village, save: Save, id: GearId): Save {
   const kind = PRINTER_KINDS[id]
   return bank({
     ...save,
-    printers: kind ? [...save.printers, { id: `printer-${save.printers.length + 1}`, kind, job: null }] : save.printers,
+    printers: kind ? [...save.printers, { id: `printer-${save.printers.length + 1}`, kind, isNew: true, job: null }] : save.printers,
     canCarry: Math.max(save.canCarry, village.rules.carrying[id] ?? 0),
     gear: id === 'small-printer' || save.gear.includes(id) ? save.gear : [...save.gear, id],
   }, { what: 'bought', name, count: 1, money: -gearCosts(village, save, id) })

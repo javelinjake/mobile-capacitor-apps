@@ -6,8 +6,12 @@
 /* Bundled, never loaded from a CDN. Latin only: the game's text is English. SIL Open Font License. */
 @import "@fontsource/jersey-15/latin-400.css";
 @import "./pages/measuring.css";
+@import "./pages/bench.css";
+@import "./pages/bench-skills.css";
 @import "./pages/making.css";
+@import "./pages/ordering.css";
 @import "./pages/notebook.css";
+@import "./pages/calendar.css";
 @import "./pages/board.css";
 @import "./pages/phone.css";
 @import "./pages/ending.css";
@@ -264,6 +268,13 @@
     background-color: var(--color-glass-line);
     color: var(--color-base-content);
     filter: none;
+  }
+
+  /* A or B with a thumb on it, or just beside it, which counts as on it. It sinks at once and eases back, as `ld-press` does. */
+  [data-press][data-held] {
+    filter: brightness(0.85);
+    transform: translateY(2px);
+    transition-duration: 0ms;
   }
 
   .lf-tag {

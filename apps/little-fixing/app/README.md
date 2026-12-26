@@ -10,8 +10,8 @@ pnpm --filter @ld/app-little-fixing test:unit
 pnpm --filter @ld/little-fixing-core test:unit
 pnpm --filter @ld/app-little-fixing test:e2e     # the full suite, on your machine
 
-pnpm --filter @ld/little-fixing-core simulate    # five kinds of player, 200 games each, against the targets
-pnpm --filter @ld/little-fixing-core check       # the writing: does each clue point at one plastic, and does each part fit a printer
+pnpm --filter @ld/little-fixing-core simulate    # eleven kinds of player, 200 games each, against the targets
+pnpm --filter @ld/little-fixing-core check       # the writing and the puzzles: does each clue point at one answer, does each part fit a printer, and has each drawing and board of pegs one right answer. And what a village down the line is still missing
 ```
 
 On a keyboard: arrows or WASD to walk, Z for A, X for B.
@@ -22,14 +22,15 @@ On a keyboard: arrows or WASD to walk, Z for A, X for B.
 
 - Rules: `../core` (`@ld/little-fixing-core`). Plain functions of a save, with no Phaser, React, clock or dice of their own.
   - `src/rules`: jobs, printing, money, orders, the stall, people who work for you, days and the ticket. Every part, place and price is in `village.json`, and so is every number the rules go by.
-  - `src/places`: one map a room, with its doors, what there is to press A at, who stands where and when, and the way from anywhere to anywhere.
+  - `src/places`: one map a room, with its doors, what there is to press A at, who stands where and when, and the way from anywhere to anywhere. A village down the line has its own file in `villages/`, here and in every folder like this one: see [adding a village](../../../docs/products/little-fixing/reference/adding-a-village.md).
+  - `src/bench`: the small games at the bench, one file a skill, with every number in `numbers.json` beside them. A skill is in the game once it has a line in `skills.ts`.
   - `src/story`: everything anyone says, and the scenes that play as you walk in.
   - `src/play`: what one press of A does.
   - `src/simulate` and `src/check`: the pretend players and the writing check above.
 - `src/game`: the game while it runs. `session.ts` holds the one save and is the only thing that calls the rules. `walker.ts` moves you from tile to tile, `cast.ts` moves everybody else, and `thumbs.ts` turns every kind of button into one held direction.
 - `src/world`: Phaser. It reads the session every frame and draws it. The art is painted in code (`art/`) onto small canvases as you walk into a place, and dropped again when you leave. `places/` says what is where in each one. It takes no touches.
 - `src/pages`: React. `PlayPage` puts the village, the buttons and the words on the screen. Each `…Panel` is one page over it, and `panels.ts` lists them.
-- `src/features`: what those are made of: the buttons, the handheld round the little screen, measuring, printing, the notebook, the pegboard, the stall and the ending.
+- `src/features`: what those are made of: the buttons, the handheld round the little screen, measuring, the bench, printing, the notebook, the pegboard, the stall and the ending.
 - `src/lib/sound`: every sound and tune, made from arithmetic. There are no audio files.
 - `src/lib/layout.ts`: where everything goes, both ways up. One art pixel is always a whole number of the phone's own pixels.
 - `src/lib/prefs.ts`: the Controls page's choices, kept on the phone.
@@ -42,5 +43,16 @@ There is no mock data and nothing to call, so a test build needs no `VITE_` vari
 
 A store build needs two things from outside, both in `.env.example`:
 
-- **The ticket.** `VITE_REVENUECAT_IOS_KEY` and `VITE_REVENUECAT_ANDROID_KEY`, with one product, `village_ticket`, behind the entitlement `ticket`. Without a key the ticket cannot be bought. In a dev build and in a browser it is free.
+- **The ticket.** `VITE_REVENUECAT_IOS_KEY` and `VITE_REVENUECAT_ANDROID_KEY`, and the product set up in both stores as below. Without a key the ticket cannot be bought. In a dev build and in a browser it is free.
 - **The counts**, if you want them. `VITE_POSTHOG_KEY`, and `VITE_POSTHOG_HOST` for a project outside the default region. The game asks the player once, sends nothing until they say yes, and never asks at all without a key. The eight things it can count are listed in `src/lib/counts-list.ts`.
+
+### Setting up the ticket in the stores
+
+One product, **£3.99, once, for good**. It opens every place in the game and every chapter added later, so a new chapter never gets a product of its own.
+
+1. **App Store Connect**, In-App Purchases: a **non-consumable** with the product id `village_ticket`. Set the price with the United Kingdom as the base country at £3.99, and let Apple work out the others. Turn Family Sharing on if you want one ticket to do for a family: it cannot be turned off again.
+2. **Google Play Console**, One-time products: the product id `village_ticket`, £3.99, with one purchase option of the kind called Buy.
+3. **RevenueCat**: add both apps, import `village_ticket` from each store as a non-consumable, attach both to one entitlement called `ticket`, and put them in the **current** offering. The game looks for the product in the current offering, and says "The store isn't answering" when it is not there.
+4. **What to call it** in both stores: "The village ticket". "Opens the harbour and everywhere past it, and every new chapter we add. One price, once."
+
+The page never writes the price itself: it shows the store's own words, in the player's own money. The ids are `TICKET` in `src/lib/ticket-store.ts`. Try it with a sandbox account before a release: buy it, delete the game, install it again, and press "I have one".

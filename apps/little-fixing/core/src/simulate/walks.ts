@@ -1,4 +1,4 @@
-import type { AreaId, BenchId, PlaceId, Save, Seller, Village } from '../rules/types'
+import type { AreaId, BenchId, PlaceId, Save, Seller, Village, VillageId } from '../rules/types'
 import { find, isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
 import { TILES_A_SECOND } from '../rules/walk'
@@ -10,8 +10,8 @@ import distances from './distances.json'
 export type Stop = 'street' | 'harbour' | 'pier' | 'station'
 export const STOPS: Stop[] = ['street', 'harbour', 'pier', 'station']
 
-/** Somewhere to walk to by name. `part-` is the broken thing itself, and `ask-` is whoever wants it mended. */
-export type Spot = 'bed' | 'stall' | PlaceId | Seller | `bench-${BenchId}` | `stop-${Stop}` | `part-${string}` | `ask-${string}`
+/** Somewhere to walk to by name. A `halt-` is where the railcar stops. `part-` is the broken thing itself, and `ask-` is whoever wants it mended. */
+export type Spot = 'bed' | 'step' | 'stall' | `stall-${VillageId}` | `halt-${AreaId}` | PlaceId | Seller | `bench-${BenchId}` | `stop-${Stop}` | `part-${string}` | `ask-${string}`
 
 /** Tiles walked, out of doors and in. The bike stays outside. */
 export interface Tiles {
@@ -78,7 +78,10 @@ const grounds = distances as unknown as Record<AreaId, Ground>
 const AREAS = Object.keys(grounds) as AreaId[]
 const buildingOf = (area: AreaId, spot: Spot) => grounds[area].buildings.find(({ holds }) => holds.includes(spot))
 
-/** Which of the nine places a spot is in. */
+/** Whether the table has a spot in it at all. */
+export const isSpot = (area: AreaId, spot: string) => grounds[area] !== undefined && (Object.hasOwn(grounds[area].spots, spot) || buildingOf(area, spot as Spot) !== undefined)
+
+/** Which of the nine places a spot is in, or which village down the line. */
 export function areaOf(village: Village, spot: Spot): AreaId {
   const area = AREAS.find(candidate => grounds[candidate].spots[spot] || buildingOf(candidate, spot))
   if (area)

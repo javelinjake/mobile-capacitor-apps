@@ -13,7 +13,9 @@ export * from './kinds'
 export * from './map-walks'
 export * from './play'
 export * from './table'
+export * from './trips'
 export * from './walks'
+export * from './year'
 
 /** One kind of player, once in each of this many villages. */
 export function simulate(village: Village, walk: Walk, kind: Kind, games: number): Summary {

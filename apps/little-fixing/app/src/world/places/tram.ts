@@ -1,6 +1,11 @@
 import type { Colour, Light, RoomId, Save } from '@ld/little-fixing-core'
+import type { SheetName } from '../air/weather'
 import type { Moment, Place, Sprite } from './types'
-import { find, TILE, village } from '@ld/little-fixing-core'
+import { find, monthOf, skyAt, TILE, village, weatherOn } from '@ld/little-fixing-core'
+import { sheetAt, SHEETS } from '../air/weather'
+import { outThere } from '../art/kit/months'
+import { SHEET } from '../art/months/air'
+import { picture } from '../art/paint'
 import { atNight, paintDusk } from '../art/tram/dark'
 import { FAR, paintGull, paintHills, paintHillsLit, paintNightSky, paintSky, SKY_DEEP } from '../art/tram/hills'
 import { GLOBES, paintInside, paintInsideLit } from '../art/tram/inside'
@@ -20,7 +25,7 @@ const { x: LEFT, y: TOP, height: HIGH } = TRAM_PICTURE
 const SPEED = { village: 40, hills: 5 }
 
 /** Twice, one after the other, so there is always some of it at both ends. Len drives to the left, so it goes to the right. */
-function goingPast(name: string, lap: number, speed: number, copies: number, sprite: Pick<Sprite, 'feet' | 'looks'> & Partial<Sprite>): Sprite[] {
+export function goingPast(name: string, lap: number, speed: number, copies: number, sprite: Pick<Sprite, 'feet' | 'looks'> & Partial<Sprite>): Sprite[] {
   return Array.from({ length: copies }, (_, copy): Sprite => ({
     name: `${name}-${copy}`,
     sheet: name,
@@ -31,28 +36,63 @@ function goingPast(name: string, lap: number, speed: number, copies: number, spr
   }))
 }
 
-const NIGHT = { from: 21 * 60, by: 21 * 60 + 20 }
 type When = Pick<Moment, 'save' | 'lamps'>
-const byLamps = ({ lamps }: When) => lamps
+export const byLamps = ({ lamps }: When) => lamps
 /** How far it is from dusk to properly dark, from 0 to 1. */
-const darkness = ({ save, lamps }: When) => Math.min(1, Math.max(0, (save.minute - NIGHT.from) / (NIGHT.by - NIGHT.from))) * lamps
+export const darkness = ({ save, lamps }: When) => skyAt(save.minute, monthOf(save.day)).night * lamps
 /** There as much as `share` says, and not there at all when it says nothing. */
-function fadesIn(share: (when: When) => number, look: (when: When) => string = () => 'plain'): Pick<Sprite, 'now' | 'alpha'> {
+export function fadesIn(share: (when: When) => number, look: (when: When) => string = () => 'plain'): Pick<Sprite, 'now' | 'alpha'> {
   return { now: moment => share(moment) > 0 ? look(moment) : null, alpha: share }
 }
 
 const isLit = (save: Save) => save.fitted['lens-gear']?.pieces === find(village, 'lens-gear').pieces
 
-/** The far things, then the near things. Each has its night laid over it, and then its lamps. */
-const outside: Sprite[] = [
+const { width: WIDE } = TRAM_PICTURE
+/** One sheet of weather over and over, and one more than fits, because it moves. */
+function paintWeather(name: SheetName, isNear: boolean) {
+  const sheet = SHEETS[name].paint(isNear)
+  return picture(WIDE + SHEET, HIGH + SHEET, (brush) => {
+    for (let x = 0; x < WIDE + SHEET; x += SHEET) {
+      for (let y = 0; y < HIGH + SHEET; y += SHEET)
+        brush.drawImage(sheet, x, y)
+    }
+  })
+}
+
+/** Rain, snow or fog between the village, or the country, and the glass. It stays out there. */
+export const weatherOutside = [false, true].map((isNear): Sprite => {
+  const looks = Object.fromEntries((Object.keys(SHEETS) as SheetName[]).map(name => [name, () => paintWeather(name, isNear)]))
+  const nameIn = ({ save }: Pick<Moment, 'save'>) => Object.keys(SHEETS).find((name): name is SheetName => name === weatherOn(save)) ?? null
+  return {
+    name: isNear ? 'weather-near' : 'weather-far',
+    layer: 'floor',
+    x: LEFT,
+    feet: TOP + HIGH + SHEET,
+    looks,
+    now: nameIn,
+    at: (moment) => {
+      const name = nameIn(moment)
+      const { x, y } = name ? sheetAt(name, isNear, moment, { x: 0, y: 0 }) : { x: 0, y: 0 }
+      return { x: -x, y: -y }
+    },
+  }
+})
+
+/** The sky and the hills, which are the same from the railcar. Each has its night laid over it, and then its lamps. */
+export const farAway: Sprite[] = [
   { name: 'night-sky', layer: 'floor', x: LEFT, feet: TOP + SKY_DEEP, looks: { plain: paintNightSky }, ...fadesIn(darkness) },
-  ...goingPast('hills', LAP.hills, SPEED.hills, 3, { feet: FAR.feet, looks: { plain: paintHills } }),
-  ...goingPast('hills-night', LAP.hills, SPEED.hills, 3, { feet: FAR.feet, looks: { plain: () => atNight(paintHills()) }, ...fadesIn(darkness) }),
+  ...goingPast('hills', LAP.hills, SPEED.hills, 3, { feet: FAR.feet, looks: { plain: () => outThere(paintHills) } }),
+  ...goingPast('hills-night', LAP.hills, SPEED.hills, 3, { feet: FAR.feet, looks: { plain: () => atNight(outThere(paintHills)) }, ...fadesIn(darkness) }),
   ...goingPast('hills-lit', LAP.hills, SPEED.hills, 3, { feet: FAR.feet, looks: { plain: () => paintHillsLit(false), lighthouse: () => paintHillsLit(true) }, ...fadesIn(byLamps, ({ save }) => isLit(save) ? 'lighthouse' : 'plain') }),
-  ...goingPast('village', LAP.village, SPEED.village, 2, { feet: TOP + HIGH, looks: { plain: paintVillage } }),
-  ...goingPast('village-night', LAP.village, SPEED.village, 2, { feet: TOP + HIGH, looks: { plain: () => atNight(paintVillage()) }, ...fadesIn(darkness) }),
+]
+
+/** The far things, then the near things. */
+const outside: Sprite[] = [
+  ...farAway,
+  ...goingPast('village', LAP.village, SPEED.village, 2, { feet: TOP + HIGH, looks: { plain: () => outThere(paintVillage) } }),
+  ...goingPast('village-night', LAP.village, SPEED.village, 2, { feet: TOP + HIGH, looks: { plain: () => atNight(outThere(paintVillage)) }, ...fadesIn(darkness) }),
   { name: 'dusk', layer: 'floor', x: LEFT, feet: TOP + HIGH, looks: { plain: paintDusk }, ...fadesIn(moment => moment.lamps - darkness(moment)) },
-  ...goingPast('village-lit', LAP.village, SPEED.village, 2, { feet: STREET.kerb, looks: { plain: paintVillageLit }, ...fadesIn(byLamps) }),
+  ...goingPast('village-lit', LAP.village, SPEED.village, 2, { feet: STREET.kerb, looks: { plain: () => outThere(paintVillageLit) }, ...fadesIn(byLamps) }),
 ]
 
 /** It keeps up, without trying very hard, and drops back a bit now and then to show that it could stop. */
@@ -86,24 +126,25 @@ const beam: Sprite = {
   x: -90,
   feet: FLOOR.height,
   looks: { plain: paintBeam },
-  now: ({ save, now, isCalm }) => isLit(save) && !isCalm && save.minute >= NIGHT.from && now % ROUND.seconds < ROUND.passes ? 'plain' : null,
+  now: ({ save, now, isCalm }) => isLit(save) && !isCalm && skyAt(save.minute, monthOf(save.day)).night > 0 && now % ROUND.seconds < ROUND.passes ? 'plain' : null,
   at: ({ now, isCalm }) => ({ x: isCalm ? 0 : Math.round(now % ROUND.seconds / ROUND.passes * (FLOOR.width + 90)), y: 0 }),
 }
 
 /** It has lamps of its own, so when it is blue outside it is only a little less bright in here. */
 const LAMPLIGHT: Colour = [255, 238, 208]
-function inTheTram(_: Save, { colour, lamps, shadows }: Light): Light {
+export function inTheTram(_: Save, { colour, lamps, shadows }: Light): Light {
   return { colour: colour.map((part, channel) => Math.round(part + (LAMPLIGHT[channel]! - part) * lamps * 0.78)) as Colour, lamps, shadows }
 }
 
 const inside: Place = {
-  paint: paintSky,
+  paint: () => outThere(paintSky),
   paintLit: paintInsideLit,
   picture: TRAM_PICTURE,
   bounds: BOUNDS,
   light: inTheTram,
   sprites: [
     ...outside,
+    ...weatherOutside,
     gull,
     { name: 'inside', layer: 'floor', x: LEFT, feet: TOP + HIGH, looks: { plain: paintInside } },
     ...seats,

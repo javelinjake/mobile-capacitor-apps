@@ -1,9 +1,12 @@
 import type { AreaId, RoomId } from '@ld/little-fixing-core'
-import { addTone, clipSamples, SYNTH_SAMPLE_RATE, synthNoise } from '@ld/game'
+import type { Roof } from './rain'
+import { addTone, clipSamples, SYNTH_SAMPLE_RATE } from '@ld/game'
 import { addCall, addLoopedHush, addLoopedTone, addWrapped, swell, wave } from './draw'
+import { drops, RAIN_ON } from './rain'
+import { villageRoomSounds, villageSounds } from './villages'
 
 /** What a place sounds like when nobody is doing anything in it. Each is a loop with no join, drawn when you first go in. */
-export type LoopName = 'sea' | 'planks' | 'rain' | 'wind' | 'bees' | 'machines' | 'kettle' | 'room'
+export type LoopName = 'sea' | 'planks' | 'rain' | `rain-${Roof}` | 'wind' | 'bees' | 'machines' | 'kettle' | 'room' | 'brook' | 'clockwork'
 
 type Layer = (samples: Float32Array) => void
 
@@ -22,22 +25,21 @@ function gust(through: number): number {
   return 0.5 + 0.28 * Math.sin(turn(through)) + 0.22 * Math.sin(turn(through * 3) + 1)
 }
 
-/** Drops at no particular time, each on its own part of the glass. */
-function drops(samples: Float32Array) {
-  const dice = synthNoise(122)
-  const chance = () => (dice() + 1) / 2
-  for (let drop = 0; drop < 60; drop++) {
-    const [at, hertz, gain] = [chance() * 6, 1500 + 1900 * chance(), 0.012 + 0.05 * chance() ** 3]
-    addWrapped(samples, at, 0.04, piece => addTone(piece, { at: 0, seconds: 0.04, frequency: hertz, slideTo: hertz * 0.8, gain, decay: 130 }))
-  }
-}
-
 /** Water slapping the legs of the pier: when, how high and how loud. */
 const SLAPS = [[0.6, 330, 0.12], [1.05, 410, 0.07], [2.9, 300, 0.11], [4.4, 360, 0.12], [4.7, 470, 0.06], [6.6, 320, 0.1]] as const
 
 const slaps: Layer = (samples) => {
   for (const [at, hertz, gain] of SLAPS)
     addWrapped(samples, at, 0.3, piece => addTone(piece, { at: 0, seconds: 0.3, frequency: hertz, slideTo: hertz * 1.5, gain, decay: 16 }))
+}
+
+/** Two to a second, all the way round. */
+const ticks: Layer = (samples) => {
+  for (let tick = 0; tick < 8; tick++) {
+    const hertz = tick % 2 === 0 ? 980 : 720
+    addWrapped(samples, 0.1 + tick * 0.5, 0.09, piece => addTone(piece, { at: 0, seconds: 0.09, frequency: hertz, slideTo: hertz * 0.7, gain: 0.1, decay: 70 }))
+    addWrapped(samples, 0.1 + tick * 0.5, 0.14, piece => addTone(piece, { at: 0, seconds: 0.14, frequency: hertz / 4, gain: 0.09, decay: 45 }))
+  }
 }
 
 /** One bee, which comes near once a loop. */
@@ -66,12 +68,13 @@ export const LOOPS: Record<LoopName, Loop> = {
       slaps,
     ],
   },
-  /** A soft roof of rain, and the drops that land near you. */
+  ...RAIN_ON,
+  /** Rain with nothing over you: all of it, and the drops that land near. */
   rain: {
     seconds: 6,
     layers: [
       hush({ seed: 121, narrow: 0.6, gain: 0.065, middle: () => 2500, level: through => 0.8 + 0.2 * Math.sin(turn(through)) }),
-      drops,
+      drops({ seed: 122, count: 60, over: 6, between: [1500, 3400], seconds: 0.04, decay: 130, gain: [0.012, 0.05] }),
     ],
   },
   /** Wind round a corner: nearly a note, and never the same one for long. */
@@ -105,6 +108,23 @@ export const LOOPS: Record<LoopName, Loop> = {
     layers: [
       hush({ seed: 161, narrow: 1.8, gain: 0.32, middle: through => 1250 + 350 * Math.sin(turn(through)), level: through => 0.5 + 0.35 * Math.sin(turn(through) - 0.6) }),
       hush({ seed: 162, narrow: 2.5, gain: 0.35, middle: () => 380, level: through => 0.4 + 0.4 * swell(through * 31 % 1) }),
+    ],
+  },
+  /** Water over stones, and it never says the same thing twice in eight seconds. */
+  brook: {
+    seconds: 8,
+    layers: [
+      hush({ seed: 181, narrow: 1.4, gain: 0.16, middle: through => 1100 + 260 * Math.sin(turn(through * 3)), level: through => 0.7 + 0.3 * Math.sin(turn(through * 5)) }),
+      hush({ seed: 182, narrow: 4, gain: 0.12, middle: through => 620 + 180 * Math.sin(turn(through * 7) + 2), level: through => 0.5 + 0.5 * Math.sin(turn(through * 2)) }),
+      hush({ seed: 183, narrow: 0.7, gain: 0.05, middle: () => 2300, level: () => 1 }),
+    ],
+  },
+  /** A tick and a tock a second, from something the size of a wardrobe. The tock is the lower. */
+  clockwork: {
+    seconds: 4,
+    layers: [
+      ticks,
+      tone({ hertz: 61, gain: 0.05, overtones: [0.6, 1, 0.6, 0.3], level: through => 0.7 + 0.3 * swell(through * 8 % 1) }),
     ],
   },
   /** A quiet indoors, so a room is not simply nothing. */
@@ -152,17 +172,18 @@ export interface PlaceSound {
   gulls?: number
 }
 
-/** Outside in each of the nine, and in any room with nothing of its own below. */
+/** Outside in each of the nine and each village, and in any room with nothing of its own below. */
 const AREAS: Record<AreaId, PlaceSound> = {
   home: { loops: { sea: 0.3 }, gulls: 0.35 },
   street: { loops: { sea: 0.2, wind: 0.12 }, gulls: 0.4 },
   harbour: { loops: { sea: 0.8 }, gulls: 0.9 },
   allotments: { loops: { bees: 0.7, wind: 0.15 } },
-  station: { loops: { rain: 0.7, room: 0.4 } },
+  station: { loops: { wind: 0.12, room: 0.4 } },
   pier: { loops: { sea: 0.55, planks: 0.8 }, gulls: 0.7 },
   works: { loops: { machines: 0.7, room: 0.5 } },
   observatory: { loops: { wind: 0.55 } },
   lighthouse: { loops: { wind: 0.5, sea: 0.45 } },
+  ...villageSounds,
 }
 
 const ROOMS: Partial<Record<RoomId, PlaceSound>> = {
@@ -180,9 +201,11 @@ const ROOMS: Partial<Record<RoomId, PlaceSound>> = {
 
   'chandlery': { loops: { room: 0.6, sea: 0.25 } },
   'tram': { loops: { machines: 0.45 } },
+  'railcar': { loops: { machines: 0.6 } },
   'arcade': { loops: { room: 0.6, planks: 0.35 } },
   'dome': { loops: { room: 0.4, wind: 0.25 } },
   'lens-room': { loops: { wind: 0.7, sea: 0.2 } },
+  ...villageRoomSounds,
 }
 
 export function soundOf(room: RoomId, area: AreaId): PlaceSound {

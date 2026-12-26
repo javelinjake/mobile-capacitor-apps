@@ -1,0 +1,15 @@
+[
+  { "id": "mending-morning", "name": "Mending Morning", "month": "May", "weekday": "Saturday", "room": "street", "opens": 540, "closes": 720 },
+  { "id": "long-table", "name": "The Long Table", "month": "June", "weekday": "Saturday", "room": "harbour", "opens": 1080, "closes": 1260 },
+  { "id": "fete", "name": "The Fete", "month": "July", "weekday": "Saturday", "room": "street", "opens": 780, "closes": 1020 },
+  { "id": "regatta", "name": "The Regatta", "month": "August", "weekday": "Saturday", "room": "harbour", "opens": 660, "closes": 900 },
+  { "id": "marrow-show", "name": "The Marrow Show", "month": "September", "weekday": "Saturday", "room": "allotments", "opens": 600, "closes": 840 },
+  { "id": "lantern-walk", "name": "The Lantern Walk", "month": "October", "weekday": "Saturday", "room": "allotments", "opens": 1020, "closes": 1260 },
+  { "id": "bonfire-night", "name": "Bonfire Night", "month": "November", "weekday": "Friday", "room": "harbour", "opens": 1080, "closes": 1260 },
+  { "id": "longest-night", "name": "The Longest Night", "month": "December", "weekday": "Saturday", "room": "street", "opens": 960, "closes": 1320 },
+  { "id": "christmas-dinner", "name": "Christmas Dinner", "month": "December", "weekday": "Sunday", "room": "cafe", "opens": 720, "closes": 960 },
+  { "id": "waking-the-trees", "name": "Waking the Trees", "month": "January", "weekday": "Saturday", "room": "allotments", "opens": 1020, "closes": 1200 },
+  { "id": "pancake-race", "name": "The Pancake Race", "month": "February", "weekday": "Tuesday", "room": "street", "opens": 660, "closes": 720 },
+  { "id": "clocks-forward", "name": "The Clocks Go Forward", "month": "March", "weekday": "Sunday", "room": "street", "opens": 420, "closes": 1200 },
+  { "id": "egg-hunt", "name": "The Egg Hunt", "month": "April", "weekday": "Saturday", "room": "street", "opens": 600, "closes": 780 }
+]

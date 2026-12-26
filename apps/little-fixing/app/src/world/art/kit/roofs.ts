@@ -1,5 +1,7 @@
 import type { Brush } from '../paint'
 import { box, picture, PLUM, scatter } from '../paint'
+import { SNOW, snowNow } from './months'
+import { snowAlong } from './snow'
 
 /** Roofs from in front: narrow at the ridge, wide at the gutter, 4 pixels over the wall at each side. */
 
@@ -42,6 +44,36 @@ export function roof(brush: Brush, x: number, y: number, width: number, { kind =
   }
   ridge(brush, x + lean + 1, y, width - lean * 2 - 2, kind, colour)
   gutter(brush, x, y + eaves, width, kind)
+  snowOnRoof(brush, x, y, width, { deep, lean, isSteep: kind === 'glass' })
+}
+
+/** From the ridge down, and thickest there. It slides off glass, and collects in the gutter. */
+export function snowOnRoof(brush: Brush, x: number, y: number, width: number, { deep, lean, isSteep = false }: { deep: number, lean: number, isSteep?: boolean }) {
+  const lying = snowNow()
+  if (lying === 0)
+    return
+  for (let along = lean + 1; along < width - lean - 1; along++) {
+    const swell = Math.sin((along + x) / 9) + Math.sin((along + x) / 3.7) * 0.4
+    const share = isSteep ? 0.16 + swell * 0.06 : lying === 2 ? 0.62 + swell * 0.14 : 0.2 + swell * 0.17
+    const down = Math.round((deep - 4) * share + scatter(Math.floor(along / 2), x, 187) * 2)
+    if (down < 2)
+      continue
+    box(brush, SNOW.face, x + along, y + 1, 1, down)
+    box(brush, SNOW.top, x + along, y + 1, 1, Math.ceil(down * 0.4))
+    box(brush, SNOW.shade, x + along, y + 1 + down, 1, 1)
+  }
+  if (lying === 2) {
+    // The slope at each side of the ridge.
+    for (let row = 1; row < deep - 6; row++) {
+      const inset = insetAt(row, deep, lean) + 1
+      const wide = lean + 1 - inset
+      if (wide > 0 && !isSteep) {
+        box(brush, SNOW.face, x + inset, y + row, wide, 1)
+        box(brush, SNOW.face, x + width - inset - wide, y + row, wide, 1)
+      }
+    }
+  }
+  snowAlong(brush, x + 1, y + deep - 4, width - 2, 2)
 }
 
 function course(brush: Brush, x: number, y: number, row: number, inset: number, width: number, kind: RoofKind, colour: RoofColour) {

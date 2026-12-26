@@ -92,6 +92,8 @@ function line(brush: Brush) {
   for (let sleeper = right + 2; sleeper < END; sleeper += 40)
     outlined(brush, '#6E4F3C', sleeper, edge - 2, 39, 7)
   railway(brush, left + 24, RAILS, END - left - 24)
+  // A bit of siding, for something under a sheet.
+  railway(brush, 552, 183, END - 552)
   softEdge(brush, 'grass', 'above', left, 254, END - left)
   softEdge(brush, 'grass', 'right', left - 1, edge + 30, 48)
   buffers(brush, left, 250)

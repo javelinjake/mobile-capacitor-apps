@@ -1,8 +1,10 @@
 import type { Village } from '../rules/types'
 import type { Line } from '../story'
 import { rooms } from '../places/rooms'
+import { everyPart } from '../rules/items'
 import { newSave } from '../rules/save'
-import { aThing, chats, customers, fill, idle, orderNotes, partWords, scenes, told } from '../story'
+import { announcements, aThing, chats, customers, doingItAgain, fill, goesBackwards, idle, kindWords, mistakeWords, neatNote, neatWords, nest, noRing, orderNotes, partWords, propsOff, questWords, ringPrinted, scenes, settleIt, teaches, told, villageCustomers, villageStories, wentWrong } from '../story'
+import { given } from '../story/quests/gifts'
 
 /** One thing somebody says, and where it was written. */
 export interface Said {
@@ -27,12 +29,42 @@ function onTheMaps(village: Village): Said[] {
   const saves = [first, { ...first, open: village.areas.map(({ id }) => id) }]
   return Object.values(rooms).flatMap(({ id, name, things, doors }) => each(id, [
     name,
-    ...things.flatMap(({ use }) => use.kind === 'look' ? [use.label, ...use.says, ...(use.later ?? []).flatMap(({ says }) => says)] : []),
+    ...things.flatMap(({ use }) => use.kind === 'look' ? [use.label, ...use.says, ...[...use.later ?? [], ...use.instead ?? []].flatMap(({ says }) => says)] : []),
     ...doors.flatMap(({ name: door, shut }) => [door, ...saves.flatMap((save) => {
       const reason = shut?.(save)
       return reason && 'says' in reason ? reason.says : []
     })]),
   ]))
+}
+
+/** Everything said about the bench, and about how a thing came out. */
+function atTheBench(village: Village): Said[] {
+  const everything = everyPart(village).map(({ id }) => partWords[id]!.carry)
+  return [
+    ...Object.entries(mistakeWords).flatMap(([id, looks]) => each(id, Object.values(looks))),
+    ...Object.entries(wentWrong).flatMap(([id, says]) => lines(id, Object.values(says))),
+    ...Object.entries(goesBackwards).flatMap(([id, line]) => lines(id, [line])),
+    ...[teaches, { neatNote, nest, propsOff, ringPrinted }].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
+    ...[neatWords, kindWords, { doingItAgain }].flatMap(group => Object.entries(group)).flatMap(([id, says]) => each(id, says)),
+    ...each('noRing', Object.values(noRing)),
+    ...Object.entries(settleIt).flatMap(([id, words]) => each(id, everything.map(words))),
+  ]
+}
+
+/** A quest’s own words. What it says about the part to make is in `partWords` with the rest. */
+function inTheQuests({ quests }: Village): Said[] {
+  return [
+    ...Object.entries(questWords).flatMap(([id, { name, asks, about, yes, notNow, steps, answers }]) => [
+      ...lines(id, [...asks, ...yes, ...notNow]),
+      ...each(id, [name, about]),
+      ...steps.filter(step => step.kind !== 'make').flatMap(step => [
+        ...each(id, [step.next, step.waiting, ...'label' in step ? [step.label] : [], ...'question' in step ? [step.question] : []]),
+        ...'says' in step ? lines(id, step.says) : [],
+      ]),
+      ...Object.values(answers).flatMap(({ label, about: what, says, ends, after, called }) => [...each(id, [label, what, after, ...called ? [called] : []]), ...lines(id, [...says, ...ends])]),
+    ]),
+    ...quests.list.flatMap(({ id, who, gives }) => lines(id, given(who, gives))),
+  ]
 }
 
 /**
@@ -43,19 +75,22 @@ export function villageWords(village: Village): Words {
   const longestThing = [...village.parts, ...village.everyday].map(aThing).reduce((best, thing) => thing.length > best.length ? thing : best)
   const people = Object.keys(idle)
   const longestName = people.reduce((best, name) => name.length > best.length ? name : best)
-  const { first, changes, placeBought, gearBought, ...rest } = told
+  const { first, changes, placeBought, gearBought, weatherLines, ...rest } = told
   return {
     people,
     lines: [
       ...Object.entries(partWords).flatMap(([id, { asks, fitted, watching: _, ...others }]) => [...lines(id, asks), ...lines(id, fitted), ...each(id, Object.values(others))]),
       ...Object.entries(idle).flatMap(([who, says]) => each(who, says.map(line => line.says))),
-      ...[...scenes, ...chats].flatMap(({ id, says }) => lines(id, says)),
+      ...[...scenes, ...chats, ...announcements].flatMap(({ id, says }) => lines(id, says)),
       ...scenes.flatMap(({ id, leads }) => leads ? each(id, [leads]) : []),
-      ...customers.flatMap(({ id, ...says }) => each(id, Object.values(says).map(words => fill(words, { thing: longestThing, price: '£999', who: longestName })))),
+      ...Object.entries(villageStories).flatMap(([id, { known, finale }]) => [...each(id, Object.values(known)), ...lines(id, finale)]),
+      ...[...customers, ...villageCustomers].flatMap(({ id, ...says }) => each(id, Object.values(says).map(words => fill(words, { thing: longestThing, price: '£999', who: longestName })))),
       ...orderNotes.flatMap(({ from, note }) => each(from, note ? [from, note] : [from])),
-      ...[first, changes, placeBought, gearBought].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
+      ...[first, changes, placeBought, gearBought, weatherLines].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
       ...Object.entries(rest).flatMap(([id, says]) => isLines(says) ? lines(id, says) : []),
       ...onTheMaps(village),
+      ...atTheBench(village),
+      ...inTheQuests(village),
     ],
   }
 }

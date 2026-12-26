@@ -6,6 +6,8 @@ export interface Box { left: number, top: number, width: number, height: number 
 /** Where things go, in points. What is not here is laid out by the page itself. */
 export interface Layout {
   view: View
+  /** From one side of the screen to the other. */
+  width: number
   village: Box
   /** Upright: the plum frame round the village. */
   frame: Box
@@ -24,6 +26,9 @@ export const PAIR = 174
 
 /** An arrow is 54 points, and nothing you press is ever under 44. */
 export const LEAST_SCALE = 44 / 54
+
+/** Sideways: how much of the village round a set of buttons goes quiet, for a thumb that misses them. */
+const QUIET = 32
 
 /** Where Android and iPadOS start to call a screen large, and stop letting an app choose which way up it goes. */
 const LARGE = 600
@@ -44,6 +49,7 @@ export function layoutFor(screen: Screen): Layout {
     const between = width - 2 * (Math.max(edge.left, edge.right) + PAIR)
     return {
       view,
+      width,
       village: { left: 0, top: 0, ...village },
       frame: { left: 0, top: 0, ...village },
       edge,
@@ -62,6 +68,7 @@ export function layoutFor(screen: Screen): Layout {
   const edge = { left: Math.max(18, safe.left), right: Math.max(16, safe.right), bottom: safe.bottom }
   return {
     view,
+    width,
     village: { left, top: snap(frameTop + top), ...village },
     frame: { left: left - 10, top: frameTop, width: village.width + 20, height: top + village.height + bottom },
     edge,
@@ -69,6 +76,35 @@ export function layoutFor(screen: Screen): Layout {
     low: 0,
     fit: fitOf(width - edge.left - edge.right),
   }
+}
+
+/**
+ * How much larger or smaller the buttons are drawn: the size you chose, on a screen this narrow. Sideways a larger one stops
+ * where the two sets would meet, or in half of a split screen B and its quiet corner lie over the arrow next to them.
+ */
+export function drawnAt({ fit, view, width, edge }: Layout, scale: number): number {
+  const most = view.shape === 'sideways' ? (width - edge.left - edge.right) / (PAD + PAIR) : Number.POSITIVE_INFINITY
+  return Math.max(LEAST_SCALE, Math.min(most, scale * fit))
+}
+
+/**
+ * Sideways the buttons lie over the village, so each set has a corner of the screen to itself: 32 points round it, and on
+ * to the side and the bottom of the screen. Each box is in its own buttons' points, from their top left, because it is
+ * drawn with them and grows with them.
+ */
+export function quietCorners(layout: Layout, scale: number, isSwapped: boolean): { walk: Box, press: Box } {
+  const { edge, width } = layout
+  const drawn = drawnAt(layout, scale)
+  // In half of a split screen the two sets nearly touch, and their corners meet half way.
+  const between = width - edge.left - edge.right - (PAD + PAIR) * drawn
+  const inner = Math.min(QUIET, between / 2)
+  const corner = (side: 'left' | 'right', across: number): Box => {
+    const [left, right] = side === 'left' ? [edge.left, inner] : [inner, edge.right]
+    return { left: -left / drawn, top: -QUIET / drawn, width: across + (left + right) / drawn, height: PAD + (QUIET + edge.bottom) / drawn }
+  }
+  return isSwapped
+    ? { walk: corner('right', PAD), press: corner('left', PAIR) }
+    : { walk: corner('left', PAD), press: corner('right', PAIR) }
 }
 
 /** Whether this is a phone, by its smaller side, whichever way up it is. A tablet keeps turning whatever an app asks. */

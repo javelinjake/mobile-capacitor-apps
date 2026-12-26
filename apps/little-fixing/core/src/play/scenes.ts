@@ -1,7 +1,8 @@
 import type { RoomId } from '../places/types'
-import type { Save, Village, Who } from '../rules/types'
+import type { Save, Village, VillageId, Who } from '../rules/types'
 import type { Scene } from '../story/types'
 import type { Outcome } from './outcome'
+import { haltFor } from '../places/route'
 import { passTime } from '../rules/day'
 import { ask } from '../rules/jobs'
 import { scenes } from '../story/scenes'
@@ -31,27 +32,40 @@ export function noteWaiting(village: Village, save: Save): Scene | null {
   return scenes.find(scene => scene.asks && scene.cast && isDue(village, save, scene)) ?? null
 }
 
-/** The next part of the story, when somebody has just gone on ahead to it and you are meant to follow. */
-export function sceneAhead(village: Village, save: Save): Scene | null {
-  return scenes.find(scene => scene.leads && isDue(village, save, scene)) ?? null
+/**
+ * The next part of the story, when somebody has just gone on ahead to it and you are meant to follow. Only on the side of
+ * the line that `here` is on: what is waiting in a village is an hour away from anybody at home, and the other way about.
+ */
+export function sceneAhead(village: Village, save: Save, here: RoomId | null = null): Scene | null {
+  const side = haltFor(here ?? 'bedroom')
+  return scenes.find(scene => scene.leads && haltFor(scene.rooms?.[0] ?? 'bedroom') === side && isDue(village, save, scene)) ?? null
 }
 
 /** Whoever you have to be near before it starts: the first person in it. */
 export const starOf = ({ cast, with: whom }: Scene): Who | null => cast?.[0] ?? whom ?? null
 
 /**
- * Plays it, once ever. The ending is the one that does not count until it is over (`endingOver`): if the phone closes the
- * app half way through, it all comes round again.
+ * Plays it, once ever. The ending, and the last scene in a village down the line, do not count until they are over
+ * (`pageOver`): if the phone closes the app half way through, it all comes round again.
  */
-export function playScene(village: Village, save: Save, { id, says, opens, asks, lastsUntil = 0 }: Scene): Outcome {
-  const marked = opens?.kind === 'ending' ? save : { ...save, seen: [...save.seen, id] }
-  const seen = passTime(village, marked, lastsUntil - save.minute)
+export function playScene(village: Village, save: Save, { id, says, opens, asks, lastsUntil }: Scene): Outcome {
+  const marked = opens?.kind === 'ending' || opens?.kind === 'finale' ? save : { ...save, seen: [...save.seen, id] }
+  const until = lastsUntil === 'the-hour' ? Math.ceil(save.minute / 60) * 60 : lastsUntil?.(save.day)
+  const seen = until === undefined ? marked : passTime(village, marked, until - save.minute)
   return { save: asks ? ask(village, seen, asks) : seen, says, ...(opens ? { then: opens } : {}) }
 }
 
 /** The light has been round, and everybody has said what they had to say. */
 export function endingOver(save: Save): Save {
   return save.seen.includes('the-light') ? save : { ...save, seen: [...save.seen, 'the-light'] }
+}
+
+/** A page has been closed. For the two that are a scene of their own, that is when they count as seen. */
+export function pageOver(save: Save, page: { kind: string, village?: VillageId } | null): Save {
+  if (page?.kind === 'ending')
+    return endingOver(save)
+  const scene = page?.kind === 'finale' ? scenes.find(({ opens }) => opens?.kind === 'finale' && opens.village === page.village) : undefined
+  return !scene || save.seen.includes(scene.id) ? save : { ...save, seen: [...save.seen, scene.id] }
 }
 
 /** The night the light comes back. It waits for you, and so does everything else. */

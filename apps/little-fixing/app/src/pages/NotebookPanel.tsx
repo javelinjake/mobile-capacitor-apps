@@ -1,15 +1,18 @@
 import type { PageProps } from '@/components/page-props'
 import type { Tab } from '@/features/notebook/Tabs'
+import { dayAndMonth } from '@ld/little-fixing-core'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
+import { Days } from '@/features/notebook/Days'
+import { DownTheLine } from '@/features/notebook/DownTheLine'
 import { Orders } from '@/features/notebook/Orders'
 import { People } from '@/features/notebook/People'
 import { Tabs } from '@/features/notebook/Tabs'
 import { VillageMap } from '@/features/notebook/VillageMap'
 
-/** Who needs what, what has been ordered, and where everything is. The clock stops while it is open. */
-export function NotebookPanel({ shown, style, play }: PageProps<'notebook'>) {
-  const [tab, setTab] = useState<Tab>('people')
+/** Who needs what, what day it is and what is coming, what has been ordered, and where everything is. The clock stops while it is open. */
+export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: PageProps<'notebook'>) {
+  const [tab, setTab] = useState<Tab>(startsOn ?? 'people')
   const page = useRef<HTMLDivElement>(null)
 
   // Each tab starts at the top. The map starts at you, like any map.
@@ -23,9 +26,16 @@ export function NotebookPanel({ shown, style, play }: PageProps<'notebook'>) {
       scroller.scrollTop = you.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientHeight * 0.58
   }, [tab])
 
+  // Shutting the slip comes back to the orders, where it was opened from.
+  const fillInASlip = () => {
+    play.open({ kind: 'notebook', tab: 'orders' })
+    play.open({ kind: 'ordering' })
+  }
+
   return (
     <Panel
       title="Notebook"
+      beside={dayAndMonth(shown.save.day)}
       style={style}
       onClose={play.closePage}
       footer={<button type="button" className="btn btn-primary flex-1" onClick={play.closePage}>Close the notebook</button>}
@@ -33,8 +43,16 @@ export function NotebookPanel({ shown, style, play }: PageProps<'notebook'>) {
       <div ref={page}>
         <Tabs value={tab} onChange={setTab} />
         {tab === 'people' ? <People shown={shown} onShow={play.follow} /> : null}
-        {tab === 'orders' ? <Orders save={shown.save} /> : null}
-        {tab === 'map' ? <VillageMap shown={shown} onRide={play.catchTram} /> : null}
+        {tab === 'days' ? <Days save={shown.save} here={shown.room} /> : null}
+        {tab === 'orders' ? <Orders save={shown.save} onSlip={fillInASlip} /> : null}
+        {tab === 'map'
+          ? (
+              <>
+                <VillageMap shown={shown} onRide={play.catchTram} />
+                <DownTheLine shown={shown} onRide={play.catchRailcar} />
+              </>
+            )
+          : null}
       </div>
     </Panel>
   )
