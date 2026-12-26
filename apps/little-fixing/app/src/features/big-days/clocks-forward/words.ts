@@ -37,6 +37,8 @@ export function longestAt(toy: Toy, minute: number): string {
   return ['looks', ...Object.keys(says)].map(now => clockSays({ ...toy, says: now }, minute)).reduce(longer, looks)
 }
 
+/** Before a clue, when putting one on has put him in mind of the next. */
+export const JUST_REMEMBERED = 'Arthur’s just remembered.'
 export const LONGEST_CLUE = Object.values(villageClocks).map(({ clue }) => clue).reduce(longer)
 export const LONGEST_ON_LIST = [...Object.values(listWords), LONGEST_CLUE].reduce(longer)
 

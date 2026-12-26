@@ -18,7 +18,7 @@ import { useKeptFocus } from '../use-kept-focus'
 import { useSprings } from '../use-springs'
 import { finishClocks } from './finish'
 import { soundOf } from './sounds'
-import { clockSays, clueWords, countWords, LONGEST_CLUE, longestAt, moveWords, pictureWords, TITLE } from './words'
+import { clockSays, clueWords, countWords, JUST_REMEMBERED, LONGEST_CLUE, longestAt, moveWords, pictureWords, TITLE } from './words'
 
 type Toy = clocksGame.Toy
 
@@ -152,11 +152,9 @@ export function OneClock({ id, ...props }: BigDayPageProps & { id: clocksGame.An
             </div>
           )
         : (
-            <div className="min-h-24">
-              <RoomFor longest={`${countWords(save, [])} ${LONGEST_CLUE}`}>
-                <p>{`${countWords(save, put)} ${clue ? `Arthur’s just remembered. ${clue}` : ''}`}</p>
-              </RoomFor>
-            </div>
+            <RoomFor className="lf-asked min-h-24" longest={`${countWords(save, [])} ${JUST_REMEMBERED} ${LONGEST_CLUE}`}>
+              <p>{`${countWords(save, put)} ${clue ? `${JUST_REMEMBERED} ${clue}` : ''}`}</p>
+            </RoomFor>
           )}
     </MatPage>
   )
