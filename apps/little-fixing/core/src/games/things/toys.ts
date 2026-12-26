@@ -17,7 +17,7 @@ export const mouse: Thing = {
     { id: 'wheels', kind: 'bit', name: 'the wheels', at: [22, 44, 48, 18], says: ['Two wheels. It never ran anywhere. It rolled, and let people think so.'] },
     { id: 'spring', kind: 'spring', name: 'the spring', at: [30, 18, 34, 32], says: ['Boing. The spring goes twice round the mat and lies down.'] },
   ],
-  failed: { name: 'the winding peg', at: [36, 26, 28, 20], how: 'worn', why: 'It was square once, for the key to hold on to. Forty years of being wound up will do that.' },
+  failed: { name: 'the winding peg', at: [36, 26, 28, 20], how: 'worn', why: 'It was square once, to fit the key. Forty years of being wound up will do that.' },
 }
 
 export const train: Thing = {
