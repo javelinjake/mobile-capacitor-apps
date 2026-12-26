@@ -78,10 +78,13 @@ export function createAir(scene: Phaser.Scene, depths: Depths) {
       if (!over)
         return
       const { x, y } = sheetAt(over.name, which === 1, { now, isCalm }, view)
-      sheet.setTexture(paint(over.name, String(which), () => SHEETS[over.name].paint(which === 1)))
-        .setSize(view.width, view.height)
-        .setTilePosition(x, y)
-        .setAlpha(over.thick)
+      const key = paint(over.name, String(which), () => SHEETS[over.name].paint(which === 1))
+      // On a phone with no WebGL either of these paints the whole sheet again, so only when it has changed.
+      if (sheet.texture.key !== key)
+        sheet.setTexture(key)
+      if (sheet.width !== view.width || sheet.height !== view.height)
+        sheet.setSize(view.width, view.height)
+      sheet.setTilePosition(x, y).setAlpha(over.thick)
     })
     const isFog = over?.name === 'fog'
     veil.setVisible(isFog)

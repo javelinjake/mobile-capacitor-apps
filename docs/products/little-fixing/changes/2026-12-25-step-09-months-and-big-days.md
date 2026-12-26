@@ -9,30 +9,35 @@ The dates, the daylight, the weather and the calendar page are in from step 2. T
 
 ## What the months look like
 
+This part is built. The big days are not.
+
 Two layers, so that 67 drawings of grass and trees are not made again:
 
-1. **Colours.** A table in `world/art/kit/months.ts` changes the greens, the leaves and the ground for each month. Everything painted through `kit/colours.ts` follows. **May is exactly what is drawn now.**
-2. **Things.** Each outdoor place gets two or three things of its own for a month, or for a run of months.
+1. **Colours.** A table in `world/art/kit/months.ts` changes the greens, the leaves, the ground, the water and the stone for each month. Every drawing goes through `box` in `world/art/paint.ts`, which swaps May's colour for this month's, so no drawing had to change for it. **May is exactly what is drawn now**, and brings nothing new.
+2. **Things.** Each outdoor place gets two or three things of its own for a month, from a list per place in `world/months/`. What stands on the ground stands on tiles that are blocked all year, so the map never changes.
 
 | Month | Colours | On the ground | In the air |
 | --- | --- | --- | --- |
-| May | As it is now | Bunting, bluebells | Blossom |
+| May | As it is now | As it is now | As it is now |
 | June | Deeper green | Foxgloves, strawberries for sale | Swifts |
-| July | Yellower grass | Deckchairs, windbreaks | Bees, heat over the road |
-| August | Dry grass | Sunflowers, ice cream sign, puddles | Gulls |
+| July | Yellower grass | Deckchairs, windbreaks, bunting | Bees, heat over the road |
+| August | Dry grass | Sunflowers, ice cream sign | Gulls |
 | September | First gold | Apples in crates, conkers | Spiders' threads |
-| October | Rust and gold | Leaves to walk through, pumpkins | Leaves, mist in the morning |
-| November | Brown and grey | Bare trees, a bonfire being built | Smoke, breath |
+| October | Rust and gold | Leaves to walk through, pumpkins | Leaves, mist until ten in the morning |
+| November | Brown and grey | Bare trees, a bonfire being built | Breath |
 | December | Blue and grey | A tree on the green, lights over the street | Breath |
-| January | White on the high ground | Snow on roofs and ledges, a snowman that shrinks | Snow |
-| February | Grey green | Snowdrops, ice on the pond | Rain |
-| March | First green | Daffodils, washing on every line | Wind |
-| April | Bright green | Tulips, lambs on the hill, umbrellas | Showers and sun |
+| January | White on the high ground | Snow on roofs and ledges, a snowman that shrinks | Breath |
+| February | Grey green | Snowdrops, ice on the puddles | Breath |
+| March | First green | Daffodils, washing on every line | A kite |
+| April | Bright green | Tulips, lambs on the hill, umbrellas | Petals |
 
-- Rain, wind, fog and snow from step 2 are painted here. Rain has a sound on each kind of roof.
+- What somebody has planted (beans, pumpkins, sunflowers, lavender, onions, geraniums, the flower beds) goes by one table, `core/src/rules/planted.ts`. The drawings and the words both read it, so nobody admires a flower that is not out.
+- Rain, wind, fog and snow from step 2 are painted here (`world/air/`), outdoors only, with a little of each on the window panes indoors. Rain leaves puddles, wind leans what can lean, fog thins as you walk and comes back when you go through a door, and snow lies on roofs, ledges and walls. It is always the same 27 pictures, moved about.
+- Rain has a sound on each of four kinds of roof: tiles, slates, tin and glass. Wind is louder, and snow is quiet. The station used to have rain on its glass every day. Now it has it when it rains.
 - "Steady lights" stops leaves, petals, rain and snow from moving.
-- The indoors change by one thing each: a jug of whatever is out.
-- Go through the lines there now for any that name a season or the weather, and give each the months it is true in.
+- The indoors change by one thing each: a jug of whatever is out. There is none in May, and none in the arcade, the lens room or on the tram.
+- The lighthouse is indoors, so its month is what you see from it: the end of the harbour wall, the rock, the sea and the sky.
+- Every line that names a season or the weather says which months, or which weather, it is true in, with another for the rest of the year (`story/when.ts` for people, `allYear` in `places/saying.ts` for things). Twelve people have a line about one month each.
 
 ## What each day of the week has
 
