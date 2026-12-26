@@ -52,6 +52,7 @@ export const theGull: QuestWords = {
         kit('I’ve started leaving it one, at the end. On the far wall. The owl can’t see that far.'),
       ],
       after: 'A plastic owl. The gull keeps its distance now, and gets one chip at closing, by arrangement.',
+      called: 'the plastic owl',
     },
     gull: {
       label: 'Another gull, for company',
@@ -62,6 +63,7 @@ export const theGull: QuestWords = {
         kit('I’m doing them a small portion. It’s basically a date. I’ve given them a napkin.'),
       ],
       after: 'Two gulls, side by side. One of them’s plastic. The other one hasn’t mentioned it.',
+      called: 'the two gulls',
     },
   },
 }

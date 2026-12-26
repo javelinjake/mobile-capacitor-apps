@@ -52,16 +52,18 @@ export const lostTune: QuestWords = {
         olwen('I’ll play it last thing. Then nobody has to be told to go home. They’ll just know.'),
       ],
       after: 'The fair organ, with twelve cards. At closing time it plays the slow one, and people walk home in step.',
+      called: 'the organ’s cards',
     },
     silly: {
       label: 'The silly one',
-      about: '“For Gerald”, and it’s mostly quacking',
+      about: '“For Gerald”. Mostly quacking',
       says: [olwen('The daft one! She wrote a tune for a DUCK! That’s where I get it from!')],
       ends: [
         olwen('Look at them all go round! They’re in time! Thirty ducks, and every one of them in time!'),
         olwen('Gerald’s not moved. He’s listening. Somebody wrote him a tune. You’d want a minute as well.'),
       ],
       after: 'The fair organ, with twelve cards. The last one’s mostly quacking. Grown men ask for it by name.',
+      called: 'the organ’s cards',
     },
   },
 }

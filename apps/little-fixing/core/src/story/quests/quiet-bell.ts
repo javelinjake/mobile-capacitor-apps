@@ -45,7 +45,7 @@ export const quietBell: QuestWords = {
     },
     tune: {
       label: 'Tune it',
-      about: 'If it’s going to ring, it can ring nicely',
+      about: 'It can at least ring nicely',
       says: [dov('A tune? For the wind? It doesn’t even buy anything. Go on. It’s a regular.')],
       ends: [
         dov('Hear that? That’s an F. Mrs Lall came down to tell me. She bought a boot, to be polite.'),

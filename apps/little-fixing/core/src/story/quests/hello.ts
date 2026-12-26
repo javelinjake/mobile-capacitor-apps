@@ -52,6 +52,7 @@ export const hello: QuestWords = {
         arthur('Somebody waved, on the two o’clock. The whole carriage. I waved back with both flags.'),
       ],
       after: 'HELLO, in tall white letters. Everybody on the train says it back. You can see their mouths go.',
+      called: 'the letters',
     },
     stay: {
       label: 'STAY A BIT',
@@ -62,6 +63,7 @@ export const hello: QuestWords = {
         arthur('I’ve given them tea. They asked when the next train was. I’m afraid I took my time.'),
       ],
       after: 'STAY A BIT, in tall white letters. The two o’clock’s been going out emptier than it came in.',
+      called: 'the letters',
     },
   },
 }

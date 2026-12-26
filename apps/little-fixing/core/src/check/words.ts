@@ -46,7 +46,7 @@ function inTheQuests({ quests }: Village): Said[] {
         ...each(id, [step.next, step.waiting, ...'label' in step ? [step.label] : [], ...'question' in step ? [step.question] : []]),
         ...'says' in step ? lines(id, step.says) : [],
       ]),
-      ...Object.values(answers).flatMap(({ label, about: what, says, ends, after }) => [...each(id, [label, what, after]), ...lines(id, [...says, ...ends])]),
+      ...Object.values(answers).flatMap(({ label, about: what, says, ends, after, called }) => [...each(id, [label, what, after, ...called ? [called] : []]), ...lines(id, [...says, ...ends])]),
     ]),
     ...quests.list.flatMap(({ id, who, gives }) => lines(id, given(who, gives))),
   ]

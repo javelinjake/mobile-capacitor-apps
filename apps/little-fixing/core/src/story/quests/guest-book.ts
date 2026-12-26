@@ -49,7 +49,7 @@ export const guestBook: QuestWords = {
   answers: {
     visitor: {
       label: 'Put VISITOR',
-      about: 'You can be one for as long as you like',
+      about: 'For as long as you like',
       says: [
         ines('Yes. I like being one. You look at everything twice. I don’t want to stop doing that.'),
         tell('She writes VISITOR, and then the date, and then a dash, and after the dash she leaves it blank.'),

@@ -55,7 +55,7 @@ export const icySteps: QuestWords = {
     },
     fish: {
       label: 'Fish',
-      about: 'One to a step, and no two the same',
+      about: 'One each, and no two the same',
       says: [noor('Fish? On a safety surface? I’ll have to look it up. It doesn’t say no. It doesn’t say no!')],
       ends: [
         noor('Children are using the steps on purpose. They say hello to each fish. It’s very orderly.'),

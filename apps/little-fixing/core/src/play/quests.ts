@@ -71,7 +71,10 @@ export function questThingLabel(village: Village, save: Save, thing: Thing): str
     return null
   if (about.looked && 'label' in about.looked && !hasPart(save, thing))
     return about.looked.label
-  return thing.use.kind === 'part' ? `Look at ${partWords[thing.use.part]!.thing}` : 'Have a look'
+  if (thing.use.kind !== 'part')
+    return 'Have a look'
+  const called = hasPart(save, thing) ? chosen(save, about.quest)?.called : undefined
+  return `Look at ${called ?? partWords[thing.use.part]!.thing}`
 }
 
 /** A was pressed on one of their things. */

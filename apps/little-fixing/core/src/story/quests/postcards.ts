@@ -26,7 +26,7 @@ export const postcards: QuestWords = {
     },
     {
       kind: 'choose',
-      question: 'They could go in a rack, in order, so Bex can start at the start. Or up the wall, all at once.',
+      question: 'A rack, so Bex can start at the start? Or up on the wall, every week at once?',
       next: 'Tell Ida how the postcards should go',
       waiting: 'You’re thinking. Good. I’ll put the soup on.',
     },
@@ -56,6 +56,7 @@ export const postcards: QuestWords = {
         ida('She writes back. On the other side. I’ve had to buy more postcards.'),
       ],
       after: 'Twenty-two years of postcards, in order. There’s a bus ticket in at Tuesday. Bex does the voice.',
+      called: 'the postcards',
     },
     'on-the-wall': {
       label: 'All over the wall',
@@ -66,6 +67,7 @@ export const postcards: QuestWords = {
         bex('You can see my light go on in 2009. It’s there every week after that. She’s drawn it in.'),
       ],
       after: 'A wall of postcards, from the skirting to the stars. Stand back far enough, and it’s a lighthouse.',
+      called: 'the postcards',
     },
   },
 }

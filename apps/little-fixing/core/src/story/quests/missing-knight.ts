@@ -52,6 +52,7 @@ export const missingKnight: QuestWords = {
         dev('That’s cost me the game. I don’t mind. It’s nearly bedtime. It’s eleven in the morning.'),
       ],
       after: 'Two knights, nose to nose. Dev’s lost the game twice over, sooner than move one of them.',
+      called: 'the chess set',
     },
     cat: {
       label: 'Make it a cat',
@@ -62,6 +63,7 @@ export const missingKnight: QuestWords = {
         dev('He’s just knocked a pawn off. I didn’t touch him. That’s allowed. I’m allowing it.'),
       ],
       after: 'A chess set with a cat in it. It’s taken a rook, a bishop and somebody’s toast.',
+      called: 'the chess set',
     },
   },
 }

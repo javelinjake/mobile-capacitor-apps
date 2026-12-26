@@ -43,4 +43,6 @@ export interface AnswerWords {
   ends: Line[]
   /** Looking at it from then on. */
   after: string
+  /** What A calls it by then, if the thing you measured was a gap: “the chess set”, and no longer “the empty square”. */
+  called?: string
 }

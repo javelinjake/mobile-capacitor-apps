@@ -42,7 +42,7 @@ export const secondTune: QuestWords = {
     },
     {
       kind: 'choose',
-      question: 'It’s too good a tune to keep in a drawer. She’s looking at the window, and then at the wall Wren’s behind.',
+      question: 'It’s too good a tune for a drawer. She looks at the window, and then at the wall Wren’s behind.',
       next: 'Help Mrs Lall decide about the tune',
       waiting: 'I had thought of the window. Or there is a child next door who takes things apart.',
     },

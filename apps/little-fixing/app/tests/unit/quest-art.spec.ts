@@ -44,6 +44,24 @@ function inTheDoorway(room: RoomId, save: Save): string[] {
 beforeEach(standInCanvas)
 afterEach(() => void vi.restoreAllMocks())
 
+describe('the tallest table in the room', () => {
+  it('has a chair as tall as it is, so you can still see who is sitting there', () => {
+    // 1. Set up: Sunita’s table as it was, with one new foot, and with four; and four with the wrong plastic cracked
+    const table = list.find(({ id }) => id === 'wobbly-table')!
+    const tall = over(table, 1)
+    const saves = [onlyQuest(late, table, 0), over(table, 0), tall, { ...tall, fitted: { ...tall.fitted, 'table-foot': { day: 1, plastic: 'PLA' as const, pieces: 1 } }, asked: ['table-foot'] }]
+    const { writing } = places.cafe.seats!
+
+    // 2. Do one thing: see which chair is there, and how high up somebody sits on it
+    const chairs = saves.map(save => seenIn(['cafe'], save).find(name => name.startsWith('corner-chair')))
+    const heights = saves.map(save => typeof writing === 'function' ? writing(save) : writing!)
+
+    // 3. Check: only the tall table has the high chair, and Ines goes up by as much as the table did
+    expect(chairs).toEqual(['corner-chair: low', 'corner-chair: low', 'corner-chair: high', 'corner-chair: low'])
+    expect(heights).toEqual([10, 10, 20, 10])
+  })
+})
+
 describe.each(list.map(quest => [quest.id, quest] as const))('the side quest %s in the village', (_, quest) => {
   it('leaves the village as it was until you have said yes', () => {
     // 1. Set up: never asked, and said "Not now"

@@ -47,6 +47,7 @@ export const fiveMinutes: QuestWords = {
       ],
       ends: [tomasz('I was on time this morning. I didn’t know what to do. Nobody was there yet. I made tea.')],
       after: 'The watch’s hook. It’s empty. Tomasz is wearing the watch. He looks at it a lot, and waves.',
+      called: 'the watch’s hook',
     },
     early: {
       label: 'Five minutes fast',
@@ -57,6 +58,7 @@ export const fiveMinutes: QuestWords = {
       ],
       ends: [tomasz('I keep getting there and having five minutes left over! I’ve been keeping them! I’ve got loads!')],
       after: 'The watch’s hook. There’s a note on it, from his grandad: “Five fast, always. Don’t tell him.”',
+      called: 'the watch’s hook',
     },
   },
 }

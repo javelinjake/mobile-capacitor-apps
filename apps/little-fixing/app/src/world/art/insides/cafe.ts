@@ -1,9 +1,10 @@
 import type { Brush } from '../paint'
+import { tones } from '../kit/colours'
 import { paintCup, paintPlate, paintTeapot, paintUnits } from '../kit/cookery'
 import { paintCakeCase, paintCoffeeMachine, paintCounter, paintTill } from '../kit/counters'
 import { mug } from '../kit/cupboards'
 import { FLOORS } from '../kit/floors'
-import { paintTable } from '../kit/furniture'
+import { paintChair, paintTable } from '../kit/furniture'
 import { hangingLampLit } from '../kit/lamps'
 import { writeMiddle } from '../kit/letters'
 import { FEET, PAPERS } from '../kit/papers'
@@ -235,8 +236,10 @@ export function paintTeaTable(isTidy: boolean) {
   })
 }
 
+/** How much higher the corner table is on four thick feet, and its chair with it. */
+export const TALLER = 10
 /** Red feet, and how much higher each stands: one, as thick as the gap, or four of them and the tallest table in the room. */
-const RAISED = { level: 0, tall: 10 } as const
+const RAISED = { level: 0, tall: TALLER } as const
 
 /**
  * The table that wobbles, 44 by 38. Ines has it now, with a ticket under the short leg. Until then it goes `down` at one end
@@ -282,6 +285,18 @@ export function paintCornerTable({ hasInes, down, feet }: { hasInes: boolean, do
     brush.drawImage(paintCup({ tone: 'teal' }), 32, 8)
     if (!feet)
       outlined(brush, YELLOW, 1, 32, 9, 4)
+  })
+}
+
+/** The chair at the corner table once it is the tallest in the room, 14 by 36: the same one on longer legs, with a rung for your feet. */
+export function paintHighChair() {
+  const { shade: dark } = tones('chestnut')
+  return picture(14, 26 + TALLER, (brush) => {
+    shade(brush, 0, 33, 14, 3)
+    for (const leg of [1, 10])
+      outlined(brush, dark, leg, 15, 3, 10 + TALLER)
+    outlined(brush, dark, 1, 26, 12, 3)
+    brush.drawImage(paintChair({ facing: 'down', tone: 'chestnut', seat: 'teal' }), 0, 0, 14, 19, 0, 0, 14, 19)
   })
 }
 

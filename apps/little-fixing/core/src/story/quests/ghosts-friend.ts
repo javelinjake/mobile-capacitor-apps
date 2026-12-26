@@ -52,6 +52,7 @@ export const ghostsFriend: QuestWords = {
         cole('He has stopped sighing. He’s practising. I can hear them from upstairs. It’s unbearable. It’s lovely.'),
       ],
       after: 'Two ghosts, going up together. The new one does the wail. The old one looks on, extremely proud.',
+      called: 'the two ghosts',
     },
     frightened: {
       label: 'A frightened one',
@@ -62,6 +63,7 @@ export const ghostsFriend: QuestWords = {
         cole('The children come out whispering, so as not to upset it. I’ve sold out of tickets. How ghastly.'),
       ],
       after: 'Two ghosts. The small one hides behind the big one until you’ve gone by. Then it waves.',
+      called: 'the two ghosts',
     },
   },
 }

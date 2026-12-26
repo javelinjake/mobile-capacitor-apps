@@ -45,6 +45,7 @@ export function setStage(scene: Phaser.Scene, id: RoomId) {
   })
   const seats = Object.entries(place.seats ?? {}).map(([spot, height]) => ({ ...rooms[id].spots[spot]!.at, height }))
   let drawn = ''
+  let now: Save | null = null
 
   function look({ name, sheet = name, looks }: Sprite, wanted: string): string {
     const key = `${id}/${sheet}/${wanted}`
@@ -58,6 +59,7 @@ export function setStage(scene: Phaser.Scene, id: RoomId) {
     place,
 
     draw(moment: Moment, fitted: { part: string | null, since: number }) {
+      now = moment.save
       for (const { sprite, image } of sprites) {
         const pose = poseOf(sprite, moment)
         image.setVisible(pose !== null)
@@ -72,7 +74,10 @@ export function setStage(scene: Phaser.Scene, id: RoomId) {
     },
 
     /** How much higher somebody on this tile is drawn, in art pixels: 0 anywhere but a seat. */
-    seatAt: ({ x, y }: Tile): number => seats.find(seat => seat.x === x && seat.y === y)?.height ?? 0,
+    seatAt({ x, y }: Tile): number {
+      const height = seats.find(seat => seat.x === x && seat.y === y)?.height ?? 0
+      return typeof height === 'number' ? height : now ? height(now) : 0
+    },
 
     /** Painted again only when the light has changed: twice a second while one light turns into the next. */
     light(light: Light, save: Save) {

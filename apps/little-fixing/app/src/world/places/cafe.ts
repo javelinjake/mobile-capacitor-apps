@@ -1,6 +1,7 @@
+import type { Save } from '@ld/little-fixing-core'
 import type { Moment, Place } from './types'
-import { answerTo, hasGotRound } from '@ld/little-fixing-core'
-import { CAFE_LAMP, CAFE_PICTURE, paintBackCounter, paintCafe, paintCafeLamp, paintCafeLit, paintCornerTable, paintCupHeap, paintCupsUp, paintJet, paintLowCakeCase, paintSaucer, paintSteamer, paintSun, paintSunitasCounter, paintTeaTable, paintUmbrellas } from '../art/insides/cafe'
+import { answerTo, hasCracked, hasGotRound, isDone, village } from '@ld/little-fixing-core'
+import { CAFE_LAMP, CAFE_PICTURE, paintBackCounter, paintCafe, paintCafeLamp, paintCafeLit, paintCornerTable, paintCupHeap, paintCupsUp, paintHighChair, paintJet, paintLowCakeCase, paintSaucer, paintSteamer, paintSun, paintSunitasCounter, paintTeaTable, paintUmbrellas, TALLER } from '../art/insides/cafe'
 import { paintChair } from '../art/kit/furniture'
 import { paintHousePlant } from '../art/kit/small-things'
 import { catSprite } from './common'
@@ -26,14 +27,17 @@ const isNear = ({ you }: Pick<Moment, 'you'>) => Math.abs(you.x - 6.5) <= 2 && y
 const isByCorner = ({ you }: Pick<Moment, 'you'>) => you.x >= 9 && you.y >= 6
 const SWAYS = [0, 1, 0, -1]
 
+/** Whether Sunita has the tall feet on her corner table, and so a tall chair to go with it. */
+const isTall = (save: Save) => isDone(village, save, 'table-foot') && !hasCracked(village, save, 'table-foot') && answerTo(save, 'wobbly-table') === 'tall'
+
 export const cafe: Place = {
   paint: paintCafe,
   paintLit: paintCafeLit,
   hasWayOutBelow: true,
   picture,
   bounds: picture,
-  // High enough to see a face over the notebook, and over the teapot.
-  seats: { writing: 10, table: 8 },
+  // High enough to see a face over the notebook, however tall the table under it is, and over the teapot.
+  seats: { writing: save => isTall(save) ? 10 + TALLER : 10, table: 8 },
   sprites: [
     still('sun', 8, 52, paintSun, { layer: 'floor', alpha: ({ lamps }) => 1 - lamps }),
     still('back-counter', 112, 19, paintBackCounter),
@@ -82,7 +86,7 @@ export const cafe: Place = {
         return hasInes(moment.save) ? 'steady' : isByCorner(moment) && takeTurns(moment, 2, 0.35) ? 'right' : 'left'
       },
     },
-    still('corner-chair', 177, 111, () => paintChair({ facing: 'down', tone: 'chestnut', seat: 'teal' })),
+    { name: 'corner-chair', x: 177, feet: 111, looks: { low: () => paintChair({ facing: 'down', tone: 'chestnut', seat: 'teal' }), high: paintHighChair }, now: ({ save }) => isTall(save) ? 'high' : 'low' },
     still('saucer', 50, 143, paintSaucer, { layer: 'floor' }),
     catSprite(30, 143),
     still('umbrellas', 126, 143, paintUmbrellas),

@@ -67,10 +67,11 @@ export const theBottle: QuestWords = {
       ],
       ends: [mags('Drew it a cat, on the back! So they’ve got one of each now!')],
       after: 'An empty bollard, with a ring where a bottle stood. Mags checks the horizon every morning, for a dog.',
+      called: 'the bollard',
     },
     keep: {
       label: 'Keep it on the boat',
-      about: 'It’s come a long way. It can stop here',
+      about: 'It’s come a long way already',
       says: [
         mags('Right! You’re crew! Best bunk! That’s the one without the leak!'),
         tell('She ties it on with a bow. It’s a very good bow. She says she’s only ever done the one.'),

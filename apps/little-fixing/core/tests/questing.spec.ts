@@ -54,6 +54,21 @@ describe('each side quest', () => {
   })
 })
 
+describe('what you made', () => {
+  it('is called what it is now, and no longer what was missing', () => {
+    // 1. Set up: every one done, with each answer
+    const over = both.map(([id, , answer]) => doQuest(readyFor(id), id, answer).save)
+
+    // 2. Do one thing: read what A says beside each
+    const labels = over.map((save, index) => labelFor(village, save, { thing: thingAfter(both[index]![0], save) }))
+
+    // 3. Check: the knight is a chess set and the ghosts are two ghosts, and nothing is a gap, a slot or empty any more
+    expect(labels).toContain('Look at the chess set')
+    expect(labels.filter(label => label === 'Look at the two ghosts')).toHaveLength(2)
+    expect(labels.filter(label => /empty|gap|slot|bank|stand$/.test(label))).toEqual([])
+  })
+})
+
 describe('somebody with a side quest', () => {
   it('has a bubble while they are asking, and while they are waiting to hear, and not in between', () => {
     // 1. Set up: Mags, with a bottle on the beach

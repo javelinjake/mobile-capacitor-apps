@@ -58,6 +58,7 @@ export const lastTicket: QuestWords = {
         ida('I rode up front, to the end and back. He rang the bell for the corners. Then for no reason.'),
       ],
       after: 'The punch, on its chain. The street’s full of leaves, and every one has got a very small tram in it.',
+      called: 'the punch',
     },
     lighthouse: {
       label: 'A lighthouse',
@@ -68,6 +69,7 @@ export const lastTicket: QuestWords = {
         ida('He’d thought of it. He’d sat out on that bench and tried it. He’s a very annoying man.'),
       ],
       after: 'The punch, on its chain. Hold a punched leaf up at night, and wait. There. A very small lighthouse, lit.',
+      called: 'the punch',
     },
   },
 }
