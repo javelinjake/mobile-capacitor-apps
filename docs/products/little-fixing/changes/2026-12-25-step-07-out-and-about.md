@@ -54,12 +54,16 @@ Each is a list of layers in `core/src/games/apart.ts`. `check` proves each one c
 
 - **A duck**, for the edge of your bath. There are nine, each with a name and a line, and you never win one twice.
 - **A dragon egg**, in the box for the stall.
-- **A small spool of a finish**, two prints.
+- **A small spool of a finish**, two prints. Not until the stall is up, because that is all a finish is for, and Pat's van goes by the same rule. Until then there is an egg in its place.
 - **A card for the notice board.** Not until there is a board that does something (`isBoardUp`), nor with three cards on it already. Until then number 4 is not on the water.
 
 **A game never gives nothing.** Missing gives a kind word and tomorrow's go. Dropping the claw on bare floor, or on the bear, is not a go at all: the bear lives there. What comes of a go is settled and saved the moment the hook or the claw goes down, so closing the page loses nothing and gives no new tries.
 
-Olwen and Mr Cole say something as you turn away, and have something to say later about each way it can end. When whoever runs it is not there, there is something to read instead.
+**When the claw drops something, it says why.** The day has one roll of the dice. If the middle would have held on that roll, it says so. If a neater finger would have, it says that. If neither, it was bad luck, and nobody pretends otherwise.
+
+**By ear, and without looking.** There is a small sound as each duck comes to the hook, early enough to press after hearing it. Everything in the claw's case is on a list for a screen reader, and one press sends the claw to it.
+
+Olwen and Mr Cole say something as you turn away, one of three things for each way it can end, and have something to say about it later in the day. A go you have not had they mention now and then, never every time. When whoever runs it is not there, there is something to read instead.
 
 The rules are in `core/src/games` with every number in `numbers.json`, the words in `core/src/story/games.ts`, and the pages in `app/src/features/pier-games`. Today's go is `goes` on the save, and the ducks are in `finds` with ids that start `duck-`. The simulated player who never misses a go is not a day later to the light than the one who never has one.
 
@@ -87,6 +91,8 @@ You are never told off for a wrong one. `check` tests that each customer's words
 - A neat claw finger holds more often than a droopy one, over a thousand goes with the same dice.
 - With the water held, hook a duck reads no clock.
 - Bare floor and the bear are not a go, and a prize with nowhere to go is never offered.
+- What the claw says would have held does hold, on the same day's dice.
+- A press up to half a second after the sound of a duck has that duck.
 - For each kind of customer, exactly one answer does best.
 - Each find and each duck is counted once.
 
