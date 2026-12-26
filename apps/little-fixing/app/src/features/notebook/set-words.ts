@@ -47,7 +47,7 @@ function repairRow(save: Save, id: string, pieces = 1): SetRow {
   const { name } = [...village.parts, ...village.extras].find(part => part.id === id)!
   const isRight = isPutRight(village, save, id)
   const fitted = save.fitted[id]?.pieces ?? 0
-  return { id, name, isRight, how: isRight ? 'mended' : isDone(village, save, id) ? 'to do again' : fitted > 0 ? `${fitted} of ${pieces} in` : 'in your notebook' }
+  return { id, name, isRight, how: isRight ? 'mended' : isDone(village, save, id) ? 'to do again' : fitted > 0 ? `${fitted} of ${pieces} in` : 'to do' }
 }
 
 const countOf = (rows: SetRow[], all: readonly unknown[]) => `${rows.filter(({ isRight }) => isRight).length} of ${all.length}`

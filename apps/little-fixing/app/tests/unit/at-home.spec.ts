@@ -10,6 +10,8 @@ import { jobsIn } from '@/features/notebook/job-words'
 import { spoolsIn } from '@/features/ordering/words'
 import { houseNoises } from '@/game/house-noises'
 import { newGame } from '@/game/store'
+import { glowsNow } from '@/world/cracked'
+import { places } from '@/world/places'
 
 const { save: fresh } = newGame(1)
 const gate: Save['fitted'] = { 'gate-handle': { day: 1, plastic: 'ASA', pieces: 1 } }
@@ -53,6 +55,33 @@ describe('your own house, by ear', () => {
   })
 })
 
+describe('your own house, by lamplight', () => {
+  it('has no light on the landing until the lamp is whole, and none again if it cracks', () => {
+    // 1. Set up: before it is mended, after, and once a lamp mended in the wrong plastic has given way
+    const lamp = (plastic: 'PLA' | 'ASA'): Save['fitted'] => ({ ...gate, 'landing-lamp': { day: 50, plastic, pieces: 1 } })
+    const right = find(village, 'landing-lamp').plastic as 'PLA'
+    const saves = [saveWith({ day: 50 }), saveWith({ day: 60, fitted: lamp(right) }), saveWith({ day: 60, fitted: lamp('ASA'), asked: ['landing-lamp'] })]
+
+    // 2. Do one thing: count the pools of light in your room
+    const pools = saves.map(save => glowsNow(places.bedroom, save).length)
+
+    // 3. Check: one more for the lamp, and only while there is a lamp
+    expect(pools).toEqual([2, 3, 2])
+  })
+
+  it('has the kitchen lit up for the housewarming, and as it was in the morning', () => {
+    // 1. Set up: the evening everybody comes, before and after six, and the evening after
+    const party = { day: 60, rewards: ['housewarming'], seen: [PARTY_ASKED] }
+    const saves = [saveWith({ ...party, minute: 17 * 60 }), saveWith({ ...party, minute: 19 * 60 }), saveWith({ ...party, day: 61, minute: 19 * 60, seen: [PARTY_ASKED, PARTY, 'housewarming-over'] })]
+
+    // 2. Do one thing: count the pools of light in the kitchen
+    const pools = saves.map(save => glowsNow(places.kitchen, save).length)
+
+    // 3. Check: the lamp on the dresser, and that night the lanterns as well
+    expect(pools).toEqual([1, 3, 1])
+  })
+})
+
 describe('your own house, in words', () => {
   it('is in the notebook as something nobody asked for', () => {
     // 1. Set up: the kettle is in the notebook, and so is something of Len’s
@@ -74,9 +103,9 @@ describe('your own house, in words', () => {
     const rows = saves.map(save => rowsUp(save).map(({ name }) => name))
 
     // 3. Check: none, then yours, and its hooks say whose house it is and never what is to come
-    expect(rows).toEqual([[], ['Your house'], ['Your house']])
+    expect(rows).toEqual([[], ['The rest of your house'], ['The rest of your house']])
     expect(pegStory(mended, find(village, 'kettle-lid-knob'))).toMatch(/^For your own house, on /)
-    expect(pegTitle(mended, find(village, 'landing-lamp'))).toBe('Your house, hook 8')
+    expect(pegTitle(mended, find(village, 'landing-lamp'))).toBe('The rest of your house, hook 8')
     expect(pegStory(mended, find(village, 'landing-lamp'))).toBe('An empty hook. Something at home hasn’t come off in your hand yet. Give it time.')
   })
 

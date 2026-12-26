@@ -6,6 +6,7 @@ import { AIRER, DOOR_STOP, KETTLE, paintAirer, paintCatFlap, paintDoorStop, pain
 import { LANTERNS_TALL, paintLandingWindow, paintLanterns, paintPaperChain, paintPartyCake, paintPatsWindow, paintWindowBox, paintWindowLamp, PATS_WINDOW, WINDOW_BOX } from '../art/home/house-party'
 import { CURTAIN, paintAiringCupboard, paintCurtain, paintCurtainDown, paintHomeShelf, paintInTheBath, paintLandingLamp, paintLandingLampLit } from '../art/home/house-upstairs'
 import { icon } from '../art/icons'
+import { KITCHEN_PICTURE } from '../art/kitchen'
 import { ROOM_PICTURE } from '../art/room'
 import { STREET_PICTURE } from '../art/street/layout'
 import { catSprite } from './common'
@@ -237,8 +238,11 @@ const railcar: Sprite[] = [{ name: 'taken', x: 48, feet: 1, looks: { plain: pain
 
 const HOUSE: Partial<Record<RoomId, Sprite[]>> = { kitchen, bedroom, bathroom, garden, street, pier, railcar }
 
+/** Two pools of light from the lanterns and all those candles, so that you can see who has come. */
+const PARTY_LIGHTS = [{ x: 40, y: 34, reach: { x: 96, y: 92 } }, { x: 112, y: 50, reach: { x: 96, y: 92 } }]
 /** The lamp at the top of the stairs is the only one down that end of the room. */
 const GLOWS: Partial<Record<RoomId, Place['glows']>> = {
+  kitchen: PARTY_LIGHTS.map(({ x, y, reach }) => ({ x: KITCHEN_PICTURE.left + x, y: KITCHEN_PICTURE.top + y, reach, when: isPartyOn })),
   bedroom: [{ x: ROOM_PICTURE.left + 72, y: ROOM_PICTURE.top + 122, reach: { x: 70, y: 56 }, when: save => lamp(save) === 'mended', breaksWith: 'landing-lamp' }],
 }
 

@@ -4,6 +4,7 @@ import { BEDTIME, hasComeRound, isCatIn, lightAt, monthOf } from '@ld/little-fix
 import { windowInNight } from '@/world/art/kit/windows'
 import { CREAM, picture, stamp } from '@/world/art/paint'
 import { paintAsleep } from '@/world/art/people'
+import { glowsNow, seenBy } from '@/world/cracked'
 import { places } from '@/world/places'
 import { catSprite } from '@/world/places/common'
 import { takeTurns } from '@/world/places/types'
@@ -56,13 +57,13 @@ export function setBedroom(now: Save) {
   const light = isLate ? NIGHT : lightAt(minute, monthOf(day))
   // Mended, it is shut for the night, and there is no window to see.
   const curtain = 'curtain-rail-end'
-  const isShut = now.fitted[curtain] !== undefined
+  const isShut = seenBy(curtain, now).fitted[curtain] !== undefined
   const paintWindow = !isShut && hasComeRound(now, curtain) ? paintBareWindow : paintNightWindow
   // With a flap of its own to come in by, it has the end of the bed. Until then it has the rug, and nobody asks how.
   const hasCat = isCatIn(now) || bedroom.sprites.some(({ name }) => name === 'cat')
   const window: Sprite = { name: 'night-sky', x: bedroom.picture.x + WINDOW.x, feet: bedroom.picture.y + WINDOW.y + WINDOW.height, isLit: true, looks: { plain: paintWindow } }
   const inBed = isLate ? [...(isShut ? [] : [window]), asleep, ...snores] : []
-  const paint = setStill({ ...bedroom, sprites: [...bedroom.sprites, ...inBed, ...(hasCat ? [] : [catSprite(RUG.x, RUG.feet)])] }, light)
+  const paint = setStill({ ...bedroom, glows: glowsNow(bedroom, now), sprites: [...bedroom.sprites, ...inBed, ...(hasCat ? [] : [catSprite(RUG.x, RUG.feet)])] }, light)
   return (brush: CanvasRenderingContext2D, save: Save, at: number, isCalm: boolean) =>
     paint(brush, { save, now: at, isCalm, lamps: light.lamps, you: { x: 0, y: 0 } })
 }

@@ -12,7 +12,8 @@ export interface PegRow {
 
 const inSet = (id: string) => village.extras.filter(({ set }) => set === id)
 
-const HOUSE: PegRow = { id: 'house', name: 'Your house', parts: inSet('house') }
+/** The four you begin with are on the board itself, with the rest of the sixty. */
+const HOUSE: PegRow = { id: 'house', name: 'The rest of your house', parts: inSet('house') }
 const QUESTS: PegRow = { id: 'quests', name: 'Side quests', parts: inSet('quests') }
 const VILLAGES = villages.map(({ id, name }) => ({ id, name, parts: inSet(id) }))
 

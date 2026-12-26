@@ -33,7 +33,7 @@ describe('a place’s page', () => {
     const { repairs, quests } = openSet('harbour', save)
 
     // 3. Check: what you know about by name, how it is getting on, and as many empty lines as there are things to come
-    expect(repairs).toEqual(['Hatch catch, mended', 'Net floats, in your notebook', ...Array.from({ length: 9 }, () => '')])
+    expect(repairs).toEqual(['Hatch catch, mended', 'Net floats, to do', ...Array.from({ length: 9 }, () => '')])
     expect(quests).toEqual([expect.stringMatching(/, going on$/), '', '', ''])
     screen.getByText('9 more that nobody has mentioned yet.')
   })

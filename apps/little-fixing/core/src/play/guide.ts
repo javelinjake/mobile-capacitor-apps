@@ -26,6 +26,7 @@ import { lit, seen, today } from '../story/when'
 import { canGetTo, dayOut, goHome, isDownTheLine, isOnThisSide, untilItGoes } from './down-the-line'
 import { jobState } from './job-state'
 import { PARCEL_WAITING } from './ordering'
+import { yetToGreet } from './party'
 import { isLastTramWaiting, noteWaiting, sceneAhead, starOf } from './scenes'
 import { sleepsInUntil } from './sleeping-in'
 import { counterOf, isPatIn, nextPlace, ordersToPrint, snag } from './snags'
@@ -146,6 +147,10 @@ export function guide(village: Village, save: Save, following: string | null = n
     return { words: 'The last tram’s waiting', to: { room: 'harbour', thing: 'tram-stop' } }
   if (isFollowed(village, save, following))
     return save.asked.includes(following) ? nextFor(village, save, following) : nextForQuest(village, save, findQuest(village, following)!)
+  // It is your party. Everything else will still be broken in the morning.
+  const [guest] = yetToGreet(village, save, here)
+  if (guest)
+    return { words: `Say hello to ${guest}`, to: { who: guest } }
   // The one night nobody wants to hear about orders.
   if (today('lens-gear')(village, save))
     return BED

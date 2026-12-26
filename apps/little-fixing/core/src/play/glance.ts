@@ -10,6 +10,7 @@ import { lit, seen, today } from '../story/when'
 import { canGetTo } from './down-the-line'
 import { guide, isFollowed, isStuck, nextFor, repairsIn } from './guide'
 import { jobState } from './job-state'
+import { yetToGreet } from './party'
 import { isLastTramWaiting, noteWaiting, sceneAhead } from './scenes'
 import { isInReach, wantsYou } from './talk'
 
@@ -40,6 +41,10 @@ function glance(village: Village, save: Save, here: RoomId | null): string {
   const isTheNight = lit(village, save) && !seen('the-light')(village, save)
   if (isTheNight || isLastTramWaiting(village, save) || today('lens-gear')(village, save))
     return words
+  // Everybody is in your house, and it is too many to name.
+  const guests = yetToGreet(village, save, here).length
+  if (guests > 0)
+    return `Everybody’s here, ${guests} to say hello to`
   // News, and nobody in the village would tell you.
   const ahead = sceneAhead(village, save, here)
   if (ahead)

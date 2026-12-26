@@ -1,6 +1,6 @@
 import type { Save, Showing } from '@ld/little-fixing-core'
 import type { MarkLook } from './art/showing'
-import type { Moment, Sprite } from './places/types'
+import type { Moment, Place, Sprite } from './places/types'
 import { hasCracked, village, whatShows } from '@ld/little-fixing-core'
 
 /**
@@ -32,6 +32,9 @@ function crackedIn(save: Save): ReadonlyMap<string, Save> {
 export function seenBy(part: string | undefined, save: Save): Save {
   return (part && crackedIn(save).get(part)) || save
 }
+
+/** The pools of lamplight there are just now: not one from a lamp that is still to be mended, or has gone out again. */
+export const glowsNow = ({ glows }: Pick<Place, 'glows'>, save: Save): Place['glows'] => glows.filter(({ when, breaksWith }) => !when || when(seenBy(breaksWith, save)))
 
 const showingIn = new WeakMap<Save, ReadonlyMap<string, Showing>>()
 

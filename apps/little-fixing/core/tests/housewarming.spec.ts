@@ -2,6 +2,7 @@ import type { Save, Who } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { whereIs, whoIsIn } from '../src/places/people'
 import { rooms } from '../src/places/rooms'
+import { wayOn } from '../src/play/glance'
 import { playScene, sceneIn, sceneWith } from '../src/play/scenes'
 import { sleepsInUntil } from '../src/play/sleeping-in'
 import { talkTo } from '../src/play/talk'
@@ -91,6 +92,25 @@ describe('the housewarming', () => {
     // 3. Check: what they came to say, once
     expect(first.map(({ says }) => says)).toEqual(EVERYBODY.map(who => [{ who, words: atTheParty[who] }]))
     expect(again.filter(({ says }, index) => says[0]?.words === atTheParty[EVERYBODY[index]!])).toEqual([])
+  })
+
+  it('has the line at the bottom count who is left to say hello to, and the footprints lead to them, until ten', () => {
+    // 1. Set up: in the kitchen before Bex has said hers, after it, with one of them greeted, with all of them, and at ten
+    const here = { following: null, isLed: false, here: 'kitchen' } as const
+    const hellos = EVERYBODY.map(who => `party-${who}`)
+    const heard = [...heardAll, arriving('much-rattling'), PARTY_ASKED, PARTY]
+    const party = (seen: string[], minute = 19 * 60) => asked({ minute, seen })
+    const evenings = [party(heard.filter(id => id !== PARTY)), party(heard), party([...heard, 'party-Pat']), party([...heard, ...hellos]), party(heard, 22 * 60)]
+
+    // 2. Do one thing: read the line for each, and see where somebody who is led would be sent
+    const lines = evenings.map(save => wayOn(village, save, here).words)
+    const led = wayOn(village, evenings[1]!, { ...here, isLed: true })
+
+    // 3. Check: Bex first, then everybody, then one fewer, and nothing about it once they are done or it is late
+    expect(lines.slice(0, 3)).toEqual(['Everybody’s round at yours', `Everybody’s here, ${EVERYBODY.length} to say hello to`, `Everybody’s here, ${EVERYBODY.length - 1} to say hello to`])
+    expect(lines.slice(3).filter(line => line.includes('hello'))).toEqual([])
+    expect(led.words).toMatch(/^Say hello to /)
+    expect(whereIs(village, evenings[1]!, (led.to as { who: Who }).who)?.room).toBe('kitchen')
   })
 
   it('plays as you walk into the kitchen, and there are three drawings in a tin', () => {
