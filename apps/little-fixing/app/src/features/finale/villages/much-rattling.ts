@@ -70,10 +70,12 @@ function trainAt(line: number, { since, isCalm }: Pick<FinaleMoment, 'since' | '
 const TABLE_LINE = 16
 const TABLE = { x: 262, feet: 172 }
 const PAN_SECONDS = 1.8
+/** The last words are the longest, and the button comes up under them. On a small phone held upright that is this much. */
+const LAST_WORDS = 132
 
 /** The top left of what is on screen, so that somebody’s feet stand clear of the words. */
-function lookingAt(view: View, x: number, feet: number) {
-  const seen = view.height - wordsRoom(view)
+function lookingAt(view: View, x: number, feet: number, room = wordsRoom(view)) {
+  const seen = view.height - room
   const [left, top] = [-LANE_PICTURE.left, -LANE_PICTURE.top]
   return {
     x: Math.max(left, Math.min(left + LANE_PICTURE.width - view.width, x - view.width / 2)),
@@ -107,7 +109,7 @@ function setLane(view: View, save: Save): DrawFinale {
   const rest = lookingAt(view, 386, FEET)
   // Up at the arches, on a phone on its side. Upright they are in sight already.
   const arches = { ...rest, y: Math.max(-LANE_PICTURE.top, Math.min(rest.y, -96 - Math.round((view.height - wordsRoom(view)) / 2))) }
-  const table = lookingAt(view, TABLE.x, TABLE.feet)
+  const table = lookingAt(view, TABLE.x, TABLE.feet, view.height > view.width ? Math.max(LAST_WORDS, wordsRoom(view)) : undefined)
 
   return (brush, { line, shot, since, now, isCalm }) => {
     train = trainAt(line, { since, isCalm })
@@ -193,11 +195,14 @@ function setCyril(view: View): DrawFinale {
 }
 
 /** She holds it up with both hands, as high as she can reach, with the lane behind it. */
-const DRAWING = { wide: 154, tall: 170 }
+const DRAWING = { wide: 154, tall: 170, rockers: 138, ears: 30 }
 const UP_SECONDS = 0.7
 const FIRST_HORSE = 14
 function setHorse(view: View, behind: DrawFinale): DrawFinale {
   const { x, y } = middleOf(view)
+  // On a small screen the top of the paper goes before the rockers do. They are what she is telling you about.
+  const clear = view.height - wordsRoom(view) - DRAWING.rockers
+  const highest = Math.max(-DRAWING.ears, Math.min(clear, Math.max(4, y - DRAWING.tall / 2)))
   const page = once(paintDrawing)
   const hands = [-1, 1].map(side => once(() => paintSmallHand(side)))
   const back = once(() => picture(view.width, view.height, (brush) => {
@@ -207,9 +212,9 @@ function setHorse(view: View, behind: DrawFinale): DrawFinale {
   return (brush, { line, since, isCalm }) => {
     brush.drawImage(back(), 0, 0)
     const rise = isCalm || line !== FIRST_HORSE ? 1 : ease(since / UP_SECONDS)
-    const [left, top] = [x - DRAWING.wide / 2, Math.round(Math.max(4, y - DRAWING.tall / 2) + (1 - rise) * view.height)]
+    const [left, top] = [x - DRAWING.wide / 2, Math.round(highest + (1 - rise) * view.height)]
     brush.drawImage(page(), left, top)
-    const grip = Math.min(DRAWING.tall - 42, view.height - wordsRoom(view) - 44 - Math.max(4, y - DRAWING.tall / 2))
+    const grip = Math.min(DRAWING.tall - 42, view.height - wordsRoom(view) - 44 - highest)
     brush.drawImage(hands[0]!(), left - 36, top + grip)
     brush.drawImage(hands[1]!(), left + DRAWING.wide - 16, top + grip)
   }
