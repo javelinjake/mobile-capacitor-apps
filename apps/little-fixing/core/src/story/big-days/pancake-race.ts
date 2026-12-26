@@ -110,7 +110,7 @@ export const pancakeRace: BigDayWords = {
       },
       lastYear: {
         Sunita: 'It was you and that pigeon, last year. It’s put a bit of weight on. I’d say this is your chance.',
-        Bex: 'I’ve made extra this year, love. For the ones that don’t get all the way round.',
+        Len: 'Fifth, last year. Good safe place, that is. Nobody’s ever been tripped up by a sixth.',
       },
     },
     last: {
