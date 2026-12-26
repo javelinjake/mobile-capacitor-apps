@@ -99,10 +99,25 @@ describe('taking something apart', () => {
     const button = bit('screw-left')
     fireEvent.pointerDown(picture, at)
     fireEvent.pointerUp(picture, at)
-    fireEvent.click(button)
+    fireEvent.click(button, { detail: 1 })
 
     // 3. Check: it is off, and nothing else is
     expect(shown().save.apart.off).toEqual(['screw-left'])
+  })
+
+  it('still takes A at its word after a finger has touched the mat where there is nothing', () => {
+    // 1. Set up: the toaster, and a tap in the far corner of the mat, which has no button under it for a click to land on
+    const { shown, container } = open('toaster')
+    vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null)
+    fireEvent.pointerDown(screen.getByTestId('apart'), { clientX: 1, clientY: 1, pointerId: 1 })
+    fireEvent.pointerUp(screen.getByTestId('apart'), { clientX: 1, clientY: 1, pointerId: 1 })
+    act(() => bit('sticker').focus())
+
+    // 2. Do one thing: press A on the sticker, once
+    act(() => mainButton(container, LOOK_FIRST)!.click())
+
+    // 3. Check: that one press took it off
+    expect(shown().save.apart.off).toEqual(['sticker'])
   })
 
   it('goes from one bit to the next with the arrows, and A takes off the one you are on', () => {

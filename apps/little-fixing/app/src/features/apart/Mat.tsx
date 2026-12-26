@@ -1,4 +1,4 @@
-import type { PointerEvent } from 'react'
+import type { MouseEvent, PointerEvent } from 'react'
 import type { TakingApart } from './use-bits'
 import { apart, kerbWords } from '@ld/little-fixing-core'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
@@ -63,14 +63,11 @@ export function Mat({ thing, bits: { pulls, motion, tug }, chosen, isShown, isCa
   useEffect(() => motion.onChange(paint), [motion, paint])
 
   const held = useRef<{ id: string, x: number, y: number } | null>(null)
-  /** Whether the click about to come was a finger, which the picture has seen to already. */
-  const isFinger = useRef(false)
   function onDown(event: PointerEvent<HTMLElement>) {
     if (event.button > 0)
       return
     // The keyboard stays where it was.
     event.preventDefault()
-    isFinger.current = true
     haptics.tick('light')
     if (isFound)
       return onFailed()
@@ -88,11 +85,12 @@ export function Mat({ thing, bits: { pulls, motion, tug }, chosen, isShown, isCa
     if (held.current)
       motion.drag({ id: held.current.id, x: (event.clientX - held.current.x) / pixel, y: (event.clientY - held.current.y) / pixel })
   }
-  /** From a keyboard, or from whatever is reading the page out. */
-  function onClick(id: string) {
-    const isSeenTo = isFinger.current
-    isFinger.current = false
-    if (!isSeenTo)
+  /**
+   * From a keyboard, the A button, or whatever is reading the page out. None of those counts how many times it clicked, and a
+   * finger does: the picture has seen to that already, as it came down.
+   */
+  function onClick(id: string, { detail }: MouseEvent) {
+    if (detail === 0)
       return id === apart.FAILED ? onFailed() : tug(id)
   }
   /** Wherever you let go of it, it goes to its own place. */
@@ -104,7 +102,6 @@ export function Mat({ thing, bits: { pulls, motion, tug }, chosen, isShown, isCa
   }
   function onCancel() {
     held.current = null
-    isFinger.current = false
     motion.drag(null)
   }
 
@@ -133,7 +130,7 @@ export function Mat({ thing, bits: { pulls, motion, tug }, chosen, isShown, isCa
         {isFound
           ? (
               <li>
-                <button type="button" data-piece={apart.FAILED} className="lf-piece" style={placed(thing.failed.at)} onClick={() => onClick(apart.FAILED)}>
+                <button type="button" data-piece={apart.FAILED} className="lf-piece" style={placed(thing.failed.at)} onClick={event => onClick(apart.FAILED, event)}>
                   <span className="sr-only">{`${capital(thing.failed.name)}. Have a closer look.`}</span>
                 </button>
               </li>
@@ -150,7 +147,7 @@ export function Mat({ thing, bits: { pulls, motion, tug }, chosen, isShown, isCa
                     className="lf-piece"
                     style={placed(at)}
                     onFocus={() => onChoose(piece.id)}
-                    onClick={() => onClick(piece.id)}
+                    onClick={event => onClick(piece.id, event)}
                   >
                     <span className="sr-only">{kerbWords.aloud(piece.name, at, apart.onTopOf(thing, pulls, piece.id).map(nameOf))}</span>
                   </button>
