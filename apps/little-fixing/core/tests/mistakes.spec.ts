@@ -1,12 +1,12 @@
 import type { Showing } from '../src'
 import { describe, expect, it } from 'vitest'
-import { canShow, everyPart, find, kindWords, mistakeLook, mistakeWords, neatWords, village, wentWrong } from '../src'
+import { canShow, everyPart, find, goesBackwards, kindWords, mistakeLook, mistakeWords, neatWords, village, wentWrong } from '../src'
 import { checkMistakes, suits, suitsFit } from '../src/check'
 
 describe('what you see when it goes wrong', () => {
-  it('goes by what a part asks of you: the plastic for any of them, and then its fit, its way up and its shape', () => {
-    // 1. Set up: a quick job, one for each kind of fit, one with a way up, one with a drawing, and the lens gear, which has all three
-    const ids = ['gate-handle', 'crane-switch', 'reel-handle', 'hatch-catch', 'claw-finger', 'guards-whistle', 'lens-gear']
+  it('goes by what a part asks of you: the plastic for any of them, and then its fit, its way up, its shape and its gears', () => {
+    // 1. Set up: a quick job, one for each kind of fit, one with a way up, one with a drawing, one with gears, and the lens gear, which has all four
+    const ids = ['gate-handle', 'crane-switch', 'reel-handle', 'hatch-catch', 'claw-finger', 'guards-whistle', 'belt-roller', 'lens-gear']
 
     // 2. Do one thing: ask what could show on each
     const could = ids.map(id => canShow(find(village, id)))
@@ -19,7 +19,8 @@ describe('what you see when it goes wrong', () => {
       ['droops', 'too-tight'],
       ['droops', 'snapped'],
       ['droops', 'sticks-out'],
-      ['droops', 'too-tight', 'snapped', 'sticks-out'],
+      ['droops', 'backwards'],
+      ['droops', 'too-tight', 'snapped', 'sticks-out', 'backwards'],
     ])
   })
 
@@ -54,6 +55,22 @@ describe('what you see when it goes wrong', () => {
       '“a-spoon” has words for when it goes wrong, and is not a part',
     ])
     expect(real).toEqual([])
+  })
+
+  it('is asked for on a board of pegs too: what there is to see, and what happens as the last gear goes round', () => {
+    // 1. Set up: a drum whose words were never written, on a board nobody has said anything about
+    const drum = { ...find(village, 'drum-gears'), gears: 'a-new-board' }
+    const { backwards: _, ...looks } = mistakeWords['drum-gears']!
+    const somewhere = { ...village, parts: [drum], extras: [] }
+
+    // 2. Do one thing: check it
+    const found = checkMistakes(somewhere, { 'drum-gears': looks }, {})
+
+    // 3. Check: both are missing, and it says so
+    expect(found).toEqual([
+      'Drum gears has nothing to see when it goes backwards',
+      'Drum gears: nobody has said what happens when it goes backwards',
+    ])
   })
 
   it('never says the same thing twice', () => {
@@ -92,10 +109,11 @@ describe('what you see when it goes wrong', () => {
   it('has something to say about a part that has no words yet', () => {
     // 1. Set up: something from a village nobody has written
     // 2. Do one thing: look at it, each way it could be wrong
-    const lines = (['droops', 'too-tight', 'too-loose', 'snapped', 'sticks-out'] as const).map(showing => mistakeLook('a-spoon', showing))
+    const lines = [...(['droops', 'too-tight', 'too-loose', 'snapped', 'sticks-out', 'backwards'] as const).map(showing => mistakeLook('a-spoon', showing)), mistakeLook('a-spoon', 'backwards', 'butter-churn')]
 
-    // 3. Check: five lines
-    expect(new Set(lines).size).toBe(5)
+    // 3. Check: seven lines, and the last is about what its gears are for
+    expect(new Set(lines).size).toBe(7)
+    expect(lines[6]).toBe(goesBackwards['butter-churn']!.words)
   })
 })
 

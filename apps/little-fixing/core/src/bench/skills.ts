@@ -1,16 +1,20 @@
 import type { SkillId } from '../rules/types'
 import { fitSkill } from './fit'
+import { gearsSkill } from './gears'
 import { layerSkill } from './layer'
+import { shapeSkill } from './shape'
+import { waySkill } from './way'
 
 /**
  * The skills that are in the game. A part can name one that is not here, and then nothing asks for it: write its rules in a
  * file of its own and its page in the app, add its line, and every repair that uses it starts asking.
- *
- * `waySkill`, `shapeSkill` and `gearsSkill` have their rules, their words and their puzzles, and are waiting for their pages.
  */
 export const SKILLS = {
   fit: fitSkill,
   layer: layerSkill,
+  way: waySkill,
+  shape: shapeSkill,
+  gears: gearsSkill,
 } satisfies Partial<Record<SkillId, { id: SkillId }>>
 
 export const isInTheGame = (skill: SkillId): skill is keyof typeof SKILLS => Object.hasOwn(SKILLS, skill)

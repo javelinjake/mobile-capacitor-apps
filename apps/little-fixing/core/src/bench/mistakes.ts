@@ -3,7 +3,7 @@ import type { Part, SkillId } from '../rules/types'
 import { fitMistakes } from './fit'
 
 /** The skills that can only go wrong the one way. */
-const COMES_OF: Partial<Record<SkillId, Showing>> = { way: 'snapped', shape: 'sticks-out' }
+const COMES_OF: Partial<Record<SkillId, Showing>> = { way: 'snapped', shape: 'sticks-out', gears: 'backwards' }
 
 /**
  * Everything you could ever see wrong with a part once it is in, going by what it asks of you. Any of them can be made of

@@ -1,24 +1,24 @@
 # Step 5: three more skills
 
-Status: building
+Status: built
 Size: large
 Priority: 6
 Summary: Which way up on the pier, no hole to measure at the station, and things that move at the works. Then the lens gear, which uses everything.
 
 All three are pages on the bench from step 3: `begin`, `move`, `result`. Build one, play it, then build the next.
 
-**The rules are built** (`core/src/bench/`), with every drawing, every board, the makers, the checks and the words. The pages are not, so none of the three is in the game yet: nothing asks for one until it has its line in `SKILLS`. What a page needs for each is at the end, under "For whoever builds the pages".
+The rules, drawings, boards, makers and words are in `core/src/bench/`. The pages are in `app/src/features/bench/`, a folder for each: `way`, `shape` and `gears`. How they are made is at the end, under "The pages".
 
 ## Which way up (the pier)
 
 A print is a stack of thin layers. Pull along them and it holds. Pull them apart and it snaps.
 
-You see the part from the side, with an arrow for how it gets pulled, and three ways to lay it: **flat, on its side, standing up**. The layers are drawn across it as you turn it.
+You see the part from the side, with an arrow for how it gets pulled, and three ways to lay it: **flat, on its side, upright**. The layers are drawn across it as you turn it, with a finger or with a button for each way.
 
 - Layers pulled apart: it snaps the first time it is used.
 - Strong but it overhangs, so it needs props: fine. It takes a third longer, and you peel the props off. The props are drawn as soon as you lay it down, so only the pulling is left to think about.
 - Strong with no props: neat. There is always exactly one.
-- **"Bend one and see"**: a free test. It bends a little drawing of the part and it holds or goes ping.
+- **"Bend one and see"**: a free test. The one on the mat bends, and it holds or goes ping. A part that has not been tried can still be agreed to.
 
 Each part has two facts, by its own length, width and height. The third is the answer.
 
@@ -29,10 +29,10 @@ Each part has two facts, by its own length, width and height. The third is the a
 | Candyfloss guard | width | length | flat |
 | Helter skelter hooks | length | height | on its side |
 | Stall pegs | length | width | flat |
-| Signal lever cap | height | width | standing up |
+| Signal lever cap | height | width | upright |
 | Works door crank | length | height | on its side |
 
-"Flat" has its height pointing up, "on its side" its width, "standing up" its length.
+"Flat" has its height pointing up, "on its side" its width, "upright" its length. ("Standing up" did not fit on a button at 320 points wide.)
 
 ## No hole to measure (the station)
 
@@ -47,10 +47,12 @@ The old part is gone, so the callipers are no use. You draw the new one on a gri
 The drawings for later steps are done too: landing lamp, HELLO letter, organ card, shutter dog, loom, picnic box latch and code wheel. So is the corner of the big drawing for the lens gear.
 
 - Every square right is neat. One or two wrong is fine. More, and a bit sticks out.
+- A smudged drawing and a photograph give the sizes, and not where on the paper to begin, so one that is right is right wherever on the paper you drew it. The half that is left is on the paper already, so the rest of it goes in one place only.
 - "Hold it up" lays your drawing over the hole and shows how many squares are wrong, not which. Free, as often as you like.
 - The words for a screen reader give each row as numbers: "Row 3: squares 2 to 4 are there."
 - Drawings live in `core/src/bench/shapes.ts` as rows of dots and hashes, so they can be read in a review. `check` works each one out again from its clue and nothing else.
 - You draw from one corner to another, so a whole block of squares is one stroke with a thumb and two presses with a keyboard.
+- A drawing you shut the page on is still on the bench when you come back to it, for as long as the game is open. "Start again" is beside "Hold it up", so it turns into "Put it back" until you draw something else.
 
 ## Things that move (the works)
 
@@ -58,7 +60,7 @@ A board of pegs with one gear that turns and one that ought to. Put gears from t
 
 - Two gears mesh when they just touch. Too close and they will not go on. Two that turn each other the same way jam.
 - Press "Turn it" and watch. It stops at the one that is stuck, and that one shakes.
-- Turning the wrong way round is allowed, and the thing it belongs to works backwards: the airer goes up when you pull down. That is fine. The right way round is neat.
+- Turning the wrong way round is allowed, and the thing it belongs to works backwards: the airer goes up when you pull down. It is remembered as a mistake you can see, like one that sticks out: whoever is there is told as it goes in, it has a line of its own to look at, and the belt, the dome’s wheel, the light and the second drum of the music box really do go the other way. The right way round is neat.
 - "Show me one" puts one right gear on. It is then fine, and not neat.
 
 ### The boards
@@ -102,25 +104,30 @@ Eight pieces, carried up by eight people. Each piece uses one thing you have lea
 
 They are `eachPiece` on the lens gear in `village.json`, and `asksFor` says what the next one is down for. No skill comes up twice, so the way up, the drawing and the board of pegs are written with the part in `village.json`, as they are for anybody else's.
 
-## For whoever builds the pages
+## The pages
 
-How a skill's page joins the bench is written at the top of `app/src/features/bench/skill-page.ts`. Do each skill with its page, and not before:
-
-1. Add its line to `SKILLS` in `core/src/bench/skills.ts`: `way: waySkill`, `shape: shapeSkill` or `gears: gearsSkill`. Every repair that names it starts asking.
-2. Make its page, and add it to `skill-pages.ts`. Type checking fails until you do.
-3. Teach `app/tests/unit/hand.ts` to play it. Until then the robots settle it as neat or fine without playing.
-
-What is joined up already: a print settled as fine on "which way up" takes a third longer, on the page and on the printer (`jobMinutes`). Whoever asked says it when a thing snaps or has a bit sticking out, as it goes in (`wentWrong`), and looking at it afterwards has a line of its own (`mistakes.ts`). What is not: nobody says `propsOff` or `goesBackwards` yet.
+How a skill's page joins the bench is written at the top of `app/src/features/bench/skill-page.ts`. All three are drawn on the mat by `MatCanvas`, with real buttons laid over the drawing, so a keyboard and a screen reader use the same thing a finger does. `fingers.ts` has what the pages where you drag have in common.
 
 | | Which way up | No hole to measure | Things that move |
 | --- | --- | --- | --- |
 | The skill | `waySkill` in `way.ts` | `shapeSkill` in `shape.ts` | `gearsSkill` in `gears.ts` |
-| What to draw | `lying(way, lay)`: which side is up, and whether there are props | `shownOf(drawing)`, and never `drawing.rows` | `state.board`, `state.on`, `inTheTray(state)` |
-| The free help | `bend` | `hold-up` | `turn`, and `show` for one right gear |
-| What to light, by how well you know it | `litLays(way, knack)` | `litSquares(state, knack)` | `litPegs(state, knack)` |
-| The answer | `rightLay(way)` | `drawing.rows` | `board.answer` |
+| A finger | Turns it. Let go, and it settles on the nearest way | Fills from one corner to another, or rubs out if the first square was full | Drags a gear from the tray or a peg. It rides above your thumb |
+| A keyboard | A button for each way | The arrow keys, and press one corner and then the other | Press a gear, then a peg. Escape puts it back, wherever on the page you have got to |
+| The free help | "Bend one and see". What came of it stays under the name: holds, snaps, or props | "Hold it up" | "Turn it", and "Show me one" for one right gear |
+| Lit the first time | The right way, `litLays` | Every square to change, `litSquares` | One gear and its peg, `litPegs` |
 | For a screen reader | `layAloud`, `bentAloud` | `clueAloud`, `rowAloud`, `wrongAloud` | `boardAloud`, `pegAloud`, `touchingAloud`, `tooCloseAloud`, `turningAloud` |
-| Its words | `teaches` in `core/src/story/bench.ts`. `propsOff` in `bench-more.ts` | `teaches` | `teaches`. `goesBackwards` in `bench-more.ts` |
+| With "Steady lights" on | It is there at once, and bending shows how it ended | Nothing moves by itself | It shows which way each one went, or the one that is stuck |
+| On a small screen | The names of the ways get smaller | The clue is drawn with less in it, so a square is never under 16 points | Every peg takes a press from anywhere nearer to it than to the next |
+
+What there is to see afterwards:
+
+- **Snapped** is tied up with string, and **sticking out** has a bit sticking out, as they were in step 3.
+- Whatever it is, on the lens gear it is drawn on the front of the ring, because there is a lens in the middle of it.
+- **Backwards** has an arrow that turns back, a small noise of its own, and goes the other way where it can be seen going at all.
+- **Neat** has its brass hook on the pegboard, as before.
+- **Props**: a print that had them remembers it until you pick it up, and then you peel them off.
+
+A part that comes in later names the skill in its JSON, with its way, its drawing or its board, and has a line for each thing that can go wrong in `core/src/story/mistakes` (in its village's `bench.ts`, for one down the line). A board also has a line in `backwards.ts` there, said once as it goes in, and a part with a way up has a model in `app/src/features/bench/way/models.ts`. The side quests and Much Rattling are done: the letters, the card, the second drum, the owl box, the sledge and the shop sign. A gear that turns something you can see should use `turnsWith` in `app/src/world/places/backwards.ts`.
 
 ## Tests
 
@@ -133,6 +140,8 @@ What is joined up already: a print settled as fine on "which way up" takes a thi
 - Two gears that are too close are refused. Three in a ring jam, and the page points at one of the three.
 - Each piece of the lens gear asks for its own skill, and the eighth asks for nothing.
 - Somebody who never used a skill can still finish: each page has a way to the end with no neat jobs behind it.
+- Each page can be played from one end to the other with a finger, with a keyboard, and read out.
+- A thing that goes backwards goes backwards in the village.
 
 ## Done when
 

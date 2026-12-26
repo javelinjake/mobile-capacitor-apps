@@ -5,6 +5,7 @@ import { stillToPrint } from '../rules/jobs'
 import { knackOf } from './knack'
 import { MOST_SKILLS } from './numbers'
 import { inOrder, momentFor } from './skills'
+import { hasProps } from './way'
 
 /**
  * What a print asks of you, and what you have settled about it so far. It is kept in the save until the print starts, so
@@ -77,14 +78,20 @@ export function theUsualWay(village: Village, save: Save, partId: string, skill:
   return knackOf(save, skill) === 'usual' ? settle(village, save, partId, skill, 'neat', printer) : save
 }
 
-/** What goes with a print from the bench: what it asked for, and whether that was all right. Nothing for a quick job. */
-export function cameOut(village: Village, save: Save, partId: string, printer: string): Pick<Print, 'skills' | 'isNeat' | 'mistake'> {
+/** What goes with a print from the bench: what it asked for, whether that was all right, and any props. Nothing for a quick job. */
+export function cameOut(village: Village, save: Save, partId: string, printer: string): Pick<Print, 'skills' | 'isNeat' | 'mistake' | 'hasProps'> {
   const skills = asksFor(village, save, partId, printer)
   if (skills.length === 0)
     return {}
   const results = skills.map(skill => save.settled[partId]?.[skill] ?? 'fine')
   const mistake = results.find(isMistake)
-  return { skills, ...(results.every(result => result === 'neat') ? { isNeat: true } : {}), ...(mistake ? { mistake } : {}) }
+  return {
+    skills,
+    ...(results.every(result => result === 'neat') ? { isNeat: true } : {}),
+    ...(mistake ? { mistake } : {}),
+    // Only if you laid it that way. Nobody puts props under a thing you just printed as it was.
+    ...(hasProps(save.settled[partId]?.way) ? { hasProps: true } : {}),
+  }
 }
 
 /** The first layer came up off the bed: that print's plastic is gone, and nothing else is. The job is still there to do. */

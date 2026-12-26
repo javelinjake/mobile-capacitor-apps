@@ -23,9 +23,10 @@ The check only proves that everything is there. The tests at the end prove that 
 | 1 | `rules/types.ts` | The id in `VillageId`, and a row of three people in `VillagePerson`. `SetId` has it already. |
 | 2 | `rules/villages.json` | A block: the first day (`from`), three rooms, three people, the three lists of jobs, how many open the side quest, and what it `gives`. |
 | 3 | `rules/parts/<id>.json`, and a line in `rules/parts/index.ts` | The eleven jobs. Ordinary parts, each with `set` and `area` both the village's id, `number` 1 to 11, and `skills`, `fit`, `way`, `gears` from the plan's table. The clue has to point at one plastic, and any job with a `fit` needs a `fitClue`, which points at how tight without naming it. The six have `"findAfter": []`, so you can take them on by looking at them. The other five have none: the story turns on them, and somebody has to ask. |
+| | `bench/shapes.ts` and `bench/boards.ts` | A drawing for each job with a `shape`, and a board of pegs for each with `gears`. The ones in the plan are in there already. `check` solves them. |
 | 4 | `places/types.ts` | A row of three rooms in `RoomId`. |
 | 5 | `places/villages/<id>.ts`, and two lines in `places/villages/index.ts` | The three maps, and where everybody is by the time of day. |
-| 6 | `story/villages/<id>/`, and a line in `story/villages/index.ts` | `parts.ts` (the words for each job), `bench.ts` (for each job, what every mistake it can show looks like and what is said about it, and a line when it is neat), `people.ts` (idle lines, and a line each from Bex, Arthur and Pat), `scenes.ts`, `finale.ts`, and `customers.ts` if it gives you a stall. |
+| 6 | `story/villages/<id>/`, and a line in `story/villages/index.ts` | `parts.ts` (the words for each job), `bench.ts` (for each job, what every mistake it can show looks like and what is said about it, and a line when it is neat; for a job with `gears`, `backwards` is one of them, and its board has a line in `story/mistakes/backwards.ts`), `people.ts` (idle lines, and a line each from Bex, Arthur and Pat), `scenes.ts`, `finale.ts`, and `customers.ts` if it gives you a stall. |
 | 7 | `story/railcar.ts` | If you like, something Arthur says on the way there, before and after. |
 | 8 | `simulate/distances.json` | How far apart things are, for the pretend players: `halt-<id>`, `bench-<id>`, and `part-<job>` for all eleven. |
 
@@ -45,9 +46,10 @@ The check only proves that everything is there. The tests at the end prove that 
 | --- | --- | --- |
 | 9 | `world/art/people/cast/villages/<id>.ts`, and a line in its `index.ts` | The three figures, from the same kit as everybody else. No two people in the game may look alike from behind. |
 | 10 | `world/art/villages/<id>/` | The painting. A colour written as `#8FD6CC` belongs in here: ESLint refuses one in `features`, so the map strip, the stall and the last scene take theirs from this folder. |
-| 11 | `world/places/villages/<id>/`, and a line in its `index.ts` | The three rooms as the camera sees them. Every job is a sprite with `part`, and looks different once it is mended. |
+| 11 | `world/places/villages/<id>/`, and a line in its `index.ts` | The three rooms as the camera sees them. Every job is a sprite with `part`, and looks different once it is mended. One with gears takes its turns from `turnsWith` in `world/places/backwards.ts`, so that it goes the wrong way when they do. |
 | 12 | `world/art/icons/villages/<id>.ts`, and a line | An icon for each job, twelve letters by twelve. |
 | 13 | `features/measuring/villages/<id>.ts`, and a line | What the callipers close on, for every size: `'<job> <size>'`. |
+| | `features/bench/way/models.ts` | A small model, in blocks, of each job with a `way`. It is what you turn over on the mat. |
 | 14 | `features/notebook/villages/<id>.ts`, and a line | The village on the map's strip of railway, about 60 dots tall. |
 | 15 | `features/finale/villages/<id>.ts`, and a line | The last scene: a picture for every `shot` the story names, what is in it for somebody who cannot see it, and what is heard. |
 | 16 | `lib/sound/villages/<id>.ts`, and two lines | A voice for each person, the tune, what it sounds like to stand there, and what each room has for a roof, for the rain. |

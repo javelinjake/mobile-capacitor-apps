@@ -1,15 +1,15 @@
 import type { Lay } from '../src/bench/way'
 import { describe, expect, it } from 'vitest'
 import { LAYS, litLays, lying, minutesLaid, rightLay, waySkill } from '../src/bench/way'
-import { find, isDone } from '../src/rules/items'
-import { fit } from '../src/rules/jobs'
-import { jobMinutes, startPrint } from '../src/rules/printing'
+import { everyPart, find, isDone } from '../src/rules/items'
+import { fit, pickUp } from '../src/rules/jobs'
+import { jobMinutes, runPrinters, startPrint } from '../src/rules/printing'
 import { village } from '../src/rules/village'
 import { atTheBench, playing } from './bench-start'
 import { plenty, saveWith } from './save-with'
 
 const laid = (id: string, lay: Lay) => waySkill.result(playing(waySkill.move, waySkill.begin(atTheBench(id)), [{ do: 'lay', lay }, { do: 'settle' }]))
-/** As the plan has it: the way to lay each of the seven. */
+/** As the plan has it: the way to lay each of the seven repairs, the two for side quests, and Hilda’s hook at Much Rattling. */
 const RIGHT: Record<string, Lay> = {
   'claw-finger': 'flat',
   'ghost-train-jaw': 'side',
@@ -18,17 +18,20 @@ const RIGHT: Record<string, Lay> = {
   'stall-pegs': 'flat',
   'signal-lever-cap': 'standing',
   'works-door-crank': 'side',
+  'owl-box-front': 'flat',
+  'sledge-runner': 'flat',
+  'shop-sign-hook': 'flat',
 }
 
 describe('which way up', () => {
-  it('has one way that is neat, one that is fine and one that snaps, for each of the seven repairs', () => {
-    // 1. Set up: every repair in the village with a way up, less the lens gear, which has one for its fifth piece
-    const repairs = village.parts.filter(part => part.way && !part.pieces).map(({ id }) => id)
+  it('has one way that is neat, one that is fine and one that snaps, for everything that goes one way up', () => {
+    // 1. Set up: every part in the game with a way up, less the lens gear, which has one for its fifth piece
+    const repairs = everyPart(village).filter(part => part.way && !part.pieces).map(({ id }) => id)
 
     // 2. Do one thing: print each of them all three ways
     const results = repairs.map(id => LAYS.map(lay => laid(id, lay)).sort())
 
-    // 3. Check: it is the seven in the plan, one of each every time, and the neat one is the plan’s
+    // 3. Check: it is the ten in the plan, one of each every time, and the neat one is the plan’s
     expect(repairs.sort()).toEqual(Object.keys(RIGHT).sort())
     expect(results).toEqual(repairs.map(() => ['fine', 'neat', 'snapped']))
     expect(Object.entries(RIGHT).map(([id, lay]) => laid(id, lay))).toEqual(repairs.map(() => 'neat'))
@@ -73,6 +76,18 @@ describe('which way up', () => {
     expect(after[2]).toBe(printed)
   })
 
+  it('is the very same thing when you put it down how it was, or bend one you have bent', () => {
+    // 1. Set up: a claw finger on its side, and bent
+    const start = playing(waySkill.move, waySkill.begin(atTheBench('claw-finger')), [{ do: 'lay', lay: 'side' }, { do: 'bend' }])
+
+    // 2. Do one thing: put it down on its side again, and bend it again
+    const after = [waySkill.move(start, { do: 'lay', lay: 'side' }), waySkill.move(start, { do: 'bend' })]
+
+    // 3. Check: nothing new, and it is not down as bent twice
+    expect(after.every(state => state === start)).toBe(true)
+    expect(start.bent).toEqual(['side'])
+  })
+
   it('lights the right one the first time, and the two that hold once you have a feel for it', () => {
     // 1. Set up: the works door crank, which snaps standing up and goes on its side
     const facts = find(village, 'works-door-crank').way!
@@ -109,6 +124,22 @@ describe('which way up', () => {
     expect(without!.printers[0]!.job).toMatchObject({ takes: minutes, left: minutes })
     expect(jobMinutes(village, props!, props!.printers[0]!, 'signal-lever-cap')).toBe(Math.ceil(minutes * 1.33))
     expect(jobMinutes(village, withProps!, withProps!.printers[0]!, 'signal-lever-cap')).toBe(minutes)
+  })
+})
+
+describe('a print that stood on props', () => {
+  it('has them until you pick it up, and never when it was laid so that it needed none', () => {
+    // 1. Set up: two signal lever caps settled, one laid on its side over nothing and one the right way
+    const { plastic } = find(village, 'signal-lever-cap')
+    const saves = (['fine', 'neat'] as const).map(way => ({ ...saveWith({ asked: ['signal-lever-cap'], measured: ['signal-lever-cap'], spools: plenty }), settled: { 'signal-lever-cap': { way } } }))
+
+    // 2. Do one thing: print both, and pick them up
+    const printed = saves.map(save => runPrinters(village, startPrint(village, save, 'printer-1', 'signal-lever-cap', plastic), 24 * 60))
+    const inHand = printed.map(save => pickUp(save, 'signal-lever-cap'))
+
+    // 3. Check: it lies on the shelf with its props on, and they are off before it gets as far as your backpack
+    expect(printed.map(({ shelf }) => shelf[0]!.hasProps)).toEqual([true, undefined])
+    expect(inHand.map(({ carrying }) => 'hasProps' in carrying[0]!)).toEqual([false, false])
   })
 })
 

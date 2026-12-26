@@ -171,7 +171,7 @@ describe('the five kinds of player', () => {
     expect(other!.seconds).not.toBe(first!.seconds)
   })
 
-  it('hold every target, with everything mended in the first November and in 3.4 hours or near it', () => {
+  it('hold every target, with everything mended in the first November and in 3.7 hours or near it', () => {
     // 1. Set up: somebody who does everything
     // 2. Do one thing: play four villages, and take the middle of them
     const summary = simulate(village, walk, everything, 4)
@@ -179,7 +179,7 @@ describe('the five kinds of player', () => {
     // 3. Check: all seven targets, the month, and the hours within a tenth
     expect(targets(summary).filter(({ isHeld }) => !isHeld)).toEqual([])
     expect([monthOf(summary.days), yearOf(summary.days)]).toEqual(['November', 1])
-    expect(Math.abs(summary.hours - 3.4)).toBeLessThanOrEqual(0.34)
+    expect(Math.abs(summary.hours - 3.7)).toBeLessThanOrEqual(0.37)
   })
 
   it('hold every target for somebody who looks into everything too, and who still cannot get ahead of the year', () => {

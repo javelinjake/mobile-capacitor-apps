@@ -17,6 +17,7 @@ function anyOf(village: Village, id: string, skill: SkillId): Turn[] {
     case 'layer': return ['neat', 'fine', 'lost']
     case 'way': return ['neat', 'fine', 'snapped']
     case 'shape': return ['neat', 'fine', 'sticks-out']
+    case 'gears': return ['neat', 'fine', 'backwards']
     default: return ['neat', 'fine']
   }
 }

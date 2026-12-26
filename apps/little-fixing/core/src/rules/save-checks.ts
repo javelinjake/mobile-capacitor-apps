@@ -24,7 +24,7 @@ const shapeOf = (checks: Record<string, Check>): Check => value => isObject(valu
 
 const FINISHES = ['silk', 'wood', 'glow', 'beach']
 const SKILLS = ['layer', 'fit', 'plate', 'way', 'shape', 'gears']
-const MISTAKES = ['too-tight', 'too-loose', 'snapped', 'sticks-out']
+const MISTAKES = ['too-tight', 'too-loose', 'snapped', 'sticks-out', 'backwards']
 const NO_PLASTIC: Save['spools'] = { PLA: 0, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 }
 const NO_FINISH: Save['finishes'] = { silk: 0, wood: 0, glow: 0, beach: 0 }
 
@@ -33,7 +33,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
   const isArea = oneOf(village.areas.map(({ id }) => id))
   const isPlasticCount: Check = value => recordOf(isCount)(value) && Object.keys(value as object).every(isPlastic)
   const cameOut = { isNeat: maybe(oneOf([true])), mistake: maybe(oneOf(MISTAKES)) }
-  const print = { part: isText, plastic: isPlastic, for: maybe(isText), bench: maybe(oneOf(BENCHES)), printer: maybe(isText), skills: maybe(listOf(oneOf(SKILLS))), ...cameOut, finish: maybe(oneOf(FINISHES)) }
+  const print = { part: isText, plastic: isPlastic, for: maybe(isText), bench: maybe(oneOf(BENCHES)), printer: maybe(isText), skills: maybe(listOf(oneOf(SKILLS))), ...cameOut, hasProps: maybe(oneOf([true])), finish: maybe(oneOf(FINISHES)) }
   const isPrint = shapeOf(print)
   const isJob = shapeOf({ ...print, left: isMore, takes: isMore })
 

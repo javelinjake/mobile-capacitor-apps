@@ -1,6 +1,6 @@
-import type { Print, Save } from '../src'
+import type { Mistake, Print, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { answerTo, find, findQuest, fitMistakes, isNeatJob, isOver, lookOf, mistakeWords, partWords, press, questWords, rooms, stepOf, stepsDone, village, whatShows } from '../src'
+import { answerTo, boards, canShow, drawings, everyPart, find, findQuest, goesBackwards, isNeatJob, isOver, lookOf, mistakeWords, nextFor, partWords, press, questWords, rooms, stepOf, stepsDone, village, whatShows } from '../src'
 import { readyFor } from './quest-player'
 
 /** Side quests and the bench together: what happens to a favour when the thing you made for it did not come out right. */
@@ -26,17 +26,17 @@ const lookAt = (id: string, save: Save) => words(press(village, save, { thing: t
 
 describe('a side quest, when the thing you made did not come out right', () => {
   it('goes on just the same, whatever went wrong', () => {
-    // 1. Set up: every part a quest has you make, in the wrong plastic, and with each mistake its fit can have
+    // 1. Set up: every part a quest has you make, in the wrong plastic, and with each mistake it can have at the bench
     const tries = made.flatMap(({ quest, part }) => [
       { id: quest.id, print: { plastic: village.plastics.find(({ id }) => id !== part.plastic)!.id } },
-      ...(part.fit ? fitMistakes(part.fit) : []).map(mistake => ({ id: quest.id, print: { skills: ['fit' as const], mistake } })),
+      ...canShow(part).filter((showing): showing is Mistake => showing !== 'droops').map(mistake => ({ id: quest.id, print: { skills: part.skills!, mistake } })),
     ])
 
     // 2. Do one thing: fit each, beside one that is just right
     const steps = tries.map(({ id, print }) => [holding(id, print), holding(id)].map(save => stepsDone(fitIt(id, save).save, id)))
 
     // 3. Check: as far on as if nothing were wrong, every time
-    expect(tries.length).toBeGreaterThan(20)
+    expect(new Set(tries.flatMap(({ print }) => 'mistake' in print ? print.mistake : []))).toEqual(new Set(['too-tight', 'too-loose', 'snapped', 'sticks-out', 'backwards']))
     expect(steps.filter(([wrong, right]) => wrong !== right)).toEqual([])
   })
 
@@ -76,6 +76,20 @@ describe('a side quest, when the thing you made did not come out right', () => {
     const { after } = questWords['the-gull']!.answers.owl!
     expect(today).toEqual([after])
     expect(tomorrow).toEqual([after, mistakeWords['decoy-bird']!.droops])
+  })
+
+  it('plays Mrs Lall’s second tune from the end to the beginning when its gears go backwards, and she plays it to the street all the same', () => {
+    // 1. Set up: the three little gears, joined up so that the drum goes round the other way
+    const save = holding('second-tune', { skills: ['gears'], mistake: 'backwards' })
+
+    // 2. Do one thing: fit them, and look at the drum once she has made up her mind
+    const outcome = fitIt('second-tune', save)
+    const seen = lookAt('second-tune', { ...outcome.save, quests: { ...outcome.save.quests, 'second-tune': { step: 4, day: 1, answer: 'street' } } })
+
+    // 3. Check: it says so the once as it goes in, she still has a choice for you, and it has a line of its own from then on
+    expect(words(outcome.says).filter(line => line === goesBackwards['second-tune']!.words)).toHaveLength(1)
+    expect(stepOf(outcome.save, findQuest(village, 'second-tune')!)?.kind).toBe('choose')
+    expect(seen).toEqual([questWords['second-tune']!.answers.street!.after, mistakeWords['drum-gears']!.backwards])
   })
 
   it('has nothing to show once the thing has gone off with somebody', () => {
@@ -153,5 +167,53 @@ describe('the words for a quest’s part', () => {
 
     // 3. Check: over, or on to a talk with somebody
     expect(at.filter(where => where !== true && where !== 'choose' && where !== 'give')).toEqual([])
+  })
+})
+
+describe('what the bench wants to know about them', () => {
+  it('is said in the line at the bottom, in words that make sense for each', () => {
+    // 1. Set up: everything from a later set with a way up, a drawing or a board of pegs, measured
+    const parts = everyPart(village).filter(({ set, way, shape, gears }) => set && (way || shape || gears))
+
+    // 2. Do one thing: ask what comes next for each
+    const next = Object.fromEntries(parts.map(({ id }) => [id, nextFor(village, readyFor('hello', { asked: [id], measured: [id] }), id).words]))
+
+    // 3. Check: each names the thing once, and says what there is to decide
+    expect(next).toEqual({
+      'platform-letters': 'Draw the letters',
+      'owl-box-front': 'Decide which way up to print the front',
+      'organ-card': 'Draw the card',
+      'drum-gears': 'Work out how the gears turn',
+      'sledge-runner': 'Decide which way up to print the runner',
+      'shop-sign-hook': 'Decide which way up to print the hook',
+    })
+  })
+
+  it('has as many gears to print for Mrs Lall as it takes to turn her drum the right way', () => {
+    // 1. Set up: the gears she wants, and her board of pegs
+    const { count, clue, gears } = find(village, 'drum-gears')
+    const { answer } = boards[gears!]!
+
+    // 2. Do one thing: read what she is told about them, from the notebook to the last one dropping in
+    const { measured, fitted } = partWords['drum-gears']!
+
+    // 3. Check: two, wherever it says so. With three it would play backwards
+    expect([count, answer.length]).toEqual([2, 2])
+    expect([clue, measured].map(line => line.split(' ')[0])).toEqual(['Two', 'Two'])
+    expect(fitted[0]!.words).toContain('one, two, and the drum')
+  })
+
+  it('has the same thing standing in Arthur’s photograph as he says there is, and the letter he says to copy', () => {
+    // 1. Set up: what is beside the letter on the page where you draw it, and what you are told once you have measured the bank
+    const { clue, rows } = drawings[find(village, 'platform-letters').shape!]!
+    const { measured } = partWords['platform-letters']!
+
+    // 2. Do one thing: look for one in the other
+    const isThere = clue.kind === 'photograph' && measured.includes(clue.beside)
+
+    // 3. Check: his hat, and an H: two sides, with a bar between them and nothing above or below it
+    expect(isThere).toBe(true)
+    expect(measured).toContain('that H')
+    expect([rows[0], rows[4], rows[9]]).toEqual(['##......##', '##########', '##......##'])
   })
 })

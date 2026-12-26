@@ -149,7 +149,9 @@ export function pickUp(save: Save, partId: string, bench?: Print['bench']): Save
   const isEnough = !save.asked.includes(partId) || save.carrying.some(isForJob(partId))
   if (index < 0 || isEnough || save.carrying.length >= save.canCarry)
     return save
-  return { ...save, shelf: save.shelf.filter((_, position) => position !== index), carrying: [...save.carrying, lifted(save.shelf[index]!)] }
+  // The props come off in your hands.
+  const { hasProps: _props, ...print } = lifted(save.shelf[index]!)
+  return { ...save, shelf: save.shelf.filter((_, position) => position !== index), carrying: [...save.carrying, print] }
 }
 
 /** Off the printer or the workbench it was waiting on. */

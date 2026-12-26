@@ -59,7 +59,7 @@ export function paintChessSet(look: 'broken' | 'copy' | 'cat') {
   })
 }
 
-/** The second drum on a little round table, 34 by 34. Mended it turns, in two frames. Then it has the window to play to, or a small chair beside it. */
+/** The second drum on a little round table, 34 by 34. Mended it turns, in six frames, so you can see which way. Then it has the window to play to, or a small chair beside it. */
 export function paintSecondDrum(look: 'broken' | 'mended' | 'street' | 'wren', frame = 0) {
   return picture(34, 34, (brush) => {
     shade(brush, 14, 31, 18, 3)
@@ -72,7 +72,7 @@ export function paintSecondDrum(look: 'broken' | 'mended' | 'street' | 'wren', f
     outlined(brush, '#E9B13F', 16, 6, 14, 9)
     box(brush, '#FFE08A', 17, 7, 12, 1)
     for (let bump = 0; bump < 8; bump++)
-      box(brush, '#8A661A', 18 + (bump * 5) % 11, 8 + (bump * 2 + (look === 'broken' ? 0 : frame % 2)) % 6, 1, 1)
+      box(brush, '#8A661A', 18 + (bump * 5) % 11, 8 + (bump * 2 + (look === 'broken' ? 0 : frame)) % 6, 1, 1)
     if (look === 'broken') {
       box(brush, PLUM, 28, 9, 4, 1)
       return
@@ -87,7 +87,7 @@ export function paintSecondDrum(look: 'broken' | 'mended' | 'street' | 'wren', f
       box(brush, TEAL, 14, 22, 18, 2)
       for (let tassel = 14; tassel < 32; tassel += 3)
         box(brush, YELLOW, tassel, 24, 1, 2)
-      brush.drawImage(paintNotes(frame), 0, 0)
+      brush.drawImage(paintNotes(frame % 4), 0, 0)
     }
     if (look === 'wren') {
       outlined(brush, CORAL, 1, 16, 9, 9)

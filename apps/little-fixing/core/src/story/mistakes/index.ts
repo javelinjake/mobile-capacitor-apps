@@ -1,8 +1,11 @@
 import type { Showing } from '../../rules/neat'
 import type { Looks, Says } from './types'
 import { villageLooks, villageSays } from '../villages'
+import { goesBackwards } from './backwards'
 import { questsLook, questsSay } from './quests'
 import { sixty } from './sixty'
+
+export { goesBackwards }
 
 /**
  * What there is to see, and to say, when something you mended did not come out right. It works all the same, and nobody
@@ -22,9 +25,14 @@ const ANYTHING: Record<Showing, string> = {
   'too-loose': 'It rattles. It’s holding, though.',
   'snapped': 'It’s tied up with string. It’s good string.',
   'sticks-out': 'A bit of it sticks out. You could hang a coat on it.',
+  'backwards': 'It goes backwards. It gets there all the same.',
 }
 
-export const mistakeLook = (id: string, showing: Showing): string => mistakeWords[id]?.[showing] ?? ANYTHING[showing]
+/** `board` is its board of pegs, when it has one: there are words for each of those going backwards already. */
+export function mistakeLook(id: string, showing: Showing, board?: string): string {
+  const back = showing === 'backwards' && board !== undefined ? goesBackwards[board]?.words : undefined
+  return mistakeWords[id]?.[showing] ?? back ?? ANYTHING[showing]
+}
 
 /** What the person whose it is might say, whoever they are. Nobody is cross, and nobody is in a hurry. */
 export const kindWords: Record<Showing, readonly string[]> = {
@@ -47,5 +55,9 @@ export const kindWords: Record<Showing, readonly string[]> = {
   'sticks-out': [
     'There’s a bit that sticks out. I’ve hung my coat on it.',
     'I like the bit that sticks out. It says hello when I walk past.',
+  ],
+  'backwards': [
+    'It goes backwards now. I’ve turned my chair round, and it’s perfect.',
+    'It does go the other way. I’ve got used to it. I’d only get it wrong if you changed it.',
   ],
 }

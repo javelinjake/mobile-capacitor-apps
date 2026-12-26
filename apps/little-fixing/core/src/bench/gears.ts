@@ -166,6 +166,9 @@ export const gearsSkill: BenchSkill<GearsState, GearsMove> = {
   result: ({ isSettled, turned, wasShown }) => {
     if (!isSettled)
       return null
-    return turned?.goes === 'right' && !wasShown ? 'neat' : 'fine'
+    // It works like that, and you can see that it does. Being shown one is only fine if it goes the right way in the end.
+    if (turned?.goes === 'backwards')
+      return 'backwards'
+    return wasShown ? 'fine' : 'neat'
   },
 }

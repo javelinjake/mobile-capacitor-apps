@@ -151,7 +151,10 @@ export const sixty: Record<string, Looks> = {
     'droops': 'The tap is drooping. The tea comes out at an angle. People have learnt where to stand.',
     'too-tight': 'The tap squeaks, and there’s a mallet by the sugar. It does let everybody know the tea’s up.',
   },
-  'belt-roller': { droops: 'The roller is sagging. The boxes go down a bit, and then up a bit. They seem to like it.' },
+  'belt-roller': {
+    droops: 'The roller is sagging. The boxes go down a bit, and then up a bit. They seem to like it.',
+    backwards: 'Everything on the belt goes back to where it came from, and has a think.',
+  },
   'telescope-focus-knob': {
     'droops': 'The small door is open. There’s a new note on it. “It’s gone soft. So have I. No hurry.”',
     'too-tight': 'The small door is open. There’s a new note on it. “It squeaks. I use a mallet. Gently.”',
@@ -159,7 +162,10 @@ export const sixty: Record<string, Looks> = {
   },
 
   // The hill.
-  'dome-wheel': { droops: 'One wheel has a flat side now. The dome goes round with a small bump in it.' },
+  'dome-wheel': {
+    droops: 'One wheel has a flat side now. The dome goes round with a small bump in it.',
+    backwards: 'The wheel goes round the other way. Ida pushes it wrong on purpose now, so it comes out right.',
+  },
   'star-map-pins': { droops: 'The pins are drooping. All the stars have slipped down a bit, as if it’s later than you thought.' },
   'walking-stick-foot': {
     'droops': 'The foot’s gone soft on one side. The stick leans, as if it’s waiting for a bus.',
@@ -171,5 +177,6 @@ export const sixty: Record<string, Looks> = {
     'too-tight': 'It squeaks, once a turn. There’s a mallet on the top stair. It’s mostly there for company.',
     'snapped': 'One piece is tied up with string. A ton of glass goes round on it, and has made no complaints.',
     'sticks-out': 'One corner sticks out a little. You get to know it. It comes past every time round.',
+    'backwards': 'The light goes round the other way now. No boat has noticed. Ida has, and she rather likes it.',
   },
 }

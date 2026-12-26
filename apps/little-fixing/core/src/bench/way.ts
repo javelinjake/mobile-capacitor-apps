@@ -12,7 +12,7 @@ export type Lay = typeof LAYS[number]
 export type WayFacts = NonNullable<Part['way']>
 
 /** Which of its own sides points up. The layers go one on top of another along that one. */
-const UP: Record<Lay, Axis> = { flat: 'height', side: 'width', standing: 'length' }
+export const UP: Record<Lay, Axis> = { flat: 'height', side: 'width', standing: 'length' }
 
 export interface WayState {
   way: WayFacts
@@ -58,9 +58,12 @@ export function howItLay(way: WayFacts, lay: Lay): BenchResult {
   return needsProps ? 'fine' : 'neat'
 }
 
+/** Laid that way it hangs over nothing, so it is printed standing on props. */
+export const hasProps = (result: BenchResult | undefined): boolean => result === 'fine'
+
 /** Village minutes to print it, laid the way you settled on. Props are plastic too, so it takes a third longer with them. */
 export function minutesLaid(minutes: number, result: BenchResult | undefined): number {
-  return result === 'fine' ? Math.ceil(minutes * WAY.propsTake / 100) : minutes
+  return hasProps(result) ? Math.ceil(minutes * WAY.propsTake / 100) : minutes
 }
 
 export const waySkill: BenchSkill<WayState, WayMove> = {

@@ -30,6 +30,8 @@ export interface Sprite {
   now?: (moment: Moment) => string | null
   /** The part it shows, broken and mended. It squashes, and dust flies, as the part goes in. */
   part?: string
+  /** Where what is wrong with it is drawn, when the middle of it is behind something else. */
+  mark?: { x: number, y: number }
   /** Not the broken thing itself, but what goes when it does: its light, its steam, its tune. It breaks again if this part cracks. */
   breaksWith?: string
   /**

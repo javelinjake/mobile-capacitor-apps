@@ -20,6 +20,7 @@ import { paintBucket, paintChalks, paintCrates, paintDeckchair, paintFireBuckets
 import { paintDoorDay, paintDrawers, paintDrawingBoard, paintHillDoor, paintPinnedUp, paintRolls } from '../art/works/pattern-room'
 import { BELT, CANTEEN, CHALK, GEAR, HILL_DOOR, INNER, PASSAGE, SKYLIGHT, TOP, TRUCK } from '../art/works/shape'
 import { paintLandlord, paintSkylight } from '../art/works/windows'
+import { goesTheOtherWay } from './backwards'
 import { takeTurns, untilMended } from './types'
 import { hasBay, isIn, windowsAt } from './works-light'
 
@@ -157,9 +158,10 @@ const belt: Sprite[] = [
     feet: BELT.feet + 0.3,
     looks: { big: () => paintLoad('big'), small: () => paintLoad('small'), packed: () => paintLoad('packed'), sandwich: () => paintLoad('sandwich') },
     now: ({ save }) => !isMoving(save) ? null : index === 1 && isLunch(save) ? 'sandwich' : load,
-    at: ({ now, isCalm }) => {
+    at: ({ now, isCalm, save }) => {
       const long = RUN.from - RUN.to
-      return { x: Math.round(RUN.from - ((isCalm ? 0 : now * RUN.speed) + index * long / LOADS.length) % long), y: -17 }
+      const along = ((isCalm ? 0 : now * RUN.speed) + index * long / LOADS.length) % long
+      return { x: Math.round(goesTheOtherWay('belt-roller', save) ? RUN.to + along : RUN.from - along), y: -17 }
     },
   })),
   ...pendant('belt-lamp-0', 'coral', BELT.x + 50, 236, isMoving),

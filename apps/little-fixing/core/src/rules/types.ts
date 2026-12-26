@@ -26,7 +26,7 @@ export type Axis = 'length' | 'width' | 'height'
 /** Across, along and up, in squares of a printer's plate, lying flat. */
 export type Block = [across: number, along: number, up: number]
 /** What you can see is wrong with it. The wrong plastic is not one of these: that is read from the plastic. */
-export type Mistake = 'too-tight' | 'too-loose' | 'snapped' | 'sticks-out'
+export type Mistake = 'too-tight' | 'too-loose' | 'snapped' | 'sticks-out' | 'backwards'
 /** How a turn at the bench came out. Fine works and says nothing. A mistake works as well, and shows. */
 export type BenchResult = 'neat' | 'fine' | Mistake
 /** The things to mend that are not among the sixty. */
@@ -214,6 +214,8 @@ export interface Print {
   isNeat?: true
   /** What went wrong at the bench. It shows once it is fitted. */
   mistake?: Mistake
+  /** Printed standing on props, which you peel off as you pick it up. */
+  hasProps?: true
   finish?: FinishId
 }
 
