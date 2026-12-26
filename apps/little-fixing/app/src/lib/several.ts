@@ -16,5 +16,14 @@ export function severalOf(village: Village, items: readonly string[]): Several[]
 
 export const timesOf = ({ name, count }: Several): string => count > 1 ? `${name} ×${count}` : name
 
-/** "Gate handle ×2, Radio knob, Stall pegs". */
-export const listOf = (village: Village, items: readonly string[]): string => severalOf(village, items).map(timesOf).join(', ')
+/** How many kinds are named where there is only room for a line or two. */
+const FEW = 4
+
+/** "Gate handle ×2, Radio knob, Stall pegs", and only the first few of a long one. */
+export function listOf(village: Village, items: readonly string[]): string {
+  const several = severalOf(village, items)
+  // One more is quicker to name than to count.
+  const named = several.length > FEW + 1 ? several.slice(0, FEW) : several
+  const others = items.length - named.reduce((sum, { count }) => sum + count, 0)
+  return [...named.map(timesOf), ...others > 0 ? [`and ${others} more`] : []].join(', ')
+}

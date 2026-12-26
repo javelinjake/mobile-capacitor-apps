@@ -1,7 +1,7 @@
-import type { Print, Save } from '@ld/little-fixing-core'
+import type { Print, Printer, Save } from '@ld/little-fixing-core'
 import type { Showtime } from '@/world/flourish'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { pickedUp } from '@/game/noticing'
+import { isYoursDone, pickedUp } from '@/game/noticing'
 import { newGame } from '@/game/store'
 import { brassAt } from '@/world/brass'
 import { createFlourish } from '@/world/flourish'
@@ -48,6 +48,18 @@ describe('picking up a print', () => {
     expect(places).toEqual(['printer-0', 'bench', 'shelf'])
   })
 
+  it('starts from the stand the printer is on, in a bay where they do not stand in a row', () => {
+    // 1. Set up: six printers in bay two, and a catch waiting on the last one you bought
+    const printers = Array.from({ length: 6 }, (_, index): Printer => ({ id: `printer-${index + 1}`, kind: 'small', job: null }))
+    const before: Save = { ...start, place: 'works-2', printers, shelf: [print('hatch-catch', { printer: 'printer-6' })] }
+
+    // 2. Do one thing: pick it up
+    const from = pickedUp(before, { ...before, shelf: [], carrying: [print('hatch-catch')] })?.from
+
+    // 3. Check: from the first stand in bay two, and not from an empty one in bay one
+    expect(from).toBe('printer-12')
+  })
+
   it('is not for parcels, or for putting something down', () => {
     // 1. Set up: a parcel on the shelf, and a part in your hands
     const parcel: Save = { ...start, shelf: [print('hatch-catch', { for: 'box-1' })] }
@@ -58,6 +70,22 @@ describe('picking up a print', () => {
 
     // 3. Check: nothing to watch
     expect(shows).toEqual([null, null])
+  })
+})
+
+describe('a print that has come off', () => {
+  it('is news when anything on the plate was for somebody who asked, and not when it was all to sell', () => {
+    // 1. Set up: a plate with a repair on it beside something to sell, and a plate with only the second
+    const lying = (one: Print, x: number) => ({ print: one, x, y: 0, block: [2, 2, 1] as [number, number, number] })
+    const repair = lying(print('hatch-catch'), 0)
+    const toSell = lying(print('radio-knob', { for: 'box-1' }), 2)
+    const saves = [[repair, toSell], [toSell]].map((plate): Save => ({ ...start, printers: [{ id: 'printer-1', kind: 'small', job: { ...plate[0]!.print, left: 5, takes: 180, plate } }] }))
+
+    // 2. Do one thing: let each finish
+    const isNews = saves.map(before => isYoursDone(before, { ...before, printers: [{ ...before.printers[0]!, job: null }] }))
+
+    // 3. Check: only the first
+    expect(isNews).toEqual([true, false])
   })
 })
 

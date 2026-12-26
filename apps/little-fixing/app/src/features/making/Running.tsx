@@ -12,7 +12,7 @@ export function Running({ save, kind, job }: { save: Save, kind: Printer['kind']
     <div className="flex items-center gap-4">
       <OnTheBed kind={kind} job={job} />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <p>{told.printerRunning(job.plate ? `A plate of ${items.length}` : nameOf(village, job.part), job.left)[0]!.words}</p>
+        <p>{told.printerRunning(job.plate ? `${items.length} things on one plate` : nameOf(village, job.part), job.left)[0]!.words}</p>
         <progress className="progress h-4 progress-primary" aria-label="How far it has got" max={job.takes} value={job.takes - job.left} />
         <p>{`In ${job.finish ? finishCalled(village, job.finish).name.toLowerCase() : job.plastic}. Ready at ${readyAt(save, job.left)}.`}</p>
         {job.plate ? <p className="text-sm">{`${listOf(village, items)}.`}</p> : null}

@@ -65,9 +65,9 @@ function BoxRow({ ref, box, save }: { ref?: Ref<HTMLLIElement>, box: Box, save: 
           <h2>{`A box of ${items.length}, in ${box.plastic}`}</h2>
           <p>{pounds(boxPays(box))}</p>
         </div>
+        <p className={isToStart ? 'text-speaker' : 'text-primary'}>{stageWords(village, save, box)}</p>
         <p className="text-sm">{`${listOf(village, items)}.`}</p>
         <p className="text-sm text-base-content/80">{note ? `${from}: “${note}”` : from}</p>
-        <p className={isToStart ? 'text-speaker' : 'text-primary'}>{stageWords(village, save, box)}</p>
       </div>
     </li>
   )

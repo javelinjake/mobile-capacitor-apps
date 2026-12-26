@@ -301,6 +301,17 @@ describe('the orders in the notebook', () => {
     words[1]!.getByText('1 of 2 still to print in your room')
   })
 
+  it('name the first few things in a big box, and count the rest', () => {
+    // 1. Set up: a box of eight things, of seven kinds
+    openOrders({ nextBox: 2, boxes: [boxOf('box-1', ['radio-knob', 'radio-knob', 'gate-handle', 'digger-wheel', 'plant-pots', 'vent-clips', 'stall-pegs', 'hatch-catch'])] })
+
+    // 2. Do one thing: read its row
+    const row = rowOf('A box of 8, in ASA')
+
+    // 3. Check: four kinds by name, and the other three things as a number
+    row.getByText('Radio knob ×2, Gate handle, Digger wheel, Plant pots, and 3 more.')
+  })
+
   it('show the first dozen, and all of them when you ask', () => {
     // 1. Set up: 30 boxes, which a book from an old game can hold
     openOrders({ nextBox: 31, boxes: Array.from({ length: 30 }, (_, index) => paying(`box-${index + 1}`, 10)) })
