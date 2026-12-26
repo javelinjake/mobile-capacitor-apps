@@ -16,7 +16,7 @@ export function People({ shown, onShow }: { shown: Shown, onShow: (part: string 
       {jobs.length + quests.length === 0 ? <p className="py-3 text-lg">{emptyWords(village, save, others !== '')}</p> : null}
       {quests.length > 0
         ? (
-            <section aria-label="Side quests" className={jobs.length > 0 ? 'mt-3' : undefined}>
+            <section aria-label="Side quests" className="mt-3">
               <h2 className="text-lg text-primary">Side quests</h2>
               <ul>{quests.map(quest => <JobRow key={quest.id} job={quest} heading="h3" onShow={onShow} />)}</ul>
             </section>
