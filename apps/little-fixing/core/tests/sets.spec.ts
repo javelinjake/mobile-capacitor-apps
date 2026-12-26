@@ -1,12 +1,14 @@
 import type { SetName } from '../src/rules/sets'
 import type { PlasticId, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
+import { sceneWith } from '../src/play/scenes'
 import { sleep } from '../src/rules/day'
 import { everyPart, find } from '../src/rules/items'
 import { fit } from '../src/rules/jobs'
 import { finishMaking } from '../src/rules/quests'
-import { houseSteps, isPutRight, placeSets, questsIn, repairsOf, rewarded, tallyOf } from '../src/rules/sets'
+import { houseSteps, isPutRight, isQuestPutRight, placeSets, questsIn, repairsOf, rewarded, tallyOf } from '../src/rules/sets'
 import { village } from '../src/rules/village'
+import { scenes } from '../src/story/scenes'
 import { everywhere, fitted, saveWith } from './save-with'
 
 const PLACES = placeSets.map(({ id }) => id)
@@ -83,6 +85,25 @@ describe('what is in a set', () => {
   })
 })
 
+describe('a side quest whose thing has gone off with somebody', () => {
+  it('counts, whatever it was made of, because there is nowhere left to put another', () => {
+    // 1. Set up: the harbour done, with the stopper in the wrong plastic: once kept on the boat, and once sent on its way
+    const quest = village.quests.list.find(({ takenAwayBy = [] }) => takenAwayBy.length > 0)!
+    const { part } = quest.steps.find(step => step.kind === 'make')!
+    const [set] = PLACES.filter(id => questsIn(village, id).includes(quest))
+    const done = saveWith(placeDone(set!))
+    const wrong = { ...done.fitted, [part]: { ...done.fitted[part]!, plastic: 'PLA' as const } }
+    const answers = [quest.answers!.find(answer => !quest.takenAwayBy!.includes(answer))!, quest.takenAwayBy![0]!]
+
+    // 2. Do one thing: ask whether it counts
+    const counts = answers.map(answer => isQuestPutRight(village, { ...done, fitted: wrong, quests: { ...done.quests, [quest.id]: { ...done.quests[quest.id]!, answer } } }, quest))
+
+    // 3. Check: not while it is there to be put right, and yes once it is not
+    expect(find(village, part).plastic).not.toBe('PLA')
+    expect(counts).toEqual([false, true])
+  })
+})
+
 describe('what a place gives you', () => {
   it.each(placeSets)('comes the moment the last thing in $id goes in, and not one before', ({ id, reward }) => {
     // 1. Set up: all of it done but the last repair, which is in your hand
@@ -144,6 +165,19 @@ describe('what a place gives you', () => {
     // 3. Check: not everything the first time through, and then each of the four, and never one of them twice
     expect(years.filter(([muddled]) => muddled!.rewards.length === 4)).toEqual([])
     expect(years.map(([, done]) => done!.rewards.toSorted())).toEqual(orders.map(() => ['airing-cupboard', 'big-plate', 'home-shelf', 'housewarming']))
+  })
+
+  it('is told to you where it makes sense: Pat beside her window, and Tomasz beside the belt', () => {
+    // 1. Set up: a Tuesday with both of them to talk to, early and late
+    const save = saveWith({ ...placeDone('street'), day: 58, rewards: ['pats-window', 'big-plate'] })
+    const hours = [8, 10, 16, 17, 19]
+
+    // 2. Do one thing: see when each has it to say
+    const says = (who: 'Pat' | 'Tomasz', id: string) => hours.filter(hour => sceneWith(village, { ...save, minute: hour * 60, seen: scenes.map(scene => scene.id).filter(seen => seen !== id) }, who)?.id === id)
+
+    // 3. Check: Pat until she goes up to the greenhouse, and Tomasz while he is at work
+    expect(says('Pat', 'reward-pats-window')).toEqual([8, 10, 16])
+    expect(says('Tomasz', 'reward-big-plate')).toEqual([10, 16, 17])
   })
 
   it('comes the next morning to somebody who had finished before there was anything to be had for it', () => {

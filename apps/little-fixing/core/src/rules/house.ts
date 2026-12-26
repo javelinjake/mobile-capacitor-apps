@@ -34,7 +34,7 @@ export const allHeard = (village: Village): string[] => houseParts(village).map(
 
 /** Broken, heard, and still not in the notebook: the oldest of them. */
 export function waitingAtHome(village: Village, save: Save): string | null {
-  return houseParts(village).find(({ id }) => save.seen.includes(heard(id)) && !isDone(village, save, id) && canFind(village, save, id))?.id ?? null
+  return houseParts(village).find(({ id }) => save.seen.includes(heard(id)) && canFind(village, save, id))?.id ?? null
 }
 
 const { cat } = data.gives

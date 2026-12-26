@@ -117,6 +117,18 @@ describe('hearing it', () => {
     expect([first, second].map(({ says }) => says.some(({ words }) => words === heardAtHome[id]![0]!.words))).toEqual([false, true])
   })
 
+  it('keeps until the next morning when somebody is in your room with something to say', () => {
+    // 1. Set up: the night before the curtain comes down, with the shelf up and Bex waiting to show you it, and the same with that heard
+    const seen = [...quiet(4).seen, 'heard-kettle-lid-knob']
+    const evenings = [seen.filter(id => id !== 'reward-home-shelf'), seen].map(heard => quiet(4, { minute: 21 * 60, rewards: ['home-shelf'], seen: heard }))
+
+    // 2. Do one thing: wake up
+    const heard = evenings.map(evening => wake(village, evening, sleep(village, evening), 'slept').save.seen.includes('heard-curtain-rail-end'))
+
+    // 3. Check: Bex first, and the curtain another day
+    expect(heard).toEqual([false, true])
+  })
+
   it('has words for all eight, each its own', () => {
     // 1. Set up: the eight
     // 2. Do one thing: read what you would hear

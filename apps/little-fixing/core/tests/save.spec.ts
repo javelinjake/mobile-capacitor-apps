@@ -201,6 +201,8 @@ describe('reading a stored save', () => {
       carrying: [{ part: 'cat-flap', plastic: 'PLA' }],
       orders: [{ id: 'order-1', item: 'cat-flap', price: 5, note: 0 }],
       stock: { 'cat-flap': 1 },
+      homeShelf: ['cat-flap', 'dragon-eggs'],
+      patsWindow: ['dragon-eggs in silk', 'cat-flap in silk'],
       friends: ['cat-flap'],
       settled: { 'cat-flap': { way: 'neat' } },
       cards: [{ id: 'card-1', who: 'Bex', item: 'cat-flap', count: 1, day: 1, pays: 5, note: 0 }],
@@ -209,9 +211,10 @@ describe('reading a stored save', () => {
     // 2. Do one thing: read it, and sleep on it
     const back = read(save)
 
-    // 3. Check: no flap anywhere, Bex is still waiting, and the night goes by without a hitch
+    // 3. Check: no flap anywhere, a gap where it was on the shelf and in the window, Bex is still waiting, and the night goes by without a hitch
     expect(JSON.stringify(back)).not.toContain('cat-flap')
     expect(back.asked).toEqual(['gate-handle'])
+    expect([back.homeShelf, back.patsWindow]).toEqual([[null, 'dragon-eggs'], ['dragon-eggs in silk', null]])
     expect(sleep(village, { ...back, minute: 21 * 60 }).day).toBe(2)
   })
 

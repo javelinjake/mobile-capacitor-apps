@@ -1,5 +1,6 @@
-import type { Save } from '../src/rules/types'
+import type { PlasticId, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
+import { spoolBought } from '../src/play/doing'
 import { wake } from '../src/play/waking'
 import { whatsOn } from '../src/play/whats-on'
 import { addSpool } from '../src/rules/buying'
@@ -8,7 +9,8 @@ import { onTheStep, openParcel } from '../src/rules/deliveries'
 import { copySells } from '../src/rules/finishes'
 import { letThemHelp } from '../src/rules/helpers'
 import { fit } from '../src/rules/jobs'
-import { broughtBy, putInWindow, putOnShelf, sellFromTheWindow, shelfChoices, windowChoices } from '../src/rules/regulars'
+import { finishStep } from '../src/rules/quests'
+import { broughtBy, putInWindow, putOnShelf, sellFromTheWindow, shelfChoices, whatComesToday, windowChoices } from '../src/rules/regulars'
 import { printsInASpool, shelfHolds, stallSells, windowHolds } from '../src/rules/rewards'
 import { repairsOf } from '../src/rules/sets'
 import { stallDay } from '../src/rules/stall'
@@ -37,6 +39,24 @@ describe('the airing cupboard', () => {
     expect([printsInASpool(save), printsInASpool(after)]).toEqual([9, 11])
     expect(after.spools).toEqual({ PLA: 22, PETG: 7, TPU: 0, ASA: 11, Nylon: 3 })
     expect(bought.spools.TPU).toBe(11)
+  })
+})
+
+describe('a spool, once there is an airing cupboard', () => {
+  it('has eleven prints in it wherever it came from, and Pat says so', () => {
+    // 1. Set up: a cupboard and none, with money and the post office open, and Sunita’s table a step from done, which pays a spool of PLA
+    const [table] = village.quests.list.filter(({ gives }) => gives && 'spool' in gives)
+    const { spool } = table!.gives as { spool: PlasticId }
+    const saves = [[], ['airing-cupboard']].map(rewards => saveWith({ rewards, cash: 500, open: ['home', 'street'], quests: { [table!.id]: { step: table!.steps.length - 1, day: 3 } } }))
+
+    // 2. Do one thing: buy a spool of TPU, and finish the table
+    const bought = saves.map(save => spoolBought(village, save, 'TPU'))
+    const given = saves.map(save => finishStep(village, save, table!.id))
+
+    // 3. Check: nine and then eleven, in the spool, in the words and in the present
+    expect(bought.map(({ save }, index) => save.spools.TPU - saves[index]!.spools.TPU)).toEqual([9, 11])
+    expect(bought.map(({ says }) => says)).toEqual([told.spoolBought('TPU', 9), told.spoolBought('TPU', 11)])
+    expect(given.map((save, index) => save.spools[spool] - saves[index]!.spools[spool])).toEqual([9, 11])
   })
 })
 
@@ -93,6 +113,18 @@ describe('pat’s window', () => {
     expect(first.cash - inWindow.cash).toBe(price() + price('silk'))
     expect(second.today).toEqual([{ what: 'window', count: 1, money: price() }])
     expect(second.stock).toEqual({ [eggs]: 1, 'gate-handle': 1 })
+  })
+
+  it('is paid for in the morning, and is on the page at bedtime with the rest of the day', () => {
+    // 1. Set up: the evening before, with a window and without one
+    const evenings = [inWindow, { ...inWindow, rewards: [] }].map(save => ({ ...save, minute: 22 * 60 }))
+
+    // 2. Do one thing: go to bed
+    const sold = evenings.map(save => sleep(village, save).today.filter(({ what }) => what === 'window'))
+
+    // 3. Check: two things sold while you were asleep, and nothing
+    expect(sold[0]!.map(({ count }) => count)).toEqual([2])
+    expect(sold[1]).toEqual([])
   })
 
   it('has room for three different things, and nothing at all until it is yours', () => {
@@ -158,6 +190,20 @@ describe('the shelf in your bedroom', () => {
   })
 })
 
+describe('what can go on it', () => {
+  it('is never a piece of the lens gear, because there is one lighthouse', () => {
+    // 1. Set up: everything mended
+    const save = late({ rewards: ['home-shelf'] })
+
+    // 2. Do one thing: read what there is to put up
+    const choices = shelfChoices(village, save)
+
+    // 3. Check: all sixty but that one
+    expect(choices).not.toContain('lens-gear')
+    expect(choices).toHaveLength(village.parts.length - 1)
+  })
+})
+
 describe('what comes on the same day every week', () => {
   // Day 57 is a Monday.
   const sunday = late({ day: 56, minute: 21 * 60, rewards: ['maize', 'night-boats'] })
@@ -196,6 +242,42 @@ describe('what comes on the same day every week', () => {
     // 3. Check: Fitz
     expect(says.some(words => words.startsWith('Fitz has been'))).toBe(true)
     expect(says).not.toContain(told.vanCame[0]!.words)
+  })
+
+  it('comes once, however often the morning is looked at', () => {
+    // 1. Set up: Monday morning, with his spool on the step
+    const monday = sleep(village, sunday)
+
+    // 2. Do one thing: ask what comes today all over again
+    const again = whatComesToday(monday)
+
+    // 3. Check: the very same save
+    expect(again).toBe(monday)
+  })
+
+  it('is the van that you hear about, on a morning when both have been', () => {
+    // 1. Set up: Sunday night, with a spool on its way that you ordered
+    const ordered = { ...sunday, deliveries: [{ id: 'van-1', day: 57, spools: { TPU: 1 } }] }
+
+    // 2. Do one thing: wake up on Monday
+    const says = wake(village, ordered, sleep(village, ordered), 'slept').says.map(({ words }) => words)
+
+    // 3. Check: two parcels on the step, and one line about them
+    expect(onTheStep(sleep(village, ordered))).toHaveLength(2)
+    expect(says).toContain(told.vanCame[0]!.words)
+    expect(says.some(words => words.startsWith('Fitz has been'))).toBe(false)
+  })
+
+  it('is on the calendar as a parcel on the day itself, and not twice', () => {
+    // 1. Set up: Monday morning
+    const monday = sleep(village, sunday)
+
+    // 2. Do one thing: read today
+    const kinds = whatsOn(village, monday, monday.day).map(({ kind }) => kind)
+
+    // 3. Check: the parcel, and nothing else about it
+    expect(kinds).toContain('parcel')
+    expect(kinds).not.toContain('regular')
   })
 
   it('is on the calendar for every one that is still to come, and not before you have it', () => {
