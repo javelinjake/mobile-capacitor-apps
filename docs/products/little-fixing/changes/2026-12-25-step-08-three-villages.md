@@ -19,7 +19,7 @@ From the owner, 25 December 2026: "going to different villages and fixing certai
 1. **Six jobs** anybody will tell you about.
 2. When four are done, people start to trust you, and **its side quest** opens: three jobs, one after the other, that turn out to be about the same thing.
 3. That opens **the big one**: two jobs that put right what is wrong with the whole village.
-4. All 11 done: a scene with everybody in it, a design, and **a reward that changes how you play at home**.
+4. All 11 put right: a scene with everybody in it, a design, and **a reward that changes how you play at home**.
 
 Two trips open the side quest. Four or five finish a village.
 
@@ -62,7 +62,8 @@ The lane, the tea room, the clock tower. **Hilda** runs the tea room and speaks 
 - What you make for a village cannot be printed again to sell.
 - The six jobs can be taken on by looking at them. The side quest and the big two have to be asked for, so nobody can mend one and miss why.
 - If everybody is waiting for you there, the line at the bottom says so before it says to go home, and so do the railcar's page and the map. At home it says so when there is nothing nearer to do.
-- The last scene waits until nothing there is cracked. Once Cyril has heard the clock, you hear it on every hour.
+- **A village is finished when all eleven are put right**, which is the rule for every place at home (step 6). Going in is enough to open the side quest and the big one, but one that is drooping or cracked holds up the last scene and what the village gives you until there is a good one in. It has a page in the notebook like the nine places, and the same count on the map, on the page and on the railcar. The page never says what you get until they have said it themselves.
+- Once Cyril has heard the clock, you hear it on every hour.
 - The year goes by down there as well: two things at least in the lane for every month but May, snow on the viaduct and the tower, rain on the tea room's tiles, a jug on Hilda's sill, and a field on the way there that is ripe, cut, dug and coming up again. The socks never move in the wind. There are five pegs to each.
 - The eleven are like any other job at the bench. They can go in too tight, too loose, across the layers or sticking out, somebody says so, and they can be done again from the pegboard.
 - The table is on the calendar, and something to sell on it is a reason to get up on a Wednesday, until the last railcar that would get you there. Somebody in the village with something to say is not: none of them ever names a day.
@@ -118,7 +119,7 @@ The platform, the café, the top station. **Morwenna** drives the cable car and 
 - `villages.json`: `id`, `from`, `rooms`, `people`, `opensSideAt`, the three lists, `gives`. The jobs are ordinary parts in `core/src/rules/parts/<id>.json`, with `set` and `area` both the village's own id, so asking, measuring, printing, fitting, neat jobs and mistakes all work without new rules.
 - The pegboard's 60 stay 60. Each village has its own row of 11.
 - `core/src/rules/villages.ts` (what is open, what is next), `core/src/places/villages/<id>.ts`, `core/src/story/villages/<id>/`, `app/src/world/art/villages/<id>/` and `app/src/world/places/villages/<id>/`. Every file, in order: [adding a village](../reference/adding-a-village.md). `pnpm --filter @ld/little-fixing-core check` says what one is still missing.
-- The railcar is a page like the tram's: home and every village, and what you know about each. The same is on the notebook's map, under the nine places, once the railcar runs.
+- The railcar is a page like the tram's: home and every village, and what you know about each. The same is on the notebook's map, under the nine places, once the railcar runs. There, a village opens its own page, and you ride from that.
 - The hour goes by when you get off. If the app closes on the way, you are back where you got on.
 - People at home notice. One line each from Bex, Arthur and Pat for each village.
 

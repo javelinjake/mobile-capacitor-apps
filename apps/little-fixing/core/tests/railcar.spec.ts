@@ -1,14 +1,14 @@
 import type { RoomId, Save } from '../src'
 import { describe, expect, it } from 'vitest'
 import { announcements, arriving, canGo, canRide, dayOut, guide, idle, isRattling, isTrainOver, labelFor, NOD_OFF, pageOver, partsOf, passTime, playScene, press, railcarRuns, rideTakes, roomOf, rooms, sceneAhead, sceneIn, scenes, stageOf, talkTo, towards, village, villageCalled, villages, wake, wayOn, whereIs, whoElse } from '../src'
-import { downTheLine, everywhere, fitted, questsOver, saveWith } from './save-with'
+import { downTheLine, everywhere, fitted, questsOver, saveWith, yourHouse } from './save-with'
 
 const RATTLING = villageCalled('much-rattling')
 const at = (hour: number) => hour * 60
 const railcarIn = (room: RoomId) => ({ thing: rooms[room].things.find(({ use }) => use.kind === 'railcar')! })
 /** Noon, long after the railcar came out and with nothing left to ask at home, and with these done in the village. */
 function later(done: readonly string[] = [], more: Partial<Save> = {}): Save {
-  return saveWith({ day: 32, minute: at(12), open: everywhere, hasTicket: true, place: 'works-2', canCarry: 4, quests: questsOver, fitted: fitted(...village.parts.map(({ id }) => id), ...done), seen: scenes.filter(({ id }) => !id.startsWith('much-') && !['did-it-strike', 'that-was-it', arriving('much-rattling')].includes(id)).map(({ id }) => id), ...more })
+  return saveWith({ day: 32, minute: at(12), open: everywhere, hasTicket: true, place: 'works-2', canCarry: 4, quests: questsOver, fitted: fitted(...village.parts.map(({ id }) => id), ...yourHouse, ...done), seen: scenes.filter(({ id }) => !id.startsWith('much-') && !['did-it-strike', 'that-was-it', arriving('much-rattling')].includes(id)).map(({ id }) => id), ...more })
 }
 
 describe('the railcar', () => {
@@ -256,8 +256,8 @@ describe('the village at the other end', () => {
     expect([sceneIn(village, half.save, 'much-rattling')?.id, sceneIn(village, over, 'much-rattling')]).toEqual(['much-rattling-mended', null])
   })
 
-  it('keeps the last scene until nothing there is cracked, so that nothing can rattle in it', () => {
-    // 1. Set up: all eleven in, with the pads in the wrong plastic, before they split and after
+  it('keeps the last scene until nothing there is drooping or cracked, so that nothing can rattle in it', () => {
+    // 1. Set up: all eleven in, with the pads in the wrong plastic, before they split and after, and then in the right one
     const done = later(partsOf(RATTLING), { seen: scenes.map(({ id }) => id).filter(id => id !== 'much-rattling-mended') })
     const wrong = { ...done, fitted: { ...done.fitted, 'viaduct-pads': { ...done.fitted['viaduct-pads']!, plastic: 'PLA' as const } } }
     const split = { ...wrong, asked: ['viaduct-pads'] }
@@ -265,8 +265,8 @@ describe('the village at the other end', () => {
     // 2. Do one thing: see what is waiting in the lane, and what is next, each time
     const waiting = [wrong, split, done].map(save => sceneIn(village, save, 'much-rattling')?.id ?? null)
 
-    // 3. Check: not while they are split. That is a job to do first, and then it waits for you as before
-    expect(waiting).toEqual(['much-rattling-mended', null, 'much-rattling-mended'])
+    // 3. Check: not until they are as they should be, by the same rule as a place at home. Split, they are a job to do first
+    expect(waiting).toEqual([null, null, 'much-rattling-mended'])
     expect(guide(village, split, null, 'much-rattling').words).toBe('Measure the foot of the viaduct, at the end of the lane')
   })
 

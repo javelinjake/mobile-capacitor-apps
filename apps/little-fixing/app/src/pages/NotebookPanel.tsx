@@ -1,3 +1,4 @@
+import type { MapSet } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
 import type { Tab } from '@/features/notebook/Tabs'
 import { dayAndMonth, hasBeenToTheBeach } from '@ld/little-fixing-core'
@@ -37,6 +38,12 @@ export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: P
     play.open({ kind: 'finds' })
   }
 
+  // And shutting a place’s page comes back to the map.
+  const lookAt = (set: MapSet) => {
+    play.open({ kind: 'notebook', tab: 'map' })
+    play.open({ kind: 'set', set })
+  }
+
   return (
     <Panel
       title="Notebook"
@@ -58,8 +65,8 @@ export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: P
         {tab === 'map'
           ? (
               <>
-                <VillageMap shown={shown} onRide={play.catchTram} />
-                <DownTheLine shown={shown} onRide={play.catchRailcar} />
+                <VillageMap shown={shown} onLook={lookAt} onFinds={lookAtTheFinds} />
+                <DownTheLine shown={shown} onLook={lookAt} onRide={play.catchRailcar} />
               </>
             )
           : null}

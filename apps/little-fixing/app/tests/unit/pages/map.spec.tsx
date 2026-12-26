@@ -1,6 +1,6 @@
 import type { AreaId, NearbyId, Save } from '@ld/little-fixing-core'
 import type { Kept } from '@/game/kept'
-import { village, villageStories } from '@ld/little-fixing-core'
+import { find, village, villageStories } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mapUrl } from '@/features/notebook/map-picture'
@@ -18,7 +18,8 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const fitted = (...ids: string[]) => Object.fromEntries(ids.map(id => [id, { day: 1, plastic: 'ASA', pieces: 1 }])) as Save['fitted']
+/** In, and made of what each of them should be: the wrong plastic is not counted. */
+const fitted = (...ids: string[]) => Object.fromEntries(ids.map(id => [id, { day: 1, plastic: find(village, id).plastic, pieces: 1 }])) as Save['fitted']
 const EVERYWHERE = village.areas.map(({ id }) => id as AreaId)
 const CLOSED = /^Every closed place is closed because a part is missing\./
 const TICKET = 'Past the high street, you need the ticket as well.'
@@ -42,7 +43,7 @@ describe('the map', () => {
     // 3. Check: all nine, in order, and the reason why the rest are closed
     expect(places).toHaveLength(9)
     expect(places.slice(0, 3)).toEqual([
-      'Your place. You are here. 1 of 4 mended.',
+      'Your place. You are here. 1 of 12 mended.',
       'High street. 0 of 11 mended.',
       'The harbour. Closed. It needs the tram lever.',
     ])
@@ -87,17 +88,25 @@ describe('the map', () => {
     expect(screen.queryByText(TICKET)).toBeNull()
   })
 
-  it('rides to a tram stop you tap, from anywhere the tram goes', () => {
-    // 1. Set up: standing at the harbour, with the pier open and the station not
+  it('rides to a tram stop from that place’s page, from anywhere the tram goes', () => {
+    // 1. Set up: standing at the harbour, with the pier open and the station not, and every place looked at in turn
     const save = { hasTicket: true, open: ['home', 'street', 'harbour', 'pier', 'allotments'] as AreaId[], fitted: fitted('gate-handle', 'tram-lever', 'vent-clips', 'big-wheel-gear') }
     const { shown } = openMap(save, 'harbour')
-    const rides = screen.getAllByRole('button', { name: /^Take the tram/ })
+    const names = screen.getAllByRole('button', { name: /: what’s left to do$/ }).map(button => button.getAttribute('aria-label')!)
+    const canRide = names.filter((name) => {
+      fireEvent.click(screen.getByRole('button', { name }))
+      const hasRide = screen.queryByRole('button', { name: 'Ride there' }) !== null
+      fireEvent.click(screen.getByRole('button', { name: 'Back to the map' }))
+      return hasRide
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'The pier: what’s left to do' }))
 
-    // 2. Do one thing: tap the pier
-    fireEvent.click(screen.getByRole('button', { name: 'Take the tram to the pier' }))
+    // 2. Do one thing: ride there
+    fireEvent.click(screen.getByRole('button', { name: 'Ride there' }))
 
-    // 3. Check: only the two other open stops could be tapped, and you are on your way
-    expect(rides).toHaveLength(2)
+    // 3. Check: only the two other open stops had it on their page, and you are on your way
+    expect(names).toHaveLength(9)
+    expect(canRide).toEqual(['High street: what’s left to do', 'The pier: what’s left to do'])
     expect(shown()).toMatchObject({ page: null, isRiding: true })
   })
 
@@ -108,19 +117,20 @@ describe('the map', () => {
     // 2. Do one thing: open the map
     openMap(save, 'bedroom')
 
-    // 3. Check: nothing to tap
-    expect(screen.queryByRole('button', { name: /^Take the tram/ })).toBeNull()
+    // 3. Check: the page for the harbour is only a page
+    fireEvent.click(screen.getByRole('button', { name: 'The harbour: what’s left to do' }))
+    expect(screen.queryByRole('button', { name: 'Ride there' })).toBeNull()
   })
 
   it('stops talking about closed places when there are none', () => {
-    // 1. Set up: everything is open, and all of your place is mended
+    // 1. Set up: everything is open, and what was wrong with your place to begin with is mended
     const save = { hasTicket: true, open: EVERYWHERE, fitted: fitted('gate-handle', 'printer-feet', 'shower-bracket', 'shelf-pegs') }
 
     // 2. Do one thing: open the map
     const { places } = openMap(save)
 
     // 3. Check: no closed place, and no line about them
-    expect(places[0]).toBe('Your place. You are here. All 4 mended.')
+    expect(places[0]).toBe('Your place. You are here. 4 of 12 mended.')
     expect(places.filter(words => words!.includes('Closed'))).toEqual([])
     expect(screen.queryByText(CLOSED)).toBeNull()
   })
@@ -184,12 +194,13 @@ describe('the map, down the line', () => {
     ])
   })
 
-  it('takes the railcar from the yard when you tap a village', () => {
-    // 1. Set up: standing in the yard
+  it('takes the railcar from the yard, from the village’s own page', () => {
+    // 1. Set up: standing in the yard, with Much Rattling’s page open, the same way as anywhere the tram goes
     const { shown } = openLine(railcarSave(4), STATION)
+    fireEvent.click(screen.getByRole('button', { name: 'Much Rattling: what’s left to do' }))
 
-    // 2. Do one thing: tap Much Rattling
-    fireEvent.click(screen.getByRole('button', { name: 'Take the railcar to Much Rattling' }))
+    // 2. Do one thing: ride there
+    fireEvent.click(screen.getByRole('button', { name: 'Ride there' }))
 
     // 3. Check: no map, and on your way
     expect(shown()).toMatchObject({ page: null, isRiding: true })
@@ -198,7 +209,7 @@ describe('the map, down the line', () => {
   it('knows when you are there, and takes you home', () => {
     // 1. Set up: standing in the lane, where nothing at home can be ridden to
     const { shown, villages } = openLine(railcarSave(4), LANE)
-    const trams = screen.queryAllByRole('button', { name: /^Take the tram/ })
+    const trams = screen.queryAllByText('Tap a place to see what’s left to do there, or to ride there.')
 
     // 2. Do one thing: tap the way home
     fireEvent.click(screen.getByRole('button', { name: 'Take the railcar home' }))
@@ -214,7 +225,9 @@ describe('the map, down the line', () => {
     // 2. Do one thing: open the map
     openLine(railcarSave(4), { room: 'bedroom', at: { x: 5, y: 5 }, facing: 'down' })
 
-    // 3. Check: nothing to tap
+    // 3. Check: no way home, and the village’s page is only a page
     expect(screen.queryAllByRole('button', { name: /railcar/ })).toEqual([])
+    fireEvent.click(screen.getByRole('button', { name: 'Much Rattling: what’s left to do' }))
+    expect(screen.queryByRole('button', { name: 'Ride there' })).toBeNull()
   })
 })

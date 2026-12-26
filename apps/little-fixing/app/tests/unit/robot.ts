@@ -3,7 +3,7 @@ import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Halt } from '@/game/ride'
 import type { Session } from '@/game/session'
-import { canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, measured, onTheStep, OPENS_WITH, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, measured, onTheStep, OPENS_WITH, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, salePlastic, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
 import { expect } from 'vitest'
 import { createBeachcomber, sortTen } from './beachcomber'
 import { createHand } from './hand'
@@ -102,6 +102,8 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
       case 'railcar': return rideTheRailcar()
       case 'sorting': return sortTen(session)
+      case 'home-shelf': return session.act(before => ({ save: shelfChoices(village, before).slice(0, shelfHolds(before)).reduce((now, key, place) => putOnShelf(village, now, place, key), before), says: [] }))
+      case 'pats-window': return session.act(before => ({ save: windowChoices(village, before).slice(0, windowHolds(before)).reduce((now, key, place) => putInWindow(village, now, place, key), before), says: [] }))
       default: return session.closePage()
     }
   }
@@ -355,6 +357,13 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     for (const { id, item } of now.orders) {
       if (orderStage(now, id) === 'not-started' && ownPrinters(now).some(printer => whyNotSale(village, now, printer.id, item) === 'no-plastic'))
         list = [...new Set([...list, salePlastic(village, now, item)])]
+    }
+    // You sent for it, and it has come. Nobody stands at a printer without it while it sits outside.
+    const isWaitedFor = ({ spools }: Save['deliveries'][number]) => now.asked.some(id => now.measured.includes(id) && stillToPrint(village, now, id) > 0 && now.spools[find(village, id).plastic] < uses(find(village, id)) && spools[find(village, id).plastic])
+    if (isOnThisSide('garden') && onTheStep(now).some(isWaitedFor)) {
+      diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room}: opens the parcel`)
+      goToThing('garden', 'parcel')
+      return deal()
     }
     if (sendForIt())
       diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room}: sends for ${list.join()}`)

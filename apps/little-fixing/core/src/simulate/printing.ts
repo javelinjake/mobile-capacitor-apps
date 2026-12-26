@@ -2,11 +2,12 @@ import type { Item } from '../rules/items'
 import type { Order, PlasticId, Printer, Save, Village } from '../rules/types'
 import type { Kind } from './kinds'
 import { BEDTIME } from '../rules/calendar'
-import { ownPrinters, STALL_SELLS } from '../rules/helpers'
+import { ownPrinters } from '../rules/helpers'
 import { find, findItem, forSale, salePlastic, uses } from '../rules/items'
 import { pickUp, stillToPrint } from '../rules/jobs'
 import { boxUp } from '../rules/orders'
 import { canHaveAFinish, FOR_THE_STALL, hasStall, startSale, whyNotSale } from '../rules/printing'
+import { stallSells } from '../rules/rewards'
 import { startJob } from './bench'
 import { plasticFor } from './kinds'
 import { isForLater } from './trips'
@@ -77,7 +78,7 @@ function startForStall(village: Village, save: Save): Save {
   for (const printer of hasStall(save) ? printersForSale(village, save) : []) {
     const coming = after.printers.flatMap(({ job }) => job?.for === FOR_THE_STALL ? [job.part] : [])
     const count = (id: string) => (after.stock[id] ?? 0) + coming.filter(part => part === id).length
-    if (Object.values(after.stock).reduce((sum, number) => sum + number, 0) + coming.length >= STALL_SELLS)
+    if (Object.values(after.stock).reduce((sum, number) => sum + number, 0) + coming.length >= stallSells(after))
       return after
     const [next] = forSale(village, after)
       .filter(({ id }) => whyNotSale(village, after, printer.id, id) === null)

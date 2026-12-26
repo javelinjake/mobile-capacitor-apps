@@ -30,7 +30,7 @@ Now and then the tide leaves something that is not for melting. There are 24, an
 
 **How often.** Four mornings in every seven have a find on them, and the dice say which. The tide has its own order for the 18 and goes round it, so you never get one twice until you have all of them, and never the same one twice in a week. Somebody who goes along five days in seven has all 18 by the end of the year in every one of 200 villages, and four days in seven does it in 95 of every 100.
 
-**The sandbank.** Five or six things a morning and nine when it blows, bigger, so each counts as two for the belt, and a find on three mornings in seven. Mags rows you out once the harbour's present is yours (step 8 gives it). Until then her dinghy is tied up at the edge of the beach.
+**The sandbank.** Five or six things a morning and nine when it blows, bigger, so each counts as two for the belt, and a find on three mornings in seven. Mags rows you out once everything at the harbour is put right, side quests and all (step 6). Until then her dinghy is tied up at the edge of the beach.
 
 **What it does to the year.** Nothing opens a day sooner or later for it. Somebody who goes along four mornings a month and sorts what they find spends about 17 minutes more on the whole game, which is 3.7 hours without it (`simulate`, 200 games of 200 finished).
 

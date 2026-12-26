@@ -2,8 +2,10 @@ import type { Month } from './calendar'
 import type { AreaId, FinishId, Part, PlasticId, Save, Village, Who } from './types'
 import { monthOf } from './calendar'
 import { addFinish } from './finishes'
-import { find, isDone, PRINTS_A_SPOOL } from './items'
+import { find, isDone } from './items'
 import { asksToday, canGo, isToMend } from './jobs'
+import { printsInASpool } from './rewards'
+import { rewarded } from './sets'
 import { stamped } from './stamp-card'
 
 /**
@@ -211,13 +213,13 @@ export function finishMaking(village: Village, save: Save, partId: string): Save
   return quest && step?.kind === 'make' && step.part === partId ? finishStep(village, save, quest.id) : save
 }
 
-/** On to the next step. A part to make goes in the notebook, and after the last one comes what they give you. */
+/** On to the next step. A part to make goes in the notebook, and after the last one comes what they give you, and what the place does if that was the last of it. */
 function arrive(village: Village, save: Save, quest: Quest): Save {
   const said = save.quests[quest.id]!
   const after: Save = { ...save, quests: { ...save.quests, [quest.id]: { ...said, step: said.step + 1 } } }
   const next = quest.steps[said.step + 1]
   if (!next)
-    return reward(village, after, giftFor(village, save, quest))
+    return rewarded(village, reward(village, after, giftFor(village, save, quest)))
   return next.kind === 'make' && !after.asked.includes(next.part) ? { ...after, asked: [...after.asked, next.part] } : after
 }
 
@@ -232,7 +234,7 @@ function reward(village: Village, save: Save, gift: Reward): Save {
   if ('stamps' in gift)
     return stamped(save, gift.stamps)
   if ('spool' in gift)
-    return { ...save, spools: { ...save.spools, [gift.spool]: save.spools[gift.spool] + PRINTS_A_SPOOL } }
+    return { ...save, spools: { ...save.spools, [gift.spool]: save.spools[gift.spool] + printsInASpool(save) } }
   return addFinish(village, save, gift.finish)
 }
 

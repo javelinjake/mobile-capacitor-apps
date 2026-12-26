@@ -1,4 +1,5 @@
 import type { GearId, PlasticId, Village } from '../rules/types'
+import { houseParts } from '../rules/house'
 import { find } from '../rules/items'
 import { partsOf, villages } from '../rules/villages'
 
@@ -15,7 +16,7 @@ export interface Kind {
   travels: boolean
   /** What they print a job in: the plastic that suits it, or always one that does not. */
   picks: 'right' | 'wrong'
-  /** Looks into everything broken they can get to, and never waits to be asked. */
+  /** Looks into everything broken they can get to, and never waits to be asked. The others wait, except in their own house, where nobody asks. */
   finds: boolean
   /** How they are at the bench: always right, whatever happens to come out, or whichever button gets it over with. */
   bench: 'neat' | 'careless' | 'lazy'
@@ -83,9 +84,9 @@ export function storyParts(village: Village): Set<string> {
   return needed
 }
 
-/** The parts this player is after. */
+/** The parts this player is after: the 60, the rest of their own house, and what is down the line for somebody who goes. */
 export function partsFor(village: Village, { parts, travels }: Kind): Set<string> {
-  return parts === 'story' ? storyParts(village) : new Set([...village.parts.map(({ id }) => id), ...travels ? villages.flatMap(partsOf) : []])
+  return parts === 'story' ? storyParts(village) : new Set([...[...village.parts, ...houseParts(village)].map(({ id }) => id), ...travels ? villages.flatMap(partsOf) : []])
 }
 
 /** What this player prints a job in. Somebody who is always wrong gives everything the first plastic that does not suit. */

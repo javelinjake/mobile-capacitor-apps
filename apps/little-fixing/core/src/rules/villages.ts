@@ -1,5 +1,6 @@
 import type { DayName } from './calendar'
 import type { AreaId, Save, VillageId, VillagePerson } from './types'
+import { quickRide } from './rewards'
 import data from './villages.json'
 
 /**
@@ -27,7 +28,7 @@ export interface OtherVillage {
   gives: {
     /** Something new to print. */
     design: string
-    /** What changes at home, by the name it goes by in `save.rewards`. */
+    /** What changes at home, by the name it goes by in `save.rewards`. You get both the way you do from any place: see `sets.ts`. */
     reward: string
     /** Only where the reward is a stall. Times are minutes since midnight. */
     stall?: { day: DayName, opens: number, closes: number }
@@ -54,7 +55,7 @@ export const villages = rows
 /** Where the railcar goes from, at this end. */
 export const RAILCAR_HOME = 'station'
 
-const BY_ID = new Map<AreaId, OtherVillage>(villages.map(one => [one.id, one]))
+const BY_ID = new Map<string, OtherVillage>(villages.map(one => [one.id, one]))
 const BY_PERSON = new Map<string, OtherVillage>(villages.flatMap(one => one.people.map(person => [person, one] as const)))
 const BY_PART = new Map(villages.flatMap(one => partsOf(one).map(part => [part, one] as const)))
 
@@ -63,7 +64,7 @@ export function partsOf({ jobs, side, big }: OtherVillage): string[] {
   return [...jobs, ...side, ...big]
 }
 
-export function isVillage(area: AreaId): area is VillageId {
+export function isVillage(area: string): area is VillageId {
   return BY_ID.has(area)
 }
 
@@ -106,9 +107,9 @@ export function canRide(save: Save, to: AreaId): boolean {
   return isVillageOpen(save, to) && railcarIsGoing(save)
 }
 
-/** How long it takes, each way. Asked for here and nowhere else, so that anything that makes it quicker has one place to say so. */
-export function rideTakes(_save: Save): number {
-  return railcar.takes
+/** How long it takes, each way. Asked for here and nowhere else: a seat by the window makes it go by a great deal quicker. */
+export function rideTakes(save: Save): number {
+  return quickRide(save) ?? railcar.takes
 }
 
 /** The last one lasts: with the big one in, there may still be a lamp post to see to. */
@@ -116,14 +117,7 @@ export type Stage = 'jobs' | 'side' | 'big'
 
 const isIn = (save: Save) => (part: string) => save.fitted[part] !== undefined
 
-/** How many of its eleven are in. */
-export function countIn(save: Save, one: OtherVillage): number {
-  return partsOf(one).filter(isIn(save)).length
-}
-
-export const isFinished = (save: Save, one: OtherVillage) => partsOf(one).every(isIn(save))
-
-/** How far a village has got with you. */
+/** How far a village has got with you. It never goes back on it: a hook that droops is no reason to stop trusting you. */
 export function stageOf(save: Save, one: OtherVillage): Stage {
   if (one.jobs.filter(isIn(save)).length < one.opensSideAt)
     return 'jobs'
@@ -150,15 +144,6 @@ export function whatIsNext(save: Save, one: OtherVillage): string[] {
 export const arriving = (id: VillageId) => `arriving-${id}`
 
 export const hasBeenTo = (save: Save, id: VillageId) => save.seen.includes(arriving(id))
-
-/** Everything in one is in, whichever went in last: what it gives you, once. */
-export function thanks(save: Save, partId: string): Save {
-  const one = villageOf(partId)
-  if (!one || !isFinished(save, one) || save.rewards.includes(one.gives.reward))
-    return save
-  const { design, reward } = one.gives
-  return { ...save, rewards: [...save.rewards, reward], designs: save.designs.includes(design) ? save.designs : [...save.designs, design] }
-}
 
 /** The stalls you have been given down the line, and which day each of them has. */
 export function stallsDownTheLine(save: Save): { area: VillageId, day: DayName, opens: number, closes: number }[] {

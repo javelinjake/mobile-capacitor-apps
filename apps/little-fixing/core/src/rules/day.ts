@@ -5,7 +5,10 @@ import { letThemHelp } from './helpers'
 import { find, isDone, pegboard } from './items'
 import { isFreeToAsk, wantsAnother } from './jobs'
 import { morningOrders } from './order-book'
+import { clearUp } from './party'
 import { runPrinters } from './printing'
+import { sellFromTheWindow, whatComesToday } from './regulars'
+import { rewarded } from './sets'
 
 /** Time only ever passes here, in village minutes: never from the phone's own clock. */
 
@@ -43,17 +46,20 @@ function untilNext(save: Save): number {
 
 /**
  * 7am tomorrow. Prints finish overnight, with Dev starting more as they do. A part in the wrong plastic may have given
- * way, the day's orders are in, and whoever helps by day is already at it.
+ * way, the day's orders are in, whatever went from Pat’s window is paid for, and whoever helps by day is already at it.
  */
 function toMorning(village: Village, save: Save): Save {
   const night = run(village, save, FULL_DAY + DAY_STARTS - save.minute)
   const morning = { ...night, day: save.day + 1, minute: DAY_STARTS, today: [] }
-  return letThemHelp(village, morningOrders(village, withNewJobs(village, morning)))
+  return letThemHelp(village, morningOrders(village, withNewJobs(village, sellFromTheWindow(village, morning))))
 }
 
-/** What a morning puts in the notebook by itself: whatever has given way, and after the ending, another of something. */
+/**
+ * What a morning brings by itself: whatever has given way, and after the ending, another of something. Then anything you are
+ * owed for a place that was finished before there was a thank you for it, and whoever comes on this day of the week.
+ */
 export function withNewJobs(village: Village, morning: Save): Save {
-  return somebodyWantsAnother(village, crackWrongOnes(village, morning))
+  return whatComesToday(rewarded(village, somebodyWantsAnother(village, crackWrongOnes(village, clearUp(morning)))))
 }
 
 /** A cracked part goes back in the notebook. It waits while its person already wants something else. */

@@ -1,6 +1,6 @@
 import type { OtherVillage, RoomId, Save, VillageId } from '@ld/little-fixing-core'
 import type { Halt } from '@/game/ride'
-import { canRide, clockWords, countIn, hasBeenTo, isFinished, isVillageOpen, partsOf, railcar, RAILCAR_HOME, railcarIsGoing, railcarRuns, rideTakes, rooms, sceneAhead, told, village, villages, villageStories } from '@ld/little-fixing-core'
+import { canRide, clockWords, hasBeenTo, isAllPutRight, isVillageOpen, railcar, RAILCAR_HOME, railcarIsGoing, railcarRuns, rideTakes, rooms, sceneAhead, tallyOf, told, village, villages, villageStories } from '@ld/little-fixing-core'
 
 /** The other end of the line, for the map and the railcar’s own page: every stop there is, and what you know about it. */
 export interface OnTheLine {
@@ -14,7 +14,7 @@ export interface OnTheLine {
   known: string
   /** Everybody there is waiting for you, and where. */
   waiting: string | null
-  /** "3 of 11 mended", once you have been. */
+  /** "3 of 11 mended", once you have been: put right, as everywhere else on the map. */
   mended: string | null
   /** Why the railcar will not go there now. Nothing when it will. */
   why: string | null
@@ -27,7 +27,7 @@ function knownOf(save: Save, one: OtherVillage): string {
   const { nobodyKnows, before, after } = villageStories[one.id].known
   if (!hasBeenTo(save, one.id))
     return nobodyKnows
-  return isFinished(save, one) ? after : before
+  return isAllPutRight(village, save, one.id) ? after : before
 }
 
 /** "Everybody’s out by the clock tower." Said at both ends of the line, so that nobody goes home without it. */
@@ -45,9 +45,8 @@ function whyNot(save: Save, id: VillageId): string | null {
 }
 
 function mendedWords(save: Save, one: OtherVillage): string {
-  const all = partsOf(one).length
-  const done = countIn(save, one)
-  return done === all ? `All ${all} mended` : `${done} of ${all} mended`
+  const { done, of } = tallyOf(village, save, one.id)
+  return done === of ? `All ${of} mended` : `${done} of ${of} mended`
 }
 
 /** Home first, and then down the line. Nobody has anything to say about it until the railcar is out from under its sheet. */

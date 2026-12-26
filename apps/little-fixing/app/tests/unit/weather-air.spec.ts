@@ -7,7 +7,7 @@ import { newGame } from '@/game/store'
 import { createAir } from '@/world/air/air'
 import { FLOCK, flockOf } from '@/world/air/flock'
 import { gustAt, leaningOf } from '@/world/air/lean'
-import { hasBreath, sheetOver, splashAt } from '@/world/air/weather'
+import { breathAt, BREATHS, hasBreath, sheetOver, splashAt } from '@/world/air/weather'
 import { dressOf } from '@/world/dress'
 import { puddlesIn } from '@/world/months/puddles'
 import { standInCanvas } from './canvas'
@@ -208,6 +208,17 @@ describe('what is in the air', () => {
     // 3. Check: four cold months outdoors, and never by the oven
     expect(street).toEqual(['November', 'December', 'January', 'February'])
     expect(kitchen).toEqual([])
+  })
+
+  it('has a picture for a breath right up to the moment it has gone', () => {
+    // 1. Set up: a cold minute, a thousandth of a second at a time. A breath that ran out exactly on one of them used to stop the game
+    const moments = Array.from({ length: 60_000 }, (_, index) => index / 1000)
+
+    // 2. Do one thing: look at every breath there is
+    const frames = new Set(moments.flatMap(now => Array.from({ length: BREATHS }, (_, index) => breathAt(index, { now, isCalm: false })?.frame)))
+
+    // 3. Check: the three pictures there are, or none
+    expect([...frames].sort()).toEqual([0, 1, 2, undefined])
   })
 
   it('leans the washing on a windy day, and holds it there when things should be calm', () => {

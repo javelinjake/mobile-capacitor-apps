@@ -1,5 +1,5 @@
 import type { Delivery, FinishId, PlasticId, Save, Slip, Village } from '@ld/little-fixing-core'
-import { billFor, comesOn, dayName, finishCalled, onTheStep, onTheWay, pounds, PRINTS_A_SPOOL, spoolsOn, whichMorning, whyNotOrder } from '@ld/little-fixing-core'
+import { billFor, comesOn, dayName, finishCalled, onTheStep, onTheWay, pounds, printsInASpool, spoolsOn, whichMorning, whyNotOrder } from '@ld/little-fixing-core'
 
 /** What the slip for the van and the parcel on the step say. The rules do the sums. */
 
@@ -17,10 +17,10 @@ export interface Spooled {
 }
 
 /** Everything in a parcel, a spool at a time, in the order of the rack. */
-export function spoolsIn(village: Village, { spools: plain, finishes = {} }: Delivery): Spooled[] {
+export function spoolsIn(village: Village, save: Pick<Save, 'rewards'>, { spools: plain, finishes = {} }: Pick<Delivery, 'spools' | 'finishes'>): Spooled[] {
   const each = (count: number, spool: Omit<Spooled, 'id'>) => Array.from({ length: count }, (_, index) => ({ id: `${spool.icon} ${index + 1}`, ...spool }))
   return [
-    ...village.plastics.flatMap(({ id }) => each(plain[id] ?? 0, { icon: `spool-${id}`, name: id, prints: PRINTS_A_SPOOL })),
+    ...village.plastics.flatMap(({ id }) => each(plain[id] ?? 0, { icon: `spool-${id}`, name: id, prints: printsInASpool(save) })),
     ...village.finishes.flatMap(({ id, name }) => each(finishes[id] ?? 0, { icon: `spool-${id}`, name, prints: village.rules.finishes.printsInASpool })),
   ]
 }
@@ -28,8 +28,8 @@ export function spoolsIn(village: Village, { spools: plain, finishes = {} }: Del
 const list = (names: string[]) => names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names[0] ?? ''
 
 /** "2 spools of PLA, 1 of ASA and 3 of silk". */
-export function contents(village: Village, delivery: Delivery): string {
-  const all = spoolsIn(village, delivery)
+export function contents(village: Village, save: Pick<Save, 'rewards'>, delivery: Pick<Delivery, 'spools' | 'finishes'>): string {
+  const all = spoolsIn(village, save, delivery)
   const names = [...new Set(all.map(({ name }) => name))]
   return list(names.map((name, index) => {
     const count = all.filter(spool => spool.name === name).length
@@ -50,7 +50,7 @@ export function whenItComes(village: Village, save: Save): string {
 export function alreadyOrdered(village: Village, save: Save): { id: string, words: string }[] {
   return [
     ...onTheStep(save).slice(0, 1).map(({ id }) => ({ id, words: 'There’s a parcel on your step now.' })),
-    ...onTheWay(save).map(delivery => ({ id: delivery.id, words: `Coming ${whichMorning(save.day, delivery.day)}: ${contents(village, delivery)}.` })),
+    ...onTheWay(save).map(delivery => ({ id: delivery.id, words: `Coming ${whichMorning(save.day, delivery.day)}: ${contents(village, save, delivery)}.` })),
   ]
 }
 

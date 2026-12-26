@@ -1,7 +1,8 @@
 import type { Room, Save, Showing, Tile } from '@ld/little-fixing-core'
 import type { Shown } from './shown'
 import type { sound, SoundName } from '@/lib/sound'
-import { find, isNeatJob, lookOf, monthOf, onTheStep, ownPrinters, rooms, underfoot, village, weatherOn, whatShows } from '@ld/little-fixing-core'
+import { broughtBy, find, isNeatJob, lookOf, monthOf, onTheStep, ownPrinters, rooms, underfoot, village, weatherOn, whatShows } from '@ld/little-fixing-core'
+import { houseNoises } from './house-noises'
 import { isYoursDone, pickedUp, tookOffTheSand } from './noticing'
 import { villageNoises } from './villages'
 
@@ -47,6 +48,9 @@ function isJustNeat(before: Save, after: Save): boolean {
     return after.fitted[id] !== before.fitted[id] && skills.length + eachPiece.length > 0 && isNeatJob(village, after, id) && !whatShows(village, after, id)
   })
 }
+
+/** What is on the step that came in it. Fitz walks round with his, and the night boats have no engine you would hear up here. */
+const fromTheVan = (save: Save) => onTheStep(save).filter(parcel => !broughtBy(save, parcel)).length
 
 /** Listens to a game, and plays what happens in it. It changes nothing. When things should be calm, no print is made over again. */
 export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe: (listener: () => void) => () => void }, speakers: Speakers, isCalm: () => boolean = () => false): () => void {
@@ -96,11 +100,11 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
       speakers.play('beep')
     if (save.cash > before.save.cash)
       speakers.play('coin')
-    if (save !== before.save && onTheStep(save).length > onTheStep(before.save).length)
+    if (save !== before.save && fromTheVan(save) > fromTheVan(before.save))
       speakers.play('van')
     if (page && page !== before.page)
       turnTo(page)
-    for (const noise of villageNoises(before, now))
+    for (const noise of [...villageNoises(before, now), ...houseNoises(before, now)])
       speakers.play(noise)
   }
 
@@ -112,7 +116,7 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
       speakers.play('organ-broken')
     else if (page.kind === 'pegboard')
       speakers.play('drawer')
-    else if (page.kind === 'notebook' || page.kind === 'ordering')
+    else if (page.kind === 'notebook' || page.kind === 'ordering' || page.kind === 'set')
       speakers.play('page')
     else if (page.kind === 'parcel')
       speakers.play('parcel')

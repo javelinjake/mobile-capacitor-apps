@@ -3,11 +3,14 @@ import type { Kind } from './kinds'
 import type { Spot } from './walks'
 import { asksFor } from '../bench'
 import { createDice } from '../rules/dice'
-import { everyPart, find, isDone } from '../rules/items'
+import { houseParts } from '../rules/house'
+import { everyPart, find, forSale, isDone } from '../rules/items'
 import { ask, asksToday, canFind, fit, giveTicket, isForJob, measure, pickUp, stillToPrint, takeOn } from '../rules/jobs'
 import { postParcels } from '../rules/orders'
 import { BENCHES, benchInUse, whyNot } from '../rules/printing'
 import { finishMaking } from '../rules/quests'
+import { putInWindow } from '../rules/regulars'
+import { windowHolds } from '../rules/rewards'
 import { closeStall, hasStory, openPitch, stallDay } from '../rules/stall'
 import { beachErrands } from './beach'
 import { startJob } from './bench'
@@ -38,7 +41,7 @@ export const LETTERS_A_SECOND = 15
  * measuring page is the clue, and then the callipers once or twice. `bench` is one skill: a line of plastic takes eight
  * seconds, and there is something to look at before it.
  */
-export const TAKES = { ask: 8, find: 6, measure: 18, fit: 9, collect: 2, start: 7, bench: 12, post: 4, buy: 8, stall: 50, bedtime: 10, morning: 10 }
+export const TAKES = { ask: 8, find: 6, measure: 18, fit: 9, collect: 2, start: 7, bench: 12, post: 4, buy: 8, stall: 50, window: 15, bedtime: 10, morning: 10 }
 
 /** `asking` is what `whoAsks` says: the first thing everybody would like. */
 export function errands(village: Village, save: Save, kind: Kind, asking: readonly Part[]): Errand[] {
@@ -55,16 +58,15 @@ export function errands(village: Village, save: Save, kind: Kind, asking: readon
     ...vanErrands(village, save, kind),
     ...beachErrands(save, kind),
     ...gamesToPlay(village, save, kind),
+    ...inTheWindow(village, save, kind),
     ...toBuy(village, save, kind).map(({ at, buy }) => ({ at, seconds: TAKES.buy, act: buy })),
   ]
 }
 
-/** Everything broken that they could take on without being asked. */
+/** Everything broken that they could take on without being asked. For most of them that is only what goes wrong in their own house. */
 function findable(village: Village, save: Save, kind: Kind): Part[] {
-  if (!kind.finds)
-    return []
   const parts = partsFor(village, kind)
-  return everyPart(village).filter(({ id }) => parts.has(id) && canFind(village, save, id))
+  return (kind.finds ? everyPart(village) : houseParts(village)).filter(({ id }) => parts.has(id) && canFind(village, save, id))
 }
 
 /** One this player is after, or one the same person will always ask for before one of those. */
@@ -141,4 +143,13 @@ function atTheStall(village: Village, save: Save): Errand[] {
       return closeStall(village, now, evening, evening.talkers.map(({ item }) => hasStory(village, item) ? 'whose' : 'fifth-off'))
     },
   }]
+}
+
+/** Three things in Pat’s window, once it is theirs: the dearest there are, which is what there will soon be most money in. */
+function inTheWindow(village: Village, save: Save, kind: Kind): Errand[] {
+  const holds = windowHolds(save)
+  if (holds === 0 || kind.parts !== 'all' || save.patsWindow.some(key => key !== null))
+    return []
+  const dearest = forSale(village, save).toSorted((one, other) => other.sells - one.sells).slice(0, holds)
+  return [{ at: 'Pat', seconds: TAKES.window, act: now => dearest.reduce((after, { id }, place) => putInWindow(village, after, place, id), now) }]
 }

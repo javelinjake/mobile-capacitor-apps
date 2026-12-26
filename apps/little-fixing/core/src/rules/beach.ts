@@ -3,6 +3,7 @@ import data from './beach.json'
 import { DAYS_IN_A_MONTH, firstOfTheMonth } from './calendar'
 import { createDice } from './dice'
 import { addFinish } from './finishes'
+import { hasReward } from './rewards'
 import { village } from './village'
 import { weatherOn } from './weather'
 
@@ -55,7 +56,7 @@ export type Washed = { bit: string } | { find: string }
 export const isTideOut = ({ day }: Pick<Save, 'day'>): boolean => day >= beachRules.fromDay
 
 /** Mags takes you once you have done what the harbour needed. */
-export const isSandbankOpen = ({ rewards }: Pick<Save, 'rewards'>): boolean => rewards.includes('harbour')
+export const isSandbankOpen = (save: Pick<Save, 'rewards'>): boolean => hasReward(save, 'harbour')
 
 /** What is lying where this morning, by spot: a bit, or the place of the find if there is one. The same however often you ask. */
 type Layout = ReadonlyMap<number, string | null>

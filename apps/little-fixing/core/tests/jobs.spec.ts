@@ -229,8 +229,8 @@ describe('who asks', () => {
 
 describe('the whole village', () => {
   it('can be finished, all 60 parts of it, and every village down the line', () => {
-    // 1. Set up: a new game with money no object: every printer, and plenty of plastic. What a side quest makes is not asked for, so it is left out
-    const askedFor = everyPart(village).filter(({ comesFrom }) => comesFrom !== 'quest')
+    // 1. Set up: a new game with money no object: every printer, and plenty of plastic. What a side quest makes, and the rest of your own house, are not asked for, so they are left out
+    const askedFor = everyPart(village).filter(({ comesFrom }) => comesFrom !== 'quest' && comesFrom !== 'you')
     let save: Save = saveWith({
       place: 'works-2',
       printers: [{ id: 'big', kind: 'large', job: null }],

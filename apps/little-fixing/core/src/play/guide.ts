@@ -14,9 +14,12 @@ import { gearCosts, whyNotGear } from '../rules/buying'
 import { BEDTIME, QUIET_FROM } from '../rules/calendar'
 import { onTheStep } from '../rules/deliveries'
 import { ownPrinters, packsItself } from '../rules/helpers'
+import { waitingAtHome } from '../rules/house'
 import { find } from '../rules/items'
 import { asksToday, bigEnough, canGo, isForJob, pickUp, wantsAnother } from '../rules/jobs'
+import { isPartyTonight, PARTY } from '../rules/party'
 import { findQuest, isUnderWay, questsOffered, stepOf, stepsDone, underWay } from '../rules/quests'
+import { PARTY_OPENS } from '../rules/rewards'
 import { settleIt } from '../story/bench'
 import { partWords } from '../story/parts'
 import { questWords } from '../story/quests'
@@ -25,6 +28,7 @@ import { lit, seen, today } from '../story/when'
 import { canGetTo, dayOut, goHome, isDownTheLine, isOnThisSide, untilItGoes } from './down-the-line'
 import { jobState } from './job-state'
 import { PARCEL_WAITING } from './ordering'
+import { yetToGreet } from './party'
 import { isLastTramWaiting, noteWaiting, sceneAhead, starOf } from './scenes'
 import { sleepsInUntil } from './sleeping-in'
 import { counterOf, isPatIn, nextPlace, ordersToPrint, snag } from './snags'
@@ -145,6 +149,10 @@ export function guide(village: Village, save: Save, following: string | null = n
     return { words: 'The last tram’s waiting', to: { room: 'harbour', thing: 'tram-stop' } }
   if (isFollowed(village, save, following))
     return save.asked.includes(following) ? nextFor(village, save, following) : nextForQuest(village, save, findQuest(village, following)!)
+  // It is your party. Everything else will still be broken in the morning.
+  const [guest] = yetToGreet(village, save, here)
+  if (guest)
+    return { words: `Say hello to ${guest}`, to: { who: guest } }
   // The one night nobody wants to hear about orders.
   if (today('lens-gear')(village, save))
     return BED
@@ -234,6 +242,13 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   const teller = needsYou(village, save).find(who => isInReach(village, save, who) && (saving === null || !save.hasTicket))
   if (teller)
     return { words: `${teller} is after a word`, to: { who: teller } }
+  // You heard it go, and nobody is going to ask. It is something to do, on a day when there is nothing else.
+  const atHome = waitingAtHome(village, save)
+  if (atHome)
+    return { words: `Have a look at ${partWords[atHome]!.thing}, ${partWords[atHome]!.where}`, to: { room: ROOM_OF[atHome]!, thing: thingOf(atHome, save) } }
+  // Not a day to go off on the railcar, and not one when nobody needs you.
+  if (isPartyTonight(save) && !save.seen.includes(PARTY))
+    return { words: `Everybody’s coming round at ${clockWords(PARTY_OPENS)}`, to: null }
   // An empty day at home. Down the line there is something to do, and it is a day out, with money in it.
   const out = dayOut(village, save)
   if (out)

@@ -3,9 +3,10 @@ import type { Answer, BenchId, FinishId, GearId, PlaceId, PlasticId, Save, Villa
 import type { Outcome } from './outcome'
 import { buyGear, buyPlace, buySpool, takeSpare } from '../rules/buying'
 import { finishCalled } from '../rules/finishes'
-import { findItem, PRINTS_A_SPOOL } from '../rules/items'
+import { findItem } from '../rules/items'
 import { giveTicket, measure } from '../rules/jobs'
 import { startPrint, startSale } from '../rules/printing'
+import { printsInASpool } from '../rules/rewards'
 import { closeStall, pitchToday } from '../rules/stall'
 import { isNextSpoolFree } from '../rules/stamp-card'
 import { villages } from '../rules/villages'
@@ -48,7 +49,7 @@ export function spoolBought(village: Village, save: Save, plastic: PlasticId): O
   const after = buySpool(village, save, plastic)
   if (after === save)
     return quietly(save)
-  return { save: after, says: isNextSpoolFree(village, save) ? told.spoolForACard(plastic) : told.spoolBought(plastic, PRINTS_A_SPOOL) }
+  return { save: after, says: isNextSpoolFree(village, save) ? told.spoolForACard(plastic) : told.spoolBought(plastic, printsInASpool(save)) }
 }
 
 /** Pat's one going spare. */
