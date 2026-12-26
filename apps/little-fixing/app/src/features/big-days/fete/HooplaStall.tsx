@@ -134,7 +134,7 @@ export function HooplaStall({ save, style, isCalm, isYours, rosettes, settle, wa
           </div>
           <p className="text-center">{tallyWords(won.length, GOES - landed.length)}</p>
         </div>
-        {isOver && <Afterwards lines={[{ words: tallyWords(won.length, 0) }, wave]} />}
+        {isOver && <Afterwards lines={[{ who: null, words: tallyWords(won.length, 0) }, wave]} />}
       </div>
     </MatPage>
   )

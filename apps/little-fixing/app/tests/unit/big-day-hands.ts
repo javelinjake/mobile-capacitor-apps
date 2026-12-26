@@ -1,7 +1,7 @@
 import type { HowItWent, Save } from '@ld/little-fixing-core'
 import type { Hand } from './hand'
 import type { Session } from '@/game/session'
-import { bigDayDone, bigDaySoFar, feteGame, longTableGame, mendingGame, setUps, village } from '@ld/little-fixing-core'
+import { bigDayDone, bigDaySoFar, feteGame, longTableGame, mendingGame, regattaGame, setUps, village } from '@ld/little-fixing-core'
 
 /**
  * How the robot plays each big day: every move it makes, as how it would go if it walked off after it. Somebody neat thinks,
@@ -11,6 +11,7 @@ export const BIG_DAY_HANDS: Record<string, (save: Save, hand: Hand) => HowItWent
   'mending-morning': mendingMorning,
   'long-table': longTable,
   'fete': fete,
+  'regatta': regatta,
 }
 
 function mendingMorning(save: Save, hand: Hand): HowItWent[] {
@@ -40,6 +41,16 @@ function fete(save: Save, hand: Hand): HowItWent[] {
   const over = [0, 1, 2].filter(peg => throwRing(game, hand === 'neat' ? throwFor(game, peg) : { left: 0, hard: 1 }, STEADY, []).peg === peg).length
   const won = { length: isNearest(cushion, hand === 'lazy' ? LONGEST : inRings(cushion.long) * RING), hoopla: over >= feteGame.FOR_A_ROSETTE, bear: hand === 'neat' }
   return STALLS.map((_, index) => howItWent(Object.fromEntries(STALLS.slice(0, index + 1).map(stall => [stall, won[stall] ? 'won' : 'lost']))))
+}
+
+/** Asks Mags and looks at the flag. Somebody careless puts the nut anywhere and the sail half out, and somebody lazy hopes. */
+function regatta(save: Save, hand: Hand): HowItWent[] {
+  const { bestFor, HULLS, howItWent, regattaFor, SAILS, sailFor, WEIGHTS } = regattaGame
+  const day = regattaFor(save)
+  const best = bestFor(day.water)
+  const wrong = { hull: HULLS.find(hull => hull !== best.hull)!, weight: WEIGHTS.find(weight => weight !== best.weight)! }
+  const sails = day.winds.map(wind => hand === 'neat' ? sailFor(wind) : hand === 'careless' ? 'half' : SAILS.find(sail => sail !== sailFor(wind))!)
+  return sails.map((_, heat) => howItWent(save, day, hand === 'neat' ? best : hand === 'careless' ? { ...best, weight: wrong.weight } : wrong, sails.slice(0, heat + 1)))
 }
 
 /**

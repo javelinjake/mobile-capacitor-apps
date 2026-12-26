@@ -5,6 +5,7 @@ import type { Direction } from './walk'
 import fete from './big-days/fete.json'
 import longTable from './big-days/long-table.json'
 import mendingMorning from './big-days/mending-morning.json'
+import regatta from './big-days/regatta.json'
 
 /**
  * What each big day is made of, apart from its game and its words: who runs it, who comes and where they stand, what is put
@@ -70,6 +71,7 @@ const written: Record<string, unknown> = {
   // July
   'fete': fete,
   // August
+  'regatta': regatta,
   // September
   // October
   // November

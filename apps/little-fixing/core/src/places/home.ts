@@ -5,6 +5,7 @@ import { inMonths, isMorningAfter, isPlanted } from '../story/when'
 import { allYear, look, rather } from './saying'
 import { tiles } from './types'
 import { ways } from './ways'
+import { yourCup } from './your-cup'
 
 /** Your bedroom, the kitchen under it, and the garden. */
 
@@ -38,6 +39,7 @@ export const bedroom: Room = {
     // The board is up the wall behind all of them, and you get to it at the end of the desk.
     { id: 'pegboard', at: tiles(5, 0), tap: tiles(5, -3, 6, 3), use: { kind: 'pegboard' } },
     { id: 'bed', at: tiles(0, 0, 2, 4), use: { kind: 'bed' } },
+    yourCup,
     { id: 'shelf-pegs', at: tiles(0, 7, 2), tap: tiles(0, 5, 2, 2), use: { kind: 'part', part: 'shelf-pegs' } },
     { id: 'lamp', at: tiles(4, 0), tap: tiles(4, -2, 1, 2), use: { kind: 'look', label: 'Look at the lamp', says: ['A lamp. You printed the shade.'] } },
     { id: 'plant', at: tiles(0, 9), tap: tiles(0, 8), use: { kind: 'look', label: 'Look at the plant', says: ['Bex says it’s thriving. Bex is being kind.'] } },

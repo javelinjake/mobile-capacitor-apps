@@ -5,16 +5,17 @@
 
 // April
 
+// July
+export * as feteGame from './fete'
+
 // June
 export * as longTableGame from './long-table'
 
 // May
 export * as mendingGame from './mending-morning'
 
-// July
-export * as feteGame from './fete'
-
 // August
+export * as regattaGame from './regatta'
 
 // September
 

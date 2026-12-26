@@ -2,9 +2,11 @@ import type { Drawing } from './small'
 import type { FeteSound } from './small-fete'
 import type { LongTableSound } from './small-long-table'
 import type { MendingSound } from './small-mending-morning'
+import type { RegattaSound } from './small-regatta'
 import { FETE_DRAWINGS } from './small-fete'
 import { LONG_TABLE_DRAWINGS } from './small-long-table'
 import { MENDING_DRAWINGS } from './small-mending-morning'
+import { REGATTA_DRAWINGS } from './small-regatta'
 
 /** The short sounds of the big days: one file a day, drawn from arithmetic like all the rest. */
 export type BigDaySound
@@ -14,6 +16,8 @@ export type BigDaySound
     | LongTableSound
   // July
     | FeteSound
+  // August
+    | RegattaSound
 
 export const BIG_DAY_DRAWINGS: Readonly<Record<string, Drawing>> = {
   // May
@@ -23,6 +27,7 @@ export const BIG_DAY_DRAWINGS: Readonly<Record<string, Drawing>> = {
   // July
   ...FETE_DRAWINGS,
   // August
+  ...REGATTA_DRAWINGS,
   // September
   // October
   // November

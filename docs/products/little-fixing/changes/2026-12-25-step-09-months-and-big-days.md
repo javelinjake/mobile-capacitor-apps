@@ -57,7 +57,7 @@ Two layers, so that 67 drawings of grass and trees are not made again:
 
 One in every month. The calendar shows it from the first, somebody mentions it two days before, and it is dry. **You can walk past it.** Nothing is lost, and it comes again next year with different things in it.
 
-The frame they all stand on is built, and so are May, June and July. `pnpm --filter @ld/little-fixing-core check` lists the ones still to make, and what a half-made one is missing. How to add one, file by file: [adding a big day](../reference/adding-a-big-day.md).
+The frame they all stand on is built, and so are May to August. `pnpm --filter @ld/little-fixing-core check` lists the ones still to make, and what a half-made one is missing. How to add one, file by file: [adding a big day](../reference/adding-a-big-day.md).
 
 What the frame does for every one of them:
 
@@ -102,13 +102,15 @@ Three stalls along the front of the shops, in any order, with a rosette at each.
 
 ### August. The Regatta (Saturday, harbour, 11 until 3)
 
-Toy boats down the harbour, one from everybody who has a reason.
+Six toy boats down the harbour: yours, Dov's (for sale), Wren's (with a digger on), Noor's (a form, folded), Fitz's (a courgette) and Len's (which has come out as a tram). Mags runs it, and Olwen has the megaphone.
 
-- In the week before, print a boat: **three hulls** (wide, long, two side by side), and where the weight goes.
-- Three heats. Before each, a flag shows the wind: set the sail in, half out or out. Then let go, and watch. No steering and no timing.
-- The right hull depends on the water that day, and Mags will tell you if you ask.
-- First to sixth. Kit gives whoever is last a bag of chips, and says it is the better prize.
-- The cup, if you win it, goes on your shelf.
+- In the week before, print a boat: **three hulls** (wide, long, two side by side). On the day you can still change your mind, because Mags has the other two in a bucket, and that is also what she lends you if you printed none. Then you choose where the weight goes, which is one brass nut.
+- **The water is different every year**: flat, chop, or long rollers. Each has a hull and a place for the nut that suit it, no hull is best on all three, and Mags tells you if you ask.
+- Three heats, with the wind from ahead, across and behind, in another order each year. A flag shows it: set the sail in, half out or out. Then let go, and watch. No steering and no timing. "Shout!" makes no difference at all, and everybody can hear you.
+- Everybody runs along the harbour wall beside their own boat, and Olwen says what is happening. With things calm nothing moves by itself, and you go from one thing that happens to the next.
+- Six points for first down to one for last, over the three heats. The right boat with the right sails always wins, one thing wrong is still mostly in the front half, and everything wrong is always last.
+- The cup is on top of the cupboard in your room until the next Regatta, and there is a spool of silk finish in it. Anywhere in the middle is three stamps. Kit gives whoever is last a bag of chips, and says it is the better prize. When that is you, there is a spool of PLA in the bottom of the bag.
+- Wander off after a heat and Mags sails the rest for you, with the sail half out.
 
 ### September. The Marrow Show (Saturday, allotments, 10 until 2)
 

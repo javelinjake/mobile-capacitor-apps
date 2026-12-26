@@ -4,6 +4,7 @@ import type { Dressing } from './on-the-day'
 import { fete } from './fete'
 import { longTable } from './long-table'
 import { mendingMorning } from './mending-morning'
+import { regatta } from './regatta'
 
 /** What each big day puts out, by its id. One file a day, made with `onTheDay` and the kit in `art/kit/big-days.ts`. */
 export const DRESSINGS: Record<string, Dressing> = {
@@ -14,6 +15,7 @@ export const DRESSINGS: Record<string, Dressing> = {
   // July
   'fete': fete,
   // August
+  'regatta': regatta,
   // September
   // October
   // November

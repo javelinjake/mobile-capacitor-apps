@@ -3,9 +3,11 @@ import { madeForADay } from '../../rules/big-day-set-ups'
 import { fete } from './fete'
 import { longTable } from './long-table'
 import { mendingMorning } from './mending-morning'
+import { regatta } from './regatta'
 
 export { bearWords, cushionWords, waves as feteWaves, hooplaWords } from './fete-stalls'
 export { mendingThings, type ThingWords } from './mending-morning-things'
+export { chipsWords, offWords, raceWords, type Racer as RegattaRacer, slipWords } from './regatta-race'
 export type { BigDayEnd, BigDayThingWords, BigDayWords, Says } from './types'
 
 /** What everybody says about each big day, by its id in `rules/big-days.json`. One file a day. */
@@ -17,6 +19,7 @@ export const bigDayWords: Record<string, BigDayWords> = {
   // July
   'fete': fete,
   // August
+  'regatta': regatta,
   // September
   // October
   // November
