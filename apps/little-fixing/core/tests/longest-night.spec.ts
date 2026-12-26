@@ -176,11 +176,11 @@ describe('going round on the Longest Night', () => {
     const begun = { ...late, bigDays: goRound(didItAll).bigDays }
 
     // 2. Do one thing: ask if there is still something to do
-    const [without, with_] = [bigDayToDo(late), bigDayToDo(begun)]
+    const [tooLate, goingOn] = [bigDayToDo(late), bigDayToDo(begun)]
 
     // 3. Check: only for the one who had begun, and not for ever
-    expect(without).toBeNull()
-    expect(with_?.big.id).toBe(ID)
+    expect(tooLate).toBeNull()
+    expect(goingOn?.big.id).toBe(ID)
     expect(bigDayToDo({ ...begun, minute: 22 * 60 + 31 })).toBeNull()
   })
 })
@@ -220,11 +220,11 @@ describe('how the Longest Night ends', () => {
     const visitors = ['Hilda', 'Cyril', 'Bea'] as const
 
     // 2. Do one thing: look along the pavement
-    const [without, with_] = [didItAll, both].map(save => whoIsIn(village, save, 'street').map(({ who }) => who))
+    const [unfinished, finished] = [didItAll, both].map(save => whoIsIn(village, save, 'street').map(({ who }) => who))
 
     // 3. Check: not until then, and then all three, each with something to say
-    expect(visitors.filter(who => without!.includes(who))).toEqual([])
-    expect(visitors.filter(who => with_!.includes(who))).toEqual([...visitors])
+    expect(visitors.filter(who => unfinished!.includes(who))).toEqual([])
+    expect(visitors.filter(who => finished!.includes(who))).toEqual([...visitors])
     expect(visitors.every(who => talkBigDay(village, both, who)!.says[0]!.words.length > 10)).toBe(true)
   })
 
