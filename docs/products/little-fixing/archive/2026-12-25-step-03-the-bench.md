@@ -69,6 +69,7 @@ A line of plastic is going down on a bed that is not quite flat. **Hold to lower
 - **"Corners instead"** is always on the page: four corners, a slip of paper under each, and a button either way to turn each knob until the paper just drags. No timing, and as good a result.
 - **"Just print it"** is always there too. It is fine, and never neat.
 - You can see and hear how it is going. The line bulges as it comes out and settles, spreads when it is squashed and lies in loops when it is too high. It purrs when it is right and scrapes when it is not. The phone ticks as you press, and never while you hold.
+- It says so as well: "Too low. Let go a bit." or "Too high. Hold it down.", as soon as either has gone on for a fifth of a second, and a nest says which of the two it was. The lit line is only there the first time and from the fourth neat one on, and nobody should have to know what a good first layer looks like.
 - Hold on the picture, on the button, or with Z, Space or Enter. A bar under the picture fills with the good part of the line, with a mark where it sticks and a mark where it is neat.
 - After a nest you are back at the printer with the same plastic picked, one press from another go.
 - It only comes up for the repairs above, for later jobs marked for it, and for the first print on a printer you have just bought. That one is only for a job that asks for something already, and has fewer than two skills. A quick job or a copy to sell never asks, and does not use it up.

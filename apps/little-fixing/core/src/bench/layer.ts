@@ -52,6 +52,22 @@ export const layerDone = ({ line }: Pick<LayerState, 'line'>): number => line.le
 /** Whether a line this thick will stick: neither squeezed flat nor laid on thin air. */
 export const isGoodLine = (thick: number): boolean => Math.abs(thick - LAYER.rightGap) <= LAYER.bandEitherSide
 
+/** Whether the nozzle was too close to the bed, too far from it, or right: what somebody beside you would call out. */
+export type NozzleHeight = 'low' | 'right' | 'high'
+
+export function heightOf(thick: number): NozzleHeight {
+  if (isGoodLine(thick))
+    return 'right'
+  return thick < LAYER.rightGap ? 'low' : 'high'
+}
+
+/** Which of the two it was for longer, over everything that has gone down so far. So a nest can say why it is one. */
+export function mostlyOff({ line }: Pick<LayerState, 'line'>): 'low' | 'high' {
+  const heights = line.map(heightOf)
+  const count = (height: NozzleHeight) => heights.filter(other => other === height).length
+  return count('low') >= count('high') ? 'low' : 'high'
+}
+
 /** Out of 100, how much of what has gone down so far is the right thickness. */
 export function goodShare({ line }: Pick<LayerState, 'line'>): number {
   return line.length === 0 ? 0 : line.filter(isGoodLine).length / line.length * 100

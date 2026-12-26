@@ -1,6 +1,6 @@
 import type { LayerState } from '../src'
 import { describe, expect, it } from 'vitest'
-import { bedOf, cornersSkill, find, isGoodLine, LAST_TURN, LAYER, LAYER_STEPS, layerDone, layerSkill, loseLayer, steadyHand, toSettle, village } from '../src'
+import { bedOf, cornersSkill, find, heightOf, isGoodLine, LAST_TURN, LAYER, LAYER_STEPS, layerDone, layerSkill, loseLayer, mostlyOff, steadyHand, toSettle, village } from '../src'
 import { saveWith } from './save-with'
 
 const atThePrinter = saveWith({ asked: ['letterbox-flap'], measured: ['letterbox-flap'], skills: { layer: 0 } })
@@ -47,6 +47,30 @@ describe('the first layer', () => {
 
     // 3. Check: right on the two edges
     expect(results).toEqual(['neat', 'neat', 'fine', 'fine', 'lost', 'lost'])
+  })
+
+  it('is too low under the band and too high over it, and right on both edges of it', () => {
+    // 1. Set up: lines as thick as the edges of the band, and a hair past each
+    const [least, most] = [LAYER.rightGap - LAYER.bandEitherSide, LAYER.rightGap + LAYER.bandEitherSide]
+
+    // 2. Do one thing: ask what to call out about each
+    const heights = [0, least - 0.1, least, most, most + 0.1, LAYER.nozzleHighest].map(heightOf)
+
+    // 3. Check: low, right and high, and right is just what counts as good
+    expect(heights).toEqual(['low', 'low', 'right', 'right', 'high', 'high'])
+    expect([least - 0.1, least, most, most + 0.1].map(isGoodLine)).toEqual([false, true, true, false])
+  })
+
+  it('can say which way a nest went wrong: whichever it was for longer', () => {
+    // 1. Set up: lines that were low for a bit more than they were high, and the other way about
+    const [low, right, high] = [0, LAYER.rightGap, LAYER.nozzleHighest]
+    const lines = [[low, low, right, right, right, high], [low, high, high]].map(line => ({ line }))
+
+    // 2. Do one thing: ask about each
+    const off = lines.map(mostlyOff)
+
+    // 3. Check: however much of it was right
+    expect(off).toEqual(['low', 'high'])
   })
 
   it('comes out neat for a steady hand, on any printer and any day', () => {

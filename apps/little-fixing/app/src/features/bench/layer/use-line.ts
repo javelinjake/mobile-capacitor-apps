@@ -54,7 +54,8 @@ export function useLine({ begin, isCalm, onMoment, onOver, onLeave }: {
 
   const move = useCallback((ms: number) => {
     if (!isByItself.current) {
-      state.current = layerSkill.move(state.current, { ms, isHeld: isHeld.current })
+      // The quickest tap there is has let go before the first frame, and it starts the line like any other.
+      state.current = layerSkill.move(state.current, { ms, isHeld: isHeld.current || layerDone(state.current) === 0 })
       return
     }
     for (let frame = 0; frame < Math.max(1, Math.round(ms / FRAME)) * QUICK; frame++) {

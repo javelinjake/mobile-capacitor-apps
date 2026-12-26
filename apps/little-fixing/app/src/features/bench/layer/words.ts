@@ -1,4 +1,4 @@
-import type { Corner, LayerState } from '@ld/little-fixing-core'
+import type { Corner, LayerState, NozzleHeight } from '@ld/little-fixing-core'
 import { paperAt } from '@ld/little-fixing-core'
 
 /** Everything the pages about the first layer say. */
@@ -7,17 +7,27 @@ export const TITLE = 'The first layer'
 
 export type LineSaying = 'waiting' | 'laying' | 'neat' | 'fine' | 'lost'
 
-const LINE: Record<Exclude<LineSaying, 'waiting'>, string> = {
-  laying: 'Keep it flat, like an envelope.',
+/** Short enough to read while you are doing it. */
+const LAYING: Record<NozzleHeight, string> = {
+  low: 'Too low. Let go a bit.',
+  right: 'Keep it flat, like an envelope.',
+  high: 'Too high. Hold it down.',
+}
+const HOW_IT_WENT = {
   neat: 'Flat as an envelope, all the way along.',
   fine: 'It’s a bit wavy, but it’s stuck. That’ll do.',
-  lost: 'It’s coming up off the bed.',
-}
+} as const
 const HOW = 'Hold to lower the nozzle, let go to raise it, and lay it flat.'
 const WHERE = 'Hold to lower the nozzle, let go to raise it, and stay on the lit line.'
 
-export function lineSaying(saying: LineSaying, { isShown }: Pick<LayerState, 'isShown'>): string {
-  return saying === 'waiting' ? isShown ? WHERE : HOW : LINE[saying]
+/** `height` is how it is going, or for a nest, which way it was wrong: nobody can do better without knowing that. */
+export function lineSaying(saying: LineSaying, height: NozzleHeight, { isShown }: Pick<LayerState, 'isShown'>): string {
+  switch (saying) {
+    case 'waiting': return isShown ? WHERE : HOW
+    case 'laying': return LAYING[height]
+    case 'lost': return `Too ${height} for too long. It’s coming up off the bed.`
+    default: return HOW_IT_WENT[saying]
+  }
 }
 export const LONGEST_LINE = WHERE
 

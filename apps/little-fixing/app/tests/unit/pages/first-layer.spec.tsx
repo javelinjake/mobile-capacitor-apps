@@ -115,6 +115,58 @@ describe('laying the first line', () => {
     expect(heard.at(-1)).toBeNull()
   })
 
+  it('calls out when you are too low or too high, and what to do about it, as you go', () => {
+    // 1. Set up: at the bed
+    layingIt(1)
+
+    // 2. Do one thing: hold for too long, let go for too long, and hold again until it is right
+    fireEvent.pointerDown(bed(), { pointerId: 1 })
+    wait(1200)
+    const low = said()
+    fireEvent.pointerUp(bed(), { pointerId: 1 })
+    wait(2500)
+    const high = said()
+    fireEvent.pointerDown(bed(), { pointerId: 1 })
+    for (let tenths = 0; tenths < 20 && said() === high; tenths++)
+      wait(100)
+
+    // 3. Check: each says which it is and which way to go, and nothing is wrong once it is right
+    expect(low).toBe('Too low. Let go a bit.')
+    expect(high).toBe('Too high. Hold it down.')
+    expect(said()).toBe('Keep it flat, like an envelope.')
+  })
+
+  it('is started by the quickest tap there is', () => {
+    // 1. Set up: at the bed
+    layingIt(1)
+
+    // 2. Do one thing: press and let go in the same instant, and leave it alone
+    fireEvent.pointerDown(bed(), { pointerId: 1 })
+    fireEvent.pointerUp(bed(), { pointerId: 1 })
+    wait(WHOLE_LINE)
+
+    // 3. Check: the whole line went down
+    screen.getByRole('button', { name: 'Carry on' })
+  })
+
+  it.each([
+    { was: 'low', does: () => fireEvent.pointerDown(bed(), { pointerId: 1 }) },
+    { was: 'high', does: () => {
+      fireEvent.pointerDown(bed(), { pointerId: 1 })
+      fireEvent.pointerUp(bed(), { pointerId: 1 })
+    } },
+  ])('says it was too $was, when that is what made a nest of it', ({ was, does }) => {
+    // 1. Set up: at the bed
+    layingIt(1)
+
+    // 2. Do one thing: do the same wrong thing from one end to the other
+    does()
+    wait(WHOLE_LINE)
+
+    // 3. Check: you know what to do differently next time
+    expect(said()).toBe(`Too ${was} for too long. It’s coming up off the bed.`)
+  })
+
   it.each([
     { how: 'the button', down: () => fireEvent.pointerDown(holdButton(), { pointerId: 1 }) },
     { how: 'Z', down: () => fireEvent.keyDown(window, { key: 'z' }) },
