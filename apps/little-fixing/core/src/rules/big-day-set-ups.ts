@@ -3,6 +3,7 @@ import type { Patch, Reward } from './quests'
 import type { PlasticId, VillageId, Who } from './types'
 import type { Direction } from './walk'
 import bonfireNight from './big-days/bonfire-night.json'
+import christmasDinner from './big-days/christmas-dinner.json'
 import lanternWalk from './big-days/lantern-walk.json'
 import longTable from './big-days/long-table.json'
 import longestNight from './big-days/longest-night.json'
@@ -84,6 +85,7 @@ const written: Record<string, unknown> = {
   'bonfire-night': bonfireNight,
   // December
   'longest-night': longestNight,
+  'christmas-dinner': christmasDinner,
   // January
   // February
   // March

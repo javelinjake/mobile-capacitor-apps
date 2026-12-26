@@ -11,7 +11,7 @@ import { placeAtTheBigDay } from '../places/big-days'
 import { whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
 import { bigDayGifts, bigDayToDo, finishBigDay, hearFrom, hearOf, lastYearAt, overnight } from '../rules/big-day'
-import { bigDayFor, bigDaySoon, broughtTo, haveBeenTo, haveToldYou, soFarWith } from '../rules/big-day-prints'
+import { bigDayFor, bigDaysSoon, broughtTo, haveBeenTo, haveToldYou, soFarWith } from '../rules/big-day-prints'
 import { setUpOf } from '../rules/big-day-set-ups'
 import { yearOf } from '../rules/calendar'
 import { canGo } from '../rules/jobs'
@@ -42,11 +42,12 @@ function start(village: Village, save: Save, { big: { id }, setUp }: BigDayAt, t
 
 /** Told about it in the two days before, once, by whoever you happen to talk to first. */
 function news(save: Save, who: Who): Outcome | null {
-  const soon = bigDaySoon(save)
-  if (!soon || soon.day === save.day || soFarWith(save, soon.big.id).heard === yearOf(save.day))
-    return null
-  const words = bigDayWords[soon.big.id]!.news[who]
-  return words ? { save: hearOf(save, soon.big.id), says: words.map(entry => ({ who, words: entry })) } : null
+  for (const { big: { id }, day } of bigDaysSoon(save)) {
+    const words = bigDayWords[id]!.news[who]
+    if (words && day !== save.day && soFarWith(save, id).heard !== yearOf(save.day))
+      return { save: hearOf(save, id), says: words.map(entry => ({ who, words: entry })) }
+  }
+  return null
 }
 
 /** What matters most about a big day to somebody you talk to: your part in it, when it is theirs to give you, what they have to say to you, or that there is one. */
@@ -119,12 +120,13 @@ function howItWent(save: Save, words: BigDayWords, id: string, when: 'after' | '
 
 /** The two days before, and the morning of it. Anybody who remembers how you did last time says so as well. */
 function aboutTheNext(save: Save, who: Who): string[] {
-  const soon = bigDaySoon(save)
-  if (!soon || haveBeenTo(save, soon.big.id) || (soon.day === save.day && save.minute >= soon.big.opens))
-    return []
-  const words = bigDayWords[soon.big.id]!
-  const last = lastYearAt(save, soon.big.id)
-  return [...said(last?.went ? words.ends[last.went]?.lastYear : undefined, who), ...said(words.before, who)]
+  return bigDaysSoon(save).flatMap(({ big: { id, opens }, day }) => {
+    if (haveBeenTo(save, id) || (day === save.day && save.minute >= opens))
+      return []
+    const words = bigDayWords[id]!
+    const last = lastYearAt(save, id)
+    return [...said(last?.went ? words.ends[last.went]?.lastYear : undefined, who), ...said(words.before, who)]
+  })
 }
 
 /** What A does to something put out for a big day. */

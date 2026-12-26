@@ -78,6 +78,21 @@ export const BIG_DAY_THINGS: Record<string, readonly string[]> = {
     '..AA...ass..',
     '..A.....s...',
   ],
+  // And a paper hat, with five points, that is not made of paper.
+  'dinner-hats': [
+    '............',
+    '.....PR.....',
+    'PR...PR...PR',
+    'PRR.PRRR.PRR',
+    'PRRRRRRRRRRr',
+    'PRRRRRRRRRRr',
+    'PRAARRAARAAr',
+    'PRAARRAARAAr',
+    'PRRRRRRRRRRr',
+    'rrrrrrrrrrrr',
+    '............',
+    '............',
+  ],
   // January
   // February
   // March

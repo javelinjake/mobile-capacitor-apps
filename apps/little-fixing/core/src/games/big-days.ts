@@ -8,8 +8,8 @@
 // November
 export * as bonfireGame from './bonfire-night'
 
-// October
-export * as lanternGame from './lantern-walk'
+// December
+export * as christmasGame from './christmas-dinner'
 
 // July
 
@@ -17,10 +17,11 @@ export * as lanternGame from './lantern-walk'
 
 // September
 
+// October
+export * as lanternGame from './lantern-walk'
+
 // June
 export * as longTableGame from './long-table'
-
-// December
 export * as longestNightGame from './longest-night'
 
 // May

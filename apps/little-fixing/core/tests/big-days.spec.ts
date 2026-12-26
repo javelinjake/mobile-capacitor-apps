@@ -21,6 +21,8 @@ const seen = scenes.map(({ id }) => id)
 const on = (day: number, minute: number, changes: Partial<Save> = {}) => saveWith({ day, minute, open: everywhere, hasTicket: true, fitted: mended, seen, quests: questsOver, spools: plenty, printers: printers(1), ...changes })
 const wordsOf = (says: readonly { words: string }[]) => says.map(({ words }) => words)
 const someEnd = (id: string) => Object.keys(setUps[id]!.ends)[0]!
+/** Every other one heard about and been to this year, so that two of them in one weekend can be asked about one at a time. */
+const onlyThis = (id: string, year = 1) => Object.fromEntries(built.filter(big => big.id !== id).map(big => [big.id, { year, heard: year, went: someEnd(big.id) }]))
 
 describe.each(each)('%s', (_, big, setUp) => {
   const { id, opens, closes } = big
@@ -31,7 +33,7 @@ describe.each(each)('%s', (_, big, setUp) => {
   it('is mentioned once, by the first person you talk to who knows, from two days before', () => {
     // 1. Set up: three days before, then two, and somebody who would bring it up
     const [teller, other] = tellers as [Who, Who]
-    const [early, inTime] = [on(day - 3, 10 * 60), on(day - 2, 10 * 60)]
+    const [early, inTime] = [on(day - 3, 10 * 60, { bigDays: onlyThis(id) }), on(day - 2, 10 * 60, { bigDays: onlyThis(id) })]
 
     // 2. Do one thing: talk to them on each, and then to somebody else who knows
     const before = talkTo(village, early, teller)
@@ -91,7 +93,7 @@ describe.each(each)('%s', (_, big, setUp) => {
 
   it('gives you something to print in passing, puts it by, and never minds if you did not', () => {
     // 1. Set up: two days before, having been told, with a printer doing nothing
-    const told = talkTo(village, on(day - 2, 10 * 60), tellers[0]!).save
+    const told = talkTo(village, on(day - 2, 10 * 60, { bigDays: onlyThis(id) }), tellers[0]!).save
     const [print] = setUp.prints
 
     // 2. Do one thing: print it, and let it finish
@@ -179,7 +181,7 @@ describe.each(each)('%s', (_, big, setUp) => {
 
   it.each(Object.keys(setUp.ends))('is remembered a year later when it went “%s”', (went) => {
     // 1. Set up: two days before it, a year on
-    const save = on(day + DAYS_IN_A_YEAR - 2, 10 * 60, { bigDays: { [id]: { year: 1, went } } })
+    const save = on(day + DAYS_IN_A_YEAR - 2, 10 * 60, { bigDays: { ...onlyThis(id, 2), [id]: { year: 1, went } } })
     const rememberers = Object.entries(words.ends[went]!.lastYear) as [Who, string | string[]][]
 
     // 2. Do one thing: ask each of the people who would remember

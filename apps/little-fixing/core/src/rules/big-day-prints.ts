@@ -44,14 +44,10 @@ export function haveBeenTo(save: Save, id: string, day = save.day): boolean {
   return year === yearOf(day) && !isGoing
 }
 
-/** The next one, from when people start to talk about it until it closes. */
-export function bigDaySoon(save: Save): BigDayAt | null {
-  for (let day = save.day; day <= save.day + numbers.saysAhead; day++) {
-    const found = bigDayFor(save, day)
-    if (found && !(day === save.day && save.minute >= found.big.closes))
-      return found
-  }
-  return null
+/** The next ones, from when people start to talk about each until it closes. It is nearly always one, and in December it is two in a row. */
+export function bigDaysSoon(save: Save): BigDayAt[] {
+  return Array.from({ length: numbers.saysAhead + 1 }, (_, ahead) => bigDayFor(save, save.day + ahead))
+    .filter((found): found is BigDayAt => found !== null && !(found.day === save.day && save.minute >= found.big.closes))
 }
 
 /** What you made for this year’s, or null for one you have made nothing for. Then somebody lends you theirs. */
@@ -63,13 +59,14 @@ export function broughtTo(save: Save, id: string): string | null {
 /**
  * What there is to print for the next one: once somebody has told you about it, or from the day before whether they have or
  * not. With a choice of two or three, you can change your mind until the day, and the last one you made is the one you bring.
+ * When there are two days in a row it is what there is for both, the first of them first.
  */
-export function toMakeForADay(save: Save): BigDayPrint[] {
-  const soon = bigDaySoon(save)
-  if (!soon || haveBeenTo(save, soon.big.id))
+export const toMakeForADay = (save: Save): BigDayPrint[] => bigDaysSoon(save).flatMap(soon => toMakeFor(save, soon))
+
+function toMakeFor(save: Save, { big: { id: day }, setUp: { prints }, day: on }: BigDayAt): BigDayPrint[] {
+  if (haveBeenTo(save, day))
     return []
-  const { big: { id: day }, setUp: { prints } } = soon
-  const isTold = soFarWith(save, day).heard === yearOf(save.day) || soon.day <= save.day + 1
+  const isTold = soFarWith(save, day).heard === yearOf(save.day) || on <= save.day + 1
   const made = broughtTo(save, day)
   if (!isTold || (made && prints.length === 1))
     return []

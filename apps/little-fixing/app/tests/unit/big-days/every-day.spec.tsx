@@ -60,9 +60,10 @@ describe.each(built)('$name, to look at', ({ id, name, opens, setUp, words, day 
   })
 
   it('has what you print for it on the printer the day before, and A prints it', () => {
-    // 1. Set up: the printer at home, the day before, with nothing else wanted
+    // 1. Set up: the printer at home, the day before, with nothing else wanted, not even for another big day
+    const others = Object.fromEntries(built.filter(big => big.id !== id).map(big => [big.id, { year: 1, went: Object.keys(big.setUp.ends)[0]! }]))
     const spools = { PLA: 4, PETG: 4, TPU: 4, ASA: 4, Nylon: 4 }
-    const page = openPage({ kind: 'printer', printer: 'printer-1' }, { save: { day: day - 1, minute: 9 * 60, open: everywhere, hasTicket: true, spools } })
+    const page = openPage({ kind: 'printer', printer: 'printer-1' }, { save: { day: day - 1, minute: 9 * 60, open: everywhere, hasTicket: true, spools, bigDays: others } })
     const { about } = words.prints[setUp.prints[0]!.id]!
     const isSaid = page.container.textContent.includes(about)
 

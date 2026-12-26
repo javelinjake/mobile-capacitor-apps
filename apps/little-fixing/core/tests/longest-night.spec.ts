@@ -140,7 +140,7 @@ describe('going round on the Longest Night', () => {
     expect([...haveToldYou(save, ID)].sort()).toEqual([...NEIGHBOURS].sort())
     expect(stillToHear(village, save)).toEqual([])
     expect(toTheBigDay(village, save)!.to).toEqual({ room: 'street', thing: `${ID}-tree` })
-    expect(talkBigDay(village, save, 'Len')).toBeNull()
+    expect(talkBigDay(village, save, 'Len')?.says ?? []).not.toContainEqual({ who: 'Len', words: saysToYou(village, save, 'Len') })
   })
 
   it('counts as having been, even if you never go near the tree', () => {

@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import type { BigDayPageProps } from './page-props'
 import { BonfireNightPage } from './bonfire-night/BonfireNightPage'
+import { ChristmasDinnerPage } from './christmas-dinner/ChristmasDinnerPage'
 import { LanternWalkPage } from './lantern-walk/LanternWalkPage'
 import { LongTablePage } from './long-table/LongTablePage'
 import { LongestNightPage } from './longest-night/LongestNightPage'
@@ -21,6 +22,7 @@ export const BIG_DAY_PAGES: Record<string, (props: BigDayPageProps) => ReactNode
   'bonfire-night': BonfireNightPage,
   // December
   'longest-night': LongestNightPage,
+  'christmas-dinner': ChristmasDinnerPage,
   // January
   // February
   // March
