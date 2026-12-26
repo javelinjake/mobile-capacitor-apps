@@ -1,5 +1,5 @@
 import type { AreaId } from '@ld/little-fixing-core'
-import { bigDayWords, longTableGame as game, village } from '@ld/little-fixing-core'
+import { bigDayWords, longTableGame as game, village, yearOf } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { marbleWords } from '@/features/big-days/long-table/words'
@@ -267,15 +267,15 @@ describe('the Long Table', () => {
 
   it('sits everybody who came somewhere else each year, and nobody who did not', () => {
     // 1. Set up: this year with everywhere open, this year with only the high street and the harbour, and next year
-    const everywhere = village.areas.map(({ id }) => id)
-    /** The gull gives them away: with every table level but one he is on the head of whoever sits there. */
-    const seatsIn = (patch: { day: number, open: AreaId[] }) => {
-      const { needs } = game.longTableFor({ ...openPage(PAGE, { save: patch, here: HERE }).shown().save })
-      cleanup()
+    const [everywhere, seed] = [village.areas.map(({ id }) => id), 7]
+    /** The gull gives them away: with every table level but one he is on the head of whoever sits there. The rings are as you left them, so that nobody has to put them there. */
+    const seatsIn = ({ day, open }: { day: number, open: AreaId[] }) => {
+      const { needs } = game.longTableFor({ seed, day })
       return needs.flatMap((need, dip) => {
         if (need === 0)
           return []
-        levelIt(openPage(PAGE, { save: { ...save, hasTicket: true, ...patch }, here: HERE }), needs.map((rings, table) => table === dip ? 0 : rings))
+        const bookmark = game.asBookmark(needs.map((rings, table) => table === dip ? 0 : rings))
+        openPage(PAGE, { save: { ...save, seed, day, open, hasTicket: true, bigDays: { 'long-table': { year: yearOf(day), went: 'left', isGoing: true, bookmark } } }, here: HERE })
         const [, who] = /a gull on (.+) head/.exec(screen.getByTestId('big-day-picture').getAttribute('aria-label')!)!
         cleanup()
         return [`${dip + 1} ${who}`]
