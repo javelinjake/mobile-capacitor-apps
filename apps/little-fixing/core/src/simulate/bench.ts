@@ -3,6 +3,7 @@ import type { Kind } from './kinds'
 import { FIT_STOPS, fitAt, fitSkill, loseLayer, settle, toSettle } from '../bench'
 import { createDice } from '../rules/dice'
 import { find } from '../rules/items'
+import { printsOn } from '../rules/printers'
 import { startPrint, whyNot } from '../rules/printing'
 
 /** What each kind of player makes of the bench. Whatever comes out, the job gets printed. */
@@ -51,5 +52,5 @@ export function startJob(village: Village, save: Save, { bench }: Kind, { printe
 
 /** How many skills were settled for the prints that were started between one save and the next. */
 export function countSettled(before: Save, after: Save): number {
-  return after.printers.reduce((count, { id, job }) => count + (before.printers.some(printer => printer.id === id && !printer.job) ? job?.skills?.length ?? 0 : 0), 0)
+  return after.printers.reduce((count, { id, job }) => count + (before.printers.some(printer => printer.id === id && !printer.job) ? printsOn(job).reduce((sum, { skills = [] }) => sum + skills.length, 0) : 0), 0)
 }

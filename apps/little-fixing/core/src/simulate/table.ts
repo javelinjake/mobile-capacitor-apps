@@ -1,9 +1,11 @@
-import type { GearId, Village } from '../rules/types'
+import type { GearId, PlaceId, Village } from '../rules/types'
 import type { Kind } from './kinds'
 import type { Played } from './play'
 import type { Milestone, Missed } from './year'
 import { monthOf } from '../rules/calendar'
 import { countFitted, isDone } from '../rules/items'
+import { earnedInAMonth, workingIn } from './business'
+import { grid } from './columns'
 import { partsFor } from './kinds'
 import { daysOf, furthestOff, IN_ITS_MONTH, NEAR_ENOUGH } from './year'
 
@@ -39,6 +41,10 @@ export interface Summary {
   emptyMornings: number
   /** Games in which everything up to the second works bay was bought. */
   boughtAll: number
+  /** In each place of work, the share of days each printer had something on, the busiest first. */
+  working: Partial<Record<PlaceId, number[]>>
+  /** Pounds that came in each month from May. */
+  earned: number[]
 }
 
 /** The middle one, or halfway between the middle two. */
@@ -76,6 +82,8 @@ export function summarise(village: Village, kind: Kind, games: readonly Played[]
     may: middle(({ may }) => may / 60),
     emptyMornings: Math.max(...games.map(({ emptyMornings }) => emptyMornings)),
     boughtAll: games.filter(({ save, moved }) => moved['works-2'] !== undefined && ALL_OF_IT.every(id => save.gear.includes(id))).length,
+    working: workingIn(village, games),
+    earned: earnedInAMonth(games),
   }
 }
 
@@ -89,11 +97,6 @@ const SPEC: Record<string, [string, string, string]> = {
 }
 /** The one row where the parts are not the spec's as well. */
 const SPEC_PARTS: Record<string, number> = { 'Only the parts the story needs': 23 }
-
-function grid(rows: readonly (readonly string[])[]): string {
-  const widths = rows[0]!.map((_, column) => Math.max(...rows.map(row => row[column]!.length)))
-  return rows.map(row => row.map((cell, column) => cell.padEnd(widths[column]!)).join('  ').trimEnd()).join('\n')
-}
 
 const round = (number: number) => String(Math.round(number * 10) / 10)
 

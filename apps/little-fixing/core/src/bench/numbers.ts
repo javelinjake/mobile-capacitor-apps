@@ -6,7 +6,8 @@ import numbers from './numbers.json'
  * nozzle moves `lowersBy` and `raisesBy` of them a second. The room a part has is in millimetres. `mostSkills` is as many
  * as any one job asks for, and about one time in `kindWordsOneIn` somebody has a kind word for a thing that came out wrong.
  * Printing with props takes `propsTake` out of 100 of what it takes without. `newBoards` and `newDrawings` are for making up
- * puzzles, and `gearsToUse` is how often a made-up board wants two, three or four.
+ * puzzles, and `gearsToUse` is how often a made-up board wants two, three or four. A plate takes `squareTakes` village
+ * minutes for each square of its tallest block, and a good way to pack one is the best of `goodTries`.
  */
 export const {
   knack: KNACK,
@@ -18,6 +19,7 @@ export const {
   corners: CORNERS,
   way: WAY,
   shape: SHAPE,
+  plate: PLATE,
   newBoards: NEW_BOARDS,
   newDrawings: NEW_DRAWINGS,
 } = numbers

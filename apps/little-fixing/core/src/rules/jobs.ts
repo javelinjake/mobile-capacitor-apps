@@ -3,6 +3,7 @@ import { NEAT_PAYS_MORE } from '../bench/numbers'
 import { createDice } from './dice'
 import { printKey } from './finishes'
 import { everyPart, find, forSale, isDone } from './items'
+import { printing } from './printers'
 import { bank } from './takings'
 
 /**
@@ -105,14 +106,17 @@ export function measure(save: Save, partId: string): Save {
 /** A print of this part for whoever asked, and not one of the copies you sell. */
 export const isForJob = (partId: string) => (print: Print) => print.part === partId && print.for === undefined
 
+/** How many of the plates you have laid out, and not started, have one on for this job. */
+export const platesWith = (save: Save, partId: string): number => save.plates.filter(({ things }) => things.some(({ item, for: whoFor }) => item === partId && whoFor === undefined)).length
+
 /** How many more to print for this job: none once a copy is on its way, and for the lens gear up to all eight. */
 export function stillToPrint(village: Village, save: Save, partId: string): number {
   if (!save.asked.includes(partId))
     return 0
   const { pieces = 1 } = find(village, partId)
   const wanted = isDone(village, save, partId) ? 1 : pieces - (save.fitted[partId]?.pieces ?? 0)
-  const copies = [...save.printers.flatMap(({ job }) => job ?? []), ...save.shelf, ...save.carrying].filter(isForJob(partId))
-  return Math.max(0, wanted - copies.length)
+  const copies = [...printing(save), ...save.shelf, ...save.carrying].filter(isForJob(partId))
+  return Math.max(0, wanted - copies.length - platesWith(save, partId))
 }
 
 /** In the notebook again because you want to do it better. Nobody asked, it pays nothing, and the one that is in still works. */

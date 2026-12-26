@@ -27,6 +27,7 @@
   "corners": { "howMany": 4, "stops": 9 },
   "way": { "propsTake": 133 },
   "shape": { "wrongStillFine": 2 },
+  "plate": { "squareTakes": 180, "goodTries": 200, "tallestTried": 3 },
   "newBoards": {
     "gearsToUse": { "2": 35, "3": 45, "4": 20 },
     "fewestPegs": 5,

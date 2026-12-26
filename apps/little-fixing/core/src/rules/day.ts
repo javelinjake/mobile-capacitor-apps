@@ -1,10 +1,10 @@
 import type { Save, Village } from './types'
+import { morningBoxes } from './boxes'
 import { BEDTIME, DAY_STARTS, FULL_DAY, NOD_OFF } from './calendar'
 import { createDice } from './dice'
 import { letThemHelp } from './helpers'
 import { find, isDone, pegboard } from './items'
 import { isFreeToAsk, wantsAnother } from './jobs'
-import { morningOrders } from './order-book'
 import { runPrinters } from './printing'
 
 /** Time only ever passes here, in village minutes: never from the phone's own clock. */
@@ -43,12 +43,12 @@ function untilNext(save: Save): number {
 
 /**
  * 7am tomorrow. Prints finish overnight, with Dev starting more as they do. A part in the wrong plastic may have given
- * way, the day's orders are in, and whoever helps by day is already at it.
+ * way, the day's boxes are in, and whoever helps by day is already at it.
  */
 function toMorning(village: Village, save: Save): Save {
   const night = run(village, save, FULL_DAY + DAY_STARTS - save.minute)
   const morning = { ...night, day: save.day + 1, minute: DAY_STARTS, today: [] }
-  return letThemHelp(village, morningOrders(village, withNewJobs(village, morning)))
+  return letThemHelp(village, morningBoxes(village, withNewJobs(village, morning)))
 }
 
 /** What a morning puts in the notebook by itself: whatever has given way, and after the ending, another of something. */

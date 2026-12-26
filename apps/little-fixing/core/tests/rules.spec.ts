@@ -3,6 +3,7 @@ import type { Rules, Save, Village } from '../src/rules/types'
 import { describe, expect, it, vi } from 'vitest'
 import { lightAt } from '../src/clock'
 import { sleepsInUntil } from '../src/play/sleeping-in'
+import { boxesToday, morningBoxes } from '../src/rules/boxes'
 import { buyGear, buySpool, gearCosts, spoolCosts } from '../src/rules/buying'
 import { passTime, sleep } from '../src/rules/day'
 import { openParcel, PATS_VAN, placeOrder } from '../src/rules/deliveries'
@@ -10,8 +11,8 @@ import { copySells } from '../src/rules/finishes'
 import { helpers, STALL_SELLS } from '../src/rules/helpers'
 import { uses } from '../src/rules/items'
 import { fit, isFreeToAsk } from '../src/rules/jobs'
-import { ordersItHolds, ordersToday } from '../src/rules/order-book'
-import { boxUp } from '../src/rules/orders'
+import { boxUp } from '../src/rules/parcels'
+import { BIG_PLATE, plateSize } from '../src/rules/printers'
 import { isQuiet, printMinutes, saleMinutes, whyNot } from '../src/rules/printing'
 import { newSave } from '../src/rules/save'
 import { shellsEarned } from '../src/rules/shells'
@@ -29,8 +30,18 @@ vi.mock('../src/rules/village.json', async (original) => {
     asking: { fewestMornings: 5, mostMornings: 5 },
     plastic: { printsInASpool: 12, printsForABigPart: 2, wrongOneCracksFrom: 2, wrongOneCracksBy: 4 },
     carrying: { backpack: 3, bike: 6 },
-    printers: { nextSmallOneDearerBy: 50, travellingTakes: 200, travellingLongest: 30 },
-    orders: { aDay: 1, partsForOneMore: 10, shopPartsForOneMore: 4, withVisitors: 7, onMarketDay: 20, aPrinterSpace: 10, boxingTakes: 1 },
+    printers: { nextSmallOneDearerBy: 50, travellingTakes: 200, travellingLongest: 30, plates: { small: 6, large: 9, smallWithReward: 7 } },
+    boxes: {
+      aDay: 2,
+      secondFromParts: 3,
+      withVisitors: 4,
+      onMarketDay: 10,
+      bookHolds: 3,
+      small: { fewest: 9, most: 9 },
+      large: { fromParts: 1, outOfAHundred: 100, fewest: 18, most: 18, plastics: ['PLA'] },
+      mostDraws: 60,
+      boxingTakes: 1,
+    },
     stall: { opens: 1000, closes: 1100, sells: 6, fewestToTalk: 2, mostToTalk: 2, paysFrom: 50, paysTo: 50, knocksOff: 50 },
     helpers: { devAtPrinters: 3, martaAtParts: 2, patternsSave: 50 },
     shells: { partsForOne: 2 },
@@ -135,18 +146,34 @@ describe('a number changed in village.json', () => {
     expect(answers).toEqual([80, 'too-big'])
   })
 
-  it('changes how many orders come, how many wait, and how long one takes to pack', () => {
-    // 1. Set up: a Monday, with nothing fitted, ten parts, ten and the shop, the train, and the market on a Friday
-    const saves = [{}, { fitted: first(10) }, { fitted: first(10), place: 'shop' as const }, { fitted: fitted('ticket-machine-gear') }, { fitted: fitted('lantern-clips'), day: 5 }].map(saveWith)
-    const parcel = saveWith({ shelf: [{ part: 'gate-handle', plastic: 'ASA', for: 'order-1' }] })
+  it('changes how many boxes come, how many wait, and how long one takes to tape up', () => {
+    // 1. Set up: a Monday, with nothing fitted, two parts, three, the train, and the market on a Friday
+    const saves = [{}, { fitted: first(2) }, { fitted: first(3) }, { fitted: fitted('ticket-machine-gear') }, { fitted: fitted('lantern-clips'), day: 5 }].map(saveWith)
+    const parcel = saveWith({ shelf: [{ part: 'gate-handle', plastic: 'ASA', for: 'box-1' }] })
 
-    // 2. Do one thing: count the morning's orders, and what the box holds, and pack one
-    const orders = saves.map(save => ordersToday(village, save))
+    // 2. Do one thing: count what is due each morning, tape one up, and see what a Friday brings
+    const boxes = saves.map(save => boxesToday(village, save))
     const packed = boxUp(village, parcel)
+    const friday = morningBoxes(village, { ...saves[4]!, open: ['home', 'street'] })
 
-    // 3. Check: one a day, and one, two, seven and twenty more. Two spaces hold twenty, and packing takes a minute
-    expect(orders).toEqual([1, 2, 4, 8, 21])
-    expect([ordersItHolds(village, saveWith()), packed.minute - parcel.minute]).toEqual([20, 1])
+    // 3. Check: two a day, and one, four and ten more. The book holds three, and the tape takes a minute
+    expect(boxes).toEqual([2, 2, 3, 6, 12])
+    expect([friday.boxes.length, packed.minute - parcel.minute]).toEqual([3, 1])
+  })
+
+  it('changes how big a plate is, and how much is in a box', () => {
+    // 1. Set up: a village with only a small printer, one with a large one, and one with the reward from the works
+    const large = { id: 'large', kind: 'large' as const, job: null }
+    const saves = [{}, { printers: [large], fitted: first(1) }, { rewards: [BIG_PLATE] }].map(change => saveWith({ ...change, day: 2, open: ['home', 'street'] }))
+
+    // 2. Do one thing: measure the plates, and see what is in the first box of the morning
+    const sizes = saves.map(save => [plateSize(village, save, 'small'), plateSize(village, save, 'large')])
+    const boxes = saves.map(save => morningBoxes(village, save).boxes[0]!)
+
+    // 3. Check: the sizes and the numbers from the changed file, and with a large printer every box is a large one in PLA
+    expect(sizes).toEqual([[6, 9], [6, 9], [7, 9]])
+    expect(boxes.map(({ pieces, isLarge }) => [pieces.length, isLarge ?? false])).toEqual([[9, false], [18, true], [9, false]])
+    expect(boxes[1]!.plastic).toBe('PLA')
   })
 
   it('changes the stall: its hours, how much goes, who stops, and what they will pay', () => {

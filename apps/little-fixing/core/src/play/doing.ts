@@ -28,7 +28,7 @@ export function printJob(village: Village, save: Save, printer: string, part: st
   return started(village, save, startPrint(village, save, printer, part, plastic, bench), printer)
 }
 
-/** Printing a copy to sell: for an order, or for the stall, where it can be in a finish. */
+/** Printing one copy to sell: something big out of a box, or anything for the stall, where it can be in a finish. */
 export function printCopy(village: Village, save: Save, printer: string, item: string, whoFor: string, finish?: FinishId): Outcome {
   return started(village, save, startSale(village, save, printer, item, whoFor, finish), printer)
 }

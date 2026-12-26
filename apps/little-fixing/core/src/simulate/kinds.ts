@@ -16,11 +16,15 @@ export interface Kind {
   finds: boolean
   /** How they are at the bench: always right, whatever happens to come out, or whichever button gets it over with. */
   bench: 'neat' | 'careless' | 'lazy'
+  /** How they lay out a box: as well as it goes, as it comes and with something for the stall in the corners, with “Fill it for me”, or not at all. */
+  plates: 'well' | 'lazy' | 'filled' | 'none'
   /** Orders filament by van the day before, once Pat has told them how. */
   ordersAhead: boolean
+  /** Buys the third bay, and a printer for every space there is, whether or not there is anything to put on it. */
+  buysEveryPrinter?: boolean
 }
 
-const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, picks: 'right', finds: false, bench: 'neat', ordersAhead: false }
+const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, picks: 'right', finds: false, bench: 'neat', plates: 'well', ordersAhead: false }
 
 export const KINDS: Kind[] = [
   everything,
@@ -38,6 +42,18 @@ export const CARELESS: Kind = { ...everything, name: 'Careless at the bench', be
 
 /** Does everything, and settles for whatever the page opened on. */
 export const LAZY: Kind = { ...everything, name: 'Always takes the lazy way out', bench: 'lazy' }
+
+/** Lays every box out by hand, and never turns anything over. */
+export const LAYS_AS_IT_COMES: Kind = { ...everything, name: 'Lays plates out as they come', plates: 'lazy' }
+
+/** Presses “Fill it for me”, every time. */
+export const FILL_IT_FOR_ME: Kind = { ...everything, name: 'Fill it for me', plates: 'filled' }
+
+/** Mends everything, sells on the stall, and never prints a thing that anybody orders. */
+export const IGNORES_BOXES: Kind = { ...everything, name: 'Ignores boxes altogether', plates: 'none' }
+
+/** Buys every printer there is room for, the day there is the money. For seeing whether the last of them has anything to do. */
+export const BUYS_EVERY_PRINTER: Kind = { ...everything, name: 'Buys every printer', buysEveryPrinter: true }
 
 /** Never goes out for a spool that could be on the step in the morning. */
 export const ORDERS_THE_NIGHT_BEFORE: Kind = { ...everything, name: 'Orders filament the night before', ordersAhead: true }

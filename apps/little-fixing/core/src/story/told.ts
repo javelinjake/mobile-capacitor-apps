@@ -41,7 +41,7 @@ export const noddedOffSitting: Line[] = [tell('You nod off sitting up, on top of
 export const nothingReady: Line[] = [tell('Nothing’s on the printers. It’s a very quiet room without them.')]
 
 export function readyThisMorning(count: number): Line[] {
-  return [tell(count === 1 ? 'One print finished in the night. It’s waiting for you.' : `${count} prints finished in the night. They’re waiting in a row.`)]
+  return [tell(count === 1 ? 'Something finished in the night. It’s waiting for you.' : `${count} things finished in the night. They’re waiting in a row.`)]
 }
 
 // Printing.
@@ -222,7 +222,7 @@ export const first = {
   wander: [tell('Go where you like from here. For footprints to a job, press B and tap “Show me” beside it.')],
   find: [tell('Nobody’s asked you to mend it. But it’s broken, and you’ve got a printer. It goes in your notebook.')],
   neat: [tell('The hook on your pegboard has gone brass. It does that when everything about a job was right.')],
-  order: [tell('An order. Print it, box it, and take it to Pat. It’ll wait as long as it takes.')],
+  order: [tell('An order. It’s a box of things, all for one person. Print them, and take it to Pat. There’s no rush.')],
   bed: [tell('Sit on your bed and the time goes by quicker. You’ll get up when something’s ready.')],
   crack: [tell('The wrong plastic gives way sooner or later. Nobody minds. Print it again.')],
   bench: [tell('Plug the travelling printer in here. It’s slower than the ones at home, and only does small things.')],
@@ -240,5 +240,5 @@ export const changes: Record<string, Line[]> = {
   'stall-pegs': [tell('The stall’s up. It’s you and Bex, on the pier, every Saturday evening.')],
   'ticket-machine-gear': [tell('One train a day, with people on it. More of them want things than you’d think.')],
   'pattern-drawer-pulls': [tell('With the old patterns to work from, the things you sell print quicker.')],
-  'belt-roller': [tell('The belt packs the orders by itself now. You can go and watch. People do.')],
+  'belt-roller': [tell('The belt packs the boxes by itself now. You can go and watch. People do.')],
 }

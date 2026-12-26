@@ -25,13 +25,13 @@ describe('the free month', () => {
     // 1. Set up: ten villages, and somebody who only does what people ask
     const seeds = Array.from({ length: 10 }, (_, seed) => seed + 1)
 
-    // 2. Do one thing: play May in each, and note each day with something to mend, and each with an order to print
+    // 2. Do one thing: play May in each, and note each day with something to mend, and each with a box to print
     const mays = seeds.map((seed) => {
       const [mending, orders] = [new Set<number>(), new Set<number>()]
       play(newSave(seed), ({ day }) => day > DAYS_IN_A_MONTH, 60, NO_TICKET, (save) => {
         if (toMend(save).length > 0)
           mending.add(save.day)
-        if (save.orders.length > 0)
+        if (save.boxes.length > 0)
           orders.add(save.day)
       })
       return { mending, orders }
@@ -52,7 +52,7 @@ describe('the free month', () => {
     const mornings: { day: number, line: string, toDo: number }[] = []
     while (save.day < DAYS_IN_A_MONTH) {
       save = sleep(village, { ...save, minute: 21 * 60 })
-      mornings.push({ day: save.day, line: guide(village, save).words, toDo: save.orders.length + toMend(save).length })
+      mornings.push({ day: save.day, line: guide(village, save).words, toDo: save.boxes.length + toMend(save).length })
     }
 
     // 3. Check: there is always something, and the line never says to have a wander

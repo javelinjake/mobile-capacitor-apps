@@ -3,7 +3,6 @@ import type { PlasticId, Save, Village } from '../rules/types'
 import type { Errand } from './errands'
 import type { Kind } from './kinds'
 import { BLANK_SLIP, canOrder, onTheStep, openParcel, PATS_VAN, placeOrder, plasticsByVan, spoolsOn, whyNotOrder } from '../rules/deliveries'
-import { helpers, KEPT_BACK } from '../rules/helpers'
 import { PRINTS_A_SPOOL } from '../rules/items'
 import { canGo } from '../rules/jobs'
 import { plasticWanted } from './printing'
@@ -12,7 +11,7 @@ import { plasticWanted } from './printing'
 
 /** Real seconds to hear about the van, to fill in a slip, and to open what came. */
 export const VAN_TAKES = { hear: 14, order: 12, open: 6 }
-/** They like to have this many prints of everything over what is waiting, and over what helpers keep back. */
+/** They like to have this many prints of everything over what is waiting. */
 const IN_HAND = 6
 
 /** Pat's scene about the van. The simulation plays no scenes, so this is the one thing it says that matters. */
@@ -28,11 +27,10 @@ export function vanErrands(village: Village, save: Save, { ordersAhead }: Kind):
 function slipFor(village: Village, save: Save, kind: Kind): Slip {
   const { spoolsGoIn, mostSpools } = village.rules.deliveries
   const wanted = plasticWanted(village, save, kind)
-  const enough = IN_HAND + (helpers(village, save).some(who => who === 'Bex' || who === 'Dev') ? KEPT_BACK : 0)
   const left = plasticsByVan(village, save).map(({ id }) => ({ id, prints: save.spools[id] - wanted[id] }))
   const spools: Partial<Record<PlasticId, number>> = {}
   let slip = BLANK_SLIP
-  while (spoolsOn(slip) < mostSpools && left.some(({ prints }) => prints < enough)) {
+  while (spoolsOn(slip) < mostSpools && left.some(({ prints }) => prints < IN_HAND)) {
     for (let count = 0; count < spoolsGoIn; count++) {
       const least = left.reduce((best, each) => each.prints < best.prints ? each : best)
       spools[least.id] = (spools[least.id] ?? 0) + 1

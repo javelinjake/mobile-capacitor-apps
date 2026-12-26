@@ -198,7 +198,7 @@ describe('the lens gear', () => {
     const [atPrinter, atShelf] = [printer, shelf].map(target => press(village, pieces, target, 0))
 
     // 3. Check: the printer opens, the order is boxed, and nobody says your hands are full
-    expect([labelFor(village, pieces, printer), labelFor(village, pieces, shelf)]).toEqual(['Use the printer', 'Box up the orders'])
+    expect([labelFor(village, pieces, printer), labelFor(village, pieces, shelf)]).toEqual(['Use the printer', 'Tape up the boxes'])
     expect(atPrinter!.then).toEqual({ kind: 'printer', printer: 'printer-1' })
     expect(atShelf!.save.carrying).toHaveLength(2)
   })

@@ -33,9 +33,10 @@ function checkFit({ name, fit, fitClue = '' }: Part): string[] {
 
 /**
  * What a part has to say about itself before a skill can ask about it. The first layer goes by the printer, and needs
- * nothing. Which way up, a drawing and a board of pegs each have an answer, and those are looked at in `puzzles.ts`.
+ * nothing. Which way up, a drawing and a board of pegs each have an answer, and those are looked at in `puzzles.ts`. What
+ * goes on a plate is in `blocks.ts`.
  */
-const GOES_BY: Partial<Record<SkillId, 'fit' | 'block'>> = { fit: 'fit', plate: 'block' }
+const GOES_BY: Partial<Record<SkillId, 'fit'>> = { fit: 'fit' }
 
 function checkSkills(part: Part): string[] {
   const { name, skills = [], eachPiece = [], pieces } = part

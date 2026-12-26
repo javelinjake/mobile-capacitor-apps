@@ -2,6 +2,7 @@ import type { Save, Who } from '../rules/types'
 import type { Direction, Tile, Ways } from '../rules/walk'
 import type { Door, Room, Thing } from './types'
 import { ahead, facing, waysFrom } from '../rules/walk'
+import { printerAt } from './stands'
 
 /** What is on a tile, and where a tap takes you. */
 
@@ -26,7 +27,7 @@ function isCleared(save: Save, thing: Thing): boolean {
 export function isThere(save: Save, thing: Thing): boolean {
   if (thing.when && !thing.when(save))
     return false
-  return thing.use.kind !== 'printer' || save.printers.filter(printer => printer.kind !== 'travelling').length > thing.use.slot
+  return thing.use.kind !== 'printer' || printerAt(save, thing.use.slot) !== undefined
 }
 
 export function doorOn(room: Room, tile: Tile): Door | null {

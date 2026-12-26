@@ -57,5 +57,5 @@ function somethingNew(village: Village, save: Save): Outcome {
     return firstTime(save, 'crack')
   if (isSaturday(save.day) && hasStall(save) && !save.seen.includes('first-stall'))
     return firstTime(save, 'stall')
-  return save.orders.length > 0 ? firstTime(save, 'order') : { save, says: [] }
+  return save.boxes.length > 0 ? firstTime(save, 'order') : { save, says: [] }
 }

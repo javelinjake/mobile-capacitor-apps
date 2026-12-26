@@ -9,9 +9,9 @@ import { whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
 import { gearCosts, hasOneSpare, whyNotGear, whyNotPlace, whyNotSpool } from '../rules/buying'
 import { FULL_DAY } from '../rules/calendar'
-import { ownPrinters } from '../rules/helpers'
-import { find, salePlastic, uses } from '../rules/items'
-import { isQuiet, orderStage, whyNotSale } from '../rules/printing'
+import { find, uses } from '../rules/items'
+import { ownPrinters } from '../rules/printers'
+import { isQuiet } from '../rules/printing'
 import { partWords } from '../story/parts'
 import { couldOrder, isOnTheStep, onItsWay, PARCEL_WAITING } from './ordering'
 
@@ -79,7 +79,7 @@ function needsLargePrinter(village: Village, save: Save, id: string): Next {
 const orOrder = (village: Village, save: Save, plastic?: PlasticId) => couldOrder(village, save, plastic) ? ', or order some' : ''
 
 /** For anybody who could not print a thing without it. */
-const PATS_SPARE: Next = { words: 'Pat has a spool going spare', to: counterOf('Pat') }
+export const PATS_SPARE: Next = { words: 'Pat has a spool going spare', to: counterOf('Pat') }
 
 /** The next piece of something, with none left of what the ones already in it are made of. By now that is no secret. */
 function moreOfTheSame(village: Village, save: Save, id: string): Next | null {
@@ -87,16 +87,21 @@ function moreOfTheSame(village: Village, save: Save, id: string): Next | null {
   const isPartWay = save.asked.includes(id) && save.fitted[id] && save.fitted[id].pieces < (part.pieces ?? 1)
   if (!isPartWay || save.fitted[id]!.plastic !== part.plastic || save.spools[part.plastic] >= uses(part))
     return null
-  if (isOnTheStep(save, part.plastic))
+  return needsMore(village, save, part.plastic)
+}
+
+/** More of one plastic, where there is no question which. Null when there is no getting any just now. */
+export function needsMore(village: Village, save: Save, plastic: PlasticId): Next | null {
+  if (isOnTheStep(save, plastic))
     return PARCEL_WAITING
-  const coming = onItsWay(save, part.plastic)
+  const coming = onItsWay(save, plastic)
   if (coming)
     return coming
-  const { soldBy } = village.plastics.find(plastic => plastic.id === part.plastic)!
-  if (!whyNotSpool(village, save, part.plastic))
-    return { words: `You need more ${part.plastic}. ${soldBy} sells it${orOrder(village, save, part.plastic)}`, to: counterOf(soldBy) }
+  const { soldBy } = village.plastics.find(({ id }) => id === plastic)!
+  if (!whyNotSpool(village, save, plastic))
+    return { words: `You need more ${plastic}. ${soldBy} sells it${orOrder(village, save, plastic)}`, to: counterOf(soldBy) }
   // Dov has none until his reel is mended, and the van has it all the same.
-  return couldOrder(village, save, part.plastic) ? { words: `You need more ${part.plastic}. Order some from your notebook`, to: null } : null
+  return couldOrder(village, save, plastic) ? { words: `You need more ${plastic}. Order some from your notebook`, to: null } : null
 }
 
 /**
@@ -115,26 +120,4 @@ function outOfPlastic(village: Village, save: Save): Next {
   if (spool)
     return { words: `You’re out of plastic. ${spool.soldBy} sells it${orOrder(village, save)}`, to: counterOf(spool.soldBy) }
   return { words: 'Saving up for more plastic', to: null }
-}
-
-/** What the orders in the book need next: printing, or the plastic to print them in, which everybody knows. */
-export function ordersToPrint(village: Village, save: Save, workshop: (slot: number) => Goal): Next | null {
-  const waiting = save.orders.filter(({ id }) => orderStage(save, id) === 'not-started')
-  const lacking = new Set<PlasticId>()
-  for (const { item } of waiting) {
-    for (const [slot, { id }] of ownPrinters(save).entries()) {
-      const reason = whyNotSale(village, save, id, item)
-      if (!reason)
-        return { words: `${waiting.length} ${waiting.length === 1 ? 'order' : 'orders'} to print`, to: workshop(slot) }
-      if (reason === 'no-plastic')
-        lacking.add(salePlastic(village, save, item))
-    }
-  }
-  if ([...lacking].some(plastic => isOnTheStep(save, plastic)))
-    return PARCEL_WAITING
-  // Nothing to go out for when it is in the van already.
-  const spool = village.plastics.find(({ id }) => lacking.has(id) && !onItsWay(save, id) && !whyNotSpool(village, save, id))
-  if (spool)
-    return { words: `You need more ${spool.id} for the orders`, to: counterOf(spool.soldBy) }
-  return hasOneSpare(village, save) ? PATS_SPARE : null
 }

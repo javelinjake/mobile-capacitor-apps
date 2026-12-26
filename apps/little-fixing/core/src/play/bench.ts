@@ -1,7 +1,8 @@
+import type { PlateState } from '../bench'
 import type { BenchId, BenchResult, PlasticId, Print, Save, SkillId, Village, Who } from '../rules/types'
 import type { Line } from '../story/types'
 import type { Outcome } from './outcome'
-import { KIND_WORDS_ONE_IN, loseLayer, printRing, settle, theUsualWay, toSettle } from '../bench'
+import { howItFilled, KIND_WORDS_ONE_IN, laidOf, loseLayer, printRing, settle, tallest, theUsualWay, toSettle } from '../bench'
 import { find } from '../rules/items'
 import { isMadeNeatly } from '../rules/jobs'
 import { doAgain, whatShows } from '../rules/neat'
@@ -26,6 +27,14 @@ export function taught(save: Save, skill: SkillId): Outcome {
 /** A page for one skill is finished. What it came to goes with the next print of this. */
 export function settled(village: Village, save: Save, part: string, skill: SkillId, result: BenchResult, printer?: string): Outcome {
   return quietly(settle(village, save, part, skill, result, printer))
+}
+
+/** The same for a plate of pieces. How high they stand goes with the print as well, because that is what it takes its time from. */
+export function plateSettled(village: Village, save: Save, part: string, plate: PlateState, printer?: string): Outcome {
+  const after = plate.isSettled ? settle(village, save, part, 'plate', howItFilled(plate), printer) : save
+  if (after === save)
+    return quietly(save)
+  return quietly({ ...after, settled: { ...after.settled, [part]: { ...after.settled[part], tall: tallest(laidOf(plate)) } } })
 }
 
 /** One press, once you know the skill well enough for the button to be there. */
