@@ -5,6 +5,10 @@ const mags = voice('Mags')
 const kit = voice('Kit')
 const noor = voice('Noor')
 const dov = voice('Dov')
+const len = voice('Len')
+const sunita = voice('Sunita')
+const joyce = voice('Joyce')
+const fitz = voice('Fitz')
 
 /** June. Eight tables down the middle of a quay that slopes, and one jug of gravy. */
 export const longTable: BigDayWords = {
@@ -107,7 +111,7 @@ export const longTable: BigDayWords = {
     spilt: {
       inShort: 'The gravy went its own way.',
       says: [
-        tell('The jug goes off on its own, slows down, thinks about it, and lies down on its side.'),
+        tell('Gravy goes where gravy likes, which is down, and along, and then in a circle round somebody’s chair.'),
         tell('There’s a silence. Then somebody laughs, and then somebody gets the bread out.'),
         mags('BREAD! Everybody get some bread! It’s not spilt! It’s SERVED!'),
       ],
@@ -198,6 +202,15 @@ export const longTable: BigDayWords = {
   },
   prints: {
     'table-rings': { carry: 'the table rings', about: 'Twelve rings, a finger thick, to go under the legs at the Long Table on Saturday.' },
+  },
+  // At your elbow while you are at it, for what is so just now: one for this year, and one for the next.
+  also: {
+    gull: [noor('The gull sits where the gravy’s going. He isn’t allowed.'), joyce('He sits on whoever’s next for gravy. Clever bird.')],
+    kit: [kit('He’s on my head. That’s my table. Nobody move.'), kit('He’s picked me. I’ve never been picked for anything.')],
+    high: [len('That one’s too high now. It’s got above itself.'), fitz('That one’s proud. I know proud. I grow marrows.')],
+    allOut: [dov('That’s twelve out. One’s on the wrong leg. No refunds.'), noor('That is all twelve out. One of them is out of order.')],
+    nearly: [sunita('Only the one now, love. Don’t look at it too hard.'), joyce('Just the one left. It’s gone quiet. I like it quiet.')],
+    level: [mags('Is that LEVEL? Nobody BREATHE! Where’s my jug?'), mags('That’s FLAT! That’s flatter than my singing! JUG!')],
   },
   answers: {
     kit: [

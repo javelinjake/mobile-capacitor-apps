@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { longTableGame } from '../src'
+import { bigDayWords, longTableGame } from '../src'
 
-const { addRing, asBookmark, besideIt, fromBookmark, heightOf, isAtRest, isLevel, letGo, longTableFor, MOST_UNDER_ONE, NO_RINGS, pour, RINGS, ringsLeft, rollOn, TABLES_IN_A_ROW, takeRing, TICKS_A_SECOND, topsOf, whereItStops } = longTableGame
+const { addRing, asBookmark, besideIt, fromBookmark, gullAt, heightOf, isAtRest, isLevel, letGo, longTableFor, MOST_UNDER_ONE, NO_RINGS, pour, remarkOn, RINGS, ringsLeft, rollOn, TABLES_IN_A_ROW, takeRing, TICKS_A_SECOND, topsOf, whereItStops } = longTableGame
 
 /** The row in a hundred villages, this year and next. */
 const rows = Array.from({ length: 100 }, (_, seed) => [13, 97].map(day => longTableFor({ seed: seed + 1, day }))).flat()
@@ -33,6 +33,17 @@ describe('the row of eight tables', () => {
     expect(new Set(heights)).toEqual(new Set([TABLES_IN_A_ROW]))
     expect(rows.filter(row => isLevel(topsOf(row, NO_RINGS)))).toEqual([])
     expect(second).not.toEqual(first)
+  })
+
+  it('goes up and down all the way along, on a quay that falls to the left in some and to the right in others', () => {
+    // 1. Set up: two hundred rows
+    // 2. Do one thing: count how often each one steps up or down, and see which end is the low one
+    const steps = rows.map(({ needs }) => needs.filter((need, at) => at > 0 && need !== needs[at - 1]).length)
+    const isLowOnTheRight = rows.map(({ falls }) => falls.at(-1)! > falls[0]!)
+
+    // 3. Check: hardly a level bit anywhere, and both sorts of quay
+    expect(Math.min(...steps)).toBeGreaterThanOrEqual(5)
+    expect(new Set(isLowOnTheRight).size).toBe(2)
   })
 
   it('only takes a ring when there is one, and only gives one back that is there', () => {
@@ -113,6 +124,51 @@ describe('the marble', () => {
       expect(quick).toEqual(atOnce)
       expect(slow).toEqual(atOnce)
     }
+  })
+})
+
+describe('the gull, and whoever is at your elbow', () => {
+  const at = (tops: number[], bet = 7) => ({ tables: [], falls: [], needs: tops.map(top => -top), bet }) as longTableGame.TableRow
+
+  it('has him on whoever the gravy would stop at, and on nobody when it is level', () => {
+    // 1. Set up: two hundred rows as they come, and the same rows levelled
+    const asTheyAre = rows.map(row => topsOf(row, NO_RINGS))
+
+    // 2. Do one thing: see where he is on each
+    const heads = asTheyAre.map(gullAt)
+
+    // 3. Check: always where the jug would stop, and gone when there is nothing in it for him
+    expect(heads).toEqual(asTheyAre.map(tops => pour(tops).at))
+    expect(rows.map(row => gullAt(topsOf(row, levelled(row.needs))))).toEqual(rows.map(() => null))
+  })
+
+  it.each<[longTableGame.Remark, longTableGame.TableRow, number[]]>([
+    ['bet', at([0, -1, -1, -2, 0, 0, 0, 0]), [0, 0, 0, 0, 0, 0, 0, 0]],
+    ['gull', at([0, -1, -1, -2, 0, 0, 0, 0]), [0, 1, 0, 0, 0, 0, 0, 0]],
+    ['nearly', at([0, -1, -1, -2, 0, 0, 0, 0]), [0, 1, 1, 0, 0, 0, 0, 0]],
+    ['kit', at([0, -1, -1, -2, 0, 0, 0, 0], 3), [0, 1, 1, 0, 0, 0, 0, 0]],
+    ['high', at([0, -1, -1, -2, 0, 0, 0, 0]), [1, 0, 0, 0, 0, 0, 0, 0]],
+    ['allOut', at([0, -1, -1, -2, 0, 0, 0, 0]), [4, 4, 4, 0, 0, 0, 0, 0]],
+    ['level', at([0, -1, -1, -2, 0, 0, 0, 0]), [0, 1, 1, 2, 0, 0, 0, 0]],
+  ])('says “%s” only when that is so', (remark, row, rings) => {
+    // 1. Set up: a row, and what is under it
+    // 2. Do one thing: ask what there is to say
+    const said = remarkOn(row, rings)
+
+    // 3. Check: that, and there is a line for it for this year and for the next
+    expect(said).toBe(remark)
+    expect(bigDayWords['long-table']!.also![remark]?.length ?? 2).toBe(2)
+  })
+
+  it('is right to say one is on the wrong leg, whenever all twelve are out and it is not level', () => {
+    // 1. Set up: two hundred rows with all twelve out, piled up from the left
+    const piled = levelled([4, 4, 4, 0, 0, 0, 0, 0])
+
+    // 2. Do one thing: see how high each table is
+    const tooHigh = rows.filter(row => !isLevel(topsOf(row, piled))).map(row => topsOf(row, piled).some(top => top > 0))
+
+    // 3. Check: one of them is always too high, so it is never unkind to say so
+    expect(tooHigh.every(Boolean)).toBe(true)
   })
 })
 

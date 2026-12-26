@@ -9,6 +9,7 @@ import { write } from '../../kit/letters'
 import { wearing } from '../../kit/months'
 import { oval, roundThing } from '../../kit/shapes'
 import { box, CORAL, CREAM, outlined, picture, PLUM, scatter, YELLOW } from '../../paint'
+import { paintGull } from '../../harbour/chips'
 import { paintPerson, paintVisitor } from '../../people'
 import { clothAt } from './plan'
 import { ring, tableFromTheSide } from './tables'
@@ -22,6 +23,8 @@ export interface RowShown {
   /** The one you are at. */
   at: number
   marble: number | null
+  /** Along the row, on whoever’s head it is, and how far up off it he has hopped. */
+  gull: { along: number, up: number }
   /** Along the row, and whether it has gone over. */
   jug: { along: number, isDown: boolean, isOver: boolean }
   /** How far over to one side the jelly is, in pixels. */
@@ -35,7 +38,7 @@ const JELLY = 2
 
 /** Everything that keeps still: the evening, the sea, the flags and the quay. */
 function paintBehind(plan: RowPlan, save: Save): HTMLCanvasElement {
-  const { width, height, level, groundAt } = plan
+  const { width, height, level, each, middleOf, groundAt } = plan
   const sea = level + 1
   return wearing(dressOf('harbour', save), () => picture(width, height, (brush) => {
     const horizon = sea - 13
@@ -44,8 +47,9 @@ function paintBehind(plan: RowPlan, save: Save): HTMLCanvasElement {
     const sun = Math.floor(width * 0.72)
     oval(brush, '#FFF0C0', sun - 9, horizon - 13, 18, 18)
     oval(brush, '#FFD98A', sun - 7, horizon - 11, 14, 14)
+    // Between two heads, and at the far end from where the gravy mostly stops: a white gull is lost against it.
     if (horizon > 60)
-      paintLighthouse(brush, Math.floor(width * 0.16), horizon)
+      paintLighthouse(brush, middleOf(DISHES.length - 1) - Math.floor(each / 2) - 4, horizon)
     box(brush, '#3B84A8', 0, horizon, width, height - horizon)
     box(brush, '#7FC0D4', 0, horizon, width, 1)
     for (let glint = 0; glint < 40; glint++) {
@@ -169,12 +173,17 @@ export function createRowPainter(plan: RowPlan, save: Save, { tables, bet }: lon
   const isHighOnTheLeft = groundAt(0) <= groundAt(plan.width)
   const cloth = wearing(dressOf('harbour', save), () => partyNow()[0])
 
-  return (brush: Brush, { tops, rings, at, marble, jug, jelly, cheering }: RowShown) => {
+  return (brush: Brush, { tops, rings, at, marble, gull, jug, jelly, cheering }: RowShown) => {
     brush.drawImage(behind, 0, 0)
     guests.forEach((who, index) => {
-      const hop = cheering === null ? 0 : Math.round(Math.abs(Math.sin(cheering * 9 + index * 1.7)) * 4)
+      // Up on their toes as it goes by, one after another, and then all of them at once.
+      const goesBy = jug.along > 0 && !jug.isDown ? Math.max(0, 1 - Math.abs(jug.along - index)) * 4 : 0
+      const hop = Math.round(cheering === null ? goesBy : Math.abs(Math.sin(cheering * 9 + index * 1.7)) * 4)
       paintBehindTheTable(brush, figure(who, index), middleOf(index) - 7, heads - hop, clothAt(plan, tops, index))
     })
+    // The gull, on whoever is next for gravy, looking the way it will come. He turns his back on a level table.
+    if (!jug.isDown && !jug.isOver)
+      brush.drawImage(paintGull(gull.along > guests.length - 1 ? 'standing' : 'looking'), middleOf(0) + Math.round(gull.along * each) - 6, heads - 10 - Math.round(gull.up))
     // Kit’s flag, on the one it is all going to stop at.
     const pole = middleOf(bet) + Math.floor(each / 2) - 4
     const flagBase = clothAt(plan, tops, bet + 0.3)
@@ -198,13 +207,12 @@ export function createRowPainter(plan: RowPlan, save: Save, { tables, bet }: lon
       roundThing(brush, '#5FC4E8', x - 3, base - 5, 6, 6)
       box(brush, '#FFFFFF', x - 1 + Math.round(Math.cos(marble * 9)), base - 3 + Math.round(Math.sin(marble * 9)), 1, 1)
     }
-    if (jug.isOver) {
-      const x = Math.min(plan.width - 14, middleOf(tables.length - 1) + Math.floor(each / 2) + 4)
-      paintJug(brush, x - 6, groundAt(x) + 2, true)
-    }
-    else {
-      paintJug(brush, middleOf(0) + Math.round(jug.along * each), clothAt(plan, tops, jug.along), jug.isDown)
-    }
+    const end = Math.min(plan.width - 14, middleOf(tables.length - 1) + Math.floor(each / 2) + 4)
+    const [x, base] = jug.isOver ? [end - 6, groundAt(end) + 2] : [middleOf(0) + Math.round(jug.along * each), clothAt(plan, tops, jug.along)]
+    paintJug(brush, x, base, jug.isDown || jug.isOver)
+    // And there he is.
+    if (jug.isDown || jug.isOver)
+      brush.drawImage(paintGull('looking'), Math.min(plan.width - 13, x + 9), base - 10)
   }
 }
 

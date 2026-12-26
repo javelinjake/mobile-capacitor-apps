@@ -1,5 +1,5 @@
-import type { longTableGame, Who } from '@ld/little-fixing-core'
-import { longTableGame as game } from '@ld/little-fixing-core'
+import type { longTableGame, Save, Who } from '@ld/little-fixing-core'
+import { bigDayWords, longTableGame as game, yearOf } from '@ld/little-fixing-core'
 
 /** What the page of the Long Table says. Everybody’s own words are in `core/src/story/big-days/long-table.ts`. */
 
@@ -47,13 +47,15 @@ export const NO_MORE_HERE = 'Four’s as many as Noor will allow under one table
 export const ROLLING = 'Off it goes.'
 
 /** Where the marble went, and where it stopped. */
-export function marbleWords(from: number, to: number, isLevelNow: boolean): string {
+export function marbleWords(from: number, to: number, isLevelNow: boolean, guests: readonly (Who | null)[]): string {
   if (isLevelNow)
     return 'It doesn’t move. It sits there, being a marble. That’s every table level.'
   const stopped = Math.round(to)
   if (stopped === from)
     return `It rocks a bit, and stays by table ${from + 1}. That’s lower than what’s next to it, or level.`
-  return `It ran ${stopped > from ? 'right' : 'left'} and stopped by table ${stopped + 1}. That’s the low bit.`
+  // Whoever it went right past, if it went past anybody.
+  const passed = Math.abs(stopped - from) > 1 ? guests[stopped + Math.sign(from - stopped)] : null
+  return `It ran ${stopped > from ? 'right' : 'left'} and stopped by table ${stopped + 1}. That’s the low bit.${passed ? ` ${passed} waved.` : ''}`
 }
 
 export const POURING = 'Mags lets go of the jug.'
@@ -70,10 +72,25 @@ export function pouredWords({ at, isOver }: longTableGame.Poured, isLevelNow: bo
 
 export const LONGEST = 'Downhill all the way, faster and faster, and off the end. Nobody’s ever seen a jug wave before. And that.'
 
-export const betWords = (bet: number) => `Kit says the gravy will stop at table ${bet + 1}. There’s a flag on it.`
+const betWords = (bet: number) => `Kit says the gravy will stop at table ${bet + 1}. There’s a flag on it.`
+
+/** Whoever has something to say about the row as it is now. It is put another way the next year, by somebody else if they have come. */
+export function remarkWords({ day }: Pick<Save, 'day'>, row: longTableGame.TableRow, rings: longTableGame.RingsUnder, here: readonly Who[]): string {
+  const remark = game.remarkOn(row, rings)
+  if (remark === 'bet')
+    return betWords(row.bet)
+  const lines = bigDayWords['long-table']!.also![remark]!
+  const thisYears = lines[(yearOf(day) - 1) % lines.length]!
+  const { who, words } = here.includes(thisYears.who!) ? thisYears : lines[0]!
+  return `${who}: ${words}`
+}
+export const LONGEST_REMARK = [betWords(0), ...Object.values(bigDayWords['long-table']!.also!).flat().map(({ who, words }) => `${who}: ${words}`)]
+  .reduce((longest, words) => words.length > longest.length ? words : longest)
 
 /** The whole row, for somebody who cannot see it. */
-export function pictureWords(tops: readonly number[], rings: longTableGame.RingsUnder): string {
+export function pictureWords(tops: readonly number[], rings: longTableGame.RingsUnder, guests: readonly (Who | null)[]): string {
   const heights = tops.map((top, index) => `${index + 1} ${top === 0 ? 'level' : `${ringsWords(Math.abs(top))} ${top > 0 ? 'too high' : 'low'}`}`)
-  return capital(`the row from the side, with the sea behind it. Against the tallest: table ${heights.join(', ')}. ${ringsWords(game.ringsLeft(rings))} left.`)
+  const gull = game.gullAt(tops)
+  const above = gull === null ? '' : ` There’s a gull on ${guests[gull] ? `${guests[gull]}’s head` : 'somebody’s head'}, at table ${gull + 1}.`
+  return capital(`the row from the side, with the sea behind it. Against the tallest: table ${heights.join(', ')}. ${ringsWords(game.ringsLeft(rings))} left.${above}`)
 }

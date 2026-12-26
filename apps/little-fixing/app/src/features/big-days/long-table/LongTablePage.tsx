@@ -1,11 +1,12 @@
-import type { Who } from '@ld/little-fixing-core'
+import type { Save, Who } from '@ld/little-fixing-core'
 import type { KeyboardEvent } from 'react'
 import type { ArtSize } from '../BigDayPicture'
 import type { BigDayPageProps } from '../page-props'
 import type { RowPlan } from '@/world/art/big-days/long-table/plan'
-import { halfDone, longTableGame, village, whoIsIn } from '@ld/little-fixing-core'
+import { bigDayDice, halfDone, longTableGame, village, whoIsIn } from '@ld/little-fixing-core'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
+import { RoomFor } from '@/components/RoomFor'
 import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
 import { knockAt } from '@/lib/sound/small-long-table'
@@ -14,11 +15,11 @@ import { createRowPainter } from '@/world/art/big-days/long-table/row'
 import { BigDayPicture } from '../BigDayPicture'
 import { useKeptFocus } from '../use-kept-focus'
 import { useRow } from './use-row'
-import { AS_YOU_LEFT_IT, atTable, betWords, LONGEST, marbleWords, NO_MORE_HERE, NO_MORE_RINGS, pictureWords, pouredWords, POURING, ringsWords, ROLLING, START, TITLE } from './words'
+import { AS_YOU_LEFT_IT, atTable, LONGEST, LONGEST_REMARK, marbleWords, NO_MORE_HERE, NO_MORE_RINGS, pictureWords, pouredWords, POURING, remarkWords, ringsWords, ROLLING, START, TITLE } from './words'
 
-const { addRing, asBookmark, fromBookmark, isLevel, longTableFor, MOST_UNDER_ONE, NO_RINGS, pour, ringsLeft, takeRing, topsOf } = longTableGame
+const { addRing, asBookmark, fromBookmark, gullAt, isLevel, longTableFor, MOST_UNDER_ONE, NO_RINGS, pour, ringsLeft, takeRing, topsOf } = longTableGame
 
-/** Behind the tables from the left. Mags has the jug, and Kit is behind the one the flag is on. Anybody who is not here is somebody down for the day. */
+/** Behind the tables, somewhere else every year, besides Mags, who has the jug, and Kit, who is behind the one the flag is on. */
 const SEATS: Who[] = ['Noor', 'Dov', 'Joyce', 'Len', 'Sunita', 'Fitz', 'Bex', 'Mrs Lall']
 
 /**
@@ -27,7 +28,8 @@ const SEATS: Who[] = ['Noor', 'Dov', 'Joyce', 'Len', 'Sunita', 'Fitz', 'Bex', 'M
  */
 export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave }: BigDayPageProps) {
   const [row] = useState(() => longTableFor(save))
-  const [guests] = useState(() => seated(save, row.bet))
+  const [here] = useState(() => whoIsIn(village, save, 'harbour').map(({ who }) => who))
+  const [guests] = useState(() => seated(save, row.bet, here))
   const [rings, setRings] = useState(() => fromBookmark(halfDone(save, 'long-table')?.bookmark))
   const [at, setAt] = useState(0)
   const [saying, setSaying] = useState(rings === NO_RINGS ? START : AS_YOU_LEFT_IT)
@@ -36,12 +38,12 @@ export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave
   const tops = useMemo(() => topsOf(row, rings), [row, rings])
   const isAllLevel = isLevel(tops)
   const poured = useMemo(() => pour(tops), [tops])
-  const rolledFrom = useRef(0)
   useKeptFocus()
 
   const jugAt = isPoured ? poured.at + (poured.isOver ? 0.7 : isAllLevel ? 0.25 : 0.3) : null
-  const moves = useRow(tops, jugAt, isCalm, {
-    marbleStopped: stopped => setSaying(marbleWords(rolledFrom.current, stopped, isAllLevel)),
+  // Once it is level there is nothing in it for him, and he goes off the end of the row.
+  const moves = useRow(tops, gullAt(tops) ?? tops.length + 1, jugAt, isCalm, {
+    marbleStopped: (from, stopped) => setSaying(marbleWords(from, stopped, isAllLevel, guests)),
     jugStopped: () => arrived(),
   }, isAllLevel)
 
@@ -80,7 +82,6 @@ export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave
   function roll() {
     if (isPoured)
       return
-    rolledFrom.current = at
     setSaying(ROLLING)
     sound.play('marble')
     moves.roll(at)
@@ -106,16 +107,16 @@ export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave
   }
 
   const planFor = useRef<{ size: ArtSize, plan: RowPlan, paint: ReturnType<typeof createRowPainter> } | null>(null)
-  const { tops: shownTops, jelly, marble, jug, cheering } = moves
+  const { tops: shownTops, jelly, marble, gull, jug, cheering } = moves
   const paint = useCallback((brush: CanvasRenderingContext2D, size: ArtSize) => {
     if (planFor.current?.size.width !== size.width || planFor.current.size.height !== size.height) {
       const plan = planRow(size.width, size.height, row.falls)
       planFor.current = { size, plan, paint: createRowPainter(plan, save, row, guests, brought ? 'yours' : 'dovs') }
     }
-    planFor.current!.paint(brush, { tops: shownTops, rings, at, marble, jug: { along: jug, isDown: isOver && !isAllLevel, isOver: isOver && poured.isOver }, jelly, cheering })
+    planFor.current!.paint(brush, { tops: shownTops, rings, at, marble, gull, jug: { along: jug, isDown: isOver && !isAllLevel, isOver: isOver && poured.isOver }, jelly, cheering })
     // The save changes as you go, and nothing in the picture is drawn from what changes.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [row, guests, brought, shownTops, rings, at, marble, jug, isOver, isAllLevel, poured, jelly, cheering])
+  }, [row, guests, brought, shownTops, rings, at, marble, gull.along, gull.up, jug, isOver, isAllLevel, poured, jelly, cheering])
 
   const close = isPoured ? () => done(how) : leave
 
@@ -124,7 +125,7 @@ export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave
       title={TITLE}
       picture={(
         <BigDayPicture
-          label={pictureWords(tops, rings)}
+          label={pictureWords(tops, rings, guests)}
           paint={paint}
           onLeave={close}
           onPoint={({ x }) => {
@@ -161,7 +162,7 @@ export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave
           <Step label="The table to the right" sign="▶" isAtEnd={at === tops.length - 1} onPress={() => go(at + 1)} />
         </div>
         <button type="button" className="btn btn-primary" data-main={!isPoured || undefined} onClick={roll}>Let the marble go</button>
-        <p className="text-sm">{betWords(row.bet)}</p>
+        <RoomFor className="text-sm" longest={LONGEST_REMARK}><p role="status">{remarkWords(save, row, rings, here)}</p></RoomFor>
       </div>
     </MatPage>
   )
@@ -171,10 +172,9 @@ function Step({ label, sign, isAtEnd, onPress }: { label: string, sign: string, 
   return <button type="button" aria-label={label} aria-disabled={isAtEnd} data-haptics="none" className="lf-turn" onClick={onPress}>{sign}</button>
 }
 
-/** Who is behind each. Somebody who has not come is not drawn as if they had. */
-function seated(save: BigDayPageProps['save'], bet: number): (Who | null)[] {
-  const here = whoIsIn(village, save, 'harbour').map(({ who }) => who)
-  const others = SEATS.filter(who => here.includes(who))
+/** Who is behind each. Somebody who has not come is not drawn as if they had: that is somebody down for the day. */
+function seated(save: Save, bet: number, here: readonly Who[]): (Who | null)[] {
+  const others = bigDayDice(save, 'long-table', 'seats').shuffle(SEATS).filter(who => here.includes(who))
   return Array.from({ length: longTableGame.TABLES_IN_A_ROW }, (_, index) => {
     if (index === 0)
       return 'Mags'

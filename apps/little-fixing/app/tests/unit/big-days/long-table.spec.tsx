@@ -1,4 +1,5 @@
-import { bigDayWords, longTableGame as game } from '@ld/little-fixing-core'
+import type { AreaId } from '@ld/little-fixing-core'
+import { bigDayWords, longTableGame as game, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
@@ -153,22 +154,23 @@ describe('the Long Table', () => {
   })
 
   it('only has twelve rings, and Noor stops you at four', () => {
-    // 1. Set up: four rings under each of the first three
+    // 1. Set up: a try at a fifth ring under the first table, and then four under each of the next two
     opened()
-    for (let table = 0; table < 3; table++) {
-      if (table > 0)
-        press('The table to the right')
-      for (let ring = 0; ring < 5; ring++)
+    for (let ring = 0; ring < 5; ring++)
+      press('Put a ring under')
+    const atFour = screen.queryByText(/^Four’s as many as Noor will allow/)
+    for (let table = 1; table < 3; table++) {
+      press('The table to the right')
+      for (let ring = 0; ring < 4; ring++)
         press('Put a ring under')
     }
-    const atFour = screen.getByText(/Noor|twelve/).textContent
     press('The table to the right')
 
     // 2. Do one thing: ask for a thirteenth
     press('Put a ring under')
 
     // 3. Check: both times you are told why, and nothing goes under it
-    expect(atFour).toMatch(/twelve out|Noor/)
+    expect(atFour).not.toBeNull()
     expect(screen.getByRole('group', { name: 'Table 4' }).textContent).toContain('0 rings0 left')
     expect(screen.getByText(/That’s all twelve out/)).toBeTruthy()
   })
@@ -209,6 +211,69 @@ describe('the Long Table', () => {
     expect(screen.getByRole('group', { name: 'Table 1' }).textContent).toContain('1 ring9 left')
     press('The table to the right')
     expect(screen.getByRole('group', { name: 'Table 2' }).textContent).toContain('2 rings9 left')
+  })
+
+  it('has the gull on whoever is next for gravy, and nobody once it is level', () => {
+    // 1. Set up: the row as it comes, and whose table the gravy would stop at
+    const page = opened()
+    const row = game.longTableFor(page.shown().save)
+    const picture = () => screen.getByTestId('big-day-picture').getAttribute('aria-label')!
+    const { at } = game.pour(game.topsOf(row, game.NO_RINGS))
+    const before = picture()
+
+    // 2. Do one thing: level it
+    levelIt(page)
+
+    // 3. Check: he was on a head at that table, and he has gone
+    expect(before).toMatch(new RegExp(`There’s a gull on [A-Z][a-z]+’s head, at table ${at + 1}\\.$`))
+    expect(picture()).not.toContain('gull')
+  })
+
+  it('has other people at your elbow the next year, unless they could not come', () => {
+    // 1. Set up: the second year, with the gardens open and with them shut, and one ring under a table that needs none
+    const tooHigh = (open: AreaId[]) => {
+      const page = openPage(PAGE, { save: { ...save, day: save.day + 84, open, hasTicket: true }, here: HERE })
+      const none = game.longTableFor(page.shown().save).needs.indexOf(0)
+      for (let table = 0; table < none; table++)
+        press('The table to the right')
+      press('Put a ring under')
+      const said = screen.getAllByRole('status').map(({ textContent }) => textContent)
+      cleanup()
+      return said
+    }
+
+    // 2. Do one thing: see who says that it is too high
+    const [everybody, noGardens] = [tooHigh(village.areas.map(({ id }) => id)), tooHigh(['home', 'street', 'harbour'])]
+
+    // 3. Check: Fitz, who knows about marrows, and Len when Fitz has no way down
+    const [first, second] = words.also!.high!.map(({ who, words }) => `${who}: ${words}`)
+    expect(everybody).toContain(second)
+    expect(noGardens).toContain(first)
+  })
+
+  it('has somebody at your elbow, for as long as what they say is so', () => {
+    // 1. Set up: the row, and what is under it
+    const page = opened()
+    const row = game.longTableFor(page.shown().save)
+    const isUp = (words: string) => screen.getAllByRole('status').some(({ textContent }) => textContent === words)
+    const isSaid = (remark: string) => isUp(`${words.also![remark]![0]!.who}: ${words.also![remark]![0]!.words}`)
+    const isTheBet = () => isUp(`Kit says the gravy will stop at table ${row.bet + 1}. There’s a flag on it.`)
+    const atFirst = isTheBet()
+
+    // 2. Do one thing: put one under a table that needs none, take it out again, and level it all
+    const none = row.needs.indexOf(0)
+    for (let table = 0; table < none; table++)
+      press('The table to the right')
+    press('Put a ring under')
+    const tooHigh = isSaid('high') || isSaid('kit')
+    press('Take a ring out')
+    const backToTheBet = isTheBet()
+    for (let table = 0; table < none; table++)
+      press('The table to the left')
+    levelIt(page)
+
+    // 3. Check: the bet, then that it is too high, then the bet again, and then Mags can see that it is level
+    expect([atFirst, tooHigh, backToTheBet, isSaid('level')]).toEqual([true, true, true, true])
   })
 
   it('counts as having been when you wander off with a ring under something, and does not when you have only looked', () => {

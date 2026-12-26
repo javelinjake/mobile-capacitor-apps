@@ -47,7 +47,7 @@ export function longTableFor(save: Pick<Save, 'seed' | 'day'>): TableRow {
   const tables = dice.shuffle(numbers.tables as TableId[]).slice(0, hand.length)
   const bet = dice.int(numbers.betFrom, numbers.betTo) - 1
   const isMixed = (needs: number[]) => new Set(needs.map((_, index) => heightOf({ tables, needs, falls, bet }, index).toFixed(2))).size === needs.length
-  const orders = Array.from({ length: 24 }, () => dice.shuffle(hand)).filter(isMixed)
+  const orders = Array.from({ length: numbers.shuffles }, () => dice.shuffle(hand)).filter(isMixed)
   const needs = orders.reduce((best, order) => steps(order) > steps(best) ? order : best)
   return { tables, needs, falls, bet }
 }
