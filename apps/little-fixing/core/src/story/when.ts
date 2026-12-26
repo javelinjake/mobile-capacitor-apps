@@ -6,7 +6,7 @@ import { BEDTIME, dayName, monthOf } from '../rules/calendar'
 import { helpers } from '../rules/helpers'
 import { isDone } from '../rules/items'
 import { asksToday, isForJob } from '../rules/jobs'
-import { areBeesIn, howFarOn } from '../rules/planted'
+import { areBeesIn, howFarOn, isTooColdToSitOut } from '../rules/planted'
 import { village } from '../rules/village'
 import { weatherOn } from '../rules/weather'
 
@@ -104,6 +104,7 @@ export const weatherIs = (...skies: Weather[]): When => (_, save) => skies.inclu
 /** What somebody planted is this far on. The drawings go by the same table. */
 export const isPlanted = (what: Planted, ...howFar: HowFar[]): When => (_, save) => howFar.includes(howFarOn(what, monthOf(save.day)))
 export const beesAreIn: When = (_, save) => areBeesIn(monthOf(save.day))
+export const tooColdToSitOut: When = (_, save) => isTooColdToSitOut(monthOf(save.day))
 export const isEvening: When = (_, save) => save.minute >= BEDTIME
 /** Once a year, she says. It takes Mrs Lall a week to wind it on a Tuesday for no reason, and then it is every Tuesday. */
 export const isMusicOut = all(isDay('Tuesday'), daysAfter('music-box-key', 7))

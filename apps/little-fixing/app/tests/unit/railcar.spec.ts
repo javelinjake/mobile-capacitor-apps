@@ -42,6 +42,21 @@ describe('a ride on the railcar', () => {
     expect(save.minute).toBeLessThan(11 * 60)
   })
 
+  it('has the workbench to tell you about on the way home, before anything about cows', () => {
+    // 1. Set up: ten different villages, the first time home from the lane, without a printer to carry
+    const games = Array.from({ length: 10 }, (_, seed) => gameFrom({ ...railcarSave(seed + 1), printers: [{ id: 'printer-1', kind: 'small', job: null }] }, LANE))
+
+    // 2. Do one thing: ride home, and listen
+    const heard = games.map((game) => {
+      game.session.catchRailcar('station')
+      game.pass(2)
+      return game.listen().join(' ')
+    })
+
+    // 3. Check: every time, and he says who sells one
+    expect(heard.every(words => /workbench/.test(words) && /Dov/.test(words))).toBe(true)
+  })
+
   it('gets you home from the lane at any hour', () => {
     // 1. Set up: ten at night, in the lane
     const game = gameFrom(railcarSave(3, { minute: 22 * 60 }), LANE)

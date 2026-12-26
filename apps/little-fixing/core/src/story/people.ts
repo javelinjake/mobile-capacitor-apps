@@ -3,6 +3,7 @@ import type { Who } from '../rules/types'
 import type { When } from './when'
 import { hasBeenToTheBeach, isTideOut } from '../rules/beach'
 import { isBankHoliday } from '../rules/weather'
+import { gameOffers, gameTalk } from './games'
 import { aboutTheVillages, villagePeople } from './villages'
 import { after, all, any, asked, beesAreIn, before, between, daysAfter, hasTicket, inMonths, isDay, lit, not, seen, weatherIs } from './when'
 
@@ -185,18 +186,22 @@ export const idle: Record<Who, Idle[]> = {
     { says: 'Step right up! Mind the step! It’ll hold two hundred kilos, that step. I did the sums.' },
     { says: 'I used to have an act with a horse. The horse did the act. I held on and smiled.' },
     { says: 'Never trust a quiet bearing. Or a quiet child.' },
+    ...gameOffers.Olwen,
     about('April', 'Sun, rain, sun, rain, and then a rainbow! That’s not weather, that’s an act! I’d book it!'),
     { when: daysAfter('big-wheel-gear', 1), says: 'Round she goes! I could stand here and watch it all day! I have!' },
     { when: after('fair-organ-keys'), says: 'Twenty years I’ve hummed that tune with a bit missing. I’d forgotten it had a middle.' },
     { when: lit, says: 'There’s a bigger light than mine on this coast again. Never been so pleased to come second.' },
+    ...gameTalk.Olwen,
   ],
   'Mr Cole': [
     { says: 'Come in, if you must. It’s marvellous to see you. Don’t tell anyone.' },
     { says: 'The change machine gives you slightly less than you put in. At least it’s honest about it.' },
     { says: 'Somebody laughed in here on Thursday. I’ve written it down.' },
+    ...gameOffers['Mr Cole'],
     about('November', 'It’s dark by teatime. Everybody else complains. I’ve never looked better.'),
     { when: daysAfter('ghost-train-jaw', 1), says: 'He frightened a plumber this morning. I have never been prouder of anyone.' },
     { when: seen('cole-unbearable'), says: 'I’ve been whistling. I can’t seem to stop. It’s ghastly. I’m having a lovely time.' },
+    ...gameTalk['Mr Cole'],
   ],
   'Ida': [
     { says: 'Don’t fuss. Sit there. Not there.' },

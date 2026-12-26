@@ -14,6 +14,8 @@ export interface Announcement {
   /** Only on the way home. */
   isHome?: true
   when?: When
+  /** Said before any of the others, and only the once. */
+  isNews?: true
   says: Line[]
 }
 
@@ -21,6 +23,7 @@ export interface Announcement {
 export const announcements: Announcement[] = [
   {
     id: 'rail-first',
+    isNews: true,
     when: (_, save) => !save.seen.some(id => id.startsWith('rail-')),
     says: [
       arthur('This is your driver. This is also your ticket inspector, and your buffet. I’ve got one flapjack.'),
@@ -33,6 +36,17 @@ export const announcements: Announcement[] = [
   { id: 'rail-sheep', says: [arthur('Sheep on the left. The same sheep on the right. I don’t know how they do it.')] },
   { id: 'rail-rattling', to: 'much-rattling', says: [arthur('Next stop, Much Rattling. Please hold on to anything you’re fond of.')] },
   { id: 'rail-rattling-quiet', to: 'much-rattling', when: seen('much-rattling-mended'), says: [arthur('Next stop, Much Rattling. I’m told you can hear the clock. I’m going to turn the engine off and see.')] },
+  {
+    // On the way back from the first look round, with things to mend there and nothing to mend them on.
+    id: 'rail-bench',
+    isNews: true,
+    isHome: true,
+    when: (_, save) => !save.seen.includes('rail-bench') && !save.printers.some(({ kind }) => kind === 'travelling'),
+    says: [
+      arthur('This is your driver. There’s a workbench out there with a socket and nothing on it.'),
+      arthur('Dov does a printer you can carry. It goes on the luggage rack. I’ve measured.'),
+    ],
+  },
   { id: 'rail-home', isHome: true, says: [arthur('This is the service home. It’s calling at home. Mind the gap, and mind how you go.')] },
   { id: 'rail-home-tea', isHome: true, says: [arthur('Home in an hour. The kettle went on when we left. That’s timetabling.')] },
   { id: 'rail-home-window', isHome: true, says: [arthur('If you look out on the right, you’ll see the sea. It’s still there. We check.')] },

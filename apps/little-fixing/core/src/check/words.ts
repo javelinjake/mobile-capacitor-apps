@@ -1,9 +1,10 @@
 import type { Village } from '../rules/types'
 import type { Line } from '../story'
+import { DUCKS } from '../games/ducks'
 import { rooms } from '../places/rooms'
 import { everyPart } from '../rules/items'
 import { newSave } from '../rules/save'
-import { announcements, aThing, chats, customers, doingItAgain, fill, goesBackwards, idle, kindWords, mistakeWords, neatNote, neatWords, nest, noRing, orderNotes, partWords, propsOff, questWords, ringPrinted, scenes, settleIt, teaches, told, villageCustomers, villageStories, wentWrong } from '../story'
+import { afterAGo, announcements, aThing, bathOf, chats, customers, doingItAgain, duckLines, fill, goesBackwards, idle, kindWords, mistakeWords, neatNote, neatWords, nest, nobodySays, noRing, orderNotes, partWords, prizeCalled, prizeGoes, propsOff, questWords, ringPrinted, scenes, settleIt, teaches, theySay, told, villageCustomers, villageStories, wentWrong } from '../story'
 import { given } from '../story/quests/gifts'
 import { onTheBeach } from './beach'
 
@@ -55,8 +56,8 @@ function atTheBench(village: Village): Said[] {
 /** A quest’s own words. What it says about the part to make is in `partWords` with the rest. */
 function inTheQuests({ quests }: Village): Said[] {
   return [
-    ...Object.entries(questWords).flatMap(([id, { name, asks, about, yes, notNow, steps, answers }]) => [
-      ...lines(id, [...asks, ...yes, ...notNow]),
+    ...Object.entries(questWords).flatMap(([id, { name, asks, asksAgain, about, yes, notNow, steps, answers }]) => [
+      ...lines(id, [...asks, ...asksAgain, ...yes, ...notNow]),
       ...each(id, [name, about]),
       ...steps.filter(step => step.kind !== 'make').flatMap(step => [
         ...each(id, [step.next, step.waiting, ...'label' in step ? [step.label] : [], ...'question' in step ? [step.question] : []]),
@@ -65,6 +66,16 @@ function inTheQuests({ quests }: Village): Said[] {
       ...Object.values(answers).flatMap(({ label, about: what, says, ends, after, called }) => [...each(id, [label, what, after, ...called ? [called] : []]), ...lines(id, [...says, ...ends])]),
     ]),
     ...quests.list.flatMap(({ id, who, gives }) => lines(id, given(who, gives))),
+  ]
+}
+
+/** The two games on the pier, and everybody on the edge of the bath. */
+function onThePier(): Said[] {
+  return [
+    ...DUCKS.flatMap(({ id, name, looksLike }) => each(id, [name, looksLike, duckLines[id]])),
+    ...[prizeCalled, prizeGoes, bathOf].flatMap(says => each('the pier’s games', Object.values(says))),
+    ...Object.entries(nobodySays).flatMap(([game, says]) => each(game, Object.values(says))),
+    ...[theySay, afterAGo].flatMap(games => Object.entries(games)).flatMap(([game, says]) => each(game, Object.values(says).flat())),
   ]
 }
 
@@ -93,6 +104,7 @@ export function villageWords(village: Village): Words {
       ...atTheBench(village),
       ...inTheQuests(village),
       ...onTheBeach(),
+      ...onThePier(),
     ],
   }
 }

@@ -57,7 +57,6 @@ export function MeasurePanel({ page: { part: id }, shown: { save }, style, play 
       sound.play('callipers')
     },
   })
-  // What there is to say about it waits until the room is settled as well.
   const next = nextToSettle(village, save, id, 'measuring')
   const finish = () => next ? openBench(play, { kind: 'bench', part: id, skill: next }) : play.act(before => measured(before, id))
   const latest = useRef(finish)

@@ -61,8 +61,8 @@ function onTheTram(village: Village, save: Save, to: Stop): Ride {
 /** Arthur drives, and tells you all about it. */
 function onTheRailcar(village: Village, save: Save, from: Halt, to: Halt): Ride {
   const fit = announcements.filter(one => (one.isHome ? to === RAILCAR_HOME : one.to ? to === one.to : true) && (!one.when || one.when(village, save)))
-  // The first thing he ever says, he has been saving up.
-  const chat = fit.find(({ id }) => id === 'rail-first') ?? pick(save, fit, 'railcar')
+  // Some of it he has been saving up.
+  const chat = fit.find(({ isNews }) => isNews) ?? pick(save, fit, 'railcar')
   return {
     inside: 'railcar',
     landing: { room: to, entrance: 'off-the-railcar' },

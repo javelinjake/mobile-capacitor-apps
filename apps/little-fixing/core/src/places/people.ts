@@ -1,10 +1,9 @@
 import type { Save, Village, Who } from '../rules/types'
 import type { RoomId, Standing, Stay } from './types'
-import { isSaturday } from '../rules/calendar'
 import { helpers } from '../rules/helpers'
 import { find } from '../rules/items'
 import { asksToday, isForJob } from '../rules/jobs'
-import { STALL_CLOSES, STALL_OPENS } from '../rules/stall'
+import { pitchToday } from '../rules/stall'
 import { isVillageOpen, villageOfPerson } from '../rules/villages'
 import { partWords } from '../story/parts'
 import { scenes } from '../story/scenes'
@@ -21,8 +20,11 @@ const all = (...tests: ((save: Save) => boolean)[]) => (save: Save) => tests.eve
 const ownsShop = (save: Save) => save.place !== 'box-room' && save.place !== 'garage'
 /** Where your printers are, once they have left home. The shop is still yours after that, and has none in it. */
 const workshop = (save: Save): RoomId => save.place.startsWith('works') ? 'works' : 'shop'
-/** Until it shuts, and then she goes home. Not on the night of the light, when she comes home on the last tram with you. */
-const isMindingTheStall = (save: Save) => isSaturday(save.day) && save.minute < STALL_CLOSES && !isNightOfTheLight(save)
+/** From when it opens until it shuts, and then she goes home. Not on the night of the light, when she comes home on the last tram with you. */
+function isMindingTheStall(save: Save): boolean {
+  const pitch = pitchToday(save)
+  return pitch?.area === 'pier' && save.minute >= pitch.opens && save.minute < pitch.closes && !isNightOfTheLight(save)
+}
 const helps = (who: Who) => (save: Save, village: Village) => helpers(village, save).includes(who)
 const isDown = isIn('walking-stick-foot')
 
@@ -38,7 +40,7 @@ const days: Record<Who, Stay[]> = {
     { from: at(18), room: 'kitchen', spot: 'kettle', when: isIn('gate-handle') },
     { from: at(9), room: 'shop', spot: 'till', when: ownsShop },
     { from: at(18), room: 'kitchen', spot: 'kettle', when: ownsShop },
-    { from: STALL_OPENS, room: 'pier', spot: 'stall-bex', when: all(isIn('stall-pegs'), isMindingTheStall) },
+    { from: 0, room: 'pier', spot: 'stall-bex', when: isMindingTheStall },
   ],
   'Len': [
     { from: 0, room: 'cottage', spot: 'armchair' },

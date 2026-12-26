@@ -9,6 +9,7 @@ export const darkStop: QuestWords = {
     dev('You know the bus stop, by the shop? There’s no light on it. I get the last bus from there.'),
     dev('Last week I got on, sat down and said good evening. It was the shelter. It wasn’t even the bus.'),
   ],
+  asksAgain: [dev('That stop’s still dark, by the way. I said good evening to a hedge last night.')],
   about: 'The last bus goes from a stop with no light, and Dev has been sitting in the wrong things.',
   yes: [dev('Thanks. Have a look at it. It’s easier to see when you can see it.')],
   notNow: [dev('No problem. I’ve got a torch. It’s in the dark somewhere.')],

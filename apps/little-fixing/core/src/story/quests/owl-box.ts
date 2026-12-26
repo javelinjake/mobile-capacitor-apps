@@ -9,6 +9,7 @@ export const owlBox: QuestWords = {
     joyce('Something’s living in my shed. It isn’t a bee. I’d know. They introduce themselves.'),
     joyce('It’s had one of my gloves. I don’t mind that. I just like to know who I’m lending to.'),
   ],
+  asksAgain: [joyce('It’s had the other glove now, dear. I’ve left the shed on the latch, for whenever you’re passing.')],
   about: 'Something is living in Joyce’s shed, and it has borrowed a glove.',
   yes: [joyce('Go in quietly, then. If it’s a badger, say you’re with me.')],
   notNow: [joyce('No hurry, dear. It’s got my glove to be going on with.')],

@@ -13,6 +13,7 @@ import { beachErrands } from './beach'
 import { startJob } from './bench'
 import { vanErrands } from './by-van'
 import { partsFor, plasticFor } from './kinds'
+import { gamesToPlay } from './on-the-pier'
 import { questErrands } from './quests'
 import { toBuy } from './shopping'
 
@@ -53,6 +54,7 @@ export function errands(village: Village, save: Save, kind: Kind, asking: readon
     ...isWithParcels ? [{ at: 'Pat' as const, seconds: TAKES.post, act: postParcels }] : [],
     ...vanErrands(village, save, kind),
     ...beachErrands(save, kind),
+    ...gamesToPlay(village, save, kind),
     ...toBuy(village, save, kind).map(({ at, buy }) => ({ at, seconds: TAKES.buy, act: buy })),
   ]
 }

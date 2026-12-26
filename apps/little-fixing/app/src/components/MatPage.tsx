@@ -1,7 +1,8 @@
 import type { CSSProperties, KeyboardEvent, ReactNode } from 'react'
 import { useDialogFocus } from '@ld/react-utils'
-import { useEffect, useId, useRef } from 'react'
+import { useId, useRef } from 'react'
 import { RoomFor } from './RoomFor'
+import { useKeptPlace } from './use-kept-place'
 
 const points = (room: string | number = 0) => typeof room === 'number' ? `${room}px` : room
 
@@ -32,11 +33,7 @@ export function MatPage({ title, picture, saying, longest, sayingId, style, isCa
   const titleId = useId()
   const dialog = useRef<HTMLElement>(null)
   useDialogFocus(true, dialog, onClose)
-  // What you had hold of can go with the title. Whoever is not using a finger carries on from the page.
-  useEffect(() => {
-    if (document.activeElement === document.body)
-      dialog.current?.focus({ preventScroll: true })
-  }, [title])
+  useKeptPlace(dialog, title)
   return (
     <section
       ref={dialog}

@@ -1,5 +1,5 @@
 import type { Save, Talker } from '@ld/little-fixing-core'
-import { customers, rooms, stallDay, village } from '@ld/little-fixing-core'
+import { customers, isStallEarly, rooms, stallDay, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { asking, unsold } from '@/features/board/stall-words'
@@ -24,10 +24,10 @@ const SATURDAY = { day: 6, minute: 19 * 60 + 30, cash: 100, fitted: { 'stall-peg
 const openStall = (stock: Save['stock'], save: Partial<Save> = {}) => openPage({ kind: 'stall' }, { save: { ...SATURDAY, stock, ...save } })
 
 const EGGS = village.everyday.find(({ id }) => id === 'dragon-eggs')!.sells
-/** The first Saturday when the only person at the stall, with a box of dragon eggs, is somebody like this. */
+/** The first Saturday with the stall out in the evening when the only person at it, with a box of dragon eggs, is somebody like this. */
 function saturdayWhen(isRight: (talker: Talker) => boolean): number {
   const { save } = gameWith({ ...SATURDAY, stock: { 'dragon-eggs': 1 } }).getShown()
-  return Array.from({ length: 50 }, (_, week) => 6 + week * 7).find(day => isRight(stallDay(village, { ...save, day }).talkers[0]!))!
+  return Array.from({ length: 50 }, (_, week) => 6 + week * 7).find(day => !isStallEarly(day) && isRight(stallDay(village, { ...save, day }).talkers[0]!))!
 }
 
 const button = (name: string | RegExp) => screen.getByRole<HTMLButtonElement>('button', { name })

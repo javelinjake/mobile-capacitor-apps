@@ -3,10 +3,11 @@ import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Halt } from '@/game/ride'
 import type { Session } from '@/game/session'
-import { canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, measured, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, measured, onTheStep, OPENS_WITH, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
 import { expect } from 'vitest'
 import { createBeachcomber, sortTen } from './beachcomber'
 import { createHand } from './hand'
+import { createPierHand } from './pier-hand'
 
 const FRAME = 1 / 20
 /** The last thing the story does, the morning after the light comes back. */
@@ -48,6 +49,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
   const shown = () => session.getShown()
   const save = (): Save => shown().save
   const bench = createHand(session, hand)
+  const pier = createPierHand(session)
   /** What a page said was missing. */
   let list: (PlasticId | GearId)[] = []
   const visited = new Set<RoomId>()
@@ -93,8 +95,15 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       case 'place': return session.act(before => placeBought(village, before, page.place))
       case 'counter': return shop()
       case 'ordering': return session.act(before => orderPlaced(village, before, slipFor(before)))
+      // It has no head for haggling, so whoever minds the stall sells what is on it.
+      case 'stall': {
+        session.act(before => stallClosed(village, before, stallDay(village, before), []))
+        return session.closePage()
+      }
       case 'bedtime': return session.goToBed(sleepsInUntil(village, save()) ? 'slept-in' : 'slept')
       case 'quest': return sideQuest(page.quest)
+      case 'pond': return pier.hookADuck()
+      case 'claw': return pier.dropTheClaw()
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
       case 'railcar': return rideTheRailcar()
       case 'sorting': return sortTen(session)
@@ -318,7 +327,8 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     if (isRiding())
       until(() => !isRiding(), 30)
     const now = save()
-    if (now.minute >= (isOnThisSide('bedroom') ? IN_BED_BY : ON_THE_WAY_HOME_BY))
+    // However late it is, nobody goes to bed with the last tram waiting for them.
+    if (now.minute >= (isOnThisSide('bedroom') ? IN_BED_BY : ON_THE_WAY_HOME_BY) && !isLastTramWaiting(village, now))
       return goToBed()
     if (goesToTheBeach && beachcomber.goAlong())
       return
@@ -333,6 +343,13 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
         throw new Error(`Looked into ${nearest.id}, and it is not in the notebook`)
       return
     }
+    // Anybody who is standing beside a free go has it.
+    const game = pier.toPlayHere(now)
+    if (game) {
+      diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room}: ${game}`)
+      goToThing(shown().room, thingOf(OPENS_WITH[game]))
+      return deal()
+    }
     for (const id of now.asked.filter(job => now.measured.includes(job) && stillToPrint(village, now, job) > 0)) {
       const { plastic } = find(village, id)
       if (now.spools[plastic] < uses(find(village, id)))
@@ -346,6 +363,11 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     }
     if (sendForIt())
       diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room}: sends for ${list.join()}`)
+    // What it is short of is in the parcel on the step. The printer's page says so, and the line at the bottom does not.
+    if (onTheStep(save()).some(({ spools }) => list.some(item => spools[item as PlasticId]))) {
+      goToThing('garden', 'parcel')
+      return deal()
+    }
     // What is on its way is nothing to buy.
     if (ordersByVan)
       list = list.filter(item => !save().deliveries.some(({ spools }) => spools[item as PlasticId]))
@@ -384,13 +406,13 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     deal()
   }
 
-  return { doSomething, save, visited, diary, wanting: () => list }
+  return { doSomething, save, visited, diary, wanting: () => list, played: pier.played }
 }
 
 /** Plays until the morning after the light comes back, and says how it went. If the robot gets stuck, so does this, with the last few things it did. */
 export function playToTheEnd(session: Session, options: RobotOptions = {}) {
   const robot = createRobot(session, options)
-  const { save, diary, visited, wanting } = robot
+  const { save, diary, visited, wanting, played } = robot
   const mended = () => village.parts.filter(({ id, pieces = 1 }) => (save().fitted[id]?.pieces ?? 0) >= pieces).length
   const mendedAway = () => village.extras.filter(({ id, set }) => villages.some(one => one.id === set) && isDone(village, save(), id)).length
   let leastCash = Number.POSITIVE_INFINITY
@@ -413,5 +435,5 @@ export function playToTheEnd(session: Session, options: RobotOptions = {}) {
     mostJobs = Math.max(mostJobs, save().asked.length)
     save().deliveries.forEach(({ id, day }) => parcels.add(`${id} ${day}`))
   }
-  return { save: save(), mended: mended(), mendedAway: mendedAway(), leastCash, mostJobs, visited, parcels: parcels.size, lately: `${diary.slice(-12).join('\n')}\nbuying ${wanting().join()}\n` }
+  return { save: save(), mended: mended(), mendedAway: mendedAway(), leastCash, mostJobs, visited, played, parcels: parcels.size, lately: `${diary.slice(-12).join('\n')}\nbuying ${wanting().join()}\n` }
 }

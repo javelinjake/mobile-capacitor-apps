@@ -6,6 +6,8 @@ export interface QuestWords {
   name: string
   /** Asking, before you have said anything. */
   asks: Line[]
+  /** The same another day, once you have said "Not now". Short, because you have heard it. */
+  asksAgain: Line[]
   /** What it comes to, in a line, on the page where you say yes or not now. */
   about: string
   yes: Line[]

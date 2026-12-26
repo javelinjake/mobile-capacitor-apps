@@ -8,7 +8,9 @@ import { GameName } from '@/components/GameName'
 import { Painting } from '@/features/phone/Painting'
 import { startOver } from '@/features/phone/start-over'
 import { useGame } from '@/game/game'
+import { wearing } from '@/world/art/kit/months'
 import { paintTitle } from '@/world/art/scenes/title'
+import { dressOf } from '@/world/dress'
 
 /** What went wrong with the village that was here, said once and plainly. */
 const NOTES: Partial<Record<Found, string>> = {
@@ -26,7 +28,8 @@ export function TitlePanel({ shown: { save }, play }: PageProps<'title'>) {
   useDialogFocus(true, dialog, () => {})
 
   const isLit = isDone(village, save, 'lens-gear')
-  const paint = useCallback((width: number, height: number) => paintTitle(width, height, { isLit }), [isLit])
+  // It is the same month out there as it is in the village.
+  const paint = useCallback((width: number, height: number) => wearing(dressOf('street', save), () => paintTitle(width, height, { isLit })), [isLit, save])
   const isNewer = found === 'future'
   const isBegun = save.day > 1 || save.seen.length > 0
   const note = found && NOTES[found]

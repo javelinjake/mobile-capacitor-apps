@@ -1,7 +1,7 @@
 import type { BenchResult, SkillId } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
 import type { Bench } from '@/features/bench/skill-page'
-import { find, isInTheGame, knackOf, layerDown, measured, printJob, settled, usualWay, village } from '@ld/little-fixing-core'
+import { find, isInTheGame, knackOf, layerDown, measure, printJob, settled, usualWay, village } from '@ld/little-fixing-core'
 import { useState } from 'react'
 import { SKILL_PAGES } from '@/features/bench/skill-pages'
 import { useCalm } from '@/lib/use-calm'
@@ -40,8 +40,7 @@ function OneSkill({ page: { part: id, at }, skill, shown: { save }, style, play 
       return play.closePage()
     play.act((before) => {
       const after = isUsual ? usualWay(village, before, id, skill, at?.printer) : settled(village, before, id, skill, result, at?.printer)
-      // Straight from measuring there is still what you made of the thing itself to say.
-      return at ? after : measured(after.save, id)
+      return at ? after : { ...after, save: measure(after.save, id) }
     })
   }
 
@@ -53,7 +52,8 @@ function OneSkill({ page: { part: id, at }, skill, shown: { save }, style, play 
     isCalm,
     finish,
     usualWay: knack === 'usual' ? () => finish('neat', true) : null,
-    notNow: () => at ? play.closePage() : play.act(before => measured(before, id)),
+    // Whatever happens here, what you measured on the way is still measured.
+    notNow: () => at ? play.closePage() : play.act(before => ({ save: measure(before, id), says: [] })),
     play,
     style,
   }

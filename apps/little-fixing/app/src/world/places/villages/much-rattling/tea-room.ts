@@ -3,7 +3,7 @@ import { isRattling } from '@ld/little-fixing-core'
 import { paintLampOnAFlex } from '../../../art/insides/flex'
 import { paintSteam } from '../../../art/kit/cookery'
 import { paintStool } from '../../../art/kit/furniture'
-import { paintBarometer, paintBeltedDresser, paintCupRail, paintGoodTeapot, paintHatStand, paintHildasCounter, paintHomework, paintSmallPot, paintStove, paintTeacup, paintTeaRoom, paintTeaRoomLit, paintWindowTable, TEA_LAMP, TEA_ROOM_PICTURE } from '../../../art/villages/much-rattling/tea-room'
+import { paintBarometer, paintBeltedDresser, paintBoxesOfTea, paintCupRail, paintGoodTeapot, paintHatStand, paintHildasCounter, paintHomework, paintSmallPot, paintStove, paintTeacup, paintTeaRoom, paintTeaRoomLit, paintWindowTable, TEA_LAMP, TEA_ROOM_PICTURE } from '../../../art/villages/much-rattling/tea-room'
 import { isIn, seeThrough, still } from '../../harbour-helpers'
 import { takeTurns } from '../../types'
 import { hasPads, rattles } from './trains'
@@ -36,9 +36,10 @@ export const teaRoom: Place = {
     { name: 'steam', layer: 'over', x: 82, feet: -28, looks: frame => paintSteam(Number(frame)), now: moment => String(takeTurns(moment, 2, 0.5)), at: moment => ({ x: [0, 18, 1, 19][takeTurns(moment, 4, 1.6)]!, y: takeTurns(moment, 4, 1.6) > 1 ? 7 : 0 }) },
     { name: 'cup-rail', part: 'cup-rail-caps', x: 111, feet: 19, looks: paintCupRail, now: moment => isIn('cup-rail-caps')(moment.save) ? `mended/${isRattling(moment.save) ? takeTurns(moment, 2, 0.12) : 0}` : `broken/${walking(moment)}`, at: () => ({ x: 0, y: 0 }) },
     { name: 'dresser', x: 176, feet: 20, looks: { belted: () => paintBeltedDresser(false), trying: () => paintBeltedDresser(true) }, now: ({ save }) => hasPads(save) ? 'trying' : 'belted' },
+    still('boxes', 128, 31, paintBoxesOfTea),
     still('counter', 80, 64, paintHildasCounter),
     still('small-pot', 90, 64.1, paintSmallPot, { at: () => ({ x: 12, y: -26 }) }),
-    { name: 'teapot', part: 'teapot-lid-ring', x: 114, feet: 64.2, looks: paintGoodTeapot, now: moment => isIn('teapot-lid-ring')(moment.save) ? 'mended' : takeTurns(moment, 2, isRattling(moment.save) ? 0.09 : 0.35) ? 'up' : 'down', at: () => ({ x: 0, y: -21 }) },
+    { name: 'teapot', part: 'teapot-lid-ring', x: 123, feet: 64.2, looks: paintGoodTeapot, now: moment => isIn('teapot-lid-ring')(moment.save) ? 'mended' : takeTurns(moment, 2, isRattling(moment.save) ? 0.09 : 0.35) ? 'up' : 'down', at: () => ({ x: 0, y: -21 }) },
     still('window-table', 12, 63.6, paintWindowTable, { alpha: seeThrough(1, 2, [2]) }),
     { name: 'teacup', x: 15, feet: 63.7, looks: { plain: paintTeacup }, at: moment => ({ x: (hasPads(moment.save) ? 11 : across(moment)) + rattles(3)(moment).x, y: -18 }) },
     still('tea-stool', 50, 63.8, () => paintStool({ seat: 'coral' })),

@@ -9,6 +9,7 @@ export const missingKnight: QuestWords = {
     dev('Do you play chess? I play by post. I’ve been on the same game since the clocks went back.'),
     dev('I’m a knight short. I’ve been using a boiled sweet. I got peckish, and now I’m losing.'),
   ],
+  asksAgain: [dev('I’m still a knight short. I tried a grape. It rolls.')],
   about: 'Dev’s chess set is a knight short, and nobody knows what it looked like.',
   yes: [dev('Brilliant. It’s by the bed. Mind the bishops, they’re light sleepers.')],
   notNow: [dev('That’s fine. It’s not my move till Thursday.')],

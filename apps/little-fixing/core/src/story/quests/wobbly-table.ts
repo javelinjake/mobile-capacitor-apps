@@ -10,6 +10,7 @@ export const wobblyTable: QuestWords = {
     sunita('See that table in the corner, love? One leg’s short. It’s been short since before I had the place.'),
     sunita('I’ve lost nineteen bowls of soup off it. I’m not counting. Dev’s counting.'),
   ],
+  asksAgain: [sunita('That table’s had another bowl, love. Whenever you like. There’s no hurry, only soup.')],
   about: 'Sunita’s corner table has one short leg, and a long history with soup.',
   yes: [sunita('You’re a love. Have a lean on it. Not in anything you’re fond of.')],
   notNow: [sunita('No rush, love. It’ll still be wobbling.')],

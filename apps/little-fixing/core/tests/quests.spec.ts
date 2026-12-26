@@ -1,6 +1,6 @@
-import type { Quest, Save, Village } from '../src'
+import type { Quest, Reward, Save, Village } from '../src'
 import { describe, expect, it } from 'vitest'
-import { answerQuest, answerTo, asksToday, decodeSave, find, findQuest, finishMaking, finishStep, fit, giftFor, isFreeToAsk, isOver, leaveQuest, monthOf, PRINTS_A_SPOOL, questsOffered, sleep, stepOf, stepsDone, takeQuest, underWay, village } from '../src'
+import { answerQuest, answerTo, asksToday, decodeSave, find, findQuest, finishMaking, finishStep, fit, giftFor, giftName, isFreeToAsk, isOver, leaveQuest, monthOf, PRINTS_A_SPOOL, questsOffered, sleep, stepOf, stepsDone, takeQuest, underWay, village } from '../src'
 import { quiet, readyFor } from './quest-player'
 import { everywhere, fitted, plenty, saveWith } from './save-with'
 
@@ -150,8 +150,8 @@ describe('"Not now"', () => {
     // 2. Do one thing: say not now
     const after = leaveQuest(village, save, 'wobbly-table')
 
-    // 3. Check: the only thing in the save that has changed is the day you said it
-    expect(after).toEqual({ ...save, quests: { 'wobbly-table': { step: 0, day: 3 } } })
+    // 3. Check: the only thing in the save that has changed is the day you said it, and that it was the first time
+    expect(after).toEqual({ ...save, quests: { 'wobbly-table': { step: 0, day: 3, nos: 1 } } })
   })
 })
 
@@ -292,6 +292,19 @@ describe('what you are given', () => {
     expect(clip.designs).toEqual(['giant-paper-clip'])
     expect(spool.spools.ASA).toBe(plenty.ASA + PRINTS_A_SPOOL)
     expect(stamps.stamps).toBe(4)
+  })
+
+  it('is written the way the parcel and the rack write it: a finish in small letters, and a plastic in capitals', () => {
+    // 1. Set up: one of each finish, and one of each plastic
+    const finishes = village.finishes.map(({ id }) => ({ finish: id }))
+    const plastics = village.plastics.map(({ id }) => ({ spool: id }))
+
+    // 2. Do one thing: read them out
+    const [made, plain] = [finishes, plastics].map(gifts => (gifts as Reward[]).map(giftName))
+
+    // 3. Check: "a spool of silk", and "a spool of PLA"
+    expect(made).toEqual(['a spool of silk', 'a spool of wood', 'a spool of glow', 'a spool of beach'])
+    expect(plain).toEqual(['a spool of PLA', 'a spool of PETG', 'a spool of TPU', 'a spool of ASA', 'a spool of Nylon'])
   })
 
   it('is a spool of silk if it would have been a design you have already', () => {

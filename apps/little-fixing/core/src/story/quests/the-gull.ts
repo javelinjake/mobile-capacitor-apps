@@ -9,6 +9,7 @@ export const theGull: QuestWords = {
     kit('That gull’s stealing chips. It isn’t just grabbing them, either. It’s got a system.'),
     kit('I’ve got a system too, but mine’s mostly dropping things. I think it’s learning from me.'),
   ],
+  asksAgain: [kit('That gull’s had my chips again. I moved them. It had already moved.')],
   about: 'A gull is stealing Kit’s chips, and it’s better organised than Kit is.',
   yes: [kit('Watch it for a minute. Look casual. Not that casual, it’ll know.')],
   notNow: [kit('No, that’s fair. It’s mostly the small chips.')],

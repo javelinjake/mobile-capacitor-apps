@@ -10,6 +10,7 @@ export const postcards: QuestWords = {
     ida('That drawer won’t shut. It’s the postcards. One a week, for Bex, for twenty-two years.'),
     ida('She’s reading them a handful at a time. It’s all out of order. I’m ill in one and dead well in the next.'),
   ],
+  asksAgain: [ida('That drawer still won’t shut. I leaned on it. It leaned back.')],
   about: 'Ida wrote Bex a postcard every week for twenty-two years. The drawer has had enough.',
   yes: [ida('Good. You can have a look. Not at the ones from March. I was in a mood.')],
   notNow: [ida('Then sit down. I wasn’t going anywhere. That’s rather the point of the drawer.')],

@@ -3,7 +3,7 @@ import type { Moment } from './skills'
 import { find, isDone, uses } from '../rules/items'
 import { stillToPrint } from '../rules/jobs'
 import { knackOf } from './knack'
-import { MOST_SKILLS } from './numbers'
+import { LAYER, MOST_SKILLS } from './numbers'
 import { inOrder, momentFor } from './skills'
 import { hasProps } from './way'
 
@@ -34,12 +34,15 @@ const isNewPrinter = (save: Save, printer: string | undefined) => save.printers.
 
 /**
  * The skills a print of this asks for, in the order they come up. The quick jobs never ask for any. Everything else asks
- * for the first layer as well on a printer that is new, unless that would make three.
+ * for the first layer as well on a printer that is new, unless that would make three. The first day has enough to learn in
+ * it already, so the first layer looks after itself until the day after, on a new printer too.
  */
 export function asksFor(village: Village, save: Save, partId: string, printer?: string): SkillId[] {
   if (!save.asked.includes(partId))
     return []
   const skills = downFor(village, save, find(village, partId))
+  if (save.day < LAYER.fromDay)
+    return inOrder(skills.filter(skill => skill !== 'layer'))
   const hasRoom = skills.length > 0 && skills.length < MOST_SKILLS
   return inOrder(isNewPrinter(save, printer) && hasRoom ? [...skills, 'layer'] : skills)
 }

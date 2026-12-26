@@ -54,12 +54,12 @@ export function FitPage({ bench }: SkillPageProps) {
       bench={bench}
       title={titleFor(id)}
       picture={<FitPicture part={id} stop={stop} nudge={nudge} hasRing={crossed.length > 0} label={pictureOf(id, state)} />}
-      saying={sayingFor(saying, knack, state)}
+      saying={sayingFor(saying, knack, id, state)}
       longest={LONGEST}
       isBegun={saying !== 'before'}
       main={<button type="button" className="btn btn-primary flex-1 px-1" onClick={settle}>That’ll do</button>}
     >
-      <p className="text-lg text-clue">{clueFor(save, id)}</p>
+      <p className="lf-used">{clueFor(save, id)}</p>
       <fieldset className="lf-gaps">
         <legend className="sr-only">How much room to leave</legend>
         {FIT_STOPS.map((mm, index) => {
@@ -77,8 +77,8 @@ export function FitPage({ bench }: SkillPageProps) {
         })}
       </fieldset>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
-        <button type="button" className="btn btn-outline min-h-11 shrink-0 px-3" disabled={noRing !== null} onClick={printRing}>Print a test ring</button>
-        <RoomFor className="flex-1 basis-36 text-sm" longest={LONGEST_NOTE}><p>{ringNote(noRing, ringPlastic(save))}</p></RoomFor>
+        <button type="button" className="btn btn-outline min-h-11 shrink-0 px-3" disabled={noRing !== null} onClick={printRing}>Test ring</button>
+        <RoomFor className="flex-1 basis-32 text-sm" longest={LONGEST_NOTE}><p>{ringNote(noRing, ringPlastic(village, save))}</p></RoomFor>
       </div>
     </BenchLayout>
   )

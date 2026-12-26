@@ -75,15 +75,15 @@ describe('how much room a part should have', () => {
 })
 
 describe('a test ring', () => {
-  it('costs one print and a quarter of an hour, out of whatever plastic you have most of', () => {
-    // 1. Set up: more TPU than anything, for a catch that wants something else
-    const save = { ...atTheHatch, spools: { PLA: 1, PETG: 2, TPU: 7, ASA: 3, Nylon: 0 } }
+  it('costs one print and a quarter of an hour, out of the cheapest plastic you have any of', () => {
+    // 1. Set up: no PLA, a little PETG, and more nylon than anything, which costs twice as much
+    const save = { ...atTheHatch, spools: { PLA: 0, PETG: 2, TPU: 3, ASA: 3, Nylon: 7 } }
 
     // 2. Do one thing: print one
     const after = printRing(village, save, 'hatch-catch')
 
     // 3. Check: one print less, fifteen minutes later, and no more to be had for this one
-    expect(after.spools).toEqual({ ...save.spools, TPU: 6 })
+    expect(after.spools).toEqual({ ...save.spools, PETG: 1 })
     expect(after.minute - save.minute).toBe(15)
     expect(printRing(village, after, 'hatch-catch')).toBe(after)
   })

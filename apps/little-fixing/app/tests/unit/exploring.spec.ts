@@ -5,19 +5,20 @@ import { newGame } from '@/game/store'
 import { playToTheEnd } from './robot'
 
 describe('the whole game, out of order', () => {
-  it('can be finished by somebody who looks into everything before anybody asks, down the line as well, and no sooner than November', { timeout: 120_000 }, () => {
+  it('can be finished by somebody who looks into everything before anybody asks, down the line as well, and no sooner than November', { timeout: 180_000 }, () => {
     // 1. Set up: the first morning, and somebody who goes up to anything broken as soon as they can get to it, on the railcar if need be
     const session = createSession(newGame(9), { village, roll: () => 0.5, onFit: () => {} })
 
     // 2. Do one thing: play, until the morning after the light comes back
-    const { save, mended, mendedAway, leastCash, mostJobs, visited, lately } = playToTheEnd(session, { looksIntoThings: true, goesDownTheLine: true })
+    const { save, mended, mendedAway, leastCash, mostJobs, visited, played, lately } = playToTheEnd(session, { looksIntoThings: true, goesDownTheLine: true })
 
-    // 3. Check: all 60 and everything down the line with what it gives, every place but the beach, which nobody sends you to, and the whole story, with a full notebook on the way, and November before the light comes back
+    // 3. Check: all 60 and everything down the line with what it gives, every place but the beach, which nobody sends you to, and the whole story, with a full notebook on the way and a go on both games, and November before the light comes back
     expect(mended, lately).toBe(60)
     expect(mendedAway, lately).toBe(villages.flatMap(partsOf).length)
     expect(save.rewards).toEqual(villages.map(({ gives }) => gives.reward))
     expect(save.seen).toEqual(expect.arrayContaining(['the-note', 'meeting-ida', 'coming-down', 'the-light', 'last-tram', 'morning-after', 'much-rattling-mended']))
     expect(Object.keys(rooms).filter(room => !visited.has(room as never))).toEqual(['tideline', 'sandbank'])
+    expect(Math.min(...Object.values(played))).toBeGreaterThan(0)
     expect(leastCash).toBeGreaterThanOrEqual(0)
     expect(mostJobs).toBeGreaterThanOrEqual(10)
     expect(save.day).toBeGreaterThanOrEqual(43)

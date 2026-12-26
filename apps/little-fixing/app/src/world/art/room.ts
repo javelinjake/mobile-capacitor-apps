@@ -1,5 +1,6 @@
 import type { Brush } from './paint'
 import { pegboard } from './home/pegboard'
+import { onTheGlass } from './kit/glass'
 import { sideWay } from './kit/ways'
 import { box, CORAL, CREAM, outlined, picture, PLUM, scatter, shade, TEAL, YELLOW } from './paint'
 
@@ -103,6 +104,7 @@ function windowAndCurtains(brush: Brush, x: number, y: number) {
   box(brush, '#BFE6F7', x + 4, y + 4, 28, 11)
   box(brush, '#8CC6E2', x + 4, y + 15, 28, 4)
   box(brush, '#3FA3C4', x + 4, y + 19, 28, 4)
+  onTheGlass(brush, { x: x + 4, y: y + 4, width: 28, height: 19 })
   box(brush, '#FFF3DC', x + 17, y + 4, 2, 19)
   box(brush, '#D8C9AC', x + 1, y + 25, 34, 4)
   for (const curtain of [x + 1, x + 30]) {

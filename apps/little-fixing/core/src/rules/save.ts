@@ -57,6 +57,7 @@ export function newSave(seed: number): Save {
     plans: {},
     letters: [],
     daily: { date: '', count: 0 },
+    goes: {},
   }
 }
 

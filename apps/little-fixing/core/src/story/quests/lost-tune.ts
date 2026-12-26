@@ -9,6 +9,7 @@ export const lostTune: QuestWords = {
     olwen('That organ’s got eleven tunes and twelve slots! There’s one she knows and can’t play!'),
     olwen('She hums it when she thinks we’ve gone. My gran punched the card. Nobody’s seen it since.'),
   ],
+  asksAgain: [olwen('She’s humming it again! I’d join in, but I don’t know the middle! Nobody knows the middle!')],
   about: 'The fair organ knows a tune that nobody has a card for.',
   yes: [olwen('Good! Gran kept things in toffee tins! She sat right at the end, with the good view!')],
   notNow: [olwen('She’ll keep! She’s kept it sixty years! She’s got the lungs for it!')],
