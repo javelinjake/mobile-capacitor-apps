@@ -53,7 +53,8 @@ export const APART_DRAWINGS = {
   // What the bit that failed turns out to be.
   'apart-not': sound(0.4, tone(0, 392, 0.09, 16, 0.2), tone(0.14, 349, 0.09, 14, 0.25)),
   'apart-yes': sound(1.1, ...[523.3, 659.3, 784, 1046.5].map((hertz, index) => tone(index * 0.09, hertz, 0.09, index === 3 ? 5 : 13, index === 3 ? 0.8 : 0.3))),
-  'apart-jar': sound(0.8, ...[0, 0.17, 0.36].flatMap((at, index) => [tone(at, 3100 + index * 240, 0.08, 36, 0.2), tone(at + 0.05, 2700 + index * 240, 0.04, 50)])),
+  // One, two, three as they land, and the lid.
+  'apart-jar': sound(1.2, ...[0.33, 0.55, 0.77].flatMap((at, index) => [tone(at, 3100 + index * 240, 0.08, 36, 0.2), tone(at + 0.05, 2700 + index * 240, 0.04, 50)]), knock(0.92, 620, 0.12)),
   // One for each of the twelve.
   'apart-toaster': sound(0.8, knock(0, 420, 0.3), breath(0, 0.09, 0.2, 1400), bell(0.13, 1568, 0.08, 6)),
   'apart-desk-lamp': sound(0.6, tone(0, 2200, 0.12, 120, 0.04), tone(0.09, 1700, 0.12, 120, 0.04), call(0.2, 0.36, 0.025, 1500, 1540, [1, 0.3], through => 1 - through)),

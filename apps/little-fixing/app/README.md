@@ -10,8 +10,8 @@ pnpm --filter @ld/app-little-fixing test:unit
 pnpm --filter @ld/little-fixing-core test:unit
 pnpm --filter @ld/app-little-fixing test:e2e     # the full suite, on your machine
 
-pnpm --filter @ld/little-fixing-core simulate    # eleven kinds of player, 200 games each, against the targets
-pnpm --filter @ld/little-fixing-core check       # the writing and the puzzles: does each clue point at one answer, does each part fit a printer, and has each drawing and board of pegs one right answer. And what a village down the line is still missing
+pnpm --filter @ld/little-fixing-core simulate    # twelve kinds of player, 200 games each, against the targets
+pnpm --filter @ld/little-fixing-core check       # the writing and the puzzles: does each clue point at one answer, does each part fit a printer, and has each drawing and board of pegs one right answer. Can each thing off the kerb be taken to bits. And what a village down the line is still missing
 ```
 
 On a keyboard: arrows or WASD to walk, Z for A, X for B.
@@ -24,13 +24,14 @@ On a keyboard: arrows or WASD to walk, Z for A, X for B.
   - `src/rules`: jobs, printing, money, orders, the stall, people who work for you, days and the ticket. Every part, place and price is in `village.json`, and so is every number the rules go by.
   - `src/places`: one map a room, with its doors, what there is to press A at, who stands where and when, and the way from anywhere to anywhere. A village down the line has its own file in `villages/`, here and in every folder like this one: see [adding a village](../../../docs/products/little-fixing/reference/adding-a-village.md).
   - `src/bench`: the small games at the bench, one file a skill, with every number in `numbers.json` beside them. A skill is in the game once it has a line in `skills.ts`.
+  - `src/games`: what there is to play away from the bench. `apart.ts` is the rules of taking a thing to bits, `things/` is the twelve there are, and `breaks.ts` is the four ways a thing can break. The numbers are in a `.json` beside them.
   - `src/story`: everything anyone says, and the scenes that play as you walk in.
   - `src/play`: what one press of A does.
   - `src/simulate` and `src/check`: the pretend players and the writing check above.
 - `src/game`: the game while it runs. `session.ts` holds the one save and is the only thing that calls the rules. `walker.ts` moves you from tile to tile, `cast.ts` moves everybody else, and `thumbs.ts` turns every kind of button into one held direction.
 - `src/world`: Phaser. It reads the session every frame and draws it. The art is painted in code (`art/`) onto small canvases as you walk into a place, and dropped again when you leave. `places/` says what is where in each one. It takes no touches.
 - `src/pages`: React. `PlayPage` puts the village, the buttons and the words on the screen. Each `…Panel` is one page over it, and `panels.ts` lists them.
-- `src/features`: what those are made of: the buttons, the handheld round the little screen, measuring, the bench, printing, the notebook, the pegboard, the stall and the ending.
+- `src/features`: what those are made of: the buttons, the handheld round the little screen, measuring, the bench, taking things apart, printing, the notebook, the pegboard, the stall and the ending.
 - `src/lib/sound`: every sound and tune, made from arithmetic. There are no audio files.
 - `src/lib/layout.ts`: where everything goes, both ways up. One art pixel is always a whole number of the phone's own pixels.
 - `src/lib/prefs.ts`: the Controls page's choices, kept on the phone.

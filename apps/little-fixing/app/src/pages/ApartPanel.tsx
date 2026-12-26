@@ -6,7 +6,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { directionOf, nextOver } from '@/features/apart/arrows'
 import { Mat } from '@/features/apart/Mat'
-import { Still } from '@/features/apart/Still'
+import { MatPicture } from '@/features/apart/MatPicture'
 import { useBits } from '@/features/apart/use-bits'
 import { WhyIcons } from '@/features/apart/WhyIcons'
 import { capital, LONGEST_ANSWER, LONGEST_KEPT, LONGEST_WHY, longestFor } from '@/features/apart/words'
@@ -18,6 +18,8 @@ import { paintCloseUp, paintKept } from '@/world/art/apart/close'
 
 /** Taking it to bits, then looking at the bit that failed, then what it was, and then what you have got for it. */
 type Step = 'bits' | 'why' | 'answer' | 'kept'
+/** Milliseconds for three screws to drop into the jar, and the lid to go on. `apart-jar` is drawn to go with it. */
+const INTO_THE_JAR = 1100
 
 /**
  * Something off the kerb, on the bench in your room. Nothing on this page can go wrong: what is held only creaks, what is
@@ -93,12 +95,12 @@ export function ApartPanel({ page, shown: { save }, style, play }: PageProps<'ap
 
   const { jar } = save.apart
   const paintIt = useCallback((room: { width: number, height: number }) => paintCloseUp(thing, art, room), [thing, art])
-  const paintGot = useCallback((room: { width: number, height: number }) => paintKept(thing, jar, room), [thing, jar])
+  const paintGot = useCallback((room: { width: number, height: number }, through: number) => paintKept(thing, jar, room, through), [thing, jar])
   const picture = (
     <div ref={whole} className="size-full" onPointerDownCapture={() => setByKey(false)}>
       {step === 'bits' ? <Mat thing={thing} bits={bits} chosen={at} isShown={isByKey} isCalm={isCalm} onChoose={setChosen} onFailed={lookCloser} /> : null}
-      {step === 'why' || step === 'answer' ? <Still name="close-up" label={`${capital(thing.failed.name)}, under a magnifying glass. ${kind.tell}`} paint={paintIt} /> : null}
-      {step === 'kept' ? <Still name="kept" label={`A drawing of ${thing.makes}, and your jar, with ${jar} in it`} paint={paintGot} /> : null}
+      {step === 'why' || step === 'answer' ? <MatPicture name="close-up" label={`${capital(thing.failed.name)}, under a magnifying glass. ${kind.tell}`} paint={paintIt} isFine /> : null}
+      {step === 'kept' ? <MatPicture name="kept" label={`A drawing of ${thing.makes}, and your jar, with ${jar} in it`} paint={paintGot} takes={isCalm ? 0 : INTO_THE_JAR} /> : null}
     </div>
   )
 

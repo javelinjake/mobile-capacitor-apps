@@ -189,6 +189,29 @@ describe('why it failed', () => {
     expect(shown().page).toBeNull()
   })
 
+  it('keeps perfectly still from beginning to end with steady lights, and moves without them', () => {
+    // 1. Set up: how often the page asks for one more picture of something moving, from the first bit to the last page
+    const next = vi.spyOn(window, 'requestAnimationFrame').mockReturnValue(1)
+    const goThrough = (isSteady: boolean) => {
+      updatePrefs({ ...DEFAULTS, isSteady })
+      open('toaster', allOff(toaster).slice(0, -1))
+      next.mockClear()
+      bits().forEach(one => fireEvent.click(one))
+      press('Look closer')
+      press(breakCalled(toaster.failed.how).name)
+      press('Tidy up')
+      cleanup()
+      return next.mock.calls.length
+    }
+
+    // 2. Do one thing: go all the way through it each way
+    const [moving, steady] = [goThrough(false), goThrough(true)]
+
+    // 3. Check: some, and none at all
+    expect(moving).toBeGreaterThan(0)
+    expect(steady).toBe(0)
+  })
+
   it('can be opened by tapping the bit itself, as well as with the button', () => {
     // 1. Set up: the toaster in bits
     open('toaster', allOff(toaster))
