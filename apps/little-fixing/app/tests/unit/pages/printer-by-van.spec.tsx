@@ -43,6 +43,21 @@ describe('a plastic that has run out', () => {
     screen.getByRole('heading', { name: 'A box of 2' })
   })
 
+  it('can be ordered when there is some, and not enough for the first plate', () => {
+    // 1. Set up: the same box, with ASA for one of the two things in it, and then for both
+    const orders = [1, 2].map((ASA) => {
+      openPage(PRINTER, { save: { ...outOfASA, spools: { ...FULL, ASA } } })
+
+      // 2. Do one thing: look for a way to order more
+      const button = screen.queryByRole('button', { name: SOME })
+      cleanup()
+      return button !== null
+    })
+
+    // 3. Check: only while it is short
+    expect(orders).toEqual([true, false])
+  })
+
   it('says which day instead, once the van has gone', () => {
     // 1. Set up: the same, at ten past five on a Tuesday
     openPage(PRINTER, { save: { ...outOfASA, minute: 17 * 60 + 10 } })

@@ -139,6 +139,33 @@ describe('a box on the printer page', () => {
     expect(shown().save.boxes[0]!.isNeat).toBe(true)
   })
 
+  it('goes on a large plate the usual way when you are at a large printer', () => {
+    // 1. Set up: five cubes, which are one more than a small plate holds, and a large printer
+    const cubes = boxOf('box-1', Array.from({ length: 5 }, () => 'printer-feet'), { plastic: 'TPU' })
+    const { shown } = openPage({ kind: 'printer', printer: 'printer-9' }, { save: { ...game, boxes: [cubes], skills: { plate: 8 }, spools: { ...FULL, TPU: 9 }, printers: [HOME, { id: 'printer-9', kind: 'large', job: null }] } })
+
+    // 2. Do one thing: press the main button
+    press(/^The usual way/)
+
+    // 3. Check: all five are on the large one together, and nothing is left for later
+    expect(shown().save.printers[1]!.job!.plate).toHaveLength(5)
+    expect(shown().save.plates).toEqual([])
+  })
+
+  it('goes to the bench first with a plate that has a first layer to lay, and nothing starts until then', () => {
+    // 1. Set up: Pat’s letterbox flap on a plate that is waiting
+    const flap: Plate = { id: 'plate-1', kind: 'small', plastic: 'PETG', things: [{ item: 'letterbox-flap', x: 0, y: 0, block: [3, 2, 1] }] }
+    const { shown } = openPage({ ...PRINTER, item: 'plate-1' }, { save: { ...game, asked: ['letterbox-flap'], measured: ['letterbox-flap'], seen: ['taught-layer'], plates: [flap] } })
+
+    // 2. Do one thing: press the main button
+    press(/^To the bench/)
+
+    // 3. Check: the page for that first layer, and the plate still waiting
+    expect(shown().page).toMatchObject({ kind: 'bench', part: 'letterbox-flap', skill: 'layer' })
+    expect(shown().save.plates).toHaveLength(1)
+    expect(shown().save.printers[0]!.job).toBeNull()
+  })
+
   it('can lay out the next one while the printer is busy', () => {
     // 1. Set up: a handle half printed, and a box that nobody has started
     const { shown } = openPage(PRINTER, { save: { ...game, printers: [{ ...HOME, job: { part: 'gate-handle', plastic: 'ASA', left: 60, takes: 120 } }] } })

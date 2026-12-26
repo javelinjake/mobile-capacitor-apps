@@ -276,6 +276,22 @@ describe('the boxes in the notebook', () => {
     screen.getByText(`They wait as long as it takes. £${ONE_OF_EACH.reduce((sum, box) => sum + boxPays(box), 0)} if you post them all.`)
   })
 
+  it('are ready when the last plate of them is, and say whether anybody has taped them up for you', () => {
+    // 1. Set up: a box on two printers, one done at 10 and the other at 1, and another box that is all done
+    const printers: Printer[] = [60, 240].map((left, index) => ({ id: `printer-${index + 1}`, kind: 'small', job: { ...on('radio-knob', 0).print, left, takes: 360, plate: [on(['radio-knob', 'hook-a-duck-rings'][index]!, 0)] } }))
+    const save: Partial<Save> = { minute: 540, boxes: ONE_OF_EACH.slice(1), nextBox: 4, printers, shelf: [{ part: 'plant-labels', plastic: 'PLA', for: 'box-2' }] }
+    openBoxes(save)
+    rowOf('A box of 2, in ASA').getByText('Printing. Ready at 1:00pm')
+    rowOf('A box of 3, in PLA').getByText('Ready. Tape it up in your room')
+    cleanup()
+
+    // 2. Do one thing: read them again once the belt at the works is going
+    openBoxes({ ...save, fitted: { 'belt-roller': { day: 1, plastic: 'Nylon', pieces: 1 } } })
+
+    // 3. Check: there is no taping up left to do
+    rowOf('A box of 3, in PLA').getByText('Packed, and waiting in your room')
+  })
+
   it('send you to wherever your printers are now', () => {
     // 1. Set up: you work in the garage
     openBoxes({ boxes: ONE_OF_EACH.slice(0, 1), nextBox: 4, place: 'garage' })
