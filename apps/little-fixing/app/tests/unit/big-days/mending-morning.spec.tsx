@@ -103,6 +103,46 @@ describe('mending Morning', () => {
     expect(queueIn(page)[0]).toEqual(thing)
   })
 
+  it('has the keyboard on the very button the arrows have come to, for the breaks and for the plastics', () => {
+    // 1. Set up: a bag open, with only a keyboard
+    const page = opened()
+    const box = page.container.querySelector('[data-arrows]')!
+    const to = (key: string, times: number) => Array.from({ length: times }).forEach(() => fireEvent.keyDown(box, { key }))
+    press('Open the bag')
+
+    // 2. Do one thing: go up to the first of the breaks, press it, and go up to the first of the plastics
+    const buttonsHaveIt = () => screen.getAllByRole('button').includes(document.activeElement as HTMLElement)
+    to('ArrowUp', 2)
+    const onABreak = [buttonsHaveIt(), document.activeElement!.textContent]
+    fireEvent.click(document.activeElement!)
+    to('ArrowUp', 2)
+    const isOnAPlastic = buttonsHaveIt()
+
+    // 3. Check: each is one you can press and hear read out, and no two things on the page answer to one name
+    const ids = [...page.container.querySelectorAll('[id]')].map(({ id }) => id)
+    expect(onABreak).toEqual([true, 'Worn'])
+    expect(isOnAPlastic).toBe(true)
+    expect(new Set(ids).size).toBe(ids.length)
+  })
+
+  it('has Enter go on to the next bag as soon as one is settled, with nothing to hunt for', () => {
+    // 1. Set up: the first bag, open, and the keyboard on whatever was pressed last
+    const page = opened()
+    const [thing] = queueIn(page)
+    const pressed = (name: string | RegExp) => {
+      screen.getByRole('button', { name }).focus()
+      press(name)
+    }
+    pressed('Open the bag')
+    pressed(breakCalled(thing!.broke).name)
+
+    // 2. Do one thing: say what to make the next one of
+    pressed(new RegExp(`^${thing!.plastic}`))
+
+    // 3. Check: the keyboard has come along, to the only thing there is to do next
+    expect(document.activeElement!.textContent).toBe('Next, please')
+  })
+
   it('costs nothing to look at and go away again, and counts as having been once you have seen to somebody', () => {
     // 1. Set up: somebody who only looks in the bag, and somebody who sees to one of them
     const looker = opened()

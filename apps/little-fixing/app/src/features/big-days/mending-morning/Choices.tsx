@@ -28,11 +28,12 @@ export function Breaks({ picked, onChoose }: Choosing<BreakId>) {
   )
 }
 
-export function Plastics({ picked, onChoose }: Choosing<PlasticId>) {
+/** `isOnlyRoom` holds their place open and is no more than that: nothing on it has a name for the arrows to find instead of the real one. */
+export function Plastics({ picked, isOnlyRoom = false, onChoose }: Choosing<PlasticId> & { isOnlyRoom?: boolean }) {
   return (
     <Group name={WHAT_NEXT} className="lf-ways-three">
       {village.plastics.map(({ id }) => (
-        <Choice key={id} id={id} isPicked={picked === id} onPress={() => onChoose(id)}>
+        <Choice key={id} id={isOnlyRoom ? undefined : id} isPicked={picked === id} onPress={() => onChoose(id)}>
           <Icon id={`spool-${id}`} times={3} />
           <span>{id}</span>
           <span className="text-sm leading-[1rem]">{goodFor(id)}</span>
@@ -50,9 +51,9 @@ function Group({ name, className = '', children }: { name: string, className?: s
   )
 }
 
-function Choice({ id, isPicked, onPress, className = '', children }: { id: string, isPicked: boolean, onPress: () => void, className?: string, children: ReactNode }) {
+function Choice({ id, isPicked, onPress, className = '', children }: { id: string | undefined, isPicked: boolean, onPress: () => void, className?: string, children: ReactNode }) {
   return (
-    <button type="button" id={`lf-way-${id}`} data-main={isPicked || undefined} data-picked={isPicked || undefined} className={`lf-way ${className}`} onClick={onPress}>
+    <button type="button" id={id && `lf-way-${id}`} data-main={isPicked || undefined} data-picked={isPicked || undefined} className={`lf-way ${className}`} onClick={onPress}>
       {children}
     </button>
   )

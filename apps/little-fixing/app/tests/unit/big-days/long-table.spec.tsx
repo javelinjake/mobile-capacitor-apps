@@ -119,6 +119,39 @@ describe('the Long Table', () => {
     expect(main?.textContent).toBe('Let the marble go')
   })
 
+  it('has A sit you down once it is poured, and nothing else for A to be in two minds about', () => {
+    // 1. Set up: the row as it comes, poured
+    const page = opened()
+    press('Pour the gravy')
+
+    // 2. Do one thing: press A
+    const main = mainButton(page.container, LOOK_FIRST)
+    fireEvent.click(main ?? page.container)
+
+    // 3. Check: that was the way to the table, and the page has gone
+    expect(main?.textContent).toBe('Sit down and eat')
+    expect(page.shown().page).toBeNull()
+  })
+
+  it('has Enter sit you down once the jug has stopped, and not before', () => {
+    // 1. Set up: a jug that takes its time, and the keyboard on "Pour the gravy"
+    updatePrefs({ isSteady: false })
+    const frames: FrameRequestCallback[] = []
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(frame => frames.push(frame))
+    const page = opened()
+    screen.getByRole('button', { name: 'Pour the gravy' }).focus()
+    press('Pour the gravy')
+    const whileItGoes = document.activeElement
+
+    // 2. Do one thing: watch it all the way
+    for (let frame = 0; frame < 900; frame++)
+      act(() => frames.splice(0).forEach(run => run(frame * 16)))
+
+    // 3. Check: the keyboard was on the page while it went, and is on the button now that there is one
+    expect(whileItGoes).toBe(page.container.querySelector('[role="dialog"]'))
+    expect(document.activeElement!.textContent).toBe('Sit down and eat')
+  })
+
   it('only has twelve rings, and Noor stops you at four', () => {
     // 1. Set up: four rings under each of the first three
     opened()

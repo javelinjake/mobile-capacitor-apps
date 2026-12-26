@@ -214,7 +214,7 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
       <RoomFor className="lf-asked" longest={LONGEST_ASKED}><p role="status">{isShut || isSettled ? '' : broke === null ? WHAT_BROKE : nextWords(thing, broke)}</p></RoomFor>
       <div data-arrows className="grid [&>*]:[grid-area:1/1]">
         {/* Kept there to hold the room open, so that the picture never changes size. */}
-        <div className="invisible" aria-hidden="true" inert><Plastics picked={null} onChoose={() => {}} /></div>
+        <div className="invisible" aria-hidden="true" inert><Plastics isOnlyRoom picked={null} onChoose={() => {}} /></div>
         {!isShut && broke === null && <Breaks picked={picked as BreakId | null} onChoose={sayBroke} />}
         {broke !== null && !isSettled && <Plastics picked={picked as PlasticId | null} onChoose={sayPlastic} />}
         {(isShut || isSettled) && (

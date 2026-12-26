@@ -165,7 +165,7 @@ export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave
           <Step label="Put a ring under" sign="+" isAtEnd={ringsLeft(rings) === 0 || rings[at] === MOST_UNDER_ONE} onPress={add} />
           <Step label="The table to the right" sign="▶" isAtEnd={at === tops.length - 1} onPress={() => go(at + 1)} />
         </div>
-        <button type="button" className="btn btn-primary" data-main onClick={roll}>Let the marble go</button>
+        <button type="button" className="btn btn-primary" data-main={!isPoured || undefined} onClick={roll}>Let the marble go</button>
         <p className="text-sm">{betWords(row.bet)}</p>
       </div>
     </MatPage>
