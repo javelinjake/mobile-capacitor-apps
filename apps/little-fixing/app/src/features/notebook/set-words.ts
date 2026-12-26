@@ -1,7 +1,7 @@
-import type { RoomId, Save, SetName } from '@ld/little-fixing-core'
+import type { RewardId, RoomId, Save, SetName } from '@ld/little-fixing-core'
 import type { Place } from './places'
 import type { Stop } from '@/game/ride'
-import { areaName, hasReward, houseSteps, isDone, isPutRight, isQuestPutRight, placeSets, questsIn, questWords, repairsOf, rewardWords, stepOf, tallyOf, village } from '@ld/little-fixing-core'
+import { areaName, hasReward, houseSteps, isDone, isOnlyHeard, isPutRight, isQuestPutRight, partWords, PARTY, placeSets, questsIn, questWords, repairsOf, rewardWords, stepOf, tallyOf, village } from '@ld/little-fixing-core'
 import { needsWords, placesFor, tramGoesTo } from './places'
 
 /**
@@ -44,6 +44,9 @@ export interface SetPage {
 const titleOf = (set: SetName) => set === 'home' ? 'Your house' : set === 'hill' ? 'Up the hill' : areaName(village, set)
 
 function repairRow(save: Save, id: string, pieces = 1): SetRow {
+  // A drip, or a bang. You know where it came from, and it is up to you to go and see what it is.
+  if (isOnlyHeard(save, id))
+    return { id, name: `Something ${partWords[id]!.where}`, isRight: false, how: 'to look at' }
   const { name } = [...village.parts, ...village.extras].find(part => part.id === id)!
   const isRight = isPutRight(village, save, id)
   const fitted = save.fitted[id]?.pieces ?? 0
@@ -52,17 +55,20 @@ function repairRow(save: Save, id: string, pieces = 1): SetRow {
 
 const countOf = (rows: SetRow[], all: readonly unknown[]) => `${rows.filter(({ isRight }) => isRight).length} of ${all.length}`
 
-const isKnown = (save: Save, id: string) => save.asked.includes(id) || save.fitted[id] !== undefined
+const isKnown = (save: Save, id: string) => save.asked.includes(id) || save.fitted[id] !== undefined || isOnlyHeard(save, id)
+
+/** The housewarming is only yours once you have been to it. Until then it is mugs. */
+const hasHad = (save: Save, reward: RewardId) => hasReward(save, reward) && (reward !== 'housewarming' || save.seen.includes(PARTY))
 
 function giftsFor(save: Save, set: SetName, isOpen: boolean): SetGift[] {
   if (set !== 'home') {
     const { reward } = placeSets.find(({ id }) => id === set)!
     return [{ when: null, words: hasReward(save, reward) ? rewardWords[reward].after : isOpen ? rewardWords[reward].before : null }]
   }
-  const next = houseSteps.find(({ reward }) => !hasReward(save, reward))?.reward
+  const next = houseSteps.find(({ reward }) => !hasHad(save, reward))?.reward
   return houseSteps.map(({ done, reward }) => ({
     when: `With ${done === tallyOf(village, save, 'home').of ? `all ${done}` : done} put right`,
-    words: hasReward(save, reward) ? rewardWords[reward].after : reward === next ? rewardWords[reward].before : null,
+    words: hasHad(save, reward) ? rewardWords[reward].after : reward === next ? rewardWords[reward].before : null,
   }))
 }
 

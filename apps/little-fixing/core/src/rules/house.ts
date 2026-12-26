@@ -24,6 +24,11 @@ export function newsAtHome(village: Village, save: Save): string | null {
 /** You heard it. It is up to you now. */
 export const hasHeard = (save: Save, partId: string): Save => ({ ...save, seen: [...save.seen, heard(partId)] })
 
+/** You know something is wrong there, and nothing more: it is not in your notebook until you have had a look at it. */
+export function isOnlyHeard(save: Save, partId: string): boolean {
+  return save.seen.includes(heard(partId)) && !save.asked.includes(partId) && save.fitted[partId] === undefined
+}
+
 /** Everything there is to hear, for a player who is only ever a list of errands. */
 export const allHeard = (village: Village): string[] => houseParts(village).map(({ id }) => heard(id))
 

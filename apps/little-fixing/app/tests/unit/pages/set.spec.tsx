@@ -1,5 +1,5 @@
 import type { Save, SetName } from '@ld/little-fixing-core'
-import { everyPart, placeSets, questsIn, repairsOf, rewardWords, setOf, village } from '@ld/little-fixing-core'
+import { everyPart, PARTY, PARTY_ASKED, placeSets, questsIn, repairsOf, rewardWords, setOf, village } from '@ld/little-fixing-core'
 import { cleanup, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { placesFor } from '@/features/notebook/places'
@@ -118,5 +118,29 @@ describe('a place’s page', () => {
 
     // 3. Check: the first is yours, the second is a hint and the last is an empty line
     expect(steps.map(line => line!.textContent)).toEqual([rewardWords['home-shelf'].after, rewardWords['airing-cupboard'].before, ''])
+  })
+
+  it('has a line for a noise you have heard at home, which says where it came from and not what it is', () => {
+    // 1. Set up: the kettle heard and looked at, the curtain and the plug only heard, and nothing yet from the front door
+    const save: Partial<Save> = { day: 30, fitted: fitted('gate-handle'), asked: ['kettle-lid-knob'], seen: ['heard-kettle-lid-knob', 'heard-curtain-rail-end', 'heard-bath-plug'] }
+
+    // 2. Do one thing: open your house’s page
+    const { repairs } = openSet('home', save)
+
+    // 3. Check: the kettle by name, two places to go and look, and an empty line for each of the rest
+    expect(repairs!.filter(Boolean)).toEqual(['Gate handle, mended', 'Kettle lid knob, to do', 'Something in your room, to look at', 'Something in the bathroom, to look at'])
+    expect(repairs!.filter(line => line === '')).toHaveLength(8)
+  })
+
+  it('does not say everybody came round until they have', () => {
+    // 1. Set up: all twelve mended, before the evening they come and after it
+    const save: Save = { ...newGame(1).save, fitted: fitted(...idsIn('home')), rewards: ['home-shelf', 'airing-cupboard', 'housewarming'] }
+
+    // 2. Do one thing: read the last line of the page when nobody has said anything, when Bex has asked them, and once they have been
+    const last = [[], [PARTY_ASKED], [PARTY_ASKED, PARTY]].map(seen => setPage({ ...save, seen }, 'home', 'bedroom').gifts.at(-1)!.words)
+
+    // 3. Check: Bex and her mugs, and then what it was like
+    const { before, after } = rewardWords.housewarming
+    expect(last).toEqual([before, before, after])
   })
 })

@@ -179,7 +179,7 @@ The paper clip the size of a shoe and the second place cup are what Noor and Fit
 
 ## Finishing a place
 
-Every place has a page in the notebook: its repairs, its side quests, and what you get. Tap a place on the map to open it. If the tram goes there, its page is also where you ride from, so a ride is two taps and no longer one. Repairs and side quests have a count each, and the map has the same one for the repairs (your place counts all twelve). What nobody has mentioned yet is an empty line, and a line under it hints that something is coming and never says what.
+Every place has a page in the notebook: its repairs, its side quests, and what you get. Tap a place on the map to open it. If the tram goes there, its page is also where you ride from, so a ride is two taps and no longer one. Repairs and side quests have a count each, and the map has the same one for the repairs (your place counts all twelve). What nobody has mentioned yet is an empty line, and a line under it hints that something is coming and never says what. A noise you have heard at home and not been to look at says where it came from, and not what it is. Anything drooping or cracked is not counted on the map either.
 
 The reward comes when both are done. You have it at once, or the next morning in a save where the place was finished before there was anything to be had for it. Then there is a scene with whoever gave it, in the place it is about, whenever you next go by.
 
