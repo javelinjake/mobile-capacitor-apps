@@ -1,6 +1,7 @@
 import type { Moment, Place } from '../../types'
 import { isRattling, isTrainOver } from '@ld/little-fixing-core'
-import { CLOCK_TOWER_PICTURE, DIAL, FLOOR, paintBell, paintBellRope, paintBoots, paintCalendar, paintClockTower, paintHandsBehind, paintLouvres, paintOutsideLit, paintPhotograph, paintPigeons, paintTowerWindow, paintTrumpetTable, paintWeights, paintWorks, ROPE } from '../../../art/villages/much-rattling/clock-tower'
+import { CLOCK_TOWER_PICTURE, DIAL, FLOOR, paintClockTower, paintHandsBehind, paintOutsideLit, ROPE } from '../../../art/villages/much-rattling/clock-tower'
+import { paintBell, paintBellRope, paintBoots, paintCalendar, paintLouvres, paintPhotograph, paintPigeons, paintTowerWindow, paintTrumpetTable, paintWeights, paintWorks } from '../../../art/villages/much-rattling/clock-tower-things'
 import { picture } from '../../../art/paint'
 import { isIn, still } from '../../harbour-helpers'
 import { takeTurns, untilMended } from '../../types'

@@ -3,6 +3,7 @@ import type { Village } from '../rules/types'
 import type { OtherVillage } from '../rules/villages'
 import { rooms } from '../places/rooms'
 import { arriving, partsOf, villageOfPerson } from '../rules/villages'
+import { isSpot } from '../simulate/walks'
 import { partWords } from '../story/parts'
 import { idle } from '../story/people'
 import { villageStories } from '../story/villages'
@@ -16,7 +17,7 @@ const AT_HOME = ['Bex', 'Arthur', 'Pat'] as const
 const IDLE_LINES = 3
 
 export function checkOtherVillage(village: Village, one: OtherVillage): string[] {
-  return [...theJobs(village, one), ...theMaps(one), ...theStory(one)].map(problem => `${one.name}: ${problem}`)
+  return [...theJobs(village, one), ...theMaps(one), ...theWalks(one), ...theStory(one)].map(problem => `${one.name}: ${problem}`)
 }
 
 function theJobs({ extras }: Village, one: OtherVillage): string[] {
@@ -59,6 +60,12 @@ function isHidden({ things, spots }: Room, id: string): boolean {
   if (!thing || !who)
     return false
   return [...thing.at, ...thing.tap ?? []].every(({ x, y }) => x === who.x && (y === who.y || y === who.y - 1))
+}
+
+/** The robots walk by a rough table of how far everything is, and not by the maps. */
+function theWalks(one: OtherVillage): string[] {
+  const wanted = [`halt-${one.id}`, `bench-${one.id}`, ...one.gives.stall ? [`stall-${one.id}`] : [], ...partsOf(one).map(id => `part-${id}`)]
+  return wanted.filter(spot => !isSpot(one.id, spot)).map(spot => `simulate/distances.json does not say where ${spot} is`)
 }
 
 function theStory(one: OtherVillage): string[] {

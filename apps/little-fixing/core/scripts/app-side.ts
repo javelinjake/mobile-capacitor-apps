@@ -40,11 +40,26 @@ function wordsIn(path: string): string | null {
   return existsSync(path) ? readdirSync(path).map(name => readFileSync(join(path, name), 'utf8')).join('\n') : null
 }
 
+const isNamed = (words: string | null, name: string) => words !== null && new RegExp(`\\b${name}\\b`).test(words)
+
 export function checkTheApp(): string[] {
-  return villages.flatMap(one => expected(one).flatMap(({ folder, names, is }) => {
+  return villages.flatMap(one => [...theFiles(one), ...theStall(one)].map(problem => `${one.name}: ${problem}`))
+}
+
+function theFiles(one: OtherVillage): string[] {
+  return expected(one).flatMap(({ folder, names, is }) => {
     const words = wordsIn(join(APP, folder, one.id))
     if (words === null)
-      return [`${one.name}: there is no ${is}, which goes in app/src/${folder}/${one.id}.ts`]
-    return names.filter(name => !new RegExp(`\\b${name}\\b`).test(words)).map(name => `${one.name}: ${name} has no ${is} in app/src/${folder}/${one.id}`)
-  }))
+      return [`there is no ${is}, which goes in app/src/${folder}/${one.id}.ts`]
+    return [
+      ...names.filter(name => !isNamed(words, name)).map(name => `${name} has no ${is} in app/src/${folder}/${one.id}`),
+      ...isNamed(wordsIn(join(APP, folder, 'index')), one.id) ? [] : [`app/src/${folder}/index.ts has no line for it`],
+    ]
+  })
+}
+
+/** The one thing about a village that is said somewhere every village shares. */
+function theStall(one: OtherVillage): string[] {
+  const file = 'features/board/stall-words'
+  return !one.gives.stall || isNamed(wordsIn(join(APP, file)), one.id) ? [] : [`app/src/${file}.ts does not say what the stall there looks like`]
 }

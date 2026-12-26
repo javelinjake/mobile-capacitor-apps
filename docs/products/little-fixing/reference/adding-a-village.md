@@ -1,0 +1,76 @@
+# Adding a village down the line
+
+Summary: The files a new village needs, in the order to write them, and the one command that says what is still missing.
+
+Much Rattling was the first, and the frame for the others was built with it ([step 8](../changes/2026-12-25-step-08-three-villages.md)). Copy how it is done. Nothing in the rules, the railcar, the map, the pegboard or the robots has to change for a new village: each one is data, words and pictures in files of its own, and a line in each list.
+
+All paths are under `apps/little-fixing/`. `<id>` is the village's name in the code, such as `much-rattling`.
+
+## What is missing
+
+```bash
+pnpm --filter @ld/little-fixing-core check
+```
+
+Start with step 1 and 2 below, then run it. It reads every village in `villages.json` and prints a line for each thing that is not there yet: a job with no words, a room with no map, a person with no voice, a picture nobody has drawn. When it has nothing to say about your village, it is complete. TypeScript finds the lists that have no line for it.
+
+The check only proves that everything is there. The tests at the end prove that it works, and only looking at it proves that it is any good.
+
+## The rules (`core/src`)
+
+| | File | What goes in it |
+| --- | --- | --- |
+| 1 | `rules/types.ts` | The id in `VillageId`, and a row of three people in `VillagePerson`. `SetId` has it already. |
+| 2 | `rules/villages.json` | A block: the first day (`from`), three rooms, three people, the three lists of jobs, how many open the side quest, and what it `gives`. |
+| 3 | `rules/parts/<id>.json`, and a line in `rules/parts/index.ts` | The eleven jobs. Ordinary parts, each with `set` and `area` both the village's id, `number` 1 to 11, and `skills`, `fit`, `way`, `gears` from the plan's table. The clue has to point at one plastic. |
+| 4 | `places/types.ts` | A row of three rooms in `RoomId`. |
+| 5 | `places/villages/<id>.ts`, and two lines in `places/villages/index.ts` | The three maps, and where everybody is by the time of day. |
+| 6 | `story/villages/<id>/`, and a line in `story/villages/index.ts` | `parts.ts` (the words for each job), `people.ts` (idle lines, and a line each from Bex, Arthur and Pat), `scenes.ts`, `finale.ts`, and `customers.ts` if it gives you a stall. |
+| 7 | `story/railcar.ts` | If you like, something Arthur says on the way there, before and after. |
+| 8 | `simulate/distances.json` | How far apart things are, for the pretend players: `halt-<id>`, `bench-<id>`, and `part-<job>` for all eleven. |
+
+### Names the frame looks for
+
+- **The first room** is outdoors and has the village's own id. The railcar stops there, the travelling printer plugs in there, and the area is called the same.
+- In that room: a thing whose use is `{ kind: 'railcar' }`, one that is `{ kind: 'bench', bench: '<id>' }`, one that is `{ kind: 'stall', village: '<id>' }` if there is a stall, and an entrance called `off-the-railcar`.
+- **`by-<job>`** is the spot where whoever wants it stands to watch it go in. Beside the thing and never in front of it: a tap on somebody is a word with them, and the part could never be fitted.
+- **`arriving-<id>`** is the first scene. It is how anything knows that you have been there.
+- **`scene-<scene>`**, `scene-<scene>-2` and so on are where its cast stands, in the scene's first room.
+- One scene `opens` `{ kind: 'finale', village: '<id>' }`. It plays when the eleventh is in and you are next outdoors there.
+
+## The pictures and the sound (`app/src`)
+
+| | File | What goes in it |
+| --- | --- | --- |
+| 9 | `world/art/people/cast/villages/<id>.ts`, and a line in its `index.ts` | The three figures, from the same kit as everybody else. No two people in the game may look alike from behind. |
+| 10 | `world/art/villages/<id>/` | The painting. |
+| 11 | `world/places/villages/<id>/`, and a line in its `index.ts` | The three rooms as the camera sees them. Every job is a sprite with `part`, and looks different once it is mended. |
+| 12 | `world/art/icons/villages/<id>.ts`, and a line | An icon for each job, twelve letters by twelve. |
+| 13 | `features/measuring/villages/<id>.ts`, and a line | What the callipers close on, for every size: `'<job> <size>'`. |
+| 14 | `features/notebook/villages/<id>.ts`, and a line | The village on the map's strip of railway, about 60 dots tall. |
+| 15 | `features/finale/villages/<id>.ts`, and a line | The last scene: a picture for every `shot` the story names, what is in it for somebody who cannot see it, and what is heard. |
+| 16 | `lib/sound/villages/<id>.ts`, and two lines | A voice for each person, the tune, and what it sounds like to stand there. |
+| 17 | `features/making/words.ts` | What the travelling printer is beside, in `BY_BENCH`. |
+| 18 | `features/board/villages/<id>.ts`, a line in its `index.ts`, and a line in `stall-words.ts` | Only if it gives you a stall: the picture of it, and what is in the picture. |
+| 19 | `game/villages/<id>.ts`, and a line in its `index.ts` | Only if the place makes a noise by itself, as the trains do. |
+
+## What a village gives you
+
+`gives.reward` goes into `save.rewards` and `gives.design` into `save.designs`, once, with the eleventh job (`thanks` in `rules/villages.ts`). A stall works from `villages.json` alone. Anything else is one function in the rules that asks `save.rewards.includes('<reward>')`, in the one place that number is worked out. How long the railcar takes is `rideTakes(save)`, and nobody else may read the number.
+
+## How it goes, whichever village it is
+
+- The railcar comes out the morning after the ticket machine gear is in, and not before the first village's first day. It goes out from eight until six. Home, it always goes. Nodding off anywhere wakes you up at home.
+- The six jobs can be done in any order. Four of them open the side quest, whose three come one after another. The last of those opens the two big ones together. `isItsTurn` and `whatIsNext` say so, and nothing else decides it.
+- People in a village ask again the same morning. At home they wait three days, but nobody rides for an hour to be told to come back.
+- `village.parts` is the sixty at home and never grows. `everyPart(village)` is those and all the extras. The ending, the pegboard's sixty and the count at home use the first. Anything about one part uses the second.
+- The parts from a village cannot be printed again to sell.
+- The line at the bottom sees to this side of the line first, and never sends you to the other when nothing goes there (`play/down-the-line.ts`).
+- The last scene counts as seen only when its page is closed, so an app that closes in the middle plays it again.
+
+## Then
+
+1. Look at it. Every room before and after, upright and sideways, by day and after dark, with "Steady lights" on and off. Watch the last scene to the end.
+2. Run the core tests and the app's unit tests. Most of them go over every village by themselves: the words, the maps, the icons, the measuring, the figures, the finale and the cracked parts. The robot in `exploring.spec.ts` rides there and finishes it, and so do two of the pretend players in `simulate`.
+3. Write tests for anything only this village does, as `trains-over.spec.ts` is for the trains.
+4. Run `pnpm --filter @ld/little-fixing-core simulate` and see how long the village takes, and that nobody who stays at home finishes any later.

@@ -40,6 +40,12 @@ How the documents here work: [product documents](../README.md).
 | --- | --- | --- |
 | [Little Fixing: product review and direction, 25 December 2026](research/2026-12-25-direction-review.md) | 2026-12-25 | Pokémon or Stardew? Stardew's shape, with each new place teaching a new printing skill. The village is lovely, but almost all 60 repairs play the same way. |
 
+## Reference
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [Adding a village down the line](reference/adding-a-village.md) |  | The files a new village needs, in the order to write them, and the one command that says what is still missing. |
+
 ## Archive
 
 | Change | Status | Date | Summary |

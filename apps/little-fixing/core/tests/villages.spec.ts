@@ -1,6 +1,6 @@
 import type { Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { answer, asksToday, canFind, closeStall, countFitted, fit, isItsTurn, isVillageOpen, nextStallDay, openPitch, partsOf, pitchToday, stageOf, stallDay, stallIsOn, village, villageCalled, villageOf, villages, whatIsNext, whoMinds, whoStops } from '../src'
+import { answer, asksToday, canFind, closeStall, countFitted, fit, isItsTurn, isVillageOpen, nextStallDay, openPitch, partsOf, pitchToday, rooms, stageOf, stallDay, stallIsOn, village, villageCalled, villageOf, villages, whatIsNext, whoMinds, whoStops } from '../src'
 import { checkOtherVillage } from '../src/check'
 import { GOES_DOWN_THE_LINE, KINDS, LOOKS_INTO_EVERYTHING, playThrough, roughWalks } from '../src/simulate'
 import { everywhere, fitted, plenty, saveWith } from './save-with'
@@ -239,5 +239,19 @@ describe('the check', () => {
     // 3. Check: how many there should be, and which room it is
     expect(found[0]![0]).toBe('Much Rattling: “jobs” in villages.json has 5 in it, and it should be 6')
     expect(found[1]).toEqual(['Much Rattling: there is no map of signal-box in places/villages'])
+  })
+
+  it('says so when somebody would stand in front of what they want mended', () => {
+    // 1. Set up: Bea right in front of her drumsticks, where a tap on them is a word with her
+    const { spots } = rooms['much-rattling']
+    const kept = spots['by-drumstick-tips']!
+    spots['by-drumstick-tips'] = { at: { x: 20, y: 7 }, facing: 'up' }
+
+    // 2. Do one thing: check the village
+    const found = checkOtherVillage(village, RATTLING)
+    spots['by-drumstick-tips'] = kept
+
+    // 3. Check: it names the spot. Where she really stands there is nothing to say
+    expect(found).toEqual(['Much Rattling: whoever stands at “by-drumstick-tips” is in front of it, and you would only ever get to talk to them'])
   })
 })

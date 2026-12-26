@@ -67,7 +67,7 @@
   "much-rattling": {
     "size": [40, 24],
     "ways": {},
-    "spots": { "halt-much-rattling": [5, 6], "bench-much-rattling": [30, 6], "stall-much-rattling": [15, 9], "part-drumstick-tips": [20, 6], "part-drum-foot": [21, 6], "part-shop-sign-hook": [18, 6], "part-viaduct-pads": [34, 6] },
+    "spots": { "halt-much-rattling": [5, 6], "bench-much-rattling": [30, 6], "stall-much-rattling": [15, 9], "part-lamp-post-collar": [10, 9], "part-drumstick-tips": [20, 6], "part-drum-foot": [21, 6], "part-shop-sign-hook": [18, 6], "part-viaduct-pads": [34, 6] },
     "buildings": [
       { "name": "The tea room", "door": [15, 6], "inside": 9, "holds": ["part-cup-rail-caps", "part-teapot-lid-ring"] },
       { "name": "The clock tower", "door": [24, 6], "inside": 18, "holds": ["part-window-wedges", "part-ear-trumpet", "part-bell-rope-guide", "part-bell-clapper-collar"] }
