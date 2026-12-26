@@ -33,6 +33,8 @@ const TIGHT: { scale: Scale, beside: Scale } = { scale: { across: 10, along: 8, 
 /** Either side of the plate: the posts that the rail goes up and down, and as much of the time on the end of it as there is room for. */
 const GUTTER = 18
 export const RIGHT = 9
+/** Squares high that anything there is could stand. It is kept free for as long as something might be added, whatever that turns out to be. */
+const TALLEST = 4
 /** Over the highest anything could be, for the rail. */
 const OVER = 8
 /** The front edge of the plate. */
@@ -109,7 +111,7 @@ function trayFor(things: readonly Thing[], hasMore: boolean, scale: Scale, width
 }
 
 /** Squares of height to leave room for: whichever of them is tallest stood on its end. */
-export const highestOf = (things: readonly Thing[]): number => Math.max(1, ...things.map(({ block }) => widest(block)))
+const highestOf = (things: readonly Thing[], hasMore: boolean): number => Math.max(hasMore ? TALLEST : 1, ...things.map(({ block }) => widest(block)))
 
 const heightOf = ({ along, up }: Scale, size: number, squares: number) => OVER + squares * up + size * along + LIP
 
@@ -118,7 +120,7 @@ const heightOf = ({ along, up }: Scale, size: number, squares: number) => OVER +
  * small for any of them it is the smallest, from the top.
  */
 export function planPlate(width: number, height: number, size: number, things: readonly Thing[], hasMore = false): PlatePlan {
-  const squares = highestOf(things)
+  const squares = highestOf(things, hasMore)
   const across = (scale: Scale) => GUTTER + size * scale.across + RIGHT
   const fits = (scale: Scale, beside: Scale) => across(scale) <= width && heightOf(scale, size, squares) + GAP + trayFor(things, hasMore, beside, width).height <= height
   const pairs = SCALES.flatMap(scale => BESIDE.map(beside => ({ scale, beside })))

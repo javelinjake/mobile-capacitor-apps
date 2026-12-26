@@ -12,9 +12,11 @@ const blocks = (...items: string[]) => items.map((item, id) => ({ id, block: blo
 /** As much as a box for a small printer ever has in it, with the longest and the tallest there are. */
 const SEVEN = blocks('gate-handle', 'dragon-eggs', 'fender-plugs', 'crane-switch', 'cable-clips', 'net-floats', 'radio-knob')
 
+/** The mat on the smallest phone, on an ordinary one, and the two of them sideways, in art pixels. */
+const MATS: [string, number, number][] = [['a small phone', 132, 127], ['an ordinary phone', 187, 280], ['a small phone sideways', 164, 185], ['an ordinary phone sideways', 210, 195]]
+
 describe('the picture of a plate', () => {
-  /** The mat on the smallest phone, on an ordinary one, and the two of them sideways, in art pixels. */
-  it.each<[string, number, number]>([['a small phone', 132, 127], ['an ordinary phone', 187, 280], ['a small phone sideways', 164, 185], ['an ordinary phone sideways', 210, 195]])('has seven things and a plate in it on %s, and nothing over anything else', (_, width, height) => {
+  it.each(MATS)('has seven things and a plate in it on %s, and nothing over anything else', (_, width, height) => {
     // 1. Set up: a box of seven, and a button to add something
     // 2. Do one thing: fit it all in
     const plan = planPlate(width, height, 5, SEVEN, true)
@@ -30,6 +32,18 @@ describe('the picture of a plate', () => {
       expect([area.x >= 0, right(area) <= width, area.y > plan.tray!.y, foot(area) <= height]).toEqual([true, true, true, true])
       expect(areas.filter(other => other !== area && other.x < right(area) && area.x < right(other) && other.y < foot(area) && area.y < foot(other))).toEqual([])
     }
+  })
+
+  it.each(MATS)('has room at the top for the tallest thing there is, on %s, when that could still be added', (_, width, height) => {
+    // 1. Set up: everything anybody could want printed, stood on its end
+    const tallest = Math.max(...[...village.parts, ...village.everyday].map(({ block }) => Math.max(...block ?? [1])))
+
+    // 2. Do one thing: fit in a plate of either size with nothing beside it but the button to add something
+    const plans = [5, 8].map(size => planPlate(width, height, size, [], true))
+
+    // 3. Check: the rail across the top of it is in the picture, because the time is on the end of that
+    for (const { bed, scale } of plans)
+      expect(bed.y - tallest * scale.up).toBeGreaterThanOrEqual(8)
   })
 
   it('knows which one you mean: the nearer of two when one hides the other', () => {
