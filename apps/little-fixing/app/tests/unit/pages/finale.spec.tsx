@@ -66,8 +66,10 @@ describe('the clock striking', () => {
   it.each(['Enter', ' ', 'z'])('goes on and then away with %j, but not before you have been able to read the last words', (key) => {
     // 1. Set up: all the way to the end by keyboard, and pressing on
     const { shown } = open()
-    for (let line = 0; line <= lines.length + 2; line++)
+    for (const _ of lines)
       fireEvent.keyDown(dialog(), { key })
+    wait(1)
+    fireEvent.keyDown(dialog(), { key })
     const tooSoon = shown().page?.kind
     wait(2)
     const focused = document.activeElement
@@ -77,6 +79,28 @@ describe('the clock striking', () => {
 
     // 3. Check: still there while the words were new, then the way out was picked out, and now you are in the lane
     expect([tooSoon, focused?.textContent, shown().page]).toEqual(['finale', finales['much-rattling'].over, null])
+  })
+
+  it('cannot be run through by a key held down, or shut with Escape before it is over', () => {
+    // 1. Set up: the first picture
+    const { shown } = open()
+    const first = words()
+
+    // 2. Do one thing: lean on Enter, and press Escape at the start, at the last words, and once they have been up a while
+    fireEvent.keyDown(dialog(), { key: 'Enter', repeat: true })
+    const held = words()
+    fireEvent.keyDown(dialog(), { key: 'Escape' })
+    const atTheStart = shown().page?.kind
+    for (const _ of lines)
+      touch()
+    fireEvent.keyDown(dialog(), { key: 'Escape' })
+    const atTheEnd = shown().page?.kind
+    wait(2)
+    fireEvent.keyDown(dialog(), { key: 'Escape' })
+
+    // 3. Check: nothing moved on by itself, nobody missed the end of it, and after that Escape is as good as the button
+    expect(held).toBe(first)
+    expect([atTheStart, atTheEnd, shown().page]).toEqual(['finale', 'finale', null])
   })
 
   it('comes round again if the app closes in the middle of it, and not once you have seen it out', () => {
