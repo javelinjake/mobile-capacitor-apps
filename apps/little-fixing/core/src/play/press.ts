@@ -14,6 +14,7 @@ import { stallIsOn } from '../rules/stall'
 import { wentWrong } from '../story/bench-more'
 import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
+import { atTheTubs, pickedUpFrom, tubsLabel, washedUpLabel } from './beach'
 import { lookOf, neatly } from './bench'
 import { isBeside, lookInto } from './finding'
 import { jobState } from './job-state'
@@ -69,6 +70,8 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'tram-stop': return save.fitted['tram-lever'] ? 'Catch the tram' : 'Look at the tram stop'
     case 'stall': return stallIsOn(save) ? 'Open the stall' : 'Look at the stall'
     case 'delivery': return 'Open the parcel'
+    case 'washed-up': return washedUpLabel(save, use)
+    case 'sorting': return tubsLabel(save)
   }
 }
 
@@ -133,6 +136,8 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'tram-stop': return atTheStop(save)
     case 'stall': return atTheStall(save)
     case 'delivery': return parcelOpened(village, save)
+    case 'washed-up': return pickedUpFrom(save, use)
+    case 'sorting': return atTheTubs(save, people)
   }
 }
 

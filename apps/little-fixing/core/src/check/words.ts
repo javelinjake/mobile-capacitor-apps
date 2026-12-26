@@ -3,6 +3,7 @@ import type { Line } from '../story'
 import { rooms } from '../places/rooms'
 import { newSave } from '../rules/save'
 import { aThing, chats, customers, doingItAgain, fill, goesBackwards, idle, kindWords, mistakeWords, neatNote, neatWords, nest, noRing, orderNotes, partWords, propsOff, ringPrinted, scenes, settleIt, teaches, told, wentWrong } from '../story'
+import { onTheBeach } from './beach'
 
 /** One thing somebody says, and where it was written. */
 export interface Said {
@@ -71,6 +72,7 @@ export function villageWords(village: Village): Words {
       ...Object.entries(rest).flatMap(([id, says]) => isLines(says) ? lines(id, says) : []),
       ...onTheMaps(village),
       ...atTheBench(village),
+      ...onTheBeach(),
     ],
   }
 }

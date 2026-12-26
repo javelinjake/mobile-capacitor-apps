@@ -1,5 +1,6 @@
 import type { AreaId, PlaceId, Save } from '../rules/types'
 import type { Shut } from './types'
+import { isSandbankOpen, isTideOut } from '../rules/beach'
 
 /** What is in the way between one place and the next, until you have mended it. */
 
@@ -31,6 +32,8 @@ function boughtFirst(place: PlaceId, already: PlaceId[]): Way {
 }
 
 export const ways = {
+  beach: (save: Save) => isTideOut(save) ? null : { says: ['The tide’s right up to the wall along there. It’ll go out when it’s ready. Give it a few days.'] },
+  sandbank: (save: Save) => isSandbankOpen(save) ? null : { says: ['Mags’s little boat. It’s tied up with a knot you’d need Mags for.'] },
   harbour: withTicket(shutUntil('harbour', 'The way to the harbour. Nobody’s mended the path since the tram stopped.')),
   allotments: withTicket(
     shutUntil('allotments', 'The allotments gate. It’s locked, and Pat has the key.'),

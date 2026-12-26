@@ -32,7 +32,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
   const isArea = oneOf(village.areas.map(({ id }) => id))
   const isPlasticCount: Check = value => recordOf(isCount)(value) && Object.keys(value as object).every(isPlastic)
   const cameOut = { isNeat: maybe(oneOf([true])), mistake: maybe(oneOf(MISTAKES)) }
-  const print = { part: isText, plastic: isPlastic, for: maybe(isText), bench: maybe(oneOf(BENCHES)), printer: maybe(isText), skills: maybe(listOf(oneOf(SKILLS))), ...cameOut, finish: maybe(oneOf(FINISHES)) }
+  const print = { part: isText, plastic: isPlastic, for: maybe(isText), bench: maybe(oneOf(BENCHES)), printer: maybe(isText), skills: maybe(listOf(oneOf(SKILLS))), ...cameOut, finish: maybe(oneOf(FINISHES)), isLumpy: maybe(oneOf([true])) }
   const isPrint = shapeOf(print)
   const isJob = shapeOf({ ...print, left: isMore, takes: isMore })
 
@@ -74,7 +74,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     rewards: listOf(isText),
     designs: listOf(isText),
     finds: recordOf(isCount),
-    beach: shapeOf({ day: isCount, taken: listOf(isText), bits: isCount }),
+    beach: shapeOf({ day: isCount, taken: listOf(isText), bits: isCount, lumpy: maybe(isCount) }),
     homeShelf: listOf(value => value === null || isText(value)),
     cards: listOf(shapeOf({ id: isText, who: isText, item: isText, count: isCount, finish: maybe(oneOf(FINISHES)), day: isCount, pays: isAmount, note: isCount })),
     bigDays: recordOf(shapeOf({ year: isCount, place: maybe(isCount), answer: maybe(isText) })),

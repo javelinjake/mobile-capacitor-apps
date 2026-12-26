@@ -18,9 +18,11 @@ export interface Kind {
   bench: 'neat' | 'careless' | 'lazy'
   /** Orders filament by van the day before, once Pat has told them how. */
   ordersAhead: boolean
+  /** Along the beach some mornings, and to Dov’s tubs with what they pick up. */
+  goesToTheBeach: boolean
 }
 
-const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, picks: 'right', finds: false, bench: 'neat', ordersAhead: false }
+const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, picks: 'right', finds: false, bench: 'neat', ordersAhead: false, goesToTheBeach: false }
 
 export const KINDS: Kind[] = [
   everything,
@@ -41,6 +43,9 @@ export const LAZY: Kind = { ...everything, name: 'Always takes the lazy way out'
 
 /** Never goes out for a spool that could be on the step in the morning. */
 export const ORDERS_THE_NIGHT_BEFORE: Kind = { ...everything, name: 'Orders filament the night before', ordersAhead: true }
+
+/** Does everything, and goes along the beach some mornings on the way to it. */
+export const GOES_TO_THE_BEACH: Kind = { ...everything, name: 'Goes to the beach some mornings', goesToTheBeach: true }
 
 /** Does everything, and never once picks the right plastic. For testing that being wrong blocks nobody. */
 export const ALWAYS_WRONG: Kind = { ...everything, name: 'Always picks the wrong plastic', picks: 'wrong' }

@@ -19,6 +19,8 @@ export type Page
     | { kind: 'pegboard' }
     | { kind: 'bedtime' }
     | { kind: 'stall' }
+    /** Dov’s belt, with the next ten bits from your bag on it. */
+    | { kind: 'sorting' }
     | { kind: 'ticket' }
     | { kind: 'tram' }
     | { kind: 'ending' }

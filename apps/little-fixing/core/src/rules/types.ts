@@ -204,6 +204,8 @@ export interface Print {
   /** What went wrong at the bench. It shows once it is fitted. */
   mistake?: Mistake
   finish?: FinishId
+  /** In your own filament from the beach, on a day it came out lumpy. It works the same, and looks it. */
+  isLumpy?: true
 }
 
 /** A parcel, on its way or on your step. It waits there as long as it takes. */
@@ -339,8 +341,8 @@ export interface Save {
   designs: string[]
   /** What the tide and the pier have given you, and how many of each. */
   finds: Record<string, number>
-  /** What you have picked up on the beach today, and the bits in your bag that are still to be sorted. */
-  beach: { day: number, taken: string[], bits: number }
+  /** What you have picked up on the beach today, and the bits in your bag that are still to be sorted. `lumpy` is how many of the prints left of Beach came out lumpy. */
+  beach: { day: number, taken: string[], bits: number, lumpy?: number }
   /** The shelf in your bedroom, left to right. */
   homeShelf: (string | null)[]
   /** Pinned to the notice board. */

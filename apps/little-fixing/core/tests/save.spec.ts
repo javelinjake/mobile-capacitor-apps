@@ -40,7 +40,7 @@ function livedIn(): Save {
     rewards: ['shelf'],
     designs: ['toast-rack'],
     finds: { goose: 1 },
-    beach: { day: 13, taken: ['bit-1'], bits: 7 },
+    beach: { day: 13, taken: ['tideline-1'], bits: 7, lumpy: 2 },
     homeShelf: ['dragon-eggs', null],
     cards: [{ id: 'card-1', who: 'Pat', item: 'gate-handle', count: 2, finish: 'silk', day: 12, pays: 14, note: 3 }],
     bigDays: { 'mending-morning': { year: 1, place: 8 }, 'marrow-show': { year: 1, answer: 'said so' } },

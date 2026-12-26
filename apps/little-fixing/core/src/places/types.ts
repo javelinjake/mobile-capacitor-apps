@@ -1,3 +1,4 @@
+import type { Beach } from '../rules/beach'
 import type { AreaId, BenchId, PlaceId, Save, Seller } from '../rules/types'
 import type { Direction, Tile } from '../rules/walk'
 import type { When } from '../story/when'
@@ -7,6 +8,7 @@ export type RoomId
   = | 'bedroom' | 'bathroom' | 'kitchen' | 'garden' | 'garage'
     | 'street' | 'post-office' | 'cafe' | 'cottage' | 'flats' | 'shop'
     | 'harbour' | 'chandlery'
+    | 'tideline' | 'sandbank'
     | 'allotments'
     | 'station' | 'tram'
     | 'pier' | 'arcade'
@@ -51,6 +53,10 @@ export type Use
     | { kind: 'bed' } | { kind: 'pegboard' } | { kind: 'tram-stop' } | { kind: 'stall' }
   /** Filament that came by van. Gone once every parcel is open. */
     | { kind: 'delivery' }
+  /** Somewhere the tide leaves things. There only while something is lying on it. */
+    | { kind: 'washed-up', beach: Beach, spot: number }
+  /** Dov’s belt, and the tubs you sort the beach into. */
+    | { kind: 'sorting' }
 
 export interface Thing {
   /** Its own in this room. */
@@ -99,7 +105,7 @@ export interface Room {
   height: number
   /**
    * One string a row, one letter a tile. `#` cannot be walked on. Anything else can, and says what it sounds like: `.` is
-   * a floor indoors and a path outside, `,` grass, `=` planks, `:` a path and `;` a floor.
+   * a floor indoors and a path outside, `,` grass, `=` planks, `:` a path, `;` a floor and `~` sand.
    */
   map: string[]
   things: Thing[]

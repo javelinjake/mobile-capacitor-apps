@@ -1,5 +1,6 @@
 import type { Room, RoomId } from './types'
 import { allotments } from './allotments'
+import { sandbank, tideline } from './beach'
 import { chandlery, harbour } from './harbour'
 import { dome, observatory } from './hill'
 import { bedroom, garden, kitchen } from './home'
@@ -27,6 +28,8 @@ export const rooms: Record<RoomId, Room> = {
   shop,
   harbour,
   chandlery,
+  tideline,
+  sandbank,
   allotments,
   station,
   'tram': tramInside,

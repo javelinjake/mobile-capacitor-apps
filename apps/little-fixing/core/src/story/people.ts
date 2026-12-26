@@ -1,6 +1,7 @@
 import type { Month } from '../rules/calendar'
 import type { Who } from '../rules/types'
 import type { When } from './when'
+import { hasBeenToTheBeach, isTideOut } from '../rules/beach'
 import { isBankHoliday } from '../rules/weather'
 import { after, all, any, asked, beesAreIn, before, between, daysAfter, hasTicket, inMonths, isDay, lit, not, seen, weatherIs } from './when'
 
@@ -69,6 +70,8 @@ export const idle: Record<Who, Idle[]> = {
     { when: all(after('tram-lever'), not(lit)), says: 'Who turned the lighthouse off? When I ask, everybody has to go and do something.' },
     { when: seen('wren-joins'), says: 'I did a hook once, all on my own. It was a bit wrong, and then it wasn’t.' },
     { when: daysAfter('lens-gear', 1), says: 'I asked Ida how it works. She didn’t have to go and do something. She just told me.' },
+    // Nobody asks you to go. It is only news, and it stops being news once you have been.
+    { when: all(inMonths('May'), (_, save) => isTideOut(save) && !hasBeenToTheBeach(save)), says: 'The tide’s gone right out. It’s left things all along the beach, and it isn’t even coming back for them.' },
   ],
   'Marta': [
     { says: 'I came for a summer. Don’t ask me which one.' },
