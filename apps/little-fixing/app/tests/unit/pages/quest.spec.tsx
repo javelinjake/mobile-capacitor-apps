@@ -63,7 +63,32 @@ describe('the page when somebody asks for a hand', () => {
   })
 })
 
+/** How many lines some words take, at about so many letters to a line. */
+function linesOf(words: string, wide: number): number {
+  const lines = ['']
+  for (const word of words.split(' ')) {
+    const longer = `${lines.at(-1)} ${word}`.trim()
+    if (longer.length <= wide)
+      lines[lines.length - 1] = longer
+    else
+      lines.push(word)
+  }
+  return lines.length
+}
+
 describe('the page with a choice on it', () => {
+  it('fits a small phone on its side, so both answers can be seen at once', () => {
+    // 1. Set up: every choice there is. On 667 by 375 the words have 178 points between them: 32 a line for the name, 26 for the question and 20 for what an answer comes to
+    const choices = Object.values(questWords).flatMap(({ name, steps, answers }) => steps.flatMap(step => step.kind === 'choose' ? [{ name, question: step.question, comesTo: Object.values(answers).map(({ about }) => about) }] : []))
+
+    // 2. Do one thing: measure them all
+    const tall = choices.map(({ name, question, comesTo }) => ({ name, height: linesOf(name, 24) * 32 + linesOf(question, 32) * 26 + comesTo.reduce((sum, about) => sum + linesOf(about, 36) * 20, 0) }))
+
+    // 3. Check: none of the 19 has to be scrolled
+    expect(tall).toHaveLength(19)
+    expect(tall.filter(({ height }) => height > 178)).toEqual([])
+  })
+
   it('asks, and has both answers as buttons with what each comes to', () => {
     // 1. Set up: far enough in to choose
     choosing()

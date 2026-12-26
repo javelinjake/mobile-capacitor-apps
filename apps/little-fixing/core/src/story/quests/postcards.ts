@@ -26,7 +26,7 @@ export const postcards: QuestWords = {
     },
     {
       kind: 'choose',
-      question: 'A rack, so Bex can start at the start? Or up on the wall, every week at once?',
+      question: 'A rack, so Bex can read along? Or all of them up on the wall?',
       next: 'Tell Ida how the postcards should go',
       waiting: 'You’re thinking. Good. I’ll put the soup on.',
     },
