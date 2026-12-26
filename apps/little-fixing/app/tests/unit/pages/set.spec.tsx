@@ -1,7 +1,10 @@
 import type { Save, SetName } from '@ld/little-fixing-core'
-import { everyPart, placeSets, questsIn, repairsOf, rewardWords, village } from '@ld/little-fixing-core'
+import { everyPart, placeSets, questsIn, repairsOf, rewardWords, setOf, village } from '@ld/little-fixing-core'
 import { cleanup, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { placesFor } from '@/features/notebook/places'
+import { setPage } from '@/features/notebook/set-words'
+import { newGame } from '@/game/store'
 import { standInCanvas } from '../canvas'
 import { openPage } from '../page'
 
@@ -60,6 +63,26 @@ describe('a place’s page', () => {
     // 3. Check: one of the two is to do again, and the number beside them has only the other
     expect(repairs!.slice(0, 2)).toEqual(['Hatch catch, to do again', 'Net floats, mended'])
     screen.getByText('1 of 11')
+  })
+
+  it('has the same number as the map, whatever is drooping', () => {
+    // 1. Set up: everything in the village mended, and the first thing in every place in the wrong plastic
+    const sets = ['home', ...placeSets.map(({ id }) => id)] as SetName[]
+    const droops = sets.map(set => repairsOf(village, set)[0]!)
+    const all = fitted(...sets.flatMap(idsIn))
+    const save = { ...newGame(1).save, open: EVERYWHERE, hasTicket: true, fitted: { ...all, ...Object.fromEntries(droops.map(({ id, plastic }) => [id, { ...all[id]!, plastic: plastic === 'PLA' ? 'TPU' as const : 'PLA' as const }])) } }
+
+    // 2. Do one thing: read the number on each page, and add up what the map says for the same place
+    const onThePage = sets.map(set => setPage(save, set, 'street').repairsDone)
+    const places = placesFor(village, save, 'street')
+    const onTheMap = sets.map((set) => {
+      const here = places.filter(({ id }) => setOf(id) === set)
+      return `${here.reduce((sum, { mended }) => sum + mended, 0)} of ${here.reduce((sum, { parts }) => sum + parts, 0)}`
+    })
+
+    // 3. Check: one short in every place, on both
+    expect(onThePage).toEqual(sets.map(set => `${idsIn(set).length - 1} of ${idsIn(set).length}`))
+    expect(onTheMap).toEqual(onThePage)
   })
 
   it('says what you have got once it is all put right', () => {

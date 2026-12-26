@@ -51,6 +51,11 @@ export function questsIn(village: Village, set: SetName): Quest[] {
   return quests.map(id => village.quests.list.find(quest => quest.id === id)).filter(quest => quest !== undefined)
 }
 
+/** One of the pieces was the wrong plastic, and the last one in was not: it is drooping, or it has cracked and is to do again. */
+function hasOneBadPiece({ cracks, asked, found }: Save, partId: string) {
+  return cracks.some(({ part }) => part === partId) || (asked.includes(partId) && !found.includes(partId))
+}
+
 /**
  * In, with every piece of it, and made of what it should be. The wrong plastic droops and then gives way, so that is not
  * put right until there is a new one in. One that rattles or squeaks is only like that, and it counts.
@@ -58,7 +63,7 @@ export function questsIn(village: Village, set: SetName): Quest[] {
 export function isPutRight(village: Village, save: Save, partId: string): boolean {
   const { plastic, pieces = 1 } = find(village, partId)
   const fitted = save.fitted[partId]
-  return fitted !== undefined && fitted.pieces >= pieces && fitted.plastic === plastic
+  return fitted !== undefined && fitted.pieces >= pieces && fitted.plastic === plastic && !(pieces > 1 && hasOneBadPiece(save, partId))
 }
 
 /** Every step of it is behind you, and what you made for it is as it should be: or has gone off with somebody, which is as good. */

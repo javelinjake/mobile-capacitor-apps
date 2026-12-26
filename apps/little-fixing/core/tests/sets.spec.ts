@@ -5,7 +5,7 @@ import { sleep } from '../src/rules/day'
 import { everyPart } from '../src/rules/items'
 import { fit } from '../src/rules/jobs'
 import { finishMaking } from '../src/rules/quests'
-import { houseSteps, placeSets, questsIn, repairsOf, rewarded, tallyOf } from '../src/rules/sets'
+import { houseSteps, isPutRight, placeSets, questsIn, repairsOf, rewarded, tallyOf } from '../src/rules/sets'
 import { village } from '../src/rules/village'
 import { everywhere, fitted, saveWith } from './save-with'
 
@@ -50,6 +50,18 @@ describe('what is in a set', () => {
     // 3. Check: one short, one short, and all of it
     const { of } = counts[2]!
     expect(counts).toEqual([{ done: of - 1, of }, { done: of - 1, of }, { done: of, of }])
+  })
+
+  it('does not count the lens gear while one piece out of the eight is in the wrong plastic', () => {
+    // 1. Set up: all eight in and the last one right, with an earlier one in PLA: before it cracks, after it cracks, and with it done again
+    const done = saveWith(placeDone('hill'))
+    const saves = [{ ...done, cracks: [{ part: 'lens-gear', day: 9, since: 1 }] }, { ...done, asked: ['lens-gear'] }, done]
+
+    // 2. Do one thing: ask whether it is put right in each
+    const right = saves.map(save => isPutRight(village, save, 'lens-gear'))
+
+    // 3. Check: only once there is nothing wrong with any of them
+    expect(right).toEqual([false, false, true])
   })
 
   it('counts a side quest when it is over, and what you made for it is still sound', () => {

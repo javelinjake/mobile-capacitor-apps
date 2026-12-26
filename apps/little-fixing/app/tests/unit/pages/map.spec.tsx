@@ -1,6 +1,6 @@
 import type { AreaId, NearbyId, Save } from '@ld/little-fixing-core'
 import type { Kept } from '@/game/kept'
-import { village, villageStories } from '@ld/little-fixing-core'
+import { find, village, villageStories } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mapUrl } from '@/features/notebook/map-picture'
@@ -18,7 +18,8 @@ afterEach(() => {
   vi.restoreAllMocks()
 })
 
-const fitted = (...ids: string[]) => Object.fromEntries(ids.map(id => [id, { day: 1, plastic: 'ASA', pieces: 1 }])) as Save['fitted']
+/** In, and made of what each of them should be: the wrong plastic is not counted. */
+const fitted = (...ids: string[]) => Object.fromEntries(ids.map(id => [id, { day: 1, plastic: find(village, id).plastic, pieces: 1 }])) as Save['fitted']
 const EVERYWHERE = village.areas.map(({ id }) => id as AreaId)
 const CLOSED = /^Every closed place is closed because a part is missing\./
 const TICKET = 'Past the high street, you need the ticket as well.'

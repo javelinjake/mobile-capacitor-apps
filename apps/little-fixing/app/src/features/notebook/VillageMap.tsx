@@ -1,7 +1,7 @@
 import type { SetName } from '@ld/little-fixing-core'
 import type { Place } from './places'
 import type { Shown } from '@/game/shown'
-import { inASentence, setOf, village } from '@ld/little-fixing-core'
+import { inASentence, isDone, setOf, village } from '@ld/little-fixing-core'
 import { MAP, MAP_SCALE, SPOTS } from './map-layout'
 import { mapUrl } from './map-picture'
 import { mendedWords, needsWords, placesFor, tramGoesTo } from './places'
@@ -15,14 +15,13 @@ const inShort = (part: string) => part.split(' ').slice(-2).join(' ').toLowerCas
  */
 export function VillageMap({ shown: { save, room }, onLook }: { shown: Shown, onLook: (set: SetName) => void }) {
   const places = placesFor(village, save, room)
-  const lighthouse = places.find(({ id }) => id === 'lighthouse')!
   const url = mapUrl({
     open: places.filter(({ isOpen }) => isOpen).map(({ id }) => id),
     // Down the line you are nowhere on this one.
     here: places.find(({ isHere }) => isHere)?.id ?? null,
     hasTram: save.fitted['tram-lever'] !== undefined,
     hasClock: save.fitted['station-clock-hand'] !== undefined,
-    isLit: lighthouse.mended === lighthouse.parts,
+    isLit: isDone(village, save, 'lens-gear'),
   })
   const canRide = (place: Place) => tramGoesTo(save, room, place)
   const hasShut = places.some(({ needs }) => needs !== null && needs !== 'ticket')
