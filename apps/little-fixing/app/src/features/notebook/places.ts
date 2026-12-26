@@ -1,5 +1,5 @@
 import type { AreaId, NearbyId, RoomId, Save, Village } from '@ld/little-fixing-core'
-import { areaName, canGo, isDone, rooms } from '@ld/little-fixing-core'
+import { areaName, canGo, houseParts, isDone, rooms } from '@ld/little-fixing-core'
 import { STOPS } from '@/game/ride'
 
 /** One of the nine places, for the map and the tram. */
@@ -18,7 +18,7 @@ export interface Place {
 
 export function placesFor(village: Village, save: Save, room: RoomId): Place[] {
   return village.areas.map(({ id }) => {
-    const parts = village.parts.filter(({ area }) => area === id)
+    const parts = [...village.parts.filter(({ area }) => area === id), ...(id === 'home' ? houseParts(village) : [])]
     return {
       id,
       name: areaName(village, id),

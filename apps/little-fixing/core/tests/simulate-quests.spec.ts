@@ -1,7 +1,7 @@
 import type { Village } from '../src'
 import type { Played } from '../src/simulate/play'
 import { describe, expect, it } from 'vitest'
-import { answerTo, isOver, village } from '../src'
+import { answerTo, houseSteps, isOver, placeSets, village } from '../src'
 import { ALWAYS_WRONG, DOES_EVERY_QUEST, KINDS, playThrough, roughWalks } from '../src/simulate'
 
 /** Whole games with side quests in them: by somebody who does every one, and by somebody who never does. */
@@ -18,11 +18,12 @@ describe('somebody who does every side quest', () => {
     // 2. Do one thing: play until there is nothing left to do
     const { save, finished } = playThrough(village, walk, kind, 1)
 
-    // 3. Check: all done inside the first year and a bit, with the answer they gave each time
+    // 3. Check: all done inside the first year and a bit, with the answer they gave each time and everything the house and the seven places give
     expect(finished).toBe(true)
     expect(list.filter(quest => !isOver(save, quest)).map(({ id }) => id)).toEqual([])
     expect(list.map(({ id }) => answerTo(save, id))).toEqual(list.map(({ answers }) => answers![which]))
     expect(Object.keys(save.designs)).toHaveLength(2)
+    expect(save.rewards).toEqual(expect.arrayContaining([...houseSteps, ...placeSets].map(({ reward }) => reward)))
   })
 
   it('still brings the light back in the days it takes anybody', () => {

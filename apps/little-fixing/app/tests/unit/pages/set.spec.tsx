@@ -57,9 +57,9 @@ describe('a place’s page', () => {
     // 2. Do one thing: open the page
     const { repairs } = openSet('harbour', save)
 
-    // 3. Check: one of the two is to do again, and the number at the top has only the other
+    // 3. Check: one of the two is to do again, and the number beside them has only the other
     expect(repairs!.slice(0, 2)).toEqual(['Hatch catch, to do again', 'Net floats, mended'])
-    screen.getByText('1 of 15')
+    screen.getByText('1 of 11')
   })
 
   it('says what you have got once it is all put right', () => {

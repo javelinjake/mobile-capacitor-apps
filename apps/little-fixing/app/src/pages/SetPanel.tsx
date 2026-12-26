@@ -6,11 +6,10 @@ import { setPage } from '@/features/notebook/set-words'
 
 /** One place out of the notebook’s map: its repairs, its side quests, and what you get when there is nothing left to put right. */
 export function SetPanel({ page: { set }, shown: { save, room }, style, play }: PageProps<'set'>) {
-  const { title, tally, shut, repairs, repairsToCome, quests, questsToCome, gifts, stop } = setPage(save, set, room)
+  const { title, shut, repairs, repairsDone, repairsToCome, quests, questsDone, questsToCome, gifts, stop } = setPage(save, set, room)
   return (
     <Panel
       title={title}
-      beside={`${tally.done} of ${tally.of}`}
       style={style}
       onClose={play.closePage}
       footer={(
@@ -22,13 +21,13 @@ export function SetPanel({ page: { set }, shown: { save, room }, style, play }: 
     >
       {shut.map(words => <p key={words} className="lf-why">{words}</p>)}
       <section>
-        <h2 className="text-xl text-primary">Repairs</h2>
+        <Heading words="Repairs" done={repairsDone} />
         <Lines label="Repairs" rows={repairs} toCome={repairsToCome} picture={({ id, isRight }) => isRight ? <Icon id={id} times={2} /> : <span className="lf-box" />} />
       </section>
       {quests.length + questsToCome > 0
         ? (
             <section>
-              <h2 className="text-xl text-primary">Side quests</h2>
+              <Heading words="Side quests" done={questsDone} />
               <Lines label="Side quests" rows={quests} toCome={questsToCome} picture={({ isRight }) => <span className="lf-box" data-ticked={isRight || undefined} />} />
             </section>
           )
@@ -43,5 +42,14 @@ export function SetPanel({ page: { set }, shown: { save, room }, style, play }: 
         ))}
       </section>
     </Panel>
+  )
+}
+
+function Heading({ words, done }: { words: string, done: string }) {
+  return (
+    <div className="flex items-baseline justify-between gap-3 text-primary">
+      <h2 className="text-xl">{words}</h2>
+      <span className="text-sm">{done}</span>
+    </div>
   )
 }

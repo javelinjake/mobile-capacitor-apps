@@ -42,7 +42,7 @@ describe('the map', () => {
     // 3. Check: all nine, in order, and the reason why the rest are closed
     expect(places).toHaveLength(9)
     expect(places.slice(0, 3)).toEqual([
-      'Your place. You are here. 1 of 4 mended.',
+      'Your place. You are here. 1 of 12 mended.',
       'High street. 0 of 11 mended.',
       'The harbour. Closed. It needs the tram lever.',
     ])
@@ -122,14 +122,14 @@ describe('the map', () => {
   })
 
   it('stops talking about closed places when there are none', () => {
-    // 1. Set up: everything is open, and all of your place is mended
+    // 1. Set up: everything is open, and what was wrong with your place to begin with is mended
     const save = { hasTicket: true, open: EVERYWHERE, fitted: fitted('gate-handle', 'printer-feet', 'shower-bracket', 'shelf-pegs') }
 
     // 2. Do one thing: open the map
     const { places } = openMap(save)
 
     // 3. Check: no closed place, and no line about them
-    expect(places[0]).toBe('Your place. You are here. All 4 mended.')
+    expect(places[0]).toBe('Your place. You are here. 4 of 12 mended.')
     expect(places.filter(words => words!.includes('Closed'))).toEqual([])
     expect(screen.queryByText(CLOSED)).toBeNull()
   })

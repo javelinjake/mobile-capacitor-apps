@@ -1,4 +1,4 @@
-import type { RoomId, Save, SetName, Tally } from '@ld/little-fixing-core'
+import type { RoomId, Save, SetName } from '@ld/little-fixing-core'
 import type { Place } from './places'
 import type { Stop } from '@/game/ride'
 import { areaName, hasReward, houseSteps, isDone, isPutRight, isQuestPutRight, placeSets, questsIn, questWords, repairsOf, rewardWords, stepOf, tallyOf, village } from '@ld/little-fixing-core'
@@ -26,13 +26,15 @@ export interface SetGift {
 
 export interface SetPage {
   title: string
-  tally: Tally
   /** Why you cannot go there, or to one end of it. */
   shut: string[]
   repairs: SetRow[]
+  /** "5 of 11", which is what the map says as well. */
+  repairsDone: string
   /** How many more there are that nobody has said a word about. */
   repairsToCome: number
   quests: SetRow[]
+  questsDone: string
   questsToCome: number
   gifts: SetGift[]
   /** The tram goes there from here. */
@@ -47,6 +49,8 @@ function repairRow(save: Save, id: string, pieces = 1): SetRow {
   const fitted = save.fitted[id]?.pieces ?? 0
   return { id, name, isRight, how: isRight ? 'mended' : isDone(village, save, id) ? 'to do again' : fitted > 0 ? `${fitted} of ${pieces} in` : 'in your notebook' }
 }
+
+const countOf = (rows: SetRow[], all: readonly unknown[]) => `${rows.filter(({ isRight }) => isRight).length} of ${all.length}`
 
 const isKnown = (save: Save, id: string) => save.asked.includes(id) || save.fitted[id] !== undefined
 
@@ -69,20 +73,21 @@ export function setPage(save: Save, set: SetName, room: RoomId): SetPage {
   const places: Place[] = placesFor(village, save, room).filter(({ id }) => areas.includes(id))
   const repairs = repairsOf(village, set)
   const quests = questsIn(village, set)
-  const knownRepairs = repairs.filter(({ id }) => isKnown(save, id))
+  const repairRows = repairs.filter(({ id }) => isKnown(save, id)).map(({ id, pieces }) => repairRow(save, id, pieces))
   // Said no to for now is as good as never heard of.
-  const knownQuests = quests.filter(({ id }) => (save.quests[id]?.step ?? 0) > 0)
+  const questRows = quests.filter(({ id }) => (save.quests[id]?.step ?? 0) > 0).map((quest) => {
+    const isRight = isQuestPutRight(village, save, quest)
+    return { id: quest.id, name: questWords[quest.id]!.name, isRight, how: isRight ? 'done' : stepOf(save, quest) ? 'going on' : 'to do again' }
+  })
   return {
     title: titleOf(set),
-    tally: tallyOf(village, save, set),
     shut: places.filter(({ isOpen }) => !isOpen).map(place => `${places.length > 1 ? `${place.name}. ` : ''}Closed. ${needsWords(place)}`),
-    repairs: knownRepairs.map(({ id, pieces }) => repairRow(save, id, pieces)),
-    repairsToCome: repairs.length - knownRepairs.length,
-    quests: knownQuests.map((quest) => {
-      const isRight = isQuestPutRight(village, save, quest)
-      return { id: quest.id, name: questWords[quest.id]!.name, isRight, how: isRight ? 'done' : stepOf(save, quest) ? 'going on' : 'to do again' }
-    }),
-    questsToCome: quests.length - knownQuests.length,
+    repairs: repairRows,
+    repairsDone: countOf(repairRows, repairs),
+    repairsToCome: repairs.length - repairRows.length,
+    quests: questRows,
+    questsDone: countOf(questRows, quests),
+    questsToCome: quests.length - questRows.length,
     gifts: giftsFor(save, set, places.some(({ isOpen }) => isOpen)),
     stop: places.find(place => tramGoesTo(save, room, place))?.id as Stop | undefined ?? null,
   }
