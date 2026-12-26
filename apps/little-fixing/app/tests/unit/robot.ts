@@ -5,6 +5,7 @@ import type { Halt } from '@/game/ride'
 import type { Session } from '@/game/session'
 import { canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, measured, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
 import { expect } from 'vitest'
+import { createBeachcomber, sortTen } from './beachcomber'
 import { createHand } from './hand'
 
 const FRAME = 1 / 20
@@ -30,8 +31,9 @@ const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: str
  * it can get to first, without waiting for anybody to ask. One that `goesDownTheLine` gets on the railcar when there is
  * something to do at the other end, and gets back on it when there is not. Its `hand` is how good it is at the bench.
  * One that `ordersByVan` sends for its filament and waits for the morning, and only goes to a counter for what it cannot
- * pay the van for. It says "Not now" to every side quest, unless it is given an `answer`: then it does all of them, and
- * always gives the first of the two answers, or the second.
+ * pay the van for. One that `goesToTheBeach` does, some mornings, before anything else. It says "Not now" to every side
+ * quest, unless it is given an `answer`: then it does all of them, and always gives the first of the two answers, or the
+ * second.
  */
 export interface RobotOptions {
   looksIntoThings?: boolean
@@ -39,9 +41,10 @@ export interface RobotOptions {
   hand?: Hand
   ordersByVan?: boolean
   answer?: 0 | 1
+  goesToTheBeach?: boolean
 }
 
-export function createRobot(session: Session, { looksIntoThings = false, goesDownTheLine = false, hand = 'neat', ordersByVan = false, answer }: RobotOptions = {}) {
+export function createRobot(session: Session, { looksIntoThings = false, goesDownTheLine = false, hand = 'neat', ordersByVan = false, goesToTheBeach = false, answer }: RobotOptions = {}) {
   const shown = () => session.getShown()
   const save = (): Save => shown().save
   const bench = createHand(session, hand)
@@ -94,6 +97,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       case 'quest': return sideQuest(page.quest)
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
       case 'railcar': return rideTheRailcar()
+      case 'sorting': return sortTen(session)
       default: return session.closePage()
     }
   }
@@ -249,6 +253,8 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     until(() => shown().line !== null || shown().page !== null, 1)
   }
 
+  const beachcomber = createBeachcomber(session, { goTo, goToThing, deal })
+
   function goToDoor(room: RoomId, to: RoomId) {
     goTo(room)
     tap(rooms[room].doors.find(door => door.to.room === to)!.at[0]!)
@@ -314,6 +320,8 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     const now = save()
     if (now.minute >= (isOnThisSide('bedroom') ? IN_BED_BY : ON_THE_WAY_HOME_BY))
       return goToBed()
+    if (goesToTheBeach && beachcomber.goAlong())
+      return
     const isWorthGoing = (room: RoomId) => isOnThisSide(room) || (goesDownTheLine && isOnThisSide('bedroom') && now.minute < NO_TRIPS_AFTER && canRide(now, rooms[room].area))
     const broken = looksIntoThings ? everyPart(village).filter(({ id }) => canFind(village, now, id) && isWorthGoing(ROOM_OF[id]!)) : []
     const nearest = broken.find(({ id }) => ROOM_OF[id] === shown().room) ?? broken[0]

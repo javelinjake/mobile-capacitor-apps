@@ -1,9 +1,9 @@
 import type { BenchId, Printer, Save } from '@ld/little-fixing-core'
 import type { PrinterLook } from '../art/printer'
 import type { Moment, Sprite } from './types'
-import { finishesLeft, onTheBed, ownPrinters, printKey, village } from '@ld/little-fixing-core'
+import { finishesLeft, isLumpyNow, onTheBed, ownPrinters, printKey, village } from '@ld/little-fixing-core'
 import { paintCat } from '../art/bits'
-import { paintFinishes, paintGlowing } from '../art/home/filament'
+import { LUMPY_BEACH, paintFinishes, paintGlowing } from '../art/home/filament'
 import { paintNozzle, paintPrinter, PRINT_STAGES, RAIL_UP, RAIL_WIDE, rowsMade } from '../art/printer'
 import { paintBench, paintShelf } from '../art/workshop'
 import { takeTurns } from './types'
@@ -86,7 +86,7 @@ const SHELF_TALL = 36
 
 /** The spools in a finish, along the top of that shelf while there is anything left on them. The one that glows is a light at night. */
 export function finishSprites(x: number, feet: number, isHere: (save: Save) => boolean): Sprite[] {
-  const row = ({ save }: Moment) => isHere(save) ? finishesLeft(village, save).map(({ id }) => id).join('/') || null : null
+  const row = ({ save }: Moment) => isHere(save) ? finishesLeft(village, save).map(({ id }) => isLumpyNow(save, id) ? LUMPY_BEACH : id).join('/') || null : null
   return [
     { name: 'finishes', x, feet: feet + 0.1, looks: paintFinishes, now: row, at: () => ({ x: 0, y: -SHELF_TALL }) },
     { name: 'finishes-glow', isLit: true, x: x - 6, feet: feet + 0.1, looks: paintGlowing, now: moment => row(moment)?.includes('glow') ? row(moment) : null, at: () => ({ x: 0, y: 6 - SHELF_TALL }) },

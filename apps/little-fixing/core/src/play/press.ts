@@ -17,6 +17,7 @@ import { propsOff, wentWrong } from '../story/bench-more'
 import { goesBackwards } from '../story/mistakes'
 import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
+import { atTheTubs, pickedUpFrom, tubsLabel, washedUpLabel } from './beach'
 import { lookOf, neatly } from './bench'
 import { isBeside, lookInto } from './finding'
 import { jobState } from './job-state'
@@ -81,6 +82,8 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'stall': return isPitchOpen(save, use.village) ? 'Open the stall' : 'Look at the stall'
     case 'delivery': return 'Open the parcel'
     case 'quest': return 'Have a look'
+    case 'washed-up': return washedUpLabel(save, use)
+    case 'sorting': return tubsLabel(save)
   }
 }
 
@@ -150,6 +153,8 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'stall': return use.village ? atTheTable(save, use.village) : atTheStall(save)
     case 'delivery': return parcelOpened(village, save)
     case 'quest': return { save, says: [] }
+    case 'washed-up': return pickedUpFrom(save, use)
+    case 'sorting': return atTheTubs(save, people)
   }
 }
 

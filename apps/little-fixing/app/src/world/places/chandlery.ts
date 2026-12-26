@@ -1,4 +1,6 @@
 import type { Place } from './types'
+import { canSort } from '@ld/little-fixing-core'
+import { paintSortingTubs } from '../art/beach/tubs'
 import { CHANDLERY_PICTURE, LAMP, paintBigReel, paintBikeForSale, paintCatsCoil, paintChandlery, paintChandleryLit, paintDovsCounter, paintLamp, paintLeftBoots, paintOilskins, paintPricedSheet, paintRule, paintStuffed, paintTinTower } from '../art/harbour/chandlery'
 import { paintBarrel } from '../art/kit/harbour-things'
 import { paintShelves } from '../art/kit/shelves'
@@ -40,6 +42,7 @@ export const chandlery: Place = {
     { name: 'oilskins', x: -2, feet: 66, looks: { hanging: () => paintOilskins(), dripping: () => paintOilskins(true) }, now: moment => takeTurns(moment, 5, 0.4) === 4 ? 'dripping' : 'hanging' },
     // For sale until it is yours.
     still('bike', 154, 66, paintBikeForSale, { now: ({ save }) => save.gear.includes('bike') ? null : 'plain' }),
+    { name: 'sorting-tubs', x: 0, feet: 95, looks: { bare: () => paintSortingTubs(false), waiting: () => paintSortingTubs(true) }, now: ({ save }) => canSort(save) ? 'waiting' : 'bare' },
     still('coil', 43, 111, paintCatsCoil),
     { ...catSprite(46, 111.1), at: () => ({ x: 0, y: -4 }) },
     still('sheet', 146, 127, paintPricedSheet),

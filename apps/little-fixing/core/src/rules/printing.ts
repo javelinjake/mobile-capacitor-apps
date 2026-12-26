@@ -3,7 +3,7 @@ import type { BenchId, FinishId, PlasticId, Print, Printer, Save, Village, Villa
 import { cameOut } from '../bench/settling'
 import { minutesLaid } from '../bench/way'
 import { QUIET_FROM } from './calendar'
-import { FINISHES_ARE, takenOff } from './finishes'
+import { FINISHES_ARE, isLumpyNow, takenOff } from './finishes'
 import { find, findItem, forSale, isDone, salePlastic, uses } from './items'
 import { intoTheBox, isForJob, lifted } from './jobs'
 import { rules } from './village'
@@ -137,7 +137,7 @@ export function startSale(village: Village, save: Save, printerId: string, item:
     : save.orders.some(order => order.id === whoFor && order.item === item) && orderStage(save, whoFor) === 'not-started'
   if (!isWanted || (finish && !canHaveAFinish(village, save, item, whoFor)) || whyNotSale(village, save, printerId, item, finish))
     return save
-  return start(village, save, printerId, { part: item, plastic: salePlastic(village, save, item), for: whoFor, ...(finish ? { finish } : {}) }, saleMinutes(village, save, item))
+  return start(village, save, printerId, { part: item, plastic: salePlastic(village, save, item), for: whoFor, ...(finish ? { finish } : {}), ...(isLumpyNow(save, finish) ? { isLumpy: true } : {}) }, saleMinutes(village, save, item))
 }
 
 /** What this printer made last, if nobody has taken it yet and it has not been asked for anything since. */

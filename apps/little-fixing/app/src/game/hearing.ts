@@ -2,7 +2,7 @@ import type { Room, Save, Showing, Tile } from '@ld/little-fixing-core'
 import type { Shown } from './shown'
 import type { sound, SoundName } from '@/lib/sound'
 import { find, isNeatJob, lookOf, monthOf, onTheStep, ownPrinters, rooms, underfoot, village, weatherOn, whatShows } from '@ld/little-fixing-core'
-import { isYoursDone, pickedUp } from './noticing'
+import { isYoursDone, pickedUp, tookOffTheSand } from './noticing'
 import { villageNoises } from './villages'
 
 /** What of the sound the village needs, so a test can stand in for it. */
@@ -89,6 +89,9 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
       speakers.play('brass')
     if (save !== before.save && !isCalm() && pickedUp(before.save, save))
       speakers.play('whole-print')
+    const found = tookOffTheSand(before.save, save)
+    if (found)
+      speakers.play(found === 'find' ? 'find' : 'pick-up')
     if (save !== before.save && isYoursDone(before.save, save))
       speakers.play('beep')
     if (save.cash > before.save.cash)

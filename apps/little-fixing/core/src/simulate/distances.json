@@ -11,7 +11,7 @@
   "street": {
     "size": [44, 24],
     "ways": { "home": [0, 14], "allotments": [12, 0], "harbour": [43, 14], "works": [32, 0] },
-    "spots": { "stop-street": [36, 16] },
+    "spots": { "stop-street": [36, 16], "beach": [13, 23] },
     "buildings": [
       { "name": "The post office", "door": [10, 8], "inside": 9, "holds": ["Pat", "part-parcel-scale-feet"] },
       { "name": "The Chipped Mug", "door": [17, 8], "inside": 9, "holds": ["part-cup-hooks", "part-steam-tap-knob"] },
@@ -24,7 +24,7 @@
     "size": [48, 30],
     "ways": { "street": [0, 14], "pier": [30, 29], "lighthouse": [47, 20] },
     "spots": { "bench-harbour": [22, 16], "stop-harbour": [6, 16], "part-lighthouse-door-handle": [46, 20] },
-    "buildings": [{ "name": "Dov’s chandlery", "door": [14, 8], "inside": 9, "holds": ["Dov", "part-reel-handle"] }]
+    "buildings": [{ "name": "Dov’s chandlery", "door": [14, 8], "inside": 9, "holds": ["Dov", "part-reel-handle", "tubs"] }]
   },
   "allotments": {
     "size": [40, 32],

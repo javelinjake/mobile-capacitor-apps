@@ -24,6 +24,7 @@ export interface Talker {
   index: number
   item: string
   finish?: FinishId
+  isLumpy?: true
   /** What the ticket says. */
   price: number
   /** The most they will pay, in pounds and pence. Never for the player to see. */

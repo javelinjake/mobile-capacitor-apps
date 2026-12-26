@@ -7,6 +7,8 @@ const config = createVitestConfig({
 
 export default {
   ...config,
+  // As in core: some of these paint the whole village or play the game through, which takes a few seconds on a busy machine.
+  test: { ...config.test, testTimeout: 30_000 },
   resolve: {
     ...config.resolve,
     alias: {

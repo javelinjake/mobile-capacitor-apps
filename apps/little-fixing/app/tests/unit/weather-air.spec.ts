@@ -16,6 +16,8 @@ import { pretendScene } from './pretend-scene'
 const SKIES: Weather[] = ['dry', 'wind', 'rain', 'fog', 'snow']
 const NOON = 12 * 60
 const outdoors = (Object.keys(rooms) as RoomId[]).filter(id => rooms[id].outside)
+/** Rain goes straight through it. */
+const SAND: RoomId[] = ['tideline', 'sandbank']
 const view = { x: 40, y: 60, width: 195, height: 220 }
 const dressed = (id: RoomId, month: Month, weather: Weather): Dress => ({ ...dressOf(id, newGame(1).save), month, weather })
 const sky = (dress: Dress, more: Partial<Sky> = {}): Sky => ({ id: 'street', dress, minute: NOON, lamps: 0, now: 0, isCalm: false, view, you: { x: 130, y: 170 }, steps: 0, mouths: () => [{ x: 130, y: 150 }, { x: 160, y: 150 }], ...more })
@@ -224,13 +226,14 @@ describe('what is in the air', () => {
   })
 
   it('leaves puddles in the same places whenever it rains, and only then', () => {
-    // 1. Set up: every place outdoors but the high street, whose puddles are painted into it
-    const wet = outdoors.filter(id => id !== 'street')
+    // 1. Set up: every place outdoors but the high street, whose puddles are painted into it, and the beach
+    const wet = outdoors.filter(id => id !== 'street' && !SAND.includes(id))
 
     // 2. Do one thing: have it rain in June, and again in October
     const [june, october, dry] = [['June', 'rain'] as const, ['October', 'rain'] as const, ['June', 'dry'] as const].map(([month, weather]) => wet.map(id => puddlesIn(id, dressed(id, month, weather)).map(({ x, feet }) => `${x},${feet}`)))
 
-    // 3. Check: a few in each place, where they were, none in the dry, and none half on the pier and half off it
+    // 3. Check: a few in each place, where they were, none in the dry, none on sand, and none half on the pier and half off it
+    expect(SAND.flatMap(id => puddlesIn(id, dressed(id, 'June', 'rain')))).toEqual([])
     expect(june!.every(spots => spots.length >= 3 && spots.length <= 7)).toBe(true)
     expect(puddlesIn('pier', dressed('pier', 'June', 'rain')).filter(({ x }) => x < 112 && x + 28 > 112)).toEqual([])
     expect(october).toEqual(june)
@@ -238,8 +241,8 @@ describe('what is in the air', () => {
   })
 
   it('freezes what is left of them in February, where they were, until it rains again', () => {
-    // 1. Set up: where the puddles are when it rains, in every place outdoors but the high street
-    const places = outdoors.filter(id => id !== 'street')
+    // 1. Set up: where the puddles are when it rains, in every place outdoors but the high street and the beach
+    const places = outdoors.filter(id => id !== 'street' && !SAND.includes(id))
     const spots = (month: Month, weather: Weather) => places.map(id => puddlesIn(id, dressed(id, month, weather)).map(({ sheet, x, feet }) => ({ isIce: sheet.includes('ice'), at: `${x},${feet}` })))
     const wet = spots('February', 'rain')
 

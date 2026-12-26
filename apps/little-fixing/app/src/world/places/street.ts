@@ -14,6 +14,7 @@ import { paintStreetSea } from '../art/street/sea'
 import { paintLadder, paintVillageSign, paintVillageSignLit } from '../art/street/sign'
 import { laneArch, paintBarrier, paintBrokenPath, paintBusStop, paintCafeTable, paintCone, paintFlowerTub, paintGloveLamp, paintLaneGate, paintLensBench, paintLetterbox, paintNotes, paintRing, paintSeaTelescope, paintSleepyBicycle, paintTeaBoard, paintTomatoes } from '../art/street/things'
 import { paintTram, paintTramLit } from '../art/street/tram'
+import { alongTheSand } from './beach-ways'
 import { beach, HUTS_AT } from './street-beach'
 import { birds } from './street-birds'
 import { litPuddles } from './street-puddles'
@@ -233,6 +234,7 @@ const highStreet: Place = {
     ...lamps,
     ...puttingOut,
     ...beach,
+    ...alongTheSand,
     ...birds,
     ...rings,
     ...litPuddles(clock),

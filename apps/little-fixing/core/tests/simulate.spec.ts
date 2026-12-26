@@ -7,7 +7,7 @@ import { PATS_VAN } from '../src/rules/deliveries'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { TILES_A_SECOND } from '../src/rules/walk'
-import { ALWAYS_WRONG, atTheEnd, balanceTable, BIKE_TILES_A_SECOND, daysOutside, furthestOff, GOES_DOWN_THE_LINE, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, mayTable, median, NEAR_ENOUGH, openedTable, ORDERS_THE_NIGHT_BEFORE, placeOn, playThrough, readingInMay, roughWalks, secondsTo, simulate, storyParts, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
+import { ALWAYS_WRONG, atTheEnd, balanceTable, BIKE_TILES_A_SECOND, daysOutside, furthestOff, GOES_DOWN_THE_LINE, GOES_TO_THE_BEACH, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, mayTable, median, NEAR_ENOUGH, openedTable, ORDERS_THE_NIGHT_BEFORE, placeOn, playThrough, readingInMay, roughWalks, secondsTo, simulate, storyParts, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
 import { orderAhead } from '../src/simulate/by-van'
 import { errands, LETTERS_A_SECOND, whoAsks } from '../src/simulate/errands'
 import { teaches } from '../src/story'
@@ -236,6 +236,22 @@ describe('somebody who orders filament the night before', () => {
     expect(byVan!.parts).toBe(60)
     expect(byVan!.longestWait).toBeLessThan(30)
     expect(Math.abs(byVan!.days - counter!.days)).toBeLessThanOrEqual(3)
+  })
+})
+
+describe('somebody who goes to the beach some mornings', () => {
+  it('has most of the finds by the time the light is lit, and gets there no later than anybody else', () => {
+    // 1. Set up: somebody who never goes, and somebody who does
+    const kinds = [everything, GOES_TO_THE_BEACH]
+
+    // 2. Do one thing: play three villages of each, and look in the pockets of the second
+    const [never, goes] = kinds.map(kind => simulate(village, walk, kind, 3))
+    const { save } = playThrough(village, walk, GOES_TO_THE_BEACH, 1)
+
+    // 3. Check: all 60 done, within three days of each other, and twelve or more of the 18 finds
+    expect(goes!.parts).toBe(60)
+    expect(Math.abs(goes!.days - never!.days)).toBeLessThanOrEqual(3)
+    expect(Object.keys(save.finds).length).toBeGreaterThanOrEqual(12)
   })
 })
 

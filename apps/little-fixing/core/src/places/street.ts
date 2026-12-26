@@ -140,6 +140,7 @@ const doors: Door[] = [
   { at: tiles(29, 9), tap: tiles(29, 8), name: 'The flats', to: { room: 'flats', entrance: 'from-street' } },
   { at: tiles(38, 9), tap: tiles(38, 8), name: 'Your shop', forSale: 'The empty shop', to: { room: 'shop', entrance: 'from-street' }, shut: ways.shop },
   { at: tiles(41, 9, 2), tap: tiles(41, 7, 2, 2), name: 'Unit 4', to: { room: 'works', entrance: 'from-street' }, shut: ways.works },
+  { at: tiles(14, 21, 1, 2), tap: tiles(15, 21, 4, 2), name: 'The beach', to: { room: 'tideline', entrance: 'from-street' }, shut: ways.beach },
   { at: tiles(WIDE, 10, 1, 10), tap: tiles(WIDE - 1, 10, 1, 10), name: 'The harbour', to: { room: 'harbour', entrance: 'from-street' }, shut: ways.harbour },
 ]
 
@@ -172,6 +173,7 @@ export const street: Room = {
     'from-shop': { at: { x: 38, y: 10 }, facing: 'down' },
     'from-works': { at: { x: 41, y: 10 }, facing: 'down' },
     'from-harbour': { at: { x: 42, y: 12 }, facing: 'left' },
+    'from-beach': { at: { x: 13, y: 22 }, facing: 'left' },
     'off-the-tram': { at: { x: 27, y: 17 }, facing: 'down' },
   },
   spots: {

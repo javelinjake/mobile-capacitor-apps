@@ -15,11 +15,11 @@ Each of these feeds the printer or uses something you printed.
 
 **Pick up, sort, wind, print.** Real people do this with bottle tops.
 
-1. **The tideline**, below the promenade from day 5, and by the harbour once it is open. Three to five things to pick up each morning, eight after a windy night (step 2's weather). Walk over and press A.
-2. **Sorting**, at Dov's from the day the harbour opens. Bits come along a belt **that waits for you**. Put each in the right tub: tops, rope, or not plastic at all. Turn a bit over to see its mark. Ten a go.
-3. **Winding.** Ten sorted bits make three prints of Beach filament. Seven or more in the right tub and it comes out speckled and even. Fewer and it comes out lumpy, which prints the same and looks funny.
+1. **The tideline**, below the promenade from day 5, and by the harbour once it is open. Three to five things to pick up each morning, and eight when it blows (step 2's weather: if it is windy today, it was windy all night). Walk over and press A, or tap one. It is on the way to somewhere, and nobody ever asks you to go: one line from Wren in May says it is there.
+2. **Sorting**, at Dov's from the day the harbour opens. Bits come along a belt **that waits for you**. Put each in the right tub: tops, rope, or not plastic at all. Turn a bit over to see its mark. Ten a go. Drag it, flick it, press the tub or use the arrows. Say Not now half way and it is as you left it, tomorrow too: what is in the tubs is kept in the village, and the same ten are waiting whatever else you have picked up. A 2 or a 5 in the triangle melts. So does rope that melts instead of fraying. A shell, sea glass, a tin top, string, weed and a rubber ring do not. Each one in the right tub rings a note higher than the last, so ten right are a small tune. A wrong one only thuds, and the tune waits.
+3. **Winding.** Ten sorted bits make three prints of Beach filament. Seven or more in the right tub and it comes out speckled and even. Fewer and it comes out lumpy, which prints the same and looks funny. The save counts how many lumpy prints are left, and they are used first.
 
-Now and then the tide leaves something that is not for melting. There are 24, and they go on a page in the notebook with a line about each:
+Now and then the tide leaves something that is not for melting. There are 24, and they go on a page in the notebook with a line about each. It is behind a button, Finds, that turns up once you have picked something up:
 
 | Kind | Finds |
 | --- | --- |
@@ -27,6 +27,12 @@ Now and then the tide leaves something that is not for melting. There are 24, an
 | From boats | A cork float, a brass ring, a label in another alphabet, a glass ball, a bell with no clapper, a very old button |
 | From the village | One of Kit's forks, a page of Noor's, a key to nothing, a marrow ribbon, a tram ticket from 1987, a gnome's hat |
 | Sandbank only | A sea bean, a shark's tooth, a piece of the old pier, a bottle top with a crown on it, half a compass, a first try at the lens gear |
+
+**How often.** Four mornings in every seven have a find on them, and the dice say which. The tide has its own order for the 18 and goes round it, so you never get one twice until you have all of them, and never the same one twice in a week. Somebody who goes along five days in seven has all 18 by the end of the year in every one of 200 villages, and four days in seven does it in 95 of every 100.
+
+**The sandbank.** Five or six things a morning and nine when it blows, bigger, so each counts as two for the belt, and a find on three mornings in seven. Mags rows you out once the harbour's present is yours (step 8 gives it). Until then her dinghy is tied up at the edge of the beach.
+
+**What it does to the year.** Nothing opens a day sooner or later for it. Somebody who goes along four mornings a month and sorts what they find spends about 12 minutes more on the whole game (`simulate`, 200 games of 200 finished).
 
 ## Taking things apart
 
@@ -70,8 +76,11 @@ You are never told off for a wrong one. `check` tests that each customer's words
 ## Tests
 
 - The same morning has the same things on the beach however often you come back, and what you pick up stays picked up.
-- A windy night leaves eight.
+- A windy night leaves eight, and nine on the sandbank.
+- Going most days finds all 18 in a year, and never the same one twice in a week.
+- The beach is never a reason to be got out of bed, and never the line along the bottom.
 - Ten bits, seven right: three prints of even filament. Six right: three of lumpy.
+- Half a go at sorting is still there after a night, a restart and another bit in your bag.
 - Nothing comes off while something is on top of it, and every one of the twelve can be finished.
 - A neat claw finger holds more often than a droopy one, over a thousand goes with the same dice.
 - With the water held, hook a duck reads no clock.

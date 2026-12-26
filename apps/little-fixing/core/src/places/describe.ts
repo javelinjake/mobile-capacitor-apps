@@ -39,6 +39,8 @@ const asAStart = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}
 function nameOf({ id, use }: Thing): string {
   if (use.kind === 'part')
     return asAStart(partWords[use.part]!.thing)
+  if (use.kind === 'washed-up')
+    return 'Something the tide left'
   const words = id.replaceAll('-', ' ')
   return use.kind === 'for-sale' ? asAStart(words) : `The ${words}`
 }
