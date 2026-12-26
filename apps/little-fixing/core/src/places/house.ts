@@ -1,9 +1,11 @@
 import type { Save } from '../rules/types'
 import type { Room, RoomId, Standing, Thing } from './types'
 import { DAYS_IN_A_MONTH } from '../rules/calendar'
-import { hasComeRound } from '../rules/house'
+import { hasComeRound, isCatIn } from '../rules/house'
 import { hasReward } from '../rules/rewards'
+import { between } from '../story/when'
 import { partySpots } from './party'
+import { allYear, look, rather } from './saying'
 import { tiles } from './types'
 
 /**
@@ -45,14 +47,27 @@ const AT_HOME: [RoomId, AtHome][] = [
 const cupboard = { at: tiles(1, 5, 2), tap: tiles(1, 3, 2, 2) }
 const inTheCupboard = { kind: 'look', label: 'Look in the airing cupboard' } as const
 
+/** It has moved in, and it has nothing to say about it. */
+const onTheBed = allYear(
+  look('Look at the cat', 'The cat. It’s in, because of the weather. There’s one set of wet feet across the floor, and it isn’t yours.'),
+  rather(between(0, 10), 'The cat’s asleep on the end of your bed. It was up all night, being asleep on the end of your bed.'),
+  rather(between(18, 21), 'The cat has the end of the bed. It’s left you the rest, which is handsome of it.'),
+  rather(between(21, 24), 'The cat looks at you, and at your pillow, and at you. It’s been waiting up.'),
+)
+
 /** The shelf Bex puts up in your room, and the cupboard in the bathroom, which comes into its own. */
 const given: Partial<Record<RoomId, Thing[]>> = {
-  bedroom: [{ id: 'home-shelf', at: tiles(8, 9, 3), tap: tiles(8, 8, 3), use: { kind: 'home-shelf' }, when: save => hasReward(save, 'home-shelf') }],
+  bedroom: [
+    // On the end of the bed, and you get to it from the foot of it, so the bed itself is still a bed.
+    { id: 'house-cat', at: tiles(1, 4), tap: tiles(0, 3, 2), use: onTheBed, when: isCatIn },
+    { id: 'home-shelf', at: tiles(8, 9, 3), tap: tiles(8, 8, 3), use: { kind: 'home-shelf' }, when: save => hasReward(save, 'home-shelf') },
+  ],
   bathroom: [
     { ...cupboard, id: 'airing-cupboard', use: { ...inTheCupboard, says: ['The airing cupboard. There’s one towel in it, folded into the shape of a towel.'] }, when: save => isUnpacked(save) && !hasReward(save, 'airing-cupboard') },
     { ...cupboard, id: 'dry-filament', use: { ...inTheCupboard, says: ['Your filament, in with the towels. It’s warm, it’s dry, and it’s never been so quiet.'] }, when: save => hasReward(save, 'airing-cupboard') },
   ],
-  street: [{ id: 'pats-window', at: tiles(0, 9, 2), tap: tiles(0, 7, 2, 2), use: { kind: 'pats-window' }, when: save => hasReward(save, 'pats-window') }],
+  street: [{ id: 'pats-window', at: tiles(0, 9, 2), tap: tiles(0, 7, 3, 2), use: { kind: 'pats-window' }, when: save => hasReward(save, 'pats-window') }],
+  railcar: [{ id: 'window-seat', at: tiles(3, 0), tap: tiles(3, 0), use: look('Read the card', '“TAKEN”, says the card on the seat by the window. It’s taken by you, so you take it.'), when: save => hasReward(save, 'window-seat') }],
 }
 
 /** Where people come to say thank you, or to say something else and mean it. */

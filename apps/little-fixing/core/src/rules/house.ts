@@ -1,7 +1,9 @@
 import type { Part, Save, Village } from './types'
 import { isDone } from './items'
 import { canFind } from './jobs'
+import data from './sets.json'
 import { village as theVillage } from './village'
+import { weatherOn } from './weather'
 
 /** Your own house, past the four jobs you start with: eight more things that go wrong over the year, and that nobody asks about. */
 
@@ -28,4 +30,16 @@ export const allHeard = (village: Village): string[] => houseParts(village).map(
 /** Broken, heard, and still not in the notebook: the oldest of them. */
 export function waitingAtHome(village: Village, save: Save): string | null {
   return houseParts(village).find(({ id }) => save.seen.includes(heard(id)) && !isDone(village, save, id) && canFind(village, save, id))?.id ?? null
+}
+
+const { cat } = data.gives
+/** No cat minds a bit of wind or fog. */
+const STAYS_IN = ['rain', 'snow']
+
+/**
+ * With a flap that swings, the cat has the end of your bed from teatime until the middle of the morning, and all day when it
+ * is wet. The rest of the time it is out at the front, where it always was.
+ */
+export function isCatIn(save: Save): boolean {
+  return save.fitted['cat-flap-hinge'] !== undefined && (save.minute < cat.out || save.minute >= cat.in || STAYS_IN.includes(weatherOn(save)))
 }

@@ -20,6 +20,7 @@
     "stallSells": 20,
     "railcarTakes": 20,
     "party": { "opens": 1080 },
+    "cat": { "out": 600, "in": 1080 },
     "regulars": [
       { "reward": "maize", "who": "Fitz", "day": "Monday", "spool": "PLA" },
       { "reward": "night-boats", "who": "Ida", "day": "Friday", "finishes": ["silk", "wood", "glow"] }

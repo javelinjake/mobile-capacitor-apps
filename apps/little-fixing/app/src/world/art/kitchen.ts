@@ -101,7 +101,8 @@ function counter(brush: Brush, x: number, y: number) {
   box(brush, '#8FA3E8', x + 5, y - 4, 6, 1)
 }
 
-function kettle(brush: Brush, x: number, y: number) {
+/** On the counter, and again over the top of itself once its lid has something to say. 16 by 12. */
+export function kettle(brush: Brush, x: number, y: number) {
   stamp(brush, [
     '....KKKKKK......',
     '...K......K.....',
