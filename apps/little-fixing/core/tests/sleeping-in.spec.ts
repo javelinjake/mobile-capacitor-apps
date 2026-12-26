@@ -3,6 +3,7 @@ import type { Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { rooms } from '../src/places/rooms'
 import { labelFor, press } from '../src/play/press'
+import { sceneIn } from '../src/play/scenes'
 import { sleepIn, sleepsInUntil } from '../src/play/sleeping-in'
 import { wake } from '../src/play/waking'
 import { bigDayOn } from '../src/rules/big-days'
@@ -136,6 +137,41 @@ describe('sleeping in', () => {
     expect(sleepsInUntil(village, mornings[1]!)).toBeNull()
   })
 
+  it('gets you up on the morning something has given way', () => {
+    // 1. Set up: a Sunday in March with nothing on until the clocks change, and a gate handle in the wrong plastic that will crack on Wednesday
+    const save = quiet(71, [], { cracks: [{ part: 'gate-handle', day: 74 }] })
+
+    // 2. Do one thing: sleep in
+    const after = sleepIn(village, save)
+
+    // 3. Check: Wednesday, with the handle back in the notebook
+    expect([sleepsInUntil(village, save), after.day, after.asked]).toEqual([74, 74, ['gate-handle']])
+  })
+
+  it('does not wait up for somebody you have no way to reach', () => {
+    // 1. Set up: a Monday in June when all that is left is something Wren has to say, past the tram, with a ticket and without one
+    const saves = [true, false].map(hasTicket => quiet(8, [], { hasTicket, seen: everyScene.filter(id => id !== 'wren-joins') }))
+
+    // 2. Do one thing: see whether the bed offers a lie-in
+    const offers = saves.map(save => sleepsInUntil(village, save) !== null)
+
+    // 3. Check: not while you could go and hear it, and otherwise you are never left with a bed that will not have you
+    expect(offers).toEqual([false, true])
+  })
+
+  it('leaves the morning after the light where it is, on the very next day', () => {
+    // 1. Set up: home off the last tram, with every part in a plastic that nobody would want another of
+    const wrong = Object.fromEntries(village.parts.map(({ id, plastic, pieces }) => [id, { day: 46, plastic: plastic === 'PLA' ? 'PETG' as const : 'PLA' as const, pieces: pieces ?? 1 }]))
+    const night = quiet(46, [], { minute: BEDTIME + 90, fitted: wrong, seen: everyScene.filter(id => id !== 'morning-after' && id !== 'the-bolt') })
+
+    // 2. Do one thing: see what the bed offers
+    const until = sleepsInUntil(village, night)
+
+    // 3. Check: only a night’s sleep, and Bex is there when you wake up
+    expect(until).toBeNull()
+    expect(sceneIn(village, sleep(village, night), 'bedroom')?.id).toBe('morning-after')
+  })
+
   it('leaves the last night of a wait to going to bed as usual', () => {
     // 1. Set up: after eight, on the night before Kit asks and on the one before that
     const late = { minute: BEDTIME }
@@ -211,5 +247,17 @@ describe('the bed by day', () => {
     // 3. Check: Thursday, before anything else
     expect(says.slice(0, 1)).toEqual(told.sleptIn(11))
     expect(says[0]!.words).toContain('Thursday')
+  })
+
+  it('has nothing to say when you never went to sleep', () => {
+    // 1. Set up: a job in the notebook, so the bed has no lie-in to offer
+    const save = monday({ asked: ['queue-post-tops'] })
+
+    // 2. Do one thing: try to sleep in, and wake up
+    const after = wake(village, save, sleepIn(village, save), 'slept-in')
+
+    // 3. Check: the very same village, and no good morning
+    expect(after.says).toEqual([])
+    expect(after.save).toBe(save)
   })
 })
