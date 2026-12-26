@@ -42,7 +42,14 @@ export function TitlePanel({ shown: { save }, play }: PageProps<'title'>) {
         {note ? <p className="lf-title-note">{note}</p> : null}
         <div className="lf-title-buttons">
           <button type="button" className="btn btn-accent lf-big" data-autofocus data-main onClick={play.begin}>
-            {isBegun ? `Carry on: ${dayAndMonth(save.day)}` : isNewer ? 'Look round' : 'Start'}
+            {isBegun
+              ? (
+                  <span>
+                    {'Carry on: '}
+                    <span className="whitespace-nowrap">{dayAndMonth(save.day)}</span>
+                  </span>
+                )
+              : isNewer ? 'Look round' : 'Start'}
           </button>
           {isBegun || isNewer ? <button type="button" className="btn btn-neutral lf-big" onClick={() => setAsking(true)}>New game</button> : null}
           <button type="button" className="btn btn-neutral lf-big" onClick={() => play.open({ kind: 'settings' })}>Settings</button>

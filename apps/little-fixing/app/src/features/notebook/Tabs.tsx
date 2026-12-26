@@ -10,7 +10,7 @@ export function Tabs({ value, onChange }: { value: Tab, onChange: (tab: Tab) => 
     <fieldset className="lf-tabs">
       <legend className="sr-only">Page</legend>
       {TABS.map(tab => (
-        <label key={tab} className="lf-choice px-1 text-lg">
+        <label key={tab} className="lf-choice text-lg">
           <input
             type="radio"
             name="notebook"

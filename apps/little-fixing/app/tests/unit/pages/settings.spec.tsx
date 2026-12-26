@@ -98,17 +98,17 @@ describe('the Settings page', () => {
     // 1. Set up: somebody without one, and somebody with
     const people = [false, true]
 
-    // 2. Do one thing: read the row about it, for each
+    // 2. Do one thing: read what it says about the ticket, for each
     const rows = people.map((hasTicket) => {
       openPage({ kind: 'settings' }, { save: { hasTicket } })
       const row = within(screen.getByText('The ticket').closest('li')!)
-      const words = [row.queryByText('Every place and every new chapter. One price, once, for good'), row.queryByText('Yours')]
+      const words = [row.queryByText('One price, once'), screen.queryByText('The ticket is for everywhere there is and every new chapter we add, for good.'), row.queryByText('Yours')]
       cleanup()
       return words.map(line => line !== null)
     })
 
     // 3. Check: the same words for both, and only one has it already
-    expect(rows).toEqual([[true, false], [true, true]])
+    expect(rows).toEqual([[true, true, false], [true, true, true]])
   })
 
   it('finds a ticket you bought before', async () => {

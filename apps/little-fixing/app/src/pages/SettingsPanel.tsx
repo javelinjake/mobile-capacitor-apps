@@ -17,8 +17,8 @@ import { ticketOffice } from '@/lib/ticket-store'
 const WORDS_WORDS = { normal: 'Normal', large: 'Larger', plain: 'Plain' } as const
 /** Each one is written the way it will look. */
 const WORDS_LOOKS = { normal: 'lf-look-normal', large: 'lf-look-large', plain: 'lf-look-plain' } as const
-/** What it is for, whether or not it is yours. */
-const TICKET = 'Every place and every new chapter. One price, once, for good'
+/** Whether or not it is yours. What it covers is under the rows, where there is room for a whole sentence at the largest words. */
+const TICKET = 'One price, once'
 
 /** You have set foot in the village since the app opened. Until then what is round you has never been described. */
 const isInTheVillage = ({ around }: Shown) => around !== ''
@@ -76,6 +76,7 @@ export function SettingsPanel({ shown, shape, style, play }: PageProps<'settings
               ? <SettingsRow label="The ticket" description={TICKET} value="Yours" />
               : <SettingsRow label="The ticket" description={TICKET} value="I have one" disabled={ticket.isLooking} onClick={ticket.find} />}
           </ul>
+          <p>The ticket is for everywhere there is and every new chapter we add, for good.</p>
           <p role="status" className={shown.save.hasTicket ? undefined : 'lf-settings-says'}>{ticket.words}</p>
           <OutsideLinks />
           <p className="text-sm text-base-content/70">{versionWords()}</p>
