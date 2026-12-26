@@ -77,9 +77,9 @@ export const lanternWalk: BigDayWords = {
         wren('I’m putting a tick. It’s a big tick. It’s gone on to the next page.'),
       ],
       after: {
-        Wren: ['You can keep it. You have to hang it outside your house. It’s the rule. I’ve just made it.', 'I’ve ticked everybody. I’ve ticked the sea. It was there before any of us, and it was on time.'],
-        Marta: 'She’s talked about nothing else since August. And then you went and made it as good as she’d said.',
-        Mags: 'I saw you come round the corner! I said, that’s a SHIP! Kit said, that’s not a ship! Lovely ship!',
+        'Wren': ['You can keep it. You have to hang it outside your house. It’s the rule. I’ve just made it.', 'I’ve ticked everybody. I’ve ticked the sea. It was there before any of us, and it was on time.'],
+        'Marta': 'She’s talked about nothing else since August. And then you went and made it as good as she’d said.',
+        'Mags': 'I saw you come round the corner! I said, that’s a SHIP! Kit said, that’s not a ship! Lovely ship!',
         'Mrs Lall': 'One could read it from the other end of the quay. I did. It was very well drawn.',
       },
       nextDay: {

@@ -5,11 +5,11 @@
 
 // April
 
-// June
-export * as longTableGame from './long-table'
+// November
+export * as bonfireGame from './bonfire-night'
 
-// May
-export * as mendingGame from './mending-morning'
+// October
+export * as lanternGame from './lantern-walk'
 
 // July
 
@@ -17,10 +17,11 @@ export * as mendingGame from './mending-morning'
 
 // September
 
-// October
-export * as lanternGame from './lantern-walk'
+// June
+export * as longTableGame from './long-table'
 
-// November
+// May
+export * as mendingGame from './mending-morning'
 
 // December
 

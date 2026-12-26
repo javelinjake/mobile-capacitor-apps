@@ -1,6 +1,7 @@
 import type { RoomId } from '@ld/little-fixing-core'
 import type { Place } from '../places/types'
 import type { Dressing } from './on-the-day'
+import { bonfireNight } from './bonfire-night'
 import { lanternWalk } from './lantern-walk'
 import { longTable } from './long-table'
 import { mendingMorning } from './mending-morning'
@@ -17,6 +18,7 @@ export const DRESSINGS: Record<string, Dressing> = {
   // October
   'lantern-walk': lanternWalk,
   // November
+  'bonfire-night': bonfireNight,
   // December
   // January
   // February

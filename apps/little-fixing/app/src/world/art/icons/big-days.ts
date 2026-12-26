@@ -48,7 +48,21 @@ export const BIG_DAY_THINGS: Record<string, readonly string[]> = {
     '..PRRRRRRr..',
     '.PRRRRRRRRr.',
   ],
-  // November
+  // November: a very good hat, with a band.
+  'guys-hat': [
+    '...vVvvvd...',
+    '...vVvvvd...',
+    '...vVvvvd...',
+    '...vVvvvd...',
+    '...vVvvvd...',
+    '...vVvvvd...',
+    '...PRRRRr...',
+    '...RRRRRr...',
+    'vVvvvvvvvvvd',
+    '.dvvvvvvvdd.',
+    '............',
+    '............',
+  ],
   // December
   // January
   // February

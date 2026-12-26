@@ -4,6 +4,7 @@ import { BIG_DAY_THINGS } from './big-days'
 import { BREAK_ICONS } from './breaks'
 import { DAYS } from './days'
 import { inkIn } from './finished'
+import { FIREWORK_ICONS } from './fireworks'
 import { HARBOUR_AND_ALLOTMENTS } from './harbour-and-allotments'
 import { HOME_AND_STREET } from './home-and-street'
 import { PIER_AND_STATION } from './pier-and-station'
@@ -30,6 +31,7 @@ export const ICONS: Record<string, readonly string[]> = {
   ...DAYS,
   ...BIG_DAY_THINGS,
   ...BREAK_ICONS,
+  ...FIREWORK_ICONS,
   ...VILLAGE_ICONS,
 }
 

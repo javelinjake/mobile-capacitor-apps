@@ -1,4 +1,4 @@
-import { bigDays, BREAKS, everyPart, setUps, village } from '@ld/little-fixing-core'
+import { bigDays, bonfireGame, BREAKS, everyPart, setUps, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { ICON_SIZE, ICONS, iconUrl, outlinedRows, silhouetteUrl } from '@/world/art/icons'
 import { INK } from '@/world/art/icons/ink'
@@ -17,6 +17,7 @@ const everything = [
   ...Object.values(setUps).flatMap(({ prints }) => prints.map(({ id }) => id)),
   ...ON_THE_CALENDAR,
   ...BREAKS.map(({ id }) => `break-${id}`),
+  ...bonfireGame.KINDS.map(kind => `firework-${kind}`),
 ]
 
 /** The rectangles of a drawing, as an `<img>` would read them. */

@@ -2,6 +2,7 @@ import type { RoomId } from '../places/types'
 import type { Patch, Reward } from './quests'
 import type { PlasticId, Who } from './types'
 import type { Direction } from './walk'
+import bonfireNight from './big-days/bonfire-night.json'
 import lanternWalk from './big-days/lantern-walk.json'
 import longTable from './big-days/long-table.json'
 import mendingMorning from './big-days/mending-morning.json'
@@ -75,6 +76,7 @@ const written: Record<string, unknown> = {
   // October
   'lantern-walk': lanternWalk,
   // November
+  'bonfire-night': bonfireNight,
   // December
   // January
   // February

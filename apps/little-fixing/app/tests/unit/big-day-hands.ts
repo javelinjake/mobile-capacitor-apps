@@ -1,7 +1,7 @@
 import type { HowItWent, Save } from '@ld/little-fixing-core'
 import type { Hand } from './hand'
 import type { Session } from '@/game/session'
-import { bigDayDone, bigDaySoFar, lanternGame, longTableGame, mendingGame, village } from '@ld/little-fixing-core'
+import { bigDayDone, bigDaySoFar, bonfireGame, lanternGame, longTableGame, mendingGame, village } from '@ld/little-fixing-core'
 
 /**
  * How the robot plays each big day: every move it makes, as how it would go if it walked off after it. Somebody neat thinks,
@@ -11,6 +11,7 @@ export const BIG_DAY_HANDS: Record<string, (save: Save, hand: Hand) => HowItWent
   'mending-morning': mendingMorning,
   'long-table': longTable,
   'lantern-walk': lanternWalk,
+  'bonfire-night': bonfireNight,
 }
 
 function mendingMorning(save: Save, hand: Hand): HowItWent[] {
@@ -36,6 +37,29 @@ function longTable(save: Save, hand: Hand): HowItWent[] {
 function lanternWalk(save: Save, hand: Hand): HowItWent[] {
   const lantern = hand === 'careless' ? lanternGame.EMPTY_PANE : lanternGame.pictureOf(lanternGame.picturesFor(save)[0]!)
   return [{ went: 'left', lantern }, { went: lanternGame.howItShines(lantern), lantern }]
+}
+
+/** Somebody neat puts out what the five of them have asked for, and somebody careless leaves the lot to Kit. */
+function bonfireNight(save: Save, hand: Hand): HowItWent[] {
+  const [box, wishes] = [bonfireGame.boxFor(save), bonfireGame.wishesFor(save)]
+  const order = hand === 'neat' ? pleasing(box, wishes) : bonfireGame.filledIn(save, box, bonfireGame.NOTHING_OUT)
+  return [{ went: 'left', answer: bonfireGame.asBookmark(order) }, { went: bonfireGame.howItWent(wishes, order) }]
+}
+
+/** Tries things, a tube at a time, and takes them out again when somebody can no longer have what they wanted. */
+export function pleasing(box: readonly bonfireGame.Kind[], wishes: readonly bonfireGame.Wish[], order = bonfireGame.NOTHING_OUT): bonfireGame.Order {
+  const at = order.indexOf(null)
+  if (at < 0)
+    return order
+  for (const kind of bonfireGame.KINDS) {
+    const next = bonfireGame.putIn(box, order, at, kind)
+    if (next === order || wishes.some(wish => bonfireGame.isGranted(wish, next) === false))
+      continue
+    const whole = pleasing(box, wishes, next)
+    if (!whole.includes(null))
+      return whole
+  }
+  return order
 }
 
 /** Plays the one whose page is open. Somebody lazy wanders off half way when there is a half way to wander off from. */
