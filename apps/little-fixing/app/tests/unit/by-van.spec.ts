@@ -62,6 +62,17 @@ describe('the finishes on your shelf', () => {
     expect(seen).toEqual(homes.map(([place]) => homes.map(([other]) => other === place ? 'silk/glow' : null)))
   })
 
+  it('is where a thing made in one looks like what it is made of', () => {
+    // 1. Set up: a plain box of dragon eggs on the shelf, and one in silk
+    const shelf = [{ part: 'dragon-eggs', plastic: 'PLA' as const }, { part: 'dragon-eggs', plastic: 'PLA' as const, finish: 'silk' as const }]
+
+    // 2. Do one thing: look at the shelf
+    const seen = lookOf('bedroom', 'shelf', { ...save, shelf })
+
+    // 3. Check: one of each
+    expect(seen).toBe('dragon-eggs/dragon-eggs in silk')
+  })
+
   it('light up at night when one of them is glow, and not when it has gone', () => {
     // 1. Set up: silk and glow, and then silk alone
     const saves = [rack, { ...rack, glow: 0 }].map(finishes => ({ ...save, finishes }))

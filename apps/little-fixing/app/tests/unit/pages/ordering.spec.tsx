@@ -1,8 +1,9 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
-import { PATS_VAN } from '@ld/little-fixing-core'
+import { BLANK_SLIP, PATS_VAN, village } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { changed } from '@/features/ordering/words'
 import { gameWith, openPage } from '../page'
 
 const quiet = () => ({ matches: false, addEventListener: () => {}, removeEventListener: () => {} })
@@ -103,6 +104,20 @@ describe('a slip for the van', () => {
     ])
   })
 
+  it('says nothing of a saving on a slip that cannot go in yet', () => {
+    // 1. Set up: two of the dearest, which would be £2 less than over a counter, van and all
+    openSlip()
+    more('TPU', 2)
+    const two = bill()
+
+    // 2. Do one thing: make it three
+    more('TPU')
+
+    // 3. Check: only the bill for two, and what you save on three
+    expect(two).toBe('2 spools, £38, and £4 for the van.')
+    expect(bill()).toBe('3 spools, £57, and £4 for the van. That’s £5 less than over a counter.')
+  })
+
   it('takes the money when you order, and tells you when it will be there', () => {
     // 1. Set up: three PLA on the slip
     const { shown } = openSlip()
@@ -143,6 +158,18 @@ describe('a slip for the van', () => {
     // 3. Check: the thirteenth never went on, it said why, and there are eleven now
     expect(full).toEqual(['0', expect.stringContaining('That’s a full slip.')])
     expect(bill()).toMatch(/^11 spools/)
+  })
+
+  it('is the very same slip when nothing on it can change', () => {
+    // 1. Set up: a blank one, and a full one
+    const full = { spools: { PLA: 12 }, finishes: {} }
+
+    // 2. Do one thing: take one off the blank one, and put one more on the full one
+    const after = [changed(village, BLANK_SLIP, { plastic: 'PLA' }, -1), changed(village, full, { finish: 'silk' }, 1)]
+
+    // 3. Check: the same two, however quick the second tap was
+    expect(after[0]).toBe(BLANK_SLIP)
+    expect(after[1]).toBe(full)
   })
 
   it('has nylon once the harbour is open, and never beach', () => {
@@ -229,6 +256,19 @@ describe('the parcel', () => {
     screen.getByText('2 spools of PLA and 1 of silk.')
     expect(within(list).getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual(['PLA9 prints', 'PLA9 prints', 'Silk6 prints'])
     expect(list.className).toContain('lf-sliding')
+  })
+
+  it('says whether there is another one waiting outside', () => {
+    // 1. Set up: one opened with nothing left on the step
+    openPage({ kind: 'parcel', parcel: parcel! }, { save: TUESDAY })
+    screen.getByText('That’s everything you asked for.')
+    cleanup()
+
+    // 2. Do one thing: open one with another still out there
+    openPage({ kind: 'parcel', parcel: parcel! }, { save: ON_THE_STEP })
+
+    // 3. Check: it says so
+    screen.getByText('And there’s another on the step.')
   })
 
   it('has them all out at once when things should keep still', () => {
