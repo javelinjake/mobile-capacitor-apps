@@ -4,8 +4,8 @@ import { longTableGame } from '@ld/little-fixing-core'
 
 /** As tall as a ring is thick, near enough: one of them has to be easy to see. */
 export const RING = 3
-/** The legs of the shortest a table could be, and the head and shoulders of whoever is behind it. */
-const [LEGS, HEADS] = [21, 15]
+/** The legs of the shortest a table could be, and how much of whoever is behind it shows: enough to see their face over a pie. */
+const [LEGS, HEADS] = [21, 22]
 /** The most of the quay there is any need to see under the low end. */
 const QUAY = 13
 /** The fall of the quay, the rings under it, and the flags over it, all fitted in at the smallest. */

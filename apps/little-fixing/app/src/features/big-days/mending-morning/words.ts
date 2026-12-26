@@ -8,7 +8,7 @@ type Reading = mendingGame.Reading
 
 export const TITLE = 'Mending Morning'
 export const WHAT_BROKE = 'What went wrong with it?'
-export const WHAT_NEXT = 'What should the next one be made of?'
+export const WHAT_NEXT = 'What’s the next one made of?'
 
 export const wordsFor = ({ id }: Thing) => mendingThings[id]
 const says = ({ who }: Thing, words: string) => `${who}: ${words}`
@@ -24,11 +24,14 @@ export const clueWords = (thing: Thing) => says(thing, wordsFor(thing).clue)
 export const signWords = (thing: Thing) => wordsFor(thing).sign
 export const FRONT_AGAIN = 'That’s the front of it again.'
 
-/** Right or not, what it was, and then where it lives if you have heard: that is all there is to go on for the plastic. */
-export function brokeWords(thing: Thing, broke: Reading['broke'], hasHeard: boolean): string {
-  const { name, tell } = breakCalled(thing.broke)
+/** Once you have said what broke it: where it lives if you have heard, which is all there is to go on for the plastic, or what a break like that looks like. */
+export const brokeWords = (thing: Thing, hasHeard: boolean) => hasHeard ? clueWords(thing) : breakCalled(thing.broke).tell
+
+/** Right or not, what it was, and then the other half of it. */
+export function nextWords(thing: Thing, broke: Reading['broke']): string {
+  const { name } = breakCalled(thing.broke)
   const was = broke === thing.broke ? `${name}. That’s what did it.` : `${thing.broke === 'missing' ? 'There’s a bit missing' : `It’s ${name.toLowerCase()}`}, this one.`
-  return `${was} ${hasHeard ? clueWords(thing) : tell}`
+  return `${was} ${WHAT_NEXT}`
 }
 
 export const afterWords = (thing: Thing, isRight: boolean) => says(thing, isRight ? wordsFor(thing).right : wordsFor(thing).taped)
@@ -51,10 +54,15 @@ export const LONGEST = game.THINGS.flatMap(thing => [
   outWords(thing),
   clueWords(thing),
   signWords(thing),
-  ...BREAKS.flatMap(({ id }) => [brokeWords(thing, id, true), brokeWords(thing, id, false)]),
+  brokeWords(thing, false),
   afterWords(thing, true),
   afterWords(thing, false),
-]).reduce((longest, words) => words.length > longest.length ? words : longest)
+]).reduce(longer)
+export const LONGEST_ASKED = game.THINGS.flatMap(thing => BREAKS.map(({ id }) => nextWords(thing, id))).reduce(longer)
+
+function longer(one: string, other: string): string {
+  return other.length > one.length ? other : one
+}
 
 /** What there is to see, for somebody who cannot. The break itself is never named, only that there is one to look at. */
 export function pictureWords(thing: Thing, { isShut, side, isMended, isTaped, mended, taped, left }: { isShut: boolean, side: 'front' | 'back', isMended: boolean, isTaped: boolean, mended: number, taped: number, left: number }): string {

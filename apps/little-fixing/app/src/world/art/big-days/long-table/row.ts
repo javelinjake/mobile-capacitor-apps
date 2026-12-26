@@ -136,6 +136,14 @@ const DISHES: readonly Dish[] = [
 /** One of the row’s own, or somebody down for the day. */
 const figure = (who: Who | null, index: number) => (who ? paintPerson(who) : paintVisitor(index)).down.stand
 
+/** Down to the elbows, and the rest of them is as tall as it has to be: nobody has legs that stop behind a low table. */
+const TO_THE_ELBOWS = 18
+function paintBehindTheTable(brush: Brush, person: HTMLCanvasElement, x: number, y: number, top: number) {
+  const { width } = person
+  brush.drawImage(person, 0, 0, width, TO_THE_ELBOWS, x, y, width, TO_THE_ELBOWS)
+  brush.drawImage(person, 0, TO_THE_ELBOWS - 1, width, 1, x, y + TO_THE_ELBOWS, width, Math.max(1, top - y - TO_THE_ELBOWS + 3))
+}
+
 function paintJug(brush: Brush, x: number, base: number, isDown: boolean) {
   if (isDown) {
     oval(brush, '#7A4A2B', x + 1, base - 2, 19, 4)
@@ -165,7 +173,7 @@ export function createRowPainter(plan: RowPlan, save: Save, { tables, bet }: lon
     brush.drawImage(behind, 0, 0)
     guests.forEach((who, index) => {
       const hop = cheering === null ? 0 : Math.round(Math.abs(Math.sin(cheering * 9 + index * 1.7)) * 4)
-      brush.drawImage(figure(who, index), middleOf(index) - 7, heads - hop)
+      paintBehindTheTable(brush, figure(who, index), middleOf(index) - 7, heads - hop, clothAt(plan, tops, index))
     })
     // Kit’s flag, on the one it is all going to stop at.
     const pole = middleOf(bet) + Math.floor(each / 2) - 4

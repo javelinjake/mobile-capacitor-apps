@@ -149,8 +149,8 @@ export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave
         ? <button type="button" className="btn btn-primary flex-1" disabled={!isOver} onClick={finish}>Sit down and eat</button>
         : (
             <>
-              <button type="button" className="btn btn-outline flex-1 px-1" onClick={() => done({ went: 'mats' })}>Close enough</button>
-              <button type="button" className="btn btn-outline flex-1 px-1" onClick={pourIt}>Pour the gravy</button>
+              <button type="button" className="btn btn-outline flex-auto px-0.5" onClick={() => done({ went: 'mats' })}>Close enough</button>
+              <button type="button" className="btn btn-outline flex-auto px-0.5" onClick={pourIt}>Pour the gravy</button>
             </>
           )}
     >

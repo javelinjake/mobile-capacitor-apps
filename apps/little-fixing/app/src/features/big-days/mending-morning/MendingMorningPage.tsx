@@ -4,23 +4,25 @@ import type { ArtSize } from '../BigDayPicture'
 import type { BigDayPageProps } from '../page-props'
 import type { State } from '@/world/art/big-days/mending-morning/paint'
 import type { TablePlan, Ticket } from '@/world/art/big-days/mending-morning/table'
-import { BREAKS, mendingGame, village } from '@ld/little-fixing-core'
+import { mendingGame } from '@ld/little-fixing-core'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
+import { RoomFor } from '@/components/RoomFor'
 import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
 import { labelOn, lookAt, paintThing } from '@/world/art/big-days/mending-morning/paint'
 import { createTablePainter, planTable } from '@/world/art/big-days/mending-morning/table'
 import { BigDayPicture } from '../BigDayPicture'
+import { stepThrough } from '../step-through'
 import { useKeptFocus } from '../use-kept-focus'
 import { useSprings } from '../use-springs'
-import { Breaks, Plastics } from './Choices'
-import { afterWords, bagWords, brokeWords, clueWords, FRONT_AGAIN, LONGEST, outWords, pictureWords, readWords, signWords, TITLE } from './words'
+import { BREAK_ROWS, Breaks, PLASTIC_ROWS, Plastics } from './Choices'
+import { afterWords, bagWords, brokeWords, clueWords, FRONT_AGAIN, LONGEST, LONGEST_ASKED, nextWords, outWords, pictureWords, readWords, signWords, TITLE, WHAT_BROKE } from './words'
 
 const { howItWent, isReadRight, mendingMorningFor } = mendingGame
 
-/** Where the glass is put down when nobody is looking through it, from the middle of the thing. */
-const PUT_DOWN = { x: 54, y: 16 }
+/** Where the glass is put down when nobody is looking through it, from the middle of the thing. The opera glasses are wider. */
+const PUT_DOWN = { yours: { x: 54, y: 16 }, lent: { x: 44, y: 12 } }
 /** How near the middle of the glass has to come to something for you to have seen it. */
 const NEAR = 9
 /** How much higher than the finger holding it the glass is, so that there is something to see. */
@@ -41,7 +43,8 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
   const [tickets, setTickets] = useState<Ticket[]>(() => queue.map(() => null))
   const [isShut, setShut] = useState(true)
   const [side, setSide] = useState<'front' | 'back'>('front')
-  const [glass, setGlass] = useState(PUT_DOWN)
+  const down = PUT_DOWN[brought ? 'yours' : 'lent']
+  const [glass, setGlass] = useState(down)
   const [read, setRead] = useState(NOT_YET)
   const [hasHeard, setHeard] = useState(false)
   const [picked, setPicked] = useState<string | null>(null)
@@ -54,8 +57,8 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
   const state: State = !isSettled ? 'broken' : isRight ? 'mended' : 'taped'
   const right = tickets.filter(ticket => ticket === 'right').length
   const taped = tickets.filter(ticket => ticket === 'taped').length
-  const { x: across, y: down } = lookAt(thing)
-  const spot = { x: side === 'front' ? across : -across, y: down }
+  const broken = lookAt(thing)
+  const spot = { x: side === 'front' ? broken.x : -broken.x, y: broken.y }
 
   useKeptFocus()
   const springs = useSprings({ turn: index, over: side === 'back' ? 1 : 0, up: 0, glassX: glass.x, glassY: glass.y, hop: 0 }, isCalm)
@@ -77,7 +80,7 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
   function turnOver() {
     const other = side === 'front' ? 'back' : 'front'
     setSide(other)
-    setGlass(PUT_DOWN)
+    setGlass(down)
     haptics.tick('light')
     sound.play('mend-turn')
     setPicked('look')
@@ -117,7 +120,7 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
   function sayBroke(id: BreakId) {
     setRead({ broke: id, plastic: null })
     setPicked('turn')
-    setSaying(brokeWords(thing, id, hasHeard))
+    setSaying(brokeWords(thing, hasHeard))
     sound.play('mend-glass')
   }
 
@@ -128,7 +131,7 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
     setRead(reading)
     setTickets(after)
     setSide('front')
-    setGlass(PUT_DOWN)
+    setGlass(down)
     setSaying(afterWords(thing, isRead))
     haptics.tick(isRead ? 'medium' : 'light')
     sound.play(isRead ? 'mend-right' : 'mend-tape')
@@ -150,19 +153,14 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
       springs.put('up', 20)
   }
 
-  /** The handheld’s arrows, and a keyboard’s: two across, the ways to look last. */
+  /** The handheld’s arrows, and a keyboard’s. The ways to look are the last row. */
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
-    const by = { ArrowLeft: -1, ArrowRight: 1, ArrowUp: -2, ArrowDown: 2 }[event.key]
-    if (!by || isShut || isSettled)
+    if (isShut || isSettled)
       return
-    event.preventDefault()
-    const ways: (string | null)[] = broke === null ? BREAKS.map(({ id }) => id) : [...village.plastics.map(({ id }) => id), null]
-    const all = [...ways, ...LOOKS]
-    const to = (picked ? all.indexOf(picked) : -1) + by
-    // There are five plastics, and nothing in the sixth place.
-    const way = all[to] === null ? all[to + by] : all[to]
+    const way = stepThrough([...(broke === null ? BREAK_ROWS : PLASTIC_ROWS), LOOKS], picked, event.key)
     if (!way)
       return
+    event.preventDefault()
     setPicked(way)
     haptics.tick('light')
     event.currentTarget.querySelector<HTMLElement>(`#lf-way-${way}`)?.focus()
@@ -213,6 +211,7 @@ export function MendingMorningPage({ save, brought, style, isCalm, soFar, done, 
               </>
             )}
     >
+      <RoomFor className="lf-asked" longest={LONGEST_ASKED}><p role="status">{isShut || isSettled ? '' : broke === null ? WHAT_BROKE : nextWords(thing, broke)}</p></RoomFor>
       <div data-arrows className="grid [&>*]:[grid-area:1/1]">
         {/* Kept there to hold the room open, so that the picture never changes size. */}
         <div className="invisible" aria-hidden="true" inert><Plastics picked={null} onChoose={() => {}} /></div>
