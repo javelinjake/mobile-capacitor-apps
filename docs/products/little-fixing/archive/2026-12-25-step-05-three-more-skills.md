@@ -47,6 +47,7 @@ The old part is gone, so the callipers are no use. You draw the new one on a gri
 The drawings for later steps are done too: landing lamp, HELLO letter, organ card, shutter dog, loom, picnic box latch and code wheel. So is the corner of the big drawing for the lens gear.
 
 - Every square right is neat. One or two wrong is fine. More, and a bit sticks out.
+- A smudged drawing gives the sizes, and not where on the paper to begin, so one that is right is right wherever on the paper you drew it. The other two clues fill the paper, so there is only one place for those.
 - "Hold it up" lays your drawing over the hole and shows how many squares are wrong, not which. Free, as often as you like.
 - The words for a screen reader give each row as numbers: "Row 3: squares 2 to 4 are there."
 - Drawings live in `core/src/bench/shapes.ts` as rows of dots and hashes, so they can be read in a review. `check` works each one out again from its clue and nothing else.

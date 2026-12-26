@@ -2,6 +2,7 @@ import type { ShapeMove, Square } from '../src/bench/shape'
 import { describe, expect, it } from 'vitest'
 import { ACROSS, isInOnePiece, shownOf, THERE, underTheSmudge, workOut } from '../src/bench/drawing'
 import { makeDrawing } from '../src/bench/drawing-maker'
+import { SHAPE } from '../src/bench/numbers'
 import { countWrong, isYours, litSquares, onTheMat, shapeSkill } from '../src/bench/shape'
 import { drawings } from '../src/bench/shapes'
 import { village } from '../src/rules/village'
@@ -29,6 +30,38 @@ describe('drawing one that has gone', () => {
 
     // 3. Check: two is the most you get away with
     expect(results).toEqual(['neat', 'fine', 'fine', 'sticks-out'])
+  })
+
+  it('is right wherever on the paper you drew it, when all there is to go on is a sketch', () => {
+    // 1. Set up: the coupling, right in every square but a row too high and a square to the right, and the same with one square rubbed out
+    const { rows } = drawings['model-train-coupling']!
+    const moved = SQUARES.filter(({ across, down }) => rows[down + 1]?.[across - 1] === THERE)
+    const start = onTheMat(drawings['model-train-coupling']!)
+    const [whole, almost] = [moved, moved.slice(1)].map(squares => playing(shapeSkill.move, start, squares.map(square => just(square, true))))
+
+    // 2. Do one thing: hold both up, and look at what is lit for somebody who has a feel for it
+    const wrong = [whole!, almost!].map(countWrong)
+    const lit = [whole!, almost!].map(state => litSquares(state, 'hint'))
+
+    // 3. Check: nothing is wrong with the first. The second wants its one square, in the row where you would look for it
+    expect(wrong).toEqual([0, 1])
+    expect(lit[0]).toEqual([])
+    expect(new Set(lit[1]!.map(({ down }) => down))).toEqual(new Set([moved[0]!.down]))
+    expect(shapeSkill.result(shapeSkill.move(whole!, { do: 'settle' }))).toBe('neat')
+  })
+
+  it('has one place on the paper when there is half of it left, or a photograph', () => {
+    // 1. Set up: the wheel and the ticket gear, both right, and then a square further down than they should be
+    const lower = ['suitcase-wheel', 'ticket-machine-gear'].map((id) => {
+      const start = onTheMat(drawings[id]!)
+      return playing(shapeSkill.move, start, SQUARES.filter(square => isYours(start, square)).map(square => just(square, start.drawing.rows[square.down - 1]?.[square.across] === THERE)))
+    })
+
+    // 2. Do one thing: hold them up
+    const wrong = lower.map(countWrong)
+
+    // 3. Check: both would stick out a long way
+    expect(wrong.every(count => count > SHAPE.wrongStillFine)).toBe(true)
   })
 
   it('says how many squares are wrong when you hold it up, and never which', () => {

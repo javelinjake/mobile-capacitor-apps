@@ -1,7 +1,7 @@
 import type { BenchResult } from '../rules/types'
 import type { Drawing } from './drawing'
 import type { BenchSkill, Knack } from './types'
-import { ACROSS, GONE, NOT_THERE, shownOf, THERE } from './drawing'
+import { ACROSS, GONE, NOT_THERE, onItsSide, shownOf, THERE } from './drawing'
 import { SHAPE } from './numbers'
 import { drawings } from './shapes'
 
@@ -49,20 +49,44 @@ export function isYours({ drawing }: Pick<ShapeState, 'drawing'>, { across, down
   return shown.kind !== 'half' || shown.rows[down]?.[across] === GONE
 }
 
-export function countWrong({ drawing, rows }: Pick<ShapeState, 'drawing' | 'rows'>): number {
-  return rows.reduce((sum, row, down) => sum + [...row].filter((square, across) => square !== drawing.rows[down]![across]).length, 0)
+const differences = (one: readonly string[], other: readonly string[]) => one.reduce((sum, row, down) => sum + [...row].filter((square, across) => square !== other[down]![across]).length, 0)
+
+/** How far a drawing can go, up and down the paper, with none of it off the edge. */
+function roomFor(rows: readonly string[]): number[] {
+  const isDrawn = (row: string) => row.includes(THERE)
+  const [above, below] = [rows.findIndex(isDrawn), ACROSS - 1 - rows.findLastIndex(isDrawn)]
+  return Array.from({ length: above + below + 1 }, (_, index) => index - above)
+}
+const movedBy = (rows: readonly string[], across: number, down: number): string[] =>
+  rows.map((row, index) => [...row].map((_, square) => rows[index - down]?.[square - across] ?? NOT_THERE).join(''))
+
+/**
+ * What yours is held against. A sketch gives the sizes, and not where on the paper to begin, so one that is right is right
+ * wherever you drew it. The half that is left and a photograph both fill the paper, so with those there is only one place.
+ */
+function rightRows({ drawing, rows }: Pick<ShapeState, 'drawing' | 'rows'>): readonly string[] {
+  if (drawing.clue.kind !== 'smudged')
+    return drawing.rows
+  return roomFor(drawing.rows)
+    .flatMap(down => roomFor(onItsSide(drawing.rows)).map(across => movedBy(drawing.rows, across, down)))
+    .reduce<readonly string[]>((nearest, moved) => differences(rows, moved) < differences(rows, nearest) ? moved : nearest, drawing.rows)
+}
+
+export function countWrong(state: Pick<ShapeState, 'drawing' | 'rows'>): number {
+  return differences(state.rows, rightRows(state))
 }
 
 /**
  * What to light: every square to change the first time, and once you have a feel for it the whole of any row with something
  * wrong in it.
  */
-export function litSquares({ drawing, rows }: Pick<ShapeState, 'drawing' | 'rows'>, knack: Knack): Square[] {
+export function litSquares(state: Pick<ShapeState, 'drawing' | 'rows'>, knack: Knack): Square[] {
   if (knack === 'learning')
     return []
-  return rows.flatMap((row, down) => row === drawing.rows[down]
+  const right = rightRows(state)
+  return state.rows.flatMap((row, down) => row === right[down]
     ? []
-    : [...row].flatMap((square, across) => knack === 'new' && square === drawing.rows[down]![across] ? [] : [{ across, down }]))
+    : [...row].flatMap((square, across) => knack === 'new' && square === right[down]![across] ? [] : [{ across, down }]))
 }
 
 export function howItFits(wrong: number): BenchResult {
