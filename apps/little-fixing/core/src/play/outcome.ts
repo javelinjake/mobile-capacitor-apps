@@ -1,4 +1,5 @@
 import type { Neighbour } from '../places/looking'
+import type { RoomId, Standing } from '../places/types'
 import type { BenchId, Delivery, PlaceId, PlasticId, Save, Seller, SkillId, VillageId } from '../rules/types'
 import type { Line } from '../story/types'
 
@@ -39,6 +40,8 @@ export interface Outcome {
   then?: 'sit' | Page
   /** A part has just gone in: the squash, the dust and the click. */
   fitted?: string
+  /** You are somewhere else by the end of it: a big day that walks from one place to another. */
+  to?: Standing & { room: RoomId }
 }
 
 export const tell = (...words: string[]): Line[] => words.map(entry => ({ who: null, words: entry }))

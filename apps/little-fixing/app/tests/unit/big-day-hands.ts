@@ -1,7 +1,7 @@
 import type { HowItWent, Save } from '@ld/little-fixing-core'
 import type { Hand } from './hand'
 import type { Session } from '@/game/session'
-import { bigDayDone, bigDaySoFar, longTableGame, mendingGame, village } from '@ld/little-fixing-core'
+import { bigDayDone, bigDaySoFar, lanternGame, longTableGame, mendingGame, village } from '@ld/little-fixing-core'
 
 /**
  * How the robot plays each big day: every move it makes, as how it would go if it walked off after it. Somebody neat thinks,
@@ -10,6 +10,7 @@ import { bigDayDone, bigDaySoFar, longTableGame, mendingGame, village } from '@l
 export const BIG_DAY_HANDS: Record<string, (save: Save, hand: Hand) => HowItWent[]> = {
   'mending-morning': mendingMorning,
   'long-table': longTable,
+  'lantern-walk': lanternWalk,
 }
 
 function mendingMorning(save: Save, hand: Hand): HowItWent[] {
@@ -29,6 +30,12 @@ function longTable(save: Save, hand: Hand): HowItWent[] {
     return [...ringed, { went: 'gravy' }]
   const poured = longTableGame.pour(longTableGame.topsOf(row, row.needs.with(row.needs.indexOf(Math.max(...row.needs)), 0)))
   return [...ringed, { went: 'spilt', place: poured.at + 1, answer: poured.at === row.bet && !poured.isOver ? 'kit' : 'nobody' }]
+}
+
+/** Somebody neat takes one out of the folder, and somebody careless lights it with nothing on it. */
+function lanternWalk(save: Save, hand: Hand): HowItWent[] {
+  const lantern = hand === 'careless' ? lanternGame.EMPTY_PANE : lanternGame.pictureOf(lanternGame.picturesFor(save)[0]!)
+  return [{ went: 'left', lantern }, { went: lanternGame.howItShines(lantern), lantern }]
 }
 
 /** Plays the one whose page is open. Somebody lazy wanders off half way when there is a half way to wander off from. */

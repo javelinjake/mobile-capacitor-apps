@@ -16,7 +16,11 @@ import { giftFor, reward } from './quests'
  */
 
 /** How it went, from the game: one of the set-up’s `ends`, and whatever else there is to remember about it. */
-export type HowItWent = Pick<BigDaySoFar, 'place' | 'answer'> & { went: string }
+export interface HowItWent extends Pick<BigDaySoFar, 'place' | 'answer'> {
+  went: string
+  /** The one thing in the game that you draw, on the one day that you draw it: it goes in `Save.lantern`, and stays yours after the day is over. */
+  lantern?: string
+}
 
 /** The dice for one big day. They turn on the year and not the day you ask, so everybody can talk about it beforehand, and next year’s are different. */
 export function bigDayDice(save: Pick<Save, 'seed' | 'day'>, id: string, label = ''): Rng {
@@ -72,7 +76,7 @@ export function overnight(village: Village, save: Save): Overnight | null {
 const canStillBeDone = (save: Save, id: string) => bigDayOn(save.day)?.id === id && !haveBeenTo(save, id)
 const isAnEnd = (id: string, went: string) => went in (setUpOf(id)?.ends ?? {})
 
-function writeDown(save: Save, id: string, { went, place, answer }: HowItWent, isGoing: boolean): Save {
+function writeDown(save: Save, id: string, { went, place, answer, lantern = save.lantern }: HowItWent, isGoing: boolean): Save {
   const { heard, made } = soFarWith(save, id)
   const kept: BigDaySoFar = {
     year: yearOf(save.day),
@@ -83,7 +87,7 @@ function writeDown(save: Save, id: string, { went, place, answer }: HowItWent, i
     ...(heard === undefined ? {} : { heard }),
     ...(made ? { made } : {}),
   }
-  return { ...save, bigDays: { ...save.bigDays, [id]: kept } }
+  return { ...save, lantern, bigDays: { ...save.bigDays, [id]: kept } }
 }
 
 /**

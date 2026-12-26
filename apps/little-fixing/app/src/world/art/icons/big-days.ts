@@ -33,7 +33,21 @@ export const BIG_DAY_THINGS: Record<string, readonly string[]> = {
   // July
   // August
   // September
-  // October
+  // October: four posts, a lid and a hook, with nothing in it yet.
+  'lantern-frame': [
+    '.....RR.....',
+    '....R..R....',
+    '....PRRr....',
+    '..PRRRRRRr..',
+    '..rrrrrrrr..',
+    '..PAAAAAAr..',
+    '..PAWWWAAr..',
+    '..PAWWWAAr..',
+    '..PAWWWAAr..',
+    '..PAAAAAAr..',
+    '..PRRRRRRr..',
+    '.PRRRRRRRRr.',
+  ],
   // November
   // December
   // January

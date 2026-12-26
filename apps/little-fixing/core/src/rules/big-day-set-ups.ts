@@ -2,6 +2,7 @@ import type { RoomId } from '../places/types'
 import type { Patch, Reward } from './quests'
 import type { PlasticId, Who } from './types'
 import type { Direction } from './walk'
+import lanternWalk from './big-days/lantern-walk.json'
 import longTable from './big-days/long-table.json'
 import mendingMorning from './big-days/mending-morning.json'
 
@@ -50,6 +51,8 @@ export interface SetUp {
   prints: BigDayPrint[]
   /** Village minutes that go by while you do your part, and the real seconds it takes somebody, for `simulate`. */
   takes: { minutes: number, seconds: number }
+  /** Doing your part takes you there: everybody walks from the one place to the other. Nothing means you are still where you began. */
+  endsAt?: { room: RoomId, at: [x: number, y: number], facing: Direction }
   /** Every way it can go, the best first, and what you are given for each. */
   ends: Record<string, Reward[]>
   /**
@@ -70,6 +73,7 @@ const written: Record<string, unknown> = {
   // August
   // September
   // October
+  'lantern-walk': lanternWalk,
   // November
   // December
   // January

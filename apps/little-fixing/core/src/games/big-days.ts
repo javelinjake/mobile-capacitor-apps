@@ -18,6 +18,7 @@ export * as mendingGame from './mending-morning'
 // September
 
 // October
+export * as lanternGame from './lantern-walk'
 
 // November
 

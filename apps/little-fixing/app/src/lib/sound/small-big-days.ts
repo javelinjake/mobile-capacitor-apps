@@ -1,6 +1,8 @@
 import type { Drawing } from './small'
+import type { LanternSound } from './small-lantern-walk'
 import type { LongTableSound } from './small-long-table'
 import type { MendingSound } from './small-mending-morning'
+import { LANTERN_DRAWINGS } from './small-lantern-walk'
 import { LONG_TABLE_DRAWINGS } from './small-long-table'
 import { MENDING_DRAWINGS } from './small-mending-morning'
 
@@ -10,6 +12,8 @@ export type BigDaySound
   = | MendingSound
   // June
     | LongTableSound
+  // October
+    | LanternSound
 
 export const BIG_DAY_DRAWINGS: Readonly<Record<string, Drawing>> = {
   // May
@@ -20,6 +24,7 @@ export const BIG_DAY_DRAWINGS: Readonly<Record<string, Drawing>> = {
   // August
   // September
   // October
+  ...LANTERN_DRAWINGS,
   // November
   // December
   // January

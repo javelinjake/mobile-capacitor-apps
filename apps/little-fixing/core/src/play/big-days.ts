@@ -7,10 +7,12 @@ import type { Line } from '../story/types'
 import type { Next } from './guide'
 import type { Outcome } from './outcome'
 import { clockWords } from '../clock'
+import { rooms } from '../places/rooms'
 import { bigDayGifts, bigDayToDo, finishBigDay, hearOf, lastYearAt, overnight } from '../rules/big-day'
 import { bigDayFor, bigDaySoon, broughtTo, haveBeenTo, soFarWith } from '../rules/big-day-prints'
 import { setUpOf } from '../rules/big-day-set-ups'
 import { yearOf } from '../rules/calendar'
+import { canGo } from '../rules/jobs'
 import { bigDayWords } from '../story/big-days'
 import { giftName, given } from '../story/quests/gifts'
 import { tell } from './outcome'
@@ -125,7 +127,11 @@ export function bigDayDone(village: Village, save: Save, id: string, how: HowItW
   const after = finishBigDay(village, save, id, how)
   if (after === save)
     return quietly(save)
-  return { save: after, says: [...also, ...bigDayWords[id]!.ends[how.went]!.says, ...bigDayGiven(setUpOf(id)!.host, bigDayGifts(village, save, id, how.went))] }
+  const { host, endsAt } = setUpOf(id)!
+  const says = [...also, ...bigDayWords[id]!.ends[how.went]!.says, ...bigDayGiven(host, bigDayGifts(village, save, id, how.went))]
+  return endsAt && canGo(save, rooms[endsAt.room].area)
+    ? { save: after, says, to: { room: endsAt.room, at: { x: endsAt.at[0], y: endsAt.at[1] }, facing: endsAt.facing } }
+    : { save: after, says }
 }
 
 /**

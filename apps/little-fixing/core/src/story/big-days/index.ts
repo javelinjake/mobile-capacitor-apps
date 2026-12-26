@@ -1,5 +1,6 @@
 import type { BigDayWords } from './types'
 import { madeForADay } from '../../rules/big-day-set-ups'
+import { lanternWalk } from './lantern-walk'
 import { longTable } from './long-table'
 import { mendingMorning } from './mending-morning'
 
@@ -16,6 +17,7 @@ export const bigDayWords: Record<string, BigDayWords> = {
   // August
   // September
   // October
+  'lantern-walk': lanternWalk,
   // November
   // December
   // January

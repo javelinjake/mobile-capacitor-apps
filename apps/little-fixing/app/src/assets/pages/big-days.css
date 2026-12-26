@@ -35,6 +35,36 @@
     padding: 0.25rem 0.125rem;
     text-align: center;
   }
+  /* Or four, each with the end of a sheet of plastic over its name: the lanterns. */
+  .lf-ways-four {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .lf-ways-four > .lf-way {
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    padding: 0.25rem 0;
+    font-size: var(--text-sm);
+    line-height: 1rem;
+  }
+  .lf-ways-four > [aria-pressed="true"] {
+    background-color: var(--color-neutral);
+    color: var(--color-neutral-content);
+  }
+  .lf-slab {
+    width: 2.25rem;
+    height: calc(0.1875rem + 0.25rem * var(--lf-thick, 0));
+    background-color: currentColor;
+  }
+  .lf-slab[data-thick="1"] {
+    --lf-thick: 1;
+  }
+  .lf-slab[data-thick="2"] {
+    --lf-thick: 2;
+  }
+  .lf-slab[data-thick="3"] {
+    --lf-thick: 3;
+  }
   .lf-way:active {
     translate: 0 1px;
   }
@@ -100,6 +130,13 @@
     .lf-break > img {
       width: 28px;
       height: 28px;
+    }
+  }
+
+  /* Something to watch. Sideways it has the room, and what is said is a caption beside it. */
+  @container page (min-aspect-ratio: 1 / 1) {
+    .lf-halves:has(.lf-show) > .lf-choices {
+      flex-grow: 0.6;
     }
   }
 }

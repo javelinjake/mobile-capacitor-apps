@@ -72,7 +72,7 @@ export function talkTo(village: Village, save: Save, who: Who): Outcome {
   const reminders = [...jobs.map(id => reminder(village, save, id)), ...questReminders(village, save, who)]
   // Standing at a big day, that is what there is to talk about. Anywhere else it is every other time, so it hides nothing.
   const ofTheDay = saysOfBigDays(save, who)
-  const isThere = placeAtTheBigDay(save, who) !== null
+  const isThere = placeAtTheBigDay(save, who, room => canGo(save, rooms[room].area)) !== null
   if (ofTheDay.length > 0 && (isThere || turn % 2 === 0)) {
     const lines = isThere ? [...ofTheDay, ...reminders] : ofTheDay
     return { save, says: [{ who, words: lines[(isThere ? turn : turn / 2) % lines.length]! }] }
