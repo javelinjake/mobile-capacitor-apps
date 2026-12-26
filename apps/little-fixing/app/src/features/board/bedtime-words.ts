@@ -89,7 +89,8 @@ export function worthKnowing(save: Save): string[] {
     [away !== undefined, inTheBox > 0 ? `Tomorrow’s ${dayName(tomorrow)}. ${inTheBox === 1 ? 'There’s' : 'There are'} ${number(inTheBox, 'thing', 'things')} in the box for your table at ${away?.name}.` : `Tomorrow’s ${dayName(tomorrow)}, and there’s nothing in the box for your table at ${away?.name} yet.`],
     [isFriday(tomorrow) && save.fitted['lantern-clips'] !== undefined, 'Tomorrow’s Friday. The market’s on, so there’ll be more orders.'],
     [isMonday(tomorrow) && save.friends.length > 0, 'Tomorrow’s Monday. Somebody’s friend from the stall will be wanting one too.'],
-    [inWindow.length > 0 && inWindow.every(key => !save.stock[key]), 'Pat’s window has nothing to sell, so the jigsaw’s back in it. It wants more in your box.'],
+    // Said the day the last of them goes, and not every night after that.
+    [inWindow.length > 0 && inWindow.every(key => !save.stock[key]) && save.today.some(({ what }) => what === 'window'), 'Nothing will go from Pat’s window tonight. There’s none of it left in your box.'],
   ]
   return known.filter(([isSo]) => isSo).map(([, words]) => words).slice(0, 2)
 }
