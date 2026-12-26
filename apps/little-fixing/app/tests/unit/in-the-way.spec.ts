@@ -54,15 +54,16 @@ describe('the ring under the lens', () => {
 
 describe('a seat', () => {
   it('is a place somebody can really be, and high enough to be worth having', () => {
-    // 1. Set up: every seat in the village
-    const seats = (Object.entries(places) as [RoomId, Place][]).flatMap(([room, place]) => Object.entries(place.seats ?? {}).map(([spot, height]) => ({ room, spot, height })))
+    // 1. Set up: every seat in the village, on the first day and with everything mended. A height can go by the save
+    const seats = [start, done].flatMap(save => (Object.entries(places) as [RoomId, Place][]).flatMap(([room, place]) =>
+      Object.entries(place.seats ?? {}).map(([spot, height]) => ({ room, spot, height: typeof height === 'number' ? height : height(save) }))))
 
     // 2. Do one thing: look for each of them on the map
     const lost = seats.filter(({ room, spot }) => !rooms[room].spots[spot])
 
     // 3. Check: all there, with Ines and Mrs Lall in the café among them, and nobody up in the air
     expect(lost).toEqual([])
-    expect(seats.filter(({ room }) => room === 'cafe').map(({ spot }) => spot)).toEqual(['writing', 'table'])
+    expect(seats.filter(({ room }) => room === 'cafe').map(({ spot }) => spot)).toEqual(['writing', 'table', 'writing', 'table'])
     expect(seats.filter(({ height }) => height <= 0 || height >= TILE)).toEqual([])
   })
 })
