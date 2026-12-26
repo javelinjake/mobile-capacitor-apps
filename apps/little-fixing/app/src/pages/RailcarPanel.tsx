@@ -1,8 +1,7 @@
 import type { PageProps } from '@/components/page-props'
 import type { OnTheLine } from '@/features/notebook/down-the-line'
-import { clockWords, railcar, rideTakes, told } from '@ld/little-fixing-core'
 import { Panel } from '@/components/Panel'
-import { lineFor } from '@/features/notebook/down-the-line'
+import { lineFor, timetable } from '@/features/notebook/down-the-line'
 
 /** Where to, and what anybody knows about it. The line runs down the page with you on it, the same as the tram’s. */
 export function RailcarPanel({ shown: { save, room }, style, play }: PageProps<'railcar'>) {
@@ -14,7 +13,7 @@ export function RailcarPanel({ shown: { save, room }, style, play }: PageProps<'
       onClose={play.closePage}
       footer={<button type="button" className="btn btn-primary flex-1" onClick={play.closePage}>Stay here</button>}
     >
-      <p>{`${told.capital(told.howLong(rideTakes(save)))} each way. Out from ${clockWords(railcar.from)} until ${clockWords(railcar.until)}, and home whenever you like.`}</p>
+      <p>{timetable(save)}</p>
       <ul className="lf-line" aria-label="Stops">
         {stops.map(stop => <StopRow key={stop.id} stop={stop} onRide={() => play.catchRailcar(stop.id)} />)}
       </ul>

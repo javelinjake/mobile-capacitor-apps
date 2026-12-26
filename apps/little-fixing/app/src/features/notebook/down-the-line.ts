@@ -1,6 +1,6 @@
 import type { OtherVillage, RoomId, Save, VillageId } from '@ld/little-fixing-core'
 import type { Halt } from '@/game/ride'
-import { canRide, clockWords, countIn, hasBeenTo, isFinished, isVillageOpen, partsOf, railcar, RAILCAR_HOME, railcarIsGoing, railcarRuns, rooms, villages, villageStories } from '@ld/little-fixing-core'
+import { canRide, clockWords, countIn, hasBeenTo, isFinished, isVillageOpen, partsOf, railcar, RAILCAR_HOME, railcarIsGoing, railcarRuns, rideTakes, rooms, told, villages, villageStories } from '@ld/little-fixing-core'
 
 /** The other end of the line, for the map and the railcar’s own page: every stop there is, and what you know about it. */
 export interface OnTheLine {
@@ -55,6 +55,11 @@ export function lineFor(save: Save, room: RoomId): OnTheLine[] {
       return { id: one.id, name: one.name, isHere: area === one.id, hasBeen, known: knownOf(save, one), mended: hasBeen ? mendedWords(save, one) : null, why: whyNot(save, one.id) }
     }),
   ]
+}
+
+/** "1 hour each way. Out from 8:00am until 6:00pm, and home whenever you like." */
+export function timetable(save: Save): string {
+  return `${told.howLong(rideTakes(save))} each way. Out from ${clockWords(railcar.from)} until ${clockWords(railcar.until)}, and home whenever you like.`
 }
 
 /** Whether you are standing where it stops: the station, or the lane it goes to. */
