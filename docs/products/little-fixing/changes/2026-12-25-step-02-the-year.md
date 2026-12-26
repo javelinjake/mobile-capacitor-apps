@@ -15,7 +15,7 @@ Everybody waits three mornings between requests, and everybody starts on day 1, 
 
 `core/src/rules/calendar.ts`: `monthOf(day)`, `yearOf(day)`, `firstOfTheMonth(day)`, which is the day it began. A month is 7 days and starts on a Monday. A year is 84. Day 1 is a Monday in May, year one. Day 85 is May again.
 
-The clock shows "Tue, June" and the time: `dayAndMonth(day)`. A month longer than five letters is cut short, the way it is on a wall calendar: "Fri, Sept". On the handheld the day is over the time. Both are so that the printer's words still fit on the smallest phone. In a sentence it is "a Tuesday in June", and "last year" is added once it is: `dayInWords(day, today)`, for the pegboard and for what a new game would lose. There are no dates by number anywhere.
+The clock shows "Tue, June" and the time: `dayAndMonth(day)`. A month longer than five letters is cut short, the way it is on a wall calendar: "Fri, Sept". On the handheld the day is over the time. Both are so that the printer's words still fit on the smallest phone. In a sentence it is "a Tuesday in June", and "last year" is added once the same month has come round again: `dayInWords(day, today)`, for the pegboard and for what a new game would lose. There are no dates by number anywhere.
 
 **A calendar page** in the notebook, "Days": this month as a row of seven, and next month under it. It marks today, the stall, the market, the big day, when a place opens if you know about it, and parcels due. Tap a day to read what is on it, or go to it with the arrows, on a keyboard or on the handheld. The twelve months are along the top, and one that is over shows its big day if you went.
 
@@ -107,7 +107,7 @@ The first two days and every big day are dry. August's Monday is a bank holiday,
 
 When there is nothing open, nothing printing for a job and nobody wanting a word, the bed offers: "Nobody needs anything until Friday. Sleep in until then?" It goes through each night in turn, exactly as sleeping does now, and stops on the first morning with something new: somebody asking, the next part of the story, a big day, or a stall with something to sell, in the box or still on a printer and done in time. A week at most. Orders do not count, because they keep. On a big day it is not offered until the day is over.
 
-On an empty day the line at the bottom leads to bed, so nobody is sent round in circles. It says what you are saving up for, if there is still a place you need, and otherwise how long you have got. The rules are `sleepsInUntil` and `sleepIn` in `core/src/play/sleeping-in.ts`. By day the bed opens the same page it does at night, with "Just sit down" on it as well.
+On an empty day the line at the bottom leads to bed, so nobody is sent round in circles. It says what you are saving up for, if there is still a place you need, and otherwise how long you have got. Without a ticket it says there is more past the tram, because no number of nights will change that. Anybody who still has something to say to you comes before all of these. The rules are `sleepsInUntil` and `sleepIn` in `core/src/play/sleeping-in.ts`. By day the bed opens the same page it does at night, with "Just sit down" on it as well.
 
 ## First, split `session.ts`
 

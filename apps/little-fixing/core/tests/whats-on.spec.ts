@@ -111,11 +111,11 @@ describe('what a day holds', () => {
     const both = everythingSoFar({ day: 29, fitted: fitted('gate-handle', 'tram-lever', 'stall-pegs', 'lantern-clips'), stock: { 'vent-clips': 2, 'cable-clips': 1 } })
     const weekly = (save: Save) => daysOnThePage(save).filter(day => kindsOn(save, day).some(kind => kind === 'stall' || kind === 'market'))
 
-    // 2. Do one thing: read the page of each
-    const days = [weekly(plain), weekly(both)]
+    // 2. Do one thing: read the page of each, and once more on the Sunday, with that week over and no stall opened in it
+    const days = [weekly(plain), weekly(both), weekly({ ...both, day: 35 })]
 
-    // 3. Check: none, and then two Fridays and two Saturdays, with what is in the box
-    expect(days).toEqual([[], [33, 34, 40, 41]])
+    // 3. Check: none, and then two Fridays and two Saturdays, with what is in the box. Nothing is still down for a day that is over
+    expect(days).toEqual([[], [33, 34, 40, 41], [40, 41]])
     expect(on(both, 33, 'market')).toBeDefined()
     expect(on(both, 34, 'stall')).toEqual({ kind: 'stall', isOver: false, inTheBox: 3 })
   })

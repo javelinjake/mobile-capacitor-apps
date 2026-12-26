@@ -219,6 +219,21 @@ describe('the line at the bottom, when somebody has gone on ahead', () => {
     expect(isUpThere).toEqual([false, true, false, false])
   })
 
+  it('leads you to somebody with something to say, before it says nobody needs anything', () => {
+    // 1. Set up: Sunday in May with the house, the high street and the tram mended. Len has not offered you the ticket yet, and then he has, in the shop and in your room
+    const everybody = Object.fromEntries(village.parts.map(({ who }) => [who, 7]))
+    const free = village.parts.filter(({ area }) => area === 'home' || area === 'street').map(({ id }) => id)
+    const may = (seen: string[], more: Partial<Save> = {}) => saveWith({ day: 7, minute: 600, open: ['home', 'street', 'harbour'], fitted: fitted(...free), lastFitted: everybody, seen: ['first-morning', 'bex-joins', ...seen], place: 'shop', ...more })
+    const saves = [may([]), may([], { place: 'box-room' }), may(['len-ticket', 'len-pocket'])]
+
+    // 2. Do one thing: ask what is next
+    const next = saves.map(save => guide(village, save))
+
+    // 3. Check: Len, wherever you work, and once you have heard him there is no pretending that nobody needs you
+    const len = { words: 'Len is after a word', to: { who: 'Len' } }
+    expect(next).toEqual([len, len, { words: 'There’s more past the tram. Len has your ticket', to: { room: 'bedroom', thing: 'bed' } }])
+  })
+
   it('never has you saving up for a place that nothing left to mend needs, and sends you to bed instead', () => {
     // 1. Set up: only the lens gear left, which Ida will not ask for yet, in bay one and then in bay two
     const saves = (['works-1', 'works-2'] as const).map(place => lateOn(['lens-gear'], [], { place, lastFitted: { Ida: 24 } }))
