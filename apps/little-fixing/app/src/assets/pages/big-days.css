@@ -44,6 +44,28 @@
     outline-offset: -1px;
   }
 
+  /* Whichever of them you have chosen: the name on the bear’s label, the hull on the boat. */
+  .lf-chosen {
+    background-color: var(--color-accent);
+    color: var(--color-accent-content);
+  }
+
+  /* The Regatta: six names in two columns, down and then across. */
+  .lf-standings {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(3, auto);
+    gap: 0.125rem 0.5rem;
+    line-height: 1.25rem;
+  }
+  .lf-standings > li {
+    display: flex;
+    justify-content: space-between;
+    border-radius: var(--radius-selector);
+    padding-inline: 0.375rem;
+  }
+
   /* On a small phone, or any phone sideways, the picture says where you are, and the room is for what there is to do. */
   @container page (max-height: 690px) {
     .lf-halves:has(.lf-big-day) {

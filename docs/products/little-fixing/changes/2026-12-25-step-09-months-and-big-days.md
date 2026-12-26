@@ -57,7 +57,7 @@ Two layers, so that 67 drawings of grass and trees are not made again:
 
 One in every month. The calendar shows it from the first, somebody mentions it two days before, and it is dry. **You can walk past it.** Nothing is lost, and it comes again next year with different things in it.
 
-The frame they all stand on is built, and so are May and June. `pnpm --filter @ld/little-fixing-core check` lists the ones still to make, and what a half-made one is missing. How to add one, file by file: [adding a big day](../reference/adding-a-big-day.md).
+The frame they all stand on is built, and so are May, June and July. `pnpm --filter @ld/little-fixing-core check` lists the ones still to make, and what a half-made one is missing. How to add one, file by file: [adding a big day](../reference/adding-a-big-day.md).
 
 What the frame does for every one of them:
 
@@ -91,11 +91,14 @@ The longest evening of the year, and supper for everybody down the middle of the
 
 ### July. The Fete (Saturday, high street, 1 until 5)
 
-Three stalls with something you printed on each.
+Three stalls along the front of the shops, in any order, with a rosette at each. Mrs Lall runs it.
 
-- **Guess the length.** A thing on a cushion, no callipers. Slide to what you think. Somebody who has measured fifty things turns out to be good at it.
-- **Hoopla.** Rings you printed on pegs you can see: choose how hard and how far left. Three goes. "Lean in" gives a steady line and takes the timing out.
-- **Name the bear.** Pick from nine. Whatever you pick, somebody else picked it as well.
+- **Guess the length.** A thing on a cushion, no callipers. Slide to what you think, and the slider plays lower as it gets longer. The one thing you are told is that the ring beside it is 120 mm across, so anybody who counts it in rings, to the nearest quarter, beats the five people who have guessed already. Somebody who has measured things all year sees a band on the slider that it is somewhere inside, and the band gets narrower the more they have measured.
+- **Hoopla.** Your rings, five pegs with a prize behind each, and three goes: how far left, and how hard. Your hand sways, and "Lean in" holds it still for good. The wind carries the far ones, and whoever is behind the pegs says which way you missed. Two over is a rosette.
+- **Name the bear.** Nine names on the board, and the name is on its label. Three people each know one thing about it, and the three together leave one name. Whatever you pick, somebody else picked it as well.
+- What it comes to: a spool of wood finish for three rosettes, a spool of TPU for two, two stamps for one, and for none, a coconut nobody has ever opened, and a stamp.
+- What you print for it is the hoopla rings. If you do not, Mrs Lall lends you her bangles.
+- Next year there is something else on the cushion, the pegs are somewhere else with other prizes on them, and the bear has another name.
 
 ### August. The Regatta (Saturday, harbour, 11 until 3)
 

@@ -30,7 +30,21 @@ export const BIG_DAY_THINGS: Record<string, readonly string[]> = {
     '.rrrr...rrr.',
     'wwwwwwwwwwww',
   ],
-  // July
+  // July: three for the hoopla, the size of a saucer. The near one is lying down.
+  'hoopla-rings': [
+    '.PRRRRr.....',
+    'PRr..rRr....',
+    'Rr....Rr....',
+    'Rr...PRRRRr.',
+    'Rr..PRrRrrRr',
+    'RRr.Rr.Rr.Rr',
+    '.rRRRrRRr.Rr',
+    '...rRr...rRr',
+    '..PRRRRRRRr.',
+    '.PRRrrrrrRRr',
+    '.RRr.....rRR',
+    '..rRRRRRRRr.',
+  ],
   // August
   // September
   // October

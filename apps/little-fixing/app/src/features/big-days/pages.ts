@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { BigDayPageProps } from './page-props'
+import { FetePage } from './fete/FetePage'
 import { LongTablePage } from './long-table/LongTablePage'
 import { MendingMorningPage } from './mending-morning/MendingMorningPage'
 
@@ -10,6 +11,7 @@ export const BIG_DAY_PAGES: Record<string, (props: BigDayPageProps) => ReactNode
   // June
   'long-table': LongTablePage,
   // July
+  'fete': FetePage,
   // August
   // September
   // October

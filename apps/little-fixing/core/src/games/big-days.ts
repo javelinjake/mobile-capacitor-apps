@@ -12,6 +12,7 @@ export * as longTableGame from './long-table'
 export * as mendingGame from './mending-morning'
 
 // July
+export * as feteGame from './fete'
 
 // August
 

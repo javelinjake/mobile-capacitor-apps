@@ -1,0 +1,32 @@
+{
+  "host": "Mrs Lall",
+  "comes": [
+    { "who": "Mrs Lall", "room": "street", "at": [10, 16], "facing": "down" },
+    { "who": "Len", "room": "street", "at": [5, 16], "facing": "down" },
+    { "who": "Wren", "room": "street", "at": [15, 16], "facing": "down" },
+    { "who": "Marta", "room": "street", "at": [13, 18], "facing": "right" },
+    { "who": "Bex", "room": "street", "at": [21, 16], "facing": "down" },
+    { "who": "Pat", "room": "street", "at": [6, 18], "facing": "up" },
+    { "who": "Sunita", "room": "street", "at": [20, 18], "facing": "up" },
+    { "who": "Dev", "room": "street", "at": [12, 17], "facing": "left" },
+    { "who": "Kit", "room": "street", "at": [18, 18], "facing": "left" },
+    { "who": "Dov", "room": "street", "at": [3, 17], "facing": "right" },
+    { "who": "Olwen", "room": "street", "at": [18, 16], "facing": "left" },
+    { "who": "Fitz", "room": "street", "at": [8, 17], "facing": "right" }
+  ],
+  "things": [
+    { "id": "bear", "room": "street", "at": [9, 17, 3, 1], "tap": [9, 15, 3, 2], "starts": true },
+    { "id": "length", "room": "street", "at": [4, 17, 3, 1], "tap": [4, 15, 3, 2], "starts": true },
+    { "id": "hoopla", "room": "street", "at": [14, 17, 4, 1], "tap": [14, 15, 4, 2], "starts": true },
+    { "id": "cakes", "room": "street", "at": [20, 17, 3, 1], "tap": [20, 16, 3, 1] }
+  ],
+  "prints": [{ "id": "hoopla-rings", "name": "Three rings, for the hoopla", "plastic": "PETG", "minutes": 35 }],
+  "takes": { "minutes": 60, "seconds": 150 },
+  "ends": {
+    "three": [{ "finish": "wood" }],
+    "two": [{ "spool": "TPU" }],
+    "one": [{ "stamps": 2 }],
+    "none": [{ "stamps": 1 }]
+  },
+  "isAllOver": true
+}

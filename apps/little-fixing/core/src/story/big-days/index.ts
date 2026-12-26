@@ -1,8 +1,10 @@
 import type { BigDayWords } from './types'
 import { madeForADay } from '../../rules/big-day-set-ups'
+import { fete } from './fete'
 import { longTable } from './long-table'
 import { mendingMorning } from './mending-morning'
 
+export { bearWords, cushionWords, waves as feteWaves, hooplaWords } from './fete-stalls'
 export { mendingThings, type ThingWords } from './mending-morning-things'
 export type { BigDayEnd, BigDayThingWords, BigDayWords, Says } from './types'
 
@@ -13,6 +15,7 @@ export const bigDayWords: Record<string, BigDayWords> = {
   // June
   'long-table': longTable,
   // July
+  'fete': fete,
   // August
   // September
   // October

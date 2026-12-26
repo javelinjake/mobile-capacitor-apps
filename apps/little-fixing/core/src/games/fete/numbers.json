@@ -1,0 +1,65 @@
+{
+  "length": {
+    "shortest": 100,
+    "longest": 400,
+    "step": 5,
+    "ring": 120,
+    "things": [
+      { "id": "key", "from": 140, "to": 200 },
+      { "id": "trowel", "from": 240, "to": 330 },
+      { "id": "candle", "from": 180, "to": 280 },
+      { "id": "spoon", "from": 270, "to": 350 },
+      { "id": "comb", "from": 150, "to": 210 },
+      { "id": "whistle", "from": 280, "to": 340 },
+      { "id": "rock", "from": 200, "to": 310 },
+      { "id": "hammer", "from": 230, "to": 320 }
+    ],
+    "guessers": ["Pat", "Sunita", "Marta", "Bex", "Dev"],
+    "offBy": [[20, 35], [40, 55], [60, 80], [85, 105], [110, 140]],
+    "eye": { "from": 5, "widest": 130, "each": 4, "narrowest": 40 }
+  },
+  "hoopla": {
+    "goes": 3,
+    "forARosette": 2,
+    "across": 4,
+    "hardest": 7,
+    "near": { "count": 2, "hard": 2, "across": 3, "apart": 3 },
+    "middle": { "count": 2, "hard": 4, "across": 3, "apart": 3 },
+    "far": { "count": 1, "hard": 6, "across": 2, "apart": 1 },
+    "carriesFrom": 5,
+    "carries": [1, 2],
+    "goesOver": { "across": 0.55, "along": 0.7 },
+    "sway": { "across": 1.5, "along": 1.1, "seconds": 3.6 },
+    "prizes": ["teapot", "jam", "duck", "rock", "tin", "plant", "ball", "mug", "bear", "gnome"]
+  },
+  "bear": {
+    "names": 9,
+    "clues": 3,
+    "long": 6,
+    "called": [
+      { "name": "Admiral" },
+      { "name": "Barry", "is": "person" },
+      { "name": "Betty", "is": "person" },
+      { "name": "Biscuit", "is": "food" },
+      { "name": "Buttons" },
+      { "name": "Captain" },
+      { "name": "Colin", "is": "person" },
+      { "name": "Crumpet", "is": "food" },
+      { "name": "Duchess" },
+      { "name": "Eileen", "is": "person" },
+      { "name": "Gravy", "is": "food" },
+      { "name": "Jelly", "is": "food" },
+      { "name": "Keith", "is": "person" },
+      { "name": "Kipper", "is": "food" },
+      { "name": "Monday" },
+      { "name": "Norman", "is": "person" },
+      { "name": "Pickle", "is": "food" },
+      { "name": "Pudding", "is": "food" },
+      { "name": "Susan", "is": "person" },
+      { "name": "Toast", "is": "food" },
+      { "name": "Trevor", "is": "person" },
+      { "name": "Tuesday" }
+    ],
+    "pickers": ["Dev", "Wren", "Len", "Pat", "Marta", "Bex", "Sunita"]
+  }
+}

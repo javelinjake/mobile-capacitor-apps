@@ -1,7 +1,7 @@
 import type { HowItWent, Save } from '@ld/little-fixing-core'
 import type { Hand } from './hand'
 import type { Session } from '@/game/session'
-import { bigDayDone, bigDaySoFar, longTableGame, mendingGame, village } from '@ld/little-fixing-core'
+import { bigDayDone, bigDaySoFar, feteGame, longTableGame, mendingGame, setUps, village } from '@ld/little-fixing-core'
 
 /**
  * How the robot plays each big day: every move it makes, as how it would go if it walked off after it. Somebody neat thinks,
@@ -10,6 +10,7 @@ import { bigDayDone, bigDaySoFar, longTableGame, mendingGame, village } from '@l
 export const BIG_DAY_HANDS: Record<string, (save: Save, hand: Hand) => HowItWent[]> = {
   'mending-morning': mendingMorning,
   'long-table': longTable,
+  'fete': fete,
 }
 
 function mendingMorning(save: Save, hand: Hand): HowItWent[] {
@@ -31,13 +32,27 @@ function longTable(save: Save, hand: Hand): HowItWent[] {
   return [...ringed, { went: 'spilt', place: poured.at + 1, answer: poured.at === row.bet && !poured.isOver ? 'kit' : 'nobody' }]
 }
 
-/** Plays the one whose page is open. Somebody lazy wanders off half way when there is a half way to wander off from. */
+/** A rosette at each stall for thinking, one at the cushion for somebody careless, and the coconut for somebody who does not look. */
+function fete(save: Save, hand: Hand): HowItWent[] {
+  const { cushionFor, hooplaFor, howItWent, inRings, isNearest, LONGEST, RING, STALLS, STEADY, throwFor, throwRing } = feteGame
+  const cushion = cushionFor(save)
+  const game = hooplaFor(save)
+  const over = [0, 1, 2].filter(peg => throwRing(game, hand === 'neat' ? throwFor(game, peg) : { left: 0, hard: 1 }, STEADY, []).peg === peg).length
+  const won = { length: isNearest(cushion, hand === 'lazy' ? LONGEST : inRings(cushion.long) * RING), hoopla: over >= feteGame.FOR_A_ROSETTE, bear: hand === 'neat' }
+  return STALLS.map((_, index) => howItWent(Object.fromEntries(STALLS.slice(0, index + 1).map(stall => [stall, won[stall] ? 'won' : 'lost']))))
+}
+
+/**
+ * Plays the one whose page is open. Somebody lazy wanders off half way when there is a half way to wander off from. One with
+ * something in more than one place would only be there still, so they do the rest of that as badly as they began it.
+ */
 export function playTheBigDay(session: Session, day: string, hand: Hand) {
   const moves = BIG_DAY_HANDS[day]!(session.getShown().save, hand)
   const last = moves.at(-1)!
-  for (const how of moves.slice(0, hand === 'lazy' ? Math.ceil(moves.length / 2) : -1))
+  const isHalfWay = hand === 'lazy' && moves.length > 1 && !setUps[day]!.isAllOver
+  for (const how of moves.slice(0, isHalfWay ? Math.ceil(moves.length / 2) : -1))
     session.act(before => ({ save: bigDaySoFar(before, day, how), says: [] }), true)
-  if (hand === 'lazy' && moves.length > 1)
+  if (isHalfWay)
     return session.pressB()
   session.act(before => bigDayDone(village, before, day, last))
 }
