@@ -54,9 +54,12 @@ function shortMonth(month: Month): string {
  */
 export const dayAndMonth = (day: number) => `${weekday(day)}, ${shortMonth(monthOf(day))}`
 
-/** "a Tuesday in June", in the middle of a sentence. From a year on it says how long ago that was: May comes round again. */
+/**
+ * "a Tuesday in June", in the middle of a sentence. From the same month a year on it says how long ago that was: June comes
+ * round again. Until then there is only the one June it can be, and a day in April is not last year on the first of May.
+ */
 export function dayInWords(day: number, today: number): string {
-  const years = yearOf(today) - yearOf(day)
+  const years = Math.floor((firstOfTheMonth(today) - firstOfTheMonth(day)) / DAYS_IN_A_YEAR)
   return `a ${dayName(day)} in ${monthOf(day)}${years === 0 ? '' : years === 1 ? ', last year' : `, ${years} years ago`}`
 }
 

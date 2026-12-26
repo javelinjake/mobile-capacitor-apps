@@ -160,9 +160,9 @@ describe('sleeping in', () => {
   })
 
   it('leaves the morning after the light where it is, on the very next day', () => {
-    // 1. Set up: home off the last tram, with every part in a plastic that nobody would want another of
-    const wrong = Object.fromEntries(village.parts.map(({ id, plastic, pieces }) => [id, { day: 46, plastic: plastic === 'PLA' ? 'PETG' as const : 'PLA' as const, pieces: pieces ?? 1 }]))
-    const night = quiet(46, [], { minute: BEDTIME + 90, fitted: wrong, seen: everyScene.filter(id => id !== 'morning-after' && id !== 'the-bolt') })
+    // 1. Set up: home off the last tram on a Tuesday, with nothing else on that week before Friday, and every part in a plastic that nobody would want another of
+    const wrong = Object.fromEntries(village.parts.map(({ id, plastic, pieces }) => [id, { day: 44, plastic: plastic === 'PLA' ? 'PETG' as const : 'PLA' as const, pieces: pieces ?? 1 }]))
+    const night = quiet(44, [], { minute: BEDTIME + 90, fitted: wrong, seen: everyScene.filter(id => id !== 'morning-after' && id !== 'the-bolt') })
 
     // 2. Do one thing: see what the bed offers
     const until = sleepsInUntil(village, night)

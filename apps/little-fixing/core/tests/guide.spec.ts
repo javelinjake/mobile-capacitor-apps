@@ -1,6 +1,6 @@
 import type { Print, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { guide, nextFor, scenes, village, whereIs } from '../src'
+import { guide, nextFor, scenes, village, wantsYou, whereIs } from '../src'
 import { everywhere, fitted, printers, saveWith } from './save-with'
 
 const early = ['gate-handle', 'radio-knob', 'tram-lever', 'crane-switch', 'reel-handle', 'printer-feet']
@@ -217,6 +217,47 @@ describe('the line at the bottom, when somebody has gone on ahead', () => {
     expect(next.map(({ words }) => words === 'Bex wants to see the lens')).toEqual([false, true, false, false])
     expect(next[1]!.to).toEqual({ who: 'Bex' })
     expect(isUpThere).toEqual([false, true, false, false])
+  })
+
+  it('leads you to somebody with something to say, before it says nobody needs anything', () => {
+    // 1. Set up: Sunday in May with the house, the high street and the tram mended, and Len not heard yet, in the shop and in your room
+    const everybody = Object.fromEntries(village.parts.map(({ who }) => [who, 7]))
+    const free = village.parts.filter(({ area }) => area === 'home' || area === 'street').map(({ id }) => id)
+    const may = (seen: string[], more: Partial<Save> = {}) => saveWith({ day: 7, minute: 600, open: ['home', 'street', 'harbour'], fitted: fitted(...free), lastFitted: everybody, seen: ['first-morning', 'bex-joins', ...seen], place: 'shop', ...more })
+    const saves = [may([]), may([], { place: 'box-room' })]
+
+    // 2. Do one thing: ask what is next
+    const next = saves.map(save => guide(village, save))
+
+    // 3. Check: Len, wherever you work
+    const len = { words: 'Len is after a word', to: { who: 'Len' } }
+    expect(next).toEqual([len, len])
+  })
+
+  it('says there is more past the tram when all that is free is mended, and not to save up for a bigger place', () => {
+    // 1. Set up: June without a ticket, and Len’s offer heard: all that is free mended, in the shop and in your room, and then with the vent clips still to come
+    const everybody = Object.fromEntries(village.parts.map(({ who }) => [who, 8]))
+    const free = village.parts.filter(({ area }) => area === 'home' || area === 'street').map(({ id }) => id)
+    const june = (more: Partial<Save> = {}) => saveWith({ day: 8, minute: 600, open: ['home', 'street', 'harbour'], fitted: fitted(...free), lastFitted: everybody, seen: ['first-morning', 'bex-joins', 'len-ticket', 'len-pocket'], ...more })
+    const saves = [june({ place: 'shop' }), june(), june({ fitted: fitted(...free.filter(id => id !== 'vent-clips')) })]
+
+    // 2. Do one thing: ask what is next
+    const next = saves.map(save => guide(village, save).words)
+
+    // 3. Check: Len has the ticket, wherever you work, and nobody mentions it while there is a free one still to mend
+    const ticket = 'There’s more past the tram. Len has your ticket'
+    expect(next).toEqual([ticket, ticket, 'Saving up for the garage, £120'])
+  })
+
+  it('keeps to what you are saving up for while somebody only has something to say', () => {
+    // 1. Set up: Bex wants to join you in the shop, with only the lens gear left, which takes bay two. Then in bay two
+    const saves = (['shop', 'works-2'] as const).map(place => lateOn(['lens-gear'], ['bex-joins'], { place, lastFitted: { Ida: 24 } }))
+
+    // 2. Do one thing: ask what is next
+    const next = saves.map(save => [wantsYou(village, save), guide(village, save).words])
+
+    // 3. Check: the bay you need first, and Bex once there is nothing to save for
+    expect(next).toEqual([[['Bex'], 'Saving up for the works, bay 1, £500'], [['Bex'], 'Bex is after a word']])
   })
 
   it('never has you saving up for a place that nothing left to mend needs, and sends you to bed instead', () => {

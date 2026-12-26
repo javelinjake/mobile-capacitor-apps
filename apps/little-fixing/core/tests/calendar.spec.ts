@@ -75,6 +75,17 @@ describe('the calendar', () => {
     expect(words).toEqual(['a Tuesday in June', 'a Tuesday in June, last year', 'a Tuesday in June, 3 years ago'])
   })
 
+  it('does not call a day last year until the same month has come round again', () => {
+    // 1. Set up: the last Sunday in April, and a Saturday in the first May
+    const [april, may] = [84, 6]
+
+    // 2. Do one thing: look back on both the next morning, on Monday in the second May, and on April from the April after
+    const words = [dayInWords(april, 85), dayInWords(may, 85), dayInWords(april, 84 + DAYS_IN_A_YEAR - 6)]
+
+    // 3. Check: yesterday was only yesterday, and a whole year of months has gone by for the other two
+    expect(words).toEqual(['a Sunday in April', 'a Saturday in May, last year', 'a Sunday in April, last year'])
+  })
+
   it('has a big day in every month, at the same time every year', () => {
     // 1. Set up: every day of two years
     const days = upTo(DAYS_IN_A_YEAR * 2)

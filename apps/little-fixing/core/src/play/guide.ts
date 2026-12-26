@@ -11,7 +11,7 @@ import { gearCosts, whyNotGear } from '../rules/buying'
 import { BEDTIME, QUIET_FROM } from '../rules/calendar'
 import { ownPrinters, packsItself } from '../rules/helpers'
 import { find } from '../rules/items'
-import { asksToday, bigEnough, isForJob, pickUp, wantsAnother } from '../rules/jobs'
+import { asksToday, bigEnough, canGo, isForJob, pickUp, wantsAnother } from '../rules/jobs'
 import { partWords } from '../story/parts'
 import { isOrAre, untilWhen } from '../story/told'
 import { lit, seen, today } from '../story/when'
@@ -19,7 +19,7 @@ import { jobState } from './job-state'
 import { isLastTramWaiting, noteWaiting, sceneAhead, starOf } from './scenes'
 import { sleepsInUntil } from './sleeping-in'
 import { counterOf, isPatIn, nextPlace, ordersToPrint, snag } from './snags'
-import { isInReach } from './talk'
+import { isInReach, wantsYou } from './talk'
 
 /** What to do next, and where it is: the line at the bottom, the notebook, and the footprints. */
 
@@ -150,11 +150,22 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   const place = village.parts.some(part => !save.fitted[part.id] && !bigEnough(village, save, part.place)) ? nextPlace(village, save) : null
   if (stuck[0] ?? place?.to)
     return stuck[0] ?? place!
+  // Everybody this side of the tram has all they need, and no number of nights or bigger places will change that.
+  const needsTicket = save.fitted['tram-lever'] !== undefined && !save.hasTicket
+  const isAllDoneHere = needsTicket && village.parts.every(({ id, area }) => save.fitted[id] || !canGo(save, area))
+  const saving = isAllDoneHere ? null : place
+  // Not a job, only something to say. Len has the ticket, and there is no getting on without that. Anybody else keeps while
+  // you are saving up, and is better than being told that nobody needs anything.
+  const teller = wantsYou(village, save).find(who => isInReach(village, save, who) && (saving === null || (needsTicket && who === 'Len')))
+  if (teller)
+    return { words: `${teller} is after a word`, to: { who: teller } }
   // An empty day. There is nowhere to send you but bed, and that goes past all of them at once. What you are saving up for is
   // what the wait is about, so that is said before how long it is.
   const until = sleepsInUntil(village, save)
   const to = until ? BED.to : null
-  if (place)
-    return { ...place, to }
+  if (saving)
+    return { ...saving, to }
+  if (isAllDoneHere)
+    return { words: 'There’s more past the tram. Len has your ticket', to }
   return { words: until ? `Nobody needs you until ${untilWhen(save.day, until)}. There’s bed` : 'Nobody needs anything. Have a wander', to }
 }

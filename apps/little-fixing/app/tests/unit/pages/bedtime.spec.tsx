@@ -2,6 +2,7 @@ import type { Save } from '@ld/little-fixing-core'
 import { asksToday, told, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
 import { standInCanvas } from '../canvas'
 import { openPage } from '../page'
 
@@ -184,11 +185,15 @@ describe('an empty day', () => {
     const buttons = nights.map((save) => {
       const { unmount } = openBedtime({ ...save, minute: QUARTER_TO_ELEVEN })
       const names = screen.getAllByRole('button').map(button => button.textContent)
+      const main = mainButton(document, LOOK_FIRST)?.textContent
       unmount()
-      return names
+      return { names, main }
     })
 
-    // 3. Check: one night or as far as Friday, and then only the one
-    expect(buttons).toEqual([['Not yet', 'Sleep until 7', 'Sleep in until Friday'], ['Not yet', 'Sleep until 7']])
+    // 3. Check: one night or as far as Friday, and then only the one. Either way there is one that A presses, and no doubt which
+    expect(buttons).toEqual([
+      { names: ['Not yet', 'Sleep until 7', 'Sleep in until Friday'], main: 'Sleep in until Friday' },
+      { names: ['Not yet', 'Sleep until 7'], main: 'Sleep until 7' },
+    ])
   })
 })

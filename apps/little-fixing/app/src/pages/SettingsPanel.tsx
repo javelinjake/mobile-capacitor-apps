@@ -17,8 +17,8 @@ import { ticketOffice } from '@/lib/ticket-store'
 const WORDS_WORDS = { normal: 'Normal', large: 'Larger', plain: 'Plain' } as const
 /** Each one is written the way it will look. */
 const WORDS_LOOKS = { normal: 'lf-look-normal', large: 'lf-look-large', plain: 'lf-look-plain' } as const
-/** Whether or not it is yours. What it covers is under the rows, where there is room for a whole sentence at the largest words. */
-const TICKET = 'One price, once'
+/** What the button beside it is for. The price and what it covers are under the rows, where there is room for a whole sentence at the largest words. */
+const TICKET = 'If you’ve bought it before'
 
 /** You have set foot in the village since the app opened. Until then what is round you has never been described. */
 const isInTheVillage = ({ around }: Shown) => around !== ''
@@ -73,10 +73,10 @@ export function SettingsPanel({ shown, shape, style, play }: PageProps<'settings
           <ul className="lf-rows">
             <SettingsRow label="Shells" description="The handheld’s plastic" value={SHELL_NAMES[prefs.shell]} onClick={() => play.open({ kind: 'shells' })} />
             {shown.save.hasTicket
-              ? <SettingsRow label="The ticket" description={TICKET} value="Yours" />
+              ? <SettingsRow label="The ticket" description="One, for good" value="Yours" />
               : <SettingsRow label="The ticket" description={TICKET} value="I have one" disabled={ticket.isLooking} onClick={ticket.find} />}
           </ul>
-          <p>The ticket is for everywhere there is and every new chapter we add, for good.</p>
+          <p>One price, once, for everywhere there is and every new chapter we add.</p>
           <p role="status" className={shown.save.hasTicket ? undefined : 'lf-settings-says'}>{ticket.words}</p>
           <OutsideLinks />
           <p className="text-sm text-base-content/70">{versionWords()}</p>

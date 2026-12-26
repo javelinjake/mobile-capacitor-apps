@@ -62,15 +62,16 @@ describe('the weather, as you wake up', () => {
   })
 
   it('leaves a morning that starts with a scene to the scene', () => {
-    // 1. Set up: the light came back last night, in a village where the next morning is wet, and where it is dry
-    const [wet, dry] = ['rain', 'dry'].map(weather => Array.from({ length: 200 }, (_, seed) => seed).find(seed => weatherOn({ seed, day: 47 }) === weather)!)
-    const lit = { ...fitted(...village.parts.map(({ id }) => id)), 'lens-gear': { day: 46, plastic: 'Nylon' as const, pieces: 8 } }
+    // 1. Set up: the light came back last night, a Tuesday, in a village where Wednesday is wet, and where it is dry
+    const [wet, dry] = ['rain', 'dry'].map(weather => Array.from({ length: 200 }, (_, seed) => seed).find(seed => weatherOn({ seed, day: 45 }) === weather))
+    const lit = { ...fitted(...village.parts.map(({ id }) => id)), 'lens-gear': { day: 44, plastic: 'Nylon' as const, pieces: 8 } }
     const seen = ['first-morning', 'first-order', 'the-light', 'last-tram']
 
     // 2. Do one thing: wake up on the morning after in both
-    const says = [wet!, dry!].map(seed => wakeOn(47, { seed, fitted: lit, seen }))
+    const says = [wet!, dry!].map(seed => wakeOn(45, { seed, fitted: lit, seen }))
 
     // 3. Check: Bex speaks first, and nobody mentions the rain
+    expect([wet, dry]).not.toContain(undefined)
     expect(says[0]).toEqual(says[1])
   })
 
