@@ -93,11 +93,11 @@ describe('the whole game, by van', () => {
     // 2. Do one thing: play, until the morning after the light comes back
     const { save, mended, leastCash, parcels, lately } = playToTheEnd(session, { ordersByVan: true })
 
-    // 3. Check: all 60, never in debt, a good few parcels, all of them opened, and no later in the year than for anybody else
+    // 3. Check: all 60, never in debt, a good few parcels, every one opened but what came with the last morning, and no later in the year than for anybody else
     expect(mended, lately).toBe(60)
     expect(leastCash).toBeGreaterThanOrEqual(0)
     expect(parcels).toBeGreaterThanOrEqual(5)
-    expect(save.deliveries.length).toBeLessThanOrEqual(1)
+    expect(save.deliveries.filter(({ day }) => day < save.day)).toEqual([])
     expect(save.day).toBeGreaterThanOrEqual(43)
     expect(save.day).toBeLessThanOrEqual(52)
   })
