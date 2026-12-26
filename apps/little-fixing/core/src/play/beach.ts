@@ -45,11 +45,11 @@ export function atTheTubs(save: Save, people: readonly Neighbour[]): Outcome {
   return { ...once(save, 'first-sort', isDovHere ? words.firstSort : words.firstSortAlone), then: { kind: 'sorting' } }
 }
 
-/** All ten in a tub, and wound. The page has shown how it came out, so this is only for the first spool ever. */
-export function beachWound(save: Save, into: readonly Tub[]): Outcome {
-  const after = windBeach(save, into)
-  return after === save ? { save, says: [] } : once(after, 'first-beach-spool', words.firstSpool)
-}
+/** All ten in a tub, and wound. It counts from the tenth, so nobody has to stay and watch it go round. */
+export const beachWound = (save: Save, into: readonly Tub[]): Outcome => ({ save: windBeach(save, into), says: [] })
+
+/** The page has shown how it came out, so there is only something to say about the first spool ever. */
+export const afterWinding = (save: Save): Outcome => once(save, 'first-beach-spool', words.firstSpool)
 
 /** How many more it takes before the belt will start. */
 export const bitsToGo = ({ beach }: Pick<Save, 'beach'>): number => Math.max(0, BITS_A_GO - beach.bits)

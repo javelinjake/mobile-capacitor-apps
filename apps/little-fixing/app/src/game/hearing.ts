@@ -86,6 +86,8 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
       speakers.play('brass')
     if (save !== before.save && !isCalm() && pickedUp(before.save, save))
       speakers.play('whole-print')
+    if (save.beach.taken.length > before.save.beach.taken.length && room === before.room)
+      speakers.play(save.finds === before.save.finds ? 'pick-up' : 'find')
     if (save !== before.save && isYoursDone(before.save, save))
       speakers.play('beep')
     if (save.cash > before.save.cash)

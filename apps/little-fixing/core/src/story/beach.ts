@@ -97,12 +97,14 @@ export function sortedSaying(bit: string, isRight: boolean): string {
   return isRight ? `Yes. ${capital(is)}.` : `In it goes. It was ${is}, though.`
 }
 
+const OUT_OF_TEN = ['None', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten']
+
 export function woundSaying(right: number, isEven: boolean): string {
   if (right === 10)
     return 'Ten out of ten. It’s speckled, it’s even, and nobody can buy it anywhere.'
   return isEven
-    ? `${right} out of ten. That’s near enough for plastic. It’s speckled, and it’s even.`
-    : `${right} out of ten. What didn’t melt has made lumps. It prints the same, and it looks like porridge.`
+    ? `${OUT_OF_TEN[right]} out of ten. That’s near enough for plastic. It’s speckled, and it’s even.`
+    : `${OUT_OF_TEN[right]} out of ten. What didn’t melt has made lumps. It prints the same, and it looks like porridge.`
 }
 
 interface FindWords {

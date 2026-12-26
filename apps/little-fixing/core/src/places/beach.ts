@@ -30,8 +30,8 @@ const ON_THE_SANDBANK: [number, number][] = [[6, 7], [8, 5], [9, 9], [11, 6], [1
 
 const BEACH_WIDE = 42
 const bank = '#'.repeat(BEACH_WIDE)
-const sand = '~'.repeat(BEACH_WIDE)
-/** The rocks at the harbour end run out into the sea. */
+/** Two tiles of rock at the right all the way down, and four of it lower, where it runs out into the sea. */
+const sand = `${'~'.repeat(BEACH_WIDE - 2)}##`
 const rocky = `${'~'.repeat(BEACH_WIDE - 4)}####`
 
 export const tideline: Room = {
@@ -62,7 +62,7 @@ export const tideline: Room = {
     ...washedUp('tideline', ON_THE_TIDELINE),
   ],
   doors: [
-    { at: tiles(-1, 5, 1, 4), tap: tiles(0, 5, 1, 4), name: 'The high street', to: { room: 'street', entrance: 'from-beach' } },
+    { at: tiles(-1, 4, 1, 8), tap: tiles(0, 4, 1, 8), name: 'The high street', to: { room: 'street', entrance: 'from-beach' } },
     { at: tiles(36, 3, 2), tap: tiles(36, 1, 2, 2), name: 'The harbour', to: { room: 'harbour', entrance: 'from-beach' }, shut: ways.harbour },
     { at: tiles(31, 12, 3), tap: tiles(31, 11, 3), name: 'Mags’s dinghy', to: { room: 'sandbank', entrance: 'from-beach' }, shut: ways.sandbank },
   ],

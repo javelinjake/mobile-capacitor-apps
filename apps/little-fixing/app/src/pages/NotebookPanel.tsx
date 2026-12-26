@@ -1,6 +1,6 @@
 import type { PageProps } from '@/components/page-props'
 import type { Tab } from '@/features/notebook/Tabs'
-import { dayAndMonth } from '@ld/little-fixing-core'
+import { dayAndMonth, hasBeenToTheBeach } from '@ld/little-fixing-core'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { Days } from '@/features/notebook/Days'
@@ -31,13 +31,23 @@ export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: P
     play.open({ kind: 'ordering' })
   }
 
+  const lookAtTheFinds = () => {
+    play.open({ kind: 'notebook', tab })
+    play.open({ kind: 'finds' })
+  }
+
   return (
     <Panel
       title="Notebook"
       beside={dayAndMonth(shown.save.day)}
       style={style}
       onClose={play.closePage}
-      footer={<button type="button" className="btn btn-primary flex-1" onClick={play.closePage}>Close the notebook</button>}
+      footer={(
+        <>
+          {hasBeenToTheBeach(shown.save) ? <button type="button" className="btn btn-outline px-3" onClick={lookAtTheFinds}>Finds</button> : null}
+          <button type="button" className="btn btn-primary flex-1 px-1" onClick={play.closePage}>Close the notebook</button>
+        </>
+      )}
     >
       <div ref={page}>
         <Tabs value={tab} onChange={setTab} />

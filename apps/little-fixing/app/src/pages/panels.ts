@@ -5,6 +5,7 @@ import { BenchPanel } from './BenchPanel'
 import { ControlsPanel } from './ControlsPanel'
 import { CounterPanel } from './CounterPanel'
 import { EndingPanel } from './EndingPanel'
+import { FindsPanel } from './FindsPanel'
 import { MeasurePanel } from './MeasurePanel'
 import { NotebookPanel } from './NotebookPanel'
 import { OrderingPanel } from './OrderingPanel'
@@ -14,6 +15,7 @@ import { PlacePanel } from './PlacePanel'
 import { PrinterPanel } from './PrinterPanel'
 import { SettingsPanel } from './SettingsPanel'
 import { ShellsPanel } from './ShellsPanel'
+import { SortingPanel } from './SortingPanel'
 import { StallPanel } from './StallPanel'
 import { TicketPanel } from './TicketPanel'
 import { TitlePanel } from './TitlePanel'
@@ -27,11 +29,13 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   counter: { room: 'side', Page: CounterPanel },
   place: { room: 'side', Page: PlacePanel },
   notebook: { room: 'side', Page: NotebookPanel },
+  finds: { room: 'whole', Page: FindsPanel },
   ordering: { room: 'side', Page: OrderingPanel },
   parcel: { room: 'side', Page: ParcelPanel },
   pegboard: { room: 'whole', Page: PegboardPanel },
   bedtime: { room: 'whole', Page: BedtimePanel },
   stall: { room: 'whole', Page: StallPanel },
+  sorting: { room: 'whole', Page: SortingPanel },
   ticket: { room: 'whole', Page: TicketPanel },
   tram: { room: 'side', Page: TramPanel },
   ending: { room: 'whole', Page: EndingPanel },

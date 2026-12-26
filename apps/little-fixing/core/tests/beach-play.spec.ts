@@ -1,6 +1,6 @@
 import type { Save, Thing } from '../src'
 import { describe, expect, it } from 'vitest'
-import { atTheTubs, beachWound, doorTowards, finds, guide, lyingAt, lyingOn, onTheBelt, pickedUpFrom, press, rooms, scenes, sleepsInUntil, windBeach } from '../src'
+import { afterWinding, atTheTubs, beachWound, doorTowards, finds, guide, lyingAt, lyingOn, onTheBelt, pickedUpFrom, press, rooms, scenes, sleepsInUntil, windBeach } from '../src'
 import { village } from '../src/rules/village'
 import { idle } from '../src/story/people'
 import { everywhere, fitted, saveWith } from './save-with'
@@ -160,8 +160,8 @@ describe('dov’s tubs', () => {
     const right = (at: Save) => onTheBelt(at).map(({ tub }) => tub)
 
     // 2. Do one thing: wind one ten, and then the other
-    const first = beachWound(save, right(save))
-    const second = beachWound(first.save, right(first.save))
+    const first = afterWinding(beachWound(save, right(save)).save)
+    const second = afterWinding(beachWound(first.save, right(first.save)).save)
 
     // 3. Check: six prints in all, and one line about them
     expect(second.save.finishes.beach).toBe(6)

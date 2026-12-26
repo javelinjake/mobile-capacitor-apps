@@ -1,7 +1,7 @@
 import type { FinishId, Save } from '@ld/little-fixing-core'
 import type { ReactNode } from 'react'
 import type { At } from './wanted'
-import { copyKey, copySells, findItem, finishesLeft, pounds, salePlastic, uses, village } from '@ld/little-fixing-core'
+import { copyKey, copySells, findItem, finishesLeft, isLumpyNow, pounds, salePlastic, uses, village } from '@ld/little-fixing-core'
 import { Icon } from '@/components/Icon'
 import { haptics } from '@/lib/feedback'
 import { HowMuch } from './Choosing'
@@ -29,13 +29,13 @@ export function Finishes({ save, at, item, chosen, beside, onChoose }: {
   const usable = finishesFor(village, save, at, item)
   const looks: { id: Look, name: string, left: number, isShort: boolean }[] = [
     { id: 'plain', name: plastic, left: save.spools[plastic], isShort: save.spools[plastic] < needed },
-    ...finishesLeft(village, save).map(({ id, name }) => ({ id, name, left: save.finishes[id], isShort: !usable.includes(id) })),
+    ...finishesLeft(village, save).map(({ id, name }) => ({ id, name: isLumpyNow(save, id) ? `Lumpy ${name.toLowerCase()}` : name, left: save.finishes[id], isShort: !usable.includes(id) })),
   ]
   return (
     <fieldset className="grid grid-cols-2 gap-[inherit]">
       <legend className="sr-only">Print it in</legend>
       {looks.map(({ id, name, left, isShort }) => {
-        const copy = id === 'plain' ? { item } : { item, finish: id }
+        const copy = id === 'plain' ? { item } : { item, finish: id, ...(isLumpyNow(save, id) ? { isLumpy: true as const } : {}) }
         return (
           <label key={id} className="lf-choice lf-plastic lf-finish">
             <input

@@ -1,7 +1,10 @@
 import { readCopy } from '@ld/little-fixing-core'
 import { dyed, picture, stamp } from '../paint'
+import { BEACH_BITS } from './beach-bits'
 import { DAYS } from './days'
+import { FINDS } from './finds'
 import { inkIn } from './finished'
+import { lumpy, speckled } from './from-the-beach'
 import { HARBOUR_AND_ALLOTMENTS } from './harbour-and-allotments'
 import { HOME_AND_STREET } from './home-and-street'
 import { PIER_AND_STATION } from './pier-and-station'
@@ -23,6 +26,8 @@ export const ICONS: Record<string, readonly string[]> = {
   ...THINGS,
   ...SPOOLS,
   ...DAYS,
+  ...BEACH_BITS,
+  ...FINDS,
 }
 
 /** How wide and high an icon is painted: 12 pixels of drawing, and one of outline all round. */
@@ -34,7 +39,9 @@ const NEXT_TO = [[1, 0], [-1, 0], [0, 1], [0, -1]] as const
 
 /** The rows of an icon with its plum outline round it: 14 rows of 14. An id with no icon is all clear. */
 export function outlinedRows(id: string): string[] {
-  const rows = ICONS[readCopy(id).item] ?? []
+  const { item, finish, isLumpy } = readCopy(id)
+  const plain = ICONS[item] ?? []
+  const rows = finish !== 'beach' ? plain : isLumpy ? lumpy(plain) : speckled(plain)
   const letter = (across: number, down: number) => rows[down]?.[across] ?? CLEAR
   const isPainted = (across: number, down: number) => letter(across, down) !== CLEAR && letter(across, down) !== HOLE
   return Array.from({ length: ICON_SIZE }, (_row, y) =>
