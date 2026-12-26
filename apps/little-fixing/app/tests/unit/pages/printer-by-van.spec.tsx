@@ -139,21 +139,28 @@ describe('a finish on the printer page', () => {
     expect([save.finishes.silk, save.spools]).toEqual([4, FULL])
   })
 
-  it('says so when the filament from the beach came out lumpy, and only until that has gone', () => {
-    // 1. Set up: three prints of it, for a spool that came out even and one that did not
+  it('says so and looks it when the filament from the beach came out lumpy', () => {
+    // 1. Set up: three prints of it, for a spool that came out even and one that did not, and a number for each new picture
+    standInCanvas()
+    let painted = 0
+    vi.mocked(HTMLCanvasElement.prototype.toDataURL).mockImplementation(() => `picture ${++painted}`)
     const wound = { ...silky, finishes: { silk: 0, wood: 0, glow: 0, beach: 3 } }
-    const names = [undefined, 3].map((lumpy) => {
-      openPage(at('dragon-eggs'), { save: { ...wound, beach: { day: 0, taken: [], bits: 0, ...(lumpy ? { lumpy } : {}) } } })
+    const [even, evenAgain, lumpy] = [undefined, undefined, 3].map((lumps) => {
+      openPage(at('dragon-eggs'), { save: { ...wound, beach: { day: 0, taken: [], bits: 0, ...(lumps ? { lumpy: lumps } : {}) } } })
 
-      // 2. Do one thing: read what it is called
-      const { textContent } = screen.getByRole('radio', { name: /beach/i }).closest('label')!
+      // 2. Do one thing: look at what there is to pick
+      const label = screen.getByRole('radio', { name: /beach/i }).closest('label')!
+      const [name, price] = label.textContent.split(/, .*Sells for/)
+      const seen = { name, price, picture: label.querySelector('img')!.getAttribute('src') }
       cleanup()
-      return textContent
+      return seen
     })
 
-    // 3. Check: one of them is lumpy, and they sell for the same
-    expect(names.map(name => name!.split(',')[0])).toEqual(['Beach', 'Lumpy beach'])
-    expect(new Set(names.map(name => name!.split('Sells for')[1])).size).toBe(1)
+    // 3. Check: only one of them is lumpy, in its name and its picture, and they sell for the same
+    expect([even!.name, lumpy!.name]).toEqual(['Beach', 'Lumpy beach'])
+    expect(evenAgain).toEqual(even)
+    expect(lumpy!.picture).not.toBe(even!.picture)
+    expect(lumpy!.price).toBe(even!.price)
   })
 
   it('is never offered for a repair, for an order, or for a copy of something that is not PLA', () => {
