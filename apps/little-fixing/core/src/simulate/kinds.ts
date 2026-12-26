@@ -25,9 +25,11 @@ export interface Kind {
   quests?: 'first' | 'second'
   /** Along the beach some mornings, and to Dov’s tubs with what they pick up. */
   goesToTheBeach: boolean
+  /** Has today's go on each game on the pier, before going home. */
+  hasAGo: boolean
 }
 
-const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, travels: false, picks: 'right', finds: false, bench: 'neat', ordersAhead: false, goesToTheBeach: false }
+const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, travels: false, picks: 'right', finds: false, bench: 'neat', ordersAhead: false, goesToTheBeach: false, hasAGo: false }
 
 export const KINDS: Kind[] = [
   everything,
@@ -60,6 +62,9 @@ export const DOES_EVERY_QUEST: Kind[] = [
 
 /** Does everything, and goes along the beach some mornings on the way to it. */
 export const GOES_TO_THE_BEACH: Kind = { ...everything, name: 'Goes to the beach some mornings', goesToTheBeach: true }
+
+/** Does everything, and never lets a free go on the pier go by. */
+export const HAS_A_GO: Kind = { ...everything, name: 'Has a go on the pier every day', hasAGo: true }
 
 /** Does everything, and never once picks the right plastic. For testing that being wrong blocks nobody. */
 export const ALWAYS_WRONG: Kind = { ...everything, name: 'Always picks the wrong plastic', picks: 'wrong' }

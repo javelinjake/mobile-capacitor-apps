@@ -5,6 +5,7 @@ import { villages } from '../rules/villages'
 import { LONGEST_LINE } from '../story/types'
 import { suits } from './clues'
 import { checkBench } from './fits'
+import { checkGames } from './games'
 import { checkMistakes } from './mistakes'
 import largest from './printers.json'
 import { checkPuzzles } from './puzzles'
@@ -14,6 +15,7 @@ import { checkOtherVillage } from './villages'
 
 export { suits } from './clues'
 export { suitsFit } from './fits'
+export { checkGames } from './games'
 export { checkMistakes } from './mistakes'
 export { checkAnswer, checkBoard, checkDrawing } from './puzzles'
 export { reach } from './reach'
@@ -46,6 +48,7 @@ export function checkVillage(village: Village, words: Words): string[] {
     ...checkPuzzles(village),
     ...checkQuests(village, reached),
     ...villages.flatMap(one => checkOtherVillage(village, one)),
+    ...checkGames(village),
   ]
 }
 

@@ -1,4 +1,4 @@
-import { finds, findWords } from '@ld/little-fixing-core'
+import { DUCKS, finds, findWords } from '@ld/little-fixing-core'
 import { useNativeFeel } from '@ld/native/react'
 import { cleanup, fireEvent, renderHook, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -92,6 +92,22 @@ describe('the way to the tray', () => {
     expect(before).toBeNull()
     screen.getByRole('button', { name: 'Finds' })
     expect(screen.getAllByRole('radio')).toHaveLength(4)
+  })
+
+  it('has nothing to do with the ducks you win on the pier: none is in the tray, or brings its button into the notebook', () => {
+    // 1. Set up: a bath full of ducks, and nobody has been to the beach
+    const save = { finds: Object.fromEntries(DUCKS.map(({ id }) => [id, 1])) }
+    openPage({ kind: 'notebook' }, { save })
+    const finds = screen.queryByRole('button', { name: 'Finds' })
+    cleanup()
+
+    // 2. Do one thing: open the tray
+    openPage({ kind: 'finds' }, { save })
+
+    // 3. Check: no button, and twenty-four spaces with nothing in them
+    expect(finds).toBeNull()
+    screen.getByText('0 of 24')
+    expect(screen.getAllByRole('button', { name: 'Not found yet' })).toHaveLength(24)
   })
 
   it('goes back to the tab you came from', () => {

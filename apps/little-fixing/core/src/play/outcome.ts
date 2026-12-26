@@ -22,6 +22,9 @@ export type Page
     | { kind: 'stall' }
     /** Dov’s belt, with the next ten bits from your bag on it. */
     | { kind: 'sorting' }
+    /** The two games on the pier, once you have mended them. */
+    | { kind: 'pond' }
+    | { kind: 'claw' }
     | { kind: 'ticket' }
     | { kind: 'tram' }
     | { kind: 'railcar' }

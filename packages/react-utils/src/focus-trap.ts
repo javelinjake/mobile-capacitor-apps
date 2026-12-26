@@ -14,8 +14,16 @@ const TABBABLE = [
 /** Open traps, newest last. Only the newest one acts, so a dialog opened from a sheet does not fight it for focus. */
 const traps: HTMLElement[] = []
 
+/**
+ * What Tab can land on. Not a control that keeps its room but cannot be seen (`visibility: hidden`), nor one taken out of
+ * the order with `tabIndex={-1}`: if one of those came first or last, wrapping would send focus to it, the browser would
+ * refuse, and Tab would be stuck.
+ */
 function tabbables(container: HTMLElement) {
-  return [...container.querySelectorAll<HTMLElement>(TABBABLE)].filter(element => !element.closest('[hidden], [inert], [aria-hidden="true"]'))
+  return [...container.querySelectorAll<HTMLElement>(TABBABLE)].filter(element =>
+    element.tabIndex >= 0
+    && !element.closest('[hidden], [inert], [aria-hidden="true"]')
+    && getComputedStyle(element).visibility !== 'hidden')
 }
 
 /**
