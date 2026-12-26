@@ -16,11 +16,13 @@ const FROZEN = 4
 const TILE = 16
 /** Tiles there have to be between one and the next. */
 const APART = 5
+/** The first tile of the boards on the pier. A puddle does not lie half on the stones and half on them. */
+const BOARDS_FROM: Partial<Record<Room['id'], number>> = { pier: 7 }
 
 /** The same dips every time it rains: open ground, two tiles across, and nowhere near one another. */
 function dipsIn(room: Room): Tile[] {
   const level = room.map.flatMap((row, y) => [...row].map((_, x) => ({ x, y })))
-    .filter(({ x, y }) => isUnderTheSky(room, x, y) && isUnderTheSky(room, x + 1, y))
+    .filter(({ x, y }) => isUnderTheSky(room, x, y) && isUnderTheSky(room, x + 1, y) && x + 1 !== BOARDS_FROM[room.id])
     .sort((one, other) => scatter(one.x, one.y, 941) - scatter(other.x, other.y, 941))
   return level.reduce<Tile[]>((dips, tile) => dips.length < MOST && dips.every(({ x, y }) => Math.hypot(x - tile.x, y - tile.y) >= APART) ? [...dips, tile] : dips, [])
 }

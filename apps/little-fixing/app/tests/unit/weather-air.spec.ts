@@ -230,8 +230,9 @@ describe('what is in the air', () => {
     // 2. Do one thing: have it rain in June, and again in October
     const [june, october, dry] = [['June', 'rain'] as const, ['October', 'rain'] as const, ['June', 'dry'] as const].map(([month, weather]) => wet.map(id => puddlesIn(id, dressed(id, month, weather)).map(({ x, feet }) => `${x},${feet}`)))
 
-    // 3. Check: a few in each place, where they were, and none in the dry
+    // 3. Check: a few in each place, where they were, none in the dry, and none half on the pier and half off it
     expect(june!.every(spots => spots.length >= 3 && spots.length <= 7)).toBe(true)
+    expect(puddlesIn('pier', dressed('pier', 'June', 'rain')).filter(({ x }) => x < 112 && x + 28 > 112)).toEqual([])
     expect(october).toEqual(june)
     expect(dry!.flat()).toEqual([])
   })
