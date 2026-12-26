@@ -2,6 +2,7 @@ import type { mendingGame } from '@ld/little-fixing-core'
 import { bigDayWords, breakCalled, mendingGame as game, mendingRemarks, mendingThings, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { LONGEST_ASKED } from '@/features/big-days/mending-morning/words'
 import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
 import { standInCanvas } from '../canvas'
 import { openPage } from '../page'
@@ -204,6 +205,18 @@ describe('mending Morning', () => {
     const inOrder = ({ right, taped }: typeof mendingRemarks[number]) => [right[0], taped[0], ...right.slice(1, 6)].map(line => `${line!.who}: ${line!.words}`)
     expect(now).toEqual([...inOrder(mendingRemarks[0]), ''])
     expect(next).toEqual([...inOrder(mendingRemarks[1]), ''])
+  })
+
+  it('never has more to say on the side than the longest question, so nothing on the page is pushed down for it', () => {
+    // 1. Set up: everything anybody might say on the side
+    const said = mendingRemarks.flatMap(({ right, taped }) => [...right, ...taped]).map(({ who, words }) => `${who}: ${words}`)
+
+    // 2. Do one thing: find any that is longer than the room that is kept for it
+    const tooLong = said.filter(words => words.length > LONGEST_ASKED.length)
+
+    // 3. Check: none, so the room is only what the question wants
+    expect(tooLong).toEqual([])
+    expect(LONGEST_ASKED).toMatch(/\?$/)
   })
 
   it('costs nothing to look at and go away again, and counts as having been once you have seen to somebody', () => {
