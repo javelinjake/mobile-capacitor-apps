@@ -71,7 +71,7 @@ A near miss gives the same tick as a hit, and the button goes down the same for 
 - A thumb 10 points off A presses A, and one between A and B presses the nearer.
 - With A and B swapped, and at all three sizes, the corners are where the buttons are.
 - "Just tap" still walks when you tap the bottom left, or the corner that A and B are in.
-- With "Just tap", every door and every thing in every room can be tapped from close by, somewhere you can tap your way to, on the four sizes above, with every size of button on either side. On a phone of 568 by 320, every door. A new room is tested by itself.
+- With "Just tap", whichever way you come into a room, every door and every thing in it can be tapped from close by, somewhere you can tap your way to, on the four sizes above, with every size of button on either side. On a phone of 568 by 320, and in half of a split screen, every door and every job. A new room is tested by itself.
 - With "Just tap", a near miss of A with the printer behind it goes to the printer, and with the floor behind it is A. While somebody talks or a page is open it is always A or B.
 - With the switch off, bare ground does nothing and Pat still gets walked to.
 - In a real browser: no near miss starts a walk, and "Try again" can be pressed in half of a split screen.
