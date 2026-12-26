@@ -81,7 +81,7 @@ describe('a repair in several pieces', () => {
     press('Fill it for me')
 
     // 3. Check: four pieces with nowhere to be, and then they are on, and it can be handed in
-    expect(before).toEqual([4, 'Nothing on yet', true])
+    expect(before).toEqual([4, 'Empty', true])
     expect(pieces().every(piece => /On the plate/.test(piece.getAttribute('aria-label')!))).toBe(true)
     expect(screen.getByRole('button', { name: 'That’ll do' }).hasAttribute('disabled')).toBe(false)
   })

@@ -34,21 +34,24 @@ export function useSpread(page: PlatePage, save: Save, box: Box | null) {
     const on = thingsOn(spread, plate)
     const rows = rowsTaken(spread.size, on)
     const height = totalHeight(layings.map(({ things }) => things))
+    const others = whatElse(village, save, spread, plate)
+    const count = layings.reduce((sum, { things }) => sum + things.length, 0)
     const minutesOf = (squares: number) => plateMinutes(village, save, [{ block: [1, 1, squares] }])
     const says: Laying = {
       knack,
       box,
       left: left.length,
       hasRoom: left.some(({ block }) => waysRound(block).some(way => roomFor(rows, way))),
-      on: layings.reduce((sum, { things }) => sum + things.length, 0),
+      on: count,
       height,
       best,
       minutes: minutesOf(height),
       bestMinutes: minutesOf(best),
       isNeat: isPackedNeatly(village, save, layings),
+      isAlone: !box && count === 1 && others.repairs.length + others.forTheStall.length > 0,
       hasPopped,
     }
-    return { layings, says, minutesOf, else: whatElse(village, save, spread, plate) }
+    return { layings, says, minutesOf, else: others }
   }, [spread, plate, save, box, best, knack, hasPopped])
 
   function move(next: SpreadMove) {

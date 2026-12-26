@@ -111,7 +111,7 @@ function OneThing({ page: at, shown: { save }, style, play, wanted, onOther }: P
 
   // Nothing in a finish goes on a plate with other things.
   const sharedIn = isJob ? plastic : look === 'plain' ? salePlastic(village, save, item) : null
-  const thing = sharedIn && toShare(village, save, at, wanted)
+  const thing = sharedIn && toShare(village, save, at, wanted, sharedIn)
   const share = thing
     ? (
         <button

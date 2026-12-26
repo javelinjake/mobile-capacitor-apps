@@ -125,17 +125,19 @@ export function minutesFor(village: Village, save: Save, at: At, wanted: Wanted)
 }
 
 /**
- * What a plate of your own would begin with, now that you know what a plate is: a repair, once there is something for it to
- * share with, or something for the stall, which can always do with more. Null for what has a plate to itself.
+ * What a plate of your own would begin with in this plastic, now that you know what a plate is: a repair, once there is
+ * something for it to share with, or something for the stall, which can always do with more. Null for what has a plate to
+ * itself. A box is not company from this side: its plate is where a repair joins it.
  */
-export function toShare(village: Village, save: Save, { printer, bench }: At, { item, for: whoFor }: Wanted): ToLay | null {
+export function toShare(village: Village, save: Save, { printer, bench }: At, { item, for: whoFor }: Wanted, plastic: PlasticId): ToLay | null {
   const isFree = !bench && save.printers.some(({ id, kind }) => id === printer && kind !== 'travelling')
   if (!isFree || save.skills.plate === undefined)
     return null
+  const forTheStall = stallThings(village, save, plastic)
   if (whoFor === 'stall')
-    return stallThings(village, save, salePlastic(village, save, item)).find(thing => thing.item === item) ?? null
+    return forTheStall.find(thing => thing.item === item) ?? null
   const repairs = repairsToLay(village, save)
-  const hasCompany = repairs.length > 1 || boxesToLay(save).length > 0 || hasStall(save)
+  const hasCompany = repairs.length > 1 || forTheStall.length > 0
   return whoFor === 'job' && hasCompany ? repairs.find(repair => repair.item === item) ?? null : null
 }
 

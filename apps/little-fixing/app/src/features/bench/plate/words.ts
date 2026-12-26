@@ -34,4 +34,4 @@ export function sayingFor(state: PlateState, knack: Knack, hasPopped: boolean): 
 export const LONGEST = [POPPED, begin(8, 'new'), NO_ROOM, STANDING, NEAT].reduce((longest, words) => words.length > longest.length ? words : longest)
 
 /** How long it would take like this, or nothing while there is nothing on. */
-export const longFor = (minutes: number, state: PlateState): string => tallest(laidOf(state)) === 0 ? 'Nothing on yet' : told.howLong(minutes)
+export const longFor = (minutes: number, state: PlateState): string => tallest(laidOf(state)) === 0 ? 'Empty' : told.howLong(minutes)

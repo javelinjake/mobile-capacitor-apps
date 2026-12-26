@@ -92,7 +92,7 @@ export function PlatePanel({ page, shown: { save }, style, play }: PageProps<'pl
   const hasTabs = spread.plates > 1 || (spreading.canHaveAnother && !says.hasRoom)
   return (
     <MatPage
-      title={box ? boxName(box) : 'A plate of your own'}
+      title={box ? boxName(box) : 'Your own plate'}
       beside={<p className="shrink-0 text-2xl leading-none text-primary" data-testid="takes">{minutes ? told.howLong(minutes) : 'Empty'}</p>}
       picture={(
         <PlateBoard
@@ -123,7 +123,7 @@ export function PlatePanel({ page, shown: { save }, style, play }: PageProps<'pl
           <button type="button" className="btn btn-primary lf-go flex-1" disabled={!first} onClick={print}>
             <span>{toBench ? 'To the bench' : !printer || reason ? 'Leave it ready' : layings.length > 1 ? 'Print the first' : 'Print it'}</span>
             {' '}
-            <span className="text-sm">{!first ? 'Nothing on yet' : printer && !reason ? `Ready at ${readyAt(save, plateMinutes(village, save, first.things))}` : reason ? 'To print later' : 'For the next free printer'}</span>
+            <span className="text-sm">{!first ? 'Nothing on yet' : printer && !reason ? `Ready at ${readyAt(save, plateMinutes(village, save, first.things))}` : 'To print later'}</span>
           </button>
         </>
       )}

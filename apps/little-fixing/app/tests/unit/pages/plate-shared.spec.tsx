@@ -9,6 +9,8 @@ import { openPage } from '../page'
 const FULL = { PLA: 30, PETG: 30, TPU: 30, ASA: 30, Nylon: 30 }
 const mended = (...parts: string[]): Save['fitted'] => Object.fromEntries(parts.map(part => [part, { day: 1, plastic: 'ASA', pieces: 1 }]))
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+const QUICKER = 'It’s quicker on its own. The plus adds something.'
+const says = () => within(screen.getByRole('dialog')).getByRole('status').textContent
 const takes = () => screen.getByTestId('takes').textContent
 const printing = (save: Save) => save.printers[0]!.job!.plate!.map(({ print }) => print)
 
@@ -38,6 +40,32 @@ describe('a plate with room left on it', () => {
     // 3. Check: there was nothing to share before the plastic was chosen, and now both are printing in it, together
     expect(beforeChoosing).toBeNull()
     expect(printing(shown().save).map(({ part, plastic }) => `${part} ${plastic}`).toSorted()).toEqual(['crane-switch PETG', 'radio-knob PETG'])
+  })
+
+  it('says that one thing is quicker on its own, until there is something with it', () => {
+    // 1. Set up: a repair on a plate of its own, with another waiting that could go with it
+    openPage({ kind: 'plate', printer: 'printer-1', start: { plastic: 'PETG', thing: { item: 'radio-knob', block: [2, 2, 1] } } }, { save: { spools: FULL, asked: ['radio-knob', 'crane-switch'], measured: ['radio-knob', 'crane-switch'], skills: { layer: 9, fit: 9, plate: 1 }, settled: { 'radio-knob': { fit: 'neat' }, 'crane-switch': { fit: 'neat', layer: 'neat' } } } })
+    const alone = says()
+
+    // 2. Do one thing: add the other one
+    press('Add something else')
+    press(/^Crane switch/)
+
+    // 3. Check: it said so while there was one, and does not now that there are two
+    expect(alone).toBe(QUICKER)
+    expect(says()).not.toBe(QUICKER)
+  })
+
+  it('is not offered to a repair whose only company is a box, which has a plate of its own to join', () => {
+    // 1. Set up: one repair to print, no stall, and a box in the same plastic
+    openPage({ kind: 'printer', printer: 'printer-1', item: 'radio-knob' }, { save: { spools: FULL, boxes: [boxOf('box-1', ['cable-clips'], { plastic: 'PETG' })], nextBox: 9, asked: ['radio-knob'], measured: ['radio-knob'], skills: { layer: 9, fit: 9, plate: 1 }, settled: { 'radio-knob': { fit: 'neat' } } } })
+
+    // 2. Do one thing: say what it is made in
+    fireEvent.click(screen.getByRole('radio', { name: /^PETG/ }))
+
+    // 3. Check: nothing offers a plate that nothing else could go on, and it can be printed
+    expect(screen.queryByRole('button', { name: /^Share a plate/ })).toBeNull()
+    screen.getByRole('button', { name: /^Print it/ })
   })
 
   it('goes by way of the bench for a first layer, and starts when that is down', () => {

@@ -22,6 +22,8 @@ export interface Laying {
   minutes: number
   bestMinutes: number
   isNeat: boolean
+  /** The one thing on a plate of your own, with something else that could join it. */
+  isAlone: boolean
   /** The last thing that was turned had no room, and is beside the plate again. */
   hasPopped: boolean
 }
@@ -29,6 +31,7 @@ export interface Laying {
 const POPPED = 'No room that way round. It’s beside the plate.'
 const EMPTY = { new: 'Drag them on. They all print at once.', other: 'Drag them on. A tap turns one over.' }
 const OWN = 'Whatever’s on it prints at once.'
+const ALONE = 'It’s quicker on its own. The plus adds something.'
 const FLAT = 'All lying down. That’s as quick as it gets.'
 const NEAT = 'Nobody could lay them any quicker.'
 const TALLEST = 'It takes as long as the tallest thing on it.'
@@ -40,7 +43,7 @@ const noRoom = (left: number) => `No room for the last ${left === 1 ? 'one' : co
 const slower = (minutes: number, best: number) => `All on, in ${hoursInShort(minutes)}. It can be done in ${hoursInShort(best)}.`
 
 /** What the page has to say now. It is one line or two, and never tells you which one to turn. */
-export function sayingFor({ knack, box, left, hasRoom, on, height, best, minutes, bestMinutes, isNeat, hasPopped }: Laying): string {
+export function sayingFor({ knack, box, left, hasRoom, on, height, best, minutes, bestMinutes, isNeat, isAlone, hasPopped }: Laying): string {
   if (hasPopped)
     return POPPED
   if (on === 0)
@@ -51,14 +54,14 @@ export function sayingFor({ knack, box, left, hasRoom, on, height, best, minutes
     return height > 1 && (knack === 'new' || knack === 'learning') ? TALLEST : toGo(left, knack)
   }
   if (!box)
-    return OWN
+    return isAlone ? ALONE : OWN
   if (isNeat || height <= best)
     return knack === 'new' ? FLAT : NEAT
   return slower(minutes, bestMinutes)
 }
 
 /** Room is kept for the longest of them. */
-export const LONGEST = [POPPED, EMPTY.new, OWN, FLAT, NEAT, TALLEST, noRoom(12), slower(1230, 1050)].reduce((longest, words) => words.length > longest.length ? words : longest)
+export const LONGEST = [POPPED, EMPTY.new, OWN, ALONE, FLAT, NEAT, TALLEST, noRoom(12), slower(1230, 1050)].reduce((longest, words) => words.length > longest.length ? words : longest)
 
 /** Why the first of them cannot go on this printer now, in a line. */
 export function whyNotStart(reason: WhyNot, plastic: PlasticId, has: number): string {
