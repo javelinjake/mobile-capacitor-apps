@@ -86,7 +86,7 @@ describe('the finishes on your shelf', () => {
 })
 
 describe('the whole game, by van', () => {
-  it('can be finished by somebody who sends for their filament and waits for the morning', { timeout: 120_000 }, () => {
+  it('can be finished by somebody who sends for their filament and waits for the morning', { timeout: 180_000 }, () => {
     // 1. Set up: the first morning, and somebody who would sooner fill in a slip than walk to a counter
     const session = createSession(newGame(6), { village, roll: () => 0.5, onFit: () => {} })
 

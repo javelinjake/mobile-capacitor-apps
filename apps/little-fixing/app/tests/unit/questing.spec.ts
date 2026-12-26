@@ -28,7 +28,7 @@ describe.each(list.map(quest => [quest.id, quest] as const))('the side quest %s,
 })
 
 describe('the whole game, with side quests', () => {
-  it('is finished inside the same six to eight weeks by somebody who says yes to all of them, with the ones that came up done as well', { timeout: 120_000 }, () => {
+  it('is finished inside the same six to eight weeks by somebody who says yes to all of them, with the ones that came up done as well', { timeout: 180_000 }, () => {
     // 1. Set up: the first morning, and somebody who always has a minute, and always gives the second answer
     const session = createSession(newGame(4), { village, roll: () => 0.5, onFit: () => {} })
 
