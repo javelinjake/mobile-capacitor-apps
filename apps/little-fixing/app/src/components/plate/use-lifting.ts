@@ -2,7 +2,7 @@ import type { PointerEvent } from 'react'
 import type { Held, Shown } from '@/world/art/plate/paint-plate'
 import type { PlatePlan } from '@/world/art/plate/plan'
 import { isOverPlate, landing } from '@ld/little-fixing-core'
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { areaOf, isOnBed, squareAt, thingAt } from '@/world/art/plate/plan'
 
 /** Points a finger can wander and still have only tapped. */
@@ -73,6 +73,24 @@ export function useLifting({ plan, things, pixel, onPut, onLift, onTap, onBare }
     hold(null)
   }
 
+  // Escape puts back what is in your hand. The page listens for it too, to close, and would take the whole plate with it,
+  // so this has to hear it first, wherever on the page the focus is.
+  const isHolding = held !== null
+  useEffect(() => {
+    if (!isHolding)
+      return
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== 'Escape')
+        return
+      event.stopPropagation()
+      finger.current = null
+      latest.current = null
+      setHeld(null)
+    }
+    window.addEventListener('keydown', onKeyDown, true)
+    return () => window.removeEventListener('keydown', onKeyDown, true)
+  }, [isHolding])
+
   function drag({ from, grip }: Finger, thing: Shown, at: Spot, isMouse: boolean) {
     const moved = Math.hypot(at.x - from.x, at.y - from.y)
     if (!latest.current && moved * pixel < TAP)
@@ -102,7 +120,6 @@ export function useLifting({ plan, things, pixel, onPut, onLift, onTap, onBare }
     held,
     /** Whether a press is only the one that a browser makes of a finger that has done what it did. A key and a screen reader press the same buttons, and theirs count. */
     isStray: useCallback((event: { timeStamp: number }) => event.timeStamp - liftedAt.current < PRESS_AFTER, []),
-    letGo,
     handlers: {
       onPointerDown(event: PointerEvent<HTMLElement>) {
         if (finger.current || event.button > 0 || (event.target as HTMLElement).closest('[data-more]'))
@@ -121,9 +138,10 @@ export function useLifting({ plan, things, pixel, onPut, onLift, onTap, onBare }
       },
       onPointerUp(event: PointerEvent<HTMLElement>) {
         const [now, was] = [finger.current, latest.current]
+        // Even after Escape: the browser presses whatever is under it all the same.
+        liftedAt.current = event.timeStamp
         if (now?.pointer !== event.pointerId)
           return
-        liftedAt.current = event.timeStamp
         letGo()
         const at = spot(event)
         if (was)

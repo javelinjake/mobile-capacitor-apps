@@ -1,44 +1,9 @@
-import type { Save } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { onBed, planPlate } from '@/world/art/plate/plan'
-import { boxOf } from '../box'
 import { standInCanvas } from '../canvas'
 import { FingerEvent } from '../finger'
+import { besideAt, block, drag, finger, GAME, labelOf, openPlate, press, squareAt, takes } from '../on-a-plate'
 import { openPage } from '../page'
-
-const done = (...parts: string[]): Save['fitted'] => Object.fromEntries(parts.map(part => [part, { day: 1, plastic: 'ASA', pieces: 1 }]))
-/** A cube, which is two high whichever way up it is, and two flat things. */
-const THINGS = ['fender-plugs', 'crane-switch', 'cable-clips']
-const FULL = { PLA: 9, PETG: 9, TPU: 9, ASA: 9, Nylon: 9 }
-const box = boxOf('box-1', THINGS, { plastic: 'PETG', note: 5 })
-const GAME: Partial<Save> = { day: 3, minute: 9 * 60, spools: FULL, fitted: done('gate-handle'), boxes: [box], nextBox: 9 }
-
-const open = (save: Partial<Save> = GAME) => openPage({ kind: 'plate', printer: 'printer-1', box: 'box-1' }, { save })
-const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
-const block = (name: string) => screen.getByRole('button', { name: new RegExp(`^${name}\\.`) })
-const labelOf = (name: string) => block(name).getAttribute('aria-label')
-const takes = () => screen.getByTestId('takes').textContent
-
-/** Where things are on the page, which with nothing drawn is as big as an ordinary phone, two points to a pixel. */
-const plan = planPlate(187, 250, 5, box.pieces.map(({ item }, id) => ({ id, block: item === 'fender-plugs' ? [2, 2, 2] : item === 'crane-switch' ? [3, 2, 1] : [3, 1, 1] })))
-const inPoints = ({ x, y }: { x: number, y: number }) => ({ clientX: x * 2, clientY: y * 2 })
-function besideAt(id: number) {
-  const { x, y, width, height } = plan.places.get(id)!
-  return { x: x + width / 2, y: y + height / 2 }
-}
-/** The middle of a square, counted from the back left corner. */
-const squareAt = (x: number, y: number) => onBed(plan, { x: x + 0.5, y: y + 0.5 })
-function finger(type: 'pointerdown' | 'pointermove' | 'pointerup', at: { x: number, y: number }) {
-  return fireEvent(screen.getByRole('group', { name: /^The plate/ }), new FingerEvent(type, { bubbles: true, cancelable: true, ...inPoints(at) }))
-}
-function drag(from: { x: number, y: number }, to: { x: number, y: number }, letsGo = true) {
-  finger('pointerdown', from)
-  finger('pointermove', { x: (from.x + to.x) / 2, y: (from.y + to.y) / 2 })
-  finger('pointermove', to)
-  if (letsGo)
-    finger('pointerup', to)
-}
 
 beforeEach(() => {
   vi.stubGlobal('PointerEvent', FingerEvent)
@@ -53,7 +18,7 @@ afterEach(() => {
 describe('laying out a plate', () => {
   it('puts a thing where you drag it, and says where that is and how long it takes', () => {
     // 1. Set up: a box of three, with all of it beside the plate
-    open()
+    openPlate()
     const before = [labelOf('Crane switch'), takes()]
 
     // 2. Do one thing: drag the crane switch into the middle of the plate
@@ -67,7 +32,7 @@ describe('laying out a plate', () => {
 
   it('takes a thing off again when you drag it away from the plate', () => {
     // 1. Set up: the crane switch is on the plate
-    open()
+    openPlate()
     drag(besideAt(1), squareAt(2, 3))
     const was = labelOf('Crane switch')
 
@@ -81,7 +46,7 @@ describe('laying out a plate', () => {
 
   it('leaves everything as it was when the finger is taken away by the phone', () => {
     // 1. Set up: the crane switch is in the air, over the plate
-    open()
+    openPlate()
     drag(besideAt(1), squareAt(2, 3), false)
 
     // 2. Do one thing: a call comes in
@@ -93,7 +58,7 @@ describe('laying out a plate', () => {
 
   it('turns a thing over with a tap, and the time goes up with it', () => {
     // 1. Set up: the cable clips are lying down on the plate
-    open()
+    openPlate()
     drag(besideAt(2), squareAt(2, 2))
     const before = takes()
 
@@ -111,7 +76,7 @@ describe('laying out a plate', () => {
 
   it('says so when you tap a cube, which looks no different for being turned, and forgets it at the next thing you do', () => {
     // 1. Set up: a box with a cube in it
-    open()
+    openPlate()
     const says = () => within(screen.getByRole('dialog')).getByRole('status').textContent
 
     // 2. Do one thing: tap the cube, and then something else
@@ -126,7 +91,7 @@ describe('laying out a plate', () => {
 
   it('can be done with the keys: the arrows move a thing, A turns it and B puts it back', () => {
     // 1. Set up: a box of three, and the focus on the crane switch
-    const { shown } = open()
+    const { shown } = openPlate()
     const on = block('Crane switch')
     on.focus()
 
@@ -149,7 +114,7 @@ describe('laying out a plate', () => {
 describe('what happens to a plate that is laid out', () => {
   it('is filled for you with one press, and goes on the printer with another', () => {
     // 1. Set up: a box of three
-    const { shown } = open()
+    const { shown } = openPlate()
 
     // 2. Do one thing: have it filled, and print it
     press('Fill it for me')
@@ -163,7 +128,7 @@ describe('what happens to a plate that is laid out', () => {
 
   it('costs nothing to leave: what you had moved is not kept, and nothing is printed', () => {
     // 1. Set up: a box of three, and one of them on the plate
-    const { shown } = open()
+    const { shown } = openPlate()
     const before = shown().save
     drag(besideAt(1), squareAt(2, 3))
 
@@ -189,7 +154,7 @@ describe('what happens to a plate that is laid out', () => {
 
   it('has room for a repair in it as well, and says who that is for', () => {
     // 1. Set up: the same box, and Pat’s radio knob measured and not printed
-    const { shown } = open({ ...GAME, asked: ['radio-knob'], measured: ['radio-knob'] })
+    const { shown } = openPlate({ ...GAME, asked: ['radio-knob'], measured: ['radio-knob'] })
     press('Add something else')
     const page = within(screen.getByRole('dialog', { name: 'Room for one more' }))
 

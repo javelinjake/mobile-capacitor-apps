@@ -88,7 +88,7 @@ export function PlateBoard({ size, plastic, things, places = things, takes, isNe
       onPut(thing.id, at)
   }
 
-  const { held, isStray, letGo, handlers } = useLifting({
+  const { held, isStray, handlers } = useLifting({
     plan,
     things,
     pixel,
@@ -122,10 +122,6 @@ export function PlateBoard({ size, plastic, things, places = things, takes, isNe
   })
 
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
-    if (held && event.key === 'Escape') {
-      event.stopPropagation()
-      return letGo()
-    }
     const id = (event.target as HTMLElement).closest<HTMLElement>('[data-block]')?.dataset.block
     const thing = things.find(one => `${one.id}` === id)
     if (!thing || event.ctrlKey || event.metaKey || event.altKey)
