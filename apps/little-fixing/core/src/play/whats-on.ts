@@ -140,10 +140,14 @@ export function whatsOn(village: Village, save: Save, day: number, here: RoomId 
   ]
 }
 
-/** The next day with something down for it, for one with nothing. As far as the page goes, and never one that is over. */
+/**
+ * The next day with something down for it, for one with nothing, and never one that is over. It looks a month past the end
+ * of the page, so that the last days on it have something to look forward to as well: every month has a big day.
+ */
 export function nextWithSomethingOn(village: Village, save: Save, day: number): { day: number, first: OnADay } | null {
-  for (const later of daysOnThePage(save)) {
-    const [first] = later > Math.max(day, save.day) ? whatsOn(village, save, later) : []
+  const end = firstOfTheMonth(save.day) + DAYS_ON_THE_PAGE + DAYS_IN_A_MONTH
+  for (let later = Math.max(day, save.day) + 1; later < end; later++) {
+    const [first] = whatsOn(village, save, later)
     if (first)
       return { day: later, first }
   }

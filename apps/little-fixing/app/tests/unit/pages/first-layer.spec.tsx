@@ -26,10 +26,10 @@ const FLAP = 'letterbox-flap'
 const PRINTER = 'printer-1'
 const PLASTIC = { PLA: 4, PETG: 4, TPU: 4, ASA: 4, Nylon: 4 }
 
-/** At the first layer of the letterbox flap, about to go on in PETG, with this many neat ones behind you. */
+/** The second morning, at the first layer of the letterbox flap, about to go on in PETG, with this many neat ones behind you. */
 function layingIt(neatSoFar: number, patch: Partial<Save> = {}) {
   const page: AppPage = { kind: 'printer', printer: PRINTER, item: FLAP, plastic: 'PETG' }
-  const made = openPage(page, { save: { asked: [FLAP], measured: [FLAP], spools: PLASTIC, skills: { layer: neatSoFar }, ...patch } })
+  const made = openPage(page, { save: { day: 2, asked: [FLAP], measured: [FLAP], spools: PLASTIC, skills: { layer: neatSoFar }, ...patch } })
   fireEvent.click(screen.getByRole('button', { name: /^Print it/ }))
   // Long enough to have looked at it: a press before that is the rest of a double tap.
   wait(500)
@@ -234,7 +234,7 @@ describe('laying the first line', () => {
   it('takes no notice of the second half of a double tap on the button that opened it', () => {
     // 1. Set up: on the printer’s page, about to print
     const page: AppPage = { kind: 'printer', printer: PRINTER, item: FLAP, plastic: 'PETG' }
-    openPage(page, { save: { asked: [FLAP], measured: [FLAP], spools: PLASTIC, skills: { layer: 1 } } })
+    openPage(page, { save: { day: 2, asked: [FLAP], measured: [FLAP], spools: PLASTIC, skills: { layer: 1 } } })
     press(screen.getByRole('button', { name: /^Print it/ }).textContent!)
     wait(100)
     const before = said()

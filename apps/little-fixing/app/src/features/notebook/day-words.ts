@@ -86,6 +86,22 @@ function nextWords(save: Save, day: number): string[] {
   return next ? [`Next is ${inShort(next.first)}, ${whenWords(save, next.day)}.`] : []
 }
 
+/** For a day to come with nothing on it. They take it in turns, so that no two empty days together say the same. */
+const NOTHING_YET = [
+  'Nothing down for it yet.',
+  'A clean page. Nobody has asked for it.',
+  'Nothing on. That’s never stopped anybody.',
+  'An empty square, with room for something in it.',
+  'Nothing yet. Something will come loose.',
+]
+/** And for one that is over. */
+const NOTHING_DONE = [
+  'Nothing written down. It was a good day for it.',
+  'Not a word. You must have been busy.',
+  'Nothing written down. Some days are like that.',
+]
+const inTurn = (lines: string[], day: number) => lines[day % lines.length]!
+
 export interface DayWords {
   title: string
   lines: string[]
@@ -99,7 +115,7 @@ export function dayWords(save: Save, day: number, here: RoomId | null = null): D
   const title = monthOf(day) === monthOf(save.day) ? dayName(day) : `${dayName(day)} in ${monthOf(day)}`
   if (lines.length > 0)
     return { title, lines }
-  return { title, lines: day < save.day ? ['Nothing written down. Some days are like that.'] : ['Nothing down for it yet.', ...nextWords(save, day)] }
+  return { title, lines: day < save.day ? [inTurn(NOTHING_DONE, day)] : [inTurn(NOTHING_YET, day), ...nextWords(save, day)] }
 }
 
 /** The pictures on a day, the one that matters most first. Nothing for what is only about this minute. */

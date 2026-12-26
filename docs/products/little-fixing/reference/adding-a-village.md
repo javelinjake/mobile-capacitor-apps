@@ -21,7 +21,7 @@ The check only proves that everything is there. The tests at the end prove that 
 | | File | What goes in it |
 | --- | --- | --- |
 | 1 | `rules/types.ts` | The id in `VillageId`, and a row of three people in `VillagePerson`. `SetId` has it already. |
-| 2 | `rules/villages.json` | A block: the first day (`from`), three rooms, three people, the three lists of jobs, how many open the side quest, and what it `gives`. |
+| 2 | `rules/villages.json` | A block: the first day (`from`), three rooms, three people, the three lists of jobs, how many of the six are on the go at a time (`jobsAtOnce`), how many open the side quest, and what it `gives`. The six come up in the order they are written: put one from each of the three people first, and small ones, so that somebody with a travelling printer mends something on the first visit. |
 | 3 | `rules/parts/<id>.json`, and a line in `rules/parts/index.ts` | The eleven jobs. Ordinary parts, each with `set` and `area` both the village's id, `number` 1 to 11, and `skills`, `fit`, `way`, `gears` from the plan's table. The clue has to point at one plastic, and any job with a `fit` needs a `fitClue`, which points at how tight without naming it. The six have `"findAfter": []`, so you can take them on by looking at them. The other five have none: the story turns on them, and somebody has to ask. |
 | | `bench/shapes.ts` and `bench/boards.ts` | A drawing for each job with a `shape`, and a board of pegs for each with `gears`. The ones in the plan are in there already. `check` solves them. |
 | 4 | `places/types.ts` | A row of three rooms in `RoomId`. |
@@ -69,8 +69,8 @@ A sprite that `isLit` is drawn over everything, whatever stands in front of it. 
 ## How it goes, whichever village it is
 
 - The railcar comes out the morning after the ticket machine gear is in, and not before the first village's first day. It goes out from eight until six. Home, it always goes. Nodding off anywhere wakes you up at home.
-- The six jobs can be done in any order. Four of them open the side quest, whose three come one after another. The last of those opens the two big ones together. `isItsTurn` and `whatIsNext` say so, and nothing else decides it.
-- People in a village ask again the same morning. At home they wait three days, but nobody rides for an hour to be told to come back. None of them ever names a day either, so nobody there stops you sleeping in. Your table there does, on its day, for as long as there is something to put on it and time to get to it.
+- Three of the six jobs are there for you at a time, and another comes up as each is mended. Looking into a fourth says that it can wait. Four of them open the side quest, whose three come one after another. The last of those opens the two big ones together. `isItsTurn` and `whatIsNext` say so, and nothing else decides it.
+- People in a village ask again the same morning. At home they leave it one, two or three mornings, but nobody rides for an hour to be told to come back. None of them ever names a day either, so nobody there stops you sleeping in. Your table there does, on its day, for as long as there is something to put on it and time to get to it.
 - A village’s jobs are like any others at the bench and on the pegboard: they can go in wrong, show it, and be done again for a brass hook.
 - `village.parts` is the sixty at home and never grows. `everyPart(village)` is those and all the extras. The ending, the pegboard's sixty and the count at home use the first. Anything about one part uses the second.
 - The parts from a village cannot be printed again to sell.

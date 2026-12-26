@@ -120,10 +120,11 @@ interface Quest {
 
 ### Who asks, and when
 
-- At most two are waiting at once, and no two are begun on one day. "Not now" is free, and they ask again three mornings later. Backing out of the page any way at all, with B, Escape or Back, is a "Not now".
+- At most two are waiting at once, and no two are begun on one day. "Not now" is free, and they ask again in one short line, three mornings later, then a week later, and then every fortnight. The notebook has everything you have put off, by name, under "For another day". Backing out of the page any way at all, with B, Escape or Back, is a "Not now".
+- What a choice sends away for good (the bottle that goes out to sea, the watch) is finished with. It cannot split or be done again, and one you were making again goes with it (`letGoOfTheGone`).
 - A quest that could not go on, in a save that has got in a muddle, is let go of along with its part, so whoever it was asks again.
 - Nobody asks on a day they have a repair to ask you for, or one of theirs is in your notebook. Side quests come under the repairs in the notebook, and the line at the bottom of the screen only mentions a new one when there is no repair, order or box to be getting on with.
-- **A side quest is a reason to get up.** You cannot sleep in with one to go and do, or with somebody waiting to ask. Once you have told somebody "Not now" you can sleep in until that one is asked again, whoever else is waiting, so a player who wants none of them loses no lie-ins.
+- **A side quest is a reason to get up.** You cannot sleep in with one to go and do, or with somebody waiting to ask. Once you have told somebody "Not now", nobody’s new one gets you up or is mentioned at the bottom of the screen for three mornings, so a player who wants none of them loses no lie-ins. One you have turned down twice is never mentioned again: whoever has it goes behind everybody else in the queue and waits, with a bubble over their head, for you to walk up.
 - When there is a choice of who to send you to, somebody with a repair comes first, then Len with the ticket, then somebody with a side quest.
 - The calendar has the side quests you are in the middle of, by name, and what you made for one on the day it went in. It never says when one will come up, or be asked again.
 - The sledge and the icy steps are only asked about in January, and five minutes in March, so those are asked first when their month comes. One you have begun can be finished in any month, and there is only ice on the steps while there is ice.

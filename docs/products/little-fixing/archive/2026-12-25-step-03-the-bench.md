@@ -56,12 +56,15 @@ Which is which:
 - **Comes off:** reel handle, salt shaker lid, hose joint, skylight catch, telescope focus knob.
 - **Turns:** hatch catch, big wheel gear, water butt tap, seed drill wheel, ghost train jaw, canteen urn tap, lens gear.
 
-- While you are learning, and nothing is lit, the page says Dov's rule of thumb again: "A bit if it stays, more if it comes off, more again if it turns." Which of the three this one is, is the puzzle. The widest stop is never right, so nobody says "the most".
+- While you are learning, and nothing is lit, the page says Dov's rule of thumb again: "A bit to stay, more to come off, more again to turn." Which of the three this one is, is the puzzle. The widest stop is never right, so nobody says "the most".
 - One stop out works, and says nothing. Two or more out is a mistake you can see: too tight goes on with a mallet and squeaks, too loose rattles. Something that stays put can only be too loose: there is no stop two below 0.1.
-- **"Print a test ring"**: one print of plastic and 15 minutes, and every stop that is two or more out is crossed off. It uses whatever plastic you have most of, and is remembered, so one is enough for a part.
+- **"Test ring"**: one print of plastic and 15 minutes, and every stop that is two or more out is crossed off. It uses the cheapest plastic you have a print of, and is remembered, so one is enough for a part. The button is in sight on the smallest phone, either way up.
+- What you made of the thing you measured is said between the callipers and this page. After the page it sounded like an answer to how much room you had left.
 - Each fit repair gets a second clue saying which of the three it is. `check` tests that the words point at one.
 
 ## The first layer
+
+Nobody is asked for one on the first day, not even on a printer they have just bought: that day has the house jobs and the high street in it, and a first layer looks after itself until the next (`fromDay` in `bench/numbers.json`).
 
 A line of plastic is going down on a bed that is not quite flat. **Hold to lower the nozzle, let go to raise it, and keep the line the right thickness.** About eight seconds.
 
@@ -97,7 +100,7 @@ Nobody is cross, nothing shuts, and it always counts as mended.
 | Wrong way up (step 5) | It snaps the first time it is used, and is tied up with string | At once |
 | Not quite the shape (step 5) | A bit sticks out | At once |
 
-Five effects drawn once and used for every part: droop, squeak, rattle, string, sticking out. `world/cracked.ts` says which one and when it moves, and `world/art/showing.ts` draws it. "Steady lights" keeps all five still. Each repair has one line for each thing that can go wrong with it, in `core/src/story/mistakes.ts`. You get it as it goes in, and whenever you look at it. Whoever has it says something kind about it now and then, when they are not waiting for anything.
+Five effects drawn once and used for every part: droop, squeak, rattle, string, sticking out. `world/cracked.ts` says which one and when it moves, and `world/art/showing.ts` draws it. "Steady lights" keeps all five still. Each repair has one line for each thing that can go wrong with it, in `core/src/story/mistakes/`: `sixty.ts` for the repairs and `quests.ts` for the side quests. A village has its own, in `story/villages/<id>/bench.ts`. You get it as it goes in, and whenever you look at it. Whoever has it says something kind about it now and then, when they are not waiting for anything.
 
 ## Prints that grow
 

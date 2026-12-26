@@ -16,7 +16,7 @@ From the owner, 25 December 2026: "going to different villages and fixing certai
 
 ## How each one goes
 
-1. **Six jobs** anybody will tell you about.
+1. **Six jobs** anybody will tell you about, three at a time. Another comes up as each is mended, so nobody goes home from the first visit with six things to do and nothing done.
 2. When four are done, people start to trust you, and **its side quest** opens: three jobs, one after the other, that turn out to be about the same thing.
 3. That opens **the big one**: two jobs that put right what is wrong with the whole village.
 4. All 11 done: a scene with everybody in it, a design, and **a reward that changes how you play at home**.
@@ -55,12 +55,12 @@ The lane, the tea room, the clock tower. **Hilda** runs the tea room and speaks 
 
 **As built, 26 December 2026.** Much Rattling, the railcar and the frame for the other two are done; Nether Creak and Great Wobbling are still to come. Settled along the way:
 
-- Nobody in a village makes you wait three mornings before they ask again, as people at home do.
+- Nobody in a village makes you wait a morning or more before they ask again, as people at home do.
 - The two big jobs open together, after the third side job, and can go in either way round.
 - The last scene is a page of its own that fills the screen. It counts as seen when you close it.
 - The table in the lane is Wednesday from eleven until five, out of the same box as the pier's, once a day. Hilda minds it if you leave.
 - What you make for a village cannot be printed again to sell.
-- The six jobs can be taken on by looking at them. The side quest and the big two have to be asked for, so nobody can mend one and miss why.
+- The six jobs can be taken on by looking at them, once there is room for another: until then it says that it can wait. One from each of the three people comes first, and all three of those are small enough for the travelling printer, so they can be mended on the day. If you go home without one, Arthur mentions it on the way. The side quest and the big two have to be asked for, so nobody can mend one and miss why.
 - If everybody is waiting for you there, the line at the bottom says so before it says to go home, and so do the railcar's page and the map. At home it says so when there is nothing nearer to do.
 - The last scene waits until nothing there is cracked. Once Cyril has heard the clock, you hear it on every hour.
 - The year goes by down there as well: two things at least in the lane for every month but May, snow on the viaduct and the tower, rain on the tea room's tiles, a jug on Hilda's sill, and a field on the way there that is ripe, cut, dug and coming up again. The socks never move in the wind. There are five pegs to each.
@@ -115,7 +115,7 @@ The platform, the café, the top station. **Morwenna** drives the cable car and 
 
 ## In code
 
-- `villages.json`: `id`, `from`, `rooms`, `people`, `opensSideAt`, the three lists, `gives`. The jobs are ordinary parts in `core/src/rules/parts/<id>.json`, with `set` and `area` both the village's own id, so asking, measuring, printing, fitting, neat jobs and mistakes all work without new rules.
+- `villages.json`: `id`, `from`, `rooms`, `people`, `jobsAtOnce`, `opensSideAt`, the three lists, `gives`. The jobs are ordinary parts in `core/src/rules/parts/<id>.json`, with `set` and `area` both the village's own id, so asking, measuring, printing, fitting, neat jobs and mistakes all work without new rules.
 - The pegboard's 60 stay 60. Each village has its own row of 11.
 - `core/src/rules/villages.ts` (what is open, what is next), `core/src/places/villages/<id>.ts`, `core/src/story/villages/<id>/`, `app/src/world/art/villages/<id>/` and `app/src/world/places/villages/<id>/`. Every file, in order: [adding a village](../reference/adding-a-village.md). `pnpm --filter @ld/little-fixing-core check` says what one is still missing.
 - The railcar is a page like the tram's: home and every village, and what you know about each. The same is on the notebook's map, under the nine places, once the railcar runs.
@@ -128,6 +128,7 @@ About 700 lines of writing for the three. Build Much Rattling first and play it 
 
 - No railcar the day the ticket machine gear goes in, and one the morning after.
 - However late it gets, there is a way home, and nodding off in a village wakes you up at home.
+- Never more than three of the six at once, and all six in the end, in whatever order.
 - The side quest opens at four jobs and not three, and the big one after its third job.
 - Each reward comes once, with the eleventh.
 - The printer on mill power takes half the time, for a plate as well as a single print.
