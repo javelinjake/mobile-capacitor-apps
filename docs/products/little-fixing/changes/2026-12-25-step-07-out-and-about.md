@@ -16,7 +16,7 @@ Each of these feeds the printer or uses something you printed.
 **Pick up, sort, wind, print.** Real people do this with bottle tops.
 
 1. **The tideline**, below the promenade from day 5, and by the harbour once it is open. Three to five things to pick up each morning, and eight when it blows (step 2's weather: if it is windy today, it was windy all night). Walk over and press A, or tap one. It is on the way to somewhere, and nobody ever asks you to go: one line from Wren in May says it is there.
-2. **Sorting**, at Dov's from the day the harbour opens. Bits come along a belt **that waits for you**. Put each in the right tub: tops, rope, or not plastic at all. Turn a bit over to see its mark. Ten a go. Drag it, flick it, press the tub or use the arrows. Say Not now half way and it is as you left it. A 2 or a 5 in the triangle melts. So does rope that melts instead of fraying. A shell, sea glass, a tin top, string, weed and a rubber ring do not.
+2. **Sorting**, at Dov's from the day the harbour opens. Bits come along a belt **that waits for you**. Put each in the right tub: tops, rope, or not plastic at all. Turn a bit over to see its mark. Ten a go. Drag it, flick it, press the tub or use the arrows. Say Not now half way and it is as you left it, tomorrow too: what is in the tubs is kept in the village, and the same ten are waiting whatever else you have picked up. A 2 or a 5 in the triangle melts. So does rope that melts instead of fraying. A shell, sea glass, a tin top, string, weed and a rubber ring do not.
 3. **Winding.** Ten sorted bits make three prints of Beach filament. Seven or more in the right tub and it comes out speckled and even. Fewer and it comes out lumpy, which prints the same and looks funny. The save counts how many lumpy prints are left, and they are used first.
 
 Now and then the tide leaves something that is not for melting. There are 24, and they go on a page in the notebook with a line about each. It is behind a button, Finds, that turns up once you have picked something up:
@@ -80,6 +80,7 @@ You are never told off for a wrong one. `check` tests that each customer's words
 - Going most days finds all 18 in a year, and never the same one twice in a week.
 - The beach is never a reason to be got out of bed, and never the line along the bottom.
 - Ten bits, seven right: three prints of even filament. Six right: three of lumpy.
+- Half a go at sorting is still there after a night, a restart and another bit in your bag.
 - Nothing comes off while something is on top of it, and every one of the twelve can be finished.
 - A neat claw finger holds more often than a droopy one, over a thousand goes with the same dice.
 - With the water held, hook a duck reads no clock.
