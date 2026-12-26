@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { App } from '@/app/App'
 import { getGame, openGame, startAgain } from '@/game/game'
 import { DEFAULTS, updatePrefs } from '@/lib/prefs'
+import { hadF } from '@/lib/the-f'
 import { standInCanvas } from './canvas'
 import { BED, playerOf, PRINTER } from './play'
 
@@ -347,17 +348,17 @@ describe('the question about counting', () => {
   })
 })
 
-describe('the letters you chose', () => {
-  it('are on everything, so a question drawn over the village has them too', () => {
-    // 1. Set up: the game is open
+describe('the F in the game’s name', () => {
+  it('is remembered as soon as you fit it, for the first screen the next time you open the game', () => {
+    // 1. Set up: the game is open, with the F still missing
     turnTo(390, 844)
     render(<App />)
+    const before = hadF()
 
-    // 2. Do one thing: choose the phone's own
-    act(() => updatePrefs({ words: 'plain' }))
+    // 2. Do one thing: fit it
+    play(() => session.act(save => ({ save: { ...save, fitted: { ...save.fitted, 'missing-f': { day: 3, plastic: 'PLA', pieces: 1 } } }, says: [] })))
 
-    // 3. Check: on the page itself, and only there
-    expect(document.querySelectorAll('[data-words="plain"]')).toHaveLength(1)
-    expect(document.body.dataset.words).toBe('plain')
+    // 3. Check: not there, and then there
+    expect([before, hadF()]).toEqual([false, true])
   })
 })

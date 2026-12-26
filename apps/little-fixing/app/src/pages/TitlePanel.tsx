@@ -4,6 +4,7 @@ import { dayAndMonth, dayInWords, isDone, village } from '@ld/little-fixing-core
 import { useDialogFocus } from '@ld/react-utils'
 import { ConfirmDialog } from '@ld/ui'
 import { useCallback, useId, useRef, useState } from 'react'
+import { GameName } from '@/components/GameName'
 import { Painting } from '@/features/phone/Painting'
 import { startOver } from '@/features/phone/start-over'
 import { useGame } from '@/game/game'
@@ -38,7 +39,7 @@ export function TitlePanel({ shown: { save }, play }: PageProps<'title'>) {
         className="absolute inset-0"
       />
       <div className="lf-title-words">
-        <Name id={titleId} hasF={isDone(village, save, 'missing-f')} />
+        <GameName id={titleId} hasF={isDone(village, save, 'missing-f')} />
         {note ? <p className="lf-title-note">{note}</p> : null}
         <div className="lf-title-buttons">
           <button type="button" className="btn btn-accent lf-big" data-autofocus data-main onClick={play.begin}>
@@ -67,19 +68,5 @@ export function TitlePanel({ shown: { save }, play }: PageProps<'title'>) {
         }}
       />
     </section>
-  )
-}
-
-/** "Little Fixing", with a hole the shape of an F until you have fitted it. */
-function Name({ id, hasF }: { id: string, hasF: boolean }) {
-  return (
-    <h1 id={id} aria-label={hasF ? 'Little Fixing' : 'Little Fixing, with the F missing'} className="lf-title-name">
-      <span>Little</span>
-      {' '}
-      <span>
-        <span className={hasF ? undefined : 'lf-title-socket'}>F</span>
-        ixing
-      </span>
-    </h1>
   )
 }
