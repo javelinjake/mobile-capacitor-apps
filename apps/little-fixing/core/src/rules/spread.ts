@@ -135,18 +135,18 @@ export function canHaveAnother(spread: Spread): boolean {
 
 /** "The usual way", for a whole box, once you know how. Nothing when there is no usual way for what is left of one. */
 export function theUsualSpread(village: Village, save: Save, spread: Spread, box: Box): Spread | null {
-  const plates = theGoodWay(village, save, box)
-  if (plates.length === 0 || plateSize(village, save, plates[0]!.kind) > spread.size)
+  const plates = theGoodWay(village, save, box, spread.kind)
+  if (plates.length === 0)
     return null
   const things = plates.flatMap((laying, plate) => laying.things.map(({ block, x, y, ...thing }) => ({ ...thing, block: blockOf(village, thing.item)!, now: block, at: { plate, x, y } })))
   return { ...spread, plates: plates.length, things: things.map((thing, id) => ({ ...thing, id })) }
 }
 
-/** What somebody who is good at this would get what is left of the box down to, in squares of height and all the plates together. */
+/** What somebody who is good at this would get what is left of the box down to on these plates, in squares of height and all of them together. */
 export function quickest(village: Village, save: Save, spread: Spread, box: Box): number {
   const things = spread.things.filter(isForBox)
   if (things.length === box.pieces.length)
-    return totalHeight(goodWay(village, save, box))
+    return totalHeight(goodWay(village, save, box, spread.kind))
   return totalHeight(packWell(spread.size, things.map(({ block }) => ({ block })), createDice(save, `the rest of ${box.id}`)))
 }
 

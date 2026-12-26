@@ -24,7 +24,8 @@ export function BoxToPrint({ page: at, shown: { save }, style, play, wanted, onO
   const { printer } = at
   const { box, plate, items } = wanted
   const reason = whyNotPrint(village, save, at, wanted)
-  const usual = box && knackOf(save, 'plate') === 'usual' ? theGoodWay(village, save, box) : []
+  const kind = save.printers.find(({ id }) => id === printer)?.kind === 'large' ? 'large' : 'small'
+  const usual = box && knackOf(save, 'plate') === 'usual' ? theGoodWay(village, save, box, kind) : []
   const isUsual = usual.length > 0 && whyNotPlate(village, save, printer, usual[0]!) === null
   const [toBench] = plate && !reason ? toSettleOn(village, save, plate, printer) : []
 

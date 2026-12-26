@@ -2,7 +2,7 @@ import type { Box, Job, OnPlate, PlasticId, Plate, Print, Save, SkillId, Village
 import { isATurnOf, isLaidRight, markTaken, roomFor, rowsTaken, tallest, waysRound } from '../bench/grid'
 import { PLATE } from '../bench/numbers'
 import { cameOut, toSettle } from '../bench/settling'
-import { goodWay, stillToLay, thingsIn } from './boxes'
+import { drawnFor, goodWay, stillToLay, thingsIn } from './boxes'
 import { countInTheBox } from './finishes'
 import { blockOf, find, forSale, salePlastic } from './items'
 import { stillToPrint } from './jobs'
@@ -55,9 +55,9 @@ export function fillForMe(village: Village, save: Save, box: Box, kind: Plate['k
 }
 
 /** The good way, for somebody who has done it often enough to have a usual way. Only for the whole of a box. */
-export function theGoodWay(village: Village, save: Save, box: Box): Laying[] {
+export function theGoodWay(village: Village, save: Save, box: Box, kind = drawnFor(box)): Laying[] {
   const isWhole = stillToLay(save, box).length === box.pieces.length
-  return isWhole ? goodWay(village, save, box).map(things => ({ kind: box.isLarge ? 'large' : 'small', plastic: box.plastic, things })) : []
+  return isWhole ? goodWay(village, save, box, kind).map(things => ({ kind, plastic: box.plastic, things })) : []
 }
 
 const isForTheStall = (thing: { for?: string }) => thing.for === FOR_THE_STALL
@@ -134,10 +134,14 @@ function wholeBoxesOn({ boxes }: Save, layings: readonly Laying[]): Box[] {
   return boxes.filter(({ id, pieces }) => onThem.filter(thing => thing.for === id).length === pieces.length)
 }
 
-/** There is a whole box on them, in no longer than the good way takes. What else is on them makes no odds, as long as it takes no longer. */
+/**
+ * There is a whole box on them, in no longer than the good way takes on plates of this size. What else is on them makes no
+ * odds, as long as it takes no longer.
+ */
 export function isPackedNeatly(village: Village, save: Save, layings: readonly Laying[]): boolean {
   const whole = wholeBoxesOn(save, layings)
-  return whole.length > 0 && totalHeight(layings.map(({ things }) => things)) <= whole.reduce((sum, box) => sum + totalHeight(goodWay(village, save, box)), 0)
+  const kind = layings.some(laying => laying.kind === 'large') ? 'large' : 'small'
+  return whole.length > 0 && totalHeight(layings.map(({ things }) => things)) <= whole.reduce((sum, box) => sum + totalHeight(goodWay(village, save, box, kind)), 0)
 }
 
 /** Puts these plates in the queue, in this order. A box that is packed neatly is down as a neat one. */

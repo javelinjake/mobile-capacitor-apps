@@ -89,6 +89,23 @@ describe('laying a box out by hand', () => {
     expect(layOut(village, save, layingsOf(usual)).boxes[0]!.isNeat).toBe(true)
   })
 
+  it('is measured on the plates it is laid on, whatever size it was drawn for', () => {
+    // 1. Set up: a dozen things for the large plate and the first box of five, each spread out for both sizes of printer
+    const dozen = boxOf('box-2', Array.from({ length: 4 }, () => ['shower-bracket', 'letterbox-flap', 'radio-knob']).flat(), { isLarge: true, plastic: 'PLA' })
+    const both: Save = { ...save, boxes: [pots, dozen], printers: [...printers(1), { id: 'large-1', kind: 'large', job: null }] }
+    const spreads = [dozen, pots].flatMap(box => (['small', 'large'] as const).map(kind => ({ box, spread: spreadBox(village, both, kind, box) })))
+
+    // 2. Do one thing: say how low each could be got, and lay each out the usual way for its plates
+    const said = spreads.map(({ box, spread: each }) => quickest(village, both, each, box))
+    const usual = spreads.map(({ box, spread: each }) => layingsOf(theUsualSpread(village, both, each, box)!))
+
+    // 3. Check: every one of them can be done in what the page says, all of it on, and doing that is neat
+    expect(usual.map(layings => layings.reduce((sum, { things }) => sum + Math.max(...things.map(({ block }) => block[2])), 0))).toEqual(said)
+    expect(said[0]).toBeGreaterThan(said[1]!)
+    expect(usual.map(layings => layings.flatMap(({ things }) => things).length)).toEqual([12, 12, 5, 5])
+    expect(usual.map(layings => layOut(village, both, layings).boxes.filter(({ isNeat }) => isNeat).length)).toEqual([1, 1, 1, 1])
+  })
+
   it('can be handed in with only some of it on, and the rest waits for another day', () => {
     // 1. Set up: two of the five on a plate
     const some = [0, 1].reduce((now, thing) => spreadMoved(now, { do: 'put', thing, plate: 0, x: 0, y: thing * 2 }), spread)

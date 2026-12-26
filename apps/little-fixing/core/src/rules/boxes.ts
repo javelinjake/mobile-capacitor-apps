@@ -1,5 +1,6 @@
 import type { Rng } from '@ld/utils/random/rng'
 import type { Placed } from './packing'
+import type { PlateKind } from './printers'
 import type { Block, Box, PlasticId, Print, Save, Village } from './types'
 import { isFriday, isMonday } from './calendar'
 import { createDice } from './dice'
@@ -76,14 +77,18 @@ export function thingsIn(village: Village, { id, pieces }: Box): BoxThing[] {
   })
 }
 
-const sizeFor = (village: Village, save: Save, { isLarge }: Box) => plateSize(village, save, isLarge ? 'large' : 'small')
+/** The plates it was drawn for. */
+export const drawnFor = ({ isLarge }: Box): PlateKind => isLarge ? 'large' : 'small'
 
 /** "Fill it for me", for the whole of it, on the plates it was drawn for. */
-export const lazyWay = (village: Village, save: Save, box: Box): Placed<BoxThing>[][] => packLazily(sizeFor(village, save, box), thingsIn(village, box))
+export const lazyWay = (village: Village, save: Save, box: Box): Placed<BoxThing>[][] => packLazily(plateSize(village, save, drawnFor(box)), thingsIn(village, box))
 
-/** The way it is measured against, which is always the same one for the same box. */
-export function goodWay(village: Village, save: Save, box: Box): Placed<BoxThing>[][] {
-  return packWell(sizeFor(village, save, box), thingsIn(village, box), createDice({ seed: save.seed, day: box.day }, `packing ${box.id}`))
+/**
+ * The way it is measured against, which is always the same one for the same box and the same plates. A large box can be
+ * laid out on small ones and the other way about, and what is quick on one is not quick on the other.
+ */
+export function goodWay(village: Village, save: Save, box: Box, kind = drawnFor(box)): Placed<BoxThing>[][] {
+  return packWell(plateSize(village, save, kind), thingsIn(village, box), createDice({ seed: save.seed, day: box.day }, `packing ${box.id}`))
 }
 
 const isWorthPacking = (village: Village, save: Save, box: Box) => totalHeight(goodWay(village, save, box)) < totalHeight(lazyWay(village, save, box))
