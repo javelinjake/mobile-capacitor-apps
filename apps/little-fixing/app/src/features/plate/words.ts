@@ -28,9 +28,12 @@ export interface Laying {
   isAlone: boolean
   /** The last thing that was turned had no room, and is beside the plate again. */
   hasPopped: boolean
+  /** The last thing that was tapped is a cube, and looks no different for being turned. */
+  isCube: boolean
 }
 
 const POPPED = 'No room that way round. It’s beside the plate.'
+const CUBE = 'That one’s the same every way up.'
 const EMPTY = { new: 'Drag them on. They all print at once.', other: 'Drag them on. A tap turns one over.' }
 const OWN = 'Whatever’s on it prints at once.'
 const ALONE = 'It’s quicker on its own. The plus adds something.'
@@ -45,9 +48,11 @@ const noRoom = (left: number) => `No room for the last ${left === 1 ? 'one' : co
 const slower = (minutes: number, best: number) => `All on, in ${hoursInShort(minutes)}. It can be done in ${hoursInShort(best)}.`
 
 /** What the page has to say now. It is one line or two, and never tells you which one to turn. */
-export function sayingFor({ knack, box, left, hasRoom, on, height, best, minutes, bestMinutes, isNeat, isFlat, isAlone, hasPopped }: Laying): string {
+export function sayingFor({ knack, box, left, hasRoom, on, height, best, minutes, bestMinutes, isNeat, isFlat, isAlone, hasPopped, isCube }: Laying): string {
   if (hasPopped)
     return POPPED
+  if (isCube)
+    return CUBE
   if (on === 0)
     return box ? knack === 'new' ? EMPTY.new : EMPTY.other : OWN
   if (left > 0) {
@@ -63,7 +68,7 @@ export function sayingFor({ knack, box, left, hasRoom, on, height, best, minutes
 }
 
 /** Room is kept for the longest of them. */
-export const LONGEST = [POPPED, EMPTY.new, OWN, ALONE, FLAT, NEAT, TALLEST, noRoom(12), slower(1230, 1050)].reduce((longest, words) => words.length > longest.length ? words : longest)
+export const LONGEST = [POPPED, CUBE, EMPTY.new, OWN, ALONE, FLAT, NEAT, TALLEST, noRoom(12), slower(1230, 1050)].reduce((longest, words) => words.length > longest.length ? words : longest)
 
 /** Why the first of them cannot go on this printer now, in a line. */
 export function whyNotStart(reason: WhyNot, plastic: PlasticId, has: number): string {

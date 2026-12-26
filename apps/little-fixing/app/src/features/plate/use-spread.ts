@@ -23,7 +23,8 @@ function beginWith(save: Save, { printer, spread, start }: PlatePage, box: Box |
 export function useSpread(page: PlatePage, save: Save, box: Box | null) {
   const [spread, setSpread] = useState(() => beginWith(save, page, box))
   const [plate, setPlate] = useState(0)
-  const [hasPopped, setPopped] = useState(false)
+  /** What became of the last tap, when that wants a word. */
+  const [tapped, setTapped] = useState<'popped' | 'cube' | null>(null)
   // It is a lot of goes at packing it, and always comes to the same.
   const [best] = useState(() => box ? quickest(village, save, spread, box) : 0)
   const knack = knackOf(save, 'plate')
@@ -50,15 +51,16 @@ export function useSpread(page: PlatePage, save: Save, box: Box | null) {
       isNeat: isPackedNeatly(village, save, layings),
       isFlat: spread.things.every(({ now }) => now[2] === Math.min(...now)),
       isAlone: !box && count === 1 && others.repairs.length + others.forTheStall.length > 0,
-      hasPopped,
+      hasPopped: tapped === 'popped',
+      isCube: tapped === 'cube',
     }
     return { layings, says, minutesOf, else: others }
-  }, [spread, plate, save, box, best, knack, hasPopped])
+  }, [spread, plate, save, box, best, knack, tapped])
 
   function move(next: SpreadMove) {
     const after = spreadMoved(spread, next)
-    const was = 'thing' in next && spread.things.find(({ id }) => id === next.thing)?.at
-    setPopped(next.do === 'turn' && !!was && !after.things.find(({ id }) => 'thing' in next && id === next.thing)?.at)
+    const isOn = (all: Spread) => all.things.some(({ id, at }) => 'thing' in next && id === next.thing && at !== null)
+    setTapped(next.do !== 'turn' ? null : after === spread ? 'cube' : isOn(spread) && !isOn(after) ? 'popped' : null)
     setSpread(after)
     return after
   }
@@ -74,7 +76,7 @@ export function useSpread(page: PlatePage, save: Save, box: Box | null) {
     canHaveAnother: canHaveAnother(spread),
     move,
     look: (number: number) => {
-      setPopped(false)
+      setTapped(null)
       setPlate(number)
     },
     another: () => setPlate(move({ do: 'another' }).plates - 1),
@@ -83,8 +85,14 @@ export function useSpread(page: PlatePage, save: Save, box: Box | null) {
       move({ do: 'clear' })
       setPlate(0)
     },
-    add: (thing: ToLay) => setSpread(withOneMore(spread, plate, thing)),
-    fillTheGaps: () => setSpread(withGapsFilled(village, save, spread, plate)),
+    add: (thing: ToLay) => {
+      setTapped(null)
+      setSpread(withOneMore(spread, plate, thing))
+    },
+    fillTheGaps: () => {
+      setTapped(null)
+      setSpread(withGapsFilled(village, save, spread, plate))
+    },
   }
 }
 

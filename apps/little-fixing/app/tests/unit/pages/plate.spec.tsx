@@ -109,6 +109,21 @@ describe('laying out a plate', () => {
     expect(takes()).toBe('9 hours')
   })
 
+  it('says so when you tap a cube, which looks no different for being turned, and forgets it at the next thing you do', () => {
+    // 1. Set up: a box with a cube in it
+    open()
+    const says = () => within(screen.getByRole('dialog')).getByRole('status').textContent
+
+    // 2. Do one thing: tap the cube, and then something else
+    fireEvent.click(block('Fender plugs'))
+    const atTheCube = says()
+    fireEvent.click(block('Cable clips'))
+
+    // 3. Check: nobody is left tapping at something that seems not to work
+    expect(atTheCube).toBe('That one’s the same every way up.')
+    expect(says()).not.toBe(atTheCube)
+  })
+
   it('can be done with the keys: the arrows move a thing, A turns it and B puts it back', () => {
     // 1. Set up: a box of three, and the focus on the crane switch
     const { shown } = open()
