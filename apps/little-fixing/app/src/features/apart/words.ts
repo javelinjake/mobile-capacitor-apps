@@ -29,5 +29,6 @@ export function saidOf(thing: apart.Thing): string[] {
 }
 
 /** And everything under the glass, from being asked to being told, so the glass stays where it is and as big as it is. */
-export const saidOfWhy = (thing: apart.Thing): string[] =>
-  each([kerbWords.askWhy(thing), ...Object.values(kerbWords.notThat), kerbWords.rightAnswer(thing, breakCalled(thing.failed.how).name)])
+export function saidOfWhy(thing: apart.Thing): string[] {
+  return each([kerbWords.askWhy(thing), ...Object.values(kerbWords.notThat), kerbWords.rightAnswer(thing, breakCalled(thing.failed.how).name)])
+}
