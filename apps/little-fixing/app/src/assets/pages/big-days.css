@@ -23,6 +23,11 @@
     line-height: 1.125rem;
     cursor: pointer;
   }
+  /* A picture of a break, with room beside it for its name in large words. */
+  .lf-break {
+    padding-inline: 0.25rem;
+    text-align: left;
+  }
   .lf-ways-three > .lf-way {
     flex-direction: column;
     justify-content: center;
@@ -41,7 +46,7 @@
 
   /* On a small phone, or any phone sideways, the picture says where you are, and the room is for what there is to do. */
   @container page (max-height: 690px) {
-    .lf-halves:has(.lf-day-picture) {
+    .lf-halves:has(.lf-big-day) {
       .lf-more {
         gap: 0.375rem;
         padding-block: 0.625rem 1rem;
@@ -60,13 +65,16 @@
         font-size: var(--text-sm);
         line-height: 1.125rem;
       }
+      .lf-foot > .btn {
+        font-size: var(--text-base);
+      }
     }
     .lf-ways-three img {
       display: none;
     }
   }
   @container page (max-height: 330px) {
-    .lf-halves:has(.lf-day-picture) {
+    .lf-halves:has(.lf-big-day) {
       .lf-more {
         gap: 0.25rem;
         padding-block: 0.375rem 0.5rem;
@@ -74,9 +82,17 @@
       .lf-more > .grid > p {
         line-height: 1.25rem;
       }
+      > .lf-choices {
+        flex-grow: 1.25;
+      }
     }
+    .lf-ways,
     .lf-ways-three {
       gap: 0.25rem;
+    }
+    .lf-break > img {
+      width: 28px;
+      height: 28px;
     }
   }
 }

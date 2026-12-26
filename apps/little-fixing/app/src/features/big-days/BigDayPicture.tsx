@@ -59,7 +59,7 @@ export function BigDayPicture({ label, paint, onLeave, onPoint, onDrag, children
   }
 
   return (
-    <div ref={box} className="lf-day-picture relative size-full overflow-hidden">
+    <div ref={box} className="lf-big-day relative size-full overflow-hidden">
       <div role="img" aria-label={label} data-testid="big-day-picture">
         <canvas ref={canvas} width={width} height={height} className={`lf-bench ld-fade-in ${onDrag ? 'touch-none' : ''}`} style={{ width: width * pixel, height: height * pixel }} {...pointing} />
       </div>
