@@ -244,6 +244,12 @@
     border-color: #FFF3DC;
     box-shadow: 0 0 0 2px #FFF3DC;
   }
+  /* A pale ring with a dark edge, because it goes round things on a purple belt, a yellow tub and a walnut tray. */
+  .lf-sorting :focus-visible,
+  .lf-find:focus-visible {
+    outline-color: #FFF3DC;
+    box-shadow: 0 0 0 7px var(--color-base-content);
+  }
   @container page (min-width: 330px) and (min-height: 660px) {
     .lf-pictured-finds {
       --dot: 3px;

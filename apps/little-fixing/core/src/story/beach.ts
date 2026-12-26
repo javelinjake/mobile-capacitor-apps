@@ -190,6 +190,8 @@ export const firstSort: Line[] = [
 export const firstSortAlone: Line[] = [tell('Tops in one tub, rope in another. Melt the two together and they won’t stick. The back says which is which.')]
 
 /** You turned the ten into filament, for the first time: what it is for, or what it will be for once there is a stall. */
-export const firstSpool = (hasStall: boolean): Line[] => [tell(hasStall
-  ? 'Your own filament. The next time you print something for the stall, you can print it in this.'
-  : 'Your own filament. It’s for things to sell on a stall. It’ll keep on your shelf until you’ve got a stall.')]
+export function firstSpool(hasStall: boolean): Line[] {
+  return [tell(hasStall
+    ? 'Your own filament. The next time you print something for the stall, you can print it in this.'
+    : 'Your own filament. It’s for things to sell on a stall. It’ll keep on your shelf until you’ve got a stall.')]
+}
