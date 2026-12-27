@@ -2,6 +2,7 @@ import type { MapSet, SetName } from '../src/rules/sets'
 import type { PlasticId, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { sceneWith } from '../src/play/scenes'
+import { AWAY_JOBS } from '../src/rules/away'
 import { sleep } from '../src/rules/day'
 import { everyPart, find } from '../src/rules/items'
 import { fit } from '../src/rules/jobs'
@@ -50,8 +51,8 @@ describe('what is in a set', () => {
     // 2. Do one thing: list all there is to put right in each, and everything its side quests have you make
     const all = sets.flatMap(set => [...repairsOf(village, set).map(({ id }) => id), ...questsIn(village, set).flatMap(({ steps }) => steps.flatMap(step => step.kind === 'make' ? [step.part] : []))])
 
-    // 3. Check: every part in the game, once each, with the chapter’s, and every part of the map with a page to be on
-    expect([...all, ...afterwards].toSorted()).toEqual(everyPart(village).map(({ id }) => id).toSorted())
+    // 3. Check: every part in the game, once each, with the chapter’s and what comes in a letter, and every part of the map with a page to be on
+    expect([...all, ...afterwards, ...AWAY_JOBS].toSorted()).toEqual(everyPart(village).map(({ id }) => id).toSorted())
     expect(everyPart(village).filter(({ area }) => !sets.includes(setOf(area)))).toEqual([])
   })
 

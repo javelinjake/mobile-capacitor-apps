@@ -58,6 +58,27 @@ for (const words of ['normal', 'large'] as const) {
   })
 }
 
+const IN = { day: 50, plastic: 'PLA', pieces: 1, isNeat: true }
+test('on the smallest phone in large words, "Show me one" is in sight on a plate from the puzzle tin', async ({ page }) => {
+  // 1. Set up: beside the workbench in January, after the light, on a date with a plate to pack
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.addInitScript(() => localStorage.setItem('lf-prefs', JSON.stringify({ words: 'large' })))
+  await page.clock.setFixedTime(new Date('2026-12-27T12:00:00Z'))
+  await keep(page, 'day-six.json', { day: 57, asked: [], fitted: { 'shelf-pegs': IN, 'printer-feet': IN, 'lens-gear': { ...IN, pieces: 8 } }, seen: ['first-morning', 'the-light'] }, { room: 'bedroom', at: { x: 10, y: 4 }, facing: 'up' })
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Carry on/ }).click()
+  await player(page).listen()
+
+  // 2. Do one thing: take the lid off
+  await player(page).pressA('Open the puzzle tin')
+
+  // 3. Check: the whole of the button can be seen, and so can both of those under it
+  await expect(page.getByRole('dialog', { name: 'A plate to pack' })).toBeVisible()
+  for (const name of ['Show me one', 'Not now', 'All of them, first'])
+    await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 })
+  expect(await page.locator('.lf-more').evaluate(box => box.scrollHeight - box.clientHeight)).toBeLessThanOrEqual(0)
+})
+
 test('on the smallest phone in large words, all three buttons under the notebook are in sight', async ({ page }) => {
   // 1. Set up: somebody who has been to the beach and has a drawing, so there are Finds and Drawings beside Close
   await page.setViewportSize({ width: 320, height: 568 })

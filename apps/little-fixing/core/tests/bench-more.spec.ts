@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { boards } from '../src/bench/boards'
+import { isFromAway } from '../src/rules/away'
 import { everyPart } from '../src/rules/items'
 import { village } from '../src/rules/village'
 import { teaches } from '../src/story/bench'
@@ -22,9 +23,9 @@ describe('the words for the three skills', () => {
   })
 
   it('have something for every part that can snap or stick out, from whoever asked for it', () => {
-    // 1. Set up: everything with a way up or a drawing, side quests too, and the lens gear, which has both
-    const snaps = everyPart(village).filter(({ way }) => way)
-    const sticksOut = everyPart(village).filter(({ shape }) => shape)
+    // 1. Set up: everything with a way up or a drawing, side quests too, and the lens gear, which has both. The ones from away are told on their postcards
+    const snaps = everyPart(village).filter(({ id, way }) => way && !isFromAway(id))
+    const sticksOut = everyPart(village).filter(({ id, shape }) => shape && !isFromAway(id))
 
     // 2. Do one thing: find who says it
     const said = [...snaps.map(({ id }) => wentWrong[id]?.snapped?.who), ...sticksOut.map(({ id }) => wentWrong[id]?.['sticks-out']?.who)]
@@ -35,8 +36,8 @@ describe('the words for the three skills', () => {
   })
 
   it('say what happens when each board goes backwards', () => {
-    // 1. Set up: every board of pegs
-    const names = Object.keys(boards)
+    // 1. Set up: every board of pegs, but the four from away, which are told on their postcards
+    const names = Object.keys(boards).filter(id => !isFromAway(id))
 
     // 2. Do one thing: look for a line for each
     const lines = names.map(id => goesBackwards[id]?.words)

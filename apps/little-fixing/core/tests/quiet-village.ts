@@ -1,4 +1,5 @@
 import type { Save } from '../src/rules/types'
+import { mondayOf } from '../src/rules/calendar'
 import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
 import { afterwards, downTheLine, everywhere, fitted, kerbOver, lightAnswered, questsOver, saveWith, yourHouse } from './save-with'
@@ -17,10 +18,10 @@ export function quiet(day: number, unmended: string[] = [], changes: Partial<Sav
 
 /**
  * Long after the light, with nothing to save up for and nothing left to do down the line either. Every part went in in a
- * plastic that nobody would want another of, or half the village would.
+ * plastic that nobody would want another of, or half the village would. This Monday’s letter from away has been and gone.
  */
 export function nothingLeft(day: number, unmended: string[] = [], changes: Partial<Save> = {}): Save {
   const mended = village.parts.filter(({ id }) => !unmended.includes(id))
   const wrong = mended.map(({ id, plastic, pieces }) => [id, { day: 1, plastic: plastic === 'PLA' ? 'PETG' as const : 'PLA' as const, pieces: pieces ?? 1 }] as const)
-  return quiet(day, unmended, { place: 'works-2', fitted: { ...fitted(...downTheLine, ...yourHouse, ...afterwards), ...Object.fromEntries(wrong) }, ...changes })
+  return quiet(day, unmended, { place: 'works-2', letters: [{ id: 'away:1', day: mondayOf(day), isRead: true }], fitted: { ...fitted(...downTheLine, ...yourHouse, ...afterwards), ...Object.fromEntries(wrong) }, ...changes })
 }

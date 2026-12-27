@@ -1,27 +1,17 @@
+import type { Letter, LetterKind } from './letter-kinds'
 import type { Save, Village } from './types'
+import { fromAway, postcards } from './away'
 import { canBegin, chapters } from './chapters'
+import { aboutWhat } from './letter-kinds'
+
+export { aboutWhat } from './letter-kinds'
+export type { Letter, LetterKind } from './letter-kinds'
 
 /**
  * Letters come through the front door, and wait on the mat. There are different kinds, and the mat does not know one from
  * another: a new kind is a line in `KINDS`, and its words are in `story/letters.ts`. An id is the kind and then whatever it
  * is about, so `chapter:other-light`.
  */
-
-export interface Letter {
-  id: string
-  /** The day it came. */
-  day: number
-  isRead?: true
-}
-
-export interface LetterKind {
-  /** What its ids begin with. */
-  kind: string
-  /** Everything it would send this morning, the soonest wanted first. It need not look at what has come already. */
-  due: (village: Village, morning: Save) => string[]
-  /** Whether this version of the game knows the letter. One that it does not is let go of. */
-  isKnown: (about: string) => boolean
-}
 
 /** A chapter you can begin and have not finished, for everybody, whatever else they have done. */
 const aboutChapters: LetterKind = {
@@ -31,7 +21,7 @@ const aboutChapters: LetterKind = {
 }
 
 /** The kinds, in the order they go through the door when there is only room for some of them. */
-export const KINDS: LetterKind[] = [aboutChapters]
+export const KINDS: LetterKind[] = [aboutChapters, postcards, fromAway]
 
 /** Nobody ever comes down to a pile. The rest come when there is room. */
 export const MOST_ON_THE_MAT = 2
@@ -52,12 +42,6 @@ export function readLetter(save: Save, id: string): Save {
   if (!unread(save).some(letter => letter.id === id))
     return save
   return { ...save, letters: save.letters.map(letter => letter.id === id ? { ...letter, isRead: true } : letter) }
-}
-
-/** "chapter" and "other-light", out of `chapter:other-light`. */
-export function aboutWhat(id: string): { kind: string, about: string } {
-  const colon = id.indexOf(':')
-  return { kind: id.slice(0, colon), about: id.slice(colon + 1) }
 }
 
 export function isKnownLetter(id: string): boolean {

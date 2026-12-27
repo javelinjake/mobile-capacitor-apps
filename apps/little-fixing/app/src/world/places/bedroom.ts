@@ -1,13 +1,26 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Sprite } from './types'
-import { ownPrinters } from '@ld/little-fixing-core'
+import { awayPlaces, ownPrinters, postcardWall } from '@ld/little-fixing-core'
 import { paintJumperCupboard, paintJumpersOut, paintPrinterFeet, paintRattle, paintScrews } from '../art/home/bedroom-things'
 import { paintPegs, PEGBOARD, pegNames } from '../art/home/pegboard'
+import { CORK, paintCork } from '../art/home/postcards'
 import { finishSprites, printerSprites, shelfSprite } from './common'
 import { isInBy } from './helpers'
 import { takeTurns, untilMended } from './types'
 
 /** Your printers, the pegboard over them, and what Bex wants mending up here. */
+
+const corks = new WeakMap<Save['letters'], string | null>()
+/** The pictures on the cork, and no cork until there is one. Asked every frame. */
+function corkNames(save: Save): string | null {
+  const known = corks.get(save.letters)
+  if (known !== undefined)
+    return known
+  const wall = postcardWall(save)
+  const names = wall.some(card => card !== null) ? wall.map((card, place) => card ? awayPlaces[place]!.id : '').join('/') : null
+  corks.set(save.letters, names)
+  return names
+}
 
 /** The first one stands where it always has, and the second goes in on its left. */
 const DESK = { printers: [116, 88], feet: 11 }
@@ -44,6 +57,15 @@ export const bedroomThings: Sprite[] = [
     feet: -47 + PEGBOARD.height,
     looks: paintPegs,
     now: ({ save }) => pegNames(save),
+  },
+  {
+    // Where the poster was.
+    name: 'postcards',
+    layer: 'floor',
+    x: 1,
+    feet: -46 + CORK.height,
+    looks: paintCork,
+    now: ({ save }) => corkNames(save),
   },
   ...onItsFeet(0),
   ...onItsFeet(1),

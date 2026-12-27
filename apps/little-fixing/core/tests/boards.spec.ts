@@ -9,14 +9,14 @@ const QUICK_ENOUGH = 400 * 50
 
 describe('the boards of pegs', () => {
   it('each have one right answer, no shorter one, and one that goes backwards', () => {
-    // 1. Set up: the twelve in the plan, and the shutter handle
+    // 1. Set up: the twelve in the plan, the shutter handle, and four that come in letters from away
     const names = every.map(({ id }) => id)
 
     // 2. Do one thing: solve them all again
     const solved = every.map(solve)
 
     // 3. Check: the only answer is the one that is written down, and there is a way to get it backwards
-    expect(names).toHaveLength(13)
+    expect(names).toHaveLength(17)
     expect(solved.map(({ right }) => right)).toEqual(every.map(({ answer }) => [answer]))
     expect(solved.every(({ backwards }) => backwards.length > 0)).toBe(true)
   })

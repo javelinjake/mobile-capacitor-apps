@@ -1,5 +1,5 @@
 import type { FitState, Knack, PlasticId, Save } from '@ld/little-fixing-core'
-import { capital, everyPart, find, FIT, FIT_STOPS, isUnsigned, noRing, partWords, ringPrinted, village } from '@ld/little-fixing-core'
+import { capital, everyPart, find, FIT, FIT_STOPS, isUnsigned, noRing, partWords, ringPrinted, village, whoseIs } from '@ld/little-fixing-core'
 
 /** Everything the page about how much room to leave says. It tells you what each stop is like, and never which is right. */
 
@@ -56,8 +56,8 @@ export const LONGEST = longestOf([...LIKE, ...Object.values(BEFORE).flat(), RING
 
 /** What whoever wants it says about how it is used. The answer is in there. */
 export function clueFor(save: Save, part: string): string {
-  const { fitClue, who } = find(village, part)
-  return isUnsigned(save, part) ? `“${fitClue}” It isn’t signed.` : `“${fitClue}” ${who}`
+  const { fitClue } = find(village, part)
+  return isUnsigned(save, part) ? `“${fitClue}” It isn’t signed.` : `“${fitClue}” ${whoseIs(village, save, part)}`
 }
 
 /** What the picture is of, for anybody who cannot see it. */

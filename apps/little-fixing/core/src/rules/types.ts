@@ -475,10 +475,12 @@ export interface Save {
   plans: Record<string, PlanSoFar>
   /** Chapters and letters that have come through the door. */
   letters: { id: string, day: number, isRead?: true }[]
+  /** What you have posted to somewhere else, by the postcard that will come back about it, and the day it went. */
+  posted: { card: string, day: number }[]
   /** The light across the water: the letters of its flashes you know by now, and what you said back to each thing it said. */
   flashes: { letters: string, said: Partial<Record<string, { day: number, answer: string }>> }
-  /** The puzzle of the day: the last date in England you did one, and how many ever. */
-  daily: { date: string, count: number }
+  /** The puzzle of the day: how many ever, and which: the first day and the last of each run of them, counted as `daily/dates.ts` does. */
+  daily: { count: number, done: [first: number, last: number][] }
   /** The last go you had on each game on the pier, so there is one a day. */
   goes: Partial<Record<GameId, Go>>
   /** The printer that runs off the mill at Nether Creak, by its id. Nothing until there is a wire, or when that printer has gone. */

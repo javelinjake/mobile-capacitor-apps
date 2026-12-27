@@ -4,6 +4,7 @@ import type { Outcome } from './outcome'
 import { placeAtTheBigDay } from '../places/big-days'
 import { whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
+import { isFromAway } from '../rules/away'
 import { bigDayToDo } from '../rules/big-day'
 import { boxesToLay } from '../rules/boxes'
 import { waitingAtHome } from '../rules/house'
@@ -70,7 +71,8 @@ export function talkTo(village: Village, save: Save, who: Who): Outcome {
   if (next)
     return { save: ask(village, save, next.id), says: partWords[next.id]!.asks }
 
-  const jobs = save.asked.filter(id => find(village, id).who === who)
+  // What came in a letter is posted here, and is nobody’s in the village.
+  const jobs = save.asked.filter(id => find(village, id).who === who && !isFromAway(id))
   const untold = jobs.find(id => save.found.includes(id) && !isDoingAgain(village, save, id) && !save.seen.includes(aboutIt(id)))
   if (untold)
     return hearAbout(save, untold)

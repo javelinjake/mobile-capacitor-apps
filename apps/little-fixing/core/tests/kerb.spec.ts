@@ -32,6 +32,8 @@ function inBits(save: Save): Save {
 }
 const kerbThings = (save: Save) => Object.values(rooms).flatMap(room => room.things.filter(thing => thing.use.kind === 'kerb' && thing.use.from === 'kerb' && isThere(save, thing)).map(({ id }) => id))
 
+const ON_THE_BENCH = 'puzzle-tin'
+
 describe('kerb day', () => {
   it('is every Wednesday from the first, with one thing outside one door, and a different door the next week', () => {
     // 1. Set up: eight weeks of somebody who never takes anything
@@ -127,11 +129,11 @@ describe('kerb day', () => {
     // 1. Set up: every place kerb day puts something, and every tile somebody has to walk over to go through a door
     const places = [...numbers.doors, numbers.skip, numbers.bench].map(({ id, room }) => ({ room: rooms[room as 'street'], thing: rooms[room as 'street'].things.find(thing => thing.id === id)! }))
 
-    // 2. Do one thing: look for one that is on a doorstep, on somebody’s spot, or on top of something else
+    // 2. Do one thing: look for one that is on a doorstep, on somebody’s spot, or on top of something else. The puzzle tin is meant to be on top of the bench
     const inTheWay = places.filter(({ room, thing }) => thing.at.some(({ x, y }) =>
       [...Object.values(room.entrances), ...Object.values(room.spots)].some(({ at }) => at.x === x && at.y === y)
       || room.doors.some(door => door.at.some(tile => tile.x === x && tile.y === y))
-      || room.things.some(other => other !== thing && other.at.some(tile => tile.x === x && tile.y === y))))
+      || room.things.some(other => other !== thing && other.id !== ON_THE_BENCH && other.at.some(tile => tile.x === x && tile.y === y))))
     const reachable = places.filter(({ room, thing }) => thing.at.some(({ x, y }) => [[0, 1], [1, 0], [-1, 0], [0, -1]].some(([across, down]) => (room.map[y + down!]?.[x + across!] ?? '#') !== '#')))
 
     // 3. Check: none is, and all of them can be got to

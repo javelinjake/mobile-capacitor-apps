@@ -22,6 +22,8 @@ export function weekday(day: number): string {
 }
 
 export const isMonday = (day: number) => dayName(day) === 'Monday'
+/** The Monday of a day’s own week. */
+export const mondayOf = (day: number) => day - (day - 1) % NAMES.length
 export const isFriday = (day: number) => dayName(day) === 'Friday'
 export const isSaturday = (day: number) => dayName(day) === 'Saturday'
 

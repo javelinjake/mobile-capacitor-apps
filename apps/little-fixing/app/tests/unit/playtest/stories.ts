@@ -3,7 +3,7 @@ import type { playerOf } from '../play'
 import type { RobotOptions } from '../robot'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { arePlansOut, bigDayFor, bigDays, canGo, canPlay, canRide, DAY_STARTS, DAYS_IN_A_MONTH, findPlan, GAMES, hasBeenTo, hasStrap, isBuilt, isForJob, isPartyTonight, isPutRight, isVillage, kerb, messageWaiting, moneyToFind, onTheStep, partsOf, PARTY_OPENS, pitchToday, printsInYourBag, printsToFind, properlyDark, putInto, questsOffered, questTaken, readyFor, ROOM_OF, rooms, underWay, village, villageCalled, waitingAtHome } from '@ld/little-fixing-core'
+import { arePlansOut, bigDayFor, bigDays, canGo, canPlay, canRide, DAY_STARTS, DAYS_IN_A_MONTH, findPlan, GAMES, hasBeenTo, hasStrap, isBuilt, isForJob, isPartyTonight, isPutRight, isTinHere, isVillage, kerb, messageWaiting, moneyToFind, onTheStep, partsOf, PARTY_OPENS, pitchToday, printsInYourBag, printsToFind, properlyDark, putInto, questsOffered, questTaken, readyFor, ROOM_OF, rooms, underWay, village, villageCalled, waitingAtHome } from '@ld/little-fixing-core'
 import { goToTomorrow } from '@/features/playtest/helpers'
 import { goAt, standAtThing, standByAnybody, standUnder } from './on-foot'
 
@@ -41,7 +41,7 @@ export const STORIES: Record<string, Story> = {
   'the other light': {
     robot: { ordersByVan: true, buildsPlans: true },
     playsOn: true,
-    moments: ['plans-board', 'half-a-slide', 'all-the-plans', 'letter', 'other-light', 'boat', 'friday'],
+    moments: ['puzzle', 'plans-board', 'from-away', 'half-a-slide', 'all-the-plans', 'letter', 'postcard', 'other-light', 'boat', 'friday'],
   },
   'everything there is': {
     robot: { answer: 0, goesDownTheLine: true, goesToTheBeach: true },
@@ -174,6 +174,14 @@ export const FROM_THERE: Partial<Record<MomentId, PlayedOn>> = {
       const light = rooms['lens-room'].things.find(({ id }) => id === 'other-light')!
       goTo((light.tap ?? light.at)[0]!)
       session.closePage()
+    },
+  },
+  // A robot has no date to make a puzzle from, so it never opens the tin.
+  'puzzle': {
+    when: shown => shown.save.minute === DAY_STARTS && shown.room === 'bedroom' && isTinHere(shown.save),
+    then: ({ goTo, listen }) => {
+      listen()
+      goTo(rooms.bedroom.things.find(({ id }) => id === 'puzzle-tin')!.at[0]!)
     },
   },
   /** The robot is on its way there with the last of what it has printed, and the price of the rest. This puts the money in, and leaves the prints in the bag. */

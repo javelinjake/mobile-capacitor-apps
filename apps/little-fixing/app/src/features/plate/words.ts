@@ -1,5 +1,5 @@
 import type { Box, Knack, PlasticId, Plate, Save, Village, WhyNot } from '@ld/little-fixing-core'
-import { capital, find, inWords, isLumpyNow, isUnsigned, madeInWords, printsLeft, WHY_NOT_WORDS } from '@ld/little-fixing-core'
+import { capital, inWords, isLumpyNow, isUnsigned, madeInWords, printsLeft, whoseIs, WHY_NOT_WORDS } from '@ld/little-fixing-core'
 import { hoursInShort } from '@/components/plate/names'
 import { TO_SETTLE } from '@/components/plate/waits-for'
 
@@ -91,5 +91,5 @@ export function leftOf(village: Village, save: Save, spool: Pick<Plate, 'plastic
 
 /** Under the name of a repair that could go on it as well. It says what it would be made in, and not whether that is a good idea. */
 export function forWhom(village: Village, save: Save, item: string, plastic: PlasticId): string {
-  return `${isUnsigned(save, item) ? 'For whoever wrote the note' : `For ${find(village, item).who}`}. It’ll be ${plastic}, like the rest.`
+  return `${isUnsigned(save, item) ? 'For whoever wrote the note' : `For ${whoseIs(village, save, item)}`}. It’ll be ${plastic}, like the rest.`
 }

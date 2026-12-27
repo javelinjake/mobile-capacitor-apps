@@ -1,4 +1,4 @@
-import { apart, bigDays, bits, bonfireGame, BREAKS, DUCKS, everyPart, finds, planPieces, setUps, village } from '@ld/little-fixing-core'
+import { apart, bigDays, bits, bonfireGame, BREAKS, DUCKS, everyPart, finds, ODD_TIN, planPieces, setUps, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { ICON_SIZE, ICONS, iconUrl, outlinedRows, silhouetteUrl } from '@/world/art/icons'
 import { INK } from '@/world/art/icons/ink'
@@ -14,6 +14,7 @@ const everything = [
   ...village.plastics.map(({ id }) => `spool-${id}`),
   ...village.finishes.map(({ id }) => `spool-${id}`),
   ...HANDED_TO_YOU,
+  ODD_TIN.id,
   ...DUCKS.map(({ id }) => id),
   ...bigDays.map(({ id }) => id),
   ...Object.values(setUps).flatMap(({ prints }) => prints.map(({ id }) => id)),

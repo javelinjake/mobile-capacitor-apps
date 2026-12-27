@@ -1,5 +1,6 @@
 import type { Showing } from '../../rules/neat'
 import type { Looks, Says } from './types'
+import { awayLooks } from '../away'
 import { chapterLooks, chapterSays } from '../chapters'
 import { villageLooks, villageSays } from '../villages'
 import { goesBackwards } from './backwards'
@@ -15,7 +16,7 @@ export { goesBackwards }
  *
  * A file to a set, as the parts are, and a village keeps its own with the rest of what is said there. `check` says which lines a new one still needs.
  */
-export const mistakeWords: Record<string, Looks> = { ...sixty, ...houseLook, ...questsLook, ...villageLooks, ...chapterLooks }
+export const mistakeWords: Record<string, Looks> = { ...sixty, ...houseLook, ...questsLook, ...villageLooks, ...chapterLooks, ...awayLooks }
 
 /** The same, out loud, for the sets that keep theirs here. The sixty have theirs in `bench-more.ts`. */
 export const setsSay: Record<string, Says> = { ...houseSay, ...questsSay, ...villageSays, ...chapterSays }

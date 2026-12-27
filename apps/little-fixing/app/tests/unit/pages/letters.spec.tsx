@@ -1,5 +1,5 @@
 import type { Save } from '@ld/little-fixing-core'
-import { letterWords } from '@ld/little-fixing-core'
+import { isFromAway, letterWords } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { KITCHEN, winterSave } from '../after-the-light'
@@ -56,5 +56,35 @@ describe('the mat inside the front door', () => {
     // 3. Check: it says so, and there is a way back
     expect(said).toBe('There’s nothing on the mat but the mat.')
     screen.getByRole('button', { name: 'Step back' })
+  })
+
+  it('has a letter from away on it, from somebody you have never met, and then asks you to measure it', () => {
+    // 1. Set up: the first of them has come
+    const letter = letterWords('away:1')!
+    const { session } = openMat([{ id: CHAPTER, day: 57, isRead: true }, { id: 'away:1', day: 62 }])
+    const signed = document.querySelector('.lf-signed')!.textContent
+
+    // 2. Do one thing: keep it
+    press('Keep it')
+
+    // 3. Check: it said who and where, and the job is yours
+    expect(typeof letter.from === 'string' ? '' : `${letter.from.name}, ${letter.from.place}`).toBe(signed)
+    expect(session.getShown().save.asked.filter(isFromAway)).toHaveLength(1)
+  })
+
+  it('has a postcard on it with its picture, which goes on your wall and not in the pile', () => {
+    // 1. Set up: one has come back
+    const card = letterWords('postcard:1:neat:1')!
+    openMat([{ id: 'away:1', day: 62, isRead: true }, { id: 'postcard:1:neat:1', day: 71 }])
+    screen.getByRole('dialog', { name: card.about })
+    screen.getByRole('img', { name: /^A picture of/ })
+    screen.getByRole('button', { name: 'Put it on the wall' })
+    cleanup()
+
+    // 2. Do one thing: look through the pile once it has been read
+    openMat([{ id: 'away:1', day: 62, isRead: true }, { id: 'postcard:1:neat:1', day: 71, isRead: true }])
+
+    // 3. Check: the letter is in it, and the postcard is not
+    expect(screen.getAllByRole('listitem')).toHaveLength(1)
   })
 })

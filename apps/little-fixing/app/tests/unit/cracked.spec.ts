@@ -1,6 +1,6 @@
 import type { RoomId, Save } from '@ld/little-fixing-core'
 import type { Place } from '@/world/places/types'
-import { everyPart, FOR_THE_SKERRY, hasCracked, isTakenAway, rooms, village } from '@ld/little-fixing-core'
+import { everyPart, FOR_THE_SKERRY, hasCracked, isFromAway, isTakenAway, rooms, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
 import { paintMark } from '@/world/art/showing'
@@ -11,7 +11,8 @@ import { questsAnswered } from './side-quests'
 
 const everyPlace = Object.entries(places) as [RoomId, Place][]
 /** Less the one Merrin took home, which nobody here ever sees again. */
-const parts = everyPart(village).map(({ id }) => id).filter(id => id !== FOR_THE_SKERRY)
+/** Whatever goes in somewhere you can go and look at it. What comes in a letter goes back in the post. */
+const parts = everyPart(village).map(({ id }) => id).filter(id => id !== FOR_THE_SKERRY && !isFromAway(id))
 
 const start = newGame(1).save
 /** A Saturday with everything mended, everything owned, everybody about and both printers busy. */

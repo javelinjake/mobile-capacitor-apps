@@ -56,7 +56,8 @@ The check only proves that everything is there. The robot at the end proves that
 The mat is just inside your front door. One page reads a letter of any kind, and it knows nothing about where the letter came from.
 
 - A chapter's letter comes by itself, the first morning anybody can begin it: also to a village that was finished years ago. It never comes twice, and nobody ever comes down to more than two.
-- **A new kind of letter** (from away, an invitation) is two lines: one in `KINDS` in `rules/letters.ts`, which says what is `due` on a morning, and one in `letterKinds` in `story/letters.ts`, which gives its words. Its ids are `<kind>:<whatever it is about>`. Nothing on the page, the mat or in the save has to change. When there is only room for some of them, the kinds go through the door in the order they are written.
+- **A new kind of letter** (an invitation) is two lines: one in `KINDS` in `rules/letters.ts` (its shape is in `rules/letter-kinds.ts`), which says what is `due` on a morning, and one in `letterKinds` in `story/letters.ts`, which gives its words. Its ids are `<kind>:<whatever it is about>`. Nothing on the page, the mat or in the save has to change. When there is only room for some of them, the kinds go through the door in the order they are written.
+- **From away and the postcards** are two such kinds, in `rules/away.ts` and `story/away/`. To add a place that writes, add its job to `rules/parts/away.json`, its board or drawing if it has one, a line in `story/away/places.ts`, its words in `story/away/jobs-two.ts`, an icon, and a picture in the app's `world/art/postcards.ts`, and put `letters` in `rules/away.json` up by one. `check` says what is missing. Adding one changes which letter comes next for people who have been round already, and nothing they have.
 - A letter that this version of the game does not know is dropped when a save opens, and the save is fine.
 
 ## Then

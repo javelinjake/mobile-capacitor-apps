@@ -1,3 +1,5 @@
+import { MODELS_AWAY } from './models-away'
+
 /**
  * What each part looks like, cut through the two directions that matter: down the page is the way it gets pulled, with the
  * end that is held at the bottom, and across is the way that would want props. It is this shape all the way through, `deep`
@@ -12,6 +14,7 @@ export interface Model {
 }
 
 const MODELS: Record<string, Model> = {
+  ...MODELS_AWAY,
   // A curled finger, with the knuckle at the bottom and the hole for its pin.
   'claw-finger': {
     deep: 4,

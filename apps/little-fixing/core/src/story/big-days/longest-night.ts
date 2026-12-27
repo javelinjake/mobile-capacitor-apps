@@ -85,10 +85,10 @@ function theirRemark(village: Village, save: Save, who: Who): Remark | null {
 }
 export const saysToYou = (village: Village, save: Save, who: Who): string | null => theirRemark(village, save, who)?.words ?? null
 
-/** Every one of them, for `check`: what they say about something neat, once for each thing of theirs that there is. */
+/** Every one of them, for `check`: what they say about something neat, once for each thing of theirs that there is. What came in a letter is nobody’s here. */
 function everythingFrom(who: Who): Line[] {
   const { chose, mended, neat, present, kind } = theirs[who]!
-  const things = everyPart(village).filter(part => part.who === who && !part.pieces).map(({ id }) => neat(partWords[id]!.carry))
+  const things = everyPart(village).filter(part => part.who === who && !part.pieces && part.set !== 'away').map(({ id }) => neat(partWords[id]!.carry))
   return [...Object.values(chose).flatMap(answers => Object.values(answers)), ...Object.values(mended), ...things, present, ...kind].map(voice(who))
 }
 

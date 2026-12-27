@@ -1,6 +1,6 @@
 import type { Quest, RoomId, Save, Village, VillageId, Who } from '@ld/little-fixing-core'
 import type { Shown } from '@/game/shown'
-import { canFind, everyPart, find, forAnotherDay, hasBeenTo, hasCracked, inASentence, isDoingAgain, isUnsigned, isVillage, jobState, nextFor, nextForQuest, noteWaiting, questWords, repairsIn, rooms, sceneAhead, stepOf, underWay, villages, wantsAnother, whoElse } from '@ld/little-fixing-core'
+import { canFind, everyPart, find, forAnotherDay, hasBeenTo, hasCracked, inASentence, isDoingAgain, isUnsigned, isVillage, jobState, nextFor, nextForQuest, noteWaiting, questWords, repairsIn, rooms, sceneAhead, stepOf, underWay, villages, wantsAnother, whoElse, whoseIs } from '@ld/little-fixing-core'
 import { lowerFirst } from './places'
 
 /** One job, or one side quest, as the notebook has it. */
@@ -54,7 +54,8 @@ function questRow(village: Village, save: Save, quest: Quest): Job {
 }
 
 function jobWords(village: Village, save: Save, id: string): Job {
-  const { who, name, count, comesFrom } = find(village, id)
+  const { name, count, comesFrom } = find(village, id)
+  const [asker, who] = [find(village, id).who, whoseIs(village, save, id)]
   const { words, to } = nextFor(village, save, id)
   const isSecret = isUnsigned(save, id)
   // Nobody asked for it: it went wrong in your own house, and you saw.
@@ -62,7 +63,7 @@ function jobWords(village: Village, save: Save, id: string): Job {
   const state = jobState(save, id)
   return {
     id,
-    who: isSecret || isYours ? null : who,
+    who: isSecret || isYours || who !== asker ? null : asker,
     title: `${isYours ? 'At home' : isSecret ? 'A note' : who}: ${lowerFirst(name)}${count ? `, ${count}` : ''}`,
     clue: clueFor(village, save, id),
     next: words,

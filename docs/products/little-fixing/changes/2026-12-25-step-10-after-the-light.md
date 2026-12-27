@@ -23,7 +23,7 @@ The lighthouse is lit, everybody is there, and that story is over. Nothing here 
 
 ## The mat
 
-**Built, for chapters.** Letters come through the door and wait on the mat just inside it, in the kitchen: chapters now, and letters from away and invitations to big days later. One page shows any of them, and keeps the old ones. Press A on the mat to read. Never more than two waiting. A new kind of letter is a line in `rules/letters.ts` and a line in `story/letters.ts`, and nothing else.
+**Built.** Letters come through the door and wait on the mat just inside it, in the kitchen: chapters now, and letters from away and invitations to big days later. One page shows any of them, and keeps the old ones. Press A on the mat to read. Never more than two waiting. A new kind of letter is a line in `rules/letters.ts` and a line in `story/letters.ts`, and nothing else.
 
 ## The Other Light (January to April)
 
@@ -54,7 +54,7 @@ That is the end of the chapter and the way into the next one. After it, Merrin t
 
 ## The village plans
 
-Built. The letters from away, the puzzle and the book are not yet.
+Built. The book is not yet.
 
 By now you have more money than there are things to buy. Twelve plans, on a board in the post office from the morning after the light. Each needs money and some printing, a bit at a time, and each stays in the village for good.
 
@@ -92,19 +92,29 @@ Together they are £14,870 and 214 prints. The first three are cheap, so that so
 
 ## Letters from away
 
+**Built.** The rules are `core/src/rules/away.ts` with its numbers in `away.json`, the jobs are `rules/parts/away.json`, and the words are `core/src/story/away/`. A letter is kept as nothing but its number, counting from the first one ever: which job it is, who has the pen and what went wrong are worked out from that, so there is no end to them.
+
 Word gets about. From the first Monday after the light, a letter a week from somewhere else with something broken in it.
 
 - **24 of them, each a job like any other**, with a clue, sizes and up to two skills. You print it, and post it at Pat's. No fitting.
 - The Monday after, a postcard comes back with what happened. 24 postcards, on the wall of your room.
-- When all 24 have been, they start again with somebody else's name on and a different thing wrong, so there is always one.
+- What is broken is in the envelope, so it is measured in your own kitchen with the callipers. It is posted over the counter at Pat's, and paid for there: 40 to 52, and a quarter more for a neat one.
+- One that is the wrong size, plastic or way up is told on its postcard, with nobody cross about it. The same postcard asks for another go, for no more money, as often as it takes.
+- Nothing hurries you. There are never more than two unread on the mat, a chapter's letter goes before them, and no more than two jobs from away are waiting at once, counting one that is on its way back. A Monday there was no room on is caught up on later.
+- The wall is a cork board over your bed. It goes up with the first postcard, the first goes in the middle and the rest round it, and there is one place for each of the 24.
+- When all 24 have been, they start again with somebody else's name on and a different thing wrong, so there is always one. A place that has written before knows you: it says hello, goodbye and thank you in other words.
 
 ## The puzzle of the day
 
+**Built.** The rules are `core/src/daily/`, with every number in `numbers.json`. The page is the bench's own three pages with a different start and a different end (`app/src/pages/DailyPanel.tsx`), and the date is asked for in one place (`app/src/lib/london.ts`).
+
 One small bench puzzle for each real day, the same for everybody, from the morning after the light.
 
-- Three kinds in turn: a plate to pack, a gear board, a drawing with a number missing. Made from the date by the rules, and checked by the rules, so there is always one right answer and nothing is fetched.
+- Three kinds in turn: a plate to pack, a gear board, a drawing with a number missing or, every other time, with half of it missing. Every board takes three gears or four. Made from the date by the rules, and checked by the rules, so there is always one right answer and nothing is fetched.
 - **It turns over at midnight in London**, wherever you are. The app asks the phone for the date in `Europe/London` and passes it in. Core never reads a clock.
 - On the workbench in your room, in a tin. Done, it says how many you have ever done. **There is no streak, and missing one is never mentioned.**
+- "Show me one" puts one more piece where it goes, on a plate or a board, and it still counts. "That'll do" on a wrong one shows you what is wrong with it. "Not now" leaves it as it was until the game is closed. One that is open at midnight is still the day you began.
+- The save keeps how many, and which dates are done. A phone with its date turned back finds that date done already, and loses nothing.
 - Every tenth gives a finish. Every thirtieth gives a tin of something nobody can name, for the stall.
 
 ## The book

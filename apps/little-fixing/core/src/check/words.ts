@@ -12,8 +12,10 @@ import { aCopy, afterAGo, announcements, atTheParty, bathOf, bigDayWords, brough
 import * as kerb from '../story/kerb'
 import * as plans from '../story/plans'
 import { given } from '../story/quests/gifts'
+import { inTheLetters } from './away'
 import { onTheBeach } from './beach'
 import { inTheChapters } from './chapters'
+import { inTheTin } from './daily'
 import { yoursToGive } from './yours-to-give'
 
 /** One thing somebody says, and where it was written. */
@@ -162,6 +164,8 @@ export function villageWords(village: Village): Words {
       ...yoursToGive(),
       ...onTheBigDays(),
       ...inTheChapters(),
+      ...inTheLetters(),
+      ...inTheTin(),
       ...onTheBoard(),
     ],
   }

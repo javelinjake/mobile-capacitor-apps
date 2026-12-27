@@ -70,6 +70,11 @@ const written: Record<string, Written> = {
   'cable-car': { handle: 'the engine', thing: 'the cable', turns: '1,1,1', must: '9,3,1', way: 'other', pegs: '1,5 6,1 6,3 6,5 9,1 9,5', tray: '1 2 2 3 3', answer: '1,5,3 6,5,2 6,1,2 9,1,1' },
   // The Other Light.
   'shutter-handle': { handle: 'the handle', thing: 'the shutter', turns: '2,5,1', must: '9,2,1', way: 'same', pegs: '2,1 2,2 6,2 6,4 8,4 9,4', tray: '1 1 2 2 3', answer: '2,1,3 6,4,2 9,4,1' },
+  // Letters from away.
+  'cuckoo-gear': { handle: 'the weight', thing: 'the cuckoo', turns: '2,5,1', must: '8,4,2', way: 'other', pegs: '2,1 4,1 4,5 6,1 8,1', tray: '1 1 2 3', answer: '4,5,1 4,1,3' },
+  'toffee-gear': { handle: 'the motor', thing: 'the arm', turns: '7,5,2', must: '6,1,1', way: 'same', pegs: '1,3 2,1 2,5 3,1 3,5 4,5', tray: '1 1 2 2 3', answer: '4,5,1 2,5,1 2,1,3' },
+  'churn-gear': { handle: 'the crank', thing: 'the churn', turns: '6,5,2', must: '9,1,1', way: 'other', pegs: '1,1 2,1 2,5 5,1 6,1 7,1', tray: '1 1 2 2', answer: '2,5,2 2,1,2 5,1,1 7,1,1' },
+  'curtain-gear': { handle: 'the winch', thing: 'the curtain', turns: '6,4,1', must: '1,1,3', way: 'same', pegs: '5,1 7,1 8,1 8,4 9,1 9,4', tray: '1 1 1 2', answer: '8,4,1 8,1,2 5,1,1' },
   // The lens gear, seventh piece.
   'lens-gear': { handle: 'the motor', thing: 'the lens', turns: '2,1,2', must: '9,5,1', way: 'same', pegs: '2,4 5,1 5,4 6,5 7,1 9,1', tray: '1 1 2 3', answer: '2,4,1 5,4,2 9,1,3' },
 }

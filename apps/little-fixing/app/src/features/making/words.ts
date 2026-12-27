@@ -1,6 +1,6 @@
 import type { BenchId, Delivery, PlasticId, Save, SkillId, Village, WhyNot } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { areaName, benchInUse, boxPays, canHaveAFinish, canOrder, copySells, designWords, everyPart, find, findItem, finishesLeft, FOR_THE_STALL, forADay, hasCracked, isDesign, isUnsigned, madeInWords, nextStallDay, noteFor, onTheStep, onTheWay, ownPrinters, partWords, planItIsFor, planWords, plasticsByVan, pounds, ROOM_OF, told, TRAVELLING_LIMIT, uses, weekday, whenItIs, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
+import { areaName, benchInUse, boxPays, canHaveAFinish, canOrder, copySells, designWords, everyPart, find, findItem, finishesLeft, FOR_THE_STALL, forADay, hasCracked, isDesign, isUnsigned, madeInWords, nextStallDay, noteFor, onTheStep, onTheWay, ownPrinters, partWords, planItIsFor, planWords, plasticsByVan, pounds, ROOM_OF, told, TRAVELLING_LIMIT, uses, weekday, whenItIs, whoseIs, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
 import { takesPlastic } from './wanted'
 
 /** What the printer page says that is not part of the story. */
@@ -27,11 +27,11 @@ export function whoWants(village: Village, save: Save, { item, for: whoFor, box,
   if (whoFor === 'day')
     return forADay(item)!.about
   if (whoFor === 'job') {
-    const { clue, who, comesFrom } = find(village, item)
+    const { clue, comesFrom } = find(village, item)
     // Nobody said it. It is what you saw for yourself, at home.
     if (comesFrom === 'you')
       return `${clue}.`
-    return isUnsigned(save, item) ? `“${clue}.” It isn’t signed.` : `“${clue}.” ${who}`
+    return isUnsigned(save, item) ? `“${clue}.” It isn’t signed.` : `“${clue}.” ${whoseIs(village, save, item)}`
   }
   if (!box) {
     const inTheBox = count === 0 ? 'None in the box.' : `${count} in the box.`

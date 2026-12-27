@@ -11,7 +11,7 @@ import { soFar } from './so-far'
 export { answerCalled, messageWords } from './other-light/messages'
 export type { LightAnswer, MessageWords } from './other-light/messages'
 export { MORE_TO_COME } from './so-far'
-export type { ChapterStory, ChapterWords, LetterWords } from './types'
+export type { ChapterStory, ChapterWords, LetterWords, Stranger } from './types'
 
 /** The words of every chapter with a story of its own. A new one is a folder beside this, and a line here. */
 export const chapterStories: Record<string, ChapterStory> = {

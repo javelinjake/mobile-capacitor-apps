@@ -1,6 +1,7 @@
 import type { Print, Save } from '../src'
 import { describe, expect, it } from 'vitest'
 import { asksFor, buyGear, everyPart, find, fit, fitSkill, gearsSkill, inOrder, isInTheGame, knackOf, measure, nextToSettle, rightLay, runPrinters, settle, shapeSkill, SKILLS, startPrint, theUsualWay, toSettle, village, waySkill } from '../src'
+import { isFromAway } from '../src/rules/away'
 import { everywhere, fitted, plenty, saveWith } from './save-with'
 
 /** One or more jobs, measured, on the second day, with plenty of plastic and a large printer. */
@@ -47,9 +48,9 @@ describe('what a job asks for', () => {
 
     // 2. Do one thing: ask each what it wants, and what comes up on the printer’s page before it can start
     const asked = parts.map(({ id }) => asksFor(village, save, id).sort())
-    const before = Object.fromEntries(parts.filter(({ set }) => set).flatMap(({ id }) => ['way', 'shape', 'gears'].flatMap(skill => nextToSettle(village, save, id, 'before') === skill ? [[id, skill]] : [])))
+    const before = Object.fromEntries(parts.filter(({ id, set }) => set && !isFromAway(id)).flatMap(({ id }) => ['way', 'shape', 'gears'].flatMap(skill => nextToSettle(village, save, id, 'before') === skill ? [[id, skill]] : [])))
 
-    // 3. Check: just what is written down for it, and the ones from the later sets each stop you at the bench
+    // 3. Check: just what is written down for it, and the ones from the later sets each stop you at the bench. Those from away are in away.spec.ts
     expect(asked).toEqual(parts.map(({ skills = [] }) => skills.filter(isInTheGame).sort()))
     expect(before).toEqual({
       'window-box-brackets': 'way',

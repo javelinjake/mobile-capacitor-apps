@@ -1,7 +1,9 @@
 import type { Save } from '../rules/types'
 import type { Room } from './types'
+import { postcardsUp } from '../rules/away'
 import { onTheStep } from '../rules/deliveries'
 import { isCatIn } from '../rules/house'
+import { isAfterTheLight } from '../rules/other-light'
 import { inMonths, isMorningAfter, isPlanted } from '../story/when'
 import { allYear, look, rather } from './saying'
 import { tiles } from './types'
@@ -39,7 +41,11 @@ export const bedroom: Room = {
     { id: 'shelf', at: tiles(9, 0, 2), tap: tiles(9, -1, 2), use: { kind: 'shelf' }, when: isYourWorkshop },
     // The board is up the wall behind all of them, and you get to it at the end of the desk.
     { id: 'pegboard', at: tiles(5, 0), tap: tiles(5, -3, 6, 3), use: { kind: 'pegboard' } },
+    // Over the bed, so from beside the pillow it is them, and from anywhere further down it is the bed.
+    { id: 'postcards', at: tiles(1, 0), tap: tiles(0, -3, 2, 3), use: { kind: 'postcards' }, when: save => postcardsUp(save) > 0 },
     { id: 'bed', at: tiles(0, 0, 2, 4), use: { kind: 'bed' } },
+    // On the end of the bench that `kerb.ts` puts here, under the jar.
+    { id: 'puzzle-tin', at: tiles(10, 3), tap: tiles(10, 2), use: { kind: 'tin' }, when: isAfterTheLight },
     yourCup,
     { id: 'shelf-pegs', at: tiles(0, 7, 2), tap: tiles(0, 5, 2, 2), use: { kind: 'part', part: 'shelf-pegs' } },
     { id: 'lamp', at: tiles(4, 0), tap: tiles(4, -2, 1, 2), use: { kind: 'look', label: 'Look at the lamp', says: ['A lamp. You printed the shade.'] } },

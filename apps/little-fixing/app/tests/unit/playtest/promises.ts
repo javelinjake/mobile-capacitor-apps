@@ -1,7 +1,7 @@
 import type { AreaId, Month, Save, SkillId, Target } from '@ld/little-fixing-core'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { ahead, bigDayToDo, BOAT_IN, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, doorOn, findPlan, FOR_THE_SKERRY, GAMES, goesRound, halfDone, hasBeenTo, hasMetMerrin, hasStrap, howItSuits, isAllPutRight, isDone, isForJob, isMerrinHere, isMorwennaDriving, isOver, isPartyOn, isPutRight, isTideOut, kerb, landsProperly, lyingOn, messageWaiting, moneyToFind, monthOf, nextToSettle, onTheStep, openPitch, ownPrinters, partsOf, PARTY, plasticToFinish, printsInYourBag, printsToFind, properlyDark, readyFor, rooms, stageOfPlan, tallyOfPlans, targetOn, toGive, underWay, unread, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot, wishers } from '@ld/little-fixing-core'
+import { ahead, bigDayToDo, BOAT_IN, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, doorOn, findPlan, FOR_THE_SKERRY, GAMES, goesRound, halfDone, hasBeenTo, hasMetMerrin, hasStrap, howItSuits, isAllPutRight, isDone, isForJob, isMerrinHere, isMorwennaDriving, isOver, isPartyOn, isPutRight, isTideOut, kerb, landsProperly, lyingOn, messageWaiting, moneyToFind, monthOf, nextToSettle, onTheStep, openPitch, ownPrinters, partsOf, PARTY, plasticToFinish, printsInYourBag, printsToFind, properlyDark, puzzlesDone, readyFor, rooms, stageOfPlan, tallyOfPlans, targetOn, toGive, underWay, unread, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot, wishers } from '@ld/little-fixing-core'
 
 const EVENING = 17 * 60
 const LATE = 21 * 60
@@ -130,7 +130,10 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'all-the-plans': shown => isFirstThing(shown) && tallyOfPlans(shown.save).done === tallyOfPlans(shown.save).of,
   'december': beginsIn('December'),
   'january': beginsIn('January'),
-  'letter': shown => isFirstThing(shown) && monthOf(shown.save.day) === 'January' && unread(shown.save).length === 1,
+  'letter': shown => isFirstThing(shown) && monthOf(shown.save.day) === 'January' && unread(shown.save).some(({ id }) => id.startsWith('chapter:')),
+  'puzzle': shown => isAtThing(shown, 'puzzle-tin') && puzzlesDone(shown.save) === 0,
+  'from-away': shown => isFirstThing(shown) && unread(shown.save).some(({ id }) => id.startsWith('away:')),
+  'postcard': shown => isFirstThing(shown) && unread(shown.save).some(({ id }) => id.startsWith('postcard:')),
   'february': beginsIn('February'),
   'other-light': shown => isAtThing(shown, 'other-light') && messageWaiting(shown.save) !== null && shown.save.minute >= properlyDark(shown.save.day),
   'march': beginsIn('March'),

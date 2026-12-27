@@ -7,6 +7,7 @@ import { doorName } from '../places/looking'
 import { inASentence } from '../places/names'
 import { saysToday } from '../places/saying'
 import { printerAt } from '../places/stands'
+import { letterFor, postAway, toPostAway } from '../rules/away'
 import { BEDTIME } from '../rules/calendar'
 import { packsItself } from '../rules/helpers'
 import { countFitted, find, isDone } from '../rules/items'
@@ -15,6 +16,7 @@ import { canPutRight } from '../rules/kerb'
 import { boxUp, postParcels } from '../rules/parcels'
 import { openPitch, pitchToday } from '../rules/stall'
 import { railcarRuns, villageCalled } from '../rules/villages'
+import { placeCalled } from '../story/away'
 import { propsOff, wentWrong } from '../story/bench-more'
 import { goesBackwards } from '../story/mistakes'
 import { isUnsigned, partWords } from '../story/parts'
@@ -84,7 +86,7 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'printer': return printerLabel(save, printerAt(save, use.slot)!)
     case 'shelf': return shelfLabel(village, save)
     case 'bench': return benchLabel(save, use.bench)
-    case 'counter': return use.seller === 'Pat' && save.carrying.some(print => print.for) ? 'Post the parcels' : 'See what’s for sale'
+    case 'counter': return use.seller === 'Pat' ? patsLabel(save) : 'See what’s for sale'
     case 'for-sale': return `Look at ${village.places.find(({ id }) => id === use.place)!.name.toLowerCase()}`
     case 'bed': return bedLabel(village, save)
     case 'pegboard': return 'Look at the pegboard'
@@ -104,9 +106,18 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'workbench': return workbenchLabel(save)
     case 'mat': return matLabel(save)
     case 'light': return lightLabel(save)
+    case 'tin': return 'Open the puzzle tin'
+    case 'postcards': return 'Look at the postcards'
     case 'plans': return SEE_THE_PLANS
     case 'plan': return planLabel(save, use.plan)
   }
+}
+
+function patsLabel(save: Save): string {
+  if (save.carrying.some(print => print.for))
+    return 'Post the parcels'
+  const [away] = toPostAway(save)
+  return away ? `Post ${partWords[away.part]!.carry}` : 'See what’s for sale'
 }
 
 function bedLabel(village: Village, save: Save): string {
@@ -171,13 +182,15 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'printer': return atThePrinter(save, printerAt(save, use.slot)!)
     case 'shelf': return atTheShelf(village, save)
     case 'bench': return atTheBench(save, use.bench)
-    case 'counter': return atTheCounter(save, use.seller, people)
+    case 'counter': return atTheCounter(village, save, use.seller, people)
     case 'for-sale': return { save, says: [], then: { kind: 'place', place: use.place } }
     case 'bed': return atTheBed(village, save)
     case 'pegboard':
     case 'home-shelf':
+    case 'postcards':
     case 'board':
     case 'pats-window': return { save, says: [], then: { kind: use.kind } }
+    case 'tin': return { save, says: [], then: { kind: 'daily' } }
     case 'tram-stop': return atTheStop(save)
     case 'railcar': return atTheRailcar(save)
     case 'ferry': return takeTheFerry(village, save, use.to, people)
@@ -340,14 +353,20 @@ function atTheBench(save: Save, bench: BenchId): Outcome {
   return { save, says: [], then: { kind: 'printer', printer: printer.id, bench } }
 }
 
-function atTheCounter(save: Save, seller: Seller, people: readonly Neighbour[]): Outcome {
-  if (seller !== 'Pat' || !save.carrying.some(print => print.for))
+function atTheCounter(village: Village, save: Save, seller: Seller, people: readonly Neighbour[]): Outcome {
+  const away = seller === 'Pat' ? toPostAway(save) : []
+  if (seller !== 'Pat' || (away.length === 0 && !save.carrying.some(print => print.for)))
     return { save, says: [], then: { kind: 'counter', seller } }
-  const after = postParcels(save)
-  const count = save.carrying.length - after.carrying.length
+  const sent = postAway(village, save)
+  const after = postParcels(sent)
+  const count = sent.carrying.length - after.carrying.length
   const isPatHere = people.some(({ who }) => who === 'Pat')
   const taken = isPatHere ? told.patTakes(count, save.day) : told.leftOnTheScale(count)
-  return { save: after, says: [...isFirstPostToday(save) ? taken : [], ...told.posted(after.cash - save.cash)] }
+  const answered = away.map(({ part }) => letterFor(save, part)!)
+  const goingFar = answered.length > 0 ? told.postedAway(answered.map(placeCalled), isPatHere, answered[0]!.number) : []
+  const money = after.cash - save.cash
+  // Doing one again for somebody pays nothing, and that goes without saying.
+  return { save: after, says: [...count > 0 && isFirstPostToday(save) ? taken : [], ...goingFar, ...money > 0 ? told.posted(money) : []] }
 }
 
 function atTheStop(save: Save): Outcome {

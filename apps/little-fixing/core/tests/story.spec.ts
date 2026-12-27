@@ -1,6 +1,6 @@
 import type { Line, Save, Scene, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { aCopy, announcements, aThing, bigDays, chapterStories, chats, customers, everyPart, fill, find, houseSteps, idle, LONGEST_LINE, noteFor, orderNotes, partWords, placeSets, playScene, scenes, theLight, told, village, villageCustomers, villageOfPerson, villageStories } from '../src'
+import { aCopy, announcements, aThing, AWAY_JOBS, awayPlaces, bigDays, chapterStories, chats, customers, everyPart, fill, find, houseSteps, idle, LONGEST_LINE, noteFor, orderNotes, partWords, placeSets, playScene, scenes, theLight, told, village, villageCustomers, villageOfPerson, villageStories } from '../src'
 import { everywhere, fitted, printers, saveWith } from './save-with'
 import { script } from './story-script'
 
@@ -42,8 +42,9 @@ const tries: Record<string, () => Line[][]> = {
   pickedUp: () => carries.slice(0, 8).map((_, index) => told.pickedUp(carries.slice(0, index + 1))),
   boxedUp: () => [1, 8].map(count => told.boxedUp(count, true)),
   packedForYou: () => [1, 8].map(told.packedForYou),
+  postedAway: () => [1, 2, 3, 4, 5].flatMap(number => [true, false].flatMap(isPatHere => [[longest(awayPlaces.map(({ name: place }) => place))], ['one', 'other']].map(places => told.postedAway(places, isPatHere, number)))),
   patTakes: () => [1, 8].flatMap(count => [0, 1, 2, 3, 4].map(day => told.patTakes(count, day))),
-  letterCame: () => [1, 2].map(told.letterCame),
+  letterCame: () => [[1, 0], [2, 0], [1, 1], [2, 1], [2, 2]].map(([count, cards]) => told.letterCame(count!, cards)),
   leftOnTheScale: () => [1, 8].map(told.leftOnTheScale),
   posted: () => [told.posted(9999)],
   mendedAgain: () => carries.map(told.mendedAgain),
@@ -119,11 +120,13 @@ describe('the words for the 60 parts', () => {
 
     // 2. Do one thing: look for a voice from nowhere, and for somebody else getting in first
     const nowhere = parts.filter(({ asker, words }) => [...words.asks, ...words.fitted].some(line => line.who && line.who !== asker && !words.watching?.includes(line.who)))
-    const tooSoon = parts.filter(({ asker, words }) => ![asker, null].includes(words.fitted[0]!.who))
+    const tooSoon = parts.filter(({ asker, words }) => words.fitted.length > 0 && ![asker, null].includes(words.fitted[0]!.who))
 
     // 3. Check: there is neither
     expect(nowhere.map(({ id }) => id)).toEqual([])
     expect(tooSoon.map(({ id }) => id)).toEqual([])
+    // Only what comes in a letter is never seen to go in: there is a postcard about it instead.
+    expect(parts.filter(({ words }) => words.fitted.length === 0).map(({ id }) => id).sort()).toEqual([...AWAY_JOBS].sort())
   })
 
   it('never disagree with the callipers, or give away a plastic', () => {

@@ -1,9 +1,10 @@
 import type { ShapeMove, Square } from '../src/bench/shape'
 import { describe, expect, it } from 'vitest'
 import { ACROSS, isInOnePiece, shownOf, THERE, underTheSmudge, workOut } from '../src/bench/drawing'
-import { makeDrawing } from '../src/bench/drawing-maker'
+import { makeDrawing, makeHalf } from '../src/bench/drawing-maker'
 import { countWrong, isYours, litSquares, onTheMat, shapeSkill } from '../src/bench/shape'
 import { drawings } from '../src/bench/shapes'
+import { isFromAway } from '../src/rules/away'
 import { everyPart } from '../src/rules/items'
 import { village } from '../src/rules/village'
 import { atTheBench, playing } from './bench-start'
@@ -161,7 +162,7 @@ describe('drawing one that has gone', () => {
   })
 
   it('can be made neat for everything that uses it, by filling in what is lit', () => {
-    // 1. Set up: the five repairs with a drawing, the two side quests, the lamp on your landing, two at Nether Creak, one at Great Wobbling and the code wheel, less the lens gear, which has one for its sixth piece
+    // 1. Set up: the five repairs with a drawing, the two side quests, the lamp on your landing, two at Nether Creak, one at Great Wobbling, the code wheel and the five from away, less the lens gear, which has one for its sixth piece
     const repairs = everyPart(village).filter(part => part.shape && !part.pieces).map(({ id }) => id)
 
     // 2. Do one thing: change every square that is lit the first time, and print it
@@ -171,22 +172,23 @@ describe('drawing one that has gone', () => {
       return shapeSkill.result(playing(shapeSkill.move, start, [...moves, { do: 'settle' }]))
     })
 
-    // 3. Check: all twelve are neat
-    expect(repairs.sort()).toEqual(['code-wheel', 'guards-whistle', 'landing-lamp', 'loom', 'model-train-coupling', 'organ-card', 'pattern-drawer-pulls', 'picnic-box-latch', 'platform-letters', 'shutter-dog', 'suitcase-wheel', 'ticket-machine-gear'])
+    // 3. Check: all seventeen are neat
+    expect(repairs.filter(isFromAway)).toHaveLength(5)
+    expect(repairs.filter(id => !isFromAway(id)).sort()).toEqual(['code-wheel', 'guards-whistle', 'landing-lamp', 'loom', 'model-train-coupling', 'organ-card', 'pattern-drawer-pulls', 'picnic-box-latch', 'platform-letters', 'shutter-dog', 'suitcase-wheel', 'ticket-machine-gear'])
     expect(results).toEqual(repairs.map(() => 'neat'))
   })
 })
 
 describe('the drawings', () => {
   it('can each be worked out from what you are shown, and from nothing else', () => {
-    // 1. Set up: what a page may show of all thirteen
+    // 1. Set up: what a page may show of all eighteen
     const shown = all.map(shownOf)
 
     // 2. Do one thing: work them out
     const found = shown.map(workOut)
 
     // 3. Check: every one is the drawing, and comes out in one piece
-    expect(all).toHaveLength(13)
+    expect(all).toHaveLength(18)
     expect(found).toEqual(all.map(({ rows }) => rows))
     expect(all.every(({ rows }) => isInOnePiece(rows))).toBe(true)
   })
@@ -200,7 +202,7 @@ describe('the drawings', () => {
 
     // 3. Check: one has gone from each, and this is what it was
     expect(smudged.map(({ sizes }) => sizes.filter(size => size === null).length)).toEqual(smudged.map(() => 1))
-    expect(found).toEqual({ 'model-train-coupling': 5, 'organ-card': 2, 'loom-reed': 5, 'code-wheel': 4, 'lens-corner': 3 })
+    expect(found).toEqual({ 'model-train-coupling': 5, 'organ-card': 2, 'loom-reed': 5, 'code-wheel': 4, 'lens-corner': 3, 'castle-door': 3, 'rocking-horse-ear': 4 })
   })
 
   it('show a photograph smaller than the thing, by as much as what is beside it', () => {
@@ -240,5 +242,30 @@ describe('a new drawing', () => {
     // 3. Check: the same today, and something else tomorrow
     expect(there).toEqual(here)
     expect(tomorrow.rows).not.toEqual(here.rows)
+  })
+
+  it('can have half of it gone instead, mirrored or turned round, and what is left is enough', () => {
+    // 1. Set up: four hundred seeds
+    const seeds = Array.from({ length: 400 }, (_, index) => index + 1)
+
+    // 2. Do one thing: make one for each
+    const made = seeds.map(makeHalf)
+
+    // 3. Check: the half and the clue give all of it back, it is one print, either kind comes, and hardly any two are alike
+    expect(made.map(drawing => workOut(shownOf(drawing)))).toEqual(made.map(({ rows }) => rows))
+    expect(made.every(({ rows }) => isInOnePiece(rows))).toBe(true)
+    expect(new Set(made.flatMap(({ clue }) => clue.kind === 'half' ? [`${clue.has} ${clue.other}`] : [])).size).toBe(8)
+    expect(new Set(made.map(({ rows }) => rows.join())).size).toBeGreaterThan(350)
+  })
+
+  it('is not always in the middle of the paper, or they would all be the leg of a chair', () => {
+    // 1. Set up: a hundred of each kind
+    const made = Array.from({ length: 100 }, (_, index) => [makeDrawing(index), makeHalf(index)]).flat()
+
+    // 2. Do one thing: see which are the same both ways, left to right and top to bottom
+    const plain = made.filter(({ rows }) => rows.join() === rows.map(row => [...row].reverse().join('')).join() || rows.join() === rows.toReversed().join())
+
+    // 3. Check: a good many are not
+    expect(plain.length).toBeLessThan(made.length * 0.75)
   })
 })

@@ -11,6 +11,7 @@ import { inASentence } from '../places/names'
 import { ROOM_OF } from '../places/people'
 import { rooms } from '../places/rooms'
 import { standOf } from '../places/stands'
+import { isFromAway } from '../rules/away'
 import { gearCosts, whyNotGear } from '../rules/buying'
 import { BEDTIME, QUIET_FROM } from '../rules/calendar'
 import { onTheStep } from '../rules/deliveries'
@@ -75,6 +76,8 @@ export function nextFor(village: Village, save: Save, id: string): Next {
     return { words: 'There’s a boat coming on Saturday', to: null }
   if (id === FOR_THE_SKERRY && jobState(save, id) === 'held')
     return { words: `Take ${carry} down to the jetty`, to: { who } }
+  if (isFromAway(id) && jobState(save, id) === 'held')
+    return { words: `Post ${carry} at Pat’s`, to: counterOf('Pat') }
   switch (jobState(save, id)) {
     case 'held': return wantsAnother(village, save, id) ? { words: `Take ${carry} to ${who}`, to: { who } } : { words: `Fit ${carry}, ${where}`, to: itself }
     case 'asked': return { words: `Measure ${thing}, ${where}`, to: itself }
@@ -127,6 +130,8 @@ export const repairsIn = (village: Village, save: Save) => save.asked.filter(id 
 
 /** The name in its room of the thing a part belongs to. A shelf can be in one of two places, so it is the one that is there. */
 export function thingOf(id: string, save?: Save): string {
+  if (isFromAway(id))
+    return 'mat'
   const things = rooms[ROOM_OF[id]!].things.filter(({ use }) => use.kind === 'part' && use.part === id)
   return (things.find(thing => save && isThere(save, thing)) ?? things[0]!).id
 }
