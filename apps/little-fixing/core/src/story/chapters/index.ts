@@ -8,8 +8,8 @@ import { villageStories } from '../villages'
 import { otherLight } from './other-light'
 import { soFar } from './so-far'
 
-export { answerCalled, messageWords } from './other-light/messages'
-export type { LightAnswer, MessageWords } from './other-light/messages'
+export { answerCalled, gapWords, messageWords, SPRAY } from './other-light/messages'
+export type { GapWords, LightAnswer, MessageWords } from './other-light/messages'
 export { MORE_TO_COME } from './so-far'
 export type { ChapterStory, ChapterWords, LetterWords, Stranger } from './types'
 

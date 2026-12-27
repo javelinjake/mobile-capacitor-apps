@@ -52,4 +52,32 @@ export const messageWords: Record<MessageId, MessageWords> = {
   },
 }
 
+/** What you make of a letter that a wave got in front of: before you have chosen, the two that it is not, and the one that it is, if there is more to read after it. */
+export interface GapWords {
+  asks: string
+  wrong: Record<string, string>
+  right?: string
+}
+
+/** Said over the message that has some, until only those are left. */
+export const SPRAY = 'There’s a sea on tonight, and spray got in front of two letters. Leave those till last.'
+
+export const gapWords: Record<string, GapWords> = {
+  M: {
+    asks: 'A long one, and then spray. The wheel can’t help. What would it say?',
+    wrong: {
+      O: 'COOING. It’s either in love or it’s a pigeon. Have another think.',
+      D: 'CODING. That’s what Dev calls it. Dev’s behind you, and it isn’t Dev. Have another think.',
+    },
+    right: 'COMING. You have to stop for a moment.',
+  },
+  V: {
+    asks: 'Two short ones, then spray. Coming what?',
+    wrong: {
+      F: 'OFER. It’s nearly an offer, and it’s nearly something else. Have another think.',
+      S: 'OSER. You say it a few different ways. None of them help. Have another think.',
+    },
+  },
+}
+
 export const answerCalled = (id: MessageId, words: string): LightAnswer | undefined => messageWords[id].answers.find(answer => answer.words === words)

@@ -1,6 +1,6 @@
 import type { Sign } from '../src'
 import { describe, expect, it } from 'vitest'
-import { BEAT, canRead, flashesFor, isLitAt, learnLetter, letterAt, lettersOf, messages, messageWords, onRing, RINGS, signsAloud, signsOf } from '../src'
+import { BEAT, canRead, flashesFor, gapWords, isLitAt, learnLetter, letterAt, lettersOf, messages, messageWords, onRing, RINGS, signsAloud, signsOf, throughTheSpray } from '../src'
 import { saveWith } from './save-with'
 
 const everySaying = messages.flatMap(({ id, words }) => [words, ...messageWords[id].answers.flatMap(answer => [answer.words, answer.reply])])
@@ -49,6 +49,52 @@ describe('the code wheel', () => {
 
     // 3. Check: the H and the O are known already
     expect(left).toEqual(['W', 'I', 'S', 'T', 'A'])
+  })
+})
+
+describe('the letters that a wave got in front of', () => {
+  const waves = messages.flatMap(message => (message.gaps ?? []).map(gap => ({ message, gap })))
+
+  it('are only in the last message, are new to you there, and come once each', () => {
+    // 1. Set up: every letter there has been before COMING OVER
+    const before = messages.slice(0, -1).map(({ words }) => words).join('')
+
+    // 2. Do one thing: look for the letters with spray on
+    const letters = waves.map(({ gap }) => gap.letter)
+
+    // 3. Check: two of them, that nobody can know yet, so there is always something to work out
+    expect(waves.map(({ message }) => message.id)).toEqual(['coming-over', 'coming-over'])
+    expect(letters.filter(letter => before.includes(letter))).toEqual([])
+    expect(letters.map(letter => [...messages.at(-1)!.words].filter(one => one === letter).length)).toEqual([1, 1])
+  })
+
+  it.each(waves)('can be worked out from what was caught and nothing else: $gap.letter', ({ message, gap }) => {
+    // 1. Set up: the flashes that were caught
+    const caught = signsOf(gap.letter).slice(0, gap.caught)
+
+    // 2. Do one thing: look at the three letters it could be
+    const starts = gap.offers.map(letter => signsOf(letter).slice(0, gap.caught))
+
+    // 3. Check: all of them begin like that and go on after it, the right one is there, and there is something to say to each
+    expect(starts).toEqual(gap.offers.map(() => caught))
+    expect(gap.offers.every(letter => signsOf(letter).length > gap.caught)).toBe(true)
+    expect(gap.offers).toContain(gap.letter)
+    expect(Object.keys(gapWords[gap.letter]!.wrong).toSorted()).toEqual(gap.offers.filter(letter => letter !== gap.letter).toSorted())
+    expect(throughTheSpray(message, '')).not.toContain(gap.letter)
+  })
+
+  it('show in the light as nothing at all, until you know them', () => {
+    // 1. Set up: the last message, and how it looks to somebody who has got as far as the M
+    const last = messages.at(-1)!
+    const seen = [throughTheSpray(last, ''), throughTheSpray(last, 'M'), throughTheSpray(last, 'MV')]
+
+    // 2. Do one thing: count the flashes in each
+    const flashes = seen.map(words => flashesFor(words).filter(({ isLit }) => isLit).length)
+
+    // 3. Check: it fills in as you go
+    expect(seen).toEqual(['CO?ING O?ER', 'COMING O?ER', 'COMING OVER'])
+    expect(flashes[1]! - flashes[0]!).toBe(2)
+    expect(flashes[2]! - flashes[1]!).toBe(4)
   })
 })
 

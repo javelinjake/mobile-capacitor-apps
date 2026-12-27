@@ -1,9 +1,10 @@
 import type { Save } from '@ld/little-fixing-core'
-import { messageWords, signsOf } from '@ld/little-fixing-core'
+import { gapWords, messageWords, signsOf, SPRAY } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { helloSave, LENS_ROOM } from '../after-the-light'
 import { standInCanvas } from '../canvas'
+import { goneIn } from '../down-the-line'
 import { openPage } from '../page'
 
 let isCalm = false
@@ -20,6 +21,14 @@ afterEach(() => {
 })
 
 const openLight = (patch: Partial<Save> = {}) => openPage({ kind: 'light' }, { save: helloSave(patch), here: LENS_ROOM })
+/** In April, with the last message waiting, and every letter known that was in the ones before it, and these. */
+function comingOver(found = '') {
+  return helloSave({
+    day: 100,
+    fitted: { ...helloSave().fitted, ...goneIn(['pump-flap', 'fog-horn-reed'], 80) },
+    flashes: { letters: `HELOWISTAURBK${found}`, said: Object.fromEntries((['hello', 'who-is-that', 'ours-broke'] as const).map(id => [id, { day: 81, answer: messageWords[id].answers[0].words }])) },
+  })
+}
 const dialog = () => screen.getByRole('dialog', { name: 'The other light' })
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
 const flashed = () => within(screen.getByRole('list', { name: 'What it’s saying' })).getAllByRole('listitem').filter(({ className }) => className === 'lf-letter').map(item => item.querySelector('.sr-only')!.textContent)
@@ -115,6 +124,46 @@ describe('reading the other light', () => {
     expect(shown().save.flashes.said.hello?.answer).toBe(words)
     press('Good night')
     expect(shown().page).toBeNull()
+  })
+
+  it('has two letters behind some spray in the last message, which come after the rest and are worked out from what would make sense', () => {
+    // 1. Set up: April, with the first three messages answered, and everything new in the last one but those two letters found on the wheel
+    const { shown } = openPage({ kind: 'light' }, { save: comingOver(), here: LENS_ROOM })
+    const first = [screen.getByRole('status').textContent, flashed()[2]]
+    for (const letter of ['C', 'N', 'G'])
+      signsOf(letter).forEach(sign => byButton[sign]())
+    const isOffTheWheel = screen.queryByRole('button', { name: 'Short' }) === null
+
+    // 2. Do one thing: try each letter it could be, wrong ones first
+    const heard = ['O', 'D', 'M', 'F', 'S'].map((letter) => {
+      press(new RegExp(`^${letter}:`))
+      return screen.getByRole('status').textContent
+    })
+    const before = shown().save.flashes.letters
+    press(/^V:/)
+
+    // 3. Check: you were told about the spray, the wrong ones had something to say and cost nothing, and it says what it always said
+    expect(first).toEqual([SPRAY, 'long, and then spray.'])
+    expect(isOffTheWheel).toBe(true)
+    expect(heard).toEqual([gapWords.M!.wrong.O, gapWords.M!.wrong.D, `${gapWords.M!.right} ${gapWords.V!.asks}`, gapWords.V!.wrong.F, gapWords.V!.wrong.S])
+    expect(before).not.toMatch(/[DFSV]$/)
+    expect(flashed().join('')).toBe('COMINGOVER')
+    expect(screen.getByRole('status').textContent).toBe(messageWords['coming-over'].read)
+    expect(within(screen.getByRole('list', { name: 'Say something back' })).getAllByRole('button')).toHaveLength(3)
+  })
+
+  it('lets Dev help with the spray as well, and picks up there if you come back later', () => {
+    // 1. Set up: everything but the V, and then it was time for bed
+    const { shown } = openPage({ kind: 'light' }, { save: comingOver('CNGM'), here: LENS_ROOM })
+    const asks = screen.getByRole('status').textContent
+
+    // 2. Do one thing: ask Dev
+    press('Ask Dev')
+
+    // 3. Check: it was still asking about the V, and now it is all there to answer
+    expect(asks).toBe(gapWords.V!.asks)
+    expect(shown().save.flashes.letters).toContain('V')
+    expect(flashed().join('')).toBe('COMINGOVER')
   })
 
   it('only shines when things are kept still, and says so to anybody who cannot see it', () => {

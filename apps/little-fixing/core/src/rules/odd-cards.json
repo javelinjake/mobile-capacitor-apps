@@ -1,0 +1,21 @@
+{
+  "fromDay": 10,
+  "upFor": 7,
+  "comesBackAfter": 84,
+  "advicePays": { "right": 8, "other": 3 },
+  "thingsPayMore": { "right": 50, "other": 0 },
+  "cards": [
+    { "id": "stool-feet", "who": "Marta", "answers": [{ "id": "PLA" }, { "id": "ASA" }, { "id": "TPU", "isRight": true }] },
+    { "id": "open-book", "who": "Mrs Lall", "answers": [{ "id": "clips", "takes": { "item": "cable-clips", "count": 1 } }, { "id": "stand", "takes": { "item": "phone-stands", "count": 1 }, "isRight": true }, { "id": "egg-cup", "takes": { "item": "egg-cups", "count": 1 } }] },
+    { "id": "by-six", "who": "Pat", "answers": [{ "id": "ten" }, { "id": "noon", "isRight": true }, { "id": "two" }] },
+    { "id": "snail-dinner", "who": "Wren", "answers": [{ "id": "hat", "takes": { "item": "egg-cups", "count": 1 }, "isRight": true }, { "id": "signs", "takes": { "item": "plant-labels", "count": 1 } }, { "id": "chair", "takes": { "item": "phone-stands", "count": 1 }, "isRight": true }] },
+    { "id": "breakfast", "who": "Len", "answers": [{ "id": "three", "takes": { "item": "egg-cups", "count": 3 } }, { "id": "four", "takes": { "item": "egg-cups", "count": 4 } }, { "id": "five", "takes": { "item": "egg-cups", "count": 5 }, "isRight": true }] },
+    { "id": "snapped-hook", "who": "Dev", "answers": [{ "id": "lying", "isRight": true }, { "id": "standing" }, { "id": "slower" }] },
+    { "id": "gull-name", "who": "Mags", "answers": [{ "id": "keith", "takes": { "item": "plant-labels", "count": 1 }, "isRight": true }, { "id": "madam", "takes": { "item": "plant-labels", "count": 1 }, "isRight": true }] },
+    { "id": "second-prize", "who": "Bex", "answers": [{ "id": "pots", "takes": { "item": "plant-pots", "count": 1 } }, { "id": "labels", "takes": { "item": "plant-labels", "count": 1 } }, { "id": "eggs", "takes": { "item": "dragon-eggs", "count": 1 }, "isRight": true }] },
+    { "id": "sunny-hook", "who": "Noor", "answers": [{ "id": "ASA", "isRight": true }, { "id": "PLA" }, { "id": "TPU" }] },
+    { "id": "eleven-trays", "who": "Joyce", "answers": [{ "id": "five", "takes": { "item": "plant-labels", "count": 5 } }, { "id": "six", "takes": { "item": "plant-labels", "count": 6 }, "isRight": true }, { "id": "eight", "takes": { "item": "plant-labels", "count": 8 } }] },
+    { "id": "knotted", "who": "Tomasz", "answers": [{ "id": "clips", "takes": { "item": "cable-clips", "count": 1 }, "isRight": true }, { "id": "egg-cup", "takes": { "item": "egg-cups", "count": 1 }, "isRight": true }, { "id": "stand", "takes": { "item": "phone-stands", "count": 1 } }] },
+    { "id": "long-ladle", "who": "Sunita", "answers": [{ "id": "whole" }, { "id": "bits" }, { "id": "halves", "isRight": true }] }
+  ]
+}

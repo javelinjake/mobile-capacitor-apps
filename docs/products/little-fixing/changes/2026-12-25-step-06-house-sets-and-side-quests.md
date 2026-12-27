@@ -155,6 +155,8 @@ Cards are made from things you can already print, by the dice: who, how many, an
 - It is there to be found and never a job: the line at the bottom, the bed and the calendar do not mention it. Your list of things to do before bed has one line about a card you could see to with what is in the box.
 - The numbers are `board` in `village.json`, the rules `core/src/rules/notice-board.ts`, and the words `core/src/story/board.ts`.
 
+**The odd one.** From the first Wednesday in June there is a blue card as well, a new one each week, with a question on it and two or three answers to press. Some want to know something about printing, some want a thing out of your box and leave which to you, and some are a sum. The right answer pays more, every answer is taken kindly, and from the next morning there is a bit of paper up about what came of it. There are twelve. One you never answer has its turn again, and they all come round after a year (`core/src/rules/odd-cards.ts`).
+
 ## Presents
 
 *Built.*

@@ -235,10 +235,10 @@ describe('dov’s counter', () => {
 
   it('closes before the travelling printer is explained', () => {
     // 1. Set up: enough for it. The first one comes with a word about workbenches
-    const { shown } = openPage(DOV, { save: { ...HARBOUR, cash: 200 } })
+    const { shown } = openPage(DOV, { save: { ...HARBOUR, cash: 300 } })
 
     // 2. Do one thing: buy it
-    press('Buy a travelling printer, £150')
+    press('Buy a travelling printer, £250')
 
     // 3. Check: it is yours, and the words have the screen to themselves
     const { save, page, line } = shown()

@@ -3,9 +3,10 @@ import type { Activity } from './activities'
 import type { Kind } from './kinds'
 import type { Spot } from './walks'
 import { asksFor } from '../bench'
+import { eveningWith, frontPays, heardTonight, suits } from '../rules/at-the-front'
 import { isFromAway, postAway, toPostAway } from '../rules/away'
 import { createDice } from '../rules/dice'
-import { BEST_ANSWER, stallDay } from '../rules/haggling'
+import { BEST_ANSWER, stallDay, toPutOut } from '../rules/haggling'
 import { houseParts } from '../rules/house'
 import { everyPart, find, forSale, isDone } from '../rules/items'
 import { ask, asksToday, canFind, fit, giveTicket, isForJob, measure, pickUp, stillToPrint, takeOn } from '../rules/jobs'
@@ -152,6 +153,13 @@ function atTheBench(village: Village, save: Save, kind: Kind): Errand[] {
   })
 }
 
+/** Whatever suits who they have heard is out tonight, the dearest there is. Nothing in particular, for somebody who does not care to listen. */
+function bestEvening(village: Village, save: Save, kind: Kind) {
+  const heard = kind.bench === 'lazy' ? null : heardTonight(village, save)
+  const [front] = heard ? toPutOut(save).filter(key => suits(village, save, heard, key)).toSorted((one, other) => frontPays(village, other) - frontPays(village, one)) : []
+  return front ? eveningWith(village, save, front) : stallDay(village, save)
+}
+
 /** They can tell who wants what, most of the time: whoever wastes their time says the same to everybody. */
 function atTheStall(village: Village, save: Save, kind: Kind): Errand[] {
   const pitch = kind.onlyRepairs ? null : openPitch(save)
@@ -161,7 +169,7 @@ function atTheStall(village: Village, save: Save, kind: Kind): Errand[] {
     at: pitch.area === 'pier' ? 'stall' : `stall-${pitch.area}`,
     seconds: TAKES.stall,
     act: (now) => {
-      const evening = stallDay(village, now)
+      const evening = bestEvening(village, now, kind)
       return closeStall(village, now, evening, evening.talkers.map(({ kind: wants }) => kind.bench === 'lazy' ? 'ticket' : BEST_ANSWER[wants]))
     },
   }]

@@ -1,8 +1,8 @@
-import type { Plan, PlanId, PlanSoFar, PlanStage } from './plan-list'
+import type { Plan, PlanId, PlanSoFar, PlanStage, PlanTurn } from './plan-list'
 import type { Box, Print, Save } from './types'
 import { dayName } from './calendar'
 import { THE_LIGHT } from './other-light'
-import { band, findPlan, halfWay, plans, printsFor, sitting, sliding } from './plan-list'
+import { band, findPlan, halfWay, plans, printsFor, sliding } from './plan-list'
 import { bank } from './takings'
 import { weatherOn } from './weather'
 
@@ -62,6 +62,15 @@ export function choosePlan(save: Save, id: PlanId, choice: string): Save {
   return !isOne || !arePlansOut(save) || isBuilt(save, id) || soFarOn(save, id).choice === choice ? save : withPlan(save, id, { choice })
 }
 
+/** Whether somebody has asked you something about it: from when it is half built, and you can think again for as long as you like. */
+export const isAsking = (save: HasPlans, { id, turns }: Plan): boolean => turns !== undefined && ['half', 'done'].includes(stageOfPlan(save, id) ?? '')
+
+/** What you say to that. */
+export function turnPlan(save: Save, id: PlanId, turn: PlanTurn): Save {
+  const plan = findPlan(id)
+  return !isAsking(save, plan) || !plan.turns!.includes(turn) || soFarOn(save, id).turn === turn ? save : withPlan(save, id, { turn })
+}
+
 /** You have to say what it is before anybody can build it. */
 export const isToBeChosen = (save: HasPlans, { id, choices }: Plan): boolean => choices !== undefined && soFarOn(save, id).choice === undefined
 
@@ -117,13 +126,11 @@ export function intoYourBag(save: Save, prints: readonly Print[]): Save {
 /** How many of the twelve are built, for anybody who is counting. */
 export const tallyOfPlans = (save: HasPlans): { done: number, of: number } => ({ done: plans.filter(({ id }) => isBuilt(save, id)).length, of: plans.length })
 
-const isDry = (save: Pick<Save, 'seed' | 'day'>) => !['rain', 'fog', 'snow'].includes(weatherOn(save))
-const isBetween = ({ minute }: Pick<Save, 'minute'>, { from, until }: { from: number, until: number }) => minute >= from && minute < until
+export const isDry = (save: Pick<Save, 'seed' | 'day'>) => !['rain', 'fog', 'snow'].includes(weatherOn(save))
+export const isBetween = ({ minute }: Pick<Save, 'minute'>, { from, until }: { from: number, until: number }) => minute >= from && minute < until
 
 /** Two evenings a week, when it is dry, there is a tune from the end of the pier. */
 export const isBandPlaying = (save: Save): boolean => isBuilt(save, 'bandstand') && band.days.includes(dayName(save.day)) && isBetween(save, band) && isDry(save)
-/** Somebody is on the bench, looking at the sea. */
-export const isBenchTaken = (save: Save): boolean => isBuilt(save, 'bench') && isBetween(save, sitting) && isDry(save)
 /** Out of school, and straight to the top of it. */
 export const isSlideBusy = (save: Save): boolean => isBuilt(save, 'slide') && isBetween(save, sliding) && isDry(save)
 
@@ -144,8 +151,9 @@ function madeFor(plan: Plan, made: Record<string, number>, prints: number): Reco
  */
 export function tidyPlans({ plans: begun }: HasPlans): Save['plans'] {
   const known = plans.filter(({ id }) => begun[id] !== undefined).map((plan) => {
-    const { money, prints, made = {}, choice, day } = begun[plan.id]!
+    const { money, prints, made = {}, choice, turn, day } = begun[plan.id]!
     const isKnown = plan.choices?.some(one => one === choice)
+    const isTurn = plan.turns?.some(one => one === turn)
     const isDone = day !== undefined && (!plan.choices || isKnown)
     const put = isDone ? printsFor(plan) : Math.min(prints, printsFor(plan))
     const all = madeFor(plan, made, put)
@@ -154,6 +162,7 @@ export function tidyPlans({ plans: begun }: HasPlans): Save['plans'] {
       prints: put,
       ...(Object.keys(all).length > 0 ? { made: all } : {}),
       ...(isKnown ? { choice } : {}),
+      ...(isTurn ? { turn } : {}),
       ...(isDone ? { day } : {}),
     }]
   })

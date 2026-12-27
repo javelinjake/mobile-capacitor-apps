@@ -61,6 +61,7 @@ export function newSave(seed: number): Save {
     patsWindow: [],
     cards: [],
     cardsDone: 0,
+    odd: {},
     bigDays: {},
     lantern: '',
     plans: {},

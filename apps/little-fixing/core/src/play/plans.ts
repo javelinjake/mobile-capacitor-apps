@@ -1,5 +1,5 @@
 import type { RoomId, Standing } from '../places/types'
-import type { PlanId } from '../rules/plan-list'
+import type { PlanId, PlanTurn } from '../rules/plan-list'
 import type { Save, Who } from '../rules/types'
 import type { Tile } from '../rules/walk'
 import type { Next } from './guide'
@@ -7,24 +7,35 @@ import type { Outcome } from './outcome'
 import { isFree, walkTo } from '../places/looking'
 import { ROOM_OF_PLAN } from '../places/plans'
 import { rooms } from '../places/rooms'
+import { monthOf } from '../rules/calendar'
 import { handfuls, plans } from '../rules/plan-list'
-import { arePlansOut, choosePlan, isBandPlaying, isBenchTaken, isBuilt, isPeggedOut, isSlideBusy, moneyToFind, pegOut, printsInYourBag, putIn, soFarOn, stageOfPlan } from '../rules/plans'
+import { arePlansOut, choosePlan, isBandPlaying, isBuilt, isPeggedOut, isSlideBusy, moneyToFind, pegOut, printsInYourBag, putIn, soFarOn, stageOfPlan, turnPlan } from '../rules/plans'
 import { ahead } from '../rules/walk'
 import * as words from '../story/plans'
+import { inTheBeds, turnWords } from '../story/plans-after'
 import { capital } from '../words'
 import { tell } from './outcome'
+import { benchSitter, isBenchFree, roofWaiter, sitOnTheBench } from './passing-by'
 
 /** The village plans, at the board and at the place itself: what A says, what a press does, and who has a word to say about each. */
 
 const { planWords, plinthWords, planLabels } = words
 
-export const planLabel = (save: Save, id: PlanId): string => planLabels[isBuilt(save, id) || !isPeggedOut(save, id) ? 'done' : 'building'](planWords[id].short)
-
-const HAPPENING: Partial<Record<PlanId, [(save: Save) => boolean, string]>> = {
-  bench: [isBenchTaken, words.BENCH_TAKEN],
-  slide: [isSlideBusy, words.SLIDE_BUSY],
-  bandstand: [isBandPlaying, words.BAND_PLAYING],
+export function planLabel(save: Save, id: PlanId): string {
+  if (id === 'bench' && isBenchFree(save))
+    return planLabels.sit
+  return planLabels[isBuilt(save, id) || !isPeggedOut(save, id) ? 'done' : 'building'](planWords[id].short)
 }
+
+/** What is going on there at this very minute, or this month. Nothing, and it is only itself. */
+const HAPPENING: Partial<Record<PlanId, (save: Save) => string | null | undefined>> = {
+  bench: save => benchSitter(save)?.says,
+  roof: save => roofWaiter(save)?.says,
+  beds: ({ day }) => inTheBeds[monthOf(day)],
+  slide: save => isSlideBusy(save) ? words.SLIDE_BUSY : null,
+  bandstand: save => isBandPlaying(save) ? words.BAND_PLAYING : null,
+}
+const isTurn = (id: PlanId): id is keyof typeof turnWords => id in turnWords
 
 /** What there is to see there now. On the plinth it is whatever you chose. */
 export function lookAtPlan(save: Save, id: PlanId): string {
@@ -33,10 +44,12 @@ export function lookAtPlan(save: Save, id: PlanId): string {
     return words.EMPTY_PLINTH
   if (stage !== 'done')
     return planWords[id].looks[stage]
-  const [isOn, says] = HAPPENING[id] ?? []
-  if (isOn?.(save))
-    return says!
-  const { choice } = soFarOn(save, id)
+  const happening = HAPPENING[id]?.(save)
+  if (happening)
+    return happening
+  const { choice, turn } = soFarOn(save, id)
+  if (turn && isTurn(id))
+    return turnWords[id].options[turn as PlanTurn]!.done
   return choice ? plinthWords[choice as keyof typeof plinthWords].done : planWords[id].looks.done
 }
 
@@ -50,11 +63,16 @@ export function atTheBoard(save: Save): Outcome {
 
 /** Finished, there is only something to look at. Until then it is the same page as at the board, open at this one. */
 export function atThePlan(save: Save, id: PlanId): Outcome {
+  if (id === 'bench' && isBenchFree(save))
+    return sitOnTheBench(save)
   return isBuilt(save, id) ? { save, says: tell(lookAtPlan(save, id)) } : { save, says: [], then: { kind: 'plans', plan: id } }
 }
 
 export const planPeggedOut = (save: Save, id: PlanId): Outcome => ({ save: pegOut(save, id), says: [] })
 export const planChosen = (save: Save, id: PlanId, choice: string): Outcome => ({ save: choosePlan(save, id, choice), says: [] })
+
+/** Your answer to whoever asked, half way. */
+export const planTurned = (save: Save, id: PlanId, turn: PlanTurn): Outcome => ({ save: turnPlan(save, id, turn), says: [] })
 
 /** Where to stand to see it: below it when there is room, clear of whatever is being said, or else the nearest way round to it. */
 export function inFrontOf(save: Save, id: PlanId): Standing & { room: RoomId } {
@@ -73,12 +91,15 @@ export function inFrontOf(save: Save, id: PlanId): Standing & { room: RoomId } {
 }
 
 /**
- * Money, prints or both. Only the last of it is worth stopping you for, and nobody finishes a slide from inside the post
- * office: with the last of it put in at the board, you are taken to see it.
+ * Money, prints or both. The last of it is worth stopping you for, and so is the middle of one of the bigger ones, when
+ * somebody has a question. Nobody finishes a slide from inside the post office: with the last of it put in at the board,
+ * you are taken to see it.
  */
 export function putInto(save: Save, id: PlanId, what: { money?: number, prints?: number }, isAtTheBoard = false): Outcome {
   const { short, built } = planWords[id]
   const after = putIn(save, id, what, capital(short))
+  if (after !== save && isTurn(id) && stageOfPlan(after, id) === 'half' && stageOfPlan(save, id) !== 'half')
+    return { save: after, says: [turnWords[id].asks], then: { kind: 'plans', plan: id } }
   if (after === save || !isBuilt(after, id))
     return { save: after, says: [] }
   return { save: after, says: tell(built), ...isAtTheBoard ? { to: inFrontOf(save, id) } : {} }

@@ -1,9 +1,9 @@
-import type { Tile, Village } from '@ld/little-fixing-core'
+import type { SightId, Tile, Village } from '@ld/little-fixing-core'
 import type { Cast } from './cast'
 import type { Doors } from './doors'
 import type { Now } from './now'
 import type { Walker } from './walker'
-import { goesRound, landsProperly, rooms, sceneIn, windsItself } from '@ld/little-fixing-core'
+import { GOES_BY, goesBy, goesRound, landsProperly, rooms, sceneIn, sightWords, windsItself } from '@ld/little-fixing-core'
 
 interface Around {
   village: Village
@@ -38,6 +38,9 @@ export interface Afloat {
   heading: 'left' | 'right'
 }
 
+/** Something to look at on the way over, and how many seconds ago it came. */
+export interface Sight { id: SightId, since: number }
+
 const isHome = ({ along }: Afloat) => along < 0.5
 
 /** One thing at a time: somebody gets on or off, or the ferry goes. */
@@ -61,6 +64,9 @@ export function createCrossing({ village, now, walker, cast, doors, look, playDu
   let isRound = false
   /** Legs until you are off it. What is left after those is only the ferry going home. */
   let yours = 0
+  let sight: Sight | null = null
+  /** What has gone by so far, so that nothing does twice in a row. */
+  const hasGoneBy: SightId[] = []
 
   const oskIsOnTheStage = () => {
     const { stage } = rooms['nether-creak'].spots
@@ -129,6 +135,8 @@ export function createCrossing({ village, now, walker, cast, doors, look, playDu
       ? [...wasAlong > 0 ? [{ along: 0 }] : [], { you: 1, osk }, { along: 1 }, { you: 0 }, { along: 0 }, { osk: osk && 0 }]
       : [{ osk }, { along: 1 }, { you: 1 }, { along: 0 }, { you: 0, osk: osk && 0 }]
     yours = legs.findIndex(({ you }) => you === 0) + 1
+    sight = { id: goesBy(now.save, hasGoneBy), since: 0 }
+    hasGoneBy.push(sight.id)
     walker.put({ at: lands.at, facing: isOut ? 'right' : 'left' })
   }
 
@@ -166,11 +174,19 @@ export function createCrossing({ village, now, walker, cast, doors, look, playDu
       return yours > 0 || cast.isAboard
     },
     get afloat(): Readonly<Afloat> | null { return afloat },
+    get sight(): Readonly<Sight> | null { return sight },
+    /** What is going by, on the line at the bottom, for as long as you are out there with it. */
+    get goal(): string | null { return yours > 0 && sight ? sightWords[sight.id] : null },
+    get words(): string | null { return yours > 0 && sight ? `You’re on the ferry. ${sightWords[sight.id]}.` : null },
     /** What it sounds like: somebody rowing, or a rope being wound. */
     get noise() { return yours === 0 && !cast.isAboard ? null : windsItself(now.save) ? 'winding' as const : 'oar' as const },
 
     /** Once you have gone indoors nobody is watching it go home, and it is just there. */
     advance(seconds: number) {
+      if (sight) {
+        const since = sight.since + seconds
+        sight = since < GOES_BY && now.room.id === 'nether-creak' ? { ...sight, since } : null
+      }
       if (!afloat)
         return
       if (now.room.id !== 'nether-creak' || (yours === 0 && afloat.osk !== null && !cast.isAboard && !oskIsOnTheStage()))

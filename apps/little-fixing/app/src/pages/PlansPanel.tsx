@@ -1,6 +1,6 @@
 import type { PlanId, PlinthId } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
-import { amountsFor, boxForPlan, findPlan, isBuilt, isPeggedOut, planChosen, planPeggedOut, planWords, printsInYourBag, putInto, soFarOn, tallyOfPlans } from '@ld/little-fixing-core'
+import { amountsFor, boxForPlan, findPlan, isBuilt, isPeggedOut, planChosen, planPeggedOut, planTurned, planWords, printsInYourBag, putInto, soFarOn, tallyOfPlans } from '@ld/little-fixing-core'
 import { useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { OnePlan } from '@/features/plans/OnePlan'
@@ -75,6 +75,7 @@ export function PlansPanel({ page, shown: { save }, style, play }: PageProps<'pl
         plan={plan}
         choice={choice}
         onChoose={next => play.act(before => planChosen(before, plan.id, next), true)}
+        onTurn={turn => play.act(before => planTurned(before, plan.id, turn), true)}
         money={money}
         amounts={amounts}
         onMoney={setWanted}

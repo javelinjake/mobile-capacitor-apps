@@ -4,7 +4,7 @@ import type { Now } from './now'
 import type { Talk } from './talk'
 import type { Thumbs } from './thumbs'
 import type { Walker } from './walker'
-import { doorOn, gettingOn, gotOff, highSide, isMorwennaDriving, rode, rooms, setOff, shifted } from '@ld/little-fixing-core'
+import { cocoaLeft, cocoaSaid, doorOn, gettingOn, gotOff, highSide, isMorwennaDriving, rode, rooms, setOff, shifted } from '@ld/little-fixing-core'
 
 interface Around {
   village: Village
@@ -24,10 +24,14 @@ const ABOARD = 0.4
 const STEPS = 0.24
 /** Seconds after getting out before you can be back in. The car is in the same place on the screen at both ends, and so is a hurried thumb. */
 const A_MOMENT = 0.8
+/** Seconds that what became of the cocoa stays on the line at the bottom, once you are out. */
+const COCOA = 5
 /** How much of the way across the car you go in a second. */
 const SIDLES = 6
 /** How many tiles further to the right it is by the top. */
 export const CLIMBS = 74 / 16
+
+const LEFT = { full: 'full', half: 'half a cup', drops: 'hardly any' } as const
 
 /** You, in the cable car, or on your way in or out of it. */
 export interface Trip {
@@ -54,6 +58,8 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
   /** Up is the way in at both ends. Somebody still holding it as they get off is not asking to go straight back. */
   let isStillHolding = false
   let sinceOff = A_MOMENT
+  /** What became of the cocoa, the last time. */
+  let cocoa: string | null = null
 
   /** What is said, if anything, and then whatever comes next. */
   function hear(outcome: ReturnType<typeof gettingOn>, then: () => void) {
@@ -128,16 +134,17 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
       step(x + 0.5 < middle ? 'left' : 'right')
     },
 
-    /** What to do about it, on the line at the bottom, for as long as there is anything to do. */
-    get goal(): string | null { return trip && !trip.ride.isSteady ? 'Step to the high side' : null },
+    /** What to do about it, on the line at the bottom, for as long as there is anything to do. Then what came of it. */
+    get goal(): string | null { return trip ? trip.ride.isSteady ? null : 'Step to the high side' : sinceOff < COCOA ? cocoa : null },
 
     /** For somebody who cannot see which way it has tipped. */
     get words(): string | null {
       if (!trip)
-        return null
+        return sinceOff < COCOA && cocoa ? `${cocoa}.` : null
       const high = highSide(trip.ride)
       const where = `You’re in the cable car, going ${trip.ride.way}.`
-      return high ? `${where} It’s tipped. The high side’s on your ${high}.` : where
+      const cup = trip.ride.isSteady ? '' : ` The cocoa on the rail: ${LEFT[cocoaLeft(trip.ride)]}.`
+      return high ? `${where} It’s tipped. The high side’s on your ${high}.${cup}` : `${where}${cup}`
     },
 
     advance(seconds: number) {
@@ -173,6 +180,7 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
         return
       stage = 'saying'
       const { ride } = trip
+      cocoa = cocoaSaid(now.save, ride)
       hear(gotOff(village, now.save, ride), () => {
         if (ride.way === 'down') {
           walker.face('down')

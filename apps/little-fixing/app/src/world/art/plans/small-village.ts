@@ -2,7 +2,7 @@ import type { Brush } from '../paint'
 import { PLASTICS } from '../kit/colours'
 import { grass } from '../kit/ground'
 import { hangs } from '../kit/shapes'
-import { box, outlined, picture, shade } from '../paint'
+import { box, CORAL, outlined, picture, shade } from '../paint'
 import { pegsRound, pile } from './pegs'
 import { paintTiny } from './tiny'
 
@@ -28,9 +28,18 @@ function ground(brush: Brush) {
   box(brush, '#D3EEF6', 29, TOP + 29, 6, 1)
 }
 
-/** `done/home/street…`: the names of whoever is on it, in the order they stand. */
+/** You, made out of a peg. On the step of the first house, or down at the bottom by the sea. */
+const YOU: Record<string, [number, number]> = { step: [13, TOP + 12], sea: [36, TOP + 28] }
+function tinyYou(brush: Brush, [x, feet]: [number, number]) {
+  outlined(brush, CORAL, x, feet - 5, 4, 5)
+  outlined(brush, '#F3C9A0', x, feet - 8, 4, 4)
+  box(brush, '#7A4A33', x + 1, feet - 7, 2, 1)
+}
+
+/** `done/home/street…`: the names of whatever is on it, in the order they stand. `done:sea/home…` has you on it too. */
 export function paintSmallVillage(look: string) {
-  const [stage, ...names] = look.split('/')
+  const [how, ...names] = look.split('/')
+  const [stage, you] = how!.split(':')
   return picture(SMALL_VILLAGE.wide, SMALL_VILLAGE.tall, (brush) => {
     if (stage === 'pegs') {
       pegsRound(brush, 0, TOP + 2, 48, 23)
@@ -45,5 +54,7 @@ export function paintSmallVillage(look: string) {
     const apart = Math.min(11, Math.floor(33 / Math.max(1, each - 1)))
     for (const [index, name] of names.entries())
       paintTiny(brush, name, 3 + (index % each) * apart, TOP + 11 + Math.floor(index / each) * 9)
+    if (you)
+      tinyYou(brush, YOU[you]!)
   })
 }

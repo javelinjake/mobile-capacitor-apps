@@ -13,13 +13,18 @@ export const CRACKERS = numbers.crackers
 /** How many times somebody has to pull before it goes. Nobody can do it wrong, or too late. */
 export const TUGS = numbers.tugs
 
-export type JokeId = 'stamp' | 'tram' | 'printer' | 'music-box' | 'fish' | 'marrow' | 'bees' | 'lobster' | 'train' | 'breakfast'
+export type JokeId
+  = | 'stamp' | 'tram' | 'printer' | 'music-box' | 'fish' | 'marrow' | 'bees' | 'lobster' | 'train' | 'breakfast'
+    | 'end' | 'brown' | 'computer' | 'piano' | 'sea' | 'scarecrow' | 'maybe' | 'wreck' | 'tender' | 'moon'
 export type NoveltyId = 'comb' | 'frog' | 'tape' | 'spanner' | 'moustache' | 'die' | 'glass' | 'ring' | 'whistle' | 'puzzle'
 /** What the joke says, what anybody would say who had thought about it, and something else altogether. */
 export type Ending = 'groan' | 'sense' | 'odd'
 
-/** The ten there are, and whoever each of them is about, who is always the one that gets it. */
-export const JOKES = numbers.jokes as { id: JokeId, who: Who }[]
+/**
+ * The twenty there are, and whoever each of them is for, who is always the one that gets it. Everybody has two, one for every
+ * other year, so however few there are at the table nobody ever hears last year’s again.
+ */
+export const JOKES = numbers.jokes as { id: JokeId, who: Who, years: 'odd' | 'even' }[]
 export const NOVELTIES = numbers.novelties as NoveltyId[]
 const ENDINGS: readonly Ending[] = ['groan', 'sense', 'odd']
 
@@ -36,19 +41,24 @@ export interface Cracker {
 
 type Year = Pick<Save, 'seed' | 'day'>
 
-/** Five of them, and the next five next year, in an order of the village’s own that never changes. */
-function fiveOf<Thing>(save: Year, label: string, things: readonly Thing[], isHere: (thing: Thing) => boolean): Thing[] {
+/** Five of them from so many along, in an order of the village’s own that never changes. */
+function fiveOf<Thing>(save: Year, label: string, things: readonly Thing[], along: number): Thing[] {
   const inOrder = bigDayDice({ seed: save.seed, day: 1 }, 'christmas-dinner', label).shuffle([...things])
-  const here = inOrder.filter(isHere)
-  const from = here.length < CRACKERS ? inOrder : here
-  return Array.from({ length: CRACKERS }, (_, index) => from[((yearOf(save.day) - 1) * CRACKERS + index) % from.length]!)
+  return Array.from({ length: CRACKERS }, (_, index) => inOrder[(along * CRACKERS + index) % inOrder.length]!)
+}
+
+/** This year’s half of the jokes, told by whoever is here. Two years on, that half begins further along. */
+function jokesFor(save: Year, here: readonly Who[]) {
+  const year = yearOf(save.day)
+  const theirs = JOKES.filter(({ years }) => years === (year % 2 === 1 ? 'odd' : 'even'))
+  const known = theirs.filter(({ who }) => here.includes(who))
+  return fiveOf(save, 'jokes', known.length < CRACKERS ? theirs : known, Math.floor(year / 2))
 }
 
 /** This year’s, for whoever is round the table. */
 export function crackersFor(save: Year, here: readonly Who[]): Cracker[] {
-  const jokes = fiveOf(save, 'jokes', JOKES, ({ who }) => here.includes(who))
-  const inside = fiveOf(save, 'novelties', NOVELTIES, () => true)
-  return jokes.map(({ id: joke, who }, index) => {
+  const inside = fiveOf(save, 'novelties', NOVELTIES, yearOf(save.day) - 1)
+  return jokesFor(save, here).map(({ id: joke, who }, index) => {
     const dice = bigDayDice(save, 'christmas-dinner', joke)
     return { joke, who, endings: dice.shuffle([...ENDINGS]), inside: inside[index]!, isYours: dice.next() < 0.5 }
   })

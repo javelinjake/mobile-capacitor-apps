@@ -1,10 +1,12 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { SoundName } from '@/lib/sound'
-import { rooms, scenes, village, whereIs } from '@ld/little-fixing-core'
+import type { Moment } from '@/world/places/types'
+import { rooms, scenes, sightWords, village, whereIs } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { hear } from '@/game/hearing'
 import { FERRY } from '@/world/art/villages/nether-creak/layout'
 import { aboard } from '@/world/places/villages/nether-creak/aboard'
+import { goingBy } from '@/world/places/villages/nether-creak/goes-by'
 import { goneIn, railcarSave } from './down-the-line'
 import { gameFrom } from './play'
 
@@ -45,6 +47,32 @@ describe('the ferry', () => {
     expect(time - minute).toBeLessThan(1)
     expect(over).toEqual({ at: MILL.at, you: null, isOn: false })
     expect(session.crossing.afloat).toBeNull()
+  })
+
+  it('has something going by on the way over, on the water and on the line at the bottom, and something else next time', () => {
+    // 1. Set up: you on Osk’s side, at ten in the morning
+    const { session, pass, shown } = from(HOME, morning(['oar-collar']))
+
+    // 2. Do one thing: go over, come back and go over again, looking at what is out there each time
+    const seen = Array.from({ length: 3 }, (_, trip) => {
+      session.walker.face(trip % 2 ? 'left' : 'right')
+      pass(0.1)
+      session.pressA()
+      pass(2)
+      const { sight } = session.crossing
+      const look = goingBy.now!({ sight } as Moment)
+      const read = [shown().goal, shown().around]
+      pass(12)
+      return { id: sight!.id, look, read, after: [session.crossing.sight, sightWords[sight!.id] === shown().goal] }
+    })
+
+    // 3. Check: each time it was in the picture and in words, then gone, and it was never the same thing twice
+    for (const { id, look, read, after } of seen) {
+      expect(look).toMatch(new RegExp(`^${id}/`))
+      expect(read).toEqual([sightWords[id], expect.stringContaining(sightWords[id])])
+      expect(after).toEqual([null, false])
+    }
+    expect(new Set(seen.map(({ id }) => id)).size).toBe(3)
   })
 
   it('comes over to get you from the other side', () => {

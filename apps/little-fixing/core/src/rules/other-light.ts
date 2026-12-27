@@ -15,6 +15,18 @@ export interface Message {
   words: string
   /** The month of the chapter it comes in, from 1. */
   stage: number
+  /** The letters of it that a wave got in front of. */
+  gaps?: Gap[]
+}
+
+/**
+ * A letter you only saw the start of: how many of its flashes were caught, and three letters that start like that. The wheel
+ * is no help with it. You read all the others first, and then it is the only one of the three that makes sense there.
+ */
+export interface Gap {
+  letter: string
+  caught: number
+  offers: string[]
 }
 
 const { from, morningsAfter, stages, daysAStage, messages: written } = data as { from: number, morningsAfter: number, stages: number, daysAStage: number, messages: Message[] }
@@ -109,6 +121,9 @@ export function flashing(save: Remembered): string | null {
 export function learnLetter(save: Save, letter: string): Save {
   return save.flashes.letters.includes(letter) ? save : { ...save, flashes: { ...save.flashes, letters: save.flashes.letters + letter } }
 }
+
+/** What there is to see of a message: a question mark, which flashes nothing, for each letter that a wave got in front of, until you know it. */
+export const throughTheSpray = ({ words, gaps = [] }: Message, known: string): string => [...words].map(letter => !known.includes(letter) && gaps.some(gap => gap.letter === letter) ? '?' : letter).join('')
 
 export const lettersOf = (words: string) => [...new Set(words.replaceAll(' ', ''))]
 export const canRead = ({ flashes }: Pick<Save, 'flashes'>, words: string) => lettersOf(words).every(letter => flashes.letters.includes(letter))

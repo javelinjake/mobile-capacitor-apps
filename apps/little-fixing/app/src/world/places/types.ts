@@ -1,6 +1,7 @@
-import type { Light, Save, Tile } from '@ld/little-fixing-core'
+import type { CocoaLeft, Light, Save, Tile } from '@ld/little-fixing-core'
 import type { Glow } from '../art/light'
 import type { Area } from '../camera'
+import type { Sight } from '@/game/crossing'
 
 /** What a picture can look at to decide how it looks, sixty times a second. Keep what you do with it cheap. */
 export interface Moment {
@@ -15,10 +16,12 @@ export interface Moment {
   you: Tile
   /** How far the ferry at Nether Creak is from where it is tied up, in art pixels. Left out, it is tied up. */
   ferry?: { x: number, y: number }
+  /** What is going by on the pond there while you are on it. */
+  sight?: Sight | null
   /** How far over Great Wobbling is, from -1 for left to 1 for right, while it is on its way there. Left out, it has got there. */
   lean?: number
-  /** Where its cable car is, in art pixels from the dock, and how far that is tipped, from -1 to 1. Left out, it is at the dock. */
-  car?: { x: number, y: number, tilt: number }
+  /** Where its cable car is, in art pixels from the dock, how far that is tipped, from -1 to 1, and what is left in the cup on its rail, when there is one. Left out, it is at the dock. */
+  car?: { x: number, y: number, tilt: number, cocoa?: CocoaLeft }
 }
 
 /** Something that stands on the ground: you can be in front of it or behind it. Positions are in art pixels, with the map's first tile at 0, 0. */

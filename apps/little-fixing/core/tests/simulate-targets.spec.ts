@@ -1,9 +1,15 @@
 import type { Diary, Kind, Measured, Played } from '../src/simulate'
 import { describe, expect, it } from 'vitest'
+import { heardTonight } from '../src/rules/at-the-front'
+import { copyKey } from '../src/rules/finishes'
+import { BEST_ANSWER, stallDay } from '../src/rules/haggling'
 import { countFitted } from '../src/rules/items'
+import { oddCards } from '../src/rules/odd-cards'
 import { newSave } from '../src/rules/save'
+import { closeStall } from '../src/rules/stall'
 import { village } from '../src/rules/village'
-import { BUYS_AND_FILLS, checkedTable, checkTargets, daysWithEnoughOpen, daysWithSomethingNew, daysWithSomethingToDo, DOES_EVERY_QUEST, GOES_DOWN_THE_LINE, HALF_THE_BOXES, keepDiary, KINDS, LAZY, measure, mostSpentOn, ONLY_REPAIRS, openJobs, readingInMay, stalest } from '../src/simulate'
+import { BUYS_AND_FILLS, checkedTable, checkTargets, daysWithEnoughOpen, daysWithSomethingNew, daysWithSomethingToDo, DOES_EVERY_QUEST, GIVES_THINGS_AWAY, GOES_DOWN_THE_LINE, HALF_THE_BOXES, keepDiary, KINDS, LAZY, measure, mostSpentOn, ONLY_REPAIRS, openJobs, readingInMay, stalest } from '../src/simulate'
+import { errands } from '../src/simulate/errands'
 import { gameOf } from './games'
 import { everywhere, fitted, saveWith } from './save-with'
 
@@ -28,7 +34,7 @@ describe('the diary of a game', () => {
     expect(counts).toEqual([0.5, 2, 0.5])
   })
 
-  it('says there was something to do on a morning an order came, though it is nothing new', () => {
+  it('says there was something to do on a day with an order in the book, though it is nothing new', () => {
     // 1. Set up: a day with a job, one with only an order, and one with neither
     const diary = diaryOf([[1, 1], [0, 0], [0, 0]], [2])
 
@@ -177,5 +183,32 @@ describe('the targets for the finished game', () => {
     // 3. Check: a quiet yes, and a NO beside the name
     expect(held).toMatch(/3 of 3 +yes +Does everything$/)
     expect(missed).toMatch(/40% +NO +Fill it for me$/)
+  })
+})
+
+describe('what they earn besides', () => {
+  it('is an odd card off the notice board most weeks from June, for somebody who sees to the board', () => {
+    // 1. Set up: somebody who never leaves a card up, and somebody who never looks
+    // 2. Do one thing: play a village of each
+    const [sees, passes] = [GIVES_THINGS_AWAY, everything].map(kind => gameOf(kind, 1).save.odd)
+
+    // 3. Check: four or more by the light, every one of them the answer they were after, and none
+    expect(Object.keys(sees!).length).toBeGreaterThanOrEqual(4)
+    expect(Object.entries(sees!).every(([id, { answer }]) => oddCards.find(card => card.id === id)!.answers.find(one => one.id === answer)!.isRight)).toBe(true)
+    expect(passes).toEqual({})
+  })
+
+  it('is a third more at the stall for one thing, when it suits who is out that evening', () => {
+    // 1. Set up: a Saturday in August with something heard, a box with a bit of everything in it, and nothing else to do
+    const box = { 'dragon-eggs': 2, 'cable-clips': 3, 'plant-pots': 2, 'egg-cups': 2, [copyKey({ item: 'dragon-eggs', finish: 'silk' })]: 1 }
+    const save = saveWith({ day: 27, minute: 18 * 60, open: everywhere, hasTicket: true, fitted: fitted('gate-handle', 'stall-pegs'), stock: box })
+    const stallOf = (kind: Kind) => errands(village, save, kind, []).find(({ at }) => at === 'stall')!.act(save).cash
+
+    // 2. Do one thing: mind it as somebody who listens, and with the first thing out of the box
+    const listening = stallOf(everything)
+
+    // 3. Check: somebody has heard something, and it paid better than an evening with nothing at the front
+    expect(heardTonight(village, save)).not.toBeNull()
+    expect(listening).toBeGreaterThan(closeStall(village, save, stallDay(village, save), stallDay(village, save).talkers.map(({ kind }) => BEST_ANSWER[kind])).cash)
   })
 })

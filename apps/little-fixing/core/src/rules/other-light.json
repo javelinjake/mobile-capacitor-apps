@@ -7,6 +7,14 @@
     { "id": "hello", "words": "HELLO", "stage": 2 },
     { "id": "who-is-that", "words": "WHO IS THAT", "stage": 2 },
     { "id": "ours-broke", "words": "OURS BROKE", "stage": 3 },
-    { "id": "coming-over", "words": "COMING OVER", "stage": 4 }
+    {
+      "id": "coming-over",
+      "words": "COMING OVER",
+      "stage": 4,
+      "gaps": [
+        { "letter": "M", "caught": 1, "offers": ["O", "D", "M"] },
+        { "letter": "V", "caught": 2, "offers": ["F", "V", "S"] }
+      ]
+    }
   ]
 }

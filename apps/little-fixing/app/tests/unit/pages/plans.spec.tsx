@@ -29,7 +29,7 @@ describe('the board in the post office', () => {
     expect(arePlansOut(shown().save)).toBe(true)
     expect(said).toHaveLength(12)
     expect(said[0]).toBe(`${bench.name}Built`)
-    expect(said[1]).toMatch(/£150 and 4 prints/)
+    expect(said[1]).toMatch(/£500 and 4 prints/)
     screen.getByText('1 of 12')
   })
 
@@ -46,7 +46,7 @@ describe('the board in the post office', () => {
 
     // 3. Check: the twenty has gone from you to the bench, the page says so, and it is still there to go back from
     expect([shown().save.cash, soFarOn(shown().save, 'bench').money]).toEqual([380, 20])
-    expect([...screen.getByRole('status').children].map(({ textContent }) => textContent)).toEqual(['£20 of £120', '0 of 6 prints'])
+    expect([...screen.getByRole('status').children].map(({ textContent }) => textContent)).toEqual(['£20 of £450', '0 of 6 prints'])
     press('Back')
     screen.getByRole('dialog', { name: 'The village plans' })
   })
@@ -67,11 +67,11 @@ describe('the board in the post office', () => {
 describe('at the place where one is going up', () => {
   it('puts in what is in your bag with the money, and shuts to show you once it is all there', () => {
     // 1. Set up: a bench with every print in your bag and no money in
-    const { shown } = board({ plans: { bench: benchPrinted } }, 'bench')
-    choose('£120')
+    const { shown } = board({ cash: 500, plans: { bench: benchPrinted } }, 'bench')
+    choose('£450')
 
     // 2. Do one thing: put it all in
-    press('Put in £120 and 6 prints')
+    press('Put in £450 and 6 prints')
 
     // 3. Check: built, with the page away and somebody saying so
     expect(isBuilt(shown().save, 'bench')).toBe(true)
@@ -99,5 +99,32 @@ describe('at the place where one is going up', () => {
     // 3. Check: it is to be a cat, and nothing has been spent
     expect(soFarOn(shown().save, 'plinth')).toMatchObject({ choice: 'cat', money: 0 })
     expect(shown().save.cash).toBe(400)
+  })
+})
+
+describe('somebody with a question, half way', () => {
+  it('asks on the page once it is half built, and lets you think again after it is done', () => {
+    // 1. Set up: a bandstand with only pegs in, half built, and done
+    const { money, pieces } = plans.find(({ id }) => id === 'bandstand')!
+    const all = Object.values(pieces).reduce((sum, count) => sum + count, 0)
+    const page = (soFar: Save['plans'][string]) => {
+      cleanup()
+      const { shown } = openPage({ kind: 'plans', plan: 'bandstand' }, { save: winterSave([], { cash: 400, plans: { bandstand: soFar } }), here: AT_THE_BOARD })
+      return shown
+    }
+    page({ money: 0, prints: 0 })
+    const before = screen.queryByText('What’s to go on the roof?')
+    page({ money, prints: 0 })
+
+    // 2. Do one thing: say stars, and then, when it is up, stripes
+    const isEitherPicked = screen.getAllByRole('radio', { name: /Stars|Stripes/ }).some(radio => (radio as HTMLInputElement).checked)
+    choose(/Stars/)
+    const picked = (screen.getByRole('radio', { name: /Stars/ }) as HTMLInputElement).checked
+    const shown = page({ money, prints: all, day: 50, turn: 'stars' })
+    choose(/Stripes/)
+
+    // 3. Check: nobody asked too early, nothing was picked for you, and both answers were taken
+    expect([before, isEitherPicked, picked]).toEqual([null, false, true])
+    expect(soFarOn(shown().save, 'bandstand').turn).toBe('stripes')
   })
 })

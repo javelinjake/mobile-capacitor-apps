@@ -1,16 +1,18 @@
-import type { Plan, PlinthId, Save } from '@ld/little-fixing-core'
+import type { Plan, PlanTurn, PlinthId, Save } from '@ld/little-fixing-core'
 import type { ReactNode } from 'react'
-import { isBuilt, isPeggedOut, planWords, plinthWords, pounds } from '@ld/little-fixing-core'
+import { isAsking, isBuilt, isPeggedOut, planWords, plinthWords, pounds, soFarOn, turnWords } from '@ld/little-fixing-core'
 import { haptics } from '@/lib/feedback'
 import { planUrl } from '@/world/art/plans/picture'
 import { inYourBag, lookOfPlan, progressLines, toPrintWords } from './words'
 
 /** One plan: how it stands, what it is made of and why, and how much of yours is going in. What you press is at the foot of the page. */
-export function OnePlan({ save, plan, choice, onChoose, money, amounts, onMoney, printing }: {
+export function OnePlan({ save, plan, choice, onChoose, onTurn, money, amounts, onMoney, printing }: {
   save: Save
   plan: Plan
   choice: PlinthId
   onChoose: (choice: PlinthId) => void
+  /** Your answer to whoever asked about it, half way. */
+  onTurn: (turn: PlanTurn) => void
   money: number
   amounts: readonly number[]
   onMoney: (money: number) => void
@@ -19,6 +21,7 @@ export function OnePlan({ save, plan, choice, onChoose, money, amounts, onMoney,
 }) {
   const yours = isBuilt(save, plan.id) ? null : inYourBag(save, plan)
   const toPrint = toPrintWords(save, plan)
+  const asked = isAsking(save, plan) ? turnWords[plan.id as keyof typeof turnWords] : null
   const [isDone, isBegun] = [isBuilt(save, plan.id), isPeggedOut(save, plan.id)]
   return (
     <>
@@ -32,6 +35,13 @@ export function OnePlan({ save, plan, choice, onChoose, money, amounts, onMoney,
         </div>
       </div>
       <p className="text-lg">{lookOfPlan(save, plan.id)}</p>
+      {asked
+        ? (
+            <Pick label={asked.question} columns="grid-cols-1" options={plan.turns!} value={soFarOn(save, plan.id).turn} onPick={onTurn}>
+              {turn => <Named {...asked.options[turn]!} />}
+            </Pick>
+          )
+        : null}
       {isDone
         ? null
         : (
@@ -39,12 +49,7 @@ export function OnePlan({ save, plan, choice, onChoose, money, amounts, onMoney,
               {plan.choices
                 ? (
                     <Pick label="What’s to go on it?" columns="grid-cols-1" options={plan.choices} value={choice} onPick={onChoose}>
-                      {option => (
-                        <span className="flex-1 text-left">
-                          {plinthWords[option].name}
-                          <span className="block text-sm">{plinthWords[option].about}</span>
-                        </span>
-                      )}
+                      {option => <Named {...plinthWords[option]} />}
                     </Pick>
                   )
                 : null}
@@ -60,12 +65,23 @@ export function OnePlan({ save, plan, choice, onChoose, money, amounts, onMoney,
   )
 }
 
+/** What one of them is, and what about it. */
+function Named({ name, about }: { name: string, about: string }) {
+  return (
+    <span className="flex-1 text-left">
+      {name}
+      <span className="block text-sm">{about}</span>
+    </span>
+  )
+}
+
 /** One of a few, with radio buttons underneath, so the arrow keys and a screen reader know what they are. */
 function Pick<Option extends string | number>({ label, columns, options, value, onPick, children }: {
   label: string
   columns: string
   options: readonly Option[]
-  value: Option
+  /** Nothing until you have said. */
+  value: string | number | undefined
   onPick: (option: Option) => void
   children: (option: Option) => ReactNode
 }) {

@@ -1,5 +1,5 @@
 import type { PlanId, PlinthId, Save } from '@ld/little-fixing-core'
-import { stageOfPlan, tinyOnes, village } from '@ld/little-fixing-core'
+import { soFarOn, stageOfPlan, tinyOnes, village } from '@ld/little-fixing-core'
 import { dyed } from '../paint'
 import { kept } from '../people/draw'
 import { paintTram } from '../street/tram'
@@ -31,9 +31,9 @@ const PAINT: Record<PlanId, (stage: Stage, more: string) => HTMLCanvasElement> =
   'coat': stage => stage === 'done' ? inHerCoat('done', () => paintTram('mended')) : paintTins(stage),
   'slide': paintSlide,
   'stones': stage => paintStonesOut(`${stage}/0`),
-  'bandstand': paintBandstand,
-  'path': paintPathPost,
-  'small-village': (stage, tiny) => paintSmallVillage(stage === 'done' ? `done/${tiny}` : stage),
+  'bandstand': (stage, turn) => paintBandstand(`${stage}/${turn}`),
+  'path': (stage, turn) => paintPathPost(`${stage}/${turn}`),
+  'small-village': (stage, tiny) => paintSmallVillage(stage === 'done' ? `done${tiny}` : stage),
   'plinth': (stage, choice) => paintPlinth(stage === 'done' ? choice : stage),
 }
 
@@ -46,5 +46,6 @@ const urls = kept((key: string) => {
 /** How it stands now, or `asPlanned`: how it will be when it is done. */
 export function planUrl(save: Save, id: PlanId, choice: PlinthId, asPlanned = false): string {
   const stage = asPlanned ? 'done' : stageOfPlan(save, id) ?? 'done'
-  return urls([id, stage, id === 'small-village' ? tinyOnes(village, save).join('/') : choice].join('|'))
+  const { turn = '' } = soFarOn(save, id)
+  return urls([id, stage, id === 'small-village' ? [turn && `:${turn}`, ...tinyOnes(village, save)].join('/') : id === 'plinth' ? choice : turn].join('|'))
 }

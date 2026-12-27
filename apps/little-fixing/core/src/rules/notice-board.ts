@@ -46,7 +46,7 @@ const isAbout = (save: Save) => ({ askAt, area, needs }: Part): boolean => canGo
  * Who writes them: everybody who lives here, once you could walk up to them. A card from somebody you have never heard of would
  * be a puzzle, and one from Ida in May would give her away. Nobody from down the line, who have boards of their own.
  */
-const writers = (village: Village, save: Save): Who[] => [...new Set(village.parts.filter(isAbout(save)).map(({ who }) => who))].sort()
+export const writers = (village: Village, save: Save): Who[] => [...new Set(village.parts.filter(isAbout(save)).map(({ who }) => who))].sort()
 
 /** A third of them want something special: one of your drawings, or a thing in a finish once you could have one. */
 function drawCard(village: Village, save: Save, cards: readonly Card[], id: string, dice: Rng): Card | null {
@@ -81,7 +81,7 @@ function drawCard(village: Village, save: Save, cards: readonly Card[], id: stri
 }
 
 /** Whether something out of the box would do. Somebody who has not said does not mind what it is in. */
-function wouldDo({ item, finish }: Card) {
+function wouldDo({ item, finish }: Pick<Card, 'item' | 'finish'>) {
   return (key: string): boolean => {
     const copy = readCopy(key)
     return copy.item === item && (finish === undefined || copy.finish === finish)
@@ -89,7 +89,7 @@ function wouldDo({ item, finish }: Card) {
 }
 
 /** How many of what a card asks for are in the box. */
-export function readyFor(save: Pick<Save, 'stock'>, card: Card): number {
+export function readyFor(save: Pick<Save, 'stock'>, card: Pick<Card, 'item' | 'finish'>): number {
   return Object.entries(save.stock).reduce((sum, [key, count]) => wouldDo(card)(key) ? sum + count : sum, 0)
 }
 
@@ -101,14 +101,11 @@ export function finishForACard(village: Village, save: Save): FinishId | null {
   return bringsAFinish(village, save) ? createDice({ seed: save.seed, day: save.cardsDone }, 'pinned-to-it').pick(village.finishes.filter(({ costs }) => costs !== undefined)).id : null
 }
 
-/** They are taken their things, out of the box, the plain ones first, and the money is where the card was. */
-export function seeToCard(village: Village, save: Save, id: string): Save {
-  const card = save.cards.find(one => one.id === id)
-  if (!card || readyFor(save, card) < card.count)
-    return save
-  const stock = { ...save.stock }
-  const plainFirst = Object.keys(stock).filter(wouldDo(card)).sort((one, other) => one.length - other.length || one.localeCompare(other))
-  let left = card.count
+/** The box without so many of something, the plain ones first. Null when there are not that many. */
+export function takeFromTheBox(box: Save['stock'], wanted: Pick<Card, 'item' | 'finish'>, count: number): Save['stock'] | null {
+  const stock = { ...box }
+  const plainFirst = Object.keys(stock).filter(wouldDo(wanted)).sort((one, other) => one.length - other.length || one.localeCompare(other))
+  let left = count
   for (const key of plainFirst) {
     const taken = Math.min(left, stock[key]!)
     left -= taken
@@ -116,6 +113,15 @@ export function seeToCard(village: Village, save: Save, id: string): Save {
     if (stock[key] === 0)
       delete stock[key]
   }
+  return left > 0 ? null : stock
+}
+
+/** They are taken their things, out of the box, the plain ones first, and the money is where the card was. */
+export function seeToCard(village: Village, save: Save, id: string): Save {
+  const card = save.cards.find(one => one.id === id)
+  const stock = card && takeFromTheBox(save.stock, card, card.count)
+  if (!card || !stock)
+    return save
   const paid = bank({ ...save, stock, cards: save.cards.filter(one => one !== card), cardsDone: save.cardsDone + 1 }, { what: 'card', count: card.count, money: card.pays })
   const finish = finishForACard(village, save)
   return finish ? addFinish(village, paid, finish) : paid

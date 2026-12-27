@@ -71,6 +71,7 @@ function livedIn(): Save {
     posted: [{ card: '1:neat:1', day: 9 }],
     flashes: { letters: 'HELO', said: { hello: { day: 12, answer: 'HELLO' } } },
     daily: { count: 3, done: [[356, 358]] },
+    odd: { 'by-six': { day: 11, answer: 'noon' } },
     goes: { 'hook-a-duck': { day: 13, tries: 2 }, 'claw': { day: 12, tries: 1, won: 'egg' } },
     wire: 'printer-1',
     leans: 'right',
@@ -162,7 +163,7 @@ describe('reading a stored save', () => {
 
   it('opens a village from before the bench, the parcels and the months, with none of them started', () => {
     // 1. Set up: a village as it was stored before any of those were there
-    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'giving', 'keptBack', 'rewards', 'designs', 'finds', 'beach', 'apart', 'homeShelf', 'patsWindow', 'cards', 'cardsDone', 'bigDays', 'lantern', 'plans', 'letters', 'daily', 'goes', 'wire', 'leans', 'posted'] as const
+    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'giving', 'keptBack', 'rewards', 'designs', 'finds', 'beach', 'apart', 'homeShelf', 'patsWindow', 'cards', 'cardsDone', 'odd', 'bigDays', 'lantern', 'plans', 'letters', 'daily', 'goes', 'wire', 'leans', 'posted'] as const
     const before = without(livedIn(), ...NEW)
 
     // 2. Do one thing: read it
@@ -378,6 +379,7 @@ describe('reading a stored save', () => {
       homeShelf: [7],
       patsWindow: 'dragon-eggs',
       cards: [{ id: 'card-1', who: 'Pat', item: 'gate-handle', count: 1, day: 3, pays: '9', note: 0 }],
+      odd: { 'by-six': 'noon' },
       cardsDone: 'two',
       bigDays: { regatta: 1 },
       lantern: 100,

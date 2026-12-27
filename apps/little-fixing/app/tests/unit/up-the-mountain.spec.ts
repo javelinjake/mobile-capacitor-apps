@@ -1,6 +1,6 @@
 import type { Direction, Save } from '@ld/little-fixing-core'
 import type { SoundName } from '@/lib/sound'
-import { highSide, isThere, rooms, scenes, village } from '@ld/little-fixing-core'
+import { cocoaWords, highSide, isThere, rooms, scenes, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { CLIMBS } from '@/game/cable-car'
 import { hear } from '@/game/hearing'
@@ -219,6 +219,51 @@ describe('the cable car', () => {
 
     // 3. Check: you are still in it, and nothing was said
     expect([game.session.cableCar.isOn, game.shown().at, game.shown().line, game.shown().hint]).toEqual([true, BY_THE_CAR, null, null])
+  })
+
+  it('does nothing for an A in mid air, even when somebody has walked up to where the car was', () => {
+    // 1. Set up: on the way up. As far as the map knows you are still on the deck, and Morwenna has stopped right in front of you
+    const game = fromTheDeck()
+    getIn(game)
+    game.pass(3)
+    const { cableCar, walker, actors, save } = game.session
+    walker.face('down')
+    actors.find(({ who }) => who === 'Morwenna')!.at = { x: BY_THE_CAR.x, y: BY_THE_CAR.y + 1 }
+    const { along } = cableCar.trip!.ride
+
+    // 2. Do one thing: press A
+    const did = game.session.pressA()
+    const { line, page } = game.shown()
+    game.pass(0.5)
+
+    // 3. Check: the press went nowhere. Nobody spoke, no page opened, nothing was noted, and the car went on up
+    expect([did, line, page, cableCar.isOn]).toEqual([true, null, null, true])
+    expect(game.session.save.seen).toEqual(save.seen)
+    expect(cableCar.trip!.ride.along).toBeGreaterThan(along)
+  })
+
+  it('tells you what became of the cocoa for a few seconds once you are out, and never makes you press anything for it', () => {
+    // 1. Set up: a level ride and a careless one, and one with a strap to hold
+    const all = [fromTheDeck(), fromTheDeck(), fromTheDeck(morning(['cable-car-strap']))]
+
+    // 2. Do one thing: go up in each, and read the line at the top, and again six seconds later
+    const read = all.map((game, index) => {
+      getIn(game)
+      rideOut(game, () => {
+        const { trip } = game.session.cableCar
+        return index === 0 && trip ? highSide(trip.ride) : null
+      })
+      const { goal, line } = game.shown()
+      game.pass(6)
+      return { goal, line, after: game.shown().goal }
+    })
+
+    // 3. Check: full for the one, spilled for the other, nothing for the third, and then it is back to what it was
+    expect(cocoaWords.full).toContain(read[0]!.goal)
+    expect(cocoaWords.drops).toContain(read[1]!.goal)
+    expect(Object.values(cocoaWords).flat()).not.toContain(read[2]!.goal)
+    expect(read.map(({ line }) => line)).toEqual([null, null, null])
+    expect(read.filter(({ after }) => Object.values(cocoaWords).flat().includes(after))).toEqual([])
   })
 
   it('says which side is the high one, for somebody who cannot see it, until there is a strap', () => {

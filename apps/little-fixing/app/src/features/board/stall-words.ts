@@ -63,6 +63,14 @@ export function replying({ best, other }: Customer, talker: Talker, says: Answer
   return { says: words, leaves: `Sold, for ${pounds(paid)}.${talker.kind === 'bargain' ? ' The second one will have to wait for you to make it.' : ''}` }
 }
 
+/** What there is to put at the front: one of everything that is going out. */
+export const toPutAtTheFront = (save: Save) => toChooseFrom(save).filter(({ isOut }) => isOut)
+
+/** And where that leaves the one you put there. */
+export function leftAtTheFront({ stall: { front } }: Evening): string {
+  return front ? `Sold, for ${pounds(front.paid)}, before anybody else has got their glasses on.` : 'It stays where it is, with the rest.'
+}
+
 export interface TallyLine { id: string, words: string, money: string }
 
 /** The whole evening, added up: everybody who stopped to talk, then what went without a word. */
@@ -71,8 +79,10 @@ export function tally({ stall, answers, takings }: Evening): TallyLine[] {
     const { bought, paid, others } = answer(village, talker, answers[talker.index] ?? 'ticket')
     return { talker, bought, others, all: paid + others.reduce((sum, sale) => sum + sale.paid, 0) }
   })
-  const paid = talked.reduce((sum, { all }) => sum + all, 0)
+  const { front } = stall
+  const paid = talked.reduce((sum, { all }) => sum + all, front?.paid ?? 0)
   return [
+    ...front ? [{ id: 'front', words: `${copyName(village, readCopy(front.key))}, at the front`, money: pounds(front.paid) }] : [],
     ...talked.map(({ talker, bought, others, all }) => ({
       id: `talked-${talker.index}`,
       words: `${copyName(village, talker)}${others.length > 0 ? `, and ${others.length} more` : ''}`,
@@ -123,7 +133,8 @@ export function onTheTable({ stall, answers, takings }: Evening, held: number | 
     ]
   })
   const quietly = stall.quietly.map((item, index) => ({ item, isHere: index >= Math.floor(stall.quietly.length * share) }))
-  return [...talked, ...quietly]
+  const front = stall.front ? [{ item: stall.front.key, isHere: false }] : []
+  return [...front, ...talked, ...quietly]
     .sort((one, two) => one.item.localeCompare(two.item))
     .map(({ item, isHere }) => isHere ? item : null)
 }

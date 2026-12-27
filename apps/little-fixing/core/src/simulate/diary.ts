@@ -27,7 +27,7 @@ interface OpenJob { id: string, skills: readonly SkillId[] }
 
 export interface Diary {
   days: Record<number, DayInTheVillage>
-  /** The mornings an order came, whether or not anybody was up. Not something new, but something to do. */
+  /** The days there was an order in the book: a new one, or one that nobody had seen to. Not something new, but something to do. */
   ordered: Set<number>
   /** Times that two jobs running wanted the same skill, and so did everything else there was to do. */
   moreOfTheSame: number
@@ -90,8 +90,11 @@ export function keepDiary(village: Village) {
       today.fresh++
     }
     today.open = Math.max(today.open, jobs.length)
-    for (const { day } of save.boxes)
-      diary.ordered.add(day)
+    // One that came while they were asleep has been there since then.
+    for (const { day } of save.boxes) {
+      for (let since = day; since <= save.day; since++)
+        diary.ordered.add(since)
+    }
     return jobs
   }
 
@@ -114,7 +117,7 @@ const until = ({ days }: Diary, last: number): DayInTheVillage[] => Array.from({
 
 const share = <Thing>(all: readonly Thing[], isOne: (thing: Thing) => boolean) => all.filter(isOne).length / all.length
 
-/** Days with a job open, something new, or at least an order that came that morning. */
+/** Days with a job open, something new, or at least an order in the book. */
 export function daysWithSomethingToDo(diary: Diary, last: number): number {
   return until(diary, last).filter(({ fresh, open }, index) => fresh > 0 || open > 0 || diary.ordered.has(index + 1)).length
 }

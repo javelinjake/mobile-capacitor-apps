@@ -8,6 +8,9 @@ export type PlanId = 'bench' | 'vane' | 'lights' | 'roof' | 'beds' | 'coat' | 's
 /** What can go on the empty plinth. */
 export type PlinthId = 'gate-handle' | 'tram' | 'cat'
 
+/** What you can say to somebody who asks, half way through one of the bigger ones. */
+export type PlanTurn = 'stripes' | 'stars' | 'seat' | 'bell' | 'step' | 'sea'
+
 /** How it is drawn: pegs and string, half built, and there for good. */
 export type PlanStage = 'pegs' | 'half' | 'done'
 
@@ -19,6 +22,8 @@ export interface Plan {
   pieces: Record<string, number>
   /** You say which of these it is to be. */
   choices?: PlinthId[]
+  /** Somebody asks you which of these it is to be, once it is half built. It is built just the same if you never say. */
+  turns?: PlanTurn[]
 }
 
 /** How far one has got: what you have put in, and what is printed for it. */
@@ -28,6 +33,8 @@ export interface PlanSoFar {
   /** Everything that has ever come off a printer for it, by the piece. What is not put in yet is in your bag. */
   made?: Record<string, number>
   choice?: string
+  /** What you said when you were asked, half way. */
+  turn?: string
   /** The day it was finished. It is there for good from then. */
   day?: number
 }
@@ -44,14 +51,18 @@ const written = data as unknown as {
   halfWay: number
   handfuls: number[]
   band: Hours & { days: DayName[] }
-  sitting: Hours
+  /** When somebody is on the bench, one after another, and when you can be, if nobody is, and for how long. */
+  sitting: Hours[]
+  yourSit: Hours & { minutes: number }
+  /** When there is somebody under the bus stop roof, if it is wet. */
+  waiting: Hours[]
   sliding: Hours
   pieces: PlanPiece[]
   list: Plan[]
 }
 
 /** From here on it is drawn half built: a half of the money and the printing, taken together. */
-export const { halfWay, handfuls, band, sitting, sliding } = written
+export const { halfWay, handfuls, band, sitting, sliding, waiting, yourSit } = written
 /** In the order they are on the board, which is the cheapest first. Yours is up to you. */
 export const plans: readonly Plan[] = written.list
 export const planPieces: readonly PlanPiece[] = written.pieces
