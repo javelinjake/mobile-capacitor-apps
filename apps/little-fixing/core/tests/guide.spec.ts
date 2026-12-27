@@ -289,7 +289,7 @@ describe('the line at the bottom, when somebody has gone on ahead', () => {
     const next = saves.map(save => [wantsYou(village, save), guide(village, save).words])
 
     // 3. Check: the bay you need first, and Bex once there is nothing to save for
-    expect(next).toEqual([[['Bex'], 'Saving up for the works, bay 1, £500'], [['Bex'], 'Bex is after a word']])
+    expect(next).toEqual([[['Bex'], 'Saving up for the works, bay 1, £350'], [['Bex'], 'Bex is after a word']])
   })
 
   it('never has you saving up for a place that nothing left to mend needs, and sends you to bed instead', () => {
@@ -301,7 +301,7 @@ describe('the line at the bottom, when somebody has gone on ahead', () => {
 
     // 3. Check: the gear is made in bay two, and nothing is made in bay three, so there is only the morning Ida asks to wait for
     const bed = { room: 'bedroom', thing: 'bed' }
-    expect(saving).toEqual({ words: 'Saving up for the works, bay 2, £700', to: bed })
+    expect(saving).toEqual({ words: 'Saving up for the works, bay 2, £400', to: bed })
     expect(waiting).toEqual({ words: 'Nobody needs you until Saturday. There’s bed', to: bed })
   })
 })

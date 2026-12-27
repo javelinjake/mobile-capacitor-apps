@@ -19,7 +19,7 @@
     {
       "id": "missing-knight",
       "who": "Dev",
-      "from": 5,
+      "from": 9,
       "steps": [{ "kind": "hear" }, { "kind": "look", "at": "chess-set" }, { "kind": "choose" }, { "kind": "make", "part": "chess-knight" }],
       "answers": ["copy", "cat"],
       "things": [{ "id": "chess-set", "room": "flats", "at": [2, 8, 1, 1], "tap": [2, 7, 1, 1], "part": "chess-knight" }],
@@ -29,7 +29,7 @@
     {
       "id": "swap-shelf",
       "who": "Pat",
-      "from": 11,
+      "from": 10,
       "steps": [{ "kind": "hear" }, { "kind": "look", "at": "box-of-books" }, { "kind": "choose" }, { "kind": "make", "part": "shelf-brackets" }],
       "answers": ["post-office", "gate"],
       "things": [

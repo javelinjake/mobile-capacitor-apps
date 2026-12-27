@@ -25,17 +25,17 @@
     { "id": "plan-plaque", "name": "Plaque", "block": [4, 2, 1] }
   ],
   "list": [
-    { "id": "bench", "money": 120, "plastic": "PETG", "pieces": { "plan-slat": 4, "plan-foot": 2 } },
-    { "id": "vane", "money": 150, "plastic": "ASA", "pieces": { "plan-gull": 1, "plan-slat": 1, "plan-foot": 1, "plan-clip": 1 } },
-    { "id": "lights", "money": 200, "plastic": "PETG", "pieces": { "plan-bulb": 8, "plan-bracket": 4 } },
-    { "id": "roof", "money": 900, "plastic": "ASA", "pieces": { "plan-tile": 8, "plan-bracket": 4, "plan-gutter": 2 } },
-    { "id": "beds", "money": 1100, "plastic": "PETG", "pieces": { "plan-slat": 8, "plan-foot": 6, "plan-trowel-hook": 2 } },
-    { "id": "coat", "money": 1300, "plastic": "ASA", "pieces": { "plan-tile": 8, "plan-clip": 8, "plan-number": 2 } },
-    { "id": "slide", "money": 1450, "plastic": "TPU", "pieces": { "plan-step": 6, "plan-tile": 6, "plan-bracket": 6 } },
-    { "id": "stones", "money": 1600, "plastic": "ASA", "pieces": { "plan-stone": 9, "plan-peg": 9 } },
-    { "id": "bandstand", "money": 1750, "plastic": "ASA", "pieces": { "plan-foot": 8, "plan-slat": 8, "plan-bracket": 8, "plan-knob": 1 } },
-    { "id": "path", "money": 1900, "plastic": "PETG", "pieces": { "plan-peg": 10, "plan-clip": 10, "plan-slat": 6, "plan-fingerpost": 2 } },
-    { "id": "small-village", "money": 2100, "plastic": "PLA", "pieces": { "plan-small-house": 10, "plan-peg": 8, "plan-tile": 6, "plan-small-tram": 1 } },
-    { "id": "plinth", "money": 2300, "plastic": "Nylon", "pieces": { "plan-tile": 10, "plan-bracket": 10, "plan-foot": 9, "plan-plaque": 1 }, "choices": ["gate-handle", "tram", "cat"] }
+    { "id": "bench", "money": 450, "plastic": "PETG", "pieces": { "plan-slat": 4, "plan-foot": 2 } },
+    { "id": "vane", "money": 500, "plastic": "ASA", "pieces": { "plan-gull": 1, "plan-slat": 1, "plan-foot": 1, "plan-clip": 1 } },
+    { "id": "lights", "money": 550, "plastic": "PETG", "pieces": { "plan-bulb": 8, "plan-bracket": 4 } },
+    { "id": "roof", "money": 1510, "plastic": "ASA", "pieces": { "plan-tile": 8, "plan-bracket": 4, "plan-gutter": 2 } },
+    { "id": "beds", "money": 1520, "plastic": "PETG", "pieces": { "plan-slat": 8, "plan-foot": 6, "plan-trowel-hook": 2 } },
+    { "id": "coat", "money": 1530, "plastic": "ASA", "pieces": { "plan-tile": 8, "plan-clip": 8, "plan-number": 2 } },
+    { "id": "slide", "money": 1540, "plastic": "TPU", "pieces": { "plan-step": 6, "plan-tile": 6, "plan-bracket": 6 } },
+    { "id": "stones", "money": 1550, "plastic": "ASA", "pieces": { "plan-stone": 9, "plan-peg": 9 } },
+    { "id": "bandstand", "money": 1560, "plastic": "ASA", "pieces": { "plan-foot": 8, "plan-slat": 8, "plan-bracket": 8, "plan-knob": 1 } },
+    { "id": "path", "money": 1570, "plastic": "PETG", "pieces": { "plan-peg": 10, "plan-clip": 10, "plan-slat": 6, "plan-fingerpost": 2 } },
+    { "id": "small-village", "money": 1580, "plastic": "PLA", "pieces": { "plan-small-house": 10, "plan-peg": 8, "plan-tile": 6, "plan-small-tram": 1 } },
+    { "id": "plinth", "money": 1590, "plastic": "Nylon", "pieces": { "plan-tile": 10, "plan-bracket": 10, "plan-foot": 9, "plan-plaque": 1 }, "choices": ["gate-handle", "tram", "cat"] }
   ]
 }

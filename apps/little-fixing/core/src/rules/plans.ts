@@ -138,7 +138,10 @@ function madeFor(plan: Plan, made: Record<string, number>, prints: number): Reco
   }).filter(([, has]) => has > 0))
 }
 
-/** Lets go of what this version of the game has no plan for, and of anything put in over the top. What is built stays built. */
+/**
+ * Lets go of what this version of the game has no plan for, and of anything put in over the top. What is built stays built.
+ * One that costs less than it did, and has all of it in, wants a last £1, because it is putting something in that builds it.
+ */
 export function tidyPlans({ plans: begun }: HasPlans): Save['plans'] {
   const known = plans.filter(({ id }) => begun[id] !== undefined).map((plan) => {
     const { money, prints, made = {}, choice, day } = begun[plan.id]!
@@ -147,7 +150,7 @@ export function tidyPlans({ plans: begun }: HasPlans): Save['plans'] {
     const put = isDone ? printsFor(plan) : Math.min(prints, printsFor(plan))
     const all = madeFor(plan, made, put)
     return [plan.id, {
-      money: isDone ? plan.money : Math.min(money, plan.money),
+      money: isDone ? plan.money : Math.min(money, put === printsFor(plan) ? plan.money - 1 : plan.money),
       prints: put,
       ...(Object.keys(all).length > 0 ? { made: all } : {}),
       ...(isKnown ? { choice } : {}),

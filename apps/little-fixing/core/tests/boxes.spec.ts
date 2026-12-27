@@ -22,19 +22,19 @@ const items = ({ pieces }: Box) => pieces.map(({ item }) => item)
 const mornings = (save: Save, count: number) => Array.from({ length: count }, (_, index) => morningBoxes(village, { ...save, day: save.day + index })).flatMap(({ boxes }) => boxes)
 
 describe('boxes', () => {
-  it('come one a morning, and two once 28 repairs are done', () => {
-    // 1. Set up: mornings with 0, 27, 28 and 40 parts fitted
-    const saves = [0, 27, 28, 40].map(count => ({ ...tuesday, fitted: fitted(...parts(count, ...SPECIAL)) }))
+  it('come one a morning, and two once 58 repairs are done', () => {
+    // 1. Set up: mornings with 0, 28, 57 and 58 parts fitted, none of them the two that bring boxes of their own
+    const saves = [0, 28, 57, 58].map(count => ({ ...tuesday, fitted: fitted(...parts(count, 'ticket-machine-gear', 'lantern-clips')) }))
 
     // 2. Do one thing: count what comes
     const counts = saves.map(save => morningBoxes(village, save).boxes.length)
 
-    // 3. Check: one, still one, then two and no more than two
-    expect(counts).toEqual([1, 1, 2, 2])
+    // 3. Check: one, still one the morning before, then two
+    expect(counts).toEqual([1, 1, 1, 2])
   })
 
   it('come faster with visitors, and on a Friday once the market is lit', () => {
-    // 1. Set up: 29 parts fitted, which is two a day, without either and then with each
+    // 1. Set up: 29 parts fitted, which is one a day, without either and then with each
     const plain = { ...tuesday, fitted: fitted(...parts(29, ...SPECIAL)) }
     const visitors = { ...plain, fitted: fitted(...parts(28, ...SPECIAL), 'ticket-machine-gear') }
     const market = { ...plain, fitted: fitted(...parts(28, ...SPECIAL), 'lantern-clips') }
@@ -42,13 +42,13 @@ describe('boxes', () => {
     // 2. Do one thing: count what is due on a Tuesday and on a Friday
     const counts = [plain, visitors, market].map(save => [boxesToday(village, save), boxesToday(village, { ...save, day: 5 })])
 
-    // 3. Check: one more for visitors, and one more for the market only on market day
-    expect(counts).toEqual([[2, 2], [3, 3], [2, 3]])
+    // 3. Check: one more for visitors, and two more for the market only on market day
+    expect(counts).toEqual([[1, 1], [2, 2], [1, 3]])
   })
 
   it('stop when five are waiting', () => {
     // 1. Set up: two due this morning, with four waiting and then five
-    const busy = { ...tuesday, fitted: fitted(...parts(28, ...SPECIAL)), nextBox: 9 }
+    const busy = { ...tuesday, fitted: fitted(...parts(28, ...SPECIAL), 'ticket-machine-gear'), nextBox: 9 }
     const saves = [4, 5].map(count => ({ ...busy, boxes: waiting(count) }))
 
     // 2. Do one thing: wake up to each
@@ -281,7 +281,7 @@ describe('boxes', () => {
 describe('who a box is for', () => {
   it('is never somebody who has one in the book already', () => {
     // 1. Set up: a book with room for two more, on 60 mornings when two come
-    const busy = { ...tuesday, fitted: fitted(...parts(28, ...SPECIAL)) }
+    const busy = { ...tuesday, fitted: fitted(...parts(28, ...SPECIAL), 'ticket-machine-gear') }
     const books = Array.from({ length: 60 }, (_, index) => ({ ...busy, day: 2 + index, nextBox: 9 + 2 * index, boxes: [4, 5, 23].map(note => boxOf(`box-${note}`, ['cable-clips'], { note })) }))
 
     // 2. Do one thing: wake up to each

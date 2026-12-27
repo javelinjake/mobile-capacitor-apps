@@ -113,7 +113,7 @@ describe('putting something in', () => {
   })
 
   it('offers a few handfuls worth the walk, and all it needs or all you have, and never an amount twice', () => {
-    // 1. Set up: a bench that needs £120, with plenty of money, with £50 and with none, and a plinth that needs thousands
+    // 1. Set up: a bench that needs £450, with plenty of money, with £50 and with none, and a plinth that needs thousands
     const saves = [9000, 50, 0].map(cash => begun(bench, morning({ cash })))
     const plinth = plans.at(-1)!
 
@@ -121,7 +121,7 @@ describe('putting something in', () => {
     const amounts = [...saves.map(save => amountsFor(save, bench.id)), amountsFor(begun(plinth), plinth.id)]
 
     // 3. Check: the last is always the most it can take, and nobody is asked about £20 for the dear one
-    expect(amounts).toEqual([[20, 50, 100, 120], [20, 50], [], [50, 100, 500, plinth.money]])
+    expect(amounts).toEqual([[20, 50, 100, bench.money], [20, 50], [], [50, 100, 500, plinth.money]])
   })
 
   it('never uses a print somebody ordered, and an order never uses one that is for a plan', () => {
@@ -193,8 +193,8 @@ describe('putting something in', () => {
     const save = printAll(begun(vane), vane)
 
     // 2. Do one thing: put in half of the money, and then all the rest
-    const half = putInto(save, vane.id, { money: 75 })
-    const all = putInto(half.save, vane.id, { money: 75, prints: 4 })
+    const half = putInto(save, vane.id, { money: vane.money / 2 })
+    const all = putInto(half.save, vane.id, { money: vane.money / 2, prints: 4 })
 
     // 3. Check: only the last says anything
     expect(half.says).toEqual([])
@@ -362,9 +362,9 @@ describe('a stored village', () => {
     // 2. Do one thing: open it
     const after = opened(old)
 
-    // 3. Check: the bench is as it was, the vane has no more than it needs, and there is no moat
+    // 3. Check: the bench is as it was, the vane wants its last £1 and nothing else, and there is no moat
     expect(soFarOn(after, 'bench')).toMatchObject({ money: 40, prints: 2 })
-    expect(soFarOn(after, 'vane')).toMatchObject({ money: 150, prints: 4 })
+    expect(soFarOn(after, 'vane')).toMatchObject({ money: plans[1]!.money - 1, prints: 4 })
     expect(Object.keys(after.plans)).toEqual(['bench', 'vane'])
     expect(printsInYourBag(after, plans[0]!)).toBe(0)
   })
