@@ -159,6 +159,7 @@ export const bonfireNight: BigDayWords = {
     'Ines': 'Everywhere I’ve been, somebody lets off fireworks. I’ve never once known the person in charge of them.',
     'Olwen': 'You’ll see it from the pier on Friday! You’ll see it from DENMARK! The organ’s learning a bang!',
     'Mr Cole': 'I’ll come on Friday. I shall stand at the back, in the dark, in black. If I’m stepped on, I’m stepped on.',
+    'Merrin': 'I’m stopping late tonight. Noor says there’s a rope to stand behind. I’ve brought one, in case.',
     'Ida': 'Friday’ll be noisy. I’ve the best seat in the village, mind. They come up to me, and stop, and have a look.',
   },
   during: {
@@ -181,6 +182,7 @@ export const bonfireNight: BigDayWords = {
     'Ines': 'I always used to watch these from the wrong side of a harbour. It’s much better with people to stand next to.',
     'Olwen': 'I’ve shut the pier! I’ve never shut the pier! But who’s going to look at an ORGAN tonight? She said GO!',
     'Mr Cole': 'I came. I’ve brought my own gloom, in a flask. It’s soup. It’s very dark soup.',
+    'Merrin': 'I’ve only ever seen these from the other side. They’re about that big. I used to give them marks.',
     'Ida': 'It’s about to be very bright up here. I’ve put the big one’s lid on. I’ve kept the window for me.',
   },
   after: {
@@ -202,6 +204,7 @@ export const bonfireNight: BigDayWords = {
     'Joyce': 'Stand here by the fire a minute, dear. You’ve got cold hands. I can see them from here.',
     'Arthur': 'That concludes tonight’s departures. If you’ve left anything in the sky, please contact lost property.',
     'Kit': 'Someone’s dog has had the last apple. It went off to think about it. It’s basically a review.',
+    'Merrin': 'They make a noise. Nobody told me they made a noise. I’ll have to do all the marks again.',
     'Ida': 'Ten of them, up to my window, one after another. I said good evening to each one. It’s only manners.',
   },
   nextDay: {

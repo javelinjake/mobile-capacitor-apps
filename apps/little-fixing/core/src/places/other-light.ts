@@ -44,16 +44,17 @@ const added: Partial<Record<RoomId, { things: Thing[], spots: Record<string, Sta
       { id: 'merrins-boat', at: tiles(20, 11, 3), tap: tiles(20, 10, 3), use: { kind: 'part', part: 'skerry-handle' }, when: isMerrinHere },
     ],
     spots: {
-      'jetty': { at: { x: 25, y: 9 }, facing: 'left' },
+      // Beside the boat, with room to walk past, and clear of whatever a big day puts at the end of the jetty.
+      'jetty': { at: { x: 23, y: 10 }, facing: 'left' },
       'by-chart-clips': { at: { x: 2, y: 18 }, facing: 'up' },
       'by-pump-flap': { at: { x: 4, y: 19 }, facing: 'left' },
       'by-fog-horn-reed': { at: { x: 34, y: 14 }, facing: 'left' },
       'by-mooring-ring': { at: { x: 24, y: 10 }, facing: 'left' },
-      'by-skerry-handle': { at: { x: 25, y: 9 }, facing: 'left' },
-      'scene-merrin-comes-over': { at: { x: 24, y: 10 }, facing: 'down' },
-      'scene-merrin-comes-over-2': { at: { x: 25, y: 17 }, facing: 'up' },
+      'by-skerry-handle': { at: { x: 23, y: 10 }, facing: 'left' },
+      'scene-merrin-comes-over': { at: { x: 23, y: 10 }, facing: 'down' },
+      'scene-merrin-comes-over-2': { at: { x: 23, y: 18 }, facing: 'up' },
       'scene-merrin-comes-over-3': { at: { x: 26, y: 18 }, facing: 'up' },
-      'scene-merrin-comes-over-4': { at: { x: 21, y: 18 }, facing: 'up' },
+      'scene-merrin-comes-over-4': { at: { x: 20, y: 18 }, facing: 'up' },
     },
   },
 }

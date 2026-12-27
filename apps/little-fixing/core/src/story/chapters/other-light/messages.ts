@@ -19,7 +19,7 @@ export interface MessageWords {
 
 export const messageWords: Record<MessageId, MessageWords> = {
   'hello': {
-    read: 'It’s been saying hello since January. It must have been saying it for a while.',
+    read: 'It’s been saying hello, all this time. You hope it hasn’t been waiting up.',
     answers: [
       { words: 'HELLO', reply: 'HELLO HELLO', after: 'It says it twice. It’s had thirty years to save them up.' },
       { words: 'GOOD EVENING', reply: 'IT IS NOW', after: 'It says it slowly, so that you don’t miss any of it.' },

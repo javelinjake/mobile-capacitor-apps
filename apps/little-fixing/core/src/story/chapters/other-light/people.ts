@@ -3,7 +3,7 @@ import type { Who } from '../../../rules/types'
 import type { Idle } from '../../people'
 import type { When } from '../../when'
 import { hasAnswered, hasMetMerrin, isOtherLightOn } from '../../../rules/other-light'
-import { all, any, daysAfter, not, seen } from '../../when'
+import { all, any, daysAfter, inMonths, not, seen } from '../../when'
 
 const isOn: When = (_, save) => isOtherLightOn(save)
 const hasMet: When = (_, save) => hasMetMerrin(save)
@@ -28,6 +28,11 @@ export const people: Partial<Record<Who, Idle[]>> = {
     { when: youSaid('who-is-that', 'ONLY US'), says: '“Only us”, you said. I read that every night for a week. It’s a good word, us.' },
     { when: youSaid('coming-over', 'KETTLE IS ON'), says: 'Two sugars, and Bex remembered. I only said it the once, and I was nine miles off.' },
     { when: all(hasMet, daysAfter('skerry-handle', 1)), says: 'The gate shuts. I got up in the night to go and shut it again. The goats are furious.' },
+    { when: hasMet, says: 'I counted the lines in that handle. A hundred and sixty. You went round a hundred and sixty times, for a gate.' },
+    { when: hasMet, says: 'I heard your horn, in the fog. I’d no reason to be out in it. I just went and stood there.' },
+    { when: all(hasMet, inMonths('May', 'June', 'July')), says: 'It doesn’t get dark till ten now. That’s a long wait to say good night. I’ve been saving things up.' },
+    { when: all(hasMet, inMonths('August')), says: 'Olwen’s giving a cup for a boat that gets across the harbour. I’ve come nine miles. I didn’t like to say.' },
+    { when: all(hasMet, inMonths('December')), says: 'We’ve one window on the Skerry. I’ve put a lamp in it, in case anybody’s looking. Are you looking?' },
   ],
 }
 

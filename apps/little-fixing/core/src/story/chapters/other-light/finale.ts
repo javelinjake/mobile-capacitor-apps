@@ -4,12 +4,12 @@ import { tell, voice } from '../../say'
 const bex = voice('Bex')
 const merrin = voice('Merrin')
 
-/** A Saturday morning on the quay: what is said, and which picture it is said over. The pictures are the app’s, by these names. */
+/** The small blue boat: how it came in, whichever day you go down to it, and then what is said, and which picture it is said over. The pictures are the app’s, by these names. */
 export const finale: FinaleLine[] = [
-  { shot: 'sea', ...tell('Saturday morning. There’s a small blue boat, a long way out, where there isn’t usually one.') },
-  { shot: 'sea', ...tell('It isn’t very fast. Nobody says so.') },
-  { shot: 'quay', ...tell('Everybody’s on the quay. They’ve all come down to look at something else.') },
-  { shot: 'boat', ...tell('Somebody in a very old jumper ties up to the new ring, and gives it a pull. Then they give it another.') },
+  { shot: 'sea', ...tell('Nobody saw it set out. Somebody looked up, and there was a small blue boat, a long way out.') },
+  { shot: 'sea', ...tell('It wasn’t very fast. Nobody said so.') },
+  { shot: 'quay', ...tell('Everybody came down to the quay, to look at something else.') },
+  { shot: 'boat', ...tell('Somebody in a very old jumper tied up to the new ring, and gave it a pull. Then they gave it another.') },
   { shot: 'quay', ...merrin('I’m Merrin. From the Skerry light.') },
   { shot: 'quay', ...merrin('I’ve not said that to anybody for a while. I practised in the boat.') },
   { shot: 'half', ...tell('They’re holding something. It’s half a gate handle.') },

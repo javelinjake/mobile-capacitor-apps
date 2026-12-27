@@ -19,7 +19,8 @@
     { "who": "Mr Cole", "room": "harbour", "at": [35, 12], "facing": "left" },
     { "who": "Tomasz", "room": "harbour", "at": [29, 20], "facing": "up" },
     { "who": "Sunita", "room": "harbour", "at": [33, 20], "facing": "up" },
-    { "who": "Kit", "room": "harbour", "at": [14, 20], "facing": "right" }
+    { "who": "Kit", "room": "harbour", "at": [14, 20], "facing": "right" },
+    { "who": "Merrin", "room": "harbour", "at": [20, 18], "facing": "up", "once": "merrin-comes-over" }
   ],
   "things": [
     { "id": "rack", "room": "harbour", "at": [22, 9, 4, 1], "tap": [22, 8, 4, 1], "starts": true },
