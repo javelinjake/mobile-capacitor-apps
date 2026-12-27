@@ -130,8 +130,8 @@ export function minutesFor(village: Village, save: Save, at: At, wanted: Wanted)
   const { item, for: whoFor } = wanted
   const [first] = platesOf(village, save, at, wanted)
   if (first)
-    return plateMinutes(village, save, first.things)
-  return whoFor === 'job' ? jobMinutes(village, save, save.printers.find(({ id }) => id === at.printer)!, item) : saleMinutes(village, save, item)
+    return plateMinutes(village, save, first.things, at.printer)
+  return whoFor === 'job' ? jobMinutes(village, save, save.printers.find(({ id }) => id === at.printer)!, item) : saleMinutes(village, save, item, at.printer)
 }
 
 /**

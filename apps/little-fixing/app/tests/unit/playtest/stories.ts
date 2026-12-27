@@ -3,7 +3,7 @@ import type { playerOf } from '../play'
 import type { RobotOptions } from '../robot'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { bigDayFor, bigDays, canGo, canPlay, DAY_STARTS, DAYS_IN_A_MONTH, GAMES, isPartyTonight, kerb, onTheStep, PARTY_OPENS, questsOffered, questTaken, ROOM_OF, rooms, underWay, village, waitingAtHome } from '@ld/little-fixing-core'
+import { bigDayFor, bigDays, canGo, canPlay, canRide, DAY_STARTS, DAYS_IN_A_MONTH, GAMES, hasBeenTo, isForJob, isPartyTonight, isVillage, kerb, onTheStep, PARTY_OPENS, questsOffered, questTaken, ROOM_OF, rooms, underWay, village, waitingAtHome } from '@ld/little-fixing-core'
 import { goToTomorrow } from '@/features/playtest/helpers'
 import { goAt, standAtThing, standByAnybody } from './on-foot'
 
@@ -38,7 +38,7 @@ export const STORIES: Record<string, Story> = {
   },
   'everything there is': {
     robot: { answer: 0, goesDownTheLine: true, goesToTheBeach: true },
-    moments: ['tide-line', 'belt', 'side-quests', 'railcar', 'much-rattling'],
+    moments: ['tide-line', 'belt', 'side-quests', 'railcar', 'much-rattling', 'nether-creak', 'ferry', 'flag', 'mill-wheel'],
   },
   /** Mends whatever it comes across, so its own house is right before long, and everybody comes round. */
   'everything broken': {
@@ -47,6 +47,10 @@ export const STORIES: Record<string, Story> = {
     playsOn: true,
   },
 }
+
+/** With this in your pocket and nobody talking, somewhere in Nether Creak. */
+const inTheCreakWith = (part: string, room = 'nether-creak') => ({ save, room: here, line, page, isRiding }: Shown) => here === room && line === null && page === null && !isRiding && save.carrying.some(isForJob(part))
+const toFit = (part: string) => (game: Player) => standAtThing(game, ({ use }) => use.kind === 'part' && use.part === part)
 
 /** Somewhere it can be played on from: awake, with nobody talking and no page open. */
 const isFree = ({ line, page, save }: Shown) => save.minute === DAY_STARTS || (line === null && page === null)
@@ -128,6 +132,30 @@ export const FROM_THERE: Partial<Record<MomentId, PlayedOn>> = {
   'pier-evening': {
     when: ({ save, room, line, page }) => room === 'pier' && line === null && page === null && save.minute < LATE && GAMES.every(game => canPlay(village, save, game)),
     then: ({ waitUntil }) => waitUntil(EVENING),
+  },
+  /** It gets there after tea. Going first thing, there is a day to look round in. Osk says hello as you step off, so that has been said. */
+  'nether-creak': {
+    when: ({ save, room, line, page, isRiding }) => line === null && page === null && !isRiding && !isVillage(rooms[room].area) && save.minute < 10 * 60 && canRide(save, 'nether-creak') && !hasBeenTo(save, 'nether-creak'),
+    then: ({ session, shown, pass }) => {
+      session.catchRailcar('nether-creak')
+      for (let frame = 0; frame < 60 * 60 && shown().room !== 'nether-creak'; frame++) {
+        if (shown().line)
+          session.pressA()
+        pass(1 / 60)
+      }
+      // A does nothing until it is light again.
+      pass(1)
+    },
+  },
+  /** It walks round by the bridge, and has everything in as soon as it is beside it. */
+  'ferry': {
+    when: shown => inTheCreakWith('oar-collar')(shown) && shown.at.x < 13 && shown.save.minute < 12 * 60,
+    then: game => standAtThing(game, ({ id }) => id === 'ferry'),
+  },
+  'flag': { when: inTheCreakWith('flag-clips'), then: toFit('flag-clips') },
+  'mill-wheel': {
+    when: shown => inTheCreakWith('mill-wheel', 'mill')(shown) && shown.save.fitted['mill-wheel-paddles'] !== undefined,
+    then: toFit('mill-wheel'),
   },
   'side-quests': {
     when: ({ save, line }) => line === null && save.day >= 15 && questsOffered(village, save).length > 0,

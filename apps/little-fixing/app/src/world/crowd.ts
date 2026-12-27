@@ -53,7 +53,7 @@ export function createCrowd(scene: Phaser.Scene) {
   return {
     stand,
     /** `wants` is whoever has something to tell you. `faces` is where somebody looks, if not where they were looking. */
-    draw(actors: readonly Actor[], { now, stretch, isCalm, wants, faces, seatAt }: {
+    draw(actors: readonly Actor[], { now, stretch, isCalm, wants, faces, seatAt, afloat }: {
       now: number
       stretch: number
       isCalm: boolean
@@ -61,6 +61,8 @@ export function createCrowd(scene: Phaser.Scene) {
       faces: (actor: Actor) => Direction | null
       /** How much higher somebody on a tile is drawn. */
       seatAt: (tile: Tile) => number
+      /** Where somebody's feet are while they are on the water, and not on the tile they count as being on. */
+      afloat?: (who: Who) => Tile | null
     }) {
       isStill = isCalm
       const here = new Set(actors.map(({ who }) => who as string))
@@ -71,7 +73,7 @@ export function createCrowd(scene: Phaser.Scene) {
       actors.forEach((actor, index) => {
         const isWalking = actor.along < 1
         const step = stepOf(isWalking, actor.along, actor.steps) ?? (isBlinking(now, index * 1.7 + 1.7) ? 'blink' : 'stand')
-        const feet = feetOn(between(actor))
+        const feet = afloat?.(actor.who) ?? feetOn(between(actor))
         // Up on to a seat, or down off it, a bit at a time.
         const up = Math.round(seatAt(actor.from) + (seatAt(actor.at) - seatAt(actor.from)) * actor.along)
         const { want } = stand(actor.who, isWalking ? actor.facing : faces(actor) ?? actor.facing, step, feet, stretch, up)

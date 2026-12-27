@@ -5,7 +5,7 @@ import { finaleFilm } from '@/features/finale/film'
 import { finales } from '@/features/finale/villages'
 import { sound } from '@/lib/sound'
 import { standInCanvas } from '../canvas'
-import { LANE, railcarSave } from '../down-the-line'
+import { LANE, railcarSave, villageSave } from '../down-the-line'
 import { gameWith, openPage } from '../page'
 
 let isCalm = false
@@ -133,11 +133,13 @@ describe('the pictures of every village’s last scene', () => {
     expect(silent).toEqual([])
   })
 
-  it.each([[195, 422], [180, 320], [160, 284], [422, 195], [334, 188], [295, 205]])('can be painted on a screen of %i by %i, moving or still', (width, height) => {
+  const SCREENS = [[195, 422], [180, 320], [160, 284], [422, 195], [334, 188], [295, 205]] as const
+  it.each(villages.flatMap(({ id }) => SCREENS.map(size => [id, ...size] as const)))('can be painted for %s on a screen of %i by %i, moving or still', (id, width, height) => {
     // 1. Set up: a screen that size
-    const { save } = gameWith(railcarSave(11)).getShown()
+    const { save } = gameWith(villageSave(id)).getShown()
     const canvas = Object.assign(document.createElement('canvas'), { width, height })
-    const film = finaleFilm(finales['much-rattling'], lines, save)(canvas)
+    const lines = villageStories[id].finale
+    const film = finaleFilm(finales[id], lines, save)(canvas)
 
     // 2. Do one thing: watch four seconds of every line, both ways
     const watch = () => [false, true].forEach(still => lines.forEach((_, line) => Array.from({ length: 40 }, () => film.draw(line, 0.1, still))))

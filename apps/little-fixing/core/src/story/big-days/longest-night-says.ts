@@ -26,6 +26,9 @@ export const before: Says = {
   'Hilda': 'We’re coming over on the railcar, Saturday. I’m bringing the cups. All eleven. On a TRAIN.',
   'Cyril': 'I’m told your clock strikes as well. I’d like to stand under it. I’ve got a taste for it now.',
   'Bea': 'I’m bringing my drum. I’m not going to play it. I’m only going to have it with me.',
+  'Osk': 'Perpetua and me are coming on the railcar, Saturday. Same seat. We’ve talked about who gets the window.',
+  'Perpetua': 'I’ve told the wheel I’ll be out late, Saturday. It said splosh. It doesn’t mind.',
+  'Jory': 'I’m coming on Saturday. I’ve knitted everybody a, er. Well. It’s one scarf. We’ll have to stand close.',
 }
 
 /** It is on, and they have said theirs. */
@@ -53,6 +56,9 @@ export const during: Says = {
   'Hilda': ['I carried a full cup from your station to here, and I’ve still got it. I’ve not dared to drink it.', 'It’s ever so quiet, isn’t it? Listen! I can say that now! I can say “listen”!'],
   'Cyril': ['Every one of these lamps is as steady as a rock. You’ve no idea what that means to a man from Much Rattling.', 'I heard an owl. I’d always thought they were made up.'],
   'Bea': ['I’ve drummed it seven times, but really quietly. I did it with one finger. Did you hear? That was me.', 'I’m still nine. I thought I might be ten by the end of it. It’s that long.'],
+  'Osk': ['I’ve started on the stars. I got to twelve, and it felt like enough. It’s a good number, twelve.', 'There’s no water between anybody here. I keep putting my foot out for the plank.'],
+  'Perpetua': ['Osk held the railcar door for me. I went through it. I left it open, so there’s no argument.', 'It’s very quiet, for a town. I keep listening for the wheel. I expect it’s listening for me.'],
+  'Jory': ['Look at them all! It’s like the inside of a, er. No. It isn’t like anything. It’s just lovely.', 'There’s a word for a night like this. I’ve got it here somewhere. It’s, er. Long.'],
 }
 
 /** However it ended. */
@@ -80,6 +86,9 @@ export const after: Says = {
   'Hilda': 'I’ve still got the tea. It’s stone cold. It’s the best cup of tea I’ve ever carried.',
   'Cyril': 'I heard you all being quiet. That’s a marvellous noise. I’ll be thinking about that.',
   'Bea': 'I didn’t drum. I had it with me the whole time, and I didn’t. That’s the longest rest I’ve ever done.',
+  'Osk': 'I nodded off, standing up. Perpetua had hold of my sleeve. She says she didn’t. I’ve seen the sleeve.',
+  'Perpetua': 'Twenty-eight years I’ve had the lamp on, that side. Nobody ever asked what for. Well. This.',
+  'Jory': 'I didn’t say anything, the whole time. So I didn’t get anything, er. No. I got all of it right.',
 }
 
 export const nextDay: Says = {

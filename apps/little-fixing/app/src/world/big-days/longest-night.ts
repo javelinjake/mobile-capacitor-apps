@@ -29,7 +29,8 @@ function topOf({ save }: Moment): 'star' | 'lobster' | null {
   return isTomorrow ? 'lobster' : null
 }
 
-const OUTSIDE: RoomId[] = ['garden', 'street', 'allotments', 'harbour', 'pier', 'station', 'observatory', 'much-rattling']
+/** Wherever there is a sky over it, at home and in every village down the line. */
+const OUTSIDE: RoomId[] = Object.values(rooms).filter(({ outside }) => outside).map(({ id }) => id)
 
 /** A jar on the ground by each thing you mend, from the front corner of it. One that is in two pieces has one jar. */
 function jarsIn(room: RoomId): Sprite[] {

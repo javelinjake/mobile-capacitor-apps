@@ -233,6 +233,24 @@ const MODELS: Record<string, Model> = {
       '.########.',
     ],
   },
+  // The plate that screws to the post, the arm out to the bell, and the bit underneath that does all the work.
+  'ferry-bell-bracket': {
+    deep: 4,
+    rows: [
+      '........###',
+      '........#.#',
+      '........###',
+      '.......###.',
+      '......####.',
+      '.....###...',
+      '....####...',
+      '...####....',
+      '..#####....',
+      '###########',
+      '##.#####.##',
+      '###########',
+    ],
+  },
 }
 
 /** A thick peg, for a part nobody has drawn yet. */

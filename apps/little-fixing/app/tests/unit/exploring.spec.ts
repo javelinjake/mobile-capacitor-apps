@@ -17,7 +17,7 @@ describe('the whole game, out of order', () => {
     expect(mendedAway, lately).toBe(villages.flatMap(partsOf).length)
     expect(tallyOf(village, save, 'home')).toEqual({ done: 12, of: 12 })
     expect(save.rewards).toEqual(expect.arrayContaining([...villages.map(({ gives }) => gives.reward), ...houseSteps.map(({ reward }) => reward)]))
-    expect(save.seen).toEqual(expect.arrayContaining(['the-note', 'meeting-ida', 'coming-down', 'the-light', 'last-tram', 'morning-after', 'much-rattling-mended']))
+    expect(save.seen).toEqual(expect.arrayContaining(['the-note', 'meeting-ida', 'coming-down', 'the-light', 'last-tram', 'morning-after', ...villages.map(({ id }) => `${id}-mended`)]))
     expect(Object.keys(rooms).filter(room => !visited.has(room as never))).toEqual(['tideline', 'sandbank'])
     expect(Math.min(...Object.values(played))).toBeGreaterThan(0)
     expect(leastCash).toBeGreaterThanOrEqual(0)

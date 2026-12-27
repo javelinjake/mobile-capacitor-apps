@@ -41,11 +41,14 @@ export const theirs: Partial<Record<Who, ToYou>> = {
   'Ida': ida,
 }
 
-/** The three from Much Rattling only come once you have put all of it right, so they have the one thing to say. */
+/** Anybody from down the line only comes once you have put all of their village right, so they have the one thing to say. */
 const visitors: Partial<Record<Who, readonly [string, string]>> = {
   Hilda: ['You gave me back my eleven cups, and then you gave me the quiet to hear them in. I’ve brought you one.', 'I whispered to you, when you came in. You heard. I could do it all day. I might.'],
   Cyril: ['Forty years I wound that clock. You’re the reason I know what it was saying. It was saying the time.', 'It strikes, and I look up, and I think of you. That’s twelve times at noon. I hope you can feel it.'],
   Bea: ['You mended my drumsticks and you didn’t even ask me to stop. Nobody’s ever not asked me to stop.', 'I made you a beat. It goes: dum. Dum. Dum. It’s the same as the clock, but it’s for you.'],
+  Osk: ['It was eleven yards, and it took us since 1998. You did it with two clips and a flag. I can’t get over it.', 'I count you, now. Twelve frogs, one goose, and you. I do it every morning. You’re always there.'],
+  Perpetua: ['You got my wheel to say good morning. Then you got Osk to. I don’t know which was more stuck.', 'I think of you when I open the sluice. It’s only a handle. It’s the best handle I’ve ever had hold of.'],
+  Jory: ['You never finish my sentences for me. Everybody does. You just stand there and wait until I’ve, er. Got there.', 'I wove you a word. It took me a week. It says “thank”. I ran out of, er. Room. But it’s all in there.'],
 }
 
 /** What they would say about something, or null when it is nothing to do with them. */

@@ -8,7 +8,7 @@ import { isDone } from '../rules/items'
 import { underWay } from '../rules/quests'
 import { lit, seen, today } from '../story/when'
 import { toTheBigDay } from './big-days'
-import { canGetTo, isOnThisSide } from './down-the-line'
+import { canGetTo, isDownTheLine, isOnThisSide } from './down-the-line'
 import { guide, isFollowed, isStuck, nextFor, repairsIn } from './guide'
 import { jobState } from './job-state'
 import { yetToGreet } from './party'
@@ -57,8 +57,9 @@ function glance(village: Village, save: Save, here: RoomId | null): string {
   const note = noteWaiting(village, save)
   if (note)
     return `There’s something at ${inASentence(rooms[note.rooms![0]!].name)}`
-  // You chose this one yourself, back at the printer. All it does is say where it goes.
-  const held = save.asked.filter(id => jobState(save, id) === 'held')
+  // You chose this one yourself, back at the printer. All it does is say where it goes. Off for the day down the line, that
+  // is only worth saying about somewhere you can walk to.
+  const held = save.asked.filter(id => jobState(save, id) === 'held' && (!isDownTheLine(here) || isOnThisSide(village, save, here, nextFor(village, save, id).to)))
   if (held.length === 1)
     return nextFor(village, save, held[0]!).words
   return counted(village, save, here) || words
