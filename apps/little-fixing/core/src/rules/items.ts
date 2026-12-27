@@ -20,9 +20,16 @@ export function everyPart({ parts, extras }: Village): Part[] {
   return [...parts, ...extras]
 }
 
+/** Every job by its id, made once for a village. The rules look one up thousands of times in a day, and there are more every chapter. */
+const byId = new WeakMap<Village, Map<string, Part>>()
+function partsById(village: Village): Map<string, Part> {
+  const made = byId.get(village) ?? new Map(everyPart(village).toReversed().map(part => [part.id, part]))
+  byId.set(village, made)
+  return made
+}
+
 export function find(village: Village, id: string): Part {
-  const isIt = (candidate: Part) => candidate.id === id
-  const part = village.parts.find(isIt) ?? village.extras.find(isIt)
+  const part = partsById(village).get(id)
   if (!part)
     throw new Error(`No part called ${id}`)
   return part
