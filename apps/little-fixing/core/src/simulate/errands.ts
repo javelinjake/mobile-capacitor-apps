@@ -3,6 +3,7 @@ import type { Kind } from './kinds'
 import type { Spot } from './walks'
 import { asksFor } from '../bench'
 import { createDice } from '../rules/dice'
+import { BEST_ANSWER, stallDay } from '../rules/haggling'
 import { houseParts } from '../rules/house'
 import { everyPart, find, forSale, isDone } from '../rules/items'
 import { ask, asksToday, canFind, fit, giveTicket, isForJob, measure, pickUp, stillToPrint, takeOn } from '../rules/jobs'
@@ -13,12 +14,13 @@ import { whyNot } from '../rules/printing'
 import { finishMaking } from '../rules/quests'
 import { putInWindow } from '../rules/regulars'
 import { windowHolds } from '../rules/rewards'
-import { closeStall, hasStory, openPitch, stallDay } from '../rules/stall'
+import { closeStall, openPitch } from '../rules/stall'
 import { beachErrands } from './beach'
 import { startJob } from './bench'
 import { bigDayErrands } from './big-days'
 import { vanErrands } from './by-van'
 import { chapterErrands } from './chapters'
+import { thingsToGive } from './giving'
 import { kerbErrands } from './kerb'
 import { partsFor, plasticFor } from './kinds'
 import { gamesToPlay } from './on-the-pier'
@@ -60,12 +62,13 @@ export function errands(village: Village, save: Save, kind: Kind, asking: readon
     ...bigDayErrands(village, save, kind),
     ...save.asked.filter(id => !save.measured.includes(id)).map((id): Errand => ({ at: `part-${id}`, seconds: TAKES.measure, act: now => measure(now, id), isRepair: true })),
     ...atTheBench(village, save, kind),
-    ...atTheStall(village, save),
+    ...atTheStall(village, save, kind),
     ...isWithParcels ? [{ at: 'Pat' as const, seconds: TAKES.post, act: postParcels }] : [],
     ...vanErrands(village, save, kind),
     ...beachErrands(save, kind),
     ...gamesToPlay(village, save, kind),
     ...inTheWindow(village, save, kind),
+    ...thingsToGive(village, save, kind),
     ...kerbErrands(save, kind),
     ...toBuy(village, save, kind).map(({ at, buy }) => ({ at, seconds: TAKES.buy, act: buy })),
   ]
@@ -138,8 +141,8 @@ function atTheBench(village: Village, save: Save, kind: Kind): Errand[] {
   })
 }
 
-/** Whose it was, for anything that was somebody's, and a fifth off for a dragon egg. */
-function atTheStall(village: Village, save: Save): Errand[] {
+/** They can tell who wants what, most of the time: whoever wastes their time says the same to everybody. */
+function atTheStall(village: Village, save: Save, kind: Kind): Errand[] {
   const pitch = openPitch(save)
   if (!pitch || Object.keys(save.stock).length === 0)
     return []
@@ -148,7 +151,7 @@ function atTheStall(village: Village, save: Save): Errand[] {
     seconds: TAKES.stall,
     act: (now) => {
       const evening = stallDay(village, now)
-      return closeStall(village, now, evening, evening.talkers.map(({ item }) => hasStory(village, item) ? 'whose' : 'fifth-off'))
+      return closeStall(village, now, evening, evening.talkers.map(({ kind: wants }) => kind.bench === 'lazy' ? 'ticket' : BEST_ANSWER[wants]))
     },
   }]
 }

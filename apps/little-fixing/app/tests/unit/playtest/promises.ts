@@ -1,7 +1,7 @@
 import type { AreaId, Month, Save, SkillId, Target } from '@ld/little-fixing-core'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { ahead, bigDayToDo, BOAT_IN, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, doorOn, FOR_THE_SKERRY, GAMES, goesRound, halfDone, hasBeenTo, hasMetMerrin, hasStrap, isAllPutRight, isDone, isForJob, isMerrinHere, isMorwennaDriving, isOver, isPartyOn, isPutRight, isTideOut, kerb, landsProperly, lyingOn, messageWaiting, monthOf, nextToSettle, onTheStep, ownPrinters, partsOf, PARTY, plasticToFinish, properlyDark, rooms, targetOn, underWay, unread, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot } from '@ld/little-fixing-core'
+import { ahead, bigDayToDo, BOAT_IN, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, doorOn, FOR_THE_SKERRY, GAMES, goesRound, halfDone, hasBeenTo, hasMetMerrin, hasStrap, howItSuits, isAllPutRight, isDone, isForJob, isMerrinHere, isMorwennaDriving, isOver, isPartyOn, isPutRight, isTideOut, kerb, landsProperly, lyingOn, messageWaiting, monthOf, nextToSettle, onTheStep, openPitch, ownPrinters, partsOf, PARTY, plasticToFinish, properlyDark, readyFor, rooms, targetOn, toGive, underWay, unread, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot, wishers } from '@ld/little-fixing-core'
 
 const EVENING = 17 * 60
 const LATE = 21 * 60
@@ -31,7 +31,7 @@ function beginsIn(month: Month, ...open: AreaId[]) {
 }
 
 /** At a printer that could start this very job, with that still to be settled about it. */
-function readyFor(skill: SkillId) {
+function readyToSettle(skill: SkillId) {
   return (shown: Shown) => {
     const target = inFront(shown)
     if (!target || !('thing' in target) || target.thing.use.kind !== 'printer')
@@ -93,22 +93,25 @@ function atTheParty({ save, room, at, facing, hint }: Shown): boolean {
 export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'tide-line': ({ room, save }) => room === 'tideline' && lyingOn(save, 'tideline').length >= 3 && !isTideOut({ day: save.day - 2 }),
   'box': readyToPack,
+  'notice-board': shown => isAt(shown, 'board') && shown.save.cards.some(card => readyFor(shown.save, card) >= card.count),
+  'pats-step': shown => shown.room === 'street' && isAt(shown, 'stall') && openPitch(shown.save) !== null && Object.keys(shown.save.stock).length >= 2,
+  'a-present': ({ save, room, line, page }) => line === null && page === null && wishers(village).some(who => toGive(village, save, who) !== null && howItSuits(village, who, save.giving.underArm!) === 'love' && whereIs(village, save, who)?.room === room),
   'last-free-evening': shown => isAt(shown, 'tram-stop') && isEvening(shown) && isDone(village, shown.save, 'tram-lever') && !shown.save.hasTicket,
   'after-the-ticket': shown => isFirstThing(shown) && shown.save.hasTicket && canGo(shown.save, 'harbour') && monthOf(shown.save.day) === 'May',
   'june': beginsIn('June', 'harbour'),
   'parcel': shown => isAt(shown, 'delivery') && onTheStep(shown.save).length > 0,
   'belt': shown => isAt(shown, 'sorting') && canSort(shown.save),
   'july': beginsIn('July', 'allotments'),
-  'which-way-up': readyFor('way'),
+  'which-way-up': readyToSettle('way'),
   'pier-evening': shown => isAtThing(shown, 'hook-a-duck-rings') && isEvening(shown) && GAMES.every(game => canPlay(village, shown.save, game)) && shown.save.cash >= 50,
   'side-quests': ({ save }) => underWay(village, save).length >= 2,
   'august': beginsIn('August', 'pier'),
-  'no-hole': readyFor('shape'),
+  'no-hole': readyToSettle('shape'),
   'railcar': shown => isAt(shown, 'railcar') && villages.some(({ id }) => canRide(shown.save, id)) && !villages.some(({ id }) => hasBeenTo(shown.save, id)),
   'much-rattling': ({ room, save }) => room === 'much-rattling' && save.carrying.filter(({ part }) => villageOf(part)?.id === room).length >= 2 && whatIsNext(save, villages.find(({ id }) => id === room)!).length >= 3,
   'september': beginsIn('September', 'station'),
   'october': beginsIn('October', 'works'),
-  'things-that-move': readyFor('gears'),
+  'things-that-move': readyToSettle('gears'),
   'nether-creak': ({ room, save, at }) => room === 'nether-creak' && at.x <= 8 && save.minute < 12 * 60 && hasBeenTo(save, room) && !CREAK.some(isInOrDone(save)) && whatIsNext(save, villages.find(({ id }) => id === room)!).length === 3,
   'ferry': shown => isAt(shown, 'ferry') && goesRound(shown.save) && !landsProperly(shown.save) && isOnTheStage(shown) && carries(shown, 'oar-collar'),
   'flag': shown => isAtThing(shown, 'flag-clips') && carries(shown, 'flag-clips') && !landsProperly(shown.save),

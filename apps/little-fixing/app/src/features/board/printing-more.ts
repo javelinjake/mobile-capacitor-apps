@@ -1,5 +1,5 @@
 import type { Printer, RoomId, Save } from '@ld/little-fixing-core'
-import { findItem, forSale, hasStall, ownPrinters, stillToLay, village, whyNotSale, WORK_ROOM } from '@ld/little-fixing-core'
+import { findItem, forSale, ownPrinters, sparesToPrint, stillToLay, village, whyNotSale, WORK_ROOM } from '@ld/little-fixing-core'
 
 /** From the pegboard to a printer: whether there is any call for another one, and where to go to make it. */
 
@@ -26,7 +26,7 @@ export function whyNoMore(save: Save, room: RoomId, item: string): string | null
     return 'There’s only the one lighthouse.'
   if (!forSale(village, save).some(({ id }) => id === item))
     return 'That needs the large printer.'
-  if (!hasStall(save) && boxesFor(save, item) === 0)
+  if (!sparesToPrint(village, save).some(({ id }) => id === item) && boxesFor(save, item) === 0)
     return 'Nobody’s after one today.'
   const here = bigEnough(save, room, item)
   if (here.length === 0 || here.some(({ job }) => !job))

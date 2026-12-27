@@ -43,7 +43,7 @@ export function MoreToAdd({ save, plastic, repairs, forTheStall, style, onAdd, o
       )}
     >
       {repairs.length > 0 ? <Group title="Somebody asked">{repairs.map(thing => row(thing, forWhom(village, save, thing.item, plastic)))}</Group> : null}
-      {forTheStall.length > 0 ? <Group title="For the stall">{forTheStall.map(thing => row(thing, `${countInTheBox(save, thing.item) || 'None'} in the box`))}</Group> : null}
+      {forTheStall.length > 0 ? <Group title="To sell">{forTheStall.map(thing => row(thing, `${countInTheBox(save, thing.item) || 'None'} in the box`))}</Group> : null}
     </Panel>
   )
 }

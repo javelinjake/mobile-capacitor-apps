@@ -12,6 +12,7 @@ import { withKerbSprites } from './kerb'
 import { lighthouse } from './lighthouse'
 import { withOtherLightSprites } from './other-light'
 import { pier } from './pier'
+import { withPresentSprites } from './presents'
 import { withQuestSprites } from './quests'
 import { railcar } from './railcar'
 import { station } from './station'
@@ -22,4 +23,4 @@ import { villagePlaces } from './villages'
 import { works } from './works'
 
 /** How every place looks. */
-export const places: Record<RoomId, Place> = withBigDaySprites(withOtherLightSprites(withKerbSprites(withHouseSprites(withQuestSprites({ ...home, ...homeMore, ...street, ...streetInsides, ...harbour, ...beach, ...allotments, ...station, ...tram, ...railcar, ...pier, ...works, ...hill, ...lighthouse, ...villagePlaces })))))
+export const places: Record<RoomId, Place> = withPresentSprites(withBigDaySprites(withOtherLightSprites(withKerbSprites(withHouseSprites(withQuestSprites({ ...home, ...homeMore, ...street, ...streetInsides, ...harbour, ...beach, ...allotments, ...station, ...tram, ...railcar, ...pier, ...works, ...hill, ...lighthouse, ...villagePlaces }))))))

@@ -1,5 +1,7 @@
 import type { Save } from '../rules/types'
 import type { Door, Room, Thing } from './types'
+import { isCardDay } from '../rules/notice-board'
+import { isStepTableOut } from '../rules/stall'
 import { hasGotRound, isPlanted, tooColdToSitOut } from '../story/when'
 import { allYear, rather } from './saying'
 import { look } from './things'
@@ -46,6 +48,8 @@ const main: Thing[] = [
   { id: 'tram-lever', at: tiles(21, 14, 3, 2), tap: tiles(21, 13, 3), use: { kind: 'part', part: 'tram-lever' }, clearedBy: 'tram-lever' },
   { id: 'tram-window', at: tiles(24, 14, 6, 2), tap: tiles(24, 13, 6), use: look('Look in at the window', 'Rows of seats, all still facing the harbour. The driver’s end is the left one.'), when: isStopped },
   { id: 'tram-stop', at: tiles(31, 17), tap: [...tiles(30, 15, 3), ...tiles(31, 16)], use: { kind: 'tram-stop' } },
+  // Outside the post office, on the Saturdays before the pier has one. Pat is beside it, so that you can see who is minding it.
+  { id: 'step-stall', at: tiles(1, 11, 2), tap: tiles(1, 10, 2), use: { kind: 'stall', village: 'street' }, when: isStepTableOut },
   // In somebody else's deckchair.
   { id: 'cat', at: tiles(12, 21), use: cat.cat! },
 ]
@@ -59,16 +63,14 @@ const alongTheRow: Thing[] = [
   { id: 'bicycle', at: tiles(26, 10, 2), tap: tiles(26, 9, 2), use: look('Look at the bicycle', 'Dev’s bicycle. There’s a pillow in the basket.') },
   { id: 'doorbells', at: tiles(30, 9), tap: tiles(30, 8), use: look('Look at the doorbells', 'Six bells. One says “Dev, nights, please don’t”. One says “Mrs Lall.”, with a full stop.') },
   {
-    id: 'noticeboard',
+    // Nobody knows yet that you make things. From the day they do, there are cards on it.
+    id: 'noticeboard-early',
     at: tiles(31, 9, 2),
     tap: tiles(31, 8, 2),
-    use: {
-      kind: 'look',
-      label: 'Read the noticeboard',
-      says: ['“Lost: one F. Found: one glove. Wanted: whoever’s got the other glove.”'],
-      later: [{ after: 'missing-f', nextDay: true, says: ['“Lost: one F” has been crossed out, very neatly. The glove’s still looking.'] }],
-    },
+    use: look('Read the noticeboard', '“Lost: one F. Found: one glove. Wanted: whoever’s got the other glove.”'),
+    when: save => !isCardDay(save),
   },
+  { id: 'noticeboard', at: tiles(31, 9, 2), tap: tiles(31, 8, 2), use: { kind: 'board' }, when: isCardDay },
   { id: 'empty-shop', at: tiles(34, 9, 3), tap: tiles(34, 8, 3), use: look('Look in at the window', 'An empty shop. One chair, one tin of paint, and a very good echo.'), when: isEmpty },
   { id: 'your-window', at: tiles(34, 9, 3), tap: tiles(34, 8, 3), use: look('Look in at the window', 'Your window. There’s a smudge on the glass, at about Wren’s height.'), when: save => !isEmpty(save) },
   {
@@ -180,6 +182,7 @@ export const street: Room = {
     'bench': { at: { x: 18, y: 18 }, facing: 'down' },
     'tram': { at: { x: 29, y: 17 }, facing: 'left' },
     'sign': { at: { x: 25, y: 10 }, facing: 'up' },
+    'stall-pat': { at: { x: 3, y: 11 }, facing: 'down' },
     'marta': { at: { x: 22, y: 11 }, facing: 'right' },
     'by-letterbox-flap': { at: { x: 5, y: 10 }, facing: 'left' },
     // Holding the ladder.

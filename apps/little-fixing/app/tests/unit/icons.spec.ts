@@ -9,6 +9,7 @@ const ON_THE_CALENDAR = ['stall', 'market', 'way-in', 'kerb-day', 'party', 'maiz
 const everything = [
   ...everyPart(village).map(({ id }) => id),
   ...village.everyday.map(({ id }) => id),
+  ...village.designs.map(({ id }) => id),
   ...village.gear.map(({ id }) => id),
   ...village.plastics.map(({ id }) => `spool-${id}`),
   ...village.finishes.map(({ id }) => `spool-${id}`),

@@ -1,6 +1,6 @@
 import type { Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { answer, asksToday, canFind, closeStall, countFitted, find, fit, isItsTurn, isVillageOpen, nextStallDay, openPitch, partsOf, pitchToday, rooms, stageOf, stallDay, stallIsOn, tallyOf, village, villageCalled, villageOf, villages, villageStories, whatIsNext, whoMinds, whoStops } from '../src'
+import { asksToday, BEST_ANSWER, canFind, closeStall, countFitted, find, fit, isItsTurn, isVillageOpen, nextStallDay, openPitch, partsOf, pitchToday, rooms, stageOf, stallDay, stallIsOn, tallyOf, village, villageCalled, villageOf, villages, villageStories, whatIsNext, whatWent, whoMinds, whoStops } from '../src'
 import { checkOtherVillage } from '../src/check'
 import { lookInto } from '../src/play/finding'
 import { GOES_DOWN_THE_LINE, KINDS, LOOKS_INTO_EVERYTHING, playThrough, roughWalks } from '../src/simulate'
@@ -163,13 +163,13 @@ describe('the stall in the lane', () => {
     const week = Array.from({ length: 7 }, (_, index) => withBoth({ day: WEDNESDAY - 2 + index }))
     const over = [withBoth({ minute: at(17) }), withBoth({ day: WEDNESDAY + 3, minute: at(18), lastStall: WEDNESDAY + 3 })]
 
-    // 2. Do one thing: ask what day the next one is, with both of them, with the one in the lane, and with none
+    // 2. Do one thing: ask what day the next one is, with both of them, with the lane and no awning, and in your first week with neither
     const days = [...week, ...over].map(nextStallDay)
     const onlyOne = nextStallDay({ ...over[0]!, fitted: fitted(...ALL) })
 
-    // 3. Check: whichever comes first, not one that is over, and a week on when there is only the one
+    // 3. Check: whichever comes first, not one that is over. Without an awning it is Pat’s step on the Saturday, and nothing at all in the first week
     expect(days).toEqual(['Wednesday', 'Wednesday', 'Wednesday', 'Saturday', 'Saturday', 'Saturday', 'Wednesday', 'Saturday', 'Wednesday'])
-    expect([onlyOne, nextStallDay(downThere([]))]).toEqual(['Wednesday', null])
+    expect([onlyOne, nextStallDay({ ...downThere([]), day: 4, fitted: {} })]).toEqual(['Saturday', null])
   })
 
   it('has visitors at it, and Cyril and Bea, and nobody who lives at home', () => {
@@ -212,13 +212,12 @@ describe('the stall in the lane', () => {
     const save = withBoth()
     const day = stallDay(village, save)
 
-    // 2. Do one thing: tell everybody whose it was, pack up, and try to open again
-    const after = closeStall(village, save, day, day.talkers.map(() => 'whose' as const))
+    // 2. Do one thing: say the right thing to everybody, pack up, and try to open again
+    const after = closeStall(village, save, day, day.talkers.map(({ kind }) => BEST_ANSWER[kind]))
 
     // 3. Check: paid for all three, an empty box, and nothing more today
-    const paid = day.talkers.reduce((sum, talker) => sum + answer(village, talker, 'whose').paid, 0)
-    expect(day.talkers.length + day.quietly.length).toBe(3)
-    expect(after.cash - save.cash).toBeGreaterThanOrEqual(paid)
+    const paid = whatWent(village, day, day.talkers.map(({ kind }) => BEST_ANSWER[kind])).reduce((sum, sale) => sum + sale.paid, 0)
+    expect(after.cash - save.cash).toBe(paid)
     expect(after.stock).toEqual({})
     expect(openPitch(after)).toBeNull()
   })

@@ -15,9 +15,9 @@ const everyRepair = fitted(...village.parts.map(({ id }) => id), ...village.extr
 
 describe('the spool Pat has going spare', () => {
   it('is there for somebody with next to no money, whose only work is a plate they have not enough plastic for', () => {
-    // 1. Set up: five pounds, three prints of PLA, and nothing to do but a plate of six phone stands. Then with enough for all six
+    // 1. Set up: the day before anybody has a stall, with five pounds, three prints of PLA, and nothing to do but a plate of six phone stands. Then with enough for all six
     const things = Array.from({ length: 6 }, (_, index) => ({ item: 'phone-stands', for: 'stall', x: index % 2 * 2, y: Math.floor(index / 2), block: [2, 1, 3] as [number, number, number] }))
-    const short = saveWith({ day: 8, cash: 5, open: ['home', 'street'], spools: { ...NONE, PLA: 3 }, plates: [{ id: 'plate-1', kind: 'small', plastic: 'PLA', things }] })
+    const short = saveWith({ day: 7, cash: 5, open: ['home', 'street'], spools: { ...NONE, PLA: 3 }, plates: [{ id: 'plate-1', kind: 'small', plastic: 'PLA', things }] })
     const enough = { ...short, spools: { ...NONE, PLA: 6 } }
 
     // 2. Do one thing: ask Pat each time

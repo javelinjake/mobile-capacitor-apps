@@ -54,6 +54,23 @@ export interface Everyday {
   block: Block
 }
 
+/** Something with nobody waiting for it: you know how it is made, because you took one apart, or were given the drawing. */
+export type Design = Everyday
+
+/** The one thing somebody would love, and what they would have it in, when that matters to them. */
+export interface Wish {
+  design: string
+  in?: FinishId
+}
+
+/** Who would love what, and what comes of giving so many of them. From `designs.json`. */
+export interface Presents {
+  wants: Partial<Record<Who, Wish>>
+  thanks: { given: number, reward: string }[]
+  /** How many more people stop at the stall, once it has bunting. */
+  buntingBrings: number
+}
+
 export type GearId = 'small-printer' | 'large-printer' | 'travelling-printer' | 'backpack' | 'bike'
 export type Seller = 'Pat' | 'Dov'
 
@@ -125,8 +142,14 @@ export interface Rules {
     /** Village minutes to tape one up. */
     boxingTakes: number
   }
-  /** `sells` is the most in one evening. What somebody will pay is a share of the price, `paysFrom` to `paysTo`. `early` is for a Saturday with a big day in the evening. */
-  stall: { opens: number, closes: number, early: { opens: number, closes: number }, sells: number, fewestToTalk: number, mostToTalk: number, paysFrom: number, paysTo: number, knocksOff: number }
+  /**
+   * `sells` is the most in one evening. `early` is for a Saturday with a big day in the evening. `step` is Pat’s, for as long
+   * as there is nowhere on the pier: when it starts, and when you hear about it. `watchers` is how many more people stop and
+   * buy something when you show somebody how it works.
+   */
+  stall: { opens: number, closes: number, early: { opens: number, closes: number }, step: { fromDay: number, toldFrom: number }, sells: number, fewestToTalk: number, mostToTalk: number, knocksOff: number, watchers: number }
+  /** The notice board: when it goes up, how many cards it takes, and how long one stays there. The rest is out of 100. */
+  board: { fromDay: number, holds: number, aDay: number, onAThursday: number, staysFor: number, fewest: number, most: number, somethingSpecial: number, finishEvery: number, paysMore: number, paysMoreForAFinish: number }
   /** How many printers bring Dev, how many parts bring Marta, and what the old patterns take off a print to sell. */
   helpers: { devAtPrinters: number, martaAtParts: number, patternsSave: number }
   /** What the sky does, out of 100, by month. What is not there never happens in that month. */
@@ -162,6 +185,9 @@ export interface Village {
   finishes: Finish[]
   gear: Gear[]
   everyday: Everyday[]
+  /** What you can learn to print for no job at all: which of them you know is `designs` in the save. */
+  designs: Design[]
+  presents: Presents
   rules: Rules
   /** The sixty, in the order of the hooks on your pegboard. The ending waits for some of these and for nothing else. */
   parts: Part[]
@@ -286,7 +312,7 @@ export interface Box {
 
 /** One line of the day's takings. */
 export interface Entry {
-  what: 'mended' | 'posted' | 'stall' | 'window' | 'bought'
+  what: 'mended' | 'posted' | 'stall' | 'window' | 'card' | 'bought'
   /** What was bought. */
   name?: string
   count: number
@@ -295,7 +321,7 @@ export interface Entry {
 }
 
 /** Your answer to a customer on the stall. */
-export type Answer = 'ticket' | 'fifth-off' | 'whose'
+export type Answer = 'ticket' | 'fifth-off' | 'whose' | 'show'
 
 /** The two games on the pier. */
 export type GameId = 'hook-a-duck' | 'claw'
@@ -373,6 +399,8 @@ export interface Save {
   plates: Plate[]
   /** In the box for the stall: how many of each. */
   stock: Record<string, number>
+  /** What stays in the box when the rest goes out on the stall. */
+  keptBack: string[]
   /** A friend of somebody on the stall, whose box comes on Monday. */
   friends: string[]
   /** The day of the last stall, so there is one a week. */
@@ -398,6 +426,11 @@ export interface Save {
   quests: Record<string, { step: number, day: number, answer?: string, nos?: number }>
   /** Who has had their one present, and the day. */
   presents: Partial<Record<Who, number>>
+  /**
+   * What you know about presents, and the one under your arm, by what the box calls it. `heard` is whoever has let slip what
+   * they would like, and `tried` is what each of them has handed back.
+   */
+  giving: { underArm: string | null, heard: Who[], tried: Partial<Record<Who, string[]>> }
   /** What you have been given for finishing a set, so it is given once. */
   rewards: string[]
   /** Extra things you know how to print. */
@@ -431,6 +464,8 @@ export interface Save {
   patsWindow: (string | null)[]
   /** Pinned to the notice board. */
   cards: Card[]
+  /** How many cards you have ever seen to. */
+  cardsDone: number
   /** The big days, by id. What is in one is in `rules/big-day-prints.ts`. */
   bigDays: Record<string, BigDaySoFar>
   /** The picture on your lantern: a hundred thicknesses, row by row. Empty until you draw one. */

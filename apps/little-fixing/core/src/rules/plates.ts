@@ -5,12 +5,12 @@ import { cameOut, toSettle } from '../bench/settling'
 import { momentFor } from '../bench/skills'
 import { drawnFor, goodWay, stillToLay, thingsIn } from './boxes'
 import { copyKey, countInTheBox, FINISHES_ARE, isLumpyNow, printsLeft, takenOff } from './finishes'
-import { blockOf, find, forSale, salePlastic } from './items'
+import { blockOf, find, salePlastic } from './items'
 import { stillToPrint } from './jobs'
 import { onTheMill } from './mill-power'
 import { packLazily, totalHeight } from './packing'
 import { ownPrinters, plateSize, printing } from './printers'
-import { FOR_THE_STALL, hasStall, isQuiet, printerCalled, seenTo, withJob, withPatterns } from './printing'
+import { FOR_THE_STALL, hasStall, isQuiet, printerCalled, seenTo, sparesToPrint, withJob, withPatterns } from './printing'
 import { stallSells } from './rewards'
 
 /** Plates: what can go on one, laying some out, and the queue they wait in until there is a printer for each. */
@@ -43,11 +43,11 @@ export function repairsToLay(village: Village, save: Save): ToLay[] {
   })
 }
 
-/** What you could drop in a spare corner for the stall, in this plastic. Nothing until there is one. */
+/** What you could drop in a spare corner for the stall, in this plastic. Nothing until there is one: before that, a drawing is printed by itself. */
 export function stallThings(village: Village, save: Save, plastic: PlasticId): ToLay[] {
   if (!hasStall(save))
     return []
-  return forSale(village, save).flatMap(({ id: item }) => {
+  return sparesToPrint(village, save).flatMap(({ id: item }) => {
     const block = blockOf(village, item)
     return block && salePlastic(village, save, item) === plastic ? [{ item, for: FOR_THE_STALL, block }] : []
   })

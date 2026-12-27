@@ -7,6 +7,7 @@ import { addSpool } from '../src/rules/buying'
 import { passTime, sleep } from '../src/rules/day'
 import { onTheStep, openParcel } from '../src/rules/deliveries'
 import { copySells } from '../src/rules/finishes'
+import { stallDay } from '../src/rules/haggling'
 import { letThemHelp } from '../src/rules/helpers'
 import { fit } from '../src/rules/jobs'
 import { layOut, withSpareSquares } from '../src/rules/plates'
@@ -14,7 +15,6 @@ import { finishStep } from '../src/rules/quests'
 import { broughtBy, putInWindow, putOnShelf, sellFromTheWindow, shelfChoices, whatComesToday, windowChoices } from '../src/rules/regulars'
 import { printsInASpool, shelfHolds, stallSells, windowHolds } from '../src/rules/rewards'
 import { repairsOf } from '../src/rules/sets'
-import { stallDay } from '../src/rules/stall'
 import { village } from '../src/rules/village'
 import { railcar, rideTakes } from '../src/rules/villages'
 import * as told from '../src/story/told'
@@ -69,7 +69,10 @@ describe('the sign for your stall', () => {
     const signed = (save: Save): Save => ({ ...save, rewards: ['painted-sign'] })
 
     // 2. Do one thing: count what sells, and what is in the box by the evening, after filling an empty plate twelve times over for Bex to put on
-    const sold = [saturday, signed(saturday)].map(save => stallDay(village, save).talkers.length + stallDay(village, save).quietly.length)
+    const sold = [saturday, signed(saturday)].map((save) => {
+      const { talkers, quietly } = stallDay(village, save)
+      return quietly.length + talkers.reduce((sum, { others }) => sum + 1 + others.length, 0)
+    })
     const made = [shop, signed(shop)].map((save) => {
       let after = save
       for (let plate = 0; plate < 12; plate++)

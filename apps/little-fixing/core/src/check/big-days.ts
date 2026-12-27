@@ -8,7 +8,6 @@ import { bigDays } from '../rules/big-days'
 import { NOD_OFF } from '../rules/calendar'
 import { everyPart } from '../rules/items'
 import { bigDayWords } from '../story/big-days'
-import { isDesignNamed } from '../story/quests/gifts'
 import { standingProblems } from './big-day-places'
 
 /**
@@ -53,14 +52,14 @@ function checkSetUp(village: Village, big: BigDay, { host, comes, things, prints
     ...prints.flatMap(print => [
       ...village.plastics.some(({ id }) => id === print.plastic) ? [] : [`${print.id} is made of “${print.plastic}”, which nobody sells`],
       ...print.minutes > 0 ? [] : [`${print.id} takes no time to print`],
-      ...everyPart(village).some(({ id }) => id === print.id) || village.everyday.some(({ id }) => id === print.id) ? [`${print.id} is the name of something else you can print`] : [],
+      ...everyPart(village).some(({ id }) => id === print.id) || [...village.everyday, ...village.designs].some(({ id }) => id === print.id) ? [`${print.id} is the name of something else you can print`] : [],
     ]),
     ...takes.minutes > 0 && takes.seconds > 0 ? [] : ['takes no time at all'],
     ...big.closes + takes.minutes < NOD_OFF ? [] : ['goes on until you nod off'],
     ...Object.keys(ends).length > 1 ? [] : ['can only go one way'],
     ...Object.values(ends).flat().flatMap((gift) => {
       if ('design' in gift)
-        return isDesignNamed(gift.design) ? [] : [`gives the design “${gift.design}”, which has no name`]
+        return village.designs.some(({ id }) => id === gift.design) ? [] : [`gives the drawing “${gift.design}”, which nobody has drawn`]
       if ('finish' in gift)
         return gift.finish === 'beach' ? ['gives a spool of Beach, which is only ever your own'] : []
       return 'spool' in gift && !village.plastics.some(({ id }) => id === gift.spool) ? [`gives a spool of “${gift.spool}”, which nobody sells`] : []

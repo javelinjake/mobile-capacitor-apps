@@ -13,7 +13,7 @@ import { countFitted, find, isDone } from '../rules/items'
 import { fit, isForJob, measure, pickUp, wantsAnother } from '../rules/jobs'
 import { canPutRight } from '../rules/kerb'
 import { boxUp, postParcels } from '../rules/parcels'
-import { openPitch } from '../rules/stall'
+import { openPitch, pitchToday } from '../rules/stall'
 import { railcarRuns, villageCalled } from '../rules/villages'
 import { propsOff, wentWrong } from '../story/bench-more'
 import { goesBackwards } from '../story/mistakes'
@@ -31,6 +31,7 @@ import { atTheMat, matLabel } from './letters'
 import { atTheLight, lightLabel } from './light'
 import { parcelOpened } from './ordering'
 import { heard, tell } from './outcome'
+import { presentOn } from './presents'
 import { pressQuestThing, questFitted, questThingLabel } from './quests'
 import { isLastTramWaiting } from './scenes'
 import { sleepsInUntil } from './sleeping-in'
@@ -49,8 +50,8 @@ const boxesReady = (save: Save) => save.shelf.filter(print => print.for && !prin
 /** After that you know the way, and Pat has said it. */
 const isFirstPostToday = (save: Save) => !save.today.some(({ what }) => what === 'posted')
 
-/** The one on the pier, unless it says which village. */
-const isPitchOpen = (save: Save, village?: VillageId) => openPitch(save)?.area === (village ?? 'pier')
+/** The one on the pier, unless it says where. */
+const isPitchOpen = (save: Save, village?: VillageId | 'street') => openPitch(save)?.area === (village ?? 'pier')
 
 function printerLabel(save: Save, printer: Printer): string {
   if (partsToTake(save).length > 0)
@@ -87,6 +88,7 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'pegboard': return 'Look at the pegboard'
     case 'home-shelf': return 'Look at your shelf'
     case 'pats-window': return 'Look at Pat’s window'
+    case 'board': return 'Read the noticeboard'
     case 'tram-stop': return save.fitted['tram-lever'] ? 'Catch the tram' : 'Look at the tram stop'
     case 'railcar': return railcarRuns(save) ? 'Catch the railcar' : 'Look under the sheet'
     case 'ferry': return ferryLabel(save, use.to)
@@ -160,7 +162,7 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
   if (quest)
     return quest
   switch (use.kind) {
-    case 'look': return { save, says: tell(...saysToday(village, save, use)) }
+    case 'look': return { save, says: tell(...saysToday(village, save, use), ...presentOn(village, save, thing)) }
     case 'part': return atThePart(village, save, thing, find(village, use.part), roll, people)
     case 'printer': return atThePrinter(save, printerAt(save, use.slot)!)
     case 'shelf': return atTheShelf(village, save)
@@ -170,11 +172,12 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'bed': return atTheBed(village, save)
     case 'pegboard':
     case 'home-shelf':
+    case 'board':
     case 'pats-window': return { save, says: [], then: { kind: use.kind } }
     case 'tram-stop': return atTheStop(save)
     case 'railcar': return atTheRailcar(save)
     case 'ferry': return takeTheFerry(village, save, use.to, people)
-    case 'stall': return use.village ? atTheTable(save, use.village) : atTheStall(save)
+    case 'stall': return use.village === 'street' ? onTheStep(save) : use.village ? atTheTable(save, use.village) : atTheStall(save)
     case 'delivery': return parcelOpened(village, save)
     case 'quest': return { save, says: [] }
     case 'kerb': return atTheKerb(save, use.from)
@@ -203,6 +206,15 @@ function atTheStall(save: Save): Outcome {
   if (Object.keys(save.stock).length === 0)
     return { save, says: told.stallEmpty }
   return { ...firstTime(save, 'haggle'), then: { kind: 'stall' } }
+}
+
+/** The same again, outside the post office, until there is one on the pier. */
+function onTheStep(save: Save): Outcome {
+  if (!isPitchOpen(save, 'street')) {
+    const { opens, closes } = pitchToday(save)!
+    return { save, says: told.stepShut(`${clockWords(opens)} to ${clockWords(closes)}`) }
+  }
+  return Object.keys(save.stock).length === 0 ? { save, says: told.stepEmpty } : { ...firstTime(save, 'haggle'), then: { kind: 'stall' } }
 }
 
 /** The same as the one on the pier, on a day of its own, with somebody else minding it. */

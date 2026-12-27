@@ -1,17 +1,19 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { bigDays, boxPays, find, findItem, forADay, inASentence, isUnsigned, madeInWords, noteFor, pounds, village } from '@ld/little-fixing-core'
+import { bigDays, boxPays, find, findItem, forADay, inASentence, isDesign, isUnsigned, madeInWords, noteFor, pounds, village } from '@ld/little-fixing-core'
 import { Icon } from '@/components/Icon'
 import { listOf } from '@/lib/several'
 import { titleOf, whyNotPrint } from './wanted'
 import { shortReason } from './words'
 
-const GROUPS: { for: Wanted['for'][], title: string }[] = [
-  { for: ['job'], title: 'Somebody asked' },
-  { for: ['day'], title: 'For a big day' },
-  { for: ['plate'], title: 'Laid out already' },
-  { for: ['box', 'big'], title: 'Boxes' },
-  { for: ['stall'], title: 'For the stall' },
+const isDrawing = ({ for: whoFor, item }: Wanted) => whoFor === 'stall' && isDesign(village, item)
+const GROUPS: { title: string, has: (thing: Wanted) => boolean }[] = [
+  { title: 'Somebody asked', has: ({ for: whoFor }) => whoFor === 'job' },
+  { title: 'For a big day', has: ({ for: whoFor }) => whoFor === 'day' },
+  { title: 'Laid out already', has: ({ for: whoFor }) => whoFor === 'plate' },
+  { title: 'Boxes', has: ({ for: whoFor }) => whoFor === 'box' || whoFor === 'big' },
+  { title: 'Your drawings', has: isDrawing },
+  { title: 'To sell', has: thing => thing.for === 'stall' && !isDrawing(thing) },
 ]
 
 /** Everything there is to print, by who it is for. Choosing one goes back to the page with that on it. */
@@ -22,8 +24,8 @@ export function WhatToPrint({ save, at, things, chosen, onChoose }: {
   chosen: Wanted
   onChoose: (thing: Wanted) => void
 }) {
-  return GROUPS.map(({ for: whoFor, title }) => {
-    const group = things.filter(thing => whoFor.includes(thing.for))
+  return GROUPS.map(({ title, has }) => {
+    const group = things.filter(has)
     return group.length === 0
       ? null
       : (

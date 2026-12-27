@@ -48,6 +48,9 @@ function livedIn(): Save {
     stamps: 4,
     quests: { 'wobbly-table': { step: 4, day: 5, answer: 'level' } },
     presents: { Bex: 12 },
+    giving: { underArm: 'toast-rack in wood', heard: ['Arthur'], tried: { Len: ['bee'] } },
+    keptBack: ['dragon-eggs in silk'],
+    cardsDone: 4,
     rewards: ['shelf'],
     designs: ['toast-rack'],
     finds: { goose: 1 },
@@ -158,7 +161,7 @@ describe('reading a stored save', () => {
 
   it('opens a village from before the bench, the parcels and the months, with none of them started', () => {
     // 1. Set up: a village as it was stored before any of those were there
-    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'rewards', 'designs', 'finds', 'beach', 'apart', 'homeShelf', 'patsWindow', 'cards', 'bigDays', 'lantern', 'plans', 'letters', 'daily', 'goes', 'wire', 'leans'] as const
+    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'giving', 'keptBack', 'rewards', 'designs', 'finds', 'beach', 'apart', 'homeShelf', 'patsWindow', 'cards', 'cardsDone', 'bigDays', 'lantern', 'plans', 'letters', 'daily', 'goes', 'wire', 'leans'] as const
     const before = without(livedIn(), ...NEW)
 
     // 2. Do one thing: read it
@@ -352,6 +355,7 @@ describe('reading a stored save', () => {
       nextBox: null,
       plates: [{ id: 'plate-1', kind: 'small', plastic: 'ASA', things: [{ item: 'gate-handle', x: 0, y: 0, block: [4, 1] }] }],
       stock: { 'gate-handle': 1.5 },
+      keptBack: 'dragon-eggs',
       friends: {},
       lastStall: 'Saturday',
       today: [{ what: 'stolen', count: 1, money: 5 }],
@@ -364,6 +368,7 @@ describe('reading a stored save', () => {
       stamps: 1.5,
       quests: { 'wobbly-table': { step: 'two', day: 1 } },
       presents: { Bex: 'yes' },
+      giving: { underArm: null, heard: 'Bex', tried: {} },
       rewards: 'garden',
       designs: [4],
       finds: { goose: 'one' },
@@ -372,6 +377,7 @@ describe('reading a stored save', () => {
       homeShelf: [7],
       patsWindow: 'dragon-eggs',
       cards: [{ id: 'card-1', who: 'Pat', item: 'gate-handle', count: 1, day: 3, pays: '9', note: 0 }],
+      cardsDone: 'two',
       bigDays: { regatta: 1 },
       lantern: 100,
       plans: { bench: { money: 40 } },

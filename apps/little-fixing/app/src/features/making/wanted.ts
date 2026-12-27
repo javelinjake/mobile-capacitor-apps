@@ -1,5 +1,5 @@
 import type { BenchId, Box, FinishId, Laying, PlasticId, Plate, Save, ToLay, Village, WhyNot } from '@ld/little-fixing-core'
-import { boxesToLay, canHaveAFinish, countInTheBox, everyPart, fillForMe, findItem, finishesLeft, FOR_A_BIG_DAY, FOR_THE_STALL, forSale, hasStall, jobMinutes, plateMinutes, repairsToLay, restOf, saleMinutes, salePlastic, stallThings, stillToLay, stillToPrint, toMakeForADay, uses, whyNot, whyNotPlate, whyNotSale } from '@ld/little-fixing-core'
+import { boxesToLay, canHaveAFinish, countInTheBox, everyPart, fillForMe, findItem, finishesLeft, FOR_A_BIG_DAY, FOR_THE_STALL, jobMinutes, plateMinutes, repairsToLay, restOf, saleMinutes, salePlastic, sparesToPrint, stallThings, stillToLay, stillToPrint, toMakeForADay, uses, whyNot, whyNotPlate, whyNotSale } from '@ld/little-fixing-core'
 import { boxName } from '@/lib/several'
 
 /** What there is to print, and why a thing cannot be. The rules decide all of it; this only asks them. */
@@ -88,11 +88,9 @@ export function takesPlastic(village: Village, save: Save, at: At, wanted: Wante
   return { plastic: wanted.for === 'job' ? null : salePlastic(village, save, wanted.item), needed: uses(findItem(village, wanted.item)) }
 }
 
-/** Whatever the box has fewest of comes first. */
+/** Your drawings as well, and before there is a stall whatever is asked for on the notice board. Whatever the box has fewest of comes first. */
 function forTheStall(village: Village, save: Save): Wanted[] {
-  if (!hasStall(save))
-    return []
-  return forSale(village, save)
+  return sparesToPrint(village, save)
     .map(({ id }): Wanted => ({ id: `stall ${id}`, item: id, items: [id], for: 'stall', count: countInTheBox(save, id) }))
     .sort((a, b) => a.count - b.count)
 }

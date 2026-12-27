@@ -117,10 +117,10 @@ describe('what you make for a village', () => {
   })
 
   it('can have the spare squares of a plate, once there is a table to sell it from, and they count yours in a finish', () => {
-    // 1. Set up: an idle printer and nothing ordered, no pegs in the pier’s awning, with a table in the lane and without, and a box full of silk
+    // 1. Set up: an idle printer and nothing ordered, no pegs in the pier’s awning, in your first week and then with a table in the lane, and a box full of silk
     const home = village.parts.map(({ id }) => id).filter(id => !['lens-gear', 'stall-pegs'].includes(id))
     const idle = (more: Partial<Save>) => quietAtHome([], { boxes: [], printers: printers(4), fitted: fitted(...home), ...more })
-    const saves = [idle({}), idle({ rewards: ['lane-stall'] }), idle({ rewards: ['lane-stall'], stock: { [copyKey({ item: 'cable-clips', finish: 'silk' })]: 99 } })]
+    const saves = [idle({ day: 5 }), idle({ rewards: ['lane-stall'] }), idle({ rewards: ['lane-stall'], stock: { [copyKey({ item: 'cable-clips', finish: 'silk' })]: 99 } })]
 
     // 2. Do one thing: fill a plate with nothing on it, and put it in the queue
     const filled = saves.map((save) => {
