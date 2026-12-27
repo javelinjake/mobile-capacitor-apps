@@ -140,9 +140,9 @@ describe('a plate in the queue', () => {
     ['no printer that is big enough', { printers: idle }, plate('large'), 'Needs a large printer'],
     ['every printer busy', { printers: busy }, plate('small'), 'Waiting for a printer'],
     ['a printer with nothing on', { printers: idle }, plate('small'), 'There’s a printer free for it'],
-    ['a first layer', { printers: idle, asked: ['letterbox-flap'] }, flap, 'Something to settle at the bench first'],
-    ['a first layer, with every printer busy', { printers: busy, asked: ['letterbox-flap'] }, flap, 'Waiting for a printer'],
-    ['a printer, with the first layer down', { printers: idle, asked: ['letterbox-flap'], settled: { 'letterbox-flap': { layer: 'neat' } } }, flap, 'There’s a printer free for it'],
+    ['a first layer', { printers: idle, day: 2, asked: ['letterbox-flap'] }, flap, 'Something to settle at the bench first'],
+    ['a first layer, with every printer busy', { printers: busy, day: 2, asked: ['letterbox-flap'] }, flap, 'Waiting for a printer'],
+    ['a printer, with the first layer down', { printers: idle, day: 2, asked: ['letterbox-flap'], settled: { 'letterbox-flap': { layer: 'neat' } } }, flap, 'There’s a printer free for it'],
   ])('says what it is waiting for: %s', (_, patch, waiting, words) => {
     // 1. Set up: one plate in the queue
     const save = { ...newGame(1).save, spools: { ...NONE, PLA: 5 }, plates: [waiting], ...patch }

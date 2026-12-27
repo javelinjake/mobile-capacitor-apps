@@ -157,7 +157,7 @@ describe('a box on the printer page', () => {
   it('goes to the bench first with a plate that has a first layer to lay, and nothing starts until then', () => {
     // 1. Set up: Pat’s letterbox flap on a plate that is waiting
     const flap: Plate = { id: 'plate-1', kind: 'small', plastic: 'PETG', things: [{ item: 'letterbox-flap', x: 0, y: 0, block: [3, 2, 1] }] }
-    const { shown } = openPage({ ...PRINTER, item: 'plate-1' }, { save: { ...game, asked: ['letterbox-flap'], measured: ['letterbox-flap'], seen: ['taught-layer'], plates: [flap] } })
+    const { shown } = openPage({ ...PRINTER, item: 'plate-1' }, { save: { ...game, day: 2, asked: ['letterbox-flap'], measured: ['letterbox-flap'], seen: ['taught-layer'], plates: [flap] } })
 
     // 2. Do one thing: press the main button
     press(/^To the bench/)
