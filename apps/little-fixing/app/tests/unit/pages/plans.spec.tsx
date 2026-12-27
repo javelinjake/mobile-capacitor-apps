@@ -65,6 +65,18 @@ describe('the board in the post office', () => {
 })
 
 describe('at the place where one is going up', () => {
+  it('builds one that has had all it needs since before it cost less, and asks for nothing', () => {
+    // 1. Set up: a bench from an old village, with all of it in and nobody told, and nothing in the tin
+    const { shown } = board({ cash: 0, plans: { bench: { ...benchPrinted, money: plans[0]!.money, prints: 6 } } }, 'bench')
+    expect(screen.queryByRole('radio')).toBeNull()
+
+    // 2. Do one thing: press the only thing there is to press
+    press('Build it')
+
+    // 3. Check: it is up, it cost nothing, and the page has shut to show you
+    expect([isBuilt(shown().save, 'bench'), shown().save.cash, shown().page]).toEqual([true, 0, null])
+  })
+
   it('puts in what is in your bag with the money, and shuts to show you once it is all there', () => {
     // 1. Set up: a bench with every print in your bag and no money in
     const { shown } = board({ cash: 500, plans: { bench: benchPrinted } }, 'bench')

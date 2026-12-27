@@ -1,6 +1,6 @@
 import type { PlanId, PlinthId } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
-import { amountsFor, boxForPlan, findPlan, isBuilt, isPeggedOut, planChosen, planPeggedOut, planTurned, planWords, printsInYourBag, putInto, soFarOn, tallyOfPlans } from '@ld/little-fixing-core'
+import { amountsFor, boxForPlan, findPlan, isAllIn, isBuilt, isPeggedOut, planChosen, planPeggedOut, planTurned, planWords, printsInYourBag, putInto, soFarOn, tallyOfPlans } from '@ld/little-fixing-core'
 import { useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { OnePlan } from '@/features/plans/OnePlan'
@@ -59,7 +59,7 @@ export function PlansPanel({ page, shown: { save }, style, play }: PageProps<'pl
       return <button type="button" className="btn btn-primary flex-1" onClick={leave}>{page.plan ? 'Step back' : 'Back to the board'}</button>
     const [words, press] = !isPeggedOut(save, plan.id)
       ? ['Put in pegs and string', () => play.act(before => planPeggedOut(before, plan.id), true)] as const
-      : money > 0 || prints > 0 ? [putInWords(money, prints), put] as const : canPrint ? ['Print some', layOut] as const : [null, leave] as const
+      : isAllIn(save, plan) ? ['Build it', put] as const : money > 0 || prints > 0 ? [putInWords(money, prints), put] as const : canPrint ? ['Print some', layOut] as const : [null, leave] as const
     return (
       <>
         <button type="button" className={`btn ${words ? 'btn-outline px-4' : 'btn-primary flex-1'}`} onClick={leave}>{leaving}</button>

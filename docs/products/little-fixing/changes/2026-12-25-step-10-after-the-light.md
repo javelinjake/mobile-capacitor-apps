@@ -84,7 +84,7 @@ Together they are £15,450 and 214 prints. The first three are £450 to £550, s
 | Never does an order, and lives on repairs and the stall | Day 281 to 283, not quite three years after the light | 28 days | 17 |
 
 - Six pieces are plain and used in several plans. Twelve belong to one plan only (a gull, a tram number, a fingerpost, ten very small houses), so no two plans are the same printing.
-- One that was begun when it cost more, and has all it needs in it now, wants one last £1. Putting something in is what builds it.
+- One that was begun when it cost more, and has all it needs in it now, says so with a “Build it” button. It asks for nothing more.
 - You choose the order. Money and prints go in whenever you pass, and what is there is drawn as it grows: pegs and string, half built, done.
 - Money and prints can be put in at the board as well as at the place itself. What is printed for a plan goes in your bag and is only ever for that plan, so nothing anybody ordered is used up. Whoever puts the last of it in at the board is taken straight to see it, because nobody should finish a slide from inside the post office.
 - Half way through the bandstand, the footpath and the small village, somebody leaves you a note with a question in it: stripes or stars on the roof, a flat stone or a bell by the post, where the tiny you stands. Both answers are good, you can change your mind at the board, and it is built just the same if you never say.
