@@ -40,7 +40,7 @@ describe('what a job asks for', () => {
     expect(Object.entries(SKILLS).every(([id, skill]) => skill.id === id)).toBe(true)
   })
 
-  it('is whatever it names, for everything there is to make: side quests and Much Rattling as well', () => {
+  it('is whatever it names, for everything there is to make: your house, side quests and Much Rattling as well', () => {
     // 1. Set up: every part in the game in the notebook, measured, less the lens gear, which has its own list
     const parts = everyPart(village).filter(({ eachPiece }) => !eachPiece)
     const save = jobs(...parts.map(({ id }) => id))
@@ -52,6 +52,10 @@ describe('what a job asks for', () => {
     // 3. Check: just what is written down for it, and the ones from the later sets each stop you at the bench
     expect(asked).toEqual(parts.map(({ skills = [] }) => skills.filter(isInTheGame).sort()))
     expect(before).toEqual({
+      'window-box-brackets': 'way',
+      'cat-flap-hinge': 'way',
+      'clothes-airer': 'gears',
+      'landing-lamp': 'shape',
       'platform-letters': 'shape',
       'owl-box-front': 'way',
       'organ-card': 'shape',

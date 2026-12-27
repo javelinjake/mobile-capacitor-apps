@@ -180,6 +180,10 @@ describe('what the bench wants to know about them', () => {
 
     // 3. Check: each names the thing once, and says what there is to decide
     expect(next).toEqual({
+      'window-box-brackets': 'Decide which way up to print the brackets',
+      'cat-flap-hinge': 'Decide which way up to print the hinge',
+      'clothes-airer': 'Work out how the wheels turn',
+      'landing-lamp': 'Draw the other half',
       'platform-letters': 'Draw the letters',
       'owl-box-front': 'Decide which way up to print the front',
       'organ-card': 'Draw the card',

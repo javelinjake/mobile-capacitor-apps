@@ -1,6 +1,6 @@
 import type { Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { answer, asksToday, canFind, closeStall, countFitted, find, fit, isItsTurn, isVillageOpen, nextStallDay, openPitch, partsOf, pitchToday, rooms, stageOf, stallDay, stallIsOn, village, villageCalled, villageOf, villages, villageStories, whatIsNext, whoMinds, whoStops } from '../src'
+import { answer, asksToday, canFind, closeStall, countFitted, find, fit, isItsTurn, isVillageOpen, nextStallDay, openPitch, partsOf, pitchToday, rooms, stageOf, stallDay, stallIsOn, tallyOf, village, villageCalled, villageOf, villages, villageStories, whatIsNext, whoMinds, whoStops } from '../src'
 import { checkOtherVillage } from '../src/check'
 import { lookInto } from '../src/play/finding'
 import { GOES_DOWN_THE_LINE, KINDS, LOOKS_INTO_EVERYTHING, playThrough, roughWalks } from '../src/simulate'
@@ -129,6 +129,20 @@ describe('what a village gives you', () => {
     expect(again.map(({ rewards, designs }) => [rewards, designs])).toEqual(after.map(({ rewards, designs }) => [rewards, designs]))
   })
 
+  it('waits for all eleven to be as they should be, and not only in', () => {
+    // 1. Set up: ten in, and the teapot’s ring in your hand in PLA, which cannot stand the heat
+    const id = 'teapot-lid-ring'
+    const save = { ...downThere(ALL.filter(part => part !== id)), asked: [id], carrying: [{ part: id, plastic: 'PLA' as const }] }
+
+    // 2. Do one thing: fit it, and when it has split, fit a good one
+    const wrong = fit(village, save, id, 0)
+    const right = mend(wrong, id)
+
+    // 3. Check: nothing for the first, one short of eleven, and everything for the second
+    expect([wrong, right].map(({ rewards, designs }) => [rewards, designs])).toEqual([[[], []], [['lane-stall'], ['rocking-horse']]])
+    expect([wrong, right].map(after => tallyOf(village, after, 'much-rattling'))).toEqual([{ done: 10, of: 11 }, { done: 11, of: 11 }])
+  })
+
   it('leaves the pegboard at sixty', () => {
     // 1. Set up: everything down the line in, and nothing at home but the two that got you there
     const save = downThere(ALL)
@@ -222,7 +236,8 @@ describe('somebody playing the whole game', () => {
 
     // 3. Check: everything down the line is mended in every one, with all it gives, and home is as well
     expect(games.map(({ finished }) => finished)).toEqual([true, true, true])
-    expect(games.map(({ save }) => save.rewards)).toEqual(seeds.map(() => villages.map(({ gives }) => gives.reward)))
+    const theirs = villages.map(({ gives }) => gives.reward)
+    expect(games.map(({ save }) => save.rewards.filter(id => theirs.includes(id)))).toEqual(seeds.map(() => theirs))
     expect(games.flatMap(({ save }) => villages.flatMap(partsOf).filter(id => !save.fitted[id]))).toEqual([])
   })
 

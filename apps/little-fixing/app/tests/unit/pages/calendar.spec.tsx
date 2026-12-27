@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Hold } from '@/features/buttons/WalkPad'
-import { daysOnThePage, newSave, PATS_VAN, scenes, village, whatsOn } from '@ld/little-fixing-core'
+import { daysOnThePage, houseParts, newSave, PATS_VAN, scenes, village, whatsOn } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { pressArrow } from '@/features/buttons/page-arrows'
@@ -142,9 +142,9 @@ describe('the calendar in the notebook', () => {
   })
 
   it('says it will all keep, and not that nobody needs you, once you have told somebody “Not now”', () => {
-    // 1. Set up: nothing in the notebook and nobody with a repair. Sunita has been told her table can wait, and Dev has a chessboard
+    // 1. Set up: nothing in the notebook, nothing wrong at home and nobody with a repair. Sunita has been told her table can wait, and Dev has a chessboard
     const { 'missing-knight': _knight, ...over } = questsAnswered(1)
-    openCalendar({ ...TUESDAY, day: 9, quests: { ...over, 'wobbly-table': { step: 0, day: 9 } }, open: village.areas.map(({ id }) => id), hasTicket: true, fitted: mended(1, ...village.parts.map(({ id }) => id)), seen: scenes.map(({ id }) => id) })
+    openCalendar({ ...TUESDAY, day: 9, quests: { ...over, 'wobbly-table': { step: 0, day: 9 } }, open: village.areas.map(({ id }) => id), hasTicket: true, fitted: mended(1, ...[...village.parts, ...houseParts(village)].map(({ id }) => id)), seen: scenes.map(({ id }) => id) })
 
     // 2. Do one thing: read today
     const words = read()

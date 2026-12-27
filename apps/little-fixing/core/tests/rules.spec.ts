@@ -8,12 +8,14 @@ import { buyGear, buySpool, gearCosts, spoolCosts } from '../src/rules/buying'
 import { passTime, sleep } from '../src/rules/day'
 import { openParcel, PATS_VAN, placeOrder } from '../src/rules/deliveries'
 import { copySells } from '../src/rules/finishes'
-import { helpers, STALL_SELLS } from '../src/rules/helpers'
+import { helpers } from '../src/rules/helpers'
+import { allHeard } from '../src/rules/house'
 import { uses } from '../src/rules/items'
 import { fit, isFreeToAsk } from '../src/rules/jobs'
 import { boxUp } from '../src/rules/parcels'
 import { BIG_PLATE, plateSize } from '../src/rules/printers'
 import { isQuiet, printMinutes, saleMinutes, whyNot } from '../src/rules/printing'
+import { STALL_SELLS } from '../src/rules/rewards'
 import { newSave } from '../src/rules/save'
 import { shellsEarned } from '../src/rules/shells'
 import { fifthOff, stallDay, stallIsOn } from '../src/rules/stall'
@@ -86,12 +88,12 @@ describe('a number changed in village.json', () => {
   })
 
   it('changes when it gets light and dark, and how long you can sleep in', () => {
-    // 1. Set up: a May that is dark until twenty past eight and again by three, and a day with nobody left to ask for anything
+    // 1. Set up: a May that is dark until twenty past eight and again by three, and a day with nobody left to ask for anything, and nothing left to hear in the house
     const minutes = [490, 550, 650, 750, 850, 950]
 
     // 2. Do one thing: see when the lamps are on, and how far the bed would go
     const lamps = minutes.map(minute => lightAt(minute, 'May').lamps)
-    const until = sleepsInUntil(village, saveWith({ ...nobodyNeedsYou, day: 7 }))
+    const until = sleepsInUntil(village, saveWith({ ...nobodyNeedsYou, day: 7, seen: [...nobodyNeedsYou.seen ?? [], ...allHeard(village)] }))
 
     // 3. Check: on before first light, off all day and on from 1:20pm, and three days at the most
     expect(lamps).toEqual([1, 0, 0, 0, 1, 1])

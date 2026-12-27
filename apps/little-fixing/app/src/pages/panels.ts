@@ -8,11 +8,13 @@ import { CounterPanel } from './CounterPanel'
 import { EndingPanel } from './EndingPanel'
 import { FinalePanel } from './FinalePanel'
 import { FindsPanel } from './FindsPanel'
+import { HomeShelfPanel } from './HomeShelfPanel'
 import { HookADuckPanel } from './HookADuckPanel'
 import { MeasurePanel } from './MeasurePanel'
 import { NotebookPanel } from './NotebookPanel'
 import { OrderingPanel } from './OrderingPanel'
 import { ParcelPanel } from './ParcelPanel'
+import { PatsWindowPanel } from './PatsWindowPanel'
 import { PegboardPanel } from './PegboardPanel'
 import { PlacePanel } from './PlacePanel'
 import { PlatePanel } from './PlatePanel'
@@ -20,6 +22,7 @@ import { playtestPage } from './playtest'
 import { PrinterPanel } from './PrinterPanel'
 import { QuestPanel } from './QuestPanel'
 import { RailcarPanel } from './RailcarPanel'
+import { SetPanel } from './SetPanel'
 import { SettingsPanel } from './SettingsPanel'
 import { ShellsPanel } from './ShellsPanel'
 import { SortingPanel } from './SortingPanel'
@@ -30,31 +33,34 @@ import { TramPanel } from './TramPanel'
 
 /** Every page there is, and how much of the screen it takes. */
 export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PageProps<Kind>) => ReactNode } } = {
-  measure: { room: 'whole', Page: MeasurePanel },
-  bench: { room: 'whole', Page: BenchPanel },
-  plate: { room: 'whole', Page: PlatePanel },
-  printer: { room: 'side', Page: PrinterPanel },
-  counter: { room: 'side', Page: CounterPanel },
-  place: { room: 'side', Page: PlacePanel },
-  notebook: { room: 'side', Page: NotebookPanel },
-  finds: { room: 'whole', Page: FindsPanel },
-  ordering: { room: 'side', Page: OrderingPanel },
-  parcel: { room: 'side', Page: ParcelPanel },
-  pegboard: { room: 'whole', Page: PegboardPanel },
-  bedtime: { room: 'whole', Page: BedtimePanel },
-  stall: { room: 'whole', Page: StallPanel },
-  sorting: { room: 'whole', Page: SortingPanel },
-  pond: { room: 'whole', Page: HookADuckPanel },
-  claw: { room: 'whole', Page: ClawPanel },
-  ticket: { room: 'whole', Page: TicketPanel },
-  tram: { room: 'side', Page: TramPanel },
-  quest: { room: 'side', Page: QuestPanel },
-  railcar: { room: 'side', Page: RailcarPanel },
-  ending: { room: 'whole', Page: EndingPanel },
-  finale: { room: 'whole', Page: FinalePanel },
-  title: { room: 'whole', Page: TitlePanel },
-  settings: { room: 'whole', Page: SettingsPanel },
-  controls: { room: 'screen', Page: ControlsPanel },
-  shells: { room: 'whole', Page: ShellsPanel },
+  'measure': { room: 'whole', Page: MeasurePanel },
+  'bench': { room: 'whole', Page: BenchPanel },
+  'plate': { room: 'whole', Page: PlatePanel },
+  'printer': { room: 'side', Page: PrinterPanel },
+  'counter': { room: 'side', Page: CounterPanel },
+  'place': { room: 'side', Page: PlacePanel },
+  'notebook': { room: 'side', Page: NotebookPanel },
+  'finds': { room: 'whole', Page: FindsPanel },
+  'set': { room: 'side', Page: SetPanel },
+  'ordering': { room: 'side', Page: OrderingPanel },
+  'parcel': { room: 'side', Page: ParcelPanel },
+  'pegboard': { room: 'whole', Page: PegboardPanel },
+  'bedtime': { room: 'whole', Page: BedtimePanel },
+  'stall': { room: 'whole', Page: StallPanel },
+  'sorting': { room: 'whole', Page: SortingPanel },
+  'pond': { room: 'whole', Page: HookADuckPanel },
+  'claw': { room: 'whole', Page: ClawPanel },
+  'ticket': { room: 'whole', Page: TicketPanel },
+  'tram': { room: 'side', Page: TramPanel },
+  'quest': { room: 'side', Page: QuestPanel },
+  'railcar': { room: 'side', Page: RailcarPanel },
+  'ending': { room: 'whole', Page: EndingPanel },
+  'finale': { room: 'whole', Page: FinalePanel },
+  'title': { room: 'whole', Page: TitlePanel },
+  'settings': { room: 'whole', Page: SettingsPanel },
+  'controls': { room: 'screen', Page: ControlsPanel },
+  'home-shelf': { room: 'whole', Page: HomeShelfPanel },
+  'pats-window': { room: 'whole', Page: PatsWindowPanel },
+  'shells': { room: 'whole', Page: ShellsPanel },
   ...playtestPage,
 }

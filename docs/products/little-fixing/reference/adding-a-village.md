@@ -26,7 +26,7 @@ The check only proves that everything is there. The tests at the end prove that 
 | | `bench/shapes.ts` and `bench/boards.ts` | A drawing for each job with a `shape`, and a board of pegs for each with `gears`. The ones in the plan are in there already. `check` solves them. |
 | 4 | `places/types.ts` | A row of three rooms in `RoomId`. |
 | 5 | `places/villages/<id>.ts`, and two lines in `places/villages/index.ts` | The three maps, and where everybody is by the time of day. |
-| 6 | `story/villages/<id>/`, and a line in `story/villages/index.ts` | `parts.ts` (the words for each job), `bench.ts` (for each job, what every mistake it can show looks like and what is said about it, and a line when it is neat; for a job with `gears`, `backwards` is one of them, and its board has a line in `story/mistakes/backwards.ts`), `people.ts` (idle lines, and a line each from Bex, Arthur and Pat), `scenes.ts`, `finale.ts`, and `customers.ts` if it gives you a stall. |
+| 6 | `story/villages/<id>/`, and a line in `story/villages/index.ts` | `index.ts` (what is known about it, and `gift`: a hint about what it gives you, and then what it was, for its page in the notebook), `parts.ts` (the words for each job), `bench.ts` (for each job, what every mistake it can show looks like and what is said about it, and a line when it is neat; for a job with `gears`, `backwards` is one of them, and its board has a line in `story/mistakes/backwards.ts`), `people.ts` (idle lines, and a line each from Bex, Arthur and Pat), `scenes.ts`, `finale.ts`, and `customers.ts` if it gives you a stall. |
 | 7 | `story/railcar.ts` | If you like, something Arthur says on the way there, before and after. |
 | 8 | `simulate/distances.json` | How far apart things are, for the pretend players: `halt-<id>`, `bench-<id>`, and `part-<job>` for all eleven. |
 
@@ -64,7 +64,7 @@ A sprite that `isLit` is drawn over everything, whatever stands in front of it. 
 
 ## What a village gives you
 
-`gives.reward` goes into `save.rewards` and `gives.design` into `save.designs`, once, with the eleventh job (`thanks` in `rules/villages.ts`). A stall works from `villages.json` alone. Anything else is one function in the rules that asks `save.rewards.includes('<reward>')`, in the one place that number is worked out. How long the railcar takes is `rideTakes(save)`, and nobody else may read the number.
+`gives.reward` goes into `save.rewards` and `gives.design` into `save.designs`, once, when all eleven are put right: in, and made of what they should be. That is `rewarded` in `rules/sets.ts`, which does the same for every place at home. Your last scene waits for `isAllPutRight` as well, so nobody is thanked for something that is drooping. A stall works from `villages.json` alone. Anything else is one function in the rules that asks `save.rewards.includes('<reward>')`, in the one place that number is worked out. How long the railcar takes is `rideTakes(save)`, and nobody else may read the number.
 
 ## How it goes, whichever village it is
 

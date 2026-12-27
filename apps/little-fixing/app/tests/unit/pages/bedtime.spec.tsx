@@ -163,8 +163,8 @@ describe('bedtime', () => {
 })
 
 describe('an empty day', () => {
-  /** Tuesday, with the gate mended and only the house to go to. Bex was seen to this morning, and it is Friday before she needs anything else. */
-  const empty: Partial<Save> = { day: 2, minute: 10 * 60, open: ['home'], fitted: { 'gate-handle': { day: 1, plastic: 'ASA', pieces: 1 } }, lastFitted: { Bex: 2 } }
+  /** Tuesday, with the gate and the kettle mended and only the house to go to. Bex was seen to this morning, and it is Friday before she needs anything else. */
+  const empty: Partial<Save> = { day: 2, minute: 10 * 60, open: ['home'], fitted: { 'gate-handle': { day: 1, plastic: 'ASA', pieces: 1 }, 'kettle-lid-knob': { day: 1, plastic: 'PETG', pieces: 1 } }, lastFitted: { Bex: 2 } }
 
   it('is slept through, as far as the first morning somebody needs you', () => {
     // 1. Set up: ten in the morning, at the bed
@@ -211,6 +211,17 @@ describe('an empty day', () => {
 
     // 3. Check: nobody is in bed at ten in the morning
     expect(pictures).toEqual(['Your room by day, with the bed made and the cat on the rug', 'You, asleep in your room, with the lamp on and the cat on the rug'])
+  })
+
+  it('has the cat on the end of your bed, once it has a flap to come in by', () => {
+    // 1. Set up: the same day, late, with the hinge in
+    openBedtime({ ...empty, minute: QUARTER_TO_ELEVEN, fitted: { ...empty.fitted, 'cat-flap-hinge': { day: 1, plastic: 'Nylon', pieces: 1 } } })
+
+    // 2. Do one thing: ask what the picture is of
+    const label = screen.getByRole('img').getAttribute('aria-label')
+
+    // 3. Check: not on the rug any more
+    expect(label).toBe('You, asleep in your room, with the lamp on and the cat on the end of the bed')
   })
 
   it('can be sat out instead, on the edge of the bed', () => {

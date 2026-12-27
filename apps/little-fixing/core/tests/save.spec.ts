@@ -52,6 +52,7 @@ function livedIn(): Save {
     finds: { goose: 1 },
     beach: { day: 13, taken: ['tideline-1'], bits: 17, tubs: ['tops', 'not-plastic'], wound: 3, lumpy: 2 },
     homeShelf: ['dragon-eggs', null],
+    patsWindow: [null, 'dragon-eggs in silk'],
     cards: [{ id: 'card-1', who: 'Pat', item: 'gate-handle', count: 2, finish: 'silk', day: 12, pays: 14, note: 3 }],
     bigDays: { 'mending-morning': { year: 1, place: 8 }, 'marrow-show': { year: 1, answer: 'said so' } },
     lantern: '0123'.repeat(25),
@@ -147,7 +148,7 @@ describe('reading a stored save', () => {
 
   it('opens a village from before the bench, the parcels and the months, with none of them started', () => {
     // 1. Set up: a village as it was stored before any of those were there
-    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'rewards', 'designs', 'finds', 'beach', 'homeShelf', 'cards', 'bigDays', 'lantern', 'plans', 'letters', 'daily', 'goes'] as const
+    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'rewards', 'designs', 'finds', 'beach', 'homeShelf', 'patsWindow', 'cards', 'bigDays', 'lantern', 'plans', 'letters', 'daily', 'goes'] as const
     const before = without(livedIn(), ...NEW)
 
     // 2. Do one thing: read it
@@ -248,6 +249,8 @@ describe('reading a stored save', () => {
         { id: 'plate-2', kind: 'small', plastic: 'PLA', things: [{ item: 'cat-flap', for: 'box-2', x: 0, y: 0, block: [2, 2, 1] }, { item: 'egg-cups', for: 'stall', x: 2, y: 0, block: [2, 2, 2] }] },
       ],
       stock: { 'cat-flap': 1 },
+      homeShelf: ['cat-flap', 'dragon-eggs'],
+      patsWindow: ['dragon-eggs in silk', 'cat-flap in silk'],
       friends: ['cat-flap'],
       settled: { 'cat-flap': { way: 'neat' } },
       cards: [{ id: 'card-1', who: 'Bex', item: 'cat-flap', count: 1, day: 1, pays: 5, note: 0 }],
@@ -256,10 +259,12 @@ describe('reading a stored save', () => {
     // 2. Do one thing: read it, and sleep on it
     const back = read(save)
 
-    // 3. Check: no flap anywhere, Bex is still waiting, and the night goes by without a hitch. A box that was only waiting
-    // for a flap is ready to post, and a plate with something else on it is still in the queue
+    // 3. Check: no flap anywhere, a gap where it was on the shelf and in the window, Bex is still waiting, and the night goes
+    // by without a hitch. A box that was only waiting for a flap is ready to post, and a plate with something else on it is
+    // still in the queue
     expect(JSON.stringify(back)).not.toContain('cat-flap')
     expect(back.asked).toEqual(['gate-handle'])
+    expect([back.homeShelf, back.patsWindow]).toEqual([[null, 'dragon-eggs'], ['dragon-eggs in silk', null]])
     expect([back.boxes.map(({ id }) => id), back.shelf]).toEqual([['box-2'], [{ part: 'egg-cups', plastic: 'PLA', for: 'box-2' }]])
     expect(back.plates.map(({ things }) => things.length)).toEqual([1])
     expect(sleep(village, { ...back, minute: 21 * 60 }).day).toBe(2)
@@ -353,6 +358,7 @@ describe('reading a stored save', () => {
       finds: { goose: 'one' },
       beach: { day: 1, taken: 'goose', bits: 0 },
       homeShelf: [7],
+      patsWindow: 'dragon-eggs',
       cards: [{ id: 'card-1', who: 'Pat', item: 'gate-handle', count: 1, day: 3, pays: '9', note: 0 }],
       bigDays: { regatta: 1 },
       lantern: 100,

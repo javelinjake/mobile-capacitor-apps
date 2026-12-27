@@ -3,8 +3,8 @@ import type { PlasticId, Save, Village } from '../rules/types'
 import type { Errand } from './errands'
 import type { Kind } from './kinds'
 import { BLANK_SLIP, canOrder, onTheStep, openParcel, PATS_VAN, placeOrder, plasticsByVan, spoolsOn, whyNotOrder } from '../rules/deliveries'
-import { PRINTS_A_SPOOL } from '../rules/items'
 import { canGo } from '../rules/jobs'
+import { printsInASpool } from '../rules/rewards'
 import { plasticWanted } from './printing'
 
 /** Somebody who orders their filament from the notebook the day before, and never goes out for a spool they can wait for. */
@@ -34,7 +34,7 @@ function slipFor(village: Village, save: Save, kind: Kind): Slip {
     for (let count = 0; count < spoolsGoIn; count++) {
       const least = left.reduce((best, each) => each.prints < best.prints ? each : best)
       spools[least.id] = (spools[least.id] ?? 0) + 1
-      least.prints += PRINTS_A_SPOOL
+      least.prints += printsInASpool(save)
     }
     const more: Slip = { spools: { ...spools }, finishes: {} }
     if (whyNotOrder(village, save, more))

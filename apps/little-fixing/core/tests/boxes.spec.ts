@@ -113,6 +113,19 @@ describe('boxes', () => {
     expect(heights.flatMap(five => five.slice(1)).filter(([lazy, good]) => good! >= lazy!)).toEqual([])
   })
 
+  it('keep coming with a bigger plate, even to somebody who has hardly had one', () => {
+    // 1. Set up: a finished works, and the second, third and fourth boxes there ever were still to come
+    const saves = [2, 3, 4].map(nextBox => ({ ...tuesday, nextBox, fitted: fitted(...parts(20, ...SPECIAL)), rewards: ['big-plate' as const] }))
+
+    // 2. Do one thing: wake up on ten mornings with each
+    const boxes = saves.map(save => mornings(save, 10))
+
+    // 3. Check: one every morning at the least, and each is still quicker for being packed well. Three things lie down by themselves on a plate that size
+    expect(boxes.map(({ length }) => length >= 9)).toEqual([true, true, true])
+    const [save] = saves
+    expect(boxes.flat().every(box => totalHeight(goodWay(village, save!, box)) < totalHeight(lazyWay(village, save!, box)))).toBe(true)
+  })
+
   it('hold four to seven things, or eleven to thirteen once there is a large printer for them and twenty repairs are done', () => {
     // 1. Set up: thirty parts on the pegboard with only small printers, nineteen with a large one, and thirty with a large one
     const small = { ...tuesday, fitted: fitted(...parts(30, ...SPECIAL)) }

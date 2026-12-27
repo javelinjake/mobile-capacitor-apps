@@ -4,6 +4,7 @@ import type { Outcome } from './outcome'
 import { whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
 import { boxesToLay } from '../rules/boxes'
+import { waitingAtHome } from '../rules/house'
 import { find } from '../rules/items'
 import { ask, asksToday, canGo, fit, hasCracked, isDoingAgain, isForJob, wantsAnother } from '../rules/jobs'
 import { questsOffered, questsToMention } from '../rules/quests'
@@ -15,10 +16,11 @@ import * as told from '../story/told'
 import { kindly } from './bench'
 import { isNear } from './down-the-line'
 import { jobState } from './job-state'
+import { partyTalk } from './party'
 import { questGiveLabel, questReminders, talkQuest, waitsToHear } from './quests'
 import { playScene, sceneWith } from './scenes'
 
-/** Talking to somebody: a scene that is due, what they are waiting for, what they would like mended, or the weather. */
+/** Talking to somebody: a scene that is due, hello at a party, what they are waiting for, what they would like mended, or the weather. */
 
 /** Another of something you mended long ago, which you hand over rather than fit. */
 export function handingOver(village: Village, save: Save, who: Who): string | null {
@@ -47,6 +49,10 @@ export function talkTo(village: Village, save: Save, who: Who): Outcome {
   const scene = sceneWith(village, save, who)
   if (scene)
     return playScene(village, save, scene)
+
+  const hello = partyTalk(save, who)
+  if (hello)
+    return hello
 
   // Before anything you took on yourself: what they have to ask is news, and that is not.
   const [next] = asksToday(village, save).filter(part => part.who === who)
@@ -110,7 +116,7 @@ export function wantsYou(village: Village, save: Save): Who[] {
   return [...new Set([...needsYou(village, save), ...questsOffered(village, save).map(({ who }) => who)])]
 }
 
-/** Somebody has something for you, or there is a box to lay out or a plate in the queue, and none of it minds waiting. `here` is the room you are in. */
+/** Somebody has something for you, there is a box to lay out or a plate in the queue, or something at home has gone and you have not been to look, and none of it minds waiting. `here` is the room you are in. */
 export function isAnythingWaiting(village: Village, save: Save, here: RoomId | null = null): boolean {
-  return save.plates.length > 0 || boxesToLay(save).length > 0 || wantsYou(village, save).some(who => isInReach(village, save, who, here))
+  return save.plates.length > 0 || boxesToLay(save).length > 0 || waitingAtHome(village, save) !== null || wantsYou(village, save).some(who => isInReach(village, save, who, here))
 }

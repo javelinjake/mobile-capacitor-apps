@@ -1,6 +1,6 @@
 import type { Line, Save, Scene, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { aCopy, announcements, aThing, bigDays, chats, customers, everyPart, fill, find, hasStory, idle, LONGEST_LINE, noteFor, orderNotes, partWords, playScene, scenes, stallDay, theLight, told, village, villageCustomers, villageOfPerson, villageStories, whoStops } from '../src'
+import { aCopy, announcements, aThing, bigDays, chats, customers, everyPart, fill, find, hasStory, houseSteps, idle, LONGEST_LINE, noteFor, orderNotes, partWords, placeSets, playScene, scenes, stallDay, theLight, told, village, villageCustomers, villageOfPerson, villageStories, whoStops } from '../src'
 import { everywhere, fitted, printers, saveWith } from './save-with'
 import { script } from './story-script'
 
@@ -80,7 +80,7 @@ function everything(): { from: string, words: string }[] {
     ...Object.entries(idle).flatMap(([id, says]) => from(id, says.map(line => line.says))),
     ...scenes.flatMap(({ id, says, leads }) => [...lines(id, says), ...from(id, leads ? [leads] : [])]),
     ...[...chats, ...announcements].flatMap(({ id, says }) => lines(id, says)),
-    ...Object.entries(villageStories).flatMap(([id, { known, finale }]) => [...from(id, Object.values(known)), ...lines(id, finale)]),
+    ...Object.entries(villageStories).flatMap(([id, { known, gift, finale }]) => [...from(id, [...Object.values(known), ...Object.values(gift)]), ...lines(id, finale)]),
     ...[...customers, ...villageCustomers].flatMap(({ id, ...says }) => from(id, Object.values(says).map(words => fill(words, { thing: longest(things), price: '£999', who })))),
     ...orderNotes.flatMap(({ from: sender, note }) => from(sender, [sender, note ?? sender])),
     ...[first, changes, placeBought, gearBought, weatherLines].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
@@ -357,9 +357,9 @@ describe('the scenes', () => {
   })
 
   it('all have their day', () => {
-    // 1. Set up: a finished village, on a Tuesday at noon and in the evening, for the scenes that are left by then
-    const rare = ['first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram']
-    const save = { ...theEnd(), day: 37, minute: 21 * 60 }
+    // 1. Set up: a finished village, thanked for all of it, on a Tuesday at noon and in the evening, for the scenes that are left by then. The one after the party is for after the party
+    const rare = ['after-the-housewarming', 'first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram']
+    const save = { ...theEnd('after-the-housewarming'), day: 37, minute: 21 * 60, rewards: [...houseSteps, ...placeSets].map(({ reward }) => reward) }
     const noon = { ...save, minute: 12 * 60 }
 
     // 2. Do one thing: find any that is still not due

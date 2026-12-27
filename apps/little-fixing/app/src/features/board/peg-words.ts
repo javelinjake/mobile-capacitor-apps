@@ -34,12 +34,20 @@ export function howFull(save: Save, part: Part | null): string {
   return row ? countedIn(save, row) : `${countFitted(village, save)} of ${village.parts.length}`
 }
 
+/** What nobody is waiting for, by where it comes from. */
+const EMPTY: Record<string, string> = {
+  quest: 'An empty hook. Nobody needs this one, but somebody would like it.',
+  you: 'An empty hook. Something at home hasn’t come off in your hand yet. Give it time.',
+}
+
 /** Who it was for, on which day, and what it changed. */
 export function pegStory(save: Save, part: Part): string {
   const state = pegState(save, part.id)
   const isSecret = isUnsigned(save, part.id)
   if (state === 'empty')
-    return part.comesFrom === 'quest' ? 'An empty hook. Nobody needs this one, but somebody would like it.' : 'An empty hook. Somebody needs this one, and hasn’t said so yet.'
+    return EMPTY[part.comesFrom ?? ''] ?? 'An empty hook. Somebody needs this one, and hasn’t said so yet.'
+  if (part.comesFrom === 'you')
+    return state === 'asked' ? `This one’s for your own house. ${howFar(save, part)}` : `For your own house, on ${dayInWords(save.fitted[part.id]!.day, save.day)}. ${since(save, part)}`
   if (state === 'asked')
     return `${isSecret ? 'Somebody' : part.who} wants this. ${howFar(save, part)}`
   return `For ${isSecret ? 'somebody' : part.who}, on ${dayInWords(save.fitted[part.id]!.day, save.day)}. ${since(save, part)}`
@@ -60,11 +68,11 @@ const inASentence = (name: string) => name.startsWith('The ') ? `the ${name.slic
 /** "The pegs" are, and "the catch" is. */
 const isPlural = (id: string) => told.isOrAre(partWords[id]!.carry) === 'are'
 
-function since(save: Save, { id, who, opens }: Part): string {
+function since(save: Save, { id, who, opens, comesFrom }: Part): string {
   const { mended } = partWords[id]!
   const isMany = isPlural(id)
   if (hasCracked(village, save, id))
-    return `${isMany ? 'They’ve' : 'It’s'} cracked since, and ${who} could do with another.`
+    return `${isMany ? 'They’ve' : 'It’s'} cracked since, and ${comesFrom === 'you' ? 'the house' : who} could do with another.`
   if (isDoingAgain(village, save, id))
     return `You’re making ${isMany ? 'them' : 'it'} again, ${whatFor(save, id)}. What’s in still works.`
   const wrong = lookOf(village, save, id)

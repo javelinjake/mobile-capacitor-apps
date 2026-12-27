@@ -1,7 +1,7 @@
 import type { Save } from '../src'
 import { describe, expect, it } from 'vitest'
 import { arriving, BENCHES, canDoAgain, closeStall, copyKey, decodeSave, doAgain, find, fit, guide, hasStallToCome, isTakenAway, layOut, onTheStep, partsOf, passTime, pickUp, printCopy, printJob, runPrinters, scenes, sleepsInUntil, stallDay, village, villageCalled, villages, whatShows, whatsOn, whoElse, withSpareSquares } from '../src'
-import { everywhere, fitted, plenty, printers, questsOver, saveWith } from './save-with'
+import { everywhere, fitted, plenty, printers, questsOver, saveWith, yourHouse } from './save-with'
 
 /** What the months, the bench and the side quests ask of a village down the line, and it of them. */
 
@@ -13,7 +13,7 @@ const heard = (...toCome: string[]) => scenes.map(({ id }) => id).filter(id => !
 /** A day when there is nothing to do at home and nobody there with anything to say, and nothing mended down the line but these. */
 function quietAtHome(done: readonly string[] = [], more: Partial<Save> = {}): Save {
   const home = village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear')
-  return saveWith({ day: 32, minute: at(10), hasTicket: true, open: everywhere, place: 'works-1', canCarry: 4, spools: plenty, quests: questsOver, seen: heard('much-rattling-mended', 'the-light'), fitted: fitted(...home, ...done), ...more })
+  return saveWith({ day: 32, minute: at(10), hasTicket: true, open: everywhere, place: 'works-1', canCarry: 4, spools: plenty, quests: questsOver, seen: heard('much-rattling-mended', 'the-light'), fitted: fitted(...home, ...yourHouse, ...done), ...more })
 }
 const parcel = (day: number) => ({ id: 'van-1', day, spools: { PLA: 3 } })
 

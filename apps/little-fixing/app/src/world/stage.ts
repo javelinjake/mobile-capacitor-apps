@@ -9,7 +9,7 @@ import { paintLight } from './art/light'
 import { picture } from './art/paint'
 import { RAIL_UP } from './art/printer'
 import { drooping, MARK, paintMark } from './art/showing'
-import { onto, poseOf, seenBy, wearOf } from './cracked'
+import { glowsNow, onto, poseOf, wearOf } from './cracked'
 import { paintedFor } from './dress'
 import { spritesFor } from './months'
 import { places } from './places'
@@ -154,7 +154,7 @@ export function setStage(scene: Phaser.Scene, id: RoomId, dress: Dress = MAY) {
 
     /** Painted again only when the light has changed: twice a second while one light turns into the next. */
     light(light: Light, save: Save) {
-      const glows = place.glows.filter(({ when, breaksWith }) => !when || when(seenBy(breaksWith, save)))
+      const glows = glowsNow(place, save)
       // Which ones, and not only how many: one lamp can go out as another comes on.
       const wanted = `${light.colour.join()} ${light.lamps} ${glows.map(glow => place.glows.indexOf(glow)).join()}`
       lit?.setVisible(light.lamps > 0).setAlpha(light.lamps)

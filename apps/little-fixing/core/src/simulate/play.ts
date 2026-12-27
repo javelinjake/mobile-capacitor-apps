@@ -7,6 +7,7 @@ import { sleepIn, sleepsInUntil } from '../play/sleeping-in'
 import { BEDTIME, DAYS_IN_A_MONTH, DAYS_IN_A_YEAR } from '../rules/calendar'
 import { passTime, sleep } from '../rules/day'
 import { PATS_VAN } from '../rules/deliveries'
+import { allHeard } from '../rules/house'
 import { isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
 import { ownPrinters, printing } from '../rules/printers'
@@ -56,9 +57,10 @@ export interface Played {
 
 /**
  * They know the story already, so no scene keeps them from sleeping in. Only the ones where somebody asks for something
- * still count, and the one about the van for somebody who means to use it.
+ * still count, and the one about the van for somebody who means to use it. A bang downstairs only gets somebody up who means
+ * to do something about it.
  */
-const heardAlready = ({ ordersAhead }: Kind) => scenes.filter(({ id, asks }) => !asks && !(ordersAhead && id === PATS_VAN)).map(({ id }) => id)
+const heardAlready = (village: Village, { ordersAhead, parts }: Kind) => [...parts === 'story' ? allHeard(village) : [], ...scenes.filter(({ id, asks }) => !asks && !(ordersAhead && id === PATS_VAN)).map(({ id }) => id)]
 
 /** A year, and that is how long they have got. */
 export function playThrough(village: Village, walk: Walk, kind: Kind, seed: number, lastDay = DAYS_IN_A_YEAR): Played {
@@ -67,7 +69,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
   const asks = whoAsks(village, parts)
   /** What anybody at all would like, whoever this player came for. A day of that is not an empty one, only one they let go by. */
   const wants = whoAsks(village, new Set(village.parts.map(({ id }) => id)))
-  let save: Save = { ...newSave(seed), seen: heardAlready(kind) }
+  let save: Save = { ...newSave(seed), seen: heardAlready(village, kind) }
   let at = 'bed' as Spot
   let lastFitted = 0
   /** Part of a village minute not passed yet: the village only counts whole ones. */

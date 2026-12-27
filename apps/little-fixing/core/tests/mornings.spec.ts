@@ -5,6 +5,7 @@ import { wake } from '../src/play/waking'
 import { DAY_STARTS, dayName, monthOf } from '../src/rules/calendar'
 import { sleep } from '../src/rules/day'
 import { PATS_VAN } from '../src/rules/deliveries'
+import { allHeard } from '../src/rules/house'
 import { village } from '../src/rules/village'
 import { isBankHoliday, weatherOn } from '../src/rules/weather'
 import * as told from '../src/story/told'
@@ -12,7 +13,7 @@ import { everywhere, fitted, saveWith } from './save-with'
 
 /** Goes to bed at nine on the night before this day, and wakes up on it. */
 function wakeOn(day: number, changes: Partial<Save> = {}) {
-  const evening = saveWith({ day: day - 1, minute: 21 * 60, seen: ['first-morning', 'first-order'], fitted: fitted('gate-handle'), ...changes })
+  const evening = saveWith({ day: day - 1, minute: 21 * 60, seen: ['first-morning', 'first-order', ...allHeard(village)], fitted: fitted('gate-handle'), ...changes })
   return wake(village, evening, sleep(village, evening), 'slept').says
 }
 /** The first day of this weather in some village, after the days that are always dry. */

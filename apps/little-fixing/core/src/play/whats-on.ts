@@ -1,15 +1,18 @@
 import type { RoomId } from '../places/types'
 import type { BigDay } from '../rules/big-days'
 import type { Month } from '../rules/calendar'
+import type { Regular } from '../rules/rewards'
 import type { Pitch } from '../rules/stall'
 import type { AreaId, Save, Village, Who } from '../rules/types'
 import { rooms } from '../places/rooms'
 import { bigDayOn, bigDays } from '../rules/big-days'
-import { DAY_STARTS, DAYS_IN_A_MONTH, firstOfTheMonth, isFriday, monthOf, MONTHS, yearOf } from '../rules/calendar'
+import { DAY_STARTS, dayName, DAYS_IN_A_MONTH, firstOfTheMonth, isFriday, monthOf, MONTHS, yearOf } from '../rules/calendar'
 import { onTheStep, onTheWay } from '../rules/deliveries'
 import { everyPart, isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
+import { partyDay } from '../rules/party'
 import { questOf, underWay } from '../rules/quests'
+import { PARTY_OPENS, regularsFor } from '../rules/rewards'
 import { pitchToday } from '../rules/stall'
 import { isUnsigned } from '../story/parts'
 import { whoElse } from './glance'
@@ -43,6 +46,10 @@ export type OnADay
     | { kind: 'market' }
   /** Filament you ordered. `isHere` once it is on your step. */
     | { kind: 'parcel', count: number, isHere: boolean, minute: number }
+  /** Something somebody leaves on your step on the same day every week. */
+    | { kind: 'regular', regular: Regular }
+  /** Everybody is coming round. */
+    | { kind: 'party', minute: number }
   /** The first day a place can open: when whoever has the way in will talk about it. What it needs only once they have asked for it. */
     | { kind: 'place', area: AreaId, who: Who, needs: string | null, needsTicket: boolean }
 
@@ -88,6 +95,13 @@ function parcels(save: Save, day: number): OnADay[] {
   ]
 }
 
+/** The day it comes there is a parcel on the step, and that says so by itself. */
+function regulars(save: Save, day: number): OnADay[] {
+  return day > save.day ? regularsFor(save).filter(regular => regular.day === dayName(day)).map(regular => ({ kind: 'regular', regular })) : []
+}
+
+const party = (save: Save, day: number): OnADay[] => day === partyDay(save) ? [{ kind: 'party', minute: PARTY_OPENS }] : []
+
 function market(save: Save, day: number): OnADay[] {
   return day >= save.day && isFriday(day) && save.fitted['lantern-clips'] ? [{ kind: 'market' }] : []
 }
@@ -131,8 +145,10 @@ function today(village: Village, save: Save, here: RoomId | null): OnADay[] {
 export function whatsOn(village: Village, save: Save, day: number, here: RoomId | null = null): OnADay[] {
   return [
     ...bigDay(save, day),
+    ...party(save, day),
     ...places(village, save, day),
     ...parcels(save, day),
+    ...regulars(save, day),
     ...market(save, day),
     ...stall(save, day),
     ...(day === save.day ? today(village, save, here) : []),

@@ -1,7 +1,7 @@
 import type { AreaId, Month, SkillId, Target } from '@ld/little-fixing-core'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { ahead, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, GAMES, hasBeenTo, isDone, isFinished, isForJob, isOver, isTideOut, lyingOn, monthOf, nextToSettle, onTheStep, ownPrinters, plasticToFinish, rooms, targetOn, underWay, village, villageOf, villages, whatIsNext, whyNot } from '@ld/little-fixing-core'
+import { ahead, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, GAMES, hasBeenTo, isAllPutRight, isDone, isForJob, isOver, isTideOut, lyingOn, monthOf, nextToSettle, onTheStep, ownPrinters, plasticToFinish, rooms, targetOn, underWay, village, villageOf, villages, whatIsNext, whyNot } from '@ld/little-fixing-core'
 
 const EVENING = 17 * 60
 const LATE = 21 * 60
@@ -78,7 +78,7 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'things-that-move': readyFor('gears'),
   'november': beginsIn('November', 'observatory'),
   'last-piece': shown => shown.room === 'lens-room' && shown.save.fitted['lens-gear']?.pieces === 7 && shown.save.carrying.some(isForJob('lens-gear')),
-  'after-the-light': shown => isFirstThing(shown) && shown.save.fitted['lens-gear']?.day === shown.save.day - 1 && isDone(village, shown.save, 'lens-gear') && !village.quests.list.every(quest => isOver(shown.save, quest)) && !villages.every(one => isFinished(shown.save, one)),
+  'after-the-light': shown => isFirstThing(shown) && shown.save.fitted['lens-gear']?.day === shown.save.day - 1 && isDone(village, shown.save, 'lens-gear') && !village.quests.list.every(quest => isOver(shown.save, quest)) && !villages.every(({ id }) => isAllPutRight(village, shown.save, id)),
   'december': beginsIn('December'),
   'january': beginsIn('January'),
   'february': beginsIn('February'),

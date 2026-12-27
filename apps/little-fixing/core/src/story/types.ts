@@ -52,6 +52,8 @@ export interface Scene {
   opens?: Page
   /** It is somebody asking: this part goes in the notebook. */
   asks?: string
+  /** Things you know how to print after it, by id. */
+  designs?: string[]
   /** The clock goes on to this minute of the day while it plays, if it is not as late as that already. When it gets dark depends on the month. Or it goes on to the next whole hour. */
   lastsUntil?: ((day: number) => number) | 'the-hour'
   /** Who has to be there. They come to the spot called `scene-<id>`, or `scene-<id>-2` and so on. */

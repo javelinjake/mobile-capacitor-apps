@@ -4,7 +4,7 @@ import type { StallKeeper } from './evening'
 import type { Now } from './now'
 import type { Tram } from './ride'
 import type { Walker } from './walker'
-import { isLastTramWaiting, passTime, stepAside, told } from '@ld/little-fixing-core'
+import { isLastTramWaiting, isPartyOn, passTime, stepAside, told } from '@ld/little-fixing-core'
 import { isYoursDone } from './noticing'
 
 interface Around {
@@ -36,7 +36,7 @@ export function createHours({ village, now, walker, cast, tram, stall, look, app
   }
 
   return {
-    /** Goes on by this much, in whole minutes. Stops early when a print finishes while you sit and wait. */
+    /** Goes on by this much, in whole minutes. Stops early when a print finishes while you sit and wait, or when everybody comes round. */
     pass(minutes: number) {
       // The last tram won't go without you, and nor does the night.
       if (tram.isLast || isLastTramWaiting(village, now.save))
@@ -60,10 +60,12 @@ export function createHours({ village, now, walker, cast, tram, stall, look, app
           look()
         const packed = stall.packUpIfOver(before, after)
         const isReady = now.isSitting && isYoursDone(before, after)
-        if (packed || isReady) {
+        // An evening goes by in a few seconds up there, and it is their only one.
+        const haveCome = now.isSitting && isPartyOn(after) && !isPartyOn(before)
+        if (packed || isReady || haveCome) {
           spare = 0
           now.isSitting = false
-          apply(packed ?? { save: after, says: told.printerBeeps(after) })
+          apply(packed ?? { save: after, says: haveCome ? told.everybodyKnocks : told.printerBeeps(after) })
           return
         }
       }

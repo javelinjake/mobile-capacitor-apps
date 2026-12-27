@@ -4,8 +4,8 @@ import { bigDayOn } from './big-days'
 import { dayName, isSaturday } from './calendar'
 import { createDice } from './dice'
 import { copyKey, copySells, readCopy } from './finishes'
-import { STALL_SELLS } from './helpers'
 import { hasPierStall, runPrinters } from './printing'
+import { stallSells } from './rewards'
 import { bank } from './takings'
 import { rules } from './village'
 import { rideTakes, stallsDownTheLine } from './villages'
@@ -105,7 +105,7 @@ export function stallDay(village: Village, save: Save): StallDay {
   const dice = createDice(save, 'stall')
   const { fewestToTalk, mostToTalk, paysFrom, paysTo } = village.rules.stall
   const box = Object.keys(save.stock).sort().flatMap(item => Array.from({ length: save.stock[item]! }, () => item))
-  const sold = dice.shuffle(box).slice(0, STALL_SELLS)
+  const sold = dice.shuffle(box).slice(0, stallSells(save))
   const talking = dice.int(fewestToTalk, mostToTalk)
   const talkers = sold.slice(0, talking).map((key, index) => {
     const copy = readCopy(key)

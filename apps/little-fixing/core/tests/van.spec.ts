@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { guide, isThere, labelFor, orderPlaced, playScene, press, rooms, sceneWith, sleep, talkTo, village, wake, walkTo, wantsYou } from '../src'
 import { boxesToPrint } from '../src/play/plates'
 import { canOrder, PATS_VAN, placeOrder } from '../src/rules/deliveries'
+import { allHeard } from '../src/rules/house'
 import { boxOf, everywhere, fitted, saveWith } from './save-with'
 
 const EMPTY = { PLA: 0, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 }
@@ -12,7 +13,7 @@ const parcelTarget = { thing: parcel }
 
 /** Ten in the morning on day 2, out on the high street, with nobody asking for anything new. */
 const street = saveWith({ day: 2, minute: 600, cash: 200, open: ['home', 'street'], fitted: fitted('gate-handle'), lastFitted: Object.fromEntries(village.parts.map(({ who }) => [who, 2])) })
-const told: Save = { ...street, seen: [PATS_VAN] }
+const told: Save = { ...street, seen: [PATS_VAN, ...allHeard(village)] }
 const three = { spools: { PLA: 2, TPU: 1 }, finishes: {} }
 /** The parcel ordered on day 2, on the step on day 3. */
 const morning = sleep(village, { ...placeOrder(village, told, three), minute: 1300 })

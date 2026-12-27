@@ -6,7 +6,7 @@ import { isFriday, isMonday } from './calendar'
 import { createDice } from './dice'
 import { blockOf, countFitted, findItem, forSale, salePlastic, uses } from './items'
 import { packLazily, packWell, totalHeight } from './packing'
-import { ownPrinters, plateSize, printing } from './printers'
+import { BIG_PLATE, ownPrinters, plateSize, printing } from './printers'
 import { bank } from './takings'
 
 /**
@@ -132,7 +132,8 @@ function drawBox(village: Village, save: Save, id: string, dice: Rng, friends: s
   const isLarge = couldBeLarge && dice.int(1, 100) <= large.outOfAHundred && lead.every(item => large.plastics.includes(made(item)))
   // A big thing has the whole plate to itself, so nobody gets one in a box unless a friend told them about it.
   const things = forSale(village, save).map(({ id: item }) => item).filter(item => blockOf(village, item) && (!isLarge || large.plastics.includes(made(item))))
-  const few = first[save.nextBox - 1]
+  // On a bigger plate so few lie down just as they come, and nobody would ever send a second box.
+  const few = save.nextBox === 1 || !save.rewards.includes(BIG_PLATE) ? first[save.nextBox - 1] : undefined
   const { fewest, most } = isLarge ? large : few ? { fewest: few, most: few } : small
   const isRight = few && save.nextBox === 1 ? isHardToGetWrong : isWorthPacking
   for (let draw = 0; draw < mostDraws; draw++) {

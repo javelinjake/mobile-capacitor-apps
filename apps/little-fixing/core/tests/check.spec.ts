@@ -2,6 +2,7 @@ import type { Part, Village } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { checkVillage, reach, suits, villageWords } from '../src/check'
 import { rooms } from '../src/places/rooms'
+import { houseParts } from '../src/rules/house'
 import { village } from '../src/rules/village'
 import { partsOf, villages } from '../src/rules/villages'
 import { partWords } from '../src/story'
@@ -33,9 +34,9 @@ describe('the village', () => {
     // 2. Do one thing: go as far as anybody could
     const { parts, areas } = reach(village)
 
-    // 3. Check: that is everything anybody asks for: the nine places and the villages, the 60 parts and theirs
+    // 3. Check: that is everything there is to mend: the nine places and the villages, the 60 parts, theirs, and the eight in your house that nobody asks about
     expect(areas.size).toBe(9 + villages.length)
-    expect(parts.size).toBe(60 + villages.reduce((sum, one) => sum + partsOf(one).length, 0))
+    expect(parts.size).toBe(60 + houseParts(village).length + villages.reduce((sum, one) => sum + partsOf(one).length, 0))
   })
 })
 

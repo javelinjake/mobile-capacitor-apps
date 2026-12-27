@@ -140,6 +140,9 @@
   }
   .lf-map-name[data-side="middle"] {
     left: var(--lf-map-middle);
+    /* It has both halves to spread into. Held to one, "and the sandbank" would take a third line and sit on the pier. */
+    width: max-content;
+    max-width: none;
     transform: translateX(-50%);
   }
   .lf-map-name[data-shut] {

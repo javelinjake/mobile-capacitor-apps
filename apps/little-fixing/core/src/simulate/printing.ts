@@ -3,12 +3,12 @@ import type { PlasticId, Save, Village } from '../rules/types'
 import type { Kind } from './kinds'
 import { boxesToLay, plasticToFinish } from '../rules/boxes'
 import { countInTheBox } from '../rules/finishes'
-import { STALL_SELLS } from '../rules/helpers'
 import { find, forSale, salePlastic, uses } from '../rules/items'
 import { pickUp, stillToPrint } from '../rules/jobs'
 import { boxUp } from '../rules/parcels'
 import { ownPrinters, printing } from '../rules/printers'
 import { canHaveAFinish, FOR_THE_STALL, hasStall, startSale, whyNotSale } from '../rules/printing'
+import { stallSells } from '../rules/rewards'
 import { startJob } from './bench'
 import { plasticFor } from './kinds'
 import { idlePrinters, printersForPlates, startBoxes, startForStall } from './plates'
@@ -45,7 +45,7 @@ function startCopies(village: Village, save: Save): Save {
   for (const printer of hasStall(save) ? printersForPlates(village, save) : []) {
     const coming = printing(after).filter(print => print.for === FOR_THE_STALL).map(({ part }) => part)
     const count = (id: string) => countInTheBox(after, id) + coming.filter(part => part === id).length
-    if (Object.values(after.stock).reduce((sum, number) => sum + number, 0) + coming.length >= STALL_SELLS)
+    if (Object.values(after.stock).reduce((sum, number) => sum + number, 0) + coming.length >= stallSells(after))
       return after
     const [next] = forSale(village, after)
       .filter(({ id }) => whyNotSale(village, after, printer.id, id) === null)
@@ -113,6 +113,6 @@ export function plasticWanted(village: Village, save: Save, kind: Kind): Record<
     wanted[box.plastic] += plasticToFinish(village, save, box)
   // With no box to fill the corners of, the stall is stocked with whatever sells for most.
   if (kind.plates === 'none' && hasStall(save))
-    wanted[salePlastic(village, save, dearest(village, save))] += Math.max(0, STALL_SELLS - Object.values(save.stock).reduce((sum, count) => sum + count, 0))
+    wanted[salePlastic(village, save, dearest(village, save))] += Math.max(0, stallSells(save) - Object.values(save.stock).reduce((sum, count) => sum + count, 0))
   return wanted
 }
