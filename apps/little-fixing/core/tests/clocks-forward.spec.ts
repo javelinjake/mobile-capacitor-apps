@@ -230,6 +230,32 @@ describe('going round them', () => {
     expect(dev).toEqual([bigDayWords[ID]!.during.Dev])
   })
 
+  it('is all to do again the next year, whatever was on the last', () => {
+    // 1. Set up: every clock put on last March, and it has come round to March again
+    const lastYear = putOn(onDay(), CLOCKS.map(({ id }) => id))
+    const save = { ...finishBigDay(village, lastYear, ID, asItStands(lastYear)), day: DAY + YEAR, minute: 600 }
+
+    // 2. Do one thing: press A on the cooker, which was the first of them
+    const { then } = pressBigDayThing(village, save, ID, 'kitchen')
+
+    // 3. Check: it opens, and there are nine to find
+    expect(then).toMatchObject({ kind: 'big-day', thing: 'kitchen' })
+    expect(stillToFind(save)).toHaveLength(9)
+  })
+
+  it('has Arthur tell you all about it once, and not at every clock', () => {
+    // 1. Set up: a morning with nothing on yet, and one with the cooker on
+    const [first, going] = [onDay(), putOn(onDay(), ['kitchen'])]
+
+    // 2. Do one thing: press A on the cuckoo in both
+    const [before, after] = [first, going].map(save => pressBigDayThing(village, save, ID, 'cafe'))
+
+    // 3. Check: he has his say the first time, and after that it goes straight to the clock
+    expect(before!.says.map(({ words }) => words)).toContain(bigDayWords[ID]!.asks[0]!.words)
+    expect(after!.says).toEqual([])
+    expect(after!.then).toMatchObject({ kind: 'big-day', thing: 'cafe' })
+  })
+
   it('never has anybody say that theirs is on when it is not, once Arthur has been told that it will do', () => {
     // 1. Set up: the evening, with only the cuckoo on
     const begun = putOn(onDay(), ['cafe'])

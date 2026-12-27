@@ -1,7 +1,7 @@
 import type { Flip } from '../src/games/pancake-race'
 import { describe, expect, it } from 'vitest'
 import { newSave } from '../src'
-import { caught, courseFor, fieldOf, flipped, howItWent, landsOn, OBSTACLES, placeOf, RIVALS, slackOf, wentOff } from '../src/games/pancake-race'
+import { caught, courseFor, fieldOf, flipped, gripOf, howItWent, landsOn, OBSTACLES, placeOf, RIVALS, slackOf, wentOff } from '../src/games/pancake-race'
 import { LANDS_ON, obstacleWords } from '../src/story/big-days'
 
 /** Shrove Tuesday, in the first year and the ones after. */
@@ -65,6 +65,17 @@ describe('the course', () => {
     expect(dropped.sort()).toEqual([...RIVALS].sort())
     expect(dropped).not.toContain('Marta')
   })
+
+  it('does not have them all drop theirs where they dropped it last year', () => {
+    // 1. Set up: forty villages, this year and next
+    const dropsIn = (seed: number, year: number) => courseFor(onDay(seed, year)).map(({ drops }) => drops).join()
+
+    // 2. Do one thing: see who drops one at which mark, both times
+    const changed = SEEDS.filter(seed => dropsIn(seed, 1) !== dropsIn(seed, 2))
+
+    // 3. Check: it is a different race nearly everywhere
+    expect(changed.length).toBeGreaterThan(SEEDS.length * 0.9)
+  })
 })
 
 describe('a flip', () => {
@@ -76,6 +87,17 @@ describe('a flip', () => {
     // 3. Check: the thick one hangs on once, and the thin one never does
     expect(thick.slice(0, 2)).toEqual(['held', 'dropped'])
     expect(thin.slice(0, 2)).toEqual(['dropped', 'dropped'])
+  })
+
+  it('is in the pan you printed the grip for, and the one you are lent is a thick one', () => {
+    // 1. Set up: somebody with each of the two, and somebody with neither
+    const brought = ['grip-thin', 'grip-thick', null]
+
+    // 2. Do one thing: see what each of them is holding
+    const grips = brought.map(gripOf)
+
+    // 3. Check: their own, and Bex’s
+    expect(grips).toEqual(['grip-thin', 'grip-thick', 'grip-thick'])
   })
 
   it('is caught by a hand that is nearly right, and a thick grip is more easily pleased', () => {

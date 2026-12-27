@@ -156,6 +156,19 @@ describe('how it goes', () => {
     expect(went.every(([one, other]) => one === 'one' && other === 'june')).toBe(true)
   })
 
+  it('calls it hardly any when there are three between the lot of them, and not when there are four', () => {
+    // 1. Set up: a few in plain sight, which whoever goes first will have, and seven where nobody will ever look
+    const hopeless = PLACES.filter(({ hard }) => hard === 3).slice(0, 7).map(({ id }): HiddenEgg => ({ kind: 'clear', place: id }))
+    const inSight = (count: number) => PLACES.filter(({ hard }) => hard === 1).slice(0, count).map(({ id }): HiddenEgg => ({ kind: 'bright', place: id }))
+
+    // 2. Do one thing: let them look, with three of those and with four
+    const [three, four] = [3, 4].map(count => howItWent(hunt(onDay(4), [...inSight(count), ...hopeless])))
+
+    // 3. Check: three is a glove and a snail, and four is a jumper with eggs in it
+    expect(three).toMatchObject({ went: 'june', place: 3 })
+    expect(four).toMatchObject({ went: 'one', place: 4 })
+  })
+
   it('always leaves one for next year, however easy they were', () => {
     // 1. Set up: every way of hiding them there has been so far, and one egg on a doorstep
     const save = onDay(9)
