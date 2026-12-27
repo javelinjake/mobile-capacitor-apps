@@ -65,6 +65,7 @@
     "@ld/config-typescript": "workspace:*",
     "@ld/config-vite": "workspace:*",
     "@ld/config-vitest": "workspace:*",
+    "@ld/utils": "workspace:*",
     "@playwright/test": "catalog:",
     "@tailwindcss/vite": "catalog:",
     "@testing-library/react": "catalog:",

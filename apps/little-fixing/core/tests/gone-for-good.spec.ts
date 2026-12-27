@@ -2,6 +2,7 @@ import type { Block, Save } from '../src'
 import { describe, expect, it } from 'vitest'
 import { answerQuest, decodeSave, find, findQuest, finishMaking, fit, isOver, isTakenAway, village } from '../src'
 import { nightsAfter, readyFor } from './quest-player'
+import { withDrawings } from './save-with'
 
 /** What a side quest has sent off for good, out to sea or off on a wrist, is nobody’s to mend and nobody’s to do again. */
 
@@ -84,7 +85,7 @@ describe('something that has gone off for good', () => {
   it.each(gone)('is let go when a village that had it to do again is opened: $part, once you have said “$answer”', ({ id, part, answer }) => {
     // 1. Set up: a village as this used to leave it, with the thing long gone and the job back in the notebook
     const spare = { part, plastic: find(village, part).plastic }
-    const chosen = answerQuest(village, atTheChoice(id, part), id, answer)
+    const chosen = withDrawings(answerQuest(village, atTheChoice(id, part), id, answer))
     const stored: Save = { ...chosen, asked: [part], cracks: [{ part, day: chosen.day + 2 }], carrying: [spare], shelf: [spare] }
 
     // 2. Do one thing: open it

@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { dayAndMonth, decodeSave, flashing, isMerrinHere, isStuck, labelFor, lightAnswered, messages, messageWaiting, messageWords, monthsIn, otherLightFrom, pageOver, press, rooms, scenes, sleep, sleepsInUntil, talkTo, village, whatsOn, whereIs } from '../src'
 import { answerLight, FOR_THE_SKERRY, MEETING_MERRIN } from '../src/rules/other-light'
 import { afterTheLight, playTheOtherLight, readAll } from './other-light-player'
-import { fitted, saveWith } from './save-with'
+import { fitted, saveWith, withDrawings } from './save-with'
 
 const EVENING = 20 * 60
 const light = rooms['lens-room'].things.find(({ id }) => id === 'other-light')!
@@ -285,7 +285,7 @@ describe('the ending that was there before it', () => {
 
   it('keeps what you have said to the light when the game is closed, and fills it in for a village from before there was one', () => {
     // 1. Set up: a village half way through it, and the same with nothing about flashes in it
-    const save = answerLight(readAll(withTheWheel(), 'HELLO'), 'hello', 'HELLO')
+    const save = withDrawings(answerLight(readAll(withTheWheel(), 'HELLO'), 'hello', 'HELLO'))
     const { flashes: _flashes, ...old } = save
 
     // 2. Do one thing: open both

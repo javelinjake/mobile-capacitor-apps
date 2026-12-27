@@ -7,6 +7,7 @@ import { finds } from '../src/rules/beach'
 import { setUps } from '../src/rules/big-day-set-ups'
 import { bigDays } from '../src/rules/big-days'
 import { EVERYTHING } from '../src/rules/book'
+import { drawingsOwed } from '../src/rules/drawings-owed'
 import { everyPart, find, findItem, salePlastic } from '../src/rules/items'
 import { messages } from '../src/rules/other-light'
 import { plans } from '../src/rules/plan-list'
@@ -34,6 +35,11 @@ export const downTheLine = village.extras.filter(({ set }) => isVillage(set as A
 
 /** What goes wrong in your own house after the first four, for a test about a day when nothing is left to mend. */
 export const yourHouse = village.extras.filter(({ set }) => set === 'house').map(({ id }) => id)
+
+/** With the drawing for everything finished in it, for a test that opens a village and wants the very same one back. */
+export function withDrawings(save: Save): Save {
+  return { ...save, designs: [...save.designs, ...drawingsOwed(village, save)] }
+}
 
 /** The jobs of every chapter after the ending, for a test about a day when nothing is left to mend. */
 export const afterwards = village.extras.filter(({ set }) => set === 'other-light').map(({ id }) => id)

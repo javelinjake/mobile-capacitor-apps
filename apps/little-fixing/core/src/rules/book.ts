@@ -2,7 +2,7 @@ import type { MapSet } from './sets'
 import type { Save, Village } from './types'
 import { puzzlesDone } from '../daily/doing'
 import { DUCKS, yourDucks } from '../games/ducks'
-import { LETTERS_IN_A_LAP, postcardsUp } from './away'
+import { LETTERS_IN_A_LAP, mendedAway, postcardsUp } from './away'
 import { finds, isTideOut } from './beach'
 import { soFarWith } from './big-day-prints'
 import { bigDayOn, bigDays } from './big-days'
@@ -61,6 +61,13 @@ export const bookRows: readonly Row[] = [
   { id: 'chapters', of: () => chapters.length, done: (village, save) => count(chapters, chapter => progressOf(village, save, chapter) === 'over') },
 ]
 
+/** What there is no such thing as all of, so the book only ever says how many, and is full without any of it. */
+export type NoTopId = 'letters' | 'puzzles'
+const noTops: readonly { id: NoTopId, done: (save: Save) => number }[] = [
+  { id: 'letters', done: mendedAway },
+  { id: 'puzzles', done: puzzlesDone },
+]
+
 export interface BookLine {
   id: RowId
   done: number
@@ -74,8 +81,8 @@ export interface Book {
   /** All of the lines together. */
   done: number
   of: number
-  /** There is no such thing as all of these, so they are only ever how many. */
-  puzzles: number
+  /** How many of each thing with no top, for the ones there is any of. */
+  noTop: { id: NoTopId, done: number }[]
 }
 
 /** Everything there is to do, whoever you are. It only changes when something is added to the game. */
@@ -86,7 +93,7 @@ export function book(village: Village, save: Save): Book {
     const soFar = done(village, save)
     return { id, done: soFar, of: of(village), isBlank: soFar === 0 && isOut?.(save) === false }
   })
-  return { lines, done: sum(lines.map(({ done }) => done)), of: inTheBook(village), puzzles: puzzlesDone(save) }
+  return { lines, done: sum(lines.map(({ done }) => done)), of: inTheBook(village), noTop: noTops.map(({ id, done }) => ({ id, done: done(save) })).filter(({ done }) => done > 0) }
 }
 
 /** May has plenty in it already. */

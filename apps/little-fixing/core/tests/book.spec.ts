@@ -14,12 +14,13 @@ import { bigDays, firstDayOf } from '../src/rules/big-days'
 import { book, bookRows, bookShells, countUp, EVERYTHING, howFull, inTheBook, isEverybodyAtTheGate, keepBookShells } from '../src/rules/book'
 import { DAYS_IN_A_YEAR } from '../src/rules/calendar'
 import { sleep } from '../src/rules/day'
+import { everyPart } from '../src/rules/items'
 import { doAgain } from '../src/rules/neat'
 import { decodeSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { atTheGate, bookWords } from '../src/story/book'
 import { idle } from '../src/story/people'
-import { allOfIt, saveWith } from './save-with'
+import { allOfIt, fitted, saveWith } from './save-with'
 
 const EVERYBODY = Object.keys(idle) as Who[]
 const LATE = 22 * 60
@@ -33,10 +34,10 @@ describe('the book', () => {
     const save = saveWith()
 
     // 2. Do one thing: add it all up
-    const { lines, done, puzzles } = book(village, save)
+    const { lines, done, noTop } = book(village, save)
 
     // 3. Check: none of anything, and thirteen lines, each with its words
-    expect([done, puzzles]).toEqual([0, 0])
+    expect([done, noTop]).toEqual([0, []])
     expect(lines.map(({ id }) => id)).toEqual(['repairs', 'neat', 'house', 'quests', 'villages', 'presents', 'designs', 'finds', 'ducks', 'big-days', 'postcards', 'plans', 'chapters'])
     expect(Object.keys(bookWords)).toEqual(lines.map(({ id }) => id))
   })
@@ -76,16 +77,30 @@ describe('the book', () => {
     expect(howFull(village, save)).toBe('filling')
   })
 
-  it('shows how many puzzles you have done, and never counts them', () => {
-    // 1. Set up: a full book, with forty puzzles done and with none
-    const saves = [allOfIt({ daily: { count: 40, done: [] } }), allOfIt()]
+  it('shows how many letters and puzzles you have done, and never counts them', () => {
+    // 1. Set up: a full book, and the same with forty puzzles done and three more letters mended than there are places on the wall
+    const all = allOfIt()
+    const more = allOfIt({ daily: { count: 40, done: [] }, letters: [...all.letters, ...[25, 26, 27].map(number => ({ id: `postcard:${number}:neat:1`, day: 70, isRead: true as const }))] })
 
     // 2. Do one thing: add them both up
-    const [many, none] = saves.map(save => book(village, save))
+    const [before, after] = [all, more].map(save => book(village, save))
 
-    // 3. Check: the number is there, and the total is the same
-    expect([many!.puzzles, none!.puzzles]).toEqual([40, 0])
-    expect([many!.done, many!.of]).toEqual([none!.done, none!.of])
+    // 3. Check: the numbers go on rising, and the total is the same
+    expect([before!.noTop, after!.noTop]).toEqual([[{ id: 'letters', done: 24 }], [{ id: 'letters', done: 27 }, { id: 'puzzles', done: 40 }]])
+    expect([after!.done, after!.of]).toEqual([before!.done, before!.of])
+  })
+
+  it('counts nothing that came in a letter as a repair, so that it can be filled', () => {
+    // 1. Set up: the first morning, with everything there is that comes in an envelope mended
+    const away = everyPart(village).filter(({ set }) => set === 'away')
+    const save = saveWith({ fitted: fitted(...away.map(({ id }) => id)) })
+
+    // 2. Do one thing: add it up
+    const { done } = book(village, save)
+
+    // 3. Check: there are some, and not one of them counts
+    expect(away.length).toBeGreaterThan(0)
+    expect(done).toBe(0)
   })
 
   it('leaves a line blank until you have heard of it', () => {

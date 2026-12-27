@@ -1,12 +1,12 @@
 import type { PageProps } from '@/components/page-props'
-import { blankLines, BOOK, book, bookOpened, bookSays, bookShells, bookShellWords, bookWords, howFull, PUZZLES, PUZZLES_WHY, STILL_CHANGES, village } from '@ld/little-fixing-core'
+import { blankLines, BOOK, book, bookOpened, bookSays, bookShells, bookShellWords, bookWords, howFull, noTopWords, STILL_CHANGES, village } from '@ld/little-fixing-core'
 import { useEffect } from 'react'
 import { Panel } from '@/components/Panel'
 import { LittleHandheld } from '@/features/phone/LittleHandheld'
 
 /** The page that adds everything up: how much of each thing, what it is all for, and what has come of it so far. */
 export function BookPanel({ shown: { save }, style, play }: PageProps<'book'>) {
-  const { lines, done, of, puzzles } = book(village, save)
+  const { lines, done, of, noTop } = book(village, save)
   const full = howFull(village, save)
   const { title, says } = bookSays[full]
   const blank = lines.filter(({ isBlank }) => isBlank).length
@@ -23,7 +23,7 @@ export function BookPanel({ shown: { save }, style, play }: PageProps<'book'>) {
       footer={(
         <>
           <button type="button" className="btn btn-outline" onClick={() => play.open({ kind: 'shells' })}>Shells</button>
-          <button type="button" className="btn btn-primary flex-1" onClick={play.closePage}>Close the book</button>
+          <button type="button" className="btn btn-primary flex-1" onClick={play.closePage}>Close</button>
         </>
       )}
     >
@@ -53,15 +53,13 @@ export function BookPanel({ shown: { save }, style, play }: PageProps<'book'>) {
             </li>
           )
         })}
-        {puzzles > 0
-          ? (
-              <li>
-                <h3 className="text-xl">{PUZZLES}</h3>
-                <p>{puzzles}</p>
-                <p className="text-base-content/80">{PUZZLES_WHY}</p>
-              </li>
-            )
-          : null}
+        {noTop.map(({ id, done: soFar }) => (
+          <li key={id}>
+            <h3 className="text-xl">{noTopWords[id].name}</h3>
+            <p>{soFar}</p>
+            <p className="text-base-content/80">{noTopWords[id].why}</p>
+          </li>
+        ))}
       </ul>
       {blank > 0 ? <p>{blankLines(blank)}</p> : null}
     </Panel>

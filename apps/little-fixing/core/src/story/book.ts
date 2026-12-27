@@ -1,4 +1,4 @@
-import type { BookShellId, HowFull, RowId } from '../rules/book'
+import type { BookShellId, HowFull, NoTopId, RowId } from '../rules/book'
 import type { Who } from '../rules/types'
 import type { Scene } from './types'
 import { EVERYTHING, isEverybodyAtTheGate } from '../rules/book'
@@ -31,8 +31,11 @@ export const bookWords: Record<RowId, RowWords> = {
 }
 
 export const BOOK = 'The book'
-export const PUZZLES = 'Puzzles done'
-export const PUZZLES_WHY = 'There’s no such thing as all of them.'
+/** The things there is no end of. */
+export const noTopWords: Record<NoTopId, { name: string, why: string }> = {
+  letters: { name: 'Letters mended', why: 'People keep writing. You keep writing back.' },
+  puzzles: { name: 'Puzzles done', why: 'There’s no such thing as all of them.' },
+}
 export const blankLines = (count: number): string => count === 1 ? 'One more line is blank. It fills in when its time comes.' : `${count} more lines are blank. They fill in when their time comes.`
 
 /** At the top of the page, however far you have got. */
