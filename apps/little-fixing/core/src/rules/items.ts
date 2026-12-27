@@ -1,4 +1,5 @@
 import type { Block, Part, PlasticId, Save, Village } from './types'
+import { ODD_TIN } from '../daily/numbers'
 import { rules } from './village'
 
 /** Everything that can come off a printer: the 60 parts, the other sets, and the everyday things that are only ever sold. */
@@ -29,6 +30,8 @@ export function find(village: Village, id: string): Part {
 }
 
 export function findItem(village: Village, id: string): Item {
+  if (id === ODD_TIN.id)
+    return ODD_TIN
   const everyday = village.everyday.find(candidate => candidate.id === id)
   return everyday ? { ...everyday, big: false } : find(village, id)
 }

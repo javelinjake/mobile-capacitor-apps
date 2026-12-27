@@ -60,7 +60,7 @@ function livedIn(): Save {
     plans: { bench: { money: 40, prints: 2 } },
     letters: [{ id: 'chapter:other-light', day: 6, isRead: true }],
     flashes: { letters: 'HELO', said: { hello: { day: 12, answer: 'HELLO' } } },
-    daily: { date: '2026-12-25', count: 3 },
+    daily: { count: 3, done: [[356, 358]] },
     goes: { 'hook-a-duck': { day: 13, tries: 2 }, 'claw': { day: 12, tries: 1, won: 'egg' } },
   })
   save = buyGear(village, save, 'travelling-printer')
@@ -368,7 +368,7 @@ describe('reading a stored save', () => {
       plans: { bench: { money: 40 } },
       letters: [{ id: 'hello', day: 'Monday' }],
       flashes: { letters: ['H'], said: {} },
-      daily: { date: 20261225, count: 1 },
+      daily: { count: 1, done: [[358]] },
       goes: { claw: { day: 3, tries: 1, won: 'the bear' } },
     }
 

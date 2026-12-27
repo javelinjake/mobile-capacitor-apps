@@ -35,10 +35,22 @@ const isIn = ({ fitted }: Pick<Save, 'fitted'>, part: string) => fitted[part] !=
 /** At least a night ago. */
 const wasIn = (save: Remembered, part: string) => isIn(save, part) && save.fitted[part]!.day < save.day
 
-/** The morning it can begin: January, or a few mornings after the light came back. Nothing until that is over. */
-export function otherLightFrom({ fitted, seen }: Pick<Save, 'fitted' | 'seen'>): number | null {
+/** The day the light came back, once that is over. Everything there is after the ending is counted from it. */
+export function dayOfTheLight({ fitted, seen }: Pick<Save, 'fitted' | 'seen'>): number | null {
   const light: Fitted | undefined = fitted[THE_LIGHT]
-  return light && light.pieces >= PIECES_OF_IT && seen.includes('the-light') ? Math.max(from, light.day + morningsAfter) : null
+  return light && light.pieces >= PIECES_OF_IT && seen.includes('the-light') ? light.day : null
+}
+
+/** From the morning after. */
+export function isAfterTheLight(save: Pick<Save, 'day' | 'fitted' | 'seen'>): boolean {
+  const day = dayOfTheLight(save)
+  return day !== null && save.day > day
+}
+
+/** The morning it can begin: January, or a few mornings after the light came back. Nothing until that is over. */
+export function otherLightFrom(save: Pick<Save, 'fitted' | 'seen'>): number | null {
+  const day = dayOfTheLight(save)
+  return day === null ? null : Math.max(from, day + morningsAfter)
 }
 
 /** How many of its months have come round: 0 before it has begun, and 4 from the last of them on. */

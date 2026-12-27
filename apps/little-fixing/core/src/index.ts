@@ -5,6 +5,7 @@
  */
 export * from './bench'
 export * from './clock'
+export * from './daily'
 export * from './games'
 export * as apart from './games/apart'
 export * from './games/breaks'

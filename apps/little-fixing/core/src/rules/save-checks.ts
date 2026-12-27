@@ -1,4 +1,5 @@
 import type { Print, Save, Village } from './types'
+import { ODD_TIN } from '../daily/numbers'
 import { TUBS } from './beach'
 import { parcelOf } from './boxes'
 import { readCopy } from './finishes'
@@ -43,6 +44,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
   const isSettled: Check = value => isObject(value) && Object.entries(value).every(([what, how]) => what === 'tall' ? isCount(how) : keyedBy(SKILLS, oneOf(['neat', 'fine', ...MISTAKES]))({ [what]: how }))
   const isBlock: Check = value => listOf(isMore)(value) && (value as number[]).length === 3
   const spot = { x: isCount, y: isCount, block: isBlock }
+  const isRun: Check = value => listOf(Number.isInteger as Check)(value) && (value as number[]).length === 2
   const isJob = shapeOf({ ...print, left: isMore, takes: isMore, plate: maybe(listOf(shapeOf({ ...spot, print: isPrint }))) })
 
   return {
@@ -94,7 +96,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     plans: recordOf(shapeOf({ money: isAmount, prints: isCount, day: maybe(isCount) })),
     letters: listOf(shapeOf({ id: isText, day: isCount, isRead: maybe(oneOf([true])) })),
     flashes: shapeOf({ letters: isText, said: recordOf(shapeOf({ day: isCount, answer: isText })) }),
-    daily: shapeOf({ date: isText, count: isCount }),
+    daily: shapeOf({ count: isCount, done: maybe(listOf(isRun)) }),
     goes: keyedBy(GAMES, shapeOf({ day: isCount, tries: isCount, won: maybe(oneOf(WINS)) })),
   }
 }
@@ -102,7 +104,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
 /** Lets go of anything about a part this version of the game does not have, or that has gone off for good, and counts a plastic it was not told of as none. */
 export function tidy(village: Village, save: Save): Save {
   const isPart = (id: string) => everyPart(village).some(part => part.id === id)
-  const isItem = (id: string) => isPart(id) || village.everyday.some(item => item.id === id)
+  const isItem = (id: string) => isPart(id) || id === ODD_TIN.id || village.everyday.some(item => item.id === id)
   const isKnown = ({ part }: Print) => isItem(part)
   const isCopy = (key: string) => {
     const { item, finish } = readCopy(key)
@@ -135,6 +137,8 @@ export function tidy(village: Village, save: Save): Save {
     patsWindow: save.patsWindow.map(key => key !== null && isCopy(key) ? key : null),
     cards: save.cards.filter(({ item }) => isItem(item)),
     letters: save.letters.filter(({ id }) => isKnownLetter(id)),
+    // One stored before anybody could do a puzzle had only a date in it.
+    daily: { count: save.daily.count, done: save.daily.done ?? [] },
   }))
 }
 

@@ -459,8 +459,8 @@ export interface Save {
   letters: { id: string, day: number, isRead?: true }[]
   /** The light across the water: the letters of its flashes you know by now, and what you said back to each thing it said. */
   flashes: { letters: string, said: Partial<Record<string, { day: number, answer: string }>> }
-  /** The puzzle of the day: the last date in England you did one, and how many ever. */
-  daily: { date: string, count: number }
+  /** The puzzle of the day: how many ever, and which: the first day and the last of each run of them, counted as `daily/dates.ts` does. */
+  daily: { count: number, done: [first: number, last: number][] }
   /** The last go you had on each game on the pier, so there is one a day. */
   goes: Partial<Record<GameId, Go>>
 }

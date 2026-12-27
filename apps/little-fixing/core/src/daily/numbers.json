@@ -1,0 +1,17 @@
+{
+  "firstDate": "2026-01-01",
+  "plate": {
+    "sides": [7, 8],
+    "pieces": { "5": 30, "6": 45, "7": 25 },
+    "thickest": { "least": 2, "most": 3 },
+    "longestSide": 6,
+    "biggestPiece": 24,
+    "rightUpTo": 60,
+    "handedOverTurned": 50,
+    "mostSquaresOver": 2,
+    "tries": 200000
+  },
+  "finishEvery": 10,
+  "tinEvery": 30,
+  "tin": { "id": "odd-tin", "name": "Tin of something", "plastic": "PLA", "sells": 30 }
+}
