@@ -206,7 +206,7 @@ export function paintViewCard(hasPhotograph: boolean) {
   return picture(14, 25, (brush) => {
     outlined(brush, CREAM, 0, 0, 14, 11)
     box(brush, '#A7DBF4', 1, 1, 12, 4)
-    box(brush, HILL, 1, 5, 12, 4)
+    box(brush, '#8CC58C', 1, 5, 12, 4)
     box(brush, '#4FA3C6', 8, 5, 5, 1)
     for (const [x, y] of [[4, 2], [3, 3], [3, 4], [7, 3], [7, 4], [4, 6], [6, 6]] as const)
       box(brush, 'rgba(122, 74, 51, 0.7)', x, y, 1, 1)
@@ -218,7 +218,6 @@ export function paintViewCard(hasPhotograph: boolean) {
     box(brush, '#5B3426', 10, 16, 2, 3)
   })
 }
-const HILL = '#8CC58C'
 
 /** 34 by 30, with a chair at each side, which are free to go where they like. */
 export function paintCafeTable(mugs: 'laid' | 'names') {

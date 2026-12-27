@@ -217,7 +217,7 @@ export function paintFarBeam(frame: string) {
     box(brush, '#FFE9A8', 17, 1, 4, 3)
     const from = at === 1 ? 21 : 0
     for (let along = 0; along < 16; along++)
-      box(brush, `rgba(255, 240, 180, ${(at === 1 ? 0.8 - along * 0.045 : 0.1 + along * 0.045).toFixed(2)})`, from + along, 1, 1, 3)
+      box(brush, `rgba(255, 240, 180, ${at === 1 ? 0.8 - along * 0.045 : 0.1 + along * 0.045})`, from + along, 1, 1, 3)
   })
 }
 

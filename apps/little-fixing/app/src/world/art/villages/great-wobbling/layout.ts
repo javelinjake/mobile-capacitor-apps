@@ -32,4 +32,4 @@ export const ROCK = { back: 84, front: 228 }
 export const FAR_LIGHT = { x: 314, y: 6 }
 
 /** The few colours of it that the map in the notebook and the last scene want too. */
-export const HIGH = { rock: '#A79FB4', rockLight: '#C6BFCF', rockShade: '#857C98', rockDark: '#655C7C', haze: '#B9D6DC', far: '#8FB9C6', valley: '#9CC49A', deck: '#C99A5B', car: '#E8604E' } as const
+export const HIGH = { rock: '#A79FB4', rockLight: '#C6BFCF', rockShade: '#857C98', rockDark: '#655C7C', haze: '#B9D6DC', far: '#8FB9C6', valley: '#9CC49A', deck: '#C99A5B', car: '#E8604E', snow: '#FFFFFF', snowShade: '#D3E8F2' } as const

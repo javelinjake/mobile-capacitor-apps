@@ -1,5 +1,6 @@
 import type { VillagePerson } from '@ld/little-fixing-core'
 import type { Figure } from '../../draw'
+import { greatWobbling } from './great-wobbling'
 import { muchRattling } from './much-rattling'
 import { netherCreak } from './nether-creak'
 
@@ -7,4 +8,5 @@ import { netherCreak } from './nether-creak'
 export const villagers: Record<VillagePerson, Figure> = {
   ...muchRattling,
   ...netherCreak,
+  ...greatWobbling,
 }

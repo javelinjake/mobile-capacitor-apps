@@ -1,6 +1,7 @@
 import type { RoomId, VillageId } from '@ld/little-fixing-core'
 import type { RoomMonths } from '../things'
 import type { Surface, VillageMonths } from './types'
+import { greatWobbling } from './great-wobbling'
 import { muchRattling } from './much-rattling'
 import { netherCreak } from './nether-creak'
 
@@ -10,6 +11,7 @@ export type { Surface } from './types'
 const ALL: Record<VillageId, VillageMonths> = {
   'much-rattling': muchRattling,
   'nether-creak': netherCreak,
+  'great-wobbling': greatWobbling,
 }
 
 const every = Object.values(ALL)

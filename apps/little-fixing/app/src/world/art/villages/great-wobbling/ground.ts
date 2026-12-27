@@ -17,6 +17,20 @@ const LEFT = -BEFORE
 const TOP = -ABOVE
 const BOTTOM = TALL - ABOVE
 
+/** A café with its shutters painted, and hearts cut in them by somebody with a steadier hand than most. */
+const FRONT: Front = {
+  width: CAFE.width,
+  height: CAFE.height,
+  wall: 'cream',
+  finish: 'boards',
+  foot: 'stone',
+  roof: { colour: 'red', deep: 30, lean: 12 },
+  chimneys: [128],
+  doors: [{ x: CAFE.door, colour: PAINTS.teal, isGlazed: true }],
+  windows: [{ x: 40, y: 18, width: 18, height: 17, curtains: PAINTS.coral }, { x: 102, y: 18, width: 18, height: 17, curtains: PAINTS.coral }],
+  more: shutters,
+}
+
 export function paintPlatform() {
   return picture(WIDE, TALL, (brush) => {
     brush.translate(BEFORE, ABOVE)
@@ -110,20 +124,6 @@ function shed(brush: Brush) {
   for (const board of [7, 11])
     box(brush, '#5B3426', x + board, DECK.back - 26, 1, 25)
   box(brush, YELLOW, x + 13, DECK.back - 15, 1, 3)
-}
-
-/** A café with its shutters painted, and hearts cut in them by somebody with a steadier hand than most. */
-const FRONT: Front = {
-  width: CAFE.width,
-  height: CAFE.height,
-  wall: 'cream',
-  finish: 'boards',
-  foot: 'stone',
-  roof: { colour: 'red', deep: 30, lean: 12 },
-  chimneys: [128],
-  doors: [{ x: CAFE.door, colour: PAINTS.teal, isGlazed: true }],
-  windows: [{ x: 40, y: 18, width: 18, height: 17, curtains: PAINTS.coral }, { x: 102, y: 18, width: 18, height: 17, curtains: PAINTS.coral }],
-  more: shutters,
 }
 
 function shutters(brush: Brush, x: number, y: number) {

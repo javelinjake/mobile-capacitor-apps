@@ -4,6 +4,7 @@ import type { Voice } from '../people'
 import type { PlaceSound } from '../places'
 import type { Roof } from '../rain'
 import type { VillageSound } from './types'
+import { greatWobbling } from './great-wobbling'
 import { muchRattling } from './much-rattling'
 import { netherCreak } from './nether-creak'
 
@@ -11,11 +12,13 @@ import { netherCreak } from './nether-creak'
 const ALL: Record<VillageId, Omit<VillageSound, 'voices'>> = {
   'much-rattling': muchRattling,
   'nether-creak': netherCreak,
+  'great-wobbling': greatWobbling,
 }
 
 export const villageVoices: Record<VillagePerson, Voice> = {
   ...muchRattling.voices,
   ...netherCreak.voices,
+  ...greatWobbling.voices,
 }
 
 const each = Object.entries(ALL)

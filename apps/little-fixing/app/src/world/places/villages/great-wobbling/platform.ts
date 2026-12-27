@@ -77,10 +77,12 @@ const tipOfCar = ({ car, ...moment }: Moment) => String(Math.round(car ? car.til
 const carAt = (moment: Moment) => ({ x: moment.car?.x ?? 0, y: (moment.car?.y ?? 0) + Math.abs(Number(tipOfCar(moment))) * TIPS })
 const holds = ({ save }: Pick<Moment, 'save'>) => hasStrap(save) ? 'strap' : 'none'
 
-export const carSprites = (x: number, feet: number): Sprite[] => [
-  { name: 'car', x: x - CAR.width / 2, feet: feet - 0.5, looks: paintCarBack, now: tipOfCar, at: carAt },
-  { name: 'car-front', x: x - CAR.width / 2, feet: feet + 0.6, looks: paintCarFront, now: moment => `${tipOfCar(moment)}/${holds(moment)}`, at: carAt },
-]
+export function carSprites(x: number, feet: number): Sprite[] {
+  return [
+    { name: 'car', x: x - CAR.width / 2, feet: feet - 0.5, looks: paintCarBack, now: tipOfCar, at: carAt },
+    { name: 'car-front', x: x - CAR.width / 2, feet: feet + 0.6, looks: paintCarFront, now: moment => `${tipOfCar(moment)}/${holds(moment)}`, at: carAt },
+  ]
+}
 
 /** Straight out when it is windy, hanging down when there is none, and most days half way with a gust now and then. */
 function sock({ save, now, isCalm }: Moment): string {

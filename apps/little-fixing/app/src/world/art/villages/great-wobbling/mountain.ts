@@ -134,7 +134,7 @@ export function valley(brush: Brush, left: number, top: number, width: number, b
     river(brush, left, width)
     village(brush)
     for (let down = 0; down < bottom - top; down += 4)
-      box(brush, `${HAZE}${(0.5 - 0.3 * down / (bottom - top)).toFixed(3)})`, left, top + down, width, 4)
+      box(brush, `${HAZE}${0.5 - 0.3 * down / (bottom - top)})`, left, top + down, width, 4)
     cow(brush, 171, 322)
   })
 }
@@ -212,7 +212,7 @@ export function cliff(brush: Brush, left: number, width: number) {
     box(brush, slab < 8 ? HIGH.rockLight : slab < 19 ? HIGH.rock : slab < 26 ? HIGH.rockShade : HIGH.rockDark, x, 92, 1, bottom - 92)
     // It goes off into the haze a bit at a time.
     for (let down = 100; down < bottom; down += 6)
-      box(brush, `${HAZE}${Math.max(0, (down - 110) / 100).toFixed(3)})`, x, down, 1, Math.min(6, bottom - down))
+      box(brush, `${HAZE}${Math.max(0, (down - 110) / 100)})`, x, down, 1, Math.min(6, bottom - down))
     box(brush, scatter(x, 1, 873) < 0.4 ? '#93D67D' : '#5FA952', x, 90, 1, 5 + Math.floor(scatter(Math.floor(x / 3), 2, 873) * 5))
   }
 }

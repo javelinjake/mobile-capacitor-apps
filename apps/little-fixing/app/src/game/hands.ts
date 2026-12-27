@@ -1,4 +1,5 @@
 import type { Outcome, Tile, Village } from '@ld/little-fixing-core'
+import type { CableCar } from './cable-car'
 import type { Cast } from './cast'
 import type { Crossing } from './crossing'
 import type { StallKeeper } from './evening'
@@ -23,13 +24,14 @@ interface Around {
   talk: Talk
   stall: StallKeeper
   crossing: Crossing
+  cableCar: CableCar
   inFront: InFront
   apply: (outcome: Outcome) => void
   playDue: () => boolean
 }
 
 /** What you press: A for whatever is in front of you, B to close things, and a tap to walk somewhere. */
-export function createHands({ village, now, roll, thumbs, walker, cast, pages, fade, talk, stall, crossing, inFront, apply, playDue }: Around) {
+export function createHands({ village, now, roll, thumbs, walker, cast, pages, fade, talk, stall, crossing, cableCar, inFront, apply, playDue }: Around) {
   /** The tile you last tapped. */
   let heading: Tile | null = null
 
@@ -51,8 +53,8 @@ export function createHands({ village, now, roll, thumbs, walker, cast, pages, f
       now.wantsPress = true
       return true
     }
-    // Half way over a pond there is nothing to press.
-    if (crossing.isOn)
+    // Half way over a pond, or up a mountain, there is nothing to press.
+    if (crossing.isOn || cableCar.isOn)
       return true
     const target = inFront.towards(walker.facing)
     if (target)
@@ -61,7 +63,7 @@ export function createHands({ village, now, roll, thumbs, walker, cast, pages, f
   }
 
   /** Nothing else is going on: you can walk, and A does what you are facing. */
-  const isFree = () => !talk.isOn && !talk.isWaiting && !pages.top && !now.isSitting && !fade.isOn && !crossing.isOn
+  const isFree = () => !talk.isOn && !talk.isWaiting && !pages.top && !now.isSitting && !fade.isOn && !crossing.isOn && !cableCar.isOn
 
   /** Somebody you tap waits for you. Anybody else on the move will be out of the way by the time you get there. */
   function headFor(tile: Tile) {
@@ -87,6 +89,8 @@ export function createHands({ village, now, roll, thumbs, walker, cast, pages, f
     tap(tile: Tile, tapsGround: boolean) {
       if (talk.isOn || now.isSitting)
         pressA()
+      else if (cableCar.isOn)
+        cableCar.tapped(tile)
       else if (isFree() && (tapsGround || !isOpenGround(now.room, now.save, tile, cast.people)))
         headFor(tile)
     },

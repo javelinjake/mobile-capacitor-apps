@@ -1,8 +1,9 @@
 import type { Direction, Tile } from '@ld/little-fixing-core'
 import type { Air } from './air/air'
-import type { Crowd } from './crowd'
+import type { Crowd, Feet } from './crowd'
 import type { Flourish } from './flourish'
 import type { Moment } from './places/types'
+import type { InTheCar } from './places/villages/great-wobbling/in-the-car'
 import type { Aboard } from './places/villages/nether-creak/aboard'
 import type { Stage } from './stage'
 import type { WorldOptions } from './world'
@@ -19,6 +20,8 @@ import { cameraAt, liftFor, shakeAt, slide } from './camera'
 import { createCrowd, feetOn, isBlinking, stepOf, tileUnder } from './crowd'
 import { dressOf, isSameDress } from './dress'
 import { createFlourish } from './flourish'
+import { inTheCar } from './places/villages/great-wobbling/in-the-car'
+import { createLean } from './places/villages/great-wobbling/leans'
 import { aboard } from './places/villages/nether-creak/aboard'
 import { OVER, setStage } from './stage'
 
@@ -59,6 +62,9 @@ export class VillageScene extends Phaser.Scene {
   private aside = 0
   /** Whoever is on the ferry at Nether Creak is drawn there, whichever tile they count as being on. */
   private aboard: Aboard | null = null
+  /** And so is whoever is in the cable car at Great Wobbling, which does not change sides all at once. */
+  private inTheCar: InTheCar | null = null
+  private readonly lean = createLean()
   /** How far it has gone up, and how far it should, so nobody is talking from behind their own words. */
   private lift = { now: 0, to: 0 }
 
@@ -109,10 +115,11 @@ export class VillageScene extends Phaser.Scene {
     const outside = lightAt(session.save.minute, monthOf(session.save.day))
     const light = stage.place.light?.(session.save, outside) ?? outside
     this.aboard = aboard(session.crossing.afloat)
-    const moment: Moment = { save: session.save, now, isCalm, lamps: light.lamps, you: session.walker.at, ferry: this.aboard?.ferry }
+    this.inTheCar = inTheCar(session.cableCar.trip)
+    const moment: Moment = { save: session.save, now, isCalm, lamps: light.lamps, you: session.walker.at, ferry: this.aboard?.ferry, lean: this.lean(session.save, isCalm ? Number.POSITIVE_INFINITY : seconds), car: this.inTheCar?.car }
     stage.draw(moment, session.fitted)
     stage.light(light, session.save)
-    this.crowd.draw(session.actors, { now, isCalm, stretch: light.shadows, wants: session.wants, faces: actor => this.lookUp(actor), seatAt: stage.seatAt, afloat: who => who === 'Osk' ? this.aboard?.osk ?? null : null })
+    this.crowd.draw(session.actors, { now, isCalm, stretch: light.shadows, wants: session.wants, faces: actor => this.lookUp(actor), seatAt: stage.seatAt, afloat: who => who === 'Osk' ? this.aboard?.osk ?? null : who === 'Morwenna' ? this.inTheCar?.morwenna ?? null : null })
     const you = this.drawYou(now, light.shadows)
     if (this.flourish.draw({ session, stage, isCalm, seconds, you }).isInTheAir)
       this.carried.setVisible(false)
@@ -160,14 +167,14 @@ export class VillageScene extends Phaser.Scene {
 
   private drawYou(now: number, stretch: number) {
     const { walker, save, canPress } = this.session
-    const feet = this.aboard?.you ?? feetOn(walker.between)
+    const feet: Feet = this.aboard?.you ?? this.inTheCar?.you ?? feetOn(walker.between)
     const step = stepOf(walker.isMoving, walker.along, walker.steps)
     this.crowd.stand('you', walker.facing, step ?? (isBlinking(now, 0) ? 'blink' : 'stand'), feet, stretch)
 
     const [held] = save.carrying
     this.carried.setVisible(held !== undefined)
     if (held)
-      this.carried.setTexture(this.iconOf(held.for ? 'parcel' : held.part)).setPosition(feet.x, feet.y - 31 - (step ? 1 : 0)).setDepth(feet.y + 0.75)
+      this.carried.setTexture(this.iconOf(held.for ? 'parcel' : held.part)).setPosition(feet.x, feet.y - 31 - (step ? 1 : 0)).setDepth((feet.depth ?? feet.y) + 0.75)
     const bob = this.options.isCalm() ? 0 : Math.round(1.5 * Math.sin(now * 5))
     this.bubble.setVisible(canPress).setPosition(feet.x, feet.y - (held ? 45 : 34) + bob)
     return feet

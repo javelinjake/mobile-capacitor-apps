@@ -11,6 +11,9 @@ type Image = Phaser.GameObjects.Image
 
 interface Figure { body: Image, shadow: Image, want: Image }
 
+/** Where somebody’s feet are. What they are in front of and behind goes by `depth`, for anybody who is not on the ground. */
+export type Feet = Tile & { depth?: number }
+
 /** You, and whoever is in the room. A person is painted the first time they are seen, and kept: there are never many. */
 export function createCrowd(scene: Phaser.Scene) {
   const figures = new Map<Who | 'you', Figure>()
@@ -42,10 +45,11 @@ export function createCrowd(scene: Phaser.Scene) {
   }
 
   /** `up` is how high they are sitting. What they are in front of and behind goes by their feet all the same. */
-  function stand(name: Who | 'you', look: Look, step: Step, feet: Tile, stretch: number, up = 0): Figure {
+  function stand(name: Who | 'you', look: Look, step: Step, feet: Feet, stretch: number, up = 0): Figure {
     const { body, shadow, want } = figure(name)
-    body.setVisible(true).setTexture(`${name}-${look}-${isStill && step === 'blink' ? 'stand' : step}`).setPosition(feet.x, feet.y - up).setDepth(feet.y + (name === 'you' ? 0.5 : 0.4))
-    shadow.setVisible(true).setPosition(feet.x, feet.y - up + 1 + Math.round(stretch - 1)).setScale(1, stretch).setDepth(feet.y + 0.25)
+    const { depth = feet.y } = feet
+    body.setVisible(true).setTexture(`${name}-${look}-${isStill && step === 'blink' ? 'stand' : step}`).setPosition(feet.x, feet.y - up).setDepth(depth + (name === 'you' ? 0.5 : 0.4))
+    shadow.setVisible(true).setPosition(feet.x, feet.y - up + 1 + Math.round(stretch - 1)).setScale(1, stretch).setDepth(depth + 0.25)
     want.setVisible(false)
     return { body, shadow, want }
   }
@@ -61,8 +65,8 @@ export function createCrowd(scene: Phaser.Scene) {
       faces: (actor: Actor) => Direction | null
       /** How much higher somebody on a tile is drawn. */
       seatAt: (tile: Tile) => number
-      /** Where somebody's feet are while they are on the water, and not on the tile they count as being on. */
-      afloat?: (who: Who) => Tile | null
+      /** Where somebody's feet are while they are on the water, or up in the air, and not on the tile they count as being on. */
+      afloat?: (who: Who) => Feet | null
     }) {
       isStill = isCalm
       const here = new Set(actors.map(({ who }) => who as string))
