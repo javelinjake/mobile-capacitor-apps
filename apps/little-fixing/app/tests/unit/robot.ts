@@ -6,6 +6,7 @@ import type { Session } from '@/game/session'
 import { boxesToLay, canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, fillForMe, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, measured, nextPlateFor, onTheStep, OPENS_WITH, orderPlaced, ownPrinters, placeBought, plasticsByVan, platesLaid, plateStarted, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, standOf, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
 import { expect } from 'vitest'
 import { createBeachcomber, sortTen } from './beachcomber'
+import { createGivingHand } from './giving-hand'
 import { createHand } from './hand'
 import { createPierHand } from './pier-hand'
 import { apartErrand, takeToBits } from './take-to-bits'
@@ -34,7 +35,8 @@ const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: str
  * something to do at the other end, and gets back on it when there is not. Its `hand` is how good it is at the bench.
  * One that `ordersByVan` sends for its filament and waits for the morning, and only goes to a counter for what it cannot
  * pay the van for. One that `goesToTheBeach` does, some mornings, before anything else. One that `takesThingsApart` never
- * misses a kerb day, or anything in the skip. It says "Not now" to every side quest, unless it is given an `answer`: then it
+ * misses a kerb day, or anything in the skip. One that `givesThings` sees to the notice board, and makes everybody what they
+ * would love. It says "Not now" to every side quest, unless it is given an `answer`: then it
  * does all of them, and always gives the first of the two answers, or the second.
  */
 export interface RobotOptions {
@@ -45,13 +47,15 @@ export interface RobotOptions {
   takesThingsApart?: boolean
   answer?: 0 | 1
   goesToTheBeach?: boolean
+  givesThings?: boolean
 }
 
-export function createRobot(session: Session, { looksIntoThings = false, goesDownTheLine = false, hand = 'neat', ordersByVan = false, goesToTheBeach = false, takesThingsApart = false, answer }: RobotOptions = {}) {
+export function createRobot(session: Session, { looksIntoThings = false, goesDownTheLine = false, hand = 'neat', ordersByVan = false, goesToTheBeach = false, takesThingsApart = false, givesThings = false, answer }: RobotOptions = {}) {
   const shown = () => session.getShown()
   const save = (): Save => shown().save
   const bench = createHand(session, hand)
   const pier = createPierHand(session)
+  const giving = createGivingHand(session)
   /** What a page said was missing. */
   let list: (PlasticId | GearId)[] = []
   const visited = new Set<RoomId>()
@@ -97,13 +101,15 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       case 'place': return session.act(before => placeBought(village, before, page.place))
       case 'counter': return shop()
       case 'ordering': return session.act(before => orderPlaced(village, before, slipFor(before)))
-      // It has no head for haggling, so whoever minds the stall sells what is on it.
+      // Most have no head for haggling, so whoever minds the stall sells what is on it.
       case 'stall': {
-        session.act(before => stallClosed(village, before, stallDay(village, before), []))
+        givesThings ? giving.mindTheStall() : session.act(before => stallClosed(village, before, stallDay(village, before), []))
         return session.closePage()
       }
       case 'bedtime': return session.goToBed(sleepsInUntil(village, save()) ? 'slept-in' : 'slept')
       case 'quest': return sideQuest(page.quest)
+      case 'drawings': return giving.takeOne()
+      case 'board': return giving.seeToCards()
       case 'pond': return pier.hookADuck()
       case 'claw': return pier.dropTheClaw()
       case 'apart': return takeToBits(session, page.thing)
@@ -182,7 +188,8 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     const plates = canLay(before, here)
     if (plates)
       return layOut(here, plates)
-    session.closePage()
+    if (!givesThings || !giving.print(printer))
+      session.closePage()
   }
 
   function shop() {
@@ -358,6 +365,17 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     if (toBits) {
       diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room}: kerb day, ${toBits.thing}`)
       goToThing(toBits.room, toBits.thing)
+      return deal()
+    }
+    const present = givesThings && isOnThisSide('bedroom') ? giving.errand() : null
+    if (present) {
+      diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room}: ${JSON.stringify(present)}`)
+      if ('page' in present)
+        session.open({ kind: present.page })
+      else if ('who' in present)
+        goToPerson(present.who)
+      else
+        goToThing('thing' in present ? 'street' : workshopOf(now), 'thing' in present ? present.thing : `printer-${present.printer}`)
       return deal()
     }
     const isWorthGoing = (room: RoomId) => isOnThisSide(room) || (goesDownTheLine && isOnThisSide('bedroom') && now.minute < NO_TRIPS_AFTER && canRide(now, rooms[room].area))

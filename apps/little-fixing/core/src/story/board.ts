@@ -89,5 +89,5 @@ export const allNotices = [LOST_AN_F, ...notices]
 
 export const boardWords = {
   noCards: 'Nobody’s after anything today. It’s a good morning to be a drawing pin.',
-  open: 'What a card asks for comes out of your box. Nobody’s waiting, and a card comes down by itself after a week.',
+  open: 'Anything a card asks for comes out of your box. There’s no hurry.',
 }
