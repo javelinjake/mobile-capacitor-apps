@@ -179,9 +179,9 @@
       gap: 0.375rem;
     }
   }
-  /* Sideways with large words, the choices take a little of the night’s width. */
+  /* Sideways, the choices take a little of the night’s width. */
   @container page (min-aspect-ratio: 1 / 1) and (max-height: 420px) {
-    [data-words="large"] .lf-choices:has(.lf-answers) {
+    .lf-choices:has(.lf-answers) {
       flex-grow: 1.35;
     }
   }
