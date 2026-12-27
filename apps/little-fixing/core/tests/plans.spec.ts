@@ -112,15 +112,16 @@ describe('putting something in', () => {
     expect(twice).toBe(once)
   })
 
-  it('offers a handful, a few, and all it needs or all you have, and never an amount twice', () => {
-    // 1. Set up: a bench that needs £120, with plenty of money, with £50 and with none
+  it('offers a few handfuls worth the walk, and all it needs or all you have, and never an amount twice', () => {
+    // 1. Set up: a bench that needs £120, with plenty of money, with £50 and with none, and a plinth that needs thousands
     const saves = [9000, 50, 0].map(cash => begun(bench, morning({ cash })))
+    const plinth = plans.at(-1)!
 
     // 2. Do one thing: ask what it can have
-    const amounts = saves.map(save => amountsFor(save, bench.id))
+    const amounts = [...saves.map(save => amountsFor(save, bench.id)), amountsFor(begun(plinth), plinth.id)]
 
-    // 3. Check: the last is always the most it can take
-    expect(amounts).toEqual([[20, 50, 100, 120], [20, 50], []])
+    // 3. Check: the last is always the most it can take, and nobody is asked about £20 for the dear one
+    expect(amounts).toEqual([[20, 50, 100, 120], [20, 50], [], [50, 100, 500, plinth.money]])
   })
 
   it('never uses a print somebody ordered, and an order never uses one that is for a plan', () => {

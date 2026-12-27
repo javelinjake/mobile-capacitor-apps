@@ -1,9 +1,9 @@
 import type { Plan, PlinthId, Save } from '@ld/little-fixing-core'
 import type { ReactNode } from 'react'
-import { isBuilt, isPeggedOut, planWords, plinthWords } from '@ld/little-fixing-core'
+import { isBuilt, isPeggedOut, planWords, plinthWords, pounds } from '@ld/little-fixing-core'
 import { haptics } from '@/lib/feedback'
 import { planUrl } from '@/world/art/plans/picture'
-import { inYourBag, lookOfPlan, progressOf, toPrintWords } from './words'
+import { inYourBag, lookOfPlan, progressLines, toPrintWords } from './words'
 
 /** One plan: how it stands, what it is made of and why, and how much of yours is going in. What you press is at the foot of the page. */
 export function OnePlan({ save, plan, choice, onChoose, money, amounts, onMoney, printing }: {
@@ -27,7 +27,7 @@ export function OnePlan({ save, plan, choice, onChoose, money, amounts, onMoney,
           <img src={planUrl(save, plan.id, choice)} alt="" />
         </div>
         <div role="status" className="min-w-0 flex-1">
-          <p className="text-lg text-primary">{progressOf(save, plan)}</p>
+          {progressLines(save, plan).map(line => <p key={line} className="text-lg text-primary">{line}</p>)}
           {yours ? <p>{yours}</p> : null}
         </div>
       </div>
@@ -49,7 +49,7 @@ export function OnePlan({ save, plan, choice, onChoose, money, amounts, onMoney,
                   )
                 : null}
               {isBegun && amounts.length > 1
-                ? <Pick label="How much money?" columns="grid-cols-[repeat(auto-fill,minmax(5rem,1fr))]" options={amounts} value={money} onPick={onMoney}>{option => option === 0 ? 'None' : `£${option}`}</Pick>
+                ? <Pick label="How much money?" columns="grid-cols-[repeat(auto-fill,minmax(5rem,1fr))]" options={amounts} value={money} onPick={onMoney}>{option => option === 0 ? 'None' : pounds(option)}</Pick>
                 : null}
               {toPrint ? <p>{toPrint}</p> : null}
               <p className="lf-why">{planWords[plan.id].because}</p>

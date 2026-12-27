@@ -6,16 +6,19 @@ import { listOf } from '@/lib/several'
 
 const prints = (count: number) => count === 1 ? '1 print' : `${count} prints`
 
-/** Under its name: what it takes, how far it has got, or that it is there. */
-export function progressOf(save: Save, plan: Plan): string {
+/** What it takes and how far it has got, the money first and then the prints, or that it is there. */
+export function progressLines(save: Save, plan: Plan): string[] {
   if (isBuilt(save, plan.id))
-    return 'Built'
+    return ['Built']
   const all = printsFor(plan)
   if (!isPeggedOut(save, plan.id))
-    return `${pounds(plan.money)} and ${prints(all)}`
+    return [pounds(plan.money), prints(all)]
   const { money, prints: put } = soFarOn(save, plan.id)
-  return `${pounds(money)} of ${pounds(plan.money)}, ${put} of ${prints(all)}`
+  return [`${pounds(money)} of ${pounds(plan.money)}`, `${put} of ${prints(all)}`]
 }
+
+/** The same on one line, for under its name on the board. */
+export const progressOf = (save: Save, plan: Plan): string => progressLines(save, plan).join(isPeggedOut(save, plan.id) ? ', ' : ' and ')
 
 /** What there is to see there, or what it is when nobody has begun it. */
 export const lookOfPlan = (save: Save, id: PlanId): string => isPeggedOut(save, id) ? lookAtPlan(save, id) : planWords[id].about

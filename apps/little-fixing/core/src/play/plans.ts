@@ -66,11 +66,14 @@ export function thanksFor(save: Save, who: Who): Outcome | null {
   return plan ? { save: { ...save, seen: [...save.seen, saidIt(plan.id, who)] }, says: [{ who, words: planWords[plan.id].thanks[who]! }] } : null
 }
 
+/** As many handfuls as there is any use in. Nobody puts £20 at a time into something that wants two thousand. */
+const FEW = 3
+
 /** What it can have in one go: a handful or two, and all that it needs, or all you have towards it. */
 export function amountsFor(save: Save, id: PlanId): number[] {
   const plan = plans.find(one => one.id === id)!
   const most = Math.max(0, Math.floor(Math.min(save.cash, moneyToFind(save, plan))))
-  return [...handfuls.filter(pounds => pounds < most), ...(most > 0 ? [most] : [])]
+  return [...handfuls.filter(pounds => pounds < most).slice(-FEW), ...(most > 0 ? [most] : [])]
 }
 
 /** For the line at the bottom, on a day with nothing else in it: a board you have not been to see, and prints with somewhere to go. */

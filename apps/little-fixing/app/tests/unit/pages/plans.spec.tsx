@@ -46,7 +46,7 @@ describe('the board in the post office', () => {
 
     // 3. Check: the twenty has gone from you to the bench, the page says so, and it is still there to go back from
     expect([shown().save.cash, soFarOn(shown().save, 'bench').money]).toEqual([380, 20])
-    expect(screen.getByRole('status').textContent).toBe('£20 of £120, 0 of 6 prints')
+    expect([...screen.getByRole('status').children].map(({ textContent }) => textContent)).toEqual(['£20 of £120', '0 of 6 prints'])
     press('Back')
     screen.getByRole('dialog', { name: 'The village plans' })
   })
