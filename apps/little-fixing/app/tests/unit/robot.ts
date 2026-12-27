@@ -67,7 +67,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     }
     return done()
   }
-  const isStill = () => session.dark === 0 && !session.walker.isMoving && !session.walker.isFollowing
+  const isStill = () => session.dark === 0 && !session.walker.isMoving && !session.walker.isFollowing && !session.crossing.isOn
 
   /** Hears everybody out, and does whatever a page is there for. */
   function deal() {

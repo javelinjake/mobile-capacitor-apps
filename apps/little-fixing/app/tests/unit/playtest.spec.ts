@@ -114,6 +114,64 @@ describe('the villages the Playtest page skips to', () => {
   })
 })
 
+describe('nether Creak on the Playtest page', () => {
+  it('has Osk with a job for you the first time, and takes you once round the pond with the oar as it is', () => {
+    // 1. Set up: skip to the first time there, and to the landing stage
+    const [first, ferry] = [skippedTo('nether-creak'), skippedTo('ferry')]
+
+    // 2. Do one thing: talk to Osk, and in the other press A and hear Osk out
+    first.pass(8)
+    first.goTo(first.session.actors.find(({ who }) => who === 'Osk')!.at)
+    first.listen()
+    ferry.session.pressA()
+    ferry.listen()
+    let round = 0
+    for (let step = 0; step < 80; step++) {
+      ferry.pass(0.1)
+      round = Math.max(round, ferry.session.crossing.afloat?.round ?? 0)
+    }
+
+    // 3. Check: there is something in the notebook, and the ferry went round before it got there
+    expect(first.shown().save.asked, STALE).toContain('ferry-bell-bracket')
+    expect([round, ferry.shown().at], STALE).toEqual([1, { x: 27, y: 11 }])
+  })
+
+  it('brings Osk over when you press A with the clips for the flag', () => {
+    // 1. Set up: skip to the flag
+    const { session, pass, listen, shown } = skippedTo('flag')
+
+    // 2. Do one thing: press A, and stand there
+    session.pressA()
+    pass(2)
+    listen()
+    pass(8)
+    const heard = listen()
+
+    // 3. Check: the two of them spoke
+    expect(heard, STALE).toContain('Sorry!')
+    expect(shown().save.seen).toContain('the-other-bank')
+  })
+
+  it('sets the wheel turning when the last thing goes in and you go out to it', () => {
+    // 1. Set up: skip to the last job
+    const { session, pass, listen, goTo, shown } = skippedTo('mill-wheel')
+
+    // 2. Do one thing: press A, and go out of the door
+    session.pressA()
+    pass(2)
+    listen()
+    goTo({ x: 8, y: 10 })
+    goTo({ x: 32, y: 8 })
+    for (let step = 0; step < 30 && !shown().page; step++) {
+      listen()
+      pass(1)
+    }
+
+    // 3. Check: the page with the last scene on is open
+    expect(shown().page, STALE).toEqual({ kind: 'finale', village: 'nether-creak' })
+  })
+})
+
 describe('the two helpers on the Playtest page', () => {
   it.each<MomentId>(['much-rattling', 'last-free-evening', 'june'])('“Go to tomorrow” from “%s” wakes you up at home the next morning', (id) => {
     // 1. Set up: a village part of the way through a day, somewhere else or in bed
