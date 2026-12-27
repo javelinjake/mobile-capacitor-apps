@@ -1,7 +1,7 @@
 import type { AreaId, Month, Save, SkillId, Target } from '@ld/little-fixing-core'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { ahead, bigDayToDo, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, doorOn, GAMES, goesRound, halfDone, hasBeenTo, hasStrap, isAllPutRight, isDone, isForJob, isMorwennaDriving, isOver, isPartyOn, isPutRight, isStandingStill, isTideOut, kerb, landsProperly, lyingOn, monthOf, nextToSettle, onTheStep, ownPrinters, partsOf, PARTY, plasticToFinish, rooms, targetOn, underWay, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot } from '@ld/little-fixing-core'
+import { ahead, bigDayToDo, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, doorOn, GAMES, goesRound, halfDone, hasBeenTo, hasStrap, isAllPutRight, isDone, isForJob, isMorwennaDriving, isOver, isPartyOn, isPutRight, isTideOut, kerb, landsProperly, lyingOn, monthOf, nextToSettle, onTheStep, ownPrinters, partsOf, PARTY, plasticToFinish, rooms, targetOn, underWay, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot } from '@ld/little-fixing-core'
 
 const EVENING = 17 * 60
 const LATE = 21 * 60
@@ -115,7 +115,6 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'mill-wheel': shown => isAtThing(shown, 'mill-wheel') && carries(shown, 'mill-wheel') && CREAK.every(part => part === 'mill-wheel' || isPutRight(village, shown.save, part)),
   'great-wobbling': ({ room, save, at }) => room === 'great-wobbling' && at.x <= 8 && save.minute < 12 * 60 && hasBeenTo(save, room) && !WOBBLING.some(isInOrDone(save)) && whatIsNext(save, villages.find(({ id }) => id === room)!).length === 3,
   'cable-car': ({ room, save, at, facing }) => doorOn(rooms[room], ahead(at, facing))?.rides === 'up' && !hasStrap(save) && isMorwennaDriving(village, save) && !save.seen.includes('about-the-top'),
-  'stilt-braces': shown => isAtThing(shown, 'stilt-braces') && carries(shown, 'stilt-braces') && !isStandingStill(shown.save),
   'wobbling-last': (shown) => {
     const left = WOBBLING.filter(part => !isPutRight(village, shown.save, part))
     return left.length === 1 && isAtThing(shown, left[0]!) && carries(shown, left[0]!)

@@ -274,37 +274,30 @@ describe('great Wobbling on the Playtest page', () => {
     expect(shown().room).toBe('top-station')
   })
 
-  it('has everything standing still as soon as the braces go in', () => {
-    // 1. Set up: skip to the braces, and see that it leans
-    const { session, listen, shown } = skippedTo('stilt-braces')
-    const isStillBefore = isStandingStill(shown().save)
-
-    // 2. Do one thing: press A, and hear them out
-    session.pressA()
-    listen()
-
-    // 3. Check: it leaned before, and it does not now
-    expect([isStillBefore, isStandingStill(shown().save)], STALE).toEqual([false, true])
-  })
-
-  it('has the last scene when the last job is done, and the post comes by cable car from then on', () => {
+  it('stands still when the last job is done and you go to the café, and the post comes by cable car from then on', () => {
     // 1. Set up: skip to the last job, whichever of them it is
     const { session, pass, listen, goTo, shown } = skippedTo('wobbling-last')
 
-    // 2. Do one thing: press A, and go out on to the platform if you are not there
+    // 2. Do one thing: press A, and walk out to the café
+    const isStillBefore = isStandingStill(shown().save)
     session.pressA()
     pass(2)
     listen()
     const wayOut = rooms[shown().room].doors.find(({ to }) => to.room === 'great-wobbling')
     if (wayOut)
       goTo(wayOut.at[0]!)
+    goTo({ x: 22, y: 11 })
     for (let step = 0; step < 60 && !shown().page; step++) {
       listen()
       pass(1)
     }
 
-    // 3. Check: the page with the last scene on is open, and the reward is yours
-    expect(shown().page, STALE).toEqual({ kind: 'finale', village: 'great-wobbling' })
+    const { page } = shown()
+    session.closePage()
+
+    // 3. Check: the page with the last scene on opened, it leaned before that and not after, and the reward is yours
+    expect(page, STALE).toEqual({ kind: 'finale', village: 'great-wobbling' })
+    expect([isStillBefore, isStandingStill(shown().save)]).toEqual([false, true])
     expect(hasCablePost(shown().save)).toBe(true)
   })
 })

@@ -38,7 +38,7 @@ export const STORIES: Record<string, Story> = {
   },
   'everything there is': {
     robot: { answer: 0, goesDownTheLine: true, goesToTheBeach: true },
-    moments: ['tide-line', 'belt', 'side-quests', 'railcar', 'much-rattling', 'nether-creak', 'ferry', 'flag', 'mill-wheel', 'great-wobbling', 'cable-car', 'stilt-braces', 'wobbling-last'],
+    moments: ['tide-line', 'belt', 'side-quests', 'railcar', 'much-rattling', 'nether-creak', 'ferry', 'flag', 'mill-wheel', 'great-wobbling', 'cable-car', 'wobbling-last'],
     // The last village is more than anybody gets through before the light is on.
     playsOn: true,
   },
@@ -161,7 +161,6 @@ export const FROM_THERE: Partial<Record<MomentId, PlayedOn>> = {
     when: ({ room, save, line, page, isRiding }) => room === 'great-wobbling' && line === null && page === null && !isRiding && save.minute < 15 * 60 && !hasStrap(save) && !save.seen.includes('about-the-top'),
     then: game => standUnder(game, rooms['great-wobbling'].doors.find(({ rides }) => rides)!.at[0]!),
   },
-  'stilt-braces': { when: inVillageWith('stilt-braces', 'great-wobbling'), then: toFit('stilt-braces') },
   /** The braces are what the story ends with, and there can still be a job or two to do after them, so it is whichever is last. */
   'wobbling-last': {
     when: (shown) => {
