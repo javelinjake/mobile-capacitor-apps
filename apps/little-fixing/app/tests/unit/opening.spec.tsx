@@ -98,20 +98,32 @@ describe('the first screen', () => {
 })
 
 describe('what index.html draws before there is any JavaScript', () => {
-  const first = () => renderToStaticMarkup(<FirstScreen state="coming" misses={0} tryAgain={() => {}} />)
+  const first = (state: 'coming' | 'slow' | 'missing' | 'trying' = 'coming', misses = 0) => renderToStaticMarkup(<FirstScreen state={state} misses={misses} tryAgain={() => {}} />)
   /** The page as a browser has it once its own few lines have run. */
   function open() {
     const [, root] = page.match(/<div id="root">(.*)<\/div>\n/)!
-    const [, script] = page.match(/<script>(.*?)<\/script>/s)!
+    const scripts = [...page.matchAll(/<script>(.*?)<\/script>/gs)].map(([, script]) => script)
     document.body.innerHTML = root!
     // eslint-disable-next-line no-new-func -- it is the page's own, and there is no other way to run it here
-    new Function(script!)()
+    new Function(scripts.join('\n'))()
     return document.body.innerHTML
   }
   afterEach(() => {
     document.body.innerHTML = ''
     delete document.body.dataset.words
+    delete document.body.dataset.slow
   })
+  /** The first file of all does not come, so there is no React. */
+  const loseTheFirstFile = async () => {
+    const script = document.head.appendChild(document.createElement('script'))
+    script.dispatchEvent(new Event('error'))
+    script.remove()
+    await vi.advanceTimersByTimeAsync(0)
+  }
+  const press = async () => {
+    document.querySelector('button')!.click()
+    await vi.advanceTimersByTimeAsync(0)
+  }
 
   it.each([
     ['somebody new', {}, 'normal'],
@@ -127,6 +139,61 @@ describe('what index.html draws before there is any JavaScript', () => {
     // 3. Check: the same as the app draws a moment later, so nothing moves or changes when it does
     expect(drawn).toBe(first())
     expect(document.body.dataset.words).toBe(letters)
+  })
+
+  it('has the same words and button when not even the first file comes, and the same again with still no signal', async () => {
+    // 1. Set up: a first visit that loses its signal straight after the page itself
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))))
+    open()
+    await loseTheFirstFile()
+    const before = document.body.innerHTML
+
+    // 2. Do one thing: try again
+    await press()
+
+    // 3. Check: what the app itself would have said, both times, and the page was kept
+    expect(before).toBe(first('missing'))
+    expect(document.body.innerHTML).toBe(first('missing', 1))
+    expect(reload).not.toHaveBeenCalled()
+  })
+
+  it('opens the page again from that button once it can be reached, and looks once however often it is pressed', async () => {
+    // 1. Set up: no first file, and an answer that is a while coming
+    let answer = (_: { ok: boolean }) => {}
+    const ask = vi.fn(() => new Promise(resolve => void (answer = resolve)))
+    vi.stubGlobal('fetch', ask)
+    open()
+    await loseTheFirstFile()
+
+    // 2. Do one thing: press it twice, and let the answer come
+    await press()
+    await press()
+    const looking = document.body.innerHTML
+    answer({ ok: true })
+    await vi.advanceTimersByTimeAsync(0)
+
+    // 3. Check: it said it was looking, looked once, and opened the page once
+    expect(looking).toBe(first('trying'))
+    expect(ask).toHaveBeenCalledTimes(1)
+    expect(reload).toHaveBeenCalledTimes(1)
+  })
+
+  it('says it is slow if the first file is, and the first screen goes on saying it, so it is only heard once', async () => {
+    // 1. Set up: a first file that takes three seconds
+    open()
+    await vi.advanceTimersByTimeAsync(2400)
+    const early = document.body.innerHTML
+    await vi.advanceTimersByTimeAsync(600)
+    const late = document.body.innerHTML
+
+    // 2. Do one thing: let it come, and draw the first screen
+    document.body.innerHTML = ''
+    render(<Opening />)
+
+    // 3. Check: quiet, then a few words, and the same words there from the start when the app takes over
+    expect(early).not.toContain('Still printing')
+    expect(late).toContain('<p role="status">Still printing the village…</p>')
+    expect(words()).toBe('Still printing the village…')
   })
 })
 

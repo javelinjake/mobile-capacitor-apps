@@ -7,17 +7,14 @@ import { FirstScreen } from './FirstScreen'
 import { Mishap } from './Mishap'
 
 /**
- * Everything that is not in the first download: the game in one piece, with your village read back, and the world with
- * Phaser in another.
+ * Everything that is not in the first download: the game in one piece, with your village read back.
  *
- * The world is asked for the moment the game's own file is here, before your village is read or anything is drawn. Asked
- * for together they share the signal, and the title waits for all of Phaser: two seconds longer on a slow phone, to have
- * the village a fifth of a second sooner.
+ * The world comes in a piece of its own with Phaser, and `VillageWindow` asks for it when it draws. Both are already being
+ * fetched by then (`later` in vite.config.ts), one after the other. Phaser is not started here: it takes a slow phone a
+ * fifth of a second, and the title would wait for it.
  */
 async function fetchGame() {
   const { App, openGame } = await import('./the-game')
-  // `VillageWindow` asks for this again when it draws, and says so if it never came.
-  void import('@/world/world').catch(() => {})
   await openGame()
   return App
 }

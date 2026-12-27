@@ -15,6 +15,8 @@ export interface LatePiece<Piece> {
 }
 
 const SLOW_AFTER_MS = 2500
+/** With one bar of signal a question can go unanswered for minutes, and the button beside it would look stuck. */
+const GIVE_UP_LOOKING_MS = 10_000
 
 /**
  * Loads the bulk of an app (`() => import('./the-rest')`) once its first screen is drawn, and says how it is getting on, so
@@ -65,13 +67,18 @@ export function useLatePiece<Piece>(load: () => Promise<Piece>, { slowAfterMs = 
  * own error page, so look first.
  */
 async function reopen(): Promise<boolean> {
+  const looking = new AbortController()
+  const giveUp = setTimeout(() => looking.abort(), GIVE_UP_LOOKING_MS)
   try {
-    const { ok } = await fetch(window.location.href, { cache: 'no-store' })
+    const { ok } = await fetch(window.location.href, { cache: 'no-store', signal: looking.signal })
     if (ok)
       window.location.reload()
     return ok
   }
   catch {
     return false
+  }
+  finally {
+    clearTimeout(giveUp)
   }
 }

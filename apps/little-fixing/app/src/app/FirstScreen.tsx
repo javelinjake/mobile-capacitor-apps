@@ -15,6 +15,8 @@ const STILL_NOT = 'Still no sign of it. It only needs a signal this once, and th
  */
 export function FirstScreen({ state, misses, tryAgain }: Pick<LatePiece<unknown>, 'state' | 'misses' | 'tryAgain'>) {
   useNativeFeel(haptics)
+  // `index.html` may have said so already, while this was on its way. Then it stays said, and is not read out twice.
+  const isSlow = state === 'slow' || (state === 'coming' && 'slow' in document.body.dataset)
   const isMissing = state === 'missing' || state === 'trying'
   return (
     // Not `aria-busy`, which would keep a screen reader from saying any of this.
@@ -24,7 +26,7 @@ export function FirstScreen({ state, misses, tryAgain }: Pick<LatePiece<unknown>
           <GameName hasF={hadF()} />
           <div className="lf-title-buttons lf-title-wait">
             {/* Here before it says anything, or a screen reader would not hear it change. */}
-            <p role="status">{state === 'slow' ? 'Still printing the village…' : null}</p>
+            <p role="status">{isSlow ? 'Still printing the village…' : null}</p>
             {isMissing
               ? (
                   <>
