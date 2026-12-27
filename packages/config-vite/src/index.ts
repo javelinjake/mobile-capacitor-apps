@@ -9,6 +9,7 @@ import { defineConfig, loadEnv, type Plugin, type PluginOption, type UserConfig 
 import { findBrandAssets } from './brand.ts'
 import { devOnlyGuard } from './dev-only.ts'
 import { nativeFrontendUrl } from './frontend-url.ts'
+import { laterPieces } from './later-pieces.ts'
 import { createPwaPlugin } from './pwa.ts'
 
 export { BRAND_WEB_FILES } from './brand.ts'
@@ -60,6 +61,11 @@ export interface CreateViteConfigOptions {
    * `offlineOnly` that is every build but a native one made with `APP_ENV=dev`.
    */
   devOnly?: string[]
+  /**
+   * For an app whose first download is only its first screen (`useLatePiece`): the files it asks for next with `import()`,
+   * in order, from the app's folder (`['src/app/the-rest.ts', 'src/world/engine.ts']`). See `laterPieces`.
+   */
+  later?: string[]
 }
 
 /**
@@ -200,7 +206,7 @@ export function withBrandIcons(pwa: PwaConfigOptions, brand: Pick<BrandAssets, '
 }
 
 export function createViteConfig(options: CreateViteConfigOptions): UserConfig {
-  const { root, port = 5173, pwa, buildTarget = 'web', apiProxy, meta, nativeApiUrl, version, appLinks, offlineOnly = false, noApi = false, devOnly = [] } = options
+  const { root, port = 5173, pwa, buildTarget = 'web', apiProxy, meta, nativeApiUrl, version, appLinks, offlineOnly = false, noApi = false, devOnly = [], later = [] } = options
   const brand = findBrandAssets(root, meta?.hostname || undefined)
   const plugins: PluginOption[] = [
     react(),
@@ -212,6 +218,7 @@ export function createViteConfig(options: CreateViteConfigOptions): UserConfig {
     buildInfo(root, buildTarget, nativeApiUrl, noApi, meta?.hostname, version),
     ...(meta ? [htmlMeta(meta, brand)] : []),
     ...(buildTarget === 'web' && appLinks ? [emitFiles(appLinks)] : []),
+    ...(later.length ? [laterPieces(root, later)] : []),
     ...sentrySourceMaps(version),
   ]
   const proxy = apiProxy ? { '/api': { target: apiProxy, changeOrigin: true } } : undefined

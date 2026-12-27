@@ -6,6 +6,7 @@ import { dome, observatory } from './hill'
 import { bedroom, garden, kitchen } from './home'
 import { bathroom, garage } from './home-more'
 import { withHouse } from './house'
+import { withKerb } from './kerb'
 import { lensRoom, lighthouse } from './lighthouse'
 import { arcade, pier } from './pier'
 import { withQuests } from './quests'
@@ -18,7 +19,7 @@ import { villageRooms } from './villages'
 import { works } from './works'
 
 /** Everywhere there is. */
-export const rooms: Record<RoomId, Room> = withHouse(withQuests({
+export const rooms: Record<RoomId, Room> = withKerb(withHouse(withQuests({
   bedroom,
   bathroom,
   kitchen,
@@ -46,4 +47,4 @@ export const rooms: Record<RoomId, Room> = withHouse(withQuests({
   'lens-room': lensRoom,
   'railcar': railcarInside,
   ...villageRooms,
-}))
+})))

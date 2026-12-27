@@ -64,7 +64,9 @@ function lineFor(thing: OnADay, save: Save, day: number): string {
     case 'after-a-word':
       return afterAWord(thing.who)
     case 'quiet':
-      return `${told.nothingUntil(save.day, thing.until, thing.keeps ?? false)}. You could sleep in.`
+      return `${told.nothingUntil(save.day, thing.until, thing.keeps ?? false)}${thing.isKerbDay ? ', and that’s only kerb day' : ''}. You could sleep in.`
+    case 'kerb':
+      return thing.youTookIt ? 'Kerb day. You brought something home.' : 'Kerb day. People leave what’s broken outside, for anybody who wants it.'
     case 'mended':
       return `You mended ${mendedList(thing.parts)}.`
     case 'made':
@@ -81,6 +83,7 @@ function inShort(thing: OnADay): string {
     case 'regular': return REGULARS[thing.regular.reward]!.inShort
     case 'party': return 'everybody coming round'
     case 'market': return 'the market'
+    case 'kerb': return 'kerb day'
     case 'stall': return thing.pitch.area === 'pier' ? 'the stall' : yourStall(thing.pitch.area)
     default: return 'nothing much'
   }
@@ -141,6 +144,7 @@ export function picturesOn(save: Save, day: number): string[] {
       case 'parcel':
       case 'market':
       case 'stall': return [thing.kind]
+      case 'kerb': return ['kerb-day']
       case 'mended': return thing.parts
       case 'made': return [thing.part]
       default: return []

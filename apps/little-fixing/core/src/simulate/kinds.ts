@@ -32,6 +32,8 @@ export interface Kind {
   hasAGo: boolean
   /** Buys the third bay, and a printer for every space there is, whether or not there is anything to put on it. */
   buysEveryPrinter?: boolean
+  /** Takes home whatever is on the kerb, and has it in bits. Nobody else goes near it. */
+  takesThingsApart?: true
 }
 
 const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, travels: false, picks: 'right', finds: false, bench: 'neat', plates: 'well', ordersAhead: false, goesToTheBeach: false, hasAGo: false }
@@ -70,6 +72,9 @@ export const BUYS_EVERY_PRINTER: Kind = { ...everything, name: 'Buys every print
 
 /** Never goes out for a spool that could be on the step in the morning. */
 export const ORDERS_THE_NIGHT_BEFORE: Kind = { ...everything, name: 'Orders filament the night before', ordersAhead: true }
+
+/** Never misses a kerb day. */
+export const TAKES_THINGS_APART: Kind = { ...everything, name: 'Takes things apart on kerb day', takesThingsApart: true }
 
 /** Everything, and every side quest as well: one who always gives the first answer, and one who always gives the second. */
 export const DOES_EVERY_QUEST: Kind[] = [

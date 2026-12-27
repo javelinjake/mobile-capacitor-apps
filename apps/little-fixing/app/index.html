@@ -11,6 +11,10 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="format-detection" content="telephone=no" />
     <title>Little Fixing</title>
+    <!-- Before the files it listens for. What it hears is used at the bottom of the page. -->
+    <script>
+      var firstFileLost = new Promise(tell => addEventListener('error', ({ target }) => { if (target.tagName === 'SCRIPT') tell() }, true))
+    </script>
     <!-- The name is on the screen as soon as there is a screen, so its letters are asked for at once. -->
     <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/jersey-15/files/jersey-15-latin-400-normal.woff2" />
   </head>
@@ -20,13 +24,60 @@
     <script>
       // The letters you chose, and the F if you have fitted it: the same as `Opening` and `FirstScreen` will say in a moment.
       try {
-        document.body.dataset.words = JSON.parse(localStorage.getItem('lf-prefs') ?? '{}').words ?? 'normal'
         if (localStorage.getItem('lf-has-f') === 'yes') {
           document.querySelector('.lf-title-socket').removeAttribute('class')
           document.querySelector('.lf-title-name').setAttribute('aria-label', 'Little Fixing')
         }
+        // Last, because settings that cannot be read stop it here.
+        document.body.dataset.words = JSON.parse(localStorage.getItem('lf-prefs') ?? '{}').words ?? 'normal'
       }
       catch {}
+      // `FirstScreen` says how the rest is getting on. Until its own file is here, or if it never comes, this does, in the
+      // same words. It stops once `FirstScreen` is drawn over it.
+      {
+        const wait = document.querySelector('.lf-title-wait')
+        const isAlone = () => wait.isConnected
+        const slow = setTimeout(() => {
+          if (!isAlone())
+            return
+          wait.firstElementChild.textContent = 'Still printing the village…'
+          document.body.dataset.slow = ''
+        }, 2500)
+        const button = document.createElement('button')
+        const say = (words) => {
+          wait.querySelector('[role=alert]')?.remove()
+          const alert = document.createElement('p')
+          alert.setAttribute('role', 'alert')
+          alert.textContent = words
+          button.before(alert)
+          button.setAttribute('aria-disabled', 'false')
+          button.textContent = 'Try again'
+        }
+        firstFileLost.then(() => {
+          if (!isAlone())
+            return
+          clearTimeout(slow)
+          wait.firstElementChild.textContent = ''
+          button.type = 'button'
+          button.className = 'btn btn-accent lf-big'
+          button.onclick = async () => {
+            if (button.getAttribute('aria-disabled') === 'true')
+              return
+            button.setAttribute('aria-disabled', 'true')
+            button.textContent = 'Having a look…'
+            const looking = new AbortController()
+            const giveUp = setTimeout(() => looking.abort(), 10000)
+            const isThere = await fetch(location.href, { cache: 'no-store', signal: looking.signal }).then(({ ok }) => ok, () => false)
+            clearTimeout(giveUp)
+            if (isThere)
+              location.reload()
+            else
+              say('Still no sign of it. It only needs a signal this once, and then it plays anywhere.')
+          }
+          wait.append(button)
+          say('The village hasn’t turned up. It might be the signal. Nothing’s lost.')
+        })
+      }
     </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>

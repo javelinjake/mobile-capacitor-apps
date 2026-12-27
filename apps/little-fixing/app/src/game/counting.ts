@@ -18,12 +18,13 @@ export function countGame({ getShown, subscribe, kept }: Game, count: Count): ()
   const minutes = () => Math.round(kept().played / 60)
 
   function change(was: Save, now: Save) {
-    for (const [part, { plastic }] of Object.entries(now.fitted)) {
+    for (const [part, { plastic, isSteady }] of Object.entries(now.fitted)) {
       if (now.fitted[part] === was.fitted[part])
         continue
       if (isDone(village, now, part) && !isDone(village, was, part))
         count('part_fitted', { part, day: now.day, minutes: minutes() })
-      if (plastic !== find(village, part).plastic)
+      // One steadied from the jar is the same one still, and was counted when it went in.
+      if (!isSteady && plastic !== find(village, part).plastic)
         count('wrong_plastic', { part, plastic })
     }
     for (const area of now.open.filter(id => !was.open.includes(id)))
