@@ -242,12 +242,12 @@ describe('sharing a plate', () => {
 
 describe('spare squares', () => {
   it('are filled for the stall, in the same plastic and no higher, so that nothing takes longer', () => {
-    // 1. Set up: one flat thing and a lot of room, with a stall, and the same with no stall yet
+    // 1. Set up: one flat thing and a lot of room, with a stall, and the same in the first week, with no stall yet
     const flap = lay('ASA', { item: 'letterbox-flap', for: 'box-1', x: 0, y: 0, block: [3, 2, 1] })
     const { 'stall-pegs': _, ...noStall } = morning.fitted
 
     // 2. Do one thing: fill the corners
-    const [full, same] = [morning, { ...morning, fitted: noStall }].map(save => withSpareSquares(village, save, flap))
+    const [full, same] = [morning, { ...morning, day: 5, fitted: noStall }].map(save => withSpareSquares(village, save, flap))
 
     // 3. Check: more on it, all of it for the stall, all of it ASA, and not a minute longer
     const more = full!.things.slice(1)

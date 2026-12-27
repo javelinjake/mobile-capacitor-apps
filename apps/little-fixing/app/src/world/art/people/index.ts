@@ -1,6 +1,7 @@
 import type { Who } from '@ld/little-fixing-core'
 import type { Figure, Person, Step } from './draw'
 import { picture, stamp } from '../paint'
+import { atTheStall } from './cast/at-the-stall'
 import { dov, kit, mags, noor } from './cast/harbour'
 import { arthur, fitz, ida, ines, joyce, tomasz } from './cast/hill'
 import { merrin } from './cast/other-light'
@@ -66,6 +67,9 @@ export function paintPerson(who: Who): Person {
 export function paintVisitor(index: number): Person {
   return people(VISITORS[index % VISITORS.length]!)
 }
+
+/** Somebody who only ever comes to your stall, by what they are called there. */
+export const paintAtTheStall = (name: string): Person | null => atTheStall[name] ? people(atTheStall[name]) : null
 
 /** The body stops at the elbows, and the rest of it is lap. */
 const seated = kept((index: number) => {

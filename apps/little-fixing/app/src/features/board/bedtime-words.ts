@@ -1,5 +1,5 @@
 import type { Entry, Job, Print, RewardId, Save } from '@ld/little-fixing-core'
-import { bigDayOn, capital, clockWords, DAY_STARTS, dayName, findItem, forADay, FULL_DAY, hasPierStall, isFriday, isMonday, isNightOfTheLight, isPartyOn, isPartyTonight, isSaturday, isStallEarly, onTheWay, partWords, PARTY, PARTY_OPENS, pounds, printsOn, regularsFor, spoolsOn, stallIsOn, stallsDownTheLine, village, villages, windowHolds } from '@ld/little-fixing-core'
+import { bigDayOn, capital, clockWords, DAY_STARTS, dayName, findItem, forADay, FULL_DAY, isAtHome, isFriday, isMonday, isNightOfTheLight, isPartyOn, isPartyTonight, isSaturday, isStallEarly, onTheWay, openPitch, partWords, PARTY, PARTY_OPENS, pitchToday, pounds, printsOn, regularsFor, spoolsOn, stallsDownTheLine, village, villages, windowHolds } from '@ld/little-fixing-core'
 
 /** The end of the day in words: what came in, what is still printing, and what tomorrow is. */
 
@@ -18,10 +18,11 @@ const LINES: Record<Entry['what'], (entry: Entry) => string> = {
   posted: ({ count }) => `${number(count, 'parcel', 'parcels')} posted`,
   mended: ({ count }) => `${number(count, 'thing', 'things')} mended`,
   stall: ({ count }) => `${count} sold on the stall`,
+  card: ({ count }) => `${number(count, 'thing', 'things')} for the notice board`,
   window: ({ count }) => `${count} sold in Pat’s window`,
   bought: ({ name, count }) => bought(name, count),
 }
-const FIRST: Entry['what'][] = ['posted', 'mended', 'stall', 'window', 'bought']
+const FIRST: Entry['what'][] = ['posted', 'mended', 'stall', 'card', 'window', 'bought']
 
 export interface TakingsLine { words: string, money: string, isOut: boolean }
 
@@ -77,6 +78,12 @@ function saturday(day: number): string {
   return isStallEarly(day) ? `Tomorrow’s Saturday. ${bigDayOn(day)!.name} is in the evening, so the stall’s ${clockWords(opens)} to ${clockWords(closes)}.` : 'Tomorrow’s Saturday.'
 }
 
+/** On the pier or on Pat’s step, and not packed up yet. One down the line is shut long before bed. */
+function isAtHomeNow(save: Save): boolean {
+  const pitch = openPitch(save)
+  return pitch !== null && isAtHome(pitch)
+}
+
 /** Worth knowing before you turn the light out. Two things at most, and usually none. */
 export function worthKnowing(save: Save): string[] {
   // The one night nobody wants to hear about parcels.
@@ -92,12 +99,12 @@ export function worthKnowing(save: Save): string[] {
   const inWindow = save.patsWindow.slice(0, windowHolds(save)).filter(key => key !== null)
   const known: [boolean, string][] = [
     [isPartyTonight(save) && !save.seen.includes(PARTY), isPartyOn(save) ? 'They’re all downstairs. If you’d sooner sleep, they’ll come another evening.' : `Everybody’s coming round at ${clockWords(PARTY_OPENS)}. If you’d sooner sleep, they’ll come another evening.`],
-    [stallIsOn(save) && inTheBox > 0, 'The stall’s still open, until ten. Going to bed shuts it for this week.'],
+    [isAtHomeNow(save) && inTheBox > 0, 'The stall’s still open, until ten. Going to bed shuts it for this week.'],
     [parcels > 0, `You’ve still got ${number(parcels, 'parcel', 'parcels')} to post. ${parcels === 1 ? 'It’ll' : 'They’ll'} keep.`],
     [van > 0, `The van’s bringing ${number(van, 'spool', 'spools')} in the morning.`],
     [cable > 0, `${number(cable, 'spool is', 'spools are')} coming over by cable car tomorrow evening.`],
     ...regularsFor(save).filter(({ day }) => day === dayName(tomorrow)).map((regular): [boolean, string] => [true, COMING[regular.reward]!]),
-    [isSaturday(tomorrow) && hasPierStall(save), inTheBox > 0 ? `${saturday(tomorrow)} ${inTheBox === 1 ? 'There’s' : 'There are'} ${number(inTheBox, 'thing', 'things')} in the box for the stall.` : `${saturday(tomorrow)} There’s nothing in the box for the stall yet.`],
+    [isSaturday(tomorrow) && pitchToday({ ...save, day: tomorrow }) !== null, inTheBox > 0 ? `${saturday(tomorrow)} ${inTheBox === 1 ? 'There’s' : 'There are'} ${number(inTheBox, 'thing', 'things')} in the box for the stall.` : `${saturday(tomorrow)} There’s nothing in the box for the stall yet.`],
     [away !== undefined, inTheBox > 0 ? `Tomorrow’s ${dayName(tomorrow)}. ${inTheBox === 1 ? 'There’s' : 'There are'} ${number(inTheBox, 'thing', 'things')} in the box for your table at ${away?.name}.` : `Tomorrow’s ${dayName(tomorrow)}, and there’s nothing in the box for your table at ${away?.name} yet.`],
     [isFriday(tomorrow) && save.fitted['lantern-clips'] !== undefined, 'Tomorrow’s Friday. The market’s on, so there’ll be another box.'],
     [isMonday(tomorrow) && save.friends.length > 0, 'Tomorrow’s Monday. Somebody’s friend from the stall will be wanting one too.'],

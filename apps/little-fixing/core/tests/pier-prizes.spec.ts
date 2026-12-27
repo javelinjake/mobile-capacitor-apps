@@ -45,9 +45,9 @@ describe('what you win on the pier', () => {
   })
 
   it('is never a finish that nobody sells, nor any finish before you have a stall to use it for', () => {
-    // 1. Set up: a hundred days, with a stall and before there is one
+    // 1. Set up: a hundred days with a stall, and a hundred first weeks, when there is not even Pat’s step
     const days = Array.from({ length: 100 }, (_, index) => onThePier({ day: 20 + index }))
-    const before = days.map(save => ({ ...save, fitted: fitted('hook-a-duck-rings', 'claw-finger') }))
+    const before = days.map((save, seed) => ({ ...save, seed, day: 1 + seed % 7, fitted: fitted('hook-a-duck-rings', 'claw-finger') }))
 
     // 2. Do one thing: see which finishes there are to win on each
     const [finishes, none] = [days, before].map(saves => new Set(saves.flatMap(save => prizesToday(village, save, 'hook-a-duck').finishes)))
@@ -64,7 +64,7 @@ describe('what you win on the pier', () => {
 
     // 2. Do one thing: ask whether it is up, and what there is to win with one and without
     const [today, then] = [isBoardUp(save, street({ kind: 'look', label: 'Read it', says: ['Lost: a cat.'] })), isBoardUp(save, street({ kind: 'pegboard' }))]
-    const offered = [prizesToday(village, save, 'claw', false), prizesToday(village, save, 'claw', true), prizesToday(village, { ...save, cards: cards(PRIZES.mostCards) }, 'claw', true)].map(({ card }) => card)
+    const offered = [prizesToday(village, save, 'claw', false), prizesToday(village, save, 'claw', true), prizesToday(village, { ...save, cards: cards(village.rules.board.holds) }, 'claw', true)].map(({ card }) => card)
 
     // 3. Check: a card from Mr Cole for a few everyday things, that pays well, and only with somewhere to pin it
     expect([today, then]).toEqual([false, true])

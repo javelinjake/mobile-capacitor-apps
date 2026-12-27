@@ -5,6 +5,9 @@
 export const MOMENTS = {
   'tide-line': { name: 'The tide is out', about: 'The beach has only just opened. Press A at whatever the sea has left, and it goes in your bag.' },
   'box': { name: 'A box to pack', about: 'You’re at the printer with a box somebody has ordered. Press A, lay it out, and tap things to turn them over.' },
+  'notice-board': { name: 'A card you can see to', about: 'You’re at the noticeboard on the high street, with what one of the cards asks for in your box. Press A.' },
+  'pats-step': { name: 'A Saturday on Pat’s step', about: 'You’re at the stall outside the post office with things to sell. Press A, and choose what goes on the table.' },
+  'a-present': { name: 'Something under your arm', about: 'Somebody here would love what you’ve brought. Find who, and press A. There are more under Drawings in the notebook.' },
   'last-free-evening': { name: 'The last free evening', about: 'You’re at the tram stop and the tram is mended. Press A to see the ticket.' },
   'after-the-ticket': { name: 'The morning after the ticket', about: 'You have the ticket. Get up, and take the tram to the harbour.' },
   'june': { name: 'June begins', about: 'The harbour is open. See who wants something there.' },

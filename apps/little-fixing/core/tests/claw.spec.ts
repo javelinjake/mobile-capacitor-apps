@@ -89,26 +89,26 @@ describe('the claw', () => {
   })
 
   it('has a duck in the case about every other day, and a card on any day there is a board to pin it to', () => {
-    // 1. Set up: two hundred days, and what there would be to win with a board up
+    // 1. Set up: two hundred days with the notice board on the high street, and what there would be to win without it
     const days = Array.from({ length: 200 }, (_, index) => arcade('neat', { day: 11 + index }))
     const kindsIn = (things: ReturnType<typeof caseToday>) => things.flatMap(({ prize }) => prize ? [prize.kind] : [])
 
-    // 2. Do one thing: look in the case on each, and once more with the board
+    // 2. Do one thing: look in the case on each, and once more with no board
     const kinds = days.map(save => kindsIn(caseToday(village, save)))
-    const withBoard = kindsIn(caseToday(village, days[0]!, prizesToday(village, days[0]!, 'claw', true)))
+    const withNone = kindsIn(caseToday(village, days[0]!, prizesToday(village, days[0]!, 'claw', false)))
 
-    // 3. Check: ducks on some days and not on others, never two at once, and no card but on the last
+    // 3. Check: ducks on some days and not on others, never two at once, and one card every day but the last
     const ducks = kinds.map(day => day.filter(kind => kind === 'duck').length)
     expect(Math.max(...ducks)).toBe(1)
     expect(ducks.filter(Boolean).length).toBeGreaterThan(70)
     expect(ducks.filter(Boolean).length).toBeLessThan(130)
-    expect(kinds.flat()).not.toContain('card')
-    expect(withBoard.filter(kind => kind === 'card')).toHaveLength(1)
+    expect(kinds.filter(day => day.filter(kind => kind === 'card').length !== 1)).toEqual([])
+    expect(withNone).not.toContain('card')
   })
 
   it('has an egg in place of a spool until you have a stall to use one for', () => {
-    // 1. Set up: the same day with a stall and without
-    const [without, withOne] = [arcade('neat', { fitted: { 'claw-finger': FINGERS.neat } }), arcade('neat')]
+    // 1. Set up: a day with a stall, and one in the first week, when nobody has lent you anything
+    const [without, withOne] = [arcade('neat', { day: 5, fitted: { 'claw-finger': FINGERS.neat } }), arcade('neat')]
 
     // 2. Do one thing: look in the case
     const count = (save: Save, kind: PrizeKind) => caseToday(village, save).filter(({ prize }) => prize?.kind === kind).length

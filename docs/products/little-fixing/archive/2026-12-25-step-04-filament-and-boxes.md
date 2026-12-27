@@ -32,7 +32,7 @@ About 385 orders in a game, each one a reprint with nothing to decide. And filam
 - A parcel left on the step stays there. It never gets wet and nobody takes it. Two make a pile, and are opened one at a time.
 - When a job is stuck for want of plastic, the line at the bottom says both ways of getting some. A parcel on the step comes first, then one that is on its way.
 
-**Finishes** are new spools you can only order or be given. They are PLA, so indoors only. Six prints each, £24 with nothing off, because no counter sells them. They join the slip once you have a stall: before that there is nothing to print in one, and £24 would be wasted. When presents can use one (step 6), that rule in `finishesByVan` is the one to widen.
+**Finishes** are new spools you can only order or be given. They are PLA, so indoors only. Six prints each, £24 with nothing off, because no counter sells them. They join the slip once you have somewhere to sell a thing, or a drawing to make in one: before that there is nothing to print in one, and £24 would be wasted (`finishesByVan`).
 
 | Finish | What it does |
 | --- | --- |
@@ -41,7 +41,7 @@ About 385 orders in a game, each one a reprint with nothing to decide. And filam
 | Glow | Glows after dark, in the world as well |
 | Beach | Speckled. Only ever your own, so it is never on a slip |
 
-A finish is for presents, side quests and the stall, where a thing in a finish sells for a third more, in whole pounds: £32 for a £24 box of dragon eggs. It never changes whether a repair works, because a repair cannot be printed in one, and nor can anything in a box. For now only copies for the stall can, one at a time or a plateful. The spools stand along the top of the shelf by your printers, wherever that is, and glow is a light there at night.
+A finish is for presents, side quests and the stall, where a thing in a finish sells for a third more, in whole pounds: £32 for a £24 box of dragon eggs. It never changes whether a repair works, because a repair cannot be printed in one, and nor can anything in a box. Only what goes in your own box can, copies for the stall and your drawings, one at a time or a plateful. The spools stand along the top of the shelf by your printers, wherever that is, and glow is a light there at night.
 
 ## Boxes
 

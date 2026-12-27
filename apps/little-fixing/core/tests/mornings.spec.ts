@@ -13,7 +13,7 @@ import { everywhere, fitted, saveWith } from './save-with'
 
 /** Goes to bed at nine on the night before this day, and wakes up on it. */
 function wakeOn(day: number, changes: Partial<Save> = {}) {
-  const evening = saveWith({ day: day - 1, minute: 21 * 60, seen: ['first-morning', 'first-order', ...allHeard(village)], fitted: fitted('gate-handle'), ...changes })
+  const evening = saveWith({ day: day - 1, minute: 21 * 60, seen: ['first-morning', 'first-order', 'first-lent', 'first-step', ...allHeard(village)], fitted: fitted('gate-handle'), ...changes })
   return wake(village, evening, sleep(village, evening), 'slept').says
 }
 /** The first day of this weather in some village, after the days that are always dry. */

@@ -4,7 +4,7 @@ import { madeForADay } from './big-day-set-ups'
 import { findPiece } from './plan-list'
 import { rules } from './village'
 
-/** Everything that can come off a printer: the 60 parts, the other sets, the everyday things that are only ever sold, what you make for a big day, and the pieces of the village plans. */
+/** Everything that can come off a printer: the 60 parts, the other sets, the everyday things that are only ever sold, what you have drawings of, what you make for a big day, and the pieces of the village plans. */
 export interface Item {
   id: string
   name: string
@@ -38,13 +38,16 @@ export function find(village: Village, id: string): Part {
   return part
 }
 
+/** One of the everyday things, or one of the drawings: nobody's job. */
+const notAPart = ({ everyday, designs }: Village, id: string) => everyday.find(candidate => candidate.id === id) ?? designs.find(candidate => candidate.id === id)
+
 /** A piece of a plan is only ever on a plate, which takes as long as the tallest thing on it. */
 const minutesFor = ([, , tall]: Block) => tall * PLATE.squareTakes
 
 export function findItem(village: Village, id: string): Item {
-  const everyday = village.everyday.find(candidate => candidate.id === id)
-  if (everyday)
-    return { ...everyday, big: false }
+  const forNobody = notAPart(village, id)
+  if (forNobody)
+    return { ...forNobody, big: false }
   const piece = findPiece(id)
   if (piece)
     return { ...piece, plastic: 'PLA', minutes: minutesFor(piece.block), sells: 0, big: false }
@@ -54,7 +57,7 @@ export function findItem(village: Village, id: string): Item {
 
 /** The room something you sell takes on a plate, lying the way it comes. Nothing for a big one, which has a plate to itself. */
 export function blockOf(village: Village, id: string): Block | undefined {
-  return (findPiece(id) ?? village.everyday.find(candidate => candidate.id === id) ?? find(village, id)).block
+  return (findPiece(id) ?? notAPart(village, id) ?? find(village, id)).block
 }
 
 /** Prints' worth of plastic one print uses. */
@@ -81,7 +84,7 @@ export function pegboard(village: Village, save: Save): Part[] {
   return village.parts.filter(part => !part.pieces && isFinished(save, part))
 }
 
-/** Everything you can sell today: the pegboard and the everyday things. Big ones only with a printer that can make them. */
+/** Everything people order from you today: the pegboard and the everyday things. What else you could put on the stall is `sparesToPrint`. Big ones only with a printer that can make them. */
 export function forSale(village: Village, save: Save): Item[] {
   const hasLarge = save.printers.some(({ kind }) => kind === 'large')
   return [...pegboard(village, save).filter(({ big }) => !big || hasLarge), ...village.everyday.map(({ id }) => findItem(village, id))]

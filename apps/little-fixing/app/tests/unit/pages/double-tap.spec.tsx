@@ -100,15 +100,15 @@ describe('a double tap', () => {
     const pegs = { day: 3, plastic: 'PETG', pieces: 1 } as const
     sidewaysAt({ kind: 'stall' }, { day: 6, minute: 19 * 60 + 30, fitted: { 'stall-pegs': pegs, 'vent-clips': pegs }, stock: { 'vent-clips': 10 } })
     tap('A', 1000)
-    tap('Tell them whose it was', 3000)
+    tap('Whose it was', 3000)
 
     // 2. Do one thing: tap “Who’s next?” twice
     tap('Who’s next?', 5000)
-    tap('Tell them whose it was', 5150)
+    tap('Whose it was', 5150)
 
     // 3. Check: the second person is still waiting for an answer
     screen.getByText(/^2 of \d$/)
-    screen.getByRole('button', { name: 'Tell them whose it was' })
+    screen.getByRole('button', { name: 'Whose it was' })
   })
 
   it('on “Write it down” writes one size, and is not taken for a guess at the next', () => {

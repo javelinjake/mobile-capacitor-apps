@@ -63,9 +63,11 @@ export type Use
   /** A landing stage, and the way in on the other side of the water: over there in the boat, without leaving the room. */
     | { kind: 'ferry', to: string }
   /** Yours. The one on the pier, unless it says which village it is in. */
-    | { kind: 'stall', village?: VillageId }
+    | { kind: 'stall', village?: VillageId | 'street' }
   /** The shelf in your bedroom, and the window of the post office: you choose what goes in them. */
     | { kind: 'home-shelf' } | { kind: 'pats-window' }
+  /** The notice board, once people have started pinning cards to it. */
+    | { kind: 'board' }
   /** Filament that came by van. Gone once every parcel is open. */
     | { kind: 'delivery' }
   /** Somewhere the tide leaves things. There only while something is lying on it. */

@@ -137,7 +137,7 @@ The platform, the café, the top station. **Morwenna** drives the cable car and 
 - On the railcar's page a finished village is one short line for as long as there is another to mend, so the third is not off the bottom.
 - The telescope is on the café's deck, and points at the top. The ski lift goes round by itself up there, and until the gate is mended nobody can get on it.
 - **Post by cable car.** Ordered by five, it is on your step at seven the same evening, every time, for nothing extra. After five it is seven the next evening. There is a pole for it behind your garage, with a basket on while there is something of yours in it, and a small bell when it gets there, if you are at home to hear it. The calendar shows it apart from anything the van is bringing the same day. The van still brings anything that was on its way before.
-- **How long it takes.** In 20 games for each kind of player it opens on day 43, the day the lighthouse does, and doing its eleven as well takes a player from 5.4 hours to 5.8. No month got longer or shorter, and the light still comes on day 46. Somebody who wants the light first can finish Great Wobbling after it: nothing down the line closes.
+- **How long it takes.** In 20 games for each kind of player it opens on day 43, the day the lighthouse does, and doing its eleven as well takes a player from 5.7 hours to 6.0, over an hour more than somebody who never goes down the line. No month got longer or shorter, and the light still comes on day 46. Somebody who wants the light first can finish Great Wobbling after it: nothing down the line closes.
 
 ## In code
 

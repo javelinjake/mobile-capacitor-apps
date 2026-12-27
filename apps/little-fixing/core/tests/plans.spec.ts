@@ -1,6 +1,6 @@
 import type { Plan, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { ahead, amountsFor, arePlansOut, atTheBoard, atThePlan, boxForPlan, choosePlan, decodeSave, doorTowards, fillForMe, isBuilt, isFree, layOut, morningBoxes, newSave, pegOut, planBoxes, plans, planToSeeTo, planWords, press, printsFor, printsInYourBag, putIn, putInto, ROOM_OF_PLAN, rooms, runPrinters, sleep, soFarOn, stageOfPlan, startPlate, talkTo, tallyOfPlans, tinyOnes, tinyPlaces, village, villages, wake } from '../src'
+import { ahead, amountsFor, arePlansOut, atTheBoard, atThePlan, boxForPlan, choosePlan, decodeSave, doorTowards, fillForMe, intoYourBag, isBuilt, isFree, layOut, morningBoxes, newSave, pegOut, planBoxes, plans, planToSeeTo, planWords, press, printsFor, printsInYourBag, putIn, putInto, ROOM_OF_PLAN, rooms, runPrinters, sleep, soFarOn, stageOfPlan, startPlate, talkTo, tallyOfPlans, tinyOnes, tinyPlaces, village, villages, wake } from '../src'
 import { afterTheLight } from './other-light-player'
 import { allPlans, boxOf, plenty, printers } from './save-with'
 
@@ -164,6 +164,18 @@ describe('putting something in', () => {
     expect(again).toBe(laid)
   })
 
+  it('keeps no more in your bag than there is a place for, whatever comes off the printers', () => {
+    // 1. Set up: all six of the bench’s prints in your bag
+    const save = printAll(begun(bench), bench)
+    const [item] = Object.keys(bench.pieces)
+
+    // 2. Do one thing: have one more of them come off a printer
+    const after = intoYourBag(save, [{ part: item!, plastic: bench.plastic, for: `plan-${bench.id}` }])
+
+    // 3. Check: it is still all it needs, and no more
+    expect(printsInYourBag(after, bench)).toBe(printsFor(bench))
+  })
+
   it('leaves the order book alone, however many plans are begun', () => {
     // 1. Set up: the same morning with no plans, and with pegs in for all twelve
     const [without, withAll] = [morning(), morning({ plans: allPlans('pegs') })]
@@ -187,6 +199,8 @@ describe('putting something in', () => {
     // 3. Check: only the last says anything
     expect(half.says).toEqual([])
     expect(all.says.map(({ words }) => words)).toEqual([planWords.vane.built])
+    // You are standing in front of it already.
+    expect(all.to).toBeUndefined()
   })
 })
 

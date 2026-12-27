@@ -196,8 +196,8 @@ describe('dov’s tubs', () => {
   })
 
   it('give you your own filament, and say what it is for the first time only', () => {
-    // 1. Set up: twenty bits, both tens put in the right tubs, and the same village once it has a stall
-    const save = withBits(20)
+    // 1. Set up: twenty bits, both tens put in the right tubs, in your first week, and the same village once it has a stall
+    const save = { ...withBits(20), day: 5 }
     const withStall = { ...save, fitted: fitted('stall-pegs') }
     const right = (at: Save) => onTheBelt(at).map(({ tub }) => tub)
 

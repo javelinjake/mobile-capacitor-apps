@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { bigDays, find, findItem, forADay, inASentence, isUnsigned, madeInWords, planItIsFor, pounds, village } from '@ld/little-fixing-core'
+import { bigDays, find, findItem, forADay, inASentence, isDesign, isUnsigned, madeInWords, planItIsFor, pounds, village } from '@ld/little-fixing-core'
 import { Icon } from '@/components/Icon'
 import { boxFrom, listOf } from '@/lib/several'
 import { titleOf, whyNotPrint } from './wanted'
@@ -8,14 +8,16 @@ import { shortReason } from './words'
 
 const isForAPlan = ({ box }: Wanted) => box !== undefined && planItIsFor(box.id) !== null
 const isFor = (...these: Wanted['for'][]) => (thing: Wanted) => these.includes(thing.for) && !isForAPlan(thing)
+const isDrawing = ({ for: whoFor, item }: Wanted) => whoFor === 'stall' && isDesign(village, item)
 
-const GROUPS: { has: (thing: Wanted) => boolean, title: string }[] = [
-  { has: isFor('job'), title: 'Somebody asked' },
-  { has: isFor('day'), title: 'For a big day' },
-  { has: isFor('plate'), title: 'Laid out already' },
-  { has: isFor('box', 'big'), title: 'Boxes' },
-  { has: isForAPlan, title: 'For the village' },
-  { has: isFor('stall'), title: 'For the stall' },
+const GROUPS: { title: string, has: (thing: Wanted) => boolean }[] = [
+  { title: 'Somebody asked', has: isFor('job') },
+  { title: 'For a big day', has: isFor('day') },
+  { title: 'Laid out already', has: isFor('plate') },
+  { title: 'Boxes', has: isFor('box', 'big') },
+  { title: 'For the village', has: isForAPlan },
+  { title: 'Your drawings', has: isDrawing },
+  { title: 'To sell', has: thing => thing.for === 'stall' && !isDrawing(thing) },
 ]
 
 /** Everything there is to print, by who it is for. Choosing one goes back to the page with that on it. */
@@ -26,7 +28,7 @@ export function WhatToPrint({ save, at, things, chosen, onChoose }: {
   chosen: Wanted
   onChoose: (thing: Wanted) => void
 }) {
-  return GROUPS.map(({ has, title }) => {
+  return GROUPS.map(({ title, has }) => {
     const group = things.filter(has)
     return group.length === 0
       ? null

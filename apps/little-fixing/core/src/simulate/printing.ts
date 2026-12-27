@@ -10,6 +10,7 @@ import { ownPrinters, printing } from '../rules/printers'
 import { canHaveAFinish, FOR_THE_STALL, hasStall, startSale, whyNotSale } from '../rules/printing'
 import { stallSells } from '../rules/rewards'
 import { startJob } from './bench'
+import { startToGive } from './giving'
 import { plasticFor } from './kinds'
 import { boxesForPlans } from './plans'
 import { boxesTheyDo, idlePrinters, printersForPlates, startBoxes, startForStall } from './plates'
@@ -58,7 +59,7 @@ function startCopies(village: Village, save: Save): Save {
 }
 
 export function fillPrinters(village: Village, save: Save, kind: Kind): Save {
-  return startCopies(village, startForStall(village, startBoxes(village, startJobs(village, save, kind), kind), kind))
+  return startCopies(village, startForStall(village, startToGive(village, startBoxes(village, startJobs(village, save, kind), kind), kind), kind))
 }
 
 /** Parts for jobs, as many as there are hands for. What is for down the line waits for the next trip. */

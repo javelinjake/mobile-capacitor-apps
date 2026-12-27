@@ -3,11 +3,12 @@ import type { playerOf } from '../play'
 import type { RobotOptions } from '../robot'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { arePlansOut, bigDayFor, bigDays, canGo, canPlay, canRide, DAY_STARTS, DAYS_IN_A_MONTH, findPlan, GAMES, hasBeenTo, hasStrap, isBuilt, isForJob, isPartyTonight, isPutRight, isVillage, kerb, messageWaiting, moneyToFind, onTheStep, partsOf, PARTY_OPENS, printsInYourBag, printsToFind, properlyDark, putInto, questsOffered, questTaken, ROOM_OF, rooms, underWay, village, villageCalled, waitingAtHome } from '@ld/little-fixing-core'
+import { arePlansOut, bigDayFor, bigDays, canGo, canPlay, canRide, DAY_STARTS, DAYS_IN_A_MONTH, findPlan, GAMES, hasBeenTo, hasStrap, isBuilt, isForJob, isPartyTonight, isPutRight, isVillage, kerb, messageWaiting, moneyToFind, onTheStep, partsOf, PARTY_OPENS, pitchToday, printsInYourBag, printsToFind, properlyDark, putInto, questsOffered, questTaken, readyFor, ROOM_OF, rooms, underWay, village, villageCalled, waitingAtHome } from '@ld/little-fixing-core'
 import { goToTomorrow } from '@/features/playtest/helpers'
 import { goAt, standAtThing, standByAnybody, standUnder } from './on-foot'
 
 type Player = ReturnType<typeof playerOf>
+const NOON = 12 * 60
 const EVENING = 18 * 60
 const LATE = 20 * 60
 /** Late enough in the morning for the street to be light and people to be about. */
@@ -47,6 +48,11 @@ export const STORIES: Record<string, Story> = {
     moments: ['tide-line', 'belt', 'side-quests', 'railcar', 'much-rattling', 'nether-creak', 'ferry', 'flag', 'mill-wheel', 'great-wobbling', 'cable-car', 'wobbling-last'],
     // The last village is more than anybody gets through before the light is on.
     playsOn: true,
+  },
+  /** Never misses a kerb day, and makes something for everybody out of what comes of it. */
+  'a drawing of everything': {
+    robot: { takesThingsApart: true, givesThings: true },
+    moments: ['notice-board', 'pats-step', 'a-present'],
   },
   /** Mends whatever it comes across, so its own house is right before long, and everybody comes round. */
   'everything broken': {
@@ -184,6 +190,18 @@ export const FROM_THERE: Partial<Record<MomentId, PlayedOn>> = {
     when: ({ save, room, line, page }) => room === 'post-office' && line === null && page === null && arePlansOut(save) && Object.keys(save.plans).length === 0,
     then: ({ session, goTo }) => {
       goTo(rooms['post-office'].things.find(({ id }) => id === 'plans-board')!.at[0]!)
+      session.closePage()
+    },
+  },
+  /** It opens these the moment it gets there. */
+  'notice-board': { when: ({ save, page }) => page?.kind === 'board' && save.cards.some(card => readyFor(save, card) >= card.count), then: ({ session }) => session.closePage() },
+  /** On its way out that morning, before the notice board has had any of it. */
+  'pats-step': {
+    when: ({ save, room, line, page }) => room === 'street' && line === null && page === null && pitchToday(save)?.area === 'street' && save.minute < NOON && Object.keys(save.stock).length >= 2,
+    then: ({ session, waitUntil, listen, goTo }) => {
+      waitUntil(NOON)
+      listen()
+      goTo(rooms.street.things.find(({ id }) => id === 'step-stall')!.at[0]!)
       session.closePage()
     },
   },

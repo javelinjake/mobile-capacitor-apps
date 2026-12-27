@@ -2,7 +2,7 @@ import { houseSteps, partsOf, rooms, tallyOf, village, villages } from '@ld/litt
 import { describe, expect, it } from 'vitest'
 import { createSession } from '@/game/session'
 import { newGame } from '@/game/store'
-import { playToTheEnd } from './robot'
+import { playToTheEnd } from './to-the-end'
 
 describe('the whole game, out of order', () => {
   it('can be finished by somebody who looks into everything before anybody asks, down the line as well, and no sooner than November', { timeout: 180_000 }, () => {
@@ -23,6 +23,22 @@ describe('the whole game, out of order', () => {
     expect(leastCash).toBeGreaterThanOrEqual(0)
     expect(mostJobs).toBeGreaterThanOrEqual(10)
     expect(save.designs.length).toBeGreaterThanOrEqual(10)
+    expect(save.day).toBeGreaterThanOrEqual(43)
+    expect(save.day).toBeLessThanOrEqual(52)
+  })
+  it('can be finished by somebody who gives everybody presents and sees to every card on the notice board, no later than anybody else', { timeout: 180_000 }, () => {
+    // 1. Set up: the first morning, and somebody who never misses a kerb day, which is where most of the drawings are
+    const session = createSession(newGame(9), { village, roll: () => 0.5, onFit: () => {} })
+
+    // 2. Do one thing: play, until the morning after the light comes back
+    const { save, mended, leastCash, lately } = playToTheEnd(session, { takesThingsApart: true, givesThings: true })
+
+    // 3. Check: all 60, the light in November, at least three people with what they would love, though it never sends for a finish to make the rest in, and plenty of cards seen to
+    expect(mended, lately).toBe(60)
+    expect(save.seen).toEqual(expect.arrayContaining(['the-light', 'morning-after']))
+    expect(leastCash).toBeGreaterThanOrEqual(0)
+    expect(Object.keys(save.presents).length).toBeGreaterThanOrEqual(3)
+    expect(save.cardsDone).toBeGreaterThanOrEqual(10)
     expect(save.day).toBeGreaterThanOrEqual(43)
     expect(save.day).toBeLessThanOrEqual(52)
   })

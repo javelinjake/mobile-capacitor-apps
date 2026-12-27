@@ -1,8 +1,9 @@
 import type { Save } from '../src'
 import { describe, expect, it } from 'vitest'
 import { copyKey, copyName, countInTheBox, decodeSave, passTime, readCopy } from '../src'
+import { stallDay } from '../src/rules/haggling'
 import { FOR_THE_STALL, startSale } from '../src/rules/printing'
-import { closeStall, stallDay } from '../src/rules/stall'
+import { closeStall } from '../src/rules/stall'
 import { village } from '../src/rules/village'
 import { fitted, printers, saveWith } from './save-with'
 

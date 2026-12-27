@@ -7,7 +7,8 @@ import { newGame } from '@/game/store'
 import { places } from '@/world/places'
 import { standInCanvas } from './canvas'
 import { gameFrom } from './play'
-import { createRobot, playToTheEnd } from './robot'
+import { createRobot } from './robot'
+import { playToTheEnd } from './to-the-end'
 
 const GARDEN: Kept['here'] = { room: 'garden', at: { x: 13, y: 8 }, facing: 'down' }
 const PARCEL = rooms.garden.things.find(({ id }) => id === 'parcel')!.at[0]!

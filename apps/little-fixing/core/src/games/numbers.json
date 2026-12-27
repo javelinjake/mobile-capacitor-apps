@@ -26,7 +26,6 @@
   },
   "prizes": {
     "finishPrints": 2,
-    "mostCards": 3,
     "cardWantsFrom": 2,
     "cardWantsTo": 4,
     "cardPaysMore": 50

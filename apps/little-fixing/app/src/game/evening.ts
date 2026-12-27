@@ -27,6 +27,15 @@ export function createStall(village: Village) {
   /** Whether the rule would still take it: not once it is over, nor if what they picked up has gone out of the box since. */
   const isGood = (save: Save, { stall, answers }: Evening) => stallClosed(village, save, stall, answers).save !== save
 
+  /** Whoever comes, for what you have put out. Nobody at all when that is nothing. */
+  function drawn(save: Save): Evening | null {
+    const stall = stallDay(village, save)
+    return stall.talkers.length === 0 ? null : { day: save.day, stall, people: whoStops(village, save, stall.talkers), answers: [], takings: null }
+  }
+
+  /** Somebody has had an answer tonight, so what is on the table is on the table. */
+  const hasBegun = (save: Save): boolean => evening?.day === save.day && evening.answers.length > 0 && isGood(save, evening)
+
   /** You leave the rest to whoever minds it, who tells everybody what is on the ticket. */
   function closed(from: Evening, save: Save): Evening {
     const after = stallClosed(village, save, from.stall, from.answers).save
@@ -34,14 +43,13 @@ export function createStall(village: Village) {
   }
 
   return {
+    hasBegun,
+
     /** Tonight’s, as you left it. Null when there is no stall now, or nothing in the box to put on it. */
     tonight(save: Save): Evening | null {
-      if (evening?.day === save.day && isGood(save, evening))
+      if (hasBegun(save))
         return evening
-      const stall = stallDay(village, save)
-      if (!openPitch(save) || stall.talkers.length === 0)
-        return null
-      evening = { day: save.day, stall, people: whoStops(village, save, stall.talkers), answers: [], takings: null }
+      evening = openPitch(save) ? drawn(save) : null
       return evening
     },
 
@@ -61,7 +69,11 @@ export function createStall(village: Village) {
     packUp(save: Save): Outcome | null {
       if (evening?.day !== save.day)
         return null
-      const outcome = stallPackedUp(village, save, evening.stall, evening.answers)
+      // You may have changed your mind about what goes out, if nobody had their answer yet.
+      const tonight = evening.answers.length > 0 ? evening : drawn(save)
+      if (!tonight)
+        return null
+      const outcome = stallPackedUp(village, save, tonight.stall, tonight.answers)
       return outcome.save === save ? null : outcome
     },
 
@@ -82,4 +94,4 @@ export function createStall(village: Village) {
 
 export type StallKeeper = ReturnType<typeof createStall>
 /** As much of it as the page needs. */
-export type Stall = Pick<StallKeeper, 'tonight' | 'withAnswer' | 'closed' | 'keep'>
+export type Stall = Pick<StallKeeper, 'hasBegun' | 'tonight' | 'withAnswer' | 'closed' | 'keep'>

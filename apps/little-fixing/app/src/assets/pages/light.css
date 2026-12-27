@@ -101,14 +101,14 @@
     margin-left: 0.5rem;
   }
 
-  .lf-said {
+  .lf-exchange {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0.375rem 0.875rem;
     font-size: var(--text-lg);
     line-height: var(--text-lg--line-height);
   }
-  .lf-said > dt {
+  .lf-exchange > dt {
     color: var(--color-primary);
   }
 

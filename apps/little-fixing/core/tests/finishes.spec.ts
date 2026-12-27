@@ -3,9 +3,10 @@ import { describe, expect, it } from 'vitest'
 import { printCopy } from '../src/play/doing'
 import { passTime } from '../src/rules/day'
 import { addFinish, copyKey, copySells, countInTheBox, finishesLeft, readCopy } from '../src/rules/finishes'
+import { stallDay } from '../src/rules/haggling'
 import { canHaveAFinish, FOR_THE_STALL, startSale, whyNotSale } from '../src/rules/printing'
 import { decodeSave } from '../src/rules/save'
-import { closeStall, stallDay } from '../src/rules/stall'
+import { closeStall } from '../src/rules/stall'
 import { village } from '../src/rules/village'
 import { boxOf, fitted, saveWith } from './save-with'
 
@@ -97,9 +98,9 @@ describe('a copy in a finish', () => {
   })
 
   it('cannot be sold from a box that only has plain ones left', () => {
-    // 1. Set up: a customer with money holding silk eggs, out of a box that had some, and a box with only plain ones in
+    // 1. Set up: a collector holding silk eggs, out of a box that had some, and a box with only plain ones in
     const save = { ...withSilk, stock: { 'dragon-eggs in silk': 1 }, minute: 1100 }
-    const evening = { talkers: stallDay(village, save).talkers.map(talker => ({ ...talker, limit: 99 })), quietly: [] }
+    const evening = { talkers: stallDay(village, save).talkers.map(talker => ({ ...talker, kind: 'collector' as const })), quietly: [] }
     const plain = { ...save, stock: { 'dragon-eggs': 1 } }
 
     // 2. Do one thing: sell them out of each box

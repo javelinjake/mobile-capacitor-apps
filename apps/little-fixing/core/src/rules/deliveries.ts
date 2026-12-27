@@ -32,11 +32,11 @@ export function plasticsByVan({ plastics }: Village, save: Save): Village['plast
 }
 
 /**
- * The finishes somebody sells. Beach is not one of them. There are none on the slip until you have a stall, because that is
- * all they are for: nobody is sold a £24 spool with nowhere to use it.
+ * The finishes somebody sells. Beach is not one of them. There are none on the slip until you have a stall, or
+ * something to print for no reason at all, because that is all they are for: nobody is sold a £24 spool with nowhere to use it.
  */
 export function finishesByVan({ finishes }: Village, save: Save): (Finish & { costs: number })[] {
-  return hasStall(save) ? finishes.filter((finish): finish is Finish & { costs: number } => finish.costs !== undefined) : []
+  return hasStall(save) || save.designs.length > 0 ? finishes.filter((finish): finish is Finish & { costs: number } => finish.costs !== undefined) : []
 }
 
 export const CABLE_POST = 'cable-post'

@@ -35,6 +35,10 @@ export type Page
     /** What goes on the shelf in your bedroom, and in Pat’s window. */
     | { kind: 'home-shelf' }
     | { kind: 'pats-window' }
+    /** The cards on the notice board. */
+    | { kind: 'board' }
+    /** Every drawing you have, and what you have made from them. */
+    | { kind: 'drawings' }
     /** Something off the kerb, on the bench in your room. */
     | { kind: 'apart', thing: string }
     | { kind: 'bedtime' }
