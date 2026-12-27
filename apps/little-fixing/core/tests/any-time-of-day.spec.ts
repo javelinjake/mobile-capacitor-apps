@@ -50,6 +50,20 @@ describe('the time of year', () => {
   })
 })
 
+describe('where something goes', () => {
+  it('is never only “the café”, because Great Wobbling has one as well, and you may be holding it at home', () => {
+    // 1. Set up: where every part goes, as the bottom line and the notebook put it
+    const places = Object.values(partWords).map(({ where }) => where)
+
+    // 2. Do one thing: look for a café with no name
+    const wrong = places.filter(where => where.includes('the café'))
+
+    // 3. Check: there is none, and the one up the mountain goes by its own
+    expect(wrong).toEqual([])
+    expect(places).toContain('outside the Spirit Level')
+  })
+})
+
 describe('what you see as you measure', () => {
   it('is never in anybody’s own voice, because it comes up with no name on it', () => {
     // 1. Set up: what is said about every part once it is measured, down the line as well

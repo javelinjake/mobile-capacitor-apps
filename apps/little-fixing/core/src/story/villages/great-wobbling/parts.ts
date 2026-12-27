@@ -10,7 +10,7 @@ export const parts: Record<string, PartWords> = {
   'table-feet': {
     thing: 'the café tables',
     carry: 'the table feet',
-    where: 'outside the café',
+    where: 'outside the Spirit Level',
     broken: 'Tables with no feet on. When you walk past, they come with you. They seem to think you’re the waiter.',
     asks: [
       dot('It’s the tables. They slide. I put down one cup of tea yesterday, and it did three people.'),
@@ -25,7 +25,7 @@ export const parts: Record<string, PartWords> = {
   'coat-hooks': {
     thing: 'the coat rail',
     carry: 'the coat hooks',
-    where: 'in the café',
+    where: 'in the Spirit Level',
     broken: 'A row of holes, with no hooks in. All the coats are on the floor. They go up and down it together.',
     asks: [
       stan('The coat hooks have come off. When we lean that way, the coats go that way. Then we all go and get them.'),
@@ -85,7 +85,7 @@ export const parts: Record<string, PartWords> = {
   'cocoa-tap': {
     thing: 'the cocoa urn',
     carry: 'the tap',
-    where: 'in the café',
+    where: 'in the Spirit Level',
     broken: 'An urn of cocoa, with a cork in it. There’s a note on the cork that says “PLEASE”.',
     asks: [
       dot('The tap’s gone on the cocoa. There’s eleven pints in there, boiling, and one cork between it and us.'),
@@ -100,7 +100,7 @@ export const parts: Record<string, PartWords> = {
   'telescope-clamp': {
     thing: 'the telescope',
     carry: 'the clamp',
-    where: 'outside the café',
+    where: 'outside the Spirit Level',
     broken: 'A telescope on a post, looking straight down at its own foot. There’s nothing to hold it up.',
     asks: [
       stan('It’s the telescope. You put your eye to it, and it nods off. All I’ve ever seen in it is the deck.'),
@@ -130,7 +130,7 @@ export const parts: Record<string, PartWords> = {
   'picnic-box-latch': {
     thing: 'the picnic box',
     carry: 'the latch',
-    where: 'in the café',
+    where: 'in the Spirit Level',
     broken: 'A picnic box that won’t stay shut. It’s got two mugs in it, two plates, and thirty years of dust.',
     asks: [
       dot('That box won’t shut. It’s for picnics. We’ve never been on one. I keep it ready, in case Stan feels up to it.'),
@@ -145,7 +145,7 @@ export const parts: Record<string, PartWords> = {
   'stilt-braces': {
     thing: 'the big stilt',
     carry: 'the braces',
-    where: 'at the front of the café’s deck',
+    where: 'on the deck of the Spirit Level',
     broken: 'The top of the biggest stilt. There are holes in it for two braces. There’s a mop, doing its best.',
     asks: [
       stan('It’s the big stilt. It ought to have braces on. That’s why we lean. I’ve known since I was nine.'),
