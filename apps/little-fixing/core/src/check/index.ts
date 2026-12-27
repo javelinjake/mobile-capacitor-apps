@@ -6,6 +6,7 @@ import { customers } from '../story/customers'
 import { LONGEST_LINE } from '../story/types'
 import { villageCustomers } from '../story/villages'
 import { checkApart } from './apart'
+import { checkBigDays } from './big-days'
 import { checkBlocks } from './blocks'
 import { suits } from './clues'
 import { checkCustomers } from './customers'
@@ -20,6 +21,7 @@ import { reach, waitsFor } from './reach'
 import { checkOtherVillage } from './villages'
 
 export { checkApart } from './apart'
+export { bigDaysToMake, checkBigDays } from './big-days'
 export { checkBlocks } from './blocks'
 export { suits } from './clues'
 export { checkCustomers, seemsLike } from './customers'
@@ -58,6 +60,7 @@ export function checkVillage(village: Village, words: Words): string[] {
     ...checkPuzzles(village),
     ...checkApart(),
     ...checkQuests(village, reached),
+    ...checkBigDays(village),
     ...villages.flatMap(one => checkOtherVillage(village, one)),
     ...checkCustomers([...customers, ...villageCustomers]),
     ...checkGames(village),

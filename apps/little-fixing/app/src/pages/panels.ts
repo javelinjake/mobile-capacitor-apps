@@ -3,6 +3,7 @@ import type { PageKind, PageProps, PageRoom } from '@/components/page-props'
 import { ApartPanel } from './ApartPanel'
 import { BedtimePanel } from './BedtimePanel'
 import { BenchPanel } from './BenchPanel'
+import { BigDayPanel } from './BigDayPanel'
 import { BoardPanel } from './BoardPanel'
 import { ClawPanel } from './ClawPanel'
 import { ControlsPanel } from './ControlsPanel'
@@ -68,5 +69,6 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   'home-shelf': { room: 'whole', Page: HomeShelfPanel },
   'pats-window': { room: 'whole', Page: PatsWindowPanel },
   'shells': { room: 'whole', Page: ShellsPanel },
+  'big-day': { room: 'whole', Page: BigDayPanel },
   ...playtestPage,
 }

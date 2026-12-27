@@ -1,0 +1,26 @@
+{
+  "heats": 3,
+  "sails": ["in", "half", "out"],
+  "weights": ["front", "middle", "back"],
+  "hulls": ["wide", "long", "twin"],
+  "winds": ["ahead", "across", "behind"],
+  "waters": {
+    "flat": { "hull": { "long": 3, "twin": 1.5, "wide": 0 }, "weight": { "middle": 1.5, "front": 0.5, "back": 0.5 } },
+    "chop": { "hull": { "wide": 3, "long": 1.5, "twin": 0 }, "weight": { "back": 1.5, "middle": 0.7, "front": 0 } },
+    "rollers": { "hull": { "twin": 3, "wide": 1.5, "long": 0 }, "weight": { "front": 1.5, "middle": 0.7, "back": 0 } }
+  },
+  "sail": {
+    "ahead": { "in": 4, "half": 2, "out": 0 },
+    "across": { "half": 4, "in": 1, "out": 1 },
+    "behind": { "out": 4, "half": 2, "in": 0 }
+  },
+  "names": ["Loose Screw", "Second Layer", "Nearly Level", "Good Enough", "Stringy", "Not A Bath Toy", "Slightly Warped", "Four Hours Forty"],
+  "others": ["Dov", "Wren", "Noor", "Fitz", "Len"],
+  "form": [7.3, 6.1, 4.9, 3.7, 2.7],
+  "onTheDay": 0.4,
+  "points": [6, 5, 4, 3, 2, 1],
+  "seconds": { "slowest": 18, "aPoint": 0.62 },
+  "wobble": { "least": 0.4, "slow": 0.055, "quick": 0.024 },
+  "stops": { "who": "Len", "times": 3, "by": 0.9 },
+  "moments": { "leads": 0.2, "last": 0.46, "near": 0.76 }
+}

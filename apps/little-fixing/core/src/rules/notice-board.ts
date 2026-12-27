@@ -58,17 +58,19 @@ function drawCard(village: Village, save: Save, cards: readonly Card[], id: stri
   const wantsAFinish = isSpecial && hasStall(save) && (drawings.length === 0 || dice.int(0, 1) === 1)
   const inPLA = usual.filter(({ id: item }) => salePlastic(village, save, item) === FINISHES_ARE)
   const choices: readonly Item[] = wantsAFinish ? inPLA : isSpecial && drawings.length > 0 ? drawings : usual
-  const who = writers(village, save).filter(name => !cards.some(card => card.who === name))
-  if (choices.length === 0 || who.length === 0)
+  if (choices.length === 0)
     return null
   const { id: item, sells } = dice.pick(choices)
   // Nobody asks for one of what you made for them in the first place.
   const owner = village.parts.find(part => part.id === item)?.who
+  const who = writers(village, save).filter(name => name !== owner && !cards.some(card => card.who === name))
+  if (who.length === 0)
+    return null
   const finish = wantsAFinish ? dice.pick(village.finishes.filter(({ costs }) => costs !== undefined)).id : undefined
   const count = dice.int(fewest, finish || isSpecial ? Math.min(2, most) : most)
   return {
     id,
-    who: dice.pick(who.filter(name => name !== owner)),
+    who: dice.pick(who),
     item,
     count,
     ...(finish ? { finish } : {}),

@@ -4,8 +4,8 @@ import { guide } from '../src/play/guide'
 import { presentOn, presentsOut } from '../src/play/presents'
 import { talkLabel, talkTo } from '../src/play/talk'
 import { whatsOn } from '../src/play/whats-on'
-import { copyKey } from '../src/rules/finishes'
 import { sleep } from '../src/rules/day'
+import { copyKey } from '../src/rules/finishes'
 import { stallDay } from '../src/rules/haggling'
 import { givePresent, hasHadTheirs, howItSuits, presentsGiven, putPresentBack, takeAsPresent, toGive, wishers, wishOf } from '../src/rules/presents'
 import { decodeSave } from '../src/rules/save'
@@ -126,8 +126,8 @@ describe('a present', () => {
   })
 
   it('is let slip once, by somebody with nothing else to say, and only if you have a drawing to make it from', () => {
-    // 1. Set up: a quiet morning with a page of drawings, and one with none
-    const [withSome, withNone] = [quiet(), quiet({ designs: [] })]
+    // 1. Set up: a quiet morning with no big day near it and a page of drawings, and one with none
+    const [withSome, withNone] = [quiet({ day: 48 }), quiet({ day: 48, designs: [] })]
 
     // 2. Do one thing: stop and talk to Joyce, twice, and once with nothing to print
     const first = talkTo(village, withSome, 'Joyce')

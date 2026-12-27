@@ -1,12 +1,14 @@
 import type { Village } from '../rules/types'
-import type { Line } from '../story'
+import type { Line, Says } from '../story'
 import { FOR_THE_JAR, THINGS } from '../games/apart'
 import { BREAKS } from '../games/breaks'
 import { DUCKS } from '../games/ducks'
 import { rooms } from '../places/rooms'
+import { bigDayGiven } from '../play/big-days'
+import { setUps } from '../rules/big-day-set-ups'
 import { everyPart } from '../rules/items'
 import { newSave } from '../rules/save'
-import { aCopy, afterAGo, announcements, atTheParty, bathOf, broughtRound, chats, customers, doingItAgain, duckLines, fill, goesBackwards, heardAtHome, idle, kindWords, mistakeWords, neatNote, neatWords, nest, nobodySays, noRing, orderNotes, partWords, prizeCalled, prizeGoes, propsOff, questWords, rewardWords, ringPrinted, scenes, settleIt, teaches, theySay, told, villageCustomers, villageStories, wentWrong } from '../story'
+import { aCopy, afterAGo, announcements, atTheParty, bathOf, bigDayWords, broughtRound, chats, customers, doingItAgain, duckLines, fill, goesBackwards, heardAtHome, idle, kindWords, mistakeWords, neatNote, neatWords, nest, nobodySays, noRing, orderNotes, partWords, prizeCalled, prizeGoes, propsOff, questWords, rewardWords, ringPrinted, scenes, settleIt, teaches, theySay, told, villageCustomers, villageStories, wentWrong } from '../story'
 import * as kerb from '../story/kerb'
 import { given } from '../story/quests/gifts'
 import { onTheBeach } from './beach'
@@ -83,6 +85,24 @@ function onThePier(): Said[] {
   ]
 }
 
+const listed = (says: string | readonly string[] | undefined) => [says ?? []].flat()
+const everybodys = (says: Says): string[] => Object.values(says).flatMap(listed)
+
+/** A big day’s own words, and what the game says as you are given what there is for it. */
+function onTheBigDays(): Said[] {
+  return Object.entries(bigDayWords).flatMap(([id, { news, morning, starts, next, asks, brought, lent, things, ends, left, before, during, after, nextDay, missed, prints, answers = {}, also = {} }]) => {
+    const { host, ends: gives, prints: toMake } = setUps[id] ?? { host: 'Bex' as const, ends: {}, prints: [] }
+    return [
+      ...each(id, [morning, starts, next, ...[news, before, during, after, nextDay, missed].flatMap(everybodys)]),
+      ...lines(id, [...asks, ...brought, ...lent, ...left, ...Object.values(answers).flat(), ...Object.values(also).flat()]),
+      ...each(id, Object.values(things).flatMap(({ label, before: first, after: then }) => [label, first, then])),
+      ...each(id, [...Object.values(prints).flatMap(({ carry, about }) => [carry, about]), ...toMake.map(({ name }) => name)]),
+      ...Object.values(ends).flatMap(end => [...each(id, [end.inShort, ...[end.after, end.nextDay, end.lastYear].flatMap(everybodys)]), ...lines(id, end.says)]),
+      ...Object.values(gives).flatMap(gifts => lines(id, bigDayGiven(host, gifts))),
+    ]
+  })
+}
+
 /** What is off the kerb, every bit of it, and how it broke. */
 function onTheKerb(): Said[] {
   const { firstUnderArm, underArm, skipEmpty, TAP_ONE, BACK_TO_IT, ALL_OUT, notThat } = kerb
@@ -129,6 +149,7 @@ export function villageWords(village: Village): Words {
       ...onThePier(),
       ...onTheKerb(),
       ...yoursToGive(),
+      ...onTheBigDays(),
     ],
   }
 }

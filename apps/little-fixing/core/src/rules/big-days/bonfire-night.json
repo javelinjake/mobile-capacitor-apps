@@ -1,0 +1,37 @@
+{
+  "host": "Noor",
+  "comes": [
+    { "who": "Noor", "room": "harbour", "at": [22, 18], "facing": "right" },
+    { "who": "Dov", "room": "harbour", "at": [38, 19], "facing": "left" },
+    { "who": "Joyce", "room": "harbour", "at": [21, 18], "facing": "up" },
+    { "who": "Fitz", "room": "harbour", "at": [19, 18], "facing": "right" },
+    { "who": "Wren", "room": "harbour", "at": [27, 18], "facing": "up" },
+    { "who": "Marta", "room": "harbour", "at": [29, 18], "facing": "up" },
+    { "who": "Arthur", "room": "harbour", "at": [25, 20], "facing": "up" },
+    { "who": "Mrs Lall", "room": "harbour", "at": [31, 18], "facing": "up" },
+    { "who": "Bex", "room": "harbour", "at": [33, 18], "facing": "up" },
+    { "who": "Len", "room": "harbour", "at": [35, 18], "facing": "up" },
+    { "who": "Pat", "room": "harbour", "at": [34, 16], "facing": "left" },
+    { "who": "Dev", "room": "harbour", "at": [32, 16], "facing": "left" },
+    { "who": "Ines", "room": "harbour", "at": [34, 14], "facing": "left" },
+    { "who": "Mags", "room": "harbour", "at": [36, 19], "facing": "left" },
+    { "who": "Olwen", "room": "harbour", "at": [40, 19], "facing": "left" },
+    { "who": "Mr Cole", "room": "harbour", "at": [35, 12], "facing": "left" },
+    { "who": "Tomasz", "room": "harbour", "at": [29, 20], "facing": "up" },
+    { "who": "Sunita", "room": "harbour", "at": [33, 20], "facing": "up" },
+    { "who": "Kit", "room": "harbour", "at": [14, 20], "facing": "right" }
+  ],
+  "things": [
+    { "id": "rack", "room": "harbour", "at": [22, 9, 4, 1], "tap": [22, 8, 4, 1], "starts": true },
+    { "id": "guy", "room": "harbour", "at": [25, 17, 2, 1], "tap": [25, 16, 2, 1] }
+  ],
+  "prints": [{ "id": "guys-hat", "name": "A top hat, for the guy", "plastic": "PLA", "minutes": 45 }],
+  "takes": { "minutes": 45, "seconds": 210 },
+  "endsAt": { "room": "harbour", "at": [24, 18], "facing": "up" },
+  "ends": {
+    "everybody": [{ "finish": "wood" }],
+    "most": [{ "spool": "PETG" }],
+    "few": [{ "stamps": 2 }],
+    "left": []
+  }
+}

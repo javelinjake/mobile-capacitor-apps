@@ -21,6 +21,7 @@ import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
 import { atTheTubs, pickedUpFrom, tubsLabel, washedUpLabel } from './beach'
 import { lookOf, neatly } from './bench'
+import { bigDayThingLabel, pressBigDayThing } from './big-days'
 import { isBeside, lookInto } from './finding'
 import { backAt, doesNow } from './games'
 import { jobState } from './job-state'
@@ -92,6 +93,7 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'quest': return 'Have a look'
     case 'washed-up': return washedUpLabel(save, use)
     case 'sorting': return tubsLabel(save)
+    case 'big-day': return bigDayThingLabel(save, use.day, use.thing)
     case 'kerb': return kerbLabel(save, use.from)
     case 'workbench': return workbenchLabel(save)
   }
@@ -175,6 +177,7 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'workbench': return atTheWorkbench(save)
     case 'washed-up': return pickedUpFrom(save, use)
     case 'sorting': return atTheTubs(save, people)
+    case 'big-day': return pressBigDayThing(village, save, use.day, use.thing)
   }
 }
 

@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { boxPays, find, findItem, isDesign, isUnsigned, madeInWords, noteFor, pounds, village } from '@ld/little-fixing-core'
+import { bigDays, boxPays, find, findItem, forADay, inASentence, isDesign, isUnsigned, madeInWords, noteFor, pounds, village } from '@ld/little-fixing-core'
 import { Icon } from '@/components/Icon'
 import { listOf } from '@/lib/several'
 import { titleOf, whyNotPrint } from './wanted'
@@ -9,6 +9,7 @@ import { shortReason } from './words'
 const isDrawing = ({ for: whoFor, item }: Wanted) => whoFor === 'stall' && isDesign(village, item)
 const GROUPS: { title: string, has: (thing: Wanted) => boolean }[] = [
   { title: 'Somebody asked', has: ({ for: whoFor }) => whoFor === 'job' },
+  { title: 'For a big day', has: ({ for: whoFor }) => whoFor === 'day' },
   { title: 'Laid out already', has: ({ for: whoFor }) => whoFor === 'plate' },
   { title: 'Boxes', has: ({ for: whoFor }) => whoFor === 'box' || whoFor === 'big' },
   { title: 'Your drawings', has: isDrawing },
@@ -69,6 +70,8 @@ function forWhom(save: Save, { item, items, for: whoFor, box, count }: Wanted): 
       return 'For whoever wrote the note'
     return pieces ? `For ${who}, ${count} to go` : `For ${who}`
   }
+  if (whoFor === 'day')
+    return `For ${inASentence(bigDays.find(({ id }) => id === forADay(item)!.day)!.name)}`
   if (whoFor === 'plate')
     return listOf(village, items)
   return box ? `${noteFor(box).from}, ${pounds(boxPays(box))}` : `${count === 0 ? 'None' : count} in the box, ${pounds(findItem(village, item).sells)}`

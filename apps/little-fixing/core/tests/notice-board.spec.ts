@@ -88,6 +88,18 @@ describe('the notice board', () => {
     expect([later!.has('Dov'), later!.has('Ines')]).toEqual([true, false])
   })
 
+  it('goes without a card on a morning when the only person who could write one made the thing in the first place', () => {
+    // 1. Set up: a village with one person to write a card, and one thing you know how to make, which was that person’s
+    const alone = { ...village, everyday: [], parts: village.parts.filter(({ id }) => id === 'gate-handle') }
+    const save = saveWith({ day: 4, open: ['home', 'street'], fitted: fitted('gate-handle') })
+
+    // 2. Do one thing: wake up
+    const after = morningCards(alone, save)
+
+    // 3. Check: nobody asks for one of their own, and the morning comes all the same
+    expect(after.cards).toEqual([])
+  })
+
   it('has something different to say about each of the next few you see to', () => {
     // 1. Set up: plenty in the box
     let save = spring({ stock: { 'dragon-eggs': 99 } })

@@ -136,14 +136,27 @@ describe('somebody who goes where their words are', () => {
   })
 
   it('is Bex, behind the stall on a Saturday from when it opens until it shuts', () => {
-    // 1. Set up: a Saturday in July and the Sunday after it with everything mended, before five, at five, just before ten and at ten
-    const saves = [20, 21].flatMap(day => [16.9, 17, 21.9, 22].map(hour => nearlyDone([], [], { day, minute: hour * 60 })))
+    // 1. Set up: a Saturday in February, with nothing else on, and the Sunday after it, with everything mended, before five, at five,
+    // just before ten and at ten
+    const saves = [69, 70].flatMap(day => [16.9, 17, 21.9, 22].map(hour => nearlyDone([], [], { day, minute: hour * 60 })))
 
     // 2. Do one thing: look for her each time
     const found = saves.map(save => roomOf(save, 'Bex'))
 
     // 3. Check: on the pier for the stall, and home after it
     expect(found).toEqual(['shop', 'pier', 'pier', 'kitchen', 'shop', 'shop', 'kitchen', 'kitchen'])
+  })
+
+  it('is Bex, away from the Fete when the stall opens, and at the stall until the Longest Night does', () => {
+    // 1. Set up: with everything mended, the Fete just before it closes and as it does, and the afternoon of the Longest Night an hour
+    // before it opens and as it does
+    const saves = [[20, 16.9], [20, 17], [55, 15], [55, 16]].map(([day, hour]) => nearlyDone([], [], { day, minute: hour! * 60 }))
+
+    // 2. Do one thing: look for her each time
+    const found = saves.map(save => roomOf(save, 'Bex'))
+
+    // 3. Check: she is never at one while you are wanted at the other
+    expect(found).toEqual(['street', 'pier', 'pier', 'street'])
   })
 
   it('is Joyce, three pots of tea into her stay when you bring the end caps', () => {

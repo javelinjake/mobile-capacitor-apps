@@ -1,0 +1,45 @@
+{
+  "host": "Arthur",
+  "comes": [
+    { "who": "Arthur", "room": "street", "at": [30, 12], "facing": "down" },
+    { "who": "Bex", "room": "kitchen", "at": [2, 2], "facing": "left" },
+    { "who": "Pat", "room": "post-office", "at": [8, 1], "facing": "left" },
+    { "who": "Sunita", "room": "cafe", "at": [2, 2], "facing": "left" },
+    { "who": "Dev", "room": "flats", "at": [3, 9], "facing": "up" },
+    { "who": "Mrs Lall", "room": "flats", "at": [10, 2], "facing": "up" },
+    { "who": "Wren", "room": "street", "at": [18, 12], "facing": "right" },
+    { "who": "Marta", "room": "street", "at": [24, 11], "facing": "down" },
+    { "who": "Len", "room": "street", "at": [21, 16], "facing": "up" },
+    { "who": "Joyce", "room": "allotments", "at": [26, 10], "facing": "left" },
+    { "who": "Fitz", "room": "allotments", "at": [22, 17], "facing": "up" },
+    { "who": "Tomasz", "room": "works", "at": [37, 17], "facing": "right" },
+    { "who": "Mr Cole", "room": "arcade", "at": [11, 8], "facing": "left" },
+    { "who": "Kit", "room": "arcade", "at": [8, 7], "facing": "right" },
+    { "who": "Noor", "room": "harbour", "at": [11, 10], "facing": "right" },
+    { "who": "Mags", "room": "harbour", "at": [15, 11], "facing": "up" },
+    { "who": "Cyril", "room": "clock-tower", "at": [7, 13], "facing": "left" }
+  ],
+  "things": [
+    { "id": "kitchen", "room": "kitchen", "at": [0, 1, 1, 1], "tap": [0, -1, 1, 2], "starts": true },
+    { "id": "post-office", "room": "post-office", "at": [4, 0, 1, 1], "tap": [3, -4, 2, 4], "starts": true },
+    { "id": "cafe", "room": "cafe", "at": [0, 2, 1, 1], "tap": [0, 0, 1, 2], "starts": true },
+    { "id": "flats", "room": "flats", "at": [3, 8, 2, 1], "tap": [3, 7, 2, 1], "starts": true },
+    { "id": "allotments", "room": "allotments", "at": [24, 9, 1, 1], "tap": [24, 8, 1, 1], "starts": true },
+    { "id": "station", "room": "station", "at": [14, 6, 2, 1], "tap": [14, 5, 2, 1], "starts": true },
+    { "id": "works", "room": "works", "at": [38, 17, 1, 1], "tap": [38, 16, 1, 1], "starts": true },
+    { "id": "arcade", "room": "arcade", "at": [9, 8, 1, 1], "tap": [9, 7, 1, 1], "starts": true },
+    { "id": "harbour", "room": "harbour", "at": [13, 9, 1, 1], "tap": [12, 4, 3, 5], "starts": true },
+    { "id": "much-rattling", "room": "clock-tower", "at": [5, 13, 1, 1], "tap": [5, 12, 1, 1], "starts": true }
+  ],
+  "prints": [
+    { "id": "clock-key", "name": "A winding key", "plastic": "PLA", "minutes": 25 }
+  ],
+  "takes": { "minutes": 10, "seconds": 240 },
+  "ends": {
+    "nine": [{ "finish": "wood" }, { "spool": "PETG" }, { "spool": "PLA" }],
+    "most": [{ "spool": "PETG" }, { "spool": "PLA" }],
+    "some": [{ "spool": "PLA" }],
+    "few": [{ "stamps": 3 }]
+  },
+  "isAllOver": true
+}
