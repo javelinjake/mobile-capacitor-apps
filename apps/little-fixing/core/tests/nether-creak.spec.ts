@@ -6,6 +6,7 @@ import { rooms } from '../src/places/rooms'
 import { goesRound, landsProperly, takeTheFerry, windsItself } from '../src/play/ferry'
 import { labelFor, press } from '../src/play/press'
 import { sceneIn } from '../src/play/scenes'
+import { isMillTurning } from '../src/rules/mill-power'
 import { village } from '../src/rules/village'
 import { arriving, partsOf, villageCalled } from '../src/rules/villages'
 import { waysFrom } from '../src/rules/walk'
@@ -131,5 +132,16 @@ describe('the big wheel', () => {
 
     // 3. Check: nothing until there is a new one in, and then the last scene
     expect(due).toEqual([null, { kind: 'finale', village: 'nether-creak' }])
+  })
+  it('goes round once everybody has seen it start, or by the next morning when something else is still not right', () => {
+    // 1. Set up: no gear, the gear in today, the same once the last scene has been, and the morning after without one
+    const inOn = (day: number, seen: string[] = []) => ({ fitted: { ...fitted('mill-wheel'), 'mill-wheel': { ...fitted('mill-wheel')['mill-wheel']!, day } }, day: 60, seen })
+    const days = [{ ...inOn(60), fitted: {} }, inOn(60), inOn(60, ['nether-creak-mended']), inOn(59)]
+
+    // 2. Do one thing: look at the wheel
+    const turning = days.map(isMillTurning)
+
+    // 3. Check: it never starts by itself, behind your back, on the day
+    expect(turning).toEqual([false, false, true, true])
   })
 })
