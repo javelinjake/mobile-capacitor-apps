@@ -13,10 +13,13 @@ import { paintPrize } from './prizes'
 export const STALL_TALL = 62
 const [TOP, TABLE] = [15, 39]
 
+/** There is a street lamp in front of the left of the hoopla, and it has been there longer. */
+const PAST_THE_LAMP = 28
+
 type OnIt = (brush: Brush, wide: number, table: number) => void
 
-/** `sign` hangs from the awning, and `on` is what stands on the table, from its back edge at `table`. */
-function paintStall(wide: number, colour: 0 | 1 | 2, sign: string, on: OnIt) {
+/** `sign` is on the cloth, in the middle of what is right of `from`, and `on` is what stands on the table, from its back edge at `table`. */
+function paintStall(wide: number, colour: 0 | 1 | 2, sign: string, on: OnIt, from = 0) {
   const party = partyNow()
   const main = party[colour]!
   return picture(wide, STALL_TALL + 2, (brush) => {
@@ -32,7 +35,7 @@ function paintStall(wide: number, colour: 0 | 1 | 2, sign: string, on: OnIt) {
     box(brush, main, 1, TABLE + 8, wide - 2, 3)
     for (let x = 6; x < wide - 3; x += 9)
       box(brush, 'rgba(32, 18, 58, 0.18)', x, TABLE + 8, 2, 14)
-    writeMiddle(brush, sign, 0, TABLE + 14, wide, PLUM)
+    writeMiddle(brush, sign, from, TABLE + 14, wide - from, PLUM)
     on(brush, wide, TABLE + 5)
     awning(brush, 0, 0, wide, main, TOP - 1, party[3])
   })
@@ -65,7 +68,7 @@ export function paintHooplaStall(isOver: boolean) {
       paintPrize(brush, prize, x, table - 3)
     }
     paintRingLying(brush, isOver ? 20 : 24, table - (isOver ? 6 : 3), 17, 7, true)
-  })
+  }, PAST_THE_LAMP)
 }
 
 export function paintBearStall(isOver: boolean) {

@@ -1,8 +1,9 @@
 import type { Save } from '@ld/little-fixing-core'
 import { bigDayWords, regattaGame as game, slipWords } from '@ld/little-fixing-core'
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { chipsFor } from '@/features/big-days/regatta/words'
+import { useFollowedFocus } from '@/features/big-days/use-followed-focus'
 import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
 import { updatePrefs } from '@/lib/prefs'
 import { places } from '@/world/places'
@@ -65,6 +66,17 @@ function wrongIn({ water, winds }: game.Regatta): { boat: game.Boat, sails: game
     boat: { hull: game.HULLS.find(hull => hull !== best.hull)!, weight: game.WEIGHTS.find(weight => weight !== best.weight)! },
     sails: winds.map(wind => game.SAILS.find(sail => sail !== game.sailFor(wind))!),
   }
+}
+
+/** Two rows, and an arrow to press. */
+function Rows({ outlined }: { outlined: string }) {
+  const follow = useFollowedFocus(outlined)
+  return (
+    <div className="lf-matted">
+      <button type="button" onClick={follow}>arrow</button>
+      {['hull', 'nut'].map(row => <button key={row} type="button" data-picked={row === outlined || undefined}>{row}</button>)}
+    </div>
+  )
 }
 
 describe('the Regatta', () => {
@@ -262,6 +274,20 @@ describe('the Regatta', () => {
 
     // 3. Check: it was on each of them
     expect(went).toEqual(['Long', 'Middle', 'Ask Mags', 'Ready!'])
+  })
+
+  it('takes the keyboard along even when the picture moves before the arrow gets there', () => {
+    // 1. Set up: a page with a hull and a nut on it, and the outline on the hull
+    const { container, rerender } = render(<Rows outlined="hull" />)
+    const [arrowPressed] = container.querySelectorAll('button')
+
+    // 2. Do one thing: press an arrow, have the page drawn again for the water, and then have the outline move
+    fireEvent.click(arrowPressed!)
+    rerender(<Rows outlined="hull" />)
+    rerender(<Rows outlined="nut" />)
+
+    // 3. Check: the keyboard is on the nut
+    expect(document.activeElement?.textContent).toBe('nut')
   })
 
   it('has Kit say who gets the chips, unless it is you, and then you are told', () => {

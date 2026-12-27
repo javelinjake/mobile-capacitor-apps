@@ -8,12 +8,12 @@ import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
 import { createSlipPainter, planSlip } from '@/world/art/big-days/regatta/slip'
 import { BigDayPicture } from '../BigDayPicture'
-import { useFrames } from '../use-frames'
 import { useFollowedFocus } from '../use-followed-focus'
+import { useFrames } from '../use-frames'
 import { useKeptFocus } from '../use-kept-focus'
 import { useSprings } from '../use-springs'
 import { AskMags, OneOf } from './OneOf'
-import { HULL_WORDS, LONGEST_OF_THE_SLIP, said, slipPicture, TITLE, READY, WEIGHT_WORDS } from './words'
+import { HULL_WORDS, LONGEST_OF_THE_SLIP, READY, said, slipPicture, TITLE, WEIGHT_WORDS } from './words'
 
 const { HULLS, WEIGHTS } = game
 /** Where the arrows can be: a row to choose from, a row to choose from, and then the two buttons at the foot. */
@@ -40,7 +40,7 @@ export function Slip({ save, regatta, boat, yours, style, isCalm, change, ready,
   const [clock, setClock] = useState(0)
   const springs = useSprings({ dip: 0 }, isCalm)
   useKeptFocus()
-  const follow = useFollowedFocus()
+  const follow = useFollowedFocus(`${row} ${boat.hull} ${boat.weight}`)
   useFrames(!isCalm, seconds => setClock(clock + seconds))
 
   function pick(next: Partial<regattaGame.Boat>) {

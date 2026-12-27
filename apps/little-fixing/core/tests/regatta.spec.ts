@@ -30,6 +30,7 @@ describe('the Regatta', () => {
     // 3. Check: a different one first on every water, and a different one last
     expect(new Set(best.map(([first]) => first)).size).toBe(3)
     expect(new Set(best.map(order => order.at(-1))).size).toBe(3)
+    expect(best.every(([first, second], water) => wellSet(game.WATERS[water]!, first!) > wellSet(game.WATERS[water]!, second!))).toBe(true)
   })
 
   it('gives the chips to a boat that is wrong in every way there is', () => {
@@ -140,6 +141,23 @@ describe('the Regatta', () => {
     expect(new Set(after.map(({ who }) => who)).size).toBe(6)
     expect(after.reduce((sum, { points }) => sum + points, 0)).toBe(42)
     expect(after.map(({ points }) => points)).toEqual(after.map(({ points }) => points).toSorted((one, other) => other - one))
+  })
+
+  it('puts whoever did better in the last heat in front, when two have the same points', () => {
+    // 1. Set up: every village after three heats, and what order they came in at the end of the last
+    const days = villages.map(save => ({ save, regatta: game.regattaFor(save) }))
+    const sails = ['half', 'half', 'half'] as const
+
+    // 2. Do one thing: find everybody who is level with whoever is above them
+    const level = days.flatMap(({ save, regatta }) => {
+      const last = game.heatFor(save, regatta, 2, neverMind, 'half').boats.map(({ who }) => who)
+      const table = game.standings(save, regatta, neverMind, sails)
+      return table.flatMap(({ who, points }, index) => table[index - 1]?.points === points ? [last.indexOf(who) - last.indexOf(table[index - 1]!.who)] : [])
+    })
+
+    // 3. Check: it happens, and the one above was always the one in front
+    expect(level.length).toBeGreaterThan(20)
+    expect(Math.min(...level)).toBeGreaterThan(0)
   })
 
   it('has another kind of water every year, and all three of them in three years', () => {

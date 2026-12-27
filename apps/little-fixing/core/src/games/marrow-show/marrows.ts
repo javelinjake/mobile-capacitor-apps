@@ -44,11 +44,16 @@ function grown(dice: ReturnType<typeof bigDayDice>, wide: number): Sizes {
 export function showFor(save: Pick<Save, 'seed' | 'day'>): Show {
   // Rolled as if for the first year, so that every year is the next two.
   const first = bigDayDice({ seed: save.seed, day: 1 }, 'marrow-show', 'who').int(0, pairs.length - 1)
-  const pair = pairs[(first + yearOf(save.day)) % pairs.length]!
+  const pairOf = (year: number) => pairs[(first + year + pairs.length) % pairs.length]!
+  const [pair, before] = [pairOf(yearOf(save.day)), pairOf(yearOf(save.day) - 1)]
   const dice = bigDayDice(save, 'marrow-show')
   const [one, two] = [dice.pick(helpedPlaces[0]!), dice.pick(helpedPlaces[1]!)]
   const places = [one, two === one ? two + 1 : two]
-  const honest = dice.shuffle([...others, ...pairs.flat().filter(({ who }) => !pair.some(other => other.who === who)).map(({ who }) => who)] as Who[]).slice(0, OF_THEM - pair.length - 1)
+  // One of last year’s two is always back with a proper one, to say so.
+  const back = dice.pick(before).who as Who
+  const growers = [...others, ...pairs.flat().map(({ who }) => who)] as Who[]
+  const rest = growers.filter(who => who !== back && !pair.some(helper => helper.who === who))
+  const honest = dice.shuffle([back, ...dice.shuffle(rest).slice(0, OF_THEM - pair.length - 2)])
   honest.splice(1, 0, FITZ)
   const helpers = dice.shuffle(pair)
   const least = dice.int(smallest[0]!, smallest[1]!)

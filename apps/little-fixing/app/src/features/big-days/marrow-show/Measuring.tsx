@@ -42,7 +42,7 @@ export function Measuring({ save, show, notebook, at, lastYear, hasLongJaws, sty
   const has = done[at]!
   const left = MEASURES.filter(measure => !has.includes(measure))
   const isMarked = marked.includes(at)
-  const [saying, setSaying] = useState(() => said(firstWords(notebook, lastYear)))
+  const [saying, setSaying] = useState(() => said(firstWords(show, notebook, lastYear)))
   const [asked, setAsked] = useState(0)
   const [picked, setPicked] = useState<string | null>(null)
   const [clock, setClock] = useState(0)
@@ -163,8 +163,8 @@ export function Measuring({ save, show, notebook, at, lastYear, hasLongJaws, sty
   )
 }
 
-/** Whoever you found out last year gets to you first. Any other time it is only a very ordinary sky. */
-function firstWords({ done }: Notebook, lastYear: ReturnType<typeof game.remembered>) {
-  const [helper] = lastYear?.who ?? []
+/** Whoever you found out last year, and has another one on the table, gets to you first. Any other time it is only a very ordinary sky. */
+function firstWords(show: marrowGame.Show, { done }: Notebook, lastYear: ReturnType<typeof game.remembered>) {
+  const helper = lastYear?.who.find(who => show.some(marrow => marrow.who === who))
   return helper && done.every(one => one.length === 0) ? lastYearWords[helper as Helper][lastYear!.said ? 'said' : 'quiet'] : startWords
 }

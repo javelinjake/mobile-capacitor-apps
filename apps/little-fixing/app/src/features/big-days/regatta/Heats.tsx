@@ -39,7 +39,7 @@ export function Heats({ save, regatta, boat, style, isCalm, soFar, done, leave }
   const race = useRace(heat, isCalm)
   const [asked, setAsked] = useState<string | null>(null)
   useKeptFocus()
-  const follow = useFollowedFocus()
+  const follow = useFollowedFocus(`${row} ${sail}`)
 
   const { now, clock, shout, isOver, moment } = race
   const isOnTheLine = now === null

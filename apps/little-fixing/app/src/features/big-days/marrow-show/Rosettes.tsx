@@ -1,10 +1,10 @@
-import type { HowItWent, marrowGame, Save } from '@ld/little-fixing-core'
+import type { HowItWent, Line, marrowGame, Save } from '@ld/little-fixing-core'
 import type { CSSProperties, KeyboardEvent } from 'react'
 import type { ArtPoint, ArtSize } from '../BigDayPicture'
 import type { Notebook } from './MarrowShowPage'
 import type { Prize } from './prizes'
 import { marrowGame as game, joyceSays, placedWords, rosetteWords } from '@ld/little-fixing-core'
-import { useCallback, useRef, useState } from 'react'
+import { Fragment, useCallback, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
@@ -30,7 +30,7 @@ export function Rosettes({ save, show, notebook, style, isCalm, soFar, done, lea
   style: CSSProperties
   isCalm: boolean
   soFar: (how: HowItWent) => void
-  done: (how: HowItWent) => void
+  done: (how: HowItWent, also?: readonly Line[]) => void
   leave: () => void
   back: () => void
 }) {
@@ -57,6 +57,8 @@ export function Rosettes({ save, show, notebook, style, isCalm, soFar, done, lea
   const prize = stage === 'prizes' ? prizes[step]! : null
   const isLast = step === prizes.length - 1
 
+  const saysNothing = { rosettes, marked, isSaid: false }
+
   function give(at: number) {
     const has = rosettes.includes(at)
     haptics.tick('light')
@@ -71,6 +73,12 @@ export function Rosettes({ save, show, notebook, style, isCalm, soFar, done, lea
     const { helped } = going === null ? { helped: null } : show[going]!
     sound.play(helped ? `marrow-${helped.how}` : cut === null ? 'marrow-clap' : 'marrow-cut')
     haptics.tick(helped ? 'medium' : 'light')
+  }
+
+  /** Going now is saying nothing. If one of them came off with a piece, you were there for that. */
+  function slipAway() {
+    const popped = prizesFor(show, saysNothing).filter(({ going }) => going !== null && rosettes.includes(going))
+    done(howItWent(show, saysNothing), popped.map(({ line }) => line))
   }
 
   /** From here on it is settled, and shutting the page only misses the rest of the show. */
@@ -94,6 +102,7 @@ export function Rosettes({ save, show, notebook, style, isCalm, soFar, done, lea
       return judge(false)
     setPicked(null)
     setStage('whether')
+    soFar(howItWent(show, saysNothing))
     setSaying(markedWords(show, marked))
   }
 
@@ -146,7 +155,7 @@ export function Rosettes({ save, show, notebook, style, isCalm, soFar, done, lea
       give(marrowAt(painter.current.plan, x, y))
   }
 
-  const close = prize ? () => done(how) : leave
+  const close = prize ? () => done(how) : isGiving ? leave : slipAway
   const way = (id: string) => ({ 'data-way': id, 'data-main': picked === id || undefined, 'data-picked': picked === id || undefined })
   const isOnAnother = picked !== null && picked !== RIGHT
   return (
@@ -161,18 +170,19 @@ export function Rosettes({ save, show, notebook, style, isCalm, soFar, done, lea
       onKeyDown={onKeyDown}
       foot={prize
         ? <button type="button" className="btn btn-primary flex-1" onClick={onward}>{isLast ? THE_END : AND_THEN}</button>
+        // Two pairs and not one, or pressing Enter twice would be saying so by accident.
         : isGiving
           ? (
-              <>
+              <Fragment key="giving">
                 <button type="button" className="btn btn-outline flex-1 px-1" {...way(LEFT)} onClick={back}>{BACK}</button>
                 <button type="button" className={`btn ${isOnAnother ? 'btn-outline' : 'btn-primary'} flex-1 px-1`} aria-disabled={!isFull || undefined} {...way(RIGHT)} onClick={thatsTheOrder}>{THATS_THE_ORDER}</button>
-              </>
+              </Fragment>
             )
           : (
-              <>
+              <Fragment key="whether">
                 <button type="button" className="btn btn-outline flex-1 px-1" {...way(LEFT)} onClick={() => judge(false)}>{SAY_NOTHING}</button>
                 <button type="button" className="btn btn-outline flex-1 px-1" {...way(RIGHT)} onClick={() => judge(true)}>{SAY_SO}</button>
-              </>
+              </Fragment>
             )}
     >
       <div className="grid [&>*]:[grid-area:1/1]">

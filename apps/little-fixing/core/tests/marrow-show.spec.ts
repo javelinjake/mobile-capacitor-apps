@@ -54,6 +54,18 @@ describe('six marrows', () => {
     expect(helpers.flat().every(who => who in lastYearWords)).toBe(true)
   })
 
+  it('have one from somebody who helped theirs the year before, every year, and it is all marrow this time', () => {
+    // 1. Set up: whose had been helped, at each village’s three shows
+    const whose = (one: game.Show, isHelped: boolean) => one.filter(({ helped: help }) => (help !== null) === isHelped).map(({ who }) => who)
+
+    // 2. Do one thing: look for them among the honest ones the year after
+    const back = shows.flatMap((one, index) => index % 3 === 0 ? [] : [whose(one, false).filter(who => whose(shows[index - 1]!, true).includes(who)).length])
+
+    // 3. Check: there is always one to say “this one’s real”, and not always the same person
+    expect(Math.min(...back)).toBe(1)
+    expect(new Set(shows.flatMap(one => whose(one, false))).size).toBe(Object.keys(growers).length)
+  })
+
   it('have Fitz’s in, and it is always the second biggest that is all marrow', () => {
     // 1. Set up: the right three rosettes for every show
     const right = shows.map(one => honest(one).map(at => one[at]!.who))

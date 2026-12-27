@@ -165,7 +165,11 @@ export function createCushionPainter(plan: CushionPlan, save: Save, cushion: fet
     LONG_THINGS[thing](brush, left, middle, wide)
     // The ring goes the other side of it, and not in line with either end.
     const ringTall = Math.max(9, Math.round(ring * 0.3))
-    paintRingLying(brush, Math.round(width * 0.56), Math.min(front - 5 - ringTall, middle + 9), ring, ringTall, isYours)
+    const [ringLeft, ringTop] = [Math.round(width * 0.56), Math.min(front - 5 - ringTall, middle + 9)]
+    paintRingLying(brush, ringLeft, ringTop, ring, ringTall, isYours)
+    // How far across it is, chalked inside, for as long as you need it.
+    if (tape === null)
+      writeMiddle(brush, String(game.RING), ringLeft, ringTop + Math.floor(ringTall / 2) - 2, ring, CREAM)
 
     if (tape !== null) {
       const out = Math.round(tape * scale)

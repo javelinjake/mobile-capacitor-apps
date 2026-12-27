@@ -33,6 +33,7 @@ describe('guess the length', () => {
     expect(Math.min(...nearest)).toBeGreaterThanOrEqual(20)
     expect(pairs.flat().every(({ guesses }) => new Set(guesses.map(({ who }) => who)).size === 5)).toBe(true)
     expect(pairs.filter(([first, second]) => first.thing === second.thing)).toEqual([])
+    expect(pairs.flat().flatMap(({ guesses }) => guesses).every(({ says }) => says >= SHORTEST && says <= LONGEST)).toBe(true)
   })
 
   it('gives an eye for it to somebody who has measured a lot of things, and a better one the more they have', () => {
@@ -79,6 +80,19 @@ describe('hoopla', () => {
     expect(spread(thrown.map(({ aim }) => aim.left))[1]).toBeLessThanOrEqual(ACROSS)
     expect(spread(thrown.map(({ aim }) => aim.hard))[1]).toBeLessThanOrEqual(HARDEST)
     expect(games[0]!.pegs.length).toBeGreaterThan(GOES)
+  })
+
+  it('has a wind that takes a ring one step from the near pegs, and two from the far one, as Wren says', () => {
+    // 1. Set up: two hundred fetes, with the wind one way or the other
+    const games = fetes.map(hooplaFor)
+    const blown = (game: feteGame.Hoopla, peg: feteGame.Peg) => (throwRing(game, { left: peg.across, hard: peg.along }, STEADY, []).across - peg.across) * game.wind
+
+    // 2. Do one thing: throw straight at the nearest peg, and at the furthest
+    const steps = games.map(game => [game.pegs[0]!, game.pegs.at(-1)!].map(peg => blown(game, peg)).join())
+
+    // 3. Check: one and two, the way the flag blows, which is both ways in the end
+    expect(new Set(steps)).toEqual(new Set(['1,2']))
+    expect(new Set(games.map(({ wind }) => wind)).size).toBe(2)
   })
 
   it('says which way a miss went, which is the way to put it right', () => {

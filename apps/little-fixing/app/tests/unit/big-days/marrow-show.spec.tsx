@@ -259,8 +259,49 @@ describe('the Marrow Show', () => {
     })
 
     // 3. Check: the same person, and not the same thing
-    const { said, quiet } = lastYearWords[answer[0] as Helper]
-    expect(heard).toEqual([said, quiet].map(({ words: line }) => `${answer[0]}: ${line}`))
+    const table = game.showFor({ seed: 1, day: DAY + 84 }).map(({ who }) => who)
+    const back = answer.find(who => table.includes(who))!
+    const { said, quiet } = lastYearWords[back as Helper]
+    expect(heard).toEqual([said, quiet].map(({ words: line }) => `${back}: ${line}`))
+  })
+
+  it.each([['three honest ones', 'quiet'], ['one that has been helped', 'popped']])('takes walking off from the last question as saying nothing, with rosettes on %s', (_, went) => {
+    // 1. Set up: everything measured, the right two marked, and three rosettes given out
+    const page = opened()
+    const show = game.showFor(page.shown().save)
+    const helped = game.helpedIn(show)
+    measureThemAll(helped)
+    const right = game.rightOrder(show)
+    for (const at of went === 'quiet' ? right : [helped[0]!, right[1]!, right[2]!])
+      fireEvent.click(marrow(show[at]!.who))
+    press('That’s it')
+    const ifShutNow = how(page)?.went
+
+    // 2. Do one thing: wander off without an answer
+    press('Wander off')
+
+    // 3. Check: it is how you judged it, not Joyce with some string, and shutting the app there comes to the same
+    expect([ifShutNow, how(page)?.went, how(page)?.isGoing]).toEqual([went, went, undefined])
+    expect(page.shown().line?.words).toMatch(went === 'quiet' ? words.ends.quiet!.says[0]!.words : /^You pin a rosette on/)
+  })
+
+  it('does not say so for somebody who presses Enter once too often', () => {
+    // 1. Set up: three rosettes out, one marked, and the keyboard on the button that says so
+    const page = opened()
+    const show = game.showFor(page.shown().save)
+    press(/^Question mark/)
+    press('The rosettes')
+    for (const at of game.rightOrder(show))
+      fireEvent.click(marrow(show[at]!.who))
+    const button = screen.getByRole('button', { name: 'That’s it' })
+    button.focus()
+
+    // 2. Do one thing: press it
+    fireEvent.click(button)
+
+    // 3. Check: the question is up, and the keyboard is on neither of the answers
+    expect(screen.getByRole('button', { name: 'Say so' })).toBeTruthy()
+    expect(document.activeElement).toBe(screen.getByRole('dialog'))
   })
 
   it('puts the first and the third right without a word, if that was all there was wrong', () => {
