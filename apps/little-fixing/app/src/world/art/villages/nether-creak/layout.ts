@@ -16,7 +16,7 @@ export const WHEEL = { x: 480, y: 57, out: 35 }
 /** The two landing stages: straight across from each other, with the ferry in between. */
 export const STAGES = { top: 176, bottom: 208, home: { left: 192, right: 240 }, mill: { left: 432, right: 480 } }
 /** The ferry, and how far its left side goes from one stage to the other. */
-export const FERRY = { width: 42, height: 34, feet: 208, home: 239, goes: 152 }
+export const FERRY = { width: 42, height: 34, feet: 208, home: 239, goes: 152, short: 24 }
 
 /** The water a row at a time: how far down, and where the bank is on each side. In between, it wanders from one to the next. */
 export const SHORE = [

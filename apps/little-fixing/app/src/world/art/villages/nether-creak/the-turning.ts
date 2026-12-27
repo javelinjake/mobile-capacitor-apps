@@ -108,9 +108,9 @@ export function paintFall(brush: Brush, x: number, y: number, size: number, sinc
   for (let strand = 0; strand < 26; strand++) {
     // It comes off the trough, over the top paddle, and down the side.
     const angle = -Math.PI / 2 - strand / 26 * 0.12
-    const long = Math.PI * 0.56 * drop
-    for (let step = 0; step < 90 * drop; step++) {
-      const along = angle - step / 90 / drop * long
+    const long = Math.PI * 0.74 * drop
+    for (let step = 0; step < 120 * drop; step++) {
+      const along = angle - step / 120 / drop * long
       const roll = (step * 2 + strand * 17 - run + 90000) % 46
       if (roll > 36)
         continue
@@ -122,7 +122,7 @@ export function paintFall(brush: Brush, x: number, y: number, size: number, sinc
     return
   for (let splash = 0; splash < 22; splash++) {
     const up = isCalm ? 6 + splash % 4 * 3 : Math.abs(Math.sin(since * 5 + splash * 1.7)) * 16
-    box(brush, '#FFFFFF', x - out - 4 + splash * 3, Math.round(y + out - 18 - up), 3, 2)
+    box(brush, '#FFFFFF', x - Math.round(out * 0.86) + splash * 3, Math.round(y + out - 12 - up), 3, 2)
   }
 }
 

@@ -38,6 +38,7 @@ function start(kept: Kept, isOnTitle = true): Session {
     },
     pace: () => getPrefs().hasLongerDays ? 0.5 : 1,
     isLed: () => getPrefs().isLed,
+    isCalm: isCalmNow,
     onKeep: now => void store.save(now),
   })
 }

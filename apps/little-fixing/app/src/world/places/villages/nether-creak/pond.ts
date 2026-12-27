@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Moment, Place, Sprite } from '../../types'
-import { landsProperly, monthOf } from '@ld/little-fixing-core'
+import { landsProperly, monthOf, windsItself } from '@ld/little-fixing-core'
 import { paintBench } from '../../../art/kit/street-things'
 import { picture, scatter } from '../../../art/paint'
 import { paintRailcar, paintRailcarLit } from '../../../art/railcar/outside'
@@ -49,7 +49,7 @@ const afloat: Sprite[] = [
     at: moment => moment.ferry ? { x: Math.round(moment.ferry.x), y: Math.round(moment.ferry.y) } : { x: 0, y: takeTurns(moment, 2, 1.7) },
   },
   // It has stopped a yard short of the mill's own stage, and there is a way over the last of it.
-  still('gangplank', STAGES.mill.left - 25, FERRY.feet - 4, paintGangplank, { layer: 'floor', now: ({ save, ferry }) => ferry && ferry.x >= FERRY.goes - 24 && ferry.y === 0 && !landsProperly(save) ? 'plain' : null }),
+  still('gangplank', STAGES.mill.left - 25, FERRY.feet - 4, paintGangplank, { layer: 'floor', now: ({ save, ferry }) => ferry && ferry.x >= FERRY.goes - FERRY.short && ferry.y === 0 && !landsProperly(save) ? 'plain' : null }),
 ]
 
 const ferrySide: Sprite[] = [
@@ -67,7 +67,7 @@ const ferrySide: Sprite[] = [
   },
   { name: 'bell', part: 'ferry-bell-bracket', x: 175, feet: 176, looks: paintBellPost, now: untilMended('ferry-bell-bracket') },
   { name: 'winder', part: 'ferry-winder', x: 202, feet: 175, looks: paintWinder, now: moment => isIn('ferry-winder')(moment.save) ? `mended/${moment.ferry ? turnsWith('ferry-winder', moment, 4, 0.1) : 0}` : 'broken/0' },
-  { name: 'oar', part: 'oar-collar', x: 202, feet: 224, looks: paintOar, now: untilMended('oar-collar') },
+  { name: 'oar', part: 'oar-collar', x: 202, feet: 224, looks: paintOar, now: moment => moment.ferry && !windsItself(moment.save) ? null : untilMended('oar-collar')(moment) },
   benchSprite('nether-creak', 36, 176),
   { name: 'whirligig', breaksWith: 'mill-wheel', x: 123, feet: 223, looks: turn => paintWhirligig(Number(turn.split('/')[1] ?? 0)), now: withTheWheel(4, 0.09, 'still/1') },
   { name: 'boat', x: 31, feet: 240, looks: paintRowingBoat, now: moment => isWinter(moment.save) ? 'winter' : sinceMorning('flag-clips')(moment) ? 'up' : 'over' },

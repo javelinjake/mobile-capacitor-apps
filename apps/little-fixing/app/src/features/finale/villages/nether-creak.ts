@@ -4,10 +4,12 @@ import type { Brush } from '@/world/art/paint'
 import type { Look, Person } from '@/world/art/people'
 import type { Place, Sprite } from '@/world/places/types'
 import { lightAt, monthOf } from '@ld/little-fixing-core'
+import { wearing } from '@/world/art/kit/months'
 import { picture, shade } from '@/world/art/paint'
 import { paintPerson, paintPlayer } from '@/world/art/people'
 import { FERRY, POND_PICTURE } from '@/world/art/villages/nether-creak/layout'
 import { BIG_FRAMES, FROG_DRAWING, paintBigFrog, paintBigWheel, paintFall, paintFrogDrawing, paintFrogWater, paintHill, paintLedge, paintOskHand, paintWheelSide, paintWire } from '@/world/art/villages/nether-creak/the-turning'
+import { dressOf } from '@/world/dress'
 import { netherCreak as places } from '@/world/places/villages/nether-creak'
 import { onItsDay, setStill } from '@/world/still'
 import { wordsRoom } from '../types'
@@ -106,6 +108,9 @@ function setRoom(view: View, save: Save, room: keyof typeof places, { from, to =
 
 // ---- From close to ----
 
+/** Out of doors is in the colours of the month here too. */
+type Wears = (paint: () => HTMLCanvasElement) => HTMLCanvasElement
+
 /** The middle of what is not behind the words. */
 const middleOf = (view: View) => ({ x: Math.round(view.width / 2), y: Math.round((view.height - wordsRoom(view)) / 2) })
 
@@ -119,14 +124,14 @@ function gone(since: number) {
   return run < WARMS_UP ? run ** 2 / (2 * WARMS_UP * PADDLE_SECONDS) : (run - WARMS_UP / 2) / PADDLE_SECONDS
 }
 
-function setWheel(view: View): DrawFinale {
+function setWheel(view: View, wears: Wears): DrawFinale {
   const { x } = middleOf(view)
   const seen = view.height - wordsRoom(view)
   // As big as there is room for, with a bit of sky, and the four of you standing underneath.
   const size = Math.min(230, Math.round(Math.min(view.width * 1.06, seen * 0.86)))
   const y = Math.round(seen * 0.5) + 2
   const ledge = Math.min(seen - 14, y + Math.round(size / 2) + 4)
-  const back = once(() => paintWheelSide(view.width, view.height, x, y, size))
+  const back = once(() => wears(() => paintWheelSide(view.width, view.height, x, y, size)))
   const boards = once(() => paintLedge(view.width))
   const wheels = Array.from({ length: BIG_FRAMES }, (_, frame) => once(() => paintBigWheel(size, frame)))
   const people = (['Perpetua', 'Osk', 'Jory', null] as const).map(who => once(() => paintSomebody(who)))
@@ -191,9 +196,9 @@ function setDrawing(view: View, behind: DrawFinale): DrawFinale {
 }
 
 const ALONG_SECONDS = 5
-function setWire(view: View): DrawFinale {
+function setWire(view: View, wears: Wears): DrawFinale {
   const ground = Math.round((view.height - wordsRoom(view)) * 0.62)
-  const hill = once(() => paintHill(view.width, view.height, ground))
+  const hill = once(() => wears(() => paintHill(view.width, view.height, ground)))
   return (brush, { now, isCalm }) => {
     brush.drawImage(hill(), 0, 0)
     paintWire(brush, view.width, ground, isCalm ? 0.17 : now / ALONG_SECONDS % 1)
@@ -220,22 +225,23 @@ export const netherCreak: VillageFinale = {
   over: 'Back to the pond',
   most: { width: POND_PICTURE.width, height: POND_PICTURE.height },
   setUp(view, save) {
-    const wheel = setWheel(view)
-    const village = setRoom(view, save, 'nether-creak', { from: { x: 250, feet: 210 }, to: { x: 452, feet: 176 }, people: TALKING })
+    const wears: Wears = paint => wearing(dressOf('nether-creak', save), paint)
+    const wheel = setWheel(view, wears)
+    const village = setRoom(view, save, 'nether-creak', { from: { x: 250, feet: 210 }, to: { x: 452, feet: 140 }, people: TALKING })
     const shots: Record<string, DrawFinale> = {
       sluice: setRoom(view, save, 'nether-creak', { from: { x: 482, feet: 116 }, people: BY_THE_WHEEL }),
       wheel,
       turning: wheel,
-      stones: setRoom(view, save, 'mill', { from: { x: 60, feet: 40 } }),
-      churn: setRoom(view, save, 'mill', { from: { x: 60, feet: 40 }, to: { x: 172, feet: 84 } }),
-      loom: setRoom(view, save, 'ferry-house', { from: { x: 206, feet: 40 } }),
-      gramophone: setRoom(view, save, 'ferry-house', { from: { x: 206, feet: 40 }, to: { x: 104, feet: 40 } }),
+      stones: setRoom(view, save, 'mill', { from: { x: 60, feet: 0 } }),
+      churn: setRoom(view, save, 'mill', { from: { x: 60, feet: 0 }, to: { x: 172, feet: 30 } }),
+      loom: setRoom(view, save, 'ferry-house', { from: { x: 206, feet: 0 } }),
+      gramophone: setRoom(view, save, 'ferry-house', { from: { x: 206, feet: 0 }, to: { x: 104, feet: 0 } }),
       ferry: setRoom(view, save, 'nether-creak', { from: { x: 230, feet: 208 }, to: { x: 330, feet: 208 } }),
       roundabout: setRoom(view, save, 'nether-creak', { from: { x: 584, feet: 250 }, people: [riding()] }),
       village,
       frogs: setFrogs(view),
       frog: setDrawing(view, village),
-      wire: setWire(view),
+      wire: setWire(view, wears),
     }
     return (brush: Brush, moment: FinaleMoment) => shots[moment.shot]!(brush, moment)
   },

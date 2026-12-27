@@ -3,6 +3,7 @@ import { asEvergreen, dressNow, SNOW, snowNow } from '../../kit/months'
 import { oval } from '../../kit/shapes'
 import { isInLeaf } from '../../kit/trees'
 import { box, picture, scatter } from '../../paint'
+import { bridge } from './bridge'
 import { SHORE, STREAM } from './layout'
 
 /** The mill pond. It is as flat as a page until the wheel turns, and then all of it goes gently one way. */
@@ -64,6 +65,7 @@ export function paintWater(look: string) {
       skin(brush)
     else
       lilies(brush)
+    bridge(brush)
   })
 }
 

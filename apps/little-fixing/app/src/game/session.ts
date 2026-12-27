@@ -7,6 +7,7 @@ import type { Halt, Stop } from './ride'
 import type { SessionOptions } from './shown'
 import { describe, isFree, pageOver, rooms, TILES_A_SECOND, wantsYou } from '@ld/little-fixing-core'
 import { createCast } from './cast'
+import { createCrossing } from './crossing'
 import { createDoors } from './doors'
 import { createStall } from './evening'
 import { createFade } from './fade'
@@ -36,7 +37,7 @@ export { BED_SPEED, CLICK_PAUSE, CLOCK_SPEED } from './speeds'
  * This file only puts the pieces together and passes things on. `hands` is what you press, `happening` what comes of it,
  * `doors` and `riding` how you get about, `hours` the clock and `mornings` your bed.
  */
-export function createSession(start: Kept, { village, roll, pace = () => 1, isLed = () => false, isOnTitle = false, onFit, onKeep }: SessionOptions) {
+export function createSession(start: Kept, { village, roll, pace = () => 1, isLed = () => false, isCalm = () => false, isOnTitle = false, onFit, onKeep }: SessionOptions) {
   const now: Now = { save: start.save, room: rooms[start.here.room], isSitting: false, wantsPress: false }
   const thumbs = createThumbs()
   const pages = createPages()
@@ -62,13 +63,14 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
   })
   const inFront = createInFront({ village, now, walker, cast, way })
   const { look } = inFront
-  const happening = createHappening({ village, now, walker, cast, pages, talk, way, look, onFit })
+  const happening = createHappening({ village, now, walker, cast, pages, talk, way, look, onFit, cross, isCrossing })
   const { say, apply, playDue } = happening
   const doors = createDoors({ now, walker, cast, fade, tram, look, playDue })
+  const crossing = createCrossing({ now, walker, cast, doors, look, playDue, isCalm })
   const mornings = createMornings({ village, now, doors, pages, tram, say })
   const riding = createRiding({ village, now, doors, mornings, pages, fade, tram, talk, stall, say })
   const hours = createHours({ village, now, walker, cast, tram, stall, look, apply, nodOff: mornings.nodOff })
-  const hands = createHands({ village, now, roll, thumbs, walker, cast, pages, fade, talk, stall, inFront, apply, playDue })
+  const hands = createHands({ village, now, roll, thumbs, walker, cast, pages, fade, talk, stall, crossing, inFront, apply, playDue })
 
   // Your feet need all of these, and all of these need your feet. So does the end of a talk.
   function goThrough(tile: Tile) {
@@ -82,6 +84,12 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
   }
   function goRound() {
     return hands.goRound()
+  }
+  function cross(to: string) {
+    crossing.start(to)
+  }
+  function isCrossing() {
+    return crossing.isOn
   }
   function talkIsOver() {
     look()
@@ -108,12 +116,13 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
       at: walker.at,
       facing: walker.facing,
       line: talk.line,
-      hint: talk.isOn ? null : isSitting ? 'Stand up' : inFront.hint,
+      hint: talk.isOn ? null : isSitting ? 'Stand up' : crossing.isOn ? null : inFront.hint,
       goal: way.words,
       following: way.following,
       page: talk.isOn ? null : pages.top,
       isSitting,
       isRiding: tram.to !== null,
+      crossing: crossing.noise,
       around: isStill && hands.isFree ? describe(room, save, walker.at, walker.facing, cast.people, inFront.hint) : screen.now?.around ?? '',
     })
   }
@@ -130,6 +139,8 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
     get walker() { return walker },
     get actors() { return cast.actors },
     get isRiding() { return tram.to !== null },
+    /** The ferry at Nether Creak, whenever it is not tied up. */
+    get crossing() { return crossing },
     /** Something in front of you that A works on, right now. */
     get canPress() { return inFront.hint !== null && !walker.isMoving && hands.isFree },
     /** How dark the screen is, from 0 to 1. */
@@ -162,6 +173,8 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
         if (cast.advance(seconds, walker.at) && hands.isFree && !walker.isMoving)
           playDue()
         riding.advance(seconds)
+        if (!talk.isOn)
+          crossing.advance(seconds)
         if (hands.isFree) {
           isPassing = true
           hours.pass(seconds * CLOCK_SPEED * pace())

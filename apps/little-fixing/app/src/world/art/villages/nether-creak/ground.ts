@@ -9,7 +9,7 @@ import { snowAlong } from '../../kit/snow'
 import { box, outlined, picture, PLUM, scatter, shade } from '../../paint'
 import { ferryHouse, mill } from './buildings'
 import { FRONTS, PATH, PLATFORM, POND_PICTURE, STAGES } from './layout'
-import { banksAt, pondEdge } from './pond'
+import { pondEdge } from './pond'
 import { willow } from './willow'
 
 /** Nether Creak, both halves of it: everything that never moves. The water is a sprite, and so is all that ought to go round. */
@@ -35,7 +35,6 @@ export function paintPondside() {
     mill(brush)
     greens(brush)
     stages(brush)
-    bridge(brush)
     nearest(brush)
   })
 }
@@ -54,9 +53,9 @@ function behind(brush: Brush) {
   fence(brush, 'rails', LEFT, -46, 330)
   fence(brush, 'rails', 402, -46, 90)
   // Where the pond gets it from: a small stream, in no hurry either.
-  for (let y = -110; y < 56; y++) {
+  for (let y = TOP; y < 56; y++) {
     const middle = 332 + Math.round(Math.sin(y / 21) * 14)
-    const half = 6 + Math.round((y + 110) / 24)
+    const half = Math.max(5, 6 + Math.round((y + 110) / 24))
     box(brush, '#A08A5E', middle - half - 2, y, half * 2 + 4, 1)
     box(brush, '#3E8C8E', middle - half, y, half * 2, 1)
     if (y % 5 === 0)
@@ -155,26 +154,6 @@ function stages(brush: Brush) {
     planks(brush, left + 1, top + 1, right - left - 2, bottom - top - 2)
     box(brush, '#6A4A36', left + 1, bottom - 1, right - left - 2, 3)
     snowAlong(brush, left + 1, top + 1, right - left - 2, 3)
-  }
-}
-
-/** A plain one, with a rail. It has never once let anybody down, and has never been thanked. */
-function bridge(brush: Brush) {
-  const { top, bottom, bridge: { left, right } } = PATH
-  const { left: from, right: to } = banksAt(330)
-  shade(brush, from - 4, bottom, to - from + 8, 5, 0.34)
-  outlined(brush, '#7E5A40', left, top + 1, right - left, bottom - top - 1)
-  for (let x = left + 1; x < right - 1; x += 7) {
-    box(brush, x % 2 === 0 ? '#B08864' : '#A9805C', x, top + 2, 6, bottom - top - 3)
-    box(brush, '#C99A5B', x, top + 2, 1, bottom - top - 3)
-  }
-  for (const y of [top - 8, bottom - 9]) {
-    for (const x of [left, left + 32, right - 4]) {
-      outlined(brush, '#8A5A3C', x, y, 4, 12)
-      snowAlong(brush, x, y + 1, 4, 1)
-    }
-    outlined(brush, '#A2683A', left - 1, y + 2, right - left + 2, 3)
-    snowAlong(brush, left, y + 2, right - left, 2)
   }
 }
 

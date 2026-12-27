@@ -3,6 +3,7 @@ import type { Air } from './air/air'
 import type { Crowd } from './crowd'
 import type { Flourish } from './flourish'
 import type { Moment } from './places/types'
+import type { Aboard } from './places/villages/nether-creak/aboard'
 import type { Stage } from './stage'
 import type { WorldOptions } from './world'
 import type { Actor } from '@/game/cast'
@@ -18,6 +19,7 @@ import { cameraAt, liftFor, shakeAt, slide } from './camera'
 import { createCrowd, feetOn, isBlinking, stepOf, tileUnder } from './crowd'
 import { dressOf, isSameDress } from './dress'
 import { createFlourish } from './flourish'
+import { aboard } from './places/villages/nether-creak/aboard'
 import { OVER, setStage } from './stage'
 
 type Image = Phaser.GameObjects.Image
@@ -55,6 +57,8 @@ export class VillageScene extends Phaser.Scene {
   private fade!: Phaser.GameObjects.Rectangle
   /** How far the picture has slid out from under a page, in art pixels. */
   private aside = 0
+  /** Whoever is on the ferry at Nether Creak is drawn there, whichever tile they count as being on. */
+  private aboard: Aboard | null = null
   /** How far it has gone up, and how far it should, so nobody is talking from behind their own words. */
   private lift = { now: 0, to: 0 }
 
@@ -104,10 +108,11 @@ export class VillageScene extends Phaser.Scene {
     const isCalm = this.options.isCalm()
     const outside = lightAt(session.save.minute, monthOf(session.save.day))
     const light = stage.place.light?.(session.save, outside) ?? outside
-    const moment: Moment = { save: session.save, now, isCalm, lamps: light.lamps, you: session.walker.at }
+    this.aboard = aboard(session.crossing.afloat, session.save)
+    const moment: Moment = { save: session.save, now, isCalm, lamps: light.lamps, you: session.walker.at, ferry: this.aboard?.ferry }
     stage.draw(moment, session.fitted)
     stage.light(light, session.save)
-    this.crowd.draw(session.actors, { now, isCalm, stretch: light.shadows, wants: session.wants, faces: actor => this.lookUp(actor), seatAt: stage.seatAt })
+    this.crowd.draw(session.actors, { now, isCalm, stretch: light.shadows, wants: session.wants, faces: actor => this.lookUp(actor), seatAt: stage.seatAt, afloat: who => who === 'Osk' ? this.aboard?.osk ?? null : null })
     const you = this.drawYou(now, light.shadows)
     if (this.flourish.draw({ session, stage, isCalm, seconds, you }).isInTheAir)
       this.carried.setVisible(false)
@@ -155,7 +160,7 @@ export class VillageScene extends Phaser.Scene {
 
   private drawYou(now: number, stretch: number) {
     const { walker, save, canPress } = this.session
-    const feet = feetOn(walker.between)
+    const feet = this.aboard?.you ?? feetOn(walker.between)
     const step = stepOf(walker.isMoving, walker.along, walker.steps)
     this.crowd.stand('you', walker.facing, step ?? (isBlinking(now, 0) ? 'blink' : 'stand'), feet, stretch)
 
