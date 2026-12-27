@@ -7,7 +7,8 @@ import { BEDTIME } from '../rules/calendar'
 import { isDone } from '../rules/items'
 import { underWay } from '../rules/quests'
 import { lit, seen, today } from '../story/when'
-import { canGetTo } from './down-the-line'
+import { toTheBigDay } from './big-days'
+import { canGetTo, isOnThisSide } from './down-the-line'
 import { guide, isFollowed, isStuck, nextFor, repairsIn } from './guide'
 import { jobState } from './job-state'
 import { yetToGreet } from './party'
@@ -45,6 +46,10 @@ function glance(village: Village, save: Save, here: RoomId | null): string {
   const guests = yetToGreet(village, save, here).length
   if (guests > 0)
     return `Everybody’s here, ${guests} to say hello to`
+  // On for an hour or three, once a year. Everything there is to count is still here afterwards.
+  const bigDay = toTheBigDay(village, save)
+  if (bigDay && isOnThisSide(village, save, here, bigDay.to))
+    return bigDay.words
   // News, and nobody in the village would tell you.
   const ahead = sceneAhead(village, save, here)
   if (ahead)
