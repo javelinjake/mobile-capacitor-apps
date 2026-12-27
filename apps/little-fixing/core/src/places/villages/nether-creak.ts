@@ -141,7 +141,7 @@ const pond: Room = {
     'scene-the-other-bank-2': { at: { x: 31, y: 10 }, facing: 'left' },
     'scene-the-other-bank-3': { at: { x: 30, y: 9 }, facing: 'down' },
     'scene-nether-creak-mended': { at: { x: 30, y: 7 }, facing: 'up' },
-    'scene-nether-creak-mended-2': { at: { x: 28, y: 8 }, facing: 'up' },
+    'scene-nether-creak-mended-2': { at: { x: 29, y: 8 }, facing: 'up' },
     'scene-nether-creak-mended-3': { at: { x: 32, y: 8 }, facing: 'up' },
   },
 }

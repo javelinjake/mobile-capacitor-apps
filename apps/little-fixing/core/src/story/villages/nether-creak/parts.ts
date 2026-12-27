@@ -56,7 +56,7 @@ export const parts: Record<string, PartWords> = {
   },
   'butter-churn': {
     thing: 'the butter churn',
-    carry: 'the works for it',
+    carry: 'the churn gears',
     where: 'in the mill',
     broken: 'A churn, with a handle that goes round and a paddle that doesn’t. They’ve grown apart.',
     asks: [
@@ -125,7 +125,7 @@ export const parts: Record<string, PartWords> = {
   },
   'loom': {
     thing: 'Jory’s loom',
-    carry: 'the works for it',
+    carry: 'the loom gears',
     where: 'in the ferry house',
     broken: 'A loom. The pedal goes down, and nothing comes up. There’s half a scarf on it, waiting for news.',
     asks: [

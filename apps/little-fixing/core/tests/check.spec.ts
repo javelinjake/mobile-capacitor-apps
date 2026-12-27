@@ -26,7 +26,7 @@ describe('the village', () => {
     // 3. Check: nothing to put right, and there was plenty to read
     expect(problems).toEqual([])
     expect(words.lines.length).toBeGreaterThan(700)
-    expect(words.people).toHaveLength(23)
+    expect(words.people).toHaveLength(20 + villages.length * 3)
   })
 
   it('has somewhere to go and something to fit until every place and every part is done, down the line as well', () => {
