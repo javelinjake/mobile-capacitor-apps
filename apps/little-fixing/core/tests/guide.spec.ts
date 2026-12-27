@@ -1,6 +1,6 @@
 import type { Print, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { guide, nextFor, PATS_VAN, scenes, village, wantsYou, whereIs } from '../src'
+import { guide, nextFor, PATS_VAN, press, rooms, scenes, village, wantsYou, whereIs } from '../src'
 import { afterwards, allPlans, boxOf, downTheLine, everywhere, fitted, kerbOver, lightAnswered, printers, questsOver, saveWith, yourHouse } from './save-with'
 
 const early = ['gate-handle', 'radio-knob', 'tram-lever', 'crane-switch', 'reel-handle', 'printer-feet']
@@ -248,8 +248,22 @@ describe('the line at the bottom, when somebody has gone on ahead', () => {
     const next = saves.map(save => guide(village, save).words)
 
     // 3. Check: Len has the ticket, wherever you work, and nobody mentions it while there is a free one still to mend, or once it is yours
-    const ticket = 'There’s more past the tram. Len has your ticket'
+    const ticket = 'There’s more past the tram. Ask for your ticket at the stop'
     expect(next).toEqual([ticket, ticket, 'Saving up for the garage, £120', 'Nobody needs you until tomorrow. There’s bed'])
+  })
+
+  it('leads you to the tram stop for the ticket you said “Not today” to, and never to bed', () => {
+    // 1. Set up: a morning in June with all that is free mended, and Len’s offer turned down
+    const everybody = Object.fromEntries(village.parts.map(({ who }) => [who, 8]))
+    const free = village.parts.filter(({ area }) => area === 'home' || area === 'street').map(({ id }) => id)
+    const save = saveWith({ day: 8, minute: 600, open: ['home', 'street', 'harbour'], place: 'shop', fitted: fitted(...free), lastFitted: everybody, seen: ['first-morning', 'bex-joins', PATS_VAN, 'len-ticket', 'len-pocket'], quests: questsOver })
+
+    // 2. Do one thing: follow the line at the bottom, and press A there
+    const { to } = guide(village, save)
+    const { then } = press(village, save, { thing: rooms.street.things.find(({ id }) => id === (to as { thing: string }).thing)! }, 0, [])
+
+    // 3. Check: it is the stop, and the ticket is what comes up
+    expect([to, then]).toEqual([{ room: 'street', thing: 'tram-stop' }, { kind: 'ticket' }])
   })
 
   it('puts Len and the ticket before a favour, and a favour before the word that there is more past the tram', () => {
@@ -265,7 +279,7 @@ describe('the line at the bottom, when somebody has gone on ahead', () => {
     const next = saves.map(save => guide(village, save).words)
 
     // 3. Check: Len, because there is no getting on without the ticket; then Sunita, who is free; and then the tram
-    expect(next).toEqual(['Len is after a word', 'Sunita is after a word', 'There’s more past the tram. Len has your ticket'])
+    expect(next).toEqual(['Len is after a word', 'Sunita is after a word', 'There’s more past the tram. Ask for your ticket at the stop'])
   })
 
   it('puts Len and the ticket before kerb day as well, and kerb day before the word that there is more past the tram', () => {

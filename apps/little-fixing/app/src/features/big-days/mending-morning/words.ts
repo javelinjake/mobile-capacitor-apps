@@ -17,7 +17,7 @@ const says = ({ who }: Thing, words: string) => `${who}: ${words}`
 export function bagWords({ who }: Thing, index: number, count: number): string {
   if (index === 0)
     return `${who} puts a bag down in front of you, and looks at it, and looks at you.`
-  return index === count - 1 ? `${who} is the last. It’s a small bag, and they’ve been holding it since nine.` : `It’s ${who} next, with a bag.`
+  return index === count - 1 ? `${who} is the last. It’s a small bag, and it’s been held very tightly since nine.` : `It’s ${who} next, with a bag.`
 }
 
 export const outWords = (thing: Thing) => says(thing, wordsFor(thing).brings)

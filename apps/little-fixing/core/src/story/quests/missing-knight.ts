@@ -50,7 +50,7 @@ export const missingKnight: QuestWords = {
       says: [dev('A twin. He’ll be made up. He’s been looking left for his brother all this time.')],
       ends: [
         dev('Oh, look at them. I’ve turned that one round, so they’re looking at each other.'),
-        dev('That’s cost me the game. I don’t mind. It’s nearly bedtime. It’s eleven in the morning.'),
+        dev('That’s cost me the game. I don’t mind. He’ll be opening the post in Norway now, all pleased.'),
       ],
       after: 'Two knights, nose to nose. Dev’s lost the game twice over, sooner than move one of them.',
       called: 'the chess set',

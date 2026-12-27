@@ -19,6 +19,27 @@ function wakeOn(day: number, changes: Partial<Save> = {}) {
 /** The first day of this weather in some village, after the days that are always dry. */
 const dayOf = (weather: string, seed: number) => Array.from({ length: 82 }, (_, index) => index + 3).find(day => weatherOn({ seed, day }) === weather)!
 
+describe('something in the wrong plastic, as you wake up', () => {
+  it('is said by name on the morning it has gone, with the reason only the first time', () => {
+    // 1. Set up: Len’s radio knob and the cup hooks, both in a plastic that will not last, and the nights before each of them goes
+    const inThe = (day: number, ...ids: string[]) => ({ asked: ids, cracks: [], day })
+    const night = (seen: string[], ...gone: string[]) => {
+      const evening = saveWith({ day: 3, minute: 21 * 60, seen: ['first-morning', 'first-order', ...allHeard(village), ...seen], fitted: { ...fitted('gate-handle'), ...Object.fromEntries(gone.map(id => [id, { day: 1, plastic: 'TPU' as const, pieces: 1 }])) } })
+      return wake(village, evening, { ...sleep(village, evening), ...inThe(4, ...gone) }, 'slept').says.map(({ words }) => words)
+    }
+
+    // 2. Do one thing: wake up to one for the first time, then to another, then to both at once
+    const mornings = [night([], 'radio-knob'), night(['first-crack'], 'cup-hooks'), night(['first-crack'], 'radio-knob', 'cup-hooks')]
+
+    // 3. Check: each is told by name, and why only the first time
+    expect(mornings.map(says => says[1])).toEqual([
+      'The radio knob has given way. The wrong plastic does. Nobody minds. Print it again.',
+      'The cup hooks have given way in the night.',
+      'The radio knob and one other thing have given way in the night.',
+    ])
+  })
+})
+
 describe('the weather, as you wake up', () => {
   it('is one line when there is some, and nothing at all when it is dry', () => {
     // 1. Set up: the first windy, wet, foggy, snowy and dry mornings in one village

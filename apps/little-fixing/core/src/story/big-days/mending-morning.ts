@@ -137,7 +137,7 @@ export const mendingMorning: BigDayWords = {
     few: {
       inShort: 'Len did it all with tape.',
       says: [
-        tell('Len does the lot with tape. By twelve he’s taped seven things, two bags, and his own sleeve to the table.'),
+        tell('Len does the lot with tape. By twelve he’s started on the bags, and his own sleeve is stuck to the table.'),
         sunita('Well, I’ve never laughed so much, love. Sit down before he tapes you. Have some cake.'),
       ],
       after: {

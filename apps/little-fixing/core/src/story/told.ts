@@ -2,7 +2,7 @@ import type { GearId, PlaceId, Save } from '../rules/types'
 import type { Line } from './types'
 import { clockWords } from '../clock'
 import { pounds } from '../money'
-import { capital } from '../words'
+import { capital, inWords } from '../words'
 import { boardIsUp } from './plans'
 import { tell, voice } from './say'
 import { LONGEST_LINE } from './types'
@@ -32,6 +32,13 @@ export function howLong(minutes: number): string {
 
 /** "is" or "are", for whatever you are carrying: the knob is, the hooks are. */
 export const isOrAre = (carry: string): 'is' | 'are' => /(?:s|feet)$/.test(carry) ? 'are' : 'is'
+
+/** Whatever has cracked in the night, by the name on the pegboard. The first time, it says why as well. */
+export function gaveWay([name = '', ...more]: string[], isFirst: boolean): Line[] {
+  const it = /^The /.test(name) ? name : `The ${name.charAt(0).toLowerCase()}${name.slice(1)}`
+  const what = more.length > 0 ? `${it} and ${more.length === 1 ? 'one other thing have' : `${inWords(more.length)} other things have`}` : `${it} ${isOrAre(name) === 'are' ? 'have' : 'has'}`
+  return [tell(isFirst ? `${what} given way. The wrong plastic does. Nobody minds. Print it again.` : `${what} given way in the night.`)]
+}
 
 // Bed, and the end of the day.
 export const bedSit: Line[] = [tell('You sit down for a minute.')]
@@ -281,7 +288,6 @@ export const first = {
   neat: [tell('The hook on your pegboard has gone brass. It does that when everything about a job was right.')],
   order: [tell('Somebody wants a box of your things. Print what’s in it, all together, and take it to Pat. There’s no rush.')],
   bed: [tell('Sit on your bed and the time goes by quicker. You’ll get up when something’s ready.')],
-  crack: [tell('The wrong plastic gives way sooner or later. Nobody minds. Print it again.')],
   bench: [tell('Plug the travelling printer in here. It’s slower than the ones at home, and only does small things.')],
   tram: [tell('The tram goes to every stop with a sign. Pick one and sit down. People talk on it.')],
   ticket: [tell('One ticket, for good. It’s for the harbour and everywhere past it. The high street stays free.')],

@@ -57,7 +57,7 @@ export const idle: Record<Who, Idle[]> = {
     { says: 'You’re doing all right. I’m not saying it twice.' },
     // Only at home, by the radio: he is out on the bench in between, and after the lever he is always at the tram.
     { when: all(after('radio-knob'), before('tram-lever'), not(between(10, 17))), says: 'Shh. Last over.' },
-    { when: all(after('tram-lever'), not(hasTicket)), says: 'Still in my pocket, that ticket. No rush. It’s a deep pocket.' },
+    { when: all(after('tram-lever'), not(hasTicket)), says: 'Still in my pocket, that ticket. No rush. Come and stand by the stop, and it’s yours.' },
     { when: all(after('tram-lever'), hasTicket), says: 'She pulls to the left past the post office. So do I, these days.' },
     { when: all(seen('last-tram'), daysAfter('lens-gear', 1)), says: 'That was my last run. So was yesterday’s. I’m having a few.' },
   ],

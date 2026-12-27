@@ -319,7 +319,7 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   if (saving)
     return { ...saving, to }
   if (isAllDoneHere)
-    return { words: 'There’s more past the tram. Len has your ticket', to }
+    return { words: 'There’s more past the tram. Ask for your ticket at the stop', to: { room: 'street', thing: 'tram-stop' } }
   // Boxes keep for as long as you like, and so does anybody you have told that it can wait. They are still there, though.
   const later = boxesCanWait(village, save)
   if (later)
