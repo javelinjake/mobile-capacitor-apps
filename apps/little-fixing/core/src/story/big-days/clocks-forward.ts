@@ -187,7 +187,7 @@ export const clocksForward: BigDayWords = {
     'Marta': 'They won’t be tired tonight. It’ll be bedtime, and they’ll say it isn’t. And they’ll have PROOF.',
     'Mrs Lall': 'I heard you go by a little after ten, or a little after nine. You were in very good time for both.',
     'Joyce': 'I told the bees. They said they’d known since Thursday. They only hadn’t liked to say.',
-    'Fitz': 'Did you see much, on your way round? I got as far as the harbour once, for a supper. There’s a lot of it, isn’t there?',
+    'Fitz': 'Did you see much? I got as far as the harbour once, for a supper. There’s a lot of it, isn’t there?',
     'Noor': 'The sea’s signed. Well. It’s wet. I’m going to accept that.',
     'Mags': 'You went all ROUND it! I saw you go by up on the wall! With your KEY! You looked like a small mayor!',
     'Kit': 'I came out for five minutes, and it’s been an hour and five. That’s basically the sea air.',

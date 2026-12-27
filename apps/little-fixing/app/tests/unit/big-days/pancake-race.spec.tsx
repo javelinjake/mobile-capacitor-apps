@@ -159,7 +159,7 @@ describe('the Pancake Race', () => {
 
   it('only has the way home to offer somebody who has run all five of them', () => {
     // 1. Set up: at a run, with the last of the five just down, and nothing caught
-    const page = opened()
+    opened()
     press('Run it')
     waitUntil(() => isThere(/^All five done/))
     const isAsked = screen.queryByRole('button', { name: /^(Flip it|Catch it|Walk the rest)$/ }) !== null

@@ -27,6 +27,9 @@ import { tell } from './outcome'
 const said = (says: Says | undefined, who: Who): string[] => [says?.[who] ?? []].flat()
 const quietly = (save: Save): Outcome => ({ save, says: [] })
 
+/** One of the things on a day that has something in more than one place, and you have seen to this one. */
+const isDoneWith = (save: Save, day: string, thing: string) => setUpOf(day)?.isAllOver === true && soFarWith(save, day).year === yearOf(save.day) && (soFarWith(save, day).answer ?? '').split(',').includes(thing)
+
 /** Starting your part, whichever way you came to it. */
 function start(village: Village, save: Save, { big: { id }, setUp }: BigDayAt, thing?: string): Outcome {
   const { asks, brought, lent } = bigDayWords[id]!
@@ -105,9 +108,6 @@ export function bigDayThingLabel(save: Save, day: string, thing: string): string
   const words = bigDayWords[day]!
   return startsHere(save, day, thing) ? words.starts : words.things[thing]!.label
 }
-
-/** One of the things on a day that has something in more than one place, and you have seen to this one. */
-const isDoneWith = (save: Save, day: string, thing: string) => setUpOf(day)?.isAllOver === true && soFarWith(save, day).year === yearOf(save.day) && (soFarWith(save, day).answer ?? '').split(',').includes(thing)
 
 /** This is what you start it with, and your part is still to do. */
 function startsHere(save: Save, day: string, thing: string): BigDayAt | null {
