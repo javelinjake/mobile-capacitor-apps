@@ -121,12 +121,14 @@ export function bigDayGifts(village: Village, save: Save, id: string, went: stri
 
 /**
  * Your part is over: it is written down, you are given what there is for it, and the time has gone by. Once a year.
- * Somebody who walked off half way was there for half as long.
+ * Somebody who walked off half way was there for half as long, and somebody who came late is quicker about it, so that
+ * everybody is still there afterwards to say how it went.
  */
 export function finishBigDay(village: Village, save: Save, id: string, how: HowItWent, walkedOff = false): Save {
   if (!canStillBeDone(save, id) || !isAnEnd(id, how.went))
     return save
   const given = bigDayGifts(village, save, id, how.went).reduce<Save>((after, gift) => reward(village, after, gift), save)
   const { minutes } = setUpOf(id)!.takes
-  return passTime(village, writeDown(given, id, how, false), walkedOff ? Math.round(minutes / 2) : minutes)
+  const beforeTheyGo = bigDayOn(save.day)!.closes + numbers.lingers - numbers.forAWord - save.minute
+  return passTime(village, writeDown(given, id, how, false), Math.min(walkedOff ? Math.round(minutes / 2) : minutes, Math.max(0, beforeTheyGo)))
 }
