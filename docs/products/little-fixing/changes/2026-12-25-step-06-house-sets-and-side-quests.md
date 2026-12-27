@@ -200,7 +200,8 @@ Which side quests belong where goes by where you do the work, and is in `core/sr
 | --- | --- |
 | Your shelf, and Pat's window | One page each, and the same component: choose a place, press a thing, and it moves on to the next empty place. The shelf uses nothing up. Putting a thing where another is changes the two round. Pat sells one of each thing in the window overnight, out of the box you keep for the stall, and bedtime says so on the day the last of them goes |
 | Maize, and the night boat | A parcel on your step that is not from the van. The night boat's is Silk, Wood or Glow, and never Beach. Both are on the calendar and worth getting up for. The maize is behind his onions from the day he gives it to you, and is under jam jars, knee high, tall or the colour of toast, by the month |
-| The big plate | `save.rewards` has `big-plate`. What it does is part of step 5's boxes |
+| The big plate | `plateSize` in `core/src/rules/printers.ts` asks for `big-plate`, and every small printer takes 6 by 6 from that minute, with what is in the queue left as you laid it. Boxes go on being drawn so that packing one well is quicker. Somebody who gets the plate before they have had four boxes gets full-sized ones straight away, because three or four things lie down on it by themselves |
+| The painted sign | The stall sells 20 of an evening, and filling the spare squares of a plate goes on until there are 20 to sell |
 | The sandbank | Mags's dinghy, at the end of the beach by the harbour path, goes from the minute the last thing at the harbour is put right (`isSandbankOpen`). She tells you where it is, the harbour's page does after that, and the map says so beside the beach. It stays tied up on the two evenings she is somewhere else: your housewarming, and the night the light comes back |
 
 The pegboard keeps its 60 hooks and gains a row for each set.

@@ -5,12 +5,14 @@ import { sceneWith } from '../src/play/scenes'
 import { sleep } from '../src/rules/day'
 import { everyPart, find } from '../src/rules/items'
 import { fit } from '../src/rules/jobs'
+import { fillForMe } from '../src/rules/plates'
+import { plateSize } from '../src/rules/printers'
 import { finishMaking } from '../src/rules/quests'
 import { houseSteps, isPutRight, isQuestPutRight, placeSets, questsIn, repairsOf, rewarded, setOf, tallyOf } from '../src/rules/sets'
 import { village } from '../src/rules/village'
 import { villages } from '../src/rules/villages'
 import { scenes } from '../src/story/scenes'
-import { everywhere, fitted, saveWith } from './save-with'
+import { boxOf, everywhere, fitted, printers, saveWith } from './save-with'
 
 const PLACES = placeSets.map(({ id }) => id)
 const HOUSE = repairsOf(village, 'home').map(({ id }) => id)
@@ -145,6 +147,18 @@ describe('what a place gives you', () => {
 
     // 3. Check: nothing until then
     expect([rewarded(village, save).rewards, after.rewards]).toEqual([[], ['harbour']])
+  })
+
+  it('is a plate six squares across in every small printer, from the minute the works is finished', () => {
+    // 1. Set up: the works with only the urn tap left, which is in your hand, and a box of six dragon eggs
+    const save = saveWith({ ...placeDone('works', 'canteen-urn-tap'), ...holding('canteen-urn-tap'), printers: printers(2) })
+    const box = boxOf('box-1', Array.from({ length: 6 }, () => 'dragon-eggs'))
+
+    // 2. Do one thing: fit it, and look at a printer and the box before and after
+    const [before, after] = [save, fit(village, save, 'canteen-urn-tap', 0)].map(one => [plateSize(village, one, 'small'), fillForMe(village, one, box, 'small').length])
+
+    // 3. Check: five squares and three plates, and then six squares and only one
+    expect([before, after]).toEqual([[5, 3], [6, 1]])
   })
 
   it('is given once ever, whatever cracks afterwards and is mended again', () => {
