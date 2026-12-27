@@ -169,6 +169,7 @@ const BY_BENCH: Record<BenchId, string> = {
   'station': 'the platform',
   'observatory': 'the dome',
   'much-rattling': 'the viaduct',
+  'nether-creak': 'the pond',
 }
 
 /** What you are standing next to: the broken thing itself, when it is out here with you. */

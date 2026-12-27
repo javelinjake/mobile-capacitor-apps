@@ -1,6 +1,7 @@
 import type { Save } from '../../rules/types'
 import type { Room, Stay, Thing } from '../types'
 import type { VillagePlaces } from './types'
+import { isMillTurning } from '../../rules/mill-power'
 import { inMonths, isPlanted, weatherIs } from '../../story/when'
 import { allYear, look, rather } from '../saying'
 import { tiles } from '../types'
@@ -14,6 +15,9 @@ import { cat, parts } from '../uses'
 const broken = parts('sluice-handle', 'ferry-bell-bracket', 'bobbin-ends', 'butter-churn', 'oar-collar', 'shutter-dog', 'ferry-winder', 'loom', 'flag-clips', 'mill-wheel-paddles', 'mill-wheel')
 
 const see = (id: string, at: Thing['at'], tap: Thing['at'], ...words: Parameters<typeof look>): Thing => ({ id, at, tap, use: look(...words) })
+
+/** Everything here that goes round is on the end of the one axle. */
+const whenItTurns = (says: string) => rather((_, save) => isMillTurning(save), says)
 
 /** From one bank to the other, a row at a time: what is under your feet, and `#` for the pond. */
 const banks = (west: string, east: string) => `#${west}${'#'.repeat(40 - west.length - east.length)}${east}#`
@@ -51,9 +55,9 @@ const pond: Room = {
     { id: 'ferry-winder', at: tiles(13, 10), tap: tiles(13, 9), use: broken['ferry-winder']! },
     { id: 'oar-collar', at: tiles(13, 13), tap: tiles(13, 14), use: broken['oar-collar']! },
     { id: 'ferry', at: tiles(15, 11, 1, 2), tap: tiles(16, 10, 2, 4), use: { kind: 'ferry', to: 'off-the-ferry-mill' } },
-    // Under the lean-to, on the way from the railcar to the water.
+    // On the way from the railcar to the water.
     { id: 'bench', at: tiles(2, 10, 3), tap: tiles(2, 9, 3), use: { kind: 'bench', bench: 'nether-creak' } },
-    see('whirligig', tiles(8, 13), tiles(8, 12), 'Look at the whirligig', 'A wooden duck on a post, with wings that go round. They don’t. It’s been a very still duck.', { 'mill-wheel': 'A wooden duck, going round so fast it’s mostly wings. It’s thinking of leaving.' }),
+    { id: 'whirligig', at: tiles(8, 13), tap: tiles(8, 12), use: allYear(look('Look at the whirligig', 'A wooden duck on a post, with wings that go round. They don’t. It’s been a very still duck.'), whenItTurns('A wooden duck, going round so fast it’s mostly wings. It’s thinking of leaving.')) },
     {
       id: 'boat',
       at: tiles(2, 14, 3),
@@ -100,7 +104,7 @@ const pond: Room = {
         rather(isPlanted('geraniums', 'bare'), 'Half a flour barrel. Something’s asleep in it until the spring. It may only be flour.'),
       ),
     },
-    see('roundabout', tiles(35, 14, 3, 2), tiles(35, 13, 3), 'Look at the roundabout', 'A roundabout. It’s been stuck since the wheel was. You push it, and it pushes you back.', { 'mill-wheel': 'A roundabout, going round with nobody on it, and looking as if somebody should be.' }),
+    { id: 'roundabout', at: tiles(35, 14, 3, 2), tap: tiles(35, 13, 3), use: allYear(look('Look at the roundabout', 'A roundabout. It’s been stuck since the wheel was. You push it, and it pushes you back.'), whenItTurns('A roundabout, going round with nobody on it, and looking as if somebody should be.')) },
     see('goose', tiles(31, 15), [], 'Look at the goose', 'A goose. She got out through a gate in 1998. She’s not had a single regret.'),
     // It stands on the way round, by itself, and both of them walk past the end of it.
     { id: 'gate', at: tiles(29, 20), tap: tiles(29, 19), use: look('Look at the gate', 'A gate. There’s no fence. There’s a note on it saying “SHUT THIS”, and one saying “WHY”.', { 'flag-clips': { nextDay: 'A gate, propped half way open with a brick. The brick’s got a ribbon on.' } }) },
@@ -155,7 +159,7 @@ const mill: Room = {
   things: [
     // The other end of the axle: the wheel is on the far side of this wall.
     { id: 'mill-wheel', at: tiles(0, 0, 4), tap: tiles(0, -4, 4, 4), use: broken['mill-wheel']! },
-    see('stones', tiles(5, 0, 3), tiles(5, -4, 3, 4), 'Look at the stones', 'Two millstones, one on top of the other. They’ve been still for years. They’ve got to know each other.', { 'mill-wheel': 'The stones are going round. There’s flour coming out, a bit at a time, like good news.' }),
+    { id: 'stones', at: tiles(5, 0, 3), tap: tiles(5, -4, 3, 4), use: allYear(look('Look at the stones', 'Two millstones, one on top of the other. They’ve been still for years. They’ve got to know each other.'), whenItTurns('The stones are going round. There’s flour coming out, a bit at a time, like good news.')) },
     see('window', tiles(9, 0, 2), tiles(9, -4, 2, 4), 'Look out of the window', 'The pond, and the ferry house on the other side. There’s a chair here. It’s got a dent in it.', { 'flag-clips': { nextDay: 'The pond, and the ferry house on the other side. The chair’s been moved. You can’t see round the flag.' } }),
     see('letters', tiles(12, 0), tiles(12, -4, 1, 4), 'Look at the letters', 'Eleven letters, all in Perpetua’s writing. They’re to the mill. It hasn’t answered.', { 'mill-wheel': { nextDay: 'Twelve letters. The last one only says “Well done.”' } }),
     see('calendar', tiles(14, 0), tiles(14, -4, 1, 4), 'Look at the calendar', 'A calendar from 1998. It’s got “FERRY, 4 o’clock, bring jam” on it, and a line through that.', { 'flag-clips': { nextDay: 'A calendar from 1998. The line’s been rubbed out. It says “jam” on every day after it.' } }),
@@ -188,7 +192,7 @@ const ferryHouse: Room = {
   things: [
     see('frog-book', tiles(1, 0, 2), tiles(1, -4, 2, 4), 'Read the frog book', 'THE FROG BOOK. A number for every day, going back years. Next to each one: “I think.”', { 'mill-wheel': { nextDay: 'THE FROG BOOK. Yesterday says “12”. It doesn’t say “I think”.' } }),
     see('lost-property', tiles(4, 0, 2), tiles(4, -4, 2, 4), 'Look at the lost property', 'Things people have left on the ferry. An umbrella. Another umbrella. Half a wardrobe.'),
-    see('gramophone', tiles(6, 0), tiles(6, -4, 1, 4), 'Look at the gramophone', 'A gramophone that works off the mill. So it doesn’t. There’s a bird’s egg in the horn.', { 'mill-wheel': 'A gramophone, going round and round to a waltz. The egg’s been moved to a sock.' }),
+    { id: 'gramophone', at: tiles(6, 0), tap: tiles(6, -4, 1, 4), use: allYear(look('Look at the gramophone', 'A gramophone that works off the mill. So it doesn’t. There’s a bird’s egg in the horn.'), whenItTurns('A gramophone, going round and round to a waltz. The egg’s been moved to a sock.')) },
     { id: 'bobbin-ends', at: tiles(8, 0, 2), tap: tiles(8, -4, 2, 4), use: broken['bobbin-ends']! },
     { id: 'loom', at: tiles(11, 0, 4), tap: tiles(11, -4, 4, 4), use: broken.loom! },
     see('table', tiles(3, 4, 2), [], 'Look at the table', 'A jigsaw of a pond. It’s all pond. Osk’s done the edges, and is having a think.', { 'flag-clips': { nextDay: 'A jigsaw of a pond, nearly done. There’s jam on some of it.' } }),

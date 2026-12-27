@@ -12,6 +12,15 @@ export const MILL_POWER = 'mill-power'
 /** Out of 100. */
 const TAKES = villages.find(({ gives }) => gives.reward === MILL_POWER)!.gives.printerTakes!
 
+/**
+ * The big gear is in, and the sluice has been opened on it. That is done with everybody there, in the last scene; or
+ * without, by the next morning, when something else in the village is still not quite right.
+ */
+export function isMillTurning({ fitted, seen, day }: Pick<Save, 'fitted' | 'seen' | 'day'>): boolean {
+  const gear = fitted['mill-wheel']
+  return gear !== undefined && (gear.day < day || seen.includes('nether-creak-mended'))
+}
+
 export const hasMillPower = ({ rewards }: Pick<Save, 'rewards'>): boolean => rewards.includes(MILL_POWER)
 
 /** Whether this is the one the wire goes to. */
