@@ -38,6 +38,7 @@ import { letterWaiting } from './letters'
 import { lightWaiting } from './light'
 import { PARCEL_WAITING } from './ordering'
 import { yetToGreet } from './party'
+import { planToSeeTo } from './plans'
 import { boxesCanWait, boxesToPrint, couldStartPlateWith, plateWith } from './plates'
 import { isLastTramWaiting, noteWaiting, sceneAhead, starOf } from './scenes'
 import { isOnlyKerbDay, sleepsInUntil } from './sleeping-in'
@@ -306,6 +307,10 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   const inBits = toTakeApart(save)
   if (inBits && !saving && !isAllDoneHere)
     return inBits
+  // Something for the village, which has all the time in the world.
+  const plan = saving || isAllDoneHere ? null : planToSeeTo(save)
+  if (plan)
+    return plan
   // An empty day. There is nowhere to send you but bed, and that goes past all of them at once. What you are saving up for is
   // what the wait is about, so that is said before how long it is.
   const until = sleepsInUntil(village, save)

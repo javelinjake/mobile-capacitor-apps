@@ -3,8 +3,9 @@ import { describe, expect, it } from 'vitest'
 import { createSession } from '@/game/session'
 import { newGame } from '@/game/store'
 import { gameFrom } from './play'
-import { createRobot, playToTheEnd } from './robot'
+import { createRobot } from './robot'
 import { readyFor } from './side-quests'
+import { playToTheEnd } from './to-the-end'
 
 const { list } = village.quests
 const IN_BED = newGame(1).here

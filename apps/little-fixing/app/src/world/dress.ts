@@ -45,13 +45,13 @@ export const KEPT: Partial<Record<RoomId, readonly string[]>> = {
 /** Under a roof, in the water, or somebody, or white to begin with. Snow does not lie on them. */
 export const SHELTERED: Partial<Record<RoomId, readonly string[]>> = {
   garden: ['cat', 'on-the-step', 'garage-door', 'mending', 'for-sale', 'window-box'],
-  street: ['cat', 'letterbox', 'lane-gate', 'works-door', 'tram', 'shop'],
-  harbour: ['cat', 'quest-gull-at-work', 'notice', 'tide-clock', 'lighthouse-door', 'crab', 'gull', 'jetty-gull', 'cormorant', 'seal', 'bench', 'tram', 'fenders'],
+  street: ['cat', 'letterbox', 'lane-gate', 'works-door', 'tram', 'plan-tram', 'shop'],
+  harbour: ['cat', 'quest-gull-at-work', 'notice', 'tide-clock', 'lighthouse-door', 'crab', 'gull', 'jetty-gull', 'cormorant', 'seal', 'bench', 'tram', 'plan-tram', 'fenders'],
   allotments: ['cat', 'clock', 'hour-hand', 'minute-hand', 'marrow', 'rosette', 'cup', 'bench', 'crow', 'crow-with-hand', 'crow-on-arm', 'beans', 'sunflowers', 'lavender', 'maize'],
   tideline: ['cat', 'sea', 'groyne', 'crab', 'buoy', 'boat', 'gull-by-the-sea', 'gull-with-a-chip', 'gull-by-the-dinghy'],
   sandbank: ['mags', 'seal-one', 'seal-two', 'seal-three', 'post-gull'],
-  pier: ['cat', 'lamp-gull', 'bench-gull', 'end-gull', 'tram'],
-  station: ['cat', 'quest-white-stones', 'booth', 'model-railway', 'hour-hand', 'minute-hand', 'departures', 'ticket-machine', 'lost-property', 'tea-bar', 'tea-table', 'photographer', 'peerer', 'works-door', 'works-crank', 'works-name', 'levers', 'pigeon-0', 'pigeon-1', 'pigeon-2', 'pigeon-3', 'pigeon-4', 'tram'],
+  pier: ['cat', 'lamp-gull', 'bench-gull', 'end-gull', 'tram', 'plan-tram'],
+  station: ['cat', 'quest-white-stones', 'booth', 'model-railway', 'hour-hand', 'minute-hand', 'departures', 'ticket-machine', 'lost-property', 'tea-bar', 'tea-table', 'photographer', 'peerer', 'works-door', 'works-crank', 'works-name', 'levers', 'pigeon-0', 'pigeon-1', 'pigeon-2', 'pigeon-3', 'pigeon-4', 'tram', 'plan-tram'],
   observatory: ['cat', 'sheep-lying', 'sheep-hiding', 'sheep-west', 'sheep-east', 'sheep-top'],
   ...villageSheltered,
 }

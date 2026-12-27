@@ -11,6 +11,7 @@ import { withKerb } from './kerb'
 import { lensRoom, lighthouse } from './lighthouse'
 import { withOtherLight } from './other-light'
 import { arcade, pier } from './pier'
+import { withPlans } from './plans'
 import { withQuests } from './quests'
 import { railcarInside } from './railcar'
 import { station } from './station'
@@ -21,7 +22,7 @@ import { villageRooms } from './villages'
 import { works } from './works'
 
 /** Everywhere there is. */
-export const rooms: Record<RoomId, Room> = withBigDays(withOtherLight(withKerb(withHouse(withQuests({
+export const rooms: Record<RoomId, Room> = withBigDays(withPlans(withOtherLight(withKerb(withHouse(withQuests({
   bedroom,
   bathroom,
   kitchen,
@@ -49,4 +50,4 @@ export const rooms: Record<RoomId, Room> = withBigDays(withOtherLight(withKerb(w
   'lens-room': lensRoom,
   'railcar': railcarInside,
   ...villageRooms,
-})))))
+}))))))

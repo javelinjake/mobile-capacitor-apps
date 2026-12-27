@@ -20,6 +20,7 @@ import { placeCalled } from '../story/away'
 import { propsOff, wentWrong } from '../story/bench-more'
 import { goesBackwards } from '../story/mistakes'
 import { isUnsigned, partWords } from '../story/parts'
+import { SEE_THE_PLANS } from '../story/plans'
 import * as told from '../story/told'
 import { atTheTubs, pickedUpFrom, tubsLabel, washedUpLabel } from './beach'
 import { lookOf, neatly } from './bench'
@@ -33,6 +34,7 @@ import { atTheMat, matLabel } from './letters'
 import { atTheLight, lightLabel } from './light'
 import { parcelOpened } from './ordering'
 import { heard, tell } from './outcome'
+import { atTheBoard, atThePlan, planLabel } from './plans'
 import { presentOn } from './presents'
 import { pressQuestThing, questFitted, questThingLabel } from './quests'
 import { isLastTramWaiting } from './scenes'
@@ -106,6 +108,8 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'light': return lightLabel(save)
     case 'tin': return 'Open the puzzle tin'
     case 'postcards': return 'Look at the postcards'
+    case 'plans': return SEE_THE_PLANS
+    case 'plan': return planLabel(save, use.plan)
   }
 }
 
@@ -197,6 +201,8 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'workbench': return atTheWorkbench(save)
     case 'mat': return atTheMat(save)
     case 'light': return atTheLight(save)
+    case 'plans': return atTheBoard(save)
+    case 'plan': return atThePlan(save, use.plan)
     case 'washed-up': return pickedUpFrom(save, use)
     case 'sorting': return atTheTubs(save, people)
     case 'big-day': return pressBigDayThing(village, save, use.day, use.thing)

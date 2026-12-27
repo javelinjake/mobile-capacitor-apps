@@ -1,10 +1,18 @@
 import type { Box, Village } from '@ld/little-fixing-core'
-import { findItem } from '@ld/little-fixing-core'
+import { boxPays, findItem, noteFor, planItIsFor, planWords, pounds } from '@ld/little-fixing-core'
 
 /** What is in a box or on a plate, in words. */
 
-/** What a box goes by, however much of it is still to do. One with one thing in it was an order in an older game. */
-export const boxName = ({ pieces }: Box): string => pieces.length === 1 ? 'One thing' : `A box of ${pieces.length}`
+/** What a box goes by, however much of it is still to do. One with one thing in it was an order in an older game, and what is for the village goes by the plan. */
+export function boxName({ id, pieces }: Box): string {
+  const plan = planItIsFor(id)
+  if (plan)
+    return `For ${planWords[plan.id].short}`
+  return pieces.length === 1 ? 'One thing' : `A box of ${pieces.length}`
+}
+
+/** Who it is for and what they pay, or that it is for everybody and nobody does. */
+export const boxFrom = (box: Box): string => planItIsFor(box.id) ? `${box.pieces.length} to go, for the village` : `${noteFor(box).from}, ${pounds(boxPays(box))}`
 
 export interface Several {
   item: string

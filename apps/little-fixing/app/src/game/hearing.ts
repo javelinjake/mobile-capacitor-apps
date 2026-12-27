@@ -1,7 +1,7 @@
 import type { Room, Save, Showing, Tile } from '@ld/little-fixing-core'
 import type { Shown } from './shown'
 import type { sound, SoundName } from '@/lib/sound'
-import { broughtBy, find, isNeatJob, lookOf, monthOf, onTheStep, printerAt, rooms, underfoot, village, weatherOn, whatShows } from '@ld/little-fixing-core'
+import { broughtBy, find, isBandPlaying, isNeatJob, lookOf, monthOf, onTheStep, printerAt, rooms, underfoot, village, weatherOn, whatShows } from '@ld/little-fixing-core'
 import { chapterNoises } from './chapter-noises'
 import { houseNoises } from './house-noises'
 import { isYoursDone, pickedUp, tookOffTheSand } from './noticing'
@@ -56,7 +56,7 @@ const fromTheVan = (save: Save) => onTheStep(save).filter(parcel => parcel.minut
 export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe: (listener: () => void) => () => void }, speakers: Speakers, isCalm: () => boolean = () => false): () => void {
   let before = getShown()
 
-  const arrive = ({ room, save }: Shown) => speakers.setPlace(room, rooms[room].area, { month: monthOf(save.day), weather: weatherOn(save) })
+  const arrive = ({ room, save }: Shown) => speakers.setPlace(room, rooms[room].area, { month: monthOf(save.day), weather: weatherOn(save) }, room === 'pier' && isBandPlaying(save))
   function hum({ room, at, save }: Shown) {
     const { level, isNearlyDone } = humAt(rooms[room], save, at)
     speakers.setHum(level, isNearlyDone)
@@ -64,8 +64,8 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
 
   function change(now: Shown) {
     const { save, room, at, line, page } = now
-    // You wake up in the room you went to sleep in, under another sky.
-    if (room === before.room && save.day !== before.save.day)
+    // You wake up in the room you went to sleep in, under another sky. And bands keep their own hours.
+    if (room === before.room && (save.day !== before.save.day || (room === 'pier' && isBandPlaying(save) !== isBandPlaying(before.save))))
       arrive(now)
     if (room !== before.room) {
       arrive(now)
@@ -116,7 +116,7 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
       speakers.play('organ-broken')
     else if (page.kind === 'pegboard')
       speakers.play('drawer')
-    else if (page.kind === 'notebook' || page.kind === 'ordering' || page.kind === 'set' || page.kind === 'letters' || page.kind === 'story')
+    else if (page.kind === 'notebook' || page.kind === 'ordering' || page.kind === 'set' || page.kind === 'letters' || page.kind === 'plans' || page.kind === 'story')
       speakers.play('page')
     else if (page.kind === 'parcel')
       speakers.play('parcel')

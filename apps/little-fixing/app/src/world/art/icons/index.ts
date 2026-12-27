@@ -17,6 +17,7 @@ import { HOUSE } from './house'
 import { OTHER_LIGHT } from './other-light'
 import { PIER_AND_STATION } from './pier-and-station'
 import { PIER_PRIZES } from './pier-prizes'
+import { PLAN_PIECES } from './plans'
 import { QUESTS } from './quests'
 import { SPOOLS } from './spools'
 import { THINGS } from './things'
@@ -41,6 +42,7 @@ export const ICONS: Record<string, readonly string[]> = {
   ...HOUSE,
   ...OTHER_LIGHT,
   ...AWAY,
+  ...PLAN_PIECES,
   ...THINGS,
   ...DESIGNS,
   ...SPOOLS,

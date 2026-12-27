@@ -97,6 +97,37 @@ describe('the letter and the boat, on a day with something else on', () => {
     expect(Math.max(...mornings.map(({ says }) => says.length))).toBeLessThanOrEqual(3)
   })
 
+  it('puts the letter from the chapter first on the mat, then the postcard, and keeps the letter from away for when there is room', () => {
+    // 1. Set up: every Sunday night of a year with that letter due in the morning, and something posted the week before
+    const sundays = Array.from({ length: DAYS_IN_A_YEAR }, (_, index) => index + DAYS_IN_A_YEAR).filter(day => isMonday(day + 1))
+    const evenings = sundays.map((day): Save => ({ ...afterTheLight(day - 9, 9), minute: 21 * 60, letters: [{ id: 'away:1', day: day - 6, isRead: true }], posted: [{ card: '1:neat:1', day: day - 3 }] }))
+
+    // 2. Do one thing: sleep, and then clear the mat and sleep again
+    const first = evenings.map(evening => ({ evening, morning: sleep(village, evening) }))
+    const next = first.map(({ morning }) => sleep(village, { ...morning, minute: 21 * 60, letters: morning.letters.map(letter => ({ ...letter, isRead: true as const })) }))
+
+    // 3. Check: two on the mat, in that order, in three boxes at most, and the other one the day after
+    expect(new Set(first.map(({ morning }) => morning.letters.slice(1).map(({ id }) => id).join()))).toEqual(new Set(['chapter:other-light,postcard:1:neat:1']))
+    expect(Math.max(...first.map(({ evening, morning }) => wake(village, evening, morning, 'slept').says.length))).toBeLessThanOrEqual(3)
+    expect(next.every(({ letters }) => letters.some(({ id, isRead }) => id === 'away:2' && !isRead))).toBe(true)
+  })
+
+  it('has one new thing to tell you a morning: the plans the day after the light, and the puzzle tin the day after that', () => {
+    // 1. Set up: the night that the light came back, for somebody who has been told about the railcar and the stall
+    const lit = afterTheLight(50, 0)
+    const night: Save = { ...lit, minute: 21 * 60, seen: [...lit.seen, 'first-sheet', 'first-stall', 'first-lane', 'first-step', 'first-lent'] }
+
+    // 2. Do one thing: wake up twice
+    const one = sleep(village, night)
+    const heard = wake(village, night, one, 'slept')
+    const evening = { ...heard.save, minute: 21 * 60 }
+    const again = wake(village, evening, sleep(village, evening), 'slept')
+
+    // 3. Check: one of them each morning, and never both
+    const words = [heard, again].map(({ says }) => says.map(line => line.words).join(' '))
+    expect(words.map(said => [said.includes('board'), said.includes('a tin on the bench')])).toEqual([[true, false], [false, true]])
+  })
+
   it('leaves time for both the boat and the Egg Hunt, which are on the same Saturday', () => {
     // 1. Set up: that Saturday, with the handle in your hands and the boat in, before the hunt and in the middle of it
     const at = (minute: number): Save => ({ ...somethingToRead(EGG_HUNT, { minute }), seen: [...scenes.map(({ id }) => id).filter(id => id !== MEETING_MERRIN), BOAT_IN], fitted: upTo('mooring-ring'), asked: [FOR_THE_SKERRY], measured: [FOR_THE_SKERRY], carrying: [{ part: FOR_THE_SKERRY, plastic: 'ASA' }] })

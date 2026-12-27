@@ -1,5 +1,6 @@
 import type { Neighbour } from '../places/looking'
 import type { RoomId, Standing } from '../places/types'
+import type { PlanId } from '../rules/plan-list'
 import type { ToLay } from '../rules/plates'
 import type { MapSet } from '../rules/sets'
 import type { Spread } from '../rules/spread'
@@ -61,6 +62,8 @@ export type Page
     | { kind: 'daily' }
     /** The light across the water, and the code wheel. */
     | { kind: 'light' }
+    /** The board of village plans, and one of them, when that is what you came to see to. */
+    | { kind: 'plans', plan?: PlanId }
     /** The chapters so far, out of the notebook. */
     | { kind: 'story' }
     /** Somebody asking for something nobody needs, or the choice half way through it. */

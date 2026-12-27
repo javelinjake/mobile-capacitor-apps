@@ -3,21 +3,19 @@ import type { RobotOptions } from './robot-options'
 import type { AppPage } from '@/game/pages'
 import type { Halt } from '@/game/ride'
 import type { Session } from '@/game/session'
-import { askedDev, boxesToLay, canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, fillForMe, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, letterRead, lightAnswered, measured, messageWaiting, messageWords, nextPlateFor, onTheStep, OPENS_WITH, orderPlaced, ownPrinters, placeBought, plasticsByVan, platesLaid, plateStarted, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, standOf, stepOf, stillToPrint, thingOf, ticketBought, unread, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
-import { expect } from 'vitest'
+import { askedDev, boxesToLay, canFind, canOrder, canRide, doorTowards, everyBox, everyPart, fillForMe, find, findQuest, gearBought, guide, haltFor, isForJob, isLastTramWaiting, letterRead, lightAnswered, measured, messageWaiting, messageWords, nextPlateFor, onTheStep, OPENS_WITH, orderPlaced, ownPrinters, placeBought, planBoxes, plasticsByVan, platesLaid, plateStarted, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, standOf, stepOf, stillToPrint, thingOf, ticketBought, unread, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
 import { createBeachcomber, sortTen } from './beachcomber'
 import { playTheBigDay, printForTheDay } from './big-day-hands'
 import { rideOut } from './cable-car-hands'
 import { createGivingHand } from './giving-hand'
 import { createHand } from './hand'
 import { createPierHand } from './pier-hand'
+import { createPlanner, seeToPlans } from './planner'
 import { apartErrand, takeToBits } from './take-to-bits'
 
 export type { RobotOptions }
 
 const FRAME = 1 / 20
-/** The last thing the story does, the morning after the light comes back. */
-const THE_END = 'the-bolt'
 const IN_BED_BY = 23 * 60
 /** Down the line, an hour is wanted for getting back. Later than this at home, a trip is for tomorrow. */
 const ON_THE_WAY_HOME_BY = 21 * 60
@@ -33,7 +31,7 @@ const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: str
 }
 
 /** Plays the whole game the way it is told to in `robot-options.ts`. */
-export function createRobot(session: Session, { looksIntoThings = false, goesDownTheLine = false, hand = 'neat', ordersByVan = false, goesToTheBeach = false, takesThingsApart = false, givesThings = false, answer }: RobotOptions = {}) {
+export function createRobot(session: Session, { looksIntoThings = false, goesDownTheLine = false, hand = 'neat', ordersByVan = false, goesToTheBeach = false, takesThingsApart = false, givesThings = false, buildsPlans = false, answer }: RobotOptions = {}) {
   const shown = () => session.getShown()
   const save = (): Save => shown().save
   const bench = createHand(session, hand)
@@ -100,6 +98,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
       case 'railcar': return rideTheRailcar()
       case 'sorting': return sortTen(session)
+      case 'plans': return seeToPlans(session, page.plan)
       case 'letters': {
         const [letter] = unread(save())
         return letter ? session.act(before => letterRead(before, letter.id)) : session.closePage()
@@ -152,13 +151,13 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
   }
 
   /** What “Fill it for me” makes of each box that is still to lay out, on this printer. Good enough to know whether there is anything to do. */
-  const platesFor = (now: Save, { kind }: Printer): Laying[][] => boxesToLay(now).map(box => fillForMe(village, now, box, kind === 'large' ? 'large' : 'small'))
+  const platesFor = (now: Save, { kind }: Printer): Laying[][] => [...boxesToLay(now), ...planBoxes(now)].map(box => fillForMe(village, now, box, kind === 'large' ? 'large' : 'small'))
   /** The first box it could make a start on. */
   const canLay = (now: Save, printer: Printer) => platesFor(now, printer).find(([first]) => first && !whyNotPlate(village, now, printer.id, first))
 
   /** Goes to the page and lays it out as well as it can. A plate there is not the plastic for goes last, or it is filled the lazy way. */
   function layOut(printer: Printer, lazily: Laying[]) {
-    const box = save().boxes.find(({ id }) => id === lazily[0]!.things[0]!.for)!
+    const box = everyBox(save()).find(({ id }) => id === lazily[0]!.things[0]!.for)!
     const plates = bench.layOut(box, printer.kind === 'large' ? 'large' : 'small')
     const could = plates.find(plate => !whyNotPlate(village, save(), printer.id, plate))
     session.act(from => platesLaid(village, from, could ? [could, ...plates.filter(plate => plate !== could)] : lazily, printer.id))
@@ -289,6 +288,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
   }
 
   const beachcomber = createBeachcomber(session, { goTo, goToThing, deal })
+  const planner = createPlanner(session, { goToThing, deal })
 
   function goToDoor(room: RoomId, to: RoomId) {
     goTo(room)
@@ -356,7 +356,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     // However late it is, nobody goes to bed with the last tram waiting for them.
     if (now.minute >= (isOnThisSide('bedroom') ? IN_BED_BY : ON_THE_WAY_HOME_BY) && !isLastTramWaiting(village, now))
       return goToBed()
-    if (goesToTheBeach && beachcomber.goAlong())
+    if ((goesToTheBeach && beachcomber.goAlong()) || (buildsPlans && isOnThisSide('post-office') && planner.goAlong()))
       return
     const toBits = takesThingsApart && isOnThisSide('bedroom') ? apartErrand(session) : null
     if (toBits) {
@@ -465,35 +465,4 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
   }
 
   return { doSomething, deal, goTo, save, visited, diary, wanting: () => list, played: pier.played }
-}
-
-/** Plays until the morning after the light comes back, and says how it went. If the robot gets stuck, so does this, with the last few things it did. */
-export function playToTheEnd(session: Session, options: RobotOptions = {}) {
-  const robot = createRobot(session, options)
-  const { save, diary, visited, wanting, played } = robot
-  const mended = () => village.parts.filter(({ id, pieces = 1 }) => (save().fitted[id]?.pieces ?? 0) >= pieces).length
-  const mendedAway = () => village.extras.filter(({ id, set }) => villages.some(one => one.id === set) && isDone(village, save(), id)).length
-  let leastCash = Number.POSITIVE_INFINITY
-  let mostJobs = 0
-  const parcels = new Set<string>()
-  // The light never waits for a village, and nor does the last village stop because the light is on.
-  const isFinished = () => save().seen.includes(THE_END) && (!options.goesDownTheLine || villages.every(({ id }) => save().seen.includes(`${id}-mended`)))
-  for (let turn = 0; turn < 6000 && !isFinished() && save().day < 60; turn++) {
-    try {
-      robot.doSomething()
-    }
-    catch (error) {
-      throw new Error(`${(error as Error).message}\n${mended()} mended, buying ${wanting().join()}\n${diary.slice(-14).join('\n')}`, { cause: error })
-    }
-    // Closing the app at any moment, and opening it again, has to give back this very game.
-    const written = JSON.stringify(save())
-    const read = decodeSave(village, JSON.parse(written))
-    if (!read.ok)
-      throw new Error(`The save would not open again: ${read.reason === 'invalid' ? read.detail : read.reason}\n${diary.slice(-4).join('\n')}`)
-    expect(read.value).toEqual(JSON.parse(written))
-    leastCash = Math.min(leastCash, save().cash)
-    mostJobs = Math.max(mostJobs, save().asked.length)
-    save().deliveries.forEach(({ id, day }) => parcels.add(`${id} ${day}`))
-  }
-  return { save: save(), mended: mended(), mendedAway: mendedAway(), leastCash, mostJobs, visited, played, parcels: parcels.size, lately: `${diary.slice(-12).join('\n')}\nbuying ${wanting().join()}\n` }
 }

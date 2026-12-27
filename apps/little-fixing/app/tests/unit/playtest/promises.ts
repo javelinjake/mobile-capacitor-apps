@@ -1,7 +1,7 @@
 import type { AreaId, Month, Save, SkillId, Target } from '@ld/little-fixing-core'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { ahead, bigDayToDo, BOAT_IN, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, doorOn, FOR_THE_SKERRY, GAMES, goesRound, halfDone, hasBeenTo, hasMetMerrin, hasStrap, howItSuits, isAllPutRight, isDone, isForJob, isMerrinHere, isMorwennaDriving, isOver, isPartyOn, isPutRight, isTideOut, kerb, landsProperly, lyingOn, messageWaiting, monthOf, nextToSettle, onTheStep, openPitch, ownPrinters, partsOf, PARTY, plasticToFinish, properlyDark, puzzlesDone, readyFor, rooms, targetOn, toGive, underWay, unread, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot, wishers } from '@ld/little-fixing-core'
+import { ahead, bigDayToDo, BOAT_IN, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, doorOn, findPlan, FOR_THE_SKERRY, GAMES, goesRound, halfDone, hasBeenTo, hasMetMerrin, hasStrap, howItSuits, isAllPutRight, isDone, isForJob, isMerrinHere, isMorwennaDriving, isOver, isPartyOn, isPutRight, isTideOut, kerb, landsProperly, lyingOn, messageWaiting, moneyToFind, monthOf, nextToSettle, onTheStep, openPitch, ownPrinters, partsOf, PARTY, plasticToFinish, printsInYourBag, printsToFind, properlyDark, puzzlesDone, readyFor, rooms, stageOfPlan, tallyOfPlans, targetOn, toGive, underWay, unread, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot, wishers } from '@ld/little-fixing-core'
 
 const EVENING = 17 * 60
 const LATE = 21 * 60
@@ -117,7 +117,7 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'flag': shown => isAtThing(shown, 'flag-clips') && carries(shown, 'flag-clips') && !landsProperly(shown.save),
   'mill-wheel': shown => isAtThing(shown, 'mill-wheel') && carries(shown, 'mill-wheel') && CREAK.every(part => part === 'mill-wheel' || isPutRight(village, shown.save, part)),
   'great-wobbling': ({ room, save, at }) => room === 'great-wobbling' && at.x <= 8 && save.minute < 12 * 60 && hasBeenTo(save, room) && !WOBBLING.some(isInOrDone(save)) && whatIsNext(save, villages.find(({ id }) => id === room)!).length === 3,
-  'cable-car': ({ room, save, at, facing }) => doorOn(rooms[room], ahead(at, facing))?.rides === 'up' && !hasStrap(save) && isMorwennaDriving(village, save) && !save.seen.includes('about-the-top'),
+  'cable-car': ({ room, save, at, facing }) => doorOn(rooms[room], save, ahead(at, facing))?.rides === 'up' && !hasStrap(save) && isMorwennaDriving(village, save) && !save.seen.includes('about-the-top'),
   'wobbling-last': (shown) => {
     const left = WOBBLING.filter(part => !isPutRight(village, shown.save, part))
     return left.length === 1 && isAtThing(shown, left[0]!) && carries(shown, left[0]!)
@@ -125,6 +125,9 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'november': beginsIn('November', 'observatory'),
   'last-piece': shown => shown.room === 'lens-room' && shown.save.fitted['lens-gear']?.pieces === 7 && shown.save.carrying.some(isForJob('lens-gear')),
   'after-the-light': shown => isFirstThing(shown) && shown.save.fitted['lens-gear']?.day === shown.save.day - 1 && isDone(village, shown.save, 'lens-gear') && !village.quests.list.every(quest => isOver(shown.save, quest)) && !villages.every(({ id }) => isAllPutRight(village, shown.save, id)),
+  'plans-board': shown => isAt(shown, 'plans') && Object.keys(shown.save.plans).length === 0 && shown.save.fitted['lens-gear']?.day === shown.save.day - 1,
+  'half-a-slide': shown => isAtThing(shown, 'plan-slide') && stageOfPlan(shown.save, 'slide') === 'half' && moneyToFind(shown.save, findPlan('slide')) === 0 && printsInYourBag(shown.save, findPlan('slide')) === printsToFind(shown.save, findPlan('slide')),
+  'all-the-plans': shown => isFirstThing(shown) && tallyOfPlans(shown.save).done === tallyOfPlans(shown.save).of,
   'december': beginsIn('December'),
   'january': beginsIn('January'),
   'letter': shown => isFirstThing(shown) && monthOf(shown.save.day) === 'January' && unread(shown.save).some(({ id }) => id.startsWith('chapter:')),

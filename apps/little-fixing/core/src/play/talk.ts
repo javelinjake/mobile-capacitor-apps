@@ -22,6 +22,7 @@ import { saysOfBigDays, stillToHear, talkBigDay } from './big-days'
 import { isNear } from './down-the-line'
 import { jobState } from './job-state'
 import { partyTalk } from './party'
+import { thanksFor } from './plans'
 import { lettingItSlip, presentGiven, presentLabel } from './presents'
 import { questGiveLabel, questReminders, talkQuest, waitsToHear } from './quests'
 import { playScene, sceneWith } from './scenes'
@@ -83,6 +84,10 @@ export function talkTo(village: Village, save: Save, who: Who): Outcome {
   const bigDay = talkBigDay(village, save, who)
   if (bigDay)
     return bigDay
+
+  const thanks = thanksFor(save, who)
+  if (thanks)
+    return thanks
 
   const turn = save.day * 5 + Math.floor(save.minute / 7)
   const reminders = [...jobs.map(id => reminder(village, save, id)), ...questReminders(village, save, who)]

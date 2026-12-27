@@ -3,7 +3,7 @@ import type { playerOf } from '../play'
 import type { RobotOptions } from '../robot'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { bigDayFor, bigDays, canGo, canPlay, canRide, DAY_STARTS, DAYS_IN_A_MONTH, GAMES, hasBeenTo, hasStrap, isForJob, isPartyTonight, isPutRight, isTinHere, isVillage, kerb, messageWaiting, onTheStep, partsOf, PARTY_OPENS, pitchToday, properlyDark, questsOffered, questTaken, readyFor, ROOM_OF, rooms, underWay, village, villageCalled, waitingAtHome } from '@ld/little-fixing-core'
+import { arePlansOut, bigDayFor, bigDays, canGo, canPlay, canRide, DAY_STARTS, DAYS_IN_A_MONTH, findPlan, GAMES, hasBeenTo, hasStrap, isBuilt, isForJob, isPartyTonight, isPutRight, isTinHere, isVillage, kerb, messageWaiting, moneyToFind, onTheStep, partsOf, PARTY_OPENS, pitchToday, printsInYourBag, printsToFind, properlyDark, putInto, questsOffered, questTaken, readyFor, ROOM_OF, rooms, underWay, village, villageCalled, waitingAtHome } from '@ld/little-fixing-core'
 import { goToTomorrow } from '@/features/playtest/helpers'
 import { goAt, standAtThing, standByAnybody, standUnder } from './on-foot'
 
@@ -37,11 +37,11 @@ export const STORIES: Record<string, Story> = {
     robot: { ordersByVan: true },
     moments: ['box', 'last-free-evening', 'after-the-ticket', 'june', 'parcel', 'july', 'which-way-up', 'pier-evening', 'august', 'no-hole', 'september', 'october', 'things-that-move', 'november', 'last-piece', 'after-the-light', 'december', 'january', 'february', 'march', 'april', 'mending-morning', 'long-table', 'fete', 'regatta', 'marrow-show', 'lantern-walk', 'bonfire-night', 'longest-night', 'christmas-dinner', 'waking-the-trees', 'pancake-race', 'clocks-forward', 'egg-hunt', 'home-job', 'kerb', 'workbench'],
   },
-  /** Answers its letters, and reads the light by itself on dark evenings. */
+  /** Answers its letters, reads the light by itself on dark evenings, and builds everything on the board. */
   'the other light': {
-    robot: { ordersByVan: true },
+    robot: { ordersByVan: true, buildsPlans: true },
     playsOn: true,
-    moments: ['puzzle', 'from-away', 'letter', 'postcard', 'other-light', 'boat', 'friday'],
+    moments: ['puzzle', 'plans-board', 'from-away', 'half-a-slide', 'all-the-plans', 'letter', 'postcard', 'other-light', 'boat', 'friday'],
   },
   'everything there is': {
     robot: { answer: 0, goesDownTheLine: true, goesToTheBeach: true },
@@ -182,6 +182,23 @@ export const FROM_THERE: Partial<Record<MomentId, PlayedOn>> = {
     then: ({ goTo, listen }) => {
       listen()
       goTo(rooms.bedroom.things.find(({ id }) => id === 'puzzle-tin')!.at[0]!)
+    },
+  },
+  /** The robot is on its way there with the last of what it has printed, and the price of the rest. This puts the money in, and leaves the prints in the bag. */
+  'half-a-slide': {
+    when: ({ save, room, line, page }) => room === 'street' && line === null && page === null && !isBuilt(save, 'slide') && printsInYourBag(save, findPlan('slide')) === printsToFind(save, findPlan('slide')) && save.cash >= moneyToFind(save, findPlan('slide')),
+    then: ({ session, goTo }) => {
+      goTo(rooms.street.things.find(({ id }) => id === 'plan-slide')!.at[0]!)
+      session.act(before => putInto(before, 'slide', { money: findPlan('slide').money }))
+      session.closePage()
+    },
+  },
+  /** It has the page open the moment it is there. */
+  'plans-board': {
+    when: ({ save, room, line, page }) => room === 'post-office' && line === null && page === null && arePlansOut(save) && Object.keys(save.plans).length === 0,
+    then: ({ session, goTo }) => {
+      goTo(rooms['post-office'].things.find(({ id }) => id === 'plans-board')!.at[0]!)
+      session.closePage()
     },
   },
   /** It opens these the moment it gets there. */

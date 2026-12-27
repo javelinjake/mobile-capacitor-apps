@@ -1,7 +1,7 @@
 import type { Item } from '../rules/items'
 import type { PlasticId, Save, Village } from '../rules/types'
 import type { Kind } from './kinds'
-import { boxesToLay, plasticToFinish } from '../rules/boxes'
+import { plasticToFinish } from '../rules/boxes'
 import { countInTheBox } from '../rules/finishes'
 import { find, forSale, salePlastic, uses } from '../rules/items'
 import { pickUp, stillToPrint } from '../rules/jobs'
@@ -12,7 +12,8 @@ import { stallSells } from '../rules/rewards'
 import { startJob } from './bench'
 import { startToGive } from './giving'
 import { plasticFor } from './kinds'
-import { idlePrinters, printersForPlates, startBoxes, startForStall } from './plates'
+import { boxesForPlans } from './plans'
+import { boxesTheyDo, idlePrinters, printersForPlates, startBoxes, startForStall } from './plates'
 import { isForLater } from './trips'
 
 /** What the player does by their printers: take what is ready, put the next things on, and tape up the boxes. */
@@ -110,7 +111,7 @@ export function plasticWanted(village: Village, save: Save, kind: Kind): Record<
     wanted[plasticFor(village, kind, id)] += stillToPrint(village, save, id) * uses(find(village, id))
   for (const { plastic, finish, things } of save.plates)
     wanted[plastic] += finish ? 0 : things.length
-  for (const box of kind.plates === 'none' ? [] : boxesToLay(save))
+  for (const box of [...boxesTheyDo(save, kind), ...boxesForPlans(save, kind)])
     wanted[box.plastic] += plasticToFinish(village, save, box)
   // With no box to fill the corners of, the stall is stocked with whatever sells for most.
   if (kind.plates === 'none' && hasStall(save))

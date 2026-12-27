@@ -21,6 +21,7 @@ import { untilABigDay } from './big-days'
 import { orderAhead, VAN_TAKES } from './by-van'
 import { errands, TAKES, whoAsks } from './errands'
 import { chapterJobs, partsFor } from './kinds'
+import { hasPlansLeft } from './plans'
 import { countLaid, countStarted, isWorthGoing, workHere } from './printing'
 import { hasQuestsLeft, saysNotNow } from './quests'
 import { haltAt, packFor, RIDE_SECONDS, whereTo } from './trips'
@@ -84,7 +85,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
   let working = new Set<string>()
 
   const away = (to: Spot, from = at) => secondsTo(village, save, walk, kind.takesTram, from, to)
-  const isFinished = () => isDone(village, save, 'lens-gear') && [...parts].every(id => isDone(village, save, id)) && !hasQuestsLeft(village, save, kind)
+  const isFinished = () => isDone(village, save, 'lens-gear') && [...parts].every(id => isDone(village, save, id)) && !hasQuestsLeft(village, save, kind) && !hasPlansLeft(save, kind)
 
   /** The village as it is now. Whatever came in since it was last looked at goes down to the month it came in. */
   function become(after: Save) {

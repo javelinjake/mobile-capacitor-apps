@@ -1,10 +1,10 @@
 import type { Box, Printer, Save } from '@ld/little-fixing-core'
-import { boxesToLay, boxPays, madeInWords, noteFor, pounds, printKey, printsOn, restOf, told, village } from '@ld/little-fixing-core'
+import { boxesToLay, madeInWords, planBoxes, printKey, printsOn, restOf, told, village } from '@ld/little-fixing-core'
 import { Icon } from '@/components/Icon'
 import { PlatePicture } from '@/components/plate/PlatePicture'
 import { QueueList } from '@/components/plate/QueueList'
 import { readyAt } from '@/lib/ready-at'
-import { boxName, listOf } from '@/lib/several'
+import { boxFrom, boxName, listOf } from '@/lib/several'
 import { OnTheBed } from './OnTheBed'
 import { nameOf } from './wanted'
 
@@ -34,7 +34,7 @@ export function Running({ save, kind, job }: { save: Save, kind: Printer['kind']
 
 /** While it is busy, the next one can be laid out ready for it. Nothing here until there is a box to lay out or a plate waiting. */
 export function WhatIsNext({ save, printer, onLayOut, onTakeApart }: { save: Save, printer: string, onLayOut: (box: Box) => void, onTakeApart: (plateId: string) => void }) {
-  const boxes = boxesToLay(save).filter(box => restOf(village, save, box).length > 0)
+  const boxes = [...boxesToLay(save), ...planBoxes(save)].filter(box => restOf(village, save, box).length > 0)
   return (
     <>
       {boxes.length > 0
@@ -48,7 +48,7 @@ export function WhatIsNext({ save, printer, onLayOut, onTakeApart }: { save: Sav
                       <Icon id={box.pieces[0]!.item} />
                       <span className="min-w-0 flex-1">
                         <span className="block text-lg">{`${boxName(box)}, in ${box.plastic}`}</span>
-                        <span className="block text-sm">{`${noteFor(box).from}, ${pounds(boxPays(box))}`}</span>
+                        <span className="block text-sm">{boxFrom(box)}</span>
                       </span>
                     </button>
                   </li>

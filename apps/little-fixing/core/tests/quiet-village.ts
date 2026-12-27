@@ -4,8 +4,8 @@ import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
 import { afterwards, downTheLine, everywhere, fitted, kerbOver, lightAnswered, questsOver, saveWith, yourHouse } from './save-with'
 
-/** Every scene there is, but the two that put something in the notebook. */
-export const everyScene = scenes.filter(({ asks }) => !asks).map(({ id }) => id)
+/** Every scene there is, but the two that put something in the notebook, and a look at the board of plans. */
+export const everyScene = [...scenes.filter(({ asks }) => !asks).map(({ id }) => id), 'been-plans-board']
 
 /**
  * Everything mended long ago but these, everything heard, nobody with a side quest and nothing on the kerb. The lens gear is

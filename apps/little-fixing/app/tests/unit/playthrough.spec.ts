@@ -3,7 +3,7 @@ import { haltFor, isNeatJob, RAILCAR_HOME, rooms, village } from '@ld/little-fix
 import { describe, expect, it } from 'vitest'
 import { createSession } from '@/game/session'
 import { newGame } from '@/game/store'
-import { playToTheEnd } from './robot'
+import { playToTheEnd } from './to-the-end'
 
 /**
  * Boxes packed neatly in a whole game: at the least by somebody who bothers, and fewer than that by somebody who does not.

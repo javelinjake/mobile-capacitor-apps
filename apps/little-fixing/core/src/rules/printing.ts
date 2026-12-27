@@ -11,6 +11,7 @@ import { FINISHES_ARE, isLumpyNow, takenOff } from './finishes'
 import { blockOf, find, findItem, forSale, isDone, salePlastic, uses } from './items'
 import { intoTheBox, isForJob, lifted } from './jobs'
 import { onTheMill } from './mill-power'
+import { intoYourBag, planItIsFor } from './plans'
 import { benchInUse, printsOn } from './printers'
 import { rules } from './village'
 import { stallsDownTheLine } from './villages'
@@ -188,7 +189,7 @@ const isForTheBox = (save: Save) => (print: Print) => print.for === FOR_THE_STAL
 
 /**
  * Moves every print on. Parts wait where they were made, what somebody ordered goes in its own box, and the ones for the
- * stall go straight in that.
+ * stall go straight in that. What is for one of the village plans is in your bag until you pass the place.
  */
 export function runPrinters(village: Village, save: Save, minutes: number): Save {
   if (save.printers.every(printer => !printer.job))
@@ -208,6 +209,7 @@ export function runPrinters(village: Village, save: Save, minutes: number): Save
     return after
   const spares = done.filter(isForTheBox(save))
   const jobs = done.filter(print => print.for === undefined && !spares.includes(print))
-  const boxed = done.filter(print => !spares.includes(print) && !jobs.includes(print) && print.for !== FOR_A_BIG_DAY)
-  return intoTheBox(village, intoBoxes({ ...after, shelf: [...save.shelf, ...jobs] }, boxed), spares)
+  const forPlans = done.filter(print => planItIsFor(print.for) !== null)
+  const boxed = done.filter(print => ![...spares, ...jobs, ...forPlans].includes(print) && print.for !== FOR_A_BIG_DAY)
+  return intoTheBox(village, intoBoxes(intoYourBag({ ...after, shelf: [...save.shelf, ...jobs] }, forPlans), boxed), spares)
 }

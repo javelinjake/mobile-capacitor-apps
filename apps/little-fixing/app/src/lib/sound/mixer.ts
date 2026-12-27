@@ -25,7 +25,7 @@ export interface Settings {
 
 /** What should be heard now. Kept from the start, so it is all there when the first touch wakes the sound. */
 export interface Scene {
-  where: { room: RoomId, area: AreaId, sky: Sky } | null
+  where: { room: RoomId, area: AreaId, sky: Sky, isBandOn?: boolean } | null
   hum: { level: number, isNearlyDone: boolean }
   settings: Settings
 }
@@ -57,7 +57,7 @@ export function createMixer(context: BaseAudioContext, roll: () => number) {
     show({ where, hum: { level, isNearlyDone }, settings }: Scene) {
       jukebox.setOn(settings.hasMusic)
       if (where)
-        jukebox.show(where.room, where.area)
+        jukebox.show(where.room, where.isBandOn ? 'bandstand' : where.area)
       place.show(where && settings.hasSound ? soundUnder(where.room, where.area, where.sky) : null)
       hum.set(settings.hasSound ? level : 0, isNearlyDone, TUNES[where?.area ?? 'home'])
       if (!settings.hasSound)

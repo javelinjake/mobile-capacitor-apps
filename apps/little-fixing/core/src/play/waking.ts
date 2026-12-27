@@ -7,6 +7,7 @@ import { hasHeard, newsAtHome } from '../rules/house'
 import { hasCracked } from '../rules/jobs'
 import { aboutWhat } from '../rules/letters'
 import { isAfterTheLight } from '../rules/other-light'
+import { arePlansOut } from '../rules/plans'
 import { hasStepStall } from '../rules/printing'
 import { broughtBy } from '../rules/regulars'
 import { isAtHome, isStallEarly, pitchToday } from '../rules/stall'
@@ -115,6 +116,9 @@ function somethingNew(village: Village, save: Save): Outcome {
     return firstTime(save, 'sheet')
   if (hasStepStall(save) && !save.seen.includes('first-lent'))
     return firstTime(save, 'lent')
+  // After what is only true today.
+  if (arePlansOut(save) && !save.seen.includes('first-plans'))
+    return firstTime(save, 'plans')
   if (pitch?.area === 'pier' && !save.seen.includes('first-stall'))
     return firstTime(save, 'stall')
   if (pitch?.area === 'street' && !save.seen.includes('first-step'))

@@ -4,9 +4,10 @@ import type { Neighbour } from './looking'
 import type { Room, Thing } from './types'
 import { ahead } from '../rules/walk'
 import { partWords } from '../story/parts'
+import { planWords } from '../story/plans'
 import { isOrAre } from '../story/told'
 import { capital, inWords } from '../words'
-import { doorName, doorOn, isThere, ownTiles } from './looking'
+import { doorName, doorOn, doorsOf, isThere, ownTiles } from './looking'
 
 /** Where you are, in words, for somebody who is listening rather than looking. */
 
@@ -42,6 +43,8 @@ function nameOf({ id, use }: Thing): string {
     return 'The bench'
   if (use.kind === 'kerb' && use.from === 'kerb')
     return 'Something with a note on it'
+  if (use.kind === 'plan')
+    return capital(planWords[use.plan].short)
   const words = id.replaceAll('-', ' ')
   return use.kind === 'for-sale' ? capital(words) : `The ${words}`
 }
@@ -65,11 +68,11 @@ function worthNaming(room: Room, save: Save): Thing[] {
  */
 export function describe(room: Room, save: Save, at: Tile, looking: Direction, people: readonly Neighbour[], hint: string | null): string {
   const front = ahead(at, looking)
-  const door = doorOn(room, front)
+  const door = doorOn(room, save, front)
   const around: Seen[] = [
     ...people.map(({ who, at: tile }) => ({ name: who, verb: 'is' as const, at: tile })),
     ...[
-      ...room.doors.map(other => ({ name: doorName(save, other), at: nearest(at, other.at) })),
+      ...doorsOf(room, save).map(other => ({ name: doorName(save, other), at: nearest(at, other.at) })),
       ...worthNaming(room, save).map(thing => ({ name: nameOf(thing), at: nearest(at, ownTiles(room, save, thing)) })),
     ].map(seen => ({ ...seen, verb: verbFor(seen.name) })),
   ]

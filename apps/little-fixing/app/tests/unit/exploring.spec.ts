@@ -2,7 +2,7 @@ import { houseSteps, partsOf, rooms, tallyOf, village, villages } from '@ld/litt
 import { describe, expect, it } from 'vitest'
 import { createSession } from '@/game/session'
 import { newGame } from '@/game/store'
-import { playToTheEnd } from './robot'
+import { playToTheEnd } from './to-the-end'
 
 describe('the whole game, out of order', () => {
   it('can be finished by somebody who looks into everything before anybody asks, down the line as well, and no sooner than November', { timeout: 180_000 }, () => {

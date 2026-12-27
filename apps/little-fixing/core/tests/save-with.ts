@@ -1,7 +1,9 @@
+import type { PlanStage } from '../src/rules/plan-list'
 import type { AreaId, Box, PlasticId, Save } from '../src/rules/types'
 import { THINGS } from '../src/games/apart'
 import { find, findItem, salePlastic } from '../src/rules/items'
 import { messages } from '../src/rules/other-light'
+import { plans } from '../src/rules/plan-list'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { isVillage } from '../src/rules/villages'
@@ -47,4 +49,13 @@ export function printers(count: number): Save['printers'] {
 /** A box with these in it, at their own prices, in the plastic they come in. It came this morning, with the first of the notes. */
 export function boxOf(id: string, items: string[], more: Partial<Box> = {}): Box {
   return { id, plastic: salePlastic(village, newSave(1), items[0]!), pieces: items.map(item => ({ item, price: findItem(village, item).sells, isDone: false })), day: 1, note: 0, ...more }
+}
+
+/** Every one of the village plans as far on as this, begun the morning after the light. Half built is half of the money and half of the printing. */
+export function allPlans(stage: PlanStage): Save['plans'] {
+  return Object.fromEntries(plans.map(({ id, money, pieces, choices }) => {
+    const made = stage === 'pegs' ? {} : stage === 'half' ? Object.fromEntries(Object.entries(pieces).map(([piece, count]) => [piece, Math.ceil(count / 2)])) : pieces
+    const prints = Object.values(made).reduce((sum, count) => sum + count, 0)
+    return [id, { money: stage === 'pegs' ? 0 : stage === 'half' ? money / 2 : money, prints, made, ...(choices ? { choice: choices[2]! } : {}), ...(stage === 'done' ? { day: 2 } : {}) }]
+  }))
 }

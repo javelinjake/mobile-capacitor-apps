@@ -5,7 +5,7 @@
     { "who": "Fitz", "room": "allotments", "at": [25, 19], "facing": "down" },
     { "who": "Dov", "room": "allotments", "at": [27, 19], "facing": "down" },
     { "who": "Wren", "room": "allotments", "at": [28, 21], "facing": "up" },
-    { "who": "Kit", "room": "allotments", "at": [29, 19], "facing": "down" },
+    { "who": "Kit", "room": "allotments", "at": [28, 19], "facing": "down" },
     { "who": "Mrs Lall", "room": "allotments", "at": [33, 19], "facing": "down" },
     { "who": "Len", "room": "allotments", "at": [34, 21], "facing": "left" },
     { "who": "Noor", "room": "allotments", "at": [22, 19], "facing": "right" },

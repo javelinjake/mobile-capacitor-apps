@@ -1,6 +1,6 @@
 import type { BenchId, Delivery, PlasticId, Save, SkillId, Village, WhyNot } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { areaName, benchInUse, boxPays, canHaveAFinish, canOrder, copySells, designWords, everyPart, find, findItem, finishesLeft, FOR_THE_STALL, forADay, hasCracked, isDesign, isUnsigned, madeInWords, nextStallDay, noteFor, onTheStep, onTheWay, ownPrinters, partWords, plasticsByVan, pounds, ROOM_OF, told, TRAVELLING_LIMIT, uses, weekday, whenItIs, whoseIs, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
+import { areaName, benchInUse, boxPays, canHaveAFinish, canOrder, copySells, designWords, everyPart, find, findItem, finishesLeft, FOR_THE_STALL, forADay, hasCracked, isDesign, isUnsigned, madeInWords, nextStallDay, noteFor, onTheStep, onTheWay, ownPrinters, partWords, planItIsFor, planWords, plasticsByVan, pounds, ROOM_OF, told, TRAVELLING_LIMIT, uses, weekday, whenItIs, whoseIs, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
 import { takesPlastic } from './wanted'
 
 /** What the printer page says that is not part of the story. */
@@ -38,6 +38,9 @@ export function whoWants(village: Village, save: Save, { item, for: whoFor, box,
     const day = nextStallDay(save)
     return `${isDesign(village, item) ? designWords[item]!.about : day ? `For ${day}’s stall.` : 'For whoever’s asking, on the notice board.'} ${inTheBox}`
   }
+  const plan = planItIsFor(box.id)
+  if (plan)
+    return `“${planWords[plan.id].about}”`
   const { from, note } = noteFor(box)
   return note ? `“${note}” ${from}` : `For ${lower(from)}.`
 }

@@ -1,4 +1,5 @@
 import type { Beach } from '../rules/beach'
+import type { PlanId } from '../rules/plan-list'
 import type { AreaId, BenchId, PlaceId, Save, Seller, Village, VillageId } from '../rules/types'
 import type { Direction, Tile } from '../rules/walk'
 import type { When } from '../story/when'
@@ -79,6 +80,8 @@ export type Use
     | { kind: 'mat' } | { kind: 'light' }
   /** In your room: the tin with the puzzle of the day in it, and the postcards on the wall. */
     | { kind: 'tin' } | { kind: 'postcards' }
+  /** The board of village plans in the post office, and the place where each of them goes up. */
+    | { kind: 'plans' } | { kind: 'plan', plan: PlanId }
 
 export interface Thing {
   /** Its own in this room. */
@@ -110,6 +113,8 @@ export interface Door {
   /** You do not walk through this one, you are carried: the cable car, and which way it goes. */
   rides?: 'up' | 'down'
   shut?: (save: Save) => Shut | null
+  /** There only while this is so: until then it is a bit of hedge, or the sea. */
+  when?: (save: Save) => boolean
 }
 
 /** Where somebody stands, and which way they look. */

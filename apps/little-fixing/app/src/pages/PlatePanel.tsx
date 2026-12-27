@@ -1,5 +1,5 @@
 import type { PageProps } from '@/components/page-props'
-import { findItem, FOR_THE_STALL, looksOn, momentFor, plateMinutes, platesLaid, told, toSettleOn, village, whyNotPlate } from '@ld/little-fixing-core'
+import { everyBox, findItem, FOR_THE_STALL, looksOn, momentFor, plateMinutes, platesLaid, told, toSettleOn, village, whyNotPlate } from '@ld/little-fixing-core'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { hoursInShort, hoursOnOneLine, namesFor } from '@/components/plate/names'
@@ -23,7 +23,7 @@ import { useCalm } from '@/lib/use-calm'
  */
 export function PlatePanel({ page, shown: { save }, style, play }: PageProps<'plate'>) {
   const isCalm = useCalm()
-  const box = save.boxes.find(({ id }) => id === page.box) ?? null
+  const box = everyBox(save).find(({ id }) => id === page.box) ?? null
   const spreading = useSpread(page, save, box)
   const { spread, plate, layings, says, inSight, fillIt } = spreading
   const [isAdding, setAdding] = useState(false)

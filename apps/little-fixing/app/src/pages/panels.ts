@@ -24,6 +24,7 @@ import { ParcelPanel } from './ParcelPanel'
 import { PatsWindowPanel } from './PatsWindowPanel'
 import { PegboardPanel } from './PegboardPanel'
 import { PlacePanel } from './PlacePanel'
+import { PlansPanel } from './PlansPanel'
 import { PlatePanel } from './PlatePanel'
 import { playtestPage } from './playtest'
 import { PostcardsPanel } from './PostcardsPanel'
@@ -46,6 +47,7 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   'bench': { room: 'whole', Page: BenchPanel },
   'apart': { room: 'whole', Page: ApartPanel },
   'plate': { room: 'whole', Page: PlatePanel },
+  'plans': { room: 'whole', Page: PlansPanel },
   'printer': { room: 'side', Page: PrinterPanel },
   'counter': { room: 'side', Page: CounterPanel },
   'place': { room: 'side', Page: PlacePanel },

@@ -8,6 +8,8 @@ import { parcelOf } from './boxes'
 import { readCopy } from './finishes'
 import { everyPart } from './items'
 import { isKnownLetter } from './letters'
+import { findPiece } from './plan-list'
+import { tidyPlans } from './plans'
 import { BENCHES, jobWithout } from './printers'
 import { letGoOfTheGone, partsToCome, tidyQuests } from './quests'
 
@@ -101,7 +103,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     cardsDone: isCount,
     bigDays: recordOf(shapeOf({ year: isCount, went: maybe(isText), place: maybe(isCount), answer: maybe(isText), isGoing: maybe(oneOf([true])), isOver: maybe(oneOf([true])), bookmark: maybe(isText), heard: maybe(isCount), recalled: maybe(isCount), told: maybe(shapeOf({ year: isCount, who: listOf(isText) })), said: maybe(recordOf(listOf(isText))), made: maybe(shapeOf({ year: isCount, item: isText })) })),
     lantern: value => typeof value === 'string' && /^(?:[0-3]{100})?$/.test(value),
-    plans: recordOf(shapeOf({ money: isAmount, prints: isCount, day: maybe(isCount) })),
+    plans: recordOf(shapeOf({ money: isAmount, prints: isCount, made: maybe(recordOf(isCount)), choice: maybe(isText), day: maybe(isCount) })),
     letters: listOf(shapeOf({ id: isText, day: isCount, isRead: maybe(oneOf([true])) })),
     posted: listOf(shapeOf({ card: isText, day: isCount })),
     flashes: shapeOf({ letters: isText, said: recordOf(shapeOf({ day: isCount, answer: isText })) }),
@@ -116,6 +118,8 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
 export function tidy(village: Village, save: Save): Save {
   const isPart = (id: string) => everyPart(village).some(part => part.id === id)
   const isItem = (id: string) => isPart(id) || id === ODD_TIN.id || [...village.everyday, ...village.designs].some(item => item.id === id) || madeForADay(id) !== null
+  // A piece of a plan is on a printer or a plate, and never anywhere else.
+  const isPrintable = (id: string) => isItem(id) || findPiece(id) !== undefined
   const isKnown = ({ part }: Print) => isItem(part)
   const isCopy = (key: string) => {
     const { item, finish } = readCopy(key)
@@ -132,13 +136,13 @@ export function tidy(village: Village, save: Save): Save {
     found: save.found.filter(isPart),
     fitted: keep(save.fitted, isJob),
     cracks: save.cracks.filter(({ part }) => isJob(part)),
-    printers: save.printers.map(printer => printer.job ? { ...printer, job: jobWithout(printer.job, isKnown) } : printer),
+    printers: save.printers.map(printer => printer.job ? { ...printer, job: jobWithout(printer.job, ({ part }) => isPrintable(part)) } : printer),
     spools: { ...NO_PLASTIC, ...save.spools },
     shelf: save.shelf.filter(isKnown),
     carrying: save.carrying.filter(isKnown),
     boxes: save.boxes.map(box => ({ ...box, pieces: box.pieces.filter(({ item }) => isItem(item)) })).filter(({ pieces }) => pieces.length > 0),
     // A repair on a plate is as much in the notebook as one that is asked for, so it goes the same way when it has not come round yet.
-    plates: save.plates.map(plate => ({ ...plate, things: plate.things.filter(({ item, for: whoFor }) => whoFor ? isItem(item) : isJob(item)) })).filter(({ things }) => things.length > 0),
+    plates: save.plates.map(plate => ({ ...plate, things: plate.things.filter(({ item, for: whoFor }) => whoFor ? isPrintable(item) : isJob(item)) })).filter(({ things }) => things.length > 0),
     stock: keep(save.stock, isCopy),
     keptBack: save.keptBack.filter(isCopy),
     giving: { ...save.giving, underArm: save.giving.underArm !== null && isCopy(save.giving.underArm) ? save.giving.underArm : null },
@@ -149,6 +153,7 @@ export function tidy(village: Village, save: Save): Save {
     homeShelf: save.homeShelf.map(key => key !== null && isCopy(key) ? key : null),
     patsWindow: save.patsWindow.map(key => key !== null && isCopy(key) ? key : null),
     cards: save.cards.filter(({ item }) => isItem(item)),
+    plans: tidyPlans(save),
     letters: save.letters.filter(({ id }) => isKnownLetter(id)),
     posted: save.posted.filter(({ card }) => readPostcard(card) !== null),
     // One stored before anybody could do a puzzle had only a date in it.

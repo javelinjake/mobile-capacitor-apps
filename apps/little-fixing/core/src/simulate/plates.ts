@@ -3,7 +3,7 @@ import type { Box, Printer, Save, Village } from '../rules/types'
 import type { Kind } from './kinds'
 import { roomFor, rowsTaken, tallest, waysRound } from '../bench/grid'
 import { boxesToLay, stillToLay } from '../rules/boxes'
-import { BEDTIME } from '../rules/calendar'
+import { BEDTIME, dayName } from '../rules/calendar'
 import { FINISHES_ARE, printsLeft } from '../rules/finishes'
 import { find } from '../rules/items'
 import { stillToPrint } from '../rules/jobs'
@@ -11,6 +11,7 @@ import { fillForMe, layOut, nextPlateFor, repairsToLay, restOf, startPlate, theG
 import { ownPrinters, plateSize } from '../rules/printers'
 import { hasStall, startSale } from '../rules/printing'
 import { plasticFor } from './kinds'
+import { boxesForPlans } from './plans'
 
 /** What each kind of player does about boxes: how they lay them out, and when a plate goes on. */
 
@@ -20,6 +21,17 @@ export const LAST_ROUND = BEDTIME - 60
 export const idlePrinters = (save: Save): Printer[] => ownPrinters(save).filter(({ job }) => !job)
 
 const isBigWaiting = (village: Village, save: Save) => save.asked.some(id => find(village, id).big && stillToPrint(village, save, id) > 0)
+
+/** When somebody who takes few of them looks in the book. */
+const BOX_DAYS = ['Monday', 'Thursday']
+
+/** The boxes this player means to do: every one in the book, none of them, or two a week. */
+export function boxesTheyDo(save: Save, { plates, takesFewBoxes }: Kind): Box[] {
+  if (plates === 'none')
+    return []
+  // One that is begun is finished, whatever the day is.
+  return takesFewBoxes ? boxesToLay(save).filter((box, index) => box.pieces.some(({ isDone }) => isDone) || (index === 0 && BOX_DAYS.includes(dayName(save.day)))) : boxesToLay(save)
+}
 
 /** The ones a plate can go on. While somebody is waiting for something they keep one back for it, and a large one for something big. */
 export function printersForPlates(village: Village, save: Save): Printer[] {
@@ -79,14 +91,20 @@ function startQueue(village: Village, save: Save): Save {
 
 /** Boxes, oldest first, as long as there is a printer for the first plate of each. A big thing in one goes on by itself. */
 export function startBoxes(village: Village, save: Save, kind: Kind): Save {
-  if (kind.plates === 'none')
+  if (kind.plates === 'none' && !kind.buildsPlans)
     return save
   let after = startQueue(village, save)
-  for (const box of boxesToLay(save)) {
+  for (const box of boxesTheyDo(save, kind)) {
     if (printersForPlates(village, after).length <= after.plates.length)
       return after
     after = startBigThings(village, after, box)
     after = startQueue(village, layOut(village, after, affordable(after, platesFor(village, after, kind, box))))
+  }
+  // Nobody is waiting for these, so they go on what is left.
+  for (const box of boxesForPlans(after, kind).filter(one => stillToLay(after, one).length > 0)) {
+    if (printersForPlates(village, after).length <= after.plates.length)
+      return after
+    after = startQueue(village, layOut(village, after, affordable(after, fillForMe(village, after, box, 'small'))))
   }
   return after
 }
@@ -118,5 +136,5 @@ export function startForStall(village: Village, save: Save, { plates }: Kind): S
 
 /** Plates there are to get through: the ones in the queue, and what the boxes in the book would come to. */
 export function platesWaiting(village: Village, save: Save, kind: Kind): number {
-  return kind.plates === 'none' ? 0 : save.plates.length + boxesToLay(save).reduce((sum, box) => sum + fillForMe(village, save, box, 'small').length, 0)
+  return kind.plates === 'none' ? 0 : save.plates.length + boxesTheyDo(save, kind).reduce((sum, box) => sum + fillForMe(village, save, box, 'small').length, 0)
 }

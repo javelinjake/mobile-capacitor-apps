@@ -9,6 +9,7 @@ import { blockOf, find, salePlastic } from './items'
 import { stillToPrint } from './jobs'
 import { onTheMill } from './mill-power'
 import { packLazily, totalHeight } from './packing'
+import { everyBox } from './plans'
 import { ownPrinters, plateSize, printing } from './printers'
 import { FOR_THE_STALL, hasStall, isQuiet, printerCalled, seenTo, sparesToPrint, withJob, withPatterns } from './printing'
 import { stallSells } from './rewards'
@@ -103,7 +104,8 @@ export type WhyNotLay = 'nothing' | 'no-printer' | 'does-not-fit' | 'other-plast
 /** Everything on a set of plates that is for one box, one repair or the stall is something that is wanted, and in the right plastic. */
 function whyNotWanted(village: Village, save: Save, layings: readonly Laying[]): WhyNotLay | null {
   /** What nobody has laid out yet. A thing is crossed off as it is found, so the same one is never on two plates. */
-  const left = [...save.boxes.flatMap(box => restOf(village, save, box)), ...repairsToLay(village, save)]
+  const boxes = everyBox(save)
+  const left = [...boxes.flatMap(box => restOf(village, save, box)), ...repairsToLay(village, save)]
   for (const { plastic, finish, things } of layings) {
     if (finish && (plastic !== FINISHES_ARE || !things.every(isForTheStall)))
       return 'other-plastic'
@@ -118,7 +120,7 @@ function whyNotWanted(village: Village, save: Save, layings: readonly Laying[]):
       const index = left.findIndex(isIt)
       if (index < 0)
         return 'not-wanted'
-      if (thing.for && save.boxes.find(({ id }) => id === thing.for)!.plastic !== plastic)
+      if (thing.for && boxes.find(({ id }) => id === thing.for)!.plastic !== plastic)
         return 'other-plastic'
       left.splice(index, 1)
     }
@@ -137,9 +139,9 @@ export function whyNotLay(village: Village, save: Save, layings: readonly Laying
 }
 
 /** The boxes that are on these plates from beginning to end. */
-function wholeBoxesOn({ boxes }: Save, layings: readonly Laying[]): Box[] {
+function wholeBoxesOn(save: Save, layings: readonly Laying[]): Box[] {
   const onThem = layings.flatMap(({ things }) => things)
-  return boxes.filter(({ id, pieces }) => onThem.filter(thing => thing.for === id).length === pieces.length)
+  return everyBox(save).filter(({ id, pieces }) => onThem.filter(thing => thing.for === id).length === pieces.length)
 }
 
 /**

@@ -10,6 +10,7 @@ import { everyPart } from '../rules/items'
 import { newSave } from '../rules/save'
 import { aCopy, afterAGo, announcements, atTheParty, bathOf, bigDayWords, broughtRound, chats, customers, doingItAgain, duckLines, fill, goesBackwards, heardAtHome, idle, kindWords, mistakeWords, neatNote, neatWords, nest, nobodySays, noRing, orderNotes, partWords, prizeCalled, prizeGoes, propsOff, questWords, rewardWords, ringPrinted, scenes, settleIt, teaches, theySay, told, villageCustomers, villageStories, wentWrong } from '../story'
 import * as kerb from '../story/kerb'
+import * as plans from '../story/plans'
 import { given } from '../story/quests/gifts'
 import { inTheLetters } from './away'
 import { onTheBeach } from './beach'
@@ -121,6 +122,15 @@ function onTheKerb(): Said[] {
   ]
 }
 
+/** The village plans, on the board, at each place, and what people say when one is done. */
+function onTheBoard(): Said[] {
+  return [
+    ...Object.entries(plans.planWords).flatMap(([id, { looks, thanks, ...others }]) => each(id, [...Object.values(others), ...Object.values(looks), ...Object.values(thanks)])),
+    ...Object.entries(plans.plinthWords).flatMap(([id, says]) => each(id, Object.values(says))),
+    ...each('plans', [plans.EMPTY_PLINTH, plans.SLIDE_BUSY, plans.BENCH_TAKEN, plans.BAND_PLAYING, plans.NOT_ASKED_YET, plans.boardIsUp]),
+  ]
+}
+
 /**
  * Everything that is written down. What the game says with a name or a number put in ("The radio knob: done.") is made as
  * it is said, so `tests/story.spec.ts` measures those, with the longest name there is.
@@ -156,6 +166,7 @@ export function villageWords(village: Village): Words {
       ...inTheChapters(),
       ...inTheLetters(),
       ...inTheTin(),
+      ...onTheBoard(),
     ],
   }
 }

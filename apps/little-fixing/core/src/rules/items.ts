@@ -1,9 +1,11 @@
 import type { Block, Part, PlasticId, Save, Village } from './types'
+import { PLATE } from '../bench/numbers'
 import { ODD_TIN } from '../daily/numbers'
 import { madeForADay } from './big-day-set-ups'
+import { findPiece } from './plan-list'
 import { rules } from './village'
 
-/** Everything that can come off a printer: the 60 parts, the other sets, the everyday things that are only ever sold, what you have drawings of, and what you make for a big day. */
+/** Everything that can come off a printer: the 60 parts, the other sets, the everyday things that are only ever sold, what you have drawings of, what you make for a big day, and the pieces of the village plans. */
 export interface Item {
   id: string
   name: string
@@ -40,19 +42,25 @@ export function find(village: Village, id: string): Part {
 /** One of the everyday things, or one of the drawings: nobody's job. */
 const notAPart = ({ everyday, designs }: Village, id: string) => everyday.find(candidate => candidate.id === id) ?? designs.find(candidate => candidate.id === id)
 
+/** A piece of a plan is only ever on a plate, which takes as long as the tallest thing on it. */
+const minutesFor = ([, , tall]: Block) => tall * PLATE.squareTakes
+
 export function findItem(village: Village, id: string): Item {
   if (id === ODD_TIN.id)
     return ODD_TIN
   const forNobody = notAPart(village, id)
   if (forNobody)
     return { ...forNobody, big: false }
+  const piece = findPiece(id)
+  if (piece)
+    return { ...piece, plastic: 'PLA', minutes: minutesFor(piece.block), sells: 0, big: false }
   const forADay = madeForADay(id)
   return forADay ? { ...forADay, sells: 0, big: false } : find(village, id)
 }
 
 /** The room something you sell takes on a plate, lying the way it comes. Nothing for a big one, which has a plate to itself. */
 export function blockOf(village: Village, id: string): Block | undefined {
-  return (notAPart(village, id) ?? find(village, id)).block
+  return (findPiece(id) ?? notAPart(village, id) ?? find(village, id)).block
 }
 
 /** Prints' worth of plastic one print uses. */

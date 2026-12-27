@@ -94,7 +94,7 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
 
     /** You have walked into this tile. True when it was the cable car. */
     getsIn(tile: Tile): boolean {
-      const door = doorOn(now.room, tile)
+      const door = doorOn(now.room, now.save, tile)
       if (!door?.rides)
         return false
       if (isStillHolding || sinceOff < A_MOMENT)

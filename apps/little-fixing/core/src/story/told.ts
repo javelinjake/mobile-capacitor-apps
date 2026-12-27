@@ -3,6 +3,7 @@ import type { Line } from './types'
 import { clockWords } from '../clock'
 import { pounds } from '../money'
 import { capital } from '../words'
+import { boardIsUp } from './plans'
 import { tell, voice } from './say'
 import { LONGEST_LINE } from './types'
 
@@ -292,6 +293,7 @@ export const first = {
   step: [tell('It’s Saturday, and Pat’s lent you the step. Put some prints in the box, and come by this evening.')],
   lent: [tell('A note under the door. “Until you’ve got a pier, have my step on Saturdays. Bring what you’ve made. Pat.”')],
   haggle: [tell('See what they say, and how they hold it. Everybody’s after something. There’s no wrong answer.')],
+  plans: [tell(boardIsUp)],
 } satisfies Record<string, Line[]>
 
 /** On a Saturday with something on in the evening. "The Lantern Walk’s tonight, so the stall’s out early: 11:00am to 4:00pm." */

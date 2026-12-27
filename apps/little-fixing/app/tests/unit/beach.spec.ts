@@ -14,7 +14,7 @@ import { spritesFor } from '@/world/months'
 import { places } from '@/world/places'
 import { standInCanvas } from './canvas'
 import { gameFrom } from './play'
-import { playToTheEnd } from './robot'
+import { playToTheEnd } from './to-the-end'
 
 beforeEach(() => standInCanvas())
 afterEach(() => vi.restoreAllMocks())

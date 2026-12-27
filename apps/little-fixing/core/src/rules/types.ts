@@ -1,6 +1,7 @@
 import type { Tub } from './beach'
 import type { Month } from './calendar'
 import type { Part } from './part-types'
+import type { PlanSoFar } from './plan-list'
 import type { Quests } from './quests'
 import type { Weather } from './weather'
 
@@ -470,8 +471,8 @@ export interface Save {
   bigDays: Record<string, BigDaySoFar>
   /** The picture on your lantern: a hundred thicknesses, row by row. Empty until you draw one. */
   lantern: string
-  /** Plans for the village: what you have put in, and the day each was built. */
-  plans: Record<string, { money: number, prints: number, day?: number }>
+  /** Plans for the village: what you have put in, and the day each was built (`plan-list.ts`). */
+  plans: Record<string, PlanSoFar>
   /** Chapters and letters that have come through the door. */
   letters: { id: string, day: number, isRead?: true }[]
   /** What you have posted to somewhere else, by the postcard that will come back about it, and the day it went. */

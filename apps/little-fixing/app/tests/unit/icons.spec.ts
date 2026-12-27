@@ -1,4 +1,4 @@
-import { apart, bigDays, bits, bonfireGame, BREAKS, DUCKS, everyPart, finds, ODD_TIN, setUps, village } from '@ld/little-fixing-core'
+import { apart, bigDays, bits, bonfireGame, BREAKS, DUCKS, everyPart, finds, ODD_TIN, planPieces, setUps, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { ICON_SIZE, ICONS, iconUrl, outlinedRows, silhouetteUrl } from '@/world/art/icons'
 import { INK } from '@/world/art/icons/ink'
@@ -23,6 +23,7 @@ const everything = [
   ...bits.map(({ id }) => id),
   ...finds.map(({ id }) => id),
   ...BREAKS.map(({ id }) => `break-${id}`),
+  ...planPieces.map(({ id }) => id),
   ...bonfireGame.KINDS.map(kind => `firework-${kind}`),
   ...apart.THINGS.map(({ id }) => `apart-${id}`),
 ]
