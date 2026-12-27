@@ -102,7 +102,7 @@ The mill pond, the mill, the ferry house. **Perpetua** keeps the mill and is not
 - **The Longest Night** has a lamp beside everything you mended here too, and Osk, Perpetua and Jory come over on the railcar for it once the last scene is done. They each have something to say to you about it.
 - With one thing in your pocket, the line at the bottom names it in a village only when it goes somewhere you can walk to. With two villages it could send you to the other.
 - Nobody knows how many frogs there are until the wheel turns. There are twelve.
-- **How long it takes.** In 20 games for each kind of player it opens on day 31 for everybody, and doing its eleven as well takes a player from 5.1 hours to 5.4. No month got longer or shorter, and the light still comes on day 46.
+- **How long it takes.** In 20 games for each kind of player it opens on day 31 for everybody, and doing its eleven and Much Rattling's as well takes a player from 4.8 hours to 5.7. No month got longer or shorter, and the light still comes on day 46.
 
 ## Great Wobbling
 
