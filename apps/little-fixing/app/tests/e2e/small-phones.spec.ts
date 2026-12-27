@@ -64,6 +64,7 @@ test('on the smallest phone in large words, "Show me one" is in sight on a plate
   await keep(page, 'day-six.json', { day: 57, asked: [], fitted: { 'shelf-pegs': IN, 'printer-feet': IN, 'lens-gear': { ...IN, pieces: 8 } }, seen: ['first-morning', 'the-light'] }, { room: 'bedroom', at: { x: 10, y: 4 }, facing: 'up' })
   await page.goto('/')
   await page.getByRole('button', { name: /^Carry on/ }).click()
+  await player(page).listen()
 
   // 2. Do one thing: take the lid off
   await player(page).pressA('Open the puzzle tin')
