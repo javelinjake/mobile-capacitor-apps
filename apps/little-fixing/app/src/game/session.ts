@@ -191,6 +191,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
           hours.pass(seconds * CLOCK_SPEED * pace())
           const speed = now.save.gear.includes('bike') && now.room.outside ? BIKE_SPEED : TILES_A_SECOND
           walker.advance(seconds, speed, () => hands.isFree ? thumbs.next() : null)
+          inFront.keepUp()
         }
         else {
           // A direction pressed while someone is talking does not walk you off once they stop.

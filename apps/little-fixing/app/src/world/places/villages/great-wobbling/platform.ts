@@ -9,7 +9,7 @@ import { paintBraces, paintCarBack, paintCarFront, paintStilts, paintStrapHook, 
 import { lowCloud } from '../../../art/villages/great-wobbling/mountain'
 import { turnsWith } from '../../backwards'
 import { benchSprite, catSprite } from '../../common'
-import { isIn, still } from '../../harbour-helpers'
+import { isInBy, still } from '../../helpers'
 import { takeTurns, untilMended } from '../../types'
 import { sinceMorning } from '../nether-creak/goes-round'
 import { hangsAt, slides, tipOf } from './leans'
@@ -65,7 +65,7 @@ const middleDeck: Sprite[] = [
   still('level', LEVEL.x, 96.5, paintLevelSign, { at: () => ({ x: 0, y: LEVEL.y + LEVEL.height - 96 }) }),
   { name: 'bubble', x: LEVEL.x + LEVEL.width / 2 - 5, feet: 96.6, looks: { plain: paintBubble }, at: moment => ({ x: slides(-13)(moment).x, y: LEVEL.y + LEVEL.height - 100 }) },
   still('menu', 285, 104, paintMenu),
-  { name: 'wobbly-table', part: 'table-feet', x: 287, feet: 208, looks: { broken: () => paintWobblyTable(false), mended: () => paintWobblyTable(true) }, now: untilMended('table-feet'), at: moment => isIn('table-feet')(moment.save) ? { x: 0, y: 0 } : slides(7)(moment) },
+  { name: 'wobbly-table', part: 'table-feet', x: 287, feet: 208, looks: { broken: () => paintWobblyTable(false), mended: () => paintWobblyTable(true) }, now: untilMended('table-feet'), at: moment => isInBy('table-feet')(moment) ? { x: 0, y: 0 } : slides(7)(moment) },
   still('pea-table', 383, 208, paintPeaTable),
   { name: 'pea', x: 395, feet: 208.1, looks: { loose: () => paintPea(false), saucer: () => paintPea(true) }, now: moment => sinceMorning('stilt-braces')(moment) ? 'saucer' : 'loose', at: moment => ({ x: slides(10)(moment).x, y: -18 }) },
   { name: 'telescope', part: 'telescope-clamp', x: 284, feet: 266, looks: { broken: () => paintTelescope(false), mended: () => paintTelescope(true) }, now: untilMended('telescope-clamp') },
@@ -91,7 +91,7 @@ function sock({ save, now, isCalm }: Moment): string {
 }
 
 const rightDeck: Sprite[] = [
-  { name: 'winch', part: 'cable-car', x: 495, feet: 96, looks: paintWinch, now: moment => isIn('cable-car')(moment.save) ? `mended/${moment.car ? turnsWith('cable-car', moment, 4, 0.1) : 0}` : 'broken/0' },
+  { name: 'winch', part: 'cable-car', x: 495, feet: 96, looks: paintWinch, now: moment => isInBy('cable-car')(moment) ? `mended/${moment.car ? turnsWith('cable-car', moment, 4, 0.1) : 0}` : 'broken/0' },
   ...carSprites(DOCK.x, DOCK.feet),
   { name: 'strap', part: 'cable-car-strap', x: 623, feet: 96, looks: { broken: () => paintStrapHook(false), mended: () => paintStrapHook(true) }, now: untilMended('cable-car-strap') },
   { name: 'windsock', x: 638, feet: 191, looks: paintWindsock, now: sock },

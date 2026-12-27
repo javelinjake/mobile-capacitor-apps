@@ -56,6 +56,24 @@ describe('a tap', () => {
     ])
   })
 
+  it('goes in at the old station while the clock over the door wants a new hand, until you have the hand with you', () => {
+    // 1. Set up: by the door in the allotments, with the hand drooping and asked for again, and then with the new one in your hands
+    const { allotments } = rooms
+    const by = { x: 19, y: 6 }
+    const drooping = saveWith({ day: 25, open: everywhere, fitted: { ...fitted('station-clock-hand'), 'station-clock-hand': { day: 23, plastic: 'PLA', pieces: 1 } }, asked: ['station-clock-hand'], measured: ['station-clock-hand'] })
+    const carrying = { ...drooping, carrying: [{ part: 'station-clock-hand', plastic: 'ASA' as const }] }
+    const doorway: Tile[] = [{ x: 19, y: 4 }, { x: 20, y: 4 }, { x: 20, y: 2 }]
+
+    // 2. Do one thing: tap the doorway, and the clock beside and above it
+    const [empty, withIt] = [drooping, carrying].map(save => doorway.map(tile => walkTo(allotments, save, by, tile, []).then))
+    const clock = [{ x: 18, y: 4 }, { x: 19, y: 0 }].map(tile => walkTo(allotments, drooping, by, tile, []).then)
+
+    // 3. Check: through the door with empty hands, to the clock with the hand, and the clock itself is always the clock
+    expect(empty).toEqual(['step', 'step', 'step'])
+    expect(withIt).toEqual(['press', 'press', 'press'])
+    expect(clock).toEqual(['press', 'press'])
+  })
+
   it('uses the printer when you tap the top of it, up on the wall', () => {
     // 1. Set up: in the middle of your room
     const save = saveWith()

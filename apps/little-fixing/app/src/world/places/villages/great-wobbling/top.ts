@@ -3,7 +3,7 @@ import { isDone, monthOf, village } from '@ld/little-fixing-core'
 import { FAR_LIGHT, TOP_DOCK, TOP_PICTURE } from '../../../art/villages/great-wobbling/layout'
 import { LIFT_TURNS, paintCairn, paintChough, paintFarBeam, paintLiftGate, paintSkiLift, paintSummit, paintSummitLit, paintTopSign, paintViewRail, paintViewSeat } from '../../../art/villages/great-wobbling/summit'
 import { turnsWith } from '../../backwards'
-import { isIn, still } from '../../harbour-helpers'
+import { isInBy, still } from '../../helpers'
 import { takeTurns } from '../../types'
 import { sinceMorning } from '../nether-creak/goes-round'
 import { carSprites } from './platform'
@@ -22,7 +22,7 @@ export const top: Place = {
     // On rock, so it sits up straight.
     ...carSprites(TOP_DOCK.x, TOP_DOCK.feet).map((sprite): Sprite => ({ ...sprite, now: moment => sprite.now!({ ...moment, lean: 0 }), at: undefined })),
     still('top-sign', 13, 97, paintTopSign),
-    { name: 'gate', part: 'ski-lift-gate', x: 142, feet: 96, looks: paintLiftGate, now: moment => isIn('ski-lift-gate')(moment.save) ? `mended/${turnsWith('ski-lift-gate', moment, 4, 0.45)}` : 'broken/0' },
+    { name: 'gate', part: 'ski-lift-gate', x: 142, feet: 96, looks: paintLiftGate, now: moment => isInBy('ski-lift-gate')(moment) ? `mended/${turnsWith('ski-lift-gate', moment, 4, 0.45)}` : 'broken/0' },
     { name: 'ski-lift', x: 175, feet: 95.5, looks: paintSkiLift, now: moment => String(takeTurns(moment, LIFT_TURNS, 0.32)) },
     still('view-rail', 270, 96, paintViewRail),
     { name: 'seat', x: 288, feet: 191, looks: { bare: () => paintViewSeat(false), crumbs: () => paintViewSeat(true) }, now: moment => sinceMorning('picnic-box-latch')(moment) ? 'crumbs' : 'bare' },

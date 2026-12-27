@@ -27,6 +27,7 @@ import { partWords } from '../story/parts'
 import { questWords } from '../story/quests'
 import { isOrAre, onThatDay, untilWhen } from '../story/told'
 import { lit, seen, today } from '../story/when'
+import { capital } from '../words'
 import { bigDayLater, toTheBigDay } from './big-days'
 import { canGetTo, dayOut, goHome, isDownTheLine, isOnThisSide, untilItGoes } from './down-the-line'
 import { jobState } from './job-state'
@@ -57,8 +58,6 @@ export interface Next {
   /** Nothing to walk to when all there is to do is wait. */
   to: Goal | null
 }
-
-const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 
 /** The minute the first print of a job will be done. */
 const readyAt = (save: Save, id: string) => save.minute + Math.min(...save.printers.flatMap(({ job }) => job && printsOn(job).some(isForJob(id)) ? [job.left] : []))

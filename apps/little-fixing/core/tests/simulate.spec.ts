@@ -120,6 +120,17 @@ describe('the five kinds of player', () => {
     expect(others).toEqual(ASKED_FIRST)
   })
 
+  it('is never kept waiting for more than half an hour, in the villages where it used to be', () => {
+    // 1. Set up: the three villages out of a hundred where Noor was longest in asking for the lantern clips
+    const seeds = [70, 40, 51]
+
+    // 2. Do one thing: play each of them for the story and nothing else
+    const waits = seeds.map(seed => playThrough(village, walk, storyOnly, seed).longestWait / 60)
+
+    // 3. Check: half an hour at the very most between one part and the next
+    expect(Math.max(...waits)).toBeLessThan(30)
+  })
+
   it('are asked for the same thing as you are, when you talk to somebody', () => {
     // 1. Set up: Unit 4 is open. Bex wants the drawer pulls, which the story needs, and before that something for home
     const save = saveWith({ day: 20, open: everywhere, hasTicket: true, place: 'garage', fitted: fitted('gate-handle', 'radio-knob', 'works-door-crank'), seen: ['first-morning'] })

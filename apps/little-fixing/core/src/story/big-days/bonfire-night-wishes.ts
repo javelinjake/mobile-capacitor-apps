@@ -2,6 +2,7 @@ import type { Kind, Wish } from '../../games/bonfire-night'
 import type { Who } from '../../rules/types'
 import type { Line } from '../types'
 import { KINDS } from '../../games/bonfire-night'
+import { capital } from '../../words'
 import { voice } from '../say'
 
 /** The seven kinds of firework, and what five people would like done with them. */
@@ -26,9 +27,6 @@ export const fireworks: Record<Kind, KindWords> = {
   crackler: { name: 'Crackler', a: 'a crackler', both: 'both cracklers', label: 'Crackler. “Sounds like popcorn.” Kit has asked. It isn’t. I’ve had to write that on it.' },
   whistler: { name: 'Whistler', a: 'the whistler', both: 'both whistlers', label: 'Whistler. “Whistles.” That’s everything it says. That’s everything it does.' },
 }
-
-/** With a capital, for the beginning of one. */
-export const capital = (words: string): string => `${words[0]!.toUpperCase()}${words.slice(1)}`
 
 /** What they say when you ask them. */
 export function wishWords(wish: Wish): Line {

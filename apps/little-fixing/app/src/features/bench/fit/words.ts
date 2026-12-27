@@ -1,5 +1,5 @@
 import type { FitState, Knack, PlasticId, Save } from '@ld/little-fixing-core'
-import { everyPart, find, FIT, FIT_STOPS, isUnsigned, noRing, partWords, ringPrinted, village } from '@ld/little-fixing-core'
+import { capital, everyPart, find, FIT, FIT_STOPS, isUnsigned, noRing, partWords, ringPrinted, village } from '@ld/little-fixing-core'
 
 /** Everything the page about how much room to leave says. It tells you what each stop is like, and never which is right. */
 
@@ -59,8 +59,6 @@ export function clueFor(save: Save, part: string): string {
   const { fitClue, who } = find(village, part)
   return isUnsigned(save, part) ? `“${fitClue}” It isn’t signed.` : `“${fitClue}” ${who}`
 }
-
-const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1)
 
 /** What the picture is of, for anybody who cannot see it. */
 export function pictureOf(part: string, { stop }: Pick<FitState, 'stop'>) {

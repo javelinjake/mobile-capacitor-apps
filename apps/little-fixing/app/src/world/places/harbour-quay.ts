@@ -1,5 +1,5 @@
 import type { Moment, Sprite } from './types'
-import { hasGotRound } from '@ld/little-fixing-core'
+import { hasGotRound, isIn } from '@ld/little-fixing-core'
 import { paintFlowerBoat, paintNotice, paintOldBuoy, paintPackedBicycle } from '../art/harbour/bits'
 import { paintBong, paintCrab, paintFenders, paintFogBell, paintGreenBoat, paintNetInWater, paintNetRack, paintRedBoat } from '../art/harbour/boats'
 import { chipShopLit, paintChipShop, paintGull, paintQueuePosts, paintSalt } from '../art/harbour/chips'
@@ -13,7 +13,8 @@ import { paintBenchBack, paintSignpost, paintStreetLamp, paintTramStop } from '.
 import { picture } from '../art/paint'
 import { paintSeaTelescope } from '../art/street/things'
 import { benchSprite, catSprite } from './common'
-import { bobs, isIn, isRedBoatIn, seeThrough, still, through, whileIt } from './harbour-helpers'
+import { bobs, isRedBoatIn, seeThrough, through, whileIt } from './harbour-helpers'
+import { still } from './helpers'
 import { takeTurns, untilMended } from './types'
 
 /** What stands on the two quays: Noor's end up the steps, Mags's corner below it, the chips, and everything put down in between. */

@@ -144,9 +144,9 @@ describe('boxes', () => {
     expect([some, few, more].map(boxes => boxes!.some(({ isLarge }) => isLarge))).toEqual([false, false, true])
   })
 
-  it('have one of everything in that plastic before there are two of anything', () => {
-    // 1. Set up: thirty parts on the pegboard and a large printer
-    const save = { ...tuesday, fitted: fitted(...parts(30, ...SPECIAL)), printers: [...printers(2), large] }
+  it('have one of everything in that plastic before there are two of anything, when they are small', () => {
+    // 1. Set up: thirty parts on the pegboard and only small printers
+    const save = { ...tuesday, fitted: fitted(...parts(30, ...SPECIAL)) }
     const kinds = (plastic: Box['plastic']) => new Set([...everyday, ...parts(30, ...SPECIAL)].filter(id => salePlastic(village, save, id) === plastic && !findItem(village, id).big)).size
 
     // 2. Do one thing: collect a hundred mornings of boxes, and count how many different things are in each
@@ -155,6 +155,22 @@ describe('boxes', () => {
     // 3. Check: as many as there could be, every time
     expect(boxes.filter(({ box, different }) => different !== Math.min(box.pieces.length, kinds(box.plastic)))).toEqual([])
     expect(boxes.some(({ box, different }) => different < box.pieces.length)).toBe(true)
+  })
+
+  it('are a few kinds of thing and several of each when they are large, so no two are the same for months', () => {
+    // 1. Set up: fifty parts on the pegboard, and a large printer
+    const save = { ...tuesday, open: everywhere, fitted: fitted(...parts(50, 'lens-gear')), printers: [...printers(2), large] }
+    const { fewestKinds, mostKinds } = village.rules.boxes.large
+
+    // 2. Do one thing: collect the large ones from two hundred mornings
+    const boxes = mornings(save, 200).filter(({ isLarge }) => isLarge)
+
+    // 3. Check: five to seven kinds, shared out evenly, and hardly ever the same box as any of the ten before it
+    const counts = boxes.map(box => [...new Set(items(box))].map(item => items(box).filter(other => other === item).length))
+    expect(boxes.length).toBeGreaterThan(50)
+    expect(counts.filter(each => each.length < fewestKinds || each.length > mostKinds || Math.max(...each) - Math.min(...each) > 1)).toEqual([])
+    const names = boxes.map(box => items(box).toSorted().join())
+    expect(names.filter((name, index) => names.slice(Math.max(0, index - 10), index).includes(name))).toEqual([])
   })
 
   it('never have a big thing in, because that has a whole plate to itself', () => {
@@ -266,7 +282,7 @@ describe('who a box is for', () => {
   it('is never somebody who has one in the book already', () => {
     // 1. Set up: a book with room for two more, on 60 mornings when two come
     const busy = { ...tuesday, fitted: fitted(...parts(28, ...SPECIAL)) }
-    const books = Array.from({ length: 60 }, (_, index) => ({ ...busy, day: 2 + index, boxes: [4, 5, 23].map(note => boxOf(`box-${note}`, ['cable-clips'], { note })) }))
+    const books = Array.from({ length: 60 }, (_, index) => ({ ...busy, day: 2 + index, nextBox: 9 + 2 * index, boxes: [4, 5, 23].map(note => boxOf(`box-${note}`, ['cable-clips'], { note })) }))
 
     // 2. Do one thing: wake up to each
     const senders = books.map(save => morningBoxes(village, save).boxes.map(noteFor))
@@ -274,6 +290,20 @@ describe('who a box is for', () => {
     // 3. Check: five boxes from five different people every time, and all sorts of people in the end
     expect(senders.map(all => new Set(all).size)).toEqual(books.map(() => 5))
     expect(new Set(senders.flat()).size).toBeGreaterThan(20)
+  })
+
+  it('is everybody in turn, before anybody writes a second time', () => {
+    // 1. Set up: five villages, and a box a morning that is posted the same day
+    const start = Array.from({ length: 5 }, (_, seed) => ({ ...tuesday, seed: seed + 1 }))
+
+    // 2. Do one thing: collect the first two rounds of senders in each
+    const { senders } = village.rules.boxes
+    const heard = start.map(save => Array.from({ length: 2 * senders }, (_, index) => morningBoxes(village, { ...save, day: 2 + index, nextBox: 9 + index }).boxes[0]!).map(noteFor))
+
+    // 3. Check: no note within a round of itself, and the order is not the same in every village
+    const gaps = heard.flatMap(notes => notes.flatMap((note, index) => notes.slice(index + 1).flatMap((other, between) => other === note ? [between + 1] : [])))
+    expect(Math.min(...gaps)).toBe(senders)
+    expect(new Set(heard.map(notes => notes.map(({ from }) => from).join())).size).toBe(5)
   })
 })
 

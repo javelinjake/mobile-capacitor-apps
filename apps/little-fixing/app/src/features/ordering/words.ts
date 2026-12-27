@@ -1,5 +1,5 @@
 import type { Delivery, FinishId, PlasticId, Save, Slip, Village } from '@ld/little-fixing-core'
-import { billFor, comesAt, comesOn, dayName, finishCalled, hasCablePost, onTheStep, onTheWay, pounds, printsInASpool, spoolsOn, whenItIs, whyNotOrder } from '@ld/little-fixing-core'
+import { billFor, capital, comesAt, comesOn, dayName, finishCalled, hasCablePost, inWords, onTheStep, onTheWay, pounds, printsInASpool, spoolsOn, whenItIs, whyNotOrder } from '@ld/little-fixing-core'
 
 /** What the slip for the van and the parcel on the step say. The rules do the sums. */
 
@@ -84,10 +84,6 @@ export function billWords(village: Village, save: Pick<Save, 'rewards'>, slip: S
   const full = count === mostSpools ? ' That’s a full slip.' : ''
   return `${spools(count)}, ${pounds(bill.spools)}, and ${pounds(bill.van)} for the ${carrier}.${savingWords(village, slip)}${full}`
 }
-
-const NUMBERS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
-const inWords = (count: number) => NUMBERS[count] ?? String(count)
-const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 
 /** What the button at the foot says, and whether there is anything to press it for. */
 export function orderButton(village: Village, save: Save, slip: Slip): { words: string, under: string, isReady: boolean } {

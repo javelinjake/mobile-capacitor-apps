@@ -1,6 +1,6 @@
 import type { RoomId, Save } from '@ld/little-fixing-core'
 import type { Moment, Place, Sprite } from './types'
-import { hasGotRound, isMusicOut, rooms, village } from '@ld/little-fixing-core'
+import { hasGotRound, isIn, isMusicOut, rooms, village } from '@ld/little-fixing-core'
 import { paintFence } from '../art/kit/fences'
 import { paintSmoke } from '../art/kit/signs'
 import { paintBin, paintSignpost, paintStreetLamp, paintTramStop, streetLampGlow, streetLampLit } from '../art/kit/street-things'
@@ -15,6 +15,7 @@ import { paintLadder, paintVillageSign, paintVillageSignLit } from '../art/stree
 import { laneArch, paintBarrier, paintBrokenPath, paintBusStop, paintCafeTable, paintCone, paintFlowerTub, paintGloveLamp, paintLaneGate, paintLensBench, paintLetterbox, paintNotes, paintRing, paintSeaTelescope, paintSleepyBicycle, paintTeaBoard, paintTomatoes } from '../art/street/things'
 import { paintTram, paintTramLit } from '../art/street/tram'
 import { alongTheSand } from './beach-ways'
+import { still } from './helpers'
 import { beach, HUTS_AT } from './street-beach'
 import { birds } from './street-birds'
 import { litPuddles } from './street-puddles'
@@ -25,11 +26,8 @@ const { left: LEFT, width, height } = STREET_PICTURE
 const { railings: RAILINGS } = STRIPS
 
 const isShut = (to: RoomId) => (save: Save) => Boolean(rooms.street.doors.find(door => door.to.room === to)?.shut?.(save))
-const isIn = (part: string) => (save: Save) => save.fitted[part] !== undefined
 const isYours = (save: Save) => !isShut('shop')(save)
 
-/** One thing that never changes. */
-const still = (name: string, x: number, feet: number, paint: () => HTMLCanvasElement, more: Partial<Sprite> = {}): Sprite => ({ name, x, feet, looks: { plain: paint }, ...more })
 /** There only while something is so. */
 const whileIt = (is: (save: Save) => boolean) => ({ save }: Moment) => is(save) ? 'plain' : null
 /** Tall boards you can walk behind: half there while you do. */

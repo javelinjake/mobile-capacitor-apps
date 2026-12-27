@@ -1,13 +1,10 @@
 import type { Box, Thing } from '../games/apart'
 import type { BreakId } from '../games/breaks'
 import type { Line } from './types'
+import { capital, inWords } from '../words'
 import { tell } from './say'
 
 /** Everything said about kerb day and the bench. What is said of each thing, and of every bit of it, is in `games/things`. */
-
-const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
-const NUMBERS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
-const some = (count: number) => NUMBERS[count] ?? `${count}`
 
 export const theNote = ({ note }: Pick<Thing, 'note'>): Line => tell(`“PLEASE TAKE,” says a note on it. “${note}”`)
 
@@ -22,13 +19,13 @@ export function atTheJar(jar: number): Line[] {
   if (jar === 0)
     return [tell('The bench, with nothing on it. The jar’s empty. It’s very nearly tidy.')]
   return [
-    tell(`Nothing to take apart. There ${jar === 1 ? 'is one screw' : `are ${some(jar)} screws and springs`} in the jar.`),
+    tell(`Nothing to take apart. There ${jar === 1 ? 'is one screw' : `are ${inWords(jar)} screws and springs`} in the jar.`),
     tell('Any one of them will put right something you’ve mended that droops, sticks or rattles.'),
   ]
 }
 
 /** One from the jar has gone in. `left` is how many there are now. */
-export const putRight = (left: number): Line[] => [tell(`One from the jar, and it’s as steady as anything. ${left === 0 ? 'That was the last of them.' : `${capital(some(left))} left.`}`)]
+export const putRight = (left: number): Line[] => [tell(`One from the jar, and it’s as steady as anything. ${left === 0 ? 'That was the last of them.' : `${capital(inWords(left))} left.`}`)]
 
 // On the page.
 export const TAP_ONE = 'Nothing breaks. Take off whatever has nothing on top of it.'
@@ -49,8 +46,8 @@ export const keptDrawing = ({ makes }: Pick<Thing, 'makes'>) => `You’ve kept t
 /** The first time, what they are for. */
 export function forTheJar(count: number, isFirst: boolean): string {
   return isFirst
-    ? `And ${some(count)} screws for the jar. One puts right anything you’ve mended that droops, sticks or rattles.`
-    : `And ${some(count)} for the jar, screws and springs.`
+    ? `And ${inWords(count)} screws for the jar. One puts right anything you’ve mended that droops, sticks or rattles.`
+    : `And ${inWords(count)} for the jar, screws and springs.`
 }
 
 const isAre = (count: number) => count === 1 ? 'is' : 'are'

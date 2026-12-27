@@ -71,3 +71,6 @@ export const tell = (...words: string[]): Line[] => words.map(entry => ({ who: n
 export function heard(says: Line[], people: readonly Neighbour[]): Line[] {
   return people.length === 0 ? says : says.filter(({ who }) => !who || people.some(person => person.who === who))
 }
+
+/** It happened, and nobody says a word about it. */
+export const quietly = (save: Save): Outcome => ({ save, says: [] })

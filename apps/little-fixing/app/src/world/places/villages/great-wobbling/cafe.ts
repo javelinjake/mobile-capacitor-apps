@@ -1,7 +1,7 @@
 import type { Moment, Place, Sprite } from '../../types'
 import { isStandingStill } from '@ld/little-fixing-core'
 import { CAFE_PICTURE, LAMPS, paintCafe, paintCafeChair, paintCafeLamp, paintCafeLampLit, paintCafeLit, paintCafeStove, paintCafeTable, paintCoatHooks, paintCocoaUrn, paintCups, paintKettle, paintMarble, paintMarbleStool, paintPicnicBox, paintStools, paintViewCard } from '../../../art/villages/great-wobbling/cafe'
-import { still } from '../../harbour-helpers'
+import { still } from '../../helpers'
 import { takeTurns, untilMended } from '../../types'
 import { sinceMorning } from '../nether-creak/goes-round'
 import { hangsAt, slides } from './leans'

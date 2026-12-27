@@ -1,7 +1,7 @@
 import type { PageProps } from '@/components/page-props'
-import { placeBought, pounds, village, whyNotPlace } from '@ld/little-fixing-core'
+import { capital, placeBought, pounds, village, whyNotPlace } from '@ld/little-fixing-core'
 import { Panel } from '@/components/Panel'
-import { capital, PLACE_WORDS, roomWords, whyNotPlaceWords } from '@/features/making/places'
+import { PLACE_WORDS, roomWords, whyNotPlaceWords } from '@/features/making/places'
 
 /** Somewhere bigger to work: what it is, what it does for you, what it costs, and a yes or a no. */
 export function PlacePanel({ page: { place }, shown: { save }, style, play }: PageProps<'place'>) {

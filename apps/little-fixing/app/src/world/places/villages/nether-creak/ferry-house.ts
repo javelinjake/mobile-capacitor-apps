@@ -1,8 +1,9 @@
 import type { Place } from '../../types'
+import { isIn } from '@ld/little-fixing-core'
 import { paintLampOnAFlex } from '../../../art/insides/flex'
 import { FERRY_HOUSE_PICTURE, FERRY_LAMP, paintBobbins, paintFerryHouse, paintFerryHouseLit, paintFrogBook, paintGramophone, paintHouseStove, paintJigsaw, paintLoom, paintLostProperty, paintSpareOars, paintWool } from '../../../art/villages/nether-creak/ferry-house'
 import { turnsWith } from '../../backwards'
-import { isIn, still } from '../../harbour-helpers'
+import { still } from '../../helpers'
 import { takeTurns, untilMended } from '../../types'
 import { isTurning, sinceMorning, withTheWheel } from './goes-round'
 
