@@ -1,8 +1,7 @@
 import type { Save } from '@ld/little-fixing-core'
-import { bigDayWords, regattaGame as game, slipWords } from '@ld/little-fixing-core'
+import { bigDaySoFar, bigDayWords, chipsWords, regattaGame as game, slipWords } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { chipsFor } from '@/features/big-days/regatta/words'
 import { useFollowedFocus } from '@/features/big-days/use-followed-focus'
 import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
 import { updatePrefs } from '@/lib/prefs'
@@ -163,7 +162,7 @@ describe('the Regatta', () => {
     // 3. Check: it is the cup, with Kit’s line and the words for it, and an hour has gone by
     const table = game.standings(page.shown().save, regatta, game.bestFor(regatta.water), [one!, two!, three!])
     expect(how(page)?.went).toBe('cup')
-    expect(page.shown().line?.words).toBe(chipsFor(table)[0]!.words)
+    expect(page.shown().line?.words).toBe(chipsWords[table.at(-1)!.who as keyof typeof chipsWords].words)
     expect(page.shown().save.minute).toBe(12 * 60 + 5)
   })
 
@@ -291,15 +290,22 @@ describe('the Regatta', () => {
   })
 
   it('has Kit say who gets the chips, unless it is you, and then you are told', () => {
-    // 1. Set up: a table with Fitz at the bottom, and one with you there
-    const table = (last: game.Sailor): game.Standing[] => [{ who: 'Dov', points: 18 }, { who: last, points: 3 }]
+    // 1. Set up: the best boat there is and the worst, each with all three heats behind it
+    const { save } = opened().shown()
+    const regatta = game.regattaFor(save)
+    const boats: game.Boat[] = game.HULLS.flatMap(hull => game.WEIGHTS.map(weight => ({ hull, weight })))
+    const lastWith = (boat: game.Boat, sails: game.SailSet[]) => game.standings(save, regatta, boat, sails).at(-1)!.who
+    const best = regatta.winds.map(wind => game.sailFor(wind))
+    const worst = regatta.winds.map(wind => game.SAILS.find(sail => sail !== 'half' && sail !== game.sailFor(wind))!)
+    const slow = boats.find(boat => lastWith(boat, worst) === 'you')!
+    const over = (boat: game.Boat, sails: game.SailSet[]) => bigDaySoFar(save, 'regatta', game.howItWent(save, regatta, boat, sails), { bookmark: game.asBookmark(boat, sails), isOver: true })
 
     // 2. Do one thing: ask for what Kit says before the prizes
-    const [said, unsaid] = [chipsFor(table('Fitz')), chipsFor(table('you'))]
+    const [said, unsaid] = [bigDayWords.regatta!.first!(over(game.bestFor(regatta.water), best)), bigDayWords.regatta!.first!(over(slow, worst))]
 
-    // 3. Check: one line about Fitz, and nothing at all about you
-    expect(said.map(({ who }) => who)).toEqual(['Kit'])
-    expect(said[0]!.words).toContain('Fitz')
+    // 3. Check: one line about whoever it was, and nothing at all about you
+    expect(said).toEqual([chipsWords[lastWith(game.bestFor(regatta.water), best) as keyof typeof chipsWords]])
+    expect(said[0]!.who).toBe('Kit')
     expect(unsaid).toEqual([])
   })
 

@@ -177,7 +177,7 @@ describe('the page for Christmas dinner', () => {
 
   it('goes on with the next cracker if the game was shut half way through', () => {
     // 1. Set up: three have been pulled, and then the battery went
-    const page = opened({ bigDays: { [ID]: { year: 1, went: 'left', isGoing: true, answer: 'groan sense groan' } } })
+    const page = opened({ bigDays: { [ID]: { year: 1, went: 'left', isGoing: true, bookmark: 'groan sense groan' } } })
 
     // 2. Do one thing: look at where you are
     const [saying, view] = [says(), picture()]

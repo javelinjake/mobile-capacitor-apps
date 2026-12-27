@@ -68,6 +68,11 @@ export interface BigDayWords {
   prints: Record<string, { carry: string, about: string }>
   /** Said first of all as it ends, by the `answer` that is written down: Kit, on whether Kit was right about the gravy. */
   answers?: Record<string, readonly Line[]>
+  /**
+   * Said before anything else as it ends, read out of the save while it is still half done: what is in its `bookmark`, say. It
+   * is said however you come to the end of it, by the button, by B, or by coming back to one that was over.
+   */
+  first?: (save: Save) => readonly Line[]
   /** For a day when everybody has one thing to say to you: what it is, and what is at the bottom of the screen while there is anybody left to hear. */
   toYou?: {
     says: (village: Village, save: Save, who: Who) => string | null

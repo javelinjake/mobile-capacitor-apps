@@ -115,7 +115,9 @@ describe.each(each)('%s', (_, big, setUp) => {
 
     // 3. Check: it is written down, the words are for how it went, the time has gone by, and the second go does nothing
     expect(done.save.bigDays[id]).toMatchObject({ year: 1, went })
-    expect(wordsOf(done.says).slice(0, words.ends[went]!.says.length)).toEqual(wordsOf(words.ends[went]!.says))
+    // Some have something to say before it that depends on what was done: the list of clocks turns up.
+    const first = words.first?.(save).length ?? 0
+    expect(wordsOf(done.says).slice(first, first + words.ends[went]!.says.length)).toEqual(wordsOf(words.ends[went]!.says))
     expect(done.save.minute).toBe(save.minute + setUp.takes.minutes)
     expect(twice).toEqual({ save: done.save, says: [] })
     // Whoever runs it has something to say about it, that night and the next day as well.

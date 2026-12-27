@@ -87,10 +87,13 @@ export function LongestNightPage({ save, brought, style, isCalm, soFar, done, le
     setLooked(null)
     setSaying(last[line]!)
     haptics.tick(line === 0 ? 'medium' : 'light')
-    if (line === 0)
+    if (line === 0) {
+      soFar({ went }, { isOver: true })
       sound.play('longest-rest')
-    else if (went === 'lit' && line < 3)
+    }
+    else if (went === 'lit' && line < 3) {
       sound.play(line === 1 ? 'longest-hill' : 'longest-light')
+    }
   }
   const goAway = () => isEnding ? done({ went }) : leave()
 

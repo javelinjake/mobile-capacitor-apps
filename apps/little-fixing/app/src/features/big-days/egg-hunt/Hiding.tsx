@@ -24,7 +24,9 @@ const NEAR = 17
 const ALL = game.PLACES.map(({ id }) => id)
 
 /** The first half: twelve eggs, thirty places, and three people with their backs to you. */
-export function Hiding({ save, brought, style, isCalm, soFar, leave, old, letThemLook }: BigDayPageProps & {
+export function Hiding({ save, brought, style, isCalm, soFar, leave, old, begun, letThemLook }: BigDayPageProps & {
+  /** In already, and then all three of them have told you where they would look. */
+  begun: readonly HiddenEgg[]
   old: HiddenEgg | null
   letThemLook: (hidden: readonly HiddenEgg[]) => void
 }) {
@@ -32,8 +34,8 @@ export function Hiding({ save, brought, style, isCalm, soFar, leave, old, letThe
   const [seekers] = useState(() => game.seekersFor(save))
   const kinds = game.KINDS.filter(kind => box[kind])
   /** How many of the three have told you what they think. Nothing is hidden until all of them have. */
-  const [heard, setHeard] = useState(0)
-  const [hidden, setHidden] = useState<readonly HiddenEgg[]>([])
+  const [heard, setHeard] = useState(begun.length > 0 ? seekers.length + 1 : 0)
+  const [hidden, setHidden] = useState(begun)
   const [here, setHere] = useState(ALL[0]!)
   const [picked, setPicked] = useState<EggKind>(kinds[0]!)
   /** Said once, about whatever has just been done. Going anywhere puts the words for the place back. */
@@ -73,7 +75,7 @@ export function Hiding({ save, brought, style, isCalm, soFar, leave, old, letThe
 
   function put(next: readonly HiddenEgg[]) {
     setHidden(next)
-    soFar(game.howItWent(game.hunt(save, next, old)))
+    soFar(game.howItWent(game.hunt(save, next, old)), { bookmark: game.asBookmark(next, old) })
   }
 
   function hide() {

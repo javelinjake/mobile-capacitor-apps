@@ -1,8 +1,8 @@
 import type { HowItWent } from '../../rules/big-day'
 import type { Save, Who } from '../../rules/types'
-import type { Show } from './marrows'
+import type { Measure, Show } from './marrows'
 import { lastYearAt } from '../../rules/big-day'
-import { FITZ, helpedIn, rightOrder } from './marrows'
+import { FITZ, helpedIn, MEASURES, OF_THEM, rightOrder, ROSETTES } from './marrows'
 
 /** What you make of them: who has a rosette, which two you think have been helped, and whether you say so. */
 
@@ -53,4 +53,34 @@ export function settled(show: Show, rosettes: readonly number[]): number[] {
 export function remembered(save: Save): { said: boolean, who: Who[] } | null {
   const { went, answer } = lastYearAt(save, 'marrow-show') ?? {}
   return (went === 'said' || went === 'quiet') && answer ? { said: went === 'said', who: answer.split(', ') as Who[] } : null
+}
+
+/** What there is in your notebook: which numbers you have for each of them, and which have a question mark by them. */
+export interface Notebook {
+  done: readonly (readonly Measure[])[]
+  marked: readonly number[]
+}
+
+/** A figure for each marrow: 1 for the length, 2 for the middle, 4 for the stalk, and 8 for the question mark. */
+const QUESTION = 2 ** MEASURES.length
+/** The notebook, and then the rosettes once they are down: `7f3000`, or `7ff777-041`. */
+export function asBookmark({ done, marked }: Notebook, rosettes: readonly number[] = []): string {
+  const figures = done.map((has, at) => has.reduce((sum, measure) => sum + 2 ** MEASURES.indexOf(measure), marked.includes(at) ? QUESTION : 0))
+  return [figures.map(figure => figure.toString(16)).join(''), ...rosettes.length > 0 ? [rosettes.join('')] : []].join('-')
+}
+
+/** And read back. Anything that could not be a notebook is one with nothing in it, and rosettes that could not be there are still on the cushion. */
+export function fromBookmark(bookmark = ''): { notebook: Notebook, rosettes: number[] } {
+  const [figures = '', places = ''] = bookmark.split('-')
+  const isNotebook = new RegExp(`^[0-9a-f]{${OF_THEM}}$`).test(figures)
+  const read = isNotebook ? [...figures].map(figure => Number.parseInt(figure, 16)) : Array.from({ length: OF_THEM }, () => 0)
+  const rosettes = [...places].map(Number)
+  const areRight = isNotebook && rosettes.length === ROSETTES && new Set(rosettes).size === ROSETTES && rosettes.every(at => at >= 0 && at < OF_THEM)
+  return {
+    notebook: {
+      done: read.map(figure => MEASURES.filter((_, index) => (figure >> index) % 2 === 1)),
+      marked: read.flatMap((figure, at) => figure >= QUESTION ? [at] : []),
+    },
+    rosettes: areRight ? rosettes : [],
+  }
 }

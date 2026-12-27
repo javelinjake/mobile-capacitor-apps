@@ -52,3 +52,12 @@ const ends = rules.ends as [string, number][]
 
 /** How the evening went, from how many of the three you woke. */
 export const howItWent = (awake: number): string => ends.find(([, atLeast]) => awake >= atLeast)![0]
+
+/** How each tree has come out so far, in the order you came to them: `awake lies-in`. */
+export type Settled = 'awake' | 'lies-in'
+export const asBookmark = (settled: readonly Settled[]): string => settled.join(' ')
+/** And read back. Anything else is three trees asleep. */
+export function fromBookmark(bookmark = ''): Settled[] {
+  const settled = bookmark.split(' ').filter((word): word is Settled => word === 'awake' || word === 'lies-in')
+  return settled.length <= rules.beats.length && asBookmark(settled) === bookmark ? settled : []
+}

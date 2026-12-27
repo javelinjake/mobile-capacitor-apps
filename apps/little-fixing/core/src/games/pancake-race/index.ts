@@ -98,3 +98,14 @@ export function fieldOf(save: Pick<Save, 'seed' | 'day'>, place: number): (Who |
 
 /** Whose head yours comes down on, when everybody throws one up at the end. */
 export const landsOn = (save: Pick<Save, 'seed' | 'day'>, heads: number): number => (Math.floor(bigDayDice({ seed: save.seed, day: 1 }, 'pancake-race', 'heads').next() * heads) + yearOf(save.day)) % heads
+
+const LETTERS: Record<Flip, string> = { clean: 'c', held: 'h', dropped: 'd' }
+/** How you are going round, and what has come of each flip: `walk cchd`. */
+export const asBookmark = (pace: Pace, flips: readonly Flip[]): string => `${pace} ${flips.map(flip => LETTERS[flip]).join('')}`
+
+/** And read back. Null for anything that is not part of a race, and then it is the starting line. */
+export function fromBookmark(bookmark = ''): { pace: Pace, flips: Flip[] } | null {
+  const [, pace, letters = ''] = /^(run|walk) ([chd]+)$/.exec(bookmark) ?? []
+  const flips = [...letters].map(letter => (Object.keys(LETTERS) as Flip[]).find(flip => LETTERS[flip] === letter)!)
+  return pace && flips.length <= rules.marks.length ? { pace: pace as Pace, flips } : null
+}

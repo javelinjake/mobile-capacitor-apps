@@ -9,6 +9,7 @@ import { BEDTIME, DAYS_IN_A_YEAR, isSaturday } from '../src/rules/calendar'
 import { sleep } from '../src/rules/day'
 import { hasStallToCome, openPitch, pitchToday } from '../src/rules/stall'
 import { village } from '../src/rules/village'
+import { bigDayWords } from '../src/story/big-days'
 import { nothingLeft } from './quiet-village'
 
 const at = (hour: number) => hour * 60
@@ -108,7 +109,7 @@ describe('a Saturday with something else on in the evening', () => {
     expect(both.filter(({ pitch }) => pitch.opens !== at(17)).map(({ big }) => big!.id)).toEqual(['long-table', 'lantern-walk', 'longest-night', 'waking-the-trees'])
   })
 
-  it('has Bex behind it then, and home by the evening', () => {
+  it('has Bex behind it then, and at the Lantern Walk by five', () => {
     // 1. Set up: the Saturday of the Lantern Walk, before eleven, at noon, and at five
     const saves = [10.9, 12, 17].map(hour => onDay(41, hour))
 
@@ -116,7 +117,7 @@ describe('a Saturday with something else on in the evening', () => {
     const found = saves.map(save => [openPitch(save) !== null, whereIs(village, save, 'Bex')!.room])
 
     // 3. Check: only at noon
-    expect(found).toEqual([[false, 'shop'], [true, 'pier'], [false, 'shop']])
+    expect(found).toEqual([[false, 'shop'], [true, 'pier'], [false, 'allotments']])
   })
 
   it('tells you when you wake up', () => {
@@ -126,8 +127,8 @@ describe('a Saturday with something else on in the evening', () => {
     // 2. Do one thing: go to bed
     const says = evenings.map(save => wake(village, save, sleep(village, save), 'slept').says.map(({ words }) => words))
 
-    // 3. Check: the hours, with what else is on, and nothing the week after
-    expect(says[0]).toContain('The Lantern Walk is tonight, so the stall’s out early: 11:00am to 4:00pm.')
+    // 3. Check: what is on, then the hours, with its name said once, and nothing the week after
+    expect(says[0]!.slice(-2)).toEqual([bigDayWords['lantern-walk']!.morning, 'The stall’s out early because of it: 11:00am to 4:00pm.'])
     expect(says[1]!.join()).not.toContain('early')
   })
 })

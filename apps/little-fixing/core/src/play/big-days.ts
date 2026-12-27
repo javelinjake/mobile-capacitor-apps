@@ -184,8 +184,14 @@ function listOf(gifts: readonly Reward[]): string {
   return names.length > 1 ? `${names.slice(0, -1).join(', ')} and ${names.at(-1)}` : names.join('')
 }
 
-/** Your part is over, however it went. `also` is anything else there is to say about it first: unless the page says, the words for its `answer`. */
-export function bigDayDone(village: Village, save: Save, id: string, how: HowItWent, also: readonly Line[] = bigDayWords[id]?.answers?.[how.answer ?? ''] ?? []): Outcome {
+/** What there is to say about it before how it went: whatever its words read out of the save, and the words for its `answer`. */
+function saysFirst(save: Save, id: string, { answer = '' }: HowItWent): readonly Line[] {
+  const { first, answers } = bigDayWords[id] ?? {}
+  return [...first?.(save) ?? [], ...answers?.[answer] ?? []]
+}
+
+/** Your part is over, however it went. `also` is anything else there is to say about it first, and a page that has said it already says so with an empty one. */
+export function bigDayDone(village: Village, save: Save, id: string, how: HowItWent, also: readonly Line[] = saysFirst(save, id, how)): Outcome {
   const after = finishBigDay(village, save, id, how)
   if (after === save)
     return quietly(save)
@@ -223,7 +229,8 @@ export function toTheBigDay(village: Village, save: Save): Next | null {
   if (!now)
     return null
   // On a day when everybody has something to say, it is whoever has not said it yet, once it has begun.
-  const [next] = haveToldYou(save, now.big.id).includes(now.setUp.host) ? stillToHear(village, save) : []
+  const isGoingRound = haveToldYou(save, now.big.id).includes(now.setUp.host) && !halfDone(save, now.big.id)?.isOver
+  const [next] = isGoingRound ? stillToHear(village, save) : []
   if (next)
     return { words: bigDayWords[now.big.id]!.toYou!.next, to: { who: next } }
   const { big: { id }, setUp: { host, things } } = now

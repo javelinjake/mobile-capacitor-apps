@@ -1,9 +1,20 @@
+import type { Save } from '../../rules/types'
+import type { Line } from '../types'
 import type { BigDayWords } from './types'
+import { fromBookmark, poppedIn, showFor } from '../../games/marrow-show'
+import { halfDone } from '../../rules/big-day-prints'
 import { tell, voice } from '../say'
-import { marrowLines } from './marrow-table'
+import { marrowLines, poppedWords } from './marrow-table'
 
 const joyce = voice('Joyce')
 const fitz = voice('Fitz')
+
+/** You were there for that, whether or not you stopped for the rest: any that came off with a rosette on. */
+function thatPopped(save: Save): Line[] {
+  const show = showFor(save)
+  const { rosettes } = fromBookmark(halfDone(save, 'marrow-show')?.bookmark)
+  return poppedIn(show, rosettes).map(at => poppedWords[show[at]!.helped!.how](show[at]!.who))
+}
 
 /** September. Six marrows, one judge, and a cloth that has been ironed on both sides. */
 export const marrowShow: BigDayWords = {
@@ -214,5 +225,6 @@ export const marrowShow: BigDayWords = {
   prints: {
     'long-jaws': { carry: 'the long jaws', about: 'Long jaws to go on your callipers, for the Marrow Show on Saturday. A marrow’s wider than you’d think.' },
   },
+  first: thatPopped,
   also: marrowLines,
 }

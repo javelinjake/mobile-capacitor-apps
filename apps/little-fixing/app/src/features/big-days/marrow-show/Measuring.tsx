@@ -1,7 +1,6 @@
 import type { Grower, Helper, marrowGame, Save } from '@ld/little-fixing-core'
 import type { CSSProperties, KeyboardEvent } from 'react'
 import type { ArtSize } from '../BigDayPicture'
-import type { Notebook } from './MarrowShowPage'
 import { marrowGame as game, growers, joyceSays, lastYearWords, markWords, measuredWords, startWords } from '@ld/little-fixing-core'
 import { useCallback, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
@@ -26,14 +25,14 @@ const ROWS = [MEASURES, [MARK, ASK, ROSETTES]]
 export function Measuring({ save, show, notebook, at, lastYear, hasLongJaws, style, isCalm, walk, write, toTheRosettes, leave }: {
   save: Save
   show: marrowGame.Show
-  notebook: Notebook
+  notebook: marrowGame.Notebook
   at: number
   lastYear: ReturnType<typeof game.remembered>
   hasLongJaws: boolean
   style: CSSProperties
   isCalm: boolean
   walk: (at: number) => void
-  write: (notebook: Notebook) => void
+  write: (notebook: marrowGame.Notebook) => void
   toTheRosettes: () => void
   leave: () => void
 }) {
@@ -164,7 +163,7 @@ export function Measuring({ save, show, notebook, at, lastYear, hasLongJaws, sty
 }
 
 /** Whoever you found out last year, and has another one on the table, gets to you first. Any other time it is only a very ordinary sky. */
-function firstWords(show: marrowGame.Show, { done }: Notebook, lastYear: ReturnType<typeof game.remembered>) {
+function firstWords(show: marrowGame.Show, { done }: marrowGame.Notebook, lastYear: ReturnType<typeof game.remembered>) {
   const helper = lastYear?.who.find(who => show.some(marrow => marrow.who === who))
   return helper && done.every(one => one.length === 0) ? lastYearWords[helper as Helper][lastYear!.said ? 'said' : 'quiet'] : startWords
 }

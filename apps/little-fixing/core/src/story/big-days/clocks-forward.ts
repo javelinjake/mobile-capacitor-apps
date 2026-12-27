@@ -1,5 +1,8 @@
+import type { Save } from '../../rules/types'
+import type { Line } from '../types'
 import type { ClockWords } from './clocks-forward-game'
 import type { BigDayWords } from './types'
+import { asItStands, listTurnsUp } from '../../games/clocks-forward'
 import { tell, voice } from '../say'
 import { LIST_WAS, listWords, stillOut, villageClocks } from './clocks-forward-game'
 
@@ -18,6 +21,9 @@ const theirs: NonNullable<BigDayWords['theirs']> = {
   'Mags': { thing: 'harbour', left: 'Nobody did the tide clock! And the tide came in ANYWAY! I’ve never been so PROUD of it!' },
   'Cyril': { thing: 'much-rattling', left: 'I did the last three myself. She knew that it was only me, and she went on all the same. She’s very good.' },
 }
+
+/** Everybody comes out when it is all nine, and the list turns up however many it is. */
+const theListTurnsUp = (save: Save): Line[] => [...asItStands(save).went === 'nine' ? [listWords.found] : [], LIST_WAS[listTurnsUp(save)]!].map(tell)
 
 /** March. Nine clocks, and a list of them, which Arthur had in his hand a minute ago. Really it is a walk round the whole village. */
 export const clocksForward: BigDayWords = {
@@ -213,6 +219,7 @@ export const clocksForward: BigDayWords = {
   prints: {
     'clock-key': { carry: 'the winding key', about: 'For the clocks, on Sunday. It’s got two good big wings on it, and it fits anything that winds.' },
   },
+  first: theListTurnsUp,
   also: {
     clues: Object.values(villageClocks).map(({ clue }) => tell(clue)),
     list: Object.values(listWords).map(tell),

@@ -3,7 +3,7 @@ import type { KeyboardEvent } from 'react'
 import type { ArtPoint, ArtSize } from '../BigDayPicture'
 import type { BigDayPageProps } from '../page-props'
 import type { RackPlan } from '@/world/art/big-days/bonfire-night/rack'
-import { bonfireGame as game, isDone, setUps, village, yearOf } from '@ld/little-fixing-core'
+import { bonfireGame as game, halfDone, isDone, setUps, village } from '@ld/little-fixing-core'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { haptics } from '@/lib/feedback'
@@ -36,9 +36,8 @@ const tubes = (from: number, to: number) => Array.from({ length: to - from }, (_
 export function BonfireNightPage({ save, brought, style, isCalm, soFar, done, leave }: BigDayPageProps) {
   // The save changes as you go, and what is in the box does not.
   const [{ box, wishes, keeper, begun }] = useState(() => {
-    const { isGoing, year, answer } = save.bigDays[ID] ?? {}
     const things = boxFor(save)
-    return { box: things, wishes: wishesFor(save), keeper: keeperOfTheHat(save), begun: fromBookmark(things, isGoing && year === yearOf(save.day) ? answer : '') }
+    return { box: things, wishes: wishesFor(save), keeper: keeperOfTheHat(save), begun: fromBookmark(things, halfDone(save, ID)?.bookmark) }
   })
   const [order, setOrder] = useState(begun)
   const [at, setAt] = useState(() => nextEmpty(begun, -1) ?? 0)
@@ -46,7 +45,7 @@ export function BonfireNightPage({ save, brought, style, isCalm, soFar, done, le
   const [asker, setAsker] = useState<number | null>(null)
   const [heard, setHeard] = useState<readonly Kind[]>([])
   const [stage, setStage] = useState<Stage>('setting')
-  const [saying, setSaying] = useState(begun.includes(null) ? START : full(wishes, begun))
+  const [saying, setSaying] = useState(() => begun.includes(null) ? START : full(wishes, begun))
   useKeptFocus()
 
   const isSetting = stage === 'setting'
@@ -63,7 +62,7 @@ export function BonfireNightPage({ save, brought, style, isCalm, soFar, done, le
   const forTube = (tube: number) => order.includes(null) ? nextKind(order, order[tube] ?? 'fountain') : order[tube]!
   function change(to: bonfireGame.Order) {
     setOrder(to)
-    soFar({ went: 'left', answer: asBookmark(to) })
+    soFar({ went: 'left' }, { bookmark: asBookmark(to) })
   }
 
   const springs = useSprings({ drop: 0 }, isCalm)
@@ -139,7 +138,7 @@ export function BonfireNightPage({ save, brought, style, isCalm, soFar, done, le
   }
   function light(place: number) {
     if (place === 0)
-      soFar({ ...how, answer: asBookmark(final) })
+      soFar(how, { isOver: true })
     setStage(place)
     setSaying(asItWent(save, wishes, final, place))
     show.light({ kind: final[place]!, colour: colours[place]!, place })

@@ -1,6 +1,7 @@
-import type { HowItWent, Line, regattaGame, Save } from '@ld/little-fixing-core'
-import type { CSSProperties, KeyboardEvent } from 'react'
+import type { regattaGame } from '@ld/little-fixing-core'
+import type { KeyboardEvent } from 'react'
 import type { ArtSize } from '../BigDayPicture'
+import type { BigDayPageProps } from '../page-props'
 import { regattaGame as game, offWords, regattaWords, slipWords } from '@ld/little-fixing-core'
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
@@ -12,25 +13,21 @@ import { useFollowedFocus } from '../use-followed-focus'
 import { useKeptFocus } from '../use-kept-focus'
 import { AskMags, OneOf } from './OneOf'
 import { useRace } from './use-race'
-import { AND_THEN, chipsFor, coursePicture, heatWords, LET_GO, LONGEST_OF_THE_HEATS, nameOf, NEXT_HEAT, PRIZES, raceIsOver, said, SAIL_WORDS, SHOUT, TITLE, TO_THE_FINISH } from './words'
+import { AND_THEN, coursePicture, heatWords, LET_GO, LONGEST_OF_THE_HEATS, nameOf, NEXT_HEAT, PRIZES, raceIsOver, said, SAIL_WORDS, SHOUT, TITLE, TO_THE_FINISH } from './words'
 
-const { heatFor, HEATS, howItWent, SAILS, standings } = game
+const { asBookmark, heatFor, HEATS, howItWent, SAILS, standings } = game
 /** Where the arrows can be: the sail, and then the two buttons at the foot. */
 const [SAIL_ROW, ASK_ROW, GO_ROW] = [0, 1, 2]
 
 /** Three heats: the flag, the sail, letting go, and then nothing to do but shout. */
-export function Heats({ save, regatta, boat, style, isCalm, soFar, done, leave }: {
-  save: Save
+export function Heats({ save, regatta, boat, been, style, isCalm, soFar, done, leave }: Pick<BigDayPageProps, 'save' | 'style' | 'isCalm' | 'soFar' | 'done' | 'leave'> & {
   regatta: regattaGame.Regatta
   boat: regattaGame.Boat
-  style: CSSProperties
-  isCalm: boolean
-  soFar: (how: HowItWent) => void
-  done: (how: HowItWent, also?: readonly Line[]) => void
-  leave: () => void
+  /** How it was set for any heats that have been already. */
+  been: readonly regattaGame.SailSet[]
 }) {
   /** How you have set it for each heat, up to this one. */
-  const [sails, setSails] = useState<readonly regattaGame.SailSet[]>(['half'])
+  const [sails, setSails] = useState<readonly regattaGame.SailSet[]>([...been, 'half'])
   const [row, setRow] = useState(SAIL_ROW)
   const at = sails.length - 1
   const sail = sails[at]!
@@ -56,7 +53,7 @@ export function Heats({ save, regatta, boat, style, isCalm, soFar, done, leave }
   }
 
   function letGo() {
-    soFar(howItWent(save, regatta, boat, sails))
+    soFar(howItWent(save, regatta, boat, sails), { bookmark: asBookmark(boat, sails), ...(isLast ? { isOver: true } : {}) })
     setAsked(null)
     setRow(SAIL_ROW)
     race.start()
@@ -64,7 +61,7 @@ export function Heats({ save, regatta, boat, style, isCalm, soFar, done, leave }
 
   function onward() {
     if (isLast)
-      return done(howItWent(save, regatta, boat, sails), chipsFor(table))
+      return done(howItWent(save, regatta, boat, sails))
     setSails([...sails, 'half'])
     race.again()
   }

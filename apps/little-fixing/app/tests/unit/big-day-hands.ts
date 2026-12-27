@@ -53,7 +53,7 @@ function lanternWalk(save: Save, hand: Hand): HowItWent[] {
 function bonfireNight(save: Save, hand: Hand): HowItWent[] {
   const [box, wishes] = [bonfireGame.boxFor(save), bonfireGame.wishesFor(save)]
   const order = hand === 'neat' ? pleasing(box, wishes) : bonfireGame.filledIn(save, box, bonfireGame.NOTHING_OUT)
-  return [{ went: 'left', answer: bonfireGame.asBookmark(order) }, { went: bonfireGame.howItWent(wishes, order) }]
+  return [{ went: 'left' }, { went: bonfireGame.howItWent(wishes, order) }]
 }
 
 /** Somebody neat puts the top on and goes straight up the hill, and somebody lazy goes round and hears everybody first. */
@@ -66,7 +66,7 @@ function christmasDinner(save: Save, hand: Hand): HowItWent[] {
   const said: christmasGame.Ending[] = []
   const moves = christmasGame.crackersToday(village, save).map(({ endings }): HowItWent => {
     said.push(hand === 'neat' ? 'groan' : endings[0]!)
-    return { went: 'left', answer: christmasGame.asBookmark(said) }
+    return { went: 'left' }
   })
   return [...moves, { went: christmasGame.howItWent(said), place: christmasGame.groansIn(said) }]
 }

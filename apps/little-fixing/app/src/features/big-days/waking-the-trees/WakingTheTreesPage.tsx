@@ -3,7 +3,7 @@ import type { KeyboardEvent } from 'react'
 import type { ArtSize } from '../BigDayPicture'
 import type { BigDayPageProps } from '../page-props'
 import type { OrchardPlan, TreeState } from '@/world/art/big-days/waking-the-trees/orchard'
-import { wakingGame as game, NOISES, QUIET, village, whoIsIn } from '@ld/little-fixing-core'
+import { wakingGame as game, halfDone, NOISES, QUIET, village, whoIsIn } from '@ld/little-fixing-core'
 import { useCallback, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { RoomFor } from '@/components/RoomFor'
@@ -34,8 +34,9 @@ export function WakingTheTreesPage({ save, brought, style, isCalm, soFar, done, 
   const [trees] = useState(() => game.treesFor(save))
   const [crowd] = useState(() => whoIsIn(village, save, 'allotments').map(({ who }) => who))
   const [noises] = useState(() => game.noisesFor(save, NOISES.length))
-  const [index, setIndex] = useState(0)
-  const [states, setStates] = useState<TreeState[]>(() => trees.map(() => 'asleep'))
+  const [begun] = useState(() => game.fromBookmark(halfDone(save, 'waking-the-trees')?.bookmark).slice(0, trees.length - 1))
+  const [index, setIndex] = useState(begun.length)
+  const [states, setStates] = useState<TreeState[]>(() => trees.map((_, at) => begun[at] ?? 'asleep'))
   const [struck, setStruck] = useState<Beat[]>([])
   const [hasHeard, setHeard] = useState(false)
   const [knocks, setKnocks] = useState<number[]>([])
@@ -43,7 +44,7 @@ export function WakingTheTreesPage({ save, brought, style, isCalm, soFar, done, 
   /** How many times everybody has made a noise at once, or null until it is time for that. */
   const [noise, setNoise] = useState<number | null>(null)
   const [since, setSince] = useState<number | null>(null)
-  const [saying, setSaying] = useState(() => bringsWords(trees[0]!))
+  const [saying, setSaying] = useState(() => bringsWords(trees[index]!))
 
   const tree = trees[index]!
   const hasBea = crowd.includes('Bea')
@@ -84,7 +85,7 @@ export function WakingTheTreesPage({ save, brought, style, isCalm, soFar, done, 
     haptics.tick(state === 'awake' ? 'medium' : 'light')
     if (state === 'awake' && !isCalm)
       setSince(0)
-    soFar({ went: game.howItWent(up), place: up })
+    soFar({ went: game.howItWent(up), place: up }, isLast ? { isOver: true } : { bookmark: game.asBookmark(after.filter(one => one !== 'asleep')) })
   }
 
   /** Which one you say it was. Null is a noise that was not much like any of them, and nobody holds that against you. */

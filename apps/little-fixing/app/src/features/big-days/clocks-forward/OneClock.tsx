@@ -80,8 +80,12 @@ export function OneClock({ id, ...props }: BigDayPageProps & { id: clocksGame.An
     // One that has been put wrong is put back for you, and you see it go.
     if (after.says === 'early' || after.says === 'two-out')
       springs.put('one', after.says === 'early' ? 1 : -1)
-    if (after.isOn)
-      soFar(game.withOneOn(save, id))
+    if (after.isOn) {
+      const how = game.withOneOn(save, id)
+      const put = how.answer?.split(',') ?? []
+      // The one down the line is not on the list, so nothing is over while there is still that.
+      soFar(how, game.stillToFind(save, put).length === 0 && !game.hasOneOver(save, put) ? { isOver: true } : {})
+    }
   }
 
   /** Only what is short enough to go three across on the smallest phone in large words. A snowflake is not. */
@@ -118,17 +122,18 @@ export function OneClock({ id, ...props }: BigDayPageProps & { id: clocksGame.An
     paintLookers(brush, id, size.width, size.height, { hop: toy.isOn ? Math.abs(Math.sin(jump * Math.PI * 2)) : 0, wave: toy.isOn ? 0 : jump })
   }, [id, toy, minute, one, two, three, four, jump, brought])
 
+  const close = isAll && !game.hasOneOver(save, put) ? finish : leave
   const clue = isOn ? clueWords(save, put) : null
 
   return (
     <MatPage
       title={TITLE}
-      picture={<BigDayPicture label={pictureWords(toy, minute)} paint={paint} onLeave={leave} onPoint={point} />}
+      picture={<BigDayPicture label={pictureWords(toy, minute)} paint={paint} onLeave={close} onPoint={point} />}
       saying={clockSays(toy, minute)}
       longest={longestAt(toy, minute)}
       style={style}
       isCalm={isCalm}
-      onClose={leave}
+      onClose={close}
       onKeyDown={onKeyDown}
       foot={foot()}
     >

@@ -37,6 +37,12 @@ const [STROLL, STRIDES] = [4.5, 9]
 /** Seconds, for a flip that nobody has to catch. */
 const EASY = { low: 0.8, high: 1.25 }
 
+/** After the app was shut half way round: just past the last chalk mark there was, and stopped, so that nobody is running before they have looked. */
+export function carriedOn(before: ReturnType<typeof game.fromBookmark>, course: readonly Mark[]): Race {
+  const last = before && course[before.flips.length - 1]
+  return last ? { ...NOT_OFF_YET, ...before, gone: last.at + MEANWHILE, isStopped: true } : NOT_OFF_YET
+}
+
 export const isHome = ({ gone, flight }: Race) => gone >= game.FINISH && !flight
 export function isAtTheChalk({ gone, flips, flight }: Race, course: readonly Mark[]) {
   const mark = course[flips.length]

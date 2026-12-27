@@ -1,5 +1,6 @@
 import type { Save, Village } from '../rules/types'
 import { rooms } from '../places/rooms'
+import { isOverForYou } from '../rules/big-day-prints'
 import { bigDayOn } from '../rules/big-days'
 import { BEDTIME, DAY_STARTS, FULL_DAY } from '../rules/calendar'
 import { passTime, sleep, withNewJobs } from '../rules/day'
@@ -25,10 +26,10 @@ function isAnybodyAfterAWord(village: Village, save: Save): boolean {
   return callsForYou(village, save).some(who => hours.some(minute => isInReach(village, { ...save, minute }, who)))
 }
 
-/** A big day that has not finished yet, somewhere you can get to. It comes round once a year, so nobody sleeps through it by accident. */
+/** A big day that you have not finished yet, somewhere you can get to. It comes round once a year, so nobody sleeps through it by accident. */
 function isBigDayOn(save: Save): boolean {
   const big = bigDayOn(save.day)
-  return big !== null && save.minute < big.closes && canGo(save, rooms[big.room].area)
+  return big !== null && save.minute < big.closes && !isOverForYou(save, big.id) && canGo(save, rooms[big.room].area)
 }
 
 /** On your step, or due some time today: it was paid for, and you are looking forward to it. */

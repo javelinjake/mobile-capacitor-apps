@@ -3,7 +3,7 @@ import type { KeyboardEvent } from 'react'
 import type { ArtSize } from '../BigDayPicture'
 import type { BigDayPageProps } from '../page-props'
 import type { Race } from './race-clock'
-import { pancakeGame as game, LANDS_ON, obstacleWords, raceWords, yearOf } from '@ld/little-fixing-core'
+import { pancakeGame as game, halfDone, LANDS_ON, obstacleWords, raceWords, yearOf } from '@ld/little-fixing-core'
 import { useCallback, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { RoomFor } from '@/components/RoomFor'
@@ -15,7 +15,7 @@ import { useKeptFocus } from '../use-kept-focus'
 import { usePressDown } from '../use-press-down'
 import { useSprings } from '../use-springs'
 import { createCoursePainter } from './course'
-import { chosen, hurried, isAtTheChalk, isHome, later, NOT_OFF_YET, reached, slowed, tossed } from './race-clock'
+import { carriedOn, chosen, hurried, isAtTheChalk, isHome, later, reached, slowed, tossed } from './race-clock'
 import { cameOf, homeWords, HOW, LONGEST, LONGEST_SMALL, meanwhile, pictureWords, soFarWords, START, sunitaSays, TITLE, WALKS } from './words'
 
 type Height = pancakeGame.Height
@@ -37,10 +37,10 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
   /** Whose head yours will be on, and what is said about it. */
   const [onWhom, itsOn] = LANDS_ON[game.landsOn(save, LANDS_ON.length)]!
   const year = yearOf(save.day)
-  const [race, setRace] = useState<Race>(NOT_OFF_YET)
+  const [race, setRace] = useState<Race>(() => carriedOn(game.fromBookmark(halfDone(save, 'pancake-race')?.bookmark), course))
   const now = useRef(race)
-  const [saying, setSaying] = useState(START)
-  const [small, setSmall] = useState(isCalm ? HOW.calm : HOW.run)
+  const [saying, setSaying] = useState(() => race.pace ? cameOf(course[race.flips.length - 1]!, race.flips.at(-1)!) : START)
+  const [small, setSmall] = useState(race.pace ? '' : isCalm ? HOW.calm : HOW.run)
   const [picked, setPicked] = useState<Height>('low')
   /** The one at the end that does not count, from going up to coming down. */
   const [together, setTogether] = useState<number | null>(null)
@@ -84,7 +84,7 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
     sound.play(flip === 'dropped' ? 'pancake-splat' : 'pancake-land')
     haptics.tick(flip === 'dropped' ? 'medium' : 'light')
     const leftNow = game.wentOff(grip, next.pace!, next.flips)
-    soFar({ went: leftNow, place: game.placeOf(leftNow) })
+    soFar({ went: leftNow, place: game.placeOf(leftNow) }, next.flips.length === course.length ? { isOver: true } : { bookmark: game.asBookmark(next.pace!, next.flips) })
   }
 
   useFrames(!isCalm && !isOver, (seconds) => {
@@ -113,7 +113,7 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
 
   /** The one button there is, for somebody running: up at the chalk, and then under it. */
   function press() {
-    if (pace !== 'run' || !mark)
+    if (pace !== 'run' || !mark || race.isStopped)
       return
     if (flight) {
       const next = reached(now.current, grip)
@@ -225,9 +225,9 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
         </>
       )
     }
+    if (race.isStopped)
+      return <button type="button" className="btn btn-primary flex-1" onClick={onYouGo}>On you go</button>
     if (pace === 'walk') {
-      if (race.isStopped)
-        return <button type="button" className="btn btn-primary flex-1" onClick={onYouGo}>On you go</button>
       if (!isChoosing || !mark)
         return <button type="button" className="btn btn-primary flex-1" onClick={() => show(hurried(now.current, course, grip))}>{mark ? 'Look out' : 'On you go'}</button>
       return (['low', 'high'] as const).map(height => (

@@ -1,6 +1,6 @@
 import type { regattaGame } from '@ld/little-fixing-core'
 import type { BigDayPageProps } from '../page-props'
-import { regattaGame as game } from '@ld/little-fixing-core'
+import { regattaGame as game, halfDone } from '@ld/little-fixing-core'
 import { useState } from 'react'
 import { Heats } from './Heats'
 import { Slip } from './Slip'
@@ -15,11 +15,13 @@ const HULL_OF: Record<string, regattaGame.HullId> = { 'hull-wide': 'wide', 'hull
 export function RegattaPage({ save, brought, style, isCalm, soFar, done, leave }: BigDayPageProps) {
   const [regatta] = useState(() => game.regattaFor(save))
   const yours = brought ? HULL_OF[brought] ?? null : null
-  const [boat, setBoat] = useState<regattaGame.Boat>({ hull: yours ?? 'wide', weight: 'middle' })
-  const [isReady, setReady] = useState(false)
+  /** What there is to go on from, if the app was shut between two heats. */
+  const [begun] = useState(() => game.fromBookmark(halfDone(save, 'regatta')?.bookmark))
+  const [boat, setBoat] = useState<regattaGame.Boat>(begun?.boat ?? { hull: yours ?? 'wide', weight: 'middle' })
+  const [isReady, setReady] = useState(begun !== null)
   const page = { save, regatta, boat, style, isCalm, leave }
 
   if (!isReady)
     return <Slip {...page} yours={yours} change={setBoat} ready={() => setReady(true)} />
-  return <Heats {...page} soFar={soFar} done={done} />
+  return <Heats {...page} been={begun?.sails.slice(0, game.HEATS - 1) ?? []} soFar={soFar} done={done} />
 }

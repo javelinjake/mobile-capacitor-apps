@@ -93,11 +93,30 @@ export function seekersFor(save: Pick<Save, 'seed' | 'day' | 'seen'>): Seeker[] 
   }))
 }
 
-/** The one that nobody ever found, for as long as it is out there. `answer` is where it is, and what sort. */
+const asWord = ({ place, kind }: HiddenEgg): string => `${place} ${kind}`
+function fromWord(word = ''): HiddenEgg | null {
+  const [place, kind] = word.split(' ')
+  return PLACES.some(({ id }) => id === place) && kind && kind in KIND ? { place: place!, kind: kind as EggKind } : null
+}
+
+/** Where you have got to with the hiding: last year’s egg, if there was one, and then yours. */
+export const asBookmark = (hidden: readonly HiddenEgg[], old: HiddenEgg | null): string => [old, ...hidden].map(egg => egg ? asWord(egg) : '').join(',')
+
+/** And read back, out of this year’s box. One that could not be where it says is still in the box, and nothing goes on top of last year’s. */
+export function fromBookmark(brought: string | null, bookmark = ''): { hidden: HiddenEgg[], old: HiddenEgg | null } {
+  const [first, ...rest] = bookmark.split(',')
+  const [old, box] = [fromWord(first), boxOf(brought)]
+  const hidden = rest.flatMap(word => fromWord(word) ?? []).reduce<HiddenEgg[]>((put, egg) => {
+    const isTaken = [...put, ...old ? [old] : []].some(({ place }) => place === egg.place)
+    return isTaken || put.filter(({ kind }) => kind === egg.kind).length >= (box[egg.kind] ?? 0) ? put : [...put, egg]
+  }, [])
+  return { hidden, old }
+}
+
+/** The one that nobody ever found, for as long as it is out there, and that is until this year’s three have been past it. `answer` is where it is, and what sort. */
 export function stillOut(save: Save): HiddenEgg | null {
-  const { answer, isGoing } = soFarWith(save, ID)
-  const [place, kind] = answer?.split(' ') ?? []
-  return !isGoing && PLACES.some(({ id }) => id === place) && kind && kind in KIND ? { place: place!, kind: kind as EggKind } : null
+  const { answer, isGoing, bookmark } = soFarWith(save, ID)
+  return isGoing ? fromWord(bookmark?.split(',')[0]) : fromWord(answer)
 }
 
 const inOrder = <Egg extends HiddenEgg>(eggs: readonly Egg[]) => PLACES.flatMap(({ id }) => eggs.filter(({ place }) => place === id))

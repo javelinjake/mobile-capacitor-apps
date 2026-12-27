@@ -93,9 +93,9 @@ describe('the page for Bonfire Night', () => {
     // 3. Check: the button said which one it was, and that is where it went
     expect(tube).toMatch(/^Number \d+: empty$/)
     const number = Number(/\d+/.exec(tube!)![0])
-    const { answer } = page.shown().save.bigDays['bonfire-night']!
-    expect(answer![0]).toBe('f')
-    expect(answer![number - 1]).not.toBe('-')
+    const { bookmark } = page.shown().save.bigDays['bonfire-night']!
+    expect(bookmark![0]).toBe('f')
+    expect(bookmark![number - 1]).not.toBe('-')
   })
 
   it('tells you what somebody would like when you ask, and they thank you when they have got it', () => {
@@ -134,7 +134,7 @@ describe('the page for Bonfire Night', () => {
     expect(before).toMatch(/pleased.* There is a way to please all five/)
     expect(chosen).toContain('they’ll change places')
     expect(says()).toContain('five out of five')
-    expect(page.shown().save.bigDays['bonfire-night']!.answer).toBe(game.asBookmark(right))
+    expect(page.shown().save.bigDays['bonfire-night']!.bookmark).toBe(game.asBookmark(right))
   })
 
   it('has Kit fill in whatever you did not, and lets you go back and change it before anything is lit', () => {

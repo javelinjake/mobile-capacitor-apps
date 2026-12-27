@@ -1,9 +1,22 @@
+import type { Save } from '../../rules/types'
+import type { Line } from '../types'
 import type { BigDayWords } from './types'
+import { fromBookmark, HEATS, regattaFor, standings } from '../../games/regatta'
+import { halfDone } from '../../rules/big-day-prints'
 import { tell, voice } from '../say'
-import { regattaLines } from './regatta-race'
+import { chipsWords, regattaLines } from './regatta-race'
 
 const mags = voice('Mags')
 const kit = voice('Kit')
+
+/** Kit, on whoever came last, once all three heats have been. When it is you, that is the whole of the ending. */
+function chipsFor(save: Save): readonly Line[] {
+  const { boat, sails } = fromBookmark(halfDone(save, 'regatta')?.bookmark) ?? {}
+  if (!boat || sails?.length !== HEATS)
+    return []
+  const { who } = standings(save, regattaFor(save), boat, sails).at(-1)!
+  return who === 'you' ? [] : [chipsWords[who as keyof typeof chipsWords]]
+}
 
 /** August. Six toy boats, three heats, and a cup the size of an egg cup, because it is one. */
 export const regatta: BigDayWords = {
@@ -192,5 +205,6 @@ export const regatta: BigDayWords = {
     'hull-long': { carry: 'the long hull', about: 'A long one, for the Regatta on Saturday. It’s quick on flat water, and doesn’t care for bumps.' },
     'hull-twin': { carry: 'the double hull', about: 'Two side by side, for the Regatta on Saturday. They step over rollers, like somebody in good boots.' },
   },
+  first: chipsFor,
   also: regattaLines,
 }

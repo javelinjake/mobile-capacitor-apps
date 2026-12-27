@@ -2,7 +2,7 @@ import type { Line } from '@ld/little-fixing-core'
 import type { ReactNode } from 'react'
 import type { BigDayPageProps } from '../page-props'
 import { feteGame, feteWaves } from '@ld/little-fixing-core'
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { BearStall } from './BearStall'
 import { CushionStall } from './CushionStall'
 import { HooplaStall } from './HooplaStall'
@@ -36,16 +36,14 @@ const PAGES: Record<StallId, (props: StallProps) => ReactNode> = { length: Cushi
 export function FetePage({ save, thing, brought, style, isCalm, soFar, done, leave }: BigDayPageProps) {
   const rosettes = rosettesOf(save)
   const [at, setAt] = useState<StallId>(() => nextStall(rosettes, isStall(thing) ? thing : undefined) ?? STALLS[0])
-  const [wasOver] = useState(() => nextStall(rosettes) === null)
   const others: feteGame.Rosettes = { ...rosettes, [at]: rosettes[at] ?? 'lost' }
   const next = nextStall(others, at)
 
-  // The phone was put down after the last of them, and before Mrs Lall had seen.
-  useEffect(() => {
-    if (wasOver)
-      done(howItWent(rosettes))
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [wasOver])
+  /** Once the third is settled there is only Mrs Lall to hear it from, however you get to her. */
+  function settle(how: 'won' | 'lost') {
+    const now = { ...rosettes, [at]: how }
+    soFar(howItWent(now), nextStall(now) ? {} : { isOver: true })
+  }
 
   const go = () => next ? setAt(next) : done(howItWent(rosettes))
   const Stall = PAGES[at]
@@ -57,7 +55,7 @@ export function FetePage({ save, thing, brought, style, isCalm, soFar, done, lea
       isCalm={isCalm}
       isYours={brought !== null}
       rosettes={rosettes}
-      settle={how => soFar(howItWent({ ...rosettes, [at]: how }))}
+      settle={settle}
       wave={next && feteWaves[next]}
       onward={next ? STALL_NAMES[next].go : ALL_DONE}
       go={go}

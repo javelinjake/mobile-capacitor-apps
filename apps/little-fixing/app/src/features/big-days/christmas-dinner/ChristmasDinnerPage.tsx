@@ -3,7 +3,7 @@ import type { KeyboardEvent } from 'react'
 import type { ArtSize } from '../BigDayPicture'
 import type { BigDayPageProps } from '../page-props'
 import type { PartyPlan } from '@/world/art/big-days/christmas-dinner/party'
-import { christmasGame as game, village, yearOf } from '@ld/little-fixing-core'
+import { christmasGame as game, halfDone, village } from '@ld/little-fixing-core'
 import { useCallback, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { haptics } from '@/lib/feedback'
@@ -19,7 +19,8 @@ import { burst, comesIn, CRIES, hint, LIGHTS_OUT, lightsOut, longestOf, offered,
 type Ending = christmasGame.Ending
 
 const ID = 'christmas-dinner'
-const { asBookmark, atTheTable, crackersToday, fromBookmark, groansIn, howItWent, TUGS } = game
+const { asBookmark, atTheTable, CRACKERS, crackersToday, fromBookmark, groansIn, howItWent, TUGS } = game
+const howItEnds = (said: readonly Ending[]) => ({ went: howItWent(said), place: groansIn(said) })
 /** How far each end comes back, a pull at a time, and once it has gone. */
 const PULLED = [0, 3, 6, 11]
 
@@ -37,26 +38,23 @@ type Stage = 'pull' | 'bang' | 'joke' | 'heard' | 'lights' | 'pudding'
 export function ChristmasDinnerPage({ save, brought, style, isCalm, soFar, done, leave }: BigDayPageProps) {
   // The save changes as you go, and who is sitting at the table does not.
   const [{ crackers, everybody, begun }] = useState(() => {
-    const { isGoing, year, answer } = save.bigDays[ID] ?? {}
-    const before = isGoing && year === yearOf(save.day) ? fromBookmark(answer) : []
-    return { crackers: crackersToday(village, save), everybody: atTheTable(village, save), begun: before }
+    return { crackers: crackersToday(village, save), everybody: atTheTable(village, save), begun: fromBookmark(halfDone(save, ID)?.bookmark).slice(0, CRACKERS - 1) }
   })
   const [said, setSaid] = useState<readonly Ending[]>(begun)
-  const isAllDone = begun.length === crackers.length
-  const [at, setAt] = useState(isAllDone ? crackers.length - 1 : begun.length)
-  const [stage, setStage] = useState<Stage>(isAllDone ? 'heard' : 'pull')
-  const [tugs, setTugs] = useState(isAllDone ? TUGS : 0)
+  const [at, setAt] = useState(begun.length)
+  const [stage, setStage] = useState<Stage>('pull')
+  const [tugs, setTugs] = useState(0)
   const [picked, setPicked] = useState(0)
   const [hints, setHints] = useState(0)
   const cracker = crackers[at]!
-  const [saying, setSaying] = useState(() => isAllDone ? reacts(cracker, begun.at(-1)!) : offered(cracker.who, at))
+  const [saying, setSaying] = useState(() => offered(cracker.who, at))
   const [longest] = useState(() => longestOf(crackers))
   useKeptFocus()
 
   const isYours = brought !== null
   const isOpen = stage !== 'pull'
   const won = crackers.slice(0, isOpen ? at + 1 : at).map(({ inside }) => inside)
-  const how = { went: howItWent(said), place: groansIn(said) }
+  const how = howItEnds(said)
   const isOver = said.length === crackers.length
 
   const springs = useSprings({ pull: PULLED[Math.min(tugs, PULLED.length - 1)]!, bang: isOpen ? 1 : 0, hop: 0, sunk: stage === 'heard' && said[at] === 'groan' ? 5 : 0 }, isCalm)
@@ -93,7 +91,10 @@ export function ChristmasDinnerPage({ save, brought, style, isCalm, soFar, done,
   function answer(ending: Ending) {
     const now = [...said, ending]
     setSaid(now)
-    soFar({ went: 'left', answer: asBookmark(now) })
+    if (now.length === crackers.length)
+      soFar(howItEnds(now), { isOver: true })
+    else
+      soFar({ went: 'left' }, { bookmark: asBookmark(now) })
     setPicked(cracker.endings.indexOf(ending))
     setStage('heard')
     setSaying(reacts(cracker, ending))

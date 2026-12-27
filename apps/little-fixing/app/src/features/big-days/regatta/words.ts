@@ -1,5 +1,5 @@
-import type { regattaGame as game, Line, RegattaRacer } from '@ld/little-fixing-core'
-import { chipsWords, offWords, regattaGame, regattaWords, slipWords } from '@ld/little-fixing-core'
+import type { regattaGame as game, Line } from '@ld/little-fixing-core'
+import { offWords, regattaGame, regattaWords, slipWords } from '@ld/little-fixing-core'
 
 /** What the page of the Regatta says itself. What Mags and Olwen say is in `core/src/story/big-days/regatta-race.ts`. */
 
@@ -47,12 +47,6 @@ export function heatWords(place: number, standings: readonly game.Standing[], is
   if (!isLast)
     return `You came ${placeWords(place)}. ${now === 0 ? 'You’re in front.' : `That makes you ${placeWords(now)} so far. ${nameOf(first!.who)} is in front.`}`
   return now === 0 ? `You came ${placeWords(place)}, and that’s all three heats. It’s you. You’ve won it.` : `You came ${placeWords(place)}. Over all three, ${nameOf(first!.who)} has it, and you’re ${placeWords(now)}.`
-}
-
-/** Kit, to whoever has come last. When that is you, you hear it from Kit soon enough. */
-export function chipsFor(standings: readonly game.Standing[]): Line[] {
-  const { who } = standings.at(-1)!
-  return who === 'you' ? [] : [chipsWords[who as Exclude<RegattaRacer, 'you'>]]
 }
 
 export const LONGEST_OF_THE_SLIP = longest(every(slipWords.waters, slipWords.hulls, slipWords.weights, slipWords.hints))

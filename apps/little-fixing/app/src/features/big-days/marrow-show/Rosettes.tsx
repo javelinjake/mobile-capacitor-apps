@@ -1,7 +1,7 @@
-import type { HowItWent, Line, marrowGame, Save } from '@ld/little-fixing-core'
-import type { CSSProperties, KeyboardEvent } from 'react'
+import type { HowItWent, marrowGame } from '@ld/little-fixing-core'
+import type { KeyboardEvent } from 'react'
 import type { ArtPoint, ArtSize } from '../BigDayPicture'
-import type { Notebook } from './MarrowShowPage'
+import type { BigDayPageProps } from '../page-props'
 import type { Prize } from './prizes'
 import { marrowGame as game, joyceSays, placedWords, rosetteWords } from '@ld/little-fixing-core'
 import { Fragment, useCallback, useRef, useState } from 'react'
@@ -23,19 +23,15 @@ const [GOES, LAUGHS] = [0.85, 1.7]
 const [LEFT, RIGHT] = ['left', 'right'] as const
 
 /** Three rosettes for six marrows, then whether to say anything, and then whatever comes of it. */
-export function Rosettes({ save, show, notebook, style, isCalm, soFar, done, leave, back }: {
-  save: Save
+export function Rosettes({ save, show, notebook, pinned, style, isCalm, soFar, done, leave, back }: Pick<BigDayPageProps, 'save' | 'style' | 'isCalm' | 'soFar' | 'done' | 'leave'> & {
   show: marrowGame.Show
-  notebook: Notebook
-  style: CSSProperties
-  isCalm: boolean
-  soFar: (how: HowItWent) => void
-  done: (how: HowItWent, also?: readonly Line[]) => void
-  leave: () => void
+  notebook: marrowGame.Notebook
+  /** Where the rosettes were, if the app was shut with all three of them down. */
+  pinned: readonly number[]
   back: () => void
 }) {
   const { marked } = notebook
-  const [rosettes, setRosettes] = useState<readonly number[]>([])
+  const [rosettes, setRosettes] = useState(pinned)
   const [stage, setStage] = useState<'giving' | 'whether' | 'prizes'>('giving')
   const [prizes, setPrizes] = useState<readonly Prize[]>([])
   const [step, setStep] = useState(0)
@@ -57,6 +53,7 @@ export function Rosettes({ save, show, notebook, style, isCalm, soFar, done, lea
   const prize = stage === 'prizes' ? prizes[step]! : null
   const isLast = step === prizes.length - 1
 
+  const bookmark = game.asBookmark(notebook, rosettes)
   const saysNothing = { rosettes, marked, isSaid: false }
 
   function give(at: number) {
@@ -75,18 +72,15 @@ export function Rosettes({ save, show, notebook, style, isCalm, soFar, done, lea
     haptics.tick(helped ? 'medium' : 'light')
   }
 
-  /** Going now is saying nothing. If one of them came off with a piece, you were there for that. */
-  function slipAway() {
-    const popped = prizesFor(show, saysNothing).filter(({ going }) => going !== null && rosettes.includes(going))
-    done(howItWent(show, saysNothing), popped.map(({ line }) => line))
-  }
+  /** Going now is saying nothing. */
+  const slipAway = () => done(howItWent(show, saysNothing))
 
   /** From here on it is settled, and shutting the page only misses the rest of the show. */
   function judge(isSaid: boolean) {
     const judging = { rosettes, marked, isSaid }
     const all = prizesFor(show, judging)
     const went = howItWent(show, judging)
-    soFar(went)
+    soFar(went, { bookmark, isOver: true })
     setHow(went)
     setPrizes(all)
     setPicked(null)
@@ -102,13 +96,13 @@ export function Rosettes({ save, show, notebook, style, isCalm, soFar, done, lea
       return judge(false)
     setPicked(null)
     setStage('whether')
-    soFar(howItWent(show, saysNothing))
+    soFar(howItWent(show, saysNothing), { bookmark })
     setSaying(markedWords(show, marked))
   }
 
   function onward() {
     if (isLast)
-      return done(how)
+      return done(how, [])
     const next = prizes[step + 1]!
     setStep(step + 1)
     setSince(0)
@@ -155,7 +149,7 @@ export function Rosettes({ save, show, notebook, style, isCalm, soFar, done, lea
       give(marrowAt(painter.current.plan, x, y))
   }
 
-  const close = prize ? () => done(how) : isGiving ? leave : slipAway
+  const close = prize ? () => done(how, []) : isGiving ? leave : slipAway
   const way = (id: string) => ({ 'data-way': id, 'data-main': picked === id || undefined, 'data-picked': picked === id || undefined })
   const isOnAnother = picked !== null && picked !== RIGHT
   return (

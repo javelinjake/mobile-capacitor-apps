@@ -3,7 +3,7 @@ import type { Save } from '../../rules/types'
 import type { Boat, Regatta, Sailor, SailSet } from './boats'
 import { bigDays as allYear, firstDayOf } from '../../rules/big-days'
 import { DAYS_IN_A_YEAR, yearOf } from '../../rules/calendar'
-import { HEATS, OTHERS, SAIL_IF_YOU_ARE_NOT_THERE } from './boats'
+import { HEATS, HULLS, OTHERS, SAIL_IF_YOU_ARE_NOT_THERE, SAILS, WEIGHTS } from './boats'
 import numbers from './numbers.json'
 import { heatFor } from './race'
 
@@ -38,6 +38,19 @@ export function howItWent(save: Pick<Save, 'seed' | 'day'>, regatta: Regatta, bo
   const order = standings(save, regatta, boat, all)
   const place = order.findIndex(({ who }) => who === 'you') + 1
   return { went: place === 1 ? 'cup' : place === order.length ? 'chips' : 'placed', place, answer: boat.hull }
+}
+
+/** The boat as it went in the water, and the sail for each heat there has been: `wide back in out`. */
+export const asBookmark = ({ hull, weight }: Boat, sails: readonly SailSet[]): string => [hull, weight, ...sails].join(' ')
+
+/** And read back. Null for anything that could not have been in a race, and then you are on the slip with a boat to get ready. */
+export function fromBookmark(bookmark = ''): { boat: Boat, sails: SailSet[] } | null {
+  const [one, other, ...rest] = bookmark.split(' ')
+  const hull = HULLS.find(id => id === one)
+  const weight = WEIGHTS.find(id => id === other)
+  const sails = rest.flatMap(word => SAILS.find(id => id === word) ?? [])
+  const isRight = sails.length === rest.length && sails.length > 0 && sails.length <= HEATS
+  return hull && weight && isRight ? { boat: { hull, weight }, sails } : null
 }
 
 /**

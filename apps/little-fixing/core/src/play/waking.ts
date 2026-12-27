@@ -36,7 +36,7 @@ const MOST_BOXES = 3
 
 /**
  * `morning` is the save after the night, and `evening` the one before it. How you slept, then what yesterday’s repairs
- * have changed or something new, then a big day (what was left over from yesterday’s, or that it is today), then a parcel on
+ * have changed or something new, then a big day (what was left over from yesterday’s, that it is today, and that the stall is early for it), then a parcel on
  * the step, then what is ready, then the weather. That is three boxes at most, and it stays at three: the weather is the
  * first to go, then with two repairs to speak of a good night’s sleep goes without saying, and then so do what is ready,
  * which the light by the printers says as well, and the parcel, which you walk past. Only the repairs are never left out,
@@ -56,7 +56,7 @@ export function wake(village: Village, evening: Save, morning: Save, night: Nigh
   const how = night === 'slept' && (changes.length > 1 || isScene) ? [] : HOW[night](morning)
   const ready = morning.shelf.length - evening.shelf.length
   const hasGone = morning.asked.some(id => !evening.asked.includes(id) && hasCracked(village, morning, id))
-  const ofTheBigDay = [...fromYesterday, ...bigDayMorning(morning)]
+  const ofTheBigDay = [...fromYesterday, ...bigDayMorning(morning), ...stallEarly(morning)]
   const { save, says: heard } = isScene || hasGone || how.length + news.length + ofTheBigDay.length >= MOST_BOXES ? { save: explained, says: [] } : somethingAtHome(village, explained)
   const boxes = [...how, ...news, ...heard]
   const besides = [
@@ -67,6 +67,14 @@ export function wake(village: Village, evening: Save, morning: Save, night: Nigh
   ]
   const room = Math.max(0, MOST_BOXES - boxes.length)
   return { save, says: [...boxes, ...besides.slice(0, room)] }
+}
+
+/** Where the stall is, on a day with something else on in the evening: straight after what that is, and never the name of it twice. */
+function stallEarly(save: Save): Line[] {
+  const pitch = pitchToday(save)
+  if (pitch?.area !== 'pier' || !isStallEarly(save.day))
+    return []
+  return bigDayMorning(save).length > 0 ? told.stallEarlyForIt(pitch.opens, pitch.closes) : told.stallEarly(bigDayOn(save.day)!.name, pitch.opens, pitch.closes)
 }
 
 /** Whatever has gone in the night, said once. */
@@ -93,8 +101,9 @@ function somethingNew(village: Village, save: Save): Outcome {
   if (railcarRuns(save) && !hasBeenOut(save) && !save.seen.includes('first-sheet'))
     return firstTime(save, 'sheet')
   const pitch = pitchToday(save)
+  // The rest keeps until a morning that does not have the stall’s hours to fit in as well.
   if (pitch?.area === 'pier' && isStallEarly(save.day))
-    return { save, says: told.stallEarly(bigDayOn(save.day)!.name, pitch.opens, pitch.closes) }
+    return { save, says: [] }
   if (pitch?.area === 'pier' && !save.seen.includes('first-stall'))
     return firstTime(save, 'stall')
   if (pitch && pitch.area !== 'pier' && !save.seen.includes('first-lane'))
