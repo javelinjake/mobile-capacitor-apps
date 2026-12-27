@@ -57,7 +57,7 @@ Two layers, so that 67 drawings of grass and trees are not made again:
 
 One in every month. The calendar shows it from the first, somebody mentions it two days before, and it is dry. **You can walk past it.** Nothing is lost, and it comes again next year with different things in it.
 
-The frame they all stand on is built, and so are May to August. `pnpm --filter @ld/little-fixing-core check` lists the ones still to make, and what a half-made one is missing. How to add one, file by file: [adding a big day](../reference/adding-a-big-day.md).
+The frame they all stand on is built, and so are May to September. `pnpm --filter @ld/little-fixing-core check` lists the ones still to make, and what a half-made one is missing. How to add one, file by file: [adding a big day](../reference/adding-a-big-day.md).
 
 What the frame does for every one of them:
 
