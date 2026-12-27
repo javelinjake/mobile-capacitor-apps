@@ -145,7 +145,7 @@ interface Quest {
 
 *Built.*
 
-On the high street by the flats, where the noticeboard always was, with cards on it from day 3. **One new card a day, two on a Thursday, three pinned at most**, and a card left for a week comes down without a word.
+On the high street by the flats, where the noticeboard always was, with cards on it from day 7, the last of May. **One new card a day, two on a Thursday, three pinned at most**, and a card left for a week comes down without a word.
 
 Cards are made from things you can already print, by the dice: who, how many, and what for. "Six plant pots, blue if there is any, for a surprise. Do not tell Pat. Pat." Forty endings, twenty people. A third ask for a finish or a design. There are six ways of being paid, one after another. They pay a tenth more than the stall would, half as much again in a finish, and every fifth card gives a finish.
 

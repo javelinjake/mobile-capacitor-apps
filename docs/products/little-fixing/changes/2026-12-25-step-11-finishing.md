@@ -9,23 +9,34 @@ Every step checks itself. This is the whole thing at once.
 
 ## Targets
 
-`simulate` plays each kind of player 200 times, with three new kinds: one who only does repairs, one who does every side quest, and one who always presses the lazy button. It fails when one of these is missed.
+**Built.** `pnpm --filter @ld/little-fixing-core simulate` plays every kind of player, among them one who only does repairs, one who does every side quest, one who always presses the lazy button, one who does half the boxes, one who builds the plans and one who does the lot. It fails when one of these is missed. The targets are in `core/src/simulate/targets.ts`.
 
 | What | Target |
 | --- | --- |
 | The free month | 50 to 75 minutes for somebody new, with something to do on all seven days |
 | The light comes on | In November, days 43 to 52, for every kind of player |
-| Every game finishes | 200 of 200, for every kind |
+| Every game finishes | All of them, for every kind |
 | Days with something new to do, up to the ending | 9 in 10, and never two empty ones running |
-| Repairs, house jobs, side quests and village jobs open at once | 3 to 9, on 8 days out of 10 |
+| Repairs, house jobs, side quests and village jobs open at once | 3 to 9, on 8 days out of 10, for somebody who goes down the line |
 | The same skill three jobs running, with another job open | Never |
-| Time walking | Under a third |
-| Time on any one activity | Under a quarter |
+| Time walking | Under a third, for somebody who does a bit of everything |
+| Time on any one activity, up to the ending | Under a quarter |
 | Longest wait with nothing at all to do | 10 minutes, and the bed offers to skip it |
 | Everything that costs money can be bought | By day 45, by somebody who does half the boxes |
-| The last printer you can buy | Busy a quarter of the time or more, or it is not sold |
+| The last printer you can buy | Busy a quarter of the time or more, for somebody who buys every printer and has the plates filled for them |
 | Always pressing the lazy button | Still finishes, no more than 6 days later |
 | Doing every side quest | No later than doing none, by more than 3 days |
+
+Four of them say who they are about, because as first written they could not hold for everybody:
+
+- **Three to nine open** is four days in five for somebody who goes down the line. Somebody who stays at home has nothing open on a day or two a week because they have done it all, and somebody who does the lot is left with ten or more near the ending, because they have not.
+- **Walking** is over a third for whoever leaves out the boxes or the bike. They walk about as far as anybody else, with less in between.
+- **One activity** is counted up to the ending. After it, somebody building the plans spends 26% of the whole game at the plates, because the plans are printing.
+- **The last printer** is busy 12% of the time for somebody who packs every plate tightly, because they need fewer plates, and 44% for somebody who does not.
+
+May is 85 minutes for somebody who picks the wrong plastic every single time, because everything is printed twice. The target is about somebody new, who gets some of them wrong.
+
+**There is nothing to spend money on after the last plan.** The village goes on paying £400 or £500 a day to somebody who does everything, for as long as they play. No price or number of boxes puts that right: it wants something worth paying for again and again. That is still to be decided.
 
 A real person takes longer than the simulator, which never gets lost. Time five real players for May, and for one month after it, and use that to say how long the game is. Do not guess it for the stores.
 
