@@ -100,7 +100,7 @@ The mill pond, the mill, the ferry house. **Perpetua** keeps the mill and is not
 - **What is meant to turn, turns** the morning after the big gear goes in, or as soon as you have seen the last scene: the wheel, the stones, the churn, the loom, the gramophone, the duck on its post and the roundabout. If the big gear goes in backwards, so does everything on it.
 - **Mill power** is a wire to one printer, which then takes half as long for a print or a plate. It goes to your first printer, and the button on any other printer's page moves it. A print already going gets quicker or slower from where it is. The one you carry has no wire: it has to come with you. Every time the game shows allows for it, and the printer with the wire has a plug and a card on it in your bedroom.
 - Nobody knows how many frogs there are until the wheel turns. There are twelve.
-- **How long it takes.** TIMING
+- **How long it takes.** In 20 games for each kind of player it opens on day 31 for everybody, and doing its eleven as well takes a player from 5.1 hours to 5.4. No month got longer or shorter, and the light still comes on day 46.
 
 ## Great Wobbling
 

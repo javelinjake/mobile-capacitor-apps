@@ -145,10 +145,10 @@ function setWheel(view: View, wears: Wears): DrawFinale {
   }
 }
 
-/** Four in a row on a screen with the room for it, and as many rows as that takes. */
+/** Four in a row, or six with the phone on its side. On a small phone the pads touch, and nobody is behind the words. */
 function setFrogs(view: View): DrawFinale {
   const seen = view.height - wordsRoom(view)
-  const across = view.width > view.height ? 6 : view.width < 190 ? 3 : 4
+  const across = view.width > view.height ? 6 : 4
   const rows = 12 / across
   const [wide, tall] = [view.width / across, Math.min(58, seen / rows)]
   const top = Math.round((seen - tall * rows) / 2)
