@@ -95,4 +95,4 @@ export const NOISES = [
 ]
 
 /** After the last of them. */
-export const QUIET = 'And then everybody stops. You can hear the snow. You can hear three trees not being asleep.'
+export const QUIET = 'And then everybody stops. You can hear the snow. You can hear a tree not being asleep.'

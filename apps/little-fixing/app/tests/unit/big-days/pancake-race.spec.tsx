@@ -1,6 +1,7 @@
 import { pancakeGame as game, LANDS_ON, obstacleWords, raceWords, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { isInSight } from '@/features/big-days/pancake-race/course'
 import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
 import { standInCanvas } from '../canvas'
 import { openPage } from '../page'
@@ -139,6 +140,30 @@ describe('the Pancake Race', () => {
     // 3. Check: it says what is there, and asks how high
     expect(isThere(obstacleWords[courseIn(page)[1]!.obstacle].ahead)).toBe(true)
     expect(screen.getByRole('button', { name: 'Flip it high' })).toBeTruthy()
+  })
+
+  it('tells somebody who walks it what is at the first mark before it asks how high', () => {
+    // 1. Set up: the page
+    const page = opened()
+
+    // 2. Do one thing: say that you will walk it
+    press('Walk it')
+
+    // 3. Check: what is in the way is there to be read, and so is Marta
+    expect(isThere(obstacleWords[courseIn(page)[0]!.obstacle].ahead)).toBe(true)
+    expect(isThere(`Marta: ${raceWords.walk}`)).toBe(true)
+  })
+
+  it('keeps what is in the way home out of the picture until you have turned round', () => {
+    // 1. Set up: the five marks
+    const course = courseIn(opened())
+
+    // 2. Do one thing: look at all of them from the line, and again from the far end of the street
+    const [from, atTheEnd] = [0, game.COURSE.out].map(gone => course.map(mark => isInSight(mark, gone)))
+
+    // 3. Check: only the three on the way up, and then all five
+    expect(from).toEqual([true, true, true, false, false])
+    expect(atTheEnd).toEqual([true, true, true, true, true])
   })
 
   it('can be played with nothing but A and the arrows', () => {

@@ -88,6 +88,9 @@ const STAGGER = [0, -5, 3, -3, 5, -6]
 const AT_THE_END: Partial<Record<Who, { x: number, feet: number }>> = { 'Arthur': { x: 118, feet: 270 }, 'Mrs Lall': { x: 152, feet: 270 }, 'Bex': { x: 134, feet: 268 } }
 const NEARLY_THERE = 66
 
+/** What there is on the way back is not there until you are, or it would look as if it was in your way on the way out. */
+export const isInSight = ({ at }: Pick<pancakeGame.Mark, 'at'>, gone: number): boolean => at <= game.COURSE.out || gone >= game.COURSE.out
+
 export function createCoursePainter(save: Save, course: readonly pancakeGame.Mark[], grip: pancakeGame.GripId) {
   const light = lightAt(save.minute, monthOf(save.day))
   const street = onItsDay('street', places.street, save)
@@ -99,6 +102,7 @@ export function createCoursePainter(save: Save, course: readonly pancakeGame.Mar
   }
   const racers: (Who | null)[] = [null, 'Marta', ...game.RIVALS]
   let shown: RaceShown = { gone: 0, isMoving: false, ahead: {}, flips: [], flight: null, height: 'low', together: null }
+  const onTheWay = (mark: pancakeGame.Mark) => (sprite: Sprite): Sprite => ({ ...sprite, now: moment => isInSight(mark, shown.gone) ? sprite.now!(moment) : null })
 
   const goneBy = (who: Who | null) => shown.gone + (who ? shown.ahead[who] ?? 0 : 0)
   const stoodAt = (who: Who | null): Spot => {
@@ -203,7 +207,7 @@ export function createCoursePainter(save: Save, course: readonly pancakeGame.Mar
     sprites: [
       ...street.sprites,
       ...crowd,
-      ...course.flatMap(({ obstacle, at }, index) => inTheWay(obstacle, spotAt(at + PAST), () => shown.flips[index] === 'dropped')).map(dressed),
+      ...course.flatMap((mark, index) => inTheWay(mark.obstacle, spotAt(mark.at + PAST), () => shown.flips[index] === 'dropped').map(dressed).map(onTheWay(mark))),
       ...racers.flatMap(racer),
       ...pancakes,
     ],

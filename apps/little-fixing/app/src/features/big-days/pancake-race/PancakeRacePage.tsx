@@ -69,6 +69,7 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
       setSaying(obstacleWords[ahead.obstacle].ahead)
     if (isHome(next) && !isHome(before)) {
       setSaying(homeWords(game.howItWent(grip, next.pace!, next.flips)))
+      setSmall(next.pace === 'walk' ? raceWords.allWalk : '')
       sound.play('pancake-home')
     }
   }
@@ -101,8 +102,9 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
 
   function walk() {
     show(isCalm ? hurried({ ...now.current, pace: 'walk' }, course, grip) : { ...now.current, pace: 'walk' })
-    setSaying(pace ? obstacleWords[mark!.obstacle].ahead : WALKS)
-    setSmall(pace ? '' : raceWords.allWalk)
+    // What there is at the first chalk mark comes before anything else, because the next thing you are asked is how high.
+    setSaying(obstacleWords[mark!.obstacle].ahead)
+    setSmall(pace ? '' : WALKS)
   }
 
   /** The one button there is, for somebody running: up at the chalk, and then under it. */

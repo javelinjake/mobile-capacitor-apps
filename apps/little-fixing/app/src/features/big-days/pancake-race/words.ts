@@ -32,12 +32,11 @@ const longer = (one: string, other: string) => other.length > one.length ? other
 /** The most there will ever be to say, so that there is always room for it. */
 export const LONGEST = [
   START,
-  WALKS,
   ...Object.values(raceWords),
   ...Object.values(obstacleWords).flatMap(({ ahead, well, dropped }) => [ahead, well, dropped]),
   ...LANDS_ON.map(([, says]) => says),
 ].reduce(longer)
-export const LONGEST_SMALL = [HOW.run, ...Object.values(rivalWords).flat()].reduce(longer)
+export const LONGEST_SMALL = [HOW.run, WALKS, raceWords.allWalk, ...Object.values(rivalWords).flat()].reduce(longer)
 
 /** What there is to see, for somebody who cannot. */
 export function pictureWords(race: { gone: number, flips: readonly Flip[] }, course: readonly Mark[], went: string): string {
