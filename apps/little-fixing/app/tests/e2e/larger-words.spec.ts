@@ -81,6 +81,8 @@ for (const [name, size] of [['upright', { width: 320, height: 568 }], ['sideways
     await allInSight(page)
 
     // 2. Do one thing: find the G on the wheel, and work out the other two
+    // A tap within half a second of A is taken for the second half of a double tap, and so is one straight after it.
+    await page.waitForTimeout(600)
     for (const turn of ['Long', 'Long', 'Short'])
       await page.getByRole('button', { name: turn }).click()
     const [m, v] = ['M', 'V'].map(letter => page.getByRole('button', { name: new RegExp(`^${letter}:`) }))
