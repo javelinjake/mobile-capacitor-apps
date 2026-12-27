@@ -2,7 +2,7 @@ import type { Shape } from './carve'
 import { INK } from '../icons/ink'
 import { carve, GLINT } from './carve'
 
-/** Three things from the lighthouse: a slat that has seen too much of the lamp, a drawing somebody put a mug on, and a pump flap gone stiff. */
+/** Four things from the lighthouse and the quay: a slat that has seen too much of the lamp, a drawing somebody put a mug on, a pump flap gone stiff, and a reed with green on it. */
 
 /** A shutter slat on its side, bowed in the middle and brown along it. */
 export const slat: Shape = (span, tall) => {
@@ -17,6 +17,25 @@ export const slat: Shape = (span, tall) => {
       return INK.y!
     const isCooked = (x - width / 2) ** 2 / (width * 0.32) ** 2 + (down - 8) ** 2 / 60 < 1
     return down < 3 ? INK.I! : isCooked ? INK.i! : down > height - 18 ? INK.s! : INK.S!
+  })
+}
+
+/** The fog horn’s old reed: a brass tongue, thin at the end that used to buzz, with thirty years of salt on it. */
+export const reed: Shape = (span, tall) => {
+  const width = span - 1
+  const height = Math.min(tall - 2, 40)
+  const middle = height / 2
+  const foot = Math.round(width * 0.26)
+  return carve(width, height, (x, y) => {
+    const out = Math.abs(y - middle)
+    const half = x < foot ? middle : middle * (0.72 - 0.3 * (x - foot) / (width - foot))
+    if (out > half)
+      return null
+    if (Math.hypot(x - foot / 2, y - middle) < 5)
+      return INK.K!
+    const isSalty = Math.sin(x * 0.31) + Math.sin(y * 0.9 + x * 0.12) > 1.35
+    const isTop = y - middle < 3 - half
+    return isSalty ? INK.v! : isTop ? GLINT : x === foot || out > half - 2 ? INK.y! : INK.Y!
   })
 }
 

@@ -1,6 +1,6 @@
 import type { RoomId, Save } from '@ld/little-fixing-core'
 import type { Place } from '@/world/places/types'
-import { everyPart, hasCracked, isTakenAway, rooms, village } from '@ld/little-fixing-core'
+import { everyPart, FOR_THE_SKERRY, hasCracked, isTakenAway, rooms, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
 import { paintMark } from '@/world/art/showing'
@@ -10,7 +10,8 @@ import { standInCanvas } from './canvas'
 import { questsAnswered } from './side-quests'
 
 const everyPlace = Object.entries(places) as [RoomId, Place][]
-const parts = everyPart(village).map(({ id }) => id)
+/** Less the one Merrin took home, which nobody here ever sees again. */
+const parts = everyPart(village).map(({ id }) => id).filter(id => id !== FOR_THE_SKERRY)
 
 const start = newGame(1).save
 /** A Saturday with everything mended, everything owned, everybody about and both printers busy. */
@@ -48,7 +49,7 @@ afterEach(() => void vi.restoreAllMocks())
 describe('a part in the wrong plastic', () => {
   it('looks broken again once it has cracked, wherever there is a job to do on it', () => {
     // 1. Set up: all sixty of them, all nineteen the side quests make and everything down the line, and every room where you can go up to one
-    const jobs = everyPlace.flatMap(([room]) => rooms[room].things.flatMap(({ use }) => use.kind === 'part' ? [{ room, part: use.part }] : []))
+    const jobs = everyPlace.flatMap(([room]) => rooms[room].things.flatMap(({ use }) => use.kind === 'part' && use.part !== FOR_THE_SKERRY ? [{ room, part: use.part }] : []))
     const seen = (room: RoomId, part: string, save: Save) => JSON.stringify(pictures.filter(picture => picture.room === room && picture.part === part).map(({ name }) => watch(room, name, save)))
 
     // 2. Do one thing: crack each of them, and look for any that still look mended

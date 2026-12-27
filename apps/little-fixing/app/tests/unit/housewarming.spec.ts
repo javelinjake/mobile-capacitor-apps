@@ -49,7 +49,7 @@ describe('your own house, played', () => {
     for (let turn = 0; turn < 400 && !(robot.save().seen.includes(PARTY) && robot.save().minute < 12 * 60); turn++)
       robot.doSomething()
 
-    // 3. Check: twelve of twelve, all three things for it, the shelf filled, the drawings in the tin, hello said to all twenty three, and the lamps on for good, inside a month
+    // 3. Check: twelve of twelve, all three things for it, the shelf filled, the drawings in the tin, hello said to all twenty three and Merrin, and the lamps on for good, inside a month
     const save = robot.save()
     const lately = robot.diary.slice(-12).join('\n')
     expect(tallyOf(village, save, 'home'), lately).toEqual({ done: 12, of: 12 })
@@ -59,7 +59,7 @@ describe('your own house, played', () => {
     expect(save.designs).toEqual(expect.arrayContaining(houseSteps.at(-1)!.designs!))
     expect(isHouseLit(save)).toBe(true)
     // Everybody has been said hello to, wherever in the house they had got to.
-    expect(save.seen.filter(id => id.startsWith('party-'))).toHaveLength(23)
+    expect(save.seen.filter(id => id.startsWith('party-'))).toHaveLength(24)
     expect(save.day - 45).toBeLessThanOrEqual(7)
   })
 })

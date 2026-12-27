@@ -1,6 +1,7 @@
 import type { OtherVillage } from '../src/rules/villages'
 import { existsSync, readdirSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { everyPart } from '../src/rules/items'
 import { village } from '../src/rules/village'
 import { partsOf, villages } from '../src/rules/villages'
 import { chapterStories } from '../src/story/chapters'
@@ -77,10 +78,17 @@ export function checkTheApp(): string[] {
     ...Object.entries(chapterStories).map(([id, { words }]) => ({ id, name: `The chapter “${words.name}”`, needs: chapterNeeds(id) })),
   ]
   return [
+    ...theModels(),
     ...told.flatMap(one => theFiles(one).map(problem => `${one.name}: ${problem}`)),
     ...villages.flatMap(one => theStall(one).map(problem => `${one.name}: ${problem}`)),
     ...Object.values(chapterStories).flatMap(({ people }) => Object.keys(people)).filter(who => !isNamed(wordsIn(join(APP, 'lib/sound/people')), who)).map(who => `${who} has no voice in app/src/lib/sound/people.ts`),
   ]
+}
+
+/** A job that asks which way up is turned over on the mat, and nobody can turn over a plain peg. */
+function theModels(): string[] {
+  const models = wordsIn(join(APP, 'features/bench/way/models'))
+  return everyPart(village).filter(({ id, way }) => way && !isNamed(models, id)).map(({ id }) => `${id} has no model to turn over in app/src/features/bench/way/models.ts`)
 }
 
 function theFiles({ id, needs }: Told): string[] {

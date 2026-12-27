@@ -233,6 +233,44 @@ const MODELS: Record<string, Model> = {
       '.########.',
     ],
   },
+  // A tongue, thin at the end that buzzes, on the thick end that goes in the slot.
+  'fog-horn-reed': {
+    deep: 5,
+    rows: [
+      '...##...',
+      '...##...',
+      '...##...',
+      '...##...',
+      '...##...',
+      '...###..',
+      '...###..',
+      '..####..',
+      '..####..',
+      '..####..',
+      '.######.',
+      '########',
+      '########',
+    ],
+  },
+  // The boat pulls at the top of it, and the bolt goes through the bottom.
+  'mooring-ring': {
+    deep: 4,
+    rows: [
+      '....#####....',
+      '..#########..',
+      '.####...####.',
+      '.###.....###.',
+      '###.......###',
+      '###.......###',
+      '###.......###',
+      '.###.....###.',
+      '.####...####.',
+      '..#########..',
+      '..####.####..',
+      '..###...###..',
+      '..#########..',
+    ],
+  },
 }
 
 /** A thick peg, for a part nobody has drawn yet. */
