@@ -56,6 +56,8 @@ An online order becomes a **box**: several things for one person, all wanted tog
 
 - **A box is all one plastic**, because a printer holds one spool. So what you have in the rack matters, and so does ordering the night before.
 - Large boxes are PLA, PETG or ASA. In TPU or Nylon there is not enough to gain by packing one well. They start once you have a large printer and 20 repairs behind you, and then three boxes in ten are large.
+- **A large box is five to seven kinds of thing, and two or three of each.** There are hardly more kinds in one plastic than a large box has room for, so with one of everything they were all the same box.
+- **Everybody writes once before anybody writes twice.** There are 24 people who order things, and each village hears from them in an order of its own.
 - **The first four are small: 3, 4, 4 and then 5 things** (`boxes.first` in `village.json`), because they come in May, which is free, and to somebody who has never seen a printer's plate. The very first goes on one plate, lying down, however it is put on, so it is almost impossible to get wrong. From the second on, turning something over is always worth it.
 - One box a morning to begin with, and two from 28 repairs. One more comes once the ticket machine works and brings visitors, and one more on a Friday once the market is lit. The book holds five. A box that finds it full does not come, and there is another the next morning.
 - **Two from 28 repairs and not from 20**, as this page first said. From 20, June brought in £1,211 where it used to bring £700.
@@ -74,7 +76,7 @@ The plate is a grid, seen from in front and a good way above, so that both where
 
 - **Drag a block on, tap it to turn it.** Six ways round, so it can lie flat or stand up. With keys: arrows move it, A turns it, B puts it back.
 - **It shows where it will land before you let go**, in yellow, and it only ever lands where it fits. It does not change its mind until somewhere else is clearly nearer, so a finger resting on an edge does not make it flicker. Held a little over the side, it is as good as held just inside. The numbers are `plate` in `bench/numbers.json`, and the rule is `bench/landing.ts`.
-- **A block that is turned stays where it is, or moves along to the nearest room.** Only with none near by is it beside the plate again, and the page says so.
+- **A block that is turned stays where it is, or moves along to the nearest room.** Only with none near by is it beside the plate again, and the page says so. Something for the stall has no place there, so it is off the plate for good.
 - **A plate takes as long as its tallest block**: three hours for each square of height. A tall thing on a plate of flat ones holds them all up. In the same trial a box took about 6 hours packed well and 10 and a half packed lazily: done by the van at five, or not until tomorrow.
 - **Nobody says to turn things over.** The printer's rail lies across the plate at the height of the tallest thing on it, with the hours on the end, and goes up and down as you go, before you have even let go. The tallest has brass edges and a clock on the corner. The page says "It takes as long as the tallest thing on it", and later "All on, in 9h. It can be done in 6h", and never which one to turn.
 - It is laid as well as it can be when the plate's edge goes brass and there is a small tune, however you got there.
