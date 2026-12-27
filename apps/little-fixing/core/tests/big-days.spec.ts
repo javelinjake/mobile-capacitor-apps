@@ -7,8 +7,7 @@ import { bigDayDice } from '../src/rules/big-day'
 import { FOR_A_BIG_DAY } from '../src/rules/big-day-prints'
 import { bigDays, firstDayOf } from '../src/rules/big-days'
 import { DAYS_IN_A_YEAR, monthOf } from '../src/rules/calendar'
-import { hasPierStall } from '../src/rules/printing'
-import { openPitch, STALL_OPENS } from '../src/rules/stall'
+import { isStallEarly, openPitch, pitchToday } from '../src/rules/stall'
 import { everywhere, fitted, plenty, printers, questsOver, saveWith } from './save-with'
 
 /** The big days, for all of them that have been made, however many that is by now. */
@@ -21,6 +20,8 @@ const seen = scenes.map(({ id }) => id)
 const on = (day: number, minute: number, changes: Partial<Save> = {}) => saveWith({ day, minute, open: everywhere, hasTicket: true, fitted: mended, seen, quests: questsOver, spools: plenty, printers: printers(1), ...changes })
 const wordsOf = (says: readonly { words: string }[]) => says.map(({ words }) => words)
 const someEnd = (id: string) => Object.keys(setUps[id]!.ends)[0]!
+/** Every other one heard about and been to this year, so that two of them in one weekend can be asked about one at a time. */
+const onlyThis = (id: string, year = 1) => Object.fromEntries(built.filter(big => big.id !== id).map(big => [big.id, { year, heard: year, went: someEnd(big.id) }]))
 
 describe.each(each)('%s', (_, big, setUp) => {
   const { id, opens, closes } = big
@@ -31,7 +32,7 @@ describe.each(each)('%s', (_, big, setUp) => {
   it('is mentioned once, by the first person you talk to who knows, from two days before', () => {
     // 1. Set up: three days before, then two, and somebody who would bring it up
     const [teller, other] = tellers as [Who, Who]
-    const [early, inTime] = [on(day - 3, 10 * 60), on(day - 2, 10 * 60)]
+    const [early, inTime] = [on(day - 3, 10 * 60, { bigDays: onlyThis(id) }), on(day - 2, 10 * 60, { bigDays: onlyThis(id) })]
 
     // 2. Do one thing: talk to them on each, and then to somebody else who knows
     const before = talkTo(village, early, teller)
@@ -59,7 +60,7 @@ describe.each(each)('%s', (_, big, setUp) => {
   it('has everybody there while it is on, where they should be, and home again afterwards', () => {
     // 1. Set up: just after it opens, and more than an hour after it closes
     const [during, over] = [on(day, opens + 1), on(day, Math.min(closes + 61, 1499))]
-    const guests = [...new Set(setUp.comes.filter(({ isAfter, from = 0 }) => !isAfter && from <= opens).map(({ who }) => who))]
+    const guests = [...new Set(setUp.comes.filter(({ isAfter, needs, from = 0 }) => !isAfter && !needs && from <= opens).map(({ who }) => who))]
 
     // 2. Do one thing: see where they all are
     const found = guests.map(who => whereIs(village, during, who))
@@ -91,7 +92,7 @@ describe.each(each)('%s', (_, big, setUp) => {
 
   it('gives you something to print in passing, puts it by, and never minds if you did not', () => {
     // 1. Set up: two days before, having been told, with a printer doing nothing
-    const told = talkTo(village, on(day - 2, 10 * 60), tellers[0]!).save
+    const told = talkTo(village, on(day - 2, 10 * 60, { bigDays: onlyThis(id) }), tellers[0]!).save
     const [print] = setUp.prints
 
     // 2. Do one thing: print it, and let it finish
@@ -179,7 +180,7 @@ describe.each(each)('%s', (_, big, setUp) => {
 
   it.each(Object.keys(setUp.ends))('is remembered a year later when it went “%s”', (went) => {
     // 1. Set up: two days before it, a year on
-    const save = on(day + DAYS_IN_A_YEAR - 2, 10 * 60, { bigDays: { [id]: { year: 1, went } } })
+    const save = on(day + DAYS_IN_A_YEAR - 2, 10 * 60, { bigDays: { ...onlyThis(id, 2), [id]: { year: 1, went } } })
     const rememberers = Object.entries(words.ends[went]!.lastYear) as [Who, string | string[]][]
 
     // 2. Do one thing: ask each of the people who would remember
@@ -204,25 +205,27 @@ describe.each(each)('%s', (_, big, setUp) => {
 })
 
 describe('a big day on a Saturday', () => {
-  it.each(each.filter(([, big]) => big.weekday === 'Saturday'))('%s leaves the evening’s stall on the pier for afterwards', (_, big, setUp) => {
-    // 1. Set up: somebody with a stall, as it opens
+  it.each(each.filter(([, big]) => big.weekday === 'Saturday'))('%s leaves you a stall on the pier: before it when it is in the evening, and otherwise afterwards', (_, big, setUp) => {
+    // 1. Set up: somebody with a stall, as the day opens, and when the stall does
     const save = on(firstDayOf(big), big.opens + 1)
+    const pitch = pitchToday(save)!
 
-    // 2. Do one thing: do your part, and wait for the stall if it is not open yet
+    // 2. Do one thing: do your part, and be at the stall at whichever end of the day it is
     const after = bigDayDone(village, save, big.id, { went: Object.keys(setUp.ends)[0]! }).save
-    const evening = { ...after, minute: Math.max(after.minute, STALL_OPENS) }
+    const atTheStall = isStallEarly(save.day) ? { ...save, minute: pitch.opens } : { ...after, minute: Math.max(after.minute, pitch.opens) }
 
-    // 3. Check: there is a stall that day like any other Saturday, and still time to stand at it
-    expect(hasPierStall(save)).toBe(true)
-    expect(openPitch(evening)).toMatchObject({ area: 'pier' })
+    // 3. Check: it is open then, for as long as the early one is or longer, and never while the big day wants you
+    expect(openPitch(atTheStall)).toMatchObject({ area: 'pier' })
+    expect(pitch.closes - atTheStall.minute).toBeGreaterThanOrEqual(4 * 60)
+    expect(pitch.closes <= big.opens || pitch.opens >= big.closes).toBe(true)
   })
 })
 
 describe('the big days, all together', () => {
   it('leave everything as it was when May comes round again', () => {
-    // 1. Set up: the last night of April, with the village mended and every big day so far been to
+    // 1. Set up: the last night of April, with the village mended, the party cleared up after and every big day so far been to
     const bigDaysBeen = Object.fromEntries(built.map(({ id }) => [id, { year: 1, went: someEnd(id) }]))
-    const before = on(DAYS_IN_A_YEAR, 22 * 60, { cash: 1234, bigDays: bigDaysBeen })
+    const before = on(DAYS_IN_A_YEAR, 22 * 60, { cash: 1234, bigDays: bigDaysBeen, seen: [...seen, 'housewarming-over'] })
 
     // 2. Do one thing: sleep
     const morning = sleep(village, before)

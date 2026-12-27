@@ -1,5 +1,5 @@
 import type { MonthSoFar, OnADay, Pitch, Regular, RoomId, Save } from '@ld/little-fixing-core'
-import { areaName, bigDayInShort, bigDaySoon, broughtTo, clockWords, DAY_STARTS, dayName, find, forADay, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, questWords, rooms, told, toMakeForADay, village, whatsOn, whichMorning, whoIsAt } from '@ld/little-fixing-core'
+import { areaName, bigDayInShort, bigDaysSoon, broughtTo, clockWords, DAY_STARTS, dayName, find, forADay, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, questWords, rooms, told, toMakeForADay, village, whatsOn, whichMorning, whoIsAt } from '@ld/little-fixing-core'
 import { afterAWord } from './job-words'
 import { lowerFirst } from './places'
 
@@ -37,9 +37,9 @@ const wentWords = (save: Save, id: string) => ['You went.', bigDayInShort(save, 
 
 /** What there is to print for a big day that is nearly here, or that you have. */
 function toMakeWords(save: Save, id: string): string {
-  if (bigDaySoon(save)?.big.id !== id)
+  if (!bigDaysSoon(save).some(({ big }) => big.id === id))
     return ''
-  const [first] = toMakeForADay(save)
+  const first = toMakeForADay(save).find(({ id: item }) => forADay(item)!.day === id)
   const made = broughtTo(save, id)
   if (made)
     return ` You’ve printed ${forADay(made)!.carry} for it.`

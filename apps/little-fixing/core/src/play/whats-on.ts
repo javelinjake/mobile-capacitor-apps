@@ -5,7 +5,7 @@ import type { Regular } from '../rules/rewards'
 import type { Pitch } from '../rules/stall'
 import type { AreaId, Save, Village, Who } from '../rules/types'
 import { rooms } from '../places/rooms'
-import { isOverForYou } from '../rules/big-day-prints'
+import { closesForYou, isOverForYou } from '../rules/big-day-prints'
 import { bigDayOn, bigDays } from '../rules/big-days'
 import { DAY_STARTS, dayName, DAYS_IN_A_MONTH, firstOfTheMonth, isFriday, monthOf, MONTHS, yearOf } from '../rules/calendar'
 import { onTheStep, onTheWay } from '../rules/deliveries'
@@ -72,7 +72,7 @@ function bigDay(save: Save, day: number): OnADay[] {
   const big = bigDayOn(day)
   if (!big)
     return []
-  const isOver = day < save.day || (day === save.day && save.minute >= big.closes)
+  const isOver = day < save.day || (day === save.day && save.minute >= closesForYou(save, big))
   return [{ kind: 'big-day', big, noWay: noWayTo(save, rooms[big.room].area), isOver, youWent: wentTo(save, big, day) }]
 }
 

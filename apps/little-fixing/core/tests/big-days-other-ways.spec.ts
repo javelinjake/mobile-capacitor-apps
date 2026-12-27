@@ -84,7 +84,7 @@ describe('when it is on', () => {
 
     // 2. Do one thing: press the table in each, and read the line
     const pages = saves.map(save => pressBigDayThing(village, save, id, 'table').then !== undefined)
-    const lines = saves.map(save => toTheBigDay(save)?.words ?? bigDayLater(save)?.words ?? null)
+    const lines = saves.map(save => toTheBigDay(village, save)?.words ?? bigDayLater(save)?.words ?? null)
 
     // 3. Check: "later", then that it is on, and then nothing
     expect(pages).toEqual([false, true, true, false])
@@ -121,11 +121,11 @@ describe('when it is on', () => {
     const [sunita, nextDay] = [hers!, usual!].map(save => whereIs(village, save, 'Sunita')!)
     const [came, stayed] = [allOpen!, halfShut!].map(save => table.comes.filter(({ who, room }) => whereIs(village, save, who)?.room === room).map(({ who }) => who))
 
-    // 3. Check: Sunita has tea to pour, and is back by her tap the next day. Everybody can come to supper, but not from past anywhere that is still shut: the gardens, the pier, which is where Kit is by then, or the works, where Bex is
+    // 3. Check: Sunita has tea to pour, and is back by her tap the next day. Everybody can come to supper, but not from past anywhere that is still shut: the gardens, or the pier, which is where Kit is by then
     expect([sunita!.at.x, sunita!.at.y]).toEqual(setUps['mending-morning']!.comes.find(({ who }) => who === 'Sunita')!.at)
     expect(nextDay!.room).toBe('works')
     expect(came).toEqual(table.comes.map(({ who }) => who))
-    expect(came!.filter(who => !stayed!.includes(who))).toEqual(['Kit', 'Joyce', 'Fitz', 'Bex'])
+    expect(came!.filter(who => !stayed!.includes(who))).toEqual(['Kit', 'Joyce', 'Fitz'])
   })
 
   it('has a bubble over whoever runs it until you have done your part, and says so as you wake up', () => {

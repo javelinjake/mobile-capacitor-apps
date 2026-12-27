@@ -57,7 +57,7 @@ Two layers, so that 67 drawings of grass and trees are not made again:
 
 One in every month. The calendar shows it from the first, somebody mentions it two days before, and it is dry. **You can walk past it.** Nothing is lost, and it comes again next year with different things in it.
 
-The frame they all stand on is built, and so are May and June. `pnpm --filter @ld/little-fixing-core check` lists the ones still to make, and what a half-made one is missing. How to add one, file by file: [adding a big day](../reference/adding-a-big-day.md).
+The frame they all stand on is built, and so are May, June, October, November and December. `pnpm --filter @ld/little-fixing-core check` lists the ones still to make, and what a half-made one is missing. How to add one, file by file: [adding a big day](../reference/adding-a-big-day.md).
 
 What the frame does for every one of them:
 
@@ -121,28 +121,48 @@ You are the judge, because you own the callipers.
 
 ### October. The Lantern Walk (Saturday, allotments to the harbour, from 5)
 
+This part is built.
+
 Everybody carries a lantern with a picture in it, printed. **Thin plastic lets the light through and thick plastic does not**, so the picture only shows when it is lit. People really make these.
 
-- You draw it: 10 squares by 10, four thicknesses. Twelve pictures to start from, or an empty one.
-- "Light it" shows it glowing. Change it as often as you like. There is no right one.
-- When it is dark everybody walks, with their own, and yours at the front. Yours hangs outside your house from then on.
+- You draw it, at Wren's bench at the allotments: 10 squares by 10, four thicknesses. A finger draws, or the arrows do. There are twelve pictures to start from in Wren's folder, or an empty one, and they are not the same twelve each year. Leafing through them is only looking. Last year’s of your own is in there too, even if the app is shut half way through this one.
+- "Light it" shows it glowing. Change it as often as you like. There is no right one: only one with something on it that lets enough light out to walk by. A bare one is a lamp, and one that is thick all over is a box with a light shut in it, and those end kindly as well.
+- Then everybody walks, with their own, from the allotments through the high street to the quay, and they guess what yours is. Tomasz's is half done. He was late, and it prints from the bottom up.
+- They all hang on a rail at the harbour for the rest of the night, and yours is by your front door from then on.
+- What you print for it is the frame. If you do not, somebody lends you one.
 
 This is the only thing in the game the player draws. It is saved on the phone and goes nowhere. On Sunday the clocks go back, and nobody agrees which way.
 
-### November. Bonfire Night (Friday, harbour beach, from 6)
+### November. Bonfire Night (Friday, the harbour, from 6)
 
-- **You choose the order.** Ten fireworks, seven to pick from (a fountain, a wheel, one that only whistles), put in a row. Printed nose cones, one colour each.
-- Then it is dark and they go up, in your order, over the water, with everybody watching and saying what they think.
-- The guy's hat was printed. It is always kept back at the last minute because it is a good hat.
+This part is built.
 
-### December. The Longest Night (Saturday, everywhere, from 4) and Christmas dinner (Sunday)
+- **You choose the order.** Ten tubes of sand along the quay, and a box with ten fireworks in it, of seven kinds: a fountain, a wheel, a candle, a rocket, a willow, a crackler, and one that only whistles.
+- **Five people have each asked for something**: "the wheel before the willow", "never two bangs together", "that one last". There is always an order with all five in it, and no order that is not a good show. Any tube you leave empty, Kit fills with his eyes shut.
+- Then it is dark and they go up, in your order, one press at a time, over the water, with everybody watching and saying what they think.
+- What you print is the guy's hat. It is always kept back at the last minute, because it is a good hat. If you do not print one, Fitz lends his.
+- It is all on the quay and not on the beach, where everybody can stand in a row and see out over the water.
 
-Everybody in one place, and everything you have mended working at once.
+### December. The Longest Night (Saturday, everywhere, from 4) and Christmas dinner (Sunday, the café, noon until 4)
 
-- No game. You walk through the village, in the dark, and it is all lit: the wheel, the clock, the lanterns, the organ playing the tune you chose.
-- One line from each of the 20 about something **you** did, picked from the save: the side quest you answered, the present you gave, the job you did neatly.
-- With the lighthouse lit, it ends on the hill with the light going round. Without it, Ida says "Next year, then", and means it kindly.
-- On Sunday, dinner is in the café, in printed paper hats that are not paper. Crackers: ten jokes, all of them bad.
+Both of these are built. They are the only two big days that stand next to each other, so both are news in the days before, and both have something to print.
+
+The Longest Night is everybody in one evening, and everything you have mended working at once.
+
+- No game. There is a jam jar on the big tree for each of the twenty people who live here. You put the star on, Bex's lamp is lit, and the rest light one at a time as you walk round the village in the dark and hear them. There is a lamp on the ground beside every single thing you ever mended.
+- One line from each of the twenty about something **you** did, picked from the save: a job for them, one you did neatly, the present you gave, what you chose in their side quest, or how a big day went. Next year it is about something else.
+- The tree's own page has all twenty jars on it. Tap one that is lit to hear it again, or one that is not to hear where they are.
+- With the lighthouse lit, it ends on the hill with the light going round. Without it, it ends under the tree, and Ida says "Next year, then", and means it kindly. You can finish it from the tree whenever you like, without hearing anybody.
+- What you print is the star. If you do not, Dov lends a lobster, and it stays up as long as the star would have.
+
+On Sunday, dinner is in the café: three tables in one cloth, and everybody there is.
+
+- **Five crackers, each with somebody different on the other end.** Three pulls and it goes off. There is a thing of no use in it, and a joke.
+- **You finish the joke.** There are three answers: one that makes sense, one that is a bit odd, and one that is so bad it has to be the one. What you are after is the groan. Wren will tell you which it is, as often as you ask.
+- Ten jokes, all of them bad, and each is about whoever you pull that cracker with. Five one year and the other five the next.
+- Five groans is the best there is. Hardly any is its own ending: you answered them so sensibly that Mrs Lall took notes.
+- Then the lights go out, and the pudding is carried in on fire, all the way from the counter.
+- What you print is the hats: paper hats that are not made of paper. Everybody has one on from when you sit down. If you do not print them, Kit's are made of chip paper.
 
 ### January. Waking the Trees (Saturday, allotments, from 5)
 
@@ -201,7 +221,10 @@ May comes round again. Everything carries on: boxes, cards, the kerb, the beach,
 - The Regatta: every kind of water has a hull that does best, and none of the three is best on all of them.
 - The Marrow Show: the two that were helped can always be found from the numbers.
 - A lantern is the same after closing the app.
-- On the Longest Night every person has a line, for a player who did everything and one who did almost nothing.
+- Bonfire Night always has an order with all five things in it that people asked for.
+- On the Longest Night every person has a line, for a player who did everything and one who did almost nothing, and it is only ever about something they did.
+- Christmas dinner has five crackers with five people who are really there, and all ten jokes in two years.
+- Two big days in one weekend are both news, and both have something to print.
 - Day 85 is May, and nothing in the save is undone.
 
 ## Done when

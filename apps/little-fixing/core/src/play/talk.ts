@@ -16,7 +16,7 @@ import { idle } from '../story/people'
 import { scenes } from '../story/scenes'
 import * as told from '../story/told'
 import { kindly } from './bench'
-import { saysOfBigDays, talkBigDay } from './big-days'
+import { saysOfBigDays, stillToHear, talkBigDay } from './big-days'
 import { isNear } from './down-the-line'
 import { jobState } from './job-state'
 import { partyTalk } from './party'
@@ -79,7 +79,7 @@ export function talkTo(village: Village, save: Save, who: Who): Outcome {
   const reminders = [...jobs.map(id => reminder(village, save, id)), ...questReminders(village, save, who)]
   // Standing at a big day, that is what there is to talk about. Anywhere else it is every other time, so it hides nothing.
   const ofTheDay = saysOfBigDays(save, who)
-  const isThere = placeAtTheBigDay(save, who) !== null
+  const isThere = placeAtTheBigDay(save, who, room => canGo(save, rooms[room].area)) !== null
   if (ofTheDay.length > 0 && (isThere || turn % 2 === 0)) {
     const lines = isThere ? [...ofTheDay, ...reminders] : ofTheDay
     return { save, says: [{ who, words: lines[(isThere ? turn : turn / 2) % lines.length]! }] }
@@ -125,10 +125,10 @@ export function callsForYou(village: Village, save: Save): Who[] {
   return [...new Set([...needsYou(village, save), ...questsToMention(village, save).map(({ who }) => who)])]
 }
 
-/** Everybody, whether or not you have said that it can wait, and whoever runs a big day that is waiting for you: they have a little bubble over their head. */
+/** Everybody, whether or not you have said that it can wait, whoever runs a big day that is waiting for you, and anybody with something to say to you at one: they have a little bubble over their head. */
 export function wantsYou(village: Village, save: Save): Who[] {
   const host = bigDayToDo(save)?.setUp.host
-  return [...new Set([...needsYou(village, save), ...questsOffered(village, save).map(({ who }) => who), ...(host ? [host] : [])])]
+  return [...new Set([...needsYou(village, save), ...questsOffered(village, save).map(({ who }) => who), ...(host ? [host] : []), ...stillToHear(village, save)])]
 }
 
 /** Somebody has something for you, there is a box to lay out or a plate in the queue, or something at home has gone and you have not been to look, and none of it minds waiting. `here` is the room you are in. */

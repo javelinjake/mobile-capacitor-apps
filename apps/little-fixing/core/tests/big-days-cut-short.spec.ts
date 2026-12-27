@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { bigDayDone, bigDayLeft, bigDaySoFar, bigDayWords, decodeSave, giftName, halfDone, saysOfBigDays, scenes, setUps, sleep, talkTo, village, wake, whatsOn } from '../src'
 import { bigDayInShort, pressBigDayThing } from '../src/play/big-days'
 import { bigDays, firstDayOf } from '../src/rules/big-days'
+import numbers from '../src/rules/big-days/numbers.json'
 import { DAYS_IN_A_YEAR } from '../src/rules/calendar'
 import { LONGEST_LINE } from '../src/story/types'
 import { everywhere, fitted, plenty, printers, questsOver, saveWith } from './save-with'
@@ -82,9 +83,9 @@ describe.each(built.map(big => [big.name, big, setUps[big.id]!] as const))('%s, 
   })
 
   it('has you down as having been there when it closes on you half way, for the rest of the day', () => {
-    // 1. Set up: half way through it, and then a minute after it closes
+    // 1. Set up: half way through it, and then a minute after the last one there is to finish it in
     const half = bigDaySoFar(save, id, { went: best })
-    const closed = { ...half, minute: closes + 1 }
+    const closed = { ...half, minute: closes + numbers.finishBy + 1 }
 
     // 2. Do one thing: ask whoever runs it, look at what was put out, and read the calendar
     const said = saysOfBigDays(closed, setUp.host)

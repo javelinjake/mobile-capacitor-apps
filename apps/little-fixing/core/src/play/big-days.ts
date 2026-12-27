@@ -7,12 +7,16 @@ import type { Line } from '../story/types'
 import type { Next } from './guide'
 import type { Outcome } from './outcome'
 import { clockWords } from '../clock'
+import { placeAtTheBigDay } from '../places/big-days'
 import { inASentence } from '../places/names'
-import { bigDayGifts, bigDayToDo, finishBigDay, hearOf, lastYearAt, overnight } from '../rules/big-day'
-import { bigDayFor, bigDaySoon, broughtTo, halfDone, haveBeenTo, isOverForYou, soFarWith } from '../rules/big-day-prints'
+import { whereIs } from '../places/people'
+import { rooms } from '../places/rooms'
+import { bigDayGifts, bigDayToDo, finishBigDay, hearFrom, hearOf, lastYearAt, overnight } from '../rules/big-day'
+import { bigDayFor, bigDaysSoon, broughtTo, halfDone, haveBeenTo, haveToldYou, isOverForYou, soFarWith } from '../rules/big-day-prints'
 import { setUpOf } from '../rules/big-day-set-ups'
 import { bigDays } from '../rules/big-days'
 import { yearOf } from '../rules/calendar'
+import { canGo } from '../rules/jobs'
 import { bigDayWords } from '../story/big-days'
 import { giftName, given } from '../story/quests/gifts'
 import { LONGEST_LINE } from '../story/types'
@@ -41,22 +45,54 @@ function start(village: Village, save: Save, { big: { id }, setUp }: BigDayAt, t
     return { save: after, says: [...says, ...ends] }
   }
   // They have said all that already when you come back to one with something in more than one place.
-  return { save, says: half ? [] : says, then: { kind: 'big-day', day: id, ...(thing ? { thing } : {}) } }
+  const hasAsked = bigDayWords[id]!.toYou ? haveToldYou(save, id).includes(setUp.host) : half !== null
+  return { save, says: hasAsked ? [] : says, then: { kind: 'big-day', day: id, ...(thing ? { thing } : {}) } }
 }
 
 /** Told about it in the two days before, once, by whoever you happen to talk to first. */
 function news(save: Save, who: Who): Outcome | null {
-  const soon = bigDaySoon(save)
-  if (!soon || soon.day === save.day || soFarWith(save, soon.big.id).heard === yearOf(save.day))
-    return null
-  const words = bigDayWords[soon.big.id]!.news[who]
-  return words ? { save: hearOf(save, soon.big.id), says: words.map(entry => ({ who, words: entry })) } : null
+  for (const { big: { id }, day } of bigDaysSoon(save)) {
+    const words = bigDayWords[id]!.news[who]
+    if (words && day !== save.day && soFarWith(save, id).heard !== yearOf(save.day))
+      return { save: hearOf(save, id), says: words.map(entry => ({ who, words: entry })) }
+  }
+  return null
 }
 
-/** What matters most about a big day to somebody you talk to: your part in it, when it is theirs to give you, or that there is one. */
+/** What matters most about a big day to somebody you talk to: your part in it, when it is theirs to give you, what they have to say to you, or that there is one. */
 export function talkBigDay(village: Village, save: Save, who: Who): Outcome | null {
   const now = bigDayToDo(save)
-  return now?.setUp.host === who ? start(village, save, now) : news(save, who)
+  return now?.setUp.host === who ? start(village, save, now) : toYou(village, save, who) ?? news(save, who)
+}
+
+/** Today’s, if it is one where everybody has something to say to you, and somebody who has not said it yet. */
+function hasToSay(village: Village, save: Save, who: Who): { id: string, words: string } | null {
+  const today = bigDayFor(save, save.day)
+  const says = today && bigDayWords[today.big.id]!.toYou?.says
+  if (!says || save.minute < today.big.opens || haveToldYou(save, today.big.id).includes(who) || !placeAtTheBigDay(save, who, room => canGo(save, rooms[room].area)))
+    return null
+  const words = says(village, save, who)
+  return words ? { id: today.big.id, words } : null
+}
+
+/** Once each, and it is written down who has. */
+function toYou(village: Village, save: Save, who: Who): Outcome | null {
+  const found = hasToSay(village, save, who)
+  return found && { save: hearFrom(save, found.id, who, bigDayWords[found.id]!.toYou!.about(village, save, who)), says: [{ who, words: found.words }] }
+}
+
+/** Everybody out there tonight who still has something to say to you. On most days there is no such thing. */
+export function stillToHear(village: Village, save: Save): Who[] {
+  const today = bigDayFor(save, save.day)
+  if (!today || !bigDayWords[today.big.id]!.toYou)
+    return []
+  const guests = [...new Set(today.setUp.comes.map(({ who }) => who))]
+  return guests.filter(who => who !== today.setUp.host && hasToSay(village, save, who) && isAbout(village, save, who))
+}
+
+function isAbout(village: Village, save: Save, who: Who): boolean {
+  const place = whereIs(village, save, who)
+  return place !== null && canGo(save, rooms[place.room].area)
 }
 
 /** Everything somebody has to say about today’s, yesterday’s or the next one, which may be nothing. */
@@ -75,7 +111,7 @@ function aboutToday(save: Save, who: Who): string[] {
   // Until it opens it is the next one, and those lines are the ones for it.
   if (save.minute < opens)
     return []
-  return said(save.minute < closes ? words.during : words.missed, who)
+  return said(save.minute < closes || soFarWith(save, id).isGoing ? words.during : words.missed, who)
 }
 
 function aboutYesterday(save: Save, who: Who): string[] {
@@ -93,12 +129,13 @@ function howItWent(save: Save, words: BigDayWords, id: string, when: 'after' | '
 
 /** The two days before, and the morning of it. Anybody who remembers how you did last time says so as well. */
 function aboutTheNext(save: Save, who: Who): string[] {
-  const soon = bigDaySoon(save)
-  if (!soon || haveBeenTo(save, soon.big.id) || (soon.day === save.day && save.minute >= soon.big.opens))
-    return []
-  const words = bigDayWords[soon.big.id]!
-  const last = lastYearAt(save, soon.big.id)
-  return [...said(last?.went ? words.ends[last.went]?.lastYear : undefined, who), ...said(words.before, who)]
+  return bigDaysSoon(save).flatMap(({ big: { id, opens }, day }) => {
+    if (haveBeenTo(save, id) || (day === save.day && save.minute >= opens))
+      return []
+    const words = bigDayWords[id]!
+    const last = lastYearAt(save, id)
+    return [...said(last?.went ? words.ends[last.went]?.lastYear : undefined, who), ...said(words.before, who)]
+  })
 }
 
 /** What A does to something put out for a big day. */
@@ -139,7 +176,12 @@ export function bigDayDone(village: Village, save: Save, id: string, how: HowItW
   const after = finishBigDay(village, save, id, how)
   if (after === save)
     return quietly(save)
-  return { save: after, says: [...also, ...bigDayWords[id]!.ends[how.went]!.says, ...bigDayGiven(setUpOf(id)!.host, bigDayGifts(village, save, id, how.went))] }
+  const { host, endsAt } = setUpOf(id)!
+  const isGoingOn = endsAt && (!endsAt.onlyFor || endsAt.onlyFor === how.went) && canGo(save, rooms[endsAt.room].area)
+  const says = [...also, ...bigDayWords[id]!.ends[how.went]!.says, ...bigDayGiven(host, bigDayGifts(village, save, id, how.went))]
+  return isGoingOn
+    ? { save: after, says, to: { room: endsAt.room, at: { x: endsAt.at[0], y: endsAt.at[1] }, facing: endsAt.facing } }
+    : { save: after, says }
 }
 
 /**
@@ -160,10 +202,14 @@ export function bigDayLeft(village: Village, save: Save, id: string): Outcome {
 }
 
 /** For the line at the bottom: one that is on, with your part still to do, and where. */
-export function toTheBigDay(save: Save): Next | null {
+export function toTheBigDay(village: Village, save: Save): Next | null {
   const now = bigDayToDo(save)
   if (!now)
     return null
+  // On a day when everybody has something to say, it is whoever has not said it yet, once it has begun.
+  const [next] = haveToldYou(save, now.big.id).includes(now.setUp.host) ? stillToHear(village, save) : []
+  if (next)
+    return { words: bigDayWords[now.big.id]!.toYou!.next, to: { who: next } }
   const { big: { id }, setUp: { host, things } } = now
   const first = things.find(({ starts }) => starts)
   return { words: bigDayWords[id]!.next, to: first ? { room: first.room, thing: `${id}-${first.id}` } : { who: host } }

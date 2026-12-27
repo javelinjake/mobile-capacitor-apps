@@ -1,4 +1,4 @@
-import type { Who } from '../../rules/types'
+import type { Save, Village, Who } from '../../rules/types'
 import type { Line } from '../types'
 
 /** What somebody says, or two or three things they might. */
@@ -61,6 +61,13 @@ export interface BigDayWords {
   prints: Record<string, { carry: string, about: string }>
   /** Said first of all as it ends, by the `answer` that is written down: Kit, on whether Kit was right about the gravy. */
   answers?: Record<string, readonly Line[]>
+  /** For a day when everybody has one thing to say to you: what it is, and what is at the bottom of the screen while there is anybody left to hear. */
+  toYou?: {
+    says: (village: Village, save: Save, who: Who) => string | null
+    /** What that is about, as a word to keep, so that next year it is something else. */
+    about: (village: Village, save: Save, who: Who) => string | undefined
+    next: string
+  }
   /** Everything else that is said in its game, under names of its own, so that `check` reads it with the rest. */
   also?: Record<string, readonly Line[]>
 }

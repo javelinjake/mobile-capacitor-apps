@@ -1,8 +1,15 @@
 import type { BigDayWords } from './types'
 import { madeForADay } from '../../rules/big-day-set-ups'
+import { bonfireNight } from './bonfire-night'
+import { christmasDinner } from './christmas-dinner'
+import { lanternWalk } from './lantern-walk'
 import { longTable } from './long-table'
+import { longestNight } from './longest-night'
 import { mendingMorning } from './mending-morning'
 
+export { asItGoes } from './bonfire-night-show'
+export { thanks as bonfireThanks, theirs as bonfireTheirs, capital, fireworks, wishWords } from './bonfire-night-wishes'
+export { type Joke, jokes, novelties } from './christmas-dinner-jokes'
 export { mendingRemarks } from './mending-morning-remarks'
 export { mendingThings, type ThingWords } from './mending-morning-things'
 export type { BigDayEnd, BigDayThingWords, BigDayWords, Says } from './types'
@@ -17,8 +24,12 @@ export const bigDayWords: Record<string, BigDayWords> = {
   // August
   // September
   // October
+  'lantern-walk': lanternWalk,
   // November
+  'bonfire-night': bonfireNight,
   // December
+  'longest-night': longestNight,
+  'christmas-dinner': christmasDinner,
   // January
   // February
   // March

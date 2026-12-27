@@ -202,7 +202,7 @@ export function whereIs(village: Village, save: Save, who: Who, here?: RoomId): 
     return null
   const stay = days[who].findLast(({ from, when }) => save.minute >= from && (!when || when(save, village)))!
   // Only somebody you could have met: nobody comes down off the pier before there is a way up on to it.
-  const outing = canGo(save, rooms[stay.room].area) ? placeAtTheBigDay(save, who) : null
+  const outing = canGo(save, rooms[stay.room].area) ? placeAtTheBigDay(save, who, room => canGo(save, rooms[room].area)) : null
   if (outing?.isHost)
     return outing
   return besideIt(village, save, who) ?? outing ?? { room: stay.room, ...rooms[stay.room].spots[stay.spot]! }

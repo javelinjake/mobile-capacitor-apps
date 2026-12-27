@@ -33,9 +33,66 @@ export const BIG_DAY_THINGS: Record<string, readonly string[]> = {
   // July
   // August
   // September
-  // October
-  // November
-  // December
+  // October: four posts, a lid and a hook, with nothing in it yet.
+  'lantern-frame': [
+    '.....RR.....',
+    '....R..R....',
+    '....PRRr....',
+    '..PRRRRRRr..',
+    '..rrrrrrrr..',
+    '..PAAAAAAr..',
+    '..PAWWWAAr..',
+    '..PAWWWAAr..',
+    '..PAWWWAAr..',
+    '..PAAAAAAr..',
+    '..PRRRRRRr..',
+    '.PRRRRRRRRr.',
+  ],
+  // November: a very good hat, with a band.
+  'guys-hat': [
+    '...vVvvvd...',
+    '...vVvvvd...',
+    '...vVvvvd...',
+    '...vVvvvd...',
+    '...vVvvvd...',
+    '...vVvvvd...',
+    '...PRRRRr...',
+    '...RRRRRr...',
+    'vVvvvvvvvvvd',
+    '.dvvvvvvvdd.',
+    '............',
+    '............',
+  ],
+  // December: a star, with a slot in the bottom of it for the top of a tree.
+  'tree-star': [
+    '.....Aa.....',
+    '.....Aa.....',
+    '....AAas....',
+    '....AWas....',
+    'AAAAWWaaaaas',
+    '.AAWWWaaaas.',
+    '..AAWWaaas..',
+    '...AAWaas...',
+    '...AAAaas...',
+    '..AAA.aass..',
+    '..AA...ass..',
+    '..A.....s...',
+  ],
+  // And a paper hat, with five points, that is not made of paper.
+  'dinner-hats': [
+    '............',
+    '.....PR.....',
+    'PR...PR...PR',
+    'PRR.PRRR.PRR',
+    'PRRRRRRRRRRr',
+    'PRRRRRRRRRRr',
+    'PRAARRAARAAr',
+    'PRAARRAARAAr',
+    'PRRRRRRRRRRr',
+    'rrrrrrrrrrrr',
+    '............',
+    '............',
+  ],
   // January
   // February
   // March

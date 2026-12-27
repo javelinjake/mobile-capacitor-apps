@@ -19,8 +19,8 @@ export function MatPage({ title, beside, picture, saying, longest, sayingId, sty
   picture: ReactNode
   /** What the page has to say now. Read out whenever it changes. */
   saying: string
-  /** The longest thing it will ever say. That much room is kept for it, so the picture never changes size. */
-  longest: string
+  /** The longest thing it will ever say, or the longest few. That much room is kept for it, so the picture never changes size. */
+  longest: string | readonly string[]
   /** For something on the page that `saying` describes. */
   sayingId?: string
   style: CSSProperties

@@ -1,8 +1,12 @@
 import type { RoomId } from '../places/types'
 import type { Patch, Reward } from './quests'
-import type { PlasticId, Who } from './types'
+import type { PlasticId, VillageId, Who } from './types'
 import type { Direction } from './walk'
+import bonfireNight from './big-days/bonfire-night.json'
+import christmasDinner from './big-days/christmas-dinner.json'
+import lanternWalk from './big-days/lantern-walk.json'
 import longTable from './big-days/long-table.json'
+import longestNight from './big-days/longest-night.json'
 import mendingMorning from './big-days/mending-morning.json'
 
 /**
@@ -21,6 +25,10 @@ export interface Comer {
   from?: number
   /** They are here once you have done your part: sitting down to eat, or on the platform with the cup. */
   isAfter?: true
+  /** With `isAfter`: only when it went this one of the `ends`. */
+  onlyFor?: string
+  /** They live down the line, and only come once you have put everything right there. */
+  needs?: VillageId
 }
 
 /** Something put out for it, all that day from the morning. */
@@ -50,6 +58,8 @@ export interface SetUp {
   prints: BigDayPrint[]
   /** Village minutes that go by while you do your part, and the real seconds it takes somebody, for `simulate`. */
   takes: { minutes: number, seconds: number }
+  /** Doing your part takes you there: everybody walks from the one place to the other. Nothing means you are still where you began. `onlyFor` is for one that only does when it goes that way. */
+  endsAt?: { room: RoomId, at: [x: number, y: number], facing: Direction, onlyFor?: string }
   /** Every way it can go, the best first, and what you are given for each. */
   ends: Record<string, Reward[]>
   /**
@@ -70,8 +80,12 @@ const written: Record<string, unknown> = {
   // August
   // September
   // October
+  'lantern-walk': lanternWalk,
   // November
+  'bonfire-night': bonfireNight,
   // December
+  'longest-night': longestNight,
+  'christmas-dinner': christmasDinner,
   // January
   // February
   // March
