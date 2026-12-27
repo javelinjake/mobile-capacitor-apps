@@ -1,10 +1,11 @@
 import type { Moment, Place } from '../../types'
-import { isRattling } from '@ld/little-fixing-core'
+import { isIn, isRattling } from '@ld/little-fixing-core'
 import { paintLampOnAFlex } from '../../../art/insides/flex'
 import { paintSteam } from '../../../art/kit/cookery'
 import { paintStool } from '../../../art/kit/furniture'
 import { paintBarometer, paintBeltedDresser, paintBoxesOfTea, paintCupRail, paintGoodTeapot, paintHatStand, paintHildasCounter, paintHomework, paintSmallPot, paintStove, paintTeacup, paintTeaRoom, paintTeaRoomLit, paintWindowTable, TEA_LAMP, TEA_ROOM_PICTURE } from '../../../art/villages/much-rattling/tea-room'
-import { isIn, seeThrough, still } from '../../harbour-helpers'
+import { seeThrough } from '../../harbour-helpers'
+import { still } from '../../helpers'
 import { takeTurns } from '../../types'
 import { hasPads, rattles } from './trains'
 

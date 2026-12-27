@@ -3,6 +3,7 @@ import type { FinishId, Who } from '../../rules/types'
 import type { Line } from '../types'
 import { finishCalled } from '../../rules/finishes'
 import { village } from '../../rules/village'
+import { inWords } from '../../words'
 import { tell } from '../say'
 
 /** What you are given at the end of a side quest, in words: on its page before you start, and out loud when you have done it. */
@@ -23,8 +24,6 @@ const DESIGNS: Record<string, { name: string, about: string }> = {
 
 export const isDesignNamed = (design: string): boolean => design in DESIGNS
 
-const inWords = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
-
 /** "a spool of silk", "a spool of PLA", "three stamps for your post office card". */
 export function giftName(gift: Reward): string {
   if ('finish' in gift)
@@ -33,7 +32,7 @@ export function giftName(gift: Reward): string {
     return `a spool of ${gift.spool}`
   if ('design' in gift)
     return `the drawing for ${DESIGNS[gift.design]?.name ?? 'something new'}`
-  return `${inWords[gift.stamps] ?? gift.stamps} ${gift.stamps === 1 ? 'stamp' : 'stamps'} for your post office card`
+  return `${inWords(gift.stamps)} ${gift.stamps === 1 ? 'stamp' : 'stamps'} for your post office card`
 }
 
 function aboutIt(gift: Reward): string {

@@ -55,7 +55,7 @@ export function PlateBoard({ size, madeIn, things, places = things, takes, isNea
   const pixel = pixelFor(wide, high)
   const [width, height] = [Math.ceil(wide / pixel), Math.ceil(high / pixel)]
   // Everything keeps its place, whether or not it is in it, so nothing moves but what you move.
-  const plan = useMemo(() => planPlate(width, height, size, places, hasMore), [width, height, size, places, hasMore])
+  const plan = useMemo(() => planPlate(width, height, size, places, hasMore, things), [width, height, size, places, hasMore, things])
 
   const [chosenId, setChosen] = useState<number | null>(null)
   const chosen = things.find(({ id }) => id === chosenId) ?? null

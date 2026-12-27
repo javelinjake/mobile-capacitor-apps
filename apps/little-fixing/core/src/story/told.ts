@@ -2,6 +2,7 @@ import type { GearId, PlaceId, Save } from '../rules/types'
 import type { Line } from './types'
 import { clockWords } from '../clock'
 import { pounds } from '../money'
+import { capital } from '../words'
 import { tell, voice } from './say'
 import { LONGEST_LINE } from './types'
 
@@ -15,7 +16,6 @@ export { whoCarries } from './stairs'
 
 const pat = voice('Pat')
 
-const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 const some = (count: number, one: string, many: string) => `${count === 1 ? 'One' : count} ${count === 1 ? one : many}`
 
 /** 95 is "1 hour 35 minutes". */

@@ -3,6 +3,7 @@ import type { Drawing } from './drawing'
 import type { GearsState, Turning } from './gears'
 import type { ShapeState } from './shape'
 import type { Lay, WayFacts } from './way'
+import { capital } from '../words'
 import { NOT_THERE, shownOf, THERE } from './drawing'
 import { inTheTray, isAt, mesh, rightWay } from './gears'
 import { lying } from './way'
@@ -12,7 +13,6 @@ import { lying } from './way'
  * numbers, pegs as places, and which way everything goes round. It says what there is to see, and never the answer.
  */
 
-const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 const some = (count: number, one: string) => `${count} ${one}${count === 1 ? '' : 's'}`
 const joined = (all: string[]) => all.length > 1 ? `${all.slice(0, -1).join(', ')} and ${all.at(-1)}` : all[0] ?? ''
 

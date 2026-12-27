@@ -5,8 +5,6 @@ import { apart, breakCalled, kerbWords } from '@ld/little-fixing-core'
 const { creaks, notYetOut, TAP_ONE, BACK_TO_IT, ALL_OUT } = kerbWords
 const each = (all: readonly string[]) => [...new Set(all)]
 
-export const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
-
 /** Why it will not come. */
 export function heldWords(thing: apart.Thing, pulls: apart.Pulls, id: string): string {
   const first = apart.takeFirst(thing, pulls, id).map(({ name }) => name)

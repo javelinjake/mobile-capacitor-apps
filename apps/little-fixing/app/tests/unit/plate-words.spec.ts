@@ -6,7 +6,7 @@ import { LONGEST, sayingFor } from '@/features/plate/words'
 import { boxOf } from './box'
 
 /** Five things, with three of them on a plate and room for the rest. */
-const PART_WAY: Laying = { knack: 'hint', box: boxOf('box-1', ['cable-clips']), left: 2, hasRoom: true, on: 3, height: 1, best: 2, minutes: 180, bestMinutes: 360, isNeat: false, isFlat: true, isAlone: false, hasPopped: false, isCube: false }
+const PART_WAY: Laying = { knack: 'hint', box: boxOf('box-1', ['cable-clips']), left: 2, hasRoom: true, on: 3, height: 1, best: 2, minutes: 180, bestMinutes: 360, isNeat: false, isFlat: true, isAlone: false, hasPopped: false, hasGone: false, isCube: false }
 const ALL_ON: Laying = { ...PART_WAY, left: 0, on: 5 }
 
 describe('what the page says while you lay out a plate', () => {
@@ -19,6 +19,7 @@ describe('what the page says while you lay out a plate', () => {
     ['no room for the last two', { ...PART_WAY, hasRoom: false }, 'No room for the last two. Turn something?'],
     ['no room for the last one', { ...PART_WAY, left: 1, hasRoom: false }, 'No room for the last one. Turn something?'],
     ['turned over where there is no room for it', { ...PART_WAY, hasPopped: true }, 'No room that way round. It’s beside the plate.'],
+    ['something for the stall turned where there is no room for it', { ...PART_WAY, hasGone: true }, 'No room that way round. It’s off the plate.'],
     ['a cube that was tapped to turn it', { ...PART_WAY, isCube: true }, 'That one’s the same every way up.'],
     ['all on, and slower than it need be', { ...ALL_ON, height: 3, minutes: 540 }, 'All on, in 9h. It can be done in 6h.'],
     ['all on, as quick as can be', { ...ALL_ON, height: 2, minutes: 360, isNeat: true }, 'Nobody could lay them any quicker.'],

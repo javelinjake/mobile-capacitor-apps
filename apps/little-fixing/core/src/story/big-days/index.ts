@@ -15,7 +15,7 @@ import { regatta } from './regatta'
 import { wakingTheTrees } from './waking-the-trees'
 
 export { asItGoes } from './bonfire-night-show'
-export { thanks as bonfireThanks, theirs as bonfireTheirs, capital, fireworks, wishWords } from './bonfire-night-wishes'
+export { thanks as bonfireThanks, theirs as bonfireTheirs, fireworks, wishWords } from './bonfire-night-wishes'
 export { type Joke, jokes, novelties } from './christmas-dinner-jokes'
 export { CARVED, LIST_WAS, listWords, livingWithIt, villageClocks } from './clocks-forward-game'
 export * from './clocks-forward-says'
