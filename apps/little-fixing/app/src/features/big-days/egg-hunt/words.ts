@@ -39,6 +39,11 @@ export function sortOf(place: string, seekers: readonly Seeker[]): string {
   const who = seekers.find(seeker => seeker.where === where)?.who
   return `It’s ${whereWords[where]}. ${who ? `${who} would look there.` : 'Nobody’s said that they’ll look there.'}`
 }
+/** The same, once you have picked a different egg up: that is what has just changed, so it comes first. */
+export function forThisOne(egg: HiddenEgg, seekers: readonly Seeker[]): string {
+  const who = seekers.find(({ where }) => where === game.placeOf(egg.place).where)?.who
+  return `${hardWords[game.howHard(egg)]} ${who ? `${who} would look.` : 'Nobody’s said they would.'}`
+}
 export const putWords = (place: string) => hidingWords[place]!.put
 export const eggName = (kind: eggGame.EggKind) => eggWords[kind].name
 export const aboutEgg = (kind: eggGame.EggKind) => eggWords[kind].about

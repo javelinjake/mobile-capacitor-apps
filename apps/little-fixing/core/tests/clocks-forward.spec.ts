@@ -100,6 +100,24 @@ describe('putting one on', () => {
     expect(said).toEqual([12, 9, 11])
   })
 
+  it('has Dev say which of his four is next, in his sleep, to anybody who has gone round and round', () => {
+    // 1. Set up: his four in thirty villages, and somebody who has pressed them in turn, twice round
+    const lost = SEEDS.map(seed => startToy({ seed, day: DAY }, 'flats')).map(toy => [...toy.moves, ...toy.moves].reduce(pressed, toy)).filter(({ isOn }) => !isOn)
+
+    // 2. Do one thing: press whichever he says, until they are all on
+    const heard = lost.map((toy) => {
+      let now = toy
+      let goes = 0
+      for (; !now.isOn && goes < 10; goes++)
+        now = pressed(now, now.moves.find(move => clockSays(now, 600).includes(`“${moveWords(now, move, 600)},”`))!)
+      return { isOn: now.isOn, goes }
+    })
+
+    // 3. Check: he was right, every time, and it never took more than a press for each clock
+    expect(lost.length).toBeGreaterThan(0)
+    expect(heard.every(({ isOn, goes }) => isOn && goes <= 4)).toBe(true)
+  })
+
   it('puts Tomasz’s right by leaving it alone, and Mr Cole’s on by turning it back', () => {
     // 1. Set up: the two that go against sense
     const [tomasz, cole] = [startToy({ seed: 1, day: DAY }, 'works'), startToy({ seed: 1, day: DAY }, 'arcade')]

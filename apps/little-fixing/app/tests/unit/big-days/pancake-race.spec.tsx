@@ -1,7 +1,7 @@
 import { pancakeGame as game, LANDS_ON, obstacleWords, raceWords, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { isInSight } from '@/features/big-days/pancake-race/course'
+import { headFor, isInSight, RACERS } from '@/features/big-days/pancake-race/course'
 import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
 import { standInCanvas } from '../canvas'
 import { openPage } from '../page'
@@ -194,6 +194,16 @@ describe('the Pancake Race', () => {
     // 3. Check: only the three on the way up, and then all five
     expect(from).toEqual([true, true, true, false, false])
     expect(atTheEnd).toEqual([true, true, true, true, true])
+  })
+
+  it.each(LANDS_ON.map(([who]) => who))('has yours come down on %s in the picture when that is what it says, and nobody has two', (who) => {
+    // 1. Set up: all six of you, with a pan each
+    // 2. Do one thing: throw the lot of them up
+    const heads = RACERS.map(racer => headFor(racer, who))
+
+    // 3. Check: yours is on them, and there are six heads with one on
+    expect(heads[0]).toBe(who)
+    expect(new Set(heads).size).toBe(RACERS.length)
   })
 
   it('can be played with nothing but A and the arrows', () => {

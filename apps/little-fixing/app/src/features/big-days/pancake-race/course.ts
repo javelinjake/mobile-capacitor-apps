@@ -51,6 +51,9 @@ function spotAt(tiles: number): Spot {
   return { x: LANE.turn - (tiles - out - across) * TILE, feet: LANE.back, facing: 'left' }
 }
 
+/** You, and then everybody else with a pan. */
+export const RACERS: readonly (Who | null)[] = [null, 'Marta', ...game.RIVALS]
+
 /** Room either side of somebody for a pan, whichever way they are going. */
 const ROOM = 18
 const RACER = { width: PERSON.width + ROOM * 2, height: PERSON.height }
@@ -87,11 +90,24 @@ const STAGGER = [0, -5, 3, -3, 5, -6]
 /** By the finish, for whoever has gone along there to watch the end of it. */
 const AT_THE_END: Partial<Record<Who, { x: number, feet: number }>> = { 'Arthur': { x: 118, feet: 270 }, 'Mrs Lall': { x: 152, feet: 270 }, 'Bex': { x: 134, feet: 268 } }
 const NEARLY_THERE = 66
+const TRAM = ['tram', 'tram-lit']
 
 /** What there is on the way back is not there until you are, or it would look as if it was in your way on the way out. */
 export const isInSight = ({ at }: Pick<pancakeGame.Mark, 'at'>, gone: number): boolean => at <= game.COURSE.out || gone >= game.COURSE.out
 
-export function createCoursePainter(save: Save, course: readonly pancakeGame.Mark[], grip: pancakeGame.GripId) {
+/**
+ * Whose head each of the six comes down on, when they all go up at once: whoever is next along. Yours is on whoever it is said
+ * to be on, and anybody who would have had theirs there as well has Marta’s head instead.
+ */
+export function headFor(who: Who | null, yours: Who): Who | null {
+  if (!who)
+    return yours
+  const next = RACERS[(RACERS.indexOf(who) + 1) % RACERS.length]!
+  return next === yours ? 'Marta' : next
+}
+
+/** `yours` is whoever yours comes down on at the very end. */
+export function createCoursePainter(save: Save, course: readonly pancakeGame.Mark[], grip: pancakeGame.GripId, yours: Who) {
   const light = lightAt(save.minute, monthOf(save.day))
   const street = onItsDay('street', places.street, save)
   const dress = dressOf('street', save)
@@ -100,21 +116,22 @@ export function createCoursePainter(save: Save, course: readonly pancakeGame.Mar
     const { looks } = sprite
     return { ...sprite, looks: look => wearing(dress, () => typeof looks === 'function' ? looks(look) : looks[look]!()), now: sprite.now ?? (() => Object.keys(looks)[0]!) }
   }
-  const racers: (Who | null)[] = [null, 'Marta', ...game.RIVALS]
   let shown: RaceShown = { gone: 0, isMoving: false, ahead: {}, flips: [], flight: null, height: 'low', together: null }
   const onTheWay = (mark: pancakeGame.Mark) => (sprite: Sprite): Sprite => ({ ...sprite, now: moment => isInSight(mark, shown.gone) ? sprite.now!(moment) : null })
 
+  /** Everybody who has only come to watch, and where they are by now. */
+  const watching = new Map<Who, () => Spot>()
   const goneBy = (who: Who | null) => shown.gone + (who ? shown.ahead[who] ?? 0 : 0)
   const stoodAt = (who: Who | null): Spot => {
     const spot = spotAt(goneBy(who))
-    return { ...spot, feet: spot.feet + STAGGER[racers.indexOf(who)]! }
+    return { ...spot, feet: spot.feet + STAGGER[RACERS.indexOf(who)]! }
   }
 
   function racer(who: Who | null): Sprite[] {
     const person = who ? paintPerson(who) : paintPlayer()
     const isPast = () => goneBy(who) > HALF_WAY
     return [false, true].map((isBack): Sprite => {
-      const feet = (isBack ? LANE.back : LANE.up) + STAGGER[racers.indexOf(who)]!
+      const feet = (isBack ? LANE.back : LANE.up) + STAGGER[RACERS.indexOf(who)]!
       return {
         name: `race-${who ?? 'you'}-${isBack ? 'back' : 'up'}`,
         x: 0,
@@ -142,11 +159,12 @@ export function createCoursePainter(save: Save, course: readonly pancakeGame.Mar
     const pan = panOf(stoodAt(who))
     const gone = goneBy(who)
     if (shown.together !== null) {
-      // Up from their own pan, and down on the head of whoever is next to them.
-      const next = stoodAt(racers[(racers.indexOf(who) + 1) % racers.length]!)
+      // Up from their own pan, and down on somebody’s head.
+      const head = headFor(who, yours)
+      const next = (head && watching.get(head)?.()) ?? stoodAt(head)
       const along = shown.together
-      const head = next.feet - RACER.height - 1
-      return { look: along >= 1 ? 'on-top' : turned(along, 3), x: pan.x + (next.x - pan.x) * along, y: pan.y + (head - pan.y) * along - RISES.together * arc(along) }
+      const top = next.feet - RACER.height - 1
+      return { look: along >= 1 ? 'on-top' : turned(along, 3), x: pan.x + (next.x - pan.x) * along, y: pan.y + (top - pan.y) * along - RISES.together * arc(along) }
     }
     if (!who && shown.flight !== null)
       return { look: turned(shown.flight, shown.height === 'high' ? 2 : 1), x: pan.x, y: pan.y - RISES[shown.height] * arc(shown.flight) }
@@ -163,7 +181,7 @@ export function createCoursePainter(save: Save, course: readonly pancakeGame.Mar
     return { look: mark ? turned(along, 1) : 'flat', x: pan.x, y: pan.y - (mark ? RISES[mark.wants] * arc(along) : 0) }
   }
 
-  const pancakes = racers.map((who): Sprite => ({
+  const pancakes = RACERS.map((who): Sprite => ({
     name: `race-pancake-${who ?? 'you'}`,
     x: 0,
     feet: 0,
@@ -178,11 +196,12 @@ export function createCoursePainter(save: Save, course: readonly pancakeGame.Mar
   }))
 
   /** Everybody who has come to watch, where they are standing, looking at you. */
-  const crowd = whoIsIn(village, save, 'street').filter(({ who }) => !racers.includes(who)).map(({ who, at }): Sprite => {
+  const crowd = whoIsIn(village, save, 'street').filter(({ who }) => !RACERS.includes(who)).map(({ who, at }): Sprite => {
     const form = who === 'Noor' ? course.findIndex(({ obstacle }) => obstacle === 'form') : -1
     const beside = form >= 0 ? spotAt(course[form]!.at) : null
     const home = beside ? { x: beside.x + 40, feet: beside.feet - 8 } : { x: at.x * TILE + 8, feet: at.y * TILE + 13 }
     const stands = () => shown.gone > NEARLY_THERE ? AT_THE_END[who] ?? home : home
+    watching.set(who, () => ({ ...stands(), facing: 'down' }))
     return {
       name: `race-watching-${who}`,
       x: 0,
@@ -205,10 +224,11 @@ export function createCoursePainter(save: Save, course: readonly pancakeGame.Mar
   const paint = setStill({
     ...street,
     sprites: [
-      ...street.sprites,
+      // The tram waits for the pancakes, or it would drive straight through everybody.
+      ...street.sprites.filter(({ name }) => !TRAM.includes(name)),
       ...crowd,
       ...course.flatMap((mark, index) => inTheWay(mark.obstacle, spotAt(mark.at + PAST), () => shown.flips[index] === 'dropped').map(dressed).map(onTheWay(mark))),
-      ...racers.flatMap(racer),
+      ...RACERS.flatMap(racer),
       ...pancakes,
     ],
   }, light)

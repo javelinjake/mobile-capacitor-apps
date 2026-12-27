@@ -14,7 +14,7 @@ import { useFrames } from '../use-frames'
 import { useKeptFocus } from '../use-kept-focus'
 import { useSprings } from '../use-springs'
 import { cornerIn, createStreetPainter, middleOf } from './street'
-import { aboutEgg, ASKED, countWords, eggName, hereAlready, LAST_YEARS, LONGEST, LONGEST_SMALL, pictureWords, placeWords, putWords, READY, sortOf, START, thinksWords, TITLE, whereTheyLook } from './words'
+import { aboutEgg, ASKED, countWords, eggName, forThisOne, hereAlready, LAST_YEARS, LONGEST, LONGEST_SMALL, pictureWords, placeWords, putWords, READY, sortOf, START, thinksWords, TITLE, whereTheyLook } from './words'
 
 type HiddenEgg = eggGame.HiddenEgg
 type EggKind = eggGame.EggKind
@@ -171,7 +171,7 @@ export function Hiding({ save, brought, style, isCalm, soFar, leave, old, letThe
       onKeyDown={onKeyDown}
       foot={foot()}
     >
-      <RoomFor className="lf-asked" longest={LONGEST_SMALL}><p>{isListening ? heard === 0 ? '' : ASKED.replace('Marta: ', '') : isOlds || egg ? whereTheyLook(seekers) : sortOf(here, seekers)}</p></RoomFor>
+      <RoomFor className="lf-asked" longest={LONGEST_SMALL}><p>{isListening ? heard === 0 ? '' : ASKED.replace('Marta: ', '') : isOlds || egg ? whereTheyLook(seekers) : inHand && said === aboutEgg(inHand) ? forThisOne({ place: here, kind: inHand }, seekers) : sortOf(here, seekers)}</p></RoomFor>
       {!isListening && (
         <div data-arrows className="lf-eggs">
           {kinds.map(kind => (

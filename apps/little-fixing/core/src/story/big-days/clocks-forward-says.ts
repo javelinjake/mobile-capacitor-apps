@@ -1,6 +1,6 @@
 import type { Toy } from '../../games/clocks-forward'
 import { clockWords as timeWords } from '../../clock'
-import { COOKER_BUTTONS, cuckoosAt, OPINIONS, postOfficeSays } from '../../games/clocks-forward'
+import { COOKER_BUTTONS, cuckoosAt, nextMove, OPINIONS, postOfficeSays } from '../../games/clocks-forward'
 import { CARVED, villageClocks } from './clocks-forward-game'
 
 /** What a clock says with the time in it, and with whatever is different about it this year. */
@@ -11,13 +11,15 @@ const COOKER_WORDS: Record<typeof COOKER_BUTTONS[number], string> = { bell: 'bel
 /** The hour on a clock face, or on a flap: 13:20 is “1”. */
 export const hourOf = (minute: number): string => `${(Math.floor(minute / 60) + 11) % 12 + 1}`
 
-function fillIn(words: string, { id, parts: [first = 0], luck }: Toy, minute: number): string {
+function fillIn(words: string, toy: Toy, minute: number): string {
+  const { id, parts: [first = 0], luck } = toy
   const filled: Record<string, string> = {
     now: timeWords(minute),
     hour: hourOf(minute),
     old: hourOf(minute - 60),
     times: TIMES[cuckoosAt(minute)]!,
     ...id === 'post-office' && { says: timeWords(postOfficeSays(minute, first)) },
+    ...id === 'flats' && { next: villageClocks[id].moves[nextMove(toy) ?? ''] ?? '' },
     ...id === 'kitchen' && { order: luck.map(index => COOKER_WORDS[COOKER_BUTTONS[index]!]).join(', ') },
     ...id === 'allotments' && { carved: CARVED[OPINIONS[luck[0]!]!]! },
   }

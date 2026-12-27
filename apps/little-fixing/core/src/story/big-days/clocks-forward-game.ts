@@ -59,7 +59,7 @@ export const villageClocks: Record<AnyClockId, ClockWords> = {
     name: 'Dev’s four',
     clue: 'One of them’s four of them. That’s as far as he’d got.',
     looks: 'Dev’s four alarm clocks, and Dev, asleep on his feet. Touch one of the clocks, and it sets off another.',
-    moves: { 'clock-0': 'The red one', 'clock-1': 'The round one', 'clock-2': 'The one at the wall', 'clock-3': 'The loud one' },
+    moves: { 'clock-0': 'The first one', 'clock-1': 'The second one', 'clock-2': 'The one at the wall', 'clock-3': 'The loud one' },
     says: {
       'both': 'That one’s on, and it’s set another one off, and now that’s on as well. Dev sways a bit.',
       'woke': 'That one’s on, but it woke another, and that’s put itself back. “Toast,” says Dev, quite clearly.',
@@ -67,6 +67,7 @@ export const villageClocks: Record<AnyClockId, ClockWords> = {
       'neither': 'They’ve both gone back. It’s the first thing that they’ve ever agreed on.',
       'alone': 'The one at the wall goes on, and it doesn’t wake anybody. It keeps itself to itself.',
       'alone-back': 'The one at the wall goes back again. It doesn’t say why. You can only see its feet.',
+      'mutters': '“{next},” says Dev, in his sleep. He’s never been wrong about them.',
       'on': 'All four, and not one of them rang. Dev’s still asleep. He’s asleep an hour later than he was.',
     },
   },

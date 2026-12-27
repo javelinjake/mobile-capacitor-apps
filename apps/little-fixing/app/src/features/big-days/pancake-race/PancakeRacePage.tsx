@@ -33,6 +33,8 @@ const TOGETHER = 2.1
 export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, leave }: BigDayPageProps) {
   const [course] = useState(() => game.courseFor(save))
   const grip = game.gripOf(brought)
+  /** Whose head yours will be on, and what is said about it. */
+  const [onWhom, itsOn] = LANDS_ON[game.landsOn(save, LANDS_ON.length)]!
   const year = yearOf(save.day)
   const [race, setRace] = useState<Race>(NOT_OFF_YET)
   const now = useRef(race)
@@ -151,7 +153,7 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
 
   function allDown() {
     setTogether(1)
-    setSaying(LANDS_ON[game.landsOn(save, LANDS_ON.length)]![1])
+    setSaying(itsOn)
     setSmall('')
     sound.play('pancake-all-down')
     haptics.tick('medium')
@@ -172,7 +174,7 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
 
   const painter = useRef<ReturnType<typeof createCoursePainter> | null>(null)
   const paint = useCallback((brush: CanvasRenderingContext2D, size: ArtSize) => {
-    painter.current ??= createCoursePainter(save, course, grip)
+    painter.current ??= createCoursePainter(save, course, grip, onWhom)
     painter.current(brush, size, {
       gone: race.gone,
       isMoving: race.pace !== null && !race.isStopped && !isHome(race) && !(race.pace === 'walk' && course[race.flips.length]?.at === race.gone),

@@ -1,5 +1,5 @@
 import type { eggGame, Save } from '@ld/little-fixing-core'
-import { eggGame as game, hidingWords, seekerWords, village, whoIsIn } from '@ld/little-fixing-core'
+import { eggGame as game, hardWords, hidingWords, seekerWords, village, whoIsIn } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { homeOf } from '@/features/big-days/egg-hunt/street'
@@ -86,6 +86,27 @@ describe('the Egg Hunt', () => {
     // 3. Check: one line each, about where they are sure that eggs are, and then the first place there is
     expect(heard.slice(0, 3)).toEqual(seekers.map(({ who, where }) => `${who}: ${seekerWords[who]!.thinks[where]}`))
     expect(heard[3]).toContain('In the post office letterbox')
+  })
+
+  it('says how hard this one would be to see here as soon as you pick it up', () => {
+    // 1. Set up: standing by the letterbox, which is dark, with a bright egg in your hand
+    const { shown, container } = opened()
+    hearThemOut()
+    const small = () => container.querySelector('.lf-asked p:not([aria-hidden])')!.textContent!
+    const [first] = game.PLACES
+    const hardFor = (kind: eggGame.EggKind) => hardWords[game.howHard({ place: first!.id, kind })]
+
+    // 2. Do one thing: pick up a wooden one, and then a glowing one
+    const [wood, glow] = (['wood', 'glow'] as const).map((kind) => {
+      press(NAMES[kind])
+      return small()
+    })
+
+    // 3. Check: it is about that egg, in this place, and the two are not the same
+    expect(wood).toContain(hardFor('wood'))
+    expect(glow).toContain(hardFor('glow'))
+    expect(wood).not.toBe(glow)
+    expect(shown().save.bigDays[ID]).toBeUndefined()
   })
 
   it('lets you take one back, and puts it back in your hand', () => {

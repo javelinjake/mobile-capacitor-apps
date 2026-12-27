@@ -16,13 +16,15 @@ export interface Toy {
   luck: readonly number[]
   /** What there is to do to it now. */
   moves: readonly string[]
+  /** How many times Dev’s have been touched, so that somebody who is stuck gets a word from him. */
+  goes?: number
   /** Which of its own lines is being said. */
   says: string
   /** It is on, and there is nothing more to do to it. */
   isOn: boolean
 }
 
-type Changes = Partial<Pick<Toy, 'parts' | 'moves' | 'says' | 'isOn'>>
+type Changes = Partial<Pick<Toy, 'parts' | 'moves' | 'says' | 'isOn' | 'goes'>>
 
 interface Rules {
   start: (dice: Rng) => Pick<Toy, 'parts' | 'luck' | 'moves'>
@@ -89,15 +91,18 @@ export const AT_THE_WALL = rules.atTheWall
 /** Each of the four sets one other off as well, all but the one at the wall. `luck` is the order they wake each other in. */
 const flats: Rules = {
   start: dice => ({ parts: upTo(rules.alarmClocks).map(() => 0), luck: [...dice.shuffle(upTo(rules.alarmClocks).filter(index => index !== AT_THE_WALL)), AT_THE_WALL], moves: upTo(rules.alarmClocks).map(alarmClock) }),
-  press: ({ parts, luck, moves }, move) => {
+  press: ({ parts, luck, moves, goes = 0 }, move) => {
     const pressed = moves.indexOf(move)
     const woken = luck[luck.indexOf(pressed) + 1]
     const after = parts.map((isOn, index) => index === pressed || index === woken ? 1 - isOn : isOn)
     if (after.every(isOn => isOn === 1))
       return { ...done, parts: after }
+    // Nobody is left going round and round. After this many he says which one is next, and he goes on saying it.
+    if (goes + 1 >= rules.muttersAfter)
+      return { parts: after, goes: goes + 1, says: 'mutters' }
     const [ours, other] = [after[pressed] === 1, woken !== undefined && after[woken] === 1]
     const says = woken === undefined ? ours ? 'alone' : 'alone-back' : ours ? other ? 'both' : 'woke' : other ? 'huff' : 'neither'
-    return { parts: after, says }
+    return { parts: after, goes: goes + 1, says }
   },
   // Along the line of who wakes whom, putting right whichever comes first, so that each only has the ones after it to answer for.
   think: ({ parts, luck }) => {

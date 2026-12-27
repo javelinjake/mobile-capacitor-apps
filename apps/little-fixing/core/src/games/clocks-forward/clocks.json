@@ -15,6 +15,7 @@
   "postOffice": { "minutesATurn": 10, "fast": 10 },
   "alarmClocks": 4,
   "atTheWall": 2,
+  "muttersAfter": 8,
   "replies": 3,
   "waves": 3,
   "waveSorts": 5,
