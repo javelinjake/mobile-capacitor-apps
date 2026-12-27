@@ -1,7 +1,7 @@
 import { pancakeGame as game, LANDS_ON, obstacleWords, raceWords, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { headFor, isInSight, RACERS } from '@/features/big-days/pancake-race/course'
+import { headFor, isInSight, keepingInSight, RACERS } from '@/features/big-days/pancake-race/course'
 import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
 import { standInCanvas } from '../canvas'
 import { openPage } from '../page'
@@ -110,6 +110,20 @@ describe('the Pancake Race', () => {
     // 3. Check: nothing came of being too keen, and it is in the pan
     expect(isTooKeen).toBe(true)
     expect(isThere(obstacleWords[first!.obstacle].well)).toBe(true)
+  })
+
+  it('has whoever your last one is on in the picture, on a narrow one, and leaves a wide one alone', () => {
+    // 1. Set up: you in the middle at 100, with somebody at 170 to one side and at 30 to the other
+    const [narrow, wide] = [90, 300]
+
+    // 2. Do one thing: have each of them in the picture
+    const middles = [170, 30].map(x => keepingInSight(100, narrow, x))
+    const untouched = [170, 30].map(x => keepingInSight(100, wide, x))
+
+    // 3. Check: both are inside the edges of the narrow one, and the wide one has not moved
+    expect(Math.abs(170 - middles[0]!)).toBeLessThan(narrow / 2)
+    expect(Math.abs(30 - middles[1]!)).toBeLessThan(narrow / 2)
+    expect(untouched).toEqual([100, 100])
   })
 
   it('flips it for A the first time, after a finger that slid off the button before it lifted', () => {

@@ -106,6 +106,12 @@ export function headFor(who: Who | null, yours: Who): Who | null {
   return next === yours ? 'Marta' : next
 }
 
+/** How much room there is round whoever has yours on, in art pixels, at the edge of the picture. */
+const EDGE = 18
+
+/** The middle of the picture, moved along no further than it takes to have somebody who is standing at `x` in it. */
+export const keepingInSight = (middle: number, width: number, x: number): number => Math.max(x + EDGE - width / 2, Math.min(x - EDGE + width / 2, middle))
+
 /** `yours` is whoever yours comes down on at the very end. */
 export function createCoursePainter(save: Save, course: readonly pancakeGame.Mark[], grip: pancakeGame.GripId, yours: Who) {
   const light = lightAt(save.minute, monthOf(save.day))
@@ -239,7 +245,10 @@ export function createCoursePainter(save: Save, course: readonly pancakeGame.Mar
     const you = spotAt(shown.gone)
     // Looking a little way up the road, and turning round as you do.
     const turning = Math.max(-1, Math.min(1, (HALF_WAY - shown.gone) / (game.COURSE.across / 2)))
-    const middle = you.x + turning * Math.min(28, width * 0.16)
+    const ahead = you.x + turning * Math.min(28, width * 0.16)
+    // On a narrow one, whoever yours comes down on is off the edge, so the picture goes along with it.
+    const wearer = watching.get(yours)?.() ?? stoodAt(yours)
+    const middle = ahead + (keepingInSight(ahead, width, wearer.x) - ahead) * (shown.together ?? 0)
     const x = Math.max(left, Math.min(left + wide - width, Math.round(middle - width / 2)))
     const y = Math.max(top, Math.min(top + tall - height, Math.round(you.feet - height * 0.76)))
     brush.save()
