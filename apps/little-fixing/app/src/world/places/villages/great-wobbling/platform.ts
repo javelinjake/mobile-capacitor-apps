@@ -5,7 +5,7 @@ import { paintRailcar, paintRailcarLit } from '../../../art/railcar/outside'
 import { KERB, paintBridgeRail, paintBridgeRope, paintBridgeRule, paintBubble, paintGoat, paintKerb, paintLantern, paintLanternLit, paintLevelSign, paintMenu, paintPea, paintPeaTable, paintShovel, paintTelescope, paintTippedTub, paintWindsock, paintWobblingName, paintWobblyTable } from '../../../art/villages/great-wobbling/deck-things'
 import { paintPlatform, paintPlatformLit } from '../../../art/villages/great-wobbling/ground'
 import { CAR, DOCK, LEVEL, PLATFORM_PICTURE, TROLLEY } from '../../../art/villages/great-wobbling/layout'
-import { paintBraces, paintCarBack, paintCarFront, paintStilts, paintStrapHook, paintWinch, STILTS, TIPS } from '../../../art/villages/great-wobbling/machinery'
+import { paintBraces, paintCarBack, paintCarFront, paintStilts, paintStrapHook, paintTrolley, paintWinch, STILTS, TIPS } from '../../../art/villages/great-wobbling/machinery'
 import { lowCloud } from '../../../art/villages/great-wobbling/mountain'
 import { turnsWith } from '../../backwards'
 import { benchSprite, catSprite } from '../../common'
@@ -100,19 +100,20 @@ const rightDeck: Sprite[] = [
 ]
 
 /** It goes along the rail to wherever you have gone. */
-const trolley: Sprite = {
-  ...benchSprite('great-wobbling', TROLLEY.level, TROLLEY.feet - 3),
-  at: (moment) => {
-    const tip = tipOf(moment)
-    return { x: Math.round(tip * (tip < 0 ? TROLLEY.level - TROLLEY.left : TROLLEY.right - TROLLEY.level)), y: 0 }
-  },
+const rolls: Sprite['at'] = (moment) => {
+  const tip = tipOf(moment)
+  return { x: Math.round(tip * (tip < 0 ? TROLLEY.level - TROLLEY.left : TROLLEY.right - TROLLEY.level)), y: 0 }
 }
+const trolley: Sprite[] = [
+  { ...benchSprite('great-wobbling', TROLLEY.level, TROLLEY.feet - 6), at: rolls },
+  { name: 'wheels', x: TROLLEY.level - 3, feet: TROLLEY.feet, looks: { off: () => paintTrolley(false), on: () => paintTrolley(true) }, now: moment => isStill(moment) ? 'on' : 'off', at: rolls },
+]
 
 export const platform: Place = {
   paint: paintPlatform,
   picture: { x: -LEFT, y: -TOP, width, height },
   bounds: { x: -56, y: -TOP, width: 784, height },
-  sprites: [...under, ...across, ...leftDeck, ...middleDeck, ...rightDeck, trolley],
+  sprites: [...under, ...across, ...leftDeck, ...middleDeck, ...rightDeck, ...trolley],
   glows: [
     ...LANTERNS.map(({ x, feet }) => ({ x: x + 5 + LEFT, y: feet + 4 + TOP, reach: { x: 58, y: 40 } })),
     { x: 344 + LEFT, y: 92 + TOP, reach: { x: 90, y: 46 } },

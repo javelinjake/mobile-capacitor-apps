@@ -64,11 +64,11 @@ const tune = {
 /** Great Wobbling: a good deal of wind, and boards that have something to say about it. */
 export const greatWobbling: VillageSound<'Morwenna' | 'Stan' | 'Dot', 'great-wobbling' | 'spirit-level' | 'top-station'> = {
   voices: {
-    // The note that the tune is in. It is a hum with words on.
-    Morwenna: { key: 68, pace: 0.15, lilt: 4.2, size: 1.04 },
-    // One at each end, with everybody else in the middle.
-    Stan: { key: 40, pace: 0.145, lilt: 2.2, size: 0.93 },
-    Dot: { key: 67, pace: 0.145, lilt: 2.2, size: 1.06 },
+    // Down where a hum is. It has words on.
+    Morwenna: { key: 38, pace: 0.15, lilt: 4.2, size: 1.02 },
+    // Twins: the nearest that two people can be without sharing.
+    Stan: { key: 39, pace: 0.145, lilt: 2.2, size: 0.95 },
+    Dot: { key: 40, pace: 0.145, lilt: 2.2, size: 1.12 },
   },
   tune,
   place: { loops: { wind: 0.42, planks: 0.4 } },

@@ -38,10 +38,10 @@ export const greatWobbling: VillageMonths<'great-wobbling' | 'spirit-level' | 't
   brings: { 'great-wobbling': platform, 'top-station': top },
   jugs: { 'spirit-level': { x: 146, feet: 18.1, up: 24 } },
   // Painted, or rubber, or full of green water with one bubble in it.
-  kept: { 'great-wobbling': ['railcar', 'name', 'level', 'menu', 'pea-table', 'wobbly-table'] },
+  kept: { 'great-wobbling': ['railcar', 'name', 'level', 'menu', 'pea-table', 'wobbly-table', 'wheels'] },
   // Hanging, or under something, or somebody, or up to its knees in cloud.
   sheltered: {
-    'great-wobbling': ['cat', 'goat', 'stilts', 'braces', ...Array.from({ length: 5 }, (_, index) => `cloud-${index}`), ...Array.from({ length: 5 }, (_, index) => `lantern-${index}`), 'name', 'shovel', 'level', 'bubble', 'menu', 'pea', 'rope-208', 'rope-448', 'car', 'car-front', 'strap', 'windsock'],
+    'great-wobbling': ['cat', 'goat', 'wheels', 'stilts', 'braces', ...Array.from({ length: 5 }, (_, index) => `cloud-${index}`), ...Array.from({ length: 5 }, (_, index) => `lantern-${index}`), 'name', 'shovel', 'level', 'bubble', 'menu', 'pea', 'rope-208', 'rope-448', 'car', 'car-front', 'strap', 'windsock'],
     'top-station': ['car', 'car-front', 'chough', 'ski-lift', 'far-beam', 'top-sign'],
   },
 }

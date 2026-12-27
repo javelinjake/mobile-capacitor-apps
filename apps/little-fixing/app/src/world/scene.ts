@@ -182,6 +182,8 @@ export class VillageScene extends Phaser.Scene {
 
   /** Whoever is talking to you looks at you, and so does anybody you walk up to. */
   private lookUp({ who, at }: Actor): Direction | null {
+    if (who === 'Morwenna' && this.inTheCar?.morwenna)
+      return 'down'
     const { walker, speaker } = this.session
     const isNear = Math.abs(at.x - walker.at.x) + Math.abs(at.y - walker.at.y) <= NOTICES
     return isNear || speaker === who ? facing(at, walker.at) : null

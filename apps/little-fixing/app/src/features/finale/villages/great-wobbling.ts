@@ -94,6 +94,9 @@ function setBoat(view: View, behind: DrawFinale): DrawFinale {
   }
 }
 
+/** Up on the seat, with their backs to you. */
+const sitting: Sprite['at'] = () => ({ x: 0, y: -10 })
+
 const DOWN_SECONDS = 8
 function setPost(view: View, wears: (paint: () => HTMLCanvasElement) => HTMLCanvasElement): DrawFinale {
   const ground = Math.round((view.height - wordsRoom(view)) * 0.8)
@@ -125,7 +128,7 @@ export const greatWobbling: VillageFinale = {
     const lighthouse = setRoom(view, save, 'top-station', places['top-station'], {
       from: { x: 312, feet: 200 },
       to: { x: FAR_LIGHT.x, feet: 150 },
-      people: [somebody('Stan', 'Stan', 'up', { x: 298, feet: 186 }), somebody('Dot', 'Dot', 'up', { x: 324, feet: 186 }), somebody('Morwenna', 'Morwenna', 'up', { x: 272, feet: 190 }), somebody('you', null, 'up', { x: 352, feet: 190 })],
+      people: [somebody('Stan', 'Stan', 'up', { x: 300, feet: 190 }, sitting), somebody('Dot', 'Dot', 'up', { x: 324, feet: 190 }, sitting), somebody('Morwenna', 'Morwenna', 'up', { x: 272, feet: 190 }), somebody('you', null, 'up', { x: 352, feet: 190 })],
     })
     const shots: Record<string, DrawFinale> = {
       marble,

@@ -92,6 +92,19 @@ export function paintWinch(look: string) {
   })
 }
 
+/** What your workbench goes about on, 46 by 13: four wheels, and a brake that is on or off. */
+export function paintTrolley(hasBrakeOn: boolean) {
+  return picture(48, 14, (brush) => {
+    outlined(brush, '#4F6FD0', 0, 2, 46, 5)
+    box(brush, '#7F97F2', 1, 3, 44, 1)
+    for (const wheel of [4, 33])
+      roundThing(brush, '#C9CED8', wheel, 4, 9, 9)
+    for (const wheel of [8, 37])
+      box(brush, PLUM, wheel, 8, 1, 1)
+    line(brush, CORAL, 22, 6, hasBrakeOn ? 17 : 26, hasBrakeOn ? 12 : 1, 3)
+  })
+}
+
 /** By the dock, on a hook of its own, 18 by 40: a tie with ducks on, or the strap that goes in the car. */
 export function paintStrapHook(isMended: boolean) {
   return picture(20, 42, (brush) => {
@@ -171,6 +184,24 @@ export function paintBraces(isMended: boolean) {
     outlined(brush, '#F78E7C', 20, 32, 6, 5)
     line(brush, CORAL, 20, 37, 17, 45, 2)
     line(brush, CORAL, 25, 37, 28, 45, 2)
+  })
+}
+
+/** The other end of it: a pole behind your garage with a wheel on, and the cable away over the hill. 112 by 112, with a basket on it when there is something in it. */
+export function paintCablePost(hasBasket: boolean) {
+  return picture(112, 112, (brush) => {
+    line(brush, '#4A4358', 6, 33, 111, 0)
+    shade(brush, 1, 109, 12, 3)
+    outlined(brush, '#7A4A33', 4, 34, 5, 77)
+    box(brush, '#A2683A', 5, 35, 1, 74)
+    roundThing(brush, '#5A5280', 1, 27, 11, 11)
+    box(brush, YELLOW, 5, 31, 3, 3)
+    if (!hasBasket)
+      return
+    brush.save()
+    brush.translate(10, 32)
+    basket(brush)
+    brush.restore()
   })
 }
 

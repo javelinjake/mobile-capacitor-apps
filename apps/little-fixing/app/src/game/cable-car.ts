@@ -66,6 +66,7 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
     if (!trip || stage !== 'riding')
       return
     trip.ride = shifted(trip.ride, to)
+    walker.face(to)
     sinceStep = 0
   }
 
@@ -127,8 +128,10 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
         return
       if (stage === 'in') {
         trip.aboard = Math.min(1, trip.aboard + seconds / ABOARD)
-        if (trip.aboard === 1)
+        if (trip.aboard === 1) {
+          walker.face('down')
           stage = 'riding'
+        }
         return
       }
       if (stage === 'out') {
