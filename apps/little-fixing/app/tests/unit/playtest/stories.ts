@@ -3,9 +3,10 @@ import type { playerOf } from '../play'
 import type { RobotOptions } from '../robot'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { arePlansOut, bigDayFor, bigDays, canGo, canPlay, canRide, DAY_STARTS, DAYS_IN_A_MONTH, findPlan, GAMES, hasBeenTo, hasStrap, isBuilt, isForJob, isPartyTonight, isPutRight, isTinHere, isVillage, kerb, messageWaiting, moneyToFind, onTheStep, partsOf, PARTY_OPENS, pitchToday, printsInYourBag, printsToFind, properlyDark, putInto, questsOffered, questTaken, readyFor, ROOM_OF, rooms, underWay, village, villageCalled, waitingAtHome } from '@ld/little-fixing-core'
+import { arePlansOut, bigDayFor, bigDays, canGo, canPlay, canRide, DAY_STARTS, DAYS_IN_A_MONTH, findPlan, GAMES, hasBeenTo, hasStrap, isBuilt, isForJob, isMorwennaDriving, isPartyTonight, isPutRight, isTinHere, isVillage, kerb, messageWaiting, moneyToFind, onTheStep, partsOf, PARTY_OPENS, pitchToday, printsInYourBag, printsToFind, properlyDark, putInto, questsOffered, questTaken, readyFor, ROOM_OF, rooms, underWay, village, villageCalled, waitingAtHome } from '@ld/little-fixing-core'
 import { goToTomorrow } from '@/features/playtest/helpers'
 import { goAt, standAtThing, standByAnybody, standUnder } from './on-foot'
+import { toSell } from './promises'
 
 type Player = ReturnType<typeof playerOf>
 const NOON = 12 * 60
@@ -205,9 +206,10 @@ export const FROM_THERE: Partial<Record<MomentId, PlayedOn>> = {
   'notice-board': { when: ({ save, page }) => page?.kind === 'board' && save.cards.some(card => readyFor(save, card) >= card.count), then: ({ session }) => session.closePage() },
   /** On its way out that morning, before the notice board has had any of it. */
   'pats-step': {
-    when: ({ save, room, line, page }) => room === 'street' && line === null && page === null && pitchToday(save)?.area === 'street' && save.minute < NOON && Object.keys(save.stock).length >= 2,
-    then: ({ session, waitUntil, listen, goTo }) => {
-      waitUntil(NOON)
+    when: shown => isFree(shown) && pitchToday(shown.save)?.area === 'street' && shown.save.minute < NOON && toSell(shown.save) >= 2,
+    then: (game) => {
+      const { session, listen, goTo } = game
+      goAt(game, NOON, 'street')
       listen()
       goTo(rooms.street.things.find(({ id }) => id === 'step-stall')!.at[0]!)
       session.closePage()
@@ -217,7 +219,7 @@ export const FROM_THERE: Partial<Record<MomentId, PlayedOn>> = {
   'great-wobbling': onFirstRailcarTo('great-wobbling'),
   /** It taps the car from wherever it is, and has gone up before it has stopped. */
   'cable-car': {
-    when: ({ room, save, line, page, isRiding }) => room === 'great-wobbling' && line === null && page === null && !isRiding && save.minute < 15 * 60 && !hasStrap(save) && !save.seen.includes('about-the-top'),
+    when: ({ room, save, line, page, isRiding }) => room === 'great-wobbling' && line === null && page === null && !isRiding && save.minute < 15 * 60 && !hasStrap(save) && isMorwennaDriving(village, save) && !save.seen.includes('about-the-top'),
     then: game => standUnder(game, rooms['great-wobbling'].doors.find(({ rides }) => rides)!.at[0]!),
   },
   /** The braces are what the story ends with, and there can still be a job or two to do after them, so it is whichever is last. */

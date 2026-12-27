@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { bookShells } from '../src/rules/book'
 import { isCardDay } from '../src/rules/notice-board'
 import { village } from '../src/rules/village'
 import { BUILDS_THE_PLANS, GIVES_THINGS_AWAY, KINDS, ONLY_REPAIRS, readingInMay } from '../src/simulate'
@@ -75,5 +76,21 @@ describe('the numbers', () => {
     // 3. Check: five at the very most, and the last is a month or more after them
     expect(atOnce).toBeLessThanOrEqual(5)
     expect(days.at(-1)! - days[0]!).toBeGreaterThanOrEqual(21)
+  })
+})
+
+describe('the plastics that come out of the book', () => {
+  it('bring silk a little before the ending to somebody who does everything at home, and glow and brass after even steps', () => {
+    // 1. Set up: their village as it was a fortnight before the light, and the night before it
+    const light = gameOf(KINDS[0]!, 1).save.fitted['lens-gear']!.day
+    const saves = [14, 1].map(nights => gameOf(KINDS[0]!, 1, light - nights).save)
+
+    // 2. Do one thing: see whether it has given them silk
+    const isSilkYours = saves.map(save => bookShells(village, save).find(({ id }) => id === 'silk')!.isYours)
+    const [, silk, glow, brass] = bookShells(village, saves[1]!).map(({ share }) => share)
+
+    // 3. Check: it comes in between, and the other two are as far apart as each other
+    expect(isSilkYours).toEqual([false, true])
+    expect(glow! - silk!).toBe(brass! - glow!)
   })
 })

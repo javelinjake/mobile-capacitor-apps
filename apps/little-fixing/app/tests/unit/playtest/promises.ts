@@ -92,6 +92,9 @@ function atTheParty({ save, room, at, facing, hint }: Shown): boolean {
   return isPartyOn(save) && !save.seen.includes(PARTY) && rooms[room].area === 'home' && hint !== null && who !== undefined && !save.seen.includes(`party-${who}`)
 }
 
+/** How many things there are to put on a table, of whatever kinds. */
+export const toSell = ({ stock }: Save) => Object.values(stock).reduce((sum: number, count) => sum + (count ?? 0), 0)
+
 /**
  * What has to be true of a stored village, or the line about it on the page is a lie. It is read from the rules and from
  * nothing else. The robot plays until it is so and stores that village, and the tests ask again of every one of them.
@@ -100,7 +103,7 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'tide-line': ({ room, save }) => room === 'tideline' && lyingOn(save, 'tideline').length >= 3 && !isTideOut({ day: save.day - 2 }),
   'box': readyToPack,
   'notice-board': shown => isAt(shown, 'board') && shown.save.cards.some(card => readyFor(shown.save, card) >= card.count),
-  'pats-step': shown => shown.room === 'street' && isAt(shown, 'stall') && openPitch(shown.save) !== null && Object.keys(shown.save.stock).length >= 2,
+  'pats-step': shown => shown.room === 'street' && isAt(shown, 'stall') && openPitch(shown.save) !== null && toSell(shown.save) >= 2,
   'a-present': ({ save, room, line, page }) => line === null && page === null && wishers(village).some(who => toGive(village, save, who) !== null && howItSuits(village, who, save.giving.underArm!) === 'love' && whereIs(village, save, who)?.room === room),
   'last-free-evening': shown => isAt(shown, 'tram-stop') && isEvening(shown) && isDone(village, shown.save, 'tram-lever') && !shown.save.hasTicket,
   'after-the-ticket': shown => isFirstThing(shown) && shown.save.hasTicket && canGo(shown.save, 'harbour') && monthOf(shown.save.day) === 'May',
@@ -114,7 +117,7 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'august': beginsIn('August', 'pier'),
   'no-hole': readyToSettle('shape'),
   'railcar': shown => isAt(shown, 'railcar') && villages.some(({ id }) => canRide(shown.save, id)) && !villages.some(({ id }) => hasBeenTo(shown.save, id)),
-  'much-rattling': ({ room, save }) => room === 'much-rattling' && save.carrying.filter(({ part }) => villageOf(part)?.id === room).length >= 2 && whatIsNext(save, villages.find(({ id }) => id === room)!).length >= 3,
+  'much-rattling': ({ room, save }) => room === 'much-rattling' && save.carrying.filter(({ part }) => villageOf(part)?.id === room).length >= 1 && whatIsNext(save, villages.find(({ id }) => id === room)!).length >= 3,
   'september': beginsIn('September', 'station'),
   'october': beginsIn('October', 'works'),
   'things-that-move': readyToSettle('gears'),

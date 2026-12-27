@@ -19,7 +19,7 @@ export const MOMENTS = {
   'august': { name: 'August begins', about: 'The pier is open. Walk to the end of it.' },
   'no-hole': { name: 'No hole to measure', about: 'You’re at the printer with a job that has nothing to measure. Press A, and draw it.' },
   'railcar': { name: 'The railcar’s first run', about: 'You’re at the station and nobody has been down the line yet. Press A, and go to Much Rattling.' },
-  'much-rattling': { name: 'A day in Much Rattling', about: 'You’ve just got off the railcar with parts in your pocket. Fit them, and see what else is broken.' },
+  'much-rattling': { name: 'A day in Much Rattling', about: 'You’ve just got off the railcar with a part in your pocket. Fit it, and see what else is broken.' },
   'september': { name: 'September begins', about: 'The station is open. The afternoons are getting shorter.' },
   'pier-evening': { name: 'An evening on the pier', about: 'You’re at hook a duck. Press A to play. The claw’s in the arcade, a few steps back, and there’s plenty in the tin.' },
   'october': { name: 'October begins', about: 'The works is open, and one of its bays is yours to print in.' },

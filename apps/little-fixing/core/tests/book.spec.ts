@@ -121,7 +121,7 @@ describe('the book', () => {
 })
 
 describe('what the book gives you', () => {
-  it('is a plastic at a quarter, half, three quarters and all of it, and brass is the very last thing', () => {
+  it('is a plastic at a quarter, a good part, most and all of it, and brass is the very last thing', () => {
     // 1. Set up: one thing short of everything, and everything
     const saves = [allOfIt({}, 1), allOfIt()]
 
@@ -129,7 +129,7 @@ describe('what the book gives you', () => {
     const [before, after] = saves.map(save => bookShells(village, save).filter(({ isYours }) => isYours).map(({ id }) => id))
 
     // 3. Check: the shares are of all there is, rounded up, and one short is not all of it
-    expect(bookShells(village, allOfIt()).map(({ at }) => at)).toEqual([25, 50, 75, 100].map(share => Math.ceil(inTheBook(village) * share / 100)))
+    expect(bookShells(village, allOfIt()).map(({ at }) => at)).toEqual([25, 42, 71, 100].map(share => Math.ceil(inTheBook(village) * share / 100)))
     expect(before).toEqual(['wood', 'silk', 'glow'])
     expect(after).toEqual(['wood', 'silk', 'glow', 'brass'])
   })
