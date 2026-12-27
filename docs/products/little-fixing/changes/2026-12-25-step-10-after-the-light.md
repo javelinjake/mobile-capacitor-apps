@@ -79,7 +79,8 @@ Together they are £14,870 and 214 prints. The first three are cheap, so that so
 | --- | --- | --- | --- |
 | Does every order | Day 75 or 76, the end of March | 7 days | 4 |
 | Does every order, two villages down the line and the next chapter as well | Day 69, February | 7 days | Under 1, all of it on the way to something else |
-| Does two orders a week | Day 131 to 134, about a year after the light | 16 days | 8 |
+| Does every order, and makes everybody a present as well | Day 69, February | 6 days | 4 |
+| Does two orders a week | Day 127 to 134, about a year after the light | 16 days | 8 |
 | Never does an order, and lives on repairs and the stall | Day 298 to 300, three years after the light | 40 days | 17 |
 
 - Six pieces are plain and used in several plans. Twelve belong to one plan only (a gull, a tram number, a fingerpost, ten very small houses), so no two plans are the same printing.
