@@ -34,6 +34,19 @@ describe('the light across the water', () => {
     expect(seen).toEqual([null, 'night'])
   })
 
+  it('has fog in every window of the lens room on a foggy day, with no stars, no ships and no light through it', () => {
+    // 1. Set up: a foggy night in February, a clear one, and a foggy one in November with the ending still to come
+    const [foggy, clear] = [dayWith(66, true), dayWith(66, false)].map(day => at(saveOf(helloSave({ day }))))
+    const ending = at(saveOf({ day: Array.from({ length: 400 }, (_, year) => 43 + year).find(day => monthOf(day) === 'November' && weatherOn(saveOf({ day })) === 'fog')! }))
+    const outside = ['fog-outside', 'fog-outside-dark', 'panes-lit', 'ships', 'skerry', 'skerry-lit']
+
+    // 2. Do one thing: see what there is to look at on each
+    const seen = [foggy!, clear!, ending].map(moment => outside.filter(name => lookOf('lens-room', name, moment) !== null))
+
+    // 3. Check: only the fog on the first, all but the fog on the second, and nothing at all in the way of the ending
+    expect(seen).toEqual([['fog-outside', 'fog-outside-dark'], ['panes-lit', 'ships', 'skerry', 'skerry-lit'], ['panes-lit']])
+  })
+
   it.each(['lens-room', 'harbour'] as const)('says out in the dark exactly what its page has written down (%s)', (room) => {
     // 1. Set up: a clear night in February, and ten seconds of looking, ten times a second
     const save = saveOf(helloSave({ day: dayWith(66, false) }))
