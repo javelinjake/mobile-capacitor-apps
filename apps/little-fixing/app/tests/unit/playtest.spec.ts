@@ -1,0 +1,144 @@
+import type { MomentId } from '@/features/playtest/moments'
+import type { Shown } from '@/game/shown'
+import { monthOf, MONTHS, village } from '@ld/little-fixing-core'
+import { describe, expect, it } from 'vitest'
+import { goToTomorrow, POUNDS, putMoneyIn } from '@/features/playtest/helpers'
+import { MOMENTS } from '@/features/playtest/moments'
+import { byMonth } from '@/features/playtest/months'
+import { openStored, STORED } from '@/features/playtest/villages'
+import { createSession } from '@/game/session'
+import { playerOf } from './play'
+import { PROMISES } from './playtest/promises'
+
+/** What to do about any of these going red, once the rules, the maps or a save have moved on. */
+const STALE = 'A stored village for the Playtest page has gone stale. Play them again: pnpm --filter @ld/app-little-fixing playtest:villages'
+const ids = Object.keys(MOMENTS) as MomentId[]
+const storedAs = (id: MomentId) => STORED.find(one => one.id === id)!
+/** Skipped to, as the page does it. */
+const skippedTo = (id: MomentId) => playerOf(createSession(openStored(storedAs(id))!, { village, roll: () => 0.5, onFit: () => {} }))
+
+/** One step in some direction, once whoever is talking has finished. */
+function walksAway(id: MomentId): boolean {
+  return (['up', 'down', 'left', 'right'] as const).some((direction) => {
+    const { session, pass, listen, shown } = skippedTo(id)
+    for (let talk = 0; talk < 5; talk++) {
+      listen()
+      pass(1)
+    }
+    const { room, at } = shown()
+    session.hold('test', direction)
+    pass(1)
+    return shown().room !== room || shown().at.x !== at.x || shown().at.y !== at.y
+  })
+}
+
+describe('the villages the Playtest page skips to', () => {
+  it('are one for every line on the page, and no more', () => {
+    // 1. Set up: the lines on the page, and what the robots wrote down
+    const lines = [...ids].sort()
+
+    // 2. Do one thing: put the page in order
+    const onThePage = byMonth()
+
+    // 3. Check: each line has its village, once, and the months come in the order of the year
+    expect(onThePage.flatMap(({ stored }) => stored.map(({ id }) => id)).sort(), STALE).toEqual(lines)
+    expect(onThePage.map(({ month }) => month)).toEqual(MONTHS)
+  })
+
+  it.each(ids)('“%s” opens with today’s rules, standing where it was left', (id) => {
+    // 1. Set up: what was written down
+    const stored = storedAs(id)
+
+    // 2. Do one thing: open it as the page does
+    const kept = openStored(stored)
+
+    // 3. Check: it opens, and nobody has been moved to their bed because something is built there now
+    expect(kept, STALE).not.toBeNull()
+    expect(kept!.here, STALE).toEqual(stored.here)
+    expect(kept!.save.day).toBe(stored.save.day)
+  })
+
+  it.each(ids)('“%s” is what its line says it is', (id) => {
+    // 1. Set up: what the line promises, as the rules see it
+    const isKept = PROMISES[id]
+
+    // 2. Do one thing: skip to it
+    const { shown } = skippedTo(id)
+
+    // 3. Check: it is really there to do
+    expect(isKept(shown()), `${id}. ${STALE}`).toBe(true)
+  })
+
+  it.each(ids)('“%s” leaves you somewhere you can walk away from', (id) => {
+    // 1. Set up: skip to it, and hear anybody out
+
+    // 2. Do one thing: try each direction
+    const canWalk = walksAway(id)
+
+    // 3. Check: one of them takes you off the spot
+    expect(canWalk, `${id}. ${STALE}`).toBe(true)
+  })
+
+  it.each<[MomentId, NonNullable<Shown['page']>['kind']]>([
+    ['last-free-evening', 'ticket'],
+    ['parcel', 'parcel'],
+    ['belt', 'sorting'],
+    ['which-way-up', 'printer'],
+    ['no-hole', 'printer'],
+    ['things-that-move', 'printer'],
+    ['railcar', 'railcar'],
+  ])('“%s” does what it says when you press A', (id, page) => {
+    // 1. Set up: skip to it
+    const { session, listen, shown } = skippedTo(id)
+
+    // 2. Do one thing: press A, and hear anybody out
+    session.pressA()
+    listen()
+
+    // 3. Check: the page it is about is open
+    expect(shown().page?.kind, `${id}. ${STALE}`).toBe(page)
+  })
+
+  it('bring the light back when the last piece goes in', () => {
+    // 1. Set up: at the top of the lighthouse, with the last piece in your pocket
+    const { goTo, listen, shown } = skippedTo('last-piece')
+    listen()
+
+    // 2. Do one thing: go up to the lens
+    goTo({ x: 4, y: 5 })
+
+    // 3. Check: all eight pieces are in
+    expect(shown().save.fitted['lens-gear']?.pieces, STALE).toBe(8)
+  })
+})
+
+describe('the two helpers on the Playtest page', () => {
+  it.each<MomentId>(['much-rattling', 'last-free-evening', 'june'])('“Go to tomorrow” from “%s” wakes you up at home the next morning', (id) => {
+    // 1. Set up: a village part of the way through a day, somewhere else or in bed
+    const { session, pass, shown } = skippedTo(id)
+    const { day } = shown().save
+
+    // 2. Do one thing: go to tomorrow
+    goToTomorrow(session)
+    pass(4)
+
+    // 3. Check: one night has gone by, and the month with it if it was the last
+    expect(shown().save.day).toBe(day + 1)
+    expect(shown().room).toBe('bedroom')
+    expect(MONTHS).toContain(monthOf(shown().save.day))
+  })
+
+  it('“Put £50 in the tin” is money like any other, and in the day’s takings', () => {
+    // 1. Set up: a village with some money in it
+    const { session, shown } = skippedTo('june')
+    const { cash } = shown().save
+
+    // 2. Do one thing: put it in, twice
+    putMoneyIn(session)
+    putMoneyIn(session)
+
+    // 3. Check: both are there, and the page you count up on at bedtime has them on one line
+    expect(shown().save.cash).toBe(cash + 2 * POUNDS)
+    expect(shown().save.today.filter(({ money }) => money === 2 * POUNDS)).toHaveLength(1)
+  })
+})

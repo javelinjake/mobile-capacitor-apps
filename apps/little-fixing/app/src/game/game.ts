@@ -97,6 +97,12 @@ export async function startAgain() {
   void store.save(fresh)
 }
 
+/** Another village in place of this one, and kept from now on. This one is gone, so the Playtest page puts it to one side first. False when it could not be written down. */
+export async function openVillage(kept: Kept): Promise<boolean> {
+  set(start(kept, false), 'carry-on')
+  return (await store.save(kept)).ok
+}
+
 function subscribe(listener: () => void) {
   listeners.add(listener)
   return () => {

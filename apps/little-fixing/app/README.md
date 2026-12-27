@@ -41,6 +41,23 @@ The canvas is the same element whichever way up the phone is, so turning it neve
 
 There is no mock data and nothing to call, so a test build needs no `VITE_` variables. See "Test APKs" in the repo's `AGENTS.md`, and leave out the two mock variables and `VITE_DATA_MODE`.
 
+### The Playtest page
+
+A test build for a phone (`APP_ENV=dev`) and the dev server have a "Playtest" row near the bottom of Settings. It skips to a moment in the year, goes to tomorrow, or puts £50 in the tin. Your own village is put to one side the first time you skip, and "Back to my own village" on the same page gives it back. A store build and the web build have none of it, and a build that did would fail (`devOnly` in `vite.config.ts`).
+
+The villages it skips to were played by the robots in `tests/unit`, with the real rules, and are kept in `src/features/playtest/villages.txt`. When a rule, a map or the save has moved on, `tests/unit/playtest.spec.ts` fails and says to play them again, which takes about a minute:
+
+```bash
+pnpm --filter @ld/app-little-fixing playtest:villages
+```
+
+To add a moment:
+
+1. Give it a line in `src/features/playtest/moments.ts`: an id, a name and what to try there.
+2. Say in `tests/unit/playtest/promises.ts` what has to be true of the village, read from the rules (`shown => shown.room === 'pier' && canPlay(village, shown.save, 'claw')`). The first time that is so, the robot's village is written down.
+3. Put its id under the robot that gets there, in `tests/unit/playtest/stories.ts`. If none is ever there at the right time, `FROM_THERE` in the same file plays on by hand from somewhere it is.
+4. Run the command above. The page puts it in the right month by itself.
+
 A store build needs two things from outside, both in `.env.example`:
 
 - **The ticket.** `VITE_REVENUECAT_IOS_KEY` and `VITE_REVENUECAT_ANDROID_KEY`, and the product set up in both stores as below. Without a key the ticket cannot be bought. In a dev build and in a browser it is free.

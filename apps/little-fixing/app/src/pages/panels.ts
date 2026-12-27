@@ -15,6 +15,7 @@ import { OrderingPanel } from './OrderingPanel'
 import { ParcelPanel } from './ParcelPanel'
 import { PegboardPanel } from './PegboardPanel'
 import { PlacePanel } from './PlacePanel'
+import { playtestPage } from './playtest'
 import { PrinterPanel } from './PrinterPanel'
 import { QuestPanel } from './QuestPanel'
 import { RailcarPanel } from './RailcarPanel'
@@ -53,4 +54,5 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   settings: { room: 'whole', Page: SettingsPanel },
   controls: { room: 'screen', Page: ControlsPanel },
   shells: { room: 'whole', Page: ShellsPanel },
+  ...playtestPage,
 }

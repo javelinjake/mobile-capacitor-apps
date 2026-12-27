@@ -56,7 +56,8 @@ export interface CreateViteConfigOptions {
   appLinks?: Record<string, string>
   /**
    * Strings found only in development and playtest code (a `window` hook's name, a playtest tool's label). A live
-   * build that still holds one fails (`devOnlyGuard`), so a mock clock or test reward cannot ship to players.
+   * build that still holds one fails (`devOnlyGuard`), so a mock clock or test reward cannot ship to players. With
+   * `offlineOnly` that is every build but a native one made with `APP_ENV=dev`.
    */
   devOnly?: string[]
 }
@@ -204,8 +205,10 @@ export function createViteConfig(options: CreateViteConfigOptions): UserConfig {
   const plugins: PluginOption[] = [
     react(),
     tailwindcss(),
-    // An app with no backend saves everything on the device, so it has no data mode to guard.
-    ...(offlineOnly ? [] : [dataModeGuard(), devOnlyGuard(devOnly)]),
+    // An app with no backend saves everything on the device, so it has no data mode to guard. Its dev build for a phone is the one for testing.
+    ...(offlineOnly
+      ? devOnly.length > 0 ? [devOnlyGuard(devOnly, buildTarget === 'web' || process.env.APP_ENV?.trim() !== 'dev')] : []
+      : [dataModeGuard(), devOnlyGuard(devOnly)]),
     buildInfo(root, buildTarget, nativeApiUrl, noApi, meta?.hostname, version),
     ...(meta ? [htmlMeta(meta, brand)] : []),
     ...(buildTarget === 'web' && appLinks ? [emitFiles(appLinks)] : []),
