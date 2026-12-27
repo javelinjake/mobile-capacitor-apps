@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { createElement } from 'react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 
@@ -119,5 +119,25 @@ describe('the Playtest page', () => {
     cleanup()
     await act(async () => void render(page()))
     expect(screen.getByText('Back to my own village')).toBeTruthy()
+  })
+
+  it('goes to a month when you press its button, and back up to the months from there', async () => {
+    // 1. Set up: the page, open over a village you have played
+    const { app } = await playedALittle()
+    const { PlaytestPanel } = await import('@/pages/PlaytestPanel')
+    await act(async () => void render(createElement(PlaytestPanel, { page: { kind: 'playtest' }, shown: app.session.getShown(), shape: 'upright', style: {}, play: app.session })))
+    const buttons = within(screen.getByRole('navigation', { name: 'Go to a month' })).getAllByRole('button')
+
+    // 2. Do one thing: press each of the twelve, and then "Months"
+    const cameTo = buttons.map((button) => {
+      fireEvent.click(button)
+      return document.activeElement?.textContent
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Months' }))
+
+    // 3. Check: each took you to its own heading, and the last press to the buttons again
+    expect(cameTo).toEqual(buttons.map(button => button.getAttribute('aria-label')))
+    expect(new Set(cameTo).size).toBe(12)
+    expect(document.activeElement).toBe(screen.getByRole('navigation', { name: 'Go to a month' }))
   })
 })

@@ -46,7 +46,7 @@ There is no mock data and nothing to call, so a test build needs no `VITE_` vari
 
 ### The Playtest page
 
-A test build for a phone (`APP_ENV=dev`) and the dev server have a "Playtest" row near the bottom of Settings. It skips to a moment in the year, goes to tomorrow, or puts £50 in the tin. Your own village is put to one side the first time you skip, and "Back to my own village" on the same page gives it back. A store build and the web build have none of it, and a build that did would fail (`devOnly` in `vite.config.ts`).
+A test build for a phone (`APP_ENV=dev`) and the dev server have a "Playtest" row near the bottom of Settings. It skips to a moment in the year, goes to tomorrow, or puts £50 in the tin. The moments are under the month each is in, with a button for each month at the top. Every big day has one, standing at whatever starts it. Your own village is put to one side the first time you skip, and "Back to my own village" on the same page gives it back. A store build and the web build have none of it, and a build that did would fail (`devOnly` in `vite.config.ts`).
 
 The villages it skips to were played by the robots in `tests/unit`, with the real rules, and are kept in `src/features/playtest/villages.txt`. When a rule, a map or the save has moved on, `tests/unit/playtest.spec.ts` fails and says to play them again, which takes about a minute:
 
@@ -58,7 +58,7 @@ To add a moment:
 
 1. Give it a line in `src/features/playtest/moments.ts`: an id, a name and what to try there.
 2. Say in `tests/unit/playtest/promises.ts` what has to be true of the village, read from the rules (`shown => shown.room === 'pier' && canPlay(village, shown.save, 'claw')`). The first time that is so, the robot's village is written down.
-3. Put its id under the robot that gets there, in `tests/unit/playtest/stories.ts`. If none is ever there at the right time, `FROM_THERE` in the same file plays on by hand from somewhere it is.
+3. Put its id under the robot that gets there, in `tests/unit/playtest/stories.ts`. If none is ever there at the right time, `FROM_THERE` in the same file plays on by hand from somewhere it is. `on-foot.ts` beside it goes to a room at a time of day and stands at something there without pressing A. `FROM_THERE` already has every big day in the calendar, so a new one needs only the other three.
 4. Run the command above. The page puts it in the right month by itself.
 
 A store build needs two things from outside, both in `.env.example`:
