@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { bookShells } from '../src/rules/book'
 import { isCardDay } from '../src/rules/notice-board'
 import { village } from '../src/rules/village'
-import { BUILDS_THE_PLANS, GIVES_THINGS_AWAY, KINDS, ONLY_REPAIRS, readingInMay } from '../src/simulate'
+import { ALWAYS_WRONG, BUILDS_THE_PLANS, GIVES_THINGS_AWAY, KINDS, ONLY_REPAIRS, readingInMay } from '../src/simulate'
 import { gameOf, summaryOf } from './games'
 
 /** The numbers in the config, held to what they are there for. */
@@ -92,5 +92,16 @@ describe('the plastics that come out of the book', () => {
     // 3. Check: it comes in between, and the other two are as far apart as each other
     expect(isSilkYours).toEqual([false, true])
     expect(glow! - silk!).toBe(brass! - glow!)
+  })
+})
+
+describe('jobs of a different kind', () => {
+  it('are there on an evening in August when everything else is a matter of the fit', () => {
+    // 1. Set up: the one game in two hundred where there was nothing else, on day 23. The bench at the station was asked for then
+    // 2. Do one thing: play it to the end of that month
+    const { diary } = gameOf(ALWAYS_WRONG, 65, 28)
+
+    // 3. Check: whenever two jobs running were alike, there was another kind to go to
+    expect(diary.moreOfTheSame).toBe(0)
   })
 })

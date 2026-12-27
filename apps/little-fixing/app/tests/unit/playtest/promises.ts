@@ -58,7 +58,7 @@ const WOBBLING = partsOf(villages.find(({ id }) => id === 'great-wobbling')!)
 const isInOrDone = (save: Save) => (part: string) => save.fitted[part] !== undefined || save.measured.includes(part)
 const carries = ({ save }: Shown, part: string) => save.carrying.some(isForJob(part))
 /** Osk is where the ferry goes from. */
-function isOnTheStage({ save }: Shown): boolean {
+export function isOnTheStage({ save }: Shown): boolean {
   const osk = whereIs(village, save, 'Osk', 'nether-creak')
   const { stage } = rooms['nether-creak'].spots
   return osk?.room === 'nether-creak' && osk.at.x === stage!.at.x && osk.at.y === stage!.at.y

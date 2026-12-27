@@ -249,10 +249,13 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
   function crossOver(room: RoomId) {
     bound = haltFor(room) as Halt
     diary.push(`${save().day} ${Math.floor(save().minute / 60)}h ${shown().room}: the railcar to ${bound}`)
-    goToThing(haltFor(shown().room), 'railcar')
-    deal()
-    until(() => shown().room === bound, 30)
-    deal()
+    // Somebody on the platform may have something to say on the way to it. They are listened to, and then it walks on.
+    for (let tries = 0; tries < 3 && !isOnThisSide(room); tries++) {
+      goToThing(haltFor(shown().room), 'railcar')
+      deal()
+      until(() => shown().room === bound, 30)
+      deal()
+    }
     bound = null
     if (!isOnThisSide(room))
       throw new Error(`The railcar did not go to ${haltFor(room)}`)

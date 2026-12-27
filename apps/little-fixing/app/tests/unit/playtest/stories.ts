@@ -6,7 +6,7 @@ import type { Shown } from '@/game/shown'
 import { arePlansOut, bigDayFor, bigDays, canGo, canPlay, canRide, DAY_STARTS, DAYS_IN_A_MONTH, findPlan, GAMES, hasBeenTo, hasStrap, isBuilt, isForJob, isMorwennaDriving, isPartyTonight, isPutRight, isTinHere, isVillage, kerb, messageWaiting, moneyToFind, onTheStep, partsOf, PARTY_OPENS, pitchToday, printsInYourBag, printsToFind, properlyDark, putInto, questsOffered, questTaken, readyFor, ROOM_OF, rooms, underWay, village, villageCalled, waitingAtHome } from '@ld/little-fixing-core'
 import { goToTomorrow } from '@/features/playtest/helpers'
 import { goAt, standAtThing, standByAnybody, standUnder } from './on-foot'
-import { toSell } from './promises'
+import { isOnTheStage, toSell } from './promises'
 
 type Player = ReturnType<typeof playerOf>
 const NOON = 12 * 60
@@ -230,9 +230,9 @@ export const FROM_THERE: Partial<Record<MomentId, PlayedOn>> = {
     },
     then: game => toFit(leftIn('great-wobbling', game.shown())[0]!)(game),
   },
-  /** It walks round by the bridge, and has everything in as soon as it is beside it. */
+  /** It walks round by the bridge, and has everything in as soon as it is beside it. Osk is there for a good while yet. */
   'ferry': {
-    when: shown => inTheCreakWith('oar-collar')(shown) && shown.at.x < 13 && shown.save.minute < 12 * 60,
+    when: shown => inTheCreakWith('oar-collar')(shown) && shown.at.x < 13 && isOnTheStage(shown) && isOnTheStage({ ...shown, save: { ...shown.save, minute: shown.save.minute + 30 } }),
     then: game => standAtThing(game, ({ id }) => id === 'ferry'),
   },
   'flag': { when: inTheCreakWith('flag-clips'), then: toFit('flag-clips') },

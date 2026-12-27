@@ -38,6 +38,8 @@ May is 85 minutes for somebody who picks the wrong plastic every single time, be
 
 **There is nothing to spend money on after the last plan.** The village goes on paying £400 or £500 a day to somebody who does everything, for as long as they play. No price or number of boxes puts that right: it wants something worth paying for again and again. That is still to be decided.
 
+In 200 games for each of the 27 kinds, every target but one was held. Somebody who always picks the wrong plastic was left, once, with nothing but jobs about the fit, on day 23. The bench ends at the station and the candyfloss guard changed places for that, days 25 and 23. That player has been through 200 games since, and everybody else through 20.
+
 A real person takes longer than the simulator, which never gets lost. Time five real players for May, and for one month after it, and use that to say how long the game is. Do not guess it for the stores.
 
 ## For everybody
