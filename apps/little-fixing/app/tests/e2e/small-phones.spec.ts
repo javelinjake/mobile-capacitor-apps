@@ -100,3 +100,31 @@ async function keep(page: Page, file: string, patch: object = {}, here?: object)
   const record = JSON.stringify({ v: 1, seq: 1, sum: checksum(JSON.stringify(payload)), payload })
   await page.addInitScript(kept => localStorage.setItem('CapacitorStorage.lf:village.a', kept), record)
 }
+
+for (const [way, width, height, words] of [['upright', 320, 568, 'normal'], ['upright', 320, 568, 'large'], ['sideways', 667, 375, 'normal'], ['sideways', 844, 390, 'large']] as const) {
+  test(`${way} at ${width} wide in ${words} words, all three things to say to the other light are in sight at once`, async ({ page }) => {
+    // 1. Set up: a February evening in the lens room, with the wheel made and every letter known, and “Who is that?” to answer
+    await page.setViewportSize({ width, height })
+    await page.addInitScript(words => localStorage.setItem('lf-prefs', JSON.stringify({ words })), words)
+    const went = (day: number, plastic: string, pieces = 1) => ({ day, plastic, pieces })
+    await keep(page, 'day-six.json', {
+      ...DECEMBER,
+      day: 66,
+      minute: 19 * 60,
+      seen: ['the-light', 'last-tram', 'another-light', 'answering'],
+      fitted: { 'lens-gear': went(46, 'Nylon', 8), 'shutter-slats': went(57, 'PETG'), 'shutter-handle': went(58, 'Nylon'), 'code-wheel': went(64, 'PLA') },
+      flashes: { letters: 'HELOWISTA', said: { hello: { day: 65, answer: 'HELLO' } } },
+    }, { room: 'lens-room', at: { x: 4, y: 0 }, facing: 'up' })
+    await page.goto('/')
+    await page.getByRole('button', { name: /^Carry on/ }).click()
+
+    // 2. Do one thing: read the light
+    await player(page).pressA('Read the light')
+
+    // 3. Check: all three answers can be seen, whole
+    const answers = page.getByRole('list', { name: 'Say something back' }).getByRole('button')
+    await expect(answers).toHaveCount(3)
+    for (const answer of await answers.all())
+      await expect(answer).toBeInViewport({ ratio: 1 })
+  })
+}
