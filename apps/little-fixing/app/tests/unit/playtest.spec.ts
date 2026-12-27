@@ -1,6 +1,6 @@
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { atTheParty, bigDayOn, bigDays, kerb, monthOf, MONTHS, PARTY, village, waitingAtHome } from '@ld/little-fixing-core'
+import { atTheParty, bigDayOn, bigDays, hasCablePost, isStandingStill, isThere, kerb, monthOf, MONTHS, PARTY, rooms, village, waitingAtHome } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { goToTomorrow, POUNDS, putMoneyIn } from '@/features/playtest/helpers'
 import { MOMENTS } from '@/features/playtest/moments'
@@ -233,6 +233,72 @@ describe('nether Creak on the Playtest page', () => {
 
     // 3. Check: the page with the last scene on is open
     expect(shown().page, STALE).toEqual({ kind: 'finale', village: 'nether-creak' })
+  })
+})
+
+describe('great Wobbling on the Playtest page', () => {
+  it('has the bench at the other end once you have walked to the far end, the first time there', () => {
+    // 1. Set up: skip to the first time there, with the bench wherever it is
+    const { listen, goTo, shown } = skippedTo('great-wobbling')
+    listen()
+    const benchNow = () => rooms['great-wobbling'].things.filter(thing => thing.use.kind === 'bench' && isThere(shown().save, thing)).map(({ id }) => id)
+    const before = benchNow()
+
+    // 2. Do one thing: walk to the far end, over both of the bridges
+    goTo({ x: 35, y: 10 })
+
+    // 3. Check: the platform has gone down that end, and the bench has gone down after it
+    expect(shown().save.leans, STALE).toBe('right')
+    expect([before.length, benchNow().length]).toEqual([1, 1])
+    expect(benchNow()).not.toEqual(before)
+  })
+
+  it('takes you up the mountain when you press up, with something to do about it on the way', () => {
+    // 1. Set up: skip to the cable car, on a day when it blows
+    const { session, pass, shown } = skippedTo('cable-car')
+
+    // 2. Do one thing: press up, hear Morwenna out, and stand there
+    session.hold('test', 'up')
+    pass(0.5)
+    session.hold('test', null)
+    const goals = new Set<string>()
+    for (let step = 0; step < 60 && shown().room !== 'top-station'; step++) {
+      if (shown().line)
+        session.pressA()
+      goals.add(shown().goal)
+      pass(0.5)
+    }
+
+    // 3. Check: the line at the bottom said what to do about it, and it got to the top
+    expect(goals, STALE).toContain('Step to the high side')
+    expect(shown().room).toBe('top-station')
+  })
+
+  it('stands still when the last job is done and you go to the café, and the post comes by cable car from then on', () => {
+    // 1. Set up: skip to the last job, whichever of them it is
+    const { session, pass, listen, goTo, shown } = skippedTo('wobbling-last')
+
+    // 2. Do one thing: press A, and walk out to the café
+    const isStillBefore = isStandingStill(shown().save)
+    session.pressA()
+    pass(2)
+    listen()
+    const wayOut = rooms[shown().room].doors.find(({ to }) => to.room === 'great-wobbling')
+    if (wayOut)
+      goTo(wayOut.at[0]!)
+    goTo({ x: 22, y: 11 })
+    for (let step = 0; step < 60 && !shown().page; step++) {
+      listen()
+      pass(1)
+    }
+
+    const { page } = shown()
+    session.closePage()
+
+    // 3. Check: the page with the last scene on opened, it leaned before that and not after, and the reward is yours
+    expect(page, STALE).toEqual({ kind: 'finale', village: 'great-wobbling' })
+    expect([isStillBefore, isStandingStill(shown().save)]).toEqual([false, true])
+    expect(hasCablePost(shown().save)).toBe(true)
   })
 })
 

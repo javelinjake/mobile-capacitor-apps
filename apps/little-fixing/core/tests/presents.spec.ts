@@ -194,7 +194,7 @@ describe('everybody’s thanks', () => {
     expect(Math.min(...more)).toBeGreaterThanOrEqual(0)
   })
 
-  it.each([['much-rattling', 'rocking-horse', 'Olwen'], ['nether-creak', 'counting-frog', 'Dov']] as const)('can be the drawing that finishing %s gives you: a %s, for %s', (id, drawing, who) => {
+  it.each([['much-rattling', 'rocking-horse', 'Olwen'], ['nether-creak', 'counting-frog', 'Dov'], ['great-wobbling', 'fold-up-boat', 'Kit']] as const)('can be the drawing that finishing %s gives you: a %s, for %s', (id, drawing, who) => {
     // 1. Set up: that village with everything in but one small thing, and no drawings at all
     const theirsToMend = village.extras.filter(({ set }) => set === id).map(part => part.id)
     const before = quiet({ designs: [], fitted: fitted(...village.parts.map(part => part.id), ...theirsToMend.slice(1)) })

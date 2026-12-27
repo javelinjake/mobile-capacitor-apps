@@ -32,8 +32,6 @@ const POINTS_AT: Record<string, string[]> = {
   'second-place-cup': ['cup', 'second'],
   'giant-paper-clip': ['clip'],
 }
-/** Drawings that come from a village down the line that is not built yet. Take it out of here when its village is. */
-const STILL_TO_COME = ['fold-up-boat']
 const LOOKS_LIKE: Record<FinishId, string[]> = {
   silk: ['shiny'],
   wood: ['wood', 'wooden'],
@@ -63,7 +61,7 @@ export function checkPresents(village: Village): string[] {
   const canBeHad = [...given, ...village.quests.list.flatMap(({ gives }) => 'design' in gives ? [gives.design] : [])]
   return [
     ...[...new Set(given)].filter(id => !known.includes(id)).map(id => `there is no drawing called “${id}” in designs.json, and something gives you one`),
-    ...known.filter(id => canBeHad.includes(id) === STILL_TO_COME.includes(id)).map(id => canBeHad.includes(id) ? `${id} has somebody to give it to you now, so take it out of STILL_TO_COME` : `nothing gives you the drawing of ${id}`),
+    ...known.filter(id => !canBeHad.includes(id)).map(id => `nothing gives you the drawing of ${id}`),
     ...known.filter(id => !designWords[id]).map(id => `${id} has no words in story/designs.ts`),
     ...known.filter(id => wants.filter(([, wish]) => wish.design === id).length !== 1).map(id => `${id} should be what exactly one person would love`),
     ...[...new Set(parts.map(({ who }) => who))].filter(who => !presents.wants[who]).map(who => `there is nothing ${who} would love`),

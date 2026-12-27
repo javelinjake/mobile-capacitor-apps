@@ -1,6 +1,6 @@
 import type { Box, Save } from '@ld/little-fixing-core'
 import type { Ref } from 'react'
-import { boxPays, boxStage, canOrder, noteFor, onTheStep, onTheWay, pounds, village, whichMorning } from '@ld/little-fixing-core'
+import { boxPays, boxStage, canOrder, noteFor, onTheStep, onTheWay, pounds, village, whenItIs } from '@ld/little-fixing-core'
 import { useEffect, useRef, useState } from 'react'
 import { QueueList } from '@/components/plate/QueueList'
 import { boxName, listOf } from '@/lib/several'
@@ -26,7 +26,7 @@ function Slips({ save, onSlip }: { save: Save, onSlip: () => void }) {
   const [next] = onTheWay(save)
   return (
     <div className="mt-1 flex items-center justify-between gap-2">
-      <p>{onTheStep(save).length > 0 ? 'There’s a parcel on your step.' : next ? `The van comes ${whichMorning(save.day, next.day)}.` : 'Need filament yourself?'}</p>
+      <p>{onTheStep(save).length > 0 ? 'There’s a parcel on your step.' : next ? `${next.minute ? 'Your parcel' : 'The van'} comes ${whenItIs(save.day, next)}.` : 'Need filament yourself?'}</p>
       <button type="button" className="btn btn-outline shrink-0 px-3" onClick={onSlip}>Order some</button>
     </div>
   )

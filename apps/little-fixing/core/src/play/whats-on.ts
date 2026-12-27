@@ -96,7 +96,8 @@ function parcels(save: Save, day: number): OnADay[] {
   const coming = onTheWay(save).filter(due => due.day === day)
   return [
     ...(waiting.length > 0 ? [{ kind: 'parcel' as const, count: waiting.length, isHere: true, minute: DAY_STARTS }] : []),
-    ...(coming.length > 0 ? [{ kind: 'parcel' as const, count: coming.length, isHere: false, minute: coming[0]!.minute ?? DAY_STARTS }] : []),
+    // Pat's van is first thing and the cable car is in the evening, so one of each is two things to look forward to.
+    ...[...new Set(coming.map(({ minute }) => minute ?? DAY_STARTS))].map(minute => ({ kind: 'parcel' as const, count: coming.filter(due => (due.minute ?? DAY_STARTS) === minute).length, isHere: false, minute })),
   ]
 }
 

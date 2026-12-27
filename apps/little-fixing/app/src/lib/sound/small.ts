@@ -6,6 +6,7 @@ import type { CreakSound } from './small-creak'
 import type { HouseSound } from './small-house'
 import type { PierSound } from './small-pier'
 import type { PlateSound } from './small-plate'
+import type { WobbleSound } from './small-wobble'
 import { addTone, clipSamples, SYNTH_SAMPLE_RATE, synthNoise } from '@ld/game'
 import { addCall, addHush, away } from './draw'
 import { APART_DRAWINGS } from './small-apart'
@@ -16,6 +17,7 @@ import { CREAK_DRAWINGS } from './small-creak'
 import { HOUSE_DRAWINGS } from './small-house'
 import { PIER_DRAWINGS } from './small-pier'
 import { PLATE_DRAWINGS } from './small-plate'
+import { WOBBLE_DRAWINGS } from './small-wobble'
 
 /** Every short sound, drawn from arithmetic, so there is no file to load. None is as good as the click, on purpose. */
 export interface Drawing {
@@ -168,7 +170,7 @@ const STEPS: Record<Ground, (foot: number) => Drawing> = {
   sand: foot => step({ hertz: 110, gain: 0.015 }, { hertz: 1500, gain: 0.03, seconds: 0.08 }, foot),
 }
 
-export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'stamp' | 'van' | 'parcel' | 'horn' | 'train' | 'cups' | 'bong' | `step-${Ground}` | BenchSound | ApartSound | BeachSound | BigDaySound | CreakSound | HouseSound | PierSound | PlateSound
+export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'stamp' | 'van' | 'parcel' | 'horn' | 'train' | 'cups' | 'bong' | `step-${Ground}` | BenchSound | ApartSound | BeachSound | BigDaySound | CreakSound | WobbleSound | HouseSound | PierSound | PlateSound
 
 /** What there is to load, by name. A step has two, one for each foot. */
 export const DRAWINGS: Readonly<Record<string, Drawing>> = {
@@ -191,6 +193,7 @@ export const DRAWINGS: Readonly<Record<string, Drawing>> = {
   ...APART_DRAWINGS,
   ...BEACH_DRAWINGS,
   ...CREAK_DRAWINGS,
+  ...WOBBLE_DRAWINGS,
   ...HOUSE_DRAWINGS,
   ...PIER_DRAWINGS,
   ...PLATE_DRAWINGS,

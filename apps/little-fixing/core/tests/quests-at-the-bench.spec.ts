@@ -198,6 +198,14 @@ describe('what the bench wants to know about them', () => {
       'loom': 'Draw the loom gears',
       // It is a big one, and there is nowhere to print it yet.
       'mill-wheel': 'Saving up for a large printer, £400',
+      'coat-hooks': 'Decide which way up to print the coat hooks',
+      'ski-lift-gate': 'Work out how the gate gears turn',
+      'handrail-joints': 'Decide which way up to print the joints',
+      'telescope-clamp': 'Decide which way up to print the clamp',
+      'cable-car-strap': 'Decide which way up to print the strap',
+      'picnic-box-latch': 'Draw the latch',
+      'stilt-braces': 'Saving up for a large printer, £400',
+      'cable-car': 'Saving up for a large printer, £400',
     })
   })
 

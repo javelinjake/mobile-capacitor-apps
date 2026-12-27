@@ -64,6 +64,10 @@ const GOES: Record<string, Goes> = {
   // Nether Creak.
   'oar-collar': over(wood, rings),
   'mill-wheel': { ...over(steel, hollow(0.2, steel[3])), isGear: true },
+
+  // Great Wobbling.
+  'cocoa-tap': over(brass, hollow(0.5, brass[3])),
+  'cable-car': { ...over(steel, hollow(0.14, steel[3])), isGear: true },
 }
 
 /** A plain steel pin, for a part nobody has drawn yet. */

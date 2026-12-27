@@ -7,6 +7,7 @@ import { boxesToLay, canFind, canOrder, canRide, decodeSave, doorTowards, everyP
 import { expect } from 'vitest'
 import { createBeachcomber, sortTen } from './beachcomber'
 import { playTheBigDay, printForTheDay } from './big-day-hands'
+import { rideOut } from './cable-car-hands'
 import { createGivingHand } from './giving-hand'
 import { createHand } from './hand'
 import { createPierHand } from './pier-hand'
@@ -258,6 +259,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
         tap(door.at[0]!)
         until(() => session.dark === 0, 2)
         deal()
+        rideOut(session, { until, deal })
       }
       if (shown().room === from)
         throw new Error(`Cannot get out of ${from} to ${door.to.room}: at ${shown().at.x},${shown().at.y}, ${around()}`)
@@ -464,7 +466,9 @@ export function playToTheEnd(session: Session, options: RobotOptions = {}) {
   let leastCash = Number.POSITIVE_INFINITY
   let mostJobs = 0
   const parcels = new Set<string>()
-  for (let turn = 0; turn < 6000 && !save().seen.includes(THE_END) && save().day < 60; turn++) {
+  // The light never waits for a village, and nor does the last village stop because the light is on.
+  const isFinished = () => save().seen.includes(THE_END) && (!options.goesDownTheLine || villages.every(({ id }) => save().seen.includes(`${id}-mended`)))
+  for (let turn = 0; turn < 6000 && !isFinished() && save().day < 60; turn++) {
     try {
       robot.doSomething()
     }

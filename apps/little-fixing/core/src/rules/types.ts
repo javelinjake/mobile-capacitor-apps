@@ -11,7 +11,7 @@ export type { Part }
 /** Everywhere you can get to on foot. */
 export type NearbyId = 'home' | 'street' | 'harbour' | 'allotments' | 'pier' | 'station' | 'works' | 'observatory' | 'lighthouse'
 /** Down the line, by railcar. Each is an area, the room the railcar stops in and the workbench there, all by the one name. */
-export type VillageId = 'much-rattling' | 'nether-creak'
+export type VillageId = 'much-rattling' | 'nether-creak' | 'great-wobbling'
 export type AreaId = NearbyId | VillageId
 export type PlaceId = 'box-room' | 'garage' | 'shop' | 'works-1' | 'works-2' | 'works-3'
 export type PlasticId = 'PLA' | 'PETG' | 'TPU' | 'ASA' | 'Nylon'
@@ -19,6 +19,7 @@ export type PlasticId = 'PLA' | 'PETG' | 'TPU' | 'ASA' | 'Nylon'
 export type VillagePerson
   = | 'Hilda' | 'Cyril' | 'Bea'
     | 'Perpetua' | 'Osk' | 'Jory'
+    | 'Morwenna' | 'Stan' | 'Dot'
 export type Who
   = | 'Bex' | 'Len' | 'Pat' | 'Wren' | 'Marta' | 'Dev' | 'Mrs Lall' | 'Sunita' | 'Noor' | 'Mags' | 'Dov' | 'Kit'
     | 'Fitz' | 'Joyce' | 'Arthur' | 'Tomasz' | 'Ines' | 'Olwen' | 'Mr Cole' | 'Ida'
@@ -36,6 +37,8 @@ export type Mistake = 'too-tight' | 'too-loose' | 'snapped' | 'sticks-out' | 'ba
 export type BenchResult = 'neat' | 'fine' | Mistake
 /** The things to mend that are not among the sixty. */
 export type SetId = 'house' | 'quests' | 'much-rattling' | 'nether-creak' | 'great-wobbling' | 'other-light' | 'away'
+/** Which way Great Wobbling is leaning: to whichever side you are on. */
+export type Lean = 'left' | 'level' | 'right'
 /** Where a travelling printer plugs in. */
 export type BenchId = 'harbour' | 'allotments' | 'station' | 'observatory' | VillageId
 
@@ -153,7 +156,7 @@ export interface Rules {
   daylight: Record<Month, Daylight>
   /** Things fitted in a plastic before the handheld can be printed in it. */
   shells: { partsForOne: number }
-  /** Filament by van. `percentOff` is off what a spool costs over the counter. An order before `vanGoes` comes the next morning. */
+  /** Filament by van. `percentOff` is off what a spool costs over the counter. An order before `vanGoes` comes the next morning, or the same evening once it comes by cable car. */
   deliveries: { fromDay: number, spoolsGoIn: number, mostSpools: number, percentOff: number, vanCosts: number, /** Minutes since midnight. */ vanGoes: number }
   /** One spool in every so many over a counter is free. */
   stamps: { freeSpoolEvery: number }
@@ -475,6 +478,8 @@ export interface Save {
   goes: Partial<Record<GameId, Go>>
   /** The printer that runs off the mill at Nether Creak, by its id. Nothing until there is a wire, or when that printer has gone. */
   wire: string | null
+  /** Which way Great Wobbling was leaning when you were last there. Its workbench is on a trolley, and is at that end of it. */
+  leans: Lean
 }
 
 /** Why a print cannot start. */

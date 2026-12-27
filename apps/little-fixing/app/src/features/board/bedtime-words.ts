@@ -89,7 +89,9 @@ export function worthKnowing(save: Save): string[] {
   const tomorrow = save.day + 1
   const inTheBox = Object.values(save.stock).reduce((sum, count) => sum + count, 0)
   const parcels = save.carrying.filter(print => print.for).length
-  const van = onTheWay(save).filter(({ day }) => day === tomorrow).reduce((sum, delivery) => sum + spoolsOn(delivery), 0)
+  const comingBy = (isByCable: boolean) => onTheWay(save).filter(({ day, minute }) => day === tomorrow && (minute !== undefined) === isByCable).reduce((sum, delivery) => sum + spoolsOn(delivery), 0)
+  const van = comingBy(false)
+  const cable = comingBy(true)
   const away = villages.find(({ id }) => stallsDownTheLine(save).some(({ area, day }) => area === id && day === dayName(tomorrow)))
   const inWindow = save.patsWindow.slice(0, windowHolds(save)).filter(key => key !== null)
   const known: [boolean, string][] = [
@@ -97,6 +99,7 @@ export function worthKnowing(save: Save): string[] {
     [isAtHomeNow(save) && inTheBox > 0, 'The stall’s still open, until ten. Going to bed shuts it for this week.'],
     [parcels > 0, `You’ve still got ${number(parcels, 'parcel', 'parcels')} to post. ${parcels === 1 ? 'It’ll' : 'They’ll'} keep.`],
     [van > 0, `The van’s bringing ${number(van, 'spool', 'spools')} in the morning.`],
+    [cable > 0, `${number(cable, 'spool is', 'spools are')} coming over by cable car tomorrow evening.`],
     ...regularsFor(save).filter(({ day }) => day === dayName(tomorrow)).map((regular): [boolean, string] => [true, COMING[regular.reward]!]),
     [isSaturday(tomorrow) && pitchToday({ ...save, day: tomorrow }) !== null, inTheBox > 0 ? `${saturday(tomorrow)} ${inTheBox === 1 ? 'There’s' : 'There are'} ${number(inTheBox, 'thing', 'things')} in the box for the stall.` : `${saturday(tomorrow)} There’s nothing in the box for the stall yet.`],
     [away !== undefined, inTheBox > 0 ? `Tomorrow’s ${dayName(tomorrow)}. ${inTheBox === 1 ? 'There’s' : 'There are'} ${number(inTheBox, 'thing', 'things')} in the box for your table at ${away?.name}.` : `Tomorrow’s ${dayName(tomorrow)}, and there’s nothing in the box for your table at ${away?.name} yet.`],

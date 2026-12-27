@@ -1,3 +1,4 @@
+import { greatWobbling } from './great-wobbling'
 import { muchRattling } from './much-rattling'
 import { netherCreak } from './nether-creak'
 
@@ -5,4 +6,5 @@ import { netherCreak } from './nether-creak'
 export const villagePlaces = {
   ...muchRattling,
   ...netherCreak,
+  ...greatWobbling,
 }

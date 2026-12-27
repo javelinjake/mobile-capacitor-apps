@@ -1,11 +1,11 @@
-import type { RoomId } from '@ld/little-fixing-core'
+import type { RoomId, VillageId } from '@ld/little-fixing-core'
 import type { playerOf } from '../play'
 import type { RobotOptions } from '../robot'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { bigDayFor, bigDays, canGo, canPlay, canRide, DAY_STARTS, DAYS_IN_A_MONTH, GAMES, hasBeenTo, isForJob, isPartyTonight, isVillage, kerb, onTheStep, PARTY_OPENS, pitchToday, questsOffered, questTaken, readyFor, ROOM_OF, rooms, underWay, village, waitingAtHome } from '@ld/little-fixing-core'
+import { bigDayFor, bigDays, canGo, canPlay, canRide, DAY_STARTS, DAYS_IN_A_MONTH, GAMES, hasBeenTo, hasStrap, isForJob, isPartyTonight, isPutRight, isVillage, kerb, onTheStep, partsOf, PARTY_OPENS, pitchToday, questsOffered, questTaken, readyFor, ROOM_OF, rooms, underWay, village, villageCalled, waitingAtHome } from '@ld/little-fixing-core'
 import { goToTomorrow } from '@/features/playtest/helpers'
-import { goAt, standAtThing, standByAnybody } from './on-foot'
+import { goAt, standAtThing, standByAnybody, standUnder } from './on-foot'
 
 type Player = ReturnType<typeof playerOf>
 const NOON = 12 * 60
@@ -39,7 +39,9 @@ export const STORIES: Record<string, Story> = {
   },
   'everything there is': {
     robot: { answer: 0, goesDownTheLine: true, goesToTheBeach: true },
-    moments: ['tide-line', 'belt', 'side-quests', 'railcar', 'much-rattling', 'nether-creak', 'ferry', 'flag', 'mill-wheel'],
+    moments: ['tide-line', 'belt', 'side-quests', 'railcar', 'much-rattling', 'nether-creak', 'ferry', 'flag', 'mill-wheel', 'great-wobbling', 'cable-car', 'wobbling-last'],
+    // The last village is more than anybody gets through before the light is on.
+    playsOn: true,
   },
   /** Never misses a kerb day, and makes something for everybody out of what comes of it. */
   'a drawing of everything': {
@@ -54,9 +56,28 @@ export const STORIES: Record<string, Story> = {
   },
 }
 
-/** With this in your pocket and nobody talking, somewhere in Nether Creak. */
-const inTheCreakWith = (part: string, room = 'nether-creak') => ({ save, room: here, line, page, isRiding }: Shown) => here === room && line === null && page === null && !isRiding && save.carrying.some(isForJob(part))
+/** With this in your pocket and nobody talking, somewhere down the line. */
+const inVillageWith = (part: string, room: RoomId) => ({ save, room: here, line, page, isRiding }: Shown) => here === room && line === null && page === null && !isRiding && save.carrying.some(isForJob(part))
+const inTheCreakWith = (part: string, room: RoomId = 'nether-creak') => inVillageWith(part, room)
+const leftIn = (id: VillageId, { save }: Shown) => partsOf(villageCalled(id)).filter(part => !isPutRight(village, save, part))
 const toFit = (part: string) => (game: Player) => standAtThing(game, ({ use }) => use.kind === 'part' && use.part === part)
+
+/** It gets there after tea. Going first thing, there is a day to look round in. Whoever says hello as you step off has said it. */
+function onFirstRailcarTo(id: VillageId): PlayedOn {
+  return {
+    when: ({ save, room, line, page, isRiding }) => line === null && page === null && !isRiding && !isVillage(rooms[room].area) && save.minute < 10 * 60 && canRide(save, id) && !hasBeenTo(save, id),
+    then: ({ session, shown, pass }) => {
+      session.catchRailcar(id)
+      for (let frame = 0; frame < 60 * 60 && shown().room !== id; frame++) {
+        if (shown().line)
+          session.pressA()
+        pass(1 / 60)
+      }
+      // A does nothing until it is light again.
+      pass(1)
+    },
+  }
+}
 
 /** Somewhere it can be played on from: awake, with nobody talking and no page open. */
 const isFree = ({ line, page, save }: Shown) => save.minute === DAY_STARTS || (line === null && page === null)
@@ -151,19 +172,20 @@ export const FROM_THERE: Partial<Record<MomentId, PlayedOn>> = {
       session.closePage()
     },
   },
-  /** It gets there after tea. Going first thing, there is a day to look round in. Osk says hello as you step off, so that has been said. */
-  'nether-creak': {
-    when: ({ save, room, line, page, isRiding }) => line === null && page === null && !isRiding && !isVillage(rooms[room].area) && save.minute < 10 * 60 && canRide(save, 'nether-creak') && !hasBeenTo(save, 'nether-creak'),
-    then: ({ session, shown, pass }) => {
-      session.catchRailcar('nether-creak')
-      for (let frame = 0; frame < 60 * 60 && shown().room !== 'nether-creak'; frame++) {
-        if (shown().line)
-          session.pressA()
-        pass(1 / 60)
-      }
-      // A does nothing until it is light again.
-      pass(1)
+  'nether-creak': onFirstRailcarTo('nether-creak'),
+  'great-wobbling': onFirstRailcarTo('great-wobbling'),
+  /** It taps the car from wherever it is, and has gone up before it has stopped. */
+  'cable-car': {
+    when: ({ room, save, line, page, isRiding }) => room === 'great-wobbling' && line === null && page === null && !isRiding && save.minute < 15 * 60 && !hasStrap(save) && !save.seen.includes('about-the-top'),
+    then: game => standUnder(game, rooms['great-wobbling'].doors.find(({ rides }) => rides)!.at[0]!),
+  },
+  /** The braces are what the story ends with, and there can still be a job or two to do after them, so it is whichever is last. */
+  'wobbling-last': {
+    when: (shown) => {
+      const [last, another] = leftIn('great-wobbling', shown)
+      return last !== undefined && another === undefined && inVillageWith(last, ROOM_OF[last]!)(shown)
     },
+    then: game => toFit(leftIn('great-wobbling', game.shown())[0]!)(game),
   },
   /** It walks round by the bridge, and has everything in as soon as it is beside it. */
   'ferry': {

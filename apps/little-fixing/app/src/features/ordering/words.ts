@@ -1,5 +1,5 @@
 import type { Delivery, FinishId, PlasticId, Save, Slip, Village } from '@ld/little-fixing-core'
-import { billFor, capital, comesOn, dayName, finishCalled, inWords, onTheStep, onTheWay, pounds, printsInASpool, spoolsOn, whichMorning, whyNotOrder } from '@ld/little-fixing-core'
+import { billFor, capital, comesAt, comesOn, dayName, finishCalled, hasCablePost, inWords, onTheStep, onTheWay, pounds, printsInASpool, spoolsOn, whenItIs, whyNotOrder } from '@ld/little-fixing-core'
 
 /** What the slip for the van and the parcel on the step say. The rules do the sums. */
 
@@ -41,6 +41,8 @@ export function contents(village: Village, save: Pick<Save, 'rewards'>, delivery
 /** When it would come if you ordered now, first thing on the page. */
 export function whenItComes(village: Village, save: Save): string {
   const day = comesOn(village, save)
+  if (hasCablePost(save))
+    return day === save.day ? 'Order by five, and it’s on your step at seven this evening.' : 'The last basket’s gone. Order now, and it’s on your step at seven tomorrow evening.'
   return day === save.day + 1
     ? 'Order by five, and it’s on your step at seven tomorrow.'
     : `The van’s gone for today. Order now, and it’s on your step at seven on ${dayName(day)}.`
@@ -50,7 +52,7 @@ export function whenItComes(village: Village, save: Save): string {
 export function alreadyOrdered(village: Village, save: Save): { id: string, words: string }[] {
   return [
     ...onTheStep(save).slice(0, 1).map(({ id }) => ({ id, words: 'There’s a parcel on your step now.' })),
-    ...onTheWay(save).map(delivery => ({ id: delivery.id, words: `Coming ${whichMorning(save.day, delivery.day)}: ${contents(village, save, delivery)}.` })),
+    ...onTheWay(save).map(delivery => ({ id: delivery.id, words: `Coming ${whenItIs(save.day, delivery)}: ${contents(village, save, delivery)}.` })),
   ]
 }
 
@@ -68,15 +70,19 @@ function savingWords(village: Village, slip: Slip): string {
   return saves > 0 ? ` That’s ${pounds(saves)} less than over a counter.` : ''
 }
 
+/** Who is bringing it, at the top of the slip. */
+export const broughtBy = (save: Pick<Save, 'rewards'>) => hasCablePost(save) ? 'Post by cable car' : 'Pat’s van'
+
 /** The bill, over the buttons. Nothing asked for yet, it says how the van works. */
-export function billWords(village: Village, slip: Slip): string {
+export function billWords(village: Village, save: Pick<Save, 'rewards'>, slip: Slip): string {
   const { spoolsGoIn, mostSpools, vanCosts } = village.rules.deliveries
+  const carrier = hasCablePost(save) ? 'basket' : 'van'
   const count = spoolsOn(slip)
   if (count === 0)
-    return `Spools go in ${spoolsGoIn === 3 ? 'threes' : `lots of ${spoolsGoIn}`}, any mix. The van’s ${pounds(vanCosts)}, however many.`
+    return `Spools go in ${spoolsGoIn === 3 ? 'threes' : `lots of ${spoolsGoIn}`}, any mix. The ${carrier}’s ${pounds(vanCosts)}, however many.`
   const bill = billFor(village, slip)
   const full = count === mostSpools ? ' That’s a full slip.' : ''
-  return `${spools(count)}, ${pounds(bill.spools)}, and ${pounds(bill.van)} for the van.${savingWords(village, slip)}${full}`
+  return `${spools(count)}, ${pounds(bill.spools)}, and ${pounds(bill.van)} for the ${carrier}.${savingWords(village, slip)}${full}`
 }
 
 /** What the button at the foot says, and whether there is anything to press it for. */
@@ -86,7 +92,7 @@ export function orderButton(village: Village, save: Save, slip: Slip): { words: 
   const count = spoolsOn(slip)
   const { altogether } = billFor(village, slip)
   switch (reason) {
-    case null: return { words: `Order, ${pounds(altogether)}`, under: `Comes ${whichMorning(save.day, comesOn(village, save))}`, isReady: true }
+    case null: return { words: `Order, ${pounds(altogether)}`, under: `Comes ${whenItIs(save.day, comesAt(village, save))}`, isReady: true }
     case 'not-in-threes': {
       const more = spoolsGoIn - count % spoolsGoIn
       return { words: `${capital(inWords(more))} more`, under: `${more === 1 ? 'makes' : 'make'} ${inWords(count + more)}`, isReady: false }

@@ -35,6 +35,23 @@
         "reward": "mill-power",
         "printerTakes": 50
       }
+    },
+    {
+      "id": "great-wobbling",
+      "name": "Great Wobbling",
+      "from": 43,
+      "rooms": ["great-wobbling", "spirit-level", "top-station"],
+      "people": ["Dot", "Stan", "Morwenna"],
+      "jobsAtOnce": 3,
+      "opensSideAt": 4,
+      "jobs": ["table-feet", "coat-hooks", "ski-lift-gate", "cocoa-tap", "handrail-joints", "snow-shovel-edge"],
+      "side": ["telescope-clamp", "cable-car-strap", "picnic-box-latch"],
+      "big": ["stilt-braces", "cable-car"],
+      "gives": {
+        "design": "fold-up-boat",
+        "reward": "cable-post",
+        "postComes": 1140
+      }
     }
   ]
 }

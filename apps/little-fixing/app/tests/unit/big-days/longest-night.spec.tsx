@@ -208,9 +208,9 @@ describe('the village on the Longest Night', () => {
     // 2. Do one thing: look for the one jar beside each
     const dark = out.filter(([room, part]) => places[room].sprites.filter(({ name }) => name === `big-${ID}-jar-${part}`).length !== 1)
 
-    // 3. Check: nothing is left in the dark, and Nether Creak’s bell was one of them
+    // 3. Check: nothing is left in the dark, and Nether Creak’s bell and Great Wobbling’s winch were among them
     expect(dark).toEqual([])
-    expect(out.map(([, part]) => part)).toContain('ferry-bell-bracket')
+    expect(out.map(([, part]) => part)).toEqual(expect.arrayContaining(['ferry-bell-bracket', 'cable-car']))
   })
 
   it('has a star on its tree that night and the day after, and Dov’s lobster if you never came', () => {

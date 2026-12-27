@@ -4,10 +4,12 @@ import { addFinish, finishCalled } from './finishes'
 import { canGo } from './jobs'
 import { hasStall } from './printing'
 import { bank } from './takings'
+import { villages } from './villages'
 
 /**
  * Filament by van. You fill in one of Pat's slips in the notebook, pay for it there and then, and it is on your step in
- * the morning, where it waits for as long as you like: it never gets wet and nobody takes it.
+ * the morning, where it waits for as long as you like: it never gets wet and nobody takes it. Once Great Wobbling stands
+ * still it comes over by cable car, the same evening.
  */
 
 /** The scene where Pat tells you about it. There is nothing to fill in until then. */
@@ -37,9 +39,23 @@ export function finishesByVan({ finishes }: Village, save: Save): (Finish & { co
   return hasStall(save) || save.designs.length > 0 ? finishes.filter((finish): finish is Finish & { costs: number } => finish.costs !== undefined) : []
 }
 
-/** The morning it would come if you ordered this minute. The van goes at five, and after that it is the one after. */
-export function comesOn({ rules }: Village, { day, minute }: Pick<Save, 'day' | 'minute'>): number {
-  return minute < rules.deliveries.vanGoes ? day + 1 : day + 2
+export const CABLE_POST = 'cable-post'
+/** Minutes since midnight. */
+const CABLE_COMES = villages.find(({ gives }) => gives.reward === CABLE_POST)!.gives.postComes!
+
+export const hasCablePost = ({ rewards = [] }: Partial<Pick<Save, 'rewards'>>): boolean => rewards.includes(CABLE_POST)
+
+type Ordering = Pick<Save, 'day' | 'minute'> & Partial<Pick<Save, 'rewards'>>
+
+/** The day it would come if you ordered this minute. Pat’s post goes at five, and after that it is a day later. */
+export function comesOn({ rules }: Village, save: Ordering): number {
+  const isInTime = save.minute < rules.deliveries.vanGoes
+  return save.day + (hasCablePost(save) ? 0 : 1) + (isInTime ? 0 : 1)
+}
+
+/** The same, with the time of day when it is not first thing. */
+export function comesAt(village: Village, save: Ordering): Pick<Delivery, 'day' | 'minute'> {
+  return { day: comesOn(village, save), ...(hasCablePost(save) ? { minute: CABLE_COMES } : {}) }
 }
 
 const total = (counts: Partial<Record<string, number>>) => Object.values(counts).reduce<number>((sum, count) => sum + (count ?? 0), 0)
@@ -96,7 +112,7 @@ export function whyNotOrder(village: Village, save: Save, slip: Slip): WhyNotOrd
 /** What the ledger calls them. */
 const BY_VAN = 'Spool by van'
 
-/** The money goes now, and the spools come in the morning. */
+/** The money goes now, and the spools come in the morning, or this evening. */
 export function placeOrder(village: Village, save: Save, slip: Slip): Save {
   if (whyNotOrder(village, save, slip))
     return save
@@ -104,7 +120,7 @@ export function placeOrder(village: Village, save: Save, slip: Slip): Save {
   const finishes = some(slip.finishes)
   const delivery: Delivery = {
     id: nextId(save),
-    day: comesOn(village, save),
+    ...comesAt(village, save),
     spools: some(slip.spools),
     ...(total(finishes) > 0 ? { finishes } : {}),
   }
