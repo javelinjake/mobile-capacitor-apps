@@ -120,7 +120,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
       facing: walker.facing,
       line: talk.line,
       hint: talk.isOn ? null : isSitting ? 'Stand up' : crossing.isOn || cableCar.isOn ? null : inFront.hint,
-      goal: way.words,
+      goal: cableCar.goal ?? way.words,
       following: way.following,
       page: talk.isOn ? null : pages.top,
       isSitting,

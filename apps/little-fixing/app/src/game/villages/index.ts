@@ -1,6 +1,6 @@
 import type { Shown } from '../shown'
 import type { SoundName } from '@/lib/sound'
-import { goingOver } from './great-wobbling'
+import { basketComing, goingOver } from './great-wobbling'
 import { trainStarting } from './much-rattling'
 import { settingOff } from './nether-creak'
 
@@ -9,6 +9,7 @@ const noises: ((before: Pick<Shown, 'save' | 'room' | 'page' | 'crossing'>, now:
   trainStarting,
   settingOff,
   goingOver,
+  basketComing,
 ]
 
 export const villageNoises = (before: Shown, now: Shown): SoundName[] => noises.flatMap(noise => noise(before, now))

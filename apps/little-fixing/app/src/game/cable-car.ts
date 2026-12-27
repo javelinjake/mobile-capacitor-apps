@@ -124,6 +124,9 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
       step(x + 0.5 < middle ? 'left' : 'right')
     },
 
+    /** What to do about it, on the line at the bottom, for as long as there is anything to do. */
+    get goal(): string | null { return trip && !trip.ride.isSteady ? 'Step to the high side' : null },
+
     /** For somebody who cannot see which way it has tipped. */
     get words(): string | null {
       if (!trip)

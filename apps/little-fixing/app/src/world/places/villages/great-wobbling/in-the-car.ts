@@ -6,12 +6,14 @@ import { rooms, TILE } from '@ld/little-fixing-core'
 import { CAR, CLIMB, DOCK } from '../../../art/villages/great-wobbling/layout'
 import { TIPS } from '../../../art/villages/great-wobbling/machinery'
 
-/** Where the cable car is, the middle of its floor, and the feet of whoever is in it, in art pixels. */
-export interface InTheCar { car: NonNullable<Moment['car']>, middle: Tile, you: Feet, morwenna: Feet | null }
+/** Where the cable car is, the middle of its floor, how much more there is to see beyond the deck from up there, and the feet of whoever is in it. All in art pixels. */
+export interface InTheCar { car: NonNullable<Moment['car']>, middle: Tile, aside: number, you: Feet, morwenna: Feet | null }
 
 /** How far you can go from the middle of it, and where Morwenna stands, out of your way. */
 const REACH = 13
-const DRIVES = { x: 0, up: 4 }
+const DRIVES = { x: 0, up: 5 }
+/** The mountain goes on past the edge of the deck. Sideways, that keeps the car out from under the buttons. */
+const BEYOND = 40
 /** In front of the back of the car, and behind the front of it. */
 const BETWEEN = DOCK.feet - 0.3
 /** Looks of the car from level to right over. */
@@ -40,6 +42,7 @@ export function inTheCar(trip: CableCar['trip']): InTheCar | null {
   const between = (from: Tile, to: Feet): Feet => aboard === 1 ? to : { x: Math.round(from.x + (to.x - from.x) * aboard), y: Math.round(from.y + (to.y - from.y) * aboard), depth: aboard > 0.5 ? BETWEEN : undefined }
   return {
     car,
+    aside: Math.round(BEYOND * aboard),
     you: between(landing, floor(across * REACH, 0)),
     middle: between(landing, { x: DOCK.x + car.x, y: DOCK.feet + car.y - CAR.floor }),
     morwenna: isDriven ? between(dock, floor(DRIVES.x, DRIVES.up)) : null,

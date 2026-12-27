@@ -48,7 +48,7 @@ function isJustNeat(before: Save, after: Save): boolean {
   })
 }
 
-/** What is on the step that came in it. Fitz walks round with his, the night boats have no engine you would hear up here, and the cable car has only a bell. */
+/** What is on the step that came in it. Fitz walks round with his, the night boats have no engine you would hear up here, and a basket on a cable has a bell of its own. */
 const fromTheVan = (save: Save) => onTheStep(save).filter(parcel => parcel.minute === undefined && !broughtBy(save, parcel)).length
 
 /** Listens to a game, and plays what happens in it. It changes nothing. When things should be calm, no print is made over again. */

@@ -56,7 +56,7 @@ export function createCrowd(scene: Phaser.Scene) {
 
   return {
     stand,
-    /** `wants` is whoever has something to tell you. `faces` is where somebody looks, if not where they were looking. */
+    /** `wants` is whoever has something to tell you, which waits until they are back on the ground. `faces` is where somebody looks, if not where they were looking. */
     draw(actors: readonly Actor[], { now, stretch, isCalm, wants, faces, seatAt, afloat }: {
       now: number
       stretch: number
@@ -77,11 +77,11 @@ export function createCrowd(scene: Phaser.Scene) {
       actors.forEach((actor, index) => {
         const isWalking = actor.along < 1
         const step = stepOf(isWalking, actor.along, actor.steps) ?? (isBlinking(now, index * 1.7 + 1.7) ? 'blink' : 'stand')
-        const feet = afloat?.(actor.who) ?? feetOn(between(actor))
+        const feet: Feet = afloat?.(actor.who) ?? feetOn(between(actor))
         // Up on to a seat, or down off it, a bit at a time.
         const up = Math.round(seatAt(actor.from) + (seatAt(actor.at) - seatAt(actor.from)) * actor.along)
         const { want } = stand(actor.who, isWalking ? actor.facing : faces(actor) ?? actor.facing, step, feet, stretch, up)
-        want.setVisible(wants.includes(actor.who)).setPosition(feet.x, feet.y - up - 30 + (isCalm ? 0 : Math.round(Math.sin(now * 3 + index))))
+        want.setVisible(wants.includes(actor.who) && feet.depth === undefined).setPosition(feet.x, feet.y - up - 30 + (isCalm ? 0 : Math.round(Math.sin(now * 3 + index))))
       })
     },
   }

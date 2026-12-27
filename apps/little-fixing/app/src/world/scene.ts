@@ -131,7 +131,7 @@ export class VillageScene extends Phaser.Scene {
     const { width, height } = this.scale
     // In the cable car it keeps the car in the middle and not you, or the whole mountain would go from side to side as you do.
     const middle = this.inTheCar?.middle ?? you
-    const look = cameraAt({ ...bounds, height: bounds.height + (hasWayOutBelow ? this.options.bottomRoom() : 0) }, { width, height }, { x: middle.x, y: middle.y - 12 })
+    const look = cameraAt({ ...bounds, width: bounds.width + (this.inTheCar?.aside ?? 0), height: bounds.height + (hasWayOutBelow ? this.options.bottomRoom() : 0) }, { width, height }, { x: middle.x, y: middle.y - 12 })
     this.lift.to = session.isTalking ? this.liftNow(you.y - look.y, look.y, height) : 0
     const view = { x: look.x + Math.round(this.aside), y: look.y + Math.round(this.lift.now) + shakeAt(now, !isCalm && !!stage.place.shakes?.(session.save)), width, height }
     this.cameras.main.setScroll(view.x, view.y)

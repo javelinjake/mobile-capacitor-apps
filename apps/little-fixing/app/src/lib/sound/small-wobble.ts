@@ -2,7 +2,7 @@ import type { Drawing } from './small'
 import { addTone } from '@ld/game'
 import { addCall, addHush } from './draw'
 
-/** The short sounds of Great Wobbling: the whole village going over, and a cable car. */
+/** The short sounds of Great Wobbling: the whole village going over, a cable car, and the post that comes by it. */
 
 /** Three decks, one after another, and something in the café that rolls. */
 function drawLean(samples: Float32Array) {
@@ -21,7 +21,17 @@ function drawCableCar(samples: Float32Array) {
     addTone(samples, { at: 0.5 + wheel * 0.29, seconds: 0.06, frequency: wheel % 2 === 0 ? 640 : 560, slideTo: 430, gain: 0.06, decay: 70 })
 }
 
+/** Two rings of a very small bell, and a creak of wicker: there is something of yours at the end of the cable. */
+function drawBasket(samples: Float32Array) {
+  for (const [at, frequency] of [[0, 1568], [0.24, 1976]] as const) {
+    addTone(samples, { at, seconds: 0.7, frequency, gain: 0.12, decay: 7 })
+    addTone(samples, { at, seconds: 0.3, frequency: frequency * 2.76, gain: 0.03, decay: 16 })
+  }
+  addHush(samples, { at: 0.5, seconds: 0.35, gain: 0.05, seed: 157, middle: through => 1300 - 500 * through, narrow: 0.6 })
+}
+
 export const WOBBLE_DRAWINGS = {
+  'basket': { seconds: 1.1, draw: drawBasket },
   'leaning': { seconds: 1, draw: drawLean },
   'cable-car': { seconds: 3.3, draw: drawCableCar },
 } satisfies Record<string, Drawing>

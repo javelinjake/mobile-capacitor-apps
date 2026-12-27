@@ -222,6 +222,23 @@ describe('the cable car', () => {
     expect(said[1]).toBe(0)
   })
 
+  it('has what to do on the line at the bottom for as long as there is something to do', () => {
+    // 1. Set up: the first car, and one with a strap to hold
+    const both = [fromTheDeck(), fromTheDeck(morning(['cable-car-strap']))]
+
+    // 2. Do one thing: get in, and read the line half way and at the top
+    const lines = both.map((game) => {
+      getIn(game)
+      game.pass(3)
+      const halfWay = game.shown().goal
+      rideOut(game)
+      return [halfWay, game.shown().goal].map(words => words === 'Step to the high side')
+    })
+
+    // 3. Check: it says so in the car, and stops when you get out. With a strap it never does
+    expect(lines).toEqual([[true, false], [false, false]])
+  })
+
   it('goes by a lever when Morwenna is not there', () => {
     // 1. Set up: late in the evening, when Morwenna has gone in
     const game = fromTheDeck(morning([], { minute: 21 * 60 + 30 }))
@@ -235,6 +252,27 @@ describe('the cable car', () => {
     // 3. Check: nobody drove, and it went
     expect(morwenna).toBeNull()
     expect(game.shown().room).toBe('top-station')
+  })
+})
+
+describe('post by cable car', () => {
+  it('rings its bell when it gets to your garden, if you are there to hear it', () => {
+    // 1. Set up: a parcel due at seven, and you at home for it, and up the mountain
+    const parcel = { id: 'van-1', day: 45, minute: 19 * 60, spools: { PLA: 3 as const } }
+    const patch = morning([], { minute: 19 * 60 - 2, deliveries: [parcel], rewards: ['cable-post'] })
+    const games = [gameFrom(patch, { room: 'garden', at: { x: 13, y: 9 }, facing: 'down' }), fromTheDeck(patch)]
+
+    // 2. Do one thing: wait until just after seven, listening
+    const played = games.map(({ session, pass, listen }) => {
+      const heard: SoundName[] = []
+      hear(session, { setPlace: () => {}, setHum: () => {}, speak: () => {}, playEnding: () => {}, play: name => heard.push(name) })
+      listen()
+      pass(3)
+      return heard.filter(name => name === 'basket' || name === 'van')
+    })
+
+    // 3. Check: one bell at home and no van, and nothing from a mountain away
+    expect(played).toEqual([['basket'], []])
   })
 })
 

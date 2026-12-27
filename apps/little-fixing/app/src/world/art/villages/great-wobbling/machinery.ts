@@ -43,14 +43,15 @@ export function paintCarFront(look: string) {
       outlined(brush, RED.main, post, 14, 5, 24)
       box(brush, RED.light, post + 1, 15, 1, 21)
     }
-    // Something to hold.
+    // Something to hold, to one side of whoever is holding it, or it would hang in front of their face.
+    const hangs = WIDE / 2 + 9
     if (holds === 'strap') {
-      outlined(brush, YELLOW, WIDE / 2 - 2, 15, 4, 6)
-      outlined(brush, YELLOW, WIDE / 2 - 4, 20, 8, 7)
-      box(brush, '#5B3426', WIDE / 2 - 2, 22, 4, 3)
+      outlined(brush, YELLOW, hangs - 2, 15, 4, 6)
+      outlined(brush, YELLOW, hangs - 4, 20, 8, 7)
+      box(brush, '#5B3426', hangs - 2, 22, 4, 3)
     }
     else {
-      line(brush, PLUM, WIDE / 2, 15, WIDE / 2 + 1, 20)
+      line(brush, PLUM, hangs, 15, hangs + 1, 20)
     }
     outlined(brush, RED.main, 0, 35, WIDE, 15)
     box(brush, RED.light, 1, 36, WIDE - 2, 2)
