@@ -185,7 +185,7 @@ Told apart by a hint the notebook keeps once you have heard it. After 5 presents
 
 ## Designs
 
-*Built, but for how the villages' three are come by (the counting frog, the rocking horse and the fold-up boat): their rules, drawings and words are in, and each works from the minute `save.designs` has it.*
+*Built. The rocking horse comes from finishing Much Rattling. The counting frog and the fold-up boat wait for their villages: `check` says so if a drawing has nothing to give it to you, and says to take one off its waiting list once something does.*
 
 18 extra things to print, for the stall, the board, presents and your shelf. The 20 presents use them. Twelve come from taking things apart (step 7), three from the housewarming, three from the villages (step 8).
 

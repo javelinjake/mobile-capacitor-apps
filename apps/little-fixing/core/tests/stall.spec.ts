@@ -4,10 +4,13 @@ import { describe, expect, it } from 'vitest'
 import { whereIs } from '../src/places/people'
 import { rooms } from '../src/places/rooms'
 import { press } from '../src/play/press'
+import { wake } from '../src/play/waking'
+import { sleep } from '../src/rules/day'
 import { answer, ANSWERS, BEST_ANSWER, CUSTOMER_KINDS, fifthOff, hasStory, keepBack, onTheTableTonight, stallDay } from '../src/rules/haggling'
 import { closeStall, openPitch, pitchToday, stallIsOn } from '../src/rules/stall'
 import { village } from '../src/rules/village'
-import { fitted, saveWith } from './save-with'
+import * as told from '../src/story/told'
+import { everywhere, fitted, saveWith } from './save-with'
 
 /** The first Saturday, at five, with the awning up and twenty things in the box. */
 const saturday = saveWith({
@@ -78,6 +81,19 @@ describe('the Saturday stall', () => {
 
     // 3. Check: both there, and then neither, so there is nothing to press where you cannot see anything
     expect(seen).toEqual([[true, true], [false, false], [false, false]])
+  })
+
+  it('has Pat behind the table on the step on a Saturday with something else on, and says when in the morning', () => {
+    // 1. Set up: no pegs yet, on the Friday before the Long Table and the one before the Lantern Walk, with the note about the step still to come
+    const fridays = [12, 40].map(day => ({ ...saturday, day, minute: 22 * 60, open: everywhere, hasTicket: true, fitted: {}, seen: ['first-morning', 'first-order'] }))
+
+    // 2. Do one thing: go to bed, and be at the table half an hour after it opens
+    const says = fridays.map(friday => wake(village, friday, sleep(village, friday), 'slept').says.map(({ words }) => words))
+    const pat = fridays.map(friday => whereIs(village, { ...friday, day: friday.day + 1, minute: 11 * 60 + 30 }, 'Pat'))
+
+    // 3. Check: three boxes at most, the last of them the hours, and Pat is on the step though there is a big day to get ready for
+    expect(says.map(boxes => [boxes.length <= 3, boxes.at(-1)])).toEqual([1, 2].map(() => [true, told.stallEarlyForIt(11 * 60, 16 * 60)[0]!.words]))
+    expect(pat).toEqual([1, 2].map(() => ({ room: 'street', ...rooms.street.spots['stall-pat']! })))
   })
 
   it('sells fourteen things at most, and three to five people stop to talk', () => {

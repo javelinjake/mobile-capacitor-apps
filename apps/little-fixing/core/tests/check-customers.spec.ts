@@ -69,4 +69,16 @@ describe('the check on presents', () => {
     // 3. Check: the bee is nobody’s, and the tram is two people’s
     expect(found).toEqual(expect.arrayContaining(['bee should be what exactly one person would love', 'tiny-tram should be what exactly one person would love']))
   })
+
+  it('says so when there is a drawing that nothing in the game gives you', () => {
+    // 1. Set up: a village where the side quest that gives you the second place cup gives you stamps
+    const cup = village.quests.list.find(({ gives }) => 'design' in gives && gives.design === 'second-place-cup')!
+    const list = village.quests.list.map(quest => quest === cup ? { ...quest, gives: { stamps: 3 } } : quest)
+
+    // 2. Do one thing: check it
+    const found = checkPresents({ ...village, quests: { ...village.quests, list } })
+
+    // 3. Check: the cup could never be made, and it says which it is
+    expect(found).toEqual(['nothing gives you the drawing of second-place-cup'])
+  })
 })
