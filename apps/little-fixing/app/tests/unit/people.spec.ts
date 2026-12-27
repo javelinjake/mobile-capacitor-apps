@@ -1,6 +1,6 @@
 import type { Who } from '@ld/little-fixing-core'
 import type { Figure, View } from '@/world/art/people/draw'
-import { villages } from '@ld/little-fixing-core'
+import { chapterStories, villages } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { paintPerson, paintPlayer, paintVisitor, PEOPLE, PERSON, PLAYER_PORTRAIT, portrait, PORTRAIT, portraitUrl, VISITORS } from '@/world/art/people'
 import { bodyRows, legsFor, shutEyes } from '@/world/art/people/draw'
@@ -35,9 +35,9 @@ function pixelsOf(canvas: HTMLCanvasElement): [number, number][] {
 }
 
 describe('the drawings of people', () => {
-  it('has all twenty, and everybody down the line', () => {
+  it('has all twenty, everybody down the line, and whoever a chapter brings', () => {
     // 1. Set up: the cast, as the rules name them
-    const cast: Who[] = ['Bex', 'Len', 'Pat', 'Wren', 'Marta', 'Dev', 'Mrs Lall', 'Sunita', 'Noor', 'Mags', 'Dov', 'Kit', 'Fitz', 'Joyce', 'Arthur', 'Tomasz', 'Ines', 'Olwen', 'Mr Cole', 'Ida', ...villages.flatMap(({ people }) => people)]
+    const cast: Who[] = ['Bex', 'Len', 'Pat', 'Wren', 'Marta', 'Dev', 'Mrs Lall', 'Sunita', 'Noor', 'Mags', 'Dov', 'Kit', 'Fitz', 'Joyce', 'Arthur', 'Tomasz', 'Ines', 'Olwen', 'Mr Cole', 'Ida', ...villages.flatMap(({ people }) => people), ...Object.values(chapterStories).flatMap(({ people }) => Object.keys(people) as Who[])]
 
     // 2. Do one thing: list who is drawn
     const drawn = Object.keys(PEOPLE)
