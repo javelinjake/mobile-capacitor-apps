@@ -15,8 +15,8 @@ export default createViteConfig({
   // Nothing to call: everything stays on the device.
   offlineOnly: true,
   noApi: true,
-  // The Playtest page is for a test build. Any other that still has the word in it fails.
-  devOnly: ['Playtest'],
+  // The Playtest page is for a test build. Any other that still has the word in it fails, and so does one with the villages it skips to.
+  devOnly: ['Playtest', 'last-free-evening'],
   // The icons brand:build put in public/ are linked and listed by themselves (docs/brand.md).
   meta: { name: appMeta.name, description: appMeta.description, themeColor: appMeta.themeColor, hostname: appMeta.hostname },
   pwa: buildTarget === 'web'

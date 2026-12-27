@@ -77,6 +77,23 @@ describe('your own village, while you skip about', () => {
     expect(didSkip).toBe(false)
     expect(app.session.save).toEqual(mine.save)
   })
+
+  it('stops you skipping while there is one to one side that cannot be read', async () => {
+    // 1. Set up: a village you have played, and something to one side from a newer build
+    const { app, mine } = await playedALittle()
+    await app.skipTo(app.stored('july'))
+    await app.goBack()
+    const key = Object.keys(localStorage).find(name => name.endsWith('village.a'))!
+    localStorage.setItem(key.replace('lf', 'lf-own'), JSON.stringify({ v: 99, seq: 1 }))
+    const again = await openTheApp()
+
+    // 2. Do one thing: try to skip
+    const didSkip = await again.skipTo(again.stored('july'))
+
+    // 3. Check: you are still in yours, which might be the only one there is
+    expect(didSkip).toBe(false)
+    expect(again.session.save).toEqual(mine.save)
+  })
 })
 
 describe('the Playtest page', () => {

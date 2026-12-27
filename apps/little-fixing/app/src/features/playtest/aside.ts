@@ -15,14 +15,15 @@ export async function ownVillage(): Promise<Kept | null> {
 
 /**
  * Into a stored village. The first time, yours is put to one side before anything else happens, and after that whatever is
- * there is never written over. False when it could not be, and then nothing has changed.
+ * there is never written over. False when it could not be, or when what is there cannot be read: then the village you are in
+ * may be the only copy of yours, and nothing has changed.
  */
 export async function skipTo(stored: Kept): Promise<boolean> {
   const game = getGame()
   if (!game)
     return false
   const found = await own.load()
-  if (found.kind === 'empty' && !(await own.save(game.session.kept())).ok)
+  if (found.kind !== 'loaded' && !(found.kind === 'empty' && (await own.save(game.session.kept())).ok))
     return false
   await openVillage(stored)
   return true

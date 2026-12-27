@@ -2,7 +2,7 @@ import type { playerOf } from '../play'
 import type { RobotOptions } from '../robot'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { canPlay, GAMES, questsOffered, questTaken, rooms, underWay, village } from '@ld/little-fixing-core'
+import { canPlay, DAYS_IN_A_MONTH, GAMES, onTheStep, questsOffered, questTaken, rooms, underWay, village } from '@ld/little-fixing-core'
 import { goToTomorrow } from '@/features/playtest/helpers'
 
 type Player = ReturnType<typeof playerOf>
@@ -37,6 +37,18 @@ export const FROM_THERE: Partial<Record<MomentId, { when: (shown: Shown) => bool
       waitUntil(EVENING)
       goTo(rooms.street.things.find(({ id }) => id === 'tram-stop')!.at[0]!)
       session.closePage()
+    },
+  },
+  /** It opens one the moment it is beside it, so it is stopped on the way there. A tap would open it as well. */
+  'parcel': {
+    when: ({ save, room, line, page }) => room === 'garden' && line === null && page === null && save.day > DAYS_IN_A_MONTH && onTheStep(save).length > 0,
+    then: ({ session, goTo, pass }) => {
+      const parcel = rooms.garden.things.find(({ id }) => id === 'parcel')!.at[0]!
+      goTo({ x: parcel.x + 1, y: parcel.y })
+      session.hold('playtest', 'left')
+      pass(0.2)
+      session.hold('playtest', null)
+      pass(0.5)
     },
   },
   /** It has its goes the moment it gets there, whatever the time. */
