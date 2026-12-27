@@ -4,6 +4,7 @@ import { ACROSS, isInOnePiece, shownOf, THERE, underTheSmudge, workOut } from '.
 import { makeDrawing } from '../src/bench/drawing-maker'
 import { countWrong, isYours, litSquares, onTheMat, shapeSkill } from '../src/bench/shape'
 import { drawings } from '../src/bench/shapes'
+import { isFromAway } from '../src/rules/away'
 import { everyPart } from '../src/rules/items'
 import { village } from '../src/rules/village'
 import { atTheBench, playing } from './bench-start'
@@ -161,7 +162,7 @@ describe('drawing one that has gone', () => {
   })
 
   it('can be made neat for everything that uses it, by filling in what is lit', () => {
-    // 1. Set up: the five repairs with a drawing, the two side quests, the lamp on your landing and the code wheel, less the lens gear, which has one for its sixth piece
+    // 1. Set up: the five repairs with a drawing, the two side quests, the lamp on your landing, the code wheel and the five from away, less the lens gear, which has one for its sixth piece
     const repairs = everyPart(village).filter(part => part.shape && !part.pieces).map(({ id }) => id)
 
     // 2. Do one thing: change every square that is lit the first time, and print it
@@ -171,22 +172,23 @@ describe('drawing one that has gone', () => {
       return shapeSkill.result(playing(shapeSkill.move, start, [...moves, { do: 'settle' }]))
     })
 
-    // 3. Check: all nine are neat
-    expect(repairs.sort()).toEqual(['code-wheel', 'guards-whistle', 'landing-lamp', 'model-train-coupling', 'organ-card', 'pattern-drawer-pulls', 'platform-letters', 'suitcase-wheel', 'ticket-machine-gear'])
+    // 3. Check: all fourteen are neat
+    expect(repairs.filter(isFromAway)).toHaveLength(5)
+    expect(repairs.filter(id => !isFromAway(id)).sort()).toEqual(['code-wheel', 'guards-whistle', 'landing-lamp', 'model-train-coupling', 'organ-card', 'pattern-drawer-pulls', 'platform-letters', 'suitcase-wheel', 'ticket-machine-gear'])
     expect(results).toEqual(repairs.map(() => 'neat'))
   })
 })
 
 describe('the drawings', () => {
   it('can each be worked out from what you are shown, and from nothing else', () => {
-    // 1. Set up: what a page may show of all thirteen
+    // 1. Set up: what a page may show of all eighteen
     const shown = all.map(shownOf)
 
     // 2. Do one thing: work them out
     const found = shown.map(workOut)
 
     // 3. Check: every one is the drawing, and comes out in one piece
-    expect(all).toHaveLength(13)
+    expect(all).toHaveLength(18)
     expect(found).toEqual(all.map(({ rows }) => rows))
     expect(all.every(({ rows }) => isInOnePiece(rows))).toBe(true)
   })
@@ -200,7 +202,7 @@ describe('the drawings', () => {
 
     // 3. Check: one has gone from each, and this is what it was
     expect(smudged.map(({ sizes }) => sizes.filter(size => size === null).length)).toEqual(smudged.map(() => 1))
-    expect(found).toEqual({ 'model-train-coupling': 5, 'organ-card': 2, 'loom-reed': 5, 'code-wheel': 4, 'lens-corner': 3 })
+    expect(found).toEqual({ 'model-train-coupling': 5, 'organ-card': 2, 'loom-reed': 5, 'code-wheel': 4, 'lens-corner': 3, 'castle-door': 3, 'rocking-horse-ear': 4 })
   })
 
   it('show a photograph smaller than the thing, by as much as what is beside it', () => {

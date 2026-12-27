@@ -105,9 +105,9 @@ describe('somebody you have said “Not now” to', () => {
     const before = [line(save), sleepsInUntil(village, save)]
     const after = [line(left), sleepsInUntil(village, left)]
 
-    // 3. Check: two people and no lie-in, and then a lie-in and nobody counted. Dev has a bubble over his head all the same
+    // 3. Check: two people and no lie-in, and then nobody counted, and nothing until Monday’s letter. Dev has a bubble over his head all the same
     expect(before).toEqual(['2 people after a word', null])
-    expect(after).toEqual(['It’ll all keep until Wednesday. There’s bed', 17])
+    expect(after).toEqual(['It’ll all keep until tomorrow. There’s bed', 15])
     expect(wantsYou(village, left)).toContain('Dev')
   })
 

@@ -1,6 +1,7 @@
 import type { Mistake, Print, Save } from '../src'
 import { describe, expect, it } from 'vitest'
 import { answerTo, boards, canShow, drawings, everyPart, find, findQuest, goesBackwards, isNeatJob, isOver, lookOf, mistakeWords, nextFor, partWords, press, questWords, rooms, stepOf, stepsDone, village, whatShows } from '../src'
+import { isFromAway } from '../src/rules/away'
 import { readyFor } from './quest-player'
 
 /** Side quests and the bench together: what happens to a favour when the thing you made for it did not come out right. */
@@ -172,8 +173,8 @@ describe('the words for a quest’s part', () => {
 
 describe('what the bench wants to know about them', () => {
   it('is said in the line at the bottom, in words that make sense for each', () => {
-    // 1. Set up: everything from a later set with a way up, a drawing or a board of pegs, measured
-    const parts = everyPart(village).filter(({ set, way, shape, gears }) => set && (way || shape || gears))
+    // 1. Set up: everything from a later set but the letters with a way up, a drawing or a board of pegs, measured
+    const parts = everyPart(village).filter(({ id, set, way, shape, gears }) => set && !isFromAway(id) && (way || shape || gears))
 
     // 2. Do one thing: ask what comes next for each
     const next = Object.fromEntries(parts.map(({ id }) => [id, nextFor(village, readyFor('hello', { asked: [id], measured: [id] }), id).words]))

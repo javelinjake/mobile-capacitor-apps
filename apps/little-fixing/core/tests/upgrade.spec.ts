@@ -102,8 +102,8 @@ describe('a save from before there were boxes', () => {
   })
 
   it.each(saves)('loses nothing else at all: $name', ({ text, old }) => {
-    // 1. Set up: everything in it that has nothing to do with orders
-    const { version: _version, orders: _orders, nextOrder: _nextOrder, shelf, carrying, printers, ...same } = old
+    // 1. Set up: everything in it that has nothing to do with orders. The puzzle of the day was a place kept for something that wasn’t made yet, and nobody had done one
+    const { version: _version, daily: _daily, orders: _orders, nextOrder: _nextOrder, shelf, carrying, printers, ...same } = old
 
     // 2. Do one thing: open it
     const now = read(text)

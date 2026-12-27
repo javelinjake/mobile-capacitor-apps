@@ -94,7 +94,7 @@ export function GearsPage({ bench }: SkillPageProps) {
           onBarePeg={() => setLast({ did: 'press-a-bare-peg' })}
         />
       )}
-      saying={puzzle && last.did === 'ask' ? SHOWN_ONE : sayingFor(state, knack, last)}
+      saying={sayingFor(state, knack, last, puzzle ? SHOWN_ONE : undefined)}
       longest={longestFor(state)}
       isBegun={last.did !== 'nothing'}
       main={<button type="button" className="btn btn-primary flex-1 px-1" disabled={!canGo} onClick={settle}>That’ll do</button>}

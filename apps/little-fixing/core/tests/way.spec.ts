@@ -25,6 +25,12 @@ const RIGHT: Record<string, Lay> = {
   'cat-flap-hinge': 'side',
   'fog-horn-reed': 'flat',
   'mooring-ring': 'flat',
+  'puppet-hook': 'flat',
+  'sundial-hand': 'side',
+  'gnome-rod': 'side',
+  'boat-cleat': 'flat',
+  'swing-link': 'flat',
+  'chime-hook': 'flat',
 }
 
 describe('which way up', () => {
@@ -35,7 +41,7 @@ describe('which way up', () => {
     // 2. Do one thing: print each of them all three ways
     const results = repairs.map(id => LAYS.map(lay => laid(id, lay)).sort())
 
-    // 3. Check: it is the fourteen in the plan, one of each every time, and the neat one is the plan’s
+    // 3. Check: it is the fourteen in the plan and the six from away, one of each every time, and the neat one is the plan’s
     expect(repairs.sort()).toEqual(Object.keys(RIGHT).sort())
     expect(results).toEqual(repairs.map(() => ['fine', 'neat', 'snapped']))
     expect(Object.entries(RIGHT).map(([id, lay]) => laid(id, lay))).toEqual(repairs.map(() => 'neat'))

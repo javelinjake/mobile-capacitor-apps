@@ -2,6 +2,7 @@ import type { Showing } from '../src'
 import { describe, expect, it } from 'vitest'
 import { canShow, everyPart, find, goesBackwards, kindWords, mistakeLook, mistakeWords, neatWords, village, wentWrong } from '../src'
 import { checkMistakes, suits, suitsFit } from '../src/check'
+import { isFromAway } from '../src/rules/away'
 
 describe('what you see when it goes wrong', () => {
   it('goes by what a part asks of you: the plastic for any of them, and then its fit, its way up, its shape and its gears', () => {
@@ -88,8 +89,8 @@ describe('what you see when it goes wrong', () => {
     // 1. Set up: the three that come with a sound or a bit of string
     const signs: [Showing, RegExp][] = [['too-tight', /squeak/], ['too-loose', /rattle/], ['snapped', /string/]]
 
-    // 2. Do one thing: read every line for each
-    const quiet = signs.flatMap(([showing, sign]) => Object.entries(mistakeWords).filter(([, looks]) => looks[showing] && !sign.test(looks[showing])).map(([id]) => id))
+    // 2. Do one thing: read every line for each, but a postcard, which is only what they say about it afterwards
+    const quiet = signs.flatMap(([showing, sign]) => Object.entries(mistakeWords).filter(([id, looks]) => !isFromAway(id) && looks[showing] && !sign.test(looks[showing])).map(([id]) => id))
 
     // 3. Check: they all squeak, rattle, or are tied up
     expect(quiet).toEqual([])
@@ -118,15 +119,15 @@ describe('what you see when it goes wrong', () => {
 })
 
 describe('the clue about the fit', () => {
-  it('points at one kind of fit for each of the thirty-three, and it is the right one', () => {
-    // 1. Set up: the seventeen repairs, the lens gear, four for side quests, seven at Much Rattling, two more in your house, and two for The Other Light
+  it('points at one kind of fit for each of the forty, and it is the right one', () => {
+    // 1. Set up: the seventeen repairs, the lens gear, four for side quests, seven at Much Rattling, two more in your house, two for The Other Light, and seven from away
     const parts = everyPart(village).filter(({ fit }) => fit)
 
     // 2. Do one thing: read what each of them says
     const wrong = parts.filter(({ fit, fitClue }) => suitsFit(fitClue!).join() !== fit)
 
     // 3. Check: nobody could be told two things at once
-    expect([parts.length, wrong.map(({ name }) => name)]).toEqual([33, []])
+    expect([parts.length, wrong.map(({ name }) => name)]).toEqual([40, []])
   })
 
   it('never points at a plastic the job is not for', () => {

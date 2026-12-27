@@ -2,7 +2,7 @@ import type { playerOf } from '../play'
 import type { RobotOptions } from '../robot'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { canPlay, DAYS_IN_A_MONTH, GAMES, messageWaiting, onTheStep, properlyDark, questsOffered, questTaken, rooms, underWay, village } from '@ld/little-fixing-core'
+import { canPlay, DAY_STARTS, DAYS_IN_A_MONTH, GAMES, isTinHere, messageWaiting, onTheStep, properlyDark, questsOffered, questTaken, rooms, underWay, village } from '@ld/little-fixing-core'
 import { goToTomorrow } from '@/features/playtest/helpers'
 
 type Player = ReturnType<typeof playerOf>
@@ -28,7 +28,7 @@ export const STORIES: Record<string, Story> = {
   'the other light': {
     robot: { ordersByVan: true },
     playsOn: true,
-    moments: ['letter', 'other-light', 'boat', 'friday'],
+    moments: ['puzzle', 'from-away', 'letter', 'postcard', 'other-light', 'boat', 'friday'],
   },
   'everything there is': {
     robot: { answer: 0, goesDownTheLine: true, goesToTheBeach: true },
@@ -72,6 +72,14 @@ export const FROM_THERE: Partial<Record<MomentId, { when: (shown: Shown) => bool
       const light = rooms['lens-room'].things.find(({ id }) => id === 'other-light')!
       goTo((light.tap ?? light.at)[0]!)
       session.closePage()
+    },
+  },
+  // A robot has no date to make a puzzle from, so it never opens the tin.
+  'puzzle': {
+    when: shown => shown.save.minute === DAY_STARTS && shown.room === 'bedroom' && isTinHere(shown.save),
+    then: ({ goTo, listen }) => {
+      listen()
+      goTo(rooms.bedroom.things.find(({ id }) => id === 'puzzle-tin')!.at[0]!)
     },
   },
   'side-quests': {

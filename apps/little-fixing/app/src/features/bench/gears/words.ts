@@ -60,14 +60,15 @@ function put(state: GearsState, gear: Cog): string {
     : [board.turns, ...on, board.must].some(other => mesh(gear, other)) ? TOUCHES.idle : TOUCHES.nothing
 }
 
-export function sayingFor(state: GearsState, knack: Knack, last: Did): string {
+/** `asked` is what it says for one put on for you, when that is no worse. */
+export function sayingFor(state: GearsState, knack: Knack, last: Did, asked = ASKED): string {
   switch (last.did) {
     case 'nothing':
     case 'put-back': return before(state, state.on.length > 0 && knack === 'new' ? 'learning' : knack)
     case 'pick-up': return PICKED_UP
     case 'press-a-bare-peg': return BARE_PEG
     case 'too-close': return TOO_CLOSE
-    case 'ask': return joinedUp(state.board, state.on).has(state.board.must) ? all(state) : ASKED
+    case 'ask': return joinedUp(state.board, state.on).has(state.board.must) ? all(state) : asked
     case 'put': return put(state, last.gear)
     case 'turn': return turned(state)
   }

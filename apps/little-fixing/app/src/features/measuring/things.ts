@@ -5,6 +5,7 @@ import { STUFF } from '@/world/art/mat/carve'
 import { frames, grained, hole, hook, screws, starry } from '@/world/art/mat/holes'
 import { arm, bumper, hand, letter, letterSlot, marrow, marrowEnd, plank, roller, runner, shelf, slotIn } from '@/world/art/mat/longs'
 import { cross, flatted, gripped, hollow, rings, round, slotted, snapped, toothed, tyred, wires } from '@/world/art/mat/rounds'
+import { AWAY_THINGS } from './away'
 import { HOUSE_THINGS } from './house'
 import { inside, lying, outside } from './how'
 import { OTHER_LIGHT_THINGS } from './other-light'
@@ -137,6 +138,7 @@ const EXCEPT: Record<string, Thing> = {
   'book-rings ring': outside(slab(ivory, pages)),
   ...HOUSE_THINGS,
   ...OTHER_LIGHT_THINGS,
+  ...AWAY_THINGS,
   ...VILLAGE_THINGS,
 }
 

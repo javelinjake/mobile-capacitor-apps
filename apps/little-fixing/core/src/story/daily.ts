@@ -27,7 +27,7 @@ export const puzzleWords: Record<PuzzleKind, PuzzleWords> = {
 
 /** The gears and the drawings say what to do themselves. A plate is packed another way when nothing is to be printed. */
 export const plateWords = {
-  asks: 'Get every piece on, and keep it as low as it’ll go. You can turn them over. There’s one best way.',
+  asks: 'Get them all on, as low as they’ll go. Tap one to turn it.',
   notYet: 'They’re all on. There’s a lower way.',
 }
 

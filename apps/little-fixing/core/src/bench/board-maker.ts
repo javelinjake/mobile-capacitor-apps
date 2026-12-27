@@ -64,7 +64,7 @@ export function makeBoard(seed: number): Board {
   for (let tries = 0; tries < TRIES; tries++) {
     const board = tryOne(dice)
     if (board)
-      return { ...board, id: `made-${seed}`, handle: 'the handle', thing: 'the last gear' }
+      return { ...board, id: `made-${seed}`, handle: 'the key', thing: 'the bell' }
   }
   return dice.pick(Object.values(boards))
 }
