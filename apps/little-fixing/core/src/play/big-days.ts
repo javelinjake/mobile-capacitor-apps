@@ -121,7 +121,7 @@ export function pressBigDayThing(village: Village, save: Save, day: string, thin
     return start(village, save, now, thing)
   const { before, after, stays } = bigDayWords[day]!.things[thing]!
   // Something that can be left out is only ever done with when you have seen to it, however the rest of the day went.
-  const isDone = isDoneWith(save, day, thing) || (haveBeenTo(save, day) && !canBeLeftOut(day))
+  const isDone = isDoneWith(save, day, thing) || (haveBeenTo(save, day) && !(canBeLeftOut(day) && soFarWith(save, day).answer))
   return { save, says: tell(stays && isStillOut(save, day, thing) ? stays : isDone ? after : before) }
 }
 
