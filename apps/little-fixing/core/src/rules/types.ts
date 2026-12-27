@@ -166,6 +166,8 @@ export interface Rules {
     large: { fromParts: number, outOfAHundred: number, fewest: number, most: number, plastics: PlasticId[] }
     /** Goes at drawing one that is worth packing well, before a morning does without. */
     mostDraws: number
+    /** How many people there are to order one, so that nobody has two in the book at once. */
+    senders: number
     /** Village minutes to tape one up. */
     boxingTakes: number
   }

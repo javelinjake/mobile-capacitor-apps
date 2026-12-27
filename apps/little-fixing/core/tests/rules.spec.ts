@@ -41,6 +41,7 @@ vi.mock('../src/rules/village.json', async (original) => {
       small: { fewest: 9, most: 9 },
       large: { fromParts: 1, outOfAHundred: 100, fewest: 18, most: 18, plastics: ['PLA'] },
       mostDraws: 60,
+      senders: 24,
       boxingTakes: 1,
     },
     stall: { opens: 1000, closes: 1100, early: { opens: 600, closes: 650 }, sells: 6, fewestToTalk: 2, mostToTalk: 2, paysFrom: 50, paysTo: 50, knocksOff: 50 },

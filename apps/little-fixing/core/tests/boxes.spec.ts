@@ -6,6 +6,7 @@ import { sleep } from '../src/rules/day'
 import { findItem, salePlastic } from '../src/rules/items'
 import { totalHeight } from '../src/rules/packing'
 import { village } from '../src/rules/village'
+import { noteFor } from '../src/story/orders'
 import { boxOf, everywhere, fitted, printers, saveWith } from './save-with'
 
 const everyday = village.everyday.map(({ id }) => id)
@@ -245,6 +246,21 @@ describe('boxes', () => {
 
     // 3. Check: two different numbers
     expect([...first.boxes, ...second.boxes].map(({ id }) => id)).toEqual(['box-9', 'box-10'])
+  })
+})
+
+describe('who a box is for', () => {
+  it('is never somebody who has one in the book already', () => {
+    // 1. Set up: a book with room for two more, on 60 mornings when two come
+    const busy = { ...tuesday, fitted: fitted(...parts(28, ...SPECIAL)) }
+    const books = Array.from({ length: 60 }, (_, index) => ({ ...busy, day: 2 + index, boxes: [4, 5, 23].map(note => boxOf(`box-${note}`, ['cable-clips'], { note })) }))
+
+    // 2. Do one thing: wake up to each
+    const senders = books.map(save => morningBoxes(village, save).boxes.map(noteFor))
+
+    // 3. Check: five boxes from five different people every time, and all sorts of people in the end
+    expect(senders.map(all => new Set(all).size)).toEqual(books.map(() => 5))
+    expect(new Set(senders.flat()).size).toBeGreaterThan(20)
   })
 })
 

@@ -281,6 +281,7 @@
       "small": { "fewest": 4, "most": 7 },
       "large": { "fromParts": 20, "outOfAHundred": 30, "fewest": 11, "most": 13, "plastics": ["PLA", "PETG", "ASA"] },
       "mostDraws": 40,
+      "senders": 24,
       "boxingTakes": 5
     },
     "stall": {

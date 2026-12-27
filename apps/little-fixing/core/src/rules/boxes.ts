@@ -107,6 +107,16 @@ function deal(things: string[], count: number, dice: Rng): string[] {
   return chosen.slice(0, Math.max(0, count))
 }
 
+/** The next note along from the one that was rolled, for as long as whoever that is has a box in the book already. */
+function fromSomebodyElse({ rules }: Village, { boxes }: Save, rolled: number): number {
+  const { senders } = rules.boxes
+  const waiting = new Set(boxes.map(({ note }) => note % senders))
+  let sender = rolled % senders
+  while (waiting.has(sender) && waiting.size < senders)
+    sender = (sender + 1) % senders
+  return sender
+}
+
 /**
  * Draws one until packing it well is quicker than packing it as it comes, so that turning something over is always worth
  * it. The very first is the other way about: it is there to find out what a plate is with. Null when that never happens,
@@ -115,7 +125,7 @@ function deal(things: string[], count: number, dice: Rng): string[] {
  */
 function drawBox(village: Village, save: Save, id: string, dice: Rng, friends: string[]): Box | null {
   const { first, small, large, mostDraws } = village.rules.boxes
-  const note = dice.int(0, NOTE_ROLLS - 1)
+  const note = fromSomebodyElse(village, save, dice.int(0, NOTE_ROLLS - 1))
   const made = (item: string) => salePlastic(village, save, item)
   const lead = friends.filter(item => made(item) === made(friends[0]!)).slice(0, small.most)
   const couldBeLarge = countFitted(village, save) >= large.fromParts && ownPrinters(save).some(({ kind }) => kind === 'large')
