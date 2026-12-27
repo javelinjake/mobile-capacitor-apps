@@ -71,7 +71,7 @@ describe('a plate with room left on it', () => {
   it('goes by way of the bench for a first layer, and starts when that is down', () => {
     // 1. Set up: a letterbox flap on the plate of a box. It is flat and wide, and wants a good first layer
     const box = boxOf('box-1', ['cable-clips'], { plastic: 'PETG' })
-    const { shown } = openPage({ kind: 'plate', printer: 'printer-1', box: 'box-1' }, { save: { spools: FULL, boxes: [box], nextBox: 9, asked: ['letterbox-flap'], measured: ['letterbox-flap'], settled: { 'letterbox-flap': { fit: 'neat' } }, skills: { layer: 1, fit: 9 } } })
+    const { shown } = openPage({ kind: 'plate', printer: 'printer-1', box: 'box-1' }, { save: { day: 2, spools: FULL, boxes: [box], nextBox: 9, asked: ['letterbox-flap'], measured: ['letterbox-flap'], settled: { 'letterbox-flap': { fit: 'neat' } }, skills: { layer: 1, fit: 9 } } })
     press('Fill it for me')
     press('Add something else')
     fireEvent.click(within(screen.getByRole('dialog', { name: 'Room for one more' })).getByRole('button', { name: /^Letterbox flap/ }))
