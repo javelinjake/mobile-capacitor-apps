@@ -50,7 +50,7 @@ export function PlatePanel({ page, shown: { save }, style, play }: PageProps<'pl
   // What was dropped in for the stall goes away when it comes off, so it has no place to go back to.
   const places = useMemo(() => spread.things.filter(({ for: whoFor }) => whoFor !== FOR_THE_STALL).map(({ id, block }) => ({ id, block })), [spread.things])
   const takes = (tall: number) => {
-    const minutes = plateMinutes(village, save, [{ block: [1, 1, tall] }])
+    const minutes = plateMinutes(village, save, [{ block: [1, 1, tall] }], page.printer)
     return { inShort: hoursInShort(minutes), aloud: tall === 0 ? 'Nothing on the plate.' : `The plate takes ${told.howLong(minutes)}.` }
   }
 
@@ -148,7 +148,7 @@ export function PlatePanel({ page, shown: { save }, style, play }: PageProps<'pl
           <button type="button" className="btn btn-primary lf-go flex-1 px-0.5" disabled={!first} onClick={print}>
             <span>{toBench ? 'To the bench' : !printer || reason ? 'Leave it ready' : layings.length > 1 ? 'Print the first' : 'Print it'}</span>
             {' '}
-            <span className="text-sm">{!first ? 'Nothing on yet' : printer && !reason ? `Ready at ${readyAt(save, plateMinutes(village, save, first.things))}` : 'To print later'}</span>
+            <span className="text-sm">{!first ? 'Nothing on yet' : printer && !reason ? `Ready at ${readyAt(save, plateMinutes(village, save, first.things, printer))}` : 'To print later'}</span>
           </button>
         </>
       )}

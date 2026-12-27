@@ -9,10 +9,11 @@ import { openBench } from '@/features/bench/open'
 import { BoxToPrint } from '@/features/making/BoxToPrint'
 import { AboutIt, Plastics, SamePlastic } from '@/features/making/Choosing'
 import { Finishes } from '@/features/making/Finishes'
+import { MillWire } from '@/features/making/MillWire'
 import { OrderSome } from '@/features/making/OrderSome'
 import { Running, WhatIsNext } from '@/features/making/Running'
 import { needsSome } from '@/features/making/running-out'
-import { minutesFor, mostWanted, titleOf, toPrint, toShare, whyNotPrint } from '@/features/making/wanted'
+import { minutesFor, mostWanted, titleOf, toPrint, toShare, whoItIsFor, whyNotPrint } from '@/features/making/wanted'
 import { WhatToPrint } from '@/features/making/WhatToPrint'
 import { FIRST, itOrThem, nextTo, othersBusy, whyNotWords } from '@/features/making/words'
 import { usePrefs } from '@/lib/prefs'
@@ -38,13 +39,15 @@ export function PrinterPanel(props: PageProps<'printer'>) {
           ? (
               <>
                 <Running save={save} kind={kind} job={job} />
-                {at.bench ? null : <WhatIsNext save={save} onLayOut={({ id: box }) => play.open({ kind: 'plate', box })} onTakeApart={id => play.act(before => plateBack(before, id), true)} />}
+                <MillWire save={save} printer={at.printer} play={play} />
+                {at.bench ? null : <WhatIsNext save={save} printer={at.printer} onLayOut={({ id: box }) => play.open({ kind: 'plate', box })} onTakeApart={id => play.act(before => plateBack(before, id), true)} />}
               </>
             )
           : (
               <>
                 <p>{told.printerIdle[0]!.words}</p>
                 <p>Nobody’s waiting for anything to be printed.</p>
+                <MillWire save={save} printer={at.printer} play={play} />
               </>
             )}
       </Panel>
@@ -82,7 +85,7 @@ function AllRight({ onPress }: { onPress: () => void }) {
  */
 function OneThing({ page: at, shown: { save }, style, play, wanted, onOther }: PageProps<'printer'> & { wanted: Wanted, onOther: (() => void) | null }) {
   const { printer, bench } = at
-  const { item, box } = wanted
+  const { item } = wanted
   const { namesPlastic } = usePrefs()
   const isJob = wanted.for === 'job'
   const isStillThere = at.plastic !== undefined && at.item === item && save.spools[at.plastic] >= uses(findItem(village, item))
@@ -134,7 +137,7 @@ function OneThing({ page: at, shown: { save }, style, play, wanted, onOther }: P
 
   function print() {
     if (!isJob)
-      return play.act(before => printCopy(village, before, printer, item, box?.id ?? FOR_THE_STALL, finish))
+      return play.act(before => printCopy(village, before, printer, item, whoItIsFor(wanted), finish))
     if (toSettle(village, save, item, printer).includes('layer'))
       return goToTheBench('layer', plastic!)
     play.act(before => printJob(village, before, printer, item, plastic!, bench))
@@ -195,6 +198,7 @@ function OneThing({ page: at, shown: { save }, style, play, wanted, onOther }: P
                   {busy ? <p>{busy}</p> : null}
                 </>
               )}
+        <MillWire save={save} printer={printer} play={play} />
       </div>
     </Panel>
   )

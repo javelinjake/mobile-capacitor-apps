@@ -16,6 +16,7 @@ import { windowHolds } from '../rules/rewards'
 import { closeStall, hasStory, openPitch, stallDay } from '../rules/stall'
 import { beachErrands } from './beach'
 import { startJob } from './bench'
+import { bigDayErrands } from './big-days'
 import { vanErrands } from './by-van'
 import { chapterErrands } from './chapters'
 import { kerbErrands } from './kerb'
@@ -58,6 +59,7 @@ export function errands(village: Village, save: Save, kind: Kind, asking: readon
     ...asking.map(({ id }): Errand => ({ at: `ask-${id}`, seconds: TAKES.ask, act: now => ask(village, now, id), isRepair: true })),
     ...findable(village, save, kind).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, act: now => takeOn(village, now, id), isRepair: true })),
     ...questErrands(village, save, kind),
+    ...bigDayErrands(village, save, kind),
     ...save.asked.filter(id => !save.measured.includes(id)).map((id): Errand => ({ at: `part-${id}`, seconds: TAKES.measure, act: now => measure(now, id), isRepair: true })),
     ...atTheBench(village, save, kind),
     ...atTheStall(village, save),

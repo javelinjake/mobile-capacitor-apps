@@ -7,7 +7,8 @@ import { BEDTIME } from '../rules/calendar'
 import { isDone } from '../rules/items'
 import { underWay } from '../rules/quests'
 import { lit, seen, today } from '../story/when'
-import { canGetTo, isNear } from './down-the-line'
+import { toTheBigDay } from './big-days'
+import { canGetTo, isDownTheLine, isNear, isOnThisSide } from './down-the-line'
 import { guide, isFollowed, isStuck, nextFor, repairsIn } from './guide'
 import { jobState } from './job-state'
 import { letterWaiting } from './letters'
@@ -47,6 +48,10 @@ function glance(village: Village, save: Save, here: RoomId | null): string {
   const guests = yetToGreet(village, save, here).length
   if (guests > 0)
     return `Everybody’s here, ${guests} to say hello to`
+  // On for an hour or three, once a year. Everything there is to count is still here afterwards.
+  const bigDay = toTheBigDay(village, save)
+  if (bigDay && isOnThisSide(village, save, here, bigDay.to))
+    return bigDay.words
   // It is on your own mat, and it may well be about whatever is next.
   const letter = letterWaiting(save)
   if (letter && (here === null || rooms[here].area === 'home'))
@@ -58,8 +63,9 @@ function glance(village: Village, save: Save, here: RoomId | null): string {
   const note = noteWaiting(village, save)
   if (note)
     return `There’s something at ${inASentence(rooms[note.rooms![0]!].name)}`
-  // You chose this one yourself, back at the printer. All it does is say where it goes.
-  const held = save.asked.filter(id => jobState(save, id) === 'held')
+  // You chose this one yourself, back at the printer. All it does is say where it goes. Off for the day down the line, that
+  // is only worth saying about somewhere you can walk to.
+  const held = save.asked.filter(id => jobState(save, id) === 'held' && (!isDownTheLine(here) || isOnThisSide(village, save, here, nextFor(village, save, id).to)))
   if (held.length === 1)
     return nextFor(village, save, held[0]!).words
   const waiting = isNear(here, 'lighthouse') ? letter ?? lightWaiting(save) : null

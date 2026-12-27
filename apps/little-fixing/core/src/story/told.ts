@@ -2,6 +2,7 @@ import type { GearId, PlaceId, Save } from '../rules/types'
 import type { Line } from './types'
 import { clockWords } from '../clock'
 import { pounds } from '../money'
+import { capital } from '../words'
 import { boardIsUp } from './plans'
 import { tell, voice } from './say'
 import { LONGEST_LINE } from './types'
@@ -16,7 +17,6 @@ export { whoCarries } from './stairs'
 
 const pat = voice('Pat')
 
-const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 const some = (count: number, one: string, many: string) => `${count === 1 ? 'One' : count} ${count === 1 ? one : many}`
 
 /** 95 is "1 hour 35 minutes". */
@@ -268,6 +268,8 @@ export const first = {
 } satisfies Record<string, Line[]>
 
 /** On a Saturday with something on in the evening. "The Lantern Walk’s tonight, so the stall’s out early: 11:00am to 4:00pm." */
+export const stallEarlyForIt = (opens: number, closes: number): Line[] => [tell(`The stall’s out early because of it: ${clockWords(opens)} to ${clockWords(closes)}.`)]
+/** For somebody who cannot get to it yet, and has not just been told about it. */
 export const stallEarly = (big: string, opens: number, closes: number): Line[] => [tell(`${big} is tonight, so the stall’s out early: ${clockWords(opens)} to ${clockWords(closes)}.`)]
 
 /** The repairs that change the business. Said the morning after, so that nobody talks over the story. */

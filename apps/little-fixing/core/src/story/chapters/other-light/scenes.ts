@@ -1,17 +1,19 @@
 import type { Scene } from '../../types'
-import { monthOf } from '../../../rules/calendar'
+import type { When } from '../../when'
+import { canWaitForTheDark, properlyDark } from '../../../rules/after-dark'
 import { isForJob } from '../../../rules/jobs'
 import { FOR_THE_SKERRY, hasComeUp, isMerrinHere, isOtherLightOn, MEETING_MERRIN } from '../../../rules/other-light'
-import { rules } from '../../../rules/village'
 import { tell, voice } from '../../say'
-import { after } from '../../when'
+import { after, all } from '../../when'
 
 const bex = voice('Bex')
 const ida = voice('Ida')
 const wren = voice('Wren')
 
-/** Half an hour after the last of the daylight, whatever month it is. */
-export const properlyDark = (day: number) => rules.daylight[monthOf(day)].blueFrom + 30
+/** It can be seen tonight, and there is nothing you would miss by staying up there until it can. */
+const isItsNight: When = (_, save) => canWaitForTheDark(save)
+
+export { properlyDark } from '../../../rules/after-dark'
 
 /** From a light nobody was expecting to a boat, in the order they come. */
 export const scenes: Scene[] = [
@@ -19,7 +21,7 @@ export const scenes: Scene[] = [
     id: 'another-light',
     rooms: ['lens-room'],
     cast: ['Wren', 'Ida'],
-    when: (_, save) => isOtherLightOn(save),
+    when: all((_, save) => isOtherLightOn(save), isItsNight),
     leads: 'Wren’s seen something from the lens room',
     lastsUntil: properlyDark,
     says: [
@@ -36,7 +38,7 @@ export const scenes: Scene[] = [
     id: 'answering',
     rooms: ['lens-room'],
     cast: ['Wren', 'Ida'],
-    when: after('shutter-slats', 'shutter-handle'),
+    when: all(after('shutter-slats', 'shutter-handle'), isItsNight),
     leads: 'Wren wants a go of the shutter',
     lastsUntil: properlyDark,
     says: [

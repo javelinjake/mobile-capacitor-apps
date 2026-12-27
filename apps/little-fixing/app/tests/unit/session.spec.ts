@@ -1,7 +1,7 @@
 import { partWords } from '@ld/little-fixing-core'
 import { describe, expect, it, vi } from 'vitest'
 import { BED_SPEED, CLICK_PAUSE, CLOCK_SPEED } from '@/game/session'
-import { atTheGateWithTheHandle, BED, GATE, HIGH_STREET, newGame, PRINTER, STAIRS_DOWN } from './play'
+import { atTheGateWithTheHandle, BED, gameFrom, GATE, HIGH_STREET, newGame, PRINTER, STAIRS_DOWN } from './play'
 
 describe('the gate handle, played', () => {
   it('goes from Bex asking to the high street, with nothing but taps and A', () => {
@@ -47,6 +47,26 @@ describe('the gate handle, played', () => {
     expect(onFit).toHaveBeenCalledTimes(1)
     expect(straightAway).toBeNull()
     expect(shown().line?.words).toBe(partWords['gate-handle']!.fitted[0]!.words)
+  })
+})
+
+describe('what A says it will do', () => {
+  it('is only to talk to somebody for as long as they are standing there', () => {
+    // 1. Set up: five to one in the kitchen, facing Bex at the kettle. At one she goes out to the beans
+    const { session, shown } = gameFrom({ day: 2, minute: 12 * 60 + 55, open: ['home', 'street'], fitted: { 'gate-handle': { day: 1, plastic: 'ASA', pieces: 1 } } }, { room: 'kitchen', at: { x: 3, y: 2 }, facing: 'up' })
+    const before = shown().hint
+
+    // 2. Do one thing: stand there while she goes, and note every frame that would have you talk to an empty bit of floor
+    const wrong = Array.from({ length: 60 * 6 }, () => {
+      session.tick(1 / 60)
+      const isThere = session.actors.some(({ at }) => at.x === 3 && at.y === 1)
+      return shown().hint === 'Talk to Bex' && !isThere
+    }).filter(Boolean)
+
+    // 3. Check: it said so while she was there, and stopped the moment she set off
+    expect(before).toBe('Talk to Bex')
+    expect(session.actors.some(({ who, at }) => who === 'Bex' && at.x === 3 && at.y === 1)).toBe(false)
+    expect(wrong).toHaveLength(0)
   })
 })
 

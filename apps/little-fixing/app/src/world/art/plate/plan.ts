@@ -110,8 +110,11 @@ function trayFor(things: readonly Thing[], hasMore: boolean, scale: Scale, width
   return { rows, height: rows.length === 0 ? 0 : 2 * ROUND + rows.reduce((sum, row) => sum + row.height, 0) + (rows.length - 1) * APART }
 }
 
-/** Squares of height to leave room for: whichever of them is tallest stood on its end. */
-const highestOf = (things: readonly Thing[], hasMore: boolean): number => Math.max(hasMore ? TALLEST : 1, ...things.map(({ block }) => widest(block)))
+/**
+ * Squares of height to leave room for: whichever of them is tallest stood on its end. Something for the stall has no place
+ * beside the plate, and is only known by being on it.
+ */
+const highestOf = (things: readonly Thing[], hasMore: boolean, on: readonly Pick<Thing, 'block'>[]): number => Math.max(hasMore ? TALLEST : 1, ...[...things, ...on].map(({ block }) => widest(block)))
 
 const heightOf = ({ along, up }: Scale, size: number, squares: number) => OVER + squares * up + size * along + LIP
 
@@ -119,8 +122,8 @@ const heightOf = ({ along, up }: Scale, size: number, squares: number) => OVER +
  * Fits it all in: the biggest plate first, and then whatever is beside it as big as there is still room for. On a mat too
  * small for any of them it is the smallest, from the top.
  */
-export function planPlate(width: number, height: number, size: number, things: readonly Thing[], hasMore = false): PlatePlan {
-  const squares = highestOf(things, hasMore)
+export function planPlate(width: number, height: number, size: number, things: readonly Thing[], hasMore = false, on: readonly Pick<Thing, 'block'>[] = []): PlatePlan {
+  const squares = highestOf(things, hasMore, on)
   const across = (scale: Scale) => GUTTER + size * scale.across + RIGHT
   const fits = (scale: Scale, beside: Scale) => across(scale) <= width && heightOf(scale, size, squares) + GAP + trayFor(things, hasMore, beside, width).height <= height
   const pairs = SCALES.flatMap(scale => BESIDE.map(beside => ({ scale, beside })))

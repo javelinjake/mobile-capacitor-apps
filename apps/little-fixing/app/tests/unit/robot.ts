@@ -6,6 +6,7 @@ import type { Session } from '@/game/session'
 import { askedDev, boxesToLay, canFind, canOrder, canRide, decodeSave, doorTowards, everyBox, everyPart, fillForMe, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, letterRead, lightAnswered, measured, messageWaiting, messageWords, nextPlateFor, onTheStep, OPENS_WITH, orderPlaced, ownPrinters, placeBought, planBoxes, plasticsByVan, platesLaid, plateStarted, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, standOf, stepOf, stillToPrint, thingOf, ticketBought, unread, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
 import { expect } from 'vitest'
 import { createBeachcomber, sortTen } from './beachcomber'
+import { playTheBigDay, printForTheDay } from './big-day-hands'
 import { createHand } from './hand'
 import { createPierHand } from './pier-hand'
 import { createPlanner, seeToPlans } from './planner'
@@ -36,7 +37,8 @@ const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: str
  * One that `ordersByVan` sends for its filament and waits for the morning, and only goes to a counter for what it cannot
  * pay the van for. One that `goesToTheBeach` does, some mornings, before anything else. One that `takesThingsApart` never
  * misses a kerb day, or anything in the skip. It says "Not now" to every side quest, unless it is given an `answer`: then it
- * does all of them, and always gives the first of the two answers, or the second.
+ * does all of them, and always gives the first of the two answers, or the second. It goes to every big day it can get to, and
+ * plays it as well as its hand is good.
  */
 export interface RobotOptions {
   looksIntoThings?: boolean
@@ -67,7 +69,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     }
     return done()
   }
-  const isStill = () => session.dark === 0 && !session.walker.isMoving && !session.walker.isFollowing
+  const isStill = () => session.dark === 0 && !session.walker.isMoving && !session.walker.isFollowing && !session.crossing.isOn
 
   /** Hears everybody out, and does whatever a page is there for. */
   function deal() {
@@ -106,6 +108,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       }
       case 'bedtime': return session.goToBed(sleepsInUntil(village, save()) ? 'slept-in' : 'slept')
       case 'quest': return sideQuest(page.quest)
+      case 'big-day': return playTheBigDay(session, page.day, hand, page.thing)
       case 'pond': return pier.hookADuck()
       case 'claw': return pier.dropTheClaw()
       case 'apart': return takeToBits(session, page.thing)
@@ -177,7 +180,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     session.act(from => platesLaid(village, from, could ? [could, ...plates.filter(plate => plate !== could)] : lazily, printer.id))
   }
 
-  /** Jobs first, then whatever is laid out, then boxes. */
+  /** Jobs first, then anything there is to make for a big day, then whatever is laid out, then boxes. */
   function print(printer: string) {
     const before = save()
     for (const id of before.asked.filter(job => before.measured.includes(job) && stillToPrint(village, before, job) > 0)) {
@@ -188,6 +191,8 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
         return bench.layFirst(printer, id, plastic) || session.act(from => printJob(village, from, printer, id, plastic))
       }
     }
+    if (printForTheDay(session, printer))
+      return
     const plate = nextPlateFor(village, before, printer)
     if (plate)
       return session.act(from => plateStarted(village, from, printer, plate.id))
@@ -429,6 +434,10 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     const to = !goesDownTheLine && wanted && 'thing' in wanted && wanted.thing === 'railcar' ? null : wanted
     if (words.includes('backpack'))
       list = ['backpack', ...list]
+    // Enough for one plate may not be enough for the box. Whoever is sent to a counter for some comes away with it.
+    const short = village.plastics.find(({ id }) => words.startsWith(`You need more ${id} `))
+    if (short)
+      list = [...new Set([...list, short.id])]
     const isAtThePrinter = to && 'thing' in to && rooms[to.room].things.find(({ id }) => id === to.thing)!.use.kind === 'printer'
     diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room} £${now.cash}: ${words}`)
     const buy = errand()
@@ -459,7 +468,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     deal()
   }
 
-  return { doSomething, save, visited, diary, wanting: () => list, played: pier.played }
+  return { doSomething, deal, goTo, save, visited, diary, wanting: () => list, played: pier.played }
 }
 
 /** Plays until the morning after the light comes back, and says how it went. If the robot gets stuck, so does this, with the last few things it did. */

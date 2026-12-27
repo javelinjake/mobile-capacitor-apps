@@ -2,6 +2,8 @@ import type { Quest } from './quests'
 import type { RewardId } from './rewards'
 import type { AreaId, Part, PlasticId, Save, Village, VillageId } from './types'
 import { everyPart, find, PRINTS_A_SPOOL } from './items'
+import { MILL_POWER, pluggedIn } from './mill-power'
+import { ownPrinters } from './printers'
 import { printsInASpool } from './rewards'
 import data from './sets.json'
 import { isVillage, villages } from './villages'
@@ -136,6 +138,9 @@ export function rewarded(village: Village, save: Save): Save {
   return due(village, save).reduce<Save>((after, { reward, design }) => {
     const designs = design && !after.designs.includes(design) ? [...after.designs, design] : after.designs
     const given = { ...after, rewards: [...after.rewards, reward], designs }
+    // The wire goes to the first of your printers, until you say which.
+    if (reward === MILL_POWER)
+      return pluggedIn(given, ownPrinters(given)[0]!.id)
     return reward === 'airing-cupboard' ? dried(given) : given
   }, save)
 }

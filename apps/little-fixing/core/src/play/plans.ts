@@ -6,6 +6,7 @@ import { ROOM_OF_PLAN } from '../places/plans'
 import { handfuls, plans } from '../rules/plan-list'
 import { arePlansOut, choosePlan, isBandPlaying, isBenchTaken, isBuilt, isPeggedOut, isSlideBusy, moneyToFind, pegOut, printsInYourBag, putIn, soFarOn, stageOfPlan } from '../rules/plans'
 import * as words from '../story/plans'
+import { capital } from '../words'
 import { tell } from './outcome'
 
 /** The village plans, at the board and at the place itself: what A says, what a press does, and who has a word to say about each. */
@@ -53,7 +54,7 @@ export const planChosen = (save: Save, id: PlanId, choice: string): Outcome => (
 /** Money, prints or both. Only the last of it is worth stopping you for. */
 export function putInto(save: Save, id: PlanId, what: { money?: number, prints?: number }): Outcome {
   const { short, built } = planWords[id]
-  const after = putIn(save, id, what, `${short[0]!.toUpperCase()}${short.slice(1)}`)
+  const after = putIn(save, id, what, capital(short))
   return { save: after, says: after !== save && isBuilt(after, id) ? tell(built) : [] }
 }
 

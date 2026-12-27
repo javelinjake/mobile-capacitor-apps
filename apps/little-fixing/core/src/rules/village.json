@@ -279,7 +279,7 @@
       "bookHolds": 5,
       "first": [3, 4, 4, 5],
       "small": { "fewest": 4, "most": 7 },
-      "large": { "fromParts": 20, "outOfAHundred": 30, "fewest": 11, "most": 13, "plastics": ["PLA", "PETG", "ASA"] },
+      "large": { "fromParts": 20, "outOfAHundred": 30, "fewest": 11, "most": 13, "fewestKinds": 5, "mostKinds": 7, "plastics": ["PLA", "PETG", "ASA"] },
       "mostDraws": 40,
       "senders": 24,
       "boxingTakes": 5
@@ -953,7 +953,7 @@
       "big": true,
       "pays": 36,
       "sells": 7,
-      "from": 29,
+      "from": 28,
       "needs": [
         "tide-clock-hand"
       ]

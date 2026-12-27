@@ -83,7 +83,7 @@
 
   /* A list on ruled paper. */
   .lf-lines > li:not(.sr-only),
-  .lf-line {
+  .lf-blank-line {
     display: flex;
     min-height: 2.25rem;
     align-items: center;

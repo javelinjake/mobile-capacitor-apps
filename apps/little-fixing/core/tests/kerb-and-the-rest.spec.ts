@@ -49,6 +49,8 @@ describe('one from the jar, for everybody', () => {
     ['your own', 'landing-lamp', 'droops'],
     ['Much Rattling’s', 'lamp-post-collar', 'droops'],
     ['Much Rattling’s', 'teapot-lid-ring', 'too-loose'],
+    ['Nether Creak’s', 'oar-collar', 'too-tight'],
+    ['Nether Creak’s', 'ferry-winder', 'droops'],
   ] as const)('puts %s right with one press of A: %s, which %s', (_, part, how) => {
     // 1. Set up: it is in, and you can see what is wrong with it, with three in the jar
     const save = wrongWith(part, how)
@@ -66,6 +68,7 @@ describe('one from the jar, for everybody', () => {
 
   it.each([
     ['a gear that is in backwards', 'drum-gears', 'backwards'],
+    ['a gear that is in backwards, down the line', 'loom', 'backwards'],
     ['one that snapped', 'sledge-runner', 'snapped'],
     ['one with a corner sticking out', 'platform-letters', 'sticks-out'],
     ['one with a corner sticking out, among the sixty', 'radio-knob', 'sticks-out'],
@@ -95,17 +98,20 @@ describe('one from the jar, for everybody', () => {
     expect(putRight(village, after, 'drum-gears')).toBe(after)
   })
 
-  it('counts as put right, so the last thing drooping in Much Rattling brings what the village gives you', () => {
+  it.each([
+    [villages[0]!, 'lamp-post-collar'],
+    [villages[1]!, 'mill-wheel'],
+  ])('counts as put right, so the last thing drooping in $name brings what the village gives you', (place, part) => {
     // 1. Set up: all eleven are in, and one of them droops
-    const save = wrongWith('lamp-post-collar', 'droops')
+    const save = wrongWith(part, 'droops')
 
     // 2. Do one thing: use one from the jar
-    const after = putRight(village, save, 'lamp-post-collar')
+    const after = putRight(village, save, part)
 
-    // 3. Check: ten and then eleven, the table in the lane is yours, and the hook is no brighter for it
-    expect([save, after].map(now => tallyOf(village, now, RATTLING.id).done)).toEqual([10, 11])
-    expect([save, after].map(now => now.rewards.includes(RATTLING.gives.reward))).toEqual([false, true])
-    expect(isNeatJob(village, after, 'lamp-post-collar')).toBe(false)
+    // 3. Check: ten and then eleven, the table in the lane or the wire from the mill is yours, and the hook is no brighter for it
+    expect([save, after].map(now => tallyOf(village, now, place.id).done)).toEqual([10, 11])
+    expect([save, after].map(now => now.rewards.includes(place.gives.reward))).toEqual([false, true])
+    expect(isNeatJob(village, after, part)).toBe(false)
   })
 
   it('is remembered when the game is closed, and forgotten when another goes in', () => {
@@ -126,7 +132,7 @@ describe('one from the jar, for everybody', () => {
 
 describe('what you know how to print', () => {
   it('is one list, in the order you earned it, with nothing in it twice', () => {
-    // 1. Set up: a toaster in bits, a side quest with one step to go, Much Rattling mended, and the housewarming to come
+    // 1. Set up: a toaster in bits, a side quest with one step to go, both villages mended, and the housewarming to come
     const [toaster] = THINGS
     const quest = village.quests.list.find(({ gives }) => 'design' in gives)!
     const start = saveWith({
@@ -137,7 +143,7 @@ describe('what you know how to print', () => {
     })
     const party = scenes.find(({ designs }) => designs)!
 
-    // 2. Do one thing: earn all four, and go to every one of them a second time
+    // 2. Do one thing: earn every one of them, and go to every one of them a second time
     const taken = workOut(start, toaster!.failed.how)
     const thanked = finishStep(village, taken, quest.id)
     const visited = rewarded(village, thanked)
@@ -147,7 +153,7 @@ describe('what you know how to print', () => {
     // 3. Check: one after another, and the second time gives nothing
     const design = 'design' in quest.gives ? quest.gives.design : ''
     const last = houseSteps.at(-1)!.designs!
-    expect([...save.designs].sort()).toEqual([toaster!.design, design, RATTLING.gives.design, ...last].sort())
+    expect([...save.designs].sort()).toEqual([toaster!.design, design, ...villages.map(({ gives }) => gives.design), ...last].sort())
     expect([save.designs[0], save.designs.slice(-last.length)]).toEqual([toaster!.design, last])
     expect(twice.designs).toEqual(save.designs)
   })

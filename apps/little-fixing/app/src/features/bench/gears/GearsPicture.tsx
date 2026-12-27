@@ -99,7 +99,7 @@ export function GearsPicture({ state, knack, held, isCalm, places, bumped, onHol
       <MatCanvas mat={mat} />
       <p className="sr-only">{boardWords(state)}</p>
       <p className="sr-only" aria-live="polite">{places}</p>
-      <div ref={box} className="lf-pegs" {...handlers}>
+      <div ref={box} className="lf-gear-pegs" {...handlers}>
         <div role="group" aria-label="The tray">
           {board.tray.map((size, index) => {
             const isHeld = held?.slot === index

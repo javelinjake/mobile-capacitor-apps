@@ -1,6 +1,7 @@
 import type { Room, RoomId } from './types'
 import { allotments } from './allotments'
 import { sandbank, tideline } from './beach'
+import { withBigDays } from './big-days'
 import { chandlery, harbour } from './harbour'
 import { dome, observatory } from './hill'
 import { bedroom, garden, kitchen } from './home'
@@ -21,7 +22,7 @@ import { villageRooms } from './villages'
 import { works } from './works'
 
 /** Everywhere there is. */
-export const rooms: Record<RoomId, Room> = withPlans(withOtherLight(withKerb(withHouse(withQuests({
+export const rooms: Record<RoomId, Room> = withBigDays(withPlans(withOtherLight(withKerb(withHouse(withQuests({
   bedroom,
   bathroom,
   kitchen,
@@ -49,4 +50,4 @@ export const rooms: Record<RoomId, Room> = withPlans(withOtherLight(withKerb(wit
   'lens-room': lensRoom,
   'railcar': railcarInside,
   ...villageRooms,
-})))))
+}))))))

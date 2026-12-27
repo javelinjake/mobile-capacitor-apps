@@ -1,0 +1,24 @@
+{
+  "clocks": [
+    { "id": "kitchen", "area": "home" },
+    { "id": "post-office", "area": "street" },
+    { "id": "cafe", "area": "street" },
+    { "id": "flats", "area": "street" },
+    { "id": "allotments", "area": "allotments" },
+    { "id": "station", "area": "station" },
+    { "id": "works", "area": "works" },
+    { "id": "arcade", "area": "pier" },
+    { "id": "harbour", "area": "harbour" }
+  ],
+  "extra": { "id": "much-rattling", "area": "much-rattling" },
+  "ends": [["nine", 1], ["most", 0.6], ["some", 0.3], ["few", 0]],
+  "postOffice": { "minutesATurn": 10, "fast": 10 },
+  "alarmClocks": 4,
+  "atTheWall": 2,
+  "muttersAfter": 8,
+  "replies": 3,
+  "waves": 3,
+  "waveSorts": 5,
+  "winds": 3,
+  "listPlaces": 4
+}

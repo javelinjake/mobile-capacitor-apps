@@ -1,11 +1,11 @@
 import type { BenchId, Printer, Save } from '@ld/little-fixing-core'
 import type { PrinterLook } from '../art/printer'
 import type { Moment, Sprite } from './types'
-import { finishesLeft, isLumpyNow, onTheBed, plateSize, printerAt, printKey, village } from '@ld/little-fixing-core'
+import { finishesLeft, isLumpyNow, isOnTheMill, onTheBed, plateSize, printerAt, printKey, village } from '@ld/little-fixing-core'
 import { paintCat } from '../art/bits'
 import { LUMPY_BEACH, paintFinishes, paintGlowing } from '../art/home/filament'
 import { platefulKey } from '../art/plate/tiny'
-import { paintNozzle, paintPrinter, PRINT_STAGES, RAIL_UP, RAIL_WIDE, railOver, rowsMade } from '../art/printer'
+import { paintMillWire, paintNozzle, paintPrinter, PRINT_STAGES, RAIL_UP, RAIL_WIDE, railOver, rowsMade } from '../art/printer'
 import { paintBench, paintShelf } from '../art/workshop'
 import { takeTurns } from './types'
 
@@ -59,6 +59,16 @@ export function printerSprites(slot: number, x: number, feet: number, isHere: (s
         const bed = RAIL_UP[printer?.kind === 'large' ? 'large' : 'small']
         return { x: 0, y: -bed - (printer?.job ? railOver(jobKey(save, printer), rowsMade(printer.job)) : 0) }
       },
+    },
+    {
+      name: `wire-${slot}`,
+      sheet: 'wire',
+      x: x + 6,
+      feet: feet + 0.2,
+      looks: { plugged: paintMillWire },
+      now: ({ save }) => isOnTheMill(save, at(save)?.id) ? 'plugged' : null,
+      // On the top edge of it, in the middle.
+      at: ({ save }) => at(save)?.kind === 'large' ? { x: 8, y: -36 } : { x: 0, y: -24 },
     },
   ]
 }

@@ -34,6 +34,25 @@ describe('the story so far', () => {
     expect(told.length).toBeGreaterThan(0)
   })
 
+  it('opens at the chapter you are in, and shuts again, whatever the browser gives back for having scrolled', () => {
+    // 1. Set up: January, a dozen chapters in, in a browser that answers with a promise
+    const scrolled: string[] = []
+    const before = Element.prototype.scrollIntoView
+    Element.prototype.scrollIntoView = function (this: Element) {
+      scrolled.push(this.querySelector('h2')!.textContent)
+      return Promise.resolve() as unknown as void
+    }
+
+    // 2. Do one thing: open the page, and shut it
+    openPage({ kind: 'story' }, { save: winterSave() })
+    const shut = () => cleanup()
+
+    // 3. Check: it went to The Other Light and nowhere else, and nothing came loose
+    expect(scrolled).toEqual([LIGHT.name])
+    expect(shut).not.toThrow()
+    Element.prototype.scrollIntoView = before
+  })
+
   it('does not say what comes after the light until it has', () => {
     // 1. Set up: the first morning
     openPage({ kind: 'story' })

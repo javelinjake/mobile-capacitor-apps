@@ -16,7 +16,8 @@ import { paintStopRoof } from '../art/plans/stop-roof'
 import { paintStreetLights, paintStreetLightsLit, paintSwitchBox } from '../art/plans/street-lights'
 import { paintVane, paintVaneLadder } from '../art/plans/vane'
 import { paintNotes } from '../art/street/things'
-import { seeThrough, still, through } from './harbour-helpers'
+import { seeThrough, through } from './harbour-helpers'
+import { still } from './helpers'
 import { takeTurns } from './types'
 
 /**

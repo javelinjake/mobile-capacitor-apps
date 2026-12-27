@@ -11,13 +11,12 @@ import { isQuiet, whyNotSale } from '../rules/printing'
 import { partWords } from '../story/parts'
 import * as plates from '../story/plates'
 import { isOrAre } from '../story/told'
+import { capital } from '../words'
 import { isOnTheStep, onItsWay, PARCEL_WAITING } from './ordering'
+import { quietly } from './outcome'
 import { allBusy, counterOf, needsMore, PATS_SPARE } from './snags'
 
 /** Plates and boxes, as the pages call them, and where they come in what to do next. */
-
-const quietly = (save: Save): Outcome => ({ save, says: [] })
-const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 
 /** Laid out, on a page. The first of them goes straight on the printer you are at, and the rest wait their turn. */
 export function platesLaid(village: Village, save: Save, layings: readonly Laying[], printer?: string): Outcome {

@@ -4,12 +4,14 @@ import type { Idle } from '../people'
 import type { Customer, PartWords, Scene } from '../types'
 import type { VillageStory } from './types'
 import { muchRattling } from './much-rattling'
+import { netherCreak } from './nether-creak'
 
 export type { FinaleLine, VillageStory } from './types'
 
 /** The words of every village down the line. A new one is a folder beside this, and a line here. */
 export const villageStories: Record<VillageId, VillageStory> = {
   'much-rattling': muchRattling,
+  'nether-creak': netherCreak,
 }
 
 const stories = Object.values(villageStories)

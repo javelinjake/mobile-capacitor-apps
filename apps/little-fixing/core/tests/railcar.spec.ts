@@ -88,6 +88,19 @@ describe('the railcar', () => {
     expect(announcements.every(({ says }) => says.every(({ who }) => who === 'Arthur'))).toBe(true)
   })
 
+  it('says how long the ride home is, with a seat by the window and without', () => {
+    // 1. Set up: on the way home, by somebody who has heard about the workbench. Then the same with the seat
+    const save = later([], { seen: ['rail-first', 'rail-bench'] })
+    const saves = [save, { ...save, rewards: ['window-seat'] }]
+
+    // 2. Do one thing: read everything Arthur could say that has a time in it
+    const times = saves.map(each => announcements.filter(({ isHome, when }) => isHome && (!when || when(village, each))).flatMap(({ says }) => says.map(({ words }) => words)).filter(words => /hour|minutes/.test(words)))
+
+    // 3. Check: an hour when it takes an hour, and twenty minutes when it takes twenty
+    expect(saves.map(rideTakes)).toEqual([60, 20])
+    expect(times).toEqual([[expect.stringContaining('Home in an hour')], [expect.stringContaining('Home in twenty minutes')]])
+  })
+
   it('tells you about the workbench on the first way home, unless you have a printer you can carry', () => {
     // 1. Set up: somebody without one, somebody who has heard, and somebody with one in the bag
     const [bag] = [{ id: 'mine', kind: 'travelling' as const, job: null }]

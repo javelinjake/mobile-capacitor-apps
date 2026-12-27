@@ -1,0 +1,166 @@
+import type { Save } from '../src'
+import { describe, expect, it } from 'vitest'
+import { bigDayOn, chapterStories, DAYS_IN_A_YEAR, guide, labelFor, messageWaiting, messageWords, monthOf, MONTHS, press, rooms, sceneIn, scenes, sleep, storySoFar, village, villages, wake, weatherOn, whereIs, whoIsIn } from '../src'
+import { canWaitForTheDark, properlyDark } from '../src/rules/after-dark'
+import { isMonday } from '../src/rules/calendar'
+import { BOAT_IN, FOR_THE_SKERRY, MEETING_MERRIN } from '../src/rules/other-light'
+import { afterTheLight, beenToTheBigDay } from './other-light-player'
+import { fitted } from './save-with'
+
+/** Where The Other Light meets the big days, the weather and everything else a year has in it. */
+
+const EGG_HUNT = 83
+const PANCAKE_RACE = 65
+const WAKING_THE_TREES = 62
+const BONFIRE_NIGHT = 47 + DAYS_IN_A_YEAR
+const TEN = 10 * 60
+const upTo = (...parts: string[]) => ({ ...afterTheLight(50, 0).fitted, ...fitted(...parts) })
+const light = rooms['lens-room'].things.find(({ id }) => id === 'other-light')!
+
+/** The wheel is made, and the light has something new to say. */
+const somethingToRead = (day: number, changes: Partial<Save> = {}): Save => ({ ...afterTheLight(50, day - 50, { seen: ['another-light', 'answering'] }), minute: TEN, fitted: upTo('shutter-slats', 'shutter-handle', 'code-wheel'), ...changes })
+/** The handle for the shutter went in the day before, and Wren wants a go. */
+const wrenWantsAGo = (day: number, changes: Partial<Save> = {}): Save => ({ ...somethingToRead(day), seen: afterTheLight(50, 0, { seen: ['another-light'] }).seen, ...changes })
+const isOffered = (save: Save) => labelFor(village, save, { thing: light }) === 'Read the light'
+const met = (day: number, minute: number): Save => ({ ...somethingToRead(day, { minute }), seen: scenes.map(({ id }) => id), fitted: upTo('mooring-ring', FOR_THE_SKERRY) })
+
+describe('the other light, on a day with something else on', () => {
+  it.each([['the Pancake Race', PANCAKE_RACE], ['the Egg Hunt', EGG_HUNT]])('waits until you have been to %s, and is there as soon as you have', (_, day) => {
+    // 1. Set up: ten in the morning, with something new to read, and Wren after a go of the shutter
+    const [toRead, toWatch] = [somethingToRead(day), wrenWantsAGo(day)]
+
+    // 2. Do one thing: go up to the light, before the day’s doings and after them
+    const before = press(village, toRead, { thing: light }, 0, [])
+
+    // 3. Check: beforehand it keeps, says so, and sends nobody up there. Afterwards it is all waiting
+    expect(messageWaiting(toRead)).not.toBeNull()
+    expect([before.then, before.save, before.says.length]).toEqual([undefined, toRead, 1])
+    expect(guide(village, toRead).to).not.toMatchObject({ thing: 'other-light' })
+    expect([isOffered(toRead), sceneIn(village, toWatch, 'lens-room')?.id]).toEqual([false, undefined])
+    expect([isOffered(beenToTheBigDay(toRead)), sceneIn(village, beenToTheBigDay(toWatch), 'lens-room')?.id]).toEqual([true, 'answering'])
+  })
+
+  it('does not wait for something that is still going on after dark', () => {
+    // 1. Set up: the morning of Waking the Trees, which goes on until eight
+    const save = somethingToRead(WAKING_THE_TREES)
+
+    // 2. Do one thing: ask whether there is time to stop until it is dark
+    const isTime = canWaitForTheDark(save)
+
+    // 3. Check: there is, and there is an hour or more left of the trees by then
+    expect(isTime).toBe(weatherOn(save) !== 'fog')
+    expect(bigDayOn(save.day)!.closes - properlyDark(save.day)).toBeGreaterThanOrEqual(60)
+  })
+
+  it.each(MONTHS)('never takes you past a big day you have not been to, at any hour of any day in %s', (month) => {
+    // 1. Set up: every hour of the month, in the second year, from breakfast to bedtime
+    const days = Array.from({ length: DAYS_IN_A_YEAR }, (_, index) => index + 1 + DAYS_IN_A_YEAR).filter(day => monthOf(day) === month)
+    const moments = days.flatMap(day => Array.from({ length: 14 }, (_, hour) => somethingToRead(day, { minute: (8 + hour) * 60 })))
+
+    // 2. Do one thing: find where you could stop until it is dark, on a day with something still to go to
+    const waits = moments.filter(save => canWaitForTheDark(save) && bigDayOn(save.day) && save.minute < bigDayOn(save.day)!.closes && save.minute < properlyDark(save.day))
+
+    // 3. Check: there is an hour left of it, every time, and on an ordinary clear day you never have to wait
+    expect(waits.filter(({ day }) => bigDayOn(day)!.closes - properlyDark(day) < 60)).toEqual([])
+    expect(moments.filter(save => !bigDayOn(save.day) && weatherOn(save) !== 'fog').every(canWaitForTheDark)).toBe(true)
+  })
+
+  it('cannot be read or answered through fog, and has not gone anywhere when it lifts', () => {
+    // 1. Set up: a foggy day in February or March, and the first clear one after it
+    const days = Array.from({ length: 400 }, (_, seed) => somethingToRead(67, { seed }))
+    const foggy = days.find(save => weatherOn(save) === 'fog')!
+    const clear = Array.from({ length: 7 }, (_, on) => ({ ...foggy, day: foggy.day + on })).find(save => weatherOn(save) !== 'fog')!
+
+    // 2. Do one thing: look out at it on both
+    const [inFog, after] = [foggy, clear].map(save => press(village, save, { thing: light }, 0, []))
+
+    // 3. Check: nothing but fog on the first, with nobody sent up to look at it, and the same thing to read on the second
+    expect([inFog!.then, inFog!.says[0]!.words]).toEqual([undefined, expect.stringContaining('fog')])
+    expect(guide(village, foggy).to).not.toMatchObject({ thing: 'other-light' })
+    expect(sceneIn(village, { ...foggy, seen: wrenWantsAGo(67).seen }, 'lens-room')).toBeNull()
+    expect([after!.then, messageWaiting(clear)]).toEqual([{ kind: 'light' }, messageWaiting(foggy)])
+  })
+})
+
+describe('the letter and the boat, on a day with something else on', () => {
+  it.each(MONTHS)('never makes more than three boxes of a morning, whatever else there is, in %s', (month) => {
+    // 1. Set up: a light that came back three nights before, on every night of the month, with prints to come off as well
+    const nights = Array.from({ length: DAYS_IN_A_YEAR }, (_, index) => index + DAYS_IN_A_YEAR).filter(day => monthOf(day + 1) === month)
+    const evenings = nights.map((day): Save => ({ ...afterTheLight(day - 2, 2), minute: 21 * 60, printers: [{ id: 'printer-1', kind: 'small', job: { part: 'gate-handle', plastic: 'ASA', left: 30, total: 40, count: 1 } as unknown as Save['printers'][number]['job'] }] }))
+
+    // 2. Do one thing: go to bed, and wake up to a letter
+    const mornings = evenings.map(evening => ({ evening, morning: sleep(village, evening) })).map(({ evening, morning }) => ({ morning, says: wake(village, evening, morning, 'slept').says }))
+
+    // 3. Check: the letter came every time, and nobody has more than three boxes to press through
+    expect(mornings.every(({ morning }) => morning.letters.length === 1)).toBe(true)
+    expect(Math.max(...mornings.map(({ says }) => says.length))).toBeLessThanOrEqual(3)
+  })
+
+  it('leaves time for both the boat and the Egg Hunt, which are on the same Saturday', () => {
+    // 1. Set up: that Saturday, with the handle in your hands and the boat in, before the hunt and in the middle of it
+    const at = (minute: number): Save => ({ ...somethingToRead(EGG_HUNT, { minute }), seen: [...scenes.map(({ id }) => id).filter(id => id !== MEETING_MERRIN), BOAT_IN], fitted: upTo('mooring-ring'), asked: [FOR_THE_SKERRY], measured: [FOR_THE_SKERRY], carrying: [{ part: FOR_THE_SKERRY, plastic: 'ASA' }] })
+
+    // 2. Do one thing: look along the harbour at both times
+    const found = [at(8 * 60), at(11 * 60)].map(save => ({ scene: sceneIn(village, save, 'harbour')?.id, isThere: whoIsIn(village, save, 'harbour').some(({ who }) => who === 'Merrin') }))
+
+    // 3. Check: Merrin is there to be met at either, and the bottom line has the hunt first while it is on
+    expect(found).toEqual([{ scene: MEETING_MERRIN, isThere: true }, { scene: MEETING_MERRIN, isThere: true }])
+    expect(guide(village, at(11 * 60)).words).toContain('Egg Hunt')
+  })
+
+  it('says nothing that is only true on one day, because the boat and the light both wait for you', () => {
+    // 1. Set up: all that is said over the pictures, and what you make of each message
+    const { finale, words } = chapterStories['other-light']!
+    const said = [...finale!.map(line => line.words), ...Object.values(messageWords).map(({ read }) => read), words.before, words.during]
+
+    // 2. Do one thing: look for the name of a day or a month
+    const named = said.filter(line => /\b(?:\w+day|January|February|March|April|morning)\b/.test(line))
+
+    // 3. Check: there is none
+    expect(named).toEqual([])
+  })
+})
+
+describe('merrin, among everybody else', () => {
+  it('stands with the rest on Bonfire Night once you have met, and nobody has heard of them before that', () => {
+    // 1. Set up: the second Bonfire Night, which is a Friday, for somebody who has met Merrin and somebody who has not
+    const evening = met(BONFIRE_NIGHT, 18 * 60 + 30)
+    const stranger = { ...evening, seen: evening.seen.filter(id => id !== MEETING_MERRIN), fitted: upTo('mooring-ring') }
+
+    // 2. Do one thing: look for Merrin in the morning and the evening
+    const spots = [met(BONFIRE_NIGHT, TEN), evening, stranger].map(save => whereIs(village, save, 'Merrin'))
+
+    // 3. Check: beside the boat, then in the crowd, and for the other nowhere at all
+    expect(spots.map(spot => spot?.at ?? null)).toEqual([rooms.harbour.spots.jetty!.at, { x: 20, y: 18 }, null])
+  })
+
+  it('is never where nobody could stand, on any Friday of the year', () => {
+    // 1. Set up: every Friday of a year, at every hour
+    const fridays = Array.from({ length: DAYS_IN_A_YEAR }, (_, index) => index + DAYS_IN_A_YEAR).filter(day => isMonday(day - 4))
+    const moments = fridays.flatMap(day => [8, 12, 16, 19, 21].map(hour => met(day, hour * 60)))
+
+    // 2. Do one thing: see what is under them, and who else is on the same spot
+    const clashes = moments.filter((save) => {
+      const { at } = whereIs(village, save, 'Merrin')!
+      const isOn = ({ x, y }: { x: number, y: number }) => x === at.x && y === at.y
+      return rooms.harbour.things.some(thing => (thing.when?.(save) ?? true) && thing.at.some(isOn)) || whoIsIn(village, save, 'harbour').filter(person => isOn(person.at)).length > 1
+    })
+
+    // 3. Check: nothing, and nobody
+    expect(fridays).toHaveLength(12)
+    expect(clashes.map(({ day, minute }) => [day, minute])).toEqual([])
+  })
+})
+
+describe('the chapters down the line', () => {
+  it('have a row each on the story page, between the light and the other light, once you have been', () => {
+    // 1. Set up: a year where everything there is has been done
+    const save = met(DAYS_IN_A_YEAR + 5, TEN)
+
+    // 2. Do one thing: read the story so far
+    const told = storySoFar(village, save).map(({ id }) => id)
+
+    // 3. Check: every village there is, in the order they open
+    expect(told.slice(told.indexOf('the-light'))).toEqual(['the-light', ...villages.map(({ id }) => id), 'other-light'])
+  })
+})

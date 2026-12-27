@@ -1,6 +1,6 @@
 import type { AreaId, NearbyId, Save } from '@ld/little-fixing-core'
 import type { Kept } from '@/game/kept'
-import { find, village, villageStories } from '@ld/little-fixing-core'
+import { find, village, villages, villageStories } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mapUrl } from '@/features/notebook/map-picture'
@@ -183,10 +183,11 @@ describe('the map, down the line', () => {
     const rows = saves.map((save) => {
       const { villages } = openLine(save)
       cleanup()
-      return villages
+      return villages!.slice(0, 1)
     })
 
-    // 3. Check: what nobody knows, what the trouble is, where they all are, and how it is these days
+    // 3. Check: what nobody knows, what the trouble is, where they all are, and how it is these days. And a row for each of the others
+    expect(openLine(railcarSave(0)).villages).toHaveLength(villages.length)
     expect(rows).toEqual([
       [{ heard: 'Much Rattling. You haven’t been yet.', known: nobodyKnows }],
       [{ heard: 'Much Rattling. 4 of 11 mended.', known: before }],

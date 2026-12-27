@@ -1,6 +1,6 @@
 import type { SkyTime } from '../art/hill/dome-roof'
 import type { Moment, Place, Sprite } from './types'
-import { hasGotRound } from '@ld/little-fixing-core'
+import { hasGotRound, isIn } from '@ld/little-fixing-core'
 import { DOME_PICTURE, FLOOR_LAMP, MAP_LAMP, paintDome, paintDomeLit, paintPlinth, SLIT, WALL_LAMP } from '../art/hill/dome'
 import { paintBigTelescope, paintShaft, paintSlit, paintSlitCloud, paintSlitStars, paintWheel } from '../art/hill/dome-roof'
 import { paintBook, paintClocks, paintCups, paintDrawerOut, paintPostcards, paintStarMap } from '../art/hill/dome-things'
@@ -10,7 +10,8 @@ import { paintFloorLamp } from '../art/kit/lamps'
 import { turnsWith } from './backwards'
 import { catSprite } from './common'
 import { seeThrough } from './harbour-helpers'
-import { isDusk, isGold, isIn, isNight, looping, still } from './hill-helpers'
+import { still } from './helpers'
+import { isDusk, isGold, isNight, looping } from './hill-helpers'
 import { takeTurns } from './types'
 
 /** Inside the dome. Once the wheel is in, the way through the roof comes round, and the telescope with it. */

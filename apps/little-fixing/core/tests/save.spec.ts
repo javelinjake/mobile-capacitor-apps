@@ -40,6 +40,7 @@ function livedIn(): Save {
     friends: ['radio-knob'],
     lastStall: 13,
     seen: ['tram-runs'],
+    heard: { Bex: [3, 0, 7], Pat: [1] },
     skills: { layer: 2, fit: 1 },
     settled: { 'hose-joint': { fit: 'neat' }, 'star-map-pins': { plate: 'fine', tall: 2 } },
     deliveries: [{ id: 'parcel-1', day: 14, spools: { PLA: 2, ASA: 1 }, finishes: { silk: 1 } }],
@@ -55,13 +56,19 @@ function livedIn(): Save {
     homeShelf: ['dragon-eggs', null],
     patsWindow: [null, 'dragon-eggs in silk'],
     cards: [{ id: 'card-1', who: 'Pat', item: 'gate-handle', count: 2, finish: 'silk', day: 12, pays: 14, note: 3 }],
-    bigDays: { 'mending-morning': { year: 1, place: 8 }, 'marrow-show': { year: 1, answer: 'said so' } },
+    bigDays: {
+      'mending-morning': { year: 1, went: 'eight', place: 8 },
+      'marrow-show': { year: 1, answer: 'said so' },
+      'long-table': { year: 0, heard: 1, made: { year: 1, item: 'table-rings' } },
+      'fete': { year: 1, went: 'half', isGoing: true },
+    },
     lantern: '0123'.repeat(25),
     plans: { bench: { money: 40, prints: 2, made: { 'plan-slat': 3 } }, plinth: { money: 1500, prints: 30, made: { 'plan-tile': 12, 'plan-bracket': 10, 'plan-slat': 8 }, choice: 'cat', day: 6 } },
     letters: [{ id: 'chapter:other-light', day: 6, isRead: true }],
     flashes: { letters: 'HELO', said: { hello: { day: 12, answer: 'HELLO' } } },
     daily: { date: '2026-12-25', count: 3 },
     goes: { 'hook-a-duck': { day: 13, tries: 2 }, 'claw': { day: 12, tries: 1, won: 'egg' } },
+    wire: 'printer-1',
   })
   save = buyGear(village, save, 'travelling-printer')
   save = startPrint(village, sleep(village, save), 'printer-2', 'hose-joint', 'PETG', 'allotments')
@@ -150,7 +157,7 @@ describe('reading a stored save', () => {
 
   it('opens a village from before the bench, the parcels and the months, with none of them started', () => {
     // 1. Set up: a village as it was stored before any of those were there
-    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'rewards', 'designs', 'finds', 'beach', 'apart', 'homeShelf', 'patsWindow', 'cards', 'bigDays', 'lantern', 'plans', 'letters', 'daily', 'goes'] as const
+    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'rewards', 'designs', 'finds', 'beach', 'apart', 'homeShelf', 'patsWindow', 'cards', 'bigDays', 'lantern', 'plans', 'letters', 'daily', 'goes', 'wire'] as const
     const before = without(livedIn(), ...NEW)
 
     // 2. Do one thing: read it
@@ -348,6 +355,7 @@ describe('reading a stored save', () => {
       lastStall: 'Saturday',
       today: [{ what: 'stolen', count: 1, money: 5 }],
       seen: [1],
+      heard: { Bex: ['hello'] },
       skills: { juggling: 2 },
       settled: { 'gate-handle': { fit: 'marvellous' } },
       deliveries: [{ id: 'parcel-1', day: 2, spools: { cheese: 1 } }],
@@ -370,6 +378,7 @@ describe('reading a stored save', () => {
       flashes: { letters: ['H'], said: {} },
       daily: { date: 20261225, count: 1 },
       goes: { claw: { day: 3, tries: 1, won: 'the bear' } },
+      wire: 3,
     }
 
     // 2. Do one thing: read it with each one wrong in turn

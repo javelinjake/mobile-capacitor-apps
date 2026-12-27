@@ -1,0 +1,52 @@
+{
+  "kinds": {
+    "bright": {},
+    "clear": { "harderBy": 1 },
+    "bouncy": { "movesOn": true },
+    "silk": { "harderBy": -1 },
+    "wood": { "harderBy": 1, "among": "wooden" },
+    "glow": { "harderBy": -1, "among": "dark" }
+  },
+  "box": { "yours": 6, "ends": ["silk", "wood", "glow"], "ofEachEnd": 2 },
+  "places": [
+    { "id": "letterbox", "room": "street", "where": "inside", "hard": 2, "is": "dark" },
+    { "id": "post-box", "room": "street", "where": "high", "hard": 1 },
+    { "id": "lamp", "room": "street", "where": "high", "hard": 1 },
+    { "id": "tomatoes", "room": "street", "where": "food", "hard": 2 },
+    { "id": "egg-box", "room": "street", "where": "food", "hard": 3 },
+    { "id": "tea-board", "room": "street", "where": "low", "hard": 2, "is": "wooden" },
+    { "id": "awning", "room": "street", "where": "high", "hard": 2 },
+    { "id": "cakes", "room": "street", "where": "food", "hard": 2 },
+    { "id": "cup-sign", "room": "street", "where": "high", "hard": 3 },
+    { "id": "tulips", "room": "street", "where": "low", "hard": 3 },
+    { "id": "stones", "room": "street", "where": "low", "hard": 3 },
+    { "id": "big-sign", "room": "street", "where": "high", "hard": 3, "is": "wooden" },
+    { "id": "drainpipe", "room": "street", "where": "inside", "hard": 3, "is": "dark" },
+    { "id": "basket", "room": "street", "where": "food", "hard": 2 },
+    { "id": "arthur", "room": "street", "where": "high", "hard": 2 },
+    { "id": "bus-stop", "room": "street", "where": "high", "hard": 1 },
+    { "id": "telescope", "room": "street", "where": "inside", "hard": 3, "is": "dark" },
+    { "id": "fitz-hat", "room": "street", "where": "inside", "hard": 3, "is": "dark" },
+    { "id": "lifebelt", "room": "street", "where": "inside", "hard": 1 },
+    { "id": "bin", "room": "street", "where": "food", "hard": 1 },
+    { "id": "bench", "room": "street", "where": "low", "hard": 2, "is": "wooden" },
+    { "id": "sandwiches", "room": "street", "where": "food", "hard": 1 },
+    { "id": "tub", "room": "street", "where": "inside", "hard": 2 },
+    { "id": "sandcastle", "room": "street", "where": "inside", "hard": 1 },
+    { "id": "deckchairs", "room": "street", "where": "low", "hard": 1 },
+    { "id": "hut-roof", "room": "street", "where": "high", "hard": 2, "is": "wooden" },
+    { "id": "cat", "room": "garden", "where": "low", "hard": 3, "is": "dark" },
+    { "id": "doorstep", "room": "garden", "where": "low", "hard": 1 },
+    { "id": "water-butt", "room": "garden", "where": "inside", "hard": 2 },
+    { "id": "beans", "room": "garden", "where": "food", "hard": 2 }
+  ],
+  "wheres": ["high", "low", "inside", "food"],
+  "seekers": [
+    { "who": "Wren", "reach": 3 },
+    { "who": "Bea", "reach": 3, "once": "much-rattling-mended", "or": "Mrs Lall" },
+    { "who": "Kit", "reach": 2 }
+  ],
+  "some": 2,
+  "hardlyAny": 3,
+  "watched": { "finds": 3, "passes": 2 }
+}

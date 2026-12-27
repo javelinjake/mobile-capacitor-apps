@@ -1,5 +1,5 @@
 import type { PlaceId, Save, Village, WhyNotBuy } from '@ld/little-fixing-core'
-import { pounds, WHY_NOT_BUY_WORDS } from '@ld/little-fixing-core'
+import { capital, pounds, WHY_NOT_BUY_WORDS } from '@ld/little-fixing-core'
 
 /** The words for somewhere bigger to work. */
 
@@ -31,8 +31,6 @@ export const PLACE_WORDS: Record<PlaceId, PlaceWords> = {
   },
   'works-3': { name: 'bay three', what: 'The last one. Nobody needs three.' },
 }
-
-export const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 
 const place = (village: Village, id: PlaceId) => village.places.find(candidate => candidate.id === id)!
 

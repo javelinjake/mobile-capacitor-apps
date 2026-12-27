@@ -194,6 +194,14 @@ describe('what the bench wants to know about them', () => {
       'code-wheel': 'Draw the code wheel',
       'fog-horn-reed': 'Decide which way up to print the reed',
       'mooring-ring': 'Decide which way up to print the mooring ring',
+      'sluice-handle': 'Work out how the handle turns',
+      'ferry-bell-bracket': 'Decide which way up to print the bracket',
+      'butter-churn': 'Work out how the churn gears turn',
+      'shutter-dog': 'Draw the shutter dog',
+      'ferry-winder': 'Work out how the winder turns',
+      'loom': 'Draw the loom gears',
+      // It is a big one, and there is nowhere to print it yet.
+      'mill-wheel': 'Saving up for a large printer, £400',
     })
   })
 

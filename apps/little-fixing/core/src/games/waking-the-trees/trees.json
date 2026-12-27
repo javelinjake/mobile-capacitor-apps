@@ -1,0 +1,26 @@
+{
+  "tubs": [
+    { "id": "slack-ma-girdle", "who": "Fitz" },
+    { "id": "peasgoods-nonsuch", "who": "Pat" },
+    { "id": "catshead", "who": "Len" },
+    { "id": "pigs-snout", "who": "Wren" },
+    { "id": "ten-commandments", "who": "Mrs Lall" },
+    { "id": "hoary-morning", "who": "Marta" },
+    { "id": "sops-in-wine", "who": "Sunita" },
+    { "id": "knobby-russet", "who": "Dev" }
+  ],
+  "tubsEachYear": 2,
+  "old": { "id": "bramley", "who": "Joyce" },
+  "beats": [
+    { "knocks": 4, "waits": [1, 2] },
+    { "knocks": 6, "waits": [2, 3] },
+    { "knocks": 8, "waits": [2, 4] }
+  ],
+  "mostTogether": 3,
+  "differBy": 2,
+  "goes": 2,
+  "tempo": { "short": 0.3, "long": 0.68, "slower": 1.35, "rest": 0.7 },
+  "ear": { "slack": 0.42, "startsAgainAfter": 2.6 },
+  "noises": 4,
+  "ends": [["all", 3], ["most", 2], ["one", 1], ["none", 0]]
+}

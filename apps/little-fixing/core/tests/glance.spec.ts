@@ -1,9 +1,12 @@
+import type { RoomId } from '../src/places/types'
 import type { Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { rooms } from '../src/places/rooms'
+import { toTheBigDay } from '../src/play/big-days'
 import { wayOn } from '../src/play/glance'
 import { guide, thingOf } from '../src/play/guide'
 import { press } from '../src/play/press'
+import { bigDays, firstDayOf } from '../src/rules/big-days'
 import { PATS_VAN } from '../src/rules/deliveries'
 import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
@@ -13,7 +16,7 @@ import { everywhere, fitted, saveWith } from './save-with'
 const allParts = village.parts.map(({ id }) => id)
 const everyScene = scenes.map(({ id }) => id)
 /** Left to find your own way, unless a test says otherwise. */
-const way = (save: Save, changes: Partial<{ following: string | null, isLed: boolean }> = {}) => wayOn(village, save, { following: null, isLed: false, here: null, ...changes })
+const way = (save: Save, changes: Partial<{ following: string | null, isLed: boolean, here: RoomId | null }> = {}) => wayOn(village, save, { following: null, isLed: false, here: null, ...changes })
 /** Day 2, and Pat has already told you about the van. */
 const outOfTheGate = (changes: Partial<Save> = {}) => saveWith({ day: 2, minute: 600, open: ['home', 'street'], fitted: fitted('gate-handle'), lastFitted: { Bex: 1 }, seen: ['first-morning', PATS_VAN], ...changes })
 /** Everything mended but these, every scene played but those, and nobody ready to ask again. */
@@ -126,6 +129,18 @@ describe('the line at the bottom, when you are finding your own way', () => {
     expect(to).toBeNull()
   })
 
+  it('names it down the line only where it goes, and never in the other village', () => {
+    // 1. Set up: something for Bea at Much Rattling in your pocket, and nothing mended down the line
+    const save = lateOn([], [], { day: 36, minute: 10 * 60, asked: ['drumstick-tips'], measured: ['drumstick-tips'], carrying: [{ part: 'drumstick-tips', plastic: 'TPU' }] })
+
+    // 2. Do one thing: read the line at home, in Much Rattling and in Nether Creak
+    const lines = (['street', 'much-rattling', 'nether-creak'] as const).map(here => way(save, { here }).words)
+
+    // 3. Check: where it goes in the first two. In the third, who would like a word there
+    expect(lines.slice(0, 2)).toEqual(['Fit the tips, on the clock tower step', 'Fit the tips, on the clock tower step'])
+    expect(lines[2]).toMatch(/people after a word$/)
+  })
+
   it('says what you are waiting for when there is nothing to be done', () => {
     // 1. Set up: the only job there is, on the printer, with nobody ready to ask
     const save = outOfTheGate({
@@ -171,5 +186,20 @@ describe('the line at the bottom, when you are finding your own way', () => {
 
     // 3. Check: never blank, and never longer than the longest the guide has to say
     expect(words.every(line => line.length > 0 && line.length <= 60)).toBe(true)
+  })
+})
+
+describe('a big day, for somebody finding their own way', () => {
+  it.each(bigDays.map(big => [big.name, big] as const))('%s is what the line says while it is on, however much else there is to do', (_, big) => {
+    // 1. Set up: ten minutes in, with a job in the notebook, and the same day once you have been
+    const save = lateOn(['radio-knob'], [], { day: firstDayOf(big), minute: big.opens + 10, asked: ['radio-knob'] })
+    const been = { ...save, bigDays: { [big.id]: { year: 1, went: 'left' } } }
+
+    // 2. Do one thing: read the line at the bottom, each time
+    const [during, after] = [save, been].map(at => way(at))
+
+    // 3. Check: that it is on, with no footprints, and then how much there is to do again
+    expect(during).toEqual({ words: toTheBigDay(village, save)!.words, to: null })
+    expect(after!.words).toMatch(/^1 thing to mend/)
   })
 })

@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { find, findItem, isUnsigned, madeInWords, planItIsFor, pounds, village } from '@ld/little-fixing-core'
+import { bigDays, find, findItem, forADay, inASentence, isUnsigned, madeInWords, planItIsFor, pounds, village } from '@ld/little-fixing-core'
 import { Icon } from '@/components/Icon'
 import { boxFrom, listOf } from '@/lib/several'
 import { titleOf, whyNotPrint } from './wanted'
@@ -11,6 +11,7 @@ const isFor = (...these: Wanted['for'][]) => (thing: Wanted) => these.includes(t
 
 const GROUPS: { has: (thing: Wanted) => boolean, title: string }[] = [
   { has: isFor('job'), title: 'Somebody asked' },
+  { has: isFor('day'), title: 'For a big day' },
   { has: isFor('plate'), title: 'Laid out already' },
   { has: isFor('box', 'big'), title: 'Boxes' },
   { has: isForAPlan, title: 'For the village' },
@@ -71,6 +72,8 @@ function forWhom(save: Save, { item, items, for: whoFor, box, count }: Wanted): 
       return 'For whoever wrote the note'
     return pieces ? `For ${who}, ${count} to go` : `For ${who}`
   }
+  if (whoFor === 'day')
+    return `For ${inASentence(bigDays.find(({ id }) => id === forADay(item)!.day)!.name)}`
   if (whoFor === 'plate')
     return listOf(village, items)
   return box ? boxFrom(box) : `${count === 0 ? 'None' : count} in the box, ${pounds(findItem(village, item).sells)}`

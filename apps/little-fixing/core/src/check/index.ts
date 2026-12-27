@@ -6,6 +6,7 @@ import { THE_LIGHT } from '../rules/other-light'
 import { villages } from '../rules/villages'
 import { LONGEST_LINE } from '../story/types'
 import { checkApart } from './apart'
+import { checkBigDays } from './big-days'
 import { checkBlocks } from './blocks'
 import { checkChapters } from './chapters'
 import { suits } from './clues'
@@ -19,6 +20,7 @@ import { reach, waitsFor } from './reach'
 import { checkOtherVillage } from './villages'
 
 export { checkApart } from './apart'
+export { bigDaysToMake, checkBigDays } from './big-days'
 export { checkBlocks } from './blocks'
 export { checkChapters } from './chapters'
 export { suits } from './clues'
@@ -59,6 +61,7 @@ export function checkVillage(village: Village, words: Words): string[] {
     ...checkPuzzles(village),
     ...checkApart(),
     ...checkQuests(village, reached),
+    ...checkBigDays(village),
     ...villages.flatMap(one => checkOtherVillage(village, one)),
     ...checkChapters(),
     ...checkGames(village),
