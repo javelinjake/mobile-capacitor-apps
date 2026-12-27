@@ -3,7 +3,7 @@ import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Halt } from '@/game/ride'
 import type { Session } from '@/game/session'
-import { boxesToLay, canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, fillForMe, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, measured, nextPlateFor, onTheStep, OPENS_WITH, orderPlaced, ownPrinters, placeBought, plasticsByVan, platesLaid, plateStarted, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, standOf, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
+import { boxesToLay, canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, fillForMe, find, findQuest, gearBought, guide, haltFor, highSide, isDone, isForJob, isLastTramWaiting, measured, nextPlateFor, onTheStep, OPENS_WITH, orderPlaced, ownPrinters, placeBought, plasticsByVan, platesLaid, plateStarted, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, standOf, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
 import { expect } from 'vitest'
 import { createBeachcomber, sortTen } from './beachcomber'
 import { createHand } from './hand'
@@ -251,6 +251,18 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       throw new Error(`The railcar did not go to ${haltFor(room)}`)
   }
 
+  /** In the cable car, stepping to the high side of it whenever it tips, until you are out. */
+  function rideOut() {
+    for (let step = 0; step < 400 && session.cableCar.isOn; step++) {
+      const { trip } = session.cableCar
+      session.hold('robot', trip && highSide(trip.ride))
+      until(() => shown().line !== null, 0.1)
+      if (shown().line)
+        deal()
+    }
+    session.hold('robot', null)
+  }
+
   function goTo(room: RoomId) {
     if (!isOnThisSide(room))
       crossOver(room)
@@ -263,6 +275,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
         tap(door.at[0]!)
         until(() => session.dark === 0, 2)
         deal()
+        rideOut()
       }
       if (shown().room === from)
         throw new Error(`Cannot get out of ${from} to ${door.to.room}: at ${shown().at.x},${shown().at.y}, ${around()}`)
@@ -448,7 +461,9 @@ export function playToTheEnd(session: Session, options: RobotOptions = {}) {
   let leastCash = Number.POSITIVE_INFINITY
   let mostJobs = 0
   const parcels = new Set<string>()
-  for (let turn = 0; turn < 6000 && !save().seen.includes(THE_END) && save().day < 60; turn++) {
+  // The light never waits for a village, and nor does the last village stop because the light is on.
+  const isFinished = () => save().seen.includes(THE_END) && (!options.goesDownTheLine || villages.every(({ id }) => save().seen.includes(`${id}-mended`)))
+  for (let turn = 0; turn < 6000 && !isFinished() && save().day < 60; turn++) {
     try {
       robot.doSomething()
     }
