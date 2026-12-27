@@ -3,19 +3,15 @@ import { describe, expect, it } from 'vitest'
 import { countFitted } from '../src/rules/items'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
-import { BUYS_AND_FILLS, checkedTable, checkTargets, daysWithEnoughOpen, daysWithSomethingNew, daysWithSomethingToDo, DOES_EVERY_QUEST, GOES_DOWN_THE_LINE, HALF_THE_BOXES, keepDiary, KINDS, LAZY, measure, mostSpentOn, ONLY_REPAIRS, openJobs, playAll, readingInMay, roughWalks, stalest } from '../src/simulate'
+import { BUYS_AND_FILLS, checkedTable, checkTargets, daysWithEnoughOpen, daysWithSomethingNew, daysWithSomethingToDo, DOES_EVERY_QUEST, GOES_DOWN_THE_LINE, HALF_THE_BOXES, keepDiary, KINDS, LAZY, measure, mostSpentOn, ONLY_REPAIRS, openJobs, readingInMay, stalest } from '../src/simulate'
+import { gameOf } from './games'
 import { everywhere, fitted, saveWith } from './save-with'
 
 /** What the finished game is held to, how it is measured, and the kinds of player the plan’s table names. */
 
 const everything = KINDS[0]!
-const played = new Map<string, Played[]>()
-/** Three villages of each, played once however many tests look at them. */
-function gamesOf(kind: Kind): Played[] {
-  const games = played.get(kind.name) ?? playAll(village, roughWalks(village), kind, 3)
-  played.set(kind.name, games)
-  return games
-}
+/** Three villages of each. */
+const gamesOf = (kind: Kind): Played[] => [1, 2, 3].map(seed => gameOf(kind, seed))
 const measured = (kind: Kind): Measured => measure(village, kind, gamesOf(kind), readingInMay(village))
 
 const diaryOf = (days: [number, number][], ordered: number[] = []): Diary => ({ days: Object.fromEntries(days.map(([fresh, open], index) => [index + 1, { fresh, open }])), ordered: new Set(ordered), moreOfTheSame: 0 })

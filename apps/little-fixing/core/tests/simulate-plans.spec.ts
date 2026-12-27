@@ -1,13 +1,14 @@
 import type { Kind } from '../src/simulate'
 import { describe, expect, it } from 'vitest'
-import { DAYS_IN_A_YEAR, isBuilt, monthOf, plans, printsFor, soFarOn, tallyOfPlans, village } from '../src'
-import { BUILDS_THE_PLANS, BUILDS_THEM_SLOWLY, playThrough, roughWalks } from '../src/simulate'
+import { DAYS_IN_A_YEAR, isBuilt, monthOf, plans, printsFor, soFarOn, tallyOfPlans } from '../src'
+import { BUILDS_THE_PLANS, BUILDS_THEM_SLOWLY } from '../src/simulate'
+import { gameOf } from './games'
 
 /** A whole game by somebody who gets to the ending in November, and stays until everything on the board is built. */
 
 /** The day of the light, and the day each of the twelve was finished, the soonest first. */
 function finishing(kind: Kind, lastDay: number) {
-  const { save, finished } = playThrough(village, roughWalks(village), kind, 1, lastDay)
+  const { save, finished } = gameOf(kind, 1, lastDay)
   return { save, finished, light: save.fitted['lens-gear']!.day, days: plans.filter(({ id }) => isBuilt(save, id)).map(({ id }) => soFarOn(save, id).day!).toSorted((a, b) => a - b) }
 }
 

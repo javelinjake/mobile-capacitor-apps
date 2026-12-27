@@ -5,6 +5,7 @@ import { checkOtherVillage } from '../src/check'
 import { lookInto } from '../src/play/finding'
 import { GOES_DOWN_THE_LINE, KINDS, LOOKS_INTO_EVERYTHING, playThrough, roughWalks } from '../src/simulate'
 import * as told from '../src/story/told'
+import { gameOf } from './games'
 import { everywhere, fitted, plenty, saveWith } from './save-with'
 
 const RATTLING = villageCalled('much-rattling')
@@ -231,7 +232,7 @@ describe('somebody playing the whole game', () => {
     const seeds = [1, 2, 3]
 
     // 2. Do one thing: play each to the end
-    const games = seeds.map(seed => playThrough(village, walk, kind, seed))
+    const games = seeds.map(seed => gameOf(kind, seed))
 
     // 3. Check: everything down the line is mended in every one, with all it gives, and home is as well
     expect(games.map(({ finished }) => finished)).toEqual([true, true, true])

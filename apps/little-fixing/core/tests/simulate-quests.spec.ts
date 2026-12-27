@@ -3,6 +3,7 @@ import type { Played } from '../src/simulate/play'
 import { describe, expect, it } from 'vitest'
 import { answerTo, houseSteps, isOver, placeSets, village } from '../src'
 import { ALWAYS_WRONG, DOES_EVERY_QUEST, IGNORES_BOXES, KINDS, playThrough, roughWalks } from '../src/simulate'
+import { gameOf } from './games'
 
 /** Whole games with side quests in them: by somebody who does every one, and by somebody who never does. */
 
@@ -17,7 +18,7 @@ describe('somebody who does every side quest', () => {
     const which = kind.quests === 'first' ? 0 : 1
 
     // 2. Do one thing: play until there is nothing left to do
-    const { save, finished } = playThrough(village, walk, kind, 1)
+    const { save, finished } = gameOf(kind, 1)
 
     // 3. Check: all done inside the first year and a bit, with the answer they gave each time and everything the house and the seven places give
     expect(finished).toBe(true)
@@ -30,7 +31,7 @@ describe('somebody who does every side quest', () => {
   it('still brings the light back in the days it takes anybody', () => {
     // 1. Set up: three villages, for somebody who does every side quest and somebody who does none
     const seeds = [1, 2, 3]
-    const lightOn = (kind: typeof everything, seed: number) => playThrough(village, walk, kind, seed).save.fitted['lens-gear']!.day
+    const lightOn = (kind: typeof everything, seed: number) => gameOf(kind, seed).save.fitted['lens-gear']!.day
 
     // 2. Do one thing: see what day the lens turns for each
     const days = seeds.map(seed => [lightOn(DOES_EVERY_QUEST[0]!, seed), lightOn(everything, seed)] as const)

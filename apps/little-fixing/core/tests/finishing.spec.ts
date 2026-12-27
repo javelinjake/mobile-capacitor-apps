@@ -2,9 +2,9 @@ import { describe, expect, it } from 'vitest'
 import { countFitted } from '../src/rules/items'
 import { isNeatJob } from '../src/rules/neat'
 import { village } from '../src/rules/village'
-import { ALWAYS_WRONG, CARELESS, KINDS, LAZY, playThrough, roughWalks } from '../src/simulate'
+import { ALWAYS_WRONG, CARELESS, KINDS, LAZY } from '../src/simulate'
+import { gameOf } from './games'
 
-const walk = roughWalks(village)
 const LAST_DAY = 60
 
 describe('the whole village', () => {
@@ -13,7 +13,7 @@ describe('the whole village', () => {
     const seeds = [1, 2, 3]
 
     // 2. Do one thing: play each to the end
-    const games = seeds.map(seed => playThrough(village, walk, KINDS[0]!, seed, LAST_DAY))
+    const games = seeds.map(seed => gameOf(KINDS[0]!, seed, LAST_DAY))
 
     // 3. Check: 60 of 60, and nothing they made ever cracks
     expect(games.map(({ save }) => countFitted(village, save))).toEqual([60, 60, 60])
@@ -25,7 +25,7 @@ describe('the whole village', () => {
     const seeds = [1, 2, 3]
 
     // 2. Do one thing: play each to the end
-    const games = seeds.map(seed => playThrough(village, walk, ALWAYS_WRONG, seed, LAST_DAY))
+    const games = seeds.map(seed => gameOf(ALWAYS_WRONG, seed, LAST_DAY))
 
     // 3. Check: 60 of 60 just the same, and not one of them in the right plastic
     expect(games.map(({ save }) => countFitted(village, save))).toEqual([60, 60, 60])
@@ -37,7 +37,7 @@ describe('the whole village', () => {
     const kinds = [KINDS[0]!, CARELESS, LAZY]
 
     // 2. Do one thing: play each to the end
-    const [neat, careless, lazy] = kinds.map(kind => playThrough(village, walk, kind, 1, LAST_DAY).save)
+    const [neat, careless, lazy] = kinds.map(kind => gameOf(kind, 1, LAST_DAY).save)
 
     // 3. Check: 60 of 60 for all three. The first has a pegboard full of brass, and the others have a few things that squeak
     expect([neat, careless, lazy].map(save => countFitted(village, save!))).toEqual([60, 60, 60])
@@ -53,7 +53,7 @@ describe('the whole village', () => {
     const seeds = [1, 2, 3]
 
     // 2. Do one thing: play each to the end
-    const days = [KINDS[0]!, LAZY].map(kind => seeds.map(seed => playThrough(village, walk, kind, seed, LAST_DAY).save.day))
+    const days = [KINDS[0]!, LAZY].map(kind => seeds.map(seed => gameOf(kind, seed, LAST_DAY).save.day))
 
     // 3. Check: the days between them, village by village
     expect(seeds.every((_, index) => days[1]![index]! - days[0]![index]! <= 6)).toBe(true)
