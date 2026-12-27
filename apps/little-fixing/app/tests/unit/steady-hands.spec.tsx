@@ -88,7 +88,7 @@ describe('steady hands', () => {
     // 1. Set up: the real game, not one made for a test, opened by the cable car
     const platform = rooms['great-wobbling']
     const fresh = newGame(7)
-    await openVillage({ save: { ...fresh.save, ...EVERYWHERE, day: 45, minute: 600, seen: scenes.map(({ id }) => id) }, here: { room: 'great-wobbling', at: platform.entrances['off-the-cable-car']!.at, facing: 'down' } })
+    await openVillage({ ...fresh, save: { ...fresh.save, ...EVERYWHERE, day: 45, minute: 600, seen: scenes.map(({ id }) => id) }, here: { room: 'great-wobbling', at: platform.entrances['off-the-cable-car']!.at, facing: 'down' } })
     const { session } = getGame()!
 
     // 2. Do one thing: get in
