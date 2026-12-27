@@ -20,6 +20,7 @@ import { PatsWindowPanel } from './PatsWindowPanel'
 import { PegboardPanel } from './PegboardPanel'
 import { PlacePanel } from './PlacePanel'
 import { PlatePanel } from './PlatePanel'
+import { playtestPage } from './playtest'
 import { PrinterPanel } from './PrinterPanel'
 import { QuestPanel } from './QuestPanel'
 import { RailcarPanel } from './RailcarPanel'
@@ -65,4 +66,5 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   'pats-window': { room: 'whole', Page: PatsWindowPanel },
   'shells': { room: 'whole', Page: ShellsPanel },
   'big-day': { room: 'whole', Page: BigDayPanel },
+  ...playtestPage,
 }

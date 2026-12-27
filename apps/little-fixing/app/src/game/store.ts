@@ -1,5 +1,5 @@
 import type { RoomId, Standing, Village } from '@ld/little-fixing-core'
-import type { SnapshotStorage } from '@ld/offline'
+import type { SnapshotDecode, SnapshotStorage } from '@ld/offline'
 import type { Kept } from './kept'
 import { decodeSave, isFollowed, isFree, newSave, rooms } from '@ld/little-fixing-core'
 import { createSnapshotStore } from '@ld/offline'
@@ -17,26 +17,25 @@ export function newGame(seed: number): Kept {
  * from a newer version of the game is never written over.
  */
 export function createGameStore(village: Village, storage: SnapshotStorage) {
-  return createSnapshotStore<Kept>({
-    storage,
-    key: 'village',
-    decode: (raw) => {
-      const found = (raw ?? {}) as Partial<Record<keyof Kept, unknown>>
-      const read = decodeSave(village, found.save)
-      if (!read.ok)
-        return read
-      const { value: save } = read
-      return {
-        ok: true,
-        value: {
-          save,
-          here: whereYouWere(save, found.here),
-          following: typeof found.following === 'string' && isFollowed(village, save, found.following) ? found.following : null,
-          played: typeof found.played === 'number' && found.played >= 0 ? found.played : 0,
-        },
-      }
+  return createSnapshotStore<Kept>({ storage, key: 'village', decode: raw => readKept(village, raw) })
+}
+
+/** What was written down, by today's rules. */
+export function readKept(village: Village, raw: unknown): SnapshotDecode<Kept> {
+  const found = (raw ?? {}) as Partial<Record<keyof Kept, unknown>>
+  const read = decodeSave(village, found.save)
+  if (!read.ok)
+    return read
+  const { value: save } = read
+  return {
+    ok: true,
+    value: {
+      save,
+      here: whereYouWere(save, found.here),
+      following: typeof found.following === 'string' && isFollowed(village, save, found.following) ? found.following : null,
+      played: typeof found.played === 'number' && found.played >= 0 ? found.played : 0,
     },
-  })
+  }
 }
 
 /** Where you stopped, or beside your bed if the map has changed since and there is something there now. */
