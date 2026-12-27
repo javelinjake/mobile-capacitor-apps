@@ -14,6 +14,9 @@ export interface Place {
   extra: string
 }
 
+/** The same three once a place has written before, when you are not strangers any more. */
+export type Later = Pick<Place, 'hello' | 'bye' | 'extra'>
+
 /** Something broken in an envelope. Nothing it says is about where it came from. The clues are with the part, and are in the letter as they stand. */
 export interface AwayJob {
   thing: string

@@ -45,6 +45,24 @@ describe('the letters from away', () => {
     })
   })
 
+  it('knows you the second time a place writes, and has no line of its own in common with the first', () => {
+    // 1. Set up: every place’s letter and its postcard from the first round, by the place
+    const from = (number: number) => {
+      const { place } = awayLetter(number)
+      const letter = awayWords(String(number)).says
+      return { place, own: [letter[0]!, letter.at(-1)!, postcardWords(`${number}:neat:1`)!.says.at(-1)!] }
+    }
+    const round = (lap: number) => Array.from({ length: LETTERS_IN_A_LAP }, (_, index) => from(lap * LETTERS_IN_A_LAP + index + 1)).sort((one, other) => one.place - other.place).map(({ own }) => own)
+    const [first, second, third] = [round(0), round(1), round(2)]
+
+    // 2. Do one thing: look for anything a place says in both of the first two rounds
+    const again = second!.filter((own, place) => own.some(words => first![place]!.includes(words)))
+
+    // 3. Check: nothing, and it never goes back to being a stranger
+    expect(again).toEqual([])
+    expect(third!.filter(([hello], place) => hello === first![place]![0])).toEqual([])
+  })
+
   it('never has two alike next to each other, in what they are made of or what they ask of you', () => {
     // 1. Set up: the twenty-four, and the same with the first two both about gears
     const muddled = [AWAY_JOBS[1]!, AWAY_JOBS[8]!, ...AWAY_JOBS.filter((_, index) => index !== 1 && index !== 8)]
@@ -108,6 +126,33 @@ describe('the letters from away', () => {
     expect(mendedAway(nextMorningMonday(pressCounter(makeIt(save, AWAY_JOBS[0]!)).save))).toBe(1)
   })
 })
+
+describe('one that has to be done again', () => {
+  it('counts as one of the two that are waiting, so there are never three', () => {
+    // 1. Set up: two letters read, with the first of them posted in the wrong plastic
+    const start = seeToTheMat(playWithout(quiet(1), MONDAY + 7))
+    expect(inEnvelopes(start)).toHaveLength(2)
+    const sent = pressCounter(makeIt(start, AWAY_JOBS[0]!, { plastic: 'PLA' })).save
+
+    // 2. Do one thing: read whatever is on the mat for three weeks, and make nothing
+    const most: number[] = []
+    const after = playWithout(sent, sent.day + 21, save => most.push(inEnvelopes(save).length))
+
+    // 3. Check: the one that was wrong is back, with the other, and nothing else has come on top of them
+    expect([...inEnvelopes(after)].sort()).toEqual([AWAY_JOBS[0]!, AWAY_JOBS[1]!].sort())
+    expect(Math.max(...most)).toBe(2)
+  })
+})
+
+/** Every letter read, and nothing made, as far as this day. */
+function playWithout(start: Save, until: number, each: (save: Save) => void = () => {}): Save {
+  let save = start
+  while (save.day < until) {
+    save = seeToTheMat(nextMorning(save))
+    each(save)
+  }
+  return save
+}
 
 /** The Monday after, with the mat seen to. */
 function nextMorningMonday(save: Save): Save {

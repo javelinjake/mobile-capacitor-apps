@@ -19,7 +19,7 @@ export function GearsPage({ bench }: SkillPageProps) {
   const [state, setState] = useState(() => puzzle?.gears ?? gearsSkill.begin(start))
   const [held, setHeld] = useState<InHand | null>(null)
   const [last, setLast] = useState<Did>({ did: 'nothing' })
-  const canGo = puzzle ? isWorkedOut(state) : state.turned !== null && state.turned.goes !== 'still'
+  const canGo = puzzle ? state.on.length > 0 : state.turned !== null && state.turned.goes !== 'still'
   useEffect(() => puzzle?.keep(state), [puzzle, state])
 
   function hold(next: InHand | null) {
@@ -69,8 +69,9 @@ export function GearsPage({ bench }: SkillPageProps) {
   }
 
   function settle() {
+    // Only the best answer will do for the puzzle of the day, so with anything else you see what it does.
     if (puzzle)
-      return puzzle.handIn(state)
+      return isWorkedOut(state) ? puzzle.handIn(state) : turn()
     const result = gearsSkill.result(gearsSkill.move(state, { do: 'settle' }))
     if (result)
       bench.finish(result)

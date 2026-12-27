@@ -1,6 +1,6 @@
 import type { Puzzle, Work } from '@ld/little-fixing-core'
 import type { TodaysPuzzle } from './skill-page'
-import { besideThePlate, onTheMat, onThePegs, puzzleFor, puzzleWords, withOneRight } from '@ld/little-fixing-core'
+import { besideThePlate, onTheMat, onThePegs, puzzleFor, withOneRight, wordsFor } from '@ld/little-fixing-core'
 
 /**
  * What is in the tin just now: one puzzle, and what you have made of it so far. It is made once, because on an old phone that
@@ -38,7 +38,7 @@ export function putTheLidOn() {
 export function forTheBench(puzzle: Puzzle, handIn: (work: Work) => void): TodaysPuzzle {
   const work = kept?.puzzle === puzzle ? kept.work : beginning(puzzle)
   return {
-    ...puzzleWords[puzzle.kind],
+    ...wordsFor(puzzle),
     ...'pieces' in work ? { plate: work } : 'board' in work ? { gears: work } : { drawing: work },
     showOne: state => puzzle.kind === 'plate' ? withOneRight(state, puzzle.packing) : state,
     keep: (after) => {

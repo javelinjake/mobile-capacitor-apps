@@ -34,6 +34,8 @@ const ARRIVED: readonly string[] = ['neat', 'fine', 'wrong', 'too-tight', 'too-l
 /** Everything about one letter that is not words. All but the job are places in a list. */
 export interface AwayLetter {
   number: number
+  /** How many times all of them had come before it. */
+  lap: number
   job: string
   place: number
   writer: number
@@ -46,11 +48,13 @@ export function awayLetter(number: number): AwayLetter {
   const [lap, position] = [Math.floor((number - 1) / laps.letters), (number - 1) % laps.letters]
   return {
     number,
+    lap,
     job: AWAY_JOBS[position]!,
     // The places move along against the jobs, so nowhere sends the same thing again until every place has sent it.
     place: (position + lap * laps.movesOnBy) % laps.letters,
     writer: lap % laps.writers,
-    cause: lap % laps.causes,
+    // Not the first of everything in one round and the second in the next, because those were written together and sound it.
+    cause: (position + lap) % laps.causes,
     reply: lap % laps.replies,
   }
 }
@@ -99,8 +103,12 @@ export function letterFor(save: Letters, job: string): AwayLetter | null {
   return number === undefined ? null : awayLetter(number)
 }
 
-/** Still to be mended: the letter is on the mat, or what was in it is in the notebook. */
-const openNow = (save: Save) => save.letters.filter(({ id, isRead }) => aboutWhat(id).kind === AWAY && !isRead).length + save.asked.filter(isFromAway).length
+/** Still to be mended: the letter is on the mat, what was in it is in the notebook, or it is on its way back to you for another go. */
+function openNow(save: Save) {
+  return save.letters.filter(({ id, isRead }) => aboutWhat(id).kind === AWAY && !isRead).length
+    + save.asked.filter(isFromAway).length
+    + save.posted.filter(({ card }) => readPostcard(card)?.arrived === 'wrong').length
+}
 
 /**
  * One a week, on the Monday, or on the next morning with room for it. Two waiting to be mended is plenty for anybody, so

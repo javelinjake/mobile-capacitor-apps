@@ -1,7 +1,7 @@
 import type { ShapeMove, Square } from '../src/bench/shape'
 import { describe, expect, it } from 'vitest'
 import { ACROSS, isInOnePiece, shownOf, THERE, underTheSmudge, workOut } from '../src/bench/drawing'
-import { makeDrawing } from '../src/bench/drawing-maker'
+import { makeDrawing, makeHalf } from '../src/bench/drawing-maker'
 import { countWrong, isYours, litSquares, onTheMat, shapeSkill } from '../src/bench/shape'
 import { drawings } from '../src/bench/shapes'
 import { isFromAway } from '../src/rules/away'
@@ -242,5 +242,30 @@ describe('a new drawing', () => {
     // 3. Check: the same today, and something else tomorrow
     expect(there).toEqual(here)
     expect(tomorrow.rows).not.toEqual(here.rows)
+  })
+
+  it('can have half of it gone instead, mirrored or turned round, and what is left is enough', () => {
+    // 1. Set up: four hundred seeds
+    const seeds = Array.from({ length: 400 }, (_, index) => index + 1)
+
+    // 2. Do one thing: make one for each
+    const made = seeds.map(makeHalf)
+
+    // 3. Check: the half and the clue give all of it back, it is one print, either kind comes, and hardly any two are alike
+    expect(made.map(drawing => workOut(shownOf(drawing)))).toEqual(made.map(({ rows }) => rows))
+    expect(made.every(({ rows }) => isInOnePiece(rows))).toBe(true)
+    expect(new Set(made.flatMap(({ clue }) => clue.kind === 'half' ? [`${clue.has} ${clue.other}`] : [])).size).toBe(8)
+    expect(new Set(made.map(({ rows }) => rows.join())).size).toBeGreaterThan(350)
+  })
+
+  it('is not always in the middle of the paper, or they would all be the leg of a chair', () => {
+    // 1. Set up: a hundred of each kind
+    const made = Array.from({ length: 100 }, (_, index) => [makeDrawing(index), makeHalf(index)]).flat()
+
+    // 2. Do one thing: see which are the same both ways, left to right and top to bottom
+    const plain = made.filter(({ rows }) => rows.join() === rows.map(row => [...row].reverse().join('')).join() || rows.join() === rows.toReversed().join())
+
+    // 3. Check: a good many are not
+    expect(plain.length).toBeLessThan(made.length * 0.75)
   })
 })

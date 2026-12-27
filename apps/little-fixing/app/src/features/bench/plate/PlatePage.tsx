@@ -73,10 +73,11 @@ export function PlatePage({ bench }: SkillPageProps) {
         </button>
       )}
     >
-      <div className="lf-plate-row">
+      <div className="lf-plate-row lf-packing">
         <p className="text-lg leading-tight text-primary" data-testid="takes">{puzzle ? heightWords(tallest(laidOf(state))) : longFor(minutesFor(tallest(laidOf(state))), state)}</p>
         {isAllOn(state)
-          ? <button type="button" className="btn btn-outline min-h-12 px-1 text-base" onClick={() => setState(puzzle ? besideThePlate({ size: state.size, blocks: state.pieces.map(({ block }) => block) }) : plateSkill.begin(start))}>Start again</button>
+          // It is where "Show me one" was a moment ago, so somebody going from one to the next would undo the lot.
+          ? <button type="button" className="btn btn-outline min-h-12 px-1 text-base" disabled={puzzle && isNeat} onClick={() => setState(puzzle ? besideThePlate({ size: state.size, blocks: state.pieces.map(({ block }) => block) }) : plateSkill.begin(start))}>Start again</button>
           : <button type="button" className="btn btn-outline min-h-12 px-1 text-base" onClick={() => puzzle ? showOne(puzzle) : move({ do: 'fill' })}>{puzzle ? 'Show me one' : 'Fill it for me'}</button>}
       </div>
     </BenchLayout>

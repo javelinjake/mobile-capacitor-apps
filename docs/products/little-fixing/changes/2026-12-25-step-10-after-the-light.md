@@ -85,9 +85,9 @@ Word gets about. From the first Monday after the light, a letter a week from som
 - The Monday after, a postcard comes back with what happened. 24 postcards, on the wall of your room.
 - What is broken is in the envelope, so it is measured in your own kitchen with the callipers. It is posted over the counter at Pat's, and paid for there: 40 to 52, and a quarter more for a neat one.
 - One that is the wrong size, plastic or way up is told on its postcard, with nobody cross about it. The same postcard asks for another go, for no more money, as often as it takes.
-- Nothing hurries you. There are never more than two unread on the mat, a chapter's letter goes before them, and no more than two jobs from away are waiting at once. A Monday there was no room on is caught up on later.
+- Nothing hurries you. There are never more than two unread on the mat, a chapter's letter goes before them, and no more than two jobs from away are waiting at once, counting one that is on its way back. A Monday there was no room on is caught up on later.
 - The wall is a cork board over your bed. It goes up with the first postcard, the first goes in the middle and the rest round it, and there is one place for each of the 24.
-- When all 24 have been, they start again with somebody else's name on and a different thing wrong, so there is always one.
+- When all 24 have been, they start again with somebody else's name on and a different thing wrong, so there is always one. A place that has written before knows you: it says hello, goodbye and thank you in other words.
 
 ## The puzzle of the day
 
@@ -95,10 +95,10 @@ Word gets about. From the first Monday after the light, a letter a week from som
 
 One small bench puzzle for each real day, the same for everybody, from the morning after the light.
 
-- Three kinds in turn: a plate to pack, a gear board, a drawing with a number missing. Made from the date by the rules, and checked by the rules, so there is always one right answer and nothing is fetched.
+- Three kinds in turn: a plate to pack, a gear board, a drawing with a number missing or, every other time, with half of it missing. Every board takes three gears or four. Made from the date by the rules, and checked by the rules, so there is always one right answer and nothing is fetched.
 - **It turns over at midnight in London**, wherever you are. The app asks the phone for the date in `Europe/London` and passes it in. Core never reads a clock.
 - On the workbench in your room, in a tin. Done, it says how many you have ever done. **There is no streak, and missing one is never mentioned.**
-- "Show me one" puts one more piece where it goes, and it still counts. "Not now" leaves it as it was until the game is closed. One that is open at midnight is still the day you began.
+- "Show me one" puts one more piece where it goes, on a plate or a board, and it still counts. "That'll do" on a wrong one shows you what is wrong with it. "Not now" leaves it as it was until the game is closed. One that is open at midnight is still the day you began.
 - The save keeps how many, and which dates are done. A phone with its date turned back finds that date done already, and loses nothing.
 - Every tenth gives a finish. Every thirtieth gives a tin of something nobody can name, for the stall.
 

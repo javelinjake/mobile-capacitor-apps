@@ -36,5 +36,5 @@
     "fewestInTheTray": 4,
     "mostInTheTray": 5
   },
-  "newDrawings": { "fewestParts": 3, "mostParts": 5, "shortest": 8, "longest": 10 }
+  "newDrawings": { "fewestParts": 4, "mostParts": 5, "shortest": 8, "longest": 10, "fewestInHalf": 3, "mostInHalf": 4, "turned": 60 }
 }

@@ -55,10 +55,30 @@ for (const words of ['normal', 'large'] as const) {
   })
 }
 
+const IN = { day: 50, plastic: 'PLA', pieces: 1, isNeat: true }
+test('on the smallest phone in large words, "Show me one" is in sight on a plate from the puzzle tin', async ({ page }) => {
+  // 1. Set up: beside the workbench in January, after the light, on a date with a plate to pack
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.addInitScript(() => localStorage.setItem('lf-prefs', JSON.stringify({ words: 'large' })))
+  await page.clock.setFixedTime(new Date('2026-12-27T12:00:00Z'))
+  await keep(page, 'day-six.json', { day: 57, asked: [], fitted: { 'shelf-pegs': IN, 'printer-feet': IN, 'lens-gear': { ...IN, pieces: 8 } }, seen: ['first-morning', 'the-light'] }, { room: 'bedroom', at: { x: 10, y: 4 }, facing: 'up' })
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Carry on/ }).click()
+
+  // 2. Do one thing: take the lid off
+  await player(page).pressA('Open the puzzle tin')
+
+  // 3. Check: the whole of the button can be seen, and so can both of those under it
+  await expect(page.getByRole('dialog', { name: 'A plate to pack' })).toBeVisible()
+  for (const name of ['Show me one', 'Not now', 'All of them, first'])
+    await expect(page.getByRole('button', { name })).toBeInViewport({ ratio: 1 })
+  expect(await page.locator('.lf-more').evaluate(box => box.scrollHeight - box.clientHeight)).toBeLessThanOrEqual(0)
+})
+
 /** Leaves a village where the app keeps its own, as if you had been playing on this phone already. */
-async function keep(page: Page, file: string, patch: object = {}) {
+async function keep(page: Page, file: string, patch: object = {}, here?: object) {
   const kept = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8')) as { save: object }
-  const payload = { ...kept, save: { ...kept.save, ...patch } }
+  const payload = { ...kept, save: { ...kept.save, ...patch }, ...here ? { here } : {} }
   const record = JSON.stringify({ v: 1, seq: 1, sum: checksum(JSON.stringify(payload)), payload })
   await page.addInitScript(kept => localStorage.setItem('CapacitorStorage.lf:village.a', kept), record)
 }

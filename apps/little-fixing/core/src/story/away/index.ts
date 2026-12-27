@@ -3,14 +3,16 @@ import type { Part } from '../../rules/types'
 import type { LetterWords, Stranger } from '../chapters/types'
 import type { Looks } from '../mistakes/types'
 import type { PartWords } from '../types'
-import type { AwayJob } from './types'
+import type { AwayJob, Later } from './types'
 import { awayLetter, readPostcard } from '../../rules/away'
 import written from '../../rules/parts/away.json'
 import { tell } from '../say'
 import { firstTwelve } from './jobs-one'
 import { secondTwelve } from './jobs-two'
+import { later } from './later'
 import { places } from './places'
 
+export { later as sinceThen } from './later'
 export { places as awayPlaces } from './places'
 export type { AwayJob, Place } from './types'
 
@@ -32,10 +34,18 @@ export function writerOf({ place, writer }: AwayLetter): Stranger {
   return { name: writers[writer]!, place: name, picture: id }
 }
 
+/** How this place says hello, goodbye and thank you this time. Only the first letter from anywhere is from strangers. */
+function mannersOf({ place, lap }: AwayLetter): Later {
+  const first = places[place]!
+  const since = later[first.id]!
+  const { bye, extra } = lap % 2 === 0 ? first : since
+  return { hello: lap === 0 ? first.hello : since.hello, bye, extra }
+}
+
 /** What is on the mat. */
 export function awayWords(about: string): LetterWords {
   const letter = awayLetter(Number(about))
-  const { hello, bye } = places[letter.place]!
+  const { hello, bye } = mannersOf(letter)
   const { name, clue, fitClue } = parts.get(letter.job)!
   return {
     from: writerOf(letter),
@@ -60,7 +70,7 @@ export function postcardWords(about: string): LetterWords | undefined {
   if (!postcard)
     return undefined
   const { letter, arrived } = postcard
-  const more = arrived === 'wrong' ? [ANOTHER_GO] : arrived === 'neat' ? [places[letter.place]!.extra] : []
+  const more = arrived === 'wrong' ? [ANOTHER_GO] : arrived === 'neat' ? [mannersOf(letter).extra] : []
   return { from: writerOf(letter), isPostcard: true, about: `A postcard about ${awayJobs[letter.job]!.carry}`, says: [whatHappened(postcard), ...more] }
 }
 

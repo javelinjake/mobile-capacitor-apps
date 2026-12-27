@@ -4,6 +4,7 @@ import { bestAnswers, bestWays, dateOn, dayOf, hasDone, isAPuzzle, leftInTheTin,
 import { decodeSave, newSave } from '../src/rules/save'
 import { closeStall } from '../src/rules/stall'
 import { village } from '../src/rules/village'
+import { IN_THE_LID, inTheLid, puzzleWords, wordsFor } from '../src/story/daily'
 import { afterTheLight } from './other-light-player'
 
 const FIRST = dayOf('2026-12-25')!
@@ -69,6 +70,52 @@ describe('the puzzle of the day', () => {
 
     // 3. Check: there is one, every time
     expect(wrong).toEqual([])
+  })
+})
+
+/** Two months of them. */
+const TWO_MONTHS = inARow(60).map(date => puzzleFor(date)!)
+
+describe('two months of them', () => {
+  it('has no two the same, and never a board of gears that two would do for', () => {
+    // 1. Set up: sixty puzzles without their dates, and the boards among them
+    const bare = TWO_MONTHS.map(({ date: _, ...puzzle }) => JSON.stringify(puzzle, (key, value) => key === 'id' ? undefined : value))
+    const boards = TWO_MONTHS.flatMap(puzzle => puzzle.kind === 'gears' ? [puzzle.board] : [])
+
+    // 2. Do one thing: count the gears that each board takes
+    const gears = boards.map(({ answer }) => answer.length)
+
+    // 3. Check: sixty different puzzles, twenty boards, and three or four gears to each
+    expect(new Set(bare).size).toBe(60)
+    expect(gears).toHaveLength(20)
+    expect([...new Set(gears)].sort()).toEqual([3, 4])
+  })
+
+  it('has a number missing one time and half of it missing the next, and says which on the lid', () => {
+    // 1. Set up: the drawings among them
+    const drawings = TWO_MONTHS.filter(puzzle => puzzle.kind === 'drawing')
+
+    // 2. Do one thing: read the lids
+    const lids = drawings.map(puzzle => wordsFor(puzzle).title)
+
+    // 3. Check: turn and turn about, and each lid is right about what is under it
+    expect(new Set(lids).size).toBe(2)
+    expect(lids.filter((lid, index) => index > 0 && lid === lids[index - 1])).toEqual([])
+    expect(drawings.map(puzzle => puzzle.kind === 'drawing' && puzzle.drawing.clue.kind === 'half')).toEqual(lids.map(lid => lid === puzzleWords.half.title))
+  })
+})
+
+describe('the lid of the tin', () => {
+  it('has something else written in it every day for a month', () => {
+    // 1. Set up: as many dates in a row as there are things written, over the end of a year
+    const dates = inARow(IN_THE_LID.length)
+
+    // 2. Do one thing: read the lid on each
+    const read = dates.map(inTheLid)
+
+    // 3. Check: a month’s worth, and no two alike
+    expect(new Set(read).size).toBe(IN_THE_LID.length)
+    expect(read.length).toBeGreaterThanOrEqual(31)
   })
 })
 

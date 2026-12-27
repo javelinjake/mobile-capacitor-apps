@@ -1,7 +1,7 @@
 import type { Gift, Puzzle, PuzzleKind, SkillId } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
 import type { Bench } from '@/features/bench/skill-page'
-import { COME_BACK, everDone, find, handedIn, hasDone, isWorkedOut, leftInTheTin, OPENING, puzzlesDone, puzzleWords, underThePuzzle, village } from '@ld/little-fixing-core'
+import { COME_BACK, everDone, find, handedIn, hasDone, inTheLid, isWorkedOut, leftInTheTin, OPENING, puzzlesDone, underThePuzzle, village, wordsFor } from '@ld/little-fixing-core'
 import { useEffect, useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { SKILL_PAGES } from '@/features/bench/skill-pages'
@@ -24,7 +24,7 @@ export function DailyPanel(props: PageProps<'daily'>) {
   const [date] = useState(todayInLondon)
   const [puzzle, setPuzzle] = useState<Puzzle | null>(() => isOpen(date) ? openTin(date) : null)
   /** What was under it, once it has been done with this page open. */
-  const [found, setFound] = useState<{ kind: PuzzleKind, gift: Gift } | null>(null)
+  const [found, setFound] = useState<{ done: string, gift: Gift } | null>(null)
   const isDone = hasDone(save, date)
 
   // After the page is up, because an old phone takes a moment over it.
@@ -36,21 +36,21 @@ export function DailyPanel(props: PageProps<'daily'>) {
   }, [date, isDone, puzzle])
 
   if (isDone || found)
-    return <DoneToday {...props} count={puzzlesDone(save)} found={found} />
+    return <DoneToday {...props} date={date} count={puzzlesDone(save)} found={found} />
   if (!puzzle)
     return <Panel title="The puzzle tin" style={style} onClose={play.closePage} footer={<button type="button" className="btn btn-outline flex-1" onClick={play.closePage}>Not now</button>}><p role="status" className="text-lg">{OPENING}</p></Panel>
   return (
     <Playing
       {...props}
       puzzle={puzzle}
-      onDone={(kind) => {
-        setFound({ kind, gift: leftInTheTin(puzzlesDone(save) + 1) })
+      onDone={(done) => {
+        setFound({ done, gift: leftInTheTin(puzzlesDone(save) + 1) })
       }}
     />
   )
 }
 
-function Playing({ puzzle, onDone, shown: { save }, style, play }: PageProps<'daily'> & { puzzle: Puzzle, onDone: (kind: PuzzleKind) => void }) {
+function Playing({ puzzle, onDone, shown: { save }, style, play }: PageProps<'daily'> & { puzzle: Puzzle, onDone: (done: string) => void }) {
   const isCalm = useCalm()
   // For the pages that ask what is being mended. Nothing is, and none of it is ever shown.
   const [start] = useState(() => ({ village, save, part: find(village, 'gate-handle') }))
@@ -60,7 +60,7 @@ function Playing({ puzzle, onDone, shown: { save }, style, play }: PageProps<'da
     putTheLidOn()
     sound.play('neat')
     haptics.buzz('success')
-    onDone(puzzle.kind)
+    onDone(wordsFor(puzzle).done)
     play.act(before => handedIn(village, before, puzzle.date, work), true)
   }))
   const SkillPage = SKILL_PAGES[PLAYED_ON[puzzle.kind]]
@@ -81,13 +81,13 @@ function Playing({ puzzle, onDone, shown: { save }, style, play }: PageProps<'da
   return <SkillPage bench={bench} />
 }
 
-function DoneToday({ count, found, style, play }: PageProps<'daily'> & { count: number, found: { kind: PuzzleKind, gift: Gift } | null }) {
+function DoneToday({ date, count, found, style, play }: PageProps<'daily'> & { date: string, count: number, found: { done: string, gift: Gift } | null }) {
   const gifts = found ? underThePuzzle(found.gift) : []
   const icons = [...found?.gift.finish ? [`spool-${found.gift.finish}`] : [], ...found?.gift.hasTin ? ['odd-tin'] : []]
   return (
     <Panel title="The puzzle tin" style={style} onClose={play.closePage} footer={<button type="button" className="btn btn-primary flex-1" onClick={play.closePage}>Put the lid on</button>}>
       <div className="lf-tin" role="status">
-        {found ? <p>{puzzleWords[found.kind].done}</p> : null}
+        {found ? <p>{found.done}</p> : null}
         <p className="text-3xl leading-tight text-primary">{everDone(count)}</p>
         {gifts.map((words, index) => (
           <p key={words} className="lf-under">
@@ -95,6 +95,7 @@ function DoneToday({ count, found, style, play }: PageProps<'daily'> & { count: 
             <span>{words}</span>
           </p>
         ))}
+        <p className="lf-lid">{inTheLid(date)}</p>
         <p>{COME_BACK}</p>
       </div>
     </Panel>
