@@ -15,10 +15,11 @@ import { sleep } from '../src/rules/day'
 import { isFreeEvening, isHouseLit, isPartyOn, PARTY, PARTY_ASKED } from '../src/rules/party'
 import { village } from '../src/rules/village'
 import { arriving } from '../src/rules/villages'
+import { MEETING_MERRIN } from '../src/rules/other-light'
 import { atTheParty } from '../src/story/party'
 import { idle } from '../src/story/people'
 import { scenes } from '../src/story/scenes'
-import { everywhere, fitted, questsOver, saveWith, yourHouse } from './save-with'
+import { afterwards, everywhere, fitted, lightAnswered, questsOver, saveWith, yourHouse } from './save-with'
 
 const EVERYBODY = Object.keys(idle) as Who[]
 const heardAll = scenes.map(({ id }) => id).filter(id => ![PARTY_ASKED, PARTY, 'after-the-housewarming'].includes(id))
@@ -31,7 +32,8 @@ function tuesday(changes: Partial<Save> = {}) {
     hasTicket: true,
     place: 'works-1',
     quests: questsOver,
-    fitted: fitted(...village.parts.map(({ id }) => id), ...yourHouse),
+    fitted: fitted(...village.parts.map(({ id }) => id), ...yourHouse, ...afterwards),
+    flashes: lightAnswered,
     rewards: ['home-shelf', 'airing-cupboard', 'housewarming', 'big-plate'],
     seen: [...heardAll, arriving('much-rattling')],
     ...changes,
@@ -66,7 +68,7 @@ describe('the housewarming', () => {
     // 2. Do one thing: count who is in your rooms and your garden
     const inside = [before, six].map(save => yours.flatMap(({ id }) => whoIsIn(village, save, id).map(({ who }) => who)))
 
-    // 3. Check: hardly anybody, and then all twenty and the three from Much Rattling, each in one place
+    // 3. Check: hardly anybody, and then all twenty, the three from Much Rattling, and Merrin from across the water, each in one place
     expect(isPartyOn(before)).toBe(false)
     expect(inside[0]!.length).toBeLessThan(4)
     expect(inside[1]!.toSorted()).toEqual(EVERYBODY.toSorted())
@@ -98,7 +100,7 @@ describe('the housewarming', () => {
   it('has nobody there from a place you could never have been to', () => {
     // 1. Set up: a house that was finished first, with only the street and the harbour open past it, and then with the station as well
     const mended = (open: Save['open']) => fitted(...village.parts.filter(({ area }) => open.includes(area)).map(({ id }) => id), ...yourHouse)
-    const evening = (...open: Save['open']) => asked({ minute: 19 * 60, open, fitted: mended(open), seen: [...heardAll.filter(id => id !== arriving('much-rattling')), PARTY_ASKED] })
+    const evening = (...open: Save['open']) => asked({ minute: 19 * 60, open, fitted: mended(open), seen: [...heardAll.filter(id => ![arriving('much-rattling'), MEETING_MERRIN].includes(id)), PARTY_ASKED] })
     const guests = (save: Save) => Object.values(rooms).filter(({ area }) => area === 'home').flatMap(({ id }) => whoIsIn(village, save, id).map(({ who }) => who)).toSorted()
 
     // 2. Do one thing: see who has come

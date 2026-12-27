@@ -1,11 +1,9 @@
 import type { KeyboardEvent } from 'react'
 import type { PageProps } from '@/components/page-props'
-import { villageCalled, villageStories } from '@ld/little-fixing-core'
 import { useDialogFocus } from '@ld/react-utils'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { FilmPicture } from '@/components/Film'
-import { finaleFilm } from '@/features/finale/film'
-import { finales } from '@/features/finale/villages'
+import { finaleFilm, lastSceneOf } from '@/features/finale'
 import { sound } from '@/lib/sound'
 import { useCalm } from '@/lib/use-calm'
 import { portraitUrl } from '@/world/art/people'
@@ -13,14 +11,13 @@ import { portraitUrl } from '@/world/art/people'
 /** A tap meant for the words should not land on the button that comes after them. */
 const BUTTON_AFTER = 1200
 
-/** The whole of a village, when the last thing in it is mended. Nothing here is on a clock: the words wait for you. */
+/** The last scene of a village, when the last thing in it is mended, or of a chapter. Nothing here is on a clock: the words wait for you. */
 export function FinalePanel({ page: { village }, shown: { save }, play }: PageProps<'finale'>) {
   const dialog = useRef<HTMLElement>(null)
   const isCalm = useCalm()
   const [index, setIndex] = useState(0)
   const [isOver, setOver] = useState(false)
-  const lines = villageStories[village].finale
-  const finale = finales[village]
+  const [{ name, lines, finale }] = useState(() => lastSceneOf(village))
   // As it was when the page opened, so nothing is set up twice.
   const [then] = useState(save)
   const createFilm = useMemo(() => finaleFilm(finale, lines, then), [finale, lines, then])
@@ -58,7 +55,7 @@ export function FinalePanel({ page: { village }, shown: { save }, play }: PagePr
   }
 
   return (
-    <section ref={dialog} role="dialog" aria-modal="true" aria-label={villageCalled(village).name} tabIndex={-1} className="lf-page lf-ending absolute inset-0 z-30 overflow-hidden outline-none" onPointerDown={next} onKeyDown={onKeyDown}>
+    <section ref={dialog} role="dialog" aria-modal="true" aria-label={name} tabIndex={-1} className="lf-page lf-ending absolute inset-0 z-30 overflow-hidden outline-none" onPointerDown={next} onKeyDown={onKeyDown}>
       <FilmPicture shot={index} isCalm={isCalm} label={finale.seen[line.shot]!} createFilm={createFilm} most={finale.most} />
       <div className="lf-ending-words" role="status">
         <div key={index} className="lf-speech lf-ending-speech text-2xl">

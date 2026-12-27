@@ -6,7 +6,7 @@ import { houseParts } from '../src/rules/house'
 import { village } from '../src/rules/village'
 import { partsOf, villages } from '../src/rules/villages'
 import { partWords } from '../src/story'
-import { saveWith } from './save-with'
+import { afterwards, saveWith } from './save-with'
 
 const words = villageWords(village)
 /** The same village with one part changed. */
@@ -26,7 +26,7 @@ describe('the village', () => {
     // 3. Check: nothing to put right, and there was plenty to read
     expect(problems).toEqual([])
     expect(words.lines.length).toBeGreaterThan(700)
-    expect(words.people).toHaveLength(23)
+    expect(words.people).toHaveLength(24)
   })
 
   it('has somewhere to go and something to fit until every place and every part is done, down the line as well', () => {
@@ -36,7 +36,7 @@ describe('the village', () => {
 
     // 3. Check: that is everything there is to mend: the nine places and the villages, the 60 parts, theirs, and the eight in your house that nobody asks about
     expect(areas.size).toBe(9 + villages.length)
-    expect(parts.size).toBe(60 + houseParts(village).length + villages.reduce((sum, one) => sum + partsOf(one).length, 0))
+    expect(parts.size).toBe(60 + afterwards.length + houseParts(village).length + villages.reduce((sum, one) => sum + partsOf(one).length, 0))
   })
 })
 
@@ -151,14 +151,14 @@ describe('the words', () => {
 
 describe('somebody or somewhere left out', () => {
   it('is caught when a person has nothing to ask for', () => {
-    // 1. Set up: Dev's only requests are given to Marta
-    const changed: Village = { ...village, parts: village.parts.map(part => part.who === 'Dev' ? { ...part, who: 'Marta' } : part) }
+    // 1. Set up: Dov's only request is given to Marta
+    const changed: Village = { ...village, parts: village.parts.map(part => part.who === 'Dov' ? { ...part, who: 'Marta' } : part) }
 
     // 2. Do one thing: check it
     const problems = news(changed)
 
-    // 3. Check: Dev is the one
-    expect(problems).toEqual(['Dev has nothing to ask for'])
+    // 3. Check: Dov is the one
+    expect(problems).toEqual(['Dov has nothing to ask for'])
   })
 
   it('is caught when a part waits for one that is not there, or for itself', () => {

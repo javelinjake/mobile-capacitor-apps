@@ -1,6 +1,7 @@
 import type { Part, Village } from '../rules/types'
 import type { Said, Words } from './words'
-import { everyPart } from '../rules/items'
+import { everyPart, find } from '../rules/items'
+import { isOfTheOtherLight, THE_LIGHT } from '../rules/other-light'
 import { villages } from '../rules/villages'
 import { LONGEST_LINE } from '../story/types'
 import { checkApart } from './apart'
@@ -40,6 +41,9 @@ export function checkVillage(village: Village, words: Words): string[] {
   const parts = everyPart(village)
   // Nobody asks for what a side quest makes: you are sent for it. Whether you ever are is for `checkQuests`.
   const askedFor = parts.filter(({ comesFrom }) => comesFrom !== 'quest')
+  // All of The Other Light waits for the light, and once is enough to be told that it never comes on.
+  const staysDark = !reached.parts.has(THE_LIGHT) || checkSizes(find(village, THE_LIGHT)).length > 0
+  const isReached = (id: string) => reached.parts.has(id) || (staysDark && isOfTheOtherLight(id))
   return [
     ...parts.flatMap(part => checkClue(part)),
     ...parts.flatMap(part => checkSizes(part)),
@@ -47,7 +51,7 @@ export function checkVillage(village: Village, words: Words): string[] {
     ...checkMistakes(village),
     ...[...words.lines, ...writtenInTheVillage(village)].flatMap(checkLine),
     ...words.people.filter(who => !askedFor.some(part => part.who === who)).map(who => `${who} has nothing to ask for`),
-    ...askedFor.filter(({ id }) => !reached.parts.has(id)).map(({ id, name }) => `${name} can never be mended. It waits for ${waitsFor(village, reached, id)}`),
+    ...askedFor.filter(({ id }) => !isReached(id)).map(({ id, name }) => `${name} can never be mended. It waits for ${waitsFor(village, reached, id)}`),
     ...village.areas.filter(({ id }) => !reached.areas.has(id)).map(({ name }) => `${name} can never be reached`),
     ...villages.filter(({ id }) => !reached.areas.has(id)).map(({ name }) => `The railcar never goes to ${name}`),
     ...village.places.filter(({ area }) => !reached.areas.has(area)).map(({ name }) => `${name} can never be bought`),

@@ -115,7 +115,7 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
       speakers.play('organ-broken')
     else if (page.kind === 'pegboard')
       speakers.play('drawer')
-    else if (page.kind === 'notebook' || page.kind === 'ordering' || page.kind === 'set')
+    else if (page.kind === 'notebook' || page.kind === 'ordering' || page.kind === 'set' || page.kind === 'letters' || page.kind === 'story')
       speakers.play('page')
     else if (page.kind === 'parcel')
       speakers.play('parcel')

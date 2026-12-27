@@ -12,7 +12,7 @@ import { houseSteps, isPutRight, isQuestPutRight, placeSets, questsIn, repairsOf
 import { village } from '../src/rules/village'
 import { villages } from '../src/rules/villages'
 import { scenes } from '../src/story/scenes'
-import { boxOf, everywhere, fitted, printers, saveWith } from './save-with'
+import { afterwards, boxOf, everywhere, fitted, printers, saveWith } from './save-with'
 
 const PLACES = placeSets.map(({ id }) => id)
 const HOUSE = repairsOf(village, 'home').map(({ id }) => id)
@@ -43,15 +43,15 @@ describe('what is in a set', () => {
     expect(HOUSE).toHaveLength(12)
   })
 
-  it('is everything there is to make for anybody, wherever they live, in one place and one only', () => {
-    // 1. Set up: your house, the seven places and every village down the line
+  it('is everything there is to make for anybody, wherever they live, in one place or one chapter, and one only', () => {
+    // 1. Set up: your house, the seven places and every village down the line. What a chapter after the ending asks for is never counted against a place you had finished
     const sets: MapSet[] = ['home', ...PLACES, ...villages.map(({ id }) => id)]
 
     // 2. Do one thing: list all there is to put right in each, and everything its side quests have you make
     const all = sets.flatMap(set => [...repairsOf(village, set).map(({ id }) => id), ...questsIn(village, set).flatMap(({ steps }) => steps.flatMap(step => step.kind === 'make' ? [step.part] : []))])
 
-    // 3. Check: every part in the game, once each, and every part of the map with a page to be on
-    expect(all.toSorted()).toEqual(everyPart(village).map(({ id }) => id).toSorted())
+    // 3. Check: every part in the game, once each, with the chapter’s, and every part of the map with a page to be on
+    expect([...all, ...afterwards].toSorted()).toEqual(everyPart(village).map(({ id }) => id).toSorted())
     expect(everyPart(village).filter(({ area }) => !sets.includes(setOf(area)))).toEqual([])
   })
 

@@ -151,7 +151,7 @@ const arrives: Partial<Record<Who, (save: Save) => boolean>> = {
   Ines: isIn('ticket-machine-gear'),
   // Up on the hill all along, but nobody has seen Ida since the storm. Only the note says so.
   Ida: isIn('telescope-focus-knob'),
-  Merrin: save => save.seen.includes(BOAT_IN),
+  Merrin: save => save.seen.includes(BOAT_IN) || hasMetMerrin(save),
 }
 
 /** Home on the last tram with everybody, and straight to bed. Len, Bex and Ida get off where you do. */

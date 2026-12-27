@@ -1,7 +1,7 @@
 import type { Room, RoomId, Save, Tile, Who } from '../src'
 import { describe, expect, it } from 'vitest'
 import { ahead, canGo, doorOn, everyPart, isFree, isThere, partsOf, rooms, scenes, village, villages, waysFrom, whereIs, whoIsIn } from '../src'
-import { everywhere, fitted, printers, saveWith } from './save-with'
+import { afterwards, everywhere, fitted, printers, saveWith } from './save-with'
 
 const everyJob = everyPart(village)
 /** The village before anything is mended, half way, and with every one of the 60 in, and the villages': a map has to work in all three. */
@@ -112,7 +112,7 @@ describe('the village as a whole', () => {
 
     // 3. Check: each is there once, where it should be. The lighthouse door has its handle on the harbour side.
     expect(areas).toEqual(jobs.map(({ id, area }) => [id === 'lighthouse-door-handle' ? 'harbour' : area]))
-    expect(found).toHaveLength(60 + villages.flatMap(partsOf).length)
+    expect(found).toHaveLength(60 + afterwards.length + villages.flatMap(partsOf).length)
   })
 
   it('leaves room for whoever asked to come and watch it go in', () => {

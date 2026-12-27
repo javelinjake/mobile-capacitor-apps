@@ -26,7 +26,7 @@ export const FOR_THE_SKERRY = 'skerry-handle'
 export const BOAT_IN = 'the-boat-is-in'
 /** The scene Merrin is met in. */
 export const MEETING_MERRIN = 'merrin-comes-over'
-const THE_LIGHT = 'lens-gear'
+export const THE_LIGHT = 'lens-gear'
 const PIECES_OF_IT = 8
 
 type Remembered = Pick<Save, 'day' | 'fitted' | 'seen' | 'flashes'>

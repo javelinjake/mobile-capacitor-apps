@@ -53,7 +53,7 @@ export const scenes: Scene[] = [
     id: 'by-heart',
     rooms: ['kitchen'],
     cast: ['Bex'],
-    when: (_, save) => hasComeUp(save, FOR_THE_SKERRY),
+    when: (_, save) => hasComeUp(save, FOR_THE_SKERRY) && save.fitted[FOR_THE_SKERRY] === undefined,
     asks: FOR_THE_SKERRY,
     isByHeart: true,
     says: [

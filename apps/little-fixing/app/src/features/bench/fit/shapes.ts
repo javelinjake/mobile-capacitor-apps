@@ -52,6 +52,10 @@ const GOES: Record<string, Goes> = {
   'door-stop': into(wood, 'gap'),
   'bath-plug': into(steel),
 
+  // The Other Light.
+  'chart-clips': into(wood, 'gap'),
+  'pump-flap': over(steel),
+
   // Much Rattling.
   'cup-rail-caps': over(brass, hollow(0.56, brass[3])),
   'teapot-lid-ring': into(blue),

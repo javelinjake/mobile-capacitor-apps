@@ -58,7 +58,8 @@ function livedIn(): Save {
     bigDays: { 'mending-morning': { year: 1, place: 8 }, 'marrow-show': { year: 1, answer: 'said so' } },
     lantern: '0123'.repeat(25),
     plans: { bench: { money: 40, prints: 2 } },
-    letters: [{ id: 'away-1', day: 13 }, { id: 'away-0', day: 6, isRead: true }],
+    letters: [{ id: 'chapter:other-light', day: 6, isRead: true }],
+    flashes: { letters: 'HELO', said: { hello: { day: 12, answer: 'HELLO' } } },
     daily: { date: '2026-12-25', count: 3 },
     goes: { 'hook-a-duck': { day: 13, tries: 2 }, 'claw': { day: 12, tries: 1, won: 'egg' } },
   })

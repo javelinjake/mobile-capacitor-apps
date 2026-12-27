@@ -1,6 +1,6 @@
 import type { Line, Save, Scene, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { aCopy, announcements, aThing, bigDays, chats, customers, everyPart, fill, find, hasStory, houseSteps, idle, LONGEST_LINE, noteFor, orderNotes, partWords, placeSets, playScene, scenes, stallDay, theLight, told, village, villageCustomers, villageOfPerson, villageStories, whoStops } from '../src'
+import { aCopy, announcements, aThing, bigDays, chapterStories, chats, customers, everyPart, fill, find, hasStory, houseSteps, idle, LONGEST_LINE, noteFor, orderNotes, partWords, placeSets, playScene, scenes, stallDay, theLight, told, village, villageCustomers, villageOfPerson, villageStories, whoStops } from '../src'
 import { everywhere, fitted, printers, saveWith } from './save-with'
 import { script } from './story-script'
 
@@ -43,6 +43,7 @@ const tries: Record<string, () => Line[][]> = {
   boxedUp: () => [1, 8].map(count => told.boxedUp(count, true)),
   packedForYou: () => [1, 8].map(told.packedForYou),
   patTakes: () => [1, 8].flatMap(count => [0, 1, 2, 3, 4].map(day => told.patTakes(count, day))),
+  letterCame: () => [1, 2].map(told.letterCame),
   leftOnTheScale: () => [1, 8].map(told.leftOnTheScale),
   posted: () => [told.posted(9999)],
   mendedAgain: () => carries.map(told.mendedAgain),
@@ -196,7 +197,7 @@ describe('what everybody says when nobody needs you', () => {
     const [early, late] = saves.map(save => people.map(person => idle[person].filter(({ when }) => !when || when(village, save))))
 
     // 3. Check: at least three each to begin with and at the end, though not always the same three, and the newest has changed for all of them
-    expect(people.filter(person => !villageOfPerson(person))).toHaveLength(20)
+    expect(people.filter(person => !villageOfPerson(person))).toHaveLength(21)
     expect([...early!, ...late!].filter(lines => lines.length < 3)).toEqual([])
     expect(people.filter((_, index) => early![index]!.at(-1) === late![index]!.at(-1))).toEqual([])
   })
@@ -358,7 +359,8 @@ describe('the scenes', () => {
 
   it('all have their day', () => {
     // 1. Set up: a finished village, thanked for all of it, on a Tuesday at noon and in the evening, for the scenes that are left by then. The one after the party is for after the party
-    const rare = ['after-the-housewarming', 'first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram']
+    // Those of The Other Light are played one after another in `other-light.spec.ts`.
+    const rare = [...chapterStories['other-light']!.scenes.map(({ id }) => id), 'after-the-housewarming', 'first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram']
     const save = { ...theEnd('after-the-housewarming'), day: 37, minute: 21 * 60, rewards: [...houseSteps, ...placeSets].map(({ reward }) => reward) }
     const noon = { ...save, minute: 12 * 60 }
 

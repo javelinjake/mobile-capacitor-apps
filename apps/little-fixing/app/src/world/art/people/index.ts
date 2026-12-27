@@ -3,6 +3,7 @@ import type { Figure, Person, Step } from './draw'
 import { picture, stamp } from '../paint'
 import { dov, kit, mags, noor } from './cast/harbour'
 import { arthur, fitz, ida, ines, joyce, tomasz } from './cast/hill'
+import { merrin } from './cast/other-light'
 import { mrCole, olwen } from './cast/pier'
 import { dev, len, marta, mrsLall, pat, sunita, wren } from './cast/street'
 import { villagers } from './cast/villages'
@@ -16,7 +17,7 @@ export { PERSON, PORTRAIT } from './draw'
 export type { Look, Person, Step } from './draw'
 export { PLAYER_COLOURS, PLAYER_PORTRAIT } from './player'
 
-/** The twenty and the ones down the line, as rows of letters. */
+/** The twenty, the ones down the line and Merrin, as rows of letters. */
 export const PEOPLE: Record<Who, Figure> = {
   'Bex': bex,
   'Len': len,
@@ -38,6 +39,7 @@ export const PEOPLE: Record<Who, Figure> = {
   'Olwen': olwen,
   'Mr Cole': mrCole,
   'Ida': ida,
+  'Merrin': merrin,
   ...villagers,
 }
 

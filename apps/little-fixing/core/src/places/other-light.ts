@@ -14,7 +14,7 @@ const job = (part: string, at: Thing['at'], tap?: Thing['at']): Thing => ({ id: 
 const added: Partial<Record<RoomId, { things: Thing[], spots: Record<string, Standing> }>> = {
   'kitchen': {
     // Just inside, beside the way in and never in it. It was always a mat. It is only worth a look once there has been a letter on it.
-    things: [{ id: 'mat', at: tiles(4, 6), use: { kind: 'mat' }, when: ({ letters }) => letters.length > 0 }],
+    things: [{ id: 'mat', at: tiles(4, 6), tap: tiles(4, 6, 2), use: { kind: 'mat' }, when: ({ letters }) => letters.length > 0 }],
     spots: { 'scene-by-heart': { at: { x: 6, y: 3 }, facing: 'right' } },
   },
   'lens-room': {

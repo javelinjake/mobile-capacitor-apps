@@ -1,7 +1,7 @@
 import type { Print, Save } from '../src'
 import { describe, expect, it } from 'vitest'
 import { guide, nextFor, PATS_VAN, scenes, village, wantsYou, whereIs } from '../src'
-import { boxOf, downTheLine, everywhere, fitted, kerbOver, printers, questsOver, saveWith, yourHouse } from './save-with'
+import { afterwards, boxOf, downTheLine, everywhere, fitted, kerbOver, lightAnswered, printers, questsOver, saveWith, yourHouse } from './save-with'
 
 const early = ['gate-handle', 'radio-knob', 'tram-lever', 'crane-switch', 'reel-handle', 'printer-feet']
 /** The wheel gear measured, which takes a large printer. Nobody else has anything to ask today, not even a side quest. */
@@ -23,7 +23,8 @@ function lateOn(unmended: string[], unseen: string[], more: Partial<Save> = {}):
     canCarry: 4,
     quests: questsOver,
     apart: kerbOver,
-    fitted: fitted(...village.parts.map(({ id }) => id).filter(id => !unmended.includes(id)), ...yourHouse, ...downTheLine),
+    fitted: fitted(...village.parts.map(({ id }) => id).filter(id => !unmended.includes(id)), ...yourHouse, ...downTheLine, ...afterwards),
+    flashes: lightAnswered,
     seen: scenes.map(({ id }) => id).filter(id => !unseen.includes(id)),
     ...more,
   })

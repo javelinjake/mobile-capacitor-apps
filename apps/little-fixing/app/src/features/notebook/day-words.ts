@@ -57,6 +57,12 @@ function lineFor(thing: OnADay, save: Save, day: number): string {
         return day < save.day ? `You and ${whoIsAt(area)} did ${area === 'pier' ? 'the stall' : `the table at ${areaName(village, area)}`}.` : `${area === 'pier' ? 'The stall' : 'The table'}’s done for this week.`
       return `${capital(yourStall(area))}, ${clockWords(opens)} to ${clockWords(closes)}. ${thing.inTheBox === 0 ? 'There’s nothing in the box for it yet.' : `${count(thing.inTheBox, 'thing', 'things')} in the box for it.`}`
     }
+    case 'letters':
+      return thing.count === 1 ? 'There’s a letter on the mat.' : `There are ${thing.count} letters on the mat.`
+    case 'light':
+      return 'The light across the water’s saying something new.'
+    case 'boat':
+      return thing.isFirst ? 'There’s a boat coming, from across the water.' : 'Merrin’s over from the Skerry, down at the harbour.'
     case 'to-mend':
       return `${count(thing.count, 'thing', 'things')} to mend.`
     case 'quests':
@@ -84,6 +90,7 @@ function inShort(thing: OnADay): string {
     case 'party': return 'everybody coming round'
     case 'market': return 'the market'
     case 'kerb': return 'kerb day'
+    case 'boat': return thing.isFirst ? 'the boat' : 'Merrin coming over'
     case 'stall': return thing.pitch.area === 'pier' ? 'the stall' : yourStall(thing.pitch.area)
     default: return 'nothing much'
   }
@@ -141,6 +148,9 @@ export function picturesOn(save: Save, day: number): string[] {
       case 'place': return ['way-in']
       case 'regular': return [thing.regular.reward]
       case 'party':
+      case 'letters':
+      case 'light':
+      case 'boat':
       case 'parcel':
       case 'market':
       case 'stall': return [thing.kind]

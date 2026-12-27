@@ -1,7 +1,7 @@
 import type { Goal, Line, Outcome, Save, Target } from '../src'
 import { expect } from 'vitest'
 import { BEDTIME, find, findQuest, isThere, isUnderWay, labelFor, measured, nextForQuest, press, questAnswered, questTaken, rooms, scenes, sleep, stepOf, talkTo, village, whoIsIn } from '../src'
-import { everywhere, fitted, plenty, questsOver, saveWith } from './save-with'
+import { afterwards, everywhere, fitted, lightAnswered, plenty, questsOver, saveWith } from './save-with'
 
 /** Somebody who does side quests with nothing but A and the pages, going only where the line at the bottom sends them. */
 
@@ -13,7 +13,8 @@ export function quiet(day: number, changes: Partial<Save> = {}): Save {
     open: everywhere,
     hasTicket: true,
     place: 'garage',
-    fitted: fitted(...village.parts.map(({ id: part }) => part)),
+    fitted: fitted(...village.parts.map(({ id: part }) => part), ...afterwards),
+    flashes: lightAnswered,
     seen: scenes.map(scene => scene.id),
     spools: plenty,
     canCarry: 3,

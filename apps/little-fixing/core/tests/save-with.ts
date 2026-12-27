@@ -2,8 +2,10 @@ import type { AreaId, Box, PlasticId, Save } from '../src/rules/types'
 import { THINGS } from '../src/games/apart'
 import { find, findItem, salePlastic } from '../src/rules/items'
 import { newSave } from '../src/rules/save'
+import { messages } from '../src/rules/other-light'
 import { village } from '../src/rules/village'
 import { isVillage } from '../src/rules/villages'
+import { messageWords } from '../src/story/chapters'
 
 /** A normal first morning, with only what a test cares about changed. */
 export function saveWith(changes: Partial<Save> = {}): Save {
@@ -20,6 +22,12 @@ export const downTheLine = village.extras.filter(({ set }) => isVillage(set as A
 
 /** What goes wrong in your own house after the first four, for a test about a day when nothing is left to mend. */
 export const yourHouse = village.extras.filter(({ set }) => set === 'house').map(({ id }) => id)
+
+/** The jobs of every chapter after the ending, for a test about a day when nothing is left to mend. */
+export const afterwards = village.extras.filter(({ set }) => set === 'other-light').map(({ id }) => id)
+
+/** Everything the light across the water ever says, answered long ago. */
+export const lightAnswered: Save['flashes'] = { letters: '', said: Object.fromEntries(messages.map(({ id }) => [id, { day: 1, answer: messageWords[id].answers[0].words }])) }
 
 export const everywhere = village.areas.map(area => area.id)
 /** Enough of everything for anything. */

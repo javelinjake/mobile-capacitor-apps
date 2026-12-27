@@ -10,6 +10,7 @@ import { lumpy, speckled } from './from-the-beach'
 import { HARBOUR_AND_ALLOTMENTS } from './harbour-and-allotments'
 import { HOME_AND_STREET } from './home-and-street'
 import { HOUSE } from './house'
+import { OTHER_LIGHT } from './other-light'
 import { PIER_AND_STATION } from './pier-and-station'
 import { PIER_PRIZES } from './pier-prizes'
 import { QUESTS } from './quests'
@@ -33,6 +34,7 @@ export const ICONS: Record<string, readonly string[]> = {
   ...WORKS_TO_LIGHTHOUSE,
   ...QUESTS,
   ...HOUSE,
+  ...OTHER_LIGHT,
   ...THINGS,
   ...SPOOLS,
   ...DAYS,

@@ -7,6 +7,7 @@ import { Panel } from '@/components/Panel'
 import { Boxes } from '@/features/notebook/Boxes'
 import { Days } from '@/features/notebook/Days'
 import { DownTheLine } from '@/features/notebook/DownTheLine'
+import { MapEdge } from '@/features/notebook/MapEdge'
 import { People } from '@/features/notebook/People'
 import { Tabs } from '@/features/notebook/Tabs'
 import { VillageMap } from '@/features/notebook/VillageMap'
@@ -44,6 +45,11 @@ export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: P
     play.open({ kind: 'set', set })
   }
 
+  const readTheStory = () => {
+    play.open({ kind: 'notebook', tab: 'map' })
+    play.open({ kind: 'story' })
+  }
+
   return (
     <Panel
       title="Notebook"
@@ -67,6 +73,7 @@ export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: P
               <>
                 <VillageMap shown={shown} onLook={lookAt} onFinds={lookAtTheFinds} />
                 <DownTheLine shown={shown} onLook={lookAt} onRide={play.catchRailcar} />
+                <MapEdge save={shown.save} onStory={readTheStory} />
               </>
             )
           : null}

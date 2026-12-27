@@ -7,6 +7,7 @@ import { arm, bumper, hand, letter, letterSlot, marrow, marrowEnd, plank, roller
 import { cross, flatted, gripped, hollow, rings, round, slotted, snapped, toothed, tyred, wires } from '@/world/art/mat/rounds'
 import { HOUSE_THINGS } from './house'
 import { inside, lying, outside } from './how'
+import { OTHER_LIGHT_THINGS } from './other-light'
 import { VILLAGE_THINGS } from './villages'
 
 export type { How, Thing } from './how'
@@ -135,6 +136,7 @@ const EXCEPT: Record<string, Thing> = {
   'step-grips depth': outside(slab(steel, speckled)),
   'book-rings ring': outside(slab(ivory, pages)),
   ...HOUSE_THINGS,
+  ...OTHER_LIGHT_THINGS,
   ...VILLAGE_THINGS,
 }
 

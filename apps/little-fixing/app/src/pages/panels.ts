@@ -11,6 +11,8 @@ import { FinalePanel } from './FinalePanel'
 import { FindsPanel } from './FindsPanel'
 import { HomeShelfPanel } from './HomeShelfPanel'
 import { HookADuckPanel } from './HookADuckPanel'
+import { LettersPanel } from './LettersPanel'
+import { LightPanel } from './LightPanel'
 import { MeasurePanel } from './MeasurePanel'
 import { NotebookPanel } from './NotebookPanel'
 import { OrderingPanel } from './OrderingPanel'
@@ -28,6 +30,7 @@ import { SettingsPanel } from './SettingsPanel'
 import { ShellsPanel } from './ShellsPanel'
 import { SortingPanel } from './SortingPanel'
 import { StallPanel } from './StallPanel'
+import { StoryPanel } from './StoryPanel'
 import { TicketPanel } from './TicketPanel'
 import { TitlePanel } from './TitlePanel'
 import { TramPanel } from './TramPanel'
@@ -64,5 +67,8 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   'home-shelf': { room: 'whole', Page: HomeShelfPanel },
   'pats-window': { room: 'whole', Page: PatsWindowPanel },
   'shells': { room: 'whole', Page: ShellsPanel },
+  'letters': { room: 'side', Page: LettersPanel },
+  'light': { room: 'whole', Page: LightPanel },
+  'story': { room: 'side', Page: StoryPanel },
   ...playtestPage,
 }
