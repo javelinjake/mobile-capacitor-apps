@@ -38,7 +38,7 @@ The check only proves that everything is there. The tests at the end prove that 
 - **`endsAt`** is for one that finishes somewhere else: everybody walks from the allotments to the harbour, and that is where you are when the page shuts. With `onlyFor`, it is only when it goes that one of the `ends`. The same `onlyFor` on somebody in `comes`, with `isAfter`, puts them there only when it went that way.
 - **`needs`** on somebody in `comes` is a village down the line. They only come once everything there is put right.
 - **`hasNoPage`** is for one with nothing to play at all. A word with whoever runs it does it, and it goes the first way in `ends`. It needs no page and nothing with `starts`. None of them uses it now: the Longest Night has nothing to win, and it does have a page.
-- **Going a bit past the end.** Somebody who has begun has until half an hour after it closes to finish, which is `finishBy` in `rules/big-days/numbers.json`.
+- **Going a bit past the end.** Somebody who has begun has until half an hour after it closes to finish, which is `finishBy` in `rules/big-days/numbers.json`. However late that is, everybody is still there for half an hour afterwards (`forAWord`): somebody who comes late is quicker about it, and fewer minutes go by.
 - **Two in a row.** The Longest Night is on a Saturday and Christmas dinner is the next day, so for a day or two there are two that are nearly here. Ask `bigDaysSoon`, which has all of them, and never only the first. Both are news, one at a time, and both have something to print.
 - **When it opens while people are where they always are.** Do not stand anybody where they would be an hour after it closes on an ordinary day, or on a tile the café, the shop or anybody else needs: `check` says so.
 

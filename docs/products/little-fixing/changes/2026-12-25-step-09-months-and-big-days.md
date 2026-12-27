@@ -122,7 +122,7 @@ This part is built.
 
 Everybody carries a lantern with a picture in it, printed. **Thin plastic lets the light through and thick plastic does not**, so the picture only shows when it is lit. People really make these.
 
-- You draw it, at Wren's bench at the allotments: 10 squares by 10, four thicknesses. A finger draws, or the arrows do. There are twelve pictures to start from in Wren's folder, or an empty one, and the twelve are in another order each year.
+- You draw it, at Wren's bench at the allotments: 10 squares by 10, four thicknesses. A finger draws, or the arrows do. There are twelve pictures to start from in Wren's folder, or an empty one, and they are not the same twelve each year. Leafing through them is only looking. Last year’s of your own is in there too, even if the app is shut half way through this one.
 - "Light it" shows it glowing. Change it as often as you like. There is no right one: only one with something on it that lets enough light out to walk by. A bare one is a lamp, and one that is thick all over is a box with a light shut in it, and those end kindly as well.
 - Then everybody walks, with their own, from the allotments through the high street to the quay, and they guess what yours is. Tomasz's is half done. He was late, and it prints from the bottom up.
 - They all hang on a rail at the harbour for the rest of the night, and yours is by your front door from then on.
@@ -158,7 +158,7 @@ On Sunday, dinner is in the café: three tables in one cloth, and everybody ther
 - **You finish the joke.** There are three answers: one that makes sense, one that is a bit odd, and one that is so bad it has to be the one. What you are after is the groan. Wren will tell you which it is, as often as you ask.
 - Ten jokes, all of them bad, and each is about whoever you pull that cracker with. Five one year and the other five the next.
 - Five groans is the best there is. Hardly any is its own ending: you answered them so sensibly that Mrs Lall took notes.
-- Then the lights go out, and the pudding comes in on fire.
+- Then the lights go out, and the pudding is carried in on fire, all the way from the counter.
 - What you print is the hats: paper hats that are not made of paper. Everybody has one on from when you sit down. If you do not print them, Kit's are made of chip paper.
 
 ### January. Waking the Trees (Saturday, allotments, from 5)
