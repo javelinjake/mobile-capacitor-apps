@@ -5,6 +5,7 @@ import { presentOn, presentsOut } from '../src/play/presents'
 import { talkLabel, talkTo } from '../src/play/talk'
 import { whatsOn } from '../src/play/whats-on'
 import { copyKey } from '../src/rules/finishes'
+import { sleep } from '../src/rules/day'
 import { stallDay } from '../src/rules/haggling'
 import { givePresent, hasHadTheirs, howItSuits, presentsGiven, putPresentBack, takeAsPresent, toGive, wishers, wishOf } from '../src/rules/presents'
 import { decodeSave } from '../src/rules/save'
@@ -190,6 +191,18 @@ describe('everybody’s thanks', () => {
     // 3. Check: one more, or as many as there are things for
     expect(Math.max(...more)).toBe(1)
     expect(Math.min(...more)).toBeGreaterThanOrEqual(0)
+  })
+
+  it('is still under your arm in the morning', () => {
+    // 1. Set up: a silk bee under your arm at bedtime
+    const before = under('bee in silk', { minute: 21 * 60 })
+
+    // 2. Do one thing: go to sleep
+    const after = sleep(village, before)
+
+    // 3. Check: it is the next day, and you have still got it
+    expect(after.day).toBe(before.day + 1)
+    expect(after.giving.underArm).toBe('bee in silk')
   })
 
   it('is kept in the save, and an older save starts with nothing given', () => {

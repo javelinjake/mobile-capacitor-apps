@@ -75,15 +75,16 @@ describe('the notice board', () => {
   })
 
   it('has cards from people you could have met, and from nobody whose place is still shut', () => {
-    // 1. Set up: a hundred mornings in May, and a hundred once everywhere is open but the trains are not running
-    const saves = [saveWith({ day: 4, open: ['home', 'street'], fitted: fitted('gate-handle', 'letterbox-flap') }), spring({ fitted: fitted(...village.parts.map(({ id }) => id).filter(id => id !== 'ticket-machine-gear')) })]
+    // 1. Set up: a hundred mornings in May, a hundred when you have no ticket yet, and a hundred when only the trains are not running
+    const nearly = fitted(...village.parts.map(({ id }) => id).filter(id => id !== 'ticket-machine-gear'))
+    const saves = [saveWith({ day: 4, open: ['home', 'street'], fitted: fitted('gate-handle', 'letterbox-flap') }), spring({ hasTicket: false, fitted: nearly }), spring({ fitted: nearly })]
 
     // 2. Do one thing: read who signed them
-    const [may, later] = saves.map(save => new Set(mornings(100, save).flatMap(({ cards }) => cards.map(({ who }) => who))))
+    const [may, noTicket, later] = saves.map(save => new Set(mornings(100, save).flatMap(({ cards }) => cards.map(({ who }) => who))))
 
-    // 3. Check: Pat, and nobody from the harbour or up the hill, and never Ines before there is a train for her to come on
+    // 3. Check: Pat, and nobody you would need the tram to meet, and never Ines before there is a train for her to come on
     expect(may!.has('Pat')).toBe(true)
-    expect(['Noor', 'Dov', 'Mags', 'Olwen', 'Ida', 'Ines', 'Arthur'].filter(who => may!.has(who as never))).toEqual([])
+    expect(['Noor', 'Dov', 'Mags', 'Olwen', 'Ida', 'Ines', 'Arthur'].filter(who => may!.has(who as never) || noTicket!.has(who as never))).toEqual([])
     expect([later!.has('Dov'), later!.has('Ines')]).toEqual([true, false])
   })
 
