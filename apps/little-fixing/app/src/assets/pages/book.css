@@ -2,7 +2,7 @@
 @layer components {
   /*
    * Each has a look of its own on top of the printed lines, and every colour in it, the shade and the light as well, is one
-   * that plum can be read on at 5:1 (`shell-colours.spec.ts`). None of it moves.
+   * that plum can be read on (`shell-colours.spec.ts`). None of it moves.
    */
   [data-shell="wood"] {
     --color-shell: #D2A06C;

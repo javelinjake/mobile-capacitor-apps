@@ -51,7 +51,7 @@ export const MOMENTS = {
   'friday': { name: 'A Friday at the harbour', about: 'Merrin’s over from the Skerry, and tied up at the jetty. Go down and say hello.' },
   // The page that adds everything up.
   'nearly-a-quarter': { name: 'Nearly a quarter of the book', about: 'One good repair and there’s a new plastic for your handheld. Press B for the notebook. The book is under the map.' },
-  'all-of-it': { name: 'The morning after all of it', about: 'There’s nothing left to do, and somebody’s outside. Go down, and out of your front door.' },
+  'all-of-it': { name: 'The morning after all of it', about: 'There’s nothing left to fill in, and somebody’s outside. Go down, and out of your front door.' },
   'more-now': { name: 'There’s more now', about: 'The book was full, and two more plans have gone up. Press B for the notebook. The book is under the map.' },
   // The big days, each at the thing that starts it.
   'mending-morning': { name: 'Mending Morning', about: 'You’re at the table by the café. Press A, and work out how each thing in the bags broke.' },
