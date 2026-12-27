@@ -26,8 +26,9 @@ export default createViteConfig({
         backgroundColor: appMeta.backgroundColor,
         devEnabled: process.env.VITE_PWA_DEV === 'true',
         orientation: appMeta.orientation,
-        // Phaser is one file of about 1,500 kB. Without it there is no village offline, and the build fails if it is over.
-        maxPrecacheKb: 2000,
+        // Phaser is one file of about 1,500 kB, and the game's rules and words are heading that way. Without either there is
+        // no playing offline, and the build fails if one is over.
+        maxPrecacheKb: 3000,
       }
     : undefined,
 })

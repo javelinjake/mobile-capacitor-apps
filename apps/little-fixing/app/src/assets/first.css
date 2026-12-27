@@ -1,0 +1,18 @@
+/*
+ * The first download, with only what the first screen is drawn with. `base.css` comes with the game and has all of this in
+ * it again, so nothing looks different once it is here.
+ */
+@import "tailwindcss" source(none);
+@import "@ld/ui/motion.css";
+@import "@ld/mobile-ui/native-feel.css";
+@import "@ld/mobile-ui/safe-area.css";
+/* Bundled, never loaded from a CDN. Latin only: the game's text is English. SIL Open Font License. */
+@import "@fontsource/jersey-15/latin-400.css";
+@import "./shared.css";
+@import "./pages/title.css";
+
+@source "../../index.html";
+@source "../app/Opening.tsx";
+@source "../app/FirstScreen.tsx";
+@source "../app/Mishap.tsx";
+@source "../components/GameName.tsx";

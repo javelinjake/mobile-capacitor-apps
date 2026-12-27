@@ -368,7 +368,8 @@ Known gaps, listed so they are not mistaken for oversights:
 No performance figures are claimed here; these are the mechanisms in the code.
 
 - **Pay only for what you import.** `@ld/native` exposes 17 entry points with optional peer dependencies, and opt-in features (push, ads, notifications, live updates, social sign-in) are loaded with dynamic `import()` at the moment they are needed. Telemetry SDKs load only after consent.
-- **Bundle budgets in CI.** Each app's initial JavaScript is gzipped and checked against a budget in [`apps.config.json`](tooling/apps/apps.config.json) (170 KB for the template, 400 KB for the products) on every pull request that affects the app. React, the router and TanStack Query are split into long-lived vendor chunks.
+- **Bundle budgets in CI.** Each app's initial JavaScript is gzipped and checked against a budget in [`apps.config.json`](tooling/apps/apps.config.json) (170 KB for the template, 400 KB for most of the products, 90 KB for Little Fixing, whose first download is only its first screen) on every pull request that affects the app. React, the router and TanStack Query are split into long-lived vendor chunks.
+- **A first screen that does not grow with the app.** Little Fixing draws its title from the first download alone, and the rules, the words and every page come in one piece after it, and then the engine. [`useLatePiece`](packages/pwa/src/late-piece.ts) does it for any app, with words and a way on when a file does not come.
 - **Deferred work starts after the first screen.** Prefetching other tabs' code on first idle measurably slowed first load in one app, so deferred work now waits for the first screen ([rule](docs/mobile-ux.md#first-load)).
 - **One timer for every countdown.** `useNow` shares a single interval per tick length across components, so a screen with ten countdowns wakes once a second.
 - **Game loops that stop when hidden.** `@ld/game`'s fixed-step loop caps steps per frame, caps draw rate separately in low-effects mode and cancels `requestAnimationFrame` while the page is hidden.
@@ -377,13 +378,13 @@ No performance figures are claimed here; these are the mechanisms in the code.
 
 ## Testing and code quality
 
-**Test files:** 691 in total.
+**Test files:** 695 in total.
 
 | Kind | Files | Where |
 | --- | --- | --- |
-| Unit | 575 | Shared packages (110), game rules in each `core` (202 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club, Skirting Board GP and Little Fixing), app logic, the room server, tooling (24) |
+| Unit | 578 | Shared packages (111), game rules in each `core` (202 across Pixel Pitch, Brick Car, Undisclosed Fee, Muddle Club, Skirting Board GP and Little Fixing), app logic, the room server, tooling (24) |
 | Integration | 68 | Each api against a real Postgres (Pixel Pitch 42, Undisclosed Fee 13 run against each of its three edition apis, Template 12) and the Muddle Club Worker (1) |
-| End-to-end | 48 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template |
+| End-to-end | 49 | Playwright on Android phone, iPhone and tablet profiles, with mock data, including axe accessibility checks in the template |
 
 **Architecture check.** [`architecture-check.sh`](tooling/architecture-check/architecture-check.sh) runs in every workspace. Its rules, by group:
 

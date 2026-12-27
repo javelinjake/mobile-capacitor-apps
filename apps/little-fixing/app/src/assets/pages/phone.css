@@ -1,4 +1,4 @@
-/* The title, settings, shells and the ticket. */
+/* The question before a new game, settings, shells and the ticket. */
 @layer components {
   /* A painted scene. Its bottom edge is the one that stays put, and its pixels stay square. */
   .lf-painting {
@@ -9,86 +9,10 @@
     image-rendering: pixelated;
   }
 
-  /* The title: the name at the top, and the buttons on the left where the picture is only sky. */
-  .lf-title {
-    --title-shade: #33306B;
-    background-color: var(--title-shade);
-  }
-  .lf-title-words {
-    position: relative;
-    display: flex;
-    height: 100%;
-    flex-direction: column;
-    gap: 0.75rem;
-    overflow-y: auto;
-    padding: calc(var(--safe-top, 0px) + clamp(0.75rem, 11cqh - 2.5rem, 3.25rem)) 1.75rem calc(var(--safe-bottom, 0px) + 1rem);
-  }
-  .lf-title-name {
-    text-align: center;
-    font-family: "Jersey 15", ui-monospace, monospace;
-    font-size: clamp(4rem, min(27cqw, 13cqh), 6.5rem);
-    font-weight: 400;
-    line-height: 0.81;
-    color: var(--color-base-100);
-    text-shadow: 0 6px 0 var(--title-shade);
-  }
-  .lf-title-name > span {
-    display: block;
-  }
-  /* Where the F goes: cut into the sky, with light on the lower edge. */
-  .lf-title-socket {
-    color: #2A2550;
-    text-shadow: 0 3px 0 rgb(255 248 234 / 0.35);
-  }
-  .lf-title-note {
-    max-width: 30rem;
-    border-radius: var(--radius-box);
-    background-color: var(--color-base-100);
-    padding: 0.625rem 0.875rem;
-  }
   /* The question before a new game. The pixel letters come in one weight, and a browser’s idea of bold only smears them. */
   body[data-words="normal"],
   body[data-words="large"] {
     font-synthesis: none;
-  }
-  .lf-title-buttons {
-    display: flex;
-    width: min(17rem, 70cqw);
-    flex-direction: column;
-    gap: 0.625rem;
-  }
-  .lf-title-name + .lf-title-buttons {
-    margin-top: clamp(0.25rem, 30cqh - 10.5rem, 5.5rem);
-  }
-
-  @container page (min-aspect-ratio: 1/1) {
-    .lf-title-words {
-      display: grid;
-      grid-template-columns: 17rem minmax(0, 1fr);
-      align-content: start;
-      gap: clamp(0.5rem, 4cqh, 1.25rem) 1.5rem;
-      padding: calc(var(--safe-top, 0px) + clamp(0.5rem, 5cqh, 3rem)) max(1.5rem, var(--safe-right, 0px)) calc(var(--safe-bottom, 0px) + 0.75rem) max(2.5rem, var(--safe-left, 0px) + 0.75rem);
-    }
-    .lf-title-name {
-      grid-column: 1 / -1;
-      display: flex;
-      gap: 0.22em;
-      text-align: left;
-      font-size: clamp(4rem, 22cqh, 6.5rem);
-    }
-    .lf-title-name + .lf-title-buttons {
-      margin-top: 0;
-    }
-    .lf-title-buttons {
-      width: 100%;
-      grid-row: 2;
-      grid-column: 1;
-    }
-    .lf-title-note {
-      grid-row: 2;
-      grid-column: 2;
-      align-self: start;
-    }
   }
 
   /* Asked once, over the title page. */
@@ -262,21 +186,8 @@
   }
 }
 
-/* Over base.css, which sets how tall every other button is. */
+/* Over base.css, which lays out every other choice. */
 @layer utilities {
-  /* The main buttons on the two painted pages. */
-  .btn.lf-big {
-    min-height: 3.625rem;
-    font-size: calc(var(--text-lg) * 1.12);
-    line-height: 1.05;
-    padding-inline: 0.75rem;
-  }
-
-  /* The phone’s own letters fill their lines, so a name on two of them needs a little between. */
-  [data-words="plain"] .lf-page h1 {
-    line-height: 1.15;
-  }
-
   /* A few choices in a line, each at least as wide as its word. What does not fit goes on the next line. */
   fieldset.lf-share {
     display: flex;
