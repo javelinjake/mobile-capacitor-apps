@@ -1,6 +1,7 @@
 import type { RowId } from '../src/rules/book'
 import type { Save, Who } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
+import { DUCKS } from '../src/games/ducks'
 import { whereIs, whoIsIn } from '../src/places/people'
 import { rooms } from '../src/places/rooms'
 import { gateTalk } from '../src/play/book'
@@ -15,6 +16,7 @@ import { bigDays, firstDayOf } from '../src/rules/big-days'
 import { book, bookRows, bookShells, countUp, EVERYTHING, howFull, inTheBook, isEverybodyAtTheGate, keepBookShells } from '../src/rules/book'
 import { DAYS_IN_A_YEAR } from '../src/rules/calendar'
 import { sleep } from '../src/rules/day'
+import { drawingsOwed } from '../src/rules/drawings-owed'
 import { everyPart } from '../src/rules/items'
 import { doAgain } from '../src/rules/neat'
 import { decodeSave } from '../src/rules/save'
@@ -414,6 +416,30 @@ describe('nothing in the book is ever lost for good', () => {
     // 3. Check: nothing. What has gone off with somebody counts whatever it was made of, and all the rest can be done again
     expect(lineOf(after, 'repairs').done).toBe(0)
     expect(lost).toEqual([])
+  })
+
+  it('never keeps quiet about a line with something in it, however it got there', () => {
+    // 1. Set up: somebody with a duck, and the pier still shut
+    const save = saveWith({ day: 9, open: ['home', 'street'] })
+    const [duck] = DUCKS
+
+    // 2. Do one thing: see whether the ducks are a blank line, before the duck and after it
+    const isBlank = [save, { ...save, finds: { [duck!.id]: 1 } }].map(one => lineOf(one, 'ducks').isBlank)
+
+    // 3. Check: only before
+    expect(isBlank).toEqual([true, false])
+  })
+
+  it('gives no drawing for a side quest until the very end of it', () => {
+    // 1. Set up: a village with one step to go of a side quest that ends in a drawing
+    const { id, steps, gives } = village.quests.list.find(({ gives }) => 'design' in gives)!
+    const save = saveWith({ day: 60, quests: { [id]: { step: steps.length - 1, day: 50 } } })
+
+    // 2. Do one thing: see what it is owed, then and at the end
+    const owed = [save, { ...save, quests: { [id]: { step: steps.length, day: 50 } } }].map(one => drawingsOwed(village, one))
+
+    // 3. Check: nothing, and then the drawing
+    expect(owed).toEqual([[], ['design' in gives ? gives.design : '']])
   })
 
   it('gives a drawing to somebody who finished what it comes from before there was one', () => {

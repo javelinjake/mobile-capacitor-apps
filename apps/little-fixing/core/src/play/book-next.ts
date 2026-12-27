@@ -1,6 +1,7 @@
 import type { RowId } from '../rules/book'
 import type { AreaId, Save, Village } from '../rules/types'
 import { THINGS } from '../games/apart'
+import { inASentence } from '../places/names'
 import { finds, isSandbankOpen } from '../rules/beach'
 import { soFarWith } from '../rules/big-day-prints'
 import { bigDayOn } from '../rules/big-days'
@@ -12,7 +13,6 @@ import { hasHadTheirs, wishers, wishOf } from '../rules/presents'
 import { isOver, isUnderWay, questsOffered, stepsDone } from '../rules/quests'
 import { isAllPutRight, isPutRight, isQuestPutRight, repairsOf } from '../rules/sets'
 import { isVillageOpen, villages } from '../rules/villages'
-import { inASentence } from '../places/names'
 import { bookNext as says } from '../story/book'
 
 /** Where to go for the next of anything in the book. It never names a place you cannot get to, or a day or a person before their time. */

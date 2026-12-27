@@ -1,5 +1,5 @@
 import type { Said } from './words'
-import { atTheGate, blankLines, BOOK, bookSays, bookNext, bookShellWords, bookWords, noTopWords, SAY_HELLO, STILL_CHANGES } from '../story/book'
+import { atTheGate, blankLines, BOOK, bookNext, bookSays, bookShellWords, bookWords, noTopWords, SAY_HELLO, STILL_CHANGES } from '../story/book'
 
 /** Everything on the page that adds it all up, and what everybody says at your gate. The scene there is read with the rest. */
 export function inTheBooksWords(): Said[] {
