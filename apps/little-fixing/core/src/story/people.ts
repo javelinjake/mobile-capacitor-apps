@@ -76,7 +76,7 @@ export const idle: Record<Who, Idle[]> = {
   'Wren': [
     { says: 'What’s inside a printer? I only want to look. I’ve got a screwdriver.' },
     { says: 'Do fish know about the tide, or do they think it’s the village that moves?' },
-    about('October', 'If you jump in every pile of leaves, there’s always one more pile. I’ve been checking since Monday.'),
+    about('October', 'If you jump in every pile of leaves, there’s always one more pile. I’ve been checking since they started.'),
     { when: before('star-map-pins'), says: 'I’ve got eleven broken things under my bed. I’m not ready to mend them yet.' },
     { when: daysAfter('missing-f', 1), says: 'I check the F every morning. It’s still there. I told it well done.' },
     { when: all(after('tram-lever'), not(lit)), says: 'Who turned the lighthouse off? When I ask, everybody has to go and do something.' },

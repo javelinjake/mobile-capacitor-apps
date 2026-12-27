@@ -13,7 +13,7 @@ import { yetToSeeAtTheGate } from './book'
 import { canGetTo, isDownTheLine, isNear, isOnThisSide } from './down-the-line'
 import { guide, isFollowed, isStuck, nextFor, repairsIn } from './guide'
 import { jobState } from './job-state'
-import { letterWaiting } from './letters'
+import { hasInvitation, letterWaiting } from './letters'
 import { lightWaiting } from './light'
 import { yetToGreet } from './party'
 import { isLastTramWaiting, noteWaiting, sceneAhead } from './scenes'
@@ -59,7 +59,7 @@ function glance(village: Village, save: Save, here: RoomId | null): string {
     return bigDay.words
   // It is on your own mat, and it may well be about whatever is next.
   const letter = letterWaiting(save)
-  if (letter && (here === null || rooms[here].area === 'home'))
+  if (letter && (here === null || rooms[here].area === 'home' || hasInvitation(save)))
     return letter.words
   // News, and nobody in the village would tell you.
   const ahead = sceneAhead(village, save, here)

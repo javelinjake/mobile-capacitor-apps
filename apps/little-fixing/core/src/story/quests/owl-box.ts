@@ -49,7 +49,7 @@ export const owlBox: QuestWords = {
       about: 'All that dark, and most of the mice',
       says: [joyce('The moor. Yes. It’ll be able to see the whole of its work.')],
       ends: [
-        joyce('It went off at ten past nine, dear, like somebody going on a night shift. I waved it off.'),
+        joyce('It’s gone straight in, dear. It’ll be off out tonight, like somebody on a night shift. I’ll wave.'),
         joyce('Dev’s seen it. They nod. I think they’re the only two up.'),
       ],
       after: 'The owl box, facing the moor. The owl’s out. There’s a glove hung on the front, drying.',

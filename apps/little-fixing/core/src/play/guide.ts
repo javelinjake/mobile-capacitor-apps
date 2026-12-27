@@ -35,7 +35,7 @@ import { yetToSeeAtTheGate } from './book'
 import { canGetTo, dayOut, goHome, isDownTheLine, isOnThisSide, itsRailcar, untilItGoes } from './down-the-line'
 import { jobState } from './job-state'
 import { kerbToday, toTakeApart } from './kerb'
-import { letterWaiting } from './letters'
+import { hasInvitation, letterWaiting } from './letters'
 import { lightWaiting } from './light'
 import { PARCEL_WAITING } from './ordering'
 import { yetToGreet } from './party'
@@ -201,7 +201,7 @@ export function guide(village: Village, save: Save, following: string | null = n
     return { words: isPatIn(village, save) ? 'Take the parcels to Pat' : 'Take the parcels to the post office', to: counterOf('Pat') }
   // You walk past it on the way out, and what is in it is often about whatever is next.
   const letter = letterWaiting(save)
-  if (letter && (!next || here === null || rooms[here].area === 'home'))
+  if (letter && (!next || here === null || rooms[here].area === 'home' || hasInvitation(save)))
     return letter
   if (next)
     return next

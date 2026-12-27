@@ -37,8 +37,11 @@ export const isOrAre = (carry: string): 'is' | 'are' => /(?:s|feet)$/.test(carry
 export function gaveWay([name = '', ...more]: string[], isFirst: boolean): Line[] {
   const it = /^The /.test(name) ? name : `The ${name.charAt(0).toLowerCase()}${name.slice(1)}`
   const what = more.length > 0 ? `${it} and ${more.length === 1 ? 'one other thing have' : `${inWords(more.length)} other things have`}` : `${it} ${isOrAre(name) === 'are' ? 'have' : 'has'}`
-  return [tell(isFirst ? `${what} given way. The wrong plastic does. Nobody minds. Print it again.` : `${what} given way in the night.`)]
+  return [tell(isFirst ? `${what} given way. The wrong plastic does. Print it again.` : `${what} given way in the night.`)]
 }
+
+/** The morning after the light came back, when it came back on the evening of a big day. */
+export const lightInstead = (name: string): Line[] => [tell(`There was no ${name.replace(/^The /, '')} in the end. Everybody was looking at the light. It’ll be on next year.`)]
 
 // Bed, and the end of the day.
 export const bedSit: Line[] = [tell('You sit down for a minute.')]

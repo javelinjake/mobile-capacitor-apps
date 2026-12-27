@@ -2,6 +2,7 @@ import type { Save, Village } from '../rules/types'
 import type { Line } from '../story/types'
 import type { Outcome } from './outcome'
 import { bigDayOn } from '../rules/big-days'
+import { haveBeenTo } from '../rules/big-day-prints'
 import { onTheStep } from '../rules/deliveries'
 import { hasHeard, newsAtHome } from '../rules/house'
 import { find } from '../rules/items'
@@ -16,6 +17,7 @@ import { hasBeenTo, railcarRuns, villages } from '../rules/villages'
 import { heardAtHome } from '../story/parts/house'
 import { broughtRound } from '../story/rewards'
 import * as told from '../story/told'
+import { isNightOfTheLight } from '../story/when'
 import { bigDayMorning, bigDayOvernight } from './big-days'
 import { sceneIn } from './scenes'
 
@@ -61,7 +63,7 @@ export function wake(village: Village, evening: Save, morning: Save, night: Nigh
   const isScene = sceneIn(village, morning, 'bedroom') !== null
   const how = night === 'slept' && (changes.length > 1 || isScene) ? [] : HOW[night](morning)
   const ready = morning.shelf.length - evening.shelf.length
-  const ofTheBigDay = [...fromYesterday, ...bigDayMorning(morning), ...stallEarly(morning)]
+  const ofTheBigDay = [...fromYesterday, ...lightInstead(evening), ...bigDayMorning(morning), ...stallEarly(morning)]
   const { save, says: heard } = isScene || gone.length > 0 || how.length + news.length + ofTheBigDay.length >= MOST_BOXES ? { save: explained, says: [] } : somethingAtHome(village, explained)
   const boxes = [...how, ...news, ...heard]
   const post = morning.letters.slice(evening.letters.length)
@@ -74,6 +76,16 @@ export function wake(village: Village, evening: Save, morning: Save, night: Nigh
   ]
   const room = Math.max(0, MOST_BOXES - boxes.length)
   return { save, says: [...boxes, ...besides.slice(0, room)] }
+}
+
+/** Any big day that is over by then was over before anybody went up. */
+const IN_THE_DARK = 18 * 60
+
+/** The light came back on an evening that was to have been something else, and nobody was looking the other way. */
+function lightInstead(evening: Save): Line[] {
+  const big = bigDayOn(evening.day)
+  const isInstead = big && isNightOfTheLight(evening) && big.closes > IN_THE_DARK && !haveBeenTo(evening, big.id)
+  return isInstead ? told.lightInstead(big.name) : []
 }
 
 /** Where the stall is, on a day with something else on in the evening: straight after what that is, and never the name of it twice. */

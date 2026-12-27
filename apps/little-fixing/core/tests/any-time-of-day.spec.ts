@@ -1,9 +1,10 @@
 import { describe, expect, it } from 'vitest'
+import { scenes } from '../src/story/scenes'
 import { partWords } from '../src/story/parts'
 import { questWords } from '../src/story/quests'
 
 /** An hour by the clock, or whether it is morning or night. You can carry a part to somebody whenever you like. */
-const AN_HOUR = /o’clock|in the morning|(?:nearly|past) (?:bedtime|midnight)|good (?:morning|evening|night)/i
+const AN_HOUR = /o’clock|(?:past|to) (?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b|in the morning|(?:nearly|past) (?:bedtime|midnight)|good (?:morning|evening|night)/i
 
 describe('what is said as something goes in', () => {
   it('never names the time, because you could be there at any hour', () => {
@@ -17,5 +18,33 @@ describe('what is said as something goes in', () => {
     // 3. Check: there is a lot of it, and none has one
     expect(mended.length + ended.length).toBeGreaterThan(150)
     expect(wrong).toEqual([])
+  })
+})
+
+describe('something that has been going on for a while', () => {
+  it('never says since which day of the week, because it could be that day', () => {
+    // 1. Set up: every scene and every side quest, which can come on any day. A big day is always on the same one, so it knows
+    const said = [...scenes.flatMap(({ says }) => says), ...Object.values(questWords).flatMap(({ asks, yes }) => [...asks, ...yes])]
+
+    // 2. Do one thing: look for one
+    const wrong = said.filter(({ words }) => /since (?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day/.test(words))
+
+    // 3. Check: there are none
+    expect(wrong).toEqual([])
+  })
+})
+
+describe('Fitz’s callipers', () => {
+  it('are for practising with, because you may get them after the Marrow Show, where you were the judge', () => {
+    // 1. Set up: everything said about them, whichever pair you make
+    const { asks, about, steps, answers } = questWords['fairs-fair']!
+    const measured = steps.flatMap(step => step.kind === 'make' ? [step.measured] : [])
+
+    // 2. Do one thing: read what they are for, and what came of them
+    const wanted = [asks.map(({ words }) => words).join(' '), about, ...measured]
+    const ended = Object.values(answers!).map(({ ends }) => ends.map(({ words }) => words).join(' '))
+
+    // 3. Check: it is a practice from beginning to end, so nobody wins a show you have already given the rosettes out at
+    expect([...wanted, ...ended].filter(words => !/practi[cs]e/.test(words))).toEqual([])
   })
 })

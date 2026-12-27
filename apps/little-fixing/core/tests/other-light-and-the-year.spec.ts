@@ -24,6 +24,20 @@ const wrenWantsAGo = (day: number, changes: Partial<Save> = {}): Save => ({ ...s
 const isOffered = (save: Save) => labelFor(village, save, { thing: light }) === 'Read the light'
 const met = (day: number, minute: number): Save => ({ ...somethingToRead(day, { minute }), seen: scenes.map(({ id }) => id), fitted: upTo('mooring-ring', FOR_THE_SKERRY) })
 
+describe('Ida’s letter about it', () => {
+  it('is what you are sent to first, wherever you are, because it asks you up to see what you would by then have seen', () => {
+    // 1. Set up: the first morning of it, out at the works, with her letter on the mat, and then with it read
+    const morning = { ...afterTheLight(50, 7), minute: TEN, letters: [{ id: 'chapter:other-light', day: 57 }] } as Save
+    const read = { ...morning, letters: [{ id: 'chapter:other-light', day: 57, isRead: true }] } as Save
+
+    // 2. Do one thing: ask what is next
+    const next = [morning, read].map(save => guide(village, save, null, 'works').words)
+
+    // 3. Check: the letter, and then the lens room
+    expect(next).toEqual(['There’s a letter on the mat', 'Wren’s seen something from the lens room'])
+  })
+})
+
 describe('the other light, on a day with something else on', () => {
   it.each([['the Pancake Race', PANCAKE_RACE], ['the Egg Hunt', EGG_HUNT]])('waits until you have been to %s, and is there as soon as you have', (_, day) => {
     // 1. Set up: ten in the morning, with something new to read, and Wren after a go of the shutter

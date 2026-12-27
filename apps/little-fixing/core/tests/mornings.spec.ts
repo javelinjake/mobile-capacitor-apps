@@ -19,6 +19,24 @@ function wakeOn(day: number, changes: Partial<Save> = {}) {
 /** The first day of this weather in some village, after the days that are always dry. */
 const dayOf = (weather: string, seed: number) => Array.from({ length: 82 }, (_, index) => index + 3).find(day => weatherOn({ seed, day }) === weather)!
 
+describe('the morning after the light, when it came back on Bonfire Night', () => {
+  it('says why there were no fireworks, and says nothing about it to anybody who went or on any other day', () => {
+    // 1. Set up: the Friday in November the last piece went in, then the same with Bonfire Night been to first, and then the Thursday before
+    const friday = 47
+    const night = (day: number, bigDays: Save['bigDays'] = {}) => {
+      const evening = saveWith({ day, minute: 22 * 60, hasTicket: true, open: everywhere, fitted: { ...fitted(...village.parts.map(({ id }) => id)), 'lens-gear': { day, plastic: 'Nylon', pieces: 8 } }, bigDays, seen: ['the-light', 'last-tram', ...allHeard(village)] })
+      return wake(village, evening, sleep(village, evening), 'slept').says.map(({ words }) => words)
+    }
+
+    // 2. Do one thing: wake up after each
+    const mornings = [night(friday), night(friday, { 'bonfire-night': { year: 1, went: 'most' } }), night(friday - 1)]
+
+    // 3. Check: only when you missed it for the light
+    expect([dayName(friday), monthOf(friday)]).toEqual(['Friday', 'November'])
+    expect(mornings.map(says => says.includes(told.lightInstead('Bonfire Night')[0]!.words))).toEqual([true, false, false])
+  })
+})
+
 describe('something in the wrong plastic, as you wake up', () => {
   it('is said by name on the morning it has gone, with the reason only the first time', () => {
     // 1. Set up: Len’s radio knob and the cup hooks, both in a plastic that will not last, and the nights before each of them goes
@@ -33,7 +51,7 @@ describe('something in the wrong plastic, as you wake up', () => {
 
     // 3. Check: each is told by name, and why only the first time
     expect(mornings.map(says => says[1])).toEqual([
-      'The radio knob has given way. The wrong plastic does. Nobody minds. Print it again.',
+      'The radio knob has given way. The wrong plastic does. Print it again.',
       'The cup hooks have given way in the night.',
       'The radio knob and one other thing have given way in the night.',
     ])
