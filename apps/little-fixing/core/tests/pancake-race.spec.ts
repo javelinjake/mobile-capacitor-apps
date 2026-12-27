@@ -32,15 +32,15 @@ describe('the course', () => {
     expect(counted.every(({ lows }) => lows === 2 || lows === 3)).toBe(true)
   })
 
-  it('is the same however often you ask, and has four new things in it the next year', () => {
+  it('is the same however often you ask, and has the three that were left out in it the next year', () => {
     // 1. Set up: this year’s and next year’s, in forty villages
     const both = SEEDS.map(seed => [idsIn(seed, 1), idsIn(seed, 2)] as const)
 
     // 2. Do one thing: see what next year has that this year did not
     const fresh = both.map(([now, next]) => next.filter(id => !now.includes(id)).length)
 
-    // 3. Check: at least three of the five are new, and asking twice changes nothing
-    expect(fresh.every(count => count >= 3)).toBe(true)
+    // 3. Check: exactly three of the five are new, which is all there are, and asking twice changes nothing
+    expect(fresh.every(count => count === 3)).toBe(true)
     expect(idsIn(7)).toEqual(idsIn(7))
   })
 

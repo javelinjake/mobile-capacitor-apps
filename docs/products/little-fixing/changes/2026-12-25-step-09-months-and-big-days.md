@@ -154,7 +154,7 @@ A real thing people do to apple trees in January: make a noise at them until the
 
 ### February. The Pancake Race (Tuesday, high street, 11 until noon)
 
-Up the high street and back along the front, with five chalk marks to flip at and something in the way at each: washing, ducks, a cat, Noor with a form. Eight of them in all, and four are new each year. Sunita runs it. Built.
+Up the high street and back along the front, with five chalk marks to flip at and something in the way at each: washing, ducks, a cat, Noor with a form. Eight of them in all, five a year, and three of the five were not there the year before. Sunita runs it. Built.
 
 - You print the pan's grip: **thick hangs on to the first one that ought to fall off, and thin is quick, so there is time to go back for one.**
 - **Run it**, and press as each one comes down. **Walk it**, and everybody walks it with you: you see what is in the way and say high or low. High gives your feet time, and low keeps it out of trouble. It is as easy to come second either way.
