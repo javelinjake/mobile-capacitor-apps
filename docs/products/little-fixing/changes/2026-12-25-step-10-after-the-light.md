@@ -61,16 +61,26 @@ By now you have more money than there are things to buy. Twelve plans, on a boar
 | A bench that faces the sea | Harbour | 120 | 6 PETG |
 | A weather vane | Post office roof | 150 | 4 ASA |
 | Lights over the street | High street | 200 | 12 PETG |
-| A roof for the last bus stop | High street | 220 | 8 ASA |
-| Raised beds anybody can reach | Allotments | 260 | 10 PETG |
-| A new coat for the tram | Tram | 300 | 6 ASA |
-| A slide by the flats | High street | 350 | 10 TPU |
-| Stepping stones to the sandbank | Harbour | 400 | 12 ASA |
-| A bandstand | Pier | 500 | 16 ASA |
-| A footpath over the hill | Observatory | 600 | 14 PETG |
-| The village, very small | High street green | 900 | 24 PLA |
-| Something for the empty plinth | Harbour | 1,500 | 30 Nylon |
+| A roof for the last bus stop | High street | 900 | 14 ASA |
+| Raised beds anybody can reach | Allotments | 1,100 | 16 PETG |
+| A new coat for the tram | Tram | 1,300 | 18 ASA |
+| A slide by the flats | High street | 1,450 | 18 TPU |
+| Stepping stones to the sandbank | Harbour | 1,600 | 18 ASA |
+| A bandstand | Pier | 1,750 | 25 ASA |
+| A footpath over the hill | Observatory | 1,900 | 28 PETG |
+| The village, very small | High street green | 2,100 | 25 PLA |
+| Something for the empty plinth | Harbour | 2,300 | 30 Nylon |
 
+Together they are £14,870 and 214 prints. The first three are cheap, so that something is finished in the first morning or two, and after them each is a little dearer than the last. Money sets the pace, and printing fills it. Played by the simulation (`core/src/simulate`), three villages each, with the light on day 45 to 47:
+
+| Who | The last one is finished | Longest wait between two | More real hours |
+| --- | --- | --- | --- |
+| Does every order | Day 75 or 76, the end of March | 7 days | 4 |
+| Does every order, two villages down the line and the next chapter as well | Day 69, February | 7 days | Under 1, all of it on the way to something else |
+| Does two orders a week | Day 131 to 134, about a year after the light | 16 days | 8 |
+| Never does an order, and lives on repairs and the stall | Day 298 to 300, three years after the light | 40 days | 17 |
+
+- Six pieces are plain and used in several plans. Twelve belong to one plan only (a gull, a tram number, a fingerpost, ten very small houses), so no two plans are the same printing.
 - You choose the order. Money and prints go in whenever you pass, and what is there is drawn as it grows: pegs and string, half built, done.
 - Money and prints can be put in at the board as well as at the place itself. What is printed for a plan goes in your bag and is only ever for that plan, so nothing anybody ordered is used up.
 - Done, each does some small thing. Somebody sits on the bench, a child goes down the slide after school, the vane points at the day's weather, the lights come on at dusk, there is a tune from the bandstand on dry Wednesday and Sunday evenings, and the stepping stones and the footpath are each a way through. One or two people say something about each, once.

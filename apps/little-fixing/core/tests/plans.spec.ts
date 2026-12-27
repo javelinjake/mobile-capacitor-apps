@@ -1,6 +1,6 @@
 import type { Plan, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { amountsFor, arePlansOut, atTheBoard, atThePlan, boxForPlan, choosePlan, decodeSave, doorTowards, fillForMe, isBuilt, layOut, morningBoxes, newSave, pegOut, planBoxes, plans, planToSeeTo, planWords, press, printsFor, printsInYourBag, putIn, putInto, ROOM_OF_PLAN, rooms, runPrinters, sleep, soFarOn, stageOfPlan, startPlate, talkTo, tallyOfPlans, tinyOnes, tinyPlaces, village, wake } from '../src'
+import { amountsFor, arePlansOut, atTheBoard, atThePlan, boxForPlan, choosePlan, decodeSave, doorTowards, fillForMe, isBuilt, layOut, morningBoxes, newSave, pegOut, planBoxes, plans, planToSeeTo, planWords, press, printsFor, printsInYourBag, putIn, putInto, ROOM_OF_PLAN, rooms, runPrinters, sleep, soFarOn, stageOfPlan, startPlate, talkTo, tallyOfPlans, tinyOnes, tinyPlaces, village, villages, wake } from '../src'
 import { afterTheLight } from './other-light-player'
 import { allPlans, boxOf, plenty, printers } from './save-with'
 
@@ -251,7 +251,7 @@ describe('the village, very small', () => {
   it('has one for every place you have finished, and gets another when you finish another', () => {
     // 1. Set up: nothing finished, then your house, then every reward there is
     const none = saveWithRewards()
-    const every = saveWithRewards('housewarming', 'pats-window', 'harbour', 'maize', 'painted-sign', 'window-seat', 'big-plate', 'night-boats', 'lane-stall')
+    const every = saveWithRewards('housewarming', 'pats-window', 'harbour', 'maize', 'painted-sign', 'window-seat', 'big-plate', 'night-boats', ...villages.map(({ gives }) => gives.reward))
 
     // 2. Do one thing: see what is standing
     const standing = [none, saveWithRewards('housewarming'), every].map(save => tinyOnes(village, save))

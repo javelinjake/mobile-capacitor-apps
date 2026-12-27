@@ -63,7 +63,7 @@ function livedIn(): Save {
       'fete': { year: 1, went: 'half', isGoing: true },
     },
     lantern: '0123'.repeat(25),
-    plans: { bench: { money: 40, prints: 2, made: { 'plan-slat': 3 } }, plinth: { money: 1500, prints: 30, made: { 'plan-tile': 12, 'plan-bracket': 10, 'plan-slat': 8 }, choice: 'cat', day: 6 } },
+    plans: { bench: { money: 40, prints: 2, made: { 'plan-slat': 3 } }, plinth: { money: 2300, prints: 30, made: { 'plan-tile': 10, 'plan-bracket': 10, 'plan-foot': 9, 'plan-plaque': 1 }, choice: 'cat', day: 6 } },
     letters: [{ id: 'chapter:other-light', day: 6, isRead: true }],
     flashes: { letters: 'HELO', said: { hello: { day: 12, answer: 'HELLO' } } },
     daily: { date: '2026-12-25', count: 3 },

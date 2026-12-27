@@ -23,6 +23,8 @@ export interface Kind {
   bench: 'neat' | 'careless' | 'lazy'
   /** How they lay out a box: as well as it goes, as it comes and with something for the stall in the corners, with “Fill it for me”, or not at all. */
   plates: 'well' | 'lazy' | 'filled' | 'none'
+  /** Does two boxes a week, on a Monday and a Thursday, and lets the rest go by. */
+  takesFewBoxes?: true
   /** Orders filament by van the day before, once Pat has told them how. */
   ordersAhead: boolean
   /** Does every side quest, and always gives the first of the two answers, or always the second. Nobody else does any. */
@@ -101,6 +103,9 @@ export const STAYS_FOR_MORE: Kind = { ...everything, name: 'Stays for the next c
 
 /** Everything, and then all twelve of the village plans. */
 export const BUILDS_THE_PLANS: Kind = { ...everything, name: 'Builds all twelve village plans', buildsPlans: true }
+
+/** The same, for somebody who does two boxes a week and lives mostly on the repairs and the stall. */
+export const BUILDS_THEM_SLOWLY: Kind = { ...BUILDS_THE_PLANS, name: 'Builds the plans on two boxes a week', takesFewBoxes: true }
 
 /** The ending, and everything it waits for. Not the same as everything anybody has to do to get there: see `whoAsks`. */
 export function storyParts(village: Village): Set<string> {

@@ -1,5 +1,6 @@
 import type { Plan, PlanId, Save } from '@ld/little-fixing-core'
-import { isBuilt, isPeggedOut, lookAtPlan, planWords, pounds, printsFor, printsInYourBag, soFarOn } from '@ld/little-fixing-core'
+import { boxForPlan, isBuilt, isPeggedOut, lookAtPlan, planWords, pounds, printsFor, printsInYourBag, soFarOn, village } from '@ld/little-fixing-core'
+import { listOf } from '@/lib/several'
 
 /** What the board’s page says that is only arithmetic. Everything with a joke in it is in the core’s `story/plans.ts`. */
 
@@ -23,6 +24,12 @@ export const lookOfPlan = (save: Save, id: PlanId): string => isPeggedOut(save, 
 export function inYourBag(save: Save, plan: Plan): string | null {
   const ready = printsInYourBag(save, plan)
   return ready > 0 ? `${ready} in your bag.` : null
+}
+
+/** What there still is to lay out for it, by name: they are not all pegs. */
+export function toPrintWords(save: Save, plan: Plan): string | null {
+  const left = boxForPlan(save, plan).pieces.map(({ item }) => item)
+  return left.length > 0 ? `To print: ${listOf(village, left)}.` : null
 }
 
 export function putInWords(money: number, things: number): string {

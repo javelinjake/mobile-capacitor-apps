@@ -1,6 +1,6 @@
 {
   "halfWay": 0.5,
-  "handfuls": [20, 50, 100],
+  "handfuls": [20, 50, 100, 500],
   "band": { "days": ["Wednesday", "Sunday"], "from": 1140, "until": 1260 },
   "sitting": { "from": 540, "until": 1140 },
   "sliding": { "from": 900, "until": 1080 },
@@ -10,20 +10,32 @@
     { "id": "plan-slat", "name": "Slat", "block": [3, 1, 1] },
     { "id": "plan-foot", "name": "Foot", "block": [1, 1, 2] },
     { "id": "plan-tile", "name": "Tile", "block": [2, 2, 1] },
-    { "id": "plan-bracket", "name": "Bracket", "block": [2, 1, 2] }
+    { "id": "plan-bracket", "name": "Bracket", "block": [2, 1, 2] },
+    { "id": "plan-gull", "name": "Roof gull", "block": [3, 2, 1] },
+    { "id": "plan-bulb", "name": "Bulb cover", "block": [1, 1, 1] },
+    { "id": "plan-gutter", "name": "Bit of gutter", "block": [4, 1, 1] },
+    { "id": "plan-trowel-hook", "name": "Trowel hook", "block": [1, 2, 2] },
+    { "id": "plan-number", "name": "Tram number", "block": [1, 2, 1] },
+    { "id": "plan-step", "name": "Step", "block": [3, 1, 1] },
+    { "id": "plan-stone", "name": "Stone", "block": [2, 2, 2] },
+    { "id": "plan-knob", "name": "Knob for the top", "block": [2, 2, 3] },
+    { "id": "plan-fingerpost", "name": "Fingerpost", "block": [4, 1, 2] },
+    { "id": "plan-small-house", "name": "Very small house", "block": [2, 1, 2] },
+    { "id": "plan-small-tram", "name": "Very small tram", "block": [3, 1, 1] },
+    { "id": "plan-plaque", "name": "Plaque", "block": [4, 2, 1] }
   ],
   "list": [
     { "id": "bench", "money": 120, "plastic": "PETG", "pieces": { "plan-slat": 4, "plan-foot": 2 } },
-    { "id": "vane", "money": 150, "plastic": "ASA", "pieces": { "plan-slat": 2, "plan-foot": 1, "plan-clip": 1 } },
-    { "id": "lights", "money": 200, "plastic": "PETG", "pieces": { "plan-clip": 8, "plan-bracket": 4 } },
-    { "id": "roof", "money": 220, "plastic": "ASA", "pieces": { "plan-tile": 5, "plan-bracket": 3 } },
-    { "id": "beds", "money": 260, "plastic": "PETG", "pieces": { "plan-slat": 6, "plan-foot": 4 } },
-    { "id": "coat", "money": 300, "plastic": "ASA", "pieces": { "plan-tile": 4, "plan-slat": 2 } },
-    { "id": "slide", "money": 350, "plastic": "TPU", "pieces": { "plan-tile": 6, "plan-bracket": 4 } },
-    { "id": "stones", "money": 400, "plastic": "ASA", "pieces": { "plan-tile": 8, "plan-peg": 4 } },
-    { "id": "bandstand", "money": 500, "plastic": "ASA", "pieces": { "plan-foot": 6, "plan-slat": 6, "plan-bracket": 4 } },
-    { "id": "path", "money": 600, "plastic": "PETG", "pieces": { "plan-clip": 8, "plan-peg": 6 } },
-    { "id": "small-village", "money": 900, "plastic": "PLA", "pieces": { "plan-peg": 8, "plan-foot": 8, "plan-tile": 4, "plan-clip": 4 } },
-    { "id": "plinth", "money": 1500, "plastic": "Nylon", "pieces": { "plan-tile": 12, "plan-bracket": 10, "plan-slat": 8 }, "choices": ["gate-handle", "tram", "cat"] }
+    { "id": "vane", "money": 150, "plastic": "ASA", "pieces": { "plan-gull": 1, "plan-slat": 1, "plan-foot": 1, "plan-clip": 1 } },
+    { "id": "lights", "money": 200, "plastic": "PETG", "pieces": { "plan-bulb": 8, "plan-bracket": 4 } },
+    { "id": "roof", "money": 900, "plastic": "ASA", "pieces": { "plan-tile": 8, "plan-bracket": 4, "plan-gutter": 2 } },
+    { "id": "beds", "money": 1100, "plastic": "PETG", "pieces": { "plan-slat": 8, "plan-foot": 6, "plan-trowel-hook": 2 } },
+    { "id": "coat", "money": 1300, "plastic": "ASA", "pieces": { "plan-tile": 8, "plan-clip": 8, "plan-number": 2 } },
+    { "id": "slide", "money": 1450, "plastic": "TPU", "pieces": { "plan-step": 6, "plan-tile": 6, "plan-bracket": 6 } },
+    { "id": "stones", "money": 1600, "plastic": "ASA", "pieces": { "plan-stone": 9, "plan-peg": 9 } },
+    { "id": "bandstand", "money": 1750, "plastic": "ASA", "pieces": { "plan-foot": 8, "plan-slat": 8, "plan-bracket": 8, "plan-knob": 1 } },
+    { "id": "path", "money": 1900, "plastic": "PETG", "pieces": { "plan-peg": 10, "plan-clip": 10, "plan-slat": 6, "plan-fingerpost": 2 } },
+    { "id": "small-village", "money": 2100, "plastic": "PLA", "pieces": { "plan-small-house": 10, "plan-peg": 8, "plan-tile": 6, "plan-small-tram": 1 } },
+    { "id": "plinth", "money": 2300, "plastic": "Nylon", "pieces": { "plan-tile": 10, "plan-bracket": 10, "plan-foot": 9, "plan-plaque": 1 }, "choices": ["gate-handle", "tram", "cat"] }
   ]
 }

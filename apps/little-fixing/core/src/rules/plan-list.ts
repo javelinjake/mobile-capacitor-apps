@@ -66,4 +66,4 @@ export function findPlan(id: string): Plan {
 }
 
 /** Things to print, all told. */
-export const printsFor = ({ pieces }: Plan): number => Object.values(pieces).reduce((sum, count) => sum + count, 0)
+export const printsFor = ({ pieces }: Pick<Plan, 'pieces'>): number => Object.values(pieces).reduce((sum, count) => sum + count, 0)

@@ -67,6 +67,22 @@ const station: Draw = (brush, x, feet) => {
   box(brush, PLUM, x + 5, feet - 7, 1, 1)
 }
 
+/** The mill, and its wheel in the stream. */
+const mill: Draw = (brush, x, feet) => {
+  house('#C9CED8', '#7A4A33', PLUM, 7)(brush, x + 1, feet)
+  roundThing(brush, '#B98F3E', x, feet - 7, 7, 7)
+  line(brush, PLUM, x + 3, feet - 6, x + 3, feet - 2)
+  line(brush, PLUM, x + 1, feet - 4, x + 5, feet - 4)
+  box(brush, '#3FA3C4', x, feet - 1, 6, 1)
+}
+
+/** Up on its legs, and no two of them the same. */
+const onStilts: Draw = (brush, x, feet) => {
+  house('#FFF3DC', '#4F8FCB', CORAL, 5)(brush, x, feet - 4)
+  for (const [leg, tall] of [[2, 4], [5, 3], [8, 4]] as const)
+    box(brush, PLUM, x + leg, feet - 4, 1, tall)
+}
+
 const TINY: Record<string, Draw> = {
   'home': house('#FFF3DC', CORAL, '#2B9C8F'),
   'street': house('#CFE0C8', '#2B8C7E', CORAL),
@@ -77,6 +93,8 @@ const TINY: Record<string, Draw> = {
   'works': works,
   'hill': dome,
   'much-rattling': house('#E6C9A0', '#7A4A33', '#4F8FCB', 7),
+  'nether-creak': mill,
+  'great-wobbling': onStilts,
   'other-light': tower(['#FFFFFF', '#33456E', '#FFFFFF'], '#5BE0A0'),
 }
 const ANOTHER = house('#FFFFFF', '#8B83B0')

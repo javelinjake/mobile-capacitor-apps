@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { isBuilt, isPeggedOut, planWords, plinthWords } from '@ld/little-fixing-core'
 import { haptics } from '@/lib/feedback'
 import { planUrl } from '@/world/art/plans/picture'
-import { inYourBag, lookOfPlan, progressOf } from './words'
+import { inYourBag, lookOfPlan, progressOf, toPrintWords } from './words'
 
 /** One plan: how it stands, what it is made of and why, and how much of yours is going in. What you press is at the foot of the page. */
 export function OnePlan({ save, plan, choice, onChoose, money, amounts, onMoney, printing }: {
@@ -18,6 +18,7 @@ export function OnePlan({ save, plan, choice, onChoose, money, amounts, onMoney,
   printing: ReactNode
 }) {
   const yours = isBuilt(save, plan.id) ? null : inYourBag(save, plan)
+  const toPrint = toPrintWords(save, plan)
   const [isDone, isBegun] = [isBuilt(save, plan.id), isPeggedOut(save, plan.id)]
   return (
     <>
@@ -50,6 +51,7 @@ export function OnePlan({ save, plan, choice, onChoose, money, amounts, onMoney,
               {isBegun && amounts.length > 1
                 ? <Pick label="How much money?" columns="grid-cols-[repeat(auto-fill,minmax(5rem,1fr))]" options={amounts} value={money} onPick={onMoney}>{option => option === 0 ? 'None' : `£${option}`}</Pick>
                 : null}
+              {toPrint ? <p>{toPrint}</p> : null}
               <p className="lf-why">{planWords[plan.id].because}</p>
               {isBegun ? printing : null}
             </>

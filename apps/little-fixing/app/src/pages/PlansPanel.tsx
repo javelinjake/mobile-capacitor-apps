@@ -9,7 +9,6 @@ import { putInWords } from '@/features/plans/words'
 
 /** What is picked out for you until you say, so there is always something to press. */
 const FIRST_CHOICE: PlinthId = 'gate-handle'
-const A_HANDFUL = 50
 
 /**
  * The village plans: the board in the post office, with all twelve on it, or one of them at the place where it is going up.
@@ -17,7 +16,7 @@ const A_HANDFUL = 50
  */
 export function PlansPanel({ page, shown: { save }, style, play }: PageProps<'plans'>) {
   const [picked, pick] = useState<PlanId | null>(page.plan ?? null)
-  const [wanted, setWanted] = useState(A_HANDFUL)
+  const [wanted, setWanted] = useState<number | null>(null)
   // Back at the board, you are at the plan you were looking at.
   const [cameFrom, setCameFrom] = useState<PlanId | null>(null)
 
@@ -44,8 +43,8 @@ export function PlansPanel({ page, shown: { save }, style, play }: PageProps<'pl
   const leave = page.plan ? play.closePage : () => pick(null)
   const leaving = page.plan ? 'Not now' : 'Back'
   const amounts = [0, ...amountsFor(save, picked)]
-  // As near as there is to what you put in last time.
-  const money = amounts.filter(pounds => pounds <= wanted).at(-1)!
+  // As near as there is to what you put in last time, and to begin with a good handful: never more than half of what it costs.
+  const money = amounts.filter(pounds => pounds <= (wanted ?? plan.money / 2)).at(-1)!
   const prints = printsInYourBag(save, plan)
   const canPrint = boxForPlan(save, plan).pieces.length > 0
   const layOut = () => play.open({ kind: 'plate', box: `plan-${picked}` })
