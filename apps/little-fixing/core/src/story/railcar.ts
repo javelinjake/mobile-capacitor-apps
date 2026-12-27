@@ -37,6 +37,8 @@ export const announcements: Announcement[] = [
   { id: 'rail-sheep', says: [arthur('Sheep on the left. The same sheep on the right. I don’t know how they do it.')] },
   { id: 'rail-rattling', to: 'much-rattling', says: [arthur('Next stop, Much Rattling. Please hold on to anything you’re fond of.')] },
   { id: 'rail-rattling-quiet', to: 'much-rattling', when: seen('much-rattling-mended'), says: [arthur('Next stop, Much Rattling. I’m told you can hear the clock. I’m going to turn the engine off and see.')] },
+  { id: 'rail-creak', to: 'nether-creak', says: [arthur('Next stop, Nether Creak. Change there for the other side of Nether Creak.')] },
+  { id: 'rail-creak-turning', to: 'nether-creak', when: seen('nether-creak-mended'), says: [arthur('Next stop, Nether Creak. It’s all going round, so please step off in the direction of travel.')] },
   {
     // On the way back from the first look round, with things to mend there and nothing to mend them on.
     id: 'rail-bench',

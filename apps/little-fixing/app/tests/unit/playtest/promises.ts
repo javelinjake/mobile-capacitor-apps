@@ -1,7 +1,7 @@
-import type { AreaId, Month, SkillId, Target } from '@ld/little-fixing-core'
+import type { AreaId, Month, Save, SkillId, Target } from '@ld/little-fixing-core'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { ahead, bigDayToDo, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, GAMES, halfDone, hasBeenTo, howItSuits, isAllPutRight, isDone, isForJob, isOver, isPartyOn, isTideOut, kerb, lyingOn, monthOf, nextToSettle, onTheStep, openPitch, ownPrinters, PARTY, plasticToFinish, readyFor, rooms, targetOn, toGive, underWay, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot, wishers } from '@ld/little-fixing-core'
+import { ahead, bigDayToDo, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, GAMES, goesRound, halfDone, hasBeenTo, howItSuits, isAllPutRight, isDone, isForJob, isOver, isPartyOn, isPutRight, isTideOut, kerb, landsProperly, lyingOn, monthOf, nextToSettle, onTheStep, openPitch, ownPrinters, partsOf, PARTY, plasticToFinish, readyFor, rooms, targetOn, toGive, underWay, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot, wishers } from '@ld/little-fixing-core'
 
 const EVENING = 17 * 60
 const LATE = 21 * 60
@@ -53,6 +53,16 @@ function readyToPack(shown: Shown): boolean {
     && boxesToLay(save).some(box => box.pieces.length >= A_PLATEFUL && save.spools[box.plastic] >= plasticToFinish(village, save, box))
 }
 
+const CREAK = partsOf(villages.find(({ id }) => id === 'nether-creak')!)
+const isInOrDone = (save: Save) => (part: string) => save.fitted[part] !== undefined || save.measured.includes(part)
+const carries = ({ save }: Shown, part: string) => save.carrying.some(isForJob(part))
+/** Osk is where the ferry goes from. */
+function isOnTheStage({ save }: Shown): boolean {
+  const osk = whereIs(village, save, 'Osk', 'nether-creak')
+  const { stage } = rooms['nether-creak'].spots
+  return osk?.room === 'nether-creak' && osk.at.x === stage!.at.x && osk.at.y === stage!.at.y
+}
+
 /** On the day and while it is on, with none of it done yet, facing the first thing that starts it that there is a way to. */
 function readyForTheDay(id: string) {
   return (shown: Shown) => {
@@ -101,6 +111,10 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'september': beginsIn('September', 'station'),
   'october': beginsIn('October', 'works'),
   'things-that-move': readyToSettle('gears'),
+  'nether-creak': ({ room, save, at }) => room === 'nether-creak' && at.x <= 8 && save.minute < 12 * 60 && hasBeenTo(save, room) && !CREAK.some(isInOrDone(save)) && whatIsNext(save, villages.find(({ id }) => id === room)!).length === 3,
+  'ferry': shown => isAt(shown, 'ferry') && goesRound(shown.save) && !landsProperly(shown.save) && isOnTheStage(shown) && carries(shown, 'oar-collar'),
+  'flag': shown => isAtThing(shown, 'flag-clips') && carries(shown, 'flag-clips') && !landsProperly(shown.save),
+  'mill-wheel': shown => isAtThing(shown, 'mill-wheel') && carries(shown, 'mill-wheel') && CREAK.every(part => part === 'mill-wheel' || isPutRight(village, shown.save, part)),
   'november': beginsIn('November', 'observatory'),
   'last-piece': shown => shown.room === 'lens-room' && shown.save.fitted['lens-gear']?.pieces === 7 && shown.save.carrying.some(isForJob('lens-gear')),
   'after-the-light': shown => isFirstThing(shown) && shown.save.fitted['lens-gear']?.day === shown.save.day - 1 && isDone(village, shown.save, 'lens-gear') && !village.quests.list.every(quest => isOver(shown.save, quest)) && !villages.every(({ id }) => isAllPutRight(village, shown.save, id)),

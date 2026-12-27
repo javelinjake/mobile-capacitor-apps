@@ -185,7 +185,7 @@ Told apart by a hint the notebook keeps once you have heard it. After 5 presents
 
 ## Designs
 
-*Built. The rocking horse comes from finishing Much Rattling. The counting frog and the fold-up boat wait for their villages: `check` says so if a drawing has nothing to give it to you, and says to take one off its waiting list once something does.*
+*Built. The rocking horse comes from finishing Much Rattling, and the counting frog from finishing Nether Creak. The fold-up boat waits for its village: `check` says so if a drawing has nothing to give it to you, and says to take it off its waiting list once something does.*
 
 18 extra things to print, for the stall, the board, presents and your shelf. The 20 presents use them. Twelve come from taking things apart (step 7), three from the housewarming, three from the villages (step 8).
 

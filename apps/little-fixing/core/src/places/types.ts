@@ -17,6 +17,7 @@ export type RoomId
     | 'lighthouse' | 'lens-room'
     | 'railcar'
     | 'much-rattling' | 'tea-room' | 'clock-tower'
+    | 'nether-creak' | 'mill' | 'ferry-house'
 
 /**
  * What a thing says once a part is fitted: at once, or from the `nextDay` when it is about what people have done since.
@@ -57,6 +58,8 @@ export type Use
   /** Something put out for a big day, by the day it is for and its own id in that day’s set-up. */
     | { kind: 'big-day', day: string, thing: string }
     | { kind: 'bed' } | { kind: 'pegboard' } | { kind: 'tram-stop' } | { kind: 'railcar' }
+  /** A landing stage, and the way in on the other side of the water: over there in the boat, without leaving the room. */
+    | { kind: 'ferry', to: string }
   /** Yours. The one on the pier, unless it says which village it is in. */
     | { kind: 'stall', village?: VillageId | 'street' }
   /** The shelf in your bedroom, and the window of the post office: you choose what goes in them. */

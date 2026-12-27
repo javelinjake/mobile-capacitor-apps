@@ -1,5 +1,6 @@
 import type { Outcome, Tile, Village } from '@ld/little-fixing-core'
 import type { Cast } from './cast'
+import type { Crossing } from './crossing'
 import type { StallKeeper } from './evening'
 import type { Fade } from './fade'
 import type { InFront } from './in-front'
@@ -21,13 +22,14 @@ interface Around {
   fade: Fade
   talk: Talk
   stall: StallKeeper
+  crossing: Crossing
   inFront: InFront
   apply: (outcome: Outcome) => void
   playDue: () => boolean
 }
 
 /** What you press: A for whatever is in front of you, B to close things, and a tap to walk somewhere. */
-export function createHands({ village, now, roll, thumbs, walker, cast, pages, fade, talk, stall, inFront, apply, playDue }: Around) {
+export function createHands({ village, now, roll, thumbs, walker, cast, pages, fade, talk, stall, crossing, inFront, apply, playDue }: Around) {
   /** The tile you last tapped. */
   let heading: Tile | null = null
 
@@ -49,6 +51,9 @@ export function createHands({ village, now, roll, thumbs, walker, cast, pages, f
       now.wantsPress = true
       return true
     }
+    // Half way over a pond there is nothing to press.
+    if (crossing.isOn)
+      return true
     const target = inFront.towards(walker.facing)
     if (target)
       apply(stall.beforeBed(press(village, now.save, target, roll(), cast.actors)))
@@ -56,7 +61,7 @@ export function createHands({ village, now, roll, thumbs, walker, cast, pages, f
   }
 
   /** Nothing else is going on: you can walk, and A does what you are facing. */
-  const isFree = () => !talk.isOn && !talk.isWaiting && !pages.top && !now.isSitting && !fade.isOn
+  const isFree = () => !talk.isOn && !talk.isWaiting && !pages.top && !now.isSitting && !fade.isOn && !crossing.isOn
 
   /** Somebody you tap waits for you. Anybody else on the move will be out of the way by the time you get there. */
   function headFor(tile: Tile) {

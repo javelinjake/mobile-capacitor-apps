@@ -33,7 +33,7 @@ export function Running({ save, kind, job }: { save: Save, kind: Printer['kind']
 }
 
 /** While it is busy, the next one can be laid out ready for it. Nothing here until there is a box to lay out or a plate waiting. */
-export function WhatIsNext({ save, onLayOut, onTakeApart }: { save: Save, onLayOut: (box: Box) => void, onTakeApart: (plateId: string) => void }) {
+export function WhatIsNext({ save, printer, onLayOut, onTakeApart }: { save: Save, printer: string, onLayOut: (box: Box) => void, onTakeApart: (plateId: string) => void }) {
   const boxes = boxesToLay(save).filter(box => restOf(village, save, box).length > 0)
   return (
     <>
@@ -57,7 +57,7 @@ export function WhatIsNext({ save, onLayOut, onTakeApart }: { save: Save, onLayO
             </section>
           )
         : null}
-      <QueueList save={save} onTakeApart={onTakeApart} />
+      <QueueList save={save} printer={printer} onTakeApart={onTakeApart} />
     </>
   )
 }

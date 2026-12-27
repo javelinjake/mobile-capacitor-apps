@@ -36,10 +36,9 @@ export function PlatePage({ bench }: SkillPageProps) {
   }, [isNeat])
 
   const things = useMemo(() => state.pieces.map(({ block, now, at }, id) => ({ id, name: `Piece ${id + 1}`, item: part.id, block, now, at })), [state.pieces, part.id])
-  // What it takes with all of them lying down, on the printer you are at.
+  // On the printer you are at, whichever that is.
   const printer = start.save.printers.find(({ id }) => id === start.printer)
-  const flat = printer ? jobMinutes(village, { ...start.save, settled: {} }, printer, part.id) : part.minutes
-  const minutesFor = (tall: number) => minutesStanding(flat, part, tall)
+  const minutesFor = (tall: number) => printer ? jobMinutes(village, { ...start.save, settled: { [part.id]: { tall } } }, printer, part.id) : minutesStanding(part.minutes, part, tall)
   const isOn = laidOf(state).length > 0
 
   return (

@@ -14,7 +14,7 @@ import { dayName } from '../src/rules/calendar'
 import { sleep } from '../src/rules/day'
 import { isFreeEvening, isHouseLit, isPartyOn, PARTY, PARTY_ASKED } from '../src/rules/party'
 import { village } from '../src/rules/village'
-import { arriving } from '../src/rules/villages'
+import { arriving, villages } from '../src/rules/villages'
 import { atTheParty } from '../src/story/party'
 import { idle } from '../src/story/people'
 import { scenes } from '../src/story/scenes'
@@ -22,6 +22,8 @@ import { everywhere, fitted, questsOver, saveWith, yourHouse } from './save-with
 
 const EVERYBODY = Object.keys(idle) as Who[]
 const heardAll = scenes.map(({ id }) => id).filter(id => ![PARTY_ASKED, PARTY, 'after-the-housewarming'].includes(id))
+/** You have met everybody down the line. */
+const comingDownTheLine = villages.map(({ id }) => arriving(id))
 /** Tuesday in October, with everything in the house mended and Bex with something to ask. */
 function tuesday(changes: Partial<Save> = {}) {
   return saveWith({
@@ -33,7 +35,7 @@ function tuesday(changes: Partial<Save> = {}) {
     quests: questsOver,
     fitted: fitted(...village.parts.map(({ id }) => id), ...yourHouse),
     rewards: ['home-shelf', 'airing-cupboard', 'housewarming', 'big-plate'],
-    seen: [...heardAll, arriving('much-rattling')],
+    seen: [...heardAll, ...comingDownTheLine],
     ...changes,
   })
 }
@@ -86,7 +88,7 @@ describe('the housewarming', () => {
 
   it('has nobody there that you have never met', () => {
     // 1. Set up: somebody who has never been down the line
-    const save = asked({ minute: 19 * 60, seen: [...heardAll, PARTY_ASKED].filter(id => id !== arriving('much-rattling')) })
+    const save = asked({ minute: 19 * 60, seen: [...heardAll, PARTY_ASKED].filter(id => !comingDownTheLine.includes(id)) })
 
     // 2. Do one thing: look for Hilda
     const hilda = whereIs(village, save, 'Hilda')
@@ -98,7 +100,7 @@ describe('the housewarming', () => {
   it('has nobody there from a place you could never have been to', () => {
     // 1. Set up: a house that was finished first, with only the street and the harbour open past it, and then with the station as well
     const mended = (open: Save['open']) => fitted(...village.parts.filter(({ area }) => open.includes(area)).map(({ id }) => id), ...yourHouse)
-    const evening = (...open: Save['open']) => asked({ minute: 19 * 60, open, fitted: mended(open), seen: [...heardAll.filter(id => id !== arriving('much-rattling')), PARTY_ASKED] })
+    const evening = (...open: Save['open']) => asked({ minute: 19 * 60, open, fitted: mended(open), seen: [...heardAll.filter(id => !comingDownTheLine.includes(id)), PARTY_ASKED] })
     const guests = (save: Save) => Object.values(rooms).filter(({ area }) => area === 'home').flatMap(({ id }) => whoIsIn(village, save, id).map(({ who }) => who)).toSorted()
 
     // 2. Do one thing: see who has come
@@ -111,7 +113,7 @@ describe('the housewarming', () => {
 
   it('gives everybody one line, the first time you say hello', () => {
     // 1. Set up: the middle of it
-    const save = asked({ minute: 19 * 60, seen: [...heardAll, arriving('much-rattling'), PARTY_ASKED, PARTY] })
+    const save = asked({ minute: 19 * 60, seen: [...heardAll, ...comingDownTheLine, PARTY_ASKED, PARTY] })
 
     // 2. Do one thing: talk to all of them, twice
     const first = EVERYBODY.map(who => talkTo(village, save, who))
@@ -126,7 +128,7 @@ describe('the housewarming', () => {
     // 1. Set up: in the kitchen before Bex has said hers, after it, with one of them greeted, with all of them, and at ten
     const here = { following: null, isLed: false, here: 'kitchen' } as const
     const hellos = EVERYBODY.map(who => `party-${who}`)
-    const heard = [...heardAll, arriving('much-rattling'), PARTY_ASKED, PARTY]
+    const heard = [...heardAll, ...comingDownTheLine, PARTY_ASKED, PARTY]
     const party = (seen: string[], minute = 19 * 60) => asked({ minute, seen })
     const evenings = [party(heard.filter(id => id !== PARTY)), party(heard), party([...heard, 'party-Pat']), party([...heard, ...hellos]), party(heard, 22 * 60)]
 
@@ -168,7 +170,7 @@ describe('the housewarming', () => {
 
   it('is something to get up for, on a morning when there is nothing else', () => {
     // 1. Set up: a Tuesday in June and a Friday in February with nobody needing anything. She has asked everybody, and on the last of them they have been
-    const seen = [...heardAll, arriving('much-rattling'), PARTY_ASKED]
+    const seen = [...heardAll, ...comingDownTheLine, PARTY_ASKED]
     const nothingOn = { fitted: fitted(...village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear'), ...yourHouse), seen, lastFitted: { Ida: 9 } }
     const saves = [asked({ ...nothingOn, day: 9 }), asked({ ...nothingOn, day: 68 }), asked({ ...nothingOn, day: 9, seen: [...seen, PARTY] })]
 
@@ -183,7 +185,7 @@ describe('the housewarming', () => {
 
   it('is what the line at the bottom says all day, when there is nothing else to do before six', () => {
     // 1. Set up: the same quiet Tuesday at eleven in the morning, before Bex has said anything and after
-    const seen = [...heardAll, arriving('much-rattling')]
+    const seen = [...heardAll, ...comingDownTheLine]
     const quiet = asked({ day: 9, minute: 11 * 60, fitted: fitted(...village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear'), ...yourHouse), lastFitted: { Ida: 9 }, place: 'works-3' })
     const saves = [{ ...quiet, seen }, { ...quiet, seen: [...seen, PARTY_ASKED] }, { ...quiet, asked: ['radio-knob'], seen: [...seen, PARTY_ASKED] }]
 
@@ -210,7 +212,7 @@ describe('the housewarming', () => {
 
   it('leads to whoever is in the room with you first', () => {
     // 1. Set up: the middle of it, with everybody still to say hello to
-    const save = asked({ minute: 19 * 60, seen: [...heardAll, arriving('much-rattling'), PARTY_ASKED, PARTY] })
+    const save = asked({ minute: 19 * 60, seen: [...heardAll, ...comingDownTheLine, PARTY_ASKED, PARTY] })
     const yours = ['bedroom', 'bathroom', 'kitchen', 'garden'] as const
 
     // 2. Do one thing: stand in each room, and see where the first of them is
@@ -222,7 +224,7 @@ describe('the housewarming', () => {
 
   it('has nobody talking shop: what they have to tell you keeps until the morning', () => {
     // 1. Set up: Fitz with maize to tell you about, that afternoon, at the party, and the day after
-    const seen = [...heardAll, arriving('much-rattling'), PARTY_ASKED, PARTY].filter(id => id !== 'reward-maize')
+    const seen = [...heardAll, ...comingDownTheLine, PARTY_ASKED, PARTY].filter(id => id !== 'reward-maize')
     const at = (changes: Partial<Save>) => asked({ rewards: [...tuesday().rewards, 'maize'], seen, ...changes })
 
     // 2. Do one thing: talk to him at each

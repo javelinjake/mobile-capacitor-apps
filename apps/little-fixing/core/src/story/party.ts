@@ -28,4 +28,7 @@ export const atTheParty: Record<Who, string> = {
   'Hilda': 'OH, ISN’T IT QUIET! Sorry. It is, though. I put a cup down, and it stayed there.',
   'Cyril': 'Your clock’s three minutes out. I haven’t said a word. It’s a party.',
   'Bea': 'I brought the drum. It’s under a blanket in the hall. Bex asked me ever so nicely.',
+  'Perpetua': 'I’ve said good evening to your gate. It was open. I left it exactly as it was.',
+  'Osk': 'There’s one duck in your bath. I’ve counted it four times. It’s lovely, being sure.',
+  'Jory': 'I’m looking after the coats. There are twenty of them, and one’s a, er. Marta.',
 }

@@ -13,6 +13,8 @@ export interface Moment {
   lamps: number
   /** The tile you are on. */
   you: Tile
+  /** How far the ferry at Nether Creak is from where it is tied up, in art pixels. Left out, it is tied up. */
+  ferry?: { x: number, y: number }
 }
 
 /** Something that stands on the ground: you can be in front of it or behind it. Positions are in art pixels, with the map's first tile at 0, 0. */

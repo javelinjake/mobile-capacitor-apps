@@ -9,6 +9,7 @@ import { copyKey } from '../src/rules/finishes'
 import { stallDay } from '../src/rules/haggling'
 import { givePresent, hasHadTheirs, howItSuits, presentsGiven, putPresentBack, takeAsPresent, toGive, wishers, wishOf } from '../src/rules/presents'
 import { decodeSave } from '../src/rules/save'
+import { rewarded } from '../src/rules/sets'
 import { village } from '../src/rules/village'
 import { presentWords } from '../src/story/presents'
 import { everywhere, fitted, questsOver, saveWith } from './save-with'
@@ -191,6 +192,20 @@ describe('everybody’s thanks', () => {
     // 3. Check: one more, or as many as there are things for
     expect(Math.max(...more)).toBe(1)
     expect(Math.min(...more)).toBeGreaterThanOrEqual(0)
+  })
+
+  it.each([['much-rattling', 'rocking-horse', 'Olwen'], ['nether-creak', 'counting-frog', 'Dov']] as const)('can be the drawing that finishing %s gives you: a %s, for %s', (id, drawing, who) => {
+    // 1. Set up: that village with everything in but one small thing, and no drawings at all
+    const theirsToMend = village.extras.filter(({ set }) => set === id).map(part => part.id)
+    const before = quiet({ designs: [], fitted: fitted(...village.parts.map(part => part.id), ...theirsToMend.slice(1)) })
+
+    // 2. Do one thing: finish it, and give somebody at home the first one you print
+    const after = rewarded(village, { ...before, fitted: { ...before.fitted, ...fitted(theirsToMend[0]!) } })
+    const given = givePresent(village, takeAsPresent(village, { ...after, stock: { [theirs(who)]: 1 } }, theirs(who)), who)
+
+    // 3. Check: nothing until then, and after it the drawing, and the very person who had been after one
+    expect([rewarded(village, before).designs, after.designs]).toEqual([[], [drawing]])
+    expect(hasHadTheirs(given, who)).toBe(true)
   })
 
   it('is still under your arm in the morning', () => {

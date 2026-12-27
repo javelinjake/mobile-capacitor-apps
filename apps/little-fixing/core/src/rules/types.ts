@@ -11,13 +11,14 @@ export type { Part }
 /** Everywhere you can get to on foot. */
 export type NearbyId = 'home' | 'street' | 'harbour' | 'allotments' | 'pier' | 'station' | 'works' | 'observatory' | 'lighthouse'
 /** Down the line, by railcar. Each is an area, the room the railcar stops in and the workbench there, all by the one name. */
-export type VillageId = 'much-rattling'
+export type VillageId = 'much-rattling' | 'nether-creak'
 export type AreaId = NearbyId | VillageId
 export type PlaceId = 'box-room' | 'garage' | 'shop' | 'works-1' | 'works-2' | 'works-3'
 export type PlasticId = 'PLA' | 'PETG' | 'TPU' | 'ASA' | 'Nylon'
 /** Whoever lives down the line, a row for each village. */
 export type VillagePerson
   = | 'Hilda' | 'Cyril' | 'Bea'
+    | 'Perpetua' | 'Osk' | 'Jory'
 export type Who
   = | 'Bex' | 'Len' | 'Pat' | 'Wren' | 'Marta' | 'Dev' | 'Mrs Lall' | 'Sunita' | 'Noor' | 'Mags' | 'Dov' | 'Kit'
     | 'Fitz' | 'Joyce' | 'Arthur' | 'Tomasz' | 'Ines' | 'Olwen' | 'Mr Cole' | 'Ida'
@@ -470,6 +471,8 @@ export interface Save {
   daily: { date: string, count: number }
   /** The last go you had on each game on the pier, so there is one a day. */
   goes: Partial<Record<GameId, Go>>
+  /** The printer that runs off the mill at Nether Creak, by its id. Nothing until there is a wire, or when that printer has gone. */
+  wire: string | null
 }
 
 /** Why a print cannot start. */

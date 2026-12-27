@@ -10,6 +10,7 @@ import { designsToPrint } from './designs'
 import { FINISHES_ARE, isLumpyNow, takenOff } from './finishes'
 import { blockOf, find, findItem, forSale, isDone, salePlastic, uses } from './items'
 import { intoTheBox, isForJob, lifted } from './jobs'
+import { onTheMill } from './mill-power'
 import { benchInUse, printsOn } from './printers'
 import { rules } from './village'
 import { stallsDownTheLine } from './villages'
@@ -30,7 +31,7 @@ export function printMinutes(village: Village, printer: Printer, partId: string)
 /** Village minutes for the next print of a job, laid the way you settled on at the bench. Props are more to print, and so is a taller plate. */
 export function jobMinutes(village: Village, save: Save, printer: Printer, partId: string): number {
   const { way, tall } = save.settled[partId] ?? {}
-  return minutesStanding(minutesLaid(printMinutes(village, printer, partId), way), find(village, partId), tall)
+  return onTheMill(save, printer.id, minutesStanding(minutesLaid(printMinutes(village, printer, partId), way), find(village, partId), tall))
 }
 
 /** The old patterns from the works make anything you sell quicker, on a plate or by itself. */
@@ -38,9 +39,9 @@ export function withPatterns(village: Village, save: Save, minutes: number): num
   return isDone(village, save, 'pattern-drawer-pulls') ? Math.ceil(minutes - minutes * village.rules.helpers.patternsSave / 100) : minutes
 }
 
-/** Village minutes for a copy to sell. */
-export function saleMinutes(village: Village, save: Save, item: string): number {
-  return withPatterns(village, save, findItem(village, item).minutes)
+/** Village minutes for a copy to sell, on this printer when it is said which. */
+export function saleMinutes(village: Village, save: Save, item: string, printerId?: string): number {
+  return onTheMill(save, printerId, withPatterns(village, save, findItem(village, item).minutes))
 }
 
 /** No new prints after 10pm until the printer has soft feet. Ones already running finish. */
@@ -143,7 +144,7 @@ export function startSale(village: Village, save: Save, printerId: string, item:
       : isBigInABox(village, save, whoFor, item)
   if (!isWanted || (finish && !canHaveAFinish(village, save, item, whoFor)) || whyNotSale(village, save, printerId, item, finish))
     return save
-  return start(village, save, printerId, { part: item, plastic: salePlastic(village, save, item), for: whoFor, ...(finish ? { finish } : {}), ...(isLumpyNow(save, finish) ? { isLumpy: true } : {}) }, saleMinutes(village, save, item))
+  return start(village, save, printerId, { part: item, plastic: salePlastic(village, save, item), for: whoFor, ...(finish ? { finish } : {}), ...(isLumpyNow(save, finish) ? { isLumpy: true } : {}) }, saleMinutes(village, save, item, printerId))
 }
 
 /** Whatever was still lying on it goes on the shelf, to make room. */

@@ -61,6 +61,8 @@ export interface Outcome {
   says: Line[]
   /** What the screen does next, once the words are over: sit on the bed, or open a page. */
   then?: 'sit' | Page
+  /** You are taken over the water once the words are over, to this way in of the room you are in. */
+  crosses?: string
   /** A part has just gone in: the squash, the dust and the click. */
   fitted?: string
   /** You are somewhere else by the end of it: a big day that walks from one place to another. */

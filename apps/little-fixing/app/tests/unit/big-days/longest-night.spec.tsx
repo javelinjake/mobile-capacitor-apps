@@ -1,5 +1,5 @@
 import type { Save } from '@ld/little-fixing-core'
-import { bigDayWords, longestNightGame as game, scenes, talkBigDay, village } from '@ld/little-fixing-core'
+import { bigDayWords, longestNightGame as game, rooms, scenes, talkBigDay, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
@@ -199,6 +199,18 @@ describe('the village on the Longest Night', () => {
 
     // 3. Check: one, and only when it is dark
     expect(seen).toEqual([[null, null], ['jar', null]])
+  })
+
+  it('has a lamp beside everything you mended out of doors, in every village down the line too', () => {
+    // 1. Set up: whatever there is to mend under the sky, at home and away
+    const out = Object.values(rooms).filter(({ outside }) => outside).flatMap(({ id, things }) => things.flatMap(({ use }) => use.kind === 'part' ? [[id, use.part] as const] : []))
+
+    // 2. Do one thing: look for the one jar beside each
+    const dark = out.filter(([room, part]) => places[room].sprites.filter(({ name }) => name === `big-${ID}-jar-${part}`).length !== 1)
+
+    // 3. Check: nothing is left in the dark, and Nether Creak’s bell was one of them
+    expect(dark).toEqual([])
+    expect(out.map(([, part]) => part)).toContain('ferry-bell-bracket')
   })
 
   it('has a star on its tree that night and the day after, and Dov’s lobster if you never came', () => {

@@ -32,8 +32,8 @@ const POINTS_AT: Record<string, string[]> = {
   'second-place-cup': ['cup', 'second'],
   'giant-paper-clip': ['clip'],
 }
-/** Drawings that come from a village down the line that is not built yet. Take one out of here when its village is. */
-const STILL_TO_COME = ['counting-frog', 'fold-up-boat']
+/** Drawings that come from a village down the line that is not built yet. Take it out of here when its village is. */
+const STILL_TO_COME = ['fold-up-boat']
 const LOOKS_LIKE: Record<FinishId, string[]> = {
   silk: ['shiny'],
   wood: ['wood', 'wooden'],

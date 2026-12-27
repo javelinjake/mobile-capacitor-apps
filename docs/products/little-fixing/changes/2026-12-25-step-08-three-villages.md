@@ -53,7 +53,7 @@ The lane, the tea room, the clock tower. **Hilda** runs the tea room and speaks 
 
 **The big one.** With the pads in, a train goes over and nothing rattles. A teacup sits still. Then the clock strikes, and Cyril hears it. The design is the rocking horse, from Bea.
 
-**As built, 26 December 2026.** Much Rattling, the railcar and the frame for the other two are done; Nether Creak and Great Wobbling are still to come. Settled along the way:
+**As built, 26 December 2026.** Much Rattling, the railcar and the frame for the other two are done; Nether Creak is too, and has notes of its own under its table. Great Wobbling is still to come. Settled along the way:
 
 - Nobody in a village makes you wait a morning or more before they ask again, as people at home do.
 - The two big jobs open together, after the third side job, and can go in either way round.
@@ -91,6 +91,18 @@ The mill pond, the mill, the ferry house. **Perpetua** keeps the mill and is not
 **The side quest: the other bank.** Osk and Perpetua fell out over a gate in 1998 and Osk has not landed on her side since. The ferry winds, Jory weaves a flag, and it goes up on the mill where Osk can see it.
 
 **The big one.** The wheel turns, and every other thing in the village that ever turned joins in, one after another. The design is the counting frog, from Osk, who has been counting them.
+
+**As built, 27 December 2026.** Settled along the way:
+
+- **You can cross on the ferry.** Osk rows you over while they are on the landing stage, comes to fetch you from the other side, and the ferry goes home by itself. The clock stands still on the way. The bridge at the bottom of the pond is always there, so nobody ever has to wait for it.
+- **What you mend changes the crossing.** With no collar on the oar it goes round once in the middle. You see everybody on it turn. Until the flag is up it stops a yard short of the mill, with a plank. With the winder in, it goes at any hour, with nobody rowing. With "Steady lights" on the screen fades and you are across.
+- When the flag goes up you stop, the picture goes over the water to Osk and comes back with them, and the ferry waits at the mill until the two of them have said it. Osk always comes by water, whatever they were doing and whatever time it is.
+- **What is meant to turn, turns** the morning after the big gear goes in, or as soon as you have seen the last scene: the wheel, the stones, the churn, the loom, the gramophone, the duck on its post and the roundabout. If the big gear goes in backwards, so does everything on it.
+- **Mill power** is a wire to one printer, which then takes half as long for a print or a plate. It goes to your first printer, and the button on any other printer's page moves it. A print already going gets quicker or slower from where it is. The one you carry has no wire: it has to come with you. Every time the game shows allows for it, and the printer with the wire has a plug and a card on it in your bedroom.
+- **The Longest Night** has a lamp beside everything you mended here too, and Osk, Perpetua and Jory come over on the railcar for it once the last scene is done. They each have something to say to you about it.
+- With one thing in your pocket, the line at the bottom names it in a village only when it goes somewhere you can walk to. With two villages it could send you to the other.
+- Nobody knows how many frogs there are until the wheel turns. There are twelve.
+- **How long it takes.** In 20 games for each kind of player it opens on day 31 for everybody, and doing its eleven as well takes a player from 5.1 hours to 5.4. No month got longer or shorter, and the light still comes on day 46.
 
 ## Great Wobbling
 
