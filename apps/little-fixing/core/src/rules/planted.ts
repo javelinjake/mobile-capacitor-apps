@@ -22,4 +22,7 @@ const NOT_OUT: Record<Planted, Partial<Record<Month, HowFar>>> = {
 /** From November until February they are all in the hive, keeping each other warm. */
 export const areBeesIn = (month: Month) => ['November', 'December', 'January', 'February'].includes(month)
 
+/** The same months. The café’s chairs are up on the table, and nobody has dug on the beach for weeks. */
+export const isTooColdToSitOut = areBeesIn
+
 export const howFarOn = (what: Planted, month: Month): HowFar => NOT_OUT[what][month] ?? 'out'

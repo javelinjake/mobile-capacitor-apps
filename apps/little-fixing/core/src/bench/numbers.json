@@ -11,6 +11,7 @@
     "ringMinutes": 15
   },
   "layer": {
+    "fromDay": 2,
     "lasts": 8000,
     "step": 20,
     "longestMove": 100,

@@ -51,17 +51,27 @@ export function snag(village: Village, save: Save, id: string): Next | null {
     return needsLargePrinter(village, save, id)
   if (Math.max(...Object.values(save.spools)) < uses(part))
     return outOfPlastic(village, save)
+  // What it needs is in a parcel you have not opened. That is no more of a hint than the parcel is.
+  if (save.spools[part.plastic] < uses(part) && isOnTheStep(save, part.plastic))
+    return PARCEL_WAITING
   const again = moreOfTheSame(village, save, id)
   if (again)
     return again
-  const fits = ownPrinters(save).filter(({ kind }) => !part.big || kind === 'large')
-  if (!fits.some(({ job }) => !job)) {
-    const left = Math.min(...fits.map(({ job }) => job!.left))
-    return { words: `The next printer’s free at ${clockWords((save.minute + left) % FULL_DAY)}`, to: null }
-  }
+  const busy = allBusy(save, part.big)
+  if (busy)
+    return busy
   if (isQuiet(village, save))
     return { words: `Bed. Print ${partWords[id]!.carry} in the morning`, to: { room: 'bedroom', thing: 'bed' } }
   return null
+}
+
+/** When the first of the printers it would go on comes free, or null when one is. */
+export function allBusy(save: Save, isBig = false): Next | null {
+  const fits = ownPrinters(save).filter(({ kind }) => !isBig || kind === 'large')
+  if (fits.length === 0 || fits.some(({ job }) => !job))
+    return null
+  const left = Math.min(...fits.map(({ job }) => job!.left))
+  return { words: `The next printer’s free at ${clockWords((save.minute + left) % FULL_DAY)}`, to: null }
 }
 
 /** Dov sells them, once his reel is mended and there is room for one. */

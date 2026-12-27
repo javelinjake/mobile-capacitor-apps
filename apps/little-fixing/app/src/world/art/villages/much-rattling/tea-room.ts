@@ -163,8 +163,20 @@ export function paintHildasCounter() {
     worktop: 'cream',
     on: [
       { what: paintTill({ tone: 'coral' }), x: 5, y: 13 },
-      { what: paintDome(), x: 68, y: 13 },
+      { what: paintDome(), x: 72, y: 13 },
     ],
+  })
+}
+
+/** This week’s, behind the counter, 32 by 13. She means to put them away. */
+export function paintBoxesOfTea() {
+  return picture(32, 13, (brush) => {
+    shade(brush, 0, 10, 32, 3)
+    for (const x of [0, 16]) {
+      outlined(brush, '#C99A5B', x, 1, 16, 11)
+      box(brush, '#E2BD84', x + 1, 2, 14, 2)
+      box(brush, '#A2683A', x + 6, 2, 4, 9)
+    }
   })
 }
 

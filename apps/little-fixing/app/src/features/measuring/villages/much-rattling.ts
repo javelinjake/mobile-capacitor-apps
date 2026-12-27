@@ -2,16 +2,10 @@ import type { Thing } from '../how'
 import { bands, slab, square } from '@/world/art/mat/blocks'
 import { DEEP, STUFF } from '@/world/art/mat/carve'
 import { grained, hole } from '@/world/art/mat/holes'
-import { hollow, rings, round } from '@/world/art/mat/rounds'
+import { hollow, rings, round, strands } from '@/world/art/mat/rounds'
 import { inside, outside } from '../how'
 
 const { steel, brass, wood, rubber, ivory, red } = STUFF
-
-/** A rope, end on: three strands, and all of them twisted. */
-function strands(across: number, down: number, out: number) {
-  const turn = Math.atan2(down, across) / Math.PI * 1.5 + out * 0.9
-  return out < 0.96 && Math.abs(turn % 1) < 0.12 ? wood[2] : undefined
-}
 
 /** A hoof of iron, with the bolt through the middle of it. */
 const bolted = (_across: number, _down: number, out: number) => out < 0.16 ? DEEP : out < 0.34 ? steel[0] : out > 0.76 && out < 0.82 ? steel[3] : undefined

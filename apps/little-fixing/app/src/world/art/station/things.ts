@@ -2,6 +2,7 @@ import type { Brush } from '../paint'
 import { paintTrolley } from '../kit/machines'
 import { areGeraniumsOut, asEvergreen } from '../kit/months'
 import { bareEarth } from '../kit/nature'
+import { snowOnRoof } from '../kit/roofs'
 import { line, oval, roundThing } from '../kit/shapes'
 import { paintBench } from '../kit/street-things'
 import { box, CORAL, CREAM, outlined, picture, PLUM, scatter, shade, YELLOW } from '../paint'
@@ -147,6 +148,7 @@ function sock(brush: Brush, x: number, y: number) {
 export function paintSignalBox() {
   return picture(92, 78, (brush) => {
     slates(brush)
+    snowOnRoof(brush, 0, 2, 92, { deep: 26, lean: 9 })
     // The back wall: boards below, and windows all along so that somebody could see a train coming.
     box(brush, PLUM, 5, 28, 82, 50)
     box(brush, '#F6E7C8', 6, 28, 80, 50)

@@ -16,9 +16,11 @@ export interface OtherVillage {
   /** Outdoors first, where the railcar stops. */
   rooms: string[]
   people: VillagePerson[]
+  /** How many of `jobs` they let you have on the go at a time. Another comes up as each is mended. */
+  jobsAtOnce: number
   /** How many of `jobs` are done before they trust you with the side quest. */
   opensSideAt: number
-  /** What anybody will tell you about, in any order. */
+  /** What anybody will tell you about, in the order they come up. */
   jobs: string[]
   /** Three that turn out to be about the same thing, one after the other. */
   side: string[]
@@ -130,11 +132,16 @@ export function stageOf(save: Save, one: OtherVillage): Stage {
   return one.side.every(isIn(save)) ? 'big' : 'side'
 }
 
-/** Whether its turn has come: any of the six, then the three in order, then the two. Everything at home has no turn to wait for. */
+/**
+ * Whether its turn has come: the six a few at a time, then the three in order, then the two. Everything at home has no turn
+ * to wait for.
+ */
 export function isItsTurn(save: Save, partId: string): boolean {
   const one = villageOf(partId)
-  if (!one || one.jobs.includes(partId))
+  if (!one)
     return true
+  if (one.jobs.includes(partId))
+    return isIn(save)(partId) || one.jobs.filter(job => !isIn(save)(job)).slice(0, one.jobsAtOnce).includes(partId)
   const stage = stageOf(save, one)
   if (one.big.includes(partId))
     return stage === 'big'

@@ -11,7 +11,7 @@ import * as bench from '../story/bench'
 import { kindWords, mistakeLook } from '../story/mistakes'
 import { isUnsigned } from '../story/parts'
 import * as told from '../story/told'
-import { printJob } from './doing'
+import { measured, printJob } from './doing'
 
 /** Everything done at the bench, as the pages call it, and what people say about how it came out. */
 
@@ -22,6 +22,13 @@ export function taught(save: Save, skill: SkillId): Outcome {
   const id = `taught-${skill}`
   const isKnown = save.skills[skill] !== undefined || save.seen.includes(id)
   return isKnown ? quietly(save) : { save: { ...save, seen: [...save.seen, id] }, says: bench.teaches[skill] }
+}
+
+/** Straight from the callipers to the bench: what you made of the thing itself, and then the three lines if you need them. */
+export function fromMeasuring(save: Save, part: string, skill: SkillId): Outcome {
+  const { save: after, says } = measured(save, part)
+  const lesson = taught(after, skill)
+  return { save: lesson.save, says: [...says, ...lesson.says] }
 }
 
 /** A page for one skill is finished. What it came to goes with the next print of this. */

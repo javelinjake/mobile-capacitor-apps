@@ -1,10 +1,10 @@
-import type { Job, Print, Save, Village } from './types'
+import type { Print, Save, Village } from './types'
 import { TUBS } from './beach'
 import { parcelOf } from './boxes'
 import { readCopy } from './finishes'
 import { everyPart } from './items'
-import { BENCHES } from './printers'
-import { partsToCome, tidyQuests } from './quests'
+import { BENCHES, jobWithout } from './printers'
+import { letGoOfTheGone, partsToCome, tidyQuests } from './quests'
 
 /** What each field of a stored save has to look like. Kept apart from `save.ts`, which says what to do about it. */
 
@@ -78,7 +78,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     deliveries: listOf(shapeOf({ id: isText, day: isCount, minute: maybe(isCount), spools: isPlasticCount, finishes: maybe(keyedBy(FINISHES, isCount)) })),
     finishes: keyedBy(FINISHES, isCount),
     stamps: isCount,
-    quests: recordOf(shapeOf({ step: isCount, day: isCount, answer: maybe(isText) })),
+    quests: recordOf(shapeOf({ step: isCount, day: isCount, answer: maybe(isText), nos: maybe(isCount) })),
     presents: recordOf(isCount),
     rewards: listOf(isText),
     designs: listOf(isText),
@@ -95,7 +95,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
   }
 }
 
-/** Lets go of anything about a part this version of the game does not have, and counts a plastic it was not told of as none. */
+/** Lets go of anything about a part this version of the game does not have, or that has gone off for good, and counts a plastic it was not told of as none. */
 export function tidy(village: Village, save: Save): Save {
   const isPart = (id: string) => everyPart(village).some(part => part.id === id)
   const isItem = (id: string) => isPart(id) || village.everyday.some(item => item.id === id)
@@ -108,14 +108,14 @@ export function tidy(village: Village, save: Save): Save {
   const quests = tidyQuests(village, save)
   const toCome = partsToCome(village, quests)
   const isJob = (id: string) => isPart(id) && !toCome.includes(id)
-  return withParcels({
+  return withParcels(letGoOfTheGone(village, {
     ...save,
     asked: save.asked.filter(isJob),
     measured: save.measured.filter(isJob),
     found: save.found.filter(isPart),
     fitted: keep(save.fitted, isJob),
     cracks: save.cracks.filter(({ part }) => isJob(part)),
-    printers: save.printers.map(printer => printer.job ? { ...printer, job: tidyJob(printer.job, isKnown) } : printer),
+    printers: save.printers.map(printer => printer.job ? { ...printer, job: jobWithout(printer.job, isKnown) } : printer),
     spools: { ...NO_PLASTIC, ...save.spools },
     shelf: save.shelf.filter(isKnown),
     carrying: save.carrying.filter(isKnown),
@@ -128,15 +128,7 @@ export function tidy(village: Village, save: Save): Save {
     quests,
     finishes: { ...NO_FINISH, ...save.finishes },
     cards: save.cards.filter(({ item }) => isItem(item)),
-  })
-}
-
-/** What is left on a plate goes on printing. With nothing left, the printer is free. */
-function tidyJob(job: Job, isKnown: (print: Print) => boolean): Job | null {
-  if (!job.plate)
-    return isKnown(job) ? job : null
-  const plate = job.plate.filter(({ print }) => isKnown(print))
-  return plate.length > 0 ? { ...plate[0]!.print, left: job.left, takes: job.takes, plate } : null
+  }))
 }
 
 /** A box that was only waiting for something the game has since let go of is ready, and one with everything in it is never without its parcel. */

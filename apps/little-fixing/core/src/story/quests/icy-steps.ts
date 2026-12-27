@@ -9,6 +9,7 @@ export const icySteps: QuestWords = {
     noor('The harbour steps are lethal. I’ve filled in a form about it. I slipped, taking the form down.'),
     noor('The form came back. It says I must ask a competent person. I’ve ticked the box marked you.'),
   ],
+  asksAgain: [noor('The form about the steps has come back again. It was asking after you.')],
   about: 'The harbour steps are slippery, and there is a form about it.',
   yes: [noor('Noted, with thanks. Please inspect the steps. Hold the wall. The wall’s been told.')],
   notNow: [noor('That’s quite in order. The form doesn’t expire. I asked it.')],

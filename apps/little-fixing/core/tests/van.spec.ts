@@ -148,6 +148,20 @@ describe('the way on, when you are out of plastic', () => {
     ])
   })
 
+  it('leads to the parcel before the printer when what the job needs is in it, whatever else is on your rack', () => {
+    // 1. Set up: a knob to print, plenty of the wrong plastic, and a parcel on the step with the right one in it, and one without
+    const save = { ...told, ...job, day: 3, spools: { ...EMPTY, Nylon: 9 } }
+    const right = village.parts.find(({ id }) => id === 'radio-knob')!.plastic
+    const saves = [{ [right]: 3 }, { TPU: 3 }].map(spools => ({ ...save, deliveries: [{ id: 'van-1', day: 3, spools }] }))
+
+    // 2. Do one thing: ask what is next
+    const next = saves.map(each => guide(village, each, 'radio-knob'))
+
+    // 3. Check: the step, and then the printer, because nobody is told which plastic it is they have not got
+    expect(next.map(({ to }) => to)).toEqual([{ room: 'garden', thing: 'parcel' }, { room: 'bedroom', thing: 'printer-0' }])
+    expect(next[1]!.words).toBe('Print the knob')
+  })
+
   it('is Pat’s spare spool now, when you have none and no money, even with some on its way', () => {
     // 1. Set up: a job, no plastic, three spools ordered with the last of your money, and nothing left for a counter
     const save = placeOrder(village, { ...told, ...job, cash: 47 }, three)

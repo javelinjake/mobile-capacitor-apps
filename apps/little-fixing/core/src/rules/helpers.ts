@@ -1,12 +1,14 @@
 import type { Plate, Printer, Save, Village, Who } from './types'
 import { payFor } from './boxes'
-import { isDaytime } from './calendar'
+import { DAY_STARTS, isDaytime } from './calendar'
 import { createDice } from './dice'
 import { countFitted, find } from './items'
 import { bigEnough, fit, hasCracked, isForJob, stillToPrint } from './jobs'
 import { startPlate, toSettleOn, whyNotPlate } from './plates'
 import { ownPrinters } from './printers'
+import { FOR_THE_STALL, hasStall } from './printing'
 import { rules } from './village'
+import { villageOf } from './villages'
 
 /**
  * The people who join you, and what they do by themselves. Nobody is hired and nobody is paid: they ask. They take away
@@ -48,12 +50,12 @@ export function letThemHelp(village: Village, save: Save): Save {
   return joined.includes(isDay ? 'Bex' : 'Dev') ? startTheQueue(village, after) : after
 }
 
-/** Wren takes a new one of anything that has cracked and fits it, unless you are already on your way with one. */
+/** Wren takes a new one of anything that has cracked and fits it, unless you are already on your way with one, or it is an hour down the line. */
 function fitCracked(village: Village, save: Save): Save {
   let after = save
   for (const print of save.shelf) {
     const { part, bench } = print
-    if (print.for || bench || !hasCracked(village, after, part) || after.carrying.some(isForJob(part)))
+    if (print.for || bench || villageOf(part) || !hasCracked(village, after, part) || after.carrying.some(isForJob(part)))
       continue
     const { carrying } = after
     const held = { ...after, shelf: after.shelf.filter(other => other !== print), carrying: [print] }
@@ -94,4 +96,15 @@ function printerFor(village: Village, save: Save, plate: Plate): Printer | undef
   const small = could.find(({ kind }) => kind === 'small')
   const isBigWaiting = save.asked.some(id => find(village, id).big && stillToPrint(village, save, id) > 0)
   return small ?? (isBigWaiting && could.length < 2 ? undefined : could[0])
+}
+
+/**
+ * Somebody will see to it that there is something in the box by the next stall: they are helping, and you have laid out a
+ * plate with something on it for that, which they can put on by themselves as soon as a printer is free.
+ */
+export function fillsTheBox(village: Village, save: Save): boolean {
+  if (!hasStall(save) || !helpers(village, save).some(who => who === 'Bex' || who === 'Dev'))
+    return false
+  const allFree = { ...save, minute: DAY_STARTS, printers: save.printers.map(printer => ({ ...printer, job: null })) }
+  return save.plates.some(plate => plate.things.some(thing => thing.for === FOR_THE_STALL) && printerFor(village, allFree, plate) !== undefined)
 }

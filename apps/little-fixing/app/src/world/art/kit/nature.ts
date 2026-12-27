@@ -290,14 +290,25 @@ function cane(brush: Brush, top: number) {
   box(brush, '#C99A5B', 6, top + 6, 1, 31 - top)
   outlined(brush, '#C4603C', 4, top + 2, 5, 5)
   if (plantedNow('sunflowers') === 'coming') {
-    outlined(brush, '#5B9A3F', 1, 24, 6, 5)
-    outlined(brush, '#5B9A3F', 6, 18, 6, 5)
-    box(brush, '#7FBB55', 7, 19, 3, 1)
+    halfGrown(brush, 12 + Math.round(top * 0.6))
   }
   else if (plantedNow('sunflowers') === 'over') {
     roundThing(brush, '#8A5A3C', 1, top + 3, 11, 10)
     oval(brush, '#5B3426', 4, top + 6, 5, 5)
   }
+}
+
+/** Part of the way up its cane, with a green bud on it that has just begun to show what is inside. */
+function halfGrown(brush: Brush, top: number) {
+  box(brush, PLUM, 4, top + 4, 4, 34 - top)
+  box(brush, '#5B9A3F', 5, top + 4, 2, 33 - top)
+  for (const [side, down] of [[0, 14], [7, 9]] as const) {
+    outlined(brush, '#5B9A3F', side, Math.min(30, top + down), 6, 5)
+    box(brush, '#7FBB55', side + 1, Math.min(30, top + down) + 1, 3, 1)
+  }
+  roundThing(brush, '#5B9A3F', 2, top, 8, 8)
+  box(brush, '#7FBB55', 4, top + 2, 2, 2)
+  box(brush, '#F2B53A', 5, top + 1, 2, 1)
 }
 
 /** A sunflower, 13 by 38, three heights of it: 0 is as tall as the picture. */

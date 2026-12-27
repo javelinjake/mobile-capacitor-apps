@@ -18,7 +18,7 @@ import { packsItself } from '../rules/helpers'
 import { find } from '../rules/items'
 import { asksToday, bigEnough, canGo, isForJob, pickUp, wantsAnother } from '../rules/jobs'
 import { ownPrinters, printsOn } from '../rules/printers'
-import { findQuest, isUnderWay, questsOffered, stepOf, stepsDone, underWay } from '../rules/quests'
+import { findQuest, isUnderWay, questsToMention, stepOf, stepsDone, underWay } from '../rules/quests'
 import { settleIt } from '../story/bench'
 import { partWords } from '../story/parts'
 import { questWords } from '../story/quests'
@@ -27,11 +27,12 @@ import { lit, seen, today } from '../story/when'
 import { canGetTo, dayOut, goHome, isDownTheLine, isOnThisSide, untilItGoes } from './down-the-line'
 import { jobState } from './job-state'
 import { PARCEL_WAITING } from './ordering'
-import { boxesToPrint, couldStartPlateWith, plateWith } from './plates'
+import { boxesCanWait, boxesToPrint, couldStartPlateWith, plateWith } from './plates'
 import { isLastTramWaiting, noteWaiting, sceneAhead, starOf } from './scenes'
 import { sleepsInUntil } from './sleeping-in'
 import { counterOf, isPatIn, nextPlace, snag } from './snags'
-import { isInReach, needsYou } from './talk'
+import { isAnythingWaiting, isInReach, needsYou } from './talk'
+import { toTheStall } from './to-the-stall'
 
 /** What to do next, and where it is: the line at the bottom, the notebook, and the footprints. */
 
@@ -161,7 +162,7 @@ export function guide(village: Village, save: Save, following: string | null = n
   const ahead = sceneAhead(village, save, here)
   const next = ahead && { words: ahead.leads!, to: { who: starOf(ahead)! } }
   if (isDownTheLine(here))
-    return next ?? askingHere(village, save, here) ?? goHome(here)
+    return next ?? askingHere(village, save, here) ?? toTheStall(village, save, here) ?? goHome(here)
   // They keep until the morning. Nobody is turned round on the way to bed for a parcel.
   const isLate = save.minute >= BEDTIME
   if (!isLate && save.carrying.some(print => print.for))
@@ -214,12 +215,16 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   const boxes = save.minute < QUIET_FROM && boxesToPrint(village, save, slot => ({ room: WORK_ROOM[save.place], thing: `printer-${standOf(save, slot)}` }))
   if (boxes && (!isLate || (boxes.to && 'room' in boxes.to && boxes.to.room === here)))
     return boxes
-  // A new side quest is for when there is nothing better to do. Nobody who never wants one is told about it all day, and it
-  // never hides Len holding out the ticket, which there is no getting on without.
+  // A new side quest is for when there is nothing better to do. Nobody who never wants one is told about it all day, or at
+  // all once they have said so, and it never hides Len holding out the ticket, which there is no getting on without.
   const hasSomebodyFirst = !save.hasTicket && needsYou(village, save).some(who => isInReach(village, save, who))
-  const offered = isLate || hasSomebodyFirst ? undefined : questsOffered(village, save).find(({ who }) => isInReach(village, save, who))
+  const offered = isLate || hasSomebodyFirst ? undefined : questsToMention(village, save).find(({ who }) => isInReach(village, save, who))
   if (offered)
     return { words: `${offered.who} is after a word`, to: { who: offered.who } }
+  // Open now, with something in the box, and no further than the pier. It shuts at ten, so it is worth being up for.
+  const stall = toTheStall(village, save, here)
+  if (stall?.to && isOnThisSide(village, save, here, stall.to))
+    return stall
   // A print on its way is worth waiting up for until ten. One that takes longer has you nodding off on the lighthouse stairs.
   const [printing] = save.asked.filter(id => jobState(save, id) === 'printing')
   if (printing && !(isLate && readyAt(save, printing) >= QUIET_FROM))
@@ -238,6 +243,8 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   const teller = needsYou(village, save).find(who => isInReach(village, save, who) && (saving === null || !save.hasTicket))
   if (teller)
     return { words: `${teller} is after a word`, to: { who: teller } }
+  if (stall)
+    return stall
   // An empty day at home. Down the line there is something to do, and it is a day out, with money in it.
   const out = dayOut(village, save)
   if (out)
@@ -250,5 +257,12 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
     return { ...saving, to }
   if (isAllDoneHere)
     return { words: 'There’s more past the tram. Len has your ticket', to }
-  return { words: until ? `Nobody needs you until ${untilWhen(save.day, until)}. There’s bed` : 'Nobody needs anything. Have a wander', to }
+  // Boxes keep for as long as you like, and so does anybody you have told that it can wait. They are still there, though.
+  const later = boxesCanWait(village, save)
+  if (later)
+    return { ...later, to }
+  const keeps = isAnythingWaiting(village, save, here)
+  if (until)
+    return { words: `${keeps ? 'It’ll all keep' : 'Nobody needs you'} until ${untilWhen(save.day, until)}. There’s bed`, to }
+  return { words: `${keeps ? 'It’ll all keep' : 'Nobody needs anything'}. Have a wander`, to }
 }

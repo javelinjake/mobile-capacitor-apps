@@ -11,11 +11,11 @@ import { canGetTo } from './down-the-line'
 import { guide, isFollowed, isStuck, nextFor, repairsIn } from './guide'
 import { jobState } from './job-state'
 import { isLastTramWaiting, noteWaiting, sceneAhead } from './scenes'
-import { isInReach, wantsYou } from './talk'
+import { callsForYou, isInReach, wantsYou } from './talk'
 
 /** The line at the bottom for somebody finding their own way: how much there is to do, and never which of it to do first. */
 
-/** Whoever has something to say to you, somewhere you can walk to. `here` is the room you are in, and nothing means home. */
+/** Whoever has something to say to you, somewhere you can walk to, and whether or not it can wait. `here` is the room you are in, and nothing means home. */
 export function whoElse(village: Village, save: Save, here: RoomId | null = null): Who[] {
   return wantsYou(village, save).filter(who => isInReach(village, save, who, here))
 }
@@ -26,7 +26,7 @@ const some = (count: number, one: string, many: string) => count === 0 ? [] : [`
 function counted(village: Village, save: Save, here: RoomId | null): string {
   const isLate = save.minute >= BEDTIME
   const printed = save.asked.filter(id => jobState(save, id) === 'ready').length
-  const people = isLate ? 0 : whoElse(village, save, here).length
+  const people = isLate ? 0 : callsForYou(village, save).filter(who => isInReach(village, save, who, here)).length
   const repairs = repairsIn(village, save)
   const jobs = repairs.every(id => isStuck(village, save, id) || !canGetTo(village, save, here, nextFor(village, save, id).to)) ? 0 : repairs.length
   const quests = underWay(village, save).length

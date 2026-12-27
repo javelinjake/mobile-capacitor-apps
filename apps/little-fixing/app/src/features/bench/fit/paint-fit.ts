@@ -18,6 +18,11 @@ const FULL = 80
 const THING = 44
 const A_STOP = 3.2
 const MARGIN = 7
+/** How much bigger a hole is than a thing, and how much of that is taken off for a gap. */
+const WIDER = 1.35
+const NARROWER = 0.55
+/** How far a wedge goes down a gap, of the way to the edge of the picture. */
+const WEDGE = 0.72
 const SHADOW = 0.28
 
 export interface FitPlan {
@@ -44,6 +49,8 @@ function farOut(outline: Goes['outline'], x: number, y: number, radius: number):
     case 'square': return Math.max(Math.abs(x), Math.abs(y)) + radius * 0.12
     case 'bar': return Math.max(Math.abs(x) - radius * 0.3, Math.abs(y) + radius * 0.4)
     case 'flat': return Math.max(Math.hypot(x, y), -y + radius * 0.34)
+    // As narrow as makes it a gap, and as long as you like: it goes on out of the picture.
+    case 'gap': return Math.abs(x) + radius * NARROWER
     case 'round': return Math.hypot(x, y)
   }
 }
@@ -97,18 +104,36 @@ function paintCollar({ goes, reach, thing }: FitPlan, gap: number): HTMLCanvasEl
   })
 }
 
-/** With a hole down it, for a part that goes inside. */
-function paintSocket({ goes, reach, thing }: FitPlan): HTMLCanvasElement {
-  const hole = Math.round(thing * 1.35)
+/** With a hole down it, for a part that goes inside. A gap has something square to either side of it. */
+function paintSocket({ goes: { stuff, outline }, reach, thing }: FitPlan): HTMLCanvasElement {
+  const hole = Math.round(thing * WIDER)
   return paintRound(reach, (x, y) => {
-    const out = Math.hypot(x, y)
-    return out <= hole ? DARK_GAP : out <= hole + 1 ? PLUM : roundTone(goes.stuff, x / reach, y / reach)
+    const out = farOut(outline, x, y, hole)
+    if (out <= hole)
+      return DARK_GAP
+    if (out <= hole + 1)
+      return PLUM
+    return outline === 'gap' ? sideOf(stuff, x, y, reach) : roundTone(stuff, x / reach, y / reach)
   })
 }
 
-function paintPlug({ thing }: FitPlan, gap: number): HTMLCanvasElement {
-  const size = Math.round(thing * 1.35) - gap
-  return paintRound(size, (x, y) => Math.hypot(x, y) > size ? null : printed(x, y, size))
+/** The window on one side and its frame on the other, with the light on whatever faces up or to the left. */
+function sideOf(stuff: Goes['stuff'], x: number, y: number, reach: number): string {
+  if (Math.min(x, y) < 3 - reach)
+    return stuff[0]
+  if (Math.max(x, y) > reach - 3)
+    return stuff[3]
+  return Math.floor(Math.abs(x) + y * 0.1 + reach) % 9 === 0 ? stuff[2] : stuff[1]
+}
+
+function paintPlug({ goes: { outline }, reach, thing }: FitPlan, gap: number): HTMLCanvasElement {
+  const hole = Math.round(thing * WIDER)
+  const size = hole - gap
+  if (outline !== 'gap')
+    return paintRound(size, (x, y) => Math.hypot(x, y) > size ? null : printed(x, y, size))
+  // Printed standing up, so its lines go straight across.
+  const [half, long] = [Math.round(hole * (1 - NARROWER)) - gap, Math.round(reach * WEDGE)]
+  return carve(half * 2, long * 2, (left, top) => left < 2 || top < 2 ? PLASTIC[0] : left >= half * 2 - 2 || top % 4 === 3 ? PLASTIC[2] : PLASTIC[1]).picture
 }
 
 /** A small ring, beside it, once you have printed one to try. */

@@ -9,6 +9,7 @@ export const swapShelf: QuestWords = {
     pat('People will leave books. They finish one and put it on my step, like a hedgehog.'),
     pat('It’s a wet step. I’ve just dried a murder mystery on the kettle. I know who did it now.'),
   ],
+  asksAgain: [pat('That box of books is still out there. There’s a cookery one in it now. It’s gone soggy in the middle.')],
   about: 'Books people have finished with, in a box that’s mostly rain. Pat would like a shelf.',
   yes: [pat('Good. The box is just out the front. Page side down, most of it.')],
   notNow: [pat('Another day, then. I’ll move them round, so they all get a turn at the top.')],

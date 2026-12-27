@@ -1,9 +1,10 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Hold } from '@/features/buttons/WalkPad'
-import { PATS_VAN, scenes, village } from '@ld/little-fixing-core'
+import { daysOnThePage, newSave, PATS_VAN, scenes, village, whatsOn } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { pressArrow } from '@/features/buttons/page-arrows'
+import { dayWords } from '@/features/notebook/day-words'
 import { standInCanvas } from '../canvas'
 import { openPage } from '../page'
 import { questsAnswered } from '../side-quests'
@@ -154,7 +155,7 @@ describe('the calendar in the notebook', () => {
     expect(words.join()).not.toContain('Nobody needs anything')
   })
 
-  it('says what is next for a day with nothing on it, and only that there is nothing once that is the end of the page', () => {
+  it('says what is next for a day with nothing on it, past the end of the page as well', () => {
     // 1. Set up: Tuesday in the first week
     openCalendar(TUESDAY)
 
@@ -164,11 +165,26 @@ describe('the calendar in the notebook', () => {
       return read()
     })
 
-    // 3. Check: the allotments are the morning after, and there is no telling what July has
-    expect(words).toEqual([
-      ['Sunday', 'Nothing down for it yet.', 'Next is the first day the allotments can open, on Monday in June.'],
-      ['Sunday in June', 'Nothing down for it yet.'],
+    // 3. Check: the allotments are the morning after, and July has the fete
+    expect(words.map(([title, , next]) => [title, next])).toEqual([
+      ['Sunday', 'Next is the first day the allotments can open, on Monday in June.'],
+      ['Sunday in June', 'Next is The Fete, on Saturday in July.'],
     ])
+  })
+
+  it('never says the same thing about two empty days next to each other, over or to come', () => {
+    // 1. Set up: the last Sunday in May, with nothing done all week, and every day on the page
+    const save = { ...newSave(1), ...TUESDAY, day: 7 }
+    const days = daysOnThePage(save).filter(day => day !== save.day)
+
+    // 2. Do one thing: read the first line of each empty one, and nothing for a day with something on
+    const lines = days.map(day => whatsOn(village, save, day).length === 0 ? dayWords(save, day).lines[0]! : null)
+    const [over, toCome] = [lines.filter((line, index) => line && days[index]! < save.day), lines.filter((line, index) => line && days[index]! > save.day)]
+
+    // 3. Check: some of each, no two together the same, and a day to come never sounds as if it were over
+    expect([over.length > 2, toCome.length > 3]).toEqual([true, true])
+    expect(lines.filter((line, index) => line !== null && line === lines[index + 1])).toEqual([])
+    expect(over.filter(line => toCome.includes(line))).toEqual([])
   })
 
   it('has the parcel, the market and the stall on their days, in words', () => {

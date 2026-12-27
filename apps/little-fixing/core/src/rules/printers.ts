@@ -1,4 +1,4 @@
-import type { BenchId, Print, Printer, Save, Village, VillageId } from './types'
+import type { BenchId, Job, Print, Printer, Save, Village, VillageId } from './types'
 import { villages } from './villages'
 
 /**
@@ -44,6 +44,14 @@ export function printsOn(job: Printer['job']): Print[] {
     return []
   const { left: _left, takes: _takes, plate, ...print } = job
   return plate ? plate.map(({ print: one }) => one) : [print]
+}
+
+/** What is on a printer with some of it let go of. The rest of a plate goes on printing, and with nothing left the printer is free. */
+export function jobWithout(job: Job, isKept: (print: Print) => boolean): Job | null {
+  if (!job.plate)
+    return isKept(job) ? job : null
+  const plate = job.plate.filter(({ print }) => isKept(print))
+  return plate.length > 0 ? { ...plate[0]!.print, left: job.left, takes: job.takes, plate } : null
 }
 
 /** Everything that is on any of the printers now. */

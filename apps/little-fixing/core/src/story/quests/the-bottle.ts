@@ -9,6 +9,7 @@ export const theBottle: QuestWords = {
     mags('There’s a bottle on the town beach! Letter in it! I saw it from the boat! I waved!'),
     mags('Can’t stop for it, I’d run aground on somebody’s sandcastle! You’ve got the legs for it!'),
   ],
+  asksAgain: [mags('Bottle’s still there! I waved again! I think it waved back! It might have been the tide!')],
   about: 'There’s a bottle on the sand below the high street, with a letter in it.',
   yes: [mags('Good! Bring it here! Don’t read it! Read it a bit!')],
   notNow: [mags('Right you are! It’s got this far without us!')],

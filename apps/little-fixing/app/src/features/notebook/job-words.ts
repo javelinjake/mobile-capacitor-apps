@@ -1,6 +1,6 @@
 import type { Quest, RoomId, Save, Village, VillageId, Who } from '@ld/little-fixing-core'
 import type { Shown } from '@/game/shown'
-import { canFind, everyPart, find, hasBeenTo, hasCracked, inASentence, isDoingAgain, isUnsigned, isVillage, jobState, nextFor, nextForQuest, noteWaiting, questWords, repairsIn, rooms, sceneAhead, stepOf, underWay, villages, wantsAnother, whoElse } from '@ld/little-fixing-core'
+import { canFind, everyPart, find, forAnotherDay, hasBeenTo, hasCracked, inASentence, isDoingAgain, isUnsigned, isVillage, jobState, nextFor, nextForQuest, noteWaiting, questWords, repairsIn, rooms, sceneAhead, stepOf, underWay, villages, wantsAnother, whoElse } from '@ld/little-fixing-core'
 import { lowerFirst } from './places'
 
 /** One job, or one side quest, as the notebook has it. */
@@ -71,16 +71,32 @@ function jobWords(village: Village, save: Save, id: string): Job {
   }
 }
 
+/** Under a job for one more of something that is as good as new. There can be a lot of them once the light is on. */
+const ANOTHER = [
+  'The first one’s as good as new. This one’s to keep it company.',
+  'Nothing’s wrong with the one that’s in. It’s a compliment, really.',
+  'The same again. You know the way.',
+  'One for the drawer. Everybody has a drawer.',
+  'It’s for a friend of theirs. You’re getting talked about.',
+  'You’ve still got the drawing. That’s most of the work done.',
+] as const
+
 function clueFor(village: Village, save: Save, id: string): string {
   const { clue, pieces } = find(village, id)
   if (isDoingAgain(village, save, id))
     return 'What’s in there works. You’d like to do it better.'
   if (wantsAnother(village, save, id))
-    return 'The first one’s as good as new. This one’s to keep it company.'
+    return ANOTHER[everyPart(village).findIndex(part => part.id === id) % ANOTHER.length]!
   const fitted = save.fitted[id]
   if (fitted && hasCracked(village, save, id))
     return `You used ${fitted.plastic}. It’s cracked.`
   return pieces && fitted ? `${clue}. ${fitted.pieces} of ${pieces} pieces are in.` : clue
+}
+
+/** "For another day: The wobbly table with Sunita." So that nothing you said “Not now” to is ever lost sight of. Nothing, when there is none. */
+export function leftForAnotherDay(village: Village, save: Save): string {
+  const left = forAnotherDay(village, save).map(({ id, who }) => `${questWords[id]!.name} with ${who}`)
+  return left.length === 0 ? '' : `For another day: ${left.join(', ')}.`
 }
 
 /** Who else there is to see, and what nobody will tell you about: the note on the floor of the works, or who has gone on ahead. */

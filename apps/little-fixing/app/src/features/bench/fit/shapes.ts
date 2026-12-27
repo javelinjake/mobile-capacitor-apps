@@ -1,29 +1,31 @@
 import type { Stuff } from '@/world/art/mat/carve'
 import type { Mark } from '@/world/art/mat/rounds'
 import { STUFF } from '@/world/art/mat/carve'
-import { cross, hollow, rings, slotted } from '@/world/art/mat/rounds'
+import { cross, hollow, rings, slotted, strands } from '@/world/art/mat/rounds'
 
-/** What each new part goes on, or into, seen end on: the same thing you have just had the callipers round. */
+/** What each new part goes on, or into, seen end on: the same thing you have just had the callipers round. Every part with a `fit` has a line here. */
 
 export interface Goes {
   /** The new part is round the outside of it, or down the inside. */
   how: 'over' | 'into'
   /** What is already there. */
   stuff: Stuff
-  outline: 'round' | 'square' | 'bar' | 'flat'
+  /** A gap is what is between two things side by side: a window and its frame. */
+  outline: 'round' | 'square' | 'bar' | 'flat' | 'gap'
   mark?: Mark
   /** The new part has teeth round it. */
   isGear?: boolean
 }
 
-const { steel, brass, wood, rubber, glass, leaf } = STUFF
+const { steel, brass, wood, rubber, glass, leaf, ivory, blue } = STUFF
 
 const over = (stuff: Stuff, mark?: Mark, outline: Goes['outline'] = 'round'): Goes => ({ how: 'over', stuff, outline, mark })
+const into = (stuff: Stuff, outline: Goes['outline'] = 'round'): Goes => ({ how: 'into', stuff, outline })
 
 const GOES: Record<string, Goes> = {
   'hatch-catch': over(steel),
   'crane-switch': over(steel, slotted),
-  'fender-plugs': { how: 'into', stuff: rubber, outline: 'round' },
+  'fender-plugs': into(rubber),
   'tide-clock-hand': over(brass),
   'reel-handle': over(steel, undefined, 'square'),
   'salt-shaker-lid': over(glass, hollow(0.74, glass[3])),
@@ -39,6 +41,21 @@ const GOES: Record<string, Goes> = {
   'telescope-focus-knob': over(steel, undefined, 'flat'),
   'walking-stick-foot': over(wood, rings),
   'lens-gear': { ...over(steel, hollow(0.3, steel[3])), isGear: true },
+
+  // Side quests.
+  'bottle-stopper': into(glass),
+  'marrow-callipers': over(steel, undefined, 'bar'),
+  'book-rings': into(ivory),
+  'watch-buckle': over(brass),
+
+  // Much Rattling.
+  'cup-rail-caps': over(brass, hollow(0.56, brass[3])),
+  'teapot-lid-ring': into(blue),
+  'window-wedges': into(wood, 'gap'),
+  'lamp-post-collar': over(steel, hollow(0.72, steel[3])),
+  'bell-rope-guide': over(ivory, strands),
+  'drumstick-tips': over(wood, rings),
+  'bell-clapper-collar': over(steel, hollow(0.12, steel[3])),
 }
 
 /** A plain steel pin, for a part nobody has drawn yet. */

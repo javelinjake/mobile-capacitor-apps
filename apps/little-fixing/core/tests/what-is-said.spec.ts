@@ -18,7 +18,7 @@ const walk = roughWalks(village)
 const morningOf = (day: number): Save => ({ ...playThrough(village, walk, KINDS[0]!, 2, day - 1).save, day, minute: EIGHT })
 /** A morning in January, long after the light came back, with the sledge to be asked about and one thing in the notebook that cracked. */
 const january = quiet(60, { minute: EIGHT, asked: ['gate-handle'], fitted: { ...quiet(60).fitted, 'gate-handle': { day: 40, plastic: 'PLA', pieces: 1 } }, seen: scenes.map(({ id }) => id) })
-const MORNINGS: [number, () => Save][] = [[3, () => morningOf(3)], [10, () => morningOf(10)], [30, () => morningOf(30)], [60, () => january]]
+const MORNINGS: [number, () => Save][] = [[3, () => morningOf(3)], [12, () => morningOf(12)], [30, () => morningOf(30)], [60, () => january]]
 
 /** Says yes to one repair, if there is not one in the notebook, and to a side quest. */
 function busy(save: Save): Save {

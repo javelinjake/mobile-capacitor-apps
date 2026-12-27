@@ -12,7 +12,7 @@ import { partWords } from '../story/parts'
 import * as plates from '../story/plates'
 import { isOrAre } from '../story/told'
 import { isOnTheStep, onItsWay, PARCEL_WAITING } from './ordering'
-import { counterOf, needsMore, PATS_SPARE } from './snags'
+import { allBusy, counterOf, needsMore, PATS_SPARE } from './snags'
 
 /** Plates and boxes, as the pages call them, and where they come in what to do next. */
 
@@ -92,6 +92,27 @@ export function boxesToPrint(village: Village, save: Save, workshop: (slot: numb
   if (spool)
     return { words: `You need more ${spool.id} for what you’ve sold`, to: counterOf(spool.soldBy) }
   return hasOneSpare(village, save) ? PATS_SPARE : null
+}
+
+/**
+ * Boxes to lay out or plates in the queue, and nothing to do about them but wait: for a printer, for the van, or for the
+ * money. Null when there are none.
+ */
+export function boxesCanWait(village: Village, save: Save): Next | null {
+  const boxes = boxesToLay(save)
+  if (boxes.length + save.plates.length === 0)
+    return null
+  // Only a plate for a large printer, or a box with nothing left but something big, has to wait for one of those.
+  const isBig = save.plates.every(({ kind }) => kind === 'large') && boxes.every(box => restOf(village, save, box).length === 0)
+  const busy = allBusy(save, isBig)
+  if (busy)
+    return busy
+  const short = [
+    ...save.plates.filter(plate => !plate.finish && save.spools[plate.plastic] < plate.things.length),
+    ...boxes.filter(box => save.spools[box.plastic] < plasticToFinish(village, save, box)),
+  ].map(({ plastic }) => plastic)
+  const coming = short.map(plastic => onItsWay(save, plastic)).find(next => next !== null)
+  return coming ?? (short.length > 0 ? { words: 'Saving up for more plastic', to: null } : null)
 }
 
 /** Something in the box could go on this printer this minute: a plateful of it, or one big thing. */

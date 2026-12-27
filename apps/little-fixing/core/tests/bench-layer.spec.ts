@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { bedOf, cornersSkill, find, heightOf, isGoodLine, LAST_TURN, LAYER, LAYER_STEPS, layerDone, layerSkill, loseLayer, mostlyOff, steadyHand, toSettle, village } from '../src'
 import { saveWith } from './save-with'
 
-const atThePrinter = saveWith({ asked: ['letterbox-flap'], measured: ['letterbox-flap'], skills: { layer: 0 } })
+const atThePrinter = saveWith({ day: 2, asked: ['letterbox-flap'], measured: ['letterbox-flap'], skills: { layer: 0 } })
 const start = { village, save: atThePrinter, part: find(village, 'letterbox-flap'), printer: 'printer-1' }
 /** A frame of a game that draws sixty of them a second. */
 const FRAME = 1000 / 60
@@ -24,7 +24,7 @@ function lineWith(good: number): LayerState {
 describe('the bed', () => {
   it('is the same shape however often you try, and another one on another printer or another day', () => {
     // 1. Set up: a printer today, the same again, the one beside it, and the first one tomorrow
-    const beds = [bedOf(atThePrinter, 'printer-1'), bedOf(atThePrinter, 'printer-1'), bedOf(atThePrinter, 'printer-2'), bedOf({ ...atThePrinter, day: 2 }, 'printer-1')]
+    const beds = [bedOf(atThePrinter, 'printer-1'), bedOf(atThePrinter, 'printer-1'), bedOf(atThePrinter, 'printer-2'), bedOf({ ...atThePrinter, day: 3 }, 'printer-1')]
 
     // 2. Do one thing: compare them
     const [today, again, beside, tomorrow] = beds

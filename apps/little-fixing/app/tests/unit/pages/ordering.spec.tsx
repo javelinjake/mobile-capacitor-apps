@@ -271,7 +271,7 @@ describe('the parcel', () => {
     const list = screen.getByRole('list')
 
     // 3. Check: three spools, one after another, with how much is on each
-    screen.getByText('2 spools of PLA and 1 of silk.')
+    screen.getByText(/^2 spools of PLA and 1 of silk\./)
     expect(within(list).getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual(['PLA9 prints', 'PLA9 prints', 'Silk6 prints'])
     expect(list.className).toContain('lf-sliding')
   })
@@ -285,8 +285,10 @@ describe('the parcel', () => {
     // 2. Do one thing: open one with another still out there
     openPage({ kind: 'parcel', parcel: parcel! }, { save: ON_THE_STEP })
 
-    // 3. Check: it says so
-    screen.getByText('And there’s another on the step.')
+    // 3. Check: it says so, before the spools, where a big parcel cannot push it off the bottom of the page
+    const another = screen.getByText('There’s another on the step.')
+    expect(another.compareDocumentPosition(screen.getByRole('list')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByText('That’s everything you asked for.')).toBeNull()
   })
 
   it('has them all out at once when things should keep still', () => {

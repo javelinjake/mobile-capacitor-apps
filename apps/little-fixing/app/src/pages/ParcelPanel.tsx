@@ -8,7 +8,7 @@ import { useCalm } from '@/lib/use-calm'
 
 /**
  * What was in the parcel, sliding out a spool at a time. It is all on the rack already by the time you see this, so there
- * is nothing to lose by closing it, or by closing the app.
+ * is nothing to lose by closing it, or by closing the app. All of the words come first: a big parcel is longer than the page.
  */
 export function ParcelPanel({ page: { parcel }, shown: { save }, style, play }: PageProps<'parcel'>) {
   const isCalm = useCalm()
@@ -20,7 +20,10 @@ export function ParcelPanel({ page: { parcel }, shown: { save }, style, play }: 
       onClose={play.closePage}
       footer={<button type="button" className="btn btn-primary flex-1" onClick={play.closePage}>Onto the rack</button>}
     >
-      <p>{`${contents(village, parcel)}.`}</p>
+      <p>
+        {`${contents(village, parcel)}. `}
+        <span className="inline-block">{waiting > 0 ? 'There’s another on the step.' : 'That’s everything you asked for.'}</span>
+      </p>
       <ul className={`lf-parcel ${isCalm ? '' : 'lf-sliding'}`}>
         {spoolsIn(village, parcel).map(({ id, icon, name, prints }, index) => (
           <li key={id} style={{ '--lf-turn': index } as CSSProperties}>
@@ -30,7 +33,6 @@ export function ParcelPanel({ page: { parcel }, shown: { save }, style, play }: 
           </li>
         ))}
       </ul>
-      <p>{waiting > 0 ? 'And there’s another on the step.' : 'That’s everything you asked for.'}</p>
     </Panel>
   )
 }

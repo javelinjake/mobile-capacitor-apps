@@ -1,5 +1,7 @@
 import type { Brush } from '../paint'
 import { paintCat } from '../bits'
+import { asItIs, dressNow, snowNow, wildFlowersNow } from '../kit/months'
+import { snowAlong } from '../kit/snow'
 import { box, outlined, picture, PLUM, scatter, shade } from '../paint'
 import { paintPlayer } from '../people'
 import { cloud, sea, sky, sun, sunOnWater } from './sky'
@@ -76,6 +78,13 @@ function hill(brush: Brush, width: number, top: number, deep: number, { grass, r
   }
 }
 
+/** Out at this time of year, or none: they were painted in May. */
+function flowersNow(): readonly [string, string, string] | null {
+  if (dressNow().month === 'May')
+    return ['#FFFFFF', '#FFDD85', '#E8604E']
+  return snowNow() > 0 ? null : wildFlowersNow()
+}
+
 function meadow(brush: Brush, width: number, top: number, bottom: number, you: number) {
   for (let y = top; y < bottom; y += 5) {
     for (let x = 0; x < width; x += 11) {
@@ -84,15 +93,18 @@ function meadow(brush: Brush, width: number, top: number, bottom: number, you: n
         box(brush, roll < 0.3 ? NEAR.dark : NEAR.light, x + Math.floor(scatter(x, y, 332) * 10), y + Math.floor(scatter(x, y, 333) * 5), roll < 0.2 ? 2 : 1, 1)
     }
   }
+  const flowers = flowersNow()
+  if (!flowers)
+    return
   // Three flowers at a time, and none of them under anybody’s feet.
   for (let clump = 0; clump * 46 < width; clump++) {
     const x = clump * 46 + 10 + Math.floor(scatter(clump, 1, 334) * 22)
     const y = top + 14 + Math.floor(scatter(clump, 2, 334) * Math.max(1, bottom - top - 22))
     if (x > you - 46 && x < you + 40)
       continue
-    box(brush, '#FFFFFF', x, y, 2, 2)
-    box(brush, '#FFDD85', x + 5, y + 3, 2, 2)
-    box(brush, '#E8604E', x + 9, y - 2, 2, 2)
+    box(brush, flowers[0], x, y, 2, 2)
+    box(brush, flowers[1], x + 5, y + 3, 2, 2)
+    box(brush, flowers[2], x + 9, y - 2, 2, 2)
   }
 }
 
@@ -110,6 +122,7 @@ function paintHouse(brush: Brush, x: number, feet: number, { width, wall, roof: 
       box(brush, row % 4 === 3 ? dark : tiles, x - out + 1, top - 13 + row, width + out * 2 - 2, 1)
   }
   box(brush, dark, x - 1, top - 1, width + 2, 1)
+  snowAlong(brush, x + 2, top - 12, width - 4, 6)
 }
 
 /** The rock on the right with the lighthouse on it, dark until you have finished. */
@@ -164,7 +177,7 @@ function company(brush: Brush, you: number, feet: number) {
   box(brush, '#F2D2A4', you - 30, feet - 14, 16, 1)
   box(brush, '#FBE9C8', you - 24, feet - 14, 4, 9)
 
-  const { stand } = paintPlayer().up
+  const { stand } = asItIs(paintPlayer).up
   shade(brush, you - 7, feet - 2, 14, 3)
   brush.drawImage(stand, you - Math.floor(stand.width / 2), feet - stand.height)
 

@@ -19,7 +19,8 @@ const HOME: Printer = { id: 'printer-1', kind: 'small', job: null }
 const TRAVELLING: Printer = { id: 'printer-2', kind: 'travelling', job: null }
 const FULL = { PLA: 4, PETG: 4, TPU: 4, ASA: 4, Nylon: 4 }
 
-const wants = (...parts: string[]): Partial<Save> => ({ asked: parts, measured: parts, spools: FULL })
+/** On the second day, which is the first that anybody is asked for a first layer. */
+const wants = (...parts: string[]): Partial<Save> => ({ day: 2, asked: parts, measured: parts, spools: FULL })
 const done = (...parts: string[]): Save['fitted'] => Object.fromEntries(parts.map(part => [part, { day: 1, plastic: 'ASA', pieces: 1 }]))
 
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
