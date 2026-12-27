@@ -7,6 +7,7 @@ import numbers from '../games/apart.json'
 import { dayName, DAYS_IN_A_MONTH } from './calendar'
 import { canGo } from './jobs'
 import { whatShows } from './neat'
+import { rewarded } from './sets'
 
 /**
  * Wednesday is kerb day. Somebody has put something broken outside, with a note on it, and you can take it home and take it
@@ -107,17 +108,18 @@ export function canPutRight(village: Village, save: Save, part: string): boolean
 
 /**
  * A screw or a spring from the jar, instead of printing it all again. It droops, rattles and sticks no more, and one that was
- * going to give way never will. Anything else that is wrong with it is as it was. Its hook stays the colour it is: brass is for one that came out right by itself.
+ * going to give way never will, so it is put right for good, and may be the last thing in its place that was not. Anything else
+ * that is wrong with it is as it was. Its hook stays the colour it is: brass is for one that came out right by itself.
  */
 export function putRight(village: Village, save: Save, part: string): Save {
   if (!canPutRight(village, save, part))
     return save
   const { mistake, ...rest } = save.fitted[part]!
   const fitted = mistake && !isCured(mistake) ? { ...rest, mistake } : rest
-  return {
+  return rewarded(village, {
     ...save,
-    fitted: { ...save.fitted, [part]: fitted },
+    fitted: { ...save.fitted, [part]: { ...fitted, isSteady: true } },
     cracks: save.cracks.filter(crack => crack.part !== part),
     apart: { ...save.apart, jar: save.apart.jar - 1 },
-  }
+  })
 }

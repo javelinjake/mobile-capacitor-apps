@@ -56,7 +56,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     asked: listOf(isText),
     measured: listOf(isText),
     found: listOf(isText),
-    fitted: recordOf(shapeOf({ day: isCount, plastic: isPlastic, pieces: isCount, ...cameOut })),
+    fitted: recordOf(shapeOf({ day: isCount, plastic: isPlastic, pieces: isCount, ...cameOut, isSteady: maybe(oneOf([true])) })),
     lastFitted: recordOf(isCount),
     cracks: listOf(shapeOf({ part: isText, day: isCount, since: maybe(isCount) })),
     printers: listOf(shapeOf({ id: isText, kind: oneOf(['small', 'large', 'travelling']), isNew: maybe(oneOf([true])), job: value => value === null || isJob(value) })),

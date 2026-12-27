@@ -272,6 +272,8 @@ export interface Fitted {
   pieces: number
   isNeat?: true
   mistake?: Mistake
+  /** Something from the jar went in, so the wrong plastic will do. The next one to go in starts again without. */
+  isSteady?: true
 }
 
 /** One thing on a plate: what, whose, where its near left corner is, and the way round it has been turned. */

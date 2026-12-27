@@ -242,7 +242,7 @@ describe('the next thing on the calendar', () => {
 
   it('looks past the end of the page, so that there is one for the last day on it, whatever month it is', () => {
     // 1. Set up: the first morning of every month, by somebody with nowhere to go but the high street
-    const months = Array.from({ length: 12 }, (_, index) => out({ day: index * 7 + 1 }))
+    const months = Array.from({ length: 12 }, (_, index) => out({ day: index * 7 + 1, apart: kerbOver }))
 
     // 2. Do one thing: ask from the last day of next month
     const next = months.map((save) => {

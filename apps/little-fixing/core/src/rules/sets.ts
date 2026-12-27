@@ -66,12 +66,12 @@ function hasOneBadPiece({ cracks, asked, found }: Save, partId: string) {
 
 /**
  * In, with every piece of it, and made of what it should be. The wrong plastic droops and then gives way, so that is not
- * put right until there is a new one in. One that rattles or squeaks is only like that, and it counts.
+ * put right until there is a new one in, or something from the jar holding it up. One that rattles or squeaks is only like that, and it counts.
  */
 export function isPutRight(village: Village, save: Save, partId: string): boolean {
   const { plastic, pieces = 1 } = find(village, partId)
   const fitted = save.fitted[partId]
-  return fitted !== undefined && fitted.pieces >= pieces && fitted.plastic === plastic && !(pieces > 1 && hasOneBadPiece(save, partId))
+  return fitted !== undefined && fitted.pieces >= pieces && (fitted.isSteady === true || fitted.plastic === plastic) && !(pieces > 1 && hasOneBadPiece(save, partId))
 }
 
 /** Every step of it is behind you, and what you made for it is as it should be: or has gone off with somebody, which is as good. */
