@@ -51,6 +51,18 @@ describe('post by cable car', () => {
     expect(words).toEqual(['this evening', 'tomorrow evening', 'on Sunday evening'])
   })
 
+  it('is on the calendar apart from the van, when the last of one and the first of the other come on the same day', () => {
+    // 1. Set up: three spools sent for by van after five the day before it stood still, and three by cable car after five today
+    const byVan = placeOrder(village, { ...rewarded, day: 59, minute: 17 * 60 + 30, rewards: [] }, THREE)
+    const save = placeOrder(village, { ...byVan, day: 60, rewards: [CABLE_POST] }, THREE)
+
+    // 2. Do one thing: read tomorrow’s page
+    const tomorrow = whatsOn(village, save, 61).filter(({ kind }) => kind === 'parcel')
+
+    // 3. Check: one first thing in the morning, and one at seven in the evening
+    expect(tomorrow.map(thing => thing.kind === 'parcel' && [thing.count, thing.minute])).toEqual([[1, 420], [1, 1140]])
+  })
+
   it('comes while the day goes by, always before you can go to bed, so nobody has to tell you in the morning', () => {
     // 1. Set up: an order in at ten, and the first minute that the bed will have you
     const save = placeOrder(village, rewarded, THREE)

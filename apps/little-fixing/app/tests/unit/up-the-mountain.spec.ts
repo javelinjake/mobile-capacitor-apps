@@ -151,6 +151,25 @@ describe('the cable car', () => {
     expect([after, game.shown().room]).toEqual(['top-station', 'great-wobbling'])
   })
 
+  it('does not bring you straight back for tapping it a few times over with Steady lights on', () => {
+    // 1. Set up: on the deck, with no ride to wait for, so the car at the top is under your thumb almost at once
+    const game = fromTheDeck(morning(), { isCalm: () => true })
+    const carHere = () => rooms[game.shown().room].doors.find(({ rides }) => rides)!.at[0]!
+
+    // 2. Do one thing: tap it eight times in under a second, wherever you have got to
+    for (let tap = 0; tap < 8; tap++) {
+      game.session.tap(carHere())
+      game.pass(0.1)
+    }
+    game.pass(3)
+
+    // 3. Check: you are at the top, and one more tap a moment later is a way down
+    const after = game.shown().room
+    game.session.tap(carHere())
+    game.pass(3)
+    expect([after, game.shown().room]).toEqual(['top-station', 'great-wobbling'])
+  })
+
   it('keeps the mountain still while you go from side to side in the car', () => {
     // 1. Set up: two people the same way up in the same wind, one of them on the left and one on the right
     const both = [fromTheDeck(), fromTheDeck()]

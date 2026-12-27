@@ -22,6 +22,8 @@ interface Around {
 /** Seconds to get in or out, and from one step to the next with a direction held down. */
 const ABOARD = 0.4
 const STEPS = 0.24
+/** Seconds after getting out before you can be back in. The car is in the same place on the screen at both ends, and so is a hurried thumb. */
+const A_MOMENT = 0.8
 /** How much of the way across the car you go in a second. */
 const SIDLES = 6
 /** How many tiles further to the right it is by the top. */
@@ -51,6 +53,7 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
   let sinceStep = STEPS
   /** Up is the way in at both ends. Somebody still holding it as they get off is not asking to go straight back. */
   let isStillHolding = false
+  let sinceOff = A_MOMENT
 
   /** What is said, if anything, and then whatever comes next. */
   function hear(outcome: ReturnType<typeof gettingOn>, then: () => void) {
@@ -62,6 +65,7 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
   function getOff(goes: () => void) {
     trip = null
     isStillHolding = true
+    sinceOff = 0
     goes()
   }
 
@@ -93,7 +97,7 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
       const door = doorOn(now.room, tile)
       if (!door?.rides)
         return false
-      if (isStillHolding)
+      if (isStillHolding || sinceOff < A_MOMENT)
         return true
       const way = door.rides
       if (isCalm()) {
@@ -139,6 +143,7 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
     advance(seconds: number) {
       if (thumbs.now() !== 'up')
         isStillHolding = false
+      sinceOff += seconds
       if (!trip || talk.isOn)
         return
       if (stage === 'in') {
