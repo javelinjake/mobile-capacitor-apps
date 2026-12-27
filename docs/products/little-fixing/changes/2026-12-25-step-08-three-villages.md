@@ -95,10 +95,12 @@ The mill pond, the mill, the ferry house. **Perpetua** keeps the mill and is not
 **As built, 27 December 2026.** Settled along the way:
 
 - **You can cross on the ferry.** Osk rows you over while they are on the landing stage, comes to fetch you from the other side, and the ferry goes home by itself. The clock stands still on the way. The bridge at the bottom of the pond is always there, so nobody ever has to wait for it.
-- **What you mend changes the crossing.** With no collar on the oar it goes round once in the middle. Until Osk and Perpetua have made it up it stops a yard short of the mill, with a plank. With the winder in, it goes at any hour, with nobody rowing. With "Steady lights" on the screen fades and you are across.
-- When the flag goes up you see Osk row over, and the ferry waits at the mill until the two of them have said it.
+- **What you mend changes the crossing.** With no collar on the oar it goes round once in the middle. You see everybody on it turn. Until the flag is up it stops a yard short of the mill, with a plank. With the winder in, it goes at any hour, with nobody rowing. With "Steady lights" on the screen fades and you are across.
+- When the flag goes up you stop, the picture goes over the water to Osk and comes back with them, and the ferry waits at the mill until the two of them have said it. Osk always comes by water, whatever they were doing and whatever time it is.
 - **What is meant to turn, turns** the morning after the big gear goes in, or as soon as you have seen the last scene: the wheel, the stones, the churn, the loom, the gramophone, the duck on its post and the roundabout. If the big gear goes in backwards, so does everything on it.
 - **Mill power** is a wire to one printer, which then takes half as long for a print or a plate. It goes to your first printer, and the button on any other printer's page moves it. A print already going gets quicker or slower from where it is. The one you carry has no wire: it has to come with you. Every time the game shows allows for it, and the printer with the wire has a plug and a card on it in your bedroom.
+- **The Longest Night** has a lamp beside everything you mended here too, and Osk, Perpetua and Jory come over on the railcar for it once the last scene is done. They each have something to say to you about it.
+- With one thing in your pocket, the line at the bottom names it in a village only when it goes somewhere you can walk to. With two villages it could send you to the other.
 - Nobody knows how many frogs there are until the wheel turns. There are twelve.
 - **How long it takes.** In 20 games for each kind of player it opens on day 31 for everybody, and doing its eleven as well takes a player from 5.1 hours to 5.4. No month got longer or shorter, and the light still comes on day 46.
 
