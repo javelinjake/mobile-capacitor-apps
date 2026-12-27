@@ -85,5 +85,5 @@ const BREATH = { every: 3.4, lasts: 1.1 }
 /** The puff in front of one mouth. Nobody holds their breath, so with things calm there is none to see. It has gone by the very end of it: there is no fourth picture. */
 export function breathAt(index: number, { now, isCalm }: { now: number, isCalm: boolean }): { frame: number, rise: number } | null {
   const since = (now + index * 1.27) % BREATH.every
-  return isCalm || since >= BREATH.lasts ? null : { frame: Math.floor(since / BREATH.lasts * 3), rise: Math.round(since * 4) }
+  return isCalm || since >= BREATH.lasts ? null : { frame: Math.min(2, Math.floor(since / BREATH.lasts * 3)), rise: Math.round(since * 4) }
 }

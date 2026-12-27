@@ -3,6 +3,7 @@ import type { BenchId, FinishId, Job, PlasticId, Print, Printer, Save, Village, 
 import { minutesStanding } from '../bench/plate'
 import { cameOut } from '../bench/settling'
 import { minutesLaid } from '../bench/way'
+import { FOR_A_BIG_DAY, putByForTheDay, toMakeForADay } from './big-day-prints'
 import { intoBoxes, stillToLay } from './boxes'
 import { QUIET_FROM } from './calendar'
 import { FINISHES_ARE, isLumpyNow, takenOff } from './finishes'
@@ -131,12 +132,15 @@ function isBigInABox(village: Village, save: Save, boxId: string, item: string) 
 
 /**
  * Prints one copy to sell, by itself, in the plastic the first was made in. For the stall, once there is one, or for the box
- * called `whoFor` when it is a big thing: everything else in a box goes on a plate. `finish` is for something prettier.
+ * called `whoFor` when it is a big thing: everything else in a box goes on a plate. `finish` is for something prettier. What
+ * you make for a big day starts here too, with `big-day`: nobody pays for it, but nobody measured anything either.
  */
 export function startSale(village: Village, save: Save, printerId: string, item: string, whoFor: string, finish?: FinishId): Save {
-  const isWanted = whoFor === FOR_THE_STALL
-    ? hasStall(save) && forSale(village, save).some(({ id }) => id === item)
-    : isBigInABox(village, save, whoFor, item)
+  const isWanted = whoFor === FOR_A_BIG_DAY
+    ? toMakeForADay(save).some(({ id }) => id === item)
+    : whoFor === FOR_THE_STALL
+      ? hasStall(save) && forSale(village, save).some(({ id }) => id === item)
+      : isBigInABox(village, save, whoFor, item)
   if (!isWanted || (finish && !canHaveAFinish(village, save, item, whoFor)) || whyNotSale(village, save, printerId, item, finish))
     return save
   return start(village, save, printerId, { part: item, plastic: salePlastic(village, save, item), for: whoFor, ...(finish ? { finish } : {}), ...(isLumpyNow(save, finish) ? { isLumpy: true } : {}) }, saleMinutes(village, save, item, printerId))
@@ -186,10 +190,11 @@ export function runPrinters(village: Village, save: Save, minutes: number): Save
     done.push(...printsOn(printer.job).map(print => print.bench || print.for ? print : { ...print, printer: printer.id }))
     return { ...printer, job: null }
   })
-  const after = { ...save, printers }
+  const after = putByForTheDay({ ...save, printers }, done)
   if (done.length === 0)
     return after
   const spares = done.filter(isForTheBox(save))
   const jobs = done.filter(print => print.for === undefined && !spares.includes(print))
-  return intoTheBox(village, intoBoxes({ ...after, shelf: [...save.shelf, ...jobs] }, done.filter(print => !spares.includes(print) && !jobs.includes(print))), spares)
+  const boxed = done.filter(print => !spares.includes(print) && !jobs.includes(print) && print.for !== FOR_A_BIG_DAY)
+  return intoTheBox(village, intoBoxes({ ...after, shelf: [...save.shelf, ...jobs] }, boxed), spares)
 }

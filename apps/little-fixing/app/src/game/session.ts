@@ -1,4 +1,4 @@
-import type { Direction, Outcome, Save, Tile } from '@ld/little-fixing-core'
+import type { Direction, Outcome, RoomId, Save, Standing, Tile } from '@ld/little-fixing-core'
 import type { Stall } from './evening'
 import type { Kept } from './kept'
 import type { Now } from './now'
@@ -63,7 +63,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
   })
   const inFront = createInFront({ village, now, walker, cast, way })
   const { look } = inFront
-  const happening = createHappening({ village, now, walker, cast, pages, talk, way, look, onFit, cross, isCrossing })
+  const happening = createHappening({ village, now, walker, cast, pages, talk, way, look, onFit, cross, isCrossing, walkTo })
   const { say, apply, playDue } = happening
   const doors = createDoors({ now, walker, cast, fade, tram, look, playDue })
   const crossing = createCrossing({ village, now, walker, cast, doors, look, playDue, isCalm })
@@ -72,7 +72,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
   const hours = createHours({ village, now, walker, cast, tram, stall, look, apply, nodOff: mornings.nodOff })
   const hands = createHands({ village, now, roll, thumbs, walker, cast, pages, fade, talk, stall, crossing, inFront, apply, playDue })
 
-  // Your feet need all of these, and all of these need your feet. So does the end of a talk.
+  // Your feet need all of these, and all of these need your feet. So do the end of a talk, and a day that ends somewhere else.
   function goThrough(tile: Tile) {
     return doors.goThrough(tile)
   }
@@ -90,6 +90,12 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
   }
   function isCrossing() {
     return crossing.comesFirst()
+  }
+  function walkTo(to: RoomId, place: Standing, halfway: () => void) {
+    doors.fadeThrough(() => {
+      halfway()
+      doors.goTo(to, place)
+    })
   }
   function talkIsOver() {
     look()

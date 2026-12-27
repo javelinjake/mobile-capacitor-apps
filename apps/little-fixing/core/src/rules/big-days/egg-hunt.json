@@ -1,0 +1,38 @@
+{
+  "host": "Marta",
+  "comes": [
+    { "who": "Marta", "room": "street", "at": [12, 17], "facing": "down" },
+    { "who": "Wren", "room": "street", "at": [11, 17], "facing": "down" },
+    { "who": "Bea", "room": "street", "at": [11, 16], "facing": "down", "once": "much-rattling-mended" },
+    { "who": "Kit", "room": "street", "at": [10, 16], "facing": "down" },
+    { "who": "Mrs Lall", "room": "street", "at": [18, 11], "facing": "up" },
+    { "who": "Arthur", "room": "street", "at": [34, 11], "facing": "down" },
+    { "who": "Fitz", "room": "street", "at": [32, 17], "facing": "down" },
+    { "who": "Len", "room": "street", "at": [17, 17], "facing": "down" },
+    { "who": "Bex", "room": "street", "at": [16, 11], "facing": "left" },
+    { "who": "Sunita", "room": "street", "at": [10, 11], "facing": "down" },
+    { "who": "Pat", "room": "street", "at": [4, 11], "facing": "right" },
+    { "who": "Dev", "room": "street", "at": [29, 11], "facing": "left" },
+    { "who": "Joyce", "room": "street", "at": [16, 17], "facing": "down" },
+    { "who": "Noor", "room": "street", "at": [39, 11], "facing": "left" },
+    { "who": "Mags", "room": "street", "at": [25, 17], "facing": "left" },
+    { "who": "Tomasz", "room": "street", "at": [38, 17], "facing": "left" },
+    { "who": "Ida", "room": "street", "at": [36, 17], "facing": "down" }
+  ],
+  "things": [
+    { "id": "rug", "room": "street", "at": [13, 18, 2, 1], "tap": [13, 17, 2, 1], "starts": true },
+    { "id": "egg-box", "room": "street", "at": [9, 10, 1, 1], "tap": [9, 10, 1, 1] }
+  ],
+  "prints": [
+    { "id": "eggs-bright", "name": "Six bright eggs", "plastic": "PLA", "minutes": 40 },
+    { "id": "eggs-clear", "name": "Six clear eggs", "plastic": "PETG", "minutes": 50 },
+    { "id": "eggs-bouncy", "name": "Six bouncy eggs", "plastic": "TPU", "minutes": 60 }
+  ],
+  "takes": { "minutes": 60, "seconds": 170 },
+  "ends": {
+    "everybody": [{ "finish": "glow" }, { "spool": "PETG" }, { "spool": "PLA" }],
+    "two": [{ "spool": "PETG" }, { "spool": "PLA" }],
+    "one": [{ "spool": "PLA" }],
+    "june": [{ "stamps": 3 }]
+  }
+}

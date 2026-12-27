@@ -1,0 +1,27 @@
+{
+  "host": "Mags",
+  "comes": [
+    { "who": "Mags", "room": "harbour", "at": [25, 20], "facing": "right" },
+    { "who": "Kit", "room": "harbour", "at": [37, 20], "facing": "left" },
+    { "who": "Noor", "room": "harbour", "at": [27, 19], "facing": "down" },
+    { "who": "Dov", "room": "harbour", "at": [30, 19], "facing": "down" },
+    { "who": "Joyce", "room": "harbour", "at": [33, 19], "facing": "down" },
+    { "who": "Fitz", "room": "harbour", "at": [36, 19], "facing": "down" },
+    { "who": "Len", "room": "harbour", "at": [28, 21], "facing": "up" },
+    { "who": "Sunita", "room": "harbour", "at": [31, 21], "facing": "up" },
+    { "who": "Bex", "room": "harbour", "at": [34, 21], "facing": "up" },
+    { "who": "Mrs Lall", "room": "harbour", "at": [36, 21], "facing": "up" }
+  ],
+  "things": [
+    { "id": "table", "room": "harbour", "at": [26, 20, 11, 1], "tap": [26, 19, 11, 1], "starts": true },
+    { "id": "pot", "room": "harbour", "at": [24, 18, 1, 1] }
+  ],
+  "prints": [{ "id": "table-rings", "name": "Twelve rings, to go under table legs", "plastic": "PLA", "minutes": 30 }],
+  "takes": { "minutes": 40, "seconds": 150 },
+  "ends": {
+    "gravy": [{ "finish": "silk" }],
+    "mats": [{ "spool": "PETG" }],
+    "spilt": [{ "stamps": 2 }],
+    "left": []
+  }
+}

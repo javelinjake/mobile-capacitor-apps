@@ -100,6 +100,18 @@ describe('sleeping in', () => {
     expect(after).toBeGreaterThan(14)
   })
 
+  it('is there again on a big day as soon as you have done your part, and not while you are half way through it', () => {
+    // 1. Set up: the evening of the Long Table, half way through your part and then done
+    const [half, done] = [{ year: 1, went: 'gravy', isGoing: true }, { year: 1, went: 'gravy' }].map(been => quiet(13, [], { minute: 19 * 60, bigDays: { 'long-table': been } } as Partial<Save>))
+
+    // 2. Do one thing: look at the bed
+    const offers = [half!, done!].map(save => sleepsInUntil(village, save))
+
+    // 3. Check: only when it is behind you, though everybody else is still at the table
+    expect(offers[0]).toBeNull()
+    expect(offers[1]).toBeGreaterThan(14)
+  })
+
   it('is not offered when there is anything on, and then it changes nothing', () => {
     // 1. Set up: a job in the notebook, somebody asking, a scene you have not had, and the light about to come on
     const saves = [

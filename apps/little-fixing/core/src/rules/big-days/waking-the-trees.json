@@ -1,0 +1,31 @@
+{
+  "host": "Joyce",
+  "comes": [
+    { "who": "Joyce", "room": "allotments", "at": [33, 11], "facing": "left" },
+    { "who": "Fitz", "room": "allotments", "at": [29, 11], "facing": "right" },
+    { "who": "Len", "room": "allotments", "at": [28, 9], "facing": "down" },
+    { "who": "Pat", "room": "allotments", "at": [25, 9], "facing": "down" },
+    { "who": "Wren", "room": "allotments", "at": [33, 9], "facing": "left" },
+    { "who": "Marta", "room": "allotments", "at": [23, 11], "facing": "right" },
+    { "who": "Dev", "room": "allotments", "at": [24, 12], "facing": "left" },
+    { "who": "Sunita", "room": "allotments", "at": [27, 11], "facing": "right" },
+    { "who": "Mrs Lall", "room": "allotments", "at": [34, 12], "facing": "up" },
+    { "who": "Bex", "room": "allotments", "at": [25, 11], "facing": "right" },
+    { "who": "Arthur", "room": "allotments", "at": [18, 10], "facing": "right" },
+    { "who": "Tomasz", "room": "allotments", "at": [23, 9], "facing": "down" },
+    { "who": "Ida", "room": "allotments", "at": [38, 10], "facing": "up" },
+    { "who": "Bea", "room": "allotments", "at": [29, 9], "facing": "down", "once": "much-rattling-mended" }
+  ],
+  "things": [
+    { "id": "trees", "room": "allotments", "at": [30, 11, 3, 1], "tap": [30, 9, 3, 2], "starts": true },
+    { "id": "toast", "room": "allotments", "at": [21, 12, 2, 1], "tap": [21, 11, 2, 1] }
+  ],
+  "prints": [{ "id": "tree-rattle", "name": "A rattle for the trees", "plastic": "PLA", "minutes": 35 }],
+  "takes": { "minutes": 45, "seconds": 130 },
+  "ends": {
+    "all": [{ "finish": "glow" }, { "spool": "PLA" }, { "spool": "PETG" }],
+    "most": [{ "spool": "PLA" }, { "spool": "PETG" }],
+    "one": [{ "spool": "PLA" }],
+    "none": [{ "spool": "PLA" }]
+  }
+}

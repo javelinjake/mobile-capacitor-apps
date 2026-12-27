@@ -1,6 +1,7 @@
 import type { ApartSound } from './small-apart'
 import type { BeachSound } from './small-beach'
 import type { BenchSound } from './small-bench'
+import type { BigDaySound } from './small-big-days'
 import type { CreakSound } from './small-creak'
 import type { HouseSound } from './small-house'
 import type { PierSound } from './small-pier'
@@ -10,6 +11,7 @@ import { addCall, addHush, away } from './draw'
 import { APART_DRAWINGS } from './small-apart'
 import { BEACH_DRAWINGS } from './small-beach'
 import { BENCH_DRAWINGS } from './small-bench'
+import { BIG_DAY_DRAWINGS } from './small-big-days'
 import { CREAK_DRAWINGS } from './small-creak'
 import { HOUSE_DRAWINGS } from './small-house'
 import { PIER_DRAWINGS } from './small-pier'
@@ -166,7 +168,7 @@ const STEPS: Record<Ground, (foot: number) => Drawing> = {
   sand: foot => step({ hertz: 110, gain: 0.015 }, { hertz: 1500, gain: 0.03, seconds: 0.08 }, foot),
 }
 
-export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'stamp' | 'van' | 'parcel' | 'horn' | 'train' | 'cups' | 'bong' | `step-${Ground}` | BenchSound | ApartSound | BeachSound | CreakSound | HouseSound | PierSound | PlateSound
+export type SmallSound = 'click' | 'beep' | 'page' | 'coin' | 'door' | 'tram-bell' | 'drawer' | 'callipers' | 'stamp' | 'van' | 'parcel' | 'horn' | 'train' | 'cups' | 'bong' | `step-${Ground}` | BenchSound | ApartSound | BeachSound | BigDaySound | CreakSound | HouseSound | PierSound | PlateSound
 
 /** What there is to load, by name. A step has two, one for each foot. */
 export const DRAWINGS: Readonly<Record<string, Drawing>> = {
@@ -192,6 +194,7 @@ export const DRAWINGS: Readonly<Record<string, Drawing>> = {
   ...HOUSE_DRAWINGS,
   ...PIER_DRAWINGS,
   ...PLATE_DRAWINGS,
+  ...BIG_DAY_DRAWINGS,
   ...Object.fromEntries(GROUNDS.flatMap(ground => [0, 1].map(foot => [footstep(ground, foot), STEPS[ground](foot)]))),
 }
 

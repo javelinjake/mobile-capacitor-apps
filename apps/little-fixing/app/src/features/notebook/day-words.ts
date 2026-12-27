@@ -1,5 +1,5 @@
 import type { MonthSoFar, OnADay, Pitch, Regular, RoomId, Save } from '@ld/little-fixing-core'
-import { areaName, clockWords, DAY_STARTS, dayName, find, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, questWords, rooms, told, village, whatsOn, whichMorning, whoIsAt } from '@ld/little-fixing-core'
+import { areaName, bigDayInShort, bigDaysSoon, broughtTo, clockWords, DAY_STARTS, dayName, find, forADay, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, questWords, rooms, told, toMakeForADay, village, whatsOn, whichMorning, whoIsAt } from '@ld/little-fixing-core'
 import { afterAWord } from './job-words'
 import { lowerFirst } from './places'
 
@@ -32,14 +32,30 @@ const REGULARS: Partial<Record<Regular['reward'], { words: string, inShort: stri
 /** There is one on the pier, and one in a village that has taken to you. */
 const yourStall = (area: Pitch['area']) => area === 'pier' ? 'your stall on the pier' : `your table at ${areaName(village, area)}`
 
+/** "You went. The gravy got all the way." */
+const wentWords = (save: Save, id: string) => ['You went.', bigDayInShort(save, id) ?? []].flat().join(' ')
+
+/** What there is to print for a big day that is nearly here, or that you have. */
+function toMakeWords(save: Save, id: string): string {
+  if (!bigDaysSoon(save).some(({ big }) => big.id === id))
+    return ''
+  const first = toMakeForADay(save).find(({ id: item }) => forADay(item)!.day === id)
+  const made = broughtTo(save, id)
+  if (made)
+    return ` You’ve printed ${forADay(made)!.carry} for it.`
+  return first ? ` You could print ${forADay(first.id)!.carry} for it.` : ''
+}
+
 /** One thing on a day, in a line or two. */
 function lineFor(thing: OnADay, save: Save, day: number): string {
   switch (thing.kind) {
     case 'big-day': {
       const { big, isOver, youWent, noWay } = thing
       if (isOver)
-        return `${big.name}. ${youWent ? 'You went.' : `It’s been and gone, and it’ll be round again next ${big.month}.`}`
-      return `${big.name}. ${capital(inASentence(rooms[big.room].name))}, ${clockWords(big.opens)} to ${clockWords(big.closes)}.${noWay ? NO_WAY[noWay] : ''}`
+        return `${big.name}. ${youWent ? wentWords(save, big.id) : `It’s been and gone, and it’ll be round again next ${big.month}.`}`
+      if (youWent)
+        return `${big.name}. ${wentWords(save, big.id)}`
+      return `${big.name}. ${capital(inASentence(rooms[big.room].name))}, ${clockWords(big.opens)} to ${clockWords(big.closes)}.${noWay ? NO_WAY[noWay] : toMakeWords(save, big.id)}`
     }
     case 'place':
       return `The first day ${inASentence(areaName(village, thing.area))} can open. ${thing.needs ? `It needs ${theThing(thing.needs)}.` : `See ${thing.who} about it.`}${thing.needsTicket ? ' It’s past the tram, so it needs the ticket as well.' : ''}`

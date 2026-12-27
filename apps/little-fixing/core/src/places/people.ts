@@ -1,5 +1,6 @@
 import type { Save, Village, Who } from '../rules/types'
 import type { RoomId, Standing, Stay } from './types'
+import { bigDayFor } from '../rules/big-day-prints'
 import { helpers } from '../rules/helpers'
 import { find } from '../rules/items'
 import { asksToday, canGo, isForJob } from '../rules/jobs'
@@ -9,6 +10,7 @@ import { hasBeenTo, isVillageOpen, villageOfPerson } from '../rules/villages'
 import { partWords } from '../story/parts'
 import { scenes } from '../story/scenes'
 import { isNightOfTheLight, isRedBoatOut, wrenIsAsleep } from '../story/when'
+import { placeAtTheBigDay } from './big-days'
 import { partyPlaces } from './party'
 import { rooms } from './rooms'
 import { villageDays } from './villages'
@@ -26,6 +28,11 @@ const workshop = (save: Save): RoomId => save.place.startsWith('works') ? 'works
 function isMindingTheStall(save: Save): boolean {
   const pitch = pitchToday(save)
   return pitch?.area === 'pier' && save.minute >= pitch.opens && save.minute < pitch.closes && !isNightOfTheLight(save)
+}
+/** The stall is hers from when it opens, so she is a little late putting out the lamps for the Longest Night, and first away from the Fete. While a big day is on, she is at that. */
+function isTiedToTheStall(save: Save): boolean {
+  const today = bigDayFor(save, save.day)?.big
+  return isMindingTheStall(save) && !(today && save.minute >= today.opens && save.minute < today.closes)
 }
 const helps = (who: Who) => (save: Save, village: Village) => helpers(village, save).includes(who)
 const isDown = isIn('walking-stick-foot')
@@ -200,7 +207,12 @@ export function whereIs(village: Village, save: Save, who: Who, here?: RoomId): 
   if (isAway[who]?.(save, village))
     return null
   const stay = days[who].findLast(({ from, when }) => save.minute >= from && (!when || when(save, village)))!
-  return besideIt(village, save, who) ?? { room: stay.room, ...rooms[stay.room].spots[stay.spot]! }
+  // Only somebody you could have met: nobody comes down off the pier before there is a way up on to it.
+  const isWorking = who === 'Bex' && isTiedToTheStall(save)
+  const outing = !isWorking && canGo(save, rooms[stay.room].area) ? placeAtTheBigDay(save, who, room => canGo(save, rooms[room].area)) : null
+  if (outing?.isHost)
+    return outing
+  return besideIt(village, save, who) ?? outing ?? { room: stay.room, ...rooms[stay.room].spots[stay.spot]! }
 }
 
 /** The spot for one of the people called to something, by their place in the list. Nothing for somebody who is not in it. */
