@@ -183,11 +183,11 @@ export function createCushionPainter(plan: CushionPlan, save: Save, cushion: fet
 
     const foot = height - 12
     if (eye) {
-      // Pencil, on the edge of the paper.
-      for (let x = onTheStrip(eye.from); x <= onTheStrip(eye.to); x++)
-        box(brush, x % 3 === 0 ? '#6B6280' : '#A79FB8', x, foot - 2 + (x % 2), 1, 2)
-      for (const at of [eye.from, eye.to])
-        box(brush, '#6B6280', onTheStrip(at), foot - 5, 1, 6)
+      // A bit of paper along the top of the strip, from here to there, shaded in with a pencil.
+      const [from, to] = [onTheStrip(eye.from), onTheStrip(eye.to)]
+      outlined(brush, CREAM, from, foot - 6, to - from + 1, 7)
+      for (let x = from + 2; x < to - 1; x++)
+        box(brush, '#8D82A3', x, foot - 5 + (to - x) % 5, 1, 1)
     }
     guesses.forEach(({ who, says: said }, index) => {
       const x = onTheStrip(said)
