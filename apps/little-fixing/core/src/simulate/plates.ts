@@ -10,6 +10,7 @@ import { stillToPrint } from '../rules/jobs'
 import { fillForMe, layOut, nextPlateFor, repairsToLay, restOf, startPlate, theGoodWay, withSpareSquares } from '../rules/plates'
 import { ownPrinters, plateSize } from '../rules/printers'
 import { hasStall, startSale } from '../rules/printing'
+import { plasticFor } from './kinds'
 
 /** What each kind of player does about boxes: how they lay them out, and when a plate goes on. */
 
@@ -29,12 +30,12 @@ export function printersForPlates(village: Village, save: Save): Printer[] {
   return free.toSorted((a, b) => Number(a.kind === 'large') - Number(b.kind === 'large')).slice(isWaiting ? 1 : 0)
 }
 
-/** A repair that no printer has got to goes in a corner of a plate, if there is one that makes it no taller. In the plastic that suits it, or not at all. */
-function withRepairs(village: Village, save: Save, laying: Laying): Laying {
+/** A repair that no printer has got to goes in a corner of a plate, if there is one that makes it no taller. In the plastic they would have picked for it by itself, right or wrong, or not at all. */
+function withRepairs(village: Village, save: Save, kind: Kind, laying: Laying): Laying {
   const things = [...laying.things]
   for (const repair of repairsToLay(village, save)) {
     const rows = rowsTaken(plateSize(village, save, laying.kind), things)
-    const block = find(village, repair.item).plastic === laying.plastic ? waysRound(repair.block).find(way => way[2] <= tallest(things) && roomFor(rows, way)) : undefined
+    const block = plasticFor(village, kind, repair.item) === laying.plastic ? waysRound(repair.block).find(way => way[2] <= tallest(things) && roomFor(rows, way)) : undefined
     if (block)
       things.push({ ...repair, ...roomFor(rows, block)!, block })
   }
@@ -42,7 +43,8 @@ function withRepairs(village: Village, save: Save, laying: Laying): Laying {
 }
 
 /** The plates this player would make of what is left of a box, or nothing when it is one they leave alone. */
-function platesFor(village: Village, save: Save, { plates }: Kind, box: Box): Laying[] {
+function platesFor(village: Village, save: Save, kind: Kind, box: Box): Laying[] {
+  const { plates } = kind
   if (plates === 'none')
     return []
   const hasLarge = ownPrinters(save).some(({ kind }) => kind === 'large')
@@ -51,7 +53,7 @@ function platesFor(village: Village, save: Save, { plates }: Kind, box: Box): La
     return asItComes
   const best = plates === 'well' ? theGoodWay(village, save, box) : []
   const [first, ...rest] = best.length > 0 ? best : asItComes
-  return first ? [plates === 'well' ? withRepairs(village, save, first) : first, ...rest].map(laying => withSpareSquares(village, save, laying)) : []
+  return first ? [plates === 'well' ? withRepairs(village, save, kind, first) : first, ...rest].map(laying => withSpareSquares(village, save, laying)) : []
 }
 
 const needs = (layings: readonly Laying[]) => layings.reduce((sum, { things }) => sum + things.length, 0)

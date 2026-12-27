@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
-import { BEDTIME, dayName, isAnythingWaiting, pounds, sitDown, sleepsInUntil, told, village } from '@ld/little-fixing-core'
+import { BEDTIME, dayName, isAnythingWaiting, isCatIn, pounds, sitDown, sleepsInUntil, told, village } from '@ld/little-fixing-core'
 import { useCallback } from 'react'
 import { printingWords, takingsLines, worthKnowing } from '@/features/board/bedtime-words'
 import { MovingPicture } from '@/features/board/MovingPicture'
@@ -78,6 +78,7 @@ function Bedroom({ save }: { save: Save }) {
     const paint = setBedroom(save)
     return (brush: CanvasRenderingContext2D, now: number, isCalm: boolean) => paint(brush, save, now, isCalm)
   }, [save])
-  const label = save.minute >= BEDTIME ? 'You, asleep in your room, with the lamp on and the cat on the rug' : 'Your room by day, with the bed made and the cat on the rug'
+  const cat = `the cat on the ${isCatIn(save) ? 'end of the bed' : 'rug'}`
+  const label = save.minute >= BEDTIME ? `You, asleep in your room, with the lamp on and ${cat}` : `Your room by day, with the bed made and ${cat}`
   return <MovingPicture {...BEDROOM} label={label} getPaint={getPaint} />
 }

@@ -48,6 +48,10 @@ const GOES: Record<string, Goes> = {
   'book-rings': into(ivory),
   'watch-buckle': over(brass),
 
+  // Your house.
+  'door-stop': into(wood, 'gap'),
+  'bath-plug': into(steel),
+
   // Much Rattling.
   'cup-rail-caps': over(brass, hollow(0.56, brass[3])),
   'teapot-lid-ring': into(blue),

@@ -1,7 +1,9 @@
 import type { VillageId } from '@ld/little-fixing-core'
+import type { Dress } from '@/world/art/kit/months'
 import type { Brush } from '@/world/art/paint'
 import { TONES } from '@/world/art/kit/colours'
 import { grass } from '@/world/art/kit/ground'
+import { asItIs, wearing } from '@/world/art/kit/months'
 import { flowers, paintHedge } from '@/world/art/kit/nature'
 import { box, outlined, picture, PLUM } from '@/world/art/paint'
 import { paintPlayer, PERSON } from '@/world/art/people'
@@ -18,6 +20,8 @@ export interface StripLook {
   /** Until you have been there it is in the shade, like anywhere else you have not been. */
   hasBeen: boolean
   isHere: boolean
+  /** The month and the weather, the same as on the map above it. */
+  dress: Dress
 }
 
 function paint(brush: Brush, { id, hasBeen, isHere }: StripLook) {
@@ -38,7 +42,7 @@ function paint(brush: Brush, { id, hasBeen, isHere }: StripLook) {
   if (!hasBeen)
     inTheShade(brush)
   if (isHere)
-    brush.drawImage(paintPlayer().down.stand, middle + 22 - PERSON.width / 2, GROUND + 7 - PERSON.height)
+    brush.drawImage(asItIs(paintPlayer).down.stand, middle + 22 - PERSON.width / 2, GROUND + 7 - PERSON.height)
 }
 
 /** Where it stops. */
@@ -58,11 +62,11 @@ function inTheShade(brush: Brush) {
   brush.restore()
 }
 
-export const drawStrip = (look: StripLook) => picture(STRIP.width, STRIP.height, brush => paint(brush, look))
+export const drawStrip = (look: StripLook) => wearing(look.dress, () => picture(STRIP.width, STRIP.height, brush => paint(brush, look)))
 
 const painted = new Map<string, string>()
 
-/** One village’s strip as a picture address. There are never more than three looks to one, so all of them are kept. */
+/** One village’s strip as a picture address. It has a few looks a month, so all of them are kept. */
 export function stripUrl(look: StripLook): string {
   const key = JSON.stringify(look)
   if (!painted.has(key))

@@ -7,6 +7,7 @@ import { hookedOut, isMinded, toldAfter } from '../src/play/games'
 import { labelFor, press } from '../src/play/press'
 import { sleepsInUntil } from '../src/play/sleeping-in'
 import { talkTo } from '../src/play/talk'
+import { allHeard } from '../src/rules/house'
 import { village } from '../src/rules/village'
 import { HAS_A_GO, KINDS, playThrough, roughWalks } from '../src/simulate'
 import { afterAGo, bathOf, duckLines, gameOffers, gameTalk, mistakeLook, nobodySays, partWords, scenes, theySay } from '../src/story'
@@ -96,8 +97,8 @@ describe('the two machines on the pier', () => {
   })
 
   it('never keep you out of bed: a free go is nothing to get up for', () => {
-    // 1. Set up: a village where everything is mended, every scene has played and every side quest is over, with today's goes waiting and without
-    const nothingOn: Partial<Save> = { fitted: fitted(...village.parts.map(({ id }) => id)), seen: scenes.map(({ id }) => id), quests: questsOver }
+    // 1. Set up: a village where everything is mended, every scene has played, every side quest is over and whatever went in the house has been heard, with today's goes waiting and without
+    const nothingOn: Partial<Save> = { fitted: fitted(...village.parts.map(({ id }) => id)), seen: [...scenes.map(({ id }) => id), ...allHeard(village)], quests: questsOver }
     const saves = [onThePier({ ...nothingOn, day: 22 }), onThePier({ ...nothingOn, day: 22, goes: goes('duck', 22) })]
 
     // 2. Do one thing: see how long the bed says you can sleep in

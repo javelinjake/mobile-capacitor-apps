@@ -4,7 +4,9 @@ import { bigDayOn } from '../rules/big-days'
 import { BEDTIME, DAY_STARTS, FULL_DAY } from '../rules/calendar'
 import { passTime, sleep, withNewJobs } from '../rules/day'
 import { fillsTheBox } from '../rules/helpers'
+import { newsAtHome } from '../rules/house'
 import { canGo } from '../rules/jobs'
+import { isPartyTonight, PARTY } from '../rules/party'
 import { runPrinters } from '../rules/printing'
 import { hasStallToCome, pitchToday } from '../rules/stall'
 import { lit, seen } from '../story/when'
@@ -34,14 +36,17 @@ const isParcelDue = ({ deliveries, day }: Save) => deliveries.some(delivery => d
 
 /**
  * Something to get up for: a job in the notebook, somebody after a word, the next part of the story, a parcel, a big day,
- * a stall with something to sell on it, or a side quest. Somebody with a new one is after a word like anybody else, until
- * you say "Not now": then nobody’s gets you up for a few mornings, and never again for one you have turned down twice.
+ * a stall with something to sell on it, a bang downstairs, everybody coming round, or a side quest. Somebody with a new
+ * one is after a word like anybody else, until you say "Not now": then nobody’s gets you up for a few mornings, and never
+ * again for one you have turned down twice.
  */
 function hasSomethingOn(village: Village, save: Save): boolean {
   return save.asked.length > 0
     || hasSomewhereToGo(village, save)
     || isParcelDue(save)
     || isBigDayOn(save)
+    || newsAtHome(village, save) !== null
+    || (isPartyTonight(save) && !save.seen.includes(PARTY))
     || hasStallToCome(village, save)
     || sceneIn(village, save, 'bedroom') !== null
     || sceneAhead(village, save) !== null

@@ -30,9 +30,9 @@ Now and then the tide leaves something that is not for melting. There are 24, an
 
 **How often.** Four mornings in every seven have a find on them, and the dice say which. The tide has its own order for the 18 and goes round it, so you never get one twice until you have all of them, and never the same one twice in a week. Somebody who goes along five days in seven has all 18 by the end of the year in every one of 200 villages, and four days in seven does it in 95 of every 100.
 
-**The sandbank.** Five or six things a morning and nine when it blows, bigger, so each counts as two for the belt, and a find on three mornings in seven. Mags rows you out once the harbour's present is yours (step 8 gives it). Until then her dinghy is tied up at the edge of the beach.
+**The sandbank.** Five or six things a morning and nine when it blows, bigger, so each counts as two for the belt, and a find on three mornings in seven. Mags rows you out once everything at the harbour is put right, side quests and all (step 6). Until then her dinghy is tied up at the edge of the beach.
 
-**What it does to the year.** Nothing opens a day sooner or later for it. Somebody who goes along four mornings a month and sorts what they find makes 3.7 hours of play into 4.0, and the light still comes on day 46 (`simulate`, 200 games of 200 finished).
+**What it does to the year.** Nothing opens a day sooner or later for it. Somebody who goes along four mornings a month and sorts what they find makes 4.4 hours of play into 4.7, and the light still comes on day 46 (`simulate`, 200 games of 200 finished).
 
 ## Taking things apart
 
@@ -71,7 +71,7 @@ Each is a list of layers in `core/src/games/apart.ts`. `check` proves each one c
 
 Olwen and Mr Cole say something as you turn away, one of three things for each way it can end, and have something to say about it later in the day. A go you have not had they mention now and then, never every time. When whoever runs it is not there, there is something to read instead.
 
-The rules are in `core/src/games` with every number in `numbers.json`, the words in `core/src/story/games.ts`, and the pages in `app/src/features/pier-games`. Today's go is `goes` on the save, and the ducks are in `finds` with ids that start `duck-`. The simulated player who never misses a go makes 3.7 hours of play into 4.1 (200 games of 200 finished), and is not a day later to the light than the one who never has one.
+The rules are in `core/src/games` with every number in `numbers.json`, the words in `core/src/story/games.ts`, and the pages in `app/src/features/pier-games`. Today's go is `goes` on the save, and the ducks are in `finds` with ids that start `duck-`. The simulated player who never misses a go makes 4.4 hours of play into 4.9 (200 games of 200 finished), and is not a day later to the light than the one who never has one.
 
 Like the beach, it is there to be found and never a job: the line at the bottom and the calendar do not mention either of them, and nor does the bed (`never-a-job.spec.ts`, `beach-play.spec.ts` and `pier-games.spec.ts`).
 

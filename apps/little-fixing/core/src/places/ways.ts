@@ -1,6 +1,8 @@
 import type { AreaId, PlaceId, Save } from '../rules/types'
 import type { Shut } from './types'
 import { isSandbankOpen, isTideOut } from '../rules/beach'
+import { isPartyOn } from '../rules/party'
+import { isRedBoatOut } from '../story/when'
 
 /** What is in the way between one place and the next, until you have mended it. */
 
@@ -31,9 +33,18 @@ function boughtFirst(place: PlaceId, already: PlaceId[]): Way {
   return save => already.includes(save.place) ? null : { buys: place }
 }
 
+/** She has to be there to row it, and two evenings of the year she is somewhere else. It is only ever until the morning. */
+function sandbank(save: Save): Shut | null {
+  if (!isSandbankOpen(save))
+    return { says: ['Mags’s little boat. It’s tied up with a knot you’d need Mags for.'] }
+  if (isPartyOn(save))
+    return { says: ['Mags’s little boat. She’s round at yours, with everybody else. It’ll take you out in the morning.'] }
+  return isRedBoatOut(save) ? { says: ['Mags’s little boat. She’s out past the light in the red one. It’ll take you out in the morning.'] } : null
+}
+
 export const ways = {
   beach: (save: Save) => isTideOut(save) ? null : { says: ['The tide’s right up to the wall along there. It’ll go out when it’s ready. Give it a few days.'] },
-  sandbank: (save: Save) => isSandbankOpen(save) ? null : { says: ['Mags’s little boat. It’s tied up with a knot you’d need Mags for.'] },
+  sandbank,
   harbour: withTicket(shutUntil('harbour', 'The way to the harbour. Nobody’s mended the path since the tram stopped.')),
   allotments: withTicket(
     shutUntil('allotments', 'The allotments gate. It’s locked, and Pat has the key.'),

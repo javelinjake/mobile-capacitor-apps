@@ -146,6 +146,44 @@ const MODELS: Record<string, Model> = {
       '.###############.',
     ],
   },
+  // Your window box: the ledge at the bottom, out along the arm, and turned up at the end so the box stays on.
+  'window-box-brackets': {
+    deep: 4,
+    rows: [
+      '##........',
+      '###.......',
+      '.###......',
+      '..##......',
+      '..###.....',
+      '..###.....',
+      '..####....',
+      '..#####...',
+      '..######..',
+      '..#######.',
+      '##########',
+      '##########',
+      '##########',
+    ],
+  },
+  // Rolled round its pin at one end, and flat against the wall at the other.
+  'cat-flap-hinge': {
+    deep: 6,
+    rows: [
+      '.####...',
+      '##..##..',
+      '##..##..',
+      '##..##..',
+      '.#####..',
+      '...###..',
+      '....##..',
+      '....##..',
+      '....##..',
+      '....###.',
+      '..#####.',
+      '########',
+      '########',
+    ],
+  },
   // A frame with a perch.
   'owl-box-front': {
     deep: 5,

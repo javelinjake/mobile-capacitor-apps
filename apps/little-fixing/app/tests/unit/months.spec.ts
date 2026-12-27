@@ -368,6 +368,21 @@ describe('what a month does to a place', () => {
   })
 })
 
+describe('fitz’s maize', () => {
+  it('is up in any month he could have planted it: knee high, over your head, the colour of toast, and under a jam jar', () => {
+    // 1. Set up: a month of each, with the maize in
+    const months = (['June', 'August', 'October', 'January'] as const).map(month => dressed('allotments', month))
+    const { looks } = places.allotments.sprites.find(({ name }) => name === 'maize')!
+
+    // 2. Do one thing: paint it in each
+    const painted = months.map(dress => strokesOf(dress, (looks as Record<string, () => unknown>).plain!))
+
+    // 3. Check: there is something there in all of them, and no two are the same
+    expect(painted.filter(strokes => strokes.length > 0)).toHaveLength(4)
+    expect(new Set(painted).size).toBe(4)
+  })
+})
+
 describe('changing the month', () => {
   it('lets go of the old pictures, and paints only the place you are in', () => {
     // 1. Set up: the high street on the last day of September

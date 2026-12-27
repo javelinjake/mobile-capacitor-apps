@@ -24,7 +24,7 @@ export function Hooks({ save, chosen, onChoose }: { save: Save, chosen: string |
         <section key={row.id}>
           <h2 className="lf-pegs-name">
             <span>{row.name}</span>
-            <span>{countedIn(save, row)}</span>
+            <span className="shrink-0">{countedIn(save, row)}</span>
           </h2>
           <ul className="lf-pegs" aria-label={`Hooks for ${row.name}`} data-calm={isCalm}>{row.parts.map(hook)}</ul>
         </section>

@@ -4,8 +4,9 @@ import { createDice } from './dice'
 import { printKey } from './finishes'
 import { everyPart, find, forSale, isDone } from './items'
 import { printing } from './printers'
+import { rewarded } from './sets'
 import { bank } from './takings'
-import { isItsTurn, isVillage, isVillageOpen, thanks, villageCalled, villageOf } from './villages'
+import { isItsTurn, isVillage, isVillageOpen, villageCalled, villageOf } from './villages'
 
 /**
  * Who asks for what, and what happens when it goes in. Every action is a save going in and a new save coming out:
@@ -193,7 +194,7 @@ function howItWent(before: Fitted | undefined, isAgain: boolean, isNeat: boolean
  * Fits a part you are holding where somebody asked for it. The wrong plastic fits, pays and opens the way just the same,
  * then droops, and cracks some days later. `roll` is the dice for how soon, from 0 up to 1. Mending it a second time pays
  * nothing. A neat one that asked anything of you at the bench pays a quarter more, and you are that much better at it.
- * The eleventh in a village down the line brings what the village gives you.
+ * The last thing in a place brings what that place gives you: here, at home, or in a village down the line.
  */
 export function fit(village: Village, save: Save, partId: string, roll: number): Save {
   const index = save.carrying.findIndex(isForJob(partId))
@@ -227,7 +228,7 @@ export function fit(village: Village, save: Save, partId: string, roll: number):
   if (!finished)
     return after
   const money = first ? part.pays : wantsAnother(village, save, partId) ? part.sells : 0
-  return bank(thanks(putSparesAway(village, after, partId), partId), { what: 'mended', count: 1, money: isNeat && skills.length > 0 ? neatPay(money) : money })
+  return bank(rewarded(village, putSparesAway(village, after, partId)), { what: 'mended', count: 1, money: isNeat && skills.length > 0 ? neatPay(money) : money })
 }
 
 /** Printed one too many: once the job is done, the copies still on the shelf go in the box for the stall. */

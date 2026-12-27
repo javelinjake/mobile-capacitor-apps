@@ -71,7 +71,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     stock: recordOf(isCount),
     friends: listOf(isText),
     lastStall: isCount,
-    today: listOf(shapeOf({ what: oneOf(['mended', 'posted', 'stall', 'bought']), name: maybe(isText), count: isCount, money: isNumber })),
+    today: listOf(shapeOf({ what: oneOf(['mended', 'posted', 'stall', 'window', 'bought']), name: maybe(isText), count: isCount, money: isNumber })),
     seen: listOf(isText),
     skills: keyedBy(SKILLS, isCount),
     settled: recordOf(isSettled),
@@ -85,6 +85,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     finds: recordOf(isCount),
     beach: shapeOf({ day: isCount, taken: listOf(isText), bits: isCount, tubs: maybe(listOf(oneOf(TUBS))), wound: maybe(isCount), lumpy: maybe(isCount) }),
     homeShelf: listOf(value => value === null || isText(value)),
+    patsWindow: listOf(value => value === null || isText(value)),
     cards: listOf(shapeOf({ id: isText, who: isText, item: isText, count: isCount, finish: maybe(oneOf(FINISHES)), day: isCount, pays: isAmount, note: isCount })),
     bigDays: recordOf(shapeOf({ year: isCount, place: maybe(isCount), answer: maybe(isText) })),
     lantern: isText,
@@ -127,6 +128,8 @@ export function tidy(village: Village, save: Save): Save {
     settled: keep(save.settled, isPart),
     quests,
     finishes: { ...NO_FINISH, ...save.finishes },
+    homeShelf: save.homeShelf.map(key => key !== null && isCopy(key) ? key : null),
+    patsWindow: save.patsWindow.map(key => key !== null && isCopy(key) ? key : null),
     cards: save.cards.filter(({ item }) => isItem(item)),
   }))
 }

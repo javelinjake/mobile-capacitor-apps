@@ -1,5 +1,6 @@
 import type { Kind } from '../src/simulate'
 import { describe, expect, it } from 'vitest'
+import { houseParts } from '../src/rules/house'
 import { village } from '../src/rules/village'
 import { BEFORE_BOXES, BUYS_EVERY_PRINTER, FILL_IT_FOR_ME, IGNORES_BOXES, KINDS, LAYS_AS_IT_COMES, moneyTable, NEAR_ENOUGH, roughWalks, simulate, STANDS_IDLE, workingTable } from '../src/simulate'
 
@@ -15,8 +16,8 @@ describe('a business of boxes and plates', () => {
     // 2. Do one thing: play two villages of each
     const summaries = kinds.map(kind => simulate(village, walk, kind, 2))
 
-    // 3. Check: the light comes back in all of them with all 60 in, every place is within three days of its month, and nobody has two mornings with nothing on
-    expect(summaries.map(({ finished, parts }) => [finished, parts])).toEqual(kinds.map(() => [2, 60]))
+    // 3. Check: the light comes back in all of them with all 60 in and the rest of your house done, every place is within three days of its month, and nobody has two mornings with nothing on
+    expect(summaries.map(({ finished, parts }) => [finished, parts])).toEqual(kinds.map(() => [2, 60 + houseParts(village).length]))
     expect(summaries.filter(({ offMonth }) => offMonth.days > NEAR_ENOUGH).map(({ kind }) => kind.name)).toEqual([])
     expect(summaries.filter(({ emptyMornings }) => emptyMornings > 2).map(({ kind }) => kind.name)).toEqual([])
   })

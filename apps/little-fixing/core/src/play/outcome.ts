@@ -1,5 +1,6 @@
 import type { Neighbour } from '../places/looking'
 import type { ToLay } from '../rules/plates'
+import type { MapSet } from '../rules/sets'
 import type { Spread } from '../rules/spread'
 import type { BenchId, Delivery, FinishId, PlaceId, PlasticId, Save, Seller, SkillId, VillageId } from '../rules/types'
 import type { Line } from '../story/types'
@@ -19,11 +20,16 @@ export type Page
     | { kind: 'counter', seller: Seller }
     | { kind: 'place', place: PlaceId }
     | { kind: 'notebook', tab?: 'people' | 'days' | 'boxes' | 'map' }
+    /** One place out of the notebook’s map: what there is to put right in it, and what you get. */
+    | { kind: 'set', set: MapSet }
     /** A slip for Pat's van. */
     | { kind: 'ordering' }
     /** What was in the parcel you have just opened. */
     | { kind: 'parcel', parcel: Delivery }
     | { kind: 'pegboard' }
+    /** What goes on the shelf in your bedroom, and in Pat’s window. */
+    | { kind: 'home-shelf' }
+    | { kind: 'pats-window' }
     | { kind: 'bedtime' }
     | { kind: 'stall' }
     /** Dov’s belt, with the next ten bits from your bag on it. */

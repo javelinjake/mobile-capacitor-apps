@@ -1,5 +1,5 @@
-import type { Entry, Job, Print, Save } from '@ld/little-fixing-core'
-import { bigDayOn, clockWords, DAY_STARTS, dayName, findItem, FULL_DAY, hasPierStall, isFriday, isMonday, isNightOfTheLight, isSaturday, isStallEarly, onTheWay, partWords, pounds, printsOn, spoolsOn, stallIsOn, stallsDownTheLine, village, villages } from '@ld/little-fixing-core'
+import type { Entry, Job, Print, RewardId, Save } from '@ld/little-fixing-core'
+import { bigDayOn, clockWords, DAY_STARTS, dayName, findItem, FULL_DAY, hasPierStall, isFriday, isMonday, isNightOfTheLight, isPartyOn, isPartyTonight, isSaturday, isStallEarly, onTheWay, partWords, PARTY, PARTY_OPENS, pounds, printsOn, regularsFor, spoolsOn, stallIsOn, stallsDownTheLine, village, villages, windowHolds } from '@ld/little-fixing-core'
 
 /** The end of the day in words: what came in, what is still printing, and what tomorrow is. */
 
@@ -15,9 +15,10 @@ const LINES: Record<Entry['what'], (entry: Entry) => string> = {
   posted: ({ count }) => `${number(count, 'parcel', 'parcels')} posted`,
   mended: ({ count }) => `${number(count, 'thing', 'things')} mended`,
   stall: ({ count }) => `${count} sold on the stall`,
+  window: ({ count }) => `${count} sold in Pat’s window`,
   bought: ({ name, count }) => bought(name, count),
 }
-const FIRST: Entry['what'][] = ['posted', 'mended', 'stall', 'bought']
+const FIRST: Entry['what'][] = ['posted', 'mended', 'stall', 'window', 'bought']
 
 export interface TakingsLine { words: string, money: string, isOut: boolean }
 
@@ -62,6 +63,12 @@ function few(jobs: Job[]): string {
   return list(others > 0 ? [...named, number(others, 'other', 'others')] : named)
 }
 
+/** What will be on the step in the morning, that you did not order. */
+const COMING: Partial<Record<RewardId, string>> = {
+  'maize': 'Tomorrow’s Monday, so Fitz will leave you a spool.',
+  'night-boats': 'There’s a night boat due. It’ll leave you something in a finish.',
+}
+
 /** "Tomorrow’s Saturday." With the hours, when the stall is out earlier than usual. */
 function saturday(day: number): string {
   const { opens, closes } = village.rules.stall.early
@@ -78,14 +85,19 @@ export function worthKnowing(save: Save): string[] {
   const parcels = save.carrying.filter(print => print.for).length
   const van = onTheWay(save).filter(({ day }) => day === tomorrow).reduce((sum, delivery) => sum + spoolsOn(delivery), 0)
   const away = villages.find(({ id }) => stallsDownTheLine(save).some(({ area, day }) => area === id && day === dayName(tomorrow)))
+  const inWindow = save.patsWindow.slice(0, windowHolds(save)).filter(key => key !== null)
   const known: [boolean, string][] = [
+    [isPartyTonight(save) && !save.seen.includes(PARTY), isPartyOn(save) ? 'They’re all downstairs. If you’d sooner sleep, they’ll come another evening.' : `Everybody’s coming round at ${clockWords(PARTY_OPENS)}. If you’d sooner sleep, they’ll come another evening.`],
     [stallIsOn(save) && inTheBox > 0, 'The stall’s still open, until ten. Going to bed shuts it for this week.'],
     [parcels > 0, `You’ve still got ${number(parcels, 'parcel', 'parcels')} to post. ${parcels === 1 ? 'It’ll' : 'They’ll'} keep.`],
     [van > 0, `The van’s bringing ${number(van, 'spool', 'spools')} in the morning.`],
+    ...regularsFor(save).filter(({ day }) => day === dayName(tomorrow)).map((regular): [boolean, string] => [true, COMING[regular.reward]!]),
     [isSaturday(tomorrow) && hasPierStall(save), inTheBox > 0 ? `${saturday(tomorrow)} ${inTheBox === 1 ? 'There’s' : 'There are'} ${number(inTheBox, 'thing', 'things')} in the box for the stall.` : `${saturday(tomorrow)} There’s nothing in the box for the stall yet.`],
     [away !== undefined, inTheBox > 0 ? `Tomorrow’s ${dayName(tomorrow)}. ${inTheBox === 1 ? 'There’s' : 'There are'} ${number(inTheBox, 'thing', 'things')} in the box for your table at ${away?.name}.` : `Tomorrow’s ${dayName(tomorrow)}, and there’s nothing in the box for your table at ${away?.name} yet.`],
     [isFriday(tomorrow) && save.fitted['lantern-clips'] !== undefined, 'Tomorrow’s Friday. The market’s on, so there’ll be another box.'],
     [isMonday(tomorrow) && save.friends.length > 0, 'Tomorrow’s Monday. Somebody’s friend from the stall will be wanting one too.'],
+    // Said the day the last of them goes, and not every night after that.
+    [inWindow.length > 0 && inWindow.every(key => !save.stock[key]) && save.today.some(({ what }) => what === 'window'), 'Nothing will go from Pat’s window tonight. There’s none of it left in your box.'],
   ]
   return known.filter(([isSo]) => isSo).map(([, words]) => words).slice(0, 2)
 }

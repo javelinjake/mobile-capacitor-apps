@@ -1,7 +1,7 @@
 import type { Scene } from '../../types'
 import type { When } from '../../when'
-import { hasCracked } from '../../../rules/jobs'
-import { isFinished, isVillageOpen, partsOf, stageOf, villageCalled } from '../../../rules/villages'
+import { isAllPutRight } from '../../../rules/sets'
+import { isVillageOpen, stageOf, villageCalled } from '../../../rules/villages'
 import { tell, voice } from '../../say'
 import { after, all, between } from '../../when'
 
@@ -10,8 +10,8 @@ const cyril = voice('Cyril')
 const bea = voice('Bea')
 
 const here = villageCalled('much-rattling')
-/** And nothing that has cracked since: a train goes over in the last scene, and not a thing may rattle. */
-const isAllMended: When = (village, save) => isFinished(save, here) && !partsOf(here).some(part => hasCracked(village, save, part))
+/** All eleven, and not one of them drooping or cracked: a train goes over in the last scene, and not a thing may rattle. */
+const isAllMended: When = (village, save) => isAllPutRight(village, save, here.id)
 
 /** From getting off the railcar for the first time to the clock striking, in the order they come. */
 export const scenes: Scene[] = [

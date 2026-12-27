@@ -30,7 +30,18 @@ What you get:
 | 8 | **The airing cupboard keeps filament dry.** A spool does 11 prints and not 9. (Damp filament is a real problem) |
 | 12 | **The housewarming.** Everybody comes round. Three new designs, and the house has its lights on in every window from then on |
 
-The cat flap brings the cat in. It sleeps on the end of the bed.
+The cat flap brings the cat in. It sleeps on the end of the bed from six in the evening until ten in the morning, and all day when it is wet. The rest of the time it is out at the front, where it always was, so there is only ever one of it. If the flap cracks it is shut out until there is a new one.
+
+How they work:
+
+- They are `village.extras` in `core/src/rules/parts/house.json`, set `house`, `comesFrom: 'you'`. None is ever asked for, and none goes wrong before the gate is mended.
+- **You hear about each one once, as you wake up**, one to a morning: a line, and the noise it made. Until then the room looks as it always did, and there is nothing to press. The airer, the ironing board and the airing cupboard are not out of their boxes until June, so on days one and two nothing is new at all. One that is waiting gets you up in the morning, like anything else to do, but it never stops you lying in once it is in the notebook. It keeps for a day if something of yours has cracked in the same night.
+- The kettle, the door, the plug and the flap can be heard again whenever you walk in on them, until they are seen to. The other four fell off once and are quiet about it.
+- Each does a small thing when it is mended: the kettle sings, the curtain runs along its rail and is shut at night, the door shuts like a cake, the window box is level enough for a marble, the bath fills with the duck in it, the cat comes in, the airer goes up on its pulley, and the lamp on the landing comes on, which you can see from the garden.
+- The first two, in May, can be done in passing.
+- A cracked or drooping one does not count until it is put right. One that squeaks does.
+
+**The housewarming.** When the twelfth goes in, Bex asks everybody round for six that evening, or the next evening with nothing else on it: never a Friday, a Saturday, a big day or the night the light comes back. Everybody you have met is somewhere in your house or on the path with one line each, and until ten the line at the bottom counts who you have still to say hello to. The scene is in the kitchen, and the three designs come with it. If you are not there they come again on the next free evening, so it cannot be missed. In the morning it is over, and there is a lamp in every window from then on. It is on the calendar and in the bedtime page, and the line at the bottom says when they are coming once there is nothing more useful to say. If you are sitting on your bed at six, the knock at the door gets you up.
 
 ## Side quests
 
@@ -169,7 +180,9 @@ The paper clip the size of a shoe and the second place cup are what Noor and Fit
 
 ## Finishing a place
 
-Every place has a page in the notebook: its repairs, its side quests, and what you get. The reward comes when both are done, with a scene, and it changes how you play.
+Every place has a page in the notebook: its repairs, its side quests, and what you get. Tap a place on the map to open it. If the tram goes there, its page is also where you ride from, so a ride is two taps and no longer one. **A village down the line is a place like the rest**: its eleven jobs are its repairs, three of them are its side quest, and its page is where the railcar goes from. What it gives you is said in its last scene, so its page keeps to the hint until then. The beach has nothing to mend, so tapping it opens what you have found there. Repairs and side quests have a count each, and the map has the same one for the repairs (your place counts all twelve). What nobody has mentioned yet is an empty line, and a line under it hints that something is coming and never says what. A noise you have heard at home and not been to look at says where it came from, and not what it is. Anything drooping or cracked is not counted on the map either.
+
+The reward comes when both are done, and by one rule for all of them (`isAllPutRight` in `sets.ts`): every repair in and made of the right thing, and every side quest over. That goes for a village as well, so neither the table in the lane nor the last scene comes while something there is drooping. You have it at once, or the next morning in a save where the place was finished before there was anything to be had for it. Then there is a scene with whoever gave it, in the place it is about, whenever you next go by.
 
 | Place | Reward |
 | --- | --- |
@@ -181,13 +194,25 @@ Every place has a page in the notebook: its repairs, its side quests, and what y
 | The works | **The big plate.** Small printers take 6 by 6, so nearly every box fits on one |
 | The hill (observatory and lighthouse) | **The night boats answer.** One comes in each Friday with a finish for you |
 
+Which side quests belong where goes by where you do the work, and is in `core/src/rules/sets.json` with every number above: high street has eight, the harbour four, the allotments, the pier and the station two each, the hill one and the works none.
+
+| Reward | How it works |
+| --- | --- |
+| Your shelf, and Pat's window | One page each, and the same component: choose a place, press a thing, and it moves on to the next empty place. The shelf uses nothing up. Putting a thing where another is changes the two round. Pat sells one of each thing in the window overnight, out of the box you keep for the stall, and bedtime says so on the day the last of them goes |
+| Maize, and the night boat | A parcel on your step that is not from the van. The night boat's is Silk, Wood or Glow, and never Beach. Both are on the calendar and worth getting up for. The maize is behind his onions from the day he gives it to you, and is under jam jars, knee high, tall or the colour of toast, by the month |
+| The big plate | `plateSize` in `core/src/rules/printers.ts` asks for `big-plate`, and every small printer takes 6 by 6 from that minute, with what is in the queue left as you laid it. Boxes go on being drawn so that packing one well is quicker. Somebody who gets the plate before they have had four boxes gets full-sized ones straight away, because three or four things lie down on it by themselves |
+| The painted sign | The stall sells 20 of an evening, and filling the spare squares of a plate goes on until there are 20 to sell |
+| The sandbank | Mags's dinghy, at the end of the beach by the harbour path, goes from the minute the last thing at the harbour is put right (`isSandbankOpen`). She tells you where it is, the harbour's page does after that, and the map says so beside the beach. It stays tied up on the two evenings she is somewhere else: your housewarming, and the night the light comes back |
+
 The pegboard keeps its 60 hooks and gains a row for each set.
 
 ## Where
 
-- `core/src/rules/sets.ts` (what is in a set, what is done, the reward once only), `core/src/play/quests.ts`, `core/src/rules/notice-board.ts`, `core/src/rules/presents.ts`.
+- `core/src/rules/sets.ts` (what is in a set, what is done, the reward once only), `core/src/rules/rewards.ts` (what each one changes, a function each), `core/src/rules/regulars.ts` (the parcels, the window and the shelf), `core/src/rules/house.ts`, `core/src/rules/party.ts`, `core/src/play/quests.ts`, `core/src/rules/notice-board.ts`, `core/src/rules/presents.ts`.
 - `core/src/story/quests/<id>.ts`, one file each. `core/src/story/presents.ts`.
-- `app/src/pages/PlacePanel.tsx`, `BoardPanel.tsx`, `ShelfPanel.tsx`. The side quests share one page, `QuestPanel.tsx`.
+- `core/src/story/parts/house.ts`, `core/src/story/scenes/rewards.ts` (the ten scenes), `core/src/story/party.ts` (everybody's line), `core/src/story/rewards.ts` (the hint and the thank you on each page).
+- `app/src/pages/SetPanel.tsx` (a place's page: `PlacePanel` is for buying a bigger workshop), `HomeShelfPanel.tsx`, `PatsWindowPanel.tsx`, `BoardPanel.tsx`. The side quests share one page, `QuestPanel.tsx`.
+- `app/src/world/places/house.ts` (what the house looks like), `app/src/game/house-noises.ts` and `app/src/lib/sound/small-house.ts` (what it sounds like).
 - Art: 8 things in the house, two looks for each of 19 quests, 20 small designs, the shelf.
 
 About 600 lines of writing, in the same voice and 110 characters at most. `check` reads them all.
@@ -196,6 +221,9 @@ About 600 lines of writing, in the same voice and 110 characters at most. `check
 
 - The four house jobs there now ask, pay and open exactly what they did.
 - Each reward is given once, on the day the last thing in its set is done, and works for a save where they were done before this step.
+- Every part in the game belongs to one place and only one, here and down the line, and so does every side quest.
+- The number on a place's page, on the map and on the railcar's page is the same one, whatever is drooping.
+- Never more than three boxes as you wake up, whatever broke, came or finished in the night.
 - Eleven prints a spool only after eight house jobs, and a spool already started counts.
 - Every side quest can be finished with either answer, and with "Not now" said first.
 - Never more than two waiting, and never two started on one day.

@@ -57,6 +57,8 @@ export type Use
     | { kind: 'bed' } | { kind: 'pegboard' } | { kind: 'tram-stop' } | { kind: 'railcar' }
   /** Yours. The one on the pier, unless it says which village it is in. */
     | { kind: 'stall', village?: VillageId }
+  /** The shelf in your bedroom, and the window of the post office: you choose what goes in them. */
+    | { kind: 'home-shelf' } | { kind: 'pats-window' }
   /** Filament that came by van. Gone once every parcel is open. */
     | { kind: 'delivery' }
   /** Somewhere the tide leaves things. There only while something is lying on it. */

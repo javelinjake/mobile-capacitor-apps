@@ -5,7 +5,7 @@ import { tell } from '../say'
 export const goesBackwards: Record<string, Line> = {
   'belt-roller': tell('The belt runs backwards. The test sandwich comes home.'),
   'dome-wheel': tell('You push the dome one way and it goes the other. The sky’s still all there.'),
-  'clothes-airer': tell('You pull down, and the airer goes up. You could get used to it.'),
+  'clothes-airer': tell('You pull, and the airer comes down. You let go, and up it goes. You could get used to it.'),
   'second-tune': tell('It plays from the end to the beginning. It sounds like somebody tidying up.'),
   'sluice-handle': tell('You wind it open and it shuts. The ducks look at the gate, and then at you.'),
   'butter-churn': tell('It churns the other way round. Butter has never minded.'),

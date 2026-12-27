@@ -43,4 +43,38 @@ describe('the beach on the map', () => {
     // 3. Check: the beach, both times
     expect(here).toEqual([['The beach. You are here.'], ['The beach. You are here.']])
   })
+
+  it('says how to get to the sandbank once Mags will take you, and never a word about it before', () => {
+    // 1. Set up: the beach before the harbour has given you anything, and after
+    const saves = [[], ['harbour']].map(rewards => ({ day: 9, open: ['home', 'street', 'harbour'] as Save['open'], hasTicket: true, rewards }))
+
+    // 2. Do one thing: open the map with each
+    const [before, after] = saves.map(save => placesOnTheMap(save).at(-1))
+
+    // 3. Check: only the second mentions it, and says where the boat goes from
+    expect(before).not.toMatch(/sandbank|Mags/)
+    expect(after).toBe('The beach. Below the high street, any day you like. Mags’s dinghy goes out to the sandbank from the far end.')
+  })
+
+  it('opens what you have found there, once you have picked something up, and comes back to the map', () => {
+    // 1. Set up: the map before you have ever been, and after
+    const openMap = (beach?: Save['beach']) => {
+      const page = openPage({ kind: 'notebook' }, { save: { day: 9, ...beach && { beach } } })
+      fireEvent.click(screen.getByRole('radio', { name: 'Map' }))
+      return page
+    }
+    openMap()
+    const before = screen.queryByRole('button', { name: /^The beach/ })
+    cleanup()
+    const { shown } = openMap({ day: 8, taken: [], bits: 2 })
+
+    // 2. Do one thing: tap the beach
+    fireEvent.click(screen.getByRole('button', { name: 'The beach: what you’ve found' }))
+    const there = shown().page?.kind
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the notebook' }))
+
+    // 3. Check: nothing to tap at first, and then the tray, and the map again
+    expect([before, there]).toEqual([null, 'finds'])
+    screen.getByRole('list', { name: 'The village' })
+  })
 })

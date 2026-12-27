@@ -1,6 +1,7 @@
 import type { Save, Thing } from '../src'
 import { describe, expect, it } from 'vitest'
-import { afterWinding, atTheTubs, doorTowards, finds, guide, lyingAt, lyingOn, onTheBelt, pickedUpFrom, press, rooms, scenes, sleepsInUntil, windBeach } from '../src'
+import { afterWinding, atTheTubs, doorTowards, finds, fit, guide, lyingAt, lyingOn, onTheBelt, PARTY_ASKED, pickedUpFrom, press, questsIn, repairsOf, rooms, scenes, sceneWith, sleepsInUntil, whereIs, windBeach } from '../src'
+import { allHeard } from '../src/rules/house'
 import { village } from '../src/rules/village'
 import { idle } from '../src/story/people'
 import { everywhere, fitted, questsOver, saveWith } from './save-with'
@@ -46,13 +47,44 @@ describe('the way to the beach', () => {
     // 3. Check: tied up, and then not
     expect(boats.map(door => door?.name ?? null)).toEqual([null, 'Mags’s dinghy'])
   })
+
+  it('opens the moment the last thing at the harbour is put right, and Mags tells you where the boat is', () => {
+    // 1. Set up: the whole harbour done but its last repair, side quests and all, with that one in your hand
+    const last = repairsOf(village, 'harbour').at(-1)!
+    const makes = questsIn(village, 'harbour').flatMap(({ steps }) => steps.flatMap(step => step.kind === 'make' ? [step.part] : []))
+    const done = [...repairsOf(village, 'harbour').map(({ id }) => id), ...makes].filter(id => id !== last.id)
+    const before: Save = { ...open, day: 60, fitted: fitted(...done), quests: questsOver, asked: [last.id], measured: [last.id], carrying: [{ part: last.id, plastic: last.plastic }], seen: scenes.map(({ id }) => id).filter(id => id !== 'reward-harbour') }
+
+    // 2. Do one thing: fit it
+    const after = fit(village, before, last.id, 0)
+
+    // 3. Check: tied up, and then a way out there on the same minute, with Mags in the harbour to say so and to say where
+    expect([before, after].map(save => doorTowards(save, 'tideline', 'sandbank')?.name ?? null)).toEqual([null, 'Mags’s dinghy'])
+    expect(whereIs(village, after, 'Mags')?.room).toBe('harbour')
+    expect(words(sceneWith(village, after, 'Mags')!.says)).toMatch(/sandbank.*little boat’s on the beach/)
+    expect(sceneWith(village, before, 'Mags')?.id).not.toBe('reward-harbour')
+  })
+
+  it('stays where it is while Mags is at your party, or out past the light on the night it comes back', () => {
+    // 1. Set up: the harbour’s present, on an ordinary evening, in the middle of the housewarming, and on the night of the light
+    const ready: Save = { ...open, day: 58, minute: 19 * 60, rewards: ['harbour', 'housewarming'] }
+    const saves = [ready, { ...ready, seen: [PARTY_ASKED] }, { ...ready, seen: ['the-light'], fitted: { 'lens-gear': { day: 58, plastic: 'PETG' as const, pieces: 8 } } }]
+
+    // 2. Do one thing: go up to the dinghy each time
+    const boat = rooms.tideline.doors.find(({ to }) => to.room === 'sandbank')!
+    const shut = saves.map(save => boat.shut!(save))
+
+    // 3. Check: it goes, and then you are told where she is, and that it is only until the morning
+    expect(shut[0]).toBeNull()
+    expect(shut.slice(1).map(why => why && 'says' in why ? why.says.join(' ') : '')).toEqual([expect.stringMatching(/round at yours.*in the morning/), expect.stringMatching(/past the light.*in the morning/)])
+  })
 })
 
 describe('the beach and the rest of the day', () => {
   it('is never a reason to be got out of bed', () => {
-    // 1. Set up: a Monday when nobody needs anything until Thursday, and nobody has a side quest, with things all along the beach
+    // 1. Set up: a Monday when nobody needs anything until Thursday, and nobody has a side quest and nothing at home has gone bang, with things all along the beach
     const mended = village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear' && id !== 'queue-post-tops')
-    const save = { ...open, day: 8, place: 'works-1' as const, fitted: fitted(...mended), seen: scenes.filter(({ asks }) => !asks).map(({ id }) => id), quests: questsOver }
+    const save = { ...open, day: 8, place: 'works-1' as const, fitted: fitted(...mended), seen: [...scenes.filter(({ asks }) => !asks).map(({ id }) => id), ...allHeard(village)], quests: questsOver }
 
     // 2. Do one thing: ask the bed, and whoever keeps the line along the bottom
     const until = sleepsInUntil(village, save)

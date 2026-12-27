@@ -25,7 +25,10 @@ export function itOrThem(village: Village, item: string): 'it' | 'them' {
 /** Who wants it, in their own words where there are any. */
 export function whoWants(village: Village, save: Save, { item, for: whoFor, box, count }: Wanted): string {
   if (whoFor === 'job') {
-    const { clue, who } = find(village, item)
+    const { clue, who, comesFrom } = find(village, item)
+    // Nobody said it. It is what you saw for yourself, at home.
+    if (comesFrom === 'you')
+      return `${clue}.`
     return isUnsigned(save, item) ? `“${clue}.” It isn’t signed.` : `“${clue}.” ${who}`
   }
   if (!box)

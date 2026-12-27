@@ -1,7 +1,7 @@
 import type { Save } from '../src/rules/types'
 import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
-import { downTheLine, everywhere, fitted, questsOver, saveWith } from './save-with'
+import { downTheLine, everywhere, fitted, questsOver, saveWith, yourHouse } from './save-with'
 
 /** Every scene there is, but the two that put something in the notebook. */
 export const everyScene = scenes.filter(({ asks }) => !asks).map(({ id }) => id)
@@ -12,7 +12,7 @@ export const everyScene = scenes.filter(({ asks }) => !asks).map(({ id }) => id)
  */
 export function quiet(day: number, unmended: string[] = [], changes: Partial<Save> = {}): Save {
   const mended = village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear' && !unmended.includes(id))
-  return saveWith({ day, hasTicket: true, open: everywhere, place: 'works-1', fitted: fitted(...mended), seen: everyScene, quests: questsOver, ...changes })
+  return saveWith({ day, hasTicket: true, open: everywhere, place: 'works-1', fitted: fitted(...mended, ...yourHouse), seen: everyScene, quests: questsOver, ...changes })
 }
 
 /**
@@ -22,5 +22,5 @@ export function quiet(day: number, unmended: string[] = [], changes: Partial<Sav
 export function nothingLeft(day: number, unmended: string[] = [], changes: Partial<Save> = {}): Save {
   const mended = village.parts.filter(({ id }) => !unmended.includes(id))
   const wrong = mended.map(({ id, plastic, pieces }) => [id, { day: 1, plastic: plastic === 'PLA' ? 'PETG' as const : 'PLA' as const, pieces: pieces ?? 1 }] as const)
-  return quiet(day, unmended, { place: 'works-2', fitted: { ...fitted(...downTheLine), ...Object.fromEntries(wrong) }, ...changes })
+  return quiet(day, unmended, { place: 'works-2', fitted: { ...fitted(...downTheLine, ...yourHouse), ...Object.fromEntries(wrong) }, ...changes })
 }

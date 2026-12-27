@@ -4,7 +4,7 @@ import { DUCKS } from '../games/ducks'
 import { rooms } from '../places/rooms'
 import { everyPart } from '../rules/items'
 import { newSave } from '../rules/save'
-import { afterAGo, announcements, aThing, bathOf, chats, customers, doingItAgain, duckLines, fill, goesBackwards, idle, kindWords, mistakeWords, neatNote, neatWords, nest, nobodySays, noRing, orderNotes, partWords, prizeCalled, prizeGoes, propsOff, questWords, ringPrinted, scenes, settleIt, teaches, theySay, told, villageCustomers, villageStories, wentWrong } from '../story'
+import { afterAGo, announcements, aThing, atTheParty, bathOf, broughtRound, chats, customers, doingItAgain, duckLines, fill, goesBackwards, heardAtHome, idle, kindWords, mistakeWords, neatNote, neatWords, nest, nobodySays, noRing, orderNotes, partWords, prizeCalled, prizeGoes, propsOff, questWords, rewardWords, ringPrinted, scenes, settleIt, teaches, theySay, told, villageCustomers, villageStories, wentWrong } from '../story'
 import { given } from '../story/quests/gifts'
 import { onTheBeach } from './beach'
 
@@ -95,11 +95,14 @@ export function villageWords(village: Village): Words {
       ...Object.entries(idle).flatMap(([who, says]) => each(who, says.map(line => line.says))),
       ...[...scenes, ...chats, ...announcements].flatMap(({ id, says }) => lines(id, says)),
       ...scenes.flatMap(({ id, leads }) => leads ? each(id, [leads]) : []),
-      ...Object.entries(villageStories).flatMap(([id, { known, finale }]) => [...each(id, Object.values(known)), ...lines(id, finale)]),
+      ...Object.entries(villageStories).flatMap(([id, { known, gift, finale }]) => [...each(id, [...Object.values(known), ...Object.values(gift)]), ...lines(id, finale)]),
       ...[...customers, ...villageCustomers].flatMap(({ id, ...says }) => each(id, Object.values(says).map(words => fill(words, { thing: longestThing, price: '£999', who: longestName })))),
       ...orderNotes.flatMap(({ from, note }) => each(from, note ? [from, note] : [from])),
       ...[first, changes, placeBought, gearBought, weatherLines].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
       ...Object.entries(rest).flatMap(([id, says]) => isLines(says) ? lines(id, says) : []),
+      ...Object.entries(atTheParty).flatMap(([who, words]) => each(who, [words])),
+      ...Object.entries(rewardWords).flatMap(([id, words]) => each(id, Object.values(words))),
+      ...[heardAtHome, broughtRound].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
       ...onTheMaps(village),
       ...atTheBench(village),
       ...inTheQuests(village),

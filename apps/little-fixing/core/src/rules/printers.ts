@@ -1,3 +1,4 @@
+import type { RewardId } from './rewards'
 import type { BenchId, Job, Print, Printer, Save, Village, VillageId } from './types'
 import { villages } from './villages'
 
@@ -11,7 +12,7 @@ const AT_HOME: Record<Exclude<BenchId, VillageId>, true> = { harbour: true, allo
 export const BENCHES = [...Object.keys(AT_HOME), ...villages.map(({ id }) => id)] as readonly BenchId[]
 
 /** What finishing the works gives you: small printers with a bigger plate. */
-export const BIG_PLATE = 'big-plate'
+export const BIG_PLATE: RewardId = 'big-plate'
 
 export type PlateKind = 'small' | 'large'
 

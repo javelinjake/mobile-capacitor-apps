@@ -7,16 +7,12 @@ import { bigEnough, fit, hasCracked, isForJob, stillToPrint } from './jobs'
 import { startPlate, toSettleOn, whyNotPlate } from './plates'
 import { ownPrinters } from './printers'
 import { FOR_THE_STALL, hasStall } from './printing'
-import { rules } from './village'
 import { villageOf } from './villages'
 
 /**
  * The people who join you, and what they do by themselves. Nobody is hired and nobody is paid: they ask. They take away
  * the walking, and never the choosing.
  */
-
-/** As many as sell in one evening on the stall. */
-export const STALL_SELLS = rules.stall.sells
 
 export function helpers(village: Village, save: Save): Who[] {
   const has = (part: string) => save.fitted[part] !== undefined

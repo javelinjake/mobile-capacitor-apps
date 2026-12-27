@@ -79,6 +79,8 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'for-sale': return `Look at ${village.places.find(({ id }) => id === use.place)!.name.toLowerCase()}`
     case 'bed': return bedLabel(village, save)
     case 'pegboard': return 'Look at the pegboard'
+    case 'home-shelf': return 'Look at your shelf'
+    case 'pats-window': return 'Look at Pat’s window'
     case 'tram-stop': return save.fitted['tram-lever'] ? 'Catch the tram' : 'Look at the tram stop'
     case 'railcar': return railcarRuns(save) ? 'Catch the railcar' : 'Look under the sheet'
     case 'stall': return isPitchOpen(save, use.village) ? 'Open the stall' : 'Look at the stall'
@@ -152,7 +154,9 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'counter': return atTheCounter(save, use.seller, people)
     case 'for-sale': return { save, says: [], then: { kind: 'place', place: use.place } }
     case 'bed': return atTheBed(village, save)
-    case 'pegboard': return { save, says: [], then: { kind: 'pegboard' } }
+    case 'pegboard':
+    case 'home-shelf':
+    case 'pats-window': return { save, says: [], then: { kind: use.kind } }
     case 'tram-stop': return atTheStop(save)
     case 'railcar': return atTheRailcar(save)
     case 'stall': return use.village ? atTheTable(save, use.village) : atTheStall(save)

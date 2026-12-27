@@ -5,6 +5,7 @@ import { STUFF } from '@/world/art/mat/carve'
 import { frames, grained, hole, hook, screws, starry } from '@/world/art/mat/holes'
 import { arm, bumper, hand, letter, letterSlot, marrow, marrowEnd, plank, roller, runner, shelf, slotIn } from '@/world/art/mat/longs'
 import { cross, flatted, gripped, hollow, rings, round, slotted, snapped, toothed, tyred, wires } from '@/world/art/mat/rounds'
+import { HOUSE_THINGS } from './house'
 import { inside, lying, outside } from './how'
 import { VILLAGE_THINGS } from './villages'
 
@@ -133,6 +134,7 @@ const EXCEPT: Record<string, Thing> = {
   'sledge-runner length': lying(runner),
   'step-grips depth': outside(slab(steel, speckled)),
   'book-rings ring': outside(slab(ivory, pages)),
+  ...HOUSE_THINGS,
   ...VILLAGE_THINGS,
 }
 

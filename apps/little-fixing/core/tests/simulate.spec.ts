@@ -171,7 +171,7 @@ describe('the five kinds of player', () => {
     expect(other!.seconds).not.toBe(first!.seconds)
   })
 
-  it('hold every target, with everything mended in the first November and in 4.1 hours or near it', () => {
+  it('hold every target, with everything mended in the first November and in 4.5 hours or near it', () => {
     // 1. Set up: somebody who does everything
     // 2. Do one thing: play four villages, and take the middle of them
     const summary = simulate(village, walk, everything, 4)
@@ -179,7 +179,7 @@ describe('the five kinds of player', () => {
     // 3. Check: all seven targets, the month, and the hours within a tenth
     expect(targets(summary).filter(({ isHeld }) => !isHeld)).toEqual([])
     expect([monthOf(summary.days), yearOf(summary.days)]).toEqual(['November', 1])
-    expect(Math.abs(summary.hours - 4.1)).toBeLessThanOrEqual(0.41)
+    expect(Math.abs(summary.hours - 4.5)).toBeLessThanOrEqual(0.45)
   })
 
   it('hold every target for somebody who looks into everything too, and who still cannot get ahead of the year', () => {
@@ -189,10 +189,10 @@ describe('the five kinds of player', () => {
     // 2. Do one thing: play three villages of each
     const [asked, found] = kinds.map(kind => simulate(village, walk, kind, 3))
 
-    // 3. Check: all 60 parts and everything down the line, in less of their time, all seven targets, and each place in the same month as anybody
+    // 3. Check: all 60 parts, the eight in the house and everything down the line, in less of their time, all seven targets, and each place in the same month as anybody
     const months = (opened: Summary['opened']) => Object.values(opened).map(monthOf)
     expect(targets(found!).filter(({ isHeld }) => !isHeld)).toEqual([])
-    expect([found!.parts, found!.hours < asked!.hours]).toEqual([60 + downTheLine.length, true])
+    expect([found!.parts, found!.hours < asked!.hours]).toEqual([68 + downTheLine.length, true])
     expect(months(found!.opened)).toEqual(months(asked!.opened))
   })
 
@@ -225,7 +225,7 @@ describe('somebody who orders filament the night before', () => {
     expect(errands(village, save, everything, []).filter(({ at }) => at === 'Pat')).toHaveLength(1)
   })
 
-  it('does every one of the 60, as soon as anybody else does or near it', () => {
+  it('does every one of the 60 and the eight in the house, as soon as anybody else does or near it', () => {
     // 1. Set up: somebody who goes to the counter, and somebody who waits for the van
     const kinds = [everything, ORDERS_THE_NIGHT_BEFORE]
 
@@ -233,7 +233,7 @@ describe('somebody who orders filament the night before', () => {
     const [counter, byVan] = kinds.map(kind => simulate(village, walk, kind, 3))
 
     // 3. Check: all of it done, never half an hour without a part going in, and within three days of each other
-    expect(byVan!.parts).toBe(60)
+    expect(byVan!.parts).toBe(68)
     expect(byVan!.longestWait).toBeLessThan(30)
     expect(Math.abs(byVan!.days - counter!.days)).toBeLessThanOrEqual(3)
   })
@@ -248,8 +248,8 @@ describe('somebody who goes to the beach some mornings', () => {
     const [never, goes] = kinds.map(kind => simulate(village, walk, kind, 3))
     const { save } = playThrough(village, walk, GOES_TO_THE_BEACH, 1)
 
-    // 3. Check: all 60 done, within three days of each other, and twelve or more of the 18 finds
-    expect(goes!.parts).toBe(60)
+    // 3. Check: all 60 and the eight in the house done, within three days of each other, and twelve or more of the 18 finds
+    expect(goes!.parts).toBe(68)
     expect(Math.abs(goes!.days - never!.days)).toBeLessThanOrEqual(3)
     expect(Object.keys(save.finds).length).toBeGreaterThanOrEqual(12)
   })
@@ -264,9 +264,9 @@ describe('the table', () => {
     const [, all, story] = balanceTable(summaries).split('\n')
     const why = whyMoreParts(summaries)
 
-    // 3. Check: the spec's 23 beside today's 32, and one note, about that player only, that names the nine
-    expect(all).toContain('60 of 60  ')
-    expect(story).toContain('32 of 60 (23)')
+    // 3. Check: the 60 and the eight in the house for the one, the spec's 23 beside today's 32 for the other, and one note, about that player only, that names the nine
+    expect(all).toContain('68 of 68  ')
+    expect(story).toContain('32 of 68 (23)')
     expect(why).toHaveLength(1)
     expect(why[0]).toContain(storyOnly.name)
     expect(why[0]).toContain(`These 9 come first: ${ASKED_FIRST.join(', ')}.`)
@@ -328,7 +328,7 @@ describe('the year', () => {
 
   it('counts the time it takes to be taught what the repairs of May ask for at the bench', () => {
     // 1. Set up: the village, and the same one with nothing in it asking for a first layer
-    const quick = { ...village, parts: village.parts.map(part => ({ ...part, skills: [] })) }
+    const quick = { ...village, parts: village.parts.map(part => ({ ...part, skills: [] })), extras: village.extras.map(part => ({ ...part, skills: [] })) }
 
     // 2. Do one thing: see how long there is to read in May in both
     const [reading, without] = [village, quick].map(readingInMay)
