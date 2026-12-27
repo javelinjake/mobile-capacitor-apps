@@ -96,7 +96,9 @@ describe('steady hands', () => {
     playerOf(session).pass(0.1)
     session.hold('test', null)
 
-    // 3. Check: there is no stepping about in this one
+    // 3. Check: there is no stepping about in this one, and nothing to be told about it
     expect(session.cableCar.trip?.ride.isSteady).toBe(true)
+    expect(session.cableCar.goal).toBeNull()
+    expect(session.cableCar.words).toBe('You’re in the cable car, going up.')
   })
 })

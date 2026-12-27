@@ -36,5 +36,7 @@ export const fromDevWords = FROM_DEV
 export const firstWords = (letter: string | null, gaps: readonly Gap[] = []): string => gaps.length === 0 ? HOW_TO : gapWords[letter ?? '']?.asks ?? SPRAY
 
 export const LONGEST_READING = [HOW_TO, NOTHING_THERE, `That’s W, ${NOT_THAT}`, FROM_DEV]
-/** The same, for a message with some spray in front of it. */
-export const LONGEST_IN_SPRAY = [...LONGEST_READING, SPRAY, ...Object.values(gapWords).flatMap(({ asks, wrong, right }) => [`${right ?? ''} ${asks}`, ...Object.values(wrong)])]
+/** The same, for a message with some spray in front of it. What finding one of them says has what the next one asks after it. */
+const SPRAY_WORDS = Object.values(gapWords)
+const FOUND_AND_NEXT = SPRAY_WORDS.flatMap(found => SPRAY_WORDS.filter(next => found.right && next !== found).map(next => `${found.right} ${next.asks}`))
+export const LONGEST_IN_SPRAY = [...LONGEST_READING, SPRAY, ...FOUND_AND_NEXT, ...SPRAY_WORDS.flatMap(({ asks, wrong }) => [asks, ...Object.values(wrong)])]
