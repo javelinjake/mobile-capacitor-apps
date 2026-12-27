@@ -11,6 +11,8 @@ export interface BigDayThingWords {
   /** Before you have done your part, and after. */
   before: string
   after: string
+  /** For something that is still out after the day itself: what it says for as long as that is so. See `rules/still-out.ts`. */
+  stays?: string
 }
 
 /** One of the ways it can go. */
@@ -53,6 +55,11 @@ export interface BigDayWords {
   during: Says
   /** You have, however it went. */
   after: Says
+  /**
+   * For a day with something in more than one place: whose each of them is. As soon as you have seen to theirs they have their
+   * `after`, and once it is over and you never got to it, this instead.
+   */
+  theirs?: Partial<Record<Who, { thing: string, left: string }>>
   /** The day after, however it went. */
   nextDay: Says
   /** Once it is over, that day and the next, to somebody who never came. Nobody minds. */

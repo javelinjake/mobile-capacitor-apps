@@ -1,16 +1,20 @@
 import type { RoomId } from '../places/types'
 import type { Patch, Reward } from './quests'
-import type { PlasticId, VillageId, Who } from './types'
+import type { PlasticId, Who } from './types'
 import type { Direction } from './walk'
 import bonfireNight from './big-days/bonfire-night.json'
 import christmasDinner from './big-days/christmas-dinner.json'
+import clocksForward from './big-days/clocks-forward.json'
+import eggHunt from './big-days/egg-hunt.json'
 import fete from './big-days/fete.json'
 import lanternWalk from './big-days/lantern-walk.json'
 import longTable from './big-days/long-table.json'
 import longestNight from './big-days/longest-night.json'
 import marrowShow from './big-days/marrow-show.json'
 import mendingMorning from './big-days/mending-morning.json'
+import pancakeRace from './big-days/pancake-race.json'
 import regatta from './big-days/regatta.json'
+import wakingTheTrees from './big-days/waking-the-trees.json'
 
 /**
  * What each big day is made of, apart from its game and its words: who runs it, who comes and where they stand, what is put
@@ -30,8 +34,8 @@ export interface Comer {
   isAfter?: true
   /** With `isAfter`: only when it went this one of the `ends`. */
   onlyFor?: string
-  /** They live down the line, and only come once you have put everything right there. */
-  needs?: VillageId
+  /** They only come once this scene has played: somebody from down the line, when their own village is mended. */
+  once?: string
 }
 
 /** Something put out for it, all that day from the morning. */
@@ -93,9 +97,13 @@ const written: Record<string, unknown> = {
   'longest-night': longestNight,
   'christmas-dinner': christmasDinner,
   // January
+  'waking-the-trees': wakingTheTrees,
   // February
+  'pancake-race': pancakeRace,
   // March
+  'clocks-forward': clocksForward,
   // April
+  'egg-hunt': eggHunt,
 }
 
 export const setUps = written as Record<string, SetUp>

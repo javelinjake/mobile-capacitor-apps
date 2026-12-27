@@ -60,7 +60,7 @@ describe.each(each)('%s', (_, big, setUp) => {
   it('has everybody there while it is on, where they should be, and home again afterwards', () => {
     // 1. Set up: just after it opens, and more than an hour after it closes
     const [during, over] = [on(day, opens + 1), on(day, Math.min(closes + 61, 1499))]
-    const guests = [...new Set(setUp.comes.filter(({ isAfter, needs, from = 0 }) => !isAfter && !needs && from <= opens).map(({ who }) => who))]
+    const guests = [...new Set(setUp.comes.filter(({ isAfter, once, from = 0 }) => !isAfter && !once && from <= opens).map(({ who }) => who))]
 
     // 2. Do one thing: see where they all are
     const found = guests.map(who => whereIs(village, during, who))
@@ -182,11 +182,13 @@ describe.each(each)('%s', (_, big, setUp) => {
     // 1. Set up: two days before it, a year on
     const save = on(day + DAYS_IN_A_YEAR - 2, 10 * 60, { bigDays: { ...onlyThis(id, 2), [id]: { year: 1, went } } })
     const rememberers = Object.entries(words.ends[went]!.lastYear) as [Who, string | string[]][]
+    // There can have been another only yesterday, and that comes first
+    const withoutIt = (who: Who) => saysOfBigDays({ ...save, bigDays: { ...save.bigDays, [id]: { year: 0 } } }, who)
 
     // 2. Do one thing: ask each of the people who would remember
-    const said = rememberers.map(([who]) => saysOfBigDays(save, who)[0])
+    const said = rememberers.map(([who]) => saysOfBigDays(save, who).find(line => !withoutIt(who).includes(line)))
 
-    // 3. Check: it is the first thing any of them says
+    // 3. Check: it is the first thing any of them says about this one
     expect(said).toEqual(rememberers.map(([, line]) => [line].flat()[0]))
   })
 

@@ -22,9 +22,9 @@
     { "who": "Arthur", "room": "station", "at": [14, 10], "facing": "down" },
     { "who": "Tomasz", "room": "station", "at": [22, 10], "facing": "left" },
     { "who": "Ines", "room": "station", "at": [29, 7], "facing": "down" },
-    { "who": "Hilda", "room": "street", "at": [12, 16], "facing": "right", "needs": "much-rattling" },
-    { "who": "Cyril", "room": "street", "at": [13, 16], "facing": "up", "needs": "much-rattling" },
-    { "who": "Bea", "room": "street", "at": [14, 16], "facing": "left", "needs": "much-rattling" },
+    { "who": "Hilda", "room": "street", "at": [12, 16], "facing": "right", "once": "much-rattling-mended" },
+    { "who": "Cyril", "room": "street", "at": [13, 16], "facing": "up", "once": "much-rattling-mended" },
+    { "who": "Bea", "room": "street", "at": [14, 16], "facing": "left", "once": "much-rattling-mended" },
     { "who": "Bex", "room": "observatory", "at": [12, 12], "facing": "down", "isAfter": true, "onlyFor": "lit" },
     { "who": "Ida", "room": "observatory", "at": [14, 12], "facing": "down", "isAfter": true, "onlyFor": "lit" },
     { "who": "Len", "room": "observatory", "at": [15, 12], "facing": "down", "isAfter": true, "onlyFor": "lit" },
@@ -45,9 +45,9 @@
     { "who": "Arthur", "room": "observatory", "at": [9, 10], "facing": "down", "isAfter": true, "onlyFor": "lit" },
     { "who": "Tomasz", "room": "observatory", "at": [11, 10], "facing": "down", "isAfter": true, "onlyFor": "lit" },
     { "who": "Ines", "room": "observatory", "at": [16, 10], "facing": "down", "isAfter": true, "onlyFor": "lit" },
-    { "who": "Hilda", "room": "observatory", "at": [14, 17], "facing": "down", "isAfter": true, "onlyFor": "lit", "needs": "much-rattling" },
-    { "who": "Cyril", "room": "observatory", "at": [15, 17], "facing": "down", "isAfter": true, "onlyFor": "lit", "needs": "much-rattling" },
-    { "who": "Bea", "room": "observatory", "at": [16, 17], "facing": "down", "isAfter": true, "onlyFor": "lit", "needs": "much-rattling" }
+    { "who": "Hilda", "room": "observatory", "at": [14, 17], "facing": "down", "isAfter": true, "onlyFor": "lit", "once": "much-rattling-mended" },
+    { "who": "Cyril", "room": "observatory", "at": [15, 17], "facing": "down", "isAfter": true, "onlyFor": "lit", "once": "much-rattling-mended" },
+    { "who": "Bea", "room": "observatory", "at": [16, 17], "facing": "down", "isAfter": true, "onlyFor": "lit", "once": "much-rattling-mended" }
   ],
   "things": [
     { "id": "tree", "room": "street", "at": [23, 10, 1, 1], "tap": [22, 1, 4, 5], "starts": true }

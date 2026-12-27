@@ -5,8 +5,7 @@ import { bigDayFor, haveBeenTo, soFarWith } from '../rules/big-day-prints'
 import { setUps } from '../rules/big-day-set-ups'
 import { bigDayOn } from '../rules/big-days'
 import numbers from '../rules/big-days/numbers.json'
-import { isAllPutRight } from '../rules/sets'
-import { village } from '../rules/village'
+import { isStillOut } from '../rules/still-out'
 import { tiles } from './types'
 import { yourLantern } from './your-lantern'
 
@@ -15,14 +14,14 @@ import { yourLantern } from './your-lantern'
 /** The place is dressed for it all that day, from the morning. */
 export const isDressedFor = (save: Pick<Save, 'day'>, id: string): boolean => bigDayOn(save.day)?.id === id
 
-/** Something put out for it, as a thing on the map like any other. */
+/** Something put out for it, as a thing on the map like any other. One or two are left where they are for a while afterwards. */
 export function putOut(day: string, { id, at, tap }: BigDayThing): Thing {
   return {
     id: `${day}-${id}`,
     at: tiles(...at),
     ...(tap ? { tap: tiles(...tap) } : {}),
     use: { kind: 'big-day', day, thing: id },
-    when: save => isDressedFor(save, day),
+    when: save => isDressedFor(save, day) || isStillOut(save, day, id),
   }
 }
 
@@ -54,6 +53,6 @@ export function placeAtTheBigDay(save: Save, who: Who, canGetTo: (room: RoomId) 
   const isOver = haveBeenTo(save, id)
   const { went } = soFarWith(save, id)
   // Nobody goes on to somewhere you cannot follow them to yet.
-  const place = comes.findLast(comer => comer.who === who && save.minute >= (comer.from ?? 0) && (!comer.isAfter || isOver) && (!comer.onlyFor || comer.onlyFor === went) && (!comer.needs || isAllPutRight(village, save, comer.needs)) && canGetTo(comer.room))
+  const place = comes.findLast(comer => comer.who === who && save.minute >= (comer.from ?? 0) && (!comer.isAfter || isOver) && (!comer.onlyFor || comer.onlyFor === went) && (!comer.once || save.seen.includes(comer.once)) && canGetTo(comer.room))
   return place ? { room: place.room, at: { x: place.at[0], y: place.at[1] }, facing: place.facing, isHost } : null
 }

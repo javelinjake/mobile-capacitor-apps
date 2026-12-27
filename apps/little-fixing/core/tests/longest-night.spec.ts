@@ -13,8 +13,10 @@ const YEAR = 84
 const DAY = 55
 const OPENS = 16 * 60
 const allMended = fitted(...village.parts.map(({ id }) => id))
+/** Everybody out by the clock tower in Much Rattling, when all of it is mended. */
+const RATTLING = 'much-rattling-mended'
 /** Nobody has anything else to say, and nobody has gone anywhere else. */
-const night: Partial<Save> = { day: DAY, minute: OPENS + 5, open: everywhere, hasTicket: true, seen: scenes.map(({ id }) => id), quests: questsOver }
+const night: Partial<Save> = { day: DAY, minute: OPENS + 5, open: everywhere, hasTicket: true, seen: scenes.map(({ id }) => id).filter(id => id !== RATTLING), quests: questsOver }
 /** Somebody who has done all of it, neatly, and somebody who has done one thing. */
 const didItAll = saveWith({ ...night, fitted: Object.fromEntries(Object.entries(allMended).map(([id, part]) => [id, { ...part, isNeat: true as const }])) })
 const didOneThing = saveWith({ day: DAY, minute: OPENS + 5, fitted: fitted('shelf-brackets') })
@@ -46,7 +48,7 @@ function goRound(save: Save): Save {
 describe('the lamps on the big tree', () => {
   it('are one each for the twenty people who live here, in five rows or in four', () => {
     // 1. Set up: everybody who comes and lives here
-    const people = [...new Set(setUps[ID]!.comes.filter(({ needs }) => !needs).map(({ who }) => who))]
+    const people = [...new Set(setUps[ID]!.comes.filter(({ once }) => !once).map(({ who }) => who))]
 
     // 2. Do one thing: read the labels, on a tall picture and on a short one
     const [tall, short] = [rowsFor(false), rowsFor(true)]
@@ -262,7 +264,7 @@ describe('how the Longest Night ends', () => {
 
   it('has the three from Much Rattling on the street, once you have finished it', () => {
     // 1. Set up: everything at home, and then everything down the line as well
-    const both: Save = { ...didItAll, fitted: { ...didItAll.fitted, ...fitted(...downTheLine) } }
+    const both: Save = { ...didItAll, fitted: { ...didItAll.fitted, ...fitted(...downTheLine) }, seen: [...didItAll.seen, RATTLING] }
     const visitors = ['Hilda', 'Cyril', 'Bea'] as const
 
     // 2. Do one thing: look along the pavement

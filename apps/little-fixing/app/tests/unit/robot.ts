@@ -103,7 +103,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       }
       case 'bedtime': return session.goToBed(sleepsInUntil(village, save()) ? 'slept-in' : 'slept')
       case 'quest': return sideQuest(page.quest)
-      case 'big-day': return playTheBigDay(session, page.day, hand)
+      case 'big-day': return playTheBigDay(session, page.day, hand, page.thing)
       case 'pond': return pier.hookADuck()
       case 'claw': return pier.dropTheClaw()
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
