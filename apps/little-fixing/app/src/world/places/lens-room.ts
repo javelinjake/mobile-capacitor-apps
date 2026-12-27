@@ -1,8 +1,9 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Time } from '../art/lighthouse/lens-room'
 import type { Moment, Place, Sprite } from './types'
+import { flashing, weatherOn } from '@ld/little-fixing-core'
 import { LENS, LENS_RING, paintGreatLens, paintGreatLensLit, paintLensRing, paintOldGear, paintPolish, paintSpyglass } from '../art/lighthouse/lens'
-import { ARM_STEPS, LENS_ROOM_PICTURE, LENS_ROOM_TALL, paintArms, paintLensRoom, paintPanes, paintPanesLit, paintPostLamp, paintPostLampLit, paintShips } from '../art/lighthouse/lens-room'
+import { ARM_STEPS, LENS_ROOM_PICTURE, LENS_ROOM_TALL, paintArms, paintFogOutside, paintLensRoom, paintPanes, paintPanesLit, paintPostLamp, paintPostLampLit, paintShips } from '../art/lighthouse/lens-room'
 import { turnsWith } from './backwards'
 import { seeThrough } from './harbour-helpers'
 import { still } from './helpers'
@@ -28,6 +29,10 @@ const turn = (moment: Moment) => turnsWith('lens-gear', moment, TURNS, TURN)
 
 const panes = (time: Time, alpha: Sprite['alpha']): Sprite => still(`panes-${time}`, whole.x, whole.feet, () => paintPanes(time), { layer: 'floor', alpha })
 
+/** From January on. Before that every window is as clear as it always was, so that nothing is ever between you and the ending. */
+const isFoggy = ({ save }: Pick<Moment, 'save'>) => flashing(save) !== null && weatherOn(save) === 'fog'
+const fog = (name: string, night: boolean, alpha: Sprite['alpha']): Sprite => ({ name, ...whole, layer: 'floor', looks: { plain: () => paintFogOutside(night) }, now: moment => isFoggy(moment) ? 'plain' : null, alpha })
+
 /** The middle of the ring is on the middle of its fifteen tiles. */
 const MIDDLE = { x: 104, y: 92 }
 /** Flat, so whoever stands beside it stands on top of it. */
@@ -52,8 +57,11 @@ export const lensRoom: Place = {
     panes('gold', isGold),
     panes('dusk', isDusk),
     panes('night', isNight),
-    still('panes-lit', whole.x, whole.feet, paintPanesLit, { isLit: true, alpha: isNight }),
-    { name: 'ships', x: 48, feet: -37, isLit: true, alpha: isNight, looks: { dim: () => paintShips(false), bright: () => paintShips(true) }, now: moment => !hasComeOn(moment.save) ? null : takeTurns(moment, 5, 0.6) === 1 ? 'bright' : 'dim' },
+    // Nobody can see the stars through it, or a ship, or anybody else’s light.
+    fog('fog-outside', false, () => 1),
+    fog('fog-outside-dark', true, isNight),
+    { name: 'panes-lit', ...whole, isLit: true, looks: { plain: paintPanesLit }, now: moment => isFoggy(moment) ? null : 'plain', alpha: isNight },
+    { name: 'ships', x: 48, feet: -37, isLit: true, alpha: isNight, looks: { dim: () => paintShips(false), bright: () => paintShips(true) }, now: moment => !hasComeOn(moment.save) || isFoggy(moment) ? null : takeTurns(moment, 5, 0.6) === 1 ? 'bright' : 'dim' },
     { name: 'arms', ...whole, isLit: true, looks: step => paintArms(Number(step)), now: moment => hasComeOn(moment.save) ? String(turnsWith('lens-gear', moment, ARM_STEPS, TURN * 2)) : null },
     {
       name: 'lens-ring',
