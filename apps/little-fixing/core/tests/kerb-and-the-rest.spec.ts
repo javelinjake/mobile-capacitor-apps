@@ -126,7 +126,7 @@ describe('one from the jar, for everybody', () => {
 
 describe('what you know how to print', () => {
   it('is one list, in the order you earned it, with nothing in it twice', () => {
-    // 1. Set up: a toaster in bits, a side quest with one step to go, Much Rattling mended, and the housewarming to come
+    // 1. Set up: a toaster in bits, a side quest with one step to go, both villages mended, and the housewarming to come
     const [toaster] = THINGS
     const quest = village.quests.list.find(({ gives }) => 'design' in gives)!
     const start = saveWith({
@@ -137,7 +137,7 @@ describe('what you know how to print', () => {
     })
     const party = scenes.find(({ designs }) => designs)!
 
-    // 2. Do one thing: earn all four, and go to every one of them a second time
+    // 2. Do one thing: earn every one of them, and go to every one of them a second time
     const taken = workOut(start, toaster!.failed.how)
     const thanked = finishStep(village, taken, quest.id)
     const visited = rewarded(village, thanked)
@@ -147,7 +147,7 @@ describe('what you know how to print', () => {
     // 3. Check: one after another, and the second time gives nothing
     const design = 'design' in quest.gives ? quest.gives.design : ''
     const last = houseSteps.at(-1)!.designs!
-    expect([...save.designs].sort()).toEqual([toaster!.design, design, RATTLING.gives.design, ...last].sort())
+    expect([...save.designs].sort()).toEqual([toaster!.design, design, ...villages.map(({ gives }) => gives.design), ...last].sort())
     expect([save.designs[0], save.designs.slice(-last.length)]).toEqual([toaster!.design, last])
     expect(twice.designs).toEqual(save.designs)
   })

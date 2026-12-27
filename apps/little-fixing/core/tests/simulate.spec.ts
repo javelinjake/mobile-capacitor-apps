@@ -196,17 +196,17 @@ describe('the five kinds of player', () => {
     expect(months(found!.opened)).toEqual(months(asked!.opened))
   })
 
-  it('all have the year in the same order: the harbour as June comes in, and the light in November', () => {
-    // 1. Set up: all eight kinds of player, those who go without things, the one who goes down the line and the one who is always wrong included
-    const kinds = [...KINDS, GOES_DOWN_THE_LINE, LOOKS_INTO_EVERYTHING, ALWAYS_WRONG]
+  // One kind at a time: with two villages down the line, all eight in one go is most of a minute on a slow machine.
+  it.each([...KINDS, GOES_DOWN_THE_LINE, LOOKS_INTO_EVERYTHING, ALWAYS_WRONG].map(kind => [kind.name, kind] as const))('all have the year in the same order, the harbour as June comes in and the light in November: %s', (_, kind) => {
+    // 1. Set up: one of the eight kinds of player, those who go without things, the one who goes down the line and the one who is always wrong included
 
-    // 2. Do one thing: play two villages of each
-    const summaries = kinds.map(kind => simulate(village, walk, kind, 2))
+    // 2. Do one thing: play two villages of it
+    const { finished, offMonth, emptyMornings } = simulate(village, walk, kind, 2)
 
-    // 3. Check: they all get to the end, nothing is more than three days from its month, and nobody is left with nothing on for three mornings
-    expect(summaries.map(({ finished }) => finished)).toEqual(kinds.map(() => 2))
-    expect(summaries.filter(({ offMonth }) => offMonth.days > NEAR_ENOUGH).map(({ kind }) => kind.name)).toEqual([])
-    expect(summaries.filter(({ emptyMornings }) => emptyMornings > 2).map(({ kind }) => kind.name)).toEqual([])
+    // 3. Check: both get to the end, nothing is more than three days from its month, and nobody is left with nothing on for three mornings
+    expect(finished).toBe(2)
+    expect(offMonth.days).toBeLessThanOrEqual(NEAR_ENOUGH)
+    expect(emptyMornings).toBeLessThanOrEqual(2)
   })
 })
 
