@@ -185,7 +185,7 @@ Told apart by a hint the notebook keeps once you have heard it. After 5 presents
 
 ## Designs
 
-*Built, but for how the last six are come by: the rules, the drawings and the words are in, and each works from the minute `save.designs` has it.*
+*Built, but for how the villages' three are come by (the counting frog, the rocking horse and the fold-up boat): their rules, drawings and words are in, and each works from the minute `save.designs` has it.*
 
 18 extra things to print, for the stall, the board, presents and your shelf. The 20 presents use them. Twelve come from taking things apart (step 7), three from the housewarming, three from the villages (step 8).
 
@@ -228,6 +228,8 @@ Which side quests belong where goes by where you do the work, and is in `core/sr
 The pegboard keeps its 60 hooks and gains a row for each set.
 
 **What it does to the year.** With boxes, the villages, the beach, the pier and kerb day all in, 50 games for each of 18 kinds of player (`simulate`) and all 900 reach the end, with every place opening on the day it did. Somebody who does everything plays for 4.5 hours, and the light comes back on day 46. May is 62 minutes for somebody new who does everything, and between 56 and 64 for nearly everybody else. The two ends are 45 minutes for somebody who only does what the story needs, and 76 for somebody who picks the wrong plastic every single time. Somebody who leaves every box alone gets the light back on day 47. It was day 51 before there was any more to do in your house, or anything to be had for finishing a place.
+
+With the drawings, the presents, the notice board and the new stall in as well, 20 games for each kind of player: every place opens on the day it did, and the light is on day 46 still. Somebody who does everything has 4.6 hours of it, and somebody who sees to every card and gives everybody a present has 6.0. June brings in about £160 more, from Pat's step, and the year as a whole about £130.
 
 ## Where
 
