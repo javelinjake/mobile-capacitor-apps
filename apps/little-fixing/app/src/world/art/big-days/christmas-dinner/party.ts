@@ -71,8 +71,8 @@ export interface PartyShown {
   cry: string
   won: readonly christmasGame.NoveltyId[]
   hats: HatSort
-  /** Lights out, and something small and blue is coming round the counter. */
-  hasPudding: boolean
+  /** Lights out, and something small and blue is coming round the counter: from 0, when there is only the light of it, to 1, in front of you. Null before that. */
+  pudding: number | null
 }
 
 function paintRoom({ width, height, back }: PartyPlan): HTMLCanvasElement {
@@ -187,7 +187,7 @@ export function createParty(plan: PartyPlan, save: Pick<Save, 'seed' | 'day'>) {
   }
 
   return (brush: Brush, shown: PartyShown, seconds: number, isCalm: boolean) => {
-    const { at, of, cracker, isYours, bang, won, cry, hasPudding } = shown
+    const { at, of, cracker, isYours, bang, won, cry, pudding } = shown
     brush.drawImage(room, 0, 0)
     seats.forEach((seat, index) => person(brush, seat, index, shown))
     brush.drawImage(cloth, 0, 0)
@@ -196,13 +196,14 @@ export function createParty(plan: PartyPlan, save: Pick<Save, 'seed' | 'day'>) {
       drawWaiting(brush, you - 43 - Math.floor((index - at - 1) / 2) * 26, front - 9 - (index - at - 1) % 2 * 9, index)
     won.forEach((id, index) => drawNovelty(brush, id, you + 20 + index % 3 * 12, front - 11 - Math.floor(index / 3) * 11))
 
-    if (hasPudding) {
+    if (pudding !== null) {
       brush.fillStyle = 'rgba(14, 10, 48, 0.66)'
       brush.fillRect(0, 0, width, height)
       const base = back + Math.round((front - back) * 0.42)
-      addLight(brush, faces, you, back - 8)
-      addLight(brush, glow, you, base - 14)
-      drawPudding(brush, you, base, isCalm ? 0 : Math.floor(seconds * 5))
+      const x = Math.round(you + (width / 2 + 4) * (1 - pudding))
+      addLight(brush, faces, x, back - 8)
+      addLight(brush, glow, x, base - 14)
+      drawPudding(brush, x, base, isCalm ? 0 : Math.floor(seconds * 5))
     }
     else if (cracker !== 'waiting') {
       const them = seats.find(({ who }) => who === shown.who)?.x ?? you

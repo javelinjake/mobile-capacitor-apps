@@ -204,6 +204,22 @@ describe('the page for Christmas dinner', () => {
     expect([group.hasAttribute('inert'), group.classList.contains('invisible')]).toEqual([false, false])
   })
 
+  it('has the lights go out before there is any pudding, and then it is brought in', () => {
+    // 1. Set up: five jokes answered
+    const page = opened()
+    answerAll(page, 'groan')
+
+    // 2. Do one thing: ask what the light is, and then say “ooh”
+    press('What’s that light?')
+    const dark = picture()
+    press('Ooh')
+
+    // 3. Check: at first there is only the light of it at the end of the counter, and then it is on the table
+    expect(dark).toContain('small blue light is coming')
+    expect(dark).not.toContain('pudding')
+    expect(picture()).toContain('round pudding on the table')
+  })
+
   it('keeps still with Steady lights, pudding and all', () => {
     // 1. Set up: somebody who has asked for that, with one joke answered
     updatePrefs({ isSteady: true })

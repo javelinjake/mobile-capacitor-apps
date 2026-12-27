@@ -35,9 +35,9 @@ const WRITE_DOWN_AFTER = 400
  */
 export function LanternWalkPage({ save, brought, style, isCalm, soFar, done, leave }: BigDayPageProps) {
   const [{ before, half }] = useState(() => {
-    const { isGoing, year } = save.bigDays[ID] ?? {}
+    const { isGoing, year, answer = '' } = save.bigDays[ID] ?? {}
     const isHalfDone = isGoing === true && year === yearOf(save.day) && isLantern(save.lantern)
-    return { before: isHalfDone ? '' : save.lantern, half: isHalfDone ? save.lantern : null }
+    return { before: isHalfDone ? answer : save.lantern, half: isHalfDone ? save.lantern : null }
   })
   const [{ lantern, sheet, drawn }, change] = usePane(half)
   const [thickness, setThickness] = useState<Thickness>(3)
@@ -54,18 +54,21 @@ export function LanternWalkPage({ save, brought, style, isCalm, soFar, done, lea
   const parts = useMemo(() => partsOfTheWay(save, lantern), [save, lantern])
   const part = typeof stage === 'number' ? parts[stage]! : null
   const isDrawing = stage === 'drawing'
-  const hasBegun = sheet !== 'empty' || drawn.length > 0
+  /** Leafing through the folder is only looking, and costs nothing. */
+  const hasBegun = drawn.length > 0
   const holder = brought ? 'printed' : 'guards'
 
   // Whatever you have drawn is yours, even if the phone goes flat before you light it.
-  const write = useRef(soFar)
+  // Last year’s goes with it, or it would be gone from the folder by the time you came back.
+  const keep = (went: string) => soFar({ went, lantern, ...(isLantern(before) ? { answer: before } : {}) })
+  const write = useRef(keep)
   useEffect(() => {
-    write.current = soFar
+    write.current = keep
   })
   useEffect(() => {
     if (!isDrawing || !hasBegun)
       return
-    const waiting = setTimeout(() => write.current({ went: 'left', lantern }), WRITE_DOWN_AFTER)
+    const waiting = setTimeout(() => write.current('left'), WRITE_DOWN_AFTER)
     return () => clearTimeout(waiting)
   }, [isDrawing, hasBegun, lantern])
 
@@ -92,7 +95,7 @@ export function LanternWalkPage({ save, brought, style, isCalm, soFar, done, lea
     setPicked(null)
     setSaying(litWords(save, lantern, timesLit))
     setTimesLit(timesLit + 1)
-    soFar({ went: 'left', lantern })
+    keep('left')
     haptics.tick('medium')
     sound.play('lantern-light')
   }
@@ -108,7 +111,7 @@ export function LanternWalkPage({ save, brought, style, isCalm, soFar, done, lea
     if (to === parts.length)
       return done(how)
     if (to === 0)
-      soFar(how)
+      keep(how.went)
     setStage(to)
     setSaying(parts[to]!.saying)
     haptics.tick('light')
@@ -119,7 +122,7 @@ export function LanternWalkPage({ save, brought, style, isCalm, soFar, done, lea
     if (part?.at === 'quay')
       return done(how)
     if (isDrawing && hasBegun)
-      soFar({ went: 'left', lantern })
+      keep('left')
     leave()
   }
 

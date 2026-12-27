@@ -58,6 +58,8 @@ export function tally(at: number, said: readonly Ending[], won: readonly christm
 export const lightsOut = () => pudding()[0]!
 export const comesIn = () => pudding()[1]!
 
+/** Before it is in the room. */
+export const LIGHTS_OUT = 'The café with the lights out, and everybody looking at the counter. A small blue light is coming round the end of it.'
 /** All there is to see, for somebody who cannot. */
 export function partyWords(everybody: readonly Who[], isYours: boolean, won: readonly christmasGame.NoveltyId[], hasPudding: boolean): string {
   if (hasPudding)

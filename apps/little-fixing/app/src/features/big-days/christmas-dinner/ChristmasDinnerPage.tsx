@@ -14,7 +14,7 @@ import { stepThrough } from '../step-through'
 import { useKeptFocus } from '../use-kept-focus'
 import { useSprings } from '../use-springs'
 import { Answers } from './Answers'
-import { burst, comesIn, CRIES, hint, lightsOut, longestOf, offered, partyWords, PULLING, reacts, reads, tally, TITLE } from './words'
+import { burst, comesIn, CRIES, hint, LIGHTS_OUT, lightsOut, longestOf, offered, partyWords, PULLING, reacts, reads, tally, TITLE } from './words'
 
 type Ending = christmasGame.Ending
 
@@ -22,6 +22,9 @@ const ID = 'christmas-dinner'
 const { asBookmark, atTheTable, crackersToday, fromBookmark, groansIn, howItWent, TUGS } = game
 /** How far each end comes back, a pull at a time, and once it has gone. */
 const PULLED = [0, 3, 6, 11]
+
+/** Seconds from the end of the counter to the middle of the table. Nobody runs with a pudding that is on fire. */
+const CARRIED_IN = 2.2
 
 /** Somebody has the other end, it has gone off, they are reading it out, you have answered, and then the pudding, in two goes. */
 type Stage = 'pull' | 'bang' | 'joke' | 'heard' | 'lights' | 'pudding'
@@ -138,13 +141,18 @@ export function ChristmasDinnerPage({ save, brought, style, isCalm, soFar, done,
 
   const party = useRef<{ plan: PartyPlan, paint: ReturnType<typeof createParty> } | null>(null)
   const { pull, bang, hop, sunk } = springs.at
-  const hasPudding = stage === 'lights' || stage === 'pudding'
+  /** When somebody set off with it, by the picture’s own clock. */
+  const setOff = useRef<number | null>(null)
+  const isDark = stage === 'lights' || stage === 'pudding'
   const cry = stage === 'heard' ? CRIES[said[at]!] : ''
   const paint = useCallback((brush: CanvasRenderingContext2D, size: ArtSize, seconds: number) => {
     if (party.current?.plan.width !== size.width || party.current.plan.height !== size.height) {
       const plan = planParty(size.width, size.height, crackers.map(({ who }) => who), everybody)
       party.current = { plan, paint: createParty(plan, save) }
     }
+    if (stage === 'pudding')
+      setOff.current ??= seconds
+    const carried = stage !== 'pudding' ? 0 : isCalm ? 1 : Math.min(1, (seconds - setOff.current!) / CARRIED_IN)
     party.current!.paint(brush, {
       at,
       of: crackers.length,
@@ -158,11 +166,11 @@ export function ChristmasDinnerPage({ save, brought, style, isCalm, soFar, done,
       cry,
       won,
       hats: isYours ? 'printed' : 'chips',
-      hasPudding,
+      pudding: isDark ? carried : null,
     }, seconds, isCalm)
     // What you have won only changes when one of these does.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [crackers, everybody, at, cracker, isOpen, pull, bang, hop, sunk, cry, isYours, hasPudding, isCalm])
+  }, [crackers, everybody, at, cracker, isOpen, pull, bang, hop, sunk, cry, isYours, isDark, stage, isCalm])
 
   const button = (words: string, go: () => void) => <button type="button" data-haptics="none" className="btn btn-primary flex-1" onClick={go}>{words}</button>
   return (
@@ -170,9 +178,9 @@ export function ChristmasDinnerPage({ save, brought, style, isCalm, soFar, done,
       title={TITLE}
       picture={(
         <BigDayPicture
-          label={partyWords(everybody, isYours, won, hasPudding)}
+          label={stage === 'lights' ? LIGHTS_OUT : partyWords(everybody, isYours, won, isDark)}
           paint={paint}
-          isMoving={hasPudding && !isCalm}
+          isMoving={isDark && !isCalm}
           onLeave={goAway}
           onPoint={stage === 'pull' ? tug : undefined}
         />
@@ -185,7 +193,7 @@ export function ChristmasDinnerPage({ save, brought, style, isCalm, soFar, done,
       onKeyDown={onKeyDown}
       foot={foot()}
     >
-      <Answers cracker={cracker} said={stage === 'heard' ? said[at]! : null} isAsked={isJoke} picked={picked} tally={hasPudding ? [] : tally(at, said, won)} onAnswer={answer} />
+      <Answers cracker={cracker} said={stage === 'heard' ? said[at]! : null} isAsked={isJoke} picked={picked} tally={isDark ? [] : tally(at, said, won)} onAnswer={answer} />
     </MatPage>
   )
 

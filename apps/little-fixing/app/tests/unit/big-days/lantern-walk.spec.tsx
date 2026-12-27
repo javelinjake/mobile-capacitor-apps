@@ -146,6 +146,42 @@ describe('the Lantern Walk', () => {
     expect(picture()).toContain('with the moon on it')
   })
 
+  it('costs nothing to leaf through the folder, and last year’s is still yours if that is all you did', () => {
+    // 1. Set up: a second year, with last year’s by the front door
+    const [star, been] = [game.pictureOf('star'), { year: 1, went: 'glowed' }]
+    const page = opened({ day: 41 + 84, lantern: star, bigDays: { 'lantern-walk': been } })
+
+    // 2. Do one thing: turn over five pages, and go
+    for (let turn = 0; turn < 5; turn++)
+      press('The one after')
+    press('Wander off')
+
+    // 3. Check: the walk is still there to be gone on, and nothing of yours has changed
+    expect(page.shown().page).toBeNull()
+    expect(page.shown().save.bigDays['lantern-walk']).toEqual(been)
+    expect(page.shown().save.lantern).toBe(star)
+  })
+
+  it('still has last year’s in the folder if the game was shut half way through this year’s', () => {
+    // 1. Set up: a second year, one square laid on an empty pane, and lit, and then the battery goes
+    const star = game.pictureOf('star')
+    const page = opened({ day: 41 + 84, lantern: star, bigDays: { 'lantern-walk': { year: 1, went: 'glowed' } } })
+    a(page)
+    press('Light it')
+    const { lantern, bigDays } = page.shown().save
+    cleanup()
+
+    // 2. Do one thing: open the game again, and turn past the one you were in the middle of
+    opened({ day: 41 + 84, lantern, bigDays })
+    const yours = screen.queryByText('Yours') !== null
+    press('The one after')
+
+    // 3. Check: this year’s was in front of you, and last year’s is next, as you drew it
+    expect(yours).toBe(true)
+    expect(screen.getByText('Last year’s')).toBeTruthy()
+    expect(picture()).toContain('with a star on it')
+  })
+
   it('goes round the marrow twice when no light gets out, and has moths when nothing keeps it in', () => {
     // 1. Set up: how many stops there are for an ordinary one
     const stops = (start: Partial<Save>) => {
