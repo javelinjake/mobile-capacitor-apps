@@ -1,0 +1,30 @@
+import type { Plan, PlanId, Save } from '@ld/little-fixing-core'
+import { isBuilt, isPeggedOut, lookAtPlan, planWords, pounds, printsFor, printsInYourBag, soFarOn } from '@ld/little-fixing-core'
+
+/** What the board’s page says that is only arithmetic. Everything with a joke in it is in the core’s `story/plans.ts`. */
+
+const prints = (count: number) => count === 1 ? '1 print' : `${count} prints`
+
+/** Under its name: what it takes, how far it has got, or that it is there. */
+export function progressOf(save: Save, plan: Plan): string {
+  if (isBuilt(save, plan.id))
+    return 'Built'
+  const all = printsFor(plan)
+  if (!isPeggedOut(save, plan.id))
+    return `${pounds(plan.money)} and ${prints(all)}`
+  const { money, prints: put } = soFarOn(save, plan.id)
+  return `${pounds(money)} of ${pounds(plan.money)}, ${put} of ${prints(all)}`
+}
+
+/** What there is to see there, or what it is when nobody has begun it. */
+export const lookOfPlan = (save: Save, id: PlanId): string => isPeggedOut(save, id) ? lookAtPlan(save, id) : planWords[id].about
+
+/** What of yours is waiting to go in. */
+export function inYourBag(save: Save, plan: Plan): string | null {
+  const ready = printsInYourBag(save, plan)
+  return ready > 0 ? `${ready} in your bag.` : null
+}
+
+export function putInWords(money: number, things: number): string {
+  return `Put in ${[...money > 0 ? [pounds(money)] : [], ...things > 0 ? [prints(things)] : []].join(' and ')}`
+}

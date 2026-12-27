@@ -1,0 +1,89 @@
+import type { PlanId, PlinthId } from '@ld/little-fixing-core'
+import type { PageProps } from '@/components/page-props'
+import { amountsFor, boxForPlan, findPlan, isBuilt, isPeggedOut, planChosen, planPeggedOut, planWords, printsInYourBag, putInto, soFarOn, tallyOfPlans } from '@ld/little-fixing-core'
+import { useEffect, useRef, useState } from 'react'
+import { Panel } from '@/components/Panel'
+import { OnePlan } from '@/features/plans/OnePlan'
+import { PlanList } from '@/features/plans/PlanList'
+import { putInWords } from '@/features/plans/words'
+
+/** What is picked out for you until you say, so there is always something to press. */
+const FIRST_CHOICE: PlinthId = 'gate-handle'
+const A_HANDFUL = 50
+
+/**
+ * The village plans: the board in the post office, with all twelve on it, or one of them at the place where it is going up.
+ * Money and prints go in a bit at a time. The last of it shuts the page, so you are there to see it.
+ */
+export function PlansPanel({ page, shown: { save }, style, play }: PageProps<'plans'>) {
+  const [picked, pick] = useState<PlanId | null>(page.plan ?? null)
+  const [wanted, setWanted] = useState(A_HANDFUL)
+  // Back at the board, you are at the plan you were looking at.
+  const cameFrom = useRef<PlanId | null>(null)
+  useEffect(() => {
+    if (picked === null && cameFrom.current)
+      document.getElementById(`plan-${cameFrom.current}`)?.focus()
+  }, [picked])
+
+  const choice = (soFarOn(save, 'plinth').choice ?? FIRST_CHOICE) as PlinthId
+  if (picked === null) {
+    const { done, of } = tallyOfPlans(save)
+    return (
+      <Panel key="board" title="The village plans" beside={`${done} of ${of}`} style={style} onClose={play.closePage} footer={<button type="button" className="btn btn-primary flex-1" onClick={play.closePage}>Step back</button>}>
+        <p className="text-lg">{done === of ? 'That’s all of them. Somebody’s written “thank you” across the bottom, very small.' : 'Things we’d like. No hurry. Put in what you can, when you’re passing.'}</p>
+        <PlanList
+          save={save}
+          choice={choice}
+          onPick={(id) => {
+            cameFrom.current = id
+            pick(id)
+          }}
+        />
+      </Panel>
+    )
+  }
+
+  const plan = findPlan(picked)
+  const leave = page.plan ? play.closePage : () => pick(null)
+  const leaving = page.plan ? 'Not now' : 'Back'
+  const amounts = [0, ...amountsFor(save, picked)]
+  // As near as there is to what you put in last time.
+  const money = amounts.filter(pounds => pounds <= wanted).at(-1)!
+  const prints = printsInYourBag(save, plan)
+  const canPrint = boxForPlan(save, plan).pieces.length > 0
+  const layOut = () => play.open({ kind: 'plate', box: `plan-${picked}` })
+
+  function put() {
+    const id = plan.id
+    const change = (before: typeof save) => putInto(plan.choices ? planChosen(before, id, choice).save : before, id, { money, prints })
+    play.act(change, !isBuilt(change(save).save, id))
+  }
+  function foot() {
+    if (isBuilt(save, plan.id))
+      return <button type="button" className="btn btn-primary flex-1" onClick={leave}>{page.plan ? 'Step back' : 'Back to the board'}</button>
+    const [words, press] = !isPeggedOut(save, plan.id)
+      ? ['Put in pegs and string', () => play.act(before => planPeggedOut(before, plan.id), true)] as const
+      : money > 0 || prints > 0 ? [putInWords(money, prints), put] as const : canPrint ? ['Print some', layOut] as const : [null, leave] as const
+    return (
+      <>
+        <button type="button" className={`btn ${words ? 'btn-outline px-4' : 'btn-primary flex-1'}`} onClick={leave}>{leaving}</button>
+        {words ? <button type="button" className="btn btn-primary min-w-0 flex-1 px-2" onClick={press}>{words}</button> : null}
+      </>
+    )
+  }
+
+  return (
+    <Panel key={picked} title={planWords[picked].name} style={style} onClose={leave} footer={foot()}>
+      <OnePlan
+        save={save}
+        plan={plan}
+        choice={choice}
+        onChoose={next => play.act(before => planChosen(before, plan.id, next), true)}
+        money={money}
+        amounts={amounts}
+        onMoney={setWanted}
+        printing={canPrint && (money > 0 || prints > 0) ? <button type="button" className="btn btn-outline" onClick={layOut}>Print some for it</button> : null}
+      />
+    </Panel>
+  )
+}

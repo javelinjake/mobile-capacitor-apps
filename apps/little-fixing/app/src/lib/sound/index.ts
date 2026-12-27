@@ -99,12 +99,12 @@ export function createSound(makeContext: () => AudioContext | null, roll: () => 
       if (isWanted() && open())
         settle()
     },
-    /** Where you are, and under what sky. The tune is the area's, and the sea and the roof are the room's. */
-    setPlace(room: RoomId, area: AreaId, sky: Sky = FAIR) {
+    /** Where you are, and under what sky. The tune is the area's, or the band's while it is playing there, and the sea and the roof are the room's. */
+    setPlace(room: RoomId, area: AreaId, sky: Sky = FAIR, isBandOn = false) {
       const { where } = scene
-      if (where?.room === room && where.area === area && where.sky.month === sky.month && where.sky.weather === sky.weather)
+      if (where?.room === room && where.area === area && where.sky.month === sky.month && where.sky.weather === sky.weather && where.isBandOn === isBandOn)
         return
-      scene.where = { room, area, sky }
+      scene.where = { room, area, sky, isBandOn }
       update()
     },
     /** How near you are to a running printer, from 0 (none, or out of earshot) to 1. Safe to call every frame. */

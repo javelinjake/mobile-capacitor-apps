@@ -1,0 +1,50 @@
+/* The village plans: the board, and one of them at a time. */
+@layer components {
+  .lf-plans {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 17rem), 1fr));
+    gap: 0.5rem;
+  }
+  .lf-plan {
+    height: 100%;
+    width: 100%;
+    gap: 0.75rem;
+  }
+  /* A drawing on blue paper until it is built, and then the thing itself. The box never changes size, whatever is in it. */
+  .lf-plan-drawing,
+  .lf-plan-big {
+    display: grid;
+    flex: none;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 0.375rem;
+    background-color: var(--color-base-300);
+  }
+  .lf-plan-drawing {
+    width: 4rem;
+    height: 3rem;
+  }
+  .lf-plan-big {
+    grid-template: 100% / 100%;
+    width: 9rem;
+    height: 7rem;
+  }
+  :is(.lf-plan-drawing, .lf-plan-big) img {
+    max-width: calc(100% - 0.5rem);
+    max-height: calc(100% - 0.5rem);
+    image-rendering: pixelated;
+  }
+  .lf-plan-big img {
+    width: calc(100% - 0.75rem);
+    height: calc(100% - 0.75rem);
+    object-fit: contain;
+  }
+  :is(.lf-plan:not([data-built]) .lf-plan-drawing, .lf-plan-big:not([data-built])) {
+    background-color: #33669b;
+  }
+  :is(.lf-plan:not([data-built]) .lf-plan-drawing, .lf-plan-big:not([data-built])) img {
+    filter: grayscale(1) brightness(1.5) contrast(1.1);
+    mix-blend-mode: screen;
+    opacity: 0.85;
+  }
+}

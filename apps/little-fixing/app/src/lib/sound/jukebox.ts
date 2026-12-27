@@ -4,6 +4,11 @@ import type { TunePlayer } from './tune-player'
 import { ENDING } from './ending'
 import { FAIR_ORGAN, MISSING_KEYS, MUSIC_BOX } from './melody'
 import { TUNES } from './tunes'
+import { BANDSTAND } from './tunes/bandstand'
+
+/** Whose tune it is: a place’s own, or the band’s while they are at the end of the pier. */
+type Players = AreaId | 'bandstand'
+const tuneOf = (whose: Players) => whose === 'bandstand' ? BANDSTAND : TUNES[whose]
 
 /** Something that plays once, in the village rather than under it. */
 export type Piece = 'music-box' | 'organ-broken' | 'organ' | 'ending'
@@ -21,12 +26,12 @@ const QUIET_AFTER = 5
 /** Decides which tune is on: the place you are in, unless something in it is playing a tune of its own. */
 export function createJukebox(player: TunePlayer) {
   let room: RoomId | null = null
-  let area: AreaId | null = null
+  let whose: Players | null = null
   let piece: Piece | null = null
   let isOn = true
   /** Whose tune is on, and how far through each had got, so going back somewhere does not start it again. */
-  let playing: AreaId | null = null
-  const reached = new Map<AreaId, number>()
+  let playing: Players | null = null
+  const reached = new Map<Players, number>()
 
   function stop(seconds?: number) {
     const bar = player.stop(seconds)
@@ -36,24 +41,24 @@ export function createJukebox(player: TunePlayer) {
   }
 
   function playPlace(after = 0) {
-    if (!isOn || piece || area === playing)
+    if (!isOn || piece || whose === playing)
       return
     stop()
-    if (!area)
+    if (!whose)
       return
-    playing = area
-    const bar = reached.get(area) ?? 0
+    playing = whose
+    const bar = reached.get(whose) ?? 0
     // Lines come in twos, so it is picked up at the start of one.
-    player.play(TUNES[area], { isLooping: true, from: bar - bar % 2, after })
+    player.play(tuneOf(whose), { isLooping: true, from: bar - bar % 2, after })
   }
 
   return {
-    show(nextRoom: RoomId, nextArea: AreaId) {
+    show(nextRoom: RoomId, next: Players) {
       // The ending goes with you. The organ and the music box stay where they are.
       if (piece !== 'ending' && nextRoom !== room)
         piece = null
       room = nextRoom
-      area = nextArea
+      whose = next
       playPlace()
     },
     playOnce(name: Piece) {

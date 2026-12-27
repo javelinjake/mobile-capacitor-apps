@@ -132,7 +132,7 @@ export const planWords: Record<PlanId, PlanWords> = {
     because: 'TPU, because it’s soft to land on, and nobody ever bumped their knee on a cushion.',
     looks: {
       pegs: 'Pegs and string, by the flats. Wren’s been down it anyway. It’s flat. It took a while.',
-      half: 'Three steps up, and nothing down the other side. There’s a chair in the way, and a sign: “NOT YET”.',
+      half: 'All the steps up, and nothing down the other side. There’s a chair in the way, and a sign: “NOT YET”.',
       done: 'A slide. The sign says it’s for anybody under ninety. Somebody’s crossed out “under”.',
     },
     built: 'That’s the slide. There’s a queue. You’re fourth in it.',

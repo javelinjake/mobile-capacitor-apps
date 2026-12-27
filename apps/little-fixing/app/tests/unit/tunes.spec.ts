@@ -7,9 +7,10 @@ import { LEVELS } from '@/lib/sound/mixer'
 import { barsOf, readBars, secondsOf, stepsTo } from '@/lib/sound/notes'
 import { drawSmall } from '@/lib/sound/small'
 import { TUNES } from '@/lib/sound/tunes'
+import { BANDSTAND } from '@/lib/sound/tunes/bandstand'
 import { decibels, loudestOf, peakOf, recordTune } from './sound-studio'
 
-const EVERY_TUNE: [string, Tune][] = [...Object.entries(TUNES), ['music box', MUSIC_BOX], ['fair organ', FAIR_ORGAN], ['ending', ENDING]]
+const EVERY_TUNE: [string, Tune][] = [...Object.entries(TUNES), ['music box', MUSIC_BOX], ['fair organ', FAIR_ORGAN], ['bandstand', BANDSTAND], ['ending', ENDING]]
 const VILLAGE = EVERY_TUNE.filter(([name]) => name !== 'ending')
 /** What the shared audio manager plays a small sound at. */
 const EFFECTS = 0.8
