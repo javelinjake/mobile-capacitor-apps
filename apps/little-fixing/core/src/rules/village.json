@@ -296,7 +296,7 @@
       "watchers": 2
     },
     "board": {
-      "fromDay": 7,
+      "fromDay": 3,
       "holds": 3,
       "aDay": 1,
       "onAThursday": 2,

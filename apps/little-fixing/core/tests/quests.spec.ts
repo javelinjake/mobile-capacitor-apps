@@ -129,8 +129,8 @@ describe('who has a side quest to ask about', () => {
 
 describe('"Not now"', () => {
   it('is always fine: they ask again in three mornings, and somebody else can in the meantime', () => {
-    // 1. Set up: Sunita, asking about her table, and Dev due two days later
-    const save = stillDark(7)
+    // 1. Set up: Sunita, asking about her table on the first day she can, and Dev due two days later
+    const save = stillDark(3)
 
     // 2. Do one thing: say not now, and sleep on it for three nights
     const mornings = [leaveQuest(village, save, 'wobbly-table')]

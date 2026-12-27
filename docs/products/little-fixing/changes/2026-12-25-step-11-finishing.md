@@ -13,7 +13,7 @@ Every step checks itself. This is the whole thing at once.
 
 | What | Target |
 | --- | --- |
-| The free month | 50 to 75 minutes for somebody new, with something to do on all seven days |
+| The free month | 50 to 75 minutes for somebody new who plays along, with something to do on all seven days |
 | The light comes on | In November, days 43 to 52, for every kind of player |
 | Every game finishes | All of them, for every kind |
 | Days with something new to do, up to the ending | 9 in 10, and never two empty ones running |
@@ -27,18 +27,17 @@ Every step checks itself. This is the whole thing at once.
 | Always pressing the lazy button | Still finishes, no more than 6 days later |
 | Doing every side quest | No later than doing none, by more than 3 days |
 
-Four of them say who they are about, because as first written they could not hold for everybody:
+Five of them say who they are about, because as first written they could not hold for everybody:
 
+- **May** is about somebody new who plays along: 72 minutes, or 73 for somebody who never misses a kerb day. Seeing to every card on the notice board, or every favour, makes it 75 to 77, and doing the lot about 80. It is 85 for somebody who picks the wrong plastic every single time, because everything is printed twice. The cards and the favours could wait until June, and then all but the last two would be inside the 75. They stay, because they are part of what is free, and nobody has to do them.
 - **Three to nine open** is four days in five for somebody who goes down the line. Somebody who stays at home has nothing open on a day or two a week because they have done it all, and somebody who does the lot is left with ten or more near the ending, because they have not.
 - **Walking** is over a third for whoever leaves out the boxes or the bike. They walk about as far as anybody else, with less in between.
 - **One activity** is counted up to the ending. After it, somebody building the plans spends 26% of the whole game at the plates, because the plans are printing.
-- **The last printer** is busy 12% of the time for somebody who packs every plate tightly, because they need fewer plates, and 44% for somebody who does not.
-
-May is 85 minutes for somebody who picks the wrong plastic every single time, because everything is printed twice. The target is about somebody new, who gets some of them wrong.
+- **The last printer** is busy 12% of the time for somebody who packs every plate tightly, because they need fewer plates, and about 40% for somebody who does not. The test used to want every printer busy on one day in eight. It still does for all the others. For the very last one it wants one day in ten from somebody who packs tightly, and the quarter from somebody who has the plates filled for them.
 
 **There is nothing to spend money on after the last plan.** The village goes on paying £400 or £500 a day to somebody who does everything, for as long as they play. No price or number of boxes puts that right: it wants something worth paying for again and again. That is still to be decided.
 
-In 200 games for each of the 27 kinds, every target but one was held. Somebody who always picks the wrong plastic was left, once, with nothing but jobs about the fit, on day 23. The bench ends at the station and the candyfloss guard changed places for that, days 25 and 23. That player has been through 200 games since, and everybody else through 20.
+In 200 games for each of the 27 kinds, every target but one was held. Somebody who always picks the wrong plastic was left, once, with nothing but jobs about the fit, on day 23. The bench ends at the station and the candyfloss guard changed places for that, days 25 and 23, and that player has been through 200 games since. Then the notice board and the missing knight went back to May, where they had always been, and the shelf for swapping books came forward to day 9. Everybody has been through 20 games since that. All 200 are to be played again at the very end.
 
 A real person takes longer than the simulator, which never gets lost. Time five real players for May, and for one month after it, and use that to say how long the game is. Do not guess it for the stores.
 

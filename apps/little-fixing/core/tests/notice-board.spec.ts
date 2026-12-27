@@ -43,17 +43,17 @@ describe('the notice board', () => {
     expect(days.every(({ cash }) => cash === start.cash)).toBe(true)
   })
 
-  it('is only for reading until the seventh morning', () => {
-    // 1. Set up: the sixth morning, and the seventh
+  it('is only for reading until the third morning', () => {
+    // 1. Set up: the first two mornings, and the third
     const boardAt = (save: Save) => rooms.street.things.filter(({ id, when }) => id.startsWith('noticeboard') && (!when || when(save)))
-    const [sixth, seventh] = [6, 7].map(day => morningCards(village, saveWith({ day, fitted: fitted('gate-handle') })))
+    const [second, third] = [2, 3].map(day => morningCards(village, saveWith({ day, fitted: fitted('gate-handle') })))
 
     // 2. Do one thing: walk up to it and press A
-    const pages = [sixth!, seventh!].map(save => boardAt(save).map(thing => press(village, save, { thing }, 0).then ?? null))
+    const pages = [second!, third!].map(save => boardAt(save).map(thing => press(village, save, { thing }, 0).then ?? null))
 
-    // 3. Check: one board either time, and the seventh morning it has a page, with a card on it
+    // 3. Check: one board either time, and the third morning it has a page, with a card on it
     expect(pages).toEqual([[null], [{ kind: 'board' }]])
-    expect([sixth!.cards.length, seventh!.cards.length]).toEqual([0, 1])
+    expect([second!.cards.length, third!.cards.length]).toEqual([0, 1])
   })
 
   it('only ever asks for what you know how to make', () => {

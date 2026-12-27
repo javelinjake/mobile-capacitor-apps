@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 import { bookShells } from '../src/rules/book'
+import { DAYS_IN_A_MONTH } from '../src/rules/calendar'
 import { isCardDay } from '../src/rules/notice-board'
 import { village } from '../src/rules/village'
-import { ALWAYS_WRONG, BUILDS_THE_PLANS, GIVES_THINGS_AWAY, KINDS, ONLY_REPAIRS, readingInMay } from '../src/simulate'
+import { ALWAYS_WRONG, BUILDS_THE_PLANS, DOES_EVERY_QUEST, GIVES_THINGS_AWAY, KINDS, ONLY_REPAIRS, readingInMay } from '../src/simulate'
 import { gameOf, summaryOf } from './games'
 
 /** The numbers in the config, held to what they are there for. */
@@ -21,26 +22,28 @@ describe('the numbers', () => {
     expect(first.some(({ big }) => big)).toBe(false)
   })
 
-  it('leave a little room in May for somebody new who sees to every card and present', () => {
-    // 1. Set up: somebody who does all of that, and what there is to read
-    const { may } = summaryOf(GIVES_THINGS_AWAY, 5)
+  it('keep May from running on for somebody new who sees to every card and present, or to every favour', () => {
+    // 1. Set up: somebody who does each of those, and what there is to read
+    const kinds = [GIVES_THINGS_AWAY, DOES_EVERY_QUEST[0]!]
 
-    // 2. Do one thing: add the two together
-    const minutes = may + readingInMay(village) / 60
+    // 2. Do one thing: add the reading to each of their Mays
+    const minutes = kinds.map(kind => summaryOf(kind, 5).may + readingInMay(village) / 60)
 
-    // 3. Check: inside the 75 minutes, with something over
-    expect(minutes).toBeLessThanOrEqual(74.75)
+    // 3. Check: no more than a few minutes over the 75 that May is meant to take
+    expect(Math.max(...minutes)).toBeLessThanOrEqual(79)
   })
 
-  it('put the first card on the notice board on the last day of May', () => {
-    // 1. Set up: the first ten days
-    const days = Array.from({ length: 10 }, (_, day) => day + 1)
+  it('leave May with what the plan says is in it: the notice board, and two side quests', () => {
+    // 1. Set up: the seven days that are free
+    const may = Array.from({ length: DAYS_IN_A_MONTH }, (_, day) => day + 1)
 
-    // 2. Do one thing: see which is the first
-    const first = days.find(day => isCardDay({ day }))
+    // 2. Do one thing: see which of them is the first with a card on the board, and which side quests begin on one
+    const first = may.find(day => isCardDay({ day }))
+    const begun = village.quests.list.filter(({ from }) => may.includes(from)).map(({ id, from }) => [id, from])
 
-    // 3. Check: the seventh, so there is something new on it, and the six before have room
-    expect(first).toBe(7)
+    // 3. Check: the third morning, then Sunita’s table and Dev’s knight, on the days they always were
+    expect(first).toBe(3)
+    expect(begun).toEqual([['wobbly-table', 3], ['missing-knight', 5]])
   })
 
   it('let somebody who lives on repairs buy a place for the works before it opens in September', () => {

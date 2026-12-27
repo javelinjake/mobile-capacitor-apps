@@ -139,7 +139,7 @@ A printer makes a plateful, so 24 of them is too many. Prices stay as they are.
 | Your shop | 8 | 4 |
 | The works, bay 1, 2, 3 | 12, 18, 24 | 5, 6, 7 |
 
-Repairs and boxes keep the first four or five busy, and the stall is the rest. **Bay 3 has room for seven and not eight.** The simulator settled it: the seventh has something on about one day in six, for somebody who buys every printer there is, and an eighth would have stood idle. A test fails if any printer a place sells is busy on fewer than one day in eight.
+Repairs and boxes keep the first four or five busy, and the stall is the rest. **Bay 3 has room for seven and not eight.** The simulator settled it: the seventh has something on about one day in six, for somebody who buys every printer there is, and an eighth would have stood idle. A test fails if any printer a place sells is busy on fewer than one day in eight, or one in ten for the very last (step 11 says why).
 
 In the works the sixth printer stands in bay 2 and the seventh in bay 3, so that each bay has something in it once it is yours (`places/stands.ts`).
 
