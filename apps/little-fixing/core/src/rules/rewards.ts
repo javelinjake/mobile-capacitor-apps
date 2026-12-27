@@ -11,6 +11,8 @@ import { rules } from './village'
 
 /** Your house gives three, and every place one. The villages down the line have theirs in `villages.json`. */
 export type RewardId = 'home-shelf' | 'airing-cupboard' | 'housewarming' | 'pats-window' | 'harbour' | 'maize' | 'painted-sign' | 'window-seat' | 'big-plate' | 'night-boats'
+/** From everybody, for so many presents: `thanks` in `rules/designs.json`. */
+export type ThanksId = 'every-finish' | 'bunting' | 'thank-you-shelf' | 'everybody'
 
 /** Somebody who brings you the same thing on the same day of every week. */
 export interface Regular {
@@ -25,7 +27,7 @@ export interface Regular {
 const { gives } = data as unknown as { gives: { shelfHolds: number, printsInASpool: number, windowHolds: number, stallSells: number, railcarTakes: number, party: { opens: number }, regulars: Regular[] } }
 
 type Rewarded = Pick<Save, 'rewards'>
-export const hasReward = ({ rewards }: Rewarded, id: RewardId): boolean => rewards.includes(id)
+export const hasReward = ({ rewards }: Rewarded, id: RewardId | ThanksId): boolean => rewards.includes(id)
 
 /** The airing cupboard keeps it dry, and there is more good printing in a dry spool. */
 export const printsInASpool = (save: Rewarded): number => hasReward(save, 'airing-cupboard') ? gives.printsInASpool : PRINTS_A_SPOOL

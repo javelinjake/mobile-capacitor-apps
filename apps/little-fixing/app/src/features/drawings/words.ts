@@ -1,5 +1,5 @@
 import type { Design, FinishId, Save, Who } from '@ld/little-fixing-core'
-import { areaName, copyName, designWords, findItem, finishCalled, hasHadTheirs, hasStall, pounds, presentsGiven, presentsOut, presentWords, readCopy, rooms, told, village, wishers, wishOf, yourDesigns } from '@ld/little-fixing-core'
+import { areaName, designWords, findItem, finishCalled, hasHadTheirs, hasStall, pounds, presentsGiven, presentsOut, presentWords, readCopy, rooms, told, village, wishers, wishOf, yourDesigns } from '@ld/little-fixing-core'
 
 /** The page of drawings in words: what you could make, what you have made, and who has let something slip. */
 
@@ -38,7 +38,11 @@ export function lookWords(save: Save, key: string): string {
   return `${finish ? finishCalled(village, finish as FinishId).name : 'Plain'}, ${save.stock[key]}`
 }
 
-export const armWords = (key: string): string => copyName(village, readCopy(key))
+/** "Bee in silk", said the way anybody would. */
+export function armWords(key: string): string {
+  const { item, finish } = readCopy(key)
+  return `${findItem(village, item).name}${finish ? ` in ${finishCalled(village, finish as FinishId).name.toLowerCase()}` : ''}`
+}
 
 export interface Slip { who: Who, words: string }
 /** What people have let slip, for as long as they are still without it. */

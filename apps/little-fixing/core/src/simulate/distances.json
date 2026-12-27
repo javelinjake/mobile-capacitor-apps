@@ -11,7 +11,7 @@
   "street": {
     "size": [44, 24],
     "ways": { "home": [0, 14], "allotments": [12, 0], "harbour": [43, 14], "works": [32, 0] },
-    "spots": { "stop-street": [36, 16], "stall-street": [8, 11], "beach": [13, 23], "kerb-cafe": [10, 10], "kerb-flats": [33, 10], "kerb-cottage": [17, 10], "kerb-shop": [37, 10], "kerb-lane": [5, 7], "skip": [39, 11] },
+    "spots": { "stop-street": [36, 16], "stall-street": [8, 11], "board": [32, 10], "beach": [13, 23], "kerb-cafe": [10, 10], "kerb-flats": [33, 10], "kerb-cottage": [17, 10], "kerb-shop": [37, 10], "kerb-lane": [5, 7], "skip": [39, 11] },
     "buildings": [
       { "name": "The post office", "door": [10, 8], "inside": 9, "holds": ["Pat", "part-parcel-scale-feet"] },
       { "name": "The Chipped Mug", "door": [17, 8], "inside": 9, "holds": ["part-cup-hooks", "part-steam-tap-knob", "part-table-foot", "part-book-rings"] },

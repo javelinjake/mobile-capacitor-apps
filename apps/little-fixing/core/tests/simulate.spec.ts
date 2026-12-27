@@ -7,7 +7,7 @@ import { PATS_VAN } from '../src/rules/deliveries'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { TILES_A_SECOND } from '../src/rules/walk'
-import { ALWAYS_WRONG, atTheEnd, balanceTable, BIKE_TILES_A_SECOND, daysOutside, furthestOff, GOES_DOWN_THE_LINE, GOES_TO_THE_BEACH, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, mayTable, median, NEAR_ENOUGH, openedTable, ORDERS_THE_NIGHT_BEFORE, placeOn, playThrough, readingInMay, roughWalks, secondsTo, simulate, storyParts, TAKES_THINGS_APART, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
+import { ALWAYS_WRONG, atTheEnd, balanceTable, BIKE_TILES_A_SECOND, daysOutside, furthestOff, GIVES_THINGS_AWAY, GOES_DOWN_THE_LINE, GOES_TO_THE_BEACH, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, mayTable, median, NEAR_ENOUGH, openedTable, ORDERS_THE_NIGHT_BEFORE, placeOn, playThrough, readingInMay, roughWalks, secondsTo, simulate, storyParts, TAKES_THINGS_APART, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
 import { orderAhead } from '../src/simulate/by-van'
 import { errands, LETTERS_A_SECOND, whoAsks } from '../src/simulate/errands'
 import { teaches } from '../src/story'
@@ -224,6 +224,21 @@ describe('somebody who never misses a kerb day', () => {
     expect(Math.abs(taker!.save.day - passer!.save.day)).toBeLessThanOrEqual(3)
     expect((taker!.may + readingInMay(village)) / 60).toBeGreaterThan(50)
     expect((taker!.may + readingInMay(village)) / 60).toBeLessThan(75)
+  })
+
+  it('changes nothing by giving everybody a present and seeing to the notice board: every part, and the light on the same evening or near it', () => {
+    // 1. Set up: somebody who never does, and somebody who never misses a card and knows what everybody would love
+    const kinds = [everything, GIVES_THINGS_AWAY]
+
+    // 2. Do one thing: play a year as each
+    const [keeper, giver] = kinds.map(kind => playThrough(village, walk, kind, 1))
+
+    // 3. Check: plenty given and plenty of cards seen to, nothing left undone, and nobody waited longer for the light
+    expect([keeper!.save.cardsDone, Object.keys(keeper!.save.presents).length]).toEqual([0, 0])
+    expect(Object.keys(giver!.save.presents).length).toBeGreaterThanOrEqual(5)
+    expect(giver!.save.cardsDone).toBeGreaterThan(10)
+    expect([keeper!.finished, giver!.finished]).toEqual([true, true])
+    expect(Math.abs(giver!.save.day - keeper!.save.day)).toBeLessThanOrEqual(3)
   })
 })
 

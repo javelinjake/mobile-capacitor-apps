@@ -3,9 +3,11 @@ import type { Spot } from './stall-words'
 import type { Brush } from '@/world/art/paint'
 import type { Look, Person } from '@/world/art/people'
 import type { Sprite } from '@/world/places/types'
+import { hasReward } from '@ld/little-fixing-core'
 import { icon } from '@/world/art/icons'
 import { TONES } from '@/world/art/kit/colours'
 import { paintCounter } from '@/world/art/kit/counters'
+import { paintBunting } from '@/world/art/months/seaside'
 import { box, CREAM, outlined, picture, PLUM, stamp } from '@/world/art/paint'
 import { paintAtTheStall, paintPerson, paintPlayer, paintVisitor, PEOPLE } from '@/world/art/people'
 
@@ -138,11 +140,12 @@ function watching(customer: Customer): Sprite[] {
 }
 
 /** You and whoever minds it, the table, and whoever is at it. */
-export function theStall({ table, customer, holds }: AtTheStall, minder: Who, cloth?: (brush: Brush, wide: number, tall: number) => void): Sprite[] {
+export function theStall({ save, table, customer, holds }: AtTheStall, minder: Who, cloth?: (brush: Brush, wide: number, tall: number) => void): Sprite[] {
   return [
     standing('you', paintPlayer(), 'down', COUNTER.x + 26, 176),
     standing('minder', paintPerson(minder), 'down', COUNTER.x + 62, 176.1, 1.7),
     { name: 'table', x: COUNTER.x, feet: COUNTER.feet, looks: { plain: () => paintTable(table, cloth) } },
+    ...(hasReward(save, 'bunting') ? [{ name: 'bunting', x: COUNTER.x + 2, feet: COUNTER.feet + 0.1, looks: { plain: () => paintBunting(COUNTER.wide - 4, 4) }, at: () => ({ x: 0, y: -8 }) }] : []),
     ...(customer ? [standing('customer', personFor(customer), 'left', CUSTOMER.x, CUSTOMER.feet, 0.9), ...company(customer), ...watching(customer)] : []),
     ...(customer && holds ? HOLDS[customer.kind](holds) : []),
   ]

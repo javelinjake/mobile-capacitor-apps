@@ -34,6 +34,8 @@ export interface Kind {
   buysEveryPrinter?: boolean
   /** Takes home whatever is on the kerb, and has it in bits. Nobody else goes near it. */
   takesThingsApart?: true
+  /** Makes everybody the thing they would love, once there is a drawing of it, and sees to every card on the notice board. */
+  givesThings?: true
 }
 
 const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, travels: false, picks: 'right', finds: false, bench: 'neat', plates: 'well', ordersAhead: false, goesToTheBeach: false, hasAGo: false }
@@ -75,6 +77,9 @@ export const ORDERS_THE_NIGHT_BEFORE: Kind = { ...everything, name: 'Orders fila
 
 /** Never misses a kerb day. */
 export const TAKES_THINGS_APART: Kind = { ...everything, name: 'Takes things apart on kerb day', takesThingsApart: true }
+
+/** Goes to everything there is to come by a drawing or a finish from, and gives nearly all of it away. */
+export const GIVES_THINGS_AWAY: Kind = { ...everything, name: 'Gives everybody presents', takesThingsApart: true, goesToTheBeach: true, hasAGo: true, givesThings: true }
 
 /** Everything, and every side quest as well: one who always gives the first answer, and one who always gives the second. */
 export const DOES_EVERY_QUEST: Kind[] = [
