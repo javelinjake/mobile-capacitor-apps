@@ -116,7 +116,7 @@ export const planWords: Record<PlanId, PlanWords> = {
     looks: {
       pegs: 'Tins of blue, on a sheet, by the tram stop. One’s been opened, to see if it’s really blue.',
       half: 'The bottom half of the tram’s blue now. From the pavement it looks finished. Len’s taller than that.',
-      done: 'The tins are empty, and the tram isn’t red any more. It’s the blue in the photograph.',
+      done: 'The tins are empty, and the tram isn’t green any more. It’s the blue in the photograph.',
     },
     built: 'The last panel’s on. Len walks all the way round the tram, and then goes round again the other way.',
     thanks: {
@@ -195,11 +195,11 @@ export const planWords: Record<PlanId, PlanWords> = {
   'small-village': {
     name: 'The village, very small',
     short: 'the small village',
-    where: 'On the grass, on the high street',
+    where: 'By the railings, on the high street',
     about: 'All of it, up to your ankles. One for every place that’s been put right.',
     because: 'PLA, because it’s small and fiddly, and nothing else comes out as neat.',
     looks: {
-      pegs: 'Pegs and string, on the grass. It’s a plan of the village, or somebody’s dropped some string.',
+      pegs: 'Pegs and string, by the railings. It’s a plan of the village, or somebody’s dropped some string.',
       half: 'A very small street, with no houses on it yet. An ant’s having a look round.',
       done: 'The village, up to your ankles. You look for your own house. You’re not in. You’re out here.',
     },
