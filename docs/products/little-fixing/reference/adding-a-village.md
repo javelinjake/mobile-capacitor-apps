@@ -2,7 +2,7 @@
 
 Summary: The files a new village needs, in the order to write them, and the one command that says what is still missing.
 
-Much Rattling was the first, and the frame for the others was built with it ([step 8](../changes/2026-12-25-step-08-three-villages.md)). Nether Creak was the second, and this page was put right from building it. Copy how they are done. Nothing in the railcar, the map, the pegboard or the robots has to change for a new village: each one is data, words and pictures in files of its own, and a line in each list. What does need the rules is a reward nobody has had before, and anything you can do there that you can do nowhere else.
+Much Rattling was the first, and the frame for the others was built with it ([step 8](../changes/2026-12-25-step-08-three-villages.md)). Nether Creak was the second and Great Wobbling the third, and this page was put right from building them. Copy how they are done. Nothing in the railcar, the map, the pegboard or the robots has to change for a new village: each one is data, words and pictures in files of its own, and a line in each list. What does need the rules is a reward nobody has had before, and anything you can do there that you can do nowhere else.
 
 All paths are under `apps/little-fixing/`. `<id>` is the village's name in the code, such as `much-rattling`.
 
@@ -53,13 +53,19 @@ The check only proves that everything is there. The tests at the end prove that 
 | | `features/bench/way/models.ts` | A small model, in blocks, of each job with a `way`. It is what you turn over on the mat. |
 | 14 | `features/notebook/villages/<id>.ts`, and a line | The village on the map's strip of railway, about 60 dots tall. |
 | 15 | `features/finale/villages/<id>.ts`, and a line | The last scene: a picture for every `shot` the story names, what is in it for somebody who cannot see it, and what is heard. |
-| 16 | `lib/sound/villages/<id>.ts`, and two lines | A voice for each person, the tune (no two share a key or a tempo, it quotes four notes of the organ’s melody, and it takes over 45 seconds to come round: G sharp is the last key free), what it sounds like to stand there, and what each room has for a roof, for the rain. |
+| 16 | `lib/sound/villages/<id>.ts`, and two lines | A voice for each person (nobody shares a note, Wren’s is the highest, and every one from 38 up to that is taken), the tune (no two share a key or a tempo, it quotes four notes of the organ’s melody, and it takes over 45 seconds to come round: all twelve keys are taken now, so a fourth village has to share one, and `tunes.spec.ts` has to say with whom), what it sounds like to stand there, and what each room has for a roof, for the rain. |
 | 17 | `world/months/villages/<id>.ts`, and a line in its `index.ts` | The year: two things at least for the first room in every month but May, a jug for every home and shop, a lamp post at both ends of any string of bunting or lights, what is only painted green (`kept`), and what no snow lies on (`sheltered`). |
 | 18 | `features/making/words.ts` | What the travelling printer is beside, in `BY_BENCH`. |
 | 19 | `features/board/villages/<id>.ts`, a line in its `index.ts`, and a line in `stall-words.ts` | Only if it gives you a stall: the picture of it, and what is in the picture. |
 | 20 | `game/villages/<id>.ts`, and a line in its `index.ts` | Only if the place makes a noise by itself, as the trains do. |
 
 If you can do something there that takes a while and is not a page, as crossing the pond is, look at `game/crossing.ts`: `Outcome` says that it starts, the session runs it, `Moment` tells the pictures how far it has got, and `isCrossing` keeps scenes from starting until it is over. A `core` rule decides whether it can start, and where you count as being from then on, so that a game put away half way is a good one.
+
+A door can be a ride instead: give it `rides: 'up' | 'down'` and `game/cable-car.ts` takes it from there. It is a door like any other to the map, the footprints and the pretend players, so nothing else has to know. While it lasts the session counts it as `isOn`, which keeps you from walking, pressing A or starting a scene.
+
+Something that depends on where you are standing, as the lean does, belongs in the save as one plain word (`leans`), worked out by a rule from the room and the tile (`leansWith`). The session asks it before every picture. A thing whose place depends on it is several things with a `when`, one for each place, as the workbench at Great Wobbling is. How it gets from one to the other is only a picture: `Moment.lean` has every step in between.
+
+`features/finale/set-room.ts` sets one of your real rooms for the last scene, with a camera that moves and people put where you like.
 
 Paint everything in the colours it has on a dry day in May. The game changes grass, leaves, soil, water and sky for the other months by themselves, as long as they are the colours in `MAYS` (`world/art/kit/months.ts`); a green that is not on that list stays the same all year. Snow lies on every sprite outdoors, but painted ground has to ask for it: `snowAlong` for the top of a wall, `snowOnRoof` and `snowOnSpire` for a roof. Paint what is seen through a window or an arch with `outThere`. Nothing the month brings may stand where anybody can walk, and a test looks.
 

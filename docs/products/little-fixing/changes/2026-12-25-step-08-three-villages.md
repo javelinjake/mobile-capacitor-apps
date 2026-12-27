@@ -53,7 +53,7 @@ The lane, the tea room, the clock tower. **Hilda** runs the tea room and speaks 
 
 **The big one.** With the pads in, a train goes over and nothing rattles. A teacup sits still. Then the clock strikes, and Cyril hears it. The design is the rocking horse, from Bea.
 
-**As built, 26 December 2026.** Much Rattling, the railcar and the frame for the other two are done; Nether Creak is too, and has notes of its own under its table. Great Wobbling is still to come. Settled along the way:
+**As built, 26 December 2026.** Much Rattling, the railcar and the frame for the other two are done; so are Nether Creak and Great Wobbling, which have notes of their own under their tables. Settled along the way:
 
 - Nobody in a village makes you wait a morning or more before they ask again, as people at home do.
 - The two big jobs open together, after the third side job, and can go in either way round.
@@ -123,6 +123,16 @@ The platform, the café, the top station. **Morwenna** drives the cable car and 
 **The side quest: the view.** The twins have run a café on a mountain for thirty years and neither has been to the top, because of the other. The clamp, the strap and the latch get all three of them up there with sandwiches.
 
 **The big one.** The whole village stands still. From the top station you can see your own lighthouse, lit if you have lit it. The design is the fold-up boat, from Stan and Dot, who have never seen the sea closer than this.
+
+**As built, 27 December 2026.** Settled along the way:
+
+- **The village leans to whichever side you are on.** Walk on to the left deck and the bubble in the café's sign, the chairs, the lanterns, the pea and the marble all go left. So does your workbench: it is on a trolley on a rail along the front, and it is always on the deck that you are on. The goat leans the other way. Nothing is ever out of reach because of it.
+- **It stands still** once the braces are in and somebody has put a marble down to see, or the morning after. Everything asks `isStandingStill`, and the workbench stops outside the café for good.
+- **You ride the cable car.** It is a see-saw on a rope: the wind tips it, and you step to the high side to bring it level, with the arrows or with a tap to that side of it. Level it goes quicker, and that is all. It always gets there, nobody can fall out, and the clock stands still on the way. Morwenna drives when they are at the dock. The rest of the time there is a lever, so nobody is ever left at the top.
+- **What you mend changes the ride.** With the strap there is something to hold and it stays level by itself. With the big gear in it no longer stops half way for the view. With "Steady lights" on the screen fades and you are there. A screen reader is told which side is the high one.
+- The telescope is on the café's deck, and points at the top. The ski lift goes round by itself up there, and until the gate is mended nobody can get on it.
+- **Post by cable car.** Ordered by five, it is on your step at seven the same evening, every time, for nothing extra. After five it is seven the next evening. There is a pole for it behind your garage, with a basket on while there is something of yours in it. The van still brings anything that was on its way before.
+- **How long it takes.** SIMULATION_NOTE
 
 ## In code
 
