@@ -1,6 +1,7 @@
 import { readCopy } from '@ld/little-fixing-core'
 import { dyed, picture, stamp } from '../paint'
 import { APART } from './apart'
+import { AWAY } from './away'
 import { BEACH_BITS } from './beach-bits'
 import { BREAK_ICONS } from './breaks'
 import { DAYS } from './days'
@@ -35,6 +36,7 @@ export const ICONS: Record<string, readonly string[]> = {
   ...QUESTS,
   ...HOUSE,
   ...OTHER_LIGHT,
+  ...AWAY,
   ...THINGS,
   ...SPOOLS,
   ...DAYS,

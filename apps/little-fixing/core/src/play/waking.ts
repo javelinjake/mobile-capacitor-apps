@@ -5,6 +5,7 @@ import { bigDayOn } from '../rules/big-days'
 import { onTheStep } from '../rules/deliveries'
 import { hasHeard, newsAtHome } from '../rules/house'
 import { hasCracked } from '../rules/jobs'
+import { aboutWhat } from '../rules/letters'
 import { broughtBy } from '../rules/regulars'
 import { isStallEarly, pitchToday } from '../rules/stall'
 import { hasBeenTo, railcarRuns, villages } from '../rules/villages'
@@ -55,9 +56,9 @@ export function wake(village: Village, evening: Save, morning: Save, night: Nigh
   const hasGone = morning.asked.some(id => !evening.asked.includes(id) && hasCracked(village, morning, id))
   const { save, says: heard } = isScene || hasGone || how.length + news.length >= MOST_BOXES ? { save: explained, says: [] } : somethingAtHome(village, explained)
   const boxes = [...how, ...news, ...heard]
-  const post = morning.letters.length - evening.letters.length
+  const post = morning.letters.slice(evening.letters.length)
   const besides = [
-    ...(post > 0 ? told.letterCame(post) : []),
+    ...(post.length > 0 ? told.letterCame(post.length, post.filter(({ id }) => aboutWhat(id).kind === 'postcard').length) : []),
     ...whoCame(evening, morning),
     ...(ready > 0 ? told.readyThisMorning(ready) : []),
     ...(isScene ? [] : told.weatherThisMorning(morning)),

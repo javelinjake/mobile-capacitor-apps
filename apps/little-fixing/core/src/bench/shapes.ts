@@ -250,6 +250,118 @@ const all: Drawing[] = [
     ],
   },
 
+  // Letters from away.
+  {
+    // The bar it goes on by, and three feathers. In the photograph a brick is one square, and a real one is two.
+    id: 'weathercock-tail',
+    name: 'the tail',
+    clue: { kind: 'photograph', beside: 'a brick', inPhoto: 1, really: 2 },
+    rows: [
+      '......####',
+      '......####',
+      '....####..',
+      '....####..',
+      '######....',
+      '######....',
+      '....####..',
+      '....####..',
+      '......####',
+      '......####',
+    ],
+  },
+  {
+    // Two handles, and a mouth that closes on the lid.
+    id: 'jar-opener',
+    name: 'the opener',
+    clue: { kind: 'half', has: 'top', other: 'mirrored' },
+    rows: [
+      '....#####.',
+      '...##...##',
+      '..##......',
+      '.##.......',
+      '###.......',
+      '###.......',
+      '.##.......',
+      '..##......',
+      '...##...##',
+      '....#####.',
+    ],
+  },
+  {
+    // Arms up, and a skirt with some spin in it.
+    id: 'music-box-dancer',
+    name: 'the dancer',
+    clue: { kind: 'half', has: 'left', other: 'mirrored' },
+    rows: [
+      '.##....##.',
+      '..##..##..',
+      '...#..#...',
+      '...####...',
+      '....##....',
+      '...####...',
+      '..######..',
+      '.########.',
+      '....##....',
+      '...####...',
+    ],
+  },
+  {
+    // Up to a point, and a peg at the bottom to go in the head.
+    id: 'rocking-horse-ear',
+    name: 'the ear',
+    clue: {
+      kind: 'smudged',
+      runs: 'down',
+      whole: 10,
+      parts: [
+        { name: 'the tip', squares: 2 },
+        { name: 'the thin part', squares: 2 },
+        { name: 'the wide part', squares: null },
+        { name: 'the peg', squares: 2 },
+      ],
+    },
+    rows: [
+      '....##....',
+      '....##....',
+      '...####...',
+      '...####...',
+      '..######..',
+      '..######..',
+      '..######..',
+      '..######..',
+      '....##....',
+      '....##....',
+    ],
+  },
+  {
+    // Two planks, and a middle one that goes up to a point with a window in it. The two lumps down one side are the hinge.
+    id: 'castle-door',
+    name: 'the door',
+    clue: {
+      kind: 'smudged',
+      runs: 'across',
+      whole: 8,
+      parts: [
+        { name: 'the hinge', squares: 1 },
+        { name: 'the near plank', squares: 2 },
+        { name: 'the middle plank', squares: null },
+        { name: 'the far plank', squares: 2 },
+      ],
+    },
+    rows: [
+      '..........',
+      '...###....',
+      '.#####....',
+      '########..',
+      '.##...##..',
+      '.##...##..',
+      '.#######..',
+      '########..',
+      '.#######..',
+      '.#######..',
+    ],
+  },
+
   // The lens gear, sixth piece.
   {
     // The corner of the big drawing that never turned up: the rim, and three of its teeth.

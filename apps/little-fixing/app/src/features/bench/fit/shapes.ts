@@ -56,6 +56,15 @@ const GOES: Record<string, Goes> = {
   'chart-clips': into(wood, 'gap'),
   'pump-flap': over(steel),
 
+  // Letters from away.
+  'tap-handle': over(brass, cross),
+  'flask-cap': over(glass, hollow(0.74, glass[3])),
+  'toffee-gear': { ...over(steel), isGear: true },
+  'stilt-feet': over(wood, rings),
+  'signpost-caps': over(wood, rings),
+  'globe-ring': over(brass),
+  'drum-feet': over(steel, hollow(0.6, steel[3])),
+
   // Much Rattling.
   'cup-rail-caps': over(brass, hollow(0.56, brass[3])),
   'teapot-lid-ring': into(blue),

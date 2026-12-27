@@ -46,8 +46,10 @@ export function readyThisMorning(count: number): Line[] {
   return [tell(count === 1 ? 'Something finished in the night. It’s waiting for you.' : `${count} things finished in the night. They’re waiting in a row.`)]
 }
 
-/** You hear the letterbox go. */
-export function letterCame(count: number): Line[] {
+/** You hear the letterbox go. `cards` is how many of them are postcards. */
+export function letterCame(count: number, cards = 0): Line[] {
+  if (cards > 0)
+    return [tell(count === 1 ? 'The letterbox goes. It’s a postcard.' : cards === count ? 'The letterbox goes, twice. It’s two postcards.' : 'The letterbox goes, twice. There’s a letter on the mat, and a postcard.')]
   return [tell(count === 1 ? 'The letterbox goes. There’s a letter on the mat.' : 'The letterbox goes, twice. There are two letters on the mat.')]
 }
 
@@ -117,6 +119,14 @@ export function patTakes(count: number, day: number): Line[] {
 /** The same, with nobody behind the counter. */
 export function leftOnTheScale(count: number): Line[] {
   return [tell(count === 1 ? 'You leave it on the scale. Pat will find it.' : 'You leave them on the scale. Pat will find them.')]
+}
+
+/** Something you mended, going a long way. */
+export function postedAway(places: readonly string[], isPatHere: boolean): Line[] {
+  const [where] = places
+  if (places.length > 1)
+    return [isPatHere ? pat('Two at once, and I’ve never heard of either of them. There’ll be postcards. I’ll look out for them.') : tell('You leave them both on the scale, with where they’re going. There’ll be postcards.')]
+  return [isPatHere ? pat(`Off to ${where}. There’ll be a postcard. There’s always a postcard.`) : tell(`You leave it on the scale, for ${where}. There’ll be a postcard.`)]
 }
 
 /** What the parcels came to in pounds. */

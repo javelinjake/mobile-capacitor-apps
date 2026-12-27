@@ -457,6 +457,8 @@ export interface Save {
   plans: Record<string, { money: number, prints: number, day?: number }>
   /** Chapters and letters that have come through the door. */
   letters: { id: string, day: number, isRead?: true }[]
+  /** What you have posted to somewhere else, by the postcard that will come back about it, and the day it went. */
+  posted: { card: string, day: number }[]
   /** The light across the water: the letters of its flashes you know by now, and what you said back to each thing it said. */
   flashes: { letters: string, said: Partial<Record<string, { day: number, answer: string }>> }
   /** The puzzle of the day: how many ever, and which: the first day and the last of each run of them, counted as `daily/dates.ts` does. */

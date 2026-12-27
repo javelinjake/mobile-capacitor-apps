@@ -1,5 +1,6 @@
 import type { Print, Save, Village } from './types'
 import { ODD_TIN } from '../daily/numbers'
+import { readPostcard } from './away'
 import { TUBS } from './beach'
 import { parcelOf } from './boxes'
 import { readCopy } from './finishes'
@@ -95,6 +96,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     lantern: isText,
     plans: recordOf(shapeOf({ money: isAmount, prints: isCount, day: maybe(isCount) })),
     letters: listOf(shapeOf({ id: isText, day: isCount, isRead: maybe(oneOf([true])) })),
+    posted: listOf(shapeOf({ card: isText, day: isCount })),
     flashes: shapeOf({ letters: isText, said: recordOf(shapeOf({ day: isCount, answer: isText })) }),
     daily: shapeOf({ count: isCount, done: maybe(listOf(isRun)) }),
     goes: keyedBy(GAMES, shapeOf({ day: isCount, tries: isCount, won: maybe(oneOf(WINS)) })),
@@ -137,6 +139,7 @@ export function tidy(village: Village, save: Save): Save {
     patsWindow: save.patsWindow.map(key => key !== null && isCopy(key) ? key : null),
     cards: save.cards.filter(({ item }) => isItem(item)),
     letters: save.letters.filter(({ id }) => isKnownLetter(id)),
+    posted: save.posted.filter(({ card }) => readPostcard(card) !== null),
     // One stored before anybody could do a puzzle had only a date in it.
     daily: { count: save.daily.count, done: save.daily.done ?? [] },
   }))

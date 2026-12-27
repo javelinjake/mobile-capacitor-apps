@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { boxPays, find, findItem, isUnsigned, madeInWords, noteFor, pounds, village } from '@ld/little-fixing-core'
+import { boxPays, find, findItem, isUnsigned, madeInWords, noteFor, pounds, village, whoseIs } from '@ld/little-fixing-core'
 import { Icon } from '@/components/Icon'
 import { listOf } from '@/lib/several'
 import { titleOf, whyNotPrint } from './wanted'
@@ -60,7 +60,8 @@ function Thing({ save, at, thing, isChosen, onChoose }: { save: Save, at: At, th
 
 function forWhom(save: Save, { item, items, for: whoFor, box, count }: Wanted): string {
   if (whoFor === 'job') {
-    const { who, pieces, comesFrom } = find(village, item)
+    const { pieces, comesFrom } = find(village, item)
+    const who = whoseIs(village, save, item)
     if (comesFrom === 'you')
       return 'For your own house'
     if (isUnsigned(save, item))

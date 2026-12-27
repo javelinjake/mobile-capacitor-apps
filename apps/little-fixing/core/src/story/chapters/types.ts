@@ -12,9 +12,20 @@ export interface ChapterWords {
   after: string
 }
 
+/** Somebody who lives nowhere you have been. */
+export interface Stranger {
+  name: string
+  /** "the bakery, Upper Dribble" */
+  place: string
+  /** Which picture is on their postcards. */
+  picture: string
+}
+
 /** What is on the mat. A line at a time, as it is written, and who it is from. */
 export interface LetterWords {
-  from: Who
+  from: Who | Stranger
+  /** A postcard has its picture on it. */
+  isPostcard?: true
   /** What it is about, for the list of old ones. */
   about: string
   says: readonly string[]

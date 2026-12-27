@@ -61,6 +61,7 @@ export function newSave(seed: number): Save {
     lantern: '',
     plans: {},
     letters: [],
+    posted: [],
     flashes: { letters: '', said: {} },
     daily: { count: 0, done: [] },
     goes: {},

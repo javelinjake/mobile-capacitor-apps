@@ -2,6 +2,7 @@ import type { BenchId, Part, Save, Village } from '../rules/types'
 import type { Kind } from './kinds'
 import type { Spot } from './walks'
 import { asksFor } from '../bench'
+import { isFromAway, postAway, toPostAway } from '../rules/away'
 import { createDice } from '../rules/dice'
 import { houseParts } from '../rules/house'
 import { everyPart, find, forSale, isDone } from '../rules/items'
@@ -51,15 +52,16 @@ export const TAKES = { ask: 8, find: 6, measure: 18, fit: 9, collect: 2, start: 
 export function errands(village: Village, save: Save, kind: Kind, asking: readonly Part[]): Errand[] {
   const isWithParcels = save.carrying.some(print => print.for)
   return [
-    ...save.carrying.filter(print => !print.for && print.part !== FOR_THE_SKERRY).map(({ part }) => fitting(village, part)),
+    ...save.carrying.filter(print => !print.for && print.part !== FOR_THE_SKERRY && !isFromAway(print.part)).map(({ part }) => fitting(village, part)),
     ...chapterErrands(village, save, kind),
     ...asking.map(({ id }): Errand => ({ at: `ask-${id}`, seconds: TAKES.ask, act: now => ask(village, now, id), isRepair: true })),
     ...findable(village, save, kind).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, act: now => takeOn(village, now, id), isRepair: true })),
     ...questErrands(village, save, kind),
-    ...save.asked.filter(id => !save.measured.includes(id)).map((id): Errand => ({ at: `part-${id}`, seconds: TAKES.measure, act: now => measure(now, id), isRepair: true })),
+    ...save.asked.filter(id => !save.measured.includes(id)).map((id): Errand => ({ at: isFromAway(id) ? 'mat' : `part-${id}`, seconds: TAKES.measure, act: now => measure(now, id), isRepair: true })),
     ...atTheBench(village, save, kind),
     ...atTheStall(village, save),
     ...isWithParcels ? [{ at: 'Pat' as const, seconds: TAKES.post, act: postParcels }] : [],
+    ...toPostAway(save).length > 0 ? [{ at: 'Pat' as const, seconds: TAKES.post, act: (now: Save) => postAway(village, now), isRepair: true as const }] : [],
     ...vanErrands(village, save, kind),
     ...beachErrands(save, kind),
     ...gamesToPlay(village, save, kind),

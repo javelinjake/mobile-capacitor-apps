@@ -59,6 +59,7 @@ function livedIn(): Save {
     lantern: '0123'.repeat(25),
     plans: { bench: { money: 40, prints: 2 } },
     letters: [{ id: 'chapter:other-light', day: 6, isRead: true }],
+    posted: [{ card: '1:neat:1', day: 9 }],
     flashes: { letters: 'HELO', said: { hello: { day: 12, answer: 'HELLO' } } },
     daily: { count: 3, done: [[356, 358]] },
     goes: { 'hook-a-duck': { day: 13, tries: 2 }, 'claw': { day: 12, tries: 1, won: 'egg' } },
@@ -150,7 +151,7 @@ describe('reading a stored save', () => {
 
   it('opens a village from before the bench, the parcels and the months, with none of them started', () => {
     // 1. Set up: a village as it was stored before any of those were there
-    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'rewards', 'designs', 'finds', 'beach', 'apart', 'homeShelf', 'patsWindow', 'cards', 'bigDays', 'lantern', 'plans', 'letters', 'daily', 'goes'] as const
+    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'rewards', 'designs', 'finds', 'beach', 'apart', 'homeShelf', 'patsWindow', 'cards', 'bigDays', 'lantern', 'plans', 'letters', 'posted', 'daily', 'goes'] as const
     const before = without(livedIn(), ...NEW)
 
     // 2. Do one thing: read it
@@ -367,6 +368,7 @@ describe('reading a stored save', () => {
       lantern: 100,
       plans: { bench: { money: 40 } },
       letters: [{ id: 'hello', day: 'Monday' }],
+      posted: [{ card: 1, day: 9 }],
       flashes: { letters: ['H'], said: {} },
       daily: { count: 1, done: [[358]] },
       goes: { claw: { day: 3, tries: 1, won: 'the bear' } },

@@ -1,5 +1,6 @@
 import type { Save, Village, Who } from '../rules/types'
 import type { RoomId, Standing, Stay } from './types'
+import { AWAY_JOBS } from '../rules/away'
 import { helpers } from '../rules/helpers'
 import { find } from '../rules/items'
 import { asksToday, canGo, isForJob } from '../rules/jobs'
@@ -233,9 +234,9 @@ function waitsForTheLight(village: Village, save: Save, who: Who): Whereabouts[]
   return isLast ? calledTo('lens-room', 'scene-the-light', ['Len', 'Bex'].indexOf(who)) : []
 }
 
-/** Which room each broken thing is in. */
+/** Which room each broken thing is in. What comes in a letter stays on the mat, with its envelope. */
 export const ROOM_OF: Record<string, RoomId> = Object.fromEntries(Object.values(rooms).flatMap(room =>
-  room.things.flatMap(({ use }) => use.kind === 'part' ? [[use.part, room.id]] : [])))
+  room.things.flatMap(({ use }) => use.kind === 'part' ? [[use.part, room.id]] : use.kind === 'mat' ? AWAY_JOBS.map(id => [id, room.id]) : [])))
 
 function cameToWatch(village: Village, save: Save, who: Who): Whereabouts[] {
   return save.carrying.filter(({ part }) => save.asked.includes(part)).flatMap(({ part: id }) =>

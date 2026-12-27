@@ -9,6 +9,7 @@ import { newSave } from '../rules/save'
 import { afterAGo, announcements, aThing, atTheParty, bathOf, broughtRound, chats, customers, doingItAgain, duckLines, fill, goesBackwards, heardAtHome, idle, kindWords, mistakeWords, neatNote, neatWords, nest, nobodySays, noRing, orderNotes, partWords, prizeCalled, prizeGoes, propsOff, questWords, rewardWords, ringPrinted, scenes, settleIt, teaches, theySay, told, villageCustomers, villageStories, wentWrong } from '../story'
 import * as kerb from '../story/kerb'
 import { given } from '../story/quests/gifts'
+import { inTheLetters } from './away'
 import { onTheBeach } from './beach'
 import { inTheChapters } from './chapters'
 
@@ -129,6 +130,7 @@ export function villageWords(village: Village): Words {
       ...onThePier(),
       ...onTheKerb(),
       ...inTheChapters(),
+      ...inTheLetters(),
     ],
   }
 }

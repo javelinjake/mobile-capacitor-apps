@@ -6,6 +6,7 @@ import { THE_LIGHT } from '../rules/other-light'
 import { villages } from '../rules/villages'
 import { LONGEST_LINE } from '../story/types'
 import { checkApart } from './apart'
+import { checkAway } from './away'
 import { checkBlocks } from './blocks'
 import { checkChapters } from './chapters'
 import { suits } from './clues'
@@ -40,8 +41,8 @@ export type { Said, Words } from './words'
 export function checkVillage(village: Village, words: Words): string[] {
   const reached = reach(village)
   const parts = everyPart(village)
-  // Nobody asks for what a side quest makes: you are sent for it. Whether you ever are is for `checkQuests`.
-  const askedFor = parts.filter(({ comesFrom }) => comesFrom !== 'quest')
+  // Nobody asks for what a side quest makes: you are sent for it. Whether you ever are is for `checkQuests`. Nor for what comes in a letter.
+  const askedFor = parts.filter(({ comesFrom }) => comesFrom !== 'quest' && comesFrom !== 'letter')
   // Every chapter after the ending waits for the light, and once is enough to be told that it never comes on.
   const staysDark = !reached.parts.has(THE_LIGHT) || checkSizes(find(village, THE_LIGHT)).length > 0
   const isReached = (id: string) => reached.parts.has(id) || (staysDark && isOfAChapter(id))
@@ -61,6 +62,7 @@ export function checkVillage(village: Village, words: Words): string[] {
     ...checkQuests(village, reached),
     ...villages.flatMap(one => checkOtherVillage(village, one)),
     ...checkChapters(),
+    ...checkAway(),
     ...checkGames(village),
     ...checkBlocks(village),
   ]
