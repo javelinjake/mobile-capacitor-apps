@@ -20,7 +20,7 @@ export const STORIES: Record<string, Story> = {
   /** Says "Not now" to everybody and never goes down the line, so that there is all of it still to do after the ending. */
   'only the story': {
     robot: { ordersByVan: true },
-    moments: ['last-free-evening', 'after-the-ticket', 'june', 'parcel', 'july', 'which-way-up', 'pier-evening', 'august', 'no-hole', 'september', 'october', 'things-that-move', 'november', 'last-piece', 'after-the-light', 'december', 'january', 'february', 'march', 'april'],
+    moments: ['box', 'last-free-evening', 'after-the-ticket', 'june', 'parcel', 'july', 'which-way-up', 'pier-evening', 'august', 'no-hole', 'september', 'october', 'things-that-move', 'november', 'last-piece', 'after-the-light', 'december', 'january', 'february', 'march', 'april'],
   },
   'everything there is': {
     robot: { answer: 0, goesDownTheLine: true, goesToTheBeach: true },

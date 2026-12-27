@@ -4,6 +4,7 @@
  */
 export const MOMENTS = {
   'tide-line': { name: 'The tide is out', about: 'The beach has only just opened. Press A at whatever the sea has left, and it goes in your bag.' },
+  'box': { name: 'A box to pack', about: 'You’re at the printer with a box somebody has ordered. Press A, lay it out, and tap things to turn them over.' },
   'last-free-evening': { name: 'The last free evening', about: 'You’re at the tram stop and the tram is mended. Press A to see the ticket.' },
   'after-the-ticket': { name: 'The morning after the ticket', about: 'You have the ticket. Get up, and take the tram to the harbour.' },
   'june': { name: 'June begins', about: 'The harbour is open. See who wants something there.' },
@@ -17,7 +18,7 @@ export const MOMENTS = {
   'railcar': { name: 'The railcar’s first run', about: 'You’re at the station and nobody has been down the line yet. Press A, and go to Much Rattling.' },
   'much-rattling': { name: 'A day in Much Rattling', about: 'You’ve just got off the railcar with parts in your pocket. Fit them, and see what else is broken.' },
   'september': { name: 'September begins', about: 'The station is open. The afternoons are getting shorter.' },
-  'pier-evening': { name: 'An evening on the pier', about: 'Walk right along the boards. Hook a duck is outside, the claw’s in the arcade, and there’s plenty in the tin.' },
+  'pier-evening': { name: 'An evening on the pier', about: 'You’re at hook a duck. Press A to play. The claw’s in the arcade, a few steps back, and there’s plenty in the tin.' },
   'october': { name: 'October begins', about: 'The works is open, and one of its bays is yours to print in.' },
   'things-that-move': { name: 'Things that move', about: 'You’re at the printer with a job that has to turn. Press A, and work out how.' },
   'november': { name: 'November begins', about: 'The observatory is open, and it’s dark by teatime. The lighthouse is next.' },

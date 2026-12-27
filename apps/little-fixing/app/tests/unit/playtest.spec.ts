@@ -81,6 +81,8 @@ describe('the villages the Playtest page skips to', () => {
 
   it.each<[MomentId, NonNullable<Shown['page']>['kind']]>([
     ['last-free-evening', 'ticket'],
+    ['box', 'printer'],
+    ['pier-evening', 'pond'],
     ['parcel', 'parcel'],
     ['belt', 'sorting'],
     ['which-way-up', 'printer'],

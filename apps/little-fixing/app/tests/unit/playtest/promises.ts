@@ -1,14 +1,20 @@
 import type { AreaId, Month, SkillId, Target } from '@ld/little-fixing-core'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { ahead, canGo, canPlay, canRide, canSort, DAY_STARTS, GAMES, hasBeenTo, isDone, isFinished, isForJob, isOver, isTideOut, lyingOn, monthOf, nextToSettle, onTheStep, ownPrinters, rooms, targetOn, underWay, village, villageOf, villages, whatIsNext, whyNot } from '@ld/little-fixing-core'
+import { ahead, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, GAMES, hasBeenTo, isDone, isFinished, isForJob, isOver, isTideOut, lyingOn, monthOf, nextToSettle, onTheStep, ownPrinters, plasticToFinish, rooms, targetOn, underWay, village, villageOf, villages, whatIsNext, whyNot } from '@ld/little-fixing-core'
 
 const EVENING = 17 * 60
 const LATE = 21 * 60
+const A_PLATEFUL = 4
 
 /** What A works on from where you stand, once you have stopped and it says so. */
 function inFront({ room, save, at, facing, hint }: Shown): Target | null {
   return hint === null ? null : targetOn(rooms[room], save, ahead(at, facing), [])
+}
+
+function isAtThing(shown: Shown, id: string): boolean {
+  const target = inFront(shown)
+  return target !== null && 'thing' in target && target.thing.id === id
 }
 
 function isAt(shown: Shown, kind: string): boolean {
@@ -38,12 +44,22 @@ function readyFor(skill: SkillId) {
   }
 }
 
+/** At a printer with nothing on it, and nothing more wanted than a box with a plateful in it that there is the plastic for. */
+function readyToPack(shown: Shown): boolean {
+  const target = inFront(shown)
+  const { save } = shown
+  return target !== null && 'thing' in target && target.thing.use.kind === 'printer' && ownPrinters(save)[target.thing.use.slot]?.job === null
+    && !save.asked.some(id => save.measured.includes(id)) && save.plates.length === 0
+    && boxesToLay(save).some(box => box.pieces.length >= A_PLATEFUL && save.spools[box.plastic] >= plasticToFinish(village, save, box))
+}
+
 /**
  * What has to be true of a stored village, or the line about it on the page is a lie. It is read from the rules and from
  * nothing else. The robot plays until it is so and stores that village, and the tests ask again of every one of them.
  */
 export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'tide-line': ({ room, save }) => room === 'tideline' && lyingOn(save, 'tideline').length >= 3 && !isTideOut({ day: save.day - 2 }),
+  'box': readyToPack,
   'last-free-evening': shown => isAt(shown, 'tram-stop') && isEvening(shown) && isDone(village, shown.save, 'tram-lever') && !shown.save.hasTicket,
   'after-the-ticket': shown => isFirstThing(shown) && shown.save.hasTicket && canGo(shown.save, 'harbour') && monthOf(shown.save.day) === 'May',
   'june': beginsIn('June', 'harbour'),
@@ -51,7 +67,7 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'belt': shown => isAt(shown, 'sorting') && canSort(shown.save),
   'july': beginsIn('July', 'allotments'),
   'which-way-up': readyFor('way'),
-  'pier-evening': shown => shown.room === 'pier' && isEvening(shown) && GAMES.every(game => canPlay(village, shown.save, game)) && shown.save.cash >= 50,
+  'pier-evening': shown => isAtThing(shown, 'hook-a-duck-rings') && isEvening(shown) && GAMES.every(game => canPlay(village, shown.save, game)) && shown.save.cash >= 50,
   'side-quests': ({ save }) => underWay(village, save).length >= 2,
   'august': beginsIn('August', 'pier'),
   'no-hole': readyFor('shape'),
