@@ -142,6 +142,36 @@ describe('the Pancake Race', () => {
     expect(screen.getByRole('button', { name: 'Flip it high' })).toBeTruthy()
   })
 
+  it('catches the one in the air for somebody who says they will walk the rest', () => {
+    // 1. Set up: off at a run, and the first one just gone up
+    const page = opened()
+    press('Run it')
+    waitUntil(() => screen.queryByRole('button', { name: 'Catch it' }) !== null)
+
+    // 2. Do one thing: say that you will walk the rest, with it still up there
+    press('Walk the rest')
+    waitUntil(() => screen.queryByRole('button', { name: 'On you go' }) !== null)
+
+    // 3. Check: it came down in the pan, and that is what is said
+    expect(isThere(obstacleWords[courseIn(page)[0]!.obstacle].well)).toBe(true)
+    expect(isThere('Flip 2 of 5.')).toBe(true)
+  })
+
+  it('only has the way home to offer somebody who has run all five of them', () => {
+    // 1. Set up: at a run, with the last of the five just down, and nothing caught
+    const page = opened()
+    press('Run it')
+    waitUntil(() => isThere(/^All five done/))
+    const isAsked = screen.queryByRole('button', { name: /^(Flip it|Catch it|Walk the rest)$/ }) !== null
+
+    // 2. Do one thing: go on
+    press('On you go')
+
+    // 3. Check: nobody asked for a sixth, and it is last, over the line, with the biggest cheer of the day
+    expect(isAsked).toBe(false)
+    expect(isThere(raceWords.last)).toBe(true)
+  })
+
   it('tells somebody who walks it what is at the first mark before it asks how high', () => {
     // 1. Set up: the page
     const page = opened()

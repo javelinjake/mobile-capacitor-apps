@@ -14,7 +14,7 @@ import { useFrames } from '../use-frames'
 import { useKeptFocus } from '../use-kept-focus'
 import { useSprings } from '../use-springs'
 import { createCoursePainter } from './course'
-import { chosen, hurried, isAtTheChalk, isHome, later, NOT_OFF_YET, reached, tossed } from './race-clock'
+import { chosen, hurried, isAtTheChalk, isHome, later, NOT_OFF_YET, reached, slowed, tossed } from './race-clock'
 import { cameOf, homeWords, HOW, LONGEST, LONGEST_SMALL, meanwhile, pictureWords, soFarWords, START, sunitaSays, TITLE, WALKS } from './words'
 
 type Height = pancakeGame.Height
@@ -101,15 +101,17 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
   }
 
   function walk() {
-    show(isCalm ? hurried({ ...now.current, pace: 'walk' }, course, grip) : { ...now.current, pace: 'walk' })
+    const next = slowed(now.current)
+    show(isCalm ? hurried(next, course, grip) : next)
     // What there is at the first chalk mark comes before anything else, because the next thing you are asked is how high.
-    setSaying(obstacleWords[mark!.obstacle].ahead)
+    if (mark)
+      setSaying(obstacleWords[mark.obstacle].ahead)
     setSmall(pace ? '' : WALKS)
   }
 
   /** The one button there is, for somebody running: up at the chalk, and then under it. */
   function press() {
-    if (pace !== 'run' || home)
+    if (pace !== 'run' || !mark)
       return
     if (flight) {
       const next = reached(now.current, grip)
@@ -229,6 +231,9 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
         </button>
       ))
     }
+    // They are all done, and there is only the way home.
+    if (!mark)
+      return <button type="button" className="btn btn-primary flex-1" onClick={() => show(hurried(now.current, course, grip))}>On you go</button>
     return (
       <>
         <button type="button" className="btn btn-outline flex-1 px-1" onClick={walk}>Walk the rest</button>

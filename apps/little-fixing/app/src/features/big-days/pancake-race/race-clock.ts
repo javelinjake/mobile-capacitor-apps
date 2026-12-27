@@ -63,6 +63,9 @@ export function reached(race: Race, grip: pancakeGame.GripId): Race {
   return how === 'too-soon' ? race : { ...race, flight: { ...flight, comesDown: how } }
 }
 
+/** Walking from here on, whenever they say so. One that is up in the air already is caught for them: nobody ought to lose a pancake by slowing down. */
+export const slowed = (race: Race): Race => ({ ...race, pace: 'walk', flight: race.flight && { ...race.flight, comesDown: race.flight.comesDown ?? 'in' } })
+
 /** Low or high, for somebody walking. */
 export const chosen = (race: Race, height: pancakeGame.Height): Race => ({ ...race, choice: height })
 
