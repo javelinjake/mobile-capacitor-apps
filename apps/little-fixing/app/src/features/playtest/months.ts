@@ -1,5 +1,5 @@
-import type { Stored } from './villages'
 import type { Month } from '@ld/little-fixing-core'
+import type { Stored } from './villages'
 import { monthOf, MONTHS } from '@ld/little-fixing-core'
 import { STORED } from './villages'
 

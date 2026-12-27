@@ -19,19 +19,23 @@ function isAt(shown: Shown, kind: string): boolean {
 const isEvening = ({ save: { minute } }: Shown) => minute >= EVENING && minute < LATE
 const isFirstThing = ({ save, room }: Shown) => save.minute === DAY_STARTS && room === 'bedroom'
 /** The first day of a month, with this place open for anybody who is told that it is. */
-const beginsIn = (month: Month, ...open: AreaId[]) => (shown: Shown) =>
-  isFirstThing(shown) && monthOf(shown.save.day) === month && monthOf(shown.save.day - 1) !== month && open.every(area => canGo(shown.save, area))
+function beginsIn(month: Month, ...open: AreaId[]) {
+  return (shown: Shown) =>
+    isFirstThing(shown) && monthOf(shown.save.day) === month && monthOf(shown.save.day - 1) !== month && open.every(area => canGo(shown.save, area))
+}
 
 /** At a printer that could start this very job, with that still to be settled about it. */
-const readyFor = (skill: SkillId) => (shown: Shown) => {
-  const target = inFront(shown)
-  if (!target || !('thing' in target) || target.thing.use.kind !== 'printer')
-    return false
-  const { save } = shown
-  const printer = ownPrinters(save)[target.thing.use.slot]
-  const job = save.asked.find(id => save.measured.includes(id) && nextToSettle(village, save, id, 'before', printer?.id) === skill)
-  const plastic = village.parts.find(({ id }) => id === job)?.plastic
-  return Boolean(job && printer && plastic) && !printer!.job && whyNot(village, save, printer!.id, job!, plastic!) === null
+function readyFor(skill: SkillId) {
+  return (shown: Shown) => {
+    const target = inFront(shown)
+    if (!target || !('thing' in target) || target.thing.use.kind !== 'printer')
+      return false
+    const { save } = shown
+    const printer = ownPrinters(save)[target.thing.use.slot]
+    const job = save.asked.find(id => save.measured.includes(id) && nextToSettle(village, save, id, 'before', printer?.id) === skill)
+    const plastic = village.parts.find(({ id }) => id === job)?.plastic
+    return Boolean(job && printer && plastic) && !printer!.job && whyNot(village, save, printer!.id, job!, plastic!) === null
+  }
 }
 
 /**

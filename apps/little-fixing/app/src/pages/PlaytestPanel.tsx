@@ -8,8 +8,8 @@ import { useEffect, useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { goBack, ownVillage, skipTo } from '@/features/playtest/aside'
 import { goToTomorrow, POUNDS, putMoneyIn } from '@/features/playtest/helpers'
-import { byMonth } from '@/features/playtest/months'
 import { MOMENTS } from '@/features/playtest/moments'
+import { byMonth } from '@/features/playtest/months'
 import { openStored } from '@/features/playtest/villages'
 
 const TROUBLE = {
