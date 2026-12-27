@@ -12,9 +12,9 @@ export const TICKET = { product: 'village_ticket', entitlement: 'ticket' } as co
 /**
  * The free ticket is for a build nobody can buy from: a phone build made with `APP_ENV=dev`, or a page in a browser. The
  * build itself writes these in, so in a build for the stores both are plain `false`, and there is no answer left in
- * `ticketOffice` that gives the ticket away.
+ * `ticketOffice` that gives the ticket away. The first is also what lets the Playtest page in.
  */
-const IS_DEV_BUILD = import.meta.env.DEV
+export const IS_DEV_BUILD = import.meta.env.DEV
   || (import.meta.env.VITE_BUILD_TARGET === 'native' && import.meta.env.VITE_APP_ENV === 'dev' && import.meta.env.VITE_DATA_MODE !== 'live')
 const IS_WEB_BUILD = import.meta.env.VITE_BUILD_TARGET !== 'native'
 

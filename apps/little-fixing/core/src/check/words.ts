@@ -1,10 +1,13 @@
 import type { Village } from '../rules/types'
 import type { Line } from '../story'
+import { FOR_THE_JAR, THINGS } from '../games/apart'
+import { BREAKS } from '../games/breaks'
 import { DUCKS } from '../games/ducks'
 import { rooms } from '../places/rooms'
 import { everyPart } from '../rules/items'
 import { newSave } from '../rules/save'
 import { afterAGo, announcements, aThing, atTheParty, bathOf, broughtRound, chats, customers, doingItAgain, duckLines, fill, goesBackwards, heardAtHome, idle, kindWords, mistakeWords, neatNote, neatWords, nest, nobodySays, noRing, orderNotes, partWords, prizeCalled, prizeGoes, propsOff, questWords, rewardWords, ringPrinted, scenes, settleIt, teaches, theySay, told, villageCustomers, villageStories, wentWrong } from '../story'
+import * as kerb from '../story/kerb'
 import { given } from '../story/quests/gifts'
 import { onTheBeach } from './beach'
 
@@ -79,6 +82,21 @@ function onThePier(): Said[] {
   ]
 }
 
+/** What is off the kerb, every bit of it, and how it broke. */
+function onTheKerb(): Said[] {
+  const { firstUnderArm, underArm, skipEmpty, TAP_ONE, BACK_TO_IT, ALL_OUT, notThat } = kerb
+  return [
+    ...THINGS.flatMap(thing => [
+      ...lines(thing.id, [kerb.theNote(thing), ...kerb.atTheJar(3)]),
+      ...each(thing.id, [thing.name, kerb.askWhy(thing), kerb.keptDrawing(thing), ...thing.pieces.flatMap(({ name, says, stuck }) => [name, ...says, kerb.creaks([], [], stuck), kerb.creaks([name], []), kerb.creaks(['something'], [name]), kerb.notYetOut(name)])]),
+      ...BREAKS.filter(({ id }) => id === thing.failed.how).map(({ name }) => ({ from: thing.id, words: kerb.rightAnswer(thing, name) })),
+    ]),
+    ...BREAKS.flatMap(({ id, name, tell, next }) => each(id, [name, tell, next])),
+    ...lines('kerb', [...firstUnderArm, ...underArm, ...skipEmpty, ...kerb.putRight(0), ...kerb.putRight(12)]),
+    ...each('kerb', [TAP_ONE, BACK_TO_IT, ALL_OUT, ...Object.values(notThat), kerb.forTheJar(FOR_THE_JAR, true), kerb.forTheJar(FOR_THE_JAR, false)]),
+  ]
+}
+
 /**
  * Everything that is written down. What the game says with a name or a number put in ("The radio knob: done.") is made as
  * it is said, so `tests/story.spec.ts` measures those, with the longest name there is.
@@ -108,6 +126,7 @@ export function villageWords(village: Village): Words {
       ...inTheQuests(village),
       ...onTheBeach(),
       ...onThePier(),
+      ...onTheKerb(),
     ],
   }
 }

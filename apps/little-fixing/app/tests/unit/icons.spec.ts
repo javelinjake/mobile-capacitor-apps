@@ -1,11 +1,11 @@
-import { bigDays, bits, DUCKS, everyPart, finds, village } from '@ld/little-fixing-core'
+import { apart, bigDays, bits, BREAKS, DUCKS, everyPart, finds, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { ICON_SIZE, ICONS, iconUrl, outlinedRows, silhouetteUrl } from '@/world/art/icons'
 import { INK } from '@/world/art/icons/ink'
 
 const HANDED_TO_YOU = ['parcel', 'coin', 'ticket', 'drawing-quarter', 'lens-gear-piece', 'card']
 /** What the calendar marks besides the big days, and a parcel. */
-const ON_THE_CALENDAR = ['stall', 'market', 'way-in', 'party', 'maize', 'night-boats']
+const ON_THE_CALENDAR = ['stall', 'market', 'way-in', 'kerb-day', 'party', 'maize', 'night-boats']
 const everything = [
   ...everyPart(village).map(({ id }) => id),
   ...village.everyday.map(({ id }) => id),
@@ -19,6 +19,8 @@ const everything = [
   // What the tide leaves: some for the belt, and some for the tray.
   ...bits.map(({ id }) => id),
   ...finds.map(({ id }) => id),
+  ...BREAKS.map(({ id }) => `break-${id}`),
+  ...apart.THINGS.map(({ id }) => `apart-${id}`),
 ]
 
 /** The rectangles of a drawing, as an `<img>` would read them. */

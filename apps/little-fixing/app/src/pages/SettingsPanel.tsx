@@ -12,7 +12,7 @@ import { useFinding } from '@/features/phone/use-ticket'
 import { answerCounts, useCounts } from '@/lib/counts'
 import { haptics } from '@/lib/feedback'
 import { updatePrefs, usePrefs, WORDS } from '@/lib/prefs'
-import { ticketOffice } from '@/lib/ticket-store'
+import { IS_DEV_BUILD, ticketOffice } from '@/lib/ticket-store'
 
 const WORDS_WORDS = { normal: 'Normal', large: 'Larger', plain: 'Plain' } as const
 /** Each one is written the way it will look. */
@@ -80,6 +80,7 @@ export function SettingsPanel({ shown, shape, style, play }: PageProps<'settings
           <p>One price, once, for everywhere there is and every new chapter we add.</p>
           <p role="status" className={shown.save.hasTicket ? undefined : 'lf-settings-says'}>{ticket.words}</p>
           <OutsideLinks />
+          {IS_DEV_BUILD ? <ul className="lf-rows"><SettingsRow label="Playtest" description="Skip to any part of the year" onClick={() => play.open({ kind: 'playtest' })} /></ul> : null}
           <p className="text-sm text-base-content/70">{versionWords()}</p>
         </div>
       </div>

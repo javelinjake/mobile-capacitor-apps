@@ -1,7 +1,7 @@
 import type { Page } from '@ld/little-fixing-core'
 
-/** Every page there is: the village's own, the ones about the phone, and the back of the notebook. The last one opened is the one you see. */
-export type AppPage = Page | { kind: 'title' } | { kind: 'settings' } | { kind: 'controls' } | { kind: 'shells' } | { kind: 'finds' }
+/** Every page there is: the village's own, the ones about the phone, the back of the notebook, and one only a test build has. The last one opened is the one you see. */
+export type AppPage = Page | { kind: 'title' } | { kind: 'settings' } | { kind: 'controls' } | { kind: 'shells' } | { kind: 'finds' } | { kind: 'playtest' }
 
 export function createPages() {
   let open: AppPage[] = []

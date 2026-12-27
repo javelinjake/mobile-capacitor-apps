@@ -61,14 +61,14 @@ const tries: Record<string, () => Line[][]> = {
   cannotAfford: () => [told.cannotAfford(name)],
   isAsking: () => [told.isAsking(who)],
   // Wednesday is the longest a day of the week gets, and a whole week away it is next Wednesday.
-  sleepInUntil: () => [1, 2, 3].map(day => [{ who: null, words: told.sleepInUntil(day, day === 3 ? 10 : 3) }]),
+  sleepInUntil: () => [1, 2, 3].flatMap(day => [[true, true], [false, true], [true, false], [false, false]].map(([keeps, isKerbDay]) => [{ who: null, words: told.sleepInUntil(day, day === 3 ? 10 : 3, keeps, isKerbDay) }])),
   nothingUntil: () => [true, false].map(keeps => [{ who: null, words: told.nothingUntil(3, 10, keeps) }]),
   stallEarly: () => [told.stallEarly(longest(bigDays.map(({ name }) => name)), 1439, 1439)],
   sleptIn: () => [1, 2, 3, 4, 5, 6, 7].map(told.sleptIn),
   weatherThisMorning: () => Array.from({ length: 84 }, (_, index) => told.weatherThisMorning({ seed: 1, day: index + 1 })),
 }
 /** These give back a bit of a sentence, or a person, and not a line. */
-const NOT_LINES = ['dayOutside', 'howLong', 'isOrAre', 'untilWhen', 'whoCarries']
+const NOT_LINES = ['dayOutside', 'howLong', 'isOrAre', 'onThatDay', 'untilWhen', 'whoCarries']
 
 /** Every line there is, with where it came from. */
 function everything(): { from: string, words: string }[] {
