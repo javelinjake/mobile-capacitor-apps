@@ -175,7 +175,7 @@ Upgrade from version 1 (`rules/upgrades.ts`): waiting orders go into boxes of up
 
 ## What the simulator says
 
-`pnpm simulate 200`, with the side quests, Much Rattling, the beach and the pier's games all in: 200 games for each of 17 kinds of player. All 3,400 reach the end.
+`pnpm simulate 200`, with the side quests, Much Rattling, the beach and the pier's games all in: 200 games for each of 17 kinds of player. All 3,400 reach the end. These are from before the rest of your house and the place rewards, which add a few minutes to every line; step 6 has the numbers with them in.
 
 | Player | Hours | The light | Boxes | Money that comes in |
 | --- | --- | --- | --- | --- |
