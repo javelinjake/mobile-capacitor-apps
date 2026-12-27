@@ -7,6 +7,7 @@ import { sceneIn } from '../src/play/scenes'
 import { sleepIn, sleepsInUntil } from '../src/play/sleeping-in'
 import { wake } from '../src/play/waking'
 import { bigDayOn } from '../src/rules/big-days'
+import { boxPays } from '../src/rules/boxes'
 import { BEDTIME, DAY_STARTS, DAYS_IN_A_YEAR, FULL_DAY } from '../src/rules/calendar'
 import { passTime, sleep } from '../src/rules/day'
 import { placeOrder } from '../src/rules/deliveries'
@@ -19,7 +20,7 @@ import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
 import * as told from '../src/story/told'
 import { play, SENSIBLE } from './player'
-import { everywhere, fitted, printers, questsOver, saveWith } from './save-with'
+import { boxOf, everywhere, fitted, printers, questsOver, saveWith } from './save-with'
 
 /** Every scene there is, but the two that put something in the notebook. */
 const everyScene = scenes.filter(({ asks }) => !asks).map(({ id }) => id)
@@ -50,10 +51,10 @@ describe('sleeping in', () => {
   })
 
   it('goes through every night on the way, just as if you had sat them all out', () => {
-    // 1. Set up: a long print on for an order, and the same village for somebody who sits on the bed until eight each day
-    const order = { id: 'order-900', item: 'gate-handle', price: 9, note: 1 }
-    const job = { part: 'gate-handle', plastic: 'ASA' as const, left: 1500, takes: 1500, for: order.id }
-    const save = monday({ orders: [order], printers: [{ id: 'printer-1', kind: 'small', job }, ...printers(3).slice(1)] })
+    // 1. Set up: a long print on for a box, and the same village for somebody who sits on the bed until eight each day
+    const box = boxOf('box-900', ['gate-handle'])
+    const job = { part: 'gate-handle', plastic: 'ASA' as const, left: 1500, takes: 1500, for: box.id }
+    const save = monday({ boxes: [box], printers: [{ id: 'printer-1', kind: 'small', job }, ...printers(3).slice(1)] })
     let satThrough = save
     while (satThrough.day < 11)
       satThrough = sleep(village, passTime(village, satThrough, BEDTIME - satThrough.minute))
@@ -61,11 +62,11 @@ describe('sleeping in', () => {
     // 2. Do one thing: sleep in
     const after = sleepIn(village, save)
 
-    // 3. Check: the same village to the last screw, with the print made, packed by Marta and paid for, and new orders in
+    // 3. Check: the same village to the last screw, with the print made, packed by Marta and paid for, and new boxes in
     expect(after).toEqual(satThrough)
-    expect(after.orders.some(({ id }) => id === order.id)).toBe(false)
-    expect(after.cash).toBe(save.cash + order.price)
-    expect(after.orders.length).toBeGreaterThan(save.orders.length)
+    expect(after.boxes.some(({ id }) => id === box.id)).toBe(false)
+    expect(after.cash).toBe(save.cash + boxPays(box))
+    expect(after.boxes.length).toBeGreaterThan(save.boxes.length)
   })
 
   it('never goes past a big day, nor further than a week, on any day of the year', () => {

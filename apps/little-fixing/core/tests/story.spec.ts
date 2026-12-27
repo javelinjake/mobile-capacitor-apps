@@ -371,7 +371,7 @@ describe('the scenes', () => {
   })
 })
 
-describe('the tram, the stall and the orders', () => {
+describe('the tram, the stall and the boxes', () => {
   it('have ten conversations, by Len and whoever is on board', () => {
     // 1. Set up: the first ride there ever is
     const save = saveWith({ hasTicket: true, fitted: fitted('gate-handle', 'radio-knob', 'tram-lever') })

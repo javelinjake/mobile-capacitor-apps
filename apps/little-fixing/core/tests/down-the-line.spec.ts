@@ -1,6 +1,6 @@
 import type { Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { arriving, BENCHES, canDoAgain, closeStall, copyKey, decodeSave, doAgain, find, fit, guide, hasStallToCome, isTakenAway, letThemHelp, onTheStep, partsOf, passTime, pickUp, printCopy, printJob, runPrinters, scenes, sleepsInUntil, stallDay, village, villageCalled, villages, whatShows, whatsOn, whoElse } from '../src'
+import { arriving, BENCHES, canDoAgain, closeStall, copyKey, decodeSave, doAgain, find, fit, guide, hasStallToCome, isTakenAway, layOut, onTheStep, partsOf, passTime, pickUp, printCopy, printJob, runPrinters, scenes, sleepsInUntil, stallDay, village, villageCalled, villages, whatShows, whatsOn, whoElse, withSpareSquares } from '../src'
 import { everywhere, fitted, plenty, printers, questsOver, saveWith } from './save-with'
 
 /** What the months, the bench and the side quests ask of a village down the line, and it of them. */
@@ -116,19 +116,23 @@ describe('what you make for a village', () => {
     expect(silk!.cash).toBeGreaterThan(plain!.cash)
   })
 
-  it('is made for the box by whoever helps, once there is a table to sell it from, and they count yours in a finish', () => {
-    // 1. Set up: Dev in the works with idle printers and no orders, no pegs in the pier’s awning, with a table in the lane and without, and a box full of silk
+  it('can have the spare squares of a plate, once there is a table to sell it from, and they count yours in a finish', () => {
+    // 1. Set up: an idle printer and nothing ordered, no pegs in the pier’s awning, with a table in the lane and without, and a box full of silk
     const home = village.parts.map(({ id }) => id).filter(id => !['lens-gear', 'stall-pegs'].includes(id))
-    const idle = (more: Partial<Save>) => quietAtHome([], { orders: [], printers: printers(4), fitted: fitted(...home), ...more })
+    const idle = (more: Partial<Save>) => quietAtHome([], { boxes: [], printers: printers(4), fitted: fitted(...home), ...more })
     const saves = [idle({}), idle({ rewards: ['lane-stall'] }), idle({ rewards: ['lane-stall'], stock: { [copyKey({ item: 'cable-clips', finish: 'silk' })]: 99 } })]
 
-    // 2. Do one thing: let them get on with it
-    const started = saves.map(save => letThemHelp(village, save).printers.filter(({ job }) => job?.for === 'stall').length)
+    // 2. Do one thing: fill a plate with nothing on it, and put it in the queue
+    const filled = saves.map((save) => {
+      const laying = withSpareSquares(village, save, { kind: 'small', plastic: 'PLA', things: [] })
+      return { onIt: laying.things.length, queue: layOut(village, save, [laying]).plates.length }
+    })
 
     // 3. Check: only with somewhere to sell it, and not when the box is full of yours
-    expect(started[0]).toBe(0)
-    expect(started[1]).toBeGreaterThan(0)
-    expect(started[2]).toBe(0)
+    expect(filled[0]).toEqual({ onIt: 0, queue: 0 })
+    expect(filled[1]!.onIt).toBeGreaterThan(1)
+    expect(filled[1]!.queue).toBe(1)
+    expect(filled[2]).toEqual({ onIt: 0, queue: 0 })
   })
 
   it('can be done from start to finish at the workbench down there, with no backpack', () => {

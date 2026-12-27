@@ -2,6 +2,7 @@ import type { SkillId } from '../rules/types'
 import { fitSkill } from './fit'
 import { gearsSkill } from './gears'
 import { layerSkill } from './layer'
+import { plateSkill } from './plate'
 import { shapeSkill } from './shape'
 import { waySkill } from './way'
 
@@ -12,6 +13,7 @@ import { waySkill } from './way'
 export const SKILLS = {
   fit: fitSkill,
   layer: layerSkill,
+  plate: plateSkill,
   way: waySkill,
   shape: shapeSkill,
   gears: gearsSkill,

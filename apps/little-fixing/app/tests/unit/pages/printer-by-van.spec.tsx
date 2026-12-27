@@ -1,8 +1,9 @@
-import type { Order, Printer, Save } from '@ld/little-fixing-core'
+import type { Printer, Save } from '@ld/little-fixing-core'
 import type { AppPage } from '@/game/pages'
 import { PATS_VAN, village } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { boxOf } from '../box'
 import { standInCanvas } from '../canvas'
 import { openPage } from '../page'
 
@@ -19,18 +20,17 @@ const FULL = { PLA: 4, PETG: 4, TPU: 4, ASA: 4, Nylon: 4 }
 
 const wants = (...parts: string[]): Partial<Save> => ({ asked: parts, measured: parts, spools: FULL })
 const done = (...parts: string[]): Save['fitted'] => Object.fromEntries(parts.map(part => [part, { day: 1, plastic: 'ASA', pieces: 1 }]))
-const order = (id: string, item: string, price: number): Order => ({ id, item, price, note: 0 })
 
 const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
 const pick = (name: RegExp) => fireEvent.click(screen.getByRole('radio', { name }))
 
 describe('a plastic that has run out', () => {
   const heard: Partial<Save> = { day: 2, cash: 100, open: ['home', 'street'], seen: [PATS_VAN], fitted: done('gate-handle') }
-  const outOfASA: Partial<Save> = { ...heard, spools: { ...FULL, ASA: 0 }, orders: [order('order-1', 'gate-handle', 9)] }
+  const outOfASA: Partial<Save> = { ...heard, spools: { ...FULL, ASA: 0 }, boxes: [boxOf('box-1', ['gate-handle', 'digger-wheel'])] }
   const SOME = /^Order some for/
 
   it('can be ordered for the morning from the printer, and you come back to the same page', () => {
-    // 1. Set up: an order for something in ASA, no ASA, and Pat has told you about the van
+    // 1. Set up: a box of things in ASA, no ASA, and Pat has told you about the van
     const { shown } = openPage(PRINTER, { save: outOfASA })
 
     // 2. Do one thing: order some, and then think better of it
@@ -38,9 +38,24 @@ describe('a plastic that has run out', () => {
     const opened = shown().page
     press('Not now')
 
-    // 3. Check: a slip, and then the gate handle again
+    // 3. Check: a slip, and then the box again
     expect(opened).toEqual({ kind: 'ordering' })
-    screen.getByRole('heading', { name: 'Gate handle' })
+    screen.getByRole('heading', { name: 'A box of 2' })
+  })
+
+  it('can be ordered when there is some, and not enough for the first plate', () => {
+    // 1. Set up: the same box, with ASA for one of the two things in it, and then for both
+    const orders = [1, 2].map((ASA) => {
+      openPage(PRINTER, { save: { ...outOfASA, spools: { ...FULL, ASA } } })
+
+      // 2. Do one thing: look for a way to order more
+      const button = screen.queryByRole('button', { name: SOME })
+      cleanup()
+      return button !== null
+    })
+
+    // 3. Check: only while it is short
+    expect(orders).toEqual([true, false])
   })
 
   it('says which day instead, once the van has gone', () => {
@@ -56,7 +71,7 @@ describe('a plastic that has run out', () => {
 
   it('says when more is coming beside its name, and that it is on the step once it is', () => {
     // 1. Set up: a job to print and no ASA, with three spools coming tomorrow, then on Thursday, then come this morning
-    const job: Partial<Save> = { ...outOfASA, orders: [], fitted: {}, asked: ['gate-handle'], measured: ['gate-handle'] }
+    const job: Partial<Save> = { ...outOfASA, boxes: [], fitted: {}, asked: ['gate-handle'], measured: ['gate-handle'] }
     const words = [3, 4, 2].map((day) => {
       openPage(PRINTER, { save: { ...job, deliveries: [{ id: 'van-1', day, spools: { ASA: 3 } }] } })
 
@@ -93,8 +108,8 @@ describe('a plastic that has run out', () => {
     ])
   })
 
-  it('says when more is coming beside a copy to sell, which has only the one plastic', () => {
-    // 1. Set up: three spools of ASA for the morning, and an order for something in it
+  it('says when more is coming beside a box, which has only the one plastic', () => {
+    // 1. Set up: three spools of ASA for the morning, and a box to be made in it
     openPage(PRINTER, { save: { ...outOfASA, deliveries: [{ id: 'van-1', day: 3, spools: { ASA: 3 } }] } })
 
     // 2. Do one thing: look for the words
@@ -163,11 +178,11 @@ describe('a finish on the printer page', () => {
     expect(lumpy!.price).toBe(even!.price)
   })
 
-  it('is never offered for a repair, for an order, or for a copy of something that is not PLA', () => {
+  it('is never offered for a repair, for a box, or for a copy of something that is not PLA', () => {
     // 1. Set up: the silk, and one of each of those
     const saves: [string, Partial<Save>][] = [
       ['gate-handle', wants('gate-handle')],
-      ['dragon-eggs', { orders: [order('order-1', 'dragon-eggs', 24)] }],
+      ['dragon-eggs', { boxes: [boxOf('box-1', ['dragon-eggs', 'cable-clips'])] }],
       ['plant-pots', {}],
     ]
 

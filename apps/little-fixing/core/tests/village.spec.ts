@@ -4,15 +4,15 @@ import { village } from '../src/rules/village'
 const parts = village.parts.map(({ id }) => id)
 
 describe('the village', () => {
-  it('has 60 parts, three everyday things, and a different name in the save for each', () => {
+  it('has 60 parts, six everyday things, and a different name in the save for each', () => {
     // 1. Set up: everything that can come off a printer
     const everything = [...parts, ...village.everyday.map(({ id }) => id)]
 
     // 2. Do one thing: count the names
     const names = new Set(everything)
 
-    // 3. Check: none is used twice, so an order for one is never filled with another
-    expect([parts.length, village.everyday.length, names.size]).toEqual([60, 3, 63])
+    // 3. Check: none is used twice, so a box with one in it is never filled with another
+    expect([parts.length, village.everyday.length, names.size]).toEqual([60, 6, 66])
   })
 
   it('only ever waits for parts that exist', () => {
@@ -35,6 +35,6 @@ describe('the village', () => {
 
     // 3. Check: you can get to them all, and moving never leaves a printer with nowhere to go
     expect(village.places.filter(({ area }) => !areas.includes(area))).toEqual([])
-    expect(sizes).toEqual([2, 4, 8, 12, 18, 24])
+    expect(sizes).toEqual([2, 3, 4, 5, 6, 7])
   })
 })

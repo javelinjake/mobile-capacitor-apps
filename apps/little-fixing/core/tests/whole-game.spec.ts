@@ -58,9 +58,9 @@ describe('the whole game', () => {
     // 2. Do one thing: play for forty days
     const end = play(newSave(5), () => false, 40, { ...SENSIBLE, buysTicket: false })
 
-    // 3. Check: those fifteen parts are fitted, the harbour is still shut, and orders still come and get paid
+    // 3. Check: those fifteen parts are fitted, the harbour is still shut, and boxes still come and get paid
     expect([countFitted(village, end), canGo(end, 'harbour')]).toEqual([home.length, false])
-    expect(end.nextOrder).toBeGreaterThan(80)
+    expect(end.nextBox).toBeGreaterThan(38)
     expect(end.place).toBe('shop')
   })
 

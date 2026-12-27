@@ -1,4 +1,4 @@
-import type { Save } from '../src/rules/types'
+import type { Block, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { rooms } from '../src/places/rooms'
 import { putInTub } from '../src/rules/beach'
@@ -6,9 +6,10 @@ import { buyGear, buySpool } from '../src/rules/buying'
 import { sleep } from '../src/rules/day'
 import { canGo } from '../src/rules/jobs'
 import { runPrinters, startPrint } from '../src/rules/printing'
-import { decodeSave, newSave, SAVE_VERSION, UPGRADES } from '../src/rules/save'
+import { decodeSave, newSave, SAVE_VERSION } from '../src/rules/save'
+import { UPGRADES } from '../src/rules/upgrades'
 import { village } from '../src/rules/village'
-import { everywhere, fitted, saveWith } from './save-with'
+import { boxOf, everywhere, fitted, saveWith } from './save-with'
 
 /** Every workbench you can walk up to, as the maps have them, and not as the rules under test say. */
 const WORKBENCHES = Object.values(rooms).flatMap(({ things }) => things.flatMap(({ use }) => use.kind === 'bench' ? [use.bench] : []))
@@ -28,15 +29,19 @@ function livedIn(): Save {
     cracks: [{ part: 'radio-knob', day: 16 }],
     asked: ['hose-joint'],
     measured: ['hose-joint'],
-    carrying: [{ part: 'dragon-eggs', plastic: 'PLA', for: 'order-4' }],
-    orders: [{ id: 'order-4', item: 'dragon-eggs', price: 24, note: 512 }],
-    nextOrder: 5,
+    carrying: [{ part: 'dragon-eggs', plastic: 'PLA', for: 'box-4' }],
+    boxes: [
+      { id: 'box-4', plastic: 'PLA', pieces: [{ item: 'dragon-eggs', price: 24, isDone: true }, { item: 'egg-cups', price: 7, isDone: true }], day: 11, note: 512, isNeat: true },
+      boxOf('box-5', ['gate-handle', 'stall-pegs', 'gate-handle'], { isLarge: true, day: 12 }),
+    ],
+    nextBox: 6,
+    plates: [{ id: 'plate-3', kind: 'small', plastic: 'ASA', things: [{ item: 'gate-handle', for: 'box-5', x: 0, y: 0, block: [4, 1, 1] }, { item: 'stall-pegs', for: 'stall', x: 0, y: 1, block: [1, 3, 1] }] }],
     stock: { 'gate-handle': 2 },
     friends: ['radio-knob'],
     lastStall: 13,
     seen: ['tram-runs'],
     skills: { layer: 2, fit: 1 },
-    settled: { 'hose-joint': { fit: 'neat' } },
+    settled: { 'hose-joint': { fit: 'neat' }, 'star-map-pins': { plate: 'fine', tall: 2 } },
     deliveries: [{ id: 'parcel-1', day: 14, spools: { PLA: 2, ASA: 1 }, finishes: { silk: 1 } }],
     finishes: { silk: 6, wood: 0, glow: 0, beach: 3 },
     stamps: 4,
@@ -125,16 +130,17 @@ describe('reading a stored save', () => {
   it('fills in what is missing from the rest of the village, rather than losing it', () => {
     // 1. Set up: a lived-in village with half its fields gone, and one with only its day and one plastic
     const save = { ...livedIn(), gear: ['backpack' as const] }
-    const holes = without(save, 'open', 'canCarry', 'nextOrder', 'measured', 'friends', 'today', 'seen', 'lastStall')
+    const holes = without(save, 'open', 'canCarry', 'nextBox', 'plates', 'measured', 'friends', 'today', 'seen', 'lastStall')
 
     // 2. Do one thing: read them
     const back = read(holes)
-    const bare = read({ version: 1, day: 4, spools: { PLA: 3 } })
+    const bare = read({ version: SAVE_VERSION, day: 4, spools: { PLA: 3 } })
 
-    // 3. Check: the gate is still open, the backpack still holds four, and the next order gets a new number
+    // 3. Check: the gate is still open, the backpack still holds four, and the next box gets a new number
     expect([back.cash, back.printers, back.fitted]).toEqual([save.cash, save.printers, save.fitted])
     expect([canGo(back, 'street'), back.canCarry, back.friends, back.today]).toEqual([true, 4, [], []])
-    expect(back.orders.map(({ id }) => id)).not.toContain(`order-${back.nextOrder}`)
+    expect(back.boxes.map(({ id }) => id)).not.toContain(`box-${back.nextBox}`)
+    expect(back.plates).toEqual([])
     expect(back.measured).toContain('hose-joint')
     expect(bare).toEqual({ ...newSave(0), day: 4, spools: { PLA: 3, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 } })
   })
@@ -173,6 +179,25 @@ describe('reading a stored save', () => {
 
     // 3. Check: exactly as they were
     expect(back).toEqual([save, old])
+  })
+
+  it('keeps a plateful that is printing, down to the last square', () => {
+    // 1. Set up: a printer half way through a plate with a repair on it, something for a box and something for the stall
+    const knob = { part: 'radio-knob', plastic: 'ASA' as const, isNeat: true as const }
+    const plate = [
+      { print: knob, x: 0, y: 0, block: [2, 2, 1] as Block },
+      { print: { part: 'gate-handle', plastic: 'ASA' as const, for: 'box-1' }, x: 0, y: 2, block: [4, 1, 1] as Block },
+      { print: { part: 'plant-pots', plastic: 'ASA' as const, for: 'stall' }, x: 2, y: 3, block: [2, 2, 2] as Block },
+    ]
+    const save = saveWith({ boxes: [boxOf('box-1', ['gate-handle'])], printers: [{ id: 'printer-1', kind: 'small', job: { ...knob, left: 95, takes: 360, plate } }] })
+
+    // 2. Do one thing: read it, and the same with one of the blocks too short
+    const back = read(JSON.stringify(save))
+    const wrong = decodeSave(village, JSON.stringify(save).replace('[2,2,2]', '[2,2]'))
+
+    // 3. Check: exactly as it was, and a block without a height is no block at all
+    expect(back).toEqual(save)
+    expect(wrong).toMatchObject({ ok: false, reason: 'invalid' })
   })
 
   it('will not have a print, a printer or a crack with nonsense from the bench in it', () => {
@@ -214,7 +239,14 @@ describe('reading a stored save', () => {
       printers: [{ id: 'printer-1', kind: 'small', job: { part: 'cat-flap', plastic: 'PLA', left: 5, takes: 9 } }],
       shelf: [{ part: 'cat-flap', plastic: 'PLA' }],
       carrying: [{ part: 'cat-flap', plastic: 'PLA' }],
-      orders: [{ id: 'order-1', item: 'cat-flap', price: 5, note: 0 }],
+      boxes: [
+        { id: 'box-1', plastic: 'PLA', pieces: [{ item: 'cat-flap', price: 5, isDone: false }], day: 1, note: 0 },
+        { id: 'box-2', plastic: 'PLA', pieces: [{ item: 'cat-flap', price: 5, isDone: false }, { item: 'egg-cups', price: 7, isDone: true }], day: 1, note: 0 },
+      ],
+      plates: [
+        { id: 'plate-1', kind: 'small', plastic: 'PLA', things: [{ item: 'cat-flap', for: 'box-1', x: 0, y: 0, block: [2, 2, 1] }] },
+        { id: 'plate-2', kind: 'small', plastic: 'PLA', things: [{ item: 'cat-flap', for: 'box-2', x: 0, y: 0, block: [2, 2, 1] }, { item: 'egg-cups', for: 'stall', x: 2, y: 0, block: [2, 2, 2] }] },
+      ],
       stock: { 'cat-flap': 1 },
       friends: ['cat-flap'],
       settled: { 'cat-flap': { way: 'neat' } },
@@ -224,10 +256,27 @@ describe('reading a stored save', () => {
     // 2. Do one thing: read it, and sleep on it
     const back = read(save)
 
-    // 3. Check: no flap anywhere, Bex is still waiting, and the night goes by without a hitch
+    // 3. Check: no flap anywhere, Bex is still waiting, and the night goes by without a hitch. A box that was only waiting
+    // for a flap is ready to post, and a plate with something else on it is still in the queue
     expect(JSON.stringify(back)).not.toContain('cat-flap')
     expect(back.asked).toEqual(['gate-handle'])
+    expect([back.boxes.map(({ id }) => id), back.shelf]).toEqual([['box-2'], [{ part: 'egg-cups', plastic: 'PLA', for: 'box-2' }]])
+    expect(back.plates.map(({ things }) => things.length)).toEqual([1])
     expect(sleep(village, { ...back, minute: 21 * 60 }).day).toBe(2)
+  })
+
+  it('goes on printing a plate when the game has let go of something on it', () => {
+    // 1. Set up: a cat flap and a gate handle on one printer, and nothing but a cat flap on another
+    const flap = { print: { part: 'cat-flap', plastic: 'ASA' as const }, x: 0, y: 0, block: [2, 2, 1] as Block }
+    const handle = { print: { part: 'gate-handle', plastic: 'ASA' as const, for: 'stall' }, x: 0, y: 2, block: [4, 1, 1] as Block }
+    const job = { ...flap.print, left: 60, takes: 180 }
+    const save = saveWith({ printers: [{ id: 'printer-1', kind: 'small', job: { ...job, plate: [flap, handle] } }, { id: 'printer-2', kind: 'small', job: { ...job, plate: [flap] } }] })
+
+    // 2. Do one thing: read it
+    const back = read(save)
+
+    // 3. Check: an hour left for the handle by itself, and the other printer is free
+    expect(back.printers.map(printer => printer.job)).toEqual([{ ...handle.print, left: 60, takes: 180, plate: [handle] }, null])
   })
 
   it('says when it is not a save at all', () => {
@@ -284,8 +333,9 @@ describe('reading a stored save', () => {
       carrying: [null],
       canCarry: 0,
       gear: ['hoverboard'],
-      orders: [{ id: 'order-1', item: 'gate-handle', price: '7', note: 0 }],
-      nextOrder: null,
+      boxes: [{ id: 'box-1', plastic: 'ASA', pieces: [{ item: 'gate-handle', price: '7', isDone: false }], day: 1, note: 0 }],
+      nextBox: null,
+      plates: [{ id: 'plate-1', kind: 'small', plastic: 'ASA', things: [{ item: 'gate-handle', x: 0, y: 0, block: [4, 1] }] }],
       stock: { 'gate-handle': 1.5 },
       friends: {},
       lastStall: 'Saturday',

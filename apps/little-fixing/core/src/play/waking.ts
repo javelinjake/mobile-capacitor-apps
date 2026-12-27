@@ -67,5 +67,5 @@ function somethingNew(village: Village, save: Save): Outcome {
   const pitch = pitchToday(save)
   if (pitch && pitch.area !== 'pier' && !save.seen.includes('first-lane'))
     return firstTime(save, 'lane')
-  return save.orders.length > 0 ? firstTime(save, 'order') : { save, says: [] }
+  return save.boxes.length > 0 ? firstTime(save, 'order') : { save, says: [] }
 }

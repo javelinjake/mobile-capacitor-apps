@@ -1,8 +1,10 @@
 import type { Save } from '@ld/little-fixing-core'
-import { passTime, pickUp, startPrint, startSale, village } from '@ld/little-fixing-core'
+import { fillForMe, passTime, pickUp, platesLaid, startPrint, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { pickedUp } from '@/game/noticing'
 import { newGame } from '@/game/store'
 import { places } from '@/world/places'
+import { boxOf } from './box'
 import { standInCanvas } from './canvas'
 
 const PEGS = 'shelf-pegs'
@@ -19,7 +21,7 @@ const start: Save = {
 /** Pegs finished on the first printer in the garage, and rings on the second. */
 const done = passTime(village, startPrint(village, startPrint(village, start, 'one', PEGS, 'PLA'), 'two', RINGS, 'PLA'), 300)
 
-const lookOf = (name: string, save: Save) => places.garage!.sprites.find(sprite => sprite.name === name)!.now!({ save, now: 0, isCalm: true, lamps: 0, you: { x: 0, y: 0 } })!
+const lookOf = (name: string, save: Save, room: keyof typeof places = 'garage') => places[room]!.sprites.find(sprite => sprite.name === name)!.now!({ save, now: 0, isCalm: true, lamps: 0, you: { x: 0, y: 0 } })!
 /** What is lying finished on each printer, and what is on the shelf. */
 function seen(save: Save) {
   const beds = ['printer-0', 'printer-1'].map((name) => {
@@ -33,6 +35,20 @@ beforeEach(() => standInCanvas())
 afterEach(() => vi.restoreAllMocks())
 
 describe('a finished print', () => {
+  it('is lifted from the printer it is standing on, in the far bays of the works as well', () => {
+    // 1. Set up: seven printers in the works, with a gate handle finished on the last one you bought
+    const printers = Array.from({ length: 7 }, (_, index) => ({ id: `printer-${index + 1}`, kind: 'small' as const, job: null }))
+    const save: Save = { ...start, place: 'works-3', printers, shelf: [{ part: 'gate-handle', plastic: 'ASA', printer: 'printer-7' }] }
+
+    // 2. Do one thing: pick it up
+    const from = pickedUp(save, pickUp(save, 'gate-handle'))!.from
+
+    // 3. Check: it is the printer in bay 3 that has it on, and that is where it comes from
+    const withIt = places.works!.sprites.filter(({ name }) => name.startsWith('printer-') && lookOf(name, save, 'works')?.includes('/ready/gate-handle')).map(({ name }) => name)
+    expect(withIt).toEqual([from])
+    expect(from).not.toBe('printer-6')
+  })
+
   it('is drawn once, on the printer that made it, and stays there when you take the other', () => {
     // 1. Set up: one waiting on each printer
     const before = seen(done)
@@ -54,15 +70,16 @@ describe('a finished print', () => {
     expect(after).toEqual(['printing', RINGS, PEGS])
   })
 
-  it('is drawn on the shelf as soon as it is done when somebody has bought it, because that is where you box it up', () => {
-    // 1. Set up: a gate handle on the first printer for an order
-    const order = { id: 'order-1', item: 'gate-handle', price: 9, note: 0 }
-    const save = startSale(village, { ...start, orders: [order] }, 'one', 'gate-handle', 'order-1')
+  it('is drawn on the shelf as soon as it is done when somebody has bought it, because that is where you tape up its box', () => {
+    // 1. Set up: a box with a gate handle and a digger wheel in it, on the first printer
+    const box = boxOf('box-1', ['gate-handle', 'digger-wheel'])
+    const ordered = { ...start, boxes: [box] }
+    const { save } = platesLaid(village, ordered, fillForMe(village, ordered, box, 'small'), 'one')
 
     // 2. Do one thing: wait for it
     const after = seen(passTime(village, save, 300))
 
-    // 3. Check: nothing on the printer
+    // 3. Check: nothing on the printer, and the whole box is one thing on the shelf
     expect(after).toEqual(['idle', 'idle', 'gate-handle'])
   })
 })

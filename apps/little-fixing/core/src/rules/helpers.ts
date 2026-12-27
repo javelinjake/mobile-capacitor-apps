@@ -1,19 +1,20 @@
-import type { Printer, Save, Village, Who } from './types'
+import type { Plate, Printer, Save, Village, Who } from './types'
+import { payFor } from './boxes'
 import { isDaytime } from './calendar'
 import { createDice } from './dice'
-import { countInTheBox } from './finishes'
-import { countFitted, find, findItem, forSale, PRINTS_A_SPOOL, salePlastic, uses } from './items'
+import { countFitted, find } from './items'
 import { bigEnough, fit, hasCracked, isForJob, stillToPrint } from './jobs'
-import { payFor } from './order-book'
-import { FOR_THE_STALL, hasStall, orderStage, startSale, whyNotSale } from './printing'
+import { startPlate, toSettleOn, whyNotPlate } from './plates'
+import { ownPrinters } from './printers'
 import { rules } from './village'
 
-/** The people who join you, and what they do by themselves. Nobody is hired and nobody is paid: they ask. */
+/**
+ * The people who join you, and what they do by themselves. Nobody is hired and nobody is paid: they ask. They take away
+ * the walking, and never the choosing.
+ */
 
-/** As many as sell in one evening on the stall. Nobody makes more than that for it by themselves. */
+/** As many as sell in one evening on the stall. */
 export const STALL_SELLS = rules.stall.sells
-/** Prints of every plastic that helpers leave alone, so there is always enough for a job: a spool of each. */
-export const KEPT_BACK = PRINTS_A_SPOOL
 
 export function helpers(village: Village, save: Save): Who[] {
   const has = (part: string) => save.fitted[part] !== undefined
@@ -28,12 +29,7 @@ export function helpers(village: Village, save: Save): Who[] {
   return (Object.keys(joined) as Who[]).filter(who => joined[who])
 }
 
-/** The ones that stay where you work. The travelling printer goes about in your bag, and takes up no room. */
-export function ownPrinters(save: Save): Printer[] {
-  return save.printers.filter(({ kind }) => kind !== 'travelling')
-}
-
-/** Orders are in their boxes by the time you get there: Marta packs them, or the belt from the works does. */
+/** What you have sold is taped up and labelled by the time you get there: Marta packs them, or the belt from the works does. */
 export function packsItself(village: Village, save: Save): boolean {
   return helpers(village, save).some(who => who === 'Marta' || who === 'Tomasz')
 }
@@ -49,7 +45,7 @@ export function letThemHelp(village: Village, save: Save): Save {
     after = fitCracked(village, after)
   if (isDay && joined.includes('Tomasz'))
     after = takeToPat(after)
-  return joined.includes(isDay ? 'Bex' : 'Dev') ? restart(village, after) : after
+  return joined.includes(isDay ? 'Bex' : 'Dev') ? startTheQueue(village, after) : after
 }
 
 /** Wren takes a new one of anything that has cracked and fits it, unless you are already on your way with one. */
@@ -74,57 +70,28 @@ function takeToPat(save: Save): Save {
   return payFor({ ...save, shelf: save.shelf.filter(print => !packed.includes(print)) }, packed.map(print => print.for!))
 }
 
-/** Bex by day and Dev by night: idle printers get the oldest order they can do, or something for the stall. */
-function restart(village: Village, save: Save): Save {
-  const idle = ownPrinters(save).filter(({ job }) => !job)
-  if (idle.length < 2)
-    return save
-  const left = leftForYou(village, save, idle)
-  let waiting = save.orders.filter(({ id }) => orderStage(save, id) === 'not-started')
+/**
+ * Bex by day and Dev by night: whatever you have laid out goes on as soon as there is a printer for it, in the order you
+ * laid it. They never choose anything, so with nothing in the queue there is nothing for them to do. A plate that is
+ * waiting for plastic, or for a bigger printer, holds up nobody behind it. Nor does one with a repair on it that has
+ * something to settle at the bench: that is yours to do, and they leave it for you.
+ */
+function startTheQueue(village: Village, save: Save): Save {
   let after = save
-  /** What one small printer cannot start, the next one cannot either, and this runs every minute. */
-  const nothingFor = new Set<Printer['kind']>()
-  for (const printer of idle) {
-    if (left.includes(printer) || nothingFor.has(printer.kind))
-      continue
-    const before = after
-    const order = waiting.find(({ item }) => canSpare(village, before, printer, item))
-    after = order ? startSale(village, before, printer.id, order.item, order.id) : makeForTheStall(village, before, printer)
-    waiting = waiting.filter(other => other !== order)
-    if (after === before)
-      nothingFor.add(printer.kind)
+  for (const plate of save.plates) {
+    const printer = printerFor(village, after, plate)
+    after = printer ? startPlate(village, after, printer.id, plate.id) : after
   }
   return after
 }
 
 /**
- * One idle printer is always left for you, so a job somebody has only just asked for can start at once. While a big one
- * is waiting to be printed, so is a large printer.
+ * An idle one this plate can go on, and a small one first, so that a large printer is there for what needs it. While
+ * something big is waiting to be printed, the last idle large one is left for that.
  */
-function leftForYou(village: Village, save: Save, idle: Printer[]): Printer[] {
+function printerFor(village: Village, save: Save, plate: Plate): Printer | undefined {
+  const could = ownPrinters(save).filter(({ id }) => whyNotPlate(village, save, id, plate) === null && toSettleOn(village, save, plate, id).length === 0)
+  const small = could.find(({ kind }) => kind === 'small')
   const isBigWaiting = save.asked.some(id => find(village, id).big && stillToPrint(village, save, id) > 0)
-  const large = isBigWaiting ? idle.find(({ kind }) => kind === 'large') : undefined
-  const others = idle.filter(printer => printer !== large)
-  const yours = others.find(({ kind }) => kind === 'small') ?? others[0]
-  return [large, yours].filter(printer => printer !== undefined)
-}
-
-function canSpare(village: Village, save: Save, { id }: Printer, item: string): boolean {
-  return whyNotSale(village, save, id, item) === null
-    && save.spools[salePlastic(village, save, item)] - uses(findItem(village, item)) >= KEPT_BACK
-}
-
-/** Whatever the box has fewest of, in any finish, and the dearest of those. Theirs are always plain. */
-function makeForTheStall(village: Village, save: Save, printer: Printer): Save {
-  if (!hasStall(save))
-    return save
-  const coming = save.printers.flatMap(({ job }) => job?.for === FOR_THE_STALL ? [job] : [])
-  const count = (item: string) => countInTheBox(save, item) + coming.filter(({ part }) => part === item).length
-  const total = Object.values(save.stock).reduce((sum, number) => sum + number, 0) + coming.length
-  if (total >= STALL_SELLS)
-    return save
-  const [next] = forSale(village, save)
-    .filter(({ id }) => canSpare(village, save, printer, id))
-    .sort((a, b) => count(a.id) - count(b.id) || b.sells - a.sells)
-  return next ? startSale(village, save, printer.id, next.id, FOR_THE_STALL) : save
+  return small ?? (isBigWaiting && could.length < 2 ? undefined : could[0])
 }

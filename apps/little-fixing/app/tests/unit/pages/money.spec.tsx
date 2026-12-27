@@ -3,6 +3,7 @@ import type { AppPage } from '@/game/pages'
 import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { StatusLine } from '@/features/handheld/Status'
+import { boxOf } from '../box'
 import { standInCanvas } from '../canvas'
 import { gameWith, openPage } from '../page'
 
@@ -38,16 +39,16 @@ describe('money', () => {
     expect([alongTheTop.length, ...onPages]).toEqual([1, 1, 1, 1])
   })
 
-  it('has one in what the day came to, and in what the orders will', () => {
-    // 1. Set up: a day of parcels worth £1,052, and a box of orders worth £1,500
-    const orders = Array.from({ length: 3 }, (_, index) => ({ id: `order-${index}`, item: 'gate-handle', price: 500, note: 0 }))
+  it('has one in what the day came to, and in what the boxes will', () => {
+    // 1. Set up: a day of parcels worth £1,052, and three boxes worth £1,500
+    const boxes = Array.from({ length: 3 }, (_, index) => boxOf(`box-${index}`, ['gate-handle'], { pieces: [{ item: 'gate-handle', price: 500, isDone: false }] }))
     openPage({ kind: 'bedtime' }, { save: RICH })
     const day = screen.getByRole('list', { name: 'Today’s money' }).textContent
     cleanup()
 
-    // 2. Do one thing: open the orders
-    openPage({ kind: 'notebook' }, { save: { orders } })
-    fireEvent.click(screen.getByRole('radio', { name: 'Orders' }))
+    // 2. Do one thing: open the boxes
+    openPage({ kind: 'notebook' }, { save: { boxes } })
+    fireEvent.click(screen.getByRole('radio', { name: 'Boxes' }))
 
     // 3. Check: a comma in both
     expect(day).toBe('34 parcels posted+£1,052')

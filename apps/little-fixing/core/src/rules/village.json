@@ -49,35 +49,35 @@
       "id": "garage",
       "name": "Garage",
       "costs": 120,
-      "printers": 4,
+      "printers": 3,
       "area": "home"
     },
     {
       "id": "shop",
       "name": "Your shop",
       "costs": 500,
-      "printers": 8,
+      "printers": 4,
       "area": "street"
     },
     {
       "id": "works-1",
       "name": "The works, bay 1",
       "costs": 500,
-      "printers": 12,
+      "printers": 5,
       "area": "works"
     },
     {
       "id": "works-2",
       "name": "The works, bay 2",
       "costs": 700,
-      "printers": 18,
+      "printers": 6,
       "area": "works"
     },
     {
       "id": "works-3",
       "name": "The works, bay 3",
       "costs": 900,
-      "printers": 24,
+      "printers": 7,
       "area": "works"
     }
   ],
@@ -187,21 +187,48 @@
       "name": "Cable clips",
       "plastic": "PETG",
       "minutes": 85,
-      "sells": 9
+      "sells": 9,
+      "block": [3, 1, 1]
     },
     {
       "id": "plant-pots",
       "name": "Plant pots",
       "plastic": "ASA",
       "minutes": 185,
-      "sells": 14
+      "sells": 14,
+      "block": [2, 2, 2]
     },
     {
       "id": "dragon-eggs",
       "name": "Dragon eggs",
       "plastic": "PLA",
       "minutes": 310,
-      "sells": 24
+      "sells": 24,
+      "block": [3, 2, 2]
+    },
+    {
+      "id": "phone-stands",
+      "name": "Phone stands",
+      "plastic": "PLA",
+      "minutes": 110,
+      "sells": 6,
+      "block": [3, 2, 1]
+    },
+    {
+      "id": "plant-labels",
+      "name": "Plant labels",
+      "plastic": "PLA",
+      "minutes": 50,
+      "sells": 4,
+      "block": [4, 1, 1]
+    },
+    {
+      "id": "egg-cups",
+      "name": "Egg cups",
+      "plastic": "PLA",
+      "minutes": 140,
+      "sells": 7,
+      "block": [2, 2, 2]
     }
   ],
   "rules": {
@@ -241,15 +268,19 @@
     "printers": {
       "nextSmallOneDearerBy": 16,
       "travellingTakes": 150,
-      "travellingLongest": 60
+      "travellingLongest": 60,
+      "plates": { "small": 5, "large": 8, "smallWithReward": 6 }
     },
-    "orders": {
-      "aDay": 2,
-      "partsForOneMore": 5,
-      "withVisitors": 4,
-      "shopPartsForOneMore": 6,
-      "onMarketDay": 8,
-      "aPrinterSpace": 4,
+    "boxes": {
+      "aDay": 1,
+      "secondFromParts": 28,
+      "withVisitors": 1,
+      "onMarketDay": 1,
+      "bookHolds": 5,
+      "first": [3, 4, 4, 5],
+      "small": { "fewest": 4, "most": 7 },
+      "large": { "fromParts": 20, "outOfAHundred": 30, "fewest": 11, "most": 13, "plastics": ["PLA", "PETG", "ASA"] },
+      "mostDraws": 40,
       "boxingTakes": 5
     },
     "stall": {
@@ -263,7 +294,7 @@
       "knocksOff": 20
     },
     "helpers": {
-      "devAtPrinters": 8,
+      "devAtPrinters": 5,
       "martaAtParts": 30,
       "patternsSave": 20
     },
@@ -333,6 +364,7 @@
       "big": false,
       "pays": 5,
       "sells": 7,
+      "block": [4, 1, 1],
       "needs": [],
       "opens": "street"
     },
@@ -354,6 +386,7 @@
       "big": false,
       "pays": 0,
       "sells": 8,
+      "block": [2, 2, 2],
       "needs": [
         "radio-knob"
       ],
@@ -380,6 +413,7 @@
       "big": false,
       "pays": 8,
       "sells": 5,
+      "block": [3, 1, 1],
       "needs": [
         "gate-handle"
       ],
@@ -409,6 +443,7 @@
       "big": false,
       "pays": 12,
       "sells": 9,
+      "block": [3, 2, 1],
       "needs": [
         "radio-knob"
       ],
@@ -438,6 +473,7 @@
       "big": false,
       "pays": 8,
       "sells": 11,
+      "block": [2, 2, 1],
       "needs": [
         "gate-handle"
       ],
@@ -465,6 +501,7 @@
       "big": false,
       "pays": 9,
       "sells": 14,
+      "block": [2, 2, 1],
       "needs": [
         "gate-handle"
       ],
@@ -492,6 +529,7 @@
       "big": false,
       "pays": 14,
       "sells": 19,
+      "block": [2, 2, 2],
       "needs": [
         "radio-knob"
       ],
@@ -519,6 +557,7 @@
       "big": false,
       "pays": 10,
       "sells": 22,
+      "block": [3, 1, 1],
       "needs": [
         "radio-knob"
       ],
@@ -543,6 +582,7 @@
       "big": false,
       "pays": 12,
       "sells": 6,
+      "block": [3, 2, 1],
       "needs": [
         "gate-handle"
       ],
@@ -570,6 +610,7 @@
       "big": false,
       "pays": 15,
       "sells": 13,
+      "block": [2, 2, 1],
       "needs": [
         "cup-hooks"
       ],
@@ -597,6 +638,7 @@
       "big": false,
       "pays": 12,
       "sells": 12,
+      "block": [3, 2, 1],
       "skills": ["layer"],
       "needs": [
         "gate-handle"
@@ -621,6 +663,7 @@
       "big": false,
       "pays": 8,
       "sells": 7,
+      "block": [2, 2, 1],
       "needs": [
         "letterbox-flap"
       ],
@@ -648,6 +691,7 @@
       "big": false,
       "pays": 10,
       "sells": 9,
+      "block": [3, 2, 1],
       "skills": ["layer"],
       "needs": [
         "digger-wheel"
@@ -678,6 +722,7 @@
       "big": false,
       "pays": 40,
       "sells": 18,
+      "block": [3, 2, 2],
       "from": 6,
       "skills": ["layer"],
       "needs": [
@@ -708,6 +753,7 @@
       "big": false,
       "pays": 20,
       "sells": 6,
+      "block": [3, 2, 1],
       "from": 8,
       "needs": [
         "letterbox-flap"
@@ -736,6 +782,7 @@
       "big": false,
       "pays": 22,
       "sells": 20,
+      "block": [4, 1, 1],
       "skills": ["fit"],
       "fit": "turns",
       "fitClue": "It swings round on that pin a hundred times a day! Let it swing!",
@@ -761,8 +808,9 @@
       ],
       "minutes": 120,
       "big": false,
-      "pays": 30,
+      "pays": 50,
       "sells": 8,
+      "block": [3, 2, 2],
       "needs": [
         "hatch-catch"
       ],
@@ -786,6 +834,7 @@
       "big": false,
       "pays": 18,
       "sells": 11,
+      "block": [2, 2, 1],
       "from": 30,
       "needs": [
         "hatch-catch"
@@ -812,8 +861,9 @@
       ],
       "minutes": 40,
       "big": false,
-      "pays": 18,
+      "pays": 30,
       "sells": 10,
+      "block": [3, 2, 1],
       "skills": ["fit"],
       "fit": "stays",
       "fitClue": "Once it’s on, it stays on. There is no form for a switch that comes loose.",
@@ -840,6 +890,7 @@
       "big": false,
       "pays": 20,
       "sells": 12,
+      "block": [2, 2, 2],
       "from": 17,
       "skills": ["fit"],
       "fit": "stays",
@@ -869,8 +920,9 @@
       ],
       "minutes": 60,
       "big": false,
-      "pays": 24,
+      "pays": 38,
       "sells": 16,
+      "block": [4, 1, 1],
       "from": 12,
       "skills": ["fit"],
       "fit": "stays",
@@ -924,8 +976,9 @@
       ],
       "minutes": 50,
       "big": false,
-      "pays": 20,
+      "pays": 32,
       "sells": 17,
+      "block": [4, 1, 1],
       "skills": ["fit"],
       "fit": "slides",
       "fitClue": "I take it off at night. A handle left on a reel is an invitation.",
@@ -950,8 +1003,9 @@
       ],
       "minutes": 35,
       "big": false,
-      "pays": 10,
+      "pays": 16,
       "sells": 6,
+      "block": [2, 2, 1],
       "skills": ["fit"],
       "fit": "slides",
       "fitClue": "Off for the wash, on for the chips, off for the wash. That’s its whole life.",
@@ -976,8 +1030,9 @@
       ],
       "minutes": 45,
       "big": false,
-      "pays": 14,
+      "pays": 24,
       "sells": 9,
+      "block": [2, 2, 2],
       "from": 11,
       "skills": ["fit"],
       "fit": "stays",
@@ -1044,8 +1099,9 @@
       ],
       "minutes": 45,
       "big": false,
-      "pays": 14,
+      "pays": 26,
       "sells": 9,
+      "block": [3, 2, 2],
       "skills": ["fit"],
       "fit": "slides",
       "fitClue": "I take it off every evening and put her hose to bed. She likes things put away.",
@@ -1107,8 +1163,9 @@
       ],
       "minutes": 55,
       "big": false,
-      "pays": 16,
+      "pays": 30,
       "sells": 11,
+      "block": [3, 2, 2],
       "skills": ["fit"],
       "fit": "turns",
       "fitClue": "It must turn with one finger. I’ll be holding her hand with the others.",
@@ -1134,8 +1191,10 @@
       ],
       "minutes": 80,
       "big": false,
-      "pays": 22,
+      "pays": 38,
       "sells": 12,
+      "block": [3, 2, 1],
+      "plate": [[3, 2, 1], [3, 2, 1], [3, 2, 1], [2, 1, 1]],
       "skills": ["plate"],
       "needs": [
         "vent-clips"
@@ -1162,8 +1221,9 @@
       ],
       "minutes": 40,
       "big": false,
-      "pays": 14,
+      "pays": 22,
       "sells": 10,
+      "block": [3, 1, 1],
       "from": 14,
       "needs": [
         "hive-spacers"
@@ -1190,8 +1250,9 @@
       ],
       "minutes": 95,
       "big": false,
-      "pays": 26,
+      "pays": 44,
       "sells": 18,
+      "block": [2, 2, 1],
       "skills": ["fit"],
       "fit": "turns",
       "fitClue": "It goes round and round behind me all the way up the row. Like news.",
@@ -1219,6 +1280,8 @@
       "big": false,
       "pays": 15,
       "sells": 13,
+      "block": [3, 2, 2],
+      "plate": [[3, 3, 1], [3, 2, 1], [3, 2, 1], [2, 1, 1]],
       "from": 18,
       "skills": ["plate"],
       "needs": [
@@ -1252,6 +1315,7 @@
       "big": false,
       "pays": 60,
       "sells": 20,
+      "block": [4, 1, 1],
       "from": 22,
       "skills": ["layer"],
       "needs": [
@@ -1277,6 +1341,7 @@
       "big": false,
       "pays": 24,
       "sells": 14,
+      "block": [3, 2, 2],
       "needs": [
         "big-wheel-gear"
       ],
@@ -1304,6 +1369,7 @@
       "big": false,
       "pays": 24,
       "sells": 15,
+      "block": [3, 1, 1],
       "skills": ["way"],
       "needs": [
         "coin-scoop"
@@ -1337,6 +1403,7 @@
       "big": false,
       "pays": 26,
       "sells": 24,
+      "block": [3, 2, 2],
       "from": 31,
       "skills": ["fit", "way"],
       "fit": "turns",
@@ -1366,6 +1433,8 @@
       "big": false,
       "pays": 30,
       "sells": 5,
+      "block": [3, 2, 1],
+      "plate": [[4, 1, 1], [2, 2, 1], [2, 2, 1], [2, 2, 1], [2, 2, 1], [2, 1, 1]],
       "skills": ["plate"],
       "needs": [
         "big-wheel-gear"
@@ -1395,6 +1464,8 @@
       "big": false,
       "pays": 34,
       "sells": 16,
+      "block": [4, 1, 1],
+      "plate": [[4, 1, 1], [4, 1, 1], [4, 1, 1], [4, 1, 1], [2, 2, 1], [2, 2, 1]],
       "from": 34,
       "skills": ["plate"],
       "needs": [
@@ -1455,6 +1526,7 @@
       "big": false,
       "pays": 22,
       "sells": 12,
+      "block": [3, 2, 1],
       "skills": ["way"],
       "needs": [
         "salt-shaker-lid",
@@ -1481,6 +1553,7 @@
       "big": false,
       "pays": 18,
       "sells": 8,
+      "block": [3, 1, 1],
       "skills": ["way"],
       "needs": [
         "big-wheel-gear"
@@ -1506,6 +1579,7 @@
       "big": false,
       "pays": 0,
       "sells": 9,
+      "block": [3, 1, 1],
       "skills": ["way"],
       "needs": [
         "big-wheel-gear"
@@ -1530,6 +1604,7 @@
       "big": false,
       "pays": 18,
       "sells": 9,
+      "block": [3, 1, 1],
       "skills": ["shape"],
       "needs": [
         "station-clock-hand"
@@ -1559,6 +1634,7 @@
       "big": false,
       "pays": 26,
       "sells": 15,
+      "block": [2, 2, 2],
       "skills": ["way"],
       "needs": [
         "station-clock-hand"
@@ -1592,6 +1668,7 @@
       "big": false,
       "pays": 40,
       "sells": 22,
+      "block": [2, 2, 1],
       "skills": ["shape"],
       "needs": [
         "reel-handle",
@@ -1617,6 +1694,7 @@
       "big": false,
       "pays": 18,
       "sells": 7,
+      "block": [2, 2, 2],
       "skills": ["fit"],
       "fit": "stays",
       "fitClue": "They go on for good, please. Children collect anything that comes loose. I did.",
@@ -1647,6 +1725,7 @@
       "big": false,
       "pays": 24,
       "sells": 17,
+      "block": [2, 2, 1],
       "from": 29,
       "skills": ["shape"],
       "needs": [
@@ -1679,6 +1758,7 @@
       "big": false,
       "pays": 20,
       "sells": 14,
+      "block": [2, 2, 1],
       "from": 44,
       "skills": ["shape"],
       "needs": [
@@ -1742,6 +1822,7 @@
       "big": false,
       "pays": 0,
       "sells": 10,
+      "block": [3, 2, 1],
       "skills": ["shape"],
       "needs": [
         "works-door-crank"
@@ -1770,6 +1851,7 @@
       "big": false,
       "pays": 0,
       "sells": 12,
+      "block": [3, 1, 1],
       "from": 30,
       "skills": ["fit"],
       "fit": "slides",
@@ -1801,6 +1883,7 @@
       "big": false,
       "pays": 30,
       "sells": 15,
+      "block": [2, 2, 2],
       "from": 32,
       "skills": ["fit"],
       "fit": "turns",
@@ -1863,6 +1946,7 @@
       "big": false,
       "pays": 50,
       "sells": 25,
+      "block": [2, 2, 1],
       "from": 36,
       "skills": ["fit"],
       "fit": "slides",
@@ -1924,6 +2008,8 @@
       "big": false,
       "pays": 20,
       "sells": 5,
+      "block": [2, 2, 1],
+      "plate": [[3, 2, 1], [3, 2, 1], [3, 2, 1], [3, 2, 1]],
       "from": 43,
       "skills": ["plate"],
       "needs": [
@@ -1950,6 +2036,7 @@
       "big": false,
       "pays": 25,
       "sells": 13,
+      "block": [2, 2, 2],
       "from": 43,
       "skills": ["fit"],
       "fit": "stays",
@@ -1971,6 +2058,7 @@
       "big": false,
       "pays": 0,
       "sells": 7,
+      "block": [4, 1, 1],
       "needs": [
         "walking-stick-foot"
       ],
@@ -2003,6 +2091,7 @@
       "big": true,
       "pays": 0,
       "sells": 60,
+      "plate": [[4, 4, 2], [3, 2, 2], [3, 2, 2], [3, 2, 2], [3, 2, 2], [3, 2, 2], [3, 2, 2], [3, 2, 2]],
       "eachPiece": [[], ["layer"], ["fit"], ["plate"], ["way"], ["shape"], ["gears"], []],
       "fit": "turns",
       "fitClue": "It goes round all night, every night, and nobody should ever have to hear it.",

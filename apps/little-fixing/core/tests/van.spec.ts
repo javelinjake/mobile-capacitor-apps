@@ -1,9 +1,9 @@
 import type { Save } from '../src'
 import { describe, expect, it } from 'vitest'
 import { guide, isThere, labelFor, orderPlaced, playScene, press, rooms, sceneWith, sleep, talkTo, village, wake, walkTo, wantsYou } from '../src'
-import { ordersToPrint } from '../src/play/snags'
+import { boxesToPrint } from '../src/play/plates'
 import { canOrder, PATS_VAN, placeOrder } from '../src/rules/deliveries'
-import { everywhere, fitted, saveWith } from './save-with'
+import { boxOf, everywhere, fitted, saveWith } from './save-with'
 
 const EMPTY = { PLA: 0, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 }
 const { garden } = rooms
@@ -100,15 +100,15 @@ describe('the parcel on the step', () => {
 
 describe('waking up with a parcel and a print both waiting', () => {
   it('says the parcel first, and leaves out the print when there is room for only one of them', () => {
-    // 1. Set up: a parcel and a print that both came in the night, with nothing else to say, and then with the first order ever
+    // 1. Set up: a parcel and a print that both came in the night, with nothing else to say, and then with the first box ever
     const shelf = [{ part: 'gate-handle', plastic: 'ASA' as const }]
     const evening = { ...placeOrder(village, told, three), minute: 1300 }
-    const mornings = [{ ...morning, shelf, orders: [] }, { ...morning, shelf, orders: [{ id: 'order-1', item: 'dragon-eggs', price: 24, note: 1 }] }]
+    const mornings = [{ ...morning, shelf, boxes: [] }, { ...morning, shelf, boxes: [boxOf('box-1', ['dragon-eggs'])] }]
 
     // 2. Do one thing: wake up on each
     const says = mornings.map(each => wake(village, { ...evening, shelf: [] }, each, 'slept').says.map(({ words }) => words))
 
-    // 3. Check: how you slept, the van, and the print. Then how you slept, the order, and the van: three boxes both times
+    // 3. Check: how you slept, the van, and the print. Then how you slept, the box, and the van: three boxes both times
     expect(says.map(({ length }) => length)).toEqual([3, 3])
     expect(says.map(lines => lines.findIndex(words => words.includes('parcel on your step')))).toEqual([1, 2])
   })
@@ -192,16 +192,16 @@ describe('the way on, when you are out of plastic', () => {
     ])
   })
 
-  it('sends nobody out for an order’s plastic that is in the van already, and to the step once it has come', () => {
-    // 1. Set up: an order in ASA with none left, and three spools of ASA coming, and then on the step
-    const save = { ...told, spools: { ...EMPTY, PLA: 9 }, orders: [{ id: 'order-1', item: 'gate-handle', price: 7, note: 1 }] }
+  it('sends nobody out for a box’s plastic that is in the van already, and to the step once it has come', () => {
+    // 1. Set up: a box in ASA with none left, and three spools of ASA coming, and then on the step
+    const save = { ...told, spools: { ...EMPTY, PLA: 9 }, boxes: [boxOf('box-1', ['gate-handle'])] }
     const parcel = (day: number) => ({ ...save, deliveries: [{ id: 'van-1', day, spools: { ASA: 3 } }] })
 
-    // 2. Do one thing: ask what the orders need, with nothing coming, some coming and some come
-    const next = [save, parcel(3), parcel(2)].map(each => ordersToPrint(village, each, slot => ({ room: 'bedroom', thing: `printer-${slot}` }))?.words ?? null)
+    // 2. Do one thing: ask what the box needs, with nothing coming, some coming and some come
+    const next = [save, parcel(3), parcel(2)].map(each => boxesToPrint(village, each, slot => ({ room: 'bedroom', thing: `printer-${slot}` }))?.words ?? null)
 
     // 3. Check: a counter, nothing at all, and the parcel
-    expect(next).toEqual(['You need more ASA for the orders', null, 'There’s a parcel on your step'])
+    expect(next).toEqual(['You need more ASA for what you’ve sold', null, 'There’s a parcel on your step'])
   })
 
   it('can say later today, for something that comes in the middle of a day', () => {

@@ -1,16 +1,6 @@
 import type { PlasticId } from '@ld/little-fixing-core'
 import type { Stuff } from '@/world/art/mat/carve'
-import { INK } from '@/world/art/icons/ink'
+import { PLASTICS } from '@/world/art/mat/plastics'
 
-/** The lit side, the face, the shaded side and the edge of a line in each plastic: the colours of the spools. */
-const letters = (four: string) => [...four].map(letter => INK[letter]!) as unknown as Stuff
-
-const LINES: Record<PlasticId, Stuff> = {
-  PLA: letters('PRrm'),
-  PETG: letters('XTtB'),
-  TPU: letters('AYyh'),
-  ASA: letters('QuUq'),
-  Nylon: letters('WEwf'),
-}
-
-export const lineIn = (plastic: PlasticId | null): Stuff => LINES[plastic ?? 'PLA']
+/** What a line of it looks like going down. Before you have chosen, it is in the plastic everybody starts with. */
+export const lineIn = (plastic: PlasticId | null): Stuff => PLASTICS[plastic ?? 'PLA']

@@ -3,6 +3,7 @@ import { asksToday, told, village } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { LOOK_FIRST, mainButton } from '@/features/buttons/main-button'
+import { boxOf } from '../box'
 import { standInCanvas } from '../canvas'
 import { openPage } from '../page'
 
@@ -60,6 +61,17 @@ describe('bedtime', () => {
     screen.getByText('The lever will be ready when you wake.')
   })
 
+  it('counts everything on a plate, and still names what somebody asked for', () => {
+    // 1. Set up: a plate with the tram lever and two things out of a box on it, and two hours to go
+    const on = [{ part: 'tram-lever' }, { part: 'cable-clips', for: 'box-1' }, { part: 'cable-clips', for: 'box-1' }].map((print, index) => ({ print: { ...print, plastic: 'PETG' as const }, x: 0, y: index, block: [4, 1, 1] as [number, number, number] }))
+
+    // 2. Do one thing: go to bed
+    openBedtime({ asked: ['tram-lever'], printers: [{ id: 'printer-1', kind: 'small', job: { ...on[0]!.print, left: 120, takes: 180, plate: on } }] })
+
+    // 3. Check: the lever by name, and the other two counted
+    screen.getByText('The lever and 2 others will be ready when you wake.')
+  })
+
   it('says what time it will be done, if that is after seven', () => {
     // 1. Set up: the lever has ten hours to go, and it is a quarter to eleven
     // 2. Do one thing: go to bed
@@ -104,8 +116,8 @@ describe('bedtime', () => {
   })
 
   it('says nothing about the stall or parcels on the night the light comes back', () => {
-    // 1. Set up: a Saturday with the stall still open, things in the box and a parcel in your hand
-    const saturday: Partial<Save> = { day: 27, minute: 21 * 60 + 30, stock: { 'vent-clips': 2 }, carrying: [{ part: 'gate-handle', plastic: 'ASA', for: 'order-1' }] }
+    // 1. Set up: a Saturday with the stall still open, things in the box for it and a box of somebody’s in your hand
+    const saturday: Partial<Save> = { day: 27, minute: 21 * 60 + 30, stock: { 'vent-clips': 2 }, boxes: [boxOf('box-1', ['gate-handle'], { pieces: [{ item: 'gate-handle', price: 7, isDone: true }] })], carrying: [{ part: 'gate-handle', plastic: 'ASA', for: 'box-1' }] }
     const mended = (id: string, day: number) => ({ [id]: { day, plastic: 'Nylon' as const, pieces: 1 } })
     const about = /stall|parcel/
 

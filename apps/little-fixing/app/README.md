@@ -21,7 +21,7 @@ On a keyboard: arrows or WASD to walk, Z for A, X for B.
 ## Where things are
 
 - Rules: `../core` (`@ld/little-fixing-core`). Plain functions of a save, with no Phaser, React, clock or dice of their own.
-  - `src/rules`: jobs, printing, money, orders, the stall, people who work for you, days and the ticket. Every part, place and price is in `village.json`, and so is every number the rules go by.
+  - `src/rules`: jobs, printing, money, boxes people order and the plates they are printed on, the stall, people who work for you, days and the ticket. Every part, place and price is in `village.json`, and so is every number the rules go by.
   - `src/places`: one map a room, with its doors, what there is to press A at, who stands where and when, and the way from anywhere to anywhere. A village down the line has its own file in `villages/`, here and in every folder like this one: see [adding a village](../../../docs/products/little-fixing/reference/adding-a-village.md).
   - `src/bench`: the small games at the bench, one file a skill, with every number in `numbers.json` beside them. A skill is in the game once it has a line in `skills.ts`.
   - `src/story`: everything anyone says, and the scenes that play as you walk in.
@@ -30,7 +30,7 @@ On a keyboard: arrows or WASD to walk, Z for A, X for B.
 - `src/game`: the game while it runs. `session.ts` holds the one save and is the only thing that calls the rules. `walker.ts` moves you from tile to tile, `cast.ts` moves everybody else, and `thumbs.ts` turns every kind of button into one held direction.
 - `src/world`: Phaser. It reads the session every frame and draws it. The art is painted in code (`art/`) onto small canvases as you walk into a place, and dropped again when you leave. `places/` says what is where in each one. It takes no touches.
 - `src/pages`: React. `PlayPage` puts the village, the buttons and the words on the screen. Each `…Panel` is one page over it, and `panels.ts` lists them.
-- `src/features`: what those are made of: the buttons, the handheld round the little screen, measuring, the bench, printing, the notebook, the pegboard, the stall and the ending.
+- `src/features`: what those are made of: the buttons, the handheld round the little screen, measuring, the bench, printing, laying out a plate, the notebook, the pegboard, the stall and the ending. What two of them use is in `src/components`: the green mat, and the printer's plate you drag things about on (`components/plate`).
 - `src/lib/sound`: every sound and tune, made from arithmetic. There are no audio files.
 - `src/lib/layout.ts`: where everything goes, both ways up. One art pixel is always a whole number of the phone's own pixels.
 - `src/lib/prefs.ts`: the Controls page's choices, kept on the phone.

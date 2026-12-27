@@ -191,7 +191,7 @@ describe('the calendar in the notebook', () => {
     })
 
     // 3. Check: each says when, and the box is counted
-    expect(words[0]).toEqual(['A parcel of filament, first thing.', 'The market’s on the quay from 4:00pm, so there’ll be more orders.'])
+    expect(words[0]).toEqual(['A parcel of filament, first thing.', 'The market’s on the quay from 4:00pm, so there’ll be another box.'])
     expect(words[1]).toEqual(expect.arrayContaining(['Your stall on the pier, 5:00pm to 10:00pm. 2 things in the box for it.']))
   })
 
