@@ -46,7 +46,7 @@ export function LettersPanel({ shown: { save }, style, play }: PageProps<'letter
       onClose={done}
       footer={<button type="button" className="btn btn-primary flex-1" onClick={done}>{isNew ? unread(save).length > 1 ? 'Read the other one' : 'Keep it' : 'Back to the pile'}</button>}
     >
-      <article className="lf-paper">
+      <article className="lf-letter">
         {letter.says.map(words => <p key={words}>{words}</p>)}
         <p className="lf-signed">
           <img src={portraitUrl(letter.from)} alt="" width={42} height={54} />
