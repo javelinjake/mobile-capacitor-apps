@@ -14,8 +14,11 @@ export function untilWhen(today: number, until: number): string {
   return until - today >= 7 ? `next ${dayName(until)}` : dayName(until)
 }
 
-/** What the bed says on an empty day. */
-export const sleepInUntil = (today: number, until: number) => `Nobody needs anything until ${untilWhen(today, until)}. Sleep in until then?`
+/** In the same words on the bed and in the calendar. */
+export const nothingUntil = (today: number, until: number, keeps: boolean) => `${keeps ? 'It’ll all keep' : 'Nobody needs anything'} until ${untilWhen(today, until)}`
+
+/** What the bed says on an empty day. `keeps` when there is something, and none of it minds waiting. */
+export const sleepInUntil = (today: number, until: number, keeps = false) => `${nothingUntil(today, until, keeps)}. Sleep in until then?`
 
 /** The morning after all of those nights. Nothing was lost by it, and nobody minded. */
 export const sleptIn = (day: number): Line[] => [tell(`You sleep in, all the way to ${dayName(day)}. Nobody minded. It’s 7:00am.`)]

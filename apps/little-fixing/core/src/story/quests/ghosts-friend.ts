@@ -9,6 +9,7 @@ export const ghostsFriend: QuestWords = {
     cole('My ghost has begun to sigh. Between customers. I’m not concerned. I merely timed it.'),
     cole('He isn’t lonely. He’s a sheet on a spring. I only wondered what one would cost. A second one.'),
   ],
+  asksAgain: [cole('He sighed again, on the hour. I wasn’t listening. I happened to be standing very close.')],
   about: 'Mr Cole’s ghost is not lonely. Mr Cole would like that made clear.',
   yes: [cole('If you must. Go and look at him. Don’t say I sent you. He’ll think I’m soft.')],
   notNow: [cole('Good. Excellent. Leave us to our gloom. We’re very happy in it.')],

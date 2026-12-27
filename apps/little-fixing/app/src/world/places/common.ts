@@ -1,18 +1,24 @@
 import type { BenchId, Printer, Save } from '@ld/little-fixing-core'
 import type { PrinterLook } from '../art/printer'
 import type { Moment, Sprite } from './types'
-import { finishesLeft, isLumpyNow, onTheBed, ownPrinters, printKey, village } from '@ld/little-fixing-core'
+import { finishesLeft, isLumpyNow, onTheBed, plateSize, printerAt, printKey, village } from '@ld/little-fixing-core'
 import { paintCat } from '../art/bits'
 import { LUMPY_BEACH, paintFinishes, paintGlowing } from '../art/home/filament'
-import { paintNozzle, paintPrinter, PRINT_STAGES, RAIL_UP, RAIL_WIDE, rowsMade } from '../art/printer'
+import { platefulKey } from '../art/plate/tiny'
+import { paintNozzle, paintPrinter, PRINT_STAGES, RAIL_UP, RAIL_WIDE, railOver, rowsMade } from '../art/printer'
 import { paintBench, paintShelf } from '../art/workshop'
 import { takeTurns } from './types'
 
 /** Things that turn up in more than one place, so they are drawn once. `x` is the left edge and `feet` the bottom. */
 
+/** What is on the bed of a busy one: the one thing, or everything on the plate. */
+function jobKey(save: Save, { kind, job }: Printer): string {
+  return job!.plate ? platefulKey(plateSize(village, save, kind === 'large' ? 'large' : 'small'), job!.finish ?? job!.plastic, job!.plate) : printKey(job!)
+}
+
 /** One of your printers, for as long as you have that many and they are here. */
 export function printerSprites(slot: number, x: number, feet: number, isHere: (save: Save) => boolean = () => true): Sprite[] {
-  const at = (save: Save): Printer | undefined => isHere(save) ? ownPrinters(save)[slot] : undefined
+  const at = (save: Save): Printer | undefined => isHere(save) ? printerAt(save, slot) : undefined
   return [
     {
       name: `printer-${slot}`,
@@ -29,8 +35,7 @@ export function printerSprites(slot: number, x: number, feet: number, isHere: (s
           return null
         const { kind, job } = printer
         const ready = onTheBed(save, printer)
-        const print = job ?? ready
-        return `${kind}/${job ? 'printing' : ready ? 'ready' : 'idle'}/${print ? printKey(print) : ''}/${job ? rowsMade(job) : ready ? PRINT_STAGES : 0}`
+        return `${kind}/${job ? 'printing' : ready ? 'ready' : 'idle'}/${job ? jobKey(save, printer) : ready ? printKey(ready) : ''}/${job ? rowsMade(job) : ready ? PRINT_STAGES : 0}`
       },
     },
     {
@@ -52,7 +57,7 @@ export function printerSprites(slot: number, x: number, feet: number, isHere: (s
       at: ({ save }) => {
         const printer = at(save)
         const bed = RAIL_UP[printer?.kind === 'large' ? 'large' : 'small']
-        return { x: 0, y: -bed - (printer?.job ? rowsMade(printer.job) : 0) }
+        return { x: 0, y: -bed - (printer?.job ? railOver(jobKey(save, printer), rowsMade(printer.job)) : 0) }
       },
     },
   ]

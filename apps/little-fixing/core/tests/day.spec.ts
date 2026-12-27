@@ -1,8 +1,9 @@
 import type { Printer, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { passTime, sleep } from '../src/rules/day'
+import { fillForMe, layOut } from '../src/rules/plates'
 import { village } from '../src/rules/village'
-import { everywhere, fitted, plenty, printers, saveWith } from './save-with'
+import { boxOf, everywhere, fitted, plenty, printers, saveWith } from './save-with'
 
 describe('the day', () => {
   it('lets you go to bed from 8pm, and not a minute before', () => {
@@ -44,21 +45,22 @@ describe('the day', () => {
   })
 
   it('comes to the same thing in one go as it does minute by minute', () => {
-    // 1. Set up: a Friday afternoon at a busy shop, with orders in, the stall running and everybody helping
+    // 1. Set up: a Friday afternoon at a busy shop, with five boxes laid out, the stall running and everybody helping
     const all = village.parts.filter(part => part.id !== 'lens-gear').map(part => part.id)
     const large: Printer = { id: 'printer-9', kind: 'large', job: null }
-    const orders = Array.from({ length: 30 }, (_, index) => ({ id: `order-${index}`, item: ['cup-hooks', 'dodgem-corner', 'dragon-eggs'][index % 3]!, price: 10, note: 0 }))
-    const busy = saveWith({ day: 5, minute: 14 * 60, place: 'works-1', open: everywhere, hasTicket: true, fitted: fitted(...all), printers: [...printers(8), large], spools: plenty, orders, canCarry: 8 })
+    const boxes = Array.from({ length: 5 }, (_, index) => boxOf(`box-${index + 1}`, ['cup-hooks', 'dragon-eggs', 'plant-labels', 'egg-cups', 'dragon-eggs']))
+    const busy = saveWith({ day: 5, minute: 14 * 60, place: 'works-1', open: everywhere, hasTicket: true, fitted: fitted(...all), printers: [...printers(8), large], spools: plenty, boxes, canCarry: 8 })
+    const laid = boxes.reduce((save, box) => layOut(village, save, fillForMe(village, save, box, 'small')), busy)
 
     // 2. Do one thing: let 520 minutes go by, past ten at night, in one go and one at a time
-    const inOneGo = passTime(village, busy, 520)
-    let oneByOne: Save = busy
+    const inOneGo = passTime(village, laid, 520)
+    let oneByOne: Save = laid
     for (let minute = 0; minute < 520; minute++)
       oneByOne = passTime(village, oneByOne, 1)
 
     // 3. Check: the very same village, and it was not an empty evening
     expect(inOneGo).toEqual(oneByOne)
-    expect(inOneGo.today[0]!.count).toBeGreaterThan(10)
+    expect(inOneGo.today[0]!.count).toBeGreaterThan(3)
   })
 
   it('starts the takings again each morning', () => {

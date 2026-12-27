@@ -11,9 +11,23 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="format-detection" content="telephone=no" />
     <title>Little Fixing</title>
+    <!-- The name is on the screen as soon as there is a screen, so its letters are asked for at once. -->
+    <link rel="preload" as="font" type="font/woff2" crossorigin href="/node_modules/@fontsource/jersey-15/files/jersey-15-latin-400-normal.woff2" />
   </head>
   <body>
-    <div id="root"></div>
+    <!-- What `FirstScreen` draws, for the moment before there is any JavaScript. tests/unit/opening.spec.tsx holds the two together. -->
+    <div id="root"><main class="lf-all fixed inset-0 bg-neutral"><div class="lf-page lf-title absolute inset-0 overflow-hidden"><div class="lf-title-words"><h1 aria-label="Little Fixing, with the F missing" class="lf-title-name"><span>Little</span> <span><span class="lf-title-socket">F</span>ixing</span></h1><div class="lf-title-buttons lf-title-wait"><p role="status"></p></div></div></div></main></div>
+    <script>
+      // The letters you chose, and the F if you have fitted it: the same as `Opening` and `FirstScreen` will say in a moment.
+      try {
+        document.body.dataset.words = JSON.parse(localStorage.getItem('lf-prefs') ?? '{}').words ?? 'normal'
+        if (localStorage.getItem('lf-has-f') === 'yes') {
+          document.querySelector('.lf-title-socket').removeAttribute('class')
+          document.querySelector('.lf-title-name').setAttribute('aria-label', 'Little Fixing')
+        }
+      }
+      catch {}
+    </script>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

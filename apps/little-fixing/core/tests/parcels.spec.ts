@@ -1,7 +1,7 @@
 import type { Neighbour, Print, Save, Target } from '../src'
 import { describe, expect, it } from 'vitest'
 import { labelFor, press, rooms, spareTaken, told, village } from '../src'
-import { fitted, saveWith } from './save-with'
+import { boxOf, fitted, saveWith } from './save-with'
 
 /** What is said between the shelf and Pat's counter, eighty times a game. */
 
@@ -11,9 +11,9 @@ const shelf = thing('bedroom', 'shelf')
 const pat: Neighbour = { who: 'Pat', at: rooms['post-office'].spots.counter!.at }
 
 const sold = (id: string): Print => ({ part: 'gate-handle', plastic: 'ASA', for: id })
-const orders = ['order-1', 'order-2', 'order-3'].map(id => ({ id, item: 'gate-handle', price: 7, note: 1 }))
-const withOne: Partial<Save> = { orders, carrying: [sold('order-1')], canCarry: 4 }
-const withTwo: Partial<Save> = { ...withOne, carrying: [sold('order-1'), sold('order-2')] }
+const boxes = ['box-1', 'box-2', 'box-3'].map(id => boxOf(id, ['gate-handle']))
+const withOne: Partial<Save> = { boxes, carrying: [sold('box-1')], canCarry: 4 }
+const withTwo: Partial<Save> = { ...withOne, carrying: [sold('box-1'), sold('box-2')] }
 const wordsOf = (says: { words: string }[]) => says.map(({ words }) => words)
 
 describe('pat’s counter', () => {
@@ -36,7 +36,7 @@ describe('pat’s counter', () => {
   it('only says what you are paid after the first trip of a day', () => {
     // 1. Set up: a parcel posted this morning, and another in your hands
     const first = press(village, saveWith(withOne), counter, 0, [pat])
-    const again = { ...first.save, carrying: [sold('order-2')] }
+    const again = { ...first.save, carrying: [sold('box-2')] }
 
     // 2. Do one thing: post that one, with Pat there and without
     const says = [[pat], []].map(people => wordsOf(press(village, again, counter, 0, people).says))
@@ -72,11 +72,11 @@ describe('pat’s counter', () => {
   })
 })
 
-describe('the shelf of finished orders', () => {
-  const ready: Partial<Save> = { orders, shelf: [sold('order-1'), sold('order-2')], canCarry: 4 }
+describe('the shelf of finished boxes', () => {
+  const ready: Partial<Save> = { boxes, shelf: [sold('box-1'), sold('box-2')], canCarry: 4 }
 
   it('sends you on to Pat the first time in a day, and not after that', () => {
-    // 1. Set up: two orders finished, before you have posted anything today and after
+    // 1. Set up: two boxes finished, before you have posted anything today and after
     const saves = [saveWith(ready), saveWith({ ...ready, today: [{ what: 'posted', count: 1, money: 7 }] })]
 
     // 2. Do one thing: box them up
@@ -87,7 +87,7 @@ describe('the shelf of finished orders', () => {
   })
 
   it.each([['Marta', village.parts.slice(0, village.rules.helpers.martaAtParts).map(({ id }) => id)], ['the belt', ['belt-roller']]])('has them packed already, by %s, and never says who by', (_, parts) => {
-    // 1. Set up: two orders finished, once somebody packs them for you
+    // 1. Set up: two boxes finished, once somebody packs them for you
     const save = saveWith({ ...ready, fitted: fitted(...parts) })
 
     // 2. Do one thing: read what A says, and press it

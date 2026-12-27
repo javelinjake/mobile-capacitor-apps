@@ -25,7 +25,7 @@ export const MAY: Dress = { month: 'May', weather: 'dry', day: 1, where: 'outdoo
 
 /** May’s colours, by what they are the colour of. The first of each is the main one, and the rest move with it. */
 const MAYS = {
-  grass: ['#79C267', '#93D67D', '#5FA952', '#68B358', '#6DB85C', '#4F9A4A', '#B9E89F', '#8ACB72', '#549A4B', '#A5DE8C', '#4F8F5A', '#3F7A4C', '#7FB26B', '#3D7A54'],
+  grass: ['#79C267', '#93D67D', '#5FA952', '#68B358', '#6DB85C', '#4F9A4A', '#B9E89F', '#8ACB72', '#549A4B', '#A5DE8C', '#4F8F5A', '#3F7A4C', '#7FB26B', '#3D7A54', '#6FB866', '#93D47F'],
   /** Round trees, bushes, and the leaves on whatever grows in a bed. */
   leaves: ['#2F8A57', '#48B06E', '#7FD48E', '#1F6B45'],
   /** Fruit trees, stalks, and anything the sun has been at. */

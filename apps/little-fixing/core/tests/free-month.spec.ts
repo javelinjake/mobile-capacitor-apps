@@ -25,21 +25,21 @@ describe('the free month', () => {
     // 1. Set up: ten villages, and somebody who only does what people ask
     const seeds = Array.from({ length: 10 }, (_, seed) => seed + 1)
 
-    // 2. Do one thing: play May in each, and note each day with something to mend, and each with an order to print
+    // 2. Do one thing: play May in each, and note each day with something to mend, and each with a box to print
     const mays = seeds.map((seed) => {
-      const [mending, orders] = [new Set<number>(), new Set<number>()]
+      const [mending, printing] = [new Set<number>(), new Set<number>()]
       play(newSave(seed), ({ day }) => day > DAYS_IN_A_MONTH, 60, NO_TICKET, (save) => {
         if (toMend(save).length > 0)
           mending.add(save.day)
-        if (save.orders.length > 0)
-          orders.add(save.day)
+        if (save.boxes.length > 0)
+          printing.add(save.day)
       })
-      return { mending, orders }
+      return { mending, printing }
     })
 
     // 3. Check: there is one or the other on all seven days, and something to mend on nearly all of them
     const days = Array.from({ length: DAYS_IN_A_MONTH }, (_, index) => index + 1)
-    expect(mays.flatMap(({ mending, orders }) => days.filter(day => !mending.has(day) && !orders.has(day)))).toEqual([])
+    expect(mays.flatMap(({ mending, printing }) => days.filter(day => !mending.has(day) && !printing.has(day)))).toEqual([])
     expect(mays.every(({ mending }) => days.filter(day => mending.has(day)).length >= 6)).toBe(true)
   })
 
@@ -52,7 +52,7 @@ describe('the free month', () => {
     const mornings: { day: number, line: string, toDo: number }[] = []
     while (save.day < DAYS_IN_A_MONTH) {
       save = sleep(village, { ...save, minute: 21 * 60 })
-      mornings.push({ day: save.day, line: guide(village, save).words, toDo: save.orders.length + toMend(save).length })
+      mornings.push({ day: save.day, line: guide(village, save).words, toDo: save.boxes.length + toMend(save).length })
     }
 
     // 3. Check: there is always something, and the line never says to have a wander

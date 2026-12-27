@@ -4,6 +4,7 @@ import type { Part, Save, Village } from '../rules/types'
 import type { Outcome } from './outcome'
 import { isDone } from '../rules/items'
 import { asksToday, canFind, isTooEarly, takeOn } from '../rules/jobs'
+import { villageOf } from '../rules/villages'
 import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
 import { tell } from './outcome'
@@ -39,5 +40,7 @@ export function lookInto(village: Village, save: Save, part: Part, beside: reado
 function whyNot(village: Village, save: Save, id: string, who: string): Outcome['says'] {
   if (!isDone(village, save, 'gate-handle'))
     return told.gateFirst
+  if (villageOf(id)?.jobs.includes(id))
+    return told.oneThingAtATime
   return asksToday(village, save).some(part => part.id === id) ? told.isAsking(who) : told.toBeAsked
 }

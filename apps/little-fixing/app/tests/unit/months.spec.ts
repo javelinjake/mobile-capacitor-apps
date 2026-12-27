@@ -6,7 +6,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
 import { LEANS } from '@/world/air/lean'
 import { icon, ICONS } from '@/world/art/icons'
-import { dyeOf, outThere, SNOW, wearing } from '@/world/art/kit/months'
+import { dyeOf, outThere, SNOW } from '@/world/art/kit/months'
 import { paintOutside } from '@/world/art/lighthouse/outside'
 import { paintKite } from '@/world/art/months/spring'
 import { paintNightSky } from '@/world/art/tram/hills'
@@ -18,6 +18,7 @@ import { setStage } from '@/world/stage'
 import { standInCanvas } from './canvas'
 import beforeMonths from './may.txt?raw'
 import { pretendScene } from './pretend-scene'
+import { strokesOf } from './strokes'
 
 // Phaser itself will not start without a screen, and all the stage asks of it is a number.
 vi.mock('phaser', () => ({ BlendModes: { MULTIPLY: 1 } }))
@@ -31,21 +32,6 @@ const at = (now = 0, isCalm = false, save = done): Moment => ({ save, now, isCal
 const allThings = MONTHS.flatMap(month => everywhere.flatMap(([id]) => thingsFor(id, dressed(id, month)).map(thing => ({ id, month, thing }))))
 const lookAt = ({ thing }: typeof allThings[number], moment: Moment) => thing.now ? thing.now(moment) : Object.keys(thing.looks)[0]!
 const paint = (found: typeof allThings[number]) => paintedFor(dressed(found.id, found.month), found.id, found.thing, () => typeof found.thing.looks === 'function' ? found.thing.looks(lookAt(found, at())!) : found.thing.looks[lookAt(found, at())!]!())
-
-/** Every stroke that goes into painting something, colour and all, and where each picture in it is put. */
-function strokesOf(dress: Dress, painting: () => unknown): string {
-  const strokes: string[] = []
-  vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockImplementation(() => {
-    const kept: Record<string | symbol, unknown> = { fillRect: (...where: number[]) => void strokes.push(`${String(kept.fillStyle)} ${where.join()}`) }
-    const other = (name: string | symbol) => (...given: unknown[]) => {
-      strokes.push(`${String(name)} ${given.filter(one => typeof one === 'number').join()}`)
-      return { data: [] }
-    }
-    return new Proxy(kept, { get: (_, name) => name in kept ? kept[name] : other(name) }) as never
-  })
-  wearing(dress, painting)
-  return strokes.join('\n')
-}
 
 /** A painting as one number, in eight letters. Move one stroke of it and the number is another one. */
 const squeezed = (painting: string) => [...painting].reduce((sum, letter) => Math.imul(sum ^ letter.charCodeAt(0), 16_777_619) >>> 0, 2_166_136_261).toString(16).padStart(8, '0')

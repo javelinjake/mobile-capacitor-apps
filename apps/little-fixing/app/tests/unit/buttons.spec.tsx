@@ -236,6 +236,24 @@ describe('a second thumb', () => {
     expect(onPrint).not.toHaveBeenCalled()
   })
 
+  it('can press a button straight after dragging something, when the browser makes no click, and never presses it twice', () => {
+    // 1. Set up: the same page, and a finger that has just dragged something across it
+    const { onPrint } = pageWithTwoThumbs()
+    const print = screen.getByRole('button', { name: 'Print it' })
+    const page = screen.getByRole('main')
+    fireEvent.pointerDown(page, { ...thumb(40, 40), isPrimary: true })
+    fireEvent.pointerUp(page, { ...thumb(90, 60), isPrimary: true })
+
+    // 2. Do one thing: tap the button, with nothing from the browser, and then have its click come after all
+    fireEvent.pointerDown(print, { ...thumb(150, 150), isPrimary: true })
+    fireEvent.pointerUp(print, { ...thumb(150, 150), isPrimary: true })
+    const byItself = onPrint.mock.calls.length
+    fireEvent.click(print, { detail: 1 })
+
+    // 3. Check: pressed at once, and only once
+    expect([byItself, onPrint.mock.calls.length]).toEqual([1, 1])
+  })
+
   it('never lets the click of one tap press a second thing', () => {
     // 1. Set up: the same page, and a tap that came down on A
     const { onPrint } = pageWithTwoThumbs()

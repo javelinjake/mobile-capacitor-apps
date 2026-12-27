@@ -6,11 +6,12 @@ import { clockWords } from '../clock'
 import { doorName } from '../places/looking'
 import { inASentence } from '../places/names'
 import { saysToday } from '../places/saying'
+import { printerAt } from '../places/stands'
 import { BEDTIME } from '../rules/calendar'
-import { ownPrinters, packsItself } from '../rules/helpers'
+import { packsItself } from '../rules/helpers'
 import { countFitted, find, isDone } from '../rules/items'
 import { fit, isForJob, measure, pickUp, wantsAnother } from '../rules/jobs'
-import { boxUp, postParcels } from '../rules/orders'
+import { boxUp, postParcels } from '../rules/parcels'
 import { openPitch } from '../rules/stall'
 import { railcarRuns, villageCalled } from '../rules/villages'
 import { propsOff, wentWrong } from '../story/bench-more'
@@ -38,7 +39,7 @@ const isHere = (bench?: BenchId) => (print: { bench?: BenchId }) => print.bench 
 const partsReady = (save: Save, bench?: BenchId) => save.shelf.filter(print => !print.for && isHere(bench)(print))
 /** Of those, the ones you could take now. The lens gear is one piece to a trip, however many hands you have. */
 const partsToTake = (save: Save, bench?: BenchId) => partsReady(save, bench).filter(({ part }) => pickUp(save, part, bench) !== save)
-const ordersReady = (save: Save) => save.shelf.filter(print => print.for && !print.bench)
+const boxesReady = (save: Save) => save.shelf.filter(print => print.for && !print.bench)
 /** After that you know the way, and Pat has said it. */
 const isFirstPostToday = (save: Save) => !save.today.some(({ what }) => what === 'posted')
 
@@ -54,9 +55,9 @@ function printerLabel(save: Save, printer: Printer): string {
 function shelfLabel(village: Village, save: Save): string {
   if (partsToTake(save).length > 0)
     return 'Pick it up'
-  if (ordersReady(save).length === 0)
+  if (boxesReady(save).length === 0)
     return 'Look at the shelf'
-  return packsItself(village, save) ? 'Pick up the parcels' : 'Box up the orders'
+  return packsItself(village, save) ? 'Pick up the parcels' : 'Tape up the boxes'
 }
 
 export function labelFor(village: Village, save: Save, target: Target): string {
@@ -71,7 +72,7 @@ export function labelFor(village: Village, save: Save, target: Target): string {
   switch (use.kind) {
     case 'look': return use.label
     case 'part': return partLabel(village, save, use.part)
-    case 'printer': return printerLabel(save, ownPrinters(save)[use.slot]!)
+    case 'printer': return printerLabel(save, printerAt(save, use.slot)!)
     case 'shelf': return shelfLabel(village, save)
     case 'bench': return benchLabel(save, use.bench)
     case 'counter': return use.seller === 'Pat' && save.carrying.some(print => print.for) ? 'Post the parcels' : 'See what’s for sale'
@@ -145,7 +146,7 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
   switch (use.kind) {
     case 'look': return { save, says: tell(...saysToday(village, save, use)) }
     case 'part': return atThePart(village, save, thing, find(village, use.part), roll, people)
-    case 'printer': return atThePrinter(save, ownPrinters(save)[use.slot]!)
+    case 'printer': return atThePrinter(save, printerAt(save, use.slot)!)
     case 'shelf': return atTheShelf(village, save)
     case 'bench': return atTheBench(save, use.bench)
     case 'counter': return atTheCounter(save, use.seller, people)
@@ -275,7 +276,7 @@ function atThePrinter(save: Save, printer: Printer): Outcome {
 function atTheShelf(village: Village, save: Save): Outcome {
   if (partsToTake(save).length > 0)
     return pickUpAll(save)
-  if (ordersReady(save).length === 0)
+  if (boxesReady(save).length === 0)
     return { save, says: partsReady(save).length > 0 ? told.handsFull : told.shelfEmpty }
   const after = boxUp(village, save)
   if (after === save)

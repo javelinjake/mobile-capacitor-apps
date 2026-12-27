@@ -1,4 +1,4 @@
-import type { BenchResult, BenchStart, Knack, PlasticId, Save, SkillId } from '@ld/little-fixing-core'
+import type { BenchResult, BenchStart, Knack, PlasticId, PlateState, Save, SkillId } from '@ld/little-fixing-core'
 import type { CSSProperties, ReactNode } from 'react'
 import type { PageProps } from '@/components/page-props'
 
@@ -47,6 +47,8 @@ export interface Bench {
   isCalm: boolean
   /** Hands in how it came out, and closes the page. */
   finish: (result: BenchResult | 'lost') => void
+  /** The same for a plate of pieces, which is as long in the printing as they are high. */
+  finishPlate: (plate: PlateState) => void
   /** One press, and neat. Null until you know the skill that well. */
   usualWay: (() => void) | null
   /** Closes the page with nothing settled. It comes up again before the next print. */

@@ -3,13 +3,14 @@ import type { Shown } from '@/game/shown'
 import { village } from '@ld/little-fixing-core'
 import { iconUrl } from '@/world/art/icons'
 import { portraitUrl } from '@/world/art/people'
-import { elsewhere, emptyWords, jobsIn } from './job-words'
+import { elsewhere, emptyWords, jobsIn, leftForAnotherDay } from './job-words'
 
 /** Everybody who has asked for something, and how far it has got. Side quests come under the repairs: they can wait. */
 export function People({ shown, onShow }: { shown: Shown, onShow: (part: string | null) => void }) {
   const { save, room } = shown
   const others = elsewhere(village, save, room)
   const { jobs, quests } = jobsIn(village, shown)
+  const left = leftForAnotherDay(village, save)
   return (
     <>
       {jobs.length > 0 ? <ul aria-label="People">{jobs.map(job => <JobRow key={job.id} job={job} heading="h2" onShow={onShow} />)}</ul> : null}
@@ -25,6 +26,7 @@ export function People({ shown, onShow }: { shown: Shown, onShow: (part: string 
       {others
         ? <p className="py-3 text-lg text-base-content/80">{others}</p>
         : jobs.length + quests.length > 0 ? <p className="py-3 text-lg text-base-content/80">Nobody else needs you today.</p> : null}
+      {left ? <p className="pb-3 text-lg text-base-content/80">{left}</p> : null}
     </>
   )
 }

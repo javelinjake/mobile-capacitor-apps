@@ -1,5 +1,5 @@
 import type { Room, Save, Tile } from '@ld/little-fixing-core'
-import { ownPrinters } from '@ld/little-fixing-core'
+import { ownPrinters, printsOn, standOf } from '@ld/little-fixing-core'
 
 /** Where you cannot see the whole room, a scene waits until the person it starts with is this many tiles away: well inside the little screen. */
 const EARSHOT = 4
@@ -24,7 +24,7 @@ export function lately<Value>(work: (save: Save) => Value): (save: Save) => Valu
 export function isYoursDone(before: Save, after: Save): boolean {
   return before.printers.some(({ job }, index) => {
     const now = after.printers[index]?.job
-    return job && !job.for && (!now || now.left > job.left)
+    return job && printsOn(job).some(print => !print.for) && (!now || now.left > job.left)
   })
 }
 
@@ -42,8 +42,8 @@ export function pickedUp(before: Save, after: Save): PickedUp | null {
   const was = first && !first.for ? before.shelf.findLast(print => print.part === first.part && !print.for) : undefined
   if (!was)
     return null
-  const slot = ownPrinters(before).findIndex(({ id }) => id === was.printer)
-  return { part: was.part, from: was.bench ? 'bench' : slot >= 0 ? `printer-${slot}` : 'shelf' }
+  const index = ownPrinters(before).findIndex(({ id }) => id === was.printer)
+  return { part: was.part, from: was.bench ? 'bench' : index >= 0 ? `printer-${standOf(before, index)}` : 'shelf' }
 }
 
 /** Something has just come up off the sand, and whether it was one for the belt or one to keep. */

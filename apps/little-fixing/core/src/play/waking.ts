@@ -1,10 +1,9 @@
 import type { Save, Village } from '../rules/types'
 import type { Outcome } from './outcome'
-import { isSaturday } from '../rules/calendar'
+import { bigDayOn } from '../rules/big-days'
 import { onTheStep } from '../rules/deliveries'
 import { hasCracked } from '../rules/jobs'
-import { hasPierStall } from '../rules/printing'
-import { pitchToday } from '../rules/stall'
+import { isStallEarly, pitchToday } from '../rules/stall'
 import { hasBeenTo, railcarRuns, villages } from '../rules/villages'
 import * as told from '../story/told'
 import { sceneIn } from './scenes'
@@ -62,10 +61,12 @@ function somethingNew(village: Village, save: Save): Outcome {
     return firstTime(save, 'crack')
   if (railcarRuns(save) && !hasBeenOut(save) && !save.seen.includes('first-sheet'))
     return firstTime(save, 'sheet')
-  if (isSaturday(save.day) && hasPierStall(save) && !save.seen.includes('first-stall'))
-    return firstTime(save, 'stall')
   const pitch = pitchToday(save)
+  if (pitch?.area === 'pier' && isStallEarly(save.day))
+    return { save, says: told.stallEarly(bigDayOn(save.day)!.name, pitch.opens, pitch.closes) }
+  if (pitch?.area === 'pier' && !save.seen.includes('first-stall'))
+    return firstTime(save, 'stall')
   if (pitch && pitch.area !== 'pier' && !save.seen.includes('first-lane'))
     return firstTime(save, 'lane')
-  return save.orders.length > 0 ? firstTime(save, 'order') : { save, says: [] }
+  return save.boxes.length > 0 ? firstTime(save, 'order') : { save, says: [] }
 }

@@ -19,6 +19,7 @@
     "@ld/forms": "workspace:*",
     "@ld/game": "workspace:*",
     "@ld/mobile-ui": "workspace:*",
+    "@ld/pwa": "workspace:*",
     "@ld/react-utils": "workspace:*",
     "@ld/ui": "workspace:*",
     "@ld/utils": "workspace:*",

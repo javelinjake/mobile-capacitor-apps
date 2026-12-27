@@ -1,8 +1,9 @@
 import type { Brush } from '../paint'
+import { isTooColdToSitOut } from '@ld/little-fixing-core'
 import { paintCup, paintPlate } from '../kit/cookery'
 import { paintChair, paintRoundTable } from '../kit/furniture'
 import { wordsWide, write, writeMiddle } from '../kit/letters'
-import { asEvergreen, bedNow } from '../kit/months'
+import { asEvergreen, bedNow, dressNow } from '../kit/months'
 import { bareEarth } from '../kit/nature'
 import { line, oval, roundThing } from '../kit/shapes'
 import { paintBench, paintBicycle, paintStreetLamp } from '../kit/street-things'
@@ -90,10 +91,19 @@ export function paintTeaBoard() {
   })
 }
 
-/** A table for two outside, 50 across, with half a scone. */
+/** A table for two outside, 50 across, with half a scone. From November to February it is shut up, with a chair stood on it out of the wet. */
 export function paintCafeTable() {
   return picture(50, 32, (brush) => {
     const put = (canvas: HTMLCanvasElement, x: number, feet: number) => brush.drawImage(canvas, x, feet - canvas.height)
+    if (isTooColdToSitOut(dressNow().month)) {
+      put(paintRoundTable({ tone: 'cream', leg: 'iron' }), 11, 32)
+      // Upside down, with its legs in the air, the way everybody does it.
+      for (const leg of [18, 23, 28])
+        outlined(brush, leg === 23 ? '#A9763C' : '#D9A05E', leg, leg === 23 ? 2 : 0, 3, 11)
+      outlined(brush, '#2E9E8E', 16, 10, 17, 5)
+      box(brush, '#58C2B2', 17, 11, 15, 1)
+      return
+    }
     put(paintChair({ facing: 'right', tone: 'honey', seat: 'teal' }), 0, 28)
     put(paintChair({ facing: 'left', tone: 'honey', seat: 'teal' }), 37, 28)
     put(paintRoundTable({ tone: 'cream', leg: 'iron' }), 11, 32)
@@ -171,9 +181,11 @@ export function paintDeckchair() {
   })
 }
 
-/** Wren's: four towers, a flag, and a door big enough for a lorry. 30 by 24. */
+/** Wren's: four towers, a flag, and a door big enough for a lorry. 30 by 24. From November to February, what the sea has left of it. */
 export function paintSandcastle() {
   return picture(32, 26, (brush) => {
+    if (isTooColdToSitOut(dressNow().month))
+      return whatIsLeftOfIt(brush)
     shade(brush, 0, 22, 32, 4)
     outlined(brush, '#D9B968', 3, 13, 26, 11)
     box(brush, '#F3DDA6', 4, 14, 24, 1)
@@ -190,6 +202,17 @@ export function paintSandcastle() {
     for (const slat of [18, 20, 22])
       box(brush, '#C98622', 11, slat, 9, 1)
   })
+}
+
+/** Two lumps, and the flag lying down. */
+function whatIsLeftOfIt(brush: Brush) {
+  shade(brush, 1, 22, 28, 3)
+  roundThing(brush, '#E6C97C', 2, 15, 16, 9)
+  roundThing(brush, '#E6C97C', 14, 17, 14, 7)
+  box(brush, '#FFF0C8', 6, 16, 6, 1)
+  box(brush, '#FFF0C8', 18, 18, 5, 1)
+  line(brush, PLUM, 8, 16, 16, 12)
+  box(brush, CORAL, 16, 10, 5, 4)
 }
 
 /** A lamp with somebody's glove tied to it, waving. */

@@ -1,6 +1,6 @@
 import type { Save } from '../rules/types'
 import type { Door, Room, Thing, Use } from './types'
-import { hasGotRound, isPlanted } from '../story/when'
+import { hasGotRound, isPlanted, tooColdToSitOut } from '../story/when'
 import { allYear, rather } from './saying'
 import { tiles } from './types'
 import { cat } from './uses'
@@ -55,7 +55,7 @@ const alongTheRow: Thing[] = [
   { id: 'post-box', at: tiles(5, 9), tap: tiles(5, 8), use: look('Look at the post box', 'The post box. Next collection, five o’clock. Pat can see it from the counter, and does.') },
   { id: 'tomatoes', at: tiles(8, 10), use: look('Look at the tomatoes', '“Tomatoes. Take one, leave something.” The tin has 40p in it, a button, and a very nice note.'), when: hasGotRound('vent-clips') },
   { id: 'cafe-board', at: tiles(12, 10), tap: tiles(12, 9), use: look('Read the board', '“Today’s special: tea.” It’s been rubbed out and written again, so somebody thought about it.') },
-  { id: 'cafe-table', at: tiles(13, 10, 3), tap: tiles(13, 9, 3), use: look('Look at the table', 'A table for two. One of them was a seagull. It’s left half a scone, which isn’t like it.') },
+  { id: 'cafe-table', at: tiles(13, 10, 3), tap: tiles(13, 9, 3), use: allYear(look('Look at the table', 'A table for two. One of them was a seagull. It’s left half a scone, which isn’t like it.'), rather(tooColdToSitOut, 'A table for two, shut until March. One of the chairs is having a sit down on it.')) },
   { id: 'len-garden', at: tiles(20, 9), tap: tiles(20, 8), use: look('Look at the garden', 'Len’s front garden. Everything in it comes up on time.') },
   { id: 'bicycle', at: tiles(26, 10, 2), tap: tiles(26, 9, 2), use: look('Look at the bicycle', 'Dev’s bicycle. There’s a pillow in the basket.') },
   { id: 'doorbells', at: tiles(30, 9), tap: tiles(30, 8), use: look('Look at the doorbells', 'Six bells. One says “Dev, nights, please don’t”. One says “Mrs Lall.”, with a full stop.') },
@@ -101,7 +101,7 @@ const alongTheSea: Thing[] = [
   { id: 'tub-steps', at: tiles(12, 19), use: patsFlowers },
   { id: 'tub-stop', at: tiles(32, 19), use: patsFlowers },
   { id: 'len-bench', at: tiles(17, 18), use: look('Look at the bench', 'A bench, facing the sea. One end’s worn smooth. The other end’s been kept free for somebody.') },
-  { id: 'sandcastle', at: tiles(8, 22), tap: tiles(8, 21), use: look('Look at the sandcastle', 'A sandcastle, by Wren. It has a loading bay.') },
+  { id: 'sandcastle', at: tiles(8, 22), tap: tiles(8, 21), use: allYear(look('Look at the sandcastle', 'A sandcastle, by Wren. It has a loading bay.'), rather(tooColdToSitOut, 'It was a sandcastle, by Wren. The sea’s had most of it. The loading bay was the last to go.')) },
   {
     id: 'telescope',
     at: tiles(35, 19),

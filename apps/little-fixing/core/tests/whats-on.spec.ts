@@ -227,15 +227,30 @@ describe('what a day holds', () => {
 })
 
 describe('the next thing on the calendar', () => {
-  it('is never one that is over, and never past the end of the page', () => {
+  it('is never one that is over', () => {
     // 1. Set up: Sunday in May, the day after Mending Morning, with the harbour open
     const save = everythingSoFar({ day: 7, open: ['home', 'street', 'harbour', 'allotments'] })
 
-    // 2. Do one thing: ask from last Monday, from today, and from the last day on the page
-    const next = [1, 7, 14].map(day => nextWithSomethingOn(village, save, day)?.day)
+    // 2. Do one thing: ask from last Monday, and from today
+    const next = [1, 7].map(day => nextWithSomethingOn(village, save, day)?.day)
 
-    // 3. Check: the Thursday Kit’s queue starts is nobody’s to say, so The Long Table, and then nothing
-    expect(next).toEqual([13, 13, undefined])
+    // 3. Check: the Thursday Kit’s queue starts is nobody’s to say, so The Long Table
+    expect(next).toEqual([13, 13])
+  })
+
+  it('looks past the end of the page, so that there is one for the last day on it, whatever month it is', () => {
+    // 1. Set up: the first morning of every month, by somebody with nowhere to go but the high street
+    const months = Array.from({ length: 12 }, (_, index) => out({ day: index * 7 + 1 }))
+
+    // 2. Do one thing: ask from the last day of next month
+    const next = months.map((save) => {
+      const last = daysOnThePage(save).at(-1)!
+      return { ...nextWithSomethingOn(village, save, last)!, last }
+    })
+
+    // 3. Check: something, always in the seven days after it, and never the day itself
+    expect(next.every(({ day, last }) => day > last && day <= last + 7)).toBe(true)
+    expect(next.every(({ first }) => first.kind === 'big-day')).toBe(true)
   })
 })
 

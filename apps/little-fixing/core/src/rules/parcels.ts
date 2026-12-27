@@ -1,14 +1,14 @@
 import type { Save, Village } from './types'
+import { payFor } from './boxes'
 import { NOD_OFF } from './calendar'
 import { passTime } from './day'
 import { packsItself } from './helpers'
-import { payFor } from './order-book'
 
-/** Getting an order from the shelf to Pat's counter, when nobody else is doing it for you. */
+/** Getting a box from the shelf to Pat's counter, when nobody else is doing it for you. A box of things is one parcel. */
 
 /**
- * Packs finished orders and picks up the parcels, oldest first, as many as you can carry. A few village minutes each pass
- * in here, unless Marta or the belt packs them. Packing never keeps you up past 1am, so this is never the thing that
+ * Tapes up finished boxes and picks up the parcels, oldest first, as many as you can carry. A few village minutes each pass
+ * in here, unless Marta or the belt does it. It never keeps you up past 1am, so this is never the thing that
  * turns a day into the next.
  */
 export function boxUp(village: Village, save: Save): Save {
@@ -16,11 +16,11 @@ export function boxUp(village: Village, save: Save): Save {
   if (parcels.length === 0)
     return save
   const after = { ...save, shelf: save.shelf.filter(print => !parcels.includes(print)), carrying: [...save.carrying, ...parcels] }
-  const minutes = packsItself(village, save) ? 0 : parcels.length * village.rules.orders.boxingTakes
+  const minutes = packsItself(village, save) ? 0 : parcels.length * village.rules.boxes.boxingTakes
   return passTime(village, after, Math.min(minutes, NOD_OFF - 1 - save.minute))
 }
 
-/** At Pat's counter: every parcel you are carrying is paid for, and its order is out of the book. */
+/** At Pat's counter: every parcel you are carrying is paid for, and its box is out of the book. */
 export function postParcels(save: Save): Save {
   const parcels = save.carrying.filter(print => print.for !== undefined)
   if (parcels.length === 0)

@@ -76,6 +76,8 @@ export interface Part {
   fitClue?: string
   /** The room it takes on a plate. Nothing for a big one, which has the plate to itself. */
   block?: Block
+  /** The pieces it comes in, for one that asks you to fill the plate with them. */
+  plate?: Block[]
   /** Which of its own sides it gets pulled along, and which it needs props to stand on. The third is the way to lay it. */
   way?: { pull: Axis, props: Axis }
   /** The drawing to finish, in `bench/shapes.ts`. */
@@ -88,13 +90,14 @@ export interface Part {
   comesFrom?: 'you' | 'quest' | 'letter' | 'scene'
 }
 
-/** Made only to sell: cable clips, plant pots and dragon eggs. Nobody's job, and always in demand. */
+/** Made only to sell: cable clips, plant pots, dragon eggs and the like. Nobody's job, and always in demand. */
 export interface Everyday {
   id: string
   name: string
   plastic: PlasticId
   minutes: number
   sells: number
+  block: Block
 }
 
 export type GearId = 'small-printer' | 'large-printer' | 'travelling-printer' | 'backpack' | 'bike'
@@ -139,22 +142,37 @@ export interface Rules {
   /** How many things you can carry, once you have one. */
   carrying: Partial<Record<GearId, number>>
   /** Each small printer is this much dearer than the last. `travellingTakes` is 150 for half as long again. */
-  printers: { nextSmallOneDearerBy: number, travellingTakes: number, /** Village minutes. */ travellingLongest: number }
-  orders: {
+  printers: {
+    nextSmallOneDearerBy: number
+    travellingTakes: number
+    /** Village minutes. */
+    travellingLongest: number
+    /** Squares along each side of a plate. A small one is bigger once the works are finished. */
+    plates: { small: number, large: number, smallWithReward: number }
+  }
+  boxes: {
+    /** Of a morning, and one more once this many of the sixty are fitted. */
     aDay: number
-    /** One more a day for every so many parts fitted, and one more again for every so many once you have the shop. */
-    partsForOneMore: number
-    shopPartsForOneMore: number
+    secondFromParts: number
     /** More a day once the ticket machine works, and more on a Friday once the market is lit. */
     withVisitors: number
     onMarketDay: number
-    /** They stop coming when this many wait for every printer there is room for, so they never pile up. */
-    aPrinterSpace: number
-    /** Village minutes to put one in its box. */
+    /** No more come while this many are waiting, so they never pile up. */
+    bookHolds: number
+    /** How many things are in the first box there ever is, and the next few. */
+    first: number[]
+    /** And in one after that. With this many parts fitted and a large printer to put them on, so many out of a hundred are large, in one of these plastics. */
+    small: { fewest: number, most: number }
+    large: { fromParts: number, outOfAHundred: number, fewest: number, most: number, plastics: PlasticId[] }
+    /** Goes at drawing one that is worth packing well, before a morning does without. */
+    mostDraws: number
+    /** How many people there are to order one, so that nobody has two in the book at once. */
+    senders: number
+    /** Village minutes to tape one up. */
     boxingTakes: number
   }
-  /** `sells` is the most in one evening. What somebody will pay is a share of the price, `paysFrom` to `paysTo`. */
-  stall: { opens: number, closes: number, sells: number, fewestToTalk: number, mostToTalk: number, paysFrom: number, paysTo: number, knocksOff: number }
+  /** `sells` is the most in one evening. What somebody will pay is a share of the price, `paysFrom` to `paysTo`. `early` is for a Saturday with a big day in the evening. */
+  stall: { opens: number, closes: number, early: { opens: number, closes: number }, sells: number, fewestToTalk: number, mostToTalk: number, paysFrom: number, paysTo: number, knocksOff: number }
   /** How many printers bring Dev, how many parts bring Marta, and what the old patterns take off a print to sell. */
   helpers: { devAtPrinters: number, martaAtParts: number, patternsSave: number }
   /** What the sky does, out of 100, by month. What is not there never happens in that month. */
@@ -203,7 +221,7 @@ export interface Print {
   /** A part, or one of the everyday things. */
   part: string
   plastic: PlasticId
-  /** An order's id, or `stall` for the Saturday box. Nothing when it is for whoever asked. */
+  /** The box it goes in, by id, or `stall` for the Saturday box. Nothing when it is for whoever asked. */
   for?: string
   /** The workbench it is waiting on. Nothing when it is by your own printers. */
   bench?: BenchId
@@ -256,22 +274,58 @@ export interface Fitted {
   mistake?: Mistake
 }
 
+/** One thing on a plate: what, whose, where its near left corner is, and the way round it has been turned. */
+export interface OnPlate {
+  item: string
+  /** As it is for a print: a box, the stall, or nothing for whoever asked. */
+  for?: string
+  x: number
+  y: number
+  block: Block
+}
+
+/** A plateful you have laid out, waiting for a printer. Everything on it is in the one plastic. */
+export interface Plate {
+  id: string
+  /** What it was laid out for. A small one goes on a large printer as well. */
+  kind: 'small' | 'large'
+  plastic: PlasticId
+  /** All of it is in this, off the rack, and all of it is for the stall. It is always PLA. */
+  finish?: FinishId
+  things: OnPlate[]
+}
+
+/** What a printer is making. For a plateful, it says what the first thing is as if that were all, and `plate` has every one. */
+export type Job = Print & {
+  /** Village minutes. */
+  left: number
+  takes: number
+  plate?: (Pick<OnPlate, 'x' | 'y' | 'block'> & { print: Print })[]
+}
+
 export interface Printer {
   id: string
   kind: 'small' | 'large' | 'travelling'
   /** Just bought: its next job has a first layer to see to, unless that is one of the quick ones. */
   isNew?: true
-  /** What it is printing, and the village minutes left. */
-  job: (Print & { left: number, takes: number }) | null
+  job: Job | null
 }
 
-/** Something somebody bought from your pegboard. It waits as long as it takes. */
-export interface Order {
+/** Several things from your pegboard for one person, who wants them all together. It waits as long as it takes. */
+export interface Box {
   id: string
-  item: string
-  price: number
+  /** All of it is in the one, whatever the things are made in by the time you get to it. */
+  plastic: PlasticId
+  /** Drawn for the plate of a large printer. */
+  isLarge?: true
+  /** In the order they were asked for, which is the order the lazy way goes in. */
+  pieces: { item: string, price: number, isDone: boolean }[]
+  /** The morning it came. */
+  day: number
   /** Which of the short notes came with it (`story/orders.ts`). */
   note: number
+  /** You packed it as quickly as the good way does. */
+  isNeat?: true
 }
 
 /** One line of the day's takings. */
@@ -296,7 +350,7 @@ export interface Go { day: number, tries: number, won?: Won }
 
 /** The whole state of a game. If it is not in here, it does not survive closing the app. */
 export interface Save {
-  version: 1
+  version: 2
   /** Every surprise in this village comes from this and the day, so opening the app again never changes one. */
   seed: number
   day: number
@@ -327,13 +381,15 @@ export interface Save {
   canCarry: number
   /** What you have bought, the small printers aside. */
   gear: GearId[]
-  /** Oldest first. */
-  orders: Order[]
-  /** The number the next order gets. */
-  nextOrder: number
+  /** What people have ordered, a box to each of them, oldest first. */
+  boxes: Box[]
+  /** The number the next box gets. */
+  nextBox: number
+  /** Laid out and waiting for a printer, in the order you laid them. */
+  plates: Plate[]
   /** In the box for the stall: how many of each. */
   stock: Record<string, number>
-  /** A friend of somebody on the stall, who orders on Monday. */
+  /** A friend of somebody on the stall, whose box comes on Monday. */
   friends: string[]
   /** The day of the last stall, so there is one a week. */
   lastStall: number
@@ -344,16 +400,16 @@ export interface Save {
 
   /** Neat jobs so far in each skill. A skill that is not there has not come up yet. */
   skills: Partial<Record<SkillId, number>>
-  /** What you settled at the bench for a job, until it is fitted. */
-  settled: Record<string, Partial<Record<SkillId, BenchResult>>>
+  /** What you settled at the bench for a job, until it starts printing. `tall` is how high a plate of pieces came to, in squares. */
+  settled: Record<string, Partial<Record<SkillId, BenchResult>> & { tall?: number }>
   /** Filament you ordered, until you open it. */
   deliveries: Delivery[]
   /** Prints left of each finish. */
   finishes: Record<FinishId, number>
   /** On Pat’s card, towards a free spool: `rules/stamp-card.ts`. */
   stamps: number
-  /** Side quests you have heard about: how far, since when, and what you chose. */
-  quests: Record<string, { step: number, day: number, answer?: string }>
+  /** Side quests you have heard about: how far, since when, and what you chose. `nos` is how many times you have said “Not now”. */
+  quests: Record<string, { step: number, day: number, answer?: string, nos?: number }>
   /** Who has had their one present, and the day. */
   presents: Partial<Record<Who, number>>
   /** What you have been given for finishing a set, so it is given once. */

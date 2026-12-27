@@ -7,31 +7,23 @@ import { sceneIn } from '../src/play/scenes'
 import { sleepIn, sleepsInUntil } from '../src/play/sleeping-in'
 import { wake } from '../src/play/waking'
 import { bigDayOn } from '../src/rules/big-days'
+import { boxPays } from '../src/rules/boxes'
 import { BEDTIME, DAY_STARTS, DAYS_IN_A_YEAR, FULL_DAY } from '../src/rules/calendar'
 import { passTime, sleep } from '../src/rules/day'
 import { placeOrder } from '../src/rules/deliveries'
 import { asksToday } from '../src/rules/jobs'
+import { layOut, withSpareSquares } from '../src/rules/plates'
 import { FOR_THE_STALL } from '../src/rules/printing'
 import { findQuest, leaveQuest, questsOffered } from '../src/rules/quests'
 import { newSave } from '../src/rules/save'
 import { STALL_CLOSES } from '../src/rules/stall'
 import { village } from '../src/rules/village'
-import { scenes } from '../src/story/scenes'
 import * as told from '../src/story/told'
 import { play, SENSIBLE } from './player'
-import { everywhere, fitted, printers, questsOver, saveWith } from './save-with'
+import { everyScene, quiet } from './quiet-village'
+import { boxOf, fitted, plenty, printers, questsOver } from './save-with'
 
-/** Every scene there is, but the two that put something in the notebook. */
-const everyScene = scenes.filter(({ asks }) => !asks).map(({ id }) => id)
 const bed: Target = { thing: rooms.bedroom.things.find(({ use }) => use.kind === 'bed')! }
-/**
- * Everything mended long ago but these, everything heard, and nobody with a side quest. The lens gear is still to do, or people would start to want
- * another of things, and nobody can ask for that from the first works bay.
- */
-function quiet(day: number, unmended: string[] = [], changes: Partial<Save> = {}): Save {
-  const mended = village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear' && !unmended.includes(id))
-  return saveWith({ day, hasTicket: true, open: everywhere, place: 'works-1', fitted: fitted(...mended), seen: everyScene, quests: questsOver, ...changes })
-}
 /** Monday in June, and nobody needs anything until Kit’s queue on Thursday. */
 const monday = (changes: Partial<Save> = {}) => quiet(8, ['queue-post-tops'], changes)
 
@@ -50,10 +42,10 @@ describe('sleeping in', () => {
   })
 
   it('goes through every night on the way, just as if you had sat them all out', () => {
-    // 1. Set up: a long print on for an order, and the same village for somebody who sits on the bed until eight each day
-    const order = { id: 'order-900', item: 'gate-handle', price: 9, note: 1 }
-    const job = { part: 'gate-handle', plastic: 'ASA' as const, left: 1500, takes: 1500, for: order.id }
-    const save = monday({ orders: [order], printers: [{ id: 'printer-1', kind: 'small', job }, ...printers(3).slice(1)] })
+    // 1. Set up: a long print on for a box, and the same village for somebody who sits on the bed until eight each day
+    const box = boxOf('box-900', ['gate-handle'])
+    const job = { part: 'gate-handle', plastic: 'ASA' as const, left: 1500, takes: 1500, for: box.id }
+    const save = monday({ boxes: [box], printers: [{ id: 'printer-1', kind: 'small', job }, ...printers(3).slice(1)] })
     let satThrough = save
     while (satThrough.day < 11)
       satThrough = sleep(village, passTime(village, satThrough, BEDTIME - satThrough.minute))
@@ -61,11 +53,11 @@ describe('sleeping in', () => {
     // 2. Do one thing: sleep in
     const after = sleepIn(village, save)
 
-    // 3. Check: the same village to the last screw, with the print made, packed by Marta and paid for, and new orders in
+    // 3. Check: the same village to the last screw, with the print made, packed by Marta and paid for, and new boxes in
     expect(after).toEqual(satThrough)
-    expect(after.orders.some(({ id }) => id === order.id)).toBe(false)
-    expect(after.cash).toBe(save.cash + order.price)
-    expect(after.orders.length).toBeGreaterThan(save.orders.length)
+    expect(after.boxes.some(({ id }) => id === box.id)).toBe(false)
+    expect(after.cash).toBe(save.cash + boxPays(box))
+    expect(after.boxes.length).toBeGreaterThan(save.boxes.length)
   })
 
   it('never goes past a big day, nor further than a week, on any day of the year', () => {
@@ -137,6 +129,33 @@ describe('sleeping in', () => {
     expect(mornings.map(({ day }) => day)).toEqual([76, 76, 77])
     expect(mornings[0]!.stock).toEqual({ 'gate-handle': 1 })
     expect(sleepsInUntil(village, mornings[1]!)).toBeNull()
+  })
+
+  it('gets you up for the stall when all there is to sell is on a plate that whoever helps you will put on', () => {
+    // 1. Set up: that Sunday with an empty box and a plate for the stall laid out, which Bex starts when a printer is free. Then no plate, and then none of its plastic
+    const sunday = quiet(71, [], { printers: printers(2).map(printer => ({ ...printer, job: { part: 'pier-lamp', plastic: 'PETG' as const, left: 300, takes: 300 } })), spools: plenty })
+    const laid = layOut(village, sunday, [withSpareSquares(village, sunday, { kind: 'small', plastic: 'PLA', things: [] })])
+    const saves = [laid, sunday, { ...laid, spools: { PLA: 1, PETG: 1, TPU: 1, ASA: 1, Nylon: 1 } }]
+
+    // 2. Do one thing: see how far the bed would go, and sleep in after the first
+    const until = saves.map(save => sleepsInUntil(village, save))
+    const morning = sleepIn(village, saves[0]!)
+
+    // 3. Check: up on Saturday, with something to sell. Nobody is got up for a box that will still be empty
+    expect(until).toEqual([76, 77, 77])
+    expect(Object.keys(morning.stock).length).toBeGreaterThan(0)
+  })
+
+  it('lets you sleep through a big day you have no way of getting to', () => {
+    // 1. Set up: the morning of the Regatta, on the quay past the tram, with the ticket and without it
+    const saves = [true, false].map(hasTicket => quiet(27, [], { hasTicket }))
+
+    // 2. Do one thing: see whether the bed offers a lie-in
+    const offers = saves.map(save => sleepsInUntil(village, save) !== null)
+
+    // 3. Check: only when you could not have gone
+    expect(bigDayOn(27)?.id).toBe('regatta')
+    expect(offers).toEqual([false, true])
   })
 
   it('gets you up on the morning something has given way', () => {

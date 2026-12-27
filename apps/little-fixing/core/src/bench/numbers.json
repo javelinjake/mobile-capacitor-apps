@@ -11,6 +11,7 @@
     "ringMinutes": 15
   },
   "layer": {
+    "fromDay": 2,
     "lasts": 8000,
     "step": 20,
     "longestMove": 100,
@@ -27,6 +28,7 @@
   "corners": { "howMany": 4, "stops": 9 },
   "way": { "propsTake": 133 },
   "shape": { "wrongStillFine": 2 },
+  "plate": { "squareTakes": 180, "goodTries": 200, "tallestTried": 3, "reach": 1.6, "keeps": 0.3, "overhang": 0.75 },
   "newBoards": {
     "gearsToUse": { "2": 35, "3": 45, "4": 20 },
     "fewestPegs": 5,

@@ -38,8 +38,8 @@ function bank(from: number, x: number, y: number, widths: number[], when: Thing[
 }
 
 /**
- * The bays hold twelve, six and six. That is what `works-1`, `works-2` and `works-3` have room for, so no printer you have
- * bought is ever behind a chain.
+ * There are twelve stands in the first bay and six in each of the others, from when a printer made one thing at a time. A
+ * village from those days may still have them all. `stands.ts` says who stands where, and it is never behind a chain.
  */
 const bays: Thing[] = [
   { id: 'bay-1', at: tiles(15, 10, 12), use: { kind: 'for-sale', place: 'works-1' }, when: not(hasBayOne) },

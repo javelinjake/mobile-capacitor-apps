@@ -1,0 +1,113 @@
+/* A printer's plate and what goes on it. The picture itself is painted, in world/art/plate. */
+@layer components {
+  /* Never less than it takes for the most there ever is to lay out. With large words on a small phone the choices scroll. */
+  .lf-halves > .lf-mat:has(> .lf-plated) {
+    min-height: 17.5rem;
+  }
+  @container page (min-aspect-ratio: 1 / 1) {
+    .lf-halves > .lf-mat:has(> .lf-plated) {
+      min-height: 0;
+    }
+  }
+
+  /* A real button over every block, for a finger, a key and a screen reader. The finger is followed by what is round them. */
+  .lf-blocks {
+    position: absolute;
+    inset: 0;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    -webkit-touch-callout: none;
+  }
+  .lf-blocks > button {
+    position: absolute;
+    cursor: grab;
+    border-radius: 4px;
+    touch-action: none;
+  }
+  .lf-blocks > button:focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+    z-index: 30 !important;
+  }
+
+  /* One plate that is waiting: a small picture of it, and what is on it. */
+  .lf-queued {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.75rem;
+    border-radius: var(--radius-field);
+    background-color: var(--color-base-200);
+    padding: 0.5rem 0.75rem;
+  }
+
+  /* The place after the last one, for something else to go in. */
+  .lf-one-more {
+    display: grid;
+    place-items: center;
+    border: 2px dashed color-mix(in oklab, var(--color-neutral-content) 75%, transparent);
+    color: var(--color-neutral-content);
+    font-size: 1.75rem;
+    line-height: 1;
+  }
+
+  /* How long it takes, on the end of the printer's rail, which goes up and down with the tallest thing on the plate. Where there is not room for all of it beside the post, it goes over that. */
+  .lf-rail-time {
+    position: absolute;
+    left: 0;
+    display: flex;
+    min-width: max-content;
+    translate: 0 -50%;
+    justify-content: flex-end;
+    padding-left: 0.25rem;
+    pointer-events: none;
+    transition: top 120ms ease-out;
+  }
+  .lf-rail-time > span {
+    min-width: 2rem;
+    border-radius: 4px;
+    background-color: var(--color-accent);
+    padding: 0.125rem 0.25rem;
+    color: var(--color-accent-content);
+    line-height: 1.25rem;
+    text-align: center;
+  }
+  .lf-rail-time > span:empty {
+    visibility: hidden;
+  }
+  .lf-rail-time[data-neat] > span {
+    background-color: var(--color-primary);
+    color: var(--color-primary-content);
+  }
+  .lf-matted[data-calm] .lf-rail-time {
+    transition: none;
+  }
+
+  /* Which plate you are looking at on the left, or how much plastic is left, and one thing to do on the right. */
+  .lf-plate-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.25rem;
+  }
+  .lf-plate-row:has(.lf-plate-tab:nth-child(3)) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+  .lf-plate-tab {
+    display: grid;
+    min-width: 2.75rem;
+    height: 3rem;
+    place-content: center;
+    justify-items: center;
+    border: 2px solid var(--color-base-content);
+    border-radius: var(--radius-field);
+    background-color: var(--color-base-100);
+    line-height: 1.125rem;
+    touch-action: manipulation;
+  }
+  .lf-plate-tab[aria-pressed="true"] {
+    background-color: var(--color-base-content);
+    color: var(--color-base-100);
+  }
+}

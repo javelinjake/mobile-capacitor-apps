@@ -43,7 +43,7 @@ export const noddedOffSitting: Line[] = [tell('You nod off sitting up, on top of
 export const nothingReady: Line[] = [tell('Nothing’s on the printers. It’s a very quiet room without them.')]
 
 export function readyThisMorning(count: number): Line[] {
-  return [tell(count === 1 ? 'One print finished in the night. It’s waiting for you.' : `${count} prints finished in the night. They’re waiting in a row.`)]
+  return [tell(count === 1 ? 'Something finished in the night. It’s waiting for you.' : `${count} things finished in the night. They’re waiting in a row.`)]
 }
 
 // Printing.
@@ -122,6 +122,8 @@ export const found: Line[] = [tell('It goes in your notebook.')]
 export const toBeAsked: Line[] = [tell('You’d want to be asked before you started on this one. Somebody will.')]
 /** The same, on a day when they would, if you went and found them. */
 export const isAsking = (who: string): Line[] => [tell(`${who}’s after a word about this one.`)]
+/** In a village, where they let you have a few at a time. The next comes up as soon as one is mended. */
+export const oneThingAtATime: Line[] = [tell('It’ll keep. You’ve enough to be going on with here, and so has your notebook.')]
 /** On the first morning there is one job, and it lets you out. */
 export const gateFirst: Line[] = [tell('That can wait. The gate comes first.')]
 
@@ -135,11 +137,24 @@ const ANOTHERS = [
   (carry: string) => `You know ${carry} you made me? Could you do another? It’s for a friend. No hurry.`,
   (carry: string) => `Everybody’s asking where I got ${carry}. Could you print one more?`,
   (carry: string) => `There’s nothing wrong with ${carry}. I’d just like a spare, now I know you can.`,
+  (carry: string) => `I’ve been showing people ${carry}. Now I need another, or I’ll have to stop.`,
+  (carry: string) => `Same again, please. ${capital(carry)}. I’d like one for the drawer.`,
+  (carry: string) => `My cousin’s seen ${carry}. She hasn’t said anything. She just keeps looking. One for her?`,
+  (carry: string) => `Somebody I know has a birthday, and they’ve had their eye on ${carry}. Is there another?`,
+  (carry: string) => `I’ve got so used to ${carry} that I’d feel better with a spare.`,
 ]
 /** The mornings after the ending: somebody wants another of something that is as good as new. */
 export const anotherPlease = (carry: string, day: number): string => ANOTHERS[day % ANOTHERS.length]!(carry)
 
-const GIVEN = ['That’s it exactly. I don’t know how you do it. I do, you’ve told me, but still.', 'Just like the first one. I’ll put it somewhere I won’t forget.', 'Oh, that’s lovely, that is. Here. And take a biscuit.']
+const GIVEN = [
+  'That’s it exactly. I don’t know how you do it. I do, you’ve told me, but still.',
+  'Just like the first one. I’ll put it somewhere I won’t forget.',
+  'Oh, that’s lovely, that is. Here. And take a biscuit.',
+  'I can’t tell them apart. That’s how I know it’s right.',
+  'Two of them. I feel quite well off.',
+  'You didn’t have to be that quick about it. I’m glad you were.',
+  'I’ll wrap this one up. The first one can watch.',
+]
 export const anotherGiven = (day: number): string => GIVEN[day % GIVEN.length]!
 
 /** A piece of the lens gear, with this many still to come. The last one has words of its own. */
@@ -229,7 +244,7 @@ export const first = {
   wander: [tell('Go where you like from here. For footprints to a job, press B and tap “Show me” beside it.')],
   find: [tell('Nobody’s asked you to mend it. But it’s broken, and you’ve got a printer. It goes in your notebook.')],
   neat: [tell('The hook on your pegboard has gone brass. It does that when everything about a job was right.')],
-  order: [tell('An order. Print it, box it, and take it to Pat. It’ll wait as long as it takes.')],
+  order: [tell('Somebody wants a box of your things. Print what’s in it, all together, and take it to Pat. There’s no rush.')],
   bed: [tell('Sit on your bed and the time goes by quicker. You’ll get up when something’s ready.')],
   crack: [tell('The wrong plastic gives way sooner or later. Nobody minds. Print it again.')],
   bench: [tell('Plug the travelling printer in here. It’s slower than the ones at home, and only does small things.')],
@@ -242,13 +257,16 @@ export const first = {
   haggle: [tell('Stick to the ticket, knock a bit off, or tell them whose it was. There’s no wrong answer.')],
 } satisfies Record<string, Line[]>
 
+/** On a Saturday with something on in the evening. "The Lantern Walk’s tonight, so the stall’s out early: 11:00am to 4:00pm." */
+export const stallEarly = (big: string, opens: number, closes: number): Line[] => [tell(`${big} is tonight, so the stall’s out early: ${clockWords(opens)} to ${clockWords(closes)}.`)]
+
 /** The repairs that change the business. Said the morning after, so that nobody talks over the story. */
 export const changes: Record<string, Line[]> = {
   'printer-feet': [tell('With its soft feet on, the printer can start something new as late as you like.')],
   'reel-handle': [tell('Dov has nylon to sell now, and a large printer with a sheet over it.')],
-  'lantern-clips': [tell('There’s a market on the quay on Friday nights. More people see your things, and order them.')],
+  'lantern-clips': [tell('There’s a market on the quay on Friday nights. More people see your things, so there’s more in the post.')],
   'stall-pegs': [tell('The stall’s up. It’s you and Bex, on the pier, every Saturday evening.')],
   'ticket-machine-gear': [tell('One train a day, with people on it. More of them want things than you’d think.')],
   'pattern-drawer-pulls': [tell('With the old patterns to work from, the things you sell print quicker.')],
-  'belt-roller': [tell('The belt packs the orders by itself now. You can go and watch. People do.')],
+  'belt-roller': [tell('The belt packs the boxes by itself now. You can go and watch. People do.')],
 }

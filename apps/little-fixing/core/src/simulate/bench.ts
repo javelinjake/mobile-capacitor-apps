@@ -1,8 +1,10 @@
 import type { BenchId, BenchResult, PlasticId, Save, SkillId, Village } from '../rules/types'
 import type { Kind } from './kinds'
-import { FIT_STOPS, fitAt, fitSkill, loseLayer, settle, toSettle } from '../bench'
+import { FIT_STOPS, fitAt, fitSkill, laidWell, loseLayer, plateSkill, settle, toSettle } from '../bench'
+import { plateSettled } from '../play/bench'
 import { createDice } from '../rules/dice'
 import { find } from '../rules/items'
+import { printsOn } from '../rules/printers'
 import { startPrint, whyNot } from '../rules/printing'
 
 /** What each kind of player makes of the bench. Whatever comes out, the job gets printed. */
@@ -29,6 +31,13 @@ function quickest(village: Village, save: Save, id: string, skill: SkillId): Tur
   return fitSkill.result(fitSkill.move(fitSkill.begin({ village, save, part: find(village, id) }), { do: 'settle' })) ?? 'fine'
 }
 
+/** A plate of pieces, laid as well as they go or with “Fill it for me”. How high they stand is what it takes its time from. */
+function layPieces(village: Village, save: Save, id: string, isNeat: boolean, printer: string): Save {
+  const begun = plateSkill.begin({ village, save, part: find(village, id) })
+  const laid = isNeat ? laidWell(begun) : plateSkill.move(begun, { do: 'fill' })
+  return plateSettled(village, save, id, plateSkill.move(laid, { do: 'settle' }), printer).save
+}
+
 interface Job {
   printer: string
   id: string
@@ -45,12 +54,15 @@ export function startJob(village: Village, save: Save, { bench }: Kind, { printe
     if (!skill)
       return startPrint(village, after, printer, id, plastic, at)
     const turn = bench === 'neat' ? 'neat' : bench === 'lazy' ? quickest(village, after, id, skill) : dice.pick(anyOf(village, id, skill))
-    after = turn === 'lost' ? loseLayer(village, after, id, plastic) : settle(village, after, id, skill, turn, printer)
+    if (skill === 'plate')
+      after = layPieces(village, after, id, turn === 'neat', printer)
+    else
+      after = turn === 'lost' ? loseLayer(village, after, id, plastic) : settle(village, after, id, skill, turn, printer)
   }
   return after
 }
 
 /** How many skills were settled for the prints that were started between one save and the next. */
 export function countSettled(before: Save, after: Save): number {
-  return after.printers.reduce((count, { id, job }) => count + (before.printers.some(printer => printer.id === id && !printer.job) ? job?.skills?.length ?? 0 : 0), 0)
+  return after.printers.reduce((count, { id, job }) => count + (before.printers.some(printer => printer.id === id && !printer.job) ? printsOn(job).reduce((sum, { skills = [] }) => sum + skills.length, 0) : 0), 0)
 }

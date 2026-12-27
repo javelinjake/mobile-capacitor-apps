@@ -231,14 +231,14 @@ describe('a slip for the van', () => {
 })
 
 describe('getting to a slip', () => {
-  it('is from the orders in the notebook, once Pat has told you about the van', () => {
-    // 1. Set up: the orders page before Pat has said anything
-    openPage({ kind: 'notebook', tab: 'orders' }, { save: { ...TUESDAY, seen: [] } })
+  it('is from the boxes in the notebook, once Pat has told you about the van', () => {
+    // 1. Set up: the page of boxes before Pat has said anything
+    openPage({ kind: 'notebook', tab: 'boxes' }, { save: { ...TUESDAY, seen: [] } })
     const before = screen.queryByRole('button', { name: 'Order some' })
     cleanup()
 
     // 2. Do one thing: the same page afterwards, and press it
-    const { shown } = openPage({ kind: 'notebook', tab: 'orders' }, { save: TUESDAY })
+    const { shown } = openPage({ kind: 'notebook', tab: 'boxes' }, { save: TUESDAY })
     press('Order some')
 
     // 3. Check: not there, and then it opens a slip
@@ -246,16 +246,16 @@ describe('getting to a slip', () => {
     expect(shown().page).toEqual(SLIP)
   })
 
-  it('goes back to the orders when you think better of it', () => {
+  it('goes back to the boxes when you think better of it', () => {
     // 1. Set up: a slip opened from the notebook
-    openPage({ kind: 'notebook', tab: 'orders' }, { save: TUESDAY })
+    openPage({ kind: 'notebook', tab: 'boxes' }, { save: TUESDAY })
     press('Order some')
 
     // 2. Do one thing: not now
     press('Not now')
 
     // 3. Check: the notebook, at the same page of it
-    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Orders' }).checked).toBe(true)
+    expect(screen.getByRole<HTMLInputElement>('radio', { name: 'Boxes' }).checked).toBe(true)
   })
 })
 
@@ -271,7 +271,7 @@ describe('the parcel', () => {
     const list = screen.getByRole('list')
 
     // 3. Check: three spools, one after another, with how much is on each
-    screen.getByText('2 spools of PLA and 1 of silk.')
+    screen.getByText(/^2 spools of PLA and 1 of silk\./)
     expect(within(list).getAllByRole('listitem').map(({ textContent }) => textContent)).toEqual(['PLA9 prints', 'PLA9 prints', 'Silk6 prints'])
     expect(list.className).toContain('lf-sliding')
   })
@@ -285,8 +285,10 @@ describe('the parcel', () => {
     // 2. Do one thing: open one with another still out there
     openPage({ kind: 'parcel', parcel: parcel! }, { save: ON_THE_STEP })
 
-    // 3. Check: it says so
-    screen.getByText('And there’s another on the step.')
+    // 3. Check: it says so, before the spools, where a big parcel cannot push it off the bottom of the page
+    const another = screen.getByText('There’s another on the step.')
+    expect(another.compareDocumentPosition(screen.getByRole('list')) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+    expect(screen.queryByText('That’s everything you asked for.')).toBeNull()
   })
 
   it('has them all out at once when things should keep still', () => {

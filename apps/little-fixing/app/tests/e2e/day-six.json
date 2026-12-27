@@ -1,0 +1,294 @@
+{
+  "save": {
+    "version": 1,
+    "seed": 7,
+    "day": 6,
+    "minute": 800,
+    "cash": 54,
+    "open": [
+      "home",
+      "street",
+      "harbour"
+    ],
+    "hasTicket": true,
+    "place": "garage",
+    "asked": [
+      "hatch-catch",
+      "crane-switch"
+    ],
+    "measured": [
+      "gate-handle",
+      "radio-knob",
+      "digger-wheel",
+      "washing-machine-foot",
+      "music-box-key",
+      "cup-hooks",
+      "letterbox-flap",
+      "printer-feet",
+      "missing-f",
+      "steam-tap-knob",
+      "table-foot",
+      "shelf-pegs",
+      "parcel-scale-feet",
+      "chess-knight",
+      "tram-lever",
+      "hatch-catch",
+      "crane-switch"
+    ],
+    "found": [],
+    "fitted": {
+      "gate-handle": {
+        "day": 1,
+        "plastic": "ASA",
+        "pieces": 1,
+        "isNeat": true
+      },
+      "radio-knob": {
+        "day": 1,
+        "plastic": "ASA",
+        "pieces": 1,
+        "isNeat": true
+      },
+      "digger-wheel": {
+        "day": 1,
+        "plastic": "PETG",
+        "pieces": 1,
+        "isNeat": true
+      },
+      "washing-machine-foot": {
+        "day": 1,
+        "plastic": "TPU",
+        "pieces": 1,
+        "isNeat": true
+      },
+      "music-box-key": {
+        "day": 1,
+        "plastic": "PLA",
+        "pieces": 1,
+        "isNeat": true
+      },
+      "cup-hooks": {
+        "day": 1,
+        "plastic": "PLA",
+        "pieces": 1,
+        "isNeat": true
+      },
+      "letterbox-flap": {
+        "day": 2,
+        "plastic": "ASA",
+        "pieces": 1,
+        "isNeat": true
+      },
+      "printer-feet": {
+        "day": 2,
+        "plastic": "TPU",
+        "pieces": 1,
+        "isNeat": true
+      },
+      "missing-f": {
+        "day": 2,
+        "plastic": "ASA",
+        "pieces": 1,
+        "isNeat": true
+      },
+      "steam-tap-knob": {
+        "day": 3,
+        "plastic": "PETG",
+        "pieces": 1,
+        "isNeat": true
+      },
+      "table-foot": {
+        "day": 3,
+        "plastic": "TPU",
+        "pieces": 1,
+        "isNeat": true
+      },
+      "shelf-pegs": {
+        "day": 5,
+        "plastic": "PLA",
+        "pieces": 1,
+        "isNeat": true
+      },
+      "parcel-scale-feet": {
+        "day": 5,
+        "plastic": "TPU",
+        "pieces": 1,
+        "isNeat": true
+      },
+      "chess-knight": {
+        "day": 5,
+        "plastic": "PLA",
+        "pieces": 1,
+        "isNeat": true
+      },
+      "tram-lever": {
+        "day": 6,
+        "plastic": "PETG",
+        "pieces": 1,
+        "isNeat": true
+      }
+    },
+    "lastFitted": {
+      "Bex": 5,
+      "Len": 6,
+      "Marta": 1,
+      "Dev": 1,
+      "Mrs Lall": 1,
+      "Sunita": 3,
+      "Pat": 5,
+      "Wren": 2
+    },
+    "cracks": [],
+    "printers": [
+      {
+        "id": "printer-1",
+        "kind": "small",
+        "job": null
+      }
+    ],
+    "spools": {
+      "PLA": 7,
+      "PETG": 1,
+      "TPU": 27,
+      "ASA": 23,
+      "Nylon": 0
+    },
+    "shelf": [],
+    "carrying": [],
+    "canCarry": 1,
+    "gear": [],
+    "orders": [
+      {
+        "id": "order-6",
+        "item": "printer-feet",
+        "price": 8,
+        "note": 437
+      },
+      {
+        "id": "order-7",
+        "item": "missing-f",
+        "price": 9,
+        "note": 279
+      },
+      {
+        "id": "order-8",
+        "item": "steam-tap-knob",
+        "price": 13,
+        "note": 901
+      },
+      {
+        "id": "order-9",
+        "item": "washing-machine-foot",
+        "price": 19,
+        "note": 91
+      },
+      {
+        "id": "order-10",
+        "item": "plant-pots",
+        "price": 14,
+        "note": 403
+      },
+      {
+        "id": "order-11",
+        "item": "printer-feet",
+        "price": 8,
+        "note": 191
+      },
+      {
+        "id": "order-12",
+        "item": "digger-wheel",
+        "price": 14,
+        "note": 548
+      }
+    ],
+    "nextOrder": 13,
+    "stock": {},
+    "friends": [],
+    "lastStall": 0,
+    "today": [
+      {
+        "what": "posted",
+        "count": 1,
+        "money": 22
+      },
+      {
+        "what": "bought",
+        "name": "Garage",
+        "count": 1,
+        "money": -120
+      },
+      {
+        "what": "mended",
+        "count": 1,
+        "money": 50
+      }
+    ],
+    "seen": [
+      "first-morning",
+      "first-bed",
+      "first-wander",
+      "taught-layer",
+      "first-order",
+      "first-neat",
+      "pats-van",
+      "len-ticket",
+      "first-tram",
+      "len-aboard",
+      "taught-fit"
+    ],
+    "skills": {
+      "layer": 4,
+      "fit": 0
+    },
+    "settled": {},
+    "deliveries": [],
+    "finishes": {
+      "silk": 0,
+      "wood": 6,
+      "glow": 0,
+      "beach": 0
+    },
+    "stamps": 0,
+    "quests": {
+      "wobbly-table": {
+        "step": 4,
+        "day": 3,
+        "answer": "level"
+      },
+      "missing-knight": {
+        "step": 4,
+        "day": 5,
+        "answer": "copy"
+      }
+    },
+    "presents": {},
+    "rewards": [],
+    "designs": [],
+    "finds": {},
+    "beach": {
+      "day": 0,
+      "taken": [],
+      "bits": 0
+    },
+    "homeShelf": [],
+    "cards": [],
+    "bigDays": {},
+    "lantern": "",
+    "plans": {},
+    "letters": [],
+    "daily": {
+      "date": "",
+      "count": 0
+    }
+  },
+  "here": {
+    "room": "garage",
+    "at": {
+      "x": 7,
+      "y": 1
+    },
+    "facing": "up"
+  },
+  "following": null,
+  "played": 1346
+}

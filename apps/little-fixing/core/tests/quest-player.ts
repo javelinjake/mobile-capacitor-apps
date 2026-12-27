@@ -1,6 +1,6 @@
 import type { Goal, Line, Outcome, Save, Target } from '../src'
 import { expect } from 'vitest'
-import { find, findQuest, isThere, isUnderWay, labelFor, measured, nextForQuest, press, questAnswered, questTaken, rooms, scenes, stepOf, talkTo, village, whoIsIn } from '../src'
+import { BEDTIME, find, findQuest, isThere, isUnderWay, labelFor, measured, nextForQuest, press, questAnswered, questTaken, rooms, scenes, sleep, stepOf, talkTo, village, whoIsIn } from '../src'
 import { everywhere, fitted, plenty, questsOver, saveWith } from './save-with'
 
 /** Somebody who does side quests with nothing but A and the pages, going only where the line at the bottom sends them. */
@@ -79,4 +79,12 @@ export function doQuest(start: Save, id: string, answer: 0 | 1): Done {
       save = take(measured(save, then.part))
   }
   return { save, says: said, labels }
+}
+
+/** This many mornings one after another, with nothing done on any of them. */
+export function nightsAfter(save: Save, nights: number): Save[] {
+  const mornings: Save[] = []
+  for (let night = 0; night < nights; night++)
+    mornings.push(sleep(village, { ...(mornings.at(-1) ?? save), minute: BEDTIME }))
+  return mornings
 }

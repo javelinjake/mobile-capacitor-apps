@@ -1,4 +1,4 @@
-import type { Finish, FinishId, PlasticId, Print, Save, Village } from './types'
+import type { Finish, FinishId, PlasticId, Plate, Print, Save, Village } from './types'
 import { findItem, uses } from './items'
 
 /**
@@ -18,6 +18,12 @@ export function finishCalled({ finishes }: Village, id: FinishId): Finish {
 export function finishesLeft({ finishes }: Village, save: Save): Finish[] {
   return finishes.filter(({ id }) => save.finishes[id] > 0)
 }
+
+/** "PLA", or "silk": what a thing or a plate is in, in the middle of a sentence. */
+export const madeInWords = (village: Village, { plastic, finish }: Pick<Plate, 'plastic' | 'finish'>): string => finish ? finishCalled(village, finish).name.toLowerCase() : plastic
+
+/** Prints left of what a plate is laid out in: the plastic, or the finish. */
+export const printsLeft = (save: Pick<Save, 'spools' | 'finishes'>, { plastic, finish }: Pick<Plate, 'plastic' | 'finish'>): number => finish ? save.finishes[finish] : save.spools[plastic]
 
 /** Prints of a finish, onto the rack. A whole spool, unless it says how many. */
 export function addFinish(village: Village, save: Save, id: FinishId, prints = village.rules.finishes.printsInASpool): Save {
