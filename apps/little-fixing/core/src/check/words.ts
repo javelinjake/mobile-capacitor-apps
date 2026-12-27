@@ -133,7 +133,7 @@ function onTheBoard(): Said[] {
   return [
     ...Object.entries(plans.planWords).flatMap(([id, { looks, thanks, ...others }]) => each(id, [...Object.values(others), ...Object.values(looks), ...Object.values(thanks)])),
     ...Object.entries(plans.plinthWords).flatMap(([id, says]) => each(id, Object.values(says))),
-    ...Object.entries(frontWords).flatMap(([id, { heard, right }]) => each(`${id} at the stall`, [...heard, right])),
+    ...Object.entries(frontWords).flatMap(([id, { heard, right, wrong }]) => each(`${id} at the stall`, [...heard, right, wrong])),
     ...each('the front of the stall', notForThem),
     ...Object.entries(oddCardWords).flatMap(([id, { title, asks, answers }]) => each(`${id} on the notice board`, [title, asks, ...Object.values(answers).flatMap(answer => Object.values(answer))])),
     ...each('the bench', [...after.onTheBench.map(({ says }) => says), ...after.youSit]),
