@@ -23,8 +23,8 @@ function waitForTheNextPress(button: HTMLButtonElement) {
 /**
  * Keeps the place of whoever is not using a finger. A page changes as you play it, and the button you were on can go: "Not
  * now" once there is no going back, or the one you hold. When there is only one button left to press at the foot, that is
- * where you are. While there are more you are on the page itself, and so you are when it turns into another page, to hear
- * what it is called.
+ * where you are. When something on the mat is next, and marked `data-main` for A, you are on that. Otherwise, while there
+ * are more buttons you are on the page itself, and so you are when it turns into another page, to hear what it is called.
  */
 export function useKeptPlace(page: RefObject<HTMLElement | null>, title: string) {
   const isOpen = useRef(false)
@@ -41,6 +41,11 @@ export function useKeptPlace(page: RefObject<HTMLElement | null>, title: string)
     isBetween.current &&= document.activeElement === here
     if (!isBetween.current && !hasGone(here))
       return
+    const onTheMat = isAnother ? null : here.querySelector<HTMLElement>('.lf-mat [data-main]')
+    if (onTheMat) {
+      isBetween.current = false
+      return onTheMat.focus({ preventScroll: true })
+    }
     const [main, ...others] = [...here.querySelectorAll<HTMLButtonElement>('.lf-foot button')].filter(canBePressed)
     isBetween.current = !isAnother && (!main || others.length > 0)
     if (!main || others.length > 0 || isAnother)

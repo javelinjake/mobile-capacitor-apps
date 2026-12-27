@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Hold } from '@/features/buttons/WalkPad'
-import { daysOnThePage, houseParts, newSave, PATS_VAN, scenes, village, whatsOn } from '@ld/little-fixing-core'
+import { apart, daysOnThePage, houseParts, newSave, PATS_VAN, scenes, village, whatsOn } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { pressArrow } from '@/features/buttons/page-arrows'
@@ -158,8 +158,8 @@ describe('the calendar in the notebook', () => {
   })
 
   it('says what is next for a day with nothing on it, past the end of the page as well', () => {
-    // 1. Set up: Tuesday in the first week
-    openCalendar(TUESDAY)
+    // 1. Set up: Tuesday in the first week, with nothing ever left out on a Wednesday
+    openCalendar({ ...TUESDAY, apart: { ...newSave(1).apart, taken: apart.THINGS.map(({ id }) => id) } })
 
     // 2. Do one thing: read a Sunday in this month and a Sunday in the next
     const words = [/^Sunday in May/, /^Sunday in June/].map((day) => {

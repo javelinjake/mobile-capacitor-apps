@@ -2,7 +2,7 @@ import type { BreakId } from '@ld/little-fixing-core'
 import type { KeyboardEvent } from 'react'
 import type { PageProps } from '@/components/page-props'
 import { apart, breakCalled, BREAKS, kerb, kerbWords, pulledAt, saidWhy } from '@ld/little-fixing-core'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { RoomFor } from '@/components/RoomFor'
 import { directionOf, nextAlong, nextOver } from '@/features/apart/arrows'
@@ -76,15 +76,6 @@ export function ApartPanel({ page, shown: { save }, style, play }: PageProps<'ap
     }
   }
 
-  // What you had just pressed is off, or gone with the rest of that page. Whoever is using the keyboard goes on from the next one.
-  useEffect(() => {
-    if (document.activeElement && document.activeElement !== document.body)
-      return
-    const page = whole.current?.closest<HTMLElement>('[role="dialog"]')
-    const next = step === 'bits' ? page?.querySelector<HTMLElement>(`[data-piece="${at ?? apart.FAILED}"]`) : null
-    ;(next ?? page)?.focus({ preventScroll: true })
-  }, [pulls, step, at])
-
   function lookCloser() {
     sound.play('page')
     setStep('why')
@@ -128,6 +119,7 @@ export function ApartPanel({ page, shown: { save }, style, play }: PageProps<'ap
   return (
     <MatPage
       title={capital(thing.name)}
+      part={step === 'why' ? step : undefined}
       picture={picture}
       saying={words.saying}
       longest={words.longest}

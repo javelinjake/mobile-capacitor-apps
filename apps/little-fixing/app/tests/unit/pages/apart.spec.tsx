@@ -211,6 +211,19 @@ describe('why it failed', () => {
     expect(BREAKS.filter(({ name }) => screen.queryByRole('button', { name: new RegExp(`^${name}`) }))).toHaveLength(3)
   })
 
+  it('puts the keyboard on the page, and not on the way back, when the question comes up', () => {
+    // 1. Set up: the toaster in bits, and the keyboard on the button that looks closer
+    open('toaster', allOff(toaster))
+    const button = screen.getByRole('button', { name: 'Look closer' })
+    button.focus()
+
+    // 2. Do one thing: press it
+    act(() => button.click())
+
+    // 3. Check: another press of the same key would do nothing, and never go back to the bits
+    expect(document.activeElement).toBe(screen.getByRole('dialog'))
+  })
+
   it('can be answered with the arrows and A, like everything before it', () => {
     // 1. Set up: the toaster in bits, and the question asked
     const { shown, container } = open('toaster', allOff(toaster))
