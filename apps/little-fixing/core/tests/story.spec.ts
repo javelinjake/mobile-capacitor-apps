@@ -42,7 +42,7 @@ const tries: Record<string, () => Line[][]> = {
   pickedUp: () => carries.slice(0, 8).map((_, index) => told.pickedUp(carries.slice(0, index + 1))),
   boxedUp: () => [1, 8].map(count => told.boxedUp(count, true)),
   packedForYou: () => [1, 8].map(told.packedForYou),
-  postedAway: () => [true, false].flatMap(isPatHere => [[longest(awayPlaces.map(({ name: place }) => place))], ['one', 'other']].map(places => told.postedAway(places, isPatHere))),
+  postedAway: () => [1, 2, 3, 4, 5].flatMap(number => [true, false].flatMap(isPatHere => [[longest(awayPlaces.map(({ name: place }) => place))], ['one', 'other']].map(places => told.postedAway(places, isPatHere, number)))),
   patTakes: () => [1, 8].flatMap(count => [0, 1, 2, 3, 4].map(day => told.patTakes(count, day))),
   letterCame: () => [[1, 0], [2, 0], [1, 1], [2, 1], [2, 2]].map(([count, cards]) => told.letterCame(count!, cards)),
   leftOnTheScale: () => [1, 8].map(told.leftOnTheScale),

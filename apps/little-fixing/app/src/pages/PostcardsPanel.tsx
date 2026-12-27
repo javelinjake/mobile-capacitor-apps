@@ -7,9 +7,13 @@ import { nameOf } from '@/features/letters/words'
 import { sound } from '@/lib/sound'
 import { postcardUrl } from '@/world/art/postcards'
 
+const intoSight = (card: HTMLElement | null) => card?.scrollIntoView?.({ block: 'center' })
+
 /** The cork over your bed: the last postcard from everywhere that has sent one. It never says who has not. */
 export function PostcardsPanel({ shown: { save }, style, play }: PageProps<'postcards'>) {
   const [picked, pick] = useState<string | null>(null)
+  /** The one you have just read, so that you carry on from there and not from the top of all twenty-four. */
+  const [last, setLast] = useState<string | null>(null)
   const cards = postcardWall(save).flatMap((card) => {
     const id = card && `postcard:${card.letter.number}:${card.arrived}:${card.go}`
     const words = id ? letterWords(id) : undefined
@@ -20,6 +24,8 @@ export function PostcardsPanel({ shown: { save }, style, play }: PageProps<'post
   function turnOver(id: string | null) {
     sound.play('page')
     pick(id)
+    if (id)
+      setLast(id)
   }
 
   if (open) {
@@ -34,7 +40,7 @@ export function PostcardsPanel({ shown: { save }, style, play }: PageProps<'post
       <ul className="lf-cork" aria-label="Postcards">
         {cards.map(({ id, words, from }) => (
           <li key={id}>
-            <button type="button" className="lf-pinned" onClick={() => turnOver(id)}>
+            <button type="button" className="lf-pinned" data-autofocus={id === last || undefined} ref={id === last ? intoSight : undefined} onClick={() => turnOver(id)}>
               <img src={postcardUrl(from.picture)} alt="" width={96} height={64} />
               <span>{from.place}</span>
               <span className="sr-only">{`, from ${nameOf(words)}`}</span>

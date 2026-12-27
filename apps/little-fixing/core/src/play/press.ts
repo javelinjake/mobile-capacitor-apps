@@ -338,7 +338,8 @@ function atTheCounter(village: Village, save: Save, seller: Seller, people: read
   const count = sent.carrying.length - after.carrying.length
   const isPatHere = people.some(({ who }) => who === 'Pat')
   const taken = isPatHere ? told.patTakes(count, save.day) : told.leftOnTheScale(count)
-  const goingFar = away.length > 0 ? told.postedAway(away.map(({ part }) => placeCalled(letterFor(save, part)!)), isPatHere) : []
+  const answered = away.map(({ part }) => letterFor(save, part)!)
+  const goingFar = answered.length > 0 ? told.postedAway(answered.map(placeCalled), isPatHere, answered[0]!.number) : []
   const money = after.cash - save.cash
   // Doing one again for somebody pays nothing, and that goes without saying.
   return { save: after, says: [...count > 0 && isFirstPostToday(save) ? taken : [], ...goingFar, ...money > 0 ? told.posted(money) : []] }

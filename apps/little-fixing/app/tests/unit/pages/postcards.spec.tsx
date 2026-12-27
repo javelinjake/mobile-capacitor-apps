@@ -53,6 +53,18 @@ describe('the postcards over your bed', () => {
     expect(pinned()).toHaveLength(2)
   })
 
+  it('puts you back at the one you have just read, and not at the start of them all', () => {
+    // 1. Set up: all of them are up, and the tenth is open
+    openWall(cards(...Array.from({ length: LETTERS_IN_A_LAP }, (_, number) => `postcard:${number + 1}:fine:1`)))
+    fireEvent.click(pinned()[9]!.querySelector('button')!)
+
+    // 2. Do one thing: go back to the wall
+    fireEvent.click(screen.getByRole('button', { name: 'Back to the wall' }))
+
+    // 3. Check: the keys carry on from the tenth
+    expect(document.activeElement).toBe(pinned()[9]!.querySelector('button'))
+  })
+
   it('has only the last one from a place that has written twice', () => {
     // 1. Set up: the first one went wrong and the second did not
     const letters = cards('postcard:1:wrong:1', 'postcard:1:fine:2')

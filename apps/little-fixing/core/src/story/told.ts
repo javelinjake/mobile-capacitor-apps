@@ -121,12 +121,22 @@ export function leftOnTheScale(count: number): Line[] {
   return [tell(count === 1 ? 'You leave it on the scale. Pat will find it.' : 'You leave them on the scale. Pat will find them.')]
 }
 
-/** Something you mended, going a long way. */
-export function postedAway(places: readonly string[], isPatHere: boolean): Line[] {
+/** What Pat has to say about where it is going. Somebody posts one most weeks for years, so it goes round. */
+const FAR = [
+  (where: string) => `Off to ${where}. There’ll be a postcard. There’s always a postcard.`,
+  (where: string) => `${capital(where)}. I’ve got a stamp for that. I’ve been saving it.`,
+  (where: string) => `${capital(where)}? I had to look that up. It’s on the bit of the map with the fold in it.`,
+  (where: string) => `It’s going to ${where}, and I’m staying here. That’s the post for you.`,
+  (where: string) => `${capital(where)}. They write lovely addresses there. I read this one twice.`,
+]
+const FAR_AND_FARTHER = ['Two at once, and I’ve never heard of either of them. There’ll be postcards. I’ll look out for them.', 'Two, and they’re going opposite ways. I’ll put them in the bag back to back, so that they don’t notice.']
+
+/** Something you mended, going a long way. `number` is which letter it answers. */
+export function postedAway(places: readonly string[], isPatHere: boolean, number: number): Line[] {
   const [where] = places
   if (places.length > 1)
-    return [isPatHere ? pat('Two at once, and I’ve never heard of either of them. There’ll be postcards. I’ll look out for them.') : tell('You leave them both on the scale, with where they’re going. There’ll be postcards.')]
-  return [isPatHere ? pat(`Off to ${where}. There’ll be a postcard. There’s always a postcard.`) : tell(`You leave it on the scale, for ${where}. There’ll be a postcard.`)]
+    return [isPatHere ? pat(FAR_AND_FARTHER[number % FAR_AND_FARTHER.length]!) : tell('You leave them both on the scale, with where they’re going. There’ll be postcards.')]
+  return [isPatHere ? pat(FAR[(number - 1) % FAR.length]!(where!)) : tell(`You leave it on the scale, for ${where}. There’ll be a postcard.`)]
 }
 
 /** What the parcels came to in pounds. */

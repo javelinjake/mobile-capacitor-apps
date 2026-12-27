@@ -204,6 +204,19 @@ describe('mending what came in one', () => {
     expect([withPat.says[0]!.who, alone.says[0]!.who]).toEqual(['Pat', null])
   })
 
+  it('has Pat say something else about it from one week to the next, for five weeks', () => {
+    // 1. Set up: the first five letters, each answered in its own week
+    const weeks = [1, 2, 3, 4, 5].map(number => ({ number, save: { ...quiet(6), asked: [AWAY_JOBS[number - 1]!], letters: [{ id: `away:${number}`, day: MONDAY, isRead: true as const }] } }))
+
+    // 2. Do one thing: post each over the counter
+    const said = weeks.map(({ number, save }) => pressCounter(makeIt(save, AWAY_JOBS[number - 1]!)).says[0]!.words)
+
+    // 3. Check: five different lines, once the name of the place is taken out of them
+    const plain = said.map((words, index) => words.toLowerCase().replace(awayPlaces[index]!.name.toLowerCase(), ''))
+    expect(new Set(plain).size).toBe(5)
+    expect(said.every((words, index) => words.toLowerCase().includes(awayPlaces[index]!.name.toLowerCase()))).toBe(true)
+  })
+
   it('brings a postcard the Monday after, saying what came of it, and it goes on the wall', () => {
     // 1. Set up: the first one, posted that same Monday
     const posted = pressCounter(makeIt(withTheFirst(), 'tap-handle')).save
