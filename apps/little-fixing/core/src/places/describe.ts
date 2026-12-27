@@ -41,6 +41,8 @@ function nameOf({ id, use }: Thing): string {
     return asAStart(partWords[use.part]!.thing)
   if (use.kind === 'washed-up')
     return 'Something the tide left'
+  if (use.kind === 'kerb' && use.from === 'kerb')
+    return 'Something with a note on it'
   const words = id.replaceAll('-', ' ')
   return use.kind === 'for-sale' ? asAStart(words) : `The ${words}`
 }

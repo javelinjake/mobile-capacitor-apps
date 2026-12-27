@@ -25,16 +25,17 @@ import { PARTY_OPENS } from '../rules/rewards'
 import { settleIt } from '../story/bench'
 import { partWords } from '../story/parts'
 import { questWords } from '../story/quests'
-import { isOrAre, untilWhen } from '../story/told'
+import { isOrAre, onThatDay, untilWhen } from '../story/told'
 import { lit, seen, today } from '../story/when'
 import { bigDayLater, toTheBigDay } from './big-days'
 import { canGetTo, dayOut, goHome, isDownTheLine, isOnThisSide, untilItGoes } from './down-the-line'
 import { jobState } from './job-state'
+import { kerbToday, toTakeApart } from './kerb'
 import { PARCEL_WAITING } from './ordering'
 import { yetToGreet } from './party'
 import { boxesCanWait, boxesToPrint, couldStartPlateWith, plateWith } from './plates'
 import { isLastTramWaiting, noteWaiting, sceneAhead, starOf } from './scenes'
-import { sleepsInUntil } from './sleeping-in'
+import { isOnlyKerbDay, sleepsInUntil } from './sleeping-in'
 import { counterOf, isPatIn, nextPlace, snag } from './snags'
 import { isAnythingWaiting, isInReach, needsYou } from './talk'
 import { toTheStall } from './to-the-stall'
@@ -228,9 +229,15 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   const boxes = save.minute < QUIET_FROM && boxesToPrint(village, save, slot => ({ room: WORK_ROOM[save.place], thing: `printer-${standOf(save, slot)}` }))
   if (boxes && (!isLate || (boxes.to && 'room' in boxes.to && boxes.to.room === here)))
     return boxes
+  // Nothing that is only for fun hides Len holding out the ticket, which there is no getting on without.
+  const first = save.hasTicket ? [] : needsYou(village, save).filter(who => isInReach(village, save, who))
+  // Something to look at while a print is on, and nobody’s job. It is there for the day, and a favour keeps.
+  const passing = isLate || first.includes('Len') ? null : kerbToday(save) ?? (here === 'bedroom' ? toTakeApart(save) : null)
+  if (passing)
+    return passing
   // A new side quest is for when there is nothing better to do. Nobody who never wants one is told about it all day, or at
-  // all once they have said so, and it never hides Len holding out the ticket, which there is no getting on without.
-  const hasSomebodyFirst = !save.hasTicket && needsYou(village, save).some(who => isInReach(village, save, who))
+  // all once they have said so.
+  const hasSomebodyFirst = first.length > 0
   const offered = isLate || hasSomebodyFirst ? undefined : questsToMention(village, save).find(({ who }) => isInReach(village, save, who))
   if (offered)
     return { words: `${offered.who} is after a word`, to: { who: offered.who } }
@@ -273,6 +280,9 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   const out = dayOut(village, save)
   if (out)
     return out
+  const inBits = toTakeApart(save)
+  if (inBits && !saving && !isAllDoneHere)
+    return inBits
   // An empty day. There is nowhere to send you but bed, and that goes past all of them at once. What you are saving up for is
   // what the wait is about, so that is said before how long it is.
   const until = sleepsInUntil(village, save)
@@ -286,6 +296,8 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   if (later)
     return { ...later, to }
   const keeps = isAnythingWaiting(village, save, here)
+  if (until && isOnlyKerbDay(village, save, until))
+    return { words: `${keeps ? 'It’ll all keep' : 'Nobody needs you'}. It’s kerb day ${onThatDay(save.day, until)}. There’s bed`, to }
   if (until)
     return { words: `${keeps ? 'It’ll all keep' : 'Nobody needs you'} until ${untilWhen(save.day, until)}. There’s bed`, to }
   return { words: `${keeps ? 'It’ll all keep' : 'Nobody needs anything'}. Have a wander`, to }

@@ -11,15 +11,17 @@ const points = (room: string | number = 0) => typeof room === 'number' ? `${room
  * when the page is wider than it is high. Measuring and everything at the bench are laid out by this, so going from one to
  * the next only changes what is on the mat.
  */
-export function MatPage({ title, beside, picture, saying, longest, sayingId, style, isCalm, onClose, onKeyDown, onKeyUp, children, foot }: {
+export function MatPage({ title, part = '', beside, picture, saying, longest, sayingId, style, isCalm, onClose, onKeyDown, onKeyUp, children, foot }: {
   title: string
+  /** Which part of it this is, when it turns into another under the same title. */
+  part?: string
   /** Something short that is always in sight, at the other end of the title’s line. */
   beside?: ReactNode
   /** It fills the mat. */
   picture: ReactNode
   /** What the page has to say now. Read out whenever it changes. */
   saying: string
-  /** The longest thing it will ever say, or the longest few. That much room is kept for it, so the picture never changes size. */
+  /** The longest thing it will ever say, or all of them. That much room is kept for it, so the picture never changes size. */
   longest: string | readonly string[]
   /** For something on the page that `saying` describes. */
   sayingId?: string
@@ -35,7 +37,7 @@ export function MatPage({ title, beside, picture, saying, longest, sayingId, sty
   const titleId = useId()
   const dialog = useRef<HTMLElement>(null)
   useDialogFocus(true, dialog, onClose)
-  useKeptPlace(dialog, title)
+  useKeptPlace(dialog, `${title}/${part}`)
   return (
     <section
       ref={dialog}

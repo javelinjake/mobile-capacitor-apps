@@ -1,4 +1,4 @@
-import { arriving, partWords, rooms, scenes, village } from '@ld/little-fixing-core'
+import { arriving, newSave, partWords, rooms, scenes, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { gameFrom, mendedBut } from './play'
 import { questsAnswered } from './side-quests'
@@ -9,7 +9,10 @@ const SCENE = 'the-dark-lens'
 const { says } = scenes.find(({ id }) => id === SCENE)!
 const lighthouse = rooms.harbour.doors.find(({ to }) => to.room === 'lighthouse')!
 
-/** At the door with the handle, on an afternoon when Ida is still days from asking for the gear, and nobody has a side quest left. */
+/**
+ * At the door with the handle, on an afternoon when Ida is still days from asking for the gear, and nobody has a side quest
+ * left. It is a Wednesday, and what was on the kerb has gone home with you.
+ */
 function atTheDoor() {
   return gameFrom({
     day: 24,
@@ -23,6 +26,7 @@ function atTheDoor() {
     carrying: [{ part: 'lighthouse-door-handle', plastic: 'ASA' }],
     seen: scenes.map(({ id }) => id).filter(id => id !== SCENE && !id.startsWith('carry-') && id !== arriving('much-rattling')),
     quests: questsAnswered(0),
+    apart: { ...newSave(1).apart, kerbDay: 24 },
   }, { room: 'harbour', ...rooms.harbour.entrances['from-lighthouse']!, facing: 'up' })
 }
 

@@ -31,6 +31,8 @@ export type Page
     /** What goes on the shelf in your bedroom, and in Pat’s window. */
     | { kind: 'home-shelf' }
     | { kind: 'pats-window' }
+    /** Something off the kerb, on the bench in your room. */
+    | { kind: 'apart', thing: string }
     | { kind: 'bedtime' }
     | { kind: 'stall' }
     /** Dov’s belt, with the next ten bits from your bag on it. */

@@ -27,7 +27,7 @@ const WORK_ROOM: Record<PlaceId, RoomId> = { 'box-room': 'bedroom', 'garage': 'g
 const ROOMS = Object.keys(rooms) as RoomId[]
 const isWork = (spot: Spot): spot is PlaceId => spot in WORK_ROOM
 
-function isSpot(spot: Spot, room: RoomId, { use }: Thing): boolean {
+function isSpot(spot: Spot, room: RoomId, { id, use }: Thing): boolean {
   switch (use.kind) {
     case 'bed': return spot === 'bed'
     case 'stall': return spot === (use.village ? `stall-${use.village}` : 'stall')
@@ -39,6 +39,8 @@ function isSpot(spot: Spot, room: RoomId, { use }: Thing): boolean {
     case 'sorting': return spot === 'tubs'
     case 'bench': return spot === `bench-${use.bench}`
     case 'tram-stop': return spot === `stop-${room}`
+    case 'workbench': return spot === 'workbench'
+    case 'kerb': return spot === id
     case 'part': return spot === `part-${use.part}`
     case 'big-day': return spot === `big-${use.day}`
     default: return false

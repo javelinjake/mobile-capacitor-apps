@@ -4,7 +4,7 @@ import { afterWinding, atTheTubs, doorTowards, finds, fit, guide, lyingAt, lying
 import { allHeard } from '../src/rules/house'
 import { village } from '../src/rules/village'
 import { idle } from '../src/story/people'
-import { everywhere, fitted, questsOver, saveWith } from './save-with'
+import { everywhere, fitted, kerbOver, questsOver, saveWith } from './save-with'
 
 const open = saveWith({ day: 9, hasTicket: true, open: everywhere })
 const withBits = (bits: number): Save => ({ ...open, beach: { day: 8, taken: [], bits } })
@@ -84,7 +84,7 @@ describe('the beach and the rest of the day', () => {
   it('is never a reason to be got out of bed', () => {
     // 1. Set up: a Monday when nobody needs anything until Thursday, and nobody has a side quest and nothing at home has gone bang, with things all along the beach
     const mended = village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear' && id !== 'queue-post-tops')
-    const save = { ...open, day: 8, place: 'works-1' as const, fitted: fitted(...mended), seen: [...scenes.filter(({ asks }) => !asks).map(({ id }) => id), ...allHeard(village)], quests: questsOver }
+    const save = { ...open, day: 8, place: 'works-1' as const, fitted: fitted(...mended), seen: [...scenes.filter(({ asks }) => !asks).map(({ id }) => id), ...allHeard(village)], quests: questsOver, apart: kerbOver }
 
     // 2. Do one thing: ask the bed, and whoever keeps the line along the bottom
     const until = sleepsInUntil(village, save)

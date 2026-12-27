@@ -17,6 +17,7 @@ import { beachErrands } from './beach'
 import { startJob } from './bench'
 import { bigDayErrands } from './big-days'
 import { vanErrands } from './by-van'
+import { kerbErrands } from './kerb'
 import { partsFor, plasticFor } from './kinds'
 import { gamesToPlay } from './on-the-pier'
 import { questErrands } from './quests'
@@ -62,6 +63,7 @@ export function errands(village: Village, save: Save, kind: Kind, asking: readon
     ...beachErrands(save, kind),
     ...gamesToPlay(village, save, kind),
     ...inTheWindow(village, save, kind),
+    ...kerbErrands(save, kind),
     ...toBuy(village, save, kind).map(({ at, buy }) => ({ at, seconds: TAKES.buy, act: buy })),
   ]
 }

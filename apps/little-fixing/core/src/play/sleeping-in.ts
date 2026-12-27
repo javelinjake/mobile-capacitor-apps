@@ -7,6 +7,7 @@ import { passTime, sleep, withNewJobs } from '../rules/day'
 import { fillsTheBox } from '../rules/helpers'
 import { newsAtHome } from '../rules/house'
 import { canGo } from '../rules/jobs'
+import { onTheKerb } from '../rules/kerb'
 import { isPartyTonight, PARTY } from '../rules/party'
 import { runPrinters } from '../rules/printing'
 import { hasStallToCome, pitchToday } from '../rules/stall'
@@ -55,6 +56,12 @@ function hasSomethingOn(village: Village, save: Save): boolean {
     || isAnybodyAfterAWord(village, save)
 }
 
+/**
+ * Kerb day is worth waking up for, and it is nobody’s job: so the lie-in stops there, and if you would sooner turn over the
+ * bed offers the rest of the week.
+ */
+const isWorthWakingFor = (village: Village, morning: Save) => onTheKerb(morning) !== null || hasSomethingOn(village, morning)
+
 /** A morning from now, with what is on the printers done or further on, and whatever it puts in the notebook by itself. */
 function morningOf(village: Village, save: Save, day: number): Save {
   const printed = runPrinters(village, save, (day - save.day) * FULL_DAY + DAY_STARTS - save.minute)
@@ -74,11 +81,18 @@ export function sleepsInUntil(village: Village, save: Save): number | null {
   const tomorrow = save.day + 1
   const last = save.day + village.rules.day.longestSleepIn
   const isFilling = fillsTheBox(village, save)
-  const isUpFor = (morning: Save) => (isFilling && pitchToday(morning) !== null) || hasSomethingOn(village, morning)
+  const isUpFor = (morning: Save) => (isFilling && pitchToday(morning) !== null) || isWorthWakingFor(village, morning)
   let until = tomorrow
   while (until < last && !isUpFor(morningOf(village, save, until)))
     until++
   return save.minute >= BEDTIME && until === tomorrow ? null : until
+}
+
+/** Nobody needs you even then, and there is no table to fill. It is only that it is kerb day. */
+export function isOnlyKerbDay(village: Village, save: Save, until: number): boolean {
+  const morning = morningOf(village, save, until)
+  const isForTheTable = fillsTheBox(village, save) && pitchToday(morning) !== null
+  return onTheKerb(morning) !== null && !isForTheTable && !hasSomethingOn(village, morning)
 }
 
 /**

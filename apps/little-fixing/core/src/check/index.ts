@@ -3,6 +3,7 @@ import type { Said, Words } from './words'
 import { everyPart } from '../rules/items'
 import { villages } from '../rules/villages'
 import { LONGEST_LINE } from '../story/types'
+import { checkApart } from './apart'
 import { checkBigDays } from './big-days'
 import { checkBlocks } from './blocks'
 import { suits } from './clues'
@@ -15,6 +16,7 @@ import { checkQuests } from './quests'
 import { reach, waitsFor } from './reach'
 import { checkOtherVillage } from './villages'
 
+export { checkApart } from './apart'
 export { bigDaysToMake, checkBigDays } from './big-days'
 export { checkBlocks } from './blocks'
 export { suits } from './clues'
@@ -50,6 +52,7 @@ export function checkVillage(village: Village, words: Words): string[] {
     ...villages.filter(({ id }) => !reached.areas.has(id)).map(({ name }) => `The railcar never goes to ${name}`),
     ...village.places.filter(({ area }) => !reached.areas.has(area)).map(({ name }) => `${name} can never be bought`),
     ...checkPuzzles(village),
+    ...checkApart(),
     ...checkQuests(village, reached),
     ...checkBigDays(village),
     ...villages.flatMap(one => checkOtherVillage(village, one)),
