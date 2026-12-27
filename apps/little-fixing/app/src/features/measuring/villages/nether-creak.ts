@@ -8,7 +8,7 @@ import { inside, outside } from '../how'
 const { steel, brass, wood, rubber, ivory } = STUFF
 
 /** A drum with rope on it, wound round and round. */
-const wound = (_across: number, _down: number, out: number) => out < 0.2 ? DEEP : out > 0.3 && Math.floor(out * 14) % 2 === 0 ? ivory[2] : undefined
+const wound = (_across: number, _down: number, out: number) => out < 0.2 ? DEEP : out > 0.3 && out < 0.92 && Math.floor(out * 14) % 2 === 0 ? ivory[2] : undefined
 
 /** What there is to measure in Nether Creak, by the part and then the size. */
 export const NETHER_CREAK: Record<string, Thing> = {

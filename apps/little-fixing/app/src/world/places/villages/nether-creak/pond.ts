@@ -1,7 +1,7 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Moment, Place, Sprite } from '../../types'
 import { landsProperly, monthOf, windsItself } from '@ld/little-fixing-core'
-import { paintBench } from '../../../art/kit/street-things'
+import { paintBench, paintStreetLamp, streetLampGlow, streetLampLit } from '../../../art/kit/street-things'
 import { picture, scatter } from '../../../art/paint'
 import { paintRailcar, paintRailcarLit } from '../../../art/railcar/outside'
 import { buildingsLit } from '../../../art/villages/nether-creak/buildings'
@@ -61,6 +61,9 @@ const afloat: Sprite[] = [
   still('gangplank', STAGES.mill.left - 25, FERRY.feet - 4, paintGangplank, { layer: 'floor', now: ({ save, ferry }) => ferry && ferry.x >= FERRY.goes - FERRY.short && ferry.y === 0 && !landsProperly(save) ? 'plain' : null }),
 ]
 
+/** At the back of each landing stage, for coming home by. There is bunting from one to the other in the summer, and lights in December. */
+const LAMPS = [{ name: 'lamp-home', x: 219, feet: 177 }, { name: 'lamp-mill', x: 455, feet: 177 }]
+
 const ferrySide: Sprite[] = [
   { name: 'railcar', x: 30, feet: 95, looks: { shut: () => paintRailcar(false), open: () => paintRailcar(true) }, now: ({ you }) => you.x <= 9 && you.y <= 8 ? 'open' : 'shut' },
   still('railcar-lit', 30, 95, paintRailcarLit, { isLit: true }),
@@ -104,6 +107,7 @@ const millSide: Sprite[] = [
 ]
 
 const wayRound: Sprite[] = [
+  ...LAMPS.map(({ name, x, feet }) => still(name, x, feet, paintStreetLamp, { sheet: 'lamp' })),
   { name: 'gate', x: 461, feet: 336, looks: { shut: () => paintGate(false), propped: () => paintGate(true) }, now: moment => sinceMorning('flag-clips')(moment) ? 'propped' : 'shut' },
   still('notice', 283, 319, paintBridgeNotice),
 ]
@@ -117,11 +121,13 @@ export const pond: Place = {
     { x: 184 + LEFT, y: 108 + TOP, reach: { x: 74, y: 40 } },
     { x: 211 + LEFT, y: 78 + TOP, reach: { x: 50, y: 34 } },
     { x: 86 + LEFT, y: 104 + TOP, reach: { x: 60, y: 34 } },
+    ...LAMPS.map(({ x, feet }) => streetLampGlow(x + LEFT, feet + TOP)),
     { x: 608 + LEFT, y: 84 + TOP, reach: { x: 72, y: 48 } },
     { x: 558 + LEFT, y: 20 + TOP, reach: { x: 90, y: 50 } },
   ],
   paintLit: () => picture(width, height, (brush) => {
     brush.translate(LEFT, TOP)
     buildingsLit(brush)
+    LAMPS.forEach(({ x, feet }) => streetLampLit(brush, x, feet))
   }),
 }

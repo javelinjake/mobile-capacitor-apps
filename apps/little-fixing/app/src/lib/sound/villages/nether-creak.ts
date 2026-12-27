@@ -7,9 +7,9 @@ import { times } from '../notes'
  * string. In between there is only the rowing.
  */
 const tune = {
-  tempo: 88,
+  tempo: 78,
   beats: 3,
-  key: 63,
+  key: 61,
   mode: 'major',
   volume: 0.6,
   lines: [

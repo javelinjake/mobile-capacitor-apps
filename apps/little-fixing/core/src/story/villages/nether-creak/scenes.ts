@@ -48,7 +48,7 @@ export const scenes: Scene[] = [
     when: isTheFlagUp,
     leads: 'The ferry’s landed at the mill, with Osk on it',
     says: [
-      tell('The ferry has come right up to the landing stage. Osk is standing on the other side of the water.'),
+      tell('The ferry has come right up to the landing stage. Osk is standing on the mill’s side of the water.'),
       osk('I saw the flag.'),
       perpetua('Did you? I never thought. I only put it up for the air.'),
       osk('It’s the gate. It’s half open.'),
