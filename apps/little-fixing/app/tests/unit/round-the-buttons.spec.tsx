@@ -140,15 +140,34 @@ describe('the ground round the buttons, sideways', () => {
     expect(after).toEqual([at, FLOOR])
   })
 
-  it('is 8 points wide round Controls', async () => {
-    // 1. Set up: sideways
+  it('goes as far round Controls as round the other buttons, and out to the corner of the screen, but only a little way with "Just tap"', async () => {
+    // 1. Set up: sideways, with arrows
     await sideways({})
+    const past = () => (['top', 'right', 'bottom', 'left'] as const).map(side => screen.getByTestId('round-controls').style[side])
+    const withArrows = past()
 
-    // 2. Do one thing: look at how far it goes past the button on every side
-    const { inset } = screen.getByTestId('round-controls').style
+    // 2. Do one thing: have nothing to walk with but the village
+    act(() => updatePrefs({ sideways: { walk: 'tap', size: 'medium' } }))
 
-    // 3. Check
-    expect(inset).toBe('-8px')
+    // 3. Check: 10 to the top and 54 to the side of the screen, 32 on the inside, and then 8 all round
+    expect([withArrows, past()]).toEqual([['-10px', '-54px', '-32px', '-32px'], ['-8px', '-8px', '-8px', '-8px']])
+  })
+
+  it('never lies over an arrow or over A and B, and does lie over the ground for following a thumb', async () => {
+    // 1. Set up: the walking side under Controls, with arrows
+    const isUnder = () => {
+      const round = screen.getByTestId('round-controls')
+      return [screen.getAllByTestId('quiet').at(0)!, screen.getByRole('button', { name: 'Controls' })].map(other => Boolean(other.compareDocumentPosition(round) & Node.DOCUMENT_POSITION_PRECEDING))
+    }
+    await sideways({ isSwapped: true, sideways: { walk: 'arrows', size: 'large' } })
+    const withArrows = isUnder()
+    const followed = () => screen.getByTestId('round-controls').parentElement!.previousElementSibling?.contains(screen.queryByTestId('follow'))
+
+    // 2. Do one thing: follow the thumb instead
+    act(() => updatePrefs({ sideways: { walk: 'follow', size: 'medium' } }))
+
+    // 3. Check: whatever comes later is on top. The buttons do, both ways, and the ground a thumb is followed on does not
+    expect([withArrows, isUnder(), followed()]).toEqual([[true, true], [true, true], true])
   })
 
   it('is as large as the buttons you chose, and on the side you chose', async () => {

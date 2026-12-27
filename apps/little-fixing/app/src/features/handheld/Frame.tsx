@@ -1,12 +1,10 @@
 import type { ReactNode } from 'react'
 import type { Layout } from '@/lib/layout'
-import { drawnAt, PAD, PAIR } from '@/lib/layout'
+import { CONTROLS_TOP, drawnAt, PAD, PAIR, roundControls } from '@/lib/layout'
 import { Bolt, Nameplate } from './Nameplate'
 
 /** Sideways, how wide the Controls button is. */
 const CONTROLS = 112
-/** And how far round it a tap does nothing, as it does round the other buttons: see `quietCorners`. */
-const ROUND_CONTROLS = 8
 
 /** It cannot open anything over somebody talking. Its words fade until they have finished, and nothing moves. */
 function ControlsButton({ className, isTalking, onPress }: { className: string, isTalking: boolean, onPress: () => void }) {
@@ -69,6 +67,7 @@ export function Overlay({ layout, safeTop, scale, isSwapped, isFollow, solid, pa
   const outer = isSwapped ? 'right' : 'left'
   const other = isSwapped ? 'left' : 'right'
   const grow = (side: 'left' | 'right') => ({ transform: `scale(${drawnAt(layout, scale)})`, transformOrigin: `bottom ${side}` })
+  const controls = { right: edge.right, top: safeTop + CONTROLS_TOP, width: CONTROLS }
   const tagRoom = (page?.left ?? village.width - edge.right - CONTROLS) - edge.left - 8
   return (
     <div className="pointer-events-none absolute inset-0">
@@ -76,12 +75,18 @@ export function Overlay({ layout, safeTop, scale, isSwapped, isFollow, solid, pa
         ? null
         : (
             <>
+              {/* In this order, because on a small screen they meet: the quiet ground gives way to a button, and following a thumb gives way to it. */}
               {isFollow
                 ? <div className="pointer-events-auto absolute" style={{ [outer]: 0, bottom: 0, top: safeTop + 62, width: `calc(50% - ${middle / 2 - 30}px)`, minWidth: '40%', opacity: solid / 100 }}>{pad}</div>
+                : null}
+              <div className="pointer-events-none absolute h-11" style={controls}>
+                <div data-testid="round-controls" data-hold className="pointer-events-auto absolute touch-none" style={roundControls(layout, safeTop, pad === null)} />
+              </div>
+              {isFollow
+                ? null
                 : <div className="absolute" style={{ [outer]: edge[outer], bottom: edge.bottom, width: PAD, height: PAD, opacity: solid / 100, ...grow(outer) }}>{pad}</div>}
               <div className="absolute" style={{ [other]: edge[other], bottom: edge.bottom, width: PAIR, height: PAD, opacity: solid / 100, ...grow(other) }}>{pair}</div>
-              <div className="absolute" style={{ right: edge.right, top: safeTop + 10, width: CONTROLS }}>
-                <div data-testid="round-controls" data-hold className="pointer-events-auto absolute touch-none" style={{ inset: -ROUND_CONTROLS }} />
+              <div className="absolute" style={controls}>
                 <ControlsButton isTalking={isTalking} onPress={onControls} className="lf-glass relative h-11 w-full" />
               </div>
             </>
