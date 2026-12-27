@@ -36,7 +36,7 @@ function onFrom(id: MomentId, kept: Kept): Kept {
   return structuredClone(game.session.kept())
 }
 
-it.each(Object.entries(STORIES))('%s', { timeout: WHOLE_GAME }, (_, { robot: options, moments }) => {
+it.each(Object.entries(STORIES))('%s', { timeout: WHOLE_GAME }, (_, { robot: options, playsOn, moments }) => {
   const session = open(newGame(SEED))
   const wanted = () => moments.filter(id => !found.has(id))
   session.subscribe(() => {
@@ -50,7 +50,8 @@ it.each(Object.entries(STORIES))('%s', { timeout: WHOLE_GAME }, (_, { robot: opt
     }
   })
   const robot = createRobot(session, options)
-  for (let turn = 0; turn < 6000 && wanted().length > 0 && !robot.save().seen.includes(THE_END); turn++)
+  const isOver = () => !playsOn && robot.save().seen.includes(THE_END)
+  for (let turn = 0; turn < 6000 && wanted().length > 0 && !isOver(); turn++)
     robot.doSomething()
   const player = playerOf(session)
   for (let night = 0; night < 60 && wanted().length > 0; night++) {

@@ -3,7 +3,7 @@ import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Halt } from '@/game/ride'
 import type { Session } from '@/game/session'
-import { boxesToLay, canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, fillForMe, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, measured, nextPlateFor, onTheStep, OPENS_WITH, orderPlaced, ownPrinters, placeBought, plasticsByVan, platesLaid, plateStarted, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, standOf, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
+import { askedDev, boxesToLay, canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, fillForMe, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, letterRead, lightAnswered, measured, messageWaiting, messageWords, nextPlateFor, onTheStep, OPENS_WITH, orderPlaced, ownPrinters, placeBought, plasticsByVan, platesLaid, plateStarted, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, standOf, stepOf, stillToPrint, thingOf, ticketBought, unread, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
 import { expect } from 'vitest'
 import { createBeachcomber, sortTen } from './beachcomber'
 import { createHand } from './hand'
@@ -110,6 +110,16 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
       case 'railcar': return rideTheRailcar()
       case 'sorting': return sortTen(session)
+      case 'letters': {
+        const [letter] = unread(save())
+        return letter ? session.act(before => letterRead(before, letter.id)) : session.closePage()
+      }
+      // It never works out a letter for itself. Dev is delighted.
+      case 'light': {
+        const { id, words } = messageWaiting(save())!
+        session.act(before => askedDev(before, words), true)
+        return session.act(before => lightAnswered(village, before, id, messageWords[id].answers[0].words))
+      }
       case 'home-shelf': return session.act(before => ({ save: shelfChoices(village, before).slice(0, shelfHolds(before)).reduce((now, key, place) => putOnShelf(village, now, place, key), before), says: [] }))
       case 'pats-window': return session.act(before => ({ save: windowChoices(village, before).slice(0, windowHolds(before)).reduce((now, key, place) => putInWindow(village, now, place, key), before), says: [] }))
       default: return session.closePage()

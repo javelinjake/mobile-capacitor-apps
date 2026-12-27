@@ -62,8 +62,6 @@ const TURNS: Record<string, (save: Remembered) => boolean> = {
   [FOR_THE_SKERRY]: save => wasIn(save, 'mooring-ring'),
 }
 
-export const isOfTheOtherLight = (part: string) => Object.hasOwn(TURNS, part)
-
 /** Whether one of its eight jobs has come round. Everything that is not one of them has nothing here to wait for. */
 export function hasComeUp(save: Remembered, part: string): boolean {
   return isIn(save, part) || (TURNS[part]?.(save) ?? true)

@@ -41,6 +41,7 @@ How the documents here work: [product documents](../README.md).
 
 | Document | Date | Summary |
 | --- | --- | --- |
+| [Adding a chapter](reference/adding-a-chapter.md) |  | The files a new chapter of the story needs, in the order to write them, the one command that says what is still missing, and how letters get to the mat. |
 | [Adding a village down the line](reference/adding-a-village.md) |  | The files a new village needs, in the order to write them, and the one command that says what is still missing. |
 
 ## Archive

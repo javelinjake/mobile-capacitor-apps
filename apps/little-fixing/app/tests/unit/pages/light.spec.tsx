@@ -1,0 +1,132 @@
+import type { Save } from '@ld/little-fixing-core'
+import { messageWords, signsOf } from '@ld/little-fixing-core'
+import { cleanup, fireEvent, screen, within } from '@testing-library/react'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { helloSave, LENS_ROOM } from '../after-the-light'
+import { standInCanvas } from '../canvas'
+import { openPage } from '../page'
+
+let isCalm = false
+
+beforeEach(() => {
+  isCalm = false
+  standInCanvas()
+  vi.stubGlobal('matchMedia', () => ({ matches: isCalm, addEventListener: () => {}, removeEventListener: () => {} }))
+})
+afterEach(() => {
+  cleanup()
+  vi.restoreAllMocks()
+  vi.unstubAllGlobals()
+})
+
+const openLight = (patch: Partial<Save> = {}) => openPage({ kind: 'light' }, { save: helloSave(patch), here: LENS_ROOM })
+const dialog = () => screen.getByRole('dialog', { name: 'The other light' })
+const press = (name: string | RegExp) => fireEvent.click(screen.getByRole('button', { name }))
+const flashed = () => within(screen.getByRole('list', { name: 'What it’s saying' })).getAllByRole('listitem').filter(({ className }) => className === 'lf-letter').map(item => item.querySelector('.sr-only')!.textContent)
+const byButton = { '.': () => press('Short'), '-': () => press('Long') }
+const byKey = { '.': () => fireEvent.keyDown(dialog(), { key: 'ArrowLeft' }), '-': () => fireEvent.keyDown(dialog(), { key: 'ArrowRight' }) }
+const HELLO = ['H', 'E', 'L', 'O']
+
+describe('reading the other light', () => {
+  it('has every flash written down, for the eye and out loud, before you have touched anything', () => {
+    // 1. Set up: the first message there is
+
+    // 2. Do one thing: open the page, and leave it alone
+    openLight()
+
+    // 3. Check: all five letters are there in shorts and longs, and the first is the one you are on
+    expect(flashed()).toEqual(['short, short, short, short.', 'short.', 'short, long, short, short.', 'short, long, short, short.', 'long, long, long.'])
+    expect(document.querySelectorAll('.lf-letter[aria-current="step"]')).toHaveLength(1)
+  })
+
+  it.each([['the buttons', byButton], ['the arrow keys', byKey]])('can be read all the way with %s and nothing else', (_, turn) => {
+    // 1. Set up: standing at the light
+    const { shown } = openLight()
+
+    // 2. Do one thing: follow each letter round the wheel, once
+    for (const letter of HELLO)
+      signsOf(letter).forEach(sign => turn[sign]())
+
+    // 3. Check: it says hello, those four letters are yours, and there are three things to say back
+    expect(flashed().join('')).toBe('HELLO')
+    expect([...shown().save.flashes.letters]).toEqual(expect.arrayContaining(HELLO))
+    expect(within(screen.getByRole('list', { name: 'Say something back' })).getAllByRole('button')).toHaveLength(3)
+  })
+
+  it('says which letter you went to by mistake, and lets you go back one, with nothing lost', () => {
+    // 1. Set up: H is four short, and you have gone short and then long, which is A
+    const { shown } = openLight()
+    byButton['.']()
+    byButton['-']()
+    const said = screen.getByRole('status').textContent
+    byButton['.']()
+
+    // 2. Do one thing: go back one, and do the rest
+    press('Back')
+    for (let short = 0; short < 3; short++)
+      byButton['.']()
+
+    // 3. Check: it named the letter, a turn past there did nothing, and H is found
+    expect(said).toMatch(/That’s A/)
+    expect(shown().save.flashes.letters).toBe('H')
+  })
+
+  it('can be left half way, and still knows the letters you had found', () => {
+    // 1. Set up: H and E, and then your tea is ready
+    const { shown, session } = openLight()
+    signsOf('H').forEach(sign => byButton[sign]())
+    signsOf('E').forEach(sign => byButton[sign]())
+    press('Later')
+    const wasShut = shown().page === null
+    cleanup()
+
+    // 2. Do one thing: come back to it
+    openPage({ kind: 'light' }, { save: session.kept().save, here: LENS_ROOM })
+
+    // 3. Check: both are filled in, and you are on L
+    expect(wasShut).toBe(true)
+    expect(flashed().slice(0, 3)).toEqual(['H', 'E', 'short, long, short, short.'])
+  })
+
+  it('can be read out by Dev, who does not mind', () => {
+    // 1. Set up: somebody who does not care for wheels
+    openLight()
+
+    // 2. Do one thing: ask him
+    press('Ask Dev')
+
+    // 3. Check: all of it, and you can answer
+    expect(flashed().join('')).toBe('HELLO')
+    screen.getByRole('list', { name: 'Say something back' })
+  })
+
+  it.each([0, 1, 2])('shows what you said and what came back, and keeps it at once (answer %i)', (index) => {
+    // 1. Set up: it has been read
+    const { shown } = openLight()
+    press('Ask Dev')
+    const { words, reply, after } = messageWords.hello.answers[index]!
+
+    // 2. Do one thing: say something back
+    press(words)
+
+    // 3. Check: both are on the page with what you make of it, and it is in the save before the page is shut
+    expect([...document.querySelectorAll('.lf-said dd')].map(({ textContent }) => textContent)).toEqual([words, reply])
+    expect(screen.getByRole('status').textContent).toBe(after)
+    expect(shown().save.flashes.said.hello?.answer).toBe(words)
+    press('Good night')
+    expect(shown().page).toBeNull()
+  })
+
+  it('only shines when things are kept still, and says so to anybody who cannot see it', () => {
+    // 1. Set up: somebody who has asked for less movement
+    isCalm = true
+    const frames = vi.spyOn(globalThis, 'requestAnimationFrame')
+
+    // 2. Do one thing: open the page
+    openLight()
+
+    // 3. Check: no frame is ever asked for, and the picture is described as it is
+    expect(frames).not.toHaveBeenCalled()
+    screen.getByRole('img', { name: 'The sea at night, and one light a long way out, shining.' })
+  })
+})

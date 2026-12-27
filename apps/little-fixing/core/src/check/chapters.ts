@@ -4,6 +4,7 @@ import type { ChapterStory } from '../story/chapters'
 import type { Said } from './words'
 import { ROOM_OF } from '../places/people'
 import { rooms } from '../places/rooms'
+import { chapterTurns } from '../rules/chapter-jobs'
 import { chapters, everyRow, FIRST_VERSION, ownRules } from '../rules/chapters'
 import { everyPart } from '../rules/items'
 import { village } from '../rules/village'
@@ -73,6 +74,7 @@ function theStory(id: string, { parts, people, neat, scenes, finale }: ChapterSt
   const newcomers = Object.keys(people) as (keyof typeof idle)[]
   const castOf = scenes.flatMap(({ id: scene, rooms: where = [], cast = [] }) => cast.map((who, place) => ({ who, room: where[0], spot: place === 0 ? `scene-${scene}` : `scene-${scene}-${place + 1}` })))
   return [
+    ...Object.hasOwn(chapterTurns, id) ? [] : ['nothing says when its jobs come round, so people would ask for them on the first morning: a line in “chapterTurns” in rules/chapter-jobs.ts'],
     ...jobs.length > 0 ? [] : [`it has no jobs: rules/parts/${id}.json, with “set” as “${id}”`],
     ...jobs.filter(part => !parts[part.id]).map(part => `nobody has written the words for ${part.id}`),
     ...Object.keys(parts).filter(part => !jobs.some(job => job.id === part)).map(part => `${part} has words, and is not in rules/parts/${id}.json`),

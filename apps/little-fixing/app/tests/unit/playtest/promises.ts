@@ -1,7 +1,7 @@
 import type { AreaId, Month, SkillId, Target } from '@ld/little-fixing-core'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { ahead, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, GAMES, hasBeenTo, isAllPutRight, isDone, isForJob, isOver, isTideOut, lyingOn, monthOf, nextToSettle, onTheStep, ownPrinters, plasticToFinish, rooms, targetOn, underWay, village, villageOf, villages, whatIsNext, whyNot } from '@ld/little-fixing-core'
+import { ahead, BOAT_IN, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, FOR_THE_SKERRY, GAMES, hasBeenTo, hasMetMerrin, isAllPutRight, isDone, isForJob, isMerrinHere, isOver, isTideOut, lyingOn, messageWaiting, monthOf, nextToSettle, onTheStep, ownPrinters, plasticToFinish, properlyDark, rooms, targetOn, underWay, unread, village, villageOf, villages, whatIsNext, whyNot } from '@ld/little-fixing-core'
 
 const EVENING = 17 * 60
 const LATE = 21 * 60
@@ -81,7 +81,11 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'after-the-light': shown => isFirstThing(shown) && shown.save.fitted['lens-gear']?.day === shown.save.day - 1 && isDone(village, shown.save, 'lens-gear') && !village.quests.list.every(quest => isOver(shown.save, quest)) && !villages.every(({ id }) => isAllPutRight(village, shown.save, id)),
   'december': beginsIn('December'),
   'january': beginsIn('January'),
+  'letter': shown => isFirstThing(shown) && monthOf(shown.save.day) === 'January' && unread(shown.save).length === 1,
   'february': beginsIn('February'),
+  'other-light': shown => isAtThing(shown, 'other-light') && messageWaiting(shown.save) !== null && shown.save.minute >= properlyDark(shown.save.day),
   'march': beginsIn('March'),
+  'boat': shown => isFirstThing(shown) && shown.save.seen.includes(BOAT_IN) && !hasMetMerrin(shown.save) && shown.save.carrying.some(isForJob(FOR_THE_SKERRY)),
   'april': beginsIn('April'),
+  'friday': shown => isFirstThing(shown) && hasMetMerrin(shown.save) && isMerrinHere(shown.save),
 }

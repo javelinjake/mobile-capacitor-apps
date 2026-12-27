@@ -26,9 +26,13 @@ export const MOMENTS = {
   'after-the-light': { name: 'The morning after', about: 'The story is over, and the side quests and Much Rattling are all still to do.' },
   'december': { name: 'December begins', about: 'After the ending, with boxes to print and people to help. It might snow.' },
   'january': { name: 'January begins', about: 'The same village in the coldest month. Snow is likeliest now.' },
+  'letter': { name: 'A letter on the mat', about: 'It’s January, and something’s come through the front door. Go down to the kitchen and read it.' },
   'february': { name: 'February begins', about: 'The same village with the days getting longer.' },
+  'other-light': { name: 'The other light', about: 'You’re in the lens room after dark, and it’s saying something new. Press A, and follow it round the wheel.' },
   'march': { name: 'March begins', about: 'The same village in the windiest month.' },
+  'boat': { name: 'The boat comes in', about: 'It’s Saturday morning, and there’s something in your bag for somebody you haven’t met. Go down to the harbour.' },
   'april': { name: 'April begins', about: 'The last month of the year, and the wettest. After this it’s May again.' },
+  'friday': { name: 'A Friday at the harbour', about: 'Merrin’s over from the Skerry, and tied up at the jetty. Go down and say hello.' },
 } as const
 
 export type MomentId = keyof typeof MOMENTS

@@ -13,36 +13,21 @@ The lighthouse is lit, everybody is there, and that story is over. Nothing here 
 
 ## Chapters
 
-`core/src/chapters/`: a list, in order. A chapter is data and words.
-
-```ts
-interface Chapter {
-  id: string
-  name: string            // "The Other Light"
-  /** The version of the game it came with, so a new one can be announced. */
-  since: string
-  when: When              // when it can begin
-  isDone: When
-  /** The letter on the mat the morning it can begin. Nothing for the ones that were always there. */
-  letter?: Letter
-  /** One line for the story page: before, during and after. */
-  words: { before: string, during: string, after: string }
-}
-```
+**Built.** `core/src/rules/chapters.json` is the list, in order, and `core/src/story/chapters/` is the words. A row is the id, the version of the game it came with, and either the two repairs it goes between, or that it is a village, or that it has a letter and rules of its own.
 
 - The story so far is written as chapters too: The Gate, The High Street, The Harbour, The Allotments, The Pier, The Station, The Works, The Hill, The Light, the three villages, and The Other Light.
-- **A story page** in the notebook lists the ones you have started, the one you are on, and always one line at the end about what is not here yet: "There's more track being laid past Great Wobbling. Arthur says it'll be ready when it's ready."
+- **A story page**, behind a button at the end of the Map tab, lists the ones you have started, the one you are on, the next one without its name, and always one line at the end about what is not here yet: "There's more track being laid past Great Wobbling. Arthur says it'll be ready when it's ready."
 - **The map has an edge.** Past the last station the line goes on and the paper runs out. Out to sea there is half an island, drawn in pencil.
-- **When an update brings a new chapter**, the next morning there is a letter on the mat about it, for everybody who can begin it, whatever they have finished. `save.chapters` remembers which letters have come.
+- **When an update brings a new chapter**, the next morning there is a letter on the mat about it, for everybody who can begin it, whatever they have finished. `save.letters` remembers which have come and which have been read, so none comes twice. A save from before there were chapters opens, and gets the one letter that makes sense for it.
 - How to add one is written down in `docs/products/little-fixing/reference/adding-a-chapter.md`: the files, in order, and the one command that says what is missing.
 
 ## The mat
 
-Letters come through the door and wait on the mat in the garden doorway: chapters, letters from away, and invitations to big days. One page shows any of them. Press A on the mat to read. Never more than two waiting.
+**Built, for chapters.** Letters come through the door and wait on the mat just inside it, in the kitchen: chapters now, and letters from away and invitations to big days later. One page shows any of them, and keeps the old ones. Press A on the mat to read. Never more than two waiting. A new kind of letter is a line in `rules/letters.ts` and a line in `story/letters.ts`, and nothing else.
 
 ## The Other Light (January to April)
 
-The first chapter made the new way. It begins in January, or three mornings after the light, whichever is later.
+**Built.** The first chapter made the new way. It takes about two hours from the letter to the boat, with the ordinary days between, and a little under one of those is the chapter's own. It begins in January, or three mornings after the light, whichever is later.
 
 **What happens.** On a clear night Wren, up too late in the lens room, sees another light, a long way out. It goes on and off. Somebody is answering. Ida knows what it is: the Skerry light, across the water, dark for thirty years. On the old charts there is a thumbprint over it.
 
@@ -59,13 +44,15 @@ Eight jobs. The first of each month starts with something the light says.
 | 7 | Mooring ring | Noor | April | ASA, out in all weathers | Which way up: pull height, props length | 80 | 44 |
 | 8 | A gate handle | nobody asks | April | ASA | Nothing. It is the gate handle again, and you know who it is for by then | 40 | 0 |
 
-**Talking to a light.** Each month it says something, in long and short flashes, and once you have the code wheel you can read it. The page shows the light and a row of letters to fill in, with the wheel beside it. The flashes are written down as well, as dots and dashes, so nothing has to be caught in time. The four messages: HELLO. WHO IS THAT. OURS BROKE. COMING OVER. You answer from three choices, and it answers back.
+**Talking to a light.** Each month it says something, in long and short flashes, and once you have the code wheel you can read it. The page shows the light and a row of letters to fill in, with the wheel in front of it. You follow each letter from the middle of the wheel, short to the left and long to the right, by button or by arrow key, and once you have found a letter you know it wherever it comes up. Dev will read it out if you would rather. The flashes are written down as well, as dots and dashes, so nothing has to be caught in time. The four messages: HELLO. WHO IS THAT. OURS BROKE. COMING OVER. You answer from three choices, and it answers back.
 
-**The end of it.** On the last Saturday morning in April a small boat comes in. **Merrin** from the Skerry light, who has never met anybody here, is holding half a gate handle. "I heard you've got a printer." You give them the one you made. They look at it for some time. "We've got a few more things," they say. "Quite a few."
+**The end of it.** On the first Saturday morning after you have made the handle, which is in April for anybody who keeps up, a small boat comes in. It waits until you go down. Somebody who takes longer misses nothing: the chapter carries on past April from wherever they left it. **Merrin** from the Skerry light, who has never met anybody here, is holding half a gate handle. "I heard you've got a printer." You give them the one you made. They look at it for some time. "We've got a few more things," they say. "Quite a few."
 
 That is the end of the chapter and the way into the next one. After it, Merrin ties up at the harbour on Fridays and has things to say about the island, and nothing there can be visited yet.
 
 ## The village plans
+
+Not built yet, and nor are the letters from away, the puzzle or the book.
 
 By now you have more money than there are things to buy. Twelve plans, on a board in the post office from the morning after the light. Each needs money and some printing, a bit at a time, and each stays in the village for good.
 

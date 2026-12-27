@@ -1,9 +1,9 @@
 import type { AreaId, Fitted, Part, PlaceId, Print, Save, Village } from './types'
 import { NEAT_PAYS_MORE } from '../bench/numbers'
+import { isInTheStoryYet, isOfAChapter } from './chapter-jobs'
 import { createDice } from './dice'
 import { printKey } from './finishes'
 import { everyPart, find, forSale, isDone } from './items'
-import { hasComeUp, isOfTheOtherLight } from './other-light'
 import { printing } from './printers'
 import { rewarded } from './sets'
 import { bank } from './takings'
@@ -46,7 +46,7 @@ export function isToMend(village: Village, save: Save, part: Part): boolean {
     && !isTooEarly(save, part)
     && bigEnough(village, save, part.place)
     && isItsTurn(save, part.id)
-    && hasComeUp(save, part.id)
+    && isInTheStoryYet(save, part.id)
     && (part.plastic !== 'Nylon' || isDone(village, save, 'reel-handle'))
 }
 
@@ -66,9 +66,9 @@ export function asksToday(village: Village, save: Save): Part[] {
  * of it. Nor is there in a chapter with months of its own, where each thing has a morning already.
  */
 export function isFreeToAsk(village: Village, save: Save, { id, who }: Part): boolean {
-  if (villageOf(id) || isOfTheOtherLight(id))
+  if (villageOf(id) || isOfAChapter(id))
     return true
-  return !save.asked.map(other => find(village, other)).some(part => part.who === who && !part.comesFrom && !isOfTheOtherLight(part.id) && !save.found.includes(part.id))
+  return !save.asked.map(other => find(village, other)).some(part => part.who === who && !part.comesFrom && !isOfAChapter(part.id) && !save.found.includes(part.id))
     && save.day >= asksAgainOn(village, save, who)
 }
 
@@ -169,10 +169,10 @@ export function lifted({ bench: _bench, printer: _printer, ...print }: Print): P
 /**
  * When each person’s wait for their next request counts from. Putting right one that cracked is not a new job, so it does
  * not start the wait again. Nor does anything you found yourself, unless it is the first thing you ever did for them: the
- * more you look into, the sooner things happen, and never the later. A side quest never makes a repair wait, and nor does The Other Light.
+ * more you look into, the sooner things happen, and never the later. A side quest never makes a repair wait, and nor does a chapter.
  */
 function waitsFrom(village: Village, save: Save, { id, who, comesFrom }: Part): Save['lastFitted'] {
-  const isExtra = comesFrom !== undefined || isOfTheOtherLight(id) || (save.found.includes(id) && save.lastFitted[who] !== undefined)
+  const isExtra = comesFrom !== undefined || isOfAChapter(id) || (save.found.includes(id) && save.lastFitted[who] !== undefined)
   return isExtra || hasCracked(village, save, id) ? save.lastFitted : { ...save.lastFitted, [who]: save.day }
 }
 

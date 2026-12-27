@@ -89,6 +89,7 @@ describe('the villages the Playtest page skips to', () => {
     ['no-hole', 'printer'],
     ['things-that-move', 'printer'],
     ['railcar', 'railcar'],
+    ['other-light', 'light'],
   ])('“%s” does what it says when you press A', (id, page) => {
     // 1. Set up: skip to it
     const { session, listen, shown } = skippedTo(id)

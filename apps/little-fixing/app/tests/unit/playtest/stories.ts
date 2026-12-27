@@ -2,7 +2,7 @@ import type { playerOf } from '../play'
 import type { RobotOptions } from '../robot'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { canPlay, DAYS_IN_A_MONTH, GAMES, onTheStep, questsOffered, questTaken, rooms, underWay, village } from '@ld/little-fixing-core'
+import { canPlay, DAYS_IN_A_MONTH, GAMES, messageWaiting, onTheStep, properlyDark, questsOffered, questTaken, rooms, underWay, village } from '@ld/little-fixing-core'
 import { goToTomorrow } from '@/features/playtest/helpers'
 
 type Player = ReturnType<typeof playerOf>
@@ -12,6 +12,8 @@ const LATE = 20 * 60
 /** A robot, and the moments it is the one to get to. */
 export interface Story {
   robot: RobotOptions
+  /** Carries on after the ending, for as long as it takes. */
+  playsOn?: true
   /** The nights after the ending are slept through, as far as the last of these. */
   moments: MomentId[]
 }
@@ -21,6 +23,12 @@ export const STORIES: Record<string, Story> = {
   'only the story': {
     robot: { ordersByVan: true },
     moments: ['box', 'last-free-evening', 'after-the-ticket', 'june', 'parcel', 'july', 'which-way-up', 'pier-evening', 'august', 'no-hole', 'september', 'october', 'things-that-move', 'november', 'last-piece', 'after-the-light', 'december', 'january', 'february', 'march', 'april'],
+  },
+  /** Answers its letters, and reads the light by itself on dark evenings. */
+  'the other light': {
+    robot: { ordersByVan: true },
+    playsOn: true,
+    moments: ['letter', 'other-light', 'boat', 'friday'],
   },
   'everything there is': {
     robot: { answer: 0, goesDownTheLine: true, goesToTheBeach: true },
@@ -55,6 +63,16 @@ export const FROM_THERE: Partial<Record<MomentId, { when: (shown: Shown) => bool
   'pier-evening': {
     when: ({ save, room, line, page }) => room === 'pier' && line === null && page === null && save.minute < LATE && GAMES.every(game => canPlay(village, save, game)),
     then: ({ waitUntil }) => waitUntil(EVENING),
+  },
+  /** It goes up as soon as there is something to read, which is hours before anybody could see it properly. */
+  'other-light': {
+    when: ({ save, room, line, page }) => room === 'lens-room' && line === null && page === null && messageWaiting(save) !== null,
+    then: ({ session, goTo, waitUntil, shown }) => {
+      waitUntil(properlyDark(shown().save.day))
+      const light = rooms['lens-room'].things.find(({ id }) => id === 'other-light')!
+      goTo((light.tap ?? light.at)[0]!)
+      session.closePage()
+    },
   },
   'side-quests': {
     when: ({ save, line }) => line === null && save.day >= 15 && questsOffered(village, save).length > 0,

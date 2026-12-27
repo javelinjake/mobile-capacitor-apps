@@ -2,6 +2,7 @@ import type { Room, Save, Showing, Tile } from '@ld/little-fixing-core'
 import type { Shown } from './shown'
 import type { sound, SoundName } from '@/lib/sound'
 import { broughtBy, find, isNeatJob, lookOf, monthOf, onTheStep, printerAt, rooms, underfoot, village, weatherOn, whatShows } from '@ld/little-fixing-core'
+import { chapterNoises } from './chapter-noises'
 import { houseNoises } from './house-noises'
 import { isYoursDone, pickedUp, tookOffTheSand } from './noticing'
 import { villageNoises } from './villages'
@@ -103,7 +104,7 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
       speakers.play('van')
     if (page && page !== before.page)
       turnTo(page)
-    for (const noise of [...villageNoises(before, now), ...houseNoises(before, now)])
+    for (const noise of [...villageNoises(before, now), ...houseNoises(before, now), ...chapterNoises(before, now)])
       speakers.play(noise)
   }
 

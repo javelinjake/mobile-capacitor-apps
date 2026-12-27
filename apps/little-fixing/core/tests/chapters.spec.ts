@@ -140,6 +140,7 @@ describe('what the check says about a chapter', () => {
     const found = problems({}, unwritten).join('\n')
 
     // 3. Check: one line for each thing that is missing
+    expect(problems({ id: 'the-moon' }).join('\n')).toContain('nothing says when its jobs come round')
     expect(found).toContain('nobody has written the words for code-wheel')
     expect(found).toContain('Merrin has nothing to say about a job done neatly')
     expect(found).toContain('nobody would know that “another-light” was waiting')
