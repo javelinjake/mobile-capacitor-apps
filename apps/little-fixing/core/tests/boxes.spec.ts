@@ -301,8 +301,8 @@ describe('who a box is for', () => {
     const heard = start.map(save => Array.from({ length: 2 * senders }, (_, index) => morningBoxes(village, { ...save, day: 2 + index, nextBox: 9 + index }).boxes[0]!).map(noteFor))
 
     // 3. Check: no note within a round of itself, and the order is not the same in every village
-    const soonest = heard.flatMap(notes => notes.map((note, index) => index - notes.lastIndexOf(note, index - 1)).filter((_, index) => index > 0 && notes.includes(notes[index]!, index - 1)))
-    expect(Math.min(...soonest)).toBe(senders)
+    const gaps = heard.flatMap(notes => notes.flatMap((note, index) => notes.slice(index + 1).flatMap((other, between) => other === note ? [between + 1] : [])))
+    expect(Math.min(...gaps)).toBe(senders)
     expect(new Set(heard.map(notes => notes.map(({ from }) => from).join())).size).toBe(5)
   })
 })

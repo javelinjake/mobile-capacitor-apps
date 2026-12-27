@@ -1,9 +1,11 @@
 import type { Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { rooms } from '../src/places/rooms'
+import { toTheBigDay } from '../src/play/big-days'
 import { wayOn } from '../src/play/glance'
 import { guide, thingOf } from '../src/play/guide'
 import { press } from '../src/play/press'
+import { bigDays, firstDayOf } from '../src/rules/big-days'
 import { PATS_VAN } from '../src/rules/deliveries'
 import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
@@ -171,5 +173,20 @@ describe('the line at the bottom, when you are finding your own way', () => {
 
     // 3. Check: never blank, and never longer than the longest the guide has to say
     expect(words.every(line => line.length > 0 && line.length <= 60)).toBe(true)
+  })
+})
+
+describe('a big day, for somebody finding their own way', () => {
+  it.each(bigDays.map(big => [big.name, big] as const))('%s is what the line says while it is on, however much else there is to do', (_, big) => {
+    // 1. Set up: ten minutes in, with a job in the notebook, and the same day once you have been
+    const save = lateOn(['radio-knob'], [], { day: firstDayOf(big), minute: big.opens + 10, asked: ['radio-knob'] })
+    const been = { ...save, bigDays: { [big.id]: { year: 1, went: 'left' } } }
+
+    // 2. Do one thing: read the line at the bottom, each time
+    const [during, after] = [save, been].map(at => way(at))
+
+    // 3. Check: that it is on, with no footprints, and then how much there is to do again
+    expect(during).toEqual({ words: toTheBigDay(village, save)!.words, to: null })
+    expect(after!.words).toMatch(/^1 thing to mend/)
   })
 })

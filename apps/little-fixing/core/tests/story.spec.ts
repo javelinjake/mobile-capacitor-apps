@@ -63,6 +63,7 @@ const tries: Record<string, () => Line[][]> = {
   // Wednesday is the longest a day of the week gets, and a whole week away it is next Wednesday.
   sleepInUntil: () => [1, 2, 3].flatMap(day => [[true, true], [false, true], [true, false], [false, false]].map(([keeps, isKerbDay]) => [{ who: null, words: told.sleepInUntil(day, day === 3 ? 10 : 3, keeps, isKerbDay) }])),
   nothingUntil: () => [true, false].map(keeps => [{ who: null, words: told.nothingUntil(3, 10, keeps) }]),
+  stallEarlyForIt: () => [told.stallEarlyForIt(1439, 1439)],
   stallEarly: () => [told.stallEarly(longest(bigDays.map(({ name }) => name)), 1439, 1439)],
   sleptIn: () => [1, 2, 3, 4, 5, 6, 7].map(told.sleptIn),
   weatherThisMorning: () => Array.from({ length: 84 }, (_, index) => told.weatherThisMorning({ seed: 1, day: index + 1 })),

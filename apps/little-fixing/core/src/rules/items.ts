@@ -1,7 +1,8 @@
 import type { Block, Part, PlasticId, Save, Village } from './types'
+import { madeForADay } from './big-day-set-ups'
 import { rules } from './village'
 
-/** Everything that can come off a printer: the 60 parts, the other sets, and the everyday things that are only ever sold. */
+/** Everything that can come off a printer: the 60 parts, the other sets, the everyday things that are only ever sold, and what you make for a big day. */
 export interface Item {
   id: string
   name: string
@@ -30,7 +31,10 @@ export function find(village: Village, id: string): Part {
 
 export function findItem(village: Village, id: string): Item {
   const everyday = village.everyday.find(candidate => candidate.id === id)
-  return everyday ? { ...everyday, big: false } : find(village, id)
+  if (everyday)
+    return { ...everyday, big: false }
+  const forADay = madeForADay(id)
+  return forADay ? { ...forADay, sells: 0, big: false } : find(village, id)
 }
 
 /** The room something you sell takes on a plate, lying the way it comes. Nothing for a big one, which has a plate to itself. */

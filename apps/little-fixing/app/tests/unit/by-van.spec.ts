@@ -7,7 +7,7 @@ import { newGame } from '@/game/store'
 import { places } from '@/world/places'
 import { standInCanvas } from './canvas'
 import { gameFrom } from './play'
-import { playToTheEnd } from './robot'
+import { createRobot, playToTheEnd } from './robot'
 
 const GARDEN: Kept['here'] = { room: 'garden', at: { x: 13, y: 8 }, facing: 'down' }
 const PARCEL = rooms.garden.things.find(({ id }) => id === 'parcel')!.at[0]!
@@ -90,14 +90,18 @@ describe('the whole game, by van', () => {
     // 1. Set up: the first morning, and somebody who would sooner fill in a slip than walk to a counter
     const session = createSession(newGame(6), { village, roll: () => 0.5, onFit: () => {} })
 
-    // 2. Do one thing: play, until the morning after the light comes back
+    // 2. Do one thing: play, until the morning after the light comes back, and then that day out: a parcel that came with the light has waited for it
     const { save, mended, leastCash, parcels, lately } = playToTheEnd(session, { ordersByVan: true })
+    const robot = createRobot(session, { ordersByVan: true })
+    for (let turn = 0; turn < 300 && robot.save().day === save.day; turn++)
+      robot.doSomething()
 
-    // 3. Check: all 60, never in debt, a good few parcels, all of them opened, and no later in the year than for anybody else
+    // 3. Check: all 60, never in debt, a good few parcels, every one of them opened, and no later in the year than for anybody else
     expect(mended, lately).toBe(60)
     expect(leastCash).toBeGreaterThanOrEqual(0)
     expect(parcels).toBeGreaterThanOrEqual(5)
-    expect(save.deliveries.length).toBeLessThanOrEqual(1)
+    expect(robot.save().day).toBe(save.day + 1)
+    expect(robot.save().deliveries.filter(({ day }) => day <= save.day)).toEqual([])
     expect(save.day).toBeGreaterThanOrEqual(43)
     expect(save.day).toBeLessThanOrEqual(52)
   })

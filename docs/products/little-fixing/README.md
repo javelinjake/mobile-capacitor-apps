@@ -41,6 +41,7 @@ How the documents here work: [product documents](../README.md).
 
 | Document | Date | Summary |
 | --- | --- | --- |
+| [Adding a big day](reference/adding-a-big-day.md) |  | The files a big day needs, in the order to write them, what the frame does for you, and the one command that says what is still missing. |
 | [Adding a village down the line](reference/adding-a-village.md) |  | The files a new village needs, in the order to write them, and the one command that says what is still missing. |
 
 ## Archive

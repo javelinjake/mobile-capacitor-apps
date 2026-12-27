@@ -1,4 +1,5 @@
 import type { Neighbour } from '../places/looking'
+import type { RoomId, Standing } from '../places/types'
 import type { ToLay } from '../rules/plates'
 import type { MapSet } from '../rules/sets'
 import type { Spread } from '../rules/spread'
@@ -47,6 +48,8 @@ export type Page
     | { kind: 'ending' }
     /** Somebody asking for something nobody needs, or the choice half way through it. */
     | { kind: 'quest', quest: string }
+    /** Your part in a big day. `thing` is what you pressed A on, when it was not a word with whoever runs it. */
+    | { kind: 'big-day', day: string, thing?: string }
 
 /** What a press of A gives back. */
 export interface Outcome {
@@ -56,6 +59,8 @@ export interface Outcome {
   then?: 'sit' | Page
   /** A part has just gone in: the squash, the dust and the click. */
   fitted?: string
+  /** You are somewhere else by the end of it: a big day that walks from one place to another. */
+  to?: Standing & { room: RoomId }
 }
 
 export const tell = (...words: string[]): Line[] => words.map(entry => ({ who: null, words: entry }))

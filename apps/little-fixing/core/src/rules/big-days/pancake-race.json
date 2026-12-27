@@ -1,0 +1,40 @@
+{
+  "host": "Sunita",
+  "comes": [
+    { "who": "Sunita", "room": "street", "at": [9, 11], "facing": "left" },
+    { "who": "Marta", "room": "street", "at": [2, 11], "facing": "right" },
+    { "who": "Wren", "room": "street", "at": [4, 12], "facing": "right" },
+    { "who": "Kit", "room": "street", "at": [2, 13], "facing": "right" },
+    { "who": "Fitz", "room": "street", "at": [4, 11], "facing": "right" },
+    { "who": "Tomasz", "room": "street", "at": [5, 13], "facing": "right" },
+    { "who": "Arthur", "room": "street", "at": [1, 11], "facing": "right" },
+    { "who": "Bex", "room": "street", "at": [17, 11], "facing": "down" },
+    { "who": "Pat", "room": "street", "at": [10, 13], "facing": "up" },
+    { "who": "Mrs Lall", "room": "street", "at": [24, 11], "facing": "down" },
+    { "who": "Dev", "room": "street", "at": [28, 11], "facing": "down" },
+    { "who": "Mags", "room": "street", "at": [38, 13], "facing": "up" },
+    { "who": "Noor", "room": "street", "at": [36, 16], "facing": "down" },
+    { "who": "Joyce", "room": "street", "at": [24, 16], "facing": "down" },
+    { "who": "Len", "room": "street", "at": [5, 16], "facing": "down" },
+    { "who": "Marta", "room": "street", "at": [7, 17], "facing": "left", "isAfter": true },
+    { "who": "Wren", "room": "street", "at": [10, 16], "facing": "left", "isAfter": true },
+    { "who": "Kit", "room": "street", "at": [13, 17], "facing": "left", "isAfter": true },
+    { "who": "Fitz", "room": "street", "at": [12, 16], "facing": "left", "isAfter": true },
+    { "who": "Tomasz", "room": "street", "at": [4, 18], "facing": "up", "isAfter": true }
+  ],
+  "things": [
+    { "id": "pans", "room": "street", "at": [6, 12, 1, 1], "tap": [6, 11, 1, 1], "starts": true },
+    { "id": "griddle", "room": "street", "at": [15, 12, 3, 1], "tap": [15, 11, 3, 1] }
+  ],
+  "prints": [
+    { "id": "grip-thick", "name": "A thick grip, for a pan", "plastic": "PLA", "minutes": 30 },
+    { "id": "grip-thin", "name": "A thin grip, for a pan", "plastic": "PLA", "minutes": 15 }
+  ],
+  "takes": { "minutes": 30, "seconds": 85 },
+  "ends": {
+    "second": [{ "finish": "silk" }, { "spool": "PETG" }, { "spool": "PLA" }],
+    "third": [{ "spool": "PETG" }, { "spool": "PLA" }],
+    "fifth": [{ "spool": "PLA" }],
+    "last": [{ "stamps": 3 }]
+  }
+}

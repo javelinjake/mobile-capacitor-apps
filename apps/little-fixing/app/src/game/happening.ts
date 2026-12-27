@@ -1,4 +1,4 @@
-import type { Line, Outcome, Village } from '@ld/little-fixing-core'
+import type { Line, Outcome, RoomId, Standing, Village } from '@ld/little-fixing-core'
 import type { Cast } from './cast'
 import type { Now } from './now'
 import type { Pages } from './pages'
@@ -19,10 +19,12 @@ interface Around {
   way: Way
   look: () => void
   onFit: (part: string) => void
+  /** Through the dark to somewhere else, with this happening on the way. */
+  walkTo: (to: RoomId, place: Standing, halfway: () => void) => void
 }
 
 /** What comes of what you do: the save after it, what is said about it, and the page it leads to. */
-export function createHappening({ village, now, walker, cast, pages, talk, way, look, onFit }: Around) {
+export function createHappening({ village, now, walker, cast, pages, talk, way, look, onFit, walkTo }: Around) {
   let fitted = { part: null as string | null, since: Number.POSITIVE_INFINITY }
 
   /** Someone speaks. Whatever else was going on stops. */
@@ -37,7 +39,11 @@ export function createHappening({ village, now, walker, cast, pages, talk, way, 
     const finish = then === 'sit'
       ? () => { now.isSitting = true }
       : then ? () => pages.open(then) : null
-    if (outcome.fitted) {
+    if (outcome.to) {
+      // What there is to say is said when you get there, and not before.
+      walkTo(outcome.to.room, outcome.to, () => say(outcome.says, finish))
+    }
+    else if (outcome.fitted) {
       fitted = { part: outcome.fitted, since: 0 }
       walker.stopFollowing()
       talk.sayAfter(CLICK_PAUSE, outcome.says, finish)

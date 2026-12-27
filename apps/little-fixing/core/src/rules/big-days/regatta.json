@@ -1,0 +1,33 @@
+{
+  "host": "Mags",
+  "comes": [
+    { "who": "Mags", "room": "harbour", "at": [27, 18], "facing": "down" },
+    { "who": "Olwen", "room": "harbour", "at": [29, 18], "facing": "up" },
+    { "who": "Wren", "room": "harbour", "at": [31, 18], "facing": "up" },
+    { "who": "Dov", "room": "harbour", "at": [35, 17], "facing": "up" },
+    { "who": "Fitz", "room": "harbour", "at": [35, 18], "facing": "left" },
+    { "who": "Noor", "room": "harbour", "at": [29, 20], "facing": "up" },
+    { "who": "Len", "room": "harbour", "at": [27, 20], "facing": "up" },
+    { "who": "Mrs Lall", "room": "harbour", "at": [26, 20], "facing": "up" },
+    { "who": "Marta", "room": "harbour", "at": [31, 20], "facing": "up" },
+    { "who": "Joyce", "room": "harbour", "at": [36, 20], "facing": "left" },
+    { "who": "Pat", "room": "harbour", "at": [21, 18], "facing": "right" },
+    { "who": "Kit", "room": "harbour", "at": [21, 19], "facing": "down" }
+  ],
+  "things": [
+    { "id": "boats", "room": "harbour", "at": [25, 17, 2, 1], "tap": [25, 14, 4, 3], "starts": true },
+    { "id": "cup", "room": "harbour", "at": [22, 18, 1, 1], "tap": [22, 17, 1, 1] },
+    { "id": "chips", "room": "harbour", "at": [20, 20, 2, 1], "tap": [20, 19, 1, 1] }
+  ],
+  "prints": [
+    { "id": "hull-wide", "name": "A wide hull, for the Regatta", "plastic": "PETG", "minutes": 45 },
+    { "id": "hull-long", "name": "A long hull, for the Regatta", "plastic": "PETG", "minutes": 45 },
+    { "id": "hull-twin", "name": "Two hulls, for the Regatta", "plastic": "PETG", "minutes": 45 }
+  ],
+  "takes": { "minutes": 60, "seconds": 150 },
+  "ends": {
+    "cup": [{ "finish": "silk" }],
+    "placed": [{ "stamps": 3 }],
+    "chips": [{ "spool": "PLA" }]
+  }
+}

@@ -1,7 +1,10 @@
 import type { Tub } from './beach'
 import type { Month } from './calendar'
+import type { Part } from './part-types'
 import type { Quests } from './quests'
 import type { Weather } from './weather'
+
+export type { Part }
 
 /** The shapes the rules work on: the village (fixed, from village.json) and the save (one player's game). */
 
@@ -34,61 +37,6 @@ export type BenchResult = 'neat' | 'fine' | Mistake
 export type SetId = 'house' | 'quests' | 'much-rattling' | 'nether-creak' | 'great-wobbling' | 'other-light' | 'away'
 /** Where a travelling printer plugs in. */
 export type BenchId = 'harbour' | 'allotments' | 'station' | 'observatory' | VillageId
-
-export interface Part {
-  id: string
-  number: number
-  name: string
-  /** How many come in one print, for a set of hooks or clips. */
-  count?: number
-  who: Who
-  /** Where it is broken. */
-  area: AreaId
-  /** Where the person asks, when that is not where it is broken. */
-  askAt?: AreaId
-  clue: string
-  plastic: PlasticId
-  sizes: { name: string, mm: number }[]
-  /** Village minutes for one print. */
-  minutes: number
-  /** Needs the large printer and three prints' worth of plastic. */
-  big: boolean
-  pays: number
-  sells: number
-  /** Parts that have to be fitted before anybody asks. */
-  needs: string[]
-  /** Parts that have to be fitted before you can take it on by looking at it. Nothing here at all when somebody has to ask. */
-  findAfter?: string[]
-  opens?: AreaId
-  /** The smallest place of work this job waits for. */
-  place?: PlaceId
-  /** Only the lens gear: printed and fitted in pieces. */
-  pieces?: number
-  /** The first day it can be asked for or found. Nothing here means from the start. */
-  from?: number
-  /** What it asks of you at the bench, besides the plastic. Two at most, and nothing for the quick ones. */
-  skills?: SkillId[]
-  /** The same for something fitted in pieces, piece by piece, in place of `skills`. */
-  eachPiece?: SkillId[][]
-  /** How it sits, which says how much room to leave: it stays put, it comes on and off, or it goes round. */
-  fit?: 'stays' | 'slides' | 'turns'
-  /** What they say about that, when you ask how much room it should have. `check` reads it the way it reads `clue`. */
-  fitClue?: string
-  /** The room it takes on a plate. Nothing for a big one, which has the plate to itself. */
-  block?: Block
-  /** The pieces it comes in, for one that asks you to fill the plate with them. */
-  plate?: Block[]
-  /** Which of its own sides it gets pulled along, and which it needs props to stand on. The third is the way to lay it. */
-  way?: { pull: Axis, props: Axis }
-  /** The drawing to finish, in `bench/shapes.ts`. */
-  shape?: string
-  /** The board of pegs to fill, in `bench/boards.ts`. */
-  gears?: string
-  /** Nothing for the sixty on the pegboard. */
-  set?: SetId
-  /** Who puts it in the notebook, when it is not somebody asking: you noticed it, or it came with a side quest, a letter or a scene. */
-  comesFrom?: 'you' | 'quest' | 'letter' | 'scene'
-}
 
 /** Made only to sell: cable clips, plant pots, dragon eggs and the like. Nobody's job, and always in demand. */
 export interface Everyday {
@@ -221,7 +169,7 @@ export interface Print {
   /** A part, or one of the everyday things. */
   part: string
   plastic: PlasticId
-  /** The box it goes in, by id, or `stall` for the Saturday box. Nothing when it is for whoever asked. */
+  /** The box it goes in, by id, `stall` for the Saturday box, or `big-day`. Nothing when it is for whoever asked. */
   for?: string
   /** The workbench it is waiting on. Nothing when it is by your own printers. */
   bench?: BenchId
@@ -350,6 +298,32 @@ export type Won = 'duck' | 'egg' | 'finish' | 'card' | 'nothing'
 /** The last go you had on one of them. There is no `won` while you still have a try left. */
 export interface Go { day: number, tries: number, won?: Won }
 
+/** What you have had to do with one of the big days. */
+export interface BigDaySoFar {
+  /** The last year you went, and 0 when you never have. */
+  year: number
+  /** How it went, as its set-up names it: one of its `ends`. */
+  went?: string
+  /** What place you came, or how many you got right, for a day that has a number. */
+  place?: number
+  /** What you chose, for a day that has a choice worth remembering. */
+  answer?: string
+  /** You have started and not finished. What is written down is how it would end if you walked off now. */
+  isGoing?: true
+  /** There is nothing left to do but hear how it went: the gravy is poured, and the page was never shut. Only while `isGoing`. */
+  isOver?: true
+  /** Where its page had got to, in shorthand of its own, so that it carries on from there if the app was shut. Only while `isGoing`. */
+  bookmark?: string
+  /** The last year somebody told you about it. */
+  heard?: number
+  /** Everybody who has said the one thing they had to say to you, and the year it was. */
+  told?: { year: number, who: Who[] }
+  /** What each of them has told you about, in every year there has been, the latest last. It is how nobody says a thing twice while there is something else. */
+  said?: Partial<Record<Who, string[]>>
+  /** What you printed for it last, and the year it was for. */
+  made?: { year: number, item: string }
+}
+
 /** The whole state of a game. If it is not in here, it does not survive closing the app. */
 export interface Save {
   version: 2
@@ -449,8 +423,8 @@ export interface Save {
   patsWindow: (string | null)[]
   /** Pinned to the notice board. */
   cards: Card[]
-  /** The big days you went to: the last year you did, and how it went. */
-  bigDays: Record<string, { year: number, place?: number, answer?: string }>
+  /** The big days, by id. What is in one is in `rules/big-day-prints.ts`. */
+  bigDays: Record<string, BigDaySoFar>
   /** The picture on your lantern: a hundred thicknesses, row by row. Empty until you draw one. */
   lantern: string
   /** Plans for the village: what you have put in, and the day each was built. */

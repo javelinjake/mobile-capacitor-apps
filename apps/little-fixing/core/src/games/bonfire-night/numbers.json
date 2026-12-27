@@ -1,0 +1,33 @@
+{
+  "places": 10,
+  "half": 5,
+  "mostlyFrom": 3,
+  "kinds": ["fountain", "wheel", "candle", "rocket", "willow", "crackler", "whistler"],
+  "extras": ["fountain", "wheel", "candle", "rocket", "willow", "crackler"],
+  "quiet": ["fountain", "wheel", "willow"],
+  "numberFour": 4,
+  "middle": [5, 6],
+  "asked": 5,
+  "askers": [
+    { "who": "Wren", "wants": "early" },
+    { "who": "Tomasz", "wants": "late" },
+    { "who": "Bex", "wants": "before" },
+    { "who": "Arthur", "wants": "never-two" },
+    { "who": "Pat", "wants": "together" },
+    { "who": "Joyce", "wants": "first" },
+    { "who": "Fitz", "wants": "last" },
+    { "who": "Len", "wants": "number-four" },
+    { "who": "Mags", "wants": "after-whistler" },
+    { "who": "Dov", "wants": "whistler-middle" }
+  ],
+  "colours": {
+    "fountain": ["gold", "silver"],
+    "wheel": ["green", "red", "violet"],
+    "candle": ["red", "green", "blue"],
+    "rocket": ["red", "green", "blue", "violet"],
+    "willow": ["gold"],
+    "crackler": ["silver", "gold"],
+    "whistler": ["silver"]
+  },
+  "keepers": ["Kit", "Mags", "Dov", "Joyce"]
+}
