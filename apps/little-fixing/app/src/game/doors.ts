@@ -46,7 +46,7 @@ export function createDoors({ now, walker, cast, fade, tram, look, playDue }: Ar
 
     /** You have walked into this tile. True when it was a door, and you are on your way through it. */
     goThrough(tile: Tile): boolean {
-      const door = doorOn(now.room, tile)
+      const door = doorOn(now.room, now.save, tile)
       if (!door || door.shut?.(now.save))
         return false
       fadeThrough(() => enter(door.to))

@@ -1,7 +1,7 @@
 import type { Room, Save, Tile } from '../src'
 import { describe, expect, it } from 'vitest'
-import { ahead, isFree, isThere, ROOM_OF, rooms, scenes, village, waysFrom, whoIsIn } from '../src'
-import { fitted, printers, saveWith } from './save-with'
+import { ahead, doorsOf, isFree, isThere, ROOM_OF, rooms, scenes, village, waysFrom, whoIsIn } from '../src'
+import { allPlans, fitted, printers, saveWith } from './save-with'
 
 /**
  * Wherever you are standing when somebody comes and stands beside you, or something turns up, there is a way out. Not on
@@ -41,7 +41,7 @@ const everyTile = ({ width, height }: Room) => Array.from({ length: width * heig
 /** Every tile you could walk out from, by any door that is open. */
 function withAWayOut(room: Room, save: Save, isClear: (tile: Tile) => boolean): Set<string> {
   const out = new Set<string>()
-  const byTheDoors = room.doors.filter(({ shut }) => !shut?.(save)).flatMap(({ at }) => at.flatMap(around)).filter(isClear)
+  const byTheDoors = doorsOf(room, save).filter(({ shut }) => !shut?.(save)).flatMap(({ at }) => at.flatMap(around)).filter(isClear)
   for (const tile of byTheDoors) {
     if (!out.has(name(tile)))
       waysFrom(room, isClear, tile).tiles.forEach(other => out.add(name(other)))
@@ -72,6 +72,17 @@ describe('wherever you are standing', () => {
   it.each([0, 5, 15, 26, 34, 43, 50, 55, 60])('nobody, and nothing that turns up, shuts you in with %s parts in', (count) => {
     // 1. Set up: four days of the week, half hour by half hour
     const saves = through(stage(count), 58, 61, 62, 63)
+
+    // 2. Do one thing: look in every room for somewhere you could be, with no way to any door
+    const stuck = withDoors.flatMap(room => shutIn(room, saves))
+
+    // 3. Check: there is nowhere
+    expect(stuck).toEqual([])
+  })
+
+  it.each(['pegs', 'half', 'done'] as const)('nobody, and nothing that goes up on the board, shuts you in with all twelve of the village plans at “%s”', (begun) => {
+    // 1. Set up: everything mended, with every plan this far on, and four days of the week, half hour by half hour
+    const saves = through(stage(60, { plans: allPlans(begun) }), 65, 68, 69, 70)
 
     // 2. Do one thing: look in every room for somewhere you could be, with no way to any door
     const stuck = withDoors.flatMap(room => shutIn(room, saves))

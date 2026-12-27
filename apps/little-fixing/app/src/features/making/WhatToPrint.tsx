@@ -1,16 +1,20 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { boxPays, find, findItem, isUnsigned, madeInWords, noteFor, pounds, village } from '@ld/little-fixing-core'
+import { find, findItem, isUnsigned, madeInWords, planItIsFor, pounds, village } from '@ld/little-fixing-core'
 import { Icon } from '@/components/Icon'
-import { listOf } from '@/lib/several'
+import { boxFrom, listOf } from '@/lib/several'
 import { titleOf, whyNotPrint } from './wanted'
 import { shortReason } from './words'
 
-const GROUPS: { for: Wanted['for'][], title: string }[] = [
-  { for: ['job'], title: 'Somebody asked' },
-  { for: ['plate'], title: 'Laid out already' },
-  { for: ['box', 'big'], title: 'Boxes' },
-  { for: ['stall'], title: 'For the stall' },
+const isForAPlan = ({ box }: Wanted) => box !== undefined && planItIsFor(box.id) !== null
+const isFor = (...these: Wanted['for'][]) => (thing: Wanted) => these.includes(thing.for) && !isForAPlan(thing)
+
+const GROUPS: { has: (thing: Wanted) => boolean, title: string }[] = [
+  { has: isFor('job'), title: 'Somebody asked' },
+  { has: isFor('plate'), title: 'Laid out already' },
+  { has: isFor('box', 'big'), title: 'Boxes' },
+  { has: isForAPlan, title: 'For the village' },
+  { has: isFor('stall'), title: 'For the stall' },
 ]
 
 /** Everything there is to print, by who it is for. Choosing one goes back to the page with that on it. */
@@ -21,8 +25,8 @@ export function WhatToPrint({ save, at, things, chosen, onChoose }: {
   chosen: Wanted
   onChoose: (thing: Wanted) => void
 }) {
-  return GROUPS.map(({ for: whoFor, title }) => {
-    const group = things.filter(thing => whoFor.includes(thing.for))
+  return GROUPS.map(({ has, title }) => {
+    const group = things.filter(has)
     return group.length === 0
       ? null
       : (
@@ -69,5 +73,5 @@ function forWhom(save: Save, { item, items, for: whoFor, box, count }: Wanted): 
   }
   if (whoFor === 'plate')
     return listOf(village, items)
-  return box ? `${noteFor(box).from}, ${pounds(boxPays(box))}` : `${count === 0 ? 'None' : count} in the box, ${pounds(findItem(village, item).sells)}`
+  return box ? boxFrom(box) : `${count === 0 ? 'None' : count} in the box, ${pounds(findItem(village, item).sells)}`
 }

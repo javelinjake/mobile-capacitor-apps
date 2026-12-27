@@ -57,7 +57,7 @@ function livedIn(): Save {
     cards: [{ id: 'card-1', who: 'Pat', item: 'gate-handle', count: 2, finish: 'silk', day: 12, pays: 14, note: 3 }],
     bigDays: { 'mending-morning': { year: 1, place: 8 }, 'marrow-show': { year: 1, answer: 'said so' } },
     lantern: '0123'.repeat(25),
-    plans: { bench: { money: 40, prints: 2 } },
+    plans: { bench: { money: 40, prints: 2, made: { 'plan-slat': 3 } }, plinth: { money: 1500, prints: 30, made: { 'plan-tile': 12, 'plan-bracket': 10, 'plan-slat': 8 }, choice: 'cat', day: 6 } },
     letters: [{ id: 'chapter:other-light', day: 6, isRead: true }],
     flashes: { letters: 'HELO', said: { hello: { day: 12, answer: 'HELLO' } } },
     daily: { date: '2026-12-25', count: 3 },

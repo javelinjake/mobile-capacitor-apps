@@ -1,7 +1,7 @@
 import type { SkillId } from '@ld/little-fixing-core'
 import type { Wanted } from './wanted'
 import type { PageProps } from '@/components/page-props'
-import { boxPays, knackOf, madeInWords, momentFor, plateBack, plateMinutes, platesLaid, plateStarted, pounds, theGoodWay, told, toSettleOn, village, whyNotPlate } from '@ld/little-fixing-core'
+import { boxPays, knackOf, madeInWords, momentFor, planItIsFor, plateBack, plateMinutes, platesLaid, plateStarted, pounds, theGoodWay, told, toSettleOn, village, whyNotPlate } from '@ld/little-fixing-core'
 import { useState } from 'react'
 import { Icon } from '@/components/Icon'
 import { Panel } from '@/components/Panel'
@@ -72,7 +72,7 @@ export function BoxToPrint({ page: at, shown: { save }, style, play, wanted, onO
     >
       <div className="lf-making">
         {box ? <p className="text-clue">{whoWants(village, save, wanted)}</p> : null}
-        <p>{box ? `${pounds(boxPays(box))} once it’s posted. All in ${box.plastic}, and you’ve ${enough(save.spools[box.plastic], items.length)}.` : `All in ${madeInWords(village, plate!)}. ${told.howLong(plateMinutes(village, save, plate!.things))}, whatever’s on it.`}</p>
+        <p>{box ? `${planItIsFor(box.id) ? '' : `${pounds(boxPays(box))} once it’s posted. `}All in ${box.plastic}, and you’ve ${enough(save.spools[box.plastic], items.length)}.` : `All in ${madeInWords(village, plate!)}. ${told.howLong(plateMinutes(village, save, plate!.things))}, whatever’s on it.`}</p>
         {box && items.length < box.pieces.length ? <p>{`${items.length} of the ${box.pieces.length} still to lay out.`}</p> : null}
         {reason
           ? (

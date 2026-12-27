@@ -1,5 +1,5 @@
 import type { BenchId, Box, FinishId, Laying, PlasticId, Plate, Save, ToLay, Village, WhyNot } from '@ld/little-fixing-core'
-import { boxesToLay, canHaveAFinish, countInTheBox, everyPart, fillForMe, findItem, finishesLeft, FOR_THE_STALL, forSale, hasStall, jobMinutes, plateMinutes, repairsToLay, restOf, saleMinutes, salePlastic, stallThings, stillToLay, stillToPrint, uses, whyNot, whyNotPlate, whyNotSale } from '@ld/little-fixing-core'
+import { boxesToLay, canHaveAFinish, countInTheBox, everyPart, fillForMe, findItem, finishesLeft, FOR_THE_STALL, forSale, hasStall, jobMinutes, planBoxes, plateMinutes, repairsToLay, restOf, saleMinutes, salePlastic, stallThings, stillToLay, stillToPrint, uses, whyNot, whyNotPlate, whyNotSale } from '@ld/little-fixing-core'
 import { boxName } from '@/lib/several'
 
 /** What there is to print, and why a thing cannot be. The rules decide all of it; this only asks them. */
@@ -33,14 +33,14 @@ export interface Wanted {
   count: number
 }
 
-/** Everything wanted, the most wanted first: whoever asked, then whatever is laid out, every box, and the things for the stall. */
+/** Everything wanted, the most wanted first: whoever asked, then whatever is laid out, every box, the village plans you have begun, and the things for the stall. */
 export function toPrint(village: Village, save: Save, { bench }: At): Wanted[] {
   const jobs = save.asked.flatMap((item): Wanted[] => {
     const count = stillToPrint(village, save, item)
     return count > 0 ? [{ id: `job ${item}`, item, items: [item], for: 'job', count }] : []
   })
   // The travelling printer is only for jobs, next to the job.
-  return bench ? jobs : [...jobs, ...laidOut(save), ...boxed(village, save), ...forTheStall(village, save)]
+  return bench ? jobs : [...jobs, ...laidOut(save), ...boxed(village, save, boxesToLay(save)), ...boxed(village, save, planBoxes(save)), ...forTheStall(village, save)]
 }
 
 function laidOut(save: Save): Wanted[] {
@@ -51,8 +51,8 @@ function laidOut(save: Save): Wanted[] {
 }
 
 /** What is left of each box, the one that has waited longest first. Only one from an older game can have anything big in it. */
-function boxed(village: Village, save: Save): Wanted[] {
-  return boxesToLay(save).flatMap((box): Wanted[] => {
+function boxed(village: Village, save: Save, boxes: readonly Box[]): Wanted[] {
+  return boxes.flatMap((box): Wanted[] => {
     const items = restOf(village, save, box).map(({ item }) => item)
     const big = stillToLay(save, box).filter(item => !items.includes(item))
     return [

@@ -1,0 +1,29 @@
+{
+  "halfWay": 0.5,
+  "handfuls": [20, 50, 100],
+  "band": { "days": ["Wednesday", "Sunday"], "from": 1140, "until": 1260 },
+  "sitting": { "from": 540, "until": 1140 },
+  "sliding": { "from": 900, "until": 1080 },
+  "pieces": [
+    { "id": "plan-peg", "name": "Peg", "block": [1, 1, 1] },
+    { "id": "plan-clip", "name": "Clip", "block": [2, 1, 1] },
+    { "id": "plan-slat", "name": "Slat", "block": [3, 1, 1] },
+    { "id": "plan-foot", "name": "Foot", "block": [1, 1, 2] },
+    { "id": "plan-tile", "name": "Tile", "block": [2, 2, 1] },
+    { "id": "plan-bracket", "name": "Bracket", "block": [2, 1, 2] }
+  ],
+  "list": [
+    { "id": "bench", "money": 120, "plastic": "PETG", "pieces": { "plan-slat": 4, "plan-foot": 2 } },
+    { "id": "vane", "money": 150, "plastic": "ASA", "pieces": { "plan-slat": 2, "plan-foot": 1, "plan-clip": 1 } },
+    { "id": "lights", "money": 200, "plastic": "PETG", "pieces": { "plan-clip": 8, "plan-bracket": 4 } },
+    { "id": "roof", "money": 220, "plastic": "ASA", "pieces": { "plan-tile": 5, "plan-bracket": 3 } },
+    { "id": "beds", "money": 260, "plastic": "PETG", "pieces": { "plan-slat": 6, "plan-foot": 4 } },
+    { "id": "coat", "money": 300, "plastic": "ASA", "pieces": { "plan-tile": 4, "plan-slat": 2 } },
+    { "id": "slide", "money": 350, "plastic": "TPU", "pieces": { "plan-tile": 6, "plan-bracket": 4 } },
+    { "id": "stones", "money": 400, "plastic": "ASA", "pieces": { "plan-tile": 8, "plan-peg": 4 } },
+    { "id": "bandstand", "money": 500, "plastic": "ASA", "pieces": { "plan-foot": 6, "plan-slat": 6, "plan-bracket": 4 } },
+    { "id": "path", "money": 600, "plastic": "PETG", "pieces": { "plan-clip": 8, "plan-peg": 6 } },
+    { "id": "small-village", "money": 900, "plastic": "PLA", "pieces": { "plan-peg": 8, "plan-foot": 8, "plan-tile": 4, "plan-clip": 4 } },
+    { "id": "plinth", "money": 1500, "plastic": "Nylon", "pieces": { "plan-tile": 12, "plan-bracket": 10, "plan-slat": 8 }, "choices": ["gate-handle", "tram", "cat"] }
+  ]
+}

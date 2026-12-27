@@ -2,7 +2,7 @@ import type { Standing, Thing } from '../places/types'
 import type { AreaId, PlaceId, Save, Village } from '../rules/types'
 import type { Tile } from '../rules/walk'
 import type { Spot, Tiles, Walk } from './walks'
-import { beside, isFree } from '../places/looking'
+import { beside, doorsOf, isFree } from '../places/looking'
 import { whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
 import { everyPart, find } from '../rules/items'
@@ -133,7 +133,7 @@ export function mapWalks(village: Village, end: Save, rough: Walk): Walk {
         if (!best || total.outside + total.inside < best.outside + best.inside)
           best = total
       }
-      for (const door of rooms[room].doors) {
+      for (const door of doorsOf(rooms[room], save)) {
         const way = across(room, at, door.at)
         const next = rooms[door.to.room].entrances[door.to.entrance]
         if (way !== null && next && !door.shut?.(save))

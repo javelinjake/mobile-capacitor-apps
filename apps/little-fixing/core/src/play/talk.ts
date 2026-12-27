@@ -17,6 +17,7 @@ import { kindly } from './bench'
 import { isNear } from './down-the-line'
 import { jobState } from './job-state'
 import { partyTalk } from './party'
+import { thanksFor } from './plans'
 import { questGiveLabel, questReminders, talkQuest, waitsToHear } from './quests'
 import { playScene, sceneWith } from './scenes'
 
@@ -67,6 +68,10 @@ export function talkTo(village: Village, save: Save, who: Who): Outcome {
   const quest = talkQuest(village, save, who)
   if (quest)
     return quest
+
+  const thanks = thanksFor(save, who)
+  if (thanks)
+    return thanks
 
   const turn = save.day * 5 + Math.floor(save.minute / 7)
   const reminders = [...jobs.map(id => reminder(village, save, id)), ...questReminders(village, save, who)]

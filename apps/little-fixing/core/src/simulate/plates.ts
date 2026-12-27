@@ -11,6 +11,7 @@ import { fillForMe, layOut, nextPlateFor, repairsToLay, restOf, startPlate, theG
 import { ownPrinters, plateSize } from '../rules/printers'
 import { hasStall, startSale } from '../rules/printing'
 import { plasticFor } from './kinds'
+import { boxesForPlans } from './plans'
 
 /** What each kind of player does about boxes: how they lay them out, and when a plate goes on. */
 
@@ -79,14 +80,20 @@ function startQueue(village: Village, save: Save): Save {
 
 /** Boxes, oldest first, as long as there is a printer for the first plate of each. A big thing in one goes on by itself. */
 export function startBoxes(village: Village, save: Save, kind: Kind): Save {
-  if (kind.plates === 'none')
+  if (kind.plates === 'none' && !kind.buildsPlans)
     return save
   let after = startQueue(village, save)
-  for (const box of boxesToLay(save)) {
+  for (const box of kind.plates === 'none' ? [] : boxesToLay(save)) {
     if (printersForPlates(village, after).length <= after.plates.length)
       return after
     after = startBigThings(village, after, box)
     after = startQueue(village, layOut(village, after, affordable(after, platesFor(village, after, kind, box))))
+  }
+  // Nobody is waiting for these, so they go on what is left.
+  for (const box of boxesForPlans(after, kind).filter(one => stillToLay(after, one).length > 0)) {
+    if (printersForPlates(village, after).length <= after.plates.length)
+      return after
+    after = startQueue(village, layOut(village, after, affordable(after, fillForMe(village, after, box, 'small'))))
   }
   return after
 }

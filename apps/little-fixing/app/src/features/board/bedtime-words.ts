@@ -6,9 +6,12 @@ import { bigDayOn, clockWords, DAY_STARTS, dayName, findItem, FULL_DAY, hasPierS
 const number = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`
 /** What was in the ledger’s own words: "Spool of ASA", "Backpack", "The works, bay 1". */
 function bought(name = 'Something', count: number) {
+  // There is only the one of it, however many times you put something in.
+  if (/^(?:The|Your) /.test(name))
+    return name
   if (count > 1)
     return `${count} ${name.replace(/^Spool/, 'spools').replace(/^\w+ printer$/, words => `${words.toLowerCase()}s`)}`
-  return /^(?:The|Your) /.test(name) ? name : `A ${name[0]!.toLowerCase()}${name.slice(1)}`
+  return `A ${name[0]!.toLowerCase()}${name.slice(1)}`
 }
 
 const LINES: Record<Entry['what'], (entry: Entry) => string> = {

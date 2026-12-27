@@ -1,4 +1,5 @@
 import type { Beach } from '../rules/beach'
+import type { PlanId } from '../rules/plan-list'
 import type { AreaId, BenchId, PlaceId, Save, Seller, Village, VillageId } from '../rules/types'
 import type { Direction, Tile } from '../rules/walk'
 import type { When } from '../story/when'
@@ -69,6 +70,8 @@ export type Use
     | { kind: 'kerb', from: 'kerb' | 'skip' } | { kind: 'workbench' }
   /** Inside the front door, where letters come. And the light across the water, out of the lens room window. */
     | { kind: 'mat' } | { kind: 'light' }
+  /** The board of village plans in the post office, and the place where each of them goes up. */
+    | { kind: 'plans' } | { kind: 'plan', plan: PlanId }
 
 export interface Thing {
   /** Its own in this room. */
@@ -98,6 +101,8 @@ export interface Door {
   /** What it is until you buy it, when that is not the same: "The empty shop". */
   forSale?: string
   shut?: (save: Save) => Shut | null
+  /** There only while this is so: until then it is a bit of hedge, or the sea. */
+  when?: (save: Save) => boolean
 }
 
 /** Where somebody stands, and which way they look. */

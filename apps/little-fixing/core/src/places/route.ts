@@ -4,7 +4,7 @@ import type { Neighbour } from './looking'
 import type { Door, Room, RoomId } from './types'
 import { isVillage, RAILCAR_HOME } from '../rules/villages'
 import { waysFrom } from '../rules/walk'
-import { beside, isFree, ownTiles } from './looking'
+import { beside, doorsOf, isFree, ownTiles } from './looking'
 import { whereIs, whoIsIn } from './people'
 import { rooms } from './rooms'
 
@@ -23,7 +23,7 @@ export function doorTowards(save: Save, from: RoomId, to: RoomId): Door | null {
   const cameBy = new Map<RoomId, Door | null>([[from, null]])
   const queue = [from]
   for (const id of queue) {
-    for (const door of rooms[id].doors) {
+    for (const door of doorsOf(rooms[id], save)) {
       const next = door.to.room
       if (cameBy.has(next) || door.shut?.(save))
         continue
@@ -66,7 +66,7 @@ function goalTiles(room: Room, save: Save, goal: Goal, people: readonly Neighbou
   if ('who' in goal)
     return people.filter(({ who }) => who === goal.who).map(({ at }) => at)
   if ('door' in goal)
-    return room.doors.find(({ to }) => to.room === goal.door)?.at ?? []
+    return doorsOf(room, save).find(({ to }) => to.room === goal.door)?.at ?? []
   const thing = room.things.find(({ id }) => id === goal.thing)
   return thing ? ownTiles(room, save, thing) : []
 }

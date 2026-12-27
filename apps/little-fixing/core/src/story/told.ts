@@ -2,6 +2,7 @@ import type { GearId, PlaceId, Save } from '../rules/types'
 import type { Line } from './types'
 import { clockWords } from '../clock'
 import { pounds } from '../money'
+import { boardIsUp } from './plans'
 import { tell, voice } from './say'
 import { LONGEST_LINE } from './types'
 
@@ -262,6 +263,7 @@ export const first = {
   sheet: [tell('An engine, over by the station. It coughs, and keeps going. A loudspeaker says “I repeat: it has started.”')],
   railcar: [tell('An hour there, and an hour back. It goes from eight until six, and the last one home always waits.')],
   lane: [tell('It’s Wednesday. There’s a table for you in the lane at Much Rattling. Bring the box, on the railcar.')],
+  plans: [tell(boardIsUp)],
   haggle: [tell('Stick to the ticket, knock a bit off, or tell them whose it was. There’s no wrong answer.')],
 } satisfies Record<string, Line[]>
 

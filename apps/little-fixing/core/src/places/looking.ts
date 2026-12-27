@@ -30,8 +30,11 @@ export function isThere(save: Save, thing: Thing): boolean {
   return thing.use.kind !== 'printer' || printerAt(save, thing.use.slot) !== undefined
 }
 
-export function doorOn(room: Room, tile: Tile): Door | null {
-  return room.doors.find(door => has(door.at, tile)) ?? null
+/** The ways out there are today. A path nobody has finished yet goes nowhere. */
+export const doorsOf = (room: Room, save: Save): Door[] => room.doors.filter(({ when }) => !when || when(save))
+
+export function doorOn(room: Room, save: Save, tile: Tile): Door | null {
+  return room.doors.find(door => has(door.at, tile) && (!door.when || door.when(save))) ?? null
 }
 
 /** What to call a door: the shop is only "Your shop" once you have bought it. */
@@ -55,7 +58,7 @@ export function targetOn(room: Room, save: Save, tile: Tile, people: readonly Ne
   const thing = thingOn(room, save, tile)
   if (thing)
     return { thing }
-  const door = doorOn(room, tile)
+  const door = doorOn(room, save, tile)
   return door?.shut?.(save) ? { door } : null
 }
 
@@ -97,7 +100,7 @@ export interface Walk {
   then: 'press' | 'step' | null
 }
 
-const tappedDoor = (room: Room, tapped: Tile) => room.doors.find(door => has(door.at, tapped) || has(door.tap, tapped))
+const tappedDoor = (room: Room, save: Save, tapped: Tile) => doorsOf(room, save).find(door => has(door.at, tapped) || has(door.tap, tapped))
 
 /**
  * Where a tap takes you. A thing, a person or a shut door: the nearest tile beside it, turned to face it, and A is
@@ -110,7 +113,7 @@ export function walkTo(room: Room, save: Save, from: Tile, tapped: Tile, people:
     const walk = beside(ways, tilesOf(room, save, target, people))
     return walk ? { ...walk, then: 'press' } : nearestTo(ways, tapped)
   }
-  const door = tappedDoor(room, tapped)
+  const door = tappedDoor(room, save, tapped)
   if (door) {
     const walk = beside(ways, door.at)
     return walk ? { ...walk, then: 'step' } : nearestTo(ways, tapped)
@@ -135,13 +138,13 @@ function tappedTarget(room: Room, save: Save, tapped: Tile, people: readonly Nei
   const thing = on && 'thing' in on ? on.thing : room.things.find(candidate => has(candidate.tap, tapped) && isThere(save, candidate))
   if (thing)
     return isCleared(save, thing) && !(thing.use.kind === 'part' && save.asked.includes(thing.use.part)) ? null : { thing }
-  const door = tappedDoor(room, tapped)
+  const door = tappedDoor(room, save, tapped)
   return door?.shut?.(save) ? { door } : null
 }
 
 /** Nobody there, nothing to use and no door: a tap on it could only mean "stand here". */
 export function isOpenGround(room: Room, save: Save, tapped: Tile, people: readonly Neighbour[]): boolean {
-  return !tappedTarget(room, save, tapped, people) && !tappedDoor(room, tapped)
+  return !tappedTarget(room, save, tapped, people) && !tappedDoor(room, save, tapped)
 }
 
 /** The shortest walk to a tile beside any of these, turned to face it. */

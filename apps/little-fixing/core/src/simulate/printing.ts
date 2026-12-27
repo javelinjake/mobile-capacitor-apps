@@ -11,6 +11,7 @@ import { canHaveAFinish, FOR_THE_STALL, hasStall, startSale, whyNotSale } from '
 import { stallSells } from '../rules/rewards'
 import { startJob } from './bench'
 import { plasticFor } from './kinds'
+import { boxesForPlans } from './plans'
 import { idlePrinters, printersForPlates, startBoxes, startForStall } from './plates'
 import { isForLater } from './trips'
 
@@ -109,7 +110,7 @@ export function plasticWanted(village: Village, save: Save, kind: Kind): Record<
     wanted[plasticFor(village, kind, id)] += stillToPrint(village, save, id) * uses(find(village, id))
   for (const { plastic, finish, things } of save.plates)
     wanted[plastic] += finish ? 0 : things.length
-  for (const box of kind.plates === 'none' ? [] : boxesToLay(save))
+  for (const box of [...kind.plates === 'none' ? [] : boxesToLay(save), ...boxesForPlans(save, kind)])
     wanted[box.plastic] += plasticToFinish(village, save, box)
   // With no box to fill the corners of, the stall is stocked with whatever sells for most.
   if (kind.plates === 'none' && hasStall(save))

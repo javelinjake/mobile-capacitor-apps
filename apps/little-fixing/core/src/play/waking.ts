@@ -5,6 +5,7 @@ import { bigDayOn } from '../rules/big-days'
 import { onTheStep } from '../rules/deliveries'
 import { hasHeard, newsAtHome } from '../rules/house'
 import { hasCracked } from '../rules/jobs'
+import { arePlansOut } from '../rules/plans'
 import { broughtBy } from '../rules/regulars'
 import { isStallEarly, pitchToday } from '../rules/stall'
 import { hasBeenTo, railcarRuns, villages } from '../rules/villages'
@@ -89,6 +90,8 @@ function somethingNew(village: Village, save: Save): Outcome {
     return firstTime(save, 'crack')
   if (railcarRuns(save) && !hasBeenOut(save) && !save.seen.includes('first-sheet'))
     return firstTime(save, 'sheet')
+  if (arePlansOut(save) && !save.seen.includes('first-plans'))
+    return firstTime(save, 'plans')
   const pitch = pitchToday(save)
   if (pitch?.area === 'pier' && isStallEarly(save.day))
     return { save, says: told.stallEarly(bigDayOn(save.day)!.name, pitch.opens, pitch.closes) }

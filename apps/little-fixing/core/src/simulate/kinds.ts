@@ -37,6 +37,8 @@ export interface Kind {
   takesThingsApart?: true
   /** Stays on after the ending, and sees every chapter there is through to the end. */
   followsChapters?: true
+  /** Stays on after the ending, and builds everything on the board in the post office. */
+  buildsPlans?: true
 }
 
 const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, travels: false, picks: 'right', finds: false, bench: 'neat', plates: 'well', ordersAhead: false, goesToTheBeach: false, hasAGo: false }
@@ -96,6 +98,9 @@ export const ALWAYS_WRONG: Kind = { ...everything, name: 'Always picks the wrong
 
 /** Everything, and then whatever comes after the ending. */
 export const STAYS_FOR_MORE: Kind = { ...everything, name: 'Stays for the next chapter', followsChapters: true }
+
+/** Everything, and then all twelve of the village plans. */
+export const BUILDS_THE_PLANS: Kind = { ...everything, name: 'Builds all twelve village plans', buildsPlans: true }
 
 /** The ending, and everything it waits for. Not the same as everything anybody has to do to get there: see `whoAsks`. */
 export function storyParts(village: Village): Set<string> {
