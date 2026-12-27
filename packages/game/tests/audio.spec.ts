@@ -6,10 +6,11 @@ function fakeContext() {
   const gains: Array<{ gain: { value: number } }> = []
   const context = {
     state: 'suspended',
+    currentTime: 0,
     destination: {},
     resume: vi.fn(async () => { context.state = 'running' }),
     createGain: () => {
-      const node = { gain: { value: 1 }, connect: (target: unknown) => target }
+      const node = { gain: { value: 1, setTargetAtTime: () => {} }, connect: (target: unknown) => target }
       gains.push(node)
       return node
     },
@@ -20,6 +21,7 @@ function fakeContext() {
         started: 0,
         stopped: 0,
         connect: (target: unknown) => target,
+        addEventListener: () => {},
         start() {
           node.started++
         },
@@ -44,7 +46,40 @@ function setup() {
   return { ...fake, loadBuffer, manager, sfxChannel: fake.gains[0], musicChannel: fake.gains[1] }
 }
 
+/** One more setup, with the same effect giving way to itself. */
+function setupOneOfEach() {
+  const fake = fakeContext()
+  const manager = createAudioManager(sources, { context: fake.context, loadBuffer: async () => ({}) as AudioBuffer, oneOfEach: true })
+  return { ...fake, manager }
+}
+
 describe('audio manager', () => {
+  it('has one of each effect at a time when asked to, and leaves the others alone', async () => {
+    // 1. Set up: two different effects going
+    const { manager, sources: nodes } = setupOneOfEach()
+    await manager.playSfx('tap')
+    await manager.playSfx('goal')
+
+    // 2. Do one thing: play the first again
+    await manager.playSfx('tap')
+
+    // 3. Check: only the first one was stopped
+    expect(nodes.map(({ stopped }) => stopped)).toEqual([1, 0, 0])
+  })
+
+  it('does not play an effect that was switched off while it was loading', async () => {
+    // 1. Set up: an effect on its way
+    const { manager, sources: nodes } = setup()
+    const playing = manager.playSfx('tap')
+
+    // 2. Do one thing: switch effects off before it arrives
+    manager.setSfxEnabled(false)
+    await playing
+
+    // 3. Check: nothing started
+    expect(nodes.filter(({ started }) => started > 0)).toEqual([])
+  })
+
   it('resumes the context on the first tap, and only once while it is running', async () => {
     const { manager, resume } = setup()
     await manager.unlock()

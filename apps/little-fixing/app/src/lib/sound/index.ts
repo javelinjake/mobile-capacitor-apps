@@ -52,7 +52,9 @@ export function createSound(makeContext: () => AudioContext | null, roll: () => 
     const effects = createAudioManager({ sfx: Object.fromEntries(Object.keys(DRAWINGS).map(name => [name, name])), music: {} }, {
       context,
       loadBuffer: async (to, name) => synthBuffer(to, drawSmall(name)),
+      oneOfEach: true,
     })
+    effects.setSfxEnabled(scene.settings.hasSound)
     phone = { context, effects, mixer: tryTo(() => createMixer(context, roll)) }
     void drawAhead(effects)
     listen(phone)
@@ -143,6 +145,8 @@ export function createSound(makeContext: () => AudioContext | null, roll: () => 
     },
     setSettings(settings: Partial<Settings>) {
       scene.settings = { ...scene.settings, ...settings }
+      // Whatever is half way through goes quiet as well, and not only what would have come next.
+      phone?.effects.setSfxEnabled(scene.settings.hasSound)
       update()
       settle()
     },
