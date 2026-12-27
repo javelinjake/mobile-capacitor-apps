@@ -2,18 +2,19 @@ import type { Answer, Customer, Pitch, Save } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
 import type { Spot } from '@/features/board/stall-words'
 import type { Evening } from '@/game/evening'
-import { copyKey, keepBack, onTheTableTonight, openPitch, pitchToday, pounds, stallClosed, village, whoMinds } from '@ld/little-fixing-core'
+import { copyKey, heardAbout, keepBack, onTheTableTonight, openPitch, pitchToday, pounds, saidOfTheFront, stallClosed, village, whoMinds } from '@ld/little-fixing-core'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
+import { AtTheFront } from '@/features/board/AtTheFront'
 import { LayingOut } from '@/features/board/LayingOut'
 import { MovingPicture } from '@/features/board/MovingPicture'
 import { PicturePage } from '@/features/board/PicturePage'
 import { STALL } from '@/features/board/stall-size'
-import { answersFor, asking, mightBeAPresent, onTheTable, replying, SEEN, tableWords, tally, toChooseFrom, unsold } from '@/features/board/stall-words'
+import { answersFor, asking, leftAtTheFront, mightBeAPresent, onTheTable, replying, SEEN, tableWords, tally, toChooseFrom, unsold } from '@/features/board/stall-words'
 import { TimeTag } from '@/features/handheld/Status'
 
-/** What you are looking at: what is going out, somebody asking, what they said to your answer, or the evening added up. */
-type Step = 'laying-out' | 'asking' | 'said' | 'over'
+/** What you are looking at: what is going out, what goes at the front of it and what came of that, somebody asking, what they said to your answer, or the evening added up. */
+type Step = 'laying-out' | 'front' | 'front-said' | 'asking' | 'said' | 'over'
 
 /** With only the one sort of thing in the box there is nothing to choose, unless you had been keeping it, or it might be a present. */
 const hasAChoice = (save: Save) => toChooseFrom(save).length > 1 || toChooseFrom(save).some(({ key, isOut }) => !isOut || mightBeAPresent(save, key))
@@ -28,7 +29,7 @@ export function StallPanel({ shown: { save }, style, play }: PageProps<'stall'>)
   const main = useRef<HTMLButtonElement>(null)
   // The button you pressed has gone, and whoever is not using a finger would be left nowhere.
   useEffect(() => {
-    if (step === 'said' || step === 'over')
+    if (step === 'said' || step === 'front-said' || step === 'over')
       main.current?.focus()
   }, [step])
 
@@ -37,7 +38,7 @@ export function StallPanel({ shown: { save }, style, play }: PageProps<'stall'>)
     const isNothingOut = toChooseFrom(save).every(({ isOut }) => !isOut)
     const openUp = () => {
       setEvening(play.stall.tonight(save))
-      setStep('asking')
+      setStep(heardAbout(village, save) ? 'front' : 'asking')
     }
     return (
       <PicturePage
@@ -62,6 +63,26 @@ export function StallPanel({ shown: { save }, style, play }: PageProps<'stall'>)
   if (!evening)
     return <Shut style={style} onClose={play.closePage} />
 
+  if (step === 'front') {
+    const choose = (key: string) => {
+      setEvening(play.stall.withFront(save, key))
+      setStep('front-said')
+    }
+    return (
+      <PicturePage
+        key="front"
+        name="stall"
+        title="What’s at the front?"
+        style={style}
+        onClose={play.closePage}
+        picture={<Tonight save={save} evening={evening} at={0} step={step} area={area} />}
+        footer={<button type="button" className="btn btn-outline flex-1" onClick={() => setStep('asking')}>Nothing special</button>}
+      >
+        <AtTheFront save={save} onChoose={choose} />
+      </PicturePage>
+    )
+  }
+
   /** The last answer, or leaving it to whoever minds it, ends the evening: that is when it all goes in the save, and only then. */
   function goOn(next: Evening, to: Step) {
     play.stall.keep(next)
@@ -80,6 +101,18 @@ export function StallPanel({ shown: { save }, style, play }: PageProps<'stall'>)
     style,
     onClose: play.closePage,
     picture: <Tonight save={save} evening={evening} at={at} step={step} area={area} />,
+  }
+
+  if (step === 'front-said') {
+    return (
+      <PicturePage
+        {...page}
+        title={saidOfTheFront(village, save, evening.stall)}
+        footer={<button ref={main} type="button" className="btn btn-primary flex-1" onClick={() => setStep('asking')}>Who’s first?</button>}
+      >
+        <p className="text-lg text-primary">{leftAtTheFront(evening)}</p>
+      </PicturePage>
+    )
   }
 
   if (step === 'over' || !talker || !customer)
@@ -163,7 +196,7 @@ function Shut({ style, onClose }: { style: PageParts['style'], onClose: () => vo
 
 /** They hold it up while they ask. Once you have answered it is theirs, or back on the table. */
 function Tonight({ save, evening, at, step, area }: { save: Save, evening: Evening, at: number, step: Step, area: Pitch['area'] }) {
-  const customer = step === 'over' ? null : evening.people[at] ?? null
+  const customer = step === 'over' || step === 'front' || step === 'front-said' ? null : evening.people[at] ?? null
   const held = step === 'asking' && customer ? at : null
   const table = useMemo(() => onTheTable(evening, held), [evening, held])
   return <Stall save={save} area={area} table={table} customer={customer} holds={held === null ? null : copyKey(evening.stall.talkers[held]!)} />

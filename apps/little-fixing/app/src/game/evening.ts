@@ -1,5 +1,5 @@
 import type { Answer, Customer, Outcome, Save, StallDay, Village } from '@ld/little-fixing-core'
-import { openPitch, pitchToday, stallClosed, stallDay, stallPackedUp, whoStops } from '@ld/little-fixing-core'
+import { eveningWith, openPitch, pitchToday, stallClosed, stallDay, stallPackedUp, whoStops } from '@ld/little-fixing-core'
 
 /**
  * One evening on the stall, or one Wednesday in the lane. It is worked out once, when the page first opens, and nothing goes in the save until
@@ -10,6 +10,8 @@ export interface Evening {
   stall: StallDay
   people: Customer[]
   answers: Answer[]
+  /** What you put at the front, whether it was right or not. */
+  front?: string
   /** Once it is over: how many things went, and what they came to. */
   takings: { sold: number, money: number } | null
 }
@@ -28,13 +30,15 @@ export function createStall(village: Village) {
   const isGood = (save: Save, { stall, answers }: Evening) => stallClosed(village, save, stall, answers).save !== save
 
   /** Whoever comes, for what you have put out. Nobody at all when that is nothing. */
-  function drawn(save: Save): Evening | null {
-    const stall = stallDay(village, save)
-    return stall.talkers.length === 0 ? null : { day: save.day, stall, people: whoStops(village, save, stall.talkers), answers: [], takings: null }
+  function drawn(save: Save, front?: string): Evening | null {
+    const stall = front === undefined ? stallDay(village, save) : eveningWith(village, save, front)
+    return stall.talkers.length === 0 ? null : { day: save.day, stall, people: whoStops(village, save, stall.talkers), answers: [], ...front !== undefined && { front }, takings: null }
   }
 
-  /** Somebody has had an answer tonight, so what is on the table is on the table. */
-  const hasBegun = (save: Save): boolean => evening?.day === save.day && evening.answers.length > 0 && isGood(save, evening)
+  const hasStarted = ({ answers, front }: Evening) => answers.length > 0 || front !== undefined
+
+  /** Somebody has had an answer tonight, or been and had a look at what is at the front, so what is on the table is on the table. */
+  const hasBegun = (save: Save): boolean => evening?.day === save.day && hasStarted(evening) && isGood(save, evening)
 
   /** You leave the rest to whoever minds it, who tells everybody what is on the ticket. */
   function closed(from: Evening, save: Save): Evening {
@@ -50,6 +54,12 @@ export function createStall(village: Village) {
       if (hasBegun(save))
         return evening
       evening = openPitch(save) ? drawn(save) : null
+      return evening
+    },
+
+    /** This is at the front, and there is no thinking again: they have seen it. */
+    withFront(save: Save, front: string): Evening | null {
+      evening = openPitch(save) ? drawn(save, front) : null
       return evening
     },
 
@@ -70,7 +80,7 @@ export function createStall(village: Village) {
       if (evening?.day !== save.day)
         return null
       // You may have changed your mind about what goes out, if nobody had their answer yet.
-      const tonight = evening.answers.length > 0 ? evening : drawn(save)
+      const tonight = hasStarted(evening) ? evening : drawn(save)
       if (!tonight)
         return null
       const outcome = stallPackedUp(village, save, tonight.stall, tonight.answers)
@@ -94,4 +104,4 @@ export function createStall(village: Village) {
 
 export type StallKeeper = ReturnType<typeof createStall>
 /** As much of it as the page needs. */
-export type Stall = Pick<StallKeeper, 'hasBegun' | 'tonight' | 'withAnswer' | 'closed' | 'keep'>
+export type Stall = Pick<StallKeeper, 'hasBegun' | 'tonight' | 'withFront' | 'withAnswer' | 'closed' | 'keep'>

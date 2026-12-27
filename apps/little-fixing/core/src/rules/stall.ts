@@ -104,8 +104,8 @@ export function closeStall(village: Village, save: Save, evening: StallDay, answ
 }
 
 /** An evening drawn from this box, and not from one that has been sold out of since. An empty one is no evening at all. */
-function isInTheBox(save: Save, { talkers, quietly }: StallDay): boolean {
-  const items = [...talkers.flatMap(talker => [copyKey(talker), ...talker.others]), ...quietly]
+function isInTheBox(save: Save, { talkers, quietly, front }: StallDay): boolean {
+  const items = [...talkers.flatMap(talker => [copyKey(talker), ...talker.others]), ...quietly, ...front ? [front.key] : []]
   return items.length > 0 && items.every(item => items.filter(other => other === item).length <= (save.stock[item] ?? 0))
 }
 

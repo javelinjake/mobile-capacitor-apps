@@ -9,7 +9,9 @@ import { setUps } from '../rules/big-day-set-ups'
 import { everyPart } from '../rules/items'
 import { newSave } from '../rules/save'
 import { aCopy, afterAGo, announcements, atTheParty, bathOf, bigDayWords, broughtRound, chats, customers, doingItAgain, duckLines, fill, goesBackwards, heardAtHome, idle, kindWords, mistakeWords, neatNote, neatWords, nest, nobodySays, noRing, orderNotes, partWords, prizeCalled, prizeGoes, propsOff, questWords, rewardWords, ringPrinted, scenes, settleIt, teaches, theySay, told, villageCustomers, villageStories, wentWrong } from '../story'
+import { frontWords, notForThem } from '../story/at-the-front'
 import * as kerb from '../story/kerb'
+import { oddCardWords } from '../story/odd-cards'
 import * as plans from '../story/plans'
 import * as after from '../story/plans-after'
 import { given } from '../story/quests/gifts'
@@ -130,6 +132,9 @@ function onTheBoard(): Said[] {
   return [
     ...Object.entries(plans.planWords).flatMap(([id, { looks, thanks, ...others }]) => each(id, [...Object.values(others), ...Object.values(looks), ...Object.values(thanks)])),
     ...Object.entries(plans.plinthWords).flatMap(([id, says]) => each(id, Object.values(says))),
+    ...Object.entries(frontWords).flatMap(([id, { heard, right }]) => each(`${id} at the stall`, [...heard, right])),
+    ...each('the front of the stall', notForThem),
+    ...Object.entries(oddCardWords).flatMap(([id, { title, asks, answers }]) => each(`${id} on the notice board`, [title, asks, ...Object.values(answers).flatMap(answer => Object.values(answer))])),
     ...each('the bench', [...after.onTheBench.map(({ says }) => says), ...after.youSit]),
     ...each('the bus stop roof', after.underTheRoof.map(({ says }) => says)),
     ...each('the raised beds', Object.values(after.inTheBeds)),

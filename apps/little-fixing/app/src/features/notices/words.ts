@@ -24,3 +24,9 @@ export function cardWords(save: Save, card: Card): CardWords {
     has: ready >= card.count ? null : ready === 0 ? 'None in your box' : `${NUMBERS[ready]} in your box`,
   }
 }
+
+/** How many of something are in the box, in whatever they are made of. */
+export function inYourBox(save: Save, item: string): string {
+  const ready = readyFor(save, { item })
+  return `${ready || 'None'} in your box`
+}

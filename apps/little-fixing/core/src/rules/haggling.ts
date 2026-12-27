@@ -43,6 +43,14 @@ export interface StallDay {
   talkers: Talker[]
   /** The rest, which sell at the ticket price without a word. As the box has them: `readCopy` for the finish. */
   quietly: string[]
+  /** What was at the front and just right for tonight, and what it went for: `at-the-front.ts`. */
+  front?: Sold
+}
+
+/** One thing out of the box, as the box calls it, and what it went for. */
+export interface Sold {
+  key: string
+  paid: number
 }
 
 export interface Sale {
@@ -50,7 +58,7 @@ export interface Sale {
   /** Pounds, for the one in their hand. Nothing when they put it back. */
   paid: number
   /** Whatever else went because of it. */
-  others: { key: string, paid: number }[]
+  others: Sold[]
 }
 
 /** What there is to put out: all of the box, without what you are keeping. */
@@ -95,11 +103,14 @@ function nextCustomer(village: Village, left: readonly string[], before: Custome
   return fresh.length > 0 ? dice.pick(fresh) : could[0] ?? null
 }
 
-/** Who comes this evening and what they pick up, out of what is on the table. The same evening every time you look. */
-export function stallDay(village: Village, save: Save): StallDay {
+/** Who comes this evening and what they pick up, out of what is on the table. The same evening every time you look. What has gone from the front has gone before any of them. */
+export function stallDay(village: Village, save: Save, front?: Sold): StallDay {
   const dice = createDice(save, 'stall')
   const { fewestToTalk, mostToTalk, watchers } = village.rules.stall
   const left = onTheTableTonight(save)
+  // It has the place of one like it. If there was no room for one, it has the last place there is.
+  if (front)
+    left.splice(left.includes(front.key) ? left.indexOf(front.key) : -1, 1)
   const talking = dice.int(fewestToTalk, mostToTalk) + moreAtTheStall(village, save)
   const take = (choices: readonly string[]): string => left.splice(left.indexOf(dice.pick(choices)), 1)[0]!
   const talkers: Talker[] = []
@@ -114,7 +125,7 @@ export function stallDay(village: Village, save: Save): StallDay {
     const copy = readCopy(key)
     talkers.push({ index: talkers.length, ...copy, kind, price: copySells(village, copy), others })
   }
-  return { talkers, quietly: left }
+  return { talkers, quietly: left, ...front && { front } }
 }
 
 /** "Call it £18": a fifth off, in whole pounds. */
@@ -145,10 +156,10 @@ export function tellsAFriend(village: Village, { kind, item }: Pick<Talker, 'kin
 }
 
 /** Everything that has left the table, by what the box calls it, and what each came to. */
-export function whatWent(village: Village, { talkers, quietly }: StallDay, answers: readonly Answer[]): { key: string, paid: number }[] {
+export function whatWent(village: Village, { talkers, quietly, front }: StallDay, answers: readonly Answer[]): Sold[] {
   const talked = talkers.flatMap((talker) => {
     const { bought, paid, others } = answer(village, talker, answers[talker.index] ?? 'ticket')
     return bought ? [{ key: copyKey(talker), paid }, ...others] : []
   })
-  return [...talked, ...quietly.map(key => ({ key, paid: copySells(village, readCopy(key)) }))]
+  return [...front ? [front] : [], ...talked, ...quietly.map(key => ({ key, paid: copySells(village, readCopy(key)) }))]
 }

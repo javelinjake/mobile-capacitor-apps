@@ -1,5 +1,6 @@
 import type { Tub } from './beach'
 import type { Month } from './calendar'
+import type { OddSaid } from './odd-cards'
 import type { Part } from './part-types'
 import type { PlanSoFar } from './plan-list'
 import type { Quests } from './quests'
@@ -467,6 +468,8 @@ export interface Save {
   cards: Card[]
   /** How many cards you have ever seen to. */
   cardsDone: number
+  /** What you said to each odd one, and when. */
+  odd: OddSaid
   /** The big days, by id. What is in one is in `rules/big-day-prints.ts`. */
   bigDays: Record<string, BigDaySoFar>
   /** The picture on your lantern: a hundred thicknesses, row by row. Empty until you draw one. */
