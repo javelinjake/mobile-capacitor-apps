@@ -94,8 +94,8 @@ function setBoat(view: View, behind: DrawFinale): DrawFinale {
   }
 }
 
-/** Up on the seat, with their backs to you. */
-const sitting: Sprite['at'] = () => ({ x: 0, y: -15 })
+/** Up on the seat, with their backs to you: far enough up for their collars to show, or they are two grey stones. */
+const sitting: Sprite['at'] = () => ({ x: 0, y: -21 })
 
 const DOWN_SECONDS = 8
 function setPost(view: View, wears: (paint: () => HTMLCanvasElement) => HTMLCanvasElement): DrawFinale {
