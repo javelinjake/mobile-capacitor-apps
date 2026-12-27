@@ -10,6 +10,7 @@ import { stillToPrint } from './jobs'
 import { packLazily, totalHeight } from './packing'
 import { ownPrinters, plateSize, printing } from './printers'
 import { FOR_THE_STALL, hasStall, isQuiet, printerCalled, seenTo, withJob, withPatterns } from './printing'
+import { stallSells } from './rewards'
 
 /** Plates: what can go on one, laying some out, and the queue they wait in until there is a printer for each. */
 
@@ -76,7 +77,7 @@ export function withSpareSquares(village: Village, save: Save, laying: Laying): 
   const things = [...laying.things]
   const coming = [...printing(save).map(print => ({ item: print.part, for: print.for })), ...save.plates.flatMap(plate => plate.things), ...things].filter(isForTheStall)
   const count = new Map(stallThings(village, save, laying.plastic).map(({ item }) => [item, countInTheBox(save, item) + coming.filter(thing => thing.item === item).length]))
-  const wanted = village.rules.stall.sells - Object.values(save.stock).reduce((sum, number) => sum + number, 0) - coming.length
+  const wanted = stallSells(save) - Object.values(save.stock).reduce((sum, number) => sum + number, 0) - coming.length
   let room = laying.finish ? Math.min(wanted, printsLeft(save, laying) - things.length) : wanted
   let choices = stallThings(village, save, laying.plastic).sort((a, b) => count.get(a.item)! - count.get(b.item)!)
   while (room > 0 && choices.length > 0) {

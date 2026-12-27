@@ -42,8 +42,9 @@ describe('somebody who does every side quest', () => {
 
 describe('somebody who skips every side quest', () => {
   it('mends the same things on the same days as in a village with none, for a few minutes of “Not now”', () => {
-    // 1. Set up: the village, and the same one with no side quests written
-    const none: Village = { ...village, quests: { ...village.quests, list: [] } }
+    // 1. Set up: the village, and the same one where the side quests never come round. They are still there to be done, so a place
+    // with one in it is no more finished than it is for somebody who turns them all down
+    const none: Village = { ...village, quests: { ...village.quests, list: list.map(quest => ({ ...quest, from: 9999 })) } }
 
     // 2. Do one thing: play both, for somebody sensible, for somebody who always picks the wrong plastic, and for somebody who leaves every box alone
     const [sensible, wrong, noBoxes] = [everything, ALWAYS_WRONG, IGNORES_BOXES].map(kind => [village, none].map(where => playThrough(where, walk, kind, 4)) as [Played, Played])

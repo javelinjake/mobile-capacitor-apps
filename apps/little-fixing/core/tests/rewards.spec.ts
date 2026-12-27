@@ -9,6 +9,7 @@ import { onTheStep, openParcel } from '../src/rules/deliveries'
 import { copySells } from '../src/rules/finishes'
 import { letThemHelp } from '../src/rules/helpers'
 import { fit } from '../src/rules/jobs'
+import { layOut, withSpareSquares } from '../src/rules/plates'
 import { finishStep } from '../src/rules/quests'
 import { broughtBy, putInWindow, putOnShelf, sellFromTheWindow, shelfChoices, whatComesToday, windowChoices } from '../src/rules/regulars'
 import { printsInASpool, shelfHolds, stallSells, windowHolds } from '../src/rules/rewards'
@@ -61,19 +62,19 @@ describe('a spool, once there is an airing cupboard', () => {
 })
 
 describe('the sign for your stall', () => {
-  it('sells twenty things in an evening in place of fourteen, and has whoever helps make as many', () => {
+  it('sells twenty things in an evening in place of fourteen, and spare squares are filled for as many', () => {
     // 1. Set up: a Saturday with plenty in the box, and a shop with an empty one, with the sign and without
     const saturday = late({ day: 62, minute: 18 * 60, stock: { 'dragon-eggs': 40 } })
     const shop = late({ stock: {}, printers: printers(12), spools: plenty, minute: 10 * 60 })
     const signed = (save: Save): Save => ({ ...save, rewards: ['painted-sign'] })
 
-    // 2. Do one thing: count what sells, and what is in the box a week later
+    // 2. Do one thing: count what sells, and what is in the box by the evening, after filling an empty plate twelve times over for Bex to put on
     const sold = [saturday, signed(saturday)].map(save => stallDay(village, save).talkers.length + stallDay(village, save).quietly.length)
     const made = [shop, signed(shop)].map((save) => {
       let after = save
-      for (let hour = 0; hour < 8; hour++)
-        after = letThemHelp(village, passTime(village, after, 60))
-      return total(after.stock)
+      for (let plate = 0; plate < 12; plate++)
+        after = layOut(village, after, [withSpareSquares(village, after, { kind: 'small', plastic: 'PLA', things: [] })])
+      return total(passTime(village, letThemHelp(village, after), 10 * 60).stock)
     })
 
     // 3. Check: fourteen and twenty, both times

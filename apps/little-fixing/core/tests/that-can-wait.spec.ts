@@ -20,6 +20,9 @@ const bed = { room: 'bedroom', thing: 'bed' }
 const line = (save: Save) => wayOn(village, save, { following: null, isLed: false, here: null }).words
 const box = boxOf('box-1', ['gate-handle'])
 const busy = (left: number): Printer => ({ id: 'printer-1', kind: 'small', job: { part: 'cable-clips', plastic: 'PLA', left, takes: 90, for: 'stall' } })
+/** Clips for somebody’s box, and the same printer busy with those. */
+const spokenFor = boxOf('box-2', ['cable-clips'])
+const forABox = (left: number): Printer => ({ ...busy(left), job: { ...busy(left).job!, for: spokenFor.id } })
 const peopleToSee = (save: Save) => callsForYou(village, save).filter(who => isInReach(village, save, who))
 /** Everything mended, and only these side quests not done long ago. */
 function withQuests(day: number, ids: string[], more: Partial<Save> = {}): Save {
@@ -45,8 +48,7 @@ describe('a box that nobody can start on yet', () => {
 
   it('still lets you sleep in, and the bed and the calendar say that it will keep', () => {
     // 1. Set up: that Monday, with the box and without it. What is on the printer is spoken for, or it would be something for Wednesday’s table in the lane
-    const printers = [{ ...busy(131), job: { ...busy(131).job!, for: 'box-2' } }]
-    const saves = [[box, boxOf('box-2', ['cable-clips'])], [boxOf('box-2', ['cable-clips'])]].map(boxes => nothingLeft(8, ['queue-post-tops'], { boxes, printers }))
+    const saves = [[box, spokenFor], [spokenFor]].map(boxes => nothingLeft(8, ['queue-post-tops'], { boxes, printers: [forABox(131)] }))
 
     // 2. Do one thing: look at the bed and at today
     const until = saves.map(save => sleepsInUntil(village, save)!)
@@ -60,10 +62,12 @@ describe('a box that nobody can start on yet', () => {
   })
 
   it('is the same for a plate you have laid out, which waits for its turn', () => {
-    // 1. Set up: that Monday again, with a plate for the stall in the queue behind a busy printer, and then with too little plastic for it
-    const things = [0, 1].map((x): OnPlate => ({ item: 'cable-clips', for: 'stall', x, y: 0, block: [1, 1, 1] }))
-    const waiting = nothingLeft(8, ['queue-post-tops'], { plates: [{ id: 'plate-1', kind: 'small', plastic: 'PLA', things }], printers: [busy(131)] })
-    const short = { ...waiting, spools: { ...waiting.spools, PLA: 1 }, cash: 0, printers: [{ ...busy(0), job: null }] }
+    // 1. Set up: that Monday again, with a box on a plate in the queue behind a busy printer, and then with too little plastic for it.
+    // None of it is for a stall, or there would be something for Wednesday’s table in the lane
+    const things = [0, 1].map((x): OnPlate => ({ item: 'cable-clips', for: 'box-1', x, y: 0, block: [1, 1, 1] }))
+    const boxes = [boxOf('box-1', ['cable-clips', 'cable-clips']), spokenFor]
+    const waiting = nothingLeft(8, ['queue-post-tops'], { boxes, plates: [{ id: 'plate-1', kind: 'small', plastic: 'PLA', things }], printers: [forABox(131)] })
+    const short = { ...waiting, boxes: boxes.slice(0, 1), spools: { ...waiting.spools, PLA: 1 }, cash: 0, printers: [{ ...busy(0), job: null }] }
 
     // 2. Do one thing: read the line at the bottom both times
     const words = [waiting, short].map(line)
