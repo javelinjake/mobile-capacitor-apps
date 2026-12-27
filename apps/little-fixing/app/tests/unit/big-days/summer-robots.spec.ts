@@ -18,7 +18,7 @@ describe('the big days of the summer, to somebody who plays by what the bottom l
     const big = bigDays.find(one => one.id === id)!
     const day = firstDayOf(big)
     const robots = (['neat', 'careless', 'lazy'] as const).map((hand) => {
-      const session = gameWith({ seed: 4, day, minute: big.opens, open, fitted: mended, hasTicket: true, place: 'garage' })
+      const session = gameWith({ seed: 5, day, minute: big.opens, open, fitted: mended, hasTicket: true, place: 'garage' })
       return { hand, robot: createRobot(session, { hand }) }
     })
 

@@ -46,9 +46,11 @@ Eight jobs. The first of each month starts with something the light says.
 
 **Talking to a light.** Each month it says something, in long and short flashes, and once you have the code wheel you can read it. The page shows the light and a row of letters to fill in, with the wheel in front of it. You follow each letter from the middle of the wheel, short to the left and long to the right, by button or by arrow key, and once you have found a letter you know it wherever it comes up. Dev will read it out if you would rather. The flashes are written down as well, as dots and dashes, so nothing has to be caught in time. The four messages: HELLO. WHO IS THAT. OURS BROKE. COMING OVER. You answer from three choices, and it answers back.
 
+Looking out at it takes you on to when it is properly dark, so it waits for two things. **It waits for a big day** that would be missed that way, says so, and is there as soon as you have been: that is the Pancake Race, the clocks and the Egg Hunt, and not Waking the Trees, which goes on after dark. **It waits for fog**, because nobody can see across the water in it.
+
 **The end of it.** On the first Saturday morning after you have made the handle, which is in April for anybody who keeps up, a small boat comes in. It waits until you go down. Somebody who takes longer misses nothing: the chapter carries on past April from wherever they left it. **Merrin** from the Skerry light, who has never met anybody here, is holding half a gate handle. "I heard you've got a printer." You give them the one you made. They look at it for some time. "We've got a few more things," they say. "Quite a few."
 
-That is the end of the chapter and the way into the next one. After it, Merrin ties up at the harbour on Fridays and has things to say about the island, and nothing there can be visited yet.
+That is the end of the chapter and the way into the next one. After it, Merrin ties up at the harbour on Fridays and has things to say about the island, and nothing there can be visited yet. On Bonfire Night, which is a Friday, Merrin comes up and stands with everybody else. In April the boat's Saturday is usually the Egg Hunt too: the boat is in from first thing and waits, so there is time for both.
 
 ## The village plans
 

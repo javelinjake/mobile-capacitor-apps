@@ -19,6 +19,7 @@ export type RoomId
     | 'railcar'
     | 'much-rattling' | 'tea-room' | 'clock-tower'
     | 'nether-creak' | 'mill' | 'ferry-house'
+    | 'great-wobbling' | 'spirit-level' | 'top-station'
 
 /**
  * What a thing says once a part is fitted: at once, or from the `nextDay` when it is about what people have done since.
@@ -105,6 +106,8 @@ export interface Door {
   name: string
   /** What it is until you buy it, when that is not the same: "The empty shop". */
   forSale?: string
+  /** You do not walk through this one, you are carried: the cable car, and which way it goes. */
+  rides?: 'up' | 'down'
   shut?: (save: Save) => Shut | null
   /** There only while this is so: until then it is a bit of hedge, or the sea. */
   when?: (save: Save) => boolean

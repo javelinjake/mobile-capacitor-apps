@@ -3,6 +3,7 @@ import type { Looks, Says } from '../mistakes/types'
 import type { Idle } from '../people'
 import type { Customer, PartWords, Scene } from '../types'
 import type { VillageStory } from './types'
+import { greatWobbling } from './great-wobbling'
 import { muchRattling } from './much-rattling'
 import { netherCreak } from './nether-creak'
 
@@ -12,6 +13,7 @@ export type { FinaleLine, VillageStory } from './types'
 export const villageStories: Record<VillageId, VillageStory> = {
   'much-rattling': muchRattling,
   'nether-creak': netherCreak,
+  'great-wobbling': greatWobbling,
 }
 
 const stories = Object.values(villageStories)

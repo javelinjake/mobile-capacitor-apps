@@ -57,7 +57,7 @@ function livedIn(): Save {
     patsWindow: [null, 'dragon-eggs in silk'],
     cards: [{ id: 'card-1', who: 'Pat', item: 'gate-handle', count: 2, finish: 'silk', day: 12, pays: 14, note: 3 }],
     bigDays: {
-      'mending-morning': { year: 1, went: 'eight', place: 8 },
+      'mending-morning': { year: 1, went: 'eight', place: 8, recalled: 8 },
       'marrow-show': { year: 1, answer: 'said so' },
       'long-table': { year: 0, heard: 1, made: { year: 1, item: 'table-rings' } },
       'fete': { year: 1, went: 'half', isGoing: true },
@@ -69,6 +69,7 @@ function livedIn(): Save {
     daily: { date: '2026-12-25', count: 3 },
     goes: { 'hook-a-duck': { day: 13, tries: 2 }, 'claw': { day: 12, tries: 1, won: 'egg' } },
     wire: 'printer-1',
+    leans: 'right',
   })
   save = buyGear(village, save, 'travelling-printer')
   save = startPrint(village, sleep(village, save), 'printer-2', 'hose-joint', 'PETG', 'allotments')
@@ -157,7 +158,7 @@ describe('reading a stored save', () => {
 
   it('opens a village from before the bench, the parcels and the months, with none of them started', () => {
     // 1. Set up: a village as it was stored before any of those were there
-    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'rewards', 'designs', 'finds', 'beach', 'apart', 'homeShelf', 'patsWindow', 'cards', 'bigDays', 'lantern', 'plans', 'letters', 'daily', 'goes', 'wire'] as const
+    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'rewards', 'designs', 'finds', 'beach', 'apart', 'homeShelf', 'patsWindow', 'cards', 'bigDays', 'lantern', 'plans', 'letters', 'daily', 'goes', 'wire', 'leans'] as const
     const before = without(livedIn(), ...NEW)
 
     // 2. Do one thing: read it
@@ -379,6 +380,7 @@ describe('reading a stored save', () => {
       daily: { date: 20261225, count: 1 },
       goes: { claw: { day: 3, tries: 1, won: 'the bear' } },
       wire: 3,
+      leans: 'over',
     }
 
     // 2. Do one thing: read it with each one wrong in turn

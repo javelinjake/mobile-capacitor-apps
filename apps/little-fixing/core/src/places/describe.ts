@@ -38,6 +38,9 @@ function nameOf({ id, use }: Thing): string {
     return capital(partWords[use.part]!.thing)
   if (use.kind === 'washed-up')
     return 'Something the tide left'
+  // There is one at each end of Great Wobbling, and only ever one of them there.
+  if (use.kind === 'bench')
+    return 'The bench'
   if (use.kind === 'kerb' && use.from === 'kerb')
     return 'Something with a note on it'
   if (use.kind === 'plan')

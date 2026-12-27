@@ -38,6 +38,10 @@ export const partyPlaces: Record<Exclude<Who, 'Bex'>, Standing & { room: RoomId 
   'Merrin': at('garden', 12, 8, 'up'),
   'Hilda': at('garden', 14, 10, 'left'),
   'Perpetua': at('garden', 10, 10, 'right'),
+  'Morwenna': at('garden', 14, 9, 'left'),
+  // Either side of the wardrobe, in case it needs it.
+  'Stan': at('bedroom', 9, 4, 'left'),
+  'Dot': at('bedroom', 2, 5, 'right'),
 }
 
 /** Their spots in a room, by name. */

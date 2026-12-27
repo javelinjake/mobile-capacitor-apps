@@ -5,7 +5,8 @@ import type { Now } from './now'
 import type { AppPage } from './pages'
 import type { Halt, Stop } from './ride'
 import type { SessionOptions } from './shown'
-import { describe, isFree, pageOver, rooms, TILES_A_SECOND, wantsYou } from '@ld/little-fixing-core'
+import { describe, isFree, leansWith, pageOver, rooms, TILES_A_SECOND, wantsYou } from '@ld/little-fixing-core'
+import { createCableCar } from './cable-car'
 import { createCast } from './cast'
 import { createCrossing } from './crossing'
 import { createDoors } from './doors'
@@ -68,14 +69,15 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
   const { say, apply, playDue } = happening
   const doors = createDoors({ now, walker, cast, fade, tram, look, playDue })
   const crossing = createCrossing({ village, now, walker, cast, doors, look, playDue, isCalm })
+  const cableCar = createCableCar({ village, now, walker, doors, talk, thumbs, say, look, playDue, isCalm })
   const mornings = createMornings({ village, now, doors, pages, tram, say })
   const riding = createRiding({ village, now, doors, mornings, pages, fade, tram, talk, stall, say })
   const hours = createHours({ village, now, walker, cast, tram, stall, look, apply, nodOff: mornings.nodOff })
-  const hands = createHands({ village, now, roll, thumbs, walker, cast, pages, fade, talk, stall, crossing, inFront, apply, playDue })
+  const hands = createHands({ village, now, roll, thumbs, walker, cast, pages, fade, talk, stall, crossing, cableCar, inFront, apply, playDue })
 
   // Your feet need all of these, and all of these need your feet. So do the end of a talk, and a day that ends somewhere else.
   function goThrough(tile: Tile) {
-    return doors.goThrough(tile)
+    return cableCar.getsIn(tile) || doors.goThrough(tile)
   }
   function isWayBack(tile: Tile) {
     return doors.isWayBack(tile)
@@ -93,7 +95,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
     crossing.start(to)
   }
   function isCrossing() {
-    return crossing.comesFirst()
+    return cableCar.isOn || crossing.comesFirst()
   }
   function walkTo(to: RoomId, place: Standing, halfway: () => void) {
     doors.fadeThrough(() => {
@@ -114,6 +116,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
   })
 
   function publish(isPassing = false) {
+    now.save = leansWith(now.save, now.room.id, walker.at)
     const { save, room, isSitting } = now
     if (keeper.isDue(save, isPassing)) {
       keeper.stored(save)
@@ -126,14 +129,14 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
       at: walker.at,
       facing: walker.facing,
       line: talk.line,
-      hint: talk.isOn ? null : isSitting ? 'Stand up' : crossing.isOn ? null : inFront.hint,
-      goal: way.words,
+      hint: talk.isOn ? null : isSitting ? 'Stand up' : crossing.isOn || cableCar.isOn ? null : inFront.hint,
+      goal: cableCar.goal ?? way.words,
       following: way.following,
       page: talk.isOn ? null : pages.top,
       isSitting,
       isRiding: tram.to !== null,
-      crossing: crossing.noise,
-      around: isStill && hands.isFree ? describe(room, save, walker.at, walker.facing, cast.people, inFront.hint) : screen.now?.around ?? '',
+      crossing: crossing.noise ?? cableCar.noise,
+      around: cableCar.words ?? (isStill && hands.isFree ? describe(room, save, walker.at, walker.facing, cast.people, inFront.hint) : screen.now?.around ?? ''),
     })
   }
 
@@ -151,6 +154,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
     get isRiding() { return tram.to !== null },
     /** The ferry at Nether Creak, whenever it is not tied up. */
     get crossing() { return crossing },
+    get cableCar() { return cableCar },
     /** Something in front of you that A works on, right now. */
     get canPress() { return inFront.hint !== null && !walker.isMoving && hands.isFree },
     /** How dark the screen is, from 0 to 1. */
@@ -185,6 +189,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
         riding.advance(seconds)
         if (!talk.isOn)
           crossing.advance(seconds)
+        cableCar.advance(seconds)
         if (hands.isFree) {
           isPassing = true
           hours.pass(seconds * CLOCK_SPEED * pace())

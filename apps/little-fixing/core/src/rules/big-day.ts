@@ -57,6 +57,11 @@ export function hearOf(save: Save, id: string): Save {
   return { ...save, bigDays: { ...save.bigDays, [id]: { ...soFarWith(save, id), heard: yearOf(save.day) } } }
 }
 
+/** Somebody has made a point of telling you how it went, and that is once today. */
+export function recallToday(save: Save, id: string): Save {
+  return { ...save, bigDays: { ...save.bigDays, [id]: { ...soFarWith(save, id), recalled: save.day } } }
+}
+
 /** What it came to, for a night after it, and what you were given. */
 export interface Overnight {
   save: Save

@@ -129,7 +129,25 @@ describe('the Marrow Show', () => {
     expect(before).toEqual(['...', '...', '...'])
     expect(one).toEqual([['...', String(first!.sizes.middle), '...'], `${first!.sizes.middle}, across the middle.`])
     expect(numbers()).toEqual(game.MEASURES.map(measure => String(first!.sizes[measure])))
-    expect(saying()).toBe(`Joyce: ${joyceSays.sums(first!.sizes).words}`)
+    expect(saying()).toBe(`Joyce: ${joyceSays.sums(game.oughtToBe(first!.sizes)).words}`)
+  })
+
+  it('has Joyce do the real sum from the numbers you wrote down, so that one that was helped does not add up', () => {
+    // 1. Set up: this year’s six, and what she says about each
+    const page = opened()
+    const heard: { has: number[], says: number[] }[] = []
+
+    // 2. Do one thing: measure them all, and listen
+    for (let at = 0; at < game.OF_THEM; at++) {
+      press('Measure it')
+      heard.push({ has: numbers().map(Number), says: saying()!.match(/\d+/g)!.map(Number) })
+      if (at < game.OF_THEM - 1)
+        press('Next one')
+    }
+
+    // 3. Check: three times the middle and twice the stalk end, each time, and a long way off for exactly the two that were helped
+    expect(heard.map(({ says }) => says)).toEqual(heard.map(({ has: [, middle, stalk] }) => [middle! * 3, stalk! * 2]))
+    expect(heard.flatMap(({ has, says }, at) => Math.abs(has[0]! - says[0]!) > 9 || Math.abs(has[1]! - says[1]!) > 5 ? [at] : [])).toEqual(game.helpedIn(game.showFor(page.shown().save)))
   })
 
   it('takes the callipers a moment when things may move, and says nothing until they have shut', () => {
@@ -350,7 +368,7 @@ describe('the Marrow Show', () => {
     press('Ask Joyce')
 
     // 3. Check: that one’s sum, which she had only just said the first time, and does not have for one with no numbers
-    expect(saying()).toBe(`Joyce: ${joyceSays.sums(first!.sizes).words}`)
+    expect(saying()).toBe(`Joyce: ${joyceSays.sums(game.oughtToBe(first!.sizes)).words}`)
     expect([straightAfter, notMeasured]).toEqual([`Joyce: ${joyceSays.rule.words}`, `Joyce: ${joyceSays.rule.words}`])
   })
 })

@@ -49,6 +49,9 @@ const visitors: Partial<Record<Who, readonly [string, string]>> = {
   Osk: ['It was eleven yards, and it took us since 1998. You did it with two clips and a flag. I can’t get over it.', 'I count you, now. Twelve frogs, one goose, and you. I do it every morning. You’re always there.'],
   Perpetua: ['You got my wheel to say good morning. Then you got Osk to. I don’t know which was more stuck.', 'I think of you when I open the sluice. It’s only a handle. It’s the best handle I’ve ever had hold of.'],
   Jory: ['You never finish my sentences for me. Everybody does. You just stand there and wait until I’ve, er. Got there.', 'I wove you a word. It took me a week. It says “thank”. I ran out of, er. Room. But it’s all in there.'],
+  Stan: ['You put us on the same side. I’d waved at Dot for years. It turns out you can just talk.', 'Dot says thank you. Dot’s too nervous to say it. So that’s from Dot.'],
+  Dot: ['Stan says thank you. Stan’s shy. I’d say it myself, only it’s Stan who wants to.', 'I’d only ever seen Stan from the other end. Stan’s got a very nice ear. I’d never have known.'],
+  Morwenna: ['You made me a strap, and I’ve not fallen over since. I miss it a bit. I don’t miss it much.', 'I tell everybody who gets in: that’s all printed, that gear. They hold on tighter. Then they look at it.'],
 }
 
 /** What they would say about something, or null when it is nothing to do with them. */

@@ -33,6 +33,7 @@ const FINISHES = ['silk', 'wood', 'glow', 'beach']
 const SKILLS = ['layer', 'fit', 'plate', 'way', 'shape', 'gears']
 const MISTAKES = ['too-tight', 'too-loose', 'snapped', 'sticks-out', 'backwards']
 const GAMES = ['hook-a-duck', 'claw']
+const LEANS = ['left', 'level', 'right']
 const WINS = ['duck', 'egg', 'finish', 'card', 'nothing']
 const NO_PLASTIC: Save['spools'] = { PLA: 0, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 }
 const NO_FINISH: Save['finishes'] = { silk: 0, wood: 0, glow: 0, beach: 0 }
@@ -94,7 +95,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     homeShelf: listOf(value => value === null || isText(value)),
     patsWindow: listOf(value => value === null || isText(value)),
     cards: listOf(shapeOf({ id: isText, who: isText, item: isText, count: isCount, finish: maybe(oneOf(FINISHES)), day: isCount, pays: isAmount, note: isCount })),
-    bigDays: recordOf(shapeOf({ year: isCount, went: maybe(isText), place: maybe(isCount), answer: maybe(isText), isGoing: maybe(oneOf([true])), isOver: maybe(oneOf([true])), bookmark: maybe(isText), heard: maybe(isCount), told: maybe(shapeOf({ year: isCount, who: listOf(isText) })), said: maybe(recordOf(listOf(isText))), made: maybe(shapeOf({ year: isCount, item: isText })) })),
+    bigDays: recordOf(shapeOf({ year: isCount, went: maybe(isText), place: maybe(isCount), answer: maybe(isText), isGoing: maybe(oneOf([true])), isOver: maybe(oneOf([true])), bookmark: maybe(isText), heard: maybe(isCount), recalled: maybe(isCount), told: maybe(shapeOf({ year: isCount, who: listOf(isText) })), said: maybe(recordOf(listOf(isText))), made: maybe(shapeOf({ year: isCount, item: isText })) })),
     lantern: value => typeof value === 'string' && /^(?:[0-3]{100})?$/.test(value),
     plans: recordOf(shapeOf({ money: isAmount, prints: isCount, made: maybe(recordOf(isCount)), choice: maybe(isText), day: maybe(isCount) })),
     letters: listOf(shapeOf({ id: isText, day: isCount, isRead: maybe(oneOf([true])) })),
@@ -102,6 +103,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     daily: shapeOf({ date: isText, count: isCount }),
     goes: keyedBy(GAMES, shapeOf({ day: isCount, tries: isCount, won: maybe(oneOf(WINS)) })),
     wire: value => value === null || isText(value),
+    leans: oneOf(LEANS),
   }
 }
 

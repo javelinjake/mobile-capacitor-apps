@@ -9,7 +9,7 @@ import { villageKept, villageSheltered } from './months/villages'
 
 /** What today does to the room you are in, and which of the things in it take no notice. */
 
-const HIGH: readonly RoomId[] = ['observatory']
+const HIGH: readonly RoomId[] = ['observatory', 'top-station']
 
 export function dressOf(id: RoomId, save: Pick<Save, 'seed' | 'day'>): Dress {
   return {

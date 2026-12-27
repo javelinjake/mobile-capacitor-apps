@@ -59,7 +59,7 @@ export function Measuring({ save, show, notebook, at, lastYear, hasLongJaws, sty
     if (isLast && isAll)
       setAsked(1)
     if (isLast)
-      setSaying(said(isAll && !has.includes(measure) ? joyceSays.sums(sizes) : measuredWords[measure](sizes[measure])))
+      setSaying(said(isAll && !has.includes(measure) ? joyceSays.sums(game.oughtToBe(sizes)) : measuredWords[measure](sizes[measure])))
   })
   const { on, isBusy } = callipers
 
@@ -84,7 +84,7 @@ export function Measuring({ save, show, notebook, at, lastYear, hasLongJaws, sty
 
   function ask() {
     // She will do the sum again, for one you have all of, and it is the first thing she thinks you came for.
-    const has = left.length === 0 ? [joyceSays.sums(sizes), ...JOYCE] : JOYCE
+    const has = left.length === 0 ? [joyceSays.sums(game.oughtToBe(sizes)), ...JOYCE] : JOYCE
     setSaying(said(has[asked % has.length]!))
     setAsked(asked + 1)
     haptics.tick('light')

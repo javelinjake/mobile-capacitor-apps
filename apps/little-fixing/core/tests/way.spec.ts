@@ -9,7 +9,7 @@ import { atTheBench, playing } from './bench-start'
 import { plenty, saveWith } from './save-with'
 
 const laid = (id: string, lay: Lay) => waySkill.result(playing(waySkill.move, waySkill.begin(atTheBench(id)), [{ do: 'lay', lay }, { do: 'settle' }]))
-/** As the plan has it: the way to lay each of the seven repairs, the two for side quests, Hilda’s hook at Much Rattling, Osk’s bracket at Nether Creak, two for your own house, and two on the quay for The Other Light. */
+/** As the plan has it: the way to lay each of the seven repairs, the two for side quests, Hilda’s hook at Much Rattling, Osk’s bracket at Nether Creak, two for your own house, five at Great Wobbling, where most things are for hanging on to, and two on the quay for The Other Light. */
 const RIGHT: Record<string, Lay> = {
   'claw-finger': 'flat',
   'ghost-train-jaw': 'side',
@@ -26,6 +26,11 @@ const RIGHT: Record<string, Lay> = {
   'fog-horn-reed': 'flat',
   'mooring-ring': 'flat',
   'ferry-bell-bracket': 'side',
+  'coat-hooks': 'side',
+  'handrail-joints': 'standing',
+  'telescope-clamp': 'standing',
+  'cable-car-strap': 'flat',
+  'stilt-braces': 'side',
 }
 
 describe('which way up', () => {
@@ -36,7 +41,7 @@ describe('which way up', () => {
     // 2. Do one thing: print each of them all three ways
     const results = repairs.map(id => LAYS.map(lay => laid(id, lay)).sort())
 
-    // 3. Check: it is the fifteen in the plan, one of each every time, and the neat one is the plan’s
+    // 3. Check: it is the twenty in the plan, one of each every time, and the neat one is the plan’s
     expect(repairs.sort()).toEqual(Object.keys(RIGHT).sort())
     expect(results).toEqual(repairs.map(() => ['fine', 'neat', 'snapped']))
     expect(Object.entries(RIGHT).map(([id, lay]) => laid(id, lay))).toEqual(repairs.map(() => 'neat'))

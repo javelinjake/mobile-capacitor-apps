@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { bearWords, bigDaySoFar, cushionWords, feteGame, hooplaWords } from '../src'
 import { everywhere, saveWith } from './save-with'
 
-const { ACROSS, aimed, bearFor, cushionFor, eyeFor, GOES, HARDEST, hooplaFor, howItWent, inRings, isNearest, isStall, LONGEST, missedBy, namesLeft, nearestOf, nextStall, RING, rosettesOf, SHORTEST, slid, STALLS, STEADY, swayAt, throwFor, throwRing } = feteGame
+const { ACROSS, aimed, bearFor, cushionFor, eyeFor, GOES, HARDEST, hooplaFor, howItWent, inRings, isNearest, isStall, LONGEST, missedBy, namesLeft, nearestOf, nextStall, RING, rosettesOf, SHORTEST, slid, STALLS, STEADY, STEP, swayAt, throwFor, throwRing } = feteGame
 
 const FETE = 20
 /** The Fete in a hundred villages, this year and next. */
@@ -20,6 +20,18 @@ describe('guess the length', () => {
     // 3. Check: that is nearer than anybody else every time, and never off the end of the slider
     expect(guesses.filter(({ cushion, says }) => !isNearest(cushion, says))).toEqual([])
     expect(guesses.filter(({ says }) => says < SHORTEST || says > LONGEST)).toEqual([])
+  })
+
+  it('is yours when you were as near as the nearest of them, and not when you were a step further off', () => {
+    // 1. Set up: what is on the cushion in two hundred fetes, and how far off the nearest of the five was
+    const cushions = fetes.map(cushionFor).map(cushion => ({ cushion, off: Math.abs(nearestOf(cushion).says - cushion.long) }))
+
+    // 2. Do one thing: be exactly as far off, and then a step more
+    const [asNear, further] = [0, STEP].map(more => cushions.map(({ cushion, off }) => isNearest(cushion, cushion.long + off + more)))
+
+    // 3. Check: the first is always a rosette, and the second never is
+    expect(asNear!.every(isYours => isYours)).toBe(true)
+    expect(further!.some(isYours => isYours)).toBe(false)
   })
 
   it('has five people who have said already, none of them right, and something else on the cushion next year', () => {

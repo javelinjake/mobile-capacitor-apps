@@ -1,6 +1,6 @@
 import type { BenchId, Delivery, PlasticId, Save, SkillId, Village, WhyNot } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { areaName, benchInUse, boxPays, canHaveAFinish, canOrder, copySells, everyPart, find, findItem, finishesLeft, FOR_THE_STALL, forADay, hasCracked, isUnsigned, madeInWords, nextStallDay, noteFor, onTheStep, onTheWay, ownPrinters, partWords, planItIsFor, planWords, plasticsByVan, pounds, ROOM_OF, told, TRAVELLING_LIMIT, uses, weekday, whichMorning, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
+import { areaName, benchInUse, boxPays, canHaveAFinish, canOrder, copySells, everyPart, find, findItem, finishesLeft, FOR_THE_STALL, forADay, hasCracked, isUnsigned, madeInWords, nextStallDay, noteFor, onTheStep, onTheWay, ownPrinters, partWords, planItIsFor, planWords, plasticsByVan, pounds, ROOM_OF, told, TRAVELLING_LIMIT, uses, weekday, whenItIs, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
 import { takesPlastic } from './wanted'
 
 /** What the printer page says that is not part of the story. */
@@ -92,7 +92,7 @@ export function comingWords(save: Save, plastic: PlasticId): Coming | null {
   if (onTheStep(save).some(has))
     return { inShort: 'on your step', aloud: 'on your step' }
   const next = onTheWay(save).find(has)
-  return next ? { inShort: `due ${weekday(next.day)}`, aloud: `due ${whichMorning(save.day, next.day)}` } : null
+  return next ? { inShort: next.day === save.day ? 'due tonight' : `due ${weekday(next.day)}`, aloud: `due ${whenItIs(save.day, next)}` } : null
 }
 
 /**
@@ -177,6 +177,7 @@ const BY_BENCH: Record<BenchId, string> = {
   'observatory': 'the dome',
   'much-rattling': 'the viaduct',
   'nether-creak': 'the pond',
+  'great-wobbling': 'the café',
 }
 
 /** What you are standing next to: the broken thing itself, when it is out here with you. */

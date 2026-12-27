@@ -73,6 +73,14 @@ describe('what a job asks for', () => {
       'code-wheel': 'shape',
       'fog-horn-reed': 'way',
       'mooring-ring': 'way',
+      // Great Wobbling.
+      'coat-hooks': 'way',
+      'ski-lift-gate': 'gears',
+      'handrail-joints': 'way',
+      'telescope-clamp': 'way',
+      'cable-car-strap': 'way',
+      'picnic-box-latch': 'shape',
+      'stilt-braces': 'way',
     })
   })
 

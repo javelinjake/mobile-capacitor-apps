@@ -16,6 +16,8 @@ export interface OnTheLine {
   waiting: string | null
   /** "3 of 11 mended", once you have been: put right, as everywhere else on the map. */
   mended: string | null
+  /** There is nothing left to do there, and nobody waiting to say so. */
+  isFinished: boolean
   /** Why the railcar will not go there now. Nothing when it will. */
   why: string | null
 }
@@ -56,10 +58,11 @@ export function lineFor(save: Save, room: RoomId): OnTheLine[] {
   const { area } = rooms[room]
   const isAway = villages.some(({ id }) => id === area)
   return [
-    { ...HOME, isHere: !isAway, hasBeen: true, waiting: null, mended: null, why: null },
+    { ...HOME, isHere: !isAway, hasBeen: true, waiting: null, mended: null, isFinished: false, why: null },
     ...villages.map((one): OnTheLine => {
       const hasBeen = hasBeenTo(save, one.id)
-      return { id: one.id, name: one.name, isHere: area === one.id, hasBeen, known: knownOf(save, one), waiting: waitingAt(save, one.id), mended: hasBeen ? mendedWords(save, one) : null, why: whyNot(save, one.id) }
+      const waiting = waitingAt(save, one.id)
+      return { id: one.id, name: one.name, isHere: area === one.id, hasBeen, known: knownOf(save, one), waiting, isFinished: waiting === null && isAllPutRight(village, save, one.id), mended: hasBeen ? mendedWords(save, one) : null, why: whyNot(save, one.id) }
     }),
   ]
 }

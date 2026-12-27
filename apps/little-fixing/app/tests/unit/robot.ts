@@ -1,5 +1,5 @@
 import type { GearId, Laying, PlaceId, PlasticId, Printer, RoomId, Save, Slip, Tile, Who } from '@ld/little-fixing-core'
-import type { Hand } from './hand'
+import type { RobotOptions } from './robot-options'
 import type { AppPage } from '@/game/pages'
 import type { Halt } from '@/game/ride'
 import type { Session } from '@/game/session'
@@ -7,10 +7,13 @@ import { askedDev, boxesToLay, canFind, canOrder, canRide, decodeSave, doorTowar
 import { expect } from 'vitest'
 import { createBeachcomber, sortTen } from './beachcomber'
 import { playTheBigDay, printForTheDay } from './big-day-hands'
+import { rideOut } from './cable-car-hands'
 import { createHand } from './hand'
 import { createPierHand } from './pier-hand'
 import { createPlanner, seeToPlans } from './planner'
 import { apartErrand, takeToBits } from './take-to-bits'
+
+export type { RobotOptions }
 
 const FRAME = 1 / 20
 /** The last thing the story does, the morning after the light comes back. */
@@ -29,28 +32,7 @@ const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: str
   'works-3': { room: 'works', thing: 'bay-3' },
 }
 
-/**
- * Plays the whole game through the same few things a person has: tapping, A, and what is on a page. It knows no more
- * than `guide` would tell it, and buys what the pages say is missing. One that `looksIntoThings` goes up to anything broken
- * it can get to first, without waiting for anybody to ask. One that `goesDownTheLine` gets on the railcar when there is
- * something to do at the other end, and gets back on it when there is not. Its `hand` is how good it is at the bench.
- * One that `ordersByVan` sends for its filament and waits for the morning, and only goes to a counter for what it cannot
- * pay the van for. One that `goesToTheBeach` does, some mornings, before anything else. One that `takesThingsApart` never
- * misses a kerb day, or anything in the skip. It says "Not now" to every side quest, unless it is given an `answer`: then it
- * does all of them, and always gives the first of the two answers, or the second. It goes to every big day it can get to, and
- * plays it as well as its hand is good.
- */
-export interface RobotOptions {
-  looksIntoThings?: boolean
-  goesDownTheLine?: boolean
-  hand?: Hand
-  ordersByVan?: boolean
-  takesThingsApart?: boolean
-  answer?: 0 | 1
-  goesToTheBeach?: boolean
-  buildsPlans?: boolean
-}
-
+/** Plays the whole game through the same few things a person has: tapping, A, and what is on a page. What it is like is in `robot-options.ts`. */
 export function createRobot(session: Session, { looksIntoThings = false, goesDownTheLine = false, hand = 'neat', ordersByVan = false, goesToTheBeach = false, takesThingsApart = false, buildsPlans = false, answer }: RobotOptions = {}) {
   const shown = () => session.getShown()
   const save = (): Save => shown().save
@@ -284,6 +266,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
         tap(door.at[0]!)
         until(() => session.dark === 0, 2)
         deal()
+        rideOut(session, { until, deal })
       }
       if (shown().room === from)
         throw new Error(`Cannot get out of ${from} to ${door.to.room}: at ${shown().at.x},${shown().at.y}, ${around()}`)
@@ -480,7 +463,9 @@ export function playToTheEnd(session: Session, options: RobotOptions = {}) {
   let leastCash = Number.POSITIVE_INFINITY
   let mostJobs = 0
   const parcels = new Set<string>()
-  for (let turn = 0; turn < 6000 && !save().seen.includes(THE_END) && save().day < 60; turn++) {
+  // The light never waits for a village, and nor does the last village stop because the light is on.
+  const isFinished = () => save().seen.includes(THE_END) && (!options.goesDownTheLine || villages.every(({ id }) => save().seen.includes(`${id}-mended`)))
+  for (let turn = 0; turn < 6000 && !isFinished() && save().day < 60; turn++) {
     try {
       robot.doSomething()
     }
