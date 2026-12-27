@@ -73,11 +73,11 @@ By now you have more money than there are things to buy. Twelve plans, on a boar
 | The village, very small | High street green | 1,580 | 25 PLA |
 | Something for the empty plinth | Harbour | 1,590 | 30 Nylon |
 
-Together they are £15,450 and 214 prints. The first three are £450 to £550, so that something is finished in the first morning or two. The other nine are all about £1,500, so that they come at an even pace. They used to run from £120 to £2,300, and somebody with savings finished six of them on the first day and then waited longer each time. Now it is four or five in the first two days, and then one every four or five days. Money sets the pace, and printing fills it. Played by the simulation (`core/src/simulate`), three villages each, with the light on day 45 to 47:
+Together they are £15,450 and 214 prints. The first three are £450 to £550, so that something is finished in the first morning or two. The other nine are all about £1,500, so that they come at an even pace. They used to run from £120 to £2,300, and somebody with savings finished six of them on the first day and then waited longer each time. Now it is four or five in the first two days, and then one every four or five days. Money sets the pace, and printing fills it. Played by the simulation (`core/src/simulate`), five villages each for the first two and three for the rest, with the light on day 45 to 47:
 
 | Who | The last one is finished | Longest wait between two | More real hours |
 | --- | --- | --- | --- |
-| Does every order | Day 75 to 78, the end of March | 6 days | 4 |
+| Does every order | Day 75 to 79, the end of March | 6 days | 4 |
 | Does every order, two villages down the line and the next chapter as well | Day 62, January | 5 days | Under 1, all of it on the way to something else |
 | Does every order, and makes everybody a present as well | Day 70 to 74, March | 6 days | 4 |
 | Does two orders a week | Day 121 to 123, eleven months after the light | 12 days | 8 |
@@ -125,7 +125,7 @@ Built. One page that adds it all up, behind a button at the end of the notebook'
 
 - Letters mended and puzzles done have no top. They are shown as plain numbers and the book is full without them.
 - It counts only what this version of the game has, so when something is added it goes down from full, and says so kindly: "There's more now." If something you mended has given way since, it says that instead. Either way the lines that are not full are at the top.
-- A quarter, 42 in a hundred, 71 in a hundred and all of it each give a new plastic for the handheld: **wood, silk, glow, brass**. Never sold, and never taken back. Somebody who does everything at home has 147 of the 319 when the light comes on, so silk, at 134, comes a few days before it. It was at half, which nobody like that reached until after the ending.
+- A quarter, 42 in a hundred, 71 in a hundred and all of it each give a new plastic for the handheld: **wood, silk, glow, brass**. Never sold, and never taken back. Somebody who does everything at home has 147 of the 319 when the light comes on, so silk, at 134, comes about six days before it. It was at half, which nobody like that reached until after the ending.
 - **All of it**: everybody is at the garden gate in the morning, each with one thing to say. It begins as you come down the path, with all of them in sight, and afterwards the line at the bottom sends you to six of them. Pat has counted. "That's everything," says Pat. "So far." Then the page says plainly what still changes: the letter on Monday, the puzzle every day, the big days, and whatever Dov has washed up. It says nothing about what is coming next, because that would be a promise. They wait for a morning that is not a big day, and come back the next one if you never went out.
 - **Nothing in it can be missed for ever.** A big day counts once you have been, whichever year and however it went. A present counts whether or not it was the right one. A neat repair can be done again. Somebody who finished a side quest, a village or their own house before there was a drawing in it is given the drawing when their village is opened.
 - A robot that does everything has all of it after about two and a half years in the village. The postcards are last, because there is only one a week.
