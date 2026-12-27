@@ -61,12 +61,12 @@ for (const words of ['normal', 'large'] as const) {
 test('at the tram stop, the stops are one under another with every word in sight', async ({ page }) => {
   // 1. Set up: a December morning on the smallest phone, facing the tram stop on the high street, with everywhere open
   await page.setViewportSize({ width: 320, height: 568 })
-  await keep(page, 'day-six.json', DECEMBER, { room: 'street', at: { x: 27, y: 17 }, facing: 'up' })
+  await keep(page, 'day-six.json', DECEMBER, { room: 'street', at: { x: 30, y: 17 }, facing: 'right' })
   await page.goto('/')
   await page.getByRole('button', { name: /^Carry on/ }).click()
 
   // 2. Do one thing: look at where it goes
-  await player(page).pressA('tram')
+  await player(page).pressA('Catch the tram')
 
   // 3. Check: each stop starts below the one before, and none of them goes off the side of the screen
   const stops = page.getByRole('list', { name: 'Stops' }).getByRole('listitem')
@@ -77,20 +77,20 @@ test('at the tram stop, the stops are one under another with every word in sight
 })
 
 test('the pegboard has its rows one under another, and a thumb can scroll it', async ({ page }) => {
-  // 1. Set up: the same morning, in the shop, with the way to Much Rattling open
-  await keep(page, 'day-six.json', DECEMBER, { room: 'shop', at: { x: 9, y: 0 }, facing: 'up' })
+  // 1. Set up: the same morning, in your bedroom, with something else to mend at home in the notebook
+  await keep(page, 'day-six.json', { ...DECEMBER, asked: ['kettle-lid-knob'] }, { room: 'bedroom', at: { x: 5, y: 1 }, facing: 'up' })
   await page.goto('/')
   await page.getByRole('button', { name: /^Carry on/ }).click()
 
   // 2. Do one thing: look at the pegboard
-  await player(page).pressA('pegboard')
+  await player(page).pressA('Look at the pegboard')
 
-  // 3. Check: the hooks for the other village are under your own, and nothing stops the page from being pushed up to them
+  // 3. Check: the hooks for your house and the side quests are under the sixty, and nothing stops the page from being pushed up to them
   const rows = page.getByRole('dialog').getByRole('list', { name: /^Hooks/ })
-  await expect(rows).toHaveCount(2)
-  const [yours, theirs] = await rows.evaluateAll(all => all.map(one => ({ box: one.getBoundingClientRect().toJSON() as DOMRect, touch: getComputedStyle(one).touchAction })))
-  expect(theirs!.box.top).toBeGreaterThanOrEqual(yours!.box.bottom)
-  expect([yours!.touch, theirs!.touch]).toEqual(['auto', 'auto'])
+  await expect(rows).toHaveCount(3)
+  const drawn = await rows.evaluateAll(all => all.map(one => ({ box: one.getBoundingClientRect().toJSON() as DOMRect, touch: getComputedStyle(one).touchAction })))
+  expect(drawn.slice(1).map(({ box }, index) => box.top >= drawn[index]!.box.bottom)).toEqual([true, true])
+  expect(drawn.map(({ touch }) => touch)).toEqual(['auto', 'auto', 'auto'])
 })
 
 /** Leaves a village where the app keeps its own, as if you had been playing on this phone already. */
