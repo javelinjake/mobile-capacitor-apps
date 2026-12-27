@@ -64,6 +64,7 @@ const tries: Record<string, () => Line[][]> = {
   // Wednesday is the longest a day of the week gets, and a whole week away it is next Wednesday.
   sleepInUntil: () => [1, 2, 3].flatMap(day => [[true, true], [false, true], [true, false], [false, false]].map(([keeps, isKerbDay]) => [{ who: null, words: told.sleepInUntil(day, day === 3 ? 10 : 3, keeps, isKerbDay) }])),
   nothingUntil: () => [true, false].map(keeps => [{ who: null, words: told.nothingUntil(3, 10, keeps) }]),
+  stallEarlyForIt: () => [told.stallEarlyForIt(1439, 1439)],
   stallEarly: () => [told.stallEarly(longest(bigDays.map(({ name }) => name)), 1439, 1439)],
   sleptIn: () => [1, 2, 3, 4, 5, 6, 7].map(told.sleptIn),
   weatherThisMorning: () => Array.from({ length: 84 }, (_, index) => told.weatherThisMorning({ seed: 1, day: index + 1 })),
@@ -358,9 +359,9 @@ describe('the scenes', () => {
   })
 
   it('all have their day', () => {
-    // 1. Set up: a finished village, thanked for all of it, on a Tuesday at noon and in the evening, for the scenes that are left by then. The one after the party is for after the party
+    // 1. Set up: a finished village, thanked for all of it, on a Tuesday at noon and in the evening, for the scenes that are left by then. The one after the party is for after the party, and the one about the gate is for before they have made it up
     // Those of The Other Light are played one after another in `other-light.spec.ts`.
-    const rare = [...chapterStories['other-light']!.scenes.map(({ id }) => id), 'after-the-housewarming', 'first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram']
+    const rare = [...chapterStories['other-light']!.scenes.map(({ id }) => id), 'after-the-housewarming', 'about-a-gate', 'first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram']
     const save = { ...theEnd('after-the-housewarming'), day: 37, minute: 21 * 60, rewards: [...houseSteps, ...placeSets].map(({ reward }) => reward) }
     const noon = { ...save, minute: 12 * 60 }
 

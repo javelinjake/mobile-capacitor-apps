@@ -1,4 +1,4 @@
-import { apart, bigDays, bits, BREAKS, DUCKS, everyPart, finds, village } from '@ld/little-fixing-core'
+import { apart, bigDays, bits, bonfireGame, BREAKS, DUCKS, everyPart, finds, setUps, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { ICON_SIZE, ICONS, iconUrl, outlinedRows, silhouetteUrl } from '@/world/art/icons'
 import { INK } from '@/world/art/icons/ink'
@@ -15,11 +15,13 @@ const everything = [
   ...HANDED_TO_YOU,
   ...DUCKS.map(({ id }) => id),
   ...bigDays.map(({ id }) => id),
+  ...Object.values(setUps).flatMap(({ prints }) => prints.map(({ id }) => id)),
   ...ON_THE_CALENDAR,
   // What the tide leaves: some for the belt, and some for the tray.
   ...bits.map(({ id }) => id),
   ...finds.map(({ id }) => id),
   ...BREAKS.map(({ id }) => `break-${id}`),
+  ...bonfireGame.KINDS.map(kind => `firework-${kind}`),
   ...apart.THINGS.map(({ id }) => `apart-${id}`),
 ]
 

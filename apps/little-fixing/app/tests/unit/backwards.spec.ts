@@ -35,6 +35,13 @@ const TURNING: { part: string, room: RoomId, name: string, every: number }[] = [
   { part: 'lens-gear', room: 'lens-room', name: 'lens-ring', every: 0.3 },
   { part: 'lens-gear', room: 'lens-room', name: 'arms', every: 0.6 },
   { part: 'drum-gears', room: 'flats', name: 'quest-second-drum', every: 0.4 },
+  { part: 'mill-wheel', room: 'nether-creak', name: 'wheel', every: 0.12 },
+  { part: 'mill-wheel', room: 'nether-creak', name: 'whirligig', every: 0.09 },
+  { part: 'mill-wheel', room: 'nether-creak', name: 'roundabout', every: 0.16 },
+  { part: 'mill-wheel', room: 'mill', name: 'works', every: 0.12 },
+  { part: 'mill-wheel', room: 'mill', name: 'shaft', every: 0.1 },
+  { part: 'mill-wheel', room: 'ferry-house', name: 'gramophone', every: 0.2 },
+  { part: 'butter-churn', room: 'mill', name: 'churn', every: 0.22 },
 ]
 const sprite = (room: RoomId, name: string) => places[room]!.sprites.find(one => one.name === name)!
 function watch(room: RoomId, name: string, save: Save, every: number, isCalm = false) {
@@ -43,7 +50,7 @@ function watch(room: RoomId, name: string, save: Save, every: number, isCalm = f
 
 describe('a thing with its gears the wrong way round', () => {
   it('goes through the same looks as it should, from the last to the first', () => {
-    // 1. Set up: the dome’s wheel, all of the light and Mrs Lall’s drum, the right way round and the wrong one
+    // 1. Set up: the dome’s wheel, all of the light, Mrs Lall’s drum and everything on the mill’s axle, the right way round and the wrong one
     // 2. Do one thing: watch each of them take a few steps
     const seen = TURNING.map(({ part, room, name, every }) => ({
       name,

@@ -14,7 +14,8 @@ import { paintDoorway, paintHatch, paintLantern, paintLanternLit, paintTower } f
 import { picture } from '../art/paint'
 import { catSprite } from './common'
 import { isLightOn } from './harbour-helpers'
-import { isDusk, isGold, isNight, looping, still } from './hill-helpers'
+import { still } from './helpers'
+import { isDusk, isGold, isNight, looping } from './hill-helpers'
 import { lensRoom } from './lens-room'
 import { takeTurns } from './types'
 

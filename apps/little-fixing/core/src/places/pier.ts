@@ -3,6 +3,7 @@ import type { Door, Room, Thing, Use } from './types'
 import { stallIsOn } from '../rules/stall'
 import { hasGotRound, isPlanted, tooColdToSitOut } from '../story/when'
 import { allYear, rather } from './saying'
+import { isIn, look } from './things'
 import { tiles } from './types'
 import { cat, parts, tram } from './uses'
 
@@ -15,8 +16,6 @@ import { cat, parts, tram } from './uses'
 const WIDE = 56
 const LIGHTS_OUT = 22 * 60
 
-const isIn = (part: string) => (save: Save) => save.fitted[part] !== undefined
-
 /** Nobody stops at an empty table, however nice the cloth. */
 const isWorthALook = (save: Save) => stallIsOn(save) && Object.keys(save.stock).length > 0
 
@@ -25,7 +24,6 @@ const visits = (part: string) => (save: Save) => hasGotRound(part)(save) && save
 
 const broken = parts('hook-a-duck-rings', 'fair-organ-keys', 'dodgem-corner', 'candyfloss-guard', 'helter-skelter-hooks', 'stall-pegs', 'coin-scoop', 'claw-finger', 'ghost-train-jaw')
 
-const look = (label: string, ...says: string[]): Use => ({ kind: 'look', label, says })
 const thenSays = (label: string, says: string, after: string, later: string): Use => ({ kind: 'look', label, says: [says], later: [{ after, says: [later] }] })
 
 function lamp(id: string, x: number, y: number, says = 'A lamp. It’s been painted so often that it’s half paint.'): Thing {

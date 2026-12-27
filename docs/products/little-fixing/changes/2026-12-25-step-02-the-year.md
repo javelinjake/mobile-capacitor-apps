@@ -59,12 +59,18 @@ Everything about light follows the month: the lamps, the sky up the hill, the wi
 | 6 (May) | Tram lever |
 | 8 to 14 (June) | Vent clips 8, queue post tops 11, tide clock hand 12, hive roof catch 14 |
 | 16 to 18 (July) | Big wheel gear 16, fender plugs 17, scarecrow's hand 18 |
-| 22 to 23 (August) | Station clock hand 22, marrow cradle 23 |
-| 29 to 34 (September) | Works door crank 29, lantern clips 29, suitcase wheel 29, fog bell pad 30, skylight catch 30, ghost train jaw 31, canteen urn tap 32, fair organ keys 34 |
+| 22 to 28 (August) | Station clock hand 22, marrow cradle 23, lantern clips 28 |
+| 29 to 34 (September) | Works door crank 29, suitcase wheel 29, fog bell pad 30, skylight catch 30, ghost train jaw 31, canteen urn tap 32, fair organ keys 34 |
 | 36 to 40 (October) | Telescope focus knob 36, belt roller 38, dome wheel 40 |
 | 43 to 44 (November) | Star map pins 43, walking stick foot 43, model train coupling 44 |
 
 Looking at one of these too early says why in one line, in the voice of the place: the queue posts are fine until there is a queue. A `notYet` in `story/parts/` for each. Looking at the tram stop before day 6 says what it says today. A job that was in somebody's notebook already stays there, however early it is.
+
+The lantern clips were on day 29 to begin with. Somebody who plays only for the story had nothing else to wait for that week, and could go 32 minutes from one part to the next.
+
+**After the light, everybody has a turn at wanting another of something**, in an order each village has of its own, and next time round they think of something else. By luck alone the people with one thing each were after it five or six times in a winter.
+
+**Nobody repeats themselves while they have something left to say.** Say hello again and you get the newest thing they have about half the time, until you have heard it, and then whatever else you have not heard. Once you have had it all, it comes round again, whatever you heard longest ago first. The save keeps it (`heard`).
 
 These are the numbers the simulator settled on. Thirteen kinds of player, 200 games each, and all 2,600 get to the end, on the same days whether or not they are any good at the bench, and whether or not they ever get on the railcar:
 

@@ -4,11 +4,13 @@ import type { Kept } from '@/game/kept'
 import { dayInWords, pounds } from '@ld/little-fixing-core'
 import { SettingsRow } from '@ld/mobile-ui'
 import { ConfirmDialog } from '@ld/ui'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { goBack, ownVillage, skipTo } from '@/features/playtest/aside'
+import { comeTo, headingOf } from '@/features/playtest/come-to'
 import { goToTomorrow, POUNDS, putMoneyIn } from '@/features/playtest/helpers'
 import { MOMENTS } from '@/features/playtest/moments'
+import { MonthButtons } from '@/features/playtest/MonthButtons'
 import { byMonth } from '@/features/playtest/months'
 import { openStored } from '@/features/playtest/villages'
 
@@ -25,6 +27,7 @@ export function PlaytestPanel({ shown: { save }, style, play }: PageProps<'playt
   /** Where they would like to go, until they have said they are sure. */
   const [asked, setAsked] = useState<Stored | 'own' | null>(null)
   const [says, setSays] = useState('')
+  const list = useRef<HTMLElement>(null)
   useEffect(() => {
     void ownVillage().then(setOwn, () => setOwn(null))
   }, [])
@@ -49,7 +52,10 @@ export function PlaytestPanel({ shown: { save }, style, play }: PageProps<'playt
       footer={(
         <div className="flex flex-1 flex-col">
           <p role="status" className={says ? 'pb-2' : undefined}>{says}</p>
-          <button type="button" className="btn btn-primary" onClick={play.closePage}>Back</button>
+          <div className="flex gap-2">
+            <button type="button" className="btn flex-1" onClick={() => comeTo(list.current)}>Months</button>
+            <button type="button" className="btn btn-primary flex-1" onClick={play.closePage}>Back</button>
+          </div>
         </div>
       )}
     >
@@ -62,9 +68,10 @@ export function PlaytestPanel({ shown: { save }, style, play }: PageProps<'playt
                 <SettingsRow label="Go to tomorrow" description="The rest of today goes by, and you wake up at home" onClick={() => goToTomorrow(play)} />
                 <SettingsRow label={`Put £${POUNDS} in the tin`} description={`There’s ${pounds(save.cash)} in it now`} onClick={() => putMoneyIn(play)} />
               </ul>
+              <MonthButtons ref={list} />
               {byMonth().map(({ month, stored }) => (
                 <section key={month} aria-label={month} className="flex flex-col gap-1">
-                  <h2 className="text-xl text-primary">{month}</h2>
+                  <h2 id={headingOf(month)} tabIndex={-1} className="scroll-mt-3 text-xl text-primary outline-none">{month}</h2>
                   <ul className="lf-rows">
                     {stored.map(one => <SettingsRow key={one.id} label={MOMENTS[one.id].name} description={MOMENTS[one.id].about} onClick={() => setAsked(one)} />)}
                   </ul>

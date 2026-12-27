@@ -42,6 +42,7 @@ export function newSave(seed: number): Save {
     lastStall: 0,
     today: [],
     seen: [],
+    heard: {},
     skills: {},
     settled: {},
     deliveries: [],
@@ -64,6 +65,7 @@ export function newSave(seed: number): Save {
     flashes: { letters: '', said: {} },
     daily: { date: '', count: 0 },
     goes: {},
+    wire: null,
   }
 }
 

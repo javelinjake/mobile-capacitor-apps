@@ -5,11 +5,6 @@ import { takeTurns } from './types'
 
 /** Said in every one of the hill's files, and the lighthouse's. */
 
-export const isIn = (part: string) => (save: Save) => save.fitted[part] !== undefined
-
-/** One thing that never changes. */
-export const still = (name: string, x: number, feet: number, paint: () => HTMLCanvasElement, more: Partial<Sprite> = {}): Sprite => ({ name, x, feet, looks: { plain: paint }, ...more })
-
 /** Frames that take turns, for as long as something is so. */
 export function looping(paint: (frame: number) => HTMLCanvasElement, frames: number, seconds: number, isThere: (moment: Moment) => boolean = () => true): Pick<Sprite, 'looks' | 'now'> {
   return {

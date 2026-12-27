@@ -1,10 +1,9 @@
 import type { Save } from '@ld/little-fixing-core'
-import type { Moment, Sprite } from './types'
+import type { Moment } from './types'
 import { isDone, isThere, rooms, village } from '@ld/little-fixing-core'
 
 /** Said in every one of the harbour's files. */
 
-export const isIn = (part: string) => (save: Save) => save.fitted[part] !== undefined
 /** All eight pieces of the gear are up there, and the light is on. */
 export const isLightOn = (save: Save) => isDone(village, save, 'lens-gear')
 
@@ -16,8 +15,6 @@ const redBoat = rooms.harbour.things.find(({ id }) => id === 'hatch-catch')!
 /** Out at sea for one night, and the map knows which. */
 export const isRedBoatIn = (save: Save) => isThere(save, redBoat)
 
-/** One thing that never changes. */
-export const still = (name: string, x: number, feet: number, paint: () => HTMLCanvasElement, more: Partial<Sprite> = {}): Sprite => ({ name, x, feet, looks: { plain: paint }, ...more })
 /** There only while something is so. */
 export const whileIt = (is: (save: Save) => boolean) => ({ save }: Pick<Moment, 'save'>) => is(save) ? 'plain' : null
 /** Half there while you are on one of the tiles behind it. */

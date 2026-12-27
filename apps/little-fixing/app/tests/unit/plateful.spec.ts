@@ -57,6 +57,18 @@ describe('the picture of a plate', () => {
       expect(bed.y - tallest * scale.up).toBeGreaterThanOrEqual(8)
   })
 
+  it.each(MATS)('has the top of something for the stall in it on %s, though nothing is left to add', (_, width, height) => {
+    // 1. Set up: two flat things out of a box, and something for the stall standing four high beside them
+    const mine = blocks('cable-clips', 'radio-knob')
+    const forTheStall = { block: [1, 1, 4] as Block, now: [1, 1, 4] as Block, at: { x: 4, y: 0 } }
+
+    // 2. Do one thing: fit it all in, knowing what is on the plate already
+    const { bed, scale } = planPlate(width, height, 5, mine, false, [forTheStall])
+
+    // 3. Check: there is room over it for the rail and the time
+    expect(bed.y - 4 * scale.up).toBeGreaterThanOrEqual(8)
+  })
+
   it('knows which one you mean: the nearer of two when one hides the other', () => {
     // 1. Set up: a flat thing at the back, with one standing up in front of it that covers half of it
     const [clips] = blocks('cable-clips')

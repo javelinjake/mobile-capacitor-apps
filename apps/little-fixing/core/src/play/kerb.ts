@@ -7,10 +7,10 @@ import type { Outcome } from './outcome'
 import numbers from '../games/apart.json'
 import * as rules from '../rules/kerb'
 import * as said from '../story/kerb'
+import { quietly } from './outcome'
 
 /** Pressing A on what somebody has left out, and on the bench in your room, and what is done on the page there. */
 
-const quietly = (save: Save): Outcome => ({ save, says: [] })
 const found = (save: Save, from: FoundIn): Thing | null => from === 'kerb' ? rules.onTheKerb(save) : rules.inTheSkip(save)
 
 export function kerbLabel(save: Save, from: FoundIn): string {

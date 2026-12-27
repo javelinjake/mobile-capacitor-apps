@@ -2,12 +2,14 @@ import type { RoomId, VillageId } from '@ld/little-fixing-core'
 import type { RoomMonths } from '../things'
 import type { Surface, VillageMonths } from './types'
 import { muchRattling } from './much-rattling'
+import { netherCreak } from './nether-creak'
 
 export type { Surface } from './types'
 
 /** The year in every village down the line. A new one is a file like the other, and a line here. */
 const ALL: Record<VillageId, VillageMonths> = {
   'much-rattling': muchRattling,
+  'nether-creak': netherCreak,
 }
 
 const every = Object.values(ALL)

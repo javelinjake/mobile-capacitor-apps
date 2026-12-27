@@ -1,11 +1,12 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Moment, Place } from './types'
-import { answerTo, hasCracked, hasGotRound, isDone, village } from '@ld/little-fixing-core'
+import { answerTo, hasCracked, hasGotRound, isDone, isIn, village } from '@ld/little-fixing-core'
 import { CAFE_LAMP, CAFE_PICTURE, paintBackCounter, paintCafe, paintCafeLamp, paintCafeLit, paintCornerTable, paintCupHeap, paintCupsUp, paintHighChair, paintJet, paintLowCakeCase, paintSaucer, paintSteamer, paintSun, paintSunitasCounter, paintTeaTable, paintUmbrellas, TALLER } from '../art/insides/cafe'
 import { paintChair } from '../art/kit/furniture'
 import { paintHousePlant } from '../art/kit/small-things'
 import { catSprite } from './common'
-import { isIn, seeThrough, still, through } from './harbour-helpers'
+import { seeThrough, through } from './harbour-helpers'
+import { still } from './helpers'
 import { takeTurns, untilMended } from './types'
 
 /** The Chipped Mug. The steam goes everywhere until it has a knob, and after that only when you come close. */

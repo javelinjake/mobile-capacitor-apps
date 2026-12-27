@@ -119,7 +119,7 @@ describe('what you see when it goes wrong', () => {
 
 describe('the clue about the fit', () => {
   it('points at one kind of fit for each of the thirty-three, and it is the right one', () => {
-    // 1. Set up: the seventeen repairs, the lens gear, four for side quests, seven at Much Rattling, two more in your house, and two for The Other Light
+    // 1. Set up: the seventeen repairs, the lens gear, four for side quests, seven at Much Rattling, two at Nether Creak, two more in your house, and two for The Other Light
     const parts = everyPart(village).filter(({ fit }) => fit)
 
     // 2. Do one thing: read what each of them says

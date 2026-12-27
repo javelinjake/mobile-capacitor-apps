@@ -3,6 +3,7 @@ import type { Room, Thing, Use } from './types'
 import { isFriday } from '../rules/calendar'
 import { beesAreIn, isPlanted, isRedBoatOut } from '../story/when'
 import { allYear, rather } from './saying'
+import { look } from './things'
 import { tiles } from './types'
 import { cat, parts, tram } from './uses'
 import { ways } from './ways'
@@ -23,7 +24,6 @@ export function isMarketOn(save: Save): boolean {
 const broken = parts('hatch-catch', 'net-floats', 'fog-bell-pad', 'crane-switch', 'fender-plugs', 'tide-clock-hand', 'lantern-clips', 'salt-shaker-lid', 'queue-post-tops', 'big-wheel-gear', 'lighthouse-door-handle', 'reel-handle')
 
 /** Something to look at. */
-const look = (label: string, ...says: string[]): Use => ({ kind: 'look', label, says })
 
 const market: Thing[] = [
   { id: 'honey', at: tiles(19, 20, 3, 2), tap: tiles(19, 19, 3), use: allYear(look('Look at the honey', 'Joyce’s honey, by the jar. There’s a bee on the till, keeping an eye on things.'), rather(beesAreIn, 'Joyce’s honey, by the jar. The label says the staff are on their holidays.')) },

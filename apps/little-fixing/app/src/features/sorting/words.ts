@@ -1,7 +1,5 @@
 import type { Tub } from '@ld/little-fixing-core'
-import { beachRules, bitWords, sortedSaying, woundSaying } from '@ld/little-fixing-core'
-
-const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
+import { beachRules, bitWords, capital, sortedSaying, woundSaying } from '@ld/little-fixing-core'
 
 export interface OnTheBelt {
   /** The bit in front of you. */

@@ -143,10 +143,11 @@ export function lights(x: number, y: number, width: number, sag: number, along: 
   ]
 }
 
-/** The village's own, and its bulbs after dark. */
-export function bigTree(x: number, feet: number): MonthThing[] {
+/** One of the big ones, and its bulbs after dark. */
+export function bigTree(x: number, feet: number, hasStar = true): MonthThing[] {
+  const sheet = hasStar ? 'month-big-tree' : 'month-bare-tree'
   return [
-    { sheet: 'month-big-tree', looks: { tree: paintBigTree }, on: 'ground', x, feet },
-    { sheet: 'month-big-tree-lit', looks: look => paintBigTreeLit(Number(look)), now: moment => String(takeTurns(moment, 3, 0.9)), isLit: true, on: 'air', x, feet },
+    { sheet, looks: { tree: () => paintBigTree(hasStar) }, on: 'ground', x, feet },
+    { sheet: `${sheet}-lit`, looks: look => paintBigTreeLit(Number(look), hasStar), now: moment => String(takeTurns(moment, 3, 0.9)), isLit: true, on: 'air', x, feet },
   ]
 }

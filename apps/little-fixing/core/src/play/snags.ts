@@ -13,11 +13,11 @@ import { find, uses } from '../rules/items'
 import { ownPrinters } from '../rules/printers'
 import { isQuiet } from '../rules/printing'
 import { partWords } from '../story/parts'
+import { capital } from '../words'
 import { couldOrder, isOnTheStep, onItsWay, PARCEL_WAITING } from './ordering'
 
 /** What stands between you and a print, and what to do about it: a bigger printer, more room, plastic, or waiting. */
 
-const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 const COUNTERS: Record<Seller, RoomId> = { Pat: 'post-office', Dov: 'chandlery' }
 export const counterOf = (seller: Seller): Goal => ({ room: COUNTERS[seller], thing: 'counter' })
 /** Behind the counter, and not up at the greenhouse with Fitz. The post office is open all the same. */

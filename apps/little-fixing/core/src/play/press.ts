@@ -21,6 +21,8 @@ import { isUnsigned, partWords } from '../story/parts'
 import * as told from '../story/told'
 import { atTheTubs, pickedUpFrom, tubsLabel, washedUpLabel } from './beach'
 import { lookOf, neatly } from './bench'
+import { bigDayThingLabel, pressBigDayThing } from './big-days'
+import { ferryLabel, takeTheFerry } from './ferry'
 import { isBeside, lookInto } from './finding'
 import { backAt, doesNow } from './games'
 import { jobState } from './job-state'
@@ -87,11 +89,13 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'pats-window': return 'Look at Pat’s window'
     case 'tram-stop': return save.fitted['tram-lever'] ? 'Catch the tram' : 'Look at the tram stop'
     case 'railcar': return railcarRuns(save) ? 'Catch the railcar' : 'Look under the sheet'
+    case 'ferry': return ferryLabel(save, use.to)
     case 'stall': return isPitchOpen(save, use.village) ? 'Open the stall' : 'Look at the stall'
     case 'delivery': return 'Open the parcel'
     case 'quest': return 'Have a look'
     case 'washed-up': return washedUpLabel(save, use)
     case 'sorting': return tubsLabel(save)
+    case 'big-day': return bigDayThingLabel(save, use.day, use.thing)
     case 'kerb': return kerbLabel(save, use.from)
     case 'workbench': return workbenchLabel(save)
     case 'mat': return matLabel(save)
@@ -169,6 +173,7 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'pats-window': return { save, says: [], then: { kind: use.kind } }
     case 'tram-stop': return atTheStop(save)
     case 'railcar': return atTheRailcar(save)
+    case 'ferry': return takeTheFerry(village, save, use.to, people)
     case 'stall': return use.village ? atTheTable(save, use.village) : atTheStall(save)
     case 'delivery': return parcelOpened(village, save)
     case 'quest': return { save, says: [] }
@@ -178,6 +183,7 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'light': return atTheLight(save)
     case 'washed-up': return pickedUpFrom(save, use)
     case 'sorting': return atTheTubs(save, people)
+    case 'big-day': return pressBigDayThing(village, save, use.day, use.thing)
   }
 }
 

@@ -1,7 +1,7 @@
-import type { AreaId, Month, SkillId, Target } from '@ld/little-fixing-core'
+import type { AreaId, Month, Save, SkillId, Target } from '@ld/little-fixing-core'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { ahead, BOAT_IN, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, FOR_THE_SKERRY, GAMES, hasBeenTo, hasMetMerrin, isAllPutRight, isDone, isForJob, isMerrinHere, isOver, isTideOut, lyingOn, messageWaiting, monthOf, nextToSettle, onTheStep, ownPrinters, plasticToFinish, properlyDark, rooms, targetOn, underWay, unread, village, villageOf, villages, whatIsNext, whyNot } from '@ld/little-fixing-core'
+import { ahead, bigDayToDo, BOAT_IN, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, FOR_THE_SKERRY, GAMES, goesRound, halfDone, hasBeenTo, hasMetMerrin, isAllPutRight, isDone, isForJob, isMerrinHere, isOver, isPartyOn, isPutRight, isTideOut, kerb, landsProperly, lyingOn, messageWaiting, monthOf, nextToSettle, onTheStep, ownPrinters, partsOf, PARTY, plasticToFinish, properlyDark, rooms, targetOn, underWay, unread, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot } from '@ld/little-fixing-core'
 
 const EVENING = 17 * 60
 const LATE = 21 * 60
@@ -53,6 +53,38 @@ function readyToPack(shown: Shown): boolean {
     && boxesToLay(save).some(box => box.pieces.length >= A_PLATEFUL && save.spools[box.plastic] >= plasticToFinish(village, save, box))
 }
 
+const CREAK = partsOf(villages.find(({ id }) => id === 'nether-creak')!)
+const isInOrDone = (save: Save) => (part: string) => save.fitted[part] !== undefined || save.measured.includes(part)
+const carries = ({ save }: Shown, part: string) => save.carrying.some(isForJob(part))
+/** Osk is where the ferry goes from. */
+function isOnTheStage({ save }: Shown): boolean {
+  const osk = whereIs(village, save, 'Osk', 'nether-creak')
+  const { stage } = rooms['nether-creak'].spots
+  return osk?.room === 'nether-creak' && osk.at.x === stage!.at.x && osk.at.y === stage!.at.y
+}
+
+/** On the day and while it is on, with none of it done yet, facing the first thing that starts it that there is a way to. */
+function readyForTheDay(id: string) {
+  return (shown: Shown) => {
+    const now = bigDayToDo(shown.save)
+    const first = now?.setUp.things.find(({ room, starts }) => starts && canGo(shown.save, rooms[room].area))
+    return now?.big.id === id && !halfDone(shown.save, id) && first?.room === shown.room && isAtThing(shown, `${id}-${first.id}`)
+  }
+}
+
+/** Facing something of your own that has gone wrong, that you have heard go and not looked into. */
+function atSomethingBroken(shown: Shown): boolean {
+  const target = inFront(shown)
+  return target !== null && 'thing' in target && target.thing.use.kind === 'part' && target.thing.use.part === waitingAtHome(village, shown.save)
+}
+
+/** They are here, Bex has not shown you round yet, and you are facing somebody you have not said hello to. */
+function atTheParty({ save, room, at, facing, hint }: Shown): boolean {
+  const { x, y } = ahead(at, facing)
+  const who = whoIsIn(village, save, room).find(one => one.at.x === x && one.at.y === y)?.who
+  return isPartyOn(save) && !save.seen.includes(PARTY) && rooms[room].area === 'home' && hint !== null && who !== undefined && !save.seen.includes(`party-${who}`)
+}
+
 /**
  * What has to be true of a stored village, or the line about it on the page is a lie. It is read from the rules and from
  * nothing else. The robot plays until it is so and stores that village, and the tests ask again of every one of them.
@@ -76,6 +108,10 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'september': beginsIn('September', 'station'),
   'october': beginsIn('October', 'works'),
   'things-that-move': readyFor('gears'),
+  'nether-creak': ({ room, save, at }) => room === 'nether-creak' && at.x <= 8 && save.minute < 12 * 60 && hasBeenTo(save, room) && !CREAK.some(isInOrDone(save)) && whatIsNext(save, villages.find(({ id }) => id === room)!).length === 3,
+  'ferry': shown => isAt(shown, 'ferry') && goesRound(shown.save) && !landsProperly(shown.save) && isOnTheStage(shown) && carries(shown, 'oar-collar'),
+  'flag': shown => isAtThing(shown, 'flag-clips') && carries(shown, 'flag-clips') && !landsProperly(shown.save),
+  'mill-wheel': shown => isAtThing(shown, 'mill-wheel') && carries(shown, 'mill-wheel') && CREAK.every(part => part === 'mill-wheel' || isPutRight(village, shown.save, part)),
   'november': beginsIn('November', 'observatory'),
   'last-piece': shown => shown.room === 'lens-room' && shown.save.fitted['lens-gear']?.pieces === 7 && shown.save.carrying.some(isForJob('lens-gear')),
   'after-the-light': shown => isFirstThing(shown) && shown.save.fitted['lens-gear']?.day === shown.save.day - 1 && isDone(village, shown.save, 'lens-gear') && !village.quests.list.every(quest => isOver(shown.save, quest)) && !villages.every(({ id }) => isAllPutRight(village, shown.save, id)),
@@ -88,4 +124,21 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'boat': shown => isFirstThing(shown) && shown.save.seen.includes(BOAT_IN) && !hasMetMerrin(shown.save) && shown.save.carrying.some(isForJob(FOR_THE_SKERRY)),
   'april': beginsIn('April'),
   'friday': shown => isFirstThing(shown) && hasMetMerrin(shown.save) && isMerrinHere(shown.save),
+  'mending-morning': readyForTheDay('mending-morning'),
+  'long-table': readyForTheDay('long-table'),
+  'fete': readyForTheDay('fete'),
+  'regatta': readyForTheDay('regatta'),
+  'marrow-show': readyForTheDay('marrow-show'),
+  'lantern-walk': readyForTheDay('lantern-walk'),
+  'bonfire-night': readyForTheDay('bonfire-night'),
+  'longest-night': readyForTheDay('longest-night'),
+  'christmas-dinner': readyForTheDay('christmas-dinner'),
+  'waking-the-trees': readyForTheDay('waking-the-trees'),
+  'pancake-race': readyForTheDay('pancake-race'),
+  'clocks-forward': readyForTheDay('clocks-forward'),
+  'egg-hunt': readyForTheDay('egg-hunt'),
+  'home-job': atSomethingBroken,
+  'housewarming': atTheParty,
+  'kerb': shown => isAt(shown, 'kerb') && kerb.onTheKerb(shown.save) !== null,
+  'workbench': shown => isAt(shown, 'workbench') && kerb.onTheBench(kerb.putDown(shown.save)).length > 0,
 }
