@@ -1,13 +1,13 @@
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { atTheParty, bigDayOn, bigDays, hasCablePost, isStandingStill, isThere, kerb, monthOf, MONTHS, PARTY, rooms, village, waitingAtHome } from '@ld/little-fixing-core'
+import { atTheParty, bigDayOn, bigDays, EVERYTHING, hasCablePost, isStandingStill, isThere, kerb, monthOf, MONTHS, PARTY, rooms, village, waitingAtHome } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { goToTomorrow, POUNDS, putMoneyIn } from '@/features/playtest/helpers'
 import { MOMENTS } from '@/features/playtest/moments'
 import { byMonth } from '@/features/playtest/months'
 import { openStored, STORED } from '@/features/playtest/villages'
 import { createSession } from '@/game/session'
-import { playerOf, STAIRS_DOWN } from './play'
+import { GATE, INSIDE_THE_FRONT_DOOR, playerOf, STAIRS_DOWN } from './play'
 import { PROMISES } from './playtest/promises'
 
 /** What to do about any of these going red, once the rules, the maps or a save have moved on. */
@@ -164,6 +164,26 @@ describe('the villages the Playtest page skips to', () => {
     expect(Object.values(atTheParty), STALE).toContain(said[0])
     expect(shown().room).toBe('kitchen')
     expect(shown().save.seen).toContain(PARTY)
+  })
+
+  it('have everybody at the gate the morning after all of it, and Pat opens the book', () => {
+    // 1. Set up: in bed, with nothing left in the book, and then down in the kitchen
+    const { listen, goTo, shown } = skippedTo('all-of-it')
+    listen()
+    goTo(STAIRS_DOWN)
+    listen()
+
+    // 2. Do one thing: go out of the front door and down the path, and hear Pat out
+    goTo(INSIDE_THE_FRONT_DOOR)
+    const atTheDoor = listen()
+    goTo(GATE)
+    const said = listen()
+
+    // 3. Check: nobody shouts it at the door, Pat says so by the gate, the page is open, and it will not be said again tomorrow
+    expect(atTheDoor).toEqual([])
+    expect(said, STALE).toContain('That’s everything.')
+    expect(shown().page?.kind).toBe('book')
+    expect(shown().save.seen).toContain(EVERYTHING)
   })
 
   it('bring the light back when the last piece goes in', () => {

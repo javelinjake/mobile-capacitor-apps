@@ -3,6 +3,7 @@ import type { Room, RoomId, Standing, Thing } from './types'
 import { hasComeRound, isCatIn, isUnpacked } from '../rules/house'
 import { hasReward } from '../rules/rewards'
 import { between, isPlanted } from '../story/when'
+import { gateSpots } from './gate'
 import { partySpots } from './party'
 import { allYear, look, rather } from './saying'
 import { tiles } from './types'
@@ -95,7 +96,7 @@ export function withHouse(rooms: Record<RoomId, Room>): Record<RoomId, Room> {
     return [room.id, {
       ...room,
       things: [...mine.map(({ thing }) => thing), ...given[room.id] ?? [], ...room.things],
-      spots: { ...room.spots, ...beside, ...scenes[room.id], ...partySpots(room.id) },
+      spots: { ...room.spots, ...beside, ...scenes[room.id], ...partySpots(room.id), ...gateSpots(room.id) },
     }]
   })
   return Object.fromEntries(entries) as Record<RoomId, Room>

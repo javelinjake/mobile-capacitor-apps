@@ -23,6 +23,7 @@ import { bigDayErrands } from './big-days'
 import { vanErrands } from './by-van'
 import { chapterErrands } from './chapters'
 import { thingsToGive } from './giving'
+import { housewarming } from './housewarming'
 import { kerbErrands } from './kerb'
 import { partsFor, plasticFor } from './kinds'
 import { gamesToPlay } from './on-the-pier'
@@ -64,6 +65,7 @@ export function errands(village: Village, save: Save, kind: Kind, asking: readon
     ...as('fitting', save.carrying.filter(print => !print.for && print.part !== FOR_THE_SKERRY && !isFromAway(print.part)).map(({ part }) => fitting(village, part))),
     ...as('after the light', chapterErrands(village, save, kind)),
     ...as('after the light', planErrands(save, kind)),
+    ...as('after the light', housewarming(village, save, kind)),
     ...asking.map(({ id }): Errand => ({ at: `ask-${id}`, seconds: TAKES.ask, on: 'talking', act: now => ask(village, now, id), isRepair: true })),
     ...findable(village, save, kind).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, on: 'talking', act: now => takeOn(village, now, id), isRepair: true })),
     ...as('favours', questErrands(village, save, kind)),

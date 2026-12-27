@@ -14,6 +14,7 @@ import * as plans from '../story/plans'
 import { given } from '../story/quests/gifts'
 import { inTheLetters } from './away'
 import { onTheBeach } from './beach'
+import { inTheBooksWords } from './book'
 import { inTheChapters } from './chapters'
 import { inTheTin } from './daily'
 import { yoursToGive } from './yours-to-give'
@@ -167,6 +168,7 @@ export function villageWords(village: Village): Words {
       ...inTheLetters(),
       ...inTheTin(),
       ...onTheBoard(),
+      ...inTheBooksWords(),
     ],
   }
 }

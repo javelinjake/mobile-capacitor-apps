@@ -45,6 +45,8 @@ export interface Kind {
   buildsPlans?: true
   /** Makes everybody the thing they would love, once there is a drawing of it, and sees to every card on the notice board. */
   givesThings?: true
+  /** Stays until there is nothing left to fill in, however long that is. */
+  fillsTheBook?: true
 }
 
 const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, travels: false, picks: 'right', finds: false, bench: 'neat', plates: 'well', ordersAhead: false, goesToTheBeach: false, hasAGo: false }
@@ -125,6 +127,21 @@ export const BUILDS_THEM_SLOWLY: Kind = { ...BUILDS_THE_PLANS, name: 'Builds the
 
 /** Everything there is, for as long as there is any of it: the villages, the favours, the beach, the pier, the kerb, the board, the next chapter and the plans. */
 export const DOES_THE_LOT: Kind = { ...GIVES_THINGS_AWAY, name: 'Does the lot', travels: true, quests: 'first', followsChapters: true, buildsPlans: true }
+
+/** Everything there is, for as long as it takes. One of them always gives the first answer to a side quest, and one always the second. */
+export const FILLS_THE_BOOK: Kind[] = (['first', 'second'] as const).map((quests): Kind => ({
+  ...GOES_DOWN_THE_LINE,
+  name: `Fills in the book, ${quests} answers`,
+  finds: true,
+  quests,
+  goesToTheBeach: true,
+  hasAGo: true,
+  takesThingsApart: true,
+  followsChapters: true,
+  buildsPlans: true,
+  givesThings: true,
+  fillsTheBook: true,
+}))
 
 /** The ending, and everything it waits for. Not the same as everything anybody has to do to get there: see `whoAsks`. */
 export function storyParts(village: Village): Set<string> {

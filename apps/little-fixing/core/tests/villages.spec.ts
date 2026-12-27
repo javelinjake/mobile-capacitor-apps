@@ -1,4 +1,5 @@
 import type { Save } from '../src'
+import type { Played } from '../src/simulate'
 import { describe, expect, it } from 'vitest'
 import { asksToday, BEST_ANSWER, canFind, closeStall, countFitted, find, fit, isItsTurn, isVillageOpen, nextStallDay, openPitch, partsOf, pitchToday, rooms, stageOf, stallDay, stallIsOn, tallyOf, village, villageCalled, villageOf, villages, villageStories, whatIsNext, whatWent, whoMinds, whoStops } from '../src'
 import { checkOtherVillage } from '../src/check'
@@ -249,9 +250,10 @@ describe('somebody playing the whole game', () => {
     // 2. Do one thing: play three games of each, by somebody who stays at home
     const [withThem, withoutThem] = [village, without].map(which => [1, 2, 3].map(seed => playThrough(which, walk, everything!, seed)))
 
-    // 3. Check: the light comes back on the same day, to the minute, and not a thing about the game is different
+    // 3. Check: the light comes back on the same day, to the minute, and not a thing about the game is different, but that there is less in the book, so half of it comes sooner
+    const asPlayed = ({ save }: Played): Save => ({ ...save, seen: save.seen.filter(id => !id.startsWith('shell-')) })
     expect(withThem!.map(({ finished }) => finished)).toEqual([true, true, true])
-    expect(withThem!.map(({ save }) => save)).toEqual(withoutThem!.map(({ save }) => save))
+    expect(withThem!.map(asPlayed)).toEqual(withoutThem!.map(asPlayed))
   })
 })
 

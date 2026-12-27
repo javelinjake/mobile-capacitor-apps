@@ -1,3 +1,4 @@
+import type { RowId } from '../rules/book'
 import type { AreaId, PlaceId, Save, Village } from '../rules/types'
 import type { OtherVillage } from '../rules/villages'
 import type { Activity, TimeSpent } from './activities'
@@ -6,6 +7,7 @@ import type { Errand } from './errands'
 import type { Kind } from './kinds'
 import type { Spot, Walk } from './walks'
 import { sleepIn, sleepsInUntil } from '../play/sleeping-in'
+import { book, howFull } from '../rules/book'
 import { BEDTIME, DAYS_IN_A_MONTH, DAYS_IN_A_YEAR } from '../rules/calendar'
 import { passTime, sleep } from '../rules/day'
 import { PATS_VAN } from '../rules/deliveries'
@@ -13,6 +15,7 @@ import { allHeard } from '../rules/house'
 import { isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
 import { MEETING_MERRIN } from '../rules/other-light'
+import { PARTY, PARTY_ASKED } from '../rules/party'
 import { ownPrinters, printing } from '../rules/printers'
 import { newSave } from '../rules/save'
 import { pitchToday } from '../rules/stall'
@@ -71,20 +74,22 @@ export interface Played {
   boughtAll?: number
   /** The most mornings running with nobody needing anything, and nothing to be done but wait. Sleeping in is what ends it. */
   emptyMornings: number
+  /** For somebody filling in the book: the morning each line of it was first found full. */
+  filled: Partial<Record<RowId, number>>
 }
 
 /**
  * They know the story already, so no scene keeps them from sleeping in. Only the ones where somebody asks for something
  * still count, the one about the van for somebody who means to use it, and the one a chapter is over with. A bang downstairs only gets somebody up who means
- * to do something about it.
+ * to do something about it. Whoever is filling in the book wants the three drawings from the housewarming, so they go to it.
  */
-const heardAlready = (village: Village, { ordersAhead, parts }: Kind) => [...parts === 'story' ? allHeard(village) : [], ...scenes.filter(({ id, asks }) => !asks && id !== MEETING_MERRIN && !(ordersAhead && id === PATS_VAN)).map(({ id }) => id)]
+const heardAlready = (village: Village, { ordersAhead, parts, fillsTheBook }: Kind) => [...parts === 'story' ? allHeard(village) : [], ...scenes.filter(({ id, asks }) => !asks && id !== MEETING_MERRIN && !(ordersAhead && id === PATS_VAN) && !(fillsTheBook && [PARTY, PARTY_ASKED].includes(id))).map(({ id }) => id)]
 
 /** A year, and that is how long they have got. */
 export function playThrough(village: Village, walk: Walk, kind: Kind, seed: number, lastDay = DAYS_IN_A_YEAR): Played {
   const { diary, look, finished } = keepDiary(village)
   const parts = partsFor(village, kind)
-  const played: Omit<Played, 'save' | 'finished'> = { seconds: 0, walking: 0, walks: 0, between: 0, longestWait: 0, waitedFor: '', opened: {}, moved: {}, may: 0, printers: {}, earned: [], spent: {}, diary, longestIdle: 0, emptyMornings: 0 }
+  const played: Omit<Played, 'save' | 'finished'> = { seconds: 0, walking: 0, walks: 0, between: 0, longestWait: 0, waitedFor: '', opened: {}, moved: {}, may: 0, printers: {}, earned: [], spent: {}, diary, longestIdle: 0, emptyMornings: 0, filled: {} }
   const asks = whoAsks(village, parts)
   /** What anybody at all would like, whoever this player came for. A day of that is not an empty one, only one they let go by. */
   const wants = whoAsks(village, new Set([...village.parts.map(({ id }) => id), ...chapterJobs(village)]))
@@ -102,7 +107,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
   let working = new Set<string>()
 
   const away = (to: Spot, from = at) => secondsTo(village, save, walk, kind.takesTram, from, to)
-  const isFinished = () => isDone(village, save, 'lens-gear') && [...parts].every(id => isDone(village, save, id)) && !hasQuestsLeft(village, save, kind) && !hasPlansLeft(save, kind)
+  const isFinished = () => isDone(village, save, 'lens-gear') && [...parts].every(id => isDone(village, save, id)) && !hasQuestsLeft(village, save, kind) && !hasPlansLeft(save, kind) && (!kind.fillsTheBook || howFull(village, save) === 'full')
 
   /** The village as it is now. Whatever came in since it was last looked at goes down to the month it came in. */
   function become(after: Save) {
@@ -177,6 +182,8 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
     seeWhatIsOpen(today)
     today = save.day
     look(save)
+    if (kind.fillsTheBook)
+      book(village, save).lines.filter(({ done, of }) => done === of).forEach(({ id }) => played.filled[id] ??= today)
     isEmpty = true
     const here = played.printers[save.place] ??= []
     ownPrinters(save).forEach(({ id }, index) => {

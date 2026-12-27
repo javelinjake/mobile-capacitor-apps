@@ -50,9 +50,9 @@ export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: P
     play.open({ kind: 'set', set })
   }
 
-  const readTheStory = () => {
+  const readOn = (kind: 'story' | 'book') => {
     play.open({ kind: 'notebook', tab: 'map' })
-    play.open({ kind: 'story' })
+    play.open({ kind })
   }
 
   return (
@@ -79,7 +79,7 @@ export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: P
               <>
                 <VillageMap shown={shown} onLook={lookAt} onFinds={lookAtTheFinds} />
                 <DownTheLine shown={shown} onLook={lookAt} onRide={play.catchRailcar} />
-                <MapEdge save={shown.save} onStory={readTheStory} />
+                <MapEdge save={shown.save} onStory={() => readOn('story')} onBook={() => readOn('book')} />
               </>
             )
           : null}

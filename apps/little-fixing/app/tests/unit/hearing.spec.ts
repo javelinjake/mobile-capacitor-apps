@@ -172,6 +172,21 @@ describe('what you hear', () => {
     expect(heard).toEqual([['brass'], [], []])
   })
 
+  it('is the brass band for a new plastic out of the book, a page for opening it, and everybody cheering when Pat does', () => {
+    // 1. Set up: an ordinary morning, and one with Pat just finishing what there is to say at your gate
+    const quiet = listening()
+    const atTheGate = listening({ line: { who: 'Pat', words: 'So far.' } as unknown as Shown['line'] })
+
+    // 2. Do one thing: earn one, remember something else, open the book yourself, and have it opened by Pat
+    const earned = quiet.then({ save: { ...save, seen: [...save.seen, 'shell-wood'] } })
+    const remembered = quiet.then({ save: { ...save, seen: [...save.seen, 'shell-wood', 'len-ticket'] } })
+    const byYou = quiet.then({ page: { kind: 'book' } })
+    const byPat = atTheGate.then({ line: null, page: { kind: 'book' } })
+
+    // 3. Check: a different noise for each, and none for anything else you remember
+    expect([earned, remembered, byYou, byPat]).toEqual([['brass'], [], ['page'], ['cheer']])
+  })
+
   it('is the whole print over again when you pick it up, unless things should keep still', () => {
     // 1. Set up: a catch waiting on the shelf, on two phones
     const waiting: Save = { ...save, shelf: [{ part: 'hatch-catch', plastic: 'ASA' }] }

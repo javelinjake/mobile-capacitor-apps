@@ -1,7 +1,8 @@
 import type { Save } from '@ld/little-fixing-core'
-import { awayPlaces, LETTERS_IN_A_LAP, letterWords } from '@ld/little-fixing-core'
+import { awayPlaces, LETTERS_IN_A_LAP, LETTERS_THERE_ARE, letterWords } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { CORK, paintCork } from '@/world/art/home/postcards'
 import { isPainted } from '@/world/art/postcards'
 import { winterSave } from '../after-the-light'
 import { standInCanvas } from '../canvas'
@@ -22,9 +23,20 @@ describe('the postcards over your bed', () => {
     // 2. Do one thing: look for its picture
     const bare = places.filter(place => !isPainted(place))
 
-    // 3. Check: there are twenty-four, and none is only a sky
-    expect(places).toHaveLength(LETTERS_IN_A_LAP)
+    // 3. Check: there is one for each letter, and none is only a sky
+    expect(places).toHaveLength(LETTERS_THERE_ARE)
     expect(bare).toEqual([])
+  })
+
+  it('has room on the cork for one that is added later, over the top of the first', () => {
+    // 1. Set up: a card from everywhere there is a place for, and one more
+    const names = [...awayPlaces.map(({ id }) => id), awayPlaces[0]!.id].join('/')
+
+    // 2. Do one thing: paint the cork with all of them
+    const painted = paintCork(names)
+
+    // 3. Check: it is the same cork, and nothing fell off it
+    expect([painted.width, painted.height]).toEqual([CORK.width, CORK.height])
   })
 
   it.each([1, LETTERS_IN_A_LAP])('has every one that has come on it, and says nothing about the rest: %i', (count) => {
