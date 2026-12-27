@@ -35,7 +35,7 @@ The check only proves that everything is there. The tests at the end prove that 
 
 - **The first room** is outdoors and has the village's own id. The railcar stops there, the travelling printer plugs in there, and the area is called the same.
 - In that room: a thing whose use is `{ kind: 'railcar' }`, one that is `{ kind: 'bench', bench: '<id>' }`, one that is `{ kind: 'stall', village: '<id>' }` if there is a stall, and an entrance called `off-the-railcar`.
-- **`by-<job>`** is the spot where whoever wants it stands to watch it go in. Beside the thing and never in front of it: a tap on somebody is a word with them, and the part could never be fitted.
+- **`by-<job>`** is the spot where whoever wants it stands to watch it go in. On dry land, beside the thing and never in front of it: a tap on somebody is a word with them, and the part could never be fitted.
 - **`arriving-<id>`** is the first scene. It is how anything knows that you have been there.
 - **`scene-<scene>`**, `scene-<scene>-2` and so on are where its cast stands, in the scene's first room.
 - **`leads`** is what the line at the bottom says while a scene waits for you to walk up to it, and every scene with a `cast` after the first needs one. A scene outdoors starts only when you are four tiles away, and you could get back on the railcar without it. The same words are on the railcar's page and the map.
@@ -89,6 +89,6 @@ Things that only change once the big job is done should all ask one rule, as `is
 
 1. Look at it. Every room before and after, upright and sideways, by day and after dark, in October, January, April and snow, with "Steady lights" on and off. Watch the last scene to the end.
    To look at a village half way through, make a save with `saveWith` from `core/tests/save-with.ts`. “Everything mended” is `village.parts` and `village.extras`, since the first is only the sixty at home.
-2. Run the core tests and the app's unit tests. Most of them go over every village by themselves: the words, the maps, the icons, the measuring, the figures, the finale and the cracked parts. The robot in `exploring.spec.ts` rides there and finishes it, and so do two of the pretend players in `simulate`. A few tests have a list written out that a new village adds to: `bench.spec.ts`, `way.spec.ts`, `mistakes.spec.ts` and `housewarming.spec.ts` in `core`. `villageSave(id)` in `app/tests/unit/down-the-line.ts` is a save for any village.
+2. Run the core tests and the app's unit tests. Most of them go over every village by themselves: the words, the maps, the icons, the measuring, the figures, the finale and the cracked parts. The robot in `exploring.spec.ts` rides there and finishes it, and so do two of the pretend players in `simulate`. Some tests in `core` have a list or a count written out that a new village adds its jobs to: `bench`, `bench-more`, `way`, `gears`, `shape`, `mistakes` and `quests-at-the-bench`, and `story` has a list of scenes that are over by the end. `backwards.spec.ts` in the app has everything that gears turn. `villageSave(id)` in `app/tests/unit/down-the-line.ts` is a save for any village.
 3. Write tests for anything only this village does, as `trains-over.spec.ts` is for the trains.
 4. Run `pnpm --filter @ld/little-fixing-core simulate` and see how long the village takes, and that nobody who stays at home finishes any later.
