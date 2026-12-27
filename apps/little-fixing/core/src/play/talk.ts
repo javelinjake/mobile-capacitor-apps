@@ -77,10 +77,19 @@ export function talkTo(village: Village, save: Save, who: Who): Outcome {
   if (kind)
     return { save, says: [{ who, words: kind }] }
 
-  const lines = idle[who].filter(({ when }) => !when || when(village, save))
-  // The newest thing they have to say comes round more often than the rest.
-  const line = turn % 2 === 0 ? lines.at(-1)! : lines[Math.floor(turn / 2) % lines.length]!
-  return { save, says: [{ who, words: line.says }] }
+  return smallTalk(village, save, who, turn)
+}
+
+/** Nobody says a thing again until they have said all the others. Half the time the newest comes first, until you have heard it. */
+function smallTalk(village: Village, save: Save, who: Who, turn: number): Outcome {
+  const heard = save.heard[who] ?? []
+  const lines = idle[who].map((line, place) => ({ ...line, place })).filter(({ when }) => !when || when(village, save))
+  const fresh = lines.filter(({ place }) => !heard.includes(place))
+  const newest = lines.at(-1)!
+  const longestAgo = heard.map(place => lines.find(line => line.place === place)).find(line => line !== undefined)
+  const isNews = turn % 2 === 0 && fresh.includes(newest)
+  const { place, says } = isNews ? newest : fresh[Math.floor(turn / 2) % fresh.length] ?? longestAgo!
+  return { save: { ...save, heard: { ...save.heard, [who]: [...heard.filter(other => other !== place), place] } }, says: [{ who, words: says }] }
 }
 
 function reminder(village: Village, save: Save, id: string): string {

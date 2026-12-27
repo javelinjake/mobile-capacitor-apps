@@ -161,9 +161,9 @@ export interface Rules {
     bookHolds: number
     /** How many things are in the first box there ever is, and the next few. */
     first: number[]
-    /** And in one after that. With this many parts fitted and a large printer to put them on, so many out of a hundred are large, in one of these plastics. */
+    /** And in one after that. With this many parts fitted and a large printer to put them on, so many out of a hundred are large, in one of these plastics, with only so many kinds of thing in them and several of each. */
     small: { fewest: number, most: number }
-    large: { fromParts: number, outOfAHundred: number, fewest: number, most: number, plastics: PlasticId[] }
+    large: { fromParts: number, outOfAHundred: number, fewest: number, most: number, fewestKinds: number, mostKinds: number, plastics: PlasticId[] }
     /** Goes at drawing one that is worth packing well, before a morning does without. */
     mostDraws: number
     /** How many people there are to order one, so that nobody has two in the book at once. */
@@ -399,6 +399,8 @@ export interface Save {
   today: Entry[]
   /** Story scenes already played, by id. */
   seen: string[]
+  /** The small talk you have had out of each of them, by its place in their list: the last thing they said is last. */
+  heard: Partial<Record<Who, number[]>>
 
   /** Neat jobs so far in each skill. A skill that is not there has not come up yet. */
   skills: Partial<Record<SkillId, number>>
