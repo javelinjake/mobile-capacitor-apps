@@ -2,6 +2,7 @@ import type { AreaId, BookShell, Month, Save, SkillId, Target } from '@ld/little
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
 import { ahead, bigDayToDo, BOAT_IN, book, bookShells, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, doorOn, EVERYTHING, findPlan, FOR_THE_SKERRY, GAMES, goesRound, halfDone, hasBeenTo, hasMetMerrin, hasStrap, howFull, howItSuits, isAllPutRight, isBookOut, isDone, isEverybodyAtTheGate, isForJob, isMerrinHere, isMorwennaDriving, isOver, isPartyOn, isPutRight, isStandingStill, isTideOut, kerb, landsProperly, lyingOn, messageWaiting, moneyToFind, monthOf, nextToSettle, onTheStep, openPitch, ownPrinters, partsOf, PARTY, plasticToFinish, printsInYourBag, printsToFind, properlyDark, puzzlesDone, readyFor, rooms, stageOfPlan, tallyOfPlans, targetOn, toGive, underWay, unread, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot, wishers } from '@ld/little-fixing-core'
+import { mostWanted, toPrint } from '@/features/making/wanted'
 
 const EVENING = 17 * 60
 const LATE = 21 * 60
@@ -30,7 +31,7 @@ function beginsIn(month: Month, ...open: AreaId[]) {
     isFirstThing(shown) && monthOf(shown.save.day) === month && monthOf(shown.save.day - 1) !== month && open.every(area => canGo(shown.save, area))
 }
 
-/** At a printer that could start this very job, with that still to be settled about it. */
+/** At a printer that could start this very job, with that still to be settled about it. It is the one the page opens on. */
 function readyToSettle(skill: SkillId) {
   return (shown: Shown) => {
     const target = inFront(shown)
@@ -38,9 +39,14 @@ function readyToSettle(skill: SkillId) {
       return false
     const { save } = shown
     const printer = ownPrinters(save)[target.thing.use.slot]
-    const job = save.asked.find(id => save.measured.includes(id) && nextToSettle(village, save, id, 'before', printer?.id) === skill)
-    const plastic = village.parts.find(({ id }) => id === job)?.plastic
-    return Boolean(job && printer && plastic) && !printer!.job && whyNot(village, save, printer!.id, job!, plastic!) === null
+    if (!printer || printer.job)
+      return false
+    const at = { printer: printer.id }
+    const first = mostWanted(village, save, at, toPrint(village, save, at))
+    if (first?.for !== 'job' || nextToSettle(village, save, first.item, 'before', printer.id) !== skill)
+      return false
+    const plastic = village.parts.find(({ id }) => id === first.item)?.plastic
+    return plastic !== undefined && whyNot(village, save, printer.id, first.item, plastic) === null
   }
 }
 
