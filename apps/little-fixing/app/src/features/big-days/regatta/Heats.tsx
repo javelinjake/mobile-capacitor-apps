@@ -8,6 +8,7 @@ import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
 import { createCoursePainter, planCourse } from '@/world/art/big-days/regatta/course'
 import { BigDayPicture } from '../BigDayPicture'
+import { useFollowedFocus } from '../use-followed-focus'
 import { useKeptFocus } from '../use-kept-focus'
 import { AskMags, OneOf } from './OneOf'
 import { useRace } from './use-race'
@@ -38,6 +39,7 @@ export function Heats({ save, regatta, boat, style, isCalm, soFar, done, leave }
   const race = useRace(heat, isCalm)
   const [asked, setAsked] = useState<string | null>(null)
   useKeptFocus()
+  const follow = useFollowedFocus()
 
   const { now, clock, shout, isOver, moment } = race
   const isOnTheLine = now === null
@@ -78,6 +80,7 @@ export function Heats({ save, regatta, boat, style, isCalm, soFar, done, leave }
     if (!isOnTheLine || (!along && down === undefined))
       return
     event.preventDefault()
+    follow()
     if (down !== undefined)
       return setRow(down)
     if (row !== SAIL_ROW)

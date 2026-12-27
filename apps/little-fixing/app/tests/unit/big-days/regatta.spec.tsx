@@ -41,7 +41,7 @@ const hears = (line: { words: string }) => expect(saying()).toContain(line.words
 function getReady({ hull, weight }: game.Boat) {
   choose(HULL_NAMES[hull])
   choose(WEIGHT_NAMES[weight])
-  press('To the start')
+  press('Ready!')
 }
 
 /** One heat, from the flag to the last boat in. */
@@ -121,7 +121,7 @@ describe('the Regatta', () => {
     const before = how(looked)
     cleanup()
     const page = opened()
-    press('To the start')
+    press('Ready!')
     sailIt('half')
 
     // 2. Do one thing: wander off
@@ -198,7 +198,7 @@ describe('the Regatta', () => {
     updatePrefs({ isSteady: false })
     vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame', 'performance'] })
     const page = opened()
-    press('To the start')
+    press('Ready!')
     press('Let go!')
     const expected = game.standings(page.shown().save, game.regattaFor(page.shown().save), { hull: 'wide', weight: 'middle' }, ['half'])
 
@@ -246,7 +246,22 @@ describe('the Regatta', () => {
     // 3. Check: that boat, that sail, and off it went
     expect(got).toEqual(['Long', 'Back'])
     expect(sail).toBe('Out')
-    expect(pressed).toEqual(['Ask Mags', 'To the start', 'Let go!', 'And then?'])
+    expect(pressed).toEqual(['Ask Mags', 'Ready!', 'Let go!', 'And then?'])
+  })
+
+  it('takes the keyboard with it as the arrows move, so that Enter presses whatever has the outline', () => {
+    // 1. Set up: the slip, with the keyboard on the first row
+    const page = opened()
+    const focused = () => document.activeElement?.textContent
+
+    // 2. Do one thing: along the hulls, down to the nut, down to Mags, and along to the start
+    const went = ['ArrowRight', 'ArrowDown', 'ArrowDown', 'ArrowRight'].map((key) => {
+      arrow(page, key)
+      return focused()
+    })
+
+    // 3. Check: it was on each of them
+    expect(went).toEqual(['Long', 'Middle', 'Ask Mags', 'Ready!'])
   })
 
   it('has Kit say who gets the chips, unless it is you, and then you are told', () => {

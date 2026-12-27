@@ -9,7 +9,7 @@ const every = (...tables: Record<string, Line>[]) => tables.flatMap(lines => Obj
 
 export const TITLE = 'The Regatta'
 export const ASK = 'Ask Mags'
-export const TO_THE_START = 'To the start'
+export const READY = 'Ready!'
 export const LET_GO = 'Let go!'
 export const SHOUT = 'Shout!'
 export const AND_THEN = 'And then?'
