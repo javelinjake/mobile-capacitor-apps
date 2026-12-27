@@ -110,12 +110,12 @@ Each person wants one of four things, and **you can tell from what they say and 
 You are never told off for a wrong one. `check` tests that each customer's words point at one kind and no other, as it does for plastics. A thing in a finish sells for a third more, and you choose what goes on the table.
 
 - **Pat's step** is every Saturday until the pegs are in, and she says so on the Monday of the week before, so there is time to print something. It is the same evening with the same rules, and Pat minds it with you in place of Bex.
-- **What goes on the table.** Before anybody comes you see what is in the box, a kind of thing to a line, and press any you would sooner keep. What you kept back is kept back next week as well, until you say otherwise. With only one thing in the box there is nothing to choose, so you are not asked.
+- **What goes on the table.** Before anybody comes you see what is in the box, a kind of thing to a line, and press any you would sooner keep. What you kept back is kept back next week as well, until you say otherwise. With only one thing in the box there is nothing to choose, so you are not asked, unless it is one of your drawings: that might be somebody’s present, and the page says so.
 - **Four answers, always in the same places:** "Keep to £24", "Call it £19", "Whose it was" and "How it works". A thing nobody has had yet has no whose, so that one is greyed out and says so, and no neighbour asks about it.
 - A bargain hunter buys two at a fifth off, if there are two. Up to two of the people watching over the shoulder of somebody who is not sure buy something as well. A neighbour's friend is in Monday's box.
 - How they stand is in the picture as well as the words: a neighbour has it on its side, a bargain hunter has hold of the ticket, a collector has white gloves, and somebody not sure has it upside down with two people behind.
 - **The table down the line on a Wednesday** goes by the same rules, out of the same box.
-- There are 32 customers, eight of each kind (`core/src/story/customers.ts`), and the rules are `core/src/rules/haggling.ts`.
+- There are 32 customers, eight of each kind, who take it in turns a week at a time, so it is weeks before you hear the same thing said again (`core/src/story/customers.ts`), and the rules are `core/src/rules/haggling.ts`.
 
 ## Tests
 

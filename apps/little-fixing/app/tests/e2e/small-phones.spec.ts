@@ -55,6 +55,24 @@ for (const words of ['normal', 'large'] as const) {
   })
 }
 
+test('on the smallest phone in large words, all three buttons under the notebook are in sight', async ({ page }) => {
+  // 1. Set up: somebody who has been to the beach and has a drawing, so there are Finds and Drawings beside Close
+  await page.setViewportSize({ width: 320, height: 568 })
+  await page.addInitScript(() => localStorage.setItem('lf-prefs', JSON.stringify({ words: 'large' })))
+  await keep(page, 'day-six.json', { designs: ['toast-rack'], beach: { day: 5, taken: [], bits: 0 } })
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Carry on/ }).click()
+
+  // 2. Do one thing: open the notebook
+  await page.getByRole('button', { name: /^B(?::|$)/ }).click()
+
+  // 3. Check: each of them is all there, with nothing off the side of the page
+  for (const name of ['Finds', 'Drawings', 'Close'])
+    await expect(page.getByRole('button', { name, exact: true })).toBeInViewport({ ratio: 1 })
+  const close = (await page.getByRole('button', { name: 'Close', exact: true }).boundingBox())!
+  expect(close.x + close.width).toBeLessThanOrEqual(320 - 8 - 14)
+})
+
 /** Leaves a village where the app keeps its own, as if you had been playing on this phone already. */
 async function keep(page: Page, file: string, patch: object = {}) {
   const kept = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8')) as { save: object }
