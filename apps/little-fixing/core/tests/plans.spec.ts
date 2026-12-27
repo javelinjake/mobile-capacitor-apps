@@ -1,6 +1,6 @@
 import type { Plan, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { amountsFor, arePlansOut, atTheBoard, atThePlan, boxForPlan, choosePlan, decodeSave, doorTowards, fillForMe, isBuilt, layOut, morningBoxes, newSave, pegOut, planBoxes, plans, planToSeeTo, planWords, press, printsFor, printsInYourBag, putIn, putInto, ROOM_OF_PLAN, rooms, runPrinters, sleep, soFarOn, stageOfPlan, startPlate, talkTo, tallyOfPlans, tinyOnes, tinyPlaces, village, villages, wake } from '../src'
+import { ahead, amountsFor, arePlansOut, atTheBoard, atThePlan, boxForPlan, choosePlan, decodeSave, doorTowards, fillForMe, isBuilt, isFree, layOut, morningBoxes, newSave, pegOut, planBoxes, plans, planToSeeTo, planWords, press, printsFor, printsInYourBag, putIn, putInto, ROOM_OF_PLAN, rooms, runPrinters, sleep, soFarOn, stageOfPlan, startPlate, talkTo, tallyOfPlans, tinyOnes, tinyPlaces, village, villages, wake } from '../src'
 import { afterTheLight } from './other-light-player'
 import { allPlans, boxOf, plenty, printers } from './save-with'
 
@@ -187,6 +187,24 @@ describe('putting something in', () => {
     // 3. Check: only the last says anything
     expect(half.says).toEqual([])
     expect(all.says.map(({ words }) => words)).toEqual([planWords.vane.built])
+  })
+})
+
+describe('the last of it, put in at the board', () => {
+  it.each(plans.map(({ id }) => [id] as const))('takes you to see the %s, and leaves you where you were for anything less', (id) => {
+    // 1. Set up: everything for it printed, and all but £1 of the money in
+    const plan = plans.find(one => one.id === id)!
+    const save = putInto(printAll(begun(plan), plan), id, { money: plan.money - 1 }, true)
+
+    // 2. Do one thing: put in the prints, and then the last £1
+    const nearly = putInto(save.save, id, { prints: printsFor(plan) }, true)
+    const all = putInto(nearly.save, id, { money: 1 }, true)
+
+    // 3. Check: only the last moves you, and it is to a free tile in the right place, with somewhere to walk to after
+    expect([save.to, nearly.to]).toEqual([undefined, undefined])
+    expect(all.to!.room).toBe(ROOM_OF_PLAN[id])
+    expect(isFree(rooms[all.to!.room], all.save, all.to!.at, [])).toBe(true)
+    expect(rooms[all.to!.room].things.find(thing => thing.id === `plan-${id}`)!.at).toContainEqual(ahead(all.to!.at, all.to!.facing))
   })
 })
 

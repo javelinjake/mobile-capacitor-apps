@@ -12,7 +12,7 @@ const FIRST_CHOICE: PlinthId = 'gate-handle'
 
 /**
  * The village plans: the board in the post office, with all twelve on it, or one of them at the place where it is going up.
- * Money and prints go in a bit at a time. The last of it shuts the page, so you are there to see it.
+ * Money and prints go in a bit at a time. The last of it shuts the page, and you are there to see it: from the board, you are taken there.
  */
 export function PlansPanel({ page, shown: { save }, style, play }: PageProps<'plans'>) {
   const [picked, pick] = useState<PlanId | null>(page.plan ?? null)
@@ -51,7 +51,7 @@ export function PlansPanel({ page, shown: { save }, style, play }: PageProps<'pl
 
   function put() {
     const id = plan.id
-    const change = (before: typeof save) => putInto(plan.choices ? planChosen(before, id, choice).save : before, id, { money, prints })
+    const change = (before: typeof save) => putInto(plan.choices ? planChosen(before, id, choice).save : before, id, { money, prints }, !page.plan)
     play.act(change, !isBuilt(change(save).save, id))
   }
   function foot() {

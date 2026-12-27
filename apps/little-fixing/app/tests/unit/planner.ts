@@ -26,7 +26,10 @@ export function seeToPlans(session: Session, isHere?: PlanId) {
     session.act(before => planPeggedOut(before, plan.id), true)
     if (plan.choices && !soFarOn(save(), plan.id).choice)
       session.act(before => planChosen(before, plan.id, plan.choices![0]!), true)
-    session.act(before => putInto(before, plan.id, { money: moneyFor(before, plan), prints: printsAtTheBoard(before, plan) }), true)
+    session.act(before => putInto(before, plan.id, { money: moneyFor(before, plan), prints: printsAtTheBoard(before, plan) }, true), true)
+    // It has gone off to look at it. The rest will keep.
+    if (isBuilt(save(), plan.id))
+      return session.closePage()
   }
   session.closePage()
 }

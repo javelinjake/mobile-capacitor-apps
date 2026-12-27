@@ -1,6 +1,6 @@
 import type { Room, Save, Tile } from '../src'
 import { describe, expect, it } from 'vitest'
-import { ahead, doorsOf, isFree, isThere, ROOM_OF, rooms, scenes, village, waysFrom, whoIsIn } from '../src'
+import { ahead, bigDayOn, bigDays, DAYS_IN_A_YEAR, doorsOf, isFree, isThere, ROOM_OF, ROOM_OF_PLAN, rooms, scenes, village, waysFrom, whoIsIn } from '../src'
 import { allPlans, fitted, printers, saveWith } from './save-with'
 
 /**
@@ -86,6 +86,19 @@ describe('wherever you are standing', () => {
 
     // 2. Do one thing: look in every room for somewhere you could be, with no way to any door
     const stuck = withDoors.flatMap(room => shutIn(room, saves))
+
+    // 3. Check: there is nowhere
+    expect(stuck).toEqual([])
+  })
+
+  it.each(bigDays.map(({ name, id }) => [name, id]))('nobody shuts you in on %s, with all twelve of the village plans built', (_, id) => {
+    // 1. Set up: the first time it comes round after the light, half hour by half hour, and the rooms that have a plan in them
+    const day = Array.from({ length: DAYS_IN_A_YEAR }, (_, later) => 50 + later).find(one => bigDayOn(one)?.id === id)!
+    const saves = through(stage(60, { plans: allPlans('done') }), day)
+    const places = [...new Set(Object.values(ROOM_OF_PLAN))].map(room => rooms[room])
+
+    // 2. Do one thing: look for somewhere you could be, with no way to any door
+    const stuck = places.flatMap(room => shutIn(room, saves))
 
     // 3. Check: there is nowhere
     expect(stuck).toEqual([])

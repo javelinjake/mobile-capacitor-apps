@@ -1,8 +1,11 @@
+import type { RoomId, Standing } from '../places/types'
 import type { PlanId } from '../rules/plan-list'
 import type { Save, Who } from '../rules/types'
 import type { Next } from './guide'
 import type { Outcome } from './outcome'
+import { walkTo } from '../places/looking'
 import { ROOM_OF_PLAN } from '../places/plans'
+import { rooms } from '../places/rooms'
 import { handfuls, plans } from '../rules/plan-list'
 import { arePlansOut, choosePlan, isBandPlaying, isBenchTaken, isBuilt, isPeggedOut, isSlideBusy, moneyToFind, pegOut, printsInYourBag, putIn, soFarOn, stageOfPlan } from '../rules/plans'
 import * as words from '../story/plans'
@@ -51,11 +54,25 @@ export function atThePlan(save: Save, id: PlanId): Outcome {
 export const planPeggedOut = (save: Save, id: PlanId): Outcome => ({ save: pegOut(save, id), says: [] })
 export const planChosen = (save: Save, id: PlanId, choice: string): Outcome => ({ save: choosePlan(save, id, choice), says: [] })
 
-/** Money, prints or both. Only the last of it is worth stopping you for. */
-export function putInto(save: Save, id: PlanId, what: { money?: number, prints?: number }): Outcome {
+/** In front of where it is going, the nearest way round to the first way in. */
+export function inFrontOf(save: Save, id: PlanId): Standing & { room: RoomId } {
+  const room = rooms[ROOM_OF_PLAN[id]]
+  const { at } = room.things.find(({ use }) => use.kind === 'plan' && use.plan === id)!
+  const from = Object.values(room.entrances)[0]!
+  const { path, turn } = walkTo(room, save, from.at, at[0]!, [])
+  return { room: room.id, at: path.at(-1) ?? from.at, facing: turn ?? from.facing }
+}
+
+/**
+ * Money, prints or both. Only the last of it is worth stopping you for, and nobody finishes a slide from inside the post
+ * office: with the last of it put in at the board, you are taken to see it.
+ */
+export function putInto(save: Save, id: PlanId, what: { money?: number, prints?: number }, isAtTheBoard = false): Outcome {
   const { short, built } = planWords[id]
   const after = putIn(save, id, what, capital(short))
-  return { save: after, says: after !== save && isBuilt(after, id) ? tell(built) : [] }
+  if (after === save || !isBuilt(after, id))
+    return { save: after, says: [] }
+  return { save: after, says: tell(built), ...isAtTheBoard ? { to: inFrontOf(save, id) } : {} }
 }
 
 const saidIt = (id: PlanId, who: Who) => `plan-${id}-${who}`
