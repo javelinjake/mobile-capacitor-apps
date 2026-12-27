@@ -218,7 +218,7 @@ describe('a big day on a Saturday', () => {
 
     // 2. Do one thing: do your part, and be at the stall at whichever end of the day it is
     const after = bigDayDone(village, save, big.id, { went: Object.keys(setUp.ends)[0]! }).save
-    const atTheStall = isStallEarly(save.day) ? { ...save, minute: pitch.opens } : { ...after, minute: Math.max(after.minute, pitch.opens) }
+    const atTheStall = isStallEarly(save) ? { ...save, minute: pitch.opens } : { ...after, minute: Math.max(after.minute, pitch.opens) }
 
     // 3. Check: it is open then, for as long as the early one is or longer, and never while the big day wants you
     expect(openPitch(atTheStall)).toMatchObject({ area: 'pier' })

@@ -1,7 +1,7 @@
 import type { Save, Village } from '../rules/types'
 import { rooms } from '../places/rooms'
 import { isOverForYou } from '../rules/big-day-prints'
-import { bigDayOn } from '../rules/big-days'
+import { bigDayIn } from '../rules/big-days'
 import { BEDTIME, DAY_STARTS, FULL_DAY } from '../rules/calendar'
 import { passTime, sleep, withNewJobs } from '../rules/day'
 import { fillsTheBox } from '../rules/helpers'
@@ -31,7 +31,7 @@ function isAnybodyAfterAWord(village: Village, save: Save): boolean {
 
 /** A big day that you have not finished yet, somewhere you can get to. It comes round once a year, so nobody sleeps through it by accident. */
 function isBigDayOn(save: Save): boolean {
-  const big = bigDayOn(save.day)
+  const big = bigDayIn(save, save.day)
   return big !== null && save.minute < big.closes && !isOverForYou(save, big.id) && canGo(save, rooms[big.room].area)
 }
 

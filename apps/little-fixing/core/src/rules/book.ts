@@ -5,7 +5,7 @@ import { DUCKS, yourDucks } from '../games/ducks'
 import { LETTERS_THERE_ARE, mendedAway, postcardsUp } from './away'
 import { finds, isTideOut } from './beach'
 import { soFarWith } from './big-day-prints'
-import { bigDayOn, bigDays } from './big-days'
+import { bigDayIn, bigDays } from './big-days'
 import data from './book.json'
 import { chapters, progressOf } from './chapters'
 import { yourDesigns } from './designs'
@@ -173,7 +173,7 @@ export function countUp(village: Village, morning: Save): Save {
   const save = keepBookShells(village, morning)
   const hasHeard = save.seen.includes(EVERYTHING)
   const of = inTheBook(village)
-  if ((hasHeard && save.book.counted >= of) || bigDayOn(save.day) || !isAfterTheLight(save) || book(village, save).done < of)
+  if ((hasHeard && save.book.counted >= of) || bigDayIn(save, save.day) || !isAfterTheLight(save) || book(village, save).done < of)
     return save
   return { ...save, book: { counted: of, day: save.day }, seen: save.seen.filter(id => id !== EVERYTHING && !id.startsWith(AT_THE_GATE)) }
 }

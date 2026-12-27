@@ -32,6 +32,7 @@ export const bonfireNight: BigDayWords = {
     ],
   },
   morning: 'It’s Bonfire Night, down at the harbour, from six. There’s a smell of matches, and nobody’s struck one.',
+  morningAfterTheLight: 'It’s Bonfire Night tonight instead, at the harbour, from six. Last night everybody was looking at the light.',
   starts: 'Choose the order',
   next: 'It’s Bonfire Night, down at the harbour',
   asks: [
@@ -145,7 +146,7 @@ export const bonfireNight: BigDayWords = {
     'Mags': 'Fireworks on Friday! We used to have those on the boat! They were called FLARES! It was less relaxing!',
     'Dov': 'I got the fireworks in for Friday. The whistler came free. Nobody wants it. I’ve got quite attached to it.',
     'Wren': 'I’m allowed to stay up for five fireworks on Friday. FIVE. I asked for ten, and I said please for eleven.',
-    'Marta': 'Friday’s the one night of the year she asks to go to bed. She thinks if she’s asleep first, it’ll come sooner.',
+    'Marta': 'Friday’s the one night of the year she asks to go to bed. She thinks it’ll come sooner if she’s asleep.',
     'Fitz': 'I shall tell the marrow about Friday beforehand. One should never spring a rocket on a vegetable.',
     'Joyce': 'The bees will have gone in by Friday, dear. I’ll knock on the hive and tell them it’s only Noor.',
     'Dev': 'Friday’s going to be bright. I’m a night person. I’m bringing sunglasses. I’m not joking. I’ve got them out.',
@@ -223,7 +224,7 @@ export const bonfireNight: BigDayWords = {
     Mags: 'You missed the BANGS! I’ll do you one now! BANG! It’s not the same, is it? It had a GREEN bit!',
   },
   prints: {
-    'guys-hat': { carry: 'the guy’s hat', about: 'A top hat for the guy, for Bonfire Night on Friday. It isn’t going to be burned. It never is.' },
+    'guys-hat': { carry: 'the guy’s hat', about: 'A top hat for the guy, for Bonfire Night. It isn’t going to be burned. It never is.' },
   },
   also: { ...bonfireWishes, ...bonfireShow },
 }

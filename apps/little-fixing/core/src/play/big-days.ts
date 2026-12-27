@@ -15,8 +15,8 @@ import { rooms } from '../places/rooms'
 import { bigDayGifts, bigDayToDo, finishBigDay, hearFrom, hearOf, lastYearAt, overnight, recallToday } from '../rules/big-day'
 import { bigDayFor, bigDaysSoon, broughtTo, halfDone, haveBeenTo, haveToldYou, isOverForYou, soFarWith } from '../rules/big-day-prints'
 import { setUpOf } from '../rules/big-day-set-ups'
-import { bigDays } from '../rules/big-days'
-import { yearOf } from '../rules/calendar'
+import { bigDays, isPutOffTo } from '../rules/big-days'
+import { dayName, yearOf } from '../rules/calendar'
 import { canGo } from '../rules/jobs'
 import { canBeLeftOut, isStillOut } from '../rules/still-out'
 import { isVillage, railcarIsGoing } from '../rules/villages'
@@ -70,7 +70,7 @@ function news(save: Save, who: Who): Outcome | null {
   for (const { big: { id }, day } of bigDaysSoon(save)) {
     const words = bigDayWords[id]!.news[who]
     if (words && day !== save.day && soFarWith(save, id).heard !== yearOf(save.day))
-      return { save: hearOf(save, id), says: words.map(entry => ({ who, words: entry })) }
+      return { save: hearOf(save, id), says: words.map(entry => ({ who, words: datedFor(save, day, entry) })) }
   }
   return null
 }
@@ -131,6 +131,14 @@ function isAbout(village: Village, save: Save, who: Who): boolean {
   return place !== null && canGo(save, rooms[place.room].area)
 }
 
+/** One that was put off was to have been on a day that has a name. Now it is tonight, or tomorrow to anybody still up. */
+function datedFor(save: Save, day: number, words: string): string {
+  if (!isPutOffTo(save, day))
+    return words
+  const [was, when] = [dayName(day - 1), day === save.day ? 'tonight' : 'tomorrow']
+  return words.replaceAll(`on ${was}`, when).replaceAll(was, when).replace(/(?:^|[.!?] )t(?=onight|omorrow)/g, start => start.toUpperCase())
+}
+
 /** Everything somebody has to say about today’s, yesterday’s or the next one, which may be nothing. */
 export function saysOfBigDays(save: Save, who: Who): string[] {
   return [...aboutToday(save, who), ...aboutYesterday(save, who), ...aboutTheNext(save, who)]
@@ -178,7 +186,7 @@ function aboutTheNext(save: Save, who: Who): string[] {
   return bigDaysSoon(save).flatMap(({ big: { id, opens }, day }) => {
     if (haveBeenTo(save, id) || (day === save.day && save.minute >= opens))
       return []
-    return [...lastTime(save, id, who), ...said(bigDayWords[id]!.before, who)]
+    return [...lastTime(save, id, who), ...said(bigDayWords[id]!.before, who).map(words => datedFor(save, day, words))]
   })
 }
 
@@ -298,7 +306,10 @@ export function bigDayOvernight(village: Village, save: Save): Outcome {
 /** As you wake up on the day of one. */
 export function bigDayMorning(save: Save): Line[] {
   const today = bigDayFor(save, save.day)
-  return today ? tell(bigDayWords[today.big.id]!.morning) : []
+  if (!today)
+    return []
+  const { morning, morningAfterTheLight = morning } = bigDayWords[today.big.id]!
+  return tell(isPutOffTo(save, save.day) ? morningAfterTheLight : morning)
 }
 
 /** How it went, in a few words, for the calendar. Null when you never went, or not this year. */

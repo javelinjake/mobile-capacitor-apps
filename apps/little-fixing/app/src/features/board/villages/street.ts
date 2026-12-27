@@ -22,7 +22,7 @@ const isBehind = ({ name }: Sprite) => BEHIND.includes(name) || (name.startsWith
 const moved = <Spot extends { x: number, y?: number, feet?: number }>(spot: Spot): Spot => ({ ...spot, x: spot.x - FROM.x })
 
 export const setStepStall: SetStall = (about) => {
-  const light = isStallEarly(about.save.day) ? BY_DAY : DUSK
+  const light = isStallEarly(about.save) ? BY_DAY : DUSK
   const today = onItsDay('street', street.street, about.save)
   const { picture: whole } = street.street
   const place: Place = {

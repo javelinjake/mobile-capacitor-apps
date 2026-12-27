@@ -5,7 +5,7 @@
   { "id": "regatta", "name": "The Regatta", "month": "August", "weekday": "Saturday", "room": "harbour", "area": "harbour", "opens": 660, "closes": 900 },
   { "id": "marrow-show", "name": "The Marrow Show", "month": "September", "weekday": "Saturday", "room": "allotments", "area": "allotments", "opens": 600, "closes": 840 },
   { "id": "lantern-walk", "name": "The Lantern Walk", "month": "October", "weekday": "Saturday", "room": "allotments", "area": "allotments", "opens": 1020, "closes": 1260 },
-  { "id": "bonfire-night", "name": "Bonfire Night", "month": "November", "weekday": "Friday", "room": "harbour", "area": "harbour", "opens": 1080, "closes": 1260 },
+  { "id": "bonfire-night", "name": "Bonfire Night", "month": "November", "weekday": "Friday", "room": "harbour", "area": "harbour", "opens": 1080, "closes": 1260, "waitsForTheLight": true },
   { "id": "longest-night", "name": "The Longest Night", "month": "December", "weekday": "Saturday", "room": "street", "area": "street", "opens": 960, "closes": 1320 },
   { "id": "christmas-dinner", "name": "Christmas Dinner", "month": "December", "weekday": "Sunday", "room": "cafe", "area": "street", "opens": 720, "closes": 960 },
   { "id": "waking-the-trees", "name": "Waking the Trees", "month": "January", "weekday": "Saturday", "room": "allotments", "area": "allotments", "opens": 1020, "closes": 1200 },

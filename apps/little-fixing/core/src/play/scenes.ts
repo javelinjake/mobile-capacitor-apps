@@ -3,6 +3,8 @@ import type { Save, Village, Who } from '../rules/types'
 import type { Scene } from '../story/types'
 import type { FinaleId, Outcome } from './outcome'
 import { haltFor } from '../places/route'
+import { haveBeenTo } from '../rules/big-day-prints'
+import { bigDayOn, putOff } from '../rules/big-days'
 import { passTime } from '../rules/day'
 import { ask, fit, measure } from '../rules/jobs'
 import { FOR_THE_SKERRY, goesToTheSkerry } from '../rules/other-light'
@@ -59,9 +61,13 @@ export function playScene(village: Village, save: Save, { id, says, opens, asks,
   return { save: asks && isByHeart ? measure(told, asks) : told, says, ...(opens ? { then: opens } : {}) }
 }
 
-/** The light has been round, and everybody has said what they had to say. */
+/** The light has been round, and everybody has said what they had to say. If they were to have had fireworks that evening, they have them the evening after. */
 export function endingOver(save: Save): Save {
-  return save.seen.includes('the-light') ? save : { ...save, seen: [...save.seen, 'the-light'] }
+  if (save.seen.includes('the-light'))
+    return save
+  const big = bigDayOn(save.day)
+  const waits = big?.waitsForTheLight && !haveBeenTo(save, big.id)
+  return { ...save, seen: [...save.seen, 'the-light', ...waits ? [putOff(save.day)] : []] }
 }
 
 /** A page has been closed. For the two that are a scene of their own, that is when they count as seen. */
