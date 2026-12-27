@@ -128,6 +128,18 @@ describe('the letters from away', () => {
 })
 
 describe('one that has to be done again', () => {
+  it('is not measured again, because you wrote the sizes down the first time', () => {
+    // 1. Set up: a postcard on the mat about one that was made of the wrong thing
+    const save: Save = { ...quiet(6), letters: [{ id: 'away:1', day: 50, isRead: true }, { id: 'postcard:1:wrong:1', day: MONDAY }], posted: [{ card: '1:wrong:1', day: 51 }] }
+
+    // 2. Do one thing: read it
+    const read = letterRead(save, 'postcard:1:wrong:1').save
+
+    // 3. Check: it is in the notebook with its sizes, and the mat has nothing for the callipers
+    expect([read.asked, read.measured.includes(AWAY_JOBS[0]!)]).toEqual([[AWAY_JOBS[0]], true])
+    expect(matLabel(read)).toBe('Look at your letters')
+  })
+
   it('counts as one of the two that are waiting, so there are never three', () => {
     // 1. Set up: two letters read, with the first of them posted in the wrong plastic
     const start = seeToTheMat(playWithout(quiet(1), MONDAY + 7))
@@ -215,6 +227,22 @@ describe('mending what came in one', () => {
     const plain = said.map((words, index) => words.toLowerCase().replace(awayPlaces[index]!.name.toLowerCase(), ''))
     expect(new Set(plain).size).toBe(5)
     expect(said.every((words, index) => words.toLowerCase().includes(awayPlaces[index]!.name.toLowerCase()))).toBe(true)
+  })
+
+  it('leaves nothing of it behind, so that the next one like it, months later, starts from an envelope', () => {
+    // 1. Set up: the tap handle made, with a spare on the shelf, and an earlier try in the wrong plastic in your other hand
+    const made = makeIt(withTheFirst(), 'tap-handle')
+    const [print] = made.carrying
+    const save: Save = { ...made, carrying: [{ ...print!, plastic: 'PLA' }, print!], shelf: [print!] }
+    expect(Object.keys(save.settled)).toContain('tap-handle')
+
+    // 2. Do one thing: post it
+    const after = pressCounter(save).save
+
+    // 3. Check: no spares, no sizes, nothing settled at the bench. One was paid for, and it was the good one
+    expect([after.carrying, after.shelf, after.measured.includes('tap-handle'), after.settled['tap-handle']]).toEqual([[], [], false, undefined])
+    expect(after.cash - save.cash).toBe(50)
+    expect(after.posted.map(({ card }) => card)).toEqual(['1:neat:1'])
   })
 
   it('brings a postcard the Monday after, saying what came of it, and it goes on the wall', () => {

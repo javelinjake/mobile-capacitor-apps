@@ -152,8 +152,11 @@ export function openedFromAway(save: Save, id: string): Save {
 /** On the mat with its envelope, and nobody has had the callipers near it yet. */
 export const toMeasureFromAway = (save: Save): string | null => save.asked.find(id => isFromAway(id) && !save.measured.includes(id)) ?? null
 
-/** In your hands, and ready to go to Pat’s. */
-export const toPostAway = ({ carrying, asked }: Pick<Save, 'carrying' | 'asked'>): Print[] => carrying.filter(({ part, for: whoFor }) => !whoFor && isFromAway(part) && asked.includes(part))
+/** In your hands, and ready to go to Pat’s: one for each letter. Of two the same it is the last you picked up, because nobody makes another of one that was right. */
+export function toPostAway({ carrying, asked }: Pick<Save, 'carrying' | 'asked'>): Print[] {
+  const ready = carrying.filter(({ part, for: whoFor }) => !whoFor && isFromAway(part) && asked.includes(part))
+  return ready.filter(({ part }, index) => ready.findLastIndex(other => other.part === part) === index)
+}
 
 function howItArrives(part: Part, print: Print): Arrived {
   if (print.plastic !== part.plastic)

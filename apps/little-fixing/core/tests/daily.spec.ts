@@ -1,6 +1,7 @@
 import type { Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
-import { bestAnswers, bestWays, dateOn, dayOf, hasDone, isAPuzzle, leftInTheTin, puzzleDone, puzzleFor, puzzlesDone, SPARE } from '../src/daily'
+import { besideThePlate, bestAnswers, bestWays, dateOn, dayOf, hasDone, isAPuzzle, leftInTheTin, puzzleDone, puzzleFor, puzzlesDone, SPARE, withOneRight } from '../src/daily'
+import { handedIn } from '../src/play/daily'
 import { decodeSave, newSave } from '../src/rules/save'
 import { closeStall } from '../src/rules/stall'
 import { village } from '../src/rules/village'
@@ -119,6 +120,13 @@ describe('the lid of the tin', () => {
   })
 })
 
+function aPlate() {
+  const plate = TWO_MONTHS.find(puzzle => puzzle.kind === 'plate')
+  if (plate?.kind !== 'plate')
+    throw new Error('Two months without a plate')
+  return plate
+}
+
 describe('the plate kept for a seed that never comes', () => {
   it('is a puzzle like the rest', () => {
     // 1. Set up: the spare one
@@ -144,6 +152,47 @@ describe('doing it', () => {
     // 3. Check: that is three, each of them is done, and one in between is still there to do
     expect(puzzlesDone(after)).toBe(3)
     expect(['2026-12-25', '2027-01-20', '2027-03-02', '2027-01-19'].map(date => hasDone(after, date))).toEqual([true, true, true, false])
+  })
+
+  it('keeps years of them in a few numbers, whichever order they are done in', () => {
+    // 1. Set up: thirty dates in a row, the odd ones first
+    const dates = inARow(30)
+    const muddled = [...dates.filter((_, index) => index % 2 === 1), ...dates.filter((_, index) => index % 2 === 0)]
+
+    // 2. Do one thing: do them all
+    const after = doneOn(afterTheLight(50, 1), ...muddled)
+
+    // 3. Check: only the first and the last are written down
+    expect(after.daily).toEqual({ count: 30, done: [[FIRST, FIRST + 29]] })
+  })
+
+  it('takes nothing but the best answer', () => {
+    // 1. Set up: a plate with everything still beside it, and the same one packed
+    const { date, packing } = aPlate()
+    const save = afterTheLight(50, 1)
+    const beside = besideThePlate(packing)
+    const packed = packing.blocks.reduce(state => withOneRight(state, packing), beside)
+
+    // 2. Do one thing: hand in both
+    const [early, right] = [beside, packed].map(work => handedIn(village, save, date, work).save)
+
+    // 3. Check: the first changes nothing, and the second counts
+    expect(early).toBe(save)
+    expect(puzzlesDone(right!)).toBe(1)
+  })
+
+  it('makes room for the one that it shows you, by putting whatever is there back beside the plate', () => {
+    // 1. Set up: the second piece on the plate, right on top of where the first one goes
+    const { packing } = aPlate()
+    const [first] = packing.answer
+    const state = besideThePlate(packing)
+    const inTheWay = { ...state, pieces: state.pieces.map((piece, index) => index === 1 ? { ...piece, at: { x: first!.x, y: first!.y } } : piece) }
+
+    // 2. Do one thing: ask to be shown one
+    const after = withOneRight(inTheWay, packing)
+
+    // 3. Check: the first is where it goes, and the second is beside the plate
+    expect(after.pieces.map(({ at }) => at).slice(0, 2)).toEqual([{ x: first!.x, y: first!.y }, null])
   })
 
   it('cannot earn the same day twice on a phone whose date is turned back, and loses nothing by it', () => {
