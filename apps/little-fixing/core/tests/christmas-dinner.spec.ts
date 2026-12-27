@@ -31,17 +31,35 @@ describe('the crackers at Christmas dinner', () => {
     }
   })
 
-  it('have the other five jokes in them next year, and other things of no use', () => {
-    // 1. Set up: this year’s, next year’s and the year after’s
+  it('have five new jokes in them every year for four years, and other things of no use', () => {
+    // 1. Set up: a village with everybody in it, for five Christmases
 
-    // 2. Do one thing: look at what is in them
-    const [first, second, third] = [0, 1, 2].map(years => crackersToday(village, inAYear(everybody, years)))
-    const [jokesIn, things] = [[first!, second!].flat().map(({ joke }) => joke), [first!, second!].flat().map(({ inside }) => inside)]
+    // 2. Do one thing: look at what is in the crackers, every year
+    const years = [0, 1, 2, 3, 4].map(year => crackersToday(village, inAYear(everybody, year)))
 
-    // 3. Check: all ten jokes and all ten things in two years, and then the first ones come round again
-    expect([...jokesIn].sort()).toEqual(JOKES.map(({ id }) => id).sort())
-    expect([...things].sort()).toEqual([...NOVELTIES].sort())
-    expect(third!.map(({ joke }) => joke)).toEqual(first!.map(({ joke }) => joke))
+    // 3. Check: all twenty jokes in four years, and then the first five come round again. All ten things in two years
+    const jokesIn = years.map(crackers => crackers.map(({ joke }) => joke))
+    expect(jokesIn.slice(0, 4).flat().sort()).toEqual(JOKES.map(({ id }) => id).sort())
+    expect(jokesIn[4]).toEqual(jokesIn[0])
+    expect(years.slice(0, 2).flat().map(({ inside }) => inside).sort()).toEqual([...NOVELTIES].sort())
+  })
+
+  it('never have a joke in them that was there last year, however few there were at the table', () => {
+    // 1. Set up: thirty villages with only the high street open, and with one more person at the table each year than the year before
+    const seeds = Array.from({ length: 30 }, (_, seed) => seed)
+    const guests = JOKES.slice(0, 10).map(({ who }) => who)
+
+    // 2. Do one thing: look at five Christmases in each
+    const small = seeds.map(seed => [0, 1, 2, 3, 4].map(year => crackersToday(village, inAYear({ ...early, seed }, year))))
+    const growing = seeds.map(seed => [0, 1, 2, 3, 4].map(year => game.crackersFor(inAYear({ ...early, seed }, year), guests.slice(0, 5 + year))))
+
+    // 3. Check: no year has one of the year before’s
+    for (const years of [...small, ...growing]) {
+      years.slice(1).forEach((crackers, index) => {
+        const lastYear = years[index]!.map(({ joke }) => joke)
+        expect(crackers.filter(({ joke }) => lastYear.includes(joke))).toEqual([])
+      })
+    }
   })
 
   it('never have the bad answer in the same place every time', () => {
@@ -56,9 +74,9 @@ describe('the crackers at Christmas dinner', () => {
   })
 })
 
-describe('the ten jokes', () => {
+describe('the twenty jokes', () => {
   it('all finish three different ways, and whoever pulled it has something different to say about each', () => {
-    // 1. Set up: all ten of them
+    // 1. Set up: all twenty of them
     const all = JOKES.map(({ id }) => jokes[id])
 
     // 2. Do one thing: count what there is
@@ -66,7 +84,7 @@ describe('the ten jokes', () => {
 
     // 3. Check: three and three, and no two jokes ask the same thing
     expect(counts).toEqual(all.map(() => [3, 3]))
-    expect(new Set(all.map(({ asks }) => asks)).size).toBe(10)
+    expect(new Set(all.map(({ asks }) => asks)).size).toBe(20)
   })
 })
 

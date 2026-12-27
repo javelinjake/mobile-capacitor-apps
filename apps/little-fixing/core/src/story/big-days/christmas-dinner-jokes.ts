@@ -1,6 +1,6 @@
 import type { Ending, JokeId, NoveltyId } from '../../games/christmas-dinner/rules'
 
-/** The ten jokes, all of them bad, and what is in with them. */
+/** The twenty jokes, all of them bad, and what is in with them. */
 
 export interface Joke {
   asks: string
@@ -99,6 +99,96 @@ export const jokes: Record<JokeId, Joke> = {
       groan: 'I went and lived on a hill to get away from that one. And here it is. It’s got a hat on.',
       sense: 'Toast, at teatime. That’s exactly right. I knew one. He had jam on Sundays.',
       odd: 'I knew one who tried. It’s a good deal further up than you’d think.',
+    },
+  },
+  'end': {
+    asks: 'What’s at the end of everything?',
+    ends: { groan: 'The letter G.', sense: 'A bit of a sit-down.', odd: 'Wales.' },
+    says: {
+      groan: 'The letter G! I’ve had my hands on thousands of letters, and I walked straight past it.',
+      sense: 'There is, if you’re lucky. Mine’s on the wall outside number nine.',
+      odd: 'It’s a nice walk, though. You’d want a coat.',
+    },
+  },
+  'brown': {
+    asks: 'What’s brown and sticky?',
+    ends: { groan: 'A stick.', sense: 'Toffee.', odd: 'Thursday.' },
+    says: {
+      groan: 'A stick. That’s good, that is. It’s short, it’s true, and it stops where it should.',
+      sense: 'That’s what I’d have said. It’s what I’ve got in this pocket.',
+      odd: 'Can be, to be fair to you. Not every week.',
+    },
+  },
+  'computer': {
+    asks: 'Why was the computer late?',
+    ends: { groan: 'It had a hard drive.', sense: 'It was doing an update.', odd: 'It stopped to look at a duck.' },
+    says: {
+      groan: 'I saw that one coming, and I held the door open for it.',
+      sense: 'That isn’t a joke. That was me, this morning. It got to ninety-nine, and then it had a think.',
+      odd: 'I’d let it off. I’ve stopped for a duck. You never know how long it’s going to be.',
+    },
+  },
+  'piano': {
+    asks: 'Why could nobody open the piano?',
+    ends: { groan: 'All the keys were inside.', sense: 'The lid had stuck.', odd: 'It was in the bath.' },
+    says: {
+      groan: 'The keys. Were inside. I see. I should like to sit down. I find that I am sitting down.',
+      sense: 'Then one would send for somebody with a printer. I know of one.',
+      odd: 'One should never bath a piano. One uses a damp cloth.',
+    },
+  },
+  'sea': {
+    asks: 'What did the sea say to the beach?',
+    ends: { groan: 'Nothing. It just waved.', sense: '“Shh.”', odd: '“Have you seen my other shoe?”' },
+    says: {
+      groan: 'It WAVED! I’m going to wave BACK! I’m going to do it TOMORROW!',
+      sense: 'It DOES say that! It says it all NIGHT! It’s so RUDE!',
+      odd: 'It’s got MY other shoe! It’s had it since JULY!',
+    },
+  },
+  'scarecrow': {
+    asks: 'Why did the scarecrow get a medal?',
+    ends: { groan: 'He was outstanding in his field.', sense: 'He kept the birds off.', odd: 'He came second in the egg and spoon.' },
+    says: {
+      groan: 'Outstanding! In his! I have stood in that field for YEARS! Nobody gave ME a medal!',
+      sense: 'And quite right! One hears so little about the birds that did NOT come!',
+      odd: 'With those arms? I should ask to see the spoon.',
+    },
+  },
+  'maybe': {
+    asks: 'What do you call a bee that can’t make up its mind?',
+    ends: { groan: 'A maybee.', sense: 'Lost, probably.', odd: 'Susan.' },
+    says: {
+      groan: 'Oh, that’s mine exactly, dear. In and out, in and out. Maybees. Oh, dear.',
+      sense: 'They’re never lost, dear. One of them does a little dance about it, and then they all know.',
+      odd: 'There’s eleven Susans, dear. They answer to it, too, if you’ve got jam.',
+    },
+  },
+  'wreck': {
+    asks: 'What’s at the bottom of the sea, and shaking?',
+    ends: { groan: 'A nervous wreck.', sense: 'A very cold crab.', odd: 'My uncle’s trousers.' },
+    says: {
+      groan: 'A nervous WRECK! I’ve BEEN past it! I shouted HELLO! No WONDER it jumped!',
+      sense: 'They don’t SHAKE, crabs! They just LOOK at you! It’s WORSE!',
+      odd: 'They’re not HIS! Not NOW! Good TROUSERS, those!',
+    },
+  },
+  'tender': {
+    asks: 'Why can’t a steam train sit down?',
+    ends: { groan: 'It’s got a tender behind.', sense: 'There’s no chair that size.', odd: 'It’s shy.' },
+    says: {
+      groan: 'A tender. Behind. I have waited years for somebody to say that here. I see now that I was happy, waiting.',
+      sense: 'I measured one for a chair, once. Quietly. After the last train.',
+      odd: 'It is, rather. It whistles before it comes in, so that nobody’s surprised.',
+    },
+  },
+  'moon': {
+    asks: 'How does the moon cut its hair?',
+    ends: { groan: 'Eclipse it.', sense: 'It doesn’t. It’s a rock.', odd: 'Every other Tuesday.' },
+    says: {
+      groan: 'He clips it. Eclipse it. I’ve waited up for nine of those. I’ll never keep a straight face for the next.',
+      sense: 'It’s a rock. Thank you. It’s very restful, sitting next to somebody who knows that.',
+      odd: 'It would explain the fringe. You need a good telescope to see the fringe.',
     },
   },
 }
