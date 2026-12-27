@@ -3,7 +3,7 @@ import type { Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { beside, isFree, isThere, ownTiles } from '../src/places/looking'
 import { rooms } from '../src/places/rooms'
-import { gettingOn, goesSmoothly, gotOff, hasStrap, highSide, rode, setOff, shifted, wasLevel } from '../src/play/cable-car'
+import { cocoaLeft, cocoaSaid, gettingOn, goesSmoothly, gotOff, hasStrap, highSide, rode, setOff, shifted, wasLevel } from '../src/play/cable-car'
 import { sceneIn } from '../src/play/scenes'
 import { isStandingStill, leanOf, leansWith } from '../src/rules/leaning'
 import { village } from '../src/rules/village'
@@ -12,7 +12,8 @@ import { waysFrom } from '../src/rules/walk'
 import { LONGEST_LINE } from '../src/story/types'
 import { villageStories } from '../src/story/villages'
 import { afterwards, chatter, nobodyDriving } from '../src/story/villages/great-wobbling/cable-car'
-import { everywhere, fitted, questsOver, saveWith } from './save-with'
+import { cocoaWords } from '../src/story/villages/great-wobbling/cocoa'
+import { everywhere, fitted, LONGEST_AT_THE_BOTTOM, questsOver, saveWith } from './save-with'
 
 const WOBBLING = villageCalled('great-wobbling')
 const platform = rooms['great-wobbling']
@@ -104,10 +105,30 @@ describe('the cable car', () => {
     // 2. Do one thing: ride each of them standing still, stepping up, and getting it wrong every time
     const [still, good, wrong] = ([() => null, stepsUp, isWrongEveryTime] as Balance[]).map(balance => rides.map(ride => wholeWay(ride, balance)))
 
-    // 3. Check: every one gets there inside eleven seconds, and the good ones in under seven and a half
-    expect([...still!, ...good!, ...wrong!].every(({ along, since }) => along === 1 && since < 11)).toBe(true)
-    expect(good!.every(({ since }, index) => since < 7.5 && since < still![index]!.since)).toBe(true)
+    // 3. Check: every one gets there inside thirteen seconds, and the good ones in about half that
+    expect([...still!, ...good!, ...wrong!].every(({ along, since }) => along === 1 && since < 13)).toBe(true)
+    expect(good!.every(({ since }, index) => since < 6.8 && since < still![index]!.since * 0.75)).toBe(true)
     expect([good!.every(wasLevel), wrong!.some(wasLevel)]).toEqual([true, false])
+  })
+
+  it('gets the cocoa on the rail there full for a level ride, and spills it a bit at a time for any other, and says which', () => {
+    // 1. Set up: twenty first rides without the strap, and one with it
+    const saves = Array.from({ length: 20 }, (_, seed) => there([], { seed }))
+    const strapped = there(['cable-car-strap'])
+
+    // 2. Do one thing: ride each of them level, and each of them standing still, watching the cup
+    const [level, still] = [stepsUp, () => null].map(balance => saves.map(save => wholeWay(setOff(save, 'up'), balance as Balance)))
+    const cups: string[] = []
+    for (let ride = setOff(saves[0]!, 'up'); ride.along < 1; ride = rode(ride, 0.1))
+      cups.push(cocoaLeft(ride))
+
+    // 3. Check: full, or next to none, going down in between and never up. You are told what came of it, unless there is a strap
+    expect(new Set(level!.map(cocoaLeft))).toEqual(new Set(['full']))
+    expect(new Set(still!.map(cocoaLeft))).toEqual(new Set(['drops']))
+    expect([...new Set(cups)]).toEqual(['full', 'half', 'drops'])
+    expect(saves.every((save, index) => cocoaWords.full.includes(cocoaSaid(save, level![index]!)!) && cocoaWords.drops.includes(cocoaSaid(save, still![index]!)!))).toBe(true)
+    expect(cocoaSaid(strapped, wholeWay(setOff(strapped, 'up')))).toBeNull()
+    expect(Object.values(cocoaWords).flat().filter(words => words.length > LONGEST_AT_THE_BOTTOM)).toEqual([])
   })
 
   it('comes level when you step to the side it calls the high one, and worse the other way', () => {

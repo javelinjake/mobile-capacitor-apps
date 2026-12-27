@@ -31,6 +31,9 @@ export const afterwards = village.extras.filter(({ set }) => set === 'other-ligh
 /** Everything the light across the water ever says, answered long ago. */
 export const lightAnswered: Save['flashes'] = { letters: '', said: Object.fromEntries(messages.map(({ id }) => [id, { day: 1, answer: messageWords[id].answers[0].words }])) }
 
+/** Letters in the longest thing that goes on the line at the bottom by itself. Two lines of it, with large words on the smallest phone. */
+export const LONGEST_AT_THE_BOTTOM = 52
+
 export const everywhere = village.areas.map(area => area.id)
 /** Enough of everything for anything. */
 export const plenty: Record<PlasticId, number> = { PLA: 99, PETG: 99, TPU: 99, ASA: 99, Nylon: 99 }

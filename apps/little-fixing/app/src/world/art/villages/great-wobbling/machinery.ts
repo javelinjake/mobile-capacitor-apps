@@ -63,6 +63,26 @@ export function paintCarFront(look: string) {
   }), Number(tip) * TIPS)
 }
 
+/** A cup of cocoa on the rail, 13 by 16: `full`, `half` or `drops`, and one of two wisps of steam. What has gone has gone down the outside. */
+export function paintCocoa(look: string) {
+  const [left, wisp] = look.split('/')
+  return picture(13, 16, (brush) => {
+    outlined(brush, CREAM, 8, 9, 5, 5)
+    outlined(brush, '#4F8FCB', 1, 7, 9, 9)
+    box(brush, '#7DB2E0', 2, 9, 1, 5)
+    if (left === 'drops') {
+      box(brush, PLUM, 2, 8, 7, 1)
+      for (const [x, y, tall] of [[3, 9, 5], [6, 9, 6], [8, 9, 3]] as const)
+        box(brush, '#7A4A33', x, y, 1, tall)
+      return
+    }
+    box(brush, '#7A4A33', 2, 8, 7, left === 'full' ? 2 : 1)
+    box(brush, left === 'full' ? '#FFFFFF' : '#7A4A33', left === 'full' ? 4 : 7, left === 'full' ? 7 : 9, left === 'full' ? 3 : 1, left === 'full' ? 2 : 5)
+    for (const [index, y] of [1, 3, 5].entries())
+      box(brush, 'rgba(255, 255, 255, 0.75)', 4 + ((index + Number(wisp)) % 2), y, left === 'full' ? 2 : 1, 1)
+  })
+}
+
 /** The big wheel by the dock that winds it, 50 by 42. Broken, it has tape on, and a mug to catch the bits. Mended, it is one of four turns. */
 export function paintWinch(look: string) {
   const [state, turn] = look.split('/')

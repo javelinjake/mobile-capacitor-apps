@@ -5,7 +5,7 @@ import { paintRailcar, paintRailcarLit } from '../../../art/railcar/outside'
 import { KERB, paintBridgeRail, paintBridgeRope, paintBridgeRule, paintBubble, paintGoat, paintKerb, paintLantern, paintLanternLit, paintLevelSign, paintMenu, paintPea, paintPeaTable, paintShovel, paintTelescope, paintTippedTub, paintWindsock, paintWobblingName, paintWobblyTable } from '../../../art/villages/great-wobbling/deck-things'
 import { paintPlatform, paintPlatformLit } from '../../../art/villages/great-wobbling/ground'
 import { CAR, DOCK, LEVEL, PLATFORM_PICTURE, TROLLEY } from '../../../art/villages/great-wobbling/layout'
-import { paintBraces, paintCarBack, paintCarFront, paintStilts, paintStrapHook, paintTrolley, paintWinch, STILTS, TIPS } from '../../../art/villages/great-wobbling/machinery'
+import { paintBraces, paintCarBack, paintCarFront, paintCocoa, paintStilts, paintStrapHook, paintTrolley, paintWinch, STILTS, TIPS } from '../../../art/villages/great-wobbling/machinery'
 import { lowCloud } from '../../../art/villages/great-wobbling/mountain'
 import { turnsWith } from '../../backwards'
 import { benchSprite, catSprite } from '../../common'
@@ -77,6 +77,18 @@ const tipOfCar = ({ car, ...moment }: Moment) => String(Math.round(car ? car.til
 const carAt = (moment: Moment) => ({ x: moment.car?.x ?? 0, y: (moment.car?.y ?? 0) + Math.abs(Number(tipOfCar(moment))) * TIPS })
 const holds = ({ save }: Pick<Moment, 'save'>) => hasStrap(save) ? 'strap' : 'none'
 
+/** From the middle of the rail to as far as the cup slides, and up to the rail from the bottom of the car. */
+const CUP = { slides: 14, up: 16 }
+const cup: Sprite = {
+  name: 'cocoa',
+  x: DOCK.x - 6,
+  feet: DOCK.feet + 0.7,
+  looks: paintCocoa,
+  now: moment => moment.car?.cocoa ? `${moment.car.cocoa}/${takeTurns(moment, 2, 0.5)}` : null,
+  // Down whichever side is the low one, with the rail under it.
+  at: ({ car }) => car ? { x: car.x + Math.round(car.tilt * CUP.slides), y: car.y - CUP.up + Math.round(Math.round(car.tilt * 3) * TIPS * CUP.slides * Math.abs(car.tilt) / (CAR.width / 2)) } : { x: 0, y: 0 },
+}
+
 export function carSprites(x: number, feet: number): Sprite[] {
   return [
     { name: 'car', x: x - CAR.width / 2, feet: feet - 0.5, looks: paintCarBack, now: tipOfCar, at: carAt },
@@ -93,6 +105,7 @@ function sock({ save, now, isCalm }: Moment): string {
 const rightDeck: Sprite[] = [
   { name: 'winch', part: 'cable-car', x: 495, feet: 96, looks: paintWinch, now: moment => isInBy('cable-car')(moment) ? `mended/${moment.car ? turnsWith('cable-car', moment, 4, 0.1) : 0}` : 'broken/0' },
   ...carSprites(DOCK.x, DOCK.feet),
+  cup,
   { name: 'strap', part: 'cable-car-strap', x: 623, feet: 96, looks: { broken: () => paintStrapHook(false), mended: () => paintStrapHook(true) }, now: untilMended('cable-car-strap') },
   { name: 'windsock', x: 638, feet: 191, looks: paintWindsock, now: sock },
   still('tub', 637, 240, paintTippedTub),

@@ -123,7 +123,7 @@ export class VillageScene extends Phaser.Scene {
     const light = stage.place.light?.(session.save, outside) ?? outside
     this.aboard = aboard(session.crossing.afloat)
     this.inTheCar = inTheCar(session.cableCar.trip)
-    const moment: Moment = { save: session.save, now, isCalm, lamps: light.lamps, you: session.walker.at, ferry: this.aboard?.ferry, lean: this.lean(session.save, isCalm ? Number.POSITIVE_INFINITY : seconds), car: this.inTheCar?.car }
+    const moment: Moment = { save: session.save, now, isCalm, lamps: light.lamps, you: session.walker.at, ferry: this.aboard?.ferry, sight: session.crossing.sight, lean: this.lean(session.save, isCalm ? Number.POSITIVE_INFINITY : seconds), car: this.inTheCar?.car }
     stage.draw(moment, session.fitted)
     stage.light(light, session.save)
     this.crowd.draw(session.actors, { now, isCalm, stretch: light.shadows, wants: session.wants, faces: actor => (actor.who === 'Osk' ? this.aboard?.turned : null) ?? this.lookUp(actor), seatAt: stage.seatAt, afloat: who => who === 'Osk' ? this.aboard?.osk ?? null : who === 'Morwenna' ? this.inTheCar?.morwenna ?? null : null })

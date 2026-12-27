@@ -12,6 +12,8 @@ import { aCopy, afterAGo, announcements, atTheParty, bathOf, bigDayWords, brough
 import * as kerb from '../story/kerb'
 import * as plans from '../story/plans'
 import { given } from '../story/quests/gifts'
+import { cocoaWords } from '../story/villages/great-wobbling/cocoa'
+import { sightWords } from '../story/villages/nether-creak/on-the-water'
 import { inTheLetters } from './away'
 import { onTheBeach } from './beach'
 import { inTheChapters } from './chapters'
@@ -131,6 +133,11 @@ function onTheBoard(): Said[] {
   ]
 }
 
+/** What goes by on the pond at Nether Creak, and what became of the cocoa on the way up to the top station. */
+function onTheWay(): Said[] {
+  return [...each('on the water', Object.values(sightWords)), ...Object.entries(cocoaWords).flatMap(([left, words]) => each(`cocoa, ${left}`, words))]
+}
+
 /**
  * Everything that is written down. What the game says with a name or a number put in ("The radio knob: done.") is made as
  * it is said, so `tests/story.spec.ts` measures those, with the longest name there is.
@@ -167,6 +174,7 @@ export function villageWords(village: Village): Words {
       ...inTheLetters(),
       ...inTheTin(),
       ...onTheBoard(),
+      ...onTheWay(),
     ],
   }
 }

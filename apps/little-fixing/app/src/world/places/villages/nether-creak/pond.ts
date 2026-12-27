@@ -15,6 +15,7 @@ import { turnsWith } from '../../backwards'
 import { benchSprite, catSprite } from '../../common'
 import { still } from '../../helpers'
 import { takeTurns, untilMended } from '../../types'
+import { goingBy } from './goes-by'
 import { isTurning, sinceMorning, withTheWheel } from './goes-round'
 
 /** Round the mill pond: what stands on both banks, what floats in between, and what goes round. */
@@ -37,6 +38,7 @@ function frogs(moment: Moment): string | null {
 const afloat: Sprite[] = [
   { name: 'water', layer: 'floor', x: WATER_PICTURE.x, feet: WATER_PICTURE.y + 40, at: () => ({ x: 0, y: WATER_PICTURE.height - 40 }), looks: paintWater, now: moment => isTurning(moment.save) ? `going/${takeTurns(moment, 4, 0.35)}` : `still/${takeTurns(moment, 4, 0.9)}` },
   { name: 'frogs', layer: 'floor', x: FROGS_PICTURE.x, feet: FROGS_PICTURE.y + FROGS_PICTURE.height, looks: paintFrogs, now: frogs },
+  goingBy,
   { name: 'rope', layer: 'floor', breaksWith: 'ferry-winder', x: ROPE.x, feet: ROPE.y + ROPE.height - 6, at: () => ({ x: 0, y: 6 }), looks: paintRope, now: ({ save }) => isIn('ferry-winder')(save) ? 'tight' : 'slack' },
   {
     name: 'ferry',

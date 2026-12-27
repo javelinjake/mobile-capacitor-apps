@@ -1,8 +1,9 @@
 {
-  "seconds": { "level": 5, "tippedRightOver": 4, "gust": 1.7, "halfWay": 0.9 },
+  "seconds": { "level": 4, "tippedRightOver": 7, "gust": 1.7, "halfWay": 0.9 },
   "wind": 0.9,
   "windOnTheStrap": 0.15,
   "weight": 0.9,
   "swings": 2.6,
-  "nearlyLevel": 0.3
+  "nearlyLevel": 0.3,
+  "halfTheCocoa": 0.6
 }

@@ -5,12 +5,13 @@ import { whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
 import { createDice } from '../rules/dice'
 import { afterwards, chatter, nobodyDriving } from '../story/villages/great-wobbling/cable-car'
+import { cocoaWords } from '../story/villages/great-wobbling/cocoa'
 import numbers from './cable-car.json'
 
 /**
  * The cable car at Great Wobbling. It is a see-saw on a rope: the wind tips it, and you step to the high side to bring it
- * level. Level it goes quicker, and that is all: it always gets there, whatever you do, and you cannot fall out of it. A
- * strap to hold does the levelling for you, and a good gear takes the jerk out of the middle.
+ * level. Level it goes quicker, and the cup of cocoa on the rail stays full, and that is all: it always gets there, whatever
+ * you do, and you cannot fall out of it. A strap to hold does the levelling for you, and a good gear takes the jerk out of the middle.
  */
 
 /** Where you are standing in it. */
@@ -38,9 +39,9 @@ export interface Ride {
  * `seconds`: a level ride, what being tipped right over the whole way would add to that, a gust, and the stop half way.
  * `wind`: how far it can tip it with nobody doing anything about it, and with the strap to hold. `weight`: how much one
  * person on one side is worth against that. `swings`: how fast it goes over, in shares of the way a second. Tipped by less
- * than `nearlyLevel` counts as level.
+ * than `nearlyLevel` counts as level, and by less than `halfTheCocoa`, the whole way together, leaves half a cup.
  */
-const { seconds: TAKES, wind: WIND, windOnTheStrap: WIND_ON_THE_STRAP, weight: WEIGHT, swings: SWINGS, nearlyLevel: NEARLY_LEVEL } = numbers
+const { seconds: TAKES, wind: WIND, windOnTheStrap: WIND_ON_THE_STRAP, weight: WEIGHT, swings: SWINGS, nearlyLevel: NEARLY_LEVEL, halfTheCocoa: HALF_THE_COCOA } = numbers
 /** So few gusts that no ride runs out of them. */
 const GUSTS = 8
 
@@ -100,6 +101,19 @@ export function rode(ride: Ride, seconds: number): Ride {
 
 /** It kept nearly level, taking the whole way together. */
 export const wasLevel = ({ tipped, since }: Pick<Ride, 'tipped' | 'since'>): boolean => since > 0 && tipped / since < NEARLY_LEVEL
+
+/** How much there still is in the cup on the rail. It goes a little at a time, so it can be seen going. */
+export type CocoaLeft = 'full' | 'half' | 'drops'
+export function cocoaLeft({ tipped, since }: Pick<Ride, 'tipped' | 'since'>): CocoaLeft {
+  // By what a ride of the ordinary length would have come to, so a gust as you set off is only a gust.
+  const share = tipped / Math.max(since, TAKES.level)
+  return share < NEARLY_LEVEL ? 'full' : share < HALF_THE_COCOA ? 'half' : 'drops'
+}
+
+/** What became of it, as you get out. With a strap to hold there is nothing to say: of course it is full. */
+export function cocoaSaid(save: Save, ride: Ride): string | null {
+  return ride.isSteady ? null : createDice(save, `cocoa-${ride.way}-${save.minute}`).pick(cocoaWords[cocoaLeft(ride)])
+}
 
 /** Which side to step to, to bring it level: the high one. Nothing when it is as good as level already, or there is a strap. */
 export function highSide({ tilt, isSteady }: Pick<Ride, 'tilt' | 'isSteady'>): 'left' | 'right' | null {

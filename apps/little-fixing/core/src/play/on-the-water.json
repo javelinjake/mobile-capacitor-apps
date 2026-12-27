@@ -1,0 +1,19 @@
+{
+  "seconds": 13,
+  "lately": 3,
+  "sights": [
+    { "id": "ducklings", "months": ["April", "May", "June", "July"], "from": 360, "until": 1200 },
+    { "id": "fish", "months": ["March", "April", "May", "June", "July", "August", "September", "October"], "from": 0, "until": 1800 },
+    { "id": "paper-boat", "from": 0, "until": 1260 },
+    { "id": "heron", "from": 360, "until": 1140 },
+    { "id": "dragonfly", "months": ["June", "July", "August", "September"], "from": 540, "until": 1140 },
+    { "id": "hat", "from": 420, "until": 1320 },
+    { "id": "leaves", "months": ["September", "October", "November"], "from": 0, "until": 1800 },
+    { "id": "robin", "months": ["December", "January", "February"], "from": 420, "until": 1020 },
+    { "id": "moon", "from": 1290, "until": 1800 },
+    { "id": "otter", "from": 1020, "until": 1800 },
+    { "id": "printed-duck", "from": 0, "until": 1800 },
+    { "id": "teapot", "from": 0, "until": 1800 },
+    { "id": "petals", "months": ["April", "May"], "from": 0, "until": 1800 }
+  ]
+}

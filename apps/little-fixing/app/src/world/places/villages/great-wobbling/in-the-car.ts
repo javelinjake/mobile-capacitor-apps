@@ -2,7 +2,7 @@ import type { Tile } from '@ld/little-fixing-core'
 import type { Feet } from '../../../crowd'
 import type { Moment } from '../../types'
 import type { CableCar } from '@/game/cable-car'
-import { rooms, TILE } from '@ld/little-fixing-core'
+import { cocoaLeft, rooms, TILE } from '@ld/little-fixing-core'
 import { CAR, CLIMB, DOCK } from '../../../art/villages/great-wobbling/layout'
 import { TIPS } from '../../../art/villages/great-wobbling/machinery'
 
@@ -29,7 +29,7 @@ export function inTheCar(trip: CableCar['trip']): InTheCar | null {
   const { ride: { way, along, tilt }, aboard, across, isDriven } = trip
   // It leaves slowly, and it does not hurry at the end either.
   const up = ease(way === 'up' ? along : 1 - along)
-  const car = { x: Math.round(CLIMB.x * up), y: Math.round(CLIMB.y * up), tilt }
+  const car = { x: Math.round(CLIMB.x * up), y: Math.round(CLIMB.y * up), tilt, cocoa: cocoaLeft(trip.ride) }
   const tips = Math.round(tilt * LOOKS) * TIPS
   /** On the floor of it, so far from the middle, on the slope. */
   const floor = (from: number, back: number): Feet => ({
