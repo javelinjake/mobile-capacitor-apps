@@ -1,4 +1,5 @@
 import type { AreaId, Box, PlasticId, Save } from '../src/rules/types'
+import { THINGS } from '../src/games/apart'
 import { find, findItem, salePlastic } from '../src/rules/items'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
@@ -26,6 +27,9 @@ export const plenty: Record<PlasticId, number> = { PLA: 99, PETG: 99, TPU: 99, A
 
 /** Every side quest done long ago, so nobody is after a word about one. */
 export const questsOver: Save['quests'] = Object.fromEntries(village.quests.list.map(({ id, steps, answers }) => [id, { step: steps.length, day: 1, answer: answers![0] }]))
+
+/** All twelve things off the kerb taken to bits long ago, so that a Wednesday is only a Wednesday. */
+export const kerbOver: Save['apart'] = { ...newSave(1).apart, taken: THINGS.map(({ id }) => id), done: THINGS.map(({ id }) => id) }
 
 /** This many small printers, all idle. */
 export function printers(count: number): Save['printers'] {

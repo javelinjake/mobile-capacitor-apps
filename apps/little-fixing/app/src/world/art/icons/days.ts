@@ -285,4 +285,19 @@ export const DAYS: Record<string, readonly string[]> = {
     'zzz.wwEEEEzz',
     'zz...wwwwwzz',
   ],
+  // A note, on something that has seen better days.
+  'kerb-day': [
+    '....CC......',
+    '.C.CCCC.C...',
+    '.CCCccCCC...',
+    '..CcKKcC....',
+    'CCCcWWWWWWWW',
+    'CCCcWRRWRRRW',
+    '..CCWWWWWWWW',
+    '.CCCWRRRWRRW',
+    '.C.CWWWWWWWW',
+    '....WRRWWWWw',
+    '....WWWWWWww',
+    '....wwwwwww.',
+  ],
 }

@@ -65,6 +65,8 @@ export type Use
     | { kind: 'washed-up', beach: Beach, spot: number }
   /** Dov’s belt, and the tubs you sort the beach into. */
     | { kind: 'sorting' }
+  /** Something broken that somebody has put out, by a door or in the skip, and the bench in your room where it comes to bits. */
+    | { kind: 'kerb', from: 'kerb' | 'skip' } | { kind: 'workbench' }
 
 export interface Thing {
   /** Its own in this room. */

@@ -36,16 +36,33 @@ Now and then the tide leaves something that is not for melting. There are 24, an
 
 ## Taking things apart
 
-**Wednesday is kerb day.** Something broken is outside somebody's door with a note: PLEASE TAKE. Carry it home and take it apart on the bench.
+**Wednesday is kerb day.** Something broken is outside somebody's door with a note: PLEASE TAKE. It goes under your arm, in the way of nothing else you are carrying, and you take it apart on the bench in your room, today or another day.
 
-- You see it from above, with screws, clips and panels lying over each other. **A thing comes off when nothing is on top of it.** Tap a screw to turn it out, slide a panel away.
-- Pull something still held down and it creaks. Nothing breaks.
-- In the middle is the one bit that failed. Tap it, and pick why from three pictures: worn, snapped or melted. It is the same reading of a break that Mending Morning asks for (step 9).
-- You get its design, and 3 screws or springs that a few side quests can use in place of a print.
+- You see it from above, with screws, clips, panels, wires, gears and springs lying over each other. **A thing comes off when nothing is on top of it**, and what looks as though it is on top is on top. Tap a screw to turn it out, slide a panel away. Whatever is off goes to its own place beside the thing, so at the end all of it is laid out in a row.
+- Pull something still held down and it creaks, moves a hair, and what to take off first lights up. Pull at the bit that failed too soon and it says that it comes out last. Nothing breaks. A thumb that lands right beside a small screw gets the screw, and one on the hole through a gear gets the gear.
+- In the middle is the one bit that failed. Look at it under the glass, and pick why from three pictures. There are four ways to break: worn, snapped, melted and a bit missing (`core/src/games/breaks.ts`). It is the same reading of a break that Mending Morning asks for (step 9). A wrong pick is told what to look for, and picks again.
+- You get its design, and three screws and springs for **the jar on your bench**. One from the jar puts right anything you have mended that droops, sticks or rattles, whoever it is for and wherever they live, there and then, in place of printing it again. It is no use on a gear that is in backwards, something that snapped or a bit that sticks out. This is instead of a few side quests taking them: it is one use, it is always there, and you can see how many you have left.
 
-One each Wednesday, and one a week at the tip by the works from day 28, until there have been twelve: toaster, desk lamp, cassette player, wind-up mouse, alarm clock, electric whisk, toy train, bread bin, bath toy, reading light, joke box, radio in the shape of a bee. They give the twelve designs in step 6, in that order.
+One each Wednesday, and one a week in the skip by the works from day 28, until there have been twelve: toaster, desk lamp, cassette player, wind-up mouse, alarm clock, electric whisk, toy train, bread bin, bath toy, reading light, joke box, bee radio. They give the twelve designs in step 6, in that order, however many Wednesdays you miss. Leave one and it is there the next week. The skip has first call on what is left, so the last of the twelve is in the skip and not by a door, and the calendar promises no kerb day for it.
 
-Each is a list of layers in `core/src/games/apart.ts`. `check` proves each one can be taken to bits.
+Nobody asks you to. It is in the calendar from the first morning, and the line at the bottom only mentions it when there is nothing better to do, and never when Len is holding out the ticket. Sleeping in stops at a kerb day, says that is all it is, and can go on from there.
+
+Each is a list of layers in `core/src/games/things/`, a file for each kind of thing. The rules are in `core/src/games/apart.ts` and `core/src/rules/kerb.ts`, and every day, door and number is in `apart.json`. `check` proves each one can be taken to bits in any order, has one failed bit that was under something, points at one way of breaking, and has a trick no other has.
+
+| Thing | Its trick |
+| --- | --- |
+| Toaster | A screw under a sticker |
+| Desk lamp | A clip you can only get to with a panel half off |
+| Cassette player | A door that wants a button pressing |
+| Wind-up mouse | An eye that is a screw |
+| Alarm clock | A spring that has to come last |
+| Electric whisk | Two that only come out together |
+| Toy train | A nut that wants the spanner you find on the way |
+| Bread bin | A knob that is only for show, and slats from the far end |
+| Bath toy | Water that has to be let out first |
+| Reading light | A screw that turns the other way |
+| Joke box | A box in a box in a box |
+| Bee radio | A real bee, who moves when asked |
 
 ## The pier's games
 
@@ -98,7 +115,9 @@ You are never told off for a wrong one. `check` tests that each customer's words
 - The beach is never a reason to be got out of bed, and never the line along the bottom.
 - Ten bits, seven right: three prints of even filament. Six right: three of lumpy.
 - Half a go at sorting is still there after a night, a restart and another bit in your bag.
-- Nothing comes off while something is on top of it, and every one of the twelve can be finished.
+- Nothing comes off while something is on top of it, and every one of the twelve can be finished, in whatever order you go at it.
+- What you leave on the kerb is there the next week, and all twelve can be had however many Wednesdays you miss.
+- One from the jar puts right something that droops, sticks or rattles, a side quest’s and Much Rattling’s too. Never a gear that is in backwards, something that snapped, or a bit sticking out: those want printing again.
 - A neat claw finger holds more often than a droopy one, over a thousand goes with the same dice.
 - With the water held, hook a duck reads no clock.
 - Bare floor and the bear are not a go, and a prize with nowhere to go is never offered.

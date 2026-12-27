@@ -6,7 +6,7 @@ import { allHeard } from '../src/rules/house'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
-import { everywhere, fitted, questsOver, saveWith } from './save-with'
+import { everywhere, fitted, kerbOver, questsOver, saveWith } from './save-with'
 
 /** What is on a day, by kind. */
 const kindsOn = (save: Save, day: number) => whatsOn(village, save, day).map(({ kind }) => kind)
@@ -28,9 +28,10 @@ describe('what a day holds', () => {
     const today = whatsOn(village, save, save.day)
     const next = nextWithSomethingOn(village, save, save.day)
 
-    // 3. Check: Bex is after a word, and Mending Morning is on Saturday
+    // 3. Check: Bex is after a word, kerb day is on Wednesday, and Mending Morning is on Saturday
     expect(today).toEqual([{ kind: 'after-a-word', who: ['Bex'] }])
-    expect(next).toMatchObject({ day: 6, first: { kind: 'big-day', big: { id: 'mending-morning' } } })
+    expect(next).toEqual({ day: 3, first: { kind: 'kerb', youTookIt: false } })
+    expect(nextWithSomethingOn(village, save, next!.day)).toMatchObject({ day: 6, first: { kind: 'big-day', big: { id: 'mending-morning' } } })
   })
 
   it('has every big day on it, this month and next', () => {
@@ -164,8 +165,8 @@ describe('what a day holds', () => {
 
   it('counts your jobs today, or says how long nobody needs you, and never says either of another day', () => {
     // 1. Set up: a day with two jobs, and one with nothing on until Friday, and nothing to hear in the house either
-    const busy = out({ asked: ['radio-knob', 'cup-hooks'] })
-    const empty = out({ open: ['home'], lastFitted: { Bex: 2 }, seed: 7, seen: ['first-morning', ...allHeard(village)] })
+    const busy = out({ asked: ['radio-knob', 'cup-hooks'], apart: kerbOver })
+    const empty = out({ open: ['home'], lastFitted: { Bex: 2 }, seed: 7, seen: ['first-morning', ...allHeard(village)], apart: kerbOver })
 
     // 2. Do one thing: look at today and tomorrow in both
     const [busyToday, busyTomorrow, emptyToday, emptyTomorrow] = [busy, busy, empty, empty].map((save, index) => whatsOn(village, save, save.day + index % 2))
@@ -230,7 +231,7 @@ describe('what a day holds', () => {
 describe('the next thing on the calendar', () => {
   it('is never one that is over', () => {
     // 1. Set up: Sunday in May, the day after Mending Morning, with the harbour open
-    const save = everythingSoFar({ day: 7, open: ['home', 'street', 'harbour', 'allotments'] })
+    const save = everythingSoFar({ day: 7, open: ['home', 'street', 'harbour', 'allotments'], apart: kerbOver })
 
     // 2. Do one thing: ask from last Monday, and from today
     const next = [1, 7].map(day => nextWithSomethingOn(village, save, day)?.day)

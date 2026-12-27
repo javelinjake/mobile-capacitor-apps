@@ -11,6 +11,7 @@ import { BEDTIME } from '../rules/calendar'
 import { packsItself } from '../rules/helpers'
 import { countFitted, find, isDone } from '../rules/items'
 import { fit, isForJob, measure, pickUp, wantsAnother } from '../rules/jobs'
+import { canPutRight } from '../rules/kerb'
 import { boxUp, postParcels } from '../rules/parcels'
 import { openPitch } from '../rules/stall'
 import { railcarRuns, villageCalled } from '../rules/villages'
@@ -23,6 +24,7 @@ import { lookOf, neatly } from './bench'
 import { isBeside, lookInto } from './finding'
 import { backAt, doesNow } from './games'
 import { jobState } from './job-state'
+import { atTheKerb, atTheWorkbench, kerbLabel, putRight, workbenchLabel } from './kerb'
 import { parcelOpened } from './ordering'
 import { heard, tell } from './outcome'
 import { pressQuestThing, questFitted, questThingLabel } from './quests'
@@ -88,6 +90,8 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'quest': return 'Have a look'
     case 'washed-up': return washedUpLabel(save, use)
     case 'sorting': return tubsLabel(save)
+    case 'kerb': return kerbLabel(save, use.from)
+    case 'workbench': return workbenchLabel(save)
   }
 }
 
@@ -105,6 +109,8 @@ function doorLabel(save: Save, door: Door): string {
 
 function partLabel(village: Village, save: Save, id: string): string {
   const { thing, carry } = partWords[id]!
+  if (canPutRight(village, save, id))
+    return `Put ${thing} right`
   const now = doesNow(village, save, id)
   if (!save.asked.includes(id))
     return now ?? `Look at ${thing}`
@@ -162,6 +168,8 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'stall': return use.village ? atTheTable(save, use.village) : atTheStall(save)
     case 'delivery': return parcelOpened(village, save)
     case 'quest': return { save, says: [] }
+    case 'kerb': return atTheKerb(save, use.from)
+    case 'workbench': return atTheWorkbench(save)
     case 'washed-up': return pickedUpFrom(save, use)
     case 'sorting': return atTheTubs(save, people)
   }
@@ -203,6 +211,8 @@ function atTheRailcar(save: Save): Outcome {
 function atThePart(village: Village, save: Save, thing: Thing, part: Part, roll: number, people: readonly Neighbour[]): Outcome {
   const { id } = part
   const words = partWords[id]!
+  if (canPutRight(village, save, id))
+    return putRight(village, save, id)
   const back = backAt(village, save, id)
   if (!save.asked.includes(id))
     return back ?? (isDone(village, save, id) ? { save, says: tell(lookOf(village, save, id) ?? words.mended) } : lookInto(village, save, part, people.filter(isBeside(thing))))

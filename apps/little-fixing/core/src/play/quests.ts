@@ -5,11 +5,13 @@ import type { Save, Village, Who } from '../rules/types'
 import type { AnswerWords, StepWords } from '../story/quests'
 import type { Line } from '../story/types'
 import type { Outcome } from './outcome'
+import { canPutRight } from '../rules/kerb'
 import { answerQuest, answerTo, findQuest, finishMaking, finishStep, giftFor, isOver, leaveQuest, questOf, questsOffered, stepOf, stepsDone, takeQuest, timesLeft, underWay } from '../rules/quests'
 import { partWords } from '../story/parts'
 import { questWords } from '../story/quests'
 import { given } from '../story/quests/gifts'
 import { lookOf } from './bench'
+import { putRight } from './kerb'
 import { heard, tell } from './outcome'
 
 /**
@@ -75,7 +77,8 @@ export function questThingLabel(village: Village, save: Save, thing: Thing): str
   if (thing.use.kind !== 'part')
     return 'Have a look'
   const called = hasPart(save, thing) ? chosen(save, about.quest)?.called : undefined
-  return `Look at ${called ?? partWords[thing.use.part]!.thing}`
+  const words = called ?? partWords[thing.use.part]!.thing
+  return !about.isNow && canPutRight(village, save, thing.use.part) ? `Put ${words} right` : `Look at ${words}`
 }
 
 /** A was pressed on one of their things. */
@@ -86,6 +89,8 @@ export function pressQuestThing(village: Village, save: Save, thing: Thing, peop
   const { quest, isNow, looked } = about
   if (isNow)
     return stepDone(village, save, quest, people)
+  if (thing.use.kind === 'part' && canPutRight(village, save, thing.use.part))
+    return putRight(village, save, thing.use.part)
   const words = thing.use.kind === 'part' ? partWords[thing.use.part]! : null
   if (words && thing.use.kind === 'part' && hasPart(save, thing)) {
     // What you chose first, because that is what it is for. What is wrong with it is a line of its own, so it can be heard.

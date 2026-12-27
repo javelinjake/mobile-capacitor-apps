@@ -424,6 +424,21 @@ export interface Save {
    * filament, and `lumpy` how many of the prints left of Beach came out lumpy.
    */
   beach: { day: number, taken: string[], bits: number, tubs?: Tub[], wound?: number, lumpy?: number }
+  /** Broken things off the kerb: what you have picked up, and how far you have got with taking them to bits. `rules/kerb.ts`. */
+  apart: {
+    /** In the order you found them, and whichever of those you are still on your way home with. */
+    taken: string[]
+    underArm: string[]
+    /** What has come off the one on the bench, in the order it came off. */
+    off: string[]
+    /** All in bits, and you know why. */
+    done: string[]
+    /** The last day you took something from outside a door, and out of the skip. */
+    kerbDay: number
+    skipDay: number
+    /** Screws and springs in the jar. */
+    jar: number
+  }
   /** The shelf in your bedroom, left to right. */
   homeShelf: (string | null)[]
   /** What is in Pat’s window, left to right, by what the box calls it. */

@@ -1,0 +1,18 @@
+{
+  "order": ["toaster", "desk-lamp", "cassette-player", "wind-up-mouse", "alarm-clock", "electric-whisk", "toy-train", "bread-bin", "bath-toy", "reading-light", "joke-box", "bee-radio"],
+  "kerbDay": "Wednesday",
+  "skipFrom": 28,
+  "forTheJar": 3,
+  "putsRight": ["droops", "too-tight", "too-loose"],
+  "picturesToPickFrom": 3,
+  "doors": [
+    { "id": "kerb-cafe", "room": "street", "area": "street", "at": [10, 9], "where": "outside the Chipped Mug" },
+    { "id": "kerb-flats", "room": "street", "area": "street", "at": [33, 9], "where": "outside the flats" },
+    { "id": "kerb-cottage", "room": "street", "area": "street", "at": [17, 9], "where": "outside Len’s" },
+    { "id": "kerb-shop", "room": "street", "area": "street", "at": [37, 9], "where": "outside the end shop" },
+    { "id": "kerb-lane", "room": "street", "area": "street", "at": [5, 6], "where": "up the lane" },
+    { "id": "kerb-hedge", "room": "garden", "area": "home", "at": [11, 11], "where": "by your own hedge" }
+  ],
+  "skip": { "id": "skip", "room": "street", "at": [39, 9, 2, 1], "tap": [39, 8, 2, 1] },
+  "bench": { "id": "workbench", "room": "bedroom", "at": [9, 8, 2, 1], "tap": [9, 7, 2, 1] }
+}
