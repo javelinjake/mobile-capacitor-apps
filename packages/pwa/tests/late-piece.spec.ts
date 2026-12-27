@@ -66,7 +66,7 @@ describe('useLatePiece', () => {
     hook.current().tryAgain()
     expect(hook.current().state).toBe('trying')
     await settle()
-    expect(ask).toHaveBeenCalledWith('https://example.test/', { cache: 'no-store' })
+    expect(ask).toHaveBeenCalledWith('https://example.test/', expect.objectContaining({ cache: 'no-store' }))
     expect(reload).toHaveBeenCalledTimes(1)
   })
 
@@ -96,6 +96,19 @@ describe('useLatePiece', () => {
     hook.current().tryAgain()
     hook.current().tryAgain()
     expect(ask).toHaveBeenCalledTimes(1)
+  })
+
+  it('stops looking after ten seconds with no answer, so the button works again', async () => {
+    vi.stubGlobal('fetch', vi.fn((_: string, { signal }: RequestInit) => new Promise((_, reject) => signal!.addEventListener('abort', () => reject(signal!.reason)))))
+    const hook = renderHook(() => useLatePiece(missing))
+    await settle()
+
+    hook.current().tryAgain()
+    await vi.advanceTimersByTimeAsync(9_999)
+    expect(hook.current().state).toBe('trying')
+    await vi.advanceTimersByTimeAsync(1)
+    expect(hook.current()).toMatchObject({ state: 'missing', misses: 1 })
+    expect(reload).not.toHaveBeenCalled()
   })
 
   it('says nothing to a screen that has gone', async () => {

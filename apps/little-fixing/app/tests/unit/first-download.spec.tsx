@@ -2,11 +2,15 @@ import { cleanup, render, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { Opening } from '@/app/Opening'
 
-const { asked, game } = vi.hoisted(() => ({ asked: [] as string[], game: { arrive: () => {} } }))
+const { asked, game } = vi.hoisted(() => ({ asked: [] as string[], game: { arrive: () => {}, isOpening: false } }))
 vi.mock('@/app/the-game', () => {
   asked.push('the game')
   // Here when the test says so, and then it never finishes reading your village.
-  return new Promise(resolve => void (game.arrive = () => resolve({ App: () => null, openGame: () => new Promise<never>(() => {}) })))
+  const openGame = () => {
+    game.isOpening = true
+    return new Promise<never>(() => {})
+  }
+  return new Promise(resolve => void (game.arrive = () => resolve({ App: () => null, openGame })))
 })
 vi.mock('@/world/world', () => {
   asked.push('the world')
@@ -67,20 +71,18 @@ describe('the first download', () => {
     expect(packages.filter(name => !/^(?:react|react-dom)(?:\/|$)|^@ld\/(?:native|pwa)/.test(name))).toEqual([])
   })
 
-  it('asks for the world the moment the game’s own file is here, and not before, when it would hold the title up', async () => {
+  it('asks for the game once it is drawn, and does not start the world, which would hold the title up', async () => {
     // 1. Set up: the first screen drawn, and the game still on its way
     render(<Opening />)
     expect(screen.getByRole('heading', { level: 1 }).getAttribute('aria-label')).toBe('Little Fixing, with the F missing')
     await vi.waitFor(() => expect(asked).toContain('the game'))
-    await new Promise(done => setTimeout(done, 50))
-    const before = [...asked]
 
     // 2. Do one thing: let the game's file come
     game.arrive()
-    await vi.waitFor(() => expect(asked).toHaveLength(3))
+    await vi.waitFor(() => expect(game.isOpening).toBe(true))
+    await vi.dynamicImportSettled()
 
-    // 3. Check: the launch screen away first, then the game, and the world without waiting for your village to be read
-    expect(before).toEqual(['the launch screen to go away', 'the game'])
-    expect(asked).toEqual([...before, 'the world'])
+    // 3. Check: the launch screen away first, then the game. The world is fetched meanwhile, by `later` in vite.config.ts
+    expect(asked).toEqual(['the launch screen to go away', 'the game'])
   })
 })
