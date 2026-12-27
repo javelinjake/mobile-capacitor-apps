@@ -76,7 +76,7 @@ export function PlaytestPanel({ shown: { save }, style, play }: PageProps<'playt
         open={asked !== null}
         title={asked === 'own' ? 'Back to your own village?' : asked ? `Skip to “${MOMENTS[asked.id].name}”?` : ''}
         body={asked === 'own' || own
-          ? `This one is gone for good. Your own is safe${own ? `, as you left it on ${dayInWords(own.save.day, own.save.day)}` : ''}.`
+          ? `The one you’re in now is gone for good. Your own is safe${own ? `, as you left it on ${dayInWords(own.save.day, own.save.day)}` : ''}.`
           : `Your village as it is, on ${dayInWords(save.day, save.day)}, is put safely to one side first. “Back to my own village” on this page gives it back.`}
         confirmLabel={asked === 'own' ? 'Go back' : 'Skip to it'}
         onCancel={() => setAsked(null)}

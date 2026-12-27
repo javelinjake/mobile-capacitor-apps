@@ -24,7 +24,7 @@ export const MOMENTS = {
   'november': { name: 'November begins', about: 'The observatory is open, and it’s dark by teatime. The lighthouse is next.' },
   'last-piece': { name: 'The evening the light comes back', about: 'You’re at the top of the lighthouse with the last piece. Go up to the lens and press A: the evening comes by itself.' },
   'after-the-light': { name: 'The morning after', about: 'The story is over, and the side quests and Much Rattling are all still to do.' },
-  'december': { name: 'December begins', about: 'After the ending, with orders to print and people to help. It might snow.' },
+  'december': { name: 'December begins', about: 'After the ending, with boxes to print and people to help. It might snow.' },
   'january': { name: 'January begins', about: 'The same village in the coldest month. Snow is likeliest now.' },
   'february': { name: 'February begins', about: 'The same village with the days getting longer.' },
   'march': { name: 'March begins', about: 'The same village in the windiest month.' },
