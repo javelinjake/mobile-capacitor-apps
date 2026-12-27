@@ -2,11 +2,12 @@ import type { playerOf } from '../play'
 import type { RobotOptions } from '../robot'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { questsOffered, questTaken, rooms, underWay, village } from '@ld/little-fixing-core'
+import { canPlay, GAMES, questsOffered, questTaken, rooms, underWay, village } from '@ld/little-fixing-core'
 import { goToTomorrow } from '@/features/playtest/helpers'
 
 type Player = ReturnType<typeof playerOf>
 const EVENING = 18 * 60
+const LATE = 20 * 60
 
 /** A robot, and the moments it is the one to get to. */
 export interface Story {
@@ -37,6 +38,11 @@ export const FROM_THERE: Partial<Record<MomentId, { when: (shown: Shown) => bool
       goTo(rooms.street.things.find(({ id }) => id === 'tram-stop')!.at[0]!)
       session.closePage()
     },
+  },
+  /** It has its goes the moment it gets there, whatever the time. */
+  'pier-evening': {
+    when: ({ save, room, line, page }) => room === 'pier' && line === null && page === null && save.minute < LATE && GAMES.every(game => canPlay(village, save, game)),
+    then: ({ waitUntil }) => waitUntil(EVENING),
   },
   'side-quests': {
     when: ({ save, line }) => line === null && save.day >= 15 && questsOffered(village, save).length > 0,

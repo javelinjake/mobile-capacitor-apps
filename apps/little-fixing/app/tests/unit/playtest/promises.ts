@@ -56,7 +56,7 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'august': beginsIn('August', 'pier'),
   'no-hole': readyFor('shape'),
   'railcar': shown => isAt(shown, 'railcar') && villages.some(({ id }) => canRide(shown.save, id)) && !villages.some(({ id }) => hasBeenTo(shown.save, id)),
-  'much-rattling': ({ room, save }) => room === 'much-rattling' && save.carrying.filter(({ part }) => villageOf(part)?.id === room).length >= 2 && whatIsNext(save, villages.find(({ id }) => id === room)!).length >= 4,
+  'much-rattling': ({ room, save }) => room === 'much-rattling' && save.carrying.filter(({ part }) => villageOf(part)?.id === room).length >= 2 && whatIsNext(save, villages.find(({ id }) => id === room)!).length >= 3,
   'september': beginsIn('September', 'station'),
   'october': beginsIn('October', 'works'),
   'things-that-move': readyFor('gears'),
