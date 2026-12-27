@@ -14,7 +14,7 @@ export const STOPS: Stop[] = ['street', 'harbour', 'pier', 'station']
  * Somewhere to walk to by name. A `halt-` is where the railcar stops, and a `kerb-` is where something is left out. `part-`
  * is the broken thing itself, and `ask-` is whoever wants it mended.
  */
-export type Spot = 'bed' | 'workbench' | 'skip' | `kerb-${string}` | 'step' | 'stall' | `stall-${VillageId}` | 'beach' | 'tubs' | `halt-${AreaId}` | PlaceId | Seller | `bench-${BenchId}` | `stop-${Stop}` | `part-${string}` | `ask-${string}`
+export type Spot = 'bed' | 'mat' | 'other-light' | 'workbench' | 'skip' | `kerb-${string}` | 'step' | 'stall' | `stall-${VillageId}` | 'beach' | 'tubs' | `halt-${AreaId}` | PlaceId | Seller | `bench-${BenchId}` | `stop-${Stop}` | `part-${string}` | `ask-${string}`
 
 /** Tiles walked, out of doors and in. The bike stays outside. */
 export interface Tiles {

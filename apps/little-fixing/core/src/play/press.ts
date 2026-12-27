@@ -25,6 +25,8 @@ import { isBeside, lookInto } from './finding'
 import { backAt, doesNow } from './games'
 import { jobState } from './job-state'
 import { atTheKerb, atTheWorkbench, kerbLabel, putRight, workbenchLabel } from './kerb'
+import { atTheMat, matLabel } from './letters'
+import { atTheLight, lightLabel } from './light'
 import { parcelOpened } from './ordering'
 import { heard, tell } from './outcome'
 import { pressQuestThing, questFitted, questThingLabel } from './quests'
@@ -92,6 +94,8 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'sorting': return tubsLabel(save)
     case 'kerb': return kerbLabel(save, use.from)
     case 'workbench': return workbenchLabel(save)
+    case 'mat': return matLabel(save)
+    case 'light': return lightLabel(save)
   }
 }
 
@@ -170,6 +174,8 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'quest': return { save, says: [] }
     case 'kerb': return atTheKerb(save, use.from)
     case 'workbench': return atTheWorkbench(save)
+    case 'mat': return atTheMat(save)
+    case 'light': return atTheLight(save)
     case 'washed-up': return pickedUpFrom(save, use)
     case 'sorting': return atTheTubs(save, people)
   }

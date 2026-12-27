@@ -3,6 +3,7 @@ import { TUBS } from './beach'
 import { parcelOf } from './boxes'
 import { readCopy } from './finishes'
 import { everyPart } from './items'
+import { isKnownLetter } from './letters'
 import { BENCHES, jobWithout } from './printers'
 import { letGoOfTheGone, partsToCome, tidyQuests } from './quests'
 
@@ -92,6 +93,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     lantern: isText,
     plans: recordOf(shapeOf({ money: isAmount, prints: isCount, day: maybe(isCount) })),
     letters: listOf(shapeOf({ id: isText, day: isCount, isRead: maybe(oneOf([true])) })),
+    flashes: shapeOf({ letters: isText, said: recordOf(shapeOf({ day: isCount, answer: isText })) }),
     daily: shapeOf({ date: isText, count: isCount }),
     goes: keyedBy(GAMES, shapeOf({ day: isCount, tries: isCount, won: maybe(oneOf(WINS)) })),
   }
@@ -132,6 +134,7 @@ export function tidy(village: Village, save: Save): Save {
     homeShelf: save.homeShelf.map(key => key !== null && isCopy(key) ? key : null),
     patsWindow: save.patsWindow.map(key => key !== null && isCopy(key) ? key : null),
     cards: save.cards.filter(({ item }) => isItem(item)),
+    letters: save.letters.filter(({ id }) => isKnownLetter(id)),
   }))
 }
 

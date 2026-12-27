@@ -1,0 +1,12 @@
+{
+  "from": 57,
+  "morningsAfter": 3,
+  "stages": 4,
+  "daysAStage": 7,
+  "messages": [
+    { "id": "hello", "words": "HELLO", "stage": 2 },
+    { "id": "who-is-that", "words": "WHO IS THAT", "stage": 2 },
+    { "id": "ours-broke", "words": "OURS BROKE", "stage": 3 },
+    { "id": "coming-over", "words": "COMING OVER", "stage": 4 }
+  ]
+}

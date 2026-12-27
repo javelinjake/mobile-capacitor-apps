@@ -5,6 +5,9 @@ import type { Spread } from '../rules/spread'
 import type { BenchId, Delivery, FinishId, PlaceId, PlasticId, Save, Seller, SkillId, VillageId } from '../rules/types'
 import type { Line } from '../story/types'
 
+/** Whatever ends with a scene over pictures. */
+export type FinaleId = VillageId | 'other-light'
+
 /** A page over the village. */
 export type Page
   = | { kind: 'measure', part: string }
@@ -42,9 +45,15 @@ export type Page
     | { kind: 'ticket' }
     | { kind: 'tram' }
     | { kind: 'railcar' }
-    /** A village down the line, with everything mended. */
-    | { kind: 'finale', village: VillageId }
+    /** The last scene of a village down the line, with everything mended, or of a chapter with one of its own. */
+    | { kind: 'finale', village: FinaleId }
     | { kind: 'ending' }
+    /** Whatever is on the mat, and everything that ever was. */
+    | { kind: 'letters' }
+    /** The light across the water, and the code wheel. */
+    | { kind: 'light' }
+    /** The chapters so far, out of the notebook. */
+    | { kind: 'story' }
     /** Somebody asking for something nobody needs, or the choice half way through it. */
     | { kind: 'quest', quest: string }
 

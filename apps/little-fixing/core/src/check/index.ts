@@ -5,6 +5,7 @@ import { villages } from '../rules/villages'
 import { LONGEST_LINE } from '../story/types'
 import { checkApart } from './apart'
 import { checkBlocks } from './blocks'
+import { checkChapters } from './chapters'
 import { suits } from './clues'
 import { checkBench } from './fits'
 import { checkGames } from './games'
@@ -17,6 +18,7 @@ import { checkOtherVillage } from './villages'
 
 export { checkApart } from './apart'
 export { checkBlocks } from './blocks'
+export { checkChapters } from './chapters'
 export { suits } from './clues'
 export { suitsFit } from './fits'
 export { checkGames } from './games'
@@ -53,6 +55,7 @@ export function checkVillage(village: Village, words: Words): string[] {
     ...checkApart(),
     ...checkQuests(village, reached),
     ...villages.flatMap(one => checkOtherVillage(village, one)),
+    ...checkChapters(),
     ...checkGames(village),
     ...checkBlocks(village),
   ]

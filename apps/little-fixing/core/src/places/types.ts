@@ -67,6 +67,8 @@ export type Use
     | { kind: 'sorting' }
   /** Something broken that somebody has put out, by a door or in the skip, and the bench in your room where it comes to bits. */
     | { kind: 'kerb', from: 'kerb' | 'skip' } | { kind: 'workbench' }
+  /** Inside the front door, where letters come. And the light across the water, out of the lens room window. */
+    | { kind: 'mat' } | { kind: 'light' }
 
 export interface Thing {
   /** Its own in this room. */

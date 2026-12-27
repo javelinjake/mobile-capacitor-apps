@@ -10,6 +10,7 @@ import { PATS_VAN } from '../rules/deliveries'
 import { allHeard } from '../rules/house'
 import { isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
+import { MEETING_MERRIN } from '../rules/other-light'
 import { ownPrinters, printing } from '../rules/printers'
 import { newSave } from '../rules/save'
 import { pitchToday } from '../rules/stall'
@@ -18,7 +19,7 @@ import { scenes } from '../story/scenes'
 import { countSettled } from './bench'
 import { orderAhead, VAN_TAKES } from './by-van'
 import { errands, TAKES, whoAsks } from './errands'
-import { partsFor } from './kinds'
+import { chapterJobs, partsFor } from './kinds'
 import { countLaid, countStarted, isWorthGoing, workHere } from './printing'
 import { hasQuestsLeft, saysNotNow } from './quests'
 import { haltAt, packFor, RIDE_SECONDS, whereTo } from './trips'
@@ -57,10 +58,10 @@ export interface Played {
 
 /**
  * They know the story already, so no scene keeps them from sleeping in. Only the ones where somebody asks for something
- * still count, and the one about the van for somebody who means to use it. A bang downstairs only gets somebody up who means
+ * still count, the one about the van for somebody who means to use it, and the one a chapter is over with. A bang downstairs only gets somebody up who means
  * to do something about it.
  */
-const heardAlready = (village: Village, { ordersAhead, parts }: Kind) => [...parts === 'story' ? allHeard(village) : [], ...scenes.filter(({ id, asks }) => !asks && !(ordersAhead && id === PATS_VAN)).map(({ id }) => id)]
+const heardAlready = (village: Village, { ordersAhead, parts }: Kind) => [...parts === 'story' ? allHeard(village) : [], ...scenes.filter(({ id, asks }) => !asks && id !== MEETING_MERRIN && !(ordersAhead && id === PATS_VAN)).map(({ id }) => id)]
 
 /** A year, and that is how long they have got. */
 export function playThrough(village: Village, walk: Walk, kind: Kind, seed: number, lastDay = DAYS_IN_A_YEAR): Played {
@@ -68,7 +69,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
   const played: Omit<Played, 'save' | 'finished'> = { seconds: 0, walking: 0, walks: 0, between: 0, longestWait: 0, waitedFor: '', opened: {}, moved: {}, may: 0, printers: {}, earned: [], emptyMornings: 0 }
   const asks = whoAsks(village, parts)
   /** What anybody at all would like, whoever this player came for. A day of that is not an empty one, only one they let go by. */
-  const wants = whoAsks(village, new Set(village.parts.map(({ id }) => id)))
+  const wants = whoAsks(village, new Set([...village.parts.map(({ id }) => id), ...chapterJobs(village)]))
   let save: Save = { ...newSave(seed), seen: heardAlready(village, kind) }
   let at = 'bed' as Spot
   let lastFitted = 0

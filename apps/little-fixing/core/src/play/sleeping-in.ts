@@ -7,6 +7,8 @@ import { fillsTheBox } from '../rules/helpers'
 import { newsAtHome } from '../rules/house'
 import { canGo } from '../rules/jobs'
 import { onTheKerb } from '../rules/kerb'
+import { unread } from '../rules/letters'
+import { FOR_THE_SKERRY, isWaitingForTheBoat, messageWaiting } from '../rules/other-light'
 import { isPartyTonight, PARTY } from '../rules/party'
 import { runPrinters } from '../rules/printing'
 import { hasStallToCome, pitchToday } from '../rules/stall'
@@ -39,10 +41,13 @@ const isParcelDue = ({ deliveries, day }: Save) => deliveries.some(delivery => d
  * Something to get up for: a job in the notebook, somebody after a word, the next part of the story, a parcel, a big day,
  * a stall with something to sell on it, a bang downstairs, everybody coming round, or a side quest. Somebody with a new
  * one is after a word like anybody else, until you say "Not now": then nobody’s gets you up for a few mornings, and never
- * again for one you have turned down twice.
+ * again for one you have turned down twice. A letter is something to get up for, and so is the light across the water with
+ * something new to say. What you have made for somebody who is coming on Saturday is not: that can wait until Saturday.
  */
 function hasSomethingOn(village: Village, save: Save): boolean {
-  return save.asked.length > 0
+  return save.asked.some(id => id !== FOR_THE_SKERRY || !isWaitingForTheBoat(save))
+    || unread(save).length > 0
+    || messageWaiting(save) !== null
     || hasSomewhereToGo(village, save)
     || isParcelDue(save)
     || isBigDayOn(save)

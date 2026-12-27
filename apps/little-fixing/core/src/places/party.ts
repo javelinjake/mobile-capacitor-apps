@@ -33,6 +33,7 @@ export const partyPlaces: Record<Exclude<Who, 'Bex'>, Standing & { room: RoomId 
   'Olwen': at('garden', 11, 8, 'right'),
   'Tomasz': at('garden', 14, 8, 'left'),
   'Joyce': at('garden', 10, 9, 'right'),
+  'Merrin': at('garden', 12, 8, 'up'),
   'Hilda': at('garden', 14, 10, 'left'),
 }
 

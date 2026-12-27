@@ -2,6 +2,7 @@ import type { GearId, PlasticId, Village } from '../rules/types'
 import { houseParts } from '../rules/house'
 import { find } from '../rules/items'
 import { partsOf, villages } from '../rules/villages'
+import { chapterStories } from '../story/chapters'
 
 /** The five kinds of player in the spec's table, and the ones who came along since. */
 
@@ -34,6 +35,8 @@ export interface Kind {
   buysEveryPrinter?: boolean
   /** Takes home whatever is on the kerb, and has it in bits. Nobody else goes near it. */
   takesThingsApart?: true
+  /** Stays on after the ending, and sees every chapter there is through to the end. */
+  followsChapters?: true
 }
 
 const everything: Kind = { name: 'Does everything', parts: 'all', without: [], takesTram: true, travels: false, picks: 'right', finds: false, bench: 'neat', plates: 'well', ordersAhead: false, goesToTheBeach: false, hasAGo: false }
@@ -91,6 +94,9 @@ export const HAS_A_GO: Kind = { ...everything, name: 'Has a go on the pier every
 /** Does everything, and never once picks the right plastic. For testing that being wrong blocks nobody. */
 export const ALWAYS_WRONG: Kind = { ...everything, name: 'Always picks the wrong plastic', picks: 'wrong' }
 
+/** Everything, and then whatever comes after the ending. */
+export const STAYS_FOR_MORE: Kind = { ...everything, name: 'Stays for the next chapter', followsChapters: true }
+
 /** The ending, and everything it waits for. Not the same as everything anybody has to do to get there: see `whoAsks`. */
 export function storyParts(village: Village): Set<string> {
   const needed = new Set<string>()
@@ -105,9 +111,12 @@ export function storyParts(village: Village): Set<string> {
   return needed
 }
 
+/** Every job that came with a chapter. */
+export const chapterJobs = (village: Village): string[] => village.extras.filter(({ set }) => set !== undefined && Object.hasOwn(chapterStories, set)).map(({ id }) => id)
+
 /** The parts this player is after: the 60, the rest of their own house, and what is down the line for somebody who goes. */
-export function partsFor(village: Village, { parts, travels }: Kind): Set<string> {
-  return parts === 'story' ? storyParts(village) : new Set([...[...village.parts, ...houseParts(village)].map(({ id }) => id), ...travels ? villages.flatMap(partsOf) : []])
+export function partsFor(village: Village, { parts, travels, followsChapters }: Kind): Set<string> {
+  return parts === 'story' ? storyParts(village) : new Set([...[...village.parts, ...houseParts(village)].map(({ id }) => id), ...travels ? villages.flatMap(partsOf) : [], ...followsChapters ? chapterJobs(village) : []])
 }
 
 /** What this player prints a job in. Somebody who is always wrong gives everything the first plastic that does not suit. */

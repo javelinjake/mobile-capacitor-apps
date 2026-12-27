@@ -6,6 +6,7 @@ import { createDice } from '../rules/dice'
 import { houseParts } from '../rules/house'
 import { everyPart, find, forSale, isDone } from '../rules/items'
 import { ask, asksToday, canFind, fit, giveTicket, isForJob, measure, pickUp, stillToPrint, takeOn } from '../rules/jobs'
+import { FOR_THE_SKERRY } from '../rules/other-light'
 import { postParcels } from '../rules/parcels'
 import { BENCHES, benchInUse } from '../rules/printers'
 import { whyNot } from '../rules/printing'
@@ -16,6 +17,7 @@ import { closeStall, hasStory, openPitch, stallDay } from '../rules/stall'
 import { beachErrands } from './beach'
 import { startJob } from './bench'
 import { vanErrands } from './by-van'
+import { chapterErrands } from './chapters'
 import { kerbErrands } from './kerb'
 import { partsFor, plasticFor } from './kinds'
 import { gamesToPlay } from './on-the-pier'
@@ -49,7 +51,8 @@ export const TAKES = { ask: 8, find: 6, measure: 18, fit: 9, collect: 2, start: 
 export function errands(village: Village, save: Save, kind: Kind, asking: readonly Part[]): Errand[] {
   const isWithParcels = save.carrying.some(print => print.for)
   return [
-    ...save.carrying.filter(print => !print.for).map(({ part }) => fitting(village, part)),
+    ...save.carrying.filter(print => !print.for && print.part !== FOR_THE_SKERRY).map(({ part }) => fitting(village, part)),
+    ...chapterErrands(village, save, kind),
     ...asking.map(({ id }): Errand => ({ at: `ask-${id}`, seconds: TAKES.ask, act: now => ask(village, now, id), isRepair: true })),
     ...findable(village, save, kind).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, act: now => takeOn(village, now, id), isRepair: true })),
     ...questErrands(village, save, kind),

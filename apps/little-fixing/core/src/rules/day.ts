@@ -6,6 +6,8 @@ import { letThemHelp } from './helpers'
 import { find, isDone, pegboard } from './items'
 import { isFreeToAsk, wantsAnother } from './jobs'
 import { putDown } from './kerb'
+import { lettersCome } from './letters'
+import { boatComesIn } from './other-light'
 import { clearUp } from './party'
 import { runPrinters } from './printing'
 import { sellFromTheWindow, whatComesToday } from './regulars'
@@ -57,10 +59,11 @@ function toMorning(village: Village, save: Save): Save {
 
 /**
  * What a morning brings by itself: whatever has given way, and after the ending, another of something. Then anything you are
- * owed for a place that was finished before there was a thank you for it, and whoever comes on this day of the week.
+ * owed for a place that was finished before there was a thank you for it, whoever comes on this day of the week, and the post.
  */
 export function withNewJobs(village: Village, morning: Save): Save {
-  return whatComesToday(rewarded(village, somebodyWantsAnother(village, crackWrongOnes(village, clearUp(morning)))))
+  const today = whatComesToday(rewarded(village, somebodyWantsAnother(village, crackWrongOnes(village, clearUp(morning)))))
+  return lettersCome(village, boatComesIn(today))
 }
 
 /** A cracked part goes back in the notebook. It waits while its person already wants something else. */

@@ -18,6 +18,7 @@ import { packsItself } from '../rules/helpers'
 import { waitingAtHome } from '../rules/house'
 import { find } from '../rules/items'
 import { asksToday, bigEnough, canGo, isForJob, pickUp, wantsAnother } from '../rules/jobs'
+import { FOR_THE_SKERRY, isWaitingForTheBoat } from '../rules/other-light'
 import { isPartyTonight, PARTY } from '../rules/party'
 import { ownPrinters, printsOn } from '../rules/printers'
 import { findQuest, isUnderWay, questsToMention, stepOf, stepsDone, underWay } from '../rules/quests'
@@ -30,6 +31,8 @@ import { lit, seen, today } from '../story/when'
 import { canGetTo, dayOut, goHome, isDownTheLine, isOnThisSide, untilItGoes } from './down-the-line'
 import { jobState } from './job-state'
 import { kerbToday, toTakeApart } from './kerb'
+import { letterWaiting } from './letters'
+import { lightWaiting } from './light'
 import { PARCEL_WAITING } from './ordering'
 import { yetToGreet } from './party'
 import { boxesCanWait, boxesToPrint, couldStartPlateWith, plateWith } from './plates'
@@ -67,6 +70,10 @@ export function nextFor(village: Village, save: Save, id: string): Next {
   const { thing, carry, where } = partWords[id]!
   const { who } = find(village, id)
   const itself: Goal = { room: ROOM_OF[id]!, thing: thingOf(id, save) }
+  if (id === FOR_THE_SKERRY && isWaitingForTheBoat(save))
+    return { words: 'There’s a boat coming on Saturday', to: null }
+  if (id === FOR_THE_SKERRY && jobState(save, id) === 'held')
+    return { words: `Take ${carry} down to the jetty`, to: { who } }
   switch (jobState(save, id)) {
     case 'held': return wantsAnother(village, save, id) ? { words: `Take ${carry} to ${who}`, to: { who } } : { words: `Fit ${carry}, ${where}`, to: itself }
     case 'asked': return { words: `Measure ${thing}, ${where}`, to: itself }
@@ -136,6 +143,8 @@ const hasHandFree = (save: Save, id: string) => pickUp(save, id, save.shelf.find
 
 /** Nothing to be done about it this minute. */
 export function isStuck(village: Village, save: Save, id: string): boolean {
+  if (id === FOR_THE_SKERRY && isWaitingForTheBoat(save))
+    return true
   const state = jobState(save, id)
   return state === 'printing' || (state === 'laid' && !couldStartPlateWith(village, save, id)) || (state === 'measured' && snag(village, save, id) !== null) || (state === 'ready' && !hasHandFree(save, id))
 }
@@ -176,8 +185,15 @@ export function guide(village: Village, save: Save, following: string | null = n
   const isLate = save.minute >= BEDTIME
   if (!isLate && save.carrying.some(print => print.for))
     return { words: isPatIn(village, save) ? 'Take the parcels to Pat' : 'Take the parcels to the post office', to: counterOf('Pat') }
+  // You walk past it on the way out, and what is in it is often about whatever is next.
+  const letter = letterWaiting(save)
+  if (letter && (!next || here === null || rooms[here].area === 'home'))
+    return letter
   if (next)
     return next
+  const light = lightWaiting(save)
+  if (light)
+    return light
   const somebody = isLate ? null : askingHere(village, save, here)
   if (somebody)
     return somebody

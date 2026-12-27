@@ -4,7 +4,7 @@
     "ways": { "street": [25, 13], "allotments": [0, 13] },
     "spots": { "part-gate-handle": [13, 11], "step": [11, 7], "part-window-box-brackets": [14, 7], "kerb-hedge": [11, 12] },
     "buildings": [
-      { "name": "The house", "door": [13, 6], "inside": 19, "holds": ["bed", "workbench", "box-room", "part-printer-feet", "part-shelf-pegs", "part-shower-bracket", "part-kettle-lid-knob", "part-curtain-rail-end", "part-door-stop", "part-bath-plug", "part-cat-flap-hinge", "part-clothes-airer", "part-landing-lamp"] },
+      { "name": "The house", "door": [13, 6], "inside": 19, "holds": ["bed", "workbench", "mat", "box-room", "part-printer-feet", "part-shelf-pegs", "part-shower-bracket", "part-kettle-lid-knob", "part-curtain-rail-end", "part-door-stop", "part-bath-plug", "part-cat-flap-hinge", "part-clothes-airer", "part-landing-lamp"] },
       { "name": "The garage", "door": [17, 6], "inside": 6, "holds": ["garage"] }
     ]
   },
@@ -23,7 +23,7 @@
   "harbour": {
     "size": [48, 30],
     "ways": { "street": [0, 14], "pier": [30, 29], "lighthouse": [47, 20] },
-    "spots": { "bench-harbour": [22, 16], "stop-harbour": [6, 16], "part-lighthouse-door-handle": [46, 20] },
+    "spots": { "bench-harbour": [22, 16], "stop-harbour": [6, 16], "part-lighthouse-door-handle": [46, 20], "part-chart-clips": [2, 17], "part-pump-flap": [4, 18], "part-fog-horn-reed": [44, 18], "part-mooring-ring": [22, 9], "part-skerry-handle": [22, 11] },
     "buildings": [{ "name": "Dov’s chandlery", "door": [14, 8], "inside": 9, "holds": ["Dov", "part-reel-handle", "part-bell-clapper", "tubs"] }]
   },
   "allotments": {
@@ -61,7 +61,7 @@
     "size": [20, 40],
     "isInside": true,
     "ways": { "harbour": [10, 39] },
-    "spots": { "part-lens-gear": [10, 1] },
+    "spots": { "part-lens-gear": [10, 1], "part-shutter-slats": [8, 1], "part-shutter-handle": [7, 1], "part-code-wheel": [6, 3], "other-light": [9, 1] },
     "buildings": []
   },
   "much-rattling": {

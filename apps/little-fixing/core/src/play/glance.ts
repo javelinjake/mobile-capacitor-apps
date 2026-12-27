@@ -7,9 +7,11 @@ import { BEDTIME } from '../rules/calendar'
 import { isDone } from '../rules/items'
 import { underWay } from '../rules/quests'
 import { lit, seen, today } from '../story/when'
-import { canGetTo } from './down-the-line'
+import { canGetTo, isNear } from './down-the-line'
 import { guide, isFollowed, isStuck, nextFor, repairsIn } from './guide'
 import { jobState } from './job-state'
+import { letterWaiting } from './letters'
+import { lightWaiting } from './light'
 import { yetToGreet } from './party'
 import { isLastTramWaiting, noteWaiting, sceneAhead } from './scenes'
 import { callsForYou, isInReach, wantsYou } from './talk'
@@ -45,6 +47,10 @@ function glance(village: Village, save: Save, here: RoomId | null): string {
   const guests = yetToGreet(village, save, here).length
   if (guests > 0)
     return `Everybody’s here, ${guests} to say hello to`
+  // It is on your own mat, and it may well be about whatever is next.
+  const letter = letterWaiting(save)
+  if (letter && (here === null || rooms[here].area === 'home'))
+    return letter.words
   // News, and nobody in the village would tell you.
   const ahead = sceneAhead(village, save, here)
   if (ahead)
@@ -56,6 +62,9 @@ function glance(village: Village, save: Save, here: RoomId | null): string {
   const held = save.asked.filter(id => jobState(save, id) === 'held')
   if (held.length === 1)
     return nextFor(village, save, held[0]!).words
+  const waiting = isNear(here, 'lighthouse') ? letter ?? lightWaiting(save) : null
+  if (waiting)
+    return waiting.words
   return counted(village, save, here) || words
 }
 

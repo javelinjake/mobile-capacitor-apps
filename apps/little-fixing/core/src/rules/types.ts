@@ -19,6 +19,8 @@ export type Who
   = | 'Bex' | 'Len' | 'Pat' | 'Wren' | 'Marta' | 'Dev' | 'Mrs Lall' | 'Sunita' | 'Noor' | 'Mags' | 'Dov' | 'Kit'
     | 'Fitz' | 'Joyce' | 'Arthur' | 'Tomasz' | 'Ines' | 'Olwen' | 'Mr Cole' | 'Ida'
     | VillagePerson
+  /** From across the water, and nobody has met them until the end of The Other Light. */
+    | 'Merrin'
 /** What a print can ask of you besides the plastic: the first layer, how much room it needs, filling the plate, which way up, drawing it, and gears. */
 export type SkillId = 'layer' | 'fit' | 'plate' | 'way' | 'shape' | 'gears'
 /** A spool with a look of its own. All of them are PLA, so nothing in one ever goes outdoors as a repair. */
@@ -455,6 +457,8 @@ export interface Save {
   plans: Record<string, { money: number, prints: number, day?: number }>
   /** Chapters and letters that have come through the door. */
   letters: { id: string, day: number, isRead?: true }[]
+  /** The light across the water: the letters of its flashes you know by now, and what you said back to each thing it said. */
+  flashes: { letters: string, said: Partial<Record<string, { day: number, answer: string }>> }
   /** The puzzle of the day: the last date in England you did one, and how many ever. */
   daily: { date: string, count: number }
   /** The last go you had on each game on the pier, so there is one a day. */

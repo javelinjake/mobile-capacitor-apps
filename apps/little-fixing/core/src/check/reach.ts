@@ -1,8 +1,10 @@
 import type { AreaId, Part, Save, Village } from '../rules/types'
 import { everyPart, find, isDone } from '../rules/items'
 import { asksToday, canFind, canGo, giveTicket } from '../rules/jobs'
+import { messages } from '../rules/other-light'
 import { newSave } from '../rules/save'
 import { villages } from '../rules/villages'
+import { scenes } from '../story/scenes'
 
 /** How far anybody could ever get, with all the money and all the time in the world. */
 
@@ -13,6 +15,12 @@ export interface Reach {
   /** Every part that can go in, sooner or later. */
   parts: Set<string>
   areas: Set<AreaId>
+}
+
+/** Every scene has been played and every message answered, so all that is left to wait for is one repair and then another. */
+const everythingSaid: Pick<Save, 'seen' | 'flashes'> = {
+  seen: scenes.map(({ id }) => id),
+  flashes: { letters: '', said: Object.fromEntries(messages.map(({ id }) => [id, { day: 1, answer: '' }])) },
 }
 
 /** The biggest place of work there is in the areas that are open. */
@@ -36,7 +44,7 @@ export function reach(everything: Village): Reach {
   const village = withoutTypos(everything)
   const { needs: largePrinterNeeds } = village.gear.find(({ id }) => id === 'large-printer')!
   const hasLargePrinter = (save: Save) => !largePrinterNeeds || isDone(village, save, largePrinterNeeds)
-  let save = movedIn(village, { ...newSave(0), day: ONE_DAY })
+  let save = movedIn(village, { ...newSave(0), day: ONE_DAY, ...everythingSaid })
   for (;;) {
     const ready = [...asksToday(village, save), ...toBeFound(village, save)].filter(({ area, big }) => canGo(save, area) && (!big || hasLargePrinter(save)))
     // The last door is opened from in front of it, so it only has to be somewhere they can ask.

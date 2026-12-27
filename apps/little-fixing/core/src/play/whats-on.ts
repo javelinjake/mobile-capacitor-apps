@@ -6,11 +6,13 @@ import type { Pitch } from '../rules/stall'
 import type { AreaId, Save, Village, Who } from '../rules/types'
 import { rooms } from '../places/rooms'
 import { bigDayOn, bigDays } from '../rules/big-days'
-import { DAY_STARTS, dayName, DAYS_IN_A_MONTH, firstOfTheMonth, isFriday, monthOf, MONTHS, yearOf } from '../rules/calendar'
+import { DAY_STARTS, dayName, DAYS_IN_A_MONTH, firstOfTheMonth, isFriday, isSaturday, monthOf, MONTHS, yearOf } from '../rules/calendar'
 import { onTheStep, onTheWay } from '../rules/deliveries'
 import { everyPart, isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
 import { isKerbDay } from '../rules/kerb'
+import { unread } from '../rules/letters'
+import { BOAT_IN, hasMetMerrin, isWaitingForTheBoat, messageWaiting } from '../rules/other-light'
 import { partyDay } from '../rules/party'
 import { questOf, underWay } from '../rules/quests'
 import { PARTY_OPENS, regularsFor } from '../rules/rewards'
@@ -55,6 +57,12 @@ export type OnADay
   /** Everybody is coming round. */
     | { kind: 'party', minute: number }
   /** The first day a place can open: when whoever has the way in will talk about it. What it needs only once they have asked for it. */
+  /** On the mat, and nobody has read them. */
+    | { kind: 'letters', count: number }
+  /** The light across the water has something new to say. */
+    | { kind: 'light' }
+  /** A boat from the Skerry: the first one, or Merrin on a Friday. */
+    | { kind: 'boat', isFirst: boolean }
     | { kind: 'place', area: AreaId, who: Who, needs: string | null, needsTicket: boolean }
 
 /** The two months on the page: this one and the next. */
@@ -119,6 +127,14 @@ function stall(save: Save, day: number): OnADay[] {
   return [{ kind: 'stall', pitch, isOver, inTheBox: Object.values(save.stock).reduce((sum, count) => sum + count, 0) }]
 }
 
+/** The one after you have made what it is coming for. And then every Friday. */
+function boat(save: Save, day: number): OnADay[] {
+  if (hasMetMerrin(save))
+    return day >= save.day && isFriday(day) ? [{ kind: 'boat', isFirst: false }] : []
+  const isDue = isWaitingForTheBoat(save) && day > save.day && day - save.day <= DAYS_IN_A_MONTH && isSaturday(day)
+  return isDue || (save.seen.includes(BOAT_IN) && day === save.day) ? [{ kind: 'boat', isFirst: true }] : []
+}
+
 /** On the day itself, only on this side of the line: nobody down there puts anything out, and it is no use hearing about it. */
 function kerb(save: Save, day: number, here: RoomId | null): OnADay[] {
   const youTookIt = save.apart.kerbDay === day
@@ -144,9 +160,12 @@ function today(village: Village, save: Save, here: RoomId | null): OnADay[] {
   const who = whoElse(village, save, here)
   const until = sleepsInUntil(village, save)
   const repairs = repairsIn(village, save)
+  const post = unread(save).length
   const going = underWay(village, save).map(({ id }) => id)
   return [
     ...(repairs.length > 0 ? [{ kind: 'to-mend' as const, count: repairs.length }] : []),
+    ...(post > 0 ? [{ kind: 'letters' as const, count: post }] : []),
+    ...(messageWaiting(save) ? [{ kind: 'light' as const }] : []),
     ...(going.length > 0 ? [{ kind: 'quests' as const, going }] : []),
     ...(who.length > 0 ? [{ kind: 'after-a-word' as const, who }] : []),
     ...(until ? [{ kind: 'quiet' as const, until, ...(isAnythingWaiting(village, save, here) ? { keeps: true as const } : {}), ...(isOnlyKerbDay(village, save, until) ? { isKerbDay: true as const } : {}) }] : []),
@@ -158,6 +177,7 @@ export function whatsOn(village: Village, save: Save, day: number, here: RoomId 
   return [
     ...bigDay(save, day),
     ...party(save, day),
+    ...boat(save, day),
     ...places(village, save, day),
     ...parcels(save, day),
     ...regulars(save, day),

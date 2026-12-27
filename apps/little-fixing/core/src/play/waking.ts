@@ -55,7 +55,9 @@ export function wake(village: Village, evening: Save, morning: Save, night: Nigh
   const hasGone = morning.asked.some(id => !evening.asked.includes(id) && hasCracked(village, morning, id))
   const { save, says: heard } = isScene || hasGone || how.length + news.length >= MOST_BOXES ? { save: explained, says: [] } : somethingAtHome(village, explained)
   const boxes = [...how, ...news, ...heard]
+  const post = morning.letters.length - evening.letters.length
   const besides = [
+    ...(post > 0 ? told.letterCame(post) : []),
     ...whoCame(evening, morning),
     ...(ready > 0 ? told.readyThisMorning(ready) : []),
     ...(isScene ? [] : told.weatherThisMorning(morning)),

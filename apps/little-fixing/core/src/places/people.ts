@@ -3,6 +3,7 @@ import type { RoomId, Standing, Stay } from './types'
 import { helpers } from '../rules/helpers'
 import { find } from '../rules/items'
 import { asksToday, canGo, isForJob } from '../rules/jobs'
+import { BOAT_IN, hasMetMerrin, isMerrinHere } from '../rules/other-light'
 import { isPartyOn } from '../rules/party'
 import { pitchToday } from '../rules/stall'
 import { hasBeenTo, isVillageOpen, villageOfPerson } from '../rules/villages'
@@ -141,6 +142,7 @@ const days: Record<Who, Stay[]> = {
     { from: at(12), room: 'works', spot: 'gear', when: isDown },
     { from: at(18), room: 'kitchen', spot: 'table', when: isDown },
   ],
+  'Merrin': [{ from: 0, room: 'harbour', spot: 'jetty' }],
   ...villageDays,
 }
 
@@ -149,6 +151,7 @@ const arrives: Partial<Record<Who, (save: Save) => boolean>> = {
   Ines: isIn('ticket-machine-gear'),
   // Up on the hill all along, but nobody has seen Ida since the storm. Only the note says so.
   Ida: isIn('telescope-focus-knob'),
+  Merrin: save => save.seen.includes(BOAT_IN),
 }
 
 /** Home on the last tram with everybody, and straight to bed. Len, Bex and Ida get off where you do. */
@@ -156,6 +159,8 @@ const isInBed = (save: Save) => isNightOfTheLight(save) && save.seen.includes('l
 
 /** You could have been to where they are to be found, so they know who you are. */
 function couldHaveMet(save: Save, who: Who): boolean {
+  if (who === 'Merrin')
+    return hasMetMerrin(save)
   const theirs = villageOfPerson(who)
   return theirs ? hasBeenTo(save, theirs.id) : canGo(save, rooms[days[who][0]!.room].area)
 }
@@ -170,6 +175,7 @@ const isAway: Partial<Record<Who, (save: Save, village: Village) => boolean>> = 
   Noor: isInBed,
   Arthur: isInBed,
   Mags: isRedBoatOut,
+  Merrin: save => !isMerrinHere(save),
 }
 
 export interface Whereabouts extends Standing {

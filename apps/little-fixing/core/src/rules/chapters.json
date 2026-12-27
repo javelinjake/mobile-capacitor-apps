@@ -1,0 +1,15 @@
+[
+  { "id": "the-gate", "since": "0.1.0", "until": "gate-handle" },
+  { "id": "the-high-street", "since": "0.1.0", "from": "gate-handle", "until": "tram-lever" },
+  { "id": "the-harbour", "since": "0.1.0", "from": "tram-lever", "until": "vent-clips" },
+  { "id": "the-allotments", "since": "0.1.0", "from": "vent-clips", "until": "big-wheel-gear" },
+  { "id": "the-pier", "since": "0.1.0", "from": "big-wheel-gear", "until": "station-clock-hand" },
+  { "id": "the-station", "since": "0.1.0", "from": "station-clock-hand", "until": "works-door-crank" },
+  { "id": "the-works", "since": "0.1.0", "from": "works-door-crank", "until": "telescope-focus-knob" },
+  { "id": "the-hill", "since": "0.1.0", "from": "telescope-focus-knob", "until": "lighthouse-door-handle" },
+  { "id": "the-light", "since": "0.1.0", "from": "lighthouse-door-handle", "until": "lens-gear" },
+  { "id": "much-rattling", "since": "0.1.0", "isVillage": true },
+  { "id": "nether-creak", "since": "0.1.0", "isVillage": true },
+  { "id": "great-wobbling", "since": "0.1.0", "isVillage": true },
+  { "id": "other-light", "since": "0.1.0", "hasLetter": true }
+]

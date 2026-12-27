@@ -4,6 +4,7 @@ import { monthOf } from './calendar'
 import { addFinish } from './finishes'
 import { find, isDone } from './items'
 import { asksToday, canGo, isToMend } from './jobs'
+import { FOR_THE_SKERRY, hasMetMerrin } from './other-light'
 import { jobWithout } from './printers'
 import { printsInASpool } from './rewards'
 import { rewarded } from './sets'
@@ -114,6 +115,8 @@ export function underWay(village: Village, save: Save): Quest[] {
 
 /** Whether what you made has gone from where you put it, so there is nothing of it to see. */
 export function isTakenAway(village: Village, save: Save, partId: string): boolean {
+  if (partId === FOR_THE_SKERRY)
+    return hasMetMerrin(save)
   const quest = questOf(village, partId)
   return quest !== null && isOver(save, quest) && (quest.takenAwayBy ?? []).includes(answerTo(save, quest.id) ?? '')
 }

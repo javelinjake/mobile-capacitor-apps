@@ -366,6 +366,7 @@ describe('reading a stored save', () => {
       lantern: 100,
       plans: { bench: { money: 40 } },
       letters: [{ id: 'hello', day: 'Monday' }],
+      flashes: { letters: ['H'], said: {} },
       daily: { date: 20261225, count: 1 },
       goes: { claw: { day: 3, tries: 1, won: 'the bear' } },
     }

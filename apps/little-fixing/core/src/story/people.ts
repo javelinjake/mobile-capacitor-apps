@@ -4,6 +4,7 @@ import type { When } from './when'
 import { hasBeenToTheBeach, isTideOut } from '../rules/beach'
 import { onTheKerb } from '../rules/kerb'
 import { isBankHoliday } from '../rules/weather'
+import { aboutTheChapters, chapterPeople } from './chapters'
 import { gameOffers, gameTalk } from './games'
 import { aboutTheVillages, villagePeople } from './villages'
 import { after, all, any, asked, beesAreIn, before, between, daysAfter, hasTicket, inMonths, isDay, lit, not, seen, weatherIs } from './when'
@@ -220,4 +221,9 @@ export const idle: Record<Who, Idle[]> = {
     { when: lit, says: 'A drop of oil on Thursdays. Otherwise, leave it be. It knows what it’s doing.' },
   ],
   ...villagePeople,
+  ...chapterPeople,
 }
+
+/** What a chapter gives somebody to talk about is newer than anything of their own. */
+for (const [who, lines] of Object.entries(idle) as [Who, Idle[]][])
+  lines.push(...aboutTheChapters(who))

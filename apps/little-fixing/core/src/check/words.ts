@@ -10,6 +10,7 @@ import { afterAGo, announcements, aThing, atTheParty, bathOf, broughtRound, chat
 import * as kerb from '../story/kerb'
 import { given } from '../story/quests/gifts'
 import { onTheBeach } from './beach'
+import { inTheChapters } from './chapters'
 
 /** One thing somebody says, and where it was written. */
 export interface Said {
@@ -127,6 +128,7 @@ export function villageWords(village: Village): Words {
       ...onTheBeach(),
       ...onThePier(),
       ...onTheKerb(),
+      ...inTheChapters(),
     ],
   }
 }

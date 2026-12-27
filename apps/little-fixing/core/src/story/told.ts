@@ -46,6 +46,11 @@ export function readyThisMorning(count: number): Line[] {
   return [tell(count === 1 ? 'Something finished in the night. It’s waiting for you.' : `${count} things finished in the night. They’re waiting in a row.`)]
 }
 
+/** You hear the letterbox go. */
+export function letterCame(count: number): Line[] {
+  return [tell(count === 1 ? 'The letterbox goes. There’s a letter on the mat.' : 'The letterbox goes, twice. There are two letters on the mat.')]
+}
+
 // Printing.
 /** The same words whichever plastic it is, or finish: the game never says which one is right. */
 export function printStarted(name: string, plastic: string, minutes: number): Line[] {

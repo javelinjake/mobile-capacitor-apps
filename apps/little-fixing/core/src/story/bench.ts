@@ -1,5 +1,6 @@
 import type { SkillId, Who } from '../rules/types'
 import type { Line } from './types'
+import { chapterNeat } from './chapters'
 import { tell, voice } from './say'
 import { isOrAre } from './told'
 import { villageNeat } from './villages'
@@ -108,6 +109,7 @@ export const neatWords: Record<Who, readonly string[]> = {
     'Good. I’d have done it that way. I did do it that way, once.',
   ],
   ...villageNeat,
+  ...chapterNeat,
 }
 
 /** From somebody you have not met, who only writes notes. */
