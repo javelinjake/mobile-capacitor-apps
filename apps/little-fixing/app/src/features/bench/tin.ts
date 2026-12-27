@@ -1,5 +1,5 @@
 import type { Puzzle, Work } from '@ld/little-fixing-core'
-import type { TodaysPuzzle } from '@/features/bench/skill-page'
+import type { TodaysPuzzle } from './skill-page'
 import { besideThePlate, onTheMat, onThePegs, puzzleFor, puzzleWords, withOneRight } from '@ld/little-fixing-core'
 
 /**

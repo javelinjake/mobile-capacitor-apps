@@ -5,7 +5,7 @@ import { COME_BACK, everDone, find, handedIn, hasDone, isWorkedOut, leftInTheTin
 import { useEffect, useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { SKILL_PAGES } from '@/features/bench/skill-pages'
-import { forTheBench, isOpen, openTin, putTheLidOn } from '@/features/daily/tin'
+import { forTheBench, isOpen, openTin, putTheLidOn } from '@/features/bench/tin'
 import { haptics } from '@/lib/feedback'
 import { todayInLondon } from '@/lib/london'
 import { sound } from '@/lib/sound'
