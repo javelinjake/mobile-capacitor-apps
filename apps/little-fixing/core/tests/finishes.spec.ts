@@ -7,7 +7,7 @@ import { canHaveAFinish, FOR_THE_STALL, startSale, whyNotSale } from '../src/rul
 import { decodeSave } from '../src/rules/save'
 import { closeStall, stallDay } from '../src/rules/stall'
 import { village } from '../src/rules/village'
-import { fitted, saveWith } from './save-with'
+import { boxOf, fitted, saveWith } from './save-with'
 
 /** Saturday, with the stall up, and a spool of silk nobody has started. */
 const withSilk = addFinish(village, saveWith({ day: 6, cash: 100, fitted: fitted('stall-pegs'), open: ['home', 'street', 'pier'], hasTicket: true }), 'silk')
@@ -29,15 +29,15 @@ describe('a finish', () => {
   })
 
   it('is only for a copy for the stall, of something made in PLA', () => {
-    // 1. Set up: silk, an order for dragon eggs, and plant pots, which are ASA
-    const save = { ...withSilk, orders: [{ id: 'order-1', item: 'dragon-eggs', price: 24, note: 0 }] }
+    // 1. Set up: silk, a box with dragon eggs in it, and plant pots, which are ASA
+    const save = { ...withSilk, boxes: [boxOf('box-1', ['dragon-eggs'])] }
 
     // 2. Do one thing: ask where silk can go
-    const answers = [['dragon-eggs', FOR_THE_STALL], ['dragon-eggs', 'order-1'], ['plant-pots', FOR_THE_STALL]].map(([item, whoFor]) => canHaveAFinish(village, save, item!, whoFor!))
+    const answers = [['dragon-eggs', FOR_THE_STALL], ['dragon-eggs', 'box-1'], ['plant-pots', FOR_THE_STALL]].map(([item, whoFor]) => canHaveAFinish(village, save, item!, whoFor!))
 
     // 3. Check: only the first, and trying the others leaves the very same save
     expect(answers).toEqual([true, false, false])
-    expect(startSale(village, save, 'printer-1', 'dragon-eggs', 'order-1', 'silk')).toBe(save)
+    expect(startSale(village, save, 'printer-1', 'dragon-eggs', 'box-1', 'silk')).toBe(save)
     expect(startSale(village, save, 'printer-1', 'plant-pots', FOR_THE_STALL, 'silk')).toBe(save)
   })
 

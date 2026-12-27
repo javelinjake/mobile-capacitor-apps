@@ -58,7 +58,7 @@ function morningOf(village: Village, save: Save, day: number): Save {
 /**
  * The day the bed offers to sleep in until: the first morning with something on, and a week away at most. Nothing when it
  * has no lie-in to offer, because there is something on today, or because it is late and tomorrow is only the usual night
- * away. Asked every village minute, so it looks at each morning without playing through the nights: orders never change who
+ * away. Asked every village minute, so it looks at each morning without playing through the nights: boxes never change who
  * needs you, and all that whoever helps with them can add is something for the stall.
  */
 export function sleepsInUntil(village: Village, save: Save): number | null {
@@ -76,7 +76,7 @@ export function sleepsInUntil(village: Village, save: Save): number | null {
 }
 
 /**
- * Sleeps in until then, night by night: prints finish, orders come and whoever helps gets on with it, exactly as if you had
+ * Sleeps in until then, night by night: prints finish, boxes come and whoever helps gets on with it, exactly as if you had
  * sat on the bed until it was late enough each time. The very same save when the bed is not offering.
  */
 export function sleepIn(village: Village, save: Save): Save {

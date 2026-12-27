@@ -374,7 +374,7 @@ describe('the scenes', () => {
   })
 })
 
-describe('the tram, the stall and the orders', () => {
+describe('the tram, the stall and the boxes', () => {
   it('have ten conversations, by Len and whoever is on board', () => {
     // 1. Set up: the first ride there ever is
     const save = saveWith({ hasTicket: true, fitted: fitted('gate-handle', 'radio-knob', 'tram-lever') })
@@ -449,8 +449,9 @@ describe('the tram, the stall and the orders', () => {
     // 2. Do one thing: look up who each one is from
     const notes = rolls.map(note => noteFor({ note }))
 
-    // 3. Check: all 24 come up, and none is missing
+    // 3. Check: all 24 come up, none is missing, and the rules know how many there are
     expect(orderNotes).toHaveLength(24)
+    expect(village.rules.boxes.senders).toBe(24)
     expect(new Set(notes)).toEqual(new Set(orderNotes))
   })
 })

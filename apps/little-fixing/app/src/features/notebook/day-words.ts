@@ -40,7 +40,7 @@ function lineFor(thing: OnADay, save: Save, day: number): string {
     case 'parcel':
       return `${thing.count === 1 ? 'A parcel' : `${thing.count} parcels`} of filament, ${thing.isHere ? 'on your step' : thing.minute === DAY_STARTS ? 'first thing' : `at ${clockWords(thing.minute)}`}.`
     case 'market':
-      return `The market’s on the quay from ${clockWords(MARKET_OPENS)}, so there’ll be more orders.`
+      return `The market’s on the quay from ${clockWords(MARKET_OPENS)}, so there’ll be another box.`
     case 'stall': {
       const { area, opens, closes } = thing.pitch
       if (thing.isOver)

@@ -2,7 +2,7 @@ import type { RoomId, Save, Who } from '../src'
 import { describe, expect, it } from 'vitest'
 import { endingOver, guide, isFree, isLastTramWaiting, isThere, playScene, press, rooms, sceneIn, scenes, village, wantsYou, waysFrom, whereIs, whoIsIn } from '../src'
 import * as told from '../src/story/told'
-import { everywhere, fitted, saveWith } from './save-with'
+import { boxOf, everywhere, fitted, saveWith } from './save-with'
 
 const others = village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear')
 /** Everything mended but the lens gear, which has this many of its eight pieces in. */
@@ -77,9 +77,9 @@ describe('the light', () => {
   })
 
   it('is all the line at the bottom talks about, then the tram, then bed, whatever there is to print or post', () => {
-    // 1. Set up: the last piece just in, with an order to print, one finished and one in your hands
+    // 1. Set up: the last piece just in, with a box to print, one finished and one in your hands
     const parcel = (id: string) => ({ part: 'gate-handle', plastic: 'ASA' as const, for: id })
-    const busy = { minute: 22 * 60, orders: [{ id: 'order-1', item: 'gate-handle', price: 7, note: 1 }], shelf: [parcel('order-2')], carrying: [parcel('order-3')] }
+    const busy = { minute: 22 * 60, boxes: [boxOf('box-1', ['gate-handle'])], shelf: [parcel('box-2')], carrying: [parcel('box-3')] }
     const seen = [[], ['the-light'], ['the-light', 'last-tram']]
 
     // 2. Do one thing: ask what is next as the night goes on
@@ -88,7 +88,7 @@ describe('the light', () => {
       return guide(village, { ...save, seen: [...save.seen, ...ids] })
     })
 
-    // 3. Check: nothing about parcels or orders
+    // 3. Check: nothing about parcels or boxes
     expect(next).toEqual([
       { words: 'Wait for the light', to: { who: 'Len' } },
       { words: 'The last tram’s waiting', to: { room: 'harbour', thing: 'tram-stop' } },

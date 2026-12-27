@@ -1,10 +1,10 @@
 import type { Board } from '../src/bench/boards'
 import type { Drawing } from '../src/bench/drawing'
-import type { Part, Village } from '../src/rules/types'
+import type { Block, Part, Village } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { boards } from '../src/bench/boards'
 import { drawings } from '../src/bench/shapes'
-import { checkAnswer, checkBoard, checkDrawing, checkVillage, villageWords } from '../src/check'
+import { checkAnswer, checkBlocks, checkBoard, checkDrawing, checkVillage, villageWords } from '../src/check'
 import { find } from '../src/rules/items'
 import { village } from '../src/rules/village'
 
@@ -116,6 +116,68 @@ describe('a drawing', () => {
     // 3. Check: each is caught, and the real one is not
     expect(wrong.map((problems, index) => problems.includes(expected[index]!))).toEqual(expected.map(() => true))
     expect(drawing({})).toEqual([])
+  })
+})
+
+/** What the check of the blocks says about the village once some of the things in it are changed. */
+function blocksWith(changes: Record<string, Partial<Part>>): string[] {
+  const changed = <T extends { id: string }>(things: T[]) => things.map(thing => ({ ...thing, ...changes[thing.id] }))
+  return checkBlocks({ ...village, parts: changed(village.parts), extras: changed(village.extras), everyday: changed(village.everyday) })
+}
+
+describe('a block for the plate', () => {
+  it('is asked for on everything small: on the pegboard, off it, down the line and for a side quest', () => {
+    // 1. Set up: a gate handle, some egg cups, a drum foot and a chess knight with none, and a big thing with one it has no use for
+    const changes = { 'gate-handle': { block: undefined }, 'egg-cups': { block: undefined }, 'drum-foot': { block: undefined }, 'chess-knight': { block: undefined }, 'marrow-cradle': { block: [3, 3, 1] as Block } }
+
+    // 2. Do one thing: check the village with those, and as it is
+    const [found, asItIs] = [changes, {}].map(blocksWith)
+
+    // 3. Check: all five, and nothing wrong with the real one
+    expect(found.toSorted()).toEqual([
+      'Drum foot is small enough to share a plate, and has no block to lay on one',
+      'Egg cups is small enough to share a plate, and has no block to lay on one',
+      'Gate handle is small enough to share a plate, and has no block to lay on one',
+      'Knight is small enough to share a plate, and has no block to lay on one',
+      'Marrow cradle is big and takes a whole plate, so it has no use for a block',
+    ])
+    expect(asItIs).toEqual([])
+  })
+
+  it('is caught when it is too big for a small plate, starts off on its end, or is not in whole squares', () => {
+    // 1. Set up: a handle six squares long, a knob standing up, and pegs a square and a half across
+    const changes = { 'gate-handle': { block: [6, 1, 1] as Block }, 'radio-knob': { block: [2, 1, 2] as Block }, 'shelf-pegs': { block: [3, 1.5, 1] as Block } }
+
+    // 2. Do one thing: check them
+    const found = blocksWith(changes)
+
+    // 3. Check: each in its own words
+    expect(found.toSorted()).toEqual([
+      'Gate handle has a block too big for a plate 5 squares across',
+      'Radio knob has a block that does not start off lying down',
+      'Shelf pegs has a block that is not in whole squares',
+    ])
+  })
+
+  it('is caught when a repair in pieces cannot be laid out well, or cannot be laid out badly', () => {
+    // 1. Set up: pins that never all lie down, spacers that do it by themselves, keys nobody has cut up, and rings that never ask
+    const changes: Record<string, Partial<Part>> = {
+      'star-map-pins': { plate: [[4, 4, 1], [4, 4, 1]] },
+      'hive-spacers': { plate: [[2, 2, 1], [2, 2, 1]] },
+      'fair-organ-keys': { plate: undefined },
+      'hook-a-duck-rings': { skills: ['layer'] },
+    }
+
+    // 2. Do one thing: check them
+    const found = blocksWith(changes)
+
+    // 3. Check: a problem for each, and two for the pins, which do not go on any other way
+    expect(found.toSorted()).toEqual([
+      'Fair organ keys asks for “plate”, and nobody has said what pieces it comes in',
+      'Hive spacers has pieces that go on lying down by themselves, so there is nothing to work out',
+      'Hook-a-duck rings comes in pieces for a plate, and never asks for it',
+      'Star map pins has pieces that never all go on lying down',
+    ])
   })
 })
 

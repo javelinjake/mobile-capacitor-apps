@@ -3,6 +3,7 @@ import type { Said, Words } from './words'
 import { everyPart } from '../rules/items'
 import { villages } from '../rules/villages'
 import { LONGEST_LINE } from '../story/types'
+import { checkBlocks } from './blocks'
 import { suits } from './clues'
 import { checkBench } from './fits'
 import { checkGames } from './games'
@@ -13,6 +14,7 @@ import { checkQuests } from './quests'
 import { reach, waitsFor } from './reach'
 import { checkOtherVillage } from './villages'
 
+export { checkBlocks } from './blocks'
 export { suits } from './clues'
 export { suitsFit } from './fits'
 export { checkGames } from './games'
@@ -25,9 +27,9 @@ export type { Said, Words } from './words'
 
 /**
  * Reads the whole village and says what is wrong with it, in plain words. An empty list is a village where every clue
- * points at one plastic and one kind of fit, everything fits its printer and its speech box, everything can be got to, and
- * every puzzle at the bench has one right answer. The villages down the line are held to the same, and each has to have
- * all of its people, places and words.
+ * points at one plastic and one kind of fit, everything fits its printer, its plate and its speech box, everything can be got
+ * to, and every puzzle at the bench has one right answer. The villages down the line are held to the same, and each has to
+ * have all of its people, places and words.
  */
 export function checkVillage(village: Village, words: Words): string[] {
   const reached = reach(village)
@@ -49,6 +51,7 @@ export function checkVillage(village: Village, words: Words): string[] {
     ...checkQuests(village, reached),
     ...villages.flatMap(one => checkOtherVillage(village, one)),
     ...checkGames(village),
+    ...checkBlocks(village),
   ]
 }
 

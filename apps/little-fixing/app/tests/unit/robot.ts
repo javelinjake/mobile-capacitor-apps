@@ -1,9 +1,9 @@
-import type { GearId, PlaceId, PlasticId, RoomId, Save, Slip, Tile, Who } from '@ld/little-fixing-core'
+import type { GearId, Laying, PlaceId, PlasticId, Printer, RoomId, Save, Slip, Tile, Who } from '@ld/little-fixing-core'
 import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Halt } from '@/game/ride'
 import type { Session } from '@/game/session'
-import { canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, measured, onTheStep, OPENS_WITH, orderPlaced, orderStage, ownPrinters, placeBought, plasticsByVan, printCopy, printJob, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, salePlastic, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotSale, whyNotSpool } from '@ld/little-fixing-core'
+import { boxesToLay, canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, fillForMe, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, measured, nextPlateFor, onTheStep, OPENS_WITH, orderPlaced, ownPrinters, placeBought, plasticsByVan, platesLaid, plateStarted, printJob, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, standOf, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool } from '@ld/little-fixing-core'
 import { expect } from 'vitest'
 import { createBeachcomber, sortTen } from './beachcomber'
 import { createHand } from './hand'
@@ -146,7 +146,20 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     return village.plastics.find(plastic => now.spools[plastic.id] >= uses(find(village, id)))?.id ?? right
   }
 
-  /** Jobs first, then orders. */
+  /** What “Fill it for me” makes of each box that is still to lay out, on this printer. Good enough to know whether there is anything to do. */
+  const platesFor = (now: Save, { kind }: Printer): Laying[][] => boxesToLay(now).map(box => fillForMe(village, now, box, kind === 'large' ? 'large' : 'small'))
+  /** The first box it could make a start on. */
+  const canLay = (now: Save, printer: Printer) => platesFor(now, printer).find(([first]) => first && !whyNotPlate(village, now, printer.id, first))
+
+  /** Goes to the page and lays it out as well as it can. A plate there is not the plastic for goes last, or it is filled the lazy way. */
+  function layOut(printer: Printer, lazily: Laying[]) {
+    const box = save().boxes.find(({ id }) => id === lazily[0]!.things[0]!.for)!
+    const plates = bench.layOut(box, printer.kind === 'large' ? 'large' : 'small')
+    const could = plates.find(plate => !whyNotPlate(village, save(), printer.id, plate))
+    session.act(from => platesLaid(village, from, could ? [could, ...plates.filter(plate => plate !== could)] : lazily, printer.id))
+  }
+
+  /** Jobs first, then whatever is laid out, then boxes. */
   function print(printer: string) {
     const before = save()
     for (const id of before.asked.filter(job => before.measured.includes(job) && stillToPrint(village, before, job) > 0)) {
@@ -157,9 +170,13 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
         return bench.layFirst(printer, id, plastic) || session.act(from => printJob(village, from, printer, id, plastic))
       }
     }
-    const order = before.orders.find(({ id, item }) => orderStage(before, id) === 'not-started' && !whyNotSale(village, before, printer, item))
-    if (order)
-      return session.act(from => printCopy(village, from, printer, order.item, order.id))
+    const plate = nextPlateFor(village, before, printer)
+    if (plate)
+      return session.act(from => plateStarted(village, from, printer, plate.id))
+    const here = before.printers.find(({ id }) => id === printer)!
+    const plates = canLay(before, here)
+    if (plates)
+      return layOut(here, plates)
     session.closePage()
   }
 
@@ -313,10 +330,10 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
   }
 
   /** The printers that could start something now, by where they stand. */
-  const usefulPrinters = (now: Save) => ownPrinters(now).flatMap(({ id: printer, job }, spot) => {
+  const usefulPrinters = (now: Save) => ownPrinters(now).flatMap((one, index) => {
+    const { id: printer, job } = one
     const isForAJob = now.asked.some(id => stillToPrint(village, now, id) > 0 && !whyNot(village, now, printer, id, plasticFor(now, id)))
-    const isForAnOrder = now.orders.some(({ id, item }) => orderStage(now, id) === 'not-started' && !whyNotSale(village, now, printer, item))
-    return !job && (isForAJob || isForAnOrder) ? [spot] : []
+    return !job && (isForAJob || nextPlateFor(village, now, printer) || canLay(now, one)) ? [standOf(now, index)] : []
   })
   const workshopOf = (now: Save): RoomId => now.place === 'box-room' ? 'bedroom' : now.place.startsWith('works') ? 'works' : now.place as RoomId
   /** One thing, from wherever you are to having done it. */
@@ -357,14 +374,18 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       if (find(village, id).big && !now.printers.some(({ kind }) => kind === 'large'))
         list = [...new Set<PlasticId | GearId>([...list, 'large-printer'])]
     }
-    for (const { id, item } of now.orders) {
-      if (orderStage(now, id) === 'not-started' && ownPrinters(now).some(printer => whyNotSale(village, now, printer.id, item) === 'no-plastic'))
-        list = [...new Set([...list, salePlastic(village, now, item)])]
+    for (const { plastic, things } of [...now.plates, ...ownPrinters(now).flatMap(printer => platesFor(now, printer).flatMap(([first]) => first ?? []))]) {
+      if (now.spools[plastic] < things.length)
+        list = [...new Set([...list, plastic])]
     }
     if (sendForIt())
       diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room}: sends for ${list.join()}`)
-    // What it is short of is in the parcel on the step. The printer's page says so, and the line at the bottom does not.
-    if (onTheStep(save()).some(({ spools }) => list.some(item => spools[item as PlasticId]))) {
+    // A parcel on the step is opened by anybody at home, by anybody with nothing to print until they do, and by anybody who is
+    // short of what is in it: the printer's page says so, and the line at the bottom does not.
+    const onStep = onTheStep(save())
+    const isShort = onStep.some(({ spools }) => list.some(item => spools[item as PlasticId]))
+    const isHandy = rooms[shown().room].area === 'home' || (isOnThisSide('garden') && usefulPrinters(now).length === 0)
+    if (onStep.length > 0 && (isShort || isHandy)) {
       goToThing('garden', 'parcel')
       return deal()
     }

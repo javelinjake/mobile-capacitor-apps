@@ -21,7 +21,7 @@ export const PLACE_WORDS: Record<PlaceId, PlaceWords> = {
   'shop': {
     name: 'the shop',
     what: 'It’s on the high street, with a big window and nobody in it.',
-    gives: 'More orders, every morning.',
+    gives: 'Somebody could mind the printers while you’re out.',
   },
   'works-1': { name: 'bay one', what: 'The first bay of Unit 4. It’s a big room to be quiet in.' },
   'works-2': {

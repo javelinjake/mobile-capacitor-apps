@@ -50,7 +50,7 @@ describe('a morning with a bit of everything on it', () => {
     const save = busy(morning())
     const repairs = repairsIn(village, save)
     const [quest] = Object.entries(save.quests).filter(([, { day }]) => day === save.day).map(([id]) => id)
-    const only = { ...save, orders: [], asked: save.asked.filter(id => !repairs.includes(id)), lastFitted: Object.fromEntries(village.parts.map(({ who }) => [who, save.day])) }
+    const only = { ...save, boxes: [], plates: [], asked: save.asked.filter(id => !repairs.includes(id)), lastFitted: Object.fromEntries(village.parts.map(({ who }) => [who, save.day])) }
 
     // 2. Do one thing: ask what to do next on each
     const [first, then] = [guide(village, save), guide(village, only)]

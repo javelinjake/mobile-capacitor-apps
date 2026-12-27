@@ -1,7 +1,8 @@
+import type { PlateState } from '../bench'
 import type { BenchId, BenchResult, PlasticId, Print, Save, SkillId, Village, Who } from '../rules/types'
 import type { Line } from '../story/types'
 import type { Outcome } from './outcome'
-import { KIND_WORDS_ONE_IN, loseLayer, printRing, settle, theUsualWay, toSettle } from '../bench'
+import { howItFilled, KIND_WORDS_ONE_IN, laidOf, loseLayer, printRing, settle, tallest, theUsualWay, toSettle } from '../bench'
 import { find } from '../rules/items'
 import { isMadeNeatly } from '../rules/jobs'
 import { doAgain, whatShows } from '../rules/neat'
@@ -35,6 +36,14 @@ export function settled(village: Village, save: Save, part: string, skill: Skill
   return quietly(settle(village, save, part, skill, result, printer))
 }
 
+/** The same for a plate of pieces. How high they stand goes with the print as well, because that is what it takes its time from. */
+export function plateSettled(village: Village, save: Save, part: string, plate: PlateState, printer?: string): Outcome {
+  const after = plate.isSettled ? settle(village, save, part, 'plate', howItFilled(plate), printer) : save
+  if (after === save)
+    return quietly(save)
+  return quietly({ ...after, settled: { ...after.settled, [part]: { ...after.settled[part], tall: tallest(laidOf(plate)) } } })
+}
+
 /** One press, once you know the skill well enough for the button to be there. */
 export function usualWay(village: Village, save: Save, part: string, skill: SkillId, printer?: string): Outcome {
   return quietly(theUsualWay(village, save, part, skill, printer))
@@ -55,6 +64,16 @@ export function layerDown(village: Village, save: Save, printer: string, part: s
   if (result === 'lost')
     return { save: loseLayer(village, save, part, plastic), says: bench.nest }
   return printJob(village, settle(village, save, part, 'layer', result, printer), printer, part, plastic, at)
+}
+
+/**
+ * The same, for a repair that is going on a plate with other things. Nothing starts yet: that is up to the plate. One that
+ * was lost still takes its plastic with it.
+ */
+export function sharedLayerDown(village: Village, save: Save, printer: string, part: string, plastic: PlasticId, result: BenchResult | 'lost'): Outcome {
+  if (!toSettle(village, save, part, printer).includes('layer'))
+    return quietly(save)
+  return result === 'lost' ? { save: loseLayer(village, save, part, plastic), says: bench.nest } : quietly(settle(village, save, part, 'layer', result, printer))
 }
 
 /** From the pegboard: you would like to do that one better. */

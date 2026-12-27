@@ -7,10 +7,12 @@ import { sceneIn } from '../src/play/scenes'
 import { sleepIn, sleepsInUntil } from '../src/play/sleeping-in'
 import { wake } from '../src/play/waking'
 import { bigDayOn } from '../src/rules/big-days'
+import { boxPays } from '../src/rules/boxes'
 import { BEDTIME, DAY_STARTS, DAYS_IN_A_YEAR, FULL_DAY } from '../src/rules/calendar'
 import { passTime, sleep } from '../src/rules/day'
 import { placeOrder } from '../src/rules/deliveries'
 import { asksToday } from '../src/rules/jobs'
+import { layOut, withSpareSquares } from '../src/rules/plates'
 import { FOR_THE_STALL } from '../src/rules/printing'
 import { findQuest, leaveQuest, questsOffered } from '../src/rules/quests'
 import { newSave } from '../src/rules/save'
@@ -19,7 +21,7 @@ import { village } from '../src/rules/village'
 import * as told from '../src/story/told'
 import { play, SENSIBLE } from './player'
 import { everyScene, quiet } from './quiet-village'
-import { fitted, plenty, printers, questsOver } from './save-with'
+import { boxOf, fitted, plenty, printers, questsOver } from './save-with'
 
 const bed: Target = { thing: rooms.bedroom.things.find(({ use }) => use.kind === 'bed')! }
 /** Monday in June, and nobody needs anything until Kit’s queue on Thursday. */
@@ -40,10 +42,10 @@ describe('sleeping in', () => {
   })
 
   it('goes through every night on the way, just as if you had sat them all out', () => {
-    // 1. Set up: a long print on for an order, and the same village for somebody who sits on the bed until eight each day
-    const order = { id: 'order-900', item: 'gate-handle', price: 9, note: 1 }
-    const job = { part: 'gate-handle', plastic: 'ASA' as const, left: 1500, takes: 1500, for: order.id }
-    const save = monday({ orders: [order], printers: [{ id: 'printer-1', kind: 'small', job }, ...printers(3).slice(1)] })
+    // 1. Set up: a long print on for a box, and the same village for somebody who sits on the bed until eight each day
+    const box = boxOf('box-900', ['gate-handle'])
+    const job = { part: 'gate-handle', plastic: 'ASA' as const, left: 1500, takes: 1500, for: box.id }
+    const save = monday({ boxes: [box], printers: [{ id: 'printer-1', kind: 'small', job }, ...printers(3).slice(1)] })
     let satThrough = save
     while (satThrough.day < 11)
       satThrough = sleep(village, passTime(village, satThrough, BEDTIME - satThrough.minute))
@@ -51,11 +53,11 @@ describe('sleeping in', () => {
     // 2. Do one thing: sleep in
     const after = sleepIn(village, save)
 
-    // 3. Check: the same village to the last screw, with the print made, packed by Marta and paid for, and new orders in
+    // 3. Check: the same village to the last screw, with the print made, packed by Marta and paid for, and new boxes in
     expect(after).toEqual(satThrough)
-    expect(after.orders.some(({ id }) => id === order.id)).toBe(false)
-    expect(after.cash).toBe(save.cash + order.price)
-    expect(after.orders.length).toBeGreaterThan(save.orders.length)
+    expect(after.boxes.some(({ id }) => id === box.id)).toBe(false)
+    expect(after.cash).toBe(save.cash + boxPays(box))
+    expect(after.boxes.length).toBeGreaterThan(save.boxes.length)
   })
 
   it('never goes past a big day, nor further than a week, on any day of the year', () => {
@@ -129,10 +131,11 @@ describe('sleeping in', () => {
     expect(sleepsInUntil(village, mornings[1]!)).toBeNull()
   })
 
-  it('gets you up for the stall when all there is to sell will be made by whoever helps you', () => {
-    // 1. Set up: that Sunday with an empty box. Bex helps, with three printers and plenty of plastic, then with one printer, and then with none to spare
-    const helped = { printers: printers(3), spools: plenty }
-    const saves = [helped, { ...helped, printers: printers(1) }, { ...helped, spools: { PLA: 1, PETG: 1, TPU: 1, ASA: 1, Nylon: 1 } }].map(more => quiet(71, [], more))
+  it('gets you up for the stall when all there is to sell is on a plate that whoever helps you will put on', () => {
+    // 1. Set up: that Sunday with an empty box and a plate for the stall laid out, which Bex starts when a printer is free. Then no plate, and then none of its plastic
+    const sunday = quiet(71, [], { printers: printers(2).map(printer => ({ ...printer, job: { part: 'pier-lamp', plastic: 'PETG' as const, left: 300, takes: 300 } })), spools: plenty })
+    const laid = layOut(village, sunday, [withSpareSquares(village, sunday, { kind: 'small', plastic: 'PLA', things: [] })])
+    const saves = [laid, sunday, { ...laid, spools: { PLA: 1, PETG: 1, TPU: 1, ASA: 1, Nylon: 1 } }]
 
     // 2. Do one thing: see how far the bed would go, and sleep in after the first
     const until = saves.map(save => sleepsInUntil(village, save))
