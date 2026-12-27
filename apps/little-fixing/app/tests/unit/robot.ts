@@ -3,7 +3,7 @@ import type { RobotOptions } from './robot-options'
 import type { AppPage } from '@/game/pages'
 import type { Halt } from '@/game/ride'
 import type { Session } from '@/game/session'
-import { askedDev, boxesToLay, canFind, canOrder, canRide, doorTowards, everyBox, everyPart, fillForMe, find, findQuest, gearBought, guide, haltFor, isForJob, isLastTramWaiting, letterRead, lightAnswered, measured, messageWaiting, messageWords, nextPlateFor, onTheStep, OPENS_WITH, orderPlaced, ownPrinters, placeBought, planBoxes, plasticsByVan, platesLaid, plateStarted, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, standOf, stepOf, stillToPrint, thingOf, ticketBought, unread, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
+import { aboutWhat, askedDev, boxesToLay, canFind, canOrder, canRide, doorTowards, everyBox, everyPart, fillForMe, find, findQuest, gearBought, guide, haltFor, isForJob, isLastTramWaiting, letterRead, lightAnswered, measured, messageWaiting, messageWords, nextPlateFor, onTheStep, OPENS_WITH, orderPlaced, ownPrinters, placeBought, planBoxes, plasticsByVan, platesLaid, plateStarted, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, readLetter, ROOM_OF, rooms, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, standOf, stepOf, stillToPrint, thingOf, ticketBought, unread, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
 import { createBeachcomber, sortTen } from './beachcomber'
 import { playTheBigDay, printForTheDay } from './big-day-hands'
 import { rideOut } from './cable-car-hands'
@@ -31,7 +31,7 @@ const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: str
 }
 
 /** Plays the whole game the way it is told to in `robot-options.ts`. */
-export function createRobot(session: Session, { looksIntoThings = false, goesDownTheLine = false, hand = 'neat', ordersByVan = false, goesToTheBeach = false, takesThingsApart = false, givesThings = false, buildsPlans = false, answer }: RobotOptions = {}) {
+export function createRobot(session: Session, { looksIntoThings = false, goesDownTheLine = false, hand = 'neat', ordersByVan = false, goesToTheBeach = false, takesThingsApart = false, givesThings = false, buildsPlans = false, tooBusyForStrangers = false, answer }: RobotOptions = {}) {
   const shown = () => session.getShown()
   const save = (): Save => shown().save
   const bench = createHand(session, hand)
@@ -101,7 +101,9 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       case 'plans': return seeToPlans(session, page.plan)
       case 'letters': {
         const [letter] = unread(save())
-        return letter ? session.act(before => letterRead(before, letter.id)) : session.closePage()
+        if (!letter)
+          return session.closePage()
+        return session.act(before => tooBusyForStrangers && aboutWhat(letter.id).kind === 'away' ? { save: readLetter(before, letter.id), says: [] } : letterRead(before, letter.id))
       }
       // It never works out a letter for itself. Dev is delighted.
       case 'light': {

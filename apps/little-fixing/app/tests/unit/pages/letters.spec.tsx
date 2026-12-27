@@ -23,7 +23,7 @@ describe('the mat inside the front door', () => {
 
     // 3. Check: what it is about, every word of it, and who wrote it
     screen.getByRole('dialog', { name: words.about })
-    expect([...document.querySelectorAll('.lf-notepaper p')].map(({ textContent }) => textContent)).toEqual([...words.says, words.from])
+    expect([...document.querySelectorAll('.lf-post-paper p')].map(({ textContent }) => textContent)).toEqual([...words.says, words.from])
   })
 
   it('keeps a letter once it has been read, and you can read it again', () => {

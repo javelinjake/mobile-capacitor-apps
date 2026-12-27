@@ -1,7 +1,7 @@
 import type { AreaId, Month, Save, SkillId, Target } from '@ld/little-fixing-core'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { ahead, bigDayToDo, BOAT_IN, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, doorOn, findPlan, FOR_THE_SKERRY, GAMES, goesRound, halfDone, hasBeenTo, hasMetMerrin, hasStrap, howItSuits, isAllPutRight, isDone, isForJob, isMerrinHere, isMorwennaDriving, isOver, isPartyOn, isPutRight, isTideOut, kerb, landsProperly, lyingOn, messageWaiting, moneyToFind, monthOf, nextToSettle, onTheStep, openPitch, ownPrinters, partsOf, PARTY, plasticToFinish, printsInYourBag, printsToFind, properlyDark, puzzlesDone, readyFor, rooms, stageOfPlan, tallyOfPlans, targetOn, toGive, underWay, unread, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot, wishers } from '@ld/little-fixing-core'
+import { ahead, bigDayToDo, BOAT_IN, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, doorOn, findPlan, FOR_THE_SKERRY, GAMES, goesRound, halfDone, hasBeenTo, hasMetMerrin, hasStrap, howItSuits, isAllPutRight, isDone, isForJob, isMerrinHere, isMorwennaDriving, isOver, isPartyOn, isPutRight, isStandingStill, isTideOut, kerb, landsProperly, lyingOn, messageWaiting, moneyToFind, monthOf, nextToSettle, onTheStep, openPitch, ownPrinters, partsOf, PARTY, plasticToFinish, printsInYourBag, printsToFind, properlyDark, puzzlesDone, readyFor, rooms, stageOfPlan, tallyOfPlans, targetOn, toGive, underWay, unread, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot, wishers } from '@ld/little-fixing-core'
 
 const EVENING = 17 * 60
 const LATE = 21 * 60
@@ -120,7 +120,7 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'cable-car': ({ room, save, at, facing }) => doorOn(rooms[room], save, ahead(at, facing))?.rides === 'up' && !hasStrap(save) && isMorwennaDriving(village, save) && !save.seen.includes('about-the-top'),
   'wobbling-last': (shown) => {
     const left = WOBBLING.filter(part => !isPutRight(village, shown.save, part))
-    return left.length === 1 && isAtThing(shown, left[0]!) && carries(shown, left[0]!)
+    return left.length === 1 && isAtThing(shown, left[0]!) && carries(shown, left[0]!) && !isStandingStill(shown.save)
   },
   'november': beginsIn('November', 'observatory'),
   'last-piece': shown => shown.room === 'lens-room' && shown.save.fitted['lens-gear']?.pieces === 7 && shown.save.carrying.some(isForJob('lens-gear')),

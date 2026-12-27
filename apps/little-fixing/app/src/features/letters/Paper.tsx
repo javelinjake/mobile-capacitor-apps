@@ -13,7 +13,7 @@ export function FromPicture({ letter: { from }, size = 1 }: { letter: Pick<Lette
 export function Paper({ letter }: { letter: LetterWords }) {
   const { from, says, isPostcard } = letter
   return (
-    <article className="lf-notepaper">
+    <article className="lf-post-paper">
       {isPostcard && typeof from !== 'string' ? <img className="lf-postcard" src={postcardUrl(from.picture)} alt={`A picture of ${from.place}.`} width={240} height={160} /> : null}
       {says.map(words => <p key={words}>{words}</p>)}
       <p className="lf-signed">
