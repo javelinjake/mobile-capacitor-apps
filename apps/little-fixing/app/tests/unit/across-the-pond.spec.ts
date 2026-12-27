@@ -192,20 +192,24 @@ describe('the ferry', () => {
     expect(session.getShown().line?.words).toContain('The ferry has come right up')
   })
 
-  it('cannot be called away from under Osk, on the way over to make it up', () => {
-    // 1. Set up: the flag up, and Osk half way over
+  it('has you stand and watch while Osk comes over to make it up, and cannot be called away from under them', () => {
+    // 1. Set up: the flag up, Osk half way over, and you beside the ferry’s other landing stage
     const { session, pass, listen, shown } = gameFrom(morning(others('mill-wheel', 'mill-wheel-paddles', 'flag-clips')), { room: 'nether-creak', at: MILL.at, facing: 'left' })
     session.act(save => ({ save: { ...save, fitted: { ...save.fitted, ...goneIn(['flag-clips'], save.day) } }, says: [], fitted: 'flag-clips' }))
     pass(3)
-    const halfWay = session.crossing.afloat?.osk
+    const halfWay = [session.crossing.afloat?.osk, session.crossing.isOskComing, session.crossing.noise]
 
-    // 2. Do one thing: ask for the ferry
+    // 2. Do one thing: ask for the ferry, and try to walk off
     session.pressA()
-    pass(6)
+    session.hold('test', 'down')
+    pass(0.5)
+    session.hold('test', null)
+    pass(5.5)
     const heard = listen()
 
-    // 3. Check: Osk landed, the two of them spoke, and you are where you were
-    expect(halfWay).toBe(1)
+    // 3. Check: you heard it being wound over, Osk landed, the two of them spoke, and you are where you were
+    expect(halfWay).toEqual([1, true, 'winding'])
+    expect(session.crossing.isOskComing).toBe(false)
     expect(heard).toContain('Sorry!')
     expect(shown().at).toEqual(MILL.at)
   })

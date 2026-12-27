@@ -15,7 +15,7 @@ import { BREATHS } from './air/weather'
 import { paintDust, paintFootprint } from './art/bits'
 import { icon } from './art/icons'
 import { DARK } from './art/paint'
-import { cameraAt, liftFor, shakeAt, slide } from './camera'
+import { cameraAt, glance, liftFor, lookingFrom, shakeAt, slide } from './camera'
 import { createCrowd, feetOn, isBlinking, stepOf, tileUnder } from './crowd'
 import { dressOf, isSameDress } from './dress'
 import { createFlourish } from './flourish'
@@ -63,6 +63,8 @@ export class VillageScene extends Phaser.Scene {
   private aside = 0
   /** Whoever is on the ferry at Nether Creak is drawn there, whichever tile they count as being on. */
   private aboard: Aboard | null = null
+  /** Osk, on the way over with everybody watching: how much of the picture is about that, and where it last was. */
+  private watched = { share: 0, at: { x: 0, y: 0 } }
   /** How far it has gone up, and how far it should, so nobody is talking from behind their own words. */
   private lift = { now: 0, to: 0 }
 
@@ -127,11 +129,21 @@ export class VillageScene extends Phaser.Scene {
 
     const { bounds, hasWayOutBelow } = stage.place
     const { width, height } = this.scale
-    const look = cameraAt({ ...bounds, height: bounds.height + (hasWayOutBelow ? this.options.bottomRoom() : 0) }, { width, height }, { x: you.x, y: you.y - 12 })
+    const look = cameraAt({ ...bounds, height: bounds.height + (hasWayOutBelow ? this.options.bottomRoom() : 0) }, { width, height }, this.middleOf(you, seconds))
     this.lift.to = session.isTalking ? this.liftNow(you.y - look.y, look.y, height) : 0
     const view = { x: look.x + Math.round(this.aside), y: look.y + Math.round(this.lift.now) + shakeAt(now, !isCalm && !!stage.place.shakes?.(session.save)), width, height }
     this.cameras.main.setScroll(view.x, view.y)
     this.air.draw({ id: stage.id, dress: stage.dress, minute: session.save.minute, lamps: light.lamps, now, isCalm, view, you, steps: session.walker.steps - this.stepsBefore, mouths: () => this.mouths(you) })
+  }
+
+  /** What the picture is about: you, unless there is somebody coming over the water. */
+  private middleOf(you: Tile, seconds: number): Tile {
+    const { watched, session: { crossing } } = this
+    if (crossing.isOskComing && this.aboard?.osk)
+      watched.at = this.aboard.osk
+    watched.share = this.stage?.id === 'nether-creak' ? glance(watched.share, crossing.isOskComing, seconds) : 0
+    const { x, y } = lookingFrom(you, watched.at, watched.share)
+    return { x, y: y - 12 }
   }
 
   /** Where the breath comes out of you, and of whoever is nearest. */

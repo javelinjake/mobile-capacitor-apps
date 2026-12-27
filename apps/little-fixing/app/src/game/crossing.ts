@@ -110,9 +110,6 @@ export function createCrossing({ village, now, walker, cast, doors, look, playDu
   }
 
   function start(entrance: string) {
-    // Osk is on it, on the way to say sorry. It has waited since 1998, and so can you.
-    if (cast.isAboard)
-      return
     const lands = now.room.entrances[entrance]!
     if (isCalm()) {
       settle()
@@ -158,8 +155,10 @@ export function createCrossing({ village, now, walker, cast, doors, look, playDu
 
   return {
     start,
-    /** You are waiting for it, or on it. */
-    get isOn() { return yours > 0 },
+    /** You are waiting for it, or on it, or watching Osk come over on it. Either way there is nothing else to do. */
+    get isOn() { return yours > 0 || cast.isAboard },
+    /** Osk is on the way over to say sorry. It has taken since 1998, so everybody watches. */
+    get isOskComing() { return cast.isAboard },
     /** Whether what there is to say has to wait for the ferry. With the flag up, this is what sends Osk over. */
     comesFirst(): boolean {
       if (!afloat && now.room.id === 'nether-creak' && isFlagUp())
@@ -168,7 +167,7 @@ export function createCrossing({ village, now, walker, cast, doors, look, playDu
     },
     get afloat(): Readonly<Afloat> | null { return afloat },
     /** What it sounds like: somebody rowing, or a rope being wound. */
-    get noise() { return yours === 0 ? null : windsItself(now.save) ? 'winding' as const : 'oar' as const },
+    get noise() { return yours === 0 && !cast.isAboard ? null : windsItself(now.save) ? 'winding' as const : 'oar' as const },
 
     /** Once you have gone indoors nobody is watching it go home, and it is just there. */
     advance(seconds: number) {
