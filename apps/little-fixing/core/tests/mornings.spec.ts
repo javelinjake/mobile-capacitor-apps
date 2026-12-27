@@ -58,6 +58,31 @@ describe('something in the wrong plastic, as you wake up', () => {
   })
 })
 
+describe('what is said over and over', () => {
+  it('is not the same thing on the same day of the week, when somebody is given another of something', () => {
+    // 1. Set up: three Tuesdays running
+    const tuesdays = [58, 65, 72]
+
+    // 2. Do one thing: hand another one over, on each of them
+    const said = tuesdays.map(told.anotherGiven)
+
+    // 3. Check: three different things
+    expect(new Set(said).size).toBe(3)
+  })
+
+  it('is something new for every piece of the light, all the way up the stairs', () => {
+    // 1. Set up: seven still to come, down to the last one
+    const left = [7, 6, 5, 4, 3, 2, 1]
+
+    // 2. Do one thing: put each piece in
+    const said = left.flatMap(told.pieceIn).map(({ words }) => words)
+
+    // 3. Check: it counts down properly, and never puts it the same way twice
+    expect(said.every((words, at) => words.includes(left[at] === 1 ? 'One more to go' : `${left[at]} more to go`))).toBe(true)
+    expect(new Set(said.map(words => words.split('to go')[1])).size).toBe(7)
+  })
+})
+
 describe('the weather, as you wake up', () => {
   it('is one line when there is some, and nothing at all when it is dry', () => {
     // 1. Set up: the first windy, wet, foggy, snowy and dry mornings in one village

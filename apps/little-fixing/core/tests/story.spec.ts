@@ -50,7 +50,7 @@ const tries: Record<string, () => Line[][]> = {
   mendedAgain: () => carries.map(told.mendedAgain),
   anotherPlease: () => carries.flatMap(carry => TEN_DAYS.map(day => [{ who: null, words: told.anotherPlease(carry, day) }])),
   anotherGiven: () => TEN_DAYS.map(day => [{ who: null, words: told.anotherGiven(day) }]),
-  pieceIn: () => [1, 7].map(told.pieceIn),
+  pieceIn: () => [1, 2, 3, 4, 5, 6, 7].map(told.pieceIn),
   paid: () => [told.paid(who, 9999)],
   leftForYou: () => [told.leftForYou(9999)],
   stallPacked: () => [0, 9999].map(money => told.stallPacked(money, who)),

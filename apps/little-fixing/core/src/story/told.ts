@@ -185,6 +185,7 @@ const ANOTHERS = [
 /** The mornings after the ending: somebody wants another of something that is as good as new. */
 export const anotherPlease = (carry: string, day: number): string => ANOTHERS[day % ANOTHERS.length]!(carry)
 
+/** Never seven of them, or everybody would say the same thing every Tuesday. */
 const GIVEN = [
   'That’s it exactly. I don’t know how you do it. I do, you’ve told me, but still.',
   'Just like the first one. I’ll put it somewhere I won’t forget.',
@@ -193,12 +194,22 @@ const GIVEN = [
   'Two of them. I feel quite well off.',
   'You didn’t have to be that quick about it. I’m glad you were.',
   'I’ll wrap this one up. The first one can watch.',
+  'There. Now I can lose one, and I needn’t tell you.',
 ]
 export const anotherGiven = (day: number): string => GIVEN[day % GIVEN.length]!
 
 /** A piece of the lens gear, with this many still to come. The last one has words of its own. */
+const STILL_TO_COME = [
+  'One more to go. You take the stairs two at a time.',
+  '2 more to go. Your knees have stopped complaining, and gone quiet.',
+  '3 more to go. It’s beginning to look like something that turns.',
+  '4 more to go. That’s half of it, and half of the stairs.',
+  '5 more to go. You know which stair creaks.',
+  '6 more to go. The stairs haven’t got any shorter.',
+  '7 more to go, and all those stairs.',
+]
 export function pieceIn(left: number): Line[] {
-  return [tell(`Click. It’s in. ${left === 1 ? 'One more to go' : `${left} more to go`}, and all those stairs.`)]
+  return [tell(`Click. It’s in. ${STILL_TO_COME[left - 1]!}`)]
 }
 
 export function paid(who: string, money: number): Line[] {

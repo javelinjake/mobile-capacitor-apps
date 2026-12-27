@@ -36,7 +36,7 @@ export const parts: Record<string, PartWords> = {
       arthur('The handle on that one has lost its teeth. Somebody will have rushed it. One does not rush a signal.'),
     ],
     waiting: 'The handle is at the top of the lighthouse. Passengers for the stairs should take their time.',
-    measured: 'The bore, and then the teeth. They will be rubbing all night. I have sent them my sympathy.',
+    measured: 'The bore, and then the teeth. They will be rubbing all night. It’s hard not to feel for them.',
     fitted: [arthur('One turn, one flash. The light at the window is now ready to depart. I enjoyed that very much.')],
     mended: 'One turn of the handle, and the shutter opens and shuts. It goes clack. It’s a very good clack.',
     cracked: 'We apologise for the shutter handle, which has slipped a tooth. Another would be welcome. There is no hurry.',

@@ -34,6 +34,20 @@ describe('something that has been going on for a while', () => {
   })
 })
 
+describe('what you see as you measure', () => {
+  it('is never in anybody’s own voice, because it comes up with no name on it', () => {
+    // 1. Set up: what is said about every part once it is measured, down the line as well
+    const measured = Object.entries(partWords).map(([id, words]) => ({ id, words: words.measured }))
+
+    // 2. Do one thing: look for an “I” in any of it
+    const wrong = measured.filter(({ words }) => /\b(?:I|me|my)\b/i.test(words))
+
+    // 3. Check: there are none
+    expect(measured.length).toBeGreaterThan(100)
+    expect(wrong).toEqual([])
+  })
+})
+
 describe('Fitz’s callipers', () => {
   it('are for practising with, because you may get them after the Marrow Show, where you were the judge', () => {
     // 1. Set up: everything said about them, whichever pair you make
