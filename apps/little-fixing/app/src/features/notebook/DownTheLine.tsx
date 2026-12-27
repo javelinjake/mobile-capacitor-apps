@@ -2,10 +2,12 @@ import type { MapSet } from '@ld/little-fixing-core'
 import type { OnTheLine } from './down-the-line'
 import type { Halt } from '@/game/ride'
 import type { Shown } from '@/game/shown'
+import type { Dress } from '@/world/art/kit/months'
 import { RAILCAR_HOME } from '@ld/little-fixing-core'
 import { isAtAStop, lineFor } from './down-the-line'
 import { STRIP, stripUrl } from './line-picture'
 import { MAP_SCALE } from './map-layout'
+import { mapDress } from './map-picture'
 
 type VillageHalt = Exclude<Halt, 'station'>
 
@@ -29,16 +31,16 @@ export function DownTheLine({ shown: { save, room }, onLook, onRide }: DownTheLi
     <>
       <h2 className="pt-5 pb-1 text-lg">Down the line</h2>
       <ul aria-label="Down the line">
-        {others.map(one => <Village key={one.id} one={one} canRide={canCatch && !one.isHere && one.why === null} onLook={() => onLook(one.id as VillageHalt)} />)}
+        {others.map(one => <Village key={one.id} one={one} dress={mapDress(save)} canRide={canCatch && !one.isHere && one.why === null} onLook={() => onLook(one.id as VillageHalt)} />)}
       </ul>
       {canCatch && !home.isHere ? <button type="button" className="btn btn-outline mt-3 w-full" onClick={() => onRide(RAILCAR_HOME)}>Take the railcar home</button> : null}
     </>
   )
 }
 
-function Village({ one, canRide, onLook }: { one: OnTheLine, canRide: boolean, onLook: () => void }) {
+function Village({ one, dress, canRide, onLook }: { one: OnTheLine, dress: Dress, canRide: boolean, onLook: () => void }) {
   const { id, name, isHere, hasBeen, known, waiting, mended } = one
-  const url = stripUrl({ id: id as VillageHalt, hasBeen, isHere })
+  const url = stripUrl({ id: id as VillageHalt, hasBeen, isHere, dress })
   return (
     <li className="pb-3" aria-current={isHere ? 'location' : undefined}>
       <div className="lf-map" style={{ height: STRIP.height * MAP_SCALE }}>

@@ -140,6 +140,7 @@
   }
   .lf-map-name[data-side="middle"] {
     left: var(--lf-map-middle);
+    width: max-content;
     transform: translateX(-50%);
   }
   .lf-map-name[data-shut] {

@@ -1,10 +1,11 @@
-import type { AreaId, NearbyId } from '@ld/little-fixing-core'
+import type { AreaId, NearbyId, Save } from '@ld/little-fixing-core'
 import type { Dress } from '@/world/art/kit/months'
 import type { Brush } from '@/world/art/paint'
 import { TONES } from '@/world/art/kit/colours'
 import { asItIs, wearing } from '@/world/art/kit/months'
 import { box, CORAL, picture, YELLOW } from '@/world/art/paint'
 import { paintPlayer, PERSON } from '@/world/art/people'
+import { dressOf } from '@/world/dress'
 import { paintAllotments, paintBeach, paintBoat, paintHarbour, paintHouse, paintLighthouse, paintObservatory, paintPier, paintStation, paintTram, paintTree, paintWorks } from './map-buildings'
 import { paintBay, paintLand, paintRails, paintWays } from './map-land'
 import { BEACH, MAP, SPOTS } from './map-layout'
@@ -25,6 +26,9 @@ export interface MapLook {
   /** The beach is there: from the second week or so of anybody’s May. */
   hasBeach: boolean
 }
+
+/** What the map and the strips under it wear. Nothing on them is any different for being later in the month. */
+export const mapDress = (save: Save): Dress => ({ ...dressOf('street', save), day: 1 })
 
 const MIDDLE = MAP.width / 2
 /** How deep the shade is, from the edge of it inwards, and how many pixels each step is. */

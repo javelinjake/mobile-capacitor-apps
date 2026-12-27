@@ -3,6 +3,7 @@ import type { Dress } from '@/world/art/kit/months'
 import type { Place } from '@/world/places/types'
 import { isTooColdToSitOut, MONTHS, press, rooms, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { stripUrl } from '@/features/notebook/line-picture'
 import { paintBeach } from '@/features/notebook/map-buildings'
 import { mapUrl } from '@/features/notebook/map-picture'
 import { newGame } from '@/game/store'
@@ -164,21 +165,22 @@ describe('what the cold months do to what is there all year', () => {
     expect(drawn.every(({ much }) => much > 0)).toBe(true)
   })
 
-  it('is the same month on the map and on the title page as it is outside, white over when it snows', () => {
-    // 1. Set up: both pictures, in the dry in May and in October, and in the snow in December
+  it('is the same month on the map, down the line on it and on the title page as it is outside, white over when it snows', () => {
+    // 1. Set up: all three pictures, in the dry in May and in October, and in the snow in December
     const LOOK = { open: ['home'] as AreaId[], here: 'home' as const, hasTram: true, hasClock: true, isLit: true, hasBeach: true }
     const pictures = [
       (dress: Dress) => mapUrl({ ...LOOK, dress }),
+      (dress: Dress) => stripUrl({ id: 'much-rattling', hasBeen: true, isHere: true, dress }),
       (dress: Dress) => wearing(dress, () => paintTitle(195, 422, { isLit: true })),
     ]
     const GRASS = '#79C267'
     const whiteIn = (strokes: string) => strokes.split('\n').filter(stroke => stroke.startsWith(SNOW.top)).length
 
     // 2. Do one thing: paint each of them on each day
-    const [map, title] = pictures.map(painting => ([['May', 'dry'], ['October', 'dry'], ['December', 'snow']] as const).map(([month, weather]) => strokesOf(dressed('street', month, weather), () => painting(dressed('street', month, weather)))))
+    const painted = pictures.map(painting => ([['May', 'dry'], ['October', 'dry'], ['December', 'snow']] as const).map(([month, weather]) => strokesOf(dressed('street', month, weather), () => painting(dressed('street', month, weather)))))
 
     // 3. Check: green only in May, another colour in October, and a good deal of white in December
-    for (const [may, october, december] of [map!, title!]) {
+    for (const [may, october, december] of painted) {
       expect([may, october, december].map(strokes => strokes!.includes(GRASS))).toEqual([true, false, false])
       expect(whiteIn(december!)).toBeGreaterThan(whiteIn(october!) + 40)
     }

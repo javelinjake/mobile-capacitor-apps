@@ -2,9 +2,8 @@ import type { MapSet, RoomId } from '@ld/little-fixing-core'
 import type { Place } from './places'
 import type { Shown } from '@/game/shown'
 import { hasBeenToTheBeach, isDone, isSandbankOpen, isTideOut, setOf, village } from '@ld/little-fixing-core'
-import { dressOf } from '@/world/dress'
 import { BEACH, MAP, MAP_SCALE, SPOTS } from './map-layout'
-import { mapUrl } from './map-picture'
+import { mapDress, mapUrl } from './map-picture'
 import { mendedWords, needsWords, placesFor, tramGoesTo } from './places'
 
 /** Somewhere along the sand, or out past the end of it. */
@@ -29,8 +28,7 @@ export function VillageMap({ shown: { save, room }, onLook, onFinds }: { shown: 
     hasTram: save.fitted['tram-lever'] !== undefined,
     hasClock: save.fitted['station-clock-hand'] !== undefined,
     isLit: isDone(village, save, 'lens-gear'),
-    // Nothing on it is any different for being later in the month.
-    dress: { ...dressOf('street', save), day: 1 },
+    dress: mapDress(save),
     hasBeach,
   })
   const canRide = (place: Place) => tramGoesTo(save, room, place)
