@@ -24,7 +24,7 @@ export function useSpread(page: PlatePage, save: Save, box: Box | null) {
   const [spread, setSpread] = useState(() => beginWith(save, page, box))
   const [plate, setPlate] = useState(0)
   /** What became of the last tap, when that wants a word. */
-  const [tapped, setTapped] = useState<'popped' | 'cube' | null>(null)
+  const [tapped, setTapped] = useState<'popped' | 'gone' | 'cube' | null>(null)
   // It is a lot of goes at packing it, and always comes to the same, unless there is a repair on as well.
   const [bestByItself] = useState(() => box ? quickest(village, save, spread, box) : 0)
   const knack = knackOf(save, 'plate')
@@ -53,15 +53,23 @@ export function useSpread(page: PlatePage, save: Save, box: Box | null) {
       isFlat: spread.things.every(({ now }) => now[2] === Math.min(...now)),
       isAlone: !box && count === 1 && others.repairs.length + others.forTheStall.length > 0,
       hasPopped: tapped === 'popped',
+      hasGone: tapped === 'gone',
       isCube: tapped === 'cube',
     }
     return { layings, says, minutesOf, else: others }
   }, [spread, plate, save, page.printer, box, bestByItself, knack, tapped])
 
+  /** What came of turning one of them over, when that wants a word. */
+  function turned(after: Spread, thing: number) {
+    if (after === spread)
+      return 'cube'
+    const [was, is] = [spread, after].map(({ things }) => things.find(({ id }) => id === thing))
+    return !is ? 'gone' : was?.at && !is.at ? 'popped' : null
+  }
+
   function move(next: SpreadMove) {
     const after = spreadMoved(spread, next)
-    const isOn = (all: Spread) => all.things.some(({ id, at }) => 'thing' in next && id === next.thing && at !== null)
-    setTapped(next.do !== 'turn' ? null : after === spread ? 'cube' : isOn(spread) && !isOn(after) ? 'popped' : null)
+    setTapped(next.do === 'turn' ? turned(after, next.thing) : null)
     setSpread(after)
     return after
   }

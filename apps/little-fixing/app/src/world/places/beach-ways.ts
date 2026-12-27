@@ -1,7 +1,8 @@
 import type { Sprite } from './types'
 import { isTideOut } from '@ld/little-fixing-core'
 import { paintBeachSign, paintFootprints, paintWayDown } from '../art/beach/ways'
-import { still, whileIt } from './harbour-helpers'
+import { whileIt } from './harbour-helpers'
+import { still } from './helpers'
 
 /** The two ways to the beach, as you see them from the high street and from the harbour. */
 

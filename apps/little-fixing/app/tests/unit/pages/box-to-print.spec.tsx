@@ -195,4 +195,17 @@ describe('a box on the printer page', () => {
     page.getByText('Dragon eggs ×2, Egg cups.')
     page.getByText('In PLA. Ready at 10:40am.')
   })
+
+  it('says what it is when there is only one thing on the plate, and does not count it', () => {
+    // 1. Set up: a plate with one egg cup on it, and an hour to go
+    const print = { part: 'egg-cups', plastic: 'PLA' as const, for: 'box-1' }
+    openPage(PRINTER, { save: { printers: [{ ...HOME, job: { ...print, left: 60, takes: 360, plate: [{ print, x: 0, y: 0, block: [1, 1, 2] }] } }] } })
+
+    // 2. Do one thing: read the page
+    const page = within(screen.getByRole('dialog', { name: 'The printer' }))
+
+    // 3. Check: the egg cup by name, once
+    expect(page.getAllByText(/egg cup/i)).toHaveLength(1)
+    expect(page.queryByText(/things on one plate/)).toBeNull()
+  })
 })

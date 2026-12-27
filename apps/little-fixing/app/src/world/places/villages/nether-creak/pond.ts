@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Moment, Place, Sprite } from '../../types'
-import { landsProperly, monthOf, windsItself } from '@ld/little-fixing-core'
+import { isIn, landsProperly, monthOf, windsItself } from '@ld/little-fixing-core'
 import { paintBench, paintStreetLamp, streetLampGlow, streetLampLit } from '../../../art/kit/street-things'
 import { picture, scatter } from '../../../art/paint'
 import { paintRailcar, paintRailcarLit } from '../../../art/railcar/outside'
@@ -13,7 +13,7 @@ import { FROGS_PICTURE, paintBridgeNotice, paintCreakName, paintFlourTub, paintF
 import { paintFlag, paintPitWall, paintSluice, paintWheel, WHEEL_FRAMES, WHEEL_SIZE } from '../../../art/villages/nether-creak/wheel'
 import { turnsWith } from '../../backwards'
 import { benchSprite, catSprite } from '../../common'
-import { isIn, still } from '../../harbour-helpers'
+import { still } from '../../helpers'
 import { takeTurns, untilMended } from '../../types'
 import { isTurning, sinceMorning, withTheWheel } from './goes-round'
 

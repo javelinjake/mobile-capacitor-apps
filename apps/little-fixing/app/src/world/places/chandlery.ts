@@ -1,11 +1,12 @@
 import type { Place } from './types'
-import { canSort } from '@ld/little-fixing-core'
+import { canSort, isIn } from '@ld/little-fixing-core'
 import { paintSortingTubs } from '../art/beach/tubs'
 import { CHANDLERY_PICTURE, LAMP, paintBigReel, paintBikeForSale, paintCatsCoil, paintChandlery, paintChandleryLit, paintDovsCounter, paintLamp, paintLeftBoots, paintOilskins, paintPricedSheet, paintRule, paintStuffed, paintTinTower } from '../art/harbour/chandlery'
 import { paintBarrel } from '../art/kit/harbour-things'
 import { paintShelves } from '../art/kit/shelves'
 import { catSprite } from './common'
-import { isIn, still, through } from './harbour-helpers'
+import { through } from './harbour-helpers'
+import { still } from './helpers'
 import { takeTurns, untilMended } from './types'
 
 /** Dov's chandlery. He has no plastic in here, except the handle, and the nylon, and the oilskins. */

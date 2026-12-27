@@ -12,10 +12,9 @@ import { kindWords, mistakeLook } from '../story/mistakes'
 import { isUnsigned } from '../story/parts'
 import * as told from '../story/told'
 import { measured, printJob } from './doing'
+import { quietly } from './outcome'
 
 /** Everything done at the bench, as the pages call it, and what people say about how it came out. */
-
-const quietly = (save: Save): Outcome => ({ save, says: [] })
 
 /** Three lines, the first time a job asks for a skill you have not met. Nothing after that. */
 export function taught(save: Save, skill: SkillId): Outcome {

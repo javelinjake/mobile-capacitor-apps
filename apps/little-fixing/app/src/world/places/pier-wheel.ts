@@ -1,9 +1,10 @@
 import type { Moment, Sprite } from './types'
+import { isIn } from '@ld/little-fixing-core'
 import { picture } from '../art/paint'
 import { deck, farEdge } from '../art/pier/ground'
 import { DECK, SHORE } from '../art/pier/layout'
 import { carAt, CARS, paintCar, paintRim, paintRimLit, paintSteps, RIM, STEPS } from '../art/pier/wheel'
-import { isIn, still } from './harbour-helpers'
+import { still } from './helpers'
 import { takeTurns } from './types'
 
 /** Olwen's wheel. You mended it at the harbour, so here it goes round, whatever you do, for as long as its gear does. */

@@ -1,13 +1,12 @@
 import type { MouseEvent, PointerEvent } from 'react'
 import type { TakingApart } from './use-bits'
-import { apart, kerbWords } from '@ld/little-fixing-core'
+import { apart, capital, kerbWords } from '@ld/little-fixing-core'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { haptics } from '@/lib/feedback'
 import { useBox } from '@/lib/use-box'
 import { BITS } from '@/world/art/apart'
 import { createMatPainter } from './paint-mat'
 import { filledBy, fitMat, SHEET, sizesOf } from './plan'
-import { capital } from './words'
 
 /** The picture on an ordinary phone, until this one has been drawn. */
 const ORDINARY = { width: 374, height: 420 }

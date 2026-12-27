@@ -88,9 +88,13 @@ function somebodyWantsAnother(village: Village, save: Save): Save {
   const parts = pegboard(village, save).filter(part => save.fitted[part.id]!.plastic === part.plastic && !save.asked.includes(part.id) && isFreeToAsk(village, save, part))
   if (parts.length === 0)
     return save
-  // Somebody first, then one of their things, so the people with one part each come up as often as Bex.
-  const dice = createDice(save, 'another')
-  const who = dice.pick([...new Set(parts.map(part => part.who))])
-  const { id } = dice.pick(parts.filter(part => part.who === who))
+  // Everybody has a turn, in an order of the village's own, and next time round they think of something else. With nothing but
+  // luck in it the people with one thing each were after it six times in a winter.
+  const dice = createDice({ seed: save.seed, day: 0 }, 'another')
+  const people = dice.shuffle([...new Set(village.parts.map(part => part.who))])
+  const turn = save.day % people.length
+  const who = [...people.slice(turn), ...people.slice(0, turn)].find(person => parts.some(part => part.who === person))!
+  const theirs = dice.shuffle(village.parts.filter(part => part.who === who)).filter(part => parts.includes(part))
+  const { id } = theirs[Math.floor(save.day / people.length) % theirs.length]!
   return { ...save, asked: [...save.asked, id], measured: save.measured.includes(id) ? save.measured : [...save.measured, id] }
 }

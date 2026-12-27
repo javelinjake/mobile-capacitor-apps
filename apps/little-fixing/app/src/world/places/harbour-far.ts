@@ -1,11 +1,13 @@
 import type { Moment, Sprite } from './types'
+import { isIn } from '@ld/little-fixing-core'
 import { paintBuoy, paintBuoyLit, paintCormorant, paintFarBoatsLit, paintMoonOnWater, paintSeal } from '../art/harbour/bits'
 import { HARBOUR_PICTURE, paintHarbourWater, SEA_ENDS } from '../art/harbour/ground'
 import { beamBox, BEAMS, paintBeam, paintLanternLit, paintLighthouse, paintLighthouseDoor } from '../art/harbour/lighthouse'
 import { paintBigWheel, paintGates, paintGatesLit, paintGearbox, paintWheelBulbs, TURNS } from '../art/harbour/wheel'
 import { paintFence } from '../art/kit/fences'
 import { paintBoat } from '../art/kit/harbour-things'
-import { bobs, isIn, isLightOn, still, through, whileIt } from './harbour-helpers'
+import { bobs, isLightOn, through, whileIt } from './harbour-helpers'
+import { still } from './helpers'
 import { takeTurns, untilMended } from './types'
 
 /** What is over the water: the sea itself, the lighthouse and its light, and Olwen's end with the big wheel. */

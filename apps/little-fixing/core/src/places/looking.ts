@@ -1,6 +1,7 @@
 import type { Save, Who } from '../rules/types'
 import type { Direction, Tile, Ways } from '../rules/walk'
 import type { Door, Room, Thing } from './types'
+import { isForJob } from '../rules/jobs'
 import { ahead, facing, waysFrom } from '../rules/walk'
 import { printerAt } from './stands'
 
@@ -133,9 +134,14 @@ function tappedTarget(room: Room, save: Save, tapped: Tile, people: readonly Nei
   if (under)
     return { who: under.who }
   const thing = on && 'thing' in on ? on.thing : room.things.find(candidate => has(candidate.tap, tapped) && isThere(save, candidate))
-  if (thing)
-    return isCleared(save, thing) && !(thing.use.kind === 'part' && save.asked.includes(thing.use.part)) ? null : { thing }
   const door = tappedDoor(room, tapped)
+  if (thing) {
+    if (!isCleared(save, thing))
+      return { thing }
+    // One that wants doing again is worth walking up to. When it is over a way through, only somebody who has the new one means it.
+    const part = thing.use.kind === 'part' && save.asked.includes(thing.use.part) ? thing.use.part : null
+    return part && (!door || save.carrying.some(isForJob(part))) ? { thing } : null
+  }
   return door?.shut?.(save) ? { door } : null
 }
 

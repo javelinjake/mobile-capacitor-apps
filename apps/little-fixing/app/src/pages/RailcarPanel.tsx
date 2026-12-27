@@ -14,7 +14,7 @@ export function RailcarPanel({ shown: { save, room }, style, play }: PageProps<'
       footer={<button type="button" className="btn btn-primary flex-1" onClick={play.closePage}>Stay here</button>}
     >
       <p>{timetable(save)}</p>
-      <ul className="lf-line" aria-label="Stops">
+      <ul aria-label="Stops">
         {stops.map(stop => <StopRow key={stop.id} stop={stop} onRide={() => play.catchRailcar(stop.id)} />)}
       </ul>
     </Panel>

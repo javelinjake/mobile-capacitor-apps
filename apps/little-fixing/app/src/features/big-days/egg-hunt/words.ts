@@ -1,6 +1,6 @@
 import type { eggGame, Who } from '@ld/little-fixing-core'
 import type { Step } from './steps'
-import { eggWords, eggGame as game, hardWords, hidingWords, huntWords, seekerWords, whereWords } from '@ld/little-fixing-core'
+import { capital, eggWords, eggGame as game, hardWords, hidingWords, huntWords, seekerWords, whereWords } from '@ld/little-fixing-core'
 
 /** What the page of the Egg Hunt says itself. What everybody says about eggs is in `core/src/story/big-days/egg-hunt-game.ts`. */
 
@@ -10,7 +10,6 @@ type Seeker = eggGame.Seeker
 export const TITLE = 'The Egg Hunt'
 
 const COUNTED = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']
-const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 
 /** Puts in who it is, where it is and how many. A number is only given a capital when the sentence starts with it. */
 export function filled(words: string, { who = '', place, number = 0 }: { who?: string, place?: string, number?: number }): string {

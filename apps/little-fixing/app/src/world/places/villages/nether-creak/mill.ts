@@ -1,8 +1,9 @@
 import type { Place } from '../../types'
+import { isIn } from '@ld/little-fixing-core'
 import { paintLampOnAFlex } from '../../../art/insides/flex'
 import { MILL_LAMP, MILL_PICTURE, paintBroom, paintChurn, paintMill, paintMillLit, paintOldCalendar, paintSacks, paintShaft, paintStones, paintTwoCups, paintWorks, WORKS_FRAMES } from '../../../art/villages/nether-creak/mill'
 import { turnsWith } from '../../backwards'
-import { isIn, still } from '../../harbour-helpers'
+import { still } from '../../helpers'
 import { isGearIn, isTurning, sinceMorning, withTheWheel } from './goes-round'
 
 /** Inside the mill: nothing moves, and then everything does. */

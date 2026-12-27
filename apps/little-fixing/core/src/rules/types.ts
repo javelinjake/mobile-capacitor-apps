@@ -1,7 +1,10 @@
 import type { Tub } from './beach'
 import type { Month } from './calendar'
+import type { Part } from './part-types'
 import type { Quests } from './quests'
 import type { Weather } from './weather'
+
+export type { Part }
 
 /** The shapes the rules work on: the village (fixed, from village.json) and the save (one player's game). */
 
@@ -35,61 +38,6 @@ export type BenchResult = 'neat' | 'fine' | Mistake
 export type SetId = 'house' | 'quests' | 'much-rattling' | 'nether-creak' | 'great-wobbling' | 'other-light' | 'away'
 /** Where a travelling printer plugs in. */
 export type BenchId = 'harbour' | 'allotments' | 'station' | 'observatory' | VillageId
-
-export interface Part {
-  id: string
-  number: number
-  name: string
-  /** How many come in one print, for a set of hooks or clips. */
-  count?: number
-  who: Who
-  /** Where it is broken. */
-  area: AreaId
-  /** Where the person asks, when that is not where it is broken. */
-  askAt?: AreaId
-  clue: string
-  plastic: PlasticId
-  sizes: { name: string, mm: number }[]
-  /** Village minutes for one print. */
-  minutes: number
-  /** Needs the large printer and three prints' worth of plastic. */
-  big: boolean
-  pays: number
-  sells: number
-  /** Parts that have to be fitted before anybody asks. */
-  needs: string[]
-  /** Parts that have to be fitted before you can take it on by looking at it. Nothing here at all when somebody has to ask. */
-  findAfter?: string[]
-  opens?: AreaId
-  /** The smallest place of work this job waits for. */
-  place?: PlaceId
-  /** Only the lens gear: printed and fitted in pieces. */
-  pieces?: number
-  /** The first day it can be asked for or found. Nothing here means from the start. */
-  from?: number
-  /** What it asks of you at the bench, besides the plastic. Two at most, and nothing for the quick ones. */
-  skills?: SkillId[]
-  /** The same for something fitted in pieces, piece by piece, in place of `skills`. */
-  eachPiece?: SkillId[][]
-  /** How it sits, which says how much room to leave: it stays put, it comes on and off, or it goes round. */
-  fit?: 'stays' | 'slides' | 'turns'
-  /** What they say about that, when you ask how much room it should have. `check` reads it the way it reads `clue`. */
-  fitClue?: string
-  /** The room it takes on a plate. Nothing for a big one, which has the plate to itself. */
-  block?: Block
-  /** The pieces it comes in, for one that asks you to fill the plate with them. */
-  plate?: Block[]
-  /** Which of its own sides it gets pulled along, and which it needs props to stand on. The third is the way to lay it. */
-  way?: { pull: Axis, props: Axis }
-  /** The drawing to finish, in `bench/shapes.ts`. */
-  shape?: string
-  /** The board of pegs to fill, in `bench/boards.ts`. */
-  gears?: string
-  /** Nothing for the sixty on the pegboard. */
-  set?: SetId
-  /** Who puts it in the notebook, when it is not somebody asking: you noticed it, or it came with a side quest, a letter or a scene. */
-  comesFrom?: 'you' | 'quest' | 'letter' | 'scene'
-}
 
 /** Made only to sell: cable clips, plant pots, dragon eggs and the like. Nobody's job, and always in demand. */
 export interface Everyday {
@@ -162,9 +110,9 @@ export interface Rules {
     bookHolds: number
     /** How many things are in the first box there ever is, and the next few. */
     first: number[]
-    /** And in one after that. With this many parts fitted and a large printer to put them on, so many out of a hundred are large, in one of these plastics. */
+    /** And in one after that. With this many parts fitted and a large printer to put them on, so many out of a hundred are large, in one of these plastics, with only so many kinds of thing in them and several of each. */
     small: { fewest: number, most: number }
-    large: { fromParts: number, outOfAHundred: number, fewest: number, most: number, plastics: PlasticId[] }
+    large: { fromParts: number, outOfAHundred: number, fewest: number, most: number, fewestKinds: number, mostKinds: number, plastics: PlasticId[] }
     /** Goes at drawing one that is worth packing well, before a morning does without. */
     mostDraws: number
     /** How many people there are to order one, so that nobody has two in the book at once. */
@@ -426,6 +374,8 @@ export interface Save {
   today: Entry[]
   /** Story scenes already played, by id. */
   seen: string[]
+  /** The small talk you have had out of each of them, by its place in their list: the last thing they said is last. */
+  heard: Partial<Record<Who, number[]>>
 
   /** Neat jobs so far in each skill. A skill that is not there has not come up yet. */
   skills: Partial<Record<SkillId, number>>

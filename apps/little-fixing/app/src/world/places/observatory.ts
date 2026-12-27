@@ -1,5 +1,5 @@
 import type { Moment, Place, Sprite } from './types'
-import { hasGotRound } from '@ld/little-fixing-core'
+import { hasGotRound, isIn } from '@ld/little-fixing-core'
 import { paintHill, paintSkyline } from '../art/hill/ground'
 import { DOME, HILL_PICTURE, SKYLINE } from '../art/hill/layout'
 import { OBSERVATORY, paintObservatory, paintObservatoryLit } from '../art/hill/observatory'
@@ -13,7 +13,8 @@ import { paintStreetLamp, paintWashingLine, streetLampGlow, streetLampLit } from
 import { picture } from '../art/paint'
 import { benchSprite, catSprite } from './common'
 import { isLightOn } from './harbour-helpers'
-import { isDusk, isGold, isIn, isNight, looping, starlight, still } from './hill-helpers'
+import { still } from './helpers'
+import { isDusk, isGold, isNight, looping, starlight } from './hill-helpers'
 import { takeTurns } from './types'
 
 /** The hill, with Ida's dome at the top and the whole village at the bottom. */

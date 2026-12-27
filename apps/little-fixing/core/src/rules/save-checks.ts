@@ -75,6 +75,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     lastStall: isCount,
     today: listOf(shapeOf({ what: oneOf(['mended', 'posted', 'stall', 'window', 'bought']), name: maybe(isText), count: isCount, money: isNumber })),
     seen: listOf(isText),
+    heard: recordOf(listOf(isCount)),
     skills: keyedBy(SKILLS, isCount),
     settled: recordOf(isSettled),
     deliveries: listOf(shapeOf({ id: isText, day: isCount, minute: maybe(isCount), spools: isPlasticCount, finishes: maybe(keyedBy(FINISHES, isCount)) })),
