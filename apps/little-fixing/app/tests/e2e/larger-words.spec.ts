@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 import { player } from './game'
 
 /** The villages the Playtest page skips to, one a line. */
-const MOMENTS = readFileSync(new URL('../../src/features/playtest/villages.txt', import.meta.url), 'utf8').trim().split('\n').map(line => JSON.parse(line) as { id: string })
+const MOMENTS = readFileSync(new URL('../../src/features/playtest/villages.txt', import.meta.url), 'utf8').trim().split('\n').map(line => JSON.parse(line) as { id: string, save: object })
 
 test('on the smallest phone in large words, “Which way up?” has every button in sight', async ({ page }) => {
   // 1. Set up: at the printer, with a job measured
@@ -50,11 +50,32 @@ test('on the smallest phone in large words, what is under your arm is all in sig
   expect(await arm.evaluate(box => box.scrollWidth - box.clientWidth)).toBeLessThanOrEqual(0)
 })
 
+for (const [name, words, size] of [
+  ['upright', 'large', { width: 320, height: 568 }],
+  ['upright', 'normal', { width: 320, height: 568 }],
+  ['sideways', 'normal', { width: 667, height: 375 }],
+] as const) {
+  test(`with Steady hands on a small phone ${name}, in ${words} words, the four corners and both ways out of them are all in sight`, async ({ page }) => {
+    // 1. Set up: at the printer, with a letterbox flap to print, which is wide and flat
+    await carryOn(page, 'which-way-up', { size, prefs: { words, hasSteadyHands: true }, patch: { asked: ['letterbox-flap'], measured: ['letterbox-flap'], fitted: {} } })
+    await player(page).pressA()
+
+    // 2. Do one thing: print it in PETG
+    await page.getByRole('dialog').getByText('PETG').click()
+    await page.getByRole('button', { name: /^Print it/ }).click()
+    await expect(page.getByRole('button', { name: 'A line instead' })).toBeVisible()
+
+    // 3. Check: nothing has to be scrolled to
+    await allInSight(page)
+  })
+}
+
 /** One of the Playtest page's villages, kept on this phone as if you had been playing it already. */
-async function carryOn(page: Page, moment: string) {
-  await page.setViewportSize({ width: 320, height: 568 })
-  await page.addInitScript(() => localStorage.setItem('lf-prefs', JSON.stringify({ words: 'large' })))
-  const payload = MOMENTS.find(({ id }) => id === moment)!
+async function carryOn(page: Page, moment: string, { size = { width: 320, height: 568 }, prefs = { words: 'large' }, patch = {} }: { size?: { width: number, height: number }, prefs?: object, patch?: object } = {}) {
+  await page.setViewportSize(size)
+  await page.addInitScript(kept => localStorage.setItem('lf-prefs', kept), JSON.stringify(prefs))
+  const village = MOMENTS.find(({ id }) => id === moment)!
+  const payload = { ...village, save: { ...village.save, ...patch } }
   const record = JSON.stringify({ v: 1, seq: 1, sum: checksum(JSON.stringify(payload)), payload })
   await page.addInitScript(kept => localStorage.setItem('CapacitorStorage.lf:village.a', kept), record)
   await page.goto('/')

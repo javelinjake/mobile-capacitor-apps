@@ -1,11 +1,14 @@
 import type { Save } from '@ld/little-fixing-core'
-import { village, wakingGame } from '@ld/little-fixing-core'
+import { rooms, scenes, village, wakingGame } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { getGame, openVillage } from '@/game/game'
+import { newGame } from '@/game/store'
 import { updatePrefs } from '@/lib/prefs'
 import { standInCanvas } from './canvas'
 import { heldFrames } from './frames'
 import { openPage } from './page'
+import { playerOf } from './play'
 
 /** "Steady hands" is for somebody who would sooner not be quick, or in time. Every page that has a choice begins the other way. */
 
@@ -79,5 +82,21 @@ describe('steady hands', () => {
     // 3. Check: knocking was never the lit one, and the tree is awake
     expect(isKnockLit).toBe(false)
     expect(button('On to the next one')).toBeTruthy()
+  })
+
+  it('is asked about by the game that is running, so the cable car rides level for you', async () => {
+    // 1. Set up: the real game, not one made for a test, opened by the cable car
+    const platform = rooms['great-wobbling']
+    const fresh = newGame(7)
+    await openVillage({ save: { ...fresh.save, ...EVERYWHERE, day: 45, minute: 600, seen: scenes.map(({ id }) => id) }, here: { room: 'great-wobbling', at: platform.entrances['off-the-cable-car']!.at, facing: 'down' } })
+    const { session } = getGame()!
+
+    // 2. Do one thing: get in
+    session.hold('test', 'up')
+    playerOf(session).pass(0.1)
+    session.hold('test', null)
+
+    // 3. Check: there is no stepping about in this one
+    expect(session.cableCar.trip?.ride.isSteady).toBe(true)
   })
 })

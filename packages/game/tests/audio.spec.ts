@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest'
 import { createAudioManager } from '../src'
 
 function fakeContext() {
-  const sources: Array<{ buffer: unknown, loop: boolean, started: number, stopped: number }> = []
+  const sources: Array<{ buffer: unknown, loop: boolean, started: number, stopped: number, end: () => void }> = []
   const gains: Array<{ gain: { value: number } }> = []
   const context = {
     state: 'suspended',
@@ -21,7 +21,10 @@ function fakeContext() {
         started: 0,
         stopped: 0,
         connect: (target: unknown) => target,
-        addEventListener: () => {},
+        end: () => {},
+        addEventListener(_ended: string, onEnd: () => void) {
+          node.end = onEnd
+        },
         start() {
           node.started++
         },
@@ -65,6 +68,32 @@ describe('audio manager', () => {
 
     // 3. Check: only the first one was stopped
     expect(nodes.map(({ stopped }) => stopped)).toEqual([1, 0, 0])
+  })
+
+  it('lets the same effect overlap itself when nobody has asked for one at a time, which is how every other game has it', async () => {
+    // 1. Set up: a manager with nothing said about it, and an effect going
+    const { manager, sources: nodes } = setup()
+    await manager.playSfx('tap')
+
+    // 2. Do one thing: play it again before it is over
+    await manager.playSfx('tap')
+
+    // 3. Check: both were started, and neither was stopped
+    expect(nodes.map(({ started, stopped }) => [started, stopped])).toEqual([[1, 0], [1, 0]])
+  })
+
+  it('still knows which one is going when the one before it has only now faded out', async () => {
+    // 1. Set up: an effect played twice, and then the end of the first
+    const { manager, sources: nodes } = setupOneOfEach()
+    await manager.playSfx('tap')
+    await manager.playSfx('tap')
+    nodes[0]!.end()
+
+    // 2. Do one thing: play it a third time
+    await manager.playSfx('tap')
+
+    // 3. Check: the second gave way as the first did
+    expect(nodes.map(({ stopped }) => stopped)).toEqual([1, 1, 0])
   })
 
   it('does not play an effect that was switched off while it was loading', async () => {

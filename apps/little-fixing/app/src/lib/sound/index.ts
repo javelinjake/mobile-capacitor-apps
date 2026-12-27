@@ -54,7 +54,6 @@ export function createSound(makeContext: () => AudioContext | null, roll: () => 
       loadBuffer: async (to, name) => synthBuffer(to, drawSmall(name)),
       oneOfEach: true,
     })
-    effects.setSfxEnabled(scene.settings.hasSound)
     phone = { context, effects, mixer: tryTo(() => createMixer(context, roll)) }
     void drawAhead(effects)
     listen(phone)

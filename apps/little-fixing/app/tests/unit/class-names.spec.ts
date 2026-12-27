@@ -37,6 +37,17 @@ describe('the names in the style sheets', () => {
     expect(places.size).toBeGreaterThan(100)
     expect([...places].filter(([, where]) => where.length > 1).map(([name, where]) => [name, ...where.map(({ file }) => file)])).toEqual([])
   })
+  it('come before what the larger words change about them, because of two equal rules the later one wins', () => {
+    // 1. Set up: the list of sheets, in the order they are read
+    const base = readFileSync(join(ASSETS, 'base.css'), 'utf8')
+
+    // 2. Do one thing: find the last of the game's own
+    const last = [...base.matchAll(/@import "(\.\/[^"]+)"/g)].at(-1)![1]
+
+    // 3. Check: the larger words
+    expect(last).toBe('./pages/larger-words.css')
+  })
+
   it('are never used twice in one of them for two different things', () => {
     // 1. Set up: every sheet there is
     const files = readdirSync(ASSETS, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.css')).map(file => [file, readFileSync(join(ASSETS, file), 'utf8')] as const)

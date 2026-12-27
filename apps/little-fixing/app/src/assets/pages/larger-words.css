@@ -51,14 +51,6 @@
       min-height: 2.75rem;
       padding-block: 0;
     }
-    /* Four corners, and the ways out under them, take all there is. The name of the page is still read out. */
-    [data-words="large"] .lf-matted .lf-more:has(.lf-corners) > h1 {
-      position: absolute;
-      width: 1px;
-      height: 1px;
-      overflow: hidden;
-      clip-path: inset(50%);
-    }
   }
 
   /* At the stall it is what somebody has not said that matters, so what they do say is no larger than that. */
