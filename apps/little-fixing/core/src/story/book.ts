@@ -88,8 +88,8 @@ export const STILL_CHANGES: readonly string[] = [
 
 export const bookShellWords: Record<BookShellId, { name: string, share: string }> = {
   wood: { name: 'Wood', share: 'A quarter of the book' },
-  silk: { name: 'Silk', share: 'Half of the book' },
-  glow: { name: 'Glow', share: 'Three quarters of the book' },
+  silk: { name: 'Silk', share: 'A good part of the book' },
+  glow: { name: 'Glow', share: 'Most of the book' },
   brass: { name: 'Brass', share: 'All of the book' },
 }
 

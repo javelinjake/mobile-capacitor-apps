@@ -60,30 +60,31 @@ By now you have more money than there are things to buy. Twelve plans, on a boar
 
 | Plan | Where | Money | Printing |
 | --- | --- | --- | --- |
-| A bench that faces the sea | Harbour | 120 | 6 PETG |
-| A weather vane | Post office roof | 150 | 4 ASA |
-| Lights over the street | High street | 200 | 12 PETG |
-| A roof for the last bus stop | High street | 900 | 14 ASA |
-| Raised beds anybody can reach | Allotments | 1,100 | 16 PETG |
-| A new coat for the tram | Tram | 1,300 | 18 ASA |
-| A slide by the flats | High street | 1,450 | 18 TPU |
-| Stepping stones to the sandbank | Harbour | 1,600 | 18 ASA |
-| A bandstand | Pier | 1,750 | 25 ASA |
-| A footpath over the hill | Observatory | 1,900 | 28 PETG |
-| The village, very small | High street green | 2,100 | 25 PLA |
-| Something for the empty plinth | Harbour | 2,300 | 30 Nylon |
+| A bench that faces the sea | Harbour | 450 | 6 PETG |
+| A weather vane | Post office roof | 500 | 4 ASA |
+| Lights over the street | High street | 550 | 12 PETG |
+| A roof for the last bus stop | High street | 1,510 | 14 ASA |
+| Raised beds anybody can reach | Allotments | 1,520 | 16 PETG |
+| A new coat for the tram | Tram | 1,530 | 18 ASA |
+| A slide by the flats | High street | 1,540 | 18 TPU |
+| Stepping stones to the sandbank | Harbour | 1,550 | 18 ASA |
+| A bandstand | Pier | 1,560 | 25 ASA |
+| A footpath over the hill | Observatory | 1,570 | 28 PETG |
+| The village, very small | High street green | 1,580 | 25 PLA |
+| Something for the empty plinth | Harbour | 1,590 | 30 Nylon |
 
-Together they are £14,870 and 214 prints. The first three are cheap, so that something is finished in the first morning or two, and after them each is a little dearer than the last. Money sets the pace, and printing fills it. Played by the simulation (`core/src/simulate`), three villages each, with the light on day 45 to 47:
+Together they are £15,450 and 214 prints. The first three are £450 to £550, so that something is finished in the first morning or two. The other nine are all about £1,500, so that they come at an even pace. They used to run from £120 to £2,300, and somebody with savings finished six of them on the first day and then waited longer each time. Now it is four or five in the first two days, and then one every four or five days. Money sets the pace, and printing fills it. Played by the simulation (`core/src/simulate`), five villages each for the first two and three for the rest, with the light on day 45 to 47:
 
 | Who | The last one is finished | Longest wait between two | More real hours |
 | --- | --- | --- | --- |
-| Does every order | Day 75 or 76, the end of March | 7 days | 4 |
-| Does every order, two villages down the line and the next chapter as well | Day 69, February | 7 days | Under 1, all of it on the way to something else |
-| Does every order, and makes everybody a present as well | Day 69, February | 6 days | 4 |
-| Does two orders a week | Day 127 to 134, about a year after the light | 16 days | 8 |
-| Never does an order, and lives on repairs and the stall | Day 298 to 300, three years after the light | 40 days | 17 |
+| Does every order | Day 75 to 79, the end of March | 6 days | 4 |
+| Does every order, two villages down the line and the next chapter as well | Day 62, January | 5 days | Under 1, all of it on the way to something else |
+| Does every order, and makes everybody a present as well | Day 70 to 74, March | 6 days | 4 |
+| Does two orders a week | Day 121 to 123, eleven months after the light | 12 days | 8 |
+| Never does an order, and lives on repairs and the stall | Day 281 to 283, not quite three years after the light | 28 days | 17 |
 
 - Six pieces are plain and used in several plans. Twelve belong to one plan only (a gull, a tram number, a fingerpost, ten very small houses), so no two plans are the same printing.
+- One that was begun when it cost more, and has all it needs in it now, says so with a “Build it” button. It asks for nothing more.
 - You choose the order. Money and prints go in whenever you pass, and what is there is drawn as it grows: pegs and string, half built, done.
 - Money and prints can be put in at the board as well as at the place itself. What is printed for a plan goes in your bag and is only ever for that plan, so nothing anybody ordered is used up. Whoever puts the last of it in at the board is taken straight to see it, because nobody should finish a slide from inside the post office.
 - Half way through the bandstand, the footpath and the small village, somebody leaves you a note with a question in it: stripes or stars on the roof, a flat stone or a bell by the post, where the tiny you stands. Both answers are good, you can change your mind at the board, and it is built just the same if you never say.
@@ -124,7 +125,7 @@ Built. One page that adds it all up, behind a button at the end of the notebook'
 
 - Letters mended and puzzles done have no top. They are shown as plain numbers and the book is full without them.
 - It counts only what this version of the game has, so when something is added it goes down from full, and says so kindly: "There's more now." If something you mended has given way since, it says that instead. Either way the lines that are not full are at the top.
-- A quarter, half, three quarters and all of it each give a new plastic for the handheld: **wood, silk, glow, brass**. Never sold, and never taken back.
+- A quarter, 42 in a hundred, 71 in a hundred and all of it each give a new plastic for the handheld: **wood, silk, glow, brass**. Never sold, and never taken back. Somebody who does everything at home has 147 of the 319 when the light comes on, so silk, at 134, comes about six days before it. It was at half, which nobody like that reached until after the ending.
 - **All of it**: everybody is at the garden gate in the morning, each with one thing to say. It begins as you come down the path, with all of them in sight, and afterwards the line at the bottom sends you to six of them. Pat has counted. "That's everything," says Pat. "So far." Then the page says plainly what still changes: the letter on Monday, the puzzle every day, the big days, and whatever Dov has washed up. It says nothing about what is coming next, because that would be a promise. They wait for a morning that is not a big day, and come back the next one if you never went out.
 - **Nothing in it can be missed for ever.** A big day counts once you have been, whichever year and however it went. A present counts whether or not it was the right one. A neat repair can be done again. Somebody who finished a side quest, a village or their own house before there was a drawing in it is given the drawing when their village is opened.
 - A robot that does everything has all of it after about two and a half years in the village. The postcards are last, because there is only one a week.

@@ -60,6 +60,7 @@ export const stationParts: Record<string, PartWords> = {
     carry: 'the end caps',
     where: 'on the platform',
     broken: 'A bench with two sharp ends, and a notice about them. The notice is sharp as well.',
+    notYet: 'Nobody’s sat here in a while. It isn’t sharp at anybody yet.',
     asks: [
       arthur('Passengers are advised that the bench is sharp at both ends.'),
       arthur('There are no passengers, but still.'),

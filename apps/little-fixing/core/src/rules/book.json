@@ -3,8 +3,8 @@
   "gateUntil": 720,
   "shells": [
     { "id": "wood", "share": 25 },
-    { "id": "silk", "share": 50 },
-    { "id": "glow", "share": 75 },
+    { "id": "silk", "share": 42 },
+    { "id": "glow", "share": 71 },
     { "id": "brass", "share": 100 }
   ]
 }

@@ -59,8 +59,8 @@ An online order becomes a **box**: several things for one person, all wanted tog
 - **A large box is five to seven kinds of thing, and two or three of each.** There are hardly more kinds in one plastic than a large box has room for, so with one of everything they were all the same box.
 - **Everybody writes once before anybody writes twice.** There are 24 people who order things, and each village hears from them in an order of its own.
 - **The first four are small: 3, 4, 4 and then 5 things** (`boxes.first` in `village.json`), because they come in May, which is free, and to somebody who has never seen a printer's plate. The very first goes on one plate, lying down, however it is put on, so it is almost impossible to get wrong. From the second on, turning something over is always worth it.
-- One box a morning to begin with, and two from 28 repairs. One more comes once the ticket machine works and brings visitors, and one more on a Friday once the market is lit. The book holds five. A box that finds it full does not come, and there is another the next morning.
-- **Two from 28 repairs and not from 20**, as this page first said. From 20, June brought in £1,211 where it used to bring £700.
+- One box a morning to begin with, and two from 58 repairs, which is as the light comes on. One more comes once the ticket machine works and brings visitors, and two more on a Friday once the market is lit. The book holds five. A box that finds it full does not come, and there is another the next morning.
+- **Two from 58 repairs and not from 20**, as this page first said, nor from 28, as it was until step 11. From 20, June brought in £1,211 where it used to bring £700. From 28, somebody had £5,000 or more by the light and nothing to spend it on.
 - A box pays what its things sell for, all at once, when it is posted. No box has a deadline. One packed well pays no more than any other: what you get for it is the printer back sooner, and it counts towards knowing how.
 - The friends of somebody from the stall are in Monday's box, with other things in the same plastic. One who wanted another plastic is in the Monday after's.
 - Nobody is sent anything big. A big thing has a plate to itself, so there is nothing to pack.
@@ -139,7 +139,7 @@ A printer makes a plateful, so 24 of them is too many. Prices stay as they are.
 | Your shop | 8 | 4 |
 | The works, bay 1, 2, 3 | 12, 18, 24 | 5, 6, 7 |
 
-Repairs and boxes keep the first four or five busy, and the stall is the rest. **Bay 3 has room for seven and not eight.** The simulator settled it: the seventh has something on about one day in six, for somebody who buys every printer there is, and an eighth would have stood idle. A test fails if any printer a place sells is busy on fewer than one day in eight.
+Repairs and boxes keep the first four or five busy, and the stall is the rest. **Bay 3 has room for seven and not eight.** The simulator settled it: the seventh has something on about one day in six, for somebody who buys every printer there is, and an eighth would have stood idle. A test fails if any printer a place sells is busy on fewer than one day in eight, or one in ten for the very last (step 11 says why).
 
 In the works the sixth printer stands in bay 2 and the seventh in bay 3, so that each bay has something in it once it is yours (`places/stands.ts`).
 

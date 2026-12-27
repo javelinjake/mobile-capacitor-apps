@@ -107,6 +107,7 @@ export const pierParts: Record<string, PartWords> = {
     carry: 'the guard',
     where: 'on the pier',
     broken: 'A candyfloss drum with no guard. Everything near it is slightly pink.',
+    notYet: 'Nobody’s spun any yet. The pink is left over from last year.',
     asks: [
       kit('I do candyfloss now as well. It went on a dog.'),
       kit('The dog’s fine. The dog’s thrilled.'),
@@ -122,6 +123,7 @@ export const pierParts: Record<string, PartWords> = {
     carry: 'the hooks',
     where: 'up the helter-skelter',
     broken: 'A rail with nothing on it. Every mat is at the bottom, in a heap, having had a lovely time.',
+    notYet: 'There’s no queue for it today. The mats can stay in their heap.',
     asks: [
       olwen('All the mats are at the bottom of the helter-skelter.'),
       olwen('Gravity. Nobody’s bringing them up.'),

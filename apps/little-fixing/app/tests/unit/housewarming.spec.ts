@@ -9,12 +9,13 @@ import { questsAnswered } from './side-quests'
 const { here } = newGame(1)
 const ABOUT_THE_HOUSE = /^reward-|housewarming/
 
-/** Everything is done that anybody ever asked for. There is only your own house, with eight things wrong with it, and money for plastic. */
+/** Everything is done that anybody ever asked for. There is only your own house, with eight things wrong with it, and money for plastic. By now you have the bike, and get home from the works in time for six. */
 const ONLY_THE_HOUSE: Partial<Save> = {
   day: 45,
   minute: 9 * 60,
   cash: 500,
   hasTicket: true,
+  gear: ['small-printer', 'bike'],
   open: village.areas.map(({ id }) => id),
   fitted: mendedBut(),
   quests: questsAnswered(0),

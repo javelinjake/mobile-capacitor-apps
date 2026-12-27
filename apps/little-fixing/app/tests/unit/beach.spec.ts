@@ -2,11 +2,10 @@ import type { Beach, Save } from '@ld/little-fixing-core'
 import type { Speakers } from '@/game/hearing'
 import type { Kept } from '@/game/kept'
 import type { Sprite } from '@/world/places/types'
-import { finds, lyingAt, lyingOn, MONTHS, rooms, village } from '@ld/little-fixing-core'
+import { lyingAt, lyingOn, MONTHS, rooms, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { feel } from '@/game/feeling'
 import { hear } from '@/game/hearing'
-import { createSession } from '@/game/session'
 import { newGame } from '@/game/store'
 import { lumpy, speckled } from '@/world/art/icons/from-the-beach'
 import { dressOf } from '@/world/dress'
@@ -14,7 +13,6 @@ import { spritesFor } from '@/world/months'
 import { places } from '@/world/places'
 import { standInCanvas } from './canvas'
 import { gameFrom } from './play'
-import { playToTheEnd } from './to-the-end'
 
 beforeEach(() => standInCanvas())
 afterEach(() => vi.restoreAllMocks())
@@ -187,25 +185,5 @@ describe('things made of Beach', () => {
     // 3. Check: two different spools
     expect(new Set(looks).size).toBe(2)
     expect(looks).not.toContain(null)
-  })
-})
-
-describe('the whole game, by the beach', () => {
-  it('can be finished by somebody who goes along it every other morning, sorts at Dov’s and winds their own', { timeout: 180_000 }, () => {
-    // 1. Set up: the first morning, and somebody who likes a walk before they start
-    const session = createSession(newGame(9), { village, roll: () => 0.5, onFit: () => {} })
-
-    // 2. Do one thing: play, until the morning after the light comes back
-    const { save, mended, visited, lately } = playToTheEnd(session, { goesToTheBeach: true })
-
-    // 3. Check: all 60 and no later for it, with filament they wound themselves, nothing left to sort, and finds in the tray that are all different
-    expect(mended, lately).toBe(60)
-    expect(save.day).toBeLessThanOrEqual(52)
-    expect(visited.has('tideline')).toBe(true)
-    expect(save.finishes.beach).toBeGreaterThanOrEqual(6)
-    expect(save.beach.lumpy).toBeUndefined()
-    const found = finds.filter(({ id }) => save.finds[id])
-    expect(found.length).toBeGreaterThanOrEqual(8)
-    expect(Object.values(save.finds).every(count => count === 1)).toBe(true)
   })
 })

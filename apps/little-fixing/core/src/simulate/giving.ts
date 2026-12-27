@@ -5,6 +5,7 @@ import { copyKey, readCopy } from '../rules/finishes'
 import { findItem, uses } from '../rules/items'
 import { canGo } from '../rules/jobs'
 import { readyFor, seeToCard } from '../rules/notice-board'
+import { answerOddCard, hasFor, oddCardUp } from '../rules/odd-cards'
 import { givePresent, hasHadTheirs, takeAsPresent, wishers, wishOf } from '../rules/presents'
 import { printing } from '../rules/printers'
 import { FOR_THE_STALL, startSale } from '../rules/printing'
@@ -14,6 +15,13 @@ import { idlePrinters } from './plates'
 
 /** Real seconds to read a card and hand things over, and to hear what somebody says about a present. */
 export const GIVING_TAKES = { card: 10, present: 12 }
+
+/** This week’s odd card, and the answer they were after. When it is a thing, there is one ready for it or they wait until there is. */
+function oddOne(village: Village, save: Save) {
+  const card = oddCardUp(village, save)
+  const answer = card?.answers.find(({ isRight }) => isRight)
+  return card && answer ? { card, answer } : null
+}
 
 interface Wanted {
   item: string
@@ -42,7 +50,8 @@ export function startToGive(village: Village, save: Save, { givesThings }: Kind)
   if (!givesThings)
     return save
   let after = save
-  for (const wanted of [...wishes(village, save), ...save.cards]) {
+  const odd = oddOne(village, save)?.answer.takes
+  for (const wanted of [...wishes(village, save), ...save.cards, ...odd ? [odd] : []] as Wanted[]) {
     const { item, finish } = wanted
     if (finish && after.finishes[finish] < uses(findItem(village, item)))
       continue
@@ -64,7 +73,9 @@ export function thingsToGive(village: Village, save: Save, { givesThings }: Kind
   if (!givesThings)
     return []
   const cards = save.cards.filter(card => readyFor(save, card) >= card.count)
+  const odd = oddOne(village, save)
   return [
+    ...odd && hasFor(save, odd.answer) ? [{ at: 'board' as const, seconds: GIVING_TAKES.card, act: (now: Save) => answerOddCard(village, now, odd.card.id, odd.answer.id) }] : [],
     ...cards.length > 0 ? [{ at: 'board' as const, seconds: cards.length * GIVING_TAKES.card, act: (now: Save) => cards.reduce((after, { id }) => seeToCard(village, after, id), now) }] : [],
     ...wishes(village, save).flatMap(({ who, item, finish }): Errand[] => {
       const key = copyKey({ item, finish })

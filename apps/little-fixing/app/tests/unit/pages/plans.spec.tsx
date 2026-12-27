@@ -29,7 +29,7 @@ describe('the board in the post office', () => {
     expect(arePlansOut(shown().save)).toBe(true)
     expect(said).toHaveLength(12)
     expect(said[0]).toBe(`${bench.name}Built`)
-    expect(said[1]).toMatch(/£150 and 4 prints/)
+    expect(said[1]).toMatch(/£500 and 4 prints/)
     screen.getByText('1 of 12')
   })
 
@@ -46,7 +46,7 @@ describe('the board in the post office', () => {
 
     // 3. Check: the twenty has gone from you to the bench, the page says so, and it is still there to go back from
     expect([shown().save.cash, soFarOn(shown().save, 'bench').money]).toEqual([380, 20])
-    expect([...screen.getByRole('status').children].map(({ textContent }) => textContent)).toEqual(['£20 of £120', '0 of 6 prints'])
+    expect([...screen.getByRole('status').children].map(({ textContent }) => textContent)).toEqual(['£20 of £450', '0 of 6 prints'])
     press('Back')
     screen.getByRole('dialog', { name: 'The village plans' })
   })
@@ -65,13 +65,25 @@ describe('the board in the post office', () => {
 })
 
 describe('at the place where one is going up', () => {
+  it('builds one that has had all it needs since before it cost less, and asks for nothing', () => {
+    // 1. Set up: a bench from an old village, with all of it in and nobody told, and nothing in the tin
+    const { shown } = board({ cash: 0, plans: { bench: { ...benchPrinted, money: plans[0]!.money, prints: 6 } } }, 'bench')
+    expect(screen.queryByRole('radio')).toBeNull()
+
+    // 2. Do one thing: press the only thing there is to press
+    press('Build it')
+
+    // 3. Check: it is up, it cost nothing, and the page has shut to show you
+    expect([isBuilt(shown().save, 'bench'), shown().save.cash, shown().page]).toEqual([true, 0, null])
+  })
+
   it('puts in what is in your bag with the money, and shuts to show you once it is all there', () => {
     // 1. Set up: a bench with every print in your bag and no money in
-    const { shown } = board({ plans: { bench: benchPrinted } }, 'bench')
-    choose('£120')
+    const { shown } = board({ cash: 500, plans: { bench: benchPrinted } }, 'bench')
+    choose('£450')
 
     // 2. Do one thing: put it all in
-    press('Put in £120 and 6 prints')
+    press('Put in £450 and 6 prints')
 
     // 3. Check: built, with the page away and somebody saying so
     expect(isBuilt(shown().save, 'bench')).toBe(true)

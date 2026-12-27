@@ -255,6 +255,10 @@
     }
   }
   @container page ((max-width: 330px) and (max-height: 600px)) or (max-height: 420px) {
+    .lf-more:has(> .lf-written) {
+      gap: 0.375rem;
+      padding-block: 0.625rem;
+    }
     .lf-more:has(.lf-answers) {
       gap: 0.375rem;
       padding-block: 0.5rem;
@@ -280,6 +284,16 @@
   @container page (min-aspect-ratio: 1 / 1) and (max-height: 420px) {
     .lf-choices:has(.lf-answers) {
       flex-grow: 1.35;
+    }
+  }
+  /* On the smallest of those, once it is read, what it said is title enough. It is still there to be read out. */
+  @container page (min-aspect-ratio: 1 / 1) and (max-height: 380px) {
+    .lf-more:has(.lf-answers) > h1 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
     }
   }
 }

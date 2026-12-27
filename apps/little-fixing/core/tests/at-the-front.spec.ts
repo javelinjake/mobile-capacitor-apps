@@ -1,13 +1,14 @@
 import type { FrontId } from '../src/rules/at-the-front'
 import type { Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
-import { heardAbout } from '../src/play/at-the-front'
+import { heardAbout, whyNotThat } from '../src/play/at-the-front'
 import { eveningWith, frontPays, heardTonight, suits } from '../src/rules/at-the-front'
 import { copySells, readCopy } from '../src/rules/finishes'
 import { stallDay, toPutOut } from '../src/rules/haggling'
 import { salePlastic } from '../src/rules/items'
 import { closeStall } from '../src/rules/stall'
 import { village } from '../src/rules/village'
+import { frontWords } from '../src/story/at-the-front'
 import { everywhere, fitted, saveWith } from './save-with'
 
 /** A bit of everything: one in silk, a drawing of yours, somebody’s old part, something soft, and the cheap and the dear. */
@@ -120,5 +121,35 @@ describe('what you put at the front', () => {
 
     // 3. Check: the same people, after the same things
     expect(evenings).toEqual([plain, plain])
+  })
+
+  it('says why it was not that one, with something from your box that would have done, and nothing when it was right', () => {
+    // 1. Set up: every Saturday for half a year, with every wrong thing there and every right one
+    const tries = weeks.slice(2).flatMap((week) => {
+      const one = saturday(week)
+      const heard = heardTonight(village, one)!
+      return toPutOut(one).map(key => ({ one, heard, isRight: suits(village, one, heard, key), evening: eveningWith(village, one, key) }))
+    })
+
+    // 2. Do one thing: ask why not, each time
+    const told = tries.map(({ one, evening }) => whyNotThat(village, one, evening))
+
+    // 3. Check: nothing for a right one, and otherwise the reason that goes with what was heard, and a thing that suits
+    expect(tries.map(({ isRight }, index) => isRight === (told[index] === null))).not.toContain(false)
+    for (const [index, { one, heard, isRight }] of tries.entries()) {
+      if (!isRight)
+        expect([told[index]!.why, toPutOut(one).includes(told[index]!.instead), suits(village, one, heard, told[index]!.instead)]).toEqual([frontWords[heard].wrong, true, true])
+    }
+  })
+
+  it('has nothing to explain on a night when nothing was heard', () => {
+    // 1. Set up: the first two Saturdays, with a full box
+    const first = [0, 1].map(week => saturday(week))
+
+    // 2. Do one thing: ask why not
+    const told = first.map(one => whyNotThat(village, one, stallDay(village, one)))
+
+    // 3. Check: not a word
+    expect(told).toEqual([null, null])
   })
 })

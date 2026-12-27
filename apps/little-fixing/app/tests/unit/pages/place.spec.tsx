@@ -1,5 +1,5 @@
 import type { PlaceId, Save } from '@ld/little-fixing-core'
-import { village } from '@ld/little-fixing-core'
+import { pounds, village } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { openPage } from '../page'
@@ -96,7 +96,7 @@ describe('somewhere bigger to work', () => {
     const { shown } = at(id, { cash: costs, place: before.id })
 
     // 2. Do one thing: buy it
-    press(`Buy it, £${costs}`)
+    press(`Buy it, ${pounds(costs)}`)
 
     // 3. Check: you work there now, with nothing left
     expect([shown().save.place, shown().save.cash]).toEqual([id, 0])

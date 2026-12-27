@@ -25,7 +25,11 @@ function only(id: PlanId, stage: Stage): Save['plans'] {
 const EVERY_ROOM = Object.keys(places) as RoomId[]
 /** Everything that shows in the village, and as what. */
 const seenIn = (save: Save, isCalm = false) => EVERY_ROOM.flatMap(room => places[room].sprites.map(sprite => `${room} ${sprite.name} ${sprite.now ? sprite.now(at(save, 0, isCalm)) : 'always'}`)).filter(line => !line.endsWith(' null'))
-const added = (save: Save, to: Save) => seenIn(save, true).filter(line => !seenIn(to, true).includes(line))
+/** The village it is held up against is only looked at once, because that is every room there is. */
+function added(save: Save, to: Save): string[] {
+  const before = new Set(seenIn(to, true))
+  return seenIn(save, true).filter(line => !before.has(line))
+}
 
 describe('how the village plans are drawn', () => {
   it.each(plans.map(({ id }) => id))('looks different with pegs in, half built and done: %s', (id) => {

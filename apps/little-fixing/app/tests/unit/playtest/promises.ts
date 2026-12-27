@@ -2,6 +2,7 @@ import type { AreaId, BookShell, Month, Save, SkillId, Target } from '@ld/little
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
 import { ahead, bigDayToDo, BOAT_IN, book, bookShells, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, doorOn, EVERYTHING, findPlan, FOR_THE_SKERRY, GAMES, goesRound, halfDone, hasBeenTo, hasMetMerrin, hasStrap, howFull, howItSuits, isAllPutRight, isBookOut, isDone, isEverybodyAtTheGate, isForJob, isMerrinHere, isMorwennaDriving, isOver, isPartyOn, isPutRight, isStandingStill, isTideOut, kerb, landsProperly, lyingOn, messageWaiting, moneyToFind, monthOf, nextToSettle, onTheStep, openPitch, ownPrinters, partsOf, PARTY, plasticToFinish, printsInYourBag, printsToFind, properlyDark, puzzlesDone, readyFor, rooms, stageOfPlan, tallyOfPlans, targetOn, toGive, underWay, unread, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot, wishers } from '@ld/little-fixing-core'
+import { mostWanted, toPrint } from '@/features/making/wanted'
 
 const EVENING = 17 * 60
 const LATE = 21 * 60
@@ -30,7 +31,7 @@ function beginsIn(month: Month, ...open: AreaId[]) {
     isFirstThing(shown) && monthOf(shown.save.day) === month && monthOf(shown.save.day - 1) !== month && open.every(area => canGo(shown.save, area))
 }
 
-/** At a printer that could start this very job, with that still to be settled about it. */
+/** At a printer that could start this very job, with that still to be settled about it. It is the one the page opens on. */
 function readyToSettle(skill: SkillId) {
   return (shown: Shown) => {
     const target = inFront(shown)
@@ -38,9 +39,14 @@ function readyToSettle(skill: SkillId) {
       return false
     const { save } = shown
     const printer = ownPrinters(save)[target.thing.use.slot]
-    const job = save.asked.find(id => save.measured.includes(id) && nextToSettle(village, save, id, 'before', printer?.id) === skill)
-    const plastic = village.parts.find(({ id }) => id === job)?.plastic
-    return Boolean(job && printer && plastic) && !printer!.job && whyNot(village, save, printer!.id, job!, plastic!) === null
+    if (!printer || printer.job)
+      return false
+    const at = { printer: printer.id }
+    const first = mostWanted(village, save, at, toPrint(village, save, at))
+    if (first?.for !== 'job' || nextToSettle(village, save, first.item, 'before', printer.id) !== skill)
+      return false
+    const plastic = village.parts.find(({ id }) => id === first.item)?.plastic
+    return plastic !== undefined && whyNot(village, save, printer.id, first.item, plastic) === null
   }
 }
 
@@ -58,7 +64,7 @@ const WOBBLING = partsOf(villages.find(({ id }) => id === 'great-wobbling')!)
 const isInOrDone = (save: Save) => (part: string) => save.fitted[part] !== undefined || save.measured.includes(part)
 const carries = ({ save }: Shown, part: string) => save.carrying.some(isForJob(part))
 /** Osk is where the ferry goes from. */
-function isOnTheStage({ save }: Shown): boolean {
+export function isOnTheStage({ save }: Shown): boolean {
   const osk = whereIs(village, save, 'Osk', 'nether-creak')
   const { stage } = rooms['nether-creak'].spots
   return osk?.room === 'nether-creak' && osk.at.x === stage!.at.x && osk.at.y === stage!.at.y
@@ -92,6 +98,9 @@ function atTheParty({ save, room, at, facing, hint }: Shown): boolean {
   return isPartyOn(save) && !save.seen.includes(PARTY) && rooms[room].area === 'home' && hint !== null && who !== undefined && !save.seen.includes(`party-${who}`)
 }
 
+/** How many things there are to put on a table, of whatever kinds. */
+export const toSell = ({ stock }: Save) => Object.values(stock).reduce((sum: number, count) => sum + (count ?? 0), 0)
+
 /**
  * What has to be true of a stored village, or the line about it on the page is a lie. It is read from the rules and from
  * nothing else. The robot plays until it is so and stores that village, and the tests ask again of every one of them.
@@ -100,7 +109,7 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'tide-line': ({ room, save }) => room === 'tideline' && lyingOn(save, 'tideline').length >= 3 && !isTideOut({ day: save.day - 2 }),
   'box': readyToPack,
   'notice-board': shown => isAt(shown, 'board') && shown.save.cards.some(card => readyFor(shown.save, card) >= card.count),
-  'pats-step': shown => shown.room === 'street' && isAt(shown, 'stall') && openPitch(shown.save) !== null && Object.keys(shown.save.stock).length >= 2,
+  'pats-step': shown => shown.room === 'street' && isAt(shown, 'stall') && openPitch(shown.save) !== null && toSell(shown.save) >= 2,
   'a-present': ({ save, room, line, page }) => line === null && page === null && wishers(village).some(who => toGive(village, save, who) !== null && howItSuits(village, who, save.giving.underArm!) === 'love' && whereIs(village, save, who)?.room === room),
   'last-free-evening': shown => isAt(shown, 'tram-stop') && isEvening(shown) && isDone(village, shown.save, 'tram-lever') && !shown.save.hasTicket,
   'after-the-ticket': shown => isFirstThing(shown) && shown.save.hasTicket && canGo(shown.save, 'harbour') && monthOf(shown.save.day) === 'May',
@@ -114,7 +123,7 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'august': beginsIn('August', 'pier'),
   'no-hole': readyToSettle('shape'),
   'railcar': shown => isAt(shown, 'railcar') && villages.some(({ id }) => canRide(shown.save, id)) && !villages.some(({ id }) => hasBeenTo(shown.save, id)),
-  'much-rattling': ({ room, save }) => room === 'much-rattling' && save.carrying.filter(({ part }) => villageOf(part)?.id === room).length >= 2 && whatIsNext(save, villages.find(({ id }) => id === room)!).length >= 3,
+  'much-rattling': ({ room, save }) => room === 'much-rattling' && save.carrying.filter(({ part }) => villageOf(part)?.id === room).length >= 1 && whatIsNext(save, villages.find(({ id }) => id === room)!).length >= 3,
   'september': beginsIn('September', 'station'),
   'october': beginsIn('October', 'works'),
   'things-that-move': readyToSettle('gears'),

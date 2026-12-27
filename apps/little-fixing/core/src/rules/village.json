@@ -55,28 +55,28 @@
     {
       "id": "shop",
       "name": "Your shop",
-      "costs": 500,
+      "costs": 300,
       "printers": 4,
       "area": "street"
     },
     {
       "id": "works-1",
       "name": "The works, bay 1",
-      "costs": 500,
+      "costs": 350,
       "printers": 5,
       "area": "works"
     },
     {
       "id": "works-2",
       "name": "The works, bay 2",
-      "costs": 700,
+      "costs": 400,
       "printers": 6,
       "area": "works"
     },
     {
       "id": "works-3",
       "name": "The works, bay 3",
-      "costs": 900,
+      "costs": 1200,
       "printers": 7,
       "area": "works"
     }
@@ -169,14 +169,14 @@
     {
       "id": "travelling-printer",
       "name": "Travelling printer",
-      "costs": 150,
+      "costs": 250,
       "soldBy": "Dov",
       "goodFor": "Plugs in at a workbench. An hour at most, and slower"
     },
     {
       "id": "bike",
       "name": "Bike",
-      "costs": 180,
+      "costs": 300,
       "soldBy": "Dov",
       "goodFor": "Carry {carries} things, and get there faster"
     }
@@ -273,9 +273,9 @@
     },
     "boxes": {
       "aDay": 1,
-      "secondFromParts": 28,
+      "secondFromParts": 58,
       "withVisitors": 1,
-      "onMarketDay": 1,
+      "onMarketDay": 2,
       "bookHolds": 5,
       "first": [3, 4, 4, 5],
       "small": { "fewest": 4, "most": 7 },
@@ -850,7 +850,7 @@
       "pays": 18,
       "sells": 11,
       "block": [2, 2, 1],
-      "from": 30,
+      "from": 26,
       "needs": [
         "hatch-catch"
       ],
@@ -906,7 +906,7 @@
       "pays": 20,
       "sells": 12,
       "block": [2, 2, 2],
-      "from": 17,
+      "from": 15,
       "skills": ["fit"],
       "fit": "stays",
       "fitClue": "They go in for good. A plug that comes out is, strictly speaking, not a plug.",
@@ -1048,7 +1048,7 @@
       "pays": 24,
       "sells": 9,
       "block": [2, 2, 2],
-      "from": 11,
+      "from": 14,
       "skills": ["fit"],
       "fit": "stays",
       "fitClue": "Once they’re on, they stay put. People in a queue pick at things.",
@@ -1151,7 +1151,7 @@
       "big": true,
       "pays": 28,
       "sells": 21,
-      "from": 23,
+      "from": 21,
       "skills": ["layer"],
       "needs": [
         "water-butt-tap"
@@ -1178,6 +1178,7 @@
       ],
       "minutes": 55,
       "big": false,
+      "from": 11,
       "pays": 30,
       "sells": 11,
       "block": [3, 2, 2],
@@ -1239,7 +1240,7 @@
       "pays": 22,
       "sells": 10,
       "block": [3, 1, 1],
-      "from": 14,
+      "from": 11,
       "needs": [
         "hive-spacers"
       ],
@@ -1419,7 +1420,7 @@
       "pays": 26,
       "sells": 24,
       "block": [3, 2, 2],
-      "from": 31,
+      "from": 35,
       "skills": ["fit", "way"],
       "fit": "turns",
       "fitClue": "It swings open, and it swings shut. It’s the only thing he looks forward to.",
@@ -1481,7 +1482,7 @@
       "sells": 16,
       "block": [4, 1, 1],
       "plate": [[4, 1, 1], [4, 1, 1], [4, 1, 1], [4, 1, 1], [2, 2, 1], [2, 2, 1]],
-      "from": 34,
+      "from": 33,
       "skills": ["plate"],
       "needs": [
         "hook-a-duck-rings"
@@ -1539,6 +1540,7 @@
       ],
       "minutes": 60,
       "big": false,
+      "from": 23,
       "pays": 22,
       "sells": 12,
       "block": [3, 2, 1],
@@ -1566,6 +1568,7 @@
       ],
       "minutes": 50,
       "big": false,
+      "from": 19,
       "pays": 18,
       "sells": 8,
       "block": [3, 1, 1],
@@ -1707,6 +1710,7 @@
       ],
       "minutes": 50,
       "big": false,
+      "from": 25,
       "pays": 18,
       "sells": 7,
       "block": [2, 2, 2],
@@ -1774,7 +1778,7 @@
       "pays": 20,
       "sells": 14,
       "block": [2, 2, 1],
-      "from": 44,
+      "from": 40,
       "skills": ["shape"],
       "needs": [
         "signal-lever-cap"
@@ -1931,7 +1935,7 @@
       "big": true,
       "pays": 0,
       "sells": 30,
-      "from": 38,
+      "from": 37,
       "skills": ["gears"],
       "needs": [
         "works-door-crank"
@@ -1997,7 +2001,7 @@
       "big": true,
       "pays": 60,
       "sells": 32,
-      "from": 40,
+      "from": 39,
       "skills": ["gears", "layer"],
       "needs": [
         "telescope-focus-knob"
@@ -2025,7 +2029,7 @@
       "sells": 5,
       "block": [2, 2, 1],
       "plate": [[3, 2, 1], [3, 2, 1], [3, 2, 1], [3, 2, 1]],
-      "from": 43,
+      "from": 42,
       "skills": ["plate"],
       "needs": [
         "missing-f",

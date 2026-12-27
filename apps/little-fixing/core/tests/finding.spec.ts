@@ -229,7 +229,7 @@ describe('talking to somebody about what you found', () => {
 describe('where they are when you have found it', () => {
   it('is beside it, for the few who only ever speak of it there', () => {
     // 1. Set up: the pier is open, Kit had something mended yesterday, and you have found the candyfloss drum, or not
-    const save = saveWith({ day: 12, minute: 600, place: 'garage', hasTicket: true, open: everywhere.slice(0, 5), fitted: fitted('gate-handle', 'tram-lever', 'crane-switch', 'reel-handle', 'salt-shaker-lid', 'big-wheel-gear'), lastFitted: { Kit: 11 } })
+    const save = saveWith({ day: 26, minute: 600, place: 'garage', hasTicket: true, open: everywhere.slice(0, 5), fitted: fitted('gate-handle', 'tram-lever', 'crane-switch', 'reel-handle', 'salt-shaker-lid', 'big-wheel-gear'), lastFitted: { Kit: 25 } })
 
     // 2. Do one thing: look for Kit each time
     const at = [save, takeOn(village, save, 'candyfloss-guard')].map(each => whereIs(village, each, 'Kit')?.room)

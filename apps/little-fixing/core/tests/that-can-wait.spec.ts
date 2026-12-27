@@ -33,7 +33,7 @@ function withQuests(day: number, ids: string[], more: Partial<Save> = {}): Save 
 describe('a box that nobody can start on yet', () => {
   it('is what the line at the bottom is about, and not that nobody needs anything', () => {
     // 1. Set up: an empty Monday with a box in the book and the only printer busy until 9:11, the same with none of the right plastic and no money, and with all of the box on the printer
-    const waiting = nothingLeft(8, ['queue-post-tops'], { boxes: [box], printers: [busy(131)] })
+    const waiting = nothingLeft(8, ['water-butt-tap'], { boxes: [box], printers: [busy(131)] })
     const spools = { PLA: 0, PETG: 3, TPU: 0, ASA: 0, Nylon: 0 }
     const short = { ...waiting, spools, cash: 0, printers: [{ ...busy(0), job: null }] }
     const printing = { ...waiting, printers: [{ ...busy(0), job: { part: 'gate-handle', plastic: 'PLA' as const, left: 60, takes: 60, for: 'box-1' } }] }
@@ -48,7 +48,7 @@ describe('a box that nobody can start on yet', () => {
 
   it('still lets you sleep in, and the bed and the calendar say that it will keep', () => {
     // 1. Set up: that Monday, with the box and without it. What is on the printer is spoken for, or it would be something for Wednesday’s table in the lane
-    const saves = [[box, spokenFor], [spokenFor]].map(boxes => nothingLeft(8, ['queue-post-tops'], { boxes, printers: [forABox(131)] }))
+    const saves = [[box, spokenFor], [spokenFor]].map(boxes => nothingLeft(8, ['water-butt-tap'], { boxes, printers: [forABox(131)] }))
 
     // 2. Do one thing: look at the bed and at today
     const until = saves.map(save => sleepsInUntil(village, save)!)
@@ -66,7 +66,7 @@ describe('a box that nobody can start on yet', () => {
     // None of it is for a stall, or there would be something for Wednesday’s table in the lane
     const things = [0, 1].map((x): OnPlate => ({ item: 'cable-clips', for: 'box-1', x, y: 0, block: [1, 1, 1] }))
     const boxes = [boxOf('box-1', ['cable-clips', 'cable-clips']), spokenFor]
-    const waiting = nothingLeft(8, ['queue-post-tops'], { boxes, plates: [{ id: 'plate-1', kind: 'small', plastic: 'PLA', things }], printers: [forABox(131)] })
+    const waiting = nothingLeft(8, ['water-butt-tap'], { boxes, plates: [{ id: 'plate-1', kind: 'small', plastic: 'PLA', things }], printers: [forABox(131)] })
     const short = { ...waiting, boxes: boxes.slice(0, 1), spools: { ...waiting.spools, PLA: 1 }, cash: 0, printers: [{ ...busy(0), job: null }] }
 
     // 2. Do one thing: read the line at the bottom both times
@@ -81,7 +81,7 @@ describe('a box that nobody can start on yet', () => {
 describe('something at home that you have heard go', () => {
   it('keeps until you have had a look, and the bed and the line at the bottom both know about it', () => {
     // 1. Set up: an empty Monday when you heard the lid of the kettle go some mornings ago, and the same with it mended
-    const mended = nothingLeft(8, ['queue-post-tops'], { seen: [...everyScene, 'heard-kettle-lid-knob'] })
+    const mended = nothingLeft(8, ['water-butt-tap'], { seen: [...everyScene, 'heard-kettle-lid-knob'] })
     const { 'kettle-lid-knob': _, ...fitted } = mended.fitted
     const saves = [{ ...mended, fitted }, mended]
 

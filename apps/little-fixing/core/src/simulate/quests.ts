@@ -14,7 +14,7 @@ const SECONDS: Record<Exclude<Step['kind'], 'make'> | 'notNow', number> = { hear
 const partOf = ({ steps }: Quest) => steps.flatMap(step => step.kind === 'make' ? [step.part] : [])[0]!
 
 /** Nobody in here stops for a scene, so by the day a quest needs one it has been watched. */
-const watched = (village: Village, save: Save): Save => ({ ...save, seen: [...save.seen, ...village.quests.list.flatMap(({ seen = [] }) => seen)] })
+export const watched = (village: Village, save: Save): Save => ({ ...save, seen: [...save.seen, ...village.quests.list.flatMap(({ seen = [] }) => seen)] })
 
 export function questErrands(village: Village, save: Save, { quests }: Kind): Errand[] {
   if (!quests)

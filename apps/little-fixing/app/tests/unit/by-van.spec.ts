@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Kept } from '@/game/kept'
-import { PATS_VAN, rooms, village } from '@ld/little-fixing-core'
+import { finds, PATS_VAN, rooms, village } from '@ld/little-fixing-core'
 import { beforeEach, describe, expect, it } from 'vitest'
 import { createSession } from '@/game/session'
 import { newGame } from '@/game/store'
@@ -86,14 +86,14 @@ describe('the finishes on your shelf', () => {
   })
 })
 
-describe('the whole game, by van', () => {
-  it('can be finished by somebody who sends for their filament and waits for the morning', { timeout: 180_000 }, () => {
-    // 1. Set up: the first morning, and somebody who would sooner fill in a slip than walk to a counter
+describe('the whole game, by van and by the beach', () => {
+  it('can be finished by somebody who sends for their filament and waits for the morning, goes along the beach every other one, sorts at Dov’s and winds their own', { timeout: 180_000 }, () => {
+    // 1. Set up: the first morning, and somebody who would sooner fill in a slip than walk to a counter, and likes a walk before they start
     const session = createSession(newGame(6), { village, roll: () => 0.5, onFit: () => {} })
 
     // 2. Do one thing: play, until the morning after the light comes back, and then that day out: a parcel that came with the light has waited for it
-    const { save, mended, leastCash, parcels, lately } = playToTheEnd(session, { ordersByVan: true })
-    const robot = createRobot(session, { ordersByVan: true })
+    const { save, mended, leastCash, parcels, visited, lately } = playToTheEnd(session, { ordersByVan: true, goesToTheBeach: true })
+    const robot = createRobot(session, { ordersByVan: true, goesToTheBeach: true })
     for (let turn = 0; turn < 300 && robot.save().day === save.day; turn++)
       robot.doSomething()
 
@@ -105,5 +105,12 @@ describe('the whole game, by van', () => {
     expect(robot.save().deliveries.filter(({ day }) => day <= save.day)).toEqual([])
     expect(save.day).toBeGreaterThanOrEqual(43)
     expect(save.day).toBeLessThanOrEqual(52)
+    // Filament they wound themselves, nothing left to sort, and finds in the tray that are all different
+    expect(visited.has('tideline')).toBe(true)
+    expect(save.finishes.beach).toBeGreaterThanOrEqual(6)
+    expect(save.beach.lumpy).toBeUndefined()
+    const found = finds.filter(({ id }) => save.finds[id])
+    expect(found.length).toBeGreaterThanOrEqual(8)
+    expect(Object.values(save.finds).every(count => count === 1)).toBe(true)
   })
 })

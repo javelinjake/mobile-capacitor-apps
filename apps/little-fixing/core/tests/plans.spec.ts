@@ -113,7 +113,7 @@ describe('putting something in', () => {
   })
 
   it('offers a few handfuls worth the walk, and all it needs or all you have, and never an amount twice', () => {
-    // 1. Set up: a bench that needs £120, with plenty of money, with £50 and with none, and a plinth that needs thousands
+    // 1. Set up: a bench that needs £450, with plenty of money, with £50 and with none, and a plinth that needs thousands
     const saves = [9000, 50, 0].map(cash => begun(bench, morning({ cash })))
     const plinth = plans.at(-1)!
 
@@ -121,7 +121,7 @@ describe('putting something in', () => {
     const amounts = [...saves.map(save => amountsFor(save, bench.id)), amountsFor(begun(plinth), plinth.id)]
 
     // 3. Check: the last is always the most it can take, and nobody is asked about £20 for the dear one
-    expect(amounts).toEqual([[20, 50, 100, 120], [20, 50], [], [50, 100, 500, plinth.money]])
+    expect(amounts).toEqual([[20, 50, 100, bench.money], [20, 50], [], [50, 100, 500, plinth.money]])
   })
 
   it('never uses a print somebody ordered, and an order never uses one that is for a plan', () => {
@@ -193,8 +193,8 @@ describe('putting something in', () => {
     const save = printAll(begun(vane), vane)
 
     // 2. Do one thing: put in half of the money, and then all the rest
-    const half = putInto(save, vane.id, { money: 75 })
-    const all = putInto(half.save, vane.id, { money: 75, prints: 4 })
+    const half = putInto(save, vane.id, { money: vane.money / 2 })
+    const all = putInto(half.save, vane.id, { money: vane.money / 2, prints: 4 })
 
     // 3. Check: only the last says anything
     expect(half.says).toEqual([])
@@ -364,9 +364,38 @@ describe('a stored village', () => {
 
     // 3. Check: the bench is as it was, the vane has no more than it needs, and there is no moat
     expect(soFarOn(after, 'bench')).toMatchObject({ money: 40, prints: 2 })
-    expect(soFarOn(after, 'vane')).toMatchObject({ money: 150, prints: 4 })
+    expect(soFarOn(after, 'vane')).toMatchObject({ money: plans[1]!.money, prints: 4 })
     expect(Object.keys(after.plans)).toEqual(['bench', 'vane'])
     expect(printsInYourBag(after, plans[0]!)).toBe(0)
+  })
+
+  it.each(['stones', 'bandstand', 'path', 'small-village', 'plinth'] as const)('builds the %s, begun when it cost more, for nothing once all it needs now is in it', (id) => {
+    // 1. Set up: every print and £1,600 in, which was not enough when it was stored and is now, and not a penny left
+    const plan = plans.find(one => one.id === id)!
+    const old = morning({ cash: 0, plans: { [id]: { money: 1600, prints: printsFor(plan), made: plan.pieces, ...(plan.choices ? { choice: plan.choices[0] } : {}) } } })
+    const waiting = opened(old)
+
+    // 2. Do one thing: ask for it to be built, with nothing to put in
+    const { save: after, says } = putInto(waiting, id, {})
+
+    // 3. Check: it was not up until then, it is now, somebody says so, and nobody paid for it
+    expect(isBuilt(waiting, id)).toBe(false)
+    expect(soFarOn(after, id)).toMatchObject({ money: plan.money, prints: printsFor(plan), day: after.day })
+    expect(says.length).toBeGreaterThan(0)
+    expect([after.cash, after.today]).toEqual([0, waiting.today])
+  })
+
+  it('does not build one that is a pound or a print short because somebody asks with nothing in their hands', () => {
+    // 1. Set up: the bench with £1 to find, and with one print to find
+    const bench = plans[0]!
+    const short = [{ money: bench.money - 1, prints: printsFor(bench) }, { money: bench.money, prints: printsFor(bench) - 1 }]
+    const saves = short.map(so => morning({ plans: { bench: so } }))
+
+    // 2. Do one thing: put nothing into each
+    const after = saves.map(save => putInto(save, 'bench', {}).save)
+
+    // 3. Check: the very same village, both times
+    expect(after.map((save, index) => save === saves[index])).toEqual([true, true])
   })
 })
 

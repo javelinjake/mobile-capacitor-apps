@@ -43,7 +43,7 @@ describe('money', () => {
     const tries: [number, (save: Save) => Save][] = [
       [34, save => buySpool(village, save, 'Nylon')],
       ...village.gear.map(({ id }): [number, (save: Save) => Save] => [gearCosts(village, rich, id), save => buyGear(village, save, id)]),
-      [500, save => buyPlace(village, save, 'shop')],
+      [village.places.find(({ id }) => id === 'shop')!.costs, save => buyPlace(village, save, 'shop')],
     ]
 
     // 2. Do one thing: try to buy it, both ways
@@ -207,9 +207,9 @@ describe('buying a backpack or a bike', () => {
     const backpack = buyGear(village, save, 'backpack')
     const bike = buyGear(village, backpack, 'bike')
 
-    // 3. Check: one, four, eight, for £225
+    // 3. Check: one, four, eight, for £345
     expect([save, backpack, bike].map(({ canCarry }) => canCarry)).toEqual([1, 4, 8])
-    expect([bike.gear, save.cash - bike.cash]).toEqual([['backpack', 'bike'], 225])
+    expect([bike.gear, save.cash - bike.cash]).toEqual([['backpack', 'bike'], 345])
   })
 
   it('happens once each, and not at all when you can already carry that much', () => {

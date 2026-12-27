@@ -123,10 +123,13 @@ describe('a save from before there were boxes', () => {
     // 2. Do one thing: play on until all of those boxes have gone, and add up what was paid as each went
     let paid = 0
     let last = now
-    const end = play(now, ({ boxes }) => !boxes.some(({ id }) => ids.includes(id)), now.day + 30, undefined, (save) => {
+    const count = (save: Save) => {
       paid += last.boxes.filter(({ id }) => ids.includes(id) && !save.boxes.some(box => box.id === id)).reduce((sum, box) => sum + boxPays(box), 0)
       last = save
-    })
+    }
+    const end = play(now, ({ boxes }) => !boxes.some(({ id }) => ids.includes(id)), now.day + 30, undefined, count)
+    // The last of them can go overnight.
+    count(end)
 
     // 3. Check: every box was printed, posted and paid for
     expect(end.boxes.filter(({ id }) => ids.includes(id))).toEqual([])

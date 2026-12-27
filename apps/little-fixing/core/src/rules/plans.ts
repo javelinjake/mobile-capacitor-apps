@@ -45,6 +45,9 @@ export function stageOfPlan(save: HasPlans, id: PlanId): PlanStage | null {
 export const moneyToFind = (save: HasPlans, plan: Plan): number => plan.money - soFarOn(save, plan.id).money
 export const printsToFind = (save: HasPlans, plan: Plan): number => printsFor(plan) - soFarOn(save, plan.id).prints
 
+/** All it needs is in it. One begun when it cost more can be opened like that, with nothing left to do but build it. */
+export const isAllIn = (save: HasPlans, plan: Plan): boolean => moneyToFind(save, plan) <= 0 && printsToFind(save, plan) <= 0
+
 const countMade = ({ made = {} }: PlanSoFar) => Object.values(made).reduce((sum, count) => sum + count, 0)
 /** Printed, in your bag, and not put in yet. */
 export const printsInYourBag = (save: HasPlans, { id }: Plan): number => countMade(soFarOn(save, id)) - soFarOn(save, id).prints
@@ -75,8 +78,8 @@ export function turnPlan(save: Save, id: PlanId, turn: PlanTurn): Save {
 export const isToBeChosen = (save: HasPlans, { id, choices }: Plan): boolean => choices !== undefined && soFarOn(save, id).choice === undefined
 
 /**
- * Puts some in: as much of it as you have, and never more than it needs. The very same save when that is nothing. With the
- * last of it in, it is built, today and for good.
+ * Puts some in: as much of it as you have, and never more than it needs. With the last of it in, it is built, today and for
+ * good, and so is one that had it all in already. The very same save when there is nothing to put in and more to find.
  */
 export function putIn(save: Save, id: PlanId, { money = 0, prints = 0 }: { money?: number, prints?: number }, name: string): Save {
   const plan = findPlan(id)
@@ -84,7 +87,7 @@ export function putIn(save: Save, id: PlanId, { money = 0, prints = 0 }: { money
     return save
   const pounds = Math.max(0, Math.floor(Math.min(money, save.cash, moneyToFind(save, plan))))
   const things = Math.max(0, Math.floor(Math.min(prints, printsInYourBag(save, plan))))
-  if (pounds === 0 && things === 0)
+  if (pounds === 0 && things === 0 && !isAllIn(save, plan))
     return save
   const before = soFarOn(save, id)
   const after = { money: before.money + pounds, prints: before.prints + things }

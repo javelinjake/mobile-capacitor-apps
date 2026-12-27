@@ -6,6 +6,8 @@ import { createRobot } from './robot'
 
 /** The last thing the story does, the morning after the light comes back. */
 const THE_END = 'the-bolt'
+/** The first morning of it. Both of the first two big days are over by then. */
+const THIRD_WEEK = 15
 
 /** Plays until the morning after the light comes back, and says how it went. If the robot gets stuck, so does this, with the last few things it did. */
 export function playToTheEnd(session: Session, options: RobotOptions = {}) {
@@ -16,6 +18,7 @@ export function playToTheEnd(session: Session, options: RobotOptions = {}) {
   let leastCash = Number.POSITIVE_INFINITY
   let mostJobs = 0
   const parcels = new Set<string>()
+  let inTwoWeeks = 0
   // The light never waits for a village, and nor does the last village stop because the light is on.
   const isFinished = () => save().seen.includes(THE_END) && (!options.goesDownTheLine || villages.every(({ id }) => save().seen.includes(`${id}-mended`)))
   for (let turn = 0; turn < 6000 && !isFinished() && save().day < 60; turn++) {
@@ -32,8 +35,10 @@ export function playToTheEnd(session: Session, options: RobotOptions = {}) {
       throw new Error(`The save would not open again: ${read.reason === 'invalid' ? read.detail : read.reason}\n${diary.slice(-4).join('\n')}`)
     expect(read.value).toEqual(JSON.parse(written))
     leastCash = Math.min(leastCash, save().cash)
+    if (save().day < THIRD_WEEK)
+      inTwoWeeks = Object.keys(save().fitted).length
     mostJobs = Math.max(mostJobs, save().asked.length)
     save().deliveries.forEach(({ id, day }) => parcels.add(`${id} ${day}`))
   }
-  return { save: save(), mended: mended(), mendedAway: mendedAway(), leastCash, mostJobs, visited, played, parcels: parcels.size, lately: `${diary.slice(-12).join('\n')}\nbuying ${wanting().join()}\n` }
+  return { save: save(), mended: mended(), mendedAway: mendedAway(), leastCash, mostJobs, inTwoWeeks, visited, played, parcels: parcels.size, lately: `${diary.slice(-12).join('\n')}\nbuying ${wanting().join()}\n` }
 }

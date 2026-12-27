@@ -29,7 +29,7 @@
     {
       "id": "swap-shelf",
       "who": "Pat",
-      "from": 11,
+      "from": 9,
       "steps": [{ "kind": "hear" }, { "kind": "look", "at": "box-of-books" }, { "kind": "choose" }, { "kind": "make", "part": "shelf-brackets" }],
       "answers": ["post-office", "gate"],
       "things": [
