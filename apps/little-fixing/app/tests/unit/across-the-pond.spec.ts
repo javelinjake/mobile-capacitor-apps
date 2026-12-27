@@ -79,7 +79,7 @@ describe('the ferry', () => {
     })
 
     // 3. Check: only the first of them went anywhere but straight over
-    expect(turns).toEqual([14, 0])
+    expect(turns).toEqual([20, 0])
   })
 
   it.each([[['about-a-gate'], FERRY.short], [['about-a-gate', 'the-other-bank'], 0]])('stops short of the mill until the two banks are speaking: %j', (seen, short) => {
@@ -166,6 +166,71 @@ describe('the ferry', () => {
     expect(halfWay!.osk!.x).toBeGreaterThan(260)
     expect(osk().x).toBeGreaterThan(25)
     expect(osk().y).toBeLessThan(13)
+  })
+
+  it.each([13.5, 16.5, 19.5, 22])('brings Osk by water whatever Osk was doing when the flag went up: %d o’clock', (hour) => {
+    // 1. Set up: Osk at a jigsaw, at the oars, counting frogs or in for the night, and you by the mill with the last clip
+    const { session, pass, listen } = gameFrom(morning(others('mill-wheel', 'mill-wheel-paddles', 'flag-clips'), { minute: hour * 60 }), { room: 'nether-creak', at: { x: 33, y: 6 }, facing: 'up' })
+
+    // 2. Do one thing: the flag goes up, and you watch until somebody speaks
+    session.act(save => ({ save: { ...save, fitted: { ...save.fitted, ...goneIn(['flag-clips'], save.day) } }, says: [{ who: null, words: 'Up it goes.' }], fitted: 'flag-clips' }))
+    pass(1)
+    listen()
+    const dry: string[] = []
+    let isSeenOnTheWater = false
+    for (let step = 0; step < 80 && !session.getShown().line; step++) {
+      pass(0.1)
+      isSeenOnTheWater ||= (session.crossing.afloat?.osk ?? 0) === 1
+      const { at } = session.actors.find(({ who }) => who === 'Osk')!
+      if (!isSeenOnTheWater && at.x !== creak.spots.stage!.at.x)
+        dry.push(`${at.x},${at.y}`)
+    }
+
+    // 3. Check: Osk came on the ferry, was on no path before that, and then it began
+    expect(isSeenOnTheWater).toBe(true)
+    expect(dry).toEqual([])
+    expect(session.getShown().line?.words).toContain('The ferry has come right up')
+  })
+
+  it('has you stand and watch while Osk comes over to make it up, and cannot be called away from under them', () => {
+    // 1. Set up: the flag up, Osk half way over, and you beside the ferry’s other landing stage
+    const { session, pass, listen, shown } = gameFrom(morning(others('mill-wheel', 'mill-wheel-paddles', 'flag-clips')), { room: 'nether-creak', at: MILL.at, facing: 'left' })
+    session.act(save => ({ save: { ...save, fitted: { ...save.fitted, ...goneIn(['flag-clips'], save.day) } }, says: [], fitted: 'flag-clips' }))
+    pass(3)
+    const halfWay = [session.crossing.afloat?.osk, session.crossing.isOskComing, session.crossing.noise]
+
+    // 2. Do one thing: ask for the ferry, and try to walk off
+    session.pressA()
+    session.hold('test', 'down')
+    pass(0.5)
+    session.hold('test', null)
+    pass(5.5)
+    const heard = listen()
+
+    // 3. Check: you heard it being wound over, Osk landed, the two of them spoke, and you are where you were
+    expect(halfWay).toEqual([1, true, 'winding'])
+    expect(session.crossing.isOskComing).toBe(false)
+    expect(heard).toContain('Sorry!')
+    expect(shown().at).toEqual(MILL.at)
+  })
+
+  it('has everybody on it facing every way in turn as it goes round, and not when it goes straight', () => {
+    // 1. Set up: the ferry before the oar’s collar, and after it
+    const faced = [[], ['oar-collar']].map((parts) => {
+      const { session, pass } = from(HOME, morning(parts))
+
+      // 2. Do one thing: go across, and watch which way you are turned
+      session.pressA()
+      const ways = new Set<string>()
+      for (let step = 0; step < 80; step++) {
+        pass(0.1)
+        ways.add(aboard(session.crossing.afloat)?.turned ?? 'ahead')
+      }
+      return [...ways]
+    })
+
+    // 3. Check: once round, in order, and then never again
+    expect(faced).toEqual([['ahead', 'right', 'down', 'left', 'up'], ['ahead']])
   })
 
   it('never leaves you on the water if the game is put away half way over', () => {

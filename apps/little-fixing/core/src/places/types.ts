@@ -56,6 +56,8 @@ export type Use
     | { kind: 'for-sale', place: PlaceId }
   /** Something to look at or pick up for a side quest, by the quest it is in. */
     | { kind: 'quest', quest: string }
+  /** Something put out for a big day, by the day it is for and its own id in that day’s set-up. */
+    | { kind: 'big-day', day: string, thing: string }
     | { kind: 'bed' } | { kind: 'pegboard' } | { kind: 'tram-stop' } | { kind: 'railcar' }
   /** A landing stage, and the way in on the other side of the water: over there in the boat, without leaving the room. */
     | { kind: 'ferry', to: string }
@@ -69,6 +71,8 @@ export type Use
     | { kind: 'washed-up', beach: Beach, spot: number }
   /** Dov’s belt, and the tubs you sort the beach into. */
     | { kind: 'sorting' }
+  /** Something broken that somebody has put out, by a door or in the skip, and the bench in your room where it comes to bits. */
+    | { kind: 'kerb', from: 'kerb' | 'skip' } | { kind: 'workbench' }
 
 export interface Thing {
   /** Its own in this room. */

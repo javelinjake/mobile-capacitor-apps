@@ -1,0 +1,148 @@
+import type { AreaId, Month, Save, SkillId, Target } from '@ld/little-fixing-core'
+import type { MomentId } from '@/features/playtest/moments'
+import type { Shown } from '@/game/shown'
+import { ahead, bigDayToDo, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, doorOn, GAMES, goesRound, halfDone, hasBeenTo, hasStrap, isAllPutRight, isDone, isForJob, isMorwennaDriving, isOver, isPartyOn, isPutRight, isStandingStill, isTideOut, kerb, landsProperly, lyingOn, monthOf, nextToSettle, onTheStep, ownPrinters, partsOf, PARTY, plasticToFinish, rooms, targetOn, underWay, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot } from '@ld/little-fixing-core'
+
+const EVENING = 17 * 60
+const LATE = 21 * 60
+const A_PLATEFUL = 4
+
+/** What A works on from where you stand, once you have stopped and it says so. */
+function inFront({ room, save, at, facing, hint }: Shown): Target | null {
+  return hint === null ? null : targetOn(rooms[room], save, ahead(at, facing), [])
+}
+
+function isAtThing(shown: Shown, id: string): boolean {
+  const target = inFront(shown)
+  return target !== null && 'thing' in target && target.thing.id === id
+}
+
+function isAt(shown: Shown, kind: string): boolean {
+  const target = inFront(shown)
+  return target !== null && 'thing' in target && target.thing.use.kind === kind
+}
+
+const isEvening = ({ save: { minute } }: Shown) => minute >= EVENING && minute < LATE
+const isFirstThing = ({ save, room }: Shown) => save.minute === DAY_STARTS && room === 'bedroom'
+/** The first day of a month, with this place open for anybody who is told that it is. */
+function beginsIn(month: Month, ...open: AreaId[]) {
+  return (shown: Shown) =>
+    isFirstThing(shown) && monthOf(shown.save.day) === month && monthOf(shown.save.day - 1) !== month && open.every(area => canGo(shown.save, area))
+}
+
+/** At a printer that could start this very job, with that still to be settled about it. */
+function readyFor(skill: SkillId) {
+  return (shown: Shown) => {
+    const target = inFront(shown)
+    if (!target || !('thing' in target) || target.thing.use.kind !== 'printer')
+      return false
+    const { save } = shown
+    const printer = ownPrinters(save)[target.thing.use.slot]
+    const job = save.asked.find(id => save.measured.includes(id) && nextToSettle(village, save, id, 'before', printer?.id) === skill)
+    const plastic = village.parts.find(({ id }) => id === job)?.plastic
+    return Boolean(job && printer && plastic) && !printer!.job && whyNot(village, save, printer!.id, job!, plastic!) === null
+  }
+}
+
+/** At a printer with nothing on it, and nothing more wanted than a box with a plateful in it that there is the plastic for. */
+function readyToPack(shown: Shown): boolean {
+  const target = inFront(shown)
+  const { save } = shown
+  return target !== null && 'thing' in target && target.thing.use.kind === 'printer' && ownPrinters(save)[target.thing.use.slot]?.job === null
+    && !save.asked.some(id => save.measured.includes(id)) && save.plates.length === 0
+    && boxesToLay(save).some(box => box.pieces.length >= A_PLATEFUL && save.spools[box.plastic] >= plasticToFinish(village, save, box))
+}
+
+const CREAK = partsOf(villages.find(({ id }) => id === 'nether-creak')!)
+const WOBBLING = partsOf(villages.find(({ id }) => id === 'great-wobbling')!)
+const isInOrDone = (save: Save) => (part: string) => save.fitted[part] !== undefined || save.measured.includes(part)
+const carries = ({ save }: Shown, part: string) => save.carrying.some(isForJob(part))
+/** Osk is where the ferry goes from. */
+function isOnTheStage({ save }: Shown): boolean {
+  const osk = whereIs(village, save, 'Osk', 'nether-creak')
+  const { stage } = rooms['nether-creak'].spots
+  return osk?.room === 'nether-creak' && osk.at.x === stage!.at.x && osk.at.y === stage!.at.y
+}
+
+/** On the day and while it is on, with none of it done yet, facing the first thing that starts it that there is a way to. */
+function readyForTheDay(id: string) {
+  return (shown: Shown) => {
+    const now = bigDayToDo(shown.save)
+    const first = now?.setUp.things.find(({ room, starts }) => starts && canGo(shown.save, rooms[room].area))
+    return now?.big.id === id && !halfDone(shown.save, id) && first?.room === shown.room && isAtThing(shown, `${id}-${first.id}`)
+  }
+}
+
+/** Facing something of your own that has gone wrong, that you have heard go and not looked into. */
+function atSomethingBroken(shown: Shown): boolean {
+  const target = inFront(shown)
+  return target !== null && 'thing' in target && target.thing.use.kind === 'part' && target.thing.use.part === waitingAtHome(village, shown.save)
+}
+
+/** They are here, Bex has not shown you round yet, and you are facing somebody you have not said hello to. */
+function atTheParty({ save, room, at, facing, hint }: Shown): boolean {
+  const { x, y } = ahead(at, facing)
+  const who = whoIsIn(village, save, room).find(one => one.at.x === x && one.at.y === y)?.who
+  return isPartyOn(save) && !save.seen.includes(PARTY) && rooms[room].area === 'home' && hint !== null && who !== undefined && !save.seen.includes(`party-${who}`)
+}
+
+/**
+ * What has to be true of a stored village, or the line about it on the page is a lie. It is read from the rules and from
+ * nothing else. The robot plays until it is so and stores that village, and the tests ask again of every one of them.
+ */
+export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
+  'tide-line': ({ room, save }) => room === 'tideline' && lyingOn(save, 'tideline').length >= 3 && !isTideOut({ day: save.day - 2 }),
+  'box': readyToPack,
+  'last-free-evening': shown => isAt(shown, 'tram-stop') && isEvening(shown) && isDone(village, shown.save, 'tram-lever') && !shown.save.hasTicket,
+  'after-the-ticket': shown => isFirstThing(shown) && shown.save.hasTicket && canGo(shown.save, 'harbour') && monthOf(shown.save.day) === 'May',
+  'june': beginsIn('June', 'harbour'),
+  'parcel': shown => isAt(shown, 'delivery') && onTheStep(shown.save).length > 0,
+  'belt': shown => isAt(shown, 'sorting') && canSort(shown.save),
+  'july': beginsIn('July', 'allotments'),
+  'which-way-up': readyFor('way'),
+  'pier-evening': shown => isAtThing(shown, 'hook-a-duck-rings') && isEvening(shown) && GAMES.every(game => canPlay(village, shown.save, game)) && shown.save.cash >= 50,
+  'side-quests': ({ save }) => underWay(village, save).length >= 2,
+  'august': beginsIn('August', 'pier'),
+  'no-hole': readyFor('shape'),
+  'railcar': shown => isAt(shown, 'railcar') && villages.some(({ id }) => canRide(shown.save, id)) && !villages.some(({ id }) => hasBeenTo(shown.save, id)),
+  'much-rattling': ({ room, save }) => room === 'much-rattling' && save.carrying.filter(({ part }) => villageOf(part)?.id === room).length >= 2 && whatIsNext(save, villages.find(({ id }) => id === room)!).length >= 3,
+  'september': beginsIn('September', 'station'),
+  'october': beginsIn('October', 'works'),
+  'things-that-move': readyFor('gears'),
+  'nether-creak': ({ room, save, at }) => room === 'nether-creak' && at.x <= 8 && save.minute < 12 * 60 && hasBeenTo(save, room) && !CREAK.some(isInOrDone(save)) && whatIsNext(save, villages.find(({ id }) => id === room)!).length === 3,
+  'ferry': shown => isAt(shown, 'ferry') && goesRound(shown.save) && !landsProperly(shown.save) && isOnTheStage(shown) && carries(shown, 'oar-collar'),
+  'flag': shown => isAtThing(shown, 'flag-clips') && carries(shown, 'flag-clips') && !landsProperly(shown.save),
+  'mill-wheel': shown => isAtThing(shown, 'mill-wheel') && carries(shown, 'mill-wheel') && CREAK.every(part => part === 'mill-wheel' || isPutRight(village, shown.save, part)),
+  'great-wobbling': ({ room, save, at }) => room === 'great-wobbling' && at.x <= 8 && save.minute < 12 * 60 && hasBeenTo(save, room) && !WOBBLING.some(isInOrDone(save)) && whatIsNext(save, villages.find(({ id }) => id === room)!).length === 3,
+  'cable-car': ({ room, save, at, facing }) => doorOn(rooms[room], ahead(at, facing))?.rides === 'up' && !hasStrap(save) && isMorwennaDriving(village, save) && !save.seen.includes('about-the-top'),
+  'stilt-braces': shown => isAtThing(shown, 'stilt-braces') && carries(shown, 'stilt-braces') && !isStandingStill(shown.save),
+  'wobbling-last': (shown) => {
+    const left = WOBBLING.filter(part => !isPutRight(village, shown.save, part))
+    return left.length === 1 && isAtThing(shown, left[0]!) && carries(shown, left[0]!)
+  },
+  'november': beginsIn('November', 'observatory'),
+  'last-piece': shown => shown.room === 'lens-room' && shown.save.fitted['lens-gear']?.pieces === 7 && shown.save.carrying.some(isForJob('lens-gear')),
+  'after-the-light': shown => isFirstThing(shown) && shown.save.fitted['lens-gear']?.day === shown.save.day - 1 && isDone(village, shown.save, 'lens-gear') && !village.quests.list.every(quest => isOver(shown.save, quest)) && !villages.every(({ id }) => isAllPutRight(village, shown.save, id)),
+  'december': beginsIn('December'),
+  'january': beginsIn('January'),
+  'february': beginsIn('February'),
+  'march': beginsIn('March'),
+  'april': beginsIn('April'),
+  'mending-morning': readyForTheDay('mending-morning'),
+  'long-table': readyForTheDay('long-table'),
+  'fete': readyForTheDay('fete'),
+  'regatta': readyForTheDay('regatta'),
+  'marrow-show': readyForTheDay('marrow-show'),
+  'lantern-walk': readyForTheDay('lantern-walk'),
+  'bonfire-night': readyForTheDay('bonfire-night'),
+  'longest-night': readyForTheDay('longest-night'),
+  'christmas-dinner': readyForTheDay('christmas-dinner'),
+  'waking-the-trees': readyForTheDay('waking-the-trees'),
+  'pancake-race': readyForTheDay('pancake-race'),
+  'clocks-forward': readyForTheDay('clocks-forward'),
+  'egg-hunt': readyForTheDay('egg-hunt'),
+  'home-job': atSomethingBroken,
+  'housewarming': atTheParty,
+  'kerb': shown => isAt(shown, 'kerb') && kerb.onTheKerb(shown.save) !== null,
+  'workbench': shown => isAt(shown, 'workbench') && kerb.onTheBench(kerb.putDown(shown.save)).length > 0,
+}

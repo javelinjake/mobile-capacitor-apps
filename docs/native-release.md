@@ -271,7 +271,7 @@ Mock data, playtest tools, a mock clock, fault injection and test rewards are fo
 
 - **The data mode.** A build needs `VITE_DATA_MODE=live`, or `VITE_ALLOW_MOCK_BUILD=1` for a mock build that is never deployed (`@ld/config-vite`).
 - **Dropped at build time.** An app picks its mock or live api with `import.meta.env.VITE_DATA_MODE`, a constant the build folds, so a live build keeps only the live one. A module-level side effect in mock code (a `window` hook, a store subscription) keeps the module in anyway, so guard each one: `if (import.meta.env.VITE_DATA_MODE !== 'live' && typeof window !== 'undefined') { ... }`.
-- **Checked in the output.** An app lists strings found only in its development code as `devOnly` in `vite.config.ts` (a `window` hook's name, a playtest tool's label). A live build that still holds one fails, naming the file. Pixel Pitch lists its mock clock, playtest and fault hooks and its playtest tools.
+- **Checked in the output.** An app lists strings found only in its development code as `devOnly` in `vite.config.ts` (a `window` hook's name, a playtest tool's label). A live build that still holds one fails, naming the file. Pixel Pitch lists its mock clock, playtest and fault hooks and its playtest tools. An app with no backend (`offlineOnly`) has no data mode, so there every build is checked but a native one made with `APP_ENV=dev`: Little Fixing lists the name of its Playtest page.
 
 On the server, `ALLOW_TIME_TRAVEL` (the `X-Debug-Now` clock) and `ADS_TRUST_CLIENT` refuse to start in production (`@ld/backend` env checks).
 

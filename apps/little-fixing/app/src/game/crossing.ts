@@ -84,26 +84,29 @@ export function createCrossing({ village, now, walker, cast, doors, look, playDu
 
   /**
    * The one time that Osk crosses without you. The ferry waits at the mill until the two of them have spoken, and then goes
-   * home by itself. If you have only just got off the railcar, all of that has been going on without you.
+   * home by itself. If you have only just got off the railcar, all of that has been going on without you. Wherever else Osk
+   * was, at a jigsaw or counting frogs, it is by water: never round by the bridge, or out of a door over there.
    */
   function bringOsk() {
+    const { stage } = rooms['nether-creak'].spots
+    const lands = rooms['nether-creak'].entrances['off-the-ferry-mill']!.at
     const goesHome: Leg[] = [{ until: () => !isFlagUp() }, { along: 0 }]
-    const stage = rooms['nether-creak'].entrances['off-the-ferry-mill']!.at
-    const isAtHome = oskIsOnTheStage()
+    const isOverThere = cast.actors.some(({ who, at }) => who === 'Osk' && at.x >= lands.x)
     const landOsk = () => {
-      cast.land('Osk', stage)
+      cast.land('Osk', lands)
       playDue()
     }
-    if (isAtHome && !isCalm()) {
-      cast.board('Osk')
-      afloat = { along: 0, round: 0, shore: rooms['nether-creak'].spots.stage!.at, you: null, osk: 0, isShort: false, heading: 'right' }
-      legs = [{ osk: 1 }, { along: 1 }, { osk: 0, then: landOsk }, ...goesHome]
+    if (isOverThere || isCalm()) {
+      if (!isOverThere)
+        cast.land('Osk', lands)
+      afloat = { along: 1, round: 0, shore: lands, you: null, osk: null, isShort: false, heading: 'right' }
+      legs = goesHome
       return
     }
-    if (isAtHome)
-      cast.land('Osk', stage)
-    afloat = { along: 1, round: 0, shore: stage, you: null, osk: null, isShort: false, heading: 'right' }
-    legs = goesHome
+    cast.land('Osk', stage!.at)
+    cast.board('Osk')
+    afloat = { along: 0, round: 0, shore: stage!.at, you: null, osk: 0, isShort: false, heading: 'right' }
+    legs = [{ osk: 1 }, { along: 1 }, { osk: 0, then: landOsk }, ...goesHome]
   }
 
   function start(entrance: string) {
@@ -152,8 +155,10 @@ export function createCrossing({ village, now, walker, cast, doors, look, playDu
 
   return {
     start,
-    /** You are waiting for it, or on it. */
-    get isOn() { return yours > 0 },
+    /** You are waiting for it, or on it, or watching Osk come over on it. Either way there is nothing else to do. */
+    get isOn() { return yours > 0 || cast.isAboard },
+    /** Osk is on the way over to say sorry. It has taken since 1998, so everybody watches. */
+    get isOskComing() { return cast.isAboard },
     /** Whether what there is to say has to wait for the ferry. With the flag up, this is what sends Osk over. */
     comesFirst(): boolean {
       if (!afloat && now.room.id === 'nether-creak' && isFlagUp())
@@ -162,7 +167,7 @@ export function createCrossing({ village, now, walker, cast, doors, look, playDu
     },
     get afloat(): Readonly<Afloat> | null { return afloat },
     /** What it sounds like: somebody rowing, or a rope being wound. */
-    get noise() { return yours === 0 ? null : windsItself(now.save) ? 'winding' as const : 'oar' as const },
+    get noise() { return yours === 0 && !cast.isAboard ? null : windsItself(now.save) ? 'winding' as const : 'oar' as const },
 
     /** Once you have gone indoors nobody is watching it go home, and it is just there. */
     advance(seconds: number) {

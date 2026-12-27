@@ -2,6 +2,7 @@
 export * from './beach'
 export * from './bench'
 export * from './bench-more'
+export * from './big-days'
 export * from './games'
 export * from './mistakes'
 export * from './orders'

@@ -1,7 +1,9 @@
 import type { ReactNode } from 'react'
 import type { PageKind, PageProps, PageRoom } from '@/components/page-props'
+import { ApartPanel } from './ApartPanel'
 import { BedtimePanel } from './BedtimePanel'
 import { BenchPanel } from './BenchPanel'
+import { BigDayPanel } from './BigDayPanel'
 import { ClawPanel } from './ClawPanel'
 import { ControlsPanel } from './ControlsPanel'
 import { CounterPanel } from './CounterPanel'
@@ -18,6 +20,7 @@ import { PatsWindowPanel } from './PatsWindowPanel'
 import { PegboardPanel } from './PegboardPanel'
 import { PlacePanel } from './PlacePanel'
 import { PlatePanel } from './PlatePanel'
+import { playtestPage } from './playtest'
 import { PrinterPanel } from './PrinterPanel'
 import { QuestPanel } from './QuestPanel'
 import { RailcarPanel } from './RailcarPanel'
@@ -34,6 +37,7 @@ import { TramPanel } from './TramPanel'
 export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PageProps<Kind>) => ReactNode } } = {
   'measure': { room: 'whole', Page: MeasurePanel },
   'bench': { room: 'whole', Page: BenchPanel },
+  'apart': { room: 'whole', Page: ApartPanel },
   'plate': { room: 'whole', Page: PlatePanel },
   'printer': { room: 'side', Page: PrinterPanel },
   'counter': { room: 'side', Page: CounterPanel },
@@ -61,4 +65,6 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   'home-shelf': { room: 'whole', Page: HomeShelfPanel },
   'pats-window': { room: 'whole', Page: PatsWindowPanel },
   'shells': { room: 'whole', Page: ShellsPanel },
+  'big-day': { room: 'whole', Page: BigDayPanel },
+  ...playtestPage,
 }

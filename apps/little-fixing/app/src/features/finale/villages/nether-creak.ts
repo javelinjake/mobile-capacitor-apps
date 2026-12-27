@@ -51,6 +51,8 @@ interface RoomShot {
   /** Where to look, and where to have got to by the end of it. */
   from: Spot
   to?: Spot
+  /** How long that takes. */
+  seconds?: number
   /** Anybody who has been put there for this. */
   people?: Sprite[]
 }
@@ -83,14 +85,14 @@ const BY_THE_WHEEL = [somebody('Perpetua', 'Perpetua', 'up', { x: 448, feet: 116
 const TALKING = [somebody('Perpetua', 'Perpetua', 'left', { x: 474, feet: 128 }), somebody('Osk', 'Osk', 'right', { x: 452, feet: 128 }), somebody('Jory', 'Jory', 'down', { x: 498, feet: 124 }), somebody('you', null, 'up', { x: 486, feet: 150 })]
 
 /** A room as it is at this minute, with somewhere to look and perhaps somewhere to look next. */
-function setRoom(view: View, save: Save, room: keyof typeof places, { from, to = from, people = [] }: RoomShot): DrawFinale {
+function setRoom(view: View, save: Save, room: keyof typeof places, { from, to = from, seconds = 3, people = [] }: RoomShot): DrawFinale {
   const light = lightAt(save.minute, monthOf(save.day))
   const place = onItsDay(room, places[room], save)
   const paint = once(() => setStill({ ...place, sprites: [...place.sprites, ...people] }, light))
   const [start, end] = [lookingAt(view, place, from), lookingAt(view, place, to)]
   const first = beforeIt(save)
   return (brush, { shot, since, now, isCalm }) => {
-    const part = isCalm ? 1 : ease((since - 0.3) / 3)
+    const part = isCalm ? 1 : ease((since - 0.3) / seconds)
     brush.save()
     brush.translate(-Math.round(start.x + (end.x - start.x) * part - place.picture.x), -Math.round(start.y + (end.y - start.y) * part - place.picture.y))
     paint()(brush, {
@@ -217,6 +219,7 @@ export const netherCreak: VillageFinale = {
     ferry: 'The pond. The ferry is going across the middle of it with nobody on.',
     roundabout: 'The roundabout, going round, with Jory on it.',
     village: 'All of Nether Creak from above: the pond, the wheel, the duck on its post and the roundabout, all turning.',
+    morning: 'The three of them and you, beside the mill. The wheel is going round behind you.',
     frogs: 'Twelve frogs on twelve lily pads, in rows, all looking the same way.',
     frog: 'A drawing of a frog with a dial in the middle, with all the sizes on, held up in two wet sleeves.',
     wire: 'A line of poles over a hill, with a wire on them, going down to your own village by the sea.',
@@ -227,7 +230,8 @@ export const netherCreak: VillageFinale = {
   setUp(view, save) {
     const wears: Wears = paint => wearing(dressOf('nether-creak', save), paint)
     const wheel = setWheel(view, wears)
-    const village = setRoom(view, save, 'nether-creak', { from: { x: 250, feet: 210 }, to: { x: 452, feet: 140 }, people: TALKING })
+    // From the duck on its post, over the water, to the wheel: on a phone held upright no one place has all of it in.
+    const village = setRoom(view, save, 'nether-creak', { from: { x: 160, feet: 225 }, to: { x: 500, feet: 130 }, seconds: 5, people: TALKING })
     const shots: Record<string, DrawFinale> = {
       sluice: setRoom(view, save, 'nether-creak', { from: { x: 482, feet: 116 }, people: BY_THE_WHEEL }),
       wheel,
@@ -239,6 +243,7 @@ export const netherCreak: VillageFinale = {
       ferry: setRoom(view, save, 'nether-creak', { from: { x: 230, feet: 208 }, to: { x: 330, feet: 208 } }),
       roundabout: setRoom(view, save, 'nether-creak', { from: { x: 584, feet: 250 }, people: [riding()] }),
       village,
+      morning: setRoom(view, save, 'nether-creak', { from: { x: 500, feet: 130 }, people: TALKING }),
       frogs: setFrogs(view),
       frog: setDrawing(view, village),
       wire: setWire(view, wears),

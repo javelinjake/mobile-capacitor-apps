@@ -2,7 +2,7 @@ import type { Month, RoomId, Save } from '@ld/little-fixing-core'
 import type { Dress } from './art/kit/months'
 import type { MonthThing } from './months/things'
 import type { Sprite } from './places/types'
-import { firstOfTheMonth, monthOf, rooms, weatherOn } from '@ld/little-fixing-core'
+import { apart, firstOfTheMonth, monthOf, rooms, weatherOn } from '@ld/little-fixing-core'
 import { asItIs, wearing } from './art/kit/months'
 import { settled } from './art/kit/snow'
 import { villageKept, villageSheltered } from './months/villages'
@@ -28,14 +28,17 @@ export function isSameDress(one: Dress, other: Dress) {
   return one.month === other.month && one.weather === other.weather && one.where === other.where && (one.day === other.day || !DAY_BY_DAY.includes(one.month))
 }
 
-/** Green, and not growing outdoors: paint, a sock, a tomato under glass, the van’s green tape, the railcar, a book, a bottle, a paper lantern, whatever is in Pat’s window, and the marrow, who has a cushion. */
+/** What is left out on a Wednesday, by the doors of that place. */
+const leftOut = (room: string) => apart.DOORS.filter(door => door.room === room).map(({ id }) => id)
+
+/** Green, and not growing outdoors: paint, a sock, a tomato under glass, the van’s green tape, the railcar, a book, a bottle, a paper lantern, whatever is in Pat’s window or left out on kerb day, and the marrow, who has a cushion. */
 export const KEPT: Partial<Record<RoomId, readonly string[]>> = {
   allotments: ['marrow', 'hose', 'joint', 'standpipe', 'free-box', 'flask', 'bicycle', 'rosette', 'quest-judging-table'],
   harbour: ['quest-mags-bottle'],
   pier: ['stall-sign'],
   station: ['railcar', 'levers', 'booth', 'model-railway', 'tea-bar', 'tea-table', 'signal-box', 'lost-property', 'suitcase', 'trolley'],
-  street: ['greenhouse', 'tomatoes', 'shop', 'quest-box-of-books', 'quest-swap-shelf', 'quest-swap-shelf-lane', 'quest-message-bottle', 'quest-ticket-punch', 'good-window'],
-  garden: ['on-the-step', 'mending', 'parcel', 'garden-lanterns'],
+  street: ['greenhouse', 'tomatoes', 'shop', 'quest-box-of-books', 'quest-swap-shelf', 'quest-swap-shelf-lane', 'quest-message-bottle', 'quest-ticket-punch', 'good-window', apart.SKIP.id, ...leftOut('street')],
+  garden: ['on-the-step', 'mending', 'parcel', 'garden-lanterns', ...leftOut('garden')],
   ...villageKept,
 }
 

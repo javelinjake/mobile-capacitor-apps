@@ -10,7 +10,7 @@ import type { AppPage, Pages } from './pages'
 import type { Talk } from './talk'
 import type { Thumbs } from './thumbs'
 import type { Walker } from './walker'
-import { isOpenGround, press, questLeft, walkTo } from '@ld/little-fixing-core'
+import { bigDayLeft, isOpenGround, press, questLeft, walkTo } from '@ld/little-fixing-core'
 
 interface Around {
   village: Village
@@ -72,10 +72,12 @@ export function createHands({ village, now, roll, thumbs, walker, cast, pages, f
     walker.follow(walkTo(now.room, now.save, walker.at, tile, cast.standing))
   }
 
-  /** Backing out of being asked a favour is a "Not now", said out loud, whichever button did it. */
+  /** Backing out of being asked a favour is a "Not now", said out loud, whichever button did it. Backing out of a big day is wandering off. */
   function leftPage(page: AppPage | null) {
     if (page?.kind === 'quest')
       apply(questLeft(village, now.save, page.quest))
+    else if (page?.kind === 'big-day')
+      apply(bigDayLeft(village, now.save, page.day))
     else
       inFront.look()
   }

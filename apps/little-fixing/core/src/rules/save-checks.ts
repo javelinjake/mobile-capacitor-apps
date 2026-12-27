@@ -1,5 +1,7 @@
 import type { Print, Save, Village } from './types'
 import { TUBS } from './beach'
+import { madeForADay } from './big-day-set-ups'
+import { bigDays } from './big-days'
 import { parcelOf } from './boxes'
 import { readCopy } from './finishes'
 import { everyPart } from './items'
@@ -57,7 +59,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     asked: listOf(isText),
     measured: listOf(isText),
     found: listOf(isText),
-    fitted: recordOf(shapeOf({ day: isCount, plastic: isPlastic, pieces: isCount, ...cameOut })),
+    fitted: recordOf(shapeOf({ day: isCount, plastic: isPlastic, pieces: isCount, ...cameOut, isSteady: maybe(oneOf([true])) })),
     lastFitted: recordOf(isCount),
     cracks: listOf(shapeOf({ part: isText, day: isCount, since: maybe(isCount) })),
     printers: listOf(shapeOf({ id: isText, kind: oneOf(['small', 'large', 'travelling']), isNew: maybe(oneOf([true])), job: value => value === null || isJob(value) })),
@@ -85,11 +87,12 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     designs: listOf(isText),
     finds: recordOf(isCount),
     beach: shapeOf({ day: isCount, taken: listOf(isText), bits: isCount, tubs: maybe(listOf(oneOf(TUBS))), wound: maybe(isCount), lumpy: maybe(isCount) }),
+    apart: shapeOf({ taken: listOf(isText), underArm: listOf(isText), off: listOf(isText), done: listOf(isText), kerbDay: isCount, skipDay: isCount, jar: isCount }),
     homeShelf: listOf(value => value === null || isText(value)),
     patsWindow: listOf(value => value === null || isText(value)),
     cards: listOf(shapeOf({ id: isText, who: isText, item: isText, count: isCount, finish: maybe(oneOf(FINISHES)), day: isCount, pays: isAmount, note: isCount })),
-    bigDays: recordOf(shapeOf({ year: isCount, place: maybe(isCount), answer: maybe(isText) })),
-    lantern: isText,
+    bigDays: recordOf(shapeOf({ year: isCount, went: maybe(isText), place: maybe(isCount), answer: maybe(isText), isGoing: maybe(oneOf([true])), isOver: maybe(oneOf([true])), bookmark: maybe(isText), heard: maybe(isCount), told: maybe(shapeOf({ year: isCount, who: listOf(isText) })), said: maybe(recordOf(listOf(isText))), made: maybe(shapeOf({ year: isCount, item: isText })) })),
+    lantern: value => typeof value === 'string' && /^(?:[0-3]{100})?$/.test(value),
     plans: recordOf(shapeOf({ money: isAmount, prints: isCount, day: maybe(isCount) })),
     letters: listOf(shapeOf({ id: isText, day: isCount, isRead: maybe(oneOf([true])) })),
     daily: shapeOf({ date: isText, count: isCount }),
@@ -102,7 +105,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
 /** Lets go of anything about a part this version of the game does not have, or that has gone off for good, and counts a plastic it was not told of as none. */
 export function tidy(village: Village, save: Save): Save {
   const isPart = (id: string) => everyPart(village).some(part => part.id === id)
-  const isItem = (id: string) => isPart(id) || village.everyday.some(item => item.id === id)
+  const isItem = (id: string) => isPart(id) || village.everyday.some(item => item.id === id) || madeForADay(id) !== null
   const isKnown = ({ part }: Print) => isItem(part)
   const isCopy = (key: string) => {
     const { item, finish } = readCopy(key)
@@ -134,6 +137,7 @@ export function tidy(village: Village, save: Save): Save {
     homeShelf: save.homeShelf.map(key => key !== null && isCopy(key) ? key : null),
     patsWindow: save.patsWindow.map(key => key !== null && isCopy(key) ? key : null),
     cards: save.cards.filter(({ item }) => isItem(item)),
+    bigDays: tidyBigDays(save),
     // It is not plugged into a printer that is not there. You choose another one, the next time you are at one.
     wire: save.printers.some(({ id }) => id === save.wire) ? save.wire : null,
   }))
@@ -144,4 +148,10 @@ function withParcels(save: Save): Save {
   const isOut = (id: string) => [...save.shelf, ...save.carrying].some(print => print.for === id)
   const ready = save.boxes.filter(({ id, pieces }) => pieces.every(({ isDone }) => isDone) && !isOut(id))
   return ready.length > 0 ? { ...save, shelf: [...save.shelf, ...ready.map(parcelOf)] } : save
+}
+
+/** Only the big days there are, and nothing printed for one that nobody could carry to it. */
+function tidyBigDays(save: Save): Save['bigDays'] {
+  const known = Object.entries(save.bigDays).filter(([day]) => bigDays.some(({ id }) => id === day))
+  return Object.fromEntries(known.map(([id, { made, ...soFar }]) => [id, made && madeForADay(made.item)?.day === id ? { ...soFar, made } : soFar]))
 }

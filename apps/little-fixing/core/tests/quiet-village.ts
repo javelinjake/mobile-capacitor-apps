@@ -1,18 +1,18 @@
 import type { Save } from '../src/rules/types'
 import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
-import { downTheLine, everywhere, fitted, questsOver, saveWith, yourHouse } from './save-with'
+import { downTheLine, everywhere, fitted, kerbOver, questsOver, saveWith, yourHouse } from './save-with'
 
 /** Every scene there is, but the two that put something in the notebook. */
 export const everyScene = scenes.filter(({ asks }) => !asks).map(({ id }) => id)
 
 /**
- * Everything mended long ago but these, everything heard, and nobody with a side quest. The lens gear is still to do, or people would start to want
- * another of things, and nobody can ask for that from the first works bay.
+ * Everything mended long ago but these, everything heard, nobody with a side quest and nothing on the kerb. The lens gear is
+ * still to do, or people would start to want another of things, and nobody can ask for that from the first works bay.
  */
 export function quiet(day: number, unmended: string[] = [], changes: Partial<Save> = {}): Save {
   const mended = village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear' && !unmended.includes(id))
-  return saveWith({ day, hasTicket: true, open: everywhere, place: 'works-1', fitted: fitted(...mended, ...yourHouse), seen: everyScene, quests: questsOver, ...changes })
+  return saveWith({ day, hasTicket: true, open: everywhere, place: 'works-1', fitted: fitted(...mended, ...yourHouse), seen: everyScene, quests: questsOver, apart: kerbOver, ...changes })
 }
 
 /**

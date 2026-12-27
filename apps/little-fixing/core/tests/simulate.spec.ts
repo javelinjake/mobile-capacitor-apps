@@ -7,7 +7,7 @@ import { PATS_VAN } from '../src/rules/deliveries'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
 import { TILES_A_SECOND } from '../src/rules/walk'
-import { ALWAYS_WRONG, atTheEnd, balanceTable, BIKE_TILES_A_SECOND, daysOutside, furthestOff, GOES_DOWN_THE_LINE, GOES_TO_THE_BEACH, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, mayTable, median, NEAR_ENOUGH, openedTable, ORDERS_THE_NIGHT_BEFORE, placeOn, playThrough, readingInMay, roughWalks, secondsTo, simulate, storyParts, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
+import { ALWAYS_WRONG, atTheEnd, balanceTable, BIKE_TILES_A_SECOND, daysOutside, furthestOff, GOES_DOWN_THE_LINE, GOES_TO_THE_BEACH, KINDS, LOOKS_INTO_EVERYTHING, mapWalks, mayTable, median, NEAR_ENOUGH, openedTable, ORDERS_THE_NIGHT_BEFORE, placeOn, playThrough, readingInMay, roughWalks, secondsTo, simulate, storyParts, TAKES_THINGS_APART, targets, TRAM_SECONDS, whyMoreParts } from '../src/simulate'
 import { orderAhead } from '../src/simulate/by-van'
 import { errands, LETTERS_A_SECOND, whoAsks } from '../src/simulate/errands'
 import { teaches } from '../src/story'
@@ -196,17 +196,36 @@ describe('the five kinds of player', () => {
     expect(months(found!.opened)).toEqual(months(asked!.opened))
   })
 
-  it('all have the year in the same order: the harbour as June comes in, and the light in November', () => {
-    // 1. Set up: all eight kinds of player, those who go without things, the one who goes down the line and the one who is always wrong included
-    const kinds = [...KINDS, GOES_DOWN_THE_LINE, LOOKS_INTO_EVERYTHING, ALWAYS_WRONG]
+  // One kind at a time: with two villages down the line, all eight in one go is most of a minute on a slow machine.
+  it.each([...KINDS, GOES_DOWN_THE_LINE, LOOKS_INTO_EVERYTHING, ALWAYS_WRONG].map(kind => [kind.name, kind] as const))('all have the year in the same order, the harbour as June comes in and the light in November: %s', (_, kind) => {
+    // 1. Set up: one of the eight kinds of player, those who go without things, the one who goes down the line and the one who is always wrong included
 
-    // 2. Do one thing: play two villages of each
-    const summaries = kinds.map(kind => simulate(village, walk, kind, 2))
+    // 2. Do one thing: play two villages of it
+    const { finished, offMonth, emptyMornings } = simulate(village, walk, kind, 2)
 
-    // 3. Check: they all get to the end, nothing is more than three days from its month, and nobody is left with nothing on for three mornings
-    expect(summaries.map(({ finished }) => finished)).toEqual(kinds.map(() => 2))
-    expect(summaries.filter(({ offMonth }) => offMonth.days > NEAR_ENOUGH).map(({ kind }) => kind.name)).toEqual([])
-    expect(summaries.filter(({ emptyMornings }) => emptyMornings > 2).map(({ kind }) => kind.name)).toEqual([])
+    // 3. Check: both get to the end, nothing is more than three days from its month, and nobody is left with nothing on for three mornings
+    expect(finished).toBe(2)
+    expect(offMonth.days).toBeLessThanOrEqual(NEAR_ENOUGH)
+    expect(emptyMornings).toBeLessThanOrEqual(2)
+  })
+})
+
+describe('somebody who never misses a kerb day', () => {
+  it('has nearly all of the twelve apart by the time the light is on, and the village mended as soon as anybody', () => {
+    // 1. Set up: somebody who walks past, and somebody who takes everything home
+    const kinds = [everything, TAKES_THINGS_APART]
+
+    // 2. Do one thing: play a village with each
+    const [passer, taker] = kinds.map(kind => playThrough(village, walk, kind, 1))
+    const { designs, apart } = taker!.save
+    // With Mending Morning in it as well, May is near the top of what it may take, so it is measured as `simulate` does: the middle of a few villages.
+    const may = simulate(village, walk, TAKES_THINGS_APART, 5).may + readingInMay(village) / 60
+
+    // 3. Check: ten or more drawings, three in the jar for each, within three days of each other, and the free month still between 50 and 75 minutes
+    expect([passer!.save.designs, designs.length >= 10, apart.jar]).toEqual([[], true, designs.length * 3])
+    expect(Math.abs(taker!.save.day - passer!.save.day)).toBeLessThanOrEqual(3)
+    expect(may).toBeGreaterThan(50)
+    expect(may).toBeLessThan(75)
   })
 })
 

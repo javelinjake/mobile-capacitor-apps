@@ -176,7 +176,7 @@ export const parts: Record<string, PartWords> = {
     measured: 'The rim, and the slots. It’s in the pond for good, and the ducks aren’t careful.',
     fitted: [perpetua('There. All of them. It looks ten years younger. It looks as if it might say something.')],
     mended: 'The mill wheel, with all its paddles. The duck’s been moved to a box, and has asked for it in writing.',
-    cracked: 'There’s a paddle gone. It went past the ferry, and Osk took its hat off for it. One more?',
+    cracked: 'There’s a paddle gone. It went past the ferry, and Osk’s hat came off to it. One more?',
   },
   'mill-wheel': {
     thing: 'the works of the mill',

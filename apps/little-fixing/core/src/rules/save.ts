@@ -53,6 +53,7 @@ export function newSave(seed: number): Save {
     designs: [],
     finds: {},
     beach: { day: 0, taken: [], bits: 0 },
+    apart: { taken: [], underArm: [], off: [], done: [], kerbDay: 0, skipDay: 0, jar: 0 },
     homeShelf: [],
     patsWindow: [],
     cards: [],

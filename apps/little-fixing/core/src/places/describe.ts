@@ -44,6 +44,8 @@ function nameOf({ id, use }: Thing): string {
   // There is one at each end of Great Wobbling, and only ever one of them there.
   if (use.kind === 'bench')
     return 'The bench'
+  if (use.kind === 'kerb' && use.from === 'kerb')
+    return 'Something with a note on it'
   const words = id.replaceAll('-', ' ')
   return use.kind === 'for-sale' ? asAStart(words) : `The ${words}`
 }

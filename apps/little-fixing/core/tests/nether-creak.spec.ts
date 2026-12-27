@@ -6,6 +6,7 @@ import { rooms } from '../src/places/rooms'
 import { goesRound, landsProperly, takeTheFerry, windsItself } from '../src/play/ferry'
 import { labelFor, press } from '../src/play/press'
 import { sceneIn } from '../src/play/scenes'
+import { isMillTurning } from '../src/rules/mill-power'
 import { village } from '../src/rules/village'
 import { arriving, partsOf, villageCalled } from '../src/rules/villages'
 import { waysFrom } from '../src/rules/walk'
@@ -70,15 +71,15 @@ describe('the ferry', () => {
     expect([...chatter.flatMap(({ says }) => says), ...noFerry].filter(({ words }) => words.length > LONGEST_LINE)).toEqual([])
   })
 
-  it('goes round in the middle until the oar has a collar, and stops short of the mill until the flag', () => {
-    // 1. Set up: before anything, with the collar in, with the winder in and the collar not, and once Osk has landed
-    const saves = [there(), there(['oar-collar']), there(['ferry-winder']), there(CREAK.side, { seen: ['the-other-bank'] })]
+  it('goes round in the middle until the oar has a collar, and stops short of the mill until the flag is up', () => {
+    // 1. Set up: before anything, with the collar in, with the winder in and the collar not, with the flag just up, and once the two of them have spoken
+    const saves = [there(), there(['oar-collar']), there(['ferry-winder']), there(CREAK.side), there(CREAK.side, { seen: ['the-other-bank'] })]
 
     // 2. Do one thing: ask how it goes
     const how = saves.map(save => [goesRound(save), landsProperly(save)])
 
-    // 3. Check: a circle only while it is rowed without a collar, and the plank until the two of them have spoken
-    expect(how).toEqual([[true, false], [false, false], [false, false], [false, true]])
+    // 3. Check: a circle only while it is rowed without a collar, and the plank until there is a flag
+    expect(how).toEqual([[true, false], [false, false], [false, false], [false, true], [false, true]])
   })
 
   it('is never the only way: everything on both banks can be walked to from the railcar', () => {
@@ -131,5 +132,16 @@ describe('the big wheel', () => {
 
     // 3. Check: nothing until there is a new one in, and then the last scene
     expect(due).toEqual([null, { kind: 'finale', village: 'nether-creak' }])
+  })
+  it('goes round once everybody has seen it start, or by the next morning when something else is still not right', () => {
+    // 1. Set up: no gear, the gear in today, the same once the last scene has been, and the morning after without one
+    const inOn = (day: number, seen: string[] = []) => ({ fitted: { ...fitted('mill-wheel'), 'mill-wheel': { ...fitted('mill-wheel')['mill-wheel']!, day } }, day: 60, seen })
+    const days = [{ ...inOn(60), fitted: {} }, inOn(60), inOn(60, ['nether-creak-mended']), inOn(59)]
+
+    // 2. Do one thing: look at the wheel
+    const turning = days.map(isMillTurning)
+
+    // 3. Check: it never starts by itself, behind your back, on the day
+    expect(turning).toEqual([false, false, true, true])
   })
 })

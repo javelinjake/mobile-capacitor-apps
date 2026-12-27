@@ -16,7 +16,7 @@ import { BREATHS } from './air/weather'
 import { paintDust, paintFootprint } from './art/bits'
 import { icon } from './art/icons'
 import { DARK } from './art/paint'
-import { cameraAt, liftFor, shakeAt, slide } from './camera'
+import { cameraAt, glance, liftFor, lookingFrom, shakeAt, slide } from './camera'
 import { createCrowd, feetOn, isBlinking, stepOf, tileUnder } from './crowd'
 import { dressOf, isSameDress } from './dress'
 import { createFlourish } from './flourish'
@@ -39,6 +39,8 @@ const NOTICES = 3
 const MOUTH = { up: 17, ahead: 9 }
 /** Art pixels from somebody's feet to a little above their head. */
 const HEAD_ROOM = 30
+/** Where your arm is, from your feet, whichever way you are facing. Half of what is under it is behind you. */
+const ARM = { up: { x: 7, over: -0.1 }, down: { x: -7, over: -0.1 }, left: { x: 1, over: 0.1 }, right: { x: -1, over: 0.1 } }
 
 /**
  * Draws the village. It moves nothing by itself: every frame it lets the session run for as long as the last one took,
@@ -53,6 +55,8 @@ export class VillageScene extends Phaser.Scene {
   /** How many steps you had ever taken when you came in here. */
   private stepsBefore = 0
   private carried!: Image
+  /** Something off the kerb, on its way home. */
+  private underArm!: Image
   private bubble!: Image
   private dust: Image[] = []
   private steps: Image[] = []
@@ -65,6 +69,8 @@ export class VillageScene extends Phaser.Scene {
   /** And so is whoever is in the cable car at Great Wobbling, which does not change sides all at once. */
   private inTheCar: InTheCar | null = null
   private readonly lean = createLean()
+  /** Osk, on the way over with everybody watching: how much of the picture is about that, and where it last was. */
+  private watched = { share: 0, at: { x: 0, y: 0 } }
   /** How far it has gone up, and how far it should, so nobody is talking from behind their own words. */
   private lift = { now: 0, to: 0 }
 
@@ -76,6 +82,7 @@ export class VillageScene extends Phaser.Scene {
     this.crowd = createCrowd(this)
     this.air = createAir(this, OVER_AND_UNDER)
     this.carried = this.add.image(0, 0, 'shadow').setOrigin(0.5, 1).setVisible(false)
+    this.underArm = this.add.image(0, 0, 'shadow').setOrigin(0.5, 1).setVisible(false)
     this.bubble = this.add.image(0, 0, 'bubble').setOrigin(0.5, 1).setDepth(OVER.bubble)
     paintDust().forEach((puff, size) => this.textures.addCanvas(`dust-${size}`, puff))
     this.dust = Array.from({ length: DUST_PUFFS }, () => this.add.image(0, 0, 'dust-0').setDepth(OVER.dust).setVisible(false))
@@ -119,7 +126,7 @@ export class VillageScene extends Phaser.Scene {
     const moment: Moment = { save: session.save, now, isCalm, lamps: light.lamps, you: session.walker.at, ferry: this.aboard?.ferry, lean: this.lean(session.save, isCalm ? Number.POSITIVE_INFINITY : seconds), car: this.inTheCar?.car }
     stage.draw(moment, session.fitted)
     stage.light(light, session.save)
-    this.crowd.draw(session.actors, { now, isCalm, stretch: light.shadows, wants: session.wants, faces: actor => this.lookUp(actor), seatAt: stage.seatAt, afloat: who => who === 'Osk' ? this.aboard?.osk ?? null : who === 'Morwenna' ? this.inTheCar?.morwenna ?? null : null })
+    this.crowd.draw(session.actors, { now, isCalm, stretch: light.shadows, wants: session.wants, faces: actor => (actor.who === 'Osk' ? this.aboard?.turned : null) ?? this.lookUp(actor), seatAt: stage.seatAt, afloat: who => who === 'Osk' ? this.aboard?.osk ?? null : who === 'Morwenna' ? this.inTheCar?.morwenna ?? null : null })
     const you = this.drawYou(now, light.shadows)
     if (this.flourish.draw({ session, stage, isCalm, seconds, you }).isInTheAir)
       this.carried.setVisible(false)
@@ -129,13 +136,24 @@ export class VillageScene extends Phaser.Scene {
 
     const { bounds, hasWayOutBelow } = stage.place
     const { width, height } = this.scale
-    // In the cable car it keeps the car in the middle and not you, or the whole mountain would go from side to side as you do.
-    const middle = this.inTheCar?.middle ?? you
-    const look = cameraAt({ ...bounds, width: bounds.width + (this.inTheCar?.aside ?? 0), height: bounds.height + (hasWayOutBelow ? this.options.bottomRoom() : 0) }, { width, height }, { x: middle.x, y: middle.y - 12 })
+    const look = cameraAt({ ...bounds, width: bounds.width + (this.inTheCar?.aside ?? 0), height: bounds.height + (hasWayOutBelow ? this.options.bottomRoom() : 0) }, { width, height }, this.middleOf(you, seconds))
     this.lift.to = session.isTalking ? this.liftNow(you.y - look.y, look.y, height) : 0
     const view = { x: look.x + Math.round(this.aside), y: look.y + Math.round(this.lift.now) + shakeAt(now, !isCalm && !!stage.place.shakes?.(session.save)), width, height }
     this.cameras.main.setScroll(view.x, view.y)
     this.air.draw({ id: stage.id, dress: stage.dress, minute: session.save.minute, lamps: light.lamps, now, isCalm, view, you, steps: session.walker.steps - this.stepsBefore, mouths: () => this.mouths(you) })
+  }
+
+  /**
+   * What the picture is about: you, unless there is somebody coming over the water. In the cable car it is the car, or the
+   * whole mountain would go from side to side as you do.
+   */
+  private middleOf(you: Tile, seconds: number): Tile {
+    const { watched, session: { crossing } } = this
+    if (crossing.isOskComing && this.aboard?.osk)
+      watched.at = this.aboard.osk
+    watched.share = this.stage?.id === 'nether-creak' ? glance(watched.share, crossing.isOskComing, seconds) : 0
+    const { x, y } = lookingFrom(this.inTheCar?.middle ?? you, watched.at, watched.share)
+    return { x, y: y - 12 }
   }
 
   /** Where the breath comes out of you, and of whoever is nearest. */
@@ -171,12 +189,16 @@ export class VillageScene extends Phaser.Scene {
     const { walker, save, canPress } = this.session
     const feet: Feet = this.aboard?.you ?? this.inTheCar?.you ?? feetOn(walker.between)
     const step = stepOf(walker.isMoving, walker.along, walker.steps)
-    this.crowd.stand('you', walker.facing, step ?? (isBlinking(now, 0) ? 'blink' : 'stand'), feet, stretch)
+    this.crowd.stand('you', this.aboard?.turned ?? walker.facing, step ?? (isBlinking(now, 0) ? 'blink' : 'stand'), feet, stretch)
 
     const [held] = save.carrying
     this.carried.setVisible(held !== undefined)
     if (held)
       this.carried.setTexture(this.iconOf(held.for ? 'parcel' : held.part)).setPosition(feet.x, feet.y - 31 - (step ? 1 : 0)).setDepth((feet.depth ?? feet.y) + 0.75)
+    const [tucked] = save.apart.underArm
+    this.underArm.setVisible(tucked !== undefined)
+    if (tucked)
+      this.underArm.setTexture(this.iconOf(`apart-${tucked}`)).setPosition(feet.x + ARM[walker.facing].x, feet.y - 3 - (step ? 1 : 0)).setDepth((feet.depth ?? feet.y) + ARM[walker.facing].over)
     const bob = this.options.isCalm() ? 0 : Math.round(1.5 * Math.sin(now * 5))
     this.bubble.setVisible(canPress).setPosition(feet.x, feet.y - (held ? 45 : 34) + bob)
     return feet

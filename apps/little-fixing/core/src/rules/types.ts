@@ -225,7 +225,7 @@ export interface Print {
   /** A part, or one of the everyday things. */
   part: string
   plastic: PlasticId
-  /** The box it goes in, by id, or `stall` for the Saturday box. Nothing when it is for whoever asked. */
+  /** The box it goes in, by id, `stall` for the Saturday box, or `big-day`. Nothing when it is for whoever asked. */
   for?: string
   /** The workbench it is waiting on. Nothing when it is by your own printers. */
   bench?: BenchId
@@ -276,6 +276,8 @@ export interface Fitted {
   pieces: number
   isNeat?: true
   mistake?: Mistake
+  /** Something from the jar went in, so the wrong plastic will do. The next one to go in starts again without. */
+  isSteady?: true
 }
 
 /** One thing on a plate: what, whose, where its near left corner is, and the way round it has been turned. */
@@ -351,6 +353,32 @@ export type GameId = 'hook-a-duck' | 'claw'
 export type Won = 'duck' | 'egg' | 'finish' | 'card' | 'nothing'
 /** The last go you had on one of them. There is no `won` while you still have a try left. */
 export interface Go { day: number, tries: number, won?: Won }
+
+/** What you have had to do with one of the big days. */
+export interface BigDaySoFar {
+  /** The last year you went, and 0 when you never have. */
+  year: number
+  /** How it went, as its set-up names it: one of its `ends`. */
+  went?: string
+  /** What place you came, or how many you got right, for a day that has a number. */
+  place?: number
+  /** What you chose, for a day that has a choice worth remembering. */
+  answer?: string
+  /** You have started and not finished. What is written down is how it would end if you walked off now. */
+  isGoing?: true
+  /** There is nothing left to do but hear how it went: the gravy is poured, and the page was never shut. Only while `isGoing`. */
+  isOver?: true
+  /** Where its page had got to, in shorthand of its own, so that it carries on from there if the app was shut. Only while `isGoing`. */
+  bookmark?: string
+  /** The last year somebody told you about it. */
+  heard?: number
+  /** Everybody who has said the one thing they had to say to you, and the year it was. */
+  told?: { year: number, who: Who[] }
+  /** What each of them has told you about, in every year there has been, the latest last. It is how nobody says a thing twice while there is something else. */
+  said?: Partial<Record<Who, string[]>>
+  /** What you printed for it last, and the year it was for. */
+  made?: { year: number, item: string }
+}
 
 /** The whole state of a game. If it is not in here, it does not survive closing the app. */
 export interface Save {
@@ -428,14 +456,29 @@ export interface Save {
    * filament, and `lumpy` how many of the prints left of Beach came out lumpy.
    */
   beach: { day: number, taken: string[], bits: number, tubs?: Tub[], wound?: number, lumpy?: number }
+  /** Broken things off the kerb: what you have picked up, and how far you have got with taking them to bits. `rules/kerb.ts`. */
+  apart: {
+    /** In the order you found them, and whichever of those you are still on your way home with. */
+    taken: string[]
+    underArm: string[]
+    /** What has come off the one on the bench, in the order it came off. */
+    off: string[]
+    /** All in bits, and you know why. */
+    done: string[]
+    /** The last day you took something from outside a door, and out of the skip. */
+    kerbDay: number
+    skipDay: number
+    /** Screws and springs in the jar. */
+    jar: number
+  }
   /** The shelf in your bedroom, left to right. */
   homeShelf: (string | null)[]
   /** What is in Pat’s window, left to right, by what the box calls it. */
   patsWindow: (string | null)[]
   /** Pinned to the notice board. */
   cards: Card[]
-  /** The big days you went to: the last year you did, and how it went. */
-  bigDays: Record<string, { year: number, place?: number, answer?: string }>
+  /** The big days, by id. What is in one is in `rules/big-day-prints.ts`. */
+  bigDays: Record<string, BigDaySoFar>
   /** The picture on your lantern: a hundred thicknesses, row by row. Empty until you draw one. */
   lantern: string
   /** Plans for the village: what you have put in, and the day each was built. */

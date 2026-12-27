@@ -46,7 +46,7 @@ export const scenes: Scene[] = [
     rooms: ['nether-creak'],
     cast: ['Osk', 'Perpetua', 'Jory'],
     when: isTheFlagUp,
-    leads: 'The ferry’s landed at the mill, with Osk on it',
+    leads: 'Osk’s coming over to the mill',
     says: [
       tell('The ferry has come right up to the landing stage. Osk is standing on the mill’s side of the water.'),
       osk('I saw the flag.'),

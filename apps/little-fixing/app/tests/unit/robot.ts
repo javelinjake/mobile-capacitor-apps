@@ -3,11 +3,14 @@ import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Halt } from '@/game/ride'
 import type { Session } from '@/game/session'
-import { boxesToLay, canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, fillForMe, find, findQuest, gearBought, guide, haltFor, highSide, isDone, isForJob, isLastTramWaiting, measured, nextPlateFor, onTheStep, OPENS_WITH, orderPlaced, ownPrinters, placeBought, plasticsByVan, platesLaid, plateStarted, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, standOf, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
+import { boxesToLay, canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, fillForMe, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, measured, nextPlateFor, onTheStep, OPENS_WITH, orderPlaced, ownPrinters, placeBought, plasticsByVan, platesLaid, plateStarted, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, standOf, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
 import { expect } from 'vitest'
 import { createBeachcomber, sortTen } from './beachcomber'
+import { playTheBigDay, printForTheDay } from './big-day-hands'
+import { rideOut } from './cable-car-hands'
 import { createHand } from './hand'
 import { createPierHand } from './pier-hand'
+import { apartErrand, takeToBits } from './take-to-bits'
 
 const FRAME = 1 / 20
 /** The last thing the story does, the morning after the light comes back. */
@@ -32,20 +35,22 @@ const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: str
  * it can get to first, without waiting for anybody to ask. One that `goesDownTheLine` gets on the railcar when there is
  * something to do at the other end, and gets back on it when there is not. Its `hand` is how good it is at the bench.
  * One that `ordersByVan` sends for its filament and waits for the morning, and only goes to a counter for what it cannot
- * pay the van for. One that `goesToTheBeach` does, some mornings, before anything else. It says "Not now" to every side
- * quest, unless it is given an `answer`: then it does all of them, and always gives the first of the two answers, or the
- * second.
+ * pay the van for. One that `goesToTheBeach` does, some mornings, before anything else. One that `takesThingsApart` never
+ * misses a kerb day, or anything in the skip. It says "Not now" to every side quest, unless it is given an `answer`: then it
+ * does all of them, and always gives the first of the two answers, or the second. It goes to every big day it can get to, and
+ * plays it as well as its hand is good.
  */
 export interface RobotOptions {
   looksIntoThings?: boolean
   goesDownTheLine?: boolean
   hand?: Hand
   ordersByVan?: boolean
+  takesThingsApart?: boolean
   answer?: 0 | 1
   goesToTheBeach?: boolean
 }
 
-export function createRobot(session: Session, { looksIntoThings = false, goesDownTheLine = false, hand = 'neat', ordersByVan = false, goesToTheBeach = false, answer }: RobotOptions = {}) {
+export function createRobot(session: Session, { looksIntoThings = false, goesDownTheLine = false, hand = 'neat', ordersByVan = false, goesToTheBeach = false, takesThingsApart = false, answer }: RobotOptions = {}) {
   const shown = () => session.getShown()
   const save = (): Save => shown().save
   const bench = createHand(session, hand)
@@ -63,7 +68,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     }
     return done()
   }
-  const isStill = () => session.dark === 0 && !session.walker.isMoving && !session.walker.isFollowing
+  const isStill = () => session.dark === 0 && !session.walker.isMoving && !session.walker.isFollowing && !session.crossing.isOn
 
   /** Hears everybody out, and does whatever a page is there for. */
   function deal() {
@@ -102,8 +107,10 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       }
       case 'bedtime': return session.goToBed(sleepsInUntil(village, save()) ? 'slept-in' : 'slept')
       case 'quest': return sideQuest(page.quest)
+      case 'big-day': return playTheBigDay(session, page.day, hand, page.thing)
       case 'pond': return pier.hookADuck()
       case 'claw': return pier.dropTheClaw()
+      case 'apart': return takeToBits(session, page.thing)
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
       case 'railcar': return rideTheRailcar()
       case 'sorting': return sortTen(session)
@@ -161,7 +168,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     session.act(from => platesLaid(village, from, could ? [could, ...plates.filter(plate => plate !== could)] : lazily, printer.id))
   }
 
-  /** Jobs first, then whatever is laid out, then boxes. */
+  /** Jobs first, then anything there is to make for a big day, then whatever is laid out, then boxes. */
   function print(printer: string) {
     const before = save()
     for (const id of before.asked.filter(job => before.measured.includes(job) && stillToPrint(village, before, job) > 0)) {
@@ -172,6 +179,8 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
         return bench.layFirst(printer, id, plastic) || session.act(from => printJob(village, from, printer, id, plastic))
       }
     }
+    if (printForTheDay(session, printer))
+      return
     const plate = nextPlateFor(village, before, printer)
     if (plate)
       return session.act(from => plateStarted(village, from, printer, plate.id))
@@ -251,18 +260,6 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       throw new Error(`The railcar did not go to ${haltFor(room)}`)
   }
 
-  /** In the cable car, stepping to the high side of it whenever it tips, until you are out. */
-  function rideOut() {
-    for (let step = 0; step < 400 && session.cableCar.isOn; step++) {
-      const { trip } = session.cableCar
-      session.hold('robot', trip && highSide(trip.ride))
-      until(() => shown().line !== null, 0.1)
-      if (shown().line)
-        deal()
-    }
-    session.hold('robot', null)
-  }
-
   function goTo(room: RoomId) {
     if (!isOnThisSide(room))
       crossOver(room)
@@ -275,7 +272,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
         tap(door.at[0]!)
         until(() => session.dark === 0, 2)
         deal()
-        rideOut()
+        rideOut(session, { until, deal })
       }
       if (shown().room === from)
         throw new Error(`Cannot get out of ${from} to ${door.to.room}: at ${shown().at.x},${shown().at.y}, ${around()}`)
@@ -364,6 +361,12 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       return goToBed()
     if (goesToTheBeach && beachcomber.goAlong())
       return
+    const toBits = takesThingsApart && isOnThisSide('bedroom') ? apartErrand(session) : null
+    if (toBits) {
+      diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room}: kerb day, ${toBits.thing}`)
+      goToThing(toBits.room, toBits.thing)
+      return deal()
+    }
     const isWorthGoing = (room: RoomId) => isOnThisSide(room) || (goesDownTheLine && isOnThisSide('bedroom') && now.minute < NO_TRIPS_AFTER && canRide(now, rooms[room].area))
     const broken = looksIntoThings ? everyPart(village).filter(({ id }) => canFind(village, now, id) && isWorthGoing(ROOM_OF[id]!)) : []
     const nearest = broken.find(({ id }) => ROOM_OF[id] === shown().room) ?? broken[0]
@@ -419,6 +422,10 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     const to = !goesDownTheLine && wanted && 'thing' in wanted && wanted.thing === 'railcar' ? null : wanted
     if (words.includes('backpack'))
       list = ['backpack', ...list]
+    // Enough for one plate may not be enough for the box. Whoever is sent to a counter for some comes away with it.
+    const short = village.plastics.find(({ id }) => words.startsWith(`You need more ${id} `))
+    if (short)
+      list = [...new Set([...list, short.id])]
     const isAtThePrinter = to && 'thing' in to && rooms[to.room].things.find(({ id }) => id === to.thing)!.use.kind === 'printer'
     diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room} £${now.cash}: ${words}`)
     const buy = errand()
@@ -449,7 +456,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     deal()
   }
 
-  return { doSomething, save, visited, diary, wanting: () => list, played: pier.played }
+  return { doSomething, deal, goTo, save, visited, diary, wanting: () => list, played: pier.played }
 }
 
 /** Plays until the morning after the light comes back, and says how it went. If the robot gets stuck, so does this, with the last few things it did. */

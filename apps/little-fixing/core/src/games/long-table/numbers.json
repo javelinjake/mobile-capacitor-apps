@@ -1,0 +1,20 @@
+{
+  "rings": 12,
+  "mostUnderOne": 4,
+  "quayFalls": 3,
+  "hands": [
+    [0, 0, 1, 1, 2, 2, 3, 3],
+    [0, 1, 1, 1, 1, 2, 2, 4],
+    [0, 0, 0, 1, 2, 2, 3, 4],
+    [0, 0, 1, 1, 1, 2, 3, 3],
+    [0, 0, 0, 1, 1, 2, 2, 4],
+    [0, 1, 1, 1, 2, 2, 2, 3],
+    [0, 0, 1, 1, 1, 1, 3, 4],
+    [0, 0, 0, 2, 2, 2, 2, 3]
+  ],
+  "shuffles": 24,
+  "betFrom": 3,
+  "betTo": 7,
+  "marble": { "pull": 3.2, "rub": 1.2, "fastest": 3.5, "bounce": 0.35, "stillBelow": 0.03, "dips": { "within": 0.06, "slowerThan": 0.45 }, "longest": 40 },
+  "tables": ["kitchen", "cafe", "desk", "potting", "vice", "barrel", "crates", "card", "trestle", "sewing", "ironing", "school"]
+}

@@ -5,19 +5,22 @@ import type { Regular } from '../rules/rewards'
 import type { Pitch } from '../rules/stall'
 import type { AreaId, Save, Village, Who } from '../rules/types'
 import { rooms } from '../places/rooms'
+import { closesForYou, isOverForYou } from '../rules/big-day-prints'
 import { bigDayOn, bigDays } from '../rules/big-days'
 import { DAY_STARTS, dayName, DAYS_IN_A_MONTH, firstOfTheMonth, isFriday, monthOf, MONTHS, yearOf } from '../rules/calendar'
 import { onTheStep, onTheWay } from '../rules/deliveries'
 import { everyPart, isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
+import { isKerbDay } from '../rules/kerb'
 import { partyDay } from '../rules/party'
 import { questOf, underWay } from '../rules/quests'
 import { PARTY_OPENS, regularsFor } from '../rules/rewards'
 import { pitchToday } from '../rules/stall'
 import { isUnsigned } from '../story/parts'
+import { isDownTheLine } from './down-the-line'
 import { whoElse } from './glance'
 import { repairsIn } from './guide'
-import { sleepsInUntil } from './sleeping-in'
+import { isOnlyKerbDay, sleepsInUntil } from './sleeping-in'
 import { isAnythingWaiting } from './talk'
 
 /**
@@ -37,9 +40,11 @@ export type OnADay
     | { kind: 'to-mend', count: number }
   /** The side quests you have said yes to, by their ids. */
     | { kind: 'quests', going: string[] }
+  /** Kerb day: something is outside somebody’s door, or was until you took it home. */
+    | { kind: 'kerb', youTookIt: boolean }
     | { kind: 'after-a-word', who: Who[] }
   /** `keeps` when somebody has a side quest to ask about that you have told them can wait, or there are orders to print. */
-    | { kind: 'quiet', until: number, keeps?: true }
+    | { kind: 'quiet', until: number, keeps?: true, isKerbDay?: true }
     | { kind: 'big-day', big: BigDay, noWay: NoWay | null, isOver: boolean, youWent: boolean }
   /** Your own, on the pier or in a village, and when it is open. */
     | { kind: 'stall', pitch: Pitch, isOver: boolean, inTheBox: number }
@@ -64,14 +69,14 @@ function noWayTo(save: Save, area: AreaId): NoWay | null {
   return save.open.includes(area) && save.fitted['tram-lever'] ? 'ticket' : 'broken'
 }
 
-/** You were at this year’s. */
-const wentTo = (save: Save, { id }: BigDay, day: number) => save.bigDays[id]?.year === yearOf(day)
+/** You were at this year’s, and there is no more of it to do. */
+const wentTo = (save: Save, { id }: BigDay, day: number) => day === save.day ? isOverForYou(save, id) : save.bigDays[id]?.year === yearOf(day)
 
 function bigDay(save: Save, day: number): OnADay[] {
   const big = bigDayOn(day)
   if (!big)
     return []
-  const isOver = day < save.day || (day === save.day && save.minute >= big.closes)
+  const isOver = day < save.day || (day === save.day && save.minute >= closesForYou(save, big))
   return [{ kind: 'big-day', big, noWay: noWayTo(save, rooms[big.room].area), isOver, youWent: wentTo(save, big, day) }]
 }
 
@@ -91,7 +96,8 @@ function parcels(save: Save, day: number): OnADay[] {
   const coming = onTheWay(save).filter(due => due.day === day)
   return [
     ...(waiting.length > 0 ? [{ kind: 'parcel' as const, count: waiting.length, isHere: true, minute: DAY_STARTS }] : []),
-    ...(coming.length > 0 ? [{ kind: 'parcel' as const, count: coming.length, isHere: false, minute: coming[0]!.minute ?? DAY_STARTS }] : []),
+    // Pat's van is first thing and the cable car is in the evening, so one of each is two things to look forward to.
+    ...[...new Set(coming.map(({ minute }) => minute ?? DAY_STARTS))].map(minute => ({ kind: 'parcel' as const, count: coming.filter(due => (due.minute ?? DAY_STARTS) === minute).length, isHere: false, minute })),
   ]
 }
 
@@ -113,6 +119,14 @@ function stall(save: Save, day: number): OnADay[] {
     return []
   const isOver = hasBeen || (day === save.day && save.minute >= pitch.closes)
   return [{ kind: 'stall', pitch, isOver, inTheBox: Object.values(save.stock).reduce((sum, count) => sum + count, 0) }]
+}
+
+/** On the day itself, only on this side of the line: nobody down there puts anything out, and it is no use hearing about it. */
+function kerb(save: Save, day: number, here: RoomId | null): OnADay[] {
+  const youTookIt = save.apart.kerbDay === day
+  if (day === save.day && !youTookIt && isDownTheLine(here))
+    return []
+  return youTookIt || (day >= save.day && isKerbDay(save, day)) ? [{ kind: 'kerb', youTookIt }] : []
 }
 
 function mended(village: Village, save: Save, day: number): OnADay[] {
@@ -137,7 +151,7 @@ function today(village: Village, save: Save, here: RoomId | null): OnADay[] {
     ...(repairs.length > 0 ? [{ kind: 'to-mend' as const, count: repairs.length }] : []),
     ...(going.length > 0 ? [{ kind: 'quests' as const, going }] : []),
     ...(who.length > 0 ? [{ kind: 'after-a-word' as const, who }] : []),
-    ...(until ? [{ kind: 'quiet' as const, until, ...(isAnythingWaiting(village, save, here) ? { keeps: true as const } : {}) }] : []),
+    ...(until ? [{ kind: 'quiet' as const, until, ...(isAnythingWaiting(village, save, here) ? { keeps: true as const } : {}), ...(isOnlyKerbDay(village, save, until) ? { isKerbDay: true as const } : {}) }] : []),
   ]
 }
 
@@ -151,6 +165,7 @@ export function whatsOn(village: Village, save: Save, day: number, here: RoomId 
     ...regulars(save, day),
     ...market(save, day),
     ...stall(save, day),
+    ...kerb(save, day, here),
     ...(day === save.day ? today(village, save, here) : []),
     ...mended(village, save, day),
   ]

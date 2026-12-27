@@ -2,7 +2,7 @@ import type { Screen } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { canLockWayUp, layoutFor, LEAST_SCALE, PAD, PAIR } from '@/lib/layout'
 import { DEFAULTS, readPrefs, scaleOf, tapsGround, toSolid, WALKS } from '@/lib/prefs'
-import { cameraAt, liftFor, slide } from '@/world/camera'
+import { cameraAt, glance, liftFor, lookingFrom, slide } from '@/world/camera'
 
 const NONE = { top: 0, bottom: 0, left: 0, right: 0 }
 const upright: Record<string, Screen> = {
@@ -223,5 +223,22 @@ describe('somebody talking low down in a small room', () => {
 
     // 3. Check: all the way for somebody beside you, only as far as their head for anybody higher up, and never down
     expect(lifts).toEqual([65, 34, 0, 0])
+  })
+})
+
+describe('watching somebody come over the water', () => {
+  it('takes the picture across to them and back to you, and never a step past either', () => {
+    // 1. Set up: you on one bank, and somebody setting off from the other
+    const [you, them] = [{ x: 520, y: 112 }, { x: 200, y: 208 }]
+    const share = [0]
+
+    // 2. Do one thing: watch for two seconds, a sixtieth at a time, and then stop
+    for (let frame = 0; frame < 240; frame++)
+      share.push(glance(share.at(-1)!, frame < 120, 1 / 60))
+    const middles = share.map(part => lookingFrom(you, them, part))
+
+    // 3. Check: it starts on you, is on them by the time you stop, and ends on you, with no jump of more than a tile
+    expect([middles[0], middles[120], middles.at(-1)]).toEqual([you, them, you])
+    expect(Math.max(...middles.slice(1).map(({ x }, frame) => Math.abs(x - middles[frame]!.x)))).toBeLessThan(16)
   })
 })

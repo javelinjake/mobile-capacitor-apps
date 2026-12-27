@@ -88,18 +88,20 @@ describe('the rest of your house', () => {
 })
 
 describe('hearing it', () => {
-  it('is one line as you wake up, one to a morning, and never twice', () => {
+  it('is one line as you wake up, one to a morning, never twice, and not on a morning that is full already', () => {
     // 1. Set up: the night before the curtain comes down, with the kettle not heard yet either
     const evening = quiet(4, { minute: 21 * 60 })
 
-    // 2. Do one thing: wake up three times
+    // 2. Do one thing: wake up four times. The second is Mending Morning, and the first with a stall in it as well
     const first = wake(village, evening, sleep(village, evening), 'slept')
     const second = wake(village, first.save, sleep(village, { ...first.save, minute: 21 * 60 }), 'slept')
     const third = wake(village, second.save, sleep(village, { ...second.save, minute: 21 * 60 }), 'slept')
-    const heard = [first, second, third].map(({ says }) => says.filter(({ words }) => Object.values(heardAtHome).some(lines => lines[0]!.words === words)).map(({ words }) => words))
+    const fourth = wake(village, third.save, sleep(village, { ...third.save, minute: 21 * 60 }), 'slept')
+    const heard = [first, second, third, fourth].map(({ says }) => says.filter(({ words }) => Object.values(heardAtHome).some(lines => lines[0]!.words === words)).map(({ words }) => words))
 
-    // 3. Check: the kettle, then the curtain, and then nothing
-    expect(heard).toEqual([[heardAtHome['kettle-lid-knob']![0]!.words], [heardAtHome['curtain-rail-end']![0]!.words], []])
+    // 3. Check: the kettle, then nothing until there is room for it, then the curtain, and then nothing
+    expect(second.says).toHaveLength(3)
+    expect(heard).toEqual([[heardAtHome['kettle-lid-knob']![0]!.words], [], [heardAtHome['curtain-rail-end']![0]!.words], []])
   })
 
   it('keeps until the next morning when something of yours has cracked in the night', () => {

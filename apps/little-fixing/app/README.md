@@ -10,8 +10,8 @@ pnpm --filter @ld/app-little-fixing test:unit
 pnpm --filter @ld/little-fixing-core test:unit
 pnpm --filter @ld/app-little-fixing test:e2e     # the full suite, on your machine
 
-pnpm --filter @ld/little-fixing-core simulate    # thirteen kinds of player, 200 games each, against the targets
-pnpm --filter @ld/little-fixing-core check       # the writing and the puzzles: does each clue point at one answer, does each part fit a printer, and has each drawing and board of pegs one right answer. And what a village down the line is still missing
+pnpm --filter @ld/little-fixing-core simulate    # eighteen kinds of player, 200 games each, against the targets
+pnpm --filter @ld/little-fixing-core check       # the writing and the puzzles: does each clue point at one answer, does each part fit a printer, and has each drawing and board of pegs one right answer. Can each thing off the kerb be taken to bits. And what a village down the line is still missing
 ```
 
 On a keyboard: arrows or WASD to walk, Z for A, X for B.
@@ -24,6 +24,7 @@ On a keyboard: arrows or WASD to walk, Z for A, X for B.
   - `src/rules`: jobs, printing, money, boxes people order and the plates they are printed on, the stall, people who work for you, days and the ticket. The sixty repairs, the places, the prices and most of the numbers the rules go by are in `village.json`. Parts from side quests and villages are in `parts/`, a file a set, and the rest of the numbers are in `quests.json`, `villages.json` and `big-days.json`.
   - `src/places`: one map a room, with its doors, what there is to press A at, who stands where and when, and the way from anywhere to anywhere. A village down the line has its own file in `villages/`, here and in every folder like this one: see [adding a village](../../../docs/products/little-fixing/reference/adding-a-village.md).
   - `src/bench`: the small games at the bench, one file a skill, with every number in `numbers.json` beside them. A skill is in the game once it has a line in `skills.ts`.
+  - `src/games`: what there is to play away from the bench. `apart.ts` is the rules of taking a thing to bits, `things/` is the twelve there are, and `breaks.ts` is the four ways a thing can break. The numbers are in a `.json` beside them.
   - `src/story`: everything anyone says, and the scenes that play as you walk in.
   - `src/play`: what one press of A does.
   - `src/simulate` and `src/check`: the pretend players and the writing check above.
@@ -32,7 +33,7 @@ On a keyboard: arrows or WASD to walk, Z for A, X for B.
 - `src/app`: what opens first. `Opening` is the whole of the first download, with `FirstScreen` in it: the title page without its picture, drawn before anything else is asked for. Everything else comes after it in one piece (`the-game.ts`), and Phaser and the world in another, asked for the moment the first is here (together, the title waits for all of Phaser). **Nothing that `Opening` imports may import the rules, the words, a page or any art**, or it all lands in the first download again: `tests/unit/first-download.spec.tsx` follows the imports, and the app's budget in `tooling/apps/apps.config.json` is a little over what it weighs. `index.html` holds the same first screen, for the moment before there is any JavaScript, and `opening.spec.tsx` keeps the two the same.
 - `src/assets`: `first.css` is the first screen's, `base.css` is the game's and comes with it, and `shared.css` is what they both need.
 - `src/pages`: React. `PlayPage` puts the village, the buttons and the words on the screen. Each `…Panel` is one page over it, and `panels.ts` lists them.
-- `src/features`: what those are made of: the buttons, the handheld round the little screen, measuring, the bench, printing, laying out a plate, the notebook, the pegboard, the stall and the ending. What two of them use is in `src/components`: the green mat, and the printer's plate you drag things about on (`components/plate`).
+- `src/features`: what those are made of: the buttons, the handheld round the little screen, measuring, the bench, taking things apart, printing, laying out a plate, the notebook, the pegboard, the stall and the ending. What two of them use is in `src/components`: the green mat, and the printer's plate you drag things about on (`components/plate`).
 - `src/lib/sound`: every sound and tune, made from arithmetic. There are no audio files.
 - `src/lib/layout.ts`: where everything goes, both ways up. One art pixel is always a whole number of the phone's own pixels.
 - `src/lib/prefs.ts`: the Controls page's choices, kept on the phone.
@@ -42,6 +43,23 @@ The canvas is the same element whichever way up the phone is, so turning it neve
 ## Builds
 
 There is no mock data and nothing to call, so a test build needs no `VITE_` variables. See "Test APKs" in the repo's `AGENTS.md`, and leave out the two mock variables and `VITE_DATA_MODE`.
+
+### The Playtest page
+
+A test build for a phone (`APP_ENV=dev`) and the dev server have a "Playtest" row near the bottom of Settings. It skips to a moment in the year, goes to tomorrow, or puts £50 in the tin. The moments are under the month each is in, with a button for each month at the top. Every big day has one, standing at whatever starts it. Your own village is put to one side the first time you skip, and "Back to my own village" on the same page gives it back. A store build and the web build have none of it, and a build that did would fail (`devOnly` in `vite.config.ts`).
+
+The villages it skips to were played by the robots in `tests/unit`, with the real rules, and are kept in `src/features/playtest/villages.txt`. When a rule, a map or the save has moved on, `tests/unit/playtest.spec.ts` fails and says to play them again, which takes about a minute:
+
+```bash
+pnpm --filter @ld/app-little-fixing playtest:villages
+```
+
+To add a moment:
+
+1. Give it a line in `src/features/playtest/moments.ts`: an id, a name and what to try there.
+2. Say in `tests/unit/playtest/promises.ts` what has to be true of the village, read from the rules (`shown => shown.room === 'pier' && canPlay(village, shown.save, 'claw')`). The first time that is so, the robot's village is written down.
+3. Put its id under the robot that gets there, in `tests/unit/playtest/stories.ts`. If none is ever there at the right time, `FROM_THERE` in the same file plays on by hand from somewhere it is. `on-foot.ts` beside it goes to a room at a time of day and stands at something there without pressing A. `FROM_THERE` already has every big day in the calendar, so a new one needs only the other three.
+4. Run the command above. The page puts it in the right month by itself.
 
 A store build needs two things from outside, both in `.env.example`:
 

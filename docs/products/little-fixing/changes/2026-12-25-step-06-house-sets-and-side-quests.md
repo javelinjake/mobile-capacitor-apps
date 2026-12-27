@@ -206,7 +206,7 @@ Which side quests belong where goes by where you do the work, and is in `core/sr
 
 The pegboard keeps its 60 hooks and gains a row for each set.
 
-**What it does to the year.** With boxes, the villages, the beach and the pier all in, 50 games for each of 17 kinds of player (`simulate`) and all 850 reach the end, with every place opening on the day it did. Somebody who does everything plays for 4.5 hours, and the light comes back on day 46. May is 62 minutes for somebody new who does everything, and between 56 and 64 for nearly everybody else. The two ends are 45 minutes for somebody who only does what the story needs, and 76 for somebody who picks the wrong plastic every single time. Somebody who leaves every box alone gets the light back on day 47. It was day 51 before there was any more to do in your house, or anything to be had for finishing a place.
+**What it does to the year.** With boxes, the villages, the beach, the pier and kerb day all in, 50 games for each of 18 kinds of player (`simulate`) and all 900 reach the end, with every place opening on the day it did. Somebody who does everything plays for 4.5 hours, and the light comes back on day 46. May is 62 minutes for somebody new who does everything, and between 56 and 64 for nearly everybody else. The two ends are 45 minutes for somebody who only does what the story needs, and 76 for somebody who picks the wrong plastic every single time. Somebody who leaves every box alone gets the light back on day 47. It was day 51 before there was any more to do in your house, or anything to be had for finishing a place.
 
 ## Where
 
