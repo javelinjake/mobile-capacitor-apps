@@ -181,6 +181,43 @@ describe('waking the Trees', () => {
     expect(mainButton(page.container, LOOK_FIRST)!.textContent).toBe('On to the next one')
   })
 
+  it('leaves the keyboard on Knock when the beat it was on is crossed off', () => {
+    // 1. Set up: the first tree, heard, and the keyboard on a beat that is not its own
+    const page = opened()
+    const [tree] = treesIn(page)
+    press('Hear the beat')
+    const wrong = screen.getByRole('button', { name: inKnocks(beaten(tree!)) })
+    wrong.focus()
+
+    // 2. Do one thing: press it
+    fireEvent.click(wrong)
+
+    // 3. Check: that one is crossed off, and the keyboard is somewhere that can still be pressed
+    expect((wrong as HTMLButtonElement).disabled).toBe(true)
+    expect(document.activeElement!.textContent).toBe('Knock')
+  })
+
+  it('hears the very first knock at the next tree from A, after a finger woke the one before', () => {
+    // 1. Set up: a finger on Knock, whose last knock wakes the tree, so that there is no button left to lift it from
+    const page = opened()
+    const [first, second] = treesIn(page)
+    press('Hear the beat')
+    let before = 0
+    for (const at of game.knocksAt(first!.beat)) {
+      now += (at - before) * 1000
+      before = at
+      fireEvent.pointerDown(screen.getByRole('button', { name: 'Knock' }))
+    }
+    press('On to the next one')
+    press('Hear the beat')
+
+    // 2. Do one thing: knock the next beat with A
+    knock(second!.beat)
+
+    // 3. Check: not one of them was missed, and it is awake
+    expect(screen.getByText(treeWords[second!.id].wakes)).toBeTruthy()
+  })
+
   it('has everybody stop, and Fitz drop the pan, when none of them wake up', () => {
     // 1. Set up: the page
     const page = opened()

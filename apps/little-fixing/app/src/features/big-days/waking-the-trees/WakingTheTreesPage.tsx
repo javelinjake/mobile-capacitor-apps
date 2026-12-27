@@ -97,6 +97,8 @@ export function WakingTheTreesPage({ save, brought, style, isCalm, soFar, done, 
       return settle('lies-in')
     setStruck([...struck, beat])
     setSaying(fitzSays('again'))
+    // The one that was just pressed is about to be crossed off, and it would take the keyboard with it.
+    document.querySelector<HTMLElement>('#lf-way-knock')?.focus({ preventScroll: true })
     hear(true)
   }
 
@@ -122,6 +124,8 @@ export function WakingTheTreesPage({ save, brought, style, isCalm, soFar, done, 
   const finish = () => done({ went: game.howItWent(awake), place: awake })
 
   function next() {
+    // The last knock at a tree takes its button away before the finger is lifted, so its click never comes.
+    wasPointed.current = false
     if (!isLast) {
       setIndex(index + 1)
       setStruck([])
