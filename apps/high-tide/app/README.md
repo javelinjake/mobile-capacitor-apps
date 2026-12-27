@@ -17,7 +17,9 @@ On a keyboard: arrows move a spade, and Shift moves it further. Space starts a s
 
 - Water, sand, beaches, stars and the save: `../core` (`@ld/high-tide-core`). `tide` is one step of the sea, `beaches` the eighty, `daily` the hundred daily ones, `solve` the solver, `play` what happened and why, `save` what is kept. Pure, with no React. How to make or change a beach is in `docs/products/high-tide/reference/making-beaches.md`.
 - `src/lib/tide/session.ts`: one beach being dug and flooded, outside React. It turns frames into sixtieths of a second, so every phone gets the same tide.
-- `src/lib/drawing`: the picture. `contours.ts` finds the outlines of the water and the walls, `paint-beach.ts` paints them. It only looks: nothing in it can change how the water goes.
+- `src/lib/drawing`: the picture. `painter.ts` picks one of two: `real`, drawn by the graphics chip and fetched after the first screen, or `flat`, for a phone or browser that cannot. `shown-water.ts` works out what water either of them shows. It only looks: nothing in it can change how the water goes.
+- `src/lib/castle`: what the castle looks like, from the beach and how many goes there have been at it.
+- To see the lifelike picture on a computer with no graphics chip, run `__highTidePlaytest.drawRealSlowly()` in the console of a mock build. It says `real` or `flat`.
 - `src/features/play`: digging, by finger, by taps or from a keyboard, and the panel under the beach.
 - `src/features/{home,beaches,today,clip,more,settings}`: the other screens. None of them knows about another: addresses are in `src/lib/places.ts`.
 - `src/lib/clip`: the six second clip, recorded from the scoops. `src/lib/results.ts` and `src/lib/mates.ts`: a daily result as a link or a code, and checking one that arrives.

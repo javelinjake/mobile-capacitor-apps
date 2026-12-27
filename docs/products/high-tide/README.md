@@ -14,6 +14,12 @@ How the documents here work: [product documents](../README.md).
 
 <!-- docs:index -->
 
+## Playtests
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [Playtest, 27 December 2026](playtests/2026-12-27.md) | 2026-12-27 |  |
+
 ## Reference
 
 | Document | Date | Summary |
@@ -26,6 +32,7 @@ How the documents here work: [product documents](../README.md).
 
 | Change | Status | Date | Summary |
 | --- | --- | --- | --- |
+| [A beach that looks like one](archive/2026-12-27-lifelike-beach.md) | built | 2026-12-27 | Lit sand, water and castles drawn by the graphics chip, a different castle every go, waves that break against walls instead of under them, and another go on clean sand. |
 | [Version one: eighty beaches and one a day](archive/2026-12-24-version-one.md) | built | 2026-12-24 | The whole game in the spec: forty beaches in four groups, forty more to buy, the daily beach and its table, stars, the clip, the comfort settings, adverts and the one purchase. |
 
 <!-- /docs:index -->

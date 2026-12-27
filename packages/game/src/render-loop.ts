@@ -57,6 +57,8 @@ const browserScheduler: FrameScheduler = {
 
 /** A gap longer than this between display frames (a hidden tab, a stall) restarts the measurement. */
 const STALL_MS = 250
+/** This many in a row is no stall. It is a phone so far behind that every frame takes that long, and it is measured. */
+const CRAWLS_AFTER = 3
 
 export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
   const { render, onStepDown, scheduler = browserScheduler } = options
@@ -72,6 +74,7 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
   let windowStart = 0
   let windowFrames = 0
   let measured = 0
+  let stalls = 0
 
   function resetWindow(now = 0) {
     windowStart = now
@@ -100,7 +103,8 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
     handle = null
     if (!active)
       return
-    if (lastFrame && now - lastFrame > STALL_MS)
+    stalls = lastFrame && now - lastFrame > STALL_MS ? stalls + 1 : 0
+    if (stalls > 0 && stalls <= CRAWLS_AFTER)
       resetWindow()
     lastFrame = now
     const cap = TIER_CAP[tier]
@@ -132,6 +136,7 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
       dirty = true
       lastFrame = 0
       lastDrawn = 0
+      stalls = 0
       resetWindow()
       wake()
     },
@@ -145,6 +150,7 @@ export function createRenderLoop(options: RenderLoopOptions): RenderLoop {
       tier = next
       dirty = true
       measured = 0
+      stalls = 0
       resetWindow()
       wake()
     },

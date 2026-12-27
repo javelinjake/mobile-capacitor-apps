@@ -69,17 +69,18 @@ export function isBetterScore(score: Score, than: Score | undefined): boolean {
   return score.scoops === than.scoops ? score.left > than.left : score.scoops < than.scoops
 }
 
-/** Remembers a tide on a beach. Stars only ever go up. */
-export function tideFinished(save: Save, beach: Beach, ending: Ending): Save {
+/** Remembers a tide on a beach, and leaves its sand clean for the next go. Stars only ever go up. */
+export function tideFinished(save: Save, beach: Beach, scoops: readonly Scoop[], ending: Ending): Save {
   const record = recordOf(save, beach.id)
   const stars = starsFor(beach, ending.left, ending.scoops)
+  const sand = { digging: '', lastDigging: writeScoops(scoops) }
   if (stars === 0)
-    return changeRecord(save, beach.id, { tides: record.tides + 1, losses: record.losses + 1 })
+    return changeRecord(save, beach.id, { ...sand, tides: record.tides + 1, losses: record.losses + 1 })
   const score = { scoops: ending.scoops, left: ending.left }
   // A go worth more stars is the better one, even with more scoops: one scoop and a third of a castle is not a record.
   const isBest = stars > record.stars || (stars === record.stars && isBetterScore(score, record.best))
   const isFirst = record.stars === 0
-  const next = changeRecord(save, beach.id, { tides: record.tides + 1, losses: 0, stars: Math.max(stars, record.stars), ...(isBest ? { best: score } : {}) })
+  const next = changeRecord(save, beach.id, { ...sand, tides: record.tides + 1, losses: 0, stars: Math.max(stars, record.stars), ...(isBest ? { best: score } : {}) })
   return isFirst && numberOf(beach) >= NO_ADS_BEFORE ? { ...next, beatenSinceAd: next.beatenSinceAd + 1 } : next
 }
 
@@ -100,6 +101,9 @@ export function keepDigging(save: Save, beachId: string, scoops: readonly Scoop[
 }
 
 export const diggingOn = (save: Save, beachId: string): Scoop[] => readScoops(recordOf(save, beachId).digging ?? '') ?? []
+
+/** What the last tide came in on. */
+export const lastDiggingOn = (save: Save, beachId: string): Scoop[] => readScoops(recordOf(save, beachId).lastDigging ?? '') ?? []
 
 /** For the playtest tools: everything open, as if the first forty had two stars each and the forty more had been skipped. */
 export function openEverything(save: Save): Save {

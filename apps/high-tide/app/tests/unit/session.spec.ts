@@ -87,12 +87,38 @@ describe('the tide', () => {
     expect(moments.at(-1)).toBe('over')
   })
 
-  it('puts the digging back as it was, ready to change', () => {
-    const session = createPlaySession(beach, [])
+  it('starts another go on clean sand, with nothing left of the last one', () => {
+    const session = createPlaySession(beach, [wall])
+    session.letIn()
+    playOut(session)
+    session.clear()
+    expect(session.getView()).toMatchObject({ phase: 'digging', scoops: [], percent: 100, wave: 0, ending: undefined })
+    expect(session.getTide().step).toBe(0)
+    expect(session.getTide().sand.some(height => height !== 0)).toBe(false)
+  })
+
+  it('puts the digging back as it was, for somebody who asks for it', () => {
+    const session = createPlaySession(beach, [wall])
     session.letIn()
     playOut(session)
     session.goBack()
-    expect(session.getView()).toMatchObject({ phase: 'digging', scoops: [], ending: undefined })
+    expect(session.getView()).toMatchObject({ phase: 'digging', scoops: [wall], ending: undefined })
     expect(session.getTide().step).toBe(0)
+  })
+
+  it('counts a go once its tide is over, however the next one starts, and not one that was stopped', () => {
+    const session = createPlaySession(beach, [wall], 4)
+    session.letIn()
+    session.pass(FRAME)
+    session.goBack()
+    expect(session.getView().goes).toBe(4)
+    session.letIn()
+    playOut(session)
+    expect(session.getView().goes).toBe(4)
+    session.clear()
+    expect(session.getView().goes).toBe(5)
+    session.dig(wall)
+    session.undo()
+    expect(session.getView().goes).toBe(5)
   })
 })

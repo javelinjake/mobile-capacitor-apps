@@ -113,6 +113,19 @@
   }
 }
 
+/* Behind words that stand on the sea, which is as pale as they are where it is shallow. */
+.over-sea {
+  isolation: isolate;
+
+  &::before {
+    position: absolute;
+    inset: 0 0 -1.75rem;
+    z-index: -1;
+    background: linear-gradient(to bottom, rgb(6 52 74 / 0.6), rgb(6 52 74 / 0.5) 55%, transparent);
+    content: "";
+  }
+}
+
 /* The shared switches, rows and pairs of options, on the panel's blue instead of on a pale page. */
 .on-panel,
 .tools {

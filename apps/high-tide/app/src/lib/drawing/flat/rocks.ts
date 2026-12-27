@@ -1,5 +1,5 @@
 import type { Round } from '@ld/high-tide-core'
-import type { Palette } from './palette'
+import type { Palette } from '../palette'
 
 /** One boulder, for a radius of 1. Every other one is turned over, so a row of them does not look stamped out. */
 const SHAPE = 'M-1 0.4Q-1.1 -0.5 -0.3 -0.95Q0.6 -1.1 1 -0.2Q1.1 0.5 0.4 0.75Q-0.6 1 -1 0.4Z'

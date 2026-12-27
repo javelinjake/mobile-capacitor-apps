@@ -5,7 +5,7 @@ import { Navigate, useLocation, useNavigate, useParams, useSearchParams } from '
 import { BeachesScreen } from '@/features/beaches/BeachesScreen'
 import { ClipScreen } from '@/features/clip/ClipScreen'
 import { PlayScreen } from '@/features/play/PlayScreen'
-import { findBeach, scoopsLeftHere } from '@/lib/ground'
+import { findBeach, lastTideHere } from '@/lib/ground'
 import { BEACHES, HOME, morePlace } from '@/lib/places'
 import { game } from '@/lib/save/game'
 
@@ -38,6 +38,6 @@ export function BeachPage() {
 export function BeachClipPage() {
   const { id } = useParams()
   const ground = findBeach(id)
-  const [scoops] = useState(() => ground && scoopsLeftHere(game.getView().save, ground))
-  return ground && scoops ? <ClipScreen ground={ground} scoops={scoops} /> : <Navigate to={BEACHES} replace />
+  const [last] = useState(() => ground && lastTideHere(game.getView().save, ground))
+  return ground && last ? <ClipScreen ground={ground} {...last} /> : <Navigate to={BEACHES} replace />
 }

@@ -1,5 +1,5 @@
 import type { Beach, Ending, Save, Scoop } from '@ld/high-tide-core'
-import { beachById, dailyDiggingOn, dailyFor, dailyTideFinished, diggingOn, FREE_BEACHES, groupOf, keepDailyDigging, keepDigging, numberOf, tideFinished } from '@ld/high-tide-core'
+import { beachById, dailyDiggingOn, dailyFor, dailyLastDiggingOn, dailyRecordOf, dailyTideFinished, diggingOn, FREE_BEACHES, groupOf, keepDailyDigging, keepDigging, lastDiggingOn, numberOf, recordOf, tideFinished } from '@ld/high-tide-core'
 import { longDateName } from './clock'
 
 /** What is being played: one of the numbered beaches, or a daily one, which goes by its date. */
@@ -27,13 +27,20 @@ export function whereabouts(ground: Ground): string {
 }
 
 export const scoopsLeftHere = (save: Save, ground: Ground): Scoop[] => ground.kind === 'daily' ? dailyDiggingOn(save, ground.date) : diggingOn(save, ground.id)
+/** Tides that have been and gone here. Every one of them had a castle of its own. */
+export const tidesHere = (save: Save, ground: Ground): number => (ground.kind === 'daily' ? dailyRecordOf(save, ground.date) : recordOf(save, ground.id)).tides
+/** The last tide here, for its clip: what had been dug, and which go it was. */
+export function lastTideHere(save: Save, ground: Ground): { scoops: Scoop[], goes: number } {
+  const scoops = ground.kind === 'daily' ? dailyLastDiggingOn(save, ground.date) : lastDiggingOn(save, ground.id)
+  return { scoops, goes: Math.max(0, tidesHere(save, ground) - 1) }
+}
 
 export function keepHere(save: Save, ground: Ground, scoops: readonly Scoop[]): Save {
   return ground.kind === 'daily' ? keepDailyDigging(save, ground.date, scoops) : keepDigging(save, ground.id, scoops)
 }
 
 export function finishHere(save: Save, ground: Ground, scoops: readonly Scoop[], ending: Ending): Save {
-  return ground.kind === 'daily' ? dailyTideFinished(save, ground.date, ground.beach, scoops, ending) : tideFinished(save, ground.beach, ending)
+  return ground.kind === 'daily' ? dailyTideFinished(save, ground.date, ground.beach, scoops, ending) : tideFinished(save, ground.beach, scoops, ending)
 }
 
 /** What the counts call it. */

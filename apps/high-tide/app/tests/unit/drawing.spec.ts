@@ -1,7 +1,7 @@
-import type { Field } from '@/lib/drawing/contours'
+import type { Field } from '@/lib/drawing/flat/contours'
 import { BEACHES, LONG, SHORE, WIDE } from '@ld/high-tide-core'
 import { describe, expect, it } from 'vitest'
-import { traceContours } from '@/lib/drawing/contours'
+import { traceContours } from '@/lib/drawing/flat/contours'
 import { cropToCastle, fitBeach, liftFor, toBeach } from '@/lib/drawing/view'
 
 const field = (rows: number[][]): Field => ({ values: rows.flat(), columns: rows[0]!.length, rows: rows.length })

@@ -6,6 +6,7 @@ import { useMediaQuery } from '@ld/react-utils'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createClipFrames } from '@/lib/clip/clip-frames'
 import { clipFile, makePictures, playClip, recordClip } from '@/lib/clip/record'
+import { preparePicture } from '@/lib/drawing/painter'
 
 /** `making` while it records, which is as long as it lasts. */
 export type ClipState = 'making' | 'ready' | 'playing'
@@ -21,9 +22,9 @@ export interface Clip {
 }
 
 /** Makes the clip as the screen opens, showing it as it goes, and plays it again whenever it is asked to. */
-export function useClip(beach: Beach, scoops: readonly Scoop[]): Clip {
+export function useClip(beach: Beach, scoops: readonly Scoop[], goes: number): Clip {
   const canvasRef = useRef<HTMLCanvasElement>(null)
-  const frames = useMemo(() => createClipFrames(beach, scoops), [beach, scoops])
+  const frames = useMemo(() => createClipFrames(beach, scoops, goes), [beach, scoops, goes])
   const [files, setFiles] = useState<readonly FileToShare[]>()
   const [isPlaying, setPlaying] = useState(false)
   const playing = useRef<AbortController | null>(null)
@@ -32,7 +33,7 @@ export function useClip(beach: Beach, scoops: readonly Scoop[]): Clip {
   useEffect(() => {
     const making = new AbortController()
     async function make() {
-      await document.fonts.ready
+      await Promise.all([document.fonts.ready, preparePicture()])
       const shown = canvasRef.current
       if (making.signal.aborted || !shown)
         return

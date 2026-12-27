@@ -31,10 +31,39 @@
   --color-rock-side: #6E6A66;
   --color-rock-light: #C4BEB6;
   --color-pole: #7A4A16;
-  --color-flag: #E5383B;
+  --color-flag-red: #E5383B;
+  --color-flag-pink: #D6336C;
+  --color-flag-purple: #7B3FA0;
+  --color-flag-cream: #F4F1E8;
+  --color-flag-blue: #1F5FA8;
+  --color-flag-orange: #E8641B;
+  --color-flag-green: #2B8A4B;
   --color-scoop-pile: #FFF6DC;
   --color-scoop-dig: #9A6618;
   --color-line: #0B3E52;
+  /* What the last tide left behind. */
+  --color-pebble-1: #8D8478;
+  --color-pebble-2: #B7A894;
+  --color-pebble-3: #6F6A66;
+  --color-pebble-4: #D8CBB8;
+  --color-pebble-5: #A4785A;
+  --color-pebble-6: #4F4D50;
+  --color-pebble-light: rgb(255 255 255 / 0.28);
+  --color-shell-1: #F6E9DC;
+  --color-shell-2: #F0C9B5;
+  --color-shell-3: #E8D5C4;
+  --color-shell-4: #D9A68F;
+  --color-shell-5: #FBF3EA;
+  --color-shell-rib: rgb(140 84 60 / 0.45);
+  --color-weed-1: #4B4A24;
+  --color-weed-2: #5D5526;
+  --color-weed-3: #3C3A22;
+  --color-weed-4: #6B4A2A;
+  --color-starfish: #D9743F;
+  --color-starfish-dots: rgb(255 214 170 / 0.75);
+  --color-print: rgb(118 80 38 / 0.42);
+  --color-print-light: rgb(255 244 214 / 0.5);
+  --color-litter-shade: rgb(70 42 16 / 0.55);
 }
 
 /* The same beach by moonlight, for Night tides. */

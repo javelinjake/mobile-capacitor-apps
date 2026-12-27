@@ -34,15 +34,19 @@ export function PlayPanel({ ground, play, spade, onTide }: { ground: Ground, pla
     : { label: 'All beaches', onPress: () => void navigate(BEACHES) }
   const share: Choice = { label: 'Share the clip', onPress: () => void navigate(isDaily ? dailyClipPlace(ground.date) : beachClipPlace(ground.id)) }
 
+  // Another go is on clean sand. Somebody who only wants to move one wall can still ask for what they dug.
+  const keep: Choice[] = scoops.length > 0 ? [{ label: 'Keep my digging', onPress: play.goBack }] : []
+
   if (play.isPaused) {
     const carryOn = () => play.setPaused(false)
     const andCarryOn = (action: () => void) => () => {
       action()
       carryOn()
     }
-    const change = phase === 'tide'
-      ? [{ label: 'Stop and change it', onPress: andCarryOn(play.goBack) }]
-      : scoops.length > 0 ? [{ label: 'Start clean', onPress: andCarryOn(play.clear) }] : []
+    const change = [
+      ...(phase === 'tide' ? [{ label: 'Stop and change it', onPress: andCarryOn(play.goBack) }] : []),
+      ...(scoops.length > 0 ? [{ label: 'Start clean', onPress: andCarryOn(play.clear) }] : []),
+    ]
     return <EndPanel key="paused" heading="Paused" main={{ label: 'Carry on', onPress: carryOn }} others={[...change, list, { label: 'Settings', onPress: () => void navigate(SETTINGS) }]} />
   }
 
@@ -57,7 +61,7 @@ export function PlayPanel({ ground, play, spade, onTide }: { ground: Ground, pla
     const fewer = nextTry(beach, ending)
     const next: Choice = { label: beachAfter(save, beach) ? 'Next beach' : 'All beaches', onPress: () => void maybeShowAd('after-beach').then(moveOn) }
     return (
-      <EndPanel key="won" heading="Still standing" main={isDaily ? { ...list, label: 'See the table' } : next} others={[{ label: fewer ? `Try in ${inWords(fewer)}` : 'Go again', onPress: play.goBack }, share]}>
+      <EndPanel key="won" heading="Still standing" main={isDaily ? { ...list, label: 'See the table' } : next} others={[{ label: fewer ? `Try in ${inWords(fewer)}` : 'Go again', onPress: play.clear }, ...keep, share]}>
         <div className="mt-2"><Stars count={starsFor(beach, ending.left, ending.scoops)} size={56} isPopping /></div>
         <p className={`mt-2 ${WORDS}`}>{wonWords(beach, ending)}</p>
       </EndPanel>
@@ -72,9 +76,8 @@ export function PlayPanel({ ground, play, spade, onTide }: { ground: Ground, pla
     },
   }
   return (
-    <EndPanel key="lost" heading="Washed away" main={{ label: 'Tweak it', onPress: play.goBack }} others={[{ label: 'Start clean', onPress: play.clear }, share, ...(!isDaily && canSkip(save, beach) ? [skip] : [])]}>
+    <EndPanel key="lost" heading="Washed away" main={{ label: 'Try again', onPress: play.clear }} others={[...keep, share, ...(!isDaily && canSkip(save, beach) ? [skip] : [])]}>
       <p className={`mt-1.5 ${WORDS}`}>{lostWords(ending)}</p>
-      <p className={`mt-1 ${WORDS}`}>Your digging’s still there.</p>
     </EndPanel>
   )
 }

@@ -8,7 +8,7 @@ import { PlayScreen } from '@/features/play/PlayScreen'
 import { DailyScreen } from '@/features/today/DailyScreen'
 import { PastScreen } from '@/features/today/PastScreen'
 import { today } from '@/lib/clock'
-import { findDaily, scoopsLeftHere } from '@/lib/ground'
+import { findDaily, lastTideHere } from '@/lib/ground'
 import { addedWords, takeResult } from '@/lib/mates'
 import { dailyPlace, HOME, TODAY } from '@/lib/places'
 import { readResultParams } from '@/lib/results'
@@ -52,8 +52,8 @@ export function DailyPlayPage() {
 
 export function DailyClipPage() {
   const ground = useDaily()
-  const [scoops] = useState(() => ground && scoopsLeftHere(game.getView().save, ground))
-  return ground && scoops ? <ClipScreen ground={ground} scoops={scoops} /> : <Navigate to={TODAY} replace />
+  const [last] = useState(() => ground && lastTideHere(game.getView().save, ground))
+  return ground && last ? <ClipScreen ground={ground} {...last} /> : <Navigate to={TODAY} replace />
 }
 
 /** A link somebody sent: puts their go in the table and opens it. */

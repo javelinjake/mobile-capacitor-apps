@@ -1,5 +1,5 @@
 import type { Beach } from '@ld/high-tide-core'
-import { currentBeach, diggingOn, groupOf, numberOf } from '@ld/high-tide-core'
+import { currentBeach, diggingOn, groupOf, numberOf, recordOf } from '@ld/high-tide-core'
 import { useAppState } from '@ld/native/react'
 import { useMediaQuery, useNow } from '@ld/react-utils'
 import { useEffect } from 'react'
@@ -40,7 +40,7 @@ export function HomeScreen() {
   return (
     <Screen background="bg-sea-middle text-white" insetBottom={false}>
       <div ref={boxRef} className="relative min-h-0 flex-1 overflow-hidden" data-light={beach.isNight ? 'night' : undefined}>
-        {view ? <BeachCanvas beach={beach} view={view} getTide={getTide} tier={isMoving ? 'eco' : 'still'} onFrame={isMoving ? onFrame : undefined} /> : null}
+        {view ? <BeachCanvas beach={beach} view={view} goes={recordOf(save, beach.id).tides} getTide={getTide} tier={isMoving ? 'eco' : 'still'} onFrame={isMoving ? onFrame : undefined} /> : null}
         <header ref={titleRef} className="absolute inset-x-0 top-0 pb-6 short:pb-3" style={{ paddingTop: 'calc(var(--safe-top) + 2rem)' }}><Logo /></header>
         <Panel ref={panelRef} className="gap-3 pb-5 pt-[1.125rem]">
           <button type="button" className="btn btn-secondary w-full px-3" onClick={() => void navigate(beachPlace(beach.id))}><span className="truncate">{nameOn(beach)}</span></button>

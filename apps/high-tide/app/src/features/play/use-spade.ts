@@ -1,6 +1,6 @@
 import type { Beach, Place, Scoop } from '@ld/high-tide-core'
 import type { PointerEvent } from 'react'
-import type { Overlay } from '@/lib/drawing/paint-beach'
+import type { Overlay } from '@/lib/drawing/overlay'
 import type { View } from '@/lib/drawing/view'
 import type { Dug } from '@/lib/tide/session'
 import { LONG, makeScoop, SAND, SHORE, WIDE } from '@ld/high-tide-core'
