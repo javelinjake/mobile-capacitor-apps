@@ -1,6 +1,6 @@
 import type { StallDay } from '../rules/haggling'
 import type { Save, Village } from '../rules/types'
-import { heardTonight } from '../rules/at-the-front'
+import { heardTonight, wouldHaveGone } from '../rules/at-the-front'
 import { createDice } from '../rules/dice'
 import { frontWords, notForThem } from '../story/at-the-front'
 
@@ -14,4 +14,11 @@ export function heardAbout(village: Village, save: Save): string | null {
 export function saidOfTheFront(village: Village, save: Save, { front }: StallDay): string {
   const heard = heardTonight(village, save)
   return front && heard ? `“${frontWords[heard].right}”` : createDice(save, 'not-for-them').pick([...notForThem])
+}
+
+/** Why it was not that one, and what would have done instead. Nothing, when it was right, or when nothing was heard. */
+export function whyNotThat(village: Village, save: Save, { front }: StallDay): { why: string, instead: string } | null {
+  const heard = heardTonight(village, save)
+  const instead = wouldHaveGone(village, save)
+  return !front && heard && instead ? { why: frontWords[heard].wrong, instead } : null
 }

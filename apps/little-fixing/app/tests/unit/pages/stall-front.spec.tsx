@@ -1,5 +1,5 @@
 import type { Save } from '@ld/little-fixing-core'
-import { eveningWith, heardAbout, heardTonight, pounds, suits, toPutOut, village } from '@ld/little-fixing-core'
+import { eveningWith, heardAbout, heardTonight, newSave, pounds, salePlastic, suits, toPutOut, village, whyNotThat } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { toPutAtTheFront } from '@/features/board/stall-words'
@@ -47,6 +47,54 @@ describe('what’s at the front of the stall', () => {
     expect(lines[0]).toContain('at the front')
     const sum = lines.map(line => Number(/£(\d+)$/.exec(line)?.[1] ?? 0)).reduce((all, paid) => all + paid, 0)
     expect(shown().save.cash - 100).toBe(sum)
+  })
+
+  it('can always be worked out from what is on the page', () => {
+    // 1. Set up: half a year of Saturdays, with a bit of everything in the box, and somebody who knows only what they can read
+    const soft = village.parts.find(({ id }) => salePlastic(village, newSave(1), id) === 'TPU')!.id
+    const box = { 'dragon-eggs': 5, 'plant-pots': 3, 'music-box-key': 2, 'dragon-eggs in silk': 1, [soft]: 2, [`${soft} in silk`]: 1, [village.designs[0]!.id]: 2 }
+    const saves = Array.from({ length: 24 }, (_, week) => ({ ...newSave(1), ...THIRD, day: 20 + week * 7, stock: box }))
+    const price = (words: string) => Number(/£(\d+)/.exec(words)![1])
+    type Row = ReturnType<typeof toPutAtTheFront>[number]
+    const clues: [said: RegExp, fits: (row: Row, rows: Row[]) => boolean][] = [
+      [/fancy finish/, ({ name }) => / in silk|, silk/i.test(name)],
+      [/you drew yourself|your own head/, ({ words }) => words.includes('you drew it')],
+      [/cheapest|littlest price/, ({ words }, rows) => price(words) === Math.min(...rows.map(row => price(row.words)))],
+      [/dearest/, ({ words }, rows) => price(words) === Math.max(...rows.map(row => price(row.words)))],
+      [/like somebody’s/, ({ words }) => / like .+’s/.test(words)],
+      [/bendy/, ({ words }) => words.includes('bendy')],
+    ]
+
+    // 2. Do one thing: read what was heard each week, and pick out everything that fits it
+    const picked = saves.map((save) => {
+      const heard = heardAbout(village, save)!
+      const rows = toPutAtTheFront(save)
+      const meant = clues.filter(([said]) => said.test(heard))
+      return { meant: meant.length, keys: rows.filter(row => meant.every(([, fits]) => fits(row, rows))).map(({ key }) => key).sort() }
+    })
+
+    // 3. Check: each says one thing and no other, all six come up, and it is just what they would have had
+    expect(picked.map(({ meant }) => meant)).toEqual(saves.map(() => 1))
+    expect(new Set(saves.map(save => heardTonight(village, save))).size).toBe(6)
+    expect(picked.map(({ keys }) => keys)).toEqual(saves.map(save => toPutOut(save).filter(key => suits(village, save, heardTonight(village, save)!, key)).sort()))
+  })
+
+  it('says kindly why it was not that one, and names one that would have done', () => {
+    // 1. Set up: the third Saturday, with the table laid
+    const { shown } = openStall()
+    const { save } = shown()
+    const evening = eveningWith(village, save, toPutOut(save).find(key => !suits(village, save, heardTonight(village, save)!, key))!)
+    const { why } = whyNotThat(village, save, evening)!
+    press('Open up')
+
+    // 2. Do one thing: put the wrong thing there
+    press(new RegExp(nameOf(save, false)))
+
+    // 3. Check: it stays, with the reason and the other thing, and nothing has been lost by it
+    const words = screen.getByText(/It stays where it is/).textContent!
+    expect(words).toContain(why)
+    expect(words).toMatch(new RegExp(`${nameOf(save, true)} would have done nicely\\.$`, 'i'))
+    expect(shown().save).toEqual(save)
   })
 
   it('stays where it is when it is wrong, and there is no having another go at it by shutting the page', () => {

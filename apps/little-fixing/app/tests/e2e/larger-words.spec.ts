@@ -5,7 +5,7 @@ import { expect, test } from '@playwright/test'
 import { player } from './game'
 
 /** The villages the Playtest page skips to, one a line. */
-const MOMENTS = readFileSync(new URL('../../src/features/playtest/villages.txt', import.meta.url), 'utf8').trim().split('\n').map(line => JSON.parse(line) as { id: string, save: object })
+const MOMENTS = readFileSync(new URL('../../src/features/playtest/villages.txt', import.meta.url), 'utf8').trim().split('\n').map(line => JSON.parse(line) as { id: string, save: { fitted: object } })
 
 test('on the smallest phone in large words, “Which way up?” has every button in sight', async ({ page }) => {
   // 1. Set up: at the printer, with a job measured
@@ -66,6 +66,38 @@ for (const [name, words, size] of [
     await expect(page.getByRole('button', { name: 'A line instead' })).toBeVisible()
 
     // 3. Check: nothing has to be scrolled to
+    await allInSight(page)
+  })
+}
+
+for (const [name, size] of [['upright', { width: 320, height: 568 }], ['sideways', { width: 667, height: 375 }]] as const) {
+  test(`on a small phone ${name}, the other light’s last message is all in sight, on the wheel, in the spray and once it is read`, async ({ page }) => {
+    // 1. Set up: in the lens room in April, with the first three messages answered, and three letters of the last still to find
+    const said = Object.fromEntries(['hello', 'who-is-that', 'ours-broke'].map(id => [id, { day: 82, answer: '' }]))
+    const { fitted } = MOMENTS.find(({ id }) => id === 'other-light')!.save
+    const isIn = { day: 72, plastic: 'TPU', pieces: 1 }
+    await carryOn(page, 'other-light', { size, prefs: { words: 'normal' }, patch: { day: 83, fitted: { ...fitted, 'pump-flap': isIn, 'fog-horn-reed': isIn }, flashes: { letters: 'HELOWISTAURBKCN', said } } })
+    await player(page).pressA()
+    await allInSight(page)
+
+    // 2. Do one thing: find the G on the wheel, and work out the other two
+    for (const turn of ['Long', 'Long', 'Short'])
+      await page.getByRole('button', { name: turn }).click()
+    const [m, v] = ['M', 'V'].map(letter => page.getByRole('button', { name: new RegExp(`^${letter}:`) }))
+    const back = page.getByRole('list', { name: 'Say something back' }).getByRole('button')
+    for (const [offer, next] of [[m!, v!], [v!, back.first()]] as const) {
+      await expect(offer).toBeVisible()
+      await allInSight(page)
+      // Again if need be: one straight after another is taken for the second half of a double tap.
+      await expect(async () => {
+        if (await offer.isVisible())
+          await offer.click({ timeout: 500 })
+        await expect(next).toBeVisible({ timeout: 300 })
+      }).toPass()
+    }
+
+    // 3. Check: three things to say back, and nothing has to be scrolled to
+    await expect(back).toHaveCount(3)
     await allInSight(page)
   })
 }

@@ -48,6 +48,12 @@ export function heardTonight(village: Village, save: Save): FrontId | null {
   return [...inOrder.slice(turn), ...inOrder.slice(0, turn)].find(isAChoice) ?? null
 }
 
+/** Something in the box that they would have had. There always is one, on a night when anything is heard. */
+export function wouldHaveGone(village: Village, save: Save): string | null {
+  const front = heardTonight(village, save)
+  return front && (toPutOut(save).find(key => suits(village, save, front, key)) ?? null)
+}
+
 /** What the right thing goes for, in whole pounds. */
 export const frontPays = (village: Village, key: string): number => Math.round(priceOf(village, key) * (100 + numbers.paysMore) / 100)
 

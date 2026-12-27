@@ -1,6 +1,6 @@
 import type { Answer, Copy, Customer, Pitch, Sale, Save, Talker } from '@ld/little-fixing-core'
 import type { Evening } from '@/game/evening'
-import { aCopy, answer, BEST_ANSWER, copyKey, copyName, copySells, dayName, fifthOff, fill, find, findItem, finishCalled, hasHadTheirs, hasStory, isDesign, isSaturday, pounds, readCopy, stallSells, tellsAFriend, toPutOut, village, wishers } from '@ld/little-fixing-core'
+import { aCopy, answer, BEST_ANSWER, copyKey, copyName, copySells, dayName, fifthOff, fill, find, findItem, finishCalled, hasHadTheirs, hasStory, isDesign, isSaturday, pounds, readCopy, salePlastic, stallSells, tellsAFriend, toPutOut, village, whyNotThat, wishers } from '@ld/little-fixing-core'
 
 /** The evening in words. What people say is the story’s; this puts the things and the prices in. */
 
@@ -63,12 +63,25 @@ export function replying({ best, other }: Customer, talker: Talker, says: Answer
   return { says: words, leaves: `Sold, for ${pounds(paid)}.${talker.kind === 'bargain' ? ' The second one will have to wait for you to make it.' : ''}` }
 }
 
-/** What there is to put at the front: one of everything that is going out. */
-export const toPutAtTheFront = (save: Save) => toChooseFrom(save).filter(({ isOut }) => isOut)
+/** What there is to know about a thing that its name and its price do not say. */
+function aboutIt(save: Save, key: string): string {
+  const { item } = readCopy(key)
+  return [
+    isDesign(village, item) ? 'you drew it' : '',
+    hasStory(village, item) ? `like ${find(village, item).who}’s` : '',
+    salePlastic(village, save, item) === 'TPU' && !readCopy(key).finish ? 'bendy' : '',
+  ].filter(Boolean).map(about => `, ${about}`).join('')
+}
+
+/** What there is to put at the front: one of everything that is going out, and all that anybody could want to know about it. */
+export const toPutAtTheFront = (save: Save): Choice[] => toChooseFrom(save).filter(({ isOut }) => isOut).map(choice => ({ ...choice, words: `${choice.words}${aboutIt(save, choice.key)}` }))
 
 /** And where that leaves the one you put there. */
-export function leftAtTheFront({ stall: { front } }: Evening): string {
-  return front ? `Sold, for ${pounds(front.paid)}, before anybody else has got their glasses on.` : 'It stays where it is, with the rest.'
+export function leftAtTheFront(save: Save, { stall }: Evening): string {
+  if (stall.front)
+    return `Sold, for ${pounds(stall.front.paid)}, before anybody else has got their glasses on.`
+  const not = whyNotThat(village, save, stall)
+  return `It stays where it is.${not ? ` ${not.why} ${capitals(heldUp(readCopy(not.instead)))} would have done nicely.` : ''}`
 }
 
 export interface TallyLine { id: string, words: string, money: string }

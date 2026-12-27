@@ -110,7 +110,7 @@ export function StallPanel({ shown: { save }, style, play }: PageProps<'stall'>)
         title={saidOfTheFront(village, save, evening.stall)}
         footer={<button ref={main} type="button" className="btn btn-primary flex-1" onClick={() => setStep('asking')}>Who’s first?</button>}
       >
-        <p className="text-lg text-primary">{leftAtTheFront(evening)}</p>
+        <p className="text-lg text-primary">{leftAtTheFront(save, evening)}</p>
       </PicturePage>
     )
   }
