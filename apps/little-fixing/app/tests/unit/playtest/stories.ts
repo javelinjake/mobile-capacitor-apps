@@ -2,7 +2,7 @@ import type { playerOf } from '../play'
 import type { RobotOptions } from '../robot'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { arePlansOut, canPlay, DAYS_IN_A_MONTH, findPlan, GAMES, messageWaiting, onTheStep, printsInYourBag, properlyDark, questsOffered, questTaken, rooms, stageOfPlan, underWay, village } from '@ld/little-fixing-core'
+import { arePlansOut, canPlay, DAYS_IN_A_MONTH, findPlan, GAMES, isBuilt, messageWaiting, onTheStep, printsInYourBag, properlyDark, putInto, questsOffered, questTaken, rooms, underWay, village } from '@ld/little-fixing-core'
 import { goToTomorrow } from '@/features/playtest/helpers'
 
 type Player = ReturnType<typeof playerOf>
@@ -74,11 +74,12 @@ export const FROM_THERE: Partial<Record<MomentId, { when: (shown: Shown) => bool
       session.closePage()
     },
   },
-  /** The robot sees to them all at the board, and passes the slide on its way there with what it has printed. */
+  /** The robot is on its way there with what it has printed. This puts the money in, and leaves the rest in the bag. */
   'half-a-slide': {
-    when: ({ save, room, line, page }) => room === 'street' && line === null && page === null && stageOfPlan(save, 'slide') === 'half' && printsInYourBag(save, findPlan('slide')) > 0,
+    when: ({ save, room, line, page }) => room === 'street' && line === null && page === null && !isBuilt(save, 'slide') && printsInYourBag(save, findPlan('slide')) > 0,
     then: ({ session, goTo }) => {
       goTo(rooms.street.things.find(({ id }) => id === 'plan-slide')!.at[0]!)
+      session.act(before => putInto(before, 'slide', { money: findPlan('slide').money }))
       session.closePage()
     },
   },

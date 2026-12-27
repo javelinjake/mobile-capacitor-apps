@@ -25,7 +25,7 @@ export const MOMENTS = {
   'last-piece': { name: 'The evening the light comes back', about: 'You’re at the top of the lighthouse with the last piece. Go up to the lens and press A: the evening comes by itself.' },
   'after-the-light': { name: 'The morning after', about: 'The story is over, and the side quests and Much Rattling are all still to do.' },
   'plans-board': { name: 'The village plans', about: 'It’s the morning after, and there’s a new board in the post office. Press A, pick one, and put some pegs in.' },
-  'half-a-slide': { name: 'One plan half built', about: 'You’re at the slide with more of it in your bag. Press A to put it in.' },
+  'half-a-slide': { name: 'One plan half built', about: 'You’re at the slide with the last of it in your bag. Press A, put it in, and see it done.' },
   'all-the-plans': { name: 'All twelve plans built', about: 'Go and find them. The small village is by the railings, and the lights and the band wait until it’s dark.' },
   'december': { name: 'December begins', about: 'After the ending, with boxes to print and people to help. It might snow.' },
   'january': { name: 'January begins', about: 'The same village in the coldest month. Snow is likeliest now.' },

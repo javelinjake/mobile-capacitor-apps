@@ -34,6 +34,14 @@ export function lookAtPlan(save: Save, id: PlanId): string {
   return choice ? plinthWords[choice as keyof typeof plinthWords].done : planWords[id].looks.done
 }
 
+const BEEN_TO_THE_BOARD = 'been-plans-board'
+
+/** The first time you look at it is remembered, so nobody goes on sending you there. */
+export function atTheBoard(save: Save): Outcome {
+  const seen = save.seen.includes(BEEN_TO_THE_BOARD) ? save : { ...save, seen: [...save.seen, BEEN_TO_THE_BOARD] }
+  return { save: seen, says: [], then: { kind: 'plans' } }
+}
+
 /** Finished, there is only something to look at. Until then it is the same page as at the board, open at this one. */
 export function atThePlan(save: Save, id: PlanId): Outcome {
   return isBuilt(save, id) ? { save, says: tell(lookAtPlan(save, id)) } : { save, says: [], then: { kind: 'plans', plan: id } }
@@ -71,5 +79,5 @@ export function planToSeeTo(save: Save): Next | null {
   const ready = plans.find(plan => !isBuilt(save, plan.id) && printsInYourBag(save, plan) > 0)
   if (ready)
     return { words: words.takeThemTo(planWords[ready.id].short, printsInYourBag(save, ready)), to: { room: ROOM_OF_PLAN[ready.id], thing: `plan-${ready.id}` } }
-  return Object.keys(save.plans).length === 0 ? { words: words.NEW_BOARD, to: { room: 'post-office', thing: 'plans-board' } } : null
+  return Object.keys(save.plans).length === 0 && !save.seen.includes(BEEN_TO_THE_BOARD) ? { words: words.NEW_BOARD, to: { room: 'post-office', thing: 'plans-board' } } : null
 }

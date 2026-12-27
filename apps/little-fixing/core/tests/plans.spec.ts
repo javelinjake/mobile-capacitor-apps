@@ -1,6 +1,6 @@
 import type { Plan, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { amountsFor, arePlansOut, atThePlan, boxForPlan, choosePlan, decodeSave, doorTowards, fillForMe, isBuilt, layOut, morningBoxes, newSave, pegOut, planBoxes, plans, planToSeeTo, planWords, press, printsFor, printsInYourBag, putIn, putInto, ROOM_OF_PLAN, rooms, runPrinters, sleep, soFarOn, stageOfPlan, startPlate, talkTo, tallyOfPlans, tinyOnes, tinyPlaces, village, wake } from '../src'
+import { amountsFor, arePlansOut, atTheBoard, atThePlan, boxForPlan, choosePlan, decodeSave, doorTowards, fillForMe, isBuilt, layOut, morningBoxes, newSave, pegOut, planBoxes, plans, planToSeeTo, planWords, press, printsFor, printsInYourBag, putIn, putInto, ROOM_OF_PLAN, rooms, runPrinters, sleep, soFarOn, stageOfPlan, startPlate, talkTo, tallyOfPlans, tinyOnes, tinyPlaces, village, wake } from '../src'
 import { afterTheLight } from './other-light-player'
 import { allPlans, boxOf, plenty, printers } from './save-with'
 
@@ -279,17 +279,18 @@ describe('the board', () => {
   })
 
   it('is somewhere to go when nobody needs you, until you have been, and then only when there are prints for one', () => {
-    // 1. Set up: a village before you have been, with pegs in for a bench, and with its prints in your bag
+    // 1. Set up: a village before you have been, once you have only looked, with pegs in for a bench, and with its prints in your bag
     const [bench] = plans as [Plan]
     const fresh = morning()
+    const looked = atTheBoard(fresh).save
     const pegs = begun(bench)
     const ready = printAll(pegs, bench)
 
     // 2. Do one thing: ask what there is to see to
-    const next = [newSave(1), fresh, pegs, ready].map(save => planToSeeTo(save)?.to ?? null)
+    const next = [newSave(1), fresh, looked, pegs, ready].map(save => planToSeeTo(save)?.to ?? null)
 
-    // 3. Check: nothing in May, the board, nothing, and then the sea wall
-    expect(next).toEqual([null, { room: 'post-office', thing: 'plans-board' }, null, { room: 'harbour', thing: 'plan-bench' }])
+    // 3. Check: nothing in May, the board, nothing twice, and then the sea wall
+    expect(next).toEqual([null, { room: 'post-office', thing: 'plans-board' }, null, null, { room: 'harbour', thing: 'plan-bench' }])
   })
 
   it('counts how many are done, out of how many, for whoever wants to know', () => {

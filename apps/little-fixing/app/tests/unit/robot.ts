@@ -112,7 +112,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
       case 'railcar': return rideTheRailcar()
       case 'sorting': return sortTen(session)
-      case 'plans': return seeToPlans(session)
+      case 'plans': return seeToPlans(session, page.plan)
       case 'letters': {
         const [letter] = unread(save())
         return letter ? session.act(before => letterRead(before, letter.id)) : session.closePage()

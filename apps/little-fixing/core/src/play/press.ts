@@ -30,7 +30,7 @@ import { atTheMat, matLabel } from './letters'
 import { atTheLight, lightLabel } from './light'
 import { parcelOpened } from './ordering'
 import { heard, tell } from './outcome'
-import { atThePlan, planLabel } from './plans'
+import { atTheBoard, atThePlan, planLabel } from './plans'
 import { pressQuestThing, questFitted, questThingLabel } from './quests'
 import { isLastTramWaiting } from './scenes'
 import { sleepsInUntil } from './sleeping-in'
@@ -180,7 +180,7 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'workbench': return atTheWorkbench(save)
     case 'mat': return atTheMat(save)
     case 'light': return atTheLight(save)
-    case 'plans': return { save, says: [], then: { kind: 'plans' } }
+    case 'plans': return atTheBoard(save)
     case 'plan': return atThePlan(save, use.plan)
     case 'washed-up': return pickedUpFrom(save, use)
     case 'sorting': return atTheTubs(save, people)
