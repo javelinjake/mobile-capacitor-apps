@@ -24,7 +24,7 @@ const wrenWantsAGo = (day: number, changes: Partial<Save> = {}): Save => ({ ...s
 const isOffered = (save: Save) => labelFor(village, save, { thing: light }) === 'Read the light'
 const met = (day: number, minute: number): Save => ({ ...somethingToRead(day, { minute }), seen: scenes.map(({ id }) => id), fitted: upTo('mooring-ring', FOR_THE_SKERRY) })
 
-describe('Ida’s letter about it', () => {
+describe('ida’s letter about it', () => {
   it('is what you are sent to first, wherever you are, because it asks you up to see what you would by then have seen', () => {
     // 1. Set up: the first morning of it, out at the works, with her letter on the mat, and then with it read
     const morning = { ...afterTheLight(50, 7), minute: TEN, letters: [{ id: 'chapter:other-light', day: 57 }] } as Save

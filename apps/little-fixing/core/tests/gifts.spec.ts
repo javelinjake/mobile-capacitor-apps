@@ -17,7 +17,7 @@ describe('what you are given', () => {
   })
 })
 
-describe('Fitz’s first prize in August', () => {
+describe('fitz’s first prize in August', () => {
   it('is from another show, because the Marrow Show is in September, you judge it, and Fitz is always second', () => {
     // 1. Set up: what Fitz says as the cradle goes in, which is mended in August
     const { fitted } = partWords['marrow-cradle']!

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { scenes } from '../src/story/scenes'
 import { partWords } from '../src/story/parts'
 import { questWords } from '../src/story/quests'
+import { scenes } from '../src/story/scenes'
 
 /** An hour by the clock, or whether it is morning or night. You can carry a part to somebody whenever you like. */
 const AN_HOUR = /o’clock|(?:past|to) (?:one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve)\b|in the morning|(?:nearly|past) (?:bedtime|midnight)|good (?:morning|evening|night)/i
@@ -48,7 +48,7 @@ describe('what you see as you measure', () => {
   })
 })
 
-describe('Fitz’s callipers', () => {
+describe('fitz’s callipers', () => {
   it('are for practising with, because you may get them after the Marrow Show, where you were the judge', () => {
     // 1. Set up: everything said about them, whichever pair you make
     const { asks, about, steps, answers } = questWords['fairs-fair']!

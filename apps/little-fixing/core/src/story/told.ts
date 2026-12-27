@@ -35,7 +35,7 @@ export const isOrAre = (carry: string): 'is' | 'are' => /(?:s|feet)$/.test(carry
 
 /** Whatever has cracked in the night, by the name on the pegboard. The first time, it says why as well. */
 export function gaveWay([name = '', ...more]: string[], isFirst: boolean): Line[] {
-  const it = /^The /.test(name) ? name : `The ${name.charAt(0).toLowerCase()}${name.slice(1)}`
+  const it = name.startsWith('The ') ? name : `The ${name.charAt(0).toLowerCase()}${name.slice(1)}`
   const what = more.length > 0 ? `${it} and ${more.length === 1 ? 'one other thing have' : `${inWords(more.length)} other things have`}` : `${it} ${isOrAre(name) === 'are' ? 'have' : 'has'}`
   return [tell(isFirst ? `${what} given way. The wrong plastic does. Print it again.` : `${what} given way in the night.`)]
 }
