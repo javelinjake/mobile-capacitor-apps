@@ -249,7 +249,9 @@ describe('the whole village', () => {
           save = passTime(village, save, find(village, id).minutes)
           save = fit(village, pickUp(save, id), id, 0)
         }
-        order.push(id)
+        // Once the light is on people want another of things, which is not a new part.
+        if (!order.includes(id))
+          order.push(id)
       }
       save = sleep(village, { ...save, minute: 22 * 60 })
     }
