@@ -56,9 +56,11 @@ export type Use
     | { kind: 'quest', quest: string }
     | { kind: 'bed' } | { kind: 'pegboard' } | { kind: 'tram-stop' } | { kind: 'railcar' }
   /** Yours. The one on the pier, unless it says which village it is in. */
-    | { kind: 'stall', village?: VillageId }
+    | { kind: 'stall', village?: VillageId | 'street' }
   /** The shelf in your bedroom, and the window of the post office: you choose what goes in them. */
     | { kind: 'home-shelf' } | { kind: 'pats-window' }
+  /** The notice board, once people have started pinning cards to it. */
+    | { kind: 'board' }
   /** Filament that came by van. Gone once every parcel is open. */
     | { kind: 'delivery' }
   /** Somewhere the tide leaves things. There only while something is lying on it. */

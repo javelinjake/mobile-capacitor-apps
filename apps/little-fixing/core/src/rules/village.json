@@ -288,12 +288,25 @@
       "opens": 1020,
       "closes": 1320,
       "early": { "opens": 660, "closes": 960 },
+      "step": { "fromDay": 13, "toldFrom": 8 },
       "sells": 14,
       "fewestToTalk": 3,
-      "mostToTalk": 4,
-      "paysFrom": 70,
-      "paysTo": 130,
-      "knocksOff": 20
+      "mostToTalk": 5,
+      "knocksOff": 20,
+      "watchers": 2
+    },
+    "board": {
+      "fromDay": 3,
+      "holds": 3,
+      "aDay": 1,
+      "onAThursday": 2,
+      "staysFor": 7,
+      "fewest": 1,
+      "most": 4,
+      "somethingSpecial": 33,
+      "finishEvery": 5,
+      "paysMore": 10,
+      "paysMoreForAFinish": 50
     },
     "helpers": {
       "devAtPrinters": 5,

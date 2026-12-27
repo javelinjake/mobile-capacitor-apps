@@ -64,7 +64,7 @@ describe('what you win on the pier', () => {
 
     // 2. Do one thing: ask whether it is up, and what there is to win with one and without
     const [today, then] = [isBoardUp(save, street({ kind: 'look', label: 'Read it', says: ['Lost: a cat.'] })), isBoardUp(save, street({ kind: 'pegboard' }))]
-    const offered = [prizesToday(village, save, 'claw', false), prizesToday(village, save, 'claw', true), prizesToday(village, { ...save, cards: cards(PRIZES.mostCards) }, 'claw', true)].map(({ card }) => card)
+    const offered = [prizesToday(village, save, 'claw', false), prizesToday(village, save, 'claw', true), prizesToday(village, { ...save, cards: cards(village.rules.board.holds) }, 'claw', true)].map(({ card }) => card)
 
     // 3. Check: a card from Mr Cole for a few everyday things, that pays well, and only with somewhere to pin it
     expect([today, then]).toEqual([false, true])

@@ -5,8 +5,9 @@ import { bigDayOn } from '../rules/big-days'
 import { onTheStep } from '../rules/deliveries'
 import { hasHeard, newsAtHome } from '../rules/house'
 import { hasCracked } from '../rules/jobs'
+import { hasStepStall } from '../rules/printing'
 import { broughtBy } from '../rules/regulars'
-import { isStallEarly, pitchToday } from '../rules/stall'
+import { isAtHome, isStallEarly, pitchToday } from '../rules/stall'
 import { hasBeenTo, railcarRuns, villages } from '../rules/villages'
 import { heardAtHome } from '../story/parts/house'
 import { broughtRound } from '../story/rewards'
@@ -88,11 +89,15 @@ function somethingNew(village: Village, save: Save): Outcome {
   if (railcarRuns(save) && !hasBeenOut(save) && !save.seen.includes('first-sheet'))
     return firstTime(save, 'sheet')
   const pitch = pitchToday(save)
-  if (pitch?.area === 'pier' && isStallEarly(save.day))
+  if (hasStepStall(save) && !save.seen.includes('first-lent'))
+    return firstTime(save, 'lent')
+  if (pitch && isAtHome(pitch) && isStallEarly(save.day))
     return { save, says: told.stallEarly(bigDayOn(save.day)!.name, pitch.opens, pitch.closes) }
   if (pitch?.area === 'pier' && !save.seen.includes('first-stall'))
     return firstTime(save, 'stall')
-  if (pitch && pitch.area !== 'pier' && !save.seen.includes('first-lane'))
+  if (pitch?.area === 'street' && !save.seen.includes('first-step'))
+    return firstTime(save, 'step')
+  if (pitch && !isAtHome(pitch) && !save.seen.includes('first-lane'))
     return firstTime(save, 'lane')
   return save.boxes.length > 0 ? firstTime(save, 'order') : { save, says: [] }
 }

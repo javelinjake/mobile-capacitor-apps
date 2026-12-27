@@ -63,6 +63,7 @@ const tries: Record<string, () => Line[][]> = {
   // Wednesday is the longest a day of the week gets, and a whole week away it is next Wednesday.
   sleepInUntil: () => [1, 2, 3].flatMap(day => [[true, true], [false, true], [true, false], [false, false]].map(([keeps, isKerbDay]) => [{ who: null, words: told.sleepInUntil(day, day === 3 ? 10 : 3, keeps, isKerbDay) }])),
   nothingUntil: () => [true, false].map(keeps => [{ who: null, words: told.nothingUntil(3, 10, keeps) }]),
+  stepShut: () => [told.stepShut('12:30am to 12:30pm')],
   stallEarly: () => [told.stallEarly(longest(bigDays.map(({ name }) => name)), 1439, 1439)],
   sleptIn: () => [1, 2, 3, 4, 5, 6, 7].map(told.sleptIn),
   weatherThisMorning: () => Array.from({ length: 84 }, (_, index) => told.weatherThisMorning({ seed: 1, day: index + 1 })),
@@ -81,7 +82,7 @@ function everything(): { from: string, words: string }[] {
     ...scenes.flatMap(({ id, says, leads }) => [...lines(id, says), ...from(id, leads ? [leads] : [])]),
     ...[...chats, ...announcements].flatMap(({ id, says }) => lines(id, says)),
     ...Object.entries(villageStories).flatMap(([id, { known, gift, finale }]) => [...from(id, [...Object.values(known), ...Object.values(gift)]), ...lines(id, finale)]),
-    ...[...customers, ...villageCustomers].flatMap(({ id, ...says }) => from(id, Object.values(says).map(words => fill(words, { thing: longest(things), price: '£999', who })))),
+    ...[...customers, ...villageCustomers].flatMap(({ id, says, does, best, other }) => from(id, [says, does, best, other].map(words => fill(words, { thing: longest(things), who })))),
     ...orderNotes.flatMap(({ from: sender, note }) => from(sender, [sender, note ?? sender])),
     ...[first, changes, placeBought, gearBought, weatherLines].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
     ...Object.entries(rest).flatMap(([id, says]) => Array.isArray(says) ? lines(id, says) : []),
@@ -412,23 +413,25 @@ describe('the tram, the stall and the boxes', () => {
       return talkers.map(({ item }, index) => ({ item, customer: whoStops(village, save, talkers)[index]! }))
     })
 
-    // 3. Check: three or four different people, never Ines, and never their own thing
-    expect(evenings.filter(evening => new Set(evening.map(({ customer }) => customer.id)).size !== evening.length)).toEqual([])
+    // 3. Check: different people every time, never Ines or anybody else you could not have met, and never their own thing
+    const names = new Set(evenings.flat().map(({ customer }) => customer.name))
+    expect(evenings.filter(evening => new Set(evening.map(({ customer }) => customer.name)).size !== evening.length)).toEqual([])
     expect(evenings.flat().filter(({ customer }) => customer.name === 'Ines')).toEqual([])
     expect(evenings.flat().filter(({ item, customer }) => hasStory(village, item) && find(village, item).who === customer.name)).toEqual([])
-    expect(new Set(evenings.flat().map(({ customer }) => customer.id)).size).toBe(customers.length - 1)
+    expect(['Len', 'Mrs Lall', 'Marta', 'Sunita', 'Wren'].filter(name => !names.has(name))).toEqual([])
+    expect(['Olwen', 'Mags', 'Mr Cole', 'Arthur'].filter(name => names.has(name))).toEqual([])
   })
 
   it('have Ines at the stall once her train is in', () => {
-    // 1. Set up: a roll that lands on the first customer, before and after the ticket machine
-    const talkers = [{ item: 'dragon-eggs', roll: 0 }]
+    // 1. Set up: a hundred different collectors, before and after the ticket machine
+    const talkers = Array.from({ length: 100 }, (_, roll) => ({ item: 'dragon-eggs', kind: 'collector' as const, roll }))
     const saves = [saveWith(), saveWith({ fitted: fitted('ticket-machine-gear') })]
 
     // 2. Do one thing: see who stops
-    const stops = saves.map(save => whoStops(village, save, talkers)[0]!.name)
+    const stops = saves.map(save => talkers.some(talker => whoStops(village, save, [talker])[0]!.name === 'Ines'))
 
     // 3. Check: it is only her the second time
-    expect(stops).toEqual(['A man in a cagoule', 'Ines'])
+    expect(stops).toEqual([false, true])
   })
 
   it('call everything by one of its name', () => {

@@ -1,6 +1,6 @@
 import type { Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { answer, asksToday, canFind, closeStall, countFitted, find, fit, isItsTurn, isVillageOpen, nextStallDay, openPitch, partsOf, pitchToday, rooms, stageOf, stallDay, stallIsOn, tallyOf, village, villageCalled, villageOf, villages, villageStories, whatIsNext, whoMinds, whoStops } from '../src'
+import { asksToday, BEST_ANSWER, canFind, closeStall, countFitted, find, fit, isItsTurn, isVillageOpen, nextStallDay, openPitch, partsOf, pitchToday, rooms, stageOf, stallDay, stallIsOn, tallyOf, village, villageCalled, villageOf, villages, villageStories, whatIsNext, whatWent, whoMinds, whoStops } from '../src'
 import { checkOtherVillage } from '../src/check'
 import { lookInto } from '../src/play/finding'
 import { GOES_DOWN_THE_LINE, KINDS, LOOKS_INTO_EVERYTHING, playThrough, roughWalks } from '../src/simulate'
@@ -212,13 +212,12 @@ describe('the stall in the lane', () => {
     const save = withBoth()
     const day = stallDay(village, save)
 
-    // 2. Do one thing: tell everybody whose it was, pack up, and try to open again
-    const after = closeStall(village, save, day, day.talkers.map(() => 'whose' as const))
+    // 2. Do one thing: say the right thing to everybody, pack up, and try to open again
+    const after = closeStall(village, save, day, day.talkers.map(({ kind }) => BEST_ANSWER[kind]))
 
     // 3. Check: paid for all three, an empty box, and nothing more today
-    const paid = day.talkers.reduce((sum, talker) => sum + answer(village, talker, 'whose').paid, 0)
-    expect(day.talkers.length + day.quietly.length).toBe(3)
-    expect(after.cash - save.cash).toBeGreaterThanOrEqual(paid)
+    const paid = whatWent(village, day, day.talkers.map(({ kind }) => BEST_ANSWER[kind])).reduce((sum, sale) => sum + sale.paid, 0)
+    expect(after.cash - save.cash).toBe(paid)
     expect(after.stock).toEqual({})
     expect(openPitch(after)).toBeNull()
   })

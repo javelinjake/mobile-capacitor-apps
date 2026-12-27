@@ -2,7 +2,7 @@ import type { Delivery, Save, Village } from './types'
 import { dayName } from './calendar'
 import { createDice } from './dice'
 import { copySells, readCopy } from './finishes'
-import { forSale } from './items'
+import { sparesToPrint } from './printing'
 import { regularsFor, shelfHolds, windowHolds } from './rewards'
 import { bank } from './takings'
 
@@ -43,7 +43,7 @@ export function whatComesToday(save: Save): Save {
 export function windowChoices(village: Village, save: Save): string[] {
   const inThere = save.patsWindow.filter(key => key !== null)
   const inTheBox = [...Object.keys(save.stock), ...inThere].sort()
-  return [...new Set([...forSale(village, save).map(({ id }) => id), ...inTheBox])]
+  return [...new Set([...sparesToPrint(village, save).map(({ id }) => id), ...inTheBox])]
 }
 
 /** One of each thing and no more. Putting one where another already is changes the two of them round, so nothing you chose is ever pushed off. */

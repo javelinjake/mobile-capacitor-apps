@@ -69,9 +69,10 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     nextBox: isCount,
     plates: listOf(shapeOf({ id: isText, kind: oneOf(['small', 'large']), plastic: isPlastic, finish: maybe(oneOf(FINISHES)), things: listOf(shapeOf({ item: isText, for: maybe(isText), ...spot })) })),
     stock: recordOf(isCount),
+    keptBack: listOf(isText),
     friends: listOf(isText),
     lastStall: isCount,
-    today: listOf(shapeOf({ what: oneOf(['mended', 'posted', 'stall', 'window', 'bought']), name: maybe(isText), count: isCount, money: isNumber })),
+    today: listOf(shapeOf({ what: oneOf(['mended', 'posted', 'stall', 'window', 'card', 'bought']), name: maybe(isText), count: isCount, money: isNumber })),
     seen: listOf(isText),
     skills: keyedBy(SKILLS, isCount),
     settled: recordOf(isSettled),
@@ -80,6 +81,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     stamps: isCount,
     quests: recordOf(shapeOf({ step: isCount, day: isCount, answer: maybe(isText), nos: maybe(isCount) })),
     presents: recordOf(isCount),
+    giving: shapeOf({ underArm: value => value === null || isText(value), heard: listOf(isText), tried: recordOf(listOf(isText)) }),
     rewards: listOf(isText),
     designs: listOf(isText),
     finds: recordOf(isCount),
@@ -88,6 +90,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     homeShelf: listOf(value => value === null || isText(value)),
     patsWindow: listOf(value => value === null || isText(value)),
     cards: listOf(shapeOf({ id: isText, who: isText, item: isText, count: isCount, finish: maybe(oneOf(FINISHES)), day: isCount, pays: isAmount, note: isCount })),
+    cardsDone: isCount,
     bigDays: recordOf(shapeOf({ year: isCount, place: maybe(isCount), answer: maybe(isText) })),
     lantern: isText,
     plans: recordOf(shapeOf({ money: isAmount, prints: isCount, day: maybe(isCount) })),
@@ -100,7 +103,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
 /** Lets go of anything about a part this version of the game does not have, or that has gone off for good, and counts a plastic it was not told of as none. */
 export function tidy(village: Village, save: Save): Save {
   const isPart = (id: string) => everyPart(village).some(part => part.id === id)
-  const isItem = (id: string) => isPart(id) || village.everyday.some(item => item.id === id)
+  const isItem = (id: string) => isPart(id) || [...village.everyday, ...village.designs].some(item => item.id === id)
   const isKnown = ({ part }: Print) => isItem(part)
   const isCopy = (key: string) => {
     const { item, finish } = readCopy(key)
@@ -125,6 +128,8 @@ export function tidy(village: Village, save: Save): Save {
     // A repair on a plate is as much in the notebook as one that is asked for, so it goes the same way when it has not come round yet.
     plates: save.plates.map(plate => ({ ...plate, things: plate.things.filter(({ item, for: whoFor }) => whoFor ? isItem(item) : isJob(item)) })).filter(({ things }) => things.length > 0),
     stock: keep(save.stock, isCopy),
+    keptBack: save.keptBack.filter(isCopy),
+    giving: { ...save.giving, underArm: save.giving.underArm !== null && isCopy(save.giving.underArm) ? save.giving.underArm : null },
     friends: save.friends.filter(isItem),
     settled: keep(save.settled, isPart),
     quests,

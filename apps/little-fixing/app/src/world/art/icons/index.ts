@@ -4,6 +4,7 @@ import { APART } from './apart'
 import { BEACH_BITS } from './beach-bits'
 import { BREAK_ICONS } from './breaks'
 import { DAYS } from './days'
+import { DESIGNS } from './designs'
 import { FINDS } from './finds'
 import { inkIn } from './finished'
 import { lumpy, speckled } from './from-the-beach'
@@ -22,7 +23,8 @@ import { WORKS_TO_LIGHTHOUSE } from './works-to-lighthouse'
  * A small picture of everything you can make, buy or be handed. Ids are the ones in `core/src/rules`, and these:
  * `parcel`, `coin`, `ticket`, `drawing-quarter`, `lens-gear-piece`, `card`, and `spool-PLA` with one for each other plastic
  * and each finish. The ducks you can win on the pier are in `pier-prizes.ts`, what is on a day of the calendar in `days.ts`,
- * the ways a thing can break in `breaks.ts`, and what is left out on kerb day in `apart.ts`. Anything can be asked for in a
+ * the ways a thing can break in `breaks.ts`, what is left out on kerb day in `apart.ts`, and
+ * what you have only a drawing of in `designs.ts`. Anything can be asked for in a
  * finish as well, the way the box for the stall keeps it: `dragon-eggs in silk`.
  */
 export const ICONS: Record<string, readonly string[]> = {
@@ -34,6 +36,7 @@ export const ICONS: Record<string, readonly string[]> = {
   ...QUESTS,
   ...HOUSE,
   ...THINGS,
+  ...DESIGNS,
   ...SPOOLS,
   ...DAYS,
   ...BREAK_ICONS,

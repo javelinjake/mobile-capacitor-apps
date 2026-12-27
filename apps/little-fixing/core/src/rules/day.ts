@@ -6,6 +6,7 @@ import { letThemHelp } from './helpers'
 import { find, isDone, pegboard } from './items'
 import { isFreeToAsk, wantsAnother } from './jobs'
 import { putDown } from './kerb'
+import { morningCards } from './notice-board'
 import { clearUp } from './party'
 import { runPrinters } from './printing'
 import { sellFromTheWindow, whatComesToday } from './regulars'
@@ -52,7 +53,7 @@ function untilNext(save: Save): number {
 function toMorning(village: Village, save: Save): Save {
   const night = run(village, save, FULL_DAY + DAY_STARTS - save.minute)
   const morning = { ...putDown(night), day: save.day + 1, minute: DAY_STARTS, today: [] }
-  return letThemHelp(village, morningBoxes(village, withNewJobs(village, sellFromTheWindow(village, morning))))
+  return letThemHelp(village, morningCards(village, morningBoxes(village, withNewJobs(village, sellFromTheWindow(village, morning)))))
 }
 
 /**

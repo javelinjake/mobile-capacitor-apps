@@ -240,6 +240,9 @@ export function stallPacked(money: number, by = 'Bex'): Line[] {
 /** A stall down the line, on any day but its own, and with nothing in the box for it. */
 export const laneShut = (day: string, open: string): Line[] => [tell(`Your table. It’s ${day}s, ${open}. The rest of the week, it’s got a jug of flowers on.`)]
 export const laneEmpty = (minder: string): Line[] => [tell(`There’s nothing in the box to sell. ${minder} has put out a plate of rock cakes, so it doesn’t look bare.`)]
+/** On Pat’s step, on its Saturday, before and after. */
+export const stepShut = (open: string): Line[] => [tell(`Your table, on Pat’s step. It’s ${open} today. Pat has already straightened it twice.`)]
+export const stepEmpty: Line[] = [tell('There’s nothing in the box to sell. Pat has put a stamp on the table, so it looks open.')]
 export const stallEmpty: Line[] = [tell('There’s nothing in the box to sell. Bex has put out a very nice cloth.')]
 
 /** A new thing, explained once, in a line, when it first matters. */
@@ -257,7 +260,9 @@ export const first = {
   sheet: [tell('An engine, over by the station. It coughs, and keeps going. A loudspeaker says “I repeat: it has started.”')],
   railcar: [tell('An hour there, and an hour back. It goes from eight until six, and the last one home always waits.')],
   lane: [tell('It’s Wednesday. There’s a table for you in the lane at Much Rattling. Bring the box, on the railcar.')],
-  haggle: [tell('Stick to the ticket, knock a bit off, or tell them whose it was. There’s no wrong answer.')],
+  step: [tell('It’s Saturday, and Pat’s lent you the step. Put some prints in the box, and come by this evening.')],
+  lent: [tell('A note under the door. “Until you’ve got a pier, have my step on Saturdays. Bring what you’ve made. Pat.”')],
+  haggle: [tell('See what they say, and how they hold it. Everybody’s after something. There’s no wrong answer.')],
 } satisfies Record<string, Line[]>
 
 /** On a Saturday with something on in the evening. "The Lantern Walk’s tonight, so the stall’s out early: 11:00am to 4:00pm." */

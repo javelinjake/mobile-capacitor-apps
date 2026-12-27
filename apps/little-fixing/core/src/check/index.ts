@@ -2,13 +2,17 @@ import type { Part, Village } from '../rules/types'
 import type { Said, Words } from './words'
 import { everyPart } from '../rules/items'
 import { villages } from '../rules/villages'
+import { customers } from '../story/customers'
 import { LONGEST_LINE } from '../story/types'
+import { villageCustomers } from '../story/villages'
 import { checkApart } from './apart'
 import { checkBlocks } from './blocks'
 import { suits } from './clues'
+import { checkCustomers } from './customers'
 import { checkBench } from './fits'
 import { checkGames } from './games'
 import { checkMistakes } from './mistakes'
+import { checkPresents } from './presents'
 import largest from './printers.json'
 import { checkPuzzles } from './puzzles'
 import { checkQuests } from './quests'
@@ -18,9 +22,11 @@ import { checkOtherVillage } from './villages'
 export { checkApart } from './apart'
 export { checkBlocks } from './blocks'
 export { suits } from './clues'
+export { checkCustomers, seemsLike } from './customers'
 export { suitsFit } from './fits'
 export { checkGames } from './games'
 export { checkMistakes } from './mistakes'
+export { checkPresents, hintsAt } from './presents'
 export { checkAnswer, checkBoard, checkDrawing } from './puzzles'
 export { reach } from './reach'
 export { checkOtherVillage } from './villages'
@@ -53,7 +59,9 @@ export function checkVillage(village: Village, words: Words): string[] {
     ...checkApart(),
     ...checkQuests(village, reached),
     ...villages.flatMap(one => checkOtherVillage(village, one)),
+    ...checkCustomers([...customers, ...villageCustomers]),
     ...checkGames(village),
+    ...checkPresents(village),
     ...checkBlocks(village),
   ]
 }
@@ -73,10 +81,10 @@ function checkSizes({ name, sizes, big, pieces }: Part): string[] {
 }
 
 /** Everything the village itself puts on the screen. */
-function writtenInTheVillage({ parts: sixty, extras, everyday, areas, places, plastics, finishes, gear }: Village): Said[] {
+function writtenInTheVillage({ parts: sixty, extras, everyday, designs, areas, places, plastics, finishes, gear }: Village): Said[] {
   const parts = [...sixty, ...extras]
   return [
-    ...[...parts, ...everyday, ...areas, ...villages, ...places, ...finishes, ...gear].map(({ id, name }) => ({ from: id, words: name })),
+    ...[...parts, ...everyday, ...designs, ...areas, ...villages, ...places, ...finishes, ...gear].map(({ id, name }) => ({ from: id, words: name })),
     ...[...plastics, ...gear].map(({ id, goodFor }) => ({ from: id, words: goodFor })),
     ...[...plastics, ...finishes].map(({ id, inShort }) => ({ from: id, words: inShort })),
     ...parts.map(({ id, clue }) => ({ from: id, words: clue })),

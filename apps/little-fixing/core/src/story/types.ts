@@ -1,5 +1,6 @@
 import type { RoomId } from '../places/types'
 import type { Page } from '../play/outcome'
+import type { CustomerKind } from '../rules/haggling'
 import type { Save, Village, Who } from '../rules/types'
 
 /** One speech box: 110 characters at most. */
@@ -76,13 +77,14 @@ export interface Customer {
   id: string
   /** One of the twenty, or a visitor by description: "A man in a cagoule". */
   name: string
+  /** What they are after. What they say and do has to point at this and at no other kind: `check` sees to it. */
+  kind: CustomerKind
   /** `{thing}` is what they are holding: "a music box key". */
   says: string
-  /** What you see them do. `{price}` is the ticket price: "£22". */
+  /** How they stand, and what they are doing with it. */
   does: string
-  /** What they say to each answer, bought or not. */
-  yes: string
-  no: string
-  /** To hearing whose it was. `{who}` is the person you made the first one for. */
-  whose: string
+  /** What they say to the answer that suits them. `{who}`, for a neighbour, is the person you made the first one for. */
+  best: string
+  /** To any of the others. A neighbour and somebody who is not sure buy it all the same, and the other two put it back. */
+  other: string
 }

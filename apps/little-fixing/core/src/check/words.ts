@@ -6,10 +6,11 @@ import { DUCKS } from '../games/ducks'
 import { rooms } from '../places/rooms'
 import { everyPart } from '../rules/items'
 import { newSave } from '../rules/save'
-import { afterAGo, announcements, aThing, atTheParty, bathOf, broughtRound, chats, customers, doingItAgain, duckLines, fill, goesBackwards, heardAtHome, idle, kindWords, mistakeWords, neatNote, neatWords, nest, nobodySays, noRing, orderNotes, partWords, prizeCalled, prizeGoes, propsOff, questWords, rewardWords, ringPrinted, scenes, settleIt, teaches, theySay, told, villageCustomers, villageStories, wentWrong } from '../story'
+import { aCopy, afterAGo, announcements, atTheParty, bathOf, broughtRound, chats, customers, doingItAgain, duckLines, fill, goesBackwards, heardAtHome, idle, kindWords, mistakeWords, neatNote, neatWords, nest, nobodySays, noRing, orderNotes, partWords, prizeCalled, prizeGoes, propsOff, questWords, rewardWords, ringPrinted, scenes, settleIt, teaches, theySay, told, villageCustomers, villageStories, wentWrong } from '../story'
 import * as kerb from '../story/kerb'
 import { given } from '../story/quests/gifts'
 import { onTheBeach } from './beach'
+import { yoursToGive } from './yours-to-give'
 
 /** One thing somebody says, and where it was written. */
 export interface Said {
@@ -102,7 +103,7 @@ function onTheKerb(): Said[] {
  * it is said, so `tests/story.spec.ts` measures those, with the longest name there is.
  */
 export function villageWords(village: Village): Words {
-  const longestThing = [...village.parts, ...village.everyday].map(aThing).reduce((best, thing) => thing.length > best.length ? thing : best)
+  const longestThing = [...village.parts, ...village.everyday, ...village.designs].flatMap(thing => village.finishes.map(finish => aCopy(thing, finish))).reduce((best, thing) => thing.length > best.length ? thing : best)
   const people = Object.keys(idle)
   const longestName = people.reduce((best, name) => name.length > best.length ? name : best)
   const { first, changes, placeBought, gearBought, weatherLines, ...rest } = told
@@ -114,7 +115,7 @@ export function villageWords(village: Village): Words {
       ...[...scenes, ...chats, ...announcements].flatMap(({ id, says }) => lines(id, says)),
       ...scenes.flatMap(({ id, leads }) => leads ? each(id, [leads]) : []),
       ...Object.entries(villageStories).flatMap(([id, { known, gift, finale }]) => [...each(id, [...Object.values(known), ...Object.values(gift)]), ...lines(id, finale)]),
-      ...[...customers, ...villageCustomers].flatMap(({ id, ...says }) => each(id, Object.values(says).map(words => fill(words, { thing: longestThing, price: '£999', who: longestName })))),
+      ...[...customers, ...villageCustomers].flatMap(({ id, says, does, best, other }) => each(id, [says, does, best, other].map(words => fill(words, { thing: longestThing, who: longestName })))),
       ...orderNotes.flatMap(({ from, note }) => each(from, note ? [from, note] : [from])),
       ...[first, changes, placeBought, gearBought, weatherLines].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
       ...Object.entries(rest).flatMap(([id, says]) => isLines(says) ? lines(id, says) : []),
@@ -127,6 +128,7 @@ export function villageWords(village: Village): Words {
       ...onTheBeach(),
       ...onThePier(),
       ...onTheKerb(),
+      ...yoursToGive(),
     ],
   }
 }

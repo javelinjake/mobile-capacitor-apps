@@ -17,6 +17,7 @@ import { kindly } from './bench'
 import { isNear } from './down-the-line'
 import { jobState } from './job-state'
 import { partyTalk } from './party'
+import { lettingItSlip, presentGiven, presentLabel } from './presents'
 import { questGiveLabel, questReminders, talkQuest, waitsToHear } from './quests'
 import { playScene, sceneWith } from './scenes'
 
@@ -29,7 +30,7 @@ export function handingOver(village: Village, save: Save, who: Who): string | nu
 
 export function talkLabel(village: Village, save: Save, who: Who): string {
   const gift = handingOver(village, save, who)
-  return gift ? `Give ${who} ${partWords[gift]!.carry}` : questGiveLabel(village, save, who) ?? `Talk to ${who}`
+  return gift ? `Give ${who} ${partWords[gift]!.carry}` : questGiveLabel(village, save, who) ?? presentLabel(village, save, who) ?? `Talk to ${who}`
 }
 
 const aboutIt = (id: string) => `about-${id}`
@@ -45,6 +46,11 @@ export function talkTo(village: Village, save: Save, who: Who): Outcome {
     const after = fit(village, save, gift, 0)
     return { save: after, says: [{ who, words: told.anotherGiven(save.day) }, ...told.paid(who, after.cash - save.cash)] }
   }
+
+  // What A says it will do. If you have something of theirs for a side quest as well, that is what it says first.
+  const present = questGiveLabel(village, save, who) ? null : presentGiven(village, save, who)
+  if (present)
+    return present
 
   const scene = sceneWith(village, save, who)
   if (scene)
@@ -72,6 +78,10 @@ export function talkTo(village: Village, save: Save, who: Who): Outcome {
   const reminders = [...jobs.map(id => reminder(village, save, id)), ...questReminders(village, save, who)]
   if (reminders.length > 0)
     return { save, says: [{ who, words: reminders[turn % reminders.length]! }] }
+
+  const wish = lettingItSlip(village, save, who)
+  if (wish)
+    return wish
 
   const kind = kindly(village, save, who, turn)
   if (kind)

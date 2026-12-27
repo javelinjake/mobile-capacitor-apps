@@ -5,6 +5,7 @@ import { cameOut } from '../bench/settling'
 import { minutesLaid } from '../bench/way'
 import { intoBoxes, stillToLay } from './boxes'
 import { QUIET_FROM } from './calendar'
+import { designsToPrint } from './designs'
 import { FINISHES_ARE, isLumpyNow, takenOff } from './finishes'
 import { blockOf, find, findItem, forSale, isDone, salePlastic, uses } from './items'
 import { intoTheBox, isForJob, lifted } from './jobs'
@@ -129,12 +130,12 @@ function isBigInABox(village: Village, save: Save, boxId: string, item: string) 
 }
 
 /**
- * Prints one copy to sell, by itself, in the plastic the first was made in. For the stall, once there is one, or for the box
+ * Prints one copy to sell, by itself, in the plastic the first was made in. For your own box, or for the one somebody ordered,
  * called `whoFor` when it is a big thing: everything else in a box goes on a plate. `finish` is for something prettier.
  */
 export function startSale(village: Village, save: Save, printerId: string, item: string, whoFor: string, finish?: FinishId): Save {
   const isWanted = whoFor === FOR_THE_STALL
-    ? hasStall(save) && forSale(village, save).some(({ id }) => id === item)
+    ? sparesToPrint(village, save).some(({ id }) => id === item)
     : isBigInABox(village, save, whoFor, item)
   if (!isWanted || (finish && !canHaveAFinish(village, save, item, whoFor)) || whyNotSale(village, save, printerId, item, finish))
     return save
@@ -160,9 +161,21 @@ export function hasPierStall(save: Save): boolean {
   return save.fitted['stall-pegs'] !== undefined
 }
 
-/** Somewhere to sell things from: on the pier, or down the line. What you put by goes in the one box either way. */
+/** Until then Pat lends you the step, so nobody waits for the pier. She says so on the Monday, so there is time to print something. */
+export const hasStepStall = (save: Save): boolean => !hasPierStall(save) && save.day >= rules.stall.step.toldFrom
+
+/** Somewhere to sell things from: on the pier, on Pat’s step, or down the line. What you put by goes in the one box whichever it is. */
 export function hasStall(save: Save): boolean {
-  return hasPierStall(save) || stallsDownTheLine(save).length > 0
+  return hasPierStall(save) || hasStepStall(save) || stallsDownTheLine(save).length > 0
+}
+
+/**
+ * Everything you could print with nobody waiting for it, which goes in the box: your drawings, always, and whatever sells
+ * once there is somewhere to sell it. Before that, only what somebody has asked for on the notice board.
+ */
+export function sparesToPrint(village: Village, save: Save): Item[] {
+  const sells = forSale(village, save)
+  return [...hasStall(save) ? sells : sells.filter(({ id }) => save.cards.some(card => card.item === id)), ...designsToPrint(village, save)]
 }
 
 /** A second go at a job that has been finished since is a spare, and goes in the box for the stall with the rest of them. */

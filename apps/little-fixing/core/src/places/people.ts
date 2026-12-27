@@ -1,3 +1,4 @@
+import type { Pitch } from '../rules/stall'
 import type { Save, Village, Who } from '../rules/types'
 import type { RoomId, Standing, Stay } from './types'
 import { helpers } from '../rules/helpers'
@@ -22,10 +23,12 @@ const all = (...tests: ((save: Save) => boolean)[]) => (save: Save) => tests.eve
 const ownsShop = (save: Save) => save.place !== 'box-room' && save.place !== 'garage'
 /** Where your printers are, once they have left home. The shop is still yours after that, and has none in it. */
 const workshop = (save: Save): RoomId => save.place.startsWith('works') ? 'works' : 'shop'
-/** From when it opens until it shuts, and then she goes home. Not on the night of the light, when she comes home on the last tram with you. */
-function isMindingTheStall(save: Save): boolean {
-  const pitch = pitchToday(save)
-  return pitch?.area === 'pier' && save.minute >= pitch.opens && save.minute < pitch.closes && !isNightOfTheLight(save)
+/** From when it opens until it shuts, and then they go home. Not on the night of the light, when Bex comes home on the last tram with you. */
+function isMindingTheStall(area: Pitch['area']) {
+  return (save: Save): boolean => {
+    const pitch = pitchToday(save)
+    return pitch?.area === area && save.minute >= pitch.opens && save.minute < pitch.closes && !isNightOfTheLight(save)
+  }
 }
 const helps = (who: Who) => (save: Save, village: Village) => helpers(village, save).includes(who)
 const isDown = isIn('walking-stick-foot')
@@ -42,7 +45,7 @@ const days: Record<Who, Stay[]> = {
     { from: at(18), room: 'kitchen', spot: 'kettle', when: isIn('gate-handle') },
     { from: at(9), room: 'shop', spot: 'till', when: ownsShop },
     { from: at(18), room: 'kitchen', spot: 'kettle', when: ownsShop },
-    { from: 0, room: 'pier', spot: 'stall-bex', when: isMindingTheStall },
+    { from: 0, room: 'pier', spot: 'stall-bex', when: isMindingTheStall('pier') },
   ],
   'Len': [
     { from: 0, room: 'cottage', spot: 'armchair' },
@@ -53,6 +56,7 @@ const days: Record<Who, Stay[]> = {
   'Pat': [
     { from: 0, room: 'post-office', spot: 'counter' },
     { from: at(17.5), room: 'allotments', spot: 'greenhouse', when: isIn('vent-clips') },
+    { from: 0, room: 'street', spot: 'stall-pat', when: isMindingTheStall('street') },
   ],
   'Wren': [
     { from: 0, room: 'flats', spot: 'wren' },
