@@ -110,6 +110,19 @@ describe('the cable car', () => {
     expect([good!.every(wasLevel), wrong!.some(wasLevel)]).toEqual([true, false])
   })
 
+  it('comes level when you step to the side it calls the high one, and worse the other way', () => {
+    // 1. Set up: a car that has been blown over to the left, and one to the right
+    const blown = ([-1, 1] as const).map(gust => rode({ ...setOff(there(), 'up'), gusts: [gust] }, 1))
+
+    // 2. Do one thing: step to the high side of each, and to the other side of each
+    const step = (ride: Ride, to: 'left' | 'right') => Math.abs(rode(shifted(ride, to), 1).tilt)
+    const [up, down] = [blown.map(ride => step(ride, highSide(ride)!)), blown.map(ride => step(ride, highSide(ride) === 'left' ? 'right' : 'left'))]
+
+    // 3. Check: the high one is the one away from where it was blown, and it is level for that and right over for the other
+    expect(blown.map(highSide)).toEqual(['right', 'left'])
+    expect([up.every(tilt => tilt < 0.3), down.every(tilt => tilt === 1)]).toEqual([true, true])
+  })
+
   it('needs nothing from you once there is a strap to hold, and does not stop half way with a good gear', () => {
     // 1. Set up: a ride with nothing mended, one with the strap, and one with the gear as well
     const saves = [there(), there(['cable-car-strap']), there(['cable-car-strap', 'cable-car'])]
@@ -117,11 +130,12 @@ describe('the cable car', () => {
     // 2. Do one thing: ride each without lifting a finger
     const rides = saves.map(save => wholeWay(setOff(save, 'up')))
 
-    // 3. Check: each is quicker than the last, and with the strap it never asks you to step anywhere
+    // 3. Check: each is quicker than the last, and with the strap it is level, and never asks you to step anywhere
     expect(saves.map(save => [hasStrap(save), goesSmoothly(save)])).toEqual([[false, false], [true, false], [true, true]])
     expect(rides[0]!.since).toBeGreaterThan(rides[1]!.since)
     expect(rides[1]!.since).toBeGreaterThan(rides[2]!.since)
     expect([rides[1]!, rides[2]!].map(highSide)).toEqual([null, null])
+    expect(rides.map(wasLevel)).toEqual([false, true, true])
   })
 
   it('has room for a step to either side and no further', () => {
