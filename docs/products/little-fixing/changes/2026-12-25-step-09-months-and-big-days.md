@@ -57,13 +57,13 @@ Two layers, so that 67 drawings of grass and trees are not made again:
 
 One in every month. The calendar shows it from the first, somebody mentions it two days before, and it is dry. **You can walk past it.** Nothing is lost, and it comes again next year with different things in it.
 
-The frame they all stand on is built, and so are all thirteen. `pnpm --filter @ld/little-fixing-core check` lists the ones still to make, and what a half-made one is missing. How to add one, file by file: [adding a big day](../reference/adding-a-big-day.md).
+The frame they all stand on is built, and so are all thirteen. `pnpm --filter @ld/little-fixing-core check` says so, and what a half-made one would be missing. How to add one, file by file: [adding a big day](../reference/adding-a-big-day.md).
 
 What the frame does for every one of them:
 
 - **It is there all day, and open for its hours.** The place is dressed from the morning, in the colours of the month. Everybody who comes stands where it makes sense from when it opens until an hour after it shuts, and whoever runs it is there an hour before. They have something to say before, during and after, about how it went, the day after, to somebody who missed it, and a year later.
 - **It starts with a word with whoever runs it, or A on the thing itself.** The village clock stands still while you play, and an hour or so goes by when you finish, so it never runs out on anybody.
-- **Looking costs nothing.** After the first thing you do, walking off counts as having been: half the time goes by, and it ends kindly with whatever it had come to. If the app is shut in the middle of one, it carries on from there when you come back that day, with whatever you had settled still settled. If you never do, you were still there: nobody says they missed you, and what there was for it is kept for you until the morning.
+- **Looking costs nothing.** After the first thing you do, walking off counts as having been: half the time goes by, and it ends kindly with whatever it had come to. Once there is nothing left to do in it, it goes the way it went, however the page is shut. If the app is shut in the middle of one, it carries on from there when you come back that day, with whatever you had settled still settled. If you never do, you were still there: nobody says they missed you, and what there was for it is kept for you until the morning.
 - **The reward is once a year.** `save.bigDays[id]` has the year, how it went, and what you chose.
 - **What you print for it** is one small thing, on every printer of your own once somebody has mentioned the day, or from the day before if nobody has. There is nothing to measure and nothing to carry, and it is under the jobs on the list. If you never get round to it, somebody lends you something, and it is no harder.
 - **A stall on the same Saturday still happens**, before or after.
@@ -187,7 +187,7 @@ A real thing people do to apple trees in January: make a noise at them until the
 
 ### February. The Pancake Race (Tuesday, high street, 11 until noon)
 
-Up the high street and back along the front, with five chalk marks to flip at and something in the way at each: washing, ducks, a cat, Noor with a form. Eight of them in all, five a year, and three of the five were not there the year before. Sunita runs it. Built.
+Up the high street and back along the front, with five chalk marks to flip at and something in the way at each: washing, ducks, a cat, Noor with a form. Eight of them in all, five a year, and three of the five were not there the year before. Sunita runs it, and there is no tram in the picture while it is on. Built.
 
 - You print the pan's grip: **thick hangs on to the first one that ought to fall off, and thin is quick, so there is time to go back for one.**
 - **Run it**, and press as each one comes down. **Walk it**, and everybody walks it with you: you see what is in the way and say high or low. High gives your feet time, and low keeps it out of trouble. It is as easy to come second either way.
@@ -198,7 +198,7 @@ Up the high street and back along the front, with five chalk marks to flip at an
 
 Every clock in the village is wrong by an hour, and there are nine of them. Arthur has lost the list. Built.
 
-- **Each is put on in a way of its own**, with a few buttons and nothing in a hurry, and a wrong one only gets a laugh: a cooker with two buttons, Pat's which is kept ten minutes fast, a cuckoo that has to be let finish, Dev's four alarm clocks, a sundial that would rather you moved, the flaps at the station, Tomasz's that was already right, one that has run backwards since 1987, and the tide clock.
+- **Each is put on in a way of its own**, with a few buttons and nothing in a hurry, and a wrong one only gets a laugh: a cooker with two buttons, Pat's which is kept ten minutes fast, a cuckoo that has to be let finish, Dev's four alarm clocks (after eight presses he mutters which one is next), a sundial that would rather you moved, the flaps at the station, Tomasz's that was already right, one that has run backwards since 1987, and the tide clock.
 - You printed the key that winds them. If you did not, Arthur's is round his neck on a string.
 - Arthur remembers one thing at a time: ask him, or put one on and he remembers the next. The line at the bottom points at the nearest that is left.
 - Much Rattling's is one over, and never one of the nine. Nobody is asked for a clock that there is no way to: Arthur sees to it, and does not say how.
