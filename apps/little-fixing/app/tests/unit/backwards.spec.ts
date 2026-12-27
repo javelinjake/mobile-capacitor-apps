@@ -1,4 +1,5 @@
 import type { RoomId, Save } from '@ld/little-fixing-core'
+import type { Moment } from '@/world/places/types'
 import { everyPart, village } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
@@ -27,8 +28,11 @@ const right: Save = {
 }
 const backwards = (part: string): Save => ({ ...right, fitted: { ...right.fitted, [part]: { ...right.fitted[part]!, mistake: 'backwards' } } })
 
+/** The cable car, a little way up and level. */
+const UP_IT_GOES = { x: 0, y: -40, tilt: 0 }
+
 /** Everything in the village that a gear of yours turns: where it is, what it is called, and how often it moves. */
-const TURNING: { part: string, room: RoomId, name: string, every: number }[] = [
+const TURNING: { part: string, room: RoomId, name: string, every: number, during?: Partial<Moment> }[] = [
   { part: 'dome-wheel', room: 'dome', name: 'wheel', every: 0.2 },
   { part: 'lens-gear', room: 'lens-room', name: 'lens', every: 0.3 },
   { part: 'lens-gear', room: 'lens-room', name: 'lens-lit', every: 0.3 },
@@ -42,20 +46,23 @@ const TURNING: { part: string, room: RoomId, name: string, every: number }[] = [
   { part: 'mill-wheel', room: 'mill', name: 'shaft', every: 0.1 },
   { part: 'mill-wheel', room: 'ferry-house', name: 'gramophone', every: 0.2 },
   { part: 'butter-churn', room: 'mill', name: 'churn', every: 0.22 },
+  { part: 'ski-lift-gate', room: 'top-station', name: 'gate', every: 0.45 },
+  // It only goes round while the cable car is on its way.
+  { part: 'cable-car', room: 'great-wobbling', name: 'winch', every: 0.1, during: { car: UP_IT_GOES } },
 ]
 const sprite = (room: RoomId, name: string) => places[room]!.sprites.find(one => one.name === name)!
-function watch(room: RoomId, name: string, save: Save, every: number, isCalm = false) {
-  return Array.from({ length: 5 }, (_, index) => poseOf(sprite(room, name), { save, now: (index + 0.5) * every, isCalm, lamps: 1, you: { x: 0, y: 0 } }))
+function watch(room: RoomId, name: string, save: Save, every: number, during: Partial<Moment> = {}) {
+  return Array.from({ length: 5 }, (_, index) => poseOf(sprite(room, name), { save, now: (index + 0.5) * every, isCalm: false, lamps: 1, you: { x: 0, y: 0 }, ...during }))
 }
 
 describe('a thing with its gears the wrong way round', () => {
   it('goes through the same looks as it should, from the last to the first', () => {
-    // 1. Set up: the dome’s wheel, all of the light, Mrs Lall’s drum and everything on the mill’s axle, the right way round and the wrong one
+    // 1. Set up: the dome’s wheel, all of the light, Mrs Lall’s drum, everything on the mill’s axle, and the gate and the winch up the mountain, the right way round and the wrong one
     // 2. Do one thing: watch each of them take a few steps
-    const seen = TURNING.map(({ part, room, name, every }) => ({
+    const seen = TURNING.map(({ part, room, name, every, during }) => ({
       name,
-      forwards: watch(room, name, right, every).map(pose => pose!.look),
-      back: watch(room, name, backwards(part), every).map(pose => pose!.look),
+      forwards: watch(room, name, right, every, during).map(pose => pose!.look),
+      back: watch(room, name, backwards(part), every, during).map(pose => pose!.look),
     }))
 
     // 3. Check: they start alike, they are never still, and what comes second one way comes last the other

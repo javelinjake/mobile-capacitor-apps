@@ -260,12 +260,15 @@ export function paintLiftGate(look: string) {
         outlined(brush, '#7A4A33', leg, 31, 3, 9)
       return
     }
-    const out = [10, 6][Number(turn)]!
+    const out = [10, 8, 6, 8][Number(turn)]!
     line(brush, PLUM, 18 - out, 26, 18 + out, 26, 5)
     line(brush, '#C9CED8', 18 - out, 27, 18 + out, 27, 3)
     roundThing(brush, '#F0EAFA', 11, 14, 11, 11)
     roundThing(brush, YELLOW, 20, 17, 7, 7)
     box(brush, '#5A5280', 15, 18, 3, 3)
+    // A dab of paint on it, which is how you can tell the way it is going.
+    const [across, down] = ([[15, 15], [19, 18], [16, 22], [12, 19]] as const)[Number(turn)]!
+    box(brush, CORAL, across, down, 2, 2)
   })
 }
 
