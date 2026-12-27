@@ -84,6 +84,20 @@ describe('a slip for the van', () => {
     expect(bill()).toBe('3 spools, £72, and £4 for the van. No counter sells these.')
   })
 
+  it('comes in a basket, and not in a van, once there is post by cable car', () => {
+    // 1. Set up: a slip, for somebody Great Wobbling sends things to
+    openSlip({ rewards: ['cable-post'] })
+
+    // 2. Do one thing: ask for three
+    more('PLA', 3)
+
+    // 3. Check: the name of it, when it comes and what is paid for bringing it
+    expect(screen.getByRole('heading', { name: 'Post by cable car' })).toBeTruthy()
+    expect(screen.getByText(/at seven this evening/)).toBeTruthy()
+    expect(screen.getByText(/3 spools, £\d+, and £4 for the basket\./)).toBeTruthy()
+    expect(screen.queryByText(/van/)).toBeNull()
+  })
+
   it('only goes in threes, and says how many more it needs', () => {
     // 1. Set up: a blank slip
     openSlip()

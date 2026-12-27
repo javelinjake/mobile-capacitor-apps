@@ -70,15 +70,19 @@ function savingWords(village: Village, slip: Slip): string {
   return saves > 0 ? ` That’s ${pounds(saves)} less than over a counter.` : ''
 }
 
+/** Who is bringing it, at the top of the slip. */
+export const broughtBy = (save: Pick<Save, 'rewards'>) => hasCablePost(save) ? 'Post by cable car' : 'Pat’s van'
+
 /** The bill, over the buttons. Nothing asked for yet, it says how the van works. */
-export function billWords(village: Village, slip: Slip): string {
+export function billWords(village: Village, save: Pick<Save, 'rewards'>, slip: Slip): string {
   const { spoolsGoIn, mostSpools, vanCosts } = village.rules.deliveries
+  const carrier = hasCablePost(save) ? 'basket' : 'van'
   const count = spoolsOn(slip)
   if (count === 0)
-    return `Spools go in ${spoolsGoIn === 3 ? 'threes' : `lots of ${spoolsGoIn}`}, any mix. The van’s ${pounds(vanCosts)}, however many.`
+    return `Spools go in ${spoolsGoIn === 3 ? 'threes' : `lots of ${spoolsGoIn}`}, any mix. The ${carrier}’s ${pounds(vanCosts)}, however many.`
   const bill = billFor(village, slip)
   const full = count === mostSpools ? ' That’s a full slip.' : ''
-  return `${spools(count)}, ${pounds(bill.spools)}, and ${pounds(bill.van)} for the van.${savingWords(village, slip)}${full}`
+  return `${spools(count)}, ${pounds(bill.spools)}, and ${pounds(bill.van)} for the ${carrier}.${savingWords(village, slip)}${full}`
 }
 
 const NUMBERS = ['none', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve']

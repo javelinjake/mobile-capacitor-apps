@@ -48,7 +48,7 @@ export const scenes: Scene[] = [
     rooms: ['top-station'],
     cast: ['Stan', 'Dot', 'Morwenna'],
     when: canGoUp,
-    leads: 'There’s a picnic going up in the cable car',
+    leads: 'The picnic’s by the seat, at the top',
     says: [
       tell('Stan and Dot are at the top of the mountain. They’re holding hands, quite hard.'),
       stan('I only came up because Dot wanted to.'),
