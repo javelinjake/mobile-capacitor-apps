@@ -1,48 +1,112 @@
-import type { Direction, Tile } from '@ld/little-fixing-core'
+import type { RoomId } from '@ld/little-fixing-core'
 import type { playerOf } from '../play'
 import type { RobotOptions } from '../robot'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { canPlay, canRide, DAYS_IN_A_MONTH, GAMES, hasBeenTo, isForJob, isVillage, onTheStep, questsOffered, questTaken, rooms, underWay, village } from '@ld/little-fixing-core'
+import { bigDayFor, bigDays, canGo, canPlay, canRide, DAY_STARTS, DAYS_IN_A_MONTH, GAMES, hasBeenTo, isForJob, isPartyTonight, isVillage, kerb, onTheStep, PARTY_OPENS, questsOffered, questTaken, ROOM_OF, rooms, underWay, village, waitingAtHome } from '@ld/little-fixing-core'
 import { goToTomorrow } from '@/features/playtest/helpers'
+import { goAt, standAtThing, standByAnybody } from './on-foot'
 
 type Player = ReturnType<typeof playerOf>
 const EVENING = 18 * 60
 const LATE = 20 * 60
+/** Late enough in the morning for the street to be light and people to be about. */
+const KERB_BY = 9 * 60
+
+/** Long enough to get anywhere from home, so that hardly any of a big day has gone by. */
+const AN_HOUR = 60
+
+/** Minutes for everybody to come in and find somewhere to stand. */
+const UP_THE_STAIRS = 15
+
+interface PlayedOn { when: (shown: Shown) => boolean, then: (game: Player) => void }
 
 /** A robot, and the moments it is the one to get to. */
 export interface Story {
   robot: RobotOptions
   /** The nights after the ending are slept through, as far as the last of these. */
   moments: MomentId[]
+  /** It goes on playing after the ending, for something that takes longer than the story does. */
+  playsOn?: true
 }
 
 export const STORIES: Record<string, Story> = {
   /** Says "Not now" to everybody and never goes down the line, so that there is all of it still to do after the ending. */
   'only the story': {
     robot: { ordersByVan: true },
-    moments: ['box', 'last-free-evening', 'after-the-ticket', 'june', 'parcel', 'july', 'which-way-up', 'pier-evening', 'august', 'no-hole', 'september', 'october', 'things-that-move', 'november', 'last-piece', 'after-the-light', 'december', 'january', 'february', 'march', 'april'],
+    moments: ['box', 'last-free-evening', 'after-the-ticket', 'june', 'parcel', 'july', 'which-way-up', 'pier-evening', 'august', 'no-hole', 'september', 'october', 'things-that-move', 'november', 'last-piece', 'after-the-light', 'december', 'january', 'february', 'march', 'april', 'mending-morning', 'long-table', 'fete', 'regatta', 'marrow-show', 'lantern-walk', 'bonfire-night', 'longest-night', 'christmas-dinner', 'waking-the-trees', 'pancake-race', 'clocks-forward', 'egg-hunt', 'home-job', 'kerb', 'workbench'],
   },
   'everything there is': {
     robot: { answer: 0, goesDownTheLine: true, goesToTheBeach: true },
     moments: ['tide-line', 'belt', 'side-quests', 'railcar', 'much-rattling', 'nether-creak', 'ferry', 'flag', 'mill-wheel'],
   },
+  /** Mends whatever it comes across, so its own house is right before long, and everybody comes round. */
+  'everything broken': {
+    robot: { looksIntoThings: true },
+    moments: ['housewarming'],
+    playsOn: true,
+  },
 }
 
 /** With this in your pocket and nobody talking, somewhere in Nether Creak. */
 const inTheCreakWith = (part: string, room = 'nether-creak') => ({ save, room: here, line, page, isRiding }: Shown) => here === room && line === null && page === null && !isRiding && save.carrying.some(isForJob(part))
-/** Walks to this tile, and turns to face something there is no walking into. */
-function standAt({ session, goTo, pass }: Player, at: Tile, way: Direction) {
-  for (let tries = 0; tries < 4 && (session.getShown().at.x !== at.x || session.getShown().at.y !== at.y); tries++)
-    goTo(at)
-  session.hold('playtest', way)
-  pass(0.1)
-  session.hold('playtest', null)
-  pass(0.5)
+const toFit = (part: string) => (game: Player) => standAtThing(game, ({ use }) => use.kind === 'part' && use.part === part)
+
+/** Somewhere it can be played on from: awake, with nobody talking and no page open. */
+const isFree = ({ line, page, save }: Shown) => save.minute === DAY_STARTS || (line === null && page === null)
+
+/** From waking up on the day, to standing at the first thing that starts it once it has begun. */
+function onTheDay(id: string): PlayedOn {
+  const { opens } = bigDays.find(day => day.id === id)!
+  return {
+    when: ({ save, room }) => save.minute === DAY_STARTS && room === 'bedroom' && bigDayFor(save, save.day)?.big.id === id,
+    then: (game) => {
+      const { save } = game.shown()
+      const first = bigDayFor(save, save.day)!.setUp.things.find(({ room, starts }) => starts && canGo(save, rooms[room].area))!
+      goAt(game, opens - AN_HOUR, first.room)
+      goAt(game, opens, first.room)
+      standAtThing(game, thing => thing.id === `${id}-${first.id}`)
+    },
+  }
 }
 
-/** For a time of day the robot is never there at: when it is there, and what to do from then. */
-export const FROM_THERE: Partial<Record<MomentId, { when: (shown: Shown) => boolean, then: (game: Player) => void }>> = {
+const isKerbMorning = ({ save, room }: Shown) => save.minute === DAY_STARTS && room === 'bedroom' && kerb.onTheKerb(save) !== null
+function toTheKerb(game: Player) {
+  const { save } = game.shown()
+  const { id, room } = kerb.doorOnDay(save.day)
+  goAt(game, KERB_BY, room as RoomId)
+  standAtThing(game, thing => thing.id === id)
+}
+
+/** For a time of day the robot is never there at, or something it does the moment it gets there: when it could go, and what to do from then. */
+export const FROM_THERE: Partial<Record<MomentId, PlayedOn>> = {
+  ...Object.fromEntries(bigDays.map(({ id }) => [id, onTheDay(id)])),
+  'home-job': {
+    when: shown => isFree(shown) && waitingAtHome(village, shown.save) !== null,
+    then: (game) => {
+      const part = waitingAtHome(village, game.shown().save)!
+      goAt(game, 0, ROOM_OF[part]!)
+      standAtThing(game, ({ use }) => use.kind === 'part' && use.part === part)
+    },
+  },
+  'housewarming': {
+    when: shown => isFree(shown) && isPartyTonight(shown.save) && shown.save.minute < PARTY_OPENS,
+    then: (game) => {
+      goAt(game, 0, 'bedroom')
+      goAt(game, PARTY_OPENS + UP_THE_STAIRS, 'bedroom')
+      standByAnybody(game)
+    },
+  },
+  'kerb': { when: isKerbMorning, then: toTheKerb },
+  'workbench': {
+    when: isKerbMorning,
+    then: (game) => {
+      toTheKerb(game)
+      game.session.pressA()
+      goAt(game, 0, 'bedroom')
+      standAtThing(game, ({ use }) => use.kind === 'workbench')
+    },
+  },
   'last-free-evening': {
     when: ({ page }) => page?.kind === 'ticket',
     then: ({ session, waitUntil, goTo }) => {
@@ -86,12 +150,12 @@ export const FROM_THERE: Partial<Record<MomentId, { when: (shown: Shown) => bool
   /** It walks round by the bridge, and has everything in as soon as it is beside it. */
   'ferry': {
     when: shown => inTheCreakWith('oar-collar')(shown) && shown.at.x < 13 && shown.save.minute < 12 * 60,
-    then: game => standAt(game, { x: 14, y: 11 }, 'right'),
+    then: game => standAtThing(game, ({ id }) => id === 'ferry'),
   },
-  'flag': { when: inTheCreakWith('flag-clips'), then: game => standAt(game, { x: 32, y: 6 }, 'up') },
+  'flag': { when: inTheCreakWith('flag-clips'), then: toFit('flag-clips') },
   'mill-wheel': {
     when: shown => inTheCreakWith('mill-wheel', 'mill')(shown) && shown.save.fitted['mill-wheel-paddles'] !== undefined,
-    then: game => standAt(game, { x: 2, y: 1 }, 'up'),
+    then: toFit('mill-wheel'),
   },
   'side-quests': {
     when: ({ save, line }) => line === null && save.day >= 15 && questsOffered(village, save).length > 0,

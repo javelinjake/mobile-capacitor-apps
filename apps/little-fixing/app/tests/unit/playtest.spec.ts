@@ -1,13 +1,13 @@
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { monthOf, MONTHS, village } from '@ld/little-fixing-core'
+import { atTheParty, bigDayOn, bigDays, kerb, monthOf, MONTHS, PARTY, village, waitingAtHome } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { goToTomorrow, POUNDS, putMoneyIn } from '@/features/playtest/helpers'
 import { MOMENTS } from '@/features/playtest/moments'
 import { byMonth } from '@/features/playtest/months'
 import { openStored, STORED } from '@/features/playtest/villages'
 import { createSession } from '@/game/session'
-import { playerOf } from './play'
+import { playerOf, STAIRS_DOWN } from './play'
 import { PROMISES } from './playtest/promises'
 
 /** What to do about any of these going red, once the rules, the maps or a save have moved on. */
@@ -89,6 +89,8 @@ describe('the villages the Playtest page skips to', () => {
     ['no-hole', 'printer'],
     ['things-that-move', 'printer'],
     ['railcar', 'railcar'],
+    ...bigDays.map(({ id }): [MomentId, 'big-day'] => [id as MomentId, 'big-day']),
+    ['workbench', 'apart'],
   ])('“%s” does what it says when you press A', (id, page) => {
     // 1. Set up: skip to it
     const { session, listen, shown } = skippedTo(id)
@@ -99,6 +101,68 @@ describe('the villages the Playtest page skips to', () => {
 
     // 3. Check: the page it is about is open
     expect(shown().page?.kind, `${id}. ${STALE}`).toBe(page)
+  })
+
+  it('have one for every big day there is, each on its own day while it is on', () => {
+    // 1. Set up: the big days in the calendar
+    const days = bigDays.map(({ id }) => id)
+
+    // 2. Do one thing: see which big day it is in the village stored for each, and whether it has opened and not closed
+    const found = days.map((id) => {
+      const { day, minute } = storedAs(id as MomentId).save
+      const today = bigDayOn(day)
+      return today && minute >= today.opens && minute < today.closes ? today.id : null
+    })
+
+    // 3. Check: its own, every time
+    expect(found, STALE).toEqual(days)
+  })
+
+  it('have something broken at home to look into with one press, and to measure with the next', () => {
+    // 1. Set up: at home, facing what has gone wrong, and look into it
+    const { session, listen, shown } = skippedTo('home-job')
+    const part = waitingAtHome(village, shown().save)
+    session.pressA()
+    listen()
+    const { asked } = shown().save
+
+    // 2. Do one thing: press A again
+    session.pressA()
+    listen()
+
+    // 3. Check: the first press put it in the notebook, and the second has the callipers out for it
+    expect(asked, STALE).toContain(part)
+    expect(shown().page).toEqual({ kind: 'measure', part })
+  })
+
+  it('put what is on the kerb under your arm when you press A', () => {
+    // 1. Set up: on kerb day, beside what somebody has left out
+    const { session, listen, shown } = skippedTo('kerb')
+    const thing = kerb.onTheKerb(shown().save)
+
+    // 2. Do one thing: press A, and hear it out
+    session.pressA()
+    listen()
+
+    // 3. Check: you are carrying that very thing, and there is nothing on the kerb
+    expect(kerb.underYourArm(shown().save), STALE).toEqual([thing])
+    expect(kerb.onTheKerb(shown().save)).toBeNull()
+  })
+
+  it('have somebody to say hello to at the housewarming, and everybody else down in the kitchen', () => {
+    // 1. Set up: upstairs, on the evening of it
+    const { session, listen, goTo, shown } = skippedTo('housewarming')
+    listen()
+    session.pressA()
+    const said = listen()
+
+    // 2. Do one thing: go down to the kitchen
+    goTo(STAIRS_DOWN)
+
+    // 3. Check: the first of them said the one thing they had to say, and Bex shows you who has come
+    expect(Object.values(atTheParty), STALE).toContain(said[0])
+    expect(shown().room).toBe('kitchen')
+    expect(shown().save.seen).toContain(PARTY)
   })
 
   it('bring the light back when the last piece goes in', () => {

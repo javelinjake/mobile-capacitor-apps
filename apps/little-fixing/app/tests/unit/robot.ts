@@ -454,7 +454,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     deal()
   }
 
-  return { doSomething, save, visited, diary, wanting: () => list, played: pier.played }
+  return { doSomething, deal, goTo, save, visited, diary, wanting: () => list, played: pier.played }
 }
 
 /** Plays until the morning after the light comes back, and says how it went. If the robot gets stuck, so does this, with the last few things it did. */

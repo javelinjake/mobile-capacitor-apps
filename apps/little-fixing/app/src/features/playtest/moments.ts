@@ -33,6 +33,25 @@ export const MOMENTS = {
   'february': { name: 'February begins', about: 'The same village with the days getting longer.' },
   'march': { name: 'March begins', about: 'The same village in the windiest month.' },
   'april': { name: 'April begins', about: 'The last month of the year, and the wettest. After this it’s May again.' },
+  // The big days, each at the thing that starts it.
+  'mending-morning': { name: 'Mending Morning', about: 'You’re at the table by the café. Press A, and work out how each thing in the bags broke.' },
+  'long-table': { name: 'The Long Table', about: 'You’re at the tables on the quay. Press A, and put rings under the legs until they’re level.' },
+  'fete': { name: 'The Fete', about: 'You’re at the first of three stalls. Press A to guess the bear’s name, then try the other two.' },
+  'regatta': { name: 'The Regatta', about: 'You’re at the boats. Press A, choose a hull, a weight and a sail, and race.' },
+  'marrow-show': { name: 'The Marrow Show', about: 'You’re the judge. Press A, measure the marrows, and give out three rosettes.' },
+  'lantern-walk': { name: 'The Lantern Walk', about: 'You’re at the bench at the allotments. Press A, draw your lantern, and walk down to the harbour.' },
+  'bonfire-night': { name: 'Bonfire Night', about: 'You’re at the rack on the quay. Press A, and choose the order the fireworks go up in.' },
+  'longest-night': { name: 'The Longest Night', about: 'You’re at the big tree. Press A and put the top on, then talk to everybody to light the lamps.' },
+  'christmas-dinner': { name: 'Christmas Dinner', about: 'You’re at the table in the café. Press A to pull a cracker. The worst joke is the best.' },
+  'waking-the-trees': { name: 'Waking the Trees', about: 'You’re by the fruit trees. Press A, listen to the knocks, and knock the same back.' },
+  'pancake-race': { name: 'The Pancake Race', about: 'You’re at the pans. Press A, choose one, and flip your pancake at each chalk mark.' },
+  'clocks-forward': { name: 'The Clocks Go Forward', about: 'You’re at the cooker clock in your kitchen. Press A to put it on, then find the others.' },
+  'egg-hunt': { name: 'The Egg Hunt', about: 'You’re at the rug on the high street. Press A, and hide the eggs where each of them will look.' },
+  // Your own house, and what other people have thrown out.
+  'home-job': { name: 'Something broken at home', about: 'You’re beside it. Press A to look into it, and A again to measure it. Then print it upstairs.' },
+  'housewarming': { name: 'The housewarming', about: 'Everybody’s round. Press A to say hello, and go down to the kitchen to see the rest of them.' },
+  'kerb': { name: 'Something on the kerb', about: 'It’s kerb day. Press A to pick it up, and take it home to the bench in your room.' },
+  'workbench': { name: 'Something to take apart', about: 'You’re at the bench in your room. Press A, take off what comes away, and say why it broke.' },
 } as const
 
 export type MomentId = keyof typeof MOMENTS
