@@ -131,8 +131,8 @@ describe('the kinds of player the plan names', () => {
 
 describe('the targets for the finished game', () => {
   it('are all held by the players they are about', { timeout: 60_000 }, () => {
-    // 1. Set up: somebody who does everything, and one player for each target that is about somebody in particular
-    const kinds = [everything, GOES_DOWN_THE_LINE, LAZY, ONLY_REPAIRS, HALF_THE_BOXES, BUYS_AND_FILLS, DOES_EVERY_QUEST[0]!]
+    // 1. Set up: somebody who does everything, somebody who only does what the story needs, whose time goes on boxes, and one player for each target that is about somebody in particular
+    const kinds = [everything, KINDS[1]!, GOES_DOWN_THE_LINE, LAZY, ONLY_REPAIRS, HALF_THE_BOXES, BUYS_AND_FILLS, DOES_EVERY_QUEST[0]!]
 
     // 2. Do one thing: measure three villages of each and go down the table
     const [first, ...rest] = kinds.map(measured)
