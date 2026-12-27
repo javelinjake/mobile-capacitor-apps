@@ -7,7 +7,7 @@ import { newGame } from '@/game/store'
 import { createAir } from '@/world/air/air'
 import { FLOCK, flockOf } from '@/world/air/flock'
 import { gustAt, leaningOf } from '@/world/air/lean'
-import { hasBreath, sheetOver, splashAt } from '@/world/air/weather'
+import { breathAt, hasBreath, sheetOver, splashAt } from '@/world/air/weather'
 import { dressOf } from '@/world/dress'
 import { puddlesIn } from '@/world/months/puddles'
 import { standInCanvas } from './canvas'
@@ -221,6 +221,20 @@ describe('what is in the air', () => {
     expect(windy).not.toBeNull()
     expect(gusts(false).size).toBeGreaterThan(2)
     expect(gusts(true).size).toBe(1)
+  })
+
+  it('has a picture for every moment of somebody’s breath, down to the very last', () => {
+    // 1. Set up: a cold day, and the moment the first puff is over, which is 1.1 seconds after it came out
+    const { scene } = pretendScene()
+    const air = createAir(scene, depths)
+    const cold = dressed('street', 'February', 'dry')
+
+    // 2. Do one thing: draw every hundredth of a second up to it, and just past it
+    const drawAll = () => Array.from({ length: 121 }, (_, hundredth) => air.draw(sky(cold, { now: hundredth / 100 })))
+
+    // 3. Check: nothing ran out of pictures, and by then it has gone
+    expect(drawAll).not.toThrow()
+    expect(breathAt(0, { now: 1.1, isCalm: false })).toBeNull()
   })
 
   it('leaves puddles in the same places whenever it rains, and only then', () => {
