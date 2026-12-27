@@ -248,9 +248,10 @@ describe('hook a duck', () => {
   })
 
   it('only lists the numbers that are on the water, and marks the one you won', () => {
-    // 1. Set up: a bath with all nine ducks, so there are none left to win, and no board for a card
+    // 1. Set up: a bath with all nine ducks, so there are none left to win, and a notice board with no room on it
     const finds = Object.fromEntries(DUCKS.map(({ id }) => [id, 1]))
-    const { shown } = atThePond({ finds })
+    const cards = Array.from({ length: village.rules.board.holds }, (_, index) => ({ id: `card-${index}`, who: 'Olwen' as const, item: 'plant-pots', count: 2, day: 20, pays: 9, note: 0 }))
+    const { shown } = atThePond({ finds, cards })
     const list = within(screen.getByRole('list', { name: 'What the numbers win' }))
     const before = list.getAllByRole('listitem').map(({ textContent }) => textContent)
 
