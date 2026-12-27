@@ -20,12 +20,13 @@ const TROUBLE = {
 
 /** Skips about the year, for whoever is testing. Only a test build has it. */
 export function PlaytestPanel({ shown: { save }, style, play }: PageProps<'playtest'>) {
-  const [own, setOwn] = useState<Kept | null>(null)
+  /** Undefined until it has been looked for. The rows wait for that, or the first of them would come late and push the rest down under a thumb. */
+  const [own, setOwn] = useState<Kept | null | undefined>()
   /** Where they would like to go, until they have said they are sure. */
   const [asked, setAsked] = useState<Stored | 'own' | null>(null)
   const [says, setSays] = useState('')
   useEffect(() => {
-    void ownVillage().then(setOwn, () => {})
+    void ownVillage().then(setOwn, () => setOwn(null))
   }, [])
 
   // The page goes with the village it was opened in, so only what went wrong is left to say.
@@ -52,19 +53,25 @@ export function PlaytestPanel({ shown: { save }, style, play }: PageProps<'playt
         </div>
       )}
     >
-      <ul className="lf-rows">
-        {own ? <SettingsRow label="Back to my own village" description={`As you left it, on ${dayInWords(own.save.day, own.save.day)}`} onClick={() => setAsked('own')} /> : null}
-        <SettingsRow label="Go to tomorrow" description="The rest of today goes by, and you wake up at home" onClick={() => goToTomorrow(play)} />
-        <SettingsRow label={`Put £${POUNDS} in the tin`} description={`There’s ${pounds(save.cash)} in it now`} onClick={() => putMoneyIn(play)} />
-      </ul>
-      {byMonth().map(({ month, stored }) => (
-        <section key={month} aria-label={month} className="flex flex-col gap-1">
-          <h2 className="text-xl text-primary">{month}</h2>
-          <ul className="lf-rows">
-            {stored.map(one => <SettingsRow key={one.id} label={MOMENTS[one.id].name} description={MOMENTS[one.id].about} onClick={() => setAsked(one)} />)}
-          </ul>
-        </section>
-      ))}
+      {own === undefined
+        ? null
+        : (
+            <>
+              <ul className="lf-rows">
+                {own ? <SettingsRow label="Back to my own village" description={`As you left it, on ${dayInWords(own.save.day, own.save.day)}`} onClick={() => setAsked('own')} /> : null}
+                <SettingsRow label="Go to tomorrow" description="The rest of today goes by, and you wake up at home" onClick={() => goToTomorrow(play)} />
+                <SettingsRow label={`Put £${POUNDS} in the tin`} description={`There’s ${pounds(save.cash)} in it now`} onClick={() => putMoneyIn(play)} />
+              </ul>
+              {byMonth().map(({ month, stored }) => (
+                <section key={month} aria-label={month} className="flex flex-col gap-1">
+                  <h2 className="text-xl text-primary">{month}</h2>
+                  <ul className="lf-rows">
+                    {stored.map(one => <SettingsRow key={one.id} label={MOMENTS[one.id].name} description={MOMENTS[one.id].about} onClick={() => setAsked(one)} />)}
+                  </ul>
+                </section>
+              ))}
+            </>
+          )}
       <ConfirmDialog
         open={asked !== null}
         title={asked === 'own' ? 'Back to your own village?' : asked ? `Skip to “${MOMENTS[asked.id].name}”?` : ''}
