@@ -102,7 +102,7 @@ A **Star Signing** offers three named Star players, seeded by the club and how m
 - Atlas loader for TexturePacker "hash" JSON, `Sprite` and `AnimatedSprite` (whole-number scaling, `image-rendering: pixelated`).
 - Key-colour recolouring: `#ff0000` becomes the club's primary and `#00ff00` the secondary (`swapColours`). Cache the result.
 - `createFixedStep` and `useCanvasLoop`: fixed-step logic, optional fps cap, stops while the page is hidden.
-- `createAudioManager`: separate music and effects switches, mutes music in the background, unlocks on the first tap.
+- `createAudioManager`: separate music and effects switches, mutes music in the background, unlocks on the first tap. With `oneOfEach`, an effect played again fades out the copy still going, so a long one never piles up on itself.
 - `useReducedEffects` (`@ld/react-utils`): low-effects mode for weak devices and reduced-motion users. One class on the root; every feature still works.
 
 ## Formations and the match (Pixel Pitch)

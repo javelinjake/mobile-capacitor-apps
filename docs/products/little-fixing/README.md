@@ -23,6 +23,12 @@ How the documents here work: [product documents](../README.md).
 | [Step 10: after the light](changes/2026-12-25-step-10-after-the-light.md) | building | large | The story ends properly in November, and then the game stays open: a short new story that runs to April, a village to improve with the money you have, a letter from away every Monday, a new puzzle every day, one book that adds it all up, and a way to add chapters for years. |
 | [Step 11: finishing](changes/2026-12-25-step-11-finishing.md) | building | medium | Balance the whole year with the simulator, check it for everybody, listen to it, play it on phones, and get it ready for the stores. |
 
+## Health checks
+
+| Document | Date | Summary |
+| --- | --- | --- |
+| [Little Fixing health check, 2026-12-27](health/2026-12-27.md) | 2026-12-27 | Result: partial |
+
 ## Playtests
 
 | Document | Date | Summary |

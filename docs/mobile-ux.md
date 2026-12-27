@@ -58,6 +58,10 @@ three). `pnpm review` checks the ones marked **checked**.
   arcade skips once filled a phone with seven identical toasts over the content.
 - **Every press is felt: buttons sink (`ld-press`) and tick (tap haptics).** The template's `App.tsx` calls
   `useNativeFeel(haptics)`. Both are off under reduced motion or the Vibration switch.
+- **Vibrate for a press, never for something that happens by itself** (a ball landing, a swing coming back, an arrival).
+  A phone that ticks when nobody touched it feels like a fault. Say those with a quiet sound or on the screen.
+- **The Sound switch hushes what is already playing**, not only what comes next, and a long sound asked for twice takes over
+  from itself: `createAudioManager(…, { oneOfEach: true })`, and `setSfxEnabled` from the switch.
 - **Every app has a Vibration switch in Settings** (`haptics.useSetting()` with `SwitchRow`).
 - **Screens vibrate through the app's haptics preference, never `impact()` or `notification()` directly**, or the
   switch is ignored. **Checked.**
