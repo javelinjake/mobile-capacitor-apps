@@ -1048,7 +1048,7 @@
       "pays": 24,
       "sells": 9,
       "block": [2, 2, 2],
-      "from": 11,
+      "from": 14,
       "skills": ["fit"],
       "fit": "stays",
       "fitClue": "Once they’re on, they stay put. People in a queue pick at things.",
@@ -1178,6 +1178,7 @@
       ],
       "minutes": 55,
       "big": false,
+      "from": 11,
       "pays": 30,
       "sells": 11,
       "block": [3, 2, 2],
@@ -1239,7 +1240,7 @@
       "pays": 22,
       "sells": 10,
       "block": [3, 1, 1],
-      "from": 14,
+      "from": 11,
       "needs": [
         "hive-spacers"
       ],

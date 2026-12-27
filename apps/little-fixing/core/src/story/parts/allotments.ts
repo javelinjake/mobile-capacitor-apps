@@ -42,6 +42,7 @@ export const allotmentParts: Record<string, PartWords> = {
     carry: 'the tap',
     where: 'on Fitz’s plot',
     broken: 'A water butt. Drip. You find yourself waiting for the next one. Drip.',
+    notYet: 'The drips are a long way apart today. Nobody’s losing any sleep over it yet.',
     asks: [
       fitz('The water butt drips. I lie awake.'),
       fitz('I can hear it from my house, which is a mile away.'),

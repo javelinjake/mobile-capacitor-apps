@@ -2,7 +2,7 @@ import type { Kind } from '../src/simulate'
 import { describe, expect, it } from 'vitest'
 import { houseParts } from '../src/rules/house'
 import { village } from '../src/rules/village'
-import { BEFORE_BOXES, BUYS_EVERY_PRINTER, FILL_IT_FOR_ME, IGNORES_BOXES, KINDS, LAYS_AS_IT_COMES, moneyTable, NEAR_ENOUGH, roughWalks, simulate, STANDS_IDLE, workingTable } from '../src/simulate'
+import { BEFORE_BOXES, BUYS_AND_FILLS, BUYS_EVERY_PRINTER, FILL_IT_FOR_ME, IGNORES_BOXES, KINDS, LAYS_AS_IT_COMES, moneyTable, NEAR_ENOUGH, roughWalks, simulate, STANDS_IDLE, workingTable } from '../src/simulate'
 
 const walk = roughWalks(village)
 const everything = KINDS[0] as Kind
@@ -23,17 +23,21 @@ describe('a business of boxes and plates', () => {
   })
 
   it('has something to do for every printer a place has room for', () => {
-    // 1. Set up: somebody who stops at bay two, and somebody who takes bay three as well and fills every space the day they can pay for it
-    const kinds = [everything, BUYS_EVERY_PRINTER]
+    // 1. Set up: somebody who stops at bay two, somebody who takes bay three as well and fills every space the day they can pay for it, and the same leaving it to “Fill it for me”
+    const kinds = [everything, BUYS_EVERY_PRINTER, BUYS_AND_FILLS]
 
     // 2. Do one thing: play three villages of each
-    const [toBayTwo, toBayThree] = kinds.map(kind => simulate(village, walk, kind, 3).working)
+    const [toBayTwo, toBayThree, filling] = kinds.map(kind => simulate(village, walk, kind, 3).working)
 
     // 3. Check: every place they work in is full, and every printer has something on at least one day in eight. The bays are bought together, so nobody stops in the first
-    const inBoth = [toBayTwo!, toBayThree!].flatMap(working => Object.entries(working))
-    expect([Object.keys(toBayTwo!).at(-1), Object.keys(toBayThree!).at(-1)]).toEqual(['works-2', 'works-3'])
-    expect(inBoth.map(([, shares]) => shares.length)).toEqual(inBoth.map(([id]) => village.places.find(place => place.id === id)!.printers))
-    expect(inBoth.filter(([, shares]) => shares.some(share => share < STANDS_IDLE))).toEqual([])
+    const all = [toBayTwo!, toBayThree!, filling!].flatMap(working => Object.entries(working))
+    expect([toBayTwo!, toBayThree!, filling!].map(working => Object.keys(working).at(-1))).toEqual(['works-2', 'works-3', 'works-3'])
+    expect(all.map(([, shares]) => shares.length)).toEqual(all.map(([id]) => village.places.find(place => place.id === id)!.printers))
+    const last = toBayThree!['works-3']!.pop()!
+    expect(all.filter(([, shares]) => shares.some(share => share < STANDS_IDLE))).toEqual([])
+    // The very last is there for somebody with more plates than that. Whoever packs them tight seldom gets to it, and whoever does not has it on one day in four.
+    expect(last).toBeGreaterThan(0.1)
+    expect(filling!['works-3']!.at(-1)).toBeGreaterThanOrEqual(1 / 4)
   })
 
   it('brings money in about as fast as it did when printers made one thing at a time, for as long as there is a place left to buy', () => {

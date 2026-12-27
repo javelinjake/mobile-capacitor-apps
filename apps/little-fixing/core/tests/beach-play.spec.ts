@@ -83,7 +83,7 @@ describe('the way to the beach', () => {
 describe('the beach and the rest of the day', () => {
   it('is never a reason to be got out of bed', () => {
     // 1. Set up: a Monday when nobody needs anything until Thursday, and nobody has a side quest and nothing at home has gone bang, with things all along the beach
-    const mended = village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear' && id !== 'queue-post-tops')
+    const mended = village.parts.map(({ id }) => id).filter(id => id !== 'lens-gear' && id !== 'water-butt-tap')
     const save = { ...open, day: 8, place: 'works-1' as const, fitted: fitted(...mended), seen: [...scenes.filter(({ asks }) => !asks).map(({ id }) => id), ...allHeard(village)], quests: questsOver, apart: kerbOver }
 
     // 2. Do one thing: ask the bed, and whoever keeps the line along the bottom

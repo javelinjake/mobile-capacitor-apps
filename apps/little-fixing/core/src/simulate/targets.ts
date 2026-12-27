@@ -5,7 +5,7 @@ import { DAYS_IN_A_MONTH } from '../rules/calendar'
 import { mostSpentOn } from './activities'
 import { workingIn } from './business'
 import { grid } from './columns'
-import { daysWithEnoughOpen, daysWithSomethingNew, stalest } from './diary'
+import { daysWithEnoughOpen, daysWithSomethingNew, daysWithSomethingToDo, stalest } from './diary'
 import { BUYS_AND_FILLS, DOES_EVERY_QUEST, GIVES_THINGS_AWAY, GOES_DOWN_THE_LINE, HALF_THE_BOXES, KINDS, LAZY, TAKES_THINGS_APART } from './kinds'
 import { median } from './table'
 
@@ -34,7 +34,7 @@ export interface Measured {
   finished: number
   /** Minutes, with the reading in. The middle game. */
   may: number
-  /** The fewest days of May that anybody had something to do on. */
+  /** The fewest days of May with something to do on them, in any village. */
   busyInMay: number
   /** The day of the light: the soonest, the middle one and the latest. */
   light: [number, number, number]
@@ -68,7 +68,7 @@ export function measure(village: Village, kind: Kind, games: readonly Played[], 
     games: games.length,
     finished: games.filter(({ finished }) => finished).length,
     may: middle(({ may }) => (may + reading) / 60),
-    busyInMay: Math.min(...games.map(({ busy }) => [...busy].filter(day => day <= DAYS_IN_A_MONTH).length)),
+    busyInMay: Math.min(...games.map(({ diary }) => daysWithSomethingToDo(diary, DAYS_IN_A_MONTH))),
     light: [Math.min(...lights), median(lights), Math.max(...lights)],
     somethingNew: middle(game => daysWithSomethingNew(game.diary, until(game))),
     enoughOpen: middle(game => daysWithEnoughOpen(game.diary, until(game), TARGETS.open)),
@@ -221,5 +221,6 @@ export function checkTargets(all: readonly [Measured, ...Measured[]]): Checked[]
   })
 }
 
-export const checkedTable = (checked: readonly Checked[]): string =>
-  grid([['Targets for the finished game', 'Target', 'Now', 'Held', 'Whoever does worst'], ...checked.map(({ what, target, now, isHeld, who }) => [what, target, now, isHeld ? 'yes' : 'NO', who])])
+export function checkedTable(checked: readonly Checked[]): string {
+  return grid([['Targets for the finished game', 'Target', 'Now', 'Held', 'Whoever does worst'], ...checked.map(({ what, target, now, isHeld, who }) => [what, target, now, isHeld ? 'yes' : 'NO', who])])
+}

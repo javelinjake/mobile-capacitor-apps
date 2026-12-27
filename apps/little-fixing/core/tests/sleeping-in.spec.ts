@@ -24,8 +24,8 @@ import { everyScene, quiet } from './quiet-village'
 import { boxOf, fitted, plenty, printers, questsOver } from './save-with'
 
 const bed: Target = { thing: rooms.bedroom.things.find(({ use }) => use.kind === 'bed')! }
-/** Monday in June, and nobody needs anything until Kit’s queue on Thursday. */
-const monday = (changes: Partial<Save> = {}) => quiet(8, ['queue-post-tops'], changes)
+/** Monday in June, and nobody needs anything until the water butt on Thursday. */
+const monday = (changes: Partial<Save> = {}) => quiet(8, ['water-butt-tap'], changes)
 
 describe('sleeping in', () => {
   it('stops for kerb day, says that is all it is, and lets you turn over again', () => {
@@ -41,16 +41,16 @@ describe('sleeping in', () => {
   })
 
   it('stops on the first morning that somebody needs you', () => {
-    // 1. Set up: Monday, with only the queue posts left, which can wait until Thursday
+    // 1. Set up: Monday, with only the water butt left, which can wait until Thursday
     const save = monday()
 
     // 2. Do one thing: sleep in
     const after = sleepIn(village, save)
 
-    // 3. Check: Thursday, first thing, and Kit is asking
+    // 3. Check: Thursday, first thing, and somebody is asking
     expect([sleepsInUntil(village, save), after.day, after.minute]).toEqual([11, 11, DAY_STARTS])
     expect([8, 9, 10].flatMap(day => asksToday(village, { ...save, day }))).toEqual([])
-    expect(asksToday(village, after).map(({ id }) => id)).toEqual(['queue-post-tops'])
+    expect(asksToday(village, after).map(({ id }) => id)).toEqual(['water-butt-tap'])
   })
 
   it('goes through every night on the way, just as if you had sat them all out', () => {
@@ -115,8 +115,8 @@ describe('sleeping in', () => {
   it('is not offered when there is anything on, and then it changes nothing', () => {
     // 1. Set up: a job in the notebook, somebody asking, a scene you have not had, and the light about to come on
     const saves = [
-      monday({ asked: ['queue-post-tops'] }),
-      quiet(11, ['queue-post-tops']),
+      monday({ asked: ['water-butt-tap'] }),
+      quiet(11, ['water-butt-tap']),
       quiet(44, [], { seen: everyScene.filter(id => id !== 'the-dark-lens') }),
       quiet(46, [], { fitted: fitted(...village.parts.map(({ id }) => id)), seen: everyScene.filter(id => id !== 'the-light') }),
     ]
@@ -218,9 +218,9 @@ describe('sleeping in', () => {
   })
 
   it('leaves the last night of a wait to going to bed as usual', () => {
-    // 1. Set up: after eight, on the night before Kit asks and on the one before that
+    // 1. Set up: after eight, on the night before anybody asks and on the one before that
     const late = { minute: BEDTIME }
-    const saves = [quiet(10, ['queue-post-tops'], late), quiet(9, ['queue-post-tops'], late)]
+    const saves = [quiet(10, ['water-butt-tap'], late), quiet(9, ['water-butt-tap'], late)]
 
     // 2. Do one thing: see what the bed offers
     const until = saves.map(save => sleepsInUntil(village, save))
@@ -317,7 +317,7 @@ describe('sleeping in, with side quests about', () => {
 describe('the bed by day', () => {
   it('offers a lie-in when nobody needs you, and is only somewhere to sit when they do', () => {
     // 1. Set up: an empty Monday, and one with a job in the notebook
-    const saves = [monday(), monday({ asked: ['queue-post-tops'] })]
+    const saves = [monday(), monday({ asked: ['water-butt-tap'] })]
 
     // 2. Do one thing: walk up to the bed, and press A
     const labels = saves.map(save => labelFor(village, save, bed))
@@ -358,7 +358,7 @@ describe('the bed by day', () => {
 
   it('has nothing to say when you never went to sleep', () => {
     // 1. Set up: a job in the notebook, so the bed has no lie-in to offer
-    const save = monday({ asked: ['queue-post-tops'] })
+    const save = monday({ asked: ['water-butt-tap'] })
 
     // 2. Do one thing: try to sleep in, and wake up
     const after = wake(village, save, sleepIn(village, save), 'slept-in')

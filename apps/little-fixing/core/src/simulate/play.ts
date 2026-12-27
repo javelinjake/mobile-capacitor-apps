@@ -28,8 +28,8 @@ import { chapterJobs, partsFor } from './kinds'
 import { hasPlansLeft } from './plans'
 import { countLaid, countStarted, isWorthGoing, workHere } from './printing'
 import { hasQuestsLeft, saysNotNow } from './quests'
-import { haltAt, packFor, RIDE_SECONDS, whereTo } from './trips'
 import { hasBoughtEverything } from './shopping'
+import { haltAt, packFor, RIDE_SECONDS, whereTo } from './trips'
 import { areaOf, secondsTo } from './walks'
 
 /** One game, from the first morning to the last piece of the lens, by somebody who knows where everything is. */
@@ -63,8 +63,6 @@ export interface Played {
   spent: TimeSpent
   /** The same, up to the light coming on. */
   spentByTheLight?: TimeSpent
-  /** The days they did something, and did not only wait and go to bed. */
-  busy: Set<number>
   /** What there was to do each day, whoever was playing. */
   diary: Diary
   /** Real seconds, for somebody who stands about and never goes near the bed until it has something to offer: the longest with nothing at all to do. */
@@ -86,7 +84,7 @@ const heardAlready = (village: Village, { ordersAhead, parts }: Kind) => [...par
 export function playThrough(village: Village, walk: Walk, kind: Kind, seed: number, lastDay = DAYS_IN_A_YEAR): Played {
   const { diary, look, finished } = keepDiary(village)
   const parts = partsFor(village, kind)
-  const played: Omit<Played, 'save' | 'finished'> = { seconds: 0, walking: 0, walks: 0, between: 0, longestWait: 0, waitedFor: '', opened: {}, moved: {}, may: 0, printers: {}, earned: [], spent: {}, busy: new Set(), diary, longestIdle: 0, emptyMornings: 0 }
+  const played: Omit<Played, 'save' | 'finished'> = { seconds: 0, walking: 0, walks: 0, between: 0, longestWait: 0, waitedFor: '', opened: {}, moved: {}, may: 0, printers: {}, earned: [], spent: {}, diary, longestIdle: 0, emptyMornings: 0 }
   const asks = whoAsks(village, parts)
   /** What anybody at all would like, whoever this player came for. A day of that is not an empty one, only one they let go by. */
   const wants = whoAsks(village, new Set([...village.parts.map(({ id }) => id), ...chapterJobs(village)]))
@@ -152,8 +150,6 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
     become(after)
     save.printers.filter(({ job }) => job).forEach(({ id }) => working.add(id))
     took(seconds, on)
-    if (seconds > 0 && on !== 'bed')
-      played.busy.add(day)
     if (played.spentByTheLight === undefined && isDone(village, save, 'lens-gear'))
       played.spentByTheLight = played.spent
     played.moved[save.place] ??= save.day

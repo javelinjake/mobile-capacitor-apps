@@ -27,11 +27,13 @@ interface OpenJob { id: string, skills: readonly SkillId[] }
 
 export interface Diary {
   days: Record<number, DayInTheVillage>
+  /** The mornings an order came, whether or not anybody was up. Not something new, but something to do. */
+  ordered: Set<number>
   /** Times that two jobs running wanted the same skill, and so did everything else there was to do. */
   moreOfTheSame: number
 }
 
-const makesOf = (village: Village, save: Save, quest: ReturnType<typeof underWay>[number]): readonly SkillId[] => {
+function makesOf(village: Village, save: Save, quest: ReturnType<typeof underWay>[number]): readonly SkillId[] {
   const step = stepOf(save, quest)
   const part = step?.kind === 'make' ? step.part : quest.steps.flatMap(each => each.kind === 'make' ? [each.part] : [])[0]
   return part ? find(village, part).skills ?? [] : []
@@ -51,10 +53,12 @@ export function openJobs(village: Village, save: Save): OpenJob[] {
 }
 
 /** What is there for good once it has come: the notice board, and a table to sell from. Only the first day of each is news. */
-const firsts = (save: Save): string[] => [
-  ...save.cards.length > 0 ? ['the-board'] : [],
-  ...pitchToday(save) ? [`a-stall-${pitchToday(save)!.area}`] : [],
-]
+function firsts(save: Save): string[] {
+  return [
+    ...save.cards.length > 0 ? ['the-board'] : [],
+    ...pitchToday(save) ? [`a-stall-${pitchToday(save)!.area}`] : [],
+  ]
+}
 
 /** Something on today that is nobody's job, and is not there every day. */
 function alsoOn(save: Save): string[] {
@@ -74,7 +78,7 @@ function alsoOn(save: Save): string[] {
 /** Keeps the diary of one game. `look` is for whenever anything may have changed, and `finished` for when a job is done. */
 export function keepDiary(village: Village) {
   // Pat tells you about the van that morning, and this player knew already and may have slept in.
-  const diary: Diary = { days: { [village.rules.deliveries.fromDay]: { fresh: 1, open: 0 } }, moreOfTheSame: 0 }
+  const diary: Diary = { days: { [village.rules.deliveries.fromDay]: { fresh: 1, open: 0 } }, ordered: new Set(), moreOfTheSame: 0 }
   const known = new Set<string>()
   const done: (readonly SkillId[])[] = []
 
@@ -86,6 +90,8 @@ export function keepDiary(village: Village) {
       today.fresh++
     }
     today.open = Math.max(today.open, jobs.length)
+    for (const { day } of save.boxes)
+      diary.ordered.add(day)
     return jobs
   }
 
@@ -107,6 +113,11 @@ export function keepDiary(village: Village) {
 const until = ({ days }: Diary, last: number): DayInTheVillage[] => Array.from({ length: last }, (_, index) => days[index + 1] ?? { fresh: 0, open: 0 })
 
 const share = <Thing>(all: readonly Thing[], isOne: (thing: Thing) => boolean) => all.filter(isOne).length / all.length
+
+/** Days with a job open, something new, or at least an order that came that morning. */
+export function daysWithSomethingToDo(diary: Diary, last: number): number {
+  return until(diary, last).filter(({ fresh, open }, index) => fresh > 0 || open > 0 || diary.ordered.has(index + 1)).length
+}
 
 export const daysWithSomethingNew = (diary: Diary, last: number): number => share(until(diary, last), ({ fresh }) => fresh > 0)
 
