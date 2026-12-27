@@ -269,6 +269,9 @@ export const first = {
 export const stallEarlyForIt = (opens: number, closes: number): Line[] => [tell(`The stall’s out early because of it: ${clockWords(opens)} to ${clockWords(closes)}.`)]
 /** For somebody who cannot get to it yet, and has not just been told about it. */
 export const stallEarly = (big: string, opens: number, closes: number): Line[] => [tell(`${big} is tonight, so the stall’s out early: ${clockWords(opens)} to ${clockWords(closes)}.`)]
+/** The same two, before there is a stall on the pier. */
+export const stepEarlyForIt = (opens: number, closes: number): Line[] => [tell(`So Pat’s step is yours to sell on early: ${clockWords(opens)} to ${clockWords(closes)}.`)]
+export const stepEarly = (big: string, opens: number, closes: number): Line[] => [tell(`${big} is tonight, so Pat’s step is yours to sell on early: ${clockWords(opens)} to ${clockWords(closes)}.`)]
 
 /** The repairs that change the business. Said the morning after, so that nobody talks over the story. */
 export const changes: Record<string, Line[]> = {

@@ -75,7 +75,11 @@ function stallEarly(save: Save): Line[] {
   const pitch = pitchToday(save)
   if (!pitch || !isAtHome(pitch) || !isStallEarly(save.day))
     return []
-  return bigDayMorning(save).length > 0 ? told.stallEarlyForIt(pitch.opens, pitch.closes) : told.stallEarly(bigDayOn(save.day)!.name, pitch.opens, pitch.closes)
+  const isForIt = bigDayMorning(save).length > 0
+  // The step may never have been mentioned until now, so this has to say whose it is.
+  if (pitch.area === 'street')
+    return isForIt ? told.stepEarlyForIt(pitch.opens, pitch.closes) : told.stepEarly(bigDayOn(save.day)!.name, pitch.opens, pitch.closes)
+  return isForIt ? told.stallEarlyForIt(pitch.opens, pitch.closes) : told.stallEarly(bigDayOn(save.day)!.name, pitch.opens, pitch.closes)
 }
 
 /** Whatever has gone in the night, said once. */
@@ -99,14 +103,14 @@ const hasBeenOut = (save: Save) => villages.some(({ id }) => hasBeenTo(save, id)
 function somethingNew(village: Village, save: Save): Outcome {
   if (save.asked.some(id => hasCracked(village, save, id)) && !save.seen.includes('first-crack'))
     return firstTime(save, 'crack')
-  if (railcarRuns(save) && !hasBeenOut(save) && !save.seen.includes('first-sheet'))
-    return firstTime(save, 'sheet')
   const pitch = pitchToday(save)
-  if (hasStepStall(save) && !save.seen.includes('first-lent'))
-    return firstTime(save, 'lent')
   // The rest keeps until a morning that does not have the stall’s hours to fit in as well.
   if (pitch && isAtHome(pitch) && isStallEarly(save.day))
     return { save, says: [] }
+  if (railcarRuns(save) && !hasBeenOut(save) && !save.seen.includes('first-sheet'))
+    return firstTime(save, 'sheet')
+  if (hasStepStall(save) && !save.seen.includes('first-lent'))
+    return firstTime(save, 'lent')
   if (pitch?.area === 'pier' && !save.seen.includes('first-stall'))
     return firstTime(save, 'stall')
   if (pitch?.area === 'street' && !save.seen.includes('first-step'))

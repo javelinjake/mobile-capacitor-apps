@@ -84,7 +84,7 @@ describe('the Saturday stall', () => {
   })
 
   it('has Pat behind the table on the step on a Saturday with something else on, and says when in the morning', () => {
-    // 1. Set up: no pegs yet, on the Friday before the Long Table and the one before the Lantern Walk, with the note about the step still to come
+    // 1. Set up: no pegs yet, on the Friday before the Long Table and the one before the Lantern Walk, with the railcar and the note about the step both still news
     const fridays = [12, 40].map(day => ({ ...saturday, day, minute: 22 * 60, open: everywhere, hasTicket: true, fitted: {}, seen: ['first-morning', 'first-order'] }))
 
     // 2. Do one thing: go to bed, and be at the table half an hour after it opens
@@ -92,7 +92,7 @@ describe('the Saturday stall', () => {
     const pat = fridays.map(friday => whereIs(village, { ...friday, day: friday.day + 1, minute: 11 * 60 + 30 }, 'Pat'))
 
     // 3. Check: three boxes at most, the last of them the hours, and Pat is on the step though there is a big day to get ready for
-    expect(says.map(boxes => [boxes.length <= 3, boxes.at(-1)])).toEqual([1, 2].map(() => [true, told.stallEarlyForIt(11 * 60, 16 * 60)[0]!.words]))
+    expect(says.map(boxes => [boxes.length <= 3, boxes.at(-1)])).toEqual([1, 2].map(() => [true, told.stepEarlyForIt(11 * 60, 16 * 60)[0]!.words]))
     expect(pat).toEqual([1, 2].map(() => ({ room: 'street', ...rooms.street.spots['stall-pat']! })))
   })
 
