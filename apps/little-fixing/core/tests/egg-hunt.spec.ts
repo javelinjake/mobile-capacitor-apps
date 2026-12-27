@@ -184,6 +184,32 @@ describe('how it goes', () => {
 })
 
 describe('the one that is left', () => {
+  it('is the hardest of them, when there are a few that nobody found', () => {
+    // 1. Set up: two that nobody will ever see, at the far end of the street, and one easy one before them
+    const save = onDay(4)
+    const eggs: HiddenEgg[] = [{ kind: 'bright', place: 'lamp' }, { kind: 'clear', place: 'telescope' }, { kind: 'clear', place: 'fitz-hat' }, { kind: 'bright', place: seekersFor(save)[0]!.where === 'food' ? 'tulips' : 'egg-box' }]
+
+    // 2. Do one thing: let them look
+    const { left } = hunt(save, eggs)
+
+    // 3. Check: the first of what is left is as hard as it gets, and the others are no harder
+    expect(left.length).toBeGreaterThan(1)
+    expect(howHard(left[0]!)).toBe(4)
+    expect(left.map(howHard)).toEqual(left.map(howHard).toSorted((one, other) => other - one))
+  })
+
+  it('has its place to itself: a bouncy one goes on past it', () => {
+    // 1. Set up: last year’s in with the cakes, and a bouncy one on the awning before it, in a year when Wren goes by both
+    const save = SEEDS.map(seed => onDay(seed)).find(one => !['high', 'food'].includes(seekersFor(one)[0]!.where))!
+    const old: HiddenEgg = { kind: 'clear', place: 'cakes' }
+
+    // 2. Do one thing: let them look
+    const { turns } = hunt(save, [{ kind: 'bouncy', place: 'awning' }], old)
+
+    // 3. Check: by the second turn it is on the sign, and not on top of last year’s
+    expect(turns[1]!.out.map(({ place }) => place)).toEqual(['cup-sign'])
+  })
+
   it('is still out there next year, and the last to look falls over it', () => {
     // 1. Set up: a hunt that is over, and the same Saturday a year on
     const save = onDay(4)

@@ -112,6 +112,17 @@ describe('how it goes', () => {
     expect(new Set(went)).toEqual(new Set(['second']))
   })
 
+  it('gives somebody running with the thin grip time to go back for two, and somebody walking with it time for one', () => {
+    // 1. Set up: two dropped, with the grip that never hangs on
+    const flips = round('grip-thin', [1, 3])
+
+    // 2. Do one thing: finish, at a run and at a walk
+    const went = (['run', 'walk'] as const).map(pace => howItWent('grip-thin', pace, flips))
+
+    // 3. Check: it is the running that makes up for it
+    expect(went).toEqual(['second', 'third'])
+  })
+
   it('never lets anybody beat Marta', () => {
     // 1. Set up: a perfect round with the quick grip
     const flips = round('grip-thin', [])

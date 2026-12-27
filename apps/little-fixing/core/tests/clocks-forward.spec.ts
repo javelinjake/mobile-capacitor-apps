@@ -3,9 +3,10 @@ import type { AnyClockId, Toy } from '../src/games/clocks-forward'
 import { describe, expect, it } from 'vitest'
 import { bigDaySoFar, finishBigDay, isThere, newSave, rooms, setUps, village } from '../src'
 import { asItStands, CLOCKS, cuckoosAt, EXTRA, hasOneOver, howItWent, nextMove, postOfficeSays, pressed, startToy, stillToFind, TURNS_IN_AN_HOUR, withOneOn } from '../src/games/clocks-forward'
-import { pressBigDayThing } from '../src/play/big-days'
+import { pressBigDayThing, saysOfBigDays, toTheBigDay } from '../src/play/big-days'
+import { talkTo } from '../src/play/talk'
 import { isAnHourOut, putOnThisYear } from '../src/rules/clocks'
-import { clockSays, livingWithIt, moveWords, villageClocks } from '../src/story/big-days'
+import { bigDayWords, clockSays, livingWithIt, moveWords, villageClocks } from '../src/story/big-days'
 
 /** Clocks Sunday, in the first year. */
 const ID = 'clocks-forward'
@@ -120,7 +121,7 @@ describe('putting one on', () => {
     // 2. Do one thing: count how many of the five are just as they were
     const counted = SEEDS.map(seed => changing.filter(id => same(seed, id)).length)
 
-    // 3. Check: never more than two of them, and asking twice in a year changes nothing
+    // 3. Check: never more than three of them, one or so as a rule, and asking twice in a year changes nothing
     expect(Math.max(...counted)).toBeLessThanOrEqual(3)
     expect(counted.reduce((sum, count) => sum + count, 0) / SEEDS.length).toBeLessThan(1.5)
     expect(startToy({ seed: 3, day: DAY }, 'kitchen')).toEqual(startToy({ seed: 3, day: DAY }, 'kitchen'))
@@ -180,6 +181,71 @@ describe('how the day goes', () => {
   })
 })
 
+describe('going round them', () => {
+  it('has the line at the bottom go on to the nearest that is left, and never to one there is no way to', () => {
+    // 1. Set up: Sunday, with nothing on, with the first two on, with only Cyril’s left, and the same with no railcar
+    const nine = CLOCKS.map(({ id }) => id)
+    const saves = [onDay(), putOn(onDay(), ['kitchen', 'post-office']), putOn(onDay(), nine), putOn(onDay({ fitted: {} }), nine)]
+
+    // 2. Do one thing: see where it points
+    const to = saves.map(save => toTheBigDay(save)!.to)
+
+    // 3. Check: the cooker, the cuckoo, Cyril’s, and then back to Arthur
+    expect(to).toEqual([{ room: 'kitchen', thing: `${ID}-kitchen` }, { room: 'cafe', thing: `${ID}-cafe` }, { room: 'clock-tower', thing: `${ID}-much-rattling` }, { who: 'Arthur' }])
+  })
+
+  it('does not point down the line once the last railcar has gone', () => {
+    // 1. Set up: all nine on, at nine in the morning and at ten to eight at night
+    const [morning, evening] = [9 * 60, 19 * 60 + 50].map(minute => ({ ...putOn(onDay(), CLOCKS.map(({ id }) => id)), minute }))
+
+    // 2. Do one thing: see where the bottom line points
+    const to = [morning!, evening!].map(save => toTheBigDay(save)!.to)
+
+    // 3. Check: to Cyril while there is time to get there and back, and then to Arthur
+    expect(to).toEqual([{ room: 'clock-tower', thing: `${ID}-much-rattling` }, { who: 'Arthur' }])
+  })
+
+  it('only lets you look at one that is on already', () => {
+    // 1. Set up: the cooker on, and the cuckoo not
+    const save = putOn(onDay(), ['kitchen'])
+
+    // 2. Do one thing: press A on both
+    const [cooker, cuckoo] = ['kitchen', 'cafe'].map(id => pressBigDayThing(village, save, ID, id))
+
+    // 3. Check: the cooker is pleased with itself, and the cuckoo opens the page
+    expect(cooker!.then).toBeUndefined()
+    expect(cooker!.says[0]!.words).toBe(bigDayWords[ID]!.things.kitchen!.after)
+    expect(cuckoo!.then).toMatchObject({ kind: 'big-day', thing: 'cafe' })
+  })
+
+  it('has whoever it belongs to say so as soon as theirs is on, with the rest still to do', () => {
+    // 1. Set up: the cuckoo on, and Dev’s four not
+    const save = putOn(onDay(), ['cafe'])
+
+    // 2. Do one thing: have a word with Sunita, and with Dev
+    const [sunita, dev] = [saysOfBigDays(save, 'Sunita'), saysOfBigDays(save, 'Dev')]
+
+    // 3. Check: she has put the cuckoo away, and his are still asleep
+    expect(sunita).toEqual([bigDayWords[ID]!.after.Sunita])
+    expect(dev).toEqual([bigDayWords[ID]!.during.Dev])
+  })
+
+  it('never has anybody say that theirs is on when it is not, once Arthur has been told that it will do', () => {
+    // 1. Set up: the evening, with only the cuckoo on
+    const begun = putOn(onDay(), ['cafe'])
+    const save = finishBigDay(village, begun, ID, asItStands(begun))
+    const { after, things, theirs } = bigDayWords[ID]!
+
+    // 2. Do one thing: ask Sunita and Pat, and look at both of their clocks
+    const said = (['Sunita', 'Pat'] as const).map(who => saysOfBigDays(save, who).at(-1))
+    const looked = ['cafe', 'post-office'].map(id => pressBigDayThing(village, save, ID, id).says[0]!.words)
+
+    // 3. Check: the cuckoo is away and thanked, and Pat’s has the label that it had, and Pat has done the sum
+    expect(said).toEqual([after.Sunita, theirs!.Pat!.left])
+    expect(looked).toEqual([things.cafe!.after, things['post-office']!.before])
+  })
+})
+
 describe('one that nobody put on', () => {
   const missed = finishBigDay(village, putOn(onDay(), ['kitchen', 'cafe', 'station']), ID, asItStands(putOn(onDay(), ['kitchen', 'cafe', 'station'])))
 
@@ -222,6 +288,9 @@ describe('one that nobody put on', () => {
     expect(talking).not.toContain('Bex')
     expect(talking).toHaveLength(6)
     expect(Object.keys(livingWithIt)).toHaveLength(CLOCKS.length)
+    // And it is said out loud to somebody who stops for a word more than once.
+    const heard = Array.from({ length: 60 }, (_, turn) => talkTo(village, { ...later, minute: 600 + 7 * turn }, 'Tomasz').says[0]?.words)
+    expect(heard).toContain(livingWithIt.Tomasz![0]!.says)
   })
 
   it('is nothing to do with somebody who never went, because Arthur did the lot', () => {

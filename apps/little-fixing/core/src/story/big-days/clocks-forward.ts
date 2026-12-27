@@ -5,6 +5,20 @@ import { LIST_WAS, listWords, stillOut, villageClocks } from './clocks-forward-g
 
 const arthur = voice('Arthur')
 
+/** Whose each of them is, and what they have to say when nobody got to it. */
+const theirs: NonNullable<BigDayWords['theirs']> = {
+  'Bex': { thing: 'kitchen', left: 'Me and the cooker have agreed not to talk about it, love. I’ve put the kettle on. It’s some time or other.' },
+  'Pat': { thing: 'post-office', left: 'So mine’s an hour slow, and ten minutes fast. I’ve added it up four times. It’s a whole new sort of wrong.' },
+  'Sunita': { thing: 'cafe', left: 'She’s stopping out, love, until October. She’s had a bit of sponge, and picked herself a table.' },
+  'Dev': { thing: 'flats', left: 'All four of them are letting me sleep in. Nobody’s ever done anything so kind for me. Night.' },
+  'Joyce': { thing: 'allotments', left: 'It’s got the hump, and a robin on it, and it’s still an hour behind. I should leave it, dear. It’s happy.' },
+  'Tomasz': { thing: 'works', left: 'Somebody put my clock ON! To be HELPFUL! So now I’m EARLY! I’m not telling them! I LOVE it!' },
+  'Mr Cole': { thing: 'arcade', left: 'Still going the wrong way, and now by an hour more. I find that I’m rather proud of it. Marvellous.' },
+  'Noor': { thing: 'harbour', left: 'I’ve only half of the form filled in, for the tide clock. The sea’s got the other half. It’s in no hurry.' },
+  'Mags': { thing: 'harbour', left: 'Nobody did the tide clock! And the tide came in ANYWAY! I’ve never been so PROUD of it!' },
+  'Cyril': { thing: 'much-rattling', left: 'I did the last three myself. She knew that it was only me, and she went on all the same. She’s very good.' },
+}
+
 /** March. Nine clocks, and a list of them, which Arthur had in his hand a minute ago. Really it is a walk round the whole village. */
 export const clocksForward: BigDayWords = {
   news: {
@@ -165,7 +179,7 @@ export const clocksForward: BigDayWords = {
   },
   after: {
     'Arthur': 'I’m keeping the list somewhere really safe, this time. I won’t say where. I’m going to write it down.',
-    'Bex': 'You’ve been right round, love, I can tell by your cheeks. Sit down. I’ve put the kettle on, an hour ago.',
+    'Bex': 'It’s the right time in my kitchen, love. I keep going in to look. I’ve put the kettle on, an hour ago.',
     'Pat': 'Ten minutes fast, and an hour on. I set the scales by it. I don’t know why. It made me feel better.',
     'Sunita': 'She’s back in with the plates, love, with a bit of sponge. She said one more on her way in. For luck.',
     'Dev': 'I dreamt that somebody came in and did four clocks, and didn’t wake me up. It was the best dream.',
@@ -182,6 +196,7 @@ export const clocksForward: BigDayWords = {
     'Len': 'Everything’s an hour on. I’ve oiled the tram, for the shock.',
     'Cyril': 'It went on like butter. I had my hand on the case, and I felt it go. I’ll be thinking about that all week.',
   },
+  theirs,
   nextDay: {
     'Wren': 'I’m not tired. It’s only half past seven REALLY. I’ve explained it to Mum three times.',
     'Marta': 'Wide awake, the lot of them, at nine o’clock at night, with an argument ready. I blame Arthur.',
@@ -202,6 +217,7 @@ export const clocksForward: BigDayWords = {
     clues: Object.values(villageClocks).map(({ clue }) => tell(clue)),
     list: Object.values(listWords).map(tell),
     listWas: LIST_WAS.map(tell),
+    theirs: Object.values(theirs).map(({ left }) => tell(left)),
     stillOut: Object.values(stillOut).map(tell),
   },
 }

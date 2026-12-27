@@ -7,3 +7,6 @@ const FOR_A_WHILE: Record<string, (save: Save, thing: string) => boolean> = {
 }
 
 export const isStillOut = (save: Save, day: string, thing: string): boolean => FOR_A_WHILE[day]?.(save, thing) ?? false
+
+/** Whether anything put out for that day can be. */
+export const canBeLeftOut = (day: string): boolean => day in FOR_A_WHILE

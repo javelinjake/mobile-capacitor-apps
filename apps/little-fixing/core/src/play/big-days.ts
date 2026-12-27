@@ -13,7 +13,7 @@ import { bigDayFor, bigDaySoon, broughtTo, haveBeenTo, soFarWith } from '../rule
 import { setUpOf } from '../rules/big-day-set-ups'
 import { yearOf } from '../rules/calendar'
 import { canGo } from '../rules/jobs'
-import { isStillOut } from '../rules/still-out'
+import { canBeLeftOut, isStillOut } from '../rules/still-out'
 import { isVillage, railcarIsGoing } from '../rules/villages'
 import { bigDayWords } from '../story/big-days'
 import { giftName, given } from '../story/quests/gifts'
@@ -65,8 +65,12 @@ function aboutToday(save: Save, who: Who): string[] {
     return []
   const { id, opens, closes } = today.big
   const words = bigDayWords[id]!
+  const theirs = words.theirs?.[who]
+  const isSeenTo = theirs !== undefined && isDoneWith(save, id, theirs.thing)
   if (haveBeenTo(save, id))
-    return howItWent(save, words, id, 'after', who)
+    return theirs && !isSeenTo ? [...said(words.ends[soFarWith(save, id).went ?? '']?.after, who), theirs.left] : howItWent(save, words, id, 'after', who)
+  if (isSeenTo)
+    return said(words.after, who)
   // Until it opens it is the next one, and those lines are the ones for it.
   if (save.minute < opens)
     return []
@@ -116,7 +120,9 @@ export function pressBigDayThing(village: Village, save: Save, day: string, thin
   if (now)
     return start(village, save, now, thing)
   const { before, after, stays } = bigDayWords[day]!.things[thing]!
-  return { save, says: tell(stays && isStillOut(save, day, thing) ? stays : haveBeenTo(save, day) || isDoneWith(save, day, thing) ? after : before) }
+  // Something that can be left out is only ever done with when you have seen to it, however the rest of the day went.
+  const isDone = isDoneWith(save, day, thing) || (haveBeenTo(save, day) && !canBeLeftOut(day))
+  return { save, says: tell(stays && isStillOut(save, day, thing) ? stays : isDone ? after : before) }
 }
 
 /** What you are given, in a line: "And from Mags, a spool of Silk." */
