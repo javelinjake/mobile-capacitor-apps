@@ -6,7 +6,7 @@ const LINES = Array.from({ length: 13 }, (_, index) => 2 + index * 4)
 
 /** What the four out of the book have on top of the lines: a grain, a sheen, a light in it, and a polish. */
 const SHINE: Partial<Record<Shell, ReactNode>> = {
-  wood: [4, 7, 31, 33, 40, 47, 49].map(y => <rect key={y} x={1 + y % 5} y={y} width={29 - y % 7} height="1" className="fill-shell-shade" />),
+  wood: [4, 7, 31, 33, 40, 47, 49].map(y => <rect key={y} x={1 + y % 5} y={y} width={29 - y % 5 - y % 7} height="1" className="fill-shell-shade" />),
   silk: <path d="M1 34 L30 14 V24 L1 44 Z M1 52 L30 32 V35 L1 55 Z" className="fill-shell-light" />,
   glow: <path d="M1 1 H30 V3 H3 V55 H1 Z M28 3 H30 V55 H28 Z M3 53 H28 V55 H3 Z" className="fill-shell-light" />,
   brass: <path d="M1 3 H30 V4 H1 Z M1 32 H30 V34 H1 Z M1 48 H30 V49 H1 Z" className="fill-shell-light" />,

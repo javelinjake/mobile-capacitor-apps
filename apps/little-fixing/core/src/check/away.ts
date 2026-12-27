@@ -11,8 +11,8 @@ export function checkAway(ids: readonly string[] = AWAY_JOBS): string[] {
   const jobs = ids.map(id => find(village, id))
   const after = (index: number) => jobs[(index + 1) % jobs.length]!
   return [
-    ...jobs.length === LETTERS_IN_A_LAP ? [] : [`There are ${jobs.length} things to come in a letter, and there should be ${LETTERS_IN_A_LAP}`],
-    ...awayPlaces.length === LETTERS_IN_A_LAP ? [] : [`There are ${awayPlaces.length} places to write to you, and there should be ${LETTERS_IN_A_LAP}`],
+    ...jobs.length >= LETTERS_IN_A_LAP ? [] : [`There are ${jobs.length} things to come in a letter, and there should be ${LETTERS_IN_A_LAP} or more`],
+    ...awayPlaces.length === jobs.length ? [] : [`There are ${awayPlaces.length} places to write to you, and there should be ${jobs.length}`],
     ...awayPlaces.filter(({ id }) => !sinceThen[id]).map(({ name }) => `Nobody has written what ${name} says once it knows you`),
     ...jobs.filter(({ id }) => !awayJobs[id]).map(({ name }) => `${name} comes in a letter, and nobody has written it`),
     ...Object.keys(awayJobs).filter(id => !ids.includes(id)).map(id => `“${id}” has a letter, and is not in rules/parts/away.json`),

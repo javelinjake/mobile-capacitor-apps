@@ -7,7 +7,7 @@ import { MOMENTS } from '@/features/playtest/moments'
 import { byMonth } from '@/features/playtest/months'
 import { openStored, STORED } from '@/features/playtest/villages'
 import { createSession } from '@/game/session'
-import { INSIDE_THE_FRONT_DOOR, playerOf, STAIRS_DOWN } from './play'
+import { GATE, INSIDE_THE_FRONT_DOOR, playerOf, STAIRS_DOWN } from './play'
 import { PROMISES } from './playtest/promises'
 
 /** What to do about any of these going red, once the rules, the maps or a save have moved on. */
@@ -173,11 +173,14 @@ describe('the villages the Playtest page skips to', () => {
     goTo(STAIRS_DOWN)
     listen()
 
-    // 2. Do one thing: go out of the front door, and hear Pat out
+    // 2. Do one thing: go out of the front door and down the path, and hear Pat out
     goTo(INSIDE_THE_FRONT_DOOR)
+    const atTheDoor = listen()
+    goTo(GATE)
     const said = listen()
 
-    // 3. Check: Pat says so, the page is open, and it will not be said again tomorrow
+    // 3. Check: nobody shouts it at the door, Pat says so by the gate, the page is open, and it will not be said again tomorrow
+    expect(atTheDoor).toEqual([])
     expect(said, STALE).toContain('That’s everything.')
     expect(shown().page?.kind).toBe('book')
     expect(shown().save.seen).toContain(EVERYTHING)

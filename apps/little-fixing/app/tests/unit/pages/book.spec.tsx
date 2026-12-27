@@ -1,5 +1,5 @@
 import type { Save } from '@ld/little-fixing-core'
-import { BOOK, book, bookRows, bookWords, howFull, inTheBook, village } from '@ld/little-fixing-core'
+import { BOOK, book, bookRows, bookWords, howFull, inTheBook, village, whereNext } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
 import { openStored, STORED } from '@/features/playtest/villages'
@@ -44,9 +44,9 @@ describe('the book', () => {
     // 2. Do one thing: open it
     const { shown } = openPage({ kind: 'book' }, { save: JUNE })
 
-    // 3. Check: a line for each thing you know about, with how many and what it is for, and nothing about the rest but how many
+    // 3. Check: a line for each thing you know about, with how many, what it is for and where to go for more, and nothing about the rest but how many
     const known = book(village, shown().save).lines.filter(({ isBlank }) => !isBlank)
-    expect(everything()).toEqual(known.map(({ id, done, of }) => [bookWords[id].name, `${done} of ${of}`, bookWords[id].gives]))
+    expect(everything()).toEqual(known.map(({ id, done, of }) => [bookWords[id].name, `${done} of ${of}`, bookWords[id].gives, whereNext(village, shown().save, id)]))
     expect(known.length).toBeLessThan(bookRows.length)
     expect(screen.getByText(`${bookRows.length - known.length} more lines are blank. They fill in when their time comes.`)).toBeDefined()
   })
@@ -65,6 +65,19 @@ describe('the book', () => {
     expect(plastics()).toEqual(['WoodYours', 'SilkYours', 'GlowYours', 'BrassYours'])
     expect(screen.getByText('That’s everything. So far.')).toBeDefined()
     expect(screen.getByText('There’s a new puzzle in the tin every day.')).toBeDefined()
+  })
+
+  it('puts what is new at the top once it has been full, and says where to go for it', () => {
+    // 1. Set up: somebody who had all of it before the last two plans went up
+    const save = played('more-now')
+
+    // 2. Do one thing: open it
+    openPage({ kind: 'book' }, { save })
+
+    // 3. Check: the plans come first, with where they are, and every line after them is full
+    const [first, ...rest] = everything()
+    expect(first).toEqual([bookWords.plans.name, '10 of 12', bookWords.plans.gives, 'They’re on the board in the post office.'])
+    expect(rest.slice(0, bookRows.length - 1).every(([, many]) => many!.startsWith('All '))).toBe(true)
   })
 
   it('says kindly that there is more when something is added, and takes nothing back', () => {

@@ -119,16 +119,16 @@ One small bench puzzle for each real day, the same for everybody, from the morni
 
 ## The book
 
-Built. One page that adds it all up, behind a button at the end of the notebook's map, from the start of June. May has plenty in it already. It has a line each for repairs, neat repairs, your house, side quests, the three villages, presents, drawings, finds, ducks, big days, postcards, plans and chapters: 319 things today. Each has its count and what you get for finishing it. Something you have not heard of yet is left off, and the page says how many lines are blank.
+Built. One page that adds it all up, behind a button at the end of the notebook's map, from the start of June. May has plenty in it already. It has a line each for repairs, neat repairs, your house, side quests, the three villages, presents, drawings, finds, ducks, big days, postcards, plans and chapters: 319 things today. Each has its count, what you get for finishing it, and where to go for more: a place, a day or somebody to talk to, and never the name of anything you have not heard of. Something you have not heard of yet is left off, and the page says how many lines are blank.
 
 - Letters mended and puzzles done have no top. They are shown as plain numbers and the book is full without them.
-- It counts only what this version of the game has, so when something is added it goes down from full, and says so kindly: "There's more now." If something you mended has given way since, it says that instead.
+- It counts only what this version of the game has, so when something is added it goes down from full, and says so kindly: "There's more now." If something you mended has given way since, it says that instead. Either way the lines that are not full are at the top.
 - A quarter, half, three quarters and all of it each give a new plastic for the handheld: **wood, silk, glow, brass**. Never sold, and never taken back.
-- **All of it**: everybody is at the garden gate in the morning, each with one thing to say. Pat has counted. "That's everything," says Pat. "So far." Then the page says plainly what still changes: the letter on Monday, the puzzle every day, the big days, and whatever Dov has washed up. It says nothing about what is coming next, because that would be a promise. They wait for a morning that is not a big day, and come back the next one if you never went out.
+- **All of it**: everybody is at the garden gate in the morning, each with one thing to say. It begins as you come down the path, with all of them in sight, and afterwards the line at the bottom sends you to six of them. Pat has counted. "That's everything," says Pat. "So far." Then the page says plainly what still changes: the letter on Monday, the puzzle every day, the big days, and whatever Dov has washed up. It says nothing about what is coming next, because that would be a promise. They wait for a morning that is not a big day, and come back the next one if you never went out.
 - **Nothing in it can be missed for ever.** A big day counts once you have been, whichever year and however it went. A present counts whether or not it was the right one. A neat repair can be done again. Somebody who finished a side quest, a village or their own house before there was a drawing in it is given the drawing when their village is opened.
 - A robot that does everything has all of it after about two and a half years in the village. The postcards are last, because there is only one a week.
 
-To count something else, add a line to `bookRows` in `core/src/rules/book.ts` and its words to `bookWords` in `core/src/story/book.ts`.
+To count something else, add a line to `bookRows` in `core/src/rules/book.ts` and its words to `bookWords` in `core/src/story/book.ts`, and say where to go for it in `core/src/play/book-next.ts`.
 
 ## Tests
 

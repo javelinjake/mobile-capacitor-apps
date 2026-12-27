@@ -2,7 +2,7 @@ import type { MapSet } from './sets'
 import type { Save, Village } from './types'
 import { puzzlesDone } from '../daily/doing'
 import { DUCKS, yourDucks } from '../games/ducks'
-import { LETTERS_IN_A_LAP, mendedAway, postcardsUp } from './away'
+import { LETTERS_THERE_ARE, mendedAway, postcardsUp } from './away'
 import { finds, isTideOut } from './beach'
 import { soFarWith } from './big-day-prints'
 import { bigDayOn, bigDays } from './big-days'
@@ -56,7 +56,7 @@ export const bookRows: readonly Row[] = [
   { id: 'ducks', of: () => DUCKS.length, done: (_, save) => yourDucks(save).length, isOut: save => save.open.includes('pier') },
   // Half way through this year’s is still having been.
   { id: 'big-days', of: () => bigDays.length, done: (_, save) => count(bigDays, ({ id }) => soFarWith(save, id).year > 0) },
-  { id: 'postcards', of: () => LETTERS_IN_A_LAP, done: (_, save) => postcardsUp(save), isOut: isAfterTheLight },
+  { id: 'postcards', of: () => LETTERS_THERE_ARE, done: (_, save) => postcardsUp(save), isOut: isAfterTheLight },
   { id: 'plans', of: () => plans.length, done: (_, save) => tallyOfPlans(save).done, isOut: arePlansOut },
   { id: 'chapters', of: () => chapters.length, done: (village, save) => count(chapters, chapter => progressOf(village, save, chapter) === 'over') },
 ]

@@ -31,6 +31,7 @@ import { isOrAre, onThatDay, untilWhen } from '../story/told'
 import { lit, seen, today } from '../story/when'
 import { capital } from '../words'
 import { bigDayLater, toTheBigDay } from './big-days'
+import { yetToSeeAtTheGate } from './book'
 import { canGetTo, dayOut, goHome, isDownTheLine, isOnThisSide, itsRailcar, untilItGoes } from './down-the-line'
 import { jobState } from './job-state'
 import { kerbToday, toTakeApart } from './kerb'
@@ -170,8 +171,8 @@ export function guide(village: Village, save: Save, following: string | null = n
     return { words: 'The last tram’s waiting', to: { room: 'harbour', thing: 'tram-stop' } }
   if (isFollowed(village, save, following))
     return save.asked.includes(following) ? nextFor(village, save, following) : nextForQuest(village, save, findQuest(village, following)!)
-  // It is your party. Everything else will still be broken in the morning.
-  const [guest] = yetToGreet(village, save, here)
+  // It is your party, or your gate that they are all at. Everything else will still be broken in the morning.
+  const [guest] = [...yetToGreet(village, save, here), ...yetToSeeAtTheGate(save)]
   if (guest)
     return { words: `Say hello to ${guest}`, to: { who: guest } }
   // The one night nobody wants to hear about boxes.

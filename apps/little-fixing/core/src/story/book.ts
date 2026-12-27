@@ -30,6 +30,36 @@ export const bookWords: Record<RowId, RowWords> = {
   'chapters': { name: 'Chapters', gives: 'The whole story, so far.', full: 'All of the story there is, so far.' },
 }
 
+/** Where to go for more of a line that is not full: a place, a day or somebody, and never what you will find there. */
+export const bookNext = {
+  mend: (place: string) => `Try ${place} next.`,
+  soon: 'Somebody will ask before long.',
+  ticket: 'The rest are past the tram. Len has your ticket.',
+  again: 'Any hook that isn’t brass can be done again, from the board in your room.',
+  neat: 'Get it right at the bench, and its hook turns brass.',
+  home: 'Something at home wants looking at.',
+  homeSoon: 'Give it time. Something at home always goes.',
+  asking: (who: string) => `${who} is after a word.`,
+  underWay: 'You’ve started one. It’s in your notebook.',
+  givenWay: 'Something you made is giving way. It comes back to your notebook.',
+  quietly: 'People ask when they’ve nothing else on their minds.',
+  month: (month: string) => `Somebody will ask in ${month}.`,
+  railcar: (village: string) => `The railcar goes to ${village}, from the old station.`,
+  moreTrack: 'The railcar doesn’t go to the next one yet.',
+  give: 'Stop and talk. People let slip what they’d love.',
+  draw: 'You need a drawing first.',
+  kerb: 'Take something off the kerb on a Wednesday, and take it to bits.',
+  drawings: 'Look at what side quests, the railcar and your own house give you.',
+  tide: 'Walk along the beach. The tide brings a few every month.',
+  sandbank: 'Mags will row you out to the sandbank.',
+  sandbankLater: 'The rest are further out. Put the harbour right, and Mags will row you.',
+  ducks: 'There’s a free go at the pond on the pier every day.',
+  bigDay: (weekday: string, month: string) => `One you’ve not been to is on a ${weekday}, in ${month}.`,
+  post: 'A letter comes on a Monday. Mend what’s in it, and post it at Pat’s.',
+  plans: 'They’re on the board in the post office.',
+  story: 'The story so far says what’s next. It’s under the map.',
+} as const
+
 export const BOOK = 'The book'
 /** The things there is no end of. */
 export const noTopWords: Record<NoTopId, { name: string, why: string }> = {
@@ -69,7 +99,8 @@ export const gateScenes: Scene[] = [
   {
     id: EVERYTHING,
     rooms: ['garden'],
-    cast: ['Pat'],
+    // Mags is over the lane, so it begins when you are down the path beside Pat, with everybody in sight.
+    cast: ['Mags', 'Pat'],
     leads: 'Everybody’s at your garden gate',
     when: (_, save) => isEverybodyAtTheGate(save),
     says: [
@@ -82,6 +113,9 @@ export const gateScenes: Scene[] = [
     opens: { kind: 'book' },
   },
 ]
+
+/** Who the line at the bottom sends you to say hello to, once Pat has said it. The rest are there for anybody who walks along. */
+export const HELLO_FIRST: readonly Who[] = ['Mags', 'Pat', 'Len', 'Wren', 'Bex', 'Merrin']
 
 /** One thing each, the first time you talk to them that morning. */
 export const atTheGate: Record<Who, string> = {

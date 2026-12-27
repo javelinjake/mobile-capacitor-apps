@@ -1,5 +1,5 @@
 import type { PageProps } from '@/components/page-props'
-import { blankLines, BOOK, book, bookOpened, bookSays, bookShells, bookShellWords, bookWords, howFull, noTopWords, STILL_CHANGES, village } from '@ld/little-fixing-core'
+import { blankLines, BOOK, book, bookOpened, bookSays, bookShells, bookShellWords, bookWords, howFull, noTopWords, STILL_CHANGES, village, whereNext } from '@ld/little-fixing-core'
 import { useEffect } from 'react'
 import { Panel } from '@/components/Panel'
 import { LittleHandheld } from '@/features/phone/LittleHandheld'
@@ -10,6 +10,9 @@ export function BookPanel({ shown: { save }, style, play }: PageProps<'book'>) {
   const full = howFull(village, save)
   const { title, says } = bookSays[full]
   const blank = lines.filter(({ isBlank }) => isBlank).length
+  // Once it has been full, whatever is not is what you came to see, so it is at the top.
+  const shown = lines.filter(({ isBlank }) => !isBlank)
+  const inOrder = full === 'more-now' || full === 'come-loose' ? shown.toSorted((one, other) => Number(one.done >= one.of) - Number(other.done >= other.of)) : shown
   const { act } = play
   // Whatever it says is yours is yours for good from here on.
   useEffect(() => act(before => bookOpened(village, before), true), [act])
@@ -42,7 +45,7 @@ export function BookPanel({ shown: { save }, style, play }: PageProps<'book'>) {
         ))}
       </ul>
       <ul className="lf-book-lines" aria-label="Everything there is">
-        {lines.filter(({ isBlank }) => !isBlank).map(({ id, done: soFar, of: all }) => {
+        {inOrder.map(({ id, done: soFar, of: all }) => {
           const { name, gives, full: whenFull } = bookWords[id]
           const isFull = soFar >= all
           return (
@@ -50,6 +53,7 @@ export function BookPanel({ shown: { save }, style, play }: PageProps<'book'>) {
               <h3 className="text-xl">{name}</h3>
               <p className={isFull ? 'text-primary' : undefined}>{isFull ? `All ${all}` : `${soFar} of ${all}`}</p>
               <p className="text-base-content/80">{isFull ? whenFull : gives}</p>
+              {isFull ? null : <p>{whereNext(village, save, id)}</p>}
             </li>
           )
         })}

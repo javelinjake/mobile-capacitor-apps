@@ -1,11 +1,11 @@
 import type { RowId } from '../src/rules/book'
 import type { Save, Who } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
-import { whoIsIn } from '../src/places/people'
+import { whereIs, whoIsIn } from '../src/places/people'
 import { rooms } from '../src/places/rooms'
 import { gateTalk } from '../src/play/book'
 import { guide } from '../src/play/guide'
-import { playScene, sceneIn } from '../src/play/scenes'
+import { playScene, sceneIn, starOf } from '../src/play/scenes'
 import { sleepsInUntil } from '../src/play/sleeping-in'
 import { talkTo } from '../src/play/talk'
 import { wake } from '../src/play/waking'
@@ -17,8 +17,9 @@ import { sleep } from '../src/rules/day'
 import { everyPart } from '../src/rules/items'
 import { doAgain } from '../src/rules/neat'
 import { decodeSave } from '../src/rules/save'
+import { isPutRight } from '../src/rules/sets'
 import { village } from '../src/rules/village'
-import { atTheGate, bookWords } from '../src/story/book'
+import { atTheGate, bookWords, HELLO_FIRST } from '../src/story/book'
 import { idle } from '../src/story/people'
 import { allOfIt, fitted, saveWith } from './save-with'
 
@@ -257,6 +258,39 @@ describe('all of it', () => {
     expect(again.filter(one => one !== null)).toEqual([])
   })
 
+  it('begins at the gate and not at your front door, so that you see who has come', () => {
+    // 1. Set up: that morning, with whoever has to be in earshot of you before it starts
+    const save = theMorningAfter()
+    const star = whereIs(village, save, starOf(sceneIn(village, save, 'garden')!)!)!
+    const { x, y } = rooms.garden.entrances['from-kitchen']!.at
+
+    // 2. Do one thing: see how far they are from the door, and from the path beside Pat
+    const [fromTheDoor, fromThePath] = [y, y + 3].map(row => Math.max(Math.abs(star.at.x - x), Math.abs(star.at.y - row)))
+
+    // 3. Check: more than the four tiles anybody can hear across, and then not
+    expect(fromTheDoor).toBeGreaterThan(4)
+    expect(fromThePath).toBeLessThanOrEqual(4)
+  })
+
+  it('has the line at the bottom send you to a few of them once Pat has said it, and then leaves you to it', () => {
+    // 1. Set up: the page shut again, with a letter on the mat that would keep
+    const before = { ...theMorningAfter(), letters: [...allOfIt().letters, { id: 'away:25', day: 170 }] }
+    let { save } = playScene(village, before, sceneIn(village, before, 'garden')!)
+
+    // 2. Do one thing: do as it says for as long as it says hello
+    const sentTo: string[] = []
+    for (let line = guide(village, save, null, 'garden'); line.words.startsWith('Say hello'); line = guide(village, save, null, 'garden')) {
+      const { who } = line.to as { who: Who }
+      sentTo.push(who)
+      save = talkTo(village, save, who).save
+    }
+
+    // 3. Check: Mags first, who has waited long enough, six in all, and then the letter
+    expect(sentTo).toEqual(HELLO_FIRST)
+    expect(sentTo[0]).toBe('Mags')
+    expect(guide(village, save, null, 'garden').words).toContain('letter')
+  })
+
   it('is worth getting up for, and the line at the bottom says where they are', () => {
     // 1. Set up: that morning
     const morning = theMorningAfter()
@@ -300,6 +334,24 @@ describe('when something is added to the game', () => {
     expect(how).toEqual(['more-now', 'filling', 'come-loose', 'full'])
   })
 
+  it('counts a side quest that has been added, and leaves everything that was earned', () => {
+    // 1. Set up: a full book, and the same village with one more side quest in it
+    const [first] = village.quests.list
+    const bigger = { ...village, quests: { ...village.quests, list: [...village.quests.list, { ...first!, id: 'a-new-one' }] } }
+    const before = playScene(village, theMorningAfter(), sceneIn(village, theMorningAfter(), 'garden')!).save
+
+    // 2. Do one thing: sleep on it in the bigger one
+    const after = countUp(bigger, { ...before, day: before.day + 1 })
+
+    // 3. Check: one short, told that there is more, with all four plastics and nobody at the gate. Done, they all come again
+    expect([book(bigger, after).done, book(bigger, after).of]).toEqual([319, 320])
+    expect(howFull(bigger, after)).toBe('more-now')
+    expect(bookShells(bigger, after).every(({ isYours }) => isYours)).toBe(true)
+    expect(isEverybodyAtTheGate(after)).toBe(false)
+    const done = countUp(bigger, { ...after, day: after.day + 1, quests: { ...after.quests, 'a-new-one': after.quests[first!.id]! } })
+    expect(isEverybodyAtTheGate(done)).toBe(true)
+  })
+
   it('leaves you alone until you have done that too, and then they all come round again', () => {
     // 1. Set up: a morning with two things to do, and one with those done
     const [toDo, done] = [cameBack(), { ...cameBack(), fitted: allOfIt().fitted }]
@@ -329,6 +381,24 @@ describe('nothing in the book is ever lost for good', () => {
     // 3. Check: three short, because the wrong one is neither put right nor neat, and both can go back in the notebook
     expect(book(village, save).done).toBe(book(village, full).done - 3)
     expect(again).toEqual([[wrong!.id], [rough!.id]])
+  })
+
+  it('has a way back to every single thing that somebody could get wrong', () => {
+    // 1. Set up: everything fitted in the wrong plastic, long enough ago to have given way
+    const full = allOfIt()
+    const parts = everyPart(village).filter(({ set }) => set !== 'away' && set !== 'other-light')
+    const wrong = Object.fromEntries(parts.map(({ id, plastic, pieces = 1 }) => [id, { day: 40, plastic: plastic === 'PLA' ? 'PETG' as const : 'PLA' as const, pieces }]))
+    const save: Save = { ...full, fitted: { ...full.fitted, ...wrong }, cracks: parts.map(({ id }) => ({ part: id, day: 60, since: 40 })) }
+
+    // 2. Do one thing: read it back, and see what nobody could ever get at again
+    const read = decodeSave(village, save)
+    const after = read.ok ? read.value : save
+    const isCounted = (id: string) => village.quests.list.some(quest => (quest.takenAwayBy ?? []).includes(after.quests[quest.id]?.answer ?? '') && quest.steps.some(step => step.kind === 'make' && step.part === id))
+    const lost = parts.map(({ id }) => id).filter(id => !isPutRight(village, after, id) && !isCounted(id) && !doAgain(village, after, id).asked.includes(id))
+
+    // 3. Check: nothing. What has gone off with somebody counts whatever it was made of, and all the rest can be done again
+    expect(lineOf(after, 'repairs').done).toBe(0)
+    expect(lost).toEqual([])
   })
 
   it('gives a drawing to somebody who finished what it comes from before there was one', () => {

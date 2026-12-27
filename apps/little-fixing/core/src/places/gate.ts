@@ -48,7 +48,7 @@ const standing: Record<Who, Standing> = {
 
 export const atYourGate = (who: Who): Standing & { room: RoomId } => ({ room: ROOM, ...standing[who] })
 
-/** Their spots in a room, by name, and the one that whoever has counted says it from. */
+/** Their spots in a room, by name, and the two for the scene: Mags, who cannot wait, and Pat, who has counted. */
 export function gateSpots(room: RoomId): Record<string, Standing> {
-  return room === ROOM ? { ...Object.fromEntries(Object.entries(standing).map(([who, place]) => [`gate-${who}`, place])), [`scene-${EVERYTHING}`]: standing.Pat } : {}
+  return room === ROOM ? { ...Object.fromEntries(Object.entries(standing).map(([who, place]) => [`gate-${who}`, place])), [`scene-${EVERYTHING}`]: standing.Mags, [`scene-${EVERYTHING}-2`]: standing.Pat } : {}
 }
