@@ -1,5 +1,5 @@
 import type { Grip, InCase, Over, Pond, Prize, PrizeKind, WhySlipped } from '@ld/little-fixing-core'
-import { duckCalled, fromTheHook, prizeGoes, TRIES, village } from '@ld/little-fixing-core'
+import { capital, duckCalled, fromTheHook, prizeGoes, TRIES, village } from '@ld/little-fixing-core'
 
 /** Everything the pages of the two games say. What Olwen and Mr Cole say about them is in the story. */
 
@@ -12,7 +12,6 @@ export function prizeIs(prize: Prize): string {
     case 'card': return 'a card with a job on it'
   }
 }
-const capital = (words: string) => words[0]!.toUpperCase() + words.slice(1)
 
 /** What you have won, and where it has gone. */
 const youWon = (prize: Prize) => prize.kind === 'egg' ? prizeGoes.egg : `${capital(prizeIs(prize))}. ${prizeGoes[prize.kind]}`

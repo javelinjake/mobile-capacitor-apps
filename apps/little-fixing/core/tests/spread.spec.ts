@@ -234,4 +234,17 @@ describe('what else goes on a plate', () => {
     expect(after.things).toHaveLength(full.things.length - 1)
     expect(leftOver(after)).toEqual(leftOver(one))
   })
+
+  it('takes something for the stall away when it is turned and there is no room for it that way round', () => {
+    // 1. Set up: a pot on the plate, and every gap filled for the stall
+    const full = withGapsFilled(village, busy, one, 0)
+    const added = full.things.filter(thing => thing.for === 'stall')
+
+    // 2. Do one thing: turn each of those, one at a time
+    const turned = added.map(({ id }) => spreadMoved(full, { do: 'turn', thing: id }))
+
+    // 3. Check: at least one had to come off, and none of them is ever left beside the plate, where it has no place
+    expect(turned.some(({ things }) => things.length < full.things.length)).toBe(true)
+    expect(turned.flatMap(({ things }) => things).filter(({ at, for: whoFor }) => !at && whoFor === 'stall')).toEqual([])
+  })
 })

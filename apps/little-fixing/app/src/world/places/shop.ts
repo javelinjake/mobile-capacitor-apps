@@ -6,7 +6,8 @@ import { paintBenchSpool, paintCoverUp, paintLittleFixings, paintNightCrate, pai
 import { paintChair } from '../art/kit/furniture'
 import { paintHousePlant } from '../art/kit/small-things'
 import { catSprite, finishSprites, printerSprites, shelfSprite } from './common'
-import { still, whileIt } from './harbour-helpers'
+import { whileIt } from './harbour-helpers'
+import { still } from './helpers'
 
 /** Your shop. It fills up as the printers come, and it is still a shop when they have gone to the works. */
 

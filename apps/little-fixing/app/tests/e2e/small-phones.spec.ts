@@ -4,6 +4,9 @@ import { checksum } from '@ld/offline'
 import { expect, test } from '@playwright/test'
 import { player } from './game'
 
+/** A December morning, with the tram running, the sandbank open and everywhere to go. */
+const DECEMBER = { day: 52, rewards: ['harbour'], open: ['home', 'street', 'harbour', 'allotments', 'station', 'works', 'pier', 'observatory', 'lighthouse'] }
+
 for (const [way, width, height] of [['upright', 320, 568], ['sideways', 667, 375]] as const) {
   test(`${way} on the smallest phone, all of "Loose or snug?" is in sight at once`, async ({ page }) => {
     // 1. Set up: the sixth day, at the printer in the garage, with a job whose fit is not settled yet
@@ -34,7 +37,7 @@ for (const words of ['normal', 'large'] as const) {
     // 1. Set up: a December morning, with the tram running, the sandbank open and most places mended
     await page.setViewportSize({ width: 320, height: 568 })
     await page.addInitScript(words => localStorage.setItem('lf-prefs', JSON.stringify({ words })), words)
-    await keep(page, 'day-six.json', { day: 52, rewards: ['harbour'], open: ['home', 'street', 'harbour', 'allotments', 'station', 'works', 'pier', 'observatory', 'lighthouse'] })
+    await keep(page, 'day-six.json', DECEMBER)
     await page.goto('/')
     await page.getByRole('button', { name: /^Carry on/ }).click()
 
@@ -73,10 +76,45 @@ test('on the smallest phone in large words, all three buttons under the notebook
   expect(close.x + close.width).toBeLessThanOrEqual(320 - 8 - 14)
 })
 
+test('at the tram stop, the stops are one under another with every word in sight', async ({ page }) => {
+  // 1. Set up: a December morning on the smallest phone, facing the tram stop on the high street, with everywhere open
+  await page.setViewportSize({ width: 320, height: 568 })
+  await keep(page, 'day-six.json', DECEMBER, { room: 'street', at: { x: 30, y: 17 }, facing: 'right' })
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Carry on/ }).click()
+
+  // 2. Do one thing: look at where it goes
+  await player(page).pressA('Catch the tram')
+
+  // 3. Check: each stop starts below the one before, and none of them goes off the side of the screen
+  const stops = page.getByRole('list', { name: 'Stops' }).getByRole('listitem')
+  await expect(stops).toHaveCount(4)
+  const boxes = await stops.evaluateAll(all => all.map(one => one.getBoundingClientRect().toJSON() as DOMRect))
+  expect(boxes.slice(1).map((box, index) => box.top >= boxes[index]!.bottom)).toEqual([true, true, true])
+  expect(boxes.map(({ left, right }) => left >= 0 && right <= 320)).toEqual([true, true, true, true])
+})
+
+test('the pegboard has its rows one under another, and a thumb can scroll it', async ({ page }) => {
+  // 1. Set up: the same morning, in your bedroom, with something else to mend at home in the notebook
+  await keep(page, 'day-six.json', { ...DECEMBER, asked: ['kettle-lid-knob'] }, { room: 'bedroom', at: { x: 5, y: 1 }, facing: 'up' })
+  await page.goto('/')
+  await page.getByRole('button', { name: /^Carry on/ }).click()
+
+  // 2. Do one thing: look at the pegboard
+  await player(page).pressA('Look at the pegboard')
+
+  // 3. Check: the hooks for your house and the side quests are under the sixty, and nothing stops the page from being pushed up to them
+  const rows = page.getByRole('dialog').getByRole('list', { name: /^Hooks/ })
+  await expect(rows).toHaveCount(3)
+  const drawn = await rows.evaluateAll(all => all.map(one => ({ box: one.getBoundingClientRect().toJSON() as DOMRect, touch: getComputedStyle(one).touchAction })))
+  expect(drawn.slice(1).map(({ box }, index) => box.top >= drawn[index]!.box.bottom)).toEqual([true, true])
+  expect(drawn.map(({ touch }) => touch)).toEqual(['auto', 'auto', 'auto'])
+})
+
 /** Leaves a village where the app keeps its own, as if you had been playing on this phone already. */
-async function keep(page: Page, file: string, patch: object = {}) {
-  const kept = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8')) as { save: object }
-  const payload = { ...kept, save: { ...kept.save, ...patch } }
+async function keep(page: Page, file: string, patch: object = {}, here?: object) {
+  const kept = JSON.parse(readFileSync(new URL(file, import.meta.url), 'utf8')) as { save: object, here: object }
+  const payload = { ...kept, here: here ?? kept.here, save: { ...kept.save, ...patch } }
   const record = JSON.stringify({ v: 1, seq: 1, sum: checksum(JSON.stringify(payload)), payload })
   await page.addInitScript(kept => localStorage.setItem('CapacitorStorage.lf:village.a', kept), record)
 }

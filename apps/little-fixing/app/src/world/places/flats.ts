@@ -1,12 +1,13 @@
 import type { Moment, Place } from './types'
-import { hasGotRound, isHoldingIt, wrenIsAsleep } from '@ld/little-fixing-core'
+import { hasGotRound, isHoldingIt, isIn, wrenIsAsleep } from '@ld/little-fixing-core'
 import { FLATS_PICTURE, paintFireBucket, paintFlats, paintFlatsLit, paintNewel } from '../art/insides/flats'
 import { paintAlarmClocks, paintCatsCushion, paintDevsBed, paintDevsLaundry, paintDigger, paintDoorbell, paintEmptyMat, paintMusicDrawer, paintSuitcaseGarden, paintToastUnit, paintTwoBicycles, paintWalkingWasher, paintWrensBed } from '../art/insides/flats-things'
 import { paintSettee } from '../art/kit/furniture'
 import { paintHousePlant } from '../art/kit/small-things'
 import { paintBath } from '../art/kit/wash-things'
 import { catSprite } from './common'
-import { isIn, still, through, whileIt } from './harbour-helpers'
+import { through, whileIt } from './harbour-helpers'
+import { still } from './helpers'
 import { takeTurns } from './types'
 
 /** The flats: four homes with the fronts off, if you count the bicycles'. */

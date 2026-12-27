@@ -1,6 +1,7 @@
 import type { VillageId } from '../rules/types'
 import type { Line } from './types'
 import type { When } from './when'
+import { railcar, rideTakes } from '../rules/villages'
 import { voice } from './say'
 import { seen } from './when'
 
@@ -48,6 +49,8 @@ export const announcements: Announcement[] = [
     ],
   },
   { id: 'rail-home', isHome: true, says: [arthur('This is the service home. It’s calling at home. Mind the gap, and mind how you go.')] },
-  { id: 'rail-home-tea', isHome: true, says: [arthur('Home in an hour. The kettle went on when we left. That’s timetabling.')] },
+  { id: 'rail-home-tea', isHome: true, when: (_, save) => rideTakes(save) === railcar.takes, says: [arthur('Home in an hour. The kettle went on when we left. That’s timetabling.')] },
+  // With a seat by the window it goes by a great deal quicker.
+  { id: 'rail-home-quick', isHome: true, when: (_, save) => rideTakes(save) < railcar.takes, says: [arthur('Home in twenty minutes. The kettle won’t have boiled. I’ve apologised to it.')] },
   { id: 'rail-home-window', isHome: true, says: [arthur('If you look out on the right, you’ll see the sea. It’s still there. We check.')] },
 ]

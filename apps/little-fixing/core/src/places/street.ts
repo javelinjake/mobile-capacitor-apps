@@ -1,9 +1,10 @@
 import type { Save } from '../rules/types'
-import type { Door, Room, Thing, Use } from './types'
+import type { Door, Room, Thing } from './types'
 import { isCardDay } from '../rules/notice-board'
 import { isStepTableOut } from '../rules/stall'
 import { hasGotRound, isPlanted, tooColdToSitOut } from '../story/when'
 import { allYear, rather } from './saying'
+import { look } from './things'
 import { tiles } from './types'
 import { cat } from './uses'
 import { ways } from './ways'
@@ -24,8 +25,6 @@ const laneAndPath = `${'#'.repeat(6)}::${'#'.repeat(10)}:${'#'.repeat(WIDE - 19)
 /** Down through the railings to a bit of beach. */
 const steps = `${'#'.repeat(9)}::${'#'.repeat(WIDE - 11)}`
 const beach = `${'#'.repeat(8)}::::::${'#'.repeat(WIDE - 14)}`
-
-const look = (label: string, ...says: string[]): Use => ({ kind: 'look', label, says })
 
 const patsFlowers = allYear(
   look('Look at the flowers', 'Pat’s flowers. There’s a stamp on the tub.'),

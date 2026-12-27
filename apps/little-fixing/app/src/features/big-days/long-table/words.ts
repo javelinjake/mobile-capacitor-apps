@@ -1,5 +1,5 @@
 import type { longTableGame, Save, Who } from '@ld/little-fixing-core'
-import { bigDayWords, longTableGame as game, yearOf } from '@ld/little-fixing-core'
+import { bigDayWords, capital, longTableGame as game, yearOf } from '@ld/little-fixing-core'
 
 /** What the page of the Long Table says. Everybody’s own words are in `core/src/story/big-days/long-table.ts`. */
 
@@ -23,7 +23,6 @@ const NAMES: Record<TableId, string> = {
 
 export const TITLE = 'The Long Table'
 export const nameOf = (id: TableId) => NAMES[id]
-const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 const COUNTED = ['no', 'one', 'two', 'three', 'four'] as const
 export const ringsWords = (count: number) => `${count} ${count === 1 ? 'ring' : 'rings'}`
 

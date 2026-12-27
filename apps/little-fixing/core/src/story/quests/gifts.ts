@@ -4,6 +4,7 @@ import type { Line } from '../types'
 import { finishCalled } from '../../rules/finishes'
 import { findItem } from '../../rules/items'
 import { village } from '../../rules/village'
+import { inWords } from '../../words'
 import { designWords } from '../designs'
 import { tell } from '../say'
 import { aThing } from '../stall-names'
@@ -18,8 +19,6 @@ const ABOUT_A_FINISH: Record<FinishId, string> = {
   beach: 'It’s speckled, like a good egg.',
 }
 
-const inWords = ['no', 'one', 'two', 'three', 'four', 'five', 'six']
-
 /** "a spool of silk", "a spool of PLA", "three stamps for your post office card". */
 export function giftName(gift: Reward): string {
   if ('finish' in gift)
@@ -28,7 +27,7 @@ export function giftName(gift: Reward): string {
     return `a spool of ${gift.spool}`
   if ('design' in gift)
     return `the drawing for ${aThing(findItem(village, gift.design))}`
-  return `${inWords[gift.stamps] ?? gift.stamps} ${gift.stamps === 1 ? 'stamp' : 'stamps'} for your post office card`
+  return `${inWords(gift.stamps)} ${gift.stamps === 1 ? 'stamp' : 'stamps'} for your post office card`
 }
 
 function aboutIt(gift: Reward): string {

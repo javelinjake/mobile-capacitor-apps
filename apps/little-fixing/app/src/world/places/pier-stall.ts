@@ -1,9 +1,9 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Table } from '../art/pier/stall'
 import type { Sprite } from './types'
-import { stallIsOn, toPutOut } from '@ld/little-fixing-core'
+import { isIn, stallIsOn, toPutOut } from '@ld/little-fixing-core'
 import { ON_SHOW, paintAwningDown, paintAwningLit, paintAwningUp, paintTable } from '../art/pier/stall'
-import { isIn, seeThrough } from './harbour-helpers'
+import { seeThrough } from './harbour-helpers'
 import { visitor } from './pier-people'
 import { takeTurns } from './types'
 

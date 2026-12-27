@@ -2,7 +2,7 @@ import type { Save, Tile } from '@ld/little-fixing-core'
 import type { Tone } from '../art/kit/colours'
 import type { Drawers } from '../art/works/pattern-room'
 import type { Sprite } from './types'
-import { hasGotRound, isThere, rooms } from '@ld/little-fixing-core'
+import { hasGotRound, isIn, isThere, rooms } from '@ld/little-fixing-core'
 import { paintSteam } from '../art/kit/cookery'
 import { paintSettee } from '../art/kit/furniture'
 import { floorLampLit, paintFloorLamp } from '../art/kit/lamps'
@@ -22,7 +22,7 @@ import { BELT, CANTEEN, CHALK, GEAR, HILL_DOOR, INNER, PASSAGE, SKYLIGHT, TOP, T
 import { paintLandlord, paintSkylight } from '../art/works/windows'
 import { goesTheOtherWay } from './backwards'
 import { takeTurns, untilMended } from './types'
-import { hasBay, isIn, windowsAt } from './works-light'
+import { hasBay, windowsAt } from './works-light'
 
 /** Everything in Unit 4 that is not a printer: the pattern room, the hall, the canteen and the belt. */
 

@@ -13,13 +13,11 @@ import { isNextSpoolFree } from '../rules/stamp-card'
 import { villages } from '../rules/villages'
 import { partWords } from '../story/parts'
 import * as told from '../story/told'
-import { tell } from './outcome'
+import { quietly, tell } from './outcome'
 import { isPatIn } from './snags'
 import { firstTime } from './waking'
 
 /** Everything that is chosen on a page: the rule that runs, and what you are told. A thing that cannot happen says nothing. */
-
-const quietly = (save: Save): Outcome => ({ save, says: [] })
 
 /** Measured, on the page with the callipers. */
 export function measured(save: Save, id: string): Outcome {
