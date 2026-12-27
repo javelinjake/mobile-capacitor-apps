@@ -1,11 +1,12 @@
 import type { ScaleLook } from '../art/insides/post-office'
 import type { Moment, Place } from './types'
-import { hasGotRound } from '@ld/little-fixing-core'
+import { hasGotRound, isIn } from '@ld/little-fixing-core'
 import { IDAS_HOLE, paintFlatParcel, paintIdasPost, paintIdasStick, paintKettleCorner, paintMarrowCup, paintParcelScale, paintPatsCounter, paintPenDesk, paintPile, paintPostcards, paintPostLamp, paintPostOffice, paintPostOfficeLit, paintSacks, POST_LAMP, POST_OFFICE_PICTURE } from '../art/insides/post-office'
 import { paintSteam } from '../art/kit/cookery'
 import { paintSettee } from '../art/kit/furniture'
 import { catSprite } from './common'
-import { isIn, still, through, whileIt } from './harbour-helpers'
+import { through, whileIt } from './harbour-helpers'
+import { still } from './helpers'
 import { takeTurns } from './types'
 
 /** The post office. The scale is all over the counter until it has feet, and the pile leans until everything is weighed. */

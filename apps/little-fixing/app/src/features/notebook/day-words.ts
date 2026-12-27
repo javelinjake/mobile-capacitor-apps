@@ -1,12 +1,11 @@
 import type { MonthSoFar, OnADay, Pitch, Regular, RoomId, Save } from '@ld/little-fixing-core'
-import { areaName, clockWords, DAY_STARTS, dayName, find, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, questWords, rooms, told, village, whatsOn, whichMorning, whoIsAt } from '@ld/little-fixing-core'
+import { areaName, capital, clockWords, DAY_STARTS, dayName, find, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, questWords, rooms, told, village, whatsOn, whichMorning, whoIsAt } from '@ld/little-fixing-core'
 import { afterAWord } from './job-words'
 import { lowerFirst } from './places'
 
 /** What the calendar says about a day. */
 
 const count = (number: number, one: string, many: string) => `${number} ${number === 1 ? one : many}`
-const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 /** "the gate handle". The missing F brings a "the" of its own, and keeps its capital. */
 function theThing(part: string): string {
   const { name } = find(village, part)

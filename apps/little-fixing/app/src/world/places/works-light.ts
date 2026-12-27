@@ -1,7 +1,7 @@
 import type { Light, Save } from '@ld/little-fixing-core'
 import type { Sky } from '../art/works/windows'
 import type { Moment, Place, Sprite } from './types'
-import { DAY_STARTS, monthOf, rules } from '@ld/little-fixing-core'
+import { DAY_STARTS, isIn, monthOf, rules } from '@ld/little-fixing-core'
 import { AISLE, BAYS, BELT, CANTEEN, GEAR, HILL_DOOR, PASSAGE, WINDOW, WINDOWS, WORKS_PICTURE } from '../art/works/shape'
 import { paintGlass, paintPatch, paintShaft } from '../art/works/windows'
 
@@ -12,7 +12,6 @@ import { paintGlass, paintPatch, paintShaft } from '../art/works/windows'
 
 type Test = (save: Save) => boolean
 
-export const isIn = (part: string): Test => save => save.fitted[part] !== undefined
 /** The first bay, and the first two, and all three. */
 export const hasBay = [
   (save: Save) => save.place.startsWith('works'),

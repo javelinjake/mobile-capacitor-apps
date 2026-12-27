@@ -1,11 +1,11 @@
 import type { Tub } from '../rules/beach'
 import type { Line } from './types'
+import { capital } from '../words'
 import { tell, voice } from './say'
 
 /** Everything said about the beach: what is lying on it, what is on the back of each bit, and the 24 things that are not for melting. */
 
 const dov = voice('Dov')
-const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 
 interface BitWords {
   /** What you can see of it from above, which is not always enough to go by: "something round and white". */

@@ -49,7 +49,7 @@ const slotOf = (size: number) => tray(BELT.tray.indexOf(size))
 const middle = (one: HTMLElement) => ({ clientX: Number.parseFloat(one.style.left) + Number.parseFloat(one.style.width) / 2, clientY: Number.parseFloat(one.style.top) + Number.parseFloat(one.style.height) / 2 })
 
 const frame = (ms: number) => act(() => vi.advanceTimersByTime(ms))
-const hand = () => screen.getByTestId('gears').querySelector<HTMLElement>('.lf-pegs')!
+const hand = () => screen.getByTestId('gears').querySelector<HTMLElement>('.lf-gear-pegs')!
 function drag(from: HTMLElement, to: HTMLElement | { clientX: number, clientY: number }) {
   const [start, end] = [middle(from), to instanceof HTMLElement ? middle(to) : to]
   fireEvent.pointerDown(hand(), { pointerId: 1, ...start })

@@ -5,7 +5,8 @@ import { LENS, LENS_RING, paintGreatLens, paintGreatLensLit, paintLensRing, pain
 import { ARM_STEPS, LENS_ROOM_PICTURE, LENS_ROOM_TALL, paintArms, paintLensRoom, paintPanes, paintPanesLit, paintPostLamp, paintPostLampLit, paintShips } from '../art/lighthouse/lens-room'
 import { turnsWith } from './backwards'
 import { seeThrough } from './harbour-helpers'
-import { isDusk, isGold, isNight, looping, still } from './hill-helpers'
+import { still } from './helpers'
+import { isDusk, isGold, isNight, looping } from './hill-helpers'
 import { takeTurns } from './types'
 
 /** The top of the lighthouse. It takes eight goes to fill the ring, and then it all turns, and the lamp comes on when it gets dark. */

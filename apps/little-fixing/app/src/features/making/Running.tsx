@@ -11,6 +11,8 @@ import { nameOf } from './wanted'
 /** What is on a printer that is busy, how far it has got, and when it will be done. */
 export function Running({ save, kind, job }: { save: Save, kind: Printer['kind'], job: NonNullable<Printer['job']> }) {
   const items = printsOn(job).map(({ part }) => part)
+  // One thing on a plate by itself is only that thing.
+  const isSeveral = items.length > 1
   const ready = <p>{`In ${madeInWords(village, job)}. Ready at ${readyAt(save, job.left)}.`}</p>
   return (
     // There is not always room beside a whole plate, and then it goes on top.
@@ -21,10 +23,10 @@ export function Running({ save, kind, job }: { save: Save, kind: Printer['kind']
       <div className={`flex min-w-0 grow flex-col gap-2 ${job.plate ? 'basis-40' : 'basis-0'}`}>
         {/* A plate is taller than one thing, and this is what anybody came to see. */}
         {job.plate ? ready : null}
-        <p>{told.printerRunning(job.plate ? `${items.length} things on one plate` : nameOf(village, job.part), job.left)[0]!.words}</p>
+        <p>{told.printerRunning(isSeveral ? `${items.length} things on one plate` : nameOf(village, job.part), job.left)[0]!.words}</p>
         <progress className="progress h-4 progress-primary" aria-label="How far it has got" max={job.takes} value={job.takes - job.left} />
         {job.plate ? null : ready}
-        {job.plate ? <p className="text-sm">{`${listOf(village, items)}.`}</p> : null}
+        {isSeveral ? <p className="text-sm">{`${listOf(village, items)}.`}</p> : null}
       </div>
     </div>
   )

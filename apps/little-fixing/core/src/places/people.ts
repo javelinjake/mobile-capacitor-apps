@@ -11,12 +11,12 @@ import { scenes } from '../story/scenes'
 import { isNightOfTheLight, isRedBoatOut, wrenIsAsleep } from '../story/when'
 import { partyPlaces } from './party'
 import { rooms } from './rooms'
+import { isIn } from './things'
 import { villageDays } from './villages'
 
 /** Where everybody is, by the time of day and by what you have mended. */
 
 const at = (hour: number) => hour * 60
-const isIn = (part: string) => (save: Save) => save.fitted[part] !== undefined
 const isInYourHands = (part: string) => (save: Save) => save.carrying.some(isForJob(part))
 const all = (...tests: ((save: Save) => boolean)[]) => (save: Save) => tests.every(test => test(save))
 const ownsShop = (save: Save) => save.place !== 'box-room' && save.place !== 'garage'

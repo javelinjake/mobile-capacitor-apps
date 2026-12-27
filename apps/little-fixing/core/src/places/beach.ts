@@ -1,8 +1,9 @@
 import type { Beach } from '../rules/beach'
-import type { Room, Thing, Use } from './types'
+import type { Room, Thing } from './types'
 import { lyingAt } from '../rules/beach'
 import { inMonths } from '../story/when'
 import { allYear, rather } from './saying'
+import { look } from './things'
 import { tiles } from './types'
 import { cat } from './uses'
 import { ways } from './ways'
@@ -11,8 +12,6 @@ import { ways } from './ways'
  * The beach, along from the high street as far as the path up to the harbour, and the sandbank Mags rows you out to. The
  * sea is along the bottom of the one and all the way round the other.
  */
-
-const look = (label: string, ...says: string[]): Use => ({ kind: 'look', label, says })
 
 /** A place where the tide leaves things, by number. Most mornings most of them are only sand. */
 function washedUp(beach: Beach, spots: readonly [number, number][]): Thing[] {

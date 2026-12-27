@@ -953,7 +953,7 @@
       "big": true,
       "pays": 36,
       "sells": 7,
-      "from": 29,
+      "from": 28,
       "needs": [
         "tide-clock-hand"
       ]

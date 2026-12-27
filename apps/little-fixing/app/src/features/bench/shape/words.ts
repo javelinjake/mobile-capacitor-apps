@@ -1,12 +1,10 @@
 import type { Knack, ShapeState, Shown } from '@ld/little-fixing-core'
 import type { Stroke } from './plan'
-import { clueAloud, howItFits, partWords, rowsAloud, shownOf, wrongAloud } from '@ld/little-fixing-core'
+import { capital, clueAloud, howItFits, partWords, rowsAloud, shownOf, wrongAloud } from '@ld/little-fixing-core'
 
 /** Everything the page for drawing something says. */
 
 export const titleFor = (part: string) => `Draw ${partWords[part]!.carry}`
-
-const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1)
 
 const bigger = (times: number) => times === 2 ? 'twice' : `${times} times`
 
