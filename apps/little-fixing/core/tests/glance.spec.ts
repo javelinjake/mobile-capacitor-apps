@@ -131,7 +131,7 @@ describe('the line at the bottom, when you are finding your own way', () => {
 
   it('names it down the line only where it goes, and never in the other village', () => {
     // 1. Set up: something for Bea at Much Rattling in your pocket, and nothing mended down the line
-    const save = lateOn([], [], { asked: ['drumstick-tips'], measured: ['drumstick-tips'], carrying: [{ part: 'drumstick-tips', plastic: 'TPU' }] })
+    const save = lateOn([], [], { day: 36, minute: 10 * 60, asked: ['drumstick-tips'], measured: ['drumstick-tips'], carrying: [{ part: 'drumstick-tips', plastic: 'TPU' }] })
 
     // 2. Do one thing: read the line at home, in Much Rattling and in Nether Creak
     const lines = (['street', 'much-rattling', 'nether-creak'] as const).map(here => way(save, { here }).words)
