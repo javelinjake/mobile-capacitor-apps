@@ -90,11 +90,12 @@ function somethingNew(village: Village, save: Save): Outcome {
     return firstTime(save, 'crack')
   if (railcarRuns(save) && !hasBeenOut(save) && !save.seen.includes('first-sheet'))
     return firstTime(save, 'sheet')
-  if (arePlansOut(save) && !save.seen.includes('first-plans'))
-    return firstTime(save, 'plans')
   const pitch = pitchToday(save)
   if (pitch?.area === 'pier' && isStallEarly(save.day))
     return { save, says: told.stallEarly(bigDayOn(save.day)!.name, pitch.opens, pitch.closes) }
+  // After what is only true today.
+  if (arePlansOut(save) && !save.seen.includes('first-plans'))
+    return firstTime(save, 'plans')
   if (pitch?.area === 'pier' && !save.seen.includes('first-stall'))
     return firstTime(save, 'stall')
   if (pitch && pitch.area !== 'pier' && !save.seen.includes('first-lane'))

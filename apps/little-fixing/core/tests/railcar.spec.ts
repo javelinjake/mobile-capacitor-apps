@@ -8,7 +8,7 @@ const at = (hour: number) => hour * 60
 const railcarIn = (room: RoomId) => ({ thing: rooms[room].things.find(({ use }) => use.kind === 'railcar')! })
 /** Noon, long after the railcar came out and with nothing left to ask at home, and with these done in the village. */
 function later(done: readonly string[] = [], more: Partial<Save> = {}): Save {
-  return saveWith({ day: 32, minute: at(12), open: everywhere, hasTicket: true, place: 'works-2', canCarry: 4, quests: questsOver, fitted: fitted(...village.parts.map(({ id }) => id), ...yourHouse, ...done), seen: scenes.filter(({ id }) => !id.startsWith('much-') && !['did-it-strike', 'that-was-it', arriving('much-rattling')].includes(id)).map(({ id }) => id), ...more })
+  return saveWith({ day: 32, minute: at(12), open: everywhere, hasTicket: true, place: 'works-2', canCarry: 4, quests: questsOver, fitted: fitted(...village.parts.map(({ id }) => id), ...yourHouse, ...done), seen: scenes.filter(({ id }) => !id.startsWith('much-') && !['did-it-strike', 'that-was-it', arriving('much-rattling')].includes(id)).map(({ id }) => id).concat('been-plans-board'), ...more })
 }
 
 describe('the railcar', () => {
@@ -154,7 +154,7 @@ describe('the line at the bottom, with a railway in it', () => {
 
   it('mentions the village only when there is nothing else to do, and somewhere to go', () => {
     // 1. Set up: nothing to do at home and nobody met yet, then having been, and then everything mended
-    const saves = [later(), later([], { seen: [...later().seen, arriving('much-rattling')] }), later(downTheLine, { seen: scenes.map(({ id }) => id) })]
+    const saves = [later(), later([], { seen: [...later().seen, arriving('much-rattling')] }), later(downTheLine, { seen: [...scenes.map(({ id }) => id), 'been-plans-board'] })]
 
     // 2. Do one thing: ask what is next
     const words = saves.map(save => guide(village, save).words)
@@ -166,7 +166,7 @@ describe('the line at the bottom, with a railway in it', () => {
 
   it('takes you to a scene that is waiting in the village before it takes you home, and back there if you went without it', () => {
     // 1. Set up: the last of the eleven is in and the last scene has not been seen, by day and when the railcar has stopped for the night
-    const waiting = later(partsOf(RATTLING), { seen: scenes.map(({ id }) => id).filter(id => id !== 'much-rattling-mended') })
+    const waiting = later(partsOf(RATTLING), { seen: scenes.map(({ id }) => id).filter(id => id !== 'much-rattling-mended').concat('been-plans-board') })
     const late = { ...waiting, minute: at(19) }
 
     // 2. Do one thing: ask what is next in the tea room and at home, by day, and at home in the evening
