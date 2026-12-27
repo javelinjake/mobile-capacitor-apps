@@ -60,7 +60,9 @@ export function oddCardUp(village: Village, save: Save): OddCard | null {
 
 /** What came of the last thing you said. It is up from the next morning, for a week. */
 export function lastSaid({ odd, day }: Pick<Save, 'odd' | 'day'>): { card: OddCard, answer: string } | null {
-  const card = oddCards.find(({ id }) => odd[id] && odd[id].day < day && day - odd[id].day <= upFor)
+  const isUp = ({ id }: OddCard) => odd[id] !== undefined && odd[id].day < day && day - odd[id].day <= upFor
+  // Answered late one week and early the next, there would be two of them. The newer one goes up over the other.
+  const card = oddCards.filter(isUp).sort((one, other) => odd[other.id]!.day - odd[one.id]!.day)[0]
   return card ? { card, answer: odd[card.id]!.answer } : null
 }
 

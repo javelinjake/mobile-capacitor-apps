@@ -38,7 +38,7 @@ export { BED_SPEED, CLICK_PAUSE, CLOCK_SPEED } from './speeds'
  * This file only puts the pieces together and passes things on. `hands` is what you press, `happening` what comes of it,
  * `doors` and `riding` how you get about, `hours` the clock and `mornings` your bed.
  */
-export function createSession(start: Kept, { village, roll, pace = () => 1, isLed = () => false, isCalm = () => false, isOnTitle = false, onFit, onKeep }: SessionOptions) {
+export function createSession(start: Kept, { village, roll, pace = () => 1, isLed = () => false, isCalm = () => false, hasSteadyHands = () => false, isOnTitle = false, onFit, onKeep }: SessionOptions) {
   const now: Now = { save: start.save, room: rooms[start.here.room], isSitting: false, wantsPress: false }
   const thumbs = createThumbs()
   const pages = createPages()
@@ -69,7 +69,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
   const { say, apply, playDue } = happening
   const doors = createDoors({ now, walker, cast, fade, tram, look, playDue })
   const crossing = createCrossing({ village, now, walker, cast, doors, look, playDue, isCalm })
-  const cableCar = createCableCar({ village, now, walker, doors, talk, thumbs, say, look, playDue, isCalm })
+  const cableCar = createCableCar({ village, now, walker, doors, talk, thumbs, say, look, playDue, isCalm, hasSteadyHands })
   const mornings = createMornings({ village, now, doors, pages, tram, say })
   const riding = createRiding({ village, now, doors, mornings, pages, fade, tram, talk, stall, say })
   const hours = createHours({ village, now, walker, cast, tram, stall, look, apply, nodOff: mornings.nodOff })

@@ -33,6 +33,8 @@ export interface SessionOptions {
   isLed?: () => boolean
   /** Steady lights: you get to the other side of a pond without seeing any of it go by. */
   isCalm?: () => boolean
+  /** Steady hands: the cable car needs nobody to step from side to side in time. */
+  hasSteadyHands?: () => boolean
   /** Opens on the title page, and nothing happens in the village until you leave it. */
   isOnTitle?: boolean
   /** A part has just gone in: the click and the buzz. */

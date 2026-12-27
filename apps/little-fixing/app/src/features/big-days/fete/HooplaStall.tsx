@@ -5,6 +5,7 @@ import { feteGame, hooplaWords } from '@ld/little-fixing-core'
 import { useCallback, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { haptics } from '@/lib/feedback'
+import { usePrefs } from '@/lib/prefs'
 import { sound } from '@/lib/sound'
 import { createHooplaPainter, planHoopla } from '@/world/art/big-days/fete/hoopla'
 import { BigDayPicture } from '../BigDayPicture'
@@ -22,7 +23,8 @@ const { ACROSS, aimed, carried, FOR_A_ROSETTE, GOES, HARDEST, hooplaFor, missedB
 export function HooplaStall({ save, style, isCalm, isYours, rosettes, settle, wave, onward, go, leave }: StallProps) {
   const [game] = useState(() => hooplaFor(save))
   const [aim, setAim] = useState<feteGame.Throw>({ left: 0, hard: 3 })
-  const [isLeaning, setLeaning] = useState(false)
+  const { hasSteadyHands } = usePrefs()
+  const [isLeaning, setLeaning] = useState(hasSteadyHands)
   const [landed, setLanded] = useState<readonly feteGame.Landed[]>([])
   const [saying, setSaying] = useState(() => said(hooplaWords.blows[game.wind < 0 ? 'left' : 'right']))
   const won = landed.flatMap(({ peg }) => peg === null ? [] : [peg])
@@ -33,10 +35,9 @@ export function HooplaStall({ save, style, isCalm, isYours, rosettes, settle, wa
     isSteady: isLeaning || isCalm,
     isCalm,
     isOver,
-    onFelt: () => haptics.tick('light'),
+    onBack: () => sound.play('duck-by'),
     onLanded: (ring) => {
       setLanded([...landed, ring])
-      haptics.tick(ring.peg === null ? 'light' : 'medium')
       const count = won.length + (ring.peg === null ? 0 : 1)
       sound.play(ring.peg === null ? 'fete-miss' : 'fete-over')
       if (landed.length + 1 < GOES)

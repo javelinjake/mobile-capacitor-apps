@@ -6,7 +6,7 @@ import { FAIR_ORGAN, MELODY, MISSING_KEYS, MUSIC_BOX } from '@/lib/sound/melody'
 import { LEVELS } from '@/lib/sound/mixer'
 import { barsOf, readBars, secondsOf, stepsTo } from '@/lib/sound/notes'
 import { drawSmall } from '@/lib/sound/small'
-import { TUNES } from '@/lib/sound/tunes'
+import { tuneFor, TUNES } from '@/lib/sound/tunes'
 import { BANDSTAND } from '@/lib/sound/tunes/bandstand'
 import { decibels, loudestOf, peakOf, recordTune } from './sound-studio'
 
@@ -201,5 +201,28 @@ describe('how loud the music is', () => {
     // 3. Check: louder than any place, and still a long way from the most a speaker can do
     expect(decibels(peak, peakOf(click))).toBeLessThan(-8)
     expect(peak).toBeGreaterThan(peakOf(recordTune(TUNES.pier)) * LEVELS.music)
+  })
+})
+
+describe('the dark months', () => {
+  it('have the same tunes, a little slower and a little lower, and as loud', () => {
+    // 1. Set up: every place in May, which is as it was written
+    const areas = Object.keys(TUNES) as (keyof typeof TUNES)[]
+    const [bright, march] = [areas.map(area => tuneFor(area, 'May')), areas.map(area => tuneFor(area, 'March'))]
+
+    // 2. Do one thing: go to each in December
+    const dark = areas.map(area => tuneFor(area, 'December'))
+
+    // 3. Check: the same notes, taking under a tenth longer, two keys down, within two decibels, and gone again by March
+    expect(bright).toEqual(Object.values(TUNES))
+    expect(march).toEqual(bright)
+    dark.forEach((tune, index) => {
+      const before = bright[index]!
+      expect(tune.lines).toBe(before.lines)
+      expect(secondsOf(tune) / secondsOf(before)).toBeGreaterThan(1.04)
+      expect(secondsOf(tune) / secondsOf(before)).toBeLessThan(1.1)
+      expect(tune.key).toBe(before.key - 2)
+    })
+    expect(Math.abs(decibels(loudestOf(recordTune(dark[0]!)), loudestOf(recordTune(bright[0]!))))).toBeLessThan(2)
   })
 })

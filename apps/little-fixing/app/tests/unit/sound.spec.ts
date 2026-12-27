@@ -1,5 +1,6 @@
 import type { Who } from '@ld/little-fixing-core'
 import type { LoopName, PlaceSound } from '@/lib/sound/places'
+import { bonfireGame } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { ENDING } from '@/lib/sound/ending'
 import { drawHum, humNotes, humRate } from '@/lib/sound/hum'
@@ -63,6 +64,32 @@ describe('a small sound', () => {
     expect(peakOf(samples)).toBeGreaterThan(0.015)
     expect(peakOf(samples)).toBeLessThan(peakOf(click))
     expect(peakOf(samples.slice(-20))).toBeLessThan(0.004)
+  })
+
+  it('is never much louder than the click, going by how loud it seems and not only its highest point', () => {
+    // 1. Set up: every one there is
+    const names = Object.keys(DRAWINGS)
+
+    // 2. Do one thing: measure the loudest twentieth of a second in each against the click's
+    const over = names.map(name => ({ name, over: decibels(loudestOf(drawSmall(name)), loudestOf(click)) }))
+
+    // 3. Check: three decibels at the most, which is about as small a difference as anybody notices
+    expect(over.filter(({ over }) => over > 3)).toEqual([])
+  })
+
+  it('leaves room for all seven fireworks, however quickly you light them', () => {
+    // 1. Set up: one of each going off, as loud as they are played, because a second of the same takes over from the first
+    const kinds = bonfireGame.KINDS.map(kind => drawSmall(`bonfire-${kind}`))
+
+    // 2. Do one thing: light them a tenth of a second apart, up to more than half a second
+    const peaks = [0.1, 0.2, 0.3, 0.4, 0.6].map((apart) => {
+      const all = new Float32Array(10 * RATE)
+      kinds.forEach((samples, place) => samples.forEach((sample, index) => all[Math.floor(place * apart * RATE) + index]! += sample * EFFECTS))
+      return peakOf(all)
+    })
+
+    // 3. Check: the speaker is never asked for more than it has
+    expect(Math.max(...peaks)).toBeLessThan(1)
   })
 
   it('goes up a note for each bit in the right tub, all the way to ten', () => {

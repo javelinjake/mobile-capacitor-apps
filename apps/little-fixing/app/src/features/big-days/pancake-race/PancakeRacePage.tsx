@@ -8,6 +8,7 @@ import { useCallback, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { RoomFor } from '@/components/RoomFor'
 import { haptics } from '@/lib/feedback'
+import { usePrefs } from '@/lib/prefs'
 import { sound } from '@/lib/sound'
 import { BigDayPicture } from '../BigDayPicture'
 import { useFrames } from '../use-frames'
@@ -32,6 +33,9 @@ const TOGETHER = 2.1
  * thinking: low keeps it out of trouble, and high gives you time. Either gets you second. Nobody gets first.
  */
 export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, leave }: BigDayPageProps) {
+  const { hasSteadyHands } = usePrefs()
+  /** Walking is the way with nothing to catch in time, so it is the one that is lit. Running is still there to choose. */
+  const isForWalking = isCalm || hasSteadyHands
   const [course] = useState(() => game.courseFor(save))
   const grip = game.gripOf(brought)
   /** Whose head yours will be on, and what is said about it. */
@@ -40,7 +44,7 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
   const [race, setRace] = useState<Race>(() => carriedOn(game.fromBookmark(halfDone(save, 'pancake-race')?.bookmark), course))
   const now = useRef(race)
   const [saying, setSaying] = useState(() => race.pace ? cameOf(course[race.flips.length - 1]!, race.flips.at(-1)!) : START)
-  const [small, setSmall] = useState(race.pace ? '' : isCalm ? HOW.calm : HOW.run)
+  const [small, setSmall] = useState(race.pace ? '' : isCalm ? HOW.calm : hasSteadyHands ? HOW.steady : HOW.run)
   const [picked, setPicked] = useState<Height>('low')
   /** The one at the end that does not count, from going up to coming down. */
   const [together, setTogether] = useState<number | null>(null)
@@ -82,7 +86,6 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
     setSaying(cameOf(here, flip))
     setSmall(meanwhile(here, year))
     sound.play(flip === 'dropped' ? 'pancake-splat' : 'pancake-land')
-    haptics.tick(flip === 'dropped' ? 'medium' : 'light')
     const leftNow = game.wentOff(grip, next.pace!, next.flips)
     soFar({ went: leftNow, place: game.placeOf(leftNow) }, next.flips.length === course.length ? { isOver: true } : { bookmark: game.asBookmark(next.pace!, next.flips) })
   }
@@ -156,7 +159,6 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
     setSaying(itsOn)
     setSmall('')
     sound.play('pancake-all-down')
-    haptics.tick('medium')
   }
 
   const finish = () => done({ went, place: game.placeOf(went) })
@@ -220,8 +222,8 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
     if (!pace) {
       return (
         <>
-          <button type="button" className={`btn flex-1 px-1 ${isCalm ? 'btn-primary' : 'btn-outline'}`} onClick={walk}>Walk it</button>
-          {!isCalm && <button type="button" className="btn btn-primary flex-1 px-1" onClick={run}>Run it</button>}
+          <button type="button" className={`btn flex-1 px-1 ${isForWalking ? 'btn-primary' : 'btn-outline'}`} onClick={walk}>Walk it</button>
+          {!isCalm && <button type="button" className={`btn flex-1 px-1 ${isForWalking ? 'btn-outline' : 'btn-primary'}`} onClick={run}>Run it</button>}
         </>
       )
     }

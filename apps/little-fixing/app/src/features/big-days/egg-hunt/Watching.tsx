@@ -6,7 +6,6 @@ import { eggGame as game, yearOf } from '@ld/little-fixing-core'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
 import { RoomFor } from '@/components/RoomFor'
-import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
 import { SPOTS, standsAt } from '@/world/art/big-days/egg-hunt/where'
 import { portraitUrl } from '@/world/art/people'
@@ -60,7 +59,6 @@ export function Watching({ save, style, isCalm, done, hunt }: BigDayPageProps & 
     if (arrived === '')
       return
     sound.play(arrived === 'over' ? 'egg-over' : step.type === 'sets' ? 'egg-off' : step.type === 'stop' && step.isFound ? 'egg-found' : step.type === 'back' ? 'egg-back' : 'egg-past')
-    haptics.tick(isWon ? 'medium' : 'light')
     // Once for each place that they come to, and `arrived` is what says that they have.
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [arrived])

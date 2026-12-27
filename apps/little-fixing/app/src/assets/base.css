@@ -27,6 +27,7 @@
 @import "./pages/book.css";
 @import "./pages/title.css";
 @import "./pages/ending.css";
+@import "./pages/larger-words.css";
 
 @source "../../../../../packages/ui/src";
 @source "../../../../../packages/mobile-ui/src";
@@ -36,7 +37,7 @@
   /* The other plastics it can be printed in. Plum passes 5:1 on all of them, and cream on Night. The four out of the book are in pages/book.css. */
   [data-shell="sea"] {
     --color-shell: #6C9FD2;
-    --color-shell-line: #5E90C4;
+    --color-shell-line: #6799CC;
     --color-shell-edge: #3F6C9E;
     --color-plate: #22335C;
     --color-button-a: #F2B53A;
@@ -51,7 +52,7 @@
   }
   [data-shell="leaf"] {
     --color-shell: #4FAE9C;
-    --color-shell-line: #43A08E;
+    --color-shell-line: #46A492;
     --color-shell-edge: #2C7567;
     --color-plate: #1C3B45;
     --color-button-a: #F2B53A;

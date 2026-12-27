@@ -24,7 +24,6 @@ export function useCallipers(isCalm: boolean, read: (measure: game.Measure, isLa
   const isBusy = now !== null && !(isShut && after.length === 0)
 
   function click(of: game.Measure, isLast: boolean) {
-    haptics.tick('medium')
     sound.play('marrow-click')
     read(of, isLast)
   }
@@ -45,13 +44,13 @@ export function useCallipers(isCalm: boolean, read: (measure: game.Measure, isLa
     const last = measures.at(-1)
     if (!last)
       return
+    haptics.tick('medium')
     if (!isCalm) {
       sound.play('marrow-slide')
       return setNow({ todo: measures, seconds: 0 })
     }
     for (const one of measures)
       read(one, one === last)
-    haptics.tick('medium')
     sound.play('marrow-click')
     setNow({ todo: [last], seconds: SHUTTING })
   }

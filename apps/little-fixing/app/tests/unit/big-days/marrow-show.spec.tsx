@@ -38,7 +38,7 @@ function measureThemAll(marked: readonly number[] = []) {
   for (let at = 0; at < game.OF_THEM; at++) {
     press('Measure it')
     if (marked.includes(at))
-      press(/^Question mark/)
+      press(/ Question mark by /)
     if (at < game.OF_THEM - 1)
       press('Next one')
   }
@@ -307,7 +307,7 @@ describe('the Marrow Show', () => {
     // 1. Set up: three rosettes out, one marked, and the keyboard on the button that says so
     const page = opened()
     const show = game.showFor(page.shown().save)
-    press(/^Question mark/)
+    press(/ Question mark by /)
     press('The rosettes')
     for (const at of game.rightOrder(show))
       fireEvent.click(marrow(show[at]!.who))

@@ -25,8 +25,8 @@ describe('the plastics the handheld comes in', () => {
     const words = under.map(name => contrastRatio(all['shell-ink']!, all[name]!))
     const letters = ['button-a', 'button-b'].map(name => contrastRatio('#2A1F3D', all[name]!))
 
-    // 3. Check: what words that size need on every one, and on a button
-    expect(Math.min(...words)).toBeGreaterThanOrEqual(4.5)
+    // 3. Check: five to one on every one, as the style sheet says, and what letters that size need on a button
+    expect(Math.min(...words)).toBeGreaterThanOrEqual(5)
     expect(Math.min(...letters)).toBeGreaterThanOrEqual(4.5)
   })
 

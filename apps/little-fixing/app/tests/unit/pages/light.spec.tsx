@@ -1,10 +1,11 @@
 import type { Save } from '@ld/little-fixing-core'
-import { gapWords, messageWords, signsOf, SPRAY } from '@ld/little-fixing-core'
+import { gapWords, isLitAt, messages, messageWords, signsOf, SPRAY, throughTheSpray } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { helloSave, LENS_ROOM } from '../after-the-light'
 import { standInCanvas } from '../canvas'
 import { goneIn } from '../down-the-line'
+import { heldFrames } from '../frames'
 import { openPage } from '../page'
 
 let isCalm = false
@@ -150,6 +151,49 @@ describe('reading the other light', () => {
     expect(flashed().join('')).toBe('COMINGOVER')
     expect(screen.getByRole('status').textContent).toBe(messageWords['coming-over'].read)
     expect(within(screen.getByRole('list', { name: 'Say something back' })).getAllByRole('button')).toHaveLength(3)
+  })
+
+  it('goes dark for the letters in the spray, so nobody can read them off the light itself', () => {
+    // 1. Set up: the last message with nothing new in it found, and somebody counting how often the light comes on
+    const last = messages.find(({ gaps }) => gaps)!
+    const save = comingOver()
+    const paint = vi.mocked(HTMLCanvasElement.prototype.getContext).getMockImplementation()!
+    let flashes = 0
+    vi.mocked(HTMLCanvasElement.prototype.getContext).mockImplementation(function (this: HTMLCanvasElement) {
+      const brush = paint.call(this, '2d') as CanvasRenderingContext2D
+      // The dark goes over the whole picture, from the corner. The shine goes on after it, further in.
+      if (this.getAttribute('role') === 'img')
+        brush.drawImage = (_: CanvasImageSource, x: number) => void (flashes += x > 0 ? 1 : 0)
+      return brush as never
+    })
+    const frames = heldFrames()
+    openPage({ kind: 'light' }, { save, here: LENS_ROOM })
+
+    // 2. Do one thing: watch it for half a minute
+    frames.pass(30)
+
+    // 3. Check: it came on as often as it does without those two letters, which is not as often as with them
+    const comesOn = (words: string) => Array.from({ length: 30 * 60 }, (_, frame) => isLitAt(words, frame * 1000 / 60)).filter((isLit, frame, all) => isLit && !all[frame - 1]).length
+    const [seen, all] = [throughTheSpray(last, save.flashes!.letters), last.words].map(comesOn)
+    expect(flashes).toBe(seen)
+    expect(seen).not.toBe(all)
+  })
+
+  it('keeps room for everything it will say about the spray, so the wheel never moves', () => {
+    // 1. Set up: the last message
+    openPage({ kind: 'light' }, { save: comingOver('CNG'), here: LENS_ROOM })
+    const room = () => [...screen.getByRole('status').parentElement!.querySelectorAll('.invisible')].map(({ textContent }) => textContent!)
+    const before = room()
+
+    // 2. Do one thing: try every letter it could be
+    const said = ['O', 'D', 'M', 'F', 'S'].map((letter) => {
+      press(new RegExp(`^${letter}:`))
+      return screen.getByRole('status').textContent!
+    })
+
+    // 3. Check: there was room for each of them from the start, and it is the same room at the end
+    expect(before).toEqual(expect.arrayContaining(said))
+    expect(room()).toEqual(before)
   })
 
   it('lets Dev help with the spray as well, and picks up there if you come back later', () => {

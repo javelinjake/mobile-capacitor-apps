@@ -66,7 +66,6 @@ export function LightPanel({ shown: { save }, style, play }: PageProps<'light'>)
   function guess(offer: string) {
     if (!gap)
       return
-    haptics.tick('light')
     if (offer !== gap.letter) {
       sound.play('wheel')
       tell(gapWords[gap.letter]!.wrong[offer]!)

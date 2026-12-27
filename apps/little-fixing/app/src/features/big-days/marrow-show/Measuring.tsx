@@ -151,7 +151,7 @@ export function Measuring({ save, show, notebook, at, lastYear, hasLongJaws, sty
             <span>{has.includes(measure) ? sizes[measure] : NOT_YET}</span>
           </button>
         ))}
-        <button type="button" aria-pressed={isMarked} aria-label={`${QUESTION_MARK} by ${who}’s`} className={`lf-way ${isMarked ? 'lf-chosen' : ''}`} data-haptics="none" {...way(MARK)} onClick={mark}>
+        <button type="button" aria-pressed={isMarked} aria-label={`${isMarked ? MARKED : MARK_IT}. ${QUESTION_MARK} by ${who}’s`} className={`lf-way ${isMarked ? 'lf-chosen' : ''}`} data-haptics="none" {...way(MARK)} onClick={mark}>
           <span>?</span>
           <span className="text-sm leading-[1rem]">{isMarked ? MARKED : MARK_IT}</span>
         </button>

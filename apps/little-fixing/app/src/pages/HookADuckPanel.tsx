@@ -11,6 +11,7 @@ import { PrizeList } from '@/features/pier-games/PrizeList'
 import { useLookFirst } from '@/features/pier-games/use-look-first'
 import { LONGEST_POND, POND_TITLE, pondSaying } from '@/features/pier-games/words'
 import { haptics } from '@/lib/feedback'
+import { usePrefs } from '@/lib/prefs'
 import { sound } from '@/lib/sound'
 import { pixelFor, useBox } from '@/lib/use-box'
 import { useCalm } from '@/lib/use-calm'
@@ -26,7 +27,8 @@ const GLIDE = 90
  */
 export function HookADuckPanel({ shown: { save }, style, play }: PageProps<'pond'>) {
   const isCalm = useCalm()
-  const [begin] = useState(() => beginPond(village, save, isCalm))
+  const { hasSteadyHands } = usePrefs()
+  const [begin] = useState(() => beginPond(village, save, isCalm || hasSteadyHands))
   const kinds = useMemo(() => new Set(begin.ducks.map(({ prize }) => prize.kind)), [begin])
   const left = triesLeft(village, save, 'hook-a-duck')
 

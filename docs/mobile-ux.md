@@ -58,6 +58,10 @@ three). `pnpm review` checks the ones marked **checked**.
   arcade skips once filled a phone with seven identical toasts over the content.
 - **Every press is felt: buttons sink (`ld-press`) and tick (tap haptics).** The template's `App.tsx` calls
   `useNativeFeel(haptics)`. Both are off under reduced motion or the Vibration switch.
+- **Vibrate for a press, never for something that happens by itself** (a ball landing, a swing coming back, an arrival).
+  A phone that ticks when nobody touched it feels like a fault. Say those with a quiet sound or on the screen.
+- **The Sound switch hushes what is already playing**, not only what comes next, and a long sound asked for twice takes over
+  from itself: `createAudioManager(…, { oneOfEach: true })`, and `setSfxEnabled` from the switch.
 - **Every app has a Vibration switch in Settings** (`haptics.useSetting()` with `SwitchRow`).
 - **Screens vibrate through the app's haptics preference, never `impact()` or `notification()` directly**, or the
   switch is ignored. **Checked.**
@@ -87,7 +91,8 @@ three). `pnpm review` checks the ones marked **checked**.
   walk about by tapping, so a thumb that missed one by 10 points set off somewhere else, every time. Each set of buttons
   has the ground round it to itself: 32 points out, and on to the edges of the screen it sits against. A near miss counts
   as the button (24 points for a pad, 14 for a button), and anything further out does nothing. Keep the way through the
-  middle wide enough to tap on the smallest phone. Where tapping is the only way to get about, the corner stays open: the
+  middle wide enough to tap on the smallest phone. A button on its own in another corner (Controls, Menu) is missed just as
+  often, so it gets the same ground, doing nothing: 8 points round it was not enough. Where tapping is the only way to get about, the corner stays open: the
   edge of a map can lie under it for good, and a door there could never be reached. There a near miss counts as the button
   only when there is nothing behind it to go to. See `quietCorners` and `QuietCorner` in Little Fixing.
 

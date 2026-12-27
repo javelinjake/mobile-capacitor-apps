@@ -149,6 +149,17 @@ describe('the odd card on the notice board', () => {
     expect(papers.map(({ length }) => length)).toEqual([2, 3, 3, 2])
   })
 
+  it('has the newest bit of paper up, when you answered late one week and early the next', () => {
+    // 1. Set up: every pair of cards there is, one answered on the last day of its week and one on the first day after that
+    const pairs = oddCards.flatMap(late => oddCards.filter(early => early !== late).map(early => ({ late, early })))
+
+    // 2. Do one thing: read what is up the morning after both
+    const up = pairs.map(({ late, early }) => lastSaid({ day: 18, odd: { [late.id]: { day: 16, answer: late.answers[0]!.id }, [early.id]: { day: 17, answer: early.answers[0]!.id } } })?.card)
+
+    // 3. Check: always about the one you answered last
+    expect(up).toEqual(pairs.map(({ early }) => early))
+  })
+
   it('leaves the ordinary cards exactly as they were', () => {
     // 1. Set up: forty mornings, with every odd one answered and with none
     const run = (isAnswering: boolean) => {
