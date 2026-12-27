@@ -15,8 +15,8 @@ export function cardSeenTo(village: Village, save: Save, id: string): Outcome {
   return {
     save: after,
     says: tell(
-      `You leave them with ${card.who}. ${pounds(card.pays)}, and the drawing pin back.`,
-      ...finish ? [`There’s something else wrapped in the card: a spool of ${finishCalled(village, finish).name.toLowerCase()}.`] : [],
+      `You leave ${card.count === 1 ? 'it' : 'them'} with ${card.who}. ${pounds(card.pays)}, and the drawing pin back.`,
+      ...finish ? [`And a spool of ${finishCalled(village, finish).name.toLowerCase()}, wrapped in the card.`] : [],
     ),
   }
 }

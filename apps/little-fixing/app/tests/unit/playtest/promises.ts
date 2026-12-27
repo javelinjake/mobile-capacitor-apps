@@ -1,7 +1,7 @@
 import type { AreaId, Month, SkillId, Target } from '@ld/little-fixing-core'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { ahead, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, GAMES, hasBeenTo, isAllPutRight, isDone, isForJob, isOver, isTideOut, lyingOn, monthOf, nextToSettle, onTheStep, ownPrinters, plasticToFinish, rooms, targetOn, underWay, village, villageOf, villages, whatIsNext, whyNot } from '@ld/little-fixing-core'
+import { ahead, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, GAMES, hasBeenTo, howItSuits, isAllPutRight, isDone, isForJob, isOver, isTideOut, lyingOn, monthOf, nextToSettle, onTheStep, openPitch, ownPrinters, plasticToFinish, readyFor, rooms, targetOn, toGive, underWay, village, villageOf, villages, whatIsNext, whereIs, whyNot, wishers } from '@ld/little-fixing-core'
 
 const EVENING = 17 * 60
 const LATE = 21 * 60
@@ -31,7 +31,7 @@ function beginsIn(month: Month, ...open: AreaId[]) {
 }
 
 /** At a printer that could start this very job, with that still to be settled about it. */
-function readyFor(skill: SkillId) {
+function readyToSettle(skill: SkillId) {
   return (shown: Shown) => {
     const target = inFront(shown)
     if (!target || !('thing' in target) || target.thing.use.kind !== 'printer')
@@ -60,22 +60,25 @@ function readyToPack(shown: Shown): boolean {
 export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'tide-line': ({ room, save }) => room === 'tideline' && lyingOn(save, 'tideline').length >= 3 && !isTideOut({ day: save.day - 2 }),
   'box': readyToPack,
+  'notice-board': shown => isAt(shown, 'board') && shown.save.cards.some(card => readyFor(shown.save, card) >= card.count),
+  'pats-step': shown => shown.room === 'street' && isAt(shown, 'stall') && openPitch(shown.save) !== null && Object.keys(shown.save.stock).length >= 2,
+  'a-present': ({ save, room, line, page }) => line === null && page === null && wishers(village).some(who => toGive(village, save, who) !== null && howItSuits(village, who, save.giving.underArm!) === 'love' && whereIs(village, save, who)?.room === room),
   'last-free-evening': shown => isAt(shown, 'tram-stop') && isEvening(shown) && isDone(village, shown.save, 'tram-lever') && !shown.save.hasTicket,
   'after-the-ticket': shown => isFirstThing(shown) && shown.save.hasTicket && canGo(shown.save, 'harbour') && monthOf(shown.save.day) === 'May',
   'june': beginsIn('June', 'harbour'),
   'parcel': shown => isAt(shown, 'delivery') && onTheStep(shown.save).length > 0,
   'belt': shown => isAt(shown, 'sorting') && canSort(shown.save),
   'july': beginsIn('July', 'allotments'),
-  'which-way-up': readyFor('way'),
+  'which-way-up': readyToSettle('way'),
   'pier-evening': shown => isAtThing(shown, 'hook-a-duck-rings') && isEvening(shown) && GAMES.every(game => canPlay(village, shown.save, game)) && shown.save.cash >= 50,
   'side-quests': ({ save }) => underWay(village, save).length >= 2,
   'august': beginsIn('August', 'pier'),
-  'no-hole': readyFor('shape'),
+  'no-hole': readyToSettle('shape'),
   'railcar': shown => isAt(shown, 'railcar') && villages.some(({ id }) => canRide(shown.save, id)) && !villages.some(({ id }) => hasBeenTo(shown.save, id)),
   'much-rattling': ({ room, save }) => room === 'much-rattling' && save.carrying.filter(({ part }) => villageOf(part)?.id === room).length >= 2 && whatIsNext(save, villages.find(({ id }) => id === room)!).length >= 3,
   'september': beginsIn('September', 'station'),
   'october': beginsIn('October', 'works'),
-  'things-that-move': readyFor('gears'),
+  'things-that-move': readyToSettle('gears'),
   'november': beginsIn('November', 'observatory'),
   'last-piece': shown => shown.room === 'lens-room' && shown.save.fitted['lens-gear']?.pieces === 7 && shown.save.carrying.some(isForJob('lens-gear')),
   'after-the-light': shown => isFirstThing(shown) && shown.save.fitted['lens-gear']?.day === shown.save.day - 1 && isDone(village, shown.save, 'lens-gear') && !village.quests.list.every(quest => isOver(shown.save, quest)) && !villages.every(({ id }) => isAllPutRight(village, shown.save, id)),

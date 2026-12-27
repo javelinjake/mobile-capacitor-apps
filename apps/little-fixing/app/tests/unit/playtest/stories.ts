@@ -2,10 +2,11 @@ import type { playerOf } from '../play'
 import type { RobotOptions } from '../robot'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { canPlay, DAYS_IN_A_MONTH, GAMES, onTheStep, questsOffered, questTaken, rooms, underWay, village } from '@ld/little-fixing-core'
+import { canPlay, DAYS_IN_A_MONTH, GAMES, onTheStep, pitchToday, questsOffered, questTaken, readyFor, rooms, underWay, village } from '@ld/little-fixing-core'
 import { goToTomorrow } from '@/features/playtest/helpers'
 
 type Player = ReturnType<typeof playerOf>
+const NOON = 12 * 60
 const EVENING = 18 * 60
 const LATE = 20 * 60
 
@@ -25,6 +26,11 @@ export const STORIES: Record<string, Story> = {
   'everything there is': {
     robot: { answer: 0, goesDownTheLine: true, goesToTheBeach: true },
     moments: ['tide-line', 'belt', 'side-quests', 'railcar', 'much-rattling'],
+  },
+  /** Never misses a kerb day, and makes something for everybody out of what comes of it. */
+  'a drawing of everything': {
+    robot: { takesThingsApart: true, givesThings: true },
+    moments: ['notice-board', 'pats-step', 'a-present'],
   },
 }
 
@@ -55,6 +61,18 @@ export const FROM_THERE: Partial<Record<MomentId, { when: (shown: Shown) => bool
   'pier-evening': {
     when: ({ save, room, line, page }) => room === 'pier' && line === null && page === null && save.minute < LATE && GAMES.every(game => canPlay(village, save, game)),
     then: ({ waitUntil }) => waitUntil(EVENING),
+  },
+  /** It opens these the moment it gets there. */
+  'notice-board': { when: ({ save, page }) => page?.kind === 'board' && save.cards.some(card => readyFor(save, card) >= card.count), then: ({ session }) => session.closePage() },
+  /** On its way out that morning, before the notice board has had any of it. */
+  'pats-step': {
+    when: ({ save, room, line, page }) => room === 'street' && line === null && page === null && pitchToday(save)?.area === 'street' && save.minute < NOON && Object.keys(save.stock).length >= 2,
+    then: ({ session, waitUntil, listen, goTo }) => {
+      waitUntil(NOON)
+      listen()
+      goTo(rooms.street.things.find(({ id }) => id === 'step-stall')!.at[0]!)
+      session.closePage()
+    },
   },
   'side-quests': {
     when: ({ save, line }) => line === null && save.day >= 15 && questsOffered(village, save).length > 0,

@@ -1,6 +1,6 @@
 import type { FinishId, Printer, Save, Who } from '@ld/little-fixing-core'
 import type { Session } from '@/game/session'
-import { BEST_ANSWER, cardSeenTo, copyKey, findItem, FOR_THE_STALL, hasHadTheirs, ownPrinters, presentTaken, printCopy, printing, readyFor, stallClosed, stallDay, standOf, uses, village, whereIs, whyNotSale, wishers, wishOf } from '@ld/little-fixing-core'
+import { BEST_ANSWER, cardSeenTo, copyKey, findItem, FOR_THE_STALL, hasHadTheirs, hasStall, ownPrinters, presentTaken, printCopy, printing, readyFor, stallClosed, stallDay, standOf, uses, village, whereIs, whyNotSale, wishers, wishOf } from '@ld/little-fixing-core'
 
 /**
  * For the robot that gives things away: it prints whatever anybody would love, takes it to them under its arm, and sees to
@@ -11,16 +11,18 @@ interface Wanted {
   item: string
   finish?: FinishId
   count: number
-  who: Who
 }
+interface Wish extends Wanted { who: Who }
 
 /** What is still to be given that there is a drawing of. */
-function wishes(save: Save): Wanted[] {
+function wishes(save: Save): Wish[] {
   return wishers(village).filter(who => !hasHadTheirs(save, who)).flatMap((who) => {
     const { design, in: finish } = wishOf(village, who)!
     return save.designs.includes(design) ? [{ item: design, finish, count: 1, who }] : []
   })
 }
+/** One of each drawing, for the table on a Saturday. */
+const forTheTable = (save: Save): Wanted[] => hasStall(save) ? save.designs.map(item => ({ item, count: 1 })) : []
 const inTheBox = (save: Save, item: string, finish?: FinishId) => (save.stock[copyKey({ item, finish })] ?? 0) + (save.giving.underArm === copyKey({ item, finish }) ? 1 : 0)
 const readyCards = (save: Save) => save.cards.filter(card => readyFor(save, card) >= card.count)
 
@@ -30,7 +32,7 @@ export function createGivingHand(session: Session) {
     if (kind === 'travelling')
       return undefined
     const coming = (item: string) => printing(now).filter(print => print.for === FOR_THE_STALL && print.part === item).length
-    return [...wishes(now), ...now.cards.filter(card => readyFor(now, card) + coming(card.item) < card.count)].find(({ item, finish, count }) =>
+    return [...wishes(now), ...now.cards.filter(card => readyFor(now, card) + coming(card.item) < card.count), ...forTheTable(now)].find(({ item, finish, count }) =>
       inTheBox(now, item, finish) + coming(item) < count && (!finish || now.finishes[finish] >= uses(findItem(village, item))) && !whyNotSale(village, now, id, item, finish))
   }
 
