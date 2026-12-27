@@ -106,6 +106,10 @@
     .lf-ways-three img {
       display: none;
     }
+    /* Half a phone sideways is as narrow as a narrow phone upright. */
+    .lf-ways-four > .lf-way {
+      font-size: min(var(--text-sm), 1.3125rem);
+    }
   }
   /* On a narrow phone, a smaller picture leaves room for the longest name in large words. */
   @container page (max-width: 310px) {
