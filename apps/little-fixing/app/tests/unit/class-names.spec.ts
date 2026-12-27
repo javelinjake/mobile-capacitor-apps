@@ -4,10 +4,21 @@ import { describe, expect, it } from 'vitest'
 
 const ASSETS = join(import.meta.dirname, '../../src/assets')
 
-/** Every class that a sheet has a rule of its own for: `.lf-pegs {`, and not `.lf-board .lf-pegs {`. */
+/** Every class that a sheet has a rule of its own for: `.lf-pegs {`, and not `.lf-board .lf-pegs {`, or `.lf-pegs {` inside another. */
 function namedIn(css: string): Set<string> {
-  const selectors = [...css.replaceAll(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]+)\{/g)].flatMap(([, list]) => list!.split(','))
-  return new Set(selectors.map(selector => selector.trim()).filter(selector => /^\.lf-[\w-]+$/.test(selector)))
+  const named = new Set<string>()
+  const inside: string[] = []
+  for (const [, words, mark] of css.replaceAll(/\/\*[\s\S]*?\*\//g, '').matchAll(/([^{};]*)([{};])/g)) {
+    if (mark === '}')
+      inside.pop()
+    if (mark !== '{')
+      continue
+    // `@layer` and `@container` say when, and not to what.
+    if (inside.every(outer => outer.startsWith('@')))
+      words!.split(',').map(one => one.trim()).filter(one => /^\.lf-[\w-]+$/.test(one)).forEach(one => named.add(one))
+    inside.push(words!.trim())
+  }
+  return named
 }
 
 describe('the names in the style sheets', () => {
