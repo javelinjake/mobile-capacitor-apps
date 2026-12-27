@@ -59,6 +59,8 @@ function startCopies(village: Village, save: Save): Save {
 }
 
 export function fillPrinters(village: Village, save: Save, kind: Kind): Save {
+  if (kind.onlyRepairs)
+    return startJobs(village, save, kind)
   return startCopies(village, startForStall(village, startToGive(village, startBoxes(village, startJobs(village, save, kind), kind), kind), kind))
 }
 
@@ -111,10 +113,10 @@ export function plasticWanted(village: Village, save: Save, kind: Kind): Record<
     wanted[plasticFor(village, kind, id)] += stillToPrint(village, save, id) * uses(find(village, id))
   for (const { plastic, finish, things } of save.plates)
     wanted[plastic] += finish ? 0 : things.length
-  for (const box of [...boxesTheyDo(save, kind), ...boxesForPlans(save, kind)])
+  for (const box of [...boxesTheyDo(village, save, kind), ...boxesForPlans(save, kind)])
     wanted[box.plastic] += plasticToFinish(village, save, box)
   // With no box to fill the corners of, the stall is stocked with whatever sells for most.
-  if (kind.plates === 'none' && hasStall(save))
+  if (kind.plates === 'none' && !kind.onlyRepairs && hasStall(save))
     wanted[salePlastic(village, save, dearest(village, save))] += Math.max(0, stallSells(save) - Object.values(save.stock).reduce((sum, count) => sum + count, 0))
   return wanted
 }

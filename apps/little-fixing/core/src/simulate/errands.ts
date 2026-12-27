@@ -1,4 +1,5 @@
 import type { BenchId, Part, Save, Village } from '../rules/types'
+import type { Activity } from './activities'
 import type { Kind } from './kinds'
 import type { Spot } from './walks'
 import { asksFor } from '../bench'
@@ -32,6 +33,8 @@ import { toBuy } from './shopping'
 /** Everything there is to do away from the printers, and what doing it changes. */
 
 export interface Errand {
+  /** What it counts as time spent on. */
+  on?: Activity
   at: Spot
   /** Real seconds, once you are standing there. */
   seconds: number
@@ -52,28 +55,30 @@ export const LETTERS_A_SECOND = 15
  */
 export const TAKES = { ask: 8, find: 6, measure: 18, fit: 9, collect: 2, start: 7, bench: 12, post: 4, plate: { well: 40, lazy: 20, filled: 3, none: 0 }, buy: 8, stall: 50, window: 15, bedtime: 10, morning: 10 }
 
+const as = (on: Activity, all: readonly Errand[]): Errand[] => all.map(errand => ({ ...errand, on }))
+
 /** `asking` is what `whoAsks` says: the first thing everybody would like. */
 export function errands(village: Village, save: Save, kind: Kind, asking: readonly Part[]): Errand[] {
   const isWithParcels = save.carrying.some(print => print.for)
   return [
-    ...save.carrying.filter(print => !print.for && print.part !== FOR_THE_SKERRY && !isFromAway(print.part)).map(({ part }) => fitting(village, part)),
-    ...chapterErrands(village, save, kind),
-    ...planErrands(save, kind),
-    ...asking.map(({ id }): Errand => ({ at: `ask-${id}`, seconds: TAKES.ask, act: now => ask(village, now, id), isRepair: true })),
-    ...findable(village, save, kind).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, act: now => takeOn(village, now, id), isRepair: true })),
-    ...questErrands(village, save, kind),
-    ...bigDayErrands(village, save, kind),
-    ...save.asked.filter(id => !save.measured.includes(id)).map((id): Errand => ({ at: isFromAway(id) ? 'mat' : `part-${id}`, seconds: TAKES.measure, act: now => measure(now, id), isRepair: true })),
-    ...atTheBench(village, save, kind),
-    ...atTheStall(village, save, kind),
+    ...as('fitting', save.carrying.filter(print => !print.for && print.part !== FOR_THE_SKERRY && !isFromAway(print.part)).map(({ part }) => fitting(village, part))),
+    ...as('after the light', chapterErrands(village, save, kind)),
+    ...as('after the light', planErrands(save, kind)),
+    ...asking.map(({ id }): Errand => ({ at: `ask-${id}`, seconds: TAKES.ask, on: 'talking', act: now => ask(village, now, id), isRepair: true })),
+    ...findable(village, save, kind).map(({ id }): Errand => ({ at: `part-${id}`, seconds: TAKES.find, on: 'talking', act: now => takeOn(village, now, id), isRepair: true })),
+    ...as('favours', questErrands(village, save, kind)),
+    ...as('big days', bigDayErrands(village, save, kind)),
+    ...save.asked.filter(id => !save.measured.includes(id)).map((id): Errand => ({ at: isFromAway(id) ? 'mat' : `part-${id}`, seconds: TAKES.measure, on: 'measuring', act: now => measure(now, id), isRepair: true })),
+    ...as('printers', atTheBench(village, save, kind)),
+    ...as('the stall', atTheStall(village, save, kind)),
     ...isWithParcels ? [{ at: 'Pat' as const, seconds: TAKES.post, act: postParcels }] : [],
     ...toPostAway(save).length > 0 ? [{ at: 'Pat' as const, seconds: TAKES.post, act: (now: Save) => postAway(village, now), isRepair: true as const }] : [],
     ...vanErrands(village, save, kind),
-    ...beachErrands(save, kind),
-    ...gamesToPlay(village, save, kind),
+    ...as('the beach and the pier', beachErrands(save, kind)),
+    ...as('the beach and the pier', gamesToPlay(village, save, kind)),
     ...inTheWindow(village, save, kind),
-    ...thingsToGive(village, save, kind),
-    ...kerbErrands(save, kind),
+    ...as('presents and cards', thingsToGive(village, save, kind)),
+    ...as('taking things apart', kerbErrands(save, kind)),
     ...toBuy(village, save, kind).map(({ at, buy }) => ({ at, seconds: TAKES.buy, act: buy })),
   ]
 }
@@ -147,7 +152,7 @@ function atTheBench(village: Village, save: Save, kind: Kind): Errand[] {
 
 /** They can tell who wants what, most of the time: whoever wastes their time says the same to everybody. */
 function atTheStall(village: Village, save: Save, kind: Kind): Errand[] {
-  const pitch = openPitch(save)
+  const pitch = kind.onlyRepairs ? null : openPitch(save)
   if (!pitch || Object.keys(save.stock).length === 0)
     return []
   return [{
@@ -163,7 +168,7 @@ function atTheStall(village: Village, save: Save, kind: Kind): Errand[] {
 /** Three things in Pat’s window, once it is theirs: the dearest there are, which is what there will soon be most money in. */
 function inTheWindow(village: Village, save: Save, kind: Kind): Errand[] {
   const holds = windowHolds(save)
-  if (holds === 0 || kind.parts !== 'all' || save.patsWindow.some(key => key !== null))
+  if (holds === 0 || kind.parts !== 'all' || kind.onlyRepairs || save.patsWindow.some(key => key !== null))
     return []
   const dearest = forSale(village, save).toSorted((one, other) => other.sells - one.sells).slice(0, holds)
   return [{ at: 'Pat', seconds: TAKES.window, act: now => dearest.reduce((after, { id }, place) => putInWindow(village, after, place, id), now) }]

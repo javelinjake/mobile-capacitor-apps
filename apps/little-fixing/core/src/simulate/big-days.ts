@@ -12,9 +12,9 @@ import { bigDayFor, haveBeenTo } from '../rules/big-day-prints'
 const HOW_FAR_DOWN: Record<Kind['bench'], number> = { neat: 0, careless: 0.5, lazy: 1 }
 
 /** Real seconds are the set-up’s own, and so are the village minutes, which go by at the end. */
-export function bigDayErrands(village: Village, save: Save, { parts, bench }: Kind): Errand[] {
+export function bigDayErrands(village: Village, save: Save, { parts, bench, onlyRepairs }: Kind): Errand[] {
   const now = bigDayToDo(save)
-  if (!now || parts === 'story')
+  if (!now || parts === 'story' || onlyRepairs)
     return []
   const { big: { id }, setUp: { ends, takes } } = now
   const ways = Object.keys(ends)
@@ -23,7 +23,7 @@ export function bigDayErrands(village: Village, save: Save, { parts, bench }: Ki
 }
 
 /** Village minutes until today’s opens, for somebody with nothing else to wait for. */
-export function untilABigDay(save: Save, { parts }: Kind): number[] {
-  const today = parts === 'story' ? null : bigDayFor(save, save.day)
+export function untilABigDay(save: Save, { parts, onlyRepairs }: Kind): number[] {
+  const today = parts === 'story' || onlyRepairs ? null : bigDayFor(save, save.day)
   return today && save.minute < today.big.opens && !haveBeenTo(save, today.big.id) ? [today.big.opens - save.minute] : []
 }

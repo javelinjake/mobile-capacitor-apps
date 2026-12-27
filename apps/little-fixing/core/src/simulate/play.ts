@@ -1,5 +1,7 @@
 import type { AreaId, PlaceId, Save, Village } from '../rules/types'
 import type { OtherVillage } from '../rules/villages'
+import type { Activity, TimeSpent } from './activities'
+import type { Diary } from './diary'
 import type { Errand } from './errands'
 import type { Kind } from './kinds'
 import type { Spot, Walk } from './walks'
@@ -16,15 +18,18 @@ import { newSave } from '../rules/save'
 import { pitchToday } from '../rules/stall'
 import { isVillage, RAILCAR_HOME, rideTakes, villages } from '../rules/villages'
 import { scenes } from '../story/scenes'
+import { spend } from './activities'
 import { countSettled } from './bench'
 import { untilABigDay } from './big-days'
 import { orderAhead, VAN_TAKES } from './by-van'
+import { keepDiary } from './diary'
 import { errands, TAKES, whoAsks } from './errands'
 import { chapterJobs, partsFor } from './kinds'
 import { hasPlansLeft } from './plans'
 import { countLaid, countStarted, isWorthGoing, workHere } from './printing'
 import { hasQuestsLeft, saysNotNow } from './quests'
 import { haltAt, packFor, RIDE_SECONDS, whereTo } from './trips'
+import { hasBoughtEverything } from './shopping'
 import { areaOf, secondsTo } from './walks'
 
 /** One game, from the first morning to the last piece of the lens, by somebody who knows where everything is. */
@@ -54,6 +59,18 @@ export interface Played {
   printers: Partial<Record<PlaceId, { days: number, worked: number }[]>>
   /** Pounds that came in, whatever they were for, in each month from May. */
   earned: number[]
+  /** Real seconds on each kind of thing, walking and waiting among them. */
+  spent: TimeSpent
+  /** The same, up to the light coming on. */
+  spentByTheLight?: TimeSpent
+  /** The days they did something, and did not only wait and go to bed. */
+  busy: Set<number>
+  /** What there was to do each day, whoever was playing. */
+  diary: Diary
+  /** Real seconds, for somebody who stands about and never goes near the bed until it has something to offer: the longest with nothing at all to do. */
+  longestIdle: number
+  /** The day they had one of everything there is to buy. */
+  boughtAll?: number
   /** The most mornings running with nobody needing anything, and nothing to be done but wait. Sleeping in is what ends it. */
   emptyMornings: number
 }
@@ -67,8 +84,9 @@ const heardAlready = (village: Village, { ordersAhead, parts }: Kind) => [...par
 
 /** A year, and that is how long they have got. */
 export function playThrough(village: Village, walk: Walk, kind: Kind, seed: number, lastDay = DAYS_IN_A_YEAR): Played {
+  const { diary, look, finished } = keepDiary(village)
   const parts = partsFor(village, kind)
-  const played: Omit<Played, 'save' | 'finished'> = { seconds: 0, walking: 0, walks: 0, between: 0, longestWait: 0, waitedFor: '', opened: {}, moved: {}, may: 0, printers: {}, earned: [], emptyMornings: 0 }
+  const played: Omit<Played, 'save' | 'finished'> = { seconds: 0, walking: 0, walks: 0, between: 0, longestWait: 0, waitedFor: '', opened: {}, moved: {}, may: 0, printers: {}, earned: [], spent: {}, busy: new Set(), diary, longestIdle: 0, emptyMornings: 0 }
   const asks = whoAsks(village, parts)
   /** What anybody at all would like, whoever this player came for. A day of that is not an empty one, only one they let go by. */
   const wants = whoAsks(village, new Set([...village.parts.map(({ id }) => id), ...chapterJobs(village)]))
@@ -81,6 +99,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
   /** Whether anything came of today: a repair moved on, or the bed said they could sleep in. */
   let isEmpty = false
   let empty = 0
+  let idle = 0
   /** The printers that have had anything on since they got up. */
   let working = new Set<string>()
 
@@ -94,14 +113,19 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
     save = after
   }
 
+  function took(seconds: number, on: Activity) {
+    played.seconds += seconds
+    played.spent = spend(played.spent, on, seconds)
+  }
+
   /** Time goes by. False when they nodded off, and woke up at home. */
-  function pass(seconds: number, speed = CLOCK_SPEED): boolean {
+  function pass(seconds: number, speed = CLOCK_SPEED, on: Activity = 'waiting'): boolean {
     const { day } = save
     spare += seconds * speed
     const minutes = Math.floor(spare)
     spare -= minutes
     become(passTime(village, save, minutes))
-    played.seconds += seconds
+    took(seconds, on)
     if (save.day === day)
       return true
     at = 'bed'
@@ -115,19 +139,26 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
       played.walks++
       played.between += seconds
     }
-    if (!pass(seconds))
+    if (!pass(seconds, CLOCK_SPEED, 'walking'))
       return false
     at = to
     return true
   }
 
   /** Changes the village. Its clock stops while anybody is talking or a page is open, but the player's own does not. */
-  function doIt(after: Save, seconds: number) {
+  function doIt(after: Save, seconds: number, on: Activity) {
+    idle = 0
     const { day } = save
     become(after)
     save.printers.filter(({ job }) => job).forEach(({ id }) => working.add(id))
-    played.seconds += seconds
+    took(seconds, on)
+    if (seconds > 0 && on !== 'bed')
+      played.busy.add(day)
+    if (played.spentByTheLight === undefined && isDone(village, save, 'lens-gear'))
+      played.spentByTheLight = played.spent
     played.moved[save.place] ??= save.day
+    if (played.boughtAll === undefined && hasBoughtEverything(village, save, kind))
+      played.boughtAll = save.day
     seeWhatIsOpen(day)
   }
 
@@ -149,6 +180,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
     played.emptyMornings = Math.max(played.emptyMornings, empty)
     seeWhatIsOpen(today)
     today = save.day
+    look(save)
     isEmpty = true
     const here = played.printers[save.place] ??= []
     ownPrinters(save).forEach(({ id }, index) => {
@@ -161,7 +193,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
       played.may = played.seconds
   }
 
-  function run({ at: spot, act, seconds, fits, isRepair }: Errand) {
+  function run({ at: spot, act, seconds, fits, isRepair, on = 'posting and shopping' }: Errand) {
     isEmpty &&= !isRepair
     if (!goTo(spot))
       return
@@ -171,7 +203,11 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
         Object.assign(played, { longestWait: wait, waitedFor: fits })
       lastFitted = played.seconds
     }
-    doIt(act(save), seconds)
+    doIt(act(save), seconds, on)
+    if (fits && !save.asked.includes(fits))
+      finished(save, fits)
+    else
+      look(save)
   }
 
   /** An hour on the railcar, and a minute of anybody's evening. False when they nodded off on the way. */
@@ -180,7 +216,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
       return false
     const { day } = save
     become(passTime(village, save, rideTakes(save)))
-    played.seconds += RIDE_SECONDS
+    took(RIDE_SECONDS, 'walking')
     at = save.day === day ? haltAt(to) : 'bed'
     return save.day === day
   }
@@ -191,7 +227,7 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
     if (packed === save)
       ride(one.id)
     else if (goTo(save.place))
-      doIt(packFor(save, one), TAKES.collect)
+      doIt(packFor(save, one), TAKES.collect, 'printers')
   }
 
   /** Nothing to do until something finishes: stand about when it nearly has, or else go and sit on the bed. When nobody needs anything they sleep in. */
@@ -199,12 +235,12 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
     if (sleepsInUntil(village, save) !== null) {
       isEmpty = false
       if (goTo('bed'))
-        doIt(sleepIn(village, save), TAKES.bedtime + TAKES.morning)
+        doIt(sleepIn(village, save), TAKES.bedtime + TAKES.morning, 'bed')
       return
     }
     if (save.minute >= BEDTIME) {
       if (goTo('bed'))
-        doIt(sleep(village, save), TAKES.bedtime + TAKES.morning)
+        doIt(sleep(village, save), TAKES.bedtime + TAKES.morning, 'bed')
       return
     }
     const finishing = save.printers.flatMap(({ job }) => job ? [job.left] : [])
@@ -212,6 +248,8 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
     const stall = pitch && save.minute < pitch.opens && Object.keys(save.stock).length > 0 ? [pitch.opens - save.minute] : []
     const until = Math.ceil(Math.min(BEDTIME - save.minute, ...finishing, ...stall, ...untilABigDay(save, kind))) + save.minute
     const standing = (until - save.minute) / CLOCK_SPEED
+    idle += standing
+    played.longestIdle = Math.max(played.longestIdle, idle)
     if (at !== 'bed' && standing <= away('bed') + away(save.place, 'bed'))
       pass(standing)
     else if (goTo('bed') && until > save.minute)
@@ -227,19 +265,24 @@ export function playThrough(village: Village, walk: Walk, kind: Kind, seed: numb
       wait()
   }
 
-  doIt(save, 0)
+  doIt(save, 0, 'talking')
+  look(save)
   while (!isFinished() && save.day <= lastDay) {
     turnThePage()
     // A repair on the printer is something to wait for.
     isEmpty &&= !printing(save).some(print => !print.for) && wants(save).length === 0
     const worked = at === save.place ? workHere(village, save, kind) : save
     if (worked !== save) {
-      doIt(worked, TAKES.collect + countStarted(save, worked) * TAKES.start + countSettled(save, worked) * TAKES.bench + countLaid(save, worked) * TAKES.plate[kind.plates])
+      const [settled, laid] = [countSettled(save, worked) * TAKES.bench, countLaid(save, worked) * TAKES.plate[kind.plates]]
+      const byThePrinters = TAKES.collect + countStarted(save, worked) * TAKES.start
+      doIt(worked, byThePrinters, 'printers')
+      took(settled, 'the bench')
+      took(laid, 'plates')
       continue
     }
     const ordered = orderAhead(village, save, kind)
     if (ordered !== save) {
-      doIt(ordered, VAN_TAKES.order)
+      doIt(ordered, VAN_TAKES.order, 'posting and shopping')
       continue
     }
     const toDo = errands(village, save, kind, asks(save))

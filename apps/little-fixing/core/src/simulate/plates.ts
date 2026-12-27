@@ -2,7 +2,7 @@ import type { Laying } from '../rules/plates'
 import type { Box, Printer, Save, Village } from '../rules/types'
 import type { Kind } from './kinds'
 import { roomFor, rowsTaken, tallest, waysRound } from '../bench/grid'
-import { boxesToLay, stillToLay } from '../rules/boxes'
+import { boxesToday, boxesToLay, boxStage, stillToLay } from '../rules/boxes'
 import { BEDTIME, dayName } from '../rules/calendar'
 import { FINISHES_ARE, printsLeft } from '../rules/finishes'
 import { find } from '../rules/items'
@@ -25,12 +25,26 @@ const isBigWaiting = (village: Village, save: Save) => save.asked.some(id => fin
 /** When somebody who takes few of them looks in the book. */
 const BOX_DAYS = ['Monday', 'Thursday']
 
-/** The boxes this player means to do: every one in the book, none of them, or two a week. */
-export function boxesTheyDo(save: Save, { plates, takesFewBoxes }: Kind): Box[] {
+const isBegun = ({ pieces }: Box) => pieces.some(({ isDone }) => isDone)
+
+/** How many more somebody who does half of them takes on today: half of what a morning brings, and the odd one every other day. */
+function halfOfToday(village: Village, save: Save): number {
+  const share = Math.floor((boxesToday(village, save) + save.day % 2) / 2)
+  const posted = save.today.find(({ what }) => what === 'posted')?.count ?? 0
+  return Math.max(0, share - posted - save.boxes.filter(box => isBegun(box) || boxStage(save, box) !== 'to-lay').length)
+}
+
+/** The boxes this player means to do: every one in the book, half of them, two a week, or none. One that is begun is finished, whatever the day is. */
+export function boxesTheyDo(village: Village, save: Save, { plates, boxes }: Kind): Box[] {
   if (plates === 'none')
     return []
-  // One that is begun is finished, whatever the day is.
-  return takesFewBoxes ? boxesToLay(save).filter((box, index) => box.pieces.some(({ isDone }) => isDone) || (index === 0 && BOX_DAYS.includes(dayName(save.day)))) : boxesToLay(save)
+  const toLay = boxesToLay(save)
+  if (!boxes)
+    return toLay
+  const more = boxes === 'half' ? halfOfToday(village, save) : Number(BOX_DAYS.includes(dayName(save.day)))
+  return boxes === 'half'
+    ? [...toLay.filter(isBegun), ...toLay.filter(box => !isBegun(box)).slice(0, more)]
+    : toLay.filter((box, index) => isBegun(box) || index < more)
 }
 
 /** The ones a plate can go on. While somebody is waiting for something they keep one back for it, and a large one for something big. */
@@ -94,7 +108,7 @@ export function startBoxes(village: Village, save: Save, kind: Kind): Save {
   if (kind.plates === 'none' && !kind.buildsPlans)
     return save
   let after = startQueue(village, save)
-  for (const box of boxesTheyDo(save, kind)) {
+  for (const box of boxesTheyDo(village, save, kind)) {
     if (printersForPlates(village, after).length <= after.plates.length)
       return after
     after = startBigThings(village, after, box)
@@ -136,5 +150,5 @@ export function startForStall(village: Village, save: Save, { plates }: Kind): S
 
 /** Plates there are to get through: the ones in the queue, and what the boxes in the book would come to. */
 export function platesWaiting(village: Village, save: Save, kind: Kind): number {
-  return kind.plates === 'none' ? 0 : save.plates.length + boxesTheyDo(save, kind).reduce((sum, box) => sum + fillForMe(village, save, box, 'small').length, 0)
+  return kind.plates === 'none' ? 0 : save.plates.length + boxesTheyDo(village, save, kind).reduce((sum, box) => sum + fillForMe(village, save, box, 'small').length, 0)
 }

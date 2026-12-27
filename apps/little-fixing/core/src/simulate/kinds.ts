@@ -23,8 +23,8 @@ export interface Kind {
   bench: 'neat' | 'careless' | 'lazy'
   /** How they lay out a box: as well as it goes, as it comes and with something for the stall in the corners, with “Fill it for me”, or not at all. */
   plates: 'well' | 'lazy' | 'filled' | 'none'
-  /** Does two boxes a week, on a Monday and a Thursday, and lets the rest go by. */
-  takesFewBoxes?: true
+  /** Does half of the boxes that come, or two a week, on a Monday and a Thursday, and lets the rest go by. Everybody else does all of them. */
+  boxes?: 'half' | 'two a week'
   /** Orders filament by van the day before, once Pat has told them how. */
   ordersAhead: boolean
   /** Does every side quest, and always gives the first of the two answers, or always the second. Nobody else does any. */
@@ -37,6 +37,8 @@ export interface Kind {
   buysEveryPrinter?: boolean
   /** Takes home whatever is on the kerb, and has it in bits. Nobody else goes near it. */
   takesThingsApart?: true
+  /** Does what people ask, and nothing else at all: no boxes, no stall, no big days. */
+  onlyRepairs?: true
   /** Stays on after the ending, and sees every chapter there is through to the end. */
   followsChapters?: true
   /** Stays on after the ending, and builds everything on the board in the post office. */
@@ -64,8 +66,8 @@ export const LOOKS_INTO_EVERYTHING: Kind = { ...GOES_DOWN_THE_LINE, name: 'Looks
 /** Does everything, and leaves the bench to luck: a loose one here, a nest there, now and then a neat one. */
 export const CARELESS: Kind = { ...everything, name: 'Careless at the bench', bench: 'careless' }
 
-/** Does everything, and settles for whatever the page opened on. */
-export const LAZY: Kind = { ...everything, name: 'Always takes the lazy way out', bench: 'lazy' }
+/** Does everything, settles for whatever the page opened on, and has every plate filled for them. */
+export const LAZY: Kind = { ...everything, name: 'Always takes the lazy way out', bench: 'lazy', plates: 'filled' }
 
 /** Lays every box out by hand, and never turns anything over. */
 export const LAYS_AS_IT_COMES: Kind = { ...everything, name: 'Lays plates out as they come', plates: 'lazy' }
@@ -76,8 +78,17 @@ export const FILL_IT_FOR_ME: Kind = { ...everything, name: 'Fill it for me', pla
 /** Mends everything, sells on the stall, and never prints a thing that anybody orders. */
 export const IGNORES_BOXES: Kind = { ...everything, name: 'Ignores boxes altogether', plates: 'none' }
 
+/** Mends whatever anybody asks for, and that is all. What the repairs pay is all there is to live on. */
+export const ONLY_REPAIRS: Kind = { ...IGNORES_BOXES, name: 'Only does repairs', onlyRepairs: true }
+
+/** Does half of the boxes, and would like one of everything there is to buy. */
+export const HALF_THE_BOXES: Kind = { ...everything, name: 'Half the boxes, buys everything', boxes: 'half', buysEveryPrinter: true }
+
 /** Buys every printer there is room for, the day there is the money. For seeing whether the last of them has anything to do. */
 export const BUYS_EVERY_PRINTER: Kind = { ...everything, name: 'Buys every printer', buysEveryPrinter: true }
+
+/** The same, pressing “Fill it for me”, so there are more plates to find a printer for. */
+export const BUYS_AND_FILLS: Kind = { ...BUYS_EVERY_PRINTER, name: 'Buys every printer, fill it for me', plates: 'filled' }
 
 /** Never goes out for a spool that could be on the step in the morning. */
 export const ORDERS_THE_NIGHT_BEFORE: Kind = { ...everything, name: 'Orders filament the night before', ordersAhead: true }
@@ -110,7 +121,10 @@ export const STAYS_FOR_MORE: Kind = { ...everything, name: 'Stays for the next c
 export const BUILDS_THE_PLANS: Kind = { ...everything, name: 'Builds all twelve village plans', buildsPlans: true }
 
 /** The same, for somebody who does two boxes a week and lives mostly on the repairs and the stall. */
-export const BUILDS_THEM_SLOWLY: Kind = { ...BUILDS_THE_PLANS, name: 'Builds the plans on two boxes a week', takesFewBoxes: true }
+export const BUILDS_THEM_SLOWLY: Kind = { ...BUILDS_THE_PLANS, name: 'Builds the plans on two boxes a week', boxes: 'two a week' }
+
+/** Everything there is, for as long as there is any of it: the villages, the favours, the beach, the pier, the kerb, the board, the next chapter and the plans. */
+export const DOES_THE_LOT: Kind = { ...GIVES_THINGS_AWAY, name: 'Does the lot', travels: true, quests: 'first', followsChapters: true, buildsPlans: true }
 
 /** The ending, and everything it waits for. Not the same as everything anybody has to do to get there: see `whoAsks`. */
 export function storyParts(village: Village): Set<string> {

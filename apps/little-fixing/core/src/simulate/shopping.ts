@@ -38,10 +38,21 @@ type Wish = { gear: GearId } | { place: PlaceId }
 /** Somebody with only repairs and the stall to live on sees to the story first, and to getting about once that is paid for. */
 const TREATS: Wish[] = [{ gear: 'bike' }, { gear: 'travelling-printer' }]
 
+/** One of every kind of thing, and the biggest place there is, for as long as they are after any of it. */
+export function hasBoughtEverything(village: Village, save: Save, kind: Kind): boolean {
+  const has = (gear: GearId) => gear === 'small-printer' ? save.printers.filter(printer => printer.kind === 'small').length > 1 : save.gear.includes(gear)
+  return save.place === village.places.at(-1)!.id && village.gear.every(({ id }) => kind.without.includes(id) || has(id))
+}
+
+/** Somebody who lives on what the repairs pay buys what the story needs and nothing for the fun of it. */
+const NEEDED: Wish[] = [{ gear: 'backpack' }, { place: 'garage' }, { gear: 'large-printer' }, { place: 'shop' }, { place: 'works-1' }, { place: 'works-2' }]
+
 /** What they are saving up for, the next thing first. */
 function wishes(village: Village, save: Save, kind: Kind): Wish[] {
   const isCareful = kind.plates === 'none'
   const larges = save.printers.filter(printer => printer.kind === 'large').length
+  if (kind.onlyRepairs)
+    return NEEDED.filter(wish => larges === 0 || !('gear' in wish) || wish.gear !== 'large-printer')
   const list: (Wish | false)[] = [
     { gear: 'backpack' },
     // Another small one pays for itself when more is waiting than there are printers to put it on.
