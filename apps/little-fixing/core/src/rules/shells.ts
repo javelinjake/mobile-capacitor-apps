@@ -1,7 +1,10 @@
 import type { PlasticId, Save } from './types'
 import { rules } from './village'
 
-/** What the handheld itself is printed in. Sand is yours from the start. The rest are earned by playing, and never sold. */
+/**
+ * What the handheld itself is printed in. Sand is yours from the start. The rest are earned by playing, and never sold:
+ * these by printing, and four more by filling in the book (`book.ts`).
+ */
 
 export type ShellId = 'sand' | 'sea' | 'coral' | 'leaf' | 'night'
 

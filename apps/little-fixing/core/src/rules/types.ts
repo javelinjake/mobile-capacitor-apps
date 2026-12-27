@@ -1,4 +1,5 @@
 import type { Tub } from './beach'
+import type { BookSoFar } from './book'
 import type { Month } from './calendar'
 import type { OddSaid } from './odd-cards'
 import type { Part } from './part-types'
@@ -484,6 +485,8 @@ export interface Save {
   flashes: { letters: string, said: Partial<Record<string, { day: number, answer: string }>> }
   /** The puzzle of the day: how many ever, and which: the first day and the last of each run of them, counted as `daily/dates.ts` does. */
   daily: { count: number, done: [first: number, last: number][] }
+  /** The page that adds it all up, and the morning everybody came round about it. */
+  book: BookSoFar
   /** The last go you had on each game on the pier, so there is one a day. */
   goes: Partial<Record<GameId, Go>>
   /** The printer that runs off the mill at Nether Creak, by its id. Nothing until there is a wire, or when that printer has gone. */

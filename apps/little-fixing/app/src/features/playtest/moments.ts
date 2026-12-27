@@ -49,6 +49,10 @@ export const MOMENTS = {
   'boat': { name: 'The boat comes in', about: 'It’s Saturday morning, and there’s something in your bag for somebody you haven’t met. Go down to the harbour.' },
   'april': { name: 'April begins', about: 'The last month of the year, and the wettest. After this it’s May again.' },
   'friday': { name: 'A Friday at the harbour', about: 'Merrin’s over from the Skerry, and tied up at the jetty. Go down and say hello.' },
+  // The page that adds everything up.
+  'nearly-a-quarter': { name: 'Nearly a quarter of the book', about: 'One good repair and there’s a new plastic for your handheld. Press B for the notebook. The book is under the map.' },
+  'all-of-it': { name: 'The morning after all of it', about: 'There’s nothing left to fill in, and somebody’s outside. Go down, out of your front door, and along the path.' },
+  'more-now': { name: 'There’s more now', about: 'The book was full, and two more plans have gone up. Press B for the notebook. The book is under the map.' },
   // The big days, each at the thing that starts it.
   'mending-morning': { name: 'Mending Morning', about: 'You’re at the table by the café. Press A, and work out how each thing in the bags broke.' },
   'long-table': { name: 'The Long Table', about: 'You’re at the tables on the quay. Press A, and put rings under the legs until they’re level.' },

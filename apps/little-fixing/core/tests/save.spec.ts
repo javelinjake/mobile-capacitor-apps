@@ -388,6 +388,7 @@ describe('reading a stored save', () => {
       posted: [{ card: 1, day: 9 }],
       flashes: { letters: ['H'], said: {} },
       daily: { count: 1, done: [[358]] },
+      book: { counted: 'all of it', day: 3 },
       goes: { claw: { day: 3, tries: 1, won: 'the bear' } },
       wire: 3,
       leans: 'over',

@@ -1,7 +1,7 @@
 import { box, outlined, picture } from '../paint'
 import { paintPostcard } from '../postcards'
 
-/** The cork over your bed, with a place on it for a postcard from each of the twenty-four. It goes up with the first of them. */
+/** The cork over your bed, with a place on it for a postcard from each of the first twenty-four. It goes up with the first of them. */
 
 const [ACROSS, DOWN] = [6, 4]
 const CARD = { width: 4, height: 3 }
@@ -22,7 +22,9 @@ export function paintCork(names: string) {
     names.split('/').forEach((name, index) => {
       if (!name)
         return
-      const [x, y] = [2 + PLACES[index]!.x * STEP.x, 2 + PLACES[index]!.y * STEP.y]
+      // Past the last place they go up over the first, the way they do on anybody’s.
+      const spot = PLACES[index % PLACES.length]!
+      const [x, y] = [2 + spot.x * STEP.x, 2 + spot.y * STEP.y]
       box(brush, '#FFFFFF', x, y, CARD.width, CARD.height + 1)
       brush.drawImage(paintPostcard(name), x, y, CARD.width, CARD.height)
       // The pin.

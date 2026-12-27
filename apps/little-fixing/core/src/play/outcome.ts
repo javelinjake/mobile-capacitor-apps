@@ -66,6 +66,8 @@ export type Page
     | { kind: 'plans', plan?: PlanId }
     /** The chapters so far, out of the notebook. */
     | { kind: 'story' }
+    /** Everything there is, added up, out of the notebook as well. */
+    | { kind: 'book' }
     /** Somebody asking for something nobody needs, or the choice half way through it. */
     | { kind: 'quest', quest: string }
     /** Your part in a big day. `thing` is what you pressed A on, when it was not a word with whoever runs it. */

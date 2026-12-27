@@ -35,7 +35,7 @@ export const STORIES: Record<string, Story> = {
   /** Says "Not now" to everybody and never goes down the line, so that there is all of it still to do after the ending. */
   'only the story': {
     robot: { ordersByVan: true },
-    moments: ['box', 'last-free-evening', 'after-the-ticket', 'june', 'parcel', 'july', 'which-way-up', 'pier-evening', 'august', 'no-hole', 'september', 'october', 'things-that-move', 'november', 'last-piece', 'after-the-light', 'december', 'january', 'february', 'march', 'april', 'mending-morning', 'long-table', 'fete', 'regatta', 'marrow-show', 'lantern-walk', 'bonfire-night', 'longest-night', 'christmas-dinner', 'waking-the-trees', 'pancake-race', 'clocks-forward', 'egg-hunt', 'home-job', 'kerb', 'workbench'],
+    moments: ['nearly-a-quarter', 'box', 'last-free-evening', 'after-the-ticket', 'june', 'parcel', 'july', 'which-way-up', 'pier-evening', 'august', 'no-hole', 'september', 'october', 'things-that-move', 'november', 'last-piece', 'after-the-light', 'december', 'january', 'february', 'march', 'april', 'mending-morning', 'long-table', 'fete', 'regatta', 'marrow-show', 'lantern-walk', 'bonfire-night', 'longest-night', 'christmas-dinner', 'waking-the-trees', 'pancake-race', 'clocks-forward', 'egg-hunt', 'home-job', 'kerb', 'workbench'],
   },
   /** Answers its letters, reads the light by itself on dark evenings, and builds everything on the board. */
   'the other light': {

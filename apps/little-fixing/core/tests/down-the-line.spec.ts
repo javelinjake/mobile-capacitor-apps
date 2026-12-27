@@ -1,7 +1,7 @@
 import type { Save } from '../src'
 import { describe, expect, it } from 'vitest'
 import { arriving, BENCHES, canDoAgain, closeStall, copyKey, decodeSave, doAgain, find, fit, guide, hasStallToCome, isTakenAway, layOut, onTheStep, partsOf, passTime, pickUp, printCopy, printJob, runPrinters, scenes, sleepsInUntil, stallDay, village, villageCalled, villages, whatShows, whatsOn, whoElse, withSpareSquares } from '../src'
-import { everywhere, fitted, plenty, printers, questsOver, saveWith, yourHouse } from './save-with'
+import { everywhere, fitted, plenty, printers, questsOver, saveWith, withDrawings, yourHouse } from './save-with'
 
 /** What the months, the bench and the side quests ask of a village down the line, and it of them. */
 
@@ -204,11 +204,11 @@ describe('what cannot be made again', () => {
 describe('a game saved in the middle of something', () => {
   it('opens again with a print going and a print waiting on every workbench there is', () => {
     // 1. Set up: a print on the travelling printer at each bench, at home and down the line, and another lying there
-    const saves = BENCHES.map(bench => quietAtHome([], {
+    const saves = BENCHES.map(bench => withDrawings(quietAtHome([], {
       asked: ['drum-foot', 'cup-rail-caps'],
       shelf: [{ part: 'cup-rail-caps', plastic: 'PLA', bench }],
       printers: [{ id: 'travelling', kind: 'travelling', job: { part: 'drum-foot', plastic: 'TPU', bench, left: 20, takes: 40 } }],
-    }))
+    })))
 
     // 2. Do one thing: write each one down and open it again
     const opened = saves.map(save => decodeSave(village, JSON.parse(JSON.stringify(save))))
@@ -222,7 +222,7 @@ describe('a game saved in the middle of something', () => {
     // 1. Set up: seven of the eleven in, one of them wrong, a silk print for the box on its way, and Hilda met
     const done = partsOf(RATTLING).slice(0, 7)
     const start = quietAtHome(done, { rewards: ['lane-stall'], stock: { [copyKey({ item: 'cable-clips', finish: 'silk' })]: 2 }, finishes: { ...saveWith().finishes, silk: 6 }, seen: heard('much-rattling-mended', 'that-was-it'), printers: printers(1) })
-    const save = printCopy(village, { ...start, fitted: { ...start.fitted, 'drum-foot': { ...start.fitted['drum-foot']!, mistake: 'too-loose' } } }, 'printer-1', 'cup-hooks', 'stall', 'silk').save
+    const save = withDrawings(printCopy(village, { ...start, fitted: { ...start.fitted, 'drum-foot': { ...start.fitted['drum-foot']!, mistake: 'too-loose' } } }, 'printer-1', 'cup-hooks', 'stall', 'silk').save)
 
     // 2. Do one thing: write it down and open it again
     const opened = decodeSave(village, JSON.parse(JSON.stringify(save)))
