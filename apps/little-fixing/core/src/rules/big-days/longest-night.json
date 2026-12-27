@@ -25,6 +25,9 @@
     { "who": "Hilda", "room": "street", "at": [12, 16], "facing": "right", "once": "much-rattling-mended" },
     { "who": "Cyril", "room": "street", "at": [13, 16], "facing": "up", "once": "much-rattling-mended" },
     { "who": "Bea", "room": "street", "at": [14, 16], "facing": "left", "once": "much-rattling-mended" },
+    { "who": "Osk", "room": "street", "at": [16, 16], "facing": "right", "once": "nether-creak-mended" },
+    { "who": "Perpetua", "room": "street", "at": [17, 16], "facing": "left", "once": "nether-creak-mended" },
+    { "who": "Jory", "room": "street", "at": [18, 16], "facing": "up", "once": "nether-creak-mended" },
     { "who": "Bex", "room": "observatory", "at": [12, 12], "facing": "down", "isAfter": true, "onlyFor": "lit" },
     { "who": "Ida", "room": "observatory", "at": [14, 12], "facing": "down", "isAfter": true, "onlyFor": "lit" },
     { "who": "Len", "room": "observatory", "at": [15, 12], "facing": "down", "isAfter": true, "onlyFor": "lit" },
@@ -47,7 +50,10 @@
     { "who": "Ines", "room": "observatory", "at": [16, 10], "facing": "down", "isAfter": true, "onlyFor": "lit" },
     { "who": "Hilda", "room": "observatory", "at": [14, 17], "facing": "down", "isAfter": true, "onlyFor": "lit", "once": "much-rattling-mended" },
     { "who": "Cyril", "room": "observatory", "at": [15, 17], "facing": "down", "isAfter": true, "onlyFor": "lit", "once": "much-rattling-mended" },
-    { "who": "Bea", "room": "observatory", "at": [16, 17], "facing": "down", "isAfter": true, "onlyFor": "lit", "once": "much-rattling-mended" }
+    { "who": "Bea", "room": "observatory", "at": [16, 17], "facing": "down", "isAfter": true, "onlyFor": "lit", "once": "much-rattling-mended" },
+    { "who": "Osk", "room": "observatory", "at": [18, 17], "facing": "down", "isAfter": true, "onlyFor": "lit", "once": "nether-creak-mended" },
+    { "who": "Perpetua", "room": "observatory", "at": [19, 17], "facing": "down", "isAfter": true, "onlyFor": "lit", "once": "nether-creak-mended" },
+    { "who": "Jory", "room": "observatory", "at": [20, 17], "facing": "down", "isAfter": true, "onlyFor": "lit", "once": "nether-creak-mended" }
   ],
   "things": [
     { "id": "tree", "room": "street", "at": [23, 10, 1, 1], "tap": [22, 1, 4, 5], "starts": true }
