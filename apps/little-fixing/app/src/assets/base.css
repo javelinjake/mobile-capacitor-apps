@@ -181,7 +181,8 @@
     text-align: center;
     cursor: pointer;
   }
-  .lf-choice:has(:checked) {
+  .lf-choice:has(:checked),
+  .lf-choice[aria-pressed="true"] {
     background-color: var(--color-base-content);
     color: var(--color-base-100);
   }

@@ -9,14 +9,14 @@ import { LayingOut } from '@/features/board/LayingOut'
 import { MovingPicture } from '@/features/board/MovingPicture'
 import { PicturePage } from '@/features/board/PicturePage'
 import { STALL } from '@/features/board/stall-size'
-import { answersFor, asking, onTheTable, replying, SEEN, tableWords, tally, toChooseFrom, unsold } from '@/features/board/stall-words'
+import { answersFor, asking, mightBeAPresent, onTheTable, replying, SEEN, tableWords, tally, toChooseFrom, unsold } from '@/features/board/stall-words'
 import { TimeTag } from '@/features/handheld/Status'
 
 /** What you are looking at: what is going out, somebody asking, what they said to your answer, or the evening added up. */
 type Step = 'laying-out' | 'asking' | 'said' | 'over'
 
-/** With only the one sort of thing in the box there is nothing to choose, unless you had been keeping it. */
-const hasAChoice = (save: Save) => toChooseFrom(save).length > 1 || toChooseFrom(save).some(({ isOut }) => !isOut)
+/** With only the one sort of thing in the box there is nothing to choose, unless you had been keeping it, or it might be a present. */
+const hasAChoice = (save: Save) => toChooseFrom(save).length > 1 || toChooseFrom(save).some(({ key, isOut }) => !isOut || mightBeAPresent(save, key))
 
 /**
  * Saturday evening on the pier or on Pat’s step, or Wednesday in a lane down the line: what goes on the table, then three

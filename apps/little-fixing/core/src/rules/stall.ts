@@ -74,6 +74,12 @@ export function nextStallDay(save: Save): DayName | null {
   return pitchToday(save) ? dayName(save.day) : null
 }
 
+/** Pat has put the table out on the step, and has not taken it in again: that is as soon as you are done, or at ten. */
+export function isStepTableOut(save: Save): boolean {
+  const pitch = pitchToday(save)
+  return pitch?.area === 'street' && save.lastStall !== save.day && save.minute < pitch.closes
+}
+
 /** On the pier: once a week, on a Saturday, as soon as the awning has its pegs. From five until ten, unless something else is on. */
 export function stallIsOn(save: Save): boolean {
   return openPitch(save)?.area === 'pier'

@@ -1,7 +1,7 @@
 import type { Save } from '../rules/types'
 import type { Door, Room, Thing, Use } from './types'
 import { isCardDay } from '../rules/notice-board'
-import { pitchToday } from '../rules/stall'
+import { isStepTableOut } from '../rules/stall'
 import { hasGotRound, isPlanted, tooColdToSitOut } from '../story/when'
 import { allYear, rather } from './saying'
 import { tiles } from './types'
@@ -37,7 +37,6 @@ function lamp(id: string, x: number, y: number, says = 'A street lamp. It works.
 }
 
 const isStopped = (save: Save) => save.fitted['tram-lever'] === undefined
-const isStepStallOut = (save: Save) => pitchToday(save)?.area === 'street'
 const isEmpty = (save: Save) => ways.shop(save) !== null
 
 /** What is broken, and what you catch the tram from. */
@@ -51,7 +50,7 @@ const main: Thing[] = [
   { id: 'tram-window', at: tiles(24, 14, 6, 2), tap: tiles(24, 13, 6), use: look('Look in at the window', 'Rows of seats, all still facing the harbour. The driver’s end is the left one.'), when: isStopped },
   { id: 'tram-stop', at: tiles(31, 17), tap: [...tiles(30, 15, 3), ...tiles(31, 16)], use: { kind: 'tram-stop' } },
   // Outside the post office, on the Saturdays before the pier has one. Pat is beside it, so that you can see who is minding it.
-  { id: 'step-stall', at: tiles(1, 11, 2), tap: tiles(1, 10, 2), use: { kind: 'stall', village: 'street' }, when: isStepStallOut },
+  { id: 'step-stall', at: tiles(1, 11, 2), tap: tiles(1, 10, 2), use: { kind: 'stall', village: 'street' }, when: isStepTableOut },
   // In somebody else's deckchair.
   { id: 'cat', at: tiles(12, 21), use: cat.cat! },
 ]

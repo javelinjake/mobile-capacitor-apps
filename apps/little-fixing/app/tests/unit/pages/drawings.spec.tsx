@@ -21,8 +21,19 @@ describe('the page of drawings', () => {
     // 2. Do one thing: read the list
     const list = names('Drawings')
 
-    // 3. Check: three, in the order you came by them, with no gaps for the ones you have not found
-    expect(list).toEqual(['Toast rackNot made yet', 'Bee2 in the box', 'Rubber chickenNot made yet'])
+    // 3. Check: three, with no gaps for the ones you have not found, and what there is one of comes first
+    expect(list).toEqual(['Bee2 in the box', 'Toast rackNot made yet', 'Rubber chickenNot made yet'])
+  })
+
+  it('puts what somebody has had from you at the bottom, so the top is always what there is to do', () => {
+    // 1. Set up: three drawings, the first of them given to Arthur already and the last in the box
+    openPage({ kind: 'drawings' }, { save: { designs: ['toast-rack', 'bee', 'rubber-chicken'], presents: { Arthur: 5 }, stock: { 'rubber-chicken': 1 } } })
+
+    // 2. Do one thing: read the list
+    const list = names('Drawings')
+
+    // 3. Check: the one to give, the one to make, and the one that is done
+    expect(list).toEqual(['Rubber chicken1 in the box', 'BeeNot made yet', 'Toast rackArthur has one'])
   })
 
   it('puts the one you choose under your arm, and takes it back again', () => {

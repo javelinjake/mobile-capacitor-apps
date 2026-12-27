@@ -29,7 +29,7 @@ export function presentGiven(village: Village, save: Save, who: Who): Outcome | 
       return { save: after, says: [{ who, words: words.love }, ...tell(...brings.map(reward => presentsBring[reward]!))] }
     }
     case 'wrong-look': return { save: hearWish(village, after, who), says: [{ who, words: WRONG_LOOK[wishOf(village, who)!.in!] }] }
-    case 'not-theirs': return { save: after, says: [{ who, words: notTheirs(who, save.day) }] }
+    case 'not-theirs': return { save: after, says: [{ who, words: notTheirs(who, save.giving) }] }
   }
 }
 

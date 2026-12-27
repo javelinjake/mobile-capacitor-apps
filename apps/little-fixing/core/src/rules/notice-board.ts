@@ -1,11 +1,12 @@
 import type { Rng } from '@ld/utils/random/rng'
 import type { Item } from './items'
-import type { Card, FinishId, Save, Village, Who } from './types'
+import type { Card, FinishId, Part, Save, Village, Who } from './types'
 import { dayName } from './calendar'
 import { designsToPrint } from './designs'
 import { createDice } from './dice'
 import { addFinish, finishCalled, FINISHES_ARE, readCopy } from './finishes'
 import { blockOf, findItem, forSale, salePlastic } from './items'
+import { canGo } from './jobs'
 import { hasStall } from './printing'
 import { bank } from './takings'
 import { rules } from './village'
@@ -39,8 +40,13 @@ export function morningCards(village: Village, save: Save): Save {
   return cards.length === save.cards.length && cards.every((card, index) => card === save.cards[index]) ? save : { ...save, cards }
 }
 
-/** Who writes them: everybody who lives here, and nobody from down the line, who have boards of their own. */
-const writers = (village: Village): Who[] => [...new Set(village.parts.map(({ who }) => who))].sort()
+/** They have something you could have been asked about by now: Ines has not come until the ticket machine works. */
+const isAbout = (save: Save) => ({ askAt, area, needs }: Part): boolean => canGo(save, askAt ?? area) && needs.every(id => save.fitted[id])
+/**
+ * Who writes them: everybody who lives here, once you could walk up to them. A card from somebody you have never heard of would
+ * be a puzzle, and one from Ida in May would give her away. Nobody from down the line, who have boards of their own.
+ */
+const writers = (village: Village, save: Save): Who[] => [...new Set(village.parts.filter(isAbout(save)).map(({ who }) => who))].sort()
 
 /** A third of them want something special: one of your drawings, or a thing in a finish once you could have one. */
 function drawCard(village: Village, save: Save, cards: readonly Card[], id: string, dice: Rng): Card | null {
@@ -52,7 +58,7 @@ function drawCard(village: Village, save: Save, cards: readonly Card[], id: stri
   const wantsAFinish = isSpecial && hasStall(save) && (drawings.length === 0 || dice.int(0, 1) === 1)
   const inPLA = usual.filter(({ id: item }) => salePlastic(village, save, item) === FINISHES_ARE)
   const choices: readonly Item[] = wantsAFinish ? inPLA : isSpecial && drawings.length > 0 ? drawings : usual
-  const who = writers(village).filter(name => !cards.some(card => card.who === name))
+  const who = writers(village, save).filter(name => !cards.some(card => card.who === name))
   if (choices.length === 0 || who.length === 0)
     return null
   const { id: item, sells } = dice.pick(choices)

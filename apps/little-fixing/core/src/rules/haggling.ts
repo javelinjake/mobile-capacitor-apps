@@ -37,8 +37,6 @@ export interface Talker extends Copy {
   price: number
   /** What else goes if you say the right thing: a second one for them, or something for each of the people who stopped to watch. */
   others: string[]
-  /** Which of the story's customers this is: a roll, for whoever writes them to take the remainder of. */
-  roll: number
 }
 
 export interface StallDay {
@@ -114,7 +112,7 @@ export function stallDay(village: Village, save: Save): StallDay {
     const wants = kind === 'bargain' ? 1 : kind === 'unsure' ? watchers : 0
     const others = Array.from({ length: Math.min(wants, left.length) }, () => take(kind === 'bargain' && left.includes(key) ? [key] : left))
     const copy = readCopy(key)
-    talkers.push({ index: talkers.length, ...copy, kind, price: copySells(village, copy), others, roll: dice.int(0, 999) })
+    talkers.push({ index: talkers.length, ...copy, kind, price: copySells(village, copy), others })
   }
   return { talkers, quietly: left }
 }

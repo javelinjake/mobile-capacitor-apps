@@ -75,6 +75,18 @@ const notices: string[] = [
   'Marrow update: bigger.',
   'Would whoever is ringing the station and saying “choo” please ring again. Arthur enjoyed it.',
   'This space is saved for Pat.',
+  'Things that have stopped squeaking this week: four. Thank you. We know who it was.',
+  'Lost: one screw. It was holding something up. We’re about to find out what.',
+  'The lost property box is lost. If you find it, put it in the lost property box.',
+  'Slow bicycle race, Sunday. Last one home wins. Some of last year’s are still out.',
+  'Found: a spring, on the high street. It went past quite fast.',
+  'Evening class in knots. Everybody who came last week is still there.',
+  'For sale: a printer. The paper kind. It’s jammed. It’s been jammed since 2009.',
+  'Wanted: a teapot lid. Any lid. We’re past being fussy.',
+  'Swap: a left-handed mug, for the other sort.',
+  'Whoever measured the post box, please say how it did.',
+  'The jumble sale made £14. The jumble has been put back where it was found.',
+  'Free: one ladder. Collect it from the top.',
 ]
 const A_DAY = 2
 /** Until the F is back. */
@@ -86,6 +98,20 @@ export function noticesOn(save: Save): string[] {
   return hasGotRound('missing-f')(save) ? today : [LOST_AN_F, ...today.slice(1)]
 }
 export const allNotices = [LOST_AN_F, ...notices]
+
+/** What is said as you leave things with somebody: the next one each time, for as many cards as you ever see to. */
+export function leftWith(who: string, money: string, count: number, cardsDone: number): string {
+  const them = count === 1 ? 'it' : 'them'
+  const ways = [
+    `You leave ${them} with ${who}. ${money}, and the drawing pin back.`,
+    `${who}’s out. There’s a flowerpot, and there’s ${money} under the flowerpot.`,
+    `“Already?” says ${who}. It’s ${money}, out of a tin marked “Not this tin”.`,
+    `You leave ${them} on the step. ${money} comes back out through ${who}’s letterbox.`,
+    `${who} has ${money} ready, in an envelope. It says “Whoever comes” on the front.`,
+    `${who} looks at ${count === 1 ? 'it' : 'every one of them'}, and nods. ${money}, and a biscuit for the road.`,
+  ]
+  return ways[cardsDone % ways.length]!
+}
 
 export const boardWords = {
   noCards: 'Nobody’s after anything today. It’s a good morning to be a drawing pin.',

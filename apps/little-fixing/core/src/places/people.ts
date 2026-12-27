@@ -5,7 +5,7 @@ import { helpers } from '../rules/helpers'
 import { find } from '../rules/items'
 import { asksToday, canGo, isForJob } from '../rules/jobs'
 import { isPartyOn } from '../rules/party'
-import { pitchToday } from '../rules/stall'
+import { isStepTableOut, pitchToday } from '../rules/stall'
 import { hasBeenTo, isVillageOpen, villageOfPerson } from '../rules/villages'
 import { partWords } from '../story/parts'
 import { scenes } from '../story/scenes'
@@ -56,7 +56,7 @@ const days: Record<Who, Stay[]> = {
   'Pat': [
     { from: 0, room: 'post-office', spot: 'counter' },
     { from: at(17.5), room: 'allotments', spot: 'greenhouse', when: isIn('vent-clips') },
-    { from: 0, room: 'street', spot: 'stall-pat', when: isMindingTheStall('street') },
+    { from: 0, room: 'street', spot: 'stall-pat', when: all(isMindingTheStall('street'), isStepTableOut) },
   ],
   'Wren': [
     { from: 0, room: 'flats', spot: 'wren' },

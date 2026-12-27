@@ -1,10 +1,10 @@
 import type { Design } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
-import { presentPutBack, presentTaken, village, yourDesigns } from '@ld/little-fixing-core'
+import { presentPutBack, presentTaken, village } from '@ld/little-fixing-core'
 import { useState } from 'react'
 import { Icon } from '@/components/Icon'
 import { Panel } from '@/components/Panel'
-import { aboutIt, armWords, drawingsWords, given, letSlip, lookWords, madeOf, takesAndSells, whereItIs } from '@/features/drawings/words'
+import { aboutIt, armWords, drawingsWords, given, inOrder, letSlip, lookWords, madeOf, takesAndSells, whereItIs } from '@/features/drawings/words'
 import { portraitUrl } from '@/world/art/people'
 
 /** Your drawings: things nobody needs, to print for the stall or to give away. One out of the box goes under your arm from here. */
@@ -29,16 +29,16 @@ export function DrawingsPanel({ shown: { save }, style, play }: PageProps<'drawi
         ? (
             <section aria-label="Under your arm" className="lf-under-arm">
               <Icon id={underArm} />
-              <p className="min-w-0 flex-1">
+              <p className="min-w-36 flex-1">
                 <span className="block text-lg">{armWords(underArm)}</span>
                 <span className="block text-sm">Under your arm. Find whoever it’s for.</span>
               </p>
-              <button type="button" className="btn btn-outline shrink-0 px-3" onClick={() => play.act(presentPutBack, true)}>Put it back</button>
+              <button type="button" className="btn btn-outline ml-auto shrink-0 px-3" onClick={() => play.act(presentPutBack, true)}>Put it back</button>
             </section>
           )
         : null}
       <ul aria-label="Drawings" className="flex flex-col gap-1.5">
-        {yourDesigns(village, save).map(design => (
+        {inOrder(save).map(design => (
           <li key={design.id}>
             <button type="button" className="lf-wanted" onClick={() => choose(design)}>
               <Icon id={design.id} />

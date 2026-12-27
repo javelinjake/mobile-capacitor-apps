@@ -58,8 +58,10 @@
     background-color: #D3EEF6;
   }
 
+  /* The button goes under the words where there is not room for both, on a small phone or with large words. */
   .lf-under-arm {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.75rem;
     border-radius: var(--radius-field);

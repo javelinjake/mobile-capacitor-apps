@@ -10,6 +10,12 @@ const underArm = ({ giving }: Save, id: string) => giving.underArm !== null && r
 /** Somebody has one of these from you. */
 const whoHas = (save: Save, id: string): Who | undefined => wishers(village).find(who => hasHadTheirs(save, who) && wishOf(village, who)!.design === id)
 
+/** What you have one of comes first, and what somebody has had from you comes last, so the top of the page is always what there is to do. */
+export function inOrder(save: Save): Design[] {
+  const place = ({ id }: Design) => underArm(save, id) || countOf(save, id) > 0 ? 0 : whoHas(save, id) ? 2 : 1
+  return yourDesigns(village, save).sort((one, other) => place(one) - place(other))
+}
+
 /** Under its name in the list. */
 export function whereItIs(save: Save, { id }: Design): string {
   if (underArm(save, id))

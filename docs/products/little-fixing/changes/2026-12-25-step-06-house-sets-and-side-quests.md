@@ -147,9 +147,9 @@ interface Quest {
 
 On the high street by the flats, where the noticeboard always was, with cards on it from day 3. **One new card a day, two on a Thursday, three pinned at most**, and a card left for a week comes down without a word.
 
-Cards are made from things you can already print, by the dice: who, how many, and what for. "Six plant pots, blue if there is any, for a surprise. Do not tell Pat. Pat." Forty endings, twenty people. A third ask for a finish or a design. They pay a tenth more than the stall would, half as much again in a finish, and every fifth card gives a finish.
+Cards are made from things you can already print, by the dice: who, how many, and what for. "Six plant pots, blue if there is any, for a surprise. Do not tell Pat. Pat." Forty endings, twenty people. A third ask for a finish or a design. There are six ways of being paid, one after another. They pay a tenth more than the stall would, half as much again in a finish, and every fifth card gives a finish.
 
-- A card is for something you could print this minute: a thing that sells, or a drawing of yours. It never asks for what that person had from you in the first place, and the same person never has two up. In the week before there is anywhere to sell a thing, what a card asks for is what the printer's page offers.
+- A card is for something you could print this minute: a thing that sells, or a drawing of yours. It never asks for what that person had from you in the first place, and the same person never has two up. Whoever signs it is somebody you could have been asked for something by now, so nobody at the harbour writes one in May. In the week before there is anywhere to sell a thing, what a card asks for is what the printer's page offers.
 - There are two other bits of paper on it as well, different every day, so there is something to read when there are no cards.
 - What a card asks for comes out of your box, plain ones first. There is a button on it once there are enough, and before that it says how many there are.
 - It is there to be found and never a job: the line at the bottom, the bed and the calendar do not mention it. Your list of things to do before bed has one line about a card you could see to with what is in the box.
@@ -176,9 +176,9 @@ Everybody would love one thing. **You work out what from what they say and where
 
 Told apart by a hint the notebook keeps once you have heard it. After 5 presents, a spool of each finish. After 10, the stall gets bunting and one more customer. After 15, a "thank you" shelf in the post office with something from each of them. After 20, a photograph of everybody for your wall.
 
-- "Drawings" in the notebook has every drawing you have come by. Choose one out of the box there, and it goes under your arm, in the way of nothing you are carrying. Then talk to somebody: A says "Give Joyce the bee" before you press it.
+- "Drawings" in the notebook has every drawing you have come by: what there is one of first, and what somebody has had from you last. Choose one out of the box there, and it goes under your arm, in the way of nothing you are carrying. Then talk to somebody: A says "Give Joyce the bee" before you press it.
 - The right thing is theirs for good, and it stands in their place from that minute, where you can look at it. The page says where each one went, and never how many are left to give.
-- A wrong guess comes straight back, still under your arm, with one kind line, and A does not offer them that one again. The right thing in the wrong finish is told apart: they say what it should have been in.
+- A wrong guess comes straight back, still under your arm, with one kind line, their own the first time, and A does not offer them that one again. The right thing in the wrong finish is told apart: they say what it should have been in.
 - Somebody with nothing else to say lets slip what they would love, once, and only when you have a drawing to make something from. The notebook keeps their words until they have it.
 - `check` proves that each of the twenty hints points at one drawing, and at one finish or none, and that everybody's place has somewhere to stand it.
 - Nobody counts anything, there are no hearts, and nothing at the bottom of the screen ever sends you to give one.

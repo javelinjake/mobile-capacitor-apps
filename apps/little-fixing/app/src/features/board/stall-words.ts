@@ -1,6 +1,6 @@
 import type { Answer, Copy, Customer, Pitch, Sale, Save, Talker } from '@ld/little-fixing-core'
 import type { Evening } from '@/game/evening'
-import { aCopy, answer, BEST_ANSWER, copyKey, copyName, copySells, dayName, fifthOff, fill, find, findItem, finishCalled, hasStory, isSaturday, pounds, readCopy, stallSells, tellsAFriend, toPutOut, village } from '@ld/little-fixing-core'
+import { aCopy, answer, BEST_ANSWER, copyKey, copyName, copySells, dayName, fifthOff, fill, find, findItem, finishCalled, hasHadTheirs, hasStory, isDesign, isSaturday, pounds, readCopy, stallSells, tellsAFriend, toPutOut, village, wishers } from '@ld/little-fixing-core'
 
 /** The evening in words. What people say is the story’s; this puts the things and the prices in. */
 
@@ -93,8 +93,13 @@ export function toChooseFrom({ stock, keptBack }: Pick<Save, 'stock' | 'keptBack
   }).sort((one, two) => one.name.localeCompare(two.name))
 }
 
-/** Said over the list: how much there is room for, once there is more than that. */
+/** One of your drawings, while there is still somebody who has not had what they would love. Whether it is the right one is for you to work out. */
+export const mightBeAPresent = (save: Save, key: string): boolean => isDesign(village, readCopy(key).item) && wishers(village).some(who => !hasHadTheirs(save, who))
+
+/** Said over the list: that a present is easily sold, or how much there is room for once there is more than that. */
 export function roomFor(save: Save): string {
+  if (toPutOut(save).some(key => mightBeAPresent(save, key)))
+    return 'Is any of it a present? Press what you’d sooner keep, and it stays in the box.'
   const holds = stallSells(save)
   const out = toPutOut(save).reduce((sum, key) => sum + save.stock[key]!, 0)
   return out > holds ? `There’s room for ${holds}. You’ll put one of each out first.` : 'What you put out has a lot to do with who stops.'

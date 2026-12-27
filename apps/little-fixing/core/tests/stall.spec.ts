@@ -17,7 +17,7 @@ const saturday = saveWith({
   stock: { 'music-box-key': 8, 'radio-knob': 6, 'dragon-eggs': 6 },
 })
 /** Somebody holding a £22 key. A bargain hunter has their eye on a second, and there are two people behind anybody who is not sure. */
-const withAKey = (kind: CustomerKind): Talker => ({ index: 0, kind, item: 'music-box-key', price: 22, roll: 0, others: kind === 'bargain' ? ['music-box-key'] : kind === 'unsure' ? ['radio-knob', 'dragon-eggs'] : [] })
+const withAKey = (kind: CustomerKind): Talker => ({ index: 0, kind, item: 'music-box-key', price: 22, others: kind === 'bargain' ? ['music-box-key'] : kind === 'unsure' ? ['radio-knob', 'dragon-eggs'] : [] })
 const all: Answer[] = ['ticket', 'fifth-off', 'whose']
 const inTheBox = (save: Save) => Object.values(save.stock).reduce((sum, count) => sum + count, 0)
 const everySaturday = (count: number, save: Save = saturday) => Array.from({ length: count }, (_, week) => stallDay(village, { ...save, day: 6 + week * 7 }))
@@ -65,6 +65,19 @@ describe('the Saturday stall', () => {
     // 3. Check: not on a Friday, only to look at in the morning, and open at one
     expect(isOut).toEqual([false, true, true])
     expect(pages).toEqual([null, { kind: 'stall' }])
+  })
+
+  it('has no table on the step once you have packed up, or it has gone ten, and Pat has gone in', () => {
+    // 1. Set up: seven o’clock on an ordinary Saturday with no pegs, the same with the stall done, and ten o’clock
+    const table = rooms.street.things.find(({ id }) => id === 'step-stall')!
+    const evening = { ...saturday, day: 20, minute: 19 * 60, fitted: {} }
+    const saves = [evening, { ...evening, lastStall: 20 }, { ...evening, minute: 22 * 60 }]
+
+    // 2. Do one thing: look for the table, and for Pat
+    const seen = saves.map(save => [table.when!(save), whereIs(village, save, 'Pat')?.room === 'street'])
+
+    // 3. Check: both there, and then neither, so there is nothing to press where you cannot see anything
+    expect(seen).toEqual([[true, true], [false, false], [false, false]])
   })
 
   it('sells fourteen things at most, and three to five people stop to talk', () => {

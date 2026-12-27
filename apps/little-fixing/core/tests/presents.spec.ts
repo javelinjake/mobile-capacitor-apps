@@ -90,6 +90,25 @@ describe('a present', () => {
     expect(toGive(village, after, 'Mr Cole')).toBe('rubber-chicken')
   })
 
+  it('is turned down in their own words, and never in the same ones twice on one walk round the village', () => {
+    // 1. Set up: a rubber chicken, and everybody who would not love one
+    const people = wishers(village).filter(who => who !== 'Mr Cole')
+    let save = under('rubber-chicken')
+    const walkRound = (key: string) => people.map((who) => {
+      const { save: after, says } = talkTo(village, { ...save, giving: { ...save.giving, underArm: key } }, who)
+      save = after
+      return says[0]!.words
+    })
+
+    // 2. Do one thing: offer it to all of them, and then go round again with something else nobody there is after
+    const [first, second] = [walkRound('rubber-chicken'), walkRound('a-thing-nobody-wants')]
+
+    // 3. Check: nineteen different answers, each their own, and then never the same line from two people in a row
+    expect(first).toEqual(people.map(who => presentWords[who]!.notMine))
+    expect(new Set(first).size).toBe(people.length)
+    expect(second!.filter((words, index) => words === second![index + 1])).toEqual([])
+  })
+
   it('is nearly right in the wrong look, and they say what it should have been in', () => {
     // 1. Set up: a plain bee, for somebody who would like a shiny one
     const save = under('bee')

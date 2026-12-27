@@ -1,6 +1,6 @@
 import type { RoomId, Save } from '@ld/little-fixing-core'
 import type { Moment, Place, Sprite } from './types'
-import { hasGotRound, isMusicOut, openPitch, pitchToday, rooms, village } from '@ld/little-fixing-core'
+import { hasGotRound, isMusicOut, isStepTableOut, openPitch, rooms, village } from '@ld/little-fixing-core'
 import { paintFence } from '../art/kit/fences'
 import { paintSmoke } from '../art/kit/signs'
 import { paintBin, paintSignpost, paintStreetLamp, paintTramStop, streetLampGlow, streetLampLit } from '../art/kit/street-things'
@@ -168,8 +168,7 @@ const stepStall: Sprite = {
     return paintStepTable(is === 'open', goods)
   },
   now: ({ save }) => {
-    const pitch = pitchToday(save)
-    if (pitch?.area !== 'street' || save.lastStall === save.day || save.minute >= pitch.closes)
+    if (!isStepTableOut(save))
       return null
     return openPitch(save) ? ['open', ...onShow(save)].join('/') : 'later'
   },

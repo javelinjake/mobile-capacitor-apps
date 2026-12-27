@@ -201,6 +201,20 @@ describe('the stall', () => {
     expect(shown().save.keptBack).toEqual(['dragon-eggs'])
   })
 
+  it('asks before it sells the only thing in the box, when that might be a present', () => {
+    // 1. Set up: one bee in the box and nothing else, with everybody still to give something to
+    const { shown } = openStall({ 'bee in silk': 1 })
+    const asked = [heading(), screen.queryByText(/^Is any of it a present\?/) !== null]
+
+    // 2. Do one thing: keep it
+    press(/^Bee, silk/)
+
+    // 3. Check: you were asked, it is still in the box, and the stall will not open on nothing
+    expect(asked).toEqual(['What’s going out?', true])
+    expect([shown().save.stock, shown().save.keptBack]).toEqual([{ 'bee in silk': 1 }, ['bee in silk']])
+    expect(button('Open up').disabled).toBe(true)
+  })
+
   it('will not open with nothing on the table', () => {
     // 1. Set up: two sorts of thing in the box
     openStall({ 'vent-clips': 2, 'dragon-eggs': 1 })

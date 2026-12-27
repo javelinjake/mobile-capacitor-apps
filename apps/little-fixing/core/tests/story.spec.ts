@@ -423,15 +423,29 @@ describe('the tram, the stall and the boxes', () => {
   })
 
   it('have Ines at the stall once her train is in', () => {
-    // 1. Set up: a hundred different collectors, before and after the ticket machine
-    const talkers = Array.from({ length: 100 }, (_, roll) => ({ item: 'dragon-eggs', kind: 'collector' as const, roll }))
+    // 1. Set up: a collector every Saturday for ten weeks, before and after the ticket machine
+    const collector = { item: 'dragon-eggs', kind: 'collector' as const }
     const saves = [saveWith(), saveWith({ fitted: fitted('ticket-machine-gear') })]
 
     // 2. Do one thing: see who stops
-    const stops = saves.map(save => talkers.some(talker => whoStops(village, save, [talker])[0]!.name === 'Ines'))
+    const stops = saves.map(save => Array.from({ length: 10 }, (_, week) => whoStops(village, { ...save, day: 13 + week * 7 }, [collector])[0]!.name).includes('Ines'))
 
     // 3. Check: it is only her the second time
     expect(stops).toEqual([false, true])
+  })
+
+  it('take it in turns at the stall, so nobody says the same thing to you two weeks running', () => {
+    // 1. Set up: a year of Saturdays with everywhere open, and six people every time, which is as many as there ever are
+    const kinds = ['neighbour', 'bargain', 'collector', 'unsure', 'neighbour', 'collector'] as const
+    const year = Array.from({ length: 52 }, (_, week) => saveWith({ day: 13 + week * 7, open: everywhere, hasTicket: true, fitted: fitted('ticket-machine-gear') }))
+
+    // 2. Do one thing: see who stops
+    const evenings = year.map(save => whoStops(village, save, kinds.map(kind => ({ item: 'dragon-eggs', kind }))).map(({ id }) => id))
+
+    // 3. Check: nobody comes back as the same kind within the next two weeks, and all 32 have been by Christmas
+    const again = evenings.flatMap((ids, week) => ids.filter(id => [...evenings[week + 1] ?? [], ...evenings[week + 2] ?? []].includes(id)))
+    expect(again).toEqual([])
+    expect(new Set(evenings.flat()).size).toBe(customers.length)
   })
 
   it('call everything by one of its name', () => {
