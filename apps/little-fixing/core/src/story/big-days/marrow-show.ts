@@ -204,7 +204,7 @@ export const marrowShow: BigDayWords = {
     'Mrs Lall': 'I have been photographed with a vegetable. I should like four copies.',
     'Bex': 'Brian’s had a lovely time. He’s going in a pie. Don’t tell him. I’ve told him it’s a holiday.',
     'Fitz': 'We shall go home by the back path, she and I, slowly, so that people can see.',
-    'Joyce': 'It smells of autumn, doesn’t it? That’s partly the soup.',
+    'Joyce': 'It smells of September, doesn’t it? That’s partly the soup.',
     'Pat': 'I’ve had three bowls of that soup. I hear there’s a fourth.',
     'Noor': 'I’ve put the string in a drawer, and signed across the drawer.',
   },

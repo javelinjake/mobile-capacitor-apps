@@ -1,3 +1,4 @@
+import { readdirSync, readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import { partWords } from '../src/story/parts'
 import { questWords } from '../src/story/quests'
@@ -30,6 +31,21 @@ describe('something that has been going on for a while', () => {
     const wrong = said.filter(({ words }) => /since (?:Mon|Tues|Wednes|Thurs|Fri|Satur|Sun)day/.test(words))
 
     // 3. Check: there are none
+    expect(wrong).toEqual([])
+  })
+})
+
+describe('the time of year', () => {
+  it('goes by its month, and nothing has been the matter since a season', () => {
+    // 1. Set up: every word written for the village, as it is written down
+    const folder = new URL('../src/story/', import.meta.url)
+    const files = readdirSync(folder, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.ts'))
+
+    // 2. Do one thing: look for autumn, or for something that is since the spring, summer or winter
+    const wrong = files.filter(file => /\bautumn\b|since the (?:spring|summer|winter)/i.test(readFileSync(new URL(file, folder), 'utf8')))
+
+    // 3. Check: there is none
+    expect(files.length).toBeGreaterThan(50)
     expect(wrong).toEqual([])
   })
 })
