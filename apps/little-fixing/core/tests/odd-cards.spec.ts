@@ -63,6 +63,20 @@ describe('the odd card on the notice board', () => {
     expect(later).not.toBeNull()
   })
 
+  it('does not ask you again for a year, even when its turn comes round sooner', () => {
+    // 1. Set up: a week when one is up
+    const save = board({ day: 45 + 84 })
+    const { id, answers } = oddCardUp(village, save)!
+    const saidAgo = (days: number) => ({ ...save, odd: { [id]: { day: save.day - days, answer: answers[0]!.id } } })
+
+    // 2. Do one thing: see what is up if you had answered it three weeks ago, or more than a year ago
+    const up = [21, 91].map(days => oddCardUp(village, saidAgo(days))!.id)
+
+    // 3. Check: another one, and then the same one
+    expect(up[0]).not.toBe(id)
+    expect(up[1]).toBe(id)
+  })
+
   it.each(oddCards.flatMap(({ id, answers }) => answers.map(answer => [id, answer.id] as const)))('takes only what it says and pays once: %s, %s', (id, answerId) => {
     // 1. Set up: the week it is up, with plenty in the box
     const save = whenUp(id)
