@@ -206,6 +206,8 @@ Which side quests belong where goes by where you do the work, and is in `core/sr
 
 The pegboard keeps its 60 hooks and gains a row for each set.
 
+**What it does to the year.** With boxes, the villages, the beach and the pier all in, 50 games for each of 17 kinds of player (`simulate`) and all 850 reach the end, with every place opening on the day it did. Somebody who does everything plays for 4.5 hours, and the light comes back on day 46. May is 62 minutes for somebody new who does everything, and between 56 and 64 for nearly everybody else. The two ends are 45 minutes for somebody who only does what the story needs, and 76 for somebody who picks the wrong plastic every single time. Somebody who leaves every box alone gets the light back on day 47. It was day 51 before there was any more to do in your house, or anything to be had for finishing a place.
+
 ## Where
 
 - `core/src/rules/sets.ts` (what is in a set, what is done, the reward once only), `core/src/rules/rewards.ts` (what each one changes, a function each), `core/src/rules/regulars.ts` (the parcels, the window and the shelf), `core/src/rules/house.ts`, `core/src/rules/party.ts`, `core/src/play/quests.ts`, `core/src/rules/notice-board.ts`, `core/src/rules/presents.ts`.
