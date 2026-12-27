@@ -198,7 +198,7 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
     >
       <RoomFor className="lf-asked" longest={LONGEST_SMALL}><p>{small}</p></RoomFor>
       <div data-arrows className="grid">
-        <p className="self-center text-center">{pace ? soFarWords(flips) : 'Five flips, and nobody’s in a hurry.'}</p>
+        <p className="self-center text-center">{pace ? soFarWords(flips) : 'Five flips, and no hurry.'}</p>
       </div>
     </MatPage>
   )

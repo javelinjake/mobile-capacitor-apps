@@ -71,7 +71,7 @@ export const raceWords = {
   walk: 'Oh, thank goodness. I’ll walk it too. I’ve been up since five.',
   /** At the line, once everybody has walked it. */
   allWalk: 'Arthur says that it’s still a race, if you’re all late together.',
-  start: 'Attention please. The pancakes are about to depart. Would all pancakes please stay in their pans.',
+  start: 'Attention please. The pancakes are about to depart. Please keep them in their pans.',
   tooSoon: 'Not yet, love! It’s still going up!',
   chalk: 'Wait for the chalk, love! You’re very keen!',
   held: 'It comes down half in and half out, and the grip hangs on to it. Nobody saw. Well. Pat saw.',
