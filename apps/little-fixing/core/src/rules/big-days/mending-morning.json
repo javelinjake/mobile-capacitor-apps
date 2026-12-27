@@ -1,0 +1,26 @@
+{
+  "host": "Sunita",
+  "comes": [
+    { "who": "Sunita", "room": "street", "at": [15, 11], "facing": "down" },
+    { "who": "Len", "room": "street", "at": [17, 11], "facing": "down" },
+    { "who": "Mrs Lall", "room": "street", "at": [18, 12], "facing": "left" },
+    { "who": "Bex", "room": "street", "at": [9, 11], "facing": "down" },
+    { "who": "Pat", "room": "street", "at": [13, 13], "facing": "up" },
+    { "who": "Wren", "room": "street", "at": [14, 13], "facing": "up" },
+    { "who": "Marta", "room": "street", "at": [15, 13], "facing": "up" },
+    { "who": "Dev", "room": "street", "at": [17, 13], "facing": "up" }
+  ],
+  "things": [
+    { "id": "table", "room": "street", "at": [13, 12, 5, 1], "tap": [13, 11, 5, 1], "starts": true },
+    { "id": "tea", "room": "street", "at": [8, 12, 3, 1], "tap": [8, 11, 3, 1] }
+  ],
+  "prints": [{ "id": "glass-handle", "name": "A handle for Len’s magnifying glass", "plastic": "PLA", "minutes": 25 }],
+  "takes": { "minutes": 60, "seconds": 160 },
+  "ends": {
+    "all": [{ "spool": "PLA" }, { "spool": "PETG" }, { "spool": "TPU" }, { "spool": "ASA" }],
+    "most": [{ "spool": "PLA" }, { "spool": "PETG" }, { "spool": "TPU" }],
+    "half": [{ "spool": "PLA" }, { "spool": "PETG" }],
+    "some": [{ "spool": "PLA" }],
+    "few": []
+  }
+}

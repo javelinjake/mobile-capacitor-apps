@@ -1,4 +1,5 @@
 import type { AreaId, BenchId, PlaceId, Save, Seller, Village, VillageId } from '../rules/types'
+import { bigDays } from '../rules/big-days'
 import { find, isDone } from '../rules/items'
 import { canGo } from '../rules/jobs'
 import { TILES_A_SECOND } from '../rules/walk'
@@ -10,8 +11,8 @@ import distances from './distances.json'
 export type Stop = 'street' | 'harbour' | 'pier' | 'station'
 export const STOPS: Stop[] = ['street', 'harbour', 'pier', 'station']
 
-/** Somewhere to walk to by name. A `halt-` is where the railcar stops. `part-` is the broken thing itself, and `ask-` is whoever wants it mended. */
-export type Spot = 'bed' | 'step' | 'stall' | `stall-${VillageId}` | 'beach' | 'tubs' | `halt-${AreaId}` | PlaceId | Seller | `bench-${BenchId}` | `stop-${Stop}` | `part-${string}` | `ask-${string}`
+/** Somewhere to walk to by name. A `halt-` is where the railcar stops. `part-` is the broken thing itself, `ask-` is whoever wants it mended, and `big-` is where a big day is. */
+export type Spot = 'bed' | 'step' | 'stall' | `stall-${VillageId}` | 'beach' | 'tubs' | `halt-${AreaId}` | PlaceId | Seller | `bench-${BenchId}` | `stop-${Stop}` | `part-${string}` | `ask-${string}` | `big-${string}`
 
 /** Tiles walked, out of doors and in. The bike stays outside. */
 export interface Tiles {
@@ -86,6 +87,9 @@ export function areaOf(village: Village, spot: Spot): AreaId {
   const area = AREAS.find(candidate => grounds[candidate].spots[spot] || buildingOf(candidate, spot))
   if (area)
     return area
+  const bigDay = bigDays.find(({ id }) => spot === `big-${id}`)
+  if (bigDay)
+    return bigDay.area
   const part = find(village, spot.slice(spot.indexOf('-') + 1))
   return spot.startsWith('ask-') ? part.askAt ?? part.area : part.area
 }

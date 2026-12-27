@@ -40,6 +40,7 @@ function isSpot(spot: Spot, room: RoomId, { use }: Thing): boolean {
     case 'bench': return spot === `bench-${use.bench}`
     case 'tram-stop': return spot === `stop-${room}`
     case 'part': return spot === `part-${use.part}`
+    case 'big-day': return spot === `big-${use.day}`
     default: return false
   }
 }

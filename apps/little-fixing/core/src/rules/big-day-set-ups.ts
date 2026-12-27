@@ -1,0 +1,89 @@
+import type { RoomId } from '../places/types'
+import type { Patch, Reward } from './quests'
+import type { PlasticId, Who } from './types'
+import type { Direction } from './walk'
+import longTable from './big-days/long-table.json'
+import mendingMorning from './big-days/mending-morning.json'
+
+/**
+ * What each big day is made of, apart from its game and its words: who runs it, who comes and where they stand, what is put
+ * out, what you print for it and what you are given. One file a day in `rules/big-days`, and one line each in here. When it
+ * is and where is in `big-days.json`, and how to add one is in `docs/products/little-fixing/reference/adding-a-big-day.md`.
+ */
+
+/** Somebody who comes, and where they are for it. Somebody listed twice goes from the one place to the next. */
+export interface Comer {
+  who: Who
+  room: RoomId
+  at: [x: number, y: number]
+  facing: Direction
+  /** They are here from this minute of the day. Nothing means from when it opens. */
+  from?: number
+  /** They are here once you have done your part: sitting down to eat, or on the platform with the cup. */
+  isAfter?: true
+}
+
+/** Something put out for it, all that day from the morning. */
+export interface BigDayThing {
+  id: string
+  room: RoomId
+  at: Patch
+  /** What counts as a tap on it as well: the part of the picture that stands above its tiles. */
+  tap?: Patch
+  /** A on it starts your part, the same as a word with whoever runs it. */
+  starts?: true
+}
+
+/** The thing you print for it. A day with a choice to make at the printer has two or three. */
+export interface BigDayPrint {
+  id: string
+  name: string
+  plastic: PlasticId
+  minutes: number
+}
+
+export interface SetUp {
+  /** Whoever runs it. They come early, and a word with them starts it. */
+  host: Who
+  comes: Comer[]
+  things: BigDayThing[]
+  prints: BigDayPrint[]
+  /** Village minutes that go by while you do your part, and the real seconds it takes somebody, for `simulate`. */
+  takes: { minutes: number, seconds: number }
+  /** Every way it can go, the best first, and what you are given for each. */
+  ends: Record<string, Reward[]>
+  /**
+   * There is something to do in more than one place, so shutting a page is not walking off. It is over when you tell
+   * whoever runs it that you are done, or when there is nothing left to do.
+   */
+  isAllOver?: true
+  /** Nothing to play. A word with whoever runs it is all there is to do, and it goes the best way it can. */
+  hasNoPage?: true
+}
+
+const written: Record<string, unknown> = {
+  // May
+  'mending-morning': mendingMorning,
+  // June
+  'long-table': longTable,
+  // July
+  // August
+  // September
+  // October
+  // November
+  // December
+  // January
+  // February
+  // March
+  // April
+}
+
+export const setUps = written as Record<string, SetUp>
+
+/** Null for one that nobody has made anything of yet: then the day is only a name on the calendar. */
+export const setUpOf = (id: string): SetUp | null => setUps[id] ?? null
+
+const prints = Object.entries(setUps).flatMap(([day, setUp]) => setUp.prints.map(print => ({ ...print, day })))
+
+/** Something made for a big day, by its own id, and which day that is. */
+export const madeForADay = (item: string): (BigDayPrint & { day: string }) | null => prints.find(({ id }) => id === item) ?? null

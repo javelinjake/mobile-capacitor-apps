@@ -6,6 +6,7 @@ import type { Session } from '@/game/session'
 import { boxesToLay, canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, fillForMe, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, measured, nextPlateFor, onTheStep, OPENS_WITH, orderPlaced, ownPrinters, placeBought, plasticsByVan, platesLaid, plateStarted, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, standOf, stepOf, stillToPrint, thingOf, ticketBought, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
 import { expect } from 'vitest'
 import { createBeachcomber, sortTen } from './beachcomber'
+import { playTheBigDay, printForTheDay } from './big-day-hands'
 import { createHand } from './hand'
 import { createPierHand } from './pier-hand'
 
@@ -34,7 +35,7 @@ const FOR_SALE: Partial<Record<PlaceId, { room: RoomId, to?: RoomId, thing?: str
  * One that `ordersByVan` sends for its filament and waits for the morning, and only goes to a counter for what it cannot
  * pay the van for. One that `goesToTheBeach` does, some mornings, before anything else. It says "Not now" to every side
  * quest, unless it is given an `answer`: then it does all of them, and always gives the first of the two answers, or the
- * second.
+ * second. It goes to every big day it can get to, and plays it as well as its hand is good.
  */
 export interface RobotOptions {
   looksIntoThings?: boolean
@@ -102,6 +103,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       }
       case 'bedtime': return session.goToBed(sleepsInUntil(village, save()) ? 'slept-in' : 'slept')
       case 'quest': return sideQuest(page.quest)
+      case 'big-day': return playTheBigDay(session, page.day, hand)
       case 'pond': return pier.hookADuck()
       case 'claw': return pier.dropTheClaw()
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
@@ -161,7 +163,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     session.act(from => platesLaid(village, from, could ? [could, ...plates.filter(plate => plate !== could)] : lazily, printer.id))
   }
 
-  /** Jobs first, then whatever is laid out, then boxes. */
+  /** Jobs first, then anything there is to make for a big day, then whatever is laid out, then boxes. */
   function print(printer: string) {
     const before = save()
     for (const id of before.asked.filter(job => before.measured.includes(job) && stillToPrint(village, before, job) > 0)) {
@@ -172,6 +174,8 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
         return bench.layFirst(printer, id, plastic) || session.act(from => printJob(village, from, printer, id, plastic))
       }
     }
+    if (printForTheDay(session, printer))
+      return
     const plate = nextPlateFor(village, before, printer)
     if (plate)
       return session.act(from => plateStarted(village, from, printer, plate.id))

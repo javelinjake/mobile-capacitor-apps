@@ -1,6 +1,6 @@
 import type { BenchId, Delivery, PlasticId, Save, SkillId, Village, WhyNot } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { areaName, benchInUse, boxPays, canHaveAFinish, canOrder, copySells, everyPart, find, findItem, finishesLeft, FOR_THE_STALL, hasCracked, isUnsigned, madeInWords, nextStallDay, noteFor, onTheStep, onTheWay, ownPrinters, partWords, plasticsByVan, pounds, ROOM_OF, told, TRAVELLING_LIMIT, uses, weekday, whichMorning, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
+import { areaName, benchInUse, boxPays, canHaveAFinish, canOrder, copySells, everyPart, find, findItem, finishesLeft, FOR_THE_STALL, forADay, hasCracked, isUnsigned, madeInWords, nextStallDay, noteFor, onTheStep, onTheWay, ownPrinters, partWords, plasticsByVan, pounds, ROOM_OF, told, TRAVELLING_LIMIT, uses, weekday, whichMorning, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
 import { takesPlastic } from './wanted'
 
 /** What the printer page says that is not part of the story. */
@@ -19,11 +19,13 @@ export const FIRST: Record<SkillId, string> = {
 
 /** Print it, or print them. */
 export function itOrThem(village: Village, item: string): 'it' | 'them' {
-  return told.isOrAre(partWords[item]?.carry ?? findItem(village, item).name) === 'are' ? 'them' : 'it'
+  return told.isOrAre(partWords[item]?.carry ?? forADay(item)?.carry ?? findItem(village, item).name) === 'are' ? 'them' : 'it'
 }
 
 /** Who wants it, in their own words where there are any. */
 export function whoWants(village: Village, save: Save, { item, for: whoFor, box, count }: Wanted): string {
+  if (whoFor === 'day')
+    return forADay(item)!.about
   if (whoFor === 'job') {
     const { clue, who, comesFrom } = find(village, item)
     // Nobody said it. It is what you saw for yourself, at home.
@@ -39,6 +41,8 @@ export function whoWants(village: Village, save: Save, { item, for: whoFor, box,
 
 /** What else there is to know before you choose, or nothing. */
 export function andAlso(village: Village, save: Save, { item, for: whoFor, box }: Wanted): string | null {
+  if (whoFor === 'day')
+    return 'It waits by the door till then. If you never get round to it, somebody will lend you one.'
   if (whoFor === 'job')
     return hasCracked(village, save, item) ? `${save.fitted[item]!.plastic} cracked, last time.` : null
   if (!box)

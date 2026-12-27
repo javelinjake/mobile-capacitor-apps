@@ -45,6 +45,8 @@ export type Page
     | { kind: 'ending' }
     /** Somebody asking for something nobody needs, or the choice half way through it. */
     | { kind: 'quest', quest: string }
+    /** Your part in a big day. `thing` is what you pressed A on, when it was not a word with whoever runs it. */
+    | { kind: 'big-day', day: string, thing?: string }
 
 /** What a press of A gives back. */
 export interface Outcome {

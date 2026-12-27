@@ -1,5 +1,7 @@
 import type { Print, Save, Village } from './types'
 import { TUBS } from './beach'
+import { madeForADay } from './big-day-set-ups'
+import { bigDays } from './big-days'
 import { parcelOf } from './boxes'
 import { readCopy } from './finishes'
 import { everyPart } from './items'
@@ -87,7 +89,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     homeShelf: listOf(value => value === null || isText(value)),
     patsWindow: listOf(value => value === null || isText(value)),
     cards: listOf(shapeOf({ id: isText, who: isText, item: isText, count: isCount, finish: maybe(oneOf(FINISHES)), day: isCount, pays: isAmount, note: isCount })),
-    bigDays: recordOf(shapeOf({ year: isCount, place: maybe(isCount), answer: maybe(isText) })),
+    bigDays: recordOf(shapeOf({ year: isCount, went: maybe(isText), place: maybe(isCount), answer: maybe(isText), isGoing: maybe(oneOf([true])), isOver: maybe(oneOf([true])), bookmark: maybe(isText), heard: maybe(isCount), made: maybe(shapeOf({ year: isCount, item: isText })) })),
     lantern: isText,
     plans: recordOf(shapeOf({ money: isAmount, prints: isCount, day: maybe(isCount) })),
     letters: listOf(shapeOf({ id: isText, day: isCount, isRead: maybe(oneOf([true])) })),
@@ -99,7 +101,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
 /** Lets go of anything about a part this version of the game does not have, or that has gone off for good, and counts a plastic it was not told of as none. */
 export function tidy(village: Village, save: Save): Save {
   const isPart = (id: string) => everyPart(village).some(part => part.id === id)
-  const isItem = (id: string) => isPart(id) || village.everyday.some(item => item.id === id)
+  const isItem = (id: string) => isPart(id) || village.everyday.some(item => item.id === id) || madeForADay(id) !== null
   const isKnown = ({ part }: Print) => isItem(part)
   const isCopy = (key: string) => {
     const { item, finish } = readCopy(key)
@@ -131,6 +133,7 @@ export function tidy(village: Village, save: Save): Save {
     homeShelf: save.homeShelf.map(key => key !== null && isCopy(key) ? key : null),
     patsWindow: save.patsWindow.map(key => key !== null && isCopy(key) ? key : null),
     cards: save.cards.filter(({ item }) => isItem(item)),
+    bigDays: tidyBigDays(save),
   }))
 }
 
@@ -139,4 +142,10 @@ function withParcels(save: Save): Save {
   const isOut = (id: string) => [...save.shelf, ...save.carrying].some(print => print.for === id)
   const ready = save.boxes.filter(({ id, pieces }) => pieces.every(({ isDone }) => isDone) && !isOut(id))
   return ready.length > 0 ? { ...save, shelf: [...save.shelf, ...ready.map(parcelOf)] } : save
+}
+
+/** Only the big days there are, and nothing printed for one that nobody could carry to it. */
+function tidyBigDays(save: Save): Save['bigDays'] {
+  const known = Object.entries(save.bigDays).filter(([day]) => bigDays.some(({ id }) => id === day))
+  return Object.fromEntries(known.map(([id, { made, ...soFar }]) => [id, made && madeForADay(made.item)?.day === id ? { ...soFar, made } : soFar]))
 }

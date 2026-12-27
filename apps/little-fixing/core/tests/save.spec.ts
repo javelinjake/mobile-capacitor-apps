@@ -54,7 +54,12 @@ function livedIn(): Save {
     homeShelf: ['dragon-eggs', null],
     patsWindow: [null, 'dragon-eggs in silk'],
     cards: [{ id: 'card-1', who: 'Pat', item: 'gate-handle', count: 2, finish: 'silk', day: 12, pays: 14, note: 3 }],
-    bigDays: { 'mending-morning': { year: 1, place: 8 }, 'marrow-show': { year: 1, answer: 'said so' } },
+    bigDays: {
+      'mending-morning': { year: 1, went: 'eight', place: 8 },
+      'marrow-show': { year: 1, answer: 'said so' },
+      'long-table': { year: 0, heard: 1, made: { year: 1, item: 'table-rings' } },
+      'fete': { year: 1, went: 'half', isGoing: true },
+    },
     lantern: '0123'.repeat(25),
     plans: { bench: { money: 40, prints: 2 } },
     letters: [{ id: 'away-1', day: 13 }, { id: 'away-0', day: 6, isRead: true }],

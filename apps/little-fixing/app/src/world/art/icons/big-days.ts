@@ -1,0 +1,43 @@
+/** What you print for each big day, by its id in the day’s own set-up, in the order of the year. */
+export const BIG_DAY_THINGS: Record<string, readonly string[]> = {
+  // May: a grip for a glass that used to have a wooden spoon.
+  'glass-handle': [
+    '........cccc',
+    '.......cIISs',
+    '......cIIISc',
+    '......cISSSc',
+    '......cSSSsc',
+    '.....RPcSsc.',
+    '....RRr.cc..',
+    '...PRRr.....',
+    '..PRRr......',
+    '.PRRr.......',
+    'PRRr........',
+    'Rrr.........',
+  ],
+  // June: three rings out of the twelve, one leaning on the others.
+  'table-rings': [
+    '....PRRR....',
+    '...PRooRr...',
+    '...RooooR...',
+    '...RooooR...',
+    '...RRooRr...',
+    '.PRRRRRRRRr.',
+    'PRooRr.PRooR',
+    'RooooR.RoooR',
+    'RooooRRRoooR',
+    'RRooRr.RRooR',
+    '.rrrr...rrr.',
+    'wwwwwwwwwwww',
+  ],
+  // July
+  // August
+  // September
+  // October
+  // November
+  // December
+  // January
+  // February
+  // March
+  // April
+}
