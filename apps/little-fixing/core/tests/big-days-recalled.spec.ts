@@ -30,11 +30,11 @@ describe.each(each)('%s', (_, big) => {
 
     // 2. Do one thing: talk to them, and then talk to them again
     const first = mornings.map(morning => talkTo(village, morning, who))
-    const again = first.map(({ save: after }) => talkTo(village, after, who).save.bigDays[id])
+    const again = first.map(({ save: after }) => talkTo(village, after, who).says[0]!.words)
 
-    // 3. Check: it is how it went, every time, and after that nobody makes a point of it
+    // 3. Check: it is how it went, every time, and after that they have other things to say as well
     expect(new Set(first.map(({ says }) => says[0]!.words))).toEqual(new Set([[line].flat()[0]]))
-    expect(again).toEqual(first.map(({ save: after }) => after.bigDays[id]))
+    expect(again.some(words => words !== [line].flat()[0])).toBe(true)
   })
 
   it('is remembered for certain two days before the next one, once somebody has told you that it is coming', () => {

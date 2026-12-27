@@ -89,7 +89,7 @@ const canStillBeDone = (save: Save, id: string) => bigDayOn(save.day)?.id === id
 const isAnEnd = (id: string, went: string) => went in (setUpOf(id)?.ends ?? {})
 
 function writeDown(save: Save, id: string, { went, place, answer, lantern = save.lantern, told, about }: HowItWent, isGoing: boolean): Save {
-  const { heard, recalled, made, said = {} } = soFarWith(save, id)
+  const { heard, made, said = {} } = soFarWith(save, id)
   const allSaid = told && about ? { ...said, [told]: [...(said[told] ?? []).filter(each => each !== about), about] } : said
   const who = [...new Set([...haveToldYou(save, id), ...told ? [told] : []])]
   const kept: BigDaySoFar = {
@@ -99,7 +99,6 @@ function writeDown(save: Save, id: string, { went, place, answer, lantern = save
     ...(answer === undefined ? {} : { answer }),
     ...(isGoing ? { isGoing: true as const } : {}),
     ...(heard === undefined ? {} : { heard }),
-    ...(recalled === undefined ? {} : { recalled }),
     ...(who.length > 0 ? { told: { year: yearOf(save.day), who } } : {}),
     ...(Object.keys(allSaid).length > 0 ? { said: allSaid } : {}),
     ...(made ? { made } : {}),
