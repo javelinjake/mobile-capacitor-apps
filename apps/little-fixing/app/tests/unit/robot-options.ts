@@ -10,7 +10,8 @@ import type { Hand } from './hand'
  * misses a kerb day, or anything in the skip. One that `givesThings` sees to the notice board, and makes everybody what they
  * would love. It says "Not now" to every side quest, unless it is given an `answer`: then it does all of them, and always
  * gives the first of the two answers, or the second. It goes to every big day it can get to, and plays it as well as its hand
- * is good. One that `buildsPlans` stays on after the light and sees to the board in the post office.
+ * is good. One that `buildsPlans` stays on after the light and sees to the board in the post office. One that is
+ * `tooBusyForStrangers` puts a letter from away in a drawer, and mends nothing for whoever wrote it.
  */
 export interface RobotOptions {
   looksIntoThings?: boolean
@@ -22,4 +23,5 @@ export interface RobotOptions {
   goesToTheBeach?: boolean
   buildsPlans?: boolean
   givesThings?: boolean
+  tooBusyForStrangers?: boolean
 }

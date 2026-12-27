@@ -44,7 +44,7 @@ export const STORIES: Record<string, Story> = {
     moments: ['puzzle', 'plans-board', 'from-away', 'half-a-slide', 'all-the-plans', 'letter', 'postcard', 'other-light', 'boat', 'friday'],
   },
   'everything there is': {
-    robot: { answer: 0, goesDownTheLine: true, goesToTheBeach: true },
+    robot: { answer: 0, goesDownTheLine: true, goesToTheBeach: true, tooBusyForStrangers: true },
     moments: ['tide-line', 'belt', 'side-quests', 'railcar', 'much-rattling', 'nether-creak', 'ferry', 'flag', 'mill-wheel', 'great-wobbling', 'cable-car', 'wobbling-last'],
     // The last village is more than anybody gets through before the light is on.
     playsOn: true,
