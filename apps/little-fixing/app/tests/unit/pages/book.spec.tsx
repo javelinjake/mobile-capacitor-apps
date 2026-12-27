@@ -67,6 +67,24 @@ describe('the book', () => {
     expect(screen.getByText('There’s a new puzzle in the tin every day.')).toBeDefined()
   })
 
+  it('can be read down with the arrows as soon as it is open', () => {
+    // 1. Set up: the page just opened, with nothing on it picked
+    openPage({ kind: 'book' }, { save: JUNE })
+    const page = screen.getByRole('dialog')
+    const reads = page.querySelector('.lf-more')!
+
+    // 2. Do one thing: down twice and up once, and then down again on a button
+    fireEvent.keyDown(page, { key: 'ArrowDown' })
+    fireEvent.keyDown(page, { key: 'ArrowDown' })
+    const after = reads.scrollTop
+    fireEvent.keyDown(page, { key: 'ArrowUp' })
+    fireEvent.keyDown(screen.getByRole('button', { name: 'Close' }), { key: 'ArrowDown' })
+
+    // 3. Check: it went down, and half of the way back, and a button is left to itself
+    expect(after).toBeGreaterThan(0)
+    expect(reads.scrollTop).toBe(after / 2)
+  })
+
   it('puts what is new at the top once it has been full, and says where to go for it', () => {
     // 1. Set up: somebody who had all of it before the last two plans went up
     const save = played('more-now')
