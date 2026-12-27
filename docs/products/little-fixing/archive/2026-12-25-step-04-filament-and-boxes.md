@@ -1,9 +1,9 @@
 # Step 4: filament and boxes
 
-Status: building
+Status: built
 Size: large
 Priority: 5
-Summary: Filament comes from a shop today or on the doorstep tomorrow. Online orders come as boxes of several things, and filling the plate well gets a box done in far less time. All of it is built, and it wants a playtest.
+Summary: Filament comes from a shop today or on the doorstep tomorrow. Online orders come as boxes of several things, and filling the plate well gets a box done in far less time.
 
 From the owner, 25 December 2026: "you have to go to the local village to go and buy new filament or order online, things like that and then it arrives the next day."
 
@@ -177,35 +177,35 @@ Upgrade from version 1 (`rules/upgrades.ts`): waiting orders go into boxes of up
 
 ## What the simulator says
 
-`pnpm simulate 200`, with the side quests, Much Rattling, the beach and the pier's games all in: 200 games for each of 17 kinds of player. All 3,400 reach the end. These are from before the rest of your house and the place rewards, which add a few minutes to every line; step 6 has the numbers with them in.
+`pnpm simulate 200`, with everything that is in the game so far: your house, side quests, Much Rattling, the beach, the pier's games, kerb day and the big days. 200 games for each of 18 kinds of player, and all 3,600 reach the end.
 
 | Player | Hours | The light | Boxes | Money that comes in |
 | --- | --- | --- | --- | --- |
-| Does everything, and packs well | 4.4 | day 46 | packed the good way | £9,724 |
-| Lays plates out as they come | 4.5 | day 47 | laid out, never turned | £9,508 |
-| Fill it for me | 3.8 | day 47 | one press | £9,788 |
-| Ignores boxes altogether | 3.3 | day 51 | none | £3,217 |
+| Does everything, and packs well | 4.8 | day 46 | packed the good way | £9,919 |
+| Lays plates out as they come | 4.9 | day 46 | laid out, never turned | £9,842 |
+| Fill it for me | 4.2 | day 47 | one press | £10,096 |
+| Ignores boxes altogether | 3.5 | day 47 | none | £3,058 |
 
-- **Nobody is held up.** Every place opens in its month for all 17: the harbour on day 6, the pier on day 16, the works on day 29. With no boxes the light comes back on day 51, two days into December and inside the three days we allow.
-- **The game is 4.4 hours and not 3.7**, for somebody who lays every plate out by hand: the laying out is what is new. With "Fill it for me" it is 3.8. May, for somebody new, is 52 to 60 minutes, and 72 for somebody who picks the wrong plastic every time.
-- **Packing well does not pay more**, because it is how many boxes come that says how much there is to earn, and a small plate is quick enough for them either way. What it gives back is printers: somebody who packs well has the last printer in the shop free one day in three, and somebody who never does, but presses "Fill it for me", has it free one day in thirty. That is what the side quests, the presents and the villages will want it for. If playtests say it feels like nothing, the place to put something is `finished` in `rules/boxes.ts`.
+- **Nobody is held up.** Every place opens in its month for all 18: the harbour on day 6, the pier on day 16, the works on day 29. With no boxes the light comes back a day later.
+- **Laying the plates out is more than half an hour of the game** for somebody who does it by hand. When the boxes went in, that made 3.7 hours into 4.4, and the rest has come since. May, for somebody new who reads everything, is 65 to 73 minutes, 52 for somebody who does only what the story needs, and 85 for somebody who picks the wrong plastic every time.
+- **Packing well does not pay more**, because it is how many boxes come that says how much there is to earn, and a small plate is quick enough for them either way. What it gives back is printers: somebody who packs well has the last printer in the shop free one day in four, and somebody who presses "Fill it for me" has it free one day in fifty. That is what the side quests, the presents and the villages will want it for. If playtests say it feels like nothing, the place to put something is `finished` in `rules/boxes.ts`.
 
 How often each printer has something on, the busiest first:
 
 | Player | Box room, 2 | Garage, 3 | Your shop, 4 | Bay 2, 6 | Bay 3, 7 |
 | --- | --- | --- | --- | --- | --- |
-| Does everything | 100 69 | 88 60 41 | 99 90 88 67 | 93 85 83 63 43 40 | never buys it |
-| Fill it for me | 100 100 | 89 85 72 | 100 100 99 97 | 99 99 98 92 89 81 | never buys it |
-| Buys every printer | 100 65 | 88 60 41 | 99 90 87 70 | a day at most | 93 83 80 62 35 21 15 |
+| Does everything | 100 78 | 90 61 38 | 99 92 89 76 | 93 90 84 61 53 33 | never buys it |
+| Fill it for me | 100 100 | 90 85 70 | 100 99 99 98 | 99 98 98 92 91 82 | never buys it |
+| Buys every printer | 100 77 | 90 61 38 | 99 92 89 79 | a day at most | 93 84 81 62 35 22 17 |
 
 Money that comes in, a month at a time, in pounds:
 
 | | May | June | July | August | September | October | November | In all |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Does everything, now | 549 | 899 | 1,455 | 1,578 | 2,035 | 2,104 | 1,105 | 9,724 |
+| Does everything, now | 571 | 888 | 1,462 | 1,663 | 2,069 | 2,155 | 1,111 | 9,919 |
 | The same, before boxes | 392 | 700 | 1,218 | 1,891 | 2,641 | 3,379 | 1,550 | 11,771 |
 
-To the end of August, which is as long as there is a place to save for, it is 7% more than it was. After that it is less, and so is what there is to buy: £3,300 or so goes on places and printers now, and it was £6,000 when there were 24 to fill. What is left over at the end is about the same.
+To the end of August, which is as long as there is a place to save for, it is 9% more than it was. After that it is less, and so is what there is to buy: £3,300 or so goes on places and printers now, and it was £6,000 when there were 24 to fill. What is left over at the end is about the same. It has nothing to go on until the twelve plans in step 10.
 
 **Eleven repairs pay more than they did**, so that somebody who never prints a box can still pay for what the story needs in time: net floats £50 (was £30), crane switch £30 (18), reel handle £32 (20), salt shaker lid £16 (10), queue post tops £24 (14), tide clock hand £38 (24), hose joint £26 (14), water butt tap £30 (16), hive spacers £38 (22), hive roof catch £22 (14) and seed drill wheel £44 (26).
 
@@ -233,6 +233,8 @@ To the end of August, which is as long as there is a place to save for, it is 7%
 - A plate in a finish is all for the stall, uses the lumps first, and never has more on it than there are prints.
 - A repair that could snap for want of being turned the right way up never shares a plate.
 - Every box drawn in 200 mornings, after the first, is quicker packed well than packed lazily.
+- A large box is five to seven kinds of thing, and never the same as any of the ten before it.
+- Everybody who orders writes once before anybody writes twice.
 - "Fill it for me" always gets every piece on, and is never neat unless it happens to be as quick.
 - Bex and Dev only start plates you laid out, in the order you laid them.
 - A version 1 save with orders waiting, on printers, on the shelf and in your hands comes through with the same money to come.
