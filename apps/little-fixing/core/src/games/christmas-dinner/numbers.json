@@ -1,0 +1,18 @@
+{
+  "crackers": 5,
+  "tugs": 3,
+  "groansFor": { "roof": 5, "groans": 3 },
+  "jokes": [
+    { "id": "stamp", "who": "Pat" },
+    { "id": "tram", "who": "Len" },
+    { "id": "printer", "who": "Dev" },
+    { "id": "music-box", "who": "Mrs Lall" },
+    { "id": "fish", "who": "Wren" },
+    { "id": "marrow", "who": "Fitz" },
+    { "id": "bees", "who": "Joyce" },
+    { "id": "lobster", "who": "Mags" },
+    { "id": "train", "who": "Arthur" },
+    { "id": "breakfast", "who": "Ida" }
+  ],
+  "novelties": ["comb", "frog", "tape", "spanner", "moustache", "die", "glass", "ring", "whistle", "puzzle"]
+}

@@ -1,0 +1,36 @@
+{
+  "host": "Sunita",
+  "comes": [
+    { "who": "Sunita", "room": "cafe", "at": [9, 5], "facing": "left" },
+    { "who": "Arthur", "room": "cafe", "at": [11, 4], "facing": "left" },
+    { "who": "Mrs Lall", "room": "cafe", "at": [2, 2], "facing": "down" },
+    { "who": "Joyce", "room": "cafe", "at": [3, 4], "facing": "down" },
+    { "who": "Len", "room": "cafe", "at": [4, 4], "facing": "down" },
+    { "who": "Ida", "room": "cafe", "at": [0, 5], "facing": "right" },
+    { "who": "Marta", "room": "cafe", "at": [1, 6], "facing": "up" },
+    { "who": "Wren", "room": "cafe", "at": [2, 6], "facing": "up" },
+    { "who": "Fitz", "room": "cafe", "at": [3, 6], "facing": "up" },
+    { "who": "Bex", "room": "cafe", "at": [4, 6], "facing": "right" },
+    { "who": "Pat", "room": "cafe", "at": [6, 6], "facing": "left" },
+    { "who": "Mags", "room": "cafe", "at": [7, 6], "facing": "up" },
+    { "who": "Dov", "room": "cafe", "at": [8, 6], "facing": "up" },
+    { "who": "Dev", "room": "cafe", "at": [1, 2], "facing": "down" },
+    { "who": "Noor", "room": "cafe", "at": [4, 8], "facing": "up" },
+    { "who": "Kit", "room": "cafe", "at": [11, 1], "facing": "left" },
+    { "who": "Mr Cole", "room": "cafe", "at": [4, 2], "facing": "down" },
+    { "who": "Olwen", "room": "cafe", "at": [11, 5], "facing": "left" },
+    { "who": "Ines", "room": "cafe", "at": [0, 3], "facing": "right" },
+    { "who": "Tomasz", "room": "cafe", "at": [6, 0], "facing": "down" }
+  ],
+  "things": [
+    { "id": "table", "room": "cafe", "at": [4, 5, 5, 1], "starts": true }
+  ],
+  "prints": [{ "id": "dinner-hats", "name": "Paper hats, not made of paper", "plastic": "PLA", "minutes": 40 }],
+  "takes": { "minutes": 75, "seconds": 150 },
+  "ends": {
+    "roof": [{ "finish": "silk" }],
+    "groans": [{ "spool": "PETG" }],
+    "sense": [{ "stamps": 2 }],
+    "left": []
+  }
+}

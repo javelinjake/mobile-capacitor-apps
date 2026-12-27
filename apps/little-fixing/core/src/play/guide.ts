@@ -29,7 +29,9 @@ import { partWords } from '../story/parts'
 import { questWords } from '../story/quests'
 import { isOrAre, onThatDay, untilWhen } from '../story/told'
 import { lit, seen, today } from '../story/when'
-import { canGetTo, dayOut, goHome, isDownTheLine, isOnThisSide, untilItGoes } from './down-the-line'
+import { capital } from '../words'
+import { bigDayLater, toTheBigDay } from './big-days'
+import { canGetTo, dayOut, goHome, isDownTheLine, isOnThisSide, itsRailcar, untilItGoes } from './down-the-line'
 import { jobState } from './job-state'
 import { kerbToday, toTakeApart } from './kerb'
 import { letterWaiting } from './letters'
@@ -60,8 +62,6 @@ export interface Next {
   /** Nothing to walk to when all there is to do is wait. */
   to: Goal | null
 }
-
-const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 
 /** The minute the first print of a job will be done. */
 const readyAt = (save: Save, id: string) => save.minute + Math.min(...save.printers.flatMap(({ job }) => job && printsOn(job).some(isForJob(id)) ? [job.left] : []))
@@ -157,7 +157,7 @@ export function isStuck(village: Village, save: Save, id: string): boolean {
 const BED: Next = { words: 'Bed, whenever you like', to: { room: 'bedroom', thing: 'bed' } }
 
 /**
- * The next thing to do. The job you asked to be shown comes first, then whatever is nearest to finished, then parcels,
+ * The next thing to do. The job you asked to be shown comes first, then a big day while it is on, then whatever is nearest to finished, then parcels,
  * then the next part of the story, then somebody who has something to ask, then a side quest you have said yes to, then
  * what sells, then somebody with a new one. Only a suggestion: nothing waits for it. `here` is the room you are in, which
  * matters at night, and down the line: whatever can be done without an hour on the railcar comes before anything that cannot.
@@ -176,6 +176,13 @@ export function guide(village: Village, save: Save, following: string | null = n
   // The one night nobody wants to hear about boxes.
   if (today('lens-gear')(village, save))
     return BED
+  // It is on for an hour or three, once a year, and everything else is still here afterwards.
+  const bigDay = toTheBigDay(village, save)
+  if (bigDay && isOnThisSide(village, save, here, bigDay.to))
+    return bigDay
+  // All that is left of it is an hour away, and there is something going there.
+  if (bigDay && !isDownTheLine(here) && canGetTo(village, save, here, bigDay.to))
+    return { ...bigDay, to: itsRailcar(here) }
   const jobs = repairsIn(village, save).filter(id => !isStuck(village, save, id)).sort((a, b) => ORDER.indexOf(jobState(save, a)) - ORDER.indexOf(jobState(save, b)))
   const nearJob = jobs.map(id => nextFor(village, save, id)).find(({ to }) => isOnThisSide(village, save, here, to))
   if (nearJob)
@@ -283,6 +290,10 @@ function whileYouWait(village: Village, save: Save, stuck: Next[], isLate: boole
   const atHome = waitingAtHome(village, save)
   if (atHome)
     return { words: `Have a look at ${partWords[atHome]!.thing}, ${partWords[atHome]!.where}`, to: { room: ROOM_OF[atHome]!, thing: thingOf(atHome, save) } }
+  // It is on later today. Any stall left by now is an hour down the line, and it comes round again a good deal sooner.
+  const bigDayToCome = bigDayLater(save)
+  if (bigDayToCome)
+    return bigDayToCome
   if (stall)
     return stall
   // Not a day to go off on the railcar, and not one when nobody needs you.

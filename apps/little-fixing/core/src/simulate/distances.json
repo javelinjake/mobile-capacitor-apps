@@ -11,7 +11,7 @@
   "street": {
     "size": [44, 24],
     "ways": { "home": [0, 14], "allotments": [12, 0], "harbour": [43, 14], "works": [32, 0] },
-    "spots": { "stop-street": [36, 16], "beach": [13, 23], "kerb-cafe": [10, 10], "kerb-flats": [33, 10], "kerb-cottage": [17, 10], "kerb-shop": [37, 10], "kerb-lane": [5, 7], "skip": [39, 11] },
+    "spots": { "stop-street": [36, 16], "stall-street": [8, 11], "board": [32, 10], "beach": [13, 23], "kerb-cafe": [10, 10], "kerb-flats": [33, 10], "kerb-cottage": [17, 10], "kerb-shop": [37, 10], "kerb-lane": [5, 7], "skip": [39, 11] },
     "buildings": [
       { "name": "The post office", "door": [10, 8], "inside": 9, "holds": ["Pat", "part-parcel-scale-feet"] },
       { "name": "The Chipped Mug", "door": [17, 8], "inside": 9, "holds": ["part-cup-hooks", "part-steam-tap-knob", "part-table-foot", "part-book-rings"] },
@@ -71,6 +71,24 @@
     "buildings": [
       { "name": "The tea room", "door": [15, 6], "inside": 9, "holds": ["part-cup-rail-caps", "part-teapot-lid-ring"] },
       { "name": "The clock tower", "door": [24, 6], "inside": 18, "holds": ["part-window-wedges", "part-ear-trumpet", "part-bell-rope-guide", "part-bell-clapper-collar"] }
+    ]
+  },
+  "nether-creak": {
+    "size": [42, 26],
+    "ways": {},
+    "spots": { "halt-nether-creak": [5, 6], "bench-nether-creak": [3, 11], "part-ferry-bell-bracket": [11, 11], "part-ferry-winder": [13, 11], "part-oar-collar": [13, 12], "part-shutter-dog": [12, 6], "part-sluice-handle": [28, 6], "part-mill-wheel-paddles": [29, 6], "part-flag-clips": [32, 6] },
+    "buildings": [
+      { "name": "The ferry house", "door": [11, 6], "inside": 9, "holds": ["part-bobbin-ends", "part-loom"] },
+      { "name": "The mill", "door": [35, 6], "inside": 10, "holds": ["part-butter-churn", "part-mill-wheel"] }
+    ]
+  },
+  "great-wobbling": {
+    "size": [42, 24],
+    "ways": {},
+    "spots": { "halt-great-wobbling": [5, 6], "bench-great-wobbling": [21, 15], "part-table-feet": [19, 12], "part-handrail-joints": [29, 10], "part-snow-shovel-edge": [11, 6], "part-telescope-clamp": [18, 15], "part-cable-car-strap": [39, 6], "part-stilt-braces": [26, 15], "part-cable-car": [33, 6] },
+    "buildings": [
+      { "name": "The Spirit Level", "door": [21, 6], "inside": 9, "holds": ["part-coat-hooks", "part-cocoa-tap", "part-picnic-box-latch"] },
+      { "name": "The cable car", "door": [36, 6], "inside": 30, "holds": ["part-ski-lift-gate"] }
     ]
   }
 }

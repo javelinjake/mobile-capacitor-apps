@@ -1,28 +1,63 @@
-import type { Answer, Pitch, Save } from '@ld/little-fixing-core'
+import type { Answer, Customer, Pitch, Save } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
+import type { Spot } from '@/features/board/stall-words'
 import type { Evening } from '@/game/evening'
-import { copyKey, fifthOff, hasStory, pitchToday, pounds, stallClosed, village, whoMinds } from '@ld/little-fixing-core'
+import { copyKey, keepBack, onTheTableTonight, openPitch, pitchToday, pounds, stallClosed, village, whoMinds } from '@ld/little-fixing-core'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
+import { LayingOut } from '@/features/board/LayingOut'
 import { MovingPicture } from '@/features/board/MovingPicture'
 import { PicturePage } from '@/features/board/PicturePage'
 import { STALL } from '@/features/board/stall-size'
-import { asking, onTheTable, replying, SEEN, tableWords, tally, unsold } from '@/features/board/stall-words'
+import { answersFor, asking, mightBeAPresent, onTheTable, replying, SEEN, tableWords, tally, toChooseFrom, unsold } from '@/features/board/stall-words'
 import { TimeTag } from '@/features/handheld/Status'
 
-/** What you are looking at: somebody asking, what they said to your answer, or the evening added up. */
-type Step = 'asking' | 'said' | 'over'
+/** What you are looking at: what is going out, somebody asking, what they said to your answer, or the evening added up. */
+type Step = 'laying-out' | 'asking' | 'said' | 'over'
 
-/** Saturday evening on the pier, or Wednesday in a lane down the line: three or four people, one at a time, and three things you can say to them. */
+/** With only the one sort of thing in the box there is nothing to choose, unless you had been keeping it, or it might be a present. */
+const hasAChoice = (save: Save) => toChooseFrom(save).length > 1 || toChooseFrom(save).some(({ key, isOut }) => !isOut || mightBeAPresent(save, key))
+
+/**
+ * Saturday evening on the pier or on Pat’s step, or Wednesday in a lane down the line: what goes on the table, then three
+ * to five people, one at a time, and four things you can say to them.
+ */
 export function StallPanel({ shown: { save }, style, play }: PageProps<'stall'>) {
-  const [evening, setEvening] = useState(() => play.stall.tonight(save))
-  const [step, setStep] = useState<Step>('asking')
+  const [step, setStep] = useState<Step>(() => openPitch(save) && !play.stall.hasBegun(save) && hasAChoice(save) ? 'laying-out' : 'asking')
+  const [evening, setEvening] = useState(() => step === 'laying-out' ? null : play.stall.tonight(save))
   const main = useRef<HTMLButtonElement>(null)
   // The button you pressed has gone, and whoever is not using a finger would be left nowhere.
   useEffect(() => {
-    if (step !== 'asking')
+    if (step === 'said' || step === 'over')
       main.current?.focus()
   }, [step])
+
+  const area = pitchToday(save)?.area ?? 'pier'
+  if (step === 'laying-out') {
+    const isNothingOut = toChooseFrom(save).every(({ isOut }) => !isOut)
+    const openUp = () => {
+      setEvening(play.stall.tonight(save))
+      setStep('asking')
+    }
+    return (
+      <PicturePage
+        name="stall"
+        title="What’s going out?"
+        style={style}
+        onClose={play.closePage}
+        picture={<Stall save={save} area={area} table={onTheTableTonight(save).sort()} />}
+        note={isNothingOut ? 'One thing, at least. They’ll only look at the table.' : null}
+        footer={(
+          <>
+            <button type="button" className="btn btn-outline px-3" onClick={play.closePage}>Not yet</button>
+            <button type="button" className="btn btn-primary flex-1" disabled={isNothingOut} onClick={openUp}>Open up</button>
+          </>
+        )}
+      >
+        <LayingOut save={save} onChange={key => play.act(before => ({ save: keepBack(before, key), says: [] }), true)} />
+      </PicturePage>
+    )
+  }
 
   if (!evening)
     return <Shut style={style} onClose={play.closePage} />
@@ -44,7 +79,7 @@ export function StallPanel({ shown: { save }, style, play }: PageProps<'stall'>)
     isSpoken: true,
     style,
     onClose: play.closePage,
-    picture: <Stall save={save} evening={evening} at={at} step={step} area={pitchToday(save)?.area ?? 'pier'} />,
+    picture: <Tonight save={save} evening={evening} at={at} step={step} area={area} />,
   }
 
   if (step === 'over' || !talker || !customer)
@@ -71,7 +106,6 @@ export function StallPanel({ shown: { save }, style, play }: PageProps<'stall'>)
 
   const { says, does } = asking(customer, talker)
   const say = (answer: Answer) => goOn(play.stall.withAnswer(evening, save, answer), 'said')
-  const isSomebodys = hasStory(village, talker.item)
   return (
     <PicturePage
       {...page}
@@ -79,11 +113,9 @@ export function StallPanel({ shown: { save }, style, play }: PageProps<'stall'>)
       title={`“${says}”`}
       footer={(
         <div className="grid w-full grid-cols-2 gap-2">
-          <button type="button" className="btn btn-primary px-2" onClick={() => say('ticket')}>{`Keep to ${pounds(talker.price)}`}</button>
-          <button type="button" className="btn btn-primary px-2" onClick={() => say('fifth-off')}>{`Call it ${pounds(fifthOff(talker.price))}`}</button>
-          <button type="button" className="btn btn-accent col-span-2 px-2" disabled={!isSomebodys} onClick={() => say('whose')}>
-            {isSomebodys ? 'Tell them whose it was' : 'This was never anybody’s'}
-          </button>
+          {answersFor(talker).map(({ says: answer, words, isNoUse }) => (
+            <button key={answer} type="button" className="btn btn-primary px-1" disabled={isNoUse} onClick={() => say(answer)}>{words}</button>
+          ))}
         </div>
       )}
     >
@@ -130,15 +162,20 @@ function Shut({ style, onClose }: { style: PageParts['style'], onClose: () => vo
 }
 
 /** They hold it up while they ask. Once you have answered it is theirs, or back on the table. */
-function Stall({ save, evening, at, step, area }: { save: Save, evening: Evening, at: number, step: Step, area: Pitch['area'] }) {
+function Tonight({ save, evening, at, step, area }: { save: Save, evening: Evening, at: number, step: Step, area: Pitch['area'] }) {
   const customer = step === 'over' ? null : evening.people[at] ?? null
   const held = step === 'asking' && customer ? at : null
   const table = useMemo(() => onTheTable(evening, held), [evening, held])
-  const holds = held === null ? null : copyKey(evening.stall.talkers[held]!)
+  return <Stall save={save} area={area} table={table} customer={customer} holds={held === null ? null : copyKey(evening.stall.talkers[held]!)} />
+}
+
+function Stall({ save, area, table, customer = null, holds = null }: { save: Save, area: Pitch['area'], table: Spot[], customer?: Customer | null, holds?: string | null }) {
+  // By what is on it, or a new list of the same things would paint it all again.
+  const spots = JSON.stringify(table)
   const getPaint = useCallback(async () => {
     const { stallPictures } = await import('@/features/board/villages')
-    return stallPictures[area]!({ save, table, customer, holds })
-  }, [save, table, customer, holds, area])
+    return stallPictures[area]!({ save, table: JSON.parse(spots) as Spot[], customer, holds })
+  }, [save, spots, customer, holds, area])
   return (
     <>
       <MovingPicture {...STALL} label={`${SEEN[area]} On the table: ${tableWords(table)}`} getPaint={getPaint} />

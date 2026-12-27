@@ -34,6 +34,10 @@ export interface OtherVillage {
     reward: string
     /** Only where the reward is a stall. Times are minutes since midnight. */
     stall?: { day: DayName, opens: number, closes: number }
+    /** Only where the reward is power: what the printer on the end of the wire takes over anything, out of 100. */
+    printerTakes?: number
+    /** Only where the reward is the post: when it gets to your step, the same evening. Minutes since midnight. */
+    postComes?: number
   }
 }
 

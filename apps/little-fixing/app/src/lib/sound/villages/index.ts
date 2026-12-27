@@ -4,15 +4,21 @@ import type { Voice } from '../people'
 import type { PlaceSound } from '../places'
 import type { Roof } from '../rain'
 import type { VillageSound } from './types'
+import { greatWobbling } from './great-wobbling'
 import { muchRattling } from './much-rattling'
+import { netherCreak } from './nether-creak'
 
-/** The villages down the line. A new one is a file like the others, and a line in each of these. */
-const ALL: Record<VillageId, VillageSound> = {
+/** The villages down the line. A new one is a file like the others, and a line in each of these. Whose voices they are is checked in the second. */
+const ALL: Record<VillageId, Omit<VillageSound, 'voices'>> = {
   'much-rattling': muchRattling,
+  'nether-creak': netherCreak,
+  'great-wobbling': greatWobbling,
 }
 
 export const villageVoices: Record<VillagePerson, Voice> = {
   ...muchRattling.voices,
+  ...netherCreak.voices,
+  ...greatWobbling.voices,
 }
 
 const each = Object.entries(ALL)

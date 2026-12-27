@@ -7,12 +7,14 @@ import { hasHeard, newsAtHome } from '../rules/house'
 import { hasCracked } from '../rules/jobs'
 import { aboutWhat } from '../rules/letters'
 import { isAfterTheLight } from '../rules/other-light'
+import { hasStepStall } from '../rules/printing'
 import { broughtBy } from '../rules/regulars'
-import { isStallEarly, pitchToday } from '../rules/stall'
+import { isAtHome, isStallEarly, pitchToday } from '../rules/stall'
 import { hasBeenTo, railcarRuns, villages } from '../rules/villages'
 import { heardAtHome } from '../story/parts/house'
 import { broughtRound } from '../story/rewards'
 import * as told from '../story/told'
+import { bigDayMorning, bigDayOvernight } from './big-days'
 import { sceneIn } from './scenes'
 
 /** What you are told as you wake up. */
@@ -37,28 +39,32 @@ const MOST_BOXES = 3
 
 /**
  * `morning` is the save after the night, and `evening` the one before it. How you slept, then what yesterday’s repairs
- * have changed or something new, then a parcel on the step, then what is ready, then the weather. That is three boxes at
- * most, and it stays at three: the weather is the first to go, then with two repairs to speak of a good night’s sleep goes
- * without saying, and then so do what is ready, which the light by the printers says as well, and the parcel, which you
- * walk past. Only the repairs are never left out, however many there were, because nothing else ever explains them.
+ * have changed or something new, then a big day (what was left over from yesterday’s, that it is today, and that the stall is early for it), then a parcel on
+ * the step, then what is ready, then the weather. That is three boxes at most, and it stays at three: the weather is the
+ * first to go, then with two repairs to speak of a good night’s sleep goes without saying, and then so do what is ready,
+ * which the light by the printers says as well, and the parcel, which you walk past. Only the repairs are never left out,
+ * however many there were, because nothing else ever explains them.
  *
  * A drip, or a bang downstairs, comes straight after them, and waits for a morning with room for it. One thing going wrong is
- * plenty before breakfast, so it waits as well when something of yours has cracked in the night.
+ * plenty before breakfast, so it waits as well when something of yours has cracked in the night, and it lets a big day go first.
  */
 export function wake(village: Village, evening: Save, morning: Save, night: Night): Outcome {
   if (morning.day === evening.day)
     return { save: morning, says: [] }
+  const { save: slept, says: fromYesterday } = bigDayOvernight(village, morning)
   const changes = Object.entries(told.changes).filter(([id]) => morning.fitted[id]?.day === evening.day).flatMap(([, says]) => says)
-  const { save: explained, says: news } = changes.length > 0 ? { save: morning, says: changes } : somethingNew(village, morning)
+  const { save: explained, says: news } = changes.length > 0 ? { save: slept, says: changes } : somethingNew(village, slept)
   // A scene that starts the day speaks for itself. Nodding off has to be said: you are not where you were. So has sleeping in.
   const isScene = sceneIn(village, morning, 'bedroom') !== null
   const how = night === 'slept' && (changes.length > 1 || isScene) ? [] : HOW[night](morning)
   const ready = morning.shelf.length - evening.shelf.length
   const hasGone = morning.asked.some(id => !evening.asked.includes(id) && hasCracked(village, morning, id))
-  const { save, says: heard } = isScene || hasGone || how.length + news.length >= MOST_BOXES ? { save: explained, says: [] } : somethingAtHome(village, explained)
+  const ofTheBigDay = [...fromYesterday, ...bigDayMorning(morning), ...stallEarly(morning)]
+  const { save, says: heard } = isScene || hasGone || how.length + news.length + ofTheBigDay.length >= MOST_BOXES ? { save: explained, says: [] } : somethingAtHome(village, explained)
   const boxes = [...how, ...news, ...heard]
   const post = morning.letters.slice(evening.letters.length)
   const besides = [
+    ...ofTheBigDay,
     ...(post.length > 0 ? told.letterCame(post.length, post.filter(({ id }) => aboutWhat(id).kind === 'postcard').length) : []),
     ...whoCame(evening, morning),
     ...(ready > 0 ? told.readyThisMorning(ready) : []),
@@ -66,6 +72,18 @@ export function wake(village: Village, evening: Save, morning: Save, night: Nigh
   ]
   const room = Math.max(0, MOST_BOXES - boxes.length)
   return { save, says: [...boxes, ...besides.slice(0, room)] }
+}
+
+/** Where the stall is, on a day with something else on in the evening: straight after what that is, and never the name of it twice. */
+function stallEarly(save: Save): Line[] {
+  const pitch = pitchToday(save)
+  if (!pitch || !isAtHome(pitch) || !isStallEarly(save.day))
+    return []
+  const isForIt = bigDayMorning(save).length > 0
+  // The step may never have been mentioned until now, so this has to say whose it is.
+  if (pitch.area === 'street')
+    return isForIt ? told.stepEarlyForIt(pitch.opens, pitch.closes) : told.stepEarly(bigDayOn(save.day)!.name, pitch.opens, pitch.closes)
+  return isForIt ? told.stallEarlyForIt(pitch.opens, pitch.closes) : told.stallEarly(bigDayOn(save.day)!.name, pitch.opens, pitch.closes)
 }
 
 /** Whatever has gone in the night, said once. */
@@ -89,14 +107,19 @@ const hasBeenOut = (save: Save) => villages.some(({ id }) => hasBeenTo(save, id)
 function somethingNew(village: Village, save: Save): Outcome {
   if (save.asked.some(id => hasCracked(village, save, id)) && !save.seen.includes('first-crack'))
     return firstTime(save, 'crack')
+  const pitch = pitchToday(save)
+  // The rest keeps until a morning that does not have the stall’s hours to fit in as well.
+  if (pitch && isAtHome(pitch) && isStallEarly(save.day))
+    return { save, says: [] }
   if (railcarRuns(save) && !hasBeenOut(save) && !save.seen.includes('first-sheet'))
     return firstTime(save, 'sheet')
-  const pitch = pitchToday(save)
-  if (pitch?.area === 'pier' && isStallEarly(save.day))
-    return { save, says: told.stallEarly(bigDayOn(save.day)!.name, pitch.opens, pitch.closes) }
+  if (hasStepStall(save) && !save.seen.includes('first-lent'))
+    return firstTime(save, 'lent')
   if (pitch?.area === 'pier' && !save.seen.includes('first-stall'))
     return firstTime(save, 'stall')
-  if (pitch && pitch.area !== 'pier' && !save.seen.includes('first-lane'))
+  if (pitch?.area === 'street' && !save.seen.includes('first-step'))
+    return firstTime(save, 'step')
+  if (pitch && !isAtHome(pitch) && !save.seen.includes('first-lane'))
     return firstTime(save, 'lane')
   if (isAfterTheLight(save) && !save.seen.includes('first-tin'))
     return firstTime(save, 'tin')

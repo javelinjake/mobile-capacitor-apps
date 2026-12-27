@@ -1,11 +1,14 @@
 import type { PageProps } from '@/components/page-props'
 import type { OnTheLine } from '@/features/notebook/down-the-line'
+import { RAILCAR_HOME } from '@ld/little-fixing-core'
 import { Panel } from '@/components/Panel'
 import { lineFor, timetable } from '@/features/notebook/down-the-line'
 
 /** Where to, and what anybody knows about it. The line runs down the page with you on it, the same as the tram’s. */
 export function RailcarPanel({ shown: { save, room }, style, play }: PageProps<'railcar'>) {
   const stops = lineFor(save, room)
+  // With somewhere still to be mended, the ones with nothing left to do say only that, so that it shows without scrolling.
+  const isShort = stops.some(({ id, isFinished, why }) => id !== RAILCAR_HOME && !isFinished && why === null)
   return (
     <Panel
       title="The railcar"
@@ -14,14 +17,14 @@ export function RailcarPanel({ shown: { save, room }, style, play }: PageProps<'
       footer={<button type="button" className="btn btn-primary flex-1" onClick={play.closePage}>Stay here</button>}
     >
       <p>{timetable(save)}</p>
-      <ul className="lf-line" aria-label="Stops">
-        {stops.map(stop => <StopRow key={stop.id} stop={stop} onRide={() => play.catchRailcar(stop.id)} />)}
+      <ul aria-label="Stops">
+        {stops.map(stop => <StopRow key={stop.id} stop={stop} isShort={isShort && stop.isFinished} onRide={() => play.catchRailcar(stop.id)} />)}
       </ul>
     </Panel>
   )
 }
 
-function StopRow({ stop, onRide }: { stop: OnTheLine, onRide: () => void }) {
+function StopRow({ stop, isShort, onRide }: { stop: OnTheLine, isShort: boolean, onRide: () => void }) {
   const { name, isHere, known, waiting, mended, why } = stop
   if (isHere || why !== null) {
     return (
@@ -33,9 +36,9 @@ function StopRow({ stop, onRide }: { stop: OnTheLine, onRide: () => void }) {
   }
   return (
     <li className="lf-stop">
-      <button type="button" className="btn h-auto w-full flex-col items-start gap-0 px-3 py-1.5 text-left" onClick={onRide}>
+      <button type="button" className={`btn h-auto w-full px-3 py-1.5 text-left ${isShort ? 'flex-wrap justify-between gap-y-0' : 'flex-col items-start gap-0'}`} onClick={onRide}>
         <span>{name}</span>
-        <span className="text-sm text-base-content/80">{waiting ?? known}</span>
+        {isShort ? null : <span className="text-sm text-base-content/80">{waiting ?? known}</span>}
         {mended ? <span className="text-sm text-base-content/80">{mended}</span> : null}
       </button>
     </li>

@@ -9,6 +9,7 @@
 @import "./pages/measuring.css";
 @import "./pages/bench.css";
 @import "./pages/bench-skills.css";
+@import "./pages/big-days.css";
 @import "./pages/apart.css";
 @import "./pages/making.css";
 @import "./pages/plate.css";
@@ -17,6 +18,7 @@
 @import "./pages/calendar.css";
 @import "./pages/showing.css";
 @import "./pages/board.css";
+@import "./pages/notices.css";
 @import "./pages/sorting.css";
 @import "./pages/pier-games.css";
 @import "./pages/light.css";
@@ -181,7 +183,8 @@
     text-align: center;
     cursor: pointer;
   }
-  .lf-choice:has(:checked) {
+  .lf-choice:has(:checked),
+  .lf-choice[aria-pressed="true"] {
     background-color: var(--color-base-content);
     color: var(--color-base-100);
   }

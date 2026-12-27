@@ -1,8 +1,9 @@
 import type { Block, Part, PlasticId, Save, Village } from './types'
 import { ODD_TIN } from '../daily/numbers'
+import { madeForADay } from './big-day-set-ups'
 import { rules } from './village'
 
-/** Everything that can come off a printer: the 60 parts, the other sets, and the everyday things that are only ever sold. */
+/** Everything that can come off a printer: the 60 parts, the other sets, the everyday things that are only ever sold, what you have drawings of, and what you make for a big day. */
 export interface Item {
   id: string
   name: string
@@ -21,24 +22,37 @@ export function everyPart({ parts, extras }: Village): Part[] {
   return [...parts, ...extras]
 }
 
+/** Every job by its id, made once for a village. The rules look one up thousands of times in a day, and there are more every chapter. */
+const byId = new WeakMap<Village, Map<string, Part>>()
+function partsById(village: Village): Map<string, Part> {
+  const made = byId.get(village) ?? new Map(everyPart(village).toReversed().map(part => [part.id, part]))
+  byId.set(village, made)
+  return made
+}
+
 export function find(village: Village, id: string): Part {
-  const isIt = (candidate: Part) => candidate.id === id
-  const part = village.parts.find(isIt) ?? village.extras.find(isIt)
+  const part = partsById(village).get(id)
   if (!part)
     throw new Error(`No part called ${id}`)
   return part
 }
 
+/** One of the everyday things, or one of the drawings: nobody's job. */
+const notAPart = ({ everyday, designs }: Village, id: string) => everyday.find(candidate => candidate.id === id) ?? designs.find(candidate => candidate.id === id)
+
 export function findItem(village: Village, id: string): Item {
   if (id === ODD_TIN.id)
     return ODD_TIN
-  const everyday = village.everyday.find(candidate => candidate.id === id)
-  return everyday ? { ...everyday, big: false } : find(village, id)
+  const forNobody = notAPart(village, id)
+  if (forNobody)
+    return { ...forNobody, big: false }
+  const forADay = madeForADay(id)
+  return forADay ? { ...forADay, sells: 0, big: false } : find(village, id)
 }
 
 /** The room something you sell takes on a plate, lying the way it comes. Nothing for a big one, which has a plate to itself. */
 export function blockOf(village: Village, id: string): Block | undefined {
-  return (village.everyday.find(candidate => candidate.id === id) ?? find(village, id)).block
+  return (notAPart(village, id) ?? find(village, id)).block
 }
 
 /** Prints' worth of plastic one print uses. */
@@ -65,7 +79,7 @@ export function pegboard(village: Village, save: Save): Part[] {
   return village.parts.filter(part => !part.pieces && isFinished(save, part))
 }
 
-/** Everything you can sell today: the pegboard and the everyday things. Big ones only with a printer that can make them. */
+/** Everything people order from you today: the pegboard and the everyday things. What else you could put on the stall is `sparesToPrint`. Big ones only with a printer that can make them. */
 export function forSale(village: Village, save: Save): Item[] {
   const hasLarge = save.printers.some(({ kind }) => kind === 'large')
   return [...pegboard(village, save).filter(({ big }) => !big || hasLarge), ...village.everyday.map(({ id }) => findItem(village, id))]

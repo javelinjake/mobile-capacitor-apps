@@ -121,9 +121,10 @@ function filled(spread: Spread, plate: number): Spread {
 export function spreadMoved(spread: Spread, move: SpreadMove): Spread {
   switch (move.do) {
     case 'put': return onOne(spread, move.plate, move.thing, piece => ({ do: 'put', piece, x: move.x, y: move.y }))
-    case 'turn': return onOne(spread, plateOf(spread, move.thing), move.thing, piece => ({ do: 'turn', piece }))
+    case 'turn':
     case 'lift': {
-      const after = onOne(spread, plateOf(spread, move.thing), move.thing, piece => ({ do: 'lift', piece }))
+      // Either of them can leave it beside the plate: there may be no room for it that way round.
+      const after = onOne(spread, plateOf(spread, move.thing), move.thing, piece => ({ do: move.do, piece }))
       return after === spread ? spread : tidied(after)
     }
     case 'another': return canHaveAnother(spread) ? { ...spread, plates: spread.plates + 1 } : spread

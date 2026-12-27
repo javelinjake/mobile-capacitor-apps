@@ -8,6 +8,7 @@ import { buyGear, buySpool, gearCosts, spoolCosts } from '../src/rules/buying'
 import { passTime, sleep } from '../src/rules/day'
 import { openParcel, PATS_VAN, placeOrder } from '../src/rules/deliveries'
 import { copySells } from '../src/rules/finishes'
+import { fifthOff, stallDay } from '../src/rules/haggling'
 import { helpers } from '../src/rules/helpers'
 import { allHeard } from '../src/rules/house'
 import { uses } from '../src/rules/items'
@@ -18,7 +19,7 @@ import { isQuiet, printMinutes, saleMinutes, whyNot } from '../src/rules/printin
 import { STALL_SELLS } from '../src/rules/rewards'
 import { newSave } from '../src/rules/save'
 import { shellsEarned } from '../src/rules/shells'
-import { fifthOff, stallDay, stallIsOn } from '../src/rules/stall'
+import { stallIsOn } from '../src/rules/stall'
 import { village } from '../src/rules/village'
 import { scenes } from '../src/story/scenes'
 import { fitted, printers, questsOver, saveWith } from './save-with'
@@ -41,12 +42,13 @@ vi.mock('../src/rules/village.json', async (original) => {
       bookHolds: 3,
       first: [],
       small: { fewest: 9, most: 9 },
-      large: { fromParts: 1, outOfAHundred: 100, fewest: 18, most: 18, plastics: ['PLA'] },
+      large: { fromParts: 1, outOfAHundred: 100, fewest: 18, most: 18, fewestKinds: 2, mostKinds: 2, plastics: ['PLA'] },
       mostDraws: 60,
       senders: 24,
       boxingTakes: 1,
     },
-    stall: { opens: 1000, closes: 1100, early: { opens: 600, closes: 650 }, sells: 6, fewestToTalk: 2, mostToTalk: 2, paysFrom: 50, paysTo: 50, knocksOff: 50 },
+    stall: { opens: 1000, closes: 1100, early: { opens: 600, closes: 650 }, step: { fromDay: 20, toldFrom: 15 }, sells: 6, fewestToTalk: 2, mostToTalk: 2, knocksOff: 50, watchers: 1 },
+    board: { fromDay: 5, holds: 2, aDay: 1, onAThursday: 2, staysFor: 3, fewest: 2, most: 2, somethingSpecial: 0, finishEvery: 2, paysMore: 100, paysMoreForAFinish: 100 },
     helpers: { devAtPrinters: 3, martaAtParts: 2, patternsSave: 50 },
     shells: { partsForOne: 2 },
     deliveries: { fromDay: 4, spoolsGoIn: 2, mostSpools: 4, percentOff: 50, vanCosts: 7, vanGoes: 600 },
@@ -180,7 +182,7 @@ describe('a number changed in village.json', () => {
     expect(boxes[1]!.plastic).toBe('PLA')
   })
 
-  it('changes the stall: its hours, how much goes, who stops, and what they will pay', () => {
+  it('changes the stall: its hours, how much goes, who stops, and how much comes off', () => {
     // 1. Set up: a Saturday on the pier, with ten dragon eggs in the box at £24 each
     const save = saveWith({ day: 6, fitted: fitted('stall-pegs'), stock: { 'dragon-eggs': 10 } })
 
@@ -188,10 +190,11 @@ describe('a number changed in village.json', () => {
     const isOpen = [999, 1000, 1099, 1100].map(minute => stallIsOn({ ...save, minute }))
     const { talkers, quietly } = stallDay(village, save)
 
-    // 3. Check: the changed hours, six sold with two talking, and everybody stopping at half price, which is what comes off
+    // 3. Check: the changed hours, six out with two talking, one more for whoever is not sure, and half off
     expect(isOpen).toEqual([false, true, true, false])
-    expect([STALL_SELLS, talkers.length, quietly.length]).toEqual([6, 2, 4])
-    expect([...talkers.map(({ limit }) => limit), fifthOff(24)]).toEqual([12, 12, 12])
+    expect([STALL_SELLS, talkers.length, quietly.length]).toEqual([6, 2, 2])
+    expect(talkers.map(({ others }) => others.length)).toEqual([1, 1])
+    expect(fifthOff(24)).toBe(12)
   })
 
   it('changes who comes to help, what the old patterns save, and when a shell is yours', () => {

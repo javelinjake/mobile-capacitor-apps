@@ -16,8 +16,8 @@ const ON_THE_TREE = Array.from({ length: 21 }, (_, bulb) => {
   return { x: Math.round(22 + (bulb % 3 - 1) * reach + (row % 2 === 0 ? 0 : 3)), y: 14 + row * 6 + (bulb % 3 === 1 ? 2 : 0) }
 })
 
-/** The village's own, on the green, 44 by 68. Somebody's ladder was not quite long enough for the star. */
-export function paintBigTree() {
+/** The village’s own, on the green, 44 by 68. The one on the high street has no star until the Longest Night, when somebody brings one. */
+export function paintBigTree(hasStar = true) {
   return picture(46, 70, (brush) => {
     shade(brush, 2, 64, 42, 6, 0.3)
     outlined(brush, '#7A4A33', 19, 56, 8, 12)
@@ -41,7 +41,8 @@ export function paintBigTree() {
       box(brush, BULBS[index % BULBS.length]!, x, y, 2, 2)
       box(brush, '#FFFFFF', x, y, 1, 1)
     }
-    star(brush, 18, 0)
+    if (hasStar)
+      star(brush, 18, 0)
   })
 }
 
@@ -50,7 +51,7 @@ function star(brush: Brush, x: number, y: number) {
 }
 
 /** After dark: a few less at a time, turn and turn about. 3 frames. */
-export function paintBigTreeLit(frame: number) {
+export function paintBigTreeLit(frame: number, hasStar = true) {
   return picture(46, 70, (brush) => {
     for (const [index, { x, y }] of ON_THE_TREE.entries()) {
       if (index % 3 !== frame) {
@@ -58,7 +59,8 @@ export function paintBigTreeLit(frame: number) {
         box(brush, GLOWS[index % GLOWS.length]!, x, y, 2, 2)
       }
     }
-    box(brush, '#FFF3C4', 21, 2, 4, 3)
+    if (hasStar)
+      box(brush, '#FFF3C4', 21, 2, 4, 3)
   })
 }
 

@@ -1,12 +1,13 @@
 import type { Moment, Place, Sprite } from './types'
-import { hasGotRound } from '@ld/little-fixing-core'
+import { hasGotRound, isIn } from '@ld/little-fixing-core'
 import { COTTAGE_PICTURE, HEARTH, LENS_LAMP, paintCottage, paintCottageLit, paintDriversBag, paintDuster, paintFire, paintJigsaw, paintNote, paintTimetables, paintTramBell, paintTramSideboard } from '../art/insides/cottage'
 import { paintSettee } from '../art/kit/furniture'
 import { paintFloorLamp } from '../art/kit/lamps'
 import { paintHousePlant, paintRadio } from '../art/kit/small-things'
 import { paintTramStop } from '../art/kit/street-things'
 import { catSprite } from './common'
-import { isIn, still, through, whileIt } from './harbour-helpers'
+import { through, whileIt } from './harbour-helpers'
+import { still } from './helpers'
 import { takeTurns, untilMended } from './types'
 
 /** Len's. It is very quiet in here until the radio has a knob. */

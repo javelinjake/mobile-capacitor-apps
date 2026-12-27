@@ -1,13 +1,13 @@
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { monthOf, MONTHS, village } from '@ld/little-fixing-core'
+import { atTheParty, bigDayOn, bigDays, hasCablePost, isStandingStill, isThere, kerb, monthOf, MONTHS, PARTY, rooms, village, waitingAtHome } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { goToTomorrow, POUNDS, putMoneyIn } from '@/features/playtest/helpers'
 import { MOMENTS } from '@/features/playtest/moments'
 import { byMonth } from '@/features/playtest/months'
 import { openStored, STORED } from '@/features/playtest/villages'
 import { createSession } from '@/game/session'
-import { playerOf } from './play'
+import { playerOf, STAIRS_DOWN } from './play'
 import { PROMISES } from './playtest/promises'
 
 /** What to do about any of these going red, once the rules, the maps or a save have moved on. */
@@ -90,6 +90,8 @@ describe('the villages the Playtest page skips to', () => {
     ['things-that-move', 'printer'],
     ['railcar', 'railcar'],
     ['other-light', 'light'],
+    ...bigDays.map(({ id }): [MomentId, 'big-day'] => [id as MomentId, 'big-day']),
+    ['workbench', 'apart'],
   ])('“%s” does what it says when you press A', (id, page) => {
     // 1. Set up: skip to it
     const { session, listen, shown } = skippedTo(id)
@@ -102,6 +104,68 @@ describe('the villages the Playtest page skips to', () => {
     expect(shown().page?.kind, `${id}. ${STALE}`).toBe(page)
   })
 
+  it('have one for every big day there is, each on its own day while it is on', () => {
+    // 1. Set up: the big days in the calendar
+    const days = bigDays.map(({ id }) => id)
+
+    // 2. Do one thing: see which big day it is in the village stored for each, and whether it has opened and not closed
+    const found = days.map((id) => {
+      const { day, minute } = storedAs(id as MomentId).save
+      const today = bigDayOn(day)
+      return today && minute >= today.opens && minute < today.closes ? today.id : null
+    })
+
+    // 3. Check: its own, every time
+    expect(found, STALE).toEqual(days)
+  })
+
+  it('have something broken at home to look into with one press, and to measure with the next', () => {
+    // 1. Set up: at home, facing what has gone wrong, and look into it
+    const { session, listen, shown } = skippedTo('home-job')
+    const part = waitingAtHome(village, shown().save)
+    session.pressA()
+    listen()
+    const { asked } = shown().save
+
+    // 2. Do one thing: press A again
+    session.pressA()
+    listen()
+
+    // 3. Check: the first press put it in the notebook, and the second has the callipers out for it
+    expect(asked, STALE).toContain(part)
+    expect(shown().page).toEqual({ kind: 'measure', part })
+  })
+
+  it('put what is on the kerb under your arm when you press A', () => {
+    // 1. Set up: on kerb day, beside what somebody has left out
+    const { session, listen, shown } = skippedTo('kerb')
+    const thing = kerb.onTheKerb(shown().save)
+
+    // 2. Do one thing: press A, and hear it out
+    session.pressA()
+    listen()
+
+    // 3. Check: you are carrying that very thing, and there is nothing on the kerb
+    expect(kerb.underYourArm(shown().save), STALE).toEqual([thing])
+    expect(kerb.onTheKerb(shown().save)).toBeNull()
+  })
+
+  it('have somebody to say hello to at the housewarming, and everybody else down in the kitchen', () => {
+    // 1. Set up: upstairs, on the evening of it
+    const { session, listen, goTo, shown } = skippedTo('housewarming')
+    listen()
+    session.pressA()
+    const said = listen()
+
+    // 2. Do one thing: go down to the kitchen
+    goTo(STAIRS_DOWN)
+
+    // 3. Check: the first of them said the one thing they had to say, and Bex shows you who has come
+    expect(Object.values(atTheParty), STALE).toContain(said[0])
+    expect(shown().room).toBe('kitchen')
+    expect(shown().save.seen).toContain(PARTY)
+  })
+
   it('bring the light back when the last piece goes in', () => {
     // 1. Set up: at the top of the lighthouse, with the last piece in your pocket
     const { goTo, listen, shown } = skippedTo('last-piece')
@@ -112,6 +176,130 @@ describe('the villages the Playtest page skips to', () => {
 
     // 3. Check: all eight pieces are in
     expect(shown().save.fitted['lens-gear']?.pieces, STALE).toBe(8)
+  })
+})
+
+describe('nether Creak on the Playtest page', () => {
+  it('has Osk with a job for you the first time, and takes you once round the pond with the oar as it is', () => {
+    // 1. Set up: skip to the first time there, and to the landing stage
+    const [first, ferry] = [skippedTo('nether-creak'), skippedTo('ferry')]
+
+    // 2. Do one thing: talk to Osk, and in the other press A and hear Osk out
+    first.pass(8)
+    first.goTo(first.session.actors.find(({ who }) => who === 'Osk')!.at)
+    first.listen()
+    ferry.session.pressA()
+    ferry.listen()
+    let round = 0
+    for (let step = 0; step < 80; step++) {
+      ferry.pass(0.1)
+      round = Math.max(round, ferry.session.crossing.afloat?.round ?? 0)
+    }
+
+    // 3. Check: there is something in the notebook, and the ferry went round before it got there
+    expect(first.shown().save.asked, STALE).toContain('ferry-bell-bracket')
+    expect([round, ferry.shown().at], STALE).toEqual([1, { x: 27, y: 11 }])
+  })
+
+  it('brings Osk over when you press A with the clips for the flag', () => {
+    // 1. Set up: skip to the flag
+    const { session, pass, listen, shown } = skippedTo('flag')
+
+    // 2. Do one thing: press A, and stand there
+    session.pressA()
+    pass(2)
+    listen()
+    pass(8)
+    const heard = listen()
+
+    // 3. Check: the two of them spoke
+    expect(heard, STALE).toContain('Sorry!')
+    expect(shown().save.seen).toContain('the-other-bank')
+  })
+
+  it('sets the wheel turning when the last thing goes in and you go out to it', () => {
+    // 1. Set up: skip to the last job
+    const { session, pass, listen, goTo, shown } = skippedTo('mill-wheel')
+
+    // 2. Do one thing: press A, and go out of the door
+    session.pressA()
+    pass(2)
+    listen()
+    goTo({ x: 8, y: 10 })
+    goTo({ x: 32, y: 8 })
+    for (let step = 0; step < 30 && !shown().page; step++) {
+      listen()
+      pass(1)
+    }
+
+    // 3. Check: the page with the last scene on is open
+    expect(shown().page, STALE).toEqual({ kind: 'finale', village: 'nether-creak' })
+  })
+})
+
+describe('great Wobbling on the Playtest page', () => {
+  it('has the bench at the other end once you have walked to the far end, the first time there', () => {
+    // 1. Set up: skip to the first time there, with the bench wherever it is
+    const { listen, goTo, shown } = skippedTo('great-wobbling')
+    listen()
+    const benchNow = () => rooms['great-wobbling'].things.filter(thing => thing.use.kind === 'bench' && isThere(shown().save, thing)).map(({ id }) => id)
+    const before = benchNow()
+
+    // 2. Do one thing: walk to the far end, over both of the bridges
+    goTo({ x: 35, y: 10 })
+
+    // 3. Check: the platform has gone down that end, and the bench has gone down after it
+    expect(shown().save.leans, STALE).toBe('right')
+    expect([before.length, benchNow().length]).toEqual([1, 1])
+    expect(benchNow()).not.toEqual(before)
+  })
+
+  it('takes you up the mountain when you press up, with something to do about it on the way', () => {
+    // 1. Set up: skip to the cable car, on a day when it blows
+    const { session, pass, shown } = skippedTo('cable-car')
+
+    // 2. Do one thing: press up, hear Morwenna out, and stand there
+    session.hold('test', 'up')
+    pass(0.5)
+    session.hold('test', null)
+    const goals = new Set<string>()
+    for (let step = 0; step < 60 && shown().room !== 'top-station'; step++) {
+      if (shown().line)
+        session.pressA()
+      goals.add(shown().goal)
+      pass(0.5)
+    }
+
+    // 3. Check: the line at the bottom said what to do about it, and it got to the top
+    expect(goals, STALE).toContain('Step to the high side')
+    expect(shown().room).toBe('top-station')
+  })
+
+  it('stands still when the last job is done and you go to the café, and the post comes by cable car from then on', () => {
+    // 1. Set up: skip to the last job, whichever of them it is
+    const { session, pass, listen, goTo, shown } = skippedTo('wobbling-last')
+
+    // 2. Do one thing: press A, and walk out to the café
+    const isStillBefore = isStandingStill(shown().save)
+    session.pressA()
+    pass(2)
+    listen()
+    const wayOut = rooms[shown().room].doors.find(({ to }) => to.room === 'great-wobbling')
+    if (wayOut)
+      goTo(wayOut.at[0]!)
+    goTo({ x: 22, y: 11 })
+    for (let step = 0; step < 60 && !shown().page; step++) {
+      listen()
+      pass(1)
+    }
+
+    const { page } = shown()
+    session.closePage()
+
+    // 3. Check: the page with the last scene on opened, it leaned before that and not after, and the reward is yours
+    expect(page, STALE).toEqual({ kind: 'finale', village: 'great-wobbling' })
+    expect([isStillBefore, isStandingStill(shown().save)]).toEqual([false, true])
+    expect(hasCablePost(shown().save)).toBe(true)
   })
 })
 

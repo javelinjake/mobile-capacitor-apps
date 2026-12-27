@@ -1,5 +1,5 @@
 import type { How, Size } from './things'
-import { partWords } from '@ld/little-fixing-core'
+import { capital, partWords } from '@ld/little-fixing-core'
 
 /** Everything the measuring page says. */
 
@@ -17,8 +17,6 @@ const WAYS_ROUND = ['across', 'front to back']
 
 /** Where the name of the thing would not say which bit of it. */
 const TITLES: Record<string, string> = { 'tram-lever': 'What’s left of the lever' }
-
-const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1)
 
 export const titleFor = (part: string) => TITLES[part] ?? capital(partWords[part]!.thing)
 export const labelFor = ({ name }: Size) => capital(name)

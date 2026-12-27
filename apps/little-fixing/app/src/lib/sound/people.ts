@@ -59,7 +59,7 @@ export const VOICES: Record<Who, Voice> = {
   // A child, asking the question everyone else is avoiding.
   'Wren': { key: 66, pace: 0.1, lilt: 3.6, size: 1.3 },
   // Hardly used, and glad to be.
-  'Merrin': { key: 40, pace: 0.17, lilt: 1.6, size: 0.94 },
+  'Merrin': { key: 37, pace: 0.17, lilt: 1.6, size: 0.94 },
   ...villageVoices,
 }
 

@@ -2,12 +2,12 @@ import type { Save } from '../rules/types'
 import type { Thing } from './types'
 import { hasGotRound, weatherIs } from '../story/when'
 import { allYear, look, rather } from './saying'
+import { isIn } from './things'
 import { tiles } from './types'
 import { cat, slots } from './uses'
 
 /** Everything in Unit 4 that you can walk up to. The map it stands on is in `works.ts`. */
 
-const isIn = (part: string) => (save: Save) => save.fitted[part] !== undefined
 const isYours = (...places: Save['place'][]) => (save: Save) => places.includes(save.place)
 const not = (test: (save: Save) => boolean) => (save: Save) => !test(save)
 

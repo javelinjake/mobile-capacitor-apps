@@ -1,14 +1,13 @@
 import type { Knack, PlateState } from '@ld/little-fixing-core'
 import type { TodaysPuzzle } from '../skill-page'
-import { find, howItFilled, isAllOn, laidOf, plateWords, roomFor, rowsTaken, tallest, told, village, waysRound } from '@ld/little-fixing-core'
+import { capital, find, howItFilled, inWords, isAllOn, laidOf, plateWords, roomFor, rowsTaken, tallest, told, village, waysRound } from '@ld/little-fixing-core'
 
 /** What the page for a repair in several pieces says. */
 
 /** “Hive spacers”, which is what all the pieces make. */
 export const titleFor = (part: string): string => find(village, part).name
 
-const NUMBERS = ['No', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight']
-const piecesOf = (count: number) => `${NUMBERS[count] ?? count} ${count === 1 ? 'piece' : 'pieces'}`
+const piecesOf = (count: number) => `${capital(inWords(count))} ${count === 1 ? 'piece' : 'pieces'}`
 
 const POPPED = 'No room that way round. It’s beside the plate.'
 const NEW = ' Tap one to turn it.'

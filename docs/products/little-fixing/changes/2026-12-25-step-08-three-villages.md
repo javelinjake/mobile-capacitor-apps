@@ -53,7 +53,7 @@ The lane, the tea room, the clock tower. **Hilda** runs the tea room and speaks 
 
 **The big one.** With the pads in, a train goes over and nothing rattles. A teacup sits still. Then the clock strikes, and Cyril hears it. The design is the rocking horse, from Bea.
 
-**As built, 26 December 2026.** Much Rattling, the railcar and the frame for the other two are done; Nether Creak and Great Wobbling are still to come. Settled along the way:
+**As built, 26 December 2026.** Much Rattling, the railcar and the frame for the other two are done; so are Nether Creak and Great Wobbling, which have notes of their own under their tables. Settled along the way:
 
 - Nobody in a village makes you wait a morning or more before they ask again, as people at home do.
 - The two big jobs open together, after the third side job, and can go in either way round.
@@ -68,7 +68,7 @@ The lane, the tea room, the clock tower. **Hilda** runs the tea room and speaks 
 - The eleven are like any other job at the bench. They can go in too tight, too loose, across the layers or sticking out, somebody says so, and they can be done again from the pegboard.
 - The table is on the calendar, and something to sell on it is a reason to get up on a Wednesday, until the last railcar that would get you there. Somebody in the village with something to say is not: none of them ever names a day.
 - Things in a finish sell from the lane as they do from the pier, and whoever helps you fills the box for either.
-- In 200 games for each kind of player the railcar runs from day 25, whoever you are. Doing all eleven makes 4.4 hours of play into 5.0, and the light still comes on day 46.
+- In 200 games for each kind of player the railcar runs from day 25, whoever you are. Doing all eleven makes 4.8 hours of play into 5.3, and the light still comes on day 46.
 
 ## Nether Creak
 
@@ -92,6 +92,18 @@ The mill pond, the mill, the ferry house. **Perpetua** keeps the mill and is not
 
 **The big one.** The wheel turns, and every other thing in the village that ever turned joins in, one after another. The design is the counting frog, from Osk, who has been counting them.
 
+**As built, 27 December 2026.** Settled along the way:
+
+- **You can cross on the ferry.** Osk rows you over while they are on the landing stage, comes to fetch you from the other side, and the ferry goes home by itself. The clock stands still on the way. The bridge at the bottom of the pond is always there, so nobody ever has to wait for it.
+- **What you mend changes the crossing.** With no collar on the oar it goes round once in the middle. You see everybody on it turn. Until the flag is up it stops a yard short of the mill, with a plank. With the winder in, it goes at any hour, with nobody rowing. With "Steady lights" on the screen fades and you are across.
+- When the flag goes up you stop, the picture goes over the water to Osk and comes back with them, and the ferry waits at the mill until the two of them have said it. Osk always comes by water, whatever they were doing and whatever time it is.
+- **What is meant to turn, turns** the morning after the big gear goes in, or as soon as you have seen the last scene: the wheel, the stones, the churn, the loom, the gramophone, the duck on its post and the roundabout. If the big gear goes in backwards, so does everything on it.
+- **Mill power** is a wire to one printer, which then takes half as long for a print or a plate. It goes to your first printer, and the button on any other printer's page moves it. A print already going gets quicker or slower from where it is. The one you carry has no wire: it has to come with you. Every time the game shows allows for it, and the printer with the wire has a plug and a card on it in your bedroom.
+- **The Longest Night** has a lamp beside everything you mended here too, and Osk, Perpetua and Jory come over on the railcar for it once the last scene is done. They each have something to say to you about it.
+- With one thing in your pocket, the line at the bottom names it in a village only when it goes somewhere you can walk to. With two villages it could send you to the other.
+- Nobody knows how many frogs there are until the wheel turns. There are twelve.
+- **How long it takes.** In 20 games for each kind of player it opens on day 31 for everybody, and doing its eleven and Much Rattling's as well takes a player from 4.8 hours to 5.7. No month got longer or shorter, and the light still comes on day 46.
+
 ## Great Wobbling
 
 The platform, the café, the top station. **Morwenna** drives the cable car and hums when it sways. **Stan and Dot** run the café and are twins, and each says the other is the nervous one.
@@ -113,6 +125,19 @@ The platform, the café, the top station. **Morwenna** drives the cable car and 
 **The side quest: the view.** The twins have run a café on a mountain for thirty years and neither has been to the top, because of the other. The clamp, the strap and the latch get all three of them up there with sandwiches.
 
 **The big one.** The whole village stands still. From the top station you can see your own lighthouse, lit if you have lit it. The design is the fold-up boat, from Stan and Dot, who have never seen the sea closer than this.
+
+**As built, 27 December 2026.** Settled along the way:
+
+- **The village leans to whichever side you are on.** Walk on to the left deck and the bubble in the café's sign, the chairs, the lanterns, the pea and the marble all go left. So does your workbench: it is on a trolley on a rail along the front, and it is always on the deck that you are on. The goat leans the other way. Nothing is ever out of reach because of it.
+- **It stands still** once the braces are in and somebody has put a marble down to see, or the morning after. Everything asks `isStandingStill`, and the workbench stops outside the café for good.
+- **You ride the cable car.** It is a see-saw on a rope: the wind tips it, and you step to the high side to bring it level, with the arrows or with a tap to that side of it. Level it goes quicker, and that is all. It always gets there, nobody can fall out, and the clock stands still on the way. Morwenna drives when they are at the dock. The rest of the time there is a lever, so nobody is ever left at the top.
+- **What you mend changes the ride.** With the strap there is something to hold and it stays level by itself. With the big gear in it no longer stops half way for the view. With "Steady lights" on the screen fades and you are there. A screen reader is told which side is the high one.
+- The line at the bottom says "Step to the high side" for as long as there is no strap. The picture keeps the car in the middle and not you, so only the car tips and never the mountain, and nobody feels ill. You are not taken back again for still holding up, or for a hurried second tap.
+- **The Longest Night** has the lamps here too, and Stan, Dot and Morwenna come over for it once the last scene is done.
+- On the railcar's page a finished village is one short line for as long as there is another to mend, so the third is not off the bottom.
+- The telescope is on the café's deck, and points at the top. The ski lift goes round by itself up there, and until the gate is mended nobody can get on it.
+- **Post by cable car.** Ordered by five, it is on your step at seven the same evening, every time, for nothing extra. After five it is seven the next evening. There is a pole for it behind your garage, with a basket on while there is something of yours in it, and a small bell when it gets there, if you are at home to hear it. The calendar shows it apart from anything the van is bringing the same day. The van still brings anything that was on its way before.
+- **How long it takes.** In 20 games for each kind of player it opens on day 43, the day the lighthouse does, and doing its eleven as well takes a player from 5.7 hours to 6.0, over an hour more than somebody who never goes down the line. No month got longer or shorter, and the light still comes on day 46. Somebody who wants the light first can finish Great Wobbling after it: nothing down the line closes.
 
 ## In code
 

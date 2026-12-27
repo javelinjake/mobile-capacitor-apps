@@ -1,10 +1,11 @@
 import type { Save } from '@ld/little-fixing-core'
-import type { Moment, Sprite } from './types'
+import type { Sprite } from './types'
 import { awayPlaces, ownPrinters, postcardWall } from '@ld/little-fixing-core'
 import { paintJumperCupboard, paintJumpersOut, paintPrinterFeet, paintRattle, paintScrews } from '../art/home/bedroom-things'
 import { paintPegs, PEGBOARD, pegNames } from '../art/home/pegboard'
 import { CORK, paintCork } from '../art/home/postcards'
 import { finishSprites, printerSprites, shelfSprite } from './common'
+import { isInBy } from './helpers'
 import { takeTurns, untilMended } from './types'
 
 /** Your printers, the pegboard over them, and what Bex wants mending up here. */
@@ -23,9 +24,8 @@ function corkNames(save: Save): string | null {
 
 /** The first one stands where it always has, and the second goes in on its left. */
 const DESK = { printers: [116, 88], feet: 11 }
-const isIn = (part: string) => ({ save }: Pick<Moment, 'save'>) => save.fitted[part] !== undefined
-const hasFeet = isIn('printer-feet')
-const hasPegs = isIn('shelf-pegs')
+const hasFeet = isInBy('printer-feet')
+const hasPegs = isInBy('shelf-pegs')
 
 /** Your printers live up here until you have somewhere bigger. */
 export const isInBedroom = (save: Save) => save.place === 'box-room'

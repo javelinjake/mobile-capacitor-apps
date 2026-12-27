@@ -1,12 +1,13 @@
 import type { RoomId, Save } from '@ld/little-fixing-core'
 import type { Place, Sprite } from './types'
-import { isThere, onTheStep, rooms, village } from '@ld/little-fixing-core'
+import { hasCablePost, isThere, onTheStep, rooms, village } from '@ld/little-fixing-core'
 import { GARAGE, GARDEN_PICTURE, paintBeans, paintButt, paintGarden, paintGardenLit, paintGateOpen, paintGateShut, paintSea, paintSign, paintStreetLamp, SEA } from '../art/garden'
 import { paintDelivery } from '../art/home/filament'
 import { paintForSale, paintGarageDoor, paintGarageLit, paintMendingBoard } from '../art/home/garage-outside'
 import { KITCHEN_PICTURE, paintKitchen, paintKitchenLit, paintTable, paintWellies } from '../art/kitchen'
 import { paintVisitorSitting } from '../art/people'
 import { paintParcel, paintPlant, paintRoom, paintRoomLit, paintSunbeam, ROOM_PICTURE } from '../art/room'
+import { paintCablePost } from '../art/villages/great-wobbling/machinery'
 import { bedroomThings } from './bedroom'
 import { catSprite } from './common'
 import { takeTurns } from './types'
@@ -80,6 +81,15 @@ const fromTheVan: Sprite = {
   now: ({ save }) => isThere(save, theParcel) ? String(Math.min(3, onTheStep(save).length)) : null,
 }
 
+/** Post by cable car, from the day you are given it. The basket is there for as long as what came in it is on the step. */
+const cablePost: Sprite = {
+  name: 'cable-post',
+  x: 304,
+  feet: 109,
+  looks: { bare: () => paintCablePost(false), basket: () => paintCablePost(true) },
+  now: ({ save }) => !hasCablePost(save) ? null : onTheStep(save).some(({ minute }) => minute !== undefined) ? 'basket' : 'bare',
+}
+
 const garden: Place = {
   paint: paintGarden,
   paintLit: paintGardenLit,
@@ -98,6 +108,7 @@ const garden: Place = {
     catSprite(160, 255),
     visitorOnTheStep,
     fromTheVan,
+    cablePost,
     ...garageDoor,
   ],
   glows: [

@@ -1,4 +1,5 @@
-import type { Pitch, StallDay } from '../rules/stall'
+import type { StallDay } from '../rules/haggling'
+import type { Pitch } from '../rules/stall'
 import type { Answer, BenchId, FinishId, GearId, PlaceId, PlasticId, Save, Village, Who } from '../rules/types'
 import type { Outcome } from './outcome'
 import { buyGear, buyPlace, buySpool, takeSpare } from '../rules/buying'
@@ -12,13 +13,11 @@ import { isNextSpoolFree } from '../rules/stamp-card'
 import { villages } from '../rules/villages'
 import { partWords } from '../story/parts'
 import * as told from '../story/told'
-import { tell } from './outcome'
+import { quietly, tell } from './outcome'
 import { isPatIn } from './snags'
 import { firstTime } from './waking'
 
 /** Everything that is chosen on a page: the rule that runs, and what you are told. A thing that cannot happen says nothing. */
-
-const quietly = (save: Save): Outcome => ({ save, says: [] })
 
 /** Measured, on the page with the callipers. */
 export function measured(save: Save, id: string): Outcome {
@@ -79,8 +78,10 @@ export function ticketBought(save: Save): Outcome {
   return firstTime(giveTicket(save), 'tram')
 }
 
-/** Whose side of the table it is as well: Bex on the pier, and the first person in a village for its own. */
+/** Whose side of the table it is as well: Bex on the pier, Pat on Pat’s own step, and the first person in a village for its own. */
 export function whoIsAt(area: Pitch['area']): Who {
+  if (area === 'street')
+    return 'Pat'
   return villages.find(({ id }) => id === area)?.people[0] ?? 'Bex'
 }
 
@@ -93,7 +94,7 @@ export function stallPackedUp(village: Village, save: Save, evening: StallDay, a
   return after === save ? quietly(save) : { save: after, says: told.stallPacked(after.cash - save.cash, whoMinds(save)) }
 }
 
-/** The end of an evening on the pier. */
+/** The end of an evening at the stall. */
 export function stallClosed(village: Village, save: Save, evening: StallDay, answers: readonly Answer[]): Outcome {
   return quietly(closeStall(village, save, evening, answers))
 }

@@ -1,4 +1,4 @@
-import { apart, bigDays, bits, BREAKS, DUCKS, everyPart, finds, ODD_TIN, village } from '@ld/little-fixing-core'
+import { apart, bigDays, bits, bonfireGame, BREAKS, DUCKS, everyPart, finds, ODD_TIN, setUps, village } from '@ld/little-fixing-core'
 import { describe, expect, it } from 'vitest'
 import { ICON_SIZE, ICONS, iconUrl, outlinedRows, silhouetteUrl } from '@/world/art/icons'
 import { INK } from '@/world/art/icons/ink'
@@ -9,6 +9,7 @@ const ON_THE_CALENDAR = ['stall', 'market', 'way-in', 'kerb-day', 'party', 'maiz
 const everything = [
   ...everyPart(village).map(({ id }) => id),
   ...village.everyday.map(({ id }) => id),
+  ...village.designs.map(({ id }) => id),
   ...village.gear.map(({ id }) => id),
   ...village.plastics.map(({ id }) => `spool-${id}`),
   ...village.finishes.map(({ id }) => `spool-${id}`),
@@ -16,11 +17,13 @@ const everything = [
   ODD_TIN.id,
   ...DUCKS.map(({ id }) => id),
   ...bigDays.map(({ id }) => id),
+  ...Object.values(setUps).flatMap(({ prints }) => prints.map(({ id }) => id)),
   ...ON_THE_CALENDAR,
   // What the tide leaves: some for the belt, and some for the tray.
   ...bits.map(({ id }) => id),
   ...finds.map(({ id }) => id),
   ...BREAKS.map(({ id }) => `break-${id}`),
+  ...bonfireGame.KINDS.map(kind => `firework-${kind}`),
   ...apart.THINGS.map(({ id }) => `apart-${id}`),
 ]
 

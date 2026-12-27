@@ -5,8 +5,13 @@ import { createSession } from '@/game/session'
 import { newGame } from '@/game/store'
 import { playToTheEnd } from './robot'
 
-/** Boxes packed neatly in a whole game by somebody who bothers, at the least. There are about 60 boxes in one. */
-const PACKS_WELL = 24
+/**
+ * Boxes packed neatly in a whole game: at the least by somebody who bothers, and fewer than that by somebody who does not.
+ * With a big day every month a game goes on into the middle of November, and it is 87 for the first, 28 for somebody
+ * careless, whose luck is in now and then, and 16 for somebody lazy.
+ */
+const PACKS_WELL = 60
+const PACKS_BADLY = 40
 
 describe('the whole game', () => {
   it('can be finished by somebody who only does the next thing they are led to, and never goes down the line', { timeout: 180_000 }, () => {
@@ -47,7 +52,7 @@ describe('the whole game', () => {
     expect(save.day).toBeGreaterThanOrEqual(43)
     expect(save.day).toBeLessThanOrEqual(52)
     expect(Object.values(save.fitted).some(({ mistake }) => mistake)).toBe(true)
-    expect(save.skills.plate).toBeLessThan(PACKS_WELL)
+    expect(save.skills.plate).toBeLessThan(PACKS_BADLY)
     expect(village.parts.every(({ id }) => isNeatJob(village, save, id))).toBe(false)
   })
 })

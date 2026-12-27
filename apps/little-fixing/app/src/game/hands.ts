@@ -1,5 +1,7 @@
 import type { Outcome, Tile, Village } from '@ld/little-fixing-core'
+import type { CableCar } from './cable-car'
 import type { Cast } from './cast'
+import type { Crossing } from './crossing'
 import type { StallKeeper } from './evening'
 import type { Fade } from './fade'
 import type { InFront } from './in-front'
@@ -8,7 +10,7 @@ import type { AppPage, Pages } from './pages'
 import type { Talk } from './talk'
 import type { Thumbs } from './thumbs'
 import type { Walker } from './walker'
-import { isOpenGround, press, questLeft, walkTo } from '@ld/little-fixing-core'
+import { bigDayLeft, isOpenGround, press, questLeft, walkTo } from '@ld/little-fixing-core'
 
 interface Around {
   village: Village
@@ -21,13 +23,15 @@ interface Around {
   fade: Fade
   talk: Talk
   stall: StallKeeper
+  crossing: Crossing
+  cableCar: CableCar
   inFront: InFront
   apply: (outcome: Outcome) => void
   playDue: () => boolean
 }
 
 /** What you press: A for whatever is in front of you, B to close things, and a tap to walk somewhere. */
-export function createHands({ village, now, roll, thumbs, walker, cast, pages, fade, talk, stall, inFront, apply, playDue }: Around) {
+export function createHands({ village, now, roll, thumbs, walker, cast, pages, fade, talk, stall, crossing, cableCar, inFront, apply, playDue }: Around) {
   /** The tile you last tapped. */
   let heading: Tile | null = null
 
@@ -49,6 +53,9 @@ export function createHands({ village, now, roll, thumbs, walker, cast, pages, f
       now.wantsPress = true
       return true
     }
+    // Half way over a pond, or up a mountain, there is nothing to press.
+    if (crossing.isOn || cableCar.isOn)
+      return true
     const target = inFront.towards(walker.facing)
     if (target)
       apply(stall.beforeBed(press(village, now.save, target, roll(), cast.actors)))
@@ -56,7 +63,7 @@ export function createHands({ village, now, roll, thumbs, walker, cast, pages, f
   }
 
   /** Nothing else is going on: you can walk, and A does what you are facing. */
-  const isFree = () => !talk.isOn && !talk.isWaiting && !pages.top && !now.isSitting && !fade.isOn
+  const isFree = () => !talk.isOn && !talk.isWaiting && !pages.top && !now.isSitting && !fade.isOn && !crossing.isOn && !cableCar.isOn
 
   /** Somebody you tap waits for you. Anybody else on the move will be out of the way by the time you get there. */
   function headFor(tile: Tile) {
@@ -65,10 +72,12 @@ export function createHands({ village, now, roll, thumbs, walker, cast, pages, f
     walker.follow(walkTo(now.room, now.save, walker.at, tile, cast.standing))
   }
 
-  /** Backing out of being asked a favour is a "Not now", said out loud, whichever button did it. */
+  /** Backing out of being asked a favour is a "Not now", said out loud, whichever button did it. Backing out of a big day is wandering off. */
   function leftPage(page: AppPage | null) {
     if (page?.kind === 'quest')
       apply(questLeft(village, now.save, page.quest))
+    else if (page?.kind === 'big-day')
+      apply(bigDayLeft(village, now.save, page.day))
     else
       inFront.look()
   }
@@ -82,6 +91,8 @@ export function createHands({ village, now, roll, thumbs, walker, cast, pages, f
     tap(tile: Tile, tapsGround: boolean) {
       if (talk.isOn || now.isSitting)
         pressA()
+      else if (cableCar.isOn)
+        cableCar.tapped(tile)
       else if (isFree() && (tapsGround || !isOpenGround(now.room, now.save, tile, cast.people)))
         headFor(tile)
     },

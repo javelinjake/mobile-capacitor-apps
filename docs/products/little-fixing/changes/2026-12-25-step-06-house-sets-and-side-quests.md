@@ -143,11 +143,21 @@ interface Quest {
 
 ## The notice board
 
-Outside the post office from day 3. **One new card a day, two on a Thursday, three pinned at most**, and a card left for a week comes down without a word.
+*Built.*
 
-Cards are made from things you can already print, by the dice: who, how many, and what for. "Six plant pots, blue if there is any, for a surprise. Do not tell Pat. Pat." Forty endings, twenty people. A third ask for a finish or a design. They pay, and every fifth card gives a finish.
+On the high street by the flats, where the noticeboard always was, with cards on it from day 3. **One new card a day, two on a Thursday, three pinned at most**, and a card left for a week comes down without a word.
+
+Cards are made from things you can already print, by the dice: who, how many, and what for. "Six plant pots, blue if there is any, for a surprise. Do not tell Pat. Pat." Forty endings, twenty people. A third ask for a finish or a design. There are six ways of being paid, one after another. They pay a tenth more than the stall would, half as much again in a finish, and every fifth card gives a finish.
+
+- A card is for something you could print this minute: a thing that sells, or a drawing of yours. It never asks for what that person had from you in the first place, and the same person never has two up. Whoever signs it is somebody you could have been asked for something by now, so nobody at the harbour writes one in May. In the week before there is anywhere to sell a thing, what a card asks for is what the printer's page offers.
+- There are two other bits of paper on it as well, different every day, so there is something to read when there are no cards.
+- What a card asks for comes out of your box, plain ones first. There is a button on it once there are enough, and before that it says how many there are.
+- It is there to be found and never a job: the line at the bottom, the bed and the calendar do not mention it. Your list of things to do before bed has one line about a card you could see to with what is in the box.
+- The numbers are `board` in `village.json`, the rules `core/src/rules/notice-board.ts`, and the words `core/src/story/board.ts`.
 
 ## Presents
+
+*Built.*
 
 Everybody would love one thing. **You work out what from what they say and where they live**, print it, and give it. One present each, for good. A wrong guess is liked and handed back: "Lovely. But I think it's more your sort of thing."
 
@@ -166,7 +176,16 @@ Everybody would love one thing. **You work out what from what they say and where
 
 Told apart by a hint the notebook keeps once you have heard it. After 5 presents, a spool of each finish. After 10, the stall gets bunting and one more customer. After 15, a "thank you" shelf in the post office with something from each of them. After 20, a photograph of everybody for your wall.
 
+- "Drawings" in the notebook has every drawing you have come by: what there is one of first, and what somebody has had from you last. Choose one out of the box there, and it goes under your arm, in the way of nothing you are carrying. Then talk to somebody: A says "Give Joyce the bee" before you press it.
+- The right thing is theirs for good, and it stands in their place from that minute, where you can look at it. The page says where each one went, and never how many are left to give.
+- A wrong guess comes straight back, still under your arm, with one kind line, their own the first time, and A does not offer them that one again. The right thing in the wrong finish is told apart: they say what it should have been in.
+- Somebody with nothing else to say lets slip what they would love, once, and only when you have a drawing to make something from. The notebook keeps their words until they have it.
+- `check` proves that each of the twenty hints points at one drawing, and at one finish or none, and that everybody's place has somewhere to stand it.
+- Nobody counts anything, there are no hearts, and nothing at the bottom of the screen ever sends you to give one.
+
 ## Designs
+
+*Built. The rocking horse comes from finishing Much Rattling, the counting frog from Nether Creak and the fold-up boat from Great Wobbling. `check` says so if a drawing has nothing to give it to you.*
 
 18 extra things to print, for the stall, the board, presents and your shelf. The 20 presents use them. Twelve come from taking things apart (step 7), three from the housewarming, three from the villages (step 8).
 
@@ -177,6 +196,8 @@ Told apart by a hint the notebook keeps once you have heard it. After 5 presents
 | The villages | Counting frog, rocking horse, fold-up boat |
 
 The paper clip the size of a shoe and the second place cup are what Noor and Fitz give you for their side quests. After that they turn up as cards on the notice board.
+
+A drawing is printed like anything for the stall, from the day you have it, stall or no stall, in its own plastic or in any finish if that is PLA. It goes in the box, and from there on the table, on to a card, or under your arm. Nobody ever orders one from you in a box for the van, so what comes in the post is the same with twenty drawings as with none. They are in `core/src/rules/designs.json`, and their words in `core/src/story/designs.ts`.
 
 ## Finishing a place
 
@@ -206,7 +227,9 @@ Which side quests belong where goes by where you do the work, and is in `core/sr
 
 The pegboard keeps its 60 hooks and gains a row for each set.
 
-**What it does to the year.** With boxes, the villages, the beach, the pier and kerb day all in, 50 games for each of 18 kinds of player (`simulate`) and all 900 reach the end, with every place opening on the day it did. Somebody who does everything plays for 4.5 hours, and the light comes back on day 46. May is 62 minutes for somebody new who does everything, and between 56 and 64 for nearly everybody else. The two ends are 45 minutes for somebody who only does what the story needs, and 76 for somebody who picks the wrong plastic every single time. Somebody who leaves every box alone gets the light back on day 47. It was day 51 before there was any more to do in your house, or anything to be had for finishing a place.
+**What it does to the year.** With boxes, the villages, the beach, the pier, kerb day and the big days all in, 200 games for each of 18 kinds of player (`simulate`) and all 3,600 reach the end, with every place opening on the day it did. Somebody who does everything plays for 4.8 hours, and the light comes back on day 46. May is 71 minutes for somebody new who does everything, and between 65 and 73 for nearly everybody else. The two ends are 52 minutes for somebody who only does what the story needs, and 85 for somebody who picks the wrong plastic every single time. Somebody who leaves every box alone gets the light back on day 47. It was day 51 before there was any more to do in your house, or anything to be had for finishing a place.
+
+With the drawings, the presents, the notice board and the new stall in as well, 20 games for each kind of player: every place opens on the day it did, and the light is on day 46 still. Somebody who does everything has 4.6 hours of it, and somebody who sees to every card and gives everybody a present has 6.0. June brings in about £160 more, from Pat's step, and the year as a whole about £130.
 
 ## Where
 

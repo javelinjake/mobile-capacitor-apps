@@ -1,0 +1,44 @@
+{
+  "host": "Wren",
+  "comes": [
+    { "who": "Wren", "room": "allotments", "at": [23, 19], "facing": "right" },
+    { "who": "Marta", "room": "allotments", "at": [22, 20], "facing": "right" },
+    { "who": "Fitz", "room": "allotments", "at": [25, 18], "facing": "down" },
+    { "who": "Joyce", "room": "allotments", "at": [27, 18], "facing": "down" },
+    { "who": "Dev", "room": "allotments", "at": [29, 21], "facing": "left" },
+    { "who": "Bex", "room": "allotments", "at": [26, 21], "facing": "up" },
+    { "who": "Mrs Lall", "room": "allotments", "at": [28, 19], "facing": "left" },
+    { "who": "Len", "room": "allotments", "at": [31, 20], "facing": "left" },
+    { "who": "Pat", "room": "allotments", "at": [21, 18], "facing": "right" },
+    { "who": "Arthur", "room": "allotments", "at": [17, 21], "facing": "right" },
+    { "who": "Tomasz", "room": "allotments", "at": [33, 23], "facing": "left", "from": 1075 },
+    { "who": "Mags", "room": "harbour", "at": [25, 21], "facing": "up" },
+    { "who": "Kit", "room": "harbour", "at": [14, 20], "facing": "right" },
+    { "who": "Noor", "room": "harbour", "at": [32, 19], "facing": "left" },
+    { "who": "Wren", "room": "harbour", "at": [25, 18], "facing": "up", "isAfter": true },
+    { "who": "Marta", "room": "harbour", "at": [24, 19], "facing": "up", "isAfter": true },
+    { "who": "Fitz", "room": "harbour", "at": [22, 18], "facing": "right", "isAfter": true },
+    { "who": "Joyce", "room": "harbour", "at": [28, 18], "facing": "up", "isAfter": true },
+    { "who": "Dev", "room": "harbour", "at": [31, 18], "facing": "left", "isAfter": true },
+    { "who": "Bex", "room": "harbour", "at": [27, 20], "facing": "up", "isAfter": true },
+    { "who": "Mrs Lall", "room": "harbour", "at": [29, 19], "facing": "up", "isAfter": true },
+    { "who": "Len", "room": "harbour", "at": [20, 19], "facing": "right", "isAfter": true },
+    { "who": "Pat", "room": "harbour", "at": [22, 20], "facing": "up", "isAfter": true },
+    { "who": "Arthur", "room": "harbour", "at": [18, 20], "facing": "right", "isAfter": true },
+    { "who": "Tomasz", "room": "harbour", "at": [21, 21], "facing": "up", "isAfter": true }
+  ],
+  "things": [
+    { "id": "bench", "room": "allotments", "at": [24, 19, 4, 1], "tap": [24, 18, 4, 1], "starts": true },
+    { "id": "sticks", "room": "allotments", "at": [30, 19, 1, 1], "tap": [30, 18, 1, 1] },
+    { "id": "rail", "room": "harbour", "at": [25, 17, 2, 1], "tap": [25, 15, 5, 2] }
+  ],
+  "prints": [{ "id": "lantern-frame", "name": "A lantern, with nothing in it yet", "plastic": "PLA", "minutes": 40 }],
+  "takes": { "minutes": 90, "seconds": 200 },
+  "endsAt": { "room": "harbour", "at": [26, 18], "facing": "up" },
+  "ends": {
+    "glowed": [{ "finish": "glow" }],
+    "bright": [{ "spool": "PETG" }],
+    "dark": [{ "stamps": 2 }],
+    "left": []
+  }
+}

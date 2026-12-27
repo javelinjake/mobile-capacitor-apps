@@ -186,6 +186,29 @@ describe('a plate of nothing but things to sell', () => {
   })
 })
 
+describe('something for the stall that will not go the other way round', () => {
+  it('comes off the plate, says so, and leaves the page as it was', () => {
+    // 1. Set up: a box of cable clips on a plate, and every gap filled for the stall
+    const SELLS = mended('gate-handle', 'printer-feet', 'shelf-pegs', 'shower-bracket', 'radio-knob', 'letterbox-flap', 'stall-pegs')
+    openPage({ kind: 'plate', printer: 'printer-1', box: 'box-1' }, { save: { day: 9, spools: FULL, fitted: SELLS, boxes: [boxOf('box-1', ['cable-clips'], { plastic: 'PETG' })], nextBox: 9, skills: { plate: 3 } } })
+    press('Fill it for me')
+    press('Fill the gaps')
+    const onIt = () => screen.getAllByRole('button', { name: /On the plate/ })
+    const names = onIt().map(button => button.getAttribute('aria-label')!.split('.')[0]!)
+
+    // 2. Do one thing: turn each thing there is for the stall, one after another, until one has no room
+    for (const name of names.filter(each => !each.startsWith('Cable clips 1'))) {
+      if (onIt().length === names.length)
+        fireEvent.click(screen.getByRole('button', { name: new RegExp(`^${name}\\.`) }))
+    }
+
+    // 3. Check: it has gone, the page says why, and the rest is still there to print
+    expect(onIt()).toHaveLength(names.length - 1)
+    expect(says()).toBe('No room that way round. It’s off the plate.')
+    screen.getByRole('button', { name: /^Print it/ })
+  })
+})
+
 describe('a box that wants more than one plate', () => {
   /** Five cubes. Four of them fit on a plate five across, lying however you like. */
   const box = boxOf('box-1', Array.from({ length: 5 }, () => 'printer-feet'))

@@ -1,0 +1,278 @@
+/* The big days: what more than one of their pages uses, and then each one’s own. */
+@layer components {
+  /* Two across: a few things to choose from. */
+  .lf-ways {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    grid-auto-rows: 1fr;
+    gap: 0.375rem;
+  }
+  /* Or three, with the picture over the name. */
+  .lf-ways-three {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .lf-way {
+    display: flex;
+    min-height: 2.875rem;
+    min-width: 0;
+    align-items: center;
+    gap: 0.375rem;
+    border-radius: var(--radius-field);
+    background-color: var(--color-base-200);
+    padding: 0.125rem 0.5rem;
+    line-height: 1.125rem;
+    cursor: pointer;
+  }
+  /* A picture of a break, with room beside it for its name in large words. */
+  .lf-break {
+    padding-inline: 0.25rem;
+    text-align: left;
+  }
+  .lf-ways-three > .lf-way {
+    flex-direction: column;
+    justify-content: center;
+    gap: 0.125rem;
+    padding: 0.25rem 0.125rem;
+    text-align: center;
+  }
+  /* Or four, each with the end of a sheet of plastic over its name: the lanterns. */
+  .lf-ways-four {
+    grid-template-columns: repeat(4, 1fr);
+  }
+  .lf-ways-four > .lf-way {
+    flex-direction: column;
+    justify-content: flex-end;
+    gap: 0.25rem;
+    padding: 0.25rem 0;
+    font-size: var(--text-sm);
+    line-height: 1rem;
+  }
+  /* An arrow, as tall as the picture on any of the others. */
+  .lf-ways-four .lf-out {
+    height: 2.625rem;
+  }
+  .lf-ways-four > [aria-pressed="true"] {
+    background-color: var(--color-neutral);
+    color: var(--color-neutral-content);
+  }
+  .lf-slab {
+    width: 2.25rem;
+    height: calc(0.1875rem + 0.25rem * var(--lf-thick, 0));
+    background-color: currentColor;
+  }
+  .lf-slab[data-thick="1"] {
+    --lf-thick: 1;
+  }
+  .lf-slab[data-thick="2"] {
+    --lf-thick: 2;
+  }
+  .lf-slab[data-thick="3"] {
+    --lf-thick: 3;
+  }
+  .lf-way:active {
+    translate: 0 1px;
+  }
+  .lf-way:focus-visible,
+  .lf-matted [data-picked] {
+    outline: 3px solid var(--color-primary);
+    outline-offset: -1px;
+  }
+
+  /* Whichever of them you have chosen: the name on the bear’s label, the hull on the boat. */
+  .lf-chosen {
+    background-color: var(--color-accent);
+    color: var(--color-accent-content);
+  }
+
+  /* The Regatta: six names in two columns, down and then across. */
+  .lf-standings {
+    display: grid;
+    grid-auto-flow: column;
+    grid-template-columns: 1fr 1fr;
+    grid-template-rows: repeat(3, auto);
+    gap: 0.125rem 0.5rem;
+    line-height: 1.25rem;
+  }
+  .lf-standings > li {
+    display: flex;
+    justify-content: space-between;
+    border-radius: var(--radius-selector);
+    padding-inline: 0.375rem;
+  }
+
+  /* Waking the Trees: a beat, as a dot for each knock and a space for each wait. */
+  .lf-beat {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .lf-beat > i {
+    width: 5px;
+    height: 5px;
+    flex: none;
+    border-radius: 50%;
+    background-color: currentColor;
+  }
+  .lf-beat > i + i {
+    margin-left: 2px;
+  }
+  .lf-beat > i[data-wait] {
+    margin-left: 8px;
+  }
+  @container page (min-width: 350px) and (min-height: 690px) {
+    .lf-beat > i {
+      width: 7px;
+      height: 7px;
+    }
+    .lf-beat > i + i {
+      margin-left: 3px;
+    }
+    .lf-beat > i[data-wait] {
+      margin-left: 10px;
+    }
+  }
+  .lf-ways-three > .lf-beat-way:disabled {
+    opacity: 0.35;
+  }
+  /* What Fitz holds up for somebody who would rather not have things jumping about. */
+  .lf-slate {
+    position: absolute;
+    top: 0.75rem;
+    left: 0.75rem;
+    border: 3px solid var(--color-secondary);
+    border-radius: var(--radius-field);
+    background-color: var(--color-neutral);
+    padding: 0.75rem 0.875rem;
+    color: var(--color-neutral-content);
+  }
+
+  /* The Egg Hunt: what is left in the box, in a row, and then the three who are looking, with what they have. */
+  .lf-eggs {
+    display: flex;
+    gap: 0.375rem;
+  }
+  /* As wide as each other when there is room, and never narrower than the longest word in one. */
+  .lf-eggs > .lf-way {
+    flex: 1 1 0;
+    min-width: min-content;
+    justify-content: center;
+    padding-inline: 0.25rem;
+    text-align: center;
+  }
+  .lf-eggs > .lf-way:disabled {
+    opacity: 0.35;
+  }
+  .lf-eggs img,
+  .lf-baskets img {
+    image-rendering: pixelated;
+  }
+  .lf-baskets {
+    display: flex;
+    justify-content: space-around;
+  }
+  .lf-baskets > li {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: var(--radius-field);
+    padding: 0.125rem 0.5rem;
+    font-size: var(--text-lg);
+  }
+
+  /* On a small phone, or any phone sideways, the picture says where you are, and the room is for what there is to do. */
+  @container page (max-height: 690px) {
+    .lf-halves:has(.lf-big-day) {
+      .lf-more {
+        gap: 0.375rem;
+        padding-block: 0.625rem 1rem;
+      }
+      h1 {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+      }
+      .lf-more > .grid > p {
+        line-height: 1.5rem;
+      }
+      .lf-more > .lf-asked > p {
+        font-size: var(--text-sm);
+        line-height: 1.125rem;
+      }
+      .lf-foot > .btn {
+        font-size: var(--text-base);
+      }
+    }
+    .lf-ways-three img {
+      display: none;
+    }
+    /* Half a phone sideways is as narrow as a narrow phone upright. */
+    .lf-ways-four > .lf-way {
+      font-size: min(var(--text-sm), 1.3125rem);
+    }
+  }
+  /* On a narrow phone, a smaller picture leaves room for the longest name in large words. */
+  @container page (max-width: 310px) {
+    .lf-break > img {
+      width: 28px;
+      height: 28px;
+    }
+    .lf-ways-four {
+      gap: 0.25rem;
+      margin-inline: -0.25rem;
+    }
+    /* Four in a row leave no room for a larger name. Whoever is talking says it as well, as large as you like. */
+    .lf-ways-four > .lf-way {
+      font-size: min(var(--text-sm), 1.3125rem);
+    }
+    .lf-ways-four img {
+      width: 28px;
+      height: 28px;
+    }
+    .lf-ways-four .lf-out {
+      height: 28px;
+    }
+  }
+  @container page (max-height: 330px) {
+    .lf-halves:has(.lf-big-day) {
+      .lf-more {
+        gap: 0.25rem;
+        padding-block: 0.375rem 0.5rem;
+      }
+      .lf-more > .grid > p {
+        line-height: 1.25rem;
+      }
+      .lf-after > p {
+        line-height: 1.25rem;
+      }
+      > .lf-choices {
+        flex-grow: 1.25;
+      }
+    }
+    /* As small as a thumb will have it, however large the words are. */
+    .lf-way {
+      min-height: 44px;
+    }
+    /* Three lines of large words fit one of these only with nothing over. */
+    .lf-ways-three > .lf-way {
+      gap: 0;
+      padding-block: 0;
+    }
+    .lf-ways,
+    .lf-ways-three {
+      gap: 0.25rem;
+    }
+    .lf-break > img {
+      width: 28px;
+      height: 28px;
+    }
+  }
+
+  /* Something to watch. Sideways it has the room, and what is said is a caption beside it. */
+  @container page (min-aspect-ratio: 1 / 1) {
+    .lf-halves:has(.lf-show) > .lf-choices {
+      flex-grow: 0.6;
+    }
+  }
+}

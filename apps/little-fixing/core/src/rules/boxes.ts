@@ -14,9 +14,6 @@ import { bank } from './takings'
  * morning, what is in them, how far each has got, and being paid.
  */
 
-/** A box's `note` is a roll from 0 up to this. Whoever writes the notes takes the remainder. */
-export const NOTE_ROLLS = 1000
-
 /** Something out of a box, and the room it takes. */
 export interface BoxThing { item: string, for: string, block: Block }
 
@@ -107,14 +104,16 @@ function deal(things: string[], count: number, dice: Rng): string[] {
   return chosen.slice(0, Math.max(0, count))
 }
 
-/** The next note along from the one that was rolled, for as long as whoever that is has a box in the book already. */
-function fromSomebodyElse({ rules }: Village, { boxes }: Save, rolled: number): number {
+/**
+ * Whose turn it is to write. Everybody has one before anybody has a second, in an order that each village has of its own, and
+ * whoever has a box in the book already is passed over.
+ */
+function nextToWrite({ rules }: Village, { seed, boxes, nextBox }: Save): number {
   const { senders } = rules.boxes
+  const inTurn = createDice({ seed, day: 0 }, 'who writes').shuffle(Array.from({ length: senders }, (_, sender) => sender))
   const waiting = new Set(boxes.map(({ note }) => note % senders))
-  let sender = rolled % senders
-  while (waiting.has(sender) && waiting.size < senders)
-    sender = (sender + 1) % senders
-  return sender
+  const from = nextBox % senders
+  return [...inTurn.slice(from), ...inTurn.slice(0, from)].find(sender => !waiting.has(sender)) ?? inTurn[from]!
 }
 
 /**
@@ -125,7 +124,7 @@ function fromSomebodyElse({ rules }: Village, { boxes }: Save, rolled: number): 
  */
 function drawBox(village: Village, save: Save, id: string, dice: Rng, friends: string[]): Box | null {
   const { first, small, large, mostDraws } = village.rules.boxes
-  const note = fromSomebodyElse(village, save, dice.int(0, NOTE_ROLLS - 1))
+  const note = nextToWrite(village, save)
   const made = (item: string) => salePlastic(village, save, item)
   const lead = friends.filter(item => made(item) === made(friends[0]!)).slice(0, small.most)
   const couldBeLarge = countFitted(village, save) >= large.fromParts && ownPrinters(save).some(({ kind }) => kind === 'large')
@@ -139,7 +138,10 @@ function drawBox(village: Village, save: Save, id: string, dice: Rng, friends: s
   for (let draw = 0; draw < mostDraws; draw++) {
     // Whichever thing comes up says the plastic, so what you have most kinds of is what gets ordered most.
     const plastic: PlasticId = made(lead[0] ?? dice.pick(things))
-    const chosen = [...lead, ...deal(things.filter(item => made(item) === plastic), dice.int(fewest, most) - lead.length, dice)]
+    const kinds = things.filter(item => made(item) === plastic)
+    // There are hardly more kinds than a large box has room for. With one of each, every one of them would be the same box.
+    const some = isLarge ? dice.shuffle(kinds).slice(0, dice.int(large.fewestKinds, large.mostKinds)) : kinds
+    const chosen = [...lead, ...deal(some, dice.int(fewest, most) - lead.length, dice)]
     const box: Box = {
       id,
       plastic,

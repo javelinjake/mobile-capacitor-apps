@@ -1,6 +1,6 @@
 import type { Chapter, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { aboutWhat, canBegin, chapters, chapterStories, decodeSave, isChapterOver, letterRead, lettersCome, progressOf, scenes, sleep, storySoFar, unread, village } from '../src'
+import { aboutWhat, canBegin, chapters, chapterStories, decodeSave, isChapterOver, letterRead, lettersCome, progressOf, scenes, sleep, storySoFar, unread, village, villages } from '../src'
 import { checkChapters } from '../src/check'
 import { everyRow } from '../src/rules/chapters'
 import { arriving } from '../src/rules/villages'
@@ -24,17 +24,17 @@ describe('the chapters', () => {
     })
   })
 
-  it('has a place in the list for a village that is not built yet, and says nothing about it until it is', () => {
-    // 1. Set up: a village where everything is done
-    const save = afterTheLight(50, 20, { seen: chapters.filter(({ isVillage }) => isVillage).map(({ id }) => arriving(id as 'much-rattling')) })
+  it('has every village down the line on the story page, in the order they open, and none that has no map', () => {
+    // 1. Set up: somebody who has been to all of them, at the end of everything at home
+    const save = afterTheLight(50, 20, { seen: villages.map(({ id }) => arriving(id)) })
 
     // 2. Do one thing: read the story page
     const page = storySoFar(village, save)
 
-    // 3. Check: every village there is a map of is on it, and no other
-    expect(everyRow.filter(({ isVillage }) => isVillage).map(({ id }) => id)).toEqual(['much-rattling', 'nether-creak', 'great-wobbling'])
+    // 3. Check: a row in the list for each of them, all of them on the page, and nothing on it without something to say
+    expect(everyRow.filter(({ isVillage }) => isVillage).map(({ id }) => id)).toEqual(villages.map(({ id }) => id))
     expect(page.map(({ id }) => id)).toEqual(chapters.map(({ id }) => id))
-    expect(page.map(({ id }) => id)).not.toContain('great-wobbling')
+    expect(page.filter(({ words }) => !words)).toEqual([])
   })
 
   it('tells you what you have been in, what you are in and what is next, and no more', () => {

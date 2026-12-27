@@ -37,7 +37,7 @@ export function PostcardsPanel({ shown: { save }, style, play }: PageProps<'post
   }
   return (
     <Panel title="Postcards" beside={`${cards.length} up`} style={style} onClose={play.closePage} footer={<button type="button" className="btn btn-primary flex-1" onClick={play.closePage}>Step back</button>}>
-      <ul className="lf-cork" aria-label="Postcards">
+      <ul className="lf-postcards" aria-label="Postcards">
         {cards.map(({ id, words, from }) => (
           <li key={id}>
             <button type="button" className="lf-pinned" data-autofocus={id === last || undefined} ref={id === last ? intoSight : undefined} onClick={() => turnOver(id)}>

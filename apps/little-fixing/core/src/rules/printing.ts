@@ -3,11 +3,14 @@ import type { BenchId, FinishId, Job, PlasticId, Print, Printer, Save, Village, 
 import { minutesStanding } from '../bench/plate'
 import { cameOut } from '../bench/settling'
 import { minutesLaid } from '../bench/way'
+import { FOR_A_BIG_DAY, putByForTheDay, toMakeForADay } from './big-day-prints'
 import { intoBoxes, stillToLay } from './boxes'
 import { QUIET_FROM } from './calendar'
+import { designsToPrint } from './designs'
 import { FINISHES_ARE, isLumpyNow, takenOff } from './finishes'
 import { blockOf, find, findItem, forSale, isDone, salePlastic, uses } from './items'
 import { intoTheBox, isForJob, lifted } from './jobs'
+import { onTheMill } from './mill-power'
 import { benchInUse, printsOn } from './printers'
 import { rules } from './village'
 import { stallsDownTheLine } from './villages'
@@ -28,7 +31,7 @@ export function printMinutes(village: Village, printer: Printer, partId: string)
 /** Village minutes for the next print of a job, laid the way you settled on at the bench. Props are more to print, and so is a taller plate. */
 export function jobMinutes(village: Village, save: Save, printer: Printer, partId: string): number {
   const { way, tall } = save.settled[partId] ?? {}
-  return minutesStanding(minutesLaid(printMinutes(village, printer, partId), way), find(village, partId), tall)
+  return onTheMill(save, printer.id, minutesStanding(minutesLaid(printMinutes(village, printer, partId), way), find(village, partId), tall))
 }
 
 /** The old patterns from the works make anything you sell quicker, on a plate or by itself. */
@@ -36,9 +39,9 @@ export function withPatterns(village: Village, save: Save, minutes: number): num
   return isDone(village, save, 'pattern-drawer-pulls') ? Math.ceil(minutes - minutes * village.rules.helpers.patternsSave / 100) : minutes
 }
 
-/** Village minutes for a copy to sell. */
-export function saleMinutes(village: Village, save: Save, item: string): number {
-  return withPatterns(village, save, findItem(village, item).minutes)
+/** Village minutes for a copy to sell, on this printer when it is said which. */
+export function saleMinutes(village: Village, save: Save, item: string, printerId?: string): number {
+  return onTheMill(save, printerId, withPatterns(village, save, findItem(village, item).minutes))
 }
 
 /** No new prints after 10pm until the printer has soft feet. Ones already running finish. */
@@ -129,16 +132,19 @@ function isBigInABox(village: Village, save: Save, boxId: string, item: string) 
 }
 
 /**
- * Prints one copy to sell, by itself, in the plastic the first was made in. For the stall, once there is one, or for the box
- * called `whoFor` when it is a big thing: everything else in a box goes on a plate. `finish` is for something prettier.
+ * Prints one copy to sell, by itself, in the plastic the first was made in. For your own box, or for the one somebody ordered,
+ * called `whoFor` when it is a big thing: everything else in a box goes on a plate. `finish` is for something prettier. What
+ * you make for a big day starts here too, with `big-day`: nobody pays for it, but nobody measured anything either.
  */
 export function startSale(village: Village, save: Save, printerId: string, item: string, whoFor: string, finish?: FinishId): Save {
-  const isWanted = whoFor === FOR_THE_STALL
-    ? hasStall(save) && forSale(village, save).some(({ id }) => id === item)
-    : isBigInABox(village, save, whoFor, item)
+  const isWanted = whoFor === FOR_A_BIG_DAY
+    ? toMakeForADay(save).some(({ id }) => id === item)
+    : whoFor === FOR_THE_STALL
+      ? sparesToPrint(village, save).some(({ id }) => id === item)
+      : isBigInABox(village, save, whoFor, item)
   if (!isWanted || (finish && !canHaveAFinish(village, save, item, whoFor)) || whyNotSale(village, save, printerId, item, finish))
     return save
-  return start(village, save, printerId, { part: item, plastic: salePlastic(village, save, item), for: whoFor, ...(finish ? { finish } : {}), ...(isLumpyNow(save, finish) ? { isLumpy: true } : {}) }, saleMinutes(village, save, item))
+  return start(village, save, printerId, { part: item, plastic: salePlastic(village, save, item), for: whoFor, ...(finish ? { finish } : {}), ...(isLumpyNow(save, finish) ? { isLumpy: true } : {}) }, saleMinutes(village, save, item, printerId))
 }
 
 /** Whatever was still lying on it goes on the shelf, to make room. */
@@ -160,9 +166,21 @@ export function hasPierStall(save: Save): boolean {
   return save.fitted['stall-pegs'] !== undefined
 }
 
-/** Somewhere to sell things from: on the pier, or down the line. What you put by goes in the one box either way. */
+/** Until then Pat lends you the step, so nobody waits for the pier. She says so on the Monday, so there is time to print something. */
+export const hasStepStall = (save: Save): boolean => !hasPierStall(save) && save.day >= rules.stall.step.toldFrom
+
+/** Somewhere to sell things from: on the pier, on Pat’s step, or down the line. What you put by goes in the one box whichever it is. */
 export function hasStall(save: Save): boolean {
-  return hasPierStall(save) || stallsDownTheLine(save).length > 0
+  return hasPierStall(save) || hasStepStall(save) || stallsDownTheLine(save).length > 0
+}
+
+/**
+ * Everything you could print with nobody waiting for it, which goes in the box: your drawings, always, and whatever sells
+ * once there is somewhere to sell it. Before that, only what somebody has asked for on the notice board.
+ */
+export function sparesToPrint(village: Village, save: Save): Item[] {
+  const sells = forSale(village, save)
+  return [...hasStall(save) ? sells : sells.filter(({ id }) => save.cards.some(card => card.item === id)), ...designsToPrint(village, save)]
 }
 
 /** A second go at a job that has been finished since is a spare, and goes in the box for the stall with the rest of them. */
@@ -185,10 +203,11 @@ export function runPrinters(village: Village, save: Save, minutes: number): Save
     done.push(...printsOn(printer.job).map(print => print.bench || print.for ? print : { ...print, printer: printer.id }))
     return { ...printer, job: null }
   })
-  const after = { ...save, printers }
+  const after = putByForTheDay({ ...save, printers }, done)
   if (done.length === 0)
     return after
   const spares = done.filter(isForTheBox(save))
   const jobs = done.filter(print => print.for === undefined && !spares.includes(print))
-  return intoTheBox(village, intoBoxes({ ...after, shelf: [...save.shelf, ...jobs] }, done.filter(print => !spares.includes(print) && !jobs.includes(print))), spares)
+  const boxed = done.filter(print => !spares.includes(print) && !jobs.includes(print) && print.for !== FOR_A_BIG_DAY)
+  return intoTheBox(village, intoBoxes({ ...after, shelf: [...save.shelf, ...jobs] }, boxed), spares)
 }

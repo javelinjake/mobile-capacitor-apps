@@ -5,11 +5,12 @@ import { cameOut, toSettle } from '../bench/settling'
 import { momentFor } from '../bench/skills'
 import { drawnFor, goodWay, stillToLay, thingsIn } from './boxes'
 import { copyKey, countInTheBox, FINISHES_ARE, isLumpyNow, printsLeft, takenOff } from './finishes'
-import { blockOf, find, forSale, salePlastic } from './items'
+import { blockOf, find, salePlastic } from './items'
 import { stillToPrint } from './jobs'
+import { onTheMill } from './mill-power'
 import { packLazily, totalHeight } from './packing'
 import { ownPrinters, plateSize, printing } from './printers'
-import { FOR_THE_STALL, hasStall, isQuiet, printerCalled, seenTo, withJob, withPatterns } from './printing'
+import { FOR_THE_STALL, hasStall, isQuiet, printerCalled, seenTo, sparesToPrint, withJob, withPatterns } from './printing'
 import { stallSells } from './rewards'
 
 /** Plates: what can go on one, laying some out, and the queue they wait in until there is a printer for each. */
@@ -42,11 +43,11 @@ export function repairsToLay(village: Village, save: Save): ToLay[] {
   })
 }
 
-/** What you could drop in a spare corner for the stall, in this plastic. Nothing until there is one. */
+/** What you could drop in a spare corner for the stall, in this plastic. Nothing until there is one: before that, a drawing is printed by itself. */
 export function stallThings(village: Village, save: Save, plastic: PlasticId): ToLay[] {
   if (!hasStall(save))
     return []
-  return forSale(village, save).flatMap(({ id: item }) => {
+  return sparesToPrint(village, save).flatMap(({ id: item }) => {
     const block = blockOf(village, item)
     return block && salePlastic(village, save, item) === plastic ? [{ item, for: FOR_THE_STALL, block }] : []
   })
@@ -176,9 +177,9 @@ export function putBack(save: Save, plateId: string): Save {
   return { ...save, plates: save.plates.filter(other => other !== plate), boxes: save.boxes.map(undone) }
 }
 
-/** Three hours for each square of the tallest thing on it, and less once you have the old patterns. */
-export function plateMinutes(village: Village, save: Save, things: readonly Pick<OnPlate, 'block'>[]): number {
-  return withPatterns(village, save, tallest(things) * PLATE.squareTakes)
+/** Three hours for each square of the tallest thing on it, and less once you have the old patterns, or on the printer that runs off the mill. */
+export function plateMinutes(village: Village, save: Save, things: readonly Pick<OnPlate, 'block'>[], printerId?: string): number {
+  return onTheMill(save, printerId, withPatterns(village, save, tallest(things) * PLATE.squareTakes))
 }
 
 /** Why this plate cannot start on this printer, or null when it can. The travelling one never takes a plateful. */
@@ -227,7 +228,7 @@ export function startPlate(village: Village, save: Save, printerId: string, plat
     left = { ...left, ...takenOff(village, left, print) }
     return { print, x, y, block }
   })
-  const takes = plateMinutes(village, save, things)
+  const takes = plateMinutes(village, save, things, printerId)
   const job: Job = { ...on[0]!.print, left: takes, takes, plate: on }
   const isRepair = (id: string) => things.some(thing => thing.item === id && thing.for === undefined)
   const after = withJob(left, printerId, job)

@@ -1,5 +1,5 @@
 import type { Cog, GearsState, Knack } from '@ld/little-fixing-core'
-import { boardAloud, isAt, mesh, pegAloud, tooCloseAloud, touchingAloud, turningAloud } from '@ld/little-fixing-core'
+import { boardAloud, capital, isAt, mesh, pegAloud, tooCloseAloud, touchingAloud, turningAloud } from '@ld/little-fixing-core'
 import { joinedUp } from './train'
 
 /** Everything the page for gears says. */
@@ -32,8 +32,6 @@ function before({ board: { handle, thing } }: GearsState, knack: Knack): string 
     case 'usual': return `You know how this goes. Or the pegs that are lit get ${handle} to ${thing}.`
   }
 }
-
-const capital = (words: string) => words.charAt(0).toUpperCase() + words.slice(1)
 
 const all = ({ board: { handle, thing } }: GearsState) => `That’s ${handle} joined up to ${thing}. Turn it and see.`
 

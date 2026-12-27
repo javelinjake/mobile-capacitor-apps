@@ -1,33 +1,45 @@
+import type { Pitch } from '../rules/stall'
 import type { Save, Village, Who } from '../rules/types'
 import type { RoomId, Standing, Stay } from './types'
 import { AWAY_JOBS } from '../rules/away'
+import { bigDayFor } from '../rules/big-day-prints'
 import { helpers } from '../rules/helpers'
 import { find } from '../rules/items'
 import { asksToday, canGo, isForJob } from '../rules/jobs'
 import { BOAT_IN, hasMetMerrin, isMerrinHere } from '../rules/other-light'
 import { isPartyOn } from '../rules/party'
-import { pitchToday } from '../rules/stall'
+import { isStepTableOut, pitchToday } from '../rules/stall'
 import { hasBeenTo, isVillageOpen, villageOfPerson } from '../rules/villages'
 import { partWords } from '../story/parts'
 import { scenes } from '../story/scenes'
 import { isNightOfTheLight, isRedBoatOut, wrenIsAsleep } from '../story/when'
+import { placeAtTheBigDay } from './big-days'
 import { partyPlaces } from './party'
 import { rooms } from './rooms'
+import { isIn } from './things'
 import { villageDays } from './villages'
 
 /** Where everybody is, by the time of day and by what you have mended. */
 
 const at = (hour: number) => hour * 60
-const isIn = (part: string) => (save: Save) => save.fitted[part] !== undefined
 const isInYourHands = (part: string) => (save: Save) => save.carrying.some(isForJob(part))
 const all = (...tests: ((save: Save) => boolean)[]) => (save: Save) => tests.every(test => test(save))
 const ownsShop = (save: Save) => save.place !== 'box-room' && save.place !== 'garage'
 /** Where your printers are, once they have left home. The shop is still yours after that, and has none in it. */
 const workshop = (save: Save): RoomId => save.place.startsWith('works') ? 'works' : 'shop'
-/** From when it opens until it shuts, and then she goes home. Not on the night of the light, when she comes home on the last tram with you. */
-function isMindingTheStall(save: Save): boolean {
-  const pitch = pitchToday(save)
-  return pitch?.area === 'pier' && save.minute >= pitch.opens && save.minute < pitch.closes && !isNightOfTheLight(save)
+/** From when it opens until it shuts, and then they go home. Not on the night of the light, when Bex comes home on the last tram with you. */
+function isMindingTheStall(area: Pitch['area']) {
+  return (save: Save): boolean => {
+    const pitch = pitchToday(save)
+    return pitch?.area === area && save.minute >= pitch.opens && save.minute < pitch.closes && !isNightOfTheLight(save)
+  }
+}
+const isMindingTheStep = all(isMindingTheStall('street'), isStepTableOut)
+/** The stall is Bex’s from when it opens, so she is a little late putting out the lamps for the Longest Night, and first away from the Fete. While a big day is on, she is at that. On the step it is the same for Pat. */
+function isTiedToTheStall(save: Save, who: Who): boolean {
+  const today = bigDayFor(save, save.day)?.big
+  const isTheirs = who === 'Bex' ? isMindingTheStall('pier')(save) : who === 'Pat' && isMindingTheStep(save)
+  return isTheirs && !(today && save.minute >= today.opens && save.minute < today.closes)
 }
 const helps = (who: Who) => (save: Save, village: Village) => helpers(village, save).includes(who)
 const isDown = isIn('walking-stick-foot')
@@ -44,7 +56,7 @@ const days: Record<Who, Stay[]> = {
     { from: at(18), room: 'kitchen', spot: 'kettle', when: isIn('gate-handle') },
     { from: at(9), room: 'shop', spot: 'till', when: ownsShop },
     { from: at(18), room: 'kitchen', spot: 'kettle', when: ownsShop },
-    { from: 0, room: 'pier', spot: 'stall-bex', when: isMindingTheStall },
+    { from: 0, room: 'pier', spot: 'stall-bex', when: isMindingTheStall('pier') },
   ],
   'Len': [
     { from: 0, room: 'cottage', spot: 'armchair' },
@@ -55,6 +67,7 @@ const days: Record<Who, Stay[]> = {
   'Pat': [
     { from: 0, room: 'post-office', spot: 'counter' },
     { from: at(17.5), room: 'allotments', spot: 'greenhouse', when: isIn('vent-clips') },
+    { from: 0, room: 'street', spot: 'stall-pat', when: isMindingTheStep },
   ],
   'Wren': [
     { from: 0, room: 'flats', spot: 'wren' },
@@ -207,7 +220,12 @@ export function whereIs(village: Village, save: Save, who: Who, here?: RoomId): 
   if (isAway[who]?.(save, village))
     return null
   const stay = days[who].findLast(({ from, when }) => save.minute >= from && (!when || when(save, village)))!
-  return besideIt(village, save, who) ?? { room: stay.room, ...rooms[stay.room].spots[stay.spot]! }
+  // Only somebody you could have met: nobody comes down off the pier before there is a way up on to it.
+  const isWorking = isTiedToTheStall(save, who)
+  const outing = !isWorking && canGo(save, rooms[stay.room].area) ? placeAtTheBigDay(save, who, room => canGo(save, rooms[room].area)) : null
+  if (outing?.isHost)
+    return outing
+  return besideIt(village, save, who) ?? outing ?? { room: stay.room, ...rooms[stay.room].spots[stay.spot]! }
 }
 
 /** The spot for one of the people called to something, by their place in the list. Nothing for somebody who is not in it. */

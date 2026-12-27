@@ -2,6 +2,8 @@ import type { Print, Save, Village } from './types'
 import { ODD_TIN } from '../daily/numbers'
 import { readPostcard } from './away'
 import { TUBS } from './beach'
+import { madeForADay } from './big-day-set-ups'
+import { bigDays } from './big-days'
 import { parcelOf } from './boxes'
 import { readCopy } from './finishes'
 import { everyPart } from './items'
@@ -31,6 +33,7 @@ const FINISHES = ['silk', 'wood', 'glow', 'beach']
 const SKILLS = ['layer', 'fit', 'plate', 'way', 'shape', 'gears']
 const MISTAKES = ['too-tight', 'too-loose', 'snapped', 'sticks-out', 'backwards']
 const GAMES = ['hook-a-duck', 'claw']
+const LEANS = ['left', 'level', 'right']
 const WINS = ['duck', 'egg', 'finish', 'card', 'nothing']
 const NO_PLASTIC: Save['spools'] = { PLA: 0, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 }
 const NO_FINISH: Save['finishes'] = { silk: 0, wood: 0, glow: 0, beach: 0 }
@@ -73,10 +76,12 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     nextBox: isCount,
     plates: listOf(shapeOf({ id: isText, kind: oneOf(['small', 'large']), plastic: isPlastic, finish: maybe(oneOf(FINISHES)), things: listOf(shapeOf({ item: isText, for: maybe(isText), ...spot })) })),
     stock: recordOf(isCount),
+    keptBack: listOf(isText),
     friends: listOf(isText),
     lastStall: isCount,
-    today: listOf(shapeOf({ what: oneOf(['mended', 'posted', 'stall', 'window', 'bought']), name: maybe(isText), count: isCount, money: isNumber })),
+    today: listOf(shapeOf({ what: oneOf(['mended', 'posted', 'stall', 'window', 'card', 'bought']), name: maybe(isText), count: isCount, money: isNumber })),
     seen: listOf(isText),
+    heard: recordOf(listOf(isCount)),
     skills: keyedBy(SKILLS, isCount),
     settled: recordOf(isSettled),
     deliveries: listOf(shapeOf({ id: isText, day: isCount, minute: maybe(isCount), spools: isPlasticCount, finishes: maybe(keyedBy(FINISHES, isCount)) })),
@@ -84,6 +89,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     stamps: isCount,
     quests: recordOf(shapeOf({ step: isCount, day: isCount, answer: maybe(isText), nos: maybe(isCount) })),
     presents: recordOf(isCount),
+    giving: shapeOf({ underArm: value => value === null || isText(value), heard: listOf(isText), tried: recordOf(listOf(isText)) }),
     rewards: listOf(isText),
     designs: listOf(isText),
     finds: recordOf(isCount),
@@ -92,21 +98,24 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     homeShelf: listOf(value => value === null || isText(value)),
     patsWindow: listOf(value => value === null || isText(value)),
     cards: listOf(shapeOf({ id: isText, who: isText, item: isText, count: isCount, finish: maybe(oneOf(FINISHES)), day: isCount, pays: isAmount, note: isCount })),
-    bigDays: recordOf(shapeOf({ year: isCount, place: maybe(isCount), answer: maybe(isText) })),
-    lantern: isText,
+    cardsDone: isCount,
+    bigDays: recordOf(shapeOf({ year: isCount, went: maybe(isText), place: maybe(isCount), answer: maybe(isText), isGoing: maybe(oneOf([true])), isOver: maybe(oneOf([true])), bookmark: maybe(isText), heard: maybe(isCount), recalled: maybe(isCount), told: maybe(shapeOf({ year: isCount, who: listOf(isText) })), said: maybe(recordOf(listOf(isText))), made: maybe(shapeOf({ year: isCount, item: isText })) })),
+    lantern: value => typeof value === 'string' && /^(?:[0-3]{100})?$/.test(value),
     plans: recordOf(shapeOf({ money: isAmount, prints: isCount, day: maybe(isCount) })),
     letters: listOf(shapeOf({ id: isText, day: isCount, isRead: maybe(oneOf([true])) })),
     posted: listOf(shapeOf({ card: isText, day: isCount })),
     flashes: shapeOf({ letters: isText, said: recordOf(shapeOf({ day: isCount, answer: isText })) }),
     daily: shapeOf({ count: isCount, done: maybe(listOf(isRun)) }),
     goes: keyedBy(GAMES, shapeOf({ day: isCount, tries: isCount, won: maybe(oneOf(WINS)) })),
+    wire: value => value === null || isText(value),
+    leans: oneOf(LEANS),
   }
 }
 
 /** Lets go of anything about a part this version of the game does not have, or that has gone off for good, and counts a plastic it was not told of as none. */
 export function tidy(village: Village, save: Save): Save {
   const isPart = (id: string) => everyPart(village).some(part => part.id === id)
-  const isItem = (id: string) => isPart(id) || id === ODD_TIN.id || village.everyday.some(item => item.id === id)
+  const isItem = (id: string) => isPart(id) || id === ODD_TIN.id || [...village.everyday, ...village.designs].some(item => item.id === id) || madeForADay(id) !== null
   const isKnown = ({ part }: Print) => isItem(part)
   const isCopy = (key: string) => {
     const { item, finish } = readCopy(key)
@@ -131,6 +140,8 @@ export function tidy(village: Village, save: Save): Save {
     // A repair on a plate is as much in the notebook as one that is asked for, so it goes the same way when it has not come round yet.
     plates: save.plates.map(plate => ({ ...plate, things: plate.things.filter(({ item, for: whoFor }) => whoFor ? isItem(item) : isJob(item)) })).filter(({ things }) => things.length > 0),
     stock: keep(save.stock, isCopy),
+    keptBack: save.keptBack.filter(isCopy),
+    giving: { ...save.giving, underArm: save.giving.underArm !== null && isCopy(save.giving.underArm) ? save.giving.underArm : null },
     friends: save.friends.filter(isItem),
     settled: keep(save.settled, isPart),
     quests,
@@ -142,6 +153,9 @@ export function tidy(village: Village, save: Save): Save {
     posted: save.posted.filter(({ card }) => readPostcard(card) !== null),
     // One stored before anybody could do a puzzle had only a date in it.
     daily: { count: save.daily.count, done: save.daily.done ?? [] },
+    bigDays: tidyBigDays(save),
+    // It is not plugged into a printer that is not there. You choose another one, the next time you are at one.
+    wire: save.printers.some(({ id }) => id === save.wire) ? save.wire : null,
   }))
 }
 
@@ -150,4 +164,10 @@ function withParcels(save: Save): Save {
   const isOut = (id: string) => [...save.shelf, ...save.carrying].some(print => print.for === id)
   const ready = save.boxes.filter(({ id, pieces }) => pieces.every(({ isDone }) => isDone) && !isOut(id))
   return ready.length > 0 ? { ...save, shelf: [...save.shelf, ...ready.map(parcelOf)] } : save
+}
+
+/** Only the big days there are, and nothing printed for one that nobody could carry to it. */
+function tidyBigDays(save: Save): Save['bigDays'] {
+  const known = Object.entries(save.bigDays).filter(([day]) => bigDays.some(({ id }) => id === day))
+  return Object.fromEntries(known.map(([id, { made, ...soFar }]) => [id, made && madeForADay(made.item)?.day === id ? { ...soFar, made } : soFar]))
 }

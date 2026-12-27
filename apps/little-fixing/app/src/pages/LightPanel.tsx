@@ -115,7 +115,7 @@ export function LightPanel({ shown: { save }, style, play }: PageProps<'light'>)
     >
       {answered
         ? (
-            <dl className="lf-said">
+            <dl className="lf-exchange">
               <dt>You</dt>
               <dd>{answered.words}</dd>
               <dt>The light</dt>
@@ -125,7 +125,7 @@ export function LightPanel({ shown: { save }, style, play }: PageProps<'light'>)
         : <Written words={message.words} known={known} on={letter} />}
       {isRead && !answered
         ? (
-            <ul className="flex flex-col gap-2" aria-label="Say something back">
+            <ul className="lf-answers flex flex-col gap-2" aria-label="Say something back">
               {words.answers.map(answer => <li key={answer.words}><button type="button" className="lf-choice w-full text-lg" onClick={() => say(answer)}>{answer.words}</button></li>)}
             </ul>
           )

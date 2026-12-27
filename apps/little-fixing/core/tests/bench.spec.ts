@@ -41,7 +41,7 @@ describe('what a job asks for', () => {
     expect(Object.entries(SKILLS).every(([id, skill]) => skill.id === id)).toBe(true)
   })
 
-  it('is whatever it names, for everything there is to make: your house, side quests, Much Rattling and The Other Light as well', () => {
+  it('is whatever it names, for everything there is to make: your house, side quests, the villages and The Other Light as well', () => {
     // 1. Set up: every part in the game in the notebook, measured, less the lens gear, which has its own list
     const parts = everyPart(village).filter(({ eachPiece }) => !eachPiece)
     const save = jobs(...parts.map(({ id }) => id))
@@ -63,10 +63,25 @@ describe('what a job asks for', () => {
       'drum-gears': 'gears',
       'sledge-runner': 'way',
       'shop-sign-hook': 'way',
+      // Nether Creak.
+      'sluice-handle': 'gears',
+      'ferry-bell-bracket': 'way',
+      'butter-churn': 'gears',
+      'shutter-dog': 'shape',
+      'ferry-winder': 'gears',
+      'loom': 'shape',
       'shutter-handle': 'gears',
       'code-wheel': 'shape',
       'fog-horn-reed': 'way',
       'mooring-ring': 'way',
+      // Great Wobbling.
+      'coat-hooks': 'way',
+      'ski-lift-gate': 'gears',
+      'handrail-joints': 'way',
+      'telescope-clamp': 'way',
+      'cable-car-strap': 'way',
+      'picnic-box-latch': 'shape',
+      'stilt-braces': 'way',
     })
   })
 

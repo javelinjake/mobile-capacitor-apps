@@ -117,9 +117,9 @@ describe('the line at the bottom, when a job is held up', () => {
   })
 
   it('sends you for Pat’s spare spool, when there is no plastic and no money for any', () => {
-    // 1. Set up: £5, a box and no plastic, then the wrong plastic for it, then no box, then a job
+    // 1. Set up: your first Sunday, before there is a stall, with £5, a box and no plastic, then the wrong plastic for it, then no box, then a job
     const none = { PLA: 0, PETG: 0, TPU: 0, ASA: 0, Nylon: 0 }
-    const broke = wheelGear({ asked: [], cash: 5, spools: none, boxes: [boxOf('box-1', ['dragon-eggs'])] })
+    const broke = wheelGear({ day: 7, asked: [], cash: 5, spools: none, boxes: [boxOf('box-1', ['dragon-eggs'])] })
     const saves = [broke, { ...broke, spools: { ...none, TPU: 4 } }, { ...broke, boxes: [] }, { ...broke, asked: ['steam-tap-knob'], measured: ['steam-tap-knob'] }]
 
     // 2. Do one thing: ask what is next, and what the notebook says about the job

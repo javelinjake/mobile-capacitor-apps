@@ -6,7 +6,6 @@ import { rooms } from '../places/rooms'
 import { monthOf } from '../rules/calendar'
 import { find } from '../rules/items'
 import { questWords } from '../story/quests'
-import { isDesignNamed } from '../story/quests/gifts'
 import { scenes } from '../story/scenes'
 
 /**
@@ -120,7 +119,7 @@ function checkGift(village: Village, gift: Reward): string[] {
   if ('finish' in gift)
     return gift.finish === 'beach' ? ['gives a spool of Beach, which is only ever your own'] : []
   if ('design' in gift)
-    return isDesignNamed(gift.design) ? [] : [`gives the design “${gift.design}”, which has no name`]
+    return village.designs.some(({ id }) => id === gift.design) ? [] : [`gives the design “${gift.design}”, which has no name`]
   if ('spool' in gift)
     return village.plastics.some(({ id }) => id === gift.spool) ? [] : [`gives a spool of “${gift.spool}”, which nobody sells`]
   return gift.stamps > 0 ? [] : ['gives no stamps at all']

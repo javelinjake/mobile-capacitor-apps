@@ -1,6 +1,10 @@
-import type { Goal, Line, Page, RoomId, Save } from '../src'
+import type { BigDay, Goal, Line, Page, RoomId, Save } from '../src'
 import { expect } from 'vitest'
 import { answerCalled, askedDev, dayAndMonth, find, guide, isThere, letterRead, lettersOf, lightAnswered, measured, messageWaiting, messageWords, pageOver, playScene, press, rooms, sceneIn, scenes, sleep, starOf, unread, village, whereIs, whoIsIn } from '../src'
+import { bigDayToDo, finishBigDay } from '../src/rules/big-day'
+import { isOverForYou } from '../src/rules/big-day-prints'
+import { setUpOf } from '../src/rules/big-day-set-ups'
+import { bigDayOn } from '../src/rules/big-days'
 import { MEETING_MERRIN } from '../src/rules/other-light'
 import { downTheLine, everywhere, fitted, kerbOver, plenty, questsOver, saveWith, yourHouse } from './save-with'
 
@@ -98,6 +102,12 @@ export function playTheOtherLight(start: Save, answer: Answers = 0, isOver: (sav
     expect(turn, `it gets somewhere: ${diary.at(-1)}, ${guide(village, save, null, room).words}`).toBeLessThan(LONG_ENOUGH)
     // Orders and parcels are somebody else’s story.
     save = { ...save, boxes: [], deliveries: [] }
+    // A big day is gone to when it is on, and somebody else tests what happens there.
+    const isStillToCome = (big: BigDay | null) => big !== null && save.minute < big.closes && !isOverForYou(save, big.id)
+    if (bigDayToDo(save)) {
+      save = beenToTheBigDay(save)
+      continue
+    }
     const toPrint = save.asked.find(id => save.measured.includes(id) && !save.carrying.some(({ part }) => part === id) && !save.shelf.some(({ part }) => part === id))
     if (toPrint) {
       save = { ...save, carrying: [...save.carrying, { part: toPrint, plastic: find(village, toPrint).plastic }] }
@@ -109,9 +119,19 @@ export function playTheOtherLight(start: Save, answer: Answers = 0, isOver: (sav
       continue
     }
     room = 'bedroom'
+    if (isStillToCome(bigDayOn(save.day))) {
+      save = beenToTheBigDay(save)
+      continue
+    }
     save = sleep(village, { ...save, minute: Math.max(save.minute, 20 * 60) })
   }
   return { save, says, diary }
+}
+
+/** Today’s big day, done, and it went as well as it can. */
+export function beenToTheBigDay(save: Save): Save {
+  const { id, opens } = bigDayOn(save.day)!
+  return finishBigDay(village, { ...save, minute: Math.max(save.minute, opens) }, id, { went: Object.keys(setUpOf(id)!.ends)[0]! })
 }
 
 /** Everything that can be read off the wheel in one message, letter by letter. */

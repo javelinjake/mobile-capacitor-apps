@@ -32,7 +32,7 @@ Now and then the tide leaves something that is not for melting. There are 24, an
 
 **The sandbank.** Five or six things a morning and nine when it blows, bigger, so each counts as two for the belt, and a find on three mornings in seven. Mags rows you out once everything at the harbour is put right, side quests and all (step 6). Until then her dinghy is tied up at the edge of the beach.
 
-**What it does to the year.** Nothing opens a day sooner or later for it. Somebody who goes along four mornings a month and sorts what they find makes 4.4 hours of play into 4.7, and the light still comes on day 46 (`simulate`, 200 games of 200 finished).
+**What it does to the year.** Nothing opens a day sooner or later for it. Somebody who goes along four mornings a month and sorts what they find makes 4.8 hours of play into 5.1, and the light still comes on day 46 (`simulate`, 200 games of 200 finished).
 
 ## Taking things apart
 
@@ -77,8 +77,8 @@ Each is a list of layers in `core/src/games/things/`, a file for each kind of th
 
 - **A duck**, for the edge of your bath. There are nine, each with a name and a line, and you never win one twice.
 - **A dragon egg**, in the box for the stall.
-- **A small spool of a finish**, two prints. Not until the stall is up, because that is all a finish is for, and Pat's van goes by the same rule. Until then there is an egg in its place.
-- **A card for the notice board.** Not until there is a board that does something (`isBoardUp`), nor with three cards on it already. Until then number 4 is not on the water.
+- **A small spool of a finish**, two prints. Not until there is somewhere to sell a thing or a drawing to make in one, and Pat's van goes by the same rule. Until then there is an egg in its place.
+- **A card for the notice board.** Pinned up with the others, for whoever runs the game, and it pays well over the odds. Not when there are three on it already. Until then number 4 is not on the water.
 
 **A game never gives nothing.** Missing gives a kind word and tomorrow's go. Dropping the claw on bare floor, or on the bear, is not a go at all: the bear lives there. What comes of a go is settled and saved the moment the hook or the claw goes down, so closing the page loses nothing and gives no new tries.
 
@@ -88,11 +88,13 @@ Each is a list of layers in `core/src/games/things/`, a file for each kind of th
 
 Olwen and Mr Cole say something as you turn away, one of three things for each way it can end, and have something to say about it later in the day. A go you have not had they mention now and then, never every time. When whoever runs it is not there, there is something to read instead.
 
-The rules are in `core/src/games` with every number in `numbers.json`, the words in `core/src/story/games.ts`, and the pages in `app/src/features/pier-games`. Today's go is `goes` on the save, and the ducks are in `finds` with ids that start `duck-`. The simulated player who never misses a go makes 4.4 hours of play into 4.9 (200 games of 200 finished), and is not a day later to the light than the one who never has one.
+The rules are in `core/src/games` with every number in `numbers.json`, the words in `core/src/story/games.ts`, and the pages in `app/src/features/pier-games`. Today's go is `goes` on the save, and the ducks are in `finds` with ids that start `duck-`. The simulated player who never misses a go makes 4.8 hours of play into 5.3 (200 games of 200 finished), and is not a day later to the light than the one who never has one.
 
 Like the beach, it is there to be found and never a job: the line at the bottom and the calendar do not mention either of them, and nor does the bed (`never-a-job.spec.ts`, `beach-play.spec.ts` and `pier-games.spec.ts`).
 
 ## The stall
+
+*Built.*
 
 It opens on the first Saturday after the pegs are in, or from **day 13 on Pat's step** if they are not, so nobody waits for it. Three to five people stop.
 
@@ -106,6 +108,14 @@ Each person wants one of four things, and **you can tell from what they say and 
 | Somebody not sure | Holds it upside down | "Shall I show you?" They stay and watch, and so do two more people | Pays the ticket |
 
 You are never told off for a wrong one. `check` tests that each customer's words point at one kind and no other, as it does for plastics. A thing in a finish sells for a third more, and you choose what goes on the table.
+
+- **Pat's step** is every Saturday until the pegs are in, and she says so on the Monday of the week before, so there is time to print something. It is the same evening with the same rules, and Pat minds it with you in place of Bex. On a Saturday with something on in the evening it is out early, like the other one, and the box in the morning says whose step it is, in case that is news. Anything else new waits for another morning, so the hours are never crowded out.
+- **What goes on the table.** Before anybody comes you see what is in the box, a kind of thing to a line, and press any you would sooner keep. What you kept back is kept back next week as well, until you say otherwise. With only one thing in the box there is nothing to choose, so you are not asked, unless it is one of your drawings: that might be somebody’s present, and the page says so.
+- **Four answers, always in the same places:** "Keep to £24", "Call it £19", "Whose it was" and "How it works". A thing nobody has had yet has no whose, so that one is greyed out and says so, and no neighbour asks about it.
+- A bargain hunter buys two at a fifth off, if there are two. Up to two of the people watching over the shoulder of somebody who is not sure buy something as well. A neighbour's friend is in Monday's box.
+- How they stand is in the picture as well as the words: a neighbour has it on its side, a bargain hunter has hold of the ticket, a collector has white gloves, and somebody not sure has it upside down with two people behind.
+- **The table down the line on a Wednesday** goes by the same rules, out of the same box.
+- There are 32 customers, eight of each kind, who take it in turns a week at a time, so it is weeks before you hear the same thing said again (`core/src/story/customers.ts`), and the rules are `core/src/rules/haggling.ts`.
 
 ## Tests
 

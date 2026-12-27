@@ -1,0 +1,23 @@
+{
+  "obstacles": {
+    "washing": { "wants": "low", "seconds": 0.95 },
+    "gulls": { "wants": "low", "seconds": 1.05 },
+    "wind": { "wants": "low", "seconds": 1.25 },
+    "bunting": { "wants": "low", "seconds": 0.95 },
+    "ducks": { "wants": "high", "seconds": 1.7 },
+    "puddle": { "wants": "high", "seconds": 1.45 },
+    "cat": { "wants": "high", "seconds": 1.6 },
+    "form": { "wants": "high", "seconds": 1.55 }
+  },
+  "ofEach": 2,
+  "course": { "out": 36, "across": 4, "back": 36 },
+  "marks": [9, 20, 31, 47, 63],
+  "rivals": ["Wren", "Kit", "Fitz", "Tomasz"],
+  "grips": {
+    "grip-thick": { "holds": 1, "makesUp": { "run": 0, "walk": 0 }, "tilesASecond": 2.5, "slack": 0.3 },
+    "grip-thin": { "holds": 0, "makesUp": { "run": 2, "walk": 1 }, "tilesASecond": 3.1, "slack": 0.2 }
+  },
+  "tooSoon": 0.5,
+  "ends": [["second", 0], ["third", 1], ["fifth", 3], ["last", 5]],
+  "places": { "second": 2, "third": 3, "fifth": 5, "last": 6 }
+}

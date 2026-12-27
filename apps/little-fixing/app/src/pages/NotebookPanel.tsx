@@ -34,10 +34,15 @@ export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: P
     play.open({ kind: 'ordering' })
   }
 
-  const lookAtTheFinds = () => {
+  // And so does shutting either of the pages that are kept at the back of it.
+  const turnTo = (kind: 'finds' | 'drawings') => {
     play.open({ kind: 'notebook', tab })
-    play.open({ kind: 'finds' })
+    play.open({ kind })
   }
+  const lookAtTheFinds = () => turnTo('finds')
+  const [hasFinds, hasDrawings] = [hasBeenToTheBeach(shown.save), shown.save.designs.length > 0]
+  // All three have to fit across the smallest phone in the largest words.
+  const besideClose = `btn btn-outline ${hasFinds && hasDrawings ? 'px-1.5' : 'px-3'}`
 
   // And shutting a place’s page comes back to the map.
   const lookAt = (set: MapSet) => {
@@ -58,8 +63,9 @@ export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: P
       onClose={play.closePage}
       footer={(
         <>
-          {hasBeenToTheBeach(shown.save) ? <button type="button" className="btn btn-outline px-3" onClick={lookAtTheFinds}>Finds</button> : null}
-          <button type="button" className="btn btn-primary flex-1 px-1" onClick={play.closePage}>Close the notebook</button>
+          {hasFinds ? <button type="button" className={besideClose} onClick={lookAtTheFinds}>Finds</button> : null}
+          {hasDrawings ? <button type="button" className={besideClose} onClick={() => turnTo('drawings')}>Drawings</button> : null}
+          <button type="button" className="btn btn-primary flex-1 px-1" onClick={play.closePage}>{hasDrawings ? 'Close' : 'Close the notebook'}</button>
         </>
       )}
     >

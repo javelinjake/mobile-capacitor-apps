@@ -101,19 +101,19 @@
     margin-left: 0.5rem;
   }
 
-  .lf-said {
+  .lf-exchange {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
     gap: 0.375rem 0.875rem;
     font-size: var(--text-lg);
     line-height: var(--text-lg--line-height);
   }
-  .lf-said > dt {
+  .lf-exchange > dt {
     color: var(--color-primary);
   }
 
   /* A letter. */
-  .lf-paper {
+  .lf-notepaper {
     display: flex;
     flex-direction: column;
     gap: 0.75rem;
@@ -151,7 +151,7 @@
   .lf-postcard-small {
     image-rendering: pixelated;
   }
-  .lf-cork {
+  .lf-postcards {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(min(46%, 8rem), 1fr));
     gap: 0.75rem;
@@ -222,5 +222,40 @@
     border-bottom-color: transparent;
     background-color: color-mix(in oklab, var(--color-accent) 30%, var(--color-base-100));
     padding-inline: 0.5rem;
+  }
+
+  /* Three things to say back, and all of them in sight at once. On a small phone, either way round, what it said is one line of plain letters by then: you have read the flashes. */
+  @container page (max-width: 330px) and (max-height: 600px) {
+    .lf-halves:has(.lf-answers) > .lf-mat {
+      min-height: 7rem;
+    }
+  }
+  @container page ((max-width: 330px) and (max-height: 600px)) or (max-height: 420px) {
+    .lf-more:has(.lf-answers) {
+      gap: 0.375rem;
+      padding-block: 0.5rem;
+      mask-image: linear-gradient(to bottom, black calc(100% - 0.375rem), transparent);
+    }
+    .lf-more:has(.lf-answers) .lf-letter {
+      min-width: 0;
+      background: none;
+      padding: 0;
+    }
+    .lf-more:has(.lf-answers) .lf-signs {
+      display: none;
+    }
+    .lf-more:has(.lf-answers) > .lf-written {
+      color: var(--color-primary);
+      font-size: var(--text-xl);
+    }
+    .lf-answers {
+      gap: 0.375rem;
+    }
+  }
+  /* Sideways, the choices take a little of the night’s width. */
+  @container page (min-aspect-ratio: 1 / 1) and (max-height: 420px) {
+    .lf-choices:has(.lf-answers) {
+      flex-grow: 1.35;
+    }
   }
 }

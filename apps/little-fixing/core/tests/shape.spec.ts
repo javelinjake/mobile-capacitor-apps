@@ -162,7 +162,7 @@ describe('drawing one that has gone', () => {
   })
 
   it('can be made neat for everything that uses it, by filling in what is lit', () => {
-    // 1. Set up: the five repairs with a drawing, the two side quests, the lamp on your landing, the code wheel and the five from away, less the lens gear, which has one for its sixth piece
+    // 1. Set up: the five repairs with a drawing, the two side quests, the lamp on your landing, two at Nether Creak, one at Great Wobbling, the code wheel and the five from away, less the lens gear, which has one for its sixth piece
     const repairs = everyPart(village).filter(part => part.shape && !part.pieces).map(({ id }) => id)
 
     // 2. Do one thing: change every square that is lit the first time, and print it
@@ -172,9 +172,9 @@ describe('drawing one that has gone', () => {
       return shapeSkill.result(playing(shapeSkill.move, start, [...moves, { do: 'settle' }]))
     })
 
-    // 3. Check: all fourteen are neat
+    // 3. Check: all seventeen are neat
     expect(repairs.filter(isFromAway)).toHaveLength(5)
-    expect(repairs.filter(id => !isFromAway(id)).sort()).toEqual(['code-wheel', 'guards-whistle', 'landing-lamp', 'model-train-coupling', 'organ-card', 'pattern-drawer-pulls', 'platform-letters', 'suitcase-wheel', 'ticket-machine-gear'])
+    expect(repairs.filter(id => !isFromAway(id)).sort()).toEqual(['code-wheel', 'guards-whistle', 'landing-lamp', 'loom', 'model-train-coupling', 'organ-card', 'pattern-drawer-pulls', 'picnic-box-latch', 'platform-letters', 'shutter-dog', 'suitcase-wheel', 'ticket-machine-gear'])
     expect(results).toEqual(repairs.map(() => 'neat'))
   })
 })

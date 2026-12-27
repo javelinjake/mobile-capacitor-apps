@@ -2,6 +2,7 @@ import type { GearId, PlaceId, Save } from '../rules/types'
 import type { Line } from './types'
 import { clockWords } from '../clock'
 import { pounds } from '../money'
+import { capital } from '../words'
 import { tell, voice } from './say'
 import { LONGEST_LINE } from './types'
 
@@ -15,7 +16,6 @@ export { whoCarries } from './stairs'
 
 const pat = voice('Pat')
 
-const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 const some = (count: number, one: string, many: string) => `${count === 1 ? 'One' : count} ${count === 1 ? one : many}`
 
 /** 95 is "1 hour 35 minutes". */
@@ -217,6 +217,9 @@ export function spoolForACard(plastic: string): Line[] {
 export function ordered(when: string): Line[] {
   return [tell(`That’s in for the van, and paid for. It’ll be on your step ${when}, at seven.`)]
 }
+export function orderedByCable(when: string): Line[] {
+  return [tell(`That’s in for the cable car, and paid for. It’ll be on your step ${when}, at seven.`)]
+}
 
 /** As you wake up, and the van has been. */
 export const vanCame: Line[] = [tell('The van’s been. There’s a parcel on your step.')]
@@ -265,6 +268,9 @@ export function stallPacked(money: number, by = 'Bex'): Line[] {
 /** A stall down the line, on any day but its own, and with nothing in the box for it. */
 export const laneShut = (day: string, open: string): Line[] => [tell(`Your table. It’s ${day}s, ${open}. The rest of the week, it’s got a jug of flowers on.`)]
 export const laneEmpty = (minder: string): Line[] => [tell(`There’s nothing in the box to sell. ${minder} has put out a plate of rock cakes, so it doesn’t look bare.`)]
+/** On Pat’s step, on its Saturday, before and after. */
+export const stepShut = (open: string): Line[] => [tell(`Your table, on Pat’s step. It’s ${open} today. Pat has already straightened it twice.`)]
+export const stepEmpty: Line[] = [tell('There’s nothing in the box to sell. Pat has put a stamp on the table, so it looks open.')]
 export const stallEmpty: Line[] = [tell('There’s nothing in the box to sell. Bex has put out a very nice cloth.')]
 
 /** A new thing, explained once, in a line, when it first matters. */
@@ -283,11 +289,18 @@ export const first = {
   railcar: [tell('An hour there, and an hour back. It goes from eight until six, and the last one home always waits.')],
   lane: [tell('It’s Wednesday. There’s a table for you in the lane at Much Rattling. Bring the box, on the railcar.')],
   tin: [tell('There’s a tin on the bench in your room, with a puzzle in it. It’s a new one every day. Open it if you like.')],
-  haggle: [tell('Stick to the ticket, knock a bit off, or tell them whose it was. There’s no wrong answer.')],
+  step: [tell('It’s Saturday, and Pat’s lent you the step. Put some prints in the box, and come by this evening.')],
+  lent: [tell('A note under the door. “Until you’ve got a pier, have my step on Saturdays. Bring what you’ve made. Pat.”')],
+  haggle: [tell('See what they say, and how they hold it. Everybody’s after something. There’s no wrong answer.')],
 } satisfies Record<string, Line[]>
 
 /** On a Saturday with something on in the evening. "The Lantern Walk’s tonight, so the stall’s out early: 11:00am to 4:00pm." */
+export const stallEarlyForIt = (opens: number, closes: number): Line[] => [tell(`The stall’s out early because of it: ${clockWords(opens)} to ${clockWords(closes)}.`)]
+/** For somebody who cannot get to it yet, and has not just been told about it. */
 export const stallEarly = (big: string, opens: number, closes: number): Line[] => [tell(`${big} is tonight, so the stall’s out early: ${clockWords(opens)} to ${clockWords(closes)}.`)]
+/** The same two, before there is a stall on the pier. */
+export const stepEarlyForIt = (opens: number, closes: number): Line[] => [tell(`So Pat’s step is yours to sell on early: ${clockWords(opens)} to ${clockWords(closes)}.`)]
+export const stepEarly = (big: string, opens: number, closes: number): Line[] => [tell(`${big} is tonight, so Pat’s step is yours to sell on early: ${clockWords(opens)} to ${clockWords(closes)}.`)]
 
 /** The repairs that change the business. Said the morning after, so that nobody talks over the story. */
 export const changes: Record<string, Line[]> = {

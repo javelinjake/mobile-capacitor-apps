@@ -1,6 +1,6 @@
 import type { Line, Save, Scene, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { aCopy, announcements, aThing, AWAY_JOBS, awayPlaces, bigDays, chapterStories, chats, customers, everyPart, fill, find, hasStory, houseSteps, idle, LONGEST_LINE, noteFor, orderNotes, partWords, placeSets, playScene, scenes, stallDay, theLight, told, village, villageCustomers, villageOfPerson, villageStories, whoStops } from '../src'
+import { aCopy, announcements, aThing, AWAY_JOBS, awayPlaces, bigDays, chapterStories, chats, customers, everyPart, fill, find, houseSteps, idle, LONGEST_LINE, noteFor, orderNotes, partWords, placeSets, playScene, scenes, theLight, told, village, villageCustomers, villageOfPerson, villageStories } from '../src'
 import { everywhere, fitted, printers, saveWith } from './save-with'
 import { script } from './story-script'
 
@@ -60,11 +60,16 @@ const tries: Record<string, () => Line[][]> = {
   spoolBought: () => [told.spoolBought('Nylon', 9)],
   spoolForACard: () => [told.spoolForACard('Nylon')],
   ordered: () => ['tomorrow', 'on Wednesday'].map(told.ordered),
+  orderedByCable: () => ['this evening', 'tomorrow evening'].map(told.orderedByCable),
   cannotAfford: () => [told.cannotAfford(name)],
   isAsking: () => [told.isAsking(who)],
   // Wednesday is the longest a day of the week gets, and a whole week away it is next Wednesday.
   sleepInUntil: () => [1, 2, 3].flatMap(day => [[true, true], [false, true], [true, false], [false, false]].map(([keeps, isKerbDay]) => [{ who: null, words: told.sleepInUntil(day, day === 3 ? 10 : 3, keeps, isKerbDay) }])),
   nothingUntil: () => [true, false].map(keeps => [{ who: null, words: told.nothingUntil(3, 10, keeps) }]),
+  stepShut: () => [told.stepShut('12:30am to 12:30pm')],
+  stallEarlyForIt: () => [told.stallEarlyForIt(1439, 1439)],
+  stepEarlyForIt: () => [told.stepEarlyForIt(1439, 1439)],
+  stepEarly: () => [told.stepEarly(longest(bigDays.map(({ name }) => name)), 1439, 1439)],
   stallEarly: () => [told.stallEarly(longest(bigDays.map(({ name }) => name)), 1439, 1439)],
   sleptIn: () => [1, 2, 3, 4, 5, 6, 7].map(told.sleptIn),
   weatherThisMorning: () => Array.from({ length: 84 }, (_, index) => told.weatherThisMorning({ seed: 1, day: index + 1 })),
@@ -83,7 +88,7 @@ function everything(): { from: string, words: string }[] {
     ...scenes.flatMap(({ id, says, leads }) => [...lines(id, says), ...from(id, leads ? [leads] : [])]),
     ...[...chats, ...announcements].flatMap(({ id, says }) => lines(id, says)),
     ...Object.entries(villageStories).flatMap(([id, { known, gift, finale }]) => [...from(id, [...Object.values(known), ...Object.values(gift)]), ...lines(id, finale)]),
-    ...[...customers, ...villageCustomers].flatMap(({ id, ...says }) => from(id, Object.values(says).map(words => fill(words, { thing: longest(things), price: '£999', who })))),
+    ...[...customers, ...villageCustomers].flatMap(({ id, says, does, best, other }) => from(id, [says, does, best, other].map(words => fill(words, { thing: longest(things), who })))),
     ...orderNotes.flatMap(({ from: sender, note }) => from(sender, [sender, note ?? sender])),
     ...[first, changes, placeBought, gearBought, weatherLines].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
     ...Object.entries(rest).flatMap(([id, says]) => Array.isArray(says) ? lines(id, says) : []),
@@ -361,15 +366,15 @@ describe('the scenes', () => {
   })
 
   it('all have their day', () => {
-    // 1. Set up: a finished village, thanked for all of it, on a Tuesday at noon and in the evening, for the scenes that are left by then. The one after the party is for after the party
+    // 1. Set up: a finished village, thanked for all of it, on a Tuesday at noon and in the evening, for the scenes that are left by then. The one after the party is for after the party, and the ones about the gate and about the top of the mountain are for before anybody has made it up
     // Those of The Other Light are played one after another in `other-light.spec.ts`.
-    const rare = [...chapterStories['other-light']!.scenes.map(({ id }) => id), 'after-the-housewarming', 'first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram']
-    const save = { ...theEnd('after-the-housewarming'), day: 37, minute: 21 * 60, rewards: [...houseSteps, ...placeSets].map(({ reward }) => reward) }
+    const rare = [...chapterStories['other-light']!.scenes.map(({ id }) => id), 'after-the-housewarming', 'about-a-gate', 'about-the-top', 'first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram']
+    const save = { ...theEnd('after-the-housewarming'), day: 44, minute: 21 * 60, rewards: [...houseSteps, ...placeSets].map(({ reward }) => reward) }
     const noon = { ...save, minute: 12 * 60 }
 
     // 2. Do one thing: find any that is still not due
     const never = scenes.filter(({ id, when }) => !rare.includes(id) && !id.startsWith('carry-') && !when(village, save) && !when(village, noon))
-    const onWednesday = isDue('lall-tuesday', { ...save, day: 38 })
+    const onWednesday = isDue('lall-tuesday', { ...save, day: 45 })
     const sittings = [9, 10, 14, 15].map(hour => isDue('sunita-canteen', { ...save, minute: hour * 60 }))
 
     // 3. Check: there are none, Mrs Lall only plays it on a Tuesday, and Sunita’s first sitting is not before ten or after three
@@ -404,36 +409,6 @@ describe('the tram, the stall and the boxes', () => {
 
     // 3. Check: none, and then all three
     expect(heard).toEqual([[], ['half-price', 'stepping-round', 'the-squeak']])
-  })
-
-  it('never send the same customer twice, or tell somebody it was made for them', () => {
-    // 1. Set up: a hundred Saturdays with a full box, before Ines has come
-    const stock = Object.fromEntries([...village.parts.filter(({ pieces }) => !pieces), ...village.everyday].map(({ id }) => [id, 1]))
-    const saturdays = Array.from({ length: 100 }, (_, seed) => saveWith({ seed, day: 13, stock }))
-
-    // 2. Do one thing: see who stops each time
-    const evenings = saturdays.map((save) => {
-      const { talkers } = stallDay(village, save)
-      return talkers.map(({ item }, index) => ({ item, customer: whoStops(village, save, talkers)[index]! }))
-    })
-
-    // 3. Check: three or four different people, never Ines, and never their own thing
-    expect(evenings.filter(evening => new Set(evening.map(({ customer }) => customer.id)).size !== evening.length)).toEqual([])
-    expect(evenings.flat().filter(({ customer }) => customer.name === 'Ines')).toEqual([])
-    expect(evenings.flat().filter(({ item, customer }) => hasStory(village, item) && find(village, item).who === customer.name)).toEqual([])
-    expect(new Set(evenings.flat().map(({ customer }) => customer.id)).size).toBe(customers.length - 1)
-  })
-
-  it('have Ines at the stall once her train is in', () => {
-    // 1. Set up: a roll that lands on the first customer, before and after the ticket machine
-    const talkers = [{ item: 'dragon-eggs', roll: 0 }]
-    const saves = [saveWith(), saveWith({ fitted: fitted('ticket-machine-gear') })]
-
-    // 2. Do one thing: see who stops
-    const stops = saves.map(save => whoStops(village, save, talkers)[0]!.name)
-
-    // 3. Check: it is only her the second time
-    expect(stops).toEqual(['A man in a cagoule', 'Ines'])
   })
 
   it('call everything by one of its name', () => {

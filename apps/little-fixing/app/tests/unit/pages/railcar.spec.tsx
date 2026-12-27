@@ -1,9 +1,9 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { Kept } from '@/game/kept'
-import { villageStories } from '@ld/little-fixing-core'
+import { arriving, partsOf, scenes, villages, villageStories } from '@ld/little-fixing-core'
 import { cleanup, fireEvent, screen } from '@testing-library/react'
 import { afterEach, describe, expect, it } from 'vitest'
-import { LANE, railcarSave, STATION } from '../down-the-line'
+import { goneIn, LANE, railcarSave, STATION } from '../down-the-line'
 import { openPage } from '../page'
 
 afterEach(cleanup)
@@ -34,6 +34,25 @@ describe('the railcar page', () => {
 
     // 3. Check: the trouble it is in, and three of eleven
     expect(there).toBe(`Much Rattling${before}3 of 11 mended`)
+  })
+
+  it('says only that a village is finished while there is another to mend, so the new one is not off the bottom', () => {
+    // 1. Set up: Much Rattling and Nether Creak all done, and Great Wobbling not been to, and then all three done
+    const done = villages.filter(({ id }) => id !== 'great-wobbling')
+    const save = railcarSave(11, { day: 45, seen: [...scenes.map(({ id }) => id).filter(id => id !== arriving('great-wobbling')), ...done.map(({ id }) => arriving(id))] })
+    const two = { ...save, fitted: { ...save.fitted, ...goneIn(done.flatMap(partsOf), 33) } }
+    const three = { ...two, seen: [...two.seen!, arriving('great-wobbling')], fitted: { ...two.fitted, ...goneIn(villages.flatMap(partsOf), 33) } }
+
+    // 2. Do one thing: read the page for each
+    openRailcar(two)
+    const before = buttons()
+    cleanup()
+    openRailcar(three)
+    const after = buttons()
+
+    // 3. Check: the first two are short and the third is not, and once there is nothing left to do each has its line back
+    expect(before).toEqual(['Much RattlingAll 11 mended', 'Nether CreakAll 11 mended', `Great Wobbling${villageStories['great-wobbling'].known.nobodyKnows}`, 'Stay here'])
+    expect(after).toEqual([...villages.map(({ id, name }) => `${name}${villageStories[id].known.after}All 11 mended`), 'Stay here'])
   })
 
   it('will not go out after six, and says when it will', () => {

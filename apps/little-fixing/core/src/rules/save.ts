@@ -38,10 +38,12 @@ export function newSave(seed: number): Save {
     nextBox: 1,
     plates: [],
     stock: {},
+    keptBack: [],
     friends: [],
     lastStall: 0,
     today: [],
     seen: [],
+    heard: {},
     skills: {},
     settled: {},
     deliveries: [],
@@ -49,6 +51,7 @@ export function newSave(seed: number): Save {
     stamps: 0,
     quests: {},
     presents: {},
+    giving: { underArm: null, heard: [], tried: {} },
     rewards: [],
     designs: [],
     finds: {},
@@ -57,6 +60,7 @@ export function newSave(seed: number): Save {
     homeShelf: [],
     patsWindow: [],
     cards: [],
+    cardsDone: 0,
     bigDays: {},
     lantern: '',
     plans: {},
@@ -65,6 +69,8 @@ export function newSave(seed: number): Save {
     flashes: { letters: '', said: {} },
     daily: { count: 0, done: [] },
     goes: {},
+    wire: null,
+    leans: 'level',
   }
 }
 

@@ -5,6 +5,7 @@ import type { Regular } from '../rules/rewards'
 import type { Pitch } from '../rules/stall'
 import type { AreaId, Save, Village, Who } from '../rules/types'
 import { rooms } from '../places/rooms'
+import { closesForYou, isOverForYou } from '../rules/big-day-prints'
 import { bigDayOn, bigDays } from '../rules/big-days'
 import { DAY_STARTS, dayName, DAYS_IN_A_MONTH, firstOfTheMonth, isFriday, isSaturday, monthOf, MONTHS, yearOf } from '../rules/calendar'
 import { onTheStep, onTheWay } from '../rules/deliveries'
@@ -76,14 +77,14 @@ function noWayTo(save: Save, area: AreaId): NoWay | null {
   return save.open.includes(area) && save.fitted['tram-lever'] ? 'ticket' : 'broken'
 }
 
-/** You were at this year’s. */
-const wentTo = (save: Save, { id }: BigDay, day: number) => save.bigDays[id]?.year === yearOf(day)
+/** You were at this year’s, and there is no more of it to do. */
+const wentTo = (save: Save, { id }: BigDay, day: number) => day === save.day ? isOverForYou(save, id) : save.bigDays[id]?.year === yearOf(day)
 
 function bigDay(save: Save, day: number): OnADay[] {
   const big = bigDayOn(day)
   if (!big)
     return []
-  const isOver = day < save.day || (day === save.day && save.minute >= big.closes)
+  const isOver = day < save.day || (day === save.day && save.minute >= closesForYou(save, big))
   return [{ kind: 'big-day', big, noWay: noWayTo(save, rooms[big.room].area), isOver, youWent: wentTo(save, big, day) }]
 }
 
@@ -103,7 +104,8 @@ function parcels(save: Save, day: number): OnADay[] {
   const coming = onTheWay(save).filter(due => due.day === day)
   return [
     ...(waiting.length > 0 ? [{ kind: 'parcel' as const, count: waiting.length, isHere: true, minute: DAY_STARTS }] : []),
-    ...(coming.length > 0 ? [{ kind: 'parcel' as const, count: coming.length, isHere: false, minute: coming[0]!.minute ?? DAY_STARTS }] : []),
+    // Pat's van is first thing and the cable car is in the evening, so one of each is two things to look forward to.
+    ...[...new Set(coming.map(({ minute }) => minute ?? DAY_STARTS))].map(minute => ({ kind: 'parcel' as const, count: coming.filter(due => (due.minute ?? DAY_STARTS) === minute).length, isHere: false, minute })),
   ]
 }
 

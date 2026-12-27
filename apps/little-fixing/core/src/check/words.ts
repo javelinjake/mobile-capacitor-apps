@@ -1,18 +1,21 @@
 import type { Village } from '../rules/types'
-import type { Line } from '../story'
+import type { Line, Says } from '../story'
 import { FOR_THE_JAR, THINGS } from '../games/apart'
 import { BREAKS } from '../games/breaks'
 import { DUCKS } from '../games/ducks'
 import { rooms } from '../places/rooms'
+import { bigDayGiven } from '../play/big-days'
+import { setUps } from '../rules/big-day-set-ups'
 import { everyPart } from '../rules/items'
 import { newSave } from '../rules/save'
-import { afterAGo, announcements, aThing, atTheParty, bathOf, broughtRound, chats, customers, doingItAgain, duckLines, fill, goesBackwards, heardAtHome, idle, kindWords, mistakeWords, neatNote, neatWords, nest, nobodySays, noRing, orderNotes, partWords, prizeCalled, prizeGoes, propsOff, questWords, rewardWords, ringPrinted, scenes, settleIt, teaches, theySay, told, villageCustomers, villageStories, wentWrong } from '../story'
+import { aCopy, afterAGo, announcements, atTheParty, bathOf, bigDayWords, broughtRound, chats, customers, doingItAgain, duckLines, fill, goesBackwards, heardAtHome, idle, kindWords, mistakeWords, neatNote, neatWords, nest, nobodySays, noRing, orderNotes, partWords, prizeCalled, prizeGoes, propsOff, questWords, rewardWords, ringPrinted, scenes, settleIt, teaches, theySay, told, villageCustomers, villageStories, wentWrong } from '../story'
 import * as kerb from '../story/kerb'
 import { given } from '../story/quests/gifts'
 import { inTheLetters } from './away'
 import { onTheBeach } from './beach'
 import { inTheChapters } from './chapters'
 import { inTheTin } from './daily'
+import { yoursToGive } from './yours-to-give'
 
 /** One thing somebody says, and where it was written. */
 export interface Said {
@@ -85,6 +88,24 @@ function onThePier(): Said[] {
   ]
 }
 
+const listed = (says: string | readonly string[] | undefined) => [says ?? []].flat()
+const everybodys = (says: Says): string[] => Object.values(says).flatMap(listed)
+
+/** A big day’s own words, and what the game says as you are given what there is for it. */
+function onTheBigDays(): Said[] {
+  return Object.entries(bigDayWords).flatMap(([id, { news, morning, starts, next, asks, brought, lent, things, ends, left, before, during, after, nextDay, missed, prints, answers = {}, also = {} }]) => {
+    const { host, ends: gives, prints: toMake } = setUps[id] ?? { host: 'Bex' as const, ends: {}, prints: [] }
+    return [
+      ...each(id, [morning, starts, next, ...[news, before, during, after, nextDay, missed].flatMap(everybodys)]),
+      ...lines(id, [...asks, ...brought, ...lent, ...left, ...Object.values(answers).flat(), ...Object.values(also).flat()]),
+      ...each(id, Object.values(things).flatMap(({ label, before: first, after: then }) => [label, first, then])),
+      ...each(id, [...Object.values(prints).flatMap(({ carry, about }) => [carry, about]), ...toMake.map(({ name }) => name)]),
+      ...Object.values(ends).flatMap(end => [...each(id, [end.inShort, ...[end.after, end.nextDay, end.lastYear].flatMap(everybodys)]), ...lines(id, end.says)]),
+      ...Object.values(gives).flatMap(gifts => lines(id, bigDayGiven(host, gifts))),
+    ]
+  })
+}
+
 /** What is off the kerb, every bit of it, and how it broke. */
 function onTheKerb(): Said[] {
   const { firstUnderArm, underArm, skipEmpty, TAP_ONE, BACK_TO_IT, ALL_OUT, notThat } = kerb
@@ -105,7 +126,7 @@ function onTheKerb(): Said[] {
  * it is said, so `tests/story.spec.ts` measures those, with the longest name there is.
  */
 export function villageWords(village: Village): Words {
-  const longestThing = [...village.parts, ...village.everyday].map(aThing).reduce((best, thing) => thing.length > best.length ? thing : best)
+  const longestThing = [...village.parts, ...village.everyday, ...village.designs].flatMap(thing => village.finishes.map(finish => aCopy(thing, finish))).reduce((best, thing) => thing.length > best.length ? thing : best)
   const people = Object.keys(idle)
   const longestName = people.reduce((best, name) => name.length > best.length ? name : best)
   const { first, changes, placeBought, gearBought, weatherLines, ...rest } = told
@@ -117,7 +138,7 @@ export function villageWords(village: Village): Words {
       ...[...scenes, ...chats, ...announcements].flatMap(({ id, says }) => lines(id, says)),
       ...scenes.flatMap(({ id, leads }) => leads ? each(id, [leads]) : []),
       ...Object.entries(villageStories).flatMap(([id, { known, gift, finale }]) => [...each(id, [...Object.values(known), ...Object.values(gift)]), ...lines(id, finale)]),
-      ...[...customers, ...villageCustomers].flatMap(({ id, ...says }) => each(id, Object.values(says).map(words => fill(words, { thing: longestThing, price: '£999', who: longestName })))),
+      ...[...customers, ...villageCustomers].flatMap(({ id, says, does, best, other }) => each(id, [says, does, best, other].map(words => fill(words, { thing: longestThing, who: longestName })))),
       ...orderNotes.flatMap(({ from, note }) => each(from, note ? [from, note] : [from])),
       ...[first, changes, placeBought, gearBought, weatherLines].flatMap(group => Object.entries(group)).flatMap(([id, says]) => lines(id, says)),
       ...Object.entries(rest).flatMap(([id, says]) => isLines(says) ? lines(id, says) : []),
@@ -130,6 +151,8 @@ export function villageWords(village: Village): Words {
       ...onTheBeach(),
       ...onThePier(),
       ...onTheKerb(),
+      ...yoursToGive(),
+      ...onTheBigDays(),
       ...inTheChapters(),
       ...inTheLetters(),
       ...inTheTin(),

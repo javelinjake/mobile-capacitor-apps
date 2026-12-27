@@ -1,0 +1,17 @@
+{
+  "smallest": [90, 100],
+  "step": 10,
+  "threeToOne": 3,
+  "twoToOne": 2,
+  "gives": { "length": 3, "middle": 1, "stalk": 1 },
+  "helped": { "bung": [45, 70], "filler": [18, 26], "sleeve": [14, 20] },
+  "nearEnough": { "length": 12, "stalk": 7 },
+  "pairs": [
+    [{ "who": "Dov", "how": "bung" }, { "who": "Wren", "how": "filler" }],
+    [{ "who": "Kit", "how": "sleeve" }, { "who": "Sunita", "how": "filler" }],
+    [{ "who": "Len", "how": "bung" }, { "who": "Mrs Lall", "how": "sleeve" }]
+  ],
+  "others": ["Pat", "Noor", "Bex"],
+  "secondEveryYear": "Fitz",
+  "helpedPlaces": [[0, 1, 2], [1, 2, 3, 4]]
+}

@@ -28,4 +28,4 @@ export function Lines({ label, rows, toCome, picture }: {
 }
 
 /** A line of writing, or the line without the writing. */
-export const Words = ({ words }: { words: string | null }) => words ? <p>{words}</p> : <p className="lf-line" aria-label="Nothing written here yet" role="img" />
+export const Words = ({ words }: { words: string | null }) => words ? <p>{words}</p> : <p className="lf-blank-line" aria-label="Nothing written here yet" role="img" />

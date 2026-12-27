@@ -45,8 +45,8 @@ describe('your shelf', () => {
 
 describe('pat’s window', () => {
   it('has a price on everything, and what is in the box comes first', () => {
-    // 1. Set up: the window is yours, with two silk dragon eggs in the box
-    openPage({ kind: 'pats-window' }, { save: { rewards: ['pats-window'], fitted: fitted('gate-handle'), stock: { 'dragon-eggs in silk': 2 } } })
+    // 1. Set up: long after there is a stall, the window is yours, with two silk dragon eggs in the box
+    openPage({ kind: 'pats-window' }, { save: { day: 40, rewards: ['pats-window'], fitted: fitted('gate-handle'), stock: { 'dragon-eggs in silk': 2 } } })
 
     // 2. Do one thing: read the first and the last thing that could go in it
     const things = within(screen.getByRole('list', { name: 'What could go there' })).getAllByRole('button').map(({ textContent }) => textContent)

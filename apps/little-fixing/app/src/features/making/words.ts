@@ -1,6 +1,6 @@
 import type { BenchId, Delivery, PlasticId, Save, SkillId, Village, WhyNot } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { areaName, benchInUse, boxPays, canHaveAFinish, canOrder, copySells, everyPart, find, findItem, finishesLeft, FOR_THE_STALL, hasCracked, isUnsigned, madeInWords, nextStallDay, noteFor, onTheStep, onTheWay, ownPrinters, partWords, plasticsByVan, pounds, ROOM_OF, told, TRAVELLING_LIMIT, uses, weekday, whichMorning, whoseIs, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
+import { areaName, benchInUse, boxPays, canHaveAFinish, canOrder, copySells, designWords, everyPart, find, findItem, finishesLeft, FOR_THE_STALL, forADay, hasCracked, isDesign, isUnsigned, madeInWords, nextStallDay, noteFor, onTheStep, onTheWay, ownPrinters, partWords, plasticsByVan, pounds, ROOM_OF, told, TRAVELLING_LIMIT, uses, weekday, whenItIs, whoseIs, WHY_NOT_WORDS, whyNotGear, whyNotSpool } from '@ld/little-fixing-core'
 import { takesPlastic } from './wanted'
 
 /** What the printer page says that is not part of the story. */
@@ -19,11 +19,13 @@ export const FIRST: Record<SkillId, string> = {
 
 /** Print it, or print them. */
 export function itOrThem(village: Village, item: string): 'it' | 'them' {
-  return told.isOrAre(partWords[item]?.carry ?? findItem(village, item).name) === 'are' ? 'them' : 'it'
+  return told.isOrAre(partWords[item]?.carry ?? forADay(item)?.carry ?? findItem(village, item).name) === 'are' ? 'them' : 'it'
 }
 
 /** Who wants it, in their own words where there are any. */
 export function whoWants(village: Village, save: Save, { item, for: whoFor, box, count }: Wanted): string {
+  if (whoFor === 'day')
+    return forADay(item)!.about
   if (whoFor === 'job') {
     const { clue, comesFrom } = find(village, item)
     // Nobody said it. It is what you saw for yourself, at home.
@@ -31,14 +33,19 @@ export function whoWants(village: Village, save: Save, { item, for: whoFor, box,
       return `${clue}.`
     return isUnsigned(save, item) ? `“${clue}.” It isn’t signed.` : `“${clue}.” ${whoseIs(village, save, item)}`
   }
-  if (!box)
-    return `For ${nextStallDay(save) ?? 'Saturday'}’s stall. ${count === 0 ? 'None in the box.' : `${count} in the box.`}`
+  if (!box) {
+    const inTheBox = count === 0 ? 'None in the box.' : `${count} in the box.`
+    const day = nextStallDay(save)
+    return `${isDesign(village, item) ? designWords[item]!.about : day ? `For ${day}’s stall.` : 'For whoever’s asking, on the notice board.'} ${inTheBox}`
+  }
   const { from, note } = noteFor(box)
   return note ? `“${note}” ${from}` : `For ${lower(from)}.`
 }
 
 /** What else there is to know before you choose, or nothing. */
 export function andAlso(village: Village, save: Save, { item, for: whoFor, box }: Wanted): string | null {
+  if (whoFor === 'day')
+    return 'It waits by the door till then. If you never get round to it, somebody will lend you one.'
   if (whoFor === 'job')
     return hasCracked(village, save, item) ? `${save.fitted[item]!.plastic} cracked, last time.` : null
   if (!box)
@@ -85,7 +92,7 @@ export function comingWords(save: Save, plastic: PlasticId): Coming | null {
   if (onTheStep(save).some(has))
     return { inShort: 'on your step', aloud: 'on your step' }
   const next = onTheWay(save).find(has)
-  return next ? { inShort: `due ${weekday(next.day)}`, aloud: `due ${whichMorning(save.day, next.day)}` } : null
+  return next ? { inShort: next.day === save.day ? 'due tonight' : `due ${weekday(next.day)}`, aloud: `due ${whenItIs(save.day, next)}` } : null
 }
 
 /**
@@ -169,6 +176,8 @@ const BY_BENCH: Record<BenchId, string> = {
   'station': 'the platform',
   'observatory': 'the dome',
   'much-rattling': 'the viaduct',
+  'nether-creak': 'the pond',
+  'great-wobbling': 'the café',
 }
 
 /** What you are standing next to: the broken thing itself, when it is out here with you. */

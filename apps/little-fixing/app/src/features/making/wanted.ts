@@ -1,5 +1,5 @@
 import type { BenchId, Box, FinishId, Laying, PlasticId, Plate, Save, ToLay, Village, WhyNot } from '@ld/little-fixing-core'
-import { boxesToLay, canHaveAFinish, countInTheBox, everyPart, fillForMe, findItem, finishesLeft, FOR_THE_STALL, forSale, hasStall, jobMinutes, plateMinutes, repairsToLay, restOf, saleMinutes, salePlastic, stallThings, stillToLay, stillToPrint, uses, whyNot, whyNotPlate, whyNotSale } from '@ld/little-fixing-core'
+import { boxesToLay, canHaveAFinish, countInTheBox, everyPart, fillForMe, findItem, finishesLeft, FOR_A_BIG_DAY, FOR_THE_STALL, jobMinutes, plateMinutes, repairsToLay, restOf, saleMinutes, salePlastic, sparesToPrint, stallThings, stillToLay, stillToPrint, toMakeForADay, uses, whyNot, whyNotPlate, whyNotSale } from '@ld/little-fixing-core'
 import { boxName } from '@/lib/several'
 
 /** What there is to print, and why a thing cannot be. The rules decide all of it; this only asks them. */
@@ -22,8 +22,8 @@ export interface Wanted {
   id: string
   /** The only thing there is, or the first of several. */
   item: string
-  /** A plate you have laid out already, a box to lay out, or something out of a box that is too big for a plate. */
-  for: 'job' | 'plate' | 'box' | 'big' | 'stall'
+  /** Something for a big day, a plate you have laid out already, a box to lay out, or something out of a box that is too big for a plate. */
+  for: 'job' | 'day' | 'plate' | 'box' | 'big' | 'stall'
   /** Everything that would be printed. */
   items: string[]
   /** What it is out of, for a box and for something big. */
@@ -33,15 +33,22 @@ export interface Wanted {
   count: number
 }
 
-/** Everything wanted, the most wanted first: whoever asked, then whatever is laid out, every box, and the things for the stall. */
+/** Everything wanted, the most wanted first: whoever asked, a big day that is nearly here, whatever is laid out, every box, and the things for the stall. */
 export function toPrint(village: Village, save: Save, { bench }: At): Wanted[] {
   const jobs = save.asked.flatMap((item): Wanted[] => {
     const count = stillToPrint(village, save, item)
     return count > 0 ? [{ id: `job ${item}`, item, items: [item], for: 'job', count }] : []
   })
   // The travelling printer is only for jobs, next to the job.
-  return bench ? jobs : [...jobs, ...laidOut(save), ...boxed(village, save), ...forTheStall(village, save)]
+  return bench ? jobs : [...jobs, ...forTheDay(save), ...laidOut(save), ...boxed(village, save), ...forTheStall(village, save)]
 }
+
+function forTheDay(save: Save): Wanted[] {
+  return toMakeForADay(save).map(({ id }): Wanted => ({ id: `day ${id}`, item: id, items: [id], for: 'day', count: 1 }))
+}
+
+/** What the rules call whoever a copy is for. */
+export const whoItIsFor = ({ for: whoFor, box }: Wanted): string => whoFor === 'day' ? FOR_A_BIG_DAY : box?.id ?? FOR_THE_STALL
 
 function laidOut(save: Save): Wanted[] {
   return save.plates.map((plate) => {
@@ -81,11 +88,9 @@ export function takesPlastic(village: Village, save: Save, at: At, wanted: Wante
   return { plastic: wanted.for === 'job' ? null : salePlastic(village, save, wanted.item), needed: uses(findItem(village, wanted.item)) }
 }
 
-/** Whatever the box has fewest of comes first. */
+/** Your drawings as well, and before there is a stall whatever is asked for on the notice board. Whatever the box has fewest of comes first. */
 function forTheStall(village: Village, save: Save): Wanted[] {
-  if (!hasStall(save))
-    return []
-  return forSale(village, save)
+  return sparesToPrint(village, save)
     .map(({ id }): Wanted => ({ id: `stall ${id}`, item: id, items: [id], for: 'stall', count: countInTheBox(save, id) }))
     .sort((a, b) => a.count - b.count)
 }
@@ -123,8 +128,8 @@ export function minutesFor(village: Village, save: Save, at: At, wanted: Wanted)
   const { item, for: whoFor } = wanted
   const [first] = platesOf(village, save, at, wanted)
   if (first)
-    return plateMinutes(village, save, first.things)
-  return whoFor === 'job' ? jobMinutes(village, save, save.printers.find(({ id }) => id === at.printer)!, item) : saleMinutes(village, save, item)
+    return plateMinutes(village, save, first.things, at.printer)
+  return whoFor === 'job' ? jobMinutes(village, save, save.printers.find(({ id }) => id === at.printer)!, item) : saleMinutes(village, save, item, at.printer)
 }
 
 /**

@@ -1,8 +1,8 @@
 import type { Moment, Sprite } from './types'
+import { isIn } from '@ld/little-fixing-core'
 import { ROAD } from '../art/pier/layout'
 import { paintDrivenTram } from '../art/station/driven-tram'
 import { paintTramLit, TRAM } from '../art/street/tram'
-import { isIn } from './harbour-helpers'
 
 /** The tram, at the end of its line. The rails stop at the buffers, so it goes out backwards, the way it came. */
 

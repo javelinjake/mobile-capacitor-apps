@@ -4,15 +4,20 @@ import { isOfAChapter } from '../rules/chapter-jobs'
 import { everyPart, find } from '../rules/items'
 import { THE_LIGHT } from '../rules/other-light'
 import { villages } from '../rules/villages'
+import { customers } from '../story/customers'
 import { LONGEST_LINE } from '../story/types'
+import { villageCustomers } from '../story/villages'
 import { checkApart } from './apart'
 import { checkAway } from './away'
+import { checkBigDays } from './big-days'
 import { checkBlocks } from './blocks'
 import { checkChapters } from './chapters'
 import { suits } from './clues'
+import { checkCustomers } from './customers'
 import { checkBench } from './fits'
 import { checkGames } from './games'
 import { checkMistakes } from './mistakes'
+import { checkPresents } from './presents'
 import largest from './printers.json'
 import { checkPuzzles } from './puzzles'
 import { checkQuests } from './quests'
@@ -20,12 +25,15 @@ import { reach, waitsFor } from './reach'
 import { checkOtherVillage } from './villages'
 
 export { checkApart } from './apart'
+export { bigDaysToMake, checkBigDays } from './big-days'
 export { checkBlocks } from './blocks'
 export { checkChapters } from './chapters'
 export { suits } from './clues'
+export { checkCustomers, seemsLike } from './customers'
 export { suitsFit } from './fits'
 export { checkGames } from './games'
 export { checkMistakes } from './mistakes'
+export { checkPresents, hintsAt } from './presents'
 export { checkAnswer, checkBoard, checkDrawing } from './puzzles'
 export { reach } from './reach'
 export { checkOtherVillage } from './villages'
@@ -60,10 +68,13 @@ export function checkVillage(village: Village, words: Words): string[] {
     ...checkPuzzles(village),
     ...checkApart(),
     ...checkQuests(village, reached),
+    ...checkBigDays(village),
     ...villages.flatMap(one => checkOtherVillage(village, one)),
     ...checkChapters(),
     ...checkAway(),
+    ...checkCustomers([...customers, ...villageCustomers]),
     ...checkGames(village),
+    ...checkPresents(village),
     ...checkBlocks(village),
   ]
 }
@@ -83,10 +94,10 @@ function checkSizes({ name, sizes, big, pieces }: Part): string[] {
 }
 
 /** Everything the village itself puts on the screen. */
-function writtenInTheVillage({ parts: sixty, extras, everyday, areas, places, plastics, finishes, gear }: Village): Said[] {
+function writtenInTheVillage({ parts: sixty, extras, everyday, designs, areas, places, plastics, finishes, gear }: Village): Said[] {
   const parts = [...sixty, ...extras]
   return [
-    ...[...parts, ...everyday, ...areas, ...villages, ...places, ...finishes, ...gear].map(({ id, name }) => ({ from: id, words: name })),
+    ...[...parts, ...everyday, ...designs, ...areas, ...villages, ...places, ...finishes, ...gear].map(({ id, name }) => ({ from: id, words: name })),
     ...[...plastics, ...gear].map(({ id, goodFor }) => ({ from: id, words: goodFor })),
     ...[...plastics, ...finishes].map(({ id, inShort }) => ({ from: id, words: inShort })),
     ...parts.map(({ id, clue }) => ({ from: id, words: clue })),

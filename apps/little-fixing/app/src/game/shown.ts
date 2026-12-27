@@ -17,6 +17,8 @@ export interface Shown {
   page: AppPage | null
   isSitting: boolean
   isRiding: boolean
+  /** You are on the ferry, or waiting for it, or in the cable car: what that sounds like. */
+  crossing: 'oar' | 'winding' | 'cable-car' | null
   /** Where you are and what is round you, for a screen reader. Only when you have stopped. */
   around: string
 }
@@ -29,6 +31,8 @@ export interface SessionOptions {
   pace?: () => number
   /** "Always show the way": footprints to whatever is next, all the time. */
   isLed?: () => boolean
+  /** Steady lights: you get to the other side of a pond without seeing any of it go by. */
+  isCalm?: () => boolean
   /** Opens on the title page, and nothing happens in the village until you leave it. */
   isOnTitle?: boolean
   /** A part has just gone in: the click and the buzz. */

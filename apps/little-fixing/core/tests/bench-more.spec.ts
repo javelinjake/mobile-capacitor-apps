@@ -30,8 +30,8 @@ describe('the words for the three skills', () => {
     // 2. Do one thing: find who says it
     const said = [...snaps.map(({ id }) => wentWrong[id]?.snapped?.who), ...sticksOut.map(({ id }) => wentWrong[id]?.['sticks-out']?.who)]
 
-    // 3. Check: fifteen and ten of them, three of those in your own house, each from the person whose thing it is
-    expect([snaps.length, sticksOut.length]).toEqual([15, 10])
+    // 3. Check: twenty-one and thirteen of them, three of those in your own house, each from the person whose thing it is
+    expect([snaps.length, sticksOut.length]).toEqual([21, 13])
     expect(said).toEqual([...snaps, ...sticksOut].map(({ who }) => who))
   })
 

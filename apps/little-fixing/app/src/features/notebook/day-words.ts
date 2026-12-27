@@ -1,12 +1,11 @@
 import type { MonthSoFar, OnADay, Pitch, Regular, RoomId, Save } from '@ld/little-fixing-core'
-import { areaName, clockWords, DAY_STARTS, dayName, find, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, questWords, rooms, told, village, whatsOn, whichMorning, whoIsAt } from '@ld/little-fixing-core'
+import { areaName, bigDayInShort, bigDaysSoon, broughtTo, capital, clockWords, DAY_STARTS, dayName, find, forADay, inASentence, MARKET_OPENS, monthOf, nextWithSomethingOn, questWords, rooms, told, toMakeForADay, village, whatsOn, whichMorning, whoIsAt } from '@ld/little-fixing-core'
 import { afterAWord } from './job-words'
 import { lowerFirst } from './places'
 
 /** What the calendar says about a day. */
 
 const count = (number: number, one: string, many: string) => `${number} ${number === 1 ? one : many}`
-const capital = (words: string) => `${words[0]!.toUpperCase()}${words.slice(1)}`
 /** "the gate handle". The missing F brings a "the" of its own, and keeps its capital. */
 function theThing(part: string): string {
   const { name } = find(village, part)
@@ -29,8 +28,26 @@ const REGULARS: Partial<Record<Regular['reward'], { words: string, inShort: stri
   'night-boats': { words: 'A night boat puts in, and leaves you a spool in a finish. Nobody ever knows which.', inShort: 'the night boat' },
 }
 
-/** There is one on the pier, and one in a village that has taken to you. */
-const yourStall = (area: Pitch['area']) => area === 'pier' ? 'your stall on the pier' : `your table at ${areaName(village, area)}`
+/** There is one on the pier, or on Pat’s step until then, and one in a village that has taken to you. */
+function yourStall(area: Pitch['area']): string {
+  if (area === 'street')
+    return 'your table on Pat’s step'
+  return area === 'pier' ? 'your stall on the pier' : `your table at ${areaName(village, area)}`
+}
+
+/** "You went. The gravy got all the way." */
+const wentWords = (save: Save, id: string) => ['You went.', bigDayInShort(save, id) ?? []].flat().join(' ')
+
+/** What there is to print for a big day that is nearly here, or that you have. */
+function toMakeWords(save: Save, id: string): string {
+  if (!bigDaysSoon(save).some(({ big }) => big.id === id))
+    return ''
+  const first = toMakeForADay(save).find(({ id: item }) => forADay(item)!.day === id)
+  const made = broughtTo(save, id)
+  if (made)
+    return ` You’ve printed ${forADay(made)!.carry} for it.`
+  return first ? ` You could print ${forADay(first.id)!.carry} for it.` : ''
+}
 
 /** One thing on a day, in a line or two. */
 function lineFor(thing: OnADay, save: Save, day: number): string {
@@ -38,8 +55,10 @@ function lineFor(thing: OnADay, save: Save, day: number): string {
     case 'big-day': {
       const { big, isOver, youWent, noWay } = thing
       if (isOver)
-        return `${big.name}. ${youWent ? 'You went.' : `It’s been and gone, and it’ll be round again next ${big.month}.`}`
-      return `${big.name}. ${capital(inASentence(rooms[big.room].name))}, ${clockWords(big.opens)} to ${clockWords(big.closes)}.${noWay ? NO_WAY[noWay] : ''}`
+        return `${big.name}. ${youWent ? wentWords(save, big.id) : `It’s been and gone, and it’ll be round again next ${big.month}.`}`
+      if (youWent)
+        return `${big.name}. ${wentWords(save, big.id)}`
+      return `${big.name}. ${capital(inASentence(rooms[big.room].name))}, ${clockWords(big.opens)} to ${clockWords(big.closes)}.${noWay ? NO_WAY[noWay] : toMakeWords(save, big.id)}`
     }
     case 'place':
       return `The first day ${inASentence(areaName(village, thing.area))} can open. ${thing.needs ? `It needs ${theThing(thing.needs)}.` : `See ${thing.who} about it.`}${thing.needsTicket ? ' It’s past the tram, so it needs the ticket as well.' : ''}`
@@ -54,7 +73,7 @@ function lineFor(thing: OnADay, save: Save, day: number): string {
     case 'stall': {
       const { area, opens, closes } = thing.pitch
       if (thing.isOver)
-        return day < save.day ? `You and ${whoIsAt(area)} did ${area === 'pier' ? 'the stall' : `the table at ${areaName(village, area)}`}.` : `${area === 'pier' ? 'The stall' : 'The table'}’s done for this week.`
+        return day < save.day ? `You and ${whoIsAt(area)} did ${yourStall(area).replace('your', 'the')}.` : `${area === 'pier' ? 'The stall' : 'The table'}’s done for this week.`
       return `${capital(yourStall(area))}, ${clockWords(opens)} to ${clockWords(closes)}. ${thing.inTheBox === 0 ? 'There’s nothing in the box for it yet.' : `${count(thing.inTheBox, 'thing', 'things')} in the box for it.`}`
     }
     case 'letters':

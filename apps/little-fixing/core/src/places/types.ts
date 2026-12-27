@@ -17,6 +17,8 @@ export type RoomId
     | 'lighthouse' | 'lens-room'
     | 'railcar'
     | 'much-rattling' | 'tea-room' | 'clock-tower'
+    | 'nether-creak' | 'mill' | 'ferry-house'
+    | 'great-wobbling' | 'spirit-level' | 'top-station'
 
 /**
  * What a thing says once a part is fitted: at once, or from the `nextDay` when it is about what people have done since.
@@ -54,11 +56,17 @@ export type Use
     | { kind: 'for-sale', place: PlaceId }
   /** Something to look at or pick up for a side quest, by the quest it is in. */
     | { kind: 'quest', quest: string }
+  /** Something put out for a big day, by the day it is for and its own id in that day’s set-up. */
+    | { kind: 'big-day', day: string, thing: string }
     | { kind: 'bed' } | { kind: 'pegboard' } | { kind: 'tram-stop' } | { kind: 'railcar' }
+  /** A landing stage, and the way in on the other side of the water: over there in the boat, without leaving the room. */
+    | { kind: 'ferry', to: string }
   /** Yours. The one on the pier, unless it says which village it is in. */
-    | { kind: 'stall', village?: VillageId }
+    | { kind: 'stall', village?: VillageId | 'street' }
   /** The shelf in your bedroom, and the window of the post office: you choose what goes in them. */
     | { kind: 'home-shelf' } | { kind: 'pats-window' }
+  /** The notice board, once people have started pinning cards to it. */
+    | { kind: 'board' }
   /** Filament that came by van. Gone once every parcel is open. */
     | { kind: 'delivery' }
   /** Somewhere the tide leaves things. There only while something is lying on it. */
@@ -99,6 +107,8 @@ export interface Door {
   name: string
   /** What it is until you buy it, when that is not the same: "The empty shop". */
   forSale?: string
+  /** You do not walk through this one, you are carried: the cable car, and which way it goes. */
+  rides?: 'up' | 'down'
   shut?: (save: Save) => Shut | null
 }
 

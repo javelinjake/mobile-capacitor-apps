@@ -7,7 +7,7 @@ import { placesFor } from '@/features/notebook/places'
 import { setPage } from '@/features/notebook/set-words'
 import { newGame } from '@/game/store'
 import { standInCanvas } from '../canvas'
-import { railcarSave, RATTLING } from '../down-the-line'
+import { railcarSave, RATTLING, villageSave } from '../down-the-line'
 import { openPage } from '../page'
 
 beforeEach(standInCanvas)
@@ -168,7 +168,7 @@ describe('the page of a village down the line', () => {
 
   it.each(villages)('has the same number as the map and the railcar have for $name, whatever is drooping', ({ id }) => {
     // 1. Set up: all eleven in, with one of them in the wrong plastic, and with none
-    const done = { ...newGame(1).save, ...railcarSave(11) }
+    const done = { ...newGame(1).save, ...villageSave(id) }
     const [first] = repairsOf(village, id)
     const saves = [{ ...done, fitted: { ...done.fitted, [first!.id]: { ...done.fitted[first!.id]!, plastic: first!.plastic === 'PLA' ? 'TPU' as const : 'PLA' as const } } }, done]
 

@@ -87,8 +87,8 @@ export function checkTheApp(): string[] {
 
 /** A job that asks which way up is turned over on the mat, and nobody can turn over a plain peg. */
 function theModels(): string[] {
-  const models = wordsIn(join(APP, 'features/bench/way/models'))
-  return everyPart(village).filter(({ id, way }) => way && !isNamed(models, id)).map(({ id }) => `${id} has no model to turn over in app/src/features/bench/way/models.ts`)
+  const models = ['models', 'models-away'].map(file => wordsIn(join(APP, `features/bench/way/${file}`)))
+  return everyPart(village).filter(({ id, way }) => way && !models.some(words => isNamed(words, id))).map(({ id }) => `${id} has no model to turn over in app/src/features/bench/way/models.ts`)
 }
 
 function theFiles({ id, needs }: Told): string[] {

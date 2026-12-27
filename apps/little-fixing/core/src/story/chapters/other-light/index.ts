@@ -9,7 +9,7 @@ import { scenes } from './scenes'
 export const otherLight: ChapterStory = {
   words: {
     name: 'The Other Light',
-    before: 'On a clear night in January, there’s something to see from the lens room.',
+    before: 'One clear night, there’ll be something to see, a long way out at sea.',
     during: 'There’s another light, across the water. It’s saying something, and it’s waiting to hear.',
     after: 'Merrin came over from the Skerry light, about a gate handle. They’re back every Friday.',
   },

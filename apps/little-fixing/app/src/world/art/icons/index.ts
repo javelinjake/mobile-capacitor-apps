@@ -3,10 +3,13 @@ import { dyed, picture, stamp } from '../paint'
 import { APART } from './apart'
 import { AWAY } from './away'
 import { BEACH_BITS } from './beach-bits'
+import { BIG_DAY_THINGS } from './big-days'
 import { BREAK_ICONS } from './breaks'
 import { DAYS } from './days'
+import { DESIGNS } from './designs'
 import { FINDS } from './finds'
 import { inkIn } from './finished'
+import { FIREWORK_ICONS } from './fireworks'
 import { lumpy, speckled } from './from-the-beach'
 import { HARBOUR_AND_ALLOTMENTS } from './harbour-and-allotments'
 import { HOME_AND_STREET } from './home-and-street'
@@ -24,8 +27,9 @@ import { WORKS_TO_LIGHTHOUSE } from './works-to-lighthouse'
  * A small picture of everything you can make, buy or be handed. Ids are the ones in `core/src/rules`, and these:
  * `parcel`, `coin`, `ticket`, `drawing-quarter`, `lens-gear-piece`, `card`, and `spool-PLA` with one for each other plastic
  * and each finish. The ducks you can win on the pier are in `pier-prizes.ts`, what is on a day of the calendar in `days.ts`,
- * the ways a thing can break in `breaks.ts`, and what is left out on kerb day in `apart.ts`. Anything can be asked for in a
- * finish as well, the way the box for the stall keeps it: `dragon-eggs in silk`.
+ * what you make for a big one in `big-days.ts`, the ways a thing can break in `breaks.ts`, what is left out on kerb day in
+ * `apart.ts`, and what you have only a drawing of in `designs.ts`. Anything can be asked for in a finish as well, the way the
+ * box for the stall keeps it: `dragon-eggs in silk`.
  */
 export const ICONS: Record<string, readonly string[]> = {
   ...HOME_AND_STREET,
@@ -38,9 +42,12 @@ export const ICONS: Record<string, readonly string[]> = {
   ...OTHER_LIGHT,
   ...AWAY,
   ...THINGS,
+  ...DESIGNS,
   ...SPOOLS,
   ...DAYS,
+  ...BIG_DAY_THINGS,
   ...BREAK_ICONS,
+  ...FIREWORK_ICONS,
   ...APART,
   ...VILLAGE_ICONS,
   ...BEACH_BITS,

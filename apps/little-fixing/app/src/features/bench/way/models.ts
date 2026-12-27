@@ -1,3 +1,5 @@
+import { MODELS_AWAY } from './models-away'
+
 /**
  * What each part looks like, cut through the two directions that matter: down the page is the way it gets pulled, with the
  * end that is held at the bottom, and across is the way that would want props. It is this shape all the way through, `deep`
@@ -12,6 +14,7 @@ export interface Model {
 }
 
 const MODELS: Record<string, Model> = {
+  ...MODELS_AWAY,
   // A curled finger, with the knuckle at the bottom and the hole for its pin.
   'claw-finger': {
     deep: 4,
@@ -271,117 +274,112 @@ const MODELS: Record<string, Model> = {
       '..#########..',
     ],
   },
-  // The strings go over the hook, and the dragon hangs from the plate at the bottom.
-  'puppet-hook': {
+  // The plate that screws to the post, the arm out to the bell, and the bit underneath that does all the work.
+  'ferry-bell-bracket': {
     deep: 4,
     rows: [
-      '.##.......',
-      '.##...##..',
-      '.##...###.',
-      '.##....##.',
-      '.###...##.',
-      '..###.###.',
-      '...#####..',
-      '....###...',
-      '....###...',
-      '....###...',
-      '.########.',
-      '##########',
-      '##########',
+      '........###',
+      '........#.#',
+      '........###',
+      '.......###.',
+      '......####.',
+      '.....###...',
+      '....####...',
+      '...####....',
+      '..#####....',
+      '###########',
+      '##.#####.##',
+      '###########',
     ],
   },
-  // It leans over to the north, on the foot that goes in the slot.
-  'sundial-hand': {
-    deep: 3,
+  // The plate that goes on the wall, and two prongs: one for the coat, and one for the hat.
+  'coat-hooks': {
+    deep: 4,
     rows: [
-      '.......##',
-      '......###',
-      '.....####',
-      '....####.',
-      '...####..',
-      '...####..',
-      '...####..',
-      '...####..',
-      '...####..',
-      '.#######.',
-      '#########',
-      '#########',
+      '.##.....##.',
+      '.##.....##.',
+      '.###...###.',
+      '..###.###..',
+      '...#####...',
+      '....###....',
+      '....###....',
+      '....###....',
+      '...#####...',
+      '###########',
+      '##.#####.##',
+      '###########',
     ],
   },
-  // A long thin rod, with a thick end for two hands to hold.
-  'gnome-rod': {
-    deep: 3,
-    rows: [
-      '...##..',
-      '...##..',
-      '...##..',
-      '...##..',
-      '...##..',
-      '...##..',
-      '...##..',
-      '..####.',
-      '..####.',
-      '..####.',
-      '.######',
-      '.######',
-      '.######',
-      '.######',
-    ],
-  },
-  // The rope goes round the horn, and the screws go through the foot.
-  'boat-cleat': {
+  // One arm for the rail to go along, and one for the rail to come up.
+  'handrail-joints': {
     deep: 5,
     rows: [
-      '##.......##',
-      '###.....###',
-      '.###...###.',
+      '...#####...',
+      '...#####...',
+      '...#####...',
+      '...#####...',
       '..#######..',
-      '...#####...',
-      '....###....',
-      '....###....',
-      '....###....',
-      '....###....',
-      '...#####...',
+      '###########',
       '###########',
       '###########',
       '###########',
     ],
   },
-  // Everybody hangs from the bolt at the bottom, by way of a long loop.
-  'swing-link': {
-    deep: 4,
+  // A ring to go round the telescope, and a foot that goes down over the post.
+  'telescope-clamp': {
+    deep: 5,
+    rows: [
+      '....###....',
+      '...#####...',
+      '..###.###..',
+      '.###...###.',
+      '.##.....##.',
+      '.##.....##.',
+      '.###...###.',
+      '..###.###..',
+      '...#####...',
+      '....###....',
+      '....###....',
+      '..#######..',
+      '..#######..',
+    ],
+  },
+  // A loop for a hand at the top, and the long bit that goes round the rail.
+  'cable-car-strap': {
+    deep: 3,
     rows: [
       '...###...',
       '..#####..',
       '.###.###.',
-      '.##...##.',
-      '.##...##.',
-      '.##...##.',
-      '.##...##.',
+      '###...###',
+      '##.....##',
+      '##.....##',
+      '###...###',
       '.###.###.',
       '..#####..',
-      '.#######.',
-      '#########',
-      '#########',
+      '...###...',
+      '...###...',
+      '...###...',
+      '.#####...',
+      '.#####...',
     ],
   },
-  // An open hook, turned up at the end so that a gust cannot lift the ring off.
-  'chime-hook': {
+  // One arm of the cross, with an eye at each end for the bolt.
+  'stilt-braces': {
     deep: 4,
     rows: [
-      '........##',
-      '##......##',
-      '##.....###',
-      '###...###.',
-      '.#######..',
-      '..#####...',
-      '...###....',
-      '...###....',
-      '...###....',
-      '...###....',
-      '...###....',
-      '#########.',
-      '#########.',
+      '.......####',
+      '.......#.##',
+      '.......####',
+      '......####.',
+      '.....####..',
+      '....####...',
+      '...####....',
+      '..####.....',
+      '.####......',
+      '#####......',
+      '##.##......',
+      '#####......',
     ],
   },
 }

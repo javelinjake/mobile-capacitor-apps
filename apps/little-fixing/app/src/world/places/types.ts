@@ -13,6 +13,12 @@ export interface Moment {
   lamps: number
   /** The tile you are on. */
   you: Tile
+  /** How far the ferry at Nether Creak is from where it is tied up, in art pixels. Left out, it is tied up. */
+  ferry?: { x: number, y: number }
+  /** How far over Great Wobbling is, from -1 for left to 1 for right, while it is on its way there. Left out, it has got there. */
+  lean?: number
+  /** Where its cable car is, in art pixels from the dock, and how far that is tipped, from -1 to 1. Left out, it is at the dock. */
+  car?: { x: number, y: number, tilt: number }
 }
 
 /** Something that stands on the ground: you can be in front of it or behind it. Positions are in art pixels, with the map's first tile at 0, 0. */

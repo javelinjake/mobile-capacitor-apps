@@ -18,6 +18,40 @@
         "reward": "lane-stall",
         "stall": { "day": "Wednesday", "opens": 660, "closes": 1020 }
       }
+    },
+    {
+      "id": "nether-creak",
+      "name": "Nether Creak",
+      "from": 31,
+      "rooms": ["nether-creak", "mill", "ferry-house"],
+      "people": ["Perpetua", "Osk", "Jory"],
+      "jobsAtOnce": 3,
+      "opensSideAt": 4,
+      "jobs": ["ferry-bell-bracket", "bobbin-ends", "sluice-handle", "shutter-dog", "oar-collar", "butter-churn"],
+      "side": ["ferry-winder", "loom", "flag-clips"],
+      "big": ["mill-wheel-paddles", "mill-wheel"],
+      "gives": {
+        "design": "counting-frog",
+        "reward": "mill-power",
+        "printerTakes": 50
+      }
+    },
+    {
+      "id": "great-wobbling",
+      "name": "Great Wobbling",
+      "from": 43,
+      "rooms": ["great-wobbling", "spirit-level", "top-station"],
+      "people": ["Dot", "Stan", "Morwenna"],
+      "jobsAtOnce": 3,
+      "opensSideAt": 4,
+      "jobs": ["table-feet", "coat-hooks", "ski-lift-gate", "cocoa-tap", "handrail-joints", "snow-shovel-edge"],
+      "side": ["telescope-clamp", "cable-car-strap", "picnic-box-latch"],
+      "big": ["stilt-braces", "cable-car"],
+      "gives": {
+        "design": "fold-up-boat",
+        "reward": "cable-post",
+        "postComes": 1140
+      }
     }
   ]
 }
