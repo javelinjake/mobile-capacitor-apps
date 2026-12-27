@@ -1,4 +1,4 @@
-import type { BenchResult, BenchStart, Knack, PlasticId, PlateState, Save, SkillId } from '@ld/little-fixing-core'
+import type { BenchResult, BenchStart, GearsState, Knack, PlasticId, PlateState, Save, ShapeState, SkillId, Work } from '@ld/little-fixing-core'
 import type { CSSProperties, ReactNode } from 'react'
 import type { PageProps } from '@/components/page-props'
 
@@ -34,7 +34,23 @@ export interface SkillPageProps {
   bench: Bench
 }
 
+/**
+ * The puzzle of the day is on the same mat, and is for nobody. Nothing is printed at the end of it, only the best answer
+ * will do, and a page begins from what is here and not from a part.
+ */
+export interface TodaysPuzzle extends Record<'title' | 'done', string> {
+  plate?: PlateState
+  gears?: GearsState
+  drawing?: ShapeState
+  /** Puts one more piece where it goes. */
+  showOne: (state: PlateState) => PlateState
+  /** For "Not now", so that what is done so far is still there. */
+  keep: (work: Work) => void
+  handIn: (work: Work) => void
+}
+
 export interface Bench {
+  puzzle?: TodaysPuzzle
   /** What to begin from: the part, the printer when it is about to go on one, and the save as it was when the page opened. */
   start: BenchStart
   /** What it is about to be printed in, once you have chosen. */

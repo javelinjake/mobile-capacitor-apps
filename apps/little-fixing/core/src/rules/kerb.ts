@@ -7,6 +7,7 @@ import numbers from '../games/apart.json'
 import { dayName, DAYS_IN_A_MONTH } from './calendar'
 import { canGo } from './jobs'
 import { whatShows } from './neat'
+import { isAfterTheLight } from './other-light'
 import { rewarded } from './sets'
 
 /**
@@ -72,6 +73,9 @@ export function putDown(save: Save): Save {
 }
 
 export const underYourArm = ({ apart }: Save): Thing[] => apart.underArm.flatMap(id => thingCalled(id) ?? [])
+
+/** Whether Bex has put a bench up in your room: from the first thing you bring home, or once there is a tin to stand on it. */
+export const isBenchUp = (save: Save): boolean => save.apart.taken.length > 0 || isAfterTheLight(save)
 
 /** Everything waiting on the bench, in the order you found it. The first is the one you are taking to bits. */
 export function onTheBench({ apart }: Save): Thing[] {

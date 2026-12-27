@@ -98,6 +98,8 @@ export function labelFor(village: Village, save: Save, target: Target): string {
     case 'workbench': return workbenchLabel(save)
     case 'mat': return matLabel(save)
     case 'light': return lightLabel(save)
+    case 'tin': return 'Open the puzzle tin'
+    case 'postcards': return 'Look at the postcards'
   }
 }
 
@@ -175,7 +177,9 @@ function pressThing(village: Village, save: Save, thing: Thing, roll: number, pe
     case 'bed': return atTheBed(village, save)
     case 'pegboard':
     case 'home-shelf':
+    case 'postcards':
     case 'pats-window': return { save, says: [], then: { kind: use.kind } }
+    case 'tin': return { save, says: [], then: { kind: 'daily' } }
     case 'tram-stop': return atTheStop(save)
     case 'railcar': return atTheRailcar(save)
     case 'stall': return use.village ? atTheTable(save, use.village) : atTheStall(save)

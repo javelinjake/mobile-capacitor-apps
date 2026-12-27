@@ -1,5 +1,5 @@
 import type { Box, Knack, PlasticId, Plate, Save, Village, WhyNot } from '@ld/little-fixing-core'
-import { isLumpyNow, isUnsigned, madeInWords, printsLeft, WHY_NOT_WORDS, whoseIs } from '@ld/little-fixing-core'
+import { isLumpyNow, isUnsigned, madeInWords, printsLeft, whoseIs, WHY_NOT_WORDS } from '@ld/little-fixing-core'
 import { hoursInShort } from '@/components/plate/names'
 import { TO_SETTLE } from '@/components/plate/waits-for'
 

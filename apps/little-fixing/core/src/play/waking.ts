@@ -6,6 +6,7 @@ import { onTheStep } from '../rules/deliveries'
 import { hasHeard, newsAtHome } from '../rules/house'
 import { hasCracked } from '../rules/jobs'
 import { aboutWhat } from '../rules/letters'
+import { isAfterTheLight } from '../rules/other-light'
 import { broughtBy } from '../rules/regulars'
 import { isStallEarly, pitchToday } from '../rules/stall'
 import { hasBeenTo, railcarRuns, villages } from '../rules/villages'
@@ -97,5 +98,7 @@ function somethingNew(village: Village, save: Save): Outcome {
     return firstTime(save, 'stall')
   if (pitch && pitch.area !== 'pier' && !save.seen.includes('first-lane'))
     return firstTime(save, 'lane')
+  if (isAfterTheLight(save) && !save.seen.includes('first-tin'))
+    return firstTime(save, 'tin')
   return save.boxes.length > 0 ? firstTime(save, 'order') : { save, says: [] }
 }

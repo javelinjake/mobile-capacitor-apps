@@ -69,6 +69,8 @@ export type Use
     | { kind: 'kerb', from: 'kerb' | 'skip' } | { kind: 'workbench' }
   /** Inside the front door, where letters come. And the light across the water, out of the lens room window. */
     | { kind: 'mat' } | { kind: 'light' }
+  /** In your room: the tin with the puzzle of the day in it, and the postcards on the wall. */
+    | { kind: 'tin' } | { kind: 'postcards' }
 
 export interface Thing {
   /** Its own in this room. */

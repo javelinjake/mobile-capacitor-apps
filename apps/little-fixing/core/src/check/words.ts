@@ -12,6 +12,7 @@ import { given } from '../story/quests/gifts'
 import { inTheLetters } from './away'
 import { onTheBeach } from './beach'
 import { inTheChapters } from './chapters'
+import { inTheTin } from './daily'
 
 /** One thing somebody says, and where it was written. */
 export interface Said {
@@ -131,6 +132,7 @@ export function villageWords(village: Village): Words {
       ...onTheKerb(),
       ...inTheChapters(),
       ...inTheLetters(),
+      ...inTheTin(),
     ],
   }
 }

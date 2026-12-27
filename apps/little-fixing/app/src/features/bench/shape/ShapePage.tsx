@@ -2,7 +2,7 @@ import type { ShapeState } from '@ld/little-fixing-core'
 import type { SkillPageProps } from '../skill-page'
 import type { Stroke } from './plan'
 import type { Saying } from './words'
-import { litSquares, shapeSkill } from '@ld/little-fixing-core'
+import { litSquares, shapeSkill, wrongAloud } from '@ld/little-fixing-core'
 import { useEffect, useMemo, useState } from 'react'
 import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
@@ -17,9 +17,11 @@ import { longestFor, sayingFor, titleFor } from './words'
  * or a sketch with a number gone. You can hold it up as often as you like, and it says how many squares are wrong.
  */
 export function ShapePage({ bench }: SkillPageProps) {
-  const { start, knack, isCalm, play } = bench
+  const { start, knack, isCalm, play, puzzle } = bench
   const { id } = start.part
   const [state, setState] = useState(() => {
+    if (puzzle?.drawing)
+      return puzzle.drawing
     const first = shapeSkill.begin(start)
     return unfinished(play, first) ?? first
   })
@@ -30,7 +32,8 @@ export function ShapePage({ bench }: SkillPageProps) {
   const [rubbedOut, setRubbedOut] = useState<ShapeState | null>(null)
   const { held, holdUp } = useHoldUp(isCalm)
   const lit = useMemo(() => litSquares(state, knack), [state, knack])
-  useEffect(() => putAside(play, state, isEmpty), [play, state, isEmpty])
+  useEffect(() => puzzle ? puzzle.keep(state) : putAside(play, state, isEmpty), [puzzle, play, state, isEmpty])
+  const canGo = puzzle ? state.wrong === 0 : !isEmpty
 
   function goOn(next: Stroke | null) {
     if (next && !stroke)
@@ -72,6 +75,8 @@ export function ShapePage({ bench }: SkillPageProps) {
   }
 
   function settle() {
+    if (puzzle)
+      return puzzle.handIn(state)
     const result = shapeSkill.result(shapeSkill.move(state, { do: 'settle' }))
     if (!result)
       return
@@ -82,12 +87,12 @@ export function ShapePage({ bench }: SkillPageProps) {
   return (
     <BenchLayout
       bench={bench}
-      title={titleFor(id)}
+      title={puzzle?.title ?? titleFor(id)}
       picture={<ShapePicture state={state} lit={lit} held={held} stroke={stroke} onStroke={goOn} onDraw={draw} />}
-      saying={sayingFor(saying, knack, state, stroke)}
+      saying={puzzle && saying === 'held-up' && !stroke ? wrongAloud({ wrong: state.wrong ?? 0 }) : sayingFor(saying, knack, state, stroke)}
       longest={longestFor(state)}
       isBegun={saying !== 'before' || stroke !== null}
-      main={<button type="button" className="btn btn-primary flex-1 px-1" disabled={isEmpty} onClick={settle}>That’ll do</button>}
+      main={<button type="button" className="btn btn-primary flex-1 px-1" disabled={!canGo} onClick={settle}>That’ll do</button>}
     >
       <div className="flex gap-2">
         <button type="button" className="btn btn-outline min-h-11 flex-1 px-1" disabled={isEmpty} onClick={holdItUp}>Hold it up</button>

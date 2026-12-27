@@ -6,6 +6,7 @@ import { BenchPanel } from './BenchPanel'
 import { ClawPanel } from './ClawPanel'
 import { ControlsPanel } from './ControlsPanel'
 import { CounterPanel } from './CounterPanel'
+import { DailyPanel } from './DailyPanel'
 import { EndingPanel } from './EndingPanel'
 import { FinalePanel } from './FinalePanel'
 import { FindsPanel } from './FindsPanel'
@@ -22,6 +23,7 @@ import { PegboardPanel } from './PegboardPanel'
 import { PlacePanel } from './PlacePanel'
 import { PlatePanel } from './PlatePanel'
 import { playtestPage } from './playtest'
+import { PostcardsPanel } from './PostcardsPanel'
 import { PrinterPanel } from './PrinterPanel'
 import { QuestPanel } from './QuestPanel'
 import { RailcarPanel } from './RailcarPanel'
@@ -68,6 +70,8 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   'pats-window': { room: 'whole', Page: PatsWindowPanel },
   'shells': { room: 'whole', Page: ShellsPanel },
   'letters': { room: 'side', Page: LettersPanel },
+  'postcards': { room: 'whole', Page: PostcardsPanel },
+  'daily': { room: 'whole', Page: DailyPanel },
   'light': { room: 'whole', Page: LightPanel },
   'story': { room: 'side', Page: StoryPanel },
   ...playtestPage,

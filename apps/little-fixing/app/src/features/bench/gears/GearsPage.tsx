@@ -2,8 +2,8 @@ import type { Cog, Peg } from '@ld/little-fixing-core'
 import type { SkillPageProps } from '../skill-page'
 import type { InHand } from './GearsPicture'
 import type { Did } from './words'
-import { gearsSkill, inTheWay } from '@ld/little-fixing-core'
-import { useState } from 'react'
+import { gearsSkill, inTheWay, isWorkedOut, SHOWN_ONE } from '@ld/little-fixing-core'
+import { useEffect, useState } from 'react'
 import { haptics } from '@/lib/feedback'
 import { sound } from '@/lib/sound'
 import { BenchLayout } from '../BenchLayout'
@@ -15,11 +15,12 @@ import { longestFor, placesFor, sayingFor, TITLE } from './words'
  * it as often as you like, and it shows you which one is stuck, or that the last one goes round backwards.
  */
 export function GearsPage({ bench }: SkillPageProps) {
-  const { start, knack, isCalm } = bench
-  const [state, setState] = useState(() => gearsSkill.begin(start))
+  const { start, knack, isCalm, puzzle } = bench
+  const [state, setState] = useState(() => puzzle?.gears ?? gearsSkill.begin(start))
   const [held, setHeld] = useState<InHand | null>(null)
   const [last, setLast] = useState<Did>({ did: 'nothing' })
-  const canGo = state.turned !== null && state.turned.goes !== 'still'
+  const canGo = puzzle ? isWorkedOut(state) : state.turned !== null && state.turned.goes !== 'still'
+  useEffect(() => puzzle?.keep(state), [puzzle, state])
 
   function hold(next: InHand | null) {
     if (next)
@@ -68,6 +69,8 @@ export function GearsPage({ bench }: SkillPageProps) {
   }
 
   function settle() {
+    if (puzzle)
+      return puzzle.handIn(state)
     const result = gearsSkill.result(gearsSkill.move(state, { do: 'settle' }))
     if (result)
       bench.finish(result)
@@ -76,7 +79,7 @@ export function GearsPage({ bench }: SkillPageProps) {
   return (
     <BenchLayout
       bench={bench}
-      title={TITLE}
+      title={puzzle?.title ?? TITLE}
       picture={(
         <GearsPicture
           state={state}
@@ -91,7 +94,7 @@ export function GearsPage({ bench }: SkillPageProps) {
           onBarePeg={() => setLast({ did: 'press-a-bare-peg' })}
         />
       )}
-      saying={sayingFor(state, knack, last)}
+      saying={puzzle && last.did === 'ask' ? SHOWN_ONE : sayingFor(state, knack, last)}
       longest={longestFor(state)}
       isBegun={last.did !== 'nothing'}
       main={<button type="button" className="btn btn-primary flex-1 px-1" disabled={!canGo} onClick={settle}>That’ll do</button>}

@@ -1,6 +1,6 @@
 import type { RoomId, Save } from '@ld/little-fixing-core'
 import type { Place, Sprite } from './types'
-import { apart, kerb } from '@ld/little-fixing-core'
+import { apart, isTinHere, kerb } from '@ld/little-fixing-core'
 import { levelOf, paintWorkbench } from '../art/home/workbench'
 import { paintLeftOut, paintSkip } from '../art/street/kerb'
 import { takeTurns } from './types'
@@ -48,7 +48,7 @@ const theSkip: Sprite = {
 
 function onIt(save: Save): string {
   const [thing] = kerb.onTheBench(save)
-  return `${thing?.id ?? ''}/${save.apart.off.length > 0 ? 1 : 0}/${levelOf(save.apart.jar)}`
+  return `${thing?.id ?? ''}/${save.apart.off.length > 0 ? 1 : 0}/${levelOf(save.apart.jar)}/${isTinHere(save) ? 1 : 0}`
 }
 const theBench: Sprite = {
   name: bench.id,
@@ -56,10 +56,10 @@ const theBench: Sprite = {
   // Less a pixel, so that somebody standing at it is in front.
   feet: feetAt(bench.at[1]!) - 1,
   looks: (look) => {
-    const [thing, isBegun, level] = look.split('/') as [string, string, string]
-    return paintWorkbench(thing || null, isBegun === '1', Number(level))
+    const [thing, isBegun, level, hasTin] = look.split('/') as [string, string, string, string]
+    return paintWorkbench(thing || null, isBegun === '1', Number(level), hasTin === '1')
   },
-  now: ({ save }) => save.apart.taken.length > 0 ? onIt(save) : null,
+  now: ({ save }) => kerb.isBenchUp(save) ? onIt(save) : null,
 }
 
 function spritesIn(id: RoomId): Sprite[] {

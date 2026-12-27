@@ -50,6 +50,10 @@ export type Page
     | { kind: 'ending' }
     /** Whatever is on the mat, and everything that ever was. */
     | { kind: 'letters' }
+    /** The wall of your room, with a place on it for everywhere that writes to you. */
+    | { kind: 'postcards' }
+    /** The puzzle of the day. The page knows which day it is: nothing in here does. */
+    | { kind: 'daily' }
     /** The light across the water, and the code wheel. */
     | { kind: 'light' }
     /** The chapters so far, out of the notebook. */

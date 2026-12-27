@@ -1,6 +1,6 @@
 import type { Chapter, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { canBegin, chapters, chapterStories, decodeSave, isChapterOver, letterRead, lettersCome, progressOf, scenes, sleep, storySoFar, unread, village } from '../src'
+import { aboutWhat, canBegin, chapters, chapterStories, decodeSave, isChapterOver, letterRead, lettersCome, progressOf, scenes, sleep, storySoFar, unread, village } from '../src'
 import { checkChapters } from '../src/check'
 import { everyRow } from '../src/rules/chapters'
 import { arriving } from '../src/rules/villages'
@@ -66,11 +66,11 @@ describe('the letter about a new one', () => {
     const came: string[][] = []
     for (let night = 0; night < 10; night++) {
       save = nightAfter(save)
-      came.push(unread(save).map(({ id }) => id))
+      came.push(unread(save).map(({ id }) => id).filter(id => aboutWhat(id).kind === 'chapter'))
       save = unread(save).reduce((after, { id }) => letterRead(after, id).save, save)
     }
 
-    // 3. Check: one letter on the first morning, and never another
+    // 3. Check: one letter about a chapter on the first morning, and never another
     expect(read.value.letters).toEqual([])
     expect(came).toEqual([['chapter:other-light'], ...Array.from({ length: 9 }, () => [])])
   })

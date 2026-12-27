@@ -11,6 +11,9 @@ const nightAfter = (save: Save) => sleep(village, { ...save, minute: EVENING })
 /** As far as the first thing the light says: the wheel is made, and nothing has been read. */
 const withTheWheel = (changes: Partial<Save> = {}) => afterTheLight(50, 15, { seen: ['another-light', 'answering'], fitted: { ...afterTheLight(50, 15).fitted, ...fitted('shutter-slats', 'shutter-handle', 'code-wheel') }, ...changes })
 
+/** What comes in the post from anywhere else is somebody else’s story. */
+const isOfTheChapter = (what: string) => !/^(?:away|postcard):/.test(what)
+
 describe('when The Other Light begins', () => {
   it('never begins before the ending, however long you leave it', () => {
     // 1. Set up: a village where seven of the eight pieces have been in since the first year, and it is January, three years on
@@ -56,7 +59,7 @@ describe('playing The Other Light', () => {
     const { save, diary } = playTheOtherLight(start)
 
     // 3. Check: all of it happened, in its own month, and Merrin came on a Saturday
-    expect(diary.toSorted()).toEqual([
+    expect(diary.filter(isOfTheChapter).toSorted()).toEqual([
       'chapter:other-light: Mon, Jan',
       'another-light: Mon, Jan',
       'shutter-slats: Mon, Jan',
@@ -98,10 +101,10 @@ describe('playing The Other Light', () => {
     // 2. Do one thing: pick it up again
     const { save, diary } = playTheOtherLight(november)
 
-    // 3. Check: it goes on from the shutter to the end, and there was only ever the one letter
+    // 3. Check: it goes on from the shutter to the end, and there was only ever the one letter about it
     expect(save.seen).toContain(MEETING_MERRIN)
     expect(diary.at(-1)).toMatch(/^Merrin: Sat/)
-    expect(save.letters).toHaveLength(1)
+    expect(save.letters.filter(({ id }) => isOfTheChapter(id))).toHaveLength(1)
   })
 
   it('is not in the way of anything anybody else wants', () => {

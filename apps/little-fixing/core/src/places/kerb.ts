@@ -1,7 +1,7 @@
 import type { Save } from '../rules/types'
 import type { Room, RoomId, Thing } from './types'
 import numbers from '../games/apart.json'
-import { doorOnDay, isSkipHere, onTheKerb } from '../rules/kerb'
+import { doorOnDay, isBenchUp, isSkipHere, onTheKerb } from '../rules/kerb'
 import { tiles } from './types'
 
 /**
@@ -23,8 +23,8 @@ function thingsIn({ id: room }: Room): Thing[] {
       when: (save: Save) => onTheKerb(save) !== null && doorOnDay(save.day).id === door.id,
     })),
     ...(skip.room === room ? [{ id: skip.id, at: spot(skip.at), tap: spot(skip.tap), use: { kind: 'kerb' as const, from: 'skip' as const }, when: isSkipHere }] : []),
-    // Nobody needs a bench until there is something to put on it.
-    ...(bench.room === room ? [{ id: bench.id, at: spot(bench.at), tap: spot(bench.tap), use: { kind: 'workbench' as const }, when: (save: Save) => save.apart.taken.length > 0 }] : []),
+    // Nobody needs a bench until there is something to put on it: something off the kerb, or the tin with the puzzles in.
+    ...(bench.room === room ? [{ id: bench.id, at: spot(bench.at), tap: spot(bench.tap), use: { kind: 'workbench' as const }, when: isBenchUp }] : []),
   ]
 }
 

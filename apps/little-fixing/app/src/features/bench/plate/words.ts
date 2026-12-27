@@ -1,5 +1,6 @@
 import type { Knack, PlateState } from '@ld/little-fixing-core'
-import { find, howItFilled, isAllOn, laidOf, roomFor, rowsTaken, tallest, told, village, waysRound } from '@ld/little-fixing-core'
+import type { TodaysPuzzle } from '../skill-page'
+import { find, howItFilled, isAllOn, laidOf, plateWords, roomFor, rowsTaken, tallest, told, village, waysRound } from '@ld/little-fixing-core'
 
 /** What the page for a repair in several pieces says. */
 
@@ -31,7 +32,20 @@ export function sayingFor(state: PlateState, knack: Knack, hasPopped: boolean): 
 }
 
 /** Room is kept for the longest of them. */
-export const LONGEST = [POPPED, begin(8, 'new'), NO_ROOM, STANDING, NEAT].reduce((longest, words) => words.length > longest.length ? words : longest)
+export const longestOf = (all: readonly string[]): string => all.reduce((longest, words) => words.length > longest.length ? words : longest)
+export const LONGEST = longestOf([POPPED, begin(8, 'new'), NO_ROOM, STANDING, NEAT])
 
 /** How long it would take like this, or nothing while there is nothing on. */
 export const longFor = (minutes: number, state: PlateState): string => tallest(laidOf(state)) === 0 ? 'Empty' : told.howLong(minutes)
+
+/** The same for the puzzle of the day, where nothing is printed and low is all that matters. */
+export function puzzleSaying({ done }: Pick<TodaysPuzzle, 'done'>, state: PlateState, hasPopped: boolean): string {
+  if (!hasPopped && laidOf(state).length === 0)
+    return plateWords.asks
+  if (!hasPopped && isAllOn(state))
+    return howItFilled(state) === 'neat' ? done : plateWords.notYet
+  return sayingFor(state, 'usual', hasPopped)
+}
+
+/** How high it is so far, in squares. */
+export const heightWords = (tall: number): string => tall === 0 ? 'Empty' : `${tall} high`

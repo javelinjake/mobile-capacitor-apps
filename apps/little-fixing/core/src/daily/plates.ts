@@ -3,7 +3,7 @@ import type { Laid } from '../bench/grid'
 import type { PlateState } from '../bench/plate'
 import type { Block } from '../rules/types'
 import { createRng, hashSeed } from '@ld/utils/random/rng'
-import { emptyRows, markTaken, tallest, waysRound } from '../bench/grid'
+import { emptyRows, fitsAt, markTaken, tallest, waysRound } from '../bench/grid'
 import { filled, lowest } from '../bench/plate'
 import { PLATES as RULES } from './numbers'
 
@@ -23,6 +23,23 @@ export interface Packing {
 /** A plate with the pieces beside it. */
 export function besideThePlate({ size, blocks }: Pick<Packing, 'size' | 'blocks'>): PlateState {
   return { size, pieces: blocks.map(block => ({ block, now: block, at: null })), isSettled: false }
+}
+
+/** "Show me one": the first piece that is not where it goes, put there. Whatever is in its way is beside the plate again. */
+export function withOneRight(state: PlateState, { answer }: Pick<Packing, 'answer'>): PlateState {
+  const isRight = ({ at, now }: PlateState['pieces'][number], { x, y, block }: Laid) => at?.x === x && at.y === y && now.every((side, index) => side === block[index])
+  const next = state.pieces.findIndex((piece, index) => !isRight(piece, answer[index]!))
+  const place = answer[next]
+  if (!place)
+    return state
+  return {
+    ...state,
+    pieces: state.pieces.map((piece, index) => {
+      if (index === next)
+        return { ...piece, now: place.block, at: { x: place.x, y: place.y } }
+      return piece.at && !fitsAt(state.size, [place], { ...piece.at, block: piece.now }) ? { ...piece, at: null } : piece
+    }),
+  }
 }
 
 /** The same piece, whichever way round it is handed to you. */
