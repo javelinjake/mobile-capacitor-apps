@@ -89,6 +89,29 @@ describe('the village, very small', () => {
   })
 })
 
+describe('the footpath over the hill', () => {
+  it('takes you there while you hold the button, and does not bring you straight back', () => {
+    // 1. Set up: the end of the path at the allotments, with it built
+    const session = gameWith(winterSave([], { plans: only('path', 'done') }), { room: 'allotments', at: { x: 37, y: 22 }, facing: 'right' })
+    const walk = (seconds: number) => {
+      for (let frame = 0; frame < seconds * 20; frame++)
+        session.tick(1 / 20)
+      return session.getShown().room
+    }
+
+    // 2. Do one thing: hold right for a good while, and then let go and press it again
+    session.hold('test', 'right')
+    const held = walk(5)
+    session.hold('test', null)
+    walk(0.2)
+    session.hold('test', 'right')
+    const again = walk(1.5)
+
+    // 3. Check: on the hill for as long as it was held, and back when it was pressed again
+    expect([held, again]).toEqual(['observatory', 'allotments'])
+  })
+})
+
 describe('the bandstand', () => {
   it('has a tune of its own on its evenings, and the pier’s the rest of the time', () => {
     // 1. Set up: a dry evening for the band, on the pier, just before they start

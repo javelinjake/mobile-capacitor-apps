@@ -55,6 +55,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
   const walker = createWalker(start.here, {
     isFree: tile => isFree(now.room, now.save, tile, cast.standing),
     goThrough,
+    isWayBack,
     setOff: from => cast.follow(from),
     arrived,
     press: pressA,
@@ -73,6 +74,9 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
   // Your feet need all of these, and all of these need your feet. So does the end of a talk.
   function goThrough(tile: Tile) {
     return doors.goThrough(tile)
+  }
+  function isWayBack(tile: Tile) {
+    return doors.isWayBack(tile)
   }
   function arrived() {
     hands.arrived()

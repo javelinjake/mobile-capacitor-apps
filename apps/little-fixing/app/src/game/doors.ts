@@ -25,7 +25,10 @@ export function createDoors({ now, walker, cast, fade, tram, look, playDue }: Ar
     now.isSitting = false
   }
 
+  let cameFrom: RoomId | null = null
+
   function goTo(to: RoomId, place: Standing) {
+    cameFrom = now.room.id
     now.room = rooms[to]
     walker.put(place)
     // Not one meant for something in the last room.
@@ -43,6 +46,8 @@ export function createDoors({ now, walker, cast, fade, tram, look, playDue }: Ar
     fadeThrough,
     goTo,
     enter,
+
+    isWayBack: (tile: Tile): boolean => cameFrom !== null && doorOn(now.room, now.save, tile)?.to.room === cameFrom,
 
     /** You have walked into this tile. True when it was a door, and you are on your way through it. */
     goThrough(tile: Tile): boolean {
