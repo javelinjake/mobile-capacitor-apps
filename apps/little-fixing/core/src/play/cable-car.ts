@@ -5,6 +5,7 @@ import { whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
 import { createDice } from '../rules/dice'
 import { afterwards, chatter, nobodyDriving } from '../story/villages/great-wobbling/cable-car'
+import numbers from './cable-car.json'
 
 /**
  * The cable car at Great Wobbling. It is a see-saw on a rope: the wind tips it, and you step to the high side to bring it
@@ -33,19 +34,13 @@ export interface Ride {
   tipped: number
 }
 
-/** Seconds: a level ride, what tipping right over the whole way would add to that, a gust, and the stop half way. */
-const LEVEL = 5
-const TIPPING = 4
-const GUST = 1.7
-const HALF_WAY = 0.9
-/** How far the wind can tip it with nobody doing anything about it, and with the strap to hold. */
-const WIND = 0.9
-const WIND_ON_THE_STRAP = 0.15
-/** How much one person on one side is worth, and how fast it swings, in shares of the way a second. */
-const WEIGHT = 0.9
-const SWINGS = 2.6
-/** Tipped by less than this counts as level. */
-export const NEARLY_LEVEL = 0.3
+/**
+ * `seconds`: a level ride, what being tipped right over the whole way would add to that, a gust, and the stop half way.
+ * `wind`: how far it can tip it with nobody doing anything about it, and with the strap to hold. `weight`: how much one
+ * person on one side is worth against that. `swings`: how fast it goes over, in shares of the way a second. Tipped by less
+ * than `nearlyLevel` counts as level.
+ */
+const { seconds: TAKES, wind: WIND, windOnTheStrap: WIND_ON_THE_STRAP, weight: WEIGHT, swings: SWINGS, nearlyLevel: NEARLY_LEVEL } = numbers
 /** So few gusts that no ride runs out of them. */
 const GUSTS = 8
 
@@ -68,7 +63,7 @@ export function setOff(save: Save, way: Ride['way']): Ride {
     tilt: 0,
     stood: 0,
     since: 0,
-    stuck: goesSmoothly(save) ? 0 : HALF_WAY,
+    stuck: goesSmoothly(save) ? 0 : TAKES.halfWay,
     gusts: Array.from({ length: GUSTS }, () => dice.pick([-1, 1] as const)),
     isSteady: hasStrap(save),
     tipped: 0,
@@ -88,7 +83,7 @@ export function rode(ride: Ride, seconds: number): Ride {
   if (ride.along >= 1)
     return ride
   const { along, stuck, since, gusts, isSteady } = ride
-  const wind = gusts[Math.floor(since / GUST) % gusts.length]! * (isSteady ? WIND_ON_THE_STRAP : WIND)
+  const wind = gusts[Math.floor(since / TAKES.gust) % gusts.length]! * (isSteady ? WIND_ON_THE_STRAP : WIND)
   // With a strap to hold there is no need to be anywhere, so standing on one side does nothing.
   const leaning = Math.max(-1, Math.min(1, wind + (isSteady ? 0 : ride.stood * WEIGHT)))
   const tilt = towards(ride.tilt, leaning, SWINGS * seconds)
@@ -99,7 +94,7 @@ export function rode(ride: Ride, seconds: number): Ride {
     tilt,
     tipped: ride.tipped + Math.abs(tilt) * seconds,
     stuck: isStuck ? Math.max(0, stuck - seconds) : stuck,
-    along: isStuck ? along : Math.min(1, along + seconds / (LEVEL + TIPPING * Math.abs(tilt))),
+    along: isStuck ? along : Math.min(1, along + seconds / (TAKES.level + TAKES.tippedRightOver * Math.abs(tilt))),
   }
 }
 

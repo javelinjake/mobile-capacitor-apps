@@ -6,8 +6,8 @@ import { rooms, TILE } from '@ld/little-fixing-core'
 import { CAR, CLIMB, DOCK } from '../../../art/villages/great-wobbling/layout'
 import { TIPS } from '../../../art/villages/great-wobbling/machinery'
 
-/** Where the cable car is, and the feet of whoever is in it, in art pixels. */
-export interface InTheCar { car: NonNullable<Moment['car']>, you: Feet, morwenna: Feet | null }
+/** Where the cable car is, the middle of its floor, and the feet of whoever is in it, in art pixels. */
+export interface InTheCar { car: NonNullable<Moment['car']>, middle: Tile, you: Feet, morwenna: Feet | null }
 
 /** How far you can go from the middle of it, and where Morwenna stands, out of your way. */
 const REACH = 13
@@ -41,6 +41,7 @@ export function inTheCar(trip: CableCar['trip']): InTheCar | null {
   return {
     car,
     you: between(landing, floor(across * REACH, 0)),
+    middle: between(landing, { x: DOCK.x + car.x, y: DOCK.feet + car.y - CAR.floor }),
     morwenna: isDriven ? between(dock, floor(DRIVES.x, DRIVES.up)) : null,
   }
 }

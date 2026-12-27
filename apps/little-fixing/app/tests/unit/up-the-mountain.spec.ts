@@ -134,6 +134,43 @@ describe('the cable car', () => {
     expect([game.shown().room, game.shown().at]).toEqual(['top-station', AT_THE_TOP])
   })
 
+  it.each([false, true])('does not take you straight back because you are still holding up as you get off (Steady lights: %s)', (isCalm) => {
+    // 1. Set up: you on the deck, by a car that is up from you at both ends
+    const game = fromTheDeck(morning(), { isCalm: () => isCalm })
+
+    // 2. Do one thing: hold up for half a minute, then let go of it and press it again
+    game.session.hold('test', 'up')
+    game.pass(30)
+    const after = game.shown().room
+    game.session.hold('test', null)
+    game.pass(0.1)
+    game.session.hold('test', 'up')
+    game.pass(15)
+
+    // 3. Check: you are at the top until you ask again, and then you are not
+    expect([after, game.shown().room]).toEqual(['top-station', 'great-wobbling'])
+  })
+
+  it('keeps the mountain still while you go from side to side in the car', () => {
+    // 1. Set up: two people the same way up in the same wind, one of them on the left and one on the right
+    const both = [fromTheDeck(), fromTheDeck()]
+    both.forEach((game) => {
+      getIn(game)
+      game.pass(1)
+    })
+
+    // 2. Do one thing: each steps to a side
+    const [left, right] = both.map(({ session, pass }, index) => {
+      session.hold('test', index ? 'right' : 'left')
+      pass(0.3)
+      return { ...inTheCar(session.cableCar.trip)!, up: session.cableCar.trip!.ride.along }
+    })
+
+    // 3. Check: they are far apart, and what the picture keeps in the middle is not, for all that one goes a little quicker
+    expect(right!.you.x - left!.you.x).toBeGreaterThan(20)
+    expect(Math.abs(right!.middle.x - left!.middle.x)).toBeLessThanOrEqual(1)
+  })
+
   it('never leaves you in mid air if the game is put away half way', () => {
     // 1. Set up: half way up, and half way down
     const both = [fromTheDeck(), fromTheTop()]

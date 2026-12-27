@@ -49,6 +49,8 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
   let trip: Trip | null = null
   let stage: 'saying' | 'in' | 'riding' | 'out' = 'saying'
   let sinceStep = STEPS
+  /** Up is the way in at both ends. Somebody still holding it as they get off is not asking to go straight back. */
+  let isStillHolding = false
 
   /** What is said, if anything, and then whatever comes next. */
   function hear(outcome: ReturnType<typeof gettingOn>, then: () => void) {
@@ -56,8 +58,14 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
     say(outcome.says, then)
   }
 
-  function over() {
+  /** You are out of it, at one end or the other. */
+  function getOff(goes: () => void) {
     trip = null
+    isStillHolding = true
+    goes()
+  }
+
+  function over() {
     look()
     playDue()
   }
@@ -72,7 +80,7 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
 
   /** With Steady lights there is no swinging about: Morwenna has a word, it goes dark, and you are there. */
   function goQuietly(way: Ride['way'], to: Parameters<Doors['enter']>[0]) {
-    hear(gettingOn(village, now.save, way), () => doors.fadeThrough(() => doors.enter(to)))
+    hear(gettingOn(village, now.save, way), () => doors.fadeThrough(() => getOff(() => doors.enter(to))))
   }
 
   return {
@@ -85,6 +93,8 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
       const door = doorOn(now.room, tile)
       if (!door?.rides)
         return false
+      if (isStillHolding)
+        return true
       const way = door.rides
       if (isCalm()) {
         goQuietly(way, door.to)
@@ -124,6 +134,8 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
     },
 
     advance(seconds: number) {
+      if (thumbs.now() !== 'up')
+        isStillHolding = false
       if (!trip || talk.isOn)
         return
       if (stage === 'in') {
@@ -137,7 +149,7 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
       if (stage === 'out') {
         trip.aboard = Math.max(0, trip.aboard - seconds / ABOARD)
         if (trip.aboard === 0)
-          over()
+          getOff(over)
         return
       }
       if (stage !== 'riding')
@@ -159,10 +171,7 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
           stage = 'out'
           return
         }
-        doors.fadeThrough(() => {
-          trip = null
-          doors.enter({ room: 'top-station', entrance: 'off-the-cable-car' })
-        })
+        doors.fadeThrough(() => getOff(() => doors.enter({ room: 'top-station', entrance: 'off-the-cable-car' })))
       })
     },
   }
