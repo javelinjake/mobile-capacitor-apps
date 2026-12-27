@@ -38,7 +38,7 @@ export function useSpread(page: PlatePage, save: Save, box: Box | null) {
     const others = whatElse(village, save, spread, plate)
     const best = box && spread.things.some(isRepairOn) ? quickest(village, save, spread, box) : bestByItself
     const count = layings.reduce((sum, { things }) => sum + things.length, 0)
-    const minutesOf = (squares: number) => plateMinutes(village, save, [{ block: [1, 1, squares] }])
+    const minutesOf = (squares: number) => plateMinutes(village, save, [{ block: [1, 1, squares] }], page.printer)
     const says: Laying = {
       knack,
       box,
@@ -56,7 +56,7 @@ export function useSpread(page: PlatePage, save: Save, box: Box | null) {
       isCube: tapped === 'cube',
     }
     return { layings, says, minutesOf, else: others }
-  }, [spread, plate, save, box, bestByItself, knack, tapped])
+  }, [spread, plate, save, page.printer, box, bestByItself, knack, tapped])
 
   function move(next: SpreadMove) {
     const after = spreadMoved(spread, next)
@@ -73,7 +73,7 @@ export function useSpread(page: PlatePage, save: Save, box: Box | null) {
     /** What can be seen: everything beside the plates, and what is on this one. */
     inSight: spread.things.filter(({ at }) => !at || at.plate === plate),
     /** The minutes for one of the plates. */
-    minutesFor: (number: number) => plateMinutes(village, save, thingsOn(spread, number)),
+    minutesFor: (number: number) => plateMinutes(village, save, thingsOn(spread, number), page.printer),
     canHaveAnother: canHaveAnother(spread),
     move,
     look: (number: number) => {

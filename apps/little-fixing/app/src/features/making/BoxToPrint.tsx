@@ -9,6 +9,7 @@ import { LaidOut } from '@/components/plate/LaidOut'
 import { TO_SETTLE } from '@/components/plate/waits-for'
 import { readyAt } from '@/lib/ready-at'
 import { severalOf, timesOf } from '@/lib/several'
+import { MillWire } from './MillWire'
 import { OrderSome } from './OrderSome'
 import { titleOf, whyNotPrint } from './wanted'
 import { whoWants, whyNotWords } from './words'
@@ -41,9 +42,9 @@ export function BoxToPrint({ page: at, shown: { save }, style, play, wanted, onO
 
   /** The main button, and when what it starts would be ready. */
   const [words, minutes, press] = plate
-    ? [toBench ? 'To the bench' : 'Print this plate', plateMinutes(village, save, plate.things), printIt] as const
+    ? [toBench ? 'To the bench' : 'Print this plate', plateMinutes(village, save, plate.things, printer), printIt] as const
     : isUsual
-      ? ['The usual way', plateMinutes(village, save, usual[0]!.things), () => play.act(before => platesLaid(village, before, usual, printer))] as const
+      ? ['The usual way', plateMinutes(village, save, usual[0]!.things, printer), () => play.act(before => platesLaid(village, before, usual, printer))] as const
       : ['Lay it out', null, layItOut] as const
   return (
     <Panel
@@ -72,7 +73,7 @@ export function BoxToPrint({ page: at, shown: { save }, style, play, wanted, onO
     >
       <div className="lf-making">
         {box ? <p className="text-clue">{whoWants(village, save, wanted)}</p> : null}
-        <p>{box ? `${pounds(boxPays(box))} once it’s posted. All in ${box.plastic}, and you’ve ${enough(save.spools[box.plastic], items.length)}.` : `All in ${madeInWords(village, plate!)}. ${told.howLong(plateMinutes(village, save, plate!.things))}, whatever’s on it.`}</p>
+        <p>{box ? `${pounds(boxPays(box))} once it’s posted. All in ${box.plastic}, and you’ve ${enough(save.spools[box.plastic], items.length)}.` : `All in ${madeInWords(village, plate!)}. ${told.howLong(plateMinutes(village, save, plate!.things, printer))}, whatever’s on it.`}</p>
         {box && items.length < box.pieces.length ? <p>{`${items.length} of the ${box.pieces.length} still to lay out.`}</p> : null}
         {reason
           ? (
@@ -103,6 +104,7 @@ export function BoxToPrint({ page: at, shown: { save }, style, play, wanted, onO
             ))}
           </ul>
         </div>
+        <MillWire save={save} printer={printer} play={play} />
         {plate ? <button type="button" className="btn btn-outline min-h-11 self-start px-3 text-base" onClick={() => play.act(before => plateBack(before, plate.id), true)}>Take it apart</button> : null}
         {box && isUsual && !reason ? <button type="button" className="btn btn-outline min-h-11 self-start px-3 text-base" onClick={layItOut}>Lay it out myself</button> : null}
       </div>

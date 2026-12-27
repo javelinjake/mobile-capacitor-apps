@@ -71,6 +71,26 @@ export function paintPrinter(kind: Printer['kind'], look: PrinterLook, part: str
   return kind === 'large' ? paintLarge(look, part, made) : paintSmall(look, part, made)
 }
 
+/**
+ * The wire from the mill, for whichever printer has it, 12 by 40: down the wall, a brass plug, and a card on a string with
+ * a wheel drawn on it, so it is not only the light that says.
+ */
+export function paintMillWire(): HTMLCanvasElement {
+  return picture(12, 40, (brush) => {
+    for (let y = 0; y < 26; y++) {
+      const x = 5 + Math.round(Math.sin(y / 5) * 1.4)
+      box(brush, '#20123A', x - 1, y, 4, 1)
+      box(brush, y % 6 < 3 ? '#F2B53A' : '#FFE08A', x, y, 2, 1)
+    }
+    outlined(brush, '#C9A04A', 2, 24, 8, 7)
+    box(brush, '#FFE08A', 3, 25, 6, 1)
+    box(brush, '#5BE0A0', 5, 27, 2, 2)
+    outlined(brush, '#FFFDF4', 1, 32, 10, 8)
+    box(brush, '#3E8C8E', 4, 34, 4, 4)
+    box(brush, '#FFFDF4', 5, 35, 2, 2)
+  })
+}
+
 /** The rail, and the nozzle somewhere along it. It is drawn just above whatever is being made. */
 export function paintNozzle(wide: number, along: number): HTMLCanvasElement {
   return picture(wide, 6, (brush) => {
