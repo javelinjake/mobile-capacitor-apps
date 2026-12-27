@@ -118,7 +118,7 @@ describe('what you see when it goes wrong', () => {
 })
 
 describe('the clue about the fit', () => {
-  it('points at one kind of fit for each of the thirty-three, and it is the right one', () => {
+  it('points at one kind of fit for each of the thirty-five, and it is the right one', () => {
     // 1. Set up: the seventeen repairs, the lens gear, four for side quests, seven at Much Rattling, two at Nether Creak, two more in your house, and two for The Other Light
     const parts = everyPart(village).filter(({ fit }) => fit)
 
@@ -126,7 +126,7 @@ describe('the clue about the fit', () => {
     const wrong = parts.filter(({ fit, fitClue }) => suitsFit(fitClue!).join() !== fit)
 
     // 3. Check: nobody could be told two things at once
-    expect([parts.length, wrong.map(({ name }) => name)]).toEqual([33, []])
+    expect([parts.length, wrong.map(({ name }) => name)]).toEqual([35, []])
   })
 
   it('never points at a plastic the job is not for', () => {
