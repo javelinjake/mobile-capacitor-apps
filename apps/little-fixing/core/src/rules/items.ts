@@ -1,4 +1,4 @@
-import type { Part, PlasticId, Save, Village } from './types'
+import type { Block, Part, PlasticId, Save, Village } from './types'
 import { rules } from './village'
 
 /** Everything that can come off a printer: the 60 parts, the other sets, and the everyday things that are only ever sold. */
@@ -31,6 +31,11 @@ export function find(village: Village, id: string): Part {
 export function findItem(village: Village, id: string): Item {
   const everyday = village.everyday.find(candidate => candidate.id === id)
   return everyday ? { ...everyday, big: false } : find(village, id)
+}
+
+/** The room something you sell takes on a plate, lying the way it comes. Nothing for a big one, which has a plate to itself. */
+export function blockOf(village: Village, id: string): Block | undefined {
+  return (village.everyday.find(candidate => candidate.id === id) ?? find(village, id)).block
 }
 
 /** Prints' worth of plastic one print uses. */

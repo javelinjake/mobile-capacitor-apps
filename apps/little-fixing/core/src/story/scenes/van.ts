@@ -15,7 +15,7 @@ export const van: Scene[] = [
       pat('Has anybody told you about the van? It goes at five, and it’s back by seven with whatever you asked it for.'),
       pat('Filament, for you. Threes, any mix. It’s cheaper than I am. I’ve told it what I think of that.'),
       pat('Here’s a pad of slips. The top one’s got a biscuit on it. Not a picture of one.'),
-      tell('Pat’s slips are in your notebook, with the orders.'),
+      tell('Pat’s slips are in your notebook, with the boxes.'),
     ],
   },
 ]

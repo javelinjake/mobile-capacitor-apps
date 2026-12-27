@@ -1,5 +1,5 @@
-import type { Entry, Print, RewardId, Save } from '@ld/little-fixing-core'
-import { bigDayOn, clockWords, DAY_STARTS, dayName, findItem, FULL_DAY, hasPierStall, isFriday, isMonday, isNightOfTheLight, isPartyOn, isPartyTonight, isSaturday, isStallEarly, onTheWay, partWords, PARTY, PARTY_OPENS, pounds, regularsFor, spoolsOn, stallIsOn, stallsDownTheLine, village, villages, windowHolds } from '@ld/little-fixing-core'
+import type { Entry, Job, Print, RewardId, Save } from '@ld/little-fixing-core'
+import { bigDayOn, clockWords, DAY_STARTS, dayName, findItem, FULL_DAY, hasPierStall, isFriday, isMonday, isNightOfTheLight, isPartyOn, isPartyTonight, isSaturday, isStallEarly, onTheWay, partWords, PARTY, PARTY_OPENS, pounds, printsOn, regularsFor, spoolsOn, stallIsOn, stallsDownTheLine, village, villages, windowHolds } from '@ld/little-fixing-core'
 
 /** The end of the day in words: what came in, what is still printing, and what tomorrow is. */
 
@@ -52,13 +52,14 @@ export function printingWords(save: Save): string {
 }
 
 /** The ones people are waiting for by name, as long as there are only a few. */
-function few(jobs: Print[]): string {
-  const named = jobs.filter(job => !job.for).map(called)
-  const others = jobs.length - named.length
-  if (jobs.length === 1)
-    return called(jobs[0]!)
+function few(jobs: Job[]): string {
+  const prints = jobs.flatMap(printsOn)
+  const named = prints.filter(print => !print.for).map(called)
+  const others = prints.length - named.length
+  if (prints.length === 1)
+    return called(prints[0]!)
   if (named.length === 0 || named.length > 2)
-    return number(jobs.length, 'print', 'prints')
+    return number(prints.length, 'print', 'prints')
   return list(others > 0 ? [...named, number(others, 'other', 'others')] : named)
 }
 
@@ -93,7 +94,7 @@ export function worthKnowing(save: Save): string[] {
     ...regularsFor(save).filter(({ day }) => day === dayName(tomorrow)).map((regular): [boolean, string] => [true, COMING[regular.reward]!]),
     [isSaturday(tomorrow) && hasPierStall(save), inTheBox > 0 ? `${saturday(tomorrow)} ${inTheBox === 1 ? 'There’s' : 'There are'} ${number(inTheBox, 'thing', 'things')} in the box for the stall.` : `${saturday(tomorrow)} There’s nothing in the box for the stall yet.`],
     [away !== undefined, inTheBox > 0 ? `Tomorrow’s ${dayName(tomorrow)}. ${inTheBox === 1 ? 'There’s' : 'There are'} ${number(inTheBox, 'thing', 'things')} in the box for your table at ${away?.name}.` : `Tomorrow’s ${dayName(tomorrow)}, and there’s nothing in the box for your table at ${away?.name} yet.`],
-    [isFriday(tomorrow) && save.fitted['lantern-clips'] !== undefined, 'Tomorrow’s Friday. The market’s on, so there’ll be more orders.'],
+    [isFriday(tomorrow) && save.fitted['lantern-clips'] !== undefined, 'Tomorrow’s Friday. The market’s on, so there’ll be another box.'],
     [isMonday(tomorrow) && save.friends.length > 0, 'Tomorrow’s Monday. Somebody’s friend from the stall will be wanting one too.'],
     // Said the day the last of them goes, and not every night after that.
     [inWindow.length > 0 && inWindow.every(key => !save.stock[key]) && save.today.some(({ what }) => what === 'window'), 'Nothing will go from Pat’s window tonight. There’s none of it left in your box.'],

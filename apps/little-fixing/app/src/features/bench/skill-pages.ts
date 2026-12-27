@@ -3,6 +3,7 @@ import type { SkillPages } from './skill-page'
 import { FitPage } from './fit/FitPage'
 import { GearsPage } from './gears/GearsPage'
 import { LayerPage } from './layer/LayerPage'
+import { PlatePage } from './plate/PlatePage'
 import { ShapePage } from './shape/ShapePage'
 import { WayPage } from './way/WayPage'
 
@@ -10,6 +11,7 @@ import { WayPage } from './way/WayPage'
 export const SKILL_PAGES: SkillPages<keyof typeof SKILLS> = {
   fit: FitPage,
   layer: LayerPage,
+  plate: PlatePage,
   way: WayPage,
   shape: ShapePage,
   gears: GearsPage,

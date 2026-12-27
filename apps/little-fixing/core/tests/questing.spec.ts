@@ -2,7 +2,7 @@ import type { Save } from '../src'
 import { describe, expect, it } from 'vitest'
 import { answerTo, decodeSave, find, findQuest, guide, isOver, labelFor, nextForQuest, partWords, press, questAnswered, questLeft, questsOffered, questTaken, questWords, repairsIn, rooms, sleep, stepOf, talkLabel, talkTo, village, wantsYou, wayOn } from '../src'
 import { doQuest, quiet, readyFor } from './quest-player'
-import { fitted } from './save-with'
+import { boxOf, fitted } from './save-with'
 
 /** Side quests the way you play them: talking to people, pressing A on things, and following the line at the bottom. */
 
@@ -161,15 +161,15 @@ describe('the line at the bottom', () => {
   })
 
   it('mentions a new one only when there is nothing better to do', () => {
-    // 1. Set up: Kit after a word about the gull, with an order to print, and with nothing at all
+    // 1. Set up: Kit after a word about the gull, with a box to print, and with nothing at all
     const free = readyFor('the-gull')
-    const busy = { ...free, orders: [{ id: 'order-1', item: 'gate-handle', price: 7, note: 1 }] }
+    const busy = { ...free, boxes: [boxOf('box-1', ['gate-handle'])] }
 
     // 2. Do one thing: ask what is next
     const next = [busy, free].map(save => guide(village, save).words)
 
-    // 3. Check: the order first, and then Kit
-    expect(next).toEqual(['1 order to print', 'Kit is after a word'])
+    // 3. Check: the box first, and then Kit
+    expect(next).toEqual(['1 box to print', 'Kit is after a word'])
   })
 
   it('takes one of its parts that cracked, after it was all over, for a repair like any other', () => {

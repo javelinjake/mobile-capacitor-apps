@@ -1,4 +1,4 @@
-import type { Save } from '../src'
+import type { Block, Save } from '../src'
 import { describe, expect, it } from 'vitest'
 import { answerQuest, decodeSave, find, findQuest, finishMaking, fit, isOver, isTakenAway, village } from '../src'
 import { nightsAfter, readyFor } from './quest-player'
@@ -58,6 +58,27 @@ describe('something that has gone off for good', () => {
     expect([after.asked, after.found, after.shelf, after.carrying, after.printers[0]!.job]).toEqual([[], [], [], [], null])
     // What you made is still in the calendar, on the day you made it.
     expect(after.fitted[part]).toEqual(save.fitted[part])
+  })
+
+  it.each(gone)('comes off a plate and leaves the rest of it alone: $part, once you have said “$answer”', ({ id, part, answer }) => {
+    // 1. Set up: another one shares a plate with a thing for the stall, on the printer, in the queue, and on a plate by itself behind them
+    const spare = { part, plastic: 'PLA' as const }
+    const clips = { part: 'cable-clips', plastic: 'PLA' as const, for: 'stall' }
+    const on = [spare, clips].map((print, y) => ({ print, x: 0, y, block: [1, 1, 1] as Block }))
+    const things = on.map(({ print, ...spot }) => ({ item: print.part, ...('for' in print ? { for: 'stall' } : {}), ...spot }))
+    const save: Save = {
+      ...atTheChoice(id, part),
+      asked: [part],
+      printers: [{ id: 'printer-1', kind: 'small', job: { ...spare, left: 20, takes: 40, plate: on } }],
+      plates: [{ id: 'plate-1', kind: 'small', plastic: 'PLA', things }, { id: 'plate-2', kind: 'small', plastic: 'PLA', things: things.slice(0, 1) }],
+    }
+
+    // 2. Do one thing: choose
+    const after = answerQuest(village, save, id, answer)
+
+    // 3. Check: the clips go on printing and stay in the queue, and nothing is waiting with nothing on it
+    expect(after.printers[0]!.job).toEqual({ ...clips, left: 20, takes: 40, plate: [on[1]] })
+    expect(after.plates).toEqual([{ ...save.plates[0], things: [things[1]] }])
   })
 
   it.each(gone)('is let go when a village that had it to do again is opened: $part, once you have said “$answer”', ({ id, part, answer }) => {

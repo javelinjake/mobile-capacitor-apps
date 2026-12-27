@@ -5,6 +5,9 @@ import { createSession } from '@/game/session'
 import { newGame } from '@/game/store'
 import { playToTheEnd } from './robot'
 
+/** Boxes packed neatly in a whole game by somebody who bothers, at the least. There are about 60 boxes in one. */
+const PACKS_WELL = 24
+
 describe('the whole game', () => {
   it('can be finished by somebody who only does the next thing they are led to, and never goes down the line', { timeout: 180_000 }, () => {
     // 1. Set up: the first morning, and somebody who has never played before
@@ -13,7 +16,7 @@ describe('the whole game', () => {
     // 2. Do one thing: play, until the morning after the light comes back
     const { save, mended, mendedAway, leastCash, visited, played, lately } = playToTheEnd(session)
 
-    // 3. Check: all 60 are in with nothing wrong at the bench, the story has been told, every place at home has been seen but the beach, which nobody sends you to, both games on the pier have been played, and it took until November
+    // 3. Check: all 60 are in with nothing wrong at the bench, the story has been told, every place at home has been seen but the beach, which nobody sends you to, both games on the pier have been played, most boxes were packed neatly, and it took until November
     expect(mended, lately).toBe(60)
     expect(Object.values(save.fitted).filter(({ mistake }) => mistake)).toEqual([])
     expect(mendedAway).toBe(0)
@@ -22,6 +25,7 @@ describe('the whole game', () => {
     expect(atHome.filter(({ id }) => !visited.has(id)).map(({ id }) => id)).toEqual(['tideline', 'sandbank'])
     expect(Math.min(...Object.values(played))).toBeGreaterThan(0)
     expect(leastCash).toBeGreaterThanOrEqual(0)
+    expect(save.skills.plate).toBeGreaterThanOrEqual(PACKS_WELL)
     expect(save.day).toBeGreaterThanOrEqual(43)
     expect(save.day).toBeLessThanOrEqual(52)
   })
@@ -36,13 +40,14 @@ describe('the whole game', () => {
     // 2. Do one thing: play, until the morning after the light comes back
     const { save, mended, leastCash, lately } = playToTheEnd(session, { hand })
 
-    // 3. Check: all 60 are in and the story is told, no later in the year than for anybody else. Some of it squeaks, and not every hook is brass
+    // 3. Check: all 60 are in and the story is told, no later in the year than for anybody else. Some of it squeaks, few boxes were packed neatly, and not every hook is brass
     expect(mended, lately).toBe(60)
     expect(save.seen).toEqual(expect.arrayContaining(['the-light', 'morning-after']))
     expect(leastCash).toBeGreaterThanOrEqual(0)
     expect(save.day).toBeGreaterThanOrEqual(43)
     expect(save.day).toBeLessThanOrEqual(52)
     expect(Object.values(save.fitted).some(({ mistake }) => mistake)).toBe(true)
+    expect(save.skills.plate).toBeLessThan(PACKS_WELL)
     expect(village.parts.every(({ id }) => isNeatJob(village, save, id))).toBe(false)
   })
 })

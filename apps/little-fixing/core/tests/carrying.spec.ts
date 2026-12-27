@@ -60,7 +60,7 @@ describe('carrying', () => {
 
   it('leaves the parcels to the counter when you fit something', () => {
     // 1. Set up: Len wants a new knob, and the only one you have is boxed up for somebody else
-    const save = saveWith({ asked: ['radio-knob'], fitted: { 'radio-knob': { day: 1, plastic: 'PLA', pieces: 1 } }, carrying: [{ ...knob, for: 'order-3' }] })
+    const save = saveWith({ asked: ['radio-knob'], fitted: { 'radio-knob': { day: 1, plastic: 'PLA', pieces: 1 } }, carrying: [{ ...knob, for: 'box-3' }] })
 
     // 2. Do one thing: try to fit it
     const after = fit(village, save, 'radio-knob', 0)

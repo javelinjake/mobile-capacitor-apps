@@ -2,13 +2,14 @@ import type { Village } from '../src'
 import type { Played } from '../src/simulate/play'
 import { describe, expect, it } from 'vitest'
 import { answerTo, houseSteps, isOver, placeSets, village } from '../src'
-import { ALWAYS_WRONG, DOES_EVERY_QUEST, KINDS, playThrough, roughWalks } from '../src/simulate'
+import { ALWAYS_WRONG, DOES_EVERY_QUEST, IGNORES_BOXES, KINDS, playThrough, roughWalks } from '../src/simulate'
 
 /** Whole games with side quests in them: by somebody who does every one, and by somebody who never does. */
 
 const walk = roughWalks(village)
 const everything = KINDS[0]!
 const { list } = village.quests
+const boxesMade = ({ save }: Played) => save.nextBox - 1 - save.boxes.length
 
 describe('somebody who does every side quest', () => {
   it.each(DOES_EVERY_QUEST)('$name: gets to the end of all 19, and of everything else', (kind) => {
@@ -44,16 +45,18 @@ describe('somebody who skips every side quest', () => {
     // 1. Set up: the village, and the same one with no side quests written
     const none: Village = { ...village, quests: { ...village.quests, list: [] } }
 
-    // 2. Do one thing: play both, for somebody sensible and for somebody who always picks the wrong plastic
-    const games = [everything, ALWAYS_WRONG].map(kind => [village, none].map(where => playThrough(where, walk, kind, 4)))
+    // 2. Do one thing: play both, for somebody sensible, for somebody who always picks the wrong plastic, and for somebody who leaves every box alone
+    const [sensible, wrong, noBoxes] = [everything, ALWAYS_WRONG, IGNORES_BOXES].map(kind => [village, none].map(where => playThrough(where, walk, kind, 4)) as [Played, Played])
 
-    // 3. Check: every place opened and the light came back on the same day, nothing is half begun, and it cost less than a quarter of an hour in all
+    // 3. Check: every place opened and the light came back on the same day, and nothing is half begun
     const lightOn = ({ save }: Played) => save.fitted['lens-gear']!.day
-    for (const [withThem, without] of games as [Played, Played][]) {
+    for (const [withThem, without] of [sensible!, wrong!, noBoxes!]) {
       expect(withThem.finished).toBe(true)
       expect([withThem.opened, lightOn(withThem), withThem.save.day]).toEqual([without.opened, lightOn(without), without.save.day])
       expect(Object.values(withThem.save.quests).filter(({ step }) => step > 0)).toEqual([])
-      expect(Math.abs(withThem.seconds - without.seconds) / 60).toBeLessThan(15)
     }
+    // It cost less than a quarter of an hour in all. The sensible one is up on more mornings, and lays out more boxes on them: that is time well spent, so it is not counted here.
+    expect([wrong!, noBoxes!].map(([withThem, without]) => Math.abs(withThem.seconds - without.seconds) / 60).filter(minutes => minutes >= 15)).toEqual([])
+    expect(boxesMade(sensible![0])).toBeGreaterThan(boxesMade(sensible![1]))
   })
 })

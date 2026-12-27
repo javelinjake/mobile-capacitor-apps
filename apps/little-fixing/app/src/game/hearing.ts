@@ -1,7 +1,7 @@
 import type { Room, Save, Showing, Tile } from '@ld/little-fixing-core'
 import type { Shown } from './shown'
 import type { sound, SoundName } from '@/lib/sound'
-import { broughtBy, find, isNeatJob, lookOf, monthOf, onTheStep, ownPrinters, rooms, underfoot, village, weatherOn, whatShows } from '@ld/little-fixing-core'
+import { broughtBy, find, isNeatJob, lookOf, monthOf, onTheStep, printerAt, rooms, underfoot, village, weatherOn, whatShows } from '@ld/little-fixing-core'
 import { houseNoises } from './house-noises'
 import { isYoursDone, pickedUp, tookOffTheSand } from './noticing'
 import { villageNoises } from './villages'
@@ -16,10 +16,9 @@ const NEARLY_DONE = 10
 
 /** How near a running printer is, and whether it is nearly done. The nearest one is the one you hear. */
 export function humAt(room: Room, save: Save, you: Tile): { level: number, isNearlyDone: boolean } {
-  const own = ownPrinters(save)
   const running = room.things.flatMap(({ at, use }) => {
     const job = use.kind === 'printer'
-      ? own[use.slot]?.job
+      ? printerAt(save, use.slot)?.job
       : use.kind === 'bench' ? save.printers.find(({ job: on }) => on?.bench === use.bench)?.job : null
     return job ? [{ left: job.left, far: Math.min(...at.map(({ x, y }) => Math.hypot(x - you.x, y - you.y))) }] : []
   })

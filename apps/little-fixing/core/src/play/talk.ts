@@ -3,10 +3,10 @@ import type { Save, Village, Who } from '../rules/types'
 import type { Outcome } from './outcome'
 import { whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
+import { boxesToLay } from '../rules/boxes'
 import { waitingAtHome } from '../rules/house'
 import { find } from '../rules/items'
 import { ask, asksToday, canGo, fit, hasCracked, isDoingAgain, isForJob, wantsAnother } from '../rules/jobs'
-import { orderStage } from '../rules/printing'
 import { questsOffered, questsToMention } from '../rules/quests'
 import { doingItAgain } from '../story/bench'
 import { partWords } from '../story/parts'
@@ -116,7 +116,7 @@ export function wantsYou(village: Village, save: Save): Who[] {
   return [...new Set([...needsYou(village, save), ...questsOffered(village, save).map(({ who }) => who)])]
 }
 
-/** Somebody has something for you, there is an order nobody has begun on, or something at home has gone and you have not been to look, and none of it minds waiting. `here` is the room you are in. */
+/** Somebody has something for you, there is a box to lay out or a plate in the queue, or something at home has gone and you have not been to look, and none of it minds waiting. `here` is the room you are in. */
 export function isAnythingWaiting(village: Village, save: Save, here: RoomId | null = null): boolean {
-  return save.orders.some(({ id }) => orderStage(save, id) === 'not-started') || waitingAtHome(village, save) !== null || wantsYou(village, save).some(who => isInReach(village, save, who, here))
+  return save.plates.length > 0 || boxesToLay(save).length > 0 || waitingAtHome(village, save) !== null || wantsYou(village, save).some(who => isInReach(village, save, who, here))
 }

@@ -24,7 +24,7 @@ describe('somewhere bigger to work', () => {
 
     // 3. Check: the question, the room for printers, and the money
     screen.getByRole('heading', { name: 'Buy the garage?' })
-    screen.getByText('Room for 4 printers, not 2.')
+    screen.getByText('Room for 3 printers, not 2.')
     expect(read).toEqual(['It costs £120', 'You have £186'])
   })
 

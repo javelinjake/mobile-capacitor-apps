@@ -1,17 +1,17 @@
 import type { MapSet } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
 import type { Tab } from '@/features/notebook/Tabs'
-import { dayAndMonth, hasBeenToTheBeach } from '@ld/little-fixing-core'
+import { dayAndMonth, hasBeenToTheBeach, plateBack } from '@ld/little-fixing-core'
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Panel } from '@/components/Panel'
+import { Boxes } from '@/features/notebook/Boxes'
 import { Days } from '@/features/notebook/Days'
 import { DownTheLine } from '@/features/notebook/DownTheLine'
-import { Orders } from '@/features/notebook/Orders'
 import { People } from '@/features/notebook/People'
 import { Tabs } from '@/features/notebook/Tabs'
 import { VillageMap } from '@/features/notebook/VillageMap'
 
-/** Who needs what, what day it is and what is coming, what has been ordered, and where everything is. The clock stops while it is open. */
+/** Who needs what, what day it is and what is coming, what is in the post, and where everything is. The clock stops while it is open. */
 export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: PageProps<'notebook'>) {
   const [tab, setTab] = useState<Tab>(startsOn ?? 'people')
   const page = useRef<HTMLDivElement>(null)
@@ -27,9 +27,9 @@ export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: P
       scroller.scrollTop = you.getBoundingClientRect().top - scroller.getBoundingClientRect().top - scroller.clientHeight * 0.58
   }, [tab])
 
-  // Shutting the slip comes back to the orders, where it was opened from.
+  // Shutting the slip comes back to the boxes, where it was opened from.
   const fillInASlip = () => {
-    play.open({ kind: 'notebook', tab: 'orders' })
+    play.open({ kind: 'notebook', tab: 'boxes' })
     play.open({ kind: 'ordering' })
   }
 
@@ -61,7 +61,7 @@ export function NotebookPanel({ page: { tab: startsOn }, shown, style, play }: P
         <Tabs value={tab} onChange={setTab} />
         {tab === 'people' ? <People shown={shown} onShow={play.follow} /> : null}
         {tab === 'days' ? <Days save={shown.save} here={shown.room} /> : null}
-        {tab === 'orders' ? <Orders save={shown.save} onSlip={fillInASlip} /> : null}
+        {tab === 'boxes' ? <Boxes save={shown.save} onSlip={fillInASlip} onTakeApart={id => play.act(before => plateBack(before, id), true)} /> : null}
         {tab === 'map'
           ? (
               <>

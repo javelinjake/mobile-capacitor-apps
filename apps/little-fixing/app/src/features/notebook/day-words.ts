@@ -50,7 +50,7 @@ function lineFor(thing: OnADay, save: Save, day: number): string {
     case 'party':
       return `Everybody’s coming round to yours, from ${clockWords(thing.minute)}.`
     case 'market':
-      return `The market’s on the quay from ${clockWords(MARKET_OPENS)}, so there’ll be more orders.`
+      return `The market’s on the quay from ${clockWords(MARKET_OPENS)}, so there’ll be another box.`
     case 'stall': {
       const { area, opens, closes } = thing.pitch
       if (thing.isOver)

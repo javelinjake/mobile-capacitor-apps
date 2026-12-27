@@ -186,25 +186,25 @@ describe('the lens gear', () => {
     measured: ['lens-gear'],
     canCarry: 4,
     carrying: [{ part: 'lens-gear', plastic: 'Nylon' }],
-    shelf: [{ part: 'lens-gear', plastic: 'Nylon' }, { part: 'plant-pots', plastic: 'ASA', for: 'order-1' }],
+    shelf: [{ part: 'lens-gear', plastic: 'Nylon' }, { part: 'plant-pots', plastic: 'ASA', for: 'box-1' }],
   })
 
   it('leaves the printers and the shelf working while you hold a piece and the next one waits', () => {
-    // 1. Set up: a piece in your arms, another on the shelf, an order to box, and an idle printer
+    // 1. Set up: a piece in your arms, another on the shelf, a box to tape up, and an idle printer
     const printer = thing('bedroom', 'printer-0')
     const shelf = thing('bedroom', 'shelf')
 
     // 2. Do one thing: press A at each
     const [atPrinter, atShelf] = [printer, shelf].map(target => press(village, pieces, target, 0))
 
-    // 3. Check: the printer opens, the order is boxed, and nobody says your hands are full
-    expect([labelFor(village, pieces, printer), labelFor(village, pieces, shelf)]).toEqual(['Use the printer', 'Box up the orders'])
+    // 3. Check: the printer opens, the box is taped up, and nobody says your hands are full
+    expect([labelFor(village, pieces, printer), labelFor(village, pieces, shelf)]).toEqual(['Use the printer', 'Tape up the boxes'])
     expect(atPrinter!.then).toEqual({ kind: 'printer', printer: 'printer-1' })
     expect(atShelf!.save.carrying).toHaveLength(2)
   })
 
   it('says your hands are full when a piece is all there is on the shelf', () => {
-    // 1. Set up: the same, without the order
+    // 1. Set up: the same, without the box
     const save = { ...pieces, shelf: pieces.shelf.slice(0, 1) }
 
     // 2. Do one thing: press A at the shelf

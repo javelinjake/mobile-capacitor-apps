@@ -9,6 +9,7 @@ import { summarise } from './table'
  * Plays the whole game with the real rules, over and over, and says how it went. Nothing in the app uses this: it is for
  * reading after a price, a time or a map has changed. `pnpm simulate` prints it.
  */
+export * from './business'
 export * from './kinds'
 export * from './map-walks'
 export * from './play'

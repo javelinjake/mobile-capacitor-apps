@@ -1,8 +1,9 @@
 import type { Print, Save, Village } from './types'
 import { TUBS } from './beach'
+import { parcelOf } from './boxes'
 import { readCopy } from './finishes'
 import { everyPart } from './items'
-import { BENCHES } from './printing'
+import { BENCHES, jobWithout } from './printers'
 import { letGoOfTheGone, partsToCome, tidyQuests } from './quests'
 
 /** What each field of a stored save has to look like. Kept apart from `save.ts`, which says what to do about it. */
@@ -38,7 +39,10 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
   const cameOut = { isNeat: maybe(oneOf([true])), mistake: maybe(oneOf(MISTAKES)) }
   const print = { part: isText, plastic: isPlastic, for: maybe(isText), bench: maybe(oneOf(BENCHES)), printer: maybe(isText), skills: maybe(listOf(oneOf(SKILLS))), ...cameOut, hasProps: maybe(oneOf([true])), finish: maybe(oneOf(FINISHES)), isLumpy: maybe(oneOf([true])) }
   const isPrint = shapeOf(print)
-  const isJob = shapeOf({ ...print, left: isMore, takes: isMore })
+  const isSettled: Check = value => isObject(value) && Object.entries(value).every(([what, how]) => what === 'tall' ? isCount(how) : keyedBy(SKILLS, oneOf(['neat', 'fine', ...MISTAKES]))({ [what]: how }))
+  const isBlock: Check = value => listOf(isMore)(value) && (value as number[]).length === 3
+  const spot = { x: isCount, y: isCount, block: isBlock }
+  const isJob = shapeOf({ ...print, left: isMore, takes: isMore, plate: maybe(listOf(shapeOf({ ...spot, print: isPrint }))) })
 
   return {
     version: isCount,
@@ -61,15 +65,16 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     carrying: listOf(isPrint),
     canCarry: value => isCount(value) && (value as number) >= 1,
     gear: listOf(oneOf(village.gear.map(({ id }) => id))),
-    orders: listOf(shapeOf({ id: isText, item: isText, price: isAmount, note: isCount })),
-    nextOrder: isCount,
+    boxes: listOf(shapeOf({ id: isText, plastic: isPlastic, isLarge: maybe(oneOf([true])), pieces: listOf(shapeOf({ item: isText, price: isAmount, isDone: isYesOrNo })), day: isCount, note: isCount, isNeat: maybe(oneOf([true])) })),
+    nextBox: isCount,
+    plates: listOf(shapeOf({ id: isText, kind: oneOf(['small', 'large']), plastic: isPlastic, finish: maybe(oneOf(FINISHES)), things: listOf(shapeOf({ item: isText, for: maybe(isText), ...spot })) })),
     stock: recordOf(isCount),
     friends: listOf(isText),
     lastStall: isCount,
     today: listOf(shapeOf({ what: oneOf(['mended', 'posted', 'stall', 'window', 'bought']), name: maybe(isText), count: isCount, money: isNumber })),
     seen: listOf(isText),
     skills: keyedBy(SKILLS, isCount),
-    settled: recordOf(keyedBy(SKILLS, oneOf(['neat', 'fine', ...MISTAKES]))),
+    settled: recordOf(isSettled),
     deliveries: listOf(shapeOf({ id: isText, day: isCount, minute: maybe(isCount), spools: isPlasticCount, finishes: maybe(keyedBy(FINISHES, isCount)) })),
     finishes: keyedBy(FINISHES, isCount),
     stamps: isCount,
@@ -104,18 +109,20 @@ export function tidy(village: Village, save: Save): Save {
   const quests = tidyQuests(village, save)
   const toCome = partsToCome(village, quests)
   const isJob = (id: string) => isPart(id) && !toCome.includes(id)
-  return letGoOfTheGone(village, {
+  return withParcels(letGoOfTheGone(village, {
     ...save,
     asked: save.asked.filter(isJob),
     measured: save.measured.filter(isJob),
     found: save.found.filter(isPart),
     fitted: keep(save.fitted, isJob),
     cracks: save.cracks.filter(({ part }) => isJob(part)),
-    printers: save.printers.map(printer => printer.job && !isKnown(printer.job) ? { ...printer, job: null } : printer),
+    printers: save.printers.map(printer => printer.job ? { ...printer, job: jobWithout(printer.job, isKnown) } : printer),
     spools: { ...NO_PLASTIC, ...save.spools },
     shelf: save.shelf.filter(isKnown),
     carrying: save.carrying.filter(isKnown),
-    orders: save.orders.filter(({ item }) => isItem(item)),
+    boxes: save.boxes.map(box => ({ ...box, pieces: box.pieces.filter(({ item }) => isItem(item)) })).filter(({ pieces }) => pieces.length > 0),
+    // A repair on a plate is as much in the notebook as one that is asked for, so it goes the same way when it has not come round yet.
+    plates: save.plates.map(plate => ({ ...plate, things: plate.things.filter(({ item, for: whoFor }) => whoFor ? isItem(item) : isJob(item)) })).filter(({ things }) => things.length > 0),
     stock: keep(save.stock, isCopy),
     friends: save.friends.filter(isItem),
     settled: keep(save.settled, isPart),
@@ -124,5 +131,12 @@ export function tidy(village: Village, save: Save): Save {
     homeShelf: save.homeShelf.map(key => key !== null && isCopy(key) ? key : null),
     patsWindow: save.patsWindow.map(key => key !== null && isCopy(key) ? key : null),
     cards: save.cards.filter(({ item }) => isItem(item)),
-  })
+  }))
+}
+
+/** A box that was only waiting for something the game has since let go of is ready, and one with everything in it is never without its parcel. */
+function withParcels(save: Save): Save {
+  const isOut = (id: string) => [...save.shelf, ...save.carrying].some(print => print.for === id)
+  const ready = save.boxes.filter(({ id, pieces }) => pieces.every(({ isDone }) => isDone) && !isOut(id))
+  return ready.length > 0 ? { ...save, shelf: [...save.shelf, ...ready.map(parcelOf)] } : save
 }

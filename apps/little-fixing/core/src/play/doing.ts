@@ -2,7 +2,7 @@ import type { Pitch, StallDay } from '../rules/stall'
 import type { Answer, BenchId, FinishId, GearId, PlaceId, PlasticId, Save, Village, Who } from '../rules/types'
 import type { Outcome } from './outcome'
 import { buyGear, buyPlace, buySpool, takeSpare } from '../rules/buying'
-import { finishCalled } from '../rules/finishes'
+import { madeInWords } from '../rules/finishes'
 import { findItem } from '../rules/items'
 import { giveTicket, measure } from '../rules/jobs'
 import { startPrint, startSale } from '../rules/printing'
@@ -30,7 +30,7 @@ export function printJob(village: Village, save: Save, printer: string, part: st
   return started(village, save, startPrint(village, save, printer, part, plastic, bench), printer)
 }
 
-/** Printing a copy to sell: for an order, or for the stall, where it can be in a finish. */
+/** Printing one copy to sell: something big out of a box, or anything for the stall, where it can be in a finish. */
 export function printCopy(village: Village, save: Save, printer: string, item: string, whoFor: string, finish?: FinishId): Outcome {
   return started(village, save, startSale(village, save, printer, item, whoFor, finish), printer)
 }
@@ -38,8 +38,9 @@ export function printCopy(village: Village, save: Save, printer: string, item: s
 function started(village: Village, before: Save, after: Save, printer: string): Outcome {
   if (after === before)
     return quietly(before)
-  const { part, plastic, left, bench, finish } = after.printers.find(({ id }) => id === printer)!.job!
-  const says = told.printStarted(findItem(village, part).name, finish ? finishCalled(village, finish).name.toLowerCase() : plastic, left)
+  const job = after.printers.find(({ id }) => id === printer)!.job!
+  const { part, left, bench } = job
+  const says = told.printStarted(findItem(village, part).name, madeInWords(village, job), left)
   // The bed is only any help when the printer is beside it.
   const hint = after.place === 'box-room' && !bench ? firstTime(after, 'bed') : quietly(after)
   return { save: hint.save, says: [...says, ...hint.says] }

@@ -109,8 +109,8 @@ function checkParts(village: Village, { who, steps }: Quest): string[] {
 }
 
 /** A skill and the fact it goes by come together. */
-function checkSkills({ skills = [], fit, way, shape, gears, block }: Part): string[] {
-  const facts = { fit, way, shape, gears, plate: block }
+function checkSkills({ skills = [], fit, way, shape, gears, plate }: Part): string[] {
+  const facts = { fit, way, shape, gears, plate }
   const asked: readonly string[] = skills
   return Object.entries(facts).filter(([skill, fact]) => asked.includes(skill) !== (fact !== undefined)).map(([skill, fact]) => fact === undefined ? `asks for the skill “${skill}”, and does not say how` : `says how for “${skill}”, and does not ask for the skill`)
 }

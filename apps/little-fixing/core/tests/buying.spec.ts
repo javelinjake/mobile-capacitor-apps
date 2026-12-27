@@ -3,7 +3,7 @@ import type { GearId, PlaceId, Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { buyGear, buyPlace, buySpool, gearCosts, hasOneSpare, spareSpool, takeSpare, WHY_NOT_BUY_WORDS, whyNotGear, whyNotPlace, whyNotSpool } from '../src/rules/buying'
 import { village } from '../src/rules/village'
-import { everywhere, fitted, printers, saveWith } from './save-with'
+import { boxOf, everywhere, fitted, printers, saveWith } from './save-with'
 
 /** Everywhere open, Dov's reel mended, and more money than sense. */
 const rich = saveWith({ cash: 5000, open: everywhere, hasTicket: true, fitted: fitted('reel-handle'), place: 'garage' })
@@ -71,9 +71,9 @@ describe('the spool Pat has going spare', () => {
     expect([after.spools.PLA, after.cash, hasOneSpare(village, after)]).toEqual([9, 13, false])
   })
 
-  it('is what the oldest order needs, so you can always earn your way out', () => {
+  it('is what the oldest box needs, so you can always earn your way out', () => {
     // 1. Set up: plenty of the wrong plastic, and nobody wanting anything but plant pots
-    const save = { ...street, cash: 3, spools: { ...none, PLA: 6 }, orders: [{ id: 'order-1', item: 'plant-pots', price: 14, note: 0 }] }
+    const save = { ...street, cash: 3, spools: { ...none, PLA: 6 }, boxes: [boxOf('box-1', ['plant-pots', 'plant-pots'])] }
 
     // 2. Do one thing: take the spare
     const after = takeSpare(village, save)
@@ -82,13 +82,28 @@ describe('the spool Pat has going spare', () => {
     expect([after.spools, hasOneSpare(village, after)]).toEqual([{ ...none, PLA: 6, ASA: 9 }, false])
   })
 
+  it('is there when all that is left of a box is something big, which takes three prints of plastic', () => {
+    // 1. Set up: no money, somebody waiting for a marrow cradle, and Bex waiting for a handle
+    const box = boxOf('box-1', ['marrow-cradle'])
+    const save = { ...rich, cash: 0, fitted: fitted('marrow-cradle'), printers: [...printers(1), { id: 'printer-2', kind: 'large' as const, job: null }], boxes: [box] }
+
+    // 2. Do one thing: see whether she has one with nothing, with two prints of what it is made in, and with three
+    const answers = [0, 2, 3].map(prints => hasOneSpare(village, { ...save, spools: { ...none, [box.plastic]: prints } }))
+    const withAJob = hasOneSpare(village, { ...save, asked: ['gate-handle'], measured: ['gate-handle'], spools: none })
+
+    // 3. Check: until there is enough for the whole of it, and it never stands in the way of the spare for a job either
+    expect(answers).toEqual([true, true, false])
+    expect(withAJob).toBe(true)
+    expect(takeSpare(village, { ...save, spools: none }).spools).toEqual({ ...none, [box.plastic]: 9 })
+  })
+
   it('never says which plastic suits a job', () => {
     // 1. Set up: no plastic, no money, and one job at a time from everybody on the high street
     const broke = { ...street, cash: 0, spools: none }
     const jobs = village.parts.filter(({ area }) => area === 'street').map(({ id }) => id)
 
     // 2. Do one thing: see which spool she has spare for each
-    const spools = jobs.map(id => spareSpool(village, { ...broke, asked: [id], measured: [id] }))
+    const spools = jobs.map(id => spareSpool({ ...broke, asked: [id], measured: [id] }))
 
     // 3. Check: the same one every time, whatever would be right
     expect(new Set(spools)).toEqual(new Set(['PLA']))
@@ -108,21 +123,21 @@ describe('the spool Pat has going spare', () => {
 
 describe('buying a printer', () => {
   it('costs 16% more each time, in whole pounds', () => {
-    // 1. Set up: a shop with only the printer you started with
-    let save: Save = { ...rich, place: 'shop' }
+    // 1. Set up: the last bay of the works, with only the printer you started with
+    let save: Save = { ...rich, place: 'works-3' }
 
-    // 2. Do one thing: buy six more
+    // 2. Do one thing: buy five more
     const prices: number[] = []
-    for (let count = 0; count < 6; count++) {
+    for (let count = 0; count < 5; count++) {
       const after = buyGear(village, save, 'small-printer')
       prices.push(save.cash - after.cash)
       save = after
     }
 
-    // 3. Check: £60 and up, seven printers with seven names, and one line for all of them at bedtime
-    expect(prices).toEqual([60, 70, 81, 94, 109, 126])
-    expect(new Set(save.printers.map(({ id }) => id)).size).toBe(7)
-    expect(save.today).toEqual([{ what: 'bought', name: 'Small printer', count: 6, money: -540 }])
+    // 3. Check: £60 and up, six printers with six names, and one line for all of them at bedtime
+    expect(prices).toEqual([60, 70, 81, 94, 109])
+    expect(new Set(save.printers.map(({ id }) => id)).size).toBe(6)
+    expect(save.today).toEqual([{ what: 'bought', name: 'Small printer', count: 5, money: -414 }])
   })
 
   it('stops when there is no room for another, though the travelling one never counts', () => {
@@ -154,12 +169,12 @@ describe('buying a printer', () => {
 
 describe('the last space for a printer', () => {
   it('is kept for a large one from the garage up, or the works could never be opened', () => {
-    // 1. Set up: three small printers in the garage, seven in the shop, one in the box room, and a large one in the garage
+    // 1. Set up: two small printers in the garage, three in the shop, one in the box room, and a large one in the garage
     const saves = [
-      { ...rich, printers: printers(3) },
-      { ...rich, place: 'shop' as const, printers: printers(7) },
+      { ...rich, printers: printers(2) },
+      { ...rich, place: 'shop' as const, printers: printers(3) },
       { ...rich, place: 'box-room' as const },
-      { ...rich, printers: [...printers(2), { id: 'large', kind: 'large' as const, job: null }] },
+      { ...rich, printers: [...printers(1), { id: 'large', kind: 'large' as const, job: null }] },
     ]
 
     // 2. Do one thing: try to buy one more small one
@@ -168,6 +183,18 @@ describe('the last space for a printer', () => {
     // 3. Check: kept, kept, and yours to fill up where a large one could not go or already has
     expect(reasons).toEqual(['last-space', 'last-space', null, null])
     expect(whyNotGear(village, saves[1]!, 'large-printer')).toBeNull()
+  })
+
+  it('is no bar to the first large one, for somebody who filled every space when there was room for more', () => {
+    // 1. Set up: a shop from an older game, with seven small printers where there is room for four now
+    const full = { ...rich, place: 'shop' as const, printers: printers(7) }
+
+    // 2. Do one thing: buy a large one, and try for another of each
+    const after = buyGear(village, full, 'large-printer')
+
+    // 3. Check: that one goes in, and nothing after it does
+    expect(after.printers.map(({ kind }) => kind)).toEqual([...printers(7).map(() => 'small'), 'large'])
+    expect([whyNotGear(village, after, 'large-printer'), whyNotGear(village, after, 'small-printer')]).toEqual(['no-room', 'no-room'])
   })
 })
 
@@ -233,8 +260,8 @@ describe('why you cannot buy something', () => {
       'shut': whyNotGear(village, { ...rich, hasTicket: false }, 'bike'),
       'not-yet': whyNotSpool(village, { ...rich, fitted: {} }, 'Nylon'),
       'not-next': whyNotPlace(village, rich, 'works-3'),
-      'no-room': whyNotGear(village, { ...rich, printers: printers(4) }, 'small-printer'),
-      'last-space': whyNotGear(village, { ...rich, printers: printers(3) }, 'small-printer'),
+      'no-room': whyNotGear(village, { ...rich, printers: printers(3) }, 'small-printer'),
+      'last-space': whyNotGear(village, { ...rich, printers: printers(2) }, 'small-printer'),
       'money': whyNotSpool(village, { ...rich, cash: 0 }, 'PLA'),
     }
 

@@ -4,6 +4,7 @@ import { monthOf } from './calendar'
 import { addFinish } from './finishes'
 import { find, isDone } from './items'
 import { asksToday, canGo, isToMend } from './jobs'
+import { jobWithout } from './printers'
 import { printsInASpool } from './rewards'
 import { rewarded } from './sets'
 import { stamped } from './stamp-card'
@@ -121,7 +122,7 @@ const partsOf = (village: Village, { steps }: Quest): Part[] => steps.flatMap(st
 
 /**
  * Nobody can mend or do again what has gone off for good, so nothing about it is left to do: not in the notebook, not on
- * its way to splitting, and no spare of it on a printer, on the shelf or in your hands, where it would have nowhere to go.
+ * its way to splitting, and no spare of it on a plate or a printer, on the shelf or in your hands, where it would have nowhere to go.
  */
 export function letGoOfTheGone(village: Village, save: Save): Save {
   const gone = new Set(village.quests.list.flatMap(quest => partsOf(village, quest)).map(({ id }) => id).filter(id => isTakenAway(village, save, id)))
@@ -133,7 +134,8 @@ export function letGoOfTheGone(village: Village, save: Save): Save {
     asked: save.asked.filter(isHere),
     found: save.found.filter(isHere),
     cracks: save.cracks.filter(({ part }) => isHere(part)),
-    printers: save.printers.map(printer => printer.job && !isHere(printer.job.part) ? { ...printer, job: null } : printer),
+    printers: save.printers.map(printer => printer.job ? { ...printer, job: jobWithout(printer.job, ({ part }) => isHere(part)) } : printer),
+    plates: save.plates.map(plate => ({ ...plate, things: plate.things.filter(({ item }) => isHere(item)) })).filter(({ things }) => things.length > 0),
     shelf: save.shelf.filter(({ part }) => isHere(part)),
     carrying: save.carrying.filter(({ part }) => isHere(part)),
   }

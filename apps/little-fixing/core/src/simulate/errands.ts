@@ -6,8 +6,9 @@ import { createDice } from '../rules/dice'
 import { houseParts } from '../rules/house'
 import { everyPart, find, forSale, isDone } from '../rules/items'
 import { ask, asksToday, canFind, fit, giveTicket, isForJob, measure, pickUp, stillToPrint, takeOn } from '../rules/jobs'
-import { postParcels } from '../rules/orders'
-import { BENCHES, benchInUse, whyNot } from '../rules/printing'
+import { postParcels } from '../rules/parcels'
+import { BENCHES, benchInUse } from '../rules/printers'
+import { whyNot } from '../rules/printing'
 import { finishMaking } from '../rules/quests'
 import { putInWindow } from '../rules/regulars'
 import { windowHolds } from '../rules/rewards'
@@ -39,9 +40,9 @@ export const LETTERS_A_SECOND = 15
 /**
  * Real seconds for each thing. Reading is about 15 letters a second, and most people say one or two boxes of 85. A
  * measuring page is the clue, and then the callipers once or twice. `bench` is one skill: a line of plastic takes eight
- * seconds, and there is something to look at before it.
+ * seconds, and there is something to look at before it. `plate` is laying out one plate, for each way of going about it.
  */
-export const TAKES = { ask: 8, find: 6, measure: 18, fit: 9, collect: 2, start: 7, bench: 12, post: 4, buy: 8, stall: 50, window: 15, bedtime: 10, morning: 10 }
+export const TAKES = { ask: 8, find: 6, measure: 18, fit: 9, collect: 2, start: 7, bench: 12, post: 4, plate: { well: 40, lazy: 20, filled: 3, none: 0 }, buy: 8, stall: 50, window: 15, bedtime: 10, morning: 10 }
 
 /** `asking` is what `whoAsks` says: the first thing everybody would like. */
 export function errands(village: Village, save: Save, kind: Kind, asking: readonly Part[]): Errand[] {

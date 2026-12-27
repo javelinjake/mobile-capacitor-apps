@@ -1,22 +1,23 @@
 import type { Save } from '../rules/types'
 import type { Room, Thing } from './types'
-import { ownPrinters } from '../rules/helpers'
+import { ownPrinters } from '../rules/printers'
 import { look } from './saying'
 import { tiles } from './types'
 import { cat } from './uses'
 
 /**
- * Your shop: eight printers in two rows down the left, the till at the right with the pegboard behind it, and the floor
- * by the door, which fills up. It is one chair, a tin of paint and an echo to begin with.
+ * Your shop: printers in two rows down the left, the till at the right with the pegboard behind it, and the floor by the
+ * door, which fills up. It is one chair, a tin of paint and an echo to begin with. It has room for four of them. There are
+ * eight stands, because a village from when it had room for more keeps every one it has.
  */
 
 /** Your printers are in here from the day you buy it until the day you buy the works. */
 export const isYourWorkshop = (save: Save) => save.place === 'shop'
-/** It fills up as the printers come: boxes with the fifth, a plant with the sixth. After the works they all stay. */
+/** It fills up as the printers come: boxes with the third, a plant with the fourth. After the works they all stay. */
 const hasHad = (printers: number) => (save: Save) => !isYourWorkshop(save) || ownPrinters(save).length >= printers
-export const hasBoxes = hasHad(5)
-export const hasPlant = hasHad(6)
-/** Dev brings a lamp and a flask once he has asked to do nights. That is the evening of the eighth printer, not the minute you buy it. */
+export const hasBoxes = hasHad(3)
+export const hasPlant = hasHad(4)
+/** Dev brings a lamp and a flask once he has asked to do nights. That is the first evening with five printers, not the minute you buy it. */
 export const hasFlask = (save: Save) => save.seen.includes('dev-joins')
 
 /** Where each bay on a bench starts, and how many tiles of it there are. A large printer fits in any of them. */
