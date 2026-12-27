@@ -12,6 +12,7 @@ import { sound } from '@/lib/sound'
 import { BigDayPicture } from '../BigDayPicture'
 import { useFrames } from '../use-frames'
 import { useKeptFocus } from '../use-kept-focus'
+import { usePressDown } from '../use-press-down'
 import { useSprings } from '../use-springs'
 import { createCoursePainter } from './course'
 import { chosen, hurried, isAtTheChalk, isHome, later, NOT_OFF_YET, reached, slowed, tossed } from './race-clock'
@@ -44,7 +45,6 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
   /** The one at the end that does not count, from going up to coming down. */
   const [together, setTogether] = useState<number | null>(null)
   const clock = useRef(0)
-  const wasPointed = useRef(false)
 
   const { pace, flips, flight } = race
   const mark = course[flips.length]
@@ -162,6 +162,9 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
   const finish = () => done({ went, place: game.placeOf(went) })
   const close = home ? finish : leave
 
+  // A catch is in the coming down, and not in the lifting.
+  const onPress = usePressDown(press)
+
   function onKeyDown(event: KeyboardEvent<HTMLElement>) {
     if (!isChoosing || !event.key.startsWith('Arrow'))
       return
@@ -242,16 +245,7 @@ export function PancakeRacePage({ save, brought, style, isCalm, soFar, done, lea
         <button
           type="button"
           className="btn btn-primary flex-1 touch-manipulation px-1"
-          // As the finger comes down, not as it lifts. A key, or a screen reader, only ever clicks.
-          onPointerDown={() => {
-            wasPointed.current = true
-            press()
-          }}
-          onClick={() => {
-            if (!wasPointed.current)
-              press()
-            wasPointed.current = false
-          }}
+          {...onPress}
         >
           {flight ? 'Catch it' : 'Flip it'}
         </button>

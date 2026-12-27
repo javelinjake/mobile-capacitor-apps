@@ -14,6 +14,7 @@ import { BigDayPicture } from '../BigDayPicture'
 import { stepThrough } from '../step-through'
 import { useFrames } from '../use-frames'
 import { useKeptFocus } from '../use-kept-focus'
+import { usePressDown } from '../use-press-down'
 import { useSprings } from '../use-springs'
 import { Beats, Dots } from './Beats'
 import { useTapping } from './use-tapping'
@@ -43,7 +44,6 @@ export function WakingTheTreesPage({ save, brought, style, isCalm, soFar, done, 
   const [noise, setNoise] = useState<number | null>(null)
   const [since, setSince] = useState<number | null>(null)
   const [saying, setSaying] = useState(() => bringsWords(trees[0]!))
-  const wasPointed = useRef(false)
 
   const tree = trees[index]!
   const hasBea = crowd.includes('Bea')
@@ -121,11 +121,12 @@ export function WakingTheTreesPage({ save, brought, style, isCalm, soFar, done, 
     answer(game.heardAs(times, tree.choices.filter(choice => !struck.includes(choice))))
   }
 
+  // A beat is in the coming down.
+  const onKnock = usePressDown(knock)
+
   const finish = () => done({ went: game.howItWent(awake), place: awake })
 
   function next() {
-    // The last knock at a tree takes its button away before the finger is lifted, so its click never comes.
-    wasPointed.current = false
     if (!isLast) {
       setIndex(index + 1)
       setStruck([])
@@ -231,16 +232,7 @@ export function WakingTheTreesPage({ save, brought, style, isCalm, soFar, done, 
           id="lf-way-knock"
           className={`btn flex-1 touch-manipulation px-1 ${isPickingBeat || picked === 'again' ? 'btn-outline' : 'btn-primary'}`}
           data-picked={picked === 'knock' || undefined}
-          // As the finger comes down, not as it lifts: a beat is in the coming down. A key, or a screen reader, only ever clicks.
-          onPointerDown={() => {
-            wasPointed.current = true
-            knock()
-          }}
-          onClick={() => {
-            if (!wasPointed.current)
-              knock()
-            wasPointed.current = false
-          }}
+          {...onKnock}
         >
           Knock
         </button>

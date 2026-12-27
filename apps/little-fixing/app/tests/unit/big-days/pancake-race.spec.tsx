@@ -112,6 +112,20 @@ describe('the Pancake Race', () => {
     expect(isThere(obstacleWords[first!.obstacle].well)).toBe(true)
   })
 
+  it('flips it for A the first time, after a finger that slid off the button before it lifted', () => {
+    // 1. Set up: off at a run, and a finger put down on the button too soon, that never lifted there
+    opened()
+    press('Run it')
+    fireEvent.pointerDown(screen.getByRole('button', { name: 'Flip it' }))
+    waitUntil(() => screen.queryByRole('button', { name: 'Catch it' }) !== null)
+
+    // 2. Do one thing: press it with a key, long before it is down
+    press('Catch it')
+
+    // 3. Check: the one press was heard, and she says so
+    expect(isThere(`Sunita: ${raceWords.tooSoon}`)).toBe(true)
+  })
+
   it('has it come down on whatever is there when nobody catches it, and Bex’s grip only hangs on to the first', () => {
     // 1. Set up: off at a run
     const page = opened()
