@@ -194,7 +194,8 @@ export function LongestNightPage({ save, brought, style, isCalm, soFar, done, le
       return button(stage === last.length - 1 ? 'Stay a bit' : stage === 0 && went === 'lit' ? 'Look round' : 'Go on', () => goOn(stage + 1))
     return (
       <>
-        <button type="button" {...wayTo('finish')} data-haptics="none" className="btn btn-accent flex-auto px-1" onClick={() => goOn(0)}>{went === 'lit' ? 'Up the hill' : 'Light the rest'}</button>
+        {/* Quieter while there is anybody left to hear, because it is the end of the evening. */}
+        <button type="button" {...wayTo('finish')} data-haptics="none" className={`btn ${out.length > 0 ? 'btn-outline' : 'btn-accent'} flex-auto px-1`} onClick={() => goOn(0)}>{went === 'lit' ? 'Up the hill' : 'Light the rest'}</button>
         {out.length > 0 && <button type="button" {...wayTo('round')} className="btn btn-accent flex-auto px-1" onClick={leave}>Go round</button>}
       </>
     )
