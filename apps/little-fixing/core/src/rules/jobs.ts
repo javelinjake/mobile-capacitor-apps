@@ -8,6 +8,7 @@ import { everyPart, find, forSale, isDone } from './items'
 import { printing } from './printers'
 import { rewarded } from './sets'
 import { bank } from './takings'
+import { rules } from './village'
 import { isItsTurn, isVillage, isVillageOpen, villageCalled, villageOf } from './villages'
 
 /**
@@ -18,6 +19,9 @@ import { isItsTurn, isVillage, isVillageOpen, villageCalled, villageOf } from '.
 
 /** Your own place and the high street, for as long as you like. The ticket is for everywhere past them. */
 const FREE_AREAS: AreaId[] = ['home', 'street']
+
+/** The only thing in the village that is in pieces. */
+const LENS_GEAR = 'lens-gear'
 
 /** You can walk there: the way in is mended, and past the high street you hold the ticket. Down the line, the railcar goes there. */
 export function canGo(save: Save, area: AreaId): boolean {
@@ -153,8 +157,9 @@ export function hasCracked(village: Village, save: Save, partId: string): boolea
 export function pickUp(save: Save, partId: string, bench?: Print['bench']): Save {
   // The newest: anyone who printed it twice changed their mind about the plastic.
   const index = save.shelf.findLastIndex(print => isForJob(partId)(print) && print.bench === bench)
-  // One of each thing at a time, so every piece of the lens gear is its own walk up the lighthouse.
-  const isEnough = !save.asked.includes(partId) || save.carrying.some(isForJob(partId))
+  // One of each thing at a time, but for the lens gear: with a bag, two of its pieces go up the lighthouse together.
+  const atOnce = partId === LENS_GEAR && save.canCarry > 1 ? rules.carrying.lensPieces : 1
+  const isEnough = !save.asked.includes(partId) || save.carrying.filter(isForJob(partId)).length >= atOnce
   if (index < 0 || isEnough || save.carrying.length >= save.canCarry)
     return save
   // The props come off in your hands.

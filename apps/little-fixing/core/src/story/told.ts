@@ -212,6 +212,11 @@ export function pieceIn(left: number): Line[] {
   return [tell(`Click. It’s in. ${STILL_TO_COME[left - 1]!}`)]
 }
 
+/** With another of them still in your backpack. */
+export const pieceInAndOneMore: Line[] = [tell('Click. It’s in. The other one’s in your backpack, being heavy.')]
+/** In place of “the next piece”, when you pick up a pair. */
+export const twoPieces = 'the next two pieces'
+
 export function paid(who: string, money: number): Line[] {
   return [tell(`${who} pays you ${pounds(money)}.`)]
 }

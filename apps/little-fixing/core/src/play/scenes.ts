@@ -91,7 +91,8 @@ export function isLastTramWaiting(village: Village, save: Save): boolean {
   return save.seen.includes('the-light') && sceneIn(village, save, 'tram')?.id === 'last-tram'
 }
 
-/** Whoever is carrying the other end of the next piece of the lens gear, up the lighthouse with you. */
-export function whoCarries(save: Save): Who | null {
-  return save.carrying.some(({ part }) => part === 'lens-gear') ? told.whoCarries(save.fitted['lens-gear']?.pieces ?? 0) : null
+/** Whoever is going up the lighthouse with you: one for each piece of the lens gear you have, in the order the pieces go in. */
+export function whoCarries({ carrying, fitted }: Save): Who[] {
+  const { pieces = 0 } = fitted['lens-gear'] ?? {}
+  return carrying.filter(({ part }) => part === 'lens-gear').flatMap((_, index) => told.whoCarries(pieces + index) ?? [])
 }

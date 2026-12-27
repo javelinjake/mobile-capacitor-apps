@@ -38,8 +38,9 @@ export interface Actor extends Neighbour {
 export function createCast(village: Village) {
   let room: RoomId = 'bedroom'
   let actors: Actor[] = []
-  let companion: Actor | null = null
-  /** Where you last stood, which is where somebody with you goes next. */
+  /** Whoever is going with you, in the order they walk behind you. */
+  let companions: Actor[] = []
+  /** Where you last stood, which is where the first of them goes next. */
   let trail: Tile | null = null
   /** Whoever you are on your way to talk to. They stand still for it. */
   let waiting: Who | null = null
@@ -51,14 +52,14 @@ export function createCast(village: Village) {
 
   const others = (actor: Actor) => actors.filter(other => other !== actor)
 
-  function enter(id: RoomId, save: Save, you: Tile, withYou: Who | null, extras: (Neighbour & { facing: Direction })[] = []) {
+  function enter(id: RoomId, save: Save, you: Tile, withYou: readonly Who[], extras: (Neighbour & { facing: Direction })[] = []) {
     room = id
     const here = [...extras, ...whoIsIn(village, save, id)]
-    actors = here.filter(({ who }, index) => who !== withYou && here.findIndex(other => other.who === who) === index).map(stand)
+    actors = here.filter(({ who }, index) => !withYou.includes(who) && here.findIndex(other => other.who === who) === index).map(stand)
     // Somebody whose spot you are standing on stands beside you instead.
     for (const actor of actors.filter(({ at }) => at.x === you.x && at.y === you.y))
       actor.at = actor.from = besideYou(save, you, others(actor)) ?? actor.at
-    companion = withYou ? stand({ who: withYou, at: you, facing: 'up' }) : null
+    companions = withYou.map(who => stand({ who, at: you, facing: 'up' }))
     trail = null
     waiting = null
     aboard = null
@@ -76,7 +77,7 @@ export function createCast(village: Village) {
   /** Anybody who should be here by now walks in, by the way in nearest to where they are going. */
   function letIn(save: Save, you: Tile) {
     for (const { who, at, facing: settles } of whoIsIn(village, save, room)) {
-      if (who === companion?.who || actors.some(actor => actor.who === who))
+      if ([...companions, ...actors].some(actor => actor.who === who))
         continue
       const free = (tile: Tile) => !isSame(tile, you) && isFree(rooms[room], save, tile, actors)
       const ways = comesByTrain(save, who) ? [rooms.station.entrances['off-the-train']!.at] : waysInAndOut(room, save)
@@ -134,7 +135,7 @@ export function createCast(village: Village) {
       }
       const [next, ...rest] = actor.path
       if (!next) {
-        if (actor !== companion)
+        if (!companions.includes(actor))
           actor.facing = actor.settles
         return
       }
@@ -156,8 +157,7 @@ export function createCast(village: Village) {
     get people(): readonly Neighbour[] { return actors },
     /** Everybody who is standing about. Somebody on the move, or walking with you, is never in your way. */
     get standing(): readonly Neighbour[] { return actors.filter(({ who, path, along }) => who === waiting || (path.length === 0 && along === 1)) },
-    get actors(): readonly Actor[] { return companion ? [...actors, companion] : actors },
-    get companion() { return companion?.who ?? null },
+    get actors(): readonly Actor[] { return companions.length > 0 ? [...actors, ...companions] : actors },
 
     /** Whoever a tap on this tile is for. Their head is on the one above. */
     on(tile: Tile): Who | null {
@@ -191,10 +191,14 @@ export function createCast(village: Village) {
       actors = [...actors.filter(actor => actor.who !== who), { ...before, at, from: at, along: 1, path: [], isLeaving: false }]
     },
 
-    /** You have stepped on to a new tile: whoever is with you follows into the one you left. */
+    /** You have stepped on to a new tile: whoever is with you follows into the one you left, and whoever is behind them into theirs. */
     follow(from: Tile) {
-      if (companion && (trail?.x !== from.x || trail.y !== from.y))
-        companion.path = [...companion.path, from].slice(-3)
+      let next = from
+      for (const companion of trail?.x !== from.x || trail.y !== from.y ? companions : []) {
+        const left = companion.path.at(-1) ?? companion.at
+        companion.path = [...companion.path, next].slice(-3)
+        next = left
+      }
       trail = from
     },
 
@@ -203,7 +207,7 @@ export function createCast(village: Village) {
       const walking = actors.filter(({ path, along }) => path.length > 0 || along < 1)
       for (const actor of actors)
         walk(actor, seconds, STROLL, tile => isSame(tile, you) || others(actor).some(({ at }) => at.x === tile.x && at.y === tile.y))
-      if (companion)
+      for (const companion of companions)
         walk(companion, seconds, KEEP_UP, () => false)
       if (actors.some(({ isLeaving, path, along }) => isLeaving && path.length === 0 && along === 1))
         actors = actors.filter(({ isLeaving, path, along }) => !(isLeaving && path.length === 0 && along === 1))

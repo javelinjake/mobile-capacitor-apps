@@ -180,6 +180,19 @@ describe('fitting it', () => {
     expect(held!.says).toEqual(told.pieceIn(3))
   })
 
+  it('counts what is left of the lens gear only once your backpack is empty', () => {
+    // 1. Set up: two pieces in, and two more in your backpack
+    const piece = { part: 'lens-gear', plastic: 'Nylon' as const, skills: ['way' as const] }
+    const save = job('lens-gear', { canCarry: 4, fitted: { ...fitted('gate-handle'), 'lens-gear': { day: 2, plastic: 'Nylon', pieces: 2 } }, carrying: [piece, piece] })
+
+    // 2. Do one thing: fit both, one after the other
+    const one = press(village, save, thing('lens-gear'), 0)
+    const both = press(village, one.save, thing('lens-gear'), 0)
+
+    // 3. Check: the other one first, and then how many there are to go
+    expect([one.says, both.says]).toEqual([told.pieceInAndOneMore, told.pieceIn(4)])
+  })
+
   it('tells you what goes the wrong way when it goes in, and has something else to say when you look at it', () => {
     // 1. Set up: a wheel for the dome with gears that turn it backwards
     const backwards: Partial<Print> = { skills: ['layer', 'gears'], mistake: 'backwards' }

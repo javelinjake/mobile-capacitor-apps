@@ -32,7 +32,7 @@ vi.mock('../src/rules/village.json', async (original) => {
     day: { starts: 480, bedtime: 1140, quietFrom: 1260, nodOff: 1440, dryUntil: 2, longestSleepIn: 3 },
     asking: { fewestMornings: 5, mostMornings: 5 },
     plastic: { printsInASpool: 12, printsForABigPart: 2, wrongOneCracksFrom: 2, wrongOneCracksBy: 4 },
-    carrying: { backpack: 3, bike: 6 },
+    carrying: { backpack: 3, bike: 6, lensPieces: 3 },
     printers: { nextSmallOneDearerBy: 50, travellingTakes: 200, travellingLongest: 30, plates: { small: 6, large: 9, smallWithReward: 7 } },
     boxes: {
       aDay: 2,

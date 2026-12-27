@@ -33,7 +33,7 @@ export function createDoors({ now, walker, cast, fade, tram, look, playDue }: Ar
     walker.put(place)
     // Not one meant for something in the last room.
     now.wantsPress = false
-    cast.enter(to, now.save, place.at, now.room.area === 'lighthouse' ? whoCarries(now.save) : null, tram.riders)
+    cast.enter(to, now.save, place.at, now.room.area === 'lighthouse' ? whoCarries(now.save) : [], tram.riders)
     look()
     playDue()
   }

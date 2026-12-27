@@ -21,15 +21,16 @@ const holding = { carrying: [{ part: 'lens-gear', plastic: 'Nylon' as const }] }
 
 describe('the last piece of the lens gear', () => {
   it('has Len and Bex up there waiting for it, and none of the pieces before it does', () => {
-    // 1. Set up: on the stairs with the seventh piece, and then with the eighth
+    // 1. Set up: on the stairs with the seventh piece, with the eighth, and with both of them in a backpack
     const seventh = nearly(6, holding)
     const eighth = nearly(7, holding)
+    const both = nearly(6, { carrying: [...holding.carrying, ...holding.carrying] })
 
     // 2. Do one thing: see who is in the lens room
-    const there = [seventh, eighth].map(save => (['Len', 'Bex'] as const).filter(who => whereIs(village, save, who)?.room === 'lens-room'))
+    const there = [seventh, eighth, both].map(save => (['Len', 'Bex'] as const).filter(who => whereIs(village, save, who)?.room === 'lens-room'))
 
-    // 3. Check: nobody, then both
-    expect(there).toEqual([[], ['Len', 'Bex']])
+    // 3. Check: nobody, then the two of them, before you are up there
+    expect(there).toEqual([[], ['Len', 'Bex'], ['Len', 'Bex']])
   })
 })
 

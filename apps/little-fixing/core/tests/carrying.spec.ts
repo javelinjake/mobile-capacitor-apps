@@ -23,17 +23,18 @@ describe('carrying', () => {
     expect(pickUp({ ...one, canCarry: 4 }, 'radio-knob').carrying).toHaveLength(2)
   })
 
-  it('takes the lens gear up one piece at a time, however big your backpack', () => {
-    // 1. Set up: eight pieces finished, and room for eight things
-    const save = saveWith({ asked: ['lens-gear'], shelf: Array.from({ length: 8 }, () => piece), canCarry: 8 })
+  it('takes the lens gear up one piece at a time, and two at a time once you have a bag', () => {
+    // 1. Set up: eight pieces finished, with your bare hands, with the backpack and with the bike
+    const saves = [1, 4, 8].map(canCarry => saveWith({ asked: ['lens-gear'], shelf: Array.from({ length: 8 }, () => piece), canCarry }))
 
-    // 2. Do one thing: pick up one, try for another, then fit the first and try again
-    const one = pickUp(save, 'lens-gear')
-    const two = pickUp(one, 'lens-gear')
-    const next = pickUp(fit(village, one, 'lens-gear', 0), 'lens-gear')
+    // 2. Do one thing: pick up as many as you can, fit one of them, and try again
+    const upAndUp = (save: Save) => [1, 2, 3].reduce(after => pickUp(after, 'lens-gear'), save)
+    const first = saves.map(upAndUp)
+    const next = first.map(save => upAndUp(fit(village, save, 'lens-gear', 0)))
 
-    // 3. Check: the second waits until the first is in
-    expect([one.carrying.length, two === one, next.carrying.length, next.shelf.length]).toEqual([1, true, 1, 6])
+    // 3. Check: one, or two however big the bag is, and one more for each that goes in
+    expect(first.map(({ carrying }) => carrying.length)).toEqual([1, 2, 2])
+    expect(next.map(({ carrying, shelf }) => [carrying.length, shelf.length])).toEqual([[1, 6], [2, 5], [2, 5]])
   })
 
   it('leaves behind anything nobody is waiting for, so your hands are never stuck full', () => {

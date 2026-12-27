@@ -1,10 +1,15 @@
+import type { Who } from '../src/rules/types'
+import type { Scene } from '../src/story/types'
 import { describe, expect, it } from 'vitest'
 import { printJob, ticketBought } from '../src/play/doing'
 import { playScene, sceneIn, starOf, whoCarries } from '../src/play/scenes'
 import { firstTime, wake } from '../src/play/waking'
 import { sleep } from '../src/rules/day'
 import { allHeard } from '../src/rules/house'
+import { fit, pickUp } from '../src/rules/jobs'
 import { village } from '../src/rules/village'
+import { scenes } from '../src/story/scenes'
+import { onTheStairs } from '../src/story/stairs'
 import * as told from '../src/story/told'
 import { everywhere, fitted, saveWith } from './save-with'
 
@@ -30,12 +35,34 @@ describe('a scene', () => {
       saveWith({ carrying, fitted: pieces === 0 ? {} : { 'lens-gear': { day: 1, plastic: 'Nylon', pieces } } }))
 
     // 2. Do one thing: see who has the other end each time, and with your arms empty
-    const who = trips.map(whoCarries)
+    const who = trips.flatMap(whoCarries)
 
     // 3. Check: eight people, and nobody when there is nothing to carry
     expect(new Set(who).size).toBe(8)
-    expect(who).not.toContain(null)
-    expect(whoCarries(saveWith())).toBeNull()
+    expect(who).toHaveLength(8)
+    expect(whoCarries(saveWith())).toEqual([])
+  })
+
+  it('has everybody on the stairs say their line when the pieces go up in pairs', () => {
+    // 1. Set up: the harbour side of the lighthouse door, a backpack, and eight pieces on the shelf
+    const isNew = ({ id }: Scene) => id.startsWith('carry-')
+    let save = saveWith({ asked: ['lens-gear'], canCarry: 4, shelf: Array.from({ length: 8 }, () => ({ part: 'lens-gear', plastic: 'Nylon' as const })), seen: scenes.filter(scene => !isNew(scene)).map(({ id }) => id) })
+    const [trips, said]: [Who[][], string[]] = [[], []]
+
+    // 2. Do one thing: go up with two at a time, hearing whoever has something to say at the bottom, until there are none left
+    while (save.shelf.length > 0) {
+      save = pickUp(pickUp(save, 'lens-gear'), 'lens-gear')
+      trips.push(whoCarries(save))
+      for (let scene = sceneIn(village, save, 'lighthouse'); scene; scene = sceneIn(village, save, 'lighthouse')) {
+        said.push(...scene.says.map(({ words }) => words))
+        save = playScene(village, save, scene).save
+      }
+      save = fit(village, fit(village, save, 'lens-gear', 0), 'lens-gear', 0)
+    }
+
+    // 3. Check: four trips, with two people on each, and all eight lines in order
+    expect(trips).toEqual([['Bex', 'Len'], ['Pat', 'Olwen'], ['Arthur', 'Wren'], ['Noor', 'Ida']])
+    expect(said).toEqual(onTheStairs.map(([, words]) => words))
   })
 })
 

@@ -284,7 +284,7 @@ function fitIt(village: Village, save: Save, { id, who, gears, pieces = 1 }: Par
   if (isDone(village, save, id))
     return { save: after, says: [...told.mendedAgain(carry), ...wrong, ...praise], fitted: id }
   if (!isDone(village, after, id))
-    return { save: after, says: [...told.pieceIn(pieces - after.fitted[id]!.pieces), ...theirs], fitted: id }
+    return { save: after, says: [...after.carrying.some(isForJob(id)) ? told.pieceInAndOneMore : told.pieceIn(pieces - after.fitted[id]!.pieces), ...theirs], fitted: id }
   const left = village.parts.length - countFitted(village, after)
   const isOneOfTheSixty = village.parts.some(part => part.id === id)
   // The hooks are only counted out loud at the start and the end. The pegboard itself says the rest. And nothing comes
@@ -317,7 +317,9 @@ function pickUpAll(save: Save, bench?: BenchId): Outcome {
   let after = save
   for (const { part } of partsReady(save, bench))
     after = pickUp(after, part, bench)
-  const names = after.carrying.slice(save.carrying.length).map(({ part }) => partWords[part]!.carry)
+  const taken = after.carrying.slice(save.carrying.length).map(({ part }) => part)
+  // Two of the same can only be pieces of the lens gear.
+  const names = [...new Set(taken)].map(part => taken.filter(other => other === part).length > 1 ? told.twoPieces : partWords[part]!.carry)
   const isLeft = (print: Print) => after.shelf.includes(print)
   const hadProps = save.shelf.some(print => print.hasProps && !isLeft(print))
   return { save: after, says: [...told.pickedUp(names), ...hadProps ? propsOff : []] }
