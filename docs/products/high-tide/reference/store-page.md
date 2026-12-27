@@ -20,8 +20,8 @@ long descriptions, which were written with the game.
 > there.
 >
 > The water is real water, or near enough: it runs downhill, pools behind walls, creeps round the ends and wears the
-> sand away. A wall that holds wave three might not hold wave five. When it goes, your digging is still there, so you can
-> move one scoop and go again.
+> sand away. A wall that holds wave three might not hold wave five. When it goes, there’s clean sand and a new castle to
+> save.
 >
 > • Forty beaches, from a paddle to a storm
 > • A new beach every day, the same one for everybody, with a table for your mates

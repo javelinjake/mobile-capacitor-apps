@@ -90,6 +90,10 @@ three). `pnpm review` checks the ones marked **checked**.
   its shaders (`renderer.compile`) before it is needed.
 - **A phone can take the graphics away at any time** (`webglcontextlost`). Build the scene again on a new canvas, keep the
   game running meanwhile, and show something playable if it cannot be drawn at all (`RaceView`).
+- **Test that the better picture draws.** With a simpler one to fall back on, a broken shader shows nowhere: the game just
+  looks plain. High Tide's smoke test asks for the lifelike picture and checks that it got it.
+- **`failIfMajorPerformanceCaveat` does not refuse a pretend graphics chip** (SwiftShader, llvmpipe). Read the renderer's
+  name, or a computer without a chip crawls through the full scene. See `openStage` in High Tide.
 
 ## First load
 

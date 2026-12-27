@@ -6,6 +6,7 @@ import { useEffect } from 'react'
 import { RouterProvider } from 'react-router'
 import { isMockBuild } from '@/lib/build'
 import { skipDays } from '@/lib/clock'
+import { drawRealSlowly } from '@/lib/drawing/painter'
 import { haptics } from '@/lib/haptics'
 import { game, useSaveStatus, useSettings } from '@/lib/save/game'
 import { setSoundAllowed, setSoundsAway, wakeSounds } from '@/lib/sounds/sounds'
@@ -23,6 +24,7 @@ if (isMockBuild) {
     __highTidePlaytest: {
       skipDays,
       tideSum,
+      drawRealSlowly,
       openEverything: () => game.change(openEverything),
       save: () => game.getView().save,
       change: (part: Partial<Save>) => game.change(save => ({ ...save, ...part })),

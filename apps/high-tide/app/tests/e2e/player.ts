@@ -13,6 +13,7 @@ interface Hook {
     save: () => Save
     openEverything: () => void
     tideSum: (beach: string, scoops: readonly Scoop[]) => string
+    drawRealSlowly: () => Promise<'real' | 'flat'>
   }
 }
 
@@ -30,6 +31,11 @@ export function openEverything(page: Page) {
 
 export function sumInBrowser(page: Page, beach: string, scoops: readonly Scoop[]): Promise<string> {
   return page.evaluate(([id, digging]) => (globalThis as unknown as Hook).__highTidePlaytest.tideSum(id, digging), [beach, scoops] as const)
+}
+
+/** The lifelike picture, which a computer with no graphics chip is not given unless it is asked for. Says which there is. */
+export function drawRealSlowly(page: Page) {
+  return page.evaluate(() => (globalThis as unknown as Hook).__highTidePlaytest.drawRealSlowly())
 }
 
 /** Opens the game on Christmas Eve 2026, whatever day the test runs on, with faster tides so nobody waits. */

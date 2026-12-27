@@ -110,6 +110,19 @@ describe('createRenderLoop', () => {
     expect(renderLoop.fps()).toBeGreaterThan(20)
   })
 
+  it('takes one long gap for a pause, and a run of them for a phone that is crawling', () => {
+    const { screen, steps, renderLoop } = loop('smooth', 1000 / 60)
+    renderLoop.start()
+    for (let pause = 0; pause < 6; pause++) {
+      screen.run(1000)
+      screen.run(1, 2000)
+    }
+    expect(steps).toEqual([])
+    screen.run(12_000, 400)
+    expect(steps.map(([tier]) => tier)).toEqual(['standard', 'eco'])
+    expect(renderLoop.fps()).toBeLessThan(4)
+  })
+
   it('stops drawing when stopped, and restarts measuring after a stall', () => {
     const { screen, frames, steps, renderLoop } = loop('standard', 1000 / 60)
     renderLoop.start()

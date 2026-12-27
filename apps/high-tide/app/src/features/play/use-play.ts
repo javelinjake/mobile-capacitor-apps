@@ -5,7 +5,7 @@ import { starsFor } from '@ld/high-tide-core'
 import { useAppState, useKeepAwake } from '@ld/native/react'
 import { useMediaQuery } from '@ld/react-utils'
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
-import { finishHere, keepHere, nameForCounts, scoopsLeftHere } from '@/lib/ground'
+import { finishHere, keepHere, nameForCounts, scoopsLeftHere, tidesHere } from '@/lib/ground'
 import { setPlaying } from '@/lib/playing'
 import { game } from '@/lib/save/game'
 import { telemetry } from '@/lib/services/telemetry'
@@ -19,6 +19,8 @@ export interface Play {
   getTide: () => Tide
   /** The tide is on its way in, on a phone that is happy for things to move. */
   isMoving: boolean
+  /** The sea may ripple while somebody is digging. Nothing hangs on it. */
+  isLively: boolean
   isPaused: boolean
   setPaused: (paused: boolean) => void
   onFrame: (milliseconds: number) => void
@@ -32,7 +34,10 @@ export interface Play {
 
 /** One visit to a beach: the digging is written down as it is done, and every tide as it ends. */
 export function usePlay(ground: Ground, { isFaster }: { isFaster: boolean }): Play {
-  const [session] = useState(() => createPlaySession(ground.beach, scoopsLeftHere(game.getView().save, ground)))
+  const [session] = useState(() => {
+    const { save } = game.getView()
+    return createPlaySession(ground.beach, scoopsLeftHere(save, ground), tidesHere(save, ground))
+  })
   const view = useSyncExternalStore(session.subscribe, session.getView)
   const [isPaused, setPaused] = useState(false)
   const wantsStill = useMediaQuery('(prefers-reduced-motion: reduce)')
@@ -84,6 +89,7 @@ export function usePlay(ground: Ground, { isFaster }: { isFaster: boolean }): Pl
     view,
     getTide: session.getTide,
     isMoving: isRunning && !wantsStill,
+    isLively: isActive && !isPaused && !wantsStill,
     isPaused,
     setPaused,
     onFrame: milliseconds => session.pass(milliseconds, isFaster),

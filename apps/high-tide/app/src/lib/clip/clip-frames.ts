@@ -1,7 +1,7 @@
 import type { Beach, Ending, Scoop } from '@ld/high-tide-core'
 import type { View } from '@/lib/drawing/view'
 import { ACROSS, SEA, WatchedTide } from '@ld/high-tide-core'
-import { BeachPainter } from '@/lib/drawing/paint-beach'
+import { BeachPainter } from '@/lib/drawing/painter'
 import { paletteFor } from '@/lib/drawing/palette'
 import { fitBeach } from '@/lib/drawing/view'
 import { clipWords } from '@/lib/words'
@@ -34,8 +34,8 @@ export interface ClipFrames {
   drawAt: (pen: CanvasRenderingContext2D, seconds: number) => void
 }
 
-/** Every picture in a clip, drawn from nothing but a beach and the scoops on it. */
-export function createClipFrames(beach: Beach, scoops: readonly Scoop[]): ClipFrames {
+/** Every picture in a clip, drawn from nothing but a beach, the scoops on it and which go it was. */
+export function createClipFrames(beach: Beach, scoops: readonly Scoop[], goes = 0): ClipFrames {
   const whole = new WatchedTide(beach, scoops)
   let [highest, highestAt] = [0, 0]
   while (!whole.tide.isOver) {
@@ -48,7 +48,7 @@ export function createClipFrames(beach: Beach, scoops: readonly Scoop[]): ClipFr
   const { ending } = whole
   const { step: steps } = whole.tide
   const view: View = fitBeach({ ...PAGE, title: TITLE, panel: CAPTION })
-  const painter = new BeachPainter(beach, view)
+  const painter = new BeachPainter(beach, view, goes)
   const colours = paletteFor(beach.isNight)
   const ratio = CLIP.width / PAGE.width
   let showing = new WatchedTide(beach, scoops)

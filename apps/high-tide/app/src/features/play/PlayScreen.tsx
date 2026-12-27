@@ -39,7 +39,7 @@ export function PlayScreen({ ground, onBack, isAfterAd = false }: PlayScreenProp
   const navigate = useNavigate()
   const { fasterTides, outline, tapInstead } = useSettings()
   const play = usePlay(ground, { isFaster: fasterTides })
-  const { view: { phase, scoops }, isPaused, setPaused, isMoving } = play
+  const { view: { phase, scoops, goes }, isPaused, setPaused, isMoving, isLively } = play
   const noises = useNoises(play)
   const isPlanning = phase === 'digging' && !isPaused
   const isOver = phase === 'won' || phase === 'lost'
@@ -79,11 +79,11 @@ export function PlayScreen({ ground, onBack, isAfterAd = false }: PlayScreenProp
     <Screen background="bg-sea-middle text-white" insetBottom={false} onBack={isPaused ? () => setPaused(false) : onBack}>
       <div ref={boxRef} className="relative min-h-0 flex-1 overflow-hidden" data-light={beach.isNight ? 'night' : undefined}>
         {view
-          ? <BeachCanvas beach={beach} view={view} getTide={play.getTide} tier={isMoving ? 'smooth' : 'still'} onFrame={isMoving ? onFrame : undefined} overlay={spade.overlay} hasOutline={outline} panel={isPlanning || phase === 'tide' ? 0 : panel} />
+          ? <BeachCanvas beach={beach} view={view} getTide={play.getTide} goes={goes} tier={isMoving ? 'smooth' : 'still'} isLively={isLively} onFrame={isMoving ? onFrame : undefined} overlay={spade.overlay} hasOutline={outline} panel={isPlanning || phase === 'tide' ? 0 : panel} />
           : null}
         <div role="application" aria-label={`${beach.name}, from above`} aria-describedby="how-to-dig" tabIndex={0} data-haptics="none" className="absolute inset-0 touch-none select-none outline-offset-[-6px]" {...spade.pointer} />
         <p id="how-to-dig" className="sr-only">{`${beach.tip} ${HOW_TO}`}</p>
-        <header ref={titleRef} className="pointer-events-none absolute inset-x-0 top-0" style={{ paddingTop: 'calc(var(--safe-top) + 0.875rem)' }}>
+        <header ref={titleRef} className="over-sea pointer-events-none absolute inset-x-0 top-0" style={{ paddingTop: 'calc(var(--safe-top) + 0.875rem)' }}>
           <div className="mx-auto flex w-full max-w-[34rem] items-start gap-3 px-[1.125rem] pb-2">
             <div className="min-w-0 flex-1">
               <h1 className="truncate text-3xl leading-tight">{beach.name}</h1>

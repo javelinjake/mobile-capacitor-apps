@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test'
 import { tideSum } from '../../src/lib/tide/tide-sum'
-import { drag, letTheTideIn, ONE_WALL, openEverything, openGame, readSave, sumInBrowser, waitForTheEnd } from './player'
+import { drag, drawRealSlowly, letTheTideIn, ONE_WALL, openEverything, openGame, readSave, sumInBrowser, waitForTheEnd } from './player'
 
 // A whole tide comes in and goes out in each.
 test.setTimeout(60_000)
@@ -18,9 +18,29 @@ test('one wall saves the first castle, and opens the second beach @smoke', async
 
   await page.getByRole('button', { name: 'Next beach' }).click()
   await expect(page.getByText('Beach 2 of 40')).toBeVisible()
+  // All of this was the flat picture. A mistake in the lifelike one shows nowhere but here: a phone is just given the flat one.
+  expect(await drawRealSlowly(page)).toBe('real')
 })
 
-test('digging nothing loses the castle, says why, and leaves the sand as it was', async ({ page }) => {
+test('the lifelike picture is drawn, and goes back to the flat one on a phone that cannot keep up', async ({ page }) => {
+  test.setTimeout(90_000)
+  await openGame(page)
+  await page.goto('/beach/first-paddle')
+  const canvas = page.locator('canvas')
+  await expect(canvas).toHaveAttribute('data-picture', 'flat')
+  const colours = () => canvas.evaluate((element: HTMLCanvasElement) => {
+    const { data } = element.getContext('2d')!.getImageData(0, element.height / 2, element.width, 60)
+    return new Set(new Uint32Array(data.buffer)).size
+  })
+  const flat = await colours()
+  await drawRealSlowly(page)
+  await expect(canvas).toHaveAttribute('data-picture', 'real')
+  await expect.poll(colours, { timeout: 15_000 }).toBeGreaterThan(flat * 5)
+  // This computer has no graphics chip, so it is exactly such a phone.
+  await expect(canvas).toHaveAttribute('data-picture', 'flat', { timeout: 60_000 })
+})
+
+test('digging nothing loses the castle, says why, and another go is on clean sand', async ({ page }) => {
   await openGame(page)
   await page.goto('/beach/first-paddle')
   // Too far to the side to stop anything.
@@ -29,9 +49,23 @@ test('digging nothing loses the castle, says why, and leaves the sand as it was'
   await waitForTheEnd(page, 'Washed away')
   await expect(page.getByText(/^It went on wave \w+ of four\./)).toBeVisible()
 
-  await page.getByRole('button', { name: 'Tweak it' }).click()
+  await page.getByRole('button', { name: 'Try again' }).click()
+  await expect(page.getByText('10 scoops left').first()).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Undo' })).toBeDisabled()
+})
+
+test('what was dug can be asked for, and is gone from a beach opened again later', async ({ page }) => {
+  await openGame(page)
+  await page.goto('/beach/first-paddle')
+  await drag(page, ONE_WALL)
+  await letTheTideIn(page)
+  await waitForTheEnd(page, 'Still standing')
+  await page.getByRole('button', { name: 'Keep my digging' }).click()
   await expect(page.getByText('9 scoops left').first()).toBeVisible()
-  await page.getByRole('button', { name: 'Undo' }).click()
+
+  await letTheTideIn(page)
+  await waitForTheEnd(page, 'Still standing')
+  await page.goto('/beach/first-paddle')
   await expect(page.getByText('10 scoops left').first()).toBeVisible()
 })
 

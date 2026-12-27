@@ -1,5 +1,5 @@
 import type { Place } from '@ld/high-tide-core'
-import type { Margin } from './contours'
+import type { Margin } from './flat/contours'
 import { LONG, SHORE, SQUARE, WIDE } from '@ld/high-tide-core'
 
 /** Where a beach sits on a canvas: how many pixels a unit is, and where its top left corner goes. In CSS pixels. */

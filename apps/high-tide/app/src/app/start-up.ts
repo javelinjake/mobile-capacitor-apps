@@ -1,6 +1,7 @@
 import { hideSplashScreen, setStatusBarAppearance } from '@ld/native'
 import { lockOrientation } from '@ld/native/orientation'
 import { STATUS_BAR_COLOR } from '@/config/theme.config'
+import { preparePicture } from '@/lib/drawing/painter'
 import { game } from '@/lib/save/game'
 import { setReminders } from '@/lib/services/reminder'
 import { checkWhatIsOwned } from '@/lib/services/shop'
@@ -16,6 +17,7 @@ async function start() {
   const isPhone = Math.min(window.screen.width, window.screen.height) < PHONE_AT_MOST
   void lockOrientation(isPhone ? 'portrait' : 'any')
   void setStatusBarAppearance({ light: false, backgroundColor: STATUS_BAR_COLOR })
+  void preparePicture()
   await game.load()
   void hideSplashScreen()
   // Nothing on screen waits for these.

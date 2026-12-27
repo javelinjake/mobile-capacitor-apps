@@ -1,13 +1,13 @@
 import type { Beach, Ending, Save } from '../src'
 import { describe, expect, it } from 'vitest'
-import { adShown, beachAfter, BEACHES, canSkip, currentBeach, decodeSave, diggingOn, GROUPS, isAdDue, isBeachOpen, isGroupOpen, keepDigging, makeScoop, newSave, nextGroup, openEverything, recordOf, skipBeach, tideFinished } from '../src'
+import { adShown, beachAfter, BEACHES, canSkip, currentBeach, decodeSave, diggingOn, GROUPS, isAdDue, isBeachOpen, isGroupOpen, keepDigging, lastDiggingOn, makeScoop, newSave, nextGroup, openEverything, recordOf, skipBeach, tideFinished } from '../src'
 
 const won = (left: number, scoops: number): Ending => ({ left, scoops, wave: 4, waves: 4, notes: [] })
 const LOST: Ending = { left: 0, scoops: 3, wave: 3, waves: 4, lost: { way: 'over', side: 'front' }, notes: [] }
 
 /** Beats beaches one after another. `scoops` over the best gives two stars instead of three. */
 function beat(save: Save, beaches: readonly Beach[], over = 0): Save {
-  return beaches.reduce((sofar, beach) => tideFinished(sofar, beach, won(80, beach.best + over)), save)
+  return beaches.reduce((sofar, beach) => tideFinished(sofar, beach, [], won(80, beach.best + over)), save)
 }
 
 describe('a new player', () => {
@@ -17,7 +17,7 @@ describe('a new player', () => {
   })
 
   it('opens the next beach by keeping any of the castle', () => {
-    const save = tideFinished(newSave(), BEACHES[0]!, won(3, 9))
+    const save = tideFinished(newSave(), BEACHES[0]!, [], won(3, 9))
 
     expect(beachAfter(save, BEACHES[0]!)?.id).toBe('wide-berth')
     expect(currentBeach(save).id).toBe('wide-berth')
@@ -46,7 +46,7 @@ describe('groups', () => {
 
 describe('a beach somebody is stuck on', () => {
   const beach = BEACHES[0]!
-  const lost = (times: number) => Array.from({ length: times }).reduce<Save>(save => tideFinished(save, beach, LOST), newSave())
+  const lost = (times: number) => Array.from({ length: times }).reduce<Save>(save => tideFinished(save, beach, [], LOST), newSave())
 
   it('can be skipped after five tries, and not before', () => {
     expect(canSkip(lost(4), beach)).toBe(false)
@@ -67,13 +67,13 @@ describe('the best go', () => {
 
   it('is the one with fewer scoops, then the drier castle', () => {
     const goes = [won(60, 5), won(70, 5), won(55, 4), won(90, 6)]
-    const save = goes.reduce((sofar, go) => tideFinished(sofar, beach, go), newSave())
+    const save = goes.reduce((sofar, go) => tideFinished(sofar, beach, [], go), newSave())
 
     expect(recordOf(save, beach.id).best).toEqual({ scoops: 4, left: 55 })
   })
 
   it('never loses stars to a worse go afterwards', () => {
-    const save = tideFinished(tideFinished(newSave(), beach, won(80, beach.best)), beach, won(10, 1))
+    const save = tideFinished(tideFinished(newSave(), beach, [], won(80, beach.best)), beach, [], won(10, 1))
 
     expect(recordOf(save, beach.id)).toMatchObject({ stars: 3, best: { scoops: beach.best, left: 80 }, tides: 2 })
   })
@@ -82,7 +82,7 @@ describe('the best go', () => {
 describe('adverts', () => {
   it('never come in the first ten beaches, and then after every fourth beach beaten', () => {
     const due = BEACHES.slice(0, 20).reduce<{ save: Save, after: number[] }>(({ save, after }, beach, index) => {
-      const next = tideFinished(save, beach, won(80, beach.best))
+      const next = tideFinished(save, beach, [], won(80, beach.best))
       return isAdDue(next) ? { save: adShown(next), after: [...after, index + 1] } : { save: next, after }
     }, { save: newSave(), after: [] })
 
@@ -91,7 +91,7 @@ describe('adverts', () => {
 
   it('do not count beating the same beach again, or losing', () => {
     const beach = BEACHES[12]!
-    const save = [won(80, 3), won(80, 3), won(80, 3), won(80, 3), LOST].reduce((sofar, go) => tideFinished(sofar, beach, go), newSave())
+    const save = [won(80, 3), won(80, 3), won(80, 3), won(80, 3), LOST].reduce((sofar, go) => tideFinished(sofar, beach, [], go), newSave())
 
     expect(save.beatenSinceAd).toBe(1)
   })
@@ -116,8 +116,15 @@ describe('the save', () => {
     expect(diggingOn(save, 'too-close')).toEqual([])
   })
 
+  it.each([['won', won(80, 2)], ['lost', LOST]])('leaves clean sand after a tide is %s, and keeps what was dug for the clip', (_, ending) => {
+    const save = tideFinished(keepDigging(newSave(), 'first-paddle', digging), BEACHES[0]!, digging, ending)
+
+    expect(diggingOn(save, 'first-paddle')).toEqual([])
+    expect(lastDiggingOn(save, 'first-paddle')).toEqual(digging)
+  })
+
   it('comes back from storage as it went in', () => {
-    const save = keepDigging(beat(newSave(), BEACHES.slice(0, 12), 1), 'the-moat', digging)
+    const save = keepDigging(tideFinished(beat(newSave(), BEACHES.slice(0, 12), 1), BEACHES[0]!, digging, LOST), 'the-moat', digging)
 
     expect(decodeSave(JSON.parse(JSON.stringify(save)))).toEqual({ ok: true, save })
   })

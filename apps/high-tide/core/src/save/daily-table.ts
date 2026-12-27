@@ -29,18 +29,19 @@ export function pastDailies(today: string): string[] {
   return dates
 }
 
-/** Remembers a go. The best one is kept to send, and until one is won, the one that lasted longest. */
+/** Remembers a go, and leaves the sand clean. The best one is kept to send, and until one is won, the one that lasted longest. */
 export function dailyTideFinished(save: Save, date: string, beach: Beach, scoops: readonly Scoop[], ending: Ending): Save {
   const record = dailyRecordOf(save, date)
   const tides = record.tides + 1
   const digging = writeScoops(scoops)
+  const sand = { digging: '', lastDigging: digging }
   if (ending.left <= 0) {
     const lasted = ending.wave > (record.lostOn ?? 0) ? { lostOn: ending.wave, lostDigging: digging } : {}
-    return changeDaily(save, date, { tides, ...lasted })
+    return changeDaily(save, date, { ...sand, tides, ...lasted })
   }
   const score = { scoops: ending.scoops, left: ending.left }
   const best = isBetterScore(score, record.best) ? { best: score, bestDigging: digging, stars: starsFor(beach, ending.left, ending.scoops) } : {}
-  return changeDaily(save, date, { tides, ...best })
+  return changeDaily(save, date, { ...sand, tides, ...best })
 }
 
 export function keepDailyDigging(save: Save, date: string, scoops: readonly Scoop[]): Save {
@@ -49,6 +50,7 @@ export function keepDailyDigging(save: Save, date: string, scoops: readonly Scoo
 }
 
 export const dailyDiggingOn = (save: Save, date: string): Scoop[] => readScoops(dailyRecordOf(save, date).digging ?? '') ?? []
+export const dailyLastDiggingOn = (save: Save, date: string): Scoop[] => readScoops(dailyRecordOf(save, date).lastDigging ?? '') ?? []
 
 export interface Row extends MateScore { isYou?: true }
 

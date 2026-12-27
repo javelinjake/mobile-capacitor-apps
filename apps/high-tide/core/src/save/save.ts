@@ -19,8 +19,10 @@ export interface BeachRecord {
   stars: number
   best?: Score
   wasSkipped?: boolean
-  /** The digging on it at the moment, as `writeScoops` has it, so it is there after a phone call. */
+  /** The digging on it at the moment, as `writeScoops` has it, so it is there after a phone call. A tide clears it. */
   digging?: string
+  /** What was dug for the last tide, which is what its clip shows. */
+  lastDigging?: string
 }
 
 export interface DailyRecord {
@@ -34,6 +36,7 @@ export interface DailyRecord {
   /** The digging that got that far. */
   lostDigging?: string
   digging?: string
+  lastDigging?: string
 }
 
 /** A mate's go at a daily beach. It is worked out on this phone from the scoops they sent, never taken on trust. */
@@ -105,6 +108,7 @@ const saveSchema = z.object({
     best: score.optional(),
     wasSkipped: z.boolean().optional(),
     digging: z.string().optional(),
+    lastDigging: z.string().optional(),
   })),
   dailies: z.record(z.string(), z.object({
     tides: count,
@@ -114,6 +118,7 @@ const saveSchema = z.object({
     lostOn: count.optional(),
     lostDigging: z.string().optional(),
     digging: z.string().optional(),
+    lastDigging: z.string().optional(),
   })),
   mates: z.record(z.string(), z.array(z.object({
     name: z.string().min(1).max(LONGEST_NAME),

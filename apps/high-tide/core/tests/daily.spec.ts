@@ -1,7 +1,7 @@
 import type { Scoop } from '../src'
 import { describe, expect, it } from 'vitest'
 import SOLUTIONS from '../solutions/dailies.json' with { type: 'json' }
-import { addMate, canPlayDaily, checkResult, DAILIES, dailyFor, dailyRecordOf, dailyTideFinished, FIRST_DAILY, flipBeach, makeScoop, newSave, pastDailies, playTide, resultToSend, runTide, tableFor, tidyName, WIDE, writeScoops } from '../src'
+import { addMate, canPlayDaily, checkResult, DAILIES, dailyDiggingOn, dailyFor, dailyLastDiggingOn, dailyRecordOf, dailyTideFinished, FIRST_DAILY, flipBeach, keepDailyDigging, makeScoop, newSave, pastDailies, playTide, resultToSend, runTide, tableFor, tidyName, WIDE, writeScoops } from '../src'
 
 const solutions = SOLUTIONS as unknown as Record<string, { left: number, scoops: Scoop[] }>
 const flipScoop = (scoop: Scoop): Scoop => ({ ...scoop, x1: WIDE - scoop.x1, x2: WIDE - scoop.x2 })
@@ -52,7 +52,7 @@ describe('which beach a date gets', () => {
 describe('the mates’ table', () => {
   const beach = dailyFor(TODAY)!
   const answer = solutions[beach.id]!.scoops.map(byHand)
-  const mine = dailyTideFinished({ ...newSave(), name: 'Sam' }, TODAY, beach, answer, playTide(beach, answer))
+  const mine = dailyTideFinished(keepDailyDigging({ ...newSave(), name: 'Sam' }, TODAY, answer), TODAY, beach, answer, playTide(beach, answer))
 
   it('works a mate’s result out from their scoops, the same as their phone did', () => {
     const { left } = playTide(beach, answer)
@@ -85,6 +85,11 @@ describe('the mates’ table', () => {
 
     expect(worse).toBe(first)
     expect(better.mates[TODAY]).toEqual([{ name: 'Priya', scoops: 3, left: 30, stars: 1 }])
+  })
+
+  it('leaves clean sand for another go, and keeps the last one for its clip', () => {
+    expect(dailyDiggingOn(mine, TODAY)).toEqual([])
+    expect(dailyLastDiggingOn(mine, TODAY)).toEqual(answer)
   })
 
   it('shows the wave somebody went on until they save a castle', () => {

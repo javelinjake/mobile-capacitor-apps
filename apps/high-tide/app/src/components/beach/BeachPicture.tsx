@@ -10,6 +10,8 @@ const NOTHING_DUG: readonly Scoop[] = []
 interface BeachPictureProps {
   beach: Beach
   scoops?: readonly Scoop[]
+  /** Which go it was, for its castle. */
+  goes?: number
   steps?: number
   className?: string
   /** Show the part round the castle, bigger, when a panel covers this many pixels of the bottom. Otherwise the whole beach. */
@@ -17,7 +19,7 @@ interface BeachPictureProps {
 }
 
 /** A beach standing still at one moment of its tide, filling the box it is in. Only for looking at. */
-export function BeachPicture({ beach, scoops = NOTHING_DUG, steps = 0, className = '', covered }: BeachPictureProps) {
+export function BeachPicture({ beach, scoops = NOTHING_DUG, goes = 0, steps = 0, className = '', covered }: BeachPictureProps) {
   const [boxRef, { width, height }] = useSize<HTMLDivElement>()
   const tide = useMemo(() => {
     const moment = startTide(beach, scoops)
@@ -33,7 +35,7 @@ export function BeachPicture({ beach, scoops = NOTHING_DUG, steps = 0, className
   }, [width, height, castleBottom, covered])
   return (
     <div ref={boxRef} className={`overflow-hidden ${className}`} data-light={beach.isNight ? 'night' : undefined}>
-      <div className="relative h-full w-full">{view ? <BeachCanvas beach={beach} view={view} getTide={() => tide} /> : null}</div>
+      <div className="relative h-full w-full">{view ? <BeachCanvas beach={beach} view={view} goes={goes} getTide={() => tide} /> : null}</div>
     </div>
   )
 }

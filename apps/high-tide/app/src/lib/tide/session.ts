@@ -11,6 +11,8 @@ export interface PlayView {
   scoops: readonly Scoop[]
   wave: number
   percent: number
+  /** Tides that had been and gone when this go started. Each go has a castle of its own, picked by this. */
+  goes: number
   ending?: Ending
   /** The last wave to have finished, for a screen reader. */
   note?: WaveNote
@@ -35,6 +37,7 @@ export interface PlaySession {
   onMoment: (listener: (moment: Moment) => void) => () => void
   dig: (scoop: Scoop) => Dug
   undo: () => void
+  /** Clean sand, whatever was dug and whatever the sea has done. */
   clear: () => void
   letIn: () => void
   /**
@@ -49,7 +52,7 @@ export interface PlaySession {
 }
 
 /** One beach being dug and flooded, as many times as it takes. It knows nothing about screens or saves. */
-export function createPlaySession(beach: Beach, digging: readonly Scoop[]): PlaySession {
+export function createPlaySession(beach: Beach, digging: readonly Scoop[], goes = 0): PlaySession {
   const listeners = new Set<() => void>()
   const momentListeners = new Set<(moment: Moment) => void>()
   const steps = createFixedStep(STEP_MS, MOST_STEPS_A_FRAME)
@@ -57,7 +60,7 @@ export function createPlaySession(beach: Beach, digging: readonly Scoop[]): Play
   let tide = startTide(beach, digging)
   /** Counts down to the wave hitting. */
   let untilHit = 0
-  let view: PlayView = { phase: 'digging', scoops: digging, wave: 0, percent: 100 }
+  let view: PlayView = { phase: 'digging', scoops: digging, wave: 0, percent: 100, goes }
 
   function show(change: Partial<PlayView>) {
     view = { ...view, ...change }
@@ -66,9 +69,10 @@ export function createPlaySession(beach: Beach, digging: readonly Scoop[]): Play
   const tell = (moment: Moment) => momentListeners.forEach(listener => listener(moment))
 
   function dugOver(scoops: readonly Scoop[]) {
+    const isNewGo = view.ending !== undefined
     watched = undefined
     tide = startTide(beach, scoops)
-    show({ phase: 'digging', scoops, wave: 0, percent: 100, ending: undefined, note: undefined })
+    show({ phase: 'digging', scoops, wave: 0, percent: 100, goes: view.goes + (isNewGo ? 1 : 0), ending: undefined, note: undefined })
   }
 
   function step() {
