@@ -93,6 +93,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     letters: listOf(shapeOf({ id: isText, day: isCount, isRead: maybe(oneOf([true])) })),
     daily: shapeOf({ date: isText, count: isCount }),
     goes: keyedBy(GAMES, shapeOf({ day: isCount, tries: isCount, won: maybe(oneOf(WINS)) })),
+    wire: value => value === null || isText(value),
   }
 }
 
@@ -131,6 +132,8 @@ export function tidy(village: Village, save: Save): Save {
     homeShelf: save.homeShelf.map(key => key !== null && isCopy(key) ? key : null),
     patsWindow: save.patsWindow.map(key => key !== null && isCopy(key) ? key : null),
     cards: save.cards.filter(({ item }) => isItem(item)),
+    // It is not plugged into a printer that is not there. You choose another one, the next time you are at one.
+    wire: save.printers.some(({ id }) => id === save.wire) ? save.wire : null,
   }))
 }
 

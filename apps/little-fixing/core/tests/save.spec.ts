@@ -60,6 +60,7 @@ function livedIn(): Save {
     letters: [{ id: 'away-1', day: 13 }, { id: 'away-0', day: 6, isRead: true }],
     daily: { date: '2026-12-25', count: 3 },
     goes: { 'hook-a-duck': { day: 13, tries: 2 }, 'claw': { day: 12, tries: 1, won: 'egg' } },
+    wire: 'printer-1',
   })
   save = buyGear(village, save, 'travelling-printer')
   save = startPrint(village, sleep(village, save), 'printer-2', 'hose-joint', 'PETG', 'allotments')
@@ -148,7 +149,7 @@ describe('reading a stored save', () => {
 
   it('opens a village from before the bench, the parcels and the months, with none of them started', () => {
     // 1. Set up: a village as it was stored before any of those were there
-    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'rewards', 'designs', 'finds', 'beach', 'homeShelf', 'patsWindow', 'cards', 'bigDays', 'lantern', 'plans', 'letters', 'daily', 'goes'] as const
+    const NEW = ['skills', 'settled', 'deliveries', 'finishes', 'stamps', 'quests', 'presents', 'rewards', 'designs', 'finds', 'beach', 'homeShelf', 'patsWindow', 'cards', 'bigDays', 'lantern', 'plans', 'letters', 'daily', 'goes', 'wire'] as const
     const before = without(livedIn(), ...NEW)
 
     // 2. Do one thing: read it
@@ -366,6 +367,7 @@ describe('reading a stored save', () => {
       letters: [{ id: 'hello', day: 'Monday' }],
       daily: { date: 20261225, count: 1 },
       goes: { claw: { day: 3, tries: 1, won: 'the bear' } },
+      wire: 3,
     }
 
     // 2. Do one thing: read it with each one wrong in turn

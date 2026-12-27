@@ -72,5 +72,14 @@
       { "name": "The tea room", "door": [15, 6], "inside": 9, "holds": ["part-cup-rail-caps", "part-teapot-lid-ring"] },
       { "name": "The clock tower", "door": [24, 6], "inside": 18, "holds": ["part-window-wedges", "part-ear-trumpet", "part-bell-rope-guide", "part-bell-clapper-collar"] }
     ]
+  },
+  "nether-creak": {
+    "size": [42, 26],
+    "ways": {},
+    "spots": { "halt-nether-creak": [5, 6], "bench-nether-creak": [3, 11], "part-ferry-bell-bracket": [11, 11], "part-ferry-winder": [13, 11], "part-oar-collar": [13, 12], "part-shutter-dog": [12, 6], "part-sluice-handle": [28, 6], "part-mill-wheel-paddles": [29, 6], "part-flag-clips": [32, 6] },
+    "buildings": [
+      { "name": "The ferry house", "door": [11, 6], "inside": 9, "holds": ["part-bobbin-ends", "part-loom"] },
+      { "name": "The mill", "door": [35, 6], "inside": 10, "holds": ["part-butter-churn", "part-mill-wheel"] }
+    ]
   }
 }
