@@ -29,7 +29,7 @@ import { isOrAre, onThatDay, untilWhen } from '../story/told'
 import { lit, seen, today } from '../story/when'
 import { capital } from '../words'
 import { bigDayLater, toTheBigDay } from './big-days'
-import { canGetTo, dayOut, goHome, isDownTheLine, isOnThisSide, untilItGoes } from './down-the-line'
+import { canGetTo, dayOut, goHome, isDownTheLine, isOnThisSide, itsRailcar, untilItGoes } from './down-the-line'
 import { jobState } from './job-state'
 import { kerbToday, toTakeApart } from './kerb'
 import { PARCEL_WAITING } from './ordering'
@@ -166,6 +166,9 @@ export function guide(village: Village, save: Save, following: string | null = n
   const bigDay = toTheBigDay(village, save)
   if (bigDay && isOnThisSide(village, save, here, bigDay.to))
     return bigDay
+  // All that is left of it is an hour away, and there is something going there.
+  if (bigDay && !isDownTheLine(here) && canGetTo(village, save, here, bigDay.to))
+    return { ...bigDay, to: itsRailcar(here) }
   const jobs = repairsIn(village, save).filter(id => !isStuck(village, save, id)).sort((a, b) => ORDER.indexOf(jobState(save, a)) - ORDER.indexOf(jobState(save, b)))
   const nearJob = jobs.map(id => nextFor(village, save, id)).find(({ to }) => isOnThisSide(village, save, here, to))
   if (nearJob)

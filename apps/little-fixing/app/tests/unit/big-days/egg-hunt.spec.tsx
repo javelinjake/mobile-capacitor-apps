@@ -88,6 +88,22 @@ describe('the Egg Hunt', () => {
     expect(heard[3]).toContain('In the post office letterbox')
   })
 
+  it('lets you think again about any of them after all twelve are hidden', () => {
+    // 1. Set up: all twelve out, and you standing where the last of them went
+    const page = opened()
+    hearThemOut()
+    hideAll(page)
+    const [last] = hiddenWell(page.shown().save, null).slice(-1)
+
+    // 2. Do one thing: take that one back
+    press('Take it back')
+
+    // 3. Check: it is in your hand again, there are eleven, and it can go somewhere else
+    expect(screen.getByRole('button', { name: NAMES[last!.kind] }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('dialog').textContent).toContain('Eleven hidden')
+    expect(main().textContent).toBe('Hide one here')
+  })
+
   it('says how hard this one would be to see here as soon as you pick it up', () => {
     // 1. Set up: standing by the letterbox, which is dark, with a bright egg in your hand
     const { shown, container } = opened()

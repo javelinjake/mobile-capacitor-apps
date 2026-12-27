@@ -79,13 +79,15 @@ describe.each(each)('%s', (_, big, setUp) => {
     const save = on(day, opens + 1)
     const starts = setUp.things.find(thing => thing.starts)!
     const thing = rooms[starts.room].things.find(one => one.id === `${id}-${starts.id}`)!
+    // Arthur is out on the street, and the first of his clocks is in your kitchen
+    const isThereToAsk = setUp.comes.some(({ who, room }) => who === setUp.host && room === starts.room)
 
     // 2. Do one thing: do it each way
     const [talked, pressed] = [talkTo(village, save, setUp.host), press(village, save, { thing }, 0)]
 
-    // 3. Check: they ask you the same way, somebody lends you theirs, and the page is the same page
+    // 3. Check: they ask you the same way if they are there to, somebody lends you theirs, and the page is the same page
     expect(wordsOf(talked.says)).toEqual(wordsOf([...words.asks, ...words.lent]))
-    expect(wordsOf(pressed.says)).toEqual(wordsOf(talked.says))
+    expect(wordsOf(pressed.says)).toEqual(isThereToAsk ? wordsOf(talked.says) : [])
     expect(talked.then).toEqual({ kind: 'big-day', day: id })
     expect(pressed.then).toEqual({ kind: 'big-day', day: id, thing: starts.id })
   })

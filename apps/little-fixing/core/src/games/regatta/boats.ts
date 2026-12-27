@@ -33,7 +33,7 @@ export interface Boat {
 export interface Regatta {
   /** The same all day, and never the same two years running. */
   water: Water
-  /** One for each heat, and never the same for all three. */
+  /** One for each heat: all three of them, in any order. */
   winds: Wind[]
   /** How well each of the others is set, heat by heat. The same sum as yours comes to. */
   others: { who: Who, scores: number[] }[]
@@ -45,8 +45,7 @@ export function regattaFor(save: Pick<Save, 'seed' | 'day'>): Regatta {
   const dice = bigDayDice(save, 'regatta', 'heats')
   // Rolled as if for the first year, so that every year is the next kind of water.
   const first = bigDayDice({ seed: save.seed, day: 1 }, 'regatta', 'water').int(0, WATERS.length - 1)
-  const [one, other] = dice.shuffle(WINDS)
-  const winds = dice.shuffle([one!, other!, dice.pick(WINDS)])
+  const winds = dice.shuffle(WINDS)
   const heats = winds.map(() => dice.shuffle(numbers.form).map(form => form + (dice.next() * 2 - 1) * numbers.onTheDay))
   return {
     water: WATERS[(first + yearOf(save.day)) % WATERS.length]!,
