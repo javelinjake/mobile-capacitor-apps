@@ -229,9 +229,9 @@ describe('a big day on a Saturday', () => {
 
 describe('the big days, all together', () => {
   it('leave everything as it was when May comes round again', () => {
-    // 1. Set up: the last night of April, with the village mended, the party cleared up after and every big day so far been to
+    // 1. Set up: the last night of April, with the village mended, the party cleared up after and every big day so far been to, and what the book gives for that already yours
     const bigDaysBeen = Object.fromEntries(built.map(({ id }) => [id, { year: 1, went: someEnd(id) }]))
-    const before = on(DAYS_IN_A_YEAR, 22 * 60, { cash: 1234, bigDays: bigDaysBeen, seen: [...seen, 'housewarming-over'] })
+    const before = on(DAYS_IN_A_YEAR, 22 * 60, { cash: 1234, bigDays: bigDaysBeen, seen: [...seen, 'housewarming-over', 'shell-wood'] })
 
     // 2. Do one thing: sleep
     const morning = sleep(village, before)

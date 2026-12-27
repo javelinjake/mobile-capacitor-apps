@@ -19,6 +19,7 @@ import { scenes } from '../story/scenes'
 import * as told from '../story/told'
 import { kindly } from './bench'
 import { saysOfBigDays, stillToHear, talkBigDay } from './big-days'
+import { gateTalk } from './book'
 import { isNear } from './down-the-line'
 import { jobState } from './job-state'
 import { partyTalk } from './party'
@@ -62,7 +63,7 @@ export function talkTo(village: Village, save: Save, who: Who): Outcome {
   if (scene)
     return playScene(village, save, scene)
 
-  const hello = partyTalk(save, who)
+  const hello = partyTalk(save, who) ?? gateTalk(save, who)
   if (hello)
     return hello
 

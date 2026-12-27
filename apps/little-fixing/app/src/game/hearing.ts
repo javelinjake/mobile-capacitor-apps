@@ -110,13 +110,16 @@ export function hear({ getShown, subscribe }: { getShown: () => Shown, subscribe
 
   /** The broken organ wheezes when you lean in to measure it. */
   function turnTo(page: NonNullable<Shown['page']>) {
-    if (page.kind === 'ending')
+    // Pat has just said it, and Mags cannot keep it in any longer.
+    if (page.kind === 'book' && before.line)
+      speakers.play('cheer')
+    else if (page.kind === 'ending')
       speakers.playEnding()
     else if (page.kind === 'measure' && page.part === 'fair-organ-keys')
       speakers.play('organ-broken')
     else if (page.kind === 'pegboard')
       speakers.play('drawer')
-    else if (page.kind === 'notebook' || page.kind === 'ordering' || page.kind === 'set' || page.kind === 'letters' || page.kind === 'plans' || page.kind === 'story')
+    else if (page.kind === 'notebook' || page.kind === 'ordering' || page.kind === 'set' || page.kind === 'letters' || page.kind === 'plans' || page.kind === 'story' || page.kind === 'book')
       speakers.play('page')
     else if (page.kind === 'parcel')
       speakers.play('parcel')

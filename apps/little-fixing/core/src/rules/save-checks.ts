@@ -5,6 +5,7 @@ import { TUBS } from './beach'
 import { madeForADay } from './big-day-set-ups'
 import { bigDays } from './big-days'
 import { parcelOf } from './boxes'
+import { drawingsOwed } from './drawings-owed'
 import { readCopy } from './finishes'
 import { everyPart } from './items'
 import { isKnownLetter } from './letters'
@@ -108,6 +109,7 @@ export function checksFor(village: Village): Record<keyof Save, Check> {
     posted: listOf(shapeOf({ card: isText, day: isCount })),
     flashes: shapeOf({ letters: isText, said: recordOf(shapeOf({ day: isCount, answer: isText })) }),
     daily: shapeOf({ count: isCount, done: maybe(listOf(isRun)) }),
+    book: shapeOf({ counted: isCount, day: isCount }),
     goes: keyedBy(GAMES, shapeOf({ day: isCount, tries: isCount, won: maybe(oneOf(WINS)) })),
     wire: value => value === null || isText(value),
     leans: oneOf(LEANS),
@@ -146,6 +148,7 @@ export function tidy(village: Village, save: Save): Save {
     stock: keep(save.stock, isCopy),
     keptBack: save.keptBack.filter(isCopy),
     giving: { ...save.giving, underArm: save.giving.underArm !== null && isCopy(save.giving.underArm) ? save.giving.underArm : null },
+    designs: [...save.designs, ...drawingsOwed(village, save)],
     friends: save.friends.filter(isItem),
     settled: keep(save.settled, isPart),
     quests,

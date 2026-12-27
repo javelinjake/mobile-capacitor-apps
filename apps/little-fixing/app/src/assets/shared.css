@@ -70,6 +70,9 @@
   --color-shell: #E8CD96;
   --color-shell-line: #DDBF84;
   --color-shell-edge: #B98F55;
+  /* A grain or a sheen on it, for the plastics that have one. */
+  --color-shell-shade: #DDBF84;
+  --color-shell-light: #E8CD96;
   /* Words on it, the dark parts of it, and A and B. */
   --color-shell-ink: #2A1F3D;
   --color-plate: #33284A;

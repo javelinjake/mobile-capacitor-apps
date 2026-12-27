@@ -294,6 +294,9 @@ export const first = {
   lent: [tell('A note under the door. “Until you’ve got a pier, have my step on Saturdays. Bring what you’ve made. Pat.”')],
   haggle: [tell('See what they say, and how they hold it. Everybody’s after something. There’s no wrong answer.')],
   plans: [tell(boardIsUp)],
+  wood: [tell('A quarter of the book’s filled in, so you can have the handheld in wood. It’s under Shells.')],
+  silk: [tell('That’s half of the book. You can have the handheld in silk now. It’s very smooth. It’s under Shells.')],
+  glow: [tell('Three quarters of the book. You can have the handheld in glow now. Your pocket will never be dark.')],
 } satisfies Record<string, Line[]>
 
 /** On a Saturday with something on in the evening. "The Lantern Walk’s tonight, so the stall’s out early: 11:00am to 4:00pm." */

@@ -1,0 +1,87 @@
+/* The page that adds everything up, and the four plastics that come out of it. */
+@layer components {
+  /*
+   * Each has a look of its own on top of the printed lines, and every colour in it, the shade and the light as well, is one
+   * that plum can be read on at 5:1 (`shell-colours.spec.ts`). None of it moves.
+   */
+  [data-shell="wood"] {
+    --color-shell: #D2A06C;
+    --color-shell-line: #C9955F;
+    --color-shell-edge: #7C5231;
+    --color-shell-shade: #BB8650;
+    --color-plate: #43291F;
+    --color-button-a: #48BDAA;
+    --color-button-b: #FFF3DC;
+    --lf-shine:
+      repeating-linear-gradient(90.6deg, transparent 0 61px, var(--color-shell-shade) 61px 63px, transparent 63px 97px),
+      repeating-linear-gradient(1.4deg, transparent 0 17px, var(--color-shell-shade) 17px 19px, transparent 19px 41px, var(--color-shell-shade) 41px 42px, transparent 42px 53px),
+      repeating-linear-gradient(-0.8deg, transparent 0 29px, var(--color-shell-shade) 29px 30px, transparent 30px 71px);
+  }
+  [data-shell="silk"] {
+    --color-shell: #DBA3C6;
+    --color-shell-line: #D298BC;
+    --color-shell-edge: #93527E;
+    --color-shell-light: #F3D3E6;
+    --color-plate: #43234A;
+    --color-button-a: #F2B53A;
+    --color-button-b: #FFF3DC;
+    --lf-shine: repeating-linear-gradient(118deg, transparent 0 90px, var(--color-shell-light) 150px 164px, transparent 226px 300px);
+  }
+  [data-shell="glow"] {
+    --color-shell: #CBEBAE;
+    --color-shell-line: #BCE09D;
+    --color-shell-edge: #6FA55C;
+    --color-shell-light: #F0FFD8;
+    --color-plate: #21433B;
+    --color-button-a: #E8604E;
+    --color-button-b: #F2B53A;
+    --lf-shine: radial-gradient(ellipse 95% 60% at 50% 42%, var(--color-shell-light) 45%, transparent);
+  }
+  [data-shell="brass"] {
+    --color-shell: #D3A93F;
+    --color-shell-line: #C89D35;
+    --color-shell-edge: #7A5714;
+    --color-shell-light: #F8E196;
+    --color-plate: #33284A;
+    --color-button-a: #E8604E;
+    --color-button-b: #FFF3DC;
+    --lf-shine: repeating-linear-gradient(174deg, transparent 0 120px, var(--color-shell-light) 168px 176px, transparent 206px 260px);
+  }
+  /* There is a light in it, so there is some on everything beside it. */
+  [data-shell="glow"] .lf-frame {
+    box-shadow: 0 0 0 4px var(--color-shell-edge), 0 0 22px 10px #F0FFD8;
+  }
+
+  .lf-book-changes {
+    list-style: disc;
+    padding-left: 1.25rem;
+  }
+  .lf-book-shells {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0.5rem;
+  }
+  .lf-book-shells > li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    text-align: center;
+  }
+  .lf-book-shells .lf-little-handheld {
+    width: 46.5px;
+    height: 84px;
+  }
+
+  /* Name and count on one line, and what it is all for under them. */
+  .lf-book-lines > li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 0.75rem;
+    border-bottom: 2px solid var(--color-base-300);
+    padding-block: 0.5rem;
+  }
+  .lf-book-lines > li > p:last-child {
+    grid-column: 1 / -1;
+  }
+}

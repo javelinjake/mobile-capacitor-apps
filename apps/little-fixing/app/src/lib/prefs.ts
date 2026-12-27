@@ -13,7 +13,7 @@ export const WAYS_UP = ['any', 'portrait', 'landscape'] as const satisfies reado
 export const WORDS = ['normal', 'large', 'plain'] as const
 export type Words = typeof WORDS[number]
 /** What the handheld is printed in. Sand to begin with; the rest are earned. */
-export const SHELLS = ['sand', 'sea', 'coral', 'leaf', 'night'] as const
+export const SHELLS = ['sand', 'sea', 'coral', 'leaf', 'night', 'wood', 'silk', 'glow', 'brass'] as const
 export type Shell = typeof SHELLS[number]
 
 export interface Buttons {

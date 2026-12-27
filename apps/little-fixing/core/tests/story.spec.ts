@@ -1,6 +1,6 @@
 import type { Line, Save, Scene, Who } from '../src'
 import { describe, expect, it } from 'vitest'
-import { aCopy, announcements, aThing, AWAY_JOBS, awayPlaces, bigDays, chapterStories, chats, customers, everyPart, fill, find, houseSteps, idle, LONGEST_LINE, noteFor, orderNotes, partWords, placeSets, playScene, scenes, theLight, told, village, villageCustomers, villageOfPerson, villageStories } from '../src'
+import { aCopy, announcements, aThing, AWAY_JOBS, awayPlaces, bigDays, chapterStories, chats, customers, everyPart, EVERYTHING, fill, find, houseSteps, idle, LONGEST_LINE, noteFor, orderNotes, partWords, placeSets, playScene, scenes, theLight, told, village, villageCustomers, villageOfPerson, villageStories } from '../src'
 import { everywhere, fitted, printers, saveWith } from './save-with'
 import { script } from './story-script'
 
@@ -367,8 +367,8 @@ describe('the scenes', () => {
 
   it('all have their day', () => {
     // 1. Set up: a finished village, thanked for all of it, on a Tuesday at noon and in the evening, for the scenes that are left by then. The one after the party is for after the party, and the ones about the gate and about the top of the mountain are for before anybody has made it up
-    // Those of The Other Light are played one after another in `other-light.spec.ts`.
-    const rare = [...chapterStories['other-light']!.scenes.map(({ id }) => id), 'after-the-housewarming', 'about-a-gate', 'about-the-top', 'first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram']
+    // Those of The Other Light are played one after another in `other-light.spec.ts`, and the one at your gate, for when there is nothing left at all, in `book.spec.ts`.
+    const rare = [...chapterStories['other-light']!.scenes.map(({ id }) => id), 'after-the-housewarming', 'about-a-gate', 'about-the-top', 'first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram', EVERYTHING]
     const save = { ...theEnd('after-the-housewarming'), day: 44, minute: 21 * 60, rewards: [...houseSteps, ...placeSets].map(({ reward }) => reward) }
     const noon = { ...save, minute: 12 * 60 }
 
