@@ -2,13 +2,10 @@ import type { Slip } from '../src/rules/deliveries'
 import { describe, expect, it } from 'vitest'
 import { orderPlaced, whenItIs } from '../src/play/ordering'
 import { sleepsInUntil } from '../src/play/sleeping-in'
-import { wake } from '../src/play/waking'
 import { whatsOn } from '../src/play/whats-on'
 import { passTime, sleep } from '../src/rules/day'
 import { CABLE_POST, comesAt, onTheStep, PATS_VAN, placeOrder } from '../src/rules/deliveries'
 import { village } from '../src/rules/village'
-import { scenes } from '../src/story/scenes'
-import { cableCame } from '../src/story/told'
 import { saveWith } from './save-with'
 
 /** The day after Great Wobbling stood still, with money for three spools. */
@@ -54,19 +51,18 @@ describe('post by cable car', () => {
     expect(words).toEqual(['this evening', 'tomorrow evening', 'on Sunday evening'])
   })
 
-  it('is there while the day goes by, and tells you in the morning if you had gone to bed first', () => {
-    // 1. Set up: an order in at ten, and one put in at half past five, a day before you go to bed early
+  it('comes while the day goes by, always before you can go to bed, so nobody has to tell you in the morning', () => {
+    // 1. Set up: an order in at ten, and the first minute that the bed will have you
     const save = placeOrder(village, rewarded, THREE)
-    const late = placeOrder(village, { ...rewarded, minute: 1050 }, THREE)
+    const bedtime = 20 * 60
 
-    // 2. Do one thing: let the first day run on to five past seven, and go to bed at six on the evening the second one is due
+    // 2. Do one thing: let the day run on to five past seven, and try the bed a minute after it was due and a minute before eight
     const evening = passTime(village, save, 545)
-    const early = { ...late, day: 61, minute: 1080, seen: [...late.seen, ...scenes.map(({ id }) => id)] }
-    const morning = wake(village, early, sleep(village, early), 'slept')
+    const early = [19 * 60 + 1, bedtime - 1].map(minute => sleep(village, { ...evening, minute }).day)
 
-    // 3. Check: one is on the step by itself, and the other is there when you wake up, and says how it came
+    // 3. Check: it is on the step, and you are still up
     expect(onTheStep(evening)).toHaveLength(1)
-    expect(morning.says).toContainEqual(cableCame[0])
+    expect(early).toEqual([60, 60])
   })
 
   it('is worth getting up for on the day it comes', () => {

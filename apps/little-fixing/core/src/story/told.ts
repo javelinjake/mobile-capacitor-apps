@@ -198,8 +198,6 @@ export function orderedByCable(when: string): Line[] {
 
 /** As you wake up, and the van has been. */
 export const vanCame: Line[] = [tell('The van’s been. There’s a parcel on your step.')]
-/** Or you went to bed before it got there. */
-export const cableCame: Line[] = [tell('A basket came over the hill last night. There’s a parcel on your step.')]
 
 /** Pat says it every time. */
 export const spare: Line[] = [pat('Oh, take that. I’ve one going spare.')]
