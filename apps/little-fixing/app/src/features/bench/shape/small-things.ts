@@ -36,7 +36,14 @@ const sandwich: Look = (across, down) => {
   return down < 0.44 ? INK.G! : down < 0.58 ? INK.k! : INK.J!
 }
 
-const LOOKS: Record<string, Look> = { 'a ticket': ticket, 'Arthur’s hat': cap, 'a sandwich': sandwich }
+/** A house brick, with the dip in the top that the mortar goes in. */
+const brick: Look = (across, down) => {
+  if (down < 0.34)
+    return across > 0.24 && across < 0.76 && down > 0.12 && down < 0.26 ? INK.r! : INK.O!
+  return down > 0.86 ? INK.r! : INK.R!
+}
+
+const LOOKS: Record<string, Look> = { 'a ticket': ticket, 'Arthur’s hat': cap, 'a sandwich': sandwich, 'a brick': brick }
 /** A plain card, for something nobody has drawn yet. */
 const plain: Look = (across, down) => across + down < 1 ? INK.E! : INK.w!
 

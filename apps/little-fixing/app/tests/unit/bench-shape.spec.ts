@@ -82,8 +82,8 @@ describe('the squared paper on the mat', () => {
     // 2. Do one thing: look for any with no picture
     const missing = beside.filter(name => !isThingDrawn(name))
 
-    // 3. Check: a ticket, a hat and a sandwich, and all of them drawn
-    expect(beside).toHaveLength(3)
+    // 3. Check: a ticket, a hat, a sandwich and a brick, and all of them drawn
+    expect(beside).toHaveLength(4)
     expect(missing).toEqual([])
   })
 

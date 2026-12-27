@@ -94,8 +94,8 @@ describe('the bench in your room', () => {
     // 2. Do one thing: look at the bench
     const looks = saves.map(save => lookOf(BENCH.room, BENCH.id, save))
 
-    // 3. Check: nothing, an empty bench, the toaster, the toaster with bits beside it, and three screws in the jar
-    expect(looks).toEqual([null, '/0/0', 'toaster/0/0', 'toaster/1/0', `/0/${levelOf(3)}`])
+    // 3. Check: nothing, an empty bench, the toaster, the toaster with bits beside it, and three screws in the jar. The puzzle tin isn’t there before the light
+    expect(looks).toEqual([null, '/0/0/0', 'toaster/0/0/0', 'toaster/1/0/0', `/0/${levelOf(3)}/0`])
   })
 
   it('has a jar that shows the very first screw, and is full when all twelve are done', () => {
