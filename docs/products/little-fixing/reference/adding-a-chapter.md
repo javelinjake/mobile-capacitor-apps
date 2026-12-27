@@ -60,6 +60,10 @@ The mat is just inside your front door. One page reads a letter of any kind, and
 - **From away and the postcards** are two such kinds, in `rules/away.ts` and `story/away/`. To add a place that writes, add its job to `rules/parts/away.json`, its board or drawing if it has one, a line in `story/away/places.ts`, its words in `story/away/jobs-two.ts`, an icon, and a picture in the app's `world/art/postcards.ts`, and put `letters` in `rules/away.json` up by one. `check` says what is missing. Adding one changes which letter comes next for people who have been round already, and nothing they have.
 - A letter that this version of the game does not know is dropped when a save opens, and the save is fine.
 
+## The book
+
+The page that adds everything up counts a new chapter by itself, and its jobs if they are in a village. For somebody who had filled it in, it says "There's more now" until they have done the new part, and then everybody comes to the gate again. The Playtest page has a village for it. Something of a new kind is one line in `bookRows` (`rules/book.ts`) and its words in `story/book.ts`. It must be something that can always still be done, whatever order somebody plays in: `tests/simulate-book.spec.ts` has a robot fill in the whole book, and its player in `simulate/kinds.ts` has to know how to do the new thing.
+
 ## Then
 
 1. Play it. Every picture before and after, upright and sideways, by day and after dark, with "Steady lights" on and off, by thumb and by keyboard. Read all of it out loud.
