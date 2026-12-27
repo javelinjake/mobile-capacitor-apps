@@ -59,6 +59,7 @@ To add a moment:
 1. Give it a line in `src/features/playtest/moments.ts`: an id, a name and what to try there.
 2. Say in `tests/unit/playtest/promises.ts` what has to be true of the village, read from the rules (`shown => shown.room === 'pier' && canPlay(village, shown.save, 'claw')`). The first time that is so, the robot's village is written down.
 3. Put its id under the robot that gets there, in `tests/unit/playtest/stories.ts`. If none is ever there at the right time, `FROM_THERE` in the same file plays on by hand from somewhere it is. `on-foot.ts` beside it goes to a room at a time of day and stands at something there without pressing A. `FROM_THERE` already has every big day in the calendar, so a new one needs only the other three.
+   A morning years on, that no robot could walk to, is played by the rules alone: `the-book.ts` beside them does all of the book that way.
 4. Run the command above. The page puts it in the right month by itself.
 
 A store build needs two things from outside, both in `.env.example`:

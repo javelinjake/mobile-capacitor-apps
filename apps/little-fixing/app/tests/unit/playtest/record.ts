@@ -10,6 +10,7 @@ import { playerOf } from '../play'
 import { createRobot } from '../robot'
 import { PROMISES } from './promises'
 import { FROM_THERE, STORIES } from './stories'
+import { playTheBook } from './the-book'
 
 /**
  * Not a test: it plays the game and writes down the villages the Playtest page skips to, which takes a minute or two.
@@ -60,6 +61,14 @@ it.each(Object.entries(STORIES))('%s', { timeout: WHOLE_GAME }, (_, { robot: opt
     player.pass(4)
   }
   expect(wanted()).toEqual([])
+})
+
+it('the book', { timeout: WHOLE_GAME }, () => {
+  for (const [id, kept] of Object.entries(playTheBook(SEED))) {
+    if (!PROMISES[id as MomentId](open(kept).getShown()))
+      throw new Error(`“${id}” did not come true`)
+    found.set(id as MomentId, kept)
+  }
 })
 
 it('writes them down', async () => {

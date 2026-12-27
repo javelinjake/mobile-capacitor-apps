@@ -2,7 +2,7 @@ import type { Plan, Save } from '../src'
 import { describe, expect, it } from 'vitest'
 import { ahead, amountsFor, arePlansOut, atTheBoard, atThePlan, boxForPlan, choosePlan, decodeSave, doorTowards, fillForMe, intoYourBag, isBuilt, isFree, layOut, morningBoxes, newSave, pegOut, planBoxes, plans, planToSeeTo, planWords, press, printsFor, printsInYourBag, putIn, putInto, ROOM_OF_PLAN, rooms, runPrinters, sleep, soFarOn, stageOfPlan, startPlate, talkTo, tallyOfPlans, tinyOnes, tinyPlaces, village, villages, wake } from '../src'
 import { afterTheLight } from './other-light-player'
-import { allPlans, boxOf, plenty, printers } from './save-with'
+import { allPlans, boxOf, plenty, printers, withDrawings } from './save-with'
 
 const NAME = 'A plan'
 /** The morning after the light, with money, plastic and a good few printers. */
@@ -346,7 +346,7 @@ describe('a stored village', () => {
     const half = begun(vane, morning({ plans: { bench: allPlans('half').bench! } }))
     const laid = layOut(village, half, fillForMe(village, half, boxForPlan(half, bench), 'small'))
     const printing = startPlate(village, laid, 'printer-1', laid.plates[0]!.id)
-    const save = layOut(village, printing, fillForMe(village, printing, boxForPlan(printing, vane), 'small'))
+    const save = withDrawings(layOut(village, printing, fillForMe(village, printing, boxForPlan(printing, vane), 'small')))
 
     // 2. Do one thing: store it and open it
     const after = opened(save)

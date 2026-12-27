@@ -1,39 +1,43 @@
-import { readdirSync, readFileSync } from 'node:fs'
+import type { Shell } from '@/lib/prefs'
+import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { contrastRatio } from '@ld/utils/color/contrast'
 import { describe, expect, it } from 'vitest'
+import { SHELLS } from '@/lib/prefs'
 
 const ASSETS = join(import.meta.dirname, '../../src/assets')
-const styles = readdirSync(ASSETS, { recursive: true, encoding: 'utf8' }).filter(file => file.endsWith('.css')).map(file => readFileSync(join(ASSETS, file), 'utf8'))
-const PLUM = '#2A1F3D'
+const [shared, base, fromTheBook] = ['shared.css', 'base.css', 'pages/book.css'].map(file => readFileSync(join(ASSETS, file), 'utf8')) as [string, string, string]
 
-/** How bright a colour is, from 0 to 1, going by how bright it looks. */
-function brightness(hex: string): number {
-  const [red, green, blue] = [1, 3, 5].map(at => Number.parseInt(hex.slice(at, at + 2), 16) / 255).map(part => part <= 0.04045 ? part / 12.92 : ((part + 0.055) / 1.055) ** 2.4)
-  return 0.2126 * red! + 0.7152 * green! + 0.0722 * blue!
-}
-
-function contrast(one: string, other: string): number {
-  const [dark, light] = [brightness(one), brightness(other)].sort((a, b) => a - b)
-  return (light! + 0.05) / (dark! + 0.05)
-}
-
-/** Each plastic the handheld can be printed in, with every colour that words on it can lie over. */
-const shells = styles.flatMap(css => [...css.matchAll(/\[data-shell="(\w+)"\] \{([^}]+--color-shell:[^}]+)\}/g)]).map(([, name, inside]) => ({
-  name: name!,
-  ink: inside!.match(/--color-shell-ink: (#\w{6})/)?.[1] ?? PLUM,
-  under: [...inside!.matchAll(/--color-shell(?:-line|-shade|-light)?: (#\w{6})/g)].map(([, hex]) => hex!),
-}))
+const coloursIn = (rules: string) => Object.fromEntries([...rules.matchAll(/--color-([\w-]+): (#[0-9A-F]{6})/gi)].map(([, name, colour]) => [name!, colour!]))
+/** What one of them changes. */
+const ownColours = (shell: Shell) => coloursIn((base + fromTheBook).split(`[data-shell="${shell}"] {`)[1]?.split('}')[0] ?? '')
+/** On top of the words’ ink, everything there can be underneath: the plastic, its lines, and a grain or a sheen if it has one. */
+const UNDER = ['shell', 'shell-line', 'shell-shade', 'shell-light']
 
 describe('the plastics the handheld comes in', () => {
-  it('all have words you can read, on their darker lines as well as between them', () => {
-    // 1. Set up: every plastic in the style sheets
-    const names = shells.map(({ name }) => name)
+  it.each(SHELLS)('can be read on wherever the words fall: %s', (shell) => {
+    // 1. Set up: what it is made of, and what it leaves as it was
+    const own = ownColours(shell)
+    const all = { ...coloursIn(shared), ...own }
+    const under = UNDER.filter(name => !['shell-shade', 'shell-light'].includes(name) || own[name])
 
-    // 2. Do one thing: measure the words against each colour they can lie over
-    const faint = shells.flatMap(({ name, ink, under }) => under.map(hex => ({ name, hex, by: contrast(ink, hex) }))).filter(({ by }) => by < 5)
+    // 2. Do one thing: hold its words against each of them, and the letters on A and B against the buttons
+    const words = under.map(name => contrastRatio(all['shell-ink']!, all[name]!))
+    const letters = ['button-a', 'button-b'].map(name => contrastRatio('#2A1F3D', all[name]!))
 
-    // 3. Check: they were all found, and none is under five to one
-    expect(names).toEqual(expect.arrayContaining(['sea', 'coral', 'leaf', 'night']))
-    expect(faint).toEqual([])
+    // 3. Check: five to one on every one, as the style sheet says, and what letters that size need on a button
+    expect(Math.min(...words)).toBeGreaterThanOrEqual(5)
+    expect(Math.min(...letters)).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('are each a colour of their own', () => {
+    // 1. Set up: every one but sand, which is what the rest are changes to
+
+    // 2. Do one thing: see what each is mostly made of
+    const colours = SHELLS.slice(1).map(shell => ownColours(shell).shell)
+
+    // 3. Check: each has one, and no two the same, nor the same as sand
+    expect(colours).not.toContain(undefined)
+    expect(new Set([...colours, coloursIn(shared).shell]).size).toBe(SHELLS.length)
   })
 })

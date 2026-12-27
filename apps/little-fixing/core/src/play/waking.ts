@@ -103,6 +103,7 @@ function whoCame(evening: Save, morning: Save): Line[] {
   return regular && fresh.every(one => one !== null) ? broughtRound[regular.reward]! : told.vanCame
 }
 
+const FROM_THE_BOOK = ['wood', 'silk', 'glow'] as const
 const hasBeenOut = (save: Save) => villages.some(({ id }) => hasBeenTo(save, id))
 
 function somethingNew(village: Village, save: Save): Outcome {
@@ -127,5 +128,18 @@ function somethingNew(village: Village, save: Save): Outcome {
     return firstTime(save, 'lane')
   if (isAfterTheLight(save) && !save.seen.includes('first-tin'))
     return firstTime(save, 'tin')
+  const plastic = newestFromTheBook(save)
+  if (plastic)
+    return plastic
   return save.boxes.length > 0 ? firstTime(save, 'order') : { save, says: [] }
+}
+
+/** A plastic that the book has given you. Whoever has earned two in one go hears about the better one. The last of them is Pat’s news, and not the bed’s. */
+function newestFromTheBook(save: Save): Outcome | null {
+  const mine = FROM_THE_BOOK.filter(id => save.seen.includes(`shell-${id}`))
+  const newest = mine.at(-1)
+  if (!newest || save.seen.includes(`first-${newest}`))
+    return null
+  const { save: after, says } = firstTime(save, newest)
+  return { save: { ...after, seen: [...new Set([...after.seen, ...mine.map(id => `first-${id}`)])] }, says }
 }

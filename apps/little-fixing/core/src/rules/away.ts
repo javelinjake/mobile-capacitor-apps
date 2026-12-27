@@ -25,6 +25,13 @@ export const LETTERS_IN_A_LAP = laps.letters
 /** The jobs, in the order they come. */
 export const AWAY_JOBS: readonly string[] = away.map(({ id }) => id)
 const JOBS = new Set(AWAY_JOBS)
+/** How many there are with any that came with an update: one place for each, and one postcard to have from it. */
+export const LETTERS_THERE_ARE = AWAY_JOBS.length
+/**
+ * Any past the first twenty-four came with an update, and are numbered from here, in a row of their own. So the number of a
+ * letter somebody has had means what it always did, and a new one is really new to everybody.
+ */
+export const ADDED_SINCE = 1_000_000
 export const isFromAway = (part: string): boolean => JOBS.has(part)
 
 /** How something came out, as whoever gets it would see it. */
@@ -45,6 +52,10 @@ export interface AwayLetter {
 
 /** The first letter is number one, and there is no last. */
 export function awayLetter(number: number): AwayLetter {
+  if (number > ADDED_SINCE) {
+    const index = laps.letters + number - ADDED_SINCE - 1
+    return { number, lap: 0, job: AWAY_JOBS[index]!, place: index, writer: 0, cause: 0, reply: 0 }
+  }
   const [lap, position] = [Math.floor((number - 1) / laps.letters), (number - 1) % laps.letters]
   return {
     number,
@@ -62,7 +73,8 @@ export function awayLetter(number: number): AwayLetter {
 const AWAY = 'away'
 const POSTCARD = 'postcard'
 
-const isNumber = (words: string | undefined) => words !== undefined && /^[1-9]\d*$/.test(words)
+/** Of a letter that there is. One that came with a newer version of the game than this is not. */
+const isNumber = (words: string | undefined) => words !== undefined && /^[1-9]\d*$/.test(words) && Number(words) <= ADDED_SINCE + LETTERS_THERE_ARE - laps.letters
 
 /** A postcard’s own words for itself: which letter it answers, how the thing came out, and which go it was. */
 export interface Postcard { letter: AwayLetter, arrived: Arrived, go: number }
@@ -88,13 +100,13 @@ export function postcardsRead({ letters }: Letters): Postcard[] {
 /** Everybody who has had something back from you that works, for the book and anybody else who counts. */
 export const mendedAway = (save: Letters): number => postcardsRead(save).filter(({ arrived }) => arrived !== 'wrong').length
 
-/** The wall in your room: a place for each of the twenty-four, with the last postcard from there on it, or nothing yet. */
+/** The wall in your room: a place for each of them, with the last postcard from there on it, or nothing yet. */
 export function postcardWall(save: Letters): (Postcard | null)[] {
   const read = postcardsRead(save)
-  return Array.from({ length: laps.letters }, (_, place) => read.findLast(({ letter }) => letter.place === place) ?? null)
+  return Array.from({ length: LETTERS_THERE_ARE }, (_, place) => read.findLast(({ letter }) => letter.place === place) ?? null)
 }
 
-/** How many of the twenty-four places have one up. */
+/** How many of the places have one up. */
 export const postcardsUp = (save: Letters): number => postcardWall(save).filter(one => one !== null).length
 
 /** The letter that a job in the notebook goes with: the last that sent it. */
@@ -110,6 +122,14 @@ function openNow(save: Save) {
     + save.posted.filter(({ card }) => readPostcard(card)?.arrived === 'wrong').length
 }
 
+/** The first time round, then any that have been added since, once each, and then round again for ever. */
+function nextNumber(save: Letters): number {
+  const come = numbersCome(save)
+  const round = come.filter(number => number <= ADDED_SINCE).length
+  const added = AWAY_JOBS.slice(laps.letters).map((_, index) => ADDED_SINCE + index + 1).find(number => !come.includes(number))
+  return round >= laps.letters && added ? added : round + 1
+}
+
 /**
  * One a week, on the Monday, or on the next morning with room for it. Two waiting to be mended is plenty for anybody, so
  * there is not another until one of those has gone.
@@ -119,7 +139,7 @@ export const fromAway: LetterKind = {
   due: (_village, save) => {
     const [light, monday] = [dayOfTheLight(save), mondayOf(save.day)]
     const hasCome = save.letters.some(({ id, day }) => aboutWhat(id).kind === AWAY && day >= monday)
-    const next = awayLetter(numbersCome(save).length + 1)
+    const next = awayLetter(nextNumber(save))
     const isOut = save.asked.includes(next.job) || save.posted.some(({ card }) => readPostcard(card)?.letter.job === next.job)
     return light === null || monday <= light || hasCome || isOut || openNow(save) >= mostOpen ? [] : [String(next.number)]
   },

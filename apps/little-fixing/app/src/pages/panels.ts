@@ -5,6 +5,7 @@ import { BedtimePanel } from './BedtimePanel'
 import { BenchPanel } from './BenchPanel'
 import { BigDayPanel } from './BigDayPanel'
 import { BoardPanel } from './BoardPanel'
+import { BookPanel } from './BookPanel'
 import { ClawPanel } from './ClawPanel'
 import { ControlsPanel } from './ControlsPanel'
 import { CounterPanel } from './CounterPanel'
@@ -81,6 +82,7 @@ export const PAGES: { [Kind in PageKind]: { room: PageRoom, Page: (props: PagePr
   'postcards': { room: 'whole', Page: PostcardsPanel },
   'daily': { room: 'whole', Page: DailyPanel },
   'light': { room: 'whole', Page: LightPanel },
+  'book': { room: 'side', Page: BookPanel },
   'story': { room: 'side', Page: StoryPanel },
   ...playtestPage,
 }

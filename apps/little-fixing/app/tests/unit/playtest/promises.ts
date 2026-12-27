@@ -1,7 +1,7 @@
-import type { AreaId, Month, Save, SkillId, Target } from '@ld/little-fixing-core'
+import type { AreaId, BookShell, Month, Save, SkillId, Target } from '@ld/little-fixing-core'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { ahead, bigDayToDo, BOAT_IN, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, doorOn, findPlan, FOR_THE_SKERRY, GAMES, goesRound, halfDone, hasBeenTo, hasMetMerrin, hasStrap, howItSuits, isAllPutRight, isDone, isForJob, isMerrinHere, isMorwennaDriving, isOver, isPartyOn, isPutRight, isStandingStill, isTideOut, kerb, landsProperly, lyingOn, messageWaiting, moneyToFind, monthOf, nextToSettle, onTheStep, openPitch, ownPrinters, partsOf, PARTY, plasticToFinish, printsInYourBag, printsToFind, properlyDark, puzzlesDone, readyFor, rooms, stageOfPlan, tallyOfPlans, targetOn, toGive, underWay, unread, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot, wishers } from '@ld/little-fixing-core'
+import { ahead, bigDayToDo, BOAT_IN, book, bookShells, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, doorOn, EVERYTHING, findPlan, FOR_THE_SKERRY, GAMES, goesRound, halfDone, hasBeenTo, hasMetMerrin, hasStrap, howFull, howItSuits, isAllPutRight, isBookOut, isDone, isEverybodyAtTheGate, isForJob, isMerrinHere, isMorwennaDriving, isOver, isPartyOn, isPutRight, isStandingStill, isTideOut, kerb, landsProperly, lyingOn, messageWaiting, moneyToFind, monthOf, nextToSettle, onTheStep, openPitch, ownPrinters, partsOf, PARTY, plasticToFinish, printsInYourBag, printsToFind, properlyDark, puzzlesDone, readyFor, rooms, stageOfPlan, tallyOfPlans, targetOn, toGive, underWay, unread, village, villageOf, villages, waitingAtHome, whatIsNext, whereIs, whoIsIn, whyNot, wishers } from '@ld/little-fixing-core'
 
 const EVENING = 17 * 60
 const LATE = 21 * 60
@@ -79,6 +79,12 @@ function atSomethingBroken(shown: Shown): boolean {
   return target !== null && 'thing' in target && target.thing.use.kind === 'part' && target.thing.use.part === waitingAtHome(village, shown.save)
 }
 
+/** A thing or two short of the first plastic out of the book. */
+function nearlyAQuarter({ save, line, page, isRiding }: Shown): boolean {
+  const [{ at, isYours }] = bookShells(village, save) as [BookShell]
+  return isBookOut(save) && line === null && page === null && !isRiding && !isYours && at - book(village, save).done <= 2
+}
+
 /** They are here, Bex has not shown you round yet, and you are facing somebody you have not said hello to. */
 function atTheParty({ save, room, at, facing, hint }: Shown): boolean {
   const { x, y } = ahead(at, facing)
@@ -140,6 +146,9 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'boat': shown => isFirstThing(shown) && shown.save.seen.includes(BOAT_IN) && !hasMetMerrin(shown.save) && shown.save.carrying.some(isForJob(FOR_THE_SKERRY)),
   'april': beginsIn('April'),
   'friday': shown => isFirstThing(shown) && hasMetMerrin(shown.save) && isMerrinHere(shown.save),
+  'nearly-a-quarter': nearlyAQuarter,
+  'all-of-it': shown => isFirstThing(shown) && howFull(village, shown.save) === 'full' && isEverybodyAtTheGate(shown.save) && !shown.save.seen.includes(EVERYTHING),
+  'more-now': shown => isFirstThing(shown) && howFull(village, shown.save) === 'more-now' && bookShells(village, shown.save).every(({ isYours }) => isYours),
   'mending-morning': readyForTheDay('mending-morning'),
   'long-table': readyForTheDay('long-table'),
   'fete': readyForTheDay('fete'),

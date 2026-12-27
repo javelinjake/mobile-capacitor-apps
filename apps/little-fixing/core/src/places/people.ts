@@ -3,6 +3,7 @@ import type { Save, Village, Who } from '../rules/types'
 import type { RoomId, Standing, Stay } from './types'
 import { AWAY_JOBS } from '../rules/away'
 import { bigDayFor } from '../rules/big-day-prints'
+import { isEverybodyAtTheGate } from '../rules/book'
 import { helpers } from '../rules/helpers'
 import { find } from '../rules/items'
 import { asksToday, canGo, isForJob } from '../rules/jobs'
@@ -14,6 +15,7 @@ import { partWords } from '../story/parts'
 import { scenes } from '../story/scenes'
 import { isNightOfTheLight, isRedBoatOut, wrenIsAsleep } from '../story/when'
 import { placeAtTheBigDay } from './big-days'
+import { atYourGate } from './gate'
 import { partyPlaces } from './party'
 import { rooms } from './rooms'
 import { isIn } from './things'
@@ -214,7 +216,9 @@ export function whereIs(village: Village, save: Save, who: Who, here?: RoomId): 
   const calls = [...waitsForTheLight(village, save, who), ...onStage(village, save, who), ...cameToWatch(village, save, who)]
   // Everybody you know is round at yours, and nobody you do not.
   const party = who !== 'Bex' && isPartyOn(save) && couldHaveMet(save, who) ? partyPlaces[who] : undefined
-  const called = calls.find(({ room }) => room === here) ?? party ?? calls[0]
+  // Nobody is left out: by then there is not one of them you have not met.
+  const gate = isEverybodyAtTheGate(save) ? atYourGate(who) : undefined
+  const called = calls.find(({ room }) => room === here) ?? party ?? gate ?? calls[0]
   if (called)
     return called
   if (isAway[who]?.(save, village))

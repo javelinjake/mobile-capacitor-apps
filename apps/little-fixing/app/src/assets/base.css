@@ -24,6 +24,7 @@
 @import "./pages/light.css";
 @import "./pages/plans.css";
 @import "./pages/phone.css";
+@import "./pages/book.css";
 @import "./pages/title.css";
 @import "./pages/ending.css";
 @import "./pages/larger-words.css";
@@ -33,7 +34,7 @@
 @source "../../../../../packages/pwa/src";
 
 @layer components {
-  /* The other four plastics it can be printed in. Plum passes 5:1 on all of them, and cream on Night. */
+  /* The other plastics it can be printed in. Plum passes 5:1 on all of them, and cream on Night. The four out of the book are in pages/book.css. */
   [data-shell="sea"] {
     --color-shell: #6C9FD2;
     --color-shell-line: #6799CC;
@@ -69,7 +70,7 @@
   /* Layer lines, as a printer leaves them. */
   .lf-shell {
     background-color: var(--color-shell);
-    background-image: repeating-linear-gradient(to bottom, var(--color-shell-line) 0 3px, var(--color-shell) 3px 6px);
+    background-image: var(--lf-shine, none), repeating-linear-gradient(to bottom, var(--color-shell-line) 0 3px, var(--color-shell) 3px 6px);
   }
 
   .lf-frame {
