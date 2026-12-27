@@ -410,6 +410,10 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     const to = !goesDownTheLine && wanted && 'thing' in wanted && wanted.thing === 'railcar' ? null : wanted
     if (words.includes('backpack'))
       list = ['backpack', ...list]
+    // Enough for one plate may not be enough for the box. Whoever is sent to a counter for some comes away with it.
+    const short = village.plastics.find(({ id }) => words.startsWith(`You need more ${id} `))
+    if (short)
+      list = [...new Set([...list, short.id])]
     const isAtThePrinter = to && 'thing' in to && rooms[to.room].things.find(({ id }) => id === to.thing)!.use.kind === 'printer'
     diary.push(`${now.day} ${Math.floor(now.minute / 60)}h ${shown().room} £${now.cash}: ${words}`)
     const buy = errand()
