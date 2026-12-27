@@ -46,13 +46,25 @@ export function deedsFor(village: Village, save: Save, who: Who): Deed[] {
   ]
 }
 
+/** Something somebody could say, and what it is about, which is all that is kept of it. */
+export interface Remark {
+  about: string
+  words: string
+}
+
 /**
- * Which of the things they could say it is this year. They are in an order of the village’s own, and go through it a year
- * at a time, so nobody says the same thing twice until they have said it all. What is true of anybody comes last.
+ * Which of the things they could say it is this year. They are in an order of the village’s own, with what is true of
+ * anybody last, and it is the first of them that they have never said, whatever you have mended since. Once they have said
+ * it all, it is whichever they said longest ago. Asked again on the same night, it is what they have just told you.
  */
-export function thisYears<Thing>(save: Pick<Save, 'seed' | 'day'>, who: Who, deeds: readonly Thing[], ofAnybody: readonly Thing[]): Thing {
+export function thisYears(save: Pick<Save, 'seed' | 'day' | 'bigDays'>, who: Who, deeds: readonly Remark[], ofAnybody: readonly Remark[]): Remark {
   const inOrder = [...bigDayDice({ seed: save.seed, day: 1 }, 'longest-night', who).shuffle([...deeds]), ...ofAnybody]
-  return inOrder[(yearOf(save.day) - 1) % inOrder.length]!
+  const { told, said } = save.bigDays['longest-night'] ?? {}
+  const before = said?.[who] ?? []
+  const hasSaidIt = told?.year === yearOf(save.day) && told.who.includes(who)
+  const justNow = hasSaidIt && inOrder.find(({ about }) => about === before.at(-1))
+  const longAgo = Math.min(...inOrder.map(({ about }) => before.indexOf(about)))
+  return justNow || inOrder.find(({ about }) => before.indexOf(about) === longAgo)!
 }
 
 /** How it ends: on the hill, with the light going round, or under the tree. And whether you have ever met Ida. */

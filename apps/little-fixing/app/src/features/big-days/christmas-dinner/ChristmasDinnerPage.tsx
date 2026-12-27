@@ -14,7 +14,7 @@ import { stepThrough } from '../step-through'
 import { useKeptFocus } from '../use-kept-focus'
 import { useSprings } from '../use-springs'
 import { Answers } from './Answers'
-import { burst, comesIn, CRIES, HINTS, lightsOut, longestOf, offered, partyWords, PULLING, reacts, reads, tally, TITLE } from './words'
+import { burst, comesIn, CRIES, hint, lightsOut, longestOf, offered, partyWords, PULLING, reacts, reads, tally, TITLE } from './words'
 
 type Ending = christmasGame.Ending
 
@@ -83,7 +83,7 @@ export function ChristmasDinnerPage({ save, brought, style, isCalm, soFar, done,
   }
   function ask() {
     setHints(hints + 1)
-    setSaying(HINTS[hints % HINTS.length]!)
+    setSaying(hint(cracker, hints))
     haptics.tick('light')
     sound.play('page')
   }

@@ -1,4 +1,4 @@
-import type { Deed } from '../../games/longest-night'
+import type { Deed, Remark } from '../../games/longest-night'
 import type { Save, Village, Who } from '../../rules/types'
 import type { Line } from '../types'
 import type { ToYou } from './longest-night-people'
@@ -58,17 +58,26 @@ function about(deed: Deed, { chose, mended, neat, present }: ToYou): string | nu
   }
 }
 
+/** What something you did is called, for remembering that they have said it. */
+const nameOf = (deed: Deed) => [deed.did, 'quest' in deed ? deed.quest : 'part' in deed ? deed.part : ''].join(' ').trim()
+/** True of anybody, so there is nothing to call it but which one it is. */
+const ofAnybody = (lines: readonly string[]): Remark[] => lines.map((words, index) => ({ about: `kind ${index}`, words }))
+
 /** The one thing somebody has to say to you this year. */
-export function saysToYou(village: Village, save: Save, who: Who): string | null {
+function theirRemark(village: Village, save: Save, who: Who): Remark | null {
   const visitor = visitors[who]
   if (visitor)
-    return thisYears(save, who, [], visitor)
+    return thisYears(save, who, [], ofAnybody(visitor))
   const knows = theirs[who]
   if (!knows)
     return null
-  const said = deedsFor(village, save, who).flatMap(deed => about(deed, knows) ?? [])
-  return thisYears(save, who, said, knows.kind)
+  const deeds = deedsFor(village, save, who).flatMap((deed): Remark[] => {
+    const words = about(deed, knows)
+    return words ? [{ about: nameOf(deed), words }] : []
+  })
+  return thisYears(save, who, deeds, ofAnybody(knows.kind))
 }
+export const saysToYou = (village: Village, save: Save, who: Who): string | null => theirRemark(village, save, who)?.words ?? null
 
 /** Every one of them, for `check`: what they say about something neat, once for each thing of theirs that there is. */
 function everythingFrom(who: Who): Line[] {
@@ -132,6 +141,7 @@ export const longestNight: BigDayWords = {
   },
   toYou: {
     says: saysToYou,
+    about: (village, save, who) => theirRemark(village, save, who)?.about,
     next: 'Go round, and see who else is out',
   },
   also: {

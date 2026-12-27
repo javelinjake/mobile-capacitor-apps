@@ -149,7 +149,7 @@ export const olwen: ToYou = {
   present: 'What you gave me’s going round on the BIG WHEEL! It’s got its own seat! It’s paid for till MARCH!',
   kind: [
     'You always look UP, when you come on my pier! Everybody else looks at the prices! It’s made for looking UP!',
-    'You laughed at my joke in MAY! The one about the plaice! NOBODY’S ever! I’ve been working on another!',
+    'You laughed at my joke, the FIRST day! The one about the plaice! NOBODY’S ever! I’ve been working on another!',
   ],
 }
 

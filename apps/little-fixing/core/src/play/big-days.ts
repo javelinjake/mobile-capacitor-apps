@@ -69,7 +69,7 @@ function hasToSay(village: Village, save: Save, who: Who): { id: string, words: 
 /** Once each, and it is written down who has. */
 function toYou(village: Village, save: Save, who: Who): Outcome | null {
   const found = hasToSay(village, save, who)
-  return found && { save: hearFrom(save, found.id, who), says: [{ who, words: found.words }] }
+  return found && { save: hearFrom(save, found.id, who, bigDayWords[found.id]!.toYou!.about(village, save, who)), says: [{ who, words: found.words }] }
 }
 
 /** Everybody out there tonight who still has something to say to you. On most days there is no such thing. */

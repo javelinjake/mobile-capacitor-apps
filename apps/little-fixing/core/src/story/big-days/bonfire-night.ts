@@ -101,7 +101,7 @@ export const bonfireNight: BigDayWords = {
       },
     },
     few: {
-      inShort: 'Nobody got what they’d asked for, and everybody loved it.',
+      inShort: 'Hardly anybody got what they’d asked for, and everybody loved it.',
       says: [
         tell('Hardly anybody got what they’d asked for. They’ve all been far too busy pointing to notice.'),
         noor('In my report I’ve put “spontaneous”. I had to look it up. I’ve underlined it. I think I like it.'),

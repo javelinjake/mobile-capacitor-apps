@@ -1,6 +1,7 @@
 import type { Save } from '../src/rules/types'
 import { describe, expect, it } from 'vitest'
 import { bigDayDone, bigDayToDo, bigDayWords, longestNightGame as game, haveBeenTo, haveToldYou, scenes, setUps, stillToHear, talkBigDay, village, whereIs, whoIsIn } from '../src'
+import { hearFrom } from '../src/rules/big-day'
 import { toTheBigDay } from '../src/play/big-days'
 import { saysToYou, theirs } from '../src/story/big-days/longest-night'
 import { downTheLine, everywhere, fitted, questsOver, saveWith } from './save-with'
@@ -18,8 +19,21 @@ const night: Partial<Save> = { day: DAY, minute: OPENS + 5, open: everywhere, ha
 const didItAll = saveWith({ ...night, fitted: Object.fromEntries(Object.entries(allMended).map(([id, part]) => [id, { ...part, isNeat: true as const }])) })
 const didOneThing = saveWith({ day: DAY, minute: OPENS + 5, fitted: fitted('shelf-brackets') })
 
+/** Hears them, and comes back in a year. */
+function hearThem(save: Save, who: typeof NEIGHBOURS[number]): { words: string, nextYear: Save } {
+  const words = saysToYou(village, save, who)!
+  const heard = hearFrom(save, ID, who, bigDayWords[ID]!.toYou!.about(village, save, who))
+  return { words, nextYear: { ...heard, day: save.day + YEAR } }
+}
 /** What they say this year, and for the next forty. */
-const forYears = (save: Save, who: typeof NEIGHBOURS[number]) => Array.from({ length: 40 }, (_, year) => saysToYou(village, { ...save, day: save.day + year * YEAR }, who)!)
+function forYears(save: Save, who: typeof NEIGHBOURS[number]): string[] {
+  let now = save
+  return Array.from({ length: 40 }, () => {
+    const { words, nextYear } = hearThem(now, who)
+    now = nextYear
+    return words
+  })
+}
 /** Starts it, and hears everybody there is to hear. */
 function goRound(save: Save): Save {
   let now = talkBigDay(village, save, 'Bex')!.save
@@ -73,6 +87,34 @@ describe('what everybody says to you on the Longest Night', () => {
     expect(new Set(said.slice(0, knows)).size).toBe(knows)
   })
 
+  it('is something else next year whatever you have mended in between', () => {
+    // 1. Set up: twenty villages with half of everything mended, and all twenty people heard
+    const half = fitted(...village.parts.map(({ id }) => id).filter((_, index) => index % 2 === 0))
+    const villages = Array.from({ length: 20 }, (_, seed) => ({ ...didItAll, seed: seed + 1, fitted: half }))
+
+    // 2. Do one thing: mend the rest, and hear them all again a year later
+    const twice = villages.flatMap(save => NEIGHBOURS.map((who) => {
+      const { words, nextYear } = hearThem(save, who)
+      return { words, again: saysToYou(village, { ...nextYear, fitted: didItAll.fitted }, who) }
+    }))
+
+    // 3. Check: nobody says what they said last time
+    expect(twice.filter(({ words, again }) => words === again)).toEqual([])
+  })
+
+  it('is the same thing if you ask again that night, even once you have mended something else', () => {
+    // 1. Set up: everybody heard, by somebody with half of everything mended
+    const half = { ...didItAll, fitted: fitted(...village.parts.map(({ id }) => id).filter((_, index) => index % 2 === 0)) }
+    const first = NEIGHBOURS.map(who => saysToYou(village, half, who))
+    const heard = NEIGHBOURS.reduce<Save>((save, who) => hearFrom(save, ID, who, bigDayWords[ID]!.toYou!.about(village, save, who)), half)
+
+    // 2. Do one thing: mend the rest before looking at the tree again
+    const again = NEIGHBOURS.map(who => saysToYou(village, { ...heard, fitted: didItAll.fitted }, who))
+
+    // 3. Check: every lamp still says what was said
+    expect(again).toEqual(first)
+  })
+
   it('is only ever about something you did', () => {
     // 1. Set up: the same village mended neatly and not so neatly, with and without a present, and every quest answered the first way
     const [neat, rough] = [didItAll, { ...didItAll, fitted: allMended }]
@@ -109,7 +151,11 @@ describe('what everybody says to you on the Longest Night', () => {
 
   it('goes in an order of the village’s own, with what is true of anybody at the end', () => {
     // 1. Set up: three things you did, and one that anybody could be told, in twenty villages
-    const orders = Array.from({ length: 20 }, (_, seed) => [0, 1, 2, 3, 4].map(year => thisYears({ seed: seed + 1, day: DAY + year * YEAR }, 'Pat', ['one', 'two', 'three'], ['anybody'])))
+    const remark = (about: string) => ({ about, words: about })
+    const orders = Array.from({ length: 20 }, (_, seed) => [0, 1, 2, 3, 4].reduce<string[]>((said, year) => {
+      const bigDays = { [ID]: { year, said: { Pat: said.slice(-4) } } }
+      return [...said, thisYears({ seed: seed + 1, day: DAY + year * YEAR, bigDays }, 'Pat', ['one', 'two', 'three'].map(remark), [remark('anybody')]).about]
+    }, []))
 
     // 2. Do one thing: look at what comes first and what comes fourth
     const [firsts, fourths] = [new Set(orders.map(([first]) => first)), new Set(orders.map(years => years[3]))]

@@ -64,7 +64,7 @@ export function LongestNightPage({ save, brought, style, isCalm, soFar, done, le
     sound.play('longest-top')
   }
   function lightTheFirst() {
-    soFar({ went: 'early', told: host })
+    soFar({ went: 'early', told: host, about: bigDayWords[ID]!.toYou!.about(village, save, host) })
     setStage('lamps')
     setLooked(host)
     setPicked('round')

@@ -33,12 +33,14 @@ export const reacts = ({ who, joke }: Cracker, ending: Ending) => `${who}: ${jok
 /** What the whole table says, in one word, over everybody’s heads. */
 export const CRIES: Record<Ending, string> = { groan: 'Ohhhh', sense: 'Hm', odd: 'Eh?' }
 
-/** She has never needed asking twice, but you can. */
-export const HINTS = [
+/** What Wren says when you ask her. The third time, it gets out. */
+const HINTS = [
   'Wren: It’s the WORST one! It’s ALWAYS the worst one!',
   'Wren: Which one makes your face go funny? It’s that one!',
-  'Wren: I KNOW it! I’m not allowed to say! I’m going to have to go under the table!',
 ]
+const PLACES = ['TOP', 'MIDDLE', 'BOTTOM'] as const
+const gotOut = (place: typeof PLACES[number]) => `Wren: It’s the ${place} one! I SAID it! I wasn’t going to say it! I’m going to live under the table!`
+export const hint = ({ endings }: Cracker, asked: number) => HINTS[asked] ?? gotOut(PLACES[endings.indexOf('groan')]!)
 
 export const answerWords = (joke: christmasGame.JokeId, ending: Ending) => jokes[joke].ends[ending]
 export const LONGEST_ANSWER = theLongest(Object.values(jokes).flatMap(({ ends }) => Object.values(ends)))
@@ -70,6 +72,7 @@ export function longestOf(crackers: readonly Cracker[]): string[] {
   return theLongest([
     ...PULLING,
     ...HINTS,
+    ...PLACES.map(gotOut),
     ...pudding(),
     ...crackers.flatMap((cracker, at) => [offered(cracker.who, at), burst(cracker), reads(cracker), ...(['groan', 'sense', 'odd'] as const).map(ending => reacts(cracker, ending))]),
   ])

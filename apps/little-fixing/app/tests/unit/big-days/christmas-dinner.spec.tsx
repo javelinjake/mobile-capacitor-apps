@@ -143,6 +143,24 @@ describe('the page for Christmas dinner', () => {
     expect(page.shown().save.bigDays[ID]).toBeUndefined()
   })
 
+  it('has Wren give it away by the third time you ask her', () => {
+    // 1. Set up: a joke has been read out
+    const page = opened()
+    pullOne()
+    const { joke, endings } = crackersOf(page)[0]!
+
+    // 2. Do one thing: ask her three times, and then answer the one she says
+    press('Ask Wren')
+    press('Ask Wren')
+    press('Ask Wren')
+    const place = ['TOP', 'MIDDLE', 'BOTTOM'].findIndex(where => says()!.includes(where))
+    press(jokes[joke].ends[endings[place]!])
+
+    // 3. Check: it was the bad one
+    expect(endings[place]).toBe('groan')
+    expect(says()).toContain(jokes[joke].says.groan)
+  })
+
   it('lets you go when you like, and the rest of them are pulled for you at tea time', () => {
     // 1. Set up: two crackers in
     const page = opened()

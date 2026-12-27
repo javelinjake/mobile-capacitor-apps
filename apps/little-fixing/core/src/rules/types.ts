@@ -298,6 +298,8 @@ export interface BigDaySoFar {
   heard?: number
   /** Everybody who has said the one thing they had to say to you, and the year it was. */
   told?: { year: number, who: Who[] }
+  /** What each of them has told you about, in every year there has been, the latest last. It is how nobody says a thing twice while there is something else. */
+  said?: Partial<Record<Who, string[]>>
   /** What you printed for it last, and the year it was for. */
   made?: { year: number, item: string }
 }

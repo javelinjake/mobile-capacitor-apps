@@ -23,6 +23,8 @@ export interface HowItWent extends Pick<BigDaySoFar, 'place' | 'answer'> {
   lantern?: string
   /** Somebody has just said the one thing they had to say to you. */
   told?: Who
+  /** And what that was about, so that it is something else next year. */
+  about?: string
 }
 
 /** The dice for one big day. They turn on the year and not the day you ask, so everybody can talk about it beforehand, and next year’s are different. */
@@ -76,8 +78,9 @@ export function overnight(village: Village, save: Save): Overnight | null {
 const canStillBeDone = (save: Save, id: string) => bigDayOn(save.day)?.id === id && !haveBeenTo(save, id)
 const isAnEnd = (id: string, went: string) => went in (setUpOf(id)?.ends ?? {})
 
-function writeDown(save: Save, id: string, { went, place, answer, lantern = save.lantern, told }: HowItWent, isGoing: boolean): Save {
-  const { heard, made } = soFarWith(save, id)
+function writeDown(save: Save, id: string, { went, place, answer, lantern = save.lantern, told, about }: HowItWent, isGoing: boolean): Save {
+  const { heard, made, said = {} } = soFarWith(save, id)
+  const allSaid = told && about ? { ...said, [told]: [...(said[told] ?? []).filter(each => each !== about), about] } : said
   const who = [...new Set([...haveToldYou(save, id), ...told ? [told] : []])]
   const kept: BigDaySoFar = {
     year: yearOf(save.day),
@@ -87,6 +90,7 @@ function writeDown(save: Save, id: string, { went, place, answer, lantern = save
     ...(isGoing ? { isGoing: true as const } : {}),
     ...(heard === undefined ? {} : { heard }),
     ...(who.length > 0 ? { told: { year: yearOf(save.day), who } } : {}),
+    ...(Object.keys(allSaid).length > 0 ? { said: allSaid } : {}),
     ...(made ? { made } : {}),
   }
   return { ...save, lantern, bigDays: { ...save.bigDays, [id]: kept } }
@@ -104,10 +108,10 @@ export function bigDaySoFar(save: Save, id: string, how: HowItWent): Save {
  * Somebody has said the one thing they had to say to you, on a day when everybody has one. Going home after that is having
  * been, the last way in `ends`. Anybody you had not got to by the time it was over can still say theirs.
  */
-export function hearFrom(save: Save, id: string, who: Who): Save {
+export function hearFrom(save: Save, id: string, who: Who, about?: string): Save {
   const { year, went, place, answer } = soFarWith(save, id)
   const how: HowItWent = year === yearOf(save.day) && went ? { went, place, answer } : { went: Object.keys(setUpOf(id)!.ends).at(-1)! }
-  return writeDown(save, id, { ...how, told: who }, !haveBeenTo(save, id))
+  return writeDown(save, id, { ...how, told: who, about }, !haveBeenTo(save, id))
 }
 
 /** What you are given when it goes this way. Something you have already is something else. */
