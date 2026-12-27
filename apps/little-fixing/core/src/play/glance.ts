@@ -7,7 +7,9 @@ import { BEDTIME } from '../rules/calendar'
 import { isDone } from '../rules/items'
 import { underWay } from '../rules/quests'
 import { lit, seen, today } from '../story/when'
+import { SAY_HELLO } from '../story/book'
 import { toTheBigDay } from './big-days'
+import { yetToSeeAtTheGate } from './book'
 import { canGetTo, isDownTheLine, isNear, isOnThisSide } from './down-the-line'
 import { guide, isFollowed, isStuck, nextFor, repairsIn } from './guide'
 import { jobState } from './job-state'
@@ -48,6 +50,9 @@ function glance(village: Village, save: Save, here: RoomId | null): string {
   const guests = yetToGreet(village, save, here).length
   if (guests > 0)
     return `Everybody’s here, ${guests} to say hello to`
+  // The same at your gate, once Pat has counted it all up. They are gone by dinner time.
+  if (yetToSeeAtTheGate(save).length > 0)
+    return SAY_HELLO
   // On for an hour or three, once a year. Everything there is to count is still here afterwards.
   const bigDay = toTheBigDay(village, save)
   if (bigDay && isOnThisSide(village, save, here, bigDay.to))

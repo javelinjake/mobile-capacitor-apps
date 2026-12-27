@@ -4,6 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { whereIs, whoIsIn } from '../src/places/people'
 import { rooms } from '../src/places/rooms'
 import { gateTalk } from '../src/play/book'
+import { wayOn } from '../src/play/glance'
 import { guide } from '../src/play/guide'
 import { playScene, sceneIn, starOf } from '../src/play/scenes'
 import { sleepsInUntil } from '../src/play/sleeping-in'
@@ -19,7 +20,7 @@ import { doAgain } from '../src/rules/neat'
 import { decodeSave } from '../src/rules/save'
 import { isPutRight } from '../src/rules/sets'
 import { village } from '../src/rules/village'
-import { atTheGate, bookWords, HELLO_FIRST } from '../src/story/book'
+import { atTheGate, bookWords, HELLO_FIRST, SAY_HELLO } from '../src/story/book'
 import { idle } from '../src/story/people'
 import { allOfIt, fitted, saveWith } from './save-with'
 
@@ -289,6 +290,20 @@ describe('all of it', () => {
     expect(sentTo).toEqual(HELLO_FIRST)
     expect(sentTo[0]).toBe('Mags')
     expect(guide(village, save, null, 'garden').words).toContain('letter')
+  })
+
+  it('says so at the bottom to somebody finding their own way, until they have said hello to those few', () => {
+    // 1. Set up: the page shut again, with a letter on the mat, and the footprints off
+    const before = { ...theMorningAfter(), letters: [...allOfIt().letters, { id: 'away:25', day: 170 }] }
+    const { save } = playScene(village, before, sceneIn(village, before, 'garden')!)
+    const line = (then: Save) => wayOn(village, then, { following: null, isLed: false, here: 'garden' }).words
+
+    // 2. Do one thing: say hello to the six of them
+    const after = HELLO_FIRST.reduce((then, who) => talkTo(village, then, who).save, save)
+
+    // 3. Check: hello comes first, and then the letter
+    expect(line(save)).toBe(SAY_HELLO)
+    expect(line(after)).toContain('letter')
   })
 
   it('is worth getting up for, and the line at the bottom says where they are', () => {

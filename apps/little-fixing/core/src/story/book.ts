@@ -117,6 +117,9 @@ export const gateScenes: Scene[] = [
 /** Who the line at the bottom sends you to say hello to, once Pat has said it. The rest are there for anybody who walks along. */
 export const HELLO_FIRST: readonly Who[] = ['Mags', 'Pat', 'Len', 'Wren', 'Bex', 'Merrin']
 
+/** The same, for somebody finding their own way. */
+export const SAY_HELLO = 'Everybody’s at your gate. Say hello'
+
 /** One thing each, the first time you talk to them that morning. */
 export const atTheGate: Record<Who, string> = {
   'Bex': 'I’ve not made tea. There’s thirty of them. I looked at the kettle, and it looked at me.',
