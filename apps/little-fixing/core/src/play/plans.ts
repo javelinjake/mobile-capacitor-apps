@@ -1,13 +1,15 @@
 import type { RoomId, Standing } from '../places/types'
 import type { PlanId } from '../rules/plan-list'
 import type { Save, Who } from '../rules/types'
+import type { Tile } from '../rules/walk'
 import type { Next } from './guide'
 import type { Outcome } from './outcome'
-import { walkTo } from '../places/looking'
+import { isFree, walkTo } from '../places/looking'
 import { ROOM_OF_PLAN } from '../places/plans'
 import { rooms } from '../places/rooms'
 import { handfuls, plans } from '../rules/plan-list'
 import { arePlansOut, choosePlan, isBandPlaying, isBenchTaken, isBuilt, isPeggedOut, isSlideBusy, moneyToFind, pegOut, printsInYourBag, putIn, soFarOn, stageOfPlan } from '../rules/plans'
+import { ahead } from '../rules/walk'
 import * as words from '../story/plans'
 import { capital } from '../words'
 import { tell } from './outcome'
@@ -54,12 +56,19 @@ export function atThePlan(save: Save, id: PlanId): Outcome {
 export const planPeggedOut = (save: Save, id: PlanId): Outcome => ({ save: pegOut(save, id), says: [] })
 export const planChosen = (save: Save, id: PlanId, choice: string): Outcome => ({ save: choosePlan(save, id, choice), says: [] })
 
-/** In front of where it is going, the nearest way round to the first way in. */
+/** Where to stand to see it: below it when there is room, clear of whatever is being said, or else the nearest way round to it. */
 export function inFrontOf(save: Save, id: PlanId): Standing & { room: RoomId } {
   const room = rooms[ROOM_OF_PLAN[id]]
   const { at } = room.things.find(({ use }) => use.kind === 'plan' && use.plan === id)!
   const from = Object.values(room.entrances)[0]!
-  const { path, turn } = walkTo(room, save, from.at, at[0]!, [])
+  const wayTo = (tile: Tile) => walkTo(room, save, from.at, tile, [])
+  const below = at.map(tile => ahead(tile, 'down')).find((tile) => {
+    const end = isFree(room, save, tile, []) ? wayTo(tile).path.at(-1) : undefined
+    return end?.x === tile.x && end.y === tile.y
+  })
+  if (below)
+    return { room: room.id, at: below, facing: 'up' }
+  const { path, turn } = wayTo(at[0]!)
   return { room: room.id, at: path.at(-1) ?? from.at, facing: turn ?? from.facing }
 }
 
