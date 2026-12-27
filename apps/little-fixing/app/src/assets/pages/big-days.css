@@ -47,6 +47,10 @@
     font-size: var(--text-sm);
     line-height: 1rem;
   }
+  /* An arrow, as tall as the picture on any of the others. */
+  .lf-ways-four .lf-out {
+    height: 2.625rem;
+  }
   .lf-ways-four > [aria-pressed="true"] {
     background-color: var(--color-neutral);
     color: var(--color-neutral-content);
