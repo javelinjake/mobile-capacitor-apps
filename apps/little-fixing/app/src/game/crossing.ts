@@ -1,11 +1,12 @@
-import type { Tile } from '@ld/little-fixing-core'
+import type { Tile, Village } from '@ld/little-fixing-core'
 import type { Cast } from './cast'
 import type { Doors } from './doors'
 import type { Now } from './now'
 import type { Walker } from './walker'
-import { goesRound, rooms, windsItself } from '@ld/little-fixing-core'
+import { goesRound, landsProperly, rooms, sceneIn, windsItself } from '@ld/little-fixing-core'
 
 interface Around {
+  village: Village
   now: Now
   walker: Walker
   cast: Cast
@@ -31,6 +32,8 @@ export interface Afloat {
   /** How far each of you is from your own bit of bank, 0, to the deck, 1. Null for somebody who is not going. */
   you: number | null
   osk: number | null
+  /** It stops a yard before the mill. That is about a gate. */
+  isShort: boolean
   /** Which way it is going, or is about to. */
   heading: 'left' | 'right'
 }
@@ -38,13 +41,21 @@ export interface Afloat {
 const isHome = ({ along }: Afloat) => along < 0.5
 
 /** One thing at a time: somebody gets on or off, or the ferry goes. */
-interface Leg { along?: number, you?: number, osk?: number }
+interface Leg {
+  along?: number
+  you?: number
+  osk?: number
+  /** Nothing moves until this is so. */
+  until?: () => boolean
+  /** What happens once it is done. */
+  then?: () => void
+}
 
 /**
  * Across the pond at Nether Creak. The rules have already let you on. The hours do not pass while you are on it, and you
  * count as being on the other side from the start, so a game put away half way over is never one with nobody in it.
  */
-export function createCrossing({ now, walker, cast, doors, look, playDue, isCalm }: Around) {
+export function createCrossing({ village, now, walker, cast, doors, look, playDue, isCalm }: Around) {
   let afloat: Afloat | null = null
   let legs: Leg[] = []
   let isRound = false
@@ -68,6 +79,33 @@ export function createCrossing({ now, walker, cast, doors, look, playDue, isCalm
     playDue()
   }
 
+  /** The flag is up, and Osk has not been over about it yet. */
+  const isFlagUp = () => sceneIn(village, now.save, 'nether-creak')?.id === 'the-other-bank'
+
+  /**
+   * The one time that Osk crosses without you. The ferry waits at the mill until the two of them have spoken, and then goes
+   * home by itself. If you have only just got off the railcar, all of that has been going on without you.
+   */
+  function bringOsk() {
+    const goesHome: Leg[] = [{ until: () => !isFlagUp() }, { along: 0 }]
+    const stage = rooms['nether-creak'].entrances['off-the-ferry-mill']!.at
+    const isAtHome = oskIsOnTheStage()
+    const landOsk = () => {
+      cast.land('Osk', stage)
+      playDue()
+    }
+    if (isAtHome && !isCalm()) {
+      cast.board('Osk')
+      afloat = { along: 0, round: 0, shore: rooms['nether-creak'].spots.stage!.at, you: null, osk: 0, isShort: false, heading: 'right' }
+      legs = [{ osk: 1 }, { along: 1 }, { osk: 0, then: landOsk }, ...goesHome]
+      return
+    }
+    if (isAtHome)
+      cast.land('Osk', stage)
+    afloat = { along: 1, round: 0, shore: stage, you: null, osk: null, isShort: false, heading: 'right' }
+    legs = goesHome
+  }
+
   function start(entrance: string) {
     const lands = now.room.entrances[entrance]!
     if (isCalm()) {
@@ -82,7 +120,7 @@ export function createCrossing({ now, walker, cast, doors, look, playDue, isCalm
     const osk = !windsItself(now.save) && oskIsOnTheStage() ? 1 : undefined
     const wasAlong = afloat?.along ?? 0
     isRound = goesRound(now.save)
-    afloat = { along: wasAlong, round: 0, shore: walker.at, you: 0, osk: osk === undefined ? null : afloat?.osk ?? 0, heading: 'right' }
+    afloat = { along: wasAlong, round: 0, shore: walker.at, you: 0, osk: osk === undefined ? null : afloat?.osk ?? 0, isShort: !landsProperly(now.save), heading: 'right' }
     // Home is on Osk's side of it. Going the other way, it has to come and get you.
     legs = isOut
       ? [...wasAlong > 0 ? [{ along: 0 }] : [], { you: 1, osk }, { along: 1 }, { you: 0 }, { along: 0 }, { osk: osk && 0 }]
@@ -92,7 +130,9 @@ export function createCrossing({ now, walker, cast, doors, look, playDue, isCalm
   }
 
   /** Towards where this leg ends, for this long. True once it is there. */
-  function go(ferry: Afloat, { along, you, osk }: Leg, seconds: number): boolean {
+  function go(ferry: Afloat, { along, you, osk, until }: Leg, seconds: number): boolean {
+    if (until && !until())
+      return false
     const nearer = (from: number, to: number, takes: number) => from < to ? Math.min(to, from + seconds / takes) : Math.max(to, from - seconds / takes)
     if (along !== undefined) {
       ferry.heading = along > ferry.along ? 'right' : 'left'
@@ -114,6 +154,12 @@ export function createCrossing({ now, walker, cast, doors, look, playDue, isCalm
     start,
     /** You are waiting for it, or on it. */
     get isOn() { return yours > 0 },
+    /** Whether what there is to say has to wait for the ferry. With the flag up, this is what sends Osk over. */
+    comesFirst(): boolean {
+      if (!afloat && now.room.id === 'nether-creak' && isFlagUp())
+        bringOsk()
+      return yours > 0 || cast.isAboard
+    },
     get afloat(): Readonly<Afloat> | null { return afloat },
     /** What it sounds like: somebody rowing, or a rope being wound. */
     get noise() { return yours === 0 ? null : windsItself(now.save) ? 'winding' as const : 'oar' as const },
@@ -122,12 +168,16 @@ export function createCrossing({ now, walker, cast, doors, look, playDue, isCalm
     advance(seconds: number) {
       if (!afloat)
         return
-      if (now.room.id !== 'nether-creak' || (yours === 0 && afloat.osk !== null && !oskIsOnTheStage()))
+      if (now.room.id !== 'nether-creak' || (yours === 0 && afloat.osk !== null && !cast.isAboard && !oskIsOnTheStage()))
         return settle()
       const [leg] = legs
       if (!leg || !go(afloat, leg, seconds))
         return
       legs = legs.slice(1)
+      leg.then?.()
+      // Nobody is on it any more. It may be going home by itself.
+      if (leg.osk === 0)
+        afloat.osk = null
       // You are on. The next dry land is where you count as being already.
       if (leg.you === 1)
         afloat.shore = walker.at

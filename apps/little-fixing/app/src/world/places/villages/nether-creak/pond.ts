@@ -5,7 +5,7 @@ import { paintBench } from '../../../art/kit/street-things'
 import { picture, scatter } from '../../../art/paint'
 import { paintRailcar, paintRailcarLit } from '../../../art/railcar/outside'
 import { buildingsLit } from '../../../art/villages/nether-creak/buildings'
-import { paintBellPost, paintFerry, paintGangplank, paintOar, paintRope, paintWinder, ROPE } from '../../../art/villages/nether-creak/ferry'
+import { paintBellPost, paintFerry, paintGangplank, paintOar, paintRope, paintRowing, paintWinder, ROPE } from '../../../art/villages/nether-creak/ferry'
 import { paintPondside } from '../../../art/villages/nether-creak/ground'
 import { FERRY, FRONTS, POND_PICTURE, STAGES, WHEEL } from '../../../art/villages/nether-creak/layout'
 import { PADS, paintWater, WATER_PICTURE } from '../../../art/villages/nether-creak/pond'
@@ -47,6 +47,15 @@ const afloat: Sprite[] = [
     now: ({ ferry }) => ferry ? 'away' : 'tied',
     // Up and down a pixel while there is nothing for it to do.
     at: moment => moment.ferry ? { x: Math.round(moment.ferry.x), y: Math.round(moment.ferry.y) } : { x: 0, y: takeTurns(moment, 2, 1.7) },
+  },
+  // On top of the ferry and beside whoever has hold of it, for as long as somebody has to.
+  {
+    name: 'rowing',
+    x: FERRY.home - 14,
+    feet: FERRY.feet - 7,
+    looks: paintRowing,
+    now: moment => moment.ferry && !windsItself(moment.save) ? `${[0, 1, 2, 1][takeTurns(moment, 4, 0.29)]}` : null,
+    at: ({ ferry }) => ({ x: ferry?.x ?? 0, y: (ferry?.y ?? 0) + 12 }),
   },
   // It has stopped a yard short of the mill's own stage, and there is a way over the last of it.
   still('gangplank', STAGES.mill.left - 25, FERRY.feet - 4, paintGangplank, { layer: 'floor', now: ({ save, ferry }) => ferry && ferry.x >= FERRY.goes - FERRY.short && ferry.y === 0 && !landsProperly(save) ? 'plain' : null }),

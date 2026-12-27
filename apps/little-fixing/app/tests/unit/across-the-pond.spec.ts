@@ -33,7 +33,7 @@ describe('the ferry', () => {
     // 2. Do one thing: press A, and wait
     session.pressA()
     pass(2)
-    const halfWay = aboard(session.crossing.afloat, session.save)!
+    const halfWay = aboard(session.crossing.afloat)!
     const time = shown().save.minute
     pass(4)
     const over = { at: shown().at, you: session.crossing.afloat?.you, isOn: session.crossing.isOn }
@@ -54,7 +54,7 @@ describe('the ferry', () => {
     // 2. Do one thing: wave
     session.pressA()
     pass(2)
-    const coming = aboard(session.crossing.afloat, session.save)!
+    const coming = aboard(session.crossing.afloat)!
     pass(9)
 
     // 3. Check: Osk set off without you, and then you were both on their side
@@ -73,7 +73,7 @@ describe('the ferry', () => {
       let most = 0
       for (let step = 0; step < 80; step++) {
         pass(0.1)
-        most = Math.max(most, aboard(session.crossing.afloat, session.save)?.ferry.y ?? 0)
+        most = Math.max(most, aboard(session.crossing.afloat)?.ferry.y ?? 0)
       }
       return most
     })
@@ -91,7 +91,7 @@ describe('the ferry', () => {
     let furthest = 0
     for (let step = 0; step < 60; step++) {
       pass(0.1)
-      furthest = Math.max(furthest, aboard(session.crossing.afloat, session.save)?.ferry.x ?? 0)
+      furthest = Math.max(furthest, aboard(session.crossing.afloat)?.ferry.x ?? 0)
     }
 
     // 3. Check: there is a yard left over before, and none after
@@ -106,7 +106,7 @@ describe('the ferry', () => {
     // 2. Do one thing: press A
     session.pressA()
     pass(2)
-    const halfWay = aboard(session.crossing.afloat, session.save)!
+    const halfWay = aboard(session.crossing.afloat)!
     pass(4)
 
     // 3. Check: it took you, and nobody rowed
@@ -127,6 +127,45 @@ describe('the ferry', () => {
     // 3. Check: the screen went dark and light again, the ferry never moved, and you are on the other side
     expect(afloat).toBeNull()
     expect(shown().at).toEqual(MILL.at)
+  })
+
+  it('waits at the mill while Osk and Perpetua make it up, and then goes home by itself', () => {
+    // 1. Set up: the flag went up while you were indoors, and you come out right beside them
+    const { session, pass, listen, shown } = gameFrom(morning(others('mill-wheel', 'mill-wheel-paddles')), { room: 'nether-creak', at: { x: 31, y: 12 }, facing: 'left' })
+    const talking = aboard(session.crossing.afloat)?.ferry.x
+
+    // 2. Do one thing: hear them out
+    const heard = listen()
+    pass(6)
+
+    // 3. Check: the ferry was right up at the mill for all of it, and then went home
+    expect(talking).toBe(FERRY.goes)
+    expect(heard).toContain('Sorry!')
+    expect([session.crossing.afloat, shown().save.seen.includes('the-other-bank')]).toEqual([null, true])
+  })
+
+  it('brings Osk over the water when the flag goes up in front of you, and not round by the bridge', () => {
+    // 1. Set up: Osk on the landing stage and you by the mill, with one clip of the flag to go in
+    const { session, pass, listen } = gameFrom(morning(others('mill-wheel', 'mill-wheel-paddles', 'flag-clips')), { room: 'nether-creak', at: { x: 38, y: 12 }, facing: 'left' })
+    pass(0.1)
+    const osk = () => session.actors.find(({ who }) => who === 'Osk')!.at
+    const before = osk()
+
+    // 2. Do one thing: the last clip goes in
+    session.act(save => ({ save: { ...save, fitted: { ...save.fitted, ...goneIn(['flag-clips'], save.day) } }, says: [{ who: null, words: 'Up it goes.' }], fitted: 'flag-clips' }))
+    pass(1)
+    listen()
+    pass(2)
+    const halfWay = aboard(session.crossing.afloat)
+    const during = osk()
+    pass(4)
+
+    // 3. Check: Osk was on the water, never went round by the bridge, and got off at the mill
+    expect(before).toEqual(creak.spots.stage!.at)
+    expect(during).toEqual(before)
+    expect(halfWay!.osk!.x).toBeGreaterThan(260)
+    expect(osk().x).toBeGreaterThan(25)
+    expect(osk().y).toBeLessThan(13)
   })
 
   it('never leaves you on the water if the game is put away half way over', () => {

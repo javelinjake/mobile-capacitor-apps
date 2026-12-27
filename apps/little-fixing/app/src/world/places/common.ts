@@ -63,12 +63,12 @@ export function printerSprites(slot: number, x: number, feet: number, isHere: (s
     {
       name: `wire-${slot}`,
       sheet: 'wire',
-      x: x + 20,
+      x: x + 6,
       feet: feet + 0.2,
       looks: { plugged: paintMillWire },
       now: ({ save }) => isOnTheMill(save, at(save)?.id) ? 'plugged' : null,
-      // A large one is wider.
-      at: ({ save }) => ({ x: at(save)?.kind === 'large' ? 16 : 0, y: -6 }),
+      // On the top edge of it, in the middle.
+      at: ({ save }) => at(save)?.kind === 'large' ? { x: 8, y: -36 } : { x: 0, y: -24 },
     },
   ]
 }

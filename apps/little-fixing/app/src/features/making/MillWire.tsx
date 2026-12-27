@@ -16,7 +16,7 @@ export function MillWire({ save, printer, play }: { save: Save, printer: string,
       {isOnTheMill(save, printer)
         ? <p className="lf-wire">On the mill’s wire. Twice as quick.</p>
         : (
-            <button type="button" className="btn btn-outline lf-wire lf-go min-h-11 px-3" onClick={() => play.act(before => ({ save: pluggedIn(before, printer), says: [] }), true)}>
+            <button type="button" className="btn btn-outline lf-wire lf-go min-h-11 px-4!" onClick={() => play.act(before => ({ save: pluggedIn(before, printer), says: [] }), true)}>
               <span>Give it the mill’s wire</span>
               {' '}
               <span className="text-sm">{save.wire ? 'Twice as quick, and off the other one' : 'Twice as quick'}</span>

@@ -27,5 +27,5 @@ export const netherCreak: VillageMonths<'nether-creak' | 'mill' | 'ferry-house'>
   // Painted, all of it, whatever the grass is doing.
   kept: { 'nether-creak': ['railcar', 'frogs', 'boat', 'whirligig', 'roundabout', 'winder', 'flag', 'shutter', 'name'] },
   // In the water, under a roof, or on something that will not stand still.
-  sheltered: { 'nether-creak': ['cat', 'goose', 'water', 'frogs', 'rope', 'ferry', 'gangplank', 'wheel', 'pit', 'flag', 'name', 'shutter', 'whirligig', 'roundabout'] },
+  sheltered: { 'nether-creak': ['cat', 'goose', 'water', 'frogs', 'rope', 'ferry', 'gangplank', 'rowing', 'wheel', 'pit', 'flag', 'name', 'shutter', 'whirligig', 'roundabout'] },
 }

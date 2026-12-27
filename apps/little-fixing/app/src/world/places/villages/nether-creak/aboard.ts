@@ -1,6 +1,6 @@
-import type { Save, Tile } from '@ld/little-fixing-core'
+import type { Tile } from '@ld/little-fixing-core'
 import type { Crossing } from '@/game/crossing'
-import { landsProperly, rooms, TILE } from '@ld/little-fixing-core'
+import { rooms, TILE } from '@ld/little-fixing-core'
 import { FERRY } from '../../../art/villages/nether-creak/layout'
 
 /** Where the ferry is, and the feet of whoever is on it, in art pixels. */
@@ -19,20 +19,20 @@ const between = (from: Tile, to: Tile, share: number): Tile => ({ x: Math.round(
 const feetOn = ({ x, y }: Tile): Tile => ({ x: x * TILE + TILE / 2, y: (y + 1) * TILE })
 
 /** Null when it is tied up with nobody on. */
-export function aboard(afloat: Crossing['afloat'], save: Pick<Save, 'seen'>): Aboard | null {
+export function aboard(afloat: Crossing['afloat']): Aboard | null {
   if (!afloat)
     return null
-  const { along, round, heading, shore } = afloat
+  const { along, round, heading, shore, isShort } = afloat
   const angle = ease(round) * Math.PI * 2
   const way = heading === 'right' ? 1 : -1
   const ferry = {
-    x: Math.round(ease(along) * (FERRY.goes - (landsProperly(save) ? 0 : FERRY.short)) + way * Math.sin(angle) * CIRCLE.x),
+    x: Math.round(ease(along) * (FERRY.goes - (isShort ? FERRY.short : 0)) + way * Math.sin(angle) * CIRCLE.x),
     y: Math.round((1 - Math.cos(angle)) * CIRCLE.y),
   }
   const deck = (across: number) => ({ x: FERRY.home + ferry.x + across, y: FERRY.feet - DECK.up + ferry.y })
   return {
     ferry,
     you: afloat.you === null ? null : between(feetOn(shore), deck(DECK.you), afloat.you),
-    osk: afloat.osk === null ? null : between(feetOn(rooms['nether-creak'].spots.stage!.at), deck(DECK.osk), afloat.osk),
+    osk: afloat.osk === null ? null : between(feetOn(along === 1 ? rooms['nether-creak'].entrances['off-the-ferry-mill']!.at : rooms['nether-creak'].spots.stage!.at), deck(DECK.osk), afloat.osk),
   }
 }

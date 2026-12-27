@@ -72,22 +72,23 @@ export function paintPrinter(kind: Printer['kind'], look: PrinterLook, part: str
 }
 
 /**
- * The wire from the mill, for whichever printer has it, 12 by 40: down the wall, a brass plug, and a card on a string with
- * a wheel drawn on it, so it is not only the light that says.
+ * The wire from the mill, for whichever printer has it, 14 by 26: down the wall to a brass plug on the top of it, with a card
+ * hung on that and a wheel drawn on the card, so it is not only a light that says.
  */
 export function paintMillWire(): HTMLCanvasElement {
-  return picture(12, 40, (brush) => {
-    for (let y = 0; y < 26; y++) {
-      const x = 5 + Math.round(Math.sin(y / 5) * 1.4)
+  return picture(14, 26, (brush) => {
+    for (let y = 0; y < 12; y++) {
+      const x = 6 + Math.round(Math.sin(y / 3) * 1.4)
       box(brush, '#20123A', x - 1, y, 4, 1)
       box(brush, y % 6 < 3 ? '#F2B53A' : '#FFE08A', x, y, 2, 1)
     }
-    outlined(brush, '#C9A04A', 2, 24, 8, 7)
-    box(brush, '#FFE08A', 3, 25, 6, 1)
-    box(brush, '#5BE0A0', 5, 27, 2, 2)
-    outlined(brush, '#FFFDF4', 1, 32, 10, 8)
-    box(brush, '#3E8C8E', 4, 34, 4, 4)
-    box(brush, '#FFFDF4', 5, 35, 2, 2)
+    outlined(brush, '#C9A04A', 3, 10, 8, 6)
+    box(brush, '#FFE08A', 4, 11, 6, 1)
+    box(brush, '#5BE0A0', 6, 13, 2, 2)
+    outlined(brush, CREAM, 1, 16, 12, 10)
+    box(brush, '#3E8C8E', 5, 18, 4, 6)
+    box(brush, '#3E8C8E', 4, 19, 6, 4)
+    box(brush, CREAM, 6, 20, 2, 2)
   })
 }
 

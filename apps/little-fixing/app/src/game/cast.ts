@@ -43,6 +43,8 @@ export function createCast(village: Village) {
   let trail: Tile | null = null
   /** Whoever you are on your way to talk to. They stand still for it. */
   let waiting: Who | null = null
+  /** Whoever is on the ferry at Nether Creak, and does not count as being anywhere for now. */
+  let aboard: Who | null = null
 
   const stand = ({ who, at, facing: way }: Neighbour & { facing: Direction }): Actor =>
     ({ who, at, from: at, along: 1, facing: way, settles: way, steps: 0, path: [], isLeaving: false })
@@ -59,6 +61,7 @@ export function createCast(village: Village) {
     companion = withYou ? stand({ who: withYou, at: you, facing: 'up' }) : null
     trail = null
     waiting = null
+    aboard = null
   }
 
   /** The nearest tile to you, unless you have your back to something and they would be standing in the only way out. */
@@ -93,7 +96,7 @@ export function createCast(village: Village) {
       const [before] = actor.path
       const inFront = actor.along === 1 && before ? others(actor).find(({ at }) => isSame(before, at)) : undefined
       const isStuck = isSame(before, you) || (inFront !== undefined && !goingRound.has(inFront))
-      if (actor.who === waiting || (!isStuck && (actor.path.length > 0 || actor.isLeaving)))
+      if (actor.who === waiting || actor.who === aboard || (!isStuck && (actor.path.length > 0 || actor.isLeaving)))
         continue
       const wanted = whereIs(village, save, actor.who, room)
       if (wanted?.room === room && wanted.at.x === actor.at.x && wanted.at.y === actor.at.y)
@@ -170,6 +173,21 @@ export function createCast(village: Village) {
         actor.isLeaving = false
         actor.settles = actor.facing
       }
+    },
+
+    /** Somebody is on a boat, and goes nowhere on foot until they land. Nobody, once nobody is. */
+    board(who: Who | null) {
+      aboard = who
+      for (const actor of actors.filter(candidate => candidate.who === who))
+        actor.path = []
+    },
+
+    get isAboard() { return aboard !== null },
+
+    /** Off the boat, on to this tile, and on with wherever they were going. */
+    land(who: Who, at: Tile) {
+      aboard = null
+      actors = actors.map(actor => actor.who === who ? { ...actor, at, from: at, along: 1, path: [] } : actor)
     },
 
     /** You have stepped on to a new tile: whoever is with you follows into the one you left. */

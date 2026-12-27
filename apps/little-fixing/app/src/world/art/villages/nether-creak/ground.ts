@@ -6,9 +6,10 @@ import { flowers, paintBush, paintHedge, paintPine, paintReeds, paintRock, tree 
 import { railway } from '../../kit/roads'
 import { sprinkle } from '../../kit/shapes'
 import { snowAlong } from '../../kit/snow'
-import { box, outlined, picture, PLUM, scatter, shade } from '../../paint'
+import { box, outlined, picture, PLUM, scatter } from '../../paint'
 import { ferryHouse, mill } from './buildings'
-import { FRONTS, PATH, PLATFORM, POND_PICTURE, STAGES } from './layout'
+import { stages } from './crossings'
+import { FRONTS, PATH, PLATFORM, POND_PICTURE } from './layout'
 import { pondEdge } from './pond'
 import { willow } from './willow'
 
@@ -143,18 +144,6 @@ function greens(brush: Brush) {
   put(brush, paintReeds(0), 444, 254)
   willow(brush, -84, 262)
   willow(brush, 712, 276)
-}
-
-/** Planks on legs, out over the water, with a post at each corner for tying a ferry to. */
-function stages(brush: Brush) {
-  const { top, bottom, home, mill: far } = STAGES
-  for (const { left, right } of [home, far]) {
-    shade(brush, left, bottom, right - left, 5, 0.34)
-    outlined(brush, '#7E5A40', left, top, right - left, bottom - top + 3)
-    planks(brush, left + 1, top + 1, right - left - 2, bottom - top - 2)
-    box(brush, '#6A4A36', left + 1, bottom - 1, right - left - 2, 3)
-    snowAlong(brush, left + 1, top + 1, right - left - 2, 3)
-  }
 }
 
 /** The far side of the path: long grass, a hedge, and trees whose tops you see over. */

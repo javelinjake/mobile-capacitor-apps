@@ -66,7 +66,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
   const happening = createHappening({ village, now, walker, cast, pages, talk, way, look, onFit, cross, isCrossing })
   const { say, apply, playDue } = happening
   const doors = createDoors({ now, walker, cast, fade, tram, look, playDue })
-  const crossing = createCrossing({ now, walker, cast, doors, look, playDue, isCalm })
+  const crossing = createCrossing({ village, now, walker, cast, doors, look, playDue, isCalm })
   const mornings = createMornings({ village, now, doors, pages, tram, say })
   const riding = createRiding({ village, now, doors, mornings, pages, fade, tram, talk, stall, say })
   const hours = createHours({ village, now, walker, cast, tram, stall, look, apply, nodOff: mornings.nodOff })
@@ -89,7 +89,7 @@ export function createSession(start: Kept, { village, roll, pace = () => 1, isLe
     crossing.start(to)
   }
   function isCrossing() {
-    return crossing.isOn
+    return crossing.comesFirst()
   }
   function talkIsOver() {
     look()

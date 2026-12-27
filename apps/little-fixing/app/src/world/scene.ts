@@ -108,7 +108,7 @@ export class VillageScene extends Phaser.Scene {
     const isCalm = this.options.isCalm()
     const outside = lightAt(session.save.minute, monthOf(session.save.day))
     const light = stage.place.light?.(session.save, outside) ?? outside
-    this.aboard = aboard(session.crossing.afloat, session.save)
+    this.aboard = aboard(session.crossing.afloat)
     const moment: Moment = { save: session.save, now, isCalm, lamps: light.lamps, you: session.walker.at, ferry: this.aboard?.ferry }
     stage.draw(moment, session.fitted)
     stage.light(light, session.save)

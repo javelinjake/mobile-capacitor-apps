@@ -153,3 +153,14 @@ export function paintOar(look: string) {
     box(brush, YELLOW, 6, 5, 4, 1)
   })
 }
+
+/** The same oar in the water beside the ferry, 26 by 30: in, along and out again. */
+export function paintRowing(stroke: string) {
+  const to = [4, 9, 15][Number(stroke)]!
+  return picture(26, 30, (brush) => {
+    line(brush, PLUM, 20, 2, to, 22, 4)
+    line(brush, '#C99A5B', 20, 2, to, 22, 2)
+    outlined(brush, CORAL, to - 3, 19, 8, 7)
+    box(brush, '#CDEDE0', to - 4, 27, 11, 1)
+  })
+}

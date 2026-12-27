@@ -77,8 +77,8 @@ export function paintWheelSide(width: number, height: number, x: number, y: numb
     // The hill behind, and a hedge on it.
     for (let across = 0; across < width; across++) {
       const top = y - 24 + Math.round(Math.sin(across / 60) * 9)
-      box(brush, '#7FBB55', across, top, 1, height)
-      box(brush, '#5B9A3F', across, top, 1, 2 + Math.round(scatter(Math.floor(across / 4), 1, 511) * 5))
+      hillTurf(brush, across, top, 1, height - top)
+      shade(brush, across, top, 1, 2 + Math.round(scatter(Math.floor(across / 4), 1, 511) * 5), 0.2)
     }
     const wall = x + Math.round(out * 0.34)
     stones(brush, wall, y - 18, width - wall, height, { width: 26, height: 13 }, { gap: '#978DA0', faces: ['#B9AFBC', '#B9AFBC', '#C4BBC7', '#A9A0B0'], light: '#D3CBD5' }, 513)
@@ -305,7 +305,7 @@ export function paintHill(width: number, height: number, ground: number) {
     for (let across = 0; across < width; across++) {
       const top = hillAt(across, width, ground)
       hillTurf(brush, across, top, 1, height - top)
-      box(brush, '#48B06E', across, top, 1, 2)
+      shade(brush, across, top, 1, 2, 0.2)
     }
     for (let tuft = 0; tuft < 40; tuft++) {
       const x = Math.floor(scatter(tuft, 1, 519) * width)
