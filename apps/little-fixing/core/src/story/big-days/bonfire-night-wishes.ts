@@ -2,8 +2,8 @@ import type { Kind, Wish } from '../../games/bonfire-night'
 import type { Who } from '../../rules/types'
 import type { Line } from '../types'
 import { KINDS } from '../../games/bonfire-night'
-import { voice } from '../say'
 import { capital } from '../../words'
+import { voice } from '../say'
 
 /** The seven kinds of firework, and what five people would like done with them. */
 
