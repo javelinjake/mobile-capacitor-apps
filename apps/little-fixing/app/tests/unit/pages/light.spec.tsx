@@ -110,7 +110,7 @@ describe('reading the other light', () => {
     press(words)
 
     // 3. Check: both are on the page with what you make of it, and it is in the save before the page is shut
-    expect([...document.querySelectorAll('.lf-said dd')].map(({ textContent }) => textContent)).toEqual([words, reply])
+    expect([...document.querySelectorAll('.lf-exchange dd')].map(({ textContent }) => textContent)).toEqual([words, reply])
     expect(screen.getByRole('status').textContent).toBe(after)
     expect(shown().save.flashes.said.hello?.answer).toBe(words)
     press('Good night')

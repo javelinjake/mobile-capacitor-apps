@@ -115,7 +115,7 @@ export function LightPanel({ shown: { save }, style, play }: PageProps<'light'>)
     >
       {answered
         ? (
-            <dl className="lf-said">
+            <dl className="lf-exchange">
               <dt>You</dt>
               <dd>{answered.words}</dd>
               <dt>The light</dt>
