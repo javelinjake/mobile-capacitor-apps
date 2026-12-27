@@ -1,5 +1,5 @@
-import type { Sign } from '@ld/little-fixing-core'
-import { letterAt, signsOf } from '@ld/little-fixing-core'
+import type { Gap, Sign } from '@ld/little-fixing-core'
+import { gapWords, letterAt, signsOf, SPRAY } from '@ld/little-fixing-core'
 
 /** What the page about the other light has to say while you are reading it. */
 
@@ -10,8 +10,11 @@ const NOTHING_THERE = 'Nothing on the wheel is that. Go back one, and have anoth
 const NOT_THAT = 'and it didn’t flash that. Go back one, and have another look.'
 const FROM_DEV = 'Dev’s got every page of it written down. He reads it out, very slowly, and he’s delighted.'
 
-/** The one it wants next, out of a message, and nothing once you can read it all. */
-export const nextLetter = (words: string, known: string): string | null => [...words].find(letter => letter !== ' ' && !known.includes(letter)) ?? null
+/** The one it wants next, out of a message, and nothing once you can read it all. Any that a wave got in front of come last. */
+export function nextLetter(words: string, known: string, gaps: readonly Gap[] = []): string | null {
+  const left = [...words].filter(letter => letter !== ' ' && !known.includes(letter))
+  return left.find(letter => !gaps.some(gap => gap.letter === letter)) ?? left[0] ?? null
+}
 
 /** Whether the way you have followed so far is the start of this letter, all of it, or somewhere else. */
 export function howFar(letter: string, followed: readonly Sign[]): 'so-far' | 'there' | 'astray' {
@@ -29,4 +32,9 @@ export function astrayWords(followed: readonly Sign[]): string {
 export const foundWords = (letter: string) => `That’s ${letter}. You’ll know it when you see it again.`
 export const fromDevWords = FROM_DEV
 
+/** What it says as you walk up, when some of it is behind a wave: before you have read the rest, and after. */
+export const firstWords = (letter: string | null, gaps: readonly Gap[] = []): string => gaps.length === 0 ? HOW_TO : gapWords[letter ?? '']?.asks ?? SPRAY
+
 export const LONGEST_READING = [HOW_TO, NOTHING_THERE, `That’s W, ${NOT_THAT}`, FROM_DEV]
+/** The same, for a message with some spray in front of it. */
+export const LONGEST_IN_SPRAY = [...LONGEST_READING, SPRAY, ...Object.values(gapWords).flatMap(({ asks, wrong, right }) => [`${right ?? ''} ${asks}`, ...Object.values(wrong)])]

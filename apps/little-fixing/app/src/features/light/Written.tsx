@@ -1,4 +1,4 @@
-import type { Sign } from '@ld/little-fixing-core'
+import type { Gap, Sign } from '@ld/little-fixing-core'
 import { signsAloud, signsOf } from '@ld/little-fixing-core'
 
 /** Every letter of a message by the word it is in, and how far along the whole of it it comes. */
@@ -10,8 +10,8 @@ function wordsIn(message: string): { at: number, letter: string }[][] {
   })
 }
 
-/** Everything it flashed, written down: each letter in its flashes, and which it is, once you know. */
-export function Written({ words, known, on }: { words: string, known: string, on: string | null }) {
+/** Everything it flashed, written down: each letter in its flashes, and which it is, once you know. A wave got in front of the `gaps`. */
+export function Written({ words, known, on, gaps }: { words: string, known: string, on: string | null, gaps?: readonly Gap[] }) {
   // Only the first of a letter you do not know is the one you are on.
   const now = on === null ? -1 : words.indexOf(on)
   return (
@@ -19,7 +19,7 @@ export function Written({ words, known, on }: { words: string, known: string, on
       {wordsIn(words).map(word => (
         <li key={word[0]!.at}>
           <ol>
-            {word.map(({ at, letter }) => <Letter key={at} letter={letter} isKnown={known.includes(letter)} isOn={at === now} />)}
+            {word.map(({ at, letter }) => <Letter key={at} letter={letter} isKnown={known.includes(letter)} isOn={at === now} gap={gaps?.find(gap => gap.letter === letter)} />)}
           </ol>
         </li>
       ))}
@@ -27,13 +27,17 @@ export function Written({ words, known, on }: { words: string, known: string, on
   )
 }
 
-function Letter({ letter, isKnown, isOn }: { letter: string, isKnown: boolean, isOn: boolean }) {
-  const signs = signsOf(letter)
+function Letter({ letter, isKnown, isOn, gap }: { letter: string, isKnown: boolean, isOn: boolean, gap?: Gap }) {
+  const isBehindAWave = gap !== undefined && !isKnown
+  const signs = signsOf(letter).slice(0, isBehindAWave ? gap.caught : undefined)
   return (
     <li className="lf-letter" aria-current={isOn ? 'step' : undefined}>
-      <span className="sr-only">{isKnown ? letter : `${signsAloud(signs)}.`}</span>
+      <span className="sr-only">{isKnown ? letter : `${signsAloud(signs)}${isBehindAWave ? ', and then spray' : ''}.`}</span>
       <span aria-hidden="true">{isKnown ? letter : '?'}</span>
-      <Signs signs={signs} />
+      <span className="flex items-center gap-0.5">
+        <Signs signs={signs} />
+        {isBehindAWave ? <span className="lf-light-spray" aria-hidden="true" /> : null}
+      </span>
     </li>
   )
 }

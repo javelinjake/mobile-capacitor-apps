@@ -10,7 +10,7 @@ import { everyPart } from '../rules/items'
 import { village } from '../rules/village'
 import { isVillage, villages } from '../rules/villages'
 import { isSpot } from '../simulate/walks'
-import { chapterStories, chapterWords, letterWords, messageWords, MORE_TO_COME } from '../story'
+import { chapterStories, chapterWords, gapWords, letterWords, messageWords, MORE_TO_COME, SPRAY } from '../story'
 import { idle } from '../story/people'
 
 /** What a chapter still needs, in plain words: everything the rules, the maps and the story have to know about it. */
@@ -97,6 +97,8 @@ export function inTheChapters(): Said[] {
     ...each('the story page', [MORE_TO_COME]),
     ...chapters.flatMap(({ id }) => each(id, Object.values(chapterWords(id) ?? {}))),
     ...Object.entries(chapterStories).flatMap(([id, { letter, finale = [] }]) => [...each(id, letter ? [letter.about, ...letter.says] : []), ...each(id, finale.map(({ words }) => words))]),
+    ...each('other-light', [SPRAY]),
+    ...Object.entries(gapWords).flatMap(([letter, { asks, wrong, right }]) => each(`the letter ${letter}`, [asks, ...right ? [right] : [], ...Object.values(wrong)])),
     ...Object.entries(messageWords).flatMap(([id, { read, answers }]) => each(id, [read, ...answers.flatMap(({ words, reply, after }) => [words, reply, after])])),
   ]
 }
