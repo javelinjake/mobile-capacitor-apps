@@ -52,8 +52,8 @@ export function nearestOf({ guesses, long }: Cushion): Guess {
   return guesses.reduce((best, guess) => Math.abs(guess.says - long) < Math.abs(best.says - long) ? guess : best)
 }
 
-/** Nearer than everybody. */
-export const isNearest = (cushion: Cushion, says: number): boolean => Math.abs(says - cushion.long) < Math.abs(nearestOf(cushion).says - cushion.long)
+/** Nobody is nearer. Somebody who says the same as Dev has as good an eye as Dev, and you were asked. */
+export const isNearest = (cushion: Cushion, says: number): boolean => Math.abs(says - cushion.long) <= Math.abs(nearestOf(cushion).says - cushion.long)
 
 /** To the nearest quarter of a ring, which is as near as an eye gets, and near enough to win with. */
 export const inRings = (mm: number): number => Math.round(mm / RING * 4) / 4

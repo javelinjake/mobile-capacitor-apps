@@ -192,6 +192,8 @@ export function Hiding({ save, brought, style, isCalm, soFar, leave, old, begun,
             </button>
           ))}
           {hidden.length > 0 && hidden.length < game.EGGS && <button type="button" className="lf-way" onClick={() => letThemLook(hidden)}>That’ll do</button>}
+          {/* With all twelve out the big button is for letting them look, and somebody may still have thought of somewhere better. */}
+          {!inHand && egg && <button type="button" className="lf-way" onClick={takeBack}>Take it back</button>}
         </div>
       )}
       {!isListening && <p className="text-center">{countWords(hidden.length)}</p>}

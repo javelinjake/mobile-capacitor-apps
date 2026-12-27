@@ -40,6 +40,8 @@ export interface BigDayWords {
   starts: string
   /** The line at the bottom while it is on. */
   next: string
+  /** The same, when all that is left of it is down the line, for a day that has something in one of the villages. */
+  nextDownTheLine?: string
   /** Whoever runs it, as you start. After it comes `brought` when you printed something for it, or `lent` when you did not. */
   asks: Line[]
   brought: Line[]
