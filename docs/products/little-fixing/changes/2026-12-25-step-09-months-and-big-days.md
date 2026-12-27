@@ -57,7 +57,7 @@ Two layers, so that 67 drawings of grass and trees are not made again:
 
 One in every month. The calendar shows it from the first, somebody mentions it two days before, and it is dry. **You can walk past it.** Nothing is lost, and it comes again next year with different things in it.
 
-The frame they all stand on is built, and so are May, June, October, November and December. `pnpm --filter @ld/little-fixing-core check` lists the ones still to make, and what a half-made one is missing. How to add one, file by file: [adding a big day](../reference/adding-a-big-day.md).
+The frame they all stand on is built, and so are May to December. `pnpm --filter @ld/little-fixing-core check` lists the ones still to make, and what a half-made one is missing. How to add one, file by file: [adding a big day](../reference/adding-a-big-day.md).
 
 What the frame does for every one of them:
 
@@ -94,30 +94,40 @@ The longest evening of the year, and supper for everybody down the middle of the
 
 ### July. The Fete (Saturday, high street, 1 until 5)
 
-Three stalls with something you printed on each.
+Three stalls along the front of the shops, in any order, with a rosette at each. Mrs Lall runs it.
 
-- **Guess the length.** A thing on a cushion, no callipers. Slide to what you think. Somebody who has measured fifty things turns out to be good at it.
-- **Hoopla.** Rings you printed on pegs you can see: choose how hard and how far left. Three goes. "Lean in" gives a steady line and takes the timing out.
-- **Name the bear.** Pick from nine. Whatever you pick, somebody else picked it as well.
+- **Guess the length.** A thing on a cushion, no callipers. Slide to what you think, and the slider plays lower as it gets longer. The one thing you are told is that the ring beside it is 120 mm across, which is chalked inside it, so anybody who counts it in rings, to the nearest quarter, beats the five people who have guessed already. Somebody who has measured things all year sees a band on the slider that it is somewhere inside, and the band gets narrower the more they have measured.
+- **Hoopla.** Your rings, five pegs with a prize behind each, and three goes: how far left, and how hard. Your hand sways, and "Lean in" holds it still for good. The wind carries the far ones, and whoever is behind the pegs says which way you missed. Two over is a rosette.
+- **Name the bear.** Nine names on the board, and the name is on its label. Three people each know one thing about it, and the three together leave one name. Whatever you pick, somebody else picked it as well.
+- What it comes to: a spool of wood finish for three rosettes, a spool of TPU for two, two stamps for one, and for none, a coconut nobody has ever opened, and a stamp.
+- What you print for it is the hoopla rings. If you do not, Mrs Lall lends you her bangles.
+- Next year there is something else on the cushion, the pegs are somewhere else with other prizes on them, and the bear has another name, never one it has had before until they run out.
 
 ### August. The Regatta (Saturday, harbour, 11 until 3)
 
-Toy boats down the harbour, one from everybody who has a reason.
+Six toy boats down the harbour: yours, Dov's (for sale), Wren's (with a digger on), Noor's (a form, folded), Fitz's (a courgette) and Len's (which has come out as a tram). Mags runs it, and Olwen has the megaphone.
 
-- In the week before, print a boat: **three hulls** (wide, long, two side by side), and where the weight goes.
-- Three heats. Before each, a flag shows the wind: set the sail in, half out or out. Then let go, and watch. No steering and no timing.
-- The right hull depends on the water that day, and Mags will tell you if you ask.
-- First to sixth. Kit gives whoever is last a bag of chips, and says it is the better prize.
-- The cup, if you win it, goes on your shelf.
+- In the week before, print a boat: **three hulls** (wide, long, two side by side). On the day you can still change your mind, because Mags has the other two in a bucket, and that is also what she lends you if you printed none. Then you choose where the weight goes, which is one brass nut.
+- **The water is different every year**: flat, chop, or long rollers, in turn. Each has a hull and a place for the nut that suit it, no hull is best on all three, and Mags tells you if you ask.
+- Three heats, with the wind from ahead, across and behind, in another order each year. A flag shows it: set the sail in, half out or out. Then let go, and watch. No steering and no timing. "Shout!" makes no difference at all, and everybody can hear you.
+- Everybody runs along the harbour wall beside their own boat, and Olwen says what is happening. With things calm nothing moves by itself, and you go from one thing that happens to the next.
+- Six points for first down to one for last, over the three heats. The right boat with the right sails always wins, one thing wrong is still mostly in the front half, and everything wrong is always last.
+- The cup is on top of the cupboard in your room until the morning of the next Regatta, and there is a spool of silk finish in it. Miss that one and somebody else has won it. Anywhere in the middle is three stamps. Kit gives whoever is last a bag of chips, and says it is the better prize. When that is you, there is a spool of PLA in the bottom of the bag.
+- Wander off after a heat and Mags sails the rest for you, with the sail half out. Once the last heat is off there is nothing left for her to do, so going then only misses the end of it.
 
 ### September. The Marrow Show (Saturday, allotments, 10 until 2)
 
-You are the judge, because you own the callipers.
+You are the judge, because you own the callipers. Joyce runs it, and there are six marrows on an ironed cloth: always Fitz's, and five out of nine other people's.
 
-- Six marrows. Measure what you like: length, middle, stalk end. Then put them in order.
-- Two of them have been helped. A bung, a bit of filler, a sleeve somebody printed. **The numbers do not add up**, and that is how you find out.
-- Say so, or say nothing. Both are remembered.
-- Fitz comes where Fitz comes.
+- Measure what you like: length, middle, stalk end. Each number goes in your notebook, and you can put a question mark by any of them, in pencil.
+- **Every marrow is three times as long as its middle, and half its middle at the stalk.** Joyce tells you that. Two of them have been helped, with a bung, a bit of filler or a sleeve somebody printed, and each of those has one number that does not go with the other two. She does the sum for you once you have all three, does it again whenever you ask, and leaves you to look at it.
+- Everybody swears theirs is all marrow, and all of them sound guilty.
+- Then three rosettes, biggest first, by the three numbers added up. At least one of the biggest three is always one that has been helped, so measuring for size alone is not enough.
+- If anything has a question mark by it: say so, or say nothing. Say so, and the two of them own up. Say nothing, and they thank you round the back. Both are a spool of glow finish, and both are remembered: one of the two is always back next year with an honest one, and says something about it at the start, when it is somebody else's turn to be tempted. Walking off without an answer is saying nothing.
+- Fitz comes second. Wherever you put him, something happens, and he is second. If the other two are honest but not the biggest, Joyce quietly moves them to the ones that are.
+- Miss one, and it falls off on the way home, which is a spool of PETG. Pin a rosette on one, and it comes off with a piece: over two sheds and into a pond, and two stamps. Name somebody honest, and Joyce cuts their marrow in half to see, and everybody has some with butter.
+- What you print for it is long jaws for your callipers. If you do not, Joyce lends you two wooden spoons and some string.
+- Wander off half way and Joyce finishes it with string. String stretches.
 
 ### October. The Lantern Walk (Saturday, allotments to the harbour, from 5)
 
@@ -219,7 +229,7 @@ May comes round again. Everything carries on: boxes, cards, the kerb, the beach,
 - Mending Morning: each of the 20 broken things points at one kind of break and one plastic.
 - The Long Table can always be levelled with the rings there are. The gull is where the jug would stop, and nothing is said about the row that is not so.
 - The Regatta: every kind of water has a hull that does best, and none of the three is best on all of them.
-- The Marrow Show: the two that were helped can always be found from the numbers.
+- The Marrow Show: the two that were helped can always be found from the numbers, and never anybody else. Fitz is always second.
 - A lantern is the same after closing the app.
 - Bonfire Night always has an order with all five things in it that people asked for.
 - On the Longest Night every person has a line, for a player who did everything and one who did almost nothing, and it is only ever about something they did.

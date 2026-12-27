@@ -3,10 +3,13 @@ import type { Place } from '../places/types'
 import type { Dressing } from './on-the-day'
 import { bonfireNight } from './bonfire-night'
 import { christmasDinner } from './christmas-dinner'
+import { fete } from './fete'
 import { lanternWalk } from './lantern-walk'
 import { longTable } from './long-table'
 import { longestNight } from './longest-night'
+import { marrowShow } from './marrow-show'
 import { mendingMorning } from './mending-morning'
+import { regatta } from './regatta'
 
 /** What each big day puts out, by its id. One file a day, made with `onTheDay` and the kit in `art/kit/big-days.ts`. */
 export const DRESSINGS: Record<string, Dressing> = {
@@ -15,8 +18,11 @@ export const DRESSINGS: Record<string, Dressing> = {
   // June
   'long-table': longTable,
   // July
+  'fete': fete,
   // August
+  'regatta': regatta,
   // September
+  'marrow-show': marrowShow,
   // October
   'lantern-walk': lanternWalk,
   // November

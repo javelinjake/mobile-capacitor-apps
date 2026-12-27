@@ -1,7 +1,7 @@
 import type { HowItWent, Save } from '@ld/little-fixing-core'
 import type { Hand } from './hand'
 import type { Session } from '@/game/session'
-import { bigDayDone, bigDaySoFar, bonfireGame, christmasGame, FOR_A_BIG_DAY, lanternGame, longestNightGame, longTableGame, mendingGame, printCopy, toMakeForADay, village, whyNotSale } from '@ld/little-fixing-core'
+import { bigDayDone, bigDaySoFar, bonfireGame, christmasGame, feteGame, FOR_A_BIG_DAY, lanternGame, longestNightGame, longTableGame, marrowGame, mendingGame, printCopy, regattaGame, setUps, toMakeForADay, village, whyNotSale } from '@ld/little-fixing-core'
 
 /**
  * How the robot plays each big day: every move it makes, as how it would go if it walked off after it. Somebody neat thinks,
@@ -10,6 +10,9 @@ import { bigDayDone, bigDaySoFar, bonfireGame, christmasGame, FOR_A_BIG_DAY, lan
 export const BIG_DAY_HANDS: Record<string, (save: Save, hand: Hand) => HowItWent[]> = {
   'mending-morning': mendingMorning,
   'long-table': longTable,
+  'fete': fete,
+  'regatta': regatta,
+  'marrow-show': marrowShow,
   'lantern-walk': lanternWalk,
   'bonfire-night': bonfireNight,
   'longest-night': longestNight,
@@ -79,13 +82,46 @@ export function pleasing(box: readonly bonfireGame.Kind[], wishes: readonly bonf
   return order
 }
 
-/** Plays the one whose page is open. Somebody lazy wanders off half way when there is a half way to wander off from. */
+/** A rosette at each stall for thinking, one at the cushion for somebody careless, and the coconut for somebody who does not look. */
+function fete(save: Save, hand: Hand): HowItWent[] {
+  const { cushionFor, hooplaFor, howItWent, inRings, isNearest, LONGEST, RING, STALLS, STEADY, throwFor, throwRing } = feteGame
+  const cushion = cushionFor(save)
+  const game = hooplaFor(save)
+  const over = [0, 1, 2].filter(peg => throwRing(game, hand === 'neat' ? throwFor(game, peg) : { left: 0, hard: 1 }, STEADY, []).peg === peg).length
+  const won = { length: isNearest(cushion, hand === 'lazy' ? LONGEST : inRings(cushion.long) * RING), hoopla: over >= feteGame.FOR_A_ROSETTE, bear: hand === 'neat' }
+  return STALLS.map((_, index) => howItWent(Object.fromEntries(STALLS.slice(0, index + 1).map(stall => [stall, won[stall] ? 'won' : 'lost']))))
+}
+
+/** Asks Mags and looks at the flag. Somebody careless puts the nut anywhere and the sail half out, and somebody lazy hopes. */
+function regatta(save: Save, hand: Hand): HowItWent[] {
+  const { bestFor, HULLS, howItWent, regattaFor, SAILS, sailFor, WEIGHTS } = regattaGame
+  const day = regattaFor(save)
+  const best = bestFor(day.water)
+  const wrong = { hull: HULLS.find(hull => hull !== best.hull)!, weight: WEIGHTS.find(weight => weight !== best.weight)! }
+  const sails = day.winds.map(wind => hand === 'neat' ? sailFor(wind) : hand === 'careless' ? 'half' : SAILS.find(sail => sail !== sailFor(wind))!)
+  return sails.map((_, heat) => howItWent(save, day, hand === 'neat' ? best : hand === 'careless' ? { ...best, weight: wrong.weight } : wrong, sails.slice(0, heat + 1)))
+}
+
+/** Does the sum for all six, and says so. Somebody careless gives the rosettes to the three biggest, and somebody lazy measures one. */
+function marrowShow(save: Save, hand: Hand): HowItWent[] {
+  const { helpedIn, howItWent, inAll, LEFT, rightOrder, ROSETTES, showFor } = marrowGame
+  const show = showFor(save)
+  const biggest = show.map((_, at) => at).toSorted((one, other) => inAll(show[other]!.sizes) - inAll(show[one]!.sizes)).slice(0, ROSETTES)
+  const judging = hand === 'neat' ? { rosettes: rightOrder(show), marked: helpedIn(show), isSaid: true } : { rosettes: biggest, marked: [], isSaid: false }
+  return [LEFT, LEFT, howItWent(show, judging)]
+}
+
+/**
+ * Plays the one whose page is open. Somebody lazy wanders off half way when there is a half way to wander off from. One with
+ * something in more than one place would only be there still, so they do the rest of that as badly as they began it.
+ */
 export function playTheBigDay(session: Session, day: string, hand: Hand) {
   const moves = BIG_DAY_HANDS[day]!(session.getShown().save, hand)
   const last = moves.at(-1)!
-  for (const how of moves.slice(0, hand === 'lazy' ? Math.ceil(moves.length / 2) : -1))
+  const isHalfWay = hand === 'lazy' && moves.length > 1 && !setUps[day]!.isAllOver
+  for (const how of moves.slice(0, isHalfWay ? Math.ceil(moves.length / 2) : -1))
     session.act(before => ({ save: bigDaySoFar(before, day, how), says: [] }), true)
-  if (hand === 'lazy' && moves.length > 1)
+  if (isHalfWay)
     return session.pressB()
   session.act(before => bigDayDone(village, before, day, last))
 }

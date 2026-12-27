@@ -4,10 +4,13 @@ import type { PlasticId, VillageId, Who } from './types'
 import type { Direction } from './walk'
 import bonfireNight from './big-days/bonfire-night.json'
 import christmasDinner from './big-days/christmas-dinner.json'
+import fete from './big-days/fete.json'
 import lanternWalk from './big-days/lantern-walk.json'
 import longTable from './big-days/long-table.json'
 import longestNight from './big-days/longest-night.json'
+import marrowShow from './big-days/marrow-show.json'
 import mendingMorning from './big-days/mending-morning.json'
+import regatta from './big-days/regatta.json'
 
 /**
  * What each big day is made of, apart from its game and its words: who runs it, who comes and where they stand, what is put
@@ -77,8 +80,11 @@ const written: Record<string, unknown> = {
   // June
   'long-table': longTable,
   // July
+  'fete': fete,
   // August
+  'regatta': regatta,
   // September
+  'marrow-show': marrowShow,
   // October
   'lantern-walk': lanternWalk,
   // November

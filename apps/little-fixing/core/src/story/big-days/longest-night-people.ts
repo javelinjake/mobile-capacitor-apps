@@ -28,7 +28,7 @@ export const bex: ToYou = {
     'lighthouse-door-handle': 'You made the handle for that door, up at the light. I’d stood outside it such a lot of times.',
     'shelf-pegs': 'You put my shelf up. There are eleven mugs on it. I keep buying mugs. I’m expecting people, I think.',
   },
-  neat: it => `I’ve looked and looked at ${it}, and I can’t find where you started. I’ve had people in to help me look.`,
+  neat: it => `I’ve looked and looked at ${it}, and I can’t find where you started. I’ve had people in to look.`,
   present: 'What you gave me’s by my bed. I told Dev it was to stand the lamp on. There’s no lamp on it.',
   kind: [
     'I never go to sleep until I’ve heard you come in, you know. You always do it so quietly. I always hear.',
