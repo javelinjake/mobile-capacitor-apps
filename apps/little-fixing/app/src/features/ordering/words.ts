@@ -1,5 +1,5 @@
 import type { Delivery, FinishId, PlasticId, Save, Slip, Village } from '@ld/little-fixing-core'
-import { billFor, comesOn, dayName, finishCalled, onTheStep, onTheWay, pounds, printsInASpool, spoolsOn, whichMorning, whyNotOrder } from '@ld/little-fixing-core'
+import { billFor, comesAt, comesOn, dayName, finishCalled, hasCablePost, onTheStep, onTheWay, pounds, printsInASpool, spoolsOn, whenItIs, whyNotOrder } from '@ld/little-fixing-core'
 
 /** What the slip for the van and the parcel on the step say. The rules do the sums. */
 
@@ -41,6 +41,8 @@ export function contents(village: Village, save: Pick<Save, 'rewards'>, delivery
 /** When it would come if you ordered now, first thing on the page. */
 export function whenItComes(village: Village, save: Save): string {
   const day = comesOn(village, save)
+  if (hasCablePost(save))
+    return day === save.day ? 'Order by five, and it’s on your step at seven this evening.' : 'The last basket’s gone. Order now, and it’s on your step at seven tomorrow evening.'
   return day === save.day + 1
     ? 'Order by five, and it’s on your step at seven tomorrow.'
     : `The van’s gone for today. Order now, and it’s on your step at seven on ${dayName(day)}.`
@@ -50,7 +52,7 @@ export function whenItComes(village: Village, save: Save): string {
 export function alreadyOrdered(village: Village, save: Save): { id: string, words: string }[] {
   return [
     ...onTheStep(save).slice(0, 1).map(({ id }) => ({ id, words: 'There’s a parcel on your step now.' })),
-    ...onTheWay(save).map(delivery => ({ id: delivery.id, words: `Coming ${whichMorning(save.day, delivery.day)}: ${contents(village, save, delivery)}.` })),
+    ...onTheWay(save).map(delivery => ({ id: delivery.id, words: `Coming ${whenItIs(save.day, delivery)}: ${contents(village, save, delivery)}.` })),
   ]
 }
 
@@ -90,7 +92,7 @@ export function orderButton(village: Village, save: Save, slip: Slip): { words: 
   const count = spoolsOn(slip)
   const { altogether } = billFor(village, slip)
   switch (reason) {
-    case null: return { words: `Order, ${pounds(altogether)}`, under: `Comes ${whichMorning(save.day, comesOn(village, save))}`, isReady: true }
+    case null: return { words: `Order, ${pounds(altogether)}`, under: `Comes ${whenItIs(save.day, comesAt(village, save))}`, isReady: true }
     case 'not-in-threes': {
       const more = spoolsGoIn - count % spoolsGoIn
       return { words: `${capital(inWords(more))} more`, under: `${more === 1 ? 'makes' : 'make'} ${inWords(count + more)}`, isReady: false }

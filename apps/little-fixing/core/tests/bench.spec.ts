@@ -69,6 +69,14 @@ describe('what a job asks for', () => {
       'shutter-dog': 'shape',
       'ferry-winder': 'gears',
       'loom': 'shape',
+      // Great Wobbling.
+      'coat-hooks': 'way',
+      'ski-lift-gate': 'gears',
+      'handrail-joints': 'way',
+      'telescope-clamp': 'way',
+      'cable-car-strap': 'way',
+      'picnic-box-latch': 'shape',
+      'stilt-braces': 'way',
     })
   })
 

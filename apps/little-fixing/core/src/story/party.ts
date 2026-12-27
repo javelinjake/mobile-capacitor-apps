@@ -31,4 +31,7 @@ export const atTheParty: Record<Who, string> = {
   'Perpetua': 'I’ve said good evening to your gate. It was open. I left it exactly as it was.',
   'Osk': 'There’s one duck in your bath. I’ve counted it four times. It’s lovely, being sure.',
   'Jory': 'I’m looking after the coats. There are twenty of them, and one’s a, er. Marta.',
+  'Morwenna': 'It doesn’t half stay still, your house. I’ve been humming since the gate, just in case.',
+  'Stan': 'I’m stood here so that Dot can stand over there. We’ve got your bedroom level. You’re welcome.',
+  'Dot': 'Lovely floor. I put a grape on it, and it stopped where it was. Stan’s guarding the grape.',
 }

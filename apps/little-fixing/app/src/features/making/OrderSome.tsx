@@ -1,6 +1,6 @@
 import type { Save } from '@ld/little-fixing-core'
 import type { At, Wanted } from './wanted'
-import { comesOn, dayName, onItsWay, onTheStep, village } from '@ld/little-fixing-core'
+import { comesOn, dayName, hasCablePost, onItsWay, onTheStep, village } from '@ld/little-fixing-core'
 import { needsSome, runOut } from './running-out'
 
 /**
@@ -12,7 +12,7 @@ export function OrderSome({ save, at, wanted, isTile = false, onOrder }: { save:
     return null
   const missing = runOut(save, at, wanted)
   const day = comesOn(village, save)
-  const when = `for ${day === save.day + 1 ? 'the morning' : dayName(day)}`
+  const when = `for ${day === save.day ? 'this evening' : day === save.day + 1 ? hasCablePost(save) ? 'tomorrow evening' : 'the morning' : dayName(day)}`
   const button = (
     <button type="button" className={`btn btn-outline lf-go ${isTile ? 'lf-order-some' : 'px-4!'}`} onClick={onOrder}>
       <span>Order some</span>

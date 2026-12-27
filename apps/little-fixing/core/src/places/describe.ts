@@ -41,6 +41,9 @@ function nameOf({ id, use }: Thing): string {
     return asAStart(partWords[use.part]!.thing)
   if (use.kind === 'washed-up')
     return 'Something the tide left'
+  // There is one at each end of Great Wobbling, and only ever one of them there.
+  if (use.kind === 'bench')
+    return 'The bench'
   const words = id.replaceAll('-', ' ')
   return use.kind === 'for-sale' ? asAStart(words) : `The ${words}`
 }

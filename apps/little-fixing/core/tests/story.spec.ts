@@ -58,6 +58,7 @@ const tries: Record<string, () => Line[][]> = {
   spoolBought: () => [told.spoolBought('Nylon', 9)],
   spoolForACard: () => [told.spoolForACard('Nylon')],
   ordered: () => ['tomorrow', 'on Wednesday'].map(told.ordered),
+  orderedByCable: () => ['this evening', 'tomorrow evening'].map(told.orderedByCable),
   cannotAfford: () => [told.cannotAfford(name)],
   isAsking: () => [told.isAsking(who)],
   // Wednesday is the longest a day of the week gets, and a whole week away it is next Wednesday.
@@ -357,14 +358,14 @@ describe('the scenes', () => {
   })
 
   it('all have their day', () => {
-    // 1. Set up: a finished village, thanked for all of it, on a Tuesday at noon and in the evening, for the scenes that are left by then. The one after the party is for after the party, and the one about the gate is for before they have made it up
-    const rare = ['after-the-housewarming', 'about-a-gate', 'first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram']
-    const save = { ...theEnd('after-the-housewarming'), day: 37, minute: 21 * 60, rewards: [...houseSteps, ...placeSets].map(({ reward }) => reward) }
+    // 1. Set up: a finished village, thanked for all of it, on a Tuesday at noon and in the evening, for the scenes that are left by then. The one after the party is for after the party, and the ones about the gate and about the top of the mountain are for before anybody has made it up
+    const rare = ['after-the-housewarming', 'about-a-gate', 'about-the-top', 'first-morning', 'the-note', 'len-ticket', 'len-pocket', 'pat-knew', 'the-dark-lens', 'last-tram']
+    const save = { ...theEnd('after-the-housewarming'), day: 44, minute: 21 * 60, rewards: [...houseSteps, ...placeSets].map(({ reward }) => reward) }
     const noon = { ...save, minute: 12 * 60 }
 
     // 2. Do one thing: find any that is still not due
     const never = scenes.filter(({ id, when }) => !rare.includes(id) && !id.startsWith('carry-') && !when(village, save) && !when(village, noon))
-    const onWednesday = isDue('lall-tuesday', { ...save, day: 38 })
+    const onWednesday = isDue('lall-tuesday', { ...save, day: 45 })
     const sittings = [9, 10, 14, 15].map(hour => isDue('sunita-canteen', { ...save, minute: hour * 60 }))
 
     // 3. Check: there are none, Mrs Lall only plays it on a Tuesday, and Sunita’s first sitting is not before ten or after three

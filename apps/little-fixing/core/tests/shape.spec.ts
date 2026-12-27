@@ -161,7 +161,7 @@ describe('drawing one that has gone', () => {
   })
 
   it('can be made neat for everything that uses it, by filling in what is lit', () => {
-    // 1. Set up: the five repairs with a drawing, the two side quests and the lamp on your landing, two at Nether Creak, less the lens gear, which has one for its sixth piece
+    // 1. Set up: the five repairs with a drawing, the two side quests and the lamp on your landing, two at Nether Creak and one at Great Wobbling, less the lens gear, which has one for its sixth piece
     const repairs = everyPart(village).filter(part => part.shape && !part.pieces).map(({ id }) => id)
 
     // 2. Do one thing: change every square that is lit the first time, and print it
@@ -171,8 +171,8 @@ describe('drawing one that has gone', () => {
       return shapeSkill.result(playing(shapeSkill.move, start, [...moves, { do: 'settle' }]))
     })
 
-    // 3. Check: all ten are neat
-    expect(repairs.sort()).toEqual(['guards-whistle', 'landing-lamp', 'loom', 'model-train-coupling', 'organ-card', 'pattern-drawer-pulls', 'platform-letters', 'shutter-dog', 'suitcase-wheel', 'ticket-machine-gear'])
+    // 3. Check: all eleven are neat
+    expect(repairs.sort()).toEqual(['guards-whistle', 'landing-lamp', 'loom', 'model-train-coupling', 'organ-card', 'pattern-drawer-pulls', 'picnic-box-latch', 'platform-letters', 'shutter-dog', 'suitcase-wheel', 'ticket-machine-gear'])
     expect(results).toEqual(repairs.map(() => 'neat'))
   })
 })

@@ -73,11 +73,12 @@ function somethingAtHome(village: Village, save: Save): Outcome {
 /** Who left a parcel. When it is two of them, the van is the one with your name on the slip. */
 function whoCame(evening: Save, morning: Save): Line[] {
   const before = onTheStep(evening).map(({ id }) => id)
-  const fresh = onTheStep(morning).filter(({ id }) => !before.includes(id)).map(parcel => broughtBy(morning, parcel))
+  const parcels = onTheStep(morning).filter(({ id }) => !before.includes(id))
+  const fresh = parcels.map(parcel => broughtBy(morning, parcel))
   if (fresh.length === 0)
     return []
   const [regular] = fresh
-  return regular && fresh.every(one => one !== null) ? broughtRound[regular.reward]! : told.vanCame
+  return regular && fresh.every(one => one !== null) ? broughtRound[regular.reward]! : parcels.some(({ day }) => day < morning.day) ? told.cableCame : told.vanCame
 }
 
 const hasBeenOut = (save: Save) => villages.some(({ id }) => hasBeenTo(save, id))
