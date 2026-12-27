@@ -1,4 +1,5 @@
 import type { Part } from '../types'
+import greatWobbling from './great-wobbling.json'
 import house from './house.json'
 import muchRattling from './much-rattling.json'
 import netherCreak from './nether-creak.json'
@@ -14,5 +15,6 @@ export const extras: Part[] = [
   ...quests as unknown as Part[],
   ...muchRattling as unknown as Part[],
   ...netherCreak as unknown as Part[],
+  ...greatWobbling as unknown as Part[],
   ...otherLight as unknown as Part[],
 ]

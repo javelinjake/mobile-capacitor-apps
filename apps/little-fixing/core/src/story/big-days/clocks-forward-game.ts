@@ -27,7 +27,7 @@ export const villageClocks: Record<AnyClockId, ClockWords> = {
     says: {
       right: 'It beeps. It’s either agreed with you, or it’s put the oven on.',
       all: 'It says HELLO, and it’s flashing. All that it wants now is a thump.',
-      wrong: 'It’s defrosting. It doesn’t say what. That’ll be the note again, from the top.',
+      wrong: 'It’s defrosting. It doesn’t say what. From the top, then. The note says {order}.',
       on: 'You thump it, just where the dent is, and it’s {now}. You get a biscuit, from the good tin.',
     },
   },

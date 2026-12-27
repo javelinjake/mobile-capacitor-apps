@@ -17,8 +17,8 @@ export interface Shown {
   page: AppPage | null
   isSitting: boolean
   isRiding: boolean
-  /** You are on the ferry, or waiting for it: what that sounds like. */
-  crossing: 'oar' | 'winding' | null
+  /** You are on the ferry, or waiting for it, or in the cable car: what that sounds like. */
+  crossing: 'oar' | 'winding' | 'cable-car' | null
   /** Where you are and what is round you, for a screen reader. Only when you have stopped. */
   around: string
 }

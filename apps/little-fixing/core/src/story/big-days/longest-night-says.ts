@@ -29,6 +29,9 @@ export const before: Says = {
   'Osk': 'Perpetua and me are coming on the railcar, Saturday. Same seat. We’ve talked about who gets the window.',
   'Perpetua': 'I’ve told the wheel I’ll be out late, Saturday. It said splosh. It doesn’t mind.',
   'Jory': 'I’m coming on Saturday. I’ve knitted everybody a, er. Well. It’s one scarf. We’ll have to stand close.',
+  'Stan': 'We’re coming on Saturday, on the railcar. It’s for Dot, really. Dot’s nervous of a floor that stays put.',
+  'Dot': 'It’s Stan who wants to go on Saturday. I’m only going to hold Stan’s arm. Stan’s nervous.',
+  'Morwenna': 'I’m having Saturday off. Somebody else can drive me, for once. I’ll be standing on the high side.',
 }
 
 /** It is on, and they have said theirs. */
@@ -59,6 +62,9 @@ export const during: Says = {
   'Osk': ['I’ve started on the stars. I got to twelve, and it felt like enough. It’s a good number, twelve.', 'There’s no water between anybody here. I keep putting my foot out for the plank.'],
   'Perpetua': ['Osk held the railcar door for me. I went through it. I left it open, so there’s no argument.', 'It’s very quiet, for a town. I keep listening for the wheel. I expect it’s listening for me.'],
   'Jory': ['Look at them all! It’s like the inside of a, er. No. It isn’t like anything. It’s just lovely.', 'There’s a word for a night like this. I’ve got it here somewhere. It’s, er. Long.'],
+  'Stan': ['I’m standing next to Dot, and nothing’s happening. We can’t get used to it.', 'Dot didn’t like the railcar. I had my eyes shut, but I could tell.'],
+  'Dot': ['It’s ever so flat here. Stan’s noticed. Stan’s got hold of the wall.', 'I’m all right. Is Stan all right? Tell Stan I asked.'],
+  'Morwenna': ['Your hill’s all right. You could do with something to take you up it. I’m only saying.', 'I counted the lamps from the train. I’d got to nine when Stan asked if Dot was all right.'],
 }
 
 /** However it ended. */
@@ -89,6 +95,9 @@ export const after: Says = {
   'Osk': 'I nodded off, standing up. Perpetua had hold of my sleeve. She says she didn’t. I’ve seen the sleeve.',
   'Perpetua': 'Twenty-eight years I’ve had the lamp on, that side. Nobody ever asked what for. Well. This.',
   'Jory': 'I didn’t say anything, the whole time. So I didn’t get anything, er. No. I got all of it right.',
+  'Stan': 'I never let go of Dot’s hand. Dot needed it. It’s gone a bit numb.',
+  'Dot': 'Stan was very brave. I didn’t look, but I’d have felt it.',
+  'Morwenna': 'We all stood on the same side of the hill, and it stayed where it was. I did keep checking.',
 }
 
 export const nextDay: Says = {

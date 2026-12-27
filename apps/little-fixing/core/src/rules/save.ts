@@ -66,6 +66,7 @@ export function newSave(seed: number): Save {
     daily: { date: '', count: 0 },
     goes: {},
     wire: null,
+    leans: 'level',
   }
 }
 

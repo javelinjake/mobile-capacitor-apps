@@ -203,8 +203,8 @@ describe('what is lit on a board of pegs', () => {
     expect(hint![0]).toEqual([{ across: 2, down: 5 }, { across: 7, down: 5 }])
   })
 
-  it('leads to a neat job for everything that uses gears, Mrs Lall’s second drum, your own airer, Nether Creak and the lens room as well', () => {
-    // 1. Set up: all ten parts with a board of pegs, less the lens gear, which has one for its seventh piece
+  it('leads to a neat job for everything that uses gears, Mrs Lall’s second drum, your own airer, Nether Creak, Great Wobbling and the lens room as well', () => {
+    // 1. Set up: all twelve parts with a board of pegs, less the lens gear, which has one for its seventh piece
     const repairs = everyPart(village).filter(part => part.gears && !part.pieces).map(({ id }) => id)
 
     // 2. Do one thing: put on what is lit until nothing is, turn it, and settle for that
@@ -214,8 +214,8 @@ describe('what is lit on a board of pegs', () => {
       return playing(gearsSkill.move, full, [{ do: 'turn' }, { do: 'settle' }])
     })
 
-    // 3. Check: all ten are neat
-    expect(repairs).toEqual(['belt-roller', 'dome-wheel', 'clothes-airer', 'drum-gears', 'sluice-handle', 'butter-churn', 'ferry-winder', 'loom', 'mill-wheel', 'shutter-handle'])
+    // 3. Check: all twelve are neat
+    expect(repairs).toEqual(['belt-roller', 'dome-wheel', 'clothes-airer', 'drum-gears', 'sluice-handle', 'butter-churn', 'ferry-winder', 'loom', 'mill-wheel', 'ski-lift-gate', 'cable-car', 'shutter-handle'])
     expect(after.map(gearsSkill.result)).toEqual(repairs.map(() => 'neat'))
   })
 })

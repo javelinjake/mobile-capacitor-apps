@@ -61,7 +61,7 @@ The frame they all stand on is built, and so are all thirteen. `pnpm --filter @l
 
 What the frame does for every one of them:
 
-- **It is there all day, and open for its hours.** The place is dressed from the morning, in the colours of the month. Everybody who comes stands where it makes sense from when it opens until an hour after it shuts, and whoever runs it is there an hour before. They have something to say before, during and after, about how it went, the day after, to somebody who missed it, and a year later.
+- **It is there all day, and open for its hours.** The place is dressed from the morning, in the colours of the month. Everybody who comes stands where it makes sense from when it opens until an hour after it shuts, and whoever runs it is there an hour before. They have something to say before, during and after, about how it went, the day after, to somebody who missed it, and a year later. How it went is never left to luck: the first person you talk to the next day who has something to say about it says it, and so does the first who remembers last year's, in the two days before the next.
 - **It starts with a word with whoever runs it, or A on the thing itself.** The village clock stands still while you play, and an hour or so goes by when you finish, so it never runs out on anybody.
 - **Looking costs nothing.** After the first thing you do, walking off counts as having been: half the time goes by, and it ends kindly with whatever it had come to. Once there is nothing left to do in it, it goes the way it went, however the page is shut. If the app is shut in the middle of one, it carries on from there when you come back that day, with whatever you had settled still settled. If you never do, you were still there: nobody says they missed you, and what there was for it is kept for you until the morning.
 - **The reward is once a year.** `save.bigDays[id]` has the year, how it went, and what you chose.
@@ -96,7 +96,7 @@ The longest evening of the year, and supper for everybody down the middle of the
 
 Three stalls along the front of the shops, in any order, with a rosette at each. Mrs Lall runs it.
 
-- **Guess the length.** A thing on a cushion, no callipers. Slide to what you think, and the slider plays lower as it gets longer. The one thing you are told is that the ring beside it is 120 mm across, which is chalked inside it, so anybody who counts it in rings, to the nearest quarter, beats the five people who have guessed already. Somebody who has measured things all year sees a band on the slider that it is somewhere inside, and the band gets narrower the more they have measured.
+- **Guess the length.** A thing on a cushion, no callipers. Slide to what you think, and the slider plays lower as it gets longer. The one thing you are told is that the ring beside it is 120 mm across, which is chalked inside it, so anybody who counts it in rings, to the nearest quarter, beats the five people who have guessed already. Being as near as the nearest of them is a rosette as well. Somebody who has measured things all year sees a band on the slider that it is somewhere inside, and the band gets narrower the more they have measured.
 - **Hoopla.** Your rings, five pegs with a prize behind each, and three goes: how far left, and how hard. Your hand sways, and "Lean in" holds it still for good. The wind carries the far ones, and whoever is behind the pegs says which way you missed. Two over is a rosette.
 - **Name the bear.** Nine names on the board, and the name is on its label. Three people each know one thing about it, and the three together leave one name. Whatever you pick, somebody else picked it as well.
 - What it comes to: a spool of wood finish for three rosettes, a spool of TPU for two, two stamps for one, and for none, a coconut nobody has ever opened, and a stamp.
@@ -198,9 +198,9 @@ Up the high street and back along the front, with five chalk marks to flip at an
 
 Every clock in the village is wrong by an hour, and there are nine of them. Arthur has lost the list. Built.
 
-- **Each is put on in a way of its own**, with a few buttons and nothing in a hurry, and a wrong one only gets a laugh: a cooker with two buttons, Pat's which is kept ten minutes fast, a cuckoo that has to be let finish, Dev's four alarm clocks (after eight presses he mutters which one is next), a sundial that would rather you moved, the flaps at the station, Tomasz's that was already right, one that has run backwards since 1987, and the tide clock.
+- **Each is put on in a way of its own**, with a few buttons and nothing in a hurry, and a wrong one only gets a laugh: a cooker with three buttons and a note, Pat's which is kept ten minutes fast, a cuckoo that has to be let finish, Dev's four alarm clocks (after eight presses he mutters which one is next), a sundial that has to be talked round, the flaps at the station, Tomasz's that was already right, one that has run backwards since 1987, and the tide clock.
 - You printed the key that winds them. If you did not, Arthur's is round his neck on a string.
-- Arthur remembers one thing at a time: ask him, or put one on and he remembers the next. The line at the bottom points at the nearest that is left.
+- Arthur remembers one thing at a time: ask him, or put one on and he remembers the next. Go straight to a clock and it is only the clock that you hear from. The line at the bottom points at the nearest that is left, then at the railcar for the one down the line, and then says to tell Arthur.
 - Much Rattling's is one over, and never one of the nine. Nobody is asked for a clock that there is no way to: Arthur sees to it, and does not say how.
 - "That'll do" ends it whenever you like. **Miss one, and it is an hour out until the last Sunday in October**, standing where it was with a label on, and whoever lives with it has something to say.
 - When it is over, the list turns up. It has been in one of four places.
@@ -212,7 +212,7 @@ Every clock in the village is wrong by an hour, and there are nine of them. Arth
 - Twelve eggs. Six are what you printed: bright, clear (harder to see anywhere) or bouncy (they move on to the next place while nobody is looking). The rest are the ends of three spools: shiny ones are easier anywhere, wooden ones vanish next to wood, and glowing ones give themselves away in the dark. If you print none, Joyce lends you six bright ones, in the drawer.
 - Thirty places, and each says what sort of place it is and how hard that egg would be to see there. On top of Arthur, under the cat, down the telescope.
 - **Each of the three has told you where they will look:** up high, down low, inside things or by some food. It is somewhere else next year. Anybody sees an easy one, so whoever goes first has all of those.
-- Then Wren, Bea and Kit go looking, one after another, and you watch them walk past it. Mrs Lall looks instead of Bea until there is a way to Much Rattling. Skip to the end whenever you like.
+- Then Wren, Bea and Kit go looking, one after another, and you watch them walk past it. Mrs Lall looks instead of Bea until there is a way to Much Rattling. Skip to the end whenever you like. Until you let them go, any egg can be taken back and put somewhere better.
 - Best is when each of the three finds two or more. All easy and it is over in four minutes. All impossible and they find a glove, forty pence and a snail, and are thrilled.
 - **One is always still there**, however easy they were. You can see it in the village all year, and the next April the last to look falls over it.
 

@@ -16,8 +16,9 @@ const allMended = fitted(...village.parts.map(({ id }) => id))
 /** Everybody out by the clock tower in Much Rattling, when all of it is mended. */
 const RATTLING = 'much-rattling-mended'
 const CREAK = 'nether-creak-mended'
+const WOBBLING = 'great-wobbling-mended'
 /** Nobody has anything else to say, and nobody has gone anywhere else. */
-const night: Partial<Save> = { day: DAY, minute: OPENS + 5, open: everywhere, hasTicket: true, seen: scenes.map(({ id }) => id).filter(id => id !== RATTLING && id !== CREAK), quests: questsOver }
+const night: Partial<Save> = { day: DAY, minute: OPENS + 5, open: everywhere, hasTicket: true, seen: scenes.map(({ id }) => id).filter(id => ![RATTLING, CREAK, WOBBLING].includes(id)), quests: questsOver }
 /** Somebody who has done all of it, neatly, and somebody who has done one thing. */
 const didItAll = saveWith({ ...night, fitted: Object.fromEntries(Object.entries(allMended).map(([id, part]) => [id, { ...part, isNeat: true as const }])) })
 const didOneThing = saveWith({ day: DAY, minute: OPENS + 5, fitted: fitted('shelf-brackets') })
@@ -266,6 +267,7 @@ describe('how the Longest Night ends', () => {
   it.each([
     [RATTLING, ['Hilda', 'Cyril', 'Bea']],
     [CREAK, ['Osk', 'Perpetua', 'Jory']],
+    [WOBBLING, ['Stan', 'Dot', 'Morwenna']],
   ] as const)('has the three who say %s on the street, once you have finished their village', (scene, visitors) => {
     // 1. Set up: everything at home, and then everything down the line as well
     const both: Save = { ...didItAll, fitted: { ...didItAll.fitted, ...fitted(...downTheLine) }, seen: [...didItAll.seen, scene] }

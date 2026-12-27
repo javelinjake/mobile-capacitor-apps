@@ -53,6 +53,7 @@ export const clocksForward: BigDayWords = {
   morning: 'The clocks go forward today. There are nine to put on, all over the village, and the cooker says it’s early.',
   starts: 'Put the clock on',
   next: 'Clocks to put on, all over the village',
+  nextDownTheLine: 'One more clock to put on, down the line',
   asks: [
     arthur('Attention please. There are nine clocks to go on by an hour. I did have a list. I’ve still got the pencil.'),
     arthur('So just walk round, and look at everything. If it’s a clock, you’ll know. They look a bit guilty.'),

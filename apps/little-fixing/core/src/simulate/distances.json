@@ -81,5 +81,14 @@
       { "name": "The ferry house", "door": [11, 6], "inside": 9, "holds": ["part-bobbin-ends", "part-loom"] },
       { "name": "The mill", "door": [35, 6], "inside": 10, "holds": ["part-butter-churn", "part-mill-wheel"] }
     ]
+  },
+  "great-wobbling": {
+    "size": [42, 24],
+    "ways": {},
+    "spots": { "halt-great-wobbling": [5, 6], "bench-great-wobbling": [21, 15], "part-table-feet": [19, 12], "part-handrail-joints": [29, 10], "part-snow-shovel-edge": [11, 6], "part-telescope-clamp": [18, 15], "part-cable-car-strap": [39, 6], "part-stilt-braces": [26, 15], "part-cable-car": [33, 6] },
+    "buildings": [
+      { "name": "The Spirit Level", "door": [21, 6], "inside": 9, "holds": ["part-coat-hooks", "part-cocoa-tap", "part-picnic-box-latch"] },
+      { "name": "The cable car", "door": [36, 6], "inside": 30, "holds": ["part-ski-lift-gate"] }
+    ]
   }
 }

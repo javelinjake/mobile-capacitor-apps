@@ -50,3 +50,16 @@ export function standAtThing(game: Player, isIt: (thing: typeof rooms[RoomId]['t
 export function standByAnybody(game: Player) {
   standBeside(game, () => game.session.actors.map(({ at }) => at))
 }
+
+/** On the tile below a door and facing it, having come straight up to it. Any other way in, and turning to it would be going through it. */
+export function standUnder({ goTo, pass, shown }: Player, { x, y }: Tile) {
+  for (let tries = 0; tries < TRIES; tries++) {
+    goTo({ x, y: y + 2 })
+    if (same(shown().at, { x, y: y + 2 }))
+      goTo({ x, y: y + 1 })
+    if (same(shown().at, { x, y: y + 1 }) && shown().facing === 'up')
+      return
+    pass(2)
+  }
+  throw new Error(`No way to stand under it in ${shown().room}`)
+}

@@ -197,6 +197,9 @@ export function spoolForACard(plastic: string): Line[] {
 export function ordered(when: string): Line[] {
   return [tell(`That’s in for the van, and paid for. It’ll be on your step ${when}, at seven.`)]
 }
+export function orderedByCable(when: string): Line[] {
+  return [tell(`That’s in for the cable car, and paid for. It’ll be on your step ${when}, at seven.`)]
+}
 
 /** As you wake up, and the van has been. */
 export const vanCame: Line[] = [tell('The van’s been. There’s a parcel on your step.')]

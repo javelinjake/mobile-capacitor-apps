@@ -33,7 +33,7 @@ export function canGetTo(village: Village, save: Save, here: RoomId | null, goal
 }
 
 /** The railcar on this side of the line. */
-const itsRailcar = (here: RoomId | null): Goal => ({ room: haltHere(here), thing: 'railcar' })
+export const itsRailcar = (here: RoomId | null): Goal => ({ room: haltHere(here), thing: 'railcar' })
 
 /** Nothing left to do down there today. It goes whenever you are ready. */
 export const goHome = (here: RoomId | null): Next => ({ words: 'The railcar’s waiting to take you home', to: itsRailcar(here) })

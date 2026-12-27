@@ -100,7 +100,7 @@ export const eggHunt: BigDayWords = {
     one: {
       inShort: 'Over in four minutes.',
       says: [
-        tell('One of them’s got nearly all of them, in a jumper held out in front, and has just asked if there are more.'),
+        tell('One of them’s got nearly all that got found, in a jumper held out in front, and has just asked for more.'),
         marta('Four minutes. I’d only just found my glasses. No, it was lovely. It was a lovely four minutes.'),
       ],
       after: {

@@ -1,5 +1,6 @@
 import type { VillageId } from '@ld/little-fixing-core'
 import type { VillageFinale } from '../types'
+import { greatWobbling } from './great-wobbling'
 import { muchRattling } from './much-rattling'
 import { netherCreak } from './nether-creak'
 
@@ -7,4 +8,5 @@ import { netherCreak } from './nether-creak'
 export const finales: Record<VillageId, VillageFinale> = {
   'much-rattling': muchRattling,
   'nether-creak': netherCreak,
+  'great-wobbling': greatWobbling,
 }
