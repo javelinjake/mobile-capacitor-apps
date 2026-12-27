@@ -19,7 +19,7 @@ export const finale: FinaleLine[] = [
   { shot: 'roundabout', ...jory('The roundabout! Look! It’s going round and round and, er.') },
   { shot: 'roundabout', ...tell('For once, that was the end of the sentence.') },
   { shot: 'village', ...tell('Everything in Nether Creak that ever went round is going round. It’s all in time.') },
-  { shot: 'village', ...perpetua('Good morning. Hello. I’m sorry about the letters.') },
+  { shot: 'morning', ...perpetua('Good morning. Hello. I’m sorry about the letters.') },
   { shot: 'frogs', ...osk('Ten. Eleven. Twelve. They’ve all come out to look. It’s twelve! Somebody write it down!') },
   { shot: 'frog', ...osk('I drew you one, from life. He held very still. He’s got a dial on, so you can count as well.') },
   { shot: 'frog', ...tell('It’s a drawing of a counting frog, with all the sizes on. You could print that.') },

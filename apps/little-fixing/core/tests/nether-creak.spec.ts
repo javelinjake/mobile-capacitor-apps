@@ -70,15 +70,15 @@ describe('the ferry', () => {
     expect([...chatter.flatMap(({ says }) => says), ...noFerry].filter(({ words }) => words.length > LONGEST_LINE)).toEqual([])
   })
 
-  it('goes round in the middle until the oar has a collar, and stops short of the mill until the flag', () => {
-    // 1. Set up: before anything, with the collar in, with the winder in and the collar not, and once Osk has landed
-    const saves = [there(), there(['oar-collar']), there(['ferry-winder']), there(CREAK.side, { seen: ['the-other-bank'] })]
+  it('goes round in the middle until the oar has a collar, and stops short of the mill until the flag is up', () => {
+    // 1. Set up: before anything, with the collar in, with the winder in and the collar not, with the flag just up, and once the two of them have spoken
+    const saves = [there(), there(['oar-collar']), there(['ferry-winder']), there(CREAK.side), there(CREAK.side, { seen: ['the-other-bank'] })]
 
     // 2. Do one thing: ask how it goes
     const how = saves.map(save => [goesRound(save), landsProperly(save)])
 
-    // 3. Check: a circle only while it is rowed without a collar, and the plank until the two of them have spoken
-    expect(how).toEqual([[true, false], [false, false], [false, false], [false, true]])
+    // 3. Check: a circle only while it is rowed without a collar, and the plank until there is a flag
+    expect(how).toEqual([[true, false], [false, false], [false, false], [false, true], [false, true]])
   })
 
   it('is never the only way: everything on both banks can be walked to from the railcar', () => {

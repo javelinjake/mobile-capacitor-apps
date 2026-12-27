@@ -17,8 +17,8 @@ function isBy({ at }: Neighbour) {
 
 /** It winds itself across, and Osk can stay where they are. */
 export const windsItself = (save: Pick<Save, 'fitted'>): boolean => save.fitted['ferry-winder'] !== undefined
-/** Osk puts it right up against the mill’s own stage. Before the flag it stops a yard short, and there is a plank. */
-export const landsProperly = (save: Pick<Save, 'seen'>): boolean => save.seen.includes('the-other-bank')
+/** Osk puts it right up against the mill’s own stage, from the moment the flag is up. Before that it stops a yard short, and there is a plank. */
+export const landsProperly = (save: Pick<Save, 'fitted' | 'seen'>): boolean => save.fitted['flag-clips'] !== undefined || save.seen.includes('the-other-bank')
 /** It goes once round in the middle, with nothing to hold the oar. */
 export const goesRound = (save: Pick<Save, 'fitted'>): boolean => !windsItself(save) && save.fitted['oar-collar'] === undefined
 
