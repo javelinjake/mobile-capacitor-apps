@@ -5,7 +5,7 @@ import { box, outlined, picture, PLUM, scatter } from '../paint'
 
 /** From close to, on the morning a boat comes in: the sea with a boat on it, a knot, two hands, half a gate handle, and a list. */
 
-const { blue, chestnut, coral, cream, honey, iron, steel, yellow } = TONES
+const { blue, coral, cream, honey, iron, steel, yellow } = TONES
 const SKIN = { light: '#D09A76', main: '#B87A55', dark: '#94593B' }
 const WOOL = { light: '#86B4C9', main: '#5F8FA8', dark: '#41697F' }
 
@@ -30,8 +30,9 @@ export function paintMorningSea(width: number, height: number, y: number) {
     const rock = Math.round(width / 2) + 44
     oval(brush, '#7F93B5', rock - 11, y - 4, 24, 9)
     box(brush, '#6DB7D2', rock - 12, y + 1, 26, 5)
-    box(brush, '#EEF2F6', rock, y - 13, 3, 11)
-    box(brush, coral.main, rock, y - 15, 3, 2)
+    box(brush, '#7F93B5', rock - 1, y - 15, 5, 13)
+    box(brush, '#FFFFFF', rock, y - 13, 3, 10)
+    box(brush, coral.main, rock, y - 15, 3, 3)
   })
 }
 
@@ -66,8 +67,10 @@ function sleeve(brush: Brush, x: number, y: number, side: -1 | 1, height: number
     const left = x - wide / 2 + side * Math.floor(down * 0.45)
     box(brush, PLUM, left - 1, y + 14 + down, wide + 2, 1)
     box(brush, WOOL.main, left, y + 14 + down, wide, 1)
-    for (let stitch = down % 2; stitch < wide; stitch += 4)
-      box(brush, down < 10 ? WOOL.light : WOOL.dark, left + stitch, y + 14 + down, 1, 1)
+    if (down % 4 < 2) {
+      for (let stitch = down % 8 < 4 ? 2 : 6; stitch < wide - 2; stitch += 8)
+        box(brush, down % 4 === 0 ? WOOL.light : WOOL.dark, left + stitch, y + 14 + down, 2, 1)
+    }
   }
   // A cuff that has been darned in whatever there was.
   outlined(brush, WOOL.dark, x - 14, y + 11, 28, 9)
@@ -161,6 +164,26 @@ export function paintHalfHandle() {
 }
 export const paintNewHandle = () => picture(HANDLE.wide, HANDLE.tall, brush => handle(brush, 0, 0, NEW))
 
+/** One of their arms, from the shoulder down to a cuff at this height. */
+function heldOut(brush: Brush, x: number, y: number, side: -1 | 1) {
+  for (let up = 0; up < y + 4; up++) {
+    const wide = 32 + Math.floor(up / 4)
+    const left = Math.round(x - wide / 2 + side * up * 0.42)
+    const down = y - up
+    box(brush, PLUM, left - 1, down, wide + 2, 1)
+    box(brush, WOOL.main, left, down, wide, 1)
+    box(brush, WOOL.dark, side < 0 ? left + wide - 5 : left, down, 5, 1)
+    if (up % 4 < 2) {
+      for (let stitch = up % 8 < 4 ? 2 : 6; stitch < wide - 2; stitch += 8)
+        box(brush, up % 4 === 0 ? WOOL.light : WOOL.dark, left + stitch, down, 2, 1)
+    }
+  }
+  outlined(brush, WOOL.dark, x - 19, y - 4, 38, 13)
+  for (let rib = -16; rib < 17; rib += 4)
+    box(brush, WOOL.main, x + rib, y - 3, 2, 11)
+  box(brush, yellow.main, x + side * 7, y - 1, 6, 5)
+}
+
 /** Merrin’s jumper, near enough to see where it has been mended, and both hands held out under whatever is in them. */
 export function paintHeldOut(width: number, height: number, x: number, y: number) {
   return picture(width, height, (brush) => {
@@ -173,20 +196,26 @@ export function paintHeldOut(width: number, height: number, x: number, y: number
     }
     for (let band = 0; band < 3; band++)
       box(brush, cream.shade, 0, 18 + band * 9, width, 4)
-    for (const [patch, down, colour] of [[-70, -34, coral.shade], [54, 34, '#5F8F55']] as const) {
+    for (const [patch, down, colour] of [[-12, -46, coral.shade], [40, 78, '#5F8F55']] as const) {
       box(brush, colour, x + patch, y + down, 22, 18)
       for (let stitch = 0; stitch < 22; stitch += 4) {
         box(brush, cream.main, x + patch + stitch, y + down - 1, 2, 1)
         box(brush, cream.main, x + patch + stitch, y + down + 18, 2, 1)
       }
     }
+    // They are facing you, so the arms come down from either side of the picture.
     for (const side of [-1, 1] as const) {
       const palm = x + side * 28
-      sleeve(brush, palm + side * 10, y + 34, side, height)
-      roundThing(brush, SKIN.main, palm - 27, y + 6, 54, 36)
-      oval(brush, SKIN.light, palm - 19, y + 12, 38, 18)
-      line(brush, SKIN.dark, palm - 14, y + 30, palm + 14, y + 26)
-      roundThing(brush, SKIN.main, palm + side * 22 - 7, y - 4, 14, 24)
+      heldOut(brush, palm, y + 6, side)
+      // Fingers first, so they come out from under the palm, and the long one is in the middle.
+      for (const [finger, long] of [32, 37, 36, 28].entries()) {
+        roundThing(brush, SKIN.main, palm + side * (18 - finger * 12) - 6, y + 28, 13, long)
+        box(brush, SKIN.light, palm + side * (18 - finger * 12) - 3, y + 40, 4, long - 20)
+      }
+      roundThing(brush, SKIN.main, palm - 27, y + 4, 54, 38)
+      oval(brush, SKIN.light, palm - 19, y + 10, 38, 18)
+      line(brush, SKIN.dark, palm - 14, y + 27, palm + 14, y + 24)
+      roundThing(brush, SKIN.main, palm + side * 22 - 7, y - 2, 14, 24)
     }
   })
 }
@@ -211,8 +240,8 @@ export function paintList() {
       box(brush, cream.shade, 1, fold, LIST.wide - 2, 1)
       box(brush, cream.light, 1, fold + 1, LIST.wide - 2, 1)
     }
-    for (let row = 0; row < 17; row++) {
-      const y = 14 + row * 12
+    for (let row = 0; row < 15; row++) {
+      const y = 32 + row * 12
       outlined(brush, cream.light, 9, y, 8, 8)
       let x = 23
       for (let word = 0; word < 4 && x < LIST.wide - 22; word++) {
@@ -232,6 +261,5 @@ export function paintList() {
       box(brush, corner === 15 ? PLUM : cream.shade, LIST.wide - 17 + corner, LIST.tall - 2 - corner, 16 - corner, 1)
       brush.clearRect(LIST.wide - corner, LIST.tall - 16 + corner, corner, 1)
     }
-    box(brush, chestnut.light, 18, LIST.tall - 34, 12, 8)
   })
 }

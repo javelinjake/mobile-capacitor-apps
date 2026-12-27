@@ -1,6 +1,6 @@
 import type { RoomId, Save } from '@ld/little-fixing-core'
 import type { Moment, Place, Sprite } from '@/world/places/types'
-import { everyPart, rooms, village, villages } from '@ld/little-fixing-core'
+import { everyPart, FOR_THE_SKERRY, rooms, village, villages } from '@ld/little-fixing-core'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { newGame } from '@/game/store'
 import { places } from '@/world/places'
@@ -50,8 +50,8 @@ describe.each(Object.entries(places) as [RoomId, Place][])('the picture of %s', 
   })
 
   it('shows every broken thing in it, and shows it differently once it is mended', () => {
-    // 1. Set up: what is broken here
-    const broken = room.things.flatMap(({ use }) => use.kind === 'part' ? [use.part] : [])
+    // 1. Set up: what is broken here. What Merrin came for goes home with them, so it was never here to be seen
+    const broken = room.things.flatMap(({ use }) => use.kind === 'part' && use.part !== FOR_THE_SKERRY ? [use.part] : [])
     const seen = (part: string, save: Save) => place.sprites.filter(sprite => sprite.part === part).map(sprite => lookOf(sprite, at(save))).filter(look => look !== null).join()
 
     // 2. Do one thing: look at each before and after

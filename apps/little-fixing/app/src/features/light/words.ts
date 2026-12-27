@@ -5,7 +5,7 @@ import { letterAt, signsOf } from '@ld/little-fixing-core'
 
 export const LIGHT_TITLE = 'The other light'
 
-export const HOW_TO = 'It’s written down below, so take as long as you like. Follow each flash round the wheel, from the middle out.'
+export const HOW_TO = 'It’s all written down, so there’s no hurry. Follow each flash round the wheel, from the middle.'
 const NOTHING_THERE = 'Nothing on the wheel is that. Go back one, and have another look.'
 const NOT_THAT = 'and it didn’t flash that. Go back one, and have another look.'
 const FROM_DEV = 'Dev’s got every page of it written down. He reads it out, very slowly, and he’s delighted.'

@@ -160,7 +160,7 @@ export const otherLight: VillageFinale = {
     list: 'A long list in pencil, with a box beside everything on it. The first box has been ticked.',
   },
   heard: { sea: 'gull', boat: 'rope' },
-  over: 'Read the list',
+  over: 'Back to the quay',
   most: { width: 480, height: 480 },
   setUp(view, save) {
     const hands = setHands(view)

@@ -190,6 +190,10 @@ describe('what the bench wants to know about them', () => {
       'drum-gears': 'Work out how the gears turn',
       'sledge-runner': 'Decide which way up to print the runner',
       'shop-sign-hook': 'Decide which way up to print the hook',
+      'shutter-handle': 'Work out how the handle turns',
+      'code-wheel': 'Draw the code wheel',
+      'fog-horn-reed': 'Decide which way up to print the reed',
+      'mooring-ring': 'Decide which way up to print the mooring ring',
     })
   })
 

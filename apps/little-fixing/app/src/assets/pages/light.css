@@ -68,34 +68,37 @@
     gap: 2px;
   }
   .lf-signs > i {
-    width: 0.25rem;
-    height: 0.25rem;
+    width: 0.3125rem;
+    height: 0.3125rem;
     background-color: currentcolor;
   }
   .lf-signs > i[data-long] {
-    width: 0.625rem;
+    width: 0.75rem;
   }
 
   /* Short and long are the two you want. */
   .lf-turns {
     display: grid;
     flex: 1;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
+    grid-template-columns: repeat(20, minmax(0, 1fr));
+    column-gap: 0;
     gap: 0.375rem;
   }
   .lf-turns > .btn {
-    grid-column: span 2;
+    grid-column: span 6;
+    margin-inline: 0.1875rem;
     padding-inline: 0.25rem;
+    white-space: nowrap;
   }
   .lf-turns > .btn:nth-child(-n + 2) {
-    grid-column: span 3;
+    grid-column: span 10;
+  }
+  .lf-turns > .btn:nth-child(4) {
+    grid-column: span 8;
   }
   .lf-turns .lf-signs {
     transform: scale(2);
     margin-left: 0.5rem;
-  }
-  .lf-turns .btn[aria-disabled] {
-    opacity: 0.55;
   }
 
   .lf-said {

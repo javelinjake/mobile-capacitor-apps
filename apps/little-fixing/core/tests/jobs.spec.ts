@@ -6,7 +6,7 @@ import { ask, asksToday, fit, measure, pickUp } from '../src/rules/jobs'
 import { startPrint } from '../src/rules/printing'
 import { newSave } from '../src/rules/save'
 import { village } from '../src/rules/village'
-import { everywhere, fitted, saveWith } from './save-with'
+import { afterwards, everywhere, fitted, saveWith } from './save-with'
 
 const ids = (parts: Part[]) => parts.map(part => part.id)
 const holdingHandle = (plastic: 'ASA' | 'PLA') => saveWith({ asked: ['gate-handle'], measured: ['gate-handle'], carrying: [{ part: 'gate-handle', plastic }] })
@@ -229,8 +229,8 @@ describe('who asks', () => {
 
 describe('the whole village', () => {
   it('can be finished, all 60 parts of it, and every village down the line', () => {
-    // 1. Set up: a new game with money no object: every printer, and plenty of plastic. What a side quest makes, and the rest of your own house, are not asked for, so they are left out
-    const askedFor = everyPart(village).filter(({ comesFrom }) => comesFrom !== 'quest' && comesFrom !== 'you')
+    // 1. Set up: a new game with money no object: every printer, and plenty of plastic. What a side quest makes, and the rest of your own house, are not asked for, and a chapter waits to be talked to, so they are left out
+    const askedFor = everyPart(village).filter(({ id, comesFrom }) => comesFrom !== 'quest' && comesFrom !== 'you' && !afterwards.includes(id))
     let save: Save = saveWith({
       place: 'works-2',
       printers: [{ id: 'big', kind: 'large', job: null }],

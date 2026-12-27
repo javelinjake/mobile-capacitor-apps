@@ -20,7 +20,7 @@ const PENCIL = TONES.iron.main
 const FAINT = TONES.cream.dark
 
 /** How far the paint comes at each height. Whoever did it went over the lines. */
-const paintEnds = (middle: number, y: number) => middle - 6 + Math.round((scatter(0, Math.floor(y / 3), 871) - 0.5) * 16)
+const paintEnds = (middle: number, y: number) => middle - 6 + Math.round((scatter(0, Math.floor(y / 3), 871) - 0.5) * 9)
 
 function sketch(brush: Brush, points: readonly (readonly [number, number])[], colour: string = PENCIL) {
   points.slice(1).forEach(([x, y], index) => {

@@ -5,7 +5,7 @@ import { INK } from '@/world/art/icons/ink'
 
 const HANDED_TO_YOU = ['parcel', 'coin', 'ticket', 'drawing-quarter', 'lens-gear-piece', 'card']
 /** What the calendar marks besides the big days, and a parcel. */
-const ON_THE_CALENDAR = ['stall', 'market', 'way-in', 'kerb-day', 'party', 'maize', 'night-boats']
+const ON_THE_CALENDAR = ['stall', 'market', 'way-in', 'kerb-day', 'party', 'maize', 'night-boats', 'letters', 'light', 'boat']
 const everything = [
   ...everyPart(village).map(({ id }) => id),
   ...village.everyday.map(({ id }) => id),
