@@ -20,7 +20,14 @@ const only = (which: string) => says(also()[which]![0]!)
 
 export const TITLE = 'Bonfire Night'
 export const START = 'Noor: Choose what goes in number one. Or tap somebody, and they’ll tell you what they’d like.'
-export const FULL = 'Noor: That’s ten. Everybody’s behind the rope I haven’t got. Have another look, or say when.'
+const ALL_PLEASED = 'Noor: That’s ten, and five out of five. I’m quite all right. It’s smoke. There’s no smoke yet. Say when.'
+const PLEASED = ['nobody’s pleased yet', 'one person’s pleased', 'two people are pleased', 'three people are pleased', 'four people are pleased']
+const pleased = (who: string) => `Noor: That’s ten, and ${who}. There is a way to please all five. Have another look, or say when.`
+/** All ten of them are out, and this many have what they asked for, so that nobody only finds out once it is too late to change. */
+export function full(wishes: readonly Wish[], order: Order): string {
+  const happy = PLEASED[wishes.filter(wish => isGranted(wish, order) === true).length]
+  return happy ? pleased(happy) : ALL_PLEASED
+}
 export const wishAsked = (wish: Wish) => says(wishWords(wish))
 export const thanksFrom = (who: Who) => `${who}: ${bonfireThanks[who]}`
 export const labelOn = (kind: Kind) => `Noor: ${fireworks[kind].label}`
@@ -33,11 +40,12 @@ export const notTheHat = (keeper: Who, isYours: boolean) => isYours ? byWho('hat
 
 export const emptied = (tube: number) => `Number ${tube + 1} is empty again.`
 export const nothingIn = (tube: number) => `There’s nothing in number ${tube + 1}.`
-export function noMore(order: Order, kind: Kind): string {
-  const where = order.flatMap((each, tube) => each === kind ? [String(tube + 1)] : []).join(' and number ')
-  return `There’s no more of those in the box. It’s in number ${where}.`
-}
+/** There are none left in the box, so it is one that was out already. */
+export const moved = (kind: Kind, from: number, to: number) => `${capital(fireworks[kind].a)} has gone from number ${from + 1} to number ${to + 1}.`
 export const isIn = (kind: Kind, tube: number) => `${capital(fireworks[kind].a)} is in number ${tube + 1}.`
+
+/** The same, once all ten are out and there is only changing them over. */
+export const changeOver = (kind: Kind, tube: number) => `${isIn(kind, tube)} Choose another, and they’ll change places.`
 
 /** What gets said as number `at` goes up: by whoever had asked for it, or else by whoever is standing nearest. */
 export function asItWent(save: Save, wishes: readonly Wish[], order: readonly Kind[], at: number): string {
@@ -53,7 +61,7 @@ export function askerWords(wish: Wish, order: Order): string {
   const granted = isGranted(wish, order)
   return `${wish.who}, who ${granted === null ? 'is waiting to see' : granted ? 'has got what they asked for' : 'won’t get what they asked for like this'}`
 }
-export const kindWords = (box: readonly Kind[], order: Order, kind: Kind) => `${fireworks[kind].name}, ${leftOf(box, order, kind) === 0 ? 'none left' : `${leftOf(box, order, kind)} left`}`
+export const kindWords = (box: readonly Kind[], order: Order, kind: Kind) => `${fireworks[kind].name}, ${leftOf(box, order, kind) === 0 ? 'none left in the box, so it’ll be one that’s out already' : `${leftOf(box, order, kind)} left`}`
 export const nameOf = (kind: Kind) => fireworks[kind].name
 
 /** What there is to see, for somebody who cannot. */
@@ -82,4 +90,4 @@ export const guyWords = (isYours: boolean) => `The guy, sitting on top of the bo
 export const fireWords = (keeper: Who, isYours: boolean) => `The bonfire, taller than anybody, and everybody round it gone orange. ${isYours ? `${keeper} is standing next to it in a very good hat.` : 'Fitz has his hat on again.'}`
 
 /** The most there will ever be to say, so that there is always room for it. */
-export const LONGEST = theLongest([START, FULL, ...KINDS.map(labelOn), ...Object.values(also()).flat().map(says)])
+export const LONGEST = theLongest([START, ALL_PLEASED, ...PLEASED.map(pleased), ...KINDS.map(labelOn), ...Object.values(also()).flat().map(says)])

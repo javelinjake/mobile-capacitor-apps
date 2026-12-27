@@ -16,12 +16,12 @@ import { stepThrough } from '../step-through'
 import { useKeptFocus } from '../use-kept-focus'
 import { useSprings } from '../use-springs'
 import { TheBox } from './TheBox'
-import { asItWent, askerWords, CHOICES, dark, DARK_WORDS, emptied, fire, fireWords, FULL, guyWords, isIn, kitHelps, labelOn, LONGEST, noMore, nothingIn, notTheHat, rackWords, ready, skyWords, START, thanksFrom, TITLE, tubeWords, wishAsked } from './words'
+import { asItWent, askerWords, changeOver, CHOICES, dark, DARK_WORDS, emptied, fire, fireWords, full, guyWords, isIn, kitHelps, labelOn, LONGEST, moved, nothingIn, notTheHat, rackWords, ready, skyWords, START, thanksFrom, TITLE, tubeWords, wishAsked } from './words'
 
 type Kind = bonfireGame.Kind
 
 const ID = 'bonfire-night'
-const { asBookmark, boxFor, coloursFor, filledIn, fromBookmark, howItWent, isGranted, keeperOfTheHat, KINDS, leftOf, nextEmpty, PLACES, putIn, takeOut, wishesFor } = game
+const { asBookmark, boxFor, coloursFor, filledIn, fromBookmark, howItWent, isGranted, keeperOfTheHat, KINDS, leftOf, moveTo, nextEmpty, PLACES, putIn, takeOut, wishesFor } = game
 
 /** Setting them out, everybody in their places, number so-and-so going up, all of it over, the guy with his hat on, and the fire. */
 type Stage = 'setting' | 'ready' | number | 'dark' | 'guy' | 'fire'
@@ -46,7 +46,7 @@ export function BonfireNightPage({ save, brought, style, isCalm, soFar, done, le
   const [asker, setAsker] = useState<number | null>(null)
   const [heard, setHeard] = useState<readonly Kind[]>([])
   const [stage, setStage] = useState<Stage>('setting')
-  const [saying, setSaying] = useState(begun.includes(null) ? START : FULL)
+  const [saying, setSaying] = useState(begun.includes(null) ? START : full(wishes, begun))
   useKeptFocus()
 
   const isSetting = stage === 'setting'
@@ -59,6 +59,8 @@ export function BonfireNightPage({ save, brought, style, isCalm, soFar, done, le
     const [before, after] = [KINDS.slice(0, KINDS.indexOf(from)), KINDS.slice(KINDS.indexOf(from))]
     return [...after, ...before].find(kind => leftOf(box, now, kind) > 0) ?? 'ready'
   }
+  /** What A does next for somebody who has chosen a tube. With all ten out that is among the fireworks still, to change two over. */
+  const forTube = (tube: number) => order.includes(null) ? nextKind(order, order[tube] ?? 'fountain') : order[tube]!
   function change(to: bonfireGame.Order) {
     setOrder(to)
     soFar({ went: 'left', answer: asBookmark(to) })
@@ -69,15 +71,17 @@ export function BonfireNightPage({ save, brought, style, isCalm, soFar, done, le
   const [dropped, setDropped] = useState(0)
 
   function put(kind: Kind) {
-    const next = putIn(box, order, at, kind)
+    // With none left in the box it is one that is out already, and the two of them change places.
+    const isMoved = leftOf(box, order, kind) === 0
+    const next = isMoved ? moveTo(order, at, kind) : putIn(box, order, at, kind)
     setPicked(kind)
     setAsker(null)
     if (next === order)
-      return setSaying(order[at] === kind ? isIn(kind, at) : noMore(order, kind))
+      return setSaying(isIn(kind, at))
     const pleased = wishes.find(wish => isGranted(wish, next) === true && isGranted(wish, order) !== true)
     change(next)
     setHeard([...heard, kind])
-    setSaying(pleased ? thanksFrom(pleased.who) : !next.includes(null) ? FULL : heard.includes(kind) ? isIn(kind, at) : labelOn(kind))
+    setSaying(!next.includes(null) ? full(wishes, next) : pleased ? thanksFrom(pleased.who) : isMoved ? moved(kind, order.indexOf(kind), at) : heard.includes(kind) ? isIn(kind, at) : labelOn(kind))
     setPicked(nextKind(next, kind))
     setDropped(at)
     setAt(nextEmpty(next, at) ?? at)
@@ -102,7 +106,7 @@ export function BonfireNightPage({ save, brought, style, isCalm, soFar, done, le
     const kind = order[tube]
     setAt(tube)
     setAsker(null)
-    setSaying(kind ? isIn(kind, tube) : nothingIn(tube))
+    setSaying(!kind ? nothingIn(tube) : order.includes(null) ? isIn(kind, tube) : changeOver(kind, tube))
     haptics.tick('light')
   }
   function ask(index: number) {
@@ -131,7 +135,7 @@ export function BonfireNightPage({ save, brought, style, isCalm, soFar, done, le
   function changeIt() {
     setStage('setting')
     setPicked('ready')
-    setSaying(order.includes(null) ? START : FULL)
+    setSaying(order.includes(null) ? START : full(wishes, order))
   }
   function light(place: number) {
     if (place === 0)
@@ -174,7 +178,7 @@ export function BonfireNightPage({ save, brought, style, isCalm, soFar, done, le
     if ('asker' in what)
       return ask(what.asker)
     chooseTube(what.tube)
-    setPicked(nextKind(order, order[what.tube] ?? 'fountain'))
+    setPicked(forTube(what.tube))
   }
 
   /** Up and down go between the people, the tubes, the box and the button. The light corners go to whichever tube you are on. */
@@ -196,7 +200,7 @@ export function BonfireNightPage({ save, brought, style, isCalm, soFar, done, le
   /** A on a tube is for the next one to go there, so it goes on to the box. */
   function fillTube(tube: number) {
     chooseTube(tube)
-    const next = nextKind(order, order[tube] ?? 'fountain')
+    const next = forTube(tube)
     setPicked(next)
     document.getElementById(`lf-way-${next}`)?.focus()
   }

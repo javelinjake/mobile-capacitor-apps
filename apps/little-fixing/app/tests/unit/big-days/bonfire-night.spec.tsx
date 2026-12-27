@@ -115,6 +115,28 @@ describe('the page for Bonfire Night', () => {
     expect(picture()).toContain('5 of the five have it now')
   })
 
+  it('says how many are pleased once all ten are out, and changes two over at a press until it is all five', () => {
+    // 1. Set up: an order for all five of them, but with the first two that are not alike the wrong way round
+    const page = opened()
+    const [box, wishes] = [game.boxFor(page.shown().save), game.wishesFor(page.shown().save)]
+    const right = pleasing(box, wishes)
+    const swaps = right.slice(1).map((_, at) => right.with(at, right[at + 1]!).with(at + 1, right[at]!))
+    const wrong = swaps.findIndex((order, at) => game.howItWent(wishes, order) !== 'everybody' && order.indexOf(right[at]!) === at + 1)
+    setOut(swaps[wrong]!)
+    const before = says()
+
+    // 2. Do one thing: go to the first of the two, and ask for the one that ought to be there
+    press(new RegExp(`^Number ${wrong + 1}:`))
+    const chosen = says()
+    press(NAMES[right[wrong] as bonfireGame.Kind])
+
+    // 3. Check: she had said there was a way, the page said how to change them, and now it is five out of five and still ten in the sand
+    expect(before).toMatch(/pleased.* There is a way to please all five/)
+    expect(chosen).toContain('they’ll change places')
+    expect(says()).toContain('five out of five')
+    expect(page.shown().save.bigDays['bonfire-night']!.answer).toBe(game.asBookmark(right))
+  })
+
   it('has Kit fill in whatever you did not, and lets you go back and change it before anything is lit', () => {
     // 1. Set up: one rocket, in number one, and nothing else
     opened()

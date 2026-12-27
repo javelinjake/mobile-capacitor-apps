@@ -63,6 +63,20 @@ describe('the box of fireworks', () => {
     expect(leftOf(box, moved, 'whistler')).toBe(0)
   })
 
+  it('changes two of them over when there are none left in the box, and does nothing for one that is where it is', () => {
+    // 1. Set up: a whistler in number one, a wheel in number two, and nothing in number three
+    const order = NOTHING_OUT.with(0, 'whistler').with(1, 'wheel')
+
+    // 2. Do one thing: ask for the whistler in each of the three, and for one that is not out
+    const [here, over, along, never] = [game.moveTo(order, 0, 'whistler'), game.moveTo(order, 1, 'whistler'), game.moveTo(order, 2, 'whistler'), game.moveTo(order, 2, 'rocket')]
+
+    // 3. Check: the very same row, the two changed over, a gap where it was, and the very same row again
+    expect(here).toBe(order)
+    expect(over.slice(0, 3)).toEqual(['wheel', 'whistler', null])
+    expect(along.slice(0, 3)).toEqual([null, 'wheel', 'whistler'])
+    expect(never).toBe(order)
+  })
+
   it('has Kit put the rest in when you light it with gaps, and leaves yours where you put them', () => {
     // 1. Set up: three of them out
     const box = boxFor(save)

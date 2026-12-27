@@ -49,6 +49,12 @@ export function putIn(box: readonly Kind[], order: Order, at: number, kind: Kind
   return at < 0 || at >= PLACES || order[at] === kind || leftOf(box, order, kind) === 0 ? order : order.with(at, kind)
 }
 
+/** One that is out already moved to this place, and whatever was here goes where it came from: so ten of them can be put right without taking any out. */
+export function moveTo(order: Order, at: number, kind: Kind): Order {
+  const from = order.indexOf(kind)
+  return from === -1 || at < 0 || at >= PLACES || order[at] === kind ? order : order.with(from, order[at]!).with(at, kind)
+}
+
 /** One taken out again. */
 export const takeOut = (order: Order, at: number): Order => order[at] ? order.with(at, null) : order
 

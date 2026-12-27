@@ -24,7 +24,7 @@ export function TheBox({ box, order, wayTo, onPut, onTakeOut }: {
         }
         const left = game.leftOf(box, order, choice)
         return (
-          <button key={choice} type="button" {...wayTo(choice)} aria-label={kindWords(box, order, choice)} aria-disabled={left === 0} className="lf-way" onClick={() => onPut(choice)}>
+          <button key={choice} type="button" {...wayTo(choice)} aria-label={kindWords(box, order, choice)} className="lf-way" onClick={() => onPut(choice)}>
             <span className="flex items-center gap-1">
               <Icon id={`firework-${choice}`} />
               <span className="text-lg">{left}</span>
