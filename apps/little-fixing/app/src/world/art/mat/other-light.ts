@@ -20,7 +20,8 @@ export const slat: Shape = (span, tall) => {
   })
 }
 
-/** The fog horn’s old reed: a brass tongue, thin at the end that used to buzz, with thirty years of salt on it. */
+/** The fog horn’s old reed: a brass tongue, thin at the end that used to buzz, gone green in three places. */
+const GREEN = [[0.05, 0.86, 9], [0.33, 0.3, 8], [0.7, 0.7, 7]] as const
 export const reed: Shape = (span, tall) => {
   const width = span - 1
   const height = Math.min(tall - 2, 40)
@@ -33,9 +34,9 @@ export const reed: Shape = (span, tall) => {
       return null
     if (Math.hypot(x - foot / 2, y - middle) < 5)
       return INK.K!
-    const isSalty = Math.sin(x * 0.31) + Math.sin(y * 0.9 + x * 0.12) > 1.35
+    const isGreen = GREEN.some(([along, down, wide]) => Math.hypot(x - along * width, (y - down * height) * 1.6) < wide + Math.sin(x * 1.7 + y))
     const isTop = y - middle < 3 - half
-    return isSalty ? INK.v! : isTop ? GLINT : x === foot || out > half - 2 ? INK.y! : INK.Y!
+    return isGreen ? INK.t! : isTop ? GLINT : x === foot || out > half - 2 ? INK.y! : INK.Y!
   })
 }
 
