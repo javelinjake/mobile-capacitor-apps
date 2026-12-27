@@ -1,6 +1,6 @@
 import type { FinishId, Printer, Save, Who } from '@ld/little-fixing-core'
 import type { Session } from '@/game/session'
-import { BEST_ANSWER, cardSeenTo, copyKey, findItem, FOR_THE_STALL, hasHadTheirs, hasStall, ownPrinters, presentTaken, printCopy, printing, readyFor, stallClosed, stallDay, standOf, uses, village, whereIs, whyNotSale, wishers, wishOf } from '@ld/little-fixing-core'
+import { BEST_ANSWER, cardSeenTo, copyKey, findItem, FOR_THE_STALL, hasHadTheirs, hasStall, isInReach, ownPrinters, presentTaken, printCopy, printing, readyFor, stallClosed, stallDay, standOf, uses, village, whyNotSale, wishers, wishOf } from '@ld/little-fixing-core'
 
 /**
  * For the robot that gives things away: it prints whatever anybody would love, takes it to them under its arm, and sees to
@@ -70,7 +70,7 @@ export function createGivingHand(session: Session) {
   function errand(): { page: 'drawings' } | { who: Who } | { thing: 'noticeboard' } | { printer: number } | null {
     const { save } = session
     const { underArm } = save.giving
-    const about = wishes(save).filter(({ who }) => whereIs(village, save, who))
+    const about = wishes(save).filter(({ who }) => isInReach(village, save, who))
     const taker = about.find(({ item, finish }) => copyKey({ item, finish }) === underArm)
     if (taker)
       return { who: taker.who }
