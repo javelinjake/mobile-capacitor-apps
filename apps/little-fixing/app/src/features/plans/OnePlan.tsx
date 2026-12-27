@@ -17,6 +17,7 @@ export function OnePlan({ save, plan, choice, onChoose, money, amounts, onMoney,
   /** The button for laying some out, while there is anything left to print. */
   printing: ReactNode
 }) {
+  const yours = isBuilt(save, plan.id) ? null : inYourBag(save, plan)
   const [isDone, isBegun] = [isBuilt(save, plan.id), isPeggedOut(save, plan.id)]
   return (
     <>
@@ -26,7 +27,7 @@ export function OnePlan({ save, plan, choice, onChoose, money, amounts, onMoney,
         </div>
         <div role="status" className="min-w-0 flex-1">
           <p className="text-lg text-primary">{progressOf(save, plan)}</p>
-          {isDone ? null : <p>{inYourBag(save, plan)}</p>}
+          {yours ? <p>{yours}</p> : null}
         </div>
       </div>
       <p className="text-lg">{lookOfPlan(save, plan.id)}</p>

@@ -2,7 +2,7 @@ import type { playerOf } from '../play'
 import type { RobotOptions } from '../robot'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { canPlay, DAYS_IN_A_MONTH, GAMES, messageWaiting, onTheStep, properlyDark, questsOffered, questTaken, rooms, underWay, village } from '@ld/little-fixing-core'
+import { arePlansOut, canPlay, DAYS_IN_A_MONTH, findPlan, GAMES, messageWaiting, onTheStep, printsInYourBag, properlyDark, questsOffered, questTaken, rooms, stageOfPlan, underWay, village } from '@ld/little-fixing-core'
 import { goToTomorrow } from '@/features/playtest/helpers'
 
 type Player = ReturnType<typeof playerOf>
@@ -24,11 +24,11 @@ export const STORIES: Record<string, Story> = {
     robot: { ordersByVan: true },
     moments: ['box', 'last-free-evening', 'after-the-ticket', 'june', 'parcel', 'july', 'which-way-up', 'pier-evening', 'august', 'no-hole', 'september', 'october', 'things-that-move', 'november', 'last-piece', 'after-the-light', 'december', 'january', 'february', 'march', 'april'],
   },
-  /** Answers its letters, and reads the light by itself on dark evenings. */
+  /** Answers its letters, reads the light by itself on dark evenings, and builds everything on the board. */
   'the other light': {
-    robot: { ordersByVan: true },
+    robot: { ordersByVan: true, buildsPlans: true },
     playsOn: true,
-    moments: ['letter', 'other-light', 'boat', 'friday'],
+    moments: ['plans-board', 'half-a-slide', 'all-the-plans', 'letter', 'other-light', 'boat', 'friday'],
   },
   'everything there is': {
     robot: { answer: 0, goesDownTheLine: true, goesToTheBeach: true },
@@ -71,6 +71,22 @@ export const FROM_THERE: Partial<Record<MomentId, { when: (shown: Shown) => bool
       waitUntil(properlyDark(shown().save.day))
       const light = rooms['lens-room'].things.find(({ id }) => id === 'other-light')!
       goTo((light.tap ?? light.at)[0]!)
+      session.closePage()
+    },
+  },
+  /** The robot sees to them all at the board, and passes the slide on its way there with what it has printed. */
+  'half-a-slide': {
+    when: ({ save, room, line, page }) => room === 'street' && line === null && page === null && stageOfPlan(save, 'slide') === 'half' && printsInYourBag(save, findPlan('slide')) > 0,
+    then: ({ session, goTo }) => {
+      goTo(rooms.street.things.find(({ id }) => id === 'plan-slide')!.at[0]!)
+      session.closePage()
+    },
+  },
+  /** It has the page open the moment it is there. */
+  'plans-board': {
+    when: ({ save, room, line, page }) => room === 'post-office' && line === null && page === null && arePlansOut(save) && Object.keys(save.plans).length === 0,
+    then: ({ session, goTo }) => {
+      goTo(rooms['post-office'].things.find(({ id }) => id === 'plans-board')!.at[0]!)
       session.closePage()
     },
   },

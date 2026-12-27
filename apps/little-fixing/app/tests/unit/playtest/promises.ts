@@ -1,7 +1,7 @@
 import type { AreaId, Month, SkillId, Target } from '@ld/little-fixing-core'
 import type { MomentId } from '@/features/playtest/moments'
 import type { Shown } from '@/game/shown'
-import { ahead, BOAT_IN, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, FOR_THE_SKERRY, GAMES, hasBeenTo, hasMetMerrin, isAllPutRight, isDone, isForJob, isMerrinHere, isOver, isTideOut, lyingOn, messageWaiting, monthOf, nextToSettle, onTheStep, ownPrinters, plasticToFinish, properlyDark, rooms, targetOn, underWay, unread, village, villageOf, villages, whatIsNext, whyNot } from '@ld/little-fixing-core'
+import { ahead, BOAT_IN, boxesToLay, canGo, canPlay, canRide, canSort, DAY_STARTS, findPlan, FOR_THE_SKERRY, GAMES, hasBeenTo, hasMetMerrin, isAllPutRight, isDone, isForJob, isMerrinHere, isOver, isTideOut, lyingOn, messageWaiting, monthOf, nextToSettle, onTheStep, ownPrinters, plasticToFinish, printsInYourBag, properlyDark, rooms, stageOfPlan, tallyOfPlans, targetOn, underWay, unread, village, villageOf, villages, whatIsNext, whyNot } from '@ld/little-fixing-core'
 
 const EVENING = 17 * 60
 const LATE = 21 * 60
@@ -79,6 +79,9 @@ export const PROMISES: Record<MomentId, (shown: Shown) => boolean> = {
   'november': beginsIn('November', 'observatory'),
   'last-piece': shown => shown.room === 'lens-room' && shown.save.fitted['lens-gear']?.pieces === 7 && shown.save.carrying.some(isForJob('lens-gear')),
   'after-the-light': shown => isFirstThing(shown) && shown.save.fitted['lens-gear']?.day === shown.save.day - 1 && isDone(village, shown.save, 'lens-gear') && !village.quests.list.every(quest => isOver(shown.save, quest)) && !villages.every(({ id }) => isAllPutRight(village, shown.save, id)),
+  'plans-board': shown => isAt(shown, 'plans') && Object.keys(shown.save.plans).length === 0 && shown.save.fitted['lens-gear']?.day === shown.save.day - 1,
+  'half-a-slide': shown => isAtThing(shown, 'plan-slide') && stageOfPlan(shown.save, 'slide') === 'half' && printsInYourBag(shown.save, findPlan('slide')) > 0,
+  'all-the-plans': shown => isFirstThing(shown) && tallyOfPlans(shown.save).done === tallyOfPlans(shown.save).of,
   'december': beginsIn('December'),
   'january': beginsIn('January'),
   'letter': shown => isFirstThing(shown) && monthOf(shown.save.day) === 'January' && unread(shown.save).length === 1,

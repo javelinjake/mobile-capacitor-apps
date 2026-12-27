@@ -151,9 +151,9 @@ describe('a part in the wrong plastic', () => {
   })
 
   it('takes with it what came of it: the lights, the tune, the washing', () => {
-    // 1. Set up: everything that goes when a part does, on a market evening, a Tuesday and a night, with the other answer to every side quest, and with a sign on the stall
+    // 1. Set up: everything that goes when a part does, on a market evening, a Tuesday and a night, with the other answer to every side quest, with a sign on the stall, and with the tram in her new coat
     const goes = everyPlace.flatMap(([room, { sprites }]) => sprites.flatMap(({ name, breaksWith }) => breaksWith ? [{ room, name, breaksWith }] : []))
-    const days = [{}, { day: 34, minute: 14.5 * 60, place: 'box-room' as const }, { day: 33, minute: 18.5 * 60 }, { day: 37, minute: 19.2 * 60 }, { minute: 21.5 * 60 }, { quests: questsAnswered(1) }, { rewards: ['painted-sign'] }]
+    const days = [{}, { day: 34, minute: 14.5 * 60, place: 'box-room' as const }, { day: 33, minute: 18.5 * 60 }, { day: 37, minute: 19.2 * 60 }, { minute: 21.5 * 60 }, { quests: questsAnswered(1) }, { rewards: ['painted-sign'] }, { plans: { coat: { money: 300, prints: 6, day: 50 } } }]
     const whenever = (room: RoomId, name: string, save: Save) => JSON.stringify(days.map(day => watch(room, name, { ...save, ...day })))
 
     // 2. Do one thing: crack the part, and look for any that take no notice

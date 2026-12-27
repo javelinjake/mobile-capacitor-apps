@@ -1,7 +1,7 @@
 import type { PlanId, PlinthId } from '@ld/little-fixing-core'
 import type { PageProps } from '@/components/page-props'
 import { amountsFor, boxForPlan, findPlan, isBuilt, isPeggedOut, planChosen, planPeggedOut, planWords, printsInYourBag, putInto, soFarOn, tallyOfPlans } from '@ld/little-fixing-core'
-import { useEffect, useRef, useState } from 'react'
+import { useState } from 'react'
 import { Panel } from '@/components/Panel'
 import { OnePlan } from '@/features/plans/OnePlan'
 import { PlanList } from '@/features/plans/PlanList'
@@ -19,11 +19,7 @@ export function PlansPanel({ page, shown: { save }, style, play }: PageProps<'pl
   const [picked, pick] = useState<PlanId | null>(page.plan ?? null)
   const [wanted, setWanted] = useState(A_HANDFUL)
   // Back at the board, you are at the plan you were looking at.
-  const cameFrom = useRef<PlanId | null>(null)
-  useEffect(() => {
-    if (picked === null && cameFrom.current)
-      document.getElementById(`plan-${cameFrom.current}`)?.focus()
-  }, [picked])
+  const [cameFrom, setCameFrom] = useState<PlanId | null>(null)
 
   const choice = (soFarOn(save, 'plinth').choice ?? FIRST_CHOICE) as PlinthId
   if (picked === null) {
@@ -34,8 +30,9 @@ export function PlansPanel({ page, shown: { save }, style, play }: PageProps<'pl
         <PlanList
           save={save}
           choice={choice}
+          cameFrom={cameFrom}
           onPick={(id) => {
-            cameFrom.current = id
+            setCameFrom(id)
             pick(id)
           }}
         />

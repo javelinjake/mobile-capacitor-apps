@@ -216,7 +216,7 @@ export const planWords: Record<PlanId, PlanWords> = {
     about: 'There’s been nothing on it for as long as anybody can remember. You’re to say what goes there.',
     because: 'Nylon, because it’s going to be there longer than any of us, and nylon doesn’t wear out.',
     looks: {
-      pegs: 'Pegs and string, all round the plinth. A gull’s standing on top, looking the part.',
+      pegs: 'Pegs and string, all round the plinth. Somebody’s been up on it, for size, and left a footprint.',
       half: 'There’s something on the plinth, under a sheet. You can see the feet, if it has feet.',
       done: 'Somebody’s polished it. It’s only been up a little while, and it’s got a shiny patch where people pat it.',
     },

@@ -3,11 +3,12 @@ import type { Hand } from './hand'
 import type { AppPage } from '@/game/pages'
 import type { Halt } from '@/game/ride'
 import type { Session } from '@/game/session'
-import { askedDev, boxesToLay, canFind, canOrder, canRide, decodeSave, doorTowards, everyPart, fillForMe, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, letterRead, lightAnswered, measured, messageWaiting, messageWords, nextPlateFor, onTheStep, OPENS_WITH, orderPlaced, ownPrinters, placeBought, plasticsByVan, platesLaid, plateStarted, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, standOf, stepOf, stillToPrint, thingOf, ticketBought, unread, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
+import { askedDev, boxesToLay, canFind, canOrder, canRide, decodeSave, doorTowards, everyBox, everyPart, fillForMe, find, findQuest, gearBought, guide, haltFor, isDone, isForJob, isLastTramWaiting, letterRead, lightAnswered, measured, messageWaiting, messageWords, nextPlateFor, onTheStep, OPENS_WITH, orderPlaced, ownPrinters, placeBought, planBoxes, plasticsByVan, platesLaid, plateStarted, printJob, putInWindow, putOnShelf, questAnswered, questLeft, questTaken, RAILCAR_HOME, ROOM_OF, rooms, shelfChoices, shelfHolds, sleepsInUntil, spareTaken, spoolBought, stallClosed, stallDay, standOf, stepOf, stillToPrint, thingOf, ticketBought, unread, uses, village, villages, whatIsNext, whereIs, whyNot, whyNotGear, whyNotOrder, whyNotPlace, whyNotPlate, whyNotSpool, windowChoices, windowHolds } from '@ld/little-fixing-core'
 import { expect } from 'vitest'
 import { createBeachcomber, sortTen } from './beachcomber'
 import { createHand } from './hand'
 import { createPierHand } from './pier-hand'
+import { createPlanner, seeToPlans } from './planner'
 import { apartErrand, takeToBits } from './take-to-bits'
 
 const FRAME = 1 / 20
@@ -45,9 +46,10 @@ export interface RobotOptions {
   takesThingsApart?: boolean
   answer?: 0 | 1
   goesToTheBeach?: boolean
+  buildsPlans?: boolean
 }
 
-export function createRobot(session: Session, { looksIntoThings = false, goesDownTheLine = false, hand = 'neat', ordersByVan = false, goesToTheBeach = false, takesThingsApart = false, answer }: RobotOptions = {}) {
+export function createRobot(session: Session, { looksIntoThings = false, goesDownTheLine = false, hand = 'neat', ordersByVan = false, goesToTheBeach = false, takesThingsApart = false, buildsPlans = false, answer }: RobotOptions = {}) {
   const shown = () => session.getShown()
   const save = (): Save => shown().save
   const bench = createHand(session, hand)
@@ -110,6 +112,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
       case 'tram': return ride(shown().room === 'street' ? 'harbour' : 'street')
       case 'railcar': return rideTheRailcar()
       case 'sorting': return sortTen(session)
+      case 'plans': return seeToPlans(session)
       case 'letters': {
         const [letter] = unread(save())
         return letter ? session.act(before => letterRead(before, letter.id)) : session.closePage()
@@ -162,13 +165,13 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
   }
 
   /** What “Fill it for me” makes of each box that is still to lay out, on this printer. Good enough to know whether there is anything to do. */
-  const platesFor = (now: Save, { kind }: Printer): Laying[][] => boxesToLay(now).map(box => fillForMe(village, now, box, kind === 'large' ? 'large' : 'small'))
+  const platesFor = (now: Save, { kind }: Printer): Laying[][] => [...boxesToLay(now), ...planBoxes(now)].map(box => fillForMe(village, now, box, kind === 'large' ? 'large' : 'small'))
   /** The first box it could make a start on. */
   const canLay = (now: Save, printer: Printer) => platesFor(now, printer).find(([first]) => first && !whyNotPlate(village, now, printer.id, first))
 
   /** Goes to the page and lays it out as well as it can. A plate there is not the plastic for goes last, or it is filled the lazy way. */
   function layOut(printer: Printer, lazily: Laying[]) {
-    const box = save().boxes.find(({ id }) => id === lazily[0]!.things[0]!.for)!
+    const box = everyBox(save()).find(({ id }) => id === lazily[0]!.things[0]!.for)!
     const plates = bench.layOut(box, printer.kind === 'large' ? 'large' : 'small')
     const could = plates.find(plate => !whyNotPlate(village, save(), printer.id, plate))
     session.act(from => platesLaid(village, from, could ? [could, ...plates.filter(plate => plate !== could)] : lazily, printer.id))
@@ -295,6 +298,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
   }
 
   const beachcomber = createBeachcomber(session, { goTo, goToThing, deal })
+  const planner = createPlanner(session, { goToThing, deal })
 
   function goToDoor(room: RoomId, to: RoomId) {
     goTo(room)
@@ -362,7 +366,7 @@ export function createRobot(session: Session, { looksIntoThings = false, goesDow
     // However late it is, nobody goes to bed with the last tram waiting for them.
     if (now.minute >= (isOnThisSide('bedroom') ? IN_BED_BY : ON_THE_WAY_HOME_BY) && !isLastTramWaiting(village, now))
       return goToBed()
-    if (goesToTheBeach && beachcomber.goAlong())
+    if ((goesToTheBeach && beachcomber.goAlong()) || (buildsPlans && isOnThisSide('post-office') && planner.goAlong()))
       return
     const toBits = takesThingsApart && isOnThisSide('bedroom') ? apartErrand(session) : null
     if (toBits) {
