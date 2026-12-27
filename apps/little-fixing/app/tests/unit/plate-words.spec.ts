@@ -1,5 +1,6 @@
 import type { Laying } from '@/features/plate/words'
 import { describe, expect, it } from 'vitest'
+import { hoursOnOneLine } from '@/components/plate/names'
 import { TO_SETTLE } from '@/components/plate/waits-for'
 import { LONGEST, sayingFor } from '@/features/plate/words'
 import { boxOf } from './box'
@@ -42,6 +43,18 @@ describe('what the page says while you lay out a plate', () => {
 
     // 3. Check: nobody is told what they can see is not so
     expect(says).toEqual(['All lying down. That’s as quick as it gets.', 'Nobody could lay them any quicker.'])
+  })
+
+  it('gives the time beside the title in few enough letters to stay on its line', () => {
+    // 1. Set up: a plate in whole hours, and the same three with the old patterns, which take a fifth off
+    const plates = [180, 360, 1260, 144, 288, 1008]
+
+    // 2. Do one thing: write the time that goes beside “A box of 13”
+    const times = plates.map(hoursOnOneLine)
+
+    // 3. Check: words when it is hours and nothing else, and never more than eight letters
+    expect(times).toEqual(['3 hours', '6 hours', '21 hours', '2h24', '4h48', '16h48'])
+    expect(Math.max(...times.map(time => time.length))).toBeLessThanOrEqual(8)
   })
 
   it('has room for the longest line there is, and that is no longer than a speech box', () => {

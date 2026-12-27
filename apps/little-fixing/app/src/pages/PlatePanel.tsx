@@ -2,7 +2,7 @@ import type { PageProps } from '@/components/page-props'
 import { findItem, FOR_THE_STALL, looksOn, momentFor, plateMinutes, platesLaid, told, toSettleOn, village, whyNotPlate } from '@ld/little-fixing-core'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { MatPage } from '@/components/MatPage'
-import { hoursInShort, namesFor } from '@/components/plate/names'
+import { hoursInShort, hoursOnOneLine, namesFor } from '@/components/plate/names'
 import { PlateBoard } from '@/components/plate/PlateBoard'
 import { TO_SETTLE } from '@/components/plate/waits-for'
 import { openBench } from '@/features/bench/open'
@@ -112,7 +112,12 @@ export function PlatePanel({ page, shown: { save }, style, play }: PageProps<'pl
   return (
     <MatPage
       title={box ? boxName(box) : 'Your own plate'}
-      beside={<p className="shrink-0 text-2xl leading-none text-primary" data-testid="takes">{minutes ? told.howLong(minutes) : 'Empty'}</p>}
+      beside={(
+        <p className="shrink-0 text-2xl leading-none text-primary">
+          <span aria-hidden="true" data-testid="takes">{minutes ? hoursOnOneLine(minutes) : 'Empty'}</span>
+          <span className="sr-only">{minutes ? told.howLong(minutes) : 'Empty'}</span>
+        </p>
+      )}
       picture={(
         <PlateBoard
           // Each plate is a picture of its own, so nothing slides from one to another.
