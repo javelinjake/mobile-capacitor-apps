@@ -40,19 +40,15 @@ export function useRace(heat: regattaGame.Heat, isCalm: boolean): Racing {
   const [now, setNow] = useState<number | null>(null)
   const [clock, setClock] = useState(0)
   const [shout, setShout] = useState(0)
-  const last = useRef({ leader: null as regattaGame.Sailor | null, place: -1, cheered: 0, lapped: 0 })
+  const last = useRef({ leader: null as regattaGame.Sailor | null, cheered: 0, lapped: 0 })
   const moments = game.momentsOf(heat)
   const end = game.lastIn(heat) + LINGER
-  const yours = heat.boats.find(({ who }) => who === 'you')!
   const isOver = now !== null && now >= end
 
-  /** What there is to hear and to feel as it goes from one frame to the next: the lead changing hands, and you going by somebody. */
+  /** What there is to hear as it goes from one frame to the next: the lead changing hands, the water, and the first one in. */
   function hear(from: number, to: number) {
     const order = game.orderAt(heat, to)
-    const place = order.indexOf('you')
     const before = last.current
-    if (to < yours.seconds && before.place >= 0 && place !== before.place)
-      haptics.tick('light')
     if (order[0] !== before.leader && to - before.cheered > CHEERS_APART && to > 1) {
       sound.play('regatta-crowd')
       before.cheered = to
@@ -63,9 +59,7 @@ export function useRace(heat: regattaGame.Heat, isCalm: boolean): Racing {
     }
     if (from < heat.boats[0]!.seconds && to >= heat.boats[0]!.seconds)
       sound.play('regatta-bell')
-    if (from < yours.seconds && to >= yours.seconds)
-      haptics.tick('medium')
-    last.current = { ...before, leader: order[0]!, place }
+    last.current = { ...before, leader: order[0]! }
   }
 
   useFrames(!isCalm, (seconds) => {
@@ -85,7 +79,7 @@ export function useRace(heat: regattaGame.Heat, isCalm: boolean): Racing {
     clock,
     shout,
     start() {
-      last.current = { leader: null, place: -1, cheered: 0, lapped: 0 }
+      last.current = { leader: null, cheered: 0, lapped: 0 }
       setNow(0)
       sound.play('regatta-whistle')
       haptics.tick('medium')

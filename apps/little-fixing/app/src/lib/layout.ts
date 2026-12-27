@@ -30,6 +30,10 @@ export const LEAST_SCALE = 44 / 54
 /** Sideways: how much of the village round a set of buttons goes quiet, for a thumb that misses them. */
 const QUIET = 32
 
+/** Sideways: how far down from the phone's own clock and battery the Controls button is, and how much is quiet round it with "Just tap". */
+export const CONTROLS_TOP = 10
+const JUST_TAP = 8
+
 /** Where Android and iPadOS start to call a screen large, and stop letting an app choose which way up it goes. */
 const LARGE = 600
 
@@ -105,6 +109,17 @@ export function quietCorners(layout: Layout, scale: number, isSwapped: boolean):
   return isSwapped
     ? { walk: corner('right', PAD), press: corner('left', PAIR) }
     : { walk: corner('left', PAD), press: corner('right', PAIR) }
+}
+
+/**
+ * The Controls button is up in the other corner, and a thumb misses it as well. The same ground is kept round it, out to the
+ * top and the side, as how far past the button it goes. With "Just tap" it is only a little: whatever is under it has to be
+ * tapped to be got to.
+ */
+export function roundControls({ edge }: Layout, safeTop: number, isJustTap: boolean): { top: number, right: number, bottom: number, left: number } {
+  if (isJustTap)
+    return { top: -JUST_TAP, right: -JUST_TAP, bottom: -JUST_TAP, left: -JUST_TAP }
+  return { top: -(safeTop + CONTROLS_TOP), right: -edge.right, bottom: -QUIET, left: -QUIET }
 }
 
 /** Whether this is a phone, by its smaller side, whichever way up it is. A tablet keeps turning whatever an app asks. */

@@ -247,4 +247,40 @@ describe('the Egg Hunt', () => {
     for (const home of homes)
       expect(others.filter(({ who, x, feet }) => who !== home.who && Math.abs(x - home.x) < 16 && Math.abs(feet - home.feet) < 16)).toEqual([])
   })
+
+  it('has “That’ll do” and “Take it back” on the arrows as well, past the last of the eggs, and lets go of them again', () => {
+    // 1. Set up: two hidden on one page, and all twelve on another
+    const arrow = (page: Page, key: string) => fireEvent.keyDown(page.container.querySelector('[data-arrows]')!, { key })
+    const pressA = () => fireEvent.click(mainButton(document, LOOK_FIRST)!)
+    /** Down until A would press something of this name. */
+    const downTo = (page: Page, name: string) => {
+      for (let step = 0; step < 12 && mainButton(document, LOOK_FIRST)?.textContent !== name; step++)
+        arrow(page, 'ArrowDown')
+    }
+    const early = opened()
+    hearThemOut()
+    hiddenWell(early.shown().save, null).slice(0, 2).forEach(hideAt)
+
+    // 2. Do one thing: go down to the small button, along and back again to it on the first, and press A on both
+    downTo(early, 'That’ll do')
+    const isThere = [mainButton(document, LOOK_FIRST)!.textContent, document.activeElement!.textContent]
+    arrow(early, 'ArrowRight')
+    const isGone = [mainButton(document, LOOK_FIRST)!.textContent, document.activeElement!.textContent]
+    downTo(early, 'That’ll do')
+    pressA()
+    const isWatching = screen.queryByRole('button', { name: 'Go on' }) !== null
+    cleanup()
+    const late = opened()
+    hearThemOut()
+    hideAll(late)
+    downTo(late, 'Take it back')
+    pressA()
+
+    // 3. Check: the keyboard went with it both ways, they were let look at two, and one of the twelve is in your hand again
+    expect(isThere).toEqual(['That’ll do', 'That’ll do'])
+    expect(isGone[0]).toBe(isGone[1])
+    expect(isGone[0]).not.toBe('That’ll do')
+    expect(isWatching).toBe(true)
+    expect(screen.getByRole('button', { name: 'Hide one here' })).toBeTruthy()
+  })
 })

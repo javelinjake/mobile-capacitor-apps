@@ -3,13 +3,18 @@ import { vi } from 'vitest'
 /** A phone's audio with no speaker: it writes down what it was asked to play, and its clock moves when a test says. */
 export function fakeAudio() {
   const sources: FakeSource[] = []
+  const gains: ReturnType<typeof fakeParam>[] = []
   const context = Object.assign(new EventTarget(), {
     state: 'suspended' as AudioContextState,
     currentTime: 0,
     destination: {},
     resume: vi.fn(async () => turn('running')),
     suspend: vi.fn(async () => turn('suspended')),
-    createGain: () => ({ gain: fakeParam(1), connect: (to: unknown) => to, disconnect: () => {} }),
+    createGain() {
+      const gain = fakeParam(1)
+      gains.push(gain)
+      return { gain, connect: (to: unknown) => to, disconnect: () => {} }
+    },
     createPeriodicWave: () => ({}),
     createBuffer: (_channels: number, length: number, rate: number) => ({ duration: length / rate, copyToChannel: () => {} }),
     createOscillator: () => source('note'),
@@ -48,6 +53,8 @@ export function fakeAudio() {
   return {
     context: context as unknown as AudioContext,
     sources,
+    /** How open the way to the speaker is for the small sounds. The shared audio manager makes it before anything else. */
+    effects: () => gains[0]!.value,
     notes: () => sources.filter(({ kind }) => kind === 'note'),
     /** What can be heard at this moment. */
     heard: () => sources.filter(({ starts, stops }) => starts <= context.currentTime && stops > context.currentTime),

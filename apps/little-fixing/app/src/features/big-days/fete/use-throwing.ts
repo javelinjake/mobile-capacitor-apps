@@ -10,7 +10,7 @@ import { useFrames } from '../use-frames'
 const [AIR, DROP] = [0.72, 0.26]
 /** How high it goes, and how far off the mat it is as it gets to the top of a prize. */
 const [ARC, OVER_IT] = [44, 17]
-/** Your hand is back in the middle twice each time round. You can feel it. */
+/** Your hand is back in the middle twice each time round. You can hear it. */
 const BACK = game.swayEvery / 2
 
 interface Throwing {
@@ -41,7 +41,7 @@ export interface Hand {
   letGo: (aim: feteGame.Throw, wind: number, to: feteGame.Landed) => void
 }
 
-export function useThrowing({ isSteady, isCalm, isOver, onFelt, onLanded }: { isSteady: boolean, isCalm: boolean, isOver: boolean, onFelt: () => void, onLanded: (to: feteGame.Landed) => void }): Hand {
+export function useThrowing({ isSteady, isCalm, isOver, onBack, onLanded }: { isSteady: boolean, isCalm: boolean, isOver: boolean, onBack: () => void, onLanded: (to: feteGame.Landed) => void }): Hand {
   const [now, setNow] = useState(0)
   const [throwing, setThrowing] = useState<Throwing | null>(null)
   const clock = useRef(0)
@@ -60,7 +60,7 @@ export function useThrowing({ isSteady, isCalm, isOver, onFelt, onLanded }: { is
         onLanded(next.to)
     }
     else if (!isSteady && Math.floor(before / BACK) !== Math.floor(clock.current / BACK)) {
-      onFelt()
+      onBack()
     }
   })
 

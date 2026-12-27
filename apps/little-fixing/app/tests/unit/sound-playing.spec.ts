@@ -179,6 +179,47 @@ describe('the sound of the game', () => {
   })
 })
 
+describe('the same thing twice', () => {
+  it('takes over from itself, so a long sound asked for five times is only ever one', async () => {
+    // 1. Set up: a phone with its small sounds drawn, and nothing else going
+    const phone = await awake()
+    phone.playing.setSettings({ hasMusic: false })
+    await phone.pass(8)
+    const buffers = () => phone.heard().filter(({ kind }) => kind === 'buffer').length
+
+    // 2. Do one thing: ask for the fog horn five times in a second
+    for (let press = 0; press < 5; press++) {
+      phone.playing.play('fog-horn')
+      await phone.pass(0.2)
+    }
+
+    // 3. Check: one of it
+    expect(buffers()).toBe(1)
+  })
+})
+
+describe('the time of year', () => {
+  it('changes the tune overnight, and leaves it alone from one dark day to the next', async () => {
+    // 1. Set up: the bedroom on the last night of October
+    const phone = await awake()
+    phone.playing.setPlace('bedroom', 'home', { month: 'October', weather: 'dry' })
+    await phone.pass(6)
+    const october = notes(phone)
+
+    // 2. Do one thing: wake up in November, and again the morning after
+    phone.playing.setPlace('bedroom', 'home', { month: 'November', weather: 'dry' })
+    await phone.pass(2)
+    const november = notes(phone)
+    phone.playing.setPlace('bedroom', 'home', { month: 'November', weather: 'fog' })
+
+    // 3. Check: the first gave way to another, and the second went on as it was
+    expect(october.length).toBeGreaterThan(0)
+    expect(october.every(({ stops }) => stops <= phone.context.currentTime)).toBe(true)
+    expect(november.length).toBeGreaterThan(0)
+    expect(november.every(({ stops }) => stops > phone.context.currentTime)).toBe(true)
+  })
+})
+
 describe('switching it off', () => {
   it('stops the tune and leaves the sea when only the music goes', async () => {
     // 1. Set up: the harbour
@@ -211,6 +252,22 @@ describe('switching it off', () => {
     // 3. Check: no sea, no hum and no coin, and the tune goes on
     expect(phone.heard().filter(({ kind }) => kind === 'buffer')).toEqual([])
     expect(notes(phone).length).toBeGreaterThan(0)
+  })
+
+  it('hushes a long sound that is half way through, with the music still on', async () => {
+    // 1. Set up: a train going over, which lasts for three and a half seconds
+    const phone = await awake()
+    await phone.pass(8)
+    phone.playing.play('train')
+    await phone.pass(0.5)
+    const before = phone.effects()
+
+    // 2. Do one thing: turn Sound off
+    phone.playing.setSettings({ hasSound: false })
+
+    // 3. Check: what the small sounds go through was open, and is shut
+    expect(before).toBe(0.8)
+    expect(phone.effects()).toBe(0)
   })
 
   it('puts the phone’s audio to sleep when both are off, and wakes it for either', async () => {

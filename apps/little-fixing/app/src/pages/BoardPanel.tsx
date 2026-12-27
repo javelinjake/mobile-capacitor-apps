@@ -68,7 +68,7 @@ function OneCard({ save, card, onHandOver }: { save: Save, card: Card, onHandOve
       </div>
       <div className="lf-asks-foot">
         <p>{from}</p>
-        {has ? <p className="text-sm">{has}</p> : <button type="button" className="btn btn-primary px-3" aria-label={`Leave ${card.count === 1 ? 'it' : 'them'} with ${card.who}`} onClick={onHandOver}>Hand over</button>}
+        {has ? <p className="text-sm">{has}</p> : <button type="button" className="btn btn-primary px-3" aria-label={`Hand over to ${card.who}`} onClick={onHandOver}>Hand over</button>}
       </div>
     </article>
   )

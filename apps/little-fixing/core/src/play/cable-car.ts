@@ -55,8 +55,8 @@ export function isMorwennaDriving(village: Village, save: Save): boolean {
   return there?.room === 'great-wobbling' && there.at.x === dock!.at.x && there.at.y === dock!.at.y
 }
 
-/** The wind is a surprise, and the same one however often you look at it. */
-export function setOff(save: Save, way: Ride['way']): Ride {
+/** The wind is a surprise, and the same one however often you look at it. Held, it rides as if the strap was up, with nothing to step to in time. */
+export function setOff(save: Save, way: Ride['way'], isHeld = false): Ride {
   const dice = createDice(save, `cable-car-${way}-${save.minute}`)
   return {
     way,
@@ -66,7 +66,7 @@ export function setOff(save: Save, way: Ride['way']): Ride {
     since: 0,
     stuck: goesSmoothly(save) ? 0 : TAKES.halfWay,
     gusts: Array.from({ length: GUSTS }, () => dice.pick([-1, 1] as const)),
-    isSteady: hasStrap(save),
+    isSteady: isHeld || hasStrap(save),
     tipped: 0,
   }
 }

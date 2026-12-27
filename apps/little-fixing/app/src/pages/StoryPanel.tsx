@@ -21,7 +21,7 @@ export function StoryPanel({ shown: { save }, style, play }: PageProps<'story'>)
           <li key={id} data-progress={progress} aria-current={progress === 'now' ? 'step' : undefined}>
             <div className="flex items-baseline justify-between gap-2">
               <h2 className="text-xl">{name}</h2>
-              {HOW[progress] ? <span className="shrink-0 text-sm text-primary">{jobs && progress === 'now' ? `${jobs.done} of ${jobs.of} mended` : HOW[progress]}</span> : null}
+              {HOW[progress] ? <span className="shrink-0 text-sm text-[color-mix(in_oklab,var(--color-primary)_65%,var(--color-base-content))]">{jobs && progress === 'now' ? `${jobs.done} of ${jobs.of} mended` : HOW[progress]}</span> : null}
             </div>
             <p>{words}</p>
           </li>

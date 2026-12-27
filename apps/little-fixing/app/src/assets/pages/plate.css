@@ -94,6 +94,15 @@
   .lf-plate-row:has(.lf-plate-tab:nth-child(3)) {
     grid-template-columns: auto minmax(0, 1fr);
   }
+  /* The smallest phone, held upright: the gaps between the words are worth more as squares a finger can find. */
+  @container page (max-width: 330px) and (max-height: 600px) {
+    .lf-more:has(.lf-plate-row) {
+      gap: 0.25rem;
+      padding-top: 0.5rem;
+      padding-bottom: 0.5rem;
+      mask-image: linear-gradient(to bottom, black calc(100% - 0.375rem), transparent);
+    }
+  }
   /* The larger words on the smallest phone, held upright. Everything gives a little, so that "Show me one" is in sight without looking for it. */
   @container page (max-width: 330px) and (max-height: 600px) {
     [data-words="large"] .lf-halves:has(.lf-packing) > .lf-mat {

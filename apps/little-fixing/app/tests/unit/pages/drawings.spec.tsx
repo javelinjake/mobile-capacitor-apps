@@ -55,6 +55,22 @@ describe('the page of drawings', () => {
     expect(screen.queryByRole('region', { name: 'Under your arm' })).toBeNull()
   })
 
+  it('shows the look you have chosen as chosen, and only that one', () => {
+    // 1. Set up: a plain bee and a silk one, on the page about bees, where the plain one is chosen to begin with
+    openPage({ kind: 'drawings' }, { save: { designs: ['bee'], stock: { 'bee': 1, 'bee in silk': 1 } } })
+    press(/^Bee/)
+    const chosen = () => within(screen.getByRole('list', { name: 'Which one to take' })).getAllByRole('button', { pressed: true }).map(button => button.textContent)
+    const before = chosen()
+
+    // 2. Do one thing: choose the silk one
+    press('Silk, 1')
+
+    // 3. Check: one was chosen, and then the other instead of it
+    expect(before).toHaveLength(1)
+    expect(before).not.toEqual(['Silk, 1'])
+    expect(chosen()).toEqual(['Silk, 1'])
+  })
+
   it('offers nothing to take when there is none made', () => {
     // 1. Set up: a drawing and an empty box
     openPage({ kind: 'drawings' }, { save: { designs: ['bee'] } })

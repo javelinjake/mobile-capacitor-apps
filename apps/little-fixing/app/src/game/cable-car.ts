@@ -17,6 +17,7 @@ interface Around {
   look: () => void
   playDue: () => boolean
   isCalm: () => boolean
+  hasSteadyHands: () => boolean
 }
 
 /** Seconds to get in or out, and from one step to the next with a direction held down. */
@@ -51,7 +52,7 @@ export interface Trip {
  * The hours do not pass while you are in it. Going up, you count as being on the platform until you are at the top, and
  * coming down you are there from the start, so a game put away half way is never one with nobody in it.
  */
-export function createCableCar({ village, now, walker, doors, talk, thumbs, say, look, playDue, isCalm }: Around) {
+export function createCableCar({ village, now, walker, doors, talk, thumbs, say, look, playDue, isCalm, hasSteadyHands }: Around) {
   let trip: Trip | null = null
   let stage: 'saying' | 'in' | 'riding' | 'out' = 'saying'
   let sinceStep = STEPS
@@ -110,7 +111,7 @@ export function createCableCar({ village, now, walker, doors, talk, thumbs, say,
         goQuietly(way, door.to)
         return true
       }
-      const ready = (aboard: number): Trip => ({ ride: setOff(now.save, way), aboard, across: 0, isDriven: isMorwennaDriving(village, now.save) })
+      const ready = (aboard: number): Trip => ({ ride: setOff(now.save, way, hasSteadyHands()), aboard, across: 0, isDriven: isMorwennaDriving(village, now.save) })
       stage = 'saying'
       if (way === 'up') {
         trip = ready(0)

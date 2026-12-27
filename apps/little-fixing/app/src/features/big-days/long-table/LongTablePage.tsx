@@ -50,7 +50,6 @@ export function LongTablePage({ save, brought, style, isCalm, soFar, done, leave
   function arrived() {
     setOver(true)
     setSaying(pouredWords(poured, isAllLevel, guests, row.bet))
-    haptics.tick(isAllLevel ? 'medium' : 'light')
     sound.play(isAllLevel ? 'cheer' : 'gravy-over')
   }
 

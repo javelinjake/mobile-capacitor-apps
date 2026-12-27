@@ -7,7 +7,7 @@ import { bringTheHandle, playerOf } from './play'
 const phone = vi.hoisted(() => ({ played: [] as string[], buzzed: [] as string[] }))
 vi.mock('@ld/game', async original => ({
   ...await original<typeof import('@ld/game')>(),
-  createAudioManager: () => ({ preload: async () => {}, unlock: async () => {}, playSfx: async (name: string) => void phone.played.push(name) }),
+  createAudioManager: () => ({ preload: async () => {}, unlock: async () => {}, setSfxEnabled: () => {}, playSfx: async (name: string) => void phone.played.push(name) }),
 }))
 vi.mock('@/lib/feedback', () => ({ haptics: { buzz: (kind: string) => phone.buzzed.push(kind), tick: () => {} } }))
 

@@ -198,6 +198,22 @@
       display: none;
     }
   }
+  /* Four corners, and the ways out under them, take all there is of a small page, whatever size the words are. Its name is still read out. */
+  @container page (max-height: 600px) {
+    .lf-matted .lf-more:has(.lf-corners) {
+      gap: 0.25rem;
+      padding-top: 0.375rem;
+      padding-bottom: 0.375rem;
+      mask-image: linear-gradient(to bottom, black calc(100% - 0.375rem), transparent);
+    }
+    .lf-matted .lf-more:has(.lf-corners) > h1 {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+  }
   .lf-turn {
     display: grid;
     width: 2.75rem;

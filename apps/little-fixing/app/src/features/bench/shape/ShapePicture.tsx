@@ -45,7 +45,7 @@ export function ShapePicture({ state, lit, held, stroke, onStroke, onDraw }: {
   const isLit = (square: Square) => lit.some(({ across, down }) => across === square.across && down === square.down)
   const aloud = (square: Square) => {
     const is = isFull(square) ? 'there' : 'empty'
-    const extra = !isYours(state, square) ? ', still there from before' : isLit(square) ? ', lit' : ''
+    const extra = !isYours(state, square) ? ', and it stays like that' : isLit(square) ? ', lit' : ''
     return `Row ${square.down + 1}, square ${square.across + 1}: ${is}${extra}`
   }
   const across = Array.from({ length: ACROSS }, (_, index) => index)

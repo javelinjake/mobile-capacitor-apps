@@ -8,7 +8,8 @@ import { mouthOf, mumble } from './people'
 import { createPlacePlayer } from './place-player'
 import { createBand } from './play-note'
 import { createTunePlayer } from './tune-player'
-import { TUNES } from './tunes'
+import { tuneFor } from './tunes'
+import { BANDSTAND } from './tunes/bandstand'
 import { soundUnder } from './weather'
 
 /**
@@ -57,9 +58,9 @@ export function createMixer(context: BaseAudioContext, roll: () => number) {
     show({ where, hum: { level, isNearlyDone }, settings }: Scene) {
       jukebox.setOn(settings.hasMusic)
       if (where)
-        jukebox.show(where.room, where.isBandOn ? 'bandstand' : where.area)
+        jukebox.show(where.room, where.isBandOn ? BANDSTAND : tuneFor(where.area, where.sky.month))
       place.show(where && settings.hasSound ? soundUnder(where.room, where.area, where.sky) : null)
-      hum.set(settings.hasSound ? level : 0, isNearlyDone, TUNES[where?.area ?? 'home'])
+      hum.set(settings.hasSound ? level : 0, isNearlyDone, tuneFor(where?.area ?? 'home', where?.sky.month ?? 'May'))
       if (!settings.hasSound)
         hush()
     },
