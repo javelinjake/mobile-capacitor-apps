@@ -1,7 +1,7 @@
 import type { PageProps } from '@/components/page-props'
 import type { Stored } from '@/features/playtest/villages'
 import type { Kept } from '@/game/kept'
-import { dayAndMonth, dayInWords } from '@ld/little-fixing-core'
+import { dayInWords, pounds } from '@ld/little-fixing-core'
 import { SettingsRow } from '@ld/mobile-ui'
 import { ConfirmDialog } from '@ld/ui'
 import { useEffect, useState } from 'react'
@@ -45,14 +45,18 @@ export function PlaytestPanel({ shown: { save }, style, play }: PageProps<'playt
       beside="Test build only"
       style={style}
       onClose={play.closePage}
-      footer={<button type="button" className="btn btn-primary flex-1" onClick={play.closePage}>Back</button>}
+      footer={(
+        <div className="flex flex-1 flex-col">
+          <p role="status" className={says ? 'pb-2' : undefined}>{says}</p>
+          <button type="button" className="btn btn-primary" onClick={play.closePage}>Back</button>
+        </div>
+      )}
     >
       <ul className="lf-rows">
-        {own ? <SettingsRow label="Back to my own village" description={`As you left it, on ${dayAndMonth(own.save.day)}`} onClick={() => setAsked('own')} /> : null}
+        {own ? <SettingsRow label="Back to my own village" description={`As you left it, on ${dayInWords(own.save.day, own.save.day)}`} onClick={() => setAsked('own')} /> : null}
         <SettingsRow label="Go to tomorrow" description="The rest of today goes by, and you wake up at home" onClick={() => goToTomorrow(play)} />
-        <SettingsRow label={`Put £${POUNDS} in the tin`} description={`There’s £${save.cash} in it now`} onClick={() => putMoneyIn(play)} />
+        <SettingsRow label={`Put £${POUNDS} in the tin`} description={`There’s ${pounds(save.cash)} in it now`} onClick={() => putMoneyIn(play)} />
       </ul>
-      <p role="status">{says}</p>
       {byMonth().map(({ month, stored }) => (
         <section key={month} aria-label={month} className="flex flex-col gap-1">
           <h2 className="text-xl text-primary">{month}</h2>
