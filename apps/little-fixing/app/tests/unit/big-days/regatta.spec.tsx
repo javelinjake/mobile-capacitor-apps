@@ -132,6 +132,29 @@ describe('the Regatta', () => {
     expect(how(page)).toMatchObject({ went: game.howItWent(page.shown().save, game.regattaFor(page.shown().save), { hull: 'wide', weight: 'middle' }, ['half']).went })
   })
 
+  it('ends as it went when you go in the middle of the last heat, with nobody saying they will sail it for you', () => {
+    // 1. Set up: the right boat, the first two heats sailed to the flag, and the last one off
+    const page = opened()
+    const regatta = game.regattaFor(page.shown().save)
+    const [one, two, three] = regatta.winds.map(game.sailFor)
+    getReady(game.bestFor(regatta.water))
+    for (const sail of [one!, two!]) {
+      sailIt(sail)
+      press('Next heat')
+    }
+    choose(SAIL_NAMES[three!])
+    press('Let go!')
+
+    // 2. Do one thing: wander off before anybody is in
+    press('Wander off')
+
+    // 3. Check: it is the cup, with Kit’s line and the words for it, and an hour has gone by
+    const table = game.standings(page.shown().save, regatta, game.bestFor(regatta.water), [one!, two!, three!])
+    expect(how(page)?.went).toBe('cup')
+    expect(page.shown().line?.words).toBe(chipsFor(table)[0]!.words)
+    expect(page.shown().save.minute).toBe(12 * 60 + 5)
+  })
+
   it('has a list of all six after every heat, with yours marked, in the order they stand', () => {
     // 1. Set up: a boat on the line
     const page = opened()

@@ -1,5 +1,6 @@
 import type { Save, Who } from '../../rules/types'
 import { bigDayDice } from '../../rules/big-day'
+import { yearOf } from '../../rules/calendar'
 import numbers from './numbers.json'
 
 /**
@@ -22,7 +23,7 @@ export const SAILS = numbers.sails as SailSet[]
 export const WINDS = numbers.winds as Wind[]
 export const WATERS = Object.keys(numbers.waters) as Water[]
 export const OTHERS = numbers.others as Who[]
-export const HEATS = 3
+export const { heats: HEATS } = numbers
 
 export interface Boat {
   hull: HullId
@@ -30,7 +31,7 @@ export interface Boat {
 }
 
 export interface Regatta {
-  /** The same all day. It is different water next year. */
+  /** The same all day, and never the same two years running. */
   water: Water
   /** One for each heat, and never the same for all three. */
   winds: Wind[]
@@ -42,11 +43,13 @@ export interface Regatta {
 
 export function regattaFor(save: Pick<Save, 'seed' | 'day'>): Regatta {
   const dice = bigDayDice(save, 'regatta', 'heats')
-  const [first, second] = dice.shuffle(WINDS)
-  const winds = dice.shuffle([first!, second!, dice.pick(WINDS)])
+  // Rolled as if for the first year, so that every year is the next kind of water.
+  const first = bigDayDice({ seed: save.seed, day: 1 }, 'regatta', 'water').int(0, WATERS.length - 1)
+  const [one, other] = dice.shuffle(WINDS)
+  const winds = dice.shuffle([one!, other!, dice.pick(WINDS)])
   const heats = winds.map(() => dice.shuffle(numbers.form).map(form => form + (dice.next() * 2 - 1) * numbers.onTheDay))
   return {
-    water: dice.pick(WATERS),
+    water: WATERS[(first + yearOf(save.day)) % WATERS.length]!,
     winds,
     others: OTHERS.map((who, index) => ({ who, scores: heats.map(scores => scores[index]!) })),
     name: dice.pick(numbers.names),

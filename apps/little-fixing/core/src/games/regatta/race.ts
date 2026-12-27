@@ -26,7 +26,7 @@ const A_HAIR = 0.001
 export function heatFor(save: Pick<Save, 'seed' | 'day'>, regatta: Regatta, heat: number, boat: Boat, sail: SailSet): Heat {
   const dice = bigDayDice(save, 'regatta', `heat-${heat}`)
   const { slowest, aPoint } = numbers.seconds
-  const { slow, quick } = numbers.wobble
+  const { least, slow, quick } = numbers.wobble
   const scores: { who: Sailor, score: number }[] = [
     { who: 'you', score: wellSet(regatta, regatta.winds[heat]!, boat, sail) },
     ...regatta.others.map(({ who, scores }) => ({ who, score: scores[heat]! })),
@@ -34,7 +34,7 @@ export function heatFor(save: Pick<Save, 'seed' | 'day'>, regatta: Regatta, heat
   const boats = scores.map(({ who, score }, index) => ({
     who,
     seconds: slowest - score * aPoint + index * A_HAIR,
-    wobble: { slow: slow * (0.4 + 0.6 * dice.next()), quick: quick * dice.next(), slowFrom: TURN * dice.next(), quickFrom: TURN * dice.next() },
+    wobble: { slow: slow * (least + (1 - least) * dice.next()), quick: quick * dice.next(), slowFrom: TURN * dice.next(), quickFrom: TURN * dice.next() },
   }))
   return { boats: boats.sort((one, other) => one.seconds - other.seconds) }
 }

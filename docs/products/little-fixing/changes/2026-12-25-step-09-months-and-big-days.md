@@ -98,30 +98,30 @@ Three stalls along the front of the shops, in any order, with a rosette at each.
 - **Name the bear.** Nine names on the board, and the name is on its label. Three people each know one thing about it, and the three together leave one name. Whatever you pick, somebody else picked it as well.
 - What it comes to: a spool of wood finish for three rosettes, a spool of TPU for two, two stamps for one, and for none, a coconut nobody has ever opened, and a stamp.
 - What you print for it is the hoopla rings. If you do not, Mrs Lall lends you her bangles.
-- Next year there is something else on the cushion, the pegs are somewhere else with other prizes on them, and the bear has another name.
+- Next year there is something else on the cushion, the pegs are somewhere else with other prizes on them, and the bear has another name, never one it has had before until they run out.
 
 ### August. The Regatta (Saturday, harbour, 11 until 3)
 
 Six toy boats down the harbour: yours, Dov's (for sale), Wren's (with a digger on), Noor's (a form, folded), Fitz's (a courgette) and Len's (which has come out as a tram). Mags runs it, and Olwen has the megaphone.
 
 - In the week before, print a boat: **three hulls** (wide, long, two side by side). On the day you can still change your mind, because Mags has the other two in a bucket, and that is also what she lends you if you printed none. Then you choose where the weight goes, which is one brass nut.
-- **The water is different every year**: flat, chop, or long rollers. Each has a hull and a place for the nut that suit it, no hull is best on all three, and Mags tells you if you ask.
+- **The water is different every year**: flat, chop, or long rollers, in turn. Each has a hull and a place for the nut that suit it, no hull is best on all three, and Mags tells you if you ask.
 - Three heats, with the wind from ahead, across and behind, in another order each year. A flag shows it: set the sail in, half out or out. Then let go, and watch. No steering and no timing. "Shout!" makes no difference at all, and everybody can hear you.
 - Everybody runs along the harbour wall beside their own boat, and Olwen says what is happening. With things calm nothing moves by itself, and you go from one thing that happens to the next.
 - Six points for first down to one for last, over the three heats. The right boat with the right sails always wins, one thing wrong is still mostly in the front half, and everything wrong is always last.
-- The cup is on top of the cupboard in your room until the next Regatta, and there is a spool of silk finish in it. Anywhere in the middle is three stamps. Kit gives whoever is last a bag of chips, and says it is the better prize. When that is you, there is a spool of PLA in the bottom of the bag.
-- Wander off after a heat and Mags sails the rest for you, with the sail half out.
+- The cup is on top of the cupboard in your room until the morning of the next Regatta, and there is a spool of silk finish in it. Miss that one and somebody else has won it. Anywhere in the middle is three stamps. Kit gives whoever is last a bag of chips, and says it is the better prize. When that is you, there is a spool of PLA in the bottom of the bag.
+- Wander off after a heat and Mags sails the rest for you, with the sail half out. Once the last heat is off there is nothing left for her to do, so going then only misses the end of it.
 
 ### September. The Marrow Show (Saturday, allotments, 10 until 2)
 
 You are the judge, because you own the callipers. Joyce runs it, and there are six marrows on an ironed cloth: always Fitz's, and five out of nine other people's.
 
 - Measure what you like: length, middle, stalk end. Each number goes in your notebook, and you can put a question mark by any of them, in pencil.
-- **Every marrow is three times as long as its middle, and half its middle at the stalk.** Joyce tells you that. Two of them have been helped, with a bung, a bit of filler or a sleeve somebody printed, and each of those has one number that does not go with the other two. She does the sum for you once you have all three, and leaves you to look at it.
+- **Every marrow is three times as long as its middle, and half its middle at the stalk.** Joyce tells you that. Two of them have been helped, with a bung, a bit of filler or a sleeve somebody printed, and each of those has one number that does not go with the other two. She does the sum for you once you have all three, does it again whenever you ask, and leaves you to look at it.
 - Everybody swears theirs is all marrow, and all of them sound guilty.
 - Then three rosettes, biggest first, by the three numbers added up. At least one of the biggest three is always one that has been helped, so measuring for size alone is not enough.
 - If anything has a question mark by it: say so, or say nothing. Say so, and the two of them own up. Say nothing, and they thank you round the back. Both are a spool of glow finish, and both are remembered: one of the two says something about it at the start of next year's, when it is somebody else's turn to be tempted.
-- Fitz comes second. Wherever you put him, something happens, and he is second.
+- Fitz comes second. Wherever you put him, something happens, and he is second. If the other two are honest but not the biggest, Joyce quietly moves them to the ones that are.
 - Miss one, and it falls off on the way home, which is a spool of PETG. Pin a rosette on one, and it comes off with a piece: over two sheds and into a pond, and two stamps. Name somebody honest, and Joyce cuts their marrow in half to see, and everybody has some with butter.
 - What you print for it is long jaws for your callipers. If you do not, Joyce lends you two wooden spoons and some string.
 - Wander off half way and Joyce finishes it with string. String stretches.

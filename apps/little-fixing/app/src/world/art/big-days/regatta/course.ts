@@ -179,6 +179,8 @@ export function createCoursePainter(plan: CoursePlan, save: Save, { water }: reg
   const { width, height, wall, long, lane } = plan
   const { far, near, flags } = wearing(dressOf('harbour', save), () => paintBehind(plan))
   const finish = RUN_UP + long
+  // Over the top of the flags on the poles, where there is sky enough: those are the ones to look at.
+  const bunting = Math.max(0, wall - 58)
 
   return (brush: Brush, { heat, wind, now, clock, hull, sail, shout }: CourseShown) => {
     const boats = afloatAt(plan, heat, now)
@@ -186,7 +188,7 @@ export function createCoursePainter(plan: CoursePlan, save: Save, { water }: reg
     const isHome = (who: Sailor) => heat.boats[0]!.who === who && now > heat.boats[0]!.seconds
     brush.drawImage(far, -Math.round(from * 0.3), 0)
     for (let x = -(from % 118); x < width; x += 118)
-      brush.drawImage(flags, x, wall - 39)
+      brush.drawImage(flags, x, bunting)
     brush.drawImage(near, -from, 0)
     paintSea(brush, water, from, plan.water, width, height - plan.water, clock)
 

@@ -99,7 +99,8 @@ export function Heats({ save, regatta, boat, style, isCalm, soFar, done, leave }
   const line = isOnTheLine ? slipWords.flags[wind] : moment?.kind === 'off' ? offWords[at]! : regattaWords[moment!.kind][moment!.who as keyof typeof regattaWords.leads]
   const saying = isOver ? heatWords(order.indexOf('you'), table, isLast) : asked ?? said(line)
   const label = isOver ? raceIsOver(order) : coursePicture(regatta, at, wind, sail)
-  const close = isOver && isLast ? onward : leave
+  // Once the last one is off there is nothing left to set, so going now only misses the end of it, and nobody has to finish it for you.
+  const close = isLast && !isOnTheLine ? onward : leave
 
   return (
     <MatPage

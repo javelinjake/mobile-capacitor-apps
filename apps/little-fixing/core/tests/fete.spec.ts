@@ -136,6 +136,18 @@ describe('name the bear', () => {
     expect(left.flatMap(({ two }) => two).every(count => count > 1)).toBe(true)
   })
 
+  it('has another name every year, for as long as there are names', () => {
+    // 1. Set up: thirty villages, for ten years each
+    const villages = Array.from({ length: 30 }, (_, seed) => Array.from({ length: 10 }, (_, year) => bearFor({ seed, day: FETE + 84 * year }).right))
+
+    // 2. Do one thing: count the different names in each
+    const names = villages.map(years => new Set(years).size)
+
+    // 3. Check: ten, and they do not all begin with the same one
+    expect(new Set(names)).toEqual(new Set([10]))
+    expect(new Set(villages.map(([first]) => first)).size).toBeGreaterThan(8)
+  })
+
   it('has nine names, and somebody else has picked whichever you pick', () => {
     // 1. Set up: every name there might be
     const bears = fetes.map(bearFor)

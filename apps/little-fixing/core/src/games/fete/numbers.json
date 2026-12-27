@@ -34,7 +34,6 @@
   },
   "bear": {
     "names": 9,
-    "clues": 3,
     "long": 6,
     "called": [
       { "name": "Admiral" },

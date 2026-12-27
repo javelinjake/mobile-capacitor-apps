@@ -1,9 +1,14 @@
 import type { HowItWent } from '../../rules/big-day'
 import type { Save } from '../../rules/types'
 import type { Boat, Regatta, Sailor, SailSet } from './boats'
+import { bigDays as allYear, firstDayOf } from '../../rules/big-days'
+import { DAYS_IN_A_YEAR, yearOf } from '../../rules/calendar'
 import { HEATS, OTHERS, SAIL_IF_YOU_ARE_NOT_THERE } from './boats'
 import numbers from './numbers.json'
 import { heatFor } from './race'
+
+/** The day of the year it is on, which is the same every year. */
+const FIRST_ONE = firstDayOf(allYear.find(({ id }) => id === 'regatta')!)
 
 /** Three heats added up: six for the first, down to one for the last. */
 
@@ -35,5 +40,13 @@ export function howItWent(save: Pick<Save, 'seed' | 'day'>, regatta: Regatta, bo
   return { went: place === 1 ? 'cup' : place === order.length ? 'chips' : 'placed', place, answer: boat.hull }
 }
 
-/** Yours until the next one, when it goes back on the table on the quay with everybody’s eye on it. */
-export const hasTheCup = ({ bigDays }: Pick<Save, 'bigDays'>): boolean => bigDays.regatta?.went === 'cup' && !bigDays.regatta.isGoing
+/**
+ * Yours until the morning of the next one, when it goes back on the table on the quay to be won. If you never go to that one
+ * it is won by somebody else, so it does not come back by itself.
+ */
+export function hasTheCup({ bigDays, day }: Pick<Save, 'bigDays' | 'day'>): boolean {
+  const { went, year = 0, isGoing } = bigDays.regatta ?? {}
+  const years = yearOf(day) - year
+  const isBeforeIt = day - DAYS_IN_A_YEAR * (yearOf(day) - 1) < FIRST_ONE
+  return went === 'cup' && !isGoing && (years === 0 || (years === 1 && isBeforeIt))
+}

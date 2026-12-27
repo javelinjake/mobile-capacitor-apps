@@ -1,5 +1,5 @@
 import type { Grower, Helper, Save } from '@ld/little-fixing-core'
-import { bigDayWords, marrowGame as game, growers, joyceSays, lastYearWords, movedAlong, saidWords, whereFitzCame } from '@ld/little-fixing-core'
+import { bigDayWords, marrowGame as game, growers, joyceSays, lastYearWords, movedAlong, movedOver, saidWords, whereFitzCame } from '@ld/little-fixing-core'
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { prizesFor } from '@/features/big-days/marrow-show/prizes'
@@ -276,5 +276,40 @@ describe('the Marrow Show', () => {
     expect(prizes[1]!.line).toBe(movedAlong)
     expect(prizes.at(-1)!.rosettes).toEqual(right)
     expect(prizes.slice(2).map(({ going }) => going)).toEqual(game.helpedIn(show))
+  })
+
+  it('sees that the right three go home with the rosettes, when one went to a smaller one', () => {
+    // 1. Set up: Fitz second, and the red one on an honest marrow that is not one of the three biggest
+    const show = game.showFor({ seed: 4, day: DAY })
+    const right = game.rightOrder(show)
+    const small = show.findIndex(({ helped }, at) => !helped && !right.includes(at))
+    const judging = { rosettes: [small, right[1]!, right[0]!], marked: game.helpedIn(show), isSaid: false }
+
+    // 2. Do one thing: give out the prizes
+    const prizes = prizesFor(show, judging)
+
+    // 3. Check: Joyce moves one, and says so, before the two of them thank you for having all three in the right places
+    expect(prizes[1]!.line).toBe(movedOver)
+    expect(prizes.slice(1).every(({ rosettes }) => rosettes.join() === right.join())).toBe(true)
+  })
+
+  it('has Joyce do the sum again for one you have measured, whenever you come back to it', () => {
+    // 1. Set up: the first of them measured, and the one after it looked at
+    const page = opened()
+    const [first] = game.showFor(page.shown().save)
+    press('Measure it')
+    press('Ask Joyce')
+    const straightAfter = saying()
+    press('The one after')
+    press('Ask Joyce')
+    const notMeasured = saying()
+
+    // 2. Do one thing: go back, and ask her
+    press('The one before')
+    press('Ask Joyce')
+
+    // 3. Check: that one’s sum, which she had only just said the first time, and does not have for one with no numbers
+    expect(saying()).toBe(`Joyce: ${joyceSays.sums(first!.sizes).words}`)
+    expect([straightAfter, notMeasured]).toEqual([`Joyce: ${joyceSays.rule.words}`, `Joyce: ${joyceSays.rule.words}`])
   })
 })

@@ -1,5 +1,5 @@
 import type { Dressing } from './on-the-day'
-import { isCupAtHome } from '@ld/little-fixing-core'
+import { regattaGame } from '@ld/little-fixing-core'
 import { paintBoatsOnThePost, paintChips, paintCourseBuoy, paintCup, paintCupStand } from '../art/big-days/regatta/on-the-quay'
 import { bannerWide, paintBanner, paintPartyFlags, paintPartyPole } from '../art/kit/big-days'
 import { onTheDay } from './on-the-day'
@@ -32,5 +32,5 @@ export const regatta: Dressing = {
     onTheDay(ID, 'banner', BANNER_AT, EDGE, { before: () => paintBanner(BANNER, { size: 2, tall: TALL - 2 }) }),
   ],
   // On the top of the cupboard in your room, from the day you win it until the next one.
-  bedroom: [{ name: 'regatta-cup', x: 19, feet: 131, looks: { still: paintCup }, now: ({ save }) => isCupAtHome(save) ? 'still' : null, at: () => ({ x: 0, y: -52 }) }],
+  bedroom: [{ name: 'regatta-cup', x: 19, feet: 131, looks: { still: paintCup }, now: ({ save }) => regattaGame.hasTheCup(save) ? 'still' : null, at: () => ({ x: 0, y: -52 }) }],
 }

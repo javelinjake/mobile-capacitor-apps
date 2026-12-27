@@ -61,7 +61,7 @@ export const regatta: BigDayWords = {
       says: [
         mags('THE CUP! It’s YOURS! Till next August! Drink out of it! It holds nearly a MOUTHFUL!'),
         tell('It’s very small and very heavy. It’s been polished so hard that you can see the whole harbour in it.'),
-        tell('You carry it home in both hands, and it goes on your shelf.'),
+        tell('You carry it home in both hands, and it goes on top of the cupboard in your room.'),
       ],
       after: {
         Mags: ['You read that water like a BOOK! I’ve never read a book! But I’ve read WATER!', 'First! FIRST! I’d have blown the whistle, but I swallowed the pea!'],
@@ -73,11 +73,11 @@ export const regatta: BigDayWords = {
       },
       nextDay: {
         Mags: 'How’s the cup? Did you give it a rub? It likes a rub! It gets lonely, being that SMALL!',
-        Noor: 'The cup is signed out to you until next August. Under “Where”, I have put “on a shelf, admired”.',
+        Noor: 'The cup is signed out to you until next August. Under “Where”, I have put “on a cupboard, admired”.',
         Pat: 'I haven’t told anybody that you won. I’ve only said that somebody did, and looked at your house.',
       },
       lastYear: {
-        Mags: 'You had the cup all year! Bring it back? GOOD! Now win it AGAIN! It’s got used to your shelf!',
+        Mags: 'You had the cup all year! Bring it back? GOOD! Now win it AGAIN! It’s got used to your ROOM!',
         Dov: 'You won, last year. So I’ve built a new boat. It’s the same boat. I’ve put the price up.',
         Wren: 'You won LAST year, so I’ve got a bigger digger. It’s a LOT bigger. It’s mostly digger.',
       },

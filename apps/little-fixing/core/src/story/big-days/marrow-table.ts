@@ -107,6 +107,8 @@ export const allMarrow = (who: Who) => tell(`Joyce cuts ${who}’s in half, to s
 /** You never noticed, and it never won anything. */
 export const nobodySaw = (who: Who) => tell(`As they’re packing up, something falls off ${who}’s. ${who} stands on it, and looks at the sky.`)
 /** All the right ones, in some other order. */
+/** One of them had gone to somebody honest, with a smaller one than somebody else’s. */
+export const movedOver = tell('Joyce looks at her sums, and moves a rosette along one. She says the wind did it. There’s no wind.')
 export const movedAlong = tell('Joyce changes two of the rosettes over while nobody’s looking. She does it in bee gloves, so it takes a while.')
 
 /** A year later, from the first of them to get to you. */
@@ -142,7 +144,7 @@ export const marrowLines: Record<string, readonly Line[]> = {
   joyce: [joyceSays.rule, joyceSays.order, joyceSays.whether, joyceSays.sums({ length: 450, middle: 150 })],
   table: [startWords, ...Object.values(measuredWords).map(line => line(450)), allThreeWords(675), markWords.on, markWords.off],
   rosettes: [...placedWords.flatMap(line => [line('Mrs Lall'), line('Fitz')]), rosetteWords.off, rosetteWords.full],
-  prizes: [...Object.values(whereFitzCame), movedAlong, ...[...Object.values(poppedWords), allMarrow, nobodySaw].map(line => line('Mrs Lall'))],
+  prizes: [...Object.values(whereFitzCame), movedAlong, movedOver, ...[...Object.values(poppedWords), allMarrow, nobodySaw].map(line => line('Mrs Lall'))],
   said: Object.values(saidWords),
   quiet: Object.values(quietWords),
   lastYear: Object.values(lastYearWords).flatMap(({ said, quiet }) => [said, quiet]),

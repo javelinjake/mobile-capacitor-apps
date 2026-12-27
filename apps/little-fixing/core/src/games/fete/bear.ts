@@ -1,5 +1,6 @@
 import type { Save, Who } from '../../rules/types'
 import { bigDayDice } from '../../rules/big-day'
+import { yearOf } from '../../rules/calendar'
 import { bear as numbers } from './numbers.json'
 
 /**
@@ -55,13 +56,15 @@ function cluesFor(names: readonly string[], right: string, kinds: readonly ClueK
   return threes.find(clues => namesLeft(names, clues).length === 1 && clues.every(clue => namesLeft(names, clues.filter(one => one !== clue)).length > 1)) ?? null
 }
 
-/** This year’s. The bear is the same bear, and nobody mentions it. */
+/** This year’s. The bear is the same bear, and nobody mentions it. The name is the next one down the list, so it is never last year’s. */
 export function bearFor(save: Pick<Save, 'seed' | 'day'>): Bear {
+  const everyName = bigDayDice({ seed: save.seed, day: 1 }, 'fete', 'names').shuffle(called.map(({ name }) => name))
+  const right = everyName[yearOf(save.day) % everyName.length]!
+  const others = everyName.filter(name => name !== right)
   const dice = bigDayDice(save, 'fete', 'bear')
   // Nearly every nine will do. The dice are thrown again for the odd one that would not.
   for (;;) {
-    const names = dice.shuffle(called.map(({ name }) => name)).slice(0, numbers.names).sort()
-    const right = dice.pick(names)
+    const names = [right, ...dice.shuffle(others).slice(0, numbers.names - 1)].sort()
     const clues = cluesFor(names, right, dice.shuffle(KINDS))
     const also = dice.shuffle(numbers.pickers as Who[])
     if (clues)

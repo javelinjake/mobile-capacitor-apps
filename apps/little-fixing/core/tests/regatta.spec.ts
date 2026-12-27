@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { regattaGame as game, isCupAtHome } from '../src'
+import { regattaGame as game } from '../src'
 
 /** Toy boats: that thinking wins it, that no hull is the best one, and that it is worth watching. */
 
@@ -142,34 +142,49 @@ describe('the Regatta', () => {
     expect(after.map(({ points }) => points)).toEqual(after.map(({ points }) => points).toSorted((one, other) => other - one))
   })
 
-  it('leaves the cup with you until the next one', () => {
-    // 1. Set up: somebody who won, somebody who came fourth, and somebody who is only winning so far
-    const kept = (went: string, isGoing?: true) => ({ bigDays: { regatta: { year: 1, went, ...(isGoing ? { isGoing } : {}) } } })
+  it('has another kind of water every year, and all three of them in three years', () => {
+    // 1. Set up: every village, for three years running
+    const years = villages.map(({ seed }) => [0, 84, 168].map(later => game.regattaFor({ seed, day: DAY + later }).water))
 
-    // 2. Do one thing: look on each shelf
-    const shelves = [kept('cup'), kept('placed'), kept('cup', true), { bigDays: {} }].map(game.hasTheCup)
+    // 2. Do one thing: count the kinds of water in each
+    const kinds = years.map(waters => new Set(waters).size)
 
-    // 3. Check: only the first has it
-    expect(shelves).toEqual([true, false, false, false])
+    // 3. Check: three, everywhere, and they do not all begin with the same one
+    expect(new Set(kinds)).toEqual(new Set([3]))
+    expect(new Set(years.map(([first]) => first)).size).toBe(3)
   })
 })
 
 describe('the cup', () => {
   it('is in your room until the next Regatta, when it goes back on the table for somebody to win', () => {
-    // 1. Set up: the year you won it, and five mornings after that
+    // 1. Set up: the year you won it, winning it again, and years when you did not win it, or only have so far
     const won = { regatta: { year: 1, went: 'cup' } }
     const again = { regatta: { year: 2, went: 'cup' } }
+    const winning = { regatta: { year: 1, went: 'cup', isGoing: true as const } }
 
-    // 2. Do one thing: look at the top of the cupboard on each of them
+    // 2. Do one thing: look at the top of the cupboard on each of these mornings
     const seen = [
-      isCupAtHome({ day: DAY + 1, bigDays: won }),
-      isCupAtHome({ day: DAY + 83, bigDays: won }),
-      isCupAtHome({ day: DAY + 84, bigDays: won }),
-      isCupAtHome({ day: DAY + 84, bigDays: again }),
-      isCupAtHome({ day: DAY + 1, bigDays: { regatta: { year: 1, went: 'placed' } } }),
+      game.hasTheCup({ day: DAY + 1, bigDays: won }),
+      game.hasTheCup({ day: DAY + 83, bigDays: won }),
+      game.hasTheCup({ day: DAY + 84, bigDays: won }),
+      game.hasTheCup({ day: DAY + 84, bigDays: again }),
+      game.hasTheCup({ day: DAY + 1, bigDays: { regatta: { year: 1, went: 'placed' } } }),
+      game.hasTheCup({ day: DAY, bigDays: winning }),
+      game.hasTheCup({ day: DAY, bigDays: {} }),
     ]
 
     // 3. Check: there all year, gone on the day, back if you win it again, and never there if you did not
-    expect(seen).toEqual([true, true, false, true, false])
+    expect(seen).toEqual([true, true, false, true, false, false, false])
+  })
+
+  it('does not come back by itself when you miss the next one, because somebody else has won it', () => {
+    // 1. Set up: somebody who won the first, and has not been to one since
+    const won = { regatta: { year: 1, went: 'cup' } }
+
+    // 2. Do one thing: look at the cupboard the day after the second, that winter, and after the third
+    const seen = [DAY + 85, DAY + 84 + 40, DAY + 169].map(day => game.hasTheCup({ day, bigDays: won }))
+
+    // 3. Check: not there
+    expect(seen).toEqual([false, false, false])
   })
 })

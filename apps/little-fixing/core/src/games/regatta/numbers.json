@@ -1,4 +1,5 @@
 {
+  "heats": 3,
   "sails": ["in", "half", "out"],
   "weights": ["front", "middle", "back"],
   "hulls": ["wide", "long", "twin"],
@@ -19,7 +20,7 @@
   "onTheDay": 0.4,
   "points": [6, 5, 4, 3, 2, 1],
   "seconds": { "slowest": 18, "aPoint": 0.62 },
-  "wobble": { "slow": 0.055, "quick": 0.024 },
+  "wobble": { "least": 0.4, "slow": 0.055, "quick": 0.024 },
   "stops": { "who": "Len", "times": 3, "by": 0.9 },
   "moments": { "leads": 0.2, "last": 0.46, "near": 0.76 }
 }

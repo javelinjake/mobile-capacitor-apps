@@ -56,6 +56,9 @@ export function Measuring({ save, show, notebook, at, lastYear, hasLongJaws, sty
     known.current = { ...before, done: has.includes(measure) ? before.done : before.done.with(at, [...has, measure]) }
     write(known.current)
     const isAll = known.current.done[at]!.length === MEASURES.length
+    // She has just done the sum, so the next thing to ask her is something else.
+    if (isLast && isAll)
+      setAsked(1)
     if (isLast)
       setSaying(said(isAll && !has.includes(measure) ? joyceSays.sums(sizes) : measuredWords[measure](sizes[measure])))
   })
@@ -65,6 +68,7 @@ export function Measuring({ save, show, notebook, at, lastYear, hasLongJaws, sty
     if (to < 0 || to >= show.length)
       return
     callipers.putAway()
+    setAsked(0)
     walk(to)
     setSaying(said(growers[show[to]!.who as Grower].says))
     haptics.tick('light')
@@ -80,7 +84,9 @@ export function Measuring({ save, show, notebook, at, lastYear, hasLongJaws, sty
   }
 
   function ask() {
-    setSaying(said(JOYCE[asked % JOYCE.length]!))
+    // She will do the sum again, for one you have all of, and it is the first thing she thinks you came for.
+    const has = left.length === 0 ? [joyceSays.sums(sizes), ...JOYCE] : JOYCE
+    setSaying(said(has[asked % has.length]!))
     setAsked(asked + 1)
     haptics.tick('light')
   }

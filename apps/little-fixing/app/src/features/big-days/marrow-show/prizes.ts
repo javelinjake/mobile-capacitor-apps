@@ -1,5 +1,5 @@
 import type { Helper, Line, marrowGame } from '@ld/little-fixing-core'
-import { allMarrow, marrowGame as game, movedAlong, nobodySaw, poppedWords, quietWords, saidWords, whereFitzCame } from '@ld/little-fixing-core'
+import { allMarrow, marrowGame as game, movedAlong, movedOver, nobodySaw, poppedWords, quietWords, saidWords, whereFitzCame } from '@ld/little-fixing-core'
 
 /** What happens once the rosettes are down, one thing at a time, in the order that it happens. */
 
@@ -25,9 +25,10 @@ export function prizesFor(show: marrowGame.Show, judging: marrowGame.Judging): P
   if (popped.length === 0) {
     now = game.settled(show, rosettes)
     prizes.push({ line: whereFitzCame[game.fitzIs(show, rosettes)], rosettes: now, going: null, cut: null })
-    if (now.every(at => right.includes(at)) && now.some((at, place) => right[place] !== at)) {
+    // Whatever you made of the sums, they go home with the three they ought to.
+    if (now.some((at, place) => right[place] !== at)) {
+      prizes.push({ line: now.every(at => right.includes(at)) ? movedAlong : movedOver, rosettes: right, going: null, cut: null })
       now = right
-      prizes.push({ line: movedAlong, rosettes: now, going: null, cut: null })
     }
   }
 
