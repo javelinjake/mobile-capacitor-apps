@@ -56,7 +56,7 @@ function livedIn(): Save {
     patsWindow: [null, 'dragon-eggs in silk'],
     cards: [{ id: 'card-1', who: 'Pat', item: 'gate-handle', count: 2, finish: 'silk', day: 12, pays: 14, note: 3 }],
     bigDays: {
-      'mending-morning': { year: 1, went: 'eight', place: 8 },
+      'mending-morning': { year: 1, went: 'eight', place: 8, recalled: 8 },
       'marrow-show': { year: 1, answer: 'said so' },
       'long-table': { year: 0, heard: 1, made: { year: 1, item: 'table-rings' } },
       'fete': { year: 1, went: 'half', isGoing: true },

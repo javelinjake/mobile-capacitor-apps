@@ -368,6 +368,8 @@ export interface BigDaySoFar {
   bookmark?: string
   /** The last year somebody told you about it. */
   heard?: number
+  /** The last day somebody made a point of telling you how it had gone: the day after it, or before the next one. */
+  recalled?: number
   /** Everybody who has said the one thing they had to say to you, and the year it was. */
   told?: { year: number, who: Who[] }
   /** What each of them has told you about, in every year there has been, the latest last. It is how nobody says a thing twice while there is something else. */

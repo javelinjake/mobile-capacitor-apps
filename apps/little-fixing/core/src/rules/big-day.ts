@@ -57,6 +57,11 @@ export function hearOf(save: Save, id: string): Save {
   return { ...save, bigDays: { ...save.bigDays, [id]: { ...soFarWith(save, id), heard: yearOf(save.day) } } }
 }
 
+/** Somebody has made a point of telling you how it went, and that is once today. */
+export function recallToday(save: Save, id: string): Save {
+  return { ...save, bigDays: { ...save.bigDays, [id]: { ...soFarWith(save, id), recalled: save.day } } }
+}
+
 /** What it came to, for a night after it, and what you were given. */
 export interface Overnight {
   save: Save
@@ -84,7 +89,7 @@ const canStillBeDone = (save: Save, id: string) => bigDayOn(save.day)?.id === id
 const isAnEnd = (id: string, went: string) => went in (setUpOf(id)?.ends ?? {})
 
 function writeDown(save: Save, id: string, { went, place, answer, lantern = save.lantern, told, about }: HowItWent, isGoing: boolean): Save {
-  const { heard, made, said = {} } = soFarWith(save, id)
+  const { heard, recalled, made, said = {} } = soFarWith(save, id)
   const allSaid = told && about ? { ...said, [told]: [...(said[told] ?? []).filter(each => each !== about), about] } : said
   const who = [...new Set([...haveToldYou(save, id), ...told ? [told] : []])]
   const kept: BigDaySoFar = {
@@ -94,6 +99,7 @@ function writeDown(save: Save, id: string, { went, place, answer, lantern = save
     ...(answer === undefined ? {} : { answer }),
     ...(isGoing ? { isGoing: true as const } : {}),
     ...(heard === undefined ? {} : { heard }),
+    ...(recalled === undefined ? {} : { recalled }),
     ...(who.length > 0 ? { told: { year: yearOf(save.day), who } } : {}),
     ...(Object.keys(allSaid).length > 0 ? { said: allSaid } : {}),
     ...(made ? { made } : {}),

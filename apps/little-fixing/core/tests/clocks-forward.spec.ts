@@ -3,7 +3,8 @@ import type { AnyClockId, Toy } from '../src/games/clocks-forward'
 import { describe, expect, it } from 'vitest'
 import { bigDaySoFar, finishBigDay, isThere, newSave, rooms, setUps, village } from '../src'
 import { asItStands, CLOCKS, cuckoosAt, EXTRA, hasOneOver, howItWent, nextMove, postOfficeSays, pressed, startToy, stillToFind, TURNS_IN_AN_HOUR, withOneOn } from '../src/games/clocks-forward'
-import { pressBigDayThing, saysOfBigDays, toTheBigDay } from '../src/play/big-days'
+import { pressBigDayThing, saysOfBigDays, talkBigDay, toTheBigDay } from '../src/play/big-days'
+import { guide } from '../src/play/guide'
 import { talkTo } from '../src/play/talk'
 import { isAnHourOut, putOnThisYear } from '../src/rules/clocks'
 import { bigDayWords, clockSays, livingWithIt, moveWords, villageClocks } from '../src/story/big-days'
@@ -31,6 +32,18 @@ function thoughtOut(toy: Toy): Toy[] {
 }
 
 describe('putting one on', () => {
+  it('reads you Bex’s note again when you press the wrong button on the cooker', () => {
+    // 1. Set up: the cooker, as you come up to it, and what the note on it says
+    const toy = startToy({ seed: 7, day: DAY }, 'kitchen')
+    const [, order] = /clock: (.+), and then/.exec(clockSays(toy, 600))!
+
+    // 2. Do one thing: press one that does not come first
+    const wrong = pressed(toy, toy.moves.find(move => move !== nextMove(toy))!)
+
+    // 3. Check: it is defrosting, and the order is there to read
+    expect(clockSays(wrong, 600)).toContain(order)
+  })
+
   it('can be done by thinking, for every clock, every year, in no more than a few goes', () => {
     // 1. Set up: all ten clocks in thirty villages
     const toys = SEEDS.flatMap(seed => ALL.map(id => startToy({ seed, day: DAY }, id)))
@@ -261,17 +274,39 @@ describe('going round them', () => {
     expect(stillToFind(save)).toHaveLength(9)
   })
 
-  it('has Arthur tell you all about it once, and not at every clock', () => {
-    // 1. Set up: a morning with nothing on yet, and one with the cooker on
-    const [first, going] = [onDay(), putOn(onDay(), ['kitchen'])]
+  it('has Arthur tell you all about it when you talk to him, and not out of nowhere in front of a clock', () => {
+    // 1. Set up: a morning with nothing on yet
+    const save = onDay()
 
-    // 2. Do one thing: press A on the cuckoo in both
-    const [before, after] = [first, going].map(save => pressBigDayThing(village, save, ID, 'cafe'))
+    // 2. Do one thing: press A on the cooker, with Arthur out on the street, and go and talk to him
+    const [cooker, arthur] = [pressBigDayThing(village, save, ID, 'kitchen'), talkBigDay(village, save, 'Arthur')]
 
-    // 3. Check: he has his say the first time, and after that it goes straight to the clock
-    expect(before!.says.map(({ words }) => words)).toContain(bigDayWords[ID]!.asks[0]!.words)
-    expect(after!.says).toEqual([])
-    expect(after!.then).toMatchObject({ kind: 'big-day', thing: 'cafe' })
+    // 3. Check: the cooker goes straight to its clock, and Arthur has his say
+    expect(cooker.says).toEqual([])
+    expect(cooker.then).toMatchObject({ kind: 'big-day', thing: 'kitchen' })
+    expect(arthur!.says.map(({ words }) => words)).toContain(bigDayWords[ID]!.asks[0]!.words)
+  })
+
+  it('leads you to the railcar for the one down the line, and says that is where it is', () => {
+    // 1. Set up: all nine on at one in the afternoon, with only Cyril’s left, and you at the harbour
+    const save = { ...putOn(onDay(), CLOCKS.map(({ id }) => id)), minute: 13 * 60 }
+
+    // 2. Do one thing: read the line at the bottom
+    const next = guide(village, save, null, 'harbour')
+
+    // 3. Check: one more, down the line, and the footprints go to the railcar
+    expect(next).toEqual({ words: bigDayWords[ID]!.nextDownTheLine, to: { room: 'station', thing: 'railcar' } })
+  })
+
+  it('says to go and tell Arthur once there is nothing left to put on', () => {
+    // 1. Set up: all nine on, in the evening, with the last railcar gone
+    const save = { ...putOn(onDay(), CLOCKS.map(({ id }) => id)), minute: 19 * 60 + 50 }
+
+    // 2. Do one thing: read the line at the bottom
+    const next = guide(village, save, null, 'street')
+
+    // 3. Check: it is about Arthur, and not about clocks to put on
+    expect(next).toEqual({ words: 'Tell Arthur how you got on', to: { who: 'Arthur' } })
   })
 
   it('never has anybody say that theirs is on when it is not, once Arthur has been told that it will do', () => {

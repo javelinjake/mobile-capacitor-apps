@@ -1,5 +1,6 @@
 import type { HowItWent } from '../rules/big-day'
 import type { BigDayAt } from '../rules/big-day-prints'
+import type { SetUp } from '../rules/big-day-set-ups'
 import type { Reward } from '../rules/quests'
 import type { AreaId, BigDaySoFar, Save, Village, Who } from '../rules/types'
 import type { BigDayWords, Says } from '../story/big-days'
@@ -11,7 +12,7 @@ import { placeAtTheBigDay } from '../places/big-days'
 import { inASentence } from '../places/names'
 import { whereIs } from '../places/people'
 import { rooms } from '../places/rooms'
-import { bigDayGifts, bigDayToDo, finishBigDay, hearFrom, hearOf, lastYearAt, overnight } from '../rules/big-day'
+import { bigDayGifts, bigDayToDo, finishBigDay, hearFrom, hearOf, lastYearAt, overnight, recallToday } from '../rules/big-day'
 import { bigDayFor, bigDaysSoon, broughtTo, halfDone, haveBeenTo, haveToldYou, isOverForYou, soFarWith } from '../rules/big-day-prints'
 import { setUpOf } from '../rules/big-day-set-ups'
 import { bigDays } from '../rules/big-days'
@@ -53,7 +54,15 @@ function start(village: Village, save: Save, { big: { id }, setUp }: BigDayAt, t
   }
   // They have said all that already when you come back to one with something in more than one place.
   const hasAsked = bigDayWords[id]!.toYou ? haveToldYou(save, id).includes(setUp.host) : half !== null
-  return { save, says: hasAsked ? [] : says, then: { kind: 'big-day', day: id, ...(thing ? { thing } : {}) } }
+  // Nor are they there to say it, when you go straight to one of the others: Arthur is not in your kitchen.
+  const isOutOfHearing = thing !== undefined && setUp.isAllOver === true && !isWithinEarshot(setUp, thing)
+  return { save, says: hasAsked || isOutOfHearing ? [] : says, then: { kind: 'big-day', day: id, ...(thing ? { thing } : {}) } }
+}
+
+/** Whether the thing you went up to is in the same place as whoever runs the day. */
+function isWithinEarshot({ comes, host, things }: SetUp, thing: string): boolean {
+  const { room } = things.find(({ id }) => id === thing)!
+  return comes.some(one => one.who === host && one.room === room)
 }
 
 /** Told about it in the two days before, once, by whoever you happen to talk to first. */
@@ -66,10 +75,30 @@ function news(save: Save, who: Who): Outcome | null {
   return null
 }
 
-/** What matters most about a big day to somebody you talk to: your part in it, when it is theirs to give you, what they have to say to you, or that there is one. */
+/**
+ * How it went is never left to luck. The first person you talk to with something to say about yesterday’s says it, and so
+ * does the first who remembers last year’s, in the two days before the next. After that it comes round among everything else.
+ */
+function recalls(save: Save, who: Who): Outcome | null {
+  const tells = (id: string, words: string): Outcome => ({ save: recallToday(save, id), says: [{ who, words }] })
+  const yesterday = bigDayFor(save, save.day - 1)?.big.id
+  const [how] = aboutYesterday(save, who)
+  if (yesterday && how && soFarWith(save, yesterday).recalled !== save.day)
+    return tells(yesterday, how)
+  for (const { big: { id, opens }, day } of bigDaysSoon(save)) {
+    const { recalled } = soFarWith(save, id)
+    const [last] = lastTime(save, id, who)
+    const isYet = !haveBeenTo(save, id) && !(day === save.day && save.minute >= opens)
+    if (last && isYet && (recalled === undefined || yearOf(recalled) !== yearOf(save.day)))
+      return tells(id, last)
+  }
+  return null
+}
+
+/** What matters most about a big day to somebody you talk to: your part in it, when it is theirs to give you, what they have to say to you, that there is one, or how the last one went. */
 export function talkBigDay(village: Village, save: Save, who: Who): Outcome | null {
   const now = bigDayToDo(save)
-  return now?.setUp.host === who ? start(village, save, now) : toYou(village, save, who) ?? news(save, who)
+  return now?.setUp.host === who ? start(village, save, now) : toYou(village, save, who) ?? news(save, who) ?? recalls(save, who)
 }
 
 /** Today’s, if it is one where everybody has something to say to you, and somebody who has not said it yet. */
@@ -138,14 +167,18 @@ function howItWent(save: Save, words: BigDayWords, id: string, when: 'after' | '
   return [...said(words.ends[soFarWith(save, id).went ?? '']?.[when], who), ...said(words[when], who)]
 }
 
+/** What somebody remembers of how you did last year, which is nothing if you were not there. */
+function lastTime(save: Save, id: string, who: Who): string[] {
+  const went = lastYearAt(save, id)?.went
+  return said(went ? bigDayWords[id]!.ends[went]?.lastYear : undefined, who)
+}
+
 /** The two days before, and the morning of it. Anybody who remembers how you did last time says so as well. */
 function aboutTheNext(save: Save, who: Who): string[] {
   return bigDaysSoon(save).flatMap(({ big: { id, opens }, day }) => {
     if (haveBeenTo(save, id) || (day === save.day && save.minute >= opens))
       return []
-    const words = bigDayWords[id]!
-    const last = lastYearAt(save, id)
-    return [...said(last?.went ? words.ends[last.went]?.lastYear : undefined, who), ...said(words.before, who)]
+    return [...lastTime(save, id, who), ...said(bigDayWords[id]!.before, who)]
   })
 }
 
@@ -233,9 +266,13 @@ export function toTheBigDay(village: Village, save: Save): Next | null {
   const [next] = isGoingRound ? stillToHear(village, save) : []
   if (next)
     return { words: bigDayWords[now.big.id]!.toYou!.next, to: { who: next } }
-  const { big: { id }, setUp: { host, things } } = now
+  const { big: { id }, setUp: { host, things, isAllOver } } = now
+  const { next: words, nextDownTheLine } = bigDayWords[id]!
   const first = things.find(({ id: thing, room, starts }) => starts && !isDoneWith(save, id, thing) && canSetOffFor(save, rooms[room].area))
-  return { words: bigDayWords[id]!.next, to: first ? { room: first.room, thing: `${id}-${first.id}` } : { who: host } }
+  // With nothing left but to say so, that is what it says, or it would send you round looking for one more.
+  if (!first)
+    return { words: isAllOver ? `Tell ${host} how you got on` : words, to: { who: host } }
+  return { words: isVillage(rooms[first.room].area) ? nextDownTheLine ?? words : words, to: { room: first.room, thing: `${id}-${first.id}` } }
 }
 
 /** One later today, for when there is nothing else to say. */

@@ -62,7 +62,7 @@ describe('the Regatta', () => {
     expect(wrongHull.filter(place => place <= 3).length).toBeGreaterThan(villages.length * 0.6)
   })
 
-  it('never has the same flag for all three heats, and has other water and other flags another year', () => {
+  it('has the wind from ahead, across and behind, once each, and other water and other flags another year', () => {
     // 1. Set up: every village this year and next
     const now = villages.map(game.regattaFor)
     const next = villages.map(({ seed }) => game.regattaFor({ seed, day: DAY + 84 }))
@@ -71,8 +71,8 @@ describe('the Regatta', () => {
     const flags = now.map(({ winds }) => new Set(winds).size)
     const same = now.filter(({ water, winds }, index) => water === next[index]!.water && winds.join() === next[index]!.winds.join())
 
-    // 3. Check: two kinds at least, and next year is hardly ever the same
-    expect(Math.min(...flags)).toBeGreaterThan(1)
+    // 3. Check: all three kinds, everywhere, and next year is hardly ever the same
+    expect(new Set(flags)).toEqual(new Set([game.HEATS]))
     expect(same.length).toBeLessThan(villages.length * 0.15)
   })
 
