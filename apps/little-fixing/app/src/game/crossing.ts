@@ -84,29 +84,35 @@ export function createCrossing({ village, now, walker, cast, doors, look, playDu
 
   /**
    * The one time that Osk crosses without you. The ferry waits at the mill until the two of them have spoken, and then goes
-   * home by itself. If you have only just got off the railcar, all of that has been going on without you.
+   * home by itself. If you have only just got off the railcar, all of that has been going on without you. Wherever else Osk
+   * was, at a jigsaw or counting frogs, it is by water: never round by the bridge, or out of a door over there.
    */
   function bringOsk() {
+    const { stage } = rooms['nether-creak'].spots
+    const lands = rooms['nether-creak'].entrances['off-the-ferry-mill']!.at
     const goesHome: Leg[] = [{ until: () => !isFlagUp() }, { along: 0 }]
-    const stage = rooms['nether-creak'].entrances['off-the-ferry-mill']!.at
-    const isAtHome = oskIsOnTheStage()
+    const isOverThere = cast.actors.some(({ who, at }) => who === 'Osk' && at.x >= lands.x)
     const landOsk = () => {
-      cast.land('Osk', stage)
+      cast.land('Osk', lands)
       playDue()
     }
-    if (isAtHome && !isCalm()) {
-      cast.board('Osk')
-      afloat = { along: 0, round: 0, shore: rooms['nether-creak'].spots.stage!.at, you: null, osk: 0, isShort: false, heading: 'right' }
-      legs = [{ osk: 1 }, { along: 1 }, { osk: 0, then: landOsk }, ...goesHome]
+    if (isOverThere || isCalm()) {
+      if (!isOverThere)
+        cast.land('Osk', lands)
+      afloat = { along: 1, round: 0, shore: lands, you: null, osk: null, isShort: false, heading: 'right' }
+      legs = goesHome
       return
     }
-    if (isAtHome)
-      cast.land('Osk', stage)
-    afloat = { along: 1, round: 0, shore: stage, you: null, osk: null, isShort: false, heading: 'right' }
-    legs = goesHome
+    cast.land('Osk', stage!.at)
+    cast.board('Osk')
+    afloat = { along: 0, round: 0, shore: stage!.at, you: null, osk: 0, isShort: false, heading: 'right' }
+    legs = [{ osk: 1 }, { along: 1 }, { osk: 0, then: landOsk }, ...goesHome]
   }
 
   function start(entrance: string) {
+    // Osk is on it, on the way to say sorry. It has waited since 1998, and so can you.
+    if (cast.isAboard)
+      return
     const lands = now.room.entrances[entrance]!
     if (isCalm()) {
       settle()

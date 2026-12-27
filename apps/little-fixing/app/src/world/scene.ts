@@ -117,7 +117,7 @@ export class VillageScene extends Phaser.Scene {
     const moment: Moment = { save: session.save, now, isCalm, lamps: light.lamps, you: session.walker.at, ferry: this.aboard?.ferry }
     stage.draw(moment, session.fitted)
     stage.light(light, session.save)
-    this.crowd.draw(session.actors, { now, isCalm, stretch: light.shadows, wants: session.wants, faces: actor => this.lookUp(actor), seatAt: stage.seatAt, afloat: who => who === 'Osk' ? this.aboard?.osk ?? null : null })
+    this.crowd.draw(session.actors, { now, isCalm, stretch: light.shadows, wants: session.wants, faces: actor => (actor.who === 'Osk' ? this.aboard?.turned : null) ?? this.lookUp(actor), seatAt: stage.seatAt, afloat: who => who === 'Osk' ? this.aboard?.osk ?? null : null })
     const you = this.drawYou(now, light.shadows)
     if (this.flourish.draw({ session, stage, isCalm, seconds, you }).isInTheAir)
       this.carried.setVisible(false)
@@ -167,7 +167,7 @@ export class VillageScene extends Phaser.Scene {
     const { walker, save, canPress } = this.session
     const feet = this.aboard?.you ?? feetOn(walker.between)
     const step = stepOf(walker.isMoving, walker.along, walker.steps)
-    this.crowd.stand('you', walker.facing, step ?? (isBlinking(now, 0) ? 'blink' : 'stand'), feet, stretch)
+    this.crowd.stand('you', this.aboard?.turned ?? walker.facing, step ?? (isBlinking(now, 0) ? 'blink' : 'stand'), feet, stretch)
 
     const [held] = save.carrying
     this.carried.setVisible(held !== undefined)

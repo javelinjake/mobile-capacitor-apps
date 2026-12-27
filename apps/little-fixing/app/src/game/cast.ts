@@ -184,10 +184,11 @@ export function createCast(village: Village) {
 
     get isAboard() { return aboard !== null },
 
-    /** Off the boat, on to this tile, and on with wherever they were going. */
+    /** Off the boat, on to this tile, and on with wherever they were going. Somebody who was indoors is out here from now on. */
     land(who: Who, at: Tile) {
       aboard = null
-      actors = actors.map(actor => actor.who === who ? { ...actor, at, from: at, along: 1, path: [] } : actor)
+      const before = actors.find(actor => actor.who === who) ?? stand({ who, at, facing: 'right' })
+      actors = [...actors.filter(actor => actor.who !== who), { ...before, at, from: at, along: 1, path: [], isLeaving: false }]
     },
 
     /** You have stepped on to a new tile: whoever is with you follows into the one you left. */
